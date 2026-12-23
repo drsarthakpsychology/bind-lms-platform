@@ -3,27 +3,38 @@ export const part4 = String.raw`
 # Part IV · Advanced: nature, culture and the clinic
 
 ## 4.1 Heredity, environment and the Flynn effect [core][advanced]
-### What heritability means, and what it does not
-**Heritability** is the proportion of the **variation** in a trait, **within a particular population at a particular time**, that is associated with genetic variation. Three points are tested again and again:
-1. It describes **differences between people**, not how much of one person's intelligence is "from genes".
-2. It is **specific to a population and its environments**. If every child had identical schooling and nutrition, the heritability of school marks would rise, because only genetic differences would be left.
-3. High heritability **within** groups says **nothing** about the causes of average differences **between** groups. Richard Lewontin's analogy: take a handful of genetically varied seeds and plant half in rich soil and half in poor soil. Within each tray, height differences are largely genetic; the difference between the trays is entirely environmental.
+Part III showed that people differ on tests. Why do they differ? "Is it in the genes?" is a question that families ask and that politics has misused. You need to answer it exactly.
+
+### What heritability means
+[[Heritability = the share of the differences between people in one group that goes with differences in their genes]] is about **differences**, in **one population**, at **one time**. If it is 0.7 for IQ in a group, then 70 percent of the **variation** in that group goes with genetic variation. It does not mean that 70 percent of Asha's IQ comes from her genes.
 
 :::widget compare
 {"title": "What heritability does and does not tell you", "a": {"label": "What it says", "points": ["How much of the variation between people in one population goes with genetic variation", "True only for that population, at that time, in those environments", "Can rise when environments become more equal"], "summary": "Heritability is a statement about differences in a group."}, "b": {"label": "What it does not say", "points": ["How much of one person's IQ is 'from genes'", "That a trait cannot be changed by environment", "Anything about why two groups differ on average", "That the trait is fixed at birth"], "summary": "Height is highly heritable, yet average height rose sharply with better food. Lewontin's seeds make the same point for groups."}}
 :::
 
-### Evidence from families, twins and adoption
-| Relationship | Approximate correlation in IQ (from large reviews) |
-|---|---|
-| Identical twins reared together | about 0.85 |
-| Identical twins reared apart | about 0.75 |
-| Fraternal twins reared together | about 0.60 |
-| Siblings reared together | about 0.45 |
-| Parent and child living together | about 0.40 |
-| Adoptive siblings (unrelated, same home), in childhood | about 0.30, falling towards 0 by adulthood |
+It also depends on the surroundings. Give every child the same good school and food, and the heritability of marks goes **up**. Only genetic differences are then left to matter.
 
-Identical twins reared apart, as in the Minnesota study led by Thomas Bouchard, correlate almost as highly as those reared together, pointing to substantial genetic influence. The pattern for adoptive siblings shows that the **shared family environment** affects IQ in childhood but its effect fades by adulthood.
+### Two trays of seeds
+**Richard Lewontin** gave the best picture. Take a handful of mixed seeds. Sow half in rich soil and half in poor soil. Within each tray, the plants differ because of their genes. Between the trays, the difference comes only from the soil.
+
+So high heritability **within** groups tells you **nothing** about why two groups differ on average. Anyone who says otherwise about castes, classes or nations is wrong in logic, before we even look at data.
+
+### Twins and adopted children
+Large reviews give roughly these correlations in IQ. Compare people who share genes with people who share a home.
+
+| Pair | Correlation, about |
+|---|---|
+| Identical twins, raised together | 0.85 |
+| Identical twins, raised apart | 0.75 |
+| Fraternal twins, raised together | 0.60 |
+| Brothers and sisters, raised together | 0.45 |
+| Parent and child, living together | 0.40 |
+| Adopted siblings in childhood | 0.30, near 0 by adulthood |
+
+Twins raised apart are still very alike, so genes matter. Adopted siblings are somewhat alike as children, so the home matters too, but this effect fades. [[What twin studies assume -> brain/4.5]] is worth knowing before you lean on them.
+
+### Genes matter more with age
+Common sense says that experience adds up, so genes should count less in adults. The data say the opposite.
 
 :::widget guess
 {
@@ -37,10 +48,7 @@ Identical twins reared apart, as in the Minnesota study led by Thomas Bouchard, 
 }
 :::
 
-### Gene-environment interplay
-- **Gene-environment correlation**: **passive** (parents provide both genes and a home full of books), **evocative** (a curious child draws more conversation from adults) and **active** (niche-picking: the child seeks out environments that fit).
-- **Gene-environment interaction**: in some American studies, heritability was much lower in poor families than in affluent ones, as if poverty kept genetic potential from showing. Large later reviews found this pattern mainly in the United States and not in Western Europe or Australia, perhaps because of stronger social safety nets.
-- **Molecular genetics**: intelligence is highly **polygenic**: thousands of variants each with tiny effects. Current polygenic scores predict only a modest share of the variation in educational attainment and less for intelligence, and they predict much less well in populations unlike the (mostly European-ancestry) samples they were built from, including South Asian populations.
+The rise is called the **Wilson effect**. The reason may lie in how genes and surroundings come together. This is [[gene-environment correlation = people with certain genes tending to live in certain surroundings]].
 
 :::widget flow
 {
@@ -74,22 +82,30 @@ Identical twins reared apart, as in the Minnesota study led by Thomas Bouchard, 
 }
 :::
 
-### Environments that change intelligence
-- **Early deprivation and rescue**: children raised in very depriving orphanages who were placed into foster families before about age two gained far more in IQ than those placed later, in the Bucharest Early Intervention Project, a randomised study in Romania.
-- **Schooling**: each extra year of education raises IQ by roughly 1 to 5 points, according to studies that use natural experiments such as school-entry cut-off dates and changes in the school-leaving age.
-- **Nutrition and toxins**: **iodine deficiency** is one of the world's leading preventable causes of lowered intelligence; meta-analyses suggest populations with severe deficiency average many IQ points lower. India's universal salt iodisation programme is, in effect, an intelligence intervention. **Lead** exposure, severe anaemia and early malnutrition also lower cognitive scores.
-- **Early intervention programmes**: high-quality early childhood programmes produce IQ gains that often fade, but lasting gains in schooling, employment and lower crime (the "fade-out but long-term benefit" pattern). India's Integrated Child Development Services combines nutrition and preschool education on a vast scale.
+As children grow, they choose more for themselves, and so the active kind grows.
+
+### When surroundings set the limit
+In some American studies heritability was much lower in poor families. Poverty may stop ability from showing. Reviews found this mostly in the United States, and not in Western Europe or Australia, where support for poor families is stronger. This is a [[gene-environment interaction = genes having a different effect in different surroundings]].
+
+No single "gene for intelligence" exists. Thousands of variants each add a tiny bit. Scores built from them predict little for one person. They predict even less for Indians, as most of the samples were European. Do not use them to advise a family.
+
+### What raises and lowers IQ
+- **School**: each extra year adds about 1 to 5 points.
+- **Rescue from neglect**: in Romania, children moved from bare orphanages to foster families gained most if they moved before about age two.
+- **Iodine**: severe lack of it in pregnancy and early life lowers intelligence. India's iodised salt protects millions of minds.
+- **Lead, severe anaemia and hunger** in early life lower scores.
+- **Good preschool programmes**: the gain in IQ often fades, yet years later more of the children finish school and have work.
+
+Ask about these in every child who learns slowly. Some of them can be treated.
 
 ### The Flynn effect
-James Flynn documented that average IQ test scores **rose by about 3 points per decade** across the twentieth century in many countries, with the largest gains on **fluid** tests such as Raven's matrices. Genes cannot change that fast, so the cause must be environmental. Proposed explanations:
-- Better **nutrition** and **health**.
-- More and better **schooling**.
-- **Smaller families** and more parental attention.
-- A more **complex, visually rich environment** and more practice with abstract thinking: Flynn argued we now wear "scientific spectacles", classifying things abstractly ("dogs and rabbits are both mammals") rather than practically ("you use a dog to hunt rabbits").
-- **Test familiarity**.
+**James Flynn** showed that average scores **rose by about 3 points every ten years** through the twentieth century, in many countries. The rise was largest on fluid tests such as Raven's matrices.
 
-In some rich countries, gains have stopped or reversed since the 1990s. A Norwegian study of brothers found the decline **within families**, which points to environmental, not genetic or demographic, causes.
+Genes can't change so fast. So the cause lies in the surroundings: better food and health, more schooling, smaller families, a more complex world and practice with tests. Flynn said that we now wear "scientific spectacles". Asked what a dog and a rabbit have in common, a villager of 1900 said, "You hunt rabbits with dogs." We say, "Both are mammals."
 
+In some rich countries scores have stopped rising or have begun to fall. In Norway this was seen **between brothers** in the same family, so genes are not the reason there either.
+
+### Old norms mislead
 :::widget decide
 {
   "scene": "A school in Lucknow is still using a 1960s-normed intelligence test to decide which children need special education support. A child scores 76.",
@@ -102,9 +118,7 @@ In some rich countries, gains have stopped or reversed since the 1990s. A Norweg
 }
 :::
 
-:::clinician
-In US capital cases, courts have accepted that IQ scores from outdated norms should be interpreted with the Flynn effect in mind, and that a score must be read with its standard error of measurement (typically about plus or minus 5 points for full-scale IQ). In India, disability certification for intellectual disability (under guidelines issued after the RPwD Act 2016) relies on IQ assessed with standardised Indian tests together with adaptive behaviour (for example on the Vineland Social Maturity Scale), and certifying boards should be alert to obsolete norms, language of testing and schooling.
-:::
+A score also has an error of measurement, usually about 5 points on either side. Report the range, the test and the year of its norms. In India a certificate for intellectual disability needs an IQ from a proper test **and** an assessment of adaptive behaviour.
 
 :::recall
 1. Define heritability and give two common misunderstandings. || The proportion of trait variation in a population associated with genetic variation. It does not apply to individuals, and it does not explain differences between groups.
@@ -120,29 +134,37 @@ Q: Two groups of children differ on average in IQ, and IQ heritability within ea
 - *Nothing about its cause follows
 - It is entirely genetic in origin
 - It is 30 percent environmental
-> Lewontin's seed analogy shows the two are independent.
+> Nothing follows, because heritability within groups does not explain a difference between groups. "70 percent genetic" and "30 percent environmental" use the within-group figure in the wrong place. "Entirely genetic" has no support at all here.
 
 Q: Adoptive siblings' IQs correlate modestly in childhood but almost not at all in adulthood. This suggests that:
 - *Shared family effects fade with age
 - Genes have no effect at all on adult IQ
 - Being adopted lowers a child's IQ
 - The non-shared environment has no effect
-> Shared-environment effects decline with age.
+> The likeness fades, so the shared family matters less with age. Genes do have an effect on adult IQ, as twins raised apart show. The finding does not say that adoption lowers IQ. It says nothing against experiences that siblings do not share.
 :::
 
 ## 4.2 Intelligence across cultures, and the big debates [core][advanced]
-### What counts as intelligent differs between cultures
-- In many African, Asian and Indian communities, ordinary people's ideas of intelligence put more weight on **social competence, responsibility, self-control and wisdom** than Western ideas do, which stress speed and abstract reasoning.
-- In India, J. P. Das and his colleagues described indigenous ideas centred on **buddhi**: a discerning understanding that includes knowing right action, self-awareness and thinking about consequences, together with being **samajhdar** (understanding, sensible) in relationships. Intelligence is seen less as a fixed amount and more as a quality of mind that grows with effort, guidance and good conduct.
-- Among the Kipsigis of Kenya, the word for a clever child includes obedience and helpfulness; in Zambia, cleverness and social responsibility are linked; Taiwanese Chinese conceptions include interpersonal and intrapersonal understanding and knowing when to show one's intelligence.
+In 4.1 the surroundings changed the score. Now go one step deeper. The surroundings also decide **what counts** as intelligent.
+
+### What people mean by clever
+A grandmother in a village says of a child, "He is very samajhdar." She does not mean that he is quick at puzzles. She means that he sees what others need and acts well.
 
 :::widget compare
 {"title": "Who counts as intelligent?", "a": {"label": "Typical Western idea", "points": ["Speed of thinking", "Abstract reasoning and problem solving", "Verbal fluency", "Individual achievement"], "summary": "Most standard IQ tests grew from this picture, so they reward speed and abstraction."}, "b": {"label": "Many African, Asian and Indian ideas", "points": ["Social competence and responsibility", "Self-control and obedience in children", "Buddhi: discerning right action and its consequences", "Being samajhdar: sensible and understanding"], "summary": "A test built on one picture can underrate ability in people raised with the other. This is a key reason to check test fairness."}}
 :::
 
-### Two more theories worth knowing
-- **Mike Anderson's theory of the minimal cognitive architecture** (1992) tries to explain both individual differences and development. A **basic processing mechanism**, varying in **speed** between people but not changing much with age, limits two **specific processors** (verbal-propositional and visual-spatial thinking). Separately, **modules** (for example, for perceiving three dimensions, theory of mind, language) mature with age and work regardless of the basic mechanism. This explains why a person with intellectual disability can have normal theory of mind or language, and why savants exist.
-- **Stephen Ceci's bioecological theory** (1990) argues that intelligence is **multiple cognitive potentials** shaped by **context** (motivation, social setting, physical setting) and **knowledge**. Ceci found that expert racetrack handicappers in the United States used remarkably complex reasoning to predict odds, and their skill was **unrelated to their IQ**. He also showed how strongly schooling raises IQ.
+**J. P. Das** described the Indian idea of [[buddhi = an Indian idea of intelligence as discerning understanding that includes knowing the right action]]. It joins judgement, self-awareness and thought about consequences. It is less a fixed amount than a quality that grows with effort and guidance.
+
+Among the Kipsigis of Kenya, the word for a clever child includes being helpful and obedient. In studies in Taiwan, people included knowing when **not** to show one's cleverness.
+
+### Anderson: speed and modules
+How can a person with intellectual disability speak well, or a savant draw a whole city from memory? **Mike Anderson** offered an answer, the **minimal cognitive architecture**.
+
+- A **basic processing mechanism** has a certain **speed**, which differs between people. It limits thinking in words and thinking in space.
+- [[Modules = specialised systems of the mind that work on their own, such as those for language or for seeing depth]] develop with age and do not depend on that speed.
+
+So a module can be fine although the basic mechanism is slow.
 
 :::widget neuron
 {
@@ -152,26 +174,44 @@ Q: Adoptive siblings' IQs correlate modestly in childhood but almost not at all 
 }
 :::
 
-### Comparing theories
-| Theory | Unit of intelligence | Main evidence | Main weakness |
-|---|---|---|---|
-| Spearman | g plus s | Positive manifold | Ignores structure below g |
-| Thurstone | Seven primary abilities | Factor analysis of student data | Abilities correlate; second-order g |
-| Guilford | 180 abilities (operations × contents × products) | Rational model with test construction | Abilities correlate; little predictive use |
-| Cattell-Horn-Carroll | g, broad and narrow strata | Reanalysis of hundreds of data sets | Mostly descriptive; why these abilities? |
-| Gardner | Eight intelligences | Brain damage, savants, development | Weak psychometric support |
-| Sternberg | Analytical, creative, practical | Practical intelligence studies | Practical intelligence also correlates with g; mixed replications |
-| PASS (Das) | Four cognitive processes | Luria's neuropsychology; CAS profiles in learning disability | Fewer independent replications; overlaps with working memory and executive function |
-| Anderson | Processing speed plus modules | Developmental dissociations | Modules hard to specify |
-| Ceci | Context-dependent potentials | Expertise unrelated to IQ | Hard to measure |
+### Ceci: intelligence lives in a context
+**Stephen Ceci** studied men who bet on horse races. The experts weighed many facts at once in a complicated way. Their skill had **no relation to their IQ**. His **bioecological theory** says that we have several potentials, and that knowledge, motivation and setting decide what becomes of them.
 
-### Test bias and fairness
-- **Cultural loading**: items assume knowledge of particular objects, words or customs. A rural child in Jharkhand may never have seen an escalator in a picture item.
-- **Language**: testing in a second language underestimates ability. India's multilingual reality makes this a central problem.
-- **Statistical bias** means a test **predicts differently** for different groups. Many major tests show little **predictive** bias in the countries they were built for, but that does not make them fair for groups never included in the norms.
-- **Stereotype threat**: reminding people of a negative stereotype about their group's ability can lower their performance (classic studies with Black American and with women's maths performance). Large replication efforts have found smaller effects than first reported, but test settings should still avoid cueing stereotypes.
-- "**Culture-fair**" tests (Raven's matrices, Cattell's Culture Fair Intelligence Test) reduce language and knowledge demands, but no test is fully free of culture: even the idea of sitting still and solving abstract puzzles against a clock is culturally learned.
+You see the same in a vegetable seller who gives change in seconds and left school at ten.
 
+### The theories side by side
+These four rest mainly on test scores.
+
+| Theory | Building block | Weak point |
+|---|---|---|
+| **Spearman** | g and s | Ignores the layers below g |
+| **Thurstone** | Seven abilities | They correlate after all |
+| **Guilford** | 180 abilities | They correlate, little practical use |
+| **Cattell-Horn-Carroll** | Three layers | Describes more than it explains |
+
+These five look to the brain and to life.
+
+| Theory | Building block | Weak point |
+|---|---|---|
+| **Gardner** | Eight intelligences | Weak test evidence |
+| **Sternberg** | Analytical, creative, practical | Practical part correlates with g |
+| **PASS** | Four processes | Few independent studies |
+| **Anderson** | Speed and modules | Modules are hard to define |
+| **Ceci** | Potentials in a context | Hard to measure |
+
+### Is the test fair?
+There are several ways to be unfair.
+
+- **Cultural loading**: a picture of an escalator means nothing to a child who has never seen one.
+- **Language**: a test in the second language measures the second language.
+- **Norms**: the child is compared with children who live quite differently.
+- **Predictive bias**: the same score predicts different results in different groups. The large tests show little of this in the countries where they were made. That does not make them fair for people who were never in the norms.
+
+[[Stereotype threat = doing worse because one is reminded of a negative belief about one's group]] was found in well-known studies. Larger ones found a smaller effect. Still, never remind a person of such beliefs before a test.
+
+A **culture-fair** test such as Raven's uses few words. No test is free of culture. Sitting still and solving odd puzzles against a clock is itself something you learn.
+
+### Assessing Laxmi
 :::widget decide
 {
   "scene": "A psychologist in a district hospital in Odisha must assess the intellectual functioning of Laxmi, 14, who speaks Desia (a regional language) and has had irregular schooling. The available tests are in English and Hindi, with norms from urban schoolchildren.",
@@ -183,6 +223,8 @@ Q: Adoptive siblings' IQs correlate modestly in childhood but almost not at all 
   ]
 }
 :::
+
+The report must say in plain words what limits the result. A number without its limits will follow a child for years.
 
 :::recall
 1. What is distinctive about Indian ideas of intelligence, according to J. P. Das? || An emphasis on buddhi: discerning understanding, right action, self-awareness and social sensibility (samajh), more than speed.
@@ -198,27 +240,34 @@ Q: Which theory explains why a person with intellectual disability can have inta
 - Vernon's hierarchical model
 - Thurstone's primary mental abilities
 - *Anderson's minimal cognitive architecture
-> Modules work independently of the basic processing mechanism.
+> Anderson's modules work apart from the basic mechanism, so language may be intact. Spearman's g would lower everything together. Vernon's tree also hangs from g. Thurstone's abilities describe tests and do not explain such a gap.
 
 Q: Expert racetrack handicappers used complex reasoning unrelated to their IQ. This supports:
 - Guilford's structure of intellect
 - Spearman's g
 - *Ceci's bioecological theory
 - Jensen's Level I and II
-> Context and knowledge shape intelligent performance.
+> Skill tied to knowledge and setting, and not to IQ, supports Ceci. Guilford's cube is about kinds of ability. Spearman's g would predict a link with IQ. Jensen's Level I and II separate simple learning from reasoning.
 :::
 
 ## 4.3 Thinking and language in the clinic [core][advanced]
+Reasoning, bias and language were studied in healthy people. The same machinery is at work in illness, and in the clinician. This section looks at three things: how patients' thinking changes, how language breaks down, and how **your** reasoning can fail.
 
-:::widget figure
-{"id": "language-areas", "quiz": true}
+### Deciding too soon in psychosis
+In the **beads task** there are two jars. One holds 85 black beads and 15 white, the other the reverse. Beads are drawn one by one from one jar. When are you sure which it is?
+
+:::widget guess
+{
+  "prompt": "In the beads task, healthy volunteers typically ask to see several beads before deciding which jar they come from. On average, how many beads do many people with delusions request?",
+  "min": 1,
+  "max": 10,
+  "unit": "beads",
+  "answer": [1, 2],
+  "reveal": "One or two. The style is called jumping to conclusions. It is not simply impulsiveness: these patients reason logically once the evidence is in front of them, but gather less of it before committing. It is linked to delusional conviction and predicts poorer response to some treatments."
+}
 :::
 
-### Reasoning biases in psychosis
-- **Jumping to conclusions**: in the **beads task**, people see beads drawn one by one from one of two jars (for example, 85 black and 15 white, or the reverse) and decide which jar they come from. People with delusions often decide after only **one or two beads**, much sooner than controls, with high confidence. About half of people with delusions show this "hasty decision" style.
-- **Bias against disconfirmatory evidence**: once a belief is formed, contrary evidence is discounted.
-- **Theory of mind** difficulties and an **externalising attributional style** (blaming others for bad events) contribute to persecutory delusions.
-These findings led to **metacognitive training** and to CBT for psychosis, which help patients slow down, consider alternatives and test beliefs.
+This is the [[jumping to conclusions = reaching a firm decision on very little evidence]] bias. About half of people with delusions show it, so it is common but not universal. Two more habits add to it. Evidence against the belief is waved away. And bad events are blamed on other people.
 
 :::widget flow
 {
@@ -250,56 +299,77 @@ These findings led to **metacognitive training** and to CBT for psychosis, which
 }
 :::
 
-:::widget guess
-{
-  "prompt": "In the beads task, healthy volunteers typically ask to see several beads before deciding which jar they come from. On average, how many beads do many people with delusions request?",
-  "min": 1,
-  "max": 10,
-  "unit": "beads",
-  "answer": [1, 2],
-  "reveal": "One or two. The style is called jumping to conclusions. It is not simply impulsiveness: these patients reason logically once the evidence is in front of them, but gather less of it before committing. It is linked to delusional conviction and predicts poorer response to some treatments."
-}
-:::
+Therapy does not argue about the belief. It slows down the second step and gently widens the third. [[CBT for voices and beliefs -> psychosis/2.5]] shows how.
 
-### Cognitive distortions in depression and anxiety
-Aaron Beck's **cognitive distortions** are everyday heuristics that have become rigid and one-sided:
-| Distortion | Example | Link to this module |
+### Distortions in depression and anxiety
+**Aaron Beck** listed [[cognitive distortions = regular errors in thinking that keep low mood or fear going]]. Each is a normal shortcut that has become stiff.
+
+| Distortion | How it sounds | The reasoning error |
 |---|---|---|
-| **All-or-nothing thinking** | "If I don't top the exam, I'm a failure" | Rigid classical categories with no grey zone |
-| **Overgeneralisation** | "I failed once; I always fail" | Faulty induction from one case |
-| **Mental filter** | Remembering only the one criticism | Biased retrieval (mood-congruent memory) |
-| **Catastrophising** | "This headache must be a brain tumour" | Availability and neglect of base rates |
-| **Mind reading** | "Everyone thinks I'm boring" | Conclusions without evidence (jumping to conclusions) |
-| **Emotional reasoning** | "I feel guilty, so I must have done wrong" | System 1 feelings treated as evidence |
+| **All-or-nothing** | "Not first, so a failure" | A concept with no middle |
+| **Overgeneralisation** | "I failed once, I always fail" | A rule from one case |
+| **Mental filter** | Only the one criticism counts | One-sided recall |
+| **Catastrophising** | "A headache? A tumour!" | Forgetting how rare it is |
+| **Mind reading** | "They find me boring" | A conclusion without evidence |
+| **Emotional reasoning** | "I feel guilty, so I am" | A feeling taken as proof |
+
+Try the tool that patients use.
 
 :::widget thoughtrecord
 {"situation": "My supervisor read my case report and said 'see me tomorrow'.", "thought": "I have made a terrible mistake and she thinks I am not fit for this course.", "emotion": "anxious", "traps": [{"label": "Mind reading", "right": true, "why": "You are guessing what she thinks of you without any evidence of her view."}, {"label": "Catastrophising", "right": true, "why": "A meeting has become 'not fit for the course': the worst outcome assumed from a neutral event."}, {"label": "All-or-nothing thinking", "why": "Close, but the thought is not about being perfect or a failure on one task; it is about her mind and a disaster."}, {"label": "Emotional reasoning", "why": "Anxiety is present, but the thought rests on her words, not on 'I feel it, so it is true'."}], "forEvidence": ["She did not smile when she said it."], "againstEvidence": ["She asks every trainee to meet after their first report.", "Last month she praised my history-taking.", "'See me' usually means feedback, not failure."], "balanced": "She probably wants to go through the report with me, as she does with everyone. If there are mistakes, feedback is how I learn them."}
 :::
 
-**Worry** in generalised anxiety disorder is a verbal, abstract chain of "what if" thinking; it reduces vivid imagery and physical arousal in the short term and is maintained by **intolerance of uncertainty** and beliefs about worry (as in Wells' metacognitive model). **Rumination** in depression is a repetitive, abstract, evaluative style ("why am I like this?") that prolongs low mood; training a more **concrete** style ("what exactly happened, and what could I do next?") helps.
+### Worry and rumination
+**Worry** is a chain of "what if" in words. It keeps vivid images away for a moment, and so it feels useful. Not being able to bear uncertainty keeps it going.
 
-### Disorders of thought form and language
-In the mental status examination, **formal thought disorder** describes disorganised connections between ideas, seen in speech. Nancy Andreasen's scale for thought, language and communication describes signs such as:
-- **Poverty of speech** and **poverty of content**.
-- **Tangentiality** (replies that go off at a tangent and never return) and **circumstantiality** (taking a long, detailed route but reaching the point).
-- **Derailment** (loosening of associations), **incoherence** (word salad), **illogicality**, **clanging** (words linked by sound), **neologisms** (new words) and **perseveration**.
-**Concrete thinking** (difficulty with abstraction) was traditionally tested with **proverbs** ("What does 'a rolling stone gathers no moss' mean?") and **similarities**. But in India, many people with little schooling, or who never use English proverbs, give concrete answers without any illness, so proverb tests must be used with great caution, in the person's language and with familiar proverbs ("Jaisi karni, waisi bharni"), or not at all.
+**Rumination** turns backwards: "Why am I like this?" It feels like problem solving and solves nothing. A **concrete** question helps more: "What exactly happened, and what is one thing I can do next?"
+
+### When the form of thought breaks
+[[Formal thought disorder = disorganised links between ideas, heard in how a person speaks]] is about **how** ideas are joined, not what they are about.
+
+- **Circumstantiality**: a long way round, and the point is reached.
+- **Tangentiality**: the answer goes off and never comes back.
+- **Derailment**: one idea slides to the next without a link. At its worst it becomes **incoherence**.
+- **Clanging**: words chosen by sound.
+- **Neologism**: a made-up word.
+- **Perseveration**: the same answer to every new question.
+- **Poverty of speech**: very little is said.
 
 :::widget sort
 {"prompt": "Name the sign of formal thought disorder in each reply.", "buckets": ["Tangentiality", "Circumstantiality", "Clanging", "Neologism", "Perseveration"], "items": [{"text": "Asked how she slept: 'Sleep is what cats do. My aunt in Kochi had cats. Kerala has many coconut trees.'", "bucket": 0, "why": "The reply goes off at a tangent and never returns to the question."}, {"text": "Asked how he got here: a ten-minute account of the auto, the driver's village, the traffic at the signal, his cousin's shop on the way, ending 'so I came by auto'.", "bucket": 1, "why": "Long and over-detailed, but it does reach the point."}, {"text": "'I am the main, the brain, the train, the rain.'", "bucket": 2, "why": "Words chosen for their sound, not their meaning."}, {"text": "'They put a thoughtsplinter in my head through the fan.'", "bucket": 3, "why": "A new, made-up word with private meaning."}, {"text": "'What is your name?' 'Ravi.' 'Where are you now?' 'Ravi.' 'What day is it?' 'Ravi.'", "bucket": 4, "why": "The same response repeated beyond its point, common in organic brain disorders."}]}
 :::
 
-### Language disorders
-- **Aphasias** after stroke: **Broca's** (non-fluent, effortful, telegraphic speech; comprehension relatively spared; frontal lesion), **Wernicke's** (fluent but meaningless speech, poor comprehension, often unaware; temporal lesion), **conduction** (poor repetition; arcuate fasciculus) and **global** aphasia. These are covered in more depth in the module on the brain.
-- **Developmental language disorder**: persistent difficulties with language not explained by hearing loss, intellectual disability or lack of exposure; often missed in multilingual children or mistaken for "just being slow to pick up English".
-- **Specific learning disorder with impairment in reading** (dyslexia): often rooted in **phonological** processing (and, in PASS terms, successive processing). Reading difficulties look different in alphabetic English and in alphasyllabic Indian scripts such as Devanagari or Kannada, where each symbol stands for a syllable-like unit.
+### Sudden change needs a medical check
+[[How to hear these in an interview -> mse-deep/2.1]] is practised elsewhere. If such speech begins suddenly, in a person who is drowsy, feverish or confused, think of delirium or stroke before you think of schizophrenia.
 
-### Decision-making capacity
-Psychology of reasoning matters directly to consent. **The Mental Healthcare Act 2017** (India) presumes that every person with mental illness has the **capacity** to make decisions about their mental health care and treatment, if they can:
-1. **Understand** the information relevant to the decision.
-2. **Appreciate** the reasonably foreseeable consequences of a decision or of not deciding.
-3. **Communicate** the decision, by speech, writing, signs or any other means.
-The Act adds that a decision others consider **inappropriate or wrong** does not, by itself, mean the person lacks capacity. Paul Appelbaum and Thomas Grisso's widely used framework adds **reasoning** (comparing options) as a fourth ability, and their structured interview operationalises all four.
+:::trap Proverbs do not test illness
+"What does a rolling stone gathers no moss mean?" A plain, concrete answer was once taken as a sign of illness. In India it often shows only little schooling or an unknown proverb. Use one from the person's own language, such as "Jaisi karni, waisi bharni", or leave the test out.
+:::
+
+### When language itself is damaged
+[[Aphasia = loss of the ability to use or understand language because of brain damage]] comes most often from a stroke. Name the areas first.
+
+:::widget link
+{"figure":"language-areas","title":"The language areas, name the parts","note":"The same picture as at the Starting level, now as a quiz. Say what is lost when each area is damaged.","with":{"quiz":true}}
+:::
+
+- **Broca's**: slow speech with few small words, understanding mostly kept.
+- **Wernicke's**: smooth speech without sense, poor understanding, often no awareness of it.
+- **Conduction**: repeating is the main trouble.
+- **Global**: both speaking and understanding are badly lost.
+
+A person with Wernicke's aphasia may look "confused" or psychotic. Sudden trouble with speech is an emergency. Send the person to hospital at once.
+
+Children can have language trouble without any injury. **Developmental language disorder** is a lasting difficulty that hearing, intelligence or lack of contact does not explain. In [[dyslexia = a lasting difficulty in learning to read that schooling or intelligence does not explain]] the sounds inside words are hard to handle. It shows differently in Hindi or Kannada, where a letter stands for a syllable.
+
+### Can this person decide?
+Consent rests on reasoning. India's **Mental Healthcare Act 2017** presumes that every person can decide about his or her own mental health care. The abilities it names are:
+
+1. to **understand** the information that matters
+2. to **appreciate** what will probably follow from a decision, or from none
+3. to **communicate** the decision, in speech, writing, signs or any other way
+
+A decision that others think wrong does **not** by itself show a lack of capacity.
 
 :::widget decide
 {
@@ -313,9 +383,18 @@ The Act adds that a decision others consider **inappropriate or wrong** does not
 }
 :::
 
-:::clinician
-Diagnostic reasoning errors are a leading source of harm in mental health care. Common patterns include **diagnostic overshadowing** (attributing physical symptoms to a known mental illness, so that delirium, thyroid disease or a tumour is missed), **anchoring** on a referral label, **premature closure**, **search satisficing** (stopping once one abnormality is found) and the **framing effect** of how a case is presented at handover. Debiasing strategies with some support include structured checklists, deliberately generating alternatives ("what else could this be?", "what would I not want to miss?"), slowing down at key decision points, and feedback on outcomes.
-:::
+### One decision at one time
+A much-used clinical framework adds a fourth ability, **reasoning**: comparing the options. [[The law in detail -> ethics-law/2.1]] has its own section. Capacity is judged for one decision at one time, and must be looked at again when things change.
+
+### Your own errors
+Clinicians use the same shortcuts as everyone else, and patients pay for it.
+
+- [[Diagnostic overshadowing = blaming a physical symptom on a known mental illness and so missing its real cause]]: "He has schizophrenia, so the stomach pain is in his mind."
+- **Anchoring**: the word on the referral letter decides everything.
+- **Premature closure**: you stop thinking once one diagnosis fits.
+- **Search satisficing**: you find one problem and look for no second.
+
+Three habits help. Ask, "What else could this be?" Ask, "What must I not miss?" And find out later whether you were right.
 
 :::recall
 1. What is the jumping-to-conclusions bias, and how is it measured? || Deciding on little evidence; the beads task.
@@ -331,21 +410,23 @@ Q: A patient asked "Where do you live?" talks at length about the history of her
 - *Circumstantiality
 - Flight of ideas
 - Derailment
-> She reaches the goal after a detailed detour.
+> She takes a long way and arrives, so it is circumstantiality. In tangentiality she would never give the address. Flight of ideas is fast, with pressure to speak and quick jumps between linked ideas. In derailment the ideas slide away without a link.
 
 Q: Under the MHCA 2017, which statement about capacity is correct?
 - *A decision others consider wrong does not by itself show incapacity
 - A person with schizophrenia lacks capacity by definition
 - Capacity is judged once for all decisions
 - Family members decide whenever a patient refuses treatment
-> Capacity is presumed and judged against specific abilities, decision by decision.
+> The Act says that a decision which others consider wrong does not by itself show incapacity. A diagnosis such as schizophrenia never settles the matter. Capacity is judged for each decision, not once for all. Family members do not decide whenever a person refuses.
 :::
 
 ## 4.4 Creativity, intelligence and mental illness [core][advanced]
-### Is creativity the same as intelligence?
-- **Jacob Getzels and Philip Jackson** (1962) compared adolescents who were high in IQ but not in creativity with those high in creativity but not IQ. Both groups did equally well at school, but teachers **preferred the high-IQ students**; the creative students were more humorous and unconventional.
-- **Michael Wallach and Nathan Kogan** (1965) argued that creativity tests given like exams under time pressure partly measure intelligence. Given in a relaxed, **game-like, untimed** way, creativity and intelligence scores were nearly **independent**. Their four groups (high-high, high-low, low-high, low-low) differed in confidence, social behaviour and anxiety.
-- The **threshold hypothesis**: intelligence is necessary for creativity up to an IQ of about **120**; above that, other factors (personality, motivation, knowledge) matter more. Studies find support for a threshold for creative **potential** (divergent thinking), at varying IQ levels, but **creative achievement** keeps rising with intelligence. Overall, the correlation between IQ and divergent thinking is **modest**, around 0.2.
+Two old beliefs remain to be tested. One says that very clever people are the creative ones. The other says that genius and madness are neighbours. Each holds a grain of truth and a lot of error.
+
+### Clever or creative?
+**Jacob Getzels** and **Philip Jackson** compared teenagers with high IQ and those with high creativity. Both groups did equally well at school. Teachers **liked the high-IQ group better**. The creative ones were funnier and less obedient.
+
+**Michael Wallach** and **Nathan Kogan** saw a flaw in earlier studies. Creativity had been tested like an examination. They made it a relaxed **game without a time limit**. Now creativity and intelligence had almost nothing to do with each other.
 
 :::widget guess
 {
@@ -359,11 +440,22 @@ Q: Under the MHCA 2017, which statement about capacity is correct?
 }
 :::
 
-### The creative personality
-Across studies, creative people tend to be high in **openness to experience**, **tolerance of ambiguity**, **independence of judgment**, **intrinsic motivation** and **persistence**, and some show a mix of apparently opposite traits (playful and disciplined, humble and proud, as Csikszentmihalyi put it). Creativity in a **domain** also needs about a decade of deep knowledge and practice before major contributions: the "ten-year rule" seen in composers, painters and scientists.
+### The threshold idea
+The **threshold hypothesis** says that you need a certain intelligence to be creative, up to an IQ of about **120**. Above that, personality, motivation and knowledge count more.
 
-### Creativity and the brain
-There is no "creativity centre". Creative thinking involves cooperation between the **default mode network** (generating ideas, mind-wandering, imagination), the **executive control network** (evaluating and refining ideas) and the **salience network** (switching between them). The popular idea of a "right-brained" creative person is a myth.
+Later studies give a mixed picture. For creative **potential**, such as having many ideas, a threshold is sometimes found, at different levels. For creative **achievement**, more intelligence goes on helping.
+
+### What creative people are like
+The trait seen most often is [[openness to experience = a personality trait of curiosity and pleasure in new ideas, art and experiences]]. With it go tolerance for unclear situations, independent judgement, inner motivation and persistence. Many are playful and disciplined at once.
+
+They also **know** their field. Composers and scientists have often worked for about ten years before their great work. This is known as the **ten-year rule**, and it is a rough average, not a law.
+
+### Creativity in the brain
+There is no creativity centre, and "right-brained people" are a myth. Three networks work together.
+
+- The [[default mode network = brain areas that are active when the mind wanders, remembers or imagines]] throws up ideas.
+- The **executive control network** judges and improves them.
+- The **salience network** switches between the two.
 
 :::widget brainmap
 {
@@ -382,12 +474,23 @@ There is no "creativity centre". Creative thinking involves cooperation between 
 }
 :::
 
-### The "mad genius" question
-- Historical studies of famous writers and artists (Kay Redfield Jamison's work on poets, for example) found high rates of **mood disorders**, especially bipolar disorder.
-- **Nancy Andreasen's** study of writers at the Iowa Writers' Workshop found about 80 percent had a lifetime mood disorder, against 30 percent of comparison participants, though the sample was small and the diagnoses were not blind.
-- **Swedish population registers** covering over a million people found that people with **bipolar disorder**, and the **healthy siblings** of people with bipolar disorder or schizophrenia, were **over-represented in creative professions**; writers had higher rates of several disorders and of suicide. Studies of genetic risk scores for schizophrenia and bipolar disorder found they modestly predicted being in a creative profession.
-- **Interpretation**: a **shared vulnerability**, perhaps traits such as openness, unusual associations, reduced latent inhibition (letting in more "irrelevant" information) and high energy, may help creativity in mild forms and contribute to illness in severe forms. But most creative people are **not** mentally ill, severe episodes **impair** creative work, and treatment does not destroy creativity: many artists with bipolar disorder report working better when well.
+### Genius and illness: what was found
+- Studies of famous poets and artists found many with **mood disorders**, above all bipolar disorder. But the famous are not a fair sample.
+- **Nancy Andreasen** interviewed writers at a workshop in Iowa. About 80 percent had had a mood disorder, against 30 percent of the comparison group. The sample was small, and she knew who was a writer.
+- **Swedish registers** of over a million people showed more creative jobs among people with **bipolar disorder**. The same was true of the **healthy brothers and sisters** of people with bipolar disorder or schizophrenia. Writers had more illness and more suicide.
 
+### What it means, and what it does not
+The healthy relatives are the clue. They suggest a [[shared vulnerability = traits that can help creativity in a mild form and add to illness in a strong form]]. Unusual links between ideas, high energy and letting in more of the world may help one person and overwhelm another. Good memory and self-control may make the difference.
+
+Hold on to three facts. **Most creative people are not ill.** Severe illness **stops** creative work. Treatment does not destroy talent, and many artists work better when they are well.
+
+:::deeper Letting more of the world in
+Most of us learn to ignore what has proved unimportant. This is called latent inhibition. In a study of very able students, the most creative ones ignored less. More of the world reached their awareness.
+
+With good working memory, this extra material can become new ideas. With weaker control, it may feel like a flood. The same reduction is found in some people during acute psychosis. This fits the idea of a shared vulnerability, and it is still a theory.
+:::
+
+### A musician and his lithium
 :::widget decide
 {
   "scene": "Siddharth, 26, a promising musician in Kolkata with bipolar I disorder, is reluctant to continue lithium. He says, “When I'm high I write my best songs. Medicine will kill my creativity.”",
@@ -400,9 +503,8 @@ There is no "creativity centre". Creative thinking involves cooperation between 
 }
 :::
 
-:::clinician
-The reduced latent inhibition account (Carson, Peterson and Higgins' work with high-achieving creative students) proposes that creative people let more stimuli into awareness, which, combined with high intelligence and good working memory, supports original thought, while combined with poorer cognitive control it may increase vulnerability to psychosis. This "shared vulnerability" model fits the register findings on unaffected relatives. Clinically, the relevant question is rarely "creativity versus treatment" but how to minimise cognitive and emotional blunting: for example, lithium dose and level optimisation, avoiding unnecessary polypharmacy, and treating comorbid depression, which itself suppresses creativity more than any mood stabiliser.
-:::
+### Answering his fear
+His fear deserves a real answer. Feeling dull may come from the dose, from other medicines or from depression, and each can be looked at. He should **not** stop lithium suddenly or on his own, because the risk of mania and of suicide rises. Any change is made with the prescriber, slowly and with checks. The exception is poisoning: with vomiting, a coarse tremor, unsteady walking or confusion he takes no more tablets and goes to hospital at once. More is in [[living with lithium -> stabilisers/1.5]].
 
 :::recall
 1. What did Getzels and Jackson find? || High-IQ and high-creative adolescents did equally well at school, but teachers preferred the high-IQ students.
@@ -418,7 +520,7 @@ Q: Wallach and Kogan found creativity and intelligence nearly independent mainly
 - Studied only adults, not children
 - Used only verbal tests of intelligence
 - Excluded all high-IQ children from the sample
-> Removing exam-like pressure separated creativity from intelligence.
+> They took away time pressure and the feel of an examination, and creativity came apart from intelligence. They worked with schoolchildren, not with adults only. Using only verbal IQ tests was not what mattered. High-IQ children were part of the study, not left out.
 :::
 
 # Part V · Exam zone
@@ -471,7 +573,7 @@ Children move from crying and cooing to babbling, single words, two-word phrases
 | 2 to 5 years | Grammar grows; overregularisation | "I goed", "two mouses" |
 
 ### When to be concerned
-No babbling by 12 months, no words by 16 months, no two-word phrases by 24 months, or any loss of language at any age needs assessment, including a hearing test.
+Assess a child who does not babble by 12 months, has no words by 16 months or no two-word phrases by 24 months. Loss of language at any age needs assessment soon. Always include a hearing test.
 :::
 
 :::qa What does an IQ score mean, and what are its limitations? [starting]
@@ -506,6 +608,9 @@ Creative work needs divergent thinking to generate ideas and convergent thinking
 :::
 
 :::qa What are System 1 and System 2 thinking? Give two examples of each. [starting]
+### Short answer
+System 1 is fast and needs no effort. System 2 is slow, careful and limited by working memory. We use both all day.
+
 | | System 1 | System 2 |
 |---|---|---|
 | Nature | Fast, automatic, intuitive | Slow, effortful, deliberate |
@@ -535,6 +640,9 @@ Once a child has the concept "fruit", she can expect a new fruit like a rambutan
 :::
 
 :::qa What is insight in problem solving? How does it differ from trial-and-error? [starting]
+### Short answer
+Insight is a sudden new view of the problem. Trial and error is slow learning from wrong attempts.
+
 | | Insight | Trial and error |
 |---|---|---|
 | How the solution comes | Suddenly, after restructuring the problem | Gradually, as wrong attempts drop out |
@@ -561,6 +669,9 @@ Confirmation bias is the tendency to seek, notice and remember information that 
 :::
 
 :::qa Explain the five levels of language with examples. [starting]
+### Short answer
+Language can be studied as sounds, units of meaning, order of words, meaning, and use between people. Each level has its own rules and can fail on its own.
+
 | Level | Unit | Example |
 |---|---|---|
 | Phonology | Phonemes, the sounds that change meaning | "Pin" versus "bin"; Hindi "kal" versus "khal" |
@@ -597,6 +708,9 @@ Mental age stops rising in the late teens, but chronological age keeps rising, s
 :::
 
 :::qa What is the difference between fluid and crystallised intelligence? How do they change with age? [starting]
+### Short answer
+Fluid intelligence solves new problems and falls slowly after early adulthood. Crystallised intelligence is what we have learned, and it lasts.
+
 | | Fluid intelligence | Crystallised intelligence |
 |---|---|---|
 | Meaning | Reasoning about new problems | Knowledge and skills built up through education and experience |
@@ -725,6 +839,9 @@ Strong theoretical basis in neuropsychology and clear educational use; fewer ind
 :::
 
 :::qa Compare the classical, prototype and exemplar views of concepts, with evidence for each. [beginner]
+### Short answer
+Three views say that the mind stores a definition, an average, or many remembered members. Each explains a part of what people do.
+
 | View | A concept is | Evidence for | Evidence against |
 |---|---|---|---|
 | Classical | A set of defining features | Works for formal concepts (triangle, prime number) | No defining features for "game"; fuzzy boundaries; typicality effects |
@@ -736,6 +853,9 @@ People probably use prototypes for quick judgments, exemplars for unusual cases,
 :::
 
 :::qa Explain the Wason selection task and the reasons proposed for why the social version is easier. [beginner]
+### Short answer
+People must look for the card that could **break** the rule, and few do. When the rule is about permission, most people find it at once. Several explanations are still open.
+
 ### The abstract task
 Cards: E, K, 4, 7. Rule: "If a card has a vowel on one side, it has an even number on the other." Correct choice: **E and 7**. Fewer than one in ten choose this; most choose E, or E and 4.
 
@@ -768,6 +888,9 @@ Tower tasks (Tower of London) measure planning in frontal lobe conditions.
 :::
 
 :::qa Describe the major obstacles to problem solving and the classic experiments that demonstrated them. [beginner]
+### Short answer
+Past experience, fixed ideas about objects, looking only for support and hidden assumptions all block solutions. Each has its own famous experiment.
+
 | Obstacle | Meaning | Experiment |
 |---|---|---|
 | Mental set (Einstellung) | Using a familiar method when a simpler one exists | Luchins' water jars |
@@ -781,6 +904,9 @@ Breaks and incubation, restating the problem, listing object features, generatin
 :::
 
 :::qa What is the difference between normative and descriptive models of decision making? Explain bounded rationality. [beginner]
+### Short answer
+Normative models say how we should choose, descriptive models how we do. Bounded rationality means choosing sensibly within limits of time, facts and brain power.
+
 | | Normative | Descriptive |
 |---|---|---|
 | Question | How should a rational person decide? | How do people actually decide? |
@@ -790,13 +916,16 @@ Breaks and incubation, restating the problem, listing object features, generatin
 Herbert Simon argued that people have limited time, information and processing capacity, so they **satisfice**: they choose the first option that meets their needs rather than searching for the best.
 
 ### Example
-Choosing a coaching institute: rather than comparing every one in the city, a student picks the first with good results, a reasonable fee and a convenient location.
+Choosing a place to study: rather than comparing every one in the city, a student picks the first with good results, a reasonable fee and a convenient location.
 
 ### Gigerenzer's view
 Simple heuristics can be **ecologically rational**: well matched to real environments, sometimes beating complex models.
 :::
 
 :::qa What are the main stages of children's private speech, according to Vygotsky? What does research show? [beginner]
+### Short answer
+Speech moves inwards: first others guide the child, then she guides herself aloud, and at last silently. Studies support this order.
+
 ### Stages
 1. **Social speech**: adults guide the child's actions with words.
 2. **Private speech**: the child talks aloud to guide herself, especially from about 3 to 7 years.
@@ -813,6 +942,9 @@ Piaget called it egocentric speech, a sign of immature thought that simply fades
 :::
 
 :::qa Explain Chomsky's arguments against Skinner's account of language. How have later researchers responded? [beginner]
+### Short answer
+Chomsky argued that imitation and reward can't explain grammar, so something is inborn. Later work found that babies learn from input far better than he thought, and that people around them matter.
+
 ### Chomsky's arguments
 1. **Productivity**: children say sentences they have never heard.
 2. **Poverty of the stimulus**: input is too limited to teach complex grammar.
@@ -833,6 +965,9 @@ Children bring strong learning abilities, and possibly language-specific biases,
 :::
 
 :::qa Explain Thurstone's primary mental abilities and how his theory relates to Spearman's g. [beginner]
+### Short answer
+Thurstone found seven abilities where Spearman saw one. Later the seven turned out to correlate, so both views fit into one hierarchy.
+
 ### The seven abilities
 Verbal comprehension, word fluency, number, space, associative memory, perceptual speed and inductive reasoning.
 
@@ -847,6 +982,9 @@ When Thurstone tested broader samples, his primary abilities correlated with eac
 :::
 
 :::qa Describe Guilford's structure of intellect model and evaluate it. [beginner]
+### Short answer
+Guilford described each ability as an operation on a content that gives a product. The cube is tidy and gave us divergent production, but the data do not support so many separate abilities.
+
 ### The model
 Every ability combines three dimensions:
 - **Operations**: cognition, memory (later split into recording and retention), divergent production, convergent production, evaluation.
@@ -865,6 +1003,9 @@ The total grew from 120 to 150 to 180 abilities.
 :::
 
 :::qa What is emotional intelligence? Compare ability, mixed and trait models. [beginner]
+### Short answer
+Emotional intelligence is skill with feelings, one's own and others'. The ability model tests that skill. The other two mostly measure personality.
+
 | Model | Proponents | Definition | Measure |
 |---|---|---|---|
 | Ability | Mayer and Salovey | Perceiving, using, understanding and managing emotions | MSCEIT, with right and wrong answers |
@@ -878,19 +1019,19 @@ The total grew from 120 to 150 to 180 abilities.
 :::
 
 ## 5.3 Q&A bank · Advanced [advanced]
-These are the long, analytical questions asked in competitive exams, clinical entrances and MA examinations.
+These questions ask you to compare, to weigh evidence and to apply it to a person. Plan your answer on paper first, then open the model.
 
 :::qa Trace the development of intelligence theories from Spearman to the Cattell-Horn-Carroll model. Is there a consensus? [advanced]
 ### Short answer
 Factor-analytic theories moved from a single g, through multiple independent abilities, to hierarchical models in which g sits at the top of broad and narrow abilities. CHC is the closest thing to a consensus.
 
 ### The sequence
-1. **Spearman (1904)**: the positive manifold explained by g plus specific factors.
-2. **Thurstone (1938)**: seven primary mental abilities; later a second-order g.
-3. **Guilford (1955 onwards)**: operations × contents × products, up to 180 abilities; no g.
-4. **Vernon (1950)**: g, then v:ed and k:m, then minor and specific factors.
+1. **Spearman**: the positive manifold explained by g plus specific factors.
+2. **Thurstone**: seven primary mental abilities; later a second-order g.
+3. **Guilford**: operations × contents × products, up to 180 abilities; no g.
+4. **Vernon**: g, then v:ed and k:m, then minor and specific factors.
 5. **Cattell and Horn**: fluid versus crystallised intelligence, then about nine broad abilities.
-6. **Carroll (1993)**: three strata from reanalysis of more than 460 data sets.
+6. **Carroll**: three strata from reanalysis of more than 460 data sets.
 7. **CHC**: Cattell-Horn and Carroll merged; basis of most modern tests.
 
 ### The consensus
@@ -976,7 +1117,7 @@ Creativity relates modestly to intelligence (about 0.2), with intelligence perha
 Shared traits such as openness, reduced latent inhibition and unusual associations, helpful with good cognitive control and harmful with poor control.
 
 ### Clinical implication
-Treat illness while protecting creativity: optimise doses, avoid blunting, and use the person's own records of mood and output.
+Treat the illness and protect the creative work. Ask about dullness, look at dose and other medicines with the prescriber, and use the person's own record of mood and output.
 :::
 
 :::qa Evaluate the Sapir-Whorf hypothesis in the light of research on colour, space and kinship. [advanced]
@@ -1001,6 +1142,9 @@ Language works as a tool that makes some distinctions quicker and more habitual,
 :::
 
 :::qa Compare mental logic and mental models theories of deductive reasoning. Which explains the evidence better? [advanced]
+### Short answer
+Mental logic says that we follow rules in the mind. Mental models says that we picture possible situations. The second explains more of the errors people make.
+
 | | Mental logic | Mental models |
 |---|---|---|
 | Claim | People have formal inference rules in the mind | People build small models of possible situations and check for counterexamples |
@@ -1018,6 +1162,9 @@ Mental models fits more of the data, although dual-process views add that fast i
 :::
 
 :::qa Explain dual-process theories of reasoning. What are their strengths and criticisms? [advanced]
+### Short answer
+Dual-process theories separate fast, automatic thinking from slow, careful thinking. They explain many errors, but the two kinds are less neatly divided than the names suggest.
+
 ### Claim
 Reasoning involves two kinds of process: Type 1 (fast, automatic, associative, independent of working memory) and Type 2 (slow, deliberate, rule-based, dependent on working memory).
 
@@ -1036,6 +1183,9 @@ Slowing down at key decisions, checklists and "consider the opposite" strategies
 :::
 
 :::qa How does expertise change problem solving? Discuss chunking, deliberate practice and the limits of practice. [advanced]
+### Short answer
+Experts have large, well-ordered knowledge and see the principle behind a problem. Practice with feedback builds this, but it does not explain all differences between people.
+
 ### What experts do differently
 | Feature | Evidence |
 |---|---|
@@ -1055,8 +1205,11 @@ Experienced clinicians recognise patterns quickly, but this can also produce pre
 :::
 
 :::qa What is metacognition? Explain its role in learning and in psychological disorders. [advanced]
+### Short answer
+Metacognition is knowing and steering your own thinking. It helps students to study what they don't know, and in illness, beliefs about thinking can keep symptoms going.
+
 ### Definition
-Knowledge about one's own thinking (person, task, strategy knowledge) and the regulation of it (planning, monitoring, evaluating).
+It is knowledge about one's own thinking (person, task and strategy) together with the steering of it (planning, monitoring and evaluating).
 
 ### In learning
 - Accurate monitoring decides what to restudy; immediate judgments of learning are inflated by fluency, delayed ones are accurate.
@@ -1073,6 +1226,9 @@ Knowledge about one's own thinking (person, task, strategy knowledge) and the re
 :::
 
 :::qa Discuss the critical period hypothesis for language. What evidence supports and challenges it? [advanced]
+### Short answer
+Language is learned most easily early in life. The decline with age is gradual, so "sensitive period" is the better name.
+
 ### The hypothesis
 Lenneberg proposed that language is acquired most easily before puberty, as the brain matures.
 
@@ -1092,6 +1248,9 @@ A **sensitive period**, strongest for phonology and grammar, fits the evidence b
 :::
 
 :::qa Evaluate Sternberg's triarchic theory of intelligence. [advanced]
+### Short answer
+Sternberg added creative and practical ability to the analytical kind. The idea is useful, but the three parts have been hard to measure apart.
+
 ### The theory
 - **Analytical**: metacomponents, performance and knowledge-acquisition components.
 - **Creative**: dealing with novelty and automatising familiar tasks.
@@ -1113,6 +1272,9 @@ A valuable widening of the concept of intelligence, with mixed empirical support
 :::
 
 :::qa What is test bias? How should intelligence be assessed fairly in a multilingual country like India? [advanced]
+### Short answer
+A test is biased when a score means different things for different groups. Fair assessment uses the person's language, fitting norms, several sources and honest limits.
+
 ### Kinds of bias
 | Kind | Meaning | Example |
 |---|---|---|
@@ -1131,6 +1293,9 @@ A valuable widening of the concept of intelligence, with mixed empirical support
 :::
 
 :::qa A 7-year-old in Class 2 is referred for "low IQ" because she cannot read. Outline your assessment and possible explanations. [advanced]
+### Short answer
+Not reading is not the same as low intelligence. Check hearing, sight, language and schooling first, then test reasoning, reading and daily skills separately.
+
 ### Possible explanations
 | Explanation | Clues |
 |---|---|
@@ -1150,10 +1315,13 @@ A valuable widening of the concept of intelligence, with mixed empirical support
 6. Observation in class and teacher reports.
 
 ### Outcome
-A diagnosis is made only when the pattern fits; many children labelled "low IQ" have specific, treatable reading difficulties.
+Make a diagnosis only when the pattern fits. Many children called "low IQ" have a specific reading difficulty that can be helped. If she has lost skills or has fits, a doctor should see her soon.
 :::
 
 :::qa Discuss the major theories of creativity and evaluate them. [advanced]
+### Short answer
+Some theories describe the steps of creating, some the person, and some the society that judges the work. Together they explain more than any one alone.
+
 | Theory | Key idea | Strength | Limitation |
 |---|---|---|---|
 | Wallas's stages | Preparation, incubation, illumination, verification | Matches creators' accounts; incubation effect supported | Stages overlap and repeat in practice |
@@ -1205,11 +1373,11 @@ J. P. Das, Jack Naglieri and John Kirby proposed, and Das, Kar and Parrila devel
 :::
 
 :::word Short note: prospect theory
-Kahneman and Tversky's descriptive theory of decision under risk. Outcomes are evaluated as gains or losses from a reference point rather than as final wealth. The value function is concave for gains (risk aversion) and convex for losses (risk seeking), and steeper for losses: losses weigh about twice as much as equal gains (loss aversion). Decision weights overweight small probabilities and underweight moderate to large ones, explaining why people buy both lottery tickets and insurance. It explains framing effects such as the Asian disease problem, the endowment effect and the disposition to hold losing investments.
+This is Kahneman and Tversky's descriptive theory of decisions under risk. Outcomes are evaluated as gains or losses from a reference point rather than as final wealth. The value function is concave for gains (risk aversion) and convex for losses (risk seeking), and steeper for losses: losses weigh about twice as much as equal gains (loss aversion). Decision weights overweight small probabilities and underweight moderate to large ones, explaining why people buy both lottery tickets and insurance. It explains framing effects such as the Asian disease problem, the endowment effect and the disposition to hold losing investments.
 :::
 
 :::word Short note: Flynn effect
-The rise in average IQ test scores of about 3 points per decade across the twentieth century in many countries, largest on fluid tests such as Raven's matrices. It is too fast to be genetic. Proposed causes are better nutrition and health, more schooling, smaller families, a more cognitively demanding environment and familiarity with abstract classification. Since the 1990s some countries, such as Norway, show stagnation or reversal, found within families and so environmental. Implications: tests need re-norming, outdated norms inflate scores (important in disability and legal decisions), and intelligence is strongly shaped by environment.
+Average IQ scores rose by about 3 points per decade across the twentieth century in many countries. The rise was largest on fluid tests such as Raven's matrices. It is too fast to be genetic. Proposed causes are better nutrition and health, more schooling, smaller families, a more cognitively demanding environment and familiarity with abstract classification. Since the 1990s some countries, such as Norway, show stagnation or reversal, found within families and so environmental. Implications: tests need re-norming, outdated norms inflate scores (important in disability and legal decisions), and intelligence is strongly shaped by environment.
 :::
 
 ## 5.5 Viva rapid-fire [core]
@@ -1281,209 +1449,209 @@ Q: The bat-and-ball problem is used to measure:
 - *Cognitive reflection
 - Crystallised intelligence and vocabulary
 - Successive processing of number
-> It is part of the Cognitive Reflection Test.
+> The first answer, 10 rupees, must be held back and checked, which is cognitive reflection. The problem has one right answer, so it does not test divergent thinking. It needs no vocabulary or stored knowledge. It is not a matter of keeping numbers in order.
 
 Q: A "game" has no single feature shared by all games. This argues against which view of concepts?
 - The prototype view
 - The exemplar view
 - *The classical view
 - The theory-based view
-> Family resemblance undermines necessary and sufficient features.
+> The classical view needs a defining feature, and games have none in common. The prototype view needs only likeness to a best example. The exemplar view needs only remembered games. The theory-based view asks how we explain games, not which feature they share.
 
 Q: Which strategy in concept attainment changes only one attribute at a time from a positive instance?
 - Simultaneous scanning
 - Successive scanning
 - Focus gambling
 - *Conservative focusing
-> One change at a time is conservative focusing.
+> Conservative focusing changes one feature at a time from a "yes" card. Simultaneous scanning holds all rules in mind. Successive scanning tests one rule after another. Focus gambling changes several features at once.
 
 Q: "If it is a mango, it is a fruit. This is not a fruit. Therefore it is not a mango." This is:
 - Affirming the consequent
 - Denying the antecedent
 - Belief bias
 - *Modus tollens
-> If P then Q; not Q; therefore not P.
+> It moves from "not a fruit" to "not a mango", which is modus tollens and valid. Affirming the consequent would start from "it is a fruit". Denying the antecedent would start from "it is not a mango". Belief bias is judging by what we believe.
 
 Q: The drinking-age version of the Wason task is solved far more often than the abstract version. Cosmides explained this by:
 - Johnson-Laird's mental models
 - Cheng and Holyoak's pragmatic schemas
 - *An evolved cheater-detection mechanism
 - Belief bias in favour of social rules
-> She proposed a specialised module for detecting social contract violations.
+> Cosmides proposed an evolved ability to detect cheats. Mental models are Johnson-Laird's idea. Pragmatic schemas were proposed by Cheng and Holyoak. Belief bias does not explain why the social rule is solved correctly.
 
 Q: Match: (a) Duncker, (b) Luchins, (c) Maier, (d) Wertheimer. (i) Productive thinking; (ii) Two-string problem; (iii) Water jars; (iv) Candle problem.
 - a-iii, b-iv, c-ii, d-i
 - *a-iv, b-iii, c-ii, d-i
 - a-iv, b-ii, c-iii, d-i
 - a-i, b-iii, c-ii, d-iv
-> Candle, jars, strings, productive thinking.
+> Duncker made the candle problem (iv), Luchins the water jars (iii), Maier the two strings (ii), and Wertheimer wrote on productive thinking (i). Every other row gives at least two of them the wrong work.
 
 Q: Means-ends analysis is best described as:
 - *Cutting the gap to the goal through sub-goals
 - Trying every possible move in a fixed order
 - Waiting for a sudden insight after incubation
 - Starting from the goal and working backwards
-> Newell and Simon's key heuristic.
+> Means-ends analysis reduces the gap to the goal and sets sub-goals. Trying every move in order is an algorithm. Waiting for sudden insight is incubation. Starting from the goal is working backwards.
 
 Q: Chess masters recall real game positions much better than novices but random positions no better. This shows that expertise depends on:
 - A better general memory for any material
 - Faster processing speed on every task
 - *Stored, meaningful chunks
 - Higher fluid intelligence than novices
-> Chunks help only when the material is meaningful.
+> Masters have stored meaningful chunks, which help only with real positions. A better general memory would help with random pieces too. Faster processing would also help with both. Higher fluid intelligence was not what the study showed.
 
 Q: Statement I: The availability heuristic judges probability by ease of recall. Statement II: It leads people to overestimate dramatic, well-reported causes of death.
 - *Both statements are correct
 - Only Statement II is correct
 - Only Statement I is correct
 - Neither statement is correct
-> Vivid examples are easier to recall and inflate estimates.
+> Both are correct: we judge by ease of recall, and dramatic deaths are easy to recall. So the options that accept only one statement fail, and so does "neither".
 
 Q: Programme A "saves 200 of 600" is preferred, but Programme C "400 of 600 die" is rejected, although they are identical. This is:
 - Anchoring
 - The endowment effect
 - The sunk cost fallacy
 - *A framing effect
-> The description, not the outcome, changed the choice.
+> The outcome is the same and only the words changed, which is a framing effect. Anchoring needs a first number that pulls the estimate. The endowment effect is about owning something. The sunk cost fallacy is about money already spent.
 
 Q: Continuing a failing business because "we've already invested ₹20 lakh" is:
-- Satisficing
+- The satisficing rule
 - *The sunk cost fallacy
-- Loss aversion only
-- Hindsight bias
-> Past, unrecoverable costs should not drive future decisions.
+- The planning fallacy
+- The hindsight bias
+> The money already spent drives the choice, which is the sunk cost fallacy. Satisficing is taking what is good enough. The planning fallacy is expecting a task to take less time and money than it will. Hindsight bias comes after the result is known.
 
 Q: Nelson and Narens' model of metacognition has two main processes between the meta and object levels:
 - Encoding and retrieval
 - Planning and evaluation
 - *Monitoring and control
 - Fluency and accuracy
-> The meta level monitors and controls the object level.
+> The upper level monitors the lower one and controls it. Encoding and retrieval are stages of memory. Planning and evaluation belong to regulation in Flavell's line. Fluency and accuracy describe a judgement, not the two processes.
 
 Q: Assertion (A): Rosch Heider's Dani study counts against strong linguistic determinism. Reason (R): Dani speakers, with two colour terms, still remembered focal colours better than non-focal colours.
 - A is true, R is false
 - *Both are true, and R explains A
 - Both are true, but R does not explain A
 - A is false, R is true
-> Memory followed perceptual focal colours, not vocabulary.
+> Both are true, and memory for focal colours without words is the reason why the study speaks against determinism. So the options that call A or R false are wrong, and so is the one that denies the link.
 
 Q: According to Vygotsky, thought and language:
 - Are identical from the moment of birth
 - Are both innate, separate brain modules
 - Develop only through reinforcement
 - *Have separate roots and merge around age 2
-> Separate roots, then merging into verbal thought.
+> For Vygotsky they have separate roots and join at about 2. He did not think them the same from birth. Inborn modules are closer to Chomsky. Growth only through reinforcement is Skinner's view.
 
 Q: Skinner's term for a verbal response reinforced by obtaining what is asked for is a:
 - *Mand
 - Echoic
 - Tact
 - Autoclitic
-> Mands are requests.
+> A mand is a request, rewarded by getting the thing. An echoic repeats what was heard. A tact names something. An autoclitic comments on the speaker's own words, as in "I think".
 
 Q: Which finding supports a sensitive period for language?
 - Bilinguals have smaller vocabularies in each language
 - Infants babble at about six months in every culture
 - *Immigrants' grammar proficiency declines with later age of arrival
-- Children overregularise past tenses
-> Johnson and Newport's age-of-arrival effect.
+- Children overregularise past tenses and say goed for went
+> Grammar gets weaker the later people arrive, which fits a sensitive period. Smaller vocabularies in each language say nothing about age. Babbling everywhere shows a shared start, not a window. Overregularising shows that children use rules.
 
 Q: Thurstone's primary mental abilities include all EXCEPT:
 - *Musical ability
 - Perceptual speed
 - Word fluency
 - Associative memory
-> Musical intelligence is Gardner's, not Thurstone's.
+> Musical ability is one of Gardner's intelligences. Perceptual speed, word fluency and associative memory are all among Thurstone's seven.
 
 Q: Guilford's final structure-of-intellect model contains how many abilities?
 - 120
 - *180
 - 150
 - 7
-> Six operations, five contents, six products.
+> The last version has 180 abilities: six operations, five contents and six products. The first had 120. The middle one had 150. Seven is the number of Thurstone's abilities.
 
 Q: Which ability typically declines most with age in adulthood?
 - Vocabulary
 - General information
-- Crystallised knowledge
+- Well-practised skills
 - *Fluid reasoning
-> Gf peaks early and declines; Gc holds.
+> Fluid reasoning falls most. Vocabulary, general information and well-practised skills hold up much better.
 
 Q: Carroll's three-stratum theory was based on:
 - *Reanalysis of hundreds of data sets
 - Brain-lesion studies of adults after stroke
 - A single large sample of Indian schoolchildren
 - Gardner's criteria for an intelligence
-> More than 460 data sets.
+> Carroll worked again through more than 460 sets of data. He did not study brain lesions. He did not rely on one sample. Gardner's criteria had no part in it.
 
 Q: Which is NOT one of Gardner's criteria for an intelligence?
 - Isolation by brain damage
 - Existence of savants and prodigies
 - *A high correlation with g
 - A distinctive developmental history
-> Gardner explicitly sought independence from g.
+> Gardner looked for abilities that stand apart from g, so a high correlation with g is no criterion. Loss through brain damage, savants and prodigies, and an own path of development are all on his list.
 
 Q: Sternberg's contextual subtheory concerns:
 - Metacomponents and performance components
 - *Adapting to, shaping and selecting environments
 - Dealing with novelty and automatisation
 - Simultaneous and successive processing
-> Practical intelligence.
+> The contextual part is practical: adapting, shaping and selecting. Metacomponents and performance components are the analytical part. Novelty and automatisation are the creative part. Simultaneous and successive processing are from PASS.
 
 Q: In PASS theory, Luria's first functional unit supports:
 - Planning
 - Simultaneous processing
 - Successive processing
 - *Attention-arousal
-> The brainstem and reticular system regulate arousal and attention.
+> The first unit, with the brainstem, keeps us awake and attentive. Planning belongs to the third unit, the frontal lobes. Simultaneous and successive processing both belong to the second unit.
 
 Q: Ability-based emotional intelligence is measured by:
 - *The MSCEIT
 - The TTCT
 - The CAS
 - Raven's matrices
-> Mayer-Salovey-Caruso Emotional Intelligence Test.
+> The MSCEIT has right and wrong answers about emotions. The TTCT measures creative thinking. The CAS measures the PASS processes. Raven's matrices measure g through patterns.
 
 Q: The ICD-10 IQ band for moderate intellectual disability is:
 - 50 to 69
 - 70 to 84
 - 20 to 34
 - *35 to 49
-> Mild 50 to 69; moderate 35 to 49.
+> Moderate is 35 to 49. The band 50 to 69 is mild. The band 20 to 34 is severe. Scores of 70 to 84 are above the range for intellectual disability.
 
 Q: In Wallas's model, the stage in which the problem is set aside is:
 - Preparation
 - Illumination
 - *Incubation
 - Verification
-> Incubation follows preparation.
+> Incubation is the stage of setting the problem aside. Preparation is the hard work before it. Illumination is the sudden idea. Verification is the testing after it.
 
 Q: Arrange chronologically: (1) Gardner's multiple intelligences, (2) Spearman's g, (3) Thurstone's primary abilities, (4) Guilford's structure of intellect.
 - 2, 4, 3, 1
 - *2, 3, 4, 1
 - 3, 2, 4, 1
 - 2, 3, 1, 4
-> 1904, 1938, 1955, 1983.
+> Spearman came in 1904, Thurstone in 1938, Guilford in the 1950s and Gardner in 1983. The other orders put Guilford before Thurstone, Thurstone before Spearman, or Gardner before Guilford.
 
 Q: Heritability of IQ is best described as:
 - The share of one person's IQ caused by genes
 - The cause of average differences between groups
 - A fixed value across all populations and ages
 - *The share of population IQ variation linked to genes
-> It is a population statistic that changes with context.
+> Heritability is the share of variation in a population that goes with genes. It says nothing about one person's IQ. It does not explain differences between groups. It is not fixed, since it changes with age and surroundings.
 
 Q: Which explanation of the Flynn effect is ruled out by its speed?
 - Better nutrition and health care
 - *Genetic change in the population
 - More years of schooling for children
 - Familiarity with tests and test formats
-> Gene frequencies cannot change that fast.
+> Genes in a population can't change much in a few decades. Better nutrition can work within one generation. So can more schooling. Familiarity with tests can grow even faster.
 
 Q: People with delusions often decide which jar beads come from after only one or two beads. This is:
-- Belief bias
+- The belief bias in arguments
 - The availability heuristic
 - *The jumping-to-conclusions bias
-- Functional fixedness
-> A hasty data-gathering style linked to delusions.
+- The functional fixedness effect
+> Deciding after one or two beads is the jumping-to-conclusions bias. Belief bias is judging an argument by its conclusion. The availability heuristic uses ease of recall. Functional fixedness is about the use of objects.
 :::
 `;

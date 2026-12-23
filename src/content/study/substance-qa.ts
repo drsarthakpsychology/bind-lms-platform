@@ -5,77 +5,73 @@ export const qa = String.raw`
 
 :::qa Why do some people who drink or use drugs become addicted while most do not? [starting]
 ### Short answer
-Addiction grows from a mix of the person (genes, temperament, mental health), the substance (how fast and strongly it acts, how much and how often it is used) and the setting (stress, friends, availability, culture). No single factor decides it.
-### Factors that raise the risk
+No single cause decides it. Addiction grows where three things meet: a person at risk, a substance that acts fast and strongly, and a life with much stress and few other rewards.
+### What raises the risk
 | Person | Substance and use | Setting |
 |---|---|---|
-| Family history of addiction | Starting young, especially before 15 | Easy availability and low price |
-| Impulsivity, sensation-seeking | Fast-acting routes (smoking, injecting) | Friends and family who use |
-| Anxiety, depression, ADHD, trauma | Daily or binge use | Stress, poverty, unemployment |
-| Low self-esteem, loneliness | Highly addictive drugs (heroin, nicotine, methamphetamine) | Lack of other rewards in life |
-### Protective factors
-Warm family relationships, school or work engagement, meaningful activities, good coping skills, delayed first use.
-### Key message
-People do not choose to become addicted, but they can choose to seek help, and recovery is common.
+| Addiction in the family | Starting before about 15 | Easy to get and cheap |
+| Impulsive, seeks thrills | Smoked or injected, so it acts fast | Friends and family who use |
+| Anxiety, depression, ADHD, trauma | Daily or very heavy use | Poverty, no work, stress |
+| Loneliness | Heroin, nicotine, methamphetamine | Few other joys in life |
+### Two brothers
+Ravi and Mohit both tried heroin at 19. Ravi had a job he loved and moved away. Mohit had lost his mother, could not sleep, and found that heroin made the nights quiet. The drug was the same. What it did **for** each of them was not.
+### What protects
+Warm family ties, school or work that matters, ways of coping, and starting late or never. People do not choose to become addicted. They can choose to look for help, and many recover.
 :::
 
 :::qa How would you explain tolerance and withdrawal to the family of a man who drinks daily? [starting]
 ### Short answer
-His brain has adapted to alcohol. He now needs more to feel the same effect (tolerance), and when he stops, his brain is left over-excited and he feels ill (withdrawal). This is a sign of physical dependence, not of weak character.
-### A plain explanation for the family
-- "Alcohol is like a brake on the brain. Drinking every day, the brain presses its own accelerator harder to stay awake and working."
-- "When he stops suddenly, the brake is gone but the accelerator is still pressed: shaking, sweating, fear, sleeplessness, and in severe cases fits or confusion."
-### Why it matters
-1. Stopping suddenly at home can be dangerous after heavy daily drinking.
-2. Withdrawal can be treated safely with medicine under medical care.
-3. Morning drinking to "steady the nerves" is a sign of dependence; it is a reason to get help, not to hide.
+His brain has adapted to alcohol. So he needs more to feel the same (tolerance), and he feels ill without it (withdrawal). This is a body that has got used to alcohol, not a weak character.
+### Words you can use
+"Alcohol is a brake on the brain. He drinks every day, so his brain presses the accelerator harder to stay awake. When he stops suddenly, the brake is gone and the accelerator is still down. That is the shaking, the sweating and the fear."
+### What the family must know
+1. **He must not stop suddenly at home** after heavy daily drinking. Fits and dangerous confusion can follow.
+2. A doctor can make withdrawal safe with medicine and vitamin B1.
+3. A drink on waking is a sign to get help. It is not a reason to hide him.
+4. A fit, confusion or seeing things is an emergency: call 112 or 108.
 :::
 
 :::qa Bhang is part of Holi in many places and sold legally in some states. Is it harmless? [starting]
 ### Short answer
-No. Bhang contains THC, the same chemical that causes the high in ganja and charas. Cultural acceptance does not remove its risks, especially for young people, heavy users and anyone with a history of psychosis.
-### Risks
-| Risk | Detail |
+No. Bhang contains THC, the same substance that gives the high in ganja and charas. A festival makes it accepted. It does not make it safe for everyone.
+### The risks
+| Risk | Why |
 |---|---|
-| Unpredictable dose | Edible bhang acts slowly (an hour or more), so people take more and end up with severe intoxication |
-| Acute anxiety and panic | Common with large doses |
-| Psychosis | Brief psychotic episodes; raised risk of lasting psychosis with frequent or heavy use |
-| Accidents | Impaired driving and judgement |
+| Too much at once | It takes an hour or more to act, so people take more while they wait |
+| Panic | Common after a large amount |
+| Psychosis | Short episodes can happen; frequent, heavy use raises the risk of lasting illness |
+| Accidents | Slow reactions and poor judgement |
 | Dependence | With regular use |
-### Balanced message
-Respect the festival and culture, but share facts: smaller amounts, wait before taking more, never drive, avoid if you or close family have had psychosis, and keep it away from children.
+### What to say
+Respect the festival, then give facts. Take little and wait. Never drive. Keep it away from children. If you or a close relative has had psychosis, leave it out completely.
 :::
 
 :::qa A woman says her husband's drinking is "not a problem because he only drinks after work". What would you ask next? [starting]
 ### Short answer
-Ask about amount, pattern, control, harms and withdrawal, gently and specifically, because "only after work" can still mean heavy daily drinking.
-### Questions, in order
-1. **How much** on a typical evening, and in what (beer, whisky, country liquor)? Convert to standard drinks.
-2. **How often**: every day? Weekends more?
-3. **Control**: does he mean to have one and end up having many? Has he tried to cut down?
-4. **Morning**: shaking, sweating or a drink in the morning?
-5. **Harm**: arguments, violence, money problems, missed work, accidents, health problems.
-6. **Safety**: does he drive after drinking? Is anyone at home afraid of him?
-7. **Her own well-being**: how is she coping?
-### Why
-Daily drinking above low-risk levels, even "only in the evening", can cause liver disease, dependence and family harm.
+"After work" tells you when, not how much. Every evening, half a bottle, is also "only after work". So ask kindly and exactly about amount, control, mornings, harm and safety.
+### Questions, in this order
+1. **How much** on a usual evening, and of what? Turn it into standard drinks.
+2. **How often?** Is there an evening without?
+3. **Control**: does one become many? Has he tried to cut down?
+4. **Mornings**: does he shake, sweat or need a drink?
+5. **Harm**: money, work, health, accidents.
+6. **Safety**: does he drive? "Are you ever afraid of him?"
+7. **Herself**: "And how are you?"
+### Why the last two matter
+She has come about him, and she may be the one in danger. Ask these questions when she is alone. If there is violence, tell your senior the same day and make a safety plan. The women's helpline is 181.
 :::
 
 :::qa Is a relapse a sign that treatment has failed? [starting]
 ### Short answer
-No. Relapse is common in all long-term conditions, including addiction. It is a signal to adjust the plan and learn from what happened, not a reason to give up.
-### Comparison with other conditions
-| Condition | Relapse after treatment |
-|---|---|
-| Addiction | Common, especially in the first year |
-| High blood pressure | Common when tablets or diet are stopped |
-| Asthma | Common with triggers or stopping inhalers |
-### What to do after a relapse
-1. Respond without shame or punishment.
-2. Ask what led to it: triggers, stress, cravings, people, places.
-3. Check safety (overdose risk is higher after a period of abstinence).
-4. Strengthen the plan: medicines, support, coping skills, avoiding triggers.
-5. Remember progress made before the relapse.
+No. Relapse is common in every long illness. It shows that the plan needs a change, not that the person or the treatment is worthless.
+### Compare
+When a man with high blood pressure stops his tablets, the pressure rises again. Nobody says, "Treatment has failed, go home." We ask what happened and begin again. Addiction deserves the same.
+### After a relapse
+1. **Safety first.** After a time without opioids the old amount can kill. After alcohol, think of withdrawal.
+2. **No shame.** "I am glad you came back."
+3. **Learn.** Where was he, with whom, and what did he feel just before?
+4. **Change the plan**: a medicine, more support, another way home.
+5. **Count what was gained.** Four sober months are four sober months.
 :::
 
 ${qa2.starting}
@@ -83,84 +79,83 @@ ${qa2.starting}
 ## 4.3 Q&A bank · Beginner [core][beginner]
 :::qa Apply the eleven criteria to a case and rate the severity: a 30-year-old man smokes ganja daily, has failed to cut down twice, misses college, has stopped football, keeps using despite his mother's distress, feels irritable and sleepless when he stops, and needs more to get high. [beginner]
 ### Short answer
-He meets at least seven criteria: cannabis use disorder, severe.
-### Criteria met
-| Group | Criterion | Evidence |
+He clearly meets six criteria, and probably more. This is **cannabis use disorder, severe**.
+### Prove each one from the story
+| Group | Criterion | What shows it |
 |---|---|---|
-| Impaired control | Wants to cut down or failed attempts | Two failed attempts |
-| Social impairment | Role failure | Missing college |
-| Social impairment | Continuing despite social problems | Mother's distress |
-| Social impairment | Giving up activities | Stopped football |
-| Pharmacological | Tolerance | Needs more |
-| Pharmacological | Withdrawal | Irritable, sleepless on stopping |
-| Possibly | Craving, time spent, larger amounts | Ask directly |
-### Severity
-Six or more criteria in a year: **severe**.
+| Impaired control | Cannot cut down | Two failed attempts |
+| Social impairment | Fails in a main role | Misses college |
+| Social impairment | Goes on in spite of trouble with people | His mother's distress |
+| Social impairment | Gives up activities | No more football |
+| Pharmacological | Tolerance | Needs more to get high |
+| Pharmacological | Withdrawal | Irritable and sleepless without it |
+### What is still open
+Craving, much time spent, and using more than planned are likely with daily use, but the story does not say so. **Ask, do not assume.** Six is already severe, so the grade will not change.
 ### Next steps
-1. Screen for depression, anxiety, psychosis and other substances.
-2. Motivational interviewing to explore his goals.
-3. CBT and relapse prevention; involve family if he agrees.
-4. Explain cannabis withdrawal (settles in about one to two weeks) and its management.
+1. Look for depression, anxiety, psychosis, suicidal thoughts and other substances.
+2. Use motivational interviewing: what does **he** want?
+3. Offer CBT and relapse prevention, with the family if he agrees.
+4. Warn him that withdrawal is worst in the first week and mostly over in one to two weeks.
 :::
 
 :::qa Describe the alcohol withdrawal timeline and what you monitor at each stage. [beginner]
 ### Short answer
-Symptoms start within hours, peak over the first few days, with seizures early and delirium tremens later. Monitoring changes with each stage.
-### Timeline and monitoring
-| Time after last drink | What may happen | What to monitor and do |
+It starts within hours, fits come early, and delirium tremens comes late. So watching must grow stricter on days two to four, just when the person may seem to be over it.
+### Stage by stage
+| After the last drink | What may come | What to watch and do |
 |---|---|---|
-| About 6 to 12 hours | Tremor, sweating, anxiety, nausea, insomnia | CIWA-Ar, pulse, blood pressure, temperature; start benzodiazepines if score is raised |
-| About 12 to 48 hours | Withdrawal seizures; alcoholic hallucinosis | Seizure precautions; benzodiazepines (not phenytoin); clear consciousness in hallucinosis |
-| About 48 to 96 hours | Delirium tremens: confusion, terror, visual hallucinations, autonomic overactivity | High-dependency care; high-dose benzodiazepines; fluids, electrolytes, magnesium; treat infection |
-| Throughout | Wernicke's risk | Parenteral thiamine with or before glucose; check eyes, gait, confusion |
-| Day 5 to 7 | Symptoms settle | Taper benzodiazepines; start relapse-prevention planning |
+| 6 to 12 hours | Tremor, sweating, fear, nausea | CIWA-Ar, pulse, pressure; benzodiazepine if the score is raised |
+| 12 to 48 hours | Fits; voices with a clear mind | Benzodiazepine, not phenytoin; is he oriented? |
+| 48 to 96 hours | Delirium tremens | High-care ward, high doses, fluids, salts, magnesium |
+| Day 5 to 7 | Settling | Lower the medicine, plan the time after |
+### All the way through
+Watch for Wernicke's: eyes, walk, confusion. Give thiamine by injection, with or before glucose. Look for infection and injury.
+### The question that predicts most
+"What happened the last time you stopped?" An earlier fit or delirium makes another one likely, and then the place is a hospital.
 :::
 
 :::qa A young man is brought in unconscious from a party. How do you decide whether he has taken opioids, and how do you manage him? [beginner]
 ### Short answer
-Look for the opioid triad (coma, pinpoint pupils, slow breathing), support breathing, give naloxone, and observe for recurrence. Consider mixed overdoses.
+Look for three signs: he cannot be woken, his pupils are tiny, and his breathing is slow. Support the breathing first, give naloxone, and then watch him for hours.
 ### Step by step
-1. **Airway and breathing**: open airway, rescue breaths or bag-valve-mask, oxygen.
-2. **Look for clues**: pinpoint pupils, slow or shallow breathing, needle marks, drug paraphernalia, friends' account.
-3. **Give naloxone**: IV, IM or intranasal; repeat if needed; titrate in dependent users to restore breathing without severe withdrawal.
-4. **Response**: if he wakes, opioids were involved. If not, think of other causes (alcohol, benzodiazepines, head injury, low sugar, seizures).
-5. **Observe**: naloxone wears off in about an hour, so overdose can return, especially with long-acting opioids.
-6. **Check**: blood sugar, temperature, ECG, injuries, aspiration.
-7. **Before discharge**: offer take-home naloxone, harm reduction advice, and a link to opioid agonist treatment.
-### Opioid intoxication versus withdrawal
-| Intoxication | Withdrawal |
-|---|---|
-| Pinpoint pupils | Dilated pupils |
-| Drowsy, slow breathing | Restless, yawning, runny nose |
-| Constipation | Diarrhoea, cramps |
+1. **Breathing.** Call for help, open the airway, give breaths and oxygen.
+2. **Clues.** Pupils, needle marks, what his friends saw. Say, "I am not the police. What did he take?"
+3. **Naloxone** into a vein, a muscle or the nose, repeated every 2 to 3 minutes until he breathes well.
+4. **If nothing changes**, think of sleeping tablets, alcohol, low sugar, a head injury or a fit. Check the blood sugar early in any case.
+5. **Watch.** Naloxone wears off in 30 to 90 minutes and the overdose can return.
+6. **Before he leaves**: naloxone to take home, honest advice about lost tolerance, and a place for treatment.
+### The trap
+Tiny pupils may be missing if he took several drugs. **Slow breathing is reason enough to give naloxone.** And ask later, when he is awake and alone, whether he meant to die. If so, tell the senior now.
 :::
 
 :::qa Write a five-minute brief intervention for a man with an AUDIT score of 14 who has come for back pain. [beginner]
 ### Short answer
-Use FRAMES: share his score and what it means, respect his choice, give clear advice, offer options, be warm, and express confidence that he can change.
-### Script
-1. **Feedback**: "Your answers show a score of 14. That puts your drinking in the risky range, which can raise blood pressure, harm the liver and make back pain and sleep worse."
-2. **Responsibility**: "What you do with this is completely your choice."
-3. **Advice**: "As your doctor, I'd recommend cutting down to no more than two drinks on any day, with at least two drink-free days a week."
-4. **Menu**: "Some people switch to smaller pegs, some drink only at weekends, some stop for a month. Which might suit you?"
-5. **Empathy**: "It sounds like evenings are when you unwind after a hard day."
-6. **Self-efficacy**: "You've managed tough changes before. I think you can do this."
-7. **Follow-up**: agree a goal and a review date.
-### Why it works
-Brief interventions reduce drinking in people who are not dependent; dependence needs fuller assessment and treatment.
+Follow FRAMES. A score of 14 is hazardous drinking. He needs five warm, clear minutes, not a lecture and not a hospital.
+### The talk
+1. **Ask first**: "May I tell you what your answers show?"
+2. **Feedback**: "Your score is 14. At this level drinking can raise your blood pressure, harm your liver and spoil your sleep. Your back may feel it too."
+3. **Responsibility**: "What you do with this is up to you."
+4. **Advice**: "I would suggest at most two drinks a day, and two days a week without any."
+5. **Menu**: "Some take smaller pegs. Some keep weekdays free. Some stop for a month. What would suit you?"
+6. **Empathy**: "After a day like yours, the evening drink is your rest."
+7. **Self-efficacy**: "You gave up gutka. You know how this is done."
+8. **Date**: "Shall we look at it again in four weeks?"
+### Check before you begin
+Ask about shaking in the morning. If he has it, he may be dependent, and cutting down suddenly without a doctor is not safe. Ask also which painkillers he takes.
 :::
 
 :::qa A college student with daily cannabis use has had one brief psychotic episode. How would you discuss cannabis with him? [beginner]
 ### Short answer
-Use motivational interviewing: explore his views, share accurate information about cannabis and psychosis, link it to his own goals, and support whatever change he is ready for.
-### Approach
-1. **Ask permission**: "Could we talk about cannabis and what happened last month?"
-2. **Explore**: "What do you get from smoking? What worries you about it?"
-3. **Share information**: "Daily, strong cannabis, especially starting young, raises the risk of psychosis, and continuing after an episode makes relapse more likely."
-4. **Link to his goals**: "You said you want to finish your degree and keep your scholarship."
-5. **Reflect ambivalence**: "Smoking helps you relax with friends, and you're also scared of the voices coming back."
-6. **Plan together**: cut down, stop, switch to less frequent use, avoid strong products, or a trial of stopping, with support.
-7. **Treat the psychosis** in parallel, and involve family if he agrees.
+Do not begin with a warning. Ask what cannabis gives him, share the facts with his permission, join them to his own goals, and treat the psychosis at the same time.
+### How the talk may go
+1. **Permission**: "Could we talk about last month, and about smoking?"
+2. **His view**: "What does it do for you? Does anything about it worry you?"
+3. **Facts**: "Strong cannabis every day raises the risk of psychosis. After one episode, going on makes a second more likely."
+4. **His goal**: "You told me that you want to finish your degree."
+5. **Both sides**: "It relaxes you with your friends, and you are scared that the voices will come back."
+6. **Next step**: "What would you like to try?" Stopping is safest for him, and you can say so. Every step towards it is worth something.
+### Beside the talk
+The doctor treats the psychosis, and nobody makes that depend on his stopping. Agree on early signs, such as lost sleep and suspicion, with him and, if he agrees, with his family. Ask about suicidal thoughts, and tell your senior the same day if there are any.
 :::
 
 ${qa2.beginner}
@@ -168,98 +163,102 @@ ${qa2.beginner}
 ## 4.4 Q&A bank · Advanced [core][advanced]
 :::qa Compare methadone, buprenorphine and naltrexone for opioid dependence at the receptor level and in outcomes. [advanced]
 ### Short answer
-Methadone is a full mu agonist, buprenorphine a high-affinity partial agonist, and naltrexone an antagonist. Agonist treatments (methadone and buprenorphine) have the strongest evidence for reducing death, illicit use and HIV; naltrexone works for motivated people after full detox but has poor retention as an oral tablet.
-### Receptor pharmacology
+Methadone opens the mu receptor fully, buprenorphine opens it partly and holds on tightly, and naltrexone blocks it. The first two have the best evidence: fewer deaths, less heroin, less HIV. Naltrexone tablets work for a few very motivated people, because most stop taking them.
+### At the receptor
 | Feature | Methadone | Buprenorphine | Naltrexone |
 |---|---|---|---|
-| Mu receptor action | Full agonist | Partial agonist, very high affinity, slow dissociation | Antagonist |
-| Respiratory depression | Dose-related, no ceiling | Ceiling effect (safer alone; dangerous with sedatives) | None |
-| Precipitated withdrawal | No | Yes, if given too early | Yes, if opioids present |
-| Half-life | Long and variable (about 24 to 36 hours or more) | Long (about 24 to 42 hours) | Short oral; long-acting injection exists abroad |
-| Other | QT prolongation, many interactions | Often combined with naloxone to deter injection | Blocks opioid pain relief |
-### Outcomes
-| Outcome | Agonist treatment | Naltrexone (oral) |
+| Action | Full agonist | Partial agonist, holds very tightly | Blocker |
+| Breathing | Slowed more with every dose | Ceiling when taken alone | Not slowed |
+| Sudden withdrawal at the start | No | Yes, if given too early | Yes, if opioids are present |
+| Stays in the body | Long, varies greatly | Long | Short as a tablet |
+| Special care | Heart rhythm, interactions | Sedatives and alcohol | Blocks opioid pain relief |
+### In real life
+| Outcome | Methadone or buprenorphine | Naltrexone tablets |
 |---|---|---|
-| Mortality | Roughly halved while in treatment | Overdose risk rises if stopped |
-| Retention | Good, better at adequate doses | Poor in most settings |
-| Illicit use, HIV, crime | Reduced | Reduced when adherent |
-### Choice in India
-Buprenorphine-naloxone is widely used in Drug Treatment Clinics and Punjab's outpatient centres; methadone in some programmes; naltrexone for selected motivated patients with supervision.
+| Deaths | About halved during treatment | Overdose risk rises after stopping |
+| Staying in treatment | Good, better at a sufficient dose | Poor in most places |
+| Heroin use, HIV, crime | Lower | Lower while it is taken |
+### Choosing in India
+Buprenorphine with naloxone is the most widely available. Methadone is given in some programmes, and may hold a person better when buprenorphine is not enough. Naltrexone suits someone who is fully opioid-free, wants no opioid at all, and has a relative who watches each dose.
 :::
 
 :::qa Explain the three-stage model of addiction and how each stage points to a treatment. [advanced]
 ### Short answer
-Addiction cycles through binge and intoxication (reward and habit), withdrawal and negative affect (stress and anti-reward), and preoccupation and anticipation (craving and weak executive control). Each stage has different brain circuits and different targets.
-### Stages
-| Stage | Main circuits | Processes | Treatment targets |
+Addiction runs in a circle of three stages: the high, the bad feeling afterwards, and the longing before the next time. Each has its own circuits, so each needs its own treatment.
+### The three stages
+| Stage | Main areas | What happens | What helps |
 |---|---|---|---|
-| Binge and intoxication | Ventral tegmental area, nucleus accumbens, dorsal striatum | Dopamine-driven incentive salience; shift from goal-directed to habitual use | Antagonists that block reward (naltrexone), substitution (methadone, buprenorphine, nicotine replacement), contingency management |
-| Withdrawal and negative affect | Extended amygdala, stress systems | Rising stress chemicals; loss of reward function; use to relieve distress | Withdrawal medicines, acamprosate, treating anxiety and depression, stress management |
-| Preoccupation and anticipation | Prefrontal cortex, insula, hippocampus | Craving, cue reactivity, impaired inhibition | CBT, relapse prevention, mindfulness, cue avoidance, cognitive training |
-### Clinical insight
-- Early in addiction, positive reinforcement dominates ("I use to feel good").
-- Later, negative reinforcement dominates ("I use to stop feeling bad").
-- Treatments must change as the person moves through these stages.
+| Binge and intoxication | Midbrain, nucleus accumbens, dorsal striatum | Dopamine marks the drug as important; use turns into habit | Naltrexone, methadone, buprenorphine, nicotine replacement, small rewards |
+| Withdrawal and negative affect | Extended amygdala, stress systems | Reward falls, stress rises; use brings relief | Withdrawal medicines, treating anxiety and depression, possibly acamprosate |
+| Preoccupation and anticipation | Prefrontal cortex, insula, hippocampus | Craving, triggers, weak brakes | CBT, relapse prevention, avoiding triggers |
+### How the reason changes
+Early on, "I use to feel good" (positive reinforcement). Later, "I use to stop feeling bad" (negative reinforcement). In between, wanting grows while liking fades, an idea called [[incentive sensitisation = the wanting of a drug grows while the enjoyment of it does not]].
+### What this means for a plan
+A man in withdrawal needs medicine, not a workbook on triggers. Three months later he needs the workbook. The usual mistake is to treat the second stage only, with a detox, and then to be surprised by the third.
+### Limits
+The model comes largely from animals and brain imaging. It says little about poverty, love or work, which also decide who recovers.
 :::
 
 :::qa Critically evaluate the "brain disease" model of addiction. [advanced]
 ### Short answer
-The model rightly highlights real neuroadaptations and reduces moral blame, but it can understate choice, environment, natural recovery and social causes. A biopsychosocial view keeps the strengths of both.
-### Arguments for
-- Imaging and animal studies show lasting changes in reward, stress and control circuits.
-- Heritability is substantial (roughly 40% to 60%).
-- Medicines that act on these circuits help.
-- The model reduces stigma and supports treatment over punishment.
-### Arguments against or complicating
-| Point | Detail |
+The model is right that brain circuits change, and it takes away blame. But it can hide choice, surroundings and the many people who recover without treatment. A view that holds brain, mind and society together serves patients better.
+### For the model
+- Reward, stress and control circuits change, and some changes last.
+- About half of the risk is inherited (roughly 40 to 60%).
+- Medicines that act on these circuits save lives.
+- It speaks for treatment instead of punishment.
+### Against, or not so simple
+| Point | Why it matters |
 |---|---|
-| Natural recovery | Many people stop without treatment, often around life changes (marriage, parenthood, work) |
-| Choice and incentives | Contingency management works: rewards change use, showing that choice remains |
-| Environment | Poverty, trauma, availability and policy strongly shape rates |
-| Stigma | "Disease" labels can increase perceived dangerousness and pessimism |
-| Neuroplasticity | Brain changes are partly reversible with abstinence |
-### Integrated position
-Addiction is a disorder of choice under conditions of altered brain function and difficult environments. Treatment should combine medicines, psychological approaches, social support and policy.
+| Recovery without treatment | Many stop when life changes: marriage, a child, a new job |
+| Rewards work | If small rewards change use, some choice remains |
+| Surroundings | Poverty, trauma and easy supply shape who becomes addicted |
+| Stigma | "Diseased brain" can sound hopeless or frightening |
+| The brain recovers | Many changes ease with time away from the drug |
+### A position you can defend
+In addiction, choice is weakened, not absent. The brain, the past and the surroundings all push. So treat all three: medicine, talk, and a life worth staying sober for. With patients, say what helps them: "This is not a weak character, and you can do something about it."
 :::
 
 :::qa Discuss harm reduction and abstinence-based approaches in the Indian context. [advanced]
 ### Short answer
-Harm reduction aims to reduce damage from use without requiring abstinence; abstinence approaches aim to stop use entirely. Both have roles. In India, harm reduction (needle exchange, opioid substitution, naloxone) has strong public health evidence but faces legal and cultural resistance, while many private centres offer only coercive abstinence.
-### Comparison
-| Feature | Harm reduction | Abstinence-based |
+Harm reduction keeps people alive and healthier even while they use. Abstinence approaches aim at no use at all. They are not enemies. In India the first has strong evidence and meets resistance, while the second is too often offered by force.
+### Side by side
+| Feature | Harm reduction | Abstinence |
 |---|---|---|
-| Goal | Safer use, fewer deaths and infections | No use |
-| Examples | Needle and syringe programmes, OST, take-home naloxone, drug checking | Detox, residential rehabilitation, twelve-step |
-| Evidence | Strong for HIV, hepatitis C and overdose prevention | Helpful for some; high relapse after detox without follow-up |
-| Indian programmes | NACO targeted interventions, OST centres, Drug Treatment Clinics | Government de-addiction centres, NGO rehabilitation, private centres |
-### Tensions in India
-1. **Law**: the NDPS Act criminalises consumption, though Section 64A offers immunity for those seeking treatment.
-2. **Stigma**: families and communities may see substitution as "replacing one drug with another".
-3. **Unregulated centres**: forced detention and abuse in some private facilities.
-4. **Access**: limited services in rural areas.
-### A balanced approach
-Offer a menu: harm reduction for those not ready or unable to stop, agonist treatment for opioid dependence, and abstinence support for those who choose it, all within humane, regulated services.
+| Goal | Fewer deaths and infections | No use |
+| Examples | Clean needles, OST, naloxone to take home | Detox, rehabilitation, twelve-step groups |
+| Evidence | Strong against HIV, hepatitis C and overdose | Helps some; relapse is common after detox alone |
+| In India | NACO programmes, OST centres, Drug Treatment Clinics | Government centres, NGOs, private centres |
+### Where they clash in India
+1. **Law.** Use is an offence, although Section 64A protects those who volunteer for treatment.
+2. **Belief.** "You replace one drug with another."
+3. **Force.** Some private centres lock up and beat people, and call it abstinence.
+4. **Distance.** In many districts there is neither.
+### A balanced answer
+Offer a menu and let the person move along it. Clean needles today, buprenorphine next month, and perhaps no opioid at all in some years. For opioids say it clearly: detox alone is the more dangerous road, because tolerance is lost. For alcohol and benzodiazepines, abstinence or a steady reduction must be planned with a doctor.
 :::
 
 :::qa Critically appraise the evidence for GLP-1 receptor agonists in alcohol use disorder, and design the next trial. [advanced]
 ### Short answer
-Animal studies, large observational studies and small to medium randomised trials suggest GLP-1 agonists reduce drinking, possibly by dampening reward signalling. Evidence is early: trials are short, in selected groups (often with obesity), without long follow-up. A larger, longer, multicentre trial including people without obesity is needed.
-### Evidence so far
-| Type | Findings | Limits |
+Animal work, large record studies and a few trials point the same way: these medicines lower drinking in some people. But the trials are few, short, and mostly in people with obesity. It is a good reason for a bigger trial, not yet for routine use.
+### The evidence, by strength
+| Type | What it shows | Weak point |
 |---|---|---|
-| Animal | Reduced alcohol intake and dopamine release in reward areas | Species differences |
-| Observational | Lower alcohol-related events in people prescribed GLP-1 drugs | Confounding by indication |
-| Early RCTs | Reduced drinks per drinking day and craving in small samples; one exenatide trial negative overall | Small, short |
-| Recent RCT in AUD with obesity | Fewer heavy-drinking days over about six months | Single site, no follow-up after stopping, mostly one ethnic group |
-### Design of the next trial
-| Element | Choice |
+| Animals | Less alcohol, less dopamine release | Animals are not patients |
+| Records | Fewer alcohol-related events | Those who get the medicine differ in other ways |
+| First small trials | Less craving and less per drinking day; one exenatide trial negative overall | Small and short |
+| 2026 trial with obesity | Heavy drinking days fell by about 41 points, against 26 with placebo | One place, no follow-up after stopping |
+### What is easy to overlook
+The placebo group improved a lot as well, because everyone was offered CBT and regular contact. And people who lose weight can guess that they are on the medicine.
+### The next trial
+| Part | Choice |
 |---|---|
-| Population | Adults with moderate to severe AUD, with and without obesity, multiple countries including India |
-| Intervention | Weekly semaglutide titrated to a tolerable dose for 12 months |
-| Comparator | Placebo, with both arms receiving brief psychosocial support |
-| Primary outcome | Percentage of heavy-drinking days, confirmed with biomarkers (PEth) |
-| Secondary | Abstinence, liver tests, weight, quality of life, adverse events, effects after stopping |
-| Safety | Gastrointestinal effects, malnutrition, eating disorder screening, pancreatitis |
+| People | Moderate to severe alcohol use disorder, **with and without obesity**, several countries, India included |
+| Treatment | Weekly semaglutide for 12 months, against placebo |
+| Both groups | The same counselling |
+| Main result | Share of heavy drinking days, checked with a blood marker (PEth) |
+| Also | Stopping fully, liver, quality of life, and **six months after the end** |
+| Safety | Vomiting, weight loss in thin people, eating disorders, pancreas, mood and suicidal thoughts |
 :::
 
 ${qa2.advanced}

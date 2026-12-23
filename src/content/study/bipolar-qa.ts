@@ -9,7 +9,7 @@ export const qaBank = String.raw`
 
 :::qa What does "bipolar" mean, and how is it different from everyday "mood swings"? [starting]
 ### Short answer
-Bipolar disorder means having episodes at both ends of the mood scale: highs (mania or hypomania) and lows (depression). Everyday mood swings last minutes or hours and react to events; bipolar episodes last days to months and change sleep, energy and activity.
+Bipolar disorder means having episodes at both ends of the mood scale: highs (mania or hypomania) and lows (depression). Everyday mood swings last minutes or hours and follow events. Bipolar episodes last days to months, and they change sleep, energy and activity.
 
 ### Side by side
 | | Everyday mood swings | Bipolar episodes |
@@ -26,7 +26,7 @@ Calling someone "so bipolar" for being moody makes the real illness sound trivia
 
 :::qa How is mania different from being very happy or excited? [starting]
 ### Short answer
-Happiness fits the situation and calms down; you still sleep, listen and think about consequences. Mania is a lasting, abnormal high with little need for sleep, racing thoughts, unusual self-importance and risky actions the person would never normally take.
+Happiness fits the situation and settles. You still sleep, listen and think about what follows. Mania is a lasting, abnormal high, with little need for sleep, racing thoughts, a feeling of great importance, and risky actions the person would never normally take.
 
 ### Five signs that it is not just happiness
 1. **Sleep**: two or three hours a night for days, without feeling tired.
@@ -42,7 +42,7 @@ Neha dances all night at her sister's sangeet, sleeps late the next day and is t
 
 :::qa What is hypomania, and why is it so easy to miss? [starting]
 ### Short answer
-Hypomania is a milder, shorter high. Others notice the change, but it does not seriously disrupt life and has no false beliefs. It is missed because it often feels good and productive, so people do not mention it.
+Hypomania is a milder, shorter high. Others notice the change, but it does not seriously disrupt life and there are no false beliefs. It is missed because it often feels good and useful, so people do not mention it.
 
 ### Why it hides
 - It can feel like being confident, sociable and efficient.
@@ -56,7 +56,7 @@ A person with depression and past hypomania has bipolar disorder (type II). An a
 
 :::qa Why does it matter whether a person's depression is "bipolar" or not? [starting]
 ### Short answer
-Because the treatment is different. In depression without highs, antidepressants are a mainstay. In bipolar depression, an antidepressant alone can trigger a high or rapid swings, so mood stabilisers and some antipsychotics are used instead.
+Because the treatment is different. In depression without highs, antidepressants are one of the main treatments. In bipolar depression, an antidepressant alone can set off a high or rapid swings. So mood stabilisers and some antipsychotics are used instead.
 
 ### What this means in practice
 1. Every depressed person is asked about past highs.
@@ -71,7 +71,7 @@ Treating bipolar depression with an antidepressant alone is like pressing the ac
 
 :::qa What causes bipolar disorder, in plain words? [starting]
 ### Short answer
-Mostly genes plus triggers. Bipolar disorder runs strongly in families, and episodes are often set off by sleep loss, stress, drugs or stopping medicines.
+Mostly genes plus triggers. Bipolar disorder runs in families. Episodes are often set off by lost sleep, stress, drugs or stopping medicines.
 
 ### The two parts
 | Vulnerability | Triggers |
@@ -87,7 +87,7 @@ Bad parenting, weak character, or "too much thinking". Families often blame them
 
 :::qa Is bipolar disorder the price of creativity? Sort the myths from the facts. [starting]
 ### Short answer
-No. Some creative people have bipolar disorder, but mania usually disrupts work rather than improving it, and most people with bipolar disorder are not famous artists. The illness is real suffering, not a gift.
+No. Some creative people have bipolar disorder, but mania usually disrupts work rather than improving it. Most people with the illness are not famous artists. It brings real pain, and it is not a gift.
 
 ### Myths and facts
 | Myth | Fact |
@@ -96,12 +96,12 @@ No. Some creative people have bipolar disorder, but mania usually disrupts work 
 | "Mania makes you productive" | Early hypomania may feel productive; mania brings chaos, debt and broken relationships |
 | "Treatment kills creativity" | Many people find they work better when stable |
 | "It means changing mood every few minutes" | Episodes last days to months |
-| "People with it are violent" | Most are never violent; they are more often victims of harm |
+| "People with it are violent" | Most are never violent; more often, others harm them |
 :::
 
 :::qa Why is sleep so important in bipolar disorder? [starting]
 ### Short answer
-Lost sleep is one of the commonest triggers of a high, and a high reduces the need for sleep, so the two feed each other in a loop. Protecting sleep is one of the simplest ways to stay well.
+Lost sleep is one of the commonest triggers of a high, and a high reduces the need for sleep. So the two feed each other in a loop. Protecting sleep is one of the simplest ways to stay well.
 
 ### The loop
 1. Something cuts sleep: exams, a night shift, a wedding, a newborn.
@@ -131,7 +131,7 @@ Because mania changes the part of thinking that judges one's own state. The pers
 
 :::qa How would you help a friend who seems to be becoming manic? [starting]
 ### Short answer
-Stay calm and kind, do not argue about their plans, protect them from obvious harm, and tell a responsible adult (family or warden) quickly so they can see a doctor.
+Stay calm and kind, and do not argue about their plans. Protect them from obvious harm. Tell a responsible adult, such as family or the warden, the same day, so that they can see a doctor.
 
 ### Steps
 1. **Notice**: little sleep for days, very fast talk, big plans, heavy spending.
@@ -139,7 +139,8 @@ Stay calm and kind, do not argue about their plans, protect them from obvious ha
 3. **Avoid arguing** about grand ideas.
 4. **Reduce harm**: suggest they hold off on big purchases or decisions "until you've slept".
 5. **Tell someone**: their family, a warden or a counsellor, the same day.
-6. **Look after yourself**: you are a friend, not their doctor.
+6. **In danger now?** If they may hurt themselves or someone else, do not leave them alone, and call 112. Tele-MANAS, on 14416, gives free advice day and night.
+7. **Look after yourself**: you are a friend, not their doctor.
 
 ### What not to do
 Join the excitement, mock them, or keep it a secret because "they seem happy".
@@ -147,13 +148,13 @@ Join the excitement, mock them, or keep it a secret because "they seem happy".
 
 :::qa What is lithium, and why is it famous? [starting]
 ### Short answer
-Lithium is a simple salt that has been used for bipolar disorder for over 70 years. It prevents both highs and lows and is the medicine with the strongest evidence for lowering the risk of suicide.
+Lithium is a simple salt that has been used for bipolar disorder for over 70 years. It prevents both highs and lows. Of all the mood stabilisers, it has the best evidence for lowering the risk of suicide, though experts still debate how strong that effect is.
 
 ### A little history
 In 1949 the Australian psychiatrist John Cade reported that lithium calmed patients with mania. It became one of the great discoveries in psychiatry.
 
 ### Why it needs care
-The amount in the blood must be kept in a narrow range, so people on lithium have regular blood tests. Dehydration and some painkillers can push the level too high. With good monitoring it is safe and very effective.
+The amount in the blood must be kept in a narrow range, so people on lithium have regular blood tests. Dehydration and some painkillers can push the level too high. With good monitoring most people can take it safely for years. Vomiting, bad shaking or an unsteady walk means going to hospital the same day.
 :::
 
 :::qa Can people with bipolar disorder study, work, marry and have children? [starting]
@@ -173,7 +174,7 @@ Families sometimes hide the diagnosis before marriage or stop medicines to avoid
 
 :::qa How can a family help someone with bipolar disorder, and what can it get wrong? [starting]
 ### Short answer
-Families help most by learning about the illness, supporting routine and medicines, noticing early signs and acting quickly. They can harm by blaming, arguing during highs, hiding the illness or stopping medicines.
+Families help most by learning about the illness, supporting routine and medicines, and acting quickly on early signs. They can do harm by blaming, arguing during a high, hiding the illness or stopping the medicines.
 
 ### Helpful and unhelpful
 | Helpful | Unhelpful |
@@ -190,7 +191,7 @@ Many families visit temples or dargahs. Prayer and treatment can go together; pr
 
 :::qa What can a manic episode cost a person, and why does early action matter? [starting]
 ### Short answer
-Mania can destroy savings, jobs, relationships and reputation within days, and can lead to accidents, arrest and exhaustion. Acting at the first signs prevents most of this.
+Within days, mania can destroy savings, jobs, relationships and a good name. It can lead to accidents, arrest and exhaustion. Acting at the first signs prevents most of this.
 
 ### The costs
 - **Money**: loans, spending sprees, giving away savings.
@@ -204,30 +205,29 @@ Most people have a pattern of early signs, such as sleeping less and making many
 :::
 
 ## 7.2 Q&A bank · Beginner [beginner]
-These questions use the criteria, assessment and treatment from the Beginner level.
 
 ### Episodes and diagnosis
 
 :::qa State and explain the criteria for a manic episode. [beginner]
 ### Short answer
-A distinct period of abnormally elevated, expansive or irritable mood plus increased activity or energy, lasting at least 7 days (or any duration if admitted), with three or more of seven symptoms (four if only irritable), causing marked impairment, admission or psychosis, and not due to a substance or medical condition.
+A manic episode is a distinct period of abnormally elevated, expansive or irritable mood **with** increased activity or energy. It lasts at least 7 days, or any time if the person is admitted. Three or more of seven symptoms are present, or four if the mood is only irritable. It causes marked impairment, admission or psychosis, and is not due to a substance or a medical condition.
 
 ### Criterion by criterion
 | Part | Content | Purpose |
 |---|---|---|
-| A | Mood change plus increased activity or energy, most of the day, nearly every day | Energy is required, so a merely cheerful mood is not enough |
+| A | Mood change plus increased activity or energy, most of the day, nearly every day | Energy is required, so a cheerful mood alone is not enough |
 | Duration | At least 7 days, or any if admitted | Separates mania from brief excitement |
 | B | Three of DIGFAST, four if mood is only irritable | Irritability is common in many states, so more evidence is needed |
 | C | Marked impairment, admission or psychotic features | Separates mania from hypomania |
 | D | Not due to a substance or medical condition | A full episode that persists beyond an antidepressant's effect still counts |
 
-### Exam tip
+### In an exam answer
 Expand DIGFAST, state the irritable-mood rule and the admission rule, and give one example of each symptom.
 :::
 
 :::qa How do you decide between mania and hypomania? [beginner]
 ### Short answer
-Three things decide it: severity of impairment, need for admission and psychotic features. Duration helps (at least 7 days for mania, at least 4 consecutive days for hypomania), but psychosis or admission makes it mania regardless.
+Three things decide it: how much harm there is, whether admission was needed, and whether there is psychosis. Length helps: at least 7 days for mania and at least 4 days in a row for hypomania. Psychosis or admission makes it mania, whatever the length.
 
 ### Comparison
 | | Mania | Hypomania |
@@ -244,17 +244,17 @@ Asha has 5 days of high energy and little sleep; colleagues notice; she finishes
 
 :::qa What are mixed features, and why are they dangerous? [beginner]
 ### Short answer
-Mixed features mean symptoms of the opposite pole during an episode: at least three depressive symptoms during mania or hypomania, or at least three manic symptoms during depression. They carry high suicide risk and respond poorly to antidepressants.
+Mixed features means symptoms of the opposite pole inside one episode. There are at least three depressive symptoms during mania or hypomania, or at least three manic symptoms during depression. Suicide risk is high, and antidepressants help little.
 
 ### Why dangerous
-- **Despair plus energy**: hopelessness combined with restlessness and impulsivity.
+- **Despair plus energy**: the person feels hopeless and is restless and impulsive enough to act.
 - **Poor sleep and agitation** add to risk.
 - **Antidepressants** can worsen them.
 
 ### Clinical approach
 1. Ask about suicide directly and often.
 2. Stop or avoid antidepressants.
-3. Use an antipsychotic with evidence, or valproate; lithium may be less effective.
+3. The psychiatrist may use an antipsychotic, or valproate in someone who cannot become pregnant. Lithium may work less well.
 4. Protect sleep, reduce stimulation, involve family.
 
 :::sounds How it sounds
@@ -264,7 +264,7 @@ Mixed features mean symptoms of the opposite pole during an episode: at least th
 
 :::qa Define rapid cycling and outline how you would manage it. [beginner]
 ### Short answer
-Rapid cycling is four or more mood episodes in 12 months, each meeting full criteria and separated by remission or a switch to the opposite pole. Management focuses on removing drivers (antidepressants, thyroid problems, substances) and stabilising mood.
+Rapid cycling is four or more mood episodes in 12 months. Each meets the full rules, and each is followed by recovery or a switch to the opposite pole. Treatment means removing what drives it (antidepressants, thyroid problems, substances) and steadying mood.
 
 ### Associations
 Women, bipolar II, hypothyroidism, antidepressant use, substance misuse.
@@ -274,11 +274,11 @@ Women, bipolar II, hypothyroidism, antidepressant use, substance misuse.
 2. **Check thyroid function**; treat hypothyroidism.
 3. **Stop antidepressants** where possible.
 4. **Stop substances**, especially alcohol and cannabis.
-5. **Mood stabilisers**: valproate, lamotrigine, lithium or an antipsychotic such as quetiapine, often in combination.
+5. **Mood stabilisers**: valproate (not in anyone who could become pregnant), lamotrigine, lithium or an antipsychotic such as quetiapine, often in combination.
 6. **Sleep and routine**.
 
 ### Trap
-Rapid cycling is a course specifier, not a mood swing every few hours. Hour-to-hour shifts tied to relationships suggest borderline personality disorder.
+Rapid cycling describes the pattern over a year, not a mood swing every few hours. Hour-to-hour shifts tied to relationships suggest borderline personality disorder.
 :::
 
 :::qa Distinguish bipolar I, bipolar II and cyclothymia, with a short example of each. [beginner]
@@ -293,13 +293,13 @@ Bipolar I needs one manic episode. Bipolar II needs at least one hypomanic and o
 | Duration rule | One manic episode | Episode rules | At least 2 years (1 in youth), symptomatic at least half the time |
 | Example | Imran: 9 days of grandiosity and spending, suspended from work | Deepa: two major depressions and 5 days of hypomania | Farhan: two years of small ups and downs, never full episodes |
 
-### A point examiners like
+### A point worth adding
 Bipolar II is not "mild bipolar". Its depressions are often long and frequent, and suicide risk is high.
 :::
 
 :::qa How do you take a history for hypomania in a depressed patient? [beginner]
 ### Short answer
-Ask specific, behaviour-based questions about a few days of unusual energy and reduced need for sleep, ask about antidepressant responses, interview a family member, use a screening scale, and draw a life chart.
+Ask exact questions about a few days of unusual energy and less need for sleep. Ask what happened on antidepressants. Talk to a family member, use a screening scale, and draw a life chart.
 
 ### Questions to ask
 1. "Has there been a time, lasting a few days, when you felt the opposite of depressed?"
@@ -314,12 +314,12 @@ Ask specific, behaviour-based questions about a few days of unusual energy and r
 - **Life chart**: every episode, its timing and treatment.
 
 ### Why it matters
-Missed hypomania leads to years of antidepressant monotherapy and a worse course.
+When hypomania is missed, the person may take an antidepressant alone for years, and the illness may get worse.
 :::
 
 :::qa Pooja's third depression: escitalopram once "worked brilliantly within days" and she then "crashed". What do you do? [beginner]
 ### Short answer
-Suspect antidepressant-induced hypomania and possible bipolar II. Do not simply restart escitalopram. Take a targeted history of highs, get collateral from her mother, screen, and if confirmed treat as bipolar depression.
+Suspect a high caused by the antidepressant, and possible bipolar II. Do not simply restart escitalopram. Ask about past highs, hear from her mother, and use a screening scale. If hypomania is confirmed, treat this as bipolar depression.
 
 ### Reasoning
 - A very fast, dramatic "brilliant" response with double shifts and then a crash is a classic warning sign.
@@ -329,13 +329,13 @@ Suspect antidepressant-induced hypomania and possible bipolar II. Do not simply 
 1. Ask about the escitalopram period: sleep, energy, spending, talk.
 2. Bring her mother in, with consent.
 3. HCL-32.
-4. If hypomania is confirmed: diagnose bipolar II; use quetiapine or lamotrigine-based plans; avoid antidepressant monotherapy.
+4. If hypomania is confirmed: diagnose bipolar II; plan quetiapine now, or lamotrigine to prevent the next low; do not use an antidepressant alone. Ask about suicide.
 5. Psychoeducation, mood chart, sleep routine.
 :::
 
 :::qa Describe the MSE in mania and give a model write-up. [beginner]
 ### Short answer
-Every heading shows acceleration and expansion: overactive behaviour, pressured speech, elated or irritable labile affect, flight of ideas, grandiose content, distractibility and poor insight.
+Under every heading, things are faster and bigger. Behaviour is overactive, speech is pressured, and feelings are high or irritable and change quickly. Ideas jump, beliefs are grand, attention is easily pulled away, and insight is poor.
 
 ### Heading by heading
 | Heading | Typical finding |
@@ -358,7 +358,7 @@ Every heading shows acceleration and expansion: overactive behaviour, pressured 
 
 :::qa How do you tell mania from borderline personality disorder, ADHD and substance-induced states? [beginner]
 ### Short answer
-Look at the time course and the body. Bipolar episodes are distinct, last days or longer and bring reduced need for sleep. Borderline mood shifts last hours and react to relationships. ADHD is lifelong and continuous. Substance states track use and clear with abstinence.
+Look at time first, and then at sleep. Bipolar episodes are distinct, last days or longer and bring less need for sleep. Borderline mood shifts last hours and follow something in a relationship. ADHD is there every day since childhood. States caused by substances follow the use and clear when it stops.
 
 ### Comparison
 | Feature | Bipolar | Borderline PD | ADHD | Substance |
@@ -375,7 +375,7 @@ They can. ADHD and bipolar disorder often co-exist; substance use is common in b
 
 :::qa A 58-year-old with no psychiatric history becomes grandiose and disinhibited over a month. What is your approach? [beginner]
 ### Short answer
-Treat it as a probable secondary (organic) mania until proven otherwise: full neurological and physical examination, medication review, blood tests and brain imaging.
+Think of a [[secondary mania = mania caused by a medicine or a medical illness]] until it is ruled out. Examine the body and the nervous system fully, review every medicine, send blood tests and ask for a brain scan.
 
 ### Why
 First-onset mania after about 50 is uncommon in primary bipolar disorder and often has a cause: stroke (especially right-sided or frontal), tumour, dementia, thyroid disease, infection, steroids or other medicines.
@@ -385,18 +385,18 @@ First-onset mania after about 50 is uncommon in primary bipolar disorder and oft
 2. Neurological examination.
 3. Bloods: thyroid, calcium, glucose, blood count, kidney and liver tests, B12, HIV and syphilis.
 4. Urine drug screen.
-5. Brain imaging; EEG if fluctuating.
+5. Brain imaging, and an EEG (a tracing of brain activity) if alertness goes up and down.
 6. Cognitive screen.
 
 ### Treatment
-Treat the cause; manage the mania symptomatically with lower doses, as older people are more sensitive to side effects and lithium toxicity.
+Treat the cause. Calm the mania with lower doses than usual, because older people get side effects and lithium toxicity more easily.
 :::
 
 ### Treatment
 
 :::qa Outline the management of acute mania. [beginner]
 ### Short answer
-Safety first, remove triggers, start an antimanic medicine (an antipsychotic, lithium or valproate, or a combination), add short-term benzodiazepine for sleep and agitation, consider ECT if needed, and provide a calm, low-stimulation environment.
+Safety first, then remove the trigger. Start an antimanic medicine: an antipsychotic, lithium or valproate, or two together. Add a benzodiazepine for a short time for sleep and agitation, and consider ECT if needed. Keep the surroundings calm and quiet.
 
 ### Step by step
 1. **Assess risk**: self, others, money, reputation, driving, sexual safety. Admission is often needed.
@@ -407,17 +407,17 @@ Safety first, remove triggers, start an antimanic medicine (an antipsychotic, li
    - valproate for mixed states and rapid cycling, avoided in women who could become pregnant;
    - severe mania: an antipsychotic plus lithium or valproate.
 4. **Lorazepam** short term.
-5. **ECT** for severe, resistant mania or mania in pregnancy.
+5. **ECT** for severe mania, mania that does not respond, or severe mania in pregnancy.
 6. **Environment**: low stimulation, consistent limits, protect money and phone.
 7. **Plan ahead**: long-term treatment, family psychoeducation, relapse signature.
 
 ### The legal frame
-If capacity is lacking and risk is high, supported admission under the Mental Healthcare Act 2017, with its safeguards.
+If the person cannot decide about treatment and the risk is high, supported admission under the Mental Healthcare Act 2017 is possible, with its safeguards. Always use the least restrictive safe option.
 :::
 
 :::qa Why are antidepressants alone risky in bipolar depression, and what should be used instead? [beginner]
 ### Short answer
-Antidepressant monotherapy can trigger mania, mixed states or rapid cycling, and often works less well in bipolar depression. Use treatments with evidence: quetiapine, lurasidone, olanzapine with fluoxetine, cariprazine, lumateperone; lamotrigine and lithium for prevention; ECT if severe.
+Alone, an antidepressant can set off mania, a mixed state or rapid cycling, and it often works less well. Use treatments with evidence instead: quetiapine, lurasidone, olanzapine with fluoxetine, cariprazine or lumateperone. Lamotrigine and lithium prevent the next episode. ECT is for severe depression.
 
 ### If an antidepressant is used
 - Only added to a mood stabiliser or antipsychotic.
@@ -428,13 +428,13 @@ Antidepressant monotherapy can trigger mania, mixed states or rapid cycling, and
 ### Non-drug care
 Psychoeducation, CBT, interpersonal and social rhythm therapy, family-focused therapy, regular sleep.
 
-### Exam phrase
-"Antidepressant monotherapy is avoided in bipolar I depression because of the risk of switching and cycle acceleration, and because of limited efficacy."
+### A sentence for the exam
+"An antidepressant alone is avoided in bipolar I depression, because it may cause a switch or faster cycling, and because it often does not work well."
 :::
 
 :::qa Explain how lithium is started, dosed and monitored. [beginner]
 ### Short answer
-Check kidney, thyroid and calcium before starting; start low at night; measure levels 12 hours after the last dose about 5 to 7 days after each change; aim for about 0.6 to 0.8 mmol/L for maintenance; then monitor levels, kidneys, thyroid and calcium regularly.
+Check kidneys, thyroid and calcium before starting. Begin low, usually at night. Measure the level 12 hours after the last dose, about 5 to 7 days after each change. Aim for about 0.6 to 0.8 mmol/L for maintenance. Then go on checking the level, kidneys, thyroid and calcium.
 
 ### Before starting
 eGFR and urea and electrolytes, thyroid function, calcium, weight, ECG if cardiac risk, pregnancy test where relevant.
@@ -453,12 +453,15 @@ eGFR and urea and electrolytes, thyroid function, calcium, weight, ECG if cardia
 - More often in older people, kidney problems, interacting drugs.
 
 ### Teach sick-day rules
-Drink in heat; with vomiting, loose motions or fever contact the doctor the same day and ask before the next dose; avoid NSAIDs; tell every doctor.
+- Drink enough water, more in the heat, and do not cut out salt.
+- Vomiting, loose motions or fever: contact the doctor the same day, and ask before the next dose.
+- Bad shaking, an unsteady walk, confusion or drowsiness: go to hospital now.
+- Avoid painkillers such as ibuprofen and diclofenac, and tell every doctor about the lithium.
 :::
 
 :::qa Sheela, on lithium for years, has diarrhoea in May heat, took diclofenac and is now shaky, vomiting and unsteady. Manage the case. [beginner]
 ### Short answer
-This is probable lithium toxicity from dehydration plus an NSAID. Stop lithium and diclofenac, send her to emergency the same day for an urgent level, kidney function and electrolytes, and give fluids.
+This is probably lithium toxicity, caused by dehydration and a painkiller of the NSAID group. Stop lithium and diclofenac. Send her to emergency the same day for an urgent level, kidney function and electrolytes, and for fluids.
 
 ### Recognise it
 Coarse tremor (not the usual fine tremor), vomiting, diarrhoea and ataxia are toxicity signs.
@@ -468,15 +471,15 @@ Coarse tremor (not the usual fine tremor), vomiting, diarrhoea and ataxia are to
 2. Urgent lithium level, creatinine, electrolytes, calcium, ECG.
 3. Intravenous saline; avoid diuretics.
 4. Repeat levels; slow-release tablets can keep levels rising.
-5. Haemodialysis for severe toxicity: very high levels, reduced consciousness, seizures or kidney failure.
+5. Haemodialysis (cleaning the blood with a machine) for severe toxicity: a very high level, drowsiness or coma, seizures, a dangerous heart rhythm or kidney failure.
 
 ### Afterwards
-Find the cause, review the target level, teach sick-day rules, use paracetamol for pain, and restart at a lower dose with monitoring.
+Find the cause, review the target level, teach sick-day rules, use paracetamol for pain, and let the psychiatrist decide about restarting at a lower dose with checks.
 :::
 
 :::qa Compare valproate, lamotrigine and carbamazepine, with special attention to women who could become pregnant. [beginner]
 ### Short answer
-Valproate treats mania and mixed states but is highly teratogenic. Lamotrigine prevents depressive relapse, with little antimanic effect, and needs a slow start for rash. Carbamazepine is a second-line option with many interactions and a gene-linked skin reaction risk.
+Valproate treats mania and mixed states, but it can seriously harm an unborn baby. Lamotrigine prevents depressive relapse, does little against mania, and is started slowly because of rash. Carbamazepine is for when others fail. It interacts with many medicines and carries a skin reaction risk linked to a gene.
 
 ### Comparison
 | | Valproate | Lamotrigine | Carbamazepine |
@@ -486,17 +489,16 @@ Valproate treats mania and mixed states but is highly teratogenic. Lamotrigine p
 | Monitoring | Liver, blood count, weight, pregnancy status | Skin; interactions | Blood count, sodium, liver, levels |
 | Contraception | Required if used at all | Combined pills lower its level | It makes pills fail |
 
-### Women of childbearing potential
-Avoid valproate unless nothing else works and a pregnancy prevention programme is in place. Plan pregnancy in advance.
+### Women who could become pregnant
+Avoid valproate unless nothing else works and a pregnancy prevention programme is in place. Plan pregnancy in advance. A woman who becomes pregnant on valproate needs her specialist urgently, and should not stop it on her own.
 
-:::clinician
-Lamotrigine monotherapy titration: 25 mg daily for 2 weeks, 50 mg for 2 weeks, 100 mg for 1 week, then 200 mg. With valproate, halve the schedule; with carbamazepine, roughly double it. Restart titration after more than about 5 days of missed doses.
-:::
+### Lamotrigine with the other two
+Lamotrigine climbs over about six weeks to the usual 200 mg a day. Valproate doubles its level, so the schedule is halved. Carbamazepine lowers its level, so larger steps are needed. If more than about 5 days of doses are missed, the slow start begins again.
 :::
 
 :::qa How should pregnancy and the period after birth be planned for a woman with bipolar I? [beginner]
 ### Short answer
-Plan before conception: review medicines, avoid valproate, start folic acid, weigh the risks of medicines against the high risk of relapse, monitor closely in pregnancy, write a birth plan, and protect sleep after delivery, the highest-risk time.
+Plan before conception. Review the medicines, avoid valproate and start folic acid. Weigh the risks of medicines against the high risk of relapse. Check closely in pregnancy, write a birth plan, and protect sleep after delivery, which is the time of highest risk.
 
 ### Key facts
 - Stopping mood stabilisers in pregnancy carries a high relapse risk.
@@ -505,25 +507,25 @@ Plan before conception: review medicines, avoid valproate, start folic acid, wei
 
 ### Plan
 1. **Before conception**: medicine review, folic acid, honest discussion.
-2. **Pregnancy**: more frequent lithium levels if on lithium; obstetric liaison.
-3. **Birth plan**: written and shared; prophylaxis considered (often lithium or an antipsychotic).
+2. **Pregnancy**: more frequent levels if on lithium, and close work with the obstetrician.
+3. **Birth plan**: written and shared. Consider a preventive medicine, often lithium or an antipsychotic. Lithium levels can rise quickly after delivery.
 4. **After delivery**: protected sleep, early review, family alert.
 
 :::safety Postpartum psychosis
-Confusion, sleeplessness, rapidly changing mood and strange beliefs about the baby in the first days after birth need same-day psychiatric care.
+Confusion, sleeplessness, rapidly changing mood and strange beliefs about the baby in the first days after birth need same-day psychiatric care. Do not leave the mother alone, or alone with the baby.
 :::
 :::
 
 :::qa What psychosocial treatments work in bipolar disorder, and what is a relapse signature? [beginner]
 ### Short answer
-Psychoeducation, family-focused therapy, interpersonal and social rhythm therapy and CBT reduce relapse when added to medicines. A relapse signature is a person's own early warning signs, in order, with agreed actions, written when well.
+Psychoeducation, family-focused therapy, interpersonal and social rhythm therapy, and CBT help to prevent relapse when they are added to medicines. A relapse signature is a person's own early warning signs, in order, with an agreed action for each, written when well.
 
 ### Treatments
 | Treatment | Main idea |
 |---|---|
 | Psychoeducation (group or individual) | Understand the illness, medicines, triggers and early signs; one of the most effective relapse-prevention tools |
 | Family-focused therapy | Communication and problem-solving skills for the family |
-| IPSRT | Stabilise daily rhythms: sleep, meals, work, social contact |
+| Interpersonal and social rhythm therapy (IPSRT) | Steady the day: sleep, meals, work, social contact |
 | CBT | Mainly for depression and for coping with early signs |
 | Substance work | Reduce alcohol and cannabis |
 
@@ -535,28 +537,27 @@ Psychoeducation, family-focused therapy, interpersonal and social rhythm therapy
 :::
 
 ## 7.3 Q&A bank · Advanced [advanced]
-These questions expect postgraduate depth: mechanisms, evidence and critique.
 
 ### Lithium in depth
 
 :::qa Explain lithium's pharmacokinetics and use them to predict its interactions. [advanced]
 ### Short answer
-Lithium is fully absorbed, not protein-bound, not metabolised, distributed in body water and cleared almost entirely by the kidneys, where it is handled like sodium. So anything that changes renal sodium and water handling changes lithium levels.
+Lithium is fully absorbed, does not stick to proteins, is not broken down, and spreads through body water. It leaves almost only through the kidneys, which handle it like sodium. So anything that changes how the kidneys handle salt and water changes the lithium level.
 
 ### Key properties
 | Property | Consequence |
 |---|---|
 | No liver metabolism | No CYP interactions; liver disease matters little |
-| Renal clearance tracks sodium | Low sodium or volume makes the proximal tubule reabsorb more lithium |
+| Removal follows sodium | When salt or water is low, the first part of the kidney tubule takes back more lithium |
 | Half-life about a day in young adults, longer in older people | Steady state about 5 to 7 days after a change; older people need lower doses |
 | Narrow therapeutic index | Small changes in clearance cause toxicity |
 
 ### Interactions explained
-- **Thiazides**: sodium loss, compensatory proximal reabsorption, lithium rises.
-- **ACE inhibitors and ARBs**: reduced glomerular filtration and sodium handling changes.
-- **NSAIDs**: reduce renal prostaglandins and blood flow.
-- **Dehydration, vomiting, diarrhoea, low-salt diets, GLP-1-related vomiting**: volume loss.
-- **Pregnancy**: higher clearance during pregnancy, then a sharp fall after delivery, so levels can jump.
+- **Thiazides** make the body lose sodium. The kidney answers by taking back more sodium in its first part, and lithium comes with it.
+- **ACE inhibitors and ARBs** lower the filtering pressure in the kidney and change how sodium is handled.
+- **NSAIDs** block prostaglandins, which keep blood flowing through the kidney.
+- **Dehydration, vomiting, diarrhoea and low-salt diets** leave less water and salt, so lithium is held back. Vomiting on a GLP-1 medicine does the same.
+- **Pregnancy** speeds up the removal of lithium, so levels fall. After delivery removal slows sharply, and the level can jump.
 
 ### Practice
 Measure 12 hours after the last dose, at steady state. Teach sick-day rules. Use paracetamol for pain.
@@ -564,42 +565,45 @@ Measure 12 hours after the last dose, at steady state. Teach sick-day rules. Use
 
 :::qa Discuss the proposed mechanisms of lithium's mood-stabilising effect and their limitations. [advanced]
 ### Short answer
-Lithium inhibits inositol monophosphatase (depleting inositol in overactive neurons) and GSK-3 (promoting plasticity and stable circadian rhythms), raises BDNF and Bcl-2, and dampens glutamate and dopamine signalling. No single mechanism is proven to be the therapeutic one.
+Lithium blocks two enzymes. Blocking inositol monophosphatase leaves overactive nerve cells short of inositol. Blocking GSK-3 supports plasticity and a steady body clock. Lithium also raises BDNF and Bcl-2 and softens glutamate and dopamine signals. None of these is proven to be the one that treats the illness.
 
 ### Main hypotheses
 | Mechanism | Idea | Support |
 |---|---|---|
-| Inositol depletion | Use-dependent damping of phosphoinositide signalling | Elegant; valproate and carbamazepine also affect inositol |
+| Inositol depletion | Calms the busiest cells most, because they recycle the most inositol | Elegant; valproate and carbamazepine also affect inositol |
 | GSK-3 inhibition | Direct (magnesium competition) and indirect (Akt); affects plasticity, survival, clock proteins | Animal behavioural effects; links to circadian findings |
 | Neuroprotection | BDNF and Bcl-2 rise; larger grey matter on imaging | Human imaging correlations |
 | Neurotransmitters | Less glutamate excitation, damped D2 downstream signalling | Consistent with antimanic action |
 | Circadian | Lengthens period; stabilises rhythms | Fits clinical role of sleep |
 
 ### Limitations
-- Many effects appear only at levels above the therapeutic range in cell studies.
-- Mechanisms in animals may not translate.
+- In cell studies, many effects appear only at levels higher than those used in people.
+- What happens in animals may not happen in people.
 - Responders and non-responders may differ in which pathway matters.
-- No biomarker yet predicts response in an individual.
+- No blood test or scan yet predicts who will respond.
 :::
 
 :::qa Evaluate the evidence that lithium prevents suicide, and explain why it is underused. [advanced]
 ### Short answer
-Meta-analyses of randomised trials and large observational studies consistently show lower suicide and self-harm with lithium in mood disorders, an effect thought to exceed its mood effect. It is underused because of monitoring burden, fear of side effects, toxicity, marketing of newer drugs and lack of training.
+Most of the evidence says that people with mood disorders who take lithium die by suicide less often. Long observation and pooled trials support this, and the effect may go beyond steadier mood. One large US trial in veterans found no benefit, so the size of the effect is debated. Lithium is underused because of blood tests, fear of side effects and toxicity, marketing of newer medicines, and lack of training.
 
 ### The evidence
-- Pooled randomised trials show fewer suicides and fewer deaths from any cause with lithium than with placebo.
-- Observational cohorts show lower suicide rates during lithium treatment and higher rates after stopping.
-- Possible mechanisms: reduced impulsivity and aggression, mood stabilisation, serotonergic effects.
+- Older pooled randomised trials found fewer suicides, and fewer deaths from any cause, with lithium than with placebo.
+- Long observation shows lower suicide rates while people take lithium, and higher rates after they stop.
+- A large US trial in veterans, published in 2022, added lithium or placebo to usual care. It was stopped early, because there was almost no chance left of showing a benefit.
+- How it might work: less impulsive and aggressive behaviour, steadier mood, and effects on serotonin.
 
 ### Caveats
-- Suicide is rare, so trials are underpowered; observational studies face confounding by indication.
-- Ecological studies of lithium in drinking water are inconsistent and do not justify adding lithium to water.
+- Suicide is rare, so most trials are too small to settle the question.
+- In observation studies, people who are given lithium, and stay on it, differ from those who are not. The difference may not come from lithium alone.
+- In the veterans trial many people did not take the lithium regularly, and levels were often low. So "no benefit" is not the last word either.
+- Studies of lithium in drinking water compare places, not people. They do not agree, and they do not justify adding lithium to water.
 
 ### Why underused
 | Barrier | Response |
 |---|---|
 | Blood tests | Routine schedule, point-of-care testing |
-| Kidney and thyroid fears | Monitoring makes them manageable; risk-benefit favours lithium for many |
+| Kidney and thyroid fears | Monitoring makes them manageable; for many people the benefit is greater than the risk |
 | Toxicity | Education and sick-day rules |
 | Industry marketing of newer drugs | Evidence-based teaching |
 
@@ -609,12 +613,12 @@ For a patient with classic mania and suicide risk, lithium should be discussed f
 
 :::qa Explain lithium's renal and thyroid effects, and how you weigh long-term risk against benefit. [advanced]
 ### Short answer
-Lithium causes nephrogenic diabetes insipidus through ENaC entry and reduced aquaporin-2, can slowly lower eGFR over decades, and causes hypothyroidism and hyperparathyroidism. Most effects are manageable with monitoring; the decision weighs these against relapse and suicide risk.
+Lithium enters kidney cells and stops them from saving water, which causes nephrogenic diabetes insipidus. Over decades it can slowly lower kidney function. It can also cause an underactive thyroid and high calcium. Most effects can be managed with regular tests. The decision weighs them against the risk of relapse and suicide.
 
 ### Kidney
-1. Lithium enters collecting duct cells through ENaC.
-2. It disturbs ADH signalling (GSK-3) and reduces aquaporin-2.
-3. Urine cannot be concentrated: polyuria and thirst.
+1. Lithium enters the cells of the collecting duct, the last part of the kidney tubule, through sodium channels called ENaC.
+2. There it disturbs the signal of antidiuretic hormone (ADH), partly through GSK-3. Fewer water channels, called aquaporin-2, reach the surface.
+3. The kidney cannot concentrate the urine, so the person passes a lot (polyuria) and is thirsty.
 4. Over many years, a minority develop chronic kidney disease, more likely with past toxicity, higher levels and other risk factors.
 5. Amiloride blocks ENaC and can reduce polyuria.
 
@@ -629,44 +633,44 @@ Lithium causes nephrogenic diabetes insipidus through ENaC entry and reduced aqu
 | Stable kidney function | Repeated toxicity |
 | Patient preference | Strong patient preference after informed discussion |
 
-Decisions are shared and involve nephrology when eGFR falls. Stopping should be gradual to avoid rebound mania.
+The decision is shared with the person, and with a kidney specialist when eGFR falls. If lithium is stopped, it is reduced slowly to avoid rebound mania.
 :::
 
 ### Mechanisms and theories
 
 :::qa Explain the circadian and social zeitgeber models of bipolar disorder and how they shaped IPSRT. [advanced]
 ### Short answer
-Bipolar disorder involves an unstable circadian system; social routines act as time cues (zeitgebers) that hold the clock steady. Life events that disrupt routines destabilise the clock and trigger episodes in vulnerable people. IPSRT targets this by stabilising daily rhythms and resolving interpersonal problems.
+The body clock is easily disturbed in bipolar disorder. Daily routines act as time cues, called zeitgebers, that hold the clock steady. Life events that break the routine upset the clock, and in vulnerable people an episode follows. IPSRT steadies the daily rhythm and works on problems with people.
 
 ### The evidence
 - Sleep loss can trigger mania; mania reduces sleep.
-- Clock gene variants and CLOCK-mutant mice show mania-like behaviour reversed by lithium.
+- Mice with a changed CLOCK gene behave as if manic, and lithium reverses this.
 - Lithium lengthens circadian period.
 - Seasonal patterns in episodes.
-- Actigraphy shows irregular rest-activity rhythms even between episodes.
+- Movement sensors worn on the wrist (actigraphy) show irregular days and nights even between episodes.
 
 ### The social zeitgeber chain
-Life event, disrupted social rhythms, disrupted circadian rhythms, somatic symptoms, episode.
+A life event breaks the daily routine. The broken routine upsets the body clock. Sleep, energy and appetite change. Then an episode follows.
 
 ### IPSRT
-1. Social rhythm metric: track times of waking, first contact, work, meals, bed.
-2. Gradually regularise them.
-3. Address an interpersonal problem area (grief, role dispute, role transition, deficits).
+1. Keep a daily chart of the times of waking, first contact with someone, work, meals and bed. It is called the social rhythm metric.
+2. Make these times more regular, step by step.
+3. Work on one problem area with people: grief, a conflict, a change of role, or loneliness.
 4. Plan for disruptions: travel, festivals, shift work.
 
 ### Critique
-Trials show benefit mainly in maintenance; effects vary, and it is resource-intensive. The model is strong for triggering, weaker for explaining the polarity of episodes.
+Trials show benefit mainly in preventing relapse. Results vary, and the therapy takes many trained hours. The model explains well why an episode starts, and less well why it goes up in one person and down in another.
 :::
 
 :::qa What is the reward hypersensitivity (behavioural activation system) model of bipolar disorder? [advanced]
 ### Short answer
-It proposes that people with bipolar disorder have an over-responsive reward or approach system, so goal-related events trigger excessive drive and potentially mania, while failures or loss of goals trigger excessive deactivation and depression.
+The model says that the system that drives people towards goals reacts too strongly in bipolar disorder. Success and new goals set off too much drive, which can become mania. Failure or losing a goal shuts the drive down too far, which can become depression.
 
 ### Evidence
-- Self-report measures of reward sensitivity predict onset and course of bipolar episodes.
+- People who describe themselves as very reward-driven are more likely to develop episodes later.
 - Goal-attainment events (promotions, new relationships) precede manic symptoms in some studies.
-- Imaging: heightened ventral striatal and orbitofrontal responses to reward anticipation in people with and at risk of bipolar disorder.
-- Computational work: stronger updating after reward (high learning rates).
+- Brain scans show a stronger response in reward areas (the ventral striatum and orbitofrontal cortex) while people wait for a reward. This is seen in people with bipolar disorder and in people at risk.
+- Models of learning suggest that expectations rise too much after each reward (a high learning rate).
 
 ### Clinical use
 - Plan around big goals and successes.
@@ -679,18 +683,18 @@ Reward sensitivity is not unique to bipolar disorder (it features in addiction a
 
 :::qa Critically discuss kindling and neuroprogression in bipolar disorder, including staging models. [advanced]
 ### Short answer
-Kindling proposes that episodes sensitise the brain so later episodes need less provocation; neuroprogression extends this to cumulative changes in cognition, brain structure and treatment response. Evidence is suggestive but mixed, and staging models remain research tools.
+Kindling says that each episode makes the brain more sensitive, so later episodes need less to start them. Neuroprogression goes further: it says that episodes add up to changes in thinking, brain structure and response to treatment. The evidence is suggestive but mixed. Staging models remain research tools.
 
 ### Supporting evidence
 - Some cohorts show shorter well intervals and more spontaneous episodes over time.
-- Cognitive deficits and grey-matter loss correlate with number of episodes.
+- People with more episodes tend to have more problems with memory and attention, and less grey matter.
 - Lithium response may be better earlier in the illness.
 - Biomarkers of inflammation and oxidative stress rise with episodes.
 
 ### Against or complicating
 - Many patients do not show progressive shortening of intervals.
-- Correlation between episodes and deficits may reflect a more severe illness from the start, not damage from episodes.
-- Medication, substance use and physical illness confound.
+- An illness that was severe from the start may cause both the many episodes and the problems. Then the episodes are not the cause of the damage.
+- Medicines, substance use and physical illness also affect the brain, and are hard to separate.
 
 ### Staging models
 | Stage | Example |
@@ -701,12 +705,12 @@ Kindling proposes that episodes sensitise the brain so later episodes need less 
 | Late | Persistent impairment, poor treatment response |
 
 ### Why it matters
-It supports early, sustained treatment and psychoeducation, but should not be used to tell patients their brains are being "damaged" by each episode.
+It supports early, steady treatment and psychoeducation. It is not a reason to tell people that each episode "damages" their brain.
 :::
 
 :::qa How do antipsychotics work in mania and bipolar depression? Use quetiapine and cariprazine as examples. [advanced]
 ### Short answer
-In mania, D2 antagonism or partial agonism in the mesolimbic pathway reduces dopamine-driven drive and psychosis. In bipolar depression, other actions matter: quetiapine's metabolite norquetiapine inhibits NET and is a 5HT1A partial agonist; cariprazine's D3-preferring partial agonism may help mood and motivation.
+In mania, blocking or partly activating D2 receptors in the reward pathway lowers drive and psychosis. In bipolar depression other actions matter. Quetiapine's breakdown product norquetiapine blocks the noradrenaline transporter (NET) and partly activates 5-HT1A receptors. Cariprazine is a partial agonist that prefers D3 receptors, which may help mood and motivation.
 
 ### Quetiapine
 | Action | Effect |
@@ -715,25 +719,25 @@ In mania, D2 antagonism or partial agonism in the mesolimbic pathway reduces dop
 | H1 antagonism | Sedation, sleep, weight gain |
 | Norquetiapine NET inhibition | Antidepressant effect |
 | 5HT1A partial agonism, 5HT2A and 5HT2C antagonism | Antidepressant and anxiolytic contributions |
-| Alpha-1 antagonism | Postural hypotension |
+| Alpha-1 antagonism | Blood pressure drops on standing, so the person feels dizzy |
 
 ### Cariprazine
 - D3-preferring D2/D3 partial agonist.
-- D3 receptors are concentrated in limbic reward regions; blocking or partially activating them may improve motivation and anhedonia.
-- Long-acting metabolites: effects and side effects emerge slowly.
-- Akathisia rather than sedation.
+- D3 receptors are found mainly in the reward areas. Acting on them may help motivation and the loss of joy.
+- Its breakdown products stay for weeks, so effects and side effects appear slowly.
+- It causes restlessness (akathisia) more than sleepiness.
 
 ### Why partial agonism matters
-A partial agonist lowers signalling where dopamine is high (mesolimbic in mania) and maintains some where it is low, with less prolactin rise and fewer movement effects.
+A partial agonist lowers the signal where dopamine is high, as in the reward pathway in mania. It keeps some signal where dopamine is low. So prolactin rises less and movement effects are fewer.
 :::
 
 :::qa What is the evidence on antidepressant-induced switching, and how should it shape practice? [advanced]
 ### Short answer
-Antidepressants, especially tricyclics and venlafaxine, can trigger hypomania or mania in bipolar disorder, mainly in bipolar I and when used without a mood stabiliser. Evidence on SSRIs and bupropion added to a mood stabiliser is mixed, with modest benefit and modest risk.
+Antidepressants can set off hypomania or mania in bipolar disorder, above all tricyclics and venlafaxine. The risk is highest in bipolar I and without a mood stabiliser. For SSRIs and bupropion added to a mood stabiliser the evidence is mixed: modest benefit and modest risk.
 
 ### What studies show
 - Higher switch rates with tricyclics and SNRIs than with SSRIs or bupropion.
-- Monotherapy in bipolar I carries the highest risk.
+- An antidepressant alone in bipolar I carries the highest risk.
 - Added to a mood stabiliser, antidepressants showed limited benefit over placebo in a large US effectiveness trial, without a large rise in switching.
 - Risk factors for switching: bipolar I, past antidepressant-induced switch, mixed features, rapid cycling, substance use.
 
@@ -741,28 +745,28 @@ Antidepressants, especially tricyclics and venlafaxine, can trigger hypomania or
 A switch is a full hypomanic or manic episode beginning during treatment. A full episode persisting beyond the drug's effect counts as bipolar I; brief activation that settles is recorded as substance or medication-induced.
 
 ### Practice
-1. Avoid antidepressant monotherapy in bipolar I.
+1. Do not use an antidepressant alone in bipolar I.
 2. If used in bipolar II or with a mood stabiliser, choose an SSRI or bupropion.
 3. Avoid in mixed features and rapid cycling.
-4. Monitor sleep and activation; stop after recovery.
+4. Watch sleep, energy and restlessness, and ask about suicidal thoughts. Stop after recovery.
 :::
 
 ### Genetics, diagnosis and frontiers
 
 :::qa Summarise what genetics has shown about bipolar disorder and its relationship to schizophrenia and depression. [advanced]
 ### Short answer
-Bipolar disorder is highly heritable (about 60 to 85 percent in twin studies) and polygenic. The largest genome-wide study (2025) found 298 risk regions. Genetic risk overlaps strongly with schizophrenia and depression; bipolar I is closer to schizophrenia, bipolar II closer to depression.
+Bipolar disorder is highly heritable, about 60 to 85 percent in twin studies, and many genes each add a little. The largest study, in 2025, found 298 risk regions. The risk overlaps strongly with schizophrenia and depression. Bipolar I is closer to schizophrenia, and bipolar II is closer to depression.
 
 ### Key findings
 - First-degree relative risk about 5 to 10 percent; identical twin concordance well below 100 percent.
 - Risk genes involve synapses, ion channels and calcium signalling, for example CACNA1C.
-- High genetic correlation with schizophrenia; moderate with depression.
+- The genetic overlap is large with schizophrenia and moderate with depression.
 - Polygenic scores are weak predictors for individuals; a higher schizophrenia or depression score predicts poorer lithium response in groups.
 
 ### Implications
-- Supports a continuum view of psychosis and mood disorders.
-- Challenges strict categorical boundaries.
-- Not yet clinically useful for diagnosis.
+- Psychosis and mood disorders look more like neighbours on a line than like separate boxes.
+- Strict borders between diagnoses are harder to defend.
+- No gene test can make the diagnosis yet.
 
 ### Caution
 Genetic samples are still largely of European ancestry; findings may not transfer fully to Indian populations.
@@ -770,38 +774,38 @@ Genetic samples are still largely of European ancestry; findings may not transfe
 
 :::qa Explain the role of HLA-B*15:02 and POLG testing in bipolar disorder treatment. [advanced]
 ### Short answer
-HLA-B*15:02 is strongly associated with carbamazepine-induced Stevens-Johnson syndrome and toxic epidermal necrolysis in people of South and East Asian ancestry; testing before starting is recommended where available. POLG mutations cause mitochondrial disease in which valproate can trigger fatal liver failure.
+People who carry HLA-B*15:02 have a much higher risk of life-threatening skin reactions on carbamazepine. It is commoner in South and East Asian ancestry, so testing before starting is recommended where available. Changes in the POLG gene cause mitochondrial disease, in which valproate can cause fatal liver failure.
 
 ### HLA-B*15:02
 | Point | Detail |
 |---|---|
-| Mechanism | The HLA molecule presents carbamazepine to T cells, triggering a severe immune reaction |
+| How it happens | The HLA molecule shows carbamazepine to immune cells (T cells), which then attack the skin |
 | Prevalence | About 2 to 4 percent of Indians on average, higher in some groups |
 | Other drugs | Oxcarbazepine and phenytoin carry similar risk |
 | Action | Test before starting; if positive, avoid these drugs |
 
 ### POLG
-- Mutations in mitochondrial DNA polymerase gamma.
+- POLG makes the enzyme that copies the DNA of mitochondria, the energy makers of the cell.
 - Valproate can cause acute liver failure in carriers.
-- Test if there are features of mitochondrial disease (unexplained seizures, myopathy, ataxia, family history).
+- Test if there are features of mitochondrial disease (unexplained seizures, muscle weakness, unsteady movement, family history).
 
 ### Teaching point
-Pharmacogenomics is most useful where a single gene has a large effect on a serious, preventable harm.
+A gene test is most useful when one gene has a large effect on a serious harm that can be prevented. A negative test lowers the risk but does not remove it, so everyone is still warned about rash.
 :::
 
 :::qa Is bipolar disorder over-diagnosed or under-diagnosed? Discuss the "bipolar spectrum" debate. [advanced]
 ### Short answer
-Both, in different groups. Bipolar II is often missed for years in people treated for recurrent depression, while bipolar disorder can be over-diagnosed in people with borderline personality disorder, ADHD or substance use, and historically in irritable children.
+Both, in different groups. Bipolar II is often missed for years in people treated for recurrent depression. Bipolar disorder can also be given as a label too easily, to people with borderline personality disorder, ADHD or substance use, and in the past to irritable children.
 
 ### Arguments for under-diagnosis
 - Hypomania is rarely reported; delays of years before diagnosis are common.
 - Sub-threshold hypomanic symptoms in depression predict poorer antidepressant response.
-- Advocates of a broad spectrum include short hypomanias and antidepressant-induced highs.
+- Those who favour a broad "bipolar spectrum" also count short highs and highs caused by antidepressants.
 
 ### Arguments for over-diagnosis
 - Mood instability from personality or trauma can be mislabelled as bipolar.
-- Screening tools have modest specificity.
-- The creation of DMDD aimed to reduce over-diagnosis in irritable children.
+- Screening scales flag many people who do not have the illness.
+- Disruptive mood dysregulation disorder was created partly to stop irritable children from being labelled bipolar.
 
 ### Balanced approach
 | Practice | Reason |
@@ -814,7 +818,7 @@ Both, in different groups. Bipolar II is often missed for years in people treate
 
 :::qa How do you differentiate bipolar disorder from borderline personality disorder when both seem possible? [advanced]
 ### Short answer
-Focus on the temporal pattern and the nature of mood change: bipolar episodes are sustained, distinct changes with altered sleep and energy; borderline instability is rapid, reactive to interpersonal events, and embedded in chronic patterns of emptiness, identity disturbance and fear of abandonment. They can co-occur.
+Look at how long the mood lasts and what comes with it. Bipolar episodes are distinct and lasting, with changed sleep and energy. In borderline personality disorder moods change within hours, react to people, and sit inside a long pattern of emptiness, an unsteady sense of self and fear of abandonment. Some people have both.
 
 ### Comparison
 | Feature | Bipolar disorder | Borderline PD |
@@ -825,33 +829,34 @@ Focus on the temporal pattern and the nature of mood change: bipolar episodes ar
 | Euphoria | Typical in mania | Rare; anger and dysphoria more typical |
 | Between episodes | Often near baseline | Persistent pattern |
 | Self-harm | In depression or mixed states | Frequent, often to regulate emotion |
-| Response | Mood stabilisers | Psychotherapy (DBT, MBT) is the mainstay |
+| Main treatment | Mood stabilisers and some antipsychotics | Psychotherapy, such as dialectical behaviour therapy (DBT) or mentalisation-based treatment (MBT) |
 
 ### Practical steps
 1. Life chart and collateral.
 2. Ask what mood changes feel like and how long they last.
 3. Screen for trauma.
-4. Treat both if both present.
+4. Ask about suicide and self-harm in both.
+5. Treat both if both are present.
 
 ### Why it matters
-Mislabelling borderline PD as bipolar leads to polypharmacy and misses effective psychotherapy; mislabelling bipolar as borderline leaves episodes untreated.
+Calling borderline personality disorder "bipolar" leads to many medicines and no effective therapy. Calling bipolar disorder "borderline" leaves the episodes untreated.
 :::
 
 :::qa Why do people with bipolar disorder die earlier, and what is the place of metformin and GLP-1 medicines? [advanced]
 ### Short answer
-Excess mortality comes mainly from cardiovascular and metabolic disease plus suicide, driven by the illness, lifestyle, poor physical care and medicines. Metformin has good evidence for antipsychotic-related weight gain; GLP-1 agonists produce weight loss but their mood effects are uncertain.
+Most of the extra deaths come from heart disease and metabolic disease, and some from suicide. The illness, daily habits, poor physical care and medicines all add to this. Metformin has good evidence against weight gain from antipsychotics. GLP-1 medicines bring weight loss, but their effect on mood is uncertain.
 
 ### Causes of the mortality gap
 - Cardiovascular disease, diabetes, obesity.
 - Smoking, alcohol, inactivity.
 - Antipsychotics (olanzapine, quetiapine) and valproate.
-- Diagnostic overshadowing: physical symptoms dismissed as psychiatric.
+- Diagnostic overshadowing: a chest pain or a breathless night is put down to "the psychiatric illness" and not examined.
 - Suicide.
 
 ### Interventions
 | Intervention | Evidence |
 |---|---|
-| Choosing metabolically lighter drugs | Aripiprazole, lurasidone, lamotrigine where suitable |
+| Choosing medicines that affect weight less | Aripiprazole, lurasidone, lamotrigine where suitable |
 | Regular monitoring | Weight, waist, BP, glucose, lipids |
 | Lifestyle programmes | Modest benefit |
 | Metformin | Good evidence for reducing antipsychotic weight gain |
@@ -863,7 +868,7 @@ Vomiting and dehydration on GLP-1 agonists can raise lithium levels: check level
 
 :::qa Evaluate digital phenotyping and computational models for predicting bipolar episodes. [advanced]
 ### Short answer
-Smartphone and sensor data (sleep, activity, calls, typing, voice) can detect early signs of mania and depression in research, and computational models describe abnormal reward learning. Accuracy varies between individuals, false alarms are common, and privacy, consent and equity are serious concerns.
+Data from phones and sensors (sleep, movement, calls, typing, voice) can pick up early signs of mania and depression in research. Models of learning describe how rewards may push mood up. Accuracy differs between people, false alarms are common, and privacy, consent and fair access are serious concerns.
 
 ### What works in research
 - Activity and sleep changes precede some manic episodes.
@@ -880,26 +885,26 @@ Smartphone and sensor data (sleep, activity, calls, typing, voice) can detect ea
 | Privacy | Continuous data on location and communication |
 
 ### Computational psychiatry
-Models suggest high learning rates after reward, so a few successes can snowball. Promising for mechanism, not yet for decisions.
+Models suggest that expectations rise too much after each reward, so a few successes can snowball. This helps to explain the illness. It cannot yet guide a decision about one person.
 
 ### Ethical use
-Co-design with patients, clear consent, data minimisation, and alerts that lead to a human conversation, not automatic action.
+Design the tool with patients, ask for clear consent and collect as little data as possible. An alert should lead to a conversation with a person, not to automatic action.
 :::
 
 :::qa Compare how DSM-5-TR and ICD-11 handle bipolar disorders, and explain the conceptual reasons for the differences. [advanced]
 ### Short answer
-The systems largely agree, but ICD-11 keeps a separate mixed episode, allows subjective increased energy as a core feature, describes hypomania as lasting several days rather than four, and uses anxiety qualifiers. These reflect different judgements about reliability, clinical utility and global use.
+The two systems largely agree. ICD-11 keeps a separate mixed episode, accepts a feeling of increased energy, says "several days" for hypomania instead of four, and adds labels for anxiety. The differences come from different views on what matters most: counting the same way everywhere, or being easy to use in any clinic.
 
 ### Differences
 | Topic | DSM-5-TR | ICD-11 | Conceptual reason |
 |---|---|---|---|
-| Mixed states | Specifier | Separate mixed episode | ICD-11 emphasises clinical recognisability; DSM-5 aimed to capture sub-threshold mixed symptoms |
+| Mixed states | Specifier | Separate mixed episode | ICD-11 wants a picture that is easy to recognise; DSM-5 wanted to catch milder mixed symptoms too |
 | Core of mania | Mood plus increased activity or energy | Mood with increased activity or subjective energy | ICD-11 prioritises patient experience |
 | Hypomania duration | At least 4 consecutive days | Several days | ICD-11 favours clinical judgement over fixed counts |
 | Bipolar I threshold | One manic episode | One manic or mixed episode | Both reflect high recurrence after a first episode |
 | Anxiety | Anxious distress specifier | Prominent anxiety, panic attack qualifiers | Different descriptive traditions |
 
 ### Implication
-Always state which system you used, especially in research and medico-legal reports.
+Always state which system you used, above all in research and in reports for a court.
 :::
 `;

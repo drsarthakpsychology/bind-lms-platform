@@ -6,22 +6,22 @@ export const qa = String.raw`
 
 :::qa What makes social psychology different from personality psychology and sociology? [starting]
 ### Short answer
-Social psychology studies how the **social situation** (real, imagined or implied others) shapes the **individual's** thoughts, feelings and behaviour. Personality psychology asks how individuals **differ**; sociology studies **groups and institutions** as wholes.
+Social psychology asks how the **situation**, with real, imagined or implied others, changes **one person**. Personality psychology asks how people **differ**. Sociology looks at **groups and institutions** as wholes.
 ### Comparison
 | | Personality psychology | Social psychology | Sociology |
 |---|---|---|---|
 | Unit of analysis | The individual's stable traits | The individual in a situation | Groups, institutions, society |
 | Typical question | Why is Ravi more anxious than his brother? | Why does Ravi stay silent when everyone else agrees? | How does caste shape marriage patterns? |
-| Typical method | Questionnaires, longitudinal studies | Experiments, field experiments | Surveys, census data, ethnography |
+| Typical method | Questionnaires, following people for years | Experiments, field experiments | Surveys, census data, living with a community |
 ### Lewin's formula
-B = f(P, E): behaviour depends on the person **and** the environment. Social psychology's distinctive lesson is how much of E is doing the work, which we routinely underestimate (the fundamental attribution error).
+B = f(P, E): behaviour depends on the person **and** the environment. The special lesson of social psychology is how much E does, and how often we overlook it. This is the fundamental attribution error.
 ### Exam tip
-Give one example from India for each discipline; it shows you understand the boundaries rather than reciting definitions.
+Give one Indian example for each field. It shows that you understand the borders and have not only learned definitions.
 :::
 
 :::qa Why is random assignment the key to an experiment, and what are its costs? [starting]
 ### Short answer
-Random assignment makes groups equal **on average** on everything except the manipulated variable, so differences in the outcome can be attributed to the manipulation. That is what lets an experiment claim **cause**.
+If chance decides who goes into which group, the groups are alike **on average** in everything else. So a difference at the end must come from the one thing that was changed. Only this lets us speak of **cause**.
 ### How it works
 1. Researchers want to know whether watching aggressive models increases children's aggression.
 2. If they simply compare children who already watch violent TV with those who don't, many other things differ (home environment, supervision, temperament).
@@ -29,10 +29,10 @@ Random assignment makes groups equal **on average** on everything except the man
 ### The costs
 | Problem | Example | Partial fix |
 |---|---|---|
-| Artificiality (low mundane realism) | A shock machine is not everyday life | Field experiments |
+| Not like real life (low mundane realism) | A shock machine is not everyday life | Field experiments |
 | Demand characteristics | Participants guess the hypothesis | Cover stories, behavioural measures, double-blind procedures |
 | Ethics | Deception, stress | Ethics review, debriefing, the right to withdraw |
-| WEIRD samples | Mostly Western students | Cross-cultural replication, including Indian samples |
+| Narrow samples | Mostly Western students | Repeat the study in other countries, India too |
 | Some variables can't be assigned | Caste, gender, age | Quasi-experiments and natural experiments |
 ### Conclusion
 Good social psychology combines lab experiments (for cause) with field and correlational studies (for realism and generality).
@@ -40,7 +40,7 @@ Good social psychology combines lab experiments (for cause) with field and corre
 
 :::qa Explain Kelley's covariation model with a worked example, and give its limits. [starting]
 ### Short answer
-Kelley said that when we have repeated observations, we judge cause by looking at **consensus**, **distinctiveness** and **consistency**.
+When we have seen something many times, we judge its cause by three things. Do others do the same (**consensus**)? Does he do it only here (**distinctiveness**)? Does he do it every time (**consistency**)?
 ### Worked example: Priya complains about the hostel food
 | Information | Finding | Level |
 |---|---|---|
@@ -52,32 +52,32 @@ High, high, high points to the **stimulus**: the food really is bad. If nobody e
 - People **underuse consensus information** (they ignore what others do), which fits the fundamental attribution error.
 - We rarely have all three kinds of information; then we use **causal schemas** (discounting and augmenting).
 - The model describes a logical ideal; real attributions are faster and more biased.
-- It is less useful for explaining goal-directed actions, where people ask about reasons and intentions rather than covariation (a point made by Bertram Malle).
+- It is less useful for acts with a purpose. There people ask "What did she want?" and not "How often does it happen?"
 :::
 
 :::qa How are attitudes measured? Compare the main scales. [starting]
 ### Short answer
-Attitudes are measured mostly through **self-report scales**, supplemented by **implicit** and **behavioural** measures because people may not be willing or able to report their attitudes.
+Mostly we **ask people**, with rating scales. We add **implicit** measures and measures of **behaviour**, because people may not want to tell, or may not know.
 ### The classic scales
 | Scale | Construction | Strength | Weakness |
 |---|---|---|---|
-| Thurstone | Judges sort statements into 11 piles; each gets a scale value | Interval-like scale values | Laborious; judges' own attitudes may bias values |
-| Likert | Respondents rate agreement with each statement; scores are summed | Easy, reliable, widely used | Ordinal; acquiescence bias |
-| Guttman | Items ordered so agreeing with a strong one implies agreeing with weaker ones | Tests one-dimensionality | Hard to achieve with complex attitudes |
+| Thurstone | Judges sort statements into 11 piles; each gets a scale value | Statements get values in nearly equal steps | Much work, and the judges' own views may colour the values |
+| Likert | Respondents rate agreement with each statement; scores are summed | Easy, reliable, widely used | Steps may not be equal, and some people agree with everything |
+| Guttman | Items ordered so agreeing with a strong one implies agreeing with weaker ones | Shows whether the scale measures one single thing | Hard to achieve with complex attitudes |
 | Semantic differential | Rate the object on bipolar adjective pairs | Gives evaluation, potency, activity | Adjectives may not suit every object |
 | Bogardus | Accept a group member as relative, friend, neighbour, citizen or visitor? | Simple measure of social distance; used for caste and religion in India | Single dimension of closeness |
 ### Beyond self-report
 - **Implicit measures** such as the IAT: useful for group-level research, weak for individual prediction.
 - **Physiological** measures (skin conductance, facial muscle activity).
 - **Behavioural** measures (the lost-letter technique, seating distance).
-- **Bogus pipeline**: reduces social desirability by convincing people a machine can detect lies.
+- **Bogus pipeline**: people believe that a machine can detect lies, so they give fewer polite answers.
 ### Exam tip
 Always link measurement to the **attitude-behaviour problem** (LaPiere) and the **principle of compatibility**.
 :::
 
 :::qa Compare the four main perspectives in social psychology. [starting]
 ### Short answer
-The **sociocultural**, **evolutionary**, **social learning** and **social cognitive** perspectives explain the same behaviour at different levels: culture and norms, ancestral adaptation, learning history, and how we interpret the situation.
+Four views explain the same act on different levels. **Sociocultural**: norms and roles. **Evolutionary**: what helped our ancestors. **Social learning**: reward and copying. **Social cognitive**: how we understand the situation.
 ### Comparison
 | Perspective | Explains behaviour by | Typical method | Example: why people help a stranger |
 |---|---|---|---|
@@ -86,14 +86,14 @@ The **sociocultural**, **evolutionary**, **social learning** and **social cognit
 | Social learning | Rewards, punishments, modelling | Experiments on learning | A child saw parents help and was praised for helping |
 | Social cognitive | Attention, interpretation, memory | Lab experiments on judgment | Whether the bystander interprets the event as an emergency |
 ### Why it matters
-No single lens is complete. Strong exam answers on any topic (aggression, prejudice, helping) show how at least two perspectives combine, for example evolutionary readiness plus social learning plus situational cognition.
+No single view is complete. A strong answer on aggression, prejudice or helping joins at least two of them.
 ### Example
-Dowry-related violence is best explained through culture (gender norms and marriage customs), learning (violence modelled and unpunished) and cognition (beliefs that justify it). An evolutionary lens adds little here, which shows that not every lens fits every problem equally.
+Dowry-related violence is best explained through culture (gender norms and marriage customs), learning (violence modelled and unpunished) and cognition (beliefs that justify it). An evolutionary view adds little here. Not every view fits every problem.
 :::
 
 :::qa What are heuristics, and when do they help or mislead us? [starting]
 ### Short answer
-Heuristics are mental shortcuts that give fast, usually good-enough judgments. They mislead when the shortcut's cue is unrelated to the truth: when vividness, resemblance or a random number drives the judgment.
+Heuristics are quick rules of thumb. Mostly they are good enough. They fail when the sign we go by has nothing to do with the truth: a vivid story, a likeness or a chance number.
 ### The three classic heuristics
 | Heuristic | Rule of thumb | When it helps | When it misleads |
 |---|---|---|---|
@@ -105,19 +105,19 @@ Heuristics are mental shortcuts that give fast, usually good-enough judgments. T
 - Anchoring: the first diagnosis in the referral letter shapes the whole assessment.
 - Debiasing: a structured differential diagnosis and asking "what else could this be?"
 ### Key idea
-Heuristics are not stupidity; they are efficient. Errors come from using them where their cues are invalid.
+Heuristics are not stupidity. They save effort. Errors come when we use them where the sign means nothing.
 :::
 
 :::qa Explain the fundamental attribution error with evidence and cultural variation. [starting]
 ### Short answer
-The fundamental attribution error (FAE) is the tendency to **overestimate personal causes** and **underestimate the situation** when explaining others' behaviour.
+We tend to explain what others do by **their character** and to forget **their situation**. This is the fundamental attribution error (FAE).
 ### Evidence
 - **Jones and Harris's essay study**: readers judged writers' true attitudes from essays even when told the side was assigned.
-- **The quiz-master study** (Lee Ross): observers rated question-askers as more knowledgeable than answerers, though the roles were randomly assigned and askers wrote questions from their own knowledge.
+- **The quiz-master study** (Lee Ross): people who watched a quiz thought that the question-askers knew more. But chance had given out the roles, and the askers had chosen questions from what they themselves knew.
 - **Real life**: blaming poverty on laziness, or a patient's non-adherence on "lack of motivation" without asking about cost or side effects.
 ### Why it happens
-1. The person is more **visible** than the situation (perceptual salience).
-2. We make a quick trait inference automatically, then **correct** for the situation only if we have time and capacity.
+1. The person stands out, and the situation is hard to see.
+2. We think of a trait at once. We **correct** for the situation only if we have time and energy.
 3. Cultural beliefs about individual responsibility.
 ### Culture
 | | Individualist samples (US) | Collectivist samples (India, China) |
@@ -126,12 +126,12 @@ The fundamental attribution error (FAE) is the tendency to **overestimate person
 | Evidence | Miller's US adults | Miller's Hindu Indian adults; Chinese newspaper reports of murders |
 | Development | Gap grows with age | Gap grows with age |
 ### Exam tip
-Write that the FAE is **robust but not universal**: correspondence bias appears in many cultures, but its strength varies.
+Write that the FAE is **well supported but not equal everywhere**. It appears in many cultures, and its strength differs.
 :::
 
 :::qa Apply Weiner's attribution theory to exam failure and to stigma. [starting]
 ### Short answer
-Weiner's three dimensions (locus, stability, controllability) shape both how a person feels about failure and how others respond to people in trouble.
+Weiner asks three things of a cause: is it inside, will it last, can it be controlled? The answers shape how we feel about our own failure. They also shape how we treat people in trouble.
 ### Exam failure
 | Explanation | Locus | Stability | Control | Likely emotion | Likely next step |
 |---|---|---|---|---|---|
@@ -145,12 +145,12 @@ Weiner's three dimensions (locus, stability, controllability) shape both how a p
 - This explains why addiction and obesity attract more blame than cancer or epilepsy.
 ### Applications
 - Teachers praise **effort and strategy**, not fixed ability.
-- Anti-stigma messages explain causes accurately, while avoiding messages that make people seem dangerous or hopeless.
+- Messages against stigma explain causes truthfully, and never make people seem dangerous or hopeless.
 :::
 
 :::qa Why don't attitudes always predict behaviour? [starting]
 ### Short answer
-Attitudes predict behaviour when they are **strong, specific, accessible and relevant**, and when **other forces** (norms, habits, control) are weak. Otherwise the link is modest.
+Attitudes predict behaviour when they are **strong, narrow, easy to call to mind** and based on experience, and when norms, habits and obstacles are weak. Otherwise the link is modest.
 ### The classic puzzle
 LaPiere's tour: served in 250 of 251 places, yet most written replies said they would refuse Chinese guests.
 ### What strengthens the link
@@ -164,14 +164,14 @@ LaPiere's tour: served in 250 of 251 places, yet most written replies said they 
 | Self-awareness | Looking in a mirror makes people act more on their attitudes |
 ### Models
 - **Theory of planned behaviour**: attitude, subjective norms and perceived control predict intention.
-- **MODE model**: automatic attitudes guide spontaneous behaviour; deliberate behaviour follows reasoning when motivation and opportunity are high.
+- **MODE model** (Fazio): without time or interest, a strong attitude acts by itself. With both, we think first and then act.
 ### Example
-A student who believes exercise is good (general attitude) but has no time, no safe place to walk and friends who don't exercise (norms and control) will not exercise.
+A student believes that exercise is good, which is a general attitude. But she has no time and no safe place to walk, and her friends do not exercise. So norms and control win, and she stays at home.
 :::
 
 :::qa Explain the theory of planned behaviour with an Indian health example. [starting]
 ### Short answer
-Behaviour follows **intention**, which depends on **attitude towards the behaviour**, **subjective norms** and **perceived behavioural control**. Control can also predict behaviour directly.
+Behaviour follows **intention**. Intention grows from three things: do I find it good, do my people want it, and can I do it? The last can also act on behaviour directly.
 ### The model applied: mothers' handwashing before feeding infants in rural Bihar
 | Component | Example belief | Intervention |
 |---|---|---|
@@ -181,18 +181,18 @@ Behaviour follows **intention**, which depends on **attitude towards the behavio
 | Intention | "I will wash before every feed" | Commitment cards, reminders |
 | Behaviour | Actual washing | Monitor and give feedback |
 ### Strengths
-Clear, testable, explains a substantial share of intentions and a moderate share of behaviour in meta-analyses.
+It is clear and can be tested. It explains more than a third of the differences in intention and about a quarter in behaviour.
 ### Limits
-- The intention-behaviour gap: people intend but don't act.
+- Many people intend to act and then do not.
 - Ignores habit and emotion.
-- Assumes rational deliberation.
+- It supposes that people think everything through.
 ### Exam tip
-Always add **implementation intentions** ("if it is feeding time, then I wash") as a way to close the intention-behaviour gap.
+Add **implementation intentions**, plans in the form "if it is feeding time, then I wash". They help people to do what they intend.
 :::
 
 :::qa Describe Katz's functions of attitudes and explain why they matter for persuasion. [starting]
 ### Short answer
-Attitudes serve needs. Persuasion works best when the message **matches the function** the attitude serves for that person.
+Attitudes do a job for us. A message persuades best when it **fits the job** that the attitude does for this person.
 ### The four functions
 | Function | Need served | Example | Matching message |
 |---|---|---|---|
@@ -201,7 +201,7 @@ Attitudes serve needs. Persuasion works best when the message **matches the func
 | Ego-defensive | Protecting self-esteem | Looking down on a group to feel better | Reduce threat; avoid attack |
 | Value-expressive | Showing identity and values | Vegetarianism as ahimsa | Link the message to the person's values |
 ### Evidence
-Matching studies show advertisements emphasising image persuade high self-monitors (social-adjustive function), while quality-based messages persuade low self-monitors (value-expressive).
+Some people care much about how they appear to others, and advertisements about image move them. Others care about acting on their own values, and messages about quality move them.
 ### Clinical example
 To encourage a father to bring his son for therapy:
 - Utilitarian: "Treatment will help his marks."
@@ -211,7 +211,7 @@ To encourage a father to bring his son for therapy:
 
 :::qa Critically evaluate the Implicit Association Test. [starting]
 ### Short answer
-The IAT measures how quickly people pair concepts (such as fair or dark skin with good or bad). It reliably shows group-level associations, but it is a weak measure of an individual's prejudice and a weak predictor of behaviour.
+The IAT measures how fast people pair two ideas, such as fair or dark skin with good or bad. It shows patterns in large groups well. For one person it is a weak measure, and it hardly predicts what that person will do.
 ### How it works
 Participants sort words and images with two keys. Faster sorting when "fair" and "good" share a key than when "dark" and "good" share a key is taken as an implicit preference.
 ### Evaluation
@@ -224,12 +224,12 @@ Participants sort words and images with two keys. Faster sorting when "fair" and
 ### Ethics and use
 It should **not** be used to diagnose an individual's "hidden racism" or for hiring decisions.
 ### Indian relevance
-IAT-style studies on caste, religion and skin colour are informative about cultural associations, but should be combined with behavioural measures such as hiring audit studies or the lost-letter technique.
+Such tests on caste, religion and skin colour tell us about a culture's habits of thought. Join them with measures of behaviour, such as sending equal job applications under different surnames.
 :::
 
 :::qa When is deception in social psychology research ethical? [starting]
 ### Short answer
-Deception is acceptable only when the question cannot be answered otherwise, the expected value is high, there is no serious or lasting harm, and participants are fully **debriefed** with the right to withdraw their data.
+Only if there is no other way to answer the question, the answer is worth it, and nobody is seriously or lastingly harmed. Afterwards people must be told everything (**debriefing**) and may take their data back.
 ### Key cases
 | Study | Ethical issue | Lesson |
 |---|---|---|
@@ -244,22 +244,22 @@ Deception is acceptable only when the question cannot be answered otherwise, the
 - Debriefing that explains the deception and restores well-being.
 - Confidentiality.
 ### Alternatives
-Role-playing, virtual-reality versions (a virtual Milgram study produced similar stress patterns without real deception) and archival or naturally occurring data.
+Role play, old records and virtual reality. In a virtual version of Milgram's study people showed similar stress, though they knew that the learner was not real.
 :::
 
 :::qa What does "WEIRD" mean, and why does it matter for Indian psychology students? [starting]
 ### Short answer
-WEIRD stands for **Western, Educated, Industrialised, Rich and Democratic**. Most published participants come from such samples, yet on many measures they are unusual rather than typical humans.
+WEIRD stands for **Western, Educated, Industrialised, Rich and Democratic**. Most people studied so far belong to such groups. On many measures they are unusual, and not typical of humans.
 ### Where WEIRD samples differ
 | Domain | WEIRD pattern | Many other societies |
 |---|---|---|
 | Attribution | More dispositional | More situational |
 | Self | Independent | Interdependent |
-| Fairness in economic games | Higher offers to strangers | Varies widely with market integration |
+| Sharing money in games | Higher offers to strangers | Differs widely between societies |
 | Visual illusions | More susceptible to the Müller-Lyer illusion | Less susceptible in some groups |
 ### Why it matters in India
 - Theories built on American students may not fit rural, joint-family or multilingual Indian life.
-- Tests and norms need local validation.
+- Tests and their norms must be checked in India first.
 - Indian researchers such as Durganand Sinha argued for **indigenisation**.
 ### What to do
 - Ask, for every classic finding: "Has this been tested in India?"
@@ -268,27 +268,28 @@ WEIRD stands for **Western, Educated, Industrialised, Rich and Democratic**. Mos
 :::
 
 ## 4.2 Q&A bank · Beginner [beginner]
+
 :::qa Compare cognitive dissonance theory and self-perception theory. Which explains the evidence better? [beginner]
 ### Short answer
-Both explain why behaviour changes attitudes. **Dissonance** says inconsistency creates unpleasant **arousal** that we reduce by changing the attitude; **self-perception** says we simply **infer** our attitudes from our behaviour, with no tension involved. The evidence suggests both are right, under different conditions.
+Both explain how an act changes an attitude. **Dissonance** says that a clash makes us **tense**, and we change the attitude to end the tension. **Self-perception** says that we simply **read** our attitude from our act. Both seem right, each under its own conditions.
 ### Point by point
 | Issue | Dissonance (Festinger) | Self-perception (Bem) |
 |---|---|---|
 | Mechanism | Motivational: reduce tension | Cognitive: observe and infer |
 | Arousal | Necessary | Not needed |
 | Best fits | Behaviour that clearly contradicts a strong, important attitude | Weak, vague or new attitudes |
-| Key evidence | Misattribution studies: when arousal is blamed on a pill, attitude change disappears | Observers who read about the $1 participant predict the same attitude as the participant gave |
+| Key evidence | Misattribution studies: when arousal is blamed on a pill, attitude change disappears | People who only read about the $1 student guess the same attitude |
 ### Resolution
-- Dissonance applies in the **latitude of rejection** (behaviour far from one's attitude); self-perception in the **latitude of acceptance** (behaviour close to it).
-- The **new look** adds that dissonance needs aversive consequences, personal responsibility and arousal.
-- Replication caution: the classic free-choice manipulation failed to add an effect in a large 2024 multi-lab test, so the mechanism is less settled than textbooks suggest.
+- Dissonance fits when the act is **far** from the attitude. Self-perception fits when the act is **close** to it.
+- Later work adds conditions: the act has bad results, the person feels responsible, and the body is aroused.
+- A caution: in a test by 39 laboratories in 2024, free choice made no difference, though the theory says that it should. So the exact reason is still open.
 ### Application
-Motivational interviewing, hypocrisy-induction campaigns and The Body Project all use behaviour to shift attitudes.
+Motivational interviewing lets people hear their own reasons. In The Body Project, young women speak against the thin ideal and come to believe in it less.
 :::
 
 :::qa Why do people conform? Use classic studies and cross-cultural evidence. [beginner]
 ### Short answer
-People conform for two main reasons: to be **right** (informational influence) and to be **liked or accepted** (normative influence). The strength of conformity depends on the task, the group and the culture.
+We conform for two reasons: to be **right** (informational influence) and to be **accepted** (normative influence). How much we conform depends on the task, the group and the culture.
 ### The two classic paradigms
 | | Sherif (autokinetic effect) | Asch (line judgment) |
 |---|---|---|
@@ -305,19 +306,19 @@ People conform for two main reasons: to be **right** (informational influence) a
 ### Minority influence
 A **consistent** minority produces slower, deeper, private change (Moscovici), often by making the majority think more carefully.
 ### Evaluation
-Asch's task was trivial; real conformity involves values and identities. Conformity is not always bad: norms coordinate behaviour, and informational conformity is often rational.
+Asch's task was trivial; real conformity involves values and identities. Conformity is not always bad. Norms let us live together, and following people who know more is often wise.
 :::
 
 :::qa Critically evaluate Milgram's obedience studies. [beginner]
 ### Short answer
-Milgram showed that ordinary people will harm another person on the orders of a legitimate authority far more often than anyone predicted. The finding partly replicates, but its interpretation, ethics and generality are seriously debated.
+Ordinary people went much further in hurting another person, on the orders of an authority, than anyone had guessed. The result has partly been repeated. What it means, whether it was ethical and how far it reaches are still debated.
 ### The core findings
 - 65% went to 450 volts; every participant reached 300 volts.
 - Psychiatrists had predicted about one in a thousand.
-- Obedience fell with closer victims, distant or less legitimate authority, and peers who refused.
+- Obedience fell with a closer learner, a distant or less legitimate authority, and peers who refused.
 ### Explanations
 1. **Agentic state**: responsibility shifts to the authority.
-2. **Graded commitment**: 15-volt steps make stopping hard.
+2. **Small steps**: with 15 volts more each time, there is no clear place to stop.
 3. **Legitimacy** of the setting (Yale) and the experimenter.
 4. **Engaged followership** (Haslam and Reicher): people continued because they identified with the scientific goal; the direct order "you have no other choice" produced **refusal**.
 ### Critiques
@@ -335,7 +336,7 @@ Hofling's nurses; medical hierarchy and patient safety; "speak-up" cultures; mil
 
 :::qa How do Fiedler's contingency model and the nurturant-task model differ in their view of leadership? [beginner]
 ### Short answer
-Fiedler treats leadership style as **fixed** and argues the **situation** should be matched to the leader. Sinha's nurturant-task model describes a culturally fitting style that **changes over time** as subordinates mature.
+For Fiedler, a leader's style is **fixed**, so the **situation** must fit the leader. Sinha's nurturant-task leader fits the Indian workplace and **changes over time** as people grow.
 ### Comparison
 | Issue | Fiedler's contingency model | Sinha's nurturant-task model |
 |---|---|---|
@@ -347,19 +348,19 @@ Fiedler treats leadership style as **fixed** and argues the **situation** should
 ### Worked application
 A new head of a district hospital with demoralised, dependent junior staff: an NT leader offers personal care and guidance tied to clear standards, then gradually shares decisions. Fiedler would ask whether her situational control is moderate (favouring a relationship-oriented leader) and might restructure tasks to raise control.
 ### Conclusion
-Contingency thinking and cultural fit are both needed; modern social identity approaches add that leaders succeed when seen as "one of us".
+We need both ideas: fit to the situation and fit to the culture. Newer work adds that leaders succeed when people see them as "one of us".
 :::
 
 :::qa Compare the elaboration likelihood model and the heuristic-systematic model. [beginner]
 ### Short answer
-Both are **dual-process** models of persuasion: careful thinking versus shortcuts. The ELM has two routes; the HSM says both modes can run **at the same time**.
+Both say that we are persuaded either by careful thinking or by shortcuts. The ELM speaks of two routes. The heuristic-systematic model (HSM) says that both can run **at the same time**.
 ### Comparison
 | Issue | ELM (Petty and Cacioppo) | HSM (Chaiken) |
 |---|---|---|
 | Modes | Central and peripheral routes | Systematic and heuristic processing |
-| Relationship | Trade-off: more of one means less of the other | Can co-occur; heuristics can bias systematic thinking |
-| Key determinants | Motivation and ability | Motivation (sufficiency principle) and capacity |
-| Distinctive idea | One variable can play multiple roles (a source can be a cue, an argument, or bias thinking) | Sufficiency threshold: people process until confident enough |
+| Relationship | More of one means less of the other | Can run together, and shortcuts can colour careful thinking |
+| Key determinants | Motivation and ability | Motivation and capacity |
+| Distinctive idea | The same thing can play several roles: a speaker can be a sign, an argument or a source of bias | People think until they feel sure enough |
 ### Shared predictions
 - High involvement: argument quality matters.
 - Low involvement: source and cues matter.
@@ -372,7 +373,7 @@ Both are **dual-process** models of persuasion: careful thinking versus shortcut
 
 :::qa When do fear appeals work? [beginner]
 ### Short answer
-Fear appeals work when people feel **threatened** and also believe they **can act effectively** (high efficacy). High fear with low efficacy produces denial and avoidance.
+Fear works when people feel **threatened** and also believe that they **can do something that helps**. Much fear and no way out leads to denial.
 ### The extended parallel process model (Witte)
 | Threat | Efficacy | Result |
 |---|---|---|
@@ -393,10 +394,10 @@ Name the two appraisals (**threat** and **efficacy**) and give a real campaign.
 
 :::qa How can inoculation theory help fight misinformation? [beginner]
 ### Short answer
-Inoculation exposes people to a **weakened form** of a misleading argument together with a **refutation**, building resistance to the full-strength version later, as a vaccine does. Modern "prebunking" teaches the **techniques** of misinformation rather than refuting each false claim.
+People get a **weak dose** of a false argument together with the **answer** to it. Later they resist the strong form, as after a vaccine. Newer methods teach the **tricks** behind false news instead of answering each false claim.
 ### Components
 1. **Threat**: warn that people will try to mislead you.
-2. **Refutational pre-emption**: show a weakened example and explain why it is misleading.
+2. **Answer it early**: show a weak example and explain the trick in it.
 ### Prebunking techniques taught
 | Technique | Example |
 |---|---|
@@ -406,19 +407,19 @@ Inoculation exposes people to a **weakened form** of a misleading argument toget
 | Scapegoating | Blaming a community for a crime |
 | Conspiracy framing | "They don't want you to know" |
 ### Evidence
-Online games and short videos that teach these techniques improve people's ability to spot manipulative content, with effects that fade unless "boosted".
+Games and short videos that teach these tricks help people to notice them. The effect fades unless it is refreshed.
 ### Indian application
-WhatsApp rumours about child kidnappers in 2017 and 2018 led to mob violence. Prebunking short videos in regional languages, forward limits and community fact-checkers are inoculation-style responses.
+WhatsApp rumours about child kidnappers in 2017 and 2018 led to mob violence. Short videos in local languages prepare people for such rumours. Limits on forwarding and local fact-checkers help too.
 :::
 
 :::qa Compare foot-in-the-door, door-in-the-face and low-ball techniques. [beginner]
 ### Short answer
-All three increase compliance by changing the **sequence** of requests, but they work through different psychological mechanisms.
+All three win a yes by the **order** of the requests. But each uses a different lever in the mind.
 ### Comparison
 | Technique | Sequence | Mechanism | Key study | Works best when |
 |---|---|---|---|---|
 | Foot-in-the-door | Small request, then large | Self-perception and consistency: "I'm the kind of person who helps" | Safe-driving sign then billboard | The first request is agreed freely and is related |
-| Door-in-the-face | Large (refused), then small | Reciprocal concessions; perceptual contrast; guilt | Two years counselling refused, then zoo trip | The same person makes both requests, soon after |
+| Door-in-the-face | Large (refused), then small | Reciprocal concessions; perceptual contrast; guilt | Two years of guiding refused, then a zoo trip | The same person makes both requests, soon after |
 | Low-ball | Agree to a deal, then raise the cost | Commitment to the decision | Agreeing to a 7 am study, then told the time | The person has made a public, active commitment |
 ### Ethical note
 These are tools of sales and fundraising. In counselling and health care, use them only transparently and in the client's interest (for example, starting with a small, doable behaviour change).
@@ -428,7 +429,7 @@ A de-addiction counsellor first asks a client to keep a one-day drinking diary (
 
 :::qa Compare the three explanations of social facilitation. [beginner]
 ### Short answer
-All three accept that an audience changes performance through **arousal**. They disagree about **why** others arouse us.
+All three agree that company raises our **arousal**. They differ about **why**.
 ### Comparison
 | Theory | Why others arouse us | Key evidence | Prediction |
 |---|---|---|---|
@@ -443,7 +444,7 @@ Practise until a skill is automatic before performing it in front of others: viv
 
 :::qa How would you design a group assignment to minimise social loafing? [beginner]
 ### Short answer
-Use the **collective effort model**: people work hard when they believe their effort is **identifiable**, **necessary** and leads to a **valued** outcome.
+The **collective effort model** gives the answer. People work hard when their part **can be seen**, is **needed** and leads to something they **value**.
 ### Design principles
 | Principle | Practical step |
 |---|---|
@@ -456,12 +457,12 @@ Use the **collective effort model**: people work hard when they believe their ef
 ### Cultural note
 Loafing tends to be smaller in collectivist samples and among friends, but it still appears in Indian classrooms when marks are shared equally and contributions are invisible.
 ### Exam tip
-Mention Ringelmann's rope-pulling, Latané's clapping and shouting, and the two components of loss (coordination loss versus motivation loss).
+Mention Ringelmann's rope and Latané's shouting. Say that a group loses in two ways: people get in each other's way, and people try less.
 :::
 
 :::qa Compare the classic and SIDE accounts of deindividuation. [beginner]
 ### Short answer
-The classic view says anonymity and arousal in crowds reduce self-awareness and **release antisocial behaviour**. The SIDE model says anonymity makes people follow the **group's norms** more strongly, whatever those norms are.
+The older view says that a nameless person in an excited crowd loses control and **turns wild**. The SIDE model says that such a person follows the **group's norms** more, whether these are violent or peaceful.
 ### Comparison
 | Issue | Classic deindividuation (Zimbardo, Diener) | SIDE model (Reicher, Spears, Postmes) |
 |---|---|---|
@@ -472,12 +473,12 @@ The classic view says anonymity and arousal in crowds reduce self-awareness and 
 ### Example
 Anonymous online groups can produce trolling (hostile norms) or crowdfunding for a sick child (helping norms).
 ### Application
-Crowd management works better by engaging with crowd identity (police who communicate and facilitate) than by treating crowds as mindless mobs.
+Police do better when they talk with a crowd and help it to do what it came for. Treating it as a mindless mob makes things worse.
 :::
 
 :::qa Why do groups become more extreme after discussion? [beginner]
 ### Short answer
-**Group polarisation**: discussion strengthens the view most members already leaned towards. Two mechanisms drive it: **persuasive arguments** and **social comparison**.
+This is **group polarisation**: talking makes the view that most already held stronger. We hear new **arguments** for our side, and we want to **compare** well with the others.
 ### Mechanisms
 | Mechanism | How it works | Example |
 |---|---|---|
@@ -487,7 +488,7 @@ Crowd management works better by engaging with crowd identity (police who commun
 ### History
 First found as the "risky shift", then shown to work in both directions.
 ### Social media
-Algorithms show content that matches users' views; like-minded groups amplify arguments and comparison, producing echo chambers and, at worst, radicalisation.
+The programs behind an app show us what we already like. Groups of like-minded people then repeat each other's arguments. This is an echo chamber, and at worst it leads people into extremism.
 ### Reducing it
 - Include diverse members.
 - Assign a devil's advocate.
@@ -497,9 +498,9 @@ Algorithms show content that matches users' views; like-minded groups amplify ar
 
 :::qa Evaluate Janis's theory of groupthink. [beginner]
 ### Short answer
-Groupthink is a vivid, influential model of poor group decisions, but empirical support is **mixed**: cohesion alone does not reliably cause bad decisions, while directive leadership and lack of procedures matter more.
+Groupthink is a vivid picture of how close groups decide badly, and it has been very influential. The evidence is **mixed**. Closeness alone does not do the damage. A directing leader and the lack of a procedure matter more.
 ### The model
-Antecedents (cohesion, insulation, directive leader, no procedures, stress) lead to concurrence seeking, eight symptoms and defective decisions.
+A close group, cut off from others, has a directing leader, no procedure and much stress. It begins to seek agreement, shows the eight symptoms and decides badly.
 ### Evidence
 | Type | Finding |
 |---|---|
@@ -507,7 +508,7 @@ Antecedents (cohesion, insulation, directive leader, no procedures, stress) lead
 | Laboratory studies | Cohesion effects inconsistent; leader style and procedures more important |
 | Reviews | Partial support; the full model is rarely observed together |
 ### Critiques
-- Hindsight: researchers choose failures and look for symptoms.
+- Looking back is easy: researchers choose a failure and then find the symptoms.
 - Cohesion can help when the group values critical thinking.
 - The social identity view: groupthink happens when a group's identity is threatened.
 ### Applications
@@ -516,7 +517,7 @@ Medical teams, boards and committees use the prevention steps: an impartial lead
 
 :::qa Compare the main approaches to leadership. [beginner]
 ### Short answer
-Leadership theories moved from **who** the leader is (traits) to **what** they do (behaviour), to **when** a style works (contingency), and to **how** they inspire (transformational).
+The question moved in four steps. **Who** is the leader (traits)? **What** does the leader do (behaviour)? **When** does a style work (contingency)? **How** does the leader inspire (transformational)?
 ### Comparison
 | Approach | Key idea | Theorists | Strength | Weakness |
 |---|---|---|---|---|
@@ -525,15 +526,16 @@ Leadership theories moved from **who** the leader is (traits) to **what** they d
 | Contingency | Style must fit situation | Fiedler; Hersey and Blanchard; House | Accounts for context | Mixed evidence |
 | Transformational | Inspiring vision and growth | Burns; Bass (four Is) | Strong links to satisfaction and performance | Measurement overlap |
 | Indian | Care contingent on performance | J. B. P. Sinha's nurturant-task leader | Culturally fitting | Less tested outside India |
-| Social identity | Leader as prototypical "one of us" | Haslam, Reicher, Platow | Explains followership | Newer |
+| Social identity | The leader is seen as "one of us" | Haslam, Reicher, Platow | Explains followership | Newer |
 ### Example
 A new principal: transformational vision for the school, NT care for junior teachers, and clear structure where tasks are unclear.
 :::
 
 ## 4.3 Q&A bank · Advanced [advanced]
+
 :::qa Compare realistic conflict theory and social identity theory as explanations of intergroup conflict, with Indian applications. [advanced]
 ### Short answer
-**Realistic conflict theory** says conflict arises from **competition for scarce resources**; **social identity theory** says even **mere categorisation** produces ingroup favouritism, because group membership supports self-esteem. Most real conflicts involve both.
+**Realistic conflict theory** says that groups fight over things that only one can have. **Social identity theory** says that just **being in a group** makes us favour it, because our self-respect hangs on it. Most real conflicts have both.
 ### Comparison
 | Issue | Realistic conflict (Sherif) | Social identity (Tajfel and Turner) |
 |---|---|---|
@@ -541,26 +543,26 @@ A new principal: transformational vision for the school, NT care for junior teac
 | Key study | Robbers Cave | Minimal group paradigm |
 | Necessary condition | Competition | Categorisation alone |
 | Remedy | Superordinate goals | Recategorisation, dual identities, legitimacy of status differences |
-| Weakness | Doesn't explain favouritism without competition | Minimal groups are artificial; favouritism is weaker for negative outcomes |
+| Weakness | Cannot explain favouritism without competition | The groups are artificial, and the effect is weaker when harm is given out |
 ### Indian applications
 - **Resources**: competition over jobs, reservations and land can sharpen caste and communal tensions (realistic conflict and fraternalistic deprivation, as Tripathi and Srivastava showed).
 - **Identity**: language movements and regional identities show social creativity and competition when status differences seem illegitimate.
 - **Reduction**: cooperative cricket teams in Uttar Pradesh increased cross-caste friendships; cities with Hindu-Muslim civic associations had fewer riots.
 ### Integration
-Self-categorisation theory explains **when** an identity becomes salient; relative deprivation explains **when** it becomes mobilised; contact and superordinate goals explain **how** to reduce it.
+Self-categorisation theory says **when** an identity wakes up. Relative deprivation says **when** people act on it. Contact and shared goals say **how** to calm the conflict.
 :::
 
 :::qa Is the bystander effect real? Evaluate the evidence from the laboratory and from real life. [advanced]
 ### Short answer
-Yes, at the **individual** level: each person is less likely to help when others are present. But in **real public conflicts**, someone usually helps, because more bystanders means more potential helpers.
+Yes, for **each single person**: the more people are there, the less likely he is to act. But in **real public conflicts** somebody usually does help, because more people means more possible helpers.
 ### Laboratory evidence
 | Study | Finding |
 |---|---|
 | Seizure study | 85% helped alone; 31% when four others were believed present |
 | Smoke-filled room | 75% reported alone; 10% with two passive confederates |
-| Meta-analysis (2011) | Effect confirmed, but weaker in dangerous emergencies, with perpetrators present, and among friends |
+| Over 100 results together | Effect confirmed, but weaker in dangerous emergencies, with perpetrators present, and among friends |
 ### Real-world evidence
-CCTV analysis of 219 public conflicts in three countries found at least one intervener in about 9 of 10 cases, and the chance of intervention rose with group size.
+Street cameras recorded 219 public conflicts in three countries. In about 9 of 10, at least one person stepped in. The more people were there, the more likely this was.
 ### Reconciling the two
 - The probability that **a given person** helps falls with group size.
 - The probability that **someone** helps can still rise, because there are more people.
@@ -568,12 +570,12 @@ CCTV analysis of 219 public conflicts in three countries found at least one inte
 ### Myth correction
 The Kitty Genovese story of "38 silent witnesses" was exaggerated.
 ### Application in India
-Fear of legal hassle raised the cost of helping road-accident victims; Good Samaritan protections now lower it. Training in the five steps (notice, interpret, take responsibility, know how, act) underpins first-aid and gatekeeper programmes.
+Fear of police and courts made it costly to help people hurt on the road. The Good Samaritan law lowers this cost. First-aid courses, and courses that teach people to notice suicide risk, train the same five steps.
 :::
 
 :::qa Which classic social psychology findings survived the replication crisis, and how should a student judge a new finding? [advanced]
 ### Short answer
-Effects tested in large, preregistered, multi-lab studies sort into three groups: **robust** (anchoring, framing, conformity, contact), **real but smaller or contested** (bystander effect, stereotype threat, facial feedback), and **largely failed** (ego depletion, behavioural priming, power-pose hormones, mortality salience).
+Large, careful repeat studies sort them into three groups. **Held up**: anchoring, framing, conformity, contact. **Real but smaller, or debated**: bystander effect, stereotype threat, facial feedback. **Largely failed**: ego depletion, behavioural priming, power-pose hormones, reminders of death.
 ### Why many failed
 | Cause | Effect |
 |---|---|
@@ -586,23 +588,23 @@ Effects tested in large, preregistered, multi-lab studies sort into three groups
 2. Preregistered? Registered report?
 3. Effect size with a confidence interval, not just a p-value.
 4. Independent replication, ideally multi-lab.
-5. Does it fit theory and prior evidence, or is it surprising and cute?
+5. Does it fit what we already know, or is it only surprising?
 6. Is the measure valid (behaviour, not just self-report)?
 ### Special case: the Stanford prison experiment
 Coached guards, demand characteristics, no control group, self-selection, and a contrasting BBC Prison Study make it a demonstration, not evidence that roles alone create cruelty.
 ### Conclusion
-The crisis improved the field: the robust core is real, and methods are better.
+The crisis made the field better. There is a solid core, and the methods are stronger.
 :::
 
 :::qa How can social psychology be applied to reduce prejudice towards people with mental illness in India? [advanced]
 ### Short answer
-Combine **contact**, **attribution change**, **norm change** and **structural change**, choosing approaches with evidence rather than education alone.
+Join four things: **contact** with people who have recovered, a fairer view of **causes**, new **norms**, and changes in **law and services**. Teaching facts alone does little.
 ### Building blocks
 | Principle | Application |
 |---|---|
 | Contact (Allport's four conditions) | People with lived experience speak to students and community groups, as equals, with institutional support |
-| Attribution (Weiner) | Reduce blame by explaining illness as partly uncontrollable, while avoiding purely biological messages that can increase perceived dangerousness |
-| Stereotype content model | Counter paternalistic pity (high warmth, low competence) by showing competence and recovery |
+| Attribution (Weiner) | Lower the blame by explaining that illness is not a choice. Do not speak only of the brain, for this can make people seem more dangerous |
+| Stereotype content model | Answer pity by showing what people can do, and that they recover |
 | Social norms | Show that most people support those with mental illness; celebrities sharing their stories create new norms |
 | Persuasion (ELM) | Central-route messages for health workers; peripheral cues (trusted local figures) for wider audiences |
 | Structural change | Implement the Mental Healthcare Act 2017's rights, insurance parity and community services |
@@ -611,12 +613,12 @@ Combine **contact**, **attribution change**, **norm change** and **structural ch
 - Imagined and extended contact help where direct contact is hard.
 - Measure behaviour (help-seeking, hiring, renting), not only attitudes.
 ### Example programme
-A district campaign pairing trained people with lived experience and ASHA workers, combined with local leaders publicly endorsing help-seeking, uses contact, norms and trusted sources together.
+In one district, trained people who have recovered visit villages with ASHA workers. Local leaders say in public that they support asking for help. This joins contact, norms and trusted speakers.
 :::
 
 :::qa Explain the stereotype content model and apply it to Indian social groups and to people with mental illness. [advanced]
 ### Short answer
-Stereotypes vary on **warmth** (friend or foe?) and **competence** (able to act?), and each combination predicts a distinct **emotion** and **behaviour**.
+Stereotypes answer two questions: are they friendly (**warmth**), and are they able (**competence**)? Each pair of answers brings its own **feeling** and its own way of **treating** people.
 ### The model
 | | Low competence | High competence |
 |---|---|---|
@@ -635,11 +637,11 @@ Show **competence** (people working, studying, parenting) as well as warmth, and
 
 :::qa Compare personality-based theories of prejudice. [advanced]
 ### Short answer
-Personality explanations ask why some individuals are more prejudiced than others. The main ones are the **authoritarian personality**, **right-wing authoritarianism** and **social dominance orientation**.
+These theories ask why some **people** are more prejudiced than others. The three main ones are the **authoritarian personality**, **right-wing authoritarianism** (RWA) and **social dominance orientation** (SDO).
 ### Comparison
 | Theory | Core idea | Origin | Measure | Critique |
 |---|---|---|---|---|
-| Authoritarian personality | Harsh parenting leads to submission to authority, hostility to outgroups, rigid thinking | Adorno's group, 1950 | F scale | Psychoanalytic assumptions; acquiescence bias |
+| Authoritarian personality | Harsh parents raise people who bow to authority, are hostile to outsiders and think rigidly | Adorno's group, 1950 | F scale | Rests on Freud's ideas, and rewards people who agree with everything |
 | Right-wing authoritarianism | Submission, authoritarian aggression, conventionalism | Altemeyer | RWA scale | Overlaps with conservatism |
 | Social dominance orientation | Preference for group hierarchy | Pratto and Sidanius | SDO scale | Can be situationally changed |
 ### Dual-process model (Duckitt)
@@ -656,12 +658,12 @@ Contrast "prejudiced people" with "prejudiced situations" and argue that both ma
 
 :::qa Explain stereotype threat: mechanisms, evidence and limits. [advanced]
 ### Short answer
-When a negative stereotype about one's group becomes relevant, the fear of confirming it can lower performance. The effect is real in some settings but smaller and less reliable than first claimed.
+When a bad belief about my group is in the air, the fear of proving it right can make me do worse. The effect is found in some settings. It is smaller and less steady than first claimed.
 ### Mechanisms
 1. **Anxiety and arousal** during the task.
 2. **Working memory load** from worry and monitoring.
 3. **Lowered effort or expectations** ("why try?").
-4. **Self-handicapping**.
+4. **Self-handicapping**: making an excuse ready beforehand, such as not studying.
 ### Evidence
 | Study | Finding |
 |---|---|
@@ -673,14 +675,14 @@ When a negative stereotype about one's group becomes relevant, the fear of confi
 - A large preregistered school study found no effect on girls' maths.
 - Field effects are smaller than lab effects.
 ### Interventions
-Values affirmation, reframing tests as non-diagnostic, role models and growth-mindset messages have mixed but sometimes useful results.
+Some things help at times: writing about one's own values, not calling the task a test of ability, role models, and the message that ability grows. Results are mixed.
 ### Research-design point
-Hoff and Pandey's design is strong: random assignment of caste salience within the same villages, and a behavioural outcome with real rewards.
+Hoff and Pandey's study is strong. Chance decided whether caste was mentioned, in the same villages, and the boys did a real task for real rewards.
 :::
 
 :::qa Evaluate the contact hypothesis. [advanced]
 ### Short answer
-Contact between groups reliably reduces prejudice, especially under Allport's conditions, mainly by reducing **anxiety** and increasing **empathy**. But randomised studies show smaller effects, and contact can sometimes reduce disadvantaged groups' motivation to challenge inequality.
+Contact between groups lowers prejudice, above all under Allport's four conditions. It works mainly through less **anxiety** and more **empathy**. In studies that use chance to form the groups, the effect is smaller. Contact can also make a disadvantaged group less ready to demand its rights.
 ### Allport's conditions
 Equal status, common goals, cooperation and support of authorities.
 ### Evidence
@@ -692,7 +694,7 @@ Equal status, common goals, cooperation and support of authorities.
 | Review of randomised trials | Real but smaller effects, few long follow-ups |
 ### Limits
 - Negative contact has stronger effects per encounter than positive contact.
-- The "sedative effect" can reduce support for collective action among the disadvantaged.
+- Friendly contact can make a disadvantaged group less ready to act together for its rights.
 - Generalisation from individuals to whole groups is not automatic.
 ### Variants
 Extended contact, imagined contact and online contact for situations where direct contact is hard.
@@ -702,7 +704,7 @@ Mixed housing, integrated schools, cross-community sports and civic associations
 
 :::qa Is true altruism possible? Compare the empathy-altruism hypothesis with egoistic accounts. [advanced]
 ### Short answer
-Batson argues **empathic concern** creates a genuinely altruistic motive. Egoistic accounts argue that helping always serves the helper (reducing distress, lifting mood, gaining rewards). The evidence supports Batson more often, but the debate continues.
+Batson says that **feeling with another person** brings a truly unselfish wish to help. Others say that helping always serves the helper: less distress, a better mood, a reward. The evidence favours Batson more often, and the debate goes on.
 ### Comparison
 | Account | Motive for helping | Prediction | Evidence |
 |---|---|---|---|
@@ -712,39 +714,39 @@ Batson argues **empathic concern** creates a genuinely altruistic motive. Egoist
 | Oneness (Cialdini) | Empathy merges self and other | Helping is partly self-interest | Debated |
 | Evolutionary | Kin selection, reciprocity | More help to kin and those likely to reciprocate | Strong patterns in life-or-death helping |
 ### Conclusion
-People help for many reasons at once. The Elaine studies show that empathy can lead to helping when selfish options are easy, which most researchers accept as evidence that altruistic motivation exists alongside egoistic ones.
+People help for many reasons at once. In the Elaine studies, people who felt with her helped even when it was easy to leave. Many researchers take this as a sign that unselfish motives exist next to selfish ones.
 :::
 
 :::qa Compare the major theories of aggression. [advanced]
 ### Short answer
-Instinct theories see aggression as inborn energy; frustration theories as a reaction to blocked goals; social learning as learnt behaviour; and the general aggression model as the integration of person, situation, internal states and appraisal.
+Aggression has been explained as an inborn force, as an answer to a blocked goal or to pain, and as something learned. The general aggression model joins person, situation, inner state and appraisal.
 ### Comparison
 | Theory | Cause | Prediction | Evidence | Weakness |
 |---|---|---|---|---|
-| Instinct (Freud, Lorenz) | Built-up drive | Catharsis reduces aggression | Little; venting increases aggression | Unfalsifiable |
+| Instinct (Freud, Lorenz) | Built-up drive | Catharsis reduces aggression | Little, and venting increases aggression | Cannot be tested well |
 | Frustration-aggression | Blocked goals | Frustration leads to aggression | Partial | Too absolute |
 | Cognitive neo-association | Aversive events and cues | Heat, pain, weapons raise aggression | Good for heat and pain; weapons effect weaker | Less on learnt beliefs |
 | Social learning | Modelling, reinforcement | Children copy rewarded models | Bobo doll studies | Lab aggression towards a toy |
 | Excitation transfer | Misattributed arousal | Arousal from exercise intensifies anger | Supported | Narrow |
 | General aggression model | All the above | Multiple routes to aggression | Integrative | Hard to falsify as a whole |
 ### Indian example
-Road rage on hot, crowded city roads: heat and crowding (aversive events), provocation, honking cues, learnt norms of retaliation, and quick appraisal.
+Think of rage on a hot, crowded road. There is heat and noise, someone cuts in, others have taught us to hit back, and the judgement is made in a second.
 ### Reduction
-Address the appraisal step (anger management), reduce aversive conditions and cues, model non-aggression, and avoid catharsis advice.
+Slow down the appraisal (anger management). Lower heat, noise and other triggers. Show calm behaviour. Do not advise people to "let it out".
 :::
 
 :::qa What can we conclude about media violence and aggression? [advanced]
 ### Short answer
-Violent media are linked to **small short-term increases** in aggressive thoughts, feelings and minor aggressive behaviour. There is **not enough evidence** to link them to serious criminal violence.
+Violent media go with **small, short rises** in aggressive thoughts, feelings and mild acts. There is **not enough evidence** to link them with serious violent crime.
 ### The evidence
 | Type of study | Finding | Limits |
 |---|---|---|
 | Laboratory experiments | Short-term increases in aggression measures | Artificial measures (noise blasts, hot sauce) |
 | Longitudinal studies | Small links over time | Confounds (family, temperament) |
 | Meta-analyses | Small effects; debated size | Publication bias claims on both sides |
-| Crime statistics | Violent crime has not risen with violent gaming | Ecological data, many causes |
+| Crime statistics | Violent crime has not risen with violent gaming | Whole countries are compared, and crime has many causes |
 ### Mechanisms
-Priming of aggressive thoughts, desensitisation, imitation, and aggressive scripts.
+Violent media wake aggressive thoughts, make us used to violence, give us something to copy and teach ready-made scripts.
 ### Balanced conclusion
 Violent media is one of many risk factors, usually a small one. Family violence, peer violence, poverty and access to weapons matter more.
 ### For parents and policy
@@ -753,9 +755,9 @@ Age ratings, co-viewing and discussion, and attention to total screen time and c
 
 :::qa How reliable is eyewitness testimony, and what reforms follow from research? [advanced]
 ### Short answer
-Eyewitness memory is **reconstructive** and easily distorted by stress, weapons, leading questions, post-event information and biased line-ups. Research has produced clear reforms.
+Memory of an event is **built again** each time. Stress, a weapon, leading questions, later information and an unfair line-up all bend it. Research has shown how to do better.
 ### Factors that reduce accuracy
-| Estimator variables (cannot be controlled) | System variables (can be controlled) |
+| Cannot be controlled later (estimator variables) | Can be controlled by the police (system variables) |
 |---|---|
 | Stress and violence | Wording of questions |
 | Weapon focus | Line-up fairness and fillers |
@@ -765,17 +767,17 @@ Eyewitness memory is **reconstructive** and easily distorted by stress, weapons,
 ### Classic evidence
 Loftus and Palmer: "smashed" raised speed estimates and false memories of broken glass.
 ### Reforms
-1. Cognitive interview techniques (report everything, mental reinstatement of context, different orders and perspectives).
+1. The cognitive interview: go back to the scene in your mind, report everything, and tell it in another order and from another place.
 2. Double-blind line-ups.
 3. Record confidence at the first identification.
 4. Avoid repeated identifications and confirming feedback.
 ### Indian context
-Identification parades are governed by criminal procedure law; research suggests similar risks. Narco-analysis and polygraph without consent were held unconstitutional.
+Identification parades are governed by criminal procedure law; research suggests similar risks. The Supreme Court has held that narco-analysis and polygraph tests without consent violate the Constitution.
 :::
 
 :::qa How do density, crowding and personal space affect behaviour in Indian cities? [advanced]
 ### Short answer
-Density is physical; crowding is experienced. High density becomes harmful mainly when people feel **loss of control**, **overload** and **constant intrusion**, and its effects are softened by culture, design and relationships.
+Density can be counted, and crowding is felt. High density does harm mainly when people feel **no control**, **too much input** and **no privacy**. Culture, good design and good relationships soften it.
 ### Mechanisms
 | Model | Explanation | Indian example |
 |---|---|---|
@@ -784,26 +786,26 @@ Density is physical; crowding is experienced. High density becomes harmful mainl
 | Density-intensity | Density amplifies existing feelings | Joyful festivals versus tense queues |
 ### Personal space and territory
 - Hall's zones vary with culture; Indian crowded settings often have smaller comfortable distances.
-- Primary territory (home) is crucial for restoration; lack of private space at home is linked to stress.
+- At home, our primary territory, we recover. Where nobody has a corner of his own, stress is higher.
 - Secondary territories (the chai stall bench, the society courtyard) support community.
 ### Design implications
 Defensible space, clusters of homes around shared courtyards, quiet spaces in schools and hospitals, and giving residents control over space reduce crowding stress.
 ### Research design note
-Most studies are correlational: poverty, noise and pollution vary together with density, so causal claims need natural experiments or longitudinal designs.
+Most studies only show what goes together. Poverty, noise and bad air come along with density. To speak of cause, we must follow people over time or use changes that happen by chance.
 :::
 
 :::qa Analyse Gandhian non-violent action using social psychological theory. [advanced]
 ### Short answer
-Satyagraha uses principles that social psychology later studied: **consistent minority influence**, **moral framing**, **costly commitment**, **identity building** and **delegitimising the opponent's violence**.
+Satyagraha used principles that psychology studied only later: a **consistent minority**, a **moral message**, a readiness to **pay the price**, a shared **identity**, and showing that the other side's violence is **not legitimate**.
 ### Mapping
 | Gandhian element | Social psychological principle |
 |---|---|
 | Steady, principled persistence | Moscovici's consistent minority |
-| Refusing to dehumanise the opponent | Reduces opponent's moral disengagement and defensive hostility |
-| Self-suffering (fasts, accepting arrest) | Costly signals of commitment increase credibility |
-| Mass participation of ordinary people | Collective efficacy and shared identity |
+| Refusing to dehumanise the opponent | Makes it harder for the other side to justify harm and to hate |
+| Self-suffering (fasts, accepting arrest) | Paying a price shows that one means it |
+| Mass participation of ordinary people | A shared "we", and the belief that "we can" |
 | Constructive programme (khadi, village work) | Superordinate goals and positive identity |
-| Openly visible repression by authorities | Third parties see violence as illegitimate (backfire) |
+| Openly visible repression by authorities | People watching see the violence as unjust, and it turns against those who use it |
 ### Evidence
 A large study of resistance campaigns from 1900 to 2006 found that nonviolent campaigns succeeded about twice as often as violent ones, partly because they attracted wider participation.
 ### Limits
@@ -814,25 +816,24 @@ Gandhian action addresses both direct violence and structural violence (Galtung)
 
 :::qa Design a study to test whether making caste salient affects children's test performance in your district. [advanced]
 ### Short answer
-Use a **randomised experiment** within schools, with ethical safeguards, a behavioural outcome and pre-registration.
+Do a **randomised experiment** in schools, with strong protection for the children. Measure behaviour, and write down the plan before you start.
 ### Design
 | Element | Choice |
 |---|---|
-| Question | Does caste salience reduce performance in children from stigmatised castes? |
-| Design | Two-condition between-subjects experiment, randomised within classrooms |
+| Question | Do children from looked-down-on castes do worse when caste has just been mentioned? |
+| Design | Two groups, formed by chance within each classroom |
 | Conditions | Control: no identity question. Salience: children answer a brief background questionnaire including community before the task |
 | Participants | Children aged 11 to 13 from several schools; sample size from a power analysis |
 | Outcome | Scores on age-appropriate puzzles; time on task |
-| Moderators | Caste group, gender, school type |
-| Analysis | Condition by group interaction |
+| What may change the effect | Caste group, gender, type of school |
+| Analysis | Is the drop larger in one caste group than in the other? |
 ### Ethics
-- Ethics committee approval; parental consent and child assent.
+- Approval by an ethics committee, consent of the parents and the child's own yes.
 - Avoid public announcement of caste; use a private, mild manipulation.
 - Debrief with an affirming activity; share results with schools to improve practice.
 ### Threats to validity
-Teacher expectancy (keep administrators blind), demand characteristics, and generalisation to real exams.
+The adults may expect a result, so they must not know which child is in which group. Children may guess the aim. A puzzle is not a real exam.
 ### Strengthening
 Preregister hypotheses and analyses; replicate in another district.
 :::
-
 `;

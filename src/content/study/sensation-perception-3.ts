@@ -3,22 +3,30 @@ export const part3 = String.raw`
 # Part III · Advanced: theories, culture and the clinic
 
 ## 3.1 Theories of perception: direct, constructed or predicted? [core][advanced]
-Every textbook pairs two names: **James Gibson** and **Richard Gregory**. They disagree about how much the brain must add to the input.
+Part II showed the pieces: edges, colours, depth cues, constancy. Now ask the large question behind them. When you see a chair, how much came from the light, and how much did your brain add?
 
-### Gibson: direct (ecological) perception
-Gibson (1950, 1966, 1979) studied pilots landing aircraft in the Second World War and concluded that the light reaching a moving observer is **already rich in information**. Perception is **direct**: it picks up that information without inference or stored knowledge.
-- **The optic array**: the structured pattern of light arriving at the eye from every direction.
-- **Optic flow**: as you move, the array streams outwards from the point you are heading towards (the **pole** or focus of expansion). Pilots and drivers steer by it.
-- **Invariants**: properties that stay constant as you move, such as the **texture gradient** of the ground or the ratio of an object's height cut by the horizon. They specify size and distance directly.
-- **Affordances**: we perceive what the environment offers for action. A chair affords sitting; a ledge affords falling; a handle affords pulling.
-- **Resonance**: the perceptual system "tunes in" to information, as a radio does to a station.
+**James Gibson** answered "almost nothing had to be added". **Richard Gregory** answered "a great deal". Their dispute still shapes the field.
 
-### Gregory: constructivist (indirect) perception
-Gregory (1966, 1970), building on Hermann von Helmholtz's idea of **unconscious inference** (1867), argued that the input is often **ambiguous and incomplete**, so the brain must **construct** a best guess.
-- Perception is **hypothesis testing**: the brain proposes what is out there and checks it against the input.
-- Knowledge, expectation and context drive perception top-down.
-- Illusions are **misapplied hypotheses**: the Müller-Lyer fins are read as corners, triggering inappropriate size constancy.
-- Ambiguous figures flip because the data support two hypotheses equally.
+### Gibson: the light is rich enough
+In the Second World War Gibson studied how pilots land. Laboratory cues did not explain it. What helped them was the way the whole scene **flowed** as they moved. He concluded that perception is **direct**. A moving observer picks up what is there, without guessing.
+
+His terms are easiest to learn on a scooter ride.
+
+- **Optic array**: the whole pattern of light that reaches your eye from every side.
+- **Optic flow**: as you ride, that pattern streams outwards from the point you are heading to. You steer by it.
+- **Invariants**: facts in the pattern that stay the same while you move, such as the way the texture of the road gets finer with distance.
+
+### Affordances: seeing what you can do
+Gibson's best-known idea is the [[affordance = what a thing offers a person to do, such as a chair offering a seat]]. You do not see a flat grey surface and then work out its use. You see something to sit on. A handle offers pulling. A ledge offers falling.
+
+What is offered depends on the body. A low stool affords sitting to a child and trouble to someone with a bad knee. Designers and occupational therapists use this every day.
+
+He compared the perceiver to a radio that is tuned to a station. He called this **resonance**.
+
+### Gregory: the brain makes a guess
+Gregory began from the opposite fact. The image on the retina is poor and can mean many things. So the brain must **construct** the most likely answer from what it knows. He built on Helmholtz's [[unconscious inference = a conclusion the brain draws from the senses without our noticing it]].
+
+For him perception is **hypothesis testing**. The brain proposes, "that is a face", and checks the proposal against the input. An illusion is a good hypothesis used in the wrong place. In the Müller-Lyer lines the fins are taken for corners, and size constancy is applied where it does not belong. An ambiguous figure flips because two hypotheses fit equally well.
 
 :::widget reveal
 {
@@ -27,24 +35,16 @@ Gregory (1966, 1970), building on Hermann von Helmholtz's idea of **unconscious 
 }
 :::
 
-:::widget figure
-{"id": "ames-room", "quiz": true}
-:::
+### Weigh the two
+Each theory is strong where the other is weak.
 
-### Comparing the two
 | | Gibson | Gregory |
 |---|---|---|
 | Direction | Bottom-up | Top-down |
-| The input is | Rich and sufficient | Impoverished and ambiguous |
-| Role of knowledge | None needed | Central |
-| Best evidence | Optic flow in pilots and drivers; affordances; real, moving observers | Illusions; ambiguous figures; perceptual set; the hollow face |
-| Weakness | Cannot explain illusions or how affordances are learned; vague about mechanisms | Over-relies on brief, impoverished laboratory displays; if perception is guesswork, why is it usually so accurate? |
-
-Many writers reconcile them with Milner and Goodale's distinction: the **dorsal stream** does fast, direct "vision for action" (Gibson-like), while the **ventral stream** does knowledge-based "vision for recognition" (Gregory-like). Notably, some studies have found that grasping is less affected by size illusions than verbal judgments of size.
-
-:::widget timeline
-{"prompt": "Put these big ideas about perception in the order they appeared.", "events": [{"label": "Helmholtz: perception is unconscious inference from sensations", "when": "1860s"}, {"label": "Wertheimer's phi phenomenon launches Gestalt psychology", "when": "1912"}, {"label": "Gibson: the light reaching the eye is rich enough for direct perception", "when": "1950 on"}, {"label": "Gregory: perception is hypothesis testing", "when": "1970"}, {"label": "Neisser's perceptual cycle joins the two", "when": "1976"}, {"label": "Marr: vision as computation in stages", "when": "1982"}, {"label": "The predictive brain: perception as controlled prediction", "when": "2000s"}], "why": "The debate swung between 'perception is built by inference' and 'perception is picked up directly', and modern predictive accounts are, in a way, Helmholtz's idea in mathematical form."}
-:::
+| The input is | Rich and enough | Poor and ambiguous |
+| Knowledge | Not needed | Central |
+| Best evidence | Steering by optic flow | Illusions, ambiguous figures, perceptual set |
+| Weak point | Cannot explain illusions, or how affordances are learned | If we only guess, why are we nearly always right? |
 
 :::widget sort
 {
@@ -61,8 +61,10 @@ Many writers reconcile them with Milner and Goodale's distinction: the **dorsal 
 }
 :::
 
-### Neisser's perceptual cycle (1976)
-Ulric Neisser combined both: **schemata** (expectations) direct exploration; exploration samples the world; the sample modifies the schemata, and the cycle continues. Perception is neither purely bottom-up nor purely top-down, but an ongoing loop.
+One way to make peace uses [[the two visual streams -> sensation-perception/2.3]]. The dorsal stream guides action quickly and directly, as Gibson described. The ventral stream recognises things with the help of knowledge, as Gregory described. In some studies a size illusion fools people's words more than their grasping hand.
+
+### Neisser: a loop, not a line
+**Ulric Neisser** joined the two in the **perceptual cycle**. A [[schema = a mental framework of what we expect and know about something]] directs where you look. Looking samples the world. What you find changes the schema, and the loop goes on.
 
 :::widget flow
 {
@@ -94,11 +96,13 @@ Ulric Neisser combined both: **schemata** (expectations) direct exploration; exp
 }
 :::
 
-### Marr's computational approach (1982)
-David Marr asked what the visual system computes, step by step:
-1. **Primal sketch**: edges, bars, blobs and their arrangement (a 2D description).
-2. **Two-and-a-half-D sketch**: depth and orientation of visible surfaces relative to the viewer.
-3. **3D model representation**: an object-centred description that is the same from any viewpoint.
+### Marr: what must be computed?
+**David Marr** asked how a machine could see, step by step. He described three stages.
+
+1. **Primal sketch**: edges, bars and blobs, still flat.
+2. **Two-and-a-half-D sketch**: the depth and tilt of each surface, from where **you** stand.
+3. **3D model representation**: the shape of the object itself, the same from every side.
+
 :::widget layers
 {
  "title": "Marr's stages of visual representation",
@@ -121,18 +125,25 @@ David Marr asked what the visual system computes, step by step:
 }
 :::
 
-He also separated three **levels of explanation** for any information-processing system: computational (what problem is solved and why), algorithmic (what steps), and implementational (what hardware). This framework is still used across cognitive science.
+He also separated three questions that people mix up. **What** problem is solved, and why? By **which steps**? In **what hardware**? A brain scan answers the third, and says little about the first.
 
-### The modern synthesis: the predictive brain
-Current theories (**predictive processing**, the "Bayesian brain") treat the brain as constantly **predicting** its sensory input from a model of the world, and passing forward only the **prediction error**, the part that was not expected. Perception is the brain's best explanation of the input, weighing prior beliefs against how reliable the evidence is. This is Helmholtz and Gregory made mathematical, but it also takes Gibson's point that the moving observer constantly samples the world.
+### The predictive brain
+Today many researchers think the brain is always **predicting** its input. Only the surprise, the [[prediction error = the difference between what the brain expected and what the senses report]], is passed upwards. Errors from a clear signal count for more than errors from a blurred one. What you see is the best explanation so far.
 
 :::widget flow
 {"title": "The predictive brain loop", "layout": "cycle", "nodes": [{"id": "m", "label": "Model of the world", "detail": "From past experience, the brain holds a best guess about what is out there."}, {"id": "p", "label": "Prediction sent down", "detail": "Higher areas predict what the senses should be receiving right now."}, {"id": "e", "label": "Compare with input", "detail": "Only the mismatch, the prediction error, is passed upwards. Each error is weighted by how reliable it seems (its precision)."}, {"id": "u", "label": "Update the model", "detail": "Large, reliable errors change the model. Small or noisy ones are ignored. Perception is the model that best explains the input."}], "edgeLabels": {"m>p": "predict", "p>e": "meets the senses", "e>u": "prediction error", "u>m": "learn"}, "caption": "In one account of psychosis, errors are given too much weight, so trivial events feel important and demand an explanation."}
 :::
 
-:::clinician
-Predictive processing offers testable accounts of psychopathology. In psychosis, one account proposes aberrant precision-weighting: prediction errors are given too much weight, so trivial events feel significant (Shitij Kapur's idea of aberrant salience) and new beliefs (delusions) form to explain them; hallucinations may reflect overly strong priors in some people. Consistent with weaker top-down influence, people with schizophrenia are less susceptible to the hollow-face illusion and to some context-driven illusions (for example Ebbinghaus), yet their performance can be "better" than controls on such tasks. In autism, "weak priors" or inflexible precision accounts aim to explain sensory overload and reduced susceptibility to some illusions. These are frameworks under active test, not established mechanisms.
+This is Helmholtz and Gregory in mathematical form. It keeps Gibson's point too, because a moving observer is always testing the world.
+
+:::widget timeline
+{"prompt": "Put these big ideas about perception in the order they appeared.", "events": [{"label": "Helmholtz: perception is unconscious inference from sensations", "when": "1860s"}, {"label": "Wertheimer's phi phenomenon launches Gestalt psychology", "when": "1912"}, {"label": "Gibson: the light reaching the eye is rich enough for direct perception", "when": "1950 on"}, {"label": "Gregory: perception is hypothesis testing", "when": "1970"}, {"label": "Neisser's perceptual cycle joins the two", "when": "1976"}, {"label": "Marr: vision as computation in stages", "when": "1982"}, {"label": "The predictive brain: perception as controlled prediction", "when": "2000s"}], "why": "The debate swung between 'perception is built by inference' and 'perception is picked up directly', and modern predictive accounts are, in a way, Helmholtz's idea in mathematical form."}
 :::
+
+### What this may say about illness
+Predictive ideas are used to think about [[psychosis -> psychosis/4.1]]. If small errors are given too much weight, a stranger's cough feels full of meaning, and the mind looks for a story to explain it. In others, expectation may be so strong that a voice is heard with little input.
+
+There is some support. People with schizophrenia are fooled less by the hollow face, so on this task they see **more** correctly. In autism, weaker or less flexible expectations may be one reason why sounds and lights overwhelm. These are ideas under test. They are not established causes, and they are not a test for any diagnosis.
 
 :::recall
 1. What are affordances? || Action possibilities the environment offers an organism, perceived directly (Gibson).
@@ -146,43 +157,52 @@ Predictive processing offers testable accounts of psychopathology. In psychosis,
 Q: Which finding most strongly supports Gibson over Gregory?
 - *Pilots steering by optic flow when landing
 - Perceptual set shaping ambiguous figures
-- The hollow-face illusion
-- The Müller-Lyer illusion
-> Optic flow is information in the light itself, used directly for action.
+- The hollow-face illusion, seen as bulging out
+- The Müller-Lyer illusion in city dwellers
+> Steering by optic flow uses information in the light itself. Perceptual set shows expectation at work, which is Gregory's side. The hollow-face illusion shows knowledge beating the input. The Müller-Lyer illusion is Gregory's example of constancy in the wrong place.
 
 Q: According to Marr, which representation is viewer-centred and describes the depth and orientation of visible surfaces?
 - The primal sketch
 - The 3D model representation
 - *The two-and-a-half-D sketch
 - The stored template
-> The 2.5D sketch is viewer-centred; the 3D model is object-centred.
+> The two-and-a-half-D sketch gives the surfaces from where the viewer stands. The primal sketch is only edges and blobs. The 3D model belongs to the object and is the same from every side. A stored template is from another theory, template matching.
 :::
 
 ## 3.2 Culture, motivation and perceptual defence [core][advanced]
-If perception were purely bottom-up, it would be the same in every culture and every mood. Two lines of research ask whether it is.
+If Gregory is right that knowledge shapes seeing, then people with different lives should see some things differently. So should people with different needs. This section tests both claims, and shows where the evidence is thin.
 
-### Culture and illusions
-- **The carpentered-world hypothesis**: Marshall Segall, Donald Campbell and Melville Herskovits (1966) tested over 1,800 people in 14 non-Western and 3 Western samples. People living in rectangular, "carpentered" environments (cities with corners and straight walls) were more susceptible to the Müller-Lyer illusion than people in rural African communities with round huts and few right angles. Experience with corners seems to teach the depth reading that the illusion exploits.
-- **The horizontal-vertical illusion** showed the reverse pattern: people from open, flat landscapes, who often see long receding horizontal stretches, were more susceptible.
-- **Critiques**: differences in schooling, in the pigmentation of the eye (which affects contrast sensitivity) and in familiarity with pictures may explain part of the effect.
+### A world made by carpenters
+City people live among right angles. **Marshall Segall**, **Donald Campbell** and **Melville Herskovits** showed illusions to over 1,800 people in many societies. People from cities with square rooms were fooled more by the Müller-Lyer lines. People from rural African communities with round huts were fooled less.
+
+This is the [[carpentered-world hypothesis = the idea that growing up among right angles teaches people to read angles as depth]].
 
 :::widget compare
 {"title": "The carpentered-world hypothesis", "a": {"label": "Carpentered settings", "points": ["Rectangular rooms, straight walls, square corners", "Corners are seen everywhere as cues to depth", "Strongly fooled by the Müller-Lyer illusion"], "summary": "People raised among right angles learn to read angled lines as corners in depth, and the habit makes the Müller-Lyer lines look unequal."}, "b": {"label": "Rounded, open settings", "points": ["Round huts, curved shapes, few right angles", "Less practice reading angles as depth", "Less fooled by the Müller-Lyer illusion"], "summary": "With less experience of carpentered corners, the illusion is weaker. Schooling, picture experience and eye pigmentation may explain part of the difference."}, "caption": "The horizontal-vertical illusion showed the reverse: people from flat, open land were more susceptible."}
 :::
 
-:::widget figure
-{"id": "muller-lyer", "quiz": true}
+A second illusion went the other way. In the **horizontal-vertical illusion** an upright line looks longer than a flat one of the same length. People from wide open plains were fooled more by it.
+
+:::trap One cause or several?
+Schooling, practice with pictures and even the amount of pigment in the eye differ between the groups as well. Any of these may explain part of the result. Do not write that the hypothesis is proved.
 :::
 
-### Culture and pictures
-- **Hudson (1960)** showed South African participants drawings with an elephant, an antelope and a hunter, using only relative size and overlap as depth cues. Many unschooled participants said the hunter was aiming at the (tiny, distant) elephant: they saw the picture as **flat** (two-dimensional). Schooling and exposure to pictures increased "3D" readings.
-- **Deregowski (1972)** found that some groups preferred "split" drawings showing all sides of an animal at once to perspective drawings.
-- **Turnbull (1961)** described Kenge, a BaMbuti man from the dense Ituri forest, seeing distant buffalo across open plains for the first time and taking them for insects: in a forest where you never see far, size constancy over great distances had not developed.
+### Learning to read a picture
+We forget that a flat drawing has to be read. **William Hudson** showed people in South Africa a drawing of a hunter, a near antelope and a small, distant elephant. Many who had not been to school said that the hunter aimed at the elephant. They read the picture as flat. With schooling and more pictures, more people saw depth.
 
-### Analytic and holistic seeing
-Takahiko Masuda and Richard Nisbett (2001) showed animated underwater scenes to Japanese and American students. Japanese students mentioned the **background and relationships** (the water, the plants, the small creatures) more; Americans mentioned the **large, focal fish** first. East Asian participants tend to perceive more **holistically**, Western participants more **analytically**.
+**Jan Deregowski** found that some groups preferred "split" drawings, which show all sides of an animal at once.
 
-Herman Witkin's **field dependence-independence** describes a similar style: field-dependent people are influenced by the surrounding frame (the **rod-and-frame test**) and find hidden shapes harder (the **embedded figures test**). John Berry's **eco-cultural** studies linked field independence to hunting ecologies and loose social structure. In India, R. C. Mishra, Durganand Sinha and Berry's work with Adivasi communities in Bihar (hunting-gathering Birhor and settled agricultural groups) found that disembedding and related skills tracked ecology, schooling and contact with town life, not "race" or innate ability.
+**Colin Turnbull** told of a man from a dense forest who saw buffalo far across a plain and took them for insects. He had never needed size constancy at such distances. It is one story about one man, so treat it as an illustration.
+
+In clinic this matters. A drawing or a picture test may measure schooling, not the brain.
+
+### The fish or the whole tank
+**Takahiko Masuda** and **Richard Nisbett** showed underwater scenes to students. Japanese students said more about the background and how things were related. American students began with the big fish. The first style is called **holistic**, the second **analytic**. These are averages of groups, and tell you nothing sure about one person.
+
+**Herman Witkin** described a related style. In the **rod-and-frame test** a rod must be set upright inside a tilted frame. **Field-dependent** people are pulled by the frame. They also find it harder to spot a shape hidden in a pattern, the **embedded figures test**. **Field-independent** people are less affected.
+
+### Evidence from India
+**John Berry** linked such styles to the way people live. **R. C. Mishra**, **Durganand Sinha** and Berry worked with Adivasi communities in Bihar, some living from the forest and some from farming. Skill in finding hidden shapes went with the way of life, with schooling and with contact with towns. It had nothing to do with "race" or inborn ability.
 
 :::widget sort
 {
@@ -199,32 +219,49 @@ Herman Witkin's **field dependence-independence** describes a similar style: fie
 }
 :::
 
-### Motivation, emotion and perception: the "New Look"
-In the late 1940s, Jerome Bruner and colleagues argued that needs and values shape what we see.
-- **Bruner and Goodman (1947)**: ten-year-olds adjusted a circle of light to match the size of coins. All overestimated, but **poor children overestimated more** than rich children, and coins more than plain cardboard discs of the same size.
-- **Bruner and Postman (1949)**: incongruous playing cards (a red six of spades) took longer to recognise, and were often "seen" as normal.
-- **Perceptual set**: a readiness to perceive in a particular way, set up by expectation, context, motivation or culture. **Bugelski and Alampay (1961)** showed people pictures of animals or of faces before an ambiguous "rat-man" figure; those primed with animals saw a rat. **Leeper (1935)** used the "old woman and young woman" figure the same way.
-- **Gilchrist and Nesberg (1952)**: hungry participants judged pictures of food as brighter than fed participants did.
+[[How Indian researchers questioned borrowed tests -> foundations/3.3]] is part of the same story.
+
+### Do needs change what we see?
+In the late 1940s **Jerome Bruner** and others said yes. The movement was called the **New Look**.
+
+- **Coins** (Bruner and Goodman): ten-year-olds matched a circle of light to the size of coins. They made it too big, and poor children more so than rich ones.
+- **Playing cards** (Bruner and Postman): a red six of spades took longer to recognise. Many people "saw" a normal card.
+- **Food** (Gilchrist and Nesberg): hungry people judged pictures of food to be brighter.
+
+### Perceptual set
+A [[perceptual set = a readiness to see things in one particular way]] comes from expectation, mood, need or culture. **Bugelski and Alampay** used a drawing that can be a rat or a man with glasses. People who had just seen animals saw a rat. People who had seen faces saw a man.
+
+A clinician has a set too. After three patients with panic, the fourth with a racing heart looks like panic as well, and a thyroid problem is missed. Ask, "What else could this be?"
 
 ### Perceptual defence
-**McGinnies (1949)** flashed taboo (rude or sexual) words and neutral words briefly, raising the exposure until participants could read them. Taboo words needed **longer exposures** to be recognised, and produced a **skin-conductance response before they were reported**. McGinnies called this **perceptual defence**: the mind blocks threatening material from awareness, a laboratory echo of Freud's repression.
+**Elliott McGinnies** flashed words for a very short time and slowly lengthened it. Taboo words needed longer than neutral words before people reported them. Yet their skin had already reacted. He called this [[perceptual defence = the claim that the mind delays the seeing of threatening or shameful words]]. It sounded like [[repression -> defences/2.1]] caught in the laboratory.
 
 :::widget decide
 {
-  "scene": "You are marking an MA answer that says: “McGinnies (1949) proved that the unconscious mind protects us from threatening words.”",
+  "scene": "You are marking an MA answer that says: “McGinnies proved that the unconscious mind protects us from threatening words.”",
   "ask": "What is the best critical comment?",
   "choices": [
     { "label": "Agree; the skin-conductance data prove unconscious defence", "verdict": "ok", "outcome": "The answer describes the finding but loses the evaluation marks.", "why": "The effect was real in the data, but \"prove\" is too strong: simpler explanations were raised at once and must be discussed." },
-    { "label": "Note two alternative explanations: taboo words were less familiar in print (Howes and Solomon, 1950), and participants may have seen them but hesitated to say them aloud to an experimenter (response suppression)", "verdict": "best", "outcome": "The answer gains marks for balanced evaluation.", "why": "Word frequency strongly predicts recognition thresholds, and embarrassment can delay report. Later studies controlling these found smaller effects, along with the opposite pattern in some people: perceptual vigilance (sensitisation) to threat." },
+    { "label": "Note two alternative explanations: taboo words were less familiar in print, and participants may have seen them but hesitated to say them aloud to an experimenter (response suppression)", "verdict": "best", "outcome": "The answer gains marks for balanced evaluation.", "why": "Word frequency strongly predicts recognition thresholds, and embarrassment can delay report. Later studies controlling these found smaller effects, along with the opposite pattern in some people: perceptual vigilance (sensitisation) to threat." },
     { "label": "Dismiss the study as unscientific because it was done in the 1940s", "verdict": "ok", "outcome": "Age is not a critique.", "why": "Old studies can be well designed; criticise the method and the alternative explanations, not the date." }
   ]
 }
 :::
 
-The modern descendants of the New Look are well supported, but more modest: **attentional bias** to threat in anxiety, **emotion-induced blindness** (an emotional image can make the next target briefly invisible), and evidence that fear can change basic contrast sensitivity. Big claims, such as "wanting something makes it look bigger", are contested; some effects reflect changes in judgment or response rather than in perception itself.
+### What has survived
+The broad idea has held: seeing is not neutral. The modern findings are more modest. Anxious people attend to threat. An upsetting picture can hide what comes just after it. Most of these effects work through **attention**.
 
-:::clinician
-A much-debated 2016 critique by Chaz Firestone and Brian Scholl argued that almost no "top-down effects on perception" survive scrutiny once six pitfalls are excluded: an overly confirmatory design, effects on judgment rather than perception, demand characteristics, low-level stimulus differences, peripheral attention effects and memory rather than perception. The paper is a model for critical evaluation in long answers. Contrast this with robust cognitive penetration by attention and with predictive-processing accounts, which predict pervasive top-down influence, and you have a viva-ready debate.
+:::deeper How to test a claim that feelings change seeing
+A well-known critique in 2016 said that nearly every such claim falls into one of a few traps. Use them as a checklist.
+
+- Was only the expected result looked for?
+- Did the person **judge** differently, and not see differently?
+- Did people guess what the researcher wanted?
+- Did the pictures differ in simple things such as brightness?
+- Was it only attention going to another place?
+- Was it memory, because the answer came later?
+
+Those who believe in the predictive brain disagree. They expect knowledge to reach down into seeing everywhere. The argument is still open.
 :::
 
 :::recall
@@ -237,33 +274,31 @@ A much-debated 2016 critique by Chaz Firestone and Brian Scholl argued that almo
 
 :::mcq
 Q: People living in environments with few right angles were less susceptible to the Müller-Lyer illusion. This supports:
-- Direct perception
-- Perceptual defence
+- The theory of direct perception
+- The idea of perceptual defence
 - The opponent-process theory
 - *The carpentered-world hypothesis
-> Experience with rectangular structures shapes the depth interpretation behind the illusion.
+> The carpentered-world hypothesis says that life among right angles trains the reading that causes the illusion. Direct perception would expect no difference between groups. Perceptual defence is about threatening words. The opponent-process theory is about colour.
 
 Q: Participants primed with animal pictures see an ambiguous figure as a rat; those primed with faces see a man. This demonstrates:
 - Perceptual defence
 - *Perceptual set
 - Sensory adaptation
 - Inattentional blindness
-> Prior context sets expectation, biasing perception.
+> Perceptual set is a readiness created by what came before, here animals or faces. Perceptual defence would delay a threatening word. Sensory adaptation is a weaker response to steady input. Inattentional blindness would mean not seeing the figure at all.
 :::
 
 ## 3.3 Modern attention science: networks, blinks and limits [core][advanced]
+Part II asked where the filter sits. Modern research asks other questions. Which parts of the brain do the work? How fast can attention recover? And what can practice change?
 
-:::widget figure
-{"id": "ras"}
-:::
+### Three networks
+**Michael Posner** and **Steven Petersen** proposed that attention is three systems, not one. Think of a guard at night. He must stay awake, turn to the right place, and decide what to do.
 
-### Three attention networks
-Michael Posner and Steven Petersen (1990) proposed that attention is not one thing but three networks, each with its own anatomy and chemistry:
-| Network | Job | Key regions | Main chemical |
+| Network | Job | Key places | Main messenger |
 |---|---|---|---|
-| **Alerting** | Getting and staying ready to respond | Locus coeruleus, right frontal and parietal cortex | Noradrenaline |
-| **Orienting** | Selecting a location or object | Superior parietal lobe, temporoparietal junction, frontal eye fields, superior colliculus | Acetylcholine |
-| **Executive control** | Resolving conflict between responses | Anterior cingulate, lateral prefrontal cortex | Dopamine |
+| **Alerting** | Being ready | Locus coeruleus, right frontal and parietal cortex | Noradrenaline |
+| **Orienting** | Choosing a place or thing | Parietal cortex, temporoparietal junction, frontal eye fields | Acetylcholine |
+| **Executive control** | Settling conflict | Anterior cingulate, side of the prefrontal cortex | Dopamine |
 
 :::widget brainmap
 {
@@ -282,12 +317,24 @@ Michael Posner and Steven Petersen (1990) proposed that attention is not one thi
 }
 :::
 
-The **Attention Network Test**, developed in Posner's group in 2002, measures all three in one task by combining cues (for alerting and orienting) with a flanker task (for conflict: respond to the middle arrow in ← ← → ← ←).
+One messenger for one network is a simplification that helps you to learn. In truth they overlap.
 
-Maurizio Corbetta and Gordon Shulman (2002) split orienting into a **dorsal attention network** (voluntary, goal-driven, both hemispheres) and a **ventral attention network** (stimulus-driven "circuit breaker", right-lateralised, centred on the temporoparietal junction). Damage to the right ventral network contributes to **hemispatial neglect**.
+:::widget link
+{"figure":"ras","title":"The arousal system of the brainstem","note":"The alerting network rests on this system. If it fails, no other kind of attention can work, which is why you check the level of consciousness first."}
+:::
 
-### Attention in time: the attentional blink
-In **rapid serial visual presentation**, items flash at about ten per second in one place. If a person must report two targets, the second is often missed if it comes about **200 to 500 milliseconds** after the first (Raymond, Shapiro and Arnell, 1992). Processing the first target briefly ties up attention. Curiously, a second target that comes immediately after the first (within about 100 ms) is often caught: **lag-1 sparing**.
+### Testing the three networks
+The **Attention Network Test** measures all three in one short task. A cue tells you when or where something will come. Then you see five arrows in a row and report the direction of the **middle** one. If its neighbours point the other way, they pull at your answer. This part, the [[flanker task = answering to a middle item while its neighbours suggest another answer]], measures executive control.
+
+**Maurizio Corbetta** and **Gordon Shulman** divided orienting in two.
+
+- The **dorsal attention network** sends attention where you want it. It works on both sides of the brain.
+- The **ventral attention network** breaks in when something unexpected matters, like a circuit breaker. It lies mostly on the right, around the temporoparietal junction.
+
+Damage to the second helps to explain [[neglect of the left side -> sensation-perception/3.4]].
+
+### Attention blinks
+Letters flash in one place, about ten a second. You must report two targets. If the second comes about 200 to 500 milliseconds after the first, you will often miss it. This is the [[attentional blink = missing a second target that comes shortly after a first]]. Your mind is still busy storing the first one.
 
 :::widget guess
 {
@@ -301,11 +348,22 @@ In **rapid serial visual presentation**, items flash at about ten per second in 
 }
 :::
 
-### Is there a central bottleneck?
-In the **psychological refractory period** (PRP) paradigm, two stimuli needing two different responses arrive close together. The response to the second is delayed, and the delay shrinks as the gap between stimuli grows. Harold Pashler argued for a **central bottleneck** at the stage of choosing a response: two response decisions cannot be made at exactly the same time. Practice can shrink the cost but rarely abolishes it.
+There is a surprise in it. A second target that comes **at once**, within about 100 milliseconds, is often caught. This is called **lag-1 sparing**.
 
-### Divided attention: what practice can and cannot do
-Spelke, Hirst and Neisser (1976) trained two students for weeks to read short stories while writing words dictated to them. At first reading slowed badly; with long practice, they read at normal speed and comprehension while writing to dictation, and later even categorised the dictated words. Task combination is a **skill** that can be learned, but the tasks were partly automatised, and the claim that "capacity" increased is debated.
+### One decision at a time
+Give a person two signals close together, each with its own response. The second response is slow. The nearer the signals are, the slower it gets. This is the [[psychological refractory period = the slowing of a second response when two signals come close together]].
+
+**Harold Pashler** explained it with a **central bottleneck**. You can see two things at once, and move two hands at once. You can't **choose** two responses at the same moment. One waits in the queue. Practice makes the queue shorter and seldom removes it.
+
+This is what happens to a driver on the phone when a child runs into the road.
+
+### What practice can do
+**Elizabeth Spelke**, **William Hirst** and **Ulric Neisser** trained two students to read stories while writing down dictated words. At first the reading fell apart. After weeks they read at normal speed and understood what they read.
+
+So doing two things together is partly a **skill**. Did their capacity grow, or did writing become automatic? That is still debated. Only two people took part.
+
+### Phones, switching and the honest answer
+Moving between tasks has a price each time, the [[switch cost = the time and accuracy lost each time a person changes from one task to another]]. Use this for a real decision.
 
 :::widget decide
 {
@@ -319,9 +377,10 @@ Spelke, Hirst and Neisser (1976) trained two students for weeks to read short st
 }
 :::
 
-:::clinician
-Task-switching paradigms show a residual switch cost even with full preparation, implicating reconfiguration of task set. In neuropsychology, executive attention is tested with the Stroop, Trail Making Part B (or the Colour Trails Test, which avoids reliance on the English alphabet and is used in Indian batteries), the Wisconsin Card Sorting Test and the flanker task. The "mere presence" smartphone effect reported in 2017 failed to replicate in larger preregistered studies, making it a useful teaching example of a viral finding that shrank under scrutiny.
-:::
+The phone that merely lies on the table is a useful lesson in itself. The first study was reported everywhere. Larger ones found little or nothing. [[Why findings shrink when they are repeated -> research-methods/3.5]] is worth knowing before you quote one.
+
+### Tests of control in clinic
+Executive attention is tested with the Stroop task, the Trail Making Test part B, the Wisconsin Card Sorting Test and flanker tasks. Part B asks the person to join numbers and letters in turn. It is unfair to someone who does not know the English alphabet. The **Colour Trails Test** uses colours in place of letters, and suits many Indian patients better.
 
 :::recall
 1. Name Posner's three attention networks and their main chemicals. || Alerting (noradrenaline), orienting (acetylcholine), executive control (dopamine).
@@ -337,28 +396,32 @@ Q: In the Attention Network Test, the flanker arrows mainly measure which networ
 - *Executive control
 - Orienting
 - Ventral attention
-> Conflict from incongruent flankers taps executive control.
+> The arrows on each side create conflict, and settling conflict is the work of executive control. Alerting is measured by a warning cue. Orienting is measured by a cue that shows the place. Ventral attention is a brain network for unexpected events and is not what the arrows measure.
 
 Q: The finding that a second target is often missed 300 ms after a first, but caught at 100 ms, describes:
-- Inhibition of return
-- Change blindness
+- Inhibition of return to an old place
+- Change blindness between two views
 - The psychological refractory period
 - *The attentional blink with lag-1 sparing
-> The blink window is about 200 to 500 ms; lag-1 is spared.
+> Missing a target at 300 milliseconds and catching it at 100 is the attentional blink with lag-1 sparing. Inhibition of return is slowness at a place already visited. Change blindness is missing a change between two views. The psychological refractory period slows a second response and does not hide a target.
 :::
 
 ## 3.4 Perception and attention in the clinic [core][advanced]
-Disorders of perception and attention are where this module meets the ward. Some arise from brain lesions; others are part of psychiatric illness.
+Everything so far now meets the ward. When perception goes wrong, start with one question. Is it the **eye or ear**, the **brain**, the **attention**, or a **mental illness**?
 
-:::widget figure
-{"id": "visual-pathway", "quiz": true}
+:::safety Sudden change is an emergency
+Sudden loss of vision, a sudden loss of half of the field, sudden trouble recognising things, or sudden neglect of one side can be a **stroke**. Note the time it began and send the person to a hospital at once. Do not wait to see whether it passes.
 :::
 
-### Neglect, agnosia and blindsight
-- **Hemispatial neglect**: failure to attend to one side of space, usually the **left**, after damage to the **right** parietal lobe or temporoparietal junction. The person eats from the right half of the plate, shaves half the face, and on a **line bisection** test marks the centre far to the right. **Cancellation tests** (cross out every star) show left-sided omissions. Neglect is not blindness: visual fields may be intact. Patients often deny the problem (**anosognosia**).
-- **Balint's syndrome**, from bilateral parieto-occipital damage: **simultanagnosia** (seeing only one object at a time), **optic ataxia** (misreaching) and **oculomotor apraxia** (difficulty directing gaze).
-- **Visual agnosia**: failure to recognise objects despite adequate vision. Heinrich Lissauer (1890) separated **apperceptive agnosia** (cannot form a percept; cannot copy a drawing) from **associative agnosia** (can copy a drawing accurately but still cannot say what it is).
-- **Blindsight** (Lawrence Weiskrantz, patient D. B.): after damage to primary visual cortex, people deny seeing anything in the blind field, yet point to or guess the location and movement of stimuli there well above chance.
+### Neglect: half the world is gone
+A person with [[hemispatial neglect = failing to attend to one side of space although basic vision may be normal]] eats the food on one half of the plate and shaves half of the face. Usually it is the **left** half, after damage to the **right** parietal lobe or temporoparietal junction.
+
+This is not blindness. The fields of vision may be full. Two bedside tests show it:
+
+- **Line bisection**: asked to mark the middle of a line, the person marks far to the right.
+- **Cancellation**: asked to cross out every star on a sheet, the person leaves those on the left.
+
+Many do not know that anything is wrong. This is [[anosognosia = not being aware of one's own disability because of brain damage]]. It is not stubbornness.
 
 :::widget decide
 {
@@ -371,6 +434,15 @@ Disorders of perception and attention are where this module meets the ward. Some
   ]
 }
 :::
+
+### Where the damage sits
+Two maps help here. The first is the road from the eye to the brain.
+
+:::widget link
+{"figure":"visual-pathway","title":"The visual pathway, name the parts","note":"Now as a quiz. Damage along this road takes away part of the field. Damage beyond it leaves the field and takes away meaning.","with":{"quiz":true}}
+:::
+
+The second shows what is lost when a later area fails.
 
 :::widget brainmap
 {
@@ -402,28 +474,63 @@ Disorders of perception and attention are where this module meets the ward. Some
 }
 :::
 
-### Hallucinations and illusions in psychiatry
-In the mental status examination, an **illusion** is a misperception of a real stimulus (a coat on a hook seen as a man in a dim room), common in delirium and fear. A **hallucination** is a perception without an external stimulus, experienced as real and located in outer space.
-- **Signal detection** gives a useful lens: hallucination-prone people show a more liberal bias to "detect" voices in noise, not better or worse hearing (Bentall and Slade, 1985). In Indian clinics, culturally shaped experiences (hearing a deceased relative's voice in grief, or experiences framed as spirit or deity possession) must be understood in context before being labelled.
-- **Charles Bonnet syndrome**: vivid, often silent visual hallucinations (patterns, small people, faces) in people with significant visual loss, such as untreated cataract, glaucoma or macular degeneration, with **insight preserved**. It is common in older adults and frequently goes unreported for fear of being called "mad". Ask about it, explain it, and treat the eyes.
-- **Delirium** produces illusions and visual hallucinations, worse at night, with fluctuating attention: inattention is a core feature of delirium.
+### Seeing without knowing
+In [[visual agnosia = being unable to recognise things by sight although eyesight is good enough]] the eyes work and the meaning is missing. **Heinrich Lissauer** described two forms.
+
+- **Apperceptive**: the person cannot put the parts together. She **cannot copy** a drawing.
+- **Associative**: she **copies it well** and still cannot say what it is.
+
+If she knows the key as soon as she holds it, the knowledge itself is safe. Only the road from sight is cut.
+
+**Prosopagnosia** is the form for faces, which [[you met with Leela -> sensation-perception/2.7]].
+
+### Knowing without seeing
+**Blindsight** is the strange reverse. After damage to the primary visual cortex a patient known as D. B. said that he saw nothing in half of his field. Asked to guess, he pointed to lights there far better than chance. **Lawrence Weiskrantz** studied him for years. Some visual information reaches other areas by a side road, without awareness.
+
+**Balint's syndrome** follows damage to the parieto-occipital area on both sides. The person sees one object at a time (**simultanagnosia**), reaches wrongly (**optic ataxia**) and has trouble moving the gaze (**oculomotor apraxia**). It may look like blindness or confusion.
+
+### Illusion or hallucination?
+In a mental state examination an **illusion** misreads something real. A **hallucination** is a perception with nothing real behind it, felt as real and out there in space.
 
 :::widget sort
 {"prompt": "Illusion or hallucination?", "buckets": ["Illusion", "Hallucination"], "items": [{"text": "In a dim ward at night, a coat on a hook is seen as a man standing there", "bucket": 0, "why": "A real stimulus is misperceived."}, {"text": "A man hears two voices discussing him when nobody is present", "bucket": 1, "why": "A perception without any stimulus, here a third-person auditory hallucination."}, {"text": "A delirious patient sees the flowers on the curtain as crawling insects", "bucket": 0, "why": "The curtain pattern is real; it is misread. Illusions are common in delirium."}, {"text": "A woman of 80 with macular degeneration sees small people in bright clothes on her table, and knows they are not real", "bucket": 1, "why": "No stimulus is there. This is Charles Bonnet syndrome, a hallucination with preserved insight."}, {"text": "A healthy student hears her name called just as she is falling asleep", "bucket": 1, "why": "A hypnagogic hallucination: a true hallucination, but a normal one at sleep onset."}, {"text": "Seeing a face in the pattern of a tiled floor while looking straight at it", "bucket": 0, "why": "Pareidolia: an illusion that persists even when you attend to it."}]}
 :::
 
-### Attention in psychiatric disorders
-| Condition | Attentional finding |
-|---|---|
-| **ADHD** | Poor sustained attention and inhibition; more variable reaction times; errors of omission and commission on continuous performance tests |
-| **Schizophrenia** | Weak sensory gating (P50 suppression), reduced prepulse inhibition, poor sustained attention; reduced latent inhibition in acute states |
-| **Anxiety disorders** | **Attentional bias** towards threat: faster detection of threat words in the dot-probe task (MacLeod, Mathews and Tata, 1986); slower colour naming of threat words in the **emotional Stroop** |
-| **Depression** | Difficulty disengaging from negative and sad material rather than fast orienting to threat |
-| **Delirium** | Inattention is the core feature, fluctuating through the day |
+### When it points to delirium
+Illusions and visual hallucinations that come at night, in a person whose attention comes and goes, suggest [[delirium -> neurocognitive/2.1]]. It has a physical cause and needs a doctor the same day.
 
-:::clinician
-Attention bias modification (training attention away from threat in dot-probe variants) generated early excitement, but later meta-analyses found small effects that shrink once publication bias and low-quality trials are accounted for; it is not a stand-alone treatment. For neglect, prism adaptation and visual scanning training have the best, if modest, evidence. In delirium screening, attention tests (months of the year backwards, the "SAVEAHAART" letter task in the CAM-ICU) carry most of the diagnostic weight. For an Indian bedside, avoid tests that rely on English alphabet sequences in patients not schooled in English; number or culturally neutral versions, such as the Colour Trails Test, are fairer.
+Hearing a dead father's voice in grief, or an experience in a religious setting, is not an illness by itself. Ask what it means to the person and the family, and whether it brings distress or danger. Then decide. Research on [[criterion and voices -> sensation-perception/2.2]] shows how thin the line of "yes, I heard it" can be.
+
+### Charles Bonnet syndrome
+Asha is 79 and has cataracts in both eyes. For weeks she has seen small, silent people in bright clothes on her wall. She knows they are not real. She has told no one, for fear of being called mad.
+
+This is [[Charles Bonnet syndrome = seeing things that are not there because of poor eyesight, while knowing they are not real]]. It is common in older people with serious loss of sight. So ask every such person, "Do you sometimes see things that others don't?" Explain it, have the eyes treated, and improve the light.
+
+Look again at the diagnosis if she loses insight, hears voices as well, is confused, or has memory loss, stiffness or falls. Then think of delirium, dementia with Lewy bodies, or a medicine.
+
+### Attention in mental illness
+Poor attention is found in most mental illnesses, so it can't give you the diagnosis. The pattern helps.
+
+| Condition | What is found |
+|---|---|
+| **ADHD** | Attention fades, reactions vary, answers come too soon |
+| **Schizophrenia** | Repeated sounds are filtered less, attention does not hold |
+| **Anxiety** | Attention jumps to threat |
+| **Depression** | Attention gets stuck on sad things |
+| **Delirium** | Attention fails and fluctuates through the day |
+
+Two tasks show the bias in anxiety. In the **dot-probe task** a dot appears where a threat word or a neutral word stood. Anxious people find it faster behind the threat word. In the **emotional Stroop**, they are slower to name the ink colour of threat words.
+
+:::deeper Can attention be retrained?
+Computer training that leads attention away from threat raised high hopes. Better trials found small effects, so it is not a treatment on its own.
+
+For neglect, practice in scanning to the left and training with prism glasses have the best evidence. It is modest.
+
+In schizophrenia, a second click normally gives a smaller brain response than the first. Many patients show less of this reduction. A soft sound just before a loud one also calms the startle less. Such findings are true of groups and are not used to diagnose a person.
 :::
+
+### Test attention fairly
+In suspected delirium a simple attention test carries much of the weight. Ask for the months of the year backwards, or the days of the week if the person has had little schooling. In intensive care the person squeezes your hand at every letter A in a spoken list. Choose tasks in the person's own language, and check glasses and hearing aids first.
 
 :::recall
 1. Where is the lesion in hemispatial neglect, and which side is ignored? || Usually the right parietal lobe or temporoparietal junction; the left side of space.
@@ -439,24 +546,46 @@ Q: A patient can make an accurate copy of a drawing of a pressure cooker but can
 - Prosopagnosia
 - *Associative agnosia
 - Simultanagnosia
-> Intact copying with failed recognition points to an associative deficit.
+> In associative agnosia the copy is good and the meaning is missing. In apperceptive agnosia the copy itself fails. Prosopagnosia is about faces, not cookers. Simultanagnosia means seeing only one object at a time.
 
 Q: An 80-year-old woman with dense cataracts sees small, brightly dressed figures on her bedroom wall. She knows they are not real and is not otherwise unwell. The most likely explanation is:
 - *Charles Bonnet syndrome
 - Delirium
 - Late-onset schizophrenia
 - Hemispatial neglect
-> Visual loss plus vivid hallucinations with insight is Charles Bonnet syndrome.
+> Poor sight, vivid silent figures and full insight make Charles Bonnet syndrome. Delirium would bring confusion and attention that comes and goes. Late-onset schizophrenia usually brings voices and beliefs, and the person is convinced. Hemispatial neglect means missing one side, not seeing extra things.
 :::
 
 ## 3.5 In the lab: classic perception and attention practicals [core][advanced]
-Many MA and MSc courses in India, and the practical parts of entrance interviews, expect you to run and explain classic experiments. Each one teaches a method.
+You learn a theory best by testing it on a friend. These classic experiments are part of many university courses. Each one teaches a method from Part II.
 
-### Müller-Lyer illusion by the method of average error
-The participant slides an adjustable line (with inward or outward fins) until it looks equal to a standard line. Over many trials (half starting too long, half too short; half with the variable on the left, half on the right), you calculate the **constant error** (the average difference from the true length: the size of the illusion) and the **variable error** (the spread of settings: precision). Balancing start position and side controls **movement** and **space errors**.
+### The Müller-Lyer illusion, measured
+Use the **method of average error**. One line has fins and a fixed length. The participant slides a second line until the two look equal. After many trials you calculate two numbers.
 
-### Two-point threshold (aesthesiometer)
-With eyes closed, the participant reports whether one or two points touch the skin. The **two-point threshold** is smallest on the fingertips and lips (a few millimetres) and largest on the back and thigh (several centimetres), mapping the density of touch receptors and the size of the body's representation in the somatosensory cortex. Use catch trials (a single point) to estimate guessing, a simple link to signal detection.
+- **Constant error**: the average distance from the true length. This is the **size of the illusion**.
+- **Variable error**: how widely the settings spread. This shows how **steady** the person is.
+
+Two habits can spoil the result. In half of the trials start with the line too long, and in half too short. That balances **movement error**, the habit of stopping too early or too late. Put the adjustable line on the left in half of the trials and on the right in the others. That balances **space error**, a leaning to one side.
+
+### Write it up
+Work through the numbers as you would in a practical record.
+
+:::widget worked
+{
+  "title": "Writing up a Müller-Lyer practical",
+  "steps": [
+    { "q": "The standard line is 10 cm. Across 20 trials with outward fins on the standard, the participant's average setting of the plain line is 11.4 cm, with a standard deviation of 0.3 cm. What are the constant and variable errors?", "a": "Constant error is 11.4 minus 10, which is plus 1.4 cm: the standard looked 14 percent longer. Variable error is 0.3 cm: settings were fairly consistent." },
+    { "q": "What controls should the design include, and why?", "a": "Half the trials starting too long and half too short (to balance movement or direction errors), the standard on the left and right equally (space errors), and rest breaks (fatigue). Randomise or counterbalance their order." },
+    { "q": "How might you link the result to theory in the discussion?", "a": "Explain Gregory's misapplied size-constancy account, the carpentered-world findings of Segall's team, and a critique (the illusion persists with circles instead of fins, which have no depth meaning). Note the small sample and possible practice effects." }
+  ],
+  "yourTurn": [
+    { "q": "In a repeat with 20 more trials, the constant error falls to plus 0.8 cm. Suggest two explanations.", "a": "Practice and learning about the illusion (known to reduce Müller-Lyer magnitude with repeated trials), or fatigue and changed strategy (for example ignoring the fins). Compare the first and second halves and ask the participant about strategy to tell them apart." }
+  ]
+}
+:::
+
+### Two points or one?
+Touch the skin with one or two points of a blunt compass, an **aesthesiometer**, while the eyes are closed. The [[two-point threshold = the smallest distance at which two touches are felt as two]] is only a few millimetres on the fingertips and lips. On the back and thigh it is several centimetres.
 
 :::widget guess
 {
@@ -469,29 +598,22 @@ With eyes closed, the participant reports whether one or two points touch the sk
 }
 :::
 
-### Span of attention (tachistoscope)
-Dots or letters are flashed for a very brief, fixed time (traditionally about 100 ms, too short for eye movements). The **span of apprehension** is the largest number reported correctly on half the trials, usually about **6 to 8** for dots, with only about **4** "seen at a glance" without counting (**subitising**). Grouping (in Gestalt fashion) raises the span.
+The skin with the finest touch has the most receptors and the largest piece of the [[body map in the cortex -> brain/3.4]].
 
-### Division of attention
-The participant does a speed task (for example crossing out a target letter) alone, then while doing mental addition aloud. A **division index** (performance under dual task compared with single task) shows the cost of dividing attention, and with practice the cost drops, echoing Spelke, Hirst and Neisser.
+Mix in some trials with a single point. If the person says "two" there, you have found a guesser. These **catch trials** are the false alarms of signal detection theory. Use blunt, clean points only.
 
-:::widget worked
-{
-  "title": "Writing up a Müller-Lyer practical",
-  "steps": [
-    { "q": "The standard line is 10 cm. Across 20 trials with outward fins on the standard, the participant's average setting of the plain line is 11.4 cm, with a standard deviation of 0.3 cm. What are the constant and variable errors?", "a": "Constant error is 11.4 minus 10, which is plus 1.4 cm: the standard looked 14 percent longer. Variable error is 0.3 cm: settings were fairly consistent." },
-    { "q": "What controls should the design include, and why?", "a": "Half the trials starting too long and half too short (to balance movement or direction errors), the standard on the left and right equally (space errors), and rest breaks (fatigue). Randomise or counterbalance their order." },
-    { "q": "How might you link the result to theory in the discussion?", "a": "Explain Gregory's misapplied size-constancy account, the carpentered-world findings of Segall and colleagues, and a critique (the illusion persists with circles instead of fins, which have no depth meaning). Note the small sample and possible practice effects." }
-  ],
-  "yourTurn": [
-    { "q": "In a repeat with 20 more trials, the constant error falls to plus 0.8 cm. Suggest two explanations.", "a": "Practice and learning about the illusion (known to reduce Müller-Lyer magnitude with repeated trials), or fatigue and changed strategy (for example ignoring the fins). Compare the first and second halves and ask the participant about strategy to tell them apart." }
-  ]
-}
-:::
+### How much in one glance?
+A **tachistoscope** shows a picture for a very short, fixed time. About 100 milliseconds is too short to move the eyes. Flash some dots and ask how many there were. The **span of apprehension** is the largest number reported correctly in half of the trials, usually about 6 to 8.
 
-:::clinician
-These practicals translate directly into clinical tools: the method of limits in audiometry, two-point discrimination in neurological sensory examination (a cortical sensory loss shows impaired two-point discrimination with intact primary touch), tachistoscopic paradigms in visual masking studies of schizophrenia (backward masking deficits are a well-replicated finding), and dual-task walking ("walking while talking") as a predictor of falls in older adults. When teaching or examining, ask students to name the dependent variable, the error controlled and one ecological limitation for each practical.
-:::
+Up to about four you know the number at once, without counting. This is [[subitising = knowing the number of a small set at once without counting]]. Dots in groups raise the span, just as the Gestalt rules would predict.
+
+### Two tasks together
+The participant crosses out a letter on a printed sheet for one minute. Then he does it again while adding numbers aloud. Compare the two scores. A **division index** gives the dual-task score as a share of the single-task score. A lower index means a higher price for dividing attention. With practice the price falls.
+
+### From the laboratory to the ward
+These are not only student exercises. A hearing test is the method of limits. A neurologist uses two points on the fingertip: if light touch is felt but two points are not told apart, the sensory cortex may be damaged. Older people who stop walking when they start talking have a higher risk of falls, and that is a dual task.
+
+For each practical you should be able to name three things: what was measured, which error was controlled, and one way in which it differs from real life. [[Validity and its threats -> research-methods/2.4]] gives you the words.
 
 :::recall
 1. In the method of average error, what are the constant and variable errors? || Constant error: average deviation from the true value (the bias or illusion size). Variable error: spread of settings (precision).
@@ -502,11 +624,11 @@ These practicals translate directly into clinical tools: the method of limits in
 
 :::mcq
 Q: In a Müller-Lyer practical, balancing trials that start with the variable line too long and too short controls for:
-- Space error
+- Space (left or right) error
 - The constant error itself
 - *Movement (direction) error
-- Subitising
-> Starting direction effects are cancelled by balancing ascending and descending starts.
+- Subitising error in counting
+> Starting too long and too short in turn balances movement error, the tendency to stop early or late. Space error is controlled by changing sides, left and right. The constant error is the size of the illusion, which you want to measure and not remove. Subitising is about counting dots at a glance.
 :::
 
 # Part IV · Exam zone
@@ -547,7 +669,7 @@ Because detection does not switch on at one exact point. As intensity rises, the
 - It allows fair comparison between people, senses and conditions.
 
 :::note Link forward
-At the Beginner level, signal detection theory goes further: it shows that the "threshold" also depends on how willing a person is to say "yes".
+[[Signal detection theory -> sensation-perception/2.2]] goes further: it shows that the "threshold" also depends on how ready a person is to say "yes".
 :::
 :::
 
@@ -653,10 +775,13 @@ It is the ability to follow one conversation in a noisy room while still noticin
 3. Physical cues (voice, location) help separate one speaker from others.
 
 ### Where it leads
-These observations started the scientific study of attention and the debate about whether selection happens early (before meaning) or late (after meaning), which you meet at the Beginner level.
+These observations started the scientific study of attention and the debate about whether selection happens early (before meaning) or late (after meaning). [[The filter models -> sensation-perception/2.5]] take it up.
 :::
 
 :::qa Name and explain four kinds of attention, with examples from daily life. [starting]
+### Short answer
+Selective attention picks one source, divided attention shares, sustained attention lasts, and executive attention controls. All four spend from the same limited budget.
+
 | Kind | What it does | Example |
 |---|---|---|
 | **Selective** | Focuses on one source, ignoring others | Listening to the teacher while the class next door is noisy |
@@ -777,11 +902,11 @@ Red-green deficiency is common in men, so teaching materials and charts should n
 Broadbent placed the filter early, before meaning. Evidence that some unattended meaning gets through led Treisman to an attenuation model, and Deutsch and Deutsch to late selection. Modern views say selection is flexible and depends on load.
 
 ### The sequence
-1. **Cherry (1953)**: shadowing one ear; almost nothing of the other ear's content is remembered, but physical changes are noticed.
-2. **Broadbent (1958)**: a filter on physical features; split-span data fit.
+1. **Cherry**: shadowing one ear; almost nothing of the other ear's content is remembered, but physical changes are noticed.
+2. **Broadbent**: a filter on physical features; split-span data fit.
 3. **Challenges**: Moray (own name noticed by about a third), Gray and Wedderburn ("Dear Aunt Jane"), Treisman (following a story across ears), Corteen and Wood (skin responses to shock-linked words).
-4. **Treisman (1964)**: unattended input is weakened; a dictionary of thresholds lets important words through.
-5. **Deutsch and Deutsch (1963); Norman (1968)**: everything is analysed for meaning; selection is by importance near response.
+4. **Treisman**: unattended input is weakened; a dictionary of thresholds lets important words through.
+5. **Deutsch and Deutsch, with Norman**: everything is analysed for meaning; selection is by importance near response.
 6. **Johnston and Heinz; Lavie**: selection can be early or late. High perceptual load forces early selection; low load allows late selection.
 
 ### Evaluation
@@ -828,6 +953,9 @@ Phantom limb pain shows pain can arise with no input at all, which led to Melzac
 :::
 
 :::qa Compare the three classical psychophysical methods. Which would you use to measure a hearing threshold quickly, and which for a research study? [beginner]
+### Short answer
+Use limits when you need an answer quickly, and constant stimuli when you need an exact one. The three methods differ in who changes the stimulus and in which order.
+
 | Method | Procedure | Strength | Weakness |
 |---|---|---|---|
 | Limits | Stimulus raised or lowered in steps until the response changes | Quick | Habituation and expectation errors; needs ascending and descending series |
@@ -876,6 +1004,9 @@ A d′ of 1 is modest sensitivity: the signal and noise distributions overlap a 
 :::
 
 :::qa Distinguish the place, frequency and volley theories of pitch. Which range does each explain? [beginner]
+### Short answer
+Frequency theory explains low tones by timing, place theory explains high tones by position, and the volley principle fills the middle, where fibres take turns.
+
 | Theory | Claim | Best for |
 |---|---|---|
 | Place (Helmholtz; von Békésy) | Each frequency vibrates the basilar membrane most at a particular place; high near the base, low near the apex | High frequencies |
@@ -887,6 +1018,9 @@ All three operate: timing codes low tones, place codes high tones, and both comb
 :::
 
 :::qa Describe Hubel and Wiesel's discoveries and explain their importance for theories of pattern recognition. [beginner]
+### Short answer
+They found cells in the visual cortex that each respond to one feature, such as a line at one angle. This gave feature theories of recognition a basis in the brain.
+
 ### Findings
 - **Simple cells** respond to a bar of a particular orientation in a particular position.
 - **Complex cells** respond to that orientation anywhere in a region, often when moving.
@@ -932,6 +1066,9 @@ Wolfe's guided search showed that feature information can guide attention during
 :::
 
 :::qa Describe the major monocular and binocular depth cues and say which work at long and short distances. [beginner]
+### Short answer
+Pictures give cues that work at any distance or far away. The eye muscles work only close by. Comparing the two eyes is best at near and middle distances.
+
 | Cue | Type | Range |
 |---|---|---|
 | Interposition | Pictorial | Any distance |
@@ -948,6 +1085,9 @@ No single cue is enough. The brain combines cues, weighting each by its reliabil
 :::
 
 :::qa Explain the phi phenomenon and the autokinetic effect. Why are they important in the history of psychology? [beginner]
+### Short answer
+Both are movement seen where nothing moves. Phi launched Gestalt psychology. The autokinetic effect gave Sherif a way to study how groups form norms.
+
 ### Phi phenomenon
 Lights flashing on and off in sequence are seen as one light moving. Wertheimer's study of it in 1912 founded Gestalt psychology, because the movement is a property of the whole pattern, not of any single light. Film, LED signboards and festival chaser lights rely on it.
 
@@ -962,19 +1102,19 @@ A still point of light in a completely dark room seems to drift, because there i
 :::
 
 ## 4.3 Q&A bank · Advanced [advanced]
-These are the long, analytical questions asked in competitive exams, clinical entrance interviews and MA examinations.
+These questions ask you to compare, to weigh evidence and to apply it to a person. Plan your answer on paper first, then open the model.
 
 :::qa Critically compare Gibson's direct theory and Gregory's constructivist theory of perception, and show how modern accounts reconcile them. [advanced]
 ### Short answer
 Gibson argued that the light reaching a moving observer contains all the information needed, picked up directly. Gregory argued that input is ambiguous, so the brain builds hypotheses from knowledge. Each explains different evidence, and modern two-stream and predictive accounts give each a role.
 
 ### Gibson
-- Optic array, optic flow, invariants (texture gradients), affordances, resonance.
+- His key terms are the optic array, optic flow, invariants such as texture gradients, affordances and resonance.
 - Best evidence: pilots and drivers steering by optic flow; real, moving observers in rich environments.
 - Weakness: cannot explain illusions or how knowledge changes what we see.
 
 ### Gregory
-- Unconscious inference (Helmholtz); perception as hypothesis testing; illusions as misapplied hypotheses.
+- He built on Helmholtz's unconscious inference. Perception is hypothesis testing, and illusions are good hypotheses in the wrong place.
 - Best evidence: hollow-face illusion, ambiguous figures, perceptual set, Müller-Lyer.
 - Weakness: relies on brief, impoverished displays; if perception is guesswork, why is it usually so accurate?
 
@@ -1027,7 +1167,7 @@ SDT treats a hallucination as a "false alarm": reporting a signal when none is p
 | ROC curve and its area | How well a test separates cases from non-cases across all cut-offs |
 
 ### Example
-A suicide-risk scale with a low cut-off catches more people at risk (more hits) but flags many who are not (false alarms). Where to set the cut-off depends on the cost of each error and on what follows a positive screen.
+A depression questionnaire with a low cut-off finds more people who are ill, and flags many who are not. Where to set it depends on the cost of each error and on what follows a positive result. For suicide the lesson is stricter: no score is good enough to decide who is safe or who gets help. [[Why suicide cannot be predicted -> suicide/4.1]] explains this.
 :::
 
 :::qa Describe hemispatial neglect: its features, cause, assessment and theories. [advanced]
@@ -1052,7 +1192,7 @@ Line bisection, star and letter cancellation, copying and drawing tasks, observa
 3. **Representational**: the internal map of space is damaged, explaining neglect of imagined scenes.
 
 ### Management
-Cueing to the left, visual scanning training, prism adaptation, safety planning for walking and road crossing.
+Cue the person to the left, train scanning, and consider prism training. Plan for safety: no driving, and help with walking, hot stoves and crossing roads. If the neglect is new, treat it as a stroke emergency.
 :::
 
 :::qa "Perception is a constructive process." Discuss with reference to illusions, perceptual set and the New Look. [advanced]
@@ -1076,6 +1216,9 @@ Perception is constructive in its use of context, expectation and attention, as 
 :::
 
 :::qa Compare Weber's, Fechner's and Stevens' laws. Why did Stevens' law replace Fechner's for many purposes? [advanced]
+### Short answer
+Weber describes the smallest noticeable change, Fechner builds a scale from it, and Stevens measures the feeling directly. Stevens' law won because it also fits senses that grow faster than the stimulus.
+
 | Law | Statement | Method | Shape |
 |---|---|---|---|
 | Weber | JND is a constant fraction of intensity | Difference thresholds | Linear growth of the JND |
@@ -1142,6 +1285,9 @@ It refines the earlier "what versus where" model, offers a way to reconcile Gibs
 :::
 
 :::qa Explain the attentional blink and the psychological refractory period. What do they tell us about the limits of attention? [advanced]
+### Short answer
+Both show that attention needs time to recover. In the blink a second target is not **seen**. In the refractory period a second response is only **late**.
+
 | | Attentional blink | Psychological refractory period |
 |---|---|---|
 | Task | Report two targets in a rapid stream | Respond to two stimuli in quick succession |
@@ -1154,6 +1300,9 @@ Attention has limits at several stages: perception (load), consolidation (blink)
 :::
 
 :::qa Discuss the clinical significance of attentional bias in anxiety, and evaluate attention bias modification. [advanced]
+### Short answer
+Anxious people attend to threat more quickly, and this helps to keep anxiety going. Training attention away from threat has small effects and is not enough as a treatment.
+
 ### Attentional bias
 Anxious people detect and dwell on threat faster: in the **dot-probe** task, they respond faster to probes replacing threat words; in the **emotional Stroop**, they are slower to name the ink of threat words. Bias helps maintain anxiety by repeatedly confirming that danger is everywhere.
 
@@ -1172,6 +1321,9 @@ Attentional bias is a real maintaining factor, but training it alone is not an a
 :::
 
 :::qa How would you explain Charles Bonnet syndrome to an older patient and family, and how does it differ from psychosis? [advanced]
+### Short answer
+Explain that poor sight, not madness, causes the pictures, and that the person who sees them knows they are not real. In psychosis that knowledge is usually lost.
+
 ### What to say
 "When the eyes send less information to the brain, the visual parts of the brain can produce pictures of their own. It is like the brain filling in a blank screen. It is common in people with poor eyesight and is not a sign of madness or of dementia."
 
@@ -1184,15 +1336,18 @@ Attentional bias is a real maintaining factor, but training it alone is not an a
 | Distress | Often fear of being thought mad | Varies |
 
 ### Management
-Reassurance and explanation, treat the eye problem (cataract surgery), improve lighting, blink or move the eyes when images appear, and rule out delirium and dementia.
+Explain and reassure. Send the person to an eye clinic, since cataract surgery may end the images. Improve the light, and suggest blinking or moving the eyes when images appear. Rule out delirium, dementia and medicine effects, and look again if insight is lost.
 :::
 
 :::qa Design an experiment to test whether expertise affects inattentional blindness. Include variables, design and controls. [advanced]
+### Short answer
+Compare experts and beginners on the same search task, slip in one unexpected object, and count who notices it.
+
 ### Hypothesis
-Experts searching within their domain will notice unexpected domain-irrelevant objects less often than novices, because their focused search is more efficient.
+Experts will miss an unexpected object that has nothing to do with their task more often than beginners do, because their search is more focused.
 
 ### Design
-- **Participants**: radiologists and medical students (quasi-experimental grouping by expertise).
+- **Participants**: radiologists and medical students. They come already grouped by expertise, so this is a quasi-experiment.
 - **Task**: search chest CT slices for nodules; on a critical trial a small gorilla image appears.
 - **Independent variable**: expertise (expert versus novice).
 - **Dependent variables**: proportion noticing the unexpected image; nodule detection accuracy; eye-tracking fixations on the image.
@@ -1204,10 +1359,13 @@ Experts searching within their domain will notice unexpected domain-irrelevant o
 4. Counterbalance image order.
 
 ### Ethics and limits
-Informed consent with debriefing; expertise is not randomly assigned, so age and fatigue are possible confounds.
+Tell participants beforehand that the full purpose will be explained at the end, and do explain it. Expertise can't be given out at random, so age and fatigue may also explain a difference.
 :::
 
 :::qa Evaluate the New Look approach to perception. Which findings have survived? [advanced]
+### Short answer
+The broad claim, that seeing is not neutral, has survived. The strong claim, that wishes change what we see, mostly has not. Attention explains most of what remains.
+
 ### The claim
 Needs, values and emotions shape perception itself.
 
@@ -1230,7 +1388,7 @@ Needs, values and emotions shape perception itself.
 | Motivation affects what we notice | Effects mainly via attention rather than altered sensation |
 
 ### Conclusion
-The broad idea, that perception is not neutral, is supported, but the mechanisms are mostly attentional and decisional.
+Perception is not neutral. But most of the effect comes from where we attend and how we decide, not from a change in seeing itself.
 :::
 
 ## 4.4 Long answers and short notes [core]
@@ -1240,7 +1398,7 @@ The broad idea, that perception is not neutral, is supported, but the mechanisms
 3. SDT basics: noise and signal-plus-noise distributions; the four outcomes (draw the 2 by 2 table); d′ (sensitivity) and the criterion (c or beta); liberal and conservative observers.
 4. A worked number: hit rate 0.84 and false-alarm rate 0.16 give d′ of about 2.
 5. The ROC curve and area under the curve.
-6. Applications: radiology and screening, airport security, eyewitness line-ups, recognition memory, hallucination-proneness (Bentall and Slade), vigilance.
+6. Applications: radiology and screening, airport security, eyewitness line-ups, recognition memory, proneness to hallucinations, vigilance.
 7. Evaluation: assumes normal, equal-variance distributions; needs many trials; strength is separating sensory from decision factors.
 :::
 
@@ -1250,7 +1408,7 @@ The broad idea, that perception is not neutral, is supported, but the mechanisms
 3. Challenges: Moray's own name, Gray and Wedderburn, Treisman's ear switching, Corteen and Wood.
 4. Treisman's attenuation model and the dictionary of thresholds.
 5. Deutsch and Deutsch, and Norman: late selection by importance and pertinence.
-6. Resolution: Johnston and Heinz's flexible model; Lavie's load theory; ERP evidence for early attentional modulation.
+6. Resolution: Johnston and Heinz's flexible model; Lavie's load theory; brain-wave evidence that attention acts within a tenth of a second.
 7. Conclusion with an applied example (driving, classroom).
 :::
 
@@ -1267,15 +1425,15 @@ The broad idea, that perception is not neutral, is supported, but the mechanisms
 Weber's law · Stevens' power law · Methods of psychophysics · Opponent-process theory · Place and frequency theories of hearing · Gate control theory of pain · Feature integration theory · Kahneman's capacity model · Depth cues · Visual cliff · Perceptual constancy · Perceptual defence · Carpentered-world hypothesis · Hemispatial neglect · Pandemonium.
 
 :::word Short note: Weber's law
-Weber (1834) found that the just noticeable difference is a constant proportion of the starting stimulus: ΔI divided by I equals k. The Weber fraction k differs by sense (about 0.02 for lifted weight, 0.08 for brightness, 0.003 for pitch); a smaller fraction means a finer sense. Example: 2 grams is noticed on 100 grams, but 20 grams is needed on 1 kilogram. The law holds well in the middle range and fails near threshold and at extreme intensities. Fechner built on it to propose that sensation grows with the logarithm of intensity.
+Weber found that the just noticeable difference is a constant proportion of the starting stimulus: ΔI divided by I equals k. The Weber fraction k differs by sense (about 0.02 for lifted weight, 0.08 for brightness, 0.003 for pitch); a smaller fraction means a finer sense. Example: 2 grams is noticed on 100 grams, but 20 grams is needed on 1 kilogram. The law holds well in the middle range and fails near threshold and at extreme intensities. Fechner built on it to propose that sensation grows with the logarithm of intensity.
 :::
 
 :::word Short note: feature integration theory
-Treisman and Gelade (1980) proposed two stages. In a pre-attentive stage, simple features (colour, orientation, size, movement) are registered in parallel across the visual field, so a target defined by one feature pops out regardless of the number of distractors. In a focused-attention stage, attention binds features at one location into an object, so conjunction search is slow and serial. Evidence: flat versus steep search slopes; illusory conjunctions when attention is overloaded; binding problems in Balint's syndrome. Later work (Wolfe's guided search) showed feature information can guide attention, softening the strict two-stage split.
+Treisman and Gelade proposed two stages. In a pre-attentive stage, simple features (colour, orientation, size, movement) are registered in parallel across the visual field, so a target defined by one feature pops out regardless of the number of distractors. In a focused-attention stage, attention binds features at one location into an object, so conjunction search is slow and serial. Evidence: flat versus steep search slopes; illusory conjunctions when attention is overloaded; binding problems in Balint's syndrome. Later work (Wolfe's guided search) showed feature information can guide attention, softening the strict two-stage split.
 :::
 
 :::word Short note: gate control theory of pain
-Melzack and Wall (1965) proposed a gate in the substantia gelatinosa of the dorsal horn. Small-diameter fibres (A-delta, C) carry pain and open the gate; large-diameter touch fibres (A-beta) close it; descending signals from the brain (attention, mood, expectation, meaning) can open or close it. It explains why rubbing helps, why distraction and hypnosis reduce pain, why anxiety worsens it, and why TENS works. Later, Melzack's neuromatrix theory explained phantom limb pain as generated by the brain's body map.
+Melzack and Wall proposed a gate in the substantia gelatinosa of the dorsal horn. Small-diameter fibres (A-delta, C) carry pain and open the gate; large-diameter touch fibres (A-beta) close it; descending signals from the brain (attention, mood, expectation, meaning) can open or close it. It explains why rubbing helps, why distraction and hypnosis reduce pain, why anxiety worsens it, and why TENS works. Later, Melzack's neuromatrix theory explained phantom limb pain as generated by the brain's body map.
 :::
 
 ## 4.5 Viva rapid-fire [core]
@@ -1336,209 +1494,209 @@ Q: The process by which a sense receptor converts physical energy into neural si
 - *Transduction
 - Accommodation
 - Adaptation
-> Transduction happens at the receptor.
+> Transduction happens at the receptor and turns energy into nerve signals. Perception comes later and adds meaning. Accommodation is the lens changing shape. Adaptation is a weaker response to steady input.
 
 Q: If the Weber fraction for weight is 0.02, the JND for a 3-kilogram load is about:
 - 6 grams
 - 20 grams
 - 600 grams
 - *60 grams
-> 0.02 times 3,000 grams is 60 grams.
+> 0.02 times 3,000 grams is 60 grams. The answer 6 grams has a decimal place wrong. The answer 20 grams is the JND for 1 kilogram. The answer 600 grams is a fifth of the whole load.
 
 Q: Which method of psychophysics is most vulnerable to errors of habituation and expectation?
 - *Method of limits
 - Method of constant stimuli
 - Magnitude estimation
 - Method of paired comparison
-> Ordered series invite persistence and anticipation errors.
+> In the method of limits the steps come in order, so people persist too long or jump too early. Constant stimuli come at random, which prevents both. Magnitude estimation asks for numbers and has no such series. Paired comparison asks which of two is stronger.
 
 Q: Fechner's law is best summarised as:
 - *Sensation grows with the logarithm of intensity
 - Sensation equals intensity raised to a power
 - Sensation is proportional to stimulus intensity
 - The JND is constant in absolute units
-> Fechner's law is logarithmic.
+> Fechner's law is logarithmic. Intensity raised to a power is Stevens' law. Direct proportion would mean that double the light looks double. A JND constant in absolute units contradicts Weber, on whom Fechner built.
 
 Q: Statement I: Stevens' power law has an exponent below 1 for brightness. Statement II: This means brightness grows more slowly than light intensity. Which is correct?
 - Only Statement I is correct
 - Only Statement II is correct
-- Both are incorrect
+- Both are incorrect, as the exponent is above 1
 - *Both are correct, and II explains I
-> An exponent of about 0.33 is compressive.
+> Both statements are true, and an exponent of about 0.33 is under 1 exactly because brightness grows more slowly than light. So neither statement stands alone, and "both are incorrect" fails too.
 
 Q: A radiologist's hit rate rises from 0.70 to 0.90 and her false-alarm rate from 0.10 to 0.30 after she is told missed cancers lead to lawsuits. The most likely change is in her:
 - d′
 - *Criterion
 - Absolute threshold
 - Weber fraction
-> Both hits and false alarms rose together: a liberal criterion shift.
+> Hits and false alarms rose together, which is a more liberal criterion. Her d′ stayed about the same, near 1.8. The absolute threshold is not what the warning changed. The Weber fraction concerns noticing a difference.
 
 Q: A d′ of zero indicates:
 - Perfect discrimination of signal from noise
 - A strongly conservative response bias
 - *Inability to discriminate signal from noise
 - A strongly liberal response bias
-> Hit rate equals false-alarm rate.
+> With a d′ of zero, hits and false alarms are equal, so signal can't be told from noise. Perfect discrimination would give a very large d′. A conservative bias and a liberal bias are both about the criterion, not about d′.
 
 Q: Match the theory to its claim: (a) trichromatic, (b) opponent process, (c) dual process. (i) Three cone types; (ii) paired antagonistic channels; (iii) cones are trichromatic, later stages opponent.
 - a-ii, b-i, c-iii
 - a-i, b-iii, c-ii
 - a-iii, b-ii, c-i
 - *a-i, b-ii, c-iii
-> Young-Helmholtz, Hering, then Hurvich and Jameson.
+> Trichromatic theory has three cone types (i), opponent process has paired channels (ii), and dual process joins them in stages (iii). Every other order gives at least one theory the wrong claim.
 
 Q: Which cells in visual cortex respond to a bar of a specific orientation anywhere within a region, often when moving?
 - Simple cells
 - Ganglion cells
 - *Complex cells
 - Bipolar cells
-> Complex cells generalise over position.
+> Complex cells respond to their angle anywhere in an area. Simple cells need it in one exact place. Ganglion cells and bipolar cells lie in the retina and prefer spots, not lines.
 
 Q: A 4 kHz notch on the audiogram of a factory worker most likely reflects:
 - *Noise-induced damage to cochlear hair cells
 - A middle-ear infection with fluid
 - Presbycusis, the hearing loss of normal ageing
 - A stroke in the auditory cortex
-> Chronic noise damages hair cells tuned near 4 kHz.
+> Years of loud noise damage the hair cells tuned to about 4 kHz. Middle-ear fluid lowers hearing across many pitches, mostly low ones. Presbycusis slopes down towards the highest pitches. A stroke in the auditory cortex seldom changes the tone test in this way.
 
 Q: Which is NOT a monocular depth cue?
 - Texture gradient
 - *Retinal disparity
 - Interposition
 - Motion parallax
-> Disparity needs two eyes.
+> Retinal disparity needs two eyes. Texture gradient and interposition can be seen in a photograph. Motion parallax needs movement and only one eye.
 
 Q: Moray's finding that about a third of participants heard their own name in the unattended ear was most damaging to:
 - Treisman's attenuation model
 - Lavie's load theory
 - Deutsch and Deutsch's late selection
 - *Broadbent's filter model
-> A strict early filter predicts no meaning from the unattended channel.
+> A filter that blocks before meaning can't let a name through, so Broadbent's model suffers most. Treisman explains it by a low threshold. Lavie would point to spare capacity. Deutsch and Deutsch expect all words to be understood.
 
 Q: Assertion (A): In Treisman's model, the word "fire" can break through an unattended channel. Reason (R): Important words have permanently lowered thresholds in the mental dictionary.
 - A is true, R is false
 - *Both true, and R explains A
 - Both true, but R does not explain A
 - A is false, R is true
-> Low thresholds let attenuated important words be recognised.
+> Both statements are true, and the low threshold is the reason why a weakened "fire" is still recognised. So the options that call A or R false are wrong, and so is the one that denies the link.
 
 Q: Which theory predicts that distractors are processed more when the main task is easy?
 - *Lavie's load theory
 - Feature integration theory
 - Broadbent's filter
 - Multiple resource theory
-> Low perceptual load leaves spare capacity.
+> Lavie's load theory says that an easy task leaves capacity that spills over to distractors. Feature integration theory is about joining features. Broadbent's filter does not depend on how easy the task is. Multiple resource theory is about which two tasks clash.
 
 Q: Kahneman's model differs from filter models mainly because it treats attention as:
 - A switch between the two ears
 - A set of cortical feature detectors
 - *A limited pool of effort shared among tasks
-- A short-term memory store
-> Capacity models describe allocation of effort.
+- A short-term store that holds recent items
+> Kahneman describes a limited pool of effort that tasks share. A switch between the ears is closer to Broadbent. Feature detectors belong to Hubel and Wiesel. A short-term store is a model of memory.
 
 Q: Searching for a green T among green Xs and brown Ts takes longer as distractors are added. This is because:
 - The target pops out after a short delay
 - *Attention must bind features item by item
 - Inhibition of return slows each look
 - Sensory adaptation to the colour green
-> A conjunction target requires serial binding.
+> The target is defined by two features together, so attention must check item by item. It does not pop out, because no single feature is unique. Inhibition of return helps search and is not the cause. Sensory adaptation to green is not involved.
 
 Q: The phi phenomenon is:
 - *Apparent movement produced by lights flashing in sequence
 - Apparent movement of a still light in a dark room
 - The aftereffect of staring at a waterfall
 - Movement of the moon behind clouds
-> Phi was Wertheimer's founding demonstration.
+> Phi is movement seen between lights that flash in turn. A still light that wanders in the dark is the autokinetic effect. The waterfall gives the motion aftereffect. The moon behind clouds is induced motion.
 
 Q: Arrange in historical order: (1) Treisman's attenuation model, (2) Cherry's cocktail party study, (3) Lavie's load theory, (4) Broadbent's filter model.
 - 1, 2, 4, 3
 - 4, 2, 1, 3
 - 2, 1, 4, 3
 - *2, 4, 1, 3
-> 1953, 1958, 1964, 1995.
+> Cherry's study came first, then Broadbent's filter in 1958, Treisman's model in 1964 and load theory in 1995. The other orders place an answer before the finding or model that it answered.
 
 Q: Which theorist proposed that perception picks up invariants in the optic array without inference?
 - Gregory
 - Helmholtz
 - *Gibson
 - Marr
-> Direct perception is Gibson's view.
+> Gibson held that invariants are picked up directly. Gregory held the opposite, that the brain makes hypotheses. Helmholtz spoke of unconscious inference. Marr described stages of computation.
 
 Q: The hollow-face illusion is commonly cited as evidence for:
 - Gibson's direct perception
 - *Top-down hypothesis-driven perception
 - Opponent processing of colour
 - The gate control of sensory input
-> Knowledge of faces overrides depth cues.
+> Knowing that faces stick out beats the real depth cues, which is top-down. Direct perception would predict seeing the hollow as it is. Opponent processing is about colour. Gate control is about pain.
 
 Q: Poor children overestimating coin sizes more than rich children is a finding from:
 - McGinnies
 - Segall and colleagues
 - Bugelski and Alampay
 - *Bruner and Goodman
-> The 1947 New Look coin study.
+> Bruner and Goodman did the coin study. McGinnies studied taboo words. Segall's team studied illusions across cultures. Bugelski and Alampay used the rat-man drawing.
 
 Q: A strong critique of McGinnies' perceptual defence study is that:
 - The neutral words were much longer than the taboo words
 - Skin conductance cannot be measured during word recognition
 - *Taboo words are less frequent in print and may be withheld from report
 - The participants were young children who could not read well
-> Word frequency and response suppression explain much of the effect.
+> Taboo words are rarer in print, so they are harder to recognise, and people may hold back from saying them. The word lengths were not the known problem. Skin conductance can be measured during such a task. The participants were students, not young children.
 
 Q: Field-dependent individuals are most likely to:
 - *Be influenced by the tilted frame in the rod-and-frame test
 - Find shapes hidden in embedded figures unusually quickly
 - Show no Müller-Lyer illusion at all, in any setting
 - Usually have an inherited red-green colour deficiency
-> Field dependence means reliance on the surrounding visual field.
+> Field-dependent people are pulled by the tilted frame. Finding hidden shapes quickly is a mark of field independence. The style does not remove the Müller-Lyer illusion. It has no link with red-green colour deficiency.
 
 Q: In the attention network model, the alerting network relies mainly on:
 - *Noradrenaline
 - Acetylcholine
 - Serotonin
 - Dopamine
-> Alerting is linked to the locus coeruleus and noradrenaline.
+> The alerting network depends on noradrenaline from the locus coeruleus. Acetylcholine goes with orienting. Dopamine goes with executive control. Serotonin is not one of the three in this model.
 
 Q: A stroke patient shaves only the right side of his face and marks the centre of a line far to the right. The likely lesion is:
 - Left occipital lobe
 - Cerebellum
 - Left temporal lobe
 - *Right parietal lobe
-> Left neglect follows right parietal damage.
+> Ignoring the left side points to the right parietal lobe. A left occipital lesion takes away part of the right field of vision. The cerebellum guides coordination. The left temporal lobe serves language and memory for words.
 
 Q: A patient denies seeing anything in his left visual field after an occipital stroke, yet guesses the direction of moving dots there well above chance. This is:
 - Neglect
 - *Blindsight
 - Associative agnosia
 - Charles Bonnet syndrome
-> Above-chance performance without reported awareness after V1 damage.
+> Blindsight is responding above chance without the feeling of seeing. Neglect is a failure to attend, and the person can often see on that side. Associative agnosia is seeing without recognising. Charles Bonnet syndrome is seeing things that are not there.
 
 Q: Hallucination-prone participants in a signal detection task typically show:
 - A higher d′ for faint voices in noise
 - A more conservative criterion than controls
 - *A liberal bias with similar sensitivity
 - Lower absolute thresholds for all sounds
-> Bentall and Slade (1985) found a bias, not a sensitivity, difference.
+> They say "yes, a voice" more readily and hear no better, a liberal bias with similar sensitivity. A higher d′ would mean better detection. A more conservative criterion would mean fewer reports. Lower thresholds for all sounds were not found.
 
 Q: The two-point threshold is smallest on the:
-- Back
-- Thigh
+- Middle of the back
+- Front of the thigh
 - *Fingertips
 - Upper arm
-> Dense receptors and a large cortical map.
+> Fingertips have the most touch receptors and a large map in the cortex. The back, the thigh and the upper arm have far fewer, so two points must be centimetres apart.
 
 Q: In a Müller-Lyer practical, the average difference between the participant's settings and the true length is the:
 - Variable error
 - *Constant error
 - Space error
 - Standard error
-> Constant error measures the size of the illusion.
+> The constant error is the average distance from the truth, the size of the illusion. The variable error is the spread. Space error comes from the side on which the line is placed. The standard error is a figure used in statistics.
 
 Q: Which statement about inattentional blindness is correct?
 - *It increases when the primary task is more demanding
 - It occurs only in people with brain damage
-- It is the same as change blindness
+- It is the same thing as change blindness
 - Experts in a field are immune to it
-> Harder tasks leave less attention for unexpected events; even radiologists show it.
+> A harder main task leaves less attention for the unexpected. It happens in healthy people, not only after brain damage. Change blindness needs a change between two views. Experts are not immune, as the radiologists showed.
 :::
 `;

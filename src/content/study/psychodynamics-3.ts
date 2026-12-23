@@ -3,622 +3,433 @@ export const part3 = String.raw`
 # Part V · Exam zone: Q&A bank
 
 ## 5.1 Q&A bank · Starting [core][starting]
+Answer each question aloud first, with one real or invented person in mind. Then open the answer.
 
 :::qa Why would a person keep doing something that clearly hurts them? Give the psychodynamic answer in three parts. [starting]
-### Short answer
-Because the painful behaviour is also **doing a job**. It keeps a more frightening feeling out of awareness, it may bring hidden rewards, and it repeats a pattern that feels familiar and so, oddly, safe.
+**In short:** the painful habit is also **doing a job**. It keeps a worse feeling away, it may bring something, and it feels familiar.
 
-### The three parts
-1. **It is a compromise.** A symptom partly expresses a wish, partly punishes it and keeps it hidden. A student who "can't" finish her thesis avoids both the risk of failing and the guilt of outdoing a parent who never studied.
-2. **It brings gains.**
-   - **Primary gain**: the inner relief of keeping a conflict out of awareness.
-   - **Secondary gain**: outside benefits, such as care, attention, or being excused from duties.
-3. **It repeats the familiar.** Freud called this the **repetition compulsion**. People recreate old relationships, partly to master them this time, partly because the known pain feels less dangerous than the unknown.
+1. **It is a compromise.** It partly satisfies a wish, partly punishes it, and hides it. A student who "can't" finish her thesis avoids failing. She also avoids doing better than a parent who never studied.
+2. **It brings a gain.** **Primary gain** is the inner relief of not knowing about the conflict. **Secondary gain** is what comes from outside, such as care or being excused from duties.
+3. **It repeats what is known.** Freud called this the **repetition compulsion**. A known pain can feel safer than an unknown chance.
 
-### A worked example
-| Behaviour | What it hides | What it gains | What it repeats |
-|---|---|---|---|
-| Rahul, 27, picks fights with every girlfriend just as things get serious | Fear of being left, as his mother left when he was six | He leaves first, so he is never the one abandoned | The early experience of closeness ending in loss |
+Take Rahul, 27. He starts a fight whenever a relationship becomes serious. His mother left when he was six. The fight hides his fear of being left. It also lets him go first.
 
-### Why this matters in practice
-Telling Rahul to "just stop fighting" ignores what the fights protect him from. Psychodynamic work helps him feel and name the fear, so that the behaviour is no longer needed.
+"Just stop fighting" does not help him, because it ignores what the fights protect. When he can feel and name the fear, he needs the fights less.
 :::
 
 :::qa Freud first divided the mind into conscious, preconscious and unconscious, then into id, ego and superego. Why did he need a second model? [starting]
-### Short answer
-Because he found that **the defences themselves are unconscious**. A patient resists remembering without knowing she is resisting. So "the unconscious" could not simply mean "the forbidden wishes": parts of the ego and superego were unconscious too. He needed a model built on **functions in conflict**, not on depth of awareness.
+**In short:** he found that the **defences are unconscious too**. So "unconscious" could no longer mean only "the forbidden wishes".
 
-### Step by step
-1. In the **topographic model** (1900), the line between conscious and unconscious was the line between acceptable and forbidden.
-2. In treatment, Freud noticed **resistance**: patients fell silent, changed the subject or "forgot", yet had no idea they were doing it.
-3. He also met **unconscious guilt**: patients who seemed to need to suffer, and got worse when they improved.
-4. Both observations showed that the forces **opposing** the wish (defence, conscience) could be as unconscious as the wish itself.
-5. In **1923** he introduced the **structural model**: id (wishes), ego (reality, defence, mediation), superego (conscience and ideals). Each can work partly outside awareness.
+- In the first model (1900) the border ran between the acceptable, which is conscious, and the forbidden, which is not.
+- Then he watched patients fall silent, change the subject and "forget". They had no idea that they were resisting. The guard was as hidden as the prisoner.
+- Some patients became worse whenever they improved, as if they had to suffer. They carried a guilt that they did not know about.
 
-### How the two models fit together
-| Agency | Conscious? |
+So in **1923** he sorted the mind by **job**: the id wishes, the ego deals with reality and defends, the superego judges.
+
+| Part | How conscious is it? |
 |---|---|
 | Id | Wholly unconscious |
-| Ego | Conscious, preconscious and unconscious parts (the defences are unconscious) |
-| Superego | Conscious parts (known values) and unconscious parts (harsh, irrational guilt) |
+| Ego | All three levels. Its defences are unconscious |
+| Superego | Partly conscious (known values), partly not (harsh guilt) |
 
-### Exam tip
-Do not say the structural model "replaced" the topographic one. Freud kept both: the topographic describes **levels of awareness**, the structural describes **functions in conflict**.
+Do not write that the second model replaced the first. One describes **depth**, the other describes **jobs in conflict**. He used both.
 :::
 
 :::qa Is there any experimental evidence that unconscious mental processes exist? [starting]
-### Short answer
-Yes, strong evidence exists for **unconscious processing** of perception, memory and attitudes. Evidence for a **dynamic** unconscious, one that actively pushes threatening material out of awareness, is more limited and still debated.
+**In short:** yes, and it is strong, for **processing without awareness**. For a mind that actively pushes painful things away, the evidence is thinner.
 
-### Evidence for unconscious processing
+{rows}
 | Finding | What it shows |
 |---|---|
-| **Subliminal priming**: a word flashed too fast to see speeds up recognition of a related word | Meaning can be processed without awareness |
-| **Implicit memory in amnesia**: patients who cannot recall learning a task still get faster at it | Memory can guide behaviour without conscious recollection |
-| **Blindsight**: people with damage to the visual cortex point accurately at objects they say they cannot see | Perception can run without awareness |
-| **Implicit attitudes**: reaction-time tests show associations people do not report | Attitudes can operate outside awareness |
+| A word flashed too fast to be seen speeds up a related word | Meaning can work without awareness |
+| People with amnesia improve at a task they do not remember doing | Memory can guide us without remembering |
+| Some people with damage to the visual cortex point rightly at things they "cannot see" (blindsight) | Vision can work without awareness |
 
-### Evidence closer to the dynamic unconscious
-- **Motivated forgetting in the lab**: in "think/no-think" experiments, people told to keep a learned word out of mind later recall it less well. Brain imaging shows the prefrontal cortex damping activity in the hippocampus during this effort.
-- **Repressive coping style**: some people report low anxiety while their heart rate and skin conductance show high arousal under stress.
-- **Defence and perception**: classic studies found that threatening words needed longer exposure to be recognised (perceptual defence), though these results had other explanations too.
+Three findings come nearer to Freud. People who try to keep a learned word out of mind later remember it a little less well. Some people say that they are calm while the heart races. And threatening words were once found to need a longer look, though this has other explanations.
 
-### The honest conclusion
-1. That much of mental life is unconscious is **well supported**.
-2. That it is organised around **forbidden wishes**, actively kept out by defence, is **partly supported** and harder to test.
-3. Memories of severe trauma are usually **remembered too well**, not forgotten, which is why claims of massive repression of trauma are treated with caution.
+**Conclusion.** That much of the mind works unseen is well supported. That it is built around forbidden wishes is only partly supported. Severe trauma is mostly remembered **too well**, so be careful with claims that it was wholly forgotten.
 :::
 
 :::qa What is the difference between suppression and repression, and why do psychodynamic clinicians care about it? [starting]
-### Short answer
-**Suppression** is a **conscious** decision to put a thought aside for now. **Repression** is an **unconscious** process that keeps a thought or feeling out of awareness without the person knowing.
+**In short:** suppression is a decision, repression is not.
 
-### Side by side
 | Feature | Suppression | Repression |
 |---|---|---|
-| Awareness | The person knows they are doing it | The person does not know |
-| Example | "I'll worry about the result after the wedding." | A man cannot remember anything about the year his brother died, and does not notice the gap |
-| Can it be undone at will? | Yes | No; it returns only indirectly (dreams, slips, symptoms) |
-| Defence level | High adaptive | Mental inhibition (middle) |
-| Effect on functioning | Usually healthy and flexible | Protective, but costs energy and can produce symptoms |
+| Do I know that I do it? | Yes | No |
+| Can I bring it back? | Yes, when I want | Not at will |
+| Level on the ladder | High adaptive | Mental inhibitions |
 
-### Why it matters clinically
-- Suppression is a **strength** to support. A mother caring for a sick child who sets aside her own fear until night is coping well.
-- Repression shows itself in **gaps**: missing memories, flat feeling where you would expect strong feeling, or symptoms that make sense only if a feeling is hidden.
-- The two need different responses: you can ask someone about what they suppress; you **listen for** what is repressed.
+"I will worry about the result after the wedding" is suppression. A man who remembers nothing of the year in which his brother died, and does not notice the gap, may be repressing.
+
+They need different answers. **Suppression is a strength.** A mother who puts her fear aside until her sick child sleeps is coping well, so support it. **Repression shows itself in gaps**: a missing memory, or a flat voice where you would expect tears. You cannot simply ask about it. You listen for it, and you go slowly. A real memory gap also needs a check for head injury, seizures, alcohol and dissociation.
 :::
 
 :::qa Freud described three kinds of anxiety. Name them, give an Indian example of each, and say how the ego responds. [starting]
-### Short answer
-**Realistic** anxiety (fear of a real danger outside), **neurotic** anxiety (fear that one's own impulses will break through), and **moral** anxiety (fear of one's own conscience, felt as guilt or shame).
+**In short:** the danger may be outside, in a wish, or in the conscience. These are the ego's three masters.
 
-### The three kinds
-| Type | Source of danger | Example | Typical ego response |
-|---|---|---|---|
-| **Realistic** | The outside world | A Mumbai commuter afraid during monsoon flooding | Practical action: leave early, take another route |
-| **Neurotic** | The id: a wish that might escape control | A newly married man in Patna who feels sudden panic when angry with his mother, afraid of what he might say | Defences such as reaction formation (he becomes extra sweet to her) |
-| **Moral** | The superego | A young doctor in Kochi who feels she does not deserve rest and is sick with guilt when she takes a day off | Self-punishment, overwork, undoing |
+| Kind | Where the danger is | Example |
+|---|---|---|
+| **Realistic** | The outside world | A Mumbai commuter, water rising on the road |
+| **Neurotic** | The id: a wish may break out | A man in Patna panics when he is angry with his mother |
+| **Moral** | The superego | A young doctor in Kochi feels sick with guilt on her day off |
 
-### The link to signal anxiety
-In each case anxiety acts as a **signal**: it tells the ego that a danger is coming, whether from outside, from a wish or from conscience. The ego then acts, either in the world or through a defence.
+The ego answers each in its own way. To a real danger it responds with action: leave early, take another road. To a dangerous wish it responds with a defence: the man in Patna becomes extra sweet to his mother. To conscience it may respond with self-punishment: the doctor takes more night duties.
 
-### Why exams like this question
-It tests whether you understand that, for Freud, the ego serves **three masters** (reality, id, superego) and that each has its own kind of anxiety.
+In all three, anxiety is a **signal**. Something must be done before it becomes worse.
 :::
 
 :::qa Primary gain, secondary gain, malingering and factitious disorder are often confused. Separate them clearly. [starting]
-### Short answer
-The difference lies in **two questions**: Is the symptom produced **deliberately**? And is the **goal** inner relief, the sick role, or an outside reward?
+Ask two questions. Is the symptom made **on purpose**? And **what for**?
 
-### The comparison
-| | Symptom produced deliberately? | Main motive | Person aware of motive? |
-|---|---|---|---|
-| **Primary gain** | No | Inner relief: the conflict stays out of awareness | No |
-| **Secondary gain** | No | Outside benefits that follow the symptom (care, time off) | Usually not |
-| **Factitious disorder** | Yes | To be seen as ill and cared for (the sick role) | Not fully |
-| **Malingering** | Yes | An outside reward (money, avoiding duty or prosecution) | Yes |
+| | On purpose? | What for? |
+|---|---|---|
+| **Primary gain** | No | Inner relief from a conflict |
+| **Secondary gain** | No | Outer benefits that follow, such as care |
+| **Factitious disorder** | Yes | No clear outer reward, often to be a patient |
+| **Malingering** | Yes | An outer reward, such as money or avoiding duty |
 
-### A clinical example
-Meenakshi, 35, develops leg weakness with no neurological cause after her husband announces he will take a job abroad.
-1. **Primary gain**: the weakness keeps her anger and fear about being left out of awareness.
-2. **Secondary gain**: her husband postpones the move to care for her.
-3. If she were **deliberately** faking to keep him home, it would be malingering; if she were secretly injecting herself to stay in hospital, it would point to factitious disorder.
+Meenakshi, 35, cannot move her leg after her husband says that he will work abroad. Doctors have made a positive diagnosis of a functional weakness. Not feeling her anger is the primary gain. That he stays to care for her is the secondary gain. She has planned neither.
 
-### A caution
-Malingering is **not** a mental disorder diagnosis; it is a behaviour. Never assume it without evidence, and never treat a functional symptom as "put on". The person with a functional symptom genuinely cannot move the leg.
+Malingering is a behaviour, not a mental disorder. Do not suspect it only because tests are normal. A person with a functional symptom **truly cannot** move the leg. Never call it "put on".
 :::
 
 :::qa Freud's psychosexual stages are still asked in exams. What should you write, and what is your evaluation? [starting]
-### Short answer
-Describe the five stages and the idea of **fixation**, then evaluate: the broad idea that early experience shapes personality survives; the specific sexual stages and their adult "types" have **little empirical support**.
+Write the stages briefly, explain **fixation**, then judge.
 
-### The stages in brief
-| Stage | Age (approximate) | Focus | Said to result from fixation |
-|---|---|---|---|
-| Oral | 0 to 1 | Mouth: sucking, biting | Dependence, or biting sarcasm |
-| Anal | 1 to 3 | Control of bowels; toilet training | Orderliness, stinginess and stubbornness, or messiness |
-| Phallic | 3 to 6 | Genitals; Oedipus complex | Vanity, rivalry, problems with authority |
-| Latency | 6 to puberty | Sexual interest quiet; school, friends | (Not a stage of fixation) |
-| Genital | Puberty onwards | Mature sexuality | The healthy outcome |
+| Stage | Age, roughly | Centre |
+|---|---|---|
+| Oral | 0 to 1 | Mouth, feeding |
+| Anal | 1 to 3 | Control, toilet training |
+| Phallic | 3 to 6 | Genitals, the Oedipus complex |
+| Latency | 6 to puberty | Quiet: school and friends |
+| Genital | From puberty | Mature sexuality |
 
-### Evaluation, point by point
-1. **For**: Freud put childhood at the centre of psychology, decades before developmental psychology did. The idea that early relationships shape later personality is now mainstream.
-2. **Against**:
-   - Built from adult patients' memories, not from observing children.
-   - Little evidence links toilet training or weaning to adult traits.
-   - The Oedipus complex in Freud's form is not universal (see Bose and Kakar in 3.5).
-   - The claims about girls (penis envy) reflect the beliefs of his time.
-3. **What replaced it**: attachment research, temperament studies and longitudinal cohorts that measure real childhood experience.
+**Fixation** means getting stuck: too much or too little satisfaction at one stage was said to leave a mark on the adult. An orderly, stubborn and thrifty person was called "anal".
 
-### A good concluding line
-"The stages are better read as a historical map that pointed psychology to childhood than as a tested account of development."
+**In favour:** Freud put childhood at the centre of psychology. That early relationships matter is now widely accepted.
+
+**Against:** he built the stages from the memories of adults, not by watching children. Hardly any evidence links weaning or toilet training to adult character. The Oedipus complex in his form is not universal, and his claims about girls reflect his time.
+
+A good last line: "The stages pointed psychology towards childhood. They are history, not a tested account of development."
 :::
 
 :::qa What does modern sleep research say about Freud's theory of dreams? [starting]
-### Short answer
-Freud's claim that **every dream is a disguised wish** is not supported. But several of his broader ideas survive: dreams draw on recent events, carry emotional concerns, and are shaped by **motivational** brain systems.
+**In short:** that **every** dream is a disguised wish is not supported. That dreams carry our concerns and motives fits better.
 
-### What Freud said
-Dreams protect sleep by disguising forbidden wishes. Analysis of the dreamer's associations reveals the latent wish.
+Freud thought that a dream protects sleep by hiding a forbidden wish. Later findings pull in different directions:
 
-### What later research found
-| Finding | What it suggests |
-|---|---|
-| Dreaming is most vivid in **REM sleep**, triggered by the brainstem every 90 minutes or so | Dreaming is a regular biological process, not only a response to wishes |
-| The **activation-synthesis** theory (1977) proposed that the forebrain makes a story out of random brainstem signals | Dreams may have no hidden meaning at all |
-| Damage to forebrain motivational pathways can stop dreaming even when REM continues | Dreams depend on systems of wanting and seeking, closer to Freud than activation-synthesis assumed |
-| Dreams often replay emotional concerns of the day and practise responses to threat | Dreams may help process emotion and consolidate memory |
-| People with PTSD have repeated nightmares that replay trauma, not wishes | Not all dreams are wish-fulfilment, as Freud himself later admitted |
+- Vivid dreams come mostly in **REM sleep**, which the brainstem starts about every 90 minutes. So dreaming has a biological clock.
+- The **activation-synthesis** theory said that the brain makes a story out of random signals. Then a dream need not mean anything.
+- But damage to brain pathways for wanting and seeking can stop dreaming, although REM sleep goes on. That brings motives back in.
+- Dreams often carry the feelings of the day.
+- People with PTSD dream the horror itself, again and again. That is no wish, and Freud himself saw the problem.
 
-### What clinicians do with dreams today
-Many psychodynamic therapists still use dreams, not to decode fixed symbols, but as **a window into current feelings**: "What do you make of it? What comes to mind?" The dreamer's associations matter more than any dictionary of symbols.
+So therapists today do not decode. They ask, "What do **you** make of it? What comes to mind?" The dreamer's own thoughts are worth more than a dream dictionary.
 :::
 
 :::qa Is a baby's attachment to its mother simply a learned link to being fed? Use evidence to answer. [starting]
-### Short answer
-No. Evidence from animals and humans shows that attachment is a **separate, built-in system** for staying close to a protective figure. Feeding matters, but comfort, responsiveness and safety matter more.
+**In short:** no. Attachment is its own built-in system. Comfort and safety count for more than milk.
 
-### The evidence, step by step
-1. **Harlow's monkeys (1950s)**: infant rhesus monkeys were raised with two artificial "mothers", one made of wire that gave milk and one covered in soft cloth that gave no milk. The infants spent most of their time clinging to the cloth mother and ran to her when frightened. Comfort, not food, drove attachment.
-2. **Imprinting**: Lorenz showed that goslings follow the first moving object they see in a sensitive period after hatching, with no feeding involved.
-3. **Human infants** form attachments to people who never feed them (fathers, grandparents, older siblings), and the strongest attachment is to the person who responds most sensitively, not the one who feeds most.
-4. **Bowlby** drew on these findings (ethology) to argue that attachment evolved because staying near a protector improved survival.
+1. **Harlow's monkeys.** Baby monkeys had two artificial mothers. One was wire and gave milk. The other was soft cloth and gave none. They spent most of the day on the cloth mother, and ran to her when frightened.
+2. **Lorenz's goslings** follow the first moving thing that they see in a short period after hatching. No food is involved.
+3. **Human babies** become attached to fathers, grandparents and older sisters who never feed them. What counts is who responds.
 
-### Why this mattered for psychoanalysis
-Classical theory saw the mother's importance as coming from satisfying hunger (the "cupboard love" view). Bowlby's evidence challenged this, which is one reason his ideas were at first resisted by many analysts.
+Bowlby put this together. Staying close to a protector helped the young to survive, so evolution built the need in. The older view was nicknamed "cupboard love": I love you because you have the food.
 
-### An ethical note
-Harlow's studies caused serious distress to the monkeys and would not be approved today. They are taught for their findings and as an example of why research ethics changed.
+Harlow's experiments caused great suffering and would not be allowed today. They are also taught as a reason for modern research ethics.
 :::
 
 :::qa A mother asks you, "What do you mean my son is using defences? Is he lying to us?" Explain defences in plain words. [starting]
-### Short answer
-No, he is not lying. A defence is something the mind does **automatically**, without choosing, to protect a person from feelings that are too painful. Everyone uses them.
+**In short:** no. A lie is chosen. A defence happens **by itself**. You could say:
 
-### A script you could use
-1. **Normalise**: "All of us have ways of protecting ourselves from feelings that hurt too much. These happen automatically, the way you pull your hand away from a hot pan before you think."
-2. **Give an everyday example**: "If someone you love is very ill, you might find yourself talking only about the hospital paperwork. That keeps the fear at a distance for a while."
-3. **Apply it to her son**: "When Arjun jokes every time his father's illness comes up, he may not be uncaring. Joking may be keeping his fear out of the way so he can get through the day."
-4. **Explain the cost**: "Defences help in the short run. The trouble starts when one way of coping is used all the time, so the feeling never gets dealt with and comes out in other ways, like sleep problems or anger."
-5. **Say what helps**: "We won't tear his defences down. We'll help him feel safe enough to need them less."
+1. "All of us have ways to protect ourselves from feelings that hurt too much. It is like pulling your hand from a hot pan. You do not decide it."
+2. "When someone we love is in hospital, we may talk only about the bills. For a while that keeps the fear away."
+3. "Arjun jokes when his father's illness comes up. He may care very much. Joking may be how he gets through the day."
+4. "It helps for some time. If it is his only way, the feeling comes out elsewhere, as bad sleep or anger."
+5. "We will not break it down. We will help him feel safe, so that he needs it less."
 
-### What to avoid
-- Jargon ("reaction formation", "the id") with a worried parent.
-- Implying blame or deceit.
-- Promising that defences will vanish: the aim is flexibility, not none at all.
+Avoid three things: technical words, any hint of blame, and the promise that his defences will disappear. The aim is **more ways** of coping, not none. And get Arjun's agreement before you share what he has told you.
 :::
 
 :::qa How does the psychodynamic idea of anxiety differ from the cognitive-behavioural one? [starting]
-### Short answer
-In the psychodynamic view, anxiety is a **signal of inner conflict**: a hidden feeling or wish is coming close. In the cognitive-behavioural view, anxiety comes from **threatening interpretations** and is **kept going by avoidance and safety behaviours**.
+One asks what the anxiety is **hiding**. The other asks what keeps it **going**.
 
-### Comparison
-| Feature | Psychodynamic | Cognitive-behavioural |
+| | Psychodynamic | Cognitive-behavioural |
 |---|---|---|
-| Source | Conflict between wishes, conscience and reality, mostly unconscious | Learned associations and catastrophic beliefs about danger |
-| What anxiety means | A warning that a forbidden feeling is rising | An overestimate of threat and an underestimate of coping |
-| What keeps it going | Defences that hide the feeling but never resolve the conflict | Avoidance, safety behaviours, attention to threat |
-| Example: panic | Unacknowledged anger or fear of separation from an attachment figure | Misreading a racing heart as a heart attack |
-| Treatment aim | Understand and feel what the anxiety guards against | Test the beliefs and face feared situations (exposure) |
-| Evidence | Some trials, for example in panic and social anxiety | A large trial base across anxiety disorders |
+| Source | An inner conflict, mostly unconscious | Learned links, beliefs about danger |
+| What keeps it going | Defences that hide the feeling | Avoiding, and small safety habits |
+| Panic, for example | Anger at someone I depend on, unnoticed | "My heart is racing, so I am dying" |
+| Treatment | Find and feel what is behind it | Test the belief, face the fear |
+| Evidence | Some trials | Many trials |
 
-### Can both be true?
-Often yes. A person can have catastrophic beliefs about bodily sensations **and** a conflict about anger towards a partner. Integrative clinicians may treat the panic with CBT and explore the relationship pattern dynamically.
+Both can be true for one person. Farida fears that a racing heart means death. She also panics mostly after quarrels with her husband that she calls "nothing". CBT can free her from the fear of her heartbeat. Dynamic work can look at the quarrels. If she asks where to begin, tell her honestly that CBT has the larger evidence for panic.
 :::
 
 :::qa Can a person's attachment style change after childhood? [starting]
-### Short answer
-Yes. Attachment patterns are **fairly stable** but **not fixed**. They change with major life events, new relationships and therapy. A person who had insecure care but now tells their story coherently is said to have **earned security**.
+**In short:** yes. The pattern is fairly steady, and it is not fixed.
 
-### What the research shows
-1. **Stability**: in low-risk families, infant classifications often match adult interview classifications at rates well above chance, but many people change category.
-2. **Change follows experience**: loss of a parent, divorce, abuse, or serious illness in the family predict a move from secure to insecure; a stable, caring partner or a good therapy relationship can move a person towards security.
-3. **Earned security**: some adults describe painful childhoods (rejection, frightening parents) yet do so with balance and reflection. Their children tend to be secure, just like the children of people who had good childhoods.
+In calm families, a baby's pattern often fits with that person's interview as a young adult. Many people change all the same. Change follows life. The loss of a parent, abuse, or a serious illness at home can move someone away from security. A steady partner, a caring aunt or a good therapy can move someone towards it.
 
-### A simple picture
-| Experience | Likely direction |
-|---|---|
-| Steady caring relationship over years | Towards security |
-| Therapy that offers a safe, reliable relationship | Towards security |
-| Repeated loss, trauma or neglect | Towards insecurity or disorganisation |
+Some adults had frightening or cold parents, and still tell their story clearly, with feeling and with understanding. This is called **earned security**. Their children tend to be secure too.
 
-### Why it matters
-Attachment is a **starting point, not a sentence**. This is the hope behind attachment-based parenting programmes and therapies.
+When a client says, "I had a bad childhood, so I will be a bad mother", you have a true answer. What counts is not only what happened to her. It is also what she has been able to make of it. Attachment is a starting point, not a sentence.
 :::
 
 :::qa What is the repetition compulsion, and how does it appear in ordinary life and in therapy? [starting]
-### Short answer
-The **repetition compulsion** is the tendency to **recreate painful experiences** from the past, often without noticing. Freud introduced it in 1920 when he saw that patients, soldiers with war neuroses and children at play returned again and again to distressing events.
+It is the tendency to **bring about old pain again**, mostly without noticing. Freud wrote about it in 1920. He had seen soldiers return in dreams to the trenches, and children play out what had frightened them.
 
-### Why people repeat
-1. **Mastery**: replaying a painful event in a new version, hoping this time to control it. A child who had an injection plays at giving the doll injections.
-2. **Familiarity**: an unhappy but known pattern feels less dangerous than the unknown.
-3. **Confirming the working model**: people choose or provoke responses that fit what they already expect (see the CCRT in 3.1).
-4. **Unconscious guilt**: some feel they deserve suffering.
+Why would anyone do that?
 
-### Where you see it
-| Setting | Example |
-|---|---|
-| Relationships | A woman whose father drank chooses partners who drink |
-| Work | A man repeatedly sets up bosses to criticise him, then feels crushed |
-| Therapy | A patient who was always left misses sessions so that the therapist "leaves" her (the Priya example in 1.1) |
+- **To master it.** A child who had an injection gives one to her doll. This time she holds the syringe.
+- **Because it is familiar.** A bad pattern that I know feels safer than something new.
+- **Because we expect it.** We choose, or provoke, the answer that we already expect.
+- **From guilt.** Some people feel that they deserve no better.
 
-### What therapy does with it
-The pattern is **lived out with the therapist**, which makes it visible. When the therapist does not respond as expected, the person has a chance to experience something new, and the repetition begins to lose its pull.
+In life, a woman whose father drank finds herself with partners who drink. At work, a man manages to be shouted at by every new boss. In therapy, someone who was always left behind misses sessions, until she feels that the therapist has left her.
+
+There it can be seen by two people. The therapist does **not** answer as expected, and the old pattern loses a little of its pull. Never use this idea to blame anyone for being hurt. Whoever hurts them is responsible for that.
 :::
 
 :::qa How is a psychodynamic assessment interview different from a standard psychiatric history? [starting]
-### Short answer
-A psychiatric history gathers **facts** to reach a diagnosis. A psychodynamic assessment gathers facts **and** watches **how** the person tells their story and relates to the interviewer, to understand the person's inner world and their fit for therapy.
+A history collects **facts** for a diagnosis. A psychodynamic assessment also watches **how** the story is told, and what happens between the two of you.
 
-### Comparison
-| Feature | Standard history | Psychodynamic assessment |
+| | Standard history | Psychodynamic assessment |
 |---|---|---|
-| Structure | Fixed headings, many direct questions | Open start ("Tell me what brings you"), more free-flowing |
-| Focus | Symptoms, duration, criteria, risk | Also feelings, relationships, recurring patterns, early life, dreams |
-| The interviewer's feelings | Not usually used | Noted as data (early countertransference) |
-| Process | What is said | Also how: gaps, contradictions, what is avoided, how the person treats the interviewer |
-| Trial interpretation | No | Often: a small link is offered to see how the person uses it |
-| Output | Diagnosis and management plan | Formulation, suitability, choice of supportive or expressive work |
+| Start | Set headings | "Tell me what brings you" |
+| Extra focus | Symptoms, duration, risk | Relationships, patterns, what is avoided |
+| My own feelings | Not usually used | Noted as a possible clue |
+| Result | Diagnosis and plan | Formulation, and which kind of therapy fits |
 
-### What is assessed for suitability
-- **Psychological mindedness**: interest in and capacity to think about one's own mind.
-- **Motivation** for understanding, not only symptom relief.
-- **Capacity to tolerate feelings** in the session.
-- **At least one meaningful relationship**, past or present.
-- **Response to a trial interpretation**: does the person become curious, defensive or flooded?
+It looks for five things: interest in one's own mind, motivation to understand, the ability to bear a feeling, one relationship that mattered, and the reaction to a **trial interpretation**. That is a small link, offered to see what the person does with it. Does she become curious, or hurt, or flooded?
 
-### A safety point
-A psychodynamic assessment never replaces a **risk assessment**, a **mental state examination** and a check for medical causes. Those come first.
+It never replaces the basics. **Risk assessment, mental state examination and a check for medical causes come first.**
 :::
 
 ## 5.2 Q&A bank · Beginner [core][beginner]
-These questions build on Part II: the schools after Freud and the work in the room.
+These questions use the schools after Freud and the work in the room. Name the idea, then show it in a person.
 
 :::qa Compare Anna Freud and Melanie Klein. Why did their disagreement split British psychoanalysis? [beginner]
-### Short answer
-Both pioneered **child analysis**, but they disagreed about **how early** the inner world forms, **what** to interpret and **how** to work with children. The disagreement led to the "Controversial Discussions" in London in the 1940s and to three groups in the British Society: Kleinian, Anna Freudian, and the Independent (Middle) group, which included Winnicott.
+Both built **child analysis**. They could not agree on how early the inner world begins, or on what to say to a child.
 
-### Point-by-point comparison
-| Issue | Anna Freud | Melanie Klein |
+| | Anna Freud | Melanie Klein |
 |---|---|---|
-| Focus | The ego and its defences; adaptation | Unconscious phantasy and early object relations |
-| Timing of the inner world | Develops gradually; superego forms around age 5 or 6 | Rich phantasy life and an early harsh superego from the first year |
-| Children in analysis | Need an educational, alliance-building start; parents involved | Can be analysed directly; play is like free association |
-| Transference in children | Limited, because parents are still present in the child's life | Full transference from the start |
-| Interpretation | Surface first; defences before deep content | Deep, early interpretation of anxiety and phantasy |
-| Legacy | Ego psychology, developmental lines, the Hampstead clinic | Object relations, projective identification, the paranoid-schizoid and depressive positions |
+| Main interest | The ego and its defences | Unconscious phantasy, early relationships |
+| Inner world begins | Slowly. The superego at about 5 or 6 | In the first year, already harsh |
+| With a child | First win trust, work with parents | Interpret play from the start |
+| What to interpret | Surface first | Deep fears early |
 
-### The outcome
-Neither side won. British psychoanalysis kept all three groups and training streams. Winnicott and Bowlby came from the Independent tradition and drew on both.
+In London in the 1940s the quarrel was fought out in long meetings, the **Controversial Discussions**. Nobody won. The British Society kept three groups: the Kleinians, the followers of Anna Freud, and an **Independent** group between them, to which Winnicott belonged.
 
-### Why examiners ask this
-It shows that psychoanalysis is not one theory. A strong answer ends by noting how each tradition shapes modern work: ego assessment and supportive technique (Anna Freud), and countertransference and splitting in personality disorders (Klein).
+The value for you is that both are still needed. Anna Freud taught us to respect defences and to judge what a person can bear. Klein taught us to notice splitting and to use our own feelings as a clue.
 :::
 
 :::qa How would you assess ego strength in an interview, and how does the result change the kind of therapy you offer? [beginner]
-### Short answer
-Assess each ego function through **direct questions**, **history** and **what you observe** in the session. Strong ego functioning points to **expressive** (exploratory) work; weak functioning points to **supportive** work, at least at first.
+Go through the jobs of the ego, using questions, the history, and what you see in the room.
 
-### Step by step
-| Function | Question or observation | Weak sign |
+{rows}
+| Job | What to ask or watch | Sign of weakness |
 |---|---|---|
-| Reality testing | "Do you ever feel things are not real, or hear things others don't?" | Psychotic experiences, or losing touch under stress |
-| Impulse control | "What do you do when you're very angry?" History of fights, self-harm, spending sprees | Acts on feelings at once |
-| Affect tolerance | Watch: can they feel sad in the session and keep talking? | Floods, or shuts down |
-| Object relations | "Tell me about the important people in your life." | People described as all good or all bad; few lasting relationships |
-| Judgement | "What would you do if...?"; history of decisions | Repeats harmful choices without learning |
-| Defences | Notice the main defences | Splitting, denial, acting out dominate |
-| Work and love | Stable job, study, relationships | Repeated collapse of both |
-| Synthetic function | Can they hold mixed feelings about one person? | Contradictions without awareness |
+| Reality testing | "Do things ever seem unreal, or do you hear what others don't?" | Loses touch under stress |
+| Impulse control | "What do you do when you are very angry?" | Acts at once |
+| Bearing feelings | Can she be sad here and go on talking? | Floods, or shuts down |
+| Relationships | "Tell me about the people who matter" | All good or all bad |
+| Judgement | How were big decisions made? | The same harm, again and again |
 
-### How it guides treatment
-- **Strong ego**: expressive work, interpretation, exploring conflict, possibly brief dynamic therapy.
-- **Weaker ego**: supportive work: strengthening defences, advice, problem solving, a clear structure, focus on the present.
-- **Very weak**: stabilise first (medication, crisis care, structured models such as MBT or DBT).
+Then match the help. With a **strong** ego, exploring and interpreting are possible, and a brief dynamic therapy may fit. With a **weaker** one, begin with support: structure, advice, solving one problem, strengthening what works. With a **very weak** one, first make things stable and safe, with medicines or a structured programme when needed.
 
-### The rule to remember
-"The more fragile the ego, the more supportive the approach." Expressive and supportive are ends of one continuum, and most therapies move along it.
+The rule is short: the more fragile the ego, the more supportive the approach.
 :::
 
 :::qa Explain the supportive-expressive continuum. What does a therapist do differently at each end? [beginner]
-### Short answer
-Psychodynamic therapy runs on a continuum from **expressive** (uncovering, interpretive) to **supportive** (strengthening, steadying). The therapist chooses the mix according to the patient's ego strength, current crisis and goals, and moves along it as needed.
+It is one road with two ends. At the **expressive** end the therapist helps to uncover. At the **supportive** end she helps to hold. Most therapies move along it, sometimes within one session.
 
-### What changes along the continuum
-| Feature | Expressive end | Supportive end |
+| | Expressive end | Supportive end |
 |---|---|---|
-| Aim | Insight into unconscious conflict; lasting change in patterns | Restore functioning, strengthen coping, reduce distress |
-| Main interventions | Interpretation, confrontation, working with transference | Encouragement, advice, praise, problem solving, education |
-| Defences | Explored and gradually loosened | Healthy defences supported, not challenged |
-| Transference | Explored openly | Positive transference used, not usually interpreted |
-| Therapist stance | More neutral, less self-revealing | More active, warm and directive |
-| Suited to | Good ego strength, curiosity, stable life | Fragile ego, crisis, psychosis in recovery, severe illness |
+| Aim | Insight, lasting change of patterns | Coping, steadiness, relief |
+| Tools | Interpretation, work with transference | Encouragement, advice, problem solving |
+| Defences | Explored, slowly loosened | Healthy ones strengthened |
+| Therapist | More neutral | More active and guiding |
 
-### A worked example
-- **Neha**, 30, stable job, depressed after a breakup, curious about her pattern of choosing distant men: mostly **expressive**.
-- **Mr Shah**, 60, recently widowed, early dementia, overwhelmed: mostly **supportive**: practical help, permission to grieve, linking with family.
+Kavita, 30, has a steady job and is curious why she always falls for distant men. She can use the expressive end. Mr Shah, 60, lost his wife a month ago and cannot manage the house. He needs the supportive end: practical help, room to grieve, his daughter involved if he agrees.
 
-### A common error
-Thinking supportive therapy is "lesser". Research suggests supportive dynamic therapy is effective for many conditions, and choosing it is a skilled decision, not a fallback.
+Do not call supportive therapy the lesser kind. It has helped with many problems in trials, and choosing it well takes skill. Its techniques are in [[supportive therapy -> therapies/1.4]].
 :::
 
 :::qa Ward staff are arguing: some nurses think a patient is a "sweet victim", others think she is "manipulative". How do you understand and manage this? [beginner]
-### Short answer
-This is likely **staff splitting**: the patient's inner split (all good versus all bad) is being lived out by the team. Each group has been given one half. The answer is not to decide who is right but to **bring the halves together**.
+**In short:** the team may be living out the patient's own **splitting**. Each group was shown one half of her. Do not decide who is right. Bring the halves together.
 
-### Understanding it
-1. A patient who uses **splitting** relates to some staff as ideal and others as persecutors.
-2. Through **projective identification**, staff begin to feel and act out these roles: protective rescuers on one side, harsh controllers on the other.
-3. Each group sees only one side of her, so each feels its view is the truth.
-4. The team argues, mirroring the patient's inner conflict.
+It happens like this. She treats some nurses as angels and some as enemies. Through projective identification, each nurse begins to feel and act the part. The angels protect her and the enemies become stricter. Both can prove that they are right.
 
-### Managing it, step by step
-1. **Name the process** in a team meeting without blaming the patient or each other: "We seem to be holding two very different pictures of her. Both may be true."
-2. **Share observations**: the "sweet" side and the "angry" side are both real parts of one person.
-3. **Agree one consistent plan**: the same rules, boundaries and responses from every shift.
-4. **One clear communication route**: decisions are made together and explained by a named key worker.
-5. **Supervision** for staff, so that their strong feelings are understood and not acted out.
-6. **Help the patient** to notice her own swings: "Yesterday Nurse Rekha was wonderful and today she's cruel. Can we think about both?"
+What to do:
 
-### Why this matters
-Unmanaged splitting can lead to inconsistent care, staff burnout and unsafe decisions. Recognising it is one of the most practical uses of object relations theory on a ward.
+1. **Say it** in a team meeting, without blame: "We have two very different pictures of her. Both may be true."
+2. **Share** what each has seen.
+3. **Agree on one plan**, with the same rules on every shift.
+4. **Name one person** who explains decisions to her.
+5. **Supervise** the staff, who may have strong feelings.
+6. **Help her** to see both sides: "Yesterday Nurse Rekha was wonderful, and today she is cruel. Can we think about both?"
+
+Take her complaints seriously all the time. "She is splitting" must never be a reason to ignore a report of bad treatment, or a sign of risk. And drop both labels from the notes.
 :::
 
 :::qa Projection and projective identification are often confused. Distinguish them with an example. [beginner]
-### Short answer
-In **projection**, I attribute my unwanted feeling to you; you are not affected. In **projective identification**, I attribute it to you **and** behave in ways that pressure you to actually feel or act it out, so that the projection seems confirmed.
+In **projection** I see my feeling in you, and you need not notice anything. In **projective identification** I also behave so that you begin to **feel** it.
 
-### The difference
-| Feature | Projection | Projective identification |
-|---|---|---|
-| What happens | My feeling is seen in you | My feeling is put into you, and you start to feel it |
-| Effect on the other person | None needed | The other is pressured and changed |
-| Contact with the feeling | I lose contact with it | I stay connected to it through you, often trying to control it |
-| Level on the defence ladder | Disavowal | Major image-distorting |
-| Clinical clue | Patient's account seems distorted | The therapist has a strong, unexpected feeling |
+Karan, 25, is full of anger that he cannot own.
 
-### One example, two endings
-Karan, 25, is full of anger he cannot own.
-- **Projection**: "My boss is always angry with me." The boss is in fact calm. Only Karan's perception changes.
-- **Projective identification**: Karan is sullen, late and dismissive with his boss, while insisting the boss hates him. After weeks of this, the boss really does feel irritated and snaps. Karan says, "See, I told you." His anger now lives in the boss.
+- **Projection:** "My boss is always angry with me." The boss is calm. Only Karan's picture of him has changed.
+- **Projective identification:** Karan comes late, sulks and answers rudely, and says that the boss hates him. After some weeks the boss does snap. "See? I told you." Now the anger really is in the boss.
 
-### Using it in therapy
-When a therapist feels something unusually strong (irritation, hopelessness, sexual tension), the question is: **"Is this partly the patient's feeling, given to me to hold?"** Holding it without acting it out, and later putting it into words, is containment.
+On the defence ladder, projection stands at disavowal. Projective identification stands lower, at major image-distorting.
+
+In the room, the clue is a strong feeling that surprises **you**. Ask yourself, "Is this mine, or has it partly been given to me?" Hold it without acting on it. Later, put it into words that the person can use. That is Bion's containment.
 :::
 
 :::qa Compare Winnicott's holding environment with Bion's container. Are they the same idea? [beginner]
-### Short answer
-They are close cousins, not twins. **Holding** (Winnicott) is about a **reliable environment** that keeps the infant feeling safe and in one piece. **Containing** (Bion) is about a **mind** that takes in raw feeling, thinks about it and gives it back in a form that can be thought.
+They are cousins. **Holding** is about a reliable **setting**. **Containing** is about a **mind** that takes in a feeling, thinks, and gives it back.
 
-### Comparison
-| Feature | Holding (Winnicott) | Containing (Bion) |
+| | Holding (Winnicott) | Containing (Bion) |
 |---|---|---|
-| Image | A mother holding the baby, physically and emotionally | A container receiving what is put into it |
-| Emphasis | Reliability, continuity, adaptation to need | Transforming feeling into thought |
-| What the carer does | Provides a predictable, adapting setting | Receives projections, digests them, returns them |
-| What goes wrong | Impingement: the baby must react to the world instead of just being; false self | Unprocessed feelings return as "nameless dread"; thinking fails |
-| In therapy | The frame: same time, same place, reliable ending, a therapist who survives | The therapist's capacity to feel the patient's state and put it into words |
+| Picture | Arms around a baby | A mind that digests |
+| Gives | Steadiness, safety | Meaning, words |
+| If it fails | The child must please and adapt too early | The feeling returns as "nameless dread" |
+| In therapy | Same time, same place, a therapist who stays | "You are terrified that anger breaks everything" |
 
-### How they work together in a session
-A patient arrives in panic after a family fight.
-1. **Holding**: the session starts on time, in the same room, with a calm therapist. The setting itself says, "This will not fall apart."
-2. **Containing**: the therapist lets the panic reach her, thinks, and says: "You're terrified that if you're angry with your mother, everything will break, the way it did when your parents separated."
+A woman comes in panic after a quarrel at home. The session starts on time, in the same room, with a calm therapist. That is holding. The therapist lets the panic reach her, thinks, and says what it may be about. That is containing.
 
-### Why it matters
-Holding without containing can feel kind but leaves the feeling unthought. Containing without holding can feel intrusive. Good therapy needs both.
+Holding alone feels kind and leaves the feeling without words. Containing without holding can feel like an intrusion. A good therapy has both.
 :::
 
 :::qa What is mentalising? Describe the three "non-mentalising" modes and how a therapist responds to each. [beginner]
-### Short answer
-**Mentalising** is the ability to understand behaviour, one's own and others', in terms of **mental states**: feelings, wishes, beliefs and intentions. When stress or attachment threat rises, mentalising can collapse into three earlier modes.
+**Mentalising** is understanding behaviour, your own and others', through thoughts, wishes and feelings. Under stress anyone can lose it. Then one of three older ways of thinking takes over.
 
-### The three non-mentalising modes
-| Mode | What it means | Sounds like |
+{rows}
+| Mode | It sounds like | What helps |
 |---|---|---|
-| **Psychic equivalence** | Thoughts are taken as reality: "If I feel it, it is true" | "I feel you hate me, so you hate me." |
-| **Pretend mode** | Thinking cut off from feeling and reality; empty, intellectual talk | Long, insightful-sounding speeches that change nothing |
-| **Teleological mode** | Only physical, visible actions count as proof of minds | "If you cared, you'd answer my message within five minutes." |
+| **Psychic equivalence**: what I feel is true | "I feel you hate me, so you hate me" | Do not argue. "That is a strong feeling. What else might have been in my mind?" |
+| **Pretend mode**: words without feeling | Long, clever talk that changes nothing | "What are you feeling right now, as you tell me?" |
+| **Teleological mode**: only deeds count | "If you cared, you would answer within five minutes" | Name the need, and do not only add more deeds |
 
-### How the therapist responds
-1. **Psychic equivalence**: do not argue the facts. Slow down, show curiosity and offer alternatives: "That's a strong feeling. Can we think together about what else might have been going on for me?"
-2. **Pretend mode**: bring it back to feeling and the here and now: "We've talked a lot. I'm wondering what you're feeling right now as you tell me."
-3. **Teleological mode**: be careful about responding only with actions (extra calls, longer sessions), which confirm that only actions count. Name the need: "It seems hard to feel I'm thinking of you unless I do something you can see."
+Slow down first. Nobody can think about minds while the alarm is ringing. When the person is calmer, go back to the moment just before thinking stopped.
 
-### Why it matters
-Fragile mentalising is central to how attachment researchers understand borderline personality patterns. Mentalization-based treatment aims not at insight into the past but at **restoring the ability to think about minds**, especially under stress.
+Mentalisation-based treatment is built on this. Its aim is not insight into the past. It is to **be able to think again** when feelings are high.
 :::
 
 :::qa A client develops romantic feelings for you. Walk through how to handle erotic transference ethically and therapeutically. [beginner]
-### Short answer
-Treat the feelings as **meaningful material**, explore them with respect, keep **firm boundaries**, never reciprocate, and seek **supervision** early.
+**In short:** the feelings are material for the work. The limits are firm, and supervision starts now.
 
-### Step by step
-1. **Notice early signs**: gifts, more attention to appearance, questions about your private life, wanting longer sessions.
-2. **Stay calm and non-shaming**: these feelings are common and human. Shock or rejection repeats old humiliations.
-3. **Keep the frame steady**: same time, same length, no out-of-session contact, no physical contact beyond the culturally usual.
-4. **Explore**: "It seems our relationship has come to matter a great deal. Can we try to understand what these feelings are about?"
-5. **Look for meaning**:
-   - a longing for a parent who was unavailable;
-   - a wish to be special and chosen;
-   - a defence: romantic feelings can feel safer than anger, grief or dependence;
-   - a repeat of an earlier boundary violation (ask carefully about abuse).
-6. **Supervision**: discuss promptly, especially if you notice your own feelings in return (countertransference).
-7. **If it becomes unmanageable**: with supervision, consider whether a transfer to another therapist is in the client's interest, and do it with care, not as punishment.
+1. **Notice early:** gifts, dressing up, private questions, wanting longer sessions.
+2. **Stay calm.** No shock and no shaming. Such feelings are common and human.
+3. **Keep the frame:** same time, same length, no private messages.
+4. **Explore:** "Our work has come to matter a lot. Can we try to understand what these feelings are about?"
+5. **Look for the meaning:** a longing for a parent who was not there, the wish to be special, or a cover for grief or anger.
+6. **Take it to supervision**, above all if you feel something in return.
+7. **If it cannot be worked with**, plan a careful change of therapist with your supervisor. It is never a punishment.
 
-### What never happens
-Any romantic or sexual relationship with a client. This is a serious ethical violation in every professional code, including the RCI's, and causes lasting harm.
+An **erotic** transference can be thought about together. An **eroticised** one is demanding and leaves no room for thought. It needs more structure and closer supervision.
 
-### Erotic versus eroticised
-A milder **erotic** transference can be explored with benefit. An **eroticised** transference is intense, demanding and resistant to reflection, and is more common when there has been past abuse or severe personality difficulty; it calls for more structure.
+A romantic or sexual relationship with a client never happens. Professional codes treat it as serious misconduct, and it causes lasting harm. Saying "she wanted it" is no defence.
 :::
 
 :::qa What countertransference reactions are common with suicidal or self-harming patients, and why can they increase risk? [beginner]
-### Short answer
-Clinicians often feel **anxiety, helplessness, anger, rescue fantasies or wishes to be rid of the patient**. If these are not recognised, they lead to **acted-out responses** (rejection, over-involvement, minimising risk) that can make suicidal behaviour more likely.
+**In short:** fear, anger, helplessness and the wish to rescue are all common. They become dangerous when nobody notices them, because we **act** on them.
 
-### Common reactions and their dangers
-| Countertransference | How it can show | Why it raises risk |
+{rows}
+| What I feel | What I may do | Why that is dangerous |
 |---|---|---|
-| **Hate or malice** | Irritation, wishing the patient would go away | Unconscious rejection: shorter sessions, early discharge, missed warning signs |
-| **Aversion** | Avoiding the patient, forgetting to call | Withdrawal confirms the patient's sense of being unwanted |
-| **Rescue fantasy** | "Only I can save her"; extra sessions, constant availability | Unsustainable; when the therapist finally pulls back, the patient feels abandoned |
-| **Helplessness** | Feeling nothing will work | Therapeutic nihilism; no active plan |
-| **Denial of risk** | "She always says that" | Missed escalation |
-| **Fear for oneself** | Defensive practice, documentation over care | Patient feels managed, not met |
+| Irritation, even dislike | Shorter visits, early discharge | She feels rejected, and signs are missed |
+| "Only I can save her" | Calls at all hours | I cannot keep it up. Then she feels dropped |
+| "Nothing will help" | No active plan | Hopelessness is confirmed |
+| "She always says that" | Do not ask again | A real change goes unseen |
+| Fear for myself | Write notes and avoid her | She feels managed, not met |
 
-### What to do
-1. **Name the feeling to yourself** and in supervision.
-2. **Do not act on it**: neither reject nor over-rescue.
-3. **Return to structure**: a full risk assessment, a written safety plan, clear contact arrangements, team involvement.
-4. **Use the feeling as information**: hopelessness in you may reflect the patient's despair.
-5. **Look after yourself**: shared care and supervision protect both clinician and patient.
+What to do: name the feeling to yourself and in supervision. Do not reject, and do not rescue alone. Go back to structure: ask directly about suicide, assess the risk again every time, make a safety plan, involve the team, and agree on who is called when. Your hopelessness may also tell you how hopeless she feels.
 
 :::safety Risk comes first
-Countertransference awareness supports, and never replaces, a structured suicide risk assessment and safety plan. In India, Tele-MANAS (14416) is a free helpline for people in crisis.
+Knowing your feelings never replaces a full suicide risk assessment and a safety plan. If there is immediate danger, the person is not left alone and emergency help is called: 112 in India. Tele-MANAS on 14416 is a free helpline, day and night.
 :::
 :::
 
 :::qa How do different schools understand "resistance", and what does each recommend you do about it? [beginner]
-### Short answer
-All schools notice that clients sometimes work against change. Psychodynamic therapy sees **resistance** as defences showing up in the room, to be understood. CBT sees **obstacles** to be problem-solved. Motivational interviewing sees **sustain talk and discord** that the therapist can increase or decrease by their style.
+All schools meet clients who seem to work against change. They explain it in different ways, so they do different things.
 
-### Comparison
-| School | What it is called | What it is thought to be | What you do |
-|---|---|---|---|
-| Psychodynamic | Resistance | The defences protecting against painful feelings, now appearing in therapy | Notice it, explore its meaning, interpret the defence before the content |
-| CBT | Non-adherence, obstacles, therapy-interfering beliefs | Practical barriers, low motivation, or beliefs ("If I try and fail, I'm worthless") | Problem-solve, identify the belief, adjust tasks |
-| Motivational interviewing | Sustain talk (arguments for not changing) and discord (friction in the relationship) | A normal part of ambivalence, made worse by pushing | Roll with it: reflect, affirm autonomy, avoid arguing |
-| Person-centred | Incongruence | A threat to the self-concept | Offer empathy and acceptance; reduce threat |
+{rows}
+| School | What it sees | What you do |
+|---|---|---|
+| Psychodynamic | Defences at work in the room | Be curious, name the defence first |
+| CBT | Obstacles, or a belief such as "if I try and fail, I am worthless" | Solve the obstacle, test the belief, make the task smaller |
+| Motivational interviewing | Reasons for staying the same, or friction between us | Do not argue, reflect, respect the choice |
+| Person-centred | A threat to the picture of myself | Offer empathy and acceptance |
 
-### Where they agree
-- Pushing harder **increases** resistance in every model.
-- The therapist's behaviour is part of the picture, not just the client's.
-- Resistance carries **information** about what is difficult.
+Sameer "forgets" his thought record every week. Is the form too long? Is he in two minds about change? Or does homework feel like his father's orders, so that forgetting is a quiet rebellion? All three may be true.
 
-### A worked example
-Sameer keeps "forgetting" his thought records.
-- **CBT**: is the task too long? Does he believe writing makes worry worse?
-- **MI**: is he ambivalent about change? Reflect: "Part of you wonders if any of this will help."
-- **Psychodynamic**: does the homework feel like his father's demands, so forgetting is a quiet rebellion?
-
-All three can be true. An integrative clinician holds them together.
+The schools agree on this: pushing harder makes it worse, and the therapist is part of the picture. Sometimes a client does not follow the plan because the plan is wrong.
 :::
 
 :::qa What makes an interpretation good? Show the move from clarification to interpretation with one case. [beginner]
-### Short answer
-A good interpretation is **timely**, **close to the patient's experience**, **tentative**, addresses the **defence before the content**, and is **supported by evidence** from the session. Its value is judged by what the patient does with it.
+A good interpretation comes when the person has almost seen it herself. It stays close to her words. It is a guess ("I wonder if"). It names the defence before the feeling behind it, and it rests on what was said and seen.
 
-### Five qualities
-1. **Timing**: offered when the patient is nearly aware of it, not years ahead.
-2. **Near experience**: in the patient's words, linked to a current feeling.
-3. **Tentative**: "I wonder if..." invites thought; certainty invites compliance or argument.
-4. **Surface before depth**: defence and anxiety first, hidden feeling later.
-5. **Evidence-based**: built from what has been said and seen, often more than once.
+Ms Pillai, 42, speaks of her mother's death with a bright smile and moves on to her son's exams.
 
-### One case, four moves
-Ms Pillai, 42, describes her mother's death last year with a bright smile and quickly moves to her son's exams.
+{rows}
+| Step | What you might say |
+|---|---|
+| **Clarification** | "You said things have been 'fine'. Can you tell me more about 'fine'?" |
+| **Confrontation** | "You smile when you speak of her death, and then we are with your son." |
+| **Interpretation of the defence** | "Perhaps smiling keeps the sadness at a safe distance." |
+| **Interpretation of the feeling**, later | "Maybe you fear that you would fall apart, as your father did when his mother died." |
 
-| Move | What the therapist says | Purpose |
-|---|---|---|
-| **Clarification** | "You said things have been 'fine' since your mother died. Can you tell me more about 'fine'?" | Sharpen what she means |
-| **Confrontation** | "I notice you smile when you talk about her death, and move quickly to your son." | Point to the defence she has not noticed |
-| **Interpretation of the defence** | "Perhaps smiling and moving on keeps the sadness at a safe distance." | Link the defence to the anxiety |
-| **Interpretation of the content** (later) | "Maybe if you let yourself feel how much you miss her, you fear you'd fall apart, the way you saw your father fall apart when his mother died." | Link to the hidden feeling and the past |
-
-### How to judge it
-- A good interpretation often brings **new material**: a memory, a feeling, a change in tone.
-- Mere agreement ("Yes, that's right") or a flat denial tells you less. Watch what happens next.
+How do you know that it was good? Not from "Yes, doctor". A good one brings something **new**: a memory, a tear, a change of voice, or "No, it isn't that, it's more that..." A flat no does not prove you right either. You may simply be wrong.
 :::
 
 :::qa Why was Bowlby sidelined by psychoanalysis for decades, and how were attachment and psychoanalysis later brought back together? [beginner]
-### Short answer
-Bowlby emphasised **real events** (separation, loss, actual care) and drew on **ethology and systems theory**, while mainstream analysts emphasised **inner phantasy** and drives. Reconciliation came through research on **mentalising**, **adult attachment narratives** and **relational** psychoanalysis.
+**In short:** he cared about **what really happened** to children. Most analysts of his time cared about what children **imagined**.
 
-### The quarrel
-| Issue | Mainstream analysis (especially Kleinian) | Bowlby |
+| | Many analysts then | Bowlby |
 |---|---|---|
-| What shapes the child | Unconscious phantasy, largely from within | Actual experiences with caregivers |
-| Why the child bonds | Satisfaction of drives (feeding) | A built-in system for proximity and protection |
-| Evidence | Clinical reconstruction from adult and child analysis | Direct observation, animal studies, systematic research |
-| Grief in children | Seen through phantasy and ambivalence | A real response to real loss: protest, despair, detachment |
+| What shapes a child | Inner phantasy | Real care, real separations |
+| Why it bonds | Because it is fed | A built-in need for protection |
+| Evidence | What patients said in analysis | Watching children, studies of animals |
 
-### How they came back together
-1. **The Adult Attachment Interview** showed that what matters is how the past is **represented and told**, a deeply psychoanalytic idea.
-2. **Fonagy and colleagues** linked attachment to **reflective function**, joining Bowlby's research with analytic ideas about the mind.
-3. **Relational and intersubjective** analysts emphasised real relationships, closer to Bowlby's view.
-4. **Infant research** (for example on mother-infant interaction) supported both: real care matters, and so does how the infant experiences and represents it.
+He also used ideas from biology and from systems theory, which seemed cold to his colleagues.
 
-### The lesson for exams
-Attachment theory is both a **child** of psychoanalysis and a **critic** of it. Today most psychodynamic clinicians use attachment ideas routinely.
+Three things brought the two together again. The **Adult Attachment Interview** showed that the way we hold the past in mind matters, not only the facts. Analysts would have said so all along. **Fonagy and his colleagues** joined attachment with mentalising, and made a treatment from it. And **relational** analysts began to take real relationships as seriously as inner ones.
+
+So attachment theory is a child of psychoanalysis, and also one of its critics.
 :::
 
 :::qa Defences in daily life: identify the defence and its level in each scenario. [beginner]
-### How to approach it
-For each scene, ask: **What feeling is being kept away? How? How much is reality bent?** Then place it on the seven-level ladder.
+Ask three things of each scene. Which feeling is kept away? How? And how far is reality bent?
 
-### Six scenarios
-| Scenario | Defence | Level | Reasoning |
-|---|---|---|---|
-| A student in Chandigarh, furious with her professor, goes home and snaps at her younger brother | Displacement | Mental inhibition | The anger is real but redirected to a safer target |
-| A man diagnosed with diabetes keeps eating sweets, saying "My sugar is fine, the lab made a mistake" | Denial | Disavowal | A painful fact is refused |
-| A doctor who lost a patient writes a detailed article on the drug interaction that caused it, without mentioning how she felt | Intellectualisation | Mental inhibition | Feeling is replaced by thinking |
-| A man who envies his successful cousin keeps calling him "a lucky fool" | Devaluation | Minor image-distorting | Self-esteem protected by shrinking the other |
-| A grieving father starts a road-safety campaign after his son's accident | Sublimation (with altruism) | High adaptive | The pain is channelled into something valuable |
-| A woman jokes about her nervousness before her wedding and tells friends how scared she is | Humour | High adaptive | Feeling is felt and shared, made bearable |
+{rows}
+| Scene | Defence and level |
+|---|---|
+| Angry with her professor, a student snaps at her little brother | **Displacement**, mental inhibitions |
+| "My sugar is fine, the laboratory made a mistake" | **Denial**, disavowal |
+| A doctor who lost a patient writes only about the drug interaction | **Intellectualisation**, mental inhibitions |
+| He envies his cousin, and calls him "a lucky fool" | **Devaluation**, minor image-distorting |
+| A grieving father starts a road safety campaign | **Sublimation** with altruism, high adaptive |
+| A bride jokes about her nerves, and tells friends how scared she is | **Humour**, high adaptive |
 
-### Two exam traps
-1. **Sublimation versus displacement**: both redirect, but sublimation turns the impulse into something **socially valued**; displacement simply moves it to another target.
-2. **Suppression versus repression**: suppression is conscious and high adaptive; repression is unconscious.
+Two pairs are easily mixed up. **Sublimation and displacement** both move a feeling elsewhere. Sublimation turns it into something of value to others. Displacement only finds an easier target. **Suppression and repression** differ in awareness: the first is decided, the second is not.
+
+One scene is not enough to judge a person. Look for what she does most of the time.
 :::
 
 :::qa How does Kernberg's structural interview work, and what does it assess? [beginner]
-### Short answer
-The **structural interview** combines a psychiatric interview with psychodynamic techniques (clarification, confrontation and, sometimes, interpretation) to assess **personality organisation**: identity, defences and reality testing. It moves in circles, returning to areas of difficulty and gently testing how the patient responds under mild stress.
+It is a psychiatric interview that also uses clarification, gentle confrontation and sometimes interpretation. It asks how the **personality is built**: is identity steady, which defences are used, and is reality testing intact?
 
-### What it assesses
-| Area | What the interviewer looks for |
-|---|---|
-| **Identity** | Can the patient describe themselves and important others in a rich, consistent, three-dimensional way? |
-| **Defences** | Splitting, denial, primitive idealisation and devaluation, versus repression and higher defences |
-| **Reality testing** | Can the patient see their behaviour from the interviewer's point of view when it is pointed out? |
-| Also | Quality of object relations, aggression, moral values (superego) |
+1. Begin with the problem, and why the person has come now.
+2. Ask, "Describe yourself, so that I get a real sense of you." Then ask the same about someone important.
+3. **Clarify** what is vague.
+4. **Point out** what does not fit: "He is perfect, and he humiliates you before guests. How do these go together?"
+5. **Watch** what happens.
 
-### Step by step
-1. **Start with the presenting problem**: symptoms, why now.
-2. **Ask for self-description**: "Describe yourself so that I can get a real sense of you." Then the same for an important other.
-3. **Clarify** vague or contradictory answers.
-4. **Confront** contradictions gently: "You said your husband is perfect, and also that he humiliates you in front of guests. How do these fit together?"
-5. **Observe the response**:
-   - **Neurotic**: can reflect, integrates the two pictures.
-   - **Borderline**: becomes confused, angry or switches to the opposite extreme; but can still see reality when calmer.
-   - **Psychotic**: loses touch with shared reality under the confrontation.
-6. **Test reality** gently by noting odd behaviour in the interview and seeing if the patient can understand the interviewer's view of it.
+At the **neurotic** level she thinks about it and can join the two pictures. At the **borderline** level she may become confused or angry, or jump to the opposite picture, and she can still see your point when she is calmer. At the **psychotic** level contact with shared reality slips.
 
-### Where it is used
-In selecting treatment (supportive, expressive or a structured model such as TFP), and in research through the structured version (STIPO).
+The interview moves in circles. It returns to the difficult points, and never pushes a person who is falling apart. The result helps in choosing between supportive, expressive and structured treatment. For research there is a version that can be scored.
 :::
 
 ## 5.3 Q&A bank · Advanced [core][advanced]
-These questions are at postgraduate, RCI and doctoral level. They ask you to evaluate, integrate and design, using everything in Parts I to III.
+These questions ask you to judge, combine and design. State a position, give the best argument against it, and conclude.
 `;

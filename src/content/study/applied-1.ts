@@ -3,56 +3,32 @@ export const part1 = String.raw`
 # Part I · Starting: psychology at work in the world
 
 ## 1.1 Applied psychology: the map of fields [core][starting]
-**Applied psychology** uses psychological theory, research and methods to solve practical problems: helping a diabetic patient take insulin, choosing the right army officer, reducing caste prejudice in a hostel, designing a safer road, coaching a cricketer under pressure. Most of the fields in this module began when a practical need met a body of basic research.
+A nurse in Bhopal cannot get her patients to take their insulin. A bank wants to choose its officers fairly. A cricketer drops easy catches in finals. Each of them needs psychology, and none of them has a mental illness.
 
-### How applied fields are born
-| Field | A practical need | The basic science it drew on |
+[[Applied psychology = using psychological theory, research and methods to solve practical problems]] is what we call this work. You already know much of what it uses: learning, memory, motivation, groups. Here you see it at work.
+
+### A need comes first
+No field began with a plan. Someone had a problem, and there was research that could help.
+
+| Field | The problem | What it used |
 |---|---|---|
-| **Industrial-organisational** | Selecting soldiers and workers (1917) | Intelligence testing, learning |
-| **Health** | Rising chronic illness and lifestyle disease | Learning, social cognition, stress research |
-| **Forensic** | Unreliable eyewitnesses and confessions | Memory, perception, social influence |
-| **Environmental** | Crowded cities, pollution, disasters | Perception, stress, social psychology |
-| **Sports** | Performance under pressure | Arousal, motivation, attention |
-| **Positive** | A field focused only on illness | Wellbeing, motivation, personality |
-| **Community** | Too few clinicians, too much need | Ecology, social support, prevention |
-| **Cyberpsychology** | Life moving online | Social, developmental, cognitive psychology |
+| **Work and organisations** | Choosing soldiers and workers | Tests, learning |
+| **Health** | Long illnesses that come from habits | Learning, beliefs, stress |
+| **Law (forensic)** | Witnesses who are sure, and wrong | Memory, social pressure |
+| **Community** | Far too few helpers | Support, prevention |
 
-### The scientist-practitioner idea
-At the **Boulder conference** (1949) in the United States, psychologists agreed that clinical psychologists should be trained as **scientist-practitioners**: able to do research and apply it. The **Vail conference** (1973) accepted a **practitioner-scholar** model, which led to the **PsyD** degree. The same tension runs through every applied field: practice should be **evidence-based**, and research should answer questions practitioners actually face.
+One date to remember: in 1917, during the First World War, the US Army tested more than a million men with the **Army Alpha** and **Army Beta** tests. It was the first time that tests were used on a large scale to choose people.
 
-:::widget flow
-{"title": "The scientist-practitioner loop", "layout": "cycle", "nodes": [{"id": "p", "label": "Practice raises a question", "detail": "A clinic notices that many clients drop out after the first session."}, {"id": "e", "label": "Check the evidence", "detail": "What does research say about dropout and how to reduce it?"}, {"id": "r", "label": "Study it locally", "detail": "Track dropout before and after adding a short call the day before the second session."}, {"id": "c", "label": "Change practice", "detail": "If the call helps, make it routine, and keep measuring."}], "edgeLabels": {"p>e": "ask", "e>r": "test", "r>c": "apply", "c>p": "new questions"}, "caption": "Boulder asked clinicians to be both scientists and practitioners. Vail later accepted practice-focused training as well."}
-:::
+### The younger fields
+| Field | The problem | What it used |
+|---|---|---|
+| **Environment** | Crowded cities, dirty air, disasters | Perception, stress |
+| **Sport** | Doing one's best under pressure | Arousal, attention |
+| **Positive psychology** | A science that knew only illness | Wellbeing, strengths |
+| **Cyberpsychology** | Life moving online | Social and child psychology |
 
-### Applied psychology in Indian programmes
-Indian MA and MSc programmes teach these areas as core papers or **electives**. A quick map from the syllabi:
-| University | Applied papers you will meet |
-|---|---|
-| **Delhi (Applied Psychology, South Campus)** | Community mental health, applied social psychology, criminal psychology, neuropsychological rehabilitation, psychophysiology and biofeedback |
-| **Delhi (Psychology)** | Behavioural medicine, community mental health, Indian and Buddhist psychology, self and emotions |
-| **IGNOU MAPC** | Specialisations in clinical, counselling, and industrial-organisational psychology; applied positive psychology |
-| **Calcutta** | Positive psychology, socio-cultural psychology, forensic topics in the clinical track |
-| **Mumbai** | Positive psychology, organisational behaviour, counselling, community psychology |
-| **Jamia Millia Islamia** | Organisational behaviour, leadership, media and society, trauma, political and peace psychology |
-| **Central University of Punjab** | Health psychology as a core paper |
-
-The "Emerging Areas" unit of postgraduate psychology syllabi lists: **gender, poverty, disability and migration** (bias, stigma, abuse, violence); **peace psychology and conflict resolution**; **wellbeing, character strengths, resilience and post-traumatic growth**; **health behaviour, lifestyle, chronic disease and psychoneuroimmunology**; and **digital learning, online behaviour and parental mediation of digital use**. All are covered in this module.
-
-:::widget sort
-{
-  "prompt": "Which applied field does each job belong to?",
-  "buckets": ["Health", "Organisational", "Forensic", "Community"],
-  "items": [
-    { "text": "Helping a cancer patient in Mumbai cope with chemotherapy side effects", "bucket": 0 },
-    { "text": "Designing a fair interview process for a bank's probationary officers", "bucket": 1 },
-    { "text": "Assessing whether an accused man could understand the nature of his act", "bucket": 2 },
-    { "text": "Training village volunteers in Mehsana to support people in distress", "bucket": 3 },
-    { "text": "Running a smoking-cessation programme in a hospital", "bucket": 0 },
-    { "text": "Testing whether a police lineup procedure leads to fewer false identifications", "bucket": 2 }
-  ]
-}
-:::
-
+### The family tree
+Five branches hold nearly all the fields. Tap each to see who sits on it.
 
 :::widget flow
 {
@@ -70,13 +46,66 @@ The "Emerging Areas" unit of postgraduate psychology syllabi lists: **gender, po
 }
 :::
 
-### Who can practise what in India
-- **Clinical psychologists** must be registered with the **Rehabilitation Council of India (RCI)**; this is required under the RCI Act 1992 and recognised by the Mental Healthcare Act 2017.
-- **Counselling, organisational, school, sports and forensic psychologists** are not separately licensed in India at present. They typically hold an MA or MSc, often with a specialisation or diploma, and follow professional codes (for example the Indian Association of Clinical Psychologists, the National Academy of Psychology, or employer and court rules).
-- Applied work still needs **competence, consent, confidentiality and honesty about limits**, whatever the legal position.
+### Which field does the job belong to?
+Look at the problem to be solved, not at the building where the person works.
 
-:::clinician
-The applied fields are not just "clinical psychology elsewhere". Each has distinct ethical problems: dual roles in forensic work (the evaluator is not the client's therapist, and the court, not the person assessed, is often the client); the organisational psychologist's duty to both employer and employee; confidentiality limits in sport (team selection) and the military; and consent in community programmes where individual and collective interests differ. Exams frequently ask for a definition, a brief history, scope, methods and an Indian example for each field; the tables in this section give a fast scaffold. For dated details of the M.Phil to M.A./M.Sc. Clinical Psychology transition, see the ethics and law module.
+:::widget sort
+{
+  "prompt": "Which applied field does each job belong to?",
+  "buckets": ["Health", "Organisational", "Forensic", "Community"],
+  "items": [
+    { "text": "Helping a cancer patient in Mumbai cope with chemotherapy side effects", "bucket": 0 },
+    { "text": "Designing a fair interview process for a bank's probationary officers", "bucket": 1 },
+    { "text": "Assessing whether an accused man could understand the nature of his act", "bucket": 2 },
+    { "text": "Training village volunteers in Mehsana to support people in distress", "bucket": 3 },
+    { "text": "Running a smoking-cessation programme in a hospital", "bucket": 0 },
+    { "text": "Testing whether a police lineup procedure leads to fewer false identifications", "bucket": 2 }
+  ]
+}
+:::
+
+### Scientist, practitioner, or both?
+Should a psychologist do research or see people? At a meeting in **Boulder** in 1949, American psychologists answered: both. This is the [[scientist-practitioner = a psychologist trained both to do research and to use it with people]] model.
+
+In 1973, a meeting in **Vail** accepted a second way: training mainly for practice, with research to read and use. It is the **practitioner-scholar** model, and the **PsyD** degree grew from it.
+
+You can be both in a small clinic too. Follow the loop.
+
+:::widget flow
+{"title": "The scientist-practitioner loop", "layout": "cycle", "nodes": [{"id": "p", "label": "Practice raises a question", "detail": "A clinic notices that many clients drop out after the first session."}, {"id": "e", "label": "Check the evidence", "detail": "What does research say about dropout and how to reduce it?"}, {"id": "r", "label": "Study it locally", "detail": "Track dropout before and after adding a short call the day before the second session."}, {"id": "c", "label": "Change practice", "detail": "If the call helps, make it routine, and keep measuring."}], "edgeLabels": {"p>e": "ask", "e>r": "test", "r>c": "apply", "c>p": "new questions"}, "caption": "Boulder asked clinicians to be both scientists and practitioners. Vail later accepted practice-focused training as well."}
+:::
+
+This is what [[evidence-based = guided by the best research, by experience and by what the person wants]] practice means in daily life.
+
+### Who may practise what in India
+:::safety Know what you are allowed to call yourself
+- **Clinical psychologists** must be registered with the **Rehabilitation Council of India**, the RCI. The RCI Act of 1992 says so, and the Mental Healthcare Act of 2017 builds on it.
+- **Other psychologists**, such as counselling, school, sports and organisational psychologists, had no licence of their own for a long time. A law of 2021 on allied and healthcare professions now covers part of this work. Its registers are still being built.
+- A student or an intern works **under supervision** and says so.
+:::
+
+Whatever the title, four things always hold: do only what you are trained for, ask for consent, protect what you are told, and say honestly what you do not know. [[Who may do what -> ethics-law/2.6]] has the details.
+
+### Who is my client?
+In a therapy room this is clear. In applied work it often is not. A court asks for a report on a man: the court is the client, not the man. A company pays you to talk with a worker. A coach wants to know why his player cries.
+
+So ask three questions before you begin, and tell the person the answers. Who asked for this? Who will read it? What stays between us?
+
+### Where these topics meet you
+University papers often have a unit called “Emerging Areas”. It has five clusters, and all of them are in this topic:
+1. Gender, poverty, disability and migration.
+2. Peace and the resolution of conflict.
+3. Wellbeing, strengths, resilience and growth after trauma.
+4. Health behaviour, long illness, and the link between mind and immune system.
+5. Digital learning, online behaviour, and how parents guide it (**parental mediation**).
+
+:::deeper Which Indian universities teach what?
+Courses change, so check the present syllabus. In recent years:
+- **Delhi**: community mental health, behavioural medicine, criminal psychology, rehabilitation, biofeedback
+- **IGNOU**: clinical, counselling and organisational streams, applied positive psychology
+- **Calcutta** and **Mumbai**: positive psychology, organisations, counselling, forensic or community topics
+- **Jamia Millia Islamia**: organisations, media, trauma, political and peace psychology
+- **Central University of Punjab**: health psychology as a core paper
 :::
 
 :::recall
@@ -93,33 +122,37 @@ Q: The PsyD degree grew out of which model of training?
 - *Practitioner-scholar (Vail)
 - Medical model
 - Apprenticeship model
-> Vail (1973) endorsed practitioner-focused training.
+> The PsyD grew from Vail's practitioner-scholar model. The scientist-practitioner model of Boulder goes with the research degree. The medical model is a view of illness. The apprenticeship model means learning by working beside a master.
 
 Q: The first large-scale use of psychological tests for selection was:
 - The Hawthorne studies
 - The Boulder conference
 - The Binet-Simon scale in schools
 - *Army Alpha and Beta tests in 1917
-> Mass military testing in World War I launched applied testing.
+> The Army Alpha and Beta tests of 1917 were given to more than a million men. The Hawthorne studies looked at output in a factory. The Boulder conference was about training. The Binet-Simon scale in schools came earlier, but it was used child by child.
 :::
 
 ## 1.2 Health psychology: why health is behaviour [core][starting]
-**Health psychology** studies how psychological, behavioural and social factors affect health and illness, and uses that knowledge to **promote health, prevent illness, improve care and inform policy**.
+A tablet works only if it is swallowed. A test finds a cancer only if the woman comes. Between medicine and health stands behaviour, and that is where this field begins.
 
-### The biopsychosocial model
-In 1977 the psychiatrist **George Engel** argued that the **biomedical model** (disease is only a fault in the body) cannot explain why two people with the same disease fare so differently. His **biopsychosocial model** says health and illness come from the interaction of:
-- **Biological** factors: genes, infections, injuries, physiology.
-- **Psychological** factors: beliefs, emotions, coping, behaviour.
-- **Social** factors: family, poverty, culture, health services, stigma.
+[[Health psychology = the study of how thoughts, behaviour and social life affect health and illness]] has four aims: help people stay healthy, prevent illness, make care better, and advise those who make the rules.
+
+### One illness, two stories
+:::example The same diagnosis, two stories
+Two men aged 50 are diagnosed with type 2 diabetes in Ahmedabad. Rakesh believes it is his fate, has no one to cook healthy food, works night shifts and skips follow-ups. Imran's wife joins him at the clinic, he believes small changes help, walks every evening and checks his sugar. Same disease, very different outcomes, explained by psychological and social factors.
+:::
+
+For a long time doctors looked only at the body. This is the **biomedical model**: disease is a fault in the machine. It works well for a broken bone. It cannot explain Rakesh and Imran.
+
+### Engel's wider view
+In 1977 the psychiatrist George Engel proposed the [[biopsychosocial model = the view that health and illness come from body, mind and social life together]]. Compare the two.
 
 :::widget compare
 {"title": "Biomedical or biopsychosocial?", "a": {"label": "Biomedical model", "points": ["Disease is a fault in the body", "Mind and body are separate", "The doctor treats the organ", "Cannot explain why two people with the same disease fare differently"], "summary": "Powerful for infections and fractures, weak for chronic illness, pain and recovery."}, "b": {"label": "Biopsychosocial model", "points": ["Biology, psychology and social life all matter", "They interact over time", "The clinician treats the person in context", "Explains differences in coping, adherence and outcome"], "summary": "Engel's model is the basis of health psychology: beliefs, stress, support and poverty change how illness goes."}}
 :::
 
-:::example The same diagnosis, two stories
-Two men aged 50 are diagnosed with type 2 diabetes in Ahmedabad. Rakesh believes it is his fate, has no one to cook healthy food, works night shifts and skips follow-ups. Imran's wife joins him at the clinic, he believes small changes help, walks every evening and checks his sugar. Same disease, very different outcomes, explained by psychological and social factors.
-:::
-
+### The three rings
+Tap each ring and think of Rakesh.
 
 :::widget layers
 {
@@ -134,20 +167,24 @@ Two men aged 50 are diagnosed with type 2 diabetes in Ahmedabad. Rakesh believes
 }
 :::
 
-### Why behaviour matters so much in India
-Most deaths in India are now from **non-communicable diseases** (heart disease, stroke, diabetes, chronic lung disease, cancers), about six in every ten. These are driven heavily by behaviour: **tobacco** (used by more than one in four Indian adults in the second Global Adult Tobacco Survey, 2016 to 2017), diet, physical inactivity, alcohol and stress. The ICMR-INDIAB study (2023) estimated more than **10 crore (100 million)** people with diabetes in India. Changing behaviour is therefore central to Indian health.
+The rings push each other. Night shifts (social) bring poor sleep (biological), tiredness brings hopelessness (psychological), and so he skips the visit.
 
-### Models of health behaviour
-**1. The Health Belief Model (HBM).** Developed in the 1950s by social psychologists in the US Public Health Service (Hochbaum, Rosenstock, Kegels) to explain why few people came for free tuberculosis screening. A person acts to protect health when they believe:
-| Belief | Question | Example: getting a mammogram |
-|---|---|---|
-| **Perceived susceptibility** | Could this happen to me? | "Women my age do get breast cancer" |
-| **Perceived severity** | How bad would it be? | "It could kill me" |
-| **Perceived benefits** | Will acting help? | "Early detection saves lives" |
-| **Perceived barriers** | What stops me? | "It's expensive, far away, embarrassing" |
-| **Cues to action** | What prompts me? | A friend's diagnosis, an SMS reminder |
-| **Self-efficacy** (added 1988) | Can I do it? | "I can arrange a day off and go" |
+### Why this matters so much in India
+About 6 in 10 deaths in India now come from [[non-communicable diseases = illnesses that do not pass from person to person, such as heart disease, stroke, diabetes and cancer]]. Habits feed them: tobacco, food, sitting, alcohol, stress.
 
+Two numbers show the size of it. More than 1 in 4 adults used tobacco when it was last counted nationally, in 2016 to 2017. And a large study published in 2023 estimated more than **10 crore** people with diabetes. No hospital can cure this alone.
+
+### Model 1: the Health Belief Model
+In the 1950s the US health service offered free tests for tuberculosis, and few people came. Psychologists asked why. Their answer became the **Health Belief Model**. A person acts when these beliefs line up:
+
+- **Perceived susceptibility**: could it happen to me?
+- **Perceived severity**: how bad would it be?
+- **Perceived benefits**: would acting help?
+- **Perceived barriers**: what stands in the way?
+- **Cues to action**: what gives me the push today?
+- **Self-efficacy**, added later: can I do it?
+
+Try it on yourself. When did you last see a dentist, and which of the six kept you away?
 
 :::widget flow
 {
@@ -164,11 +201,25 @@ Most deaths in India are now from **non-communicable diseases** (heart disease, 
 }
 :::
 
-**2. The Theory of Planned Behaviour (TPB)** (Icek Ajzen, 1985 and 1991). **Intention** is the closest predictor of behaviour, and intention depends on:
-- **Attitude** towards the behaviour (good or bad, pleasant or not),
-- **Subjective norm** (what important others think I should do),
-- **Perceived behavioural control** (how easy or hard I think it is), which also predicts behaviour directly.
+### Use it in a village
+Women do not come back for the second visit. Which belief is the weak one?
 
+:::widget decide
+{
+  "scene": "A primary health centre in rural Rajasthan finds that few women return for their second cervical cancer screening visit, though the test is free. Interviews show women fear the result, need their husband's permission and must give up a day's wages.",
+  "ask": "Using the Health Belief Model, which change is most likely to raise attendance?",
+  "choices": [
+    { "label": "Put up posters about how serious cervical cancer is", "verdict": "ok", "outcome": "Fear rises a little, but attendance barely changes.", "why": "Severity is already understood; the main problem is barriers." },
+    { "label": "Reduce barriers: hold screening camps in the village on market day, involve husbands and ASHAs, and offer same-day results with clear next steps", "verdict": "best", "outcome": "Return visits rise sharply.", "why": "Perceived barriers are often the strongest HBM predictor, and the cue to action through ASHAs helps." },
+    { "label": "Fine women who miss appointments", "verdict": "harm", "outcome": "Trust collapses and women stop coming at all.", "why": "Punishment adds barriers and damages the relationship with the health system." }
+  ]
+}
+:::
+
+Posters that frighten are the usual answer, and mostly the wrong one. Across many studies **barriers** and **benefits** count most.
+
+### Model 2: the Theory of Planned Behaviour
+Icek Ajzen started closer to the act. What you do depends first on what you **intend**. And what you intend depends on three things.
 
 :::widget flow
 {
@@ -185,15 +236,17 @@ Most deaths in India are now from **non-communicable diseases** (heart disease, 
 }
 :::
 
-**3. The Transtheoretical Model (TTM, stages of change)** (Prochaska and DiClemente in 1983; from smokers who quit). People move through stages:
-1. **Precontemplation**: not thinking of change ("I don't have a problem").
-2. **Contemplation**: thinking about it, ambivalent ("Maybe I should cut down").
-3. **Preparation**: planning soon ("I'll quit after Diwali; I've bought nicotine gum").
-4. **Action**: actively changing.
-5. **Maintenance**: keeping it up and preventing relapse.
+- **Attitude**: is it good or pleasant for me?
+- **Subjective norm**: what do people who matter to me think?
+- **Perceived behavioural control**: how easy is it? This one also works on behaviour directly.
 
-Relapse is expected and people often cycle through stages several times. Interventions should be **matched to the stage**: information and consciousness-raising for precontemplators, decisional balance (pros and cons) for contemplators, plans and skills for those preparing and acting.
+### “I meant to”
+We all know the gap between plan and act. It is called the [[intention-behaviour gap = the distance between what people plan to do and what they really do]]. Even a clear change of intention changes behaviour only a little.
 
+What helps is a plan with a time and a place: “**If** it is 7 in the evening, **then** I put on my shoes and walk to the temple and back.” Write such a sentence with your patient, in the patient's own words. These plans are called **implementation intentions**.
+
+### Model 3: stages of change
+James Prochaska and Carlo DiClemente studied people who had stopped smoking. They saw a path with five steps. The full name is the **transtheoretical model**.
 
 :::widget flow
 {
@@ -211,6 +264,17 @@ Relapse is expected and people often cycle through stages several times. Interve
 }
 :::
 
+1. **Precontemplation**: “I have no problem.”
+2. **Contemplation**: “Maybe I should.” Part of me wants to, part of me does not.
+3. **Preparation**: “After Diwali. I have thrown away my lighter.”
+4. **Action**: doing it now.
+5. **Maintenance**: keeping it up.
+
+[[Relapse = going back to the old behaviour after a change]] is common. It is part of the path, not the end of it.
+
+### Which stage is it?
+Give help that fits the stage. A diet chart is useless to someone who sees no problem.
+
 :::widget sort
 {
   "prompt": "Which stage of change is each person in?",
@@ -226,20 +290,16 @@ Relapse is expected and people often cycle through stages several times. Interve
 }
 :::
 
-:::widget decide
-{
-  "scene": "A primary health centre in rural Rajasthan finds that few women return for their second cervical cancer screening visit, though the test is free. Interviews show women fear the result, need their husband's permission and must give up a day's wages.",
-  "ask": "Using the Health Belief Model, which change is most likely to raise attendance?",
-  "choices": [
-    { "label": "Put up posters about how serious cervical cancer is", "verdict": "ok", "outcome": "Fear rises a little, but attendance barely changes.", "why": "Severity is already understood; the main problem is barriers." },
-    { "label": "Reduce barriers: hold screening camps in the village on market day, involve husbands and ASHAs, and offer same-day results with clear next steps", "verdict": "best", "outcome": "Return visits rise sharply.", "why": "Perceived barriers are often the strongest HBM predictor, and the cue to action through ASHAs helps." },
-    { "label": "Fine women who miss appointments", "verdict": "harm", "outcome": "Trust collapses and women stop coming at all.", "why": "Punishment adds barriers and damages the relationship with the health system." }
-  ]
-}
+For the way to talk with someone who is in two minds, see [[motivational interviewing -> therapies/2.3]].
+
+:::safety Stopping alcohol suddenly can be dangerous
+Someone who drinks heavily every day should not stop from one day to the next alone. Shaking, sweating, fits or confusion need a hospital at once. Send the person to a doctor **before** they stop. More in [[alcohol withdrawal -> substance/2.2]].
 :::
 
-:::clinician
-Meta-analytic evidence: in the HBM, perceived barriers and benefits are the most consistent predictors, susceptibility and severity weaker (2010). TPB explains roughly 39% of variance in intention and 27% in behaviour across studies (2001), but experimental tests show that changing intention by a medium amount produces only a small to medium change in behaviour (2006): the **intention-behaviour gap**. Planning interventions (implementation intentions) help close it. The TTM is popular but criticised for arbitrary stage boundaries and weak evidence that stage-matched interventions outperform unmatched ones (2005). Newer frameworks include the **Health Action Process Approach** (Schwarzer: motivational and volitional phases), and the **COM-B model** and **Behaviour Change Wheel** (Susan Michie and her team, 2011), which identify Capability, Opportunity and Motivation as conditions for Behaviour and map them to intervention functions and a taxonomy of behaviour change techniques. India's tobacco cessation helpline, school health programmes and the national NCD screening programme can all be analysed with COM-B in an exam answer.
+:::deeper How good are the three models?
+- The planned behaviour model explains about 39% of the differences in intention and about 27% in behaviour.
+- The stages are popular, but the borders between them are drawn by hand. Help matched to the stage has not clearly beaten other help.
+- Newer models look at what comes after the intention. **COM-B** is easy to remember: a **b**ehaviour needs **c**apability, **o**pportunity and **m**otivation. Ask which of the three is missing. Someone who cannot, someone who has no chance to, and someone who does not want to need different help.
 :::
 
 :::recall
@@ -253,77 +313,64 @@ Meta-analytic evidence: in the HBM, perceived barriers and benefits are the most
 :::mcq
 Q: In the TPB, which factor predicts behaviour both through intention and directly?
 - *Perceived behavioural control
-- Attitude
+- Attitude towards the behaviour
 - Subjective norm
-- Perceived severity
-> PBC also reflects actual control, so it predicts behaviour directly.
+- Perceived severity of harm
+> Perceived behavioural control works through intention and also directly, because it partly shows how much control there really is. Attitude and subjective norm work only through intention. Perceived severity belongs to the Health Belief Model.
 
 Q: A man says, "I'll start exercising next month; I've bought shoes and joined a gym." His stage is:
 - Contemplation
 - Action
 - *Preparation
 - Maintenance
-> Planning in the near future with steps taken is preparation.
+> He has a date and has taken the first steps: preparation. In contemplation he would still be weighing it up. In action he would already be exercising. Maintenance comes after months of doing it.
 :::
 
 ## 1.3 Positive psychology: what makes life go well [core][starting]
-In 1998, as president of the American Psychological Association, **Martin Seligman** argued that psychology had become mainly a science of **repairing damage** and had neglected **what makes life worth living**. With **Mihaly Csikszentmihalyi** he introduced **positive psychology** in a landmark set of papers in 2000. Its three pillars:
-1. **Positive subjective experiences**: happiness, contentment, hope, flow.
-2. **Positive individual traits**: character strengths, courage, wisdom, resilience.
-3. **Positive institutions**: families, schools, workplaces and communities that help people flourish.
+Health is more than not being ill. In the same way, a good life is more than the absence of misery. For a long time psychology knew a great deal about sadness and little about joy.
 
-### Two kinds of wellbeing
-- **Hedonic wellbeing** (feeling good): **Ed Diener**'s **subjective wellbeing** is high **life satisfaction**, frequent **positive affect** and infrequent **negative affect**. It is often measured with the five-item **Satisfaction With Life Scale**.
-- **Eudaimonic wellbeing** (living well, from Aristotle's eudaimonia): **Carol Ryff**'s six dimensions of **psychological wellbeing**: **self-acceptance, positive relations with others, autonomy, environmental mastery, purpose in life and personal growth**. Self-determination theory's needs (autonomy, competence, relatedness) belong here too.
+### A new question
+In 1998 Martin Seligman became president of the American Psychological Association. He said that psychology had learnt to repair damage and had forgotten to ask what makes life worth living. With Mihaly Csikszentmihalyi he gave the answer a name: [[positive psychology = the scientific study of what makes people, families and communities do well]].
+
+It stands on three pillars:
+1. **Positive experiences**: joy, hope, being absorbed in something.
+2. **Positive traits**: strengths such as courage and kindness.
+3. **Positive institutions**: families, schools and workplaces where people can grow.
+
+It does not say “always be cheerful”. Its critics are heard in [[resilience and its critics -> applied/2.2]].
+
+### Feeling good and living well
+Rukmini, 58, nurses her husband after his stroke. She is often tired, and seldom “happy”. Yet she says, “My life is right.” There are two kinds of wellbeing here.
 
 :::widget compare
 {"title": "Two kinds of wellbeing", "a": {"label": "Hedonic: feeling good", "points": ["High life satisfaction", "Frequent positive feelings", "Few negative feelings", "Measured by questions like 'How satisfied are you with your life?'"], "summary": "Diener's subjective wellbeing: how good your life feels to you."}, "b": {"label": "Eudaimonic: living well", "points": ["Self-acceptance and growth", "Purpose in life", "Autonomy and mastery", "Positive relations with others"], "summary": "Ryff's psychological wellbeing: whether you are living in line with your potential and values. A meaningful life can include hard days."}}
 :::
 
-### PERMA
-In 2011 Seligman described five building blocks of wellbeing, **PERMA**:
-| Letter | Element | Example |
-|---|---|---|
-| **P** | Positive emotion | Joy, gratitude, hope |
-| **E** | Engagement | Absorption and flow in activities |
-| **R** | Relationships | Warm, supportive ties |
-| **M** | Meaning | Belonging to and serving something bigger than yourself |
-| **A** | Accomplishment | Achievement and mastery for their own sake |
+- [[Hedonic = to do with pleasure and feeling good]] wellbeing is **feeling good**.
+- [[Eudaimonic = to do with living well, with meaning and growth]] wellbeing is **living well**. The word comes from Aristotle.
 
-Earlier (2002) he described three routes to happiness: the **pleasant life**, the **engaged life** and the **meaningful life**.
+### How each kind is measured
+**Ed Diener** studied the first kind and called it **subjective wellbeing**. It has three parts: being satisfied with life, often feeling good, and seldom feeling bad. His **Satisfaction With Life Scale** has five questions.
+
+**Carol Ryff** studied the second kind, **psychological wellbeing**. It has six sides:
+- self-acceptance
+- positive relations with others
+- autonomy, deciding for oneself
+- environmental mastery, managing daily life
+- purpose in life
+- personal growth
+
+### PERMA: five building blocks
+In 2011 Seligman put five building blocks together. The first letters make **PERMA**. Which of the five is strongest in your life now?
 
 :::widget layers
 {"title": "PERMA: five building blocks of wellbeing", "shape": "stack", "layers": [{"label": "P: Positive emotion", "detail": "Joy, gratitude, hope. Feeling good in the present."}, {"label": "E: Engagement", "detail": "Absorption and flow in what you are doing."}, {"label": "R: Relationships", "detail": "Warm, supportive ties. Often the strongest single predictor of wellbeing."}, {"label": "M: Meaning", "detail": "Belonging to and serving something bigger than yourself."}, {"label": "A: Accomplishment", "detail": "Achievement and mastery pursued for their own sake."}], "caption": "Each element is pursued for itself and can be measured separately."}
 :::
 
-### Character strengths
-**Christopher Peterson and Martin Seligman** (2004) surveyed philosophical and religious traditions across cultures, including Confucianism, Hinduism and Buddhism, and identified **six virtues** expressed through **24 character strengths**, the **VIA classification** (sometimes called a "manual of the sanities", a positive counterpart to the DSM):
-| Virtue | Strengths |
-|---|---|
-| **Wisdom and knowledge** | Creativity, curiosity, judgement, love of learning, perspective |
-| **Courage** | Bravery, perseverance, honesty, zest |
-| **Humanity** | Love, kindness, social intelligence |
-| **Justice** | Teamwork, fairness, leadership |
-| **Temperance** | Forgiveness, humility, prudence, self-regulation |
-| **Transcendence** | Appreciation of beauty, gratitude, hope, humour, spirituality |
+**Flow** belongs to the E. It is the state in which you are so absorbed that you forget the time. [[Flow and curiosity -> motivation-emotion/2.3]] explains when it comes. An earlier version spoke of three lives: the pleasant, the engaged and the meaningful life.
 
-A person's top few are their **signature strengths**. Using them in new ways each day was one of the interventions that raised happiness in early trials.
-
-:::widget sort
-{
-  "prompt": "Which virtue does each strength belong to in the VIA classification?",
-  "buckets": ["Wisdom", "Courage", "Humanity", "Transcendence"],
-  "items": [
-    { "text": "Curiosity", "bucket": 0 },
-    { "text": "Perseverance", "bucket": 1 },
-    { "text": "Kindness", "bucket": 2 },
-    { "text": "Gratitude", "bucket": 3 },
-    { "text": "Zest", "bucket": 1 },
-    { "text": "Perspective", "bucket": 0 }
-  ]
-}
-:::
-
+### Twenty-four strengths
+A diagnosis manual lists what can go wrong. Christopher Peterson and Seligman wanted a list of what can be right. They read the great traditions, Hindu, Buddhist, Confucian, Greek and others, and found **six virtues** that nearly all of them praise. Under these stand **24 character strengths**. The list is called the **VIA classification**.
 
 :::widget flow
 {
@@ -342,9 +389,26 @@ A person's top few are their **signature strengths**. Using them in new ways eac
 }
 :::
 
-### Broaden and build
-**Barbara Fredrickson**'s **broaden-and-build theory** (1998, 2001) says negative emotions narrow attention to deal with threats, while **positive emotions broaden** our attention and thinking (more creative, more open), and over time this **builds** lasting resources: friendships, skills, resilience.
+### Which virtue is it?
+:::widget sort
+{
+  "prompt": "Which virtue does each strength belong to in the VIA classification?",
+  "buckets": ["Wisdom", "Courage", "Humanity", "Transcendence"],
+  "items": [
+    { "text": "Curiosity", "bucket": 0 },
+    { "text": "Perseverance", "bucket": 1 },
+    { "text": "Kindness", "bucket": 2 },
+    { "text": "Gratitude", "bucket": 3 },
+    { "text": "Zest", "bucket": 1 },
+    { "text": "Perspective", "bucket": 0 }
+  ]
+}
+:::
 
+The strengths that are most “you” are your [[signature strengths = the few strengths that are most typical of a person]]. Ask a patient: “What do people come to you for?” The answer is often the first good thing they have said about themselves in weeks.
+
+### Why joy is useful
+Fear makes the world narrow: you see only the snake. What is joy for? Barbara Fredrickson's **broaden-and-build theory** says that it does the opposite. It opens the mind (broaden). And in this open state we make friends, learn and try things that stay with us (build).
 
 :::widget flow
 {
@@ -360,13 +424,22 @@ A person's top few are their **signature strengths**. Using them in new ways eac
 }
 :::
 
-### Positive interventions
-Short exercises tested in trials include:
-- **Three good things**: each night write three things that went well and why.
-- **Gratitude visit**: write and deliver a letter of thanks to someone you never properly thanked.
-- **Using signature strengths in a new way**.
-- **Best possible self**: write about your life going as well as possible.
+### Small exercises
+Some short exercises have been tested in trials:
+- **Three good things**: each night write down three things that went well, and why.
+- **Gratitude visit**: write a letter to someone you never thanked, and read it to them.
+- **A strength in a new way**: use one of your own each day.
+- **Best possible self**: describe your life as it could go well.
 - **Acts of kindness**.
+
+They raise wellbeing a little. In the better studies the effect is smaller. They are an addition, not a treatment.
+
+:::safety Not instead of treatment
+Do not ask a person with serious depression to “write three good things” and leave it at that. She may feel even more of a failure. Assess mood and [[ask about suicide -> suicide/2.1]] first.
+:::
+
+### Is India unhappy?
+Every year a report ranks countries by how people rate their own lives. Guess where India stood in 2026.
 
 :::widget guess
 {
@@ -376,12 +449,16 @@ Short exercises tested in trials include:
   "unit": "th",
   "answer": [110, 122],
   "reveal": "116th. India moved up two places from 118th in 2025, but remained in the lower part of the table; Finland was first for the ninth year running. The ranking reflects average life evaluations from Gallup surveys, which critics say may not capture Indian ideas of wellbeing such as contentment and family harmony.",
-  "clinician": "The World Happiness Report ranks countries by three-year averages of the Cantril ladder (0 to 10 life evaluation) from the Gallup World Poll, then explains differences with GDP per capita, social support, healthy life expectancy, freedom, generosity and perceived corruption. India's low ranking alongside high GDP growth has prompted debate about sampling, translation of the ladder item and cultural differences in self-evaluation."
+  "clinician": "People place their life on a ladder from 0 to 10, and three years are averaged. Income, support, health, freedom, generosity and corruption help to explain the differences. In India people argue about who was asked, how the question was translated and whether people judge themselves in the same way everywhere."
 }
 :::
 
-:::clinician
-Meta-analyses of positive psychology interventions find small to moderate effects on wellbeing and small effects on depression (2009, 2013, with smaller effects in higher-quality trials, 2019, found effects shrank further after correcting for small-sample bias). Kahneman and Deaton (2010) reported that emotional wellbeing plateaued above an annual income of about 75,000 US dollars; Killingsworth (2021) found no plateau; their adversarial collaboration (2023) concluded that happiness keeps rising with income for most people, with a plateau only among the least happy. Keyes's **two-continua model** shows that mental illness and positive mental health (flourishing versus languishing) are related but distinct dimensions, so absence of illness is not presence of wellbeing. Indian perspectives on wellbeing (Salagame; Dalal and Misra) emphasise **santosha** (contentment), **ananda**, harmony in relationships and duty, and **sukha** as inner peace rather than pleasure, which challenges an exclusively hedonic or achievement-based model.
+In Indian thought the good life has other names: **santosha**, contentment, and **ananda**, a deep joy that needs no reason. Duty and harmony at home count for much. A scale made elsewhere may miss this.
+
+:::deeper Money, happiness and the two scales of health
+**Does money help?** One famous study said: only up to a point. A later one found no such point. Then the two teams worked together. Their answer: for most people happiness goes on rising with income. Only among the least happy does it stop at some level.
+
+**Two scales.** Corey Keyes showed that illness and wellbeing are not two ends of one line. A person may have bipolar disorder that is well treated and be **flourishing**. Another has no diagnosis and is **languishing**, empty and going nowhere.
 :::
 
 :::recall
@@ -399,46 +476,44 @@ Q: Purpose in life and personal growth belong to:
 - Diener's subjective wellbeing
 - The hedonic tradition
 - Broaden-and-build theory
-> They are eudaimonic dimensions.
+> Purpose and growth are two of the six sides of Ryff's psychological wellbeing. Diener's subjective wellbeing is about satisfaction and feelings, and so is the hedonic tradition. Broaden-and-build theory is about what positive emotions do.
 
 Q: In the VIA classification, gratitude and hope fall under the virtue of:
 - Humanity
 - Justice
 - *Transcendence
 - Temperance
-> Transcendence connects us to something larger.
+> Gratitude and hope connect us to something larger: transcendence. Humanity holds love and kindness, justice holds fairness and leadership, and temperance holds forgiveness and self-control.
 :::
 
 ## 1.4 Work and organisations: motivation and leadership at work [core][starting]
-**Industrial-organisational (I/O) psychology** studies people at work: selecting and training them, motivating them, leading them and designing organisations where they can do well.
+Most adults spend more waking hours at work than with their family. Work can give pride, friends and a purpose. It can also make a person ill. When you take a history, one question often opens the door: “What is a normal day at work like?”
 
-### A short history
-- **Hugo Münsterberg** (1913), often called the father of industrial psychology, applied psychology to selecting tram drivers and other workers.
-- **Frederick Taylor**'s **scientific management** (1911) timed tasks and paid by output; productive but often dehumanising.
-- **The Hawthorne studies** (1924 to 1932) at Western Electric's Hawthorne Works near Chicago, interpreted by **Elton Mayo**: changes in lighting and breaks raised output almost whatever the change, which was read as workers responding to **attention and group norms**. This launched the **human relations** movement.
+[[Industrial-organisational psychology = the study of people at work: choosing, training, motivating and leading them]] is the long name of this field.
+
+### From stopwatch to attention
+- **Frederick Taylor** timed every movement of workers and paid by the piece. This was **scientific management**. Output rose, and people felt like parts of a machine.
+- **Hugo Münsterberg** used psychology to choose tram drivers. He is often called the father of industrial psychology.
+- **The Hawthorne studies** began in 1924 in a factory near Chicago. Better light, worse light, more breaks: output went up nearly every time. **Elton Mayo** read it like this: people worked better because someone took an interest in them, and because of their group.
+
+This began the **human relations** movement. Later people went back to the old numbers and found the effect smaller than the legend. The effect of being watched is still called the [[Hawthorne effect = a change in behaviour that comes from knowing that one is being observed]].
 
 :::widget timeline
 {"prompt": "Put these milestones in the psychology of work in order, earliest first.", "events": [{"label": "Taylor's scientific management times tasks and pays by output", "when": "1911"}, {"label": "Münsterberg applies psychology to selecting tram drivers", "when": "1913"}, {"label": "The Hawthorne studies begin, leading to the human relations movement", "when": "1924"}, {"label": "Maslow's hierarchy of needs", "when": "1943"}, {"label": "Herzberg's hygiene factors and motivators", "when": "1959"}, {"label": "Adams' equity theory", "when": "1963"}, {"label": "Hackman and Oldham's job characteristics model", "when": "1976"}], "why": "The field moved from treating workers as parts of a machine, to noticing their social needs, to designing jobs that are meaningful in themselves."}
 :::
 
-### Theories of work motivation
-| Theory | Core idea | Practical lesson |
-|---|---|---|
-| **Maslow** | Needs in a hierarchy | Meet basic needs (pay, safety) before expecting growth |
-| **Herzberg's two-factor theory** (1959) | **Hygiene factors** (pay, policy, supervision, conditions) prevent dissatisfaction; **motivators** (achievement, recognition, the work itself, responsibility, advancement) create satisfaction | Fixing pay stops complaints but does not inspire; enrich the job itself |
-| **McClelland** | Achievement, affiliation, power | Match roles to motives |
-| **Vroom's expectancy theory** | Expectancy × instrumentality × valence | Make effort lead to performance, performance to rewards people value |
-| **Adams' equity theory** (1963) | People compare their input-to-output ratio with others' | Perceived unfairness lowers effort or prompts quitting |
-| **Locke and Latham's goal-setting** | Specific, difficult goals with feedback raise performance | Set clear targets and give feedback |
-| **Hackman and Oldham's job characteristics model** (1976) | Five core job features create meaningfulness, responsibility and knowledge of results | Redesign jobs for variety, identity, significance, autonomy and feedback |
+### What satisfies, and what only stops complaints
+Frederick Herzberg asked workers about good and bad times. He found two separate lists.
 
-:::widget worked
-{"title": "Vroom's expectancy theory with numbers", "steps": [{"q": "Motivation is expectancy times instrumentality times valence. What do the three mean?", "a": "Expectancy: will my effort lead to good performance? Instrumentality: will good performance lead to the reward? Valence: do I value that reward? Each is rated from 0 to 1."}, {"q": "Priya believes extra effort will raise her sales (expectancy 0.8), but bonuses are often not paid (instrumentality 0.5). She values the bonus highly (valence 0.9). Her motivation?", "a": "0.8 times 0.5 times 0.9 gives 0.36."}, {"q": "Arun is sure effort pays and bonuses are always paid (0.9 and 0.9), but he cares little for money (valence 0.2). His motivation?", "a": "0.9 times 0.9 times 0.2 gives about 0.16, lower than Priya's."}, {"q": "What happens if any one term is zero?", "a": "Motivation becomes zero, because the terms multiply. If people believe rewards are never paid, no amount of skill or desire will motivate them."}], "yourTurn": [{"q": "As a manager, which term would you fix first for Priya?", "a": "Instrumentality: make sure bonuses are paid reliably and transparently. That alone raises her score to 0.8 times 0.9 times 0.9, about 0.65."}]}
-:::
+{lists}
+| Hygiene factors | Motivators |
+|---|---|
+| Pay | Achievement |
+| Company rules | Recognition |
+| Supervision | The work itself |
+| Working conditions | Responsibility, advancement |
 
-:::mnemonic Job characteristics: "SITAF"
-**S**kill variety, **I**dentity of the task, **T**ask significance, **A**utonomy, **F**eedback. Autonomy and feedback weigh most in the motivating potential score.
-:::
+Clean water stops you from falling ill, but it does not make you strong. So it is with **hygiene factors**: when they are bad, people complain. When they are good, people are only “not unhappy”. **Motivators** make people want to work.
 
 :::widget sort
 {
@@ -455,6 +530,33 @@ Q: In the VIA classification, gratitude and hope fall under the virtue of:
 }
 :::
 
+### Three questions before we try: Vroom
+Victor Vroom said that a worker silently asks three questions:
+- **Expectancy**: if I try, will I manage it?
+- **Instrumentality**: if I manage it, will I get the reward?
+- **Valence**: do I want this reward?
+
+Motivation is the three **multiplied**. Work through it with numbers.
+
+:::widget worked
+{"title": "Vroom's expectancy theory with numbers", "steps": [{"q": "Motivation is expectancy times instrumentality times valence. What do the three mean?", "a": "Expectancy: will my effort lead to good performance? Instrumentality: will good performance lead to the reward? Valence: do I value that reward? Each is rated from 0 to 1."}, {"q": "Priya believes extra effort will raise her sales (expectancy 0.8), but bonuses are often not paid (instrumentality 0.5). She values the bonus highly (valence 0.9). Her motivation?", "a": "0.8 times 0.5 times 0.9 gives 0.36."}, {"q": "Arun is sure effort pays and bonuses are always paid (0.9 and 0.9), but he cares little for money (valence 0.2). His motivation?", "a": "0.9 times 0.9 times 0.2 gives about 0.16, lower than Priya's."}, {"q": "What happens if any one term is zero?", "a": "Motivation becomes zero, because the terms multiply. If people believe rewards are never paid, no amount of skill or desire will motivate them."}], "yourTurn": [{"q": "As a manager, which term would you fix first for Priya?", "a": "Instrumentality: make sure bonuses are paid reliably and transparently. That alone raises her score to 0.8 times 0.9 times 0.9, about 0.65."}]}
+:::
+
+You know this shape already: wanting multiplied by expecting, as in [[Rotter's formula -> personality-theories/2.5]].
+
+### Fairness and goals
+**Adams' equity theory**: we compare. I look at what I give and what I get, and then at what you give and get. If it is unfair, I feel tension. I work less, ask for more, or leave. Later research adds that people can accept a bad result if the **way** to it was fair and they were treated with respect.
+
+**Locke and Latham's goal-setting**: clear, hard goals with feedback bring more than “do your best”. This is one of the best supported findings about work. Two warnings: a new and difficult task first needs a goal to **learn**. And hard goals can tempt people to cheat.
+
+**Maslow** and **McClelland** are used at work too: needs in an order, and the motives of achievement, belonging and power. [[Social motives -> motivation-emotion/2.2]] has more.
+
+### Building a better job
+Can the job itself motivate? J. Richard Hackman and Greg Oldham named five features.
+
+:::mnemonic Job characteristics: "SITAF"
+**S**kill variety, **I**dentity of the task, **T**ask significance, **A**utonomy, **F**eedback. Autonomy and feedback weigh most in the motivating potential score.
+:::
 
 :::widget flow
 {
@@ -470,16 +572,10 @@ Q: In the VIA classification, gratitude and hope fall under the virtue of:
 }
 :::
 
-### Theories of leadership
-1. **Trait approach** ("great man"): leaders are born with special traits. Research found only modest links (intelligence, extraversion, conscientiousness, emotional stability).
-2. **Behavioural approach**: what leaders do. The **Ohio State studies** found two dimensions: **initiating structure** (task focus) and **consideration** (people focus). The **Michigan studies** found **job-centred** versus **employee-centred** leaders. **Blake and Mouton's Managerial Grid** crossed concern for production and for people (the ideal "team" style is high on both).
-3. **Contingency approach**: the best style depends on the situation.
-   - **Fiedler's contingency model** (1967): task-oriented leaders do best in very favourable or very unfavourable situations; relationship-oriented leaders in moderate ones. Favourability depends on leader-member relations, task structure and position power.
-   - **Hersey and Blanchard's situational leadership**: match style to follower readiness: **telling, selling, participating, delegating**.
-   - **House's path-goal theory**: the leader clears the path to goals by being directive, supportive, participative or achievement-oriented as needed.
-4. **Transformational versus transactional leadership** (James MacGregor Burns in 1978; developed by Bernard Bass). **Transactional** leaders exchange rewards for performance. **Transformational** leaders inspire followers to go beyond self-interest through the **four I's**: **idealised influence, inspirational motivation, intellectual stimulation and individualised consideration**.
-5. **Indian contribution**: **J. B. P. Sinha's nurturant-task leader** combines task focus with care contingent on performance (see the foundations module).
+Compare two workers. One sticks a label on bottles all day. The other bakes bread from flour to loaf, sells it and hears “very good today”. Which features does the first one miss?
 
+### Who is a good leader?
+The answer changed five times. Go along the chain.
 
 :::widget flow
 {
@@ -496,6 +592,15 @@ Q: In the VIA classification, gratitude and hope fall under the virtue of:
 }
 :::
 
+- **Trait**: leaders are a special kind of person. The support is modest.
+- **Behaviour**: leaders **do** something. The Ohio State studies found two things: **initiating structure**, which organises the task, and **consideration**, which cares for people. The Michigan studies said nearly the same: **job-centred** or **employee-centred**. Blake and Mouton's grid crosses the two, and the best style is high on both.
+- **Contingency**: it depends on the situation.
+
+### It depends: three contingency models
+- **Fiedler**: task leaders do best when things are very easy or very hard for the leader. Leaders who care for relations do best in between.
+- **Hersey and Blanchard**: fit the style to the follower. Four styles: **telling, selling, participating, delegating**.
+- **House's path-goal theory**: the leader clears the path to the goal, by directing, supporting, asking for views or setting high aims.
+
 :::widget decide
 {
   "scene": "Neha has just been promoted to lead a team of six new graduates at an IT company in Pune. They are eager but inexperienced, and a client deadline is close.",
@@ -508,9 +613,16 @@ Q: In the VIA classification, gratitude and hope fall under the virtue of:
 }
 :::
 
-:::clinician
-Herzberg's two-factor theory is widely taught but methodologically criticised: his critical-incident method invites self-serving attributions (good events credited to self and work, bad ones to company and boss), and later studies found pay can act as a motivator. Equity theory has been extended to **organisational justice**: distributive (outcomes), procedural (processes) and interactional (respect and information) justice, with procedural justice especially important for commitment. Goal setting is among the best-supported theories in I/O psychology, with known boundary conditions (complex tasks benefit from learning goals rather than performance goals; goals can encourage unethical shortcuts). Meta-analyses support transformational leadership's links with follower satisfaction and performance (2004), with contingent reward (transactional) also strongly related; the full-range model (Avolio and Bass) includes laissez-faire leadership, which is consistently harmful. Hofstede's data place India high on **power distance** (77, against 40 for the United States), which helps explain the effectiveness of paternalistic, nurturant leadership styles in many Indian organisations, though younger, urban and IT-sector workforces show shifting expectations.
-:::
+### Leaders who change people
+James MacGregor Burns and Bernard Bass separated two kinds. A [[transactional = working by exchange: I reward you for what you deliver]] leader makes a deal. A [[transformational = inspiring people to go beyond their own interest]] leader changes what people want. He or she does it through the **four I's**:
+- **Idealised influence**: lives what he says.
+- **Inspirational motivation**: shows a goal worth working for.
+- **Intellectual stimulation**: invites new ways of seeing old problems.
+- **Individualised consideration**: sees each person.
+
+Good leaders usually do both. The worst is the leader who does nothing.
+
+From India comes J. B. P. Sinha's **nurturant-task leader**: warm like an elder, and the warmth goes with work well done. It fits places where people expect a leader to care and to guide, though many young workers now want more say. [[Leadership in groups -> social/2.5]] goes further.
 
 :::recall
 1. Who is often called the father of industrial psychology? || Hugo Münsterberg.
@@ -527,14 +639,14 @@ Q: A worker learns that a colleague with the same job and output earns much more
 - Maslow's hierarchy
 - Goal-setting theory
 - *Adams' equity theory
-> Perceived inequity lowers effort.
+> She compares what she gives and gets with a colleague and finds it unfair: Adams' equity theory. Herzberg's two-factor theory separates hygiene factors from motivators. Maslow's hierarchy is about needs in an order. Goal-setting theory is about clear, hard goals.
 
 Q: The Ohio State leadership studies identified which two dimensions?
 - Task and relationship motivation
 - *Initiating structure and consideration
 - Transformational and transactional
 - Telling and delegating
-> Task-structuring and people-focused behaviours.
+> Ohio State found initiating structure and consideration. Task and relationship motivation is Fiedler's pair. Transformational and transactional come from Burns and Bass. Telling and delegating are two of Hersey and Blanchard's four styles.
 :::
 
 ## 1.5 Level check · Starting [core][starting]
@@ -546,142 +658,133 @@ Q: The scientist-practitioner model was agreed at:
 - Vail, 1973
 - Swampscott, 1965
 - Hawthorne, 1924
-> The Boulder conference.
+> Boulder, 1949, agreed on both science and practice. Vail, 1973, accepted training mainly for practice. Swampscott, 1965, is where community psychology began. Hawthorne, 1924, was a factory study.
 
 Q: Engel's biopsychosocial model was proposed as an alternative to:
 - The Health Belief Model
 - Positive psychology
 - *The biomedical model
 - Scientific management
-> Engel argued disease is not only a bodily fault.
+> Engel answered the biomedical model, in which illness is only a bodily fault. The Health Belief Model and positive psychology are not views he argued against. Scientific management belongs to factories.
 
 Q: The HBM was first developed to explain low uptake of:
-- Smoking cessation
-- Seat belts
-- HIV testing
+- Smoking cessation help
+- Seat belts in cars
+- HIV testing in clinics
 - *Tuberculosis screening
-> US Public Health Service, 1950s.
+> Few people came for free tuberculosis screening in the 1950s. Smoking cessation, seat belts and HIV testing were studied with the model later.
 
 Q: "My family thinks I should stop smoking" reflects which TPB component?
 - Attitude
 - *Subjective norm
 - Perceived behavioural control
 - Cue to action
-> What important others think.
+> It is about what people who matter think: subjective norm. Attitude would be “smoking is bad for me”. Perceived behavioural control would be “I can stop”. A cue to action belongs to the Health Belief Model.
 
 Q: A person who denies having any drinking problem is in which stage of change?
 - Contemplation
 - Preparation
-- Relapse
+- Relapse after change
 - *Precontemplation
-> Not yet thinking of change.
+> He sees no problem, so he is in precontemplation. In contemplation he would be in two minds, and in preparation he would be planning. Relapse means going back after a change.
 
 Q: Positive psychology was launched by Seligman during his presidency of:
 - The British Psychological Society
 - The National Academy of Psychology
 - *The American Psychological Association
-- The WHO
-> APA, 1998.
+- The World Health Organization
+> He was president of the American Psychological Association in 1998. The British Psychological Society, the National Academy of Psychology, which is Indian, and the WHO had no part in this start.
 
 Q: Life satisfaction, positive affect and low negative affect together make up:
 - *Subjective wellbeing
 - Psychological wellbeing
 - PERMA
 - Flow
-> Diener's hedonic wellbeing.
+> These three make up Diener's subjective wellbeing. Psychological wellbeing is Ryff's six sides. PERMA has five building blocks. Flow is being fully absorbed.
 
 Q: In PERMA, "E" stands for:
 - Emotion
 - *Engagement
-- Esteem
+- Self-esteem
 - Efficacy
-> Engagement and flow.
+> E is engagement, being absorbed in what you do. Emotion is in the P, positive emotion. Esteem and efficacy are not in PERMA.
 
 Q: Which is a VIA strength under the virtue of courage?
-- Kindness
-- Fairness
+- Kindness to others
+- Fairness to all
 - *Perseverance
 - Gratitude
-> Courage includes bravery, perseverance, honesty and zest.
+> Perseverance, going on when it is hard, belongs to courage. Kindness belongs to humanity, fairness to justice, and gratitude to transcendence.
 
 Q: According to broaden-and-build theory, positive emotions:
-- Narrow attention to threats
+- Narrow attention to threats and speed up escape
 - *Broaden thinking and build lasting resources
-- Have no lasting effects
-- Only reduce stress hormones
-> Fredrickson's theory.
+- Have no lasting effects once the feeling has passed
+- Only reduce stress hormones for a short time
+> They broaden thinking and build lasting resources. To narrow attention to threats is what fear does. The theory says that they do have lasting effects, and that they do far more than only reduce stress hormones.
 
 Q: Hugo Münsterberg is best known in applied psychology for:
 - *Applying psychology to selecting and training workers, as an early founder of industrial psychology
-- Timing tasks with a stopwatch to pay workers by output
-- The Hawthorne studies
-- Launching positive psychology
-> Scientific management was Taylor's; Hawthorne was interpreted by Mayo.
+- Timing tasks with a stopwatch, so that workers could be paid by how much they produced
+- The Hawthorne studies, which showed how attention from managers changes the work of a group
+- Launching positive psychology, as president of the American Psychological Association
+> Münsterberg applied psychology to selecting and training workers. Timing tasks with a stopwatch was Taylor. The Hawthorne studies were read by Mayo. Launching positive psychology was Seligman.
 
 Q: In Herzberg's theory, a good salary is a:
 - Motivator
 - Valence
 - Core job characteristic
 - *Hygiene factor
-> Hygiene factors prevent dissatisfaction.
+> Good pay stops complaints, so it is a hygiene factor. A motivator would be recognition or responsibility. Valence is Vroom's word. A core job characteristic would be variety or feedback.
 
 Q: In Vroom's theory, the value a person places on a reward is:
 - Expectancy
 - *Valence
 - Instrumentality
 - Equity
-> Valence is the attractiveness of the outcome.
+> How much I want the reward is valence. Expectancy is “can I manage it?” Instrumentality is “will I then get it?” Equity is about fairness compared with others.
 
 Q: Fiedler's model is an example of which approach to leadership?
 - Trait
 - Behavioural
 - Transformational
 - *Contingency
-> The best style depends on situational favourability.
+> Fiedler says that it depends on the situation: contingency. The trait approach looks at who leaders are. The behavioural approach looks at what they do. The transformational approach looks at how they inspire.
 
 Q: Inspiring followers to see old problems in new ways is the transformational component of:
 - Idealised influence
 - Individualised consideration
 - *Intellectual stimulation
 - Contingent reward
-> Intellectual stimulation challenges assumptions.
+> New ways of seeing old problems is intellectual stimulation. Idealised influence is being a model. Individualised consideration is seeing each person. Contingent reward is part of transactional leadership.
 :::
 
 # Part II · Beginner: body, community and society
 
 ## 2.1 Body, mind and illness: PNI, chronic illness, pain and adherence [core][beginner]
-### Psychoneuroimmunology (PNI)
-**PNI** studies how the **mind, nervous system, hormones and immune system** influence each other.
+Part I said that behaviour shapes health. Here we go deeper into the body. Can worry really make a wound heal slowly? Why does a rubbed elbow hurt less? And why do people stop a medicine that keeps them alive?
 
-**The founding experiment.** In 1975 **Robert Ader and Nicholas Cohen** gave rats saccharin-flavoured water together with **cyclophosphamide**, a drug that suppresses the immune system (and causes nausea). Later, saccharin alone suppressed the rats' immune response, and some died. The immune system could be **classically conditioned**, which proved that the brain talks to the immune system.
+### The rats that learnt to be ill
+In 1975 Robert Ader and Nicholas Cohen gave rats sweet water, and with it a medicine that weakens the immune system. Later they gave **only the sweet water**. The immune system went down again, and some rats died.
 
-**Key findings since then:**
-- **Exams and immunity**: medical students showed lower natural killer cell activity and weaker immune responses during exams (Kiecolt-Glaser and Glaser).
-- **Caregiving and healing**: wounds healed noticeably more slowly in people caring for a relative with dementia than in matched controls (1995).
-- **Stress and colds**: **Sheldon Cohen** and colleagues (1991) gave volunteers nasal drops containing cold viruses. The more stress people reported, the more likely they were to get infected and fall ill, in a dose-response pattern.
-- **Inflammation**: chronic stress, loneliness and depression go with higher inflammatory markers such as interleukin-6 and C-reactive protein, linked with heart disease, diabetes and possibly depression itself (see the frontiers module).
+The body's defence had learnt a signal, as a dog learns a bell. This is [[classical conditioning -> learning-memory/1.2]]. It also proved that the brain talks to the immune system. A new field was born: [[psychoneuroimmunology = the study of how mind, nerves, hormones and the immune system affect each other]], or PNI.
+
+### A wound, a cold, an exam
+Since then people have been studied too.
+- **Exams**: students' immune cells work less well in exam weeks.
+- **Colds**: Sheldon Cohen's team put cold viruses into the noses of volunteers. The more stress people had reported, the more often they fell ill. More stress, more risk, step by step. This is called a [[dose-response pattern = the more of the cause, the more of the effect]].
+- **Wounds**: guess the next result.
 
 :::widget guess
 {"prompt": "A small standard wound was made on the arm of women caring for a husband or parent with dementia, and of matched women who were not caregivers. How many days longer did the caregivers' wounds take to heal?", "min": 0, "max": 30, "step": 1, "unit": "days", "answer": [7, 11], "reveal": "About 9 days longer, roughly a quarter more time. Their immune cells also produced less of a signalling molecule needed early in healing. Chronic stress slows the body's repair.", "clinician": "Later studies found slower healing of oral wounds in students during exams and of surgical wounds in patients with higher pre-operative fear. This is one reason psychological preparation for surgery is part of good care."}
 :::
 
-Pathways run in both directions: stress affects immunity through the **HPA axis** (cortisol), the **sympathetic nervous system** and **behaviour** (sleep, diet, smoking); immune signals (cytokines) act on the brain and produce **sickness behaviour**: tiredness, low mood, withdrawal and loss of appetite.
+### Two roads from worry to illness
+**The direct road.** Stress keeps the [[HPA axis = the hormone chain from brain to adrenal glands that releases cortisol]] and the “fight or flight” nerves switched on. These change how immune cells work. Under long stress [[inflammation = the body's alarm reaction to injury or infection, harmful when it never stops]] rises. It is linked with heart disease and diabetes, and perhaps with depression.
 
-:::widget worked
-{
-  "title": "Explaining a link between stress and illness, step by step",
-  "steps": [
-    { "q": "Sunita, a college lecturer in Bhopal, falls ill with colds and mouth ulcers every exam season while also caring for her mother. Name the possible psychological driver.", "a": "Chronic stress from caregiving plus acute work stress during exams." },
-    { "q": "What direct physiological pathway could link this to more infections?", "a": "Prolonged HPA and sympathetic activation alter immune function: cortisol and catecholamines suppress some cellular immune responses." },
-    { "q": "What behavioural pathways could add to it?", "a": "Less sleep, skipped meals, less exercise, perhaps more tea and less water: all of these weaken immune defences." },
-    { "q": "What would a health psychologist suggest?", "a": "Stress-management skills, protecting sleep, sharing care with relatives or respite services, and social support, while her doctor treats the infections." }
-  ],
-  "yourTurn": [
-    { "q": "A diabetic man's blood sugar rises sharply during a family conflict, even though he eats the same food. Explain this with PNI and stress physiology in two steps.", "a": "Stress activates the HPA and sympathetic systems, and cortisol and adrenaline raise blood glucose and reduce insulin sensitivity. Stress also disrupts self-care (missed medicine, poor sleep), so both direct and behavioural pathways raise his sugar." }
-  ]
-}
-:::
+**The road through behaviour.** A worried person sleeps less, smokes more and skips meals.
 
+The traffic goes both ways. When you have a fever you feel low, tired and want to be alone. Messengers of the immune system, called **cytokines**, have reached the brain. This is **sickness behaviour**.
 
 :::widget flow
 {
@@ -698,42 +801,41 @@ Pathways run in both directions: stress affects immunity through the **HPA axis*
 }
 :::
 
-### Living with chronic illness
-A **chronic illness** lasts a long time and is usually managed rather than cured: diabetes, hypertension, asthma, arthritis, HIV, epilepsy, chronic kidney disease. Psychological tasks include accepting the diagnosis, managing symptoms and treatment, keeping relationships and work going, and dealing with uncertainty and changed identity.
-
-**Leventhal's common-sense model** says people build **illness representations** that guide coping:
-| Dimension | Question in the patient's mind |
-|---|---|
-| **Identity** | What is it called, and what are its symptoms? |
-| **Cause** | Why did I get it? (germs, stress, karma, diet, the evil eye) |
-| **Timeline** | Will it be short, long, or come and go? |
-| **Consequences** | How will it affect my life? |
-| **Control or cure** | Can it be treated or controlled? By whom? |
-
-A patient who believes hypertension is "acute" and only present when he feels tense will stop his tablets when he feels calm. Changing the representation can change adherence.
-
-:::example Karma, causes and recovery
-Indian research led by **Ajit Dalal** found that accident victims and patients often explain illness through several causes at once: germs and bad luck, but also **karma**, fate or God's will. Such beliefs did not stop people from following treatment; in some studies they helped acceptance and reduced blame. A good health psychologist explores the patient's causal beliefs rather than dismissing them.
+:::trap Stress did not “cause her cancer”
+Stress changes the risk of some illnesses a little. It is seldom **the** cause. Never tell a patient that they became ill because they worried too much. It is mostly untrue, and it hurts.
 :::
 
+### Explain it step by step
+Practise explaining the link as you would to a family.
 
-:::widget flow
+:::widget worked
 {
-  "title": "Leventhal's common-sense model",
-  "layout": "cycle",
-  "nodes": [
-    { "id": "sym", "label": "Symptoms or diagnosis", "detail": "Headache, a high BP reading, a doctor's words." },
-    { "id": "rep", "label": "Illness representation", "detail": "Identity, cause, timeline, consequences, control or cure. Emotions such as fear run alongside." },
-    { "id": "cop", "label": "Coping", "detail": "Taking tablets, changing diet, visiting a healer, or ignoring it." },
-    { "id": "app", "label": "Appraisal of results", "detail": "“I feel fine now, so the BP is gone.” This feeds back into the representation." }
+  "title": "Explaining a link between stress and illness, step by step",
+  "steps": [
+    { "q": "Sunita, a college lecturer in Bhopal, falls ill with colds and mouth ulcers every exam season while also caring for her mother. Name the possible psychological driver.", "a": "Chronic stress from caregiving plus acute work stress during exams." },
+    { "q": "What direct physiological pathway could link this to more infections?", "a": "Prolonged HPA and sympathetic activation alter immune function: cortisol and catecholamines suppress some cellular immune responses." },
+    { "q": "What behavioural pathways could add to it?", "a": "Less sleep, skipped meals, less exercise, perhaps more tea and less water: all of these weaken immune defences." },
+    { "q": "What would a health psychologist suggest?", "a": "Stress-management skills, protecting sleep, sharing care with relatives or respite services, and social support, while her doctor treats the infections." }
   ],
-  "caption": "A wrong timeline belief (acute instead of chronic) is a common reason people stop medicines."
+  "yourTurn": [
+    { "q": "A diabetic man's blood sugar rises sharply during a family conflict, even though he eats the same food. Explain this with PNI and stress physiology in two steps.", "a": "Stress activates the HPA and sympathetic systems, and cortisol and adrenaline raise blood glucose and reduce insulin sensitivity. Stress also disrupts self-care (missed medicine, poor sleep), so both direct and behavioural pathways raise his sugar." }
+  ]
 }
 :::
 
-### Pain
-**Ronald Melzack and Patrick Wall's gate control theory** (1965) proposed that a "gate" in the **dorsal horn of the spinal cord** controls how much pain signal reaches the brain. Large-fibre input (rubbing a bruise) and **messages from the brain** (attention, emotion, expectation) can close the gate; anxiety and focusing on pain can open it. This explained why soldiers sometimes feel little pain from serious wounds, and why distraction, relaxation, CBT and TENS machines reduce pain. Melzack later proposed the **neuromatrix**: pain is an output of a brain network, which is why phantom limb pain exists.
+### When illness stays
+A [[chronic illness = an illness that lasts for years and is managed, not cured]] such as diabetes, epilepsy or HIV asks for more than tablets. The person must accept a new fact, change daily life, keep work and love going, and live with not knowing.
 
+Howard Leventhal saw that every patient builds a private theory of the illness. He called it the [[illness representation = the picture a patient has of an illness: what it is, why it came, how long it lasts]]. It has five parts:
+
+- **Identity**: what is it, and what does it feel like?
+- **Cause**: why me? Germs, stress, karma, the evil eye?
+- **Timeline**: will it pass, or stay?
+- **Consequences**: what will it do to my life?
+- **Control or cure**: can something be done, and by whom?
+
+### A wrong picture stops the tablets
+“I take the BP tablet when I feel tense.” This man thinks that his blood pressure comes and goes with his mood. His picture has the wrong timeline.
 
 :::widget flow
 {
@@ -749,14 +851,50 @@ Indian research led by **Ajit Dalal** found that accident victims and patients o
 }
 :::
 
-### Adherence
-**Adherence** is the extent to which a person's behaviour (taking medicines, following diets, attending appointments) matches agreed recommendations. The WHO (2003) estimated that in long-term illness only **about half** of patients in high-income countries adhere, and fewer in low-income settings. Causes include forgetting, side effects, cost, complexity, poor understanding and beliefs about the illness or medicine.
+So before you explain, ask: “What do you think this illness is? How long will it last?” Then correct one point, not all five.
 
-**Philip Ley's cognitive hypothesis** says adherence depends on patients' **understanding**, **memory** of what they were told, and **satisfaction** with the consultation. Good communication (plain words, the most important points first, written instructions, checking understanding with "teach-back") improves all three.
+### Karma and tablets together
+:::example Karma, causes and recovery
+Indian research led by **Ajit Dalal** found that people after accidents and patients often explain illness through several causes at once: germs and bad luck, but also **karma**, fate or God's will. Such beliefs did not stop people from following treatment; in some studies they helped acceptance and reduced blame. A good health psychologist explores the patient's causal beliefs rather than dismissing them.
+:::
+
+### The gate in the spine
+Pain does not run straight from elbow to brain. Ronald Melzack and Patrick Wall said that there is a **gate** in the spinal cord. This is the **gate control theory**.
+
+:::widget flow
+{
+  "title": "Leventhal's common-sense model",
+  "layout": "cycle",
+  "nodes": [
+    { "id": "sym", "label": "Symptoms or diagnosis", "detail": "Headache, a high BP reading, a doctor's words." },
+    { "id": "rep", "label": "Illness representation", "detail": "Identity, cause, timeline, consequences, control or cure. Emotions such as fear run alongside." },
+    { "id": "cop", "label": "Coping", "detail": "Taking tablets, changing diet, visiting a healer, or ignoring it." },
+    { "id": "app", "label": "Appraisal of results", "detail": "“I feel fine now, so the BP is gone.” This feeds back into the representation." }
+  ],
+  "caption": "A wrong timeline belief (acute instead of chronic) is a common reason people stop medicines."
+}
+:::
+
+- **Rubbing closes it.** Thick nerve fibres for touch push the pain signal aside.
+- **The brain can close it**: when you are calm, busy, or feel safe. That is why a soldier may notice his wound only later.
+- **Fear opens it**, and so does watching the pain.
+
+Pain treated by calm breathing, distraction or therapy is **real** pain. Never say “it is only in your head”. The details of the gate have been corrected since. The main point stands: the brain can turn pain up and down. Melzack's later idea, the **neuromatrix**, says that pain is made by a network in the brain. So a leg that is no longer there can hurt: [[phantom limb pain = pain felt in a limb that has been lost]].
+
+### Half of all patients
+[[Adherence = how far a person does what was agreed about medicines, food and visits]] is a kinder word than “obeying”. In long illnesses only about **half** of patients in rich countries manage it, and fewer where money is short.
+
+There are two reasons, and they need different help. Some **want to but cannot**. Others **decide not to**.
 
 :::widget sort
 {"prompt": "Is each case intentional or unintentional non-adherence?", "buckets": ["Unintentional: wants to, but cannot", "Intentional: decides not to"], "items": [{"text": "An elderly man forgets his evening tablet because no one reminds him", "bucket": 0, "why": "Memory problems are a common unintentional cause."}, {"text": "A woman stops her blood pressure tablets because she feels fine and thinks she is cured", "bucket": 1, "why": "Her belief about the illness leads to a decision. Address the belief, not her memory."}, {"text": "A labourer cannot afford the bus fare to collect his TB medicines", "bucket": 0, "why": "A practical barrier."}, {"text": "A young man skips antidepressants because he fears becoming 'addicted'", "bucket": 1, "why": "A concern about the treatment. Explain and discuss it."}, {"text": "A patient misunderstood 'twice daily' and took the tablets twice a week", "bucket": 0, "why": "Poor understanding: Ley's hypothesis in action. Plain words and a written note help."}]}
 :::
+
+### Say it so that it stays
+Philip Ley found that adherence depends on three things: did the patient **understand**, does he **remember**, and was he **satisfied** with the talk? So:
+1. Use plain words, and say the most important thing first.
+2. Give it in writing or as a drawing.
+3. Ask him to tell you: “So how will you explain it at home?” This is **teach-back**. You are testing your own words, not him.
 
 :::widget decide
 {
@@ -770,8 +908,14 @@ Indian research led by **Ajit Dalal** found that accident victims and patients o
 }
 :::
 
-:::clinician
-Segerstrom and Miller's meta-analysis (2004) remains the key PNI synthesis. Clinically important PNI links include slower wound healing, poorer vaccine responses in stressed and lonely people (Pressman and colleagues; antibody responses to influenza and hepatitis B vaccines), and inflammation in depression. India's TB programme uses treatment supporters and digital adherence technologies (99DOTS, medication monitors) and a monthly nutrition payment to patients (Nikshay Poshan Yojana), reflecting adherence research on practical barriers. Chronic illness interventions with good evidence include self-management programmes (Lorig's chronic disease self-management), CBT for chronic pain and for diabetes distress, ACT for chronic pain, and collaborative care for depression in diabetes and heart disease (TEAM care; in India, the INDEPENDENT trial in diabetes and depression, which used non-specialist care coordinators). The gate control theory's specific circuit has been revised, but its central claim, descending modulation of pain by the brain, is well supported (periaqueductal grey and endogenous opioids; placebo analgesia).
+:::safety Stopping can be dangerous
+Stopping TB medicines early lets the illness return in a form that resists treatment. Some psychiatric medicines, epilepsy medicines and steroids must not be stopped suddenly either. If someone has stopped, do not scold. Tell the treating doctor the same day.
+:::
+
+:::deeper What helps people who live with a long illness?
+Good evidence supports courses in managing one's own illness, and cognitive therapy for lasting pain. Treating depression **together** with diabetes or heart disease also works well. In an Indian trial, trained care coordinators who were not specialists did this with good results.
+
+India's TB programme uses treatment supporters, digital reminders and a monthly payment for food. Each answers a barrier that research had found.
 :::
 
 :::recall
@@ -788,33 +932,35 @@ Q: Rubbing a bumped elbow reduces the pain. Gate control theory explains this th
 - Endorphins released in the stomach
 - Classical conditioning of the immune system
 - Higher cortisol levels
-> Non-pain touch input inhibits pain transmission at the dorsal horn.
+> Rubbing feeds touch signals through thick fibres, and this large-fibre input closes the spinal gate. Endorphins are not released in the stomach for this. Classical conditioning of the immune system was the rat study. Higher cortisol levels belong to stress.
 
 Q: A patient stops his blood pressure tablets, saying "it has gone now, so I do not need tablets any more". This reflects a mistaken belief about the illness's:
 - *Timeline
 - Identity
 - Cause
 - Consequences
-> He thinks high blood pressure is over, when it usually lasts for life.
+> He thinks that it is over: a wrong timeline. Identity would be what the illness is and feels like. Cause would be why he got it. Consequences would be what it can do to him.
 :::
 
 ## 2.2 Resilience, growth and the critique of positive psychology [core][beginner]
-### Resilience
-**Resilience** is **positive adaptation in the face of significant adversity**. It is not a fixed trait but a **process** involving the person, family and community.
+Two brothers grow up with a father who drinks. One struggles for years. The other becomes a teacher and a warm father. What did he have? This section looks at people who bend and do not break, and then asks if positive psychology promises too much.
 
-**Emmy Werner**'s **Kauai Longitudinal Study** followed all children born in 1955 on the Hawaiian island of Kauai. About a third of the high-risk children (poverty, family conflict, birth problems, parental mental illness) grew into competent, caring adults. Protective factors included an easy temperament, at least one stable caregiver, a supportive adult outside the family (a teacher, grandparent or neighbour) and a sense of competence.
+### What resilience is
+[[Resilience = doing reasonably well in spite of serious hardship]] does not mean feeling no pain. And it is not something you have or lack, like blue eyes. It is a **process** between a person, a family and a place. That is good news, because a process can be helped.
 
-**Ann Masten** called resilience "**ordinary magic**" (2001): it comes from ordinary human adaptive systems (attachment, self-regulation, problem-solving, hope, meaning, culture), not from rare qualities.
+### The children of Kauai
+Emmy Werner followed all the children born in 1955 on Kauai, an island of Hawaii. Many had a hard start: poverty, quarrels, a parent with mental illness. About **a third** of these high-risk children became capable, caring adults.
 
-**Protective factors** at three levels:
-| Level | Examples |
-|---|---|
-| **Individual** | Problem-solving, self-regulation, hope, sense of humour, faith |
-| **Family** | Warm, structured parenting; at least one secure relationship |
-| **Community** | Good schools, mentors, safe neighbourhoods, religious and cultural groups |
+What had helped them?
+- an easy temperament as a baby
+- at least **one** steady person who cared
+- an adult outside the family: a teacher, a grandmother, a neighbour
+- the feeling of being good at something
 
-**George Bonanno** showed that after bereavement or potentially traumatic events, the **most common** trajectory is **resilience**: a stable, healthy level of functioning with only brief disruption. Chronic distress, delayed distress and recovery patterns are less common.
+Remember “one steady person”. In a child's life, you may be that person for a while.
 
+### Ordinary magic
+Ann Masten called resilience **“ordinary magic”**. It comes from everyday things: a bond, a routine, solving problems, hope, faith. Not from heroes.
 
 :::widget layers
 {
@@ -829,28 +975,32 @@ Q: A patient stops his blood pressure tablets, saying "it has gone now, so I do 
 }
 :::
 
-### Hope and optimism
-- **Hope theory** (C. R. Snyder): hope is **agency** (the will: "I can do it") plus **pathways** (the ways: "I can find routes to my goal").
-- **Dispositional optimism** (Scheier and Carver): a general expectation that good things will happen, measured by the Life Orientation Test (LOT-R).
-- **Optimistic explanatory style** (Seligman): explaining bad events as external, temporary and specific.
+The things that help are called [[protective factors = things in a person, family or community that lower the harm of a risk]]. In a case sheet, write them beside the risks. They tell you what to build on.
+
+### What most people do after a loss
+George Bonanno followed people after deaths, disasters and accidents. The **most common** path is resilience: some hard weeks, and then life works again. Others recover slowly, a few stay ill, and in a few the trouble comes late.
+
+So do not push everyone to “let it out” right after a disaster. Forced debriefing can do harm. Offer safety, calm, contact and practical help, which is [[psychological first aid -> trauma/3.1]]. And look again after some weeks for those who are not getting better.
+
+### Hope has two parts
+“Just stay hopeful” is poor advice. C. R. Snyder showed what hope is made of.
 
 :::widget flow
 {"title": "Snyder's hope: a goal, a will and a way", "layout": "tree", "nodes": [{"id": "g", "label": "A valued goal", "detail": "Clearing the entrance exam next year."}, {"id": "a", "label": "Agency: the will", "parent": "g", "detail": "'I can do this.' The energy to start and keep going after setbacks."}, {"id": "p", "label": "Pathways: the ways", "parent": "g", "detail": "'If coaching is too costly, I can use free online lectures and a study group.' The ability to find more than one route."}], "caption": "Hope needs both. Will without ways becomes frustration; ways without will stay on paper. Hope therapy builds each one."}
 :::
 
-### Post-traumatic growth (PTG)
-**Richard Tedeschi and Lawrence Calhoun** (1996) described **post-traumatic growth**: positive psychological change that comes **from the struggle** with highly challenging life circumstances. Their **Post-traumatic Growth Inventory** (PTGI, 21 items) measures five domains:
-1. **Appreciation of life**
-2. **Relating to others** (closer, more compassionate relationships)
-3. **Personal strength** ("If I survived that, I can handle anything")
-4. **New possibilities** (new paths, interests, careers)
-5. **Spiritual and existential change**
+- **Agency**, the will: “I can do this.”
+- **Pathways**, the ways: “If this road is closed, I know another.”
 
-Growth and distress can **coexist**: a person can feel both deep grief and new purpose.
+When a patient has lost hope, ask which one is missing. For a missing way, make a plan together. For a missing will, begin with one small success. Two cousins of hope, the general expectation of good things and the way we explain bad ones, are in [[explanatory style -> personality-theories/3.5]].
 
-:::example Growth after a disaster
-After the **2001 Gujarat earthquake** in Bhuj, many survivors lost family members and homes. Studies and accounts describe both lasting grief and stress symptoms and reports of closer community bonds, new appreciation of life and new roles in rebuilding. Some survivors became community volunteers for later disasters. Both stories are true at once.
-:::
+### Growth from the struggle
+Some people say, years after a disaster, “I would not wish it on anyone, but I am another person now.” Richard Tedeschi and Lawrence Calhoun called this [[post-traumatic growth = a good change that comes out of the struggle with something terrible]]. They found five areas:
+1. **Appreciation of life**: small things count.
+2. **Relating to others**: closer and kinder.
+3. **Personal strength**: “I got through that.”
+4. **New possibilities**: a new path.
+5. **Spiritual and existential change**: deeper questions.
 
 :::widget sort
 {
@@ -867,13 +1017,27 @@ After the **2001 Gujarat earthquake** in Bhuj, many survivors lost family member
 }
 :::
 
-### The critique of positive psychology
-Positive psychology has been criticised on several grounds, and exam answers should include them:
-- **Tyranny of the positive**: pressure to be happy can make people feel guilty about normal sadness; the writer Barbara Ehrenreich (2009) attacked the "positive thinking" industry.
-- **Ignoring context**: telling a poor worker to practise gratitude while ignoring wages or discrimination individualises social problems.
-- **Weak science in places**: the "**positivity ratio**" (2005), which claimed flourishing required a ratio of 2.9 positive to negative emotions, was shown to rest on misapplied mathematics (2013) and was formally withdrawn in its mathematical form. Some intervention effects shrank in better trials.
-- **Cultural bias**: early measures assumed individualist ideals (personal happiness, self-esteem). In many Asian cultures, balance, harmony and contentment are valued over high-arousal joy.
-- **Replies**: **second-wave positive psychology** (Paul Wong; Ivtzan) studies the interplay of positive and negative (meaning in suffering, the value of sadness and anger), and a **third wave** (Lomas and colleagues) looks at systems, culture and groups beyond the individual.
+### Growth and pain live side by side
+:::example Growth after a disaster
+After the **2001 Gujarat earthquake** in Bhuj, many survivors lost family members and homes. Studies and accounts describe both lasting grief and stress symptoms and reports of closer community bonds, new appreciation of life and new roles in rebuilding. Some survivors became community volunteers for later disasters. Both stories are true at once.
+:::
+
+:::trap Never tell anyone to grow
+“You will come out stronger” can sound like an order. Growth cannot be asked for, and many people do not feel any. That is no failure. Listen for it. If the person speaks of it, take it up.
+:::
+
+There is a second doubt. When people are asked **afterwards** if they have grown, the answer often does not match the change measured before and after. Sometimes the feeling of growth is a way of coping. That too can be useful, but it is something else.
+
+### Four criticisms of positive psychology
+1. **The tyranny of the positive.** If happiness is a duty, sad people feel guilty as well as sad.
+2. **Blind to conditions.** Teaching gratitude to an underpaid worker turns a social problem into a private one.
+3. **Weak science in places.** A famous number, the **positivity ratio**, said that people do well at 2.9 good feelings for each bad one. The mathematics was wrong, and that part was withdrawn.
+4. **Made in the West.** Much of the early work took personal happiness and self-esteem as the goal. In many Asian cultures balance and contentment count for more.
+
+The field has listened. A **second wave** studies how good and bad belong together, for example meaning in suffering. A **third wave** looks at groups, culture and systems.
+
+### A diary against bad working hours?
+Use the second criticism.
 
 :::widget decide
 {
@@ -887,10 +1051,6 @@ Positive psychology has been criticised on several grounds, and exam answers sho
 }
 :::
 
-:::clinician
-Bonanno's trajectory work (prototypical trajectories after loss and potential trauma: resilience, recovery, chronic, delayed) used latent growth mixture modelling across bereavement, disaster, combat and injury samples; resilience typically characterises the largest class, though its size varies with event type and measurement (2018). PTG research faces a key validity issue: retrospective self-reports of growth correlate poorly with prospectively measured change (2009), suggesting that some reported growth is a coping narrative ("illusory" or "perceived" growth); both perceived and actual growth deserve study. The PTGI now has an expanded 25-item version adding existential and spiritual items for cross-cultural use. In Indian samples, collectivist coping, religious meaning-making and family support figure prominently in resilience after disasters and chronic illness. Psychological first aid and community-based psychosocial support, rather than early mandatory debriefing (which can harm), are recommended after disasters (WHO and IASC guidance; NIMHANS disaster psychosocial training).
-:::
-
 :::recall
 1. Define resilience. || Positive adaptation in the face of significant adversity; a process, not a fixed trait.
 2. What did the Kauai study find? || About a third of high-risk children became competent adults, helped by protective factors such as a stable caregiver and a supportive adult.
@@ -902,37 +1062,55 @@ Bonanno's trajectory work (prototypical trajectories after loss and potential tr
 
 :::mcq
 Q: According to Bonanno, the most common response after a potentially traumatic event is:
-- Chronic PTSD
-- Delayed distress
+- Chronic PTSD: symptoms that last for many years
+- Delayed distress: calm first, then a breakdown
 - Post-traumatic growth in all cases
 - *Resilience: stable functioning with brief disruption
-> Resilience is the most frequent trajectory.
+> Most people keep working after a short disruption: resilience. Chronic PTSD and delayed distress happen to fewer. Post-traumatic growth in all cases is not true, and growth is something else than resilience.
 
 Q: A main criticism of retrospective PTG reports is that:
-- They are always lower than real growth
-- They cannot be measured
+- They are always lower than the real growth, because people are modest
+- They cannot be measured, because growth has no agreed meaning
 - *Perceived growth often does not match change measured before and after
-- They apply only to children
-> Frazier and colleagues showed weak links with prospectively measured change.
+- They apply only to children, because adults rarely change after trauma
+> What people say afterwards often does not match change measured before and after. They are not always lower than real growth: they may be higher. They can be measured, and they do not apply only to children.
 :::
 
 ## 2.3 Inside organisations: culture, HRD, OD and Indian work culture [core][beginner]
-### Organisational behaviour (OB)
-**OB** studies how individuals and groups behave in organisations. Core topics:
-- **Job satisfaction** and **organisational commitment**: Allen and Meyer described **affective** (want to stay), **continuance** (need to stay, cost of leaving) and **normative** (ought to stay, obligation) commitment.
-- **Organisational citizenship behaviour (OCB)** (Organ): helpful actions beyond the job description, such as helping a new colleague.
-- **Selection**: across decades of research, **general mental ability tests**, **work samples** and **structured interviews** predict job performance best; unstructured interviews and graphology do poorly. In India, the **Services Selection Board** combines psychological tests with group tasks and interviews (see section 3.6).
-- **Performance appraisal** biases: **halo** (one good trait colours all ratings), **leniency or severity**, **central tendency**, **recency** and **similar-to-me** bias.
-- **Work stress**: **Karasek's demand-control model** (high demand with low control, "job strain", predicts heart disease and burnout; support buffers it) and **Siegrist's effort-reward imbalance** model.
+In [[motivation and leadership -> applied/1.4]] we looked at single people. Now look at the whole place. Why does a new employee learn within a week what may never be said aloud? And why do most plans for change fail?
 
-### Organisational culture
-**Edgar Schein** described culture at three levels:
-1. **Artefacts**: what you can see (dress, office layout, rituals, slogans).
-2. **Espoused values**: what the organisation says it values (mission statements).
-3. **Basic underlying assumptions**: unspoken beliefs that really guide behaviour ("the boss is always right", "mistakes are punished").
+### Why people stay, and why they help
+[[Organisational behaviour = the study of how people and groups behave at work]] asks such questions. Natalie Allen and John Meyer found three reasons to stay:
+- **Affective**: I **want** to stay. I like it here.
+- **Continuance**: I **need** to stay. Leaving would cost me too much.
+- **Normative**: I **ought** to stay. They did so much for me.
 
-**Geert Hofstede**, from surveys of IBM employees in many countries, described national cultural dimensions: **power distance, individualism-collectivism, masculinity-femininity, uncertainty avoidance**, and later **long-term orientation** and **indulgence**. India scores **high on power distance** and moderate on individualism, which shapes expectations of bosses and teams.
+Some people do more than they must: they help a new colleague or stay to finish. This is **organisational citizenship behaviour**. You cannot order it. It grows where people are treated fairly.
 
+### Choosing the right person
+What tells us best who will do well? Many years of research agree on the top group: **structured interviews**, **samples of real work** and **tests of thinking ability**. In a structured interview all get the same questions and are scored in the same way. The free, friendly chat does poorly, and reading character from handwriting does not work at all.
+
+:::deeper Which one is best?
+For a long time tests of general thinking ability were put first, together with work samples, with a correlation of about 0.5 with later performance. In 2022 the numbers were worked out again, with fewer assumptions. Thinking ability fell to about 0.3, and structured interviews came out on top. Even good methods leave much open.
+:::
+
+### Judging work fairly
+When a boss rates people, the same mistakes come back. The yearly rating is called an **appraisal**.
+- **Halo**: one good point makes everything look good.
+- **Leniency or severity**: all get high marks, or all get low ones.
+- **Central tendency**: everyone is “average”.
+- **Recency**: only the last weeks count.
+- **Similar to me**: she went to my college.
+
+You make them too, when you rate patients or trainees. What helps: write down what the person **did**, during the whole year.
+
+### When work makes people ill
+Robert Karasek compared jobs. The worst is **high demand with low control**: much to do and nothing to decide. He called it [[job strain = a job with high demands and little say in how to do it]]. It raises the risk of heart disease and [[burnout = being worn out, distant and ineffective after long stress at work]]. Support from colleagues softens it.
+
+Johannes Siegrist looked at the balance: giving much and getting little pay, respect or safety. Both say the same to managers. Change the **job**, not only the worker. Large studies find that wellness classes for single employees bring little when nothing else changes.
+
+### The culture under the water
+Edgar Schein compared an organisation to an iceberg.
 
 :::widget layers
 {
@@ -947,24 +1125,9 @@ Q: A main criticism of retrospective PTG reports is that:
 }
 :::
 
-### Human resource development (HRD)
-**HRD** is the planned development of people's competencies, potential and wellbeing in an organisation. India was an early leader: **Udai Pareek and T. V. Rao** designed an integrated **HRD system for Larsen and Toubro** in the mid-1970s, and the **National HRD Network** followed in 1985. Key HRD mechanisms in their model:
-- Performance appraisal (developmental, not only for pay)
-- Potential appraisal and career planning
-- Feedback and counselling
-- Training and development
-- Organisation development
-- Rewards and employee welfare
+The lowest level, the [[basic underlying assumptions = beliefs so deep in a group that nobody says them aloud]], is the strongest. A poster says “Speak up!” The last person who spoke up was moved to another branch. Everybody knows which message is true.
 
-Training is often evaluated with **Kirkpatrick's four levels**: **reaction** (did they like it?), **learning** (did they learn?), **behaviour** (do they act differently at work?) and **results** (did the organisation benefit?).
-
-### Organisation development (OD)
-**OD** is planned, organisation-wide change using behavioural science to improve effectiveness and health.
-- **Kurt Lewin's three-step model**: **unfreeze** (create readiness for change), **change** (move to new ways), **refreeze** (stabilise the new ways). His **force-field analysis** maps driving forces against restraining forces; reducing restraints often works better than pushing harder.
-- **Action research**: diagnose, plan, act, evaluate, and repeat, with members as partners.
-- **T-groups** (sensitivity training) began at the National Training Laboratories in 1947; in India, **ISABS** has run such labs since the 1970s.
-- **OD interventions**: team building, survey feedback, **process consultation** (Schein), role analysis (Pareek's role efficacy work), and **appreciative inquiry** (Cooperrider), which builds on what works through four Ds: **discover, dream, design, destiny**.
-
+### Which level do you see?
 :::widget sort
 {
   "prompt": "Which level of Schein's culture model is each observation?",
@@ -980,6 +1143,22 @@ Training is often evaluated with **Kirkpatrick's four levels**: **reaction** (di
 }
 :::
 
+### Countries differ too
+Geert Hofstede compared workers of one company, IBM, in many countries. He described **power distance**, **individualism or collectivism**, **masculinity or femininity**, **uncertainty avoidance**, and later **long-term orientation** and **indulgence**.
+
+India scores **high** on [[power distance = how far people accept that power is shared unequally]] and in the middle on individualism. So a junior may tell you “yes, sir” and mean “I don't agree”. Ask in private, and ask for problems, not for agreement. But a country is not a person: a Bengaluru start-up and a government office may be further apart than two countries.
+
+### Developing people: HRD
+[[Human resource development = planned work on people's skills, potential and wellbeing in an organisation]], or HRD, has a strong Indian story. In the mid 1970s **Udai Pareek** and **T. V. Rao** designed a whole system for the company Larsen and Toubro. Its parts:
+- appraisal that helps people to grow, and is not only for pay
+- a look at a person's potential, with career planning
+- feedback, counselling and training
+- development of the whole organisation, rewards and welfare
+
+Did a training work? Donald Kirkpatrick asks at four levels. **Reaction**: did they like it? **Learning**: do they know more? **Behaviour**: do they do it at work? **Results**: did it help? Most trainings stop asking after the first.
+
+### Changing a whole organisation
+[[Organisation development = planned change of a whole organisation with the help of behavioural science]] is called OD. Its father is Kurt Lewin.
 
 :::widget flow
 {
@@ -994,17 +1173,7 @@ Training is often evaluated with **Kirkpatrick's four levels**: **reaction** (di
 }
 :::
 
-### Indian work culture
-Indian organisational psychologists have described features of Indian workplaces:
-- **J. B. P. Sinha**: preference for **personalised relationships** with superiors, high **power distance**, the effectiveness of the **nurturant-task leader**, and a **coexistence of collectivist and individualist** orientations depending on context ("the Indian mindset").
-- **Family businesses** (from small Gujarati and Marwari firms to large groups) blend family roles and business roles; succession and trust are central issues.
-- **Garg and Parikh** (IIM Ahmedabad, 1995) described Indian managers caught between traditional and Western values.
-- **Jugaad** (frugal improvisation) is praised for innovation and criticised for encouraging shortcuts.
-- **Law**: the **POSH Act 2013** (Sexual Harassment of Women at Workplace) requires an **Internal Committee** in organisations with ten or more employees; psychologists often help with training and support.
-
-:::widget flow
-{"title": "Sinha's nurturant-task leader", "layout": "chain", "nodes": [{"id": "a", "label": "Authoritarian", "detail": "Orders without care. Common in hierarchical workplaces, and it produces fear and low initiative."}, {"id": "n", "label": "Nurturant-task", "detail": "Warm and caring, like an elder, but the care depends on the work being done. Suited to teams that value personal ties and clear direction."}, {"id": "p", "label": "Participative", "detail": "As subordinates grow in skill and confidence, the leader shares decisions with them."}], "edgeLabels": {"a>n": "add care, keep task focus", "n>p": "as the team matures"}, "caption": "Sinha saw the nurturant-task style as a bridge that fits Indian work culture, not as a final stage."}
-:::
+Before you start, draw his **force-field analysis**: what pushes for the change, and what holds it back? Mostly it is better to **weaken what holds back** than to push harder. When you push a person, they push back. It is the same in therapy.
 
 :::widget decide
 {
@@ -1018,8 +1187,26 @@ Indian organisational psychologists have described features of Indian workplaces
 }
 :::
 
-:::clinician
-Schmidt and Hunter's (1998) meta-analytic summary of 85 years of selection research placed general mental ability (validity about 0.51), work samples (0.54) and structured interviews (0.51) at the top, with incremental validity from integrity tests and conscientiousness; a 2022 reanalysis re-estimated range-restriction corrections and found lower values for GMA (about 0.31) and that structured interviews were the strongest single predictor. Hofstede's dimensions have been criticised for treating nations as homogeneous and for the IBM sample; the GLOBE study (2004) offers an alternative with nine dimensions and separates practices from values. Lewin's three-step model has been criticised as too linear for continuous change, though scholars (Burnes) argue it was misread. Burnout interventions at organisational level and participatory job redesign have stronger evidence than individual wellness programmes alone; a recent large study (2024) found individual-level workplace wellbeing programmes showed little benefit compared with organisational changes.
+### Other tools of OD
+- **Action research**: diagnose, plan, act, look at the result, and begin again, together with the members.
+- **Process consultation** (Schein): the helper does not solve the problem, but helps the group to see how it works.
+- **Survey feedback** and **team building**: show the group its own answers, and let it work on them.
+- **T-groups**: small groups in which people learn how they affect others. In India the ISABS has run them since the 1970s.
+- **Appreciative inquiry** (David Cooperrider): begin with what works. Four Ds: **discover, dream, design, destiny**.
+
+### Work in India
+J. B. P. Sinha described how many Indians like to work: a **personal tie** to the boss, respect for rank, and family and individual goals side by side. His nurturant-task leader fits this.
+
+:::widget flow
+{"title": "Sinha's nurturant-task leader", "layout": "chain", "nodes": [{"id": "a", "label": "Authoritarian", "detail": "Orders without care. Common in hierarchical workplaces, and it produces fear and low initiative."}, {"id": "n", "label": "Nurturant-task", "detail": "Warm and caring, like an elder, but the care depends on the work being done. Suited to teams that value personal ties and clear direction."}, {"id": "p", "label": "Participative", "detail": "As subordinates grow in skill and confidence, the leader shares decisions with them."}], "edgeLabels": {"a>n": "add care, keep task focus", "n>p": "as the team matures"}, "caption": "Sinha saw the nurturant-task style as a bridge that fits Indian work culture, not as a final stage."}
+:::
+
+- **Family firms** mix two sets of roles. The son is also the junior manager. Who takes over, and who is trusted, are the hard questions.
+- **Garg and Parikh** described managers who live between two worlds, one learnt at home and one at business school.
+- **Jugaad**, making do cleverly, saves money. It can also mean cutting corners.
+
+:::safety Harassment at work: know the law
+The **POSH Act** of 2013 protects women from sexual harassment at the workplace. Every organisation with ten or more workers must have an **Internal Committee**. A complaint should normally be made in writing within three months, and the time can be extended. If someone tells you, believe her enough to act: explain this way, ask if she is safe, and let her decide the next step.
 :::
 
 :::recall
@@ -1038,40 +1225,29 @@ Q: An employee stays in a job mainly because leaving would cost him his pension 
 - *Continuance commitment
 - Normative commitment
 - Organisational citizenship
-> Commitment based on the cost of leaving.
+> He stays because leaving costs too much: continuance commitment. Affective commitment would be liking the place. Normative commitment would be a feeling of duty. Organisational citizenship is helping beyond the job.
 
 Q: The four Ds (discover, dream, design, destiny) belong to:
 - Force-field analysis
 - *Appreciative inquiry
 - Process consultation
 - Survey feedback
-> Cooperrider's strengths-based OD approach.
+> Discover, dream, design, destiny are the four steps of appreciative inquiry. Force-field analysis lists forces for and against. Process consultation helps a group to see how it works. Survey feedback shows a group its own answers.
 :::
 
 ## 2.4 Community and cultural psychology [core][beginner]
-### Community psychology
-**Community psychology** studies people in the context of their communities and works **with** communities to prevent problems and promote wellbeing. It began formally at the **Swampscott conference** in Massachusetts (1965), when psychologists working in community mental health argued that one-to-one therapy could never meet the need and that social conditions cause much distress.
+Organisations are one place where people live together. Villages, cities and cultures are others. This section starts from simple arithmetic: there will never be enough therapists.
 
-Core ideas:
-- **Ecological perspective**: people and settings shape each other. **James Kelly**'s four ecological principles: **interdependence** (change one part and others change), **cycling of resources**, **adaptation** and **succession** (settings change over time).
-- **Prevention** (Gerald Caplan in 1964): **primary** (stop problems starting), **secondary** (catch them early), **tertiary** (reduce disability once present). The Institute of Medicine (1994) uses **universal** (whole population), **selective** (higher-risk groups) and **indicated** (people with early signs) prevention.
-- **Empowerment** (Julian Rappaport in 1981): helping people and communities gain control over their own lives, rather than treating them as passive recipients.
-- **Sense of community** (McMillan and Chavis in 1986): **membership, influence, integration and fulfilment of needs, and shared emotional connection**.
-- **Participatory action research**: community members are co-researchers.
-- **Liberation psychology** (Ignacio Martín-Baró, El Salvador): psychology should serve the oppressed and address injustice.
+### The river
+You stand at a river and pull people out who are drowning. More and more come. At some point someone must walk up the river and see why they fall in.
 
-### Community mental health in India
-India has about **0.75 psychiatrists per 100,000 people** (National Mental Health Survey 2015 to 2016 estimates) and far fewer clinical psychologists, so community approaches are essential:
-- The **National Mental Health Programme** (1982) and the **District Mental Health Programme** (1996), based on the **Bellary model** (Karnataka, 1985), integrated mental health into general health services.
-- **Tele-MANAS** (launched 10 October 2022; free 24-hour helpline 14416): by October 2026 it had handled more than **47 lakh calls** through 53 cells across all states and union territories.
-- **Task sharing**: training non-specialists to deliver psychological care. In Goa, **Sangath**'s **MANAS** trial (2010) showed lay counsellors in primary care improved recovery from common mental disorders, and the **Healthy Activity Programme** (2017) showed lay counsellors could deliver effective brief behavioural activation for depression.
-- **Atmiyata** (Gujarat): community volunteers in Mehsana district trained to identify distress, offer basic counselling and link people to services and social benefits.
-- The **Banyan** (Chennai, founded 1993): care and community living for homeless women with severe mental illness.
-- Globally, the **Friendship Bench** in Zimbabwe trained grandmothers to deliver problem-solving therapy on park benches (2016).
+[[Community psychology = working with whole communities to prevent problems and support wellbeing]] walks up the river. It began in 1965 at a meeting in **Swampscott** in the USA. Psychologists there said that therapy for one person at a time can never meet the need, and that bad conditions make people ill.
 
-:::widget timeline
-{"prompt": "Order these steps in community mental health care in India, earliest first.", "events": [{"label": "The National Mental Health Programme begins", "when": "1982"}, {"label": "The Bellary model brings mental health into district health services", "when": "1985"}, {"label": "The Banyan starts caring for homeless women with severe mental illness in Chennai", "when": "1993"}, {"label": "The District Mental Health Programme is launched", "when": "1996"}, {"label": "Sangath's MANAS trial shows lay counsellors can help in primary care", "when": "2010"}, {"label": "The Mental Healthcare Act gives a right to mental health care", "when": "2017"}, {"label": "Tele-MANAS, the free 24-hour helpline 14416, is launched", "when": "2022"}], "why": "A national plan, then a district pilot, then scale-up, then evidence for task sharing, then rights in law, then telehealth to reach everyone."}
-:::
+### Three times to help
+Gerald Caplan named three kinds of prevention.
+- [[Primary prevention = stopping a problem before it starts]]: before there is a problem.
+- [[Secondary prevention = finding a problem early and helping at once]]: at the first signs.
+- [[Tertiary prevention = limiting the harm and disability of a problem that is there]]: when the illness is there.
 
 :::widget sort
 {
@@ -1088,23 +1264,54 @@ India has about **0.75 psychiatrists per 100,000 people** (National Mental Healt
 }
 :::
 
-### Cultural and cross-cultural psychology
-- **Cross-cultural psychology** compares psychological processes across cultures to find what is universal and what varies (John Berry; Harry Triandis).
-- **Cultural psychology** studies how culture and mind **make each other up** within a cultural setting (Richard Shweder: "culture and psyche make each other up").
-- **Indigenous psychology** builds theory from local concepts (see the foundations module).
+A newer way to sort asks **who** gets the help: everyone (**universal**), groups at higher risk (**selective**), or people with first signs (**indicated**).
 
-Key frameworks:
-- **Individualism and collectivism** (Triandis), with **horizontal** (equality) and **vertical** (hierarchy) forms. India is often described as **vertical collectivist**, though Sinha and Tripathi argued Indians combine individualist and collectivist tendencies depending on context.
-- **Independent and interdependent self-construals** (Markus and Kitayama in 1991): seeing the self as separate and unique, or as connected and defined by relationships.
-- **Analytic versus holistic thinking** (Nisbett): attention to objects and rules versus context and relationships.
-- **Acculturation** (Berry): when people from one culture live in another, they choose between keeping their heritage culture and joining the new one:
-| | Join the new culture | Do not join |
-|---|---|---|
-| **Keep heritage culture** | **Integration** | **Separation** |
-| **Do not keep it** | **Assimilation** | **Marginalisation** |
+:::safety Prevention that saves lives
+Keeping pesticides out of easy reach is one of the best supported ways to prevent suicide in farming areas. It works because many attempts are made in a short crisis. Ask about it in every risk assessment in a village. [[Making the home safer -> suicide/3.1]] shows how.
+:::
 
-Integration usually goes with the best adjustment; marginalisation with the worst.
+### With people, not for them
+- **Ecological view**: people and places shape each other. James Kelly named four rules. All parts hang together (**interdependence**). Resources move around (**cycling**). People fit themselves to a place (**adaptation**). Places change with time (**succession**).
+- [[Empowerment = people gaining control over the things that shape their lives]] (Julian Rappaport): a women's group that goes to the panchayat about the water tap has gained more than water.
+- **Participatory action research**: the people studied are also the researchers.
+- **Liberation psychology** (Ignacio Martín-Baró): psychology should stand with people who are oppressed.
 
+### What makes a place a community?
+Think of a lane where everybody would notice if you did not come home. David McMillan and David Chavis found four parts in this **sense of community**:
+- **membership**: I belong here
+- **influence**: I count, and the group counts for me
+- **needs are met**: we help each other
+- **shared emotional connection**: we have a history together
+
+### Mental health care reaches the village
+The last national survey, in 2015 to 2016, found about **0.75 psychiatrists for 100,000 people**, and more than 7 in 10 people with a mental disorder without treatment. So India had to think of other ways.
+
+:::widget timeline
+{"prompt": "Order these steps in community mental health care in India, earliest first.", "events": [{"label": "The National Mental Health Programme begins", "when": "1982"}, {"label": "The Bellary model brings mental health into district health services", "when": "1985"}, {"label": "The Banyan starts caring for homeless women with severe mental illness in Chennai", "when": "1993"}, {"label": "The District Mental Health Programme is launched", "when": "1996"}, {"label": "Sangath's MANAS trial shows lay counsellors can help in primary care", "when": "2010"}, {"label": "The Mental Healthcare Act gives a right to mental health care", "when": "2017"}, {"label": "Tele-MANAS, the free 24-hour helpline 14416, is launched", "when": "2022"}], "why": "A national plan, then a district pilot, then scale-up, then evidence for task sharing, then rights in law, then telehealth to reach everyone."}
+:::
+
+- The **National Mental Health Programme** of 1982 wanted mental health care inside ordinary health care.
+- The **Bellary model** in Karnataka tried this out in one district from 1985. It became the **District Mental Health Programme** in 1996. How well it works differs a lot from place to place.
+- **Tele-MANAS**, number **14416**, is free, day and night, in many languages. By October 2026 it had taken more than 47 lakh calls.
+
+### Neighbours who can help
+[[Task sharing = training people who are not specialists to give some of the care]] has been tested carefully, and much of the best work is Indian.
+- In Goa the group **Sangath** trained lay counsellors for health centres. In its **MANAS** trial more people recovered from common mental disorders. A later trial, the **Healthy Activity Programme**, showed the same for depression.
+- **Atmiyata** in Mehsana, Gujarat, trains village volunteers. They listen, give simple help and connect people with doctors and benefits.
+- **The Banyan** in Chennai cares for homeless women with severe mental illness.
+- In Zimbabwe trained grandmothers sit on a **Friendship Bench** and help people solve problems.
+
+What makes it work is training, supervision and a clear way to a specialist. Without these it is not safe.
+
+### Three ways to study culture
+- **Cross-cultural psychology** compares countries. What is the same everywhere, and what is not?
+- **Cultural psychology** looks at one place from inside. Richard Shweder said that culture and mind **make each other up**.
+- **Indigenous psychology** builds its ideas from local ones. [[Indigenous psychology in India -> foundations/3.3]] tells how.
+
+Common pairs of words are **individualism and collectivism**, and the [[independent and the interdependent self -> personality-theories/3.4]]. Harry Triandis added a second question: are people equal (**horizontal**) or ranked (**vertical**)? India is often called vertical and collectivist. But Indians change with the situation, and city, class and region matter as much as the country. Richard Nisbett found that some cultures look more at single things (**analytic**) and others more at the whole (**holistic**).
+
+### Living between two cultures
+Someone who moves from Tamil Nadu to Delhi, or from Punjab to Canada, faces two questions. Do I keep my old ways? Do I join the new ones? [[Acculturation = the changes that come when people live in contact with another culture]] is the word for it. John Berry put the two answers together.
 
 :::widget flow
 {
@@ -1123,6 +1330,8 @@ Integration usually goes with the best adjustment; marginalisation with the wors
 }
 :::
 
+**Integration**, keeping the old and joining the new, usually goes with the best wellbeing. **Marginalisation**, having neither, goes with the worst. But the choice is not free. Nobody can join a group that keeps the door shut.
+
 :::widget decide
 {
   "scene": "Arjun, 19, from a Tamil family, has moved to Delhi for college. He avoids all North Indian classmates, eats only at a South Indian mess and feels lonely. His counsellor suggests he try to “become a Delhi boy and forget Chennai ways”.",
@@ -1133,10 +1342,6 @@ Integration usually goes with the best adjustment; marginalisation with the wors
     { "label": "Tell him to stay only with Tamil students", "verdict": "harm", "outcome": "He becomes more isolated as some friends graduate.", "why": "Separation limits support and opportunity in the new setting." }
   ]
 }
-:::
-
-:::clinician
-Prevention science distinguishes efficacy (ideal conditions) from effectiveness and scale-up; India's DMHP had uneven implementation and coverage in evaluations, and the treatment gap for mental disorders remained above 70% to 80% in the National Mental Health Survey (2015 to 2016). Task-sharing evidence (Patel and colleagues; the WHO mhGAP programme; Problem Management Plus; Thinking Healthy Programme in Pakistan and India) is strong for depression and anxiety in low-resource settings. Acculturation research has moved beyond Berry's fourfold model to examine context (receiving society attitudes; Bourhis's interactive acculturation model), bicultural identity integration (Benet-Martínez) and remote acculturation through media. Markus and Kitayama's model has been critiqued for overgeneralising "East" and "West"; within-country variation (urban-rural, class, region) can be as large as between-country differences, which matters in India.
 :::
 
 :::recall
@@ -1154,48 +1359,74 @@ Q: Helping a slum community form its own committee to demand clean water is an e
 - Tertiary prevention
 - Assimilation
 - Indicated prevention
-> Communities gaining control over their own lives.
+> The people themselves gain control: empowerment. Tertiary prevention would limit the harm of an illness that is there. Assimilation is giving up one's culture for a new one. Indicated prevention is for people with first signs.
 
 Q: An immigrant who rejects both her heritage culture and the new culture is showing:
 - Integration
 - Separation
 - *Marginalisation
 - Assimilation
-> Neither culture is maintained or adopted.
+> Having neither the old nor the new is marginalisation. Integration has both. Separation keeps only the old. Assimilation keeps only the new.
 :::
 
 ## 2.5 Gender, poverty, disability and migration: stigma, violence and peace [core][beginner]
-These topics come together in the "Emerging Areas" unit because they share a theme: **social position shapes mind and health, and prejudice and violence can be studied and reduced**.
+What do a widow, a man in a wheelchair and a worker far from his village have in common? Where they stand in society decides a great deal about their health. This section shows how, and what can be done against prejudice and violence.
 
-### Gender
-- **Sex** refers to biological characteristics; **gender** to the social roles, expectations and identities a culture attaches to them.
-- **Sandra Bem**'s **androgyny** idea (1974) said masculinity and femininity are separate dimensions, and people can be high on both. Her **gender schema theory** described how children learn to sort the world by gender.
-- **Janet Hyde**'s **gender similarities hypothesis** (2005): across meta-analyses, men and women are **similar on most psychological variables**; large differences are few (some motor skills, some aspects of sexuality, physical aggression).
-- **Intersectionality** (Kimberlé Crenshaw in 1989): gender combines with caste, class, religion, disability and sexuality to produce distinct experiences; a Dalit woman's experience is not simply "woman" plus "Dalit".
-- **Indian law and society**: violence against women is common; in NFHS-5 (2019 to 2021) close to **three in ten** ever-married women aged 18 to 49 reported physical or sexual violence by a husband. The **Protection of Women from Domestic Violence Act 2005** gives civil protection. The Supreme Court recognised transgender people as a **third gender** in **NALSA** (2014) and decriminalised consensual same-sex relations in **Navtej Singh Johar** (2018); the **Transgender Persons (Protection of Rights) Act** followed in 2019.
+### Gender: smaller differences than we think
+[[Gender = the roles, expectations and identity that a culture ties to being a man, a woman or another gender]] is not the same as **sex**, which is about the body.
 
-### Poverty
-Poverty is not only a lack of money; it affects attention, stress and health.
-- **Scarcity**: **Mullainathan and Shafir** argued that scarcity captures the mind and taxes "bandwidth" (attention and self-control).
+Janet Hyde put together a great many studies. On most things women and men are **alike**: this is the **gender similarities hypothesis**. The few larger differences are in throwing, some parts of sexuality, and physical aggression.
 
+Sandra Bem showed two things. A person can be high on both “masculine” and “feminine” qualities, which she called [[androgyny = having many qualities seen as masculine and many seen as feminine]]. And children learn early to sort the whole world by gender, her **gender schema theory**.
+
+### When several burdens meet
+Kimberlé Crenshaw gave us the word [[intersectionality = the idea that gender, caste, class, religion and disability act together, not one by one]]. A Dalit woman does not have “a woman's problems plus a Dalit's problems”. She has her own. So ask about **her** day, and do not guess from one label.
+
+### Violence at home
+A national survey from 2019 to 2021 asked women aged 18 to 49 who are or were married. Close to **3 in 10** had met physical or sexual violence from a husband. So you will meet them every week. Most will not say it unless you ask.
+
+:::safety Ask alone, and ask about safety
+See her without husband or in-laws. Say: “Many women I meet are hurt at home. Has this happened to you?” If yes: is she safe today? Are children at risk? Has he threatened to kill her, or choked her? Tell your senior the same day. Women's helpline 181, emergency 112. Do not advise her to go home and adjust, and do not call him in to “hear both sides”.
+:::
+
+### Gender in Indian law
+- The **Protection of Women from Domestic Violence Act** of 2005 gives protection orders, a right to stay in the home, and money.
+- In 2014 the Supreme Court recognised transgender people as a third gender (**NALSA**). In 2018 it ended the punishment of same-sex relations between consenting adults (**Navtej Singh Johar**).
+- The **Transgender Persons (Protection of Rights) Act** followed in 2019. It was changed in 2026, and the change is before the Supreme Court. Check the present state before you advise anyone. See also [[gender and care -> more-disorders/2.7]].
+
+### Poverty fills the mind
 :::example Sugarcane farmers in Tamil Nadu
 In a 2013 study, sugarcane farmers in Tamil Nadu took cognitive tests **before harvest**, when they were short of money, and **after harvest**, when they had been paid. The same farmers scored noticeably worse before harvest. The difference was not due to nutrition or work stress, but to the mental load of financial worry. Poverty can make anyone think less clearly, which challenges the idea that poor decisions cause poverty.
 :::
 
-- Earlier Indian research on **prolonged deprivation** (Misra and Tripathi; Sinha) linked deprivation with lower achievement motivation and cognitive performance, but stressed environment, not deficit in people.
-- Poverty and mental illness affect each other in both directions (Lund and colleagues): poverty raises risk, and illness pushes people into poverty. Cash transfers and anti-poverty programmes have been shown to improve mental health (2020).
+Sendhil Mullainathan and Eldar Shafir call this [[scarcity = having too little of something, so that it takes over attention and leaves less for the rest]]. Think of a phone with too many programs open. It is not a bad phone.
+
+So when a poor patient forgets the visit, do not think “careless”. Make it easier: one visit, one tablet, one reminder. Older Indian work on **deprivation** by Durganand Sinha, Girishwar Misra and others said the same. The lack lies in the surroundings, not in the person.
+
+### A circle, and where to break it
+Poverty brings mental illness, and mental illness brings poverty.
 
 :::widget flow
 {"title": "The poverty and mental illness cycle", "layout": "cycle", "nodes": [{"id": "p", "label": "Poverty", "detail": "Debt, insecure work, poor housing, hunger and less access to care."}, {"id": "s", "label": "Chronic stress and scarcity", "detail": "Constant worry taxes attention and self-control, and exposure to violence and loss rises."}, {"id": "m", "label": "Mental illness", "detail": "Depression, anxiety and substance use become more likely: social causation."}, {"id": "w", "label": "Lost work and costs of care", "detail": "Illness reduces earning and adds health costs, pushing families deeper into poverty: social drift."}], "edgeLabels": {"p>s": "creates", "s>m": "raises risk of", "m>w": "leads to", "w>p": "deepens"}, "caption": "Breaking the loop works from both sides: cash transfers improve mental health, and treatment helps people return to work."}
 :::
 
-### Disability
-- The **medical model** treats disability as a problem in the person to be fixed. The **social model** (from disabled activists in the UK in the 1970s, developed by Mike Oliver) says people are **disabled by barriers** in society (steps, attitudes, inaccessible information), not by their impairment. The WHO's **ICF** (2001) offers a **biopsychosocial** model: body functions, activities and participation, shaped by environmental and personal factors.
-- India's **Rights of Persons with Disabilities Act 2016** recognises **21 conditions**, including **mental illness**, **autism spectrum disorder**, **specific learning disabilities** and **intellectual disability**, and gives rights to non-discrimination, accessibility, education and reservation (for "benchmark" disability of 40% or more). India ratified the **UN Convention on the Rights of Persons with Disabilities** in 2007.
+Money given to very poor families improves mental health a little, and treatment helps people back to work. Ask every patient: “How will you pay for this?” Then bring in the social worker.
 
-### Migration
-India has a huge internal migration: the 2011 Census counted about **45 crore** internal migrants. Migration brings opportunity but also **acculturative stress**, separation from family, discrimination and insecure work. The **2020 COVID-19 lockdown** exposed this when millions of migrant workers walked home from cities. Refugees and asylum seekers face high rates of trauma, depression and PTSD, worsened by post-migration stressors such as uncertainty and detention.
+### Disability: what is the problem?
+Farhan uses a wheelchair. The bank has three steps. What is disabling him?
+- The **medical model** says: his legs.
+- The **social model** says: the steps. People are disabled by barriers in society.
+- The WHO's **ICF** joins both: the body, what a person can do, and the surroundings.
 
+India's **Rights of Persons with Disabilities Act** of 2016 counts **21 conditions**. Mental illness, autism, specific learning disability and intellectual disability are among them. It forbids discrimination. Several benefits need a certificate of 40% or more, a **benchmark disability**. Many families do not know this, so tell them.
+
+### Leaving home
+The census of 2011 counted about **45 crore** people who had moved within India. Many moved for marriage or work. A move can open a life. It can also mean bad housing, no papers, no friends, and children left behind.
+
+The lockdown of 2020 showed it to all, when workers walked home for hundreds of kilometres. Refugees often carry trauma with them. What happens **after** they arrive, such as years of waiting, can harm as much as what they fled from.
+
+### How stigma is made
+Erving Goffman described [[stigma = a mark that makes others see a whole person as less worth]]: a “spoiled identity”. Bruce Link and Jo Phelan showed the steps.
 
 :::widget flow
 {
@@ -1212,16 +1443,14 @@ India has a huge internal migration: the 2011 Census counted about **45 crore** 
 }
 :::
 
-### Stigma
-- **Erving Goffman** (1963) described stigma as an attribute that is "**deeply discrediting**", reducing a person "from a whole and usual person to a tainted, discounted one": a **spoiled identity**.
-- **Link and Phelan** (2001) listed its components: **labelling**, **stereotyping**, **separation** ("us" and "them"), **status loss** and **discrimination**, all depending on **power**.
-- **Public stigma** is society's prejudice; **self-stigma** is when people apply it to themselves, leading to the "**why try**" effect (Corrigan). **Structural stigma** lives in laws and institutions.
-- **Contact-based** interventions (meeting and hearing from people with lived experience) reduce stigma more than education alone (2016).
+- **Public stigma**: what others think. “Don't marry into that family.”
+- **Self-stigma**: when the person believes it. “Why try?”
+- **Structural stigma**: when it sits in rules and budgets.
 
-### Abuse and violence
-Psychologists work with child abuse (POCSO Act 2012 requires reporting of child sexual abuse and child-friendly procedures), intimate partner violence, elder abuse and community violence. Key ideas include the **cycle of violence** (tension building, incident, reconciliation, calm), **trauma-informed care** (safety, trustworthiness, choice, collaboration, empowerment, cultural sensitivity) and safety planning.
+What helps most is **contact**: to meet and hear someone who has lived with the illness. A lecture alone does less. You begin with words: “a person with schizophrenia”, never “a schizophrenic”.
 
-### Peace psychology and conflict resolution
+### Three kinds of violence
+Johan Galtung saw that violence is more than a blow.
 
 :::widget flow
 {
@@ -1235,17 +1464,6 @@ Psychologists work with child abuse (POCSO Act 2012 requires reporting of child 
   ],
   "caption": "Positive peace means removing structural and cultural violence, not just stopping direct violence."
 }
-:::
-
-
-- **Johan Galtung** distinguished **direct violence** (physical harm), **structural violence** (harm built into social systems: poverty, caste exclusion, unequal access to health) and **cultural violence** (ideas that justify the other two). **Negative peace** is the absence of war; **positive peace** is the presence of justice and cooperation.
-- **Gordon Allport's contact hypothesis** (1954): intergroup contact reduces prejudice under four conditions: **equal status, common goals, intergroup cooperation and support from authorities**. A meta-analysis of over 500 studies (2006) confirmed that contact reduces prejudice, most strongly when the conditions are met.
-- **Muzafer Sherif's Robbers Cave study** (1954): boys at a summer camp formed rival groups and hostility grew through competition; it fell only when the groups had to work together on **superordinate goals** (fixing the water supply, pulling a stuck truck).
-- **Negotiation and mediation**: Fisher and Ury's **principled negotiation**: separate the people from the problem, focus on **interests, not positions**, invent options for mutual gain, use objective criteria.
-- **Nonviolent resistance**: Gandhi's **satyagraha** is studied as a psychology of conflict: firmness in truth, refusing to harm the opponent, and willingness to suffer to convert rather than defeat.
-
-:::example Gandhi and the Ahmedabad mill strike, 1918
-In 1918, textile workers in **Ahmedabad** demanded higher wages. Gandhi supported them but insisted on nonviolence and on keeping the relationship with the mill owners, led by **Ambalal Sarabhai**, whose sister **Anasuya Sarabhai** led the workers. When the strike weakened, Gandhi began his first public fast in India, not against the owners but to strengthen the workers' resolve. The dispute went to **arbitration** and the workers received a raise. It shows several conflict-resolution principles at once: focus on interests, keep the relationship, use objective criteria (arbitration), and refuse violence.
 :::
 
 :::widget sort
@@ -1263,8 +1481,39 @@ In 1918, textile workers in **Ahmedabad** demanded higher wages. Gandhi supporte
 }
 :::
 
-:::clinician
-Stigma research in India documents high public stigma towards severe mental illness alongside strong family involvement in care; the Mental Healthcare Act 2017 includes protections against discrimination and a right to community living, and the RPwD Act 2016 adds disability rights for psychosocial disability. Measurement: the Internalised Stigma of Mental Illness scale (ISMI) and the Discrimination and Stigma Scale (DISC) have Indian adaptations. Contact hypothesis research now includes extended contact (knowing an ingroup member with an outgroup friend) and imagined contact, both with smaller effects; contact can also reduce disadvantaged groups' motivation for collective action (the "irony of harmony"), a point worth raising in caste and communal contexts. The Robbers Cave study has been critically re-examined (2018), including an earlier failed version in which boys refused to become hostile; teach it with this caution. Intersectional approaches are now standard in gender and health research, and NFHS data allow analyses across caste, wealth and region.
+**Negative peace** means that nobody is shooting. **Positive peace** means that there is justice and cooperation too. [[The psychology of aggression -> social/3.4]] looks at the single act.
+
+:::safety Children
+Everyone who learns of sexual abuse of a child, or suspects it, **must** report it. The **POCSO Act** of 2012 says so. The report goes to the police or the Special Juvenile Police Unit. This is stronger than confidentiality. Childline: 1098. Tell your senior at once, do not question the child again and again, and keep the child safe today.
+:::
+
+### From enemies to neighbours
+Two classic studies show the way.
+
+**Gordon Allport's contact hypothesis**: meeting reduces prejudice if four things are given. The two sides have **equal status**, a **common goal**, they **work together**, and **those in charge** support it. More than 500 studies agree, and even weaker contact helps a little.
+
+**Muzafer Sherif's Robbers Cave study**: boys in a summer camp became bitter rivals through competition. Eating together did not help. Repairing the water supply together did. This is a [[superordinate goal = a goal both groups want and neither can reach alone]]. An earlier camp had failed, because the boys refused to become enemies. [[What reduces conflict between groups -> social/3.2]] goes further.
+
+### Finding a way out of a quarrel
+Roger Fisher and William Ury give four rules:
+1. Separate the people from the problem.
+2. Look at **interests**, not positions. Two sisters fight for one orange. One wants the juice, the other the peel.
+3. Find several ways in which both gain.
+4. Use a fair measure that both accept.
+
+### Satyagraha
+Gandhi's **satyagraha** is also studied as a psychology of conflict: hold firmly to the truth, do not harm the other, and be ready to suffer in order to win him over. One strike in his own city shows how it works.
+
+:::example Gandhi and the Ahmedabad mill strike, 1918
+In 1918, textile workers in **Ahmedabad** demanded higher wages. Gandhi supported them but insisted on nonviolence and on keeping the relationship with the mill owners, led by **Ambalal Sarabhai**, whose sister **Anasuya Sarabhai** led the workers. 
+
+When the strike weakened, Gandhi began his first public fast in India, not against the owners but to strengthen the workers' resolve. The dispute went to **arbitration** and the workers received a raise. It shows several conflict-resolution principles at once: focus on interests, keep the relationship, use objective criteria (arbitration), and refuse violence.
+:::
+
+He kept the bond with the owners, asked for a neutral judge, and used no force. Compare this with the four rules above.
+
+:::trap No mediation when one side is afraid
+These rules need two sides who can both speak freely. Where there is violence at home, talks between the two can put her in danger. Safety comes first.
 :::
 
 :::recall
@@ -1283,21 +1532,21 @@ Q: Rival groups at a camp became friendly only after working together to fix the
 - Cultural violence
 - Self-stigma
 - *Superordinate goals
-> Sherif's Robbers Cave study.
+> They needed each other to get water: superordinate goals. Mere contact alone, such as eating together, had not helped. Cultural violence means ideas that excuse harm. Self-stigma is turning prejudice against oneself.
 
 Q: A person with schizophrenia stops applying for jobs because she believes "people like me can't work". This is:
-- Public stigma
+- Public stigma, with fear in others
 - *Self-stigma, with a "why try" effect
-- Structural stigma
+- Structural stigma, set in the rules
 - Discrimination by an employer
-> Internalised stigma reduces goal pursuit.
+> She has taken the prejudice into herself: self-stigma, with a “why try” effect. Public stigma is what others think. Structural stigma sits in rules. Discrimination by an employer would be a refusal, and nobody has refused her yet.
 
 Q: Which statement reflects the social model of disability?
-- Disability is a medical problem to be cured
-- Disability is caused by karma
+- Disability is a medical problem in the body that has to be cured
+- Disability is caused by karma and has to be accepted patiently
 - *A wheelchair user is disabled by the lack of ramps, not by her legs
-- Disability is the same as illness
-> Barriers in society create disability.
+- Disability is the same as illness and should be treated by doctors
+> The missing ramp disables, not her legs: that is the social model. A medical problem to be cured is the medical model. Karma is a belief about causes. Disability is not the same as illness.
 :::
 
 ## 2.6 Level check · Beginner [core][beginner]
@@ -1309,104 +1558,104 @@ Q: Ader and Cohen's experiment showed that immune suppression could be:
 - Reversed by exercise
 - Inherited
 - *Classically conditioned
-> Saccharin paired with cyclophosphamide.
+> Sweet water alone brought the effect, so it was classically conditioned. It was not caused by viruses only, not reversed by exercise and not inherited: the rats had learnt it.
 
 Q: In Cohen's 1991 study, higher stress predicted:
 - *Greater risk of catching a cold after exposure
-- Faster wound healing
-- Better vaccine response
-- No change in infection
-> A dose-response relation with infection risk.
+- Faster healing of small skin wounds
+- A better response to a flu vaccine
+- No change in the risk of catching a cold
+> More stress meant a greater risk of catching a cold after exposure. Faster wound healing and a better vaccine response are the opposite of what stress does. No change in infection was not what they found.
 
 Q: Leventhal's model is about:
 - *Illness representations that guide coping
-- Stages of change
-- Leadership styles
-- Prevention levels
-> The common-sense model of illness.
+- Stages of change in a health habit
+- Leadership styles and group work
+- Three levels of preventing illness
+> Leventhal described illness representations that guide coping. Stages of change belong to Prochaska and DiClemente, leadership styles to work psychology, prevention levels to Caplan.
 
 Q: Which is NOT part of Ley's cognitive hypothesis of adherence?
-- Understanding
-- Memory
+- Understanding of advice
+- Memory for advice
 - *Perceived severity
-- Satisfaction
-> Perceived severity belongs to the HBM.
+- Satisfaction with care
+> Perceived severity belongs to the Health Belief Model. Understanding, memory and satisfaction are Ley's three.
 
 Q: Werner's Kauai study is best known for showing:
-- That all high-risk children develop problems
+- That all high-risk children develop serious problems by the time they are adults
 - *That many high-risk children grow into competent adults, helped by protective factors
-- That resilience is purely genetic
-- That PTG is universal
-> About a third of high-risk children did well.
+- That resilience is purely genetic, so family and school make little difference
+- That post-traumatic growth is universal in children who grow up in poverty
+> About a third of the high-risk children became competent adults, helped by protective factors. So not all high-risk children develop problems. The study did not show that resilience is purely genetic, and PTG was not its subject.
 
 Q: In Snyder's hope theory, "I can find several ways to reach my goal" reflects:
 - Agency
 - Optimism
 - Self-efficacy
 - *Pathways
-> Pathways thinking.
+> Several ways to the goal: pathways. Agency is the will. Optimism is a general expectation of good. Self-efficacy is being sure that one can do a task.
 
 Q: Which is a domain of post-traumatic growth?
-- Avoidance
+- Avoidance of reminders
 - Hyperarousal
 - *New possibilities
 - Re-experiencing
-> The others are PTSD symptom clusters.
+> New possibilities is one of the five areas of growth. Avoidance, hyperarousal and re-experiencing are groups of PTSD symptoms.
 
 Q: A worker who helps train new colleagues without being asked is showing:
-- Continuance commitment
+- Continuance commitment to the job
 - *Organisational citizenship behaviour
-- Job strain
-- Halo effect
-> OCB is helpful behaviour beyond the role.
+- Job strain from high demands
+- The halo effect in teamwork
+> Helping without being asked is organisational citizenship behaviour. Continuance commitment is staying because leaving costs too much. Job strain is high demand with low control. The halo effect is a mistake in rating.
 
 Q: Karasek's model identifies the most stressful jobs as those with:
 - *High demand and low control
 - Low demand and high control
 - High demand and high control
 - Low demand and low control
-> Job strain.
+> Much to do and nothing to decide: high demand and low control. Low demand and high control is a relaxed job. High demand and high control can be exciting. Low demand and low control is dull.
 
 Q: Mapping driving and restraining forces before a change is:
 - Appreciative inquiry
 - Process consultation
 - Survey feedback
 - *Force-field analysis
-> Lewin's technique.
+> Listing what pushes and what holds back is force-field analysis. Appreciative inquiry begins with what works. Process consultation helps a group see how it works. Survey feedback shows it its own answers.
 
 Q: Community psychology formally began at:
 - *Swampscott
 - Boulder
 - Vail
 - Hawthorne
-> 1965.
+> Swampscott, 1965. Boulder and Vail were about training clinical psychologists. Hawthorne was a factory.
 
 Q: Screening schoolchildren for early signs of reading difficulty is:
 - Primary prevention
 - Tertiary prevention
 - *Secondary prevention
 - Empowerment only
-> Early detection is secondary prevention.
+> The signs are there and are found early: secondary prevention. Primary prevention comes before any sign. Tertiary prevention limits the harm later. Empowerment only would mean gaining control over one's life.
 
 Q: Tele-MANAS can be reached on:
 - 112
 - 108
 - *14416
 - 1098
-> The national tele-mental health helpline.
+> 14416 is Tele-MANAS. 112 is the emergency number, 108 the ambulance in most states, and 1098 is for children.
 
 Q: Keeping one's heritage culture while joining the new culture is:
 - Assimilation
 - Separation
 - Marginalisation
 - *Integration
-> Berry's most adaptive strategy.
+> Both cultures together: integration. Assimilation gives up the old one. Separation stays out of the new one. Marginalisation has neither.
 
 Q: Galtung's term for the presence of justice and cooperation, not merely the absence of war, is:
 - Negative peace
 - *Positive peace
 - Structural peace
 - Cultural peace
-> Positive peace.
+> Justice and cooperation are positive peace. Negative peace is only the absence of war. Structural and cultural are Galtung's words for kinds of violence, not of peace.
 :::
 `;

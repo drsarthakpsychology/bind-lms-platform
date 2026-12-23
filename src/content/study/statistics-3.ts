@@ -5,6 +5,9 @@ export const part3 = String.raw`
 ## 4.1 Q&A bank · Starting [core][starting]
 
 :::qa For the scores 6, 8, 10, 10, 16, compute the mean, median, mode, range, sample variance and sample SD. Which average best represents the data? [starting]
+### Short answer
+All three averages are **10**. The range is 10, the variance 14 and the SD 3.74. Take the mean.
+
 ### Step 1: order and count
 6, 8, 10, 10, 16; n = 5; ΣX = 50.
 
@@ -30,12 +33,12 @@ export const part3 = String.raw`
 - Sample SD s = √14 = **3.74**
 
 ### Step 5: interpret
-All three averages agree (10), so any would do; the mean is preferred because it uses every score and leads to further statistics. Note how the single score of 16 contributes 36 of the 56 units of SS: squared deviations give extreme scores a lot of weight.
+All three averages agree, so any would do. The mean is preferred, because it uses every score and later tests need it. Look at the last row. The single score of 16 brings 36 of the 56 points of SS. Squaring gives far-away scores a loud voice.
 :::
 
 :::qa Compute the mean and SD of the grouped empathy table (from 1.2) by the short (assumed-mean, step-deviation) method. [starting]
 ### The idea
-Instead of multiplying large midpoints, pick a convenient **assumed mean (AM)**, code each class by how many class widths it is from AM (d′), and correct at the end.
+Large midpoints are tiresome to multiply. So guess a mean, called the **assumed mean (AM)**. For each class count how many steps it lies above or below the guess (d′, said "d dash"). At the end, correct your guess.
 
 ### Step 1: set up
 AM = 34.5 (midpoint of 30-39), i = 10.
@@ -59,12 +62,15 @@ SD = i × √[Σfd′² ÷ N − (Σfd′ ÷ N)²]
 = 10 × √1.3225 = 10 × 1.150 = **11.50**
 
 ### Why examiners like this method
-It reduces arithmetic errors and is the standard method in older Indian statistics texts and in university papers. Note this gives the descriptive (divide by N) SD.
+With small numbers you make fewer slips, and many university papers in India still ask for it. This SD divides by N, so it describes these 35 people. It is not an estimate for a population.
 :::
 
 :::qa Show with numbers why adding a constant leaves the SD unchanged, but multiplying by a constant does not. [starting]
+### Short answer
+Adding moves everyone by the same step, so the distances between people stay. Multiplying stretches the distances too.
+
 ### Start
-Scores 2, 4, 6: M = 4; deviations −2, 0, 2; SS = 8; population SD = √(8 ÷ 3) = 1.63.
+Take the scores 2, 4, 6. M = 4, the deviations are −2, 0, 2, and SS = 8. As a population, SD = √(8 ÷ 3) = 1.63.
 
 ### Add 10 to every score: 12, 14, 16
 - M = 14 (the mean moves up by 10)
@@ -84,10 +90,13 @@ Scores 2, 4, 6: M = 4; deviations −2, 0, 2; SS = 8; population SD = √(8 ÷ 3
 | Multiply or divide by c | × or ÷ c | × or ÷ c | × or ÷ c² |
 
 ### Why it matters
-This is exactly how standard scores work: z subtracts the mean (centres) and divides by the SD (rescales); T then multiplies by 10 and adds 50. The **shape** of the distribution and every person's relative position stay the same.
+Standard scores are made in just this way. For z you subtract the mean and divide by the SD. For T you then multiply by 10 and add 50. The numbers look new, but the **shape** of the distribution and each person's place in it stay the same.
 :::
 
 :::qa Why is the median often better than the mean for income or symptom-count data? Demonstrate. [starting]
+### Short answer
+Because one very rich household, or one patient with 60 attacks, can drag the mean away from everybody else. The median stays with the people in the middle.
+
 ### Example
 Monthly incomes (₹ thousand) of five households in a village: 10, 12, 13, 15, 100.
 - Mean = 150 ÷ 5 = **30**
@@ -109,11 +118,13 @@ One household earns far more. The mean (30) is higher than four of the five inco
 :::
 
 :::qa Are Likert-scale totals interval data? Should you use parametric tests on them? [starting]
+### Short answer
+One item is ordinal. A total of many items is usually **treated as** interval, and then parametric tests are accepted.
+
 ### Two positions
-| View | Argument |
-|---|---|
-| Strict (Stevens' tradition) | A single item (strongly disagree to strongly agree) is ordinal: the gap between 'agree' and 'strongly agree' may not equal the gap between 'neutral' and 'agree'. Use medians and non-parametric tests |
-| Practical (most researchers) | A **total** of many items behaves much like an interval measure; simulations show t-tests and ANOVA are robust here, especially with reasonable samples |
+**The strict view**, after Stevens: one item is ordinal. The step from "neutral" to "agree" need not be as big as the step from "agree" to "strongly agree". So use medians and non-parametric tests.
+
+**The practical view**, held by most researchers: a **total** of many items behaves much like an interval measure. When t-tests and ANOVA were tried out on such data, they made few extra errors, above all with fair-sized samples.
 
 ### A sensible rule
 1. **Single items:** treat as ordinal; report frequencies or medians; use Mann-Whitney or Wilcoxon if testing.
@@ -121,10 +132,13 @@ One household earns far more. The mean (30) is higher than four of the five inco
 3. When results matter and data are odd (strong skew, floor or ceiling effects), run both and report whether conclusions agree.
 
 ### Viva tip
-Say "ordinal at the item level, treated as interval at the scale level", and give the reason (summation and robustness), not just the rule.
+Say "ordinal at the item level, treated as interval at the scale level". Then give the reason: adding many items evens out the unequal steps, and the tests forgive what is left.
 :::
 
 :::qa Twenty students score 12, 15, 17, 18, 21, 22, 22, 24, 25, 26, 27, 27, 28, 29, 31, 33, 34, 36, 38, 41 on a test. Build a grouped frequency table with a class width of 5, and find the modal class. [starting]
+### Short answer
+Seven classes of width 5, from 10-14 to 40-44. The fullest, the **modal class**, is 25-29.
+
 ### Step 1: range and classes
 Range = 41 − 12 = 29. With i = 5, start at 10 (a multiple of 5 below the lowest score): 7 classes.
 
@@ -145,10 +159,13 @@ Range = 41 − 12 = 29. With i = 5, start at 10 (a multiple of 5 below the lowes
 - The distribution rises to a peak in the middle and tails off on both sides: roughly symmetrical.
 
 ### Why grouping costs something
-Once grouped, you no longer know the exact scores inside each class. Statistics from grouped data (mean, median) are estimates that assume scores are spread evenly within each class.
+Inside a class you no longer know who scored what. So a mean or a median from grouped data is an estimate. It pretends that the scores are spread evenly within each class.
 :::
 
 :::qa Find the percentile rank of a score of 45 in the empathy table from 1.2. [starting]
+### Short answer
+About the **75th** percentile. Count everyone in the classes below, and add the part of the class that lies under 45.
+
 ### The formula
 PR = [cf below + ((X − L) ÷ i) × f] ÷ N × 100
 where L is the exact lower limit of the class containing X, f its frequency, and cf below the cases under that class.
@@ -163,7 +180,7 @@ where L is the exact lower limit of the class containing X, f its frequency, and
 22 + 4.4 = 26.4 cases. PR = 26.4 ÷ 35 × 100 = **75.4**.
 
 ### Interpret
-A trainee scoring 45 has more empathy than about 75% of the group. Notice the reverse task (finding the score at a given percentile) uses the median formula with pN in place of N/2.
+A trainee with 45 did as well as or better than about 75% of the group. You can also go the other way and look for the score at a given percentile. Then use the median formula. For the 90th percentile, put 0.90 × N in the place of N/2.
 :::
 
 :::qa Compute the quartile deviation for the empathy table, given Q1 = 27.71. [starting]
@@ -175,7 +192,7 @@ Q3 = 39.5 + [(26.25 − 22) ÷ 8] × 10 = 39.5 + 5.31 = **44.81**
 Q = (Q3 − Q1) ÷ 2 = (44.81 − 27.71) ÷ 2 = 17.10 ÷ 2 = **8.55**
 
 ### Step 3: compare with the SD
-The SD of this table was 11.50. In a normal distribution Q is about two-thirds of the SD (0.6745 × SD = 7.76). Here Q = 8.55 is close, which agrees with the nearly symmetrical shape.
+The SD of this table was 11.50. In a normal curve Q is about two thirds of the SD, more exactly 0.6745 × 11.50 = 7.76. Here Q is 8.55, not far from it. So the middle half of the trainees is spread a little wider than in a perfect bell.
 :::
 
 :::qa Two sections of a class have means of 60 (30 students) and 70 (20 students). What is the combined mean? Why is it not 65? [starting]
@@ -186,10 +203,10 @@ The SD of this table was 11.50. In a normal distribution Q is about two-thirds o
 4. Combined mean = 3,200 ÷ 50 = **64**.
 
 ### Why not 65?
-65 is the simple average of the two means, which treats both sections as equal in size. Section A has more students, so it pulls the combined mean toward 60. This is a **weighted mean**: M = (n1M1 + n2M2) ÷ (n1 + n2).
+65 would be right if both sections were equally large. Section A has more students, so it pulls the result towards 60. This is a **weighted mean**: M = (n1M1 + n2M2) ÷ (n1 + n2).
 
 ### Where it matters
-Pooling results from several colleges, combining survey strata, or averaging marks across courses with different credits (the SGPA in CBCS is a weighted mean).
+You need it when you join results from colleges of different size, or put the layers of a survey together again. Your semester grade average works in the same way: a course with more credits counts more.
 :::
 
 :::qa Compute the average deviation of 4, 8, 6, 5, 7, and compare it with the SD. Why do statisticians prefer the SD? [starting]
@@ -203,15 +220,18 @@ Population SD = √(10 ÷ 5) = **1.41** (from section 1.4).
 | Point | AD | SD |
 |---|---|---|
 | Ease of understanding | Very easy | Harder |
-| Algebra | Absolute values are awkward | Squares are easy to work with |
+| In later formulas | Dropping the signs makes trouble | Squares are easy to work with |
 | Link to the normal curve | None | Defines the curve and its areas |
 | Use in further statistics | Rare | Basis of z, t, F, r and regression |
 | Sampling stability | Less stable | More stable across samples |
 
-The SD is always at least as large as the AD, because squaring gives extra weight to large deviations.
+The SD is never smaller than the AD, because squaring gives extra weight to large deviations.
 :::
 
 :::qa A distribution has mean 40, median 46 and SD 12. Compute Pearson's coefficient of skewness and describe the shape. [starting]
+### Short answer
+Sk = −1.5: a strong **negative** skew, with the tail among the low scores.
+
 ### Step 1: the formula
 Sk = 3(M − Md) ÷ SD
 
@@ -224,10 +244,13 @@ Sk = 3(40 − 46) ÷ 12 = 3(−6) ÷ 12 = **−1.5**
 - Values beyond about ±1 indicate marked skew.
 
 ### What it might mean in practice
-An easy test where most students scored well but a few failed badly; a measure of independence in daily living in a mostly healthy sample. For such data, report the median and IQR, and check before using a test that assumes normality.
+Perhaps the test was easy, so most did well and a few failed badly. Or you measured how well healthy older people manage at home: nearly all score at the top. For such data report the median and the IQR, and think twice before you use a test that expects a bell.
 :::
 
 :::qa A student cycles to college at 40 km/h and back at 60 km/h. Which kind of mean gives the right average speed, and why? [starting]
+### Short answer
+The **harmonic mean**, 48 km/h. The student spends more time at the slow speed, so it counts more.
+
 ### The three means
 | Mean | Formula | Here |
 |---|---|---|
@@ -239,7 +262,7 @@ An easy test where most students scored well but a few failed badly; a measure o
 For **equal distances** travelled at different speeds, use the **harmonic mean**: 48 km/h.
 
 ### Why
-Say the trip is 120 km each way. Going takes 3 hours; returning takes 2 hours. Total 240 km in 5 hours = 48 km/h. She spends more **time** at the slower speed, so the true average leans toward 40.
+Check it with an easy number and pretend that the way is 120 km. Going takes 3 hours and returning takes 2. That is 240 km in 5 hours, so 48 km/h. The student spends more **time** at 40 than at 60, so the average leans towards 40.
 
 ### When each mean is used
 - Arithmetic: most scores.
@@ -249,7 +272,7 @@ Say the trip is 120 km each way. Going takes 3 hours; returning takes 2 hours. T
 
 :::qa What is sampling error, and how is it different from a mistake? Illustrate with an example. [starting]
 ### Definition
-Sampling error is the **chance** difference between a sample statistic and the population parameter, which happens simply because a sample is only part of the population.
+Sampling error is the **chance** difference between your sample and the whole population. Nobody did anything wrong. A part is simply never an exact copy of the whole.
 
 ### Example
 A college has 1,000 students whose true mean sleep is 6.5 hours. Five random samples of 50 give means of 6.3, 6.6, 6.8, 6.4 and 6.5. None of these is a mistake; they vary by chance around 6.5.
@@ -263,12 +286,15 @@ A college has 1,000 students whose true mean sleep is 6.5 hours. Five random sam
 | Mistakes | Data entry errors | No, check the data |
 
 ### Why it matters for inference
-Inferential statistics exists to measure sampling error: the standard error, confidence intervals and p values all describe how far a statistic is likely to wander by chance.
+Inferential statistics was made to measure this wobble. The standard error, the confidence interval and the p value all ask how far a result may wander by chance alone.
 :::
 
 ## 4.2 Q&A bank · Beginner [core][beginner]
 
 :::qa On an IQ test (mean 100, SD 15), what percentage of people score between 90 and 120? Show the z and area working. [beginner]
+### Short answer
+About **66%**. Turn both scores into z, look up the two areas and add them, because the scores lie on opposite sides of the mean.
+
 ### Step 1: convert both scores to z
 - 90: z = (90 − 100) ÷ 15 = **−0.67**
 - 120: z = (120 − 100) ÷ 15 = **+1.33**
@@ -290,6 +316,9 @@ For 115 to 130: z = 1.00 (area .3413) and z = 2.00 (area .4772). **Subtract**: .
 :::
 
 :::qa A sample of 36 students on a stress-management course has a mean resilience score of 105. The population mean is 100 with SD 15. Is the course group different? Test at .05 and .01. [beginner]
+### Short answer
+z = 2.00. That is significant at .05 and not at .01.
+
 ### Step 1: hypotheses
 - H0: μ = 100
 - H1: μ is not 100 (two-tailed)
@@ -309,17 +338,20 @@ z = (M − μ) ÷ SE = (105 − 100) ÷ 2.5 = **2.00**
 Exact two-tailed p = .046.
 
 ### Step 5: interpret honestly
-The group's mean is significantly above the population mean at .05 but not at .01. Effect size d = (105 − 100) ÷ 15 = 0.33, a small-to-medium effect. With no control group, the course is not shown to have **caused** the difference: the students may have been more resilient to begin with (selection).
+The group lies above the population mean, and the evidence is moderate. The effect size is d = (105 − 100) ÷ 15 = 0.33, between small and medium. But there is no control group. So nobody knows whether the course **caused** it. Perhaps the more resilient students signed up. That is the threat called selection.
 :::
 
 :::qa In the previous problem, suppose the true effect is exactly 5 points. What is the power of the test, and how many students would give 80% power? [beginner]
+### Short answer
+Power is only about **52%**. For 80% you need **71 students**.
+
 ### Step 1: find the critical mean under H0
 Two-tailed α = .05, so reject if M is above 100 + 1.96 × 2.5 = **104.9** (or below 95.1).
 
 ### Step 2: power is the chance of passing that line if the true mean is 105
 z = (104.9 − 105) ÷ 2.5 = **−0.04**. The area above z = −0.04 is about .516. (The chance of falling below 95.1 is negligible.)
 
-**Power is about 52%**: nearly a coin toss. β (Type II risk) is about 48%.
+So **power is about 52%**. Even if the course truly adds 5 points, such a study finds it only about every second time. The risk of a miss, β, is about 48%.
 
 ### Step 3: sample size for 80% power
 n = [(z for α/2 + z for power) × σ ÷ difference]²
@@ -332,10 +364,13 @@ n = [(z for α/2 + z for power) × σ ÷ difference]²
 | n from 36 to 71 | 52% to 80% |
 | Larger true effect | Higher |
 | α from .05 to .01 | Lower |
-| Smaller σ (more reliable measure, more homogeneous sample) | Higher |
+| Smaller σ (better measure, people who are more alike) | Higher |
 :::
 
 :::qa Compute Pearson's r and Spearman's rho for X = 1, 2, 3, 4, 5 and Y = 2, 4, 6, 8, 30. Why do they differ? [beginner]
+### Short answer
+r = **.83** and rho = **1.00**. Y always rises with X, but not in a straight line. Rho sees only the order, and r asks for the line.
+
 ### Pearson's r
 | Sums | Value |
 |---|---|
@@ -354,15 +389,17 @@ n = [(z for α/2 + z for power) × σ ÷ difference]²
 Ranks of X: 1, 2, 3, 4, 5. Ranks of Y: 1, 2, 3, 4, 5. Every d = 0, so Σd² = 0 and ρ = 1 − 0 = **1.00**.
 
 ### Why they differ
-- The relation is **perfectly monotonic** (Y always rises with X), so rho is perfect.
-- It is **not perfectly linear**: the last point (5, 30) is far off the straight line through the others, and Pearson's r measures fit to a straight line.
-- The outlier both inflates the variance of Y and bends the line.
+- Y goes up each time X goes up. Such a relation is called **monotonic**. The order fits perfectly, so rho is perfect.
+- It is **not a straight line**. The first four points lie on one, and the last (5, 30) shoots far above it. Pearson's r notices that.
 
 ### Lesson
-Always plot the data. If the relation is monotonic but curved, or has outliers, report Spearman's rho (or transform), and say why.
+Always draw the scatter plot first. If the dots rise in a curve, or if one lies far away, report Spearman's rho and say why.
 :::
 
 :::qa Urban and rural patients (50 each) choose among medication only, therapy only, or both. Urban: 20, 15, 15. Rural: 10, 25, 15. Is treatment preference related to area? [beginner]
+### Short answer
+χ² = 5.83 with 2 df, just under the line of 5.99. So a link was **not** shown, though the pattern is worth a larger study.
+
 ### Step 1: totals
 | | Medication | Therapy | Both | Total |
 |---|---|---|---|---|
@@ -390,10 +427,13 @@ Always plot the data. If the relation is monotonic but curved, or has outliers, 
 df = (2 − 1)(3 − 1) = 2. Critical χ² at .05 = 5.99. 5.83 is just below it: **not significant** (p = .054).
 
 ### Step 5: interpret
-There is a trend (urban patients choosing medication more, rural patients therapy more), but the evidence is not strong enough at .05 with 100 people. Cramér's V = √(5.83 ÷ 100) = .24 suggests a small-to-moderate association that a larger study might confirm. Do not report this as "no difference".
+In this sample urban patients chose medication more often and rural patients therapy. With 100 people the evidence is not strong enough at .05. The size of the link is Cramér's V = √(5.83 ÷ 100) = .24, between small and medium. A larger study might confirm it. So do not write "there is no difference". Write "no significant difference was found".
 :::
 
 :::qa Analyse the six clients' before and after anxiety scores (from 2.5) wrongly with an independent t-test, and compare with the paired t. What does this show? [beginner]
+### Short answer
+The wrong test gives t = 2.45, the right one 5.16, from the very same numbers. Comparing people with themselves removes a lot of noise.
+
 ### The data
 Before: 20, 18, 25, 22, 17, 24 (M = 21, s² = 10.4). After: 15, 16, 19, 20, 14, 18 (M = 17, s² = 5.6).
 
@@ -410,10 +450,13 @@ t = **5.16**, df = 5, p = .004
 - The paired test works on each person's **change**, so those stable differences cancel out. The SD of the differences (1.90) is much smaller than the SDs of the raw scores (3.2 and 2.4).
 
 ### Conclusion
-Using the wrong test does not just break an assumption (independence); it throws away power. Here both happen to be significant, but in smaller effects the independent test would often miss a real change.
+The wrong test breaks the rule that scores must be independent, and it throws power away. Here both results are significant by luck of a large effect. With a smaller effect the independent test would often miss a real change.
 :::
 
 :::qa On an IQ test (mean 100, SD 15), what score marks the 90th percentile, and which stanine does an IQ of 91 fall in? [beginner]
+### Short answer
+The 90th percentile is an IQ of about **119**. An IQ of 91 falls in stanine **4**.
+
 ### Part 1: the 90th percentile
 1. Find the z that has 90% of the curve below it: area from the mean = .40, so z = **1.28**.
 2. Convert: X = M + z × SD = 100 + 1.28 × 15 = **119.2**.
@@ -424,10 +467,13 @@ Using the wrong test does not just break an assumption (independence); it throws
 3. Check against the bands: stanine 4 covers z from −0.75 to −0.25, which includes −0.60.
 
 ### Why both conversions matter
-Clinical reports often give percentiles to families and stanines or scaled scores to schools. Being able to move between raw, z, percentile and stanine lets you check reports for errors.
+Families are often given percentiles, and schools get stanines. If you can change one into the other, you can explain a report, and you will notice when a number in it cannot be right.
 :::
 
 :::qa Sixteen trainees rate their confidence (M = 52, s = 8). Does this differ from the known average of 48? Then build a 95% confidence interval. [beginner]
+### Short answer
+t = 2.00, and the line for 15 df is 2.13, so **no**, not significantly. The interval, 47.7 to 56.3, contains 48 and says the same.
+
 ### Why t, not z
 The population SD is unknown (we only have s), and n is small, so use the **t distribution** with n − 1 df.
 
@@ -444,10 +490,15 @@ Critical t (df 15, two-tailed .05) = **2.13**. 2.00 is short of it: **not signif
 52 ± 2.13 × 2 = 52 ± 4.26, so **47.74 to 56.26**.
 
 ### Step 5: the link between the two
-The interval **includes 48**, which is exactly why the test was not significant. A two-tailed test at .05 and a 95% CI always agree. Note that with z (1.96) the same data would have looked significant; small samples need the wider t.
+The interval **includes 48**, and that is why the test was not significant. Here the two always agree: a 95% CI holds just those values that a two-tailed test at .05 would not reject.
+
+With 1.96 in place of 2.13 the same data would have looked significant. A small sample needs the wider t.
 :::
 
 :::qa A correlation of r = .30 is found between sleep quality and mood in 50 students. Is it significant? Show the t test for r. [beginner]
+### Short answer
+Yes: t = 2.18 passes the line of 2.01. But the two share only 9% of their variance.
+
 ### The formula
 t = r × √(n − 2) ÷ √(1 − r²), with df = n − 2
 
@@ -455,7 +506,7 @@ t = r × √(n − 2) ÷ √(1 − r²), with df = n − 2
 1. √(n − 2) = √48 = 6.93
 2. √(1 − r²) = √(1 − .09) = √.91 = .954
 3. t = .30 × 6.93 ÷ .954 = 2.08 ÷ .954 = **2.18**
-4. Critical t (df 48, two-tailed .05) ≈ **2.01**
+4. Critical t (df 48, two-tailed .05) is about **2.01**
 
 ### Decision
 2.18 exceeds 2.01, so r = .30 is **significant** at .05. r² = .09: 9% shared variance.
@@ -465,6 +516,9 @@ With n = 500, r = .10 would also be significant, but it shares only 1% of varian
 :::
 
 :::qa Two groups of unequal size are compared: Group 1 (n = 4): 10, 12, 14, 16. Group 2 (n = 6): 6, 8, 9, 10, 11, 10. Compute the independent t. [beginner]
+### Short answer
+t(8) = 2.92, p = .019. Group 1 is significantly higher.
+
 ### Step 1: means and sums of squares
 - Group 1: M = 13; deviations −3, −1, 1, 3; SS1 = 9 + 1 + 1 + 9 = **20**
 - Group 2: M = 9; deviations −3, −1, 0, 1, 2, 1; SS2 = 9 + 1 + 0 + 1 + 4 + 1 = **16**
@@ -479,10 +533,13 @@ SE = √[4.5 × (1/4 + 1/6)] = √(4.5 × 0.4167) = √1.875 = **1.369**
 t = (13 − 9) ÷ 1.369 = **2.92**, df = 8. Critical t = 2.31: **significant** (p = .019).
 
 ### Note on unequal n
-With unequal groups, the pooled formula weights each group's variance by its df. If the smaller group also had the larger variance, the test would become unreliable: then use Welch's t.
+The larger group counts more in the pooled variance. That is fair as long as both variances are alike. If the smaller group has the much larger variance, the test gives too many false alarms. Then use Welch's t.
 :::
 
 :::qa Theory predicts that 50%, 30% and 20% of clients prefer individual, group and online counselling. In a sample of 100, the counts are 40, 35 and 25. Test the fit. [beginner]
+### Short answer
+χ² = 4.08 with 2 df, below 5.99. The counts are close enough to the theory.
+
 ### Step 1: expected frequencies from the theory
 E = 50, 30 and 20.
 
@@ -495,13 +552,19 @@ E = 50, 30 and 20.
 | Total | 100 | 100 | **4.08** |
 
 ### Step 3: decide
-df = 3 − 1 = 2; critical χ² = 5.99. 4.08 is below it: the data **fit** the theory (p = .13).
+df = 3 − 1 = 2, and the critical χ² is 5.99. 4.08 is below it (p = .13). The data **do not contradict** the theory.
 
 ### Note
-A goodness-of-fit test can use any expected pattern, not only "all equal". A non-significant result here is the hoped-for outcome: it means the theory is not contradicted.
+The expected pattern can be anything, not only equal shares. And here you hope for a result that is **not** significant. It does not prove the theory. Another theory might fit these 100 people just as well.
 :::
 
 :::qa For the help-seeking table (women 30 yes, 20 no; men 15 yes, 35 no), compute the odds ratio and explain how it differs from phi. [beginner]
+### Short answer
+The odds ratio is **3.5**. It compares the odds of two groups. Phi (.30) says how strongly the two variables go together.
+
+### What are odds?
+Odds are "yes" divided by "no". If 30 ask for help and 20 do not, the odds are 30 to 20, or 1.5. That is not the same as the probability, which is 30 out of 50, or .60.
+
 ### Step 1: odds in each group
 - Women: 30 ÷ 20 = **1.5**
 - Men: 15 ÷ 35 = **0.43**
@@ -509,7 +572,7 @@ A goodness-of-fit test can use any expected pattern, not only "all equal". A non
 ### Step 2: odds ratio
 OR = 1.5 ÷ 0.43 = (30 × 35) ÷ (20 × 15) = 1,050 ÷ 300 = **3.5**
 
-Women's odds of seeking help are 3.5 times men's.
+Women's odds of seeking help are 3.5 times men's. Do not say "women are 3.5 times as likely". The probabilities are .60 and .30, so women are twice as likely.
 
 ### Step 3: compare with phi (.30)
 | Index | Range | Meaning | Best for |
@@ -518,10 +581,13 @@ Women's odds of seeking help are 3.5 times men's.
 | Odds ratio | 0 to infinity; 1 = no association | Ratio of odds | Epidemiology, logistic regression, case-control studies |
 
 ### Why the OR is popular
-It is not affected by how the sample was drawn (it works in case-control designs), and it is what logistic regression reports.
+It also works in [[case-control studies -> research-methods/3.2]], where the researcher decides how many ill and healthy people to take, so that probabilities cannot be worked out. And it is the number that logistic regression reports.
 :::
 
 :::qa In mental health screening, explain Type I and Type II errors, and link them to sensitivity and specificity. [beginner]
+### Short answer
+A false positive is like a Type I error, a false negative like a Type II error. Sensitivity is the power of a screening test. Specificity is its ability to leave healthy people in peace.
+
 ### The screening table
 | | Person truly has depression | Person does not |
 |---|---|---|
@@ -531,19 +597,24 @@ It is not affected by how the sample was drawn (it works in case-control designs
 ### The terms
 - **Sensitivity** = true positives ÷ all who have it (like power).
 - **Specificity** = true negatives ÷ all who do not (like 1 − α).
-- **Positive predictive value** = true positives ÷ all positives; it falls when the condition is rare.
+- **Positive predictive value** = true positives ÷ all positives. It falls when the condition is rare, because then most alarms come from healthy people.
 
 ### The trade-off
-Lowering the cut-off on a questionnaire catches more true cases (higher sensitivity, fewer Type II errors) but flags more healthy people (lower specificity, more Type I errors). Which error is worse depends on the cost: missing suicidal depression is far worse than a second interview for someone who is well, so screening tools usually favour sensitivity.
+Lower the cut-off of a questionnaire, and you catch more people who are ill. You also send more healthy people for a second talk. Which mistake is worse? To miss someone who is depressed and suicidal is far worse than one extra interview for a person who is well. So screening usually favours **sensitivity**.
+
+No score replaces the question. Whatever the number says, ask about suicidal thoughts directly.
 
 ### Link to signal detection
-Moving the cut-off is moving the **criterion**; a better test increases **d′**, separating the two groups so both errors fall.
+Moving the cut-off means moving the **criterion**. It only trades one mistake for the other. A **better test** pulls the two groups apart (a larger d′), and then both mistakes become rarer. You know this from [[signal detection -> sensation-perception/2.2]].
 :::
 
 :::qa Compute Spearman's rho when there are ties: X = 10, 20, 20, 30, 40; Y = 1, 3, 2, 5, 4. [beginner]
+### Short answer
+Tied scores share the average of their places. Rho is **.875**.
+
 ### Step 1: rank, sharing tied ranks
-- X ranks (lowest = 1): 10 → 1; the two 20s share ranks 2 and 3 → **2.5 each**; 30 → 4; 40 → 5.
-- Y ranks: 1 → 1, 3 → 3, 2 → 2, 5 → 5, 4 → 4.
+- X, lowest first: 10 gets rank 1. The two 20s stand on places 2 and 3, so each gets **2.5**. Then 30 gets 4 and 40 gets 5.
+- Y: the scores 1, 3, 2, 5, 4 are already their own ranks.
 
 ### Step 2: differences
 | X rank | Y rank | d | d² |
@@ -559,12 +630,15 @@ Moving the cut-off is moving the **criterion**; a better test increases **d′**
 ρ = 1 − (6 × 2.5) ÷ [5 × (25 − 1)] = 1 − 15 ÷ 120 = **.875**
 
 ### A note on ties
-With ties the shortcut formula is slightly off. The exact method is to compute Pearson's r on the ranks, which gives .872 here. With few ties the difference is trivial; with many ties, use the exact method or Kendall's tau.
+With ties the short formula is slightly off. The exact way is Pearson's r worked out on the ranks. Here it gives .872, so the difference hardly matters. With many ties use the exact way, or Kendall's tau.
 :::
 
 ## 4.3 Q&A bank · Advanced [core][advanced]
 
 :::qa Compute a full two-way ANOVA. Feedback (A1 none, A2 praise) is crossed with Task (B1 easy, B2 hard), with three students per cell. Scores: A1B1 4, 5, 6; A1B2 6, 7, 8; A2B1 5, 6, 7; A2B2 10, 11, 12. [advanced]
+### Short answer
+Feedback, task and their interaction are all significant. Praise helps a little on easy tasks and a lot on hard ones.
+
 ### Step 1: means
 | | B1 easy | B2 hard | Row mean |
 |---|---|---|---|
@@ -602,10 +676,13 @@ Critical F(1, 8) at .05 = 5.32. **All three effects are significant.**
 ### Step 8: interpret
 - The interaction comes first: praise adds 1 point on easy tasks (6 versus 5) but 4 points on hard tasks (11 versus 7).
 - Partial η² for the interaction = 6.75 ÷ (6.75 + 8) = .46.
-- So "praise helps" is true, but mainly for hard tasks: the main effect of feedback is an average of two quite different simple effects.
+- So "praise helps" is true, and it is true mostly for hard tasks. The main effect of feedback averages two quite different stories.
 :::
 
 :::qa A researcher finds that childhood adversity predicts depression through rumination. Path a (adversity to rumination) = 0.40, SE 0.08; path b (rumination to depression, controlling adversity) = 0.50, SE 0.10. Test the indirect effect. [advanced]
+### Short answer
+The indirect effect is 0.20, and the Sobel test gives z = 3.54, so it is significant. Today you would test it by bootstrapping instead.
+
 ### Step 1: the indirect effect
 ab = 0.40 × 0.50 = **0.20**: for each unit of adversity, depression rises by 0.20 units through rumination.
 
@@ -617,16 +694,19 @@ SE(ab) = √(b² × SEa² + a² × SEb²)
 z = 0.20 ÷ 0.0566 = **3.54**, p below .001.
 
 ### Step 3: the modern method
-The sampling distribution of ab is usually **skewed**, so the Sobel test's normal assumption is poor. Instead, **bootstrap**: resample the data thousands of times, compute ab each time, and take the middle 95% as the confidence interval. If the interval excludes zero, the indirect effect is significant.
+The Sobel test expects ab to wobble in the shape of a bell. It does not: a product of two numbers is usually **skewed**. So **bootstrap**. Draw thousands of new samples from your own data, work out ab each time, and keep the middle 95%. That is your confidence interval. If zero is not in it, the indirect effect is significant.
 
 ### Step 4: full or partial mediation?
-Compare the total effect (c) with the direct effect (c′). If c′ is still significant, mediation is partial. Modern writers prefer to report the size of the indirect effect and its interval rather than the full/partial label.
+Compare the total effect of adversity (c) with what is left when rumination is held constant (c′, the direct effect). If c′ is still significant, mediation is called partial. Many now leave this label out and simply report how large the indirect effect is, with its interval.
 
 ### Step 5: the limit
-With cross-sectional data, mediation is a **statistical** pattern. It cannot prove that adversity came first, rumination second and depression third. Longitudinal data, measuring each variable at a later time point, make the causal story much more credible.
+If everything was asked on one day, this is only a **pattern in numbers**. It cannot show that rumination came before depression. Perhaps depressed people ruminate more. Measure each variable at a later time than the one before, and the story becomes much more believable.
 :::
 
 :::qa Two predictors correlate with exam anxiety: sleep problems r = .50, perfectionism r = .40, and with each other r = .30. Compute the standardised betas and R². [advanced]
+### Short answer
+Sleep problems have a beta of **.42**, perfectionism **.27**. Together they explain **32%** of the variance.
+
 ### The formulas for two predictors
 - β1 = (r_y1 − r_y2 × r_12) ÷ (1 − r_12²)
 - β2 = (r_y2 − r_y1 × r_12) ÷ (1 − r_12²)
@@ -640,25 +720,28 @@ With cross-sectional data, mediation is a **statistical** pattern. It cannot pro
 - Perfectionism: β2 = (.40 − .50 × .30) ÷ .91 = (.40 − .15) ÷ .91 = **.27**
 
 ### Step 3: R²
-R² = .42 × .50 + .27 × .40 = .209 + .110 = **.32**
+R² = .418 × .50 + .275 × .40 = .209 + .110 = **.32**
 
 ### Step 4: interpret
 - Together the predictors explain 32% of the variance in anxiety.
-- That is less than .25 + .16 = .41, the sum of their separate r² values, because the predictors **overlap** (r = .30): part of what each explains is shared.
-- Each beta is smaller than its simple r for the same reason. If the predictors correlated .90, the betas would become unstable: that is **multicollinearity**.
+- Alone, sleep would explain .25 and perfectionism .16, in sum .41. Together they explain less, because they **overlap**. Perfectionists also sleep badly, and this shared part can be counted only once.
+- For the same reason each beta is smaller than its simple r. If the two predictors went together at .90, nobody could tell their work apart. That is **multicollinearity**.
 :::
 
 :::qa A new anxiety scale correlates .40 with a job-performance rating. The scale's reliability is .80 and the rating's is .70. What would the correlation be if both were perfectly reliable? And how much longer must a test with α = .70 be to reach .85? [advanced]
+### Short answer
+With perfect measures the correlation would be about **.53**. To reach .85 the test must be about **2.4 times** as long.
+
 ### Part 1: correction for attenuation
 r_true = r_xy ÷ √(r_xx × r_yy) = .40 ÷ √(.80 × .70) = .40 ÷ √.56 = .40 ÷ .748 = **.53**
 
-So measurement error has hidden part of the real relation. This is why unreliable measures **attenuate** correlations and reduce power. (Use the corrected value to think about theory, not to claim the prediction you can actually make.)
+So error in the measures has hidden a part of the real relation. This weakening is called **attenuation**. Use the corrected value only to think about theory. In real life you have the real, imperfect test, and it predicts with .40.
 
 ### Part 2: how much longer for α = .85?
 Rearranged Spearman-Brown: k = r_new × (1 − r_old) ÷ [r_old × (1 − r_new)]
 = .85 × .30 ÷ (.70 × .15) = .255 ÷ .105 = **2.43**
 
-A 10-item scale would need about 24 items of similar quality.
+A 10-item scale would need 10 × 2.43 = 24.3, so 25 items of the same quality.
 
 ### Practical judgement
 | Option | Cost | Benefit |
@@ -669,6 +752,9 @@ A 10-item scale would need about 24 items of similar quality.
 :::
 
 :::qa An SPSS two-way ANOVA table reports SS effect = 24, SS error = 96, total SS = 200, with 3 groups for the effect and N = 60. Compute η², partial η² and ω² for the effect, and explain the difference. [advanced]
+### Short answer
+η² = .12, partial η² = .20, ω² = .10. The same effect, seen against three different backgrounds.
+
 ### The numbers you need
 - df effect = 3 − 1 = 2
 - Assume the error df = 54 (60 minus 6 cells in a 3 × 2 design), so MS error = 96 ÷ 54 = 1.78
@@ -683,23 +769,26 @@ partial η² = SS effect ÷ (SS effect + SS error) = 24 ÷ (24 + 96) = **.20**
 ω² = (SS effect − df effect × MS error) ÷ (SS total + MS error) = (24 − 2 × 1.78) ÷ (200 + 1.78) = 20.44 ÷ 201.78 = **.10**
 
 ### What the differences mean
-| Index | Denominator | Use and caution |
+| Index | Compared with | Use and caution |
 |---|---|---|
-| η² | All variance | Shares of the total; sums to at most 1 across effects |
-| Partial η² | Effect plus error only | SPSS default; larger; values from different designs are not comparable, and they can sum to more than 1 |
-| ω² | Corrected total | Less biased estimate of the population effect; best for small samples |
+| η² | All the variance | The shares of all effects add up to 1 at most |
+| Partial η² | This effect plus error | Printed by SPSS. Larger. Shares can add up to more than 1, so do not compare it across designs |
+| ω² | All the variance, corrected | The fairest guess for the population, above all with few people |
 
 Always state which one you report.
 :::
 
 :::qa How do you decide how many factors to keep in an exploratory factor analysis, and why is the eigenvalue-above-1 rule criticised? [advanced]
+### Short answer
+Run a **parallel analysis**, look at the scree plot, and choose the solution that also makes sense. The rule "eigenvalue above 1" usually keeps too many.
+
 ### The main methods
 | Method | How it works | Strength | Weakness |
 |---|---|---|---|
 | Kaiser's rule | Keep factors with eigenvalue above 1 (each explains more than one item's worth of variance) | Simple; the SPSS default | Often keeps too many with many items; arbitrary cut |
 | Scree test | Plot eigenvalues; keep those before the 'elbow' | Visual, intuitive | Subjective when there is no clear elbow |
 | **Parallel analysis** | Compare eigenvalues with those from random data of the same size; keep factors whose eigenvalues are larger | Most accurate in simulation studies | Needs software (freely available) |
-| Velicer's MAP test | Keeps factors while the average squared partial correlation falls | Good accuracy | Less familiar |
+| Velicer's MAP test | Takes factors out until the items have little left in common | Good accuracy | Less familiar |
 | Interpretability and theory | Are the factors meaningful, with at least three clean items each? | Keeps the solution useful | Can be abused to fit expectations |
 
 ### A sound procedure
@@ -710,12 +799,15 @@ Always state which one you report.
 5. Confirm it in a **new sample** with CFA.
 
 ### Why Kaiser's rule fails
-With 40 items, an eigenvalue of 1.1 is only 2.75% of the variance; random data alone produce several eigenvalues above 1. It also ignores sampling error. That is why parallel analysis is now recommended.
+With 40 items, an eigenvalue of 1.1 stands for only 2.75% of the variance (1.1 ÷ 40). Hardly a great hidden force. Worse, even pure random numbers give several eigenvalues above 1. The rule does not allow for this. Parallel analysis does, because it compares your data with just such random numbers.
 :::
 
 :::qa After the revision-methods ANOVA in 3.1 (means 5, 7, 10; MS within = 0.667; n = 4 per group; df within = 9), run Tukey's HSD. Which pairs differ? [advanced]
+### Short answer
+HSD = 1.61. All three pairs lie further apart than that, so **all three differ**.
+
 ### Step 1: the formula
-HSD = q × √(MS within ÷ n), where q comes from the studentised range table for k = 3 groups and df = 9 at .05: **q = 3.95**.
+HSD, the "honestly significant difference", is the smallest gap that counts. HSD = q × √(MS within ÷ n), where q comes from the studentised range table for k = 3 groups and df = 9 at .05: **q = 3.95**.
 
 ### Step 2: compute HSD
 √(0.667 ÷ 4) = √0.1667 = 0.408. HSD = 3.95 × 0.408 = **1.61**
@@ -728,10 +820,13 @@ HSD = q × √(MS within ÷ n), where q comes from the studentised range table f
 | Self-testing vs re-reading | 10 − 5 = 5 | Yes |
 
 ### Step 4: report
-All three methods differ: self-testing is best, then highlighting with summary, then re-reading. Tukey keeps the familywise error at .05 across all three comparisons.
+Self-testing is best, then highlighting with a summary, then re-reading. Tukey's test keeps the risk of even one false alarm at 5% for all three comparisons together.
 :::
 
 :::qa Four people rank three study conditions (1 = best). Ranks: P1 1, 2, 3; P2 1, 3, 2; P3 1, 2, 3; P4 2, 1, 3. Run a Friedman test. [advanced]
+### Short answer
+χ²F = 4.5 with 2 df, below 5.99: **not significant**.
+
 ### Step 1: rank sums per condition
 - Condition A: 1 + 1 + 1 + 2 = **5**
 - Condition B: 2 + 3 + 2 + 1 = **8**
@@ -746,10 +841,13 @@ All three methods differ: self-testing is best, then highlighting with summary, 
 - χ²F = 0.25 × 210 − 3 × 4 × 4 = 52.5 − 48 = **4.5**
 
 ### Step 4: decide
-df = k − 1 = 2; critical value 5.99. Not significant (p = .105). Condition A looks preferred, but four people are too few to be sure. (With samples this small, exact tables are better than the chi-square approximation.)
+df = k − 1 = 2, and the critical value is 5.99. Not significant (p = .105). Condition A looks like the favourite, but four people are too few to be sure. With so few people, special tables for small samples are more exact than chi-square.
 :::
 
 :::qa In a therapy trial, pre-test means were 20 (therapy) and 24 (control), grand mean 22; post-test means were 30 and 32. The pooled within-group slope of post on pre is 0.8. Compute ANCOVA-adjusted post-test means and explain what happened. [advanced]
+### Short answer
+Adjusted, therapy has **31.6** and control **30.4**. The order turns round, because the control group had started higher.
+
 ### The formula
 Adjusted mean = observed post mean − b × (group's pre mean − grand pre mean)
 
@@ -765,34 +863,42 @@ Adjusted mean = observed post mean − b × (group's pre mean − grand pre mean
 | Therapy | 30 | 31.6 |
 | Control | 32 | 30.4 |
 
-The control group looked better (32 versus 30), but it **started** higher. After adjusting for the pre-test, the therapy group is ahead. ANCOVA asks: what would the post-test means be if both groups had started at the same level?
+At the end the control group looked better, 32 against 30. But it had also **started** better, 24 against 20. ANCOVA asks: where would both groups have ended if both had started at 22? Then therapy is ahead.
 
 ### Caution
-In randomised trials, this adjustment adds power. In non-randomised groups, it cannot remove all pre-existing differences, especially if the pre-test is unreliable or other unmeasured differences exist (Lord's paradox shows two reasonable analyses can disagree).
+When chance made the groups, this adjustment adds power. When it did not, be careful. The groups may differ in things you never measured, and a shaky pre-test corrects too little. Two sensible analyses of the same data can then give opposite answers. This is known as **Lord's paradox**.
 :::
 
 :::qa A regression gives Ŷ = 2 + 0.5X + 0.3W + 0.4(X × W), where W (social support) is centred with SD 1. Compute the simple slopes of X (stress) at low and high support, and interpret. [advanced]
+### Short answer
+The slope of stress is **0.1** at low support and **0.9** at high support. So here support makes stress hit **harder**, which should make you check your signs.
+
 ### Step 1: the slope of X depends on W
 Rearranging: Ŷ = (2 + 0.3W) + (0.5 + 0.4W)X. The slope of X is **0.5 + 0.4W**.
 
 ### Step 2: pick values of W
-Conventionally one SD below and above the mean: W = −1 and W = +1.
+The custom is to take one SD below and one SD above the mean: W = −1 and W = +1.
 - Low support (W = −1): slope = 0.5 − 0.4 = **0.1**
 - Mean support (W = 0): slope = **0.5**
 - High support (W = +1): slope = 0.5 + 0.4 = **0.9**
 
 ### Step 3: interpret
-With this sign, stress predicts depression **more strongly** when support is high, which would be surprising. If the coefficient had been −0.4, support would buffer stress (slope 0.9 at low support, 0.1 at high). Always check the sign before writing the story.
+As written, stress goes with depression **more strongly** when support is high. That would be a surprise. If the number had been −0.4, the picture would turn round: a slope of 0.9 at low support and 0.1 at high support. Then support would protect. So always work out the slopes before you write the story.
 
 ### Reporting
-Test each simple slope for significance, plot the lines, and give the region of W where the slope is significant (the Johnson-Neyman method).
+Test each slope, and draw both lines. You can also say from which level of support on the slope is significant. This is the **Johnson-Neyman** method.
 :::
 
 :::qa In a logistic regression predicting relapse, B for "number of previous episodes" is 0.69 and the intercept is −2. Interpret B and predict the probability of relapse for a person with 2 previous episodes. [advanced]
+### Short answer
+Each earlier episode **doubles the odds**. With 2 earlier episodes the probability of relapse is about **.35**.
+
 ### Step 1: B as an odds ratio
 Exp(B) = e^0.69 = **2.0**: each additional previous episode **doubles the odds** of relapse.
 
 ### Step 2: the logit for 2 episodes
+The equation does not give a probability at once. It gives the **logit**, which is the logarithm of the odds.
+
 logit = −2 + 0.69 × 2 = −2 + 1.38 = **−0.62**
 
 ### Step 3: convert the logit to a probability
@@ -805,10 +911,15 @@ p = 1 ÷ (1 + e^0.62) = 1 ÷ (1 + 1.86) = 1 ÷ 2.86 = **.35**
 | 2 | −0.62 | .35 |
 | 4 | 0.76 | .68 |
 
-Doubling the odds does not double the probability: the effect on probability depends on where you start. Report odds ratios with confidence intervals, and check model fit (classification table, a pseudo-R², the Hosmer-Lemeshow test).
+Doubling the odds does not double the probability. How much the probability rises depends on where you start. Report the odds ratio with its confidence interval. Then check the model: how many people does it place in the right group? The **Hosmer-Lemeshow test** also looks at the fit.
+
+These numbers are made up for practice. They are not real risks to tell a patient.
 :::
 
 :::qa A criterion has SD 10 and correlates .60 with a predictor. Compute the standard error of estimate and a rough 95% band around a predicted score of 70. [advanced]
+### Short answer
+The standard error of estimate (SEE) is **8**, so the band runs from about **54 to 86**.
+
 ### Step 1: SEE
 SEE = SDy × √(1 − r²) = 10 × √(1 − .36) = 10 × √.64 = 10 × 0.8 = **8**
 
@@ -816,13 +927,16 @@ SEE = SDy × √(1 − r²) = 10 × √(1 − .36) = 10 × √.64 = 10 × 0.8 = 
 70 ± 1.96 × 8 = 70 ± 15.7, so about **54 to 86**.
 
 ### Step 3: interpret
-Even a correlation of .60, which is large in psychology, leaves wide uncertainty for an individual: the error is 80% of the original SD. That is why selection decisions should rarely rest on one predictor.
+A correlation of .60 is large in psychology. Still, for one person the prediction is wide open: the error is 80% of the SD you began with. So do not choose or refuse a person on the ground of one test alone.
 
 ### Note
-In small samples the exact prediction interval is wider still, because it also includes uncertainty in the regression line itself.
+With few people the true band is wider still, because the line itself is only a guess.
 :::
 
 :::qa In item analysis, 40 students make up the top 27% and 40 the bottom 27%. On an item, 32 of the top group and 12 of the bottom group are correct. Compute the difficulty and discrimination indices and judge the item. [advanced]
+### Short answer
+p = **.55**, of middle difficulty, and D = **.50**, very good. Keep the item.
+
 ### Step 1: difficulty index (p)
 p = (U + L) ÷ (nU + nL) = (32 + 12) ÷ 80 = **.55**: 55% answered correctly, a medium-difficulty item.
 
@@ -836,10 +950,13 @@ D = (U − L) ÷ n per group = (32 − 12) ÷ 40 = **.50**
 | D | .40 or more: very good; .20 to .39: acceptable; below .20: revise; negative: discard | Very good |
 
 ### Why the 27% groups
-Kelley showed that the upper and lower 27% give the best balance between extreme groups (sharp contrast) and enough cases (stable estimates). The point-biserial item-total correlation is the modern alternative.
+Small groups at the very ends differ sharply but hold few people. Large groups hold many people and differ less. **Truman Kelley** showed that 27% at each end is the best middle way. Today a computer simply correlates each item with the total score, which is a point-biserial correlation.
 :::
 
 :::qa A five-item right-wrong test has item difficulty values (p) of .8, .6, .5, .4 and .7, and a total-score variance of 2.0. Compute KR-20. [advanced]
+### Short answer
+KR-20 = **.56**. That is low, and no surprise for five items.
+
 ### Step 1: pq for each item (q = 1 − p)
 | Item | p | q | pq |
 |---|---|---|---|
@@ -854,10 +971,13 @@ Kelley showed that the upper and lower 27% give the best balance between extreme
 KR-20 = [k ÷ (k − 1)] × [1 − Σpq ÷ σ²] = (5 ÷ 4) × (1 − 1.10 ÷ 2.0) = 1.25 × 0.45 = **.56**
 
 ### Step 3: interpret
-Low reliability, as expected with only five items. Spearman-Brown says a 20-item version of similar items would reach about .84. Note that pq is largest (.25) when p = .5: middle-difficulty items contribute most variance and most to reliability.
+A test four times as long, with 20 items of the same kind, would reach about .84 by the Spearman-Brown formula. Look also at the pq column. It is largest, .25, when half the people pass. Items of middle difficulty separate people best.
 :::
 
 :::qa Four people are tested under three conditions: S1 3, 5, 6; S2 2, 4, 7; S3 4, 5, 8; S4 3, 6, 7. Compute a repeated-measures ANOVA and compare it with treating the data as independent groups. [advanced]
+### Short answer
+F(2, 6) = **36.0** as repeated measures, but only F(2, 9) = 24.0 if you wrongly treat them as separate groups.
+
 ### Step 1: means
 Condition means: 3, 5, 7. Person means: 4.67, 4.33, 5.67, 5.33. Grand mean = 5. ΣX = 60, ΣX² = 338.
 
@@ -878,12 +998,17 @@ Condition means: 3, 5, 7. Person means: 4.67, 4.33, 5.67, 5.33. Grand mean = 5. 
 Critical F(2, 6) = 5.14: significant.
 
 ### Step 4: the same data as independent groups
-SS within would be 3.33 + 2.67 = 6.00 on 9 df, MS = 0.67, F(2, 9) = 24.0. The repeated-measures F is larger because the 3.33 units of **stable person differences** are removed from the error term. That is the power advantage of within-subjects designs. Check sphericity before trusting the F.
+Now the 3.33 for differences between people falls into the error: 3.33 + 2.67 = 6.00 on 9 df. So MS = 0.67 and F(2, 9) = 24.0.
+
+In the repeated-measures analysis these lasting differences between people are taken out, so the error is smaller and F is larger. That is the gift of a within-subjects design. Check sphericity before you trust the F.
 :::
 
 :::qa A study of 103 people finds r = .50. Build a 95% confidence interval for the population correlation using Fisher's z. [advanced]
+### Short answer
+From about **.34 to .63**.
+
 ### Why a transformation
-The sampling distribution of r is skewed (it cannot pass 1), so you cannot just add and subtract. Fisher's transformation z′ = ½ ln[(1 + r) ÷ (1 − r)] makes it roughly normal, with SE = 1 ÷ √(n − 3).
+r can never pass 1. So from .50 it has more room to fall than to climb, and its sampling distribution is skewed. You cannot simply add and subtract the same amount. Fisher's formula z′ = ½ ln[(1 + r) ÷ (1 − r)] stretches r into a number that behaves like a bell, with SE = 1 ÷ √(n − 3). Here ln is the natural logarithm, a key on your calculator.
 
 ### Step 1: transform
 z′ for r = .50 is **0.549**.
@@ -895,10 +1020,10 @@ SE = 1 ÷ √(103 − 3) = 1 ÷ 10 = **0.10**
 0.549 ± 1.96 × 0.10 = 0.549 ± 0.196, so 0.353 to 0.745.
 
 ### Step 4: back-transform
-r = (e^(2z′) − 1) ÷ (e^(2z′) + 1): 0.353 → **.34**; 0.745 → **.63**.
+r = (e^(2z′) − 1) ÷ (e^(2z′) + 1). So 0.353 becomes **.34**, and 0.745 becomes **.63**.
 
 ### Interpret
-The true correlation is plausibly between .34 and .63. The interval is **not symmetrical** around .50: it stretches further downward, because r is squeezed near 1. The same method compares two independent correlations.
+The true correlation probably lies between .34 and .63. The interval is **not symmetrical**: it reaches further down (.16) than up (.13). With the same method you can test whether two correlations from separate groups differ.
 :::
 
 ## 4.4 Long answers, short notes and viva [core]
@@ -960,7 +1085,7 @@ Is Cronbach's alpha a measure of unidimensionality? :: No. A long test can have 
 :::
 
 ## 4.5 Module test [core]
-Thirty questions. A calculator is allowed. Aim for 24 or more.
+A calculator is allowed. Aim for 24 or more right out of 30.
 
 :::mcq
 Q: Which scale of measurement has a true zero?
@@ -968,209 +1093,209 @@ Q: Which scale of measurement has a true zero?
 - *Ratio
 - Ordinal
 - Interval
-> A true zero allows ratios.
+> On a ratio scale zero means none, so you may say "twice as much". Nominal gives names only. Ordinal gives an order. Interval has equal steps, but its zero is only a mark on the scale.
 
 Q: The mean of five scores is 12. Four of them are 10, 11, 13 and 14. The fifth is:
 - 10
 - 11
 - *12
 - 14
-> Total must be 60; 10 + 11 + 13 + 14 = 48; so 12.
+> Five scores with a mean of 12 add up to 60. The four known ones make 48, so 12 is missing. With 10 the sum would be 58. With 11 it would be 59. With 14 it would be 62.
 
 Q: Which average is most appropriate for the distribution of family incomes in a district?
 - Mean
 - *Median
 - Mode
 - Midrange
-> Incomes are positively skewed.
+> A few rich families pull the mean up, so the median shows the typical family better. The mean would be too high. The mode may sit on any common figure. The midrange, halfway between lowest and highest, depends only on the two most extreme families.
 
 Q: A class of 30-39 has a frequency of 10; 15 cases lie below it; N = 50. The median is:
 - 34.5
 - 35
 - *39.5
 - 39
-> Md = 29.5 + [(25 − 15) ÷ 10] × 10 = 39.5.
+> Md = 29.5 + [(25 − 15) ÷ 10] × 10 = 39.5. You need 10 more people, and that uses up the whole class. The answer 34.5 is the midpoint. The answer 35 stops halfway. The answer 39 is the stated limit, not the exact one.
 
 Q: The sample SD of 1, 3, 5 is:
 - 1.63
 - 4
 - 3
 - *2
-> M = 3, SS = 8, s² = 8 ÷ 2 = 4, s = 2.
+> M = 3, SS = 4 + 0 + 4 = 8, s² = 8 ÷ 2 = 4, so s = 2. The answer 1.63 divides by n and not by n − 1. The answer 4 is the variance. The answer 3 is the mean.
 
 Q: A z score of 0.5 corresponds to a T score of:
 - 50.5
 - *55
 - 45
 - 60
-> T = 50 + 10(0.5).
+> T = 50 + 10 × 0.5 = 55. The answer 50.5 forgets to multiply by 10. The answer 45 would be z = −0.5. The answer 60 would be z = 1.
 
 Q: About what percentage of a normal distribution lies more than 1.96 SD from the mean, in either direction?
 - 1%
 - *5%
 - 2.5%
 - 32%
-> 2.5% in each tail.
+> Each tail holds 2.5%, and both together hold 5%. The answer 1% belongs to 2.58 SD. The answer 2.5% counts one tail only. The answer 32% lies beyond 1 SD.
 
 Q: Stanine scores have a mean and SD of:
 - 50 and 10
 - 5.5 and 2
 - *5 and 2
 - 100 and 15
-> Standard nine.
+> Stanine means standard nine, with a mean of 5 and an SD of 2. 50 and 10 belong to T scores. 5.5 and 2 belong to stens. 100 and 15 belong to the deviation IQ.
 
 Q: The central limit theorem says that the distribution of sample means is approximately normal:
 - Only if the population itself is normal
 - Only for samples with fewer than thirty people in them
 - Never, because each sample is different
 - *For large samples, whatever the population's shape
-> This is why z and t methods work so widely.
+> With large samples the means form a bell, whatever the population looks like. It is not needed that the population is normal. Fewer than thirty people is just when you may not count on it. Samples differ, and this is exactly what the theorem describes.
 
 Q: Rejecting a true null hypothesis is a:
 - Type II error
 - *Type I error
 - Correct rejection
 - Power error
-> A false positive.
+> The null was true and you rejected it, which is a false alarm: Type I error. A Type II error keeps a false null. A correct rejection needs a null that is false. Power error is not a term in use.
 
 Q: Power is NOT increased by:
 - A larger sample
 - *A smaller alpha (for example .01 instead of .05)
 - A larger true effect size in the population studied
 - More reliable measures of the outcome
-> A stricter alpha lowers power.
+> A stricter alpha lets fewer real effects through, so power falls. A larger sample raises power. A larger true effect raises it. More reliable measures raise it too, since there is less noise.
 
 Q: r = .60 between two tests means the shared variance is:
 - 60%
 - 40%
 - 6%
 - *36%
-> r² = .36.
+> Shared variance is r squared: .60 × .60 = .36. The answer 60% takes r itself for a percentage. The answer 40% is 100 minus 60. The answer 6% has a slip in the decimal point.
 
 Q: The correlation between a true dichotomy and a continuous variable is:
 - Biserial
 - Tetrachoric (both split)
 - *Point-biserial
 - Phi
-> Point-biserial is for a genuine two-category variable.
+> Point-biserial is for one true dichotomy and one continuous variable. Biserial is for an artificial dichotomy. Tetrachoric is for two artificial ones. Phi is for two true ones.
 
 Q: A partial correlation r12.3 is the relation between 1 and 2:
 - Ignoring 3
 - *With 3 held constant in both
 - With 3 removed from variable 1 only
 - Multiplied by 3
-> Removing the third variable from both.
+> In a partial correlation variable 3 is held constant in both. Ignoring 3 gives the ordinary correlation. Removing 3 from variable 1 only gives a part correlation. Nothing is multiplied by 3, since the number is only a name.
 
 Q: Twenty students are tested before and after a workshop. The df for the paired t-test is:
 - 38
 - *19
 - 20
 - 18
-> n − 1 pairs.
+> There are 20 pairs, so df = 20 − 1 = 19. The answer 38 is for two separate groups of 20. The answer 20 forgets to subtract. The answer 18 is n − 2, as for a correlation.
 
 Q: Two independent groups of 25 give t = 2.10. Which statement is correct? (Critical t for 48 df, two-tailed .05, is about 2.01.)
 - Not significant
 - Significant at .001 and at .05
 - The df are 50, not 48
 - *Significant at .05, two-tailed
-> 2.10 exceeds 2.01; df = 48.
+> 2.10 passes 2.01, so it is significant at .05, two-tailed. So "not significant" is wrong. At .001 the line lies near 3.5, so it is not significant there. The df are 25 + 25 − 2 = 48, not 50.
 
 Q: In a chi-square test of independence with a 4 × 3 table, df =
 - 12
 - 7
 - *6
 - 11
-> (4 − 1)(3 − 1).
+> (4 − 1) × (3 − 1) = 6. The answer 12 counts the cells. The answer 7 adds rows and columns. The answer 11 is the number of cells minus one.
 
 Q: Chi-square should NOT be used when:
 - Data are frequencies
 - Categories are mutually exclusive and exhaustive
 - There are three categories
 - *The same person contributes to several cells
-> Observations must be independent.
+> Each person may stand in one cell only, so it must not be used when the same person contributes to several cells. Data that are frequencies are just what it needs. Categories that exclude each other are required. Three categories are no problem.
 
 Q: In one-way ANOVA, MS between = 24 and MS within = 6. F =
 - 18
 - *4
 - 30
 - 0.25
-> F = 24 ÷ 6.
+> F = 24 ÷ 6 = 4. The answer 18 subtracts. The answer 30 adds. The answer 0.25 divides the wrong way round.
 
 Q: The post hoc test that controls error by dividing alpha by the number of comparisons is:
 - Tukey
 - *Bonferroni
 - Scheffé
 - Dunnett (versus control)
-> α ÷ number of tests.
+> Bonferroni divides alpha by the number of comparisons. Tukey uses its own table for all pairs. Scheffé uses a very strict limit for every possible comparison. Dunnett compares each group with one control.
 
 Q: A 2 × 3 factorial ANOVA has how many df for the interaction?
 - *2
 - 6
 - 5
 - 1
-> (2 − 1)(3 − 1).
+> (2 − 1) × (3 − 1) = 2. The answer 6 counts the cells. The answer 5 is the number of cells minus one. The answer 1 is the df of the first factor.
 
 Q: The assumption of sphericity applies to:
 - Chi-square
 - Independent t
 - *Repeated-measures ANOVA
 - Spearman's rank correlation
-> Equal variances of difference scores across conditions.
+> Sphericity is about differences between conditions in the same people, so it belongs to repeated-measures ANOVA. Chi-square needs independent counts. The independent t needs similar variances in both groups. Spearman's rank correlation needs only ranks.
 
 Q: The non-parametric equivalent of the paired t-test is the:
 - Mann-Whitney U
 - *Wilcoxon signed-rank test
 - Kruskal-Wallis H test
 - Friedman two-way ANOVA by ranks
-> Two related measures, ranks of differences.
+> Two related measures, with ranks of the differences: Wilcoxon signed-rank test. Mann-Whitney U is the partner of the independent t. Kruskal-Wallis H is the partner of one-way ANOVA. Friedman is the partner of repeated-measures ANOVA.
 
 Q: In a Mann-Whitney test, the obtained U must be:
 - Greater than the critical value to be significant
 - Exactly equal to n1 × n2
 - *At or below the critical value to be significant
 - Positive and above 10
-> Small U means the groups are well separated.
+> A small U means that the groups hardly overlap, so U must be at or below the critical value. Greater than the critical value is the rule for t and F. U equal to n1 × n2 is possible for the larger U and is not the rule. There is no fixed limit such as 10.
 
 Q: Cohen's d of 0.8 is conventionally:
 - Small
 - Medium
 - Trivial
 - *Large
-> 0.2, 0.5, 0.8.
+> By Cohen's labels 0.8 is large. Small is 0.2. Medium is 0.5. Trivial would be well below 0.2.
 
 Q: In Ŷ = a + bX, b represents:
 - The predicted value of Y when X is exactly zero
 - *The change in predicted Y per unit of X
 - The correlation between X and Y
 - The error left over in each prediction of Y
-> The slope.
+> b is the slope: the change in predicted Y for each unit of X. The value of Y when X is zero is the intercept, a. The correlation is r, and it equals the slope only in standard scores. The error left over is the residual.
 
 Q: A VIF of 15 for a predictor suggests:
 - A strong effect
 - Non-normal residuals in the model
 - *Serious multicollinearity
 - An outlier
-> Predictors overlap heavily.
+> The VIF shows how much a predictor overlaps with the others, and 15 is far too much: serious multicollinearity. A strong effect is shown by beta. Non-normal residuals are seen in a graph. An outlier is found by looking at single cases.
 
 Q: The split-half correlation of a test is .70. Its Spearman-Brown reliability is about:
 - .70
 - .76
 - .91
 - *.82
-> 1.4 ÷ 1.7 = .82.
+> 2 × .70 ÷ 1.70 = 1.40 ÷ 1.70 = .82. The answer .70 is the half test, not corrected. The answers .76 and .91 do not come from this formula: the first corrects too little, the second too much.
 
 Q: An item loads .70 on one factor and .00 on the other. Its communality is:
 - .70
 - .30
 - *.49
 - 1.00
-> .70² = .49.
+> Square and add along the row: .70² + 0² = .49. The answer .70 forgets to square. The answer .30 is 1 minus the loading. The answer 1.00 would mean that the factors explain the item fully.
 
 Q: SPSS shows Sig. = .000 for an F test. The correct report is:
 - p = .000
 - p = 0
 - *p < .001
 - Not significant
-> p is never exactly zero.
+> .000 only means smaller than .0005, so write p < .001. Writing p = .000 or p = 0 claims that chance is impossible, and it never is. Not significant is the opposite of what such a small p says.
 :::
 `;

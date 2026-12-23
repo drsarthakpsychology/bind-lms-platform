@@ -3,22 +3,26 @@ export const part2 = String.raw`
 # Part III · Advanced: development in depth, the science of defence, and using it
 
 ## 3.1 Morality, temperament and the early self [core][advanced]
-### Kohlberg: how moral reasoning develops
-Lawrence Kohlberg gave children and adults dilemmas (the best known: should Heinz steal an overpriced medicine to save his dying wife?) and scored **the reasoning**, not the answer.
+You have the main maps of growing up. Three questions are still open. How does a child learn what is right? What does a baby bring along at birth? And how does somebody become a separate person at all?
 
-| Level | Stage | The reason behind a choice |
+### Kohlberg asked for the reason
+Lawrence Kohlberg told people a story. Heinz's wife is dying. The one medicine that could save her costs far too much. **Should he steal it?** Kohlberg did not care whether they said yes or no. He listened to the **reason**, because two people can give the same answer for very different reasons.
+
+| Level | Stage | A typical reason |
 |---|---|---|
-| **Preconventional** | 1. Obedience and punishment | "He'll go to jail" |
-| | 2. Self-interest and exchange | "He needs his wife; it's worth it to him" |
-| **Conventional** | 3. Good relationships ("good boy, good girl") | "A good husband would do it" |
-| | 4. Law and order | "Laws keep society together; he must not steal" |
-| **Postconventional** | 5. Social contract | "Laws serve people; a life matters more than property" |
-| | 6. Universal ethical principles | "Human life has absolute value, beyond any law" |
+| **Preconventional** | 1. Punishment | “He'll go to jail” |
+| | 2. Self-interest | “He needs her, so it is worth it” |
+| **Conventional** | 3. Being good in others' eyes | “A good husband would do it” |
+| | 4. Law and order | “Laws hold society together” |
+| **Postconventional** | 5. Social contract | “Laws are there for people” |
+| | 6. Universal principles | “A human life comes before every law” |
 
-:::mnemonic "Punish, Pay, Please, Police, People, Principles"
+### How the reasons widen
+From bottom to top the circle grows: from me, to us, to all people. *Conventional* here means “as my group expects”.
+
+:::mnemonic “Punish, Pay, Please, Police, People, Principles”
 Stages 1 to 6 in six P words.
 :::
-
 
 :::widget layers
 {
@@ -42,10 +46,18 @@ Stages 1 to 6 in six P words.
 }
 :::
 
-### Critiques that matter
-- **Carol Gilligan** (1982) argued that Kohlberg's scheme, built from interviews with boys, ranks an **ethic of justice** above an **ethic of care**, and so made women appear "less developed". Later meta-analyses found only small sex differences, but her point that care is a mature moral voice was widely accepted.
-- **Richard Shweder** studied moral reasoning in **Bhubaneswar** and **Chicago** and described three ethics: **autonomy** (rights and harm), **community** (duty, hierarchy, role) and **divinity** (purity, sacredness). Kohlberg's top stages measure only autonomy. A Hindu elder reasoning from dharma and duty is not "stuck at stage 4"; he is using a different, sophisticated ethic.
-- Reasoning predicts action only modestly: people who reason at high levels do not always act well.
+### Is care worth less than justice?
+**Carol Gilligan** noticed that Kohlberg had built his ladder from interviews with boys. A girl who said, “They should all talk, so that nobody gets hurt,” landed low on it. Gilligan spoke of an [[ethic of care = moral thinking that starts from relationships and from not letting anyone be hurt]], beside the [[ethic of justice = moral thinking that starts from rights and fair rules]].
+
+Later studies found only small differences between men and women. Her main point has lasted: care is a grown-up moral voice, and not a half-finished one.
+
+### Bhubaneswar and Chicago
+Richard Shweder compared how people in Bhubaneswar and in Chicago reason about right and wrong. He found three ethics:
+- **Autonomy**: rights, harm, one's own choice.
+- **Community**: duty, role, respect for elders.
+- **Divinity**: purity, what is sacred.
+
+Kohlberg's top stages measure mainly the first. A grandfather who reasons from *dharma* is not “stuck at stage 4”. He is climbing a different ladder.
 
 :::widget decide
 {
@@ -59,20 +71,22 @@ Stages 1 to 6 in six P words.
 }
 :::
 
-### Temperament: what the baby brings
-**Temperament** is the inborn style of reacting: how active, how intense, how quickly soothed. Thomas and Chess's New York Longitudinal Study described three groups:
+And one more limit: to **think** well about right and wrong does not mean to **act** well. The link is only modest.
 
-| Type | Share of children | Description |
+### What a baby brings along
+Two babies in one family can differ from the first week. One sleeps by the clock, and the other startles at every sound. This inborn style of reacting is called [[temperament = the inborn style of reacting, such as how active, intense or easily soothed a child is]].
+
+Alexander Thomas and Stella Chess followed children in New York for years.
+
+| Type | Share | What it looks like |
 |---|---|---|
-| **Easy** | About 40 per cent | Regular, adaptable, mostly positive mood |
-| **Difficult** | About 10 per cent | Irregular, intense, slow to adapt, often negative |
-| **Slow-to-warm-up** | About 15 per cent | Mild, withdraws at first, adapts slowly |
-| (Mixed or unclassified) | About 35 per cent | Do not fit neatly |
+| **Easy** | About 40 in 100 | Regular, adapts, mostly cheerful |
+| **Slow to warm up** | About 15 in 100 | Quiet, holds back at first |
+| **Difficult** | About 10 in 100 | Irregular, intense, dislikes change |
+| Mixed | About 35 in 100 | Fits none of the three |
 
-Their most important idea was **goodness of fit**: outcomes depend on how well a child's temperament matches the demands and responses of the environment. A "difficult" baby with a calm, flexible family may thrive.
-
-**Jerome Kagan** described **behavioural inhibition**: toddlers who become quiet and wary with anything new. They are more likely to develop social anxiety later, though many do not.
-
+### Goodness of fit
+Their best idea was not the types. It was [[goodness of fit = how well a child's temperament matches what the surroundings expect and give]]. No temperament is bad. A fiery child does well with calm, patient parents, and badly with parents who want to break her will.
 
 :::widget decide
 {
@@ -101,12 +115,22 @@ Their most important idea was **goodness of fit**: outcomes depend on how well a
 }
 :::
 
-### Mahler: becoming a separate person
-Margaret Mahler, observing mothers and infants, described **separation-individuation** in the first three years:
-1. **Differentiation ("hatching")**: the baby begins to notice the world beyond the mother; stranger anxiety.
-2. **Practising**: the crawling, then walking toddler explores with delight, returning to the mother for "refuelling".
-3. **Rapprochement**: aware of being separate, the toddler swings between wanting independence and clinging; the **rapprochement crisis**.
-4. **Object constancy**: an inner image of the caregiver as reliably loving, even when absent or frustrating.
+### When strictness becomes harm
+:::safety Beating is not “strictness”
+If parents speak of breaking a child's will, ask kindly and exactly what they do. Hitting, burning, locking in or withholding food is abuse. Tell your senior the same day, so that the child is made safe. A sudden change in a child who was easy before also needs a medical check.
+:::
+
+Jerome Kagan watched toddlers who go silent and hide with every new person. He called it [[behavioural inhibition = a child's lasting tendency to be wary and quiet with anything new]]. They develop [[social anxiety -> anxiety/2.4]] more often later on, and many never do.
+
+### Becoming a separate person
+Margaret Mahler watched mothers with small children and described how the child slowly discovers, “I am I, and you are you.” She called it *separation-individuation*.
+
+| Step | What you see |
+|---|---|
+| **Differentiation** | Looks out into the world, is wary of strangers |
+| **Practising** | Crawls and runs off happily, returns to “refuel” |
+| **[[Rapprochement = the phase in which a toddler swings between clinging and pushing away]]** | Pushes away, clings, pushes away |
+| **Object constancy** | Carries a loving picture of the parent inside, even when angry or alone |
 
 :::widget guess
 {
@@ -120,8 +144,16 @@ Margaret Mahler, observing mothers and infants, described **separation-individua
 }
 :::
 
-:::clinician
-Kohlberg's stages are measured with the Moral Judgement Interview; Rest's Defining Issues Test (DIT) is the questionnaire alternative. Haidt's social intuitionist model argues that most moral judgement is fast intuition with reasoning added afterwards, and Moral Foundations Theory extends Shweder's three ethics to several foundations (care, fairness, loyalty, authority, sanctity, liberty). Joan Miller's comparative studies found Indian participants more often viewed helping family and others as a moral obligation, where American participants framed it as personal choice. Temperament research has moved to dimensional models (Rothbart: surgency or extraversion, negative affectivity, effortful control). Effortful control predicts self-regulation and later psychopathology; negative affectivity links to internalising disorders; low fear and callous-unemotional traits link to conduct problems. Differential susceptibility (Belsky; Boyce's "orchids and dandelions") proposes that highly reactive children are most harmed by poor environments and benefit most from good ones.
+A mother who knows this does not take “Go away!” and “Carry me!” in one minute personally.
+
+:::deeper Later voices on morality and temperament
+**Feeling comes first, says Jonathan Haidt.** We mostly judge in a flash and look for reasons afterwards. He extended Shweder's three ethics to several more, among them fairness, loyalty and authority.
+
+**Duty or choice?** Joan Miller found that people in India more often called helping a relative a moral duty. People in the United States more often called it a personal decision.
+
+**Temperament today** is measured on scales and not in types. The most helpful one is *effortful control*, the ability to hold oneself back. Some very sensitive children suffer most in a bad home and gain most in a good one, like orchids beside dandelions.
+
+**Mahler's first phase was wrong.** She thought that newborns were shut off from the world. They turn to faces and voices from the first day.
 :::
 
 :::recall
@@ -138,69 +170,45 @@ Q: A teenager says Heinz should not steal because "a good son and husband should
 - *Stage 3
 - Stage 5
 - Stage 6
-> Reasoning based on being seen as good in relationships is stage 3.
+> “Seen as honest by everyone” is about being good in the eyes of others: stage 3. Stage 1 would speak of punishment. Stage 5 would weigh whether laws serve people. Stage 6 would speak of a principle that is valid for everybody.
 
 Q: A toddler who explored happily now clings, then pushes his mother away, then clings again. Mahler would call this:
 - Practising
 - Differentiation
 - *Rapprochement
 - Symbiosis
-> The rapprochement crisis.
+> Clinging and pushing away in turns is rapprochement. In practising he explores with delight. In differentiation the baby first begins to look beyond the mother. Symbiosis comes earlier still, when the two feel like one.
+
+Q: Asked about Heinz, a grandmother in Puri says, "He must act as a husband's dharma demands, whatever it costs him." How is this best understood?
+- As stage 1, because she is thinking of what will happen to Heinz
+- As stage 2, because she thinks of what the marriage is worth to him
+- *As an ethic of community, which Kohlberg's ladder does not measure well
+- As a lack of moral reasoning, because she only repeats a tradition
+> She mentions no punishment, and no advantage: “whatever it costs him” says the opposite. She reasons from duty and role, which Shweder called the ethic of community. A thought does not become empty by being old, and she applies it to a new case.
 :::
 
 ## 3.2 Attachment across life, and when it goes badly wrong [core][advanced]
-The starting picture of attachment (Bowlby's secure base, Ainsworth's Strange Situation and the four infant patterns) and its adult forms (the Adult Attachment Interview, intergenerational transmission) are taught in depth in the **Psychodynamics in depth** module, Sections 1.4 and 2.4. Here we focus on what development and clinical work add: who the attachment figures are, what severe deprivation does, and the two attachment disorders.
+Mahler's toddler dares to go because there is someone to come back to. This bond is called [[attachment = the strong bond that makes a child seek a protecting person when afraid]]. John Bowlby described it, and Mary Ainsworth made it visible. The basics are in [[the starting picture of attachment -> psychodynamics/1.4]], and what becomes of it in adults is in [[attachment in depth -> psychodynamics/2.4]]. Here the question is what happens when care is missing.
 
+### Watch the reunion
+In Ainsworth's *Strange Situation* a parent leaves a child of about a year for a few minutes, and comes back. Most people look at the crying. Look at the **return** instead.
 
 :::widget strange
 {}
 :::
 
-:::widget figure
-{"id": "harlow-mothers"}
-:::
+### Four patterns
+| Pattern | When the parent leaves | When the parent returns |
+|---|---|---|
+| **Secure** | Often upset | Seeks comfort, is soothed, plays again |
+| **Avoidant** | Little to be seen | Turns away, plays on |
+| **Ambivalent** (resistant) | Very upset | Clings **and** is angry, hard to soothe |
+| **Disorganised** | Confused | Freezes, looks afraid, moves strangely |
 
-### A quick reminder of the four infant patterns
-- **Secure**: upset at separation, comforted at reunion, returns to play.
-- **Avoidant**: little visible distress; ignores the parent on return.
-- **Ambivalent (resistant)**: very distressed; angry and clingy at reunion, hard to soothe.
-- **Disorganised**: contradictory, frightened or frozen behaviour; linked to frightening or frightened caregiving, maltreatment and unresolved parental trauma.
+The avoidant child is not calm inside. Measurements of the heartbeat show stress. He has learned that showing it does not help.
 
-
-:::widget layers
-{
- "title": "The circles around a child",
- "shape": "rings",
- "layers": [
-  {
-   "label": "Child",
-   "detail": "Temperament, health, developing attachment."
-  },
-  {
-   "label": "Microsystem",
-   "detail": "Parents, grandparents, siblings, crèche, school: the people the child meets directly."
-  },
-  {
-   "label": "Mesosystem",
-   "detail": "Links between those settings: how home and school talk to each other."
-  },
-  {
-   "label": "Exosystem",
-   "detail": "Settings the child is not in but which affect them: a parent's workplace, the panchayat, health services."
-  },
-  {
-   "label": "Macrosystem",
-   "detail": "Culture, religion, economy, laws, beliefs about childhood."
-  },
-  {
-   "label": "Chronosystem",
-   "detail": "Change over time: migration, a death, a pandemic year."
-  }
- ],
- "caption": "Bronfenbrenner's ecological model. Place one stress and one support for a child you know on each ring."
-}
-:::
-
+### The pattern answers the care
+A pattern is a child's best answer to the care that it receives. It is not a fault in the child.
 
 :::widget flow
 {
@@ -240,11 +248,30 @@ The starting picture of attachment (Bowlby's secure base, Ainsworth's Strange Si
 }
 :::
 
-### Many caregivers, one secure base
-In many Indian homes care is shared by grandparents, aunts, older siblings and domestic helpers. Children can be securely attached to **several figures**, and a grandmother may be the main one. Assess **who actually comforts the child when frightened**, not who the "mother" is on paper.
+:::safety What a pattern does not prove
+Disorganised attachment is more frequent where a child is maltreated, but it does **not** prove abuse, and it must not be used alone as proof in court. If you see injuries, fear of one person, or the child tells you something, act on **that**. Tell your senior the same day.
+:::
 
-### What severe deprivation does
-Studies of children raised in large orphanages (most famously in Romania after 1989) showed that **early, severe neglect** harms brain growth, IQ, language and attachment. The **Bucharest Early Intervention Project** randomly placed some institutionalised children in good foster care. Those placed **earlier** did much better on IQ, language and attachment security; some effects lasted into adolescence.
+### Contact matters more than milk
+For a long time people thought that babies love whoever feeds them. Harry Harlow gave baby monkeys two artificial mothers: one of wire, with milk, and one of soft cloth, without. They clung to the cloth.
+
+:::widget link
+{"figure":"harlow-mothers","title":"Harlow's two mothers","note":"Think of a children's home with enough milk and too few arms. What does this picture say about it?"}
+:::
+
+The experiments were cruel, and would not be allowed now. They did change how hospitals and children's homes think about touch.
+
+### Many arms, one safe place
+In many Indian homes a child is carried by a grandmother, aunts, older sisters and a helper. A child can be attached securely to **several** people. So do not ask only about “the mother”. Ask, “When she falls down, to whom does she run?” That person must be part of your plan.
+
+Around those arms are more circles: the school, the parents' work, the beliefs of the time.
+
+:::widget link
+{"home":"lifespan/1.2","kind":"layers","title":"Bronfenbrenner's circles around a child","note":"Think of one child you know. On each ring place one thing that strains her and one that carries her."}
+:::
+
+### When there was nobody
+After 1989 the world saw the children's homes of Romania: rows of beds, enough food, hardly a voice. Many children were small, late to talk, and strange with people. In the **Bucharest Early Intervention Project** some of them were chosen by lot for good foster families.
 
 :::widget guess
 {
@@ -258,13 +285,23 @@ Studies of children raised in large orphanages (most famously in Romania after 1
 }
 :::
 
-### The two attachment disorders
+The families helped children's thinking, language and bonds. Those who came **earlier** gained most. A child should not have to wait for a family.
+
+### A family before an institution
+In India the law follows the same thought. Under the Juvenile Justice Act 2015, a child without a family is adopted through the official system of the Central Adoption Resource Authority (CARA). Giving or taking a baby for money, through an agent or a clinic, is a crime. Homes are meant to be the last choice, after relatives, foster care and adoption.
+
+### Two disorders after extreme neglect
 | | Reactive attachment disorder (RAD) | Disinhibited social engagement disorder (DSED) |
 |---|---|---|
-| **Core picture** | Withdrawn, rarely seeks or responds to comfort; little positive emotion; irritability or fear | Overfriendly with strangers; goes off with them without checking back; no normal wariness |
-| **Cause** | Extremely insufficient care (neglect, frequent changes of caregiver, institutions) | Same kind of severe deprivation |
-| **Course** | Improves considerably with good caregiving | More persistent, even after good placement |
-| **Main differential** | Autism, depression, intellectual disability | ADHD (impulsivity), normal friendliness |
+| Picture | Withdrawn, does not seek comfort, little joy | Goes to anybody, hugs strangers, does not look back |
+| Cause | Extreme lack of care | The same |
+| With good care | Usually much better | Often lasts |
+| Do not confuse with | Autism, depression, intellectual disability | ADHD, a friendly nature |
+
+Both need a **history of extreme neglect**, many changes of carer, or life in an institution, and a developmental age of at least nine months. RAD shows itself before the age of five. An insecure pattern of attachment is neither of the two. It is common, and it is no disorder.
+
+### Lakshmi, who goes with everyone
+Tick what you find, and notice which signs argue **against** autism and ADHD.
 
 :::widget build
 {
@@ -285,11 +322,19 @@ Studies of children raised in large orphanages (most famously in Romania after 1
 }
 :::
 
-### Helping attachment
-Interventions that improve **caregiver sensitivity** work best. Examples include video feedback for parents (watching short clips of their own play with the child and noticing the child's signals), **Circle of Security**, and **Attachment and Biobehavioral Catch-up** for foster carers. The common thread is helping parents see the child's need under the behaviour.
+She is in real danger, because she would go off with anyone. So her parents need a plan for the mall and the school gate from today, and not only a therapy.
 
-:::clinician
-DSM-5-TR requires for RAD a developmental age of at least nine months and onset before age five; for DSED a developmental age of at least nine months. Both require evidence of extremes of insufficient care. ICD-11 retains both (6B44 reactive attachment disorder; 6B45 disinhibited social engagement disorder). Attachment disorders are not the same as insecure attachment, which is common and not a disorder. The attachment therapies to avoid are coercive "holding therapies" and "rebirthing", which have caused deaths and are explicitly condemned. Evidence: Bakermans-Kranenburg's meta-analyses found that brief, behaviourally focused sensitivity interventions ("less is more") improved sensitivity and, modestly, attachment security; VIPP-SD has replicated across countries, and adaptations have been piloted in South Asia. Disorganised attachment is a risk marker, not a diagnosis, and should never by itself be used as evidence of maltreatment in court.
+### What helps
+Programmes that teach carers to **notice and answer the child's signals** work best. In one kind, parents watch short films of themselves playing with their child. “Look, here he turns to you. And you smiled back.” Short, practical courses do as well as long ones, or better.
+
+:::safety “Holding therapies” have killed children
+Some people offer treatments in which a child is held down by force, wrapped up, or made to “be born again”. Children have died in them. They are not treatment. Warn the family clearly, and tell your senior.
+:::
+
+:::deeper Why does DSED last longer than RAD?
+In RAD the bond has not formed. When a reliable person comes, it can form, and the child thaws.
+
+DSED seems to be something else. Children have it even when they are securely attached to their new parents. It may be that early years without a steady person change how a child learns caution and holds back an impulse. Love then does not switch it off. In the Bucharest study, too, foster care changed this sign less than many others. Practice in safety, clear rules and patience are needed for years.
 :::
 
 :::recall
@@ -305,43 +350,55 @@ Q: A 3-year-old from an orphanage rarely seeks comfort when hurt, shows little j
 - *Reactive attachment disorder
 - Normal shyness
 - Separation anxiety disorder
-> Inhibited, withdrawn pattern after severe deprivation.
+> Withdrawn, without joy, and seeking no comfort after extreme lack of care: reactive attachment disorder. In disinhibited social engagement disorder he would run to everyone. A shy child still seeks comfort from his own people. In separation anxiety he would be afraid of **losing** a person he is bound to.
 
 Q: Which statement about disorganised attachment is correct?
-- It is a psychiatric disorder
+- It is a psychiatric disorder, and it should be diagnosed after one observation of the child
 - *It is a risk marker linked with frightening caregiving, but should not be used alone as proof of abuse
-- It occurs in most children
-- It is the same as DSED
-> A pattern, not a diagnosis; misuse in court is harmful.
+- It occurs in most children, and it fades without help once they start going to school
+- It is the same as DSED, in which a child goes off with strangers without looking back
+> It is a pattern that signals more risk, not an illness and not a proof. It occurs in a minority of children. DSED is a disorder with overfriendly behaviour towards strangers, and is a different thing.
+
+Q: Meena, 13 months, plays on when her mother leaves and turns away when she returns. The student writes, "Independent child, no distress." What is missing here?
+- The diagnosis of reactive attachment disorder, since she seeks no comfort
+- *That the return shows an avoidant pattern, and she may be stressed inside
+- The diagnosis of autism, since she does not look at her mother's face
+- That she is securely attached, since a secure child does not need to cry
+> One short scene is no disorder, and RAD needs a history of extreme neglect. Turning away at the reunion is the avoidant pattern, and such children show stress in their bodies although they seem calm. Autism cannot be read from one reunion. A secure child may cry or not, but she greets her mother and lets herself be comforted.
 :::
 
 ## 3.3 Adult life, ageing and grief [core][advanced]
-### Development does not stop at 18
-- **Daniel Levinson** described adult "seasons" with transitions in which people rebuild their life structure (the early-adult transition, the age-30 transition, the midlife transition).
-- The popular "midlife crisis" is **not** universal. Most surveys find only a minority report a true crisis; many describe midlife as a period of stability and competence.
-- **George Vaillant's** long follow-up of adult men found that good relationships and mature defences predicted healthy ageing far better than wealth or early achievement.
-- **Paul Baltes's selection, optimisation and compensation (SOC)**: successful ageing means choosing fewer goals, practising what matters, and finding new ways around losses (the pianist who plays fewer pieces, practises them more, and slows before fast passages).
-- **Laura Carstensen's socioemotional selectivity**: as time feels shorter, older people choose emotionally meaningful relationships over new ones, and often report **more** emotional well-being than younger adults.
+Attachment does not end with childhood, and neither does development. In adult life people build, lose and rebuild. The full account stands in [[adulthood -> lifespan/3.2]] and [[ageing well -> lifespan/3.4]]. Here is what you need when an older or grieving person sits before you.
 
-:::student
-Older patients are not "younger patients with grey hair". Ask what they are choosing to protect, what they are mourning, and what gives meaning now. In many Indian families, ageing also means a shift in role (from head of the household to dependent), which can hurt more than any illness.
-:::
+### Adult life has seasons
+Daniel Levinson compared adult life with seasons, with times of change in between: around 20, 30 and 40 many people ask whether the life that they have built still fits.
 
-### Grief: what research really shows
-**Kübler-Ross's five stages** (denial, anger, bargaining, depression, acceptance) were described for **dying patients**, not for the bereaved, and they are not a fixed sequence. Research on bereavement shows:
-- Most people are **resilient**: they feel deep sorrow but continue to function, and recover over months.
-- **Yearning** for the dead person is usually the strongest feeling, more than anger or depression.
-- People move back and forth. The **dual process model** (Stroebe and Schut) describes oscillation between **loss-oriented** coping (crying, looking at photos, remembering) and **restoration-oriented** coping (learning new roles, taking a break from grief). Both are healthy; the swing between them matters.
-- **Continuing bonds**: keeping a connection with the dead person (talking to them, honouring them in rituals) is normal and often helpful, not a failure to "let go".
-- **Worden's four tasks of mourning**: accept the reality; work through the pain; adjust to a world without the person; find an enduring connection while moving on with life.
+The famous “midlife crisis” is **not** the rule. Only a minority report one. Many describe their middle years as steady and capable. If a man of 45 leaves everything within a week, do not smile about his “midlife”. Think also of [[mania]], alcohol, or a disease of the brain.
 
-:::example Mourning in three Indian families
-- In a Hindu family in Varanasi, the thirteen days of rites end with a meal (terahvi), and yearly rites (shraddha) honour the dead: a structure for both grief and continuing bonds.
-- In a Muslim family in Lucknow, a widow observes iddat, a defined period of mourning with community support around her.
-- In a Christian family in Kochi, a memorial Mass at forty days and on each anniversary gathers the community.
-Rituals give time, company and permission to grieve. But rituals can also hide grief: after the formal mourning ends, the bereaved person, often a widow, may be left alone with it.
-:::
+### What makes old age good
+In George Vaillant's long study, good relationships and mature defences went along with healthy ageing, more than money or early success.
 
+Two ideas help in the clinic:
+- **[[Selection, optimisation and compensation = choosing fewer goals, practising them, and finding ways around losses]]** (SOC). An old pianist plays fewer pieces, practises them more, and slows down **before** the fast passages, so that they seem fast.
+- **Time feels shorter.** Laura Carstensen found that older people then prefer a few close people to many new ones. They often report more contentment than the young.
+
+So fewer friends in old age is not always loneliness. Ask.
+
+### The question for an older patient
+Older people are not “young patients with grey hair”. Ask three things. What are you protecting? What are you mourning? What gives your day a meaning?
+
+In many families ageing also means a loss of place. Yesterday he was the head of the house, and today he asks his son for bus money. This can hurt more than his knees. Low mood in old age is **not normal**. It is an illness that can be treated, and the danger of suicide is high in older men.
+
+### Grief does not climb five stairs
+“Denial, anger, bargaining, depression, acceptance”: Elisabeth Kübler-Ross described these in people who were **dying themselves**. They were later applied to mourners, as if there were an order. There is none. Do not tell a widow, “You are still in the anger stage.”
+
+What research on mourners shows:
+- Most people are [[resilient = able to go on living and working in spite of a heavy blow]]. They are deeply sad and still cook, work and laugh at times.
+- The strongest feeling is mostly **longing**, more than anger.
+- It comes in waves, and the waves come more rarely as the months pass.
+
+### Two sides, and the swing between them
+Margaret Stroebe and Henk Schut described grief as a swing. On one side people turn **to the loss**: they cry, look at photographs, remember. On the other they turn **to life**: they learn to do the bank work that he always did. Health lies in the movement. This is the [[dual process model = the idea that healthy grief swings between facing the loss and rebuilding life]].
 
 :::widget flow
 {
@@ -373,6 +430,40 @@ Rituals give time, company and permission to grieve. But rituals can also hide g
 }
 :::
 
+### Staying connected is not illness
+Many people go on talking to their dead, keep a shirt, light a lamp. Such [[continuing bonds = a lasting inner connection with the person who died]] are normal, and often they comfort.
+
+William Worden described four tasks of mourning:
+1. to accept that it is real
+2. to work through the pain
+3. to find one's way in a world without the person
+4. to find a lasting connection, and go on living.
+
+:::example Rituals hold a person: three families
+- In Varanasi a Hindu family keeps thirteen days of rites, which end with a shared meal. Each year the shraddha honours the dead.
+- In Lucknow a Muslim widow observes iddat, a fixed time of mourning, with others around her.
+- In Kochi a Christian family gathers for a memorial Mass on the fortieth day.
+:::
+
+Rituals give time, company and permission to weep. They also come to an end. On the fourteenth day the relatives leave, and the widow is alone with the evening. Ask about **that** time. Ask also about money, the house, and how the family treats her now.
+
+### Mr Iyer talks to the photograph
+Would you treat him?
+
+:::widget decide
+{
+  "scene": "Mr Iyer, 70, in Chennai, lost his wife eight months ago. He visits her photo daily, talks to her each night, and cries when he speaks of her. He has resumed his morning walks, sees friends at the temple, and helps his grandson with homework. His son wants him 'put on medicine because he still talks to Amma'.",
+  "ask": "What is the best response?",
+  "choices": [
+    { "label": "Diagnose prolonged grief disorder and start an antidepressant", "verdict": "harm", "outcome": "He feels his love is being treated as illness, and side effects make his walks harder.", "why": "Talking to the dead and crying are normal continuing bonds; he is functioning well and the time and impairment rules are not met." },
+    { "label": "Reassure the family that this is a normal, healthy grief with continuing bonds; explain warning signs to watch for", "verdict": "best", "outcome": "The son relaxes; Mr Iyer feels respected. Both know when to return.", "why": "Normal grief is not treated. Psychoeducation about what is normal, and what is not, is the right intervention." },
+    { "label": "Tell him to stop talking to her photo so he can move on", "verdict": "harm", "outcome": "He becomes secretive and lonelier.", "why": "This reflects the outdated idea that health means cutting ties with the dead." }
+  ]
+}
+:::
+
+### When grief does not soften
+In some people the swing stops. Compare the two columns, and look at whether anything **moves**.
 
 :::widget compare
 {
@@ -402,9 +493,9 @@ Rituals give time, company and permission to grieve. But rituals can also hide g
 }
 :::
 
-### When grief becomes a disorder
-**Prolonged grief disorder** is a newer diagnosis: intense yearning or preoccupation with the dead person, with marked distress such as feeling part of oneself has died, disbelief, avoiding reminders, intense emotional pain, numbness, feeling life is meaningless, or intense loneliness, persisting **well beyond the expected period** for the person's culture, and impairing life.
+This is [[prolonged grief disorder = grief that stays intense and disabling far longer than the person's culture expects]].
 
+### The rule about time
 :::widget guess
 {
   "prompt": "DSM-5-TR allows a diagnosis of prolonged grief disorder in adults only when a certain minimum time has passed since the death. What is it?",
@@ -417,20 +508,18 @@ Rituals give time, company and permission to grieve. But rituals can also hide g
 }
 :::
 
-:::widget decide
-{
-  "scene": "Mr Iyer, 70, in Chennai, lost his wife eight months ago. He visits her photo daily, talks to her each night, and cries when he speaks of her. He has resumed his morning walks, sees friends at the temple, and helps his grandson with homework. His son wants him 'put on medicine because he still talks to Amma'.",
-  "ask": "What is the best response?",
-  "choices": [
-    { "label": "Diagnose prolonged grief disorder and start an antidepressant", "verdict": "harm", "outcome": "He feels his love is being treated as illness, and side effects make his walks harder.", "why": "Talking to the dead and crying are normal continuing bonds; he is functioning well and the time and impairment rules are not met." },
-    { "label": "Reassure the family that this is a normal, healthy grief with continuing bonds; explain warning signs to watch for", "verdict": "best", "outcome": "The son relaxes; Mr Iyer feels respected. Both know when to return.", "why": "Normal grief is not treated. Psychoeducation about what is normal, and what is not, is the right intervention." },
-    { "label": "Tell him to stop talking to her photo so he can move on", "verdict": "harm", "outcome": "He becomes secretive and lonelier.", "why": "This reflects the outdated idea that health means cutting ties with the dead." }
-  ]
-}
+DSM-5-TR asks for intense longing for the dead person, or thoughts that circle around them, nearly every day for at least the last month. At least **three of eight** further signs must be there too. It must go clearly beyond what the person's own culture expects. ICD-11 asks for at least **6 months**. [[The full criteria, and how it is treated -> trauma/2.4]] have their own page.
+
+:::safety “I want to be with him”
+This may be longing, or it may be a wish to die. Ask: “Do you think of ending your life to be with him?” If yes, do not leave the person alone, and call your senior at once. Depression can come together with grief. It needs treatment at any time, and nobody has to wait 12 months for that.
 :::
 
-:::clinician
-Bonanno's prospective studies (for example the Changing Lives of Older Couples study) identified common trajectories after spousal loss: resilience (the most common, roughly half or more), recovery, chronic grief, chronic depression (often pre-existing) and depressive improvement (relief after a strained marriage or long caregiving). The Yale Bereavement Study found acceptance was the most frequently endorsed item from the start, with yearning the dominant negative feeling, peaking around four months. In DSM-5 the bereavement exclusion for major depression was removed; clinicians should diagnose a depressive episode during bereavement if criteria are met, while distinguishing grief (waves of yearning, preserved self-esteem, humour possible) from depression (pervasive anhedonia, worthlessness, self-loathing). In India, widowhood (especially for older, poorer women) carries social and economic loss that compounds grief; ask about income, housing and how the family now treats her.
+:::deeper What happened when people were followed over time
+George Bonanno's group had met older couples **before** one of them died. So they could see what had been there already. The commonest path afterwards was resilience, in about half. Some were very sad and recovered. Some stayed in grief. Some had been depressed before, and remained so. A few felt better than before, after years of hard caring or an unhappy marriage.
+
+In another large study, people accepted the death more than anyone expected, from the first months on. Longing was the strongest painful feeling, and it was greatest at about four months.
+
+Of all bereaved adults perhaps 1 in 10 or fewer develops a prolonged grief disorder. After a sudden or violent death, or the death of a child, it is more.
 :::
 
 :::recall
@@ -443,59 +532,62 @@ Bonanno's prospective studies (for example the Changing Lives of Older Couples s
 
 :::mcq
 Q: Research on bereavement shows that the most common course after losing a spouse is:
-- Chronic depression
+- Chronic depression: deep sorrow that lasts for years and needs treatment
 - *Resilience: sorrow with continued functioning and gradual recovery
-- Passing through five fixed stages
-- Psychosis
-> Resilience is the most common trajectory.
+- Passing through five fixed stages, one after another, ending in acceptance
+- Psychosis: hearing the dead person's voice and losing touch with reality
+> Most people are deeply sad and still go on: resilience. Lasting depression happens to a minority. Five fixed stages have not been found in mourners. Psychosis after a loss is rare, and hearing the dead person's voice alone does not mean psychosis.
 
 Q: Continuing to talk to a dead parent and honour them in rituals is best described as:
 - Pathological denial
 - *A normal continuing bond
 - A psychotic symptom
 - Prolonged grief disorder in all cases
-> Continuing bonds are normal and often helpful.
+> Talking to the dead and honouring them keeps a bond, and is normal. Denial would mean that she does not believe in the death. A psychotic symptom needs more than this. Prolonged grief disorder needs intense suffering that lasts and disables, so “in all cases” is wrong.
+
+Q: Salma, 60, lost her husband five months ago. She cries each evening, runs her shop, and laughed at her grandson's joke today. What does she need most?
+- An antidepressant, since she has been crying every day for five months
+- The advice to stop crying in the evening and to look at life from now on
+- *Company and time, with a question about suicide and a date to meet again
+- A diagnosis of prolonged grief disorder, since she still cries every day
+> Tears alone are no reason for a medicine, and she works and can laugh. Telling her to stop takes away one half of a healthy swing. Company, time, one careful question and another meeting are right. Neither time rule is met: five months is less than the 6 of ICD-11 and the 12 of DSM-5-TR.
 :::
 
 ## 3.4 Defences as science: measuring and testing them [core][advanced]
-Are defences real, or just stories clinicians tell? Over the last forty years, research has given a fairly clear answer: **defensive processes are real and measurable**, but some of Freud's specific claims are not.
+Up to here you have taken defences on trust. An honest student asks: are they **real**, or are they stories that clinicians like to tell? The answer from some decades of research: that minds defend themselves is well supported. Several of Freud's particular claims are not.
 
-### How defences are measured
-| Method | How it works | Strengths and limits |
+### How do you measure what nobody notices?
+Each of the three ways pays a price.
+
+| Way | How it works | Its price |
 |---|---|---|
-| **Self-report questionnaires** (for example the Defense Style Questionnaire) | People rate statements such as "I get through problems by not thinking about them" | Quick; but people cannot easily report what is unconscious, so it measures conscious derivatives |
-| **Observer rating scales** (for example the Defense Mechanism Rating Scales) | Trained raters code defences from interview or therapy transcripts | Closer to the concept; time-consuming and needs training |
-| **Narrative and projective coding** (for example Cramer's coding of TAT stories) | Defences coded from stories people tell about pictures | Shows developmental change; depends on rater skill |
+| **Questionnaire**, such as the Defense Style Questionnaire | “I get through trouble by not thinking of it”: agree or not? | Quick, but people report only what they notice |
+| **Trained raters**, with the Defense Mechanism Rating Scales | They read a recorded interview and mark defences by rules | Closer to the idea, but slow and expensive |
+| **Stories about pictures** | Defences are marked in the story that is told | Good for children, but depends on the rater |
 
-### What the research shows
-- **Defences develop in sequence** in children: denial is common in early childhood, projection rises in later childhood, and identification dominates in adolescence (Cramer).
-- **Defences increase under stress**, and decline when stress eases.
-- **Mature defences predict better health** and adjustment over decades (Vaillant).
-- **Defensive functioning improves with successful psychotherapy**, and the change tracks symptom improvement.
-
-### Cousins in cognitive and social psychology
-Mainstream psychology has rediscovered defences under new names:
-| Psychoanalytic term | Experimental cousin | Classic finding |
-|---|---|---|
-| Rationalisation | **Cognitive dissonance reduction** (Festinger) | People paid little to tell a lie came to believe it more than people paid a lot |
-| Projection | **False consensus**, **defensive projection** | People who deny a trait in themselves see it more in others |
-| Denial | **Motivated reasoning** (Kunda), **optimism bias** | People judge threatening health information as less credible |
-| Self-protective distortion | **Self-serving bias** | Successes credited to self, failures to circumstances |
-| Defence against death anxiety | **Terror management theory** | Reminders of death strengthen attachment to one's own worldview and group |
-
-:::widget sort
+### Which one would you choose?
+:::widget decide
 {
-  "prompt": "Match the everyday finding to the classic defence it most resembles.",
-  "buckets": ["Rationalisation", "Projection", "Denial"],
-  "items": [
-    { "text": "After buying an expensive phone, a man reads only positive reviews and ignores criticism of it", "bucket": 0, "why": "Reducing dissonance after a decision is the experimental cousin of rationalisation." },
-    { "text": "Smokers rate studies showing smoking's harm as 'badly done' more than non-smokers do", "bucket": 2, "why": "Motivated reasoning protects against a threatening fact." },
-    { "text": "A manager who cuts corners believes his whole team is dishonest", "bucket": 1 },
-    { "text": "Students who failed say 'the questions were out of syllabus'", "bucket": 0 }
+  "scene": "A research team in Delhi wants to measure defences in 2000 college students in one week, and compare them with depression scores.",
+  "ask": "Which approach fits best, and what must they say about its limits?",
+  "choices": [
+    { "label": "Observer-rated defence coding from two-hour interviews with every student", "verdict": "ok", "outcome": "Rich data, but they finish only 60 interviews in the week.", "why": "Observer rating is closer to the concept but is impractical at this scale." },
+    { "label": "A validated self-report defence style questionnaire, reporting clearly that it captures conscious derivatives of defences rather than unconscious processes directly", "verdict": "best", "outcome": "They collect usable data on time, and reviewers accept the honest limitation.", "why": "Matching method to scale is good science, as long as limits are stated." },
+    { "label": "Ask students directly, 'Which defence mechanisms do you use?'", "verdict": "harm", "outcome": "Students tick the names they remember from class; the data are meaningless.", "why": "Defences are largely unconscious and labels invite socially desirable answers." }
   ]
 }
 :::
 
+There is no best method. There is a method that fits the question, and an honest sentence about its limits.
+
+### Four findings that hold
+1. **They grow in an order.** Phebe Cramer found denial in small children, projection in older ones, and in teenagers [[identification = taking on the qualities of another person as one's own]].
+2. **They rise under stress**, and fall when it is over.
+3. **Mature defences go along with** better health and relationships many years later.
+4. **They change in therapy.** When treatment succeeds, defences grow more mature.
+
+### From the surface to the depth
+The deeper a process lies, the less use it is to ask people about it.
 
 :::widget layers
 {
@@ -519,6 +611,21 @@ Mainstream psychology has rediscovered defences under new names:
 }
 :::
 
+Richard Lazarus and Susan Folkman described [[coping = what people do on purpose to deal with stress]] in two kinds. **Problem-focused**: change the situation. **Emotion-focused**: calm the feeling. Suppression and anticipation lie so near the surface that they are almost coping.
+
+### The same idea under other names
+Laboratory psychologists never wanted to rediscover Freud. They found the same behaviour anyway.
+
+| Defence | Name in the laboratory | What was found |
+|---|---|---|
+| Rationalisation | [[Cognitive dissonance = the discomfort of holding two thoughts that do not fit together]] | People paid **little** for a lie came to believe it more |
+| Denial | [[Motivated reasoning = judging evidence by what one would like to be true]] | Threatening health facts are called “badly studied” |
+| Projection | Defensive projection | A trait that someone denies in themselves is seen in others |
+| Self-protection | Self-serving bias | Success is mine, failure was bad luck |
+| Fear of death | Terror management | Reminded of death, people defend their own group more strongly |
+
+### Feel the discomfort yourself
+Read the two sentences and choose a way out. Which ways change the thought, and which change the life?
 
 :::widget dissonance
 {
@@ -528,23 +635,35 @@ Mainstream psychology has rediscovered defences under new names:
 }
 :::
 
-### Defence and coping
-**Coping** (Lazarus and Folkman) is conscious effort to manage stress: **problem-focused** (solving the problem) or **emotion-focused** (managing the feeling). Defences are unconscious. In practice they meet in the middle: suppression and anticipation are mature defences that look very much like deliberate coping.
+Why does a small payment work better than a large one? With much money there is a reason: “I did it for the money.” With little there is none, and so the belief has to give way: “Perhaps it really was interesting.” More on this is in [[changing minds -> social/2.1]].
 
-:::widget decide
+### Match the finding to the defence
+:::widget sort
 {
-  "scene": "A research team in Delhi wants to measure defences in 2000 college students in one week, and compare them with depression scores.",
-  "ask": "Which approach fits best, and what must they say about its limits?",
-  "choices": [
-    { "label": "Observer-rated defence coding from two-hour interviews with every student", "verdict": "ok", "outcome": "Rich data, but they finish only 60 interviews in the week.", "why": "Observer rating is closer to the concept but is impractical at this scale." },
-    { "label": "A validated self-report defence style questionnaire, reporting clearly that it captures conscious derivatives of defences rather than unconscious processes directly", "verdict": "best", "outcome": "They collect usable data on time, and reviewers accept the honest limitation.", "why": "Matching method to scale is good science, as long as limits are stated." },
-    { "label": "Ask students directly, 'Which defence mechanisms do you use?'", "verdict": "harm", "outcome": "Students tick the names they remember from class; the data are meaningless.", "why": "Defences are largely unconscious and labels invite socially desirable answers." }
+  "prompt": "Match the everyday finding to the classic defence it most resembles.",
+  "buckets": ["Rationalisation", "Projection", "Denial"],
+  "items": [
+    { "text": "After buying an expensive phone, a man reads only positive reviews and ignores criticism of it", "bucket": 0, "why": "Reducing dissonance after a decision is the experimental cousin of rationalisation." },
+    { "text": "Smokers rate studies showing smoking's harm as 'badly done' more than non-smokers do", "bucket": 2, "why": "Motivated reasoning protects against a threatening fact." },
+    { "text": "A manager who cuts corners believes his whole team is dishonest", "bucket": 1 },
+    { "text": "Students who failed say 'the questions were out of syllabus'", "bucket": 0 }
   ]
 }
 :::
 
-:::clinician
-The Defense Style Questionnaire yields mature, neurotic and immature factors; it has been translated and used in Indian samples, but self-report validity for unconscious processes is limited, and immature-defence scores correlate heavily with general distress. Observer methods (DMRS and its Q-sort version, DMRS-Q) have stronger construct validity and are detailed in the Psychodynamics in depth module. Cramer's Defense Mechanism Manual codes denial, projection and identification in TAT stories and has supported a developmental hierarchy across ages. Falsifiability remains the strongest philosophical objection (Popper, Grünbaum): if both "remembering" and "not remembering" can be fitted to the theory post hoc, it explains too much. The best answer is that research has moved from interpreting single cases to testing defence hypotheses with reliable codes and prospective designs. For teaching, keep a clear line between defence as a well-supported general construct and specific claims (such as robust repression of massive trauma) that are not supported.
+### What still speaks against it
+The strongest objection comes from the philosopher Karl Popper. If a man loves his mother, it fits the theory. If he hates her, that is “reaction formation”, and it fits too. A theory that fits **everything** cannot be tested. The word for this is [[unfalsifiable = impossible to prove wrong, whatever is observed]].
+
+The best answer is not a clever argument but better work. Say **beforehand** what you expect, mark defences by fixed rules, and follow people for years. That is what the studies above did.
+
+In your own notes the same rule holds: “possibly”, and look for what speaks against it.
+
+:::deeper How good are the questionnaires really?
+The Defense Style Questionnaire sorts answers into three groups: mature, neurotic and immature. It has been used in India too. Its scores for immature defences rise and fall with general distress. So a high score may only say that somebody is having a hard time.
+
+Raters who work with a recording reach better validity. A shorter form of their scales makes this easier.
+
+And one claim has not held up: that people regularly repress a terrible event completely and later find it again exactly as it was.
 :::
 
 :::recall
@@ -560,26 +679,79 @@ Q: People who were reminded of their own death then defended their national grou
 - *Terror management theory
 - Two-factor theory
 - Social learning theory
-> Death reminders strengthen worldview defence.
+> Reminders of death that make people cling to their own group are the core of terror management theory. Learned helplessness is about giving up. Two-factor theory explains avoidance. Social learning theory is about learning by watching.
 
 Q: The main limitation of self-report defence questionnaires is that:
-- They cannot be scored
+- They cannot be scored, so results cannot be compared between people
 - *They capture conscious derivatives rather than unconscious processes directly
-- They are only available in German
-- They measure intelligence instead
-> Unconscious processes are hard to self-report.
+- They are only available in German, so few clinics are able to use them
+- They measure intelligence instead, because the questions are hard to read
+> People can report only what they notice, and most defending goes on unnoticed. The questionnaires can be scored. They exist in many languages. They do not measure intelligence.
+
+Q: A student says, "He denies being angry, so he is certainly repressing his anger." What is the best criticism of this sentence?
+- Repression is a mature defence, and so it cannot occur with anger
+- Anger is always conscious, and so nobody is able to repress it
+- *No answer he could give would count against her idea about him
+- She ought to have used a questionnaire before talking with him
+> Repression belongs to the neurotic level, and it can concern anger. Feelings can be outside awareness, so “always conscious” is wrong. If he says yes, he is angry, and if he says no, he represses it: her idea can never be wrong, and this makes it worthless as a test. A questionnaire would also catch only what he notices.
 :::
 
 ## 3.5 Working with defences in therapy and in teams [core][advanced]
-Knowing a defence's name is easy. Knowing **what to do** with it is the skill. The principles below apply across therapies; the detailed psychodynamic technique (clarification, confrontation, interpretation, working through) is taught in the **Psychodynamics in depth** module, Section 2.5.
+To name a defence is easy, and it helps nobody by itself. What do you **do** with it? The detailed technique stands in [[transference, countertransference and resistance -> psychodynamics/2.5]]. These principles hold in every kind of therapy.
 
 ### Five principles
-1. **Defences protect; respect them first.** Ask "what would happen if this defence suddenly stopped working?"
-2. **Assess ego strength before loosening anything.** People with fragile reality testing, poor impulse control or no support need defences **strengthened**, not challenged (supportive work).
-3. **Go from surface to depth, and from defence to feeling.** Notice the defence ("you smile when you speak of him"), then the avoided feeling, and only later the reason behind it.
-4. **Timing and tone matter as much as content.** A correct comment made too early feels like an attack.
-5. **Track the response.** A good intervention deepens the conversation; a bad one brings more defence.
+1. **Respect it first.** Ask yourself, “What would happen to him if it stopped working tomorrow?”
+2. **Look at the ground before you dig.** How strong is this person now?
+3. **From the surface down, and from the defence to the feeling.**
+4. **Time and tone.** A true sentence said too early is an attack.
+5. **Watch what follows.** If the talk grows deeper, it was right. If he starts to argue, it was too much.
 
+### Is the ground firm enough?
+[[Ego strength = a person's ability to stay in touch with reality, bear feelings and control impulses under stress]] decides whether you support or explore.
+
+| Ask | Firm | Not firm now |
+|---|---|---|
+| Reality | Knows what is real | Recent psychosis or mania |
+| Impulses | Feels anger without acting | Self-harm, violence, heavy drinking |
+| Support | Friends, work, a home | Alone, in crisis |
+| Body | Sleeps and eats | Exhausted, ill |
+
+On soft ground you **strengthen** defences. You help the person to sleep, to plan the day and to ask for help. This is *supportive* work. On firm ground you may gently **loosen** them, and that is called *expressive* work. Most good hours move between the two.
+
+### Mr Reddy was “never ill”
+:::widget decide
+{
+ "scene": "Mr Reddy, 50, in Vijayawada, was discharged a week ago after a first manic episode. In counselling he insists he was 'never ill, just tired', and says he will stop medicines. He lives alone and has no close family.",
+ "ask": "Supportive or expressive approach first?",
+ "choices": [
+  {
+   "label": "Expressive: interpret his denial as fear of weakness, today",
+   "verdict": "harm",
+   "outcome": "He feels criticised, misses the next appointment and stops his medicines.",
+   "why": "Low ego strength, recent illness and isolation call for supportive work before defences are loosened."
+  },
+  {
+   "label": "Supportive: build the alliance around his own goals (work, sleep), give simple information, agree a relapse plan, and keep regular contact",
+   "verdict": "best",
+   "outcome": "He agrees to continue medicines 'for sleep' and to come monthly. Over months he begins to talk about the illness himself.",
+   "why": "Strengthening coping and trust first makes later exploration possible and safe."
+  },
+  {
+   "label": "Discharge him from counselling until he accepts the diagnosis",
+   "verdict": "harm",
+   "outcome": "He is left without support at a high-risk time.",
+   "why": "Insight often follows engagement, not the other way round."
+  }
+ ]
+}
+:::
+
+:::safety Before you work on denial, make it safe
+Someone who stops medicines after mania or psychosis, lives alone and denies being ill is at risk. Tell the treating doctor soon. Agree on early warning signs, on whom to call, and on the next date. Ask about suicide every time. If there is danger now, this comes before every talk about defences.
+:::
+
+### From the smile to the feeling
+“You smile when you speak of him.” That is all, for now. No theory, no “because”. See how slowly it goes down.
 
 :::widget flow
 {
@@ -611,13 +783,10 @@ Knowing a defence's name is easy. Knowing **what to do** with it is the skill. T
 }
 :::
 
-### Defences in other therapies
-| Psychodynamic idea | Cognitive-behavioural equivalent | What the therapist does |
-|---|---|---|
-| Avoidance, denial | **Safety behaviours**, experiential avoidance | Gradually drop safety behaviours during exposure |
-| Rationalisation, projection | **Cognitive biases**, thinking traps | Examine the evidence collaboratively |
-| Isolation of affect, intellectualisation | **Emotional avoidance** | Emotion-focused and acceptance-based work |
-| Splitting | **Dichotomous (black-and-white) thinking** | DBT dialectics: "both-and" instead of "either-or" |
+“You smile because you hated your father” jumps straight to the last box. Even if it were true, she could do nothing with it today.
+
+### Ms Kaur and the statistics
+Follow one hour step by step. Then plan the talk with Mr Singh yourself, who stands on softer ground.
 
 :::widget worked
 {
@@ -634,40 +803,27 @@ Knowing a defence's name is easy. Knowing **what to do** with it is the skill. T
 }
 :::
 
+### Every therapy meets defences
+Other schools use other words for the same moment in the room.
 
-:::widget decide
-{
- "scene": "Mr Reddy, 50, in Vijayawada, was discharged a week ago after a first manic episode. In counselling he insists he was 'never ill, just tired', and says he will stop medicines. He lives alone and has no close family.",
- "ask": "Supportive or expressive approach first?",
- "choices": [
-  {
-   "label": "Expressive: interpret his denial as fear of weakness, today",
-   "verdict": "harm",
-   "outcome": "He feels criticised, misses the next appointment and stops his medicines.",
-   "why": "Low ego strength, recent illness and isolation call for supportive work before defences are loosened."
-  },
-  {
-   "label": "Supportive: build the alliance around his own goals (work, sleep), give simple information, agree a relapse plan, and keep regular contact",
-   "verdict": "best",
-   "outcome": "He agrees to continue medicines 'for sleep' and to come monthly. Over months he begins to talk about the illness himself.",
-   "why": "Strengthening coping and trust first makes later exploration possible and safe."
-  },
-  {
-   "label": "Discharge him from counselling until he accepts the diagnosis",
-   "verdict": "harm",
-   "outcome": "He is left without support at a high-risk time.",
-   "why": "Insight often follows engagement, not the other way round."
-  }
- ]
-}
+| Psychodynamic word | CBT word | What the therapist does |
+|---|---|---|
+| Avoidance, denial | [[Safety behaviour = something a person does to feel safe that keeps the fear alive]] | Lets it go step by step, in exposure |
+| Rationalisation, projection | Thinking traps | Looks at the evidence together |
+| Isolation of affect | Avoiding emotion | Makes room for the feeling |
+| Splitting | Black-and-white thinking | “Both are true”: the [[dialectics of DBT -> therapies/3.1]] |
+
+### Whole wards defend themselves
+Isabel Menzies Lyth studied nurses in a London hospital. They changed wards all the time, spoke of patients by bed number, and checked everything again and again. It looked like organisation. It also kept them from getting close to anyone who might die. She called this a [[social defence system = routines of an institution that protect its staff from painful feelings]].
+
+:::example A full ward in Ahmedabad
+The residents say “the schizophrenic in bed 12”, and the round becomes a list. The patients feel that nobody sees them, and the staff feel nothing at all. Someone suggests ten minutes a week for one question: “Which patient stayed in your mind?” The names come back.
 :::
 
-### Defences in teams and institutions
-Defences are not only individual. **Isabel Menzies Lyth** studied nurses in a London teaching hospital (1960) and described **social defence systems**: routines such as rotating nurses often, calling patients by bed number, and checking and re-checking tasks, which protected staff from the anxiety of closeness to suffering and death, at the cost of patient care and staff satisfaction.
+Nobody here is a bad person. The load is too great, and the routine carries it. So ask first, “What is this routine protecting us from?” Then change it together.
 
-:::example A busy ward in Ahmedabad
-On a crowded government psychiatry ward, residents start calling patients "the bed 12 schizophrenic" and "the frequent flyer overdose". Ward rounds become rapid lists. Patients feel unseen; staff feel numb. Naming these as **social defences against overwhelming workload and distress**, and bringing in brief reflective practice, often restores warmth without adding time.
-:::
+### You defend yourself too
+Coming late, looking at the clock, being extra nice: your own defences show in small things.
 
 :::widget decide
 {
@@ -681,8 +837,12 @@ On a crowded government psychiatry ward, residents start calling patients "the b
 }
 :::
 
-:::clinician
-The supportive-expressive continuum is the practical framework: supportive interventions (affirmation, advice, praise, empathic validation) strengthen adaptive defences in people with low ego strength or in crisis; expressive interventions (clarification, confrontation, interpretation) loosen defences to bring warded-off feelings into awareness. Most real therapy moves along the continuum within a session. Process research shows the accuracy of defence interpretations predicts alliance and outcome when they are pitched at the patient's defensive level, and that interpreting defences before drives (surface before depth) is associated with better process. Staff-level social defences are well documented in nursing, prisons and child protection; Balint groups and reflective practice groups have modest evidence for reducing burnout and improving empathy. For the full repertoire of techniques, transference and countertransference work, see the Psychodynamics in depth module, Part II.
+What a patient stirs up in the helper is called [[countertransference = the feelings and reactions that a patient stirs up in the helper]]. It is not a mistake. Acting on it unseen is one. Take it to supervision. [[Looking after the helper -> trauma/3.4]] belongs to the work.
+
+:::deeper What studies of real sessions show
+Researchers have recorded therapy hours and compared what was said with what followed. Remarks about defences go best when they meet the patient at the level where he is defending just then. Remarks near the surface do better than leaps into the depth.
+
+For staff, regular groups in which they talk about difficult patients, such as Balint groups, may lower exhaustion and help empathy. The evidence for this is modest.
 :::
 
 :::recall
@@ -694,43 +854,80 @@ The supportive-expressive continuum is the practical framework: supportive inter
 
 :::mcq
 Q: A patient with recent psychosis, poor sleep and no family support uses denial about her illness. The best initial approach is:
-- Confront the denial firmly in the first session
+- Confront the denial firmly in the first session, so that she accepts treatment early
 - *Supportive work that builds the alliance and strengthens coping, before exploring the denial
-- Interpret the unconscious meaning of the denial at once
-- Discharge her until she accepts the diagnosis
-> Low ego strength calls for supportive work first.
+- Interpret the unconscious meaning of the denial at once, before it becomes a habit
+- Discharge her until she accepts the diagnosis and asks for help by herself
+> Recent psychosis, little sleep and no support mean soft ground, so support comes first. Firm confrontation and deep interpretation would take away her protection. Discharge would leave her alone at the most dangerous time. Accepting an illness often comes **after** trust and not before it.
 
 Q: Calling patients by bed number to avoid emotional involvement is an example of:
-- Sublimation
+- Sublimation at work
 - *A social defence system
-- Altruism
-- Anticipation
-> Menzies Lyth's concept.
+- Altruism in a team
+- Anticipation of loss
+> A routine that keeps the staff from closeness is a social defence system. Sublimation would make something valued out of an urge. Altruism would help the patients. Anticipation would prepare for a hard time.
+
+Q: Tara, 35, has a job, good friends and sleeps well. She laughs each time she mentions her miscarriage. What could you say first?
+- "You laugh because you feel guilty about it, and guilt goes back to childhood."
+- "Laughing about something like this is not normal, so please try to be serious."
+- "It is good that you have got over it so well. Let us go on to your work now."
+- *"I notice that you laugh when you speak of it. I wonder what it was like for you."
+> The first jumps to the depth with a guess, and she can only defend herself against it. The second shames her. The third joins the defence and closes the door. She stands on firm ground, so a kind remark on what can be seen, with an open question, is right.
 :::
 
 # Part IV · Exam zone
 
 ## 4.1 Long answers and short notes [core]
-### Long answer skeletons
-**1. Define defence mechanisms. Classify them with examples and discuss their clinical significance (15 marks).**
-Definition and properties (unconscious, protect against affect, vary in adaptiveness) → Anna Freud and Vaillant → four levels with two or three defences each, defined, with one example each → defences across disorders (OCD, phobia, paranoia, BPD, substance use) → clinical use (formulation, choosing supportive or expressive work, predicting response to stress) → research (DSQ, DMRS, Vaillant's outcomes) → limits.
+In a long answer the examiner looks for order: a definition, a classification with examples, the use in practice, and a judgement. In each skeleton below, every step is one paragraph.
 
-**2. Erikson's psychosocial theory: describe and evaluate (15 marks).**
-Background (ego psychology; epigenetic principle) → eight stages with crisis, virtue and relationships → comparison with Freud → Marcia's statuses → critiques (Western, male, sequence; Gilligan; emerging adulthood; Indian relational identity) → clinical use.
+### Defence mechanisms, 15 marks
+**Define defence mechanisms. Classify them with examples and discuss their clinical significance.**
+1. **Definition**: automatic, mostly unconscious, protects from painful feeling, may help or harm.
+2. **History**: Sigmund Freud, then Anna Freud, who put them in order, then Vaillant.
+3. **Four levels**, two or three defences each, with one short Indian example.
+4. **In disorders**: OCD, phobia, paranoid states, borderline patterns, substance use. Add: never a diagnosis.
+5. **In practice**: foresee how a person takes bad news, support or explore.
+6. **Research and limits**: three ways of measuring, mature defences and later health, the problem of testing.
 
-**3. Piaget's theory of cognitive development (10 to 15 marks).**
-Key concepts (schema, assimilation, accommodation, equilibration) → four stages with achievements and limits → experiments (conservation, three mountains) → critiques (underestimating infants, décalage, culture) → Vygotsky's alternative → educational and clinical implications.
+A table for step 3 earns more than a page of sentences: level, defence, meaning, example.
 
-**4. Grief and its complications (10 marks).**
-Models (Kübler-Ross and its limits, Bowlby, Worden, dual process, continuing bonds) → research (resilience, yearning) → normal versus prolonged grief disorder (criteria and time rules) → grief versus depression → culture and ritual in India → management.
+### Erikson, 15 marks
+**Describe and evaluate Erikson's psychosocial theory.**
+1. **Background**: from Freud's body to relationships and society, over the whole of life. The stages follow a ground plan (*epigenetic principle*).
+2. **Eight stages** in a table: age, crisis, virtue.
+3. **Compared with Freud**: what is the same, and what is new.
+4. **Marcia**: exploring and deciding, four statuses.
+5. **Criticism**: hard to test, Western, male, a fixed order. Emerging adulthood.
+6. **India**: identity within the family. End with one use in counselling.
 
-### Short notes (5 marks each)
+### Piaget, 10 to 15 marks
+**Discuss Piaget's theory of cognitive development.**
+1. **Ideas**: schema, assimilation, accommodation, equilibration, with the cow.
+2. **Four stages**: what is new, and what is not yet possible.
+3. **Experiments**: conservation, three mountains.
+4. **Criticism**: babies know more, stages are uneven, schooling and culture matter.
+5. **Vygotsky** as the other view.
+6. **Use**: in teaching, and in talking with children in the clinic.
+
+### Grief, 10 marks
+**Discuss grief and its complications.**
+1. **Models**: Kübler-Ross with her limits, Worden's tasks, the dual process, continuing bonds.
+2. **Research**: resilience, longing, waves.
+3. **Prolonged grief disorder**: core signs, 12 months in DSM-5-TR (6 in children), 6 in ICD-11, beyond the culture.
+4. **Grief or depression**: self-esteem, pleasure, what the pain is about.
+5. **Culture**: rituals, and the time after them.
+6. **Care**: company for ordinary grief, grief therapy for the disorder, a question about suicide for everyone.
+
+### Short notes, 5 marks each
+A short note has a definition, four points and one example. Practise with these, six at a time.
 - Mature defences
 - Projective identification
 - Reaction formation and undoing
 - Marcia's identity statuses
 - Kohlberg's stages and their critics
 - Temperament and goodness of fit
+
+Then the second six.
 - Mahler's separation-individuation
 - Reactive attachment disorder versus DSED
 - Schedules of reinforcement
@@ -738,13 +935,8 @@ Models (Kübler-Ross and its limits, Bowlby, Worden, dual process, continuing bo
 - Dual process model of grief
 - Social defence systems
 
-:::student
-For any "classify and give examples" question, a neat table with the level, the defence, a one-line definition and a short Indian example scores more than paragraphs. Add a closing line on clinical use.
-:::
-
-:::clinician
-At postgraduate level, examiners want evaluation: name one prospective finding (Vaillant's defence maturity predicting health; the Bucharest project's sensitive period; Bonanno's resilience trajectories), one critique (cultural, methodological or falsifiability), and one clinical implication. Link to the Psychodynamics in depth module for questions on defence interpretation, transference or formulation.
-:::
+### What lifts an answer above the rest
+At postgraduate level, describing is not enough. Add three sentences: **one study that followed people over time**, such as Vaillant's or the Bucharest project, **one criticism**, and **one consequence for a patient**.
 
 :::recall
 1. What five elements should a long answer on defences contain? || Definition and properties, classification with examples, clinical patterns, clinical use, research and limits.
@@ -752,6 +944,8 @@ At postgraduate level, examiners want evaluation: name one prospective finding (
 :::
 
 ## 4.2 Viva rapid-fire [core]
+Say the answer in one breath before you turn the card. Then add one example from an Indian home, clinic or classroom.
+
 :::viva
 Who first systematised the defence mechanisms, in 1936? :: Anna Freud.
 Who classified defences into four levels? :: George Vaillant.
@@ -779,6 +973,9 @@ Dual process model of grief? :: Oscillation between loss-oriented and restoratio
 Who described social defence systems in nursing? :: Isabel Menzies Lyth.
 :::
 
+### When two words tangle
+Go back to the one sharp question. Repression or suppression: did she know? Projection or displacement: new owner or new target? RAD or DSED: to nobody or to everybody? Assimilation or accommodation: does the pattern stay or change?
+
 ## 4.3 Module test [core]
 Score 80% or more to complete the module.
 
@@ -788,181 +985,181 @@ Q: Defences operate mainly through the:
 - *Ego
 - Superego
 - Preconscious alone
-> The ego deploys defences.
+> The ego deals with reality and uses the defences. The id wants, the superego judges, and the preconscious is only a level of awareness.
 
 Q: The preconscious contains:
-- Only repressed wishes
+- Only repressed wishes from childhood
 - *Material that can be recalled with effort
-- The id
-- Only dreams
-> Recallable but not currently in awareness.
+- The id and all of its instincts
+- Only dreams and their hidden meaning
+> What you can fetch when you try is preconscious. Repressed wishes lie deeper. The id is a part of the personality and is unconscious. Dreams are not its only content.
 
 Q: A man who feels strong hatred for his brother is excessively kind and attentive to him. This is:
-- Sublimation
+- Sublimation of hatred
 - *Reaction formation
-- Altruism
-- Projection
-> Opposite behaviour hides the true feeling.
+- Altruism in a family
+- Projection of hatred
+> His kindness is too great and hides the opposite: reaction formation. Sublimation would turn the hate into something valued. In altruism he would really want to help. In projection he would say that his brother hates him.
 
 Q: Which defence is mature?
 - Acting out
 - Projection
 - Passive aggression
 - *Humour
-> Facing reality while lightening it.
+> Humour sees the facts and makes them lighter: mature. Acting out, projection and passive aggression are immature, because others pay for them.
 
 Q: Which pair is correctly matched with Vaillant's level?
 - Sublimation: immature
 - *Undoing: neurotic
 - Distortion: mature
 - Altruism: psychotic
-> Undoing is a neurotic defence.
+> Undoing is neurotic. Sublimation and altruism are mature. Distortion is psychotic, since it reshapes reality.
 
-Q: A patient cuts herself whenever she feels rejected, instead of feeling the hurt. The defence is:
+Q: A patient hurts herself whenever she feels rejected, instead of feeling the hurt. The defence is:
 - Sublimation
 - *Acting out
 - Isolation
 - Suppression
-> An impulse is acted on to avoid feeling.
+> She acts so as not to feel: acting out. Sublimation would turn the feeling into something of value. Isolation would keep the memory without its feeling. Suppression would put it aside knowingly.
 
 Q: The key difference between projection and displacement is that in projection:
-- The feeling is aimed at a safer target
+- The feeling is moved on to a safer target
 - *One's own feeling is attributed to another person
-- The person is aware of it
-- It is always mature
-> Displacement redirects; projection attributes.
+- The person is fully aware of what he is doing
+- The defence is always counted as mature
+> In projection one's own feeling is given to another person. Aiming at a safer target is displacement. The person is not aware of it. It is not mature.
 
 Q: A widow who lost her son to drowning teaches swimming to village children for free. This is:
-- Reaction formation
+- Reaction formation (with undoing)
 - *Altruism (with sublimation)
-- Denial
-- Undoing
-> Turning grief into service.
+- Denial (with repression)
+- Undoing (with isolation)
+> She turns her grief into help for others: altruism, with some sublimation. Reaction formation would hide a feeling behind its opposite. Denial would refuse the death. Undoing would try to cancel it.
 
 Q: According to Erikson, failure in the toddler stage leads to:
-- Mistrust
+- Basic mistrust
 - *Shame and doubt
-- Guilt
+- Lasting guilt
 - Inferiority
-> Autonomy versus shame and doubt.
+> The toddler's question is autonomy, and its failure is shame and doubt. Mistrust belongs to infancy, guilt to the play age, and inferiority to the school years.
 
 Q: Erikson's virtue for old age is:
 - Care
 - Love
 - *Wisdom
 - Fidelity
-> Integrity versus despair gives wisdom.
+> Integrity versus despair leaves wisdom behind. Care belongs to middle age, love to the young adult, and fidelity to the teenage years.
 
 Q: A college student drifts with no goals and no wish to explore options. Marcia calls this:
 - Moratorium
 - Foreclosure
 - *Diffusion
 - Achievement
-> Neither exploration nor commitment.
+> No search and no decision is diffusion. In moratorium he would be searching. Foreclosure has decided without a search. Achievement has done both.
 
 Q: Conservation tasks are typically passed in Piaget's:
 - Sensorimotor stage
 - Preoperational stage
 - *Concrete operational stage
 - Formal operational stage
-> Conservation marks concrete operations.
+> Logic about real things comes at about seven, and conservation with it: concrete operations. Preoperational children still judge by one side. The formal stage builds on it later.
 
 Q: A teenager believes no one has ever loved as deeply as he does and that nothing bad can happen to him. This is:
 - Animism
 - Imaginary audience
 - *Personal fable
 - Centration
-> A form of adolescent egocentrism.
+> “Nobody has ever felt like me, and nothing can happen to me” is the personal fable. The imaginary audience is the feeling of being watched. Animism gives life to things. Centration looks at one side only.
 
 Q: Scaffolding is most closely linked to:
-- Freud
+- Freud's stages of psychosexual development
 - *Vygotsky's zone of proximal development
-- Kohlberg
-- Mahler
-> Support within the ZPD, withdrawn as skill grows.
+- Kohlberg's stages of moral reasoning
+- Mahler's separation and individuation
+> Scaffolding is help within Vygotsky's zone, taken away as skill grows. Freud, Kohlberg and Mahler wrote about other things.
 
 Q: Shweder's research in Bhubaneswar showed that:
-- Indians reason at lower moral stages
+- Indians reason at lower moral stages because fewer of them go to school
 - *Moral reasoning can draw on ethics of community and divinity, not only autonomy
-- Moral reasoning is identical across cultures
-- Kohlberg's stage 6 is universal
-> Three ethics, culturally weighted.
+- Moral reasoning is identical across cultures once age is taken into account
+- Kohlberg's stage 6 is universal and is reached by most adults everywhere
+> Shweder found three ethics, and Kohlberg measured mainly one of them. So Indians do not reason “lower”. Reasoning is not the same everywhere, and stage 6 has rarely been found anywhere.
 
 Q: Goodness of fit refers to:
-- IQ matching school level
+- The match between a child's IQ and the school level
 - *The match between a child's temperament and the environment
-- Matching a defence to a disorder
-- Fit between therapist and patient
-> Thomas and Chess.
+- The match between a defence and the disorder it causes
+- The match between a therapist's style and the patient
+> It is the match between a child's temperament and the surroundings. It is not about IQ and school, defences and disorders, or therapist and patient.
 
 Q: Kagan's behaviourally inhibited toddlers are at raised later risk of:
 - Conduct disorder
 - *Social anxiety
 - Schizophrenia
 - ADHD
-> Inhibition predicts social anxiety in some children.
+> Very wary toddlers develop social anxiety more often, though many do not. Conduct disorder and ADHD go more with impulsive behaviour. There is no such link with schizophrenia.
 
 Q: A 4-year-old adopted from an institution hugs strangers and wanders off with them without looking back. The most likely diagnosis is:
-- Reactive attachment disorder
+- Reactive attachment disorder of childhood
 - *Disinhibited social engagement disorder
-- Autism spectrum disorder
-- Normal behaviour
-> Indiscriminate sociability after severe deprivation.
+- Autism spectrum disorder with low danger sense
+- Normal friendly behaviour for this age
+> Hugging strangers and going off with them after life in an institution is DSED. In RAD she would be withdrawn. Autism would show in play, speech and contact. This goes beyond ordinary friendliness.
 
 Q: The Bucharest Early Intervention Project found:
-- Institutional care is as good as foster care
+- Institutional care led to the same IQ and attachment as foster care
 - *Earlier placement in foster care led to better IQ and attachment outcomes
-- Age of placement had no effect
-- Foster care harmed language
-> A sensitive period around two years.
+- Age at placement had no effect on IQ or attachment outcomes
+- Foster care harmed language because children had to change homes
+> Children who came earlier into families did better in thinking and attachment. So age mattered, institutions were not as good, and foster care helped language.
 
 Q: Kübler-Ross's stages were originally described in:
 - Bereaved spouses
 - *Dying patients
 - Children in hospital
 - Soldiers
-> Her work was with terminally ill patients.
+> She described people who were dying. Mourners, children and soldiers were not the group she worked with.
 
 Q: Oscillating between crying over photographs and learning to manage the household is described by:
-- Kübler-Ross
+- The Kübler-Ross stages
 - *The dual process model
-- Two-factor theory
-- Mahler
-> Loss-oriented and restoration-oriented coping.
+- The two-factor theory
+- Mahler's rapprochement
+> The swing between loss and rebuilding is the dual process model. Kübler-Ross described stages. The two-factor theory is about avoidance. Mahler wrote about toddlers.
 
 Q: Under ICD-11, prolonged grief disorder requires at least:
 - 2 weeks
 - 1 month
 - *6 months
 - 2 years
-> At least six months, and beyond cultural norms.
+> ICD-11 asks for at least 6 months, and more than the culture expects. Two weeks belongs to depression. One month is too early. The 12 months of DSM-5-TR for adults is not among the options.
 
 Q: A smoker dismisses studies on lung cancer as "biased". The experimental concept closest to this is:
 - Learned helplessness
 - *Motivated reasoning
 - Classical conditioning
 - Object permanence
-> Threatening information is discounted.
+> He judges the studies by what he would like to be true: motivated reasoning. Helplessness is giving up. Conditioning links two events. Object permanence belongs to infancy.
 
 Q: Drinking alcohol to stop withdrawal tremor, which then makes drinking more likely, is:
 - Positive punishment
 - *Negative reinforcement
-- Extinction
-- Modelling
-> Removing an aversive state reinforces the behaviour.
+- Extinction of a habit
+- Modelling by others
+> The tremor is taken away and the drinking grows: negative reinforcement. Punishment would make it shrink. Extinction would let it fade. Modelling is learning by watching.
 
 Q: In a patient with low ego strength in crisis, the therapist should mainly:
-- Interpret defences quickly
+- Interpret defences quickly, before they grow stronger
 - *Use supportive techniques that strengthen adaptive defences
-- Confront all denial
-- Avoid any structure
-> Supportive work first.
+- Confront all denial firmly, so that she faces the facts
+- Avoid any structure, so that she can speak freely
+> In a crisis the ground is soft, so strengthen what holds. Quick interpretation and confronting denial take away protection. Structure is exactly what helps now.
 
 Q: Menzies Lyth's study of nurses described:
-- Learned helplessness
+- Learned helplessness in patients kept on long-stay wards
 - *Social systems as a defence against anxiety
-- Attachment styles
-- Moral stages
-> Institutional routines protect staff from anxiety.
+- Attachment styles between nurses and their patients
+- Moral stages in how student nurses make decisions
+> She showed how routines of a hospital protect the staff from fear. Helplessness, attachment styles and moral stages come from other researchers.
 :::
 `;

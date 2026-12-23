@@ -39,12 +39,12 @@ No. Self-harm is usually a way of coping with overwhelming pain. Even when it is
 
 :::qa Why is reducing access to lethal means so effective? [starting]
 ### Short answer
-Many suicidal crises are short. If a highly lethal method is not easily available in that window, the person is more likely to survive, and most people who survive a crisis do not go on to die by suicide.
+Many suicidal crises are short. If dangerous things are out of reach during that time, the urge can pass and someone can come. Most people who survive a crisis do not go on to die by suicide.
 
 ### Examples at different levels
 - **Personal**: a family member keeps medicines and dispenses a week at a time.
-- **Community**: safe storage of farm chemicals.
-- **National**: regulating highly hazardous pesticides has been followed by large falls in suicide deaths in several countries.
+- **Community**: dangerous products kept locked away, not in the house or the field.
+- **National**: strict rules on the most hazardous pesticides were followed by large falls in suicide deaths in several countries.
 :::
 
 :::qa Does talking about suicide put the idea in someone's head? [starting]
@@ -102,7 +102,7 @@ By reducing stigma, training people who are well placed to notice distress (teac
 
 ### Examples
 - Gatekeeper training in colleges.
-- Safe storage of medicines and farm chemicals.
+- Safe storage of medicines and other dangerous products.
 - Debt and legal support services.
 - Responsible media reporting.
 :::
@@ -119,11 +119,11 @@ Trouble sleeping, constant worry, guilt, feeling overwhelmed. Reach out to a cou
 
 :::qa Why is a previous suicide attempt the strongest predictor of future suicide, yet a poor predictor for any single person? [beginner]
 ### Short answer
-Because, across groups, an attempt marks severe and often persistent drivers and may raise capability, yet most people who attempt never die by suicide and many who die never attempted, so it guides assessment rather than predicting a person's outcome.
+Because it is true of groups, not of one person. As a group, people who have attempted die by suicide far more often than others. Yet most of them never do, and many who die had no known attempt. So an attempt tells you to assess carefully. It does not tell you what this person will do.
 
 ### At group level
 - People who have attempted suicide have, on average, many times the general population's rate of later suicide; after hospital-treated self-harm, roughly 4% die by suicide within five years.
-- Several processes explain the link: the attempt marks severe, often persistent drivers (illness, entrapment, impulsivity); it may increase **capability** by reducing fear of death (interpersonal theory); and it can bring stigma, injury or social losses that add to distress.
+- Why the link? The attempt is a sign of severe problems that often last, such as illness, entrapment or impulsivity. It may raise **capability**, by reducing the fear of death (interpersonal theory). And it can bring stigma, injury or losses that add to the distress.
 
 ### At individual level
 - Most people who make an attempt do **not** die by suicide later; many never attempt again.
@@ -135,9 +135,9 @@ Because, across groups, an attempt marks severe and often persistent drivers and
 
 :::qa A colleague says, "Asking about suicide might make him do it." How do you respond? [beginner]
 ### Short answer
-Explain that asking does not increase suicidal thoughts and often brings relief, that not asking leaves risk unknown, and show how to ask directly, privately and calmly.
+Tell your colleague that asking does not increase suicidal thoughts and often brings relief. Not asking is the real danger, because the risk stays unknown. Then show how to ask: directly, in private and calmly.
 
-1. **Evidence**: studies, including randomised studies in young people, show that asking about suicide does not increase suicidal thoughts and may reduce distress.
+1. **Evidence**: studies, including trials in young people where chance decided who was asked, show that asking does not increase suicidal thoughts. It may reduce distress.
 2. **Clinical logic**: the person is already thinking about it or not; asking gives them permission to speak and you the information to help.
 3. **Skill**: ask privately, directly, calmly, after building some rapport, and follow with listening.
 4. **Ethics**: not asking leaves risk unassessed and the person alone with it.
@@ -145,9 +145,9 @@ Explain that asking does not increase suicidal thoughts and often brings relief,
 
 :::qa Walk through a needs-based psychosocial assessment after self-harm. [beginner]
 ### Short answer
-Medical safety and capacity first, then a respectful, structured conversation covering the episode, current state, history, context, strengths and the person's view, ending in a formulation and a practical, followed-up plan.
+First make sure the body is safe and the person is able to take part. Then have a respectful conversation about the episode, how they are now, their past, their life, their strengths and what they want. End with a formulation and a practical plan, and follow it up.
 
-1. **Medical safety and capacity**: treat injuries; wait until the person is not intoxicated.
+1. **Medical safety and capacity**: treat injury or poisoning at once. Talk as soon as the person is awake, safe and able to take part, and do not wait for all medical treatment to finish.
 2. **Engagement**: privacy, respect, explanation of the purpose.
 3. **The episode**: what happened, intent, planning, expectation of outcome, what led up to it (chain), what happened after.
 4. **Current state**: suicidal thoughts now, hopelessness, mental state, substance use.
@@ -165,29 +165,31 @@ NSSI is self-injury without intent to die, usually to manage emotion; a suicide 
 
 | Feature | NSSI | Suicide attempt |
 |---|---|---|
-| Intent | No intent to die; often to relieve emotion, punish self, or communicate | Some intent to die |
-| Typical function | Emotion regulation (negative reinforcement), self-punishment, feeling something | Escape from unbearable pain or situation |
+| Intent | No intent to die | Some intent to die |
+| What it does for the person | Brings down a feeling, punishes the self, or lets them feel something | A way out of unbearable pain |
 | Frequency | Often repeated many times | Usually fewer episodes |
-| Cognition | Often "I need this feeling to stop" | Often "I want to be dead" or "I can't go on" |
-**Why it matters**: the function guides treatment (DBT skills for emotion regulation in NSSI; crisis treatment of drivers in suicidal states).
-**Why it is never final**: intent can change between episodes; NSSI over time increases capability and the risk of later suicide. Every episode deserves assessment.
+| Thought | Often "I need this feeling to stop" | Often "I want to be dead" or "I can't go on" |
+
+**Why it matters**: what the act does for the person guides treatment. In NSSI, teach other ways to bring feelings down, such as DBT skills. In a suicidal state, keep the person safe and treat what drives the crisis.
+
+**Why it is never final**: intent can change between episodes, and repeated NSSI raises capability and the risk of later suicide. Every episode deserves assessment.
 :::
 
 :::qa How should a clinician respond to the suicide of a patient? [beginner]
 ### Short answer
-Look after the family and colleagues, seek supervision and support for yourself, join a non-blaming review aimed at learning, keep documentation accurate, and recognise it as a professional hazard rather than personal failure.
+Tell your supervisor the same day. Care for the family and your colleagues, and accept support for yourself. Join a review that looks for learning and not for blame. Never alter the notes. A patient's death is a risk of this work, not proof that you failed.
 
 - **Immediate**: inform the team; ensure the family is contacted compassionately; support colleagues.
 - **Personal**: expect grief, guilt, self-doubt and fear; seek supervision and peer support; personal therapy if needed.
-- **Family**: offer contact and support if appropriate; signpost postvention services.
+- **Family**: offer contact and support if appropriate; tell them where support for people bereaved by suicide can be found.
 - **Review**: a structured, non-blaming review focused on learning and system improvement.
-- **Documentation**: accurate, contemporaneous, never altered.
+- **Notes**: accurate, written at the time, never altered.
 - **Long-term**: many clinicians experience this in their careers; it is a professional hazard, not proof of failure.
 :::
 
 :::qa Walk through a full suicide assessment for a man who has lost his job. [beginner]
 ### Short answer
-Build rapport, ask directly, explore ideation, plan, access to means, preparation, intent, past attempts and reasons for living, assess mental state and context, gather collateral, and write a formulation and plan.
+Settle him, then ask directly. Find out about thoughts, plan, access to means, preparation, intent, past attempts and reasons for living. Look at his mental state and his life now. Ask the family too. Then write a formulation and a plan, and tell the psychiatrist the same day.
 
 ### Case
 Vijay, 45, a factory supervisor in Ludhiana, lost his job two months ago, has large debts, drinks heavily and says, "I am a burden."
@@ -206,24 +208,24 @@ Vijay, 45, a factory supervisor in Ludhiana, lost his job two months ago, has la
 
 :::qa How do risk factors differ from warning signs? [beginner]
 ### Short answer
-Risk factors are characteristics that raise long-term risk across groups (previous attempt, depression, isolation); warning signs are near-term changes in a person that suggest risk may be rising now (talking of death, saying goodbye, sudden calm).
+Risk factors are facts that raise risk over years, across groups: a previous attempt, depression, isolation. Warning signs are changes in one person that suggest danger now: talking of death, saying goodbye, a sudden calm. Risk factors tell you to ask. Warning signs tell you to act today.
 
 | | Risk factors | Warning signs |
 |---|---|---|
 | Timeframe | Long-term | Hours to days |
 | Level | Group statistics | This person now |
 | Examples | Previous attempt, male sex, alcohol use | Giving things away, searching for means, withdrawal |
-| Use | Guide enquiry | Trigger immediate action |
+| Use | Guide what you ask | Act at once |
 :::
 
 :::qa What is means safety counselling, and how do you do it? [beginner]
 ### Short answer
-It is a collaborative conversation with the person and family about reducing access to lethal means during a crisis, explained as a way to buy time and keep the person safe. It does not require discussing method details beyond what is needed to make the home safer.
+It is a talk with the person, and with consent the family, about putting dangerous things out of reach during a crisis. You explain it as a way to buy time. You ask only what you need to know to make the home safer, and no more.
 
 ### Steps
 1. Explain why: crises are often brief; distance from means saves lives.
 2. Ask in general terms what means are accessible at home.
-3. Agree practical steps: a trusted person holds medicines and dispenses them in small amounts; remove or lock away dangerous items.
+3. Agree practical steps: a trusted person holds the medicines and gives a few days' supply; other dangerous things are locked away or removed.
 4. Involve family with consent.
 5. Write the steps into the safety plan.
 6. Follow up to check they were done.
@@ -257,7 +259,7 @@ Depression brings pain, hopelessness and a closed future. Risk is higher with se
 
 :::qa What is the place of no-suicide contracts versus safety plans? [beginner]
 ### Short answer
-No-suicide contracts are not recommended: they lack evidence, can silence people and give false reassurance. Safety plans are collaborative tools that tell the person what to do when a crisis comes, and are supported by evidence when combined with follow-up.
+No-suicide contracts are not recommended. There is no evidence that they help, they can silence people, and they give false comfort. A safety plan is made together and says what to do when a crisis comes. With follow-up, it is supported by evidence.
 
 | | No-suicide contract | Safety plan |
 |---|---|---|
@@ -268,7 +270,7 @@ No-suicide contracts are not recommended: they lack evidence, can silence people
 
 :::qa How do you assess and support an adolescent who self-harms? [beginner]
 ### Short answer
-See the young person alone, ask about intent, function and frequency, assess suicidal thoughts, bullying, abuse, substance use and mood, involve parents appropriately, explain confidentiality limits, and offer family-informed psychological help.
+See the young person alone, after explaining what you cannot keep private. Ask what the self-harm does for them, how often it happens, and whether they want to die. Ask about bullying, abuse, substances and mood. Bring the parents in with care, and offer psychological help that includes the family.
 
 ### Steps
 1. Private interview with clear limits of confidentiality.
@@ -276,7 +278,7 @@ See the young person alone, ask about intent, function and frequency, assess sui
 3. Suicidal intent and plans.
 4. Context: school, online life, relationships, abuse.
 5. Mood, eating, substances.
-6. Parents: education, monitoring, reducing access to means, non-punitive responses.
+6. Parents: help them understand, stay watchful, make the home safer, and not punish. If there is abuse at home, tell your senior at once, because the law on children applies.
 7. Treatment: DBT-informed therapy for adolescents, CBT, family work.
 :::
 
@@ -286,7 +288,7 @@ Sending caring letters, postcards or messages, or making calls, after an emergen
 
 ### Examples
 - Caring letters sent regularly for months after discharge.
-- Postcards after self-poisoning presentations.
+- Postcards after a hospital visit for self-harm.
 - Structured follow-up calls with safety planning.
 ### Why they may work
 They reduce isolation and keep a door open to care.
@@ -297,7 +299,7 @@ They reduce isolation and keep a door open to care.
 Record what was asked and answered in the person's words, the collateral, the formulation (not a risk label), the plan with responsibilities, safety-plan details, means safety steps, and when review will occur.
 
 ### Good documentation includes
-- Direct questions asked and answers given.
+- The questions asked and the answers, in the person's own words.
 - Protective factors and reasons for living.
 - Mental state findings.
 - Formulation: why now, what helps, what would worsen.
@@ -309,14 +311,14 @@ Record what was asked and answered in the person's words, the collateral, the fo
 
 :::qa Compare the interpersonal theory and the integrated motivational-volitional model. [advanced]
 ### Short answer
-Both separate the development of suicidal thoughts from the move to action: Joiner via burdensomeness, thwarted belongingness and capability; O'Connor via defeat, entrapment and volitional moderators.
+Both say that what brings suicidal thoughts is different from what turns them into action. For Joiner, thoughts come from feeling a burden and belonging to nobody, and action needs capability. For O'Connor, thoughts come from defeat that becomes entrapment, and action depends on volitional factors such as access to means.
 
 | Feature | Interpersonal theory (Joiner) | IMV model (O'Connor) |
 |---|---|---|
 | Source of suicidal desire | Thwarted belongingness plus perceived burdensomeness, with hopelessness about both | Defeat and humiliation leading to entrapment |
 | Transition to action | Acquired capability (fearlessness about death, pain tolerance) | Volitional moderators: access to means, impulsivity, exposure to suicide, planning, capability, mental imagery |
-| Background factors | Not central | Pre-motivational phase: diathesis, environment, life events |
-| Strengths | Simple, testable, explains why most ideators never act | Broader; integrates many findings; clear intervention points |
+| Background factors | Not central | Included: vulnerability, environment, life events |
+| Strengths | Simple, testable, explains why most people with thoughts never act | Broader; integrates many findings; clear intervention points |
 | Limitations | Mixed evidence for the interaction of the two needs; capability hard to measure | Complex; many moderators, some hard to test |
 
 **Shared lesson**: both separate the **development of ideation** from the **move to action**, so interventions target both (reduce entrapment and burdensomeness; reduce access to means and acute agitation).
@@ -324,23 +326,26 @@ Both separate the development of suicidal thoughts from the move to action: Join
 
 :::qa Explain the base-rate problem with a worked example. [advanced]
 ### Short answer
-When an outcome is rare, even accurate tools flag mostly people who will not die, and some deaths occur among those labelled low risk; so tools structure enquiry but must not ration care.
+When an outcome is rare, even a good tool mostly flags people who will not die. Some deaths also happen among those it calls low risk. So a tool may help you ask, but it must not decide who gets care.
 
 - Suppose 1 in 200 people in a clinic population will die by suicide in a year.
 - A tool has 80% sensitivity and 80% specificity.
 - In 1,000 people: 5 will die; the tool flags 4 of them. Of the 995 who will not die, 20% (about 199) are wrongly flagged.
 - Flagged total about 203; true positives 4; **positive predictive value about 2%**.
 - One death occurs in the "low-risk" group.
-**Conclusion**: low-prevalence outcomes defeat prediction. Use tools to structure enquiry, not to label people or ration care.
+
+**Conclusion**: a rare outcome defeats prediction. Use tools to help you ask, not to label people or decide who gets care.
 :::
 
 :::qa How does lithium reduce suicide, and how strong is the evidence? [advanced]
 ### Short answer
 Lithium probably reduces suicide in mood disorders through relapse prevention and reduced impulsivity and aggression; meta-analyses support it, though one large trial in veterans did not.
 
-**Mechanisms proposed**: mood stabilisation and relapse prevention; reduction of impulsivity and aggression (linked to serotonergic effects); neuroprotective effects (inhibition of GSK-3 and others).
-**Evidence**: meta-analyses of trials in mood disorders show fewer suicides and attempts on lithium than on placebo or comparators; long-term observational data agree; ecological studies of lithium in drinking water are suggestive but weak. A large randomised trial in US veterans (2022) did not reduce suicidal behaviour, perhaps because of the population studied and adherence.
-**Practice**: keep lithium in people with mood disorders and suicidal histories where indicated; monitor levels; manage the overdose risk by careful supply.
+**How it may work**: it prevents relapse; it lowers impulsivity and aggression, perhaps through serotonin; and it may protect nerve cells, partly by blocking an enzyme called GSK-3.
+
+**Evidence**: when trials in mood disorders are put together, there are fewer suicides on lithium than on placebo or other treatments. Long observation agrees. Studies that compare areas by the lithium in their drinking water point the same way, but this is weak evidence. A large randomised trial in US veterans (2022) did not reduce suicidal behaviour. The people studied, and how many kept taking it, may explain part of this.
+
+**Practice**: keep lithium in people with mood disorders and suicidal histories where indicated; monitor levels; keep supplies small and never stop it suddenly.
 :::
 
 :::qa What did section 115 of the Mental Healthcare Act 2017 change, and what remains unresolved? [advanced]
@@ -348,8 +353,10 @@ Lithium probably reduces suicide in mood disorders through relapse prevention an
 It replaced punishment with care, presuming severe stress and placing a duty of care on government; gaps remain in medicolegal practice, service availability and the 'unless proved otherwise' wording.
 
 **Changed**: replaced a punitive frame with a health frame; presumption of severe stress; no prosecution; duty on government to provide care, treatment and rehabilitation.
+
 **Clarified later**: the Bharatiya Nyaya Sanhita (2023) dropped the general offence of attempted suicide, retaining an offence of attempting suicide to compel or restrain a public servant.
-**Unresolved in practice**: medicolegal registration of self-poisoning still frightens families and delays care; services required to provide rehabilitation are unevenly available; the "unless proved otherwise" wording leaves room for prosecution in rare cases; and abetment cases can deter honest disclosure in families.
+
+**Unresolved in practice**: medicolegal registration of self-harm still frightens families and delays care; services required to provide rehabilitation are unevenly available; the "unless proved otherwise" wording leaves room for prosecution in rare cases; and abetment cases can deter honest disclosure in families.
 :::
 
 :::qa Design a suicide prevention programme for a residential coaching hub. [advanced]
@@ -360,7 +367,7 @@ A layered programme: leadership and policy, universal well-being measures, gatek
 2. **Universal**: reasonable schedules, sleep, physical activity, peer support, anti-ragging and anti-discrimination mechanisms, mental health literacy.
 3. **Selective**: gatekeeper training for wardens, teachers and parents; regular check-ins after test results.
 4. **Indicated**: on-site qualified counsellors, rapid referral to psychiatry, safety planning, family involvement.
-5. **Means and environment**: safer building design and fixtures; secure storage of medicines in hostels.
+5. **Safer surroundings**: a safety review of the buildings, and medicines kept securely in hostels.
 6. **Crisis protocol**: clear steps, phone numbers, transport, follow-up.
 7. **Postvention**: plan for responding to a death, with safe messaging.
 8. **Data**: anonymous monitoring and annual review.
@@ -379,12 +386,12 @@ Rudd's theory says suicide risk has a relatively stable baseline (history, tempe
 
 :::qa Discuss the gender paradox in suicide, with Indian data. [advanced]
 ### Short answer
-Worldwide women report more suicidal ideation and attempts while men more often die by suicide; contributing factors include lethality of methods used, help-seeking, alcohol and social roles. In India the male-to-female ratio is narrower, and young married women carry particular risk linked to domestic violence and limited autonomy.
+Worldwide women report more suicidal ideation and attempts while men more often die by suicide; reasons offered include differences in help-seeking, alcohol use, access to means and social roles. In India the male-to-female ratio is narrower, and young married women carry particular risk linked to domestic violence and limited autonomy.
 
 ### Explanations
 - Help-seeking differences.
 - Alcohol use and impulsivity.
-- Access to and lethality of means.
+- Differences in access to means.
 - Social expectations and shame.
 ### Indian context
 - Gender-based violence and dowry harassment.
@@ -394,11 +401,11 @@ Worldwide women report more suicidal ideation and attempts while men more often 
 
 :::qa What did large studies show about the accuracy of suicide risk scales? [advanced]
 ### Short answer
-Meta-analyses found that risk scales and global risk categories have low positive predictive value: most people classed as high risk do not die by suicide, and many deaths occur among those classed as low risk. This underpins guidance against using them for prediction or allocation.
+Many studies taken together found that risk scales and global risk categories have low positive predictive value. Most people classed as high risk do not die by suicide, and many deaths occur among those classed as low risk. This is why guidance says not to use them to predict or to decide who gets care.
 
 ### Key points
 - Pooled positive predictive values are low (a few per cent over follow-up periods).
-- Sensitivity is modest; negative predictive value is high mainly because suicide is rare.
+- Sensitivity is modest: many who die are missed. Negative predictive value looks high mainly because suicide is rare.
 - No scale outperforms careful clinical assessment.
 ### Practice
 Use tools to structure enquiry; base care on needs and formulation.
@@ -411,9 +418,9 @@ Lithium probably works through relapse prevention and reduced impulsivity and ag
 | | Lithium | Clozapine |
 |---|---|---|
 | Population | Mood disorders | Schizophrenia and schizoaffective disorder |
-| Evidence | Meta-analyses of trials; observational data; one negative large trial | Randomised trial showing fewer suicidal behaviours than olanzapine |
+| Evidence | Trials taken together; long observation; one large negative trial | Randomised trial showing fewer suicidal behaviours than olanzapine |
 | Possible mechanisms | Mood stability; serotonergic effects on aggression; neuroprotection | Better symptom control; regular contact; effects on impulsivity |
-| Cautions | Toxicity, overdose risk, kidney and thyroid monitoring | Blood monitoring, myocarditis, constipation |
+| Cautions | Narrow safe range, small supplies, kidney and thyroid checks | Blood monitoring, myocarditis, constipation |
 :::
 
 :::qa How would you design a district-level suicide prevention programme in India? [advanced]
@@ -422,7 +429,7 @@ Base it on local data, combine universal, selective and indicated measures, inte
 
 ### Components
 1. **Surveillance**: hospital and police data on self-harm and suicide.
-2. **Means restriction**: hazardous pesticide storage and regulation; safer medicine dispensing.
+2. **Means restriction**: rules and safe storage for hazardous products; small supplies of medicines.
 3. **Primary care**: depression and alcohol screening and treatment.
 4. **Self-harm pathway**: emergency department assessment and follow-up within days.
 5. **Gatekeepers**: teachers, ASHA workers, police, religious leaders.
@@ -441,7 +448,7 @@ Alcohol worsens depression, disinhibits, increases impulsivity, impairs problem-
 |---|---|
 | Disinhibition, impulsivity | Depression, isolation |
 | Narrowed thinking | Job and relationship loss |
-| Lowered fear | Debt, legal problems |
+| Less fear, poorer judgement | Debt, legal problems |
 ### Practice
 Ask about alcohol in every suicide assessment; treat alcohol use disorder; involve family in limiting access during crises.
 :::
@@ -468,8 +475,8 @@ Models using health-record data can identify groups at raised risk better than c
 - Use large data; detect patterns humans miss.
 - Can prompt proactive outreach.
 ### Limits
-- Low base rate limits PPV.
-- Poor generalisability across populations.
+- The low base rate keeps the positive predictive value low.
+- A model built in one place may not work in another.
 - Bias against groups under-represented in data.
 - Ethical concerns about surveillance.
 ### Use
@@ -478,7 +485,7 @@ As a system-level aid, never as a substitute for assessment.
 
 :::qa How does section 115 of the Mental Healthcare Act interact with medicolegal practice in Indian hospitals? [advanced]
 ### Short answer
-Self-harm presentations are often registered as medicolegal cases for police intimation. Section 115 presumes severe stress and bars trial and punishment, so the purpose of registration should be documentation and protection, not prosecution, and care must never be delayed by legal procedures.
+Self-harm is often registered as a medicolegal case, and the police are told. Section 115 presumes severe stress and bars trial and punishment. So the purpose of the record is documentation and protection, not prosecution. Care must never be delayed by paperwork.
 
 ### Practical points
 - Treat medically first; never delay care for paperwork.

@@ -3,41 +3,53 @@ export const part1 = String.raw`
 # Part I · Starting: foundations and the first years
 
 ## 1.1 What development is, and its principles [core][starting]
-**Development** is the pattern of systematic **change and continuity** in a person from conception to death. It includes growth (gaining), but also maintenance and decline (losing). Developmental psychologists study three broad **domains**, which always interact:
-- **Physical**: body, brain, senses, motor skills, health.
-- **Cognitive**: thinking, memory, language, intelligence, reasoning.
-- **Socio-emotional**: emotions, personality, relationships, self, morality.
+Look at a photo of yourself at four, and then in a mirror. Almost everything has changed, and still it is you. This topic asks how that happens, from one cell to old age. It matters in every clinic, because you can only see that something is wrong if you know what is usual at that age.
 
-### The periods of life
-| Period | Rough ages | Hallmarks |
-|---|---|---|
-| **Prenatal** | Conception to birth | From one cell to a baby; most vulnerable to harm |
-| **Infancy and toddlerhood** | Birth to 2 years | Reflexes, motor milestones, attachment, first words |
-| **Early childhood** | 2 to 6 years | Pretend play, language explosion, self-control begins |
-| **Middle childhood** | 6 to 11 years | School skills, logical thinking, friendships |
-| **Adolescence** | About 11 to 18 years | Puberty, abstract thought, identity |
-| **Emerging adulthood** | About 18 to 25 years | Exploring work and love (mainly in some societies) |
-| **Early adulthood** | About 25 to 40 years | Career, partnership, often parenthood |
-| **Middle adulthood** | About 40 to 65 years | Peak responsibility, caring for both children and parents |
-| **Late adulthood** | 65 onwards | Retirement, ageing, life review |
-These ages are social conventions, not natural boundaries. They differ across cultures and history.
+### What development means
+:::define Development
+The changes in a person from conception to death, together with what stays the same.
+:::
+
+It is more than growing. We also keep things and lose things. Three sides, called **domains**, move together.
+- **Physical**: body, brain, senses, movement, health.
+- **Cognitive**: thinking, memory, language.
+- [[Socio-emotional = about feelings, relationships and the sense of self]]: feelings, relationships, personality, right and wrong.
+
+One change touches all three. A baby who learns to crawl (physical) meets new things to think about (cognitive) and hears "No!" for the first time (socio-emotional).
+
+### The ages of life
+{lists}
+| Before adulthood | Adulthood |
+|---|---|
+| **Before birth**: from conception | **Emerging**: about 18 to 25, in some societies |
+| **Infancy**: birth to 2 | **Early**: about 25 to 40 |
+| **Early childhood**: 2 to 6 | **Middle**: about 40 to 65 |
+| **Middle childhood**: 6 to 11 | **Late**: from 65 |
+| **Adolescence**: about 11 to 18 | |
+
+These borders are agreements between people, not laws of nature. A girl of 17 who is married and earning lives a different "adolescence" from her cousin at coaching class. Put the periods in order.
 
 :::widget timeline
 {"prompt": "Put the periods of the human lifespan in order, from conception onwards.", "events": [{"label": "Prenatal: one cell becomes a baby", "when": "Before birth"}, {"label": "Infancy and toddlerhood: reflexes, attachment, first words", "when": "0 to 2"}, {"label": "Early childhood: pretend play and a language explosion", "when": "2 to 6"}, {"label": "Middle childhood: school skills and logical thinking", "when": "6 to 11"}, {"label": "Adolescence: puberty, abstract thought, identity", "when": "11 to 18"}, {"label": "Early adulthood: career, partnership, often parenthood", "when": "25 to 40"}, {"label": "Middle adulthood: caring for children and parents", "when": "40 to 65"}, {"label": "Late adulthood: retirement and life review", "when": "65 on"}], "why": "The ages are conventions that differ across cultures. Emerging adulthood (about 18 to 25) sits between adolescence and early adulthood in some societies."}
 :::
 
-### Paul Baltes's lifespan perspective
-Paul Baltes (1987) summarised the modern view in a set of principles. Development is:
-1. **Lifelong**: no age dominates; change happens at every age.
-2. **Multidimensional**: biological, cognitive and social dimensions develop together.
-3. **Multidirectional**: some abilities grow while others decline (vocabulary may rise in old age while processing speed falls).
-4. **A balance of gains and losses**: every period brings both.
-5. **Plastic**: change is possible at every age, though plasticity narrows.
-6. **Embedded in history and context**, shaped by three kinds of influence:
-   - **Normative age-graded**: similar for most people of an age (puberty, menopause, starting school).
-   - **Normative history-graded**: shared by a generation (the COVID-19 lockdowns, the arrival of smartphones, the 1991 economic liberalisation for Indians who grew up after it).
-   - **Non-normative**: unusual events for an individual (a parent's early death, winning a lottery, a disabling accident).
-7. **Multidisciplinary**: understood by psychology, biology, sociology, medicine and more.
+### Seven ideas about a whole life
+For a long time psychologists studied children and thought that adults were finished. Paul Baltes disagreed, and gave us the [[lifespan perspective = the view that people go on developing from conception to death]].
+1. **Lifelong**: no age is the only one that counts.
+2. **Many dimensions**: body, mind and relationships change together.
+3. **Many directions**: some abilities rise while others fall. Words grow in old age while speed goes down. This is [[multidirectionality = at the same age some abilities grow while others decline]].
+4. **Gains and losses** at every age. The baby who learns her own language loses the ear for foreign sounds.
+5. [[Plasticity = the ability to change through experience]]: change stays possible, though less with age.
+6. **Context**: time and place shape us.
+7. **Many sciences** are needed to understand it.
+
+### Three kinds of influence
+Ask how many people share an event.
+- [[Normative age-graded = shared by most people of the same age, such as starting school]]: starting school, puberty, retirement.
+- [[Normative history-graded = shared by a whole generation, such as a pandemic]]: the COVID-19 school closures, the arrival of smartphones.
+- [[Non-normative = happening to one person, not to a whole age group or generation]]: a parent's early death, a lottery win, an accident.
+
+"Normative" here means only that it is usual for a group. It does not mean good.
 
 :::widget sort
 {
@@ -54,25 +66,29 @@ Paul Baltes (1987) summarised the modern view in a set of principles. Developmen
 }
 :::
 
-### Principles of physical growth
-- **Cephalocaudal**: growth proceeds from head to tail. Babies control their heads before their legs.
-- **Proximodistal**: from the centre of the body outwards. Babies control arms before fingers.
-- **Differentiation and integration** (Heinz Werner's **orthogenetic principle**): development moves from global, undifferentiated actions to specific ones, which are then integrated into coordinated wholes.
-- **Individual differences in rate**: every child follows a broadly similar sequence, but at their own pace.
+### How the body grows
+- [[Cephalocaudal = growing and gaining control from head to foot]]: a baby holds up her head long before she can stand.
+- [[Proximodistal = growing and gaining control from the middle of the body outwards]]: she moves her arm as a whole long before she can pick up a pea.
+- **From whole to parts and back.** At first the whole body wriggles for a toy. Then single movements separate, and join into one smooth reach. Heinz Werner called this the [[orthogenetic principle = development goes from one whole, through separate parts, to parts that work together]].
 
-### The big issues
-| Issue | Question | Example |
-|---|---|---|
-| **Nature versus nurture** | How much do genes versus experience shape us? | Is shyness inborn or learnt? |
-| **Continuity versus discontinuity** | Is change gradual (like a growing tree) or stage-like (like a caterpillar becoming a butterfly)? | Piaget (stages) versus information processing (gradual) |
-| **Stability versus change** | Do early traits persist? | Does a fearful toddler become an anxious adult? |
-| **Critical versus sensitive periods** | Are there windows when experience must happen? | Imprinting; language; attachment |
+The order is much the same for all children. The **speed** is not, and most early or late children are healthy.
+
+### Three old questions
+- **Nature or nurture?** Is shyness born or made? The next section answers: always both.
+- **Stability or change?** Does a fearful toddler become an anxious adult? Sometimes. Most do not.
+- **Smooth or in steps?** Slide between the two pictures.
 
 :::widget compare
 {"title": "Continuous or stage-like change?", "a": {"label": "Continuity", "points": ["Change is gradual, like a tree growing taller", "More of the same: faster, bigger, more efficient", "Example: memory span grows a little each year", "Information-processing and learning views"], "summary": "Development as smooth growth in amount."}, "b": {"label": "Discontinuity", "points": ["Change comes in stages, like a caterpillar becoming a butterfly", "Each stage is different in kind", "Example: Piaget's child suddenly conserves number", "Stage theories: Piaget, Freud, Erikson, Kohlberg"], "summary": "Development as a series of qualitative leaps. Most modern views see both: steady change that can add up to a new way of thinking."}}
 :::
 
-A **critical period** is a fixed window when an experience is **essential** for normal development; if it is missed, the ability never develops normally. Konrad Lorenz's goslings **imprinted** on him (following him as if he were their mother) if he was the first moving object they saw shortly after hatching. In humans, true critical periods are rare (some aspects of vision are an example); most are **sensitive periods**: times when learning is easiest, but not impossible later.
+### Windows in time
+Konrad Lorenz let goslings see him first after they hatched. They followed him as if he were their mother. This is [[imprinting = a fast, lasting bond that some young birds form with the first moving thing they see]].
+
+It works only in the first hours. Such a window is a [[critical period = a time when an experience must happen, or the ability never develops normally]]. In people these are rare. Some parts of sight are an example. Mostly we have a [[sensitive period = a time when something is learned most easily, though it can still be learned later]].
+
+### What orphans taught us
+After 1989 thousands of children were found in terrible Romanian orphanages. Predict what happened to those who were adopted.
 
 :::widget decide
 {
@@ -86,8 +102,12 @@ A **critical period** is a fixed window when an experience is **essential** for 
 }
 :::
 
-:::clinician
-ERA findings into young adulthood: children exposed to more than six months of institutional deprivation had higher rates of autism-like symptoms, disinhibited social engagement, inattention and overactivity persisting into young adulthood, and those with less than six months did not differ from UK adoptees; cognitive impairment remitted in many by adulthood, but emotional problems rose in adolescence and adulthood. The Bucharest Early Intervention Project (Nelson, Fox and Zeanah), a randomised trial of foster care versus continued institutional care, showed larger gains when foster placement happened before about 24 months, and has become a key case study in research ethics. In India, the implications reach adoption timelines under the Juvenile Justice (Care and Protection of Children) Act and CARA guidelines, and the quality of care in child-care institutions: early placement in stable family-based care is the evidence-based priority.
+So early care matters greatly, and help is never pointless. For India this means that a child without a family should reach a stable, loving home **early**, not after years of waiting. [[What early neglect does to bonds -> trauma/2.3]] describes two disorders that can follow.
+
+:::deeper Could we test this fairly?
+In Bucharest researchers placed some children in foster homes by lot, while others stayed in the institution, as was normal there. Foster children did better, above all if they moved before about two years of age.
+
+Was it right to leave some behind? The study is still discussed in ethics classes. No foster care existed in the city before, and the authorities could move any child at any time.
 :::
 
 :::recall
@@ -104,28 +124,31 @@ Q: A baby can lift her head well before she can stand. This illustrates the:
 - Proximodistal principle
 - Orthogenetic principle
 - Principle of plasticity
-> Development proceeds from head to tail.
+> The cephalocaudal principle is right: control comes from head to foot. The proximodistal principle is about the middle of the body before the fingers. The orthogenetic principle is about parts that separate and join. Plasticity is the ability to change.
 
 Q: An older woman's vocabulary keeps growing while her reaction time slows. Which lifespan principle does this show?
 - *Multidirectionality
 - Plasticity
 - History-graded influence
 - Continuity
-> Some abilities rise while others decline.
+> Multidirectionality is right: one ability rises while another falls. Plasticity would be about change through practice. A history-graded influence is shared by a generation. Continuity is smooth change of one kind.
 :::
 
 ## 1.2 Nature, nurture and the systems around a child [core][starting]
-Modern developmental science doesn't ask "nature **or** nurture?" but "**how** do genes and environments work together?"
+A mother asks, "Did he get this from us, or did we do something wrong?" She thinks that it must be one or the other. The answer is that genes and surroundings work together all the time, and this section shows how.
 
-### Heritability: a number often misread
-**Heritability** is the proportion of the **differences between people** in a trait, in a particular population and environment, that is due to genetic differences. Three common errors:
-1. It is **not** about individuals. "Intelligence is 50% heritable" does not mean half of your intelligence comes from genes.
-2. It is **not fixed**. It changes with the environment. If everyone gets the same good schooling, more of the remaining differences will be genetic, so heritability goes **up**.
-3. High heritability does **not** mean a trait can't change. Height is highly heritable, yet average height rose sharply in many countries as nutrition improved.
+### A number that is often misread
+[[Heritability = how much of the differences between people in one group are due to differences in their genes]] is a number from 0 to 100 percent. Three mistakes are common.
+1. **It is not about one person.** "Intelligence is 50 percent heritable" does not say that half of yours comes from genes. It is about differences **between** people.
+2. **It is not fixed.** Give all children the same good school. The differences that remain are then more genetic, so heritability goes **up**.
+3. **It does not mean "cannot change".** Height is highly heritable. Yet people grew much taller when food improved.
+
+### Predict: rich and poor families
+Use the second point to guess what a study of twins found.
 
 :::widget decide
 {
-  "scene": "Turkheimer and colleagues (2003) studied twins in the United States from families across the income range and estimated the heritability of IQ separately for poor and well-off families.",
+  "scene": "Turkheimer and colleagues studied twins in the United States from families across the income range and estimated the heritability of IQ separately for poor and well-off families.",
   "ask": "Predict what they found.",
   "choices": [
     { "label": "Heritability was the same in all families", "verdict": "ok", "outcome": "It differed sharply by family income.", "why": "Heritability depends on the environment." },
@@ -135,18 +158,13 @@ Modern developmental science doesn't ask "nature **or** nurture?" but "**how** d
 }
 :::
 
-### Genes and environments work together
-**Gene-environment correlation (rGE)**: our genes influence the environments we experience, in Sandra Scarr and Kathleen McCartney's model.
-| Type | What happens | Example |
-|---|---|---|
-| **Passive** | Parents give children both genes and an environment that fits them | Musical parents pass on genes and also fill the home with music |
-| **Evocative (reactive)** | A child's genetically influenced traits draw responses from others | A cheerful, smiling baby gets more smiles and play from adults |
-| **Active (niche-picking)** | People seek environments that fit their genes | A sporty teenager joins the athletics team |
-Passive rGE is strongest in early childhood; active rGE grows with age as children choose their own worlds.
+### Your genes choose your world
+Genes and surroundings are not two separate boxes. Our genes influence which surroundings we meet. This is [[gene-environment correlation = our genes influence the kind of surroundings we end up in]]. Sandra Scarr and Kathleen McCartney described three ways. Ask who does the choosing.
+- **Passive**: the parents give both. Musical parents pass on genes and fill the house with music.
+- **Evocative**: the child draws it out of others. A smiling baby gets more smiles.
+- **Active**, or [[niche-picking = choosing surroundings that suit one's own nature]]: a sporty teenager joins the team.
 
-**Gene-environment interaction (GxE)**: the effect of an environment depends on a person's genes, or vice versa. The **diathesis-stress** model says a vulnerability shows only under stress; **differential susceptibility** (Belsky) says some children are more sensitive to **both** bad and good environments ("orchids" versus "dandelions").
-
-**Epigenetics**: chemical marks on DNA (such as methylation) that change how genes are switched on or off, without changing the DNA sequence, and can be shaped by experience. The **Dutch Hunger Winter** (1944 to 1945) is the classic natural experiment: people whose mothers were pregnant during the famine had different methylation of growth-related genes six decades later, and higher rates of obesity and heart disease.
+The passive kind is strongest in small children. The active kind grows as we begin to choose for ourselves.
 
 :::widget sort
 {
@@ -163,15 +181,37 @@ Passive rGE is strongest in early childhood; active rGE grows with age as childr
 }
 :::
 
-### Bronfenbrenner's ecological systems
-Urie Bronfenbrenner (1979) pictured the child at the centre of nested systems:
-| System | What it is | Indian example |
+### The same storm, two children
+Two sisters live through the same divorce. One becomes depressed and the other does not. When the effect of an experience depends on a person's genes, this is [[gene-environment interaction = the effect of an experience depends on a person's genes]].
+- The [[diathesis-stress model = a weakness that a person carries shows itself only under stress]] looks at harm. The weakness stays silent until the stress comes.
+- [[Differential susceptibility = some children are more affected by both bad and good surroundings]] looks at both sides. Jay Belsky says that some children suffer more in a bad home **and** gain more in a good one. People call them orchids, and the tougher ones dandelions.
+
+The second view is hopeful. The child who worries you most may gain most from help.
+
+### Marks on the genes
+Experience can also switch genes up or down without changing their text. This is [[epigenetics = changes in how genes are switched on or off, without a change in the genes themselves]]. Think of a recipe book in which someone puts sticky notes: "Use this", "Skip this". The recipes stay the same.
+
+In the winter of 1944 the Netherlands had a famine. Sixty years later, people whose mothers had been pregnant then still showed different marks on some genes. They also had more obesity and heart disease. In Mysore, babies born small had more diabetes and heart disease as adults. Health in later life begins before birth.
+
+:::trap Not a reason to blame mothers
+These are averages over many people. One hard month in pregnancy does not decide a child's life. Tell parents what helps now, never what they "caused".
+:::
+
+### Circles around a child
+Urie Bronfenbrenner drew the child in the middle of circles. Ask of each: is the child there in person?
+
+{rows}
+| Circle | What it is | In Meera's life |
 |---|---|---|
-| **Microsystem** | Settings the child is directly in | Home with parents and grandparents, school, anganwadi, friends |
-| **Mesosystem** | Links between microsystems | Parent-teacher meetings; grandparents who attend school events |
-| **Exosystem** | Settings the child is not in but which affect them | A parent's night-shift job; the local panchayat's decision on a school road |
-| **Macrosystem** | Culture, values, laws and economy | Gender norms, caste, the Right to Education Act, national exam culture |
-| **Chronosystem** | Change over time, in the child and in history | Parents' divorce; the shift to online classes during the pandemic |
+| [[Microsystem = the places where a child is in person, such as home and school]] | Places where she is | Home, school, tuition |
+| [[Mesosystem = the links between the places where a child is]] | Links between those places | Grandmother at the parent-teacher meeting |
+| [[Exosystem = places where the child is not present but which still affect the child]] | Places where she is not, which affect her | Her father's night shift |
+| [[Macrosystem = the culture, laws and money of the society around a child]] | Culture, laws, economy | Ideas about girls, the Right to Education Act |
+| [[Chronosystem = changes over time, in the child's life and in history]] | Time | The move to the city |
+
+### Meera's world
+Open the circles from the inside out.
+
 :::widget layers
 {
   "title": "Bronfenbrenner's systems around Meera, a 9-year-old in Lucknow",
@@ -188,14 +228,19 @@ Urie Bronfenbrenner (1979) pictured the child at the centre of nested systems:
 }
 :::
 
-His later **bioecological model** added the person's own biology and summarised it as **Process-Person-Context-Time (PPCT)**, with **proximal processes** (regular, increasingly complex interactions with people and objects) as the engines of development.
-
-:::mnemonic Bronfenbrenner from inside out
+:::mnemonic From the inside out
 "**M**y **M**um **E**ats **M**angoes **C**ontinually": micro, meso, exo, macro, chrono.
 :::
 
-:::clinician
-Candidate GxE findings illustrate a replication lesson. The MAOA-by-maltreatment interaction for antisocial behaviour, reported in 2002, has had partial meta-analytic support with small effects; the 5-HTTLPR-by-stress interaction for depression (reported in 2003) was not supported by the largest analysis (a 2019 study of over 600,000 participants found no candidate-gene effects). Polygenic scores now replace single candidate genes, but they explain modest variance and are less accurate in non-European ancestries, including South Asians, because training GWAS samples are mostly European. Claims about human transgenerational epigenetic inheritance (beyond intrauterine exposure) remain weak. The Indian developmental-origins literature is strong: the Mysore birth cohort studies linked low birthweight to later coronary heart disease and diabetes, part of the "thin-fat Indian baby" research behind DOHaD (developmental origins of health and disease).
+### Using the circles in OPD
+When a child refuses school, do not look only at the child. Ask one question for each circle. Who is at home? Do home and school talk to each other? Has a parent's job changed? What does the family believe about marks, or about girls? What changed, and when?
+
+Later Bronfenbrenner added the child's own nature. He said that the real motor is regular, warm and slowly more demanding contact with people and things. He called these [[proximal processes = regular, slowly more demanding contact with people and things, which drives development]]. The whole is then called **Process, Person, Context, Time**. [[How to write this into a formulation -> child/3.1]] comes later.
+
+:::deeper What happened to the "depression gene"?
+Around 2003 single genes were famous. One was said to cause depression under stress. A study of more than 600,000 people later found no such effect. Another, linked with violence after abuse, has only weak support.
+
+Today thousands of tiny effects are added up in one score. Such scores explain little for one person. They work worse for Indians, because most people studied so far had European ancestors.
 :::
 
 :::recall
@@ -212,27 +257,31 @@ Q: A child's mother is under stress because her employer has cancelled her leave
 - Mesosystem
 - Macrosystem
 - *Exosystem
-> A setting the child is not in that still affects her.
+> The exosystem is right: the child is never in the office, and it still reaches her. The microsystem would be a place where she is, such as home. The mesosystem would be a link between two such places. The macrosystem is culture and law.
 :::
 
 ## 1.3 How we study change: research designs [core][starting]
-Developmental psychology needs designs that can separate the effects of **age** from other things that come with age.
+"Old people are less clever." Is that true, or were the old people in that study simply sent to school for fewer years? To study age you must keep age apart from everything that comes with it. This part shows how, and why the wrong plan gives a wrong answer.
 
-### The three basic designs
-| Design | How it works | Strengths | Problems |
-|---|---|---|---|
-| **Cross-sectional** | Compare different age groups at **one time** (20-, 40-, 60- and 80-year-olds tested this year) | Quick, cheap, no drop-out | Age is confounded with **cohort** (generation); shows age **differences**, not individual change |
-| **Longitudinal** | Follow the **same people** over years | Shows individual change and stability; can test early predictors | Slow, expensive; **attrition** (drop-out, often of the less healthy); **practice effects**; **time-of-measurement** effects; findings may apply only to that cohort |
-| **Sequential (cohort-sequential)** | Several cohorts are each followed longitudinally (a mix of the two) | Separates age, cohort and time effects | Complex and costly |
-
-A **cohort** is a group born around the same time, who share historical experiences. The **cohort effect** is the influence of being born at a particular time (for example, people born in India in 1950 had far less schooling on average than those born in 2000).
+### Two simple plans
+- [[Cross-sectional design = comparing people of different ages at one point in time]]: this year test people of 20, 40, 60 and 80. It is quick.
+- [[Longitudinal design = following the same people over years]]: test the same people again and again. It is slow.
 
 :::widget compare
 {"title": "Cross-sectional or longitudinal?", "a": {"label": "Cross-sectional", "points": ["Different age groups tested at one time", "Quick and cheap, no drop-out", "Age is mixed up with cohort", "Cannot show how individuals change"], "summary": "Good for a first look. It made older adults look worse than they are, because older cohorts had less schooling."}, "b": {"label": "Longitudinal", "points": ["The same people followed for years", "Shows real individual change and early predictors", "Slow, costly, and people drop out", "Practice effects from repeated testing"], "summary": "Gold standard for change, but the healthiest tend to stay in the study. A sequential design combines both."}}
 :::
 
-### Schaie's Seattle Longitudinal Study
-K. Warner Schaie began testing adults' mental abilities in 1956 and retested them every seven years, adding new cohorts each time: a sequential design.
+Now the trap. In 1950 most Indian children had little schooling. So when a man of 75 scores lower than a woman of 25, is it his age or his school? People born around the same time are a [[cohort = people born around the same time who share the same history]]. A difference due to birth year and not to age is a **cohort effect**.
+
+### What goes wrong when you follow people
+Longitudinal studies have their own problems.
+- [[Attrition = people dropping out of a study before it ends]]: often the ill and the poor leave. Those who stay look better than the average person. When this happens, it is **selective** attrition.
+- **Practice effects**: people get better at a test because they know it.
+- **Time of measurement**: an event such as a pandemic changes everyone's score that year.
+- **One cohort only**: what is true for people born in 1950 may not be true for you.
+
+### Joining the two plans
+A [[sequential design = following several birth groups over time, so that age and generation can be told apart]] starts several cohorts and follows each. K. Warner Schaie did this in Seattle from 1956, testing every seven years and adding new people each time. The quick comparison had said that thinking falls from early adulthood. Guess what he saw when he followed the same people.
 
 :::widget guess
 {
@@ -246,20 +295,31 @@ K. Warner Schaie began testing adults' mental abilities in 1956 and retested the
 }
 :::
 
-### Other designs
-- **Time-lag**: compare people of the **same age** at different times (17-year-olds in 1995 and 2025) to study cohort change.
-- **Microgenetic** (Robert Siegler): study children intensively while a change is happening (for example, many sessions while they learn a new maths strategy).
-- **Case studies** and **natural experiments** (such as famine, war, or a policy change).
-- **Experimental and quasi-experimental** studies, including randomised trials of early interventions.
+That one finding changed how we see ageing. You will use it again in [[ageing, body and mind -> lifespan/3.3]].
 
-### Famous long-term studies
-- **Dunedin Study** (New Zealand): about 1,000 children born in 1972 to 1973, followed for over 50 years.
-- **Young Lives** (India, Ethiopia, Peru and Vietnam): in India, about 3,000 children in Andhra Pradesh and Telangana, in two cohorts, followed since 2002.
-- **Longitudinal Ageing Study in India (LASI)**: a national survey of over 70,000 adults aged 45 and above, first wave 2017 to 2018, designed to follow the same people over time.
-- **Mysore birth cohort**: adults born at Holdsworth Memorial Hospital whose birth records were linked to adult health.
+### Plans for special questions
+- [[Time-lag design = comparing people of the same age in different years]]: compare 17-year-olds of 1995 with 17-year-olds of 2025. This shows what has changed between generations.
+- [[Microgenetic design = watching children very closely while a skill is just being learned]]: Robert Siegler watched children in session after session as they found a new way to add.
+- **Natural experiment**: life itself makes the groups, as in a famine or a new law.
+- **Trial**: a programme is given by lot, and the groups are compared.
 
-### Ethics with children
-Children cannot give full consent, so research needs **parental permission** and the child's own **assent** (agreement in a form they can understand). Researchers must minimise distress, keep data confidential, and be ready to act on concerns about a child's safety (in India, the POCSO Act 2012 makes reporting sexual abuse mandatory). The **ICMR National Ethical Guidelines (2017)** have specific provisions for research with children.
+### Studies worth knowing
+- **Dunedin**, New Zealand: about 1,000 people followed since their birth in the early 1970s.
+- **Young Lives**: about 3,000 children in Andhra Pradesh and Telangana, together with children in three other countries, since 2002.
+- **LASI**, the Longitudinal Ageing Study in India: more than 70,000 adults from the age of 45.
+- **Mysore birth cohort**: adults whose birth records were kept.
+
+India's National Family Health Survey asks **new** people each time. So it shows how the country changes, not how a person changes.
+
+### Children in research
+A child cannot give full consent. A parent gives [[permission = a parent's or guardian's agreement that a child may take part]], and the child is asked for [[assent = a child's own agreement, asked for in words the child understands]]. If a child says no, respect it, even when the parent has said yes. The national guidelines of the Indian Council of Medical Research say how.
+
+:::safety When a child tells you something in a study
+Secrecy has a limit. If a child tells you about sexual abuse, the law on child sexual offences (POCSO, 2012) requires you to report it. Never promise a child to keep everything secret. Know before you start whom you will call, and tell your supervisor the same day. [[Children and the law -> ethics-law/3.1]] has the steps.
+:::
+
+### Plan a study yourself
+Do smartphones make young teenagers anxious? Build the study step by step.
 
 :::widget worked
 {
@@ -276,8 +336,10 @@ Children cannot give full consent, so research needs **parental permission** and
 }
 :::
 
-:::clinician
-Advanced terms examiners use: **age, period and cohort effects** cannot all be estimated independently in simple designs because any two determine the third (the identification problem); sequential designs and statistical constraints address this. **Selective attrition** biases longitudinal ageing studies towards healthier survivors, which can make decline look smaller; **terminal decline** (accelerated decline in the few years before death) is better captured by analysing time-to-death rather than age. **Retest effects** inflate apparent stability. Modern analyses use multilevel growth models and latent growth curves to model individual trajectories. India's large cohorts (LASI, its dementia sub-study LASI-DAD, Young Lives, and the National Family Health Survey's repeated cross-sections) are major data sources for Indian dissertations; the NFHS is repeated cross-sectional, not longitudinal.
+:::deeper Why can age never be fully separated?
+Age, birth year and test year are tied together. If you know two, you know the third. So no sum can fully separate them. Researchers use several plans together and say openly what they assume.
+
+There is one more trap at the end of life. Scores often drop faster in the last few years before death. If you count years **to death** instead of years since birth, this [[terminal decline = a faster loss of abilities in the last few years before death]] becomes visible.
 :::
 
 :::recall
@@ -295,18 +357,23 @@ Q: A study tests 20-, 40- and 60-year-olds today and finds older groups score lo
 - Practice effects from earlier tests
 - Attrition
 - Time-of-measurement effects
-> Older cohorts often had less schooling; cross-sectional designs confound age and cohort.
+> Cohort differences are right: the older people were born at another time and often had less schooling. Practice effects need repeated tests, and here everyone is tested once. Attrition needs people who drop out over time. Time of measurement is the same for all, since all were tested today.
 :::
 
 ## 1.4 Before birth: prenatal development and birth [core][starting]
-### Three periods of prenatal development
-1. **The germinal period**: from conception, the fertilised egg (zygote) divides rapidly, travels down the fallopian tube and **implants** in the wall of the uterus. The placenta and umbilical cord begin to form.
-2. **The embryonic period**: the three layers of cells form all the major organs (**organogenesis**). The heart begins to beat, and the neural tube (which becomes the brain and spinal cord) closes. This is when the developing baby is **most vulnerable** to harmful substances.
-3. **The fetal period**: the longest period. Organs grow and mature; the fetus moves, hears, and gains most of its weight in the final months.
+Development begins long before anyone can see the baby. In these nine months some weeks matter far more than others, and much harm can be prevented. So this is also a section about what to ask and what to say.
+
+### Three periods in the womb
+1. **Germinal period**, about the first 2 weeks. The fertilised egg divides, travels to the womb and settles in its wall.
+2. [[Embryonic period = weeks 3 to 8 after conception, when all major organs are formed]]. The heart begins to beat. The tube that will become brain and spinal cord closes.
+3. **Fetal period**, from about week 9 until birth. What was built now grows. The fetus moves and hears, and gains most of its weight in the last months.
 
 :::widget timeline
 {"prompt": "Put these events of prenatal development in order, from conception to birth.", "events": [{"label": "The fertilised egg divides and implants in the wall of the uterus", "when": "Germinal"}, {"label": "The neural tube closes and the heart begins to beat", "when": "Embryonic"}, {"label": "All major organs have formed: the most sensitive time for teratogens", "when": "End of embryonic"}, {"label": "The fetus moves and can hear sounds", "when": "Fetal"}, {"label": "Most of the birth weight is gained", "when": "Final months"}], "why": "Structures form early and grow later. That is why harm from alcohol, valproate or rubella is worst when it strikes during the embryonic period, while organs are forming."}
 :::
+
+### When is the danger greatest?
+Guess when the embryonic period ends. Then ask yourself whether most women know by then that they are pregnant.
 
 :::widget guess
 {
@@ -320,26 +387,39 @@ Q: A study tests 20-, 40- and 60-year-olds today and finds older groups score lo
 }
 :::
 
-### Teratogens
-A **teratogen** is any environmental agent that can cause birth defects or developmental harm. Four principles of teratology:
-- **Timing**: harm depends on **when** exposure happens; each organ has its own sensitive window, most of them in the embryonic period.
-- **Dose**: larger doses or longer exposure usually cause more harm.
-- **Genetic vulnerability**: the genes of mother and baby affect susceptibility.
-- **Specificity**: particular teratogens tend to cause particular defects.
+So good advice comes **before** pregnancy. Folic acid, a vitamin, lowers the risk that the tube of the spinal cord stays open. It must be started before conception, because the tube closes in the first four weeks.
 
-| Teratogen | Possible effects |
+### What can harm: teratogens
+A [[teratogen = anything from outside that can harm a baby in the womb]] can be a medicine, a drug, an infection or a poison. How much harm it does follows four rules.
+- **Timing**: when did it happen? Each organ has its own weeks of danger.
+- **Dose**: how much, and for how long?
+- **Genes** of mother and child.
+- **Specificity**: each one tends to do its own kind of damage.
+
+Thalidomide shows the first rule. It was given for morning sickness around 1960. Taken in a few certain days, it stopped the arms and legs from forming.
+
+### Substances and medicines
+{rows}
+| Teratogen | What it can do |
 |---|---|
-| **Alcohol** | **Fetal alcohol spectrum disorder**: small head, distinctive facial features, intellectual disability, attention and behaviour problems. **No safe amount** is known |
-| **Tobacco** (smoked and smokeless, and second-hand smoke) | Low birthweight, preterm birth, sudden infant death |
-| **Thalidomide** | Limb defects (given for morning sickness in the late 1950s) |
-| **Valproate** (an anti-epileptic and mood stabiliser) | Neural tube defects, lower IQ and higher autism risk |
-| **Isotretinoin** (an acne medicine) | Severe face, heart and brain defects |
-| **Rubella** (German measles) | Deafness, cataracts, heart defects, especially early in pregnancy |
-| **Zika virus** | Microcephaly |
-| **Iodine deficiency** | Intellectual disability (cretinism in severe cases); India's iodised salt programme targets this |
-| **Lead and mercury** | Brain damage (Minamata disease in Japan from mercury) |
-| **Severe maternal stress and malnutrition** | Low birthweight; later health risks |
-| **Radiation** | Microcephaly, intellectual disability |
+| **Alcohol** | Small head, special face, learning and behaviour problems. This is [[fetal alcohol spectrum disorder = lasting problems in a child caused by alcohol in pregnancy]]. **No safe amount is known** |
+| **Tobacco**, also chewed or breathed from others | Low birth weight, early birth, sudden infant death |
+| **Valproate**, for epilepsy and mood | Open spine, lower intelligence, more autism |
+| **Isotretinoin**, for acne | Severe damage to face, heart and brain |
+
+### Infections, poisons and lack
+{rows}
+| Cause | What it can do |
+|---|---|
+| **Rubella** (German measles) | Deafness, cataract, heart defects |
+| **Zika virus** | Very small head |
+| **Lack of iodine** | Intellectual disability. Iodised salt prevents it |
+| **Lead, mercury** | Brain damage |
+| **Strong radiation** | Small head, intellectual disability |
+| **Hunger and severe stress** | Low birth weight, later health problems |
+
+### Kavita wants a baby
+She is well on valproate. Two dangers must be weighed at once.
 
 :::widget decide
 {
@@ -347,17 +427,21 @@ A **teratogen** is any environmental agent that can cause birth defects or devel
   "ask": "What is the best response?",
   "choices": [
     { "label": "“Stop the valproate now, before you try to conceive.”", "verdict": "harm", "outcome": "Kavita relapses into mania within two months.", "why": "Stopping a mood stabiliser abruptly carries a high relapse risk. Changes must be planned." },
-    { "label": "“Let's plan this together: valproate carries serious risks for a baby, so we'll discuss switching to a safer option well before you try, start high-dose folic acid, and involve your obstetrician.”", "verdict": "best", "outcome": "Kavita switches medicine under supervision and conceives a year later while stable.", "why": "Valproate is a major teratogen, so pre-conception planning is essential; an abrupt stop is dangerous. This links to the module on mood stabilisers." },
+    { "label": "“Let's plan this together: valproate carries serious risks for a baby, so we'll discuss switching to a safer option well before you try, start high-dose folic acid, and involve your obstetrician.”", "verdict": "best", "outcome": "Kavita switches medicine under supervision and conceives a year later while stable.", "why": "Valproate is a major teratogen, so pre-conception planning is essential; an abrupt stop is dangerous. " },
     { "label": "“It's fine; most babies are healthy.”", "verdict": "harm", "outcome": "She conceives on valproate without knowing the risks.", "why": "False reassurance about a known teratogen is unsafe and denies informed choice." }
   ]
 }
 :::
 
-### Birth
-Labour has three stages: **dilation** of the cervix (the longest), **delivery** of the baby, and delivery of the **placenta**. Immediately after birth, the baby is checked with the **Apgar scale**, devised by the anaesthetist **Virginia Apgar** in 1952.
+:::safety Valproate and pregnancy
+Anyone who takes valproate and could become pregnant needs to hear about the risk and to have a plan for contraception. It should not be started in such a person unless nothing else works. If someone is already pregnant or planning a baby, she must see her doctor **quickly**, and must **not** stop the medicine alone. A sudden stop can bring mania or seizures. [[Mood stabilisers and pregnancy -> stabilisers/5.5]] has more.
+:::
+
+### The first minutes
+Birth has three stages. The neck of the womb opens, the baby is born, and then the placenta. The baby is checked after 1 minute and after 5 with a score by Virginia Apgar.
 
 :::mnemonic APGAR
-**A**ppearance (skin colour), **P**ulse (heart rate), **G**rimace (reflex response), **A**ctivity (muscle tone), **R**espiration (breathing). Each scored 0, 1 or 2.
+**A**ppearance (skin colour), **P**ulse (heartbeat), **G**rimace (reaction to touch), **A**ctivity (muscle tone), **R**espiration (breathing). Each gets 0, 1 or 2.
 :::
 
 :::widget guess
@@ -372,13 +456,18 @@ Labour has three stages: **dilation** of the cervix (the longest), **delivery** 
 }
 :::
 
-### Low birthweight and prematurity
-A baby is **low birthweight** at under 2,500 grams and **preterm** if born well before the due date. In India, about one in six babies is born with low birthweight (NFHS-5), linked to maternal anaemia (about half of pregnant women in NFHS-5 were anaemic), adolescent pregnancy, poor nutrition and short gaps between births. Risks include infections, breathing problems, developmental delay and, in later life, diabetes and heart disease.
+The score says how the baby is **now**. It is no test of later intelligence.
 
-**Kangaroo mother care** (skin-to-skin contact on the mother's chest, plus exclusive breastfeeding), developed in Bogotá, Colombia, in the late 1970s, reduces deaths in small babies. A WHO trial published in 2021, with sites in India and four African countries, found that starting skin-to-skin care **immediately** after birth, rather than after the baby was stable, reduced deaths in the first month by about a quarter.
+### Born small or early
+A baby under 2,500 grams has a [[low birthweight = a weight at birth of less than 2,500 grams]]. One born well before the date is **preterm**. In the last national survey about 18 in 100 Indian babies were born small. About half of the pregnant women had too little iron in their blood. Very young mothers, poor food and births close together add to it.
 
-:::clinician
-Perinatal mental health links: maternal depression in pregnancy is associated with preterm birth and low birthweight, and postpartum depression affects about one in five Indian mothers in pooled estimates; screening (for example, with the Edinburgh Postnatal Depression Scale, validated in several Indian languages) and treatment matter for both mother and infant. Prescribing in pregnancy requires a risk-benefit discussion: untreated maternal illness is itself a risk. Valproate should not be prescribed to women of child-bearing potential unless other treatments are ineffective and a pregnancy prevention plan is in place, per regulatory guidance in the UK and Europe; lithium carries a smaller cardiac risk than once thought (Ebstein's anomaly risk is low in absolute terms). Breastfeeding, early stimulation and responsive caregiving are the core of the WHO/UNICEF Nurturing Care Framework (2018), which India's Poshan Abhiyaan and the Integrated Child Development Services (anganwadi) system aim to deliver.
+Skin to skin on the mother's chest, with breastfeeding, is called [[kangaroo mother care = holding a small baby skin to skin on the chest, with breastfeeding]]. It saves lives. In a trial in India and four African countries, starting it **at once** after birth cut deaths in the first month by about a quarter.
+
+### Ask how the mother is
+Everyone asks about the baby. Ask about her too. Depression after birth affects about one in five Indian mothers. "Are you able to sleep when the baby sleeps? Can you enjoy the baby? Do you ever feel so bad that you think of harming yourself?"
+
+:::safety After birth: two emergencies
+**Thoughts of suicide or of harming the baby**: do not leave her alone, stay calm, call your senior at once. **Postpartum psychosis**: in the first weeks she hardly sleeps, is confused, very high or full of strange beliefs. This is an emergency for the same day, even if she seems better for an hour. She and the baby must not be left alone together.
 :::
 
 :::recall
@@ -396,29 +485,37 @@ Q: Which statement about alcohol in pregnancy is most accurate?
 - Alcohol harms only the embryonic period
 - Beer is safe but spirits are not
 - *No safe amount has been established
-> Fetal alcohol spectrum disorder can follow exposure at any stage; no safe level is known.
+> No safe amount has been established, so the advice is none at all. A glass of wine a day after the first months can still harm, because the brain grows until birth. The embryonic period is the most sensitive for organs, but not the only time of harm. Beer and spirits contain the same alcohol.
 :::
 
 ## 1.5 The newborn and infant: reflexes, senses and motor milestones [core][starting]
+A newborn looks helpless. In fact she can already do a lot: she turns to milk, knows her mother's voice, and holds your finger tightly. Knowing what is usual lets you calm most parents, and see the few children who need help early.
+
+### Ready-made movements
+A [[reflex = an automatic, inborn reaction that needs no thought]] needs no thinking. The signal goes to the spinal cord and straight back. Follow the path in the picture.
 
 :::widget figure
 {"id": "reflex-arc"}
 :::
 
-### Reflexes
-A **reflex** is an automatic, inborn response to a stimulus. Some help survival; others are signs of a healthy nervous system. Most **primitive reflexes** disappear in the first months as the cortex matures; one that persists too long, or is absent, can be a sign of neurological problems.
-| Reflex | What you see | Roughly disappears by |
-|---|---|---|
-| **Rooting** | Stroke the cheek and the baby turns towards it, mouth open | About 3 to 4 months |
-| **Sucking** | Sucks anything placed in the mouth | Becomes voluntary in the first months |
-| **Moro (startle)** | A sudden loss of support or a loud noise makes the baby fling arms out, then bring them in | About 4 to 6 months |
-| **Palmar grasp** | Grips a finger placed in the palm, strongly | About 3 to 4 months |
-| **Babinski** | Stroke the sole and the toes fan out and the big toe bends up | About 12 months (in adults, it signals brain or spinal damage) |
-| **Stepping** | Held upright with feet on a surface, makes walking movements | About 2 months |
-| **Tonic neck (fencing)** | Head turned to one side: that arm extends, the other bends | About 4 months |
-| **Swimming** | Placed face down in water, paddles and holds breath | About 4 to 6 months (never a reason to put babies in water) |
-Some reflexes are **permanent**: blinking, coughing, sneezing, gagging, yawning.
+Some reflexes stay for life, such as blinking and coughing. Others, called [[primitive reflexes = newborn reflexes that disappear in the first year as the brain matures]], fade as the outer brain takes over. One that is missing at birth, or stays too long, can be a sign of trouble in the nervous system. So can one that is clearly stronger on one side.
 
+### Reflexes and when they fade
+{rows}
+| Reflex | What you see | Gone by about |
+|---|---|---|
+| **Stepping** | Held up, she makes walking movements | 2 months |
+| **Rooting** | Stroke the cheek, she turns to it with open mouth | 3 to 4 months |
+| **Palmar grasp** | She grips a finger in her palm | 3 to 4 months |
+| **Tonic neck** | Head to one side: that arm stretches, the other bends | 4 months |
+| **Moro** | At a jolt or a loud noise the arms fly out and come back | 4 to 6 months |
+| **Babinski** | Stroke the sole: the big toe goes up, the toes spread | 12 months |
+
+**Sucking** soon becomes something she does on purpose. The **swimming** reflex is no protection at all: a baby can drown in very little water.
+
+In an **adult** a big toe that goes up, the Babinski sign, points to damage in the path from the brain to the muscles. If it is new, the person needs a doctor the same day.
+
+### Which reflex is it?
 :::widget sort
 {
   "prompt": "Which reflex is being described?",
@@ -434,23 +531,27 @@ Some reflexes are **permanent**: blinking, coughing, sneezing, gagging, yawning.
 }
 :::
 
-### What newborns can sense
-- **Vision** is the least mature sense at birth (blurry, best at about 20 to 30 centimetres, the distance to a feeding parent's face), but improves rapidly over the first year.
-- **Faces**: Robert Fantz (1961) used **preferential looking** (showing two pictures and measuring which one the baby looks at longer) and found that even very young babies prefer face-like patterns.
-- **Hearing** is well developed. DeCasper and Fifer (1980) showed newborns would change their **sucking rate** to hear their own mother's voice rather than a stranger's: they had learnt it in the womb.
-- **Taste and smell**: babies prefer sweet tastes and can recognise their own mother's breast-milk smell within days.
-- **Touch and pain**: present from birth. Newborns feel pain, which is why pain relief for procedures matters.
+### What a newborn senses
+- **Sight** is the weakest. She sees best at 20 to 30 centimetres, which is the distance to the face of the person who feeds her.
+- **Hearing** is good. Newborns sucked faster or slower to hear their **own** mother's voice and not a stranger's. They had learned it in the womb.
+- **Smell and taste** work. She likes sweet, and soon knows her mother's milk by its smell.
+- **Pain** is real from birth. So babies need pain relief too.
 
-### Methods for studying infants
-- **Habituation and dishabituation**: babies look less at a stimulus shown repeatedly (habituation); if they look longer when something changes, they can tell the difference.
-- **Preferential looking**.
-- **High-amplitude sucking**: babies suck harder or faster to keep a sound or image going.
-- **Violation of expectation**: babies look longer at "impossible" events (Renée Baillargeon), used to argue that young infants understand that objects continue to exist.
+### How can you ask a baby?
+She cannot answer, but she looks and she sucks. Four methods use this.
+- [[Preferential looking = showing two pictures and seeing which one the baby looks at longer]]: Robert Fantz found that even very young babies like patterns that resemble a face.
+- **Habituation**: show one thing until she is bored. If she looks again when it changes, she has seen the difference.
+- **Sucking**: she sucks harder to keep a sound going.
+- [[Violation of expectation = a method that checks whether a baby looks longer at something that should be impossible]]: Renée Baillargeon used it to argue that small babies already know that hidden things still exist.
 
-### Depth perception: the visual cliff
+Be careful with the last one. Longer looking may mean "impossible!", or only "new!".
+
+### Do babies see depth?
+Eleanor Gibson and Richard Walk built a table of glass with a drop that looked real. Predict.
+
 :::widget decide
 {
-  "scene": "Gibson and Walk (1960) built a 'visual cliff': a glass table with a checkerboard pattern directly under the glass on one side (shallow) and far below the glass on the other (looking like a drop). Babies who could crawl, aged about 6 to 14 months, were placed on the centre, and their mothers called them from each side.",
+  "scene": "Gibson and Walk built a 'visual cliff': a glass table with a checkerboard pattern directly under the glass on one side (shallow) and far below the glass on the other (looking like a drop). Babies who could crawl, aged about 6 to 14 months, were placed on the centre, and their mothers called them from each side.",
   "ask": "Predict what most babies did when called from the deep side.",
   "choices": [
     { "label": "Crawled straight across to the mother, since the glass was solid", "verdict": "ok", "outcome": "Only a very small number did.", "why": "They could feel the glass, but they saw a drop." },
@@ -460,16 +561,24 @@ Some reflexes are **permanent**: blinking, coughing, sneezing, gagging, yawning.
 }
 :::
 
+### Look at the cliff
+Find the point where the pattern falls away, and imagine what the baby sees from there.
+
 :::widget figure
 {"id": "visual-cliff"}
 :::
 
-### Motor milestones
-**Gross motor** skills use large muscles (holding the head up, sitting, crawling, standing, walking). **Fine motor** skills use small muscles (reaching, the pincer grasp between thumb and finger, scribbling). The **sequence** is similar for almost all children; the **timing** varies widely.
+Fear of the drop grows with weeks of crawling. So moving teaches the eyes something, too.
+
+### First head, then feet
+Big movements, such as sitting and walking, are [[gross motor = using the large muscles, as in sitting and walking]]. Small ones, such as picking up a pea with thumb and finger, are [[fine motor = using the small muscles, as in picking up small things]].
 
 :::widget timeline
 {"prompt": "Put a typical infant's gross motor milestones in order.", "events": [{"label": "Holds the head steady", "when": "About 2 to 3 mo"}, {"label": "Rolls over", "when": "About 4 to 6 mo"}, {"label": "Sits without support", "when": "About 6 mo"}, {"label": "Crawls on hands and knees", "when": "About 8 to 9 mo"}, {"label": "Pulls up to stand", "when": "About 9 to 10 mo"}, {"label": "Walks alone", "when": "About 12 mo"}], "why": "Control spreads from the head downwards (cephalocaudal). The order is very similar across children, but the ages vary widely, and some healthy babies skip crawling."}
 :::
+
+### When do children walk?
+Guess the age by which half of all healthy children walk alone. Then look at how wide the normal range is.
 
 :::widget guess
 {
@@ -483,15 +592,24 @@ Some reflexes are **permanent**: blinking, coughing, sneezing, gagging, yawning.
 }
 :::
 
-All four lanes of milestones, with red flags, are drawn on one timeline in **Child and adolescent mental health**, section 1.2.
+Is it only ripening? No. When you hold a baby in water, the lost stepping reflex comes back, because her legs weigh less. So strength, weight, practice and wish all play a part, as Esther Thelen showed.
 
+:::safety Send this child for a check now
+Refer a child who does not:
+- smile at people by 3 months
+- sit by 9 months
+- walk by 18 months
+- say any word by 16 to 18 months.
 
-### The infant brain
-At birth, the brain is about a quarter of its adult weight; by age 2, about three-quarters. **Synaptogenesis** (forming connections) is explosive in the first years; then **synaptic pruning** removes connections that are not used ("use it or lose it"). **Myelination** (insulating nerve fibres) continues into the twenties, with the prefrontal cortex last. **Experience-expectant** development depends on experiences almost every baby gets (light, patterned sound, a caregiver); **experience-dependent** development depends on individual experiences (learning a particular language or skill).
-
-:::clinician
-Dynamic systems theory (Esther Thelen) reframed motor development: skills emerge from the interaction of body growth, motivation and environment rather than unfolding by maturation alone. Thelen's demonstration that the 'disappearing' stepping reflex reappears when infants' legs are submerged in water (reducing leg weight) showed the reflex is lost partly because legs get heavier faster than muscles get stronger. Baillargeon's violation-of-expectation findings (such as the 'drawbridge' study with infants of about 5 months) are interpreted by some as early object knowledge (core knowledge, Spelke) and by critics (for example, Haith's 'rich interpretation' critique) as responses to perceptual novelty or familiarity; replication of some looking-time findings has been mixed, and the ManyBabies consortium now runs large multi-lab infant studies. In clinical practice, persistent primitive reflexes are one sign examined in suspected cerebral palsy.
+At **any** age, refer a child who **loses** a skill, uses one hand or leg much less, or is very stiff or floppy. Do not say "wait, he will grow out of it". [[The full table of milestones and red flags -> child/1.2]] is worth learning.
 :::
+
+### A brain that builds and clears
+At birth the brain weighs a quarter of an adult's. At two years it weighs three quarters. Huge numbers of connections form, which is **synaptogenesis**. Then those that are not used are cleared away, which is [[synaptic pruning = the clearing away of connections between nerve cells that are not used]]. Think of paths across a field: those people walk on stay, and the others grow over. Around the nerve fibres an insulating layer grows until the twenties. It reaches the front of the brain last. [[Building the brain -> brain/5.4]] goes deeper.
+
+### Two kinds of experience
+- [[Experience-expectant = the brain waits for experiences that nearly every baby has]]: light, speech, someone who cares. If they are missing, damage can last. So a cataract in a baby is urgent.
+- [[Experience-dependent = the brain changes with what this one person happens to learn]]: Tamil or Punjabi, the tabla or cricket. This goes on for life.
 
 :::recall
 1. Name four newborn reflexes and when they fade. || Rooting (about 3 to 4 months), Moro (about 4 to 6 months), palmar grasp (about 3 to 4 months), Babinski (about 12 months).
@@ -508,11 +626,18 @@ Q: In an adult, the toes fanning upward when the sole is stroked suggests:
 - *Damage to motor pathways
 - Peripheral nerve damage in the foot only
 - A sign of good health
-> A positive Babinski sign is normal in infants but abnormal in adults.
+> Damage to motor pathways is right: after infancy the toe should go down. It is not a normal finding at any age, only in babies. Damage to a nerve in the foot alone does not cause it. It is certainly no sign of good health.
+
+Q: Aarav is 16 months old. He used to say "mama" and wave, and for a month he has done neither. His parents were told to wait. What is right?
+- Wait until he is two, because boys often speak late
+- Ask the family to speak only one language at home
+- *Refer him now, because he has lost skills he had
+- Tell them that children often rest between new steps
+> Refer him now, since losing a skill needs a check at any age. Being a boy does not explain lost words. Two languages do not take away skills. Children may learn at an uneven pace, but they do not lose words and gestures as a rest.
 :::
 
 ## 1.6 Level check · Starting [core][starting]
-Score 80% or more to open the Beginner level.
+Score 80 percent or more to open the Beginner level.
 
 :::mcq
 Q: The COVID-19 school closures, which affected one whole generation of children, are an example of:
@@ -520,153 +645,157 @@ Q: The COVID-19 school closures, which affected one whole generation of children
 - Normative age-graded influence on children
 - Non-normative influence
 - A critical period
-> Shared by a cohort at one point in history.
+> It is a normative history-graded influence, because one generation shared it. An age-graded influence comes at a certain age in every generation. A non-normative influence hits one person. A critical period is a window for development.
 
 Q: Babies control their arms before their fingers. This illustrates the:
 - Cephalocaudal principle
 - Principle of discontinuity
 - *Proximodistal principle
 - Critical period principle
-> From the centre of the body outwards.
+> The proximodistal principle is right: from the middle outwards. The cephalocaudal principle goes from head to foot. Discontinuity is about steps in development. A critical period is a window in time.
 
 Q: Lorenz's goslings following him after hatching illustrate:
 - Habituation
 - Sensitive periods in human language
 - Operant conditioning
 - *Imprinting in a critical period
-> Imprinting on the first moving object seen.
+> Imprinting in a critical period is right: they followed the first moving thing in the first hours. Habituation is getting used to something. Sensitive periods in human language are longer and softer. Operant conditioning would need a reward.
 
 Q: A musical family passes on genes and fills the home with music. This is:
 - Evocative gene-environment correlation
 - *Passive gene-environment correlation
 - Active gene-environment correlation
 - Gene-environment interaction
-> Parents provide both genes and environment.
+> It is passive, because the parents give both genes and home. In the evocative kind the child draws reactions from others. In the active kind the child chooses. Gene-environment interaction means that one changes the effect of the other.
 
 Q: Which statement about heritability is correct?
 - *It can change when the environment changes
 - It tells you how much of one person's trait is genetic
 - A highly heritable trait cannot be changed
 - It is the same in every population
-> Heritability is population- and environment-specific.
+> It can change when the environment changes, as with better schools or food. It does not tell you how much of one person's trait is genetic. A highly heritable trait can still be changed, as height shows. It is not the same in every population.
 
 Q: In Bronfenbrenner's model, the link between a child's home and school is the:
 - Microsystem
 - Exosystem
 - *Mesosystem
 - Chronosystem
-> Connections between microsystems.
+> The mesosystem is the link between two places. The microsystem is each place itself. The exosystem is a place where the child is not. The chronosystem is time.
 
 Q: A design that compares different age groups at one point in time is:
 - Longitudinal (repeated measures)
 - Sequential
 - Time-lag
 - *Cross-sectional
-> Quick, but confounds age and cohort.
+> Cross-sectional is right: different ages at one time. Longitudinal follows the same people. Sequential follows several birth groups. Time-lag compares the same age in different years.
 
 Q: Older participants who are less healthy drop out of a long-term study. This problem is called:
 - *Selective attrition
 - Cohort effect of generation
 - Practice effect
 - Time-lag bias
-> Drop-out biases longitudinal samples.
+> Selective attrition is right: those who leave differ from those who stay. A cohort effect comes from the time of birth. A practice effect comes from repeated tests. Time-lag is a kind of design, not a problem of drop-out.
 
 Q: The prenatal period in which all major organs form is the:
 - Germinal (zygote) period
 - Fetal period
 - *Embryonic period
 - Neonatal period
-> Organogenesis happens in the embryonic period.
+> The embryonic period is right, weeks 3 to 8. In the germinal period the egg settles in the womb. In the fetal period organs grow. The neonatal period comes after birth.
 
 Q: Which is NOT one of the principles of teratology?
 - Timing of exposure
 - *Age at marriage
 - Dose
 - Genetic vulnerability of the baby
-> The four principles are timing, dose, genetic vulnerability and specificity.
+> Age at marriage is not a rule of teratology. Timing, dose and genetic vulnerability are, and the fourth is specificity.
 
 Q: The "G" in APGAR stands for:
 - Gestation
 - Growth
 - Grip
 - *Grimace
-> Grimace: reflex irritability.
+> Grimace is right: the baby's reaction to touch. Gestation, growth and grip are not part of the score.
 
 Q: A newborn turns towards a finger stroking her cheek. This is the:
 - *Rooting reflex
 - Moro reflex
 - Babinski reflex
 - Palmar reflex
-> Rooting helps the baby find the breast.
+> The rooting reflex is right: it leads her to the breast. The Moro reflex is a startle with the arms. The Babinski reflex is in the foot. The palmar reflex is a grip.
 
 Q: Fantz's research showed that young babies:
 - Cannot see anything for months
 - Prefer plain grey patches
 - *Prefer face-like patterns
 - See as clearly as adults do
-> Using preferential looking.
+> They prefer face-like patterns. They can see from birth, though not clearly. They do not prefer plain grey patches. Adults see far more sharply.
 
 Q: In the visual cliff study, most crawling babies:
 - Crossed the deep side without hesitation
 - Could not crawl at all
 - Crossed only when no mother was present
 - *Would not cross the deep side
-> Depth perception was present.
+> They would not cross the deep side, so they saw the drop. Very few crossed it. They could crawl, since that was the condition for taking part. Their mothers were there and called them.
 :::
 
 # Part II · Beginner: thinking, bonds and the growing child
 
 ## 2.1 Piaget's theory of cognitive development [core][beginner]
-Jean Piaget (1896 to 1980), a Swiss biologist turned psychologist, watched his own three children closely and interviewed thousands more. He saw children as **little scientists** who actively build their understanding.
+A small child is not a small adult who knows less. She thinks in another **way**. Jean Piaget, a Swiss biologist, saw this when he looked at children's **wrong** answers. He watched his own three children closely, and talked with thousands of others. He called them little scientists who build their picture of the world by trying things out.
 
-:::widget figure
-{"id": "conservation-liquid"}
-:::
+### How a mind makes room for something new
+A [[scheme = an organised pattern of acting or thinking, such as the idea of a dog]] is a drawer in the mind, for example the drawer "dog". When something new comes, there are two ways.
+- [[Assimilation = fitting a new experience into an idea one already has]]: put it into an old drawer. A cow is a "big dog".
+- [[Accommodation = changing an idea so that a new experience fits]]: build a new drawer. A cow is not a dog.
 
-:::widget figure
-{"id": "three-mountains"}
-:::
-
-### The building blocks
-- **Schemes (schemas)**: organised patterns of action or thought (a baby's "sucking scheme", a child's concept of "dog").
-- **Assimilation**: fitting new experience into an existing scheme (a toddler calls a cow a "big dog").
-- **Accommodation**: changing a scheme to fit new experience (learning that cows are different from dogs).
-- **Equilibration**: the drive to balance assimilation and accommodation. When a scheme doesn't work (disequilibrium), the child is pushed to a new, better understanding.
-- **Organisation**: combining schemes into more complex systems.
+Between them lies a moment of confusion. The wish to end it, and to find balance again, is [[equilibration = the drive to bring ideas and experience back into balance]]. Go round the loop once.
 
 :::widget flow
 {"title": "Piaget's engine of development", "layout": "cycle", "nodes": [{"id": "e", "label": "Equilibrium", "detail": "The child's schemes fit her world. 'Four legs and fur means dog.'"}, {"id": "a", "label": "Assimilation", "detail": "A cow appears. She fits it into her scheme: 'Big dog!'"}, {"id": "d", "label": "Disequilibrium", "detail": "The 'dog' moos and gives milk. The scheme no longer fits, and that feels unsettling."}, {"id": "c", "label": "Accommodation", "detail": "She changes her schemes: dogs and cows are different animals."}], "edgeLabels": {"e>a": "new experience", "a>d": "it does not fit", "d>c": "change the scheme", "c>e": "a better balance"}, "caption": "Each turn of the loop leaves the child with more complex, better organised schemes."}
 :::
 
+You are doing this now. Some of this fits what you knew, and some makes you rebuild.
+
 ### The four stages
-| Stage | Ages (approximate) | Key achievements | Limits |
+Look at what the child can do that was impossible before.
+
+{rows}
+| Stage | Age, roughly | New | Still hard |
 |---|---|---|---|
-| **Sensorimotor** | Birth to 2 years | Learning through senses and actions; **object permanence**; the beginnings of symbolic thought; deferred imitation | No mental representation at first |
-| **Preoperational** | 2 to 7 years | **Symbolic function**: language, pretend play, drawing | **Egocentrism**, **centration**, no **conservation**, irreversibility, **animism**, transductive reasoning |
-| **Concrete operational** | 7 to 11 years | Logical operations on real objects: **conservation**, **reversibility**, **classification**, **seriation**, decentration | Struggles with abstract and hypothetical problems |
-| **Formal operational** | 11 years onwards | **Abstract** and **hypothetico-deductive** reasoning, systematic testing of variables, propositional logic | Not reached by everyone in every area |
+| **Sensorimotor** | 0 to 2 | Learns by sensing and doing. Knows that hidden things still exist | Thinking about what is not here |
+| **Preoperational** | 2 to 7 | Words, drawing, pretend play | Another person's view, amounts |
+| **Concrete operational** | 7 to 11 | Logic with real things, sorting, ordering | "What if" questions |
+| **Formal operational** | From 11 | Abstract ideas, testing a guess step by step | Not everyone, not in every field |
 
 :::widget timeline
 {"prompt": "Put Piaget's four stages and their hallmark achievements in order.", "events": [{"label": "Sensorimotor: object permanence, learning through senses and actions", "when": "0 to 2"}, {"label": "Preoperational: language and pretend play, but egocentric and no conservation", "when": "2 to 7"}, {"label": "Concrete operational: conservation, classification and seriation of real objects", "when": "7 to 11"}, {"label": "Formal operational: abstract and hypothetico-deductive reasoning", "when": "11 on"}], "why": "Piaget held that the order is fixed and every child goes through it, though the ages vary. Later research found many abilities appear earlier than he thought when tasks are simpler."}
 :::
 
-### The six sensorimotor substages
-1. **Reflexes** (the first month).
-2. **Primary circular reactions** (about 1 to 4 months): repeating pleasant actions centred on the body (thumb-sucking).
-3. **Secondary circular reactions** (about 4 to 8 months): repeating actions that have interesting effects on the world (shaking a rattle).
-4. **Coordination of secondary schemes** (about 8 to 12 months): goal-directed behaviour, such as pushing a cushion aside to get a toy; object permanence begins, with the **A-not-B error** (searching where an object was found before, not where it was last hidden).
-5. **Tertiary circular reactions** (about 12 to 18 months): experimenting with variations ("what if I drop it from higher?").
-6. **Mental representation** (about 18 to 24 months): thinking before acting, deferred imitation, pretend play.
+### The first two years in six steps
+The great discovery here is [[object permanence = knowing that a thing still exists when it is out of sight]]. It is why peekaboo is funny.
+1. **Reflexes**, in the first month.
+2. **Primary circular reactions**, 1 to 4 months: she repeats something nice with her own body, such as sucking her thumb.
+3. **Secondary circular reactions**, 4 to 8 months: she repeats something that has an effect outside, such as shaking a rattle.
+4. **Coordination**, 8 to 12 months: she pushes a cushion away to get a toy. She still makes the [[A-not-B error = looking for a hidden thing where it was found before, not where it was just put]].
+5. **Tertiary circular reactions**, 12 to 18 months: she varies things. "What happens if I drop it from higher up?"
+6. **Mental representation**, 18 to 24 months: she thinks first, pretends, and copies today what she saw yesterday, called **deferred imitation**.
 
-:::mnemonic Sensorimotor substages
+:::mnemonic The six steps
 "**R**eally **P**retty **S**ecrets **C**an **T**ravel **M**iles": reflexes, primary, secondary, coordination, tertiary, mental representation.
 :::
 
-### Classic tasks
-- **The three mountains task**: a preoperational child, shown a model of three mountains, chooses a picture of their **own** view when asked what a doll on the other side sees (egocentrism).
-- **Conservation**: understanding that quantity stays the same when appearance changes. Number, liquid, mass, length, area and volume are mastered at different ages (**horizontal décalage**): number and liquid around 6 to 7, mass a little later, weight around 9 to 10, volume around 11 to 12.
-- **Class inclusion**: shown 7 roses and 3 daisies and asked "Are there more roses or more flowers?", preoperational children say "more roses".
-- **The pendulum task** (formal operations): what decides how fast a pendulum swings: the length of the string, the weight, the height of release, or the force of the push? Formal thinkers vary **one thing at a time**.
+### Seeing only from here
+A child of four stands before a model of three mountains. "What does the doll over there see?" She chooses the picture of what **she** sees. This is [[egocentrism = not being able to see that others see or know something different from oneself]]. It is not selfishness.
+
+:::widget figure
+{"id": "three-mountains"}
+:::
+
+Two more things are typical of this age. In [[animism = the belief that things such as the moon or a chair are alive and have wishes]] the moon follows her because it wants to. In **transductive reasoning** she jumps from one single event to another: "I didn't have my nap, so it isn't afternoon."
+
+### Tanvi and the tall glass
+Predict what a child of five says.
 
 :::widget decide
 {
@@ -680,13 +809,26 @@ Jean Piaget (1896 to 1980), a Swiss biologist turned psychologist, watched his o
 }
 :::
 
-:::widget conservation
-{"kind": "number", "caption": "Spread out one row of coins. The younger child centres on the length of the row; the older child knows nothing was added or taken away."}
-:::
+She looks at one side only, which is [[centration = looking at only one feature of a thing and ignoring the others]]. She also cannot pour the juice back in her mind. When she can, she has [[conservation = knowing that an amount stays the same when only its shape or arrangement changes]].
+
+### Try the juice yourself
+Switch between the younger and the older child.
 
 :::widget conservation
 {"kind": "liquid", "caption": "Pour the water, then switch between a preoperational and a concrete operational child."}
 :::
+
+### Try the coins
+Number is mastered first, at about 6 to 7. Liquid comes at about the same time, weight at 9 to 10 and volume at 11 to 12. The same idea, at different ages: this is [[horizontal décalage = mastering the same kind of idea at different ages for different things]].
+
+:::widget conservation
+{"kind": "number", "caption": "Spread out one row of coins. The younger child centres on the length of the row; the older child knows nothing was added or taken away."}
+:::
+
+### Sorting, ordering and testing
+- [[Class inclusion = understanding that a smaller group is also part of a larger one]]: "7 roses and 3 daisies. More roses or more flowers?" The younger child says roses.
+- [[Seriation = putting things in order, such as sticks from short to long]]: at about 8 she does it with a plan.
+- **The pendulum**: what makes it swing faster? The teenager changes **one thing at a time**. This is [[hypothetico-deductive reasoning = making a guess and testing it step by step]].
 
 :::widget sort
 {
@@ -705,19 +847,15 @@ Jean Piaget (1896 to 1980), a Swiss biologist turned psychologist, watched his o
 }
 :::
 
-### Critiques
-1. **Piaget underestimated young children.** When tasks are made simpler or more meaningful, children succeed earlier:
-   - **Baillargeon**: with violation-of-expectation methods, infants of a few months seem surprised when objects vanish.
-   - **McGarrigle and Donaldson (1974)**, "naughty teddy": when a puppet "accidentally" messed up a row of counters, many more 4 to 6-year-olds conserved number than when the experimenter deliberately changed it. Asking the same question twice, after an adult's deliberate change, may have signalled that the answer should change.
-   - **Hughes's policeman doll study**: when hiding a doll from two "policemen" made sense to them, most 3½ to 5-year-olds could take another's view.
-2. **Development is less stage-like** than Piaget claimed: décalage, and children's mixed use of strategies, suggest gradual, domain-specific change.
-3. **Culture matters**: Pierre Dasen and others found formal operations much less common in some non-schooled communities; conservation appeared earlier in children from pottery-making families, who handle clay daily. Schooling and experience shape the timing.
-4. **Social context is underplayed**, which is Vygotsky's critique (section 2.2).
-5. **Neo-Piagetian theories** (Robbie Case, Juan Pascual-Leone) kept the stages but explained them by growth in working-memory capacity.
+### Where Piaget was too strict
+**Small children can do more.** In one study a "naughty teddy" messed up a row of counters by accident. Now about 6 in 10 children conserved number, instead of fewer than 2 in 10 when the adult did it on purpose. Perhaps a second question from an adult sounds like "Your answer was wrong". In another study children hid a doll from two policemen. This game made sense to them, and they managed another person's view.
 
-:::clinician
-Applications: Piaget's ideas underpin discovery learning, readiness, and activity-based learning (the 'joyful learning' and Nali Kali multi-grade approaches in Indian primary schools draw partly on this tradition). In clinical work, preoperational thinking explains why young children may blame themselves for parental illness or divorce (egocentrism and immanent justice), why explanations of medical procedures must be concrete, and why children under about 7 may not grasp the permanence of death. Formal-operational thinking is required for cognitive therapy's work on abstract beliefs, so CBT with younger children uses concrete tools (thought bubbles, behavioural experiments). Examiners like décalage and the naughty teddy; also cite the McGarrigle and Donaldson figures: about 62% conserved number in the accidental condition against about 16% in the standard condition.
-:::
+**The steps are less sharp.** A child can be ahead in one thing and behind in another. Robbie Case and other [[neo-Piagetian = keeping Piaget's stages but explaining them by growing working memory]] writers explain the stages by growing working memory.
+
+**Culture counts.** Children of potters, who handle clay daily, conserved earlier. Formal thinking was rarer where there was little schooling.
+
+### What this means when you talk with children
+Before about 7, a child may believe that her bad thought made Papa ill, or that her parents split up because of her. Ask, and say it plainly: "Nothing you did or thought caused this." Before an injection, show the plaster and the bear. Do not explain the immune system. In therapy use drawings and thought bubbles, because "your core belief" means nothing to a child of eight. [[How children understand death -> lifespan/3.5]] uses the same idea.
 
 :::recall
 1. Distinguish assimilation from accommodation. || Assimilation fits new experience into an existing scheme; accommodation changes the scheme.
@@ -734,29 +872,33 @@ Q: A child shown 7 roses and 3 daisies says there are "more roses than flowers".
 - *Class inclusion
 - Seriation
 - Deferred imitation
-> She can't consider the subclass and the whole class at once.
+> She lacks class inclusion: roses are also flowers. Object permanence comes in the first two years. Seriation is putting things in order. Deferred imitation is copying something seen earlier.
 
 Q: A 14-month-old drops a spoon from different heights to see what happens. In Piaget's terms, this is a:
 - *Tertiary circular reaction
 - Primary circular reaction
 - Secondary circular reaction
 - Reflex
-> Experimenting with variations.
+> It is a tertiary circular reaction, because she varies the act to see what happens. A primary one repeats something with her own body. A secondary one repeats the same effect. A reflex is automatic.
 :::
 
 ## 2.2 Vygotsky and information processing [core][beginner]
-### Lev Vygotsky (1896 to 1934)
-Vygotsky, a Russian psychologist who died young, argued that thinking develops through **social interaction** and **cultural tools** such as language, number systems and writing. What a child can first do **with others**, they later do **alone** (internalisation).
+Piaget's child discovers the world alone. But look at a kitchen in Kerala or Kanpur: a girl learns to roll chapatis beside her aunt, with help that becomes less each week. Lev Vygotsky, a Russian psychologist who died young, put exactly this at the centre.
 
-**The zone of proximal development (ZPD)**: the gap between what a child can do **alone** and what they can do **with guidance** from a more knowledgeable other (an adult or a more skilled peer). Teaching works best inside this zone: too easy and the child learns nothing new; too hard and they can't follow, even with help.
+### First together, then alone
+Vygotsky said that every skill appears twice: first **between** people, then **inside** the child. Culture hands us tools for thinking, such as language, numbers and writing. Taking them in is called [[internalisation = making something that was first done with others one's own]].
+
+### The zone where teaching works
+There are things a child can do alone, things that are out of reach, and between them those she can do **with help**. This middle part is the [[zone of proximal development = what a child cannot yet do alone but can do with help]], or ZPD.
 
 :::widget layers
 {"title": "The zone of proximal development", "shape": "rings", "layers": [{"label": "Can do alone", "detail": "What the child has already mastered. Teaching here adds little: Ishaan can do a 10-piece jigsaw by himself."}, {"label": "Can do with help: the ZPD", "detail": "What the child can do with guidance from an adult or a more skilled peer. A 30-piece jigsaw with his sister's hints. This is where teaching works best."}, {"label": "Cannot do yet, even with help", "detail": "Too far beyond the child's present skills. A 500-piece jigsaw would only frustrate him."}], "caption": "With scaffolding, today's ZPD becomes tomorrow's 'can do alone', and the zone moves outwards."}
 :::
 
-**Scaffolding** (a term introduced by Wood, Bruner and Ross in 1976, building on Vygotsky): temporary support adjusted to the learner's level and gradually withdrawn as competence grows. Good scaffolding includes recruiting interest, simplifying the task, keeping the goal in view, marking key features, controlling frustration, and demonstrating.
+### Help that takes itself away
+Building workers put up a scaffold, and take it down when the wall stands. David Wood, Jerome Bruner and Gail Ross used this picture. [[Scaffolding = help that is fitted to the learner and slowly taken away]] means: wake interest, make the task smaller, show the important part, keep frustration low, and then do less and less.
 
-**Private speech**: young children talk aloud to themselves while working. Piaget called it **egocentric speech** and saw it as a sign of immature thinking that simply fades. Vygotsky saw it as **self-guidance**: social speech turned inward, which becomes silent **inner speech**. Research by Laura Berk and others supports Vygotsky: children use more private speech on harder tasks, and those who do often perform better.
+Choose the next puzzle for Ishaan.
 
 :::widget decide
 {
@@ -770,37 +912,50 @@ Vygotsky, a Russian psychologist who died young, argued that thinking develops t
 }
 :::
 
-**Guided participation** (Barbara Rogoff): children learn by taking part in cultural activities alongside adults, from the margins inwards, like apprentices. Rogoff and colleagues (1993) compared toddlers and caregivers in communities in **Guatemala, India, Turkey and the United States**, showing that how adults guide children differs with culture: in some communities children learn more by close observation of ongoing adult work than by explicit, adult-led lessons.
+Your supervisor does this with you: first you watch an interview, then you do part of it, then all of it.
 
-:::example Teaching at the right level: an Indian application
-The NGO Pratham's annual **ASER** surveys showed that many Indian children in Class 5 could not read a Class 2 text. In 2024, about **27%** of Class 3 children in rural India could read at Class 2 level. Pratham's **Teaching at the Right Level** approach groups children by their **current** level for part of the day, rather than by their class, and teaches just above it: a large-scale application of ZPD-like thinking. Randomised evaluations in Bihar, Uttar Pradesh and elsewhere found clear gains in basic reading and arithmetic.
-:::
+### Learning beside others
+Barbara Rogoff watched families in Guatemala, India, Turkey and the United States. In some places adults give little lessons. In others children learn by being there and looking closely while work goes on. She calls this [[guided participation = learning by taking part in everyday activities beside more skilled people]].
 
-### Piaget and Vygotsky compared
-| | Piaget | Vygotsky |
-|---|---|---|
-| Child as | Lone scientist | Apprentice in a culture |
-| Drives development | Individual discovery, equilibration | Social interaction, cultural tools |
-| Language | Reflects thought | Shapes thought |
-| Private speech | Egocentric, fades | Self-guidance, becomes inner speech |
-| Learning and development | Development comes first; learning follows readiness | Learning leads development (within the ZPD) |
-| Stages | Universal stages | No fixed stages; development depends on culture |
+So a child who "never gets taught" at home may be learning a great deal.
 
+### Talking to oneself
+A girl of five talks while she draws: "Now the blue one. No, too big." This is [[private speech = talking aloud to oneself, which helps young children to guide what they do]]. Piaget called it egocentric and expected it to fade. Vygotsky heard a child guiding herself. Later it becomes silent **inner speech**.
+
+Studies support Vygotsky. Children talk to themselves more when a task is **hard**. So do not tell a child to be quiet while she works something out.
+
+### Two views side by side
 :::widget compare
 {"title": "Piaget and Vygotsky", "a": {"label": "Piaget", "points": ["The child as a lone scientist", "Development drives learning", "Language reflects thought", "Private speech is egocentric and fades", "Universal stages"], "summary": "Piaget: the child builds understanding by acting on the world."}, "b": {"label": "Vygotsky", "points": ["The child as an apprentice in a culture", "Learning, within the ZPD, leads development", "Language shapes thought", "Private speech becomes inner speech", "Development depends on culture and tools"], "summary": "Vygotsky: understanding begins between people and is then taken inside."}}
 :::
 
-### Information processing
-Information-processing approaches compare the mind to a computer that **takes in, stores and uses** information, and ask how its capacity and efficiency grow. Change is mostly **gradual**, not stage-like.
-- **Processing speed** increases steadily through childhood and adolescence (Robert Kail).
-- **Working memory** capacity grows: a 4-year-old can hold about 2 to 3 digits; an adolescent about 7.
-- **Executive functions** (Adele Diamond): **inhibitory control** (stopping an automatic response), **working memory** and **cognitive flexibility** (switching between rules). They develop with the prefrontal cortex into the twenties and predict school success.
-- **Memory strategies**: **rehearsal**, **organisation** (grouping), **elaboration** (making links). Young children show a **production deficiency** (they don't use a strategy spontaneously, though they can if told) and a **utilisation deficiency** (using a new strategy without benefit at first).
-- **Metacognition**: knowing about one's own thinking ("I need to read this twice").
-- **Siegler's overlapping waves**: children use several strategies at once, and the better ones gradually become more common.
+The sharpest difference is the order. For Piaget a child must be **ready** first, and then she learns. For Vygotsky good teaching runs a little **ahead**, and development follows.
 
-### Theory of mind
-**Theory of mind** is understanding that people have beliefs, desires and intentions that may differ from one's own and from reality. It is tested with **false-belief** tasks.
+:::example Teaching at the right level
+Many Indian children in Class 5 cannot read a Class 2 text. In 2024 only about 27 of 100 children in Class 3 in rural India could read at the level of Class 2. The organisation Pratham groups children for part of the day by what they **can** do now, not by their class, and teaches just above that. Fair tests in several states found clear gains in reading and sums.
+:::
+
+### The mind as a worker with a desk
+The [[information-processing approach = the study of how we take in, keep and use information, and how this gets better with age]] sees no big steps. The machine simply gets better, little by little.
+- **Speed** rises through childhood.
+- **Working memory** grows: about 2 to 3 digits at age 4, about 7 in adolescence.
+- **Strategies** come: repeating, grouping, making links.
+- [[Metacognition = knowing about and steering one's own thinking]]: "I must read this twice."
+
+Young children often know a trick and do not use it unless someone tells them. This is a [[production deficiency = not using a memory strategy by oneself, although one can when told]]. At first a new trick may not even help, which is a **utilisation deficiency**.
+
+Robert Siegler found that a child uses several ways of adding at the same time. The good ones slowly win. He calls this [[overlapping waves = children use several strategies at once, and the better ones slowly become more common]].
+
+### Three skills that steer the rest
+[[Executive functions = the skills that steer thinking and behaviour: stopping, holding in mind and switching]] sit mostly in the front of the brain and grow into the twenties.
+- **Inhibitory control**: stopping the first impulse. Say "day" when you see a picture of the moon.
+- **Working memory**: holding in mind and using it.
+- **Cognitive flexibility**: switching when the rule changes.
+
+They help to predict how a child does at school. They are weak in [[ADHD -> child/2.3]]. Hunger, fear, poor sleep and worry about money weaken them in anyone, so ask about these before you call a child incapable. Computer games that "train the brain" make children better at the games, and hardly at school.
+
+### Knowing that others think differently
+Sally puts a marble in her basket and goes out. Anne moves it to the box. Where will Sally look? To answer you need [[theory of mind = understanding that others have their own beliefs, wishes and feelings, which can be wrong]]. The task tests a [[false belief = a belief that does not match how things really are]].
 
 :::widget guess
 {
@@ -809,14 +964,12 @@ Information-processing approaches compare the mind to a computer that **takes in
   "max": 10,
   "unit": "years",
   "answer": [4, 5],
-  "reveal": "By about **4 to 5 years** most children pass; younger children usually say “in the box” (where it really is). In the classic study by Baron-Cohen, Leslie and Frith (1985), about 85% of typically developing children and children with Down syndrome passed, but only about 20% of autistic children of higher mental age.",
+  "reveal": "By about **4 to 5 years** most children pass; younger children usually say “in the box” (where it really is). In the classic study by Baron-Cohen, Leslie and Frith, about 85% of typically developing children and children with Down syndrome passed, but only about 20% of autistic children of higher mental age.",
   "clinician": "A 2001 meta-analysis found a consistent developmental shift around age 4 across cultures, with some variation in timing. Infant 'implicit' false-belief findings using anticipatory looking have had replication difficulties in large multi-lab studies, so their interpretation remains debated. Theory-of-mind difficulties in autism are real at group level but neither universal nor specific, and newer accounts emphasise differences in social motivation and the 'double empathy problem' (Milton)."
 }
 :::
 
-:::clinician
-Executive function interventions: Adele Diamond's 2011 review found that programmes such as Tools of the Mind (a Vygotskian preschool curriculum built on play planning and private speech), mindfulness and some sports improve executive functions, with gains largest in children who start lowest, though later trials of Tools of the Mind had mixed results. Computerised working-memory training (for example, Cogmed) improves trained tasks but shows little transfer to academic or ADHD outcomes in meta-analyses (Melby-Lervåg and Hulme). The scarcity literature shows that poverty-related worry temporarily reduces measured cognitive capacity in Indian farmers, a reminder that information-processing performance is state-dependent. For assessment, Indian adaptations of executive function tests (for example, in the NIMHANS Neuropsychology Battery for Children) should be used with local norms.
-:::
+Many autistic children find such tasks harder, but not all, and other children can too. So a failed task is **no** test for autism. Misunderstanding also goes both ways: other people often fail to understand autistic people. [[Autism in depth -> child/2.2]] says how it is assessed.
 
 :::recall
 1. Define the zone of proximal development. || The gap between what a child can do alone and what they can do with guidance.
@@ -833,34 +986,52 @@ Q: Which statement would Vygotsky most agree with?
 - Children develop best when left to discover alone
 - *Learning within the ZPD leads development
 - Language only reflects thought already formed
-> For Vygotsky, guided learning pulls development forward.
+> Learning within the ZPD leads development is Vygotsky's view. That development must come before learning is Piaget's. That children develop best when left alone goes against his whole idea. For him language shapes thought, and does not only reflect it.
 :::
 
 ## 2.3 Erikson's eight stages and identity [core][beginner]
-Erik Erikson (1902 to 1994), a psychoanalyst trained by Anna Freud, extended Freud's stages across the **whole lifespan** and emphasised **social** relationships and culture rather than sexual drives. His theory is **psychosocial**. Each stage has a **crisis** (a turning point) between two poles; resolving it in a mostly positive direction gives a **virtue** (basic strength). Earlier resolutions affect later ones (the **epigenetic principle**: each stage has its time of special ascendancy, but all are present in some form throughout).
+Piaget followed thinking and stopped with the teenager. Erik Erikson followed the **person** through relationships, to the last day of life. He had trained with Anna Freud, but he looked at people and culture more than at drives. So his theory is called [[psychosocial = about a person's inner life together with their relationships and society]].
 
-| Stage | Age (roughly) | Crisis | Virtue | Key relationship |
-|---|---|---|---|---|
-| 1 | Infancy (0 to 1) | **Trust versus mistrust** | Hope | Mother or main caregiver |
-| 2 | Early childhood (1 to 3) | **Autonomy versus shame and doubt** | Will | Parents |
-| 3 | Play age (3 to 6) | **Initiative versus guilt** | Purpose | Family |
-| 4 | School age (6 to 12) | **Industry versus inferiority** | Competence | Neighbourhood, school |
-| 5 | Adolescence (12 to about 18) | **Identity versus role confusion** | Fidelity | Peer groups, role models |
-| 6 | Young adulthood | **Intimacy versus isolation** | Love | Partners, friends |
-| 7 | Middle adulthood | **Generativity versus stagnation** | Care | Household, workmates |
-| 8 | Late adulthood | **Integrity versus despair** | Wisdom | Humankind |
+### Eight turning points
+At each age life asks one main question. Erikson called it a **crisis**, meaning a turning point and not a disaster. If it goes mostly well, a strength stays, which he called a **virtue**.
 
 :::widget figure
 {"id": "erikson-ladder"}
 :::
 
+"Mostly" is the important word. A child also needs a little mistrust, or she would go with any stranger.
+
+### The first four: childhood
+{rows}
+| Age | The question | Strength |
+|---|---|---|
+| **0 to 1** | [[Trust versus mistrust = Erikson's first question: can I rely on the people who care for me]]: will someone come when I cry? | Hope |
+| **1 to 3** | **Autonomy versus shame and doubt**: may I do it myself? | Will |
+| **3 to 6** | **Initiative versus guilt**: may I plan and try things? | Purpose |
+| **6 to 12** | [[Industry versus inferiority = Erikson's question of the school years: am I good at something]]: can I do things well? | Competence |
+
+### The last four: youth to old age
+{rows}
+| Age | The question | Strength |
+|---|---|---|
+| **12 to 18** | [[Identity versus role confusion = Erikson's question of adolescence: who am I]]: who am I? | Fidelity |
+| **Young adult** | **Intimacy versus isolation**: can I share my life? | Love |
+| **Middle age** | [[Generativity versus stagnation = Erikson's question of middle age: do I give something to those who come after me]]: what do I pass on? | Care |
+| **Late life** | [[Integrity versus despair = Erikson's question of old age: can I accept my life as it was]]: was it good as it was? | Wisdom |
+
+:::mnemonic The strengths in order
+"**H**ope **W**ill **P**ush **C**hildren **F**orward; **L**ove, **C**are, **W**isdom": hope, will, purpose, competence, fidelity, love, care, wisdom.
+:::
+
+### Put them in order
 :::widget timeline
 {"prompt": "Put Erikson's eight psychosocial crises in the order they arise across life.", "events": [{"label": "Trust versus mistrust (hope)", "when": "0 to 1"}, {"label": "Autonomy versus shame and doubt (will)", "when": "1 to 3"}, {"label": "Initiative versus guilt (purpose)", "when": "3 to 6"}, {"label": "Industry versus inferiority (competence)", "when": "6 to 12"}, {"label": "Identity versus role confusion (fidelity)", "when": "12 to 18"}, {"label": "Intimacy versus isolation (love)", "when": "Young adult"}, {"label": "Generativity versus stagnation (care)", "when": "Middle adult"}, {"label": "Integrity versus despair (wisdom)", "when": "Late adult"}], "why": "Each crisis builds on the last. A child who never resolves trust, for example, meets later crises with less hope. Use the mnemonic for the virtues: Hope Will Push Children Forward; Love, Care, Wisdom."}
 :::
 
-:::mnemonic Erikson's virtues in order
-"**H**ope **W**ill **P**ush **C**hildren **F**orward; **L**ove, **C**are, **W**isdom": hope, will, purpose, competence, fidelity, love, care, wisdom.
-:::
+Each question has its own time, but all are there in some form from the start. This is the [[epigenetic principle = each stage has its own special time, but all are present in some form throughout life]]. It has nothing to do with the marks on genes. A widow of 70 may have to ask again, "Who am I without him?"
+
+### Which question is alive?
+Listen for the question under the complaint.
 
 :::widget sort
 {
@@ -877,13 +1048,21 @@ Erik Erikson (1902 to 1994), a psychoanalyst trained by Anna Freud, extended Fre
 }
 :::
 
-### Identity in adolescence: Marcia's statuses
-James Marcia (1966) turned Erikson's identity crisis into measurable **statuses**, based on two questions: has the person **explored** alternatives (crisis), and have they made a **commitment**?
-| | Commitment: yes | Commitment: no |
+### Four ways to have an identity
+James Marcia asked young people two things. Have you **explored** other possibilities? Have you **committed** yourself to something?
+
+{compare}
+| | Committed | Not committed |
 |---|---|---|
-| **Exploration: yes** | **Identity achievement**: explored and chose | **Moratorium**: actively exploring, not yet committed |
-| **Exploration: no** | **Foreclosure**: committed without exploring (often to parents' choices) | **Identity diffusion**: neither exploring nor committed |
-Moratorium is often anxious but healthy; diffusion is linked with apathy and poorer adjustment. Statuses can change, and a person can be achieved in one area (career) and foreclosed in another (religion).
+| **Explored** | **Achievement** | **Moratorium** |
+| **Not explored** | **Foreclosure** | **Diffusion** |
+
+- [[Identity achievement = having explored possibilities and then made a choice]]: "I tried two things, and this is mine."
+- [[Moratorium = actively exploring without having chosen yet]]: anxious, and usually healthy.
+- [[Foreclosure = having made a choice without exploring others]]: "Papa is a doctor, so I will be one."
+- [[Identity diffusion = neither exploring nor choosing]]: "Don't know, don't care." It goes along with more problems.
+
+One person can be in different places for work and for faith, and can move.
 
 :::widget sort
 {
@@ -900,17 +1079,22 @@ Moratorium is often anxious but healthy; diffusion is linked with apathy and poo
 }
 :::
 
-:::trap Foreclosure in India is not automatically unhealthy
-In families and communities where careers, religion and marriage are shared decisions, a committed choice made without wide personal exploration can be **satisfying and stable**. Marcia's model came from American college men. Ask whether the person is **content and flexible** with the commitment, not only whether they explored.
+:::trap Choosing with the family is no illness
+In many Indian families work, faith and marriage are decided together. That can be a good and stable life. Marcia's idea came from American college men. So do not ask only "Did you explore?" Ask also, "Is this all right for you? What if you wanted something else?" Pressure, threats or a marriage before 18 are something quite different and need protection.
 :::
 
-### Evaluation
-- **Strengths**: covers the whole lifespan; integrates culture; generated identity research; useful clinically.
-- **Weaknesses**: stage ages are loose; concepts are hard to measure; the model reflects Western, male, middle-class lives; the order of identity and intimacy may differ for many women (Gilligan) and in cultures where marriage comes before personal identity exploration.
-- Erikson also wrote psychobiographies, including a study of Gandhi's life and the 1918 Ahmedabad mill strike (1969), which won the Pulitzer Prize.
+### Normal search or warning sign?
+Trying out clothes, friends and plans is part of the age. Look closer when a young person gives up school, friends **and** sleep, or feels empty for months. Look closer too if she hurts herself. Then it is not "just a phase". Assess mood, substances, violence at home and risk. [[Depression and anxiety in young people -> child/2.5]] helps.
 
-:::clinician
-Joan Erikson later proposed a ninth stage for the very old, in which earlier crises are revisited under the pressure of physical decline, and drew on Lars Tornstam's idea of gerotranscendence (a shift from a materialistic and rational view to a more cosmic and transcendent one, with less interest in superficial social contact). Identity research has moved to process models (Luyckx's dimensions of exploration in breadth and depth, commitment making and identification with commitment, and ruminative exploration, which predicts depression). Eriksonian ideas are clinically useful in adolescent and young adult work: identity distress, and the role-confusion versus identity-diffusion distinction, are relevant to differentiating normal adolescent turmoil from emerging personality pathology (Kernberg's identity diffusion is a different, structural concept). In Indian clinical work, Kakar's and Saraswathi's writings note that identity is often negotiated within the family, so the clinician's question is less "what do you want?" than "how do you and your family each see this choice?".
+### Is the theory good?
+**For it**: it covers the whole life, it takes culture seriously, and it gives you good questions for an interview.
+
+**Against it**: the ages are loose, and words like "generativity" are hard to measure. It grew from the lives of Western men. Carol Gilligan pointed out that many women work on identity and closeness **together**. And where marriage comes early, closeness may come before "Who am I?"
+
+Erikson himself was curious about India. He wrote a prize-winning book on Gandhi and the mill strike of 1918 in Ahmedabad.
+
+:::deeper Is there a ninth stage?
+Joan Erikson, his wife, added one for the very old. When the body fails, all the old questions come back: can I still trust, can I still do things myself? She also used the idea of gerotranscendence. This is a calm move away from things and self, towards something larger.
 :::
 
 :::recall
@@ -927,31 +1111,18 @@ Q: In Erikson's theory, a school-age child who keeps failing at tasks valued by 
 - *Inferiority
 - Guilt
 - Role confusion
-> Industry versus inferiority, the crisis of school age.
+> Inferiority is right, since the question of the school years is whether I am good at something. Shame and doubt belong to ages 1 to 3. Guilt belongs to ages 3 to 6. Role confusion belongs to adolescence.
 :::
 
 ## 2.4 Attachment and temperament [core][beginner]
-Attachment is the deep, lasting emotional bond a child forms with the people who care for them. This section gives the developmental picture; **Psychodynamics in depth** covers the Adult Attachment Interview and clinical work in more detail.
+Erikson's first question was trust. How is trust made, and how can you see it in a room with toys? And why do two children in the same family start out so different?
 
-:::widget figure
-{"id": "harlow-mothers"}
-:::
-
-Adult attachment is often described with two questions: how much does the person worry about being left, and how much do they avoid closeness? The answers give four patterns, each matching an infant pattern seen in the Strange Situation. In clinic these help you understand how a person relates to you, to family and to help itself; they are not diagnoses.
-
-:::widget figure
-{"id": "attachment-styles"}
-:::
-
-
-### Where the bond comes from
-- **Psychoanalytic and learning theories** said babies love whoever **feeds** them (cupboard love).
-- **Konrad Lorenz** showed imprinting in birds happens without feeding.
-- **Harry Harlow** tested this in rhesus monkeys.
+### Love is not made of milk
+[[Attachment = the deep and lasting bond between a child and the people who care for them]] is the word for this bond. People once thought that babies love whoever feeds them. This was called **cupboard love**. Lorenz's goslings, who followed without being fed, spoke against it. Harry Harlow tested it with baby monkeys.
 
 :::widget decide
 {
-  "scene": "Harlow (1958) raised infant rhesus monkeys with two surrogate 'mothers' in their cage: one made of bare wire that held a feeding bottle, and one covered in soft terry cloth that gave no milk.",
+  "scene": "Harlow raised infant rhesus monkeys with two surrogate 'mothers' in their cage: one made of bare wire that held a feeding bottle, and one covered in soft terry cloth that gave no milk.",
   "ask": "Predict where the infant monkeys spent most of their time, and where they ran when frightened.",
   "choices": [
     { "label": "With the wire mother that fed them, in both cases", "verdict": "ok", "outcome": "That is what cupboard-love theory predicted, but it was wrong.", "why": "Feeding did not create the bond." },
@@ -961,39 +1132,63 @@ Adult attachment is often described with two questions: how much does the person
 }
 :::
 
-### Bowlby's phases of attachment
-John Bowlby described four phases:
-1. **Pre-attachment** (the first couple of months): the baby signals (crying, grasping, gazing) to anyone, and is comforted by adults in general.
-2. **Attachment in the making** (until about 6 to 8 months): the baby responds differently to familiar people and smiles more at them.
-3. **Clear-cut attachment** (about 6 to 8 months to 18 to 24 months): the baby protests when the attachment figure leaves (**separation anxiety**), is wary of strangers (**stranger anxiety**), and uses the figure as a **secure base**.
-4. **Formation of a reciprocal relationship** (from about 18 to 24 months): language and understanding of others let the child negotiate ("I'll be back after lunch").
-Bowlby also described **monotropy** (one main attachment figure) and the **maternal deprivation hypothesis**. Later research rejected strict monotropy: children form **multiple** attachments, and quality matters more than who provides it. Michael Rutter separated **privation** (never forming a bond) from **deprivation** (losing one).
+What counted was [[contact comfort = the comfort that comes from soft, warm touch]]. The animals raised alone were badly damaged for life. This too was cruel, and it changed the rules for animal research.
+
+### Two mothers, one choice
+Look at where the little monkey runs when something frightens it.
+
+:::widget figure
+{"id": "harlow-mothers"}
+:::
+
+### How the bond grows
+John Bowlby described four phases. Watch for the moment when a stranger begins to matter.
 
 :::widget timeline
 {"prompt": "Put Bowlby's phases of attachment in order.", "events": [{"label": "Pre-attachment: signals to anyone, comforted by any adult", "when": "First months"}, {"label": "Attachment in the making: smiles more at familiar people", "when": "To 6 to 8 mo"}, {"label": "Clear-cut attachment: separation and stranger anxiety, a secure base", "when": "6 to 8 mo to 2 yrs"}, {"label": "Reciprocal relationship: can negotiate a parent's leaving", "when": "2 yrs on"}], "why": "Separation and stranger anxiety arrive together with clear-cut attachment, which is why a 9-month-old often protests at a new carer while a 3-month-old does not."}
 :::
 
-:::clinician
-Bowlby's phase timings, with weeks as usually stated: pre-attachment from birth to about 6 weeks; attachment in the making from about 6 weeks to 6 to 8 months; clear-cut from 6 to 8 months to 18 months to 2 years; reciprocal relationship from about 18 months to 2 years onwards. Schaffer and Emerson's Glasgow study (1964) found that by 18 months most infants had multiple attachments, and that the main attachment figure was the person most responsive to the infant, not necessarily the one who fed or spent most time with them; at about a third of infants, the main attachment was to someone other than the mother.
+In the third phase two fears come. [[Separation anxiety = distress when the person a child is attached to goes away]] and [[stranger anxiety = fear of unfamiliar people, which starts at about 8 months]] are **good** signs at this age: the child now knows who is hers. She uses her mother as a [[secure base = a person from whom a child goes out to explore and to whom she returns when afraid]].
+
+### One mother, or several people?
+Bowlby thought that one bond stands above the others, which he called **monotropy**. He also warned that long separation from the mother does harm, the **maternal deprivation hypothesis**.
+
+Later work corrected him. By 18 months most babies in a Scottish study had **several** bonds. The strongest was with the person who **answered** them best, not always the one who fed them. Michael Rutter separated two things: [[deprivation = losing a bond that had been formed]] and [[privation = never having been able to form a bond at all]]. The second does more harm.
+
+:::example Who looks after the child?
+In many Indian homes a grandmother, an aunt, an older sister and a domestic helper all care for a baby, who sleeps beside an adult. Such children are often securely attached to several people. So ask, "Who is with her in the day? Who gets up at night? Who comforts her?" Ask this before you judge the bond from the mother alone.
 :::
 
-### Ainsworth's Strange Situation
-Mary Ainsworth's laboratory procedure for children of about 12 to 18 months has a series of short episodes in which the parent leaves and returns, and a stranger enters. The **reunions** matter most for classification.
-| Pattern | At separation | At reunion | Typical caregiving |
-|---|---|---|---|
-| **Secure (B)** | Often upset, uses the parent as a secure base before | Seeks contact, is comforted, returns to play | Sensitive, responsive |
-| **Insecure-avoidant (A)** | Little visible distress | Ignores or turns away from the parent | Rejecting or emotionally unavailable |
-| **Insecure-resistant (ambivalent) (C)** | Very distressed | Seeks contact but resists it angrily; hard to comfort | Inconsistent |
-| **Disorganised (D)** (added by Main and Solomon) | Contradictory, confused | Freezing, approaching with head turned away, fearful | Frightening or frightened caregiving, unresolved trauma, maltreatment |
+### A small test with big meaning
+Mary Ainsworth's [[Strange Situation = a test in which a parent leaves a small child and returns, to see how the child uses the parent]] is for children of 12 to 18 months. A stranger enters, the parent leaves and comes back. What matters most is the **return**.
 
 :::widget strange
 {}
 :::
 
+### The room
+Find the parent, the stranger and the toys. The toys are there to see whether the child dares to explore.
+
+:::widget figure
+{"id": "strange-situation-room"}
+:::
+
+### Four patterns
+{rows}
+| Pattern | At the return | Care that often goes with it |
+|---|---|---|
+| [[Secure attachment = the child seeks comfort from the parent, calms down and plays again]] (B) | Comes, calms down, plays again | Sensitive, answers |
+| [[Avoidant attachment = the child shows little distress and turns away when the parent returns]] (A) | Ignores the parent | Often turned away |
+| [[Resistant attachment = the child wants to be held and pushes the parent away at the same time]], or ambivalent (C) | Clings **and** pushes away | Now yes, now no |
+| [[Disorganised attachment = the child behaves in a confused or frightened way when the parent returns]] (D) | Freezes, or comes with the head turned away | Frightening, or itself frightened |
+
+The avoidant child looks calm, but her heart beats fast. Mary Main and Judith Solomon added the fourth pattern. It is the one most linked with later problems.
+
 :::widget sort
 {"prompt": "In the Strange Situation, which attachment pattern does each 14-month-old show?", "buckets": ["Secure", "Insecure-avoidant", "Insecure-resistant", "Disorganised"], "items": [{"text": "Cries when mother leaves; on her return reaches for her, calms within a minute and goes back to the toys", "bucket": 0, "why": "Upset, comforted, returns to exploring: the parent works as a secure base."}, {"text": "Barely looks up when mother leaves; on her return keeps playing and turns away from her", "bucket": 1, "why": "Little visible distress and active avoidance at reunion. The body is often still stressed."}, {"text": "Extremely upset; on reunion clings to mother, then arches and kicks her, and cannot settle", "bucket": 2, "why": "Seeks contact and resists it at the same time."}, {"text": "On reunion walks towards mother with his head turned away, then freezes in place", "bucket": 3, "why": "Contradictory, frightened behaviour with no clear strategy. Linked to frightening caregiving or a parent's unresolved trauma."}, {"text": "Plays happily with the stranger present, glancing at mother from time to time, and greets her warmly on return", "bucket": 0, "why": "Using the parent as a base and welcoming the reunion."}]}
 :::
 
+### How common is a secure bond?
 :::widget guess
 {
   "prompt": "In large studies of middle-class samples in many countries, roughly what percentage of infants are classified as securely attached?",
@@ -1006,19 +1201,26 @@ Mary Ainsworth's laboratory procedure for children of about 12 to 18 months has 
 }
 :::
 
-Long-term studies (for example, the Minnesota longitudinal study led by Alan Sroufe) link secure attachment with better emotion regulation, peer relationships and lower rates of later problems, while disorganised attachment is the strongest attachment predictor of later psychopathology. Adult attachment styles, as described by Cindy Hazan and Phillip Shaver, apply similar ideas to romantic relationships.
+A pattern is **not** a diagnosis and not a fate. It can change when care changes. Secure children do better with feelings and friends, **on average**. [[Attachment from infants to adults -> psychodynamics/2.4]] takes the idea into therapy.
 
-:::widget figure
-{"id": "strange-situation-room"}
+:::safety When a bond worries you
+Think of abuse or neglect if a child freezes in front of a parent or has injuries that nobody can explain. The same holds if she goes to any stranger for comfort. She needs a careful assessment. Do not question the child again and again. Write down the exact words, tell your senior the same day, and call **Childline 1098** if the child is in danger.
 :::
 
-### Temperament
-**Temperament** is a baby's inborn style of reacting and regulating: how active, intense, moody or adaptable they are. It is the early, biologically based core of later personality.
+### Attachment in grown-ups
+Two questions describe it. How much do I fear being left? How much do I avoid being close?
 
-**Thomas and Chess's New York Longitudinal Study** (from 1956) rated babies on nine dimensions: **activity level**, **rhythmicity** (regularity of sleep and feeding), **approach or withdrawal** to new things, **adaptability**, **intensity** of reactions, **mood** (positive or negative), **attention span and persistence**, **distractibility** and **sensory threshold**. They found three main types:
-- **Easy**: regular, positive, adapts quickly to new situations.
-- **Difficult**: irregular, intense, negative, slow to adapt.
-- **Slow-to-warm-up**: low activity, mildly negative, withdraws at first but adapts gradually.
+:::widget figure
+{"id": "attachment-styles"}
+:::
+
+In OPD this helps you to understand why one patient calls you five times a day, and another never admits that she needs help.
+
+### Born different: temperament
+[[Temperament = a child's inborn style of reacting, such as active or quiet, bold or careful]] shows itself in the first weeks. Alexander Thomas and Stella Chess rated babies in New York on nine points. These were activity, regularity, approach to new things, adaptability, strength of reactions, mood, attention span, distractibility and sensitivity.
+- **Easy**: regular, cheerful, adapts fast. About 40 percent.
+- **Difficult**: irregular, intense, slow to adapt.
+- **Slow to warm up**: quiet, draws back at first, then joins. About 15 percent.
 
 :::widget guess
 {
@@ -1032,12 +1234,13 @@ Long-term studies (for example, the Minnesota longitudinal study led by Alan Sro
 }
 :::
 
-**Goodness of fit**: what matters is not the temperament alone but the **match** between the child's temperament and the demands and expectations of the environment. A very active child may thrive in a family that loves outdoor play and struggle in a small flat with parents who value quiet.
+### It is the fit that counts
+A wild boy in a small flat with parents who love silence has a problem. The same boy on a farm has none. Thomas and Chess called this [[goodness of fit = how well a child's nature matches what the surroundings expect]]. So you can tell parents: "Nobody is to blame. Let us see what he needs, and what you can change."
 
-**Jerome Kagan's behavioural inhibition**: about a fifth of infants are highly reactive to novelty and become shy, cautious children, with a raised risk of later social anxiety.
+Jerome Kagan found that some babies react strongly to anything new. As children they are often shy, which he called [[behavioural inhibition = a tendency from early life to be careful and shy with anything new]]. Their risk of later social anxiety is higher, but most do not get it. Gentle, small steps help. Pushing and protecting both make it worse.
 
-:::example Attachment in Indian families
-In many Indian homes, infants are cared for by grandparents, aunts, older siblings and domestic workers as well as parents, and co-sleeping is the norm. Children often form **secure attachments to several caregivers**. In clinical assessment, ask **who actually cares for the child, day and night**, and whether care is consistent, before drawing conclusions about attachment from the mother alone.
+:::deeper Three broad dimensions
+Mary Rothbart's newer model has three dimensions: how lively and outgoing a child is, how easily she gets upset, and how well she can hold herself back. The last, **effortful control**, is close to the executive functions. It helps to predict later self-discipline.
 :::
 
 :::recall
@@ -1054,17 +1257,25 @@ Q: A toddler is very distressed when his mother leaves, but when she returns he 
 - Avoidant
 - Disorganised (type D)
 - *Insecure-resistant
-> Contact-seeking mixed with angry resistance at reunion.
+> Insecure-resistant is right: he wants to be held and pushes her away. A secure child would calm down. An avoidant child would show little distress and turn away. A disorganised child would freeze or look afraid and confused.
+
+Q: Diya, 14 months, is cared for by her grandmother all day while her mother works. She runs to the grandmother when hurt. What does this suggest?
+- A failed bond with the mother, who should stop working
+- *A secure base in the grandmother, beside other bonds
+- Avoidant attachment, because she does not call her mother
+- A disorder of attachment that needs a referral this week
+> A secure base in the grandmother is right: a child goes to the person who answers her, and can have several bonds. It does not show a failed bond with the mother. Avoidant attachment shows itself when a parent returns, and nothing is said about that. Running to a trusted person is healthy, not a disorder.
 :::
 
 ## 2.5 Moral development [core][beginner]
-How do children come to know right from wrong, and act on it? Theories look at **moral reasoning** (thinking), **moral emotions** (guilt, empathy) and **moral behaviour**.
+A boy of five hits his sister and says, "She started it." A girl of nine says, "But he didn't do it on purpose." Between them lies a long way. How does a child come to know what is right? Three things grow: moral **thinking**, moral **feeling** and moral **acting**.
 
-### Piaget: from rules as fixed to rules as agreements
-Piaget (1932) watched children play marbles and told them pairs of stories.
-- **Heteronomous morality** (moral realism; roughly 4 to 7, overlapping with later years): rules are fixed and come from authority; wrongness is judged by **consequences**, not intentions; **immanent justice** (punishment follows wrongdoing automatically: "I fell because I lied").
-- **Autonomous morality** (from about 10): rules are social agreements that can be changed; **intentions** matter; punishment should fit the wrong (reciprocity).
-Between them is a transitional period. Peer interaction (between equals), more than adult authority, drives the shift.
+### Piaget: rules from above, rules between us
+Piaget asked children who were playing marbles where the rules came from.
+- [[Heteronomous morality = the young child's view that rules are fixed by authority and that damage counts more than intention]], about 4 to 7: rules come from grown-ups and can't be changed. The bigger the damage, the worse the act.
+- [[Autonomous morality = the older child's view that rules are agreements and that intention counts]], from about 10: rules are agreements. What you **wanted** counts.
+
+A small child also believes in [[immanent justice = the belief that a bad deed brings its punishment by itself]]: "I fell because I lied." What moves her on is mostly play with equals, not lectures.
 
 :::widget decide
 {
@@ -1078,39 +1289,42 @@ Between them is a transitional period. Peer interaction (between equals), more t
 }
 :::
 
-### Kohlberg: three levels, six stages
-Lawrence Kohlberg built on Piaget using dilemmas such as **Heinz** stealing a drug to save his dying wife. The **reasoning** given, not the answer, determines the stage.
+### Kohlberg asks why
+Lawrence Kohlberg told people a story. Heinz's wife is dying, and he cannot pay for the medicine. May he steal it? Yes or no did not interest him. Only the **reason** did.
 
 :::widget figure
 {"id": "kohlberg-ladder"}
 :::
-| Level | Stage | Basis of "right" |
+
+### Three levels, six stages
+Ask what the person looks at when deciding.
+
+{rows}
+| Level | Looks at | The two stages |
 |---|---|---|
-| **Preconventional** (most children under 9) | 1. Punishment and obedience | Avoid punishment |
-| | 2. Individualism and exchange | Serve your own interests; fair deals |
-| **Conventional** (most adolescents and adults) | 3. Good interpersonal relationships | Be a "good person" in others' eyes |
-| | 4. Maintaining the social order | Laws and duties keep society going |
-| **Postconventional** (a minority of adults) | 5. Social contract and individual rights | Laws should serve welfare and rights; they can be changed |
-| | 6. Universal ethical principles | Self-chosen principles of justice and human dignity |
+| [[Preconventional = judging right and wrong by what happens to oneself]] | Myself | 1. Will I be punished? 2. What do I get out of it? |
+| [[Conventional = judging right and wrong by what others and the law expect]] | My group | 3. Am I a good person in their eyes? 4. Do I keep law and order? |
+| [[Postconventional = judging right and wrong by principles that stand above the law]] | Principles | 5. Does the law serve people's rights? 6. What does justice itself demand? |
 
-Key claims and findings:
-- Stages are an **invariant sequence**: people move through them in order, without skipping, and rarely go backwards. Colby and colleagues' **20-year longitudinal study** (1983) of Kohlberg's original boys supported this.
-- Reasoning advances through **cognitive development** (formal operations help with stages 5 and 6) and **role-taking** opportunities, and through exposure to reasoning **one stage above** one's own (the "plus-one" effect, used in classroom moral discussion programmes and "just community" schools).
-- **Stage 6** was so rare that Kohlberg later dropped it from scoring.
+Most children under nine are at the first level. Most grown-ups are at the second. Few reach the third. Stage 6 was so rare that Kohlberg stopped scoring it.
 
+### Whose reason is it?
 :::widget sort
 {"prompt": "Heinz has stolen a drug to save his dying wife. Which of Kohlberg's levels does each reason come from?", "buckets": ["Preconventional", "Conventional", "Postconventional"], "items": [{"text": "'He shouldn't steal, because he'll be caught and sent to jail.'", "bucket": 0, "why": "Stage 1: avoiding punishment."}, {"text": "'He should steal it. If she lives, she can look after him.'", "bucket": 0, "why": "Stage 2: what is in his own interest, a fair exchange."}, {"text": "'A good husband would steal it. People would think he was heartless if he didn't.'", "bucket": 1, "why": "Stage 3: being good in others' eyes."}, {"text": "'He shouldn't. If everyone broke the law when they felt like it, society would collapse.'", "bucket": 1, "why": "Stage 4: maintaining the social order."}, {"text": "'He should. The right to life comes before property, and laws exist to protect people's welfare.'", "bucket": 2, "why": "Stage 5: laws serve rights and can be overridden."}, {"text": "'Any life has a value above any law, whatever others think.'", "bucket": 2, "why": "Stage 6: universal ethical principles."}]}
 :::
 
-### Criticisms
-- **Gilligan's ethic of care** (1982): Kohlberg's original sample was all male, and his scoring placed care-based reasoning (common in women's answers) at stage 3. She proposed a care orientation: **survival** (caring for self), **goodness as self-sacrifice** (caring for others), and the **morality of non-violence** (caring for self and others). Meta-analysis later found only **small** gender differences.
-- **Culture**: postconventional reasoning is rare outside urban, educated samples (Snarey). In **Bhubaneswar**, Shweder and colleagues found Indian children and adults treated many duties and purity rules as moral, not merely conventional, which Kohlberg's justice focus misses.
-- **Reasoning versus behaviour**: moral reasoning predicts behaviour only modestly; emotions and situation matter (recall the Good Samaritan study in **Social psychology**).
+### What the studies found
+Anne Colby and others followed Kohlberg's boys for 20 years. They moved up in order, skipped no stage and hardly ever went back. So the order held. People advance when they can think more abstractly, when they take on roles, and when they hear reasons **one stage above** their own.
 
-### Other approaches
-- **Elliot Turiel's domain theory**: by about age 3 or 4, children distinguish **moral** rules (about harm and fairness: hitting is wrong even if a teacher allows it) from **social conventions** (wearing a uniform: wrong only because the school says so) and **personal** matters.
-- **Nancy Eisenberg's prosocial reasoning**: children's reasons for helping move from **hedonistic** (what's in it for me) through **needs-oriented** and **approval-oriented** to **empathic** and **internalised** reasons.
-- **Martin Hoffman's empathy development**: from global empathy in infants (crying when another baby cries), through egocentric and then more accurate empathy, to empathy for another's general life condition. **Induction** (explaining to a child how their behaviour affected others) builds empathy and moral internalisation better than power assertion or love withdrawal.
+But a person at a high stage does not always **act** well. In a hurry even good people walk past someone who needs help, as [[helping and the bystander -> social/3.3]] shows.
+
+### What Kohlberg missed
+**Care.** All his first subjects were boys. Carol Gilligan said that thinking about **care** is as mature as thinking about justice. Her [[ethic of care = a way of judging right and wrong by relationships and by not hurting anyone]] has three levels. First I care for my own survival, then for others at my own cost (goodness as self-sacrifice), and then for others **and** myself (the morality of non-violence). Later studies found only **small** differences between men and women.
+
+**Culture.** In Bhubaneswar, Richard Shweder and his colleagues found that many duties and rules of purity count as truly **moral**, not as mere custom. Postconventional answers are rare outside cities and schools. That may say more about the questions than about the people.
+
+### Wrong, or only not done here?
+Elliot Turiel found that children of three or four can already tell two things apart. A [[moral rule = a rule about harm and fairness that holds even if a teacher allows the act]] holds everywhere. A [[social convention = a rule that holds only because a group has agreed on it]] holds only here. And some things are a **personal** matter, such as who my friend is.
 
 :::widget sort
 {
@@ -1127,8 +1341,22 @@ Key claims and findings:
 }
 :::
 
-:::clinician
-Kohlberg's stages and the Heinz dilemma appear in every developmental and personality exam; for depth, cite the Moral Judgment Interview and Rest's Defining Issues Test (which measures recognition and preference rather than production, so it yields earlier and more frequent 'principled' scores). Haidt's social intuitionist model and moral foundations (care, fairness, loyalty, authority, sanctity, liberty) are covered in the Theories of personality module. Clinically, moral development links to conduct problems (deficits in guilt and empathy, callous-unemotional traits), to OCD (scrupulosity and inflated responsibility), and to parenting guidance: induction-based discipline is associated with better moral internalisation than harsh or love-withdrawing discipline (Hoffman), and Grazyna Kochanska's research shows that a mutually responsive orientation between parent and child fosters committed compliance and conscience, moderated by temperament (fearful children respond to gentle discipline, fearless children to a warm, close relationship).
+### Feeling with others
+[[Empathy = feeling with another person and understanding what they feel]] grows in steps, as Martin Hoffman showed. A baby cries when another baby cries. A two-year-old brings a crying friend **her own** teddy. Later she thinks about what the **other** needs.
+
+Nancy Eisenberg listened to reasons for helping. They go from "What do I get?" to "He needs it", then "People will like me", and at last "I would not feel right otherwise."
+
+What helps most is [[induction = explaining to a child how their behaviour made someone else feel]]: "Look, she is crying because you pushed her. What could you do now?" It works better than hitting or withdrawing love.
+
+### In the clinic
+- **Serious behaviour problems**: does the child feel guilt? If not, the plan must build on warmth and reward more than on punishment.
+- **OCD**: some people feel far too much guilt, for a thought or a small doubt about sin. This is [[scrupulosity = a form of OCD with tormenting doubts about sin or guilt]].
+- **A small child** may believe that an illness or abuse is a punishment. Tell her clearly that it is not.
+
+[[Conduct problems in children -> child/2.6]] goes on from here.
+
+:::deeper Producing or recognising a reason
+Kohlberg let people **say** their reasons, which is hard. James Rest made a test in which people only **choose** among reasons. On it many more people look mature. So before you compare two studies, ask how they measured.
 :::
 
 :::recall
@@ -1146,38 +1374,52 @@ Q: A 5-year-old who falls off her bicycle says, "That happened because I told a 
 - Autonomous morality
 - Reciprocity
 - Moral relativism
-> The belief that punishment follows wrongdoing automatically.
+> Immanent justice is right: she thinks that the lie brought the fall by itself. Autonomous morality would look at intention. Reciprocity means that a punishment should fit the wrong. Moral relativism says that right and wrong depend on the group.
 :::
 
 ## 2.6 Language, emotional and social development [core][beginner]
+Between one and three a child gets words, a self and friends, almost at the same time. The three help each other. This part also tells you which delays need action.
 
-:::widget figure
-{"id": "language-areas"}
+### Language, step by step
+{rows}
+| Age, about | What you hear |
+|---|---|
+| **2 months** | [[Cooing = soft, vowel-like sounds of a young baby]]: "aaa", "ooo" |
+| **6 months** | [[Babbling = strings of syllables such as ba-ba-ba]]: "ba-ba-ba" |
+| **9 to 12 months** | Points at things, understands "bye-bye" |
+| **12 months** | First words. One word stands for a whole wish: "Milk!" |
+| **18 months** | A burst of new words |
+| **18 to 24 months** | Two words: "Papa go". This is [[telegraphic speech = short sentences with only the most important words, like a telegram]] |
+| **3 to 5 years** | Grammar, with clever mistakes |
+
+### Clever mistakes
+"I goed" is wrong, and it is a sign of progress. Nobody ever said it to her. She has found a **rule** and uses it too widely. This is [[overregularisation = using a grammar rule where it does not apply, as in goed]].
+
+- **Fast mapping**: she learns a word after hearing it once or twice.
+- [[Overextension = using a word for too many things]]: every animal on four legs is "dog".
+- [[Underextension = using a word for too few things]]: only our Moti is "dog".
+
+### How do children learn it?
+{rows}
+| Idea | In short | The problem |
+|---|---|---|
+| **Learning**, Skinner | They copy and are rewarded | Children say things that nobody said to them |
+| **Inborn**, Chomsky | We are born with a [[language acquisition device = Chomsky's idea of an inborn ability to learn the grammar of any language]] and a universal grammar | Hard to test |
+| **Together**, Bruner | Ready brain plus people who talk, play and point | Explains words better than grammar |
+| **Counting patterns** | Babies notice which sounds follow each other. At 8 months two minutes of listening are enough | How far does it reach? |
+
+Most people today think that all of these play a part. [[How children acquire language -> thinking-language/2.7]] weighs them up.
+
+:::widget link
+{"figure":"language-areas","title":"Where language sits in the brain","note":"In most people two areas on the left do most of the work. In a young child the right side can often take over after damage, much better than in an adult."}
 :::
 
-### Language milestones
-| Approximate age | Milestone |
-|---|---|
-| About 2 months | **Cooing** (vowel-like sounds) |
-| About 6 months | **Babbling** (consonant-vowel strings: "ba-ba-ba") |
-| About 9 to 12 months | **Gestures** (pointing), understanding of familiar words |
-| About 12 months | **First words** (holophrases: one word for a whole idea, "milk!") |
-| About 18 months | **Vocabulary spurt** (after about 50 words) |
-| About 18 to 24 months | **Two-word sentences**, **telegraphic speech** ("Daddy go") |
-| 3 to 5 years | Grammar develops fast; **overregularisation** ("I goed", "two mouses") shows the child is applying rules |
-Children also show **fast mapping** (learning a word's meaning after one or two exposures), **overextension** (calling all four-legged animals "dog") and **underextension** (only their own pet is a "dog").
-
-### Theories of language
-| Theory | Key idea | Evidence for | Against |
-|---|---|---|---|
-| **Learning (Skinner)** | Language is learnt by imitation and reinforcement | Children learn the language they hear | Parents rarely correct grammar; children say things they have never heard ("goed") |
-| **Nativist (Chomsky)** | A **language acquisition device (LAD)** and **universal grammar** are inborn | Universal milestones; fast learning; creativity; critical period evidence | The LAD is hard to define or test |
-| **Interactionist** (Bruner and others) | Biology plus social interaction; Bruner's **language acquisition support system (LASS)**: routines, child-directed speech, joint attention | Child-directed speech helps; joint attention predicts vocabulary | Doesn't fully explain grammar |
-| **Statistical learning** | Infants extract patterns from the speech they hear | Saffran, Aslin and Newport (1996): 8-month-olds detected word boundaries from syllable patterns after about 2 minutes of listening | Debated how far it explains grammar |
+### Babies hear more than you do
+Hindi has two "t" sounds, as in "tala" (lock) and in "tamatar" (tomato). Most English speakers cannot hear the difference. Babies can. Guess until when.
 
 :::widget guess
 {
-  "prompt": "Werker and Tees (1984) tested whether babies from English-speaking homes in Canada could tell apart two Hindi 't' sounds that English doesn't distinguish (dental and retroflex). At 6 to 8 months most could. By about what age (in months) had most lost this ability?",
+  "prompt": "Werker and Tees tested whether babies from English-speaking homes in Canada could tell apart two Hindi 't' sounds that English doesn't distinguish (dental and retroflex). At 6 to 8 months most could. By about what age (in months) had most lost this ability?",
   "min": 6,
   "max": 36,
   "unit": "months",
@@ -1187,18 +1429,24 @@ Children also show **fast mapping** (learning a word's meaning after one or two 
 }
 :::
 
-**Critical period for language**: Lenneberg argued language is easiest to learn before puberty. Evidence includes **Genie**, found in 1970 at 13 after extreme isolation, who learnt many words but never mastered grammar (though her case is confounded by trauma and possible disability), and Johnson and Newport's (1989) finding that immigrants who arrived in the United States after about age 7 showed lower grammar proficiency the older they arrived. It is better described as a **sensitive** period.
+This is [[perceptual narrowing = losing the ability to hear differences between sounds that one's own language does not use]]. The brain becomes good at what it needs.
 
-**Multilingual India**: most Indian children grow up hearing two or more languages. Bilingualism does not delay language overall, though vocabulary in each language may be smaller at first. The **National Education Policy 2020** recommends teaching in the home language or mother tongue at least until Class 5, wherever possible, because children learn concepts best in a language they understand. Claims of a large "bilingual advantage" in executive function have weakened in larger studies, but bilingualism's cultural and practical benefits are clear.
+### Is there an age limit?
+Genie was found at 13. She had been locked away almost without speech. She learned many words, and never full grammar. But she had also been badly abused and perhaps had other problems, so one case proves little. People who move to a new country learn its grammar better the younger they are. So early is easier, and later is possible: a **sensitive** period.
 
-### Emotional development
-- **Primary emotions** (joy, interest, distress, disgust, anger, fear, surprise, sadness) appear in the first months. The **social smile** (smiling at faces) appears at about 2 months.
-- **Stranger anxiety** appears around 8 to 9 months; **separation anxiety** peaks around 12 to 18 months.
-- **Social referencing**: from about 9 to 12 months, babies look at a caregiver's face to decide how to react to something uncertain.
+### Two or three languages at home
+Most Indian children grow up with more than one. That does **not** cause a speech delay. At first she may have fewer words in **each** language, so count the words of all languages together. Never advise a family to give up its mother tongue. India's education policy of 2020 also recommends the home language up to Class 5 where possible.
+
+:::safety Do not blame a delay on two languages, boys or "late family"
+No babbling or pointing by 12 months, no words by 16 to 18 months, no two-word phrases by 24 months, or **any** loss of words needs action now. First test the **hearing**. Then look at social contact and development. [[Milestones and red flags -> child/1.2]] and [[autism in plain words -> child/1.4]] tell you what comes next.
+:::
+
+### Reading faces
+The first **social smile** comes at about 2 months. Joy, anger, fear and sadness appear in the first year. From about 9 to 12 months something new begins. When a child is unsure, she looks at your face: is this dangerous? This is [[social referencing = looking at a trusted person's face to decide how to react]]. Predict what the babies did.
 
 :::widget decide
 {
-  "scene": "Sorce and colleagues (1985) placed 1-year-olds on a visual cliff with a moderate, uncertain drop. Their mother stood on the far side and, as instructed, made either a happy face or a fearful face.",
+  "scene": "Sorce and colleagues placed 1-year-olds on a visual cliff with a moderate, uncertain drop. Their mother stood on the far side and, as instructed, made either a happy face or a fearful face.",
   "ask": "Predict what happened.",
   "choices": [
     { "label": "Babies crossed or refused regardless of the mother's face", "verdict": "ok", "outcome": "The mother's face made a huge difference.", "why": "With an uncertain drop, babies looked to her for information." },
@@ -1208,27 +1456,39 @@ Children also show **fast mapping** (learning a word's meaning after one or two 
 }
 :::
 
-- **Self-recognition**: in the **rouge test**, a dab of red is put on a baby's nose; babies who touch their own nose (not the mirror) recognise themselves. Most do between 18 and 24 months.
-- **Self-conscious emotions** (embarrassment, pride, shame, guilt) follow self-recognition, around 18 to 24 months and beyond.
-- **Emotion regulation** develops from relying on caregivers (co-regulation) to self-regulation through childhood.
+So a mother who screams at every dog teaches fear without a word.
 
-### Social development
-**Parten's stages of play** (1932):
-| Type | What it looks like |
-|---|---|
-| **Unoccupied** | Watching anything interesting, not playing |
-| **Solitary** | Playing alone |
-| **Onlooker** | Watching others play, perhaps talking, but not joining |
-| **Parallel** | Playing beside others with similar toys, but not together |
-| **Associative** | Playing together, sharing, but without a common goal or roles |
-| **Cooperative** | Organised play with shared goals and roles (a game of house, cricket with teams) |
+### "That is me!"
+Put a red dot on a child's nose and hold up a mirror. If she touches **her own** nose, she knows herself. Most do by 18 to 24 months. Only then come feelings about oneself, such as pride, shame and embarrassment, the [[self-conscious emotions = feelings that need a sense of self, such as pride, shame and guilt]].
 
-**Parenting styles** (Diana Baumrind, with Maccoby and Martin's fourth style), based on two dimensions, **demandingness** (control, expectations) and **responsiveness** (warmth):
-| | High responsiveness | Low responsiveness |
+Calming down is learned too. First someone else does it for her: that is **co-regulation**. Slowly she can do it herself. A child who was never calmed cannot calm herself.
+
+### Six kinds of play
+Mildred Parten watched children at play.
+1. **Unoccupied**: looks about.
+2. **Solitary**: plays alone.
+3. **Onlooker**: watches others.
+4. [[Parallel play = playing beside others with similar toys but not with them]]: beside, not with.
+5. **Associative**: with others, but without a plan.
+6. [[Cooperative play = playing together with a shared goal and roles]]: "You be the shopkeeper."
+
+The later kinds grow with age. But older children also play alone, and this is no bad sign.
+
+### Four ways of being a parent
+Diana Baumrind asked two questions, and Eleanor Maccoby and John Martin added the fourth style. How much do you **demand**? How **warm** are you?
+
+{compare}
+| | Warm | Not warm |
 |---|---|---|
-| **High demandingness** | **Authoritative**: warm, clear rules, explains reasons, listens | **Authoritarian**: strict, "because I said so", little warmth |
-| **Low demandingness** | **Permissive (indulgent)**: warm, few rules | **Neglectful (uninvolved)**: little warmth or control |
-In many Western studies, authoritative parenting predicts the best outcomes and neglectful the worst.
+| **Many demands** | **Authoritative** | **Authoritarian** |
+| **Few demands** | **Permissive** | **Neglectful** |
+
+- [[Authoritative = warm, with clear rules that are explained]]: "Phone off at nine, because sleep matters. What do you think?"
+- [[Authoritarian = strict, with little warmth or explanation]]: "Because I said so."
+- **Permissive**: much love, few limits.
+- **Neglectful**: neither. This does the most harm.
+
+Do not mix up the first two. The words look alike, and the homes do not.
 
 :::widget sort
 {
@@ -1245,12 +1505,8 @@ In many Western studies, authoritative parenting predicts the best outcomes and 
 }
 :::
 
-:::trap Parenting styles across cultures
-Ruth Chao (1994) argued that Chinese parenting, often classed as authoritarian, reflects **training** (guan) combined with deep involvement and care, and does not have the same negative effects. Indian research similarly finds many parents high on control **and** high on warmth, and that strictness is harmful mainly when it comes with harshness or low warmth. Use Baumrind's styles, but check what control **means** to the family.
-:::
-
-:::clinician
-Social referencing figures from the 1985 study: 14 of 19 infants (74%) crossed to a joyful face; 0 of 17 crossed to a fearful face. This is the developmental basis for parental modelling of anxiety, targeted in family-based CBT for child anxiety. Joint attention deficits (not following a point or gaze, not pointing to share interest by about 12 to 14 months) are early signs examined in autism screening (for example, the M-CHAT-R/F, the Indian Scale for Assessment of Autism, and the INCLEN diagnostic tool developed for Indian settings). Language delay assessment in India must account for multilingual exposure: count total words across languages and assess in the home language. Parenting style research in India (for example, work by Sriram, Saraswathi and others) emphasises interdependence, respect for elders and shared decision-making; harsh physical punishment remains common and is associated with conduct and emotional problems, and positive parenting programmes have trial support in Indian settings.
+:::trap Strict does not always mean cold
+Ruth Chao described Chinese parents who are strict **because** they care, and whose children feel this. In many Indian families too, much control comes with much warmth. So ask the child what the rule **means** to her. Hitting and shaming do harm in every culture.
 :::
 
 :::recall
@@ -1268,11 +1524,18 @@ Q: Two 3-year-olds sit side by side, each building a tower with blocks, without 
 - *Parallel play
 - Cooperative play
 - Onlooker behaviour
-> Playing beside, not with, each other.
+> Parallel play is right: side by side, each on her own. In associative play they would talk and share. In cooperative play they would build one tower with roles. In onlooker behaviour one would only watch.
+
+Q: A mother asks whether speaking Tamil and Hindi at home causes her daughter's delay. The girl is two and has only four words. What do you say?
+- *Keep both languages, and let us test her hearing now
+- Speak only Hindi, and come back in about six months
+- Speak only English, since she will need it for school
+- Do nothing, because children with two languages are late
+> Keep both languages and test her hearing now, since four words at two is a delay that needs a check. Speaking only Hindi takes a language from her and loses time. Speaking only English does not treat a delay. Two languages do not explain so few words, so doing nothing is wrong.
 :::
 
 ## 2.7 Level check · Beginner [core][beginner]
-Score 80% or more to open the Advanced level.
+Score 80 percent or more to open the Advanced level.
 
 :::mcq
 Q: A toddler calls a horse "doggie", then learns horses are different. Learning the difference is:
@@ -1280,104 +1543,104 @@ Q: A toddler calls a horse "doggie", then learns horses are different. Learning 
 - Equilibration
 - *Accommodation
 - Centration
-> Changing an existing scheme to fit new experience.
+> Accommodation is right: she changes her idea to fit something new. Assimilation was calling the horse a doggie. Equilibration is the drive that keeps the two in balance. Centration is looking at one feature only.
 
 Q: A preoperational child chooses her own view when asked what a doll sees from the other side of a model. This shows:
 - Animism
 - Conservation
 - Seriation
 - *Egocentrism
-> Piaget's three mountains task.
+> Egocentrism is right: she can't take the doll's view. Animism is thinking that things are alive. Conservation is about amounts. Seriation is about order.
 
 Q: Mastering conservation of number before conservation of weight is an example of:
 - Vertical décalage
 - *Horizontal décalage
 - Object permanence
 - Hypothetico-deductive reasoning
-> Different conservations at different ages.
+> Horizontal décalage is right: the same idea at different ages for different things. Vertical décalage is the same idea again at a higher stage. Object permanence is about hidden things. Hypothetico-deductive reasoning comes in adolescence.
 
 Q: Systematically testing one variable at a time in the pendulum problem shows:
 - *Formal operations
 - Concrete operations
 - Preoperational thought
 - Sensorimotor intelligence
-> Hypothetico-deductive reasoning.
+> Formal operations are right, since only one thing is changed at a time. In concrete operations a child tries things without a full plan. Preoperational thought and sensorimotor intelligence come long before.
 
 Q: The term "scaffolding" was introduced by:
 - Lev Vygotsky
 - Jean Piaget
 - Robert Siegler's group
 - *Wood, Bruner and Ross
-> 1976, building on Vygotsky's ideas.
+> Wood, Bruner and Ross used the word first. Lev Vygotsky gave the idea behind it, the ZPD, but not this word. Jean Piaget and Robert Siegler's group worked on other questions.
 
 Q: A child uses several strategies for adding numbers, with better ones slowly becoming more common. This is described by:
 - Piaget's equilibration
 - Vygotsky's ZPD
 - *Siegler's overlapping waves
 - Case's central conceptual structures
-> Strategies compete and shift gradually.
+> Siegler's overlapping waves are right: many ways at once, and the better ones win slowly. Piaget's equilibration is about balance. Vygotsky's ZPD is about help. Case's structures explain stages by working memory.
 
 Q: The virtue Erikson linked with generativity versus stagnation is:
 - *Care
 - Wisdom
 - Love
 - Fidelity
-> Generativity gives care.
+> Care is right. Wisdom belongs to old age, love to young adulthood, and fidelity to adolescence.
 
 Q: A young woman who has explored several careers but not yet chosen one is in Marcia's status of:
 - Achievement
 - Foreclosure
 - *Moratorium
 - Diffusion
-> Exploring without commitment.
+> Moratorium is right: she explores and has not chosen. Achievement would need a choice. Foreclosure is a choice without exploring. Diffusion is neither.
 
 Q: Harlow's monkeys ran to the cloth mother when frightened. This supports the role of:
 - Feeding
 - *Contact comfort
 - Imprinting in birds
 - Monotropy
-> Comfort, not food, underlies attachment.
+> Contact comfort is right: they ran to the soft mother, who gave no milk. Feeding would have sent them to the wire one. Imprinting happens in birds. Monotropy is Bowlby's idea of one main bond.
 
 Q: Main and Solomon added which attachment pattern?
 - Secure
 - Avoidant
 - Resistant (ambivalent)
 - *Disorganised
-> The fourth category, linked to frightening or frightened care.
+> Disorganised is right, the fourth pattern. Secure, avoidant and resistant were Ainsworth's own three.
 
 Q: Thomas and Chess's slow-to-warm-up children are best described as:
 - *Withdrawing at first, then adapting
 - Irregular, intense and negative in mood
 - Positive and highly adaptable
 - Unclassifiable mixtures
-> Low activity, mild negativity, slow adaptation.
+> They withdraw at first, then adapt. Irregular, intense and negative describes the difficult type. Positive and highly adaptable describes the easy type. Mixtures that fit no type were about 35 percent.
 
 Q: In Kohlberg's theory, reasoning based on what will make others see you as a good person is stage:
 - 2
 - *3
 - 4
 - 5
-> The good interpersonal relationships orientation.
+> Stage 3 is right: being good in the eyes of others. Stage 2 asks what I get. Stage 4 looks at law and order. Stage 5 looks at rights.
 
 Q: Children judging "hitting is wrong even if the teacher allows it" but "uniform rules depend on the school" shows:
 - Kohlberg's stage 4
 - *Turiel's domain theory
 - Gilligan's ethic of care
 - Piaget's idea of immanent justice
-> Domain theory: moral versus conventional.
+> Turiel's domain theory is right: harm is wrong everywhere, uniforms only here. Kohlberg's stage 4 is about law and order. Gilligan's ethic of care is about relationships. Immanent justice is punishment that comes by itself.
 
 Q: A 2-year-old says "I goed to the park." This is:
 - Overextension
 - Underextension
 - *Overregularisation
 - Telegraphic speech
-> Applying the past tense rule too widely.
+> Overregularisation is right: a rule used too widely. Overextension and underextension are about the meaning of single words. Telegraphic speech leaves out small words.
 
 Q: Infants looking to a parent's face before approaching an unfamiliar toy are showing:
 - Stranger anxiety
 - Self-recognition
 - Parallel play with others
 - *Social referencing
-> Using another's emotional signals to guide behaviour.
+> Social referencing is right: the face tells them whether it is safe. Stranger anxiety is fear of unknown people. Self-recognition is about the mirror. Parallel play is playing side by side.
 :::
 `;

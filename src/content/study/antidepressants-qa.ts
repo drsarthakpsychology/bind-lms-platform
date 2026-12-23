@@ -5,580 +5,701 @@ export const qaBank = String.raw`
 
 :::qa What exactly is a neurotransmitter, and why do medicines for the mind act on them? [starting]
 ### Short answer
-A neurotransmitter is a chemical a neuron releases to pass its signal across the synapse to the next cell. Thought, mood and behaviour depend on billions of these hand-offs, so a medicine that changes how much messenger is released, how long it stays, or how the receiving lock responds can change how a whole circuit behaves.
-### Step by step
-1. The electrical signal inside a neuron cannot jump the gap between cells.
-2. At the nerve ending it is turned into a chemical signal: vesicles release the messenger.
-3. The messenger binds receptors on the next cell and changes its activity.
-4. The signal is ended by reuptake pumps and enzymes.
-5. Each of these four steps (making, releasing, binding, clearing) is a place a medicine can act.
-### Why this matters
-Antidepressants act mostly at step 4 (blocking pumps or enzymes). Antipsychotics act mostly at step 3 (blocking receptors). Knowing the step tells you what to expect.
+It is a chemical that one nerve cell releases to pass its message to the next. Thought, mood and behaviour depend on billions of these messages. A medicine that changes the messenger can change how a whole circuit works.
+
+### Four places where a medicine can act
+1. **Making and storing** the messenger in tiny bags.
+2. **Releasing** it into the gap when an electrical signal arrives.
+3. **Receiving** it at the receptors of the next cell.
+4. **Clearing** it away, by a recycling pump or an enzyme.
+
+### Which medicine acts where
+Antidepressants mostly act on clearing: they block pumps or an enzyme. Antipsychotics mostly act on receiving: they block receptors. If you know the place, you can guess the effects.
 :::
 
 :::qa Why does an antidepressant that targets the brain cause stomach upset? [starting]
 ### Short answer
-Serotonin is not only a brain messenger. Most of the body's serotonin is in the gut, where it controls movement and the feeling of sickness. An SSRI blocks serotonin pumps everywhere, so the gut and the vomiting centre in the brainstem get extra serotonin too.
-### The details
-- The receptor involved is **5-HT3**, found on gut nerves and in the brainstem's vomiting centre.
-- Nausea comes in the first days, because receptors are stimulated before they adapt.
-- Most people adapt: the receptors become less sensitive and the nausea fades.
-### Practical tips the prescriber may suggest
+Because serotonin works in the gut too. Most of the body's serotonin is there, where it moves food along. An SSRI blocks serotonin pumps everywhere, so the gut feels the extra serotonin as well.
+
+### Why it comes early and then fades
+The receptor behind it is **5-HT3**, on the nerves of the gut and in the part of the brainstem that controls vomiting. It is stimulated from the first day. Over the next days it becomes less sensitive, and in most people the nausea fades.
+
+### What the prescriber may suggest
 | Tip | Why it helps |
 |---|---|
-| Take it after food | Slower absorption, gentler peak |
-| Start at a lower dose | Smaller first rise in serotonin |
-| Give it a little time | Receptor tolerance develops |
+| Take it after food | The level rises more gently |
+| Start with a lower dose | The first rise in serotonin is smaller |
+| Give it a little time | The receptors adapt |
 :::
 
 :::qa What is the difference between an agonist, a partial agonist, an antagonist and an inverse agonist? [starting]
 ### Short answer
-They differ in what they do once they sit in the receptor. A full agonist switches it fully on, a partial agonist switches it partly on, an antagonist switches nothing on and blocks others, and an inverse agonist pushes the receptor below its resting activity.
-| Type | Signal compared with resting | Example |
+All four sit in the receptor. They differ in what happens next: fully on, partly on, nothing, or below the resting level.
+
+| Type | Signal, compared with rest | Example |
 |---|---|---|
-| Full agonist | Maximum | Serotonin at its own receptors |
-| Partial agonist | Middle | Buspirone at 5-HT1A; aripiprazole at D2 |
-| Antagonist | Unchanged from resting, but blocks the messenger | Mirtazapine at alpha-2 |
-| Inverse agonist | Below resting | Pimavanserin at 5-HT2A |
-### A useful picture
-A partial agonist behaves like a dimmer: if the room is dark it brightens it; if the room is blazing it dims it. That is why the same partial agonist can calm overactivity and lift underactivity.
+| Full agonist | As high as it goes | Serotonin at its own receptors |
+| Partial agonist | In the middle | Buspirone at 5-HT1A, aripiprazole at D2 |
+| Antagonist | No change, but the real messenger is kept out | Mirtazapine at alpha-2 |
+| Inverse agonist | Below rest | Pimavanserin at 5-HT2A |
+
+### Why a partial agonist can calm and lift
+Think of a dimmer set to half. In a dark room it gives light. In a blazing room it takes light away. So the same medicine can raise a weak signal and hold down a strong one.
 :::
 
 :::qa What does "reuptake" mean, and how does blocking it raise a messenger? [starting]
 ### Short answer
-Reuptake is the recycling of a released messenger back into the neuron that sent it, through a pump in its membrane. Block the pump and the messenger stays longer in the gap, so it acts on receptors for longer and more often.
+Reuptake is recycling. A pump takes the released messenger back into the cell that sent it. Block the pump, and the messenger stays in the gap for longer and reaches receptors more often.
+
 ### Step by step
-1. Serotonin is released into the synapse.
-2. Normally the serotonin transporter (SERT) pulls most of it back within milliseconds.
-3. An SSRI binds SERT and jams it.
-4. Serotonin lingers and builds up, first around the cell bodies and later at nerve endings.
+1. Serotonin is released into the gap.
+2. Normally the pump, called SERT, takes most of it back at once.
+3. An SSRI sits on SERT and jams it.
+4. Serotonin builds up, first around the cell bodies and later at the nerve endings.
+
 ### A common mistake
-Blocking reuptake does not make the neuron produce more serotonin. It changes where serotonin is and how long it stays. Production and release are later adjusted by the brain itself.
+Blocking reuptake does not make the cell produce more serotonin. It changes where serotonin is and how long it stays there.
 :::
 
 :::qa If the serotonin pump is blocked in hours, why does mood take much longer to improve? [starting]
 ### Short answer
-The pump block is only the first domino. The brain must then adapt: brake receptors switch off, genes are switched on, and new connections grow. Those changes take time, and they, not the first rise in serotonin, seem to lift mood.
-### The three slow steps
-- **The brake wears off.** 5-HT1A autoreceptors on serotonin neurons first slow their firing; with time they desensitise.
-- **Growth.** Brain growth factors (BDNF) rise and new synapses form, especially in the hippocampus and prefrontal cortex.
-- **New learning.** Within days the person starts noticing kinder faces and positive events. As the world feels different, mood follows.
-### Why students should know this
-It helps you explain to a worried family why stopping after a week is a mistake, and why side effects come first.
+The blocked pump is only the first domino. After that the brain itself must change, and that takes time. These slow changes, and not the first rise in serotonin, seem to lift mood.
+
+### Three slow changes
+- **The brake wears off.** Brake receptors on serotonin cells (5-HT1A autoreceptors) first slow the cells down. With time they answer less.
+- **New connections grow.** Growth proteins such as BDNF rise, above all in the memory area and the front of the brain.
+- **The world looks different.** Within days the person begins to notice kinder faces and good moments. Mood follows.
+
+### Why this helps you
+You can tell a worried family why week one is too early to give up, and why the side effects came first.
 :::
 
 :::qa Are antidepressants addictive? [starting]
 ### Short answer
-Not in the sense of addiction: they do not cause craving, a high, loss of control or the need for ever bigger doses. But the brain does get used to them, so stopping suddenly can cause discontinuation symptoms.
-| Feature | Addiction (for example alcohol) | Antidepressants |
+No, not in the way alcohol is. There is no craving, no high and no need for bigger and bigger doses. But the brain does get used to them, so a sudden stop can cause discontinuation symptoms.
+
+{compare}
+| Question | Alcohol addiction | Antidepressants |
 |---|---|---|
-| Craving | Yes | No |
-| Seeking a high | Yes | No |
-| Needing more for the same effect | Yes | No |
-| Symptoms on sudden stopping | Yes | Yes, in many people |
-| Harmful use despite harm | Yes | No |
+| Craving? | Yes | No |
+| Taken for a high? | Yes | No |
+| Needs more for the same effect? | Yes | No |
+| Carries on despite harm? | Yes | No |
+| Symptoms on a sudden stop? | Yes | Yes, in many people |
+
 ### What to tell people
-They are not habit-forming, but they should be reduced slowly with the doctor, not stopped overnight. Some people do have long and unpleasant withdrawal, so this deserves honesty, not dismissal.
+"They are not habit-forming, but do not stop overnight. Reduce them slowly with your doctor." Some people have a long and unpleasant time when they stop. Say so honestly, because being disbelieved hurts more.
 :::
 
 :::qa What is half-life, and what three practical things does it tell us? [starting]
 ### Short answer
-Half-life is the time for the level of a medicine in the blood to fall by half. It tells us how often to dose, how long until the level settles (steady state), and how long it takes to leave the body.
-### Worked example
-A medicine with a half-life of 1 day: after 1 day, half is left; after 2 days, a quarter; after 5 days, about 3%.
-| Question | Rule of thumb |
+It is the time in which the level of a medicine in the blood falls by half. It tells us how often to take it, when the level becomes steady, and how long it takes to leave.
+
+### An example
+A medicine has a half-life of one day. After one day, half is left. After two days, a quarter. After five days, about 3%.
+
+| Question | Rule |
 |---|---|
-| How often to dose? | Short half-life often needs twice a day |
+| How often is it taken? | A short half-life may need two doses a day |
 | When is the level steady? | After about 4 to 5 half-lives |
-| When has it washed out? | After about 4 to 5 half-lives |
-### A real comparison
-Venlafaxine has a short half-life, so a missed dose is felt within a day. Fluoxetine's long-lived metabolite means a missed dose is barely noticed, and stopping it hardly ever causes withdrawal.
+| When has it nearly gone? | After about 4 to 5 half-lives |
+
+### Two real medicines
+Venlafaxine leaves fast, so a missed dose is felt within a day. Fluoxetine and what the liver makes from it stay for weeks. So a missed dose is hardly noticed, and stopping rarely causes trouble.
 :::
 
 :::qa What do the liver's CYP enzymes do, and why do they matter for antidepressants? [starting]
 ### Short answer
-CYP (cytochrome P450) enzymes in the liver chemically change medicines so the body can remove them. If another medicine slows (inhibits) or speeds up (induces) one of these enzymes, the antidepressant level can rise or fall unexpectedly.
-### The main ones to know
-| Enzyme | Antidepressants it clears | A common blocker | A common speeder |
+They change medicines so that the body can remove them. If a second medicine slows one of these enzymes, the antidepressant builds up. If it speeds the enzyme up, the antidepressant may stop working.
+
+### The four to know
+{rows}
+| Enzyme | Antidepressants it clears | Slowed by | Speeded up by |
 |---|---|---|---|
-| CYP2D6 | Paroxetine, fluoxetine, vortioxetine, tricyclics | Fluoxetine, paroxetine, bupropion | Hardly any |
-| CYP2C19 | Citalopram, escitalopram, sertraline (partly) | Omeprazole, fluvoxamine | Rifampicin |
-| CYP1A2 | Duloxetine, agomelatine | Fluvoxamine, ciprofloxacin | Smoking tobacco |
-| CYP3A4 | Many medicines (part of sertraline, mirtazapine, trazodone) | Clarithromycin, ketoconazole | Carbamazepine |
-### Why it is everyday knowledge
-In Indian clinics many patients take several medicines from several doctors. Asking "What else do you take?" is a safety step, not a formality.
+| CYP2D6 | Paroxetine, fluoxetine, vortioxetine, tricyclics | Fluoxetine, paroxetine, bupropion | Hardly anything |
+| CYP2C19 | Citalopram, escitalopram, partly sertraline | Omeprazole, fluvoxamine | Rifampicin |
+| CYP1A2 | Duloxetine, agomelatine | Fluvoxamine, ciprofloxacin | Tobacco smoke |
+| CYP3A4 | Part of sertraline, mirtazapine and trazodone | Clarithromycin, ketoconazole | Carbamazepine |
+
+### In everyday work
+Many people in India take medicines from several doctors and from the chemist. "What else do you take?" is a safety question, not a formality.
 :::
 
 :::qa Why is it dangerous to stop an antidepressant suddenly as soon as one feels better? [starting]
 ### Short answer
-Two dangers: discontinuation symptoms within days, and relapse of depression over the following months. Feeling better is the sign the treatment is working, not a sign it is no longer needed.
-### The two dangers compared
-| | Discontinuation | Relapse |
+There are two dangers: discontinuation symptoms within days, and a return of the depression over the next months. Feeling better shows that the treatment is working. It does not show that it is no longer needed.
+
+{compare}
+| Feature | Discontinuation | Relapse |
 |---|---|---|
 | When | Within a few days | Usually weeks to months later |
-| What | Dizziness, "electric shocks", nausea, flu-like feelings, irritability | Low mood, loss of interest, sleep and appetite change |
-| Settles if | The medicine is restarted | Treatment is resumed and given time |
+| What | Dizziness, electric feelings, nausea, flu-like feelings | Low mood, no interest, changed sleep and appetite |
+| Gets better | Soon after the medicine is taken again | When treatment is given time |
+
 ### What helps
-Continuing for months after recovery, then reducing slowly with the doctor, lowers both risks. Many people with several past episodes are advised to continue much longer.
+Go on for months after recovery, then reduce slowly with the doctor. A person who has had several episodes is often advised to continue for much longer.
 :::
 
 :::qa Name the main antidepressant classes in plain words, with one example each. [starting]
 ### Short answer
-Most antidepressants either block a recycling pump, block an enzyme, or act directly on receptors.
-| Class | What it does in plain words | Example |
+Most antidepressants block a recycling pump, stop an enzyme, or act directly on receptors.
+
+### Those that block a pump
+| Class | In plain words | Example |
 |---|---|---|
 | SSRI | Blocks the serotonin pump | Sertraline |
-| SNRI | Blocks serotonin and noradrenaline pumps | Venlafaxine |
-| NDRI | Blocks noradrenaline and dopamine pumps | Bupropion |
-| Tricyclic | Blocks two pumps and many other receptors | Amitriptyline |
-| MAOI | Stops the enzyme that destroys monoamines | Moclobemide |
+| SNRI | Blocks the serotonin and noradrenaline pumps | Venlafaxine |
+| NDRI | Blocks the noradrenaline and dopamine pumps | Bupropion |
+| Tricyclic | Blocks two pumps and many receptors | Amitriptyline |
+
+### Those that act in another way
+| Class | In plain words | Example |
+|---|---|---|
+| MAOI | Stops the enzyme that destroys the messengers | Moclobemide |
 | Alpha-2 blocker | Takes the brake off release | Mirtazapine |
-| Melatonin-acting | Resets the body clock and blocks 5-HT2C | Agomelatine |
+| Melatonin-acting | Acts on the body clock and blocks 5-HT2C | Agomelatine |
 | Glutamate-acting | Blocks NMDA receptors | Esketamine |
-| Neurosteroid | Strengthens GABA-A calming receptors | Zuranolone |
+| Neurosteroid | Strengthens the calming GABA-A receptors | Zuranolone |
 :::
 
 :::qa Why are antidepressants used for conditions other than depression? [starting]
 ### Short answer
-Because serotonin and noradrenaline circuits control many things besides mood: fear, worry, repetitive thoughts, pain signals and sleep. A medicine that changes these circuits can help conditions that share them.
-### Examples and the circuit involved
-- **Panic and generalised anxiety:** serotonin calms the amygdala's alarm over time.
-- **OCD:** higher serotonin activity in frontal and basal ganglia loops, needing higher doses and longer.
-- **Nerve pain:** noradrenaline and serotonin strengthen the spinal cord's own pain brake (duloxetine, low-dose amitriptyline).
-- **Bulimia:** fluoxetine reduces binge urges.
-- **Stopping smoking:** bupropion reduces craving through dopamine and noradrenaline.
+Serotonin and noradrenaline do much more than carry mood. They also shape fear, worry, repeated thoughts, pain and sleep. A medicine that changes them can help wherever these are the problem.
+
+### Examples
+- **Panic and constant worry**: over weeks, serotonin calms the alarm centre, the amygdala.
+- **OCD**: the loops between the front of the brain and its deep centres quieten, but higher doses and more time are needed.
+- **Nerve pain**: both messengers strengthen the body's own pain brake in the spinal cord. Duloxetine and low-dose amitriptyline are used.
+- **Bulimia**: fluoxetine weakens the urge to binge.
+- **Smoking**: bupropion eases craving.
+
 ### The lesson
-The name "antidepressant" describes the first use found, not the limit of what the medicine does.
+The name tells you the first use that was found, not the only one.
 :::
 
 :::qa What should a psychology student do if a client says they want to stop their antidepressant? [starting]
 ### Short answer
-Listen, take it seriously, give accurate general information, and encourage the client to speak to the prescriber before changing anything. Never advise stopping, starting or changing a dose yourself.
+Listen, take it seriously, give correct general information, and help the client speak to the prescriber before anything changes. Never tell someone to stop, start or change a dose.
+
 ### Step by step
-1. **Ask why.** Side effects? Feeling better? Stigma? Cost? Family pressure? Each needs a different response.
-2. **Validate.** Side effects such as sexual problems or weight gain are real and often unspoken.
-3. **Inform, generally.** Stopping suddenly can cause unpleasant symptoms and relapse; there are often other options.
-4. **Refer back.** Help them prepare what to say to their doctor.
-5. **Record and, if risk rises, act.** If you notice worsening mood or suicidal thoughts, follow your safety plan.
-### Why it matters
-Clients often tell their therapist things they hide from their doctor. You can be the bridge that keeps treatment safe.
+1. **Ask why.** Side effects, feeling better, cost, shame, or family pressure? Each needs a different answer.
+2. **Believe them.** Sexual problems and weight gain are real, and people seldom speak of them.
+3. **Explain.** A sudden stop can cause unpleasant symptoms and relapse. Other options usually exist.
+4. **Lead back to the doctor.** Write down together what to say at the visit.
+5. **Check safety.** If mood is worse, ask directly about suicidal thoughts. If there are any, tell your supervisor and the prescriber the same day.
+
+### Why your part matters
+People often tell a therapist what they hide from the doctor. You can be the bridge.
 :::
 
 :::qa How do serotonin and noradrenaline differ in what they do for mood? [starting]
 ### Short answer
-Roughly, serotonin is linked with worry, rumination, irritability and calm, while noradrenaline is linked with energy, alertness, attention and pain control. Both overlap, and dopamine adds drive and pleasure.
-| Symptom cluster | Messenger most involved | Medicines that lean that way |
+Roughly, serotonin goes with calm, worry and repeated thoughts. Noradrenaline goes with energy, attention and pain control. They overlap a great deal, and dopamine adds drive and joy.
+
+| Complaint | Messenger most involved | Medicines that lean that way |
 |---|---|---|
-| Anxiety, guilt, irritability, obsessions | Serotonin | SSRIs |
-| Fatigue, poor concentration, slowed thinking, pain | Noradrenaline | SNRIs, bupropion |
-| Loss of pleasure, low drive | Dopamine | Bupropion |
-### A note of caution
-This is a teaching map, not a law. Real patients do not split this neatly, and trials do not show that matching symptoms to messengers reliably predicts which medicine works.
+| Worry, guilt, irritability, obsessions | Serotonin | SSRIs |
+| Tiredness, poor focus, pain | Noradrenaline | SNRIs, bupropion |
+| No joy, no drive | Dopamine | Bupropion |
+
+### Do not take the map for the land
+This is a map for learning. Real people do not divide so neatly. Trials have not shown that matching complaints to messengers reliably finds the right medicine.
 :::
 
 :::qa Why might a well person given an antidepressant not feel "happier"? [starting]
 ### Short answer
-Antidepressants correct a disturbed system; they do not add pleasure to a healthy one. In healthy volunteers they mostly change how emotional information is processed, with small or no change in how happy people feel.
+Because these medicines do not add joy. They help a disturbed system to recover. In a well person there is nothing to repair.
+
 ### What studies of healthy volunteers show
-- A small shift towards noticing positive faces and words after a short course.
-- No euphoria and no liking of the medicine.
-- Sometimes a mild flattening of both good and bad feelings.
+- After a few days, they notice friendly faces and kind words a little more.
+- There is no high, and no wish for more.
+- Some feel slightly flat, for good and bad feelings alike.
+
 ### Why it matters
-It answers the stigma that antidepressants are "happy pills" and supports the idea that they help by changing emotional learning over time.
+It is a good answer to "happy pills". The medicine seems to change how we take in emotional news, and mood follows slowly.
 :::
 
 :::qa What questions should anyone starting an antidepressant ask their doctor? [starting]
 ### Short answer
-What is it for, how long until it helps, which side effects to expect, what to do if they happen, how long to continue, and how to stop safely.
-### A simple checklist
-1. What is the name, and is this a brand or the medicine itself?
-2. When should I take it, and with food or not?
-3. What side effects are common at first, and which mean I should call you the same day?
-4. Can I take it with my other medicines, painkillers or cough syrups?
-5. Is it safe with alcohol, in pregnancy or while breastfeeding?
-6. How long until I notice change, and when will we review?
+What is it for? How soon will it help? What may go wrong, and what should I do then? How long will I take it, and how will I stop?
+
+### A list to take along
+1. What is the name of the medicine, and what is only the brand?
+2. When do I take it, and with food or without?
+3. Which side effects are common, and which mean "call the same day"?
+4. Can I take it with my other medicines, painkillers and cough syrups?
+5. What about alcohol, pregnancy and breastfeeding?
+6. When do we meet again?
 7. How long will I need it, and how will we stop it?
+
 ### Why it matters
-People who understand their medicine take it more reliably and stop it less often by mistake.
+People who understand their medicine take it more regularly, and fewer stop it by mistake.
 :::
 
 ## 4.5 Q&A bank · Beginner [core][beginner]
 
 :::qa Compare SSRIs and tricyclics on mechanism, side effects and safety. [beginner]
 ### Short answer
-Both block serotonin (and, for tricyclics, noradrenaline) reuptake, and both treat depression about equally well. Tricyclics also block muscarinic, H1, alpha-1 receptors and cardiac sodium channels, giving more side effects and making overdose dangerous. SSRIs are therefore first-line.
+Both block the serotonin pump, and tricyclics also block the noradrenaline pump. Both treat depression about equally well. Tricyclics block several receptors and heart channels as well, so they have more side effects and are much more dangerous if too much is taken. That is why SSRIs come first.
+
+{compare}
 | Feature | SSRIs | Tricyclics |
 |---|---|---|
-| Main action | SERT block | SERT and NET block |
-| Extra receptor blocks | Few | M1, H1, alpha-1, sodium channels |
-| Common side effects | Nausea, sexual dysfunction, sweating | Dry mouth, constipation, sedation, weight gain, dizziness |
-| Overdose | Rarely fatal alone | Often fatal: wide QRS, seizures |
-| Older adults | Usable (watch sodium) | Avoid where possible |
-| Special uses | Anxiety, OCD, PTSD, bulimia | Pain, migraine prevention (low doses), clomipramine for OCD |
-### Exam tip
-Always link each side effect to a receptor; it shows understanding rather than memory.
+| Extra blocks | Few | M1, H1, alpha-1, sodium channels |
+| Common side effects | Nausea, sexual problems, sweating | Dry mouth, constipation, sleepiness, weight gain, dizziness |
+| Too high a level | Safer, but hospital is still needed | Wide QRS and seizures: life-threatening |
+| Older adults | Usable, check sodium | Avoid where possible |
+| Special uses | Anxiety, OCD, PTSD, bulimia | Pain, migraine prevention, clomipramine in OCD |
+
+### In an exam answer
+Join each side effect to its receptor. It shows that you understand it.
 :::
 
 :::qa How would you recognise and manage serotonin syndrome? [beginner]
 ### Short answer
-Suspect it when a person on a serotonergic medicine develops agitation, sweating, fever, diarrhoea and, crucially, clonus and brisk reflexes within hours of a new drug or dose rise. Stop all serotonergic drugs, give supportive care and benzodiazepines, and consider cyproheptadine.
-### Recognise
-- Mental: agitation, restlessness, confusion.
-- Autonomic: sweating, fever, fast pulse, high blood pressure, large pupils, diarrhoea.
-- Neuromuscular: inducible or spontaneous clonus, ocular clonus, hyperreflexia, tremor, leg rigidity.
-### Manage
-1. Stop every serotonergic medicine (look for tramadol, linezolid, triptans, cough syrups with dextromethorphan).
-2. Fluids, cooling, oxygen, cardiac monitoring.
-3. Benzodiazepines for agitation and muscle overactivity.
-4. Cyproheptadine (a 5-HT2A blocker) by mouth or tube in moderate cases.
-5. Severe hyperthermia: intensive care, sedation, paralysis and ventilation. Do not use physical restraint.
-6. Restart only after review, avoid the culprit combination, and record it clearly.
+Think of it when someone on a serotonin medicine becomes agitated, sweaty and feverish within hours of a **new** medicine or a higher dose. Clonus and brisk reflexes are the key signs. Stop all serotonin medicines, treat in hospital, give benzodiazepines, and consider cyproheptadine.
+
+### Recognise it
+- **Mind**: agitation, restlessness, confusion.
+- **Body**: sweating, fever, fast pulse, high blood pressure, wide pupils, loose stools.
+- **Muscles**: clonus at the ankle or in the eyes, brisk reflexes, tremor, stiff legs.
+
+### Manage it
+1. Stop every serotonin medicine. Look for tramadol, linezolid, triptans and cough syrup with dextromethorphan.
+2. Fluids, cooling, oxygen, heart monitoring.
+3. A benzodiazepine for agitation and muscle activity.
+4. Cyproheptadine in moderate cases. It blocks 5-HT2A.
+5. Very high temperature: intensive care, sedation, muscle paralysis and a ventilator. Do not tie the person down.
+6. Record the mixture clearly, so that it never happens again.
 :::
 
 :::qa How do you tell discontinuation symptoms from relapse and from serotonin syndrome? [beginner]
 ### Short answer
-Timing, type of symptom and response to reinstating the drug separate them.
+Ask what changed, when it changed, and what the person felt first.
+
+{compare}
 | Feature | Discontinuation | Relapse | Serotonin syndrome |
 |---|---|---|---|
-| Trigger | Dose stopped or reduced | Stopping, or the illness returning | Drug added or increased |
-| Onset | Days | Weeks to months | Hours |
-| Key symptoms | Dizziness, brain zaps, nausea, flu-like, irritability | Low mood, anhedonia, sleep and appetite change | Clonus, hyperreflexia, sweating, fever |
-| Reinstating the drug | Relief within a day or so | Slow benefit | Makes it worse |
+| Follows | A stop or a lower dose | A stop, or the illness itself | An added medicine or a higher dose |
+| Starts in | Days | Weeks to months | Hours |
+| Main signs | Dizziness, electric feelings, nausea | Low mood, no joy | Clonus, brisk reflexes, sweating, fever |
+| Taking the medicine again | Helps in a day or so | Helps slowly | Makes it worse |
+
 ### Clinical reasoning
-Ask: what changed, when, and what did the person feel first? Physical symptoms soon after stopping are rarely relapse.
+Bodily complaints soon after a stop are rarely relapse. Jerking and fever soon after a new medicine are never "just nerves": send the person to hospital.
 :::
 
 :::qa Choose an antidepressant for a 70-year-old with depression, insomnia, weight loss and heart disease, and justify it. [beginner]
 ### Short answer
-Mirtazapine at a low night-time dose is a strong choice: it helps sleep and appetite, has little effect on the heart, causes little sexual dysfunction and has few interactions. Sertraline is the main alternative.
-### Justification point by point
-- **Sleep and appetite:** H1 block helps both.
-- **Heart:** no clinically important QT or conduction effect at usual doses; tricyclics are avoided.
-- **Sodium:** lower hyponatraemia risk than SSRIs, though still checked.
-- **Falls:** sedation can cause night falls, so start low.
-### What to monitor
-Weight, sodium (especially on diuretics), sedation, falls, mood with a rating scale, and any change in blood counts with sore throat or fever.
+Mirtazapine at a low dose at night is a strong choice. It helps sleep and appetite, is gentle on the heart, and mixes well with most medicines. Sertraline is the main alternative.
+
+### Reasons, point by point
+- **Sleep and appetite**: the H1 block helps both.
+- **Heart**: little effect on rhythm at usual doses.
+- **Sodium**: less risk than with an SSRI, though it is still checked.
+- **Falls**: sleepiness can cause a fall at night, so start low.
+
+### What to follow
+Weight, sodium, sleepiness, falls, and a mood scale at each visit. Sore throat with fever means a blood count.
+
 ### What to avoid
-Amitriptyline (anticholinergic, alpha-1, cardiac), high-dose citalopram (QT), paroxetine (anticholinergic).
+Amitriptyline, for its effects on heart, bladder and thinking. High-dose citalopram, for the QT interval. Paroxetine, because it can confuse older people.
 :::
 
 :::qa Why is fluoxetine the first-choice antidepressant in young people, and what extra care is needed? [beginner]
 ### Short answer
-Among antidepressants studied in children and adolescents, fluoxetine has the most consistent evidence that benefit outweighs risk. Its long half-life also forgives missed doses. The extra care is close monitoring for agitation and new suicidal thinking early in treatment.
+In children and adolescents, fluoxetine has the most consistent evidence that benefit is greater than risk. Its long stay in the body also forgives missed tablets. The extra care is close watching for restlessness and new suicidal thoughts in the first weeks.
+
 ### Extra care
-1. Offer psychological therapy first or alongside, depending on severity.
-2. Start low (often 10 mg) and increase carefully.
-3. Warn the young person and family about restlessness and suicidal thoughts, and how to reach help.
-4. Review early and often, and limit the quantity dispensed.
-5. Screen for bipolar features and substance use.
-### The evidence, honestly
-Across trials in young people, antidepressants as a group give a small rise in suicidal thoughts and behaviour (not completed suicides) compared with placebo. That signal is why careful monitoring, not avoidance, is the rule.
+1. Offer talking therapy first or together with the medicine, depending on severity.
+2. Start low, often at 10 mg, and go up slowly.
+3. Tell the young person **and** the family what to watch for and whom to call.
+4. Review within a week, then often. Keep supplies small.
+5. Ask about past highs and about alcohol or drugs.
+
+### What the trials show
+In young people, antidepressants as a group bring a small rise in suicidal thoughts and behaviour compared with placebo. There were no deaths by suicide in these trials. So the rule is to watch closely, not to withhold treatment.
 :::
 
 :::qa Discuss antidepressant use in pregnancy and breastfeeding. [beginner]
 ### Short answer
-The decision weighs the risk of the medicine against the real risks of untreated depression for mother and baby. For moderate to severe or recurrent depression, continuing an effective antidepressant is often safer. Sertraline is commonly preferred; paroxetine is usually avoided early in pregnancy.
+Weigh two risks: the medicine, and untreated depression. In moderate, severe or repeated depression it is often safer to continue a medicine that works. Sertraline is commonly preferred. Paroxetine is usually avoided early in pregnancy.
+
 ### Points to cover
-- **Untreated depression** is linked with poor self-care, low birth weight, preterm birth and postpartum depression.
-- **First trimester:** most SSRIs show no consistent major malformation risk; paroxetine has a small cardiac signal.
-- **Late pregnancy:** neonatal adaptation symptoms (jitteriness, feeding difficulty), usually mild and short; a small absolute risk of persistent pulmonary hypertension of the newborn.
-- **Bleeding:** a slight rise in postpartum bleeding with SSRIs near delivery.
-- **Breastfeeding:** sertraline and paroxetine reach very low levels in infant blood; fluoxetine accumulates more.
+- **Untreated depression** is linked with poor self-care, early birth, low birth weight and depression after birth.
+- **First three months**: most SSRIs show no consistent rise in major birth defects. Paroxetine has a small concern about the heart.
+- **Late pregnancy**: the baby may be jittery or feed poorly for a few days. A rare lung circulation problem is slightly more common.
+- **Bleeding** after birth is slightly more likely.
+- **Breastfeeding**: very little sertraline or paroxetine reaches the baby. Fluoxetine builds up more.
+
 ### Good practice
-Shared decisions, the lowest effective dose of a single medicine, no sudden stopping, involvement of the obstetric and paediatric teams, and close postpartum follow-up.
+Decide together. Use one medicine at the lowest dose that works. No sudden stop. Involve the obstetrician and the children's doctor, and see the mother soon after the birth.
 :::
 
 :::qa What is the tyramine reaction, and how is it prevented? [beginner]
 ### Short answer
-Tyramine in aged and fermented foods is normally destroyed by MAO-A in the gut and liver. With an irreversible MAOI, tyramine enters the blood, displaces noradrenaline from nerve endings and causes a sudden, dangerous rise in blood pressure.
-### Features
-Pounding headache, stiff neck, palpitations, sweating, nausea, very high blood pressure; risk of stroke.
-### Prevention
-| Avoid | Usually fine in moderation |
+Tyramine is found in aged and fermented food. MAO-A in the gut and liver normally destroys it. On an irreversible MAOI it enters the blood, pushes noradrenaline out of nerve endings, and blood pressure rises suddenly and dangerously.
+
+### How it looks
+A pounding headache, stiff neck, racing heart, sweating, nausea and very high blood pressure. There is a risk of stroke. It is a hospital emergency.
+
+### Prevention: food
+{lists}
+| Avoid | Usually fine |
 |---|---|
-| Aged cheese, cured or fermented meats and fish, soy sauce, yeast extracts, broad bean pods, tap beer, spoiled or over-ripe food | Fresh paneer, fresh milk and curd, fresh meat and fish, most bread |
-### Also avoid
-Decongestants, stimulants, pethidine, tramadol, dextromethorphan and other serotonergic antidepressants. Moclobemide, being reversible and MAO-A selective, carries much less risk at usual doses.
+| Aged cheese | Fresh paneer |
+| Cured or fermented meat and fish | Fresh meat and fish |
+| Soy sauce, yeast extract | Most bread |
+| Broad bean pods, tap beer, spoiled food | Fresh milk and curd |
+
+### Prevention: medicines
+Decongestants, stimulants, pethidine, tramadol, dextromethorphan and other antidepressants are avoided. Moclobemide is reversible and carries much less risk at usual doses.
 :::
 
 :::qa Why do SSRIs cause low sodium, and who is at risk? [beginner]
 ### Short answer
-SSRIs and SNRIs can increase antidiuretic hormone release (the syndrome of inappropriate ADH), so the kidneys hold on to water and blood sodium is diluted. Older adults, women, people of low body weight and those on diuretics are most at risk, usually early in treatment.
-### What it looks like
-Mild: tiredness, headache, nausea. Moderate: confusion, falls, unsteadiness. Severe: seizures and coma.
-### Prevention and response
-1. Check sodium before starting in people at risk and again in the first month.
-2. Any new confusion or falls means checking sodium the same day.
-3. If low: stop or reduce the drug, restrict fluids, treat in hospital if severe.
-4. Afterwards choose a lower-risk option such as mirtazapine, with monitoring.
+SSRIs and SNRIs can raise antidiuretic hormone. The kidneys then hold on to water, and the sodium in the blood is diluted. Older adults, women, thin people and those on water tablets are most at risk, usually in the first weeks.
+
+### How it looks
+- Mild: tiredness, headache, nausea.
+- Moderate: confusion, unsteady walking, falls.
+- Severe: seizures and coma.
+
+### What to do
+1. Check sodium before starting in anyone at risk, and again within the first month.
+2. New confusion or a fall: check it the same day.
+3. If it is low, the doctor stops or lowers the medicine and limits fluids. Severe cases go to hospital.
+4. Afterwards choose a medicine with less risk, such as mirtazapine, and check again.
 :::
 
 :::qa Explain bupropion's mechanism and why it is chosen for some patients and avoided in others. [beginner]
 ### Short answer
-Bupropion weakly blocks the noradrenaline and dopamine pumps and has no serotonin action. It is energising, weight-neutral, causes little sexual dysfunction and helps stop smoking, but it lowers the seizure threshold.
+Bupropion weakly blocks the noradrenaline and dopamine pumps and does nothing at the serotonin pump. It gives energy, adds no weight, causes few sexual problems and helps people stop smoking. Its price is a higher risk of seizures.
+
+{lists}
 | Good for | Avoid in |
 |---|---|
-| Fatigue, oversleeping, low drive | Epilepsy or past seizure |
-| Sexual side effects on SSRIs | Bulimia or anorexia nervosa |
-| Weight concerns | Alcohol or benzodiazepine withdrawal |
-| Smoking cessation | Head injury, brain tumour |
-| Adding to an SSRI for partial response | Severe anxiety or insomnia |
+| Tiredness, long sleep, low drive | Epilepsy or a past seizure |
+| Sexual problems on an SSRI | Bulimia or anorexia nervosa |
+| Worry about weight | Withdrawal from alcohol or benzodiazepines |
+| Stopping smoking | Head injury or brain tumour |
+| Adding to an SSRI that helped only partly | Severe anxiety or poor sleep: take care |
+
 ### Interactions
-It strongly inhibits CYP2D6, raising levels of tricyclics, many antipsychotics, metoprolol and vortioxetine, and blocking tamoxifen's activation.
+It slows CYP2D6 strongly. Tricyclics, many antipsychotics, metoprolol and vortioxetine build up. Tamoxifen is not turned into its active form.
 :::
 
 :::qa What is the anticholinergic burden, and why does it matter more in older adults? [beginner]
 ### Short answer
-It is the total muscarinic-blocking load of all a person's medicines. Older brains have fewer cholinergic reserves, so even modest blockade can cause confusion, delirium, falls, constipation and urinary retention.
-### Common contributors seen in Indian prescriptions
-Amitriptyline, imipramine, paroxetine, chlorpheniramine and promethazine (often in cough and cold syrups), trihexyphenidyl, oxybutynin, dicyclomine, chlorpromazine, olanzapine and clozapine.
+It is the total acetylcholine-blocking effect of everything a person takes. An older brain has less acetylcholine in reserve. So even a modest block can bring confusion, falls, constipation and urine that will not pass.
+
+### Look for these on Indian prescriptions
+Amitriptyline, imipramine, paroxetine, chlorpheniramine and promethazine (often in cold syrups), trihexyphenidyl, oxybutynin, dicyclomine, chlorpromazine, olanzapine and clozapine.
+
 ### What to do
-1. List every medicine, including over-the-counter and those from other doctors.
+1. List every medicine, also those from the chemist and from other doctors.
 2. Add up the burden with a scale.
-3. Stop what is not needed; replace what can be replaced (sertraline or mirtazapine for amitriptyline).
-4. Recheck cognition after changes. Some "dementia" improves when the burden falls.
+3. Ask the doctor what can be stopped, and what can be replaced. Sertraline or mirtazapine can often take the place of amitriptyline.
+4. Test memory again afterwards. Some "dementia" gets better when the burden falls.
 :::
 
 :::qa How should an antidepressant be tapered? [beginner]
 ### Short answer
-Gradually, in steps the person can tolerate, with smaller steps as the dose falls, and with the plan adjusted to symptoms rather than a fixed calendar.
+Slowly, in steps the person can bear, with the steps getting smaller as the dose falls. The body sets the pace, not the calendar.
+
 ### The principle
-Occupancy of SERT follows a curve: high doses sit on the flat top, low doses on the steep part. Halving a high dose changes occupancy a little; halving a low dose changes it a lot. So the last steps must be the smallest.
+At a high dose nearly every serotonin pump is occupied, so halving the dose changes little. At a low dose, halving it frees many pumps at once. So the last steps must be the smallest.
+
 ### A practical outline
-1. Agree the plan and warn about possible symptoms.
-2. Reduce by a fraction of the current dose, wait until settled, then reduce again.
-3. Use liquids or split tablets for the final very low doses.
-4. If symptoms are troublesome, return to the last comfortable dose and go slower.
-5. For short half-life drugs that are hard to taper (paroxetine, venlafaxine), switching to fluoxetine first is an option.
+1. Agree on a plan at a calm time, and explain what may be felt.
+2. Reduce by a part of the present dose. Wait until things settle, then reduce again.
+3. For the last very small doses use a liquid or parts of a suitable tablet.
+4. If symptoms are hard to bear, return to the last comfortable dose and go more slowly.
+5. If paroxetine or venlafaxine cannot be reduced, the doctor may change to fluoxetine first.
 :::
 
 :::qa Why is citalopram's dose limited, and how should QT risk be handled? [beginner]
 ### Short answer
-Citalopram (and less so escitalopram) prolongs the QT interval in a dose-related way, so maximum doses are set lower, especially in older adults and those taking CYP2C19 inhibitors. QT risk is managed by adding up risk factors and checking an ECG when several are present.
-### Risk factors that add up
-- A second QT-prolonging drug (methadone, ondansetron, haloperidol, some antibiotics and antimalarials).
-- Low potassium or magnesium, often from diuretics, vomiting or diarrhoea.
-- Heart disease, slow heart rate, female sex, older age.
-- Higher levels from reduced metabolism.
+Citalopram lengthens the QT interval, more so at higher doses. Escitalopram does this less. So the maximum dose is limited, and it is lower in older adults and in people who take CYP2C19 inhibitors such as omeprazole. Count the risks, and do an ECG when there are several.
+
+### Risks that add up
+- A second QT medicine: methadone, ondansetron, haloperidol, some antibiotics and malaria medicines.
+- Low potassium or magnesium, from water tablets, vomiting or loose stools.
+- Heart disease, a slow pulse, older age, female sex.
+- A high level because the medicine is cleared slowly.
+
 ### Practical steps
-Check electrolytes, avoid stacking QT drugs, obtain a baseline and follow-up ECG if risk is high, and choose sertraline or mirtazapine when the risk is substantial.
+Correct potassium and magnesium. Do not stack QT medicines. Do an ECG before and after starting when the risk is high. When the risk is great, sertraline or mirtazapine is a better choice.
 :::
 
 :::qa How does an SNRI differ from an SSRI in practice? [beginner]
 ### Short answer
-SNRIs add noradrenaline reuptake block to serotonin block. This can help pain and fatigue, but brings sweating, raised blood pressure, faster pulse and urinary hesitancy, and, for venlafaxine, more discontinuation and overdose toxicity.
+An SNRI also blocks the noradrenaline pump. This can help pain and tiredness. It also brings sweating, a faster pulse, higher blood pressure and slow urine flow. Venlafaxine is harder to stop than most SSRIs, and riskier if too much is taken.
+
+{compare}
 | Feature | SSRI | Venlafaxine | Duloxetine |
 |---|---|---|---|
-| Noradrenaline action | None | Grows with dose | Present at usual doses |
-| Pain | Little | Some | Good evidence |
+| Noradrenaline effect | None | Grows with the dose | At usual doses |
+| Pain | Little help | Some help | Good evidence |
 | Blood pressure | No change | Rises at higher doses | Small rise |
-| Discontinuation | Varies | Marked | Moderate |
-| Liver | Usually fine | Fine | Avoid in liver disease or heavy drinking |
+| Stopping | Varies | Hard | Moderate |
+| Liver disease | Usually fine, lower dose | Lower dose | Avoid, also in heavy drinking |
 :::
 
 :::qa How should depression be treated in someone with bipolar disorder? [beginner]
 ### Short answer
-Antidepressants alone are avoided because they can trigger mania, mixed states or rapid cycling, and often do not help bipolar depression much. First-line options are mood stabilisers or antipsychotics with evidence in bipolar depression.
+Not with an antidepressant alone. It can set off mania, a mixed state or rapid cycling, and it often helps little. Mood stabilisers, or antipsychotics that work in bipolar depression, come first.
+
 ### Practical points
-- Always ask about past highs, family history of bipolar disorder, early onset and postpartum onset before starting any antidepressant.
-- Options with evidence include quetiapine, lurasidone, cariprazine, lumateperone, lamotrigine for prevention, and lithium.
-- If an antidepressant is used, it is added to a mood stabiliser, for a limited time, and stopped if any mixed or manic signs appear.
-- Bupropion and SSRIs carry less switch risk than tricyclics and venlafaxine.
+- Before **any** antidepressant ask about past highs, bipolar disorder in the family, a very early start, and depression after childbirth.
+- Medicines with evidence: quetiapine, lurasidone, cariprazine, lumateperone and lithium. Lamotrigine helps to prevent new depressions.
+- If an antidepressant is used, it is added to a mood stabiliser, for a limited time. It is stopped if signs of mania or a mixed state appear.
+- Bupropion and SSRIs carry less risk of a switch than tricyclics and venlafaxine.
 :::
 
 ## 4.6 Q&A bank · Advanced [core][advanced]
 
 :::qa Critically evaluate the monoamine hypothesis of depression. [advanced]
 ### Short answer
-The monoamine hypothesis proposed that depression results from too little serotonin or noradrenaline. It explained why reserpine (which depletes monoamines) could cause low mood and why MAOIs and tricyclics helped. It cannot explain the delay in benefit, the many non-responders, or the lack of a consistent serotonin deficit in patients, so it is now seen as a starting point rather than a cause.
-### Evidence for
-- Drugs that raise monoamines treat depression.
-- Tryptophan depletion can briefly bring back symptoms in people who recovered on SSRIs.
-### Evidence against
-- Pump block is immediate, benefit is delayed.
-- Tryptophan depletion does not cause depression in most healthy people.
-- Large reviews find no consistent low-serotonin marker in depression.
-- Ketamine works quickly through glutamate.
-### The modern synthesis
-Monoamine drugs are best seen as triggers for slower adaptation: receptor change, plasticity, stress-axis and inflammatory change, and a shift in emotional learning. "Chemical imbalance" is a poor way to explain depression to patients.
+It says that depression comes from too little serotonin or noradrenaline. It explained why the first antidepressants worked. It cannot explain the delay, the many people who do not respond, or why no steady lack of serotonin is found in patients. Today it is a starting point, not the cause.
+
+### For
+- Medicines that raise monoamines treat depression.
+- Reserpine, an old medicine that empties the stores, was reported to lower mood.
+- When recovered people on SSRIs are deprived of [[tryptophan = the part of food from which the body makes serotonin]], symptoms can return for a short time.
+
+### Against
+- The pump is blocked at once, but benefit is late.
+- Most healthy people do not become depressed without tryptophan.
+- Large reviews find no consistent sign of low serotonin in depression.
+- Ketamine works fast through glutamate.
+
+### A fair conclusion
+These medicines are best seen as a trigger for slower changes in receptors, connections and emotional learning. "A chemical imbalance" is a poor explanation to give a patient.
 :::
 
 :::qa Explain the 5-HT1A autoreceptor hypothesis of antidepressant delay, and the attempts to bypass it. [advanced]
 ### Short answer
-SSRIs first raise serotonin around raphe cell bodies, where 5-HT1A somatodendritic autoreceptors reduce firing and release. Only when these autoreceptors desensitise does terminal release rise. Drugs that block or partially stimulate 5-HT1A were tried to remove the brake sooner.
+An SSRI first raises serotonin around the cell bodies in the raphe. The 5-HT1A brake there slows firing and release. Release at the nerve endings rises fully only when this brake has become less sensitive. So researchers tried to remove the brake sooner.
+
 ### The attempts
 | Strategy | Example | Result |
 |---|---|---|
-| 5-HT1A antagonism added | Pindolol with an SSRI | Some trials showed faster onset; results inconsistent |
-| 5-HT1A partial agonism in the same molecule | Vilazodone | Effective; faster onset not convincingly shown |
-| Multimodal action | Vortioxetine | Effective; cognitive benefit claims studied |
+| Block the brake | Pindolol added to an SSRI | Faster in some trials, not in others |
+| Partly turn on the receptor, in the same molecule | Vilazodone | Works, but faster benefit not shown convincingly |
+| Several actions in one | Vortioxetine | Works. Claims about thinking are still studied |
+
 ### What it teaches
-A sound mechanism does not guarantee a clinical advantage. Trials must test the claim, and many plausible mechanisms fail.
+A good mechanism does not guarantee a better medicine. Only a trial can show that, and many good ideas fail there.
 :::
 
 :::qa Why does SERT occupancy explain the flat dose-response curve of SSRIs, and what are the implications? [advanced]
 ### Short answer
-Imaging studies show that usual starting doses occupy about 80% of SERT, near the plateau of a hyperbolic occupancy curve. Raising the dose adds little extra occupancy, so average extra benefit is small while side effects keep rising.
-### Implications
-1. **Dose escalation in depression** helps a minority; try it, but do not expect large gains.
-2. **OCD** responds better to high doses, suggesting extra mechanisms or regions beyond SERT occupancy.
-3. **Tapering** must slow at low doses, where occupancy changes steeply.
-4. **Comparing drugs** at equivalent occupancy is fairer than comparing milligrams.
-### Limitations
-Occupancy is measured with imaging in small samples, mostly in the brainstem and striatum; benefit depends on downstream adaptation, not occupancy alone.
+Brain scans show that a usual starting dose already occupies about 80% of the serotonin pumps. The curve is nearly flat from there. A higher dose adds little occupancy and little average benefit, while side effects go on rising.
+
+### What follows
+1. **Raising the dose in depression** helps a minority. Try it, but promise little.
+2. **OCD** answers better to high doses, so something beyond the pump must matter.
+3. **Tapering** must be slowest at low doses, where the curve is steep.
+4. **Comparing medicines** is fairer at equal occupancy than at equal milligrams.
+
+### Limits of the evidence
+The scans come from small groups of people and from a few brain areas. Benefit also depends on what the brain does after the pump is blocked.
 :::
 
 :::qa Explain the binding profile of mirtazapine and predict its clinical effects. [advanced]
 ### Short answer
-Mirtazapine blocks alpha-2 autoreceptors and heteroreceptors (raising noradrenaline and serotonin release), blocks 5-HT2A, 5-HT2C and 5-HT3 (removing typical SSRI side effects), and strongly blocks H1 (sedation and appetite).
+It blocks alpha-2 brakes, so more noradrenaline and serotonin are released. It blocks 5-HT2A, 5-HT2C and 5-HT3, so the usual SSRI side effects are few. It blocks H1 very strongly, so people sleep more and eat more.
+
 | Action | Prediction |
 |---|---|
 | Alpha-2 block | Antidepressant effect, more alertness at higher doses |
-| 5-HT2A block | Better sleep, less anxiety and sexual dysfunction |
-| 5-HT2C block | Some prefrontal dopamine and noradrenaline release; appetite |
+| 5-HT2A block | Better sleep, less anxiety, fewer sexual problems |
+| 5-HT2C block | Some dopamine and noradrenaline release, more appetite |
 | 5-HT3 block | Little nausea |
-| H1 block | Sedation and weight gain, maximal even at low doses |
-### Clinical translation
-Choose it for insomnia, poor appetite, nausea on SSRIs, or sexual side effects; avoid it when weight gain or daytime sedation would harm. Combining with an SNRI adds two different mechanisms.
+| H1 block | Sleepiness and weight gain, already full at low doses |
+
+### In the clinic
+Choose it for poor sleep, poor appetite, or nausea and sexual problems on an SSRI. Avoid it when weight gain or daytime sleepiness would do harm. With an SNRI, two different mechanisms are joined.
 :::
 
 :::qa Describe the pharmacology of tricyclic overdose and the rationale for sodium bicarbonate. [advanced]
 ### Short answer
-Tricyclics block cardiac fast sodium channels, slowing depolarisation and widening the QRS. They also block alpha-1 (hypotension), muscarinic (anticholinergic signs) and GABA-A function (seizures). Bicarbonate raises blood pH and sodium load, which reduces drug binding to the channel and overcomes the block.
-### Mechanism of bicarbonate
-1. **Sodium load** increases the gradient across the cell membrane, partly overriding channel block.
-2. **Alkalinisation** shifts more tricyclic into its non-ionised form, which binds the channel less.
-3. Result: QRS narrows and arrhythmia risk falls.
-### Prognostic markers
-QRS over about 100 ms predicts seizures; wider QRS predicts arrhythmia. A terminal R wave in lead aVR is another warning sign.
-### Avoid
-Flumazenil (seizures), class Ia and Ic antiarrhythmics (more sodium block) and physostigmine (asystole).
+Tricyclics block fast sodium channels in the heart. The beat spreads slowly, and the QRS widens. They also block alpha-1 receptors (low blood pressure), muscarinic receptors (dry skin, wide pupils, full bladder) and GABA-A receptors (seizures). Bicarbonate brings sodium and makes the blood more alkaline, and both loosen the block.
+
+### How bicarbonate helps
+1. **More sodium** outside the cell pushes harder through the channels that still work.
+2. **More alkaline blood** shifts the medicine into a form that holds the channel less.
+3. The QRS narrows, and the risk of a dangerous rhythm falls.
+
+### Warning signs on the ECG
+A QRS over about 100 ms warns of seizures. A still wider one warns of dangerous rhythms. A late tall R wave in lead aVR is another sign.
+
+### Medicines to avoid
+Flumazenil, because of seizures. Class Ia and Ic heart rhythm medicines, because they block sodium channels too. Physostigmine, because the heart may stop.
+
+### Prevention
+Ask about suicidal thoughts before prescribing, choose a safer medicine for a person at risk, and keep supplies small.
 :::
 
 :::qa What is phenoconversion, and why does it limit the value of pharmacogenomic tests? [advanced]
 ### Short answer
-Phenoconversion is when a person's actual drug-clearing ability differs from what their genes predict, usually because another medicine blocks the enzyme. A genetically normal CYP2D6 metaboliser taking paroxetine behaves like a poor metaboliser.
+It means that a person clears medicines differently from what the genes predict. The usual reason is another medicine that blocks the enzyme. Someone with normal CYP2D6 genes who takes paroxetine behaves like a poor metaboliser.
+
 ### Causes
-- Strong inhibitors: fluoxetine, paroxetine, bupropion (CYP2D6); fluvoxamine (CYP1A2, CYP2C19).
-- Inflammation and infection, which suppress CYP activity.
-- Liver disease, pregnancy, age.
-### Implications
-1. A genotype report must be read with the full medicine list.
-2. The "phenotype" changes when medicines change.
-3. Trials of genotype-guided prescribing show modest benefit, partly because many patients are phenoconverted.
-4. Therapeutic drug monitoring measures what is actually happening.
+- Strong inhibitors: fluoxetine, paroxetine and bupropion for CYP2D6, fluvoxamine for CYP1A2 and CYP2C19.
+- Infection and inflammation, which slow the enzymes.
+- Liver disease, pregnancy and age.
+
+### What follows
+1. Read a gene report together with the full list of medicines.
+2. Read it again when the medicines change.
+3. Trials of gene-guided prescribing show a modest gain, partly for this reason.
+4. A blood level shows what is really happening today.
 :::
 
 :::qa Compare pharmacokinetic and pharmacodynamic interactions, with antidepressant examples and management. [advanced]
 ### Short answer
-Pharmacokinetic interactions change the concentration of a drug; pharmacodynamic interactions change its effect at the same concentration.
-| Type | Example | Result | Management |
-|---|---|---|---|
-| PK: CYP2D6 inhibition | Fluoxetine with amitriptyline | Tricyclic toxicity | Lower dose, levels, ECG |
-| PK: CYP1A2 inhibition | Fluvoxamine with clozapine | Clozapine levels rise severalfold | Avoid or reduce clozapine, monitor levels |
-| PK: CYP1A2 induction | Smoking with duloxetine | Lower levels | Consider when smoking starts or stops |
-| PD: serotonergic | SSRI with tramadol | Serotonin syndrome | Avoid; choose another analgesic |
-| PD: QT | Citalopram with methadone | Arrhythmia risk | Avoid, ECG |
-| PD: bleeding | SSRI with NSAID | Gut bleeding | Avoid or add a PPI |
-### A combined case
-Fluoxetine with tramadol is both: fluoxetine blocks CYP2D6 (less conversion of tramadol to its opioid metabolite, so poor pain relief) while the serotonergic effects add up.
+A pharmacokinetic interaction changes the **level** of a medicine. A pharmacodynamic interaction changes the **effect** while the level stays the same.
+
+### When the level changes
+| Pair | Result | What to do |
+|---|---|---|
+| Fluoxetine with amitriptyline (CYP2D6) | Tricyclic builds up | Lower dose, blood level, ECG |
+| Fluvoxamine with clozapine (CYP1A2) | Clozapine rises several times | Avoid, or cut the clozapine dose and check levels |
+| Smoking with duloxetine (CYP1A2) | Level falls | Review when smoking starts or stops |
+
+### When the effects add up
+| Pair | Result | What to do |
+|---|---|---|
+| SSRI with tramadol | Serotonin syndrome | Choose another painkiller |
+| Citalopram with methadone | Long QT | Avoid, or follow the ECG |
+| SSRI with an NSAID | Bleeding from the stomach | Avoid, or protect the stomach |
+
+### Both at once
+Fluoxetine with tramadol is both. CYP2D6 is blocked, so less tramadol becomes its strong painkilling form, and the pain stays. At the same time serotonin adds up.
 :::
 
 :::qa Explain the mechanism, evidence and limitations of esketamine. [advanced]
 ### Short answer
-Esketamine is the S-enantiomer of ketamine, an NMDA receptor antagonist. Through a glutamate surge, AMPA activation and BDNF-mTOR signalling it produces rapid synaptic growth. Nasal esketamine helps some people with treatment-resistant depression quickly, but effects are moderate, dosing is supervised and costly, and long-term safety and misuse risk need watching.
+Esketamine is one of the two mirror-image halves of ketamine, and it blocks NMDA receptors. A surge of glutamate, AMPA receptors, BDNF and mTOR then lead to fast growth of connections. It helps some people with resistant depression quickly. The gain is moderate, every dose is supervised, and the cost is high.
+
 ### Evidence
-- Short trials in treatment-resistant depression show a modest advantage over placebo spray plus a new oral antidepressant.
-- A relapse-prevention trial showed fewer relapses with continued esketamine.
-- US approvals: March 2019 with an oral antidepressant; 2020 for depressive symptoms with acute suicidal ideation; January 2025 as a stand-alone treatment.
-### Limitations
-- Blinding is hard because dissociation reveals the active spray.
-- Rises in blood pressure, sedation and dissociation require observation.
-- Abuse potential, bladder toxicity with heavy ketamine use, and cost limit access in India.
+- In short trials, the spray with a new antidepressant did modestly better than a dummy spray with a new antidepressant.
+- In a longer trial, people who continued it relapsed less often.
+- US approvals: March 2019 with an antidepressant tablet, 2020 for depression with acute suicidal thoughts, January 2025 on its own.
+
+### Limits
+- People can feel the real spray, so the trials were not truly blind.
+- Sleepiness, dissociation and a rise in blood pressure need at least two hours of watching.
+- It can be misused. Heavy use of ketamine damages the bladder.
+- Cost and supply keep it out of reach for most people in India.
 :::
 
 :::qa Discuss neurosteroids in postpartum depression: physiology, medicines and open questions. [advanced]
 ### Short answer
-Allopregnanolone, a progesterone metabolite and GABA-A positive allosteric modulator, rises greatly in pregnancy and falls sharply after delivery. In some women GABA-A receptors may fail to adapt to this drop. Brexanolone (IV) and zuranolone (oral, approved in the US in August 2023 for postpartum depression) act on this system and can work within days.
-### Points of difference from SSRIs
-| | SSRIs | Zuranolone |
+Allopregnanolone is made from progesterone and strengthens GABA-A receptors. It rises greatly in pregnancy and falls sharply after birth. In some women the receptors may not adjust to this fall. Brexanolone, given into a vein, and zuranolone, taken by mouth, act on this system and can work within days.
+
+{compare}
+| Feature | SSRIs | Zuranolone |
 |---|---|---|
-| Target | SERT | Synaptic and extrasynaptic GABA-A |
-| Onset | Gradual | Days |
+| Target | Serotonin pump | GABA-A, inside and outside the synapse |
+| Starts to help | Over weeks | Within days |
 | Course | Months | Two weeks |
-| Main risk | Nausea, sexual effects | Sedation, impaired driving |
+| Main trouble | Nausea, sexual problems | Sleepiness, unsafe driving |
+
+### Status
+Zuranolone was approved in the US in August 2023 for postpartum depression, and not for major depression in general. Brexanolone is no longer sold there.
+
 ### Open questions
-Durability of response, breastfeeding safety, cost and availability, its smaller effect in general major depression (where it was not approved), and how to select women most likely to benefit.
+How long does the benefit last? How safe is it in breastfeeding? Who will gain most? Cost and supply matter too, and in India sertraline with good support remains the ordinary first choice.
 :::
 
 :::qa How would you design a study to test whether an antidepressant works faster than an SSRI? [advanced]
 ### Short answer
-A randomised, double-blind, active-controlled trial with frequent early ratings and a pre-registered definition of "onset" would be needed.
-### Design elements
-1. **Population:** adults with moderate to severe depression, clear exclusions (bipolar disorder, psychosis).
-2. **Arms:** new drug versus an SSRI at optimal dose, ideally with placebo, using a matched appearance.
-3. **Blinding:** check how well it holds, as side effects may unblind.
-4. **Outcome:** time to sustained response (for example a 50% drop held at every later visit), not one early visit.
-5. **Ratings:** frequent early assessment with a validated scale and patient-reported outcomes.
-6. **Analysis:** survival analysis with intention-to-treat; pre-registered.
-7. **Safety:** suicidal thinking, activation, dropouts.
-### Pitfalls
-Regression to the mean, early placebo response, multiple testing of many time points, and sponsor bias.
+Compare the two by chance allocation, with nobody knowing who gets what, and with early and frequent ratings. Decide what "faster" means **before** the study starts.
+
+### The design
+1. **People**: adults with moderate to severe depression, without bipolar disorder or psychosis.
+2. **Groups**: the new medicine and an SSRI at a good dose, and if possible placebo. All tablets look the same.
+3. **Blinding**: ask at the end what people think they took, because side effects can give it away.
+4. **Main result**: the time to a **lasting** response, such as a 50% fall that holds at every later visit.
+5. **Ratings**: early and often, with a tested scale and the person's own view.
+6. **Analysis**: a method for time to an event, counting everyone who was allocated, and planned in public beforehand.
+7. **Safety**: suicidal thoughts, restlessness and people who drop out.
+
+### Traps
+People often join when they feel worst, so many improve anyway. Placebo works early too. If you test ten time points, one will look good by chance. And the maker of the medicine may prefer one result.
 :::
 
 :::qa Why do antidepressants show small average effect sizes in trials, yet help many patients greatly in practice? [advanced]
 ### Short answer
-Average drug-placebo differences are modest because placebo responses are large, trials include milder and heterogeneous patients, rating scales are blunt, and averages hide subgroups who respond strongly and others who do not.
-### Explanations
-- **Placebo response** includes natural recovery, regression to the mean and the support of being in a trial.
-- **Heterogeneity:** depression is many conditions; a drug may help a subgroup a lot.
-- **Measurement:** scales mix symptoms that drugs affect unequally (sleep items, side-effect overlap).
-- **Short trials** miss benefits in relapse prevention, where differences are larger.
+Because an average hides people. Placebo groups improve a lot, trials include many kinds of depression, and rating scales are blunt. Some people gain a great deal and others nothing, and the average falls in between.
+
+### The reasons
+- **Improvement on placebo** includes natural recovery, joining at the worst moment, and the comfort of being seen often.
+- **Many illnesses under one name.** A medicine may help one group a lot.
+- **Measurement.** A scale also counts sleep and appetite, which side effects can change.
+- **Short trials.** Against relapse, the gain is larger, and short trials miss it.
+
+### A warning about the clinic
+Practice can mislead as well. Someone who gets better on a tablet might have recovered without it. So do not trust a good story alone.
+
 ### What follows
-Treat to the individual: measure, review, adjust, and change plans when there is no response, rather than reasoning from averages alone.
+Treat the person and not the average. Measure, review, and change the plan when nothing has moved.
 :::
 
 :::qa How do inflammation and the stress axis interact with antidepressant response? [advanced]
 ### Short answer
-A subgroup of depressed patients has raised inflammatory markers such as CRP and IL-6, and an overactive stress (HPA) axis. These patients respond less well to standard SSRIs, and some trials suggest they may benefit from other strategies.
-### Mechanisms
-- Inflammatory cytokines activate the enzyme IDO, shifting tryptophan towards kynurenine and away from serotonin.
-- Kynurenine metabolites can act on NMDA receptors.
-- Chronic cortisol reduces hippocampal BDNF and neurogenesis.
-### Clinical relevance
-Infliximab helped only patients with high baseline CRP in one trial; measuring CRP to guide treatment is a research idea, not yet standard. Physical illness, obesity and smoking all raise inflammation.
+Some depressed people have raised signs of inflammation in the blood, such as CRP and IL-6, and an overactive stress hormone system, the HPA axis. As a group they respond less well to ordinary SSRIs. Other treatments may suit them better, but this is still being studied.
+
+### How they may be linked
+- Inflammation switches on an enzyme called IDO. It turns tryptophan into kynurenine, so less is left for serotonin.
+- Some products of kynurenine act on NMDA receptors.
+- Long-lasting cortisol lowers BDNF and slows the growth of new cells in the hippocampus.
+
+### In the clinic today
+In one trial infliximab, a medicine against inflammation, helped only those with a high CRP at the start. Choosing treatment by CRP is an idea for research, not yet routine. What you can do now is to look for physical illness, weight and smoking, which all raise inflammation.
 :::
 
 :::qa Explain how the CYP2D6 interaction between bupropion and dextromethorphan became a medicine. [advanced]
 ### Short answer
-Dextromethorphan is an NMDA antagonist, sigma-1 agonist and weak SERT and NET inhibitor, but in most people CYP2D6 clears it so fast that it barely acts. Bupropion strongly inhibits CYP2D6, raising dextromethorphan levels many times and prolonging its half-life, while adding its own noradrenaline and dopamine actions. The combination was approved in the US in August 2022 for major depression.
+Dextromethorphan blocks NMDA receptors, turns on sigma-1 receptors and weakly blocks two pumps. In most people CYP2D6 clears it so fast that little of this is felt. Bupropion blocks CYP2D6, so dextromethorphan rises many times and stays long enough to act. Bupropion adds its own effect on noradrenaline and dopamine. The US approved the pair for depression in August 2022.
+
 ### What it teaches
-1. Drug interactions can be used deliberately.
-2. Genotype matters: CYP2D6 poor metabolisers already have high dextromethorphan levels.
-3. Risks come from both parts: seizures (bupropion) and serotonergic effects (dextromethorphan).
+1. An interaction can be used on purpose.
+2. Genes matter. A CYP2D6 poor metaboliser has high dextromethorphan levels even without bupropion.
+3. The risks come from both halves: seizures from bupropion, serotonin syndrome from dextromethorphan.
 :::
 
 :::qa Evaluate the evidence that antidepressants increase suicide risk. [advanced]
 ### Short answer
-In trials, antidepressants increase reports of suicidal thoughts and behaviour in people under 25, but not completed suicide, and reduce them in older adults. Population data suggest that treating depression lowers suicide overall. The practical answer is monitoring, not avoidance.
+In trials, people **under 25** reported more suicidal thoughts and behaviour on an antidepressant than on placebo. Deaths by suicide were not increased. In older adults the medicines lowered these thoughts. Treating depression probably lowers suicide overall. So the answer is to watch closely, not to avoid treatment.
+
 ### Key points
-- The signal is age-dependent: higher in children and young adults, neutral in middle age, protective in older age.
-- Possible mechanisms include activation, akathisia-like restlessness, and energy returning before mood.
-- After warnings reduced prescribing to young people in some countries, rates of suicide attempts did not fall, and may have risen.
-### Clinical response
-Warn, review early, limit supplies, involve family with consent, and act on agitation or new suicidal thoughts.
+- The effect depends on age: a small rise in the young, no clear change in the middle years, protection in older age.
+- Possible reasons are restlessness, akathisia, and energy that returns before mood.
+- In some countries prescribing to the young fell after the warnings. Suicide attempts did not fall, and may have risen.
+
+### Limits of the evidence
+Trials leave out the people at highest risk, and they are too short and too small to count deaths. The country figures show that two things changed together, not that one caused the other.
+
+### What to do
+Warn, review within a week, keep supplies small, involve the family with consent, and act the same day on agitation or new suicidal thoughts.
 :::
 
 :::qa How does ICD-11 and Indian practice shape antidepressant prescribing compared with Western guidelines? [advanced]
 ### Short answer
-ICD-11 grades episodes by severity and psychotic features, and Indian guidelines adapt international evidence to cost, availability, family involvement and legal requirements.
-### Indian context
-- Cost: generic SSRIs and amitriptyline are cheap; vortioxetine, agomelatine and esketamine are costly.
-- Fixed-dose combinations are common and often irrational.
-- Families often manage medicines and attend reviews.
-- The Mental Healthcare Act 2017 requires modified ECT and governs consent and advance directives.
-- Somatic presentations (body aches, weakness) are common; doctors should recognise depression behind them.
-### Shared principles
-Screen for bipolarity, treat to remission, continue after recovery and taper slowly.
+ICD-11 grades an episode by severity and by psychotic symptoms, and the grade guides treatment everywhere. Indian guidance uses the same evidence and fits it to cost, supply, family and law.
+
+### What is different in India
+- **Cost.** Generic SSRIs and amitriptyline are cheap. Vortioxetine, agomelatine and esketamine are costly.
+- **Mixed tablets.** Many are sold, and many make little sense.
+- **Family.** Relatives often keep the medicines and come to the visits.
+- **Law.** The Mental Healthcare Act 2017 requires modified ECT, and sets rules for consent and advance directives.
+- **The body speaks.** Many people come with aches, weakness or gas. Ask about mood behind these.
+
+### What is the same
+Ask about past highs, treat until the person is well, continue after recovery, and reduce slowly.
 :::
 `;
