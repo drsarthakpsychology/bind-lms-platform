@@ -4,14 +4,14 @@ import { Mail } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
+import { Button, Row, RowList, RowsSkeleton, Sheet, T, Filters, filterGroup } from "@/ds";
 import { EmptyState, Screen, Locked } from "../ui";
 import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useForm, useForms, useRefreshAdmin } from "../api";
 import { emailReportLine } from "../safe";
 import type { FormResponse } from "../extra";
 import { ago, plural } from "../format";
-import { ActionBar, Check, FilterChips, Loaded, Notice, Quiet, SelectRow, SmallButton, Status, SwipeRow } from "../kit";
+import { ActionBar, Check, Loaded, Notice, Quiet, SelectRow, SmallButton, Status, SwipeRow } from "../kit";
 import { openStudent } from "../nav";
 import { useAdminRole } from "../role";
 import { ContactSheet } from "./people";
@@ -77,20 +77,14 @@ export function AdminFormScreen() {
                   </T>
                 </View>
               </View>
-              <FilterChips
-                label="Show"
-                value={emailed}
-                onChange={(v) => {
+              <Filters testID="form-filter" groups={[filterGroup({ label: "Show", value: emailed, onChange: (v) => {
                   setEmailed(v);
                   setPicked(new Set());
-                }}
-                options={[
+                }, options: [
                   { id: "" as const, name: "Everyone" },
                   { id: "no" as const, name: "Not emailed" },
                   { id: "yes" as const, name: "Emailed" },
-                ]}
-                testID="form-show"
-              />
+                ], testID: "form-show" })]} />
               {f.waiting ? <Locked><Notice testID="form-waiting" action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} />}>
                   {`${plural(f.waiting, "email")} from this form waiting.`}
                 </Notice></Locked> : null}

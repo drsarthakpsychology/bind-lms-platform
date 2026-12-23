@@ -5,7 +5,7 @@ import { Mail, MessageCircle, Phone } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Chips, Field, Row, RowList, RowsSkeleton, screenList, Sheet, T } from "@/ds";
+import { Button, Chips, Field, Row, RowList, RowsSkeleton, screenList, Sheet, T, FilterRow, filterGroup } from "@/ds";
 import { EmptyState, ListRow, Screen, SlotRows, Locked } from "../ui";
 import { messageOf } from "@/api/errors";
 import { toast } from "@/ds/toast";
@@ -14,7 +14,7 @@ import { adminCalls, useAdminAction, useEnquiries, usePeople, usePerson, useRefr
 import { emailReportLine } from "../safe";
 import { PEOPLE_VIEWS, STAGE_LABEL, STAGES, type EmailPreview, type LoginLinkResult, type PeopleView, type PersonRow, type StageId } from "../extra";
 import { ago, callLink, day, followUpDate, followUpLine, inPeopleView, plural, whatsapp, type Tone } from "../format";
-import { ActionBar, Check, Dot, Facts, FilterChips, Loaded, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
+import { ActionBar, Check, Dot, Facts, Loaded, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
 import { openStudent } from "../nav";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
 import { LinkSheet } from "./student";
@@ -160,14 +160,13 @@ function Pipeline({ initialView, picked, setPicked, sheet, setSheet }: { initial
         const all = shown.length > 0 && shown.every((p) => picked.has(p.key));
         return (
           <>
-            <View style={{ flexDirection: "row" }}>
+            <FilterRow testID="people-filter" groups={[filterGroup({ label: "View", value: view, onChange: (v) => { setView(v); setPicked(new Set()); }, options: PEOPLE_VIEWS.map((v) => ({ id: v.id, name: v.label, count: count(v.id) })), testID: "people-view" })]}>
               <SearchBox value={search} onChange={setSearch} placeholder="Name, email or phone" label="Search people" testID="people-search" />
-            </View>
+            </FilterRow>
             {d.waiting ? <Locked><Notice action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} />}>
                 {`${plural(d.waiting, "email")} waiting.`}
               </Notice></Locked> : null}
             {d.paymentReady === false ? <Quiet>Mark paid needs a database step first. Ask the owner to paste it.</Quiet> : null}
-            <FilterChips label="View" value={view} onChange={(v) => { setView(v); setPicked(new Set()); }} options={PEOPLE_VIEWS.map((v) => ({ id: v.id, name: v.label, count: count(v.id) }))} testID="people-view" />
             {shown.length ? (
               <View style={{ gap: space[1] }}>
                 <Locked><View style={{ flexDirection: "row", alignItems: "center", marginLeft: -space[2] }}>

@@ -604,7 +604,7 @@ export function LoadError({ onRetry, what = "this", error }: { onRetry: () => vo
 /* ------------------------------------------------------- Chips, TabRow */
 
 /** One chip: sinks while pressed. */
-function Chip({ name, on, onPress, mark }: { name: string; on: boolean; onPress: () => void; mark?: React.ReactNode }) {
+function Chip({ name, on, onPress, mark, count, testID }: { name: string; on: boolean; onPress: () => void; mark?: React.ReactNode; count?: number; testID?: string }) {
   const c = useTheme();
   const a = useAccent();
   // In a tab screen the picked chip fills with the area's deep colour; elsewhere ink.
@@ -613,7 +613,7 @@ function Chip({ name, on, onPress, mark }: { name: string; on: boolean; onPress:
   const { style, handlers, gesture, depth } = usePressScale(0.94);
   return (
     <PressFeel gesture={gesture} depth={depth}>
-    <Pressable accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={name} onPress={onPress} {...handlers} style={{ minHeight: layout.target, justifyContent: "center", maxWidth: "100%" }}>
+    <Pressable testID={testID} accessibilityRole="radio" accessibilityState={{ selected: on, checked: on }} accessibilityLabel={count === undefined ? name : `${name}, ${count}`} onPress={onPress} {...handlers} style={{ minHeight: layout.target, justifyContent: "center", maxWidth: "100%" }}>
       <Animated.View
         style={[
           {
@@ -636,6 +636,11 @@ function Chip({ name, on, onPress, mark }: { name: string; on: boolean; onPress:
         <T v="small" style={{ color: on ? onFill : c.ink }}>
           {name}
         </T>
+        {count !== undefined ? (
+          <T v="caption" num style={{ color: on ? onFill : c.muted }}>
+            {count}
+          </T>
+        ) : null}
       </Animated.View>
     </Pressable>
     </PressFeel>
@@ -643,7 +648,7 @@ function Chip({ name, on, onPress, mark }: { name: string; on: boolean; onPress:
 }
 
 /** Filter chips that wrap; with `scroll`, one row that slides sideways (filters above a list). */
-export function Chips<V extends string>({ options, value, onChange, label, scroll }: { options: { id: V; name: string; /** A small mark before the name (a family colour dot); the name is always written. */ mark?: React.ReactNode }[]; value: V; onChange: (v: V) => void; label: string; scroll?: boolean }) {
+export function Chips<V extends string>({ options, value, onChange, label, scroll, testID }: { options: { id: V; name: string; count?: number; /** A small mark before the name (a family colour dot); the name is always written. */ mark?: React.ReactNode }[]; value: V; onChange: (v: V) => void; label: string; scroll?: boolean; /** Each chip is `${testID}-${id}` ("all" for an empty id). */ testID?: string }) {
   const row = (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: "row", flexWrap: scroll ? "nowrap" : "wrap", gap: space[2] }}>
       {options.map((o) => (
@@ -651,6 +656,8 @@ export function Chips<V extends string>({ options, value, onChange, label, scrol
           key={o.id}
           name={o.name}
           mark={o.mark}
+          count={o.count}
+          testID={testID ? `${testID}-${o.id || "all"}` : undefined}
           on={o.id === value}
           onPress={() => {
             onChange(o.id);

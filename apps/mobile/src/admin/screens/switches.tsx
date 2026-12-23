@@ -6,11 +6,11 @@ import { View } from "react-native";
 import { messageOf } from "@/api/errors";
 import { showNow } from "@/api/optimistic";
 import { keys } from "@/api/queries";
-import { Button, Row, RowsSkeleton, Sheet, T } from "@/ds";
+import { Button, Row, RowsSkeleton, Sheet, T, Filters, filterGroup } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { space, useTheme } from "@/theme";
-import { ConfirmSheet, FilterChips, Loaded, OptionRow, Status } from "../kit";
+import { ConfirmSheet, Loaded, OptionRow, Status } from "../kit";
 import type { Tone } from "../format";
 import { liveCalls, useSwitches, type Switch, type SwitchGroup, type SwitchState } from "../live";
 import { openAsTestStudent, setTestMode, testModeCalls, useTestMode } from "../test-mode";
@@ -123,7 +123,7 @@ export function SwitchesScreen() {
                 { value: count("off"), label: "hidden", onPress: () => setShow("off") },
               ]}
             />
-            <FilterChips label="Show" value={show} onChange={setShow} testID="switch-filter" options={[{ id: "", name: "All" }, { id: "unlocked", name: "Open" }, { id: "live", name: "Shown, locked" }, { id: "off", name: "Hidden" }]} />
+            <Filters testID="switches-filter" groups={[filterGroup({ label: "Show", value: show, onChange: setShow, testID: "switch-filter", options: [{ id: "", name: "All" }, { id: "unlocked", name: "Open" }, { id: "live", name: "Shown, locked" }, { id: "off", name: "Hidden" }] })]} />
             {groups.map((g) => {
               const items = g.items.filter((f) => !show || f.state === show);
               if (!items.length) return null;

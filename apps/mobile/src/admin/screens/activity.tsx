@@ -3,12 +3,12 @@ import { pushOnce } from "@/api/prefetch";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Row, RowList, RowsSkeleton, screenList } from "@/ds";
+import { Row, RowList, RowsSkeleton, screenList, Filters, filterGroup } from "@/ds";
 import { EmptyState, ListRow, Screen, SlotRows } from "../ui";
 import { space } from "@/theme";
 import { useActivity, useCohorts, useRefreshAdmin } from "../api";
 import { ago, day, pct } from "../format";
-import { Block, Dot, Figures, FilterChips, Loaded, Meter, Quiet, ScrollTabs, Status, TabSwap } from "../kit";
+import { Block, Dot, Figures, Loaded, Meter, Quiet, ScrollTabs, Status, TabSwap } from "../kit";
 import { AdminTop, openStudent } from "../nav";
 import { NeedHelp } from "./need-help";
 
@@ -95,7 +95,7 @@ function Students() {
         const top = Math.max(1, ...rows.map((r) => r.min30));
         return (
           <>
-            <FilterChips label="Sort" value={by} onChange={setBy} options={SORTS} testID="activity-sort" />
+            <Filters testID="activity-filter" groups={[filterGroup({ label: "Sort", value: by, onChange: setBy, options: SORTS, testID: "activity-sort" })]} />
             {rows.length ? (
               <SlotRows
                 list={screenList<(typeof rows)[number]>({

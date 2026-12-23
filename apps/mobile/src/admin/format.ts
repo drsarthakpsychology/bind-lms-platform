@@ -224,7 +224,6 @@ export function filterStudents(rows: AdminStudentRow[], f: StudentFilters): Admi
   };
   return [...list].sort(by[f.sort]);
 }
-export const filterCount = (f: StudentFilters) => [f.cohort, f.account, f.presence, f.attention ? "1" : ""].filter(Boolean).length;
 
 /** The list as CSV, for the share sheet (the website's Download list). */
 export function studentsCsv(rows: AdminStudentRow[]): string {
