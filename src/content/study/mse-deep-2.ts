@@ -419,7 +419,7 @@ Q: An inner urge to keep moving after an increase in antipsychotic dose is:
 Q: Keeping an imposed awkward posture for a long time is:
 - Mannerism
 - Stereotypy
-- *Catalepsy (waxy flexibility)
+- *Catalepsy
 - Echopraxia
 > A catatonic sign.
 

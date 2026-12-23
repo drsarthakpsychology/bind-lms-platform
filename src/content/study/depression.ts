@@ -2340,7 +2340,7 @@ Q: SSRI benefit lags behind SERT blockade mainly because:
 
 Q: Dry mouth, constipation and urinary retention from a tricyclic come from blocking:
 - H1 receptors
-- *Muscarinic M1 receptors
+- *Muscarinic receptors
 - Alpha-1 receptors
 - 5HT3 receptors
 > Anticholinergic effects.

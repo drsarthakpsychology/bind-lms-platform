@@ -182,7 +182,7 @@ Memory is **reconstructive**, not a recording.
   "choices": [
     { "label": "Run it: the officer has authority and it may solve the case", "verdict": "harm", "outcome": "The test is later ruled unlawful and the case collapses; the boy is harmed.", "why": "The Supreme Court held involuntary tests unconstitutional, and the boy is a child under the JJ Act with added protections." },
     { "label": "Decline; explain the Selvi judgment and the need for informed, voluntary consent with legal safeguards, and suggest proper procedures under the Juvenile Justice Act", "verdict": "best", "outcome": "The officer follows lawful procedures and the evidence holds up.", "why": "This respects the law, the boy's rights and the limits of the technique." },
-    { "label": "Run the test but keep the results unofficial", "verdict": "ok", "outcome": "You have still conducted an unlawful test on a child.", "why": "Keeping it unofficial does not make it consensual or lawful." }
+    { "label": "Run the test but keep the results unofficial", "verdict": "harm", "outcome": "You have still conducted an unlawful test on a child.", "why": "Keeping it unofficial does not make it consensual or lawful." }
   ]
 }
 :::
