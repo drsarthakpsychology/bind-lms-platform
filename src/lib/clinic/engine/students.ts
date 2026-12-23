@@ -19,7 +19,7 @@ import type {
 } from "@/lib/app-api/contract";
 import { isOfflineCase, toSendOf } from "../case-count";
 import { cohortStudents, fetchAll, loadBundle, must, myVisits, namesOf, quotaFor, studentCohort, type Db } from "../data";
-import { missingOpdPrefs, startDateFor, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
+import { missingOpdPrefs, shiftShown, startDateFor, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
 import { addDays, daysBetween, hhmm, instant, isDate, localDate, weekday } from "../time";
 import { batchOfKind } from "../timetable";
 import { timesOf } from "../teams";
@@ -56,6 +56,9 @@ async function notCompleted(db: Db, cohortId: string): Promise<void> {
 /** Keeps the older time-of-day pick in step (older app builds read it): morning or evening only. */
 async function syncOldBatch(db: Db, cohortId: string, userId: string, shift: ClinicOpdShift | null | undefined, actor: string): Promise<void> {
   if (shift !== "morning" && shift !== "evening") return;
+  // In a team the time is the team's: a student's changed answer is a wish for the next schedule. An admin's change counts.
+  const team = actor !== userId ? null : softOpd(await db.from("clinic_team_members").select("team_id").eq("cohort_id", cohortId).eq("user_id", userId).maybeSingle(), null as { team_id: string } | null);
+  if (team) return;
   await db.from("clinic_opd_prefs").upsert({ user_id: userId, cohort_id: cohortId, batch: shift, set_by: actor, updated_at: new Date().toISOString() }, { onConflict: "user_id,cohort_id" });
 }
 
@@ -372,7 +375,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
     .filter((d) => !loggedIds.has(d.id))
     .map((d) => ({ assignmentId: d.id, date: d.date, batch: d.batch, ...sessionTime(d.date, d.batch), pinned: Boolean(d.pinned), teamMates: mates.get(`${d.date}|${d.batch}`) ?? 0, teamMateNames: mateNames.get(`${d.date}|${d.batch}`) ?? [] }));
 
-  const shift = (profile.shift ?? pref?.batch ?? null) as ClinicOpdShift | null;
+  const shift = shiftShown<ClinicOpdShift>({ inTeam: Boolean(teamRow?.team_id), answer: profile.shift, pick: pref?.batch });
   // The OPD dates the admin set (one source: the settings, else the newest round's).
   const win = await opdWindow(db, cohortId, raw);
   const datesSet = windowSet(win);
@@ -430,7 +433,8 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
     papers: { due, overdue, changes },
     updates,
     availability: {
-      shift,
+      // Their own answer, for the form.
+      shift: (profile.shift ?? pref?.batch ?? null) as ClinicOpdShift | null,
       durationKey: profile.duration_key,
       durationWeeks: profile.duration_weeks,
       away: awayRows.filter((a) => a.kind === "away" && a.date >= today).map((a) => a.date).sort(),

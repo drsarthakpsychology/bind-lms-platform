@@ -11,7 +11,7 @@ import type {
 } from "@/lib/app-api/contract";
 import { casesAskedOf, toSendOf } from "../case-count";
 import { adminCohort, chunk, loadBundle, myVisits, seenCohorts, type Db } from "../data";
-import { durationDays, missingOpdPrefs, type OpdStartRuleRow } from "../opd-store";
+import { durationDays, missingOpdPrefs, shiftShown, type OpdStartRuleRow } from "../opd-store";
 import { addDays, hhmm, localDate } from "../time";
 import { can, type Who } from "../perm";
 import { fmtSeat } from "./explain";
@@ -170,7 +170,7 @@ export async function boardRows(db: Db, loaded: Loaded, now: number): Promise<{ 
       status: s.status,
       priority: staff.get(s.userId)?.priority ?? "normal",
       duration: durationOf(p?.duration_key, p?.duration_weeks),
-      shift: (p?.shift ?? members.get(s.userId)?.batch ?? null) as ClinicOpdShift | null,
+      shift: shiftShown<ClinicOpdShift>({ inTeam: Boolean(bundle.teams[s.userId]), answer: p?.shift, pick: members.get(s.userId)?.batch }),
       startDate: s.startDate,
       endDate: s.endDate,
       cases: { done: doneN, offline: offline.get(s.userId) ?? 0, required, remaining },

@@ -89,3 +89,15 @@ describe("one answer to what is still to send, by day", () => {
     expect(attentionCounts(b, d.tables.clinic_case_records as never, d.tables.clinic_case_papers as never, [U, sid(1)], TODAY)).toEqual(new Map([[U, { count: 2, late: true }]]));
   });
 });
+
+describe("one time of day", () => {
+  it("moved to an evening team: the student's plan, the admin board and the clinic pages say evening; the answer stays as it was", async () => {
+    const d = db();
+    Object.assign(d.tables.clinic_opd_students.find((r) => r.user_id === U)!, { shift: "morning" });
+    d.tables.clinic_opd_prefs.push({ user_id: U, cohort_id: COHORT, batch: "evening" });
+    d.tables.clinic_team_members.push({ cohort_id: COHORT, user_id: U, team_id: "t1" });
+    const s = await everyScreen(d, U);
+    expect([s.plan.shift, s.board.shift, s.tracker.batch]).toEqual(["evening", "evening", "evening"]);
+    expect(d.tables.clinic_opd_students.find((r) => r.user_id === U)!.shift).toBe("morning");
+  });
+});
