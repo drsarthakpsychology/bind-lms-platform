@@ -92,5 +92,5 @@ export const changeDecisionSchema = z.object({
   decision: z.enum(["approve", "reject"]),
   note: z.string().trim().max(200).optional(),
   change: z.boolean().optional(),
-  apply: z.object({ partners: z.enum(["together", "alone"]).optional(), toDate: date.nullable().optional(), toBatch: batch.optional(), toTeamId: uuid.optional() }).optional(),
+  apply: z.object({ partners: z.literal("together").optional(), toDate: date.nullable().optional(), toBatch: batch.optional(), toTeamId: uuid.optional() }).optional(),
 });

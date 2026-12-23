@@ -113,6 +113,36 @@ describe("the number the admin saw", () => {
     expect(await w.done()).toBe(4);
   });
 
+  it("Approve from an older app shows the number first; the next tap counts exactly that number", async () => {
+    const w = world();
+    const p = await w.send(2);
+    const approve = (now = NOW) => reviewPaper(w.db, ADMIN, p, { decision: "approve" }, now);
+    await expect(approve()).rejects.toThrow("The student wrote 2 cases for");
+    expect([await w.done(), w.t().clinic_attendance!.length]).toEqual([0, 0]);
+    // Changed in between: the new number is shown, not counted.
+    await submitCaseLog(w.db, S, { assignmentId: DAY, cases: 6 }, NOW);
+    await expect(approve(NOW + 1000)).rejects.toThrow("The student wrote 6 cases for");
+    expect(await w.done()).toBe(0);
+    expect((await approve(NOW + 2000)).status).toBe("approved");
+    expect([await w.done(), w.t().clinic_attendance!.length]).toEqual([6, 1]);
+  });
+
+  it("the student said absent, then sent a PDF: accepting counts it; absent set by an admin stays", async () => {
+    const w = world();
+    await submitCaseLog(w.db, S, { assignmentId: DAY, cases: 0, absent: true }, NOW);
+    const p = await w.send(2);
+    await expect(reviewPaper(w.db, ADMIN, p, { decision: "approve" }, NOW)).rejects.toThrow("2 cases");
+    await reviewPaper(w.db, ADMIN, p, { decision: "approve" }, NOW + 1000);
+    expect(await w.done()).toBe(2);
+    const x = world();
+    const q = await x.send(2);
+    x.t().clinic_case_logs!.push({ id: "l", assignment_id: DAY, user_id: S, cohort_id: COHORT, date: "2026-11-13", cases: 0, absent: true, note: null, source: "admin" });
+    await expect(acceptVisit(x.db, ADMIN, q, NOW, undefined, 2)).rejects.toThrow("marked this student absent");
+    expect(x.t().clinic_case_logs).toMatchObject([{ absent: true, cases: 0 }]);
+    expect([x.t().clinic_attendance, x.t().clinic_sessions]).toEqual([[], []]);
+    expect(x.t().clinic_case_papers![0]!.status).toBe("submitted");
+  });
+
   it("once the admin opened the PDF the student cannot change the number", async () => {
     const w = world();
     const p = await w.send(2);

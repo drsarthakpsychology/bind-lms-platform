@@ -195,7 +195,7 @@ export async function reviewPaper(db: Db, who: Staff, paperId: string, body: z.i
   // The one PDF of an OPD day (23 Dec 2026) also counts the cases and the attendance: older app versions decide it here.
   const visits = await import("../visit-cases");
   if (await visits.isOpenVisitPaper(db, caseRec)) {
-    if (body.decision === "approve") await visits.acceptVisit(db, who, p.id, now, notify);
+    if (body.decision === "approve") await visits.acceptFromOlder(db, who, p.id, now, notify);
     else await visits.sendVisitBack(db, who, p.id, note ?? undefined, now, notify);
     return adminPaperView(db, await loadPaper(db, paperId), caseRec);
   }

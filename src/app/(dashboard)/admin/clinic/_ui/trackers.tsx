@@ -45,7 +45,7 @@ export function Trackers({
   /** Changes the attendance a certificate needs (Super Admin only; absent: shown, not editable). */
   saveMin?: SaveAttendanceMin;
 }) {
-  const min = data.attendanceMin ?? 75;
+  const min = data.attendanceMin ?? 80;
   const chips = React.useMemo(() => trackerChips(min), [min]);
   const sorted = React.useMemo(() => [...data.rows].sort(byName), [data.rows]);
   const find = useListFind({ items: sorted, person, chips, defaultChip: "all", initial: findFirst });

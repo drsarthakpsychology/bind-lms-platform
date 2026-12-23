@@ -58,7 +58,7 @@ function Ask({ x }: { x: Item }) {
       </View>
       <T num>{x.what}</T>
       {x.reason ? <FullReason text={x.reason} testID={`req-${x.id}-reason`} /> : null}
-      {x.status === "waiting" && x.partners ? <T v="small" testID={`req-${x.id}-partners`}>{`Travels with ${x.partners.names}.${x.partners.note ? ` ${x.partners.note}` : ""}`}</T> : null}
+      {x.status === "waiting" && x.partners ? <T v="small" testID={`req-${x.id}-partners`}>{`Travels with ${x.partners.names}, so they move together.${x.partners.note ? ` ${x.partners.note}` : ""}`}</T> : null}
       {cost ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space[2] }}>
           <T v="small" num testID={`req-${x.id}-cost`}>
@@ -95,7 +95,7 @@ function Body({ d }: { d: W.ClinicRequests }) {
   const [give, setGive] = React.useState<{ name: string; dates: string[] } | null>(null);
   const [declining, setDeclining] = React.useState<Item | null>(null);
   const decide = async (x: Item, decision: Decision, note?: string, partners?: W.ClinicPartnerChoice): Promise<boolean> => {
-    const r = await run("clinic", () => adminClinicCalls.decideRequest({ source: x.source, id: x.id, decision, ...(note ? { note } : {}), ...(partners ? { partners } : {}) }), { tag: `${x.id}:${partners === "alone" ? "alone" : decision}` });
+    const r = await run("clinic", () => adminClinicCalls.decideRequest({ source: x.source, id: x.id, decision, ...(note ? { note } : {}), ...(partners ? { partners } : {}) }), { tag: `${x.id}:${decision}` });
     if (r === undefined) return false;
     const line = `${x.name ?? "Student"}: ${r.message}`;
     // Days still missing stay on the page until the admin has given one.
@@ -124,11 +124,6 @@ function Body({ d }: { d: W.ClinicRequests }) {
                 {part.waiting.map((x) => (
                   <View key={x.id} testID={`req-${x.id}`} style={{ paddingVertical: space[3], gap: space[3] }}>
                     <Ask x={x} />
-                    {canWrite && x.partners ? (
-                      <View style={{ flexDirection: "row" }}>
-                        <SmallButton label={`Approve only ${x.name ?? "this student"}`} busy={busy === `${x.id}:alone`} onPress={() => decide(x, "approve", undefined, "alone")} testID={`req-${x.id}-alone`} />
-                      </View>
-                    ) : null}
                     {canWrite ? (
                       <View style={{ flexDirection: "row", gap: space[2] }}>
                         <View style={{ flex: 1 }}>

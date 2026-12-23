@@ -116,15 +116,15 @@ type Applied = {
 };
 
 /**
- * Who moves. Travel partners share their days, so a change that parts them is never made quietly:
- * the admin chooses "together" or "alone". An older app cannot choose, so it is told where to.
+ * Who moves. Travel partners always stay together (owner), so a change that would part them moves
+ * them all, once the admin has seen who. An older app does not show that, so it is told where to.
  */
 function movers(ctx: Ctx, plan: RoundPlan, row: DayRequestRow, choice: ClinicPartnerChoice | undefined): string[] {
   const apart = partedFrom(plan, ctx.input.together, row.user_id, row.kind === "date" ? { kind: "date", date: row.from_date! } : { kind: "batch", to: row.to_batch! });
-  if (!apart.length || choice === "alone") return [row.user_id];
+  if (!apart.length) return [row.user_id];
   if (choice === "together") return [row.user_id, ...apart];
   const name = (u: string) => ctx.names.get(u);
-  throw new ApiFail("conflict", `${name(row.user_id) ?? "This student"} travels with ${namesOfAll(apart.map(name))}. Approve this on the Requests page: move them together, or only this student.`);
+  throw new ApiFail("conflict", `${name(row.user_id) ?? "This student"} travels with ${namesOfAll(apart.map(name))}. Travel partners stay together, so approve this on the Requests page to move them together.`);
 }
 
 /** The same days for travel partners moved together: only days all of them can come to, with a seat for each. */
@@ -154,16 +154,19 @@ function pickTeam(ctx: Ctx, row: DayRequestRow, users: readonly string[], asked:
   const size = (id: string) => ctx.live.members.filter((m) => m.team_id === id && !users.includes(m.user_id)).length;
   const fits = (id: string) => size(id) + users.length <= ctx.input.rule.max;
   const side = ctx.live.teams.filter((t) => t.batch === want);
+  const mates = (ctx.input.together ?? []).find((g) => g.includes(row.user_id)) ?? [];
+  const mateTeam = side.find((t) => ctx.live.members.some((m) => m.team_id === t.id && mates.includes(m.user_id) && !users.includes(m.user_id)));
   if (asked) {
     const t = side.find((x) => x.id === asked);
     if (!t) throw new ApiFail("bad_request", `Pick a ${want} team.`, { fields: ["apply.toTeamId"] });
+    if (mateTeam && mateTeam.id !== t.id) throw new ApiFail("conflict", `Their travel partner is in ${mateTeam.name}. Travel partners stay together, so pick that team.`);
     return t;
   }
   if (!side.length) throw new ApiFail("conflict", `There is no ${want} team to move into.`);
-  const mates = (ctx.input.together ?? []).find((g) => g.includes(row.user_id)) ?? [];
-  const mateTeam = side.find((t) => ctx.live.members.some((m) => m.team_id === t.id && mates.includes(m.user_id) && !users.includes(m.user_id)));
   const open = side.filter((t) => fits(t.id)).sort((a, b) => size(a.id) - size(b.id) || a.position - b.position);
-  const t = mateTeam && fits(mateTeam.id) ? mateTeam : open[0];
+  // Their partner is in that team already: any other team would part them.
+  if (mateTeam && !fits(mateTeam.id)) throw new ApiFail("conflict", `${mateTeam.name}, where their travel partner is, has no room. Make room there first.`);
+  const t = mateTeam ?? open[0];
   if (!t) throw new ApiFail("conflict", `No ${want} team has room for ${users.length === 1 ? "one more student" : `${users.length} more students`}. Move them by hand in the Published tab.`);
   return t;
 }

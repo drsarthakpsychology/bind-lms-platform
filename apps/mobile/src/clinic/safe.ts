@@ -388,7 +388,7 @@ export function trackers(v: unknown): C.ClinicStudents {
   const r = obj(v);
   return {
     cohortId: strOr(r.cohortId),
-    attendanceMin: Math.max(0, Math.min(100, Math.round(num(r.attendanceMin, 75)))),
+    attendanceMin: Math.max(0, Math.min(100, Math.round(num(r.attendanceMin, 80)))),
     items: arr(r.rows)
       .map((x) => {
         const o = obj(x);

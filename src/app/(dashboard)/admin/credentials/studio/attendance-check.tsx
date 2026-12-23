@@ -20,23 +20,20 @@ export function useAttendance(picked: readonly { userId: string }[], cohortId: s
     const need = key.split(",").filter((id) => id && !asked.current.has(tag(id)));
     if (!need.length) return;
     for (const id of need) asked.current.add(tag(id));
-    let alive = true;
     void certificateAttendance(need, batch || null)
       .catch(() => null)
       .then((r) => {
-        if (r && alive) setGot((g) => ({ ...g, [batch]: { min: { ...g[batch]?.min, ...r.min }, percent: { ...g[batch]?.percent, ...r.percent } } }));
+        // Kept even when more were picked meanwhile: they are not asked for again.
+        if (r) setGot((g) => ({ ...g, [batch]: { min: { ...g[batch]?.min, ...r.min }, percent: { ...g[batch]?.percent, ...r.percent } } }));
         else for (const id of need) asked.current.delete(tag(id));
       });
-    return () => {
-      alive = false;
-    };
   }, [key, batch]);
   const of = (id: string): number | null | undefined => got[batch]?.percent[id];
   const min = (id: string) => got[batch]?.min[id] ?? 0;
   return { min, of, under: (id: string) => typeof of(id) === "number" && of(id)! < min(id) };
 }
 
-/** "Attendance 62%, needs 75%" (nothing while it is read). */
+/** "Attendance 62%, needs 80%" (nothing while it is read). */
 export function AttendanceLine({ pct, min }: { pct: number | null | undefined; min: number }) {
   if (pct === undefined) return null;
   const low = pct !== null && pct < min;

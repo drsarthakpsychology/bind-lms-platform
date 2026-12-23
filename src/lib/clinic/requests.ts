@@ -31,7 +31,7 @@ export const requestDecideSchema = z
     id: z.string().uuid(),
     decision: z.enum(["approve", "decline", "take_back"]),
     note: z.string().trim().max(200).optional(),
-    partners: z.enum(["together", "alone"]).optional(),
+    partners: z.literal("together").optional(),
   })
   .strict();
 

@@ -281,7 +281,7 @@ export type ClinicStudent = {
   /** False: not on the OPD list, so no cases are asked of them. */
   opd?: false;
 };
-/** `attendanceMin`: the attendance a certificate needs in this batch, percent (75 from older servers). */
+/** `attendanceMin`: the attendance a certificate needs in this batch, percent (80 from older servers). */
 export type ClinicStudents = { cohortId: string | null; items: ClinicStudent[]; attendanceMin: number };
 
 /** `validFrom`/`validTo`: the first and last day it repeats (null: no limit). Kept as they are when the slot is changed. */

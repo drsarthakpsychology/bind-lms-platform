@@ -107,7 +107,7 @@ function Ask({ x }: { x: ClinicRequestItem }) {
       {x.reason ? <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{x.reason}</span> : null}
       {x.status === "waiting" && x.partners ? (
         <span className="type-small">
-          Travels with {x.partners.names}. {x.partners.note}
+          Travels with {x.partners.names}, so they move together. {x.partners.note}
         </span>
       ) : null}
       {cost ? (
@@ -149,20 +149,9 @@ function Waiting({ x, canWrite, busy, locked, run }: { x: ClinicRequestItem; can
         </form>
       ) : (
         <span className="flex flex-wrap gap-2">
-          {x.partners ? (
-            <>
-              <button type="button" disabled={locked} onClick={() => void run(x, "approve", { partners: "together" })} className={btn.ink} aria-label={`Approve for ${x.name ?? "the student"} and ${x.partners.names}, ${x.what}`}>
-                {busy ? "Approving" : `Approve, with ${x.partners.names}`}
-              </button>
-              <button type="button" disabled={locked} onClick={() => void run(x, "approve", { partners: "alone" })} className={btn.quiet} aria-label={`Approve only ${x.name ?? "the student"}, ${x.what}`}>
-                Only {x.name ?? "this student"}
-              </button>
-            </>
-          ) : (
-            <button type="button" disabled={locked} onClick={() => void run(x, "approve")} className={btn.ink} aria-label={`Approve ${x.name ?? "student"}, ${x.what}`}>
-              {busy ? "Approving" : "Approve"}
-            </button>
-          )}
+          <button type="button" disabled={locked} onClick={() => void run(x, "approve", x.partners ? { partners: "together" } : {})} className={btn.ink} aria-label={`Approve ${x.name ?? "student"}${x.partners ? ` together with ${x.partners.names}` : ""}, ${x.what}`}>
+            {busy ? "Approving" : x.partners ? "Approve together" : "Approve"}
+          </button>
           <button type="button" disabled={locked} onClick={() => setDeclining(true)} className={btn.quiet} aria-label={`Decline ${x.name ?? "student"}, ${x.what}`}>
             Decline
           </button>

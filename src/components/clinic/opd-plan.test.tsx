@@ -210,7 +210,7 @@ describe("case paper upload", () => {
     expect(screen.getByText("Uploading 50%")).toBeTruthy();
     await act(async () => release!(200));
     expect(await screen.findByText("Uploaded. Waiting for review.")).toBeTruthy();
-    expect(actions.finish).toHaveBeenCalledWith("p1");
+    expect(actions.finish).toHaveBeenCalledWith("p1", true);
     expect(container.textContent).not.toMatch(DASH);
   });
 

@@ -1140,7 +1140,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       return ok({ deleted: n });
     }
     if (is("POST", "/clinic/admin/opd/remind")) return ok<W.ClinicRemindResult>({ notified: people.filter((p) => visits(s, p.id).some((v) => v.state === "due")).length });
-    if (is("GET", "/clinic/admin/trackers")) return ok<W.ClinicTrackers>({ v: 1, cohortId, rows: people.map((p) => trackerRow(s, p)), attendanceMin: s.attendanceMin ?? 75 });
+    if (is("GET", "/clinic/admin/trackers")) return ok<W.ClinicTrackers>({ v: 1, cohortId, rows: people.map((p) => trackerRow(s, p)), attendanceMin: s.attendanceMin ?? 80 });
     // One student's tracker: attendance, leave, OPD visits and the allowance log.
     if ((m = is("GET", "/clinic/admin/students/:id"))) {
       const p = people.find((x) => x.id === m![0]);

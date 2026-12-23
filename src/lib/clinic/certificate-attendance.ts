@@ -5,7 +5,7 @@ import { chunk, loadBundle, must, mySessions, summaryOf, todayOf, type Db } from
 
 /**
  * Attendance next to a certificate. How much is needed is set for each batch
- * (./attendance-min.ts, 75 until changed). It only warns: the admin decides. The percentage is the one shared count (data.ts summaryOf), the same number as
+ * (./attendance-min.ts, 80 until changed). It only warns: the admin decides. The percentage is the one shared count (data.ts summaryOf), the same number as
  * the student's own page and the progress list.
  */
 
