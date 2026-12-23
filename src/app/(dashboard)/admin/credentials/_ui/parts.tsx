@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Plus, Search, X } from "lucide-react";
 
+import { PersonPhoto } from "@/components/person/person-photo";
 import { cn } from "@/lib/utils";
 import { control } from "../../_v2/kit";
 
@@ -91,7 +92,7 @@ export function StudentFinder({
                   className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] min-w-0 items-center gap-3 rounded-md px-2 py-2 text-left outline-none transition-colors duration-[var(--ds-state)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block type-small font-semibold [overflow-wrap:anywhere]">{s.name}</span>
+                    <span className="block type-small font-semibold [overflow-wrap:anywhere]"><PersonPhoto id={s.id} name={s.name} onlyPhoto className="mr-2 size-7 align-middle" />{s.name}</span>
                     <span className="block type-caption text-muted-foreground [overflow-wrap:anywhere]">{s.roll ?? "No roll number"} · {s.email}</span>
                   </span>
                   <Plus className="size-4 shrink-0 text-muted-foreground" aria-hidden />

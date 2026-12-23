@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, BadgeCheck, Mic, MicOff, RotateCcw, Sparkles, TriangleAlert, Users } from "lucide-react";
+import { MicNote } from "@/components/permissions/mic";
 import { selfScore, type SelfScore } from "@/lib/prep/interview";
 import { cn } from "@/lib/utils";
 import { ToolHeader } from "@/components/help/tool-header";
@@ -120,6 +121,7 @@ function AnswerBox({ id, label, value, onChange }: { id: string; label: string; 
           {dict.listening ? "Stop speaking" : "Speak instead"}
         </button>
       ) : null}
+      {dict.supported ? <MicNote /> : null}
     </div>
   );
 }

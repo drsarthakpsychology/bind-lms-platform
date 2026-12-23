@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Lightbulb } from "lucide-react";
+import { PersonPhoto } from "@/components/person/person-photo";
 import { Badge } from "@/components/ui/badge";
 import { mobileDisplay, waNumber } from "@/lib/crm/views";
 import { cn } from "@/lib/utils";
@@ -21,6 +22,8 @@ export type PersonHeaderProps = {
   flags: string[];
   isTest: boolean;
   next: { label: string; why: string };
+  /** The photo (with its menu, when the admin may change it). Initials without one. */
+  photo?: React.ReactNode;
   /** The next-step control (a link or a client button); omitted when nothing is needed. */
   nextAction?: React.ReactNode;
   /** The action rail (Message, Add to cohort, Send login link, Issue certificate). */
@@ -37,12 +40,7 @@ export function PersonHeader(p: PersonHeaderProps) {
   return (
     <header className="space-y-4 rounded-xl border-2 border-foreground bg-card p-4 sm:p-5">
       <div className="flex items-start gap-3 sm:gap-4">
-        <span
-          aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-foreground bg-primary font-pix text-base text-primary-foreground sm:size-14 sm:text-lg"
-        >
-          {p.name.slice(0, 1).toUpperCase()}
-        </span>
+        {p.photo ?? <PersonPhoto id={null} name={p.name} className="size-14 type-body" />}
         <div className="min-w-0 flex-1">
           <h1 className="text-h2 break-words sm:text-h1">{p.name}</h1>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-small text-muted-foreground">

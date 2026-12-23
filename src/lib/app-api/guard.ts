@@ -12,6 +12,8 @@ import { readFlags } from "@/lib/flags";
 import { gatesNeedFlags } from "@/lib/auth/api-gate";
 import { accountProblem, authFailureCode, bearerToken, jwtExpired, jwtSubject } from "./guard-rules";
 import { userFromClaims, verifyClaims } from "@/lib/auth/claims";
+import { APP_CAN_HEADER, appCanPhoto, freeAppRequest } from "@/lib/profile-photo/rules";
+import { photoAskFor } from "@/lib/profile-photo/store";
 
 export type { ApiGate } from "@/lib/auth/api-guard";
 
@@ -93,6 +95,7 @@ export async function assertAccountAndDevice(profile: Profile, deviceId: string,
  *     separate sessions.
  *  4. The gates: lectures-only scope, sections switched off for this student
  *     and feature flags, decided by the website's own decideApiAccess.
+ *  5. The profile photo is in (403 photo_needed; only builds with the photo step).
  *
  * Throws ApiFail; the route wrapper turns it into the JSON error.
  */
@@ -160,6 +163,10 @@ export async function requireAppUser(req: Request, gates: ApiGate | readonly Api
     const blocks = sameId && blocksP ? blocksP : null;
     const decision = await evaluate(profile, list, blocks ? { blocks: () => blocks } : {});
     if (!decision.ok) throw new ApiFail(decision.reason === "account_blocked" ? "account_blocked" : decision.reason);
+
+    // The profile photo comes first, but only in builds that have the photo step, and never in the way of sending work,
+    // marking attendance or an exam (src/lib/profile-photo/rules.ts).
+    if (appCanPhoto(req.headers.get(APP_CAN_HEADER)) && !freeAppRequest(req.method, new URL(req.url).pathname.replace(/^\/api\/app\/v1/, "")) && (await photoAskFor(profile))) throw new ApiFail("photo_needed");
 
     const context: AppRequestContext = {
       accessToken: token,

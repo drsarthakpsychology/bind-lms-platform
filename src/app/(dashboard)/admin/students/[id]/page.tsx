@@ -20,6 +20,7 @@ import { LockToggle } from "@/components/admin/lock-toggle";
 import { Badge } from "@/components/ui/badge";
 import { StudentActions } from "../student-actions";
 import { LoginQuick } from "../login-quick";
+import { AdminPhoto } from "@/components/profile-photo/admin-photo";
 import { PersonHeader, NextStepLink } from "@/components/admin/person-header";
 import { NextStepAction, StudentActionRail } from "@/components/admin/student-action-rail";
 import { InlineReply } from "@/components/admin/inbox-reply";
@@ -196,6 +197,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
       </Link>
 
       <PersonHeader
+        photo={<AdminPhoto id={id} name={name} canWrite={canWrite && p.role === "student"} />}
         name={name}
         roll={(extra?.roll_number as string | null) ?? null}
         email={email}

@@ -25,6 +25,8 @@ export const APP_HEADERS = {
   appVersion: "X-App-Version",
   /** "android" | "ios". */
   platform: "X-App-Platform",
+  /** What this build can show, comma separated ("photo": the profile photo step). Older builds send nothing. */
+  can: "X-App-Can",
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -67,6 +69,8 @@ export type ApiErrorCode =
   | "feature_locked"
   /** 403: the feature is off. */
   | "feature_off"
+  /** 403: a profile photo is needed first. Only sent to builds whose X-App-Can says "photo". Show the photo step. */
+  | "photo_needed"
   /** 403: anything else the caller may not do (not enrolled, not the owner, not an admin). */
   | "forbidden"
   /** 403: the phone was changed too many times this month. `details.nextChangeAt` says when it frees up. */
@@ -392,7 +396,12 @@ export type Me = {
    * attendance) are closed. Older servers leave it out (read as false).
    */
   batchEnded?: boolean;
+  /** The student must add a profile photo now ("first"), or the admin asked for a clearer one. Null or absent: nothing to do. */
+  photoAsk?: "first" | "clearer" | null;
 };
+
+/** GET /people/photos: every profile photo this account may see, person id to version (part of the picture's address). */
+export type PeoplePhotos = { photos: Record<string, string> };
 
 // ---------------------------------------------------------------------------
 // Test mode (admins): a hidden test student per admin

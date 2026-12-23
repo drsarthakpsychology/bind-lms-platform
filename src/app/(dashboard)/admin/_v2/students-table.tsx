@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronRight, Download, KeyRound, ListFilter, Loader2, Lock, MessageSquare, Search, Unlock, X } from "lucide-react";
 import { toast } from "sonner";
+import { PersonPhoto } from "@/components/person/person-photo";
 import { ACCOUNT_LABEL, ACCOUNT_TONE, type AccountStatus } from "@/lib/people/account-status";
 import { FLAG_LABEL } from "@/lib/people/attention";
 import type { Presence } from "@/lib/people/presence";
@@ -270,7 +271,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                         </label>
                       </td>
                       <td className={cn(cell, "max-w-0 w-[34%]")}>
-                        <Link href={`/admin/students/${r.id}`} className="font-semibold underline-offset-4 outline-none hover:underline focus-visible:underline [overflow-wrap:anywhere]">{r.name}</Link>
+                        <Link href={`/admin/students/${r.id}`} className="font-semibold underline-offset-4 outline-none hover:underline focus-visible:underline [overflow-wrap:anywhere]"><PersonPhoto id={r.id} name={r.name} className="mr-2 size-8 align-middle" />{r.name}</Link>
                         <span className="block type-caption font-medium text-muted-foreground [overflow-wrap:anywhere]">
                           {r.roll ? <span className="type-num text-foreground">{r.roll}</span> : "No roll no."} · {r.email}
                         </span>
@@ -337,6 +338,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                     <input type="checkbox" className={check} checked={sel} onChange={() => togglePick(r.id)} aria-label={`Select ${r.name}`} />
                   </label>
                   <Link href={`/admin/students/${r.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-2 rounded-lg py-2 pr-1 outline-none focus-visible:ring-2 focus-visible:ring-ring active:bg-[var(--ds-tint)]">
+                    <PersonPhoto id={r.id} name={r.name} className="size-10" />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="type-body font-semibold [overflow-wrap:anywhere]">{r.name}</span>
                       <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5">

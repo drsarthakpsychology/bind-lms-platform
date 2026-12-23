@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { primaryButton, quietButton } from "@/components/ds/parts";
+import { TURN_ON } from "@/components/permissions/ask-permission";
 import { cn } from "@/lib/utils";
 
 /**
@@ -172,6 +173,7 @@ export function QrScanner({ onRead, busy = false, className }: { onRead: (raw: s
         {busy ? <span className="absolute inset-x-0 bottom-0 bg-black/60 px-3 py-2 text-center type-small font-semibold text-white">Checking</span> : null}
       </div>
       <canvas ref={canvasRef} className="hidden" />
+      {state === "off" ? <p className="type-small text-muted-foreground">The camera is used only to read the code. If you say no, type the code instead.</p> : null}
       {on ? (
         <button type="button" className={cn(quietButton, "self-center")} onClick={close}>
           Close camera
@@ -183,7 +185,7 @@ export function QrScanner({ onRead, busy = false, className }: { onRead: (raw: s
       )}
       {state === "denied" ? (
         <p role="alert" className="type-small text-status-alert-fg">
-          The camera is blocked. Allow it in your browser settings, or type the code below.
+          The camera is off for VIBHA. {TURN_ON.camera} Or type the code below.
         </p>
       ) : null}
       {state === "none" ? (

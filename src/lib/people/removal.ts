@@ -138,7 +138,7 @@ export async function restoreAccess(db: RemovalDb, actor: Actor & { email?: stri
  */
 export type DeleteGroup = "account" | "learning" | "doubts" | "assignments" | "phone";
 export const DELETE_PROMISE: Record<DeleteGroup, string> = {
-  account: "Your sign-in, name, email and phone number",
+  account: "Your sign-in, name, email, phone number and profile photo",
   learning: "Your progress, answers, test results, highlights and notes",
   doubts: "Doubts, replies and class wall posts you wrote",
   assignments: "Assignment answers, files and voice recordings you handed in",
@@ -205,7 +205,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
 
 /** Steps that need more than one query; listed so the page test can see every group is covered. */
 export const DELETE_SPECIAL: Record<DeleteGroup, readonly string[]> = {
-  account: ["profiles", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "enquiries", "contacts", "clinic_opd_round_invites by email", "rate_limits", "app_deletion_requests"],
+  account: ["profiles", "profile_photos and their pictures", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "enquiries", "contacts", "clinic_opd_round_invites by email", "rate_limits", "app_deletion_requests"],
   learning: ["sim_sessions", "sim_turns", "sim_branches", "credentials (badges; certificates only when not kept)", "case paper files"],
   doubts: [],
   assignments: ["submissions bucket", "submission_files", "submissions"],
@@ -337,6 +337,28 @@ async function deleteCasePapers(db: RemovalDb, userId: string, failed: string[],
   }
 }
 
+/** Their profile photo: the pictures first, then the row (it cascades only when the profile itself goes). */
+async function deletePhoto(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
+  const row: Res<{ path: string | null } | null> = await db.from("profile_photos").select("path").eq("user_id", userId).maybeSingle();
+  if (row.error) {
+    if (!tableMissing(row.error)) failed.push("profile photo");
+    return;
+  }
+  if (!row.data) return;
+  try {
+    const bucket = db.storage?.from("profile-photos");
+    const listed = await bucket?.list(userId, { limit: 100 });
+    if (!bucket || !listed || listed.error) throw new Error("not listed");
+    const names = (listed.data ?? []).map((o) => `${userId}/${o.name}`);
+    if (names.length && (await bucket.remove(names)).error) throw new Error("not removed");
+  } catch (e) {
+    console.error("account delete: profile photo:", e instanceof Error ? e.message : e);
+    failed.push("profile photo");
+    return;
+  }
+  await step(db.from("profile_photos").delete().eq("user_id", userId), "profile_photos", failed);
+}
+
 /** Practice conversations with the simulated patient: turns and branches first, then the sessions. */
 async function deleteSimSessions(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
   const sessions = await readRows<{ id: string }>(db.from("sim_sessions").select("id").eq("user_id", userId), "sim_sessions", failed);
@@ -456,6 +478,7 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
   }
   await deleteSubmissions(db, targetId, failed);
   await deleteSimSessions(db, targetId, failed);
+  await deletePhoto(db, targetId, failed);
   for (const b of batches) {
     // Best effort: an older database has no planner, and the plan is checked again every night anyway.
     if (typeof db.rpc === "function") await Promise.resolve(db.rpc("clinic_opd_mark_dirty", { p_cohort: b.cohort_id, p_reason: "member" })).catch(() => undefined);
