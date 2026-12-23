@@ -48,7 +48,8 @@ describe("command palette search", () => {
     expect(off).toContain("daily");
     expect(ids({ learn: "unlocked", journal: "unlocked" })).toContain("reflect");
     expect(ids({ learn: "live" })).not.toContain("study");
-    expect(ids({ supervision: "unlocked" })).toContain("record");
+    // Tools that never opened are not in search, whatever their switch says.
+    for (const flag of ["consulting_room", "judgment", "supervision", "checkin", "skills_passport", "peer_roleplay", "case_library"]) expect(ids({ [flag]: "unlocked" })).toEqual(ids({}));
     expect(ids({}, true)).toContain("ad-students");
     expect(ids({ learn: "unlocked" }, false, ["/practice"])).not.toContain("daily");
   });

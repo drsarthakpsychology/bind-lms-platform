@@ -19,7 +19,7 @@ export function isBlocked(profile: { status?: "active" | "blocked" } | null): bo
 /**
  * The routes a lecture-only account may reach: the lecture list and player,
  * their lecture tasks (My tasks, /assignments),
- * their cohort's Doubts board, their own journey, their alerts (the list and
+ * their cohort's Doubts board, their own progress, their alerts (the list and
  * each message, which opens at /notifications/<id>) and their own
  * certificates (a certificate notice links to /achievements). Everything else
  * (Notes, Games, Practice, Medicines, Wall, Journal) needs Full access, which
@@ -30,14 +30,16 @@ export function lectureOnlyAllowed(pathname: string): boolean {
   if (pathname === "/courses" || pathname.startsWith("/courses/")) return true;
   if (pathname === "/assignments") return true;
   if (pathname === "/doubts" || pathname.startsWith("/doubts/")) return true;
-  if (pathname === "/journey") return true;
+  if (pathname === "/progress") return true;
   if (pathname === "/notifications" || pathname.startsWith("/notifications/")) return true;
   // The list and one certificate (/achievements/<id>).
   if (pathname === "/achievements" || pathname.startsWith("/achievements/")) return true;
-  // The Me tab (new design): account, help, journey and certificates links.
+  // The Me tab (new design): account, help, progress and certificates links.
   if (pathname === "/me") return true;
   // Their own record and their own requests (letter, printed certificate, data).
   if (pathname === "/me/record" || pathname === "/me/requests") return true;
+  // Calm exercises and self-checks.
+  if (pathname === "/me/care" || pathname.startsWith("/me/care/")) return true;
   return false;
 }
 

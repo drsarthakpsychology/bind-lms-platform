@@ -26,7 +26,7 @@ describe("v2 phone tabs", () => {
     ["/tools/psychopharm/lithium", "/practice/medicines"],
     ["/progress", "/me"],
     ["/study/map", "/me"],
-    ["/journey", "/me"],
+    ["/me/care", "/me"],
     ["/practice/leaderboard", "/me"],
     ["/settings", "/me"],
     ["/me", "/me"],
@@ -57,7 +57,7 @@ describe("v2 hubs", () => {
   });
   it("lecture-only Me has no full-access rows", () => {
     const me = visibleGroups(ME_GROUPS, { scope: "lectures_only" }).flatMap((g) => g.rows.map((r) => r.href));
-    expect(me).toEqual(["/journey", "/achievements", "/achievements#badges", "/me/record", "/me/requests", "/doubts", "/notifications"]);
+    expect(me).toEqual(["/progress", "/achievements", "/achievements#badges", "/me/requests", "/me/care", "/doubts", "/notifications"]);
   });
 });
 

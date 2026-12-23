@@ -22,7 +22,7 @@ export function LoginFinder({ people, v2 = false }: { people: LoginPerson[]; v2?
           <h2 id="inbox-logins" className="type-h3">
             Login details
           </h2>
-          <Link href="/admin/roster" className="inline-flex min-h-11 items-center type-small font-semibold text-link underline-offset-4 hover:underline lg:min-h-0">
+          <Link href="/admin/students/logins" className="inline-flex min-h-11 items-center type-small font-semibold text-link underline-offset-4 hover:underline lg:min-h-0">
             All logins
           </Link>
         </div>
@@ -67,7 +67,7 @@ export function LoginFinder({ people, v2 = false }: { people: LoginPerson[]; v2?
         <h2 id="inbox-logins" className="flex items-center gap-2 text-h3 font-semibold">
           <KeyRound className="size-5 text-link" aria-hidden /> Login details
         </h2>
-        <Link href="/admin/roster" className="text-sm font-bold text-link hover:underline">
+        <Link href="/admin/students/logins" className="text-sm font-bold text-link hover:underline">
           All logins
         </Link>
       </div>

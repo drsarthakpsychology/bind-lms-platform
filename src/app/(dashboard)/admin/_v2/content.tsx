@@ -31,13 +31,6 @@ export function FlagsV2({ counts, canWrite, groups }: { counts: Record<string, n
           </Block>
         ) : null,
       )}
-      <p className="type-small text-muted-foreground">
-        Rounds (flash cards) is retired. Its card review queue is still at{" "}
-        <Link href="/admin/cards" className={link}>
-          Rounds cards
-        </Link>
-        .
-      </p>
     </AdminPage>
   );
 }

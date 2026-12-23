@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { AdminLoading, AdminV2Provider } from "./v2-context";
 import { ListSkeleton } from "./kit";
 import { AdminShape, BlockShape, TableShape, TabsShape } from "./loading-shapes";
-import ClinicLeaveLoading from "../clinic/leave/loading";
+import RequestsLoading from "../clinic/requests/loading";
 import StudentLoading from "../students/[id]/loading";
 import TodayLoading from "../loading";
 import SubmissionsLoading from "../submissions/loading";
@@ -64,7 +64,7 @@ describe("admin loading (new design)", () => {
   it("area loading files render their own shape in the new design and a plain one in the old", () => {
     const { container, unmount } = render(
       <AdminV2Provider value>
-        <ClinicLeaveLoading />
+        <RequestsLoading />
         <StudentLoading />
       </AdminV2Provider>,
     );
@@ -75,7 +75,7 @@ describe("admin loading (new design)", () => {
     unmount();
     const old = render(
       <AdminV2Provider value={false}>
-        <ClinicLeaveLoading />
+        <RequestsLoading />
       </AdminV2Provider>,
     );
     expect(old.container.querySelector("[data-admin-shape]")).toBeNull();

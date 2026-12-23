@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import * as React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Check, ChevronDown, Route, ShieldCheck } from "lucide-react";
-import { requireSession } from "@/lib/auth/guards";
-import { requireFeature } from "@/lib/flags";
+import { ArrowRight, Check, ChevronDown, ShieldCheck } from "lucide-react";
+import { blockedBy } from "@/lib/access/features";
+import { loadNavAccess } from "@/lib/ui/access";
 import { MODULES } from "@/lib/study";
 import { courseProgress } from "@/lib/study/progress";
 import { CERTIFICATE_PASS_PCT, type CertModuleResult } from "@/lib/achievements/certificate";
@@ -12,12 +12,13 @@ import { certificateStatus } from "@/lib/achievements/certificate-server";
 import { emptyStudy } from "@/lib/learn/engine";
 import { loadLearnState } from "../study/actions";
 import { StrengthsPanel } from "./strengths";
-import { ProgressV2Body, ProgressV2Bones, ProgressV2Frame } from "./progress-v2";
-import { uiV2Role } from "@/lib/ui/v2-server";
+import { ProgressV2Body, ProgressV2Bones, ProgressV2Frame, RecordRow } from "./progress-v2";
+import { Rows, StreamBones } from "@/components/ds/loading";
+import { YourNumbers } from "./your-numbers";
 import { getStrengthsWeaknesses } from "@/lib/progress/strengths";
 import { RefreshOnSave } from "@/components/save/refresh-on-save";
 
-export const metadata: Metadata = { title: "Progress" };
+export const metadata: Metadata = { title: "My progress" };
 
 /** The numbers both designs show: course done, each module's reading, test results, and the next test. */
 function progressModel(state: Awaited<ReturnType<typeof loadLearnState>>, cert: Awaited<ReturnType<typeof certificateStatus>>) {
@@ -52,25 +53,37 @@ async function ProgressV2Data({ userId }: { userId: string }) {
 }
 
 /**
- * /progress: how far through the course, the certificate (which module
- * tests are passed and which remain), and strengths and weak spots.
- * One clear next step: the closest module test still to pass.
+ * /progress, My progress: the one place for "how am I doing". Points, days in
+ * a row and hours first (this was My journey), then the course: the next
+ * module test, strong and weak topics, every test and the topic map; then the
+ * one page record. A lectures-only account, or one with Study off, gets its
+ * numbers and its record.
  */
 export default async function ProgressPage() {
-  await requireFeature("learn");
-  const me = await requireSession();
-  if (!me) redirect("/login");
+  const nav = await loadNavAccess();
+  if (!nav) redirect("/login");
+  const me = nav.profile;
+  const full = nav.access.scope !== "lectures_only";
+  const blocked = nav.access.blocked ?? [];
+  const numbers = blockedBy("/journey", blocked) ? null : (
+    <React.Suspense fallback={<StreamBones><Rows n={3} sub /></StreamBones>}>
+      <YourNumbers userId={me.id} board={full && !blockedBy("/leaderboard", blocked)} />
+    </React.Suspense>
+  );
 
-  if (await uiV2Role(me.role)) {
-    // New design: the title and frame show at once; the numbers stream in
-    // under them (all three reads at the same time).
+  if (nav.v2 || !full || !nav.access.showStudy) {
+    // The title and frame show at once; the numbers stream in under them.
     return (
       <>
-        <RefreshOnSave kinds={["learn"]} />
+        <RefreshOnSave kinds={["learn", "complete", "progress"]} />
         <ProgressV2Frame>
-          <React.Suspense fallback={<ProgressV2Bones />}>
-            <ProgressV2Data userId={me.id} />
-          </React.Suspense>
+          {numbers}
+          {full && nav.access.showStudy ? (
+            <React.Suspense fallback={<ProgressV2Bones />}>
+              <ProgressV2Data userId={me.id} />
+            </React.Suspense>
+          ) : null}
+          <RecordRow />
         </ProgressV2Frame>
       </>
     );
@@ -149,16 +162,8 @@ export default async function ProgressPage() {
         </div>
       </details>
 
-      <Link href="/journey" className="group/row flex min-h-14 items-center gap-3 rounded-2xl border-2 border-foreground bg-card px-4 py-3 transition-[transform,translate,scale,box-shadow] duration-fast ease-snappy hover:-translate-y-0.5 hover:hard-shadow-sm active:translate-y-px active:shadow-none motion-reduce:hover:translate-y-0">
-        <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-md border-2 border-foreground bg-secondary">
-          <Route className="size-5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-bold leading-tight">My journey</span>
-          <span className="block text-sm text-muted-foreground">Hours, lectures and level</span>
-        </span>
-        <ArrowRight className="size-5 shrink-0 transition-transform duration-fast ease-snappy group-hover/row:translate-x-0.5" aria-hidden />
-      </Link>
+      {numbers}
+      <RecordRow />
     </div>
   );
 }

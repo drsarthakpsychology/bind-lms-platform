@@ -1,6 +1,5 @@
 import { BATCH_KEY } from "@/lib/people/visible";
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { requireAdmin, isSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/design-system/page-header";
@@ -13,7 +12,7 @@ import { FlagsV2 } from "../_v2/content";
 export const dynamic = "force-dynamic";
 
 /** Retired tools: merged elsewhere, so they are not shown here any more. */
-const RETIRED = new Set(["modules", "rounds", "learning_profile", "personalised_patients", "decoder", "knowledge_tutor"]);
+const RETIRED = new Set(["modules", "rounds", "learning_profile", "personalised_patients", "decoder", "knowledge_tutor", "peer_roleplay", "supervision", "skills_passport", "checkin"]);
 
 const LABELS: Record<string, string> = {
   case_library: "Case Library",
@@ -143,9 +142,6 @@ export default async function AdminFlagsPage() {
           </section>
         );
       })}
-      <p className="text-caption text-muted-foreground">
-        Rounds (flash cards) is retired, so its card review queue isn&apos;t in the menu any more. It&apos;s still at <Link href="/admin/cards" className="font-bold underline">Rounds cards</Link> if you need it.
-      </p>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import type * as React from "react";
-import { ArrowRight, Check, Map as MapIcon, Route } from "lucide-react";
+import { ArrowRight, Check, FileCheck, Map as MapIcon } from "lucide-react";
 import { Hero, PageFrame, Row, RowList, Section, EmptyLine, ProgressLine, StatItem, StatRow, StatusWord } from "@/components/ds";
 import { IdleArt } from "@/components/motion/idle-art";
 import { Bone, Heading, Rows, StreamBones } from "@/components/ds/loading";
@@ -34,7 +34,7 @@ export type ProgressV2Props = {
 /** The page frame: the title shows at once; the body (ProgressV2Body) streams in under it. */
 export function ProgressV2Frame({ children }: { children: React.ReactNode }) {
   return (
-    <PageFrame title="Progress" area="me" width="default">
+    <PageFrame title="My progress" lead="Private to you and your faculty." area="me" width="default">
       {children}
     </PageFrame>
   );
@@ -125,13 +125,23 @@ export function ProgressV2Body({
         </RowList>
       </Section>
 
-      <Section id="more" title="More">
+      <Section id="map" title="Every topic">
         <RowList>
           <Row href="/study/map" icon={<MapIcon />} title="Your full map" meta="Every topic and how well you know it" />
-          <Row href="/journey" icon={<Route />} title="My journey" meta="Hours, lectures and level" />
         </RowList>
       </Section>
     </>
+  );
+}
+
+/** The record every account has: one page of what they did on the course, with its PDF. */
+export function RecordRow() {
+  return (
+    <Section id="record" title="Your record">
+      <RowList>
+        <Row href="/me/record" icon={<FileCheck />} title="My record" meta="OPD cases, attendance and tests on one page" />
+      </RowList>
+    </Section>
   );
 }
 

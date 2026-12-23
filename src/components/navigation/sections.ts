@@ -27,9 +27,9 @@ const OWNERS: Owner[] = [
   { prefix: "/practice/medicines", section: "/practice/medicines", back: "/practice/medicines" },
   { prefix: "/tools/psychopharm", section: "/practice/medicines", back: "/practice/medicines" },
   { prefix: "/practice/leaderboard", section: "/leaderboard", back: "/leaderboard" },
-  // Your map, My journey: part of Progress (linked from it, not menu places).
+  // Your map and My record: part of My progress (linked from it, not menu places).
   { prefix: "/study/map", section: "/progress", back: "/progress" },
-  { prefix: "/journey", section: "/progress", back: "/progress" },
+  { prefix: "/me/record", section: "/progress", back: "/progress" },
 ];
 
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
@@ -130,10 +130,10 @@ export function backTarget(pathname: string, from?: string | null, fallback?: st
 }
 
 /** Practice pages that are lists or settings, not a tool in use. */
-const PRACTICE_NOT_TOOLS = ["medicines", "leaderboard", "not-available", "passport", "supervision", "check-in", "rounds", "modules"];
+const PRACTICE_NOT_TOOLS = ["medicines", "leaderboard", "not-available"];
 const practiceTool = new RegExp(`^/practice/(?!(?:${PRACTICE_NOT_TOOLS.join("|")})(?:/|$))[^/]+(?:/.*)?$`);
 /** Practice tools with their own Back row, so the bottom bar can step aside. */
-const PRACTICE_RUNS = /^\/practice\/(?:daily|detective|scenarios|terms|mse|judgment|role-play|weak-spots|consulting-room)(?:\/.*)?$/;
+const PRACTICE_RUNS = /^\/practice\/(?:daily|detective|scenarios|terms|mse|judgment|weak-spots|consulting-room)(?:\/.*)?$/;
 
 /**
  * A run: the student is answering, reading one text or playing. The phone

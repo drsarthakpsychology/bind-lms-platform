@@ -38,8 +38,7 @@ export function startOfTodayIST(): Date {
 }
 
 /** Count the user's rows in a table, optionally filtered to today and/or by a
- *  non-default user column (wall_posts uses author_id) or an OR filter
- *  (pair_sessions: student_a OR student_b). */
+ *  non-default user column (wall_posts uses author_id) or an OR filter */
 async function countRows(
   supabase: SupabaseClient,
   table: string,
@@ -74,7 +73,7 @@ export async function computePracticeStates(
 
   // Every count is independent: read them all at once (one round trip, not nine).
   const today = { todayOnly: true } as const;
-  const [activeSessions, completeToday, mseToday, mseCount, osceToday, osceCount, formToday, formCount, sctToday, sctCount, pairCount, libCount] = await Promise.all([
+  const [activeSessions, completeToday, mseToday, mseCount, osceToday, osceCount, formToday, formCount, sctToday, sctCount, libCount] = await Promise.all([
     countRows(supabase, "sim_sessions", userId, { status: "active" }),
     countRows(supabase, "sim_sessions", userId, { status: "complete", todayOnly: true, todayCol: "ended_at" }),
     countRows(supabase, "mse_attempts", userId, today),
@@ -85,7 +84,6 @@ export async function computePracticeStates(
     countRows(supabase, "formulation_attempts", userId),
     countRows(supabase, "sct_attempts", userId, today),
     countRows(supabase, "sct_attempts", userId),
-    countRows(supabase, "pair_sessions", userId, { or: `student_a.eq.${userId},student_b.eq.${userId}` }),
     countRows(supabase, "library_notes", userId),
   ]);
 
@@ -108,9 +106,6 @@ export async function computePracticeStates(
   // --- Judgment Calls: sct_attempts ---
   if (sctToday > 0) out["/practice/judgment"] = { state: "done_today" };
   else if (sctCount > 0) out["/practice/judgment"] = { state: "in_progress", progress: `${sctCount} call${sctCount === 1 ? "" : "s"} answered` };
-
-  // --- Peer Role-Play: pair_sessions (a OR b) ---
-  if (pairCount > 0) out["/practice/role-play"] = { state: "in_progress", progress: `${pairCount} session${pairCount === 1 ? "" : "s"}` };
 
 
   // --- Case Library: library_notes ---

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CrisisLine } from "./free-shell";
 import { INSTRUMENTS, TRAITS, getInstrument, scoreInstrument, type Instrument, type Result } from "@/lib/free/tests";
 import s from "./free.module.css";
+import { useFreeHref } from "./links";
 
 type Stage = "intro" | "questions" | "extra" | "result";
 
@@ -188,6 +189,7 @@ function ResultView({
   onRestart: () => void;
   headRef: React.RefObject<HTMLHeadingElement | null>;
 }) {
+  const at = useFreeHref();
   const urgent = result.flags.includes("self-harm");
   const others = INSTRUMENTS.filter((x) => x.id !== inst.id).slice(0, 3);
   let next: string[] = [];
@@ -322,7 +324,7 @@ function ResultView({
         <button type="button" className={`${s.btn} ${s.btnWhite}`} onClick={onRestart}>
           Take it again
         </button>
-        <Link href="/free#calm" className={`${s.btn} ${s.btnWhite}`}>
+        <Link href={at("/free#calm")} className={`${s.btn} ${s.btnWhite}`}>
           Try a calm exercise
         </Link>
       </div>
@@ -334,7 +336,7 @@ function ResultView({
         <ul className={s.cards}>
           {others.map((o) => (
             <li key={o.id} style={{ display: "flex" }}>
-              <Link href={`/free/tests/${o.id}`} className={s.card} style={{ flex: 1 }}>
+              <Link href={at(`/free/tests/${o.id}`)} className={s.card} style={{ flex: 1 }}>
                 <span className={s.cardMeta}>
                   {o.name} · {o.minutes} min
                 </span>

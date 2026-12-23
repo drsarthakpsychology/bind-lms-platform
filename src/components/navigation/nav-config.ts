@@ -37,7 +37,7 @@ export const LECTURE_ONLY_ITEMS: NavItem[] = [
   { href: "/courses", label: "Lectures", icon: "play" },
   { href: "/assignments", label: "Assignments", icon: "clipboardCheck" },
   { href: "/doubts", label: "Doubts", icon: "doubt" },
-  { href: "/journey", label: "My journey", icon: "route" },
+  { href: "/progress", label: "My progress", icon: "chart" },
 ];
 
 /**
@@ -187,30 +187,20 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { href: "/admin/courses", label: "Courses & lectures" },
       { href: "/admin/flags", label: "What's live" },
       { href: "/admin/psychopharm-review", label: "Medicines" },
-      { href: "/admin/ai-cases", label: "AI cases" },
       { href: "/admin/psychopharm", label: "Medicine editor", hidden: true },
-
-      // Not an admin job day to day: reachable from What's live → Rounds.
-      { href: "/admin/cards", label: "Rounds cards", hidden: true },
-      { href: "/admin/idioms", label: "Idioms", hidden: true },
-      { href: "/admin/corpus", label: "Corpus", hidden: true },
-      { href: "/admin/modules", label: "Modules", hidden: true },
     ],
   },
   {
     key: "review",
     label: "Review",
     icon: "inbox",
-    href: "/admin/triage",
+    href: "/admin/submissions",
     group: "Today",
     tabs: [
-      { href: "/admin/triage", label: "Needs a look" },
       { href: "/admin/submissions", label: "Submissions" },
       { href: "/admin/doubts", label: "Doubts & concerns" },
-      { href: "/admin/supervision", label: "Sign-offs" },
       { href: "/admin/sim-review", label: "Practice sessions", hidden: true },
       { href: "/admin/wall-reports", label: "Reported doubts", hidden: true },
-      { href: "/admin/calibration", label: "Calibration", hidden: true },
     ],
   },
   {
@@ -225,9 +215,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { href: "/admin/credentials/requests", label: "Requests" },
       { href: "/admin/credentials/types", label: "Types" },
       { href: "/admin/credentials/settings", label: "Settings" },
-      // Old addresses: they redirect into the tabs above.
+      // The old address: it sends you into the tabs above.
       { href: "/admin/credentials", label: "Certificates", hidden: true },
-      { href: "/admin/achievements", label: "Types", hidden: true },
     ],
   },
   {

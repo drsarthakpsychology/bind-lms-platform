@@ -14,7 +14,7 @@ describe("admin navigation, new design", () => {
     const hrefs = new Set(ADMIN_MORE_GROUPS.flatMap((g) => g.rows.map((r) => r.href)));
     // Nothing removed: every place the old More screen and the old tabs offered is still listed.
     // Leave and Online classes are one page now: Requests.
-    const before = ["/admin/inbox", "/admin/cohorts", "/admin/clinic", "/admin/people", "/admin/requests", "/admin/remove", "/admin/triage", "/admin/courses", "/admin/forms", "/admin/credentials/types", "/admin/infra", "/settings"];
+    const before = ["/admin/inbox", "/admin/cohorts", "/admin/clinic", "/admin/people", "/admin/requests", "/admin/remove", "/admin/courses", "/admin/forms", "/admin/credentials/types", "/admin/infra", "/settings"];
     const tabs = ADMIN_SECTIONS.flatMap((s) => s.tabs.filter((t) => !t.hidden).map((t) => t.href));
     expect([...before, ...tabs].filter((h) => !hrefs.has(h) && !["/admin/credentials", "/admin/clinic/leave", "/admin/clinic/online"].includes(h))).toEqual([]);
   });

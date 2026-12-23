@@ -100,6 +100,43 @@ const nextConfig: NextConfig = {
       { source: "/practice/learn/:tool(detective|scenarios)", destination: "/practice/:tool", permanent: false },
       { source: "/practice/notes", destination: "/study/notes", permanent: false },
       { source: "/practice/notes/:id", destination: "/study/notes/:id", permanent: false },
+      // Pages that only sent people on (23 Dec 2026). The page files are gone; bookmarks,
+      // sent emails and notices still land in the right place, query string kept.
+      { source: "/today", destination: "/dashboard", permanent: false },
+      { source: "/games/progress", destination: "/progress", permanent: false },
+      // My journey is the top of My progress.
+      { source: "/journey", destination: "/progress", permanent: false },
+      { source: "/:place(games|practice)/leaderboard", destination: "/leaderboard", permanent: false },
+      { source: "/leaderboard/overall", destination: "/leaderboard", permanent: false },
+      { source: "/practice/modules", destination: "/courses", permanent: false },
+      { source: "/practice/:tool(rounds|decode|tutor)", destination: "/practise", permanent: false },
+      { source: "/prep/:tool(goal|diagnostic)", destination: "/prep", permanent: false },
+      { source: "/prep/practice/:subject", destination: "/prep/:subject", permanent: false },
+      { source: "/prep/:subject/long", destination: "/prep/long?subject=:subject", permanent: false },
+      { source: "/prep/:subject/long/:topic/:id", destination: "/prep/written/long/:id", permanent: false },
+      { source: "/study/reference", has: [{ type: "query", key: "kind", value: "disorder" }], destination: "/study/notes?type=criteria", permanent: false },
+      { source: "/study/reference", has: [{ type: "query", key: "kind", value: "medicine" }], destination: "/study/notes?type=pharm", permanent: false },
+      { source: "/study/reference", has: [{ type: "query", key: "kind", value: "term" }], destination: "/study/notes?type=term", permanent: false },
+      { source: "/study/reference", destination: "/study/notes", permanent: false },
+      { source: "/tools/psychopharm", destination: "/practice/medicines", permanent: false },
+      // Skills passport, supervision hours, the weekly check-in and peer role-play were never
+      // opened to students. My record is the one page of what a student has done.
+      { source: "/practice/:tool(check-in|supervision|passport)", destination: "/me/record", permanent: false },
+      { source: "/:page(passport|record)", destination: "/me/record", permanent: false },
+      { source: "/practice/role-play", destination: "/practise", permanent: false },
+      // The same for the admin side. /admin/modules published a list no student page
+      // reads; /admin/cards checked cards for the retired Rounds tool.
+      { source: "/admin/achievements", destination: "/admin/credentials/types", permanent: false },
+      { source: "/admin/activity/:id", destination: "/admin/students/:id?tab=activity", permanent: false },
+      { source: "/admin/clinic/trackers/:id", destination: "/admin/students/:id?tab=clinic", permanent: false },
+      { source: "/admin/cohorts/student/:id", destination: "/admin/students/:id?tab=access", permanent: false },
+      { source: "/admin/clinic/leave", destination: "/admin/clinic/requests#leave", permanent: false },
+      { source: "/admin/roster", destination: "/admin/students/logins", permanent: false },
+      { source: "/admin/:page(calibration|idioms|corpus|modules|cards)", destination: "/admin/courses", permanent: false },
+      { source: "/admin/corpus/dictate", destination: "/admin/courses", permanent: false },
+      // The admin pages of those tools. AI patient sessions are at /admin/sim-review.
+      { source: "/admin/:page(triage|supervision)", destination: "/admin/submissions", permanent: false },
+      { source: "/admin/checkins", destination: "/admin/pulse", permanent: false },
     ];
   },
   async headers() {

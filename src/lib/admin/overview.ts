@@ -176,7 +176,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
       label: "Review practice sessions",
       count: flaggedSessions,
       detail: "Simulated sessions flagged for your eyes.",
-      href: "/admin/triage",
+      href: "/admin/sim-review",
       icon: "graduationCap" as AdminTodoIcon,
       urgent: flaggedSessions > 0,
     },

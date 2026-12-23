@@ -2,17 +2,14 @@
 
 import type { ReactElement } from "react";
 import { usePathname } from "next/navigation";
-import { ArticleLoading, CourseLoading, GameListLoading, GameLoading, HubLoading, ListLoading, StatsLoading } from "@/components/ds/loading";
+import { ArticleLoading, GameListLoading, GameLoading, HubLoading, ListLoading } from "@/components/ds/loading";
 
-/** Addresses under /games and /practice that are lists or redirects, not a game. Exact matches only. */
+/** Addresses under /games and /practice that are lists, not a game. Exact matches only. */
 const SHAPES: Record<string, () => ReactElement> = {
   "/games/lab": () => <ListLoading back rows={6} sub />,
   "/games/lab/cases": () => <ListLoading back rows={7} sub />,
-  "/games/progress": () => <StatsLoading title="Progress" numbers={2} />,
   "/practice/library": () => <GameListLoading title="Case library" rows={7} />,
   "/practice/medicines": () => <HubLoading title="Medicines" groups={2} />,
-  "/practice/modules": () => <CourseLoading />,
-  "/practice/passport": () => <StatsLoading title="Skills passport" />,
 };
 
 /** The shape for an address; a game gets the game frame. Pure, for tests. */
