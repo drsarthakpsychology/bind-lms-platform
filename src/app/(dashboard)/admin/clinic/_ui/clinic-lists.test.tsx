@@ -191,7 +191,7 @@ describe("OPD teams", () => {
   it("chips: time of day, not in a team, no time of day", () => {
     render(<TeamsAdmin data={teams} actions={{ make: noop, change: noop, saveTimes: noop, message: noop }} canWrite />);
     expect(filterChoices("Show")).toEqual(["Everyone 6", "Morning 3", "Evening 2", "Not in a team 1", "No time of day 1"]);
-    fireEvent.click(screen.getByRole("button", { name: "No time of day 1" }));
+    pickFilter("No time of day 1");
     expect(screen.getByText("Omar Bose")).toBeTruthy();
     expect(screen.queryByText("Team Pons")).toBeNull();
     type("zzz");
