@@ -135,7 +135,6 @@ export const ME_MATCH = [
   "/games/leaderboard",
   "/reflect",
   "/doubts",
-  "/wall",
   "/notifications",
   "/settings",
 ];

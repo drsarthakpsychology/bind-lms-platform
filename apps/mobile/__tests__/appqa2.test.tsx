@@ -15,9 +15,7 @@ import { GameFrame } from "@/practise/frame";
 import { EscapeGame, mmss } from "@/practise/games/escape";
 import { JoinBox } from "@/practise/games/team";
 import * as R from "@/practise/mock/routes";
-import { shopState } from "@/practise/mock/routes";
 import { MocksScreen } from "@/practise/prep/mock";
-import { ShopScreen } from "@/practise/shop";
 import { SearchScreen } from "@/search/screen";
 import { AskScreen } from "@/screens/doubts/ask";
 import { render } from "./utils";
@@ -84,35 +82,6 @@ describe("mock tests", () => {
     expect(screen.getAllByText(/minutes/).length).toBeGreaterThan(0);
   });
 
-  it("XP shop: after a buy, the server's next answer wins (pull to refresh kept the phone's old balance for ever)", async () => {
-    await render(<ShopScreen />);
-    await waitFor(() => expect(screen.getByTestId("shop-balance")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("shop-buy-title-blue"));
-    await waitFor(() => expect(screen.getByText("Leaves 220 XP")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("shop-spend"));
-    await waitFor(() => expect(screen.getByTestId("shop-wear-title-blue")).toBeTruthy());
-    // XP earned in a game meanwhile; the student pulls to refresh.
-    shopState.balance = 900;
-    await act(async () => {
-      const host = screen.container.queryAll((n) => typeof n.props.onRefresh === "function" || !!n.props.refreshControl)[0]!;
-      (host.props.onRefresh ?? host.props.refreshControl.props.onRefresh)();
-    });
-    await waitFor(() => expect(JSON.stringify(screen.getByTestId("shop-balance").props)).toMatch(/900/));
-  });
-
-  it("XP shop: a student with no streak yet is not told 'STREAK LOST'", async () => {
-    const real = R.shop();
-    const spy = jest.spyOn(R, "shop").mockReturnValue({ ...real, streak: { count: 0, alive: false } });
-    try {
-      await render(<ShopScreen />);
-      await waitFor(() => expect(screen.getByTestId("shop-balance")).toBeTruthy());
-      expect(screen.queryByText("STREAK LOST")).toBeNull();
-      expect(screen.queryByText("0 days")).toBeNull();
-      expect(screen.getByText("Start today")).toBeTruthy();
-    } finally {
-      spy.mockRestore();
-    }
-  });
 });
 
 describe("MSE Level 4 clock", () => {

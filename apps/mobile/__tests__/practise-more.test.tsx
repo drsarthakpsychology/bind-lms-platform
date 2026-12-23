@@ -9,7 +9,6 @@ import { ToolCaseScreen } from "@/practise/cases/tool";
 import { EscapeGame } from "@/practise/games/escape";
 import { WardGame } from "@/practise/games/ward";
 import { MockExamScreen, MocksScreen } from "@/practise/prep/mock";
-import { ShopScreen } from "@/practise/shop";
 import { clinicExpert } from "@/practise/mock/routes";
 import { buildDefs, clinicKey, grade, osceLaterSteps } from "@/practise/tools/engine";
 import { render } from "./utils";
@@ -204,28 +203,6 @@ describe("Self-check records and the MSE trainer", () => {
     await press("tool-next");
     const marks = posted("/play/cases/mark").map((l) => (l.body as { args: unknown[] }).args);
     expect(marks).toContainEqual(["mse-small", "walk", { at: "st-2" }]);
-  });
-});
-
-describe("XP shop", () => {
-  it("buys a title with XP: the server's answer sets the balance, and it can be worn and taken off", async () => {
-    await render(<ShopScreen />);
-    await waitFor(() => expect(screen.getByTestId("shop-balance")).toBeTruthy());
-    await press("shop-buy-title-blue");
-    await waitFor(() => expect(screen.getByText("Leaves 220 XP")).toBeTruthy());
-    await press("shop-spend");
-    await waitFor(() => expect(screen.getByTestId("shop-wear-title-blue")).toBeTruthy());
-    expect(posted("/play/league/buy")[0]!.body).toEqual({ args: ["look:title-blue"] });
-    expect(screen.getAllByText("Wearing")).toHaveLength(2);
-    await press("shop-wear-title-blue");
-    expect(posted("/play/league/wear").at(-1)!.body).toEqual({ args: ["title", null] });
-  });
-
-  it("an item that is not ready is not shown (no Coming soon)", async () => {
-    await render(<ShopScreen />);
-    await waitFor(() => expect(screen.getByTestId("shop-buy-hints_3")).toBeTruthy());
-    expect(screen.queryByTestId("shop-item-bonus_case")).toBeNull();
-    expect(screen.queryByText("Coming soon")).toBeNull();
   });
 });
 

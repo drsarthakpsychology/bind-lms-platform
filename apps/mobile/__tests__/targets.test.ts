@@ -63,7 +63,7 @@ describe("server targets for Prep, medicines and the clinic open the exact scree
     expect(hrefFor({ screen: "progress", web: "/journey" })).toBe("/journey");
     expect(hrefFor({ screen: "progress", web: "/progress" })).toBe("/progress");
     expect(hrefFor({ screen: "unknown", web: "/leaderboard" })).toBe("/game/leaderboard");
-    expect(hrefFor({ screen: "unknown", web: "/leaderboard/shop" })).toBe("/shop");
+    expect(hrefFor({ screen: "unknown", web: "/leaderboard/shop" })).toBe("/game/leaderboard");
     expect(hrefFor({ screen: "unknown", web: "/leave" })).toBe("/clinic/leave");
     expect(hrefFor({ screen: "unknown", web: "/opd" })).toBe("/clinic/opd");
     expect(hrefFor({ screen: "unknown", web: "/attendance/scan" })).toBe("/clinic/scan");
@@ -91,7 +91,7 @@ describe("every website page the app opens from a link lands on a real screen", 
     ["https://vibhapsychology.com/tools/unknown", "/practise"],
     ["https://vibhapsychology.com/tools/psychopharm", "/medicines"],
     ["https://vibhapsychology.com/leaderboard", "/game/leaderboard"],
-    ["https://vibhapsychology.com/wall", "/wall"],
+    ["https://vibhapsychology.com/wall", "/doubts"],
     ["https://vibhapsychology.com/assignments", "/assignments"],
     ["https://vibhapsychology.com/journey", "/journey"],
   ])("%s", (link, screen) => {

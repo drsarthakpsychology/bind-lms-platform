@@ -5,7 +5,7 @@ import { loadAdminBoard } from "@/lib/standing/admin-board-data";
 import { parseAdminQuery } from "@/lib/standing/admin-board";
 import Link from "next/link";
 import { Fragment, Suspense } from "react";
-import { ArrowDown, ArrowRight, ArrowUp, Crown, Lock, MoreVertical, ShieldAlert, ShoppingBag, Swords, Trophy, Users } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, Crown, Lock, MoreVertical, ShieldAlert, Swords, Trophy, Users } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
 import { loadMyLeague, type BoardEntry, type MyLeague } from "@/lib/leagues/board";
 import { tierName, TIERS } from "@/lib/leagues/tiers";
@@ -127,7 +127,6 @@ export default async function LeaguePage({ searchParams }: { searchParams: Promi
           <AliasForm alias={data.me.alias} fallback={data.me.shortName} />
         </section>
         <nav aria-label="More" className="grid gap-3">
-          <CardLink href="/leaderboard/shop" icon={<ShoppingBag className="size-5" aria-hidden />} title="XP shop" text="Streak repair, looks for your name." />
           <CardLink href={BOARDS.overall.href} icon={<Crown className="size-5" aria-hidden />} title={BOARDS.overall.label} text={BOARDS.overall.explainer} />
         </nav>
       </div>

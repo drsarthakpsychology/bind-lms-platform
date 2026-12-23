@@ -567,7 +567,7 @@ export function doubtThreadView(raw: unknown): C.DoubtThread {
   };
 }
 
-/* ------------------------------------------------ Learning map, class wall */
+/* ------------------------------------------------ Learning map */
 
 const MAP_STATES = ["new", "learning", "shaky", "mastered", "decaying"] as const;
 const MAP_LABEL: Record<C.MapStateKey, string> = { new: "Not started", learning: "Learning", shaky: "Shaky", mastered: "Mastered", decaying: "Needs review" };
@@ -625,24 +625,3 @@ export function mapPracticeView(raw: unknown): C.MapPractice {
   return { title: str(d.title) || "Mixed practice", topic: strOrNull(d.topic), round: str(d.round), saving: d.saving !== false, questions };
 }
 
-const WALL_KEYS = ["heart", "insight", "question", "applause", "worry"] as const;
-function wallCounts(v: unknown): Partial<Record<C.WallReactionKey, number>> {
-  const o = obj(v);
-  const out: Partial<Record<C.WallReactionKey, number>> = {};
-  for (const k of WALL_KEYS) if (num(o[k]) > 0) out[k] = num(o[k]);
-  return out;
-}
-function wallReply(v: unknown): C.WallReplyItem {
-  const r = obj(v);
-  return { id: str(r.id), content: str(r.content), isAnonymous: bool(r.isAnonymous), isFaculty: bool(r.isFaculty), createdAt: str(r.createdAt), reactions: wallCounts(r.reactions), mine: arr(r.mine).filter((k): k is C.WallReactionKey => WALL_KEYS.includes(k as C.WallReactionKey)) };
-}
-
-export function wallFeedView(raw: unknown): C.WallFeed {
-  return {
-    posts: arr(obj(raw).posts)
-      .map(obj)
-      .filter((p) => p.id)
-      .map((p) => ({ ...wallReply(p), isPinned: bool(p.isPinned), replies: arr(p.replies).map(wallReply).filter((r) => r.id) })),
-    conduct: conductView(obj(raw).conduct),
-  };
-}

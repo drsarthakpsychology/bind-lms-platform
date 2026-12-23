@@ -106,9 +106,9 @@ describe("as the Super Admin", () => {
     expect(await screen.findByText("Sana Khan")).toBeTruthy();
     expect(screen.getByTestId("learner-module-m01")).toBeTruthy();
     await render(<StudentSections id="u5" name="Sana Khan" />);
-    await fireEvent.press(await screen.findByTestId("section-wall"));
+    await fireEvent.press(await screen.findByTestId("section-doubts"));
     await fireEvent.press(await screen.findByTestId("confirm-go"));
-    await waitFor(() => expect(liveMock.state().blocks.u5).toEqual(["wall"]));
+    await waitFor(() => expect(liveMock.state().blocks.u5).toEqual(["doubts"]));
   });
 
   it("Review is one plain list with no sign-offs tab, and nothing says sample data", async () => {

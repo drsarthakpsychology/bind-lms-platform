@@ -27,8 +27,6 @@ const OWNERS: Owner[] = [
   // Your map, My journey: part of Progress (linked from it, not menu places).
   { prefix: "/study/map", section: "/progress", back: "/progress" },
   { prefix: "/journey", section: "/progress", back: "/progress" },
-  // The batch Wall sits with Doubts (asking and talking to your batch).
-  { prefix: "/wall", section: "/doubts", back: "/doubts" },
 ];
 
 const under = (path: string, prefix: string) => path === prefix || path.startsWith(`${prefix}/`);

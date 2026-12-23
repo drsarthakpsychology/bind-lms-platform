@@ -108,7 +108,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { href: "/admin/psychopharm-review", label: "Medicines", hint: "Check the medicine pages", icon: "pill", keywords: ["psychopharm", "drug", "medicine editor"] },
       { href: "/admin/ai-cases", label: "AI cases", hint: "Cases made with AI", icon: "sparkles", keywords: ["ai", "generated"] },
       { href: "/admin/sim-review", label: "Practice sessions", hint: "AI patient sessions to review", icon: "mic", keywords: ["sim", "simulated", "consulting room"] },
-      { href: "/admin/wall-reports", label: "Wall reports", hint: "Posts students reported", icon: "flag", keywords: ["report", "wall", "post"] },
+      { href: "/admin/wall-reports", label: "Reported doubts", hint: "Doubts and answers students reported", icon: "flag", keywords: ["report", "doubt", "answer"] },
       { href: "/admin/calibration", label: "Calibration", hint: "Check how marking agrees", icon: "target", keywords: ["marking", "agreement"] },
       { href: "/admin/cards", label: "Rounds cards", icon: "layers", keywords: ["rounds", "cards"] },
       { href: "/admin/idioms", label: "Idioms", icon: "languages", keywords: ["phrases", "words"] },

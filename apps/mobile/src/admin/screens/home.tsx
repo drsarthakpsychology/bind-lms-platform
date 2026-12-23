@@ -68,7 +68,7 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
   ];
   if (clinic?.pendingLeaves) todo.push({ key: "leave", count: clinic.pendingLeaves, label: "Requests", detail: "Leave, OPD leave and online attendance students asked for.", urgent: false, go: () => pushOnce("/admin/clinic/requests") });
   if (clinic?.logsDue) todo.push({ key: "logs", count: clinic.logsDue, label: "Case logs due", detail: "OPD days with no cases logged yet.", urgent: false, go: () => pushOnce("/admin/clinic/trackers?show=logs") });
-  if (reports && !todo.some((t) => t.key.includes("wall"))) todo.push({ key: "wall", count: reports, label: "Wall reports", detail: "Posts and doubts students reported. Read and mark handled.", urgent: false, go: () => pushOnce("/admin/wall-reports") });
+  if (reports && !todo.some((t) => t.key.includes("wall"))) todo.push({ key: "wall", count: reports, label: "Reported doubts", detail: "Doubts and answers students reported. Read and mark handled.", urgent: false, go: () => pushOnce("/admin/wall-reports") });
   if (failed && !todo.some((t) => t.key.includes("email") && t.label.toLowerCase().includes("fail"))) todo.push({ key: "failed-emails", count: failed, label: "Emails that did not arrive", detail: "Send them again, or clear them.", urgent: false, go: () => pushOnce("/admin/failed-emails") });
   const total = todo.reduce((n, t) => n + t.count, 0);
   return (

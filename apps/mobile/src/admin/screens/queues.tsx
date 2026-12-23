@@ -50,16 +50,15 @@ function useWrite() {
   return { run, busy, qc };
 }
 
-/* --------------------------------------------------------- wall reports */
+/* ------------------------------------------------------ reported doubts */
 
 /**
- * Wall reports: posts or replies a student reported on the class wall, what
- * was said and why it was reported. Marking one handled closes the report;
- * the post itself stays (as on the website).
+ * Doubts and answers a student reported, what was said and why. Marking one
+ * handled closes the report; the writing itself stays (as on the website).
  */
 /** One plain line: what was reported, where, and who wrote it. */
 export function reportLine(r: WallReport): string {
-  const thing = r.source === "doubts" ? (r.kind === "reply" ? "answer in Doubts" : "doubt") : r.kind === "reply" ? "reply on the wall" : "post on the wall";
+  const thing = r.kind === "reply" ? "answer in Doubts" : "doubt";
   const by = r.author ?? "someone posting without their name";
   return r.about === "person" ? `The person who wrote this ${thing}: ${by}` : `A ${thing} by ${by}`;
 }
@@ -78,8 +77,8 @@ export function WallReportsScreen() {
     );
   const n = q.data?.length ?? 0;
   return (
-    <Screen title="Wall reports" lead={q.data ? (n ? `${plural(n, "report")} waiting` : "Nothing waiting") : undefined} testID="admin-wall-reports" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
-      <Loaded q={q} what="wall reports" skeleton={<RowsSkeleton rows={4} />}>
+    <Screen title="Reported doubts" lead={q.data ? (n ? `${plural(n, "report")} waiting` : "Nothing waiting") : undefined} testID="admin-wall-reports" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+      <Loaded q={q} what="reports" skeleton={<RowsSkeleton rows={4} />}>
         {(rows) =>
           rows.length ? (
             <View style={{ gap: space[3] }}>
@@ -111,7 +110,7 @@ export function WallReportsScreen() {
               ))}
             </View>
           ) : (
-            <EmptyState title="No reports waiting" body="When a student reports a post on the class wall, or a doubt or answer in Doubts, it shows here." action={{ label: "Open the class wall", onPress: () => pushOnce("/wall") }} />
+            <EmptyState title="No reports waiting" body="When a student reports a doubt or an answer, it shows here." action={{ label: "Open Doubts", onPress: () => pushOnce("/admin/doubts") }} />
           )
         }
       </Loaded>

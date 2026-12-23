@@ -84,7 +84,6 @@ export function fixedDocs(open: { practise: boolean; games: boolean; study: bool
     ["s-doubts", "Doubts", "/doubts"],
   ];
   if (open.study) screens.push(["s-saved", "Saved bookmarks and notes", "/saved"]);
-  if (!open.lecturesOnly) screens.push(["s-shop", "XP shop", "/shop"]);
   for (const [key, title, href] of screens) out.push(doc("app", key, title, href));
   return out;
 }

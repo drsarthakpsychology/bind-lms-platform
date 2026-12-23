@@ -287,8 +287,8 @@ function Numbers({ shop, rank }: { shop: XpShop | undefined; rank: string | null
   return (
     <Stone testID="hub-numbers">
       <View style={{ flexDirection: "row", gap: space[3] }}>
-        {cell("hub-streak", shop.streak.count === 1 ? "day in a row" : "days in a row", `${shop.streak.count} days in a row. Open the XP shop`, () => go("/shop"), <RollingNumber value={shop.streak.count} v="h2" />, <FlameIcon size={18} color={shop.streak.alive ? c.areas.practise.deep : c.muted} />)}
-        {cell("hub-xp", "XP to spend", `${shop.balance} XP to spend. Open the XP shop`, () => go("/shop"), <RollingNumber value={shop.balance} v="h2" />, <Sparkles size={18} color={c.areas.me.deep} />)}
+        {cell("hub-streak", shop.streak.count === 1 ? "day in a row" : "days in a row", `${shop.streak.count} days in a row. Open your progress`, () => go("/progress"), <RollingNumber value={shop.streak.count} v="h2" />, <FlameIcon size={18} color={shop.streak.alive ? c.areas.practise.deep : c.muted} />)}
+        {cell("hub-xp", "XP earned", `${shop.balance} XP. Open your progress`, () => go("/progress"), <RollingNumber value={shop.balance} v="h2" />, <Sparkles size={18} color={c.areas.me.deep} />)}
         {cell(
           "hub-board",
           "This week's board",

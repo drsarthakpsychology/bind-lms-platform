@@ -61,6 +61,9 @@ const nextConfig: NextConfig = {
       { source: "/terms", destination: "/policies/terms", permanent: true },
       { source: "/terms-and-conditions", destination: "/policies/terms", permanent: true },
       { source: "/refund-policy", destination: "/policies/refund", permanent: true },
+      // Gone on 23 Dec 2026: the class wall and the points shop.
+      { source: "/wall", destination: "/doubts", permanent: false },
+      { source: "/leaderboard/shop", destination: "/leaderboard", permanent: false },
       // Learning moved out of Practice: Notes live at /study, games at /games.
       // Old links keep working (query strings such as ?domain= are kept).
       { source: "/study/activities", destination: "/games", permanent: false },

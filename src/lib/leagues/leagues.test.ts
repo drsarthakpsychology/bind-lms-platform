@@ -6,7 +6,7 @@ import { ordinal, percentileLine, percentileOf } from "./percentile";
 import { relativeView, zoneNote } from "./relative";
 import { buildStandingUpdate, passedLine, pointsToPlace } from "./standing-update";
 import { batchWar } from "./batch-war";
-import { balanceOf, canRepair, lookString, parseLook, repairStreak } from "./shop";
+import { balanceOf, parseLook } from "./shop";
 import { emptyState } from "@/lib/learn/engine";
 
 const ids = (n: number, p = "u") => Array.from({ length: n }, (_, i) => `${p}${String(i).padStart(3, "0")}`);
@@ -218,25 +218,13 @@ describe("batch war", () => {
   });
 });
 
-describe("shop", () => {
-  it("parses and writes looks", () => {
+describe("XP and looks", () => {
+  it("reads saved looks", () => {
     expect(parseLook("frame-blue|title-fill|junk")).toEqual({ frame: "frame-blue", title: "title-fill" });
-    expect(lookString({ frame: null, title: "title-blue" })).toBe("title-blue");
-    expect(lookString({ frame: null, title: null })).toBeNull();
   });
   it("spends from Learn XP plus the ledger", () => {
     expect(balanceOf(500, [{ amount: 50 }, { amount: -60 }])).toBe(490);
     expect(balanceOf(10, [{ amount: -60 }])).toBe(0);
-  });
-  it("repairs a streak lost in the last 2 days, once a week", () => {
-    const streak = { count: 12, best: 12, lastDay: "2026-11-03", freezes: 0 };
-    expect(canRepair(streak, "2026-11-04", false)).toMatchObject({ ok: false }); // still alive
-    expect(canRepair(streak, "2026-11-06", false)).toEqual({ ok: true, count: 12 }); // missed 4th and 5th
-    expect(canRepair(streak, "2026-11-07", false)).toMatchObject({ ok: false }); // missed 3 days
-    expect(canRepair(streak, "2026-11-06", true)).toMatchObject({ ok: false });
-    const s = repairStreak({ ...emptyState(), streak }, "2026-11-06");
-    expect(s.streak.lastDay).toBe("2026-11-05");
-    expect(s.streak.count).toBe(12);
   });
 });
 

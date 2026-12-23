@@ -21,27 +21,10 @@ import { GET as getMap } from "./study/map/route";
 import { GET as getRound } from "./study/map/practice/route";
 import { POST as answer } from "./study/map/practice/answers/route";
 import { GET as getWall } from "./wall/route";
-import { POST as post } from "./wall/posts/route";
-import { POST as reply } from "./wall/posts/[postId]/replies/route";
-import { POST as react } from "./wall/reactions/route";
-import { POST as report } from "./wall/reports/route";
-
-const P1 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-const R1 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+import { POST as wallWrite } from "./wall/[...rest]/route";
 
 beforeEach(() => {
-  resetGuard({
-    wall_posts_visible: [{ id: P1, content: "Case of the week", is_anonymous: true, is_faculty: false, is_pinned: true, created_at: "2026-11-10T10:00:00Z", author_id: null }],
-    wall_replies_visible: [{ id: R1, post_id: P1, content: "Thanks", is_anonymous: false, is_faculty: true, created_at: "2026-11-10T11:00:00Z", author_id: "fac" }],
-    wall_reactions: [
-      { id: "x1", post_id: P1, reply_id: null, author_id: STUDENT_ID, reaction: "heart" },
-      { id: "x2", post_id: P1, reply_id: null, author_id: "other", reaction: "heart" },
-      { id: "x3", post_id: P1, reply_id: R1, author_id: "other", reaction: "insight" },
-    ],
-    wall_posts: [],
-    wall_replies: [],
-    wall_reports: [],
-  });
+  resetGuard({});
   clearDeviceCache();
   h.map.mockReset();
   h.session.mockReset();
@@ -98,41 +81,12 @@ describe("map practice", () => {
   });
 });
 
-describe("class wall", () => {
-  it("lists posts with replies, counts and your own reactions, never the author", async () => {
-    const r = await read(await getWall(appReq("/wall"), noParams));
-    expect(r.ok).toBe(true);
-    const p = r.data.posts[0];
-    expect(p).toMatchObject({ id: P1, isAnonymous: true, isPinned: true, reactions: { heart: 2 }, mine: ["heart"] });
-    expect(p.replies[0]).toMatchObject({ id: R1, isFaculty: true, reactions: { insight: 1 }, mine: [] });
-    expect(JSON.stringify(r.data)).not.toMatch(/author/);
-  });
-
-  it("posts, replies, reacts and reports with the website's limits", async () => {
-    expect((await read(await post(appReq("/wall/posts", { method: "POST", body: { content: "  Hello  ", isAnonymous: true } }), noParams))).ok).toBe(true);
-    expect(G.db.tables.wall_posts[0]).toMatchObject({ author_id: STUDENT_ID, content: "Hello", is_anonymous: true, is_faculty: false });
-    expect((await read(await reply(appReq(`/wall/posts/${P1}/replies`, { method: "POST", body: { content: "Me too" } }), params({ postId: P1 })))).ok).toBe(true);
-    expect(G.db.tables.wall_replies[0]).toMatchObject({ post_id: P1, is_anonymous: false });
-    const rr = await read(await react(appReq("/wall/reactions", { method: "POST", body: { replyId: R1, reaction: "applause" } }), noParams));
-    expect(rr.data).toEqual({ added: true });
-    expect((await read(await report(appReq("/wall/reports", { method: "POST", body: { postId: P1 } }), noParams))).data).toEqual({ reported: true });
-    expect(G.db.tables.wall_reports[0]).toMatchObject({ post_id: P1, reported_by: STUDENT_ID, reason: "flagged by a cohort member" });
-    expect(G.limits).toEqual(expect.arrayContaining([`wall:${STUDENT_ID}`, `wall:reply:${STUDENT_ID}`, `wall:react:${STUDENT_ID}`, `wall:report:${STUDENT_ID}`]));
-  });
-
-  it("refuses empty posts, two targets, a bad post id and too many posts", async () => {
-    expect((await read(await post(appReq("/wall/posts", { method: "POST", body: { content: "   " } }), noParams))).error?.code).toBe("bad_request");
-    expect((await read(await react(appReq("/wall/reactions", { method: "POST", body: { postId: P1, replyId: R1, reaction: "heart" } }), noParams))).error?.code).toBe("bad_request");
-    expect((await read(await reply(appReq("/wall/posts/x/replies", { method: "POST", body: { content: "a" } }), params({ postId: "x" })))).error?.code).toBe("not_found");
-    G.limited.add(`wall:${STUDENT_ID}`);
-    expect((await read(await post(appReq("/wall/posts", { method: "POST", body: { content: "a" } }), noParams))).error?.code).toBe("rate_limited");
-  });
-
-  it("is closed for lectures-only accounts and when switched off for the student", async () => {
-    G.blocks = ["wall"];
-    expect((await read(await getWall(appReq("/wall"), noParams))).error?.code).toBe("access_block");
-    G.blocks = [];
-    G.db.tables.profiles[0] = profileRow({ scope: "lectures_only" });
-    expect((await read(await getWall(appReq("/wall"), noParams))).error?.code).toBe("scope");
+describe("class wall, closed on 23 Dec 2026 (installed apps still ask)", () => {
+  it("answers an empty wall and writes nothing", async () => {
+    expect((await read(await getWall(appReq("/wall"), noParams))).data).toEqual({ posts: [] });
+    const r = await read(await wallWrite(appReq("/wall/posts", { method: "POST", body: { content: "Hello" } }), noParams));
+    expect(r.error?.code).toBe("unavailable");
+    expect(r.error?.message).toMatch(/closed/);
+    expect(G.db.tables.wall_posts ?? []).toEqual([]);
   });
 });

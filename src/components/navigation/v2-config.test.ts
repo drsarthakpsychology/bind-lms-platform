@@ -27,7 +27,6 @@ describe("v2 phone tabs", () => {
     ["/progress", "/me"],
     ["/study/map", "/me"],
     ["/journey", "/me"],
-    ["/wall", "/me"],
     ["/practice/leaderboard", "/me"],
     ["/settings", "/me"],
     ["/me", "/me"],

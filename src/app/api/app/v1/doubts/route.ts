@@ -5,7 +5,6 @@ import { loadMyCohorts } from "@/lib/cohorts/access";
 import { doubtsReady, loadDoubts } from "@/lib/doubts/data";
 import { doubtError } from "@/lib/app-api/doubts";
 import { loadConduct } from "@/lib/wall/conduct";
-import { evaluate } from "@/lib/auth/api-guard";
 import { appRoute, GATES } from "@/lib/app-api/route";
 import { pageParams } from "@/lib/app-api/schemas";
 import type { AskDoubtResult, DoubtList } from "@/lib/app-api/contract";
@@ -15,12 +14,12 @@ export const runtime = "nodejs";
 /** GET /api/app/v1/doubts?cohort=&mine=1: the cohort board, the website's loadDoubts (paged). */
 export const GET = appRoute({ auth: "bearer", gates: GATES.doubts }, async ({ user, query }): Promise<DoubtList> => {
   const isAdmin = user.profile.role === "admin";
-  const [cohorts, ready, wall, conduct] = await Promise.all([loadMyCohorts(user.profile.id), doubtsReady(), isAdmin ? Promise.resolve(false) : evaluate(user.profile, [GATES.wall]).then((d) => d.ok), loadConduct(user.profile)]);
+  const [cohorts, ready, conduct] = await Promise.all([loadMyCohorts(user.profile.id), doubtsReady(), loadConduct(user.profile)]);
   const all = ready ? await loadDoubts({ userId: user.profile.id, isAdmin, cohortIds: cohorts.map((c) => c.id), cohortFilter: isAdmin ? query.get("cohort") : null }) : [];
   const rows = query.get("mine") === "1" ? all.filter((d) => d.mine) : all;
   const { limit, cursor } = pageParams(query);
   const start = cursor && /^\d{1,5}$/.test(cursor) ? Number(cursor) : 0;
-  return { items: rows.slice(start, start + limit), nextCursor: start + limit < rows.length ? String(start + limit) : null, cohorts, ready, wall, conduct };
+  return { items: rows.slice(start, start + limit), nextCursor: start + limit < rows.length ? String(start + limit) : null, cohorts, ready, wall: false, conduct };
 });
 
 const askSchema = z.object({

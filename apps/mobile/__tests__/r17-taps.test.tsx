@@ -11,13 +11,11 @@ import { createGestureController, getByGestureTestId, type GestureController } f
 import { SmallButton } from "@/admin/kit";
 import { showNow } from "@/api/optimistic";
 import { LOST_OPEN_MS, noteRouteChange, pushOnce, resetPushOnce, SAME_OPEN_MS } from "@/api/prefetch";
-import type { WallFeed } from "@/api/contract";
 import { Button } from "@/ds";
 import { LOCK_CAP_MS, LOCK_MS, SWAP_HOLD_MS } from "@/ds/press-lock";
 import { SubmissionCard } from "@/lecture/assignment";
 import { marksText, scoreMax } from "@/lecture/task-card";
 import { Press, PressFeel, usePressFeel } from "@/motion";
-import { newWallItem, withPost, withReply } from "@/screens/wall/wall";
 import { render } from "./utils";
 
 /**
@@ -507,21 +505,8 @@ describe("a write shows at once and the refresh never holds the screen", () => {
     expect(qc.getQueryData(["admin", "none", ""])).toBeUndefined();
   });
 
-  it("a new wall post goes first after the pinned ones, a reply at the end of its post, and neither shows twice", () => {
-    const item = (id: string, pinned = false) => ({ ...newWallItem(id, id, false), isPinned: pinned, replies: [] });
-    const feed: WallFeed = { posts: [item("pin", true), item("old")] };
-    const post = item("new");
-    const one = withPost(feed, post);
-    expect(one.posts.map((p) => p.id)).toEqual(["pin", "new", "old"]);
-    expect(withPost(one, post)).toBe(one);
-    const two = withReply(one, "old", newWallItem("r1", "hello", true));
-    expect(two.posts[2]?.replies.map((r) => r.id)).toEqual(["r1"]);
-    expect(two.posts[2]?.replies[0]).toMatchObject({ content: "hello", isAnonymous: true });
-    expect(withReply(two, "old", newWallItem("r1", "hello", true)).posts[2]?.replies).toHaveLength(1);
-  });
-
-  it("no screen waits for a refresh after its write (doubts, wall, and the four admin screens)", () => {
-    for (const f of ["screens/doubts/ask.tsx", "screens/wall/wall.tsx", "admin/screens/access.tsx", "admin/screens/switches.tsx", "admin/screens/queues.tsx", "admin/screens/admins.tsx"]) {
+  it("no screen waits for a refresh after its write (doubts, and the four admin screens)", () => {
+    for (const f of ["screens/doubts/ask.tsx", "admin/screens/access.tsx", "admin/screens/switches.tsx", "admin/screens/queues.tsx", "admin/screens/admins.tsx"]) {
       expect({ f, awaited: /await\s+qc\s*\.invalidateQueries/.test(read(f)) }).toEqual({ f, awaited: false });
     }
   });

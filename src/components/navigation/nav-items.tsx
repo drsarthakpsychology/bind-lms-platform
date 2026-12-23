@@ -28,7 +28,6 @@ export const NAV_ICONS: Record<string, LucideIcon> = {
   stethoscope: Stethoscope,
   mic: Mic,
   notebook: NotebookPen,
-  wall: MessageSquare,
   gauge: Gauge,
   heartPulse: HeartPulse,
   clipboardCheck: ClipboardCheck,

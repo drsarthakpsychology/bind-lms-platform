@@ -12,8 +12,8 @@ import { WallReportsList } from "./wall-reports-list";
 export const dynamic = "force-dynamic";
 
 /**
- * /admin/wall-reports: the reported-content queue. Students report a post
- * or reply (wall_reports, open status); faculty resolves each. The queue
+ * /admin/wall-reports: the reported-content queue. Students report a doubt
+ * or an answer (table wall_reports, open status); faculty resolves each. The queue
  * shows the reported content + reason; resolving sets status → resolved.
  */
 export default async function AdminWallReportsPage() {
@@ -34,7 +34,7 @@ export default async function AdminWallReportsPage() {
 
   if (uiV2For(await readFlags(), me.role)) {
     return (
-      <AdminPage width="default" title="Reported content" lead="Students flagged these on the class wall and in Doubts. Resolving closes the report; the writing stays where it is.">
+      <AdminPage width="default" title="Reported doubts" lead="Students flagged these in Doubts. Resolving closes the report; the writing stays where it is.">
         <WallReportsList
           v2
           reports={rows}
@@ -46,8 +46,8 @@ export default async function AdminWallReportsPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
-        title="Reported content"
-        description="Students flagged these on the class wall and in Doubts. Resolve each, or dismiss the report if the content stands."
+        title="Reported doubts"
+        description="Students flagged these in Doubts. Resolve each, or dismiss the report if the content stands."
       />
       <div className="mt-6">
         <WallReportsList

@@ -1,16 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { pushOnce } from "@/api/prefetch";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { ArrowRight, ShoppingBag } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Chips, Field, FieldCard, QuietEmpty, RowsSkeleton, Screen, screenList, StillTrying, Stone, T } from "@/ds";
+import { Button, Chips, Field, FieldCard, QuietEmpty, RowsSkeleton, Screen, screenList, StillTrying, T } from "@/ds";
 import { RollingNumber } from "@/motion";
 import { RankUp, useRankUp } from "./rank-up";
-import { IconPatch, QuietError, Rise } from "@/screens/me/parts";
+import { QuietError, Rise } from "@/screens/me/parts";
 import { fonts, layout, space, useTheme } from "@/theme";
-import { useMe } from "@/api/queries";
 import { isSoon, readQuery } from "./api";
 import type { Leaderboard, LeaderboardAdmin, LeaderboardRow } from "./contract";
 import { SoonState } from "./soon";
@@ -135,7 +133,6 @@ export function BoardScreen() {
   const d = q.data;
   const admin = d?.admin;
   const patch = (x: Partial<AdminFilter>) => setFilter((f) => ({ ...f, page: 1, ...x }));
-  const canShop = useMe().data?.role === "student";
   const podium = !admin && d && d.rows.length >= 3 && d.rows[0]?.rank === 1;
   const rest = d ? (podium ? d.rows.slice(3) : d.rows) : [];
   const mine = d && !admin && d.me.rank ? { title: `You are number ${d.me.rank} of ${d.me.total}`, meta: d.period } : null;
@@ -163,20 +160,6 @@ export function BoardScreen() {
           <T v="small" tone="muted" style={{ paddingHorizontal: space[1] }}>
             {d.explainer}
           </T>
-        ) : null}
-        {canShop && !admin ? (
-          <Stone quiet grow={() => pushOnce("/shop")} testID="board-shop" accessibilityLabel="XP shop. Spend what you earn on name frames, titles and a streak repair">
-            <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
-              <IconPatch icon={ShoppingBag} area="home" />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <T v="bodyStrong">XP shop</T>
-                <T v="small" tone="muted">
-                  Spend what you earn on name frames and titles
-                </T>
-              </View>
-              <ArrowRight size={20} color={c.muted} />
-            </View>
-          </Stone>
         ) : null}
       </>
     ),

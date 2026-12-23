@@ -1,7 +1,7 @@
 import type * as React from "react";
 import Link from "next/link";
 import { Fragment } from "react";
-import { ArrowUp, Crown, Lock, ShoppingBag } from "lucide-react";
+import { ArrowUp, Crown, Lock } from "lucide-react";
 import type { BoardEntry, MyLeague } from "@/lib/leagues/board";
 import { tierName, TIERS } from "@/lib/leagues/tiers";
 import { BOARDS, type BoardKey } from "@/lib/standing/boards";
@@ -29,7 +29,7 @@ export function BoardTabsV2({ active }: { active: BoardKey }) {
  * Weekly league (new design). One purpose: where you stand this week. Your
  * points and place lead as plain numbers, your group is one ranked list with
  * your row tinted, and everything else (batch, platform, batch war, your
- * board name, the shop) follows as quiet sections.
+ * board name) follows as quiet sections.
  */
 export function LeaderboardV2({ data }: { data: MyLeague }) {
   return (
@@ -200,7 +200,6 @@ export function LeaderboardV2Body({ data }: { data: MyLeague }) {
 
       <Section id="more" title="More">
         <RowList>
-          <Row href="/leaderboard/shop" icon={<ShoppingBag />} title="XP shop" meta="Streak repair, looks for your name" />
           <Row href={BOARDS.overall.href} icon={<Crown />} title={BOARDS.overall.label} meta={BOARDS.overall.explainer} />
         </RowList>
       </Section>

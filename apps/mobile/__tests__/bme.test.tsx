@@ -147,11 +147,9 @@ describe("Certificates", () => {
 });
 
 describe("Leaderboard and help", () => {
-  it("marks you, and links to the shop", async () => {
+  it("marks you", async () => {
     await render(<BoardScreen />);
     expect(await screen.findByTestId("board-you")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("board-shop"));
-    await waitFor(() => expect(router.push).toHaveBeenLastCalledWith("/shop"));
   });
 
   it("a question opens its answer", async () => {

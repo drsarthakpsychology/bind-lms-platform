@@ -74,14 +74,14 @@ describe("Content that rises in after a load keeps the column's gap", () => {
 });
 
 describe("Search offers only what this account can open", () => {
-  it("a lecture-only account is not offered cases, games, Exam Prep, the Lab or the shop", () => {
+  it("a lecture-only account is not offered cases, games, Exam Prep, or the Lab", () => {
     const docs = fixedDocs({ practise: false, games: false, study: false, lecturesOnly: true });
     expect(docs.some((d) => d.type === "cases" || d.type === "practise")).toBe(false);
-    expect(docs.some((d) => d.href === "/shop" || d.href === "/saved")).toBe(false);
+    expect(docs.some((d) => d.href === "/saved")).toBe(false);
   });
   it("a student is offered cases, games, Exam Prep and the Lab", () => {
     const docs = fixedDocs({ practise: true, games: true, study: true, lecturesOnly: false });
-    for (const href of ["/casebook", "/lab", "/interview", "/shop", "/saved"]) expect(docs.some((d) => d.href === href)).toBe(true);
+    for (const href of ["/casebook", "/lab", "/interview", "/saved"]) expect(docs.some((d) => d.href === href)).toBe(true);
     expect(docs.some((d) => d.href.startsWith("/game/"))).toBe(true);
   });
 });

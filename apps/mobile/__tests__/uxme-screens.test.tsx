@@ -35,10 +35,9 @@ describe("Me", () => {
     // The clinic links stay (their screens belong to the clinic area).
     for (const id of ["me-scan", "me-schedule", "me-leave", "me-opd", "me-attendance"]) expect(screen.getByTestId(id)).toBeTruthy();
     // Tiles grow into the screen they open, so the open lands a moment after the tap.
-    await fireEvent.press(screen.getByTestId("me-shop"));
-    await waitFor(() => expect(router.push).toHaveBeenLastCalledWith("/shop"));
-    await fireEvent.press(screen.getByTestId("me-wall"));
-    await waitFor(() => expect(router.push).toHaveBeenLastCalledWith("/wall"));
+    // The points shop and the class wall are gone.
+    expect(screen.queryByTestId("me-shop")).toBeNull();
+    expect(screen.queryByTestId("me-wall")).toBeNull();
   });
 });
 
