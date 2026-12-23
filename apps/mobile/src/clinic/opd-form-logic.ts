@@ -1,5 +1,6 @@
 import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
+import type { AnswerValue, FormField, HowBase } from "@/forms/fields";
 import { asDays, awayItems, draftFrom, FORM_WORDS, marksIn, savePlan, type AwayDraft } from "./away-cal";
 import { canTakeBack } from "./plan";
 import { PREF_WORDS } from "./rounds";
@@ -23,7 +24,7 @@ import { WEEKDAY_LONG } from "./teams";
  * sends `locked` only for a filled answer).
  */
 
-export type FormStep = "time" | "dates" | "more" | "review";
+export type FormStep = "time" | "dates" | "more";
 
 /** The draft the calendar starts from: single days that can still change, and my stretches (an old declined one is left out). */
 export function startDraft(a: W.ClinicOpdAvailability): AwayDraft {
@@ -34,23 +35,18 @@ export function startDraft(a: W.ClinicOpdAvailability): AwayDraft {
 
 export const OPD_FORM = {
   title: "Your OPD form",
-  stepOf: (i: number, n: number) => `Step ${i} of ${n}`,
   timeQ: "Morning, evening or either?",
   datesQ: "Dates you cannot come",
   datesHelp: "Tap a day, or pick Several days in a row for a week or more. Use the arrows for the next month.",
   noDatesLeft: "No OPD dates are left to mark.",
   closed: "Dates away cannot be changed right now. Ask the admin if you need to.",
-  moreQ: "A few more questions",
   daysQ: "Days that suit you",
   daysHelp: "Tick every day that works for you.",
-  fixedQ: "Same day every week? (optional)",
+  fixedQ: "Same day every week?",
   fixedHelp: "Only if you must come on one weekday. The admin decides.",
   fixedWhy: "Why",
   fixedNone: "No",
   needWhy: "Write a few words about why.",
-  review: "Check your answers",
-  back: "Back",
-  next: "Next",
   submit: "Submit",
   sending: "Sending",
   change: "Change",
@@ -86,11 +82,6 @@ export function moreAsk(round: W.ClinicMyRound | null | undefined, team: Team): 
   return { weekdays: w ? round!.round!.weekdays : [], minWeekdays: w ? round!.round!.minWeekdays : 0, fixedDay: asksFixedDay(team) };
 }
 
-/** The steps, in order. Step 3 is left out when there is nothing more to ask. */
-export function stepsFor(more: MoreAsk): FormStep[] {
-  return more.weekdays.length || more.fixedDay ? ["time", "dates", "more", "review"] : ["time", "dates", "review"];
-}
-
 export type FormState = { shift: W.ClinicOpdShift | null; draft: AwayDraft; allDays: boolean; weekdays: number[]; fixedDay: number | null; fixedWhy: string };
 
 /** Which view: nothing to fill yet, read only, the summary with Change, or the steps. */
@@ -114,25 +105,10 @@ export function stepGap(step: FormStep, s: FormState, ctx: StepCtx): string | nu
   return null;
 }
 
-export function firstGap(steps: readonly FormStep[], s: FormState, ctx: StepCtx): FormStep {
-  return steps.find((st) => st !== "review" && stepGap(st, s, ctx)) ?? "review";
-}
-
 /** The round answer's dates away: my dates inside the round, up to its most. */
 export function roundAway(draft: AwayDraft, roundDates: readonly string[], max: number): { dates: string[]; clipped: boolean } {
   const all = asDays(draft, roundDates).filter((d) => roundDates.includes(d)).sort();
   return { dates: all.slice(0, Math.max(0, max)), clipped: all.length > max };
-}
-
-export function reviewLines(s: FormState, more: MoreAsk, timeLabel: (s: W.ClinicOpdShift) => string): { step: FormStep; label: string; value: string }[] {
-  const items = awayItems(s.draft);
-  const out: { step: FormStep; label: string; value: string }[] = [
-    { step: "time", label: "Time", value: s.shift ? timeLabel(s.shift) : "Not chosen" },
-    { step: "dates", label: OPD_FORM.datesQ, value: items.length ? items.map((i) => i.words).join(", ") : OPD_FORM.noAway },
-  ];
-  if (more.weekdays.length) out.push({ step: "more", label: OPD_FORM.daysQ, value: s.weekdays.length ? [...s.weekdays].sort((a, b) => a - b).map((d) => WEEKDAY_LONG[d]).join(", ") : "None ticked" });
-  if (more.fixedDay) out.push({ step: "more", label: "Same day every week", value: s.fixedDay === null ? OPD_FORM.fixedNone : `Every ${WEEKDAY_LONG[s.fixedDay]}. ${s.fixedWhy.trim()}` });
-  return out;
 }
 
 /** The existing app calls (each throws on failure, like every app call). */
@@ -179,4 +155,70 @@ export async function submitAll(
     return { ok: false, error: messageOf(e) || "Could not save. Check your connection and try again." };
   }
   return { ok: true, waits };
+}
+
+/* ------------------------------------------------- the form's questions */
+
+type Ctx = StepCtx;
+type Values = Readonly<Record<string, AnswerValue | undefined>>;
+const FIXED = ["1", "2", "3", "4", "5", "6"];
+
+/** One question a screen. Which ones exist, and the rules, are the same as ever (stepGap). */
+export function opdFields(ctx: Ctx): FormField[] {
+  const { more } = ctx;
+  return [
+    { key: "time", type: "single_choice", label: OPD_FORM.timeQ, required: ctx.askTime, options: ["morning", "evening", "both"] },
+    { key: "dates", type: "long_text", label: OPD_FORM.datesQ, required: ctx.askAway, ...(ctx.askAway ? { help: OPD_FORM.datesHelp } : {}) },
+    ...(more.weekdays.length ? [{ key: "weekdays", type: "multiple_choice", label: OPD_FORM.daysQ, required: more.minWeekdays > 0, help: OPD_FORM.daysHelp, options: more.weekdays.map(String) } satisfies FormField] : []),
+    ...(more.fixedDay
+      ? [
+          { key: "fixed", type: "single_choice", label: OPD_FORM.fixedQ, required: false, help: OPD_FORM.fixedHelp, options: ["0", ...FIXED] } satisfies FormField,
+          { key: "why", type: "text", label: OPD_FORM.fixedWhy, required: true, showIf: { key: "fixed", is: FIXED } } satisfies FormField,
+        ]
+      : []),
+  ];
+}
+
+/** The dates answer: the calendar's draft and the all-days tick, as one string. */
+export const writeDates = (draft: AwayDraft, allDays: boolean): string => (marksIn(draft) || allDays ? JSON.stringify({ draft, allDays }) : "");
+export function readDates(v: unknown): { draft: AwayDraft; allDays: boolean } {
+  try {
+    const d = JSON.parse(String(v || "null")) as { draft?: AwayDraft; allDays?: boolean } | null;
+    if (d?.draft && Array.isArray(d.draft.days) && Array.isArray(d.draft.spans)) return { draft: d.draft, allDays: d.allDays === true };
+  } catch {
+    /* not an answer */
+  }
+  return { draft: { days: [], spans: [] }, allDays: false };
+}
+
+/** The saved answers as the form's first ones, and the form's answers as the state Submit works from. */
+export const opdStart = (s: FormState): Record<string, AnswerValue> => ({ time: s.shift ?? "", dates: writeDates(s.draft, s.allDays), weekdays: s.weekdays.map(String), fixed: s.fixedDay === null ? "0" : String(s.fixedDay), why: s.fixedWhy });
+export function opdState(v: Values): FormState {
+  const { draft, allDays } = readDates(v.dates);
+  const time = typeof v.time === "string" ? v.time : "";
+  const fixed = Number(v.fixed ?? 0);
+  return {
+    shift: time === "morning" || time === "evening" || time === "both" ? time : null,
+    draft,
+    allDays: allDays && marksIn(draft) === 0,
+    weekdays: (Array.isArray(v.weekdays) ? v.weekdays : []).map(Number),
+    fixedDay: fixed > 0 ? fixed : null,
+    fixedWhy: typeof v.why === "string" ? v.why : "",
+  };
+}
+
+/** Words and rules for each question. The dates are drawn by the form itself. */
+export function opdHow(ctx: Ctx, timeLabel: (s: W.ClinicOpdShift) => string): Record<"time" | "dates" | "weekdays" | "fixed" | "why", HowBase> {
+  const few = stepGap("more", { ...opdState({}), weekdays: [] }, ctx) ?? undefined;
+  return {
+    time: { names: { morning: timeLabel("morning"), evening: timeLabel("evening"), both: timeLabel("both") }, missing: FORM_WORDS.needTime },
+    dates: {
+      missing: FORM_WORDS.needAway,
+      check: (_v, all) => stepGap("dates", opdState(all), ctx),
+      say: (v) => awayItems(readDates(v).draft).map((i) => i.words).join(", ") || OPD_FORM.noAway,
+    },
+    weekdays: { names: Object.fromEntries(ctx.more.weekdays.map((d) => [String(d), WEEKDAY_LONG[d]!])), missing: few, check: (v) => (v.length < ctx.more.minWeekdays ? (few ?? null) : null) },
+    fixed: { names: { "0": OPD_FORM.fixedNone, ...Object.fromEntries(FIXED.map((d) => [d, WEEKDAY_LONG[Number(d)]!])) } },
+    why: { max: 300, missing: OPD_FORM.needWhy, check: (v) => (String(v).trim().length < 2 ? OPD_FORM.needWhy : null) },
+  };
 }

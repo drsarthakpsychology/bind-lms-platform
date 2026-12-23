@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as React from "react";
 
 import type * as W from "@/api/contract";
@@ -42,24 +42,23 @@ describe("Leave screen", () => {
 
   it("leave early: chips only after a session is picked, all inside its hours, and sends the picked time", async () => {
     await render(<LeaveScreen />);
-    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("leave-early"));
-    await wf(() => expect(screen.getByTestId("early-sheet")).toBeTruthy());
-    expect(screen.queryByTestId("early-times")).toBeNull();
-    const pick = screen.queryAllByTestId(/^early-pick-/)[0];
-    expect(pick).toBeTruthy();
-    await fireEvent.press(pick!);
-    await wf(() => expect(screen.getByTestId("early-times")).toBeTruthy());
-    // Sending without a time is stopped with plain words.
-    await fireEvent.changeText(screen.getByTestId("early-reason"), "Doctor visit");
-    await fireEvent.press(screen.getByTestId("early-send"));
+    await wf(() => expect(screen.getByTestId("leave-left-line")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("ask-what-early"));
+    await fireEvent.press((await screen.findAllByTestId(/^ask-session-/, {}, { timeout: 8000 }))[0]!);
+    // One tap goes on to the time. Going on without a time is stopped with plain words.
+    await wf(() => expect(screen.getByText("When will you leave?")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("ask-next"));
     await wf(() => expect(screen.getByText("Pick the time you will leave.")).toBeTruthy());
-    // Pick the first time chip and send: the time sent is one of the chips, inside the session.
+    // The time sent is one of the chips, inside the session.
     const post = jest.spyOn(api, "post");
-    const chips = within(screen.getByTestId("early-times")).getAllByRole("radio");
+    const chips = screen.getAllByRole("radio");
     expect(chips.length).toBeGreaterThan(0);
     await fireEvent.press(chips[0]!);
-    await fireEvent.press(screen.getByTestId("early-send"));
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await fireEvent.press(screen.getByTestId("ask-early_reason-Other"));
+    await fireEvent.changeText(screen.getByTestId("ask-early_reason-more"), "Doctor visit");
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await fireEvent.press(screen.getByTestId("ask-next"));
     await wf(() => expect(post).toHaveBeenCalledWith("/clinic/leave/early", expect.objectContaining({ reason: "Doctor visit" })));
     const sent = (post.mock.calls.find((c) => c[0] === "/clinic/leave/early")?.[1] ?? {}) as { leaveAt?: string; clientId?: string };
     expect(sent.leaveAt).toMatch(/^\d{2}:\d{2}$/);
@@ -69,11 +68,13 @@ describe("Leave screen", () => {
 
   it("Try again after a timeout sends the same client id; the second answer is the stored request (round 15)", async () => {
     await render(<LeaveScreen />);
-    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("leave-ask"));
-    await wf(() => expect(screen.getByTestId("leave-sheet")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("leave-left-line")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("ask-what-leave"));
     await fireEvent.press(screen.getAllByTestId(/^leave-cal-\d{4}-\d{2}-\d{2}$/)[0]!);
-    await fireEvent.changeText(screen.getByTestId("leave-reason"), "Family function");
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await fireEvent.press(screen.getByTestId("ask-reason-Family"));
+    await fireEvent.changeText(screen.getByTestId("ask-reason-more"), "Function at home");
+    await fireEvent.press(screen.getByTestId("ask-next"));
     const real = api.post.bind(api);
     let first = true;
     const post = jest.spyOn(api, "post").mockImplementation((async (path: string, body: unknown, ...rest: unknown[]) => {
@@ -85,36 +86,35 @@ describe("Leave screen", () => {
       }
       return out;
     }) as never);
-    await fireEvent.press(screen.getByTestId("leave-send"));
-    await wf(() => expect(screen.getByTestId("leave-error")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await wf(() => expect(screen.getByRole("alert")).toBeTruthy());
     // A real thumb: a send button takes no second press within half a second of the first (src/ds/press-lock.ts).
     await new Promise((r) => setTimeout(r, 550));
-    await fireEvent.press(screen.getByTestId("leave-send"));
+    await fireEvent.press(screen.getByTestId("ask-next"));
     await wf(() => expect(post.mock.calls.filter((c) => c[0] === "/clinic/leave").length).toBe(2));
     const ids = post.mock.calls.filter((c) => c[0] === "/clinic/leave").map((c) => (c[1] as { clientId?: string }).clientId);
     expect(ids[0]).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
     expect(ids[1]).toBe(ids[0]);
     const mine = (await api.get("/clinic/leave")) as W.ClinicMyLeave;
-    expect(mine.requests.filter((r) => r.reason === "Family function")).toHaveLength(1);
+    expect(mine.requests.filter((r) => r.reason === "Family. Function at home")).toHaveLength(1);
   });
 
-  it("leave early: an empty line when there is no session to pick", async () => {
+  it("with no session ahead: one plain line, nothing to pick", async () => {
     const real = api.get.bind(api);
     jest.spyOn(api, "get").mockImplementation((async (path: string, ...rest: unknown[]) => {
       const out = (await (real as (...a: unknown[]) => Promise<unknown>)(path, ...rest)) as Record<string, unknown>;
       // No sessions in the weeks the sheet offers.
-      return path.startsWith("/clinic/week") ? {} : out;
+      return path === "/clinic/leave" ? { ...out, upcoming: [] } : out;
     }) as never);
     await render(<LeaveScreen />);
-    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("leave-early"));
-    await wf(() => expect(screen.getByTestId("early-empty")).toBeTruthy());
-    expect(screen.queryByTestId("early-send")).toBeNull();
+    await wf(() => expect(screen.getByTestId("leave-left-line")).toBeTruthy());
+    expect(screen.queryByTestId("ask-what-early")).toBeNull();
+    expect(screen.queryByTestId("ask-what-leave")).toBeNull();
   });
 
   it("cancel request asks first, and Keep it sends nothing", async () => {
     await render(<LeaveScreen />);
-    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("leave-left-line")).toBeTruthy());
     const del = jest.spyOn(api, "del");
     await fireEvent.press(screen.queryAllByTestId(/^req-.*-cancel$/)[0]!);
     await wf(() => expect(screen.getByText("Cancel this request?")).toBeTruthy());
@@ -126,7 +126,7 @@ describe("Leave screen", () => {
 
   it("Cancel request in the sheet sends once, even on a double tap", async () => {
     await render(<LeaveScreen />);
-    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("leave-left-line")).toBeTruthy());
     const del = jest.spyOn(api, "del");
     await fireEvent.press(screen.queryAllByTestId(/^req-.*-cancel$/)[0]!);
     await wf(() => expect(screen.getByTestId("req-confirm-yes")).toBeTruthy());

@@ -100,7 +100,7 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
   /** Next through the rest of the steps (ticking days that suit when asked), then Submit. */
   const finish = async () => {
     for (let i = 0; i < 4 && !screen.queryByTestId("opd-form-submit"); i++) {
-      for (const t of screen.queryAllByTestId(/^opd-form-day-\d$/).slice(0, 2)) if (!t.props.accessibilityState?.checked) await fireEvent.press(t);
+      for (const t of screen.queryAllByTestId(/^opd-form-weekdays-\d$/).slice(0, 2)) if (!t.props.accessibilityState?.checked) await fireEvent.press(t);
       if (screen.queryByTestId("opd-form-all-days") && !screen.queryAllByTestId(/^opd-form-away-item-/).length) await fireEvent(screen.getByTestId("opd-form-all-days"), "onChange", true);
       await fireEvent.press(screen.getByTestId("opd-form-next"));
     }
@@ -122,9 +122,9 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
     await screen.findByTestId("opd-form", {}, { timeout: 8000 });
     if (screen.queryByTestId("opd-form-change")) await fireEvent.press(screen.getByTestId("opd-form-change"));
     expect(screen.getByTestId("opd-form-step-time")).toBeTruthy();
-    expect(screen.getByTestId("opd-form-step-line").props.children).toMatch(/^Step 1 of [34]$/);
+    expect(screen.getByTestId("opd-form-step-line").props.children).toMatch(/^Step 1 of [3-6]$/);
     await days();
-    expect(screen.getByTestId("opd-form-step-line").props.children).toMatch(/^Step 2 of [34]$/);
+    expect(screen.getByTestId("opd-form-step-line").props.children).toMatch(/^Step 2 of [3-6]$/);
     expect(screen.getByTestId("opd-form-away-mode-day").props.accessibilityState.checked).toBe(true);
     expect(screen.getByTestId("opd-form-away-help").props.children).toBe(AWAY_WORDS.help);
     expect(screen.getByTestId("opd-form-back")).toBeTruthy();

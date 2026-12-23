@@ -35,6 +35,31 @@ export function sayAnswer(f: Pick<FormField, "type">, v: AnswerValue | undefined
   return t;
 }
 
+/** Back and Next (or Send) with the line saying what is wrong, for a screen that pins them at the bottom. */
+export type StepBar = { line: { text: string; alert: boolean } | null; back: (() => void) | null; backLabel: string; primary: { label: string; busy: boolean; onPress: () => void; testID: string } };
+
+export function StepFooter({ bar, testID = "opd-form" }: { bar: StepBar; testID?: string }) {
+  return (
+    <View style={{ gap: space[2] }} testID={`${testID}-bar`}>
+      {bar.line ? (
+        <T v="small" tone={bar.line.alert ? "alert" : "muted"} accessibilityRole={bar.line.alert ? "alert" : undefined} testID={`${testID}-gap`}>
+          {bar.line.text}
+        </T>
+      ) : null}
+      <View style={{ flexDirection: "row", gap: space[2] }}>
+        {bar.back ? (
+          <View style={{ flex: 1 }}>
+            <Button kind="quiet" label={bar.backLabel} disabled={bar.primary.busy} onPress={bar.back} testID={`${testID}-back`} />
+          </View>
+        ) : null}
+        <View style={{ flex: 2 }}>
+          <Button label={bar.primary.label} busy={bar.primary.busy} needsServer={bar.primary.testID.endsWith("submit")} onPress={bar.primary.onPress} testID={bar.primary.testID} />
+        </View>
+      </View>
+    </View>
+  );
+}
+
 /** Drafts are forgotten after a day, and phone and ID numbers are never kept (as on the website). */
 const DRAFT_MS = 24 * 60 * 60 * 1000;
 const draftUntil = () => Date.now() + DRAFT_MS;
@@ -46,7 +71,7 @@ const NEXT_MS = 240;
  * answer goes on by itself, everything can be checked, and it is sent once.
  * Put it inside a Screen. The caller shows its own "sent" when `onSend` says ok.
  */
-export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = "Send", sendingLabel, how = {}, startAt = 0, beforeSend, confirm, onClose, testID = "form" }: { fields: readonly FormField[]; onSend: (a: Answers) => Promise<SendResult>; initial?: Readonly<Values>; draftKey?: string | null; sendLabel?: string; /** Shown while it is sent ("Sending 40%"). */ sendingLabel?: string; how?: Hows; /** Open on this screen: an earlier answer is already given. */ startAt?: number; /** More lines on the check screen. */ beforeSend?: (values: Readonly<Values>) => React.ReactNode; /** A promise to tick on the check screen. */ confirm?: string; /** Back on the first question. */ onClose?: () => void; testID?: string }) {
+export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = "Send", sendingLabel, how = {}, startAt = 0, beforeSend, confirm, onClose, pin, testID = "form" }: { fields: readonly FormField[]; onSend: (a: Answers) => Promise<SendResult>; initial?: Readonly<Values>; draftKey?: string | null; sendLabel?: string; /** Shown while it is sent ("Sending 40%"). */ sendingLabel?: string; how?: Hows; /** Open on this screen: an earlier answer is already given. */ startAt?: number; /** More lines on the check screen. */ beforeSend?: (values: Readonly<Values>) => React.ReactNode; /** A promise to tick on the check screen. */ confirm?: string; /** Back on the first question. */ onClose?: () => void; /** The screen pins Back and Next itself: always in reach, never below a calendar. */ pin?: (bar: StepBar | null) => void; testID?: string }) {
   const c = useTheme();
   const [typed, setTyped] = React.useState<Values>({});
   const [old, setOld] = React.useState<Values>({});
@@ -202,11 +227,29 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
   }, [step, closes]);
 
   const word = step === steps - 1 ? sendLabel : toCheck || step === pages.length - 1 ? "Check answers" : "Next";
+  const back = step > 0 || onClose ? () => {
+    if (step === 0) return onClose?.();
+    setToCheck(false);
+    goTo(step - 1);
+  } : null;
+  const line = problem ?? page?.fields.map((f) => errors[f.key]).find(Boolean) ?? null;
+  // The pinned bar always runs the latest handlers.
+  const run = React.useRef({ next: () => {}, back: () => {} });
+  React.useLayoutEffect(() => {
+    run.current = { next: () => next(values), back: () => back?.() };
+  });
+  const hasBack = Boolean(back);
+  const last = step === steps - 1;
+  React.useEffect(() => {
+    pin?.({ line: line ? { text: line, alert: true } : null, back: hasBack ? () => run.current.back() : null, backLabel: step === 0 ? "Cancel" : "Back", primary: { label: sending && sendingLabel ? sendingLabel : word, busy: sending, onPress: () => run.current.next(), testID: `${testID}-${last ? "submit" : "next"}` } });
+  }, [pin, line, hasBack, step, sending, sendingLabel, word, last, testID]);
+  React.useEffect(() => (pin ? () => pin(null) : undefined), [pin]);
+
   return (
     <View style={{ gap: space[6] }} testID={testID}>
       {steps > 1 ? (
         <View style={{ gap: space[2] }}>
-          <T v="small" tone="muted" num accessibilityLiveRegion="polite">
+          <T v="small" tone="muted" num accessibilityLiveRegion="polite" testID={`${testID}-step-line`}>
             {open ? `Step ${step + 1}` : `Step ${step + 1} of ${steps}`}
           </T>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: c.tint, overflow: "hidden" }}>
@@ -216,18 +259,18 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
       ) : null}
 
       {page ? (
-        <View key={page.fields[0]!.key} style={{ gap: space[6] }}>
+        <View key={page.fields[0]!.key} testID={`${testID}-step-${page.fields[0]!.key}`} style={{ gap: space[6] }}>
           {page.title ? (
             <T v="small" tone="link">
               {page.title}
             </T>
           ) : null}
           {page.fields.map((f) => (
-            <Question key={f.key} f={f} how={how[f.key]} values={values} big={page.fields.length === 1} value={values[f.key]} error={errors[f.key]} onChange={(v) => change(f.key, v)} onBlur={() => blur(f.key)} testID={`${testID}-${f.key}`} />
+            <Question key={f.key} f={f} how={how[f.key]} values={values} big={page.fields.length === 1} value={values[f.key]} error={pin ? undefined : errors[f.key]} onChange={(v) => change(f.key, v)} onBlur={() => blur(f.key)} testID={`${testID}-${f.key}`} />
           ))}
         </View>
       ) : (
-        <View style={{ gap: space[2] }}>
+        <View style={{ gap: space[2] }} testID={`${testID}-step-review`}>
           {pages.length ? <T v="h1">Check your answers</T> : null}
           {pages.flatMap((p, i) =>
             p.fields.map((f) => (
@@ -270,28 +313,16 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
         </View>
       )}
 
-      {problem ? (
+      {problem && !pin ? (
         <T v="bodyStrong" tone="danger" accessibilityRole="alert">
           {problem}
         </T>
       ) : null}
 
-      <View style={{ gap: space[2] }}>
+      {pin ? null : <View style={{ gap: space[2] }}>
         <Button label={sending && sendingLabel ? sendingLabel : word} busy={sending && !sendingLabel} disabled={sending} needsServer={step === steps - 1} onPress={() => next(values)} testID={`${testID}-next`} />
-        {step > 0 || onClose ? (
-          <Button
-            kind="quiet"
-            label="Back"
-            disabled={sending}
-            onPress={() => {
-              if (step === 0) return onClose?.();
-              setToCheck(false);
-              goTo(step - 1);
-            }}
-            testID={`${testID}-back`}
-          />
-        ) : null}
-      </View>
+        {back ? <Button kind="quiet" label="Back" disabled={sending} onPress={back} testID={`${testID}-back`} /> : null}
+      </View>}
     </View>
   );
 }

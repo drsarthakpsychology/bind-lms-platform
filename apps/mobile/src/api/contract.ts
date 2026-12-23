@@ -398,9 +398,14 @@ export type Me = {
   batchEnded?: boolean;
   /** The student must add a profile photo now ("first"), or the admin asked for a clearer one. Null or absent: nothing to do. */
   photoAsk?: "first" | "clearer" | null;
+  /** The student has not given their first details yet (GET /me/details). Missing on older servers: nobody is asked. */
+  detailsAsk?: boolean;
   /** Added ahead: the student's first day, while it is still to come. Nothing counts before it. Null or missing: they have started. */
   startsOn?: string | null;
 };
+
+/** GET /me/details: the first details after joining. POST the same values with `confirmed: true`; a refused one answers bad_request with `details.errors` per field. */
+export type MyDetails = { v: 1; needed: boolean; values: { full_name: string; phone: string; city: string; state: string; country: string; qualification: string; institution: string; occupation: string } | null };
 
 /** GET /people/photos: every profile photo this account may see, person id to version (part of the picture's address). */
 export type PeoplePhotos = { photos: Record<string, string> };
@@ -1729,7 +1734,14 @@ export type ClinicLeaveRequest = {
 export type ClinicLeaveBalance = { allowance: number; used: number; pending: number; left: number };
 
 /** GET /clinic/leave */
-export type ClinicMyLeave = { v: 1; cohortId: string | null; balance: ClinicLeaveBalance; requests: ClinicLeaveRequest[] };
+export type ClinicMyLeave = {
+  v: 1;
+  cohortId: string | null;
+  balance: ClinicLeaveBalance;
+  requests: ClinicLeaveRequest[];
+  /** Since 23 Dec 2026: every class and OPD day from today until the batch ends, to ask leave for. Absent on older servers (read the weeks instead). */
+  upcoming?: ClinicMySession[];
+};
 /**
  * GET /clinic/leave, optional (absent on older servers, and for a student with no OPD yet): days off OPD
  * asked from the Leave screen. `ranges` are my stretches (newest first), the same ones as on the OPD page.

@@ -71,7 +71,7 @@ describe("OPD preferences pop-up (app)", () => {
   /** Next through the rest (ticking days that suit when asked), then Submit. */
   const finish = async () => {
     for (let i = 0; i < 4 && !screen.queryByTestId("opd-form-submit"); i++) {
-      for (const t of screen.queryAllByTestId(/^opd-form-day-\d$/).slice(0, 2)) await fireEvent.press(t);
+      for (const t of screen.queryAllByTestId(/^opd-form-weekdays-\d$/).slice(0, 2)) await fireEvent.press(t);
       await fireEvent.press(screen.getByTestId("opd-form-next"));
     }
     await fireEvent.press(screen.getByTestId("opd-form-submit"));
@@ -83,7 +83,7 @@ describe("OPD preferences pop-up (app)", () => {
     await wf(() => expect(screen.getByTestId("opd-form-next")).toBeTruthy());
     // Back and Next are pinned under the form.
     expect(screen.getByTestId("opd-must-fill-save-bar")).toBeTruthy();
-    expect(screen.getByTestId("opd-form-step-line").props.children).toMatch(/^Step 1 of [34]$/);
+    expect(screen.getByTestId("opd-form-step-line").props.children).toMatch(/^Step 1 of [3-6]$/);
     await fireEvent.press(screen.getByTestId("opd-form-next"));
     await wf(() => expect(screen.getByTestId("opd-form-gap").props.children).toBe(AVAIL_WORDS.pickTime));
     await fireEvent.press(screen.getByTestId("pref-time-morning"));

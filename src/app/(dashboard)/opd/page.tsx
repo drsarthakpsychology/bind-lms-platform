@@ -19,6 +19,7 @@ import { chooseBatch, loadMyOpd, loadToday } from "../_clinic/bridge";
 import { askRoundChange, loadMyRound, saveChatLink, saveRoundPref, withdrawRoundChange } from "../_clinic/round-bridge";
 import { askFixedDay, loadMyTeam, withdrawFixedDay } from "../_clinic/team-bridge";
 import { ClinicNotReady } from "../_clinic/not-ready";
+import { getSession } from "@/lib/auth/session";
 import { finishMyPaper, myOpdCases, myOpdPlan, myPaperLink, myVisits, removeMyAwayStretch, saveMyAvailability, saveMyAwayStretch, sendMyVisit, startMyPaper, startMyVisit, takeBackMyPaper, tellAdminOpdProblem } from "./actions";
 import { saveInterest } from "./extras-actions";
 
@@ -48,7 +49,7 @@ function viewParam(v: string | string[] | undefined): OpdView {
  * Before rounds are switched on, or with no round, each view is exactly as before.
  */
 export default async function OpdPage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
-  const sp = await searchParams;
+  const [sp, session] = await Promise.all([searchParams, getSession()]);
   const view = viewParam(sp.view);
   const [res, team, mine, planRes, casesRes, todayRes, visitsRes] = await Promise.all([
     loadMyOpd(),
@@ -113,6 +114,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
           {/* The ONE student OPD form (time, dates you cannot come, more questions, review). Replaces the separate forms. */}
           {showForm && plan ? (
             <OpdForm
+              draftKey={"profile" in session ? `opd:${session.profile.id}` : null}
               a={plan.availability}
               round={mine?.ok ? mine.data : null}
               team={t}

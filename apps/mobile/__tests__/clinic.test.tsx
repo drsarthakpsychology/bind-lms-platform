@@ -605,12 +605,13 @@ describe("student clinic screens", () => {
 
   it("Leave shows leaves left and my requests; asking without a reason is stopped", async () => {
     await render(<LeaveScreen />);
-    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("leave-left-line")).toBeTruthy());
     expect(screen.getByText("Family wedding out of town")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("leave-ask"));
-    await wf(() => expect(screen.getByTestId("leave-send")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("leave-send"));
-    await wf(() => expect(screen.getByTestId("leave-error")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("ask-what-leave"));
+    await fireEvent.press(screen.getAllByTestId(/^leave-cal-\d{4}-\d{2}-\d{2}$/)[0]!);
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await wf(() => expect(screen.getByText("Pick a reason.")).toBeTruthy());
   });
 
   it("OPD shows cases done of total and a visit to log", async () => {

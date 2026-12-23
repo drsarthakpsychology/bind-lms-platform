@@ -1282,7 +1282,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
   }
   if (is("GET", "/clinic/leave")) {
     const daysOff = planMock?.leaveDaysOff(teamsCtx(me.cohortId, s.students.filter((p) => p.cohortId === me.cohortId)));
-    return ok<W.ClinicMyLeave & W.ClinicMyLeaveDaysOffFields>({ v: 1, cohortId: me.cohortId, balance: balance(s, id), requests: s.leaves.filter((l) => l.userId === id).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)), ...(daysOff ? { daysOff } : {}) });
+    return ok<W.ClinicMyLeave & W.ClinicMyLeaveDaysOffFields>({ v: 1, cohortId: me.cohortId, balance: balance(s, id), requests: s.leaves.filter((l) => l.userId === id).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1)), upcoming: sortT(mySessions().filter((x) => x.date >= today && x.status !== "cancelled")).map((x) => mine(s, x, id)), ...(daysOff ? { daysOff } : {}) });
   }
   if (is("POST", "/clinic/leave")) {
     const ids = Array.isArray(body.sessionIds) ? (body.sessionIds as string[]) : [];

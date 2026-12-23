@@ -224,11 +224,13 @@ export async function scan(db: Db, userId: string, body: ClinicScanBody, now: nu
 
 export async function getMyLeave(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicMyLeave & ClinicMyLeaveDaysOffFields> {
   const ctx = await context(db, userId, cohort, now);
-  if (!ctx) return { v: 1, cohortId: null, balance: { allowance: 0, used: 0, pending: 0, left: 0 }, requests: [] };
+  if (!ctx) return { v: 1, cohortId: null, balance: { allowance: 0, used: 0, pending: 0, left: 0 }, requests: [], upcoming: [] };
   const map = sessionMap(ctx.b);
+  const today = todayOf(now);
+  const upcoming = mySessions(ctx.b, userId, ctx.b.sessions.filter((s) => s.date >= today && s.status !== "cancelled"), now);
   // Days off OPD from the same screen (absent for a student with no OPD yet).
   const daysOff = await myLeaveDaysOff(db, userId, ctx.cohortId, now);
-  return { v: 1, cohortId: ctx.cohortId, balance: balanceOf(ctx.b, userId), requests: ctx.b.leaves.map((l) => toLeaveRequest(l, map)), ...(daysOff ? { daysOff } : {}) };
+  return { v: 1, cohortId: ctx.cohortId, balance: balanceOf(ctx.b, userId), requests: ctx.b.leaves.map((l) => toLeaveRequest(l, map)), upcoming, ...(daysOff ? { daysOff } : {}) };
 }
 
 async function requireCtx(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<Ctx> {

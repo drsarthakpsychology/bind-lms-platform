@@ -11,6 +11,7 @@ import { draftRequest, type LeaveActions } from "./leave-panel";
 import type { OnlineActions } from "./online-panel";
 
 beforeEach(() => {
+  Element.prototype.scrollIntoView = vi.fn();
   refresh.mockClear();
   vi.spyOn(window.history, "replaceState").mockImplementation(() => undefined);
 });
@@ -78,13 +79,27 @@ function renderPage(over: Partial<Parameters<typeof LeavePage>[0]> = {}) {
   );
 }
 
+const press = (name: string | RegExp) => act(async () => void fireEvent.click(screen.getByRole("button", { name })));
+const reason = () => screen.getByRole<HTMLTextAreaElement>("textbox");
+/** A whole leave request, up to and with the send button. */
+async function ask() {
+  fireEvent.click(screen.getByRole("radio", { name: /^Leave I will miss/ }));
+  await press("Next");
+  fireEvent.click(day("2026-12-20")!);
+  await press("Next");
+  fireEvent.click(screen.getByRole("radio", { name: "Not well" }));
+  await press("Check answers");
+  await press("Send request");
+}
+
 describe("the Leave page views", () => {
-  it("shows the balance line and three tabs, opening on I can't come", () => {
+  it("one start: what do you need; the balance waits in My requests", () => {
     renderPage();
     expect(screen.getByText("leaves left")).toBeInTheDocument();
     expect(screen.getByText(/Allowed 4 · Used 1/)).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "I can't come" }).getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByRole("heading", { name: "Which day can't you come?" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Ask" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("radiogroup", { name: /What do you need/ })).toBeInTheDocument();
+    expect(screen.queryByRole("radio", { name: /^Online/ })).toBeNull();
   });
 
   it("switches to My requests and shows the history; the leave form stays mounted", () => {
@@ -100,24 +115,25 @@ describe("the Leave page views", () => {
     expect(screen.getByText("1 leave")).toBeInTheDocument();
   });
 
-  it("opens the online view from a deep link when online is switched on", () => {
+  it("a link to online opens on which class, with online already picked", async () => {
     renderPage({ online: onlineData(), initialView: "online" });
-    expect(screen.getByRole("tab", { name: "Attend online" }).getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByRole("heading", { name: "Attend online" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Ask" }).getAttribute("aria-selected")).toBe("true");
+    expect(screen.getByRole("group", { name: /Which class/ })).toBeInTheDocument();
+    await press("Back");
+    expect(screen.getByRole<HTMLInputElement>("radio", { name: /^Online/ }).checked).toBe(true);
   });
 
-  it("keeps a draft when switching away and back", () => {
+  it("keeps the answers when switching to My requests and back", async () => {
     renderPage();
-    fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" })[0], { target: { value: "Family wedding" } });
+    fireEvent.click(screen.getByRole("radio", { name: /^Leave I will miss/ }));
+    await press("Next");
+    fireEvent.click(day("2026-12-20")!);
+    await press("Next");
+    fireEvent.click(screen.getByRole("radio", { name: "Other" }));
+    fireEvent.change(reason(), { target: { value: "Family wedding" } });
     fireEvent.click(screen.getByRole("tab", { name: "My requests" }));
-    fireEvent.click(screen.getByRole("tab", { name: "I can't come" }));
-    expect((screen.getAllByRole("textbox", { name: "Reason" })[0] as HTMLTextAreaElement).value).toBe("Family wedding");
-  });
-
-  it("says online is not switched on when the server sends none", () => {
-    renderPage();
-    fireEvent.click(screen.getByRole("tab", { name: "Attend online" }));
-    expect(screen.getByText("Online attendance is not switched on yet.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Ask" }));
+    expect(reason().value).toBe("Family wedding");
   });
 });
 
@@ -125,42 +141,36 @@ describe("an ended batch on the Leave page", () => {
   it("shows the ended line, no forms, and keeps the history", () => {
     renderPage({ data: data([request("r1", { createdAt: "2026-12-01T00:00:00Z" })]), ended: "Your batch has ended, so new leave and online attendance requests are closed. Your history stays here." });
     expect(screen.getByText("Your batch has ended, so new leave and online attendance requests are closed. Your history stays here.")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Which day can't you come?" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Send request" })).toBeNull();
+    expect(screen.queryByText("What do you need?")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: "My requests" }));
     expect(screen.getByText("1 leave")).toBeInTheDocument();
   });
 });
 
-describe("asking for leave answers on the tap", () => {
-  it("the request shows at once with Sent, before the server answers; kept when it says yes", async () => {
+describe("asking for leave", () => {
+  it("says Sending, then Sent; the request is in My requests", async () => {
     const answer = deferred<{ ok: true; data: ClinicLeaveRequest }>();
     const a = leaveActions();
     a.request = vi.fn(() => answer.promise);
     renderPage({ actions: a });
-    fireEvent.click(day("2026-12-20")!);
-    fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" })[0], { target: { value: "Fever" } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send request" })));
-    expect(screen.getByText("Sent")).toBeInTheDocument();
-    expect(day("2026-12-20")).toBeNull();
+    await ask();
+    expect(screen.getByRole("button", { name: "Sending…" })).toBeInTheDocument();
     await act(async () => answer.resolve({ ok: true, data: request("real-1") }));
+    expect(screen.getByText("Sent")).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("tab", { name: "My requests" }));
+    await press("See my requests");
     expect(screen.getByText("1 leave")).toBeInTheDocument();
   });
 
-  it("a failure takes it back and says why, with the form filled again", async () => {
-    const answer = deferred<{ ok: false; error: string }>();
+  it("a failure says why, with every answer still there", async () => {
     const a = leaveActions();
-    a.request = vi.fn(() => answer.promise);
+    a.request = vi.fn(async () => ({ ok: false as const, error: "Leave is closed for this week." }));
     renderPage({ actions: a });
-    fireEvent.click(day("2026-12-20")!);
-    fireEvent.change(screen.getAllByRole("textbox", { name: "Reason" })[0], { target: { value: "Fever" } });
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send request" })));
-    await act(async () => answer.resolve({ ok: false, error: "Leave is closed for this week." }));
+    await ask();
     expect(screen.getByRole("alert").textContent).toBe("Not sent. Leave is closed for this week.");
-    expect(day("2026-12-20")!.getAttribute("aria-pressed")).toBe("true");
-    expect((screen.getAllByRole("textbox", { name: "Reason" })[0] as HTMLTextAreaElement).value).toBe("Fever");
+    expect(screen.getByText("20 Dec")).toBeInTheDocument();
+    expect(screen.getByText("Not well")).toBeInTheDocument();
   });
 });
 
@@ -207,8 +217,10 @@ describe("attend online request", () => {
     const oa = onlineActions();
     renderPage({ online: onlineData(), onlineActions: oa, initialView: "online" });
     fireEvent.click(screen.getByRole("checkbox"));
-    fireEvent.click(screen.getByRole("button", { name: "Send request" }));
-    expect(oa.request).toHaveBeenCalledWith(expect.objectContaining({ sessionIds: ["oc1"] }));
+    await press("Next");
+    await press("Check answers");
+    await press("Send request");
+    expect(oa.request).toHaveBeenCalledWith({ sessionIds: ["oc1"], reason: undefined, clientId: expect.stringMatching(/^on-/) });
     expect(await screen.findByText("Sent")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "My requests" }));
     expect(screen.getByText("Ward round")).toBeInTheDocument();
