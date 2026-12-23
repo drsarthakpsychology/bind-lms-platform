@@ -27,7 +27,7 @@ const W = 320;
 
 /* --------------------------------------------------------------- moodline */
 
-const ML_LINE = { stroke: C.blue, sw: 2.4 };
+const ML_LINE = { stroke: C.blue, sw: 2.6, single: true, rough: 0.3 };
 
 const ML_H = 176;
 const ML_L = 82;
@@ -46,7 +46,9 @@ const ZONES: { name: string[]; from: number; to: number; fill?: string }[] = [
 export function Moodline({ series, labels }: { series: number[]; labels?: string[] }) {
   const h = ML_H;
   // Kept while the numbers are the same list, so the line that draws itself is not rebuilt.
-  const line = React.useMemo(() => ({ t: "curve" as const, pts: moodPoints(series) }), [series]);
+  const pts = React.useMemo(() => moodPoints(series), [series]);
+  // Straight from point to point: a smoothed line would show a mood nobody recorded.
+  const line = React.useMemo(() => ({ t: "path" as const, d: pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ") }), [pts]);
   return (
     <Seen>
     <SketchSheet name="moodline" w={W} h={h} label={`Mood over time, from minus 3 (very low) to plus 3 (very high): ${series.join(", ")}`}>
@@ -60,7 +62,7 @@ export function Moodline({ series, labels }: { series: number[]; labels?: string
       <L k="ml-axis" x1={ML_L} y1={mlY(0)} x2={W - 6} y2={mlY(0)} stroke={C.soft} sw={1.2} dash="4 4" single />
       {/* The mood line draws itself left to right the first time it is on screen. */}
       <TraceInk k="ml-line" shape={line} o={ML_LINE} />
-      {line.pts.map(([px, py], i) => (
+      {pts.map(([px, py], i) => (
         <E key={i} k={`ml-p${i}`} cx={px} cy={py} w={6} h={6} fill={C.ink} fillStyle="solid" stroke={C.ink} sw={1} />
       ))}
       {(labels ?? []).map((l, i, all) => <Label key={l + i} x={ML_L + 10 + (i * (W - ML_L - 22)) / Math.max(1, all.length - 1)} y={h - 7} size={12} anchor={i === 0 ? "start" : i === all.length - 1 ? "end" : "middle"} bold={false} color={C.soft}>{l}</Label>)}
@@ -317,7 +319,7 @@ function Numbers({ m, labels, on, onPick }: { m: NonNullable<Figure["margin"]>; 
             <Circle cx={l.x} cy={l.y} r={(hot ? 4 : 2.6) * m.px} fill={line} stroke={c.sk.paper} strokeWidth={m.px} />
             <Circle cx={p.side === "left" ? (vx + cx) / 2 : (vx + vw + cx) / 2} cy={p.y} r={20 * m.px} fill="transparent" />
             <Circle cx={cx} cy={p.y} r={r} fill={hot ? c.sk.lime : c.sk.paper} stroke={c.sk.ink} strokeWidth={1.6 * m.px} />
-            <SvgText x={cx} y={p.y + 4 * m.px} textAnchor="middle" fontSize={11 * m.px} fontFamily={fonts.semibold} fill={hot ? c.sk.onLime : c.sk.ink}>
+            <SvgText x={cx} y={p.y + 4 * m.px} textAnchor="middle" fontSize={11 * m.px} fontFamily={fonts.semibold} fill={hot ? c.onLime : c.sk.ink}>
               {String(p.n)}
             </SvgText>
           </G>
@@ -381,10 +383,10 @@ export function FigureWidget({ d }: { d: FigureData }) {
               innerStyle={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[2], paddingHorizontal: space[2], paddingVertical: space[1], borderRadius: 10, borderWidth: 1.5, borderColor: active ? c.ink : c.cardLine, backgroundColor: active ? c.sk.lime : c.card }}
               testID={`part-${l.id}`}
             >
-              <T v="small" num style={{ fontFamily: fonts.semibold, ...(active ? { color: c.sk.onLime } : {}) }}>
+              <T v="small" num style={{ fontFamily: fonts.semibold, ...(active ? { color: c.onLime } : {}) }}>
                 {l.num}
               </T>
-              <T v="small" style={{ flex: 1, ...(active ? { color: c.sk.onLime } : {}) }}>
+              <T v="small" style={{ flex: 1, ...(active ? { color: c.onLime } : {}) }}>
                 {hidden ? "Tap to name it" : l.name}
               </T>
             </Press>

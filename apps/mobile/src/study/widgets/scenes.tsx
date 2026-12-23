@@ -92,7 +92,7 @@ export function JourneyWidget({ d }: { d: JourneyData }) {
   const cur = stops[at]!;
   const reach = reachOf(d.drug, route);
   return (
-    <WidgetFrame label="A medicine's journey" title={d.title ?? `${d.drug} through the body`} caption={d.caption} testID="w-journey">
+    <WidgetFrame label="A medicine's journey" title={d.title ?? `${d.drug.charAt(0).toUpperCase()}${d.drug.slice(1)} through the body`} caption={d.caption} testID="w-journey">
       {routes.length > 1 ? (
         <Chips
           label="Route"

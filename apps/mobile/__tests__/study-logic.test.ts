@@ -5,7 +5,7 @@ import { splitTag } from "@/study/blocks";
 import { parseInline } from "@/study/rich";
 import { withSectionDone } from "@/study/state";
 import { canDraw, NATIVE_KINDS } from "@/study/widgets";
-import { curvePoints, highlight, layoutFlow } from "@/study/widgets/diagrams";
+import { highlight, layoutFlow } from "@/study/widgets/diagrams";
 import { shuffle } from "@/study/widgets/frame";
 
 describe("study logic", () => {
@@ -45,18 +45,6 @@ describe("study logic", () => {
       expect(n.x).toBeGreaterThanOrEqual(0);
       expect(n.x + n.w).toBeLessThanOrEqual(320);
     });
-  });
-
-  it("every curve kind stays between 0 and 1", () => {
-    for (const k of ["normal", "sdt", "forgetting", "inverted-u", "dose-response", "half-life"] as const) {
-      const { a } = curvePoints(k);
-      expect(a.length).toBeGreaterThan(10);
-      a.forEach(([x, y]) => {
-        expect(x).toBeGreaterThanOrEqual(0);
-        expect(y).toBeGreaterThanOrEqual(0);
-        expect(y).toBeLessThanOrEqual(1.0001);
-      });
-    }
   });
 
   it("lights up one figure part by its id and ignores odd characters", () => {

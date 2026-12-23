@@ -12,6 +12,7 @@ import { Button } from "@/ds/button";
 import { Chips } from "@/ds/parts";
 import { Slider } from "@/ds/slider";
 import { T } from "@/ds/text";
+import { Seen, TraceInk } from "@/motion";
 import { C, Cv, E, L, Label, P, Pg, SketchSheet, labelWidth, plain } from "@/sketch/ink";
 import { space } from "@/theme";
 import { StepText } from "./engine";
@@ -36,10 +37,12 @@ const range = (n: number, f: (i: number) => number) => Array.from({ length: n },
 
 function Chart({ name, label, children }: { name: string; label: string; children: React.ReactNode }) {
   return (
-    <SketchSheet name={`curve-${name}`} w={380} h={250} label={label}>
-      <L k={`${name}-x`} x1={GX0 - 4} y1={GY0} x2={GX1 + 4} y2={GY0} sw={2} />
-      {children}
-    </SketchSheet>
+    <Seen>
+      <SketchSheet name={`curve-${name}`} w={380} h={250} label={label}>
+        <L k={`${name}-x`} x1={GX0 - 4} y1={GY0} x2={GX1 + 4} y2={GY0} sw={2} />
+        {children}
+      </SketchSheet>
+    </Seen>
   );
 }
 
@@ -71,6 +74,9 @@ const NX = (v: number) => GX0 + ((v + 3.5) / 7) * (GX1 - GX0);
 const NY = (p: number) => GY0 - (p / 0.4) * (GY0 - GTOP - 6);
 const NORMAL: Pt[] = range(71, (i) => -3.5 + i * 0.1).map((v) => [NX(v), NY(pdf(v))]);
 const THIN = NORMAL.filter((_, i) => i % 2 === 0);
+/** The steady lines draw themselves the first time they are on screen. */
+const NORMAL_LINE = { t: "curve" as const, pts: THIN };
+const NORMAL_INK = { sw: 2.4, single: true, rough: 0.4 };
 const Z = [-3, -2, -1, 0, 1, 2, 3];
 
 function Normal() {
@@ -92,7 +98,7 @@ function Normal() {
         ) : (
           <Area k={`na-${z}`} pts={part(-3.5, z)} fill={C.blue} />
         )}
-        <Cv k="normal" pts={THIN} sw={2.4} single rough={0.4} />
+        <TraceInk k="normal" shape={NORMAL_LINE} o={NORMAL_INK} />
         <L k={`nz-${z}`} x1={NX(z)} x2={NX(z)} y1={GTOP - 4} y2={GY0} stroke={C.blue} sw={2.4} single rough={0.3} />
         <Label x={Math.min(GX1 - 40, Math.max(GX0 + 40, NX(z)))} y={GTOP - 12} size={16} anchor="middle" color={C.blue}>{`z = ${z.toFixed(2)}`}</Label>
         {Z.map((v) => <Tick key={v} x={NX(v)}>{String(v)}</Tick>)}
@@ -195,6 +201,8 @@ function Cutoff({ d }: { d: CurveData }) {
   );
 }
 
+const FORGET_LINE = { t: "path" as const, d: line(forgettingPlot(0).pts.map(([t, r]): Pt => [GX0 + (t / FORGET_SPAN) * (GX1 - GX0), GTOP + (1 - r) * (GY0 - GTOP)])) };
+const FORGET_INK = { stroke: C.blue, sw: 2.6, single: true, rough: 0.3 };
 function Forgetting() {
   const [n, setN] = React.useState(0);
   const { pts, end } = forgettingPlot(n);
@@ -208,7 +216,7 @@ function Forgetting() {
         <L k="fy" x1={GX0} y1={GY0 + 4} x2={GX0} y2={GTOP - 6} sw={2} />
         {REVIEW_DAYS.slice(0, n).map((r) => <L key={r} k={`rev-${r}`} x1={X(r)} x2={X(r)} y1={GTOP} y2={GY0} stroke={C.soft} sw={1.2} single dash="4 4" />)}
         {n ? <P k="forget-0" d={line(forgettingPlot(0).pts.map(([t, r]): Pt => [X(t), Y(r)]))} stroke={C.soft} sw={1.6} dash="5 5" single rough={0.3} /> : null}
-        <P k={`forget-${n}`} d={line(pts.map(([t, r]): Pt => [X(t), Y(r)]))} stroke={C.blue} sw={2.6} single rough={0.3} />
+        {n ? <P k={`forget-${n}`} d={line(pts.map(([t, r]): Pt => [X(t), Y(r)]))} stroke={C.blue} sw={2.6} single rough={0.3} /> : <TraceInk k="forget-first" shape={FORGET_LINE} o={FORGET_INK} />}
         <Label x={GX0 + 8} y={GTOP - 12} size={16}>100% remembered</Label>
         <E k="f-end" cx={X(FORGET_SPAN)} cy={Y(end)} w={10} h={10} fill={C.blue} fillStyle="solid" stroke={C.blue} sw={1} />
         <Label x={GX1 - 2} y={Y(end) - 10} size={16} anchor="end" color={C.blue}>{pct(end)}</Label>

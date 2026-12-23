@@ -75,7 +75,7 @@ type JourneyLike = { drug: string; target: string; route?: JourneyRoute; routes?
 /** The routes offered, and the one the picture opens on: never a route that is not offered. */
 export function journeyRoutes(d: Pick<JourneyLike, "route" | "routes">): { routes: JourneyRoute[]; start: JourneyRoute } {
   const routes = d.routes?.length ? d.routes : [d.route ?? "oral"];
-  return { routes, start: d.route && routes.includes(d.route) ? d.route : routes[0] };
+  return { routes, start: d.route && routes.includes(d.route) ? d.route : routes[0]! };
 }
 
 /** The stops of one route with this medicine's own words. */
@@ -85,7 +85,7 @@ export function journeyStops(d: JourneyLike, route: JourneyRoute): JourneyStop[]
   const keys = Object.keys(d.notes ?? {}).sort((a, b) => Number(noteStop(a, route) !== a) - Number(noteStop(b, route) !== b));
   for (const k of keys) {
     const id = noteStop(k, route);
-    if (id) own[id] = own[id] ? `${own[id]} ${d.notes![k]}` : d.notes![k];
+    if (id) own[id] = own[id] ? `${own[id]} ${d.notes![k]!}` : d.notes![k]!;
   }
   return ROUTE_STOPS[route].map((s) => ({
     ...s,
@@ -210,7 +210,7 @@ export function levelPlot(h: number, every: number, plan: DosePlan, start = h): 
       const u = from + ((until - from) * i) / steps;
       pts.push([u, c0 * Math.exp((-LN2 * (u - from)) / h)]);
     }
-    c = pts[pts.length - 1][1];
+    c = pts[pts.length - 1]![1];
     t = until;
   };
   for (const d of doses) {
@@ -288,12 +288,13 @@ export function forgettingPlot(reviews: number): { pts: [number, number][]; end:
   let end = 1;
   for (let k = 0; k < stops.length - 1; k++) {
     const strength = Math.pow(REVIEW_GAIN, k);
-    const len = stops[k + 1] - stops[k];
+    const from = stops[k]!;
+    const len = stops[k + 1]! - from;
     // Closer points at the start, where the curve is steep.
     for (let i = 0; i <= 40; i++) {
       const t = len * Math.pow(i / 40, 3);
       end = remembered(t, strength);
-      pts.push([stops[k] + t, end]);
+      pts.push([from + t, end]);
     }
   }
   return { pts, end };
@@ -425,7 +426,7 @@ const MEM: Record<string, MemState> = {
   tomorrow: { place: "working", strong: true, name: "Recalled", text: "It comes back from long-term memory into working memory, ready to use. Each recall makes the memory stronger, which is why testing yourself beats reading again.", next: [] },
 };
 export function memState(path: readonly string[]): MemState {
-  return MEM[path[path.length - 1] ?? "start"] ?? MEM.start;
+  return MEM[path[path.length - 1] ?? "start"] ?? MEM.start!;
 }
 
 /* ------------------------------------------------------------------ stress */
