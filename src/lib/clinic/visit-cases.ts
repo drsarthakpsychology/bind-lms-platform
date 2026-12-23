@@ -330,9 +330,11 @@ async function takePresentBack(db: Db, m: AttMemory, now: number): Promise<boole
 
 /** The case log as it was before. `seen`: when it was read; false (and nothing changes) when an admin corrected it since. */
 async function putLogBack(db: Db, logId: string, before: LogLite | null, seen?: string): Promise<boolean> {
-  const q = before
-    ? db.from("clinic_case_logs").update({ cases: before.cases, absent: before.absent, note: before.note, ...(before.updated_at ? { updated_at: before.updated_at } : {}) }).eq("id", logId)
-    : db.from("clinic_case_logs").delete().eq("id", logId);
+  if (before) {
+    const q = db.from("clinic_case_logs").update({ cases: before.cases, absent: before.absent, note: before.note, ...(before.updated_at ? { updated_at: before.updated_at } : {}) }).eq("id", logId);
+    return must(await (seen ? q.eq("updated_at", seen) : q).select("id"), [] as { id: string }[]).length > 0;
+  }
+  const q = db.from("clinic_case_logs").delete().eq("id", logId);
   return must(await (seen ? q.eq("updated_at", seen) : q).select("id"), [] as { id: string }[]).length > 0;
 }
 

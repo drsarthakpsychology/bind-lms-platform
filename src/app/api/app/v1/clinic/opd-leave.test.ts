@@ -281,11 +281,8 @@ describe("changes to OPD days are safe to approve and to take back", () => {
     askFor(2, B, { kind: "batch", to_batch: "evening" });
     const { decideDayRequest } = await import("@/lib/clinic/day-requests");
     await expect(decideDayRequest(db(), id(2), { decision: "approve", apply: { toTeamId: id(9) } }, ADMIN_ID, Date.now())).rejects.toThrow("pick that team");
-    const size = tables().clinic_team_members!.filter((m) => m.team_id === mate).length;
-    if (size < 4) {
-      await decide("change", id(2), "approve");
-      expect(teamOf(B)).toBe(mate);
-    } else await expect(decide("change", id(2), "approve")).rejects.toThrow("has no room");
+    await decide("change", id(2), "approve");
+    expect(teamOf(B)).toBe(mate);
   });
 
   it("an old 'cannot come' request takes both partners off that day and says each still needs one; Take back gives the same days back", async () => {

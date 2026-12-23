@@ -268,7 +268,7 @@ async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBo
   const noLead = teams.filter((b) => b.lead).map((b) => ctx.live.teams.find((t) => t.id === b.teamId)?.name ?? "Their old team");
   const short = next.people.filter((p) => users.includes(p.userId) && p.visits < next.visitsEach).length > 0;
   const told = [`Now in ${team.name}${users.length > 1 ? `, together with ${namesOfAll(users.slice(1).map((u) => ctx.names.get(u)))}` : ""}.`, ...noLead.map((n) => `${n} has no lead now. Pick one.`), ...(short ? ["There were not enough free days: give them more in OPD."] : [])].join(" ");
-  return { toBatch: want, toTeamId: team.id, fromTeamId: inTeam(row.user_id), days, teams, told };
+  return { toBatch: want, toTeamId: team.id, fromTeamId: teams[0]!.teamId, days, teams, told };
 }
 
 /** Where these students stand now: team, lead, time of day and their line in the plan. */
