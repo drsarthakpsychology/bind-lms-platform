@@ -10,7 +10,7 @@ export function StartsOnPage({ day, name }: { day: string; name?: string | null 
         <CalendarCheck2 className="size-7" />
       </span>
       <div className="space-y-2">
-        <h1 className="type-title [text-wrap:balance]">
+        <h1 className="type-h1 [text-wrap:balance]">
           {first ? `${first}, you start on ` : "You start on "}
           <span className="whitespace-nowrap">{formatDateIST(day)}</span>
         </h1>

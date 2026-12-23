@@ -97,6 +97,14 @@ describe("addPeopleToCohort", () => {
     ]);
   });
 
+  it("adding with a later first day keeps that day; nonsense adds nobody", async () => {
+    h.db.tables.cohort_members.length = 0;
+    expect((await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full", joinsOn: "2099-02-30" })).error).toBe("Pick a real first day.");
+    expect(h.db.tables.cohort_members).toEqual([]);
+    await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full", joinsOn: "2099-01-05" });
+    expect(h.db.tables.cohort_members[0]).toMatchObject({ added_at: "2099-01-04T18:30:00.000Z" });
+  });
+
   it("has no reason when everything saved", async () => {
     const r = await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full" });
     expect(r.rows).toEqual([{ email: "u1@x.co", outcome: "added", mailed: false, reason: undefined }]);
@@ -193,13 +201,5 @@ describe("lectures from Cohort 1 given to a Cohort 2 student, then taken back", 
     h.db.tables.cohort_members.length = 0;
     await restoreToCohort("old", "u1", { addedAt: day, addedBy: null });
     expect(h.db.tables.cohort_members[0]!.added_at).toBe(day);
-  });
-
-  it("adding with a later first day keeps that day; nonsense adds nobody", async () => {
-    h.db.tables.cohort_members.length = 0;
-    expect((await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full", joinsOn: "2099-02-30" })).error).toBe("Pick a real first day.");
-    expect(h.db.tables.cohort_members).toEqual([]);
-    await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full", joinsOn: "2099-01-05" });
-    expect(h.db.tables.cohort_members[0]).toMatchObject({ added_at: "2099-01-04T18:30:00.000Z" });
   });
 });
