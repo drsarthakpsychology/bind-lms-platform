@@ -1,18 +1,18 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { stroop } from "@/lib/lab/practicals/stroop";
+import { STROOP } from "@/lib/lab/practicals/stroop";
 import { ReportStage } from "./report-stage";
 
 beforeEach(() => window.localStorage.clear());
 afterEach(cleanup);
 
 describe("the lab report", () => {
-  const summary = stroop.summarise(stroop.sampleRows(1), "sample");
+  const summary = STROOP.summarise(STROOP.sampleRows(1), "sample");
 
   it("is written one section at a time, with the numbers where they are needed", () => {
     const onChecked = vi.fn();
-    render(<ReportStage title="Stroop" practical={stroop} summary={summary} onChecked={onChecked} />);
+    render(<ReportStage title="Stroop" practical={STROOP} summary={summary} onChecked={onChecked} />);
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
     expect(screen.queryByText("Your numbers")).toBeNull();
     fireEvent.change(screen.getByLabelText("Aim"), { target: { value: "My aim" } });
