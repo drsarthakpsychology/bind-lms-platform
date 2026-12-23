@@ -13,7 +13,8 @@
  * - Added ahead (joins later): they show, marked with the day they start
  *   (`startsOn`), and nothing they have not done yet counts against them.
  *
- * None of this changes what students themselves can open.
+ * None of this changes what students themselves can open, or what they are
+ * sent: a message to everyone or to a course uses `noSendPeople`, not the view.
  */
 import { isEnded, type CohortEndState } from "@/lib/cohorts/ended";
 import { waitingOf, type Membership } from "@/lib/cohorts/joining";
@@ -49,6 +50,8 @@ export type Sight = {
   batches: BatchLine[];
   hiddenCohorts: ReadonlySet<string>;
   hiddenPeople: ReadonlySet<string>;
+  /** Who a send to "everyone" or a course skips: gone people and those whose batches all ended. Unticking a running batch skips nobody. */
+  noSendPeople: ReadonlySet<string>;
   /** Lower-case addresses of hidden people, for records kept by email. */
   hiddenEmails: ReadonlySet<string>;
   /** People added ahead who have not started in any batch yet, with their first day. */
@@ -72,19 +75,24 @@ export function sightOf(input: {
   const seen = new Set(batches.filter((b) => b.seen).map((b) => b.id));
   const real = new Set(batches.map((b) => b.id));
   const inSeen = new Set<string>();
+  const reach = new Set(batches.filter((b) => !b.ended).map((b) => b.id));
+  const inReach = new Set<string>();
   const inAny = new Set<string>();
   for (const m of input.members) {
     if (!real.has(m.cohort_id)) continue;
     inAny.add(m.user_id);
     if (seen.has(m.cohort_id)) inSeen.add(m.user_id);
+    if (reach.has(m.cohort_id)) inReach.add(m.user_id);
   }
   const hiddenPeople = new Set<string>();
   const hiddenEmails = new Set<string>();
+  const noSendPeople = new Set<string>();
   for (const p of input.people) {
+    if (isGone(p) || (inAny.has(p.id) && !inReach.has(p.id))) noSendPeople.add(p.id);
     if (!isGone(p) && (!inAny.has(p.id) || inSeen.has(p.id))) continue;
     hiddenPeople.add(p.id);
     const e = (p.email ?? "").trim().toLowerCase();
     if (e) hiddenEmails.add(e);
   }
-  return { batches, hiddenCohorts: new Set(batches.filter((b) => !b.seen).map((b) => b.id)), hiddenPeople, hiddenEmails, startsOn: waitingOf(input.members.filter((m) => real.has(m.cohort_id)), input.now ?? Date.now()) };
+  return { batches, hiddenCohorts: new Set(batches.filter((b) => !b.seen).map((b) => b.id)), hiddenPeople, noSendPeople, hiddenEmails, startsOn: waitingOf(input.members.filter((m) => real.has(m.cohort_id)), input.now ?? Date.now()) };
 }

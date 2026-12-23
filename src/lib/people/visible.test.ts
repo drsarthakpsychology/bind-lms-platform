@@ -53,6 +53,10 @@ describe("who the admin sees", () => {
     expect(s.hiddenPeople.has("new")).toBe(true);
     expect(s.hiddenPeople.has("none")).toBe(false);
   });
+  it("unticking a running batch never stops a message reaching its students; ended-only students stay out", () => {
+    const s = look([{ key: batchKey("c2"), status: "off" }]);
+    expect([...s.noSendPeople].sort()).toEqual(["deleted", "old", "removed", "test"]);
+  });
   it("other switches are not batches", () => {
     expect(choicesFrom([{ key: "learn", status: "off" }]).size).toBe(0);
   });
