@@ -165,7 +165,7 @@ export function Block({
 /** Underlined view tabs (links, so each view has an address). Scrolls sideways on phones. */
 export function ViewTabs({ label, tabs, current }: { label: string; tabs: { id: string; label: React.ReactNode; href: string; count?: number | null }[]; current: string }) {
   return (
-    <nav aria-label={label} className="min-w-0 border-b border-[var(--ds-hairline)]">
+    <nav aria-label={label} data-view-tabs className="min-w-0 border-b border-[var(--ds-hairline)]">
       <ul className="-mb-px flex gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((t) => (
           <li key={t.id} className="shrink-0">

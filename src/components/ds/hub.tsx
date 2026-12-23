@@ -1,6 +1,6 @@
 import { Award, BarChart3, Medal, Bell, BookOpen, ClipboardCheck, Gamepad2, Layers, MessageCircleQuestion, NotebookPen, Pill, Play, Route, Settings, Sparkles, Stethoscope, Sun, Target, Trophy, CalendarDays, CalendarX2, ScanLine, FileUp, Users, type LucideIcon } from "lucide-react";
 import type { HubGroup } from "@/components/navigation/v2-config";
-import { Row, RowList, Section, Tile, TileBones, TileGrid, tileCols } from "./index";
+import { Row, RowList, Section, Tile, TileBones, TileGrid, TileProgress, tileCols } from "./index";
 import type { ArtKind } from "./tile-art";
 
 /** Icons for hub rows (server side; the client nav has its own map). */
@@ -66,6 +66,8 @@ const HUB_ART: Record<string, ArtKind> = {
   "/leave": "away",
   "/team": "team",
   "/attendance": "attendance",
+  "/progress": "chart",
+  "/achievements": "award",
 };
 const hubArt = (href: string): ArtKind | undefined => HUB_ART[href] ?? (href.startsWith("/courses/") ? "lectures" : undefined);
 
@@ -96,11 +98,17 @@ export function HubTilesLoading({ title, wide = 0, tiles = 4 }: { title: string;
   );
 }
 
-/** Learn's first tile: Medicines, looked up more than anything else. */
+/** Medicines: looked up more than anything else, so it stands beside what is next. */
 export function MedicinesTile() {
+  return <Tile tone="blue" art="medicine" size={2} href="/practice/medicines" title="Medicines" meta="Uses, dose, side effects and warnings" className="ds-tile-hub" />;
+}
+
+/** Carry on: the same next step and the same colour as on Today. */
+export function ContinueTile({ step, progress }: { step: { eyebrow: string; title: string; href: string; meta?: string | null }; progress?: { pct: number; label: string } | null }) {
+  const pct = progress && progress.pct > 0 ? progress : null;
   return (
-    <TileGrid label="Look up" className="lg:grid-cols-2!">
-      <Tile tone="blue" art="medicine" size={2} href="/practice/medicines" title="Medicines" meta="Uses, dose, side effects and warnings" className="ds-tile-hub" />
-    </TileGrid>
+    <Tile tone="lime" size={2} art="play" href={step.href} label={step.eyebrow} title={step.title} meta={step.meta || undefined}>
+      {pct ? <TileProgress pct={pct.pct} label={pct.label} /> : null}
+    </Tile>
   );
 }

@@ -11,7 +11,8 @@ import * as React from "react";
 export type ArtKind =
   | "opd" | "class" | "play" | "medicine" | "scan" | "done" | "away"
   | "lectures" | "work" | "study" | "notes" | "daily" | "cases" | "games" | "target" | "spark" | "mock"
-  | "folder" | "team" | "attendance" | "schedule";
+  | "folder" | "team" | "attendance" | "schedule"
+  | "chart" | "award" | "mail" | "join" | "settings" | "help";
 
 const A1 = "var(--art-1)";
 const A2 = "var(--art-2)";
@@ -172,6 +173,52 @@ const ART: Record<ArtKind, React.ReactNode> = {
       <path d="M8 30a14 14 0 0 1 14-14h22a14 14 0 0 1 11 5l7 9h36a14 14 0 0 1 14 14v12H8z" fill={A2} />
       <rect x="26" y="30" width="66" height="50" rx="8" fill={A3} opacity="0.9" />
       <path d="M4 58a10 10 0 0 1 10-11h92a10 10 0 0 1 10 11l-5 40a14 14 0 0 1-14 12H23A14 14 0 0 1 9 98z" fill={A1} />
+    </>
+  ),
+  // How far you have come.
+  chart: (
+    <>
+      <rect x="6" y="66" width="28" height="46" rx="9" fill={A2} />
+      <rect x="46" y="38" width="28" height="74" rx="9" fill={A2} />
+      <rect x="86" y="10" width="28" height="102" rx="9" fill={A1} />
+    </>
+  ),
+  award: (
+    <>
+      <path d="M38 66l-12 48 24-10 12 12 6-44zM82 66l12 48-24-10-12 12-6-44z" fill={A2} />
+      <circle cx="60" cy="44" r="40" fill={A1} />
+      <path d="M42 45l13 13 24-27" {...line(A3, 10)} />
+    </>
+  ),
+  mail: (
+    <>
+      <rect x="6" y="20" width="108" height="82" rx="18" fill={A1} />
+      <path d="M24 44l36 26 36-26" {...line(A3, 9)} />
+      <circle cx="102" cy="24" r="16" fill={A2} />
+    </>
+  ),
+  // Someone new comes in.
+  join: (
+    <>
+      <circle cx="48" cy="38" r="26" fill={A1} />
+      <path d="M4 112a44 40 0 0 1 88 0z" fill={A1} />
+      <path d="M98 34v36M80 52h36" {...line(A2, 12)} />
+    </>
+  ),
+  settings: (
+    <>
+      <path d="M12 34h96M12 86h96" {...line(A2, 14)} />
+      <circle cx="42" cy="34" r="20" fill={A1} />
+      <circle cx="80" cy="86" r="20" fill={A1} />
+      <circle cx="42" cy="34" r="7" fill={A3} />
+      <circle cx="80" cy="86" r="7" fill={A3} />
+    </>
+  ),
+  // A hand held out to a student.
+  help: (
+    <>
+      <circle cx="60" cy="60" r="54" fill={A2} />
+      <path d="M60 92L32 64a18 18 0 0 1 28-23 18 18 0 0 1 28 23z" fill={A1} />
     </>
   ),
   team: (

@@ -58,8 +58,8 @@ export function blocksMeGroups(access: StudentAccess): HubGroup[] {
   const groups: HubGroup[] = ME_GROUPS.filter((g) => g.title !== "Clinic").map((g) => ({
     ...g,
     rows: g.rows
-      // Certificates and badges are one page, so one row.
-      .filter((r) => r.href !== "/achievements#badges" && !tabbed.has(r.href))
+      // Certificates and badges are one page, so one row. Notifications is the bell at the top of every page.
+      .filter((r) => r.href !== "/achievements#badges" && r.href !== "/notifications" && !tabbed.has(r.href))
       .map((r) => (r.href === "/achievements" ? { ...r, label: "Certificates and badges" } : r)),
   }));
   if (!hasClinic(access)) groups.splice(1, 0, { title: "Clinic history", rows: HISTORY });
@@ -133,7 +133,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
       { href: "/admin/ai-cases", rare: true },
     ],
   },
-  { key: "messages", label: "Messages", icon: "mail", tabs: [{ href: "/admin/emails" }, { href: "/admin/inbox", inside: ["/admin/wall-reports"] }, { href: "/admin/doubts" }] },
+  { key: "messages", label: "Messages", icon: "mail", tabs: [{ href: "/admin/emails" }, { href: "/admin/doubts" }, { href: "/admin/inbox", inside: ["/admin/wall-reports"], rare: true }] },
   { key: "admissions", label: "Admissions", icon: "radar", tabs: [{ href: "/admin/people" }, { href: "/admin/enquiries" }, { href: "/admin/forms" }, { href: "/admin/requests" }] },
   {
     key: "settings",
