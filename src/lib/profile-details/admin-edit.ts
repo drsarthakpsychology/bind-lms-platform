@@ -7,18 +7,22 @@ import { EMPTY_DETAILS, LABELS, checkDetails, type Details } from "./fields";
 
 /**
  * An admin changing a student's personal details for them (web and app). The
- * same eight fields and checks as the student's own form. The sign-in email,
- * role and ids are never written here. The history row names the fields that
+ * same eight fields and checks as the student's own form. The sign-in email
+ * and roll number change in admin-sign-in.ts; the role and ids never do. The history row names the fields that
  * changed, never the old or new values.
  */
 
-const ACTION = "student.details_edit";
+/** One history for everything an admin changes about a student (also admin-sign-in.ts). */
+export const DETAILS_ACTION = "student.details_edit";
+const ACTION = DETAILS_ACTION;
+const FIELD_WORDS: Record<string, string> = { ...LABELS, email: "Sign-in email", roll_number: "Roll number" };
 const KEYS = Object.keys(EMPTY_DETAILS) as (keyof Details)[];
 const EXTRA_KEYS = ["city", "state", "qualification", "institution", "occupation"] as const;
 
 export type DetailsChange = { at: string; by: string; fields: string[] };
 export type EditableDetails = {
   email: string;
+  rollNumber: string | null;
   values: Details;
   /** False when the student has not filled their form: name and mobile can be saved alone. */
   hasDetails: boolean;
@@ -28,19 +32,19 @@ export type SaveResult =
   | { ok: true; changed: string[]; logged: boolean; values: Details }
   | { ok: false; code: "not_found" | "invalid" | "failed"; message: string; errors?: Partial<Record<keyof Details, string>> };
 
-type Person = { email: string; name: string | null; mobile: string | null; row: Partial<Details> | null };
+type Person = { email: string; roll: string | null; name: string | null; mobile: string | null; row: Partial<Details> | null };
 
 /** A student (or alumni) account that still exists; admins cannot be edited here. */
 async function loadPerson(db: SupabaseClient, userId: string): Promise<Person | null | "failed"> {
   const [p, d] = await Promise.all([
-    db.from("profiles").select("id, email, name, role, status, block_reason, mobile_number").eq("id", userId).maybeSingle(),
+    db.from("profiles").select("id, email, name, role, status, block_reason, mobile_number, roll_number").eq("id", userId).maybeSingle(),
     db.from("student_details").select(KEYS.join(", ")).eq("user_id", userId).maybeSingle(),
   ]);
   // A failed read must not look like an empty form: saving it would wipe what is there.
   if (p.error || d.error) return "failed";
-  const x = p.data as { email?: string | null; name?: string | null; role?: string | null; status?: string | null; block_reason?: string | null; mobile_number?: string | null } | null;
+  const x = p.data as { email?: string | null; name?: string | null; role?: string | null; status?: string | null; block_reason?: string | null; mobile_number?: string | null; roll_number?: string | null } | null;
   if (!x || (x.role !== "student" && x.role !== "alumni") || removalOf(x) === "deleted") return null;
-  return { email: String(x.email ?? ""), name: x.name ?? null, mobile: x.mobile_number ?? null, row: (d.data as Partial<Details> | null) ?? null };
+  return { email: String(x.email ?? ""), roll: x.roll_number ?? null, name: x.name ?? null, mobile: x.mobile_number ?? null, row: (d.data as Partial<Details> | null) ?? null };
 }
 
 /** What the form starts with. */
@@ -63,14 +67,14 @@ export async function lastDetailsChange(db: SupabaseClient, userId: string): Pro
   return {
     at: String(data.created_at ?? ""),
     by: String(data.actor_email ?? "an admin"),
-    fields: (Array.isArray(fields) ? fields : []).map((k) => LABELS[k as keyof Details] ?? String(k)),
+    fields: (Array.isArray(fields) ? fields : []).map((k) => FIELD_WORDS[String(k)] ?? String(k)),
   };
 }
 
 export async function loadEditableDetails(db: SupabaseClient, userId: string): Promise<EditableDetails | null> {
   const p = await loadPerson(db, userId);
   if (!p || p === "failed") return null;
-  return { email: p.email, values: current(p), hasDetails: Boolean(p.row), lastChange: await lastDetailsChange(db, userId) };
+  return { email: p.email, rollNumber: p.roll, values: current(p), hasDetails: Boolean(p.row), lastChange: await lastDetailsChange(db, userId) };
 }
 
 type Checked = { ok: true; value: Details; full: boolean } | { ok: false; errors: Partial<Record<keyof Details, string>> };
