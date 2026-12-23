@@ -88,7 +88,7 @@ export const MY_TEAM_HREF = "/team";
  * are opened from the tab's own page (the OPD steps), so they light the tab and are not a second row for the same thing.
  */
 export type PlaceTab = { href: string; sub?: string[]; inside?: string[]; /** Used now and then: under the three dots at the end of the row, so the row holds five at most. */ rare?: true };
-export type AdminPlace = { key: string; label: string; icon: string; tabs: PlaceTab[] };
+export type AdminPlace = { key: string; label: string; icon: string; /** The slim menu cannot fit a long word. */ short?: string; tabs: PlaceTab[] };
 
 /** The seven places. Labels come from ADMIN_MENU, which match the page titles. */
 export const ADMIN_PLACES: AdminPlace[] = [
@@ -134,7 +134,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
     ],
   },
   { key: "messages", label: "Messages", icon: "mail", tabs: [{ href: "/admin/emails" }, { href: "/admin/doubts" }, { href: "/admin/inbox", inside: ["/admin/wall-reports"], rare: true }] },
-  { key: "admissions", label: "Admissions", icon: "radar", tabs: [{ href: "/admin/people" }, { href: "/admin/enquiries" }, { href: "/admin/forms" }, { href: "/admin/requests" }] },
+  { key: "admissions", label: "Admissions", short: "Admit", icon: "radar", tabs: [{ href: "/admin/people" }, { href: "/admin/enquiries" }, { href: "/admin/forms" }, { href: "/admin/requests" }] },
   {
     key: "settings",
     label: "Settings",
@@ -148,7 +148,7 @@ const ROW = /* @__PURE__ */ new Map<string, AdminMenuRow>(/* @__PURE__ */ ADMIN_
 const own = (t: PlaceTab): string[] => [t.href, ...(t.sub ?? []), ...(t.inside ?? [])];
 const under = (path: string, p: string) => path === p || (p !== "/admin" && path.startsWith(`${p}/`));
 
-const placeItem = (p: AdminPlace): NavItem => ({ href: p.tabs[0].href, label: p.label, icon: p.icon, exact: p.key === "today", match: p.tabs.flatMap(own).slice(1) });
+const placeItem = (p: AdminPlace): NavItem => ({ href: p.tabs[0].href, label: p.label, ...(p.short ? { short: p.short } : {}), icon: p.icon, exact: p.key === "today", match: p.tabs.flatMap(own).slice(1) });
 
 /** Desktop sidebar and tablet menu: the seven places. */
 export const BLOCKS_ADMIN_ITEMS: NavItem[] = ADMIN_PLACES.map(placeItem);
