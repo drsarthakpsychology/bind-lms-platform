@@ -6,27 +6,20 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, BadgeCheck, Mic, MicOff, RotateCcw, Sparkles, TriangleAlert, Users } from "lucide-react";
 import { MicNote } from "@/components/permissions/mic";
 import { selfScore, type SelfScore } from "@/lib/prep/interview";
+import { backLine, comeBackTo, joinAnswer, splitAnswer, type KeptInterview, type KeptQuestion, type StoredInterview } from "@/lib/prep/interview-keep";
+import { clearDraft, readDraft, writeDraft } from "@/lib/drafts/store";
 import { cn } from "@/lib/utils";
 import { ToolHeader } from "@/components/help/tool-header";
 import { completeInterviewSession, interviewFeedback, revealInterview, saveInterviewQuestion, type InterviewReveal } from "../actions";
 import { btnInk, btnPlain, btnPrimary, card } from "../ui";
 import { PendingRing } from "@/components/ds/save";
 
-export type PanelQ = { id: string; category: string; question: string; followUp: string | null };
-
-/** A question already stored in the server for this session (resume). */
-export type PanelSaved = { id: string; answer: string; covered: string[]; flags: string[]; feedback: string | null; pct: number };
+export type PanelQ = KeptQuestion;
 
 type Done = { id: string; answer: string; covered: string[]; flags: string[]; feedback: string | null; score: SelfScore };
 
-const FOLLOW_MARKER = "\n\nFollow-up: ";
-
-/** The stored answer is main + an optional follow-up joined together; split them back apart for editing. */
-function splitAnswer(full: string): { main: string; follow: string } {
-  const i = full.indexOf(FOLLOW_MARKER);
-  if (i < 0) return { main: full, follow: "" };
-  return { main: full.slice(0, i), follow: full.slice(i + FOLLOW_MARKER.length) };
-}
+/** Words being typed go to the account at most this often, and when the page is hidden. */
+const SEND_MS = 10_000;
 
 /** The band for a saved percentage, matching `selfScore`'s thresholds. */
 function bandOf(pct: number): SelfScore["band"] {
@@ -135,12 +128,29 @@ const avg = (list: Done[]) => (list.length ? Math.round(list.reduce((a, d) => a 
  * must-cover points and red flags against the rubric → model answer →
  * optional AI feedback → next. Each answer is saved as it is given (idempotent
  * per session + question) and the session is marked complete only after the
- * last question, so a refresh or crash never loses earlier answers.
+ * last question. The words being typed and the place are kept in this browser
+ * at every change and on the account every few seconds, so closing the page,
+ * or opening another device, comes back to the same question.
  */
-export function InterviewPanel({ questions: initial, saving, resume = null }: { questions: PanelQ[]; saving: boolean; resume?: { sessionId: string; items: PanelSaved[] } | null }) {
+type PanelProps = { questions: PanelQ[]; saving: boolean; resume?: StoredInterview | null; /** Interviews already finished (perhaps on another device). */ ended?: string[]; /** Whose device copy to read. */ userId?: string };
+
+export function InterviewPanel(props: PanelProps) {
+  // The page can be read again behind an interview (each save does that) and always brings a new
+  // set of questions: it is taken only when the student asks for another panel.
+  const [held, setHeld] = React.useState({ props, n: 0 });
+  const [want, setWant] = React.useState<PanelQ[] | null>(null);
+  if (want && props.questions !== want) {
+    setWant(null);
+    setHeld({ props, n: held.n + 1 });
+  }
+  return <Panel key={held.n} {...held.props} onAnother={() => setWant(props.questions)} />;
+}
+
+function Panel({ questions: initial, saving, resume = null, ended = [], userId = "", onAnother }: PanelProps & { onAnother: () => void }) {
   const router = useRouter();
-  const [questions] = React.useState(initial);
-  const [sessionId, setSessionId] = React.useState(() => resume?.sessionId ?? genId());
+  const [questions, setQuestions] = React.useState(initial);
+  const [sessionId, setSessionId] = React.useState(genId);
+  const [resumed, setResumed] = React.useState(false);
   const [idx, setIdx] = React.useState(-1);
   const [stage, setStage] = React.useState<"answer" | "follow" | "check">("answer");
   const [main, setMain] = React.useState("");
@@ -152,7 +162,7 @@ export function InterviewPanel({ questions: initial, saving, resume = null }: { 
   const [asking, setAsking] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const [done, setDone] = React.useState<Done[]>(() => (resume ? resume.items.map(toDone) : []));
+  const [done, setDone] = React.useState<Done[]>([]);
   const [saved, setSaved] = React.useState<{ saved: boolean; score: number } | null>(null);
   const [saveBusy, setSaveBusy] = React.useState(false);
   const [saveError, setSaveError] = React.useState<string | null>(null);
@@ -164,6 +174,67 @@ export function InterviewPanel({ questions: initial, saving, resume = null }: { 
     if (idx >= 0) heading.current?.focus();
   }, [idx, stage]);
 
+  const draftKey = `interview:${userId}`;
+  const cur = questions[idx];
+  const typed = joinAnswer(main, follow);
+
+  // Opened again: the same question, with everything typed.
+  const comeBack = React.useEffectEvent(() => {
+    if (idx >= 0) return; // Already started a new one.
+    const k = comeBackTo(readDraft(draftKey), resume, ended);
+    if (!k) return clearDraft(draftKey);
+    const list = k.done.map(toDone);
+    setQuestions(k.questions);
+    setSessionId(k.sessionId);
+    setDone(list);
+    if (k.i >= k.questions.length) {
+      setIdx(k.i);
+      void finishSession(list, k.sessionId);
+      return;
+    }
+    setMain(k.main);
+    setFollow(k.follow);
+    setCovered(k.covered);
+    setFlags(k.flags);
+    setFeedback(k.feedback ? { text: k.feedback } : null);
+    setStage(k.stage === "check" ? (k.follow ? "follow" : "answer") : k.stage);
+    setResumed(true);
+    setIdx(k.i);
+    // The marking list is not kept on the device: it is asked for again.
+    if (k.stage === "check") void toRubric(k.questions[k.i].id);
+  });
+  React.useEffect(() => {
+    const id = window.setTimeout(() => comeBack(), 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  // In this browser at every change.
+  React.useEffect(() => {
+    if (!cur || editTarget !== null) return;
+    writeDraft(draftKey, { sessionId, at: Date.now(), questions, done: done.map(({ score: sc, ...d }) => ({ ...d, pct: sc.pct })), i: idx, stage, main, follow, covered, flags, feedback: feedback?.text ?? null } satisfies KeptInterview);
+  }, [draftKey, cur, editTarget, sessionId, questions, done, idx, stage, main, follow, covered, flags, feedback]);
+
+  // On the account every few seconds while typing, and when the page is hidden.
+  const sentWords = React.useRef("");
+  const sendWords = React.useEffectEvent(() => {
+    if (!saving || !cur || saveBusy || editTarget !== null || !typed || sentWords.current === cur.id + typed || done.some((d) => d.id === cur.id)) return;
+    sentWords.current = cur.id + typed;
+    void saveInterviewQuestion({ sessionId, questionId: cur.id, answer: typed.slice(0, 6000), covered: [], flags: [], panel: questions.map((x) => x.id), open: true }).catch(() => {
+      sentWords.current = "";
+    });
+  });
+  React.useEffect(() => {
+    const id = window.setInterval(() => sendWords(), SEND_MS);
+    const hidden = () => {
+      if (document.visibilityState === "hidden") sendWords();
+    };
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, []);
+
   if (!questions.length) {
     return (
       <div className={card}>
@@ -173,8 +244,8 @@ export function InterviewPanel({ questions: initial, saving, resume = null }: { 
     );
   }
 
-  const q = questions[idx];
-  const answer = [main.trim(), follow.trim() ? `Follow-up: ${follow.trim()}` : ""].filter(Boolean).join("\n\n");
+  const q = cur;
+  const answer = typed;
   const score = rubric ? selfScore(rubric.mustCover.length, covered.length, flags.length) : null;
 
   function resetFields() {
@@ -186,12 +257,12 @@ export function InterviewPanel({ questions: initial, saving, resume = null }: { 
     setFeedback(null);
   }
 
-  async function toRubric() {
-    if (!q) return;
+  async function toRubric(qid = q?.id) {
+    if (!qid) return;
     setBusy(true);
     setError(null);
     try {
-      const r = await revealInterview(q.id);
+      const r = await revealInterview(qid);
       if ("error" in r) throw new Error(r.error);
       setRubric(r);
       setStage("check");
@@ -219,7 +290,7 @@ export function InterviewPanel({ questions: initial, saving, resume = null }: { 
     setSaveBusy(true);
     setSaveError(null);
     try {
-      const r = await saveInterviewQuestion({ sessionId, questionId: entry.id, answer: entry.answer, covered: entry.covered, flags: entry.flags, feedback: entry.feedback });
+      const r = await saveInterviewQuestion({ sessionId, questionId: entry.id, answer: entry.answer, covered: entry.covered, flags: entry.flags, feedback: entry.feedback, panel: questions.map((x) => x.id) });
       if (!r.saved) throw new Error("not saved");
       return true;
     } catch {
@@ -230,13 +301,14 @@ export function InterviewPanel({ questions: initial, saving, resume = null }: { 
     }
   }
 
-  async function finishSession(list: Done[]) {
+  async function finishSession(list: Done[], session = sessionId) {
+    clearDraft(draftKey);
     if (!saving) {
       setSaved({ saved: false, score: avg(list) });
       return;
     }
     try {
-      const r = await completeInterviewSession({ sessionId });
+      const r = await completeInterviewSession({ sessionId: session });
       setSaved({ saved: r.saved, score: r.score });
     } catch {
       setSaved({ saved: false, score: avg(list) });
@@ -285,24 +357,20 @@ export function InterviewPanel({ questions: initial, saving, resume = null }: { 
     setIdx(i);
   }
 
-  function resumePanel() {
-    const items = resume?.items ?? [];
-    setDone(items.map(toDone));
-    setSaved(null);
-    setEditTarget(null);
-    resetFields();
-    const answeredIds = new Set(items.map((i) => i.id));
-    const first = questions.findIndex((x) => !answeredIds.has(x.id));
-    setIdx(first < 0 ? 0 : first);
-  }
-
-  function startNew() {
+  /** "Start again": what was finished is closed with its score, and a new set of questions begins. */
+  function startAgain() {
+    if (saving) void completeInterviewSession({ sessionId }).catch(() => undefined);
+    clearDraft(draftKey);
     setSessionId(genId());
+    if (!initial.every((x) => questions.some((y) => y.id === x.id))) setQuestions(initial);
     setDone([]);
     setSaved(null);
     setEditTarget(null);
+    setError(null);
     setSaveError(null);
+    setResumed(false);
     resetFields();
+    setStage("answer");
     setIdx(0);
   }
 
@@ -322,21 +390,9 @@ export function InterviewPanel({ questions: initial, saving, resume = null }: { 
           <p className="flex gap-2 font-semibold">
             <Users className="mt-0.5 size-5 shrink-0" aria-hidden /> Each question has a follow-up.
           </p>
-          {resume ? (
-            <>
-              <p className="text-sm text-muted-foreground">You have a panel in progress. Pick up where you left off.</p>
-              <button type="button" className={cn(btnPrimary, "w-full text-base")} onClick={resumePanel}>
-                Resume <ArrowRight className="size-4" aria-hidden />
-              </button>
-              <button type="button" className={cn(btnPlain, "w-full text-base")} onClick={startNew}>
-                Start a new panel
-              </button>
-            </>
-          ) : (
-            <button type="button" className={cn(btnPrimary, "w-full text-base")} onClick={() => setIdx(0)}>
-              Start <ArrowRight className="size-4" aria-hidden />
-            </button>
-          )}
+          <button type="button" className={cn(btnPrimary, "w-full text-base")} onClick={() => setIdx(0)}>
+            Start <ArrowRight className="size-4" aria-hidden />
+          </button>
         </div>
       </div>
     );
@@ -370,7 +426,10 @@ export function InterviewPanel({ questions: initial, saving, resume = null }: { 
           <Link href="/prep" className={btnPrimary}>
             Back to Exam practice <ArrowRight className="size-4" aria-hidden />
           </Link>
-          <button type="button" className={btnPlain} disabled={refreshing} onClick={() => startRefresh(() => router.refresh())}>
+          <button type="button" className={btnPlain} disabled={refreshing} onClick={() => {
+              onAnother();
+              startRefresh(() => router.refresh());
+            }}>
             <RotateCcw className="size-4" aria-hidden /> {refreshing ? "Finding questions…" : "Another panel"}
           </button>
         </div>
@@ -380,6 +439,14 @@ export function InterviewPanel({ questions: initial, saving, resume = null }: { 
 
   return (
     <div className="space-y-5">
+      {resumed && editTarget === null ? (
+        <div role="status" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[var(--ds-radius)] bg-[var(--ds-tint)] px-4 py-2 text-sm">
+          <span className="min-w-0">{backLine(resume?.topped && resume.sessionId === sessionId)}</span>
+          <button type="button" onClick={startAgain} className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-4">
+            <RotateCcw className="size-4" aria-hidden /> Start again
+          </button>
+        </div>
+      ) : null}
       <div className="flex items-center justify-between gap-3 text-sm font-semibold">
         <span>
           Question {idx + 1} of {questions.length}
@@ -522,7 +589,7 @@ export function InterviewPanel({ questions: initial, saving, resume = null }: { 
   );
 }
 
-function toDone(s: PanelSaved): Done {
+function toDone(s: KeptInterview["done"][number]): Done {
   return { id: s.id, answer: s.answer, covered: s.covered, flags: s.flags, feedback: s.feedback, score: { pct: s.pct, band: bandOf(s.pct) } };
 }
 

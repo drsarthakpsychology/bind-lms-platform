@@ -11,6 +11,7 @@
  */
 import { joinUsed, type LearnState } from "./engine";
 import { keepBestTests } from "@/lib/study/progress";
+import { joinOpen, openAhead } from "@/lib/study/open-test";
 
 function maxMap(a: Record<string, number>, b: Record<string, number>): Record<string, number> {
   const out = { ...a };
@@ -41,6 +42,10 @@ export function mergeCopies(win: LearnState, other: LearnState): LearnState {
   const tickets = joinUsed(win.usedTickets, other.usedTickets);
   if (runs) used.usedRuns = runs;
   if (tickets) used.usedTickets = tickets;
+  const tests = keepBestTests(other.study.tests, win.study.tests);
+  const open = joinOpen(win.study.open, other.study.open, tests);
+  const { open: _open, ...study } = win.study;
+  void _open;
   return {
     ...win,
     ...used,
@@ -48,13 +53,14 @@ export function mergeCopies(win: LearnState, other: LearnState): LearnState {
     notesRead: { ...other.notesRead, ...win.notesRead },
     lab: { ...other.lab, ...win.lab },
     study: {
-      ...win.study,
+      ...study,
       done: { ...other.study.done, ...win.study.done },
       written: { ...other.study.written, ...win.study.written },
       secs: maxMap(win.study.secs, other.study.secs),
       acts,
-      tests: keepBestTests(other.study.tests, win.study.tests),
+      tests,
       last: win.study.last ?? other.study.last,
+      ...(open ? { open } : {}),
     },
   };
 }
@@ -75,6 +81,7 @@ export function aheadOf(a: LearnState, b: LearnState): boolean {
   const la = a.study.last;
   const lb = b.study.last;
   if (la && (!lb || la.module !== lb.module || la.section !== lb.section)) return true;
+  if (openAhead(a.study.open, b.study.open)) return true;
   if (a.dailyGoal !== b.dailyGoal) return true;
   if ((a.streak.lastDay ?? "") > (b.streak.lastDay ?? "")) return true;
   return false;

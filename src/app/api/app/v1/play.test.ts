@@ -34,7 +34,7 @@ vi.mock("@/app/(dashboard)/leaderboard/actions", () => ({ saveAlias: vi.fn(), bu
 vi.mock("@/app/(dashboard)/practice/detective/actions", () => ({ dealDetective: vi.fn(), detectiveClue: vi.fn(), detectiveAllClues: vi.fn(), detectiveGuess: vi.fn(), detectiveHint: vi.fn() }));
 vi.mock("@/app/(dashboard)/practice/detective/casefile-actions", () => ({ dealCaseFile: vi.fn(), openCaseDoc: vi.fn(), closeCaseFile: vi.fn(), submitCaseFile: vi.fn() }));
 vi.mock("@/app/(dashboard)/practice/daily/actions", () => ({ dailyRest: vi.fn(), dailyMove: vi.fn(), nextPractice: vi.fn(), investigateList: h.investigate }));
-vi.mock("@/app/(dashboard)/prep/actions", () => ({ checkAnswer: vi.fn(), revealAnswer: vi.fn(), toggleSaved: vi.fn(), startMock: vi.fn(), submitMock: vi.fn(), revealInterview: vi.fn(), saveInterviewSession: vi.fn(), interviewFeedback: vi.fn() }));
+vi.mock("@/app/(dashboard)/prep/actions", () => ({ checkAnswer: vi.fn(), revealAnswer: vi.fn(), toggleSaved: vi.fn(), startMock: vi.fn(), submitMock: vi.fn(), revealInterview: vi.fn(), saveInterviewSession: vi.fn(), saveInterviewQuestion: vi.fn(), completeInterviewSession: vi.fn(), interviewFeedback: vi.fn() }));
 vi.mock("@/app/(dashboard)/practice/scenarios/actions", () => ({ dealScenarioRound: h.wwydDeal, resumeScenarioRound: vi.fn(), answerScenarioBeat: h.wwydAnswer }));
 vi.mock("@/lib/cases/progress-actions", () => ({ loadMyProgress: h.progress, saveMyProgress: vi.fn() }));
 

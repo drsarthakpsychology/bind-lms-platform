@@ -1,6 +1,6 @@
 
 import { WellbeingExtras } from "@/lab/entries";
-import { ArrowRight, Award, Bell, CircleHelp, FileCheck, FileText, MessageCircleQuestionMark, Settings, Trophy } from "lucide-react-native";
+import { ArrowRight, Award, Bell, CircleHelp, FileCheck, FileText, MessageCircleQuestionMark, NotebookPen, Settings, Trophy } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -14,6 +14,7 @@ import { TabTop } from "@/nav/top";
 import { space, useTheme } from "@/theme";
 import { Group, Tile } from "./parts";
 import { MyPhoto } from "@/screens/photo/mine";
+import { journalOpen } from "@/journal/store";
 
 /**
  * Me.
@@ -184,6 +185,7 @@ export function MeScreen() {
       </Enter>
       <Enter i={3}>
         <Group title="My course">
+          {journalOpen(me?.access) ? <Row testID="me-journal" title="Journal" meta="Private. Only you can read it" icon={<NotebookPen size={20} color={c.ink} />} onPress={() => pushOnce("/journal")} /> : null}
           <Row testID="me-record" title="My record" meta="OPD cases, attendance, tests and skills on one page" icon={<FileCheck size={20} color={c.ink} />} onPress={() => pushOnce("/record")} />
           <Row testID="me-requests" title="My requests" meta="A letter, a printed certificate, or your data" icon={<FileText size={20} color={c.ink} />} onPress={() => pushOnce("/requests")} />
         </Group>

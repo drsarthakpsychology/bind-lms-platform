@@ -2,11 +2,8 @@ import "server-only";
 import { KEY, bankTopics, learnHrefForTopic } from "@/lib/prep/bank";
 import { EXAM_TRACKS_ENABLED, SUBJECT_TITLE, activeGoal, isSubject } from "@/lib/prep/catalog";
 import { loadHome, loadList, loadSmart, loadSubject, loadTopicSet } from "@/lib/prep/path";
-import { loadInterviewHistory, loadMockHistory, loadProfile } from "@/lib/prep/server";
-import { INTERVIEWS } from "@/lib/prep/bank";
-import { CATEGORY_LABEL, pickPanel } from "@/lib/prep/interview";
-import { makeRng } from "@/lib/learn/model/picker";
-import { requestSeed } from "@/lib/prep/path";
+import { loadMockHistory, loadProfile } from "@/lib/prep/server";
+import { interviewStart } from "@/lib/prep/interview-start";
 import { toView } from "@/lib/prep/view";
 import { longCount, longSubjects, longTopic, longTopicsFor } from "@/lib/prep/long-server";
 import { EXAM_SPECS, PRACTICE_SPECS } from "@/content/prep/specs";
@@ -127,8 +124,6 @@ export function prepLong(level: PrepLong["level"], subject?: string, topic?: str
 /** GET /prep/interview: a five-question panel (the website's pickPanel, its goal and what the student has had before). The rubric and model answer come only after answering (POST /play/prep/interviewReveal). */
 export async function prepInterview(p: Profile): Promise<PrepInterview> {
   // The website's currentGoal without its cookie copy (the app sends no cookies).
-  const [prof, history] = await Promise.all([EXAM_TRACKS_ENABLED ? loadProfile(p.id).catch(() => ({ goal: null })) : Promise.resolve({ goal: null }), loadInterviewHistory(p.id).catch(() => ({ seen: new Set<string>() }))]);
-  const goal = EXAM_TRACKS_ENABLED ? activeGoal(prof.goal) : null;
-  const panel = pickPanel(INTERVIEWS, goal, makeRng(requestSeed(p.id)), history.seen);
-  return { v: 1, questions: panel.map((q) => ({ id: q.id, category: CATEGORY_LABEL[q.category], question: q.question, followUp: q.followUps[0] ?? null })), saving: isLearner(p) };
+  const goal = EXAM_TRACKS_ENABLED ? activeGoal((await loadProfile(p.id).catch(() => ({ goal: null }))).goal) : null;
+  return { v: 1, ...(await interviewStart(p.id, goal)), saving: isLearner(p) };
 }

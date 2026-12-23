@@ -17,6 +17,7 @@
  * Sign in with any email. "lectures@..." is a lectures-only account,
  * "admin@..." an admin; the password "wrong" is refused.
  */
+import { journalRoute, resetJournalMock } from "@/journal/mock";
 import { adminMock, adminRoute } from "@/admin/mock";
 import { removeMock, removeRoute } from "@/admin/remove-mock";
 import { clinicMock, clinicRoute } from "@/clinic/mock";
@@ -98,6 +99,7 @@ export const mock = {
     removeMock.reset();
     clinicMock.reset();
     courseEndMock?.resetCourseEndMock();
+    resetJournalMock();
     resetLearnMock();
     labMock?.resetLabMock();
     testingMock?.resetTestingMock();
@@ -283,6 +285,8 @@ async function route(req: RawRequest): Promise<RawResponse> {
   // The one page record, and letter, certificate and data requests (src/course-end/mock.ts).
   const courseEnd = courseEndMock?.courseEndRoute(req, kind);
   if (courseEnd) return courseEnd;
+  const journal = journalRoute(req.method, req.path, req.body);
+  if (journal) return journal;
 
   const isNew = state.scenario === "new";
   // Admin routes (src/admin/mock.ts): a view admin reads, only the admin writes.

@@ -6,6 +6,7 @@ import { splitSection } from "@/lib/study/chunk";
 import { keywordsForApp } from "@/lib/study/keywords";
 import { checkpointKnown, checkpointQuestions, checkpointRound, checkpointStatus, checkpoints, laterSectionIds, type Checkpoint } from "@/lib/study/checkpoints";
 import { mcqKey } from "@/lib/study/test-grade";
+import { begun, cleanOpen, resumeOn } from "@/lib/study/open-test";
 import { istToday, liveStreak, recordTest, studyKey, type LearnState as WebLearnState } from "@/lib/learn/engine";
 import { isWholeBook, loadHistory, plannedRows, recordHistory, type HistoryBook } from "@/lib/history/server";
 import type {
@@ -172,7 +173,10 @@ export async function checkpointContent(userId: string, m: StudyModule, cp: Chec
   const q = checkpointQuestions(m, cp);
   const idOf = (x: WebMcq) => mcqKey(cp.key, x);
   const history = (await loadHistory(userId, "study-check")).map;
-  const round = checkpointRound(q.mcq, idOf, history, now, Math.random);
+  // Left halfway (here or on another device): the same questions in the same order.
+  const open = cleanOpen(s.study.open, s.study.tests)?.[cp.key];
+  const back = begun(open) ? resumeOn(open, q.mcq, idOf, false) : null;
+  const round = back?.items ?? checkpointRound(q.mcq, idOf, history, now, Math.random);
   return {
     n: cp.n,
     key: cp.key,

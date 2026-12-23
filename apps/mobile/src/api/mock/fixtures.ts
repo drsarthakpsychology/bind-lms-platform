@@ -61,7 +61,7 @@ const fullAccess: Access = {
   lecturesOnly: false,
   singleLessonId: null,
   blocks: [],
-  flags: { learn: "unlocked", ui_v2: "unlocked" },
+  flags: { learn: "unlocked", ui_v2: "unlocked", journal: "unlocked" },
   can: { lectures: true, study: true, doubts: true, practice: true, games: true, medicines: true, leaderboard: true, journey: true, achievements: true, notifications: true },
 };
 
