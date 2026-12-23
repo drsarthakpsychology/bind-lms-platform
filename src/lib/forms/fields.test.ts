@@ -158,7 +158,7 @@ describe("conditions, new types and pages", () => {
     expect(keys([q("a", "text"), q("b", "long_text"), q("c", "yes_no")])).toEqual(["a,b,c"]);
     expect(keys([q("n", "text"), q("e", "email"), q("p", "phone"), q("d", "date"), q("y", "yes_no"), q("l", "long_text")])).toEqual(["n,e,p", "d", "y", "l"]);
     expect(keys([q("n", "text"), q("e", "email", "Reach you")])).toEqual(["n", "e"]);
-    expect(formPages([q("n", "text", "You"), q("l", "long_text")]).map((p) => p.title)).toEqual(["You", "You"]);
+    expect(formPages([q("n", "text", "You"), q("l", "long_text"), q("y", "yes_no"), q("d", "date")]).map((p) => p.title)).toEqual(["You", "You", "You", "You"]);
   });
 
   it("an Indian number needs 10 digits after the code", () => {
