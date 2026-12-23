@@ -38,7 +38,7 @@ export type BrainLook = {
 };
 
 /** `flow`: 1 normal, less when a medicine lowers it. `bar`: the colour of a bar across the tract, where it is blocked. */
-export type Tract = { id: string; pts: Vec[]; color: string; on: boolean; flow: number; bar?: string; name?: string };
+export type Tract = { id: string; pts: Vec[]; color: string; on: boolean; flow: number; bar?: string; /** Where it ends. */ name?: string; /** Where it starts. */ start?: string };
 
 /* ----- neuron */
 export type NeuronPart = "dendrites" | "soma" | "hillock" | "axon" | "myelin" | "node" | "endings";

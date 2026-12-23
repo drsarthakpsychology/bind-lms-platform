@@ -84,7 +84,7 @@ Q: A young man has stopped bathing, no longer meets friends and shows little emo
 {
  "transmitter": "dopamine",
  "title": "Too much dopamine, then a blocker",
- "caption": "Pick Amphetamine and play: the pump runs backwards and floods the gap with dopamine even without a signal. Repeated high doses can produce psychosis in healthy people, one of the clues behind the dopamine idea. Now pick Antagonist: dopamine is still released, but it cannot reach the receptor. That is, in one picture, what every older antipsychotic does."
+ "caption": "Pick Amphetamine and play: the pump runs backwards and floods the gap with dopamine even without a signal. Repeated high doses can produce psychosis in healthy people, one of the clues behind the dopamine idea. Now pick Haloperidol: dopamine is still released, but it cannot reach the receptor. That is, in one picture, what every older antipsychotic does."
 }
 :::
 

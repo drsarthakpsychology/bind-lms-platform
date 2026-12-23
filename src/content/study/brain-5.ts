@@ -443,7 +443,7 @@ The table in 2.3 gave you the whole family in one view. Now take each system in 
 :::widget receptor
 {
  "receptor": "GABA-A benzodiazepine site",
- "caption": "At the benzodiazepine site, diazepam boosts GABA's effect (shown as the agonist), flumazenil sits in the site with no effect of its own and reverses an overdose (the antagonist), and experimental 'inverse agonists' at this site cause anxiety and even seizures. One site, three kinds of drug, three opposite results."
+ "caption": "At the benzodiazepine site, diazepam boosts GABA's effect, flumazenil sits in the site with no effect of its own and reverses an overdose, and experimental 'inverse agonists' at this site cause anxiety and even seizures. One site, three kinds of drug, three opposite results."
 }
 :::
 

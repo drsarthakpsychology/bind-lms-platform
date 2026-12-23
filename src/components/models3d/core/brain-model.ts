@@ -38,14 +38,18 @@ function normalsOf(p: Float32Array, parts: Uint32Array[]) {
 }
 
 /** Cuts a gyrus in two where a named area ends inside it (x = front to back, front is -x). */
-const CUTS: Record<string, { to: string; side: (x: number, y: number) => number }> = {
-  // Broca's area is the back part of the inferior frontal gyrus; the front tip is not
-  ifg: { to: "ifg-front", side: (x, y) => -0.98 - x + (y + 0.1) * 0.25 },
+const CUTS: Record<string, { to: string; side: (x: number, y: number) => number }[]> = {
+  // Broca's area is the back part of the inferior frontal gyrus. The front tip is not, and
+  // the tongue that runs up beside the motor strip belongs to the planning strip above
+  ifg: [
+    { to: "ifg-front", side: (x, y) => -0.98 - x + (y + 0.1) * 0.25 },
+    { to: "mfg-back", side: (x, y) => y - 0.38 - (x + 1) * 0.16 },
+  ],
   // the strip just in front of the motor strip plans movement; ahead of it is the prefrontal cortex
-  sfg: { to: "sfg-back", side: (x) => x + 0.42 },
-  mfg: { to: "mfg-back", side: (x, y) => x + 0.42 + (0.6 - y) * 0.35 },
+  sfg: [{ to: "sfg-back", side: (x) => x + 0.42 }],
+  mfg: [{ to: "mfg-back", side: (x, y) => x + 0.42 + (0.6 - y) * 0.35 }],
   // Wernicke's area is the back third of the upper temporal gyrus; ahead of it lies the hearing area
-  "stg-back": { to: "stg-mid", side: (x) => 0.3 - x },
+  "stg-back": [{ to: "stg-mid", side: (x) => 0.3 - x }],
 };
 
 /** Splits triangles along the cut, so the border is a clean line. Adds the new points to the mesh. */
@@ -88,10 +92,14 @@ function unpack(meshes: BrainMesh[], light: boolean): BrainData {
   const pieces: Piece[] = [];
   for (const m of meshes) {
     const parts = m.parts.flatMap(({ id, index }) => {
-      const cut = CUTS[id];
-      if (!cut) return [{ id, index }];
-      const { near, far } = cutPart(m, index, cut.side);
-      return [{ id, index: near }, { id: cut.to, index: far }];
+      const out: { id: string; index: Uint32Array }[] = [];
+      let rest = index as Uint32Array;
+      for (const cut of CUTS[id] ?? []) {
+        const { near, far } = cutPart(m, rest, cut.side);
+        out.push({ id: cut.to, index: far });
+        rest = near;
+      }
+      return [{ id, index: rest }, ...out];
     });
     const normal = normalsOf(m.positions, parts.map((p) => p.index));
     const color = new Float32Array(m.positions.length);
@@ -710,8 +718,13 @@ export class BrainModel implements Model<BrainLook> {
   private setMarks() {
     const { focus, pick, marks, name, tracts } = this.look;
     const names: Name[] = [];
-    if (pick && name) names.push({ text: name, at: this.spot(pick).at, big: true });
-    for (const t of tracts ?? []) if (t.name) names.push({ text: t.name, at: new THREE.Vector3(...t.pts[t.pts.length - 1]), big: t.on });
+    const coil = this.look.head?.coil;
+    // with a coil on the head the name points at the brain right under it
+    if (pick && name) names.push({ text: name, at: coil ? new THREE.Vector3(...coil) : this.spot(pick).at, big: true });
+    for (const t of tracts ?? []) if (t.name) {
+      names.push({ text: t.name, at: new THREE.Vector3(...t.pts[t.pts.length - 1]), big: t.on });
+      if (t.start) names.push({ text: t.start, at: new THREE.Vector3(...t.pts[0]), side: "bottom" });
+    }
     this.viewer.setNames(names);
     if (!marks) return this.viewer.setMarks([]);
     // a number over a solid brain would say "it is here" about a part that lies deep inside

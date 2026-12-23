@@ -357,7 +357,7 @@ Almost every antidepressant works on serotonin or noradrenaline and takes a long
 {
   "receptor": "NMDA",
   "title": "Ketamine at the NMDA receptor",
-  "caption": "Ketamine acts as an antagonist here: it blocks the channel so glutamate cannot switch it on."
+  "caption": "Ketamine gets stuck inside the open channel. Calcium stops flowing, even with glutamate still in place."
 }
 :::
 
@@ -459,7 +459,7 @@ Q: Why must patients be observed after an esketamine dose?
 {
  "transmitter": "serotonin",
  "title": "How MDMA floods the synapse",
- "caption": "Pick Amphetamine (pushes it out). MDMA is an amphetamine relative that acts mostly on the serotonin pump: it enters the nerve ending, empties the vesicles and runs the pump backwards, so a large burst of serotonin floods the gap without any signal, along with some noradrenaline and dopamine. The days of low mood some users feel afterwards fit with those stores having been emptied."
+ "caption": "Pick MDMA. It is an amphetamine relative that acts mostly on the serotonin pump: it enters the nerve ending, empties the vesicles and runs the pump backwards, so a large burst of serotonin floods the gap without any signal, along with some noradrenaline and dopamine. The days of low mood some users feel afterwards fit with those stores having been emptied."
 }
 :::
 
@@ -608,7 +608,7 @@ A rival muscarinic drug, emraclidine, **failed** two phase 2 trials in November 
 {
  "transmitter": "dopamine",
  "title": "Calming dopamine without blocking it",
- "caption": "Pick Receptor blocker (antagonist): this is how every antipsychotic for seventy years has worked, covering D2 receptors everywhere, including in the movement pathway and at the pituitary. Xanomeline works one step earlier. Stimulating M4 receptors on the circuits that drive dopamine neurons means less dopamine is released in the first place, mainly in the striatum, while the receptors themselves stay free."
+ "caption": "Pick Haloperidol: this is how every antipsychotic for seventy years has worked, covering D2 receptors everywhere, including in the movement pathway and at the pituitary. Xanomeline works one step earlier. Stimulating M4 receptors on the circuits that drive dopamine neurons means less dopamine is released in the first place, mainly in the striatum, while the receptors themselves stay free."
 }
 :::
 
@@ -653,7 +653,7 @@ A rival muscarinic drug, emraclidine, **failed** two phase 2 trials in November 
 {
  "receptor": "GABA-A",
  "title": "Zuranolone: turning up the brain's brake",
- "caption": "Pick Full agonist and imagine GABA itself opening the channel. Zuranolone is not a key in this lock: it binds a separate neurosteroid site and makes GABA's effect stronger, including at the receptors outside synapses that give a steady background calm. After childbirth, levels of the body's own neurosteroid allopregnanolone fall sharply; zuranolone briefly replaces that support."
+ "caption": "Zuranolone does not take GABA's place or the benzodiazepine's place. It binds a site of its own, the neurosteroid site, and makes GABA's effect stronger, including at the receptors outside synapses that give a steady background calm. After childbirth, levels of the body's own neurosteroid allopregnanolone fall sharply; zuranolone briefly replaces that support."
 }
 :::
 

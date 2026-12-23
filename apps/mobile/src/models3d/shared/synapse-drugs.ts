@@ -21,6 +21,7 @@ export function synapseDrugs(tx: string): SynapseChoice[] {
   if (pump) out.push({ id: "ssri", ...pump, answer: "up" });
   if (isMono(tx)) out.push({ id: "maoi", name: "MAOI, such as phenelzine", text: `It blocks the MAO enzyme, so less ${tx} is broken down. More is packed into vesicles, and each later signal releases more.`, answer: "up" });
   if (/dopamine|noradrenaline|norepinephrine/i.test(tx)) out.push({ id: "amph", name: "Amphetamine", text: `It enters through the pump, makes ${tx} leak out of the vesicles and turns the pump round. ${tx.charAt(0).toUpperCase() + tx.slice(1)} pours into the gap even without a signal.`, answer: "up" });
+  if (/serotonin/i.test(tx)) out.push({ id: "amph", name: "MDMA", text: "It enters through the pump, makes serotonin leak out of the vesicles and turns the pump round. Serotonin pours into the gap even without a signal.", answer: "up" });
   out.push({ id: "antag", name: /dopamine/i.test(tx) ? "Haloperidol (blocks D2 receptors)" : "Receptor blocker", text: `It sits in the receptors without switching them on. The ${tx} is released but finds its place taken.`, answer: "down" });
   if (/acetylcholine/i.test(tx)) out.push({ id: "botox", name: "Botulinum toxin", text: "It cuts the proteins the vesicles need to open. Calcium still enters, but nothing is released. This is why it relaxes muscles.", answer: "down" });
   return out;

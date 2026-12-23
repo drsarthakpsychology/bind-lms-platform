@@ -246,7 +246,7 @@ GABA-A receptors are built from five subunits around a chloride channel, most of
 - **Barbiturates** and high-dose alcohol can open the channel directly even without GABA, which is why they are far more dangerous in overdose than benzodiazepines.
 
 :::widget receptor
-{"receptor": "GABA-A", "title": "Full, partial and inverse at the benzodiazepine site", "caption": "Pick Full agonist (diazepam): GABA's effect is boosted strongly. Pick Partial agonist: a smaller boost, which researchers hoped would calm anxiety with less sedation and dependence. Pick Inverse agonist: GABA's effect is reduced, producing anxiety and even seizures. Flumazenil, the antagonist, simply blocks the site, which is why it can trigger withdrawal seizures in someone dependent."}
+{"receptor": "GABA-A", "title": "Booster, blocker and inverse at the benzodiazepine site", "caption": "Pick Benzodiazepine (diazepam): GABA's effect is boosted, but only while GABA is there. Weaker boosters have been tried in the hope of calming anxiety with less sedation and dependence. Pick Inverse agonist: GABA's effect is reduced, producing anxiety and even seizures. Flumazenil simply blocks the site, which is why it can trigger withdrawal seizures in someone dependent."}
 :::
 
 :::widget figure

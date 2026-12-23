@@ -21,7 +21,7 @@ Exams ask you to "discuss the biological basis of schizophrenia" in 15 marks. A 
 :::widget pathways
 {
  "system": "dopamine",
- "caption": "Use the toggles to illustrate Version II: block D2 and watch positive symptoms ease in the mesolimbic road while the already low mesocortical road falls further. Add 5-HT2A block and see why second-generation drugs were hoped to spare negative symptoms and movement."
+ "caption": "See Version II for yourself: choose haloperidol and watch positive symptoms ease in the mesolimbic road while the already low mesocortical road falls further. Then choose risperidone and see why second-generation drugs were hoped to spare negative symptoms and movement."
 }
 :::
 

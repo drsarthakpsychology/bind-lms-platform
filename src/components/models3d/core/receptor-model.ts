@@ -112,6 +112,7 @@ export class ReceptorModel implements Model<ReceptorState> {
     const m = mat(color, { roughness: 0.3 });
     const root = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.17, 6, 14), m);
     root.rotation.z = Math.PI / 2;
+    root.scale.setScalar(1.3);
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 10), m);
     b.position.set(0.1, 0.06, 0.03);
     root.add(b);
@@ -216,7 +217,7 @@ export class ReceptorModel implements Model<ReceptorState> {
     // in a five-part channel the messenger sits in the cleft between two parts
     const seat = five ? V(0.66, 1.05, 0.3) : channel ? V(0.36, 1.08, 0.56) : V(0, 0.62, 0);
     // benzodiazepines sit high, between two other parts; barbiturates sit deep, inside the membrane
-    const seat2 = s.second?.look === "barbiturate" ? V(-0.52, 0.12, 0.44) : V(-0.66, 1.05, 0.3);
+    const seat2 = s.second?.look === "barbiturate" ? V(-0.52, 0.12, 0.44) : V(-0.76, 1.05, 0.28);
     const hole = V(0, s.plug?.look === "magnesium" ? 0.34 : 0.5, 0.05);
     const key = JSON.stringify([s.build, s.ligand, s.second, s.plug, s.crowd, s.signal]);
     if (key !== this.key) {
@@ -300,9 +301,10 @@ export class ReceptorModel implements Model<ReceptorState> {
   private labels(s: ReceptorState, seat: THREE.Vector3, seat2: THREE.Vector3, hole: THREE.Vector3) {
     if (s.names === false) return this.v.setNames([]);
     const names: Name[] = [
-      { text: "outside the cell", at: V(-1.75, 0.66, 0.1), side: "left" },
-      { text: "cell membrane", at: V(-1.5, 0.05, 0.36), side: "left" },
-      { text: "receptor", at: s.build !== "coupled" ? V(-0.6, 0.9, 0.1) : V(-0.5, 0.3, 0.2), side: "left" },
+      { text: "outside the cell", at: V(-1.75, 1.85, 0.1), side: "left", plain: true },
+      { text: "inside the cell", at: V(-1.75, s.build === "coupled" ? -1.8 : -1.2, 0.1), side: "left", plain: true },
+      { text: "cell membrane", at: V(-1.05, -0.54, 0.3), side: "left" },
+      { text: "receptor", at: s.build !== "coupled" ? V(-0.36, 1.34, 0.4) : V(-0.5, 0.3, 0.2), side: "left" },
     ];
     if (s.ligand !== "none") names.push({ text: s.ligandName ?? s.ligand, at: seat.clone(), side: "right", hot: s.ligand === "antagonist" || s.ligand === "inverse" });
     if (s.second) names.push({ text: s.second.name, at: seat2.clone(), side: "left", hot: s.second.look === "inverse" });

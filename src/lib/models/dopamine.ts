@@ -6,6 +6,9 @@ export type DopamineDrug = "none" | "d2" | "d2-2a" | "partial" | "stimulant" | "
 
 export const PATH_END: Record<PathId, string> = { mesolimbic: "nucleus accumbens", mesocortical: "prefrontal cortex", nigrostriatal: "striatum", tuberoinfundibular: "pituitary" };
 
+/** Where each path's cells sit. */
+export const PATH_START: Record<PathId, string> = { mesolimbic: "ventral tegmental area", mesocortical: "ventral tegmental area", nigrostriatal: "substantia nigra", tuberoinfundibular: "hypothalamus" };
+
 export const DOPAMINE_DRUGS: { id: DopamineDrug; name: string }[] = [
   { id: "none", name: "No medicine" },
   { id: "d2", name: "D2 blocker (haloperidol)" },
@@ -60,7 +63,7 @@ export function pathsLook(pick: PathId, drug: DopamineDrug, at: Record<PathId, V
     tracts: DA_PATHS.map((p) => {
       const flow = dopamineFlow(p.id, drug);
       const on = p.id === pick;
-      return { id: p.id, pts: at[p.id], on, color: on ? "#1d44d8" : "#55618f", flow, bar: flow < 0.3 ? "#c4271b" : flow < 0.9 ? "#e39a2f" : undefined, name: on ? PATH_END[p.id] : undefined };
+      return { id: p.id, pts: at[p.id], on, color: on ? "#1d44d8" : "#55618f", flow, bar: flow < 0.3 ? "#c4271b" : flow < 0.9 ? "#e39a2f" : undefined, name: on ? PATH_END[p.id] : undefined, start: on ? PATH_START[p.id] : undefined };
     }),
   };
 }

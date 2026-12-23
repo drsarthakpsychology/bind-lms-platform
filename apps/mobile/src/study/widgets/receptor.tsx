@@ -6,7 +6,7 @@ import { Chips } from "@/ds/parts";
 import { T } from "@/ds/text";
 import { Model3D } from "@/models3d/model";
 import { Still } from "@/models3d/still";
-import { GABA_SITE, gabaState, known, ligandText, nmdaState, receptorType, signalOf, type GabaSite, type LigandId, type NmdaDrug } from "@/models3d/shared/receptors";
+import { GABA_SITE, gabaState, known, ligandText, nmdaState, receptorType, signalOf, type GabaSite, type LigandId, type NmdaDrug, receptorTitle } from "@/models3d/shared/receptors";
 import type { ReceptorState } from "@/models3d/shared/states";
 import { space, useTheme } from "@/theme";
 import { StepText } from "./engine";
@@ -112,7 +112,7 @@ export function ReceptorWidget({ d }: { d: ReceptorData }) {
   const receptor = d.receptor ?? "receptor";
   const type = receptorType(receptor);
   return (
-    <WidgetFrame label="At the receptor" title={d.title ?? `What binds to the ${receptor}?`} caption={d.caption} testID="w-receptor">
+    <WidgetFrame label="At the receptor" title={d.title ?? receptorTitle(receptor)} caption={d.caption} testID="w-receptor">
       {type === "gaba" ? <Gaba /> : type === "nmda" ? <Nmda /> : <Coupled receptor={receptor} channel={type !== "coupled"} />}
     </WidgetFrame>
   );

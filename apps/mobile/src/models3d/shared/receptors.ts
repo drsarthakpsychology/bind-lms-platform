@@ -22,6 +22,9 @@ export const BUILD: Record<ReceptorType, ReceptorBuild> = { coupled: "coupled", 
 /** Targets that are not receptors at all: pumps, enzymes, glands. No receptor picture fits them. */
 export const isReceptor = (name: string) => !/channel|enzyme|gland|cycle|aldh|\bsert\b|\bdat\b|\bnet\b|delta/i.test(name);
 
+/** "D2" reads as a name only with the word receptor after it; notes in brackets stay out of the title. */
+export const receptorTitle = (name: string) => { const n = name.replace(/\s*\(.*\)\s*/, " ").trim(); return `What binds to the ${n}${/receptor|site/i.test(n) ? "" : " receptor"}?`; };
+
 export type LigandId = "none" | "full" | "partial" | "antagonist" | "inverse";
 
 /** The body's own messenger, and well-known medicines of each kind, for the buttons. */

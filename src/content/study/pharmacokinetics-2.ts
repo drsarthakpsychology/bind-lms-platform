@@ -48,7 +48,7 @@ An **allosteric** drug binds a site other than the messenger's site and changes 
 {
  "receptor": "GABA-A",
  "title": "Allosteric is not the same as agonist",
- "caption": "All of them sit in the main lock. A benzodiazepine is different: it binds a separate site and only turns up the effect of GABA that is already there. With no GABA it does little, which is one reason benzodiazepines alone rarely stop breathing, while barbiturates, which can open the channel directly at high doses, can."
+ "caption": "GABA sits in the main lock. A benzodiazepine does not: it binds a separate site and only turns up the effect of GABA that is already there. With no GABA it does little, which is one reason benzodiazepines alone rarely stop breathing, while barbiturates, which can open the channel directly at high doses, can."
 }
 :::
 

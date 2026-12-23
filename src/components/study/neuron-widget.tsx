@@ -23,7 +23,7 @@ export const spikesFor = (push: number) => (push < 50 ? 0 : Math.round(1 + ((pus
 const TW = 320, TH = 118;
 /** The voltage during the push: identical spikes, closer together when the push is stronger. */
 function Trace({ push, spikes, shot }: { push: number; spikes: number; shot: number }) {
-  const X = (t: number) => 44 + t * 262;
+  const X = (t: number) => 58 + t * 250;
   const Y = (mv: number) => 12 + ((40 - mv) / 125) * 92;
   const pts: string[] = [`M${X(0)} ${Y(-70)}`];
   if (!spikes) {
@@ -39,7 +39,7 @@ function Trace({ push, spikes, shot }: { push: number; spikes: number; shot: num
   }
   return (
     <Sheet name="neuron-trace" w={TW} h={TH} label={spikes ? `${spikes} spikes, all the same height` : "A small bump that stays below the firing line"} className="mx-auto w-full max-w-[28rem]">
-      <L k="thr" x1={44} x2={306} y1={Y(-55)} y2={Y(-55)} stroke={C.red} sw={1.4} single dash="5 4" />
+      <L k="thr" x1={58} x2={308} y1={Y(-55)} y2={Y(-55)} stroke={C.red} sw={1.4} single dash="5 4" />
       <Label x={306} y={Y(-55) - 5} size={12} anchor="end" color={C.red}>firing line</Label>
       <P k={`trace-${shot}-${spikes}-${spikes ? 0 : push}`} d={pts.join(" ")} stroke={C.blue} sw={2.2} single rough={0.2} />
       <Label x={6} y={Y(30) + 5} size={12} bold={false}>+30 mV</Label>

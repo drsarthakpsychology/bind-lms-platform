@@ -49,7 +49,7 @@ More medicine is not always better. As the dose rises, the effect rises, then **
 :::
 
 :::widget neuron
-{"title": "Ion channels: the fourth kind of target", "myelinated": true, "caption": "Many medicines change this excitability: lamotrigine and carbamazepine block sodium channels, pregabalin acts on calcium channels, and benzodiazepines open chloride channels through GABA-A receptors, making firing harder. Switch myelin off to see how much slower conduction becomes."}
+{"title": "Ion channels: the fourth kind of target", "myelinated": true, "caption": "Many medicines change this excitability: lamotrigine and carbamazepine block sodium channels, pregabalin acts on calcium channels, and benzodiazepines help GABA open chloride channels, making firing harder. Switch myelin off to see how much slower conduction becomes."}
 :::
 
 :::clinician

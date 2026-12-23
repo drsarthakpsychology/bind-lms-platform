@@ -18,7 +18,7 @@ const spikesFor = (push: number) => (push < 50 ? 0 : Math.round(1 + ((push - 50)
 
 /** The voltage during the push: the same spike each time, closer together when the push is stronger. */
 function Trace({ push, spikes }: { push: number; spikes: number }) {
-  const X = (t: number) => 44 + t * 262;
+  const X = (t: number) => 58 + t * 250;
   const Y = (mv: number) => 12 + ((40 - mv) / 125) * 92;
   const d = [`M${X(0)} ${Y(-70)}`];
   if (!spikes) {
@@ -34,7 +34,7 @@ function Trace({ push, spikes }: { push: number; spikes: number }) {
   }
   return (
     <SketchSheet name="neuron-trace" w={320} h={118} label={spikes ? `${spikes} spikes, all the same height` : "A small bump that stays below the firing line"}>
-      <L k="thr" x1={44} x2={306} y1={Y(-55)} y2={Y(-55)} stroke={C.red} sw={1.4} single dash="5 4" />
+      <L k="thr" x1={58} x2={308} y1={Y(-55)} y2={Y(-55)} stroke={C.red} sw={1.4} single dash="5 4" />
       <Label x={306} y={Y(-55) - 5} size={12} anchor="end" color={C.red}>
         firing line
       </Label>

@@ -268,7 +268,7 @@ const TraceGrid = React.memo(function TraceGrid() {
           <Label x={30} y={TY(mv) + 4} size={12} anchor="end" bold={false} color={C.soft}>{String(mv)}</Label>
         </g>
       ))}
-      <Label x={TW - 6} y={TY(-55) - 5} size={13} anchor="end" color={C.red}>threshold</Label>
+      <Label x={38} y={TY(-55) - 5} size={13} color={C.red}>threshold</Label>
       <Label x={34} y={TH - 3} size={12} bold={false} color={C.soft}>millivolts over the last 6 seconds (slowed)</Label>
     </>
   );

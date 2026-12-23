@@ -12,7 +12,7 @@ import type { Model, Name, Viewer } from "./viewer";
 export type { SynapseDrug, SynapseState, SynapseStep } from "./states";
 
 export const SYNAPSE_VIEWS: Record<"whole" | "gap", View> = {
-  whole: { id: "whole", name: "Whole synapse", pos: [1.1, 1.9, 7.6], target: [0, 0.34, 0] },
+  whole: { id: "whole", name: "Whole synapse", pos: [1.1, 1.9, 7.6], target: [0, 0.56, 0] },
   gap: { id: "gap", name: "Close to the gap", pos: [0.7, 1.0, 5.2], target: [0.05, 0.1, 0.1] },
 };
 
@@ -22,7 +22,7 @@ const DOCKED = 4;
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const HOME = Array.from({ length: NV }, (_, k) => (k < DOCKED ? V(-0.72 + k * 0.48, 0.66 + 0.05 * (k % 2), 0.05 + 0.22 * (k % 2)) : V([-0.62, -0.12, 0.42, -0.36, 0.2][k - DOCKED], [1.08, 1.14, 1.1, 1.52, 1.56][k - DOCKED], [0, 0.2, 0.02, 0.1, -0.05][k - DOCKED])));
 const RECEPT = Array.from({ length: NR }, (_, k) => V(-0.93 + k * 0.31, TOP + 0.09, k % 2 ? -0.02 : 0.34));
-const PUMP = V(1.16, 0.62, 0.5), PUMP2 = V(-1.16, 0.74, 0.5), CHANNEL = [V(-1.12, 0.5, 0.36), V(0.96, 0.36, 0.05)];
+const PUMP = V(1.16, 0.62, 0.5), PUMP2 = V(-1.16, 0.74, 0.5), CHANNEL = [V(-0.48, FLOOR + 0.02, 0.34), V(0.48, FLOOR + 0.02, 0.34)];
 const MITO = V(0.78, 1.5, -0.1);
 
 /** A membrane bag seen cut open at the front, with a visible cut edge. */
@@ -358,7 +358,7 @@ export class SynapseModel implements Model<SynapseState> {
       { text: "nerve ending", at: V(-0.95, 1.86, -0.3), side: "left" },
       { text: "vesicle", at: HOME[DOCKED].clone(), side: "left" },
       ...(s.tx2 ? [{ text: `${s.tx2} pump${blocked ? " blocked" : ""}`, at: PUMP2.clone(), side: "left" as const, hot: blocked }] : [{ text: "calcium channel", at: CHANNEL[0].clone(), side: "left" as const }]),
-      { text: free ? (s.tx2 ? "both in the gap" : `${tx} in the gap`) : "gap", at: V(-0.98, 0.04, 0.3), side: "left" },
+      { text: free ? (s.tx2 ? "both in the gap" : `${tx} in the gap`) : "gap", at: V(-0.72, 0.06, 0.3), side: "left" },
       { text: "next cell", at: V(-1.2, TOP - 0.42, 0.2), side: "left" },
       { text: s.drug === "maoi" ? "MAO blocked" : "MAO enzyme", at: MITO.clone(), side: "right", hot: s.drug === "maoi" },
       { text: s.tx2 ? `${tx} pump${blocked ? " blocked" : ""}` : blocked ? "pump blocked" : s.drug === "amph" ? "pump runs backwards" : "pump", at: PUMP.clone(), side: "right", hot: s.drug === "ssri" || s.drug === "amph" },

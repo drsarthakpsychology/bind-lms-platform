@@ -468,7 +468,7 @@ Blocking the serotonin transporter raises serotonin first around the cell bodies
 :::
 
 :::widget receptor
-{"receptor": "GABA-A", "title": "The GABA-A receptor and a benzodiazepine", "caption": "Explore the four ligand types. A benzodiazepine is not on this scale itself: it is a positive allosteric modulator, binding between the alpha and gamma-2 subunits and making each GABA molecule open the chloride channel more often. It boosts GABA's own signal but cannot open the channel alone, which gives it a ceiling; barbiturates and alcohol lack that ceiling at high doses."}
+{"receptor": "GABA-A", "title": "The GABA-A receptor and a benzodiazepine", "caption": "Add a benzodiazepine with GABA there, then take GABA away. It is a booster (a positive allosteric modulator), binding between the alpha and gamma-2 subunits and making each GABA molecule open the chloride channel more often. It boosts GABA's own signal but cannot open the channel alone, which gives it a ceiling; barbiturates and alcohol lack that ceiling at high doses."}
 :::
 
 :::widget curve

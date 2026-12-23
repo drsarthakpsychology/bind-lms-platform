@@ -4,7 +4,7 @@ import * as React from "react";
 import type { ReceptorData } from "@/lib/study/types";
 import { trackLearn } from "@/lib/learn/track";
 import { cn } from "@/lib/utils";
-import { GABA_SITE, gabaState, known, ligandText, nmdaState, receptorType, signalOf, type GabaSite, type LigandId, type NmdaDrug } from "@/lib/models/receptors";
+import { GABA_SITE, gabaState, known, ligandText, nmdaState, receptorType, signalOf, type GabaSite, type LigandId, type NmdaDrug, receptorTitle } from "@/lib/models/receptors";
 import { Still } from "@/components/models3d/still";
 import { ModelView } from "@/components/models3d/model-view";
 import type { ReceptorState } from "@/components/models3d/core/receptor-model";
@@ -121,7 +121,7 @@ export function Receptor({ d }: { d: ReceptorData }) {
   const receptor = d.receptor ?? "receptor";
   return (
     <figure className="rounded-2xl border-2 border-foreground bg-card p-4 sm:p-5 shadow-[var(--shadow-hard-sm)]">
-      <p className="text-xs font-semibold tracking-wide uppercase text-link">{d.title ? <Rich text={d.title} /> : `What binds to the ${receptor}?`}</p>
+      <p className="text-xs font-semibold tracking-wide uppercase text-link">{d.title ? <Rich text={d.title} /> : receptorTitle(receptor)}</p>
       <ReceptorExplorer receptor={receptor} />
       {d.caption ? <figcaption className="mt-3 text-sm text-muted-foreground"><Rich text={d.caption} /></figcaption> : null}
     </figure>

@@ -17,7 +17,7 @@ export type Colors = { fg: string; bg: string; brand: string; primary: string; d
 export type Mark = { id: string; at: THREE.Vector3; text: string; on?: boolean; normal?: THREE.Vector3; /** Hang the number beside the part with a line, so it does not cover a small part. */ away?: boolean };
 
 /** A name beside the model with a line to its part. `big`: the picked part. `hot`: what a medicine changes. */
-export type Name = { text: string; at: THREE.Vector3; side?: "left" | "right" | "top" | "bottom"; big?: boolean; hot?: boolean };
+export type Name = { text: string; at: THREE.Vector3; side?: "left" | "right" | "top" | "bottom"; big?: boolean; hot?: boolean; /** A caption for a whole area, without a line. */ plain?: boolean };
 
 /** What every model offers the page around it. */
 export type Model<S> = { show: (state: S) => void; /** Back to the view the page asked for. */ home: () => void };
@@ -79,8 +79,7 @@ export class Viewer {
     this.colors = o.colors;
     this.level = o.level ?? startLevel();
     this.still = o.still ?? false;
-    const dense = typeof window !== "undefined" && window.devicePixelRatio >= 2;
-    this.gl = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: !dense || this.level === 2, alpha: true, powerPreference: "default" });
+    this.gl = new THREE.WebGLRenderer({ canvas: o.canvas, antialias: true, alpha: true, powerPreference: "default" });
     this.gl.outputColorSpace = THREE.SRGBColorSpace;
     this.gl.toneMapping = THREE.NoToneMapping;
     this.gl.localClippingEnabled = true;
@@ -159,7 +158,8 @@ export class Viewer {
 
   size(w: number, h: number) {
     if (!w || !h || this.dead) return;
-    this.gl.setPixelRatio(Math.min([1, 1.5, 2][this.level], window.devicePixelRatio || 1));
+    this.sharp = false;
+    this.gl.setPixelRatio(this.ratio(this.level));
     this.gl.setSize(w, h, false);
     const was = this.camera.aspect;
     this.camera.aspect = w / h;
@@ -225,6 +225,11 @@ export class Viewer {
   private frame = (now: number) => {
     this.raf = 0;
     if (this.dead || this.paused) return;
+    clearTimeout(this.rest);
+    if (this.sharp) {
+      this.sharp = false;
+      this.gl.setPixelRatio(this.ratio(this.level));
+    }
     const gap = (now - this.last) / 1000;
     const dt = Math.min(0.05, Math.max(0.001, gap));
     this.last = now;
@@ -252,6 +257,18 @@ export class Viewer {
     this.place();
     if (busy) this.watch(gap);
     if (busy || this.tickers.size) this.invalidate();
+    else if (this.level < 2 && !this.sharp) this.rest = setTimeout(this.sharpen, 140);
+  };
+
+  /** Smaller phones move at a lower sharpness; once the model rests it is drawn once more, full and crisp. */
+  private sharp = false;
+  private rest: ReturnType<typeof setTimeout> | undefined;
+  private ratio(level: Level) { return Math.min([1, 1.5, 2][level], window.devicePixelRatio || 1); }
+  private sharpen = () => {
+    if (this.dead || this.paused || this.raf || this.ratio(2) === this.ratio(this.level)) return;
+    this.sharp = true;
+    this.gl.setPixelRatio(this.ratio(2));
+    this.gl.render(this.scene, this.camera);
   };
 
   /** Two seconds of slow drawing lower the sharpness one step. It never goes back up. */
@@ -264,7 +281,7 @@ export class Viewer {
     if (s.n < 2) return;
     if (s.bad / s.n > 0.6 && this.level > 0) {
       this.level = (this.level - 1) as Level;
-      this.gl.setPixelRatio(Math.min([1, 1.5, 2][this.level], window.devicePixelRatio || 1));
+      this.gl.setPixelRatio(this.ratio(this.level));
       s.warm = 0;
     }
     s.n = 0;
@@ -294,8 +311,13 @@ export class Viewer {
       el.textContent = n.text;
       el.setAttribute("style", n.big
         ? `position:absolute;left:0;top:0;max-width:62%;padding:5px 10px;border-radius:8px;font-size:14px;font-weight:700;line-height:1.2;border:2px solid ${this.colors.fg};background:${this.colors.card};color:${this.colors.fg};pointer-events:none`
-        : `position:absolute;left:0;top:0;max-width:33%;padding:2px 6px;border-radius:6px;font-size:12.5px;font-weight:600;line-height:1.15;background:${this.colors.card};color:${n.hot ? this.colors.danger : this.colors.fg};border:1.5px solid ${n.hot ? this.colors.danger : "transparent"};pointer-events:none`);
+        : `position:absolute;left:0;top:0;width:max-content;min-width:min-content;max-width:${n.side === "top" || n.side === "bottom" ? 46 : 28}%;padding:2px 6px;border-radius:6px;font-size:12.5px;font-weight:600;line-height:1.15;background:${n.plain ? "transparent" : this.colors.card};${n.plain ? "opacity:.75;" : ""}color:${n.hot ? this.colors.danger : this.colors.fg};border:1.5px solid ${n.hot ? this.colors.danger : "transparent"};pointer-events:none`);
       this.opts.overlay.appendChild(el);
+      // a name on two lines keeps a box as wide as its words, so it covers nothing it need not
+      const words = document.createRange();
+      words.selectNodeContents(el);
+      const wide = Math.ceil(words.getBoundingClientRect().width);
+      if (wide && !n.big) { el.style.boxSizing = "content-box"; el.style.maxWidth = "none"; el.style.width = `${wide + 1}px`; }
       return { n, el };
     });
     this.invalidate();
@@ -338,7 +360,7 @@ export class Viewer {
       for (const i of c) {
         const nx = side === "left" ? 6 : w - i.w - 6;
         i.el.style.transform = `translate(${nx}px,${i.top.toFixed(1)}px)`;
-        line(side === "left" ? nx + i.w : nx, i.top + i.h / 2, i.x, i.y, i.n);
+        if (!i.n.plain) line(side === "left" ? nx + i.w : nx, i.top + i.h / 2, i.x, i.y, i.n);
       }
     }
     for (const side of ["top", "bottom"] as const) {
@@ -422,6 +444,7 @@ export class Viewer {
   dispose() {
     this.dead = true;
     if (this.raf) cancelAnimationFrame(this.raf);
+    clearTimeout(this.rest);
     const c = this.opts.canvas;
     c.removeEventListener("wheel", this.onWheel, { capture: true });
     c.removeEventListener("pointerdown", this.onDown);

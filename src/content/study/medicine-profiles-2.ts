@@ -145,7 +145,7 @@ Not every antidepressant works by blocking reuptake. Several act on receptors, w
 {
  "transmitter": "noradrenaline",
  "title": "Noradrenaline: three ways in",
- "caption": "Pick SSRI (blocks reuptake) and picture it on a noradrenaline nerve: this is the pump block of a tricyclic such as nortriptyline, of reboxetine, and part of bupropion's action. Pick MAOI: the stores fill, which is how the older MAOIs raise noradrenaline too. Pick Amphetamine to see why stimulants are different: they push noradrenaline out even with no signal."
+ "caption": "Pick Atomoxetine: the noradrenaline pump is blocked. A tricyclic such as nortriptyline, reboxetine and part of bupropion's action work the same way. Pick MAOI: the stores fill, which is how the older MAOIs raise noradrenaline too. Pick Amphetamine to see why stimulants are different: they push noradrenaline out even with no signal."
 }
 :::
 
@@ -484,7 +484,7 @@ Q: Lamotrigine must be titrated slowly mainly to reduce the risk of:
 ### Benzodiazepines
 
 :::widget receptor
-{"receptor": "GABA-A", "title": "Benzodiazepines are not agonists", "caption": "Benzodiazepines bind beside the GABA site and make GABA work better (positive allosteric modulation); on their own they open the channel very little. Use the receptor model to compare a full agonist with this kind of booster, and see why flumazenil, an antagonist at the benzodiazepine site, reverses them."}
+{"receptor": "GABA-A", "title": "Benzodiazepines are not agonists", "caption": "Benzodiazepines bind beside the GABA site and make GABA work better (positive allosteric modulation); without GABA they do not open the channel. Take GABA away and see. Then try flumazenil: it fills the benzodiazepine's place, which is how it reverses one."}
 :::
 
 They enhance **GABA**, the brain's main calming messenger, by making the GABA-A receptor respond more strongly. They work fast for anxiety, agitation, insomnia, alcohol withdrawal, seizures and catatonia. The price: **sedation, unsteadiness, memory problems, falls**, **dependence** with regular use over more than a few weeks, **withdrawal** (including seizures) if stopped suddenly, and **dangerous breathing suppression** when combined with alcohol or opioids.
