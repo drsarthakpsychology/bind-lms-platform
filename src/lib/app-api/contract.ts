@@ -891,6 +891,12 @@ export type Figure = {
   viewBox: string;
   labels: FigureLabel[];
   /**
+   * Where the numbers go on a phone: the drawing with room beside it for the
+   * numbers (`viewBox`), the inner edge of each margin, the size of one screen
+   * pixel, and each number's height. Its line runs to the label's own x and y.
+   */
+  margin?: { viewBox: [number, number, number, number]; left: number; right: number; px: number; at: { id: string; n: number; side: "left" | "right"; y: number }[] };
+  /**
    * The drawing as standalone SVG documents (colours already resolved, no CSS
    * needed), for react-native-svg. Shapes carry data-part="<label id>" and
    * lines data-line="<label id>" so the app can light up the tapped part.

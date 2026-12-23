@@ -1,8 +1,9 @@
 import * as React from "react";
 import { View } from "react-native";
 
-import { Tint, T } from "@/ds";
+import { Button, Tint, T } from "@/ds";
 import type { MedDiagram } from "@/practise/contract";
+import { Rich } from "@/study/rich";
 import { WidgetView } from "@/study/widgets";
 import { fonts, space } from "@/theme";
 import { ReceptorScale } from "./diagrams";
@@ -21,6 +22,17 @@ import { SynapseSketch } from "./synapse";
  */
 const ctx = { moduleId: "medicines", sectionId: "how-it-works" };
 const widget = (kind: string, data: Record<string, unknown>, key: string) => <WidgetView key={key} block={{ t: "widget", kind, v: 1, data } as never} ctx={ctx} />;
+
+/** Nothing special on the way: the facts in a line, and the drawing only for those who want it. */
+function PlainJourney({ d, line, k }: { d: Extract<MedDiagram, { kind: "journey" }>; line: string; k: string }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <View style={{ gap: space[2] }}>
+      <Rich text={line} v="reading" />
+      {open ? widget("journey", { drug: d.medName, target: d.target, routes: d.routes, ...(d.notes ? { notes: d.notes } : {}), title: `${d.medName} through the body` }, k) : <Button small full={false} kind="quiet" label="See its journey through the body" onPress={() => setOpen(true)} testID="d-journey-open" />}
+    </View>
+  );
+}
 
 export function MedicineDiagram({ d, k }: { d: MedDiagram; k: string }) {
   switch (d.kind) {
@@ -44,13 +56,14 @@ export function MedicineDiagram({ d, k }: { d: MedDiagram; k: string }) {
     case "messenger":
       return <ReceptorScale r={{ name: d.receptor, pick: "Full agonist", note: d.note }} who={`${d.messenger}, the body's own messenger,`} />;
     case "journey":
+      if (d.line) return <PlainJourney d={d} line={d.line} k={k} />;
       return widget("journey", { drug: d.medName, target: d.target, routes: d.routes, ...(d.notes ? { notes: d.notes } : {}), title: `${d.medName} through the body` }, k);
     case "synapse":
-      return <SynapseSketch medName={d.medName} action={d.action} transmitter={d.transmitter} title={d.title} caption={d.caption ?? undefined} />;
+      return <SynapseSketch medName={d.medName} action={d.action} transmitter={d.transmitter} title={d.title} caption={d.caption ?? undefined} also={d.also} />;
     case "halfLife":
       return (
         <View style={{ gap: space[2] }}>
-          {widget("curve", { kind: "half-life", title: d.title, caption: `Half-life ${d.hl}. ${d.meaning}` }, k)}
+          {widget("curve", { kind: "half-life", ...(d.h && d.every ? { halfLife: d.h, every: d.every } : {}), title: d.title, caption: `Half-life ${d.hl}. ${d.meaning}` }, k)}
         </View>
       );
     case "dose":

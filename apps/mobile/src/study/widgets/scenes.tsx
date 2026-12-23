@@ -15,7 +15,6 @@ import type {
   AmesRoomData,
   AttentionData,
   BrainSlicerData,
-  ConditioningData,
   ConservationData,
   DissonanceData,
   GenogramData,
@@ -23,14 +22,12 @@ import type {
   HypnogramData,
   IllusionData,
   JourneyData,
-  MemoryFlowData,
   NervousSystemData,
   NeuronData,
   PathwaysData,
   ReceptorData,
   ReleaseData,
   StrangeData,
-  StressData,
   Synapse3dData,
 } from "@/api/contract";
 import { Button } from "@/ds/button";
@@ -45,93 +42,55 @@ import { JourneyArt } from "@/sketch/journey-art";
 import { ReceptorArt, SIGNAL, type LigandId } from "@/sketch/receptor-art";
 import { ChoiceScene, StepPicker, StepScene, StepText, type SceneDef, type Variant } from "./engine";
 import { WidgetFrame } from "./frame";
+import { ROUTE_NAME, journeyRoutes, journeyStops, reachOf, reachWords, type JourneyRoute } from "./visual-data";
 
 const n = (id: string, label: string, x: number, y: number, extra: { w?: number; h?: number; round?: boolean } = {}) => ({ id, label, x, y, ...extra });
 
 /* ---------------------------------------------------------------- journey */
 
-type Route = NonNullable<JourneyData["route"]>;
-const ROUTE_NAME: Record<Route, string> = { oral: "Tablet", iv: "Into a vein", nasal: "Nasal spray", depot: "Depot injection" };
-const JOURNEY_NODES = {
-  mouth: n("mouth", "Swallowed", 70, 30),
-  nose: n("nose", "Nasal spray", 70, 30),
-  vein: n("vein", "Into a vein", 70, 30),
-  muscle: n("muscle", "Muscle injection", 70, 30),
-  gut: n("gut", "Gut", 70, 100),
-  slow: n("slow", "Slow release", 70, 100),
-  liver: n("liver", "Liver (first pass)", 70, 170),
-  blood: n("blood", "Bloodstream", 230, 170),
-  bbb: n("bbb", "Blood-brain barrier", 230, 100),
-  target: n("target", "Brain target", 230, 30, { round: true }),
-  out: n("out", "Leaves the body", 160, 236),
-};
-const ROUTE_STEPS: Record<Route, { id: keyof typeof JOURNEY_NODES; name: string; text: string }[]> = {
-  oral: [
-    { id: "mouth", name: "Swallowed", text: "The tablet is swallowed. Nothing works yet: the medicine first has to reach the blood." },
-    { id: "gut", name: "Gut", text: "The tablet dissolves and the medicine is absorbed through the wall of the small intestine. Food, gut speed and the tablet's coating change how fast this happens." },
-    { id: "liver", name: "Liver (first pass)", text: "Blood from the gut goes to the liver first. Liver enzymes (the CYP family) break some of the medicine down before it ever reaches the body. This 'first-pass' loss is why oral doses are often higher than injected ones." },
-    { id: "blood", name: "Bloodstream", text: "What survives travels in the blood. Much of it sticks to blood proteins; only the free part can leave the blood and act." },
-    { id: "bbb", name: "Blood-brain barrier", text: "Brain blood vessels are tightly sealed. Only small, fat-soluble molecules (or ones carried by special transporters) get through. Medicines for the mind are designed to cross this barrier." },
-    { id: "target", name: "Brain target", text: "" },
-    { id: "out", name: "Leaves the body", text: "The liver changes the medicine into forms the kidneys can remove in urine. How fast this happens sets the half-life, and so how often a dose is needed." },
-  ],
-  iv: [
-    { id: "vein", name: "Into a vein", text: "Given straight into a vein: no absorption step and no first-pass loss, so 100% reaches the blood at once." },
-    { id: "blood", name: "Bloodstream", text: "It spreads round the body within a minute or two. Free (unbound) medicine can leave the blood and act." },
-    { id: "bbb", name: "Blood-brain barrier", text: "Fat-soluble molecules cross quickly, which is why some IV medicines act within minutes." },
-    { id: "target", name: "Brain target", text: "" },
-    { id: "out", name: "Leaves the body", text: "Liver and kidneys clear it. The effect can be fast to start and fast to fade." },
-  ],
-  nasal: [
-    { id: "nose", name: "Nasal spray", text: "Sprayed into the nose, the medicine is absorbed through the thin, blood-rich lining, skipping the gut and much of the liver's first pass." },
-    { id: "blood", name: "Bloodstream", text: "It reaches the blood within minutes, so effects start quickly. This is why patients are observed for a while after a dose of nasal esketamine." },
-    { id: "bbb", name: "Blood-brain barrier", text: "Small fat-soluble molecules cross into the brain quickly." },
-    { id: "target", name: "Brain target", text: "" },
-    { id: "out", name: "Leaves the body", text: "Cleared by the liver and kidneys." },
-  ],
-  depot: [
-    { id: "muscle", name: "Muscle injection", text: "A long-acting ('depot') injection sits in the muscle as a reservoir." },
-    { id: "slow", name: "Slow release", text: "The medicine seeps out of the muscle slowly, keeping levels steady for weeks without daily tablets. Useful when remembering tablets is hard." },
-    { id: "blood", name: "Bloodstream", text: "Steady, low-variation levels in the blood." },
-    { id: "bbb", name: "Blood-brain barrier", text: "It crosses into the brain like the tablet form does." },
-    { id: "target", name: "Brain target", text: "" },
-    { id: "out", name: "Leaves the body", text: "Because release is slow, the effect also fades slowly after the last injection." },
-  ],
-};
-
-export function journeyVariant(d: JourneyData, route: Route): Variant {
-  const stages = ROUTE_STEPS[route];
-  const ids = stages.map((s) => s.id);
-  const links: [string, string][] = [];
-  for (let i = 0; i < ids.length - 1; i++) if (ids[i] !== "target") links.push([ids[i]!, ids[i + 1]!]);
-  if (ids.includes("target")) links.push(["blood", "out"]);
-  return {
-    id: route,
-    name: ROUTE_NAME[route],
-    def: {
-      w: 320,
-      h: 266,
-      nodes: ids.map((id) => JOURNEY_NODES[id]),
-      links: links.filter(([a, b]) => !(a === "target" && b === "out")),
-      steps: stages.map((s, i) => ({
-        id: s.id,
-        name: s.name,
-        on: [s.id],
-        flow: i ? [[ids[i - 1]!, s.id] as [string, string]] : [],
-        text: d.notes?.[s.id] ?? (s.id === "target" ? `At last it reaches its target: ${d.target}. There it acts on receptors, and this is where the effect (and many side effects) begins.` : s.text),
-      })),
-    },
-  };
+/** Guess first: how much of the dose reaches the blood by this route. */
+function Reach({ drug, route, pct }: { drug: string; route: JourneyRoute; pct: number }) {
+  const c = useTheme();
+  const [guess, setGuess] = React.useState(50);
+  const [shown, setShown] = React.useState(false);
+  const off = Math.abs(guess - pct);
+  return (
+    <View style={{ gap: space[2] }}>
+      <View style={{ flexDirection: "row", gap: space[3] }}>
+        <T v="bodyStrong" style={{ flex: 1 }}>
+          100 mg given. How much reaches the blood?
+        </T>
+        <T v="bodyStrong" num>
+          {shown ? pct : guess} mg
+        </T>
+      </View>
+      {shown ? (
+        <>
+          <View style={{ height: 18, borderRadius: 6, borderWidth: 1.5, borderColor: c.ink, overflow: "hidden" }}>
+            <View style={{ width: `${pct}%`, height: "100%", backgroundColor: c.sk.blue }} />
+            <View style={{ position: "absolute", left: `${Math.min(98, guess)}%`, top: 0, bottom: 0, width: 3, backgroundColor: c.ink }} />
+          </View>
+          <StepText text={`**${off <= 10 ? "Very close." : off <= 25 ? "Not far." : "A surprise for most people."}** ${reachWords(drug, route, pct)}`} k="reach" />
+        </>
+      ) : (
+        <>
+          <Slider value={guess} min={0} max={100} step={5} onChange={setGuess} label="Your guess" format={(v) => `${v} mg`} />
+          <Button small full={false} label="Check" onPress={() => setShown(true)} testID="reach-check" />
+        </>
+      )}
+    </View>
+  );
 }
 
 /** The website's journey: the body drawing with the pill at its stop, the stages to step through. */
 export function JourneyWidget({ d }: { d: JourneyData }) {
-  const routes = (d.routes?.length ? d.routes : [d.route ?? "oral"]) as Route[];
-  const [route, setRoute] = React.useState<Route>(d.route && routes.includes(d.route) ? d.route : routes[0]!);
+  const { routes, start } = journeyRoutes(d);
+  const [route, setRoute] = React.useState<JourneyRoute>(start);
   const [i, setI] = React.useState(0);
-  const v = journeyVariant(d, route);
-  const stagesList = v.def.steps;
-  const cur = stagesList[Math.min(i, stagesList.length - 1)]!;
+  const stops = journeyStops(d, route);
+  const at = Math.min(i, stops.length - 1);
+  const cur = stops[at]!;
+  const reach = reachOf(d.drug, route);
   return (
     <WidgetFrame label="A medicine's journey" title={d.title ?? `${d.drug} through the body`} caption={d.caption} testID="w-journey">
       {routes.length > 1 ? (
@@ -140,13 +99,14 @@ export function JourneyWidget({ d }: { d: JourneyData }) {
           options={routes.map((r) => ({ id: r, name: ROUTE_NAME[r] }))}
           value={route}
           onChange={(r) => {
-            setRoute(r as Route);
+            setRoute(r);
             setI(0);
           }}
         />
       ) : null}
-      <JourneyArt stops={stagesList.map((s) => s.id)} i={i} route={route} label={`${d.drug}: ${cur.name}`} />
-      <StepPicker steps={stagesList} i={Math.min(i, stagesList.length - 1)} onPick={setI} />
+      {reach !== null ? <Reach key={route} drug={d.drug} route={route} pct={reach} /> : null}
+      <JourneyArt stops={stops.map((s) => s.id)} i={at} route={route} label={`${d.drug}: ${cur.name}`} />
+      <StepPicker steps={stops} i={at} onPick={setI} />
       <StepText text={cur.text} k={`${route}-${cur.id}`} />
     </WidgetFrame>
   );
@@ -287,75 +247,8 @@ export function ReceptorWidget({ d }: { d: ReceptorData }) {
   );
 }
 
-/* ----------------------------------------------------------- conditioning */
-
-const CLASSICAL = [
-  { id: "before", name: "Before learning", on: ["food", "salivate"], flow: [["food", "salivate"]], text: "Food (an unconditioned stimulus) makes the dog salivate on its own. The bell means nothing yet: the dog just looks at it." },
-  { id: "pair1", name: "Pairing", on: ["bell", "food"], flow: [["bell", "food"]], text: "The bell rings, and right after it the food arrives. Bell, then food. Bell, then food. The brain starts to link them." },
-  { id: "pair2", name: "More pairings", on: ["bell", "food", "salivate"], flow: [["bell", "food"], ["food", "salivate"]], text: "After several pairings, salivation begins a little earlier each time, starting when the bell rings rather than when the food arrives." },
-  { id: "after", name: "After learning", on: ["bell", "salivate"], flow: [["bell", "salivate"]], text: "Now the bell alone brings salivation. The bell has become a conditioned stimulus, and the salivation to it is a conditioned response." },
-  { id: "extinction", name: "Extinction", on: ["bell"], flow: [], text: "Ring the bell many times with no food, and the response fades. It is not erased: it is held back by new learning, which is why it can return later (spontaneous recovery)." },
-];
-const OPERANT = [
-  { id: "explore", name: "Trying things", on: ["rat"], flow: [], text: "The rat moves around the box, sniffing and pressing things by accident. Nothing happens yet." },
-  { id: "press", name: "A lucky press", on: ["lever", "pellet"], flow: [["lever", "pellet"]], text: "It presses the lever and a food pellet drops. Something good followed the action." },
-  { id: "repeat", name: "Pressing more", on: ["rat", "lever", "pellet"], flow: [["rat", "lever"], ["lever", "pellet"], ["pellet", "rat"]], text: "Presses that are followed by food become more frequent. This is positive reinforcement: adding something pleasant strengthens the behaviour." },
-  { id: "schedule", name: "Not every time", on: ["lever"], flow: [["rat", "lever"]], text: "Food now arrives only after some presses, at unpredictable moments (a variable ratio). The rat presses faster and harder than before. This is the slot-machine pattern." },
-  { id: "extinct", name: "Food stops", on: ["rat", "lever"], flow: [["rat", "lever"]], text: "No more food. Pressing bursts briefly (an extinction burst), then slowly fades. Behaviour learned on an unpredictable schedule fades the slowest." },
-];
 type RawStep = { id: string; name: string; on: string[]; flow: string[][]; text: string };
 const steps = (s: RawStep[]) => s.map((x) => ({ ...x, flow: x.flow as [string, string][] }));
-
-export function ConditioningWidget({ d }: { d: ConditioningData }) {
-  const classical: SceneDef = { w: 320, h: 200, nodes: [n("bell", "Bell", 70, 50), n("food", "Food", 250, 50), n("salivate", "Salivation", 160, 160, { round: true, w: 130 })], links: [["bell", "food"], ["food", "salivate"], ["bell", "salivate"]], steps: steps(CLASSICAL) };
-  const operant: SceneDef = { w: 320, h: 200, nodes: [n("rat", "The rat", 70, 100, { round: true }), n("lever", "Lever press", 240, 46), n("pellet", "Food pellet", 240, 156)], links: [["rat", "lever"], ["lever", "pellet"], ["pellet", "rat"]], steps: steps(OPERANT) };
-  const variants: Variant[] = [
-    { id: "classical", name: "Classical (Pavlov)", def: classical },
-    { id: "operant", name: "Operant (Skinner)", def: operant },
-  ];
-  return <StepScene name="conditioning" label="Conditioning" title={d.title ?? (d.kind === "operant" ? "Learning from consequences" : "Learning by association")} caption={d.caption} variants={variants} start={d.kind} />;
-}
-
-/* ------------------------------------------------------------- memoryflow */
-
-export function MemoryFlowWidget({ d }: { d: MemoryFlowData }) {
-  const def: SceneDef = {
-    w: 320,
-    h: 190,
-    nodes: [n("sensory", "Sensory register", 56, 70, { w: 96 }), n("working", "Working memory", 160, 70, { w: 96 }), n("long", "Long-term memory", 264, 70, { w: 96 }), n("lost", "Fades away", 108, 160, { w: 92 })],
-    links: [["sensory", "working"], ["working", "long"], ["sensory", "lost"]],
-    steps: steps([
-      { id: "input", name: "Something happens", on: ["sensory"], flow: [], text: "A phone number is said aloud. Everything you sense enters the sensory register for a moment: a fraction of a second for sights, a few seconds for sounds." },
-      { id: "attend", name: "Attention", on: ["working"], flow: [["sensory", "working"]], text: "You attend to it, so it moves into short-term (working) memory. Anything you did not attend to simply fades from the sensory register." },
-      { id: "hold", name: "Holding it", on: ["working"], flow: [], text: "Working memory keeps about four chunks for around 15 to 30 seconds unless you keep repeating it. Say the number in your head and it stays; get distracted and it goes." },
-      { id: "encode", name: "Making it stick", on: ["long"], flow: [["working", "long"]], text: "Repeating alone is weak. Linking it to meaning (a date you know, a pattern) encodes it into long-term memory, which has no known limit." },
-      { id: "retrieve", name: "Recalling later", on: ["working", "long"], flow: [], text: "Tomorrow you bring it back from long-term memory into working memory to dial it. Each recall strengthens the trace, which is why testing yourself beats rereading." },
-    ]),
-  };
-  return <StepScene name="memoryflow" label="How memory works" title={d.title ?? "From noticing to remembering"} caption={d.caption} variants={[{ id: "m", name: "Memory", def }]} />;
-}
-
-/* ----------------------------------------------------------------- stress */
-
-const STRESS_NODES = [n("amygdala", "Amygdala", 70, 34), n("hypo", "Hypothalamus", 160, 90), n("symp", "Sympathetic nerves", 60, 150, { w: 100 }), n("adrenaline", "Adrenaline", 60, 220), n("pit", "Pituitary (ACTH)", 250, 150, { w: 100 }), n("cortisol", "Adrenal cortex: cortisol", 250, 220, { w: 110 }), n("hippo", "Hippocampus", 250, 34)];
-const STRESS_LINKS: [string, string][] = [["amygdala", "hypo"], ["hypo", "symp"], ["symp", "adrenaline"], ["hypo", "pit"], ["pit", "cortisol"], ["cortisol", "hippo"], ["hippo", "hypo"]];
-
-export function StressWidget({ d }: { d: StressData }) {
-  const def: SceneDef = {
-    w: 320,
-    h: 254,
-    nodes: STRESS_NODES,
-    links: STRESS_LINKS,
-    steps: steps([
-      { id: "threat", name: "A threat appears", on: ["amygdala"], flow: [], text: "You see a snake, or a difficult exam paper. The amygdala tags it as a threat within a fraction of a second, before you have consciously thought about it." },
-      { id: "fast", name: "The fast route", on: ["hypo", "symp", "adrenaline"], flow: [["amygdala", "hypo"], ["hypo", "symp"], ["symp", "adrenaline"]], text: "The amygdala signals the hypothalamus, which fires the sympathetic nervous system. The adrenal glands release adrenaline: heart races, breathing quickens, pupils widen, digestion pauses. All within seconds." },
-      { id: "slow", name: "The slow route", on: ["hypo", "pit", "cortisol"], flow: [["hypo", "pit"], ["pit", "cortisol"]], text: "The hypothalamus also releases CRH. This tells the pituitary to release ACTH into the blood, which tells the adrenal cortex to release cortisol. This takes minutes, and cortisol keeps energy high for longer." },
-      { id: "feedback", name: "Switching off", on: ["cortisol", "hippo", "hypo"], flow: [["cortisol", "hippo"], ["hippo", "hypo"]], text: "Cortisol feeds back to the hippocampus and hypothalamus, which lower CRH. The system brakes itself. The threat passes, and the parasympathetic system restores calm." },
-      { id: "chronic", name: "When it never switches off", on: ["cortisol", "hippo"], flow: [["pit", "cortisol"]], text: "Under lasting stress the brake wears out. Cortisol stays high, the hippocampus can shrink, sleep and immunity suffer, and the stage is set for depression and anxiety. This is the link between life stress and biology." },
-    ]),
-  };
-  return <StepScene name="stress" label="The stress response" title={d.title ?? "What stress does in the body"} caption={d.caption} variants={[{ id: "s", name: "Stress", def }]} />;
-}
 
 /* ---------------------------------------------------------------- hpaloop */
 
