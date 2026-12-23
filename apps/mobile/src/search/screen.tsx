@@ -89,9 +89,9 @@ export function fixedDocs(open: { practise: boolean; games: boolean; study: bool
   out.push(doc("calm", "s-selfcheck", "Self-checks", "/selfcheck", "Short questionnaires, scored on your phone", ["test", "questionnaire", "screening"]));
   for (const x of INSTRUMENTS) out.push(doc("calm", `t-${x.id}`, x.short, `/selfcheck/${x.id}`, `${x.name} · ${x.minutes} min`, [x.name, x.measures]));
   const screens: [string, string, string][] = [
-    ["s-progress", "Progress", "/progress"],
+    ["s-progress", "My progress", "/progress"],
     ["s-certs", "Certificates", "/certificates"],
-    ["s-journey", "My journey, level and badges", "/progress"],
+    ["s-journey", "My record", "/record"],
     ["s-assignments", "Assignments", "/assignments"],
     ["s-settings", "Settings", "/settings"],
     ["s-notifications", "Notifications", "/notifications"],

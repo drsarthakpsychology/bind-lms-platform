@@ -42,7 +42,7 @@ describe("scoreTopics", () => {
     expect(out.find((o) => o.id === "brain")!.practiceHref).toBe("/prep/smart");
     const stats = out.find((o) => o.id === "prep-statistics")!;
     expect(stats.title).toBe("Statistics");
-    expect(stats.practiceHref).toBe("/prep/practice/statistics");
+    expect(stats.practiceHref).toBe("/prep/statistics");
     expect(out.find((o) => o.id === "brain")!.p).toBeCloseTo(0.4);
   });
 

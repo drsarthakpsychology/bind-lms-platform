@@ -1,6 +1,7 @@
 
 import type { AppTarget, Me } from "@/api/contract";
 import { prefetchRoute, pushOnce } from "@/api/prefetch";
+import { CALM_TOOLS } from "@/calm/data";
 import { toast } from "@/ds/toast";
 import { openWebsite } from "@/ds/query";
 import { STUDY_MODULES, STUDY_NOTES } from "./study";
@@ -121,6 +122,8 @@ export function nativeFor(web: string | undefined): string | null {
     if (b === "calm") return c ? `/calm/${enc(c)}` : "/calm";
     return b ? `/selfcheck/${enc(b)}` : "/selfcheck";
   }
+  // The same ones inside the website's Me.
+  if (a === "me" && b === "care") return !c || c === "bubbles" ? "/calm" : CALM_TOOLS.some((t) => t.id === c) ? `/calm/${enc(c)}` : `/selfcheck/${enc(c)}`;
   if (a === "leaderboard") return "/game/leaderboard";
   if (a === "journey") return "/journey";
   // The website's own clinic pages (the app keeps them under /clinic).

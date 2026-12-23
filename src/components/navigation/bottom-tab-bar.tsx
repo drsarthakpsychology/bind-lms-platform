@@ -50,7 +50,7 @@ export const ADMIN_TABS: Tab[] = [
   { href: "/admin", label: "Home", icon: Home, exact: true },
   // Phone tabs follow the 2026-11 admin menu: Students, Activity, Messages, and More for the rest.
   { href: "/admin/students", label: "Students", icon: Users, match: ["/admin/access", "/admin/cohorts"] },
-  { href: "/admin/activity", label: "Activity", icon: Activity, match: ["/admin/pulse", "/admin/learning", "/admin/lab", "/admin/checkins"] },
+  { href: "/admin/activity", label: "Activity", icon: Activity, match: ["/admin/pulse", "/admin/learning", "/admin/lab"] },
   { href: "/admin/emails", label: "Messages", icon: Mail },
 ];
 

@@ -121,7 +121,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { href: "/admin/pulse", label: "Students who need help" },
       { href: "/admin/learning", label: "Learning insights" },
       { href: "/admin/lab", label: "Lab work" },
-      { href: "/admin/checkins", label: "Wellbeing (anonymous)" },
     ],
   },
   {
