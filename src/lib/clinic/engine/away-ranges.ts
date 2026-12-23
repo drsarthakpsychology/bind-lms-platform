@@ -362,10 +362,10 @@ export async function adminPatchRange(db: Db, actor: string, id: string, body: {
     const days = from === to ? fmtDay(from) : `${fmtDay(from)} to ${fmtDay(to)}`;
     const said =
       body.status === "approved"
-        ? { title: "Days off OPD approved", text: `Your days off OPD (${days}) are approved. You are on leave those days, with no penalty.` }
+        ? { title: "OPD leave approved", text: `Your OPD leave (${days}) is approved. You are on leave those days, with no penalty.` }
         : body.status === "declined"
-          ? { title: "Days off OPD not approved", text: `Your days off OPD (${days}) are not approved. Come on your OPD days as planned, or talk to the admin.` }
-          : { title: "Days off OPD waiting again", text: `The admin took back the decision on your days off OPD (${days}). It is waiting again.` };
+          ? { title: "OPD leave not approved", text: `Your OPD leave (${days}) is not approved. Come on your OPD days as planned, or talk to the admin.` }
+          : { title: "OPD leave waiting again", text: `The admin took back the decision on your OPD leave (${days}). It is waiting again.` };
     await notifyClinic({ userIds: [r.user_id], ...said, sentBy: actor, link: "/leave" });
   }
   return adminView(row);

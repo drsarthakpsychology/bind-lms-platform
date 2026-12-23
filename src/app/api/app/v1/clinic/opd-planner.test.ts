@@ -322,7 +322,7 @@ describe("days off OPD from the Leave screen (beyond the allowance)", () => {
     const ok = await send(adminRangePatch as Fn, `/clinic/admin/opd/away-ranges/${soon.data.range.id}`, T.admin, { cohortId: COHORT, status: "approved" }, "PATCH", { id: soon.data.range.id });
     expect(ok.status).toBe(200);
     // The student is told the decision.
-    expect((tables().notifications ?? []).filter((n) => n.user_id === STUDENT_ID).at(-1)).toMatchObject({ title: "Days off OPD approved" });
+    expect((tables().notifications ?? []).filter((n) => n.user_id === STUDENT_ID).at(-1)).toMatchObject({ title: "OPD leave approved" });
     expect((await get(leaveQueueGet as Fn, `/clinic/admin/leave?cohort=${COHORT}`, T.view)).data.daysOff).toEqual([]);
     const approved = await get(leaveQueueGet as Fn, `/clinic/admin/leave?cohort=${COHORT}&status=approved`, T.view);
     expect(approved.data.daysOff.map((r: { id: string }) => r.id).sort()).toEqual([soon.data.range.id, later.data.range.id].sort());

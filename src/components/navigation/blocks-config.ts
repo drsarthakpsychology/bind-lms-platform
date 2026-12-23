@@ -70,12 +70,12 @@ export function blocksMeGroups(access: StudentAccess): HubGroup[] {
 export const CLINIC_ROWS: (HubRow & { key: "days" | "cases" | "cant" | "team" | "attendance" })[] = [
   { key: "days", href: "/schedule", label: "Schedule", icon: "calendar" },
   { key: "cases", href: "/opd", label: "My cases", icon: "fileUp" },
-  { key: "cant", href: "/leave", label: "I can't come", icon: "calendarOff" },
+  { key: "cant", href: "/leave", label: "Leave", icon: "calendarOff" },
   { key: "team", href: "/team", label: "My team", icon: "users" },
   { key: "attendance", href: "/attendance", label: "My attendance", icon: "clipboardCheck" },
 ];
 
-/** Where "I can't come" and "My team" open, for Today's tiles too: one address each. */
+/** Where Leave and "My team" open, for Today's tiles too: one address each. */
 export const CANT_COME_HREF = "/leave";
 export const MY_TEAM_HREF = "/team";
 

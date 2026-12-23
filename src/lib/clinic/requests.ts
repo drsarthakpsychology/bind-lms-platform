@@ -50,7 +50,7 @@ function changeWhat(r: DayRequestRow): string {
 }
 
 function rangeWhat(r: Pick<RangeRow, "from_date" | "to_date">): string {
-  return r.from_date === r.to_date ? `Day off OPD, ${fmtDay(r.from_date)}` : `Days off OPD, ${fmtDay(r.from_date)} to ${fmtDay(r.to_date)}`;
+  return r.from_date === r.to_date ? `OPD leave, ${fmtDay(r.from_date)}` : `OPD leave, ${fmtDay(r.from_date)} to ${fmtDay(r.to_date)}`;
 }
 
 /** GET /clinic/admin/requests */

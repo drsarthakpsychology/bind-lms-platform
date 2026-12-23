@@ -342,7 +342,7 @@ function DaysOffRow({ r, editableFrom, busy, onTakeBack }: { r: W.ClinicOpdAwayR
     <View testID={`days-${r.id}`} style={{ paddingVertical: space[3], paddingHorizontal: space[4], gap: space[1] }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
         <T v="bodyStrong" style={{ flex: 1 }}>
-          Days off OPD
+          OPD leave
         </T>
         <LeavePill s={RANGE_PILL[r.status]} testID={`days-${r.id}-status`} />
       </View>
@@ -393,7 +393,7 @@ export function useDropIn(page: LeavePage | undefined): [ReadonlySet<string> | u
 }
 
 /**
- * Leave: how many are left drawn as a ring, I can't come (one calendar for
+ * Leave: how many are left drawn as a ring, Ask for leave (one calendar for
  * classes and OPD days, each uses one leave) or leave one session early, and my requests with where each one stands.
  * Asking opens a sheet; sending says so and the list updates. No companion:
  * leave decisions are never decorated.
@@ -470,7 +470,7 @@ export function LeaveScreen() {
                 </T>
               ) : (
                 <View style={{ gap: space[3] }} testID="leave-actions">
-                  <Button label="I can't come" onPress={() => setSheet("ask")} testID="leave-ask" />
+                  <Button label="Ask for leave" onPress={() => setSheet("ask")} testID="leave-ask" />
                   <Button kind="quiet" label="Leave early" onPress={() => setSheet("early")} testID="leave-early" />
                 </View>
               )}
@@ -510,7 +510,7 @@ export function LeaveScreen() {
                     )}
                   </StoneList>
                 ) : (
-                  <QuietEmpty sketch="tray" action={ended ? undefined : { label: "I can't come", onPress: () => setSheet("ask") }} title="No requests yet" body="What you ask for shows here, with the admin's answer." />
+                  <QuietEmpty sketch="tray" action={ended ? undefined : { label: "Ask for leave", onPress: () => setSheet("ask") }} title="No requests yet" body="What you ask for shows here, with the admin's answer." />
                 )}
               </View>
               {ended ? null : <AttendOnlinePart />}
