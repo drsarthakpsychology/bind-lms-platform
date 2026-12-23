@@ -478,13 +478,16 @@ export function Lives({ left, total }: { left: number; total: number }) {
   );
 }
 
+/** More bars than this are too thin to see, and a wrong number from a server must not freeze the phone. */
+const MAX_BARS = 60;
+
 /** Steps as a strip of short bars: done, current, still to come. */
 export function StepStrip({ at, total, marks }: { at: number; total: number; marks?: ("ok" | "miss" | null)[] }) {
   const c = useTheme();
   const on = useOnField();
   return (
     <View accessible accessibilityRole="progressbar" accessibilityLabel={`Step ${Math.min(at + 1, total)} of ${total}`} style={{ flexDirection: "row", gap: 4 }}>
-      {Array.from({ length: total }, (_, i) => {
+      {Array.from({ length: Math.min(total, MAX_BARS) }, (_, i) => {
         const m = marks?.[i];
         const bg = on ? (m === "ok" ? c.lime : m === "miss" ? c.missBg : i === at ? c.onField : c.fieldTint) : m === "ok" ? (c.dark ? c.primary : c.ink) : m === "miss" ? c.danger : i === at ? c.accent : c.fieldLine;
         return <View key={i} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: bg }} />;
