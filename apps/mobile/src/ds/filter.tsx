@@ -177,7 +177,7 @@ export function Filters({ groups, testID = "filter" }: { groups: FilterGroup[]; 
 export function FilterRow({ groups, testID = "filter", children }: { groups: FilterGroup[]; testID?: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: space[1] }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
+      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: space[2] }}>
         <View style={{ flex: 1, minWidth: 0 }}>{children}</View>
         <FilterButton groups={groups} testID={testID} />
       </View>
