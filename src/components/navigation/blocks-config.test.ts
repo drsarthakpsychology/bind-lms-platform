@@ -90,7 +90,7 @@ describe("Blocks, admin places", () => {
     ["/admin/credentials/issued", "/admin/students", "Certificates"],
     ["/admin/clinic/schedule", "/admin/clinic", "OPD"],
     ["/admin/clinic/session/9", "/admin/clinic", "Clinic"],
-    ["/admin/clinic/allowances", "/admin/clinic", "Requests"],
+    ["/admin/clinic/allowances", "/admin/clinic", "Leaves allowed"],
     ["/admin/clinic/online", "/admin/clinic", "Requests"],
     ["/admin/sim-review", "/admin/courses", "Submitted work"],
     ["/admin/psychopharm/editor/x", "/admin/courses", "Medicines"],

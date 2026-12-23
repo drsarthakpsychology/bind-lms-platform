@@ -85,8 +85,7 @@ export const MY_TEAM_HREF = "/team";
 
 /**
  * One tab of a place. `sub` pages sit in a second row under it. `inside` pages
- * are opened from the tab's own page (the OPD steps, the Leaves allowed
- * button), so they light the tab and are not a second row for the same thing.
+ * are opened from the tab's own page (the OPD steps), so they light the tab and are not a second row for the same thing.
  */
 export type PlaceTab = { href: string; sub?: string[]; inside?: string[]; /** Used now and then: under the three dots at the end of the row, so the row holds five at most. */ rare?: true };
 export type AdminPlace = { key: string; label: string; icon: string; tabs: PlaceTab[] };
@@ -116,7 +115,8 @@ export const ADMIN_PLACES: AdminPlace[] = [
       { href: "/admin/clinic" },
       { href: "/admin/clinic/timetable", rare: true },
       { href: "/admin/clinic/attendance" },
-      { href: "/admin/clinic/requests", inside: ["/admin/clinic/leave", "/admin/clinic/online", "/admin/clinic/allowances"] },
+      { href: "/admin/clinic/requests", inside: ["/admin/clinic/leave", "/admin/clinic/online"] },
+      { href: "/admin/clinic/allowances", rare: true },
       { href: "/admin/clinic/opd-board", inside: ["/admin/clinic/opd-board/papers", "/admin/clinic/opd", "/admin/clinic/schedule", "/admin/clinic/teams"] },
       { href: "/admin/clinic/trackers", rare: true },
     ],
