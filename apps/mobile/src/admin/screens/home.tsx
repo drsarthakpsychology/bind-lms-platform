@@ -154,8 +154,8 @@ export function WaitingTiles() {
 }
 
 /**
- * Admin Today, top to bottom: what waits for a yes (tiles), today's sessions
- * with Show code, everything else to do as a list, then who is on VIBHA. Each
+ * Admin Today, top to bottom (the website's order): OPD to approve or mark,
+ * today's sessions, what waits for a yes (tiles), everything else to do as a list, then who is on VIBHA. Each
  * thing is here once; this part is the list.
  */
 export function AdminHomeView({ data }: { data: AdminHome }) {
@@ -239,8 +239,8 @@ export function AdminHomeScreen() {
       right={canWrite ? <BarAction label="Send a message" icon={PenLine} onPress={() => openCompose()} testID="admin-compose" /> : <BarAction label={`Send a message. ${VIEW_ONLY_LINE}`} icon={Lock} onPress={() => pushOnce("/admin/messages")} testID="admin-compose-locked" />}
     >
       <ToMarkBlock />
-      <WaitingTiles />
       <AdminTodayBlock />
+      <WaitingTiles />
       <NeedHelpSlot>
         <NeedHelpBlock />
       </NeedHelpSlot>
