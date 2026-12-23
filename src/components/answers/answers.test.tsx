@@ -131,7 +131,7 @@ describe("short answer", () => {
 
   it("one line: the words found and not seen are shown, then the answer", () => {
     render(<ShortDesk {...short("line", ["Losing pleasure in things"], 2)} />);
-    fireEvent.change(box(), { target: { value: "No pleasure" } });
+    fireEvent.change(box(), { target: { value: "Less pleasure" } });
     click("Check my answer");
     expect(screen.getByText(/We saw: .*pleasure/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("checkbox"));

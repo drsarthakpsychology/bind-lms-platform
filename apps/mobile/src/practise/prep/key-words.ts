@@ -121,7 +121,7 @@ const ABOUT = new Set(
 
 /** Names for a part of an answer. A point made only of these ("Comparison table", "Balanced conclusion") is judged by a person, never searched for. */
 const PART_NAMES = new Set(
-  "table diagram conclusions evaluation evaluate critique criticism criticisms critical critically synthesis integration integrated balanced balance comparative model narrative entry insight angle research evidence lesson wider caveat caveats legacy application applications implication implications limit limits limitation limitations strength strengths weakness weaknesses reasoning reasons reason decision consequence consequences summary overview context principle principles component components type types feature features cause causes effect effects finding findings procedure formula mechanism mechanisms rule rules step steps theory theories analysis assumption assumptions difference differences practical clinical definitions examples explanation interpretation worked exam tip question questions students note correct role purpose significance both core criteria factors seven eight nine ten".split(" "),
+  "table diagram conclusions evaluation evaluate critique criticism criticisms critical critically synthesis integration integrated balanced balance comparative model narrative entry angle research evidence lesson wider caveat caveats legacy application applications implication implications limit limits limitation limitations strength strengths weakness weaknesses reasoning reasons reason decision consequence consequences summary overview context principle principles component components type types feature features cause causes effect effects finding findings procedure formula mechanism mechanisms rule rules step steps theory theories analysis assumption assumptions difference differences practical clinical definitions examples explanation interpretation worked exam tip question questions students note correct role purpose significance both core criteria factors seven eight nine ten".split(" "),
 );
 /** True when nothing in the point can be looked for in the text. */
 export function isJudged(point: string): boolean {
@@ -213,54 +213,92 @@ function slip(want: string, wrote: string): boolean {
   return edits(want, wrote, max) <= max;
 }
 
+/* ------------------------------------------------------ "not" and "no" */
+
+const NOT = /^(not|no|(is|are|was|were|do|does|did|has|have|had|can|could|would|should|wo)nt)$/;
+const ARTICLE = new Set(["a", "an", "the", "any"]);
+
+/** The words of a text, and which of them have "not" or "no" just before them in the same clause ("no mania", "not a psychosis"). */
+function read(text: string): { raw: string[]; stems: string[]; neg: boolean[] } {
+  const raw: string[] = [];
+  const neg: boolean[] = [];
+  for (const clause of text.split(/(?<=[.?!;:,])\s+|\n+/)) {
+    const w = wordsOf(clause);
+    w.forEach((x, i) => {
+      raw.push(x);
+      neg.push(i > 0 && (NOT.test(w[i - 1]) || (i > 1 && ARTICLE.has(w[i - 1]) && NOT.test(w[i - 2]))));
+    });
+  }
+  return { raw, stems: raw.map(stemOf), neg };
+}
+
 /* ------------------------------------------------------------ checking */
 
 /** One thing to look for: a word, or a phrase with its synonyms. */
-type Unit = { label: string; stems: string[]; id?: number };
+type Unit = { label: string; stems: string[]; id?: number; /** The point itself says "no" or "not" about it. */ neg?: boolean };
 
 const clean = (s: string) => capitals(s.replace(/[*`_]/g, ""));
 
 function unitsOf(point: string): Unit[] {
-  const raw = wordsOf(clean(point));
-  const stems = raw.map(stemOf);
+  const { raw, stems, neg } = read(clean(point));
   const all: (Unit & { about: boolean })[] = [];
   for (let i = 0; i < raw.length; ) {
     const p = phraseAt(stems, raw, i);
     const len = p ? p.words.length : 1;
     const words = raw.slice(i, i + len);
-    if (p || !SMALL.has(raw[i])) all.push({ label: words.join(" "), stems: stems.slice(i, i + len), ...(p ? { id: p.id } : {}), about: !p && ABOUT.has(raw[i]) });
+    if (p || !SMALL.has(raw[i])) all.push({ label: words.join(" "), stems: stems.slice(i, i + len), ...(p ? { id: p.id } : {}), ...(neg[i] ? { neg: true } : {}), about: !p && ABOUT.has(raw[i]) });
     i += len;
   }
   const real = all.filter((u) => !u.about);
   const seen = new Set<string>();
-  return (real.length ? real : all).flatMap(({ label, stems: s, id }) => {
+  return (real.length ? real : all).flatMap(({ label, stems: s, id, neg: no }) => {
     const k = id !== undefined ? `#${id}` : s.join(" ");
     if (seen.has(k)) return [];
     seen.add(k);
-    return [{ label, stems: s, ...(id !== undefined ? { id } : {}) }];
+    return [{ label, stems: s, ...(id !== undefined ? { id } : {}), ...(no ? { neg: true } : {}) }];
   });
 }
 
-/** Look for every key point in the answer. One result per point, in order. */
+/**
+ * Look for every key point in the answer. One result per point, in order.
+ * A word only written after "not" or "no" is neither found nor missing: we
+ * cannot tell what the student meant, so the student decides. (A point that
+ * says "no" itself, such as "No insight", takes the word either way.)
+ */
 export function checkPoints(points: readonly string[], answer: string): PointCheck[] {
-  const raw = wordsOf(clean(answer));
-  const stems = raw.map(stemOf);
-  const has = new Set<string>(stems);
-  for (const w of raw) if (NUMBERS[w]) has.add(NUMBERS[w]);
-  const ids = new Set<number>();
-  for (let i = 0; i < stems.length; i++) for (const p of BY_FIRST.get(stems[i]) ?? []) if (p.words.every((w, k) => stems[i + k] === w) && !(p.words.length === 1 && CAPS_ONLY.has(raw[i]))) ids.add(p.id);
+  const { raw, stems, neg } = read(clean(answer));
+  const seenIn = (use: (i: number) => boolean) => {
+    const has = new Set<string>();
+    const ids = new Set<number>();
+    stems.forEach((s, i) => {
+      if (!use(i)) return;
+      has.add(s);
+      if (NUMBERS[raw[i]]) has.add(NUMBERS[raw[i]]);
+      for (const p of BY_FIRST.get(s) ?? []) if (p.words.every((w, k) => stems[i + k] === w) && !(p.words.length === 1 && CAPS_ONLY.has(raw[i]))) ids.add(p.id);
+    });
+    return { has, ids };
+  };
+  const plain = seenIn((i) => !neg[i]);
+  const any = neg.includes(true) ? seenIn(() => true) : plain;
   const units = points.map(unitsOf);
   // A word the question itself uses is spelt as meant: never read it as a slip of another.
   const known = new Set(units.flatMap((u) => u.flatMap((x) => x.stems)));
-  const odd = [...has].filter((w) => !known.has(w) && w.length >= 5);
-  const word = (s: string, label: string): boolean => has.has(s) || (NUMBERS[label] !== undefined && has.has(NUMBERS[label])) || odd.some((o) => slip(s, o));
+  const oddIn = (has: Set<string>) => [...has].filter((w) => !known.has(w) && w.length >= 5);
+  const odd = { plain: oddIn(plain.has), any: any === plain ? [] : oddIn(any.has) };
+  const seen = (u: Unit, where: typeof plain, slips: string[]): boolean =>
+    (u.id !== undefined && where.ids.has(u.id)) ||
+    u.stems.every((s, k) => {
+      const w = u.label.split(" ")[k];
+      return SMALL.has(w) || where.has.has(s) || (NUMBERS[w] !== undefined && where.has.has(NUMBERS[w])) || slips.some((o) => slip(s, o));
+    });
   return units.map((list, i) => {
     if (isJudged(points[i])) return { state: "judge", found: [], missing: [] };
     const found: string[] = [];
     const missing: string[] = [];
     for (const u of list) {
-      const yes = (u.id !== undefined && ids.has(u.id)) || u.stems.every((s, k) => SMALL.has(u.label.split(" ")[k]) || word(s, u.label.split(" ")[k]));
-      (yes ? found : missing).push(u.label);
+      if (seen(u, plain, odd.plain)) found.push(u.label);
+      else if (any === plain || !seen(u, any, odd.any)) missing.push(u.label);
+      else if (u.neg) found.push(u.label);
     }
     const need = list.length <= 2 ? list.length : Math.ceil(list.length * 0.6);
     return { state: list.length && found.length >= need ? "seen" : found.length ? "partly" : "not-seen", found, missing };
@@ -288,10 +326,14 @@ export function markWords(text: string, found: readonly string[]): TextPart[] {
     }
   });
   const stems = raw.map(stemOf);
+  // The words that count: the same ones checkPoints counted.
+  const { neg } = read(clean(text));
+  const ownNo = new Set(units.filter((u) => u.neg).flatMap((u) => u.stems));
   // A slip is only looked for when the word itself is nowhere in the text.
   const long = [...want].filter((w) => w.length >= 5 && !stems.includes(w));
   const lit = new Set<number>();
   stems.forEach((s, i) => {
+    if (neg.length === raw.length && neg[i] && !ownNo.has(s)) return;
     if (!SMALL.has(raw[i]) && (want.has(s) || want.has(NUMBERS[raw[i]] ?? "") || long.some((w) => slip(w, s)))) lit.add(from[i]);
     for (const p of BY_FIRST.get(s) ?? []) if (ids.has(p.id) && p.words.every((w, k) => stems[i + k] === w) && !(p.words.length === 1 && CAPS_ONLY.has(raw[i]))) p.words.forEach((_, k) => lit.add(from[i + k]));
   });

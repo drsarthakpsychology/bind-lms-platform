@@ -91,6 +91,20 @@ describe("key words", () => {
     for (const p of ["Cognitive triad", "Three levels of cognition", "Treatment relevance", "Lithium", "Four stages of sleep"]) expect(checkPoints([p], "nothing")[0].state, p).toBe("not-seen");
   });
 
+  it('a word after "not" or "no" is not counted: the student decides', () => {
+    const c = (p: string, a: string) => checkPoints([p], a)[0];
+    expect(c("Mania", "There is no mania here.")).toEqual({ state: "not-seen", found: [], missing: [] });
+    expect(c("Psychosis", "It is not a psychosis.").state).toBe("not-seen");
+    expect(c("Psychosis", "It isn't psychosis.").state).toBe("not-seen");
+    // Said plainly somewhere, or in another clause: counted.
+    expect(c("Mania", "No mania now, but mania last year.").state).toBe("seen");
+    expect(c("Depression", "Is it mania? No. Depression fits better.").state).toBe("seen");
+    expect(c("Depression", "Not only depression but also anxiety.").state).toBe("seen");
+    // The point itself says no.
+    expect(c("No insight", "The patient has no insight.").state).toBe("seen");
+    expect(markWords("No mania, then mania.", ["mania"]).filter((p) => p.on)).toHaveLength(1);
+  });
+
   it("a trial, a trait and a triad are three different words", () => {
     expect(checkPoints(["Triad"], "Shown in one trial.")[0].state).toBe("not-seen");
     expect(checkPoints(["Trait"], "Shown in one trial.")[0].state).toBe("not-seen");
