@@ -258,9 +258,6 @@ async function TodayPage({ me }: { me: NonNullable<Awaited<ReturnType<typeof req
     <AdminTodayBlocks
       today={today}
       also={also.map((a) => ({ label: a.label, count: a.count, detail: a.detail, href: a.href }))}
-      students={o.students}
-      activeThisWeek={o.activeThisWeek}
-      onNow={o.onNow}
       dbPct={o.dbPct}
       actions={
         // Messaging and adding people are Super Admin only.

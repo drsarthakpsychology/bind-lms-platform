@@ -2089,6 +2089,9 @@ html[data-cvd="on"] .bg-destructive {
 .ds-tile-cell { min-width: 0; }
 .ds-tile-cell[data-size="2"] { grid-column: span 2; }
 /* A tile left alone takes the row. */
+@media (min-width: 1024px) {
+  .ds-tiles-dense { grid-auto-flow: row dense; }
+}
 .ds-tiles-fill > .ds-tile-cell:only-child { grid-column: 1 / -1; }
 /* On a phone the odd one out takes the row, so there is no hole. */
 @media (max-width: 1023px) {

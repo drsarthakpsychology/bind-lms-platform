@@ -66,7 +66,7 @@ export default async function Fixture({ searchParams }: { searchParams: Promise<
   if (admin) {
     path = { "admin-today": "/admin", "admin-empty": "/admin", "admin-students": "/admin/students", "admin-clinic": "/admin/clinic", "admin-teaching": "/admin/courses", "admin-messages": "/admin/emails", "admin-more": "/admin/more" }[s] ?? "/admin";
     const waiting = waitingRows([{ id: "c", name: "Cohort 2", requests: 7, papers: 4 }], { submissions: 17, doubts: 2, concerns: 0, replies: null, enquiries: 5, failedEmails: 1 }, true);
-    const t = { students: 62, activeThisWeek: 48, onNow: 5, dbPct: 74, actions: <button className={btn.quiet}>Message</button> };
+    const t = { needHelp: 4, dbPct: 74, actions: <button className={btn.quiet}>Message</button> };
     body = s === "admin-loading" ? body : s === "admin-today" ? <AdminTodayBlocks {...t} today={{ date: "2026-12-23", clinicFailed: false, waiting, sessions: [sess("1", "opd_morning", "morning", "OPD", "11:00", "14:00", 3, 1), sess("2", "opd_evening", "evening", "OPD", "17:00", "20:00", 2, 0, 1), sess("3", "class", null, "Class 9, interviewing", "10:00", "13:00", 48, 48)] }} also={[{ label: "Fix logins", count: 4, detail: "Link expired or never invited.", href: "/admin/students/logins" }]} />
       : s === "admin-empty" ? <AdminTodayBlocks {...t} dbPct={20} today={{ date: "2026-12-23", clinicFailed: false, waiting: [], sessions: [] }} also={[]} />
       : s === "admin-more" ? <AdminMoreScreen email="admin@example.com" viewOnly={false} blocks />

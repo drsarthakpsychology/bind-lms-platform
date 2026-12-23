@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronRight, Download, KeyRound, ListFilter, Loader2, Lock, MessageSquare, Search, Unlock, X } from "lucide-react";
 import { toast } from "sonner";
 import { ACCOUNT_LABEL, ACCOUNT_TONE, type AccountStatus } from "@/lib/people/account-status";
-import { FLAG_LABEL } from "@/lib/people/attention";
+import { FLAG_LABEL, hasDetailsToFix } from "@/lib/people/attention";
 import type { Presence } from "@/lib/people/presence";
 import { setAccountStatus } from "../students/actions";
 import { sendLoginLink } from "../cohorts/actions";
@@ -76,7 +76,9 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
   const [cohort, setCohort] = React.useState(initialCohort);
   const [account, setAccount] = React.useState<"" | AccountStatus>("");
   const [activity, setActivity] = React.useState<"" | Presence>("");
-  const [attention, setAttention] = React.useState(initialFilter === "attention");
+  const [attention, setAttention] = React.useState(initialFilter === "attention" || initialFilter === "details");
+  // Opened from the "Details to fix" number: only logins, emails, mobiles and details forms.
+  const detailsOnly = initialFilter === "details";
   const [sort, setSort] = React.useState<Sort>("name");
   const [open, setOpen] = React.useState<string | null>(null);
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
@@ -90,7 +92,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
       if (cohort === "none" ? r.cohorts.length > 0 : cohort && !r.cohorts.some((c) => c.id === cohort)) return false;
       if (account && r.account !== account) return false;
       if (activity && r.presence !== activity) return false;
-      if (attention && !r.flags.length) return false;
+      if (attention && !(detailsOnly ? hasDetailsToFix(r.flags) : r.flags.length)) return false;
       if (!needle) return true;
       return `${r.name} ${r.email} ${r.roll ?? ""} ${r.mobile ?? ""}`.toLowerCase().includes(needle);
     });
@@ -101,7 +103,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
       lectures: (a, b) => b.lecturesDone - a.lecturesDone,
     };
     return [...list].sort(by[sort]);
-  }, [rows, cohort, account, activity, attention, needle, sort]);
+  }, [rows, cohort, account, activity, attention, detailsOnly, needle, sort]);
 
   const pickedRows = rows.filter((r) => picked.has(r.id));
   const allShownPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));
@@ -207,7 +209,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
             onClick={() => setAttention((v) => !v)}
             className={cn(btn.quiet, "col-span-2 md:col-span-1", attention && "border-foreground bg-foreground text-background hover:bg-foreground hover:opacity-90")}
           >
-            Needs attention
+            {detailsOnly ? "Details to fix" : "Needs attention"}
           </button>
         </div>
       </div>

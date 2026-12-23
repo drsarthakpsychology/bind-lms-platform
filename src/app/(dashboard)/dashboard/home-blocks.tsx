@@ -1,9 +1,10 @@
-import type * as React from "react";
+import * as React from "react";
 import { Award, BookOpen, CalendarDays, CalendarX2, ClipboardCheck, Dumbbell, Megaphone, Play, ScanLine, Sparkles, Stethoscope, Users } from "lucide-react";
 
 import { CANT_COME_HREF, MY_TEAM_HREF } from "@/components/navigation/blocks-config";
 import { BlockMeter, PageFrame, Row, RowList, Section, Tile, TileBones, TileGrid, TileProgress, tileCols } from "@/components/ds";
 import { ENDED_STUDENT_LINE } from "@/lib/cohorts/ended";
+import { cn } from "@/lib/utils";
 import { HomeSaveLine } from "./home-save-line";
 import { Today, type HomeV2Props } from "./home-v2";
 import type { DateTile, OpdTile } from "./today-tiles";
@@ -80,6 +81,28 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
   const halves = [c?.opd && !opdOnTop, nextClass && !classOnTop, c?.cases, tasks, c?.form, c?.scan && !scanNow, c?.team, c, clinic === "failed", ended || lecturesOnly].filter(Boolean).length;
   const last = halves % 2 ? 2 : 1;
   const restCells = halves + (last - 1) + (updates ? 2 : 0);
+  // The first row is what is read at a glance (a date that stepped down, my cases, assignments); a message comes under it.
+  const more = React.Children.toArray([
+    opdOnTop ? null : opdTileNode,
+    classOnTop ? null : classTileNode,
+    c?.cases ? (
+      <Tile key="cases"
+        href={c.cases.papers ? "/opd?view=papers" : "/opd"}
+        label="My cases"
+        big={c.cases.big}
+        meta={c.cases.papers ? `${c.cases.papers} ${c.cases.papers === 1 ? "PDF" : "PDFs"} to upload` : c.logsDue ? `${c.logsDue} ${c.logsDue === 1 ? "visit needs" : "visits need"} a count` : c.cases.meta}
+      >
+        <BlockMeter done={c.cases.done} total={c.cases.required} />
+      </Tile>
+    ) : null,
+    tasks ? <Tile key="tasks" size={c || clinic === "failed" || ended || lecturesOnly ? 1 : last} href={tasks.href} icon={<ClipboardCheck />} label="Assignments" title={tasks.meta} /> : null,
+    c?.form ? <Tile key="form" tone="wash" href="/opd?view=availability" icon={<ClipboardCheck />} label="OPD form" title={c.form.title} meta={c.form.meta} /> : null,
+    c?.scan && !scanNow ? <Tile key="scan" href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null,
+    c?.team ? <Tile key="team" href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null,
+    c ? <Tile key="cant" size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} icon={<CalendarX2 />} title="I can't come" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null,
+    clinic === "failed" ? <Tile key="failed" size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Tap to try again" /> : null,
+    ended || lecturesOnly ? <Tile key="certs" size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null,
+  ]);
   return (
     <PageFrame area="home" className="gap-6 md:gap-8">
       <header className="flex min-w-0 flex-col gap-1">
@@ -114,29 +137,10 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
 
       {assignments}
 
-      {restCells ? <TileGrid label="More for today" className={tileCols(restCells)}>
+      {restCells ? <TileGrid label="More for today" className={cn("ds-tiles-dense", updates && halves === 3 ? "lg:grid-cols-2!" : tileCols(restCells))}>
+        {more.slice(0, 2)}
         {updates}
-        {opdOnTop ? null : opdTileNode}
-        {classOnTop ? null : classTileNode}
-        {c?.cases ? (
-          <Tile
-            href={c.cases.papers ? "/opd?view=papers" : "/opd"}
-            label="My cases"
-            big={c.cases.big}
-            meta={c.cases.papers ? `${c.cases.papers} ${c.cases.papers === 1 ? "PDF" : "PDFs"} to upload` : c.logsDue ? `${c.logsDue} ${c.logsDue === 1 ? "visit needs" : "visits need"} a count` : c.cases.meta}
-          >
-            <BlockMeter done={c.cases.done} total={c.cases.required} />
-          </Tile>
-        ) : null}
-
-        {tasks ? <Tile size={c || clinic === "failed" || ended || lecturesOnly ? 1 : last} href={tasks.href} icon={<ClipboardCheck />} label="Assignments" title={tasks.meta} /> : null}
-        {c?.form ? <Tile tone="wash" href="/opd?view=availability" icon={<ClipboardCheck />} label="OPD form" title={c.form.title} meta={c.form.meta} /> : null}
-        {c?.scan && !scanNow ? <Tile href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null}
-        {c?.team ? <Tile href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null}
-        {c ? <Tile size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} icon={<CalendarX2 />} title="I can't come" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null}
-        {clinic === "failed" ? <Tile size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Tap to try again" /> : null}
-
-        {ended || lecturesOnly ? <Tile size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null}
+        {more.slice(2)}
       </TileGrid> : null}
 
       <HomeSaveLine />

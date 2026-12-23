@@ -50,9 +50,6 @@ function SessionTile({ s, first, size }: { s: TodaySession; first: boolean; size
 export function AdminTodayBlocks({
   today,
   also,
-  students,
-  activeThisWeek,
-  onNow,
   dbPct,
   needHelp,
   actions,
@@ -60,11 +57,8 @@ export function AdminTodayBlocks({
   today: AdminToday;
   /** Slower jobs (logins to fix, quiet students, case counts owed). */
   also: HomeTodo[];
-  students: number;
-  activeThisWeek: number;
-  onNow: number;
   dbPct: number;
-  /** How many are on the Students who need help page, when the loader counts them. */
+  /** How many are on the Students who need help page, when the loader counts them (the join with agent/slipping-today). Never another number: this tile is read as that count. */
   needHelp?: number;
   /** Super Admin: message, add people. */
   actions?: React.ReactNode;
@@ -108,7 +102,7 @@ export function AdminTodayBlocks({
       </div>
 
       <TileGrid label="Your students" className="lg:grid-cols-2!">
-        <Tile tone="wash" size={2} art="help" href="/admin/pulse" title="Students who need help" big={needHelp ?? undefined} meta={students ? `${activeThisWeek} of ${students} were active this week, ${onNow} on now` : "Nobody has joined yet"} />
+        <Tile tone="wash" size={2} art="help" href="/admin/pulse" title="Students who need help" big={needHelp ?? undefined} meta="Quiet, behind, or missing work" />
       </TileGrid>
 
       {also.length ? (

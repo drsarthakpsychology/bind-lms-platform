@@ -18,6 +18,14 @@ export const FLAG_LABEL: Record<AttentionFlag, string> = {
   "no-details": "Details form not filled",
 };
 
+/**
+ * The flags about a student's login and details: the admin's own chores, fixed
+ * on the student's page. Who is quiet or behind is another question, answered
+ * by "Students who need help" (/admin/pulse), so those are never counted here.
+ */
+const DETAIL_FLAGS: ReadonlySet<AttentionFlag> = new Set(["login", "no-mobile", "email-failing", "no-details"]);
+export const hasDetailsToFix = (flags: readonly AttentionFlag[]): boolean => flags.some((f) => DETAIL_FLAGS.has(f));
+
 export type AttentionInput = {
   account: AccountStatus;
   needsAction: boolean;

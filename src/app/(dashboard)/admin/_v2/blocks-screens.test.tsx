@@ -57,17 +57,17 @@ describe("Blocks screens", () => {
   });
 
   it("Students: the numbers filter the list or open the logins, and go away at zero", () => {
-    const at = (p: object) => <BlocksProvider value><StudentNumbers attention={2} neverIn={1} filtered={false} {...p} /></BlocksProvider>;
+    const at = (p: object) => <BlocksProvider value><StudentNumbers details={2} neverIn={1} filtered={false} {...p} /></BlocksProvider>;
     const { rerender, container } = render(at({}));
-    expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/admin/students?filter=attention", "/admin/students/logins"]);
+    expect(screen.getAllByRole("link").map((l) => l.getAttribute("href"))).toEqual(["/admin/students?filter=details", "/admin/students/logins"]);
     rerender(at({ filtered: true }));
     expect(screen.getAllByRole("link")[0]).toHaveAttribute("href", "/admin/students");
-    rerender(at({ attention: 0, neverIn: 0 }));
+    rerender(at({ details: 0, neverIn: 0 }));
     expect(container).toBeEmptyDOMElement();
   });
 
   it("Today with no session: the first waiting job is the blue one; students who need help is one tap away", () => {
-    const { container } = render(<AdminTodayBlocks today={{ date: "2026-12-23", clinicFailed: false, sessions: [], waiting: [{ key: "r", label: "Requests", detail: "", href: "/admin/clinic/requests", icon: "calendarOff", count: 3 }] } as never} also={[]} students={62} activeThisWeek={48} onNow={5} dbPct={10} />);
+    const { container } = render(<AdminTodayBlocks today={{ date: "2026-12-23", clinicFailed: false, sessions: [], waiting: [{ key: "r", label: "Requests", detail: "", href: "/admin/clinic/requests", icon: "calendarOff", count: 3 }] } as never} also={[]} dbPct={10} />);
     expect(container.querySelector('[data-tone="blue"] a')).toHaveAttribute("href", "/admin/clinic/requests");
     expect(screen.getByRole("link", { name: /Students who need help/ })).toHaveAttribute("href", "/admin/pulse");
   });
