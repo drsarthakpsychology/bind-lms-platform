@@ -137,7 +137,7 @@ export function CohortsV2({ groups }: { groups: CohortLine[] }) {
               <td className={cn(table.td, table.num)}>{g.week}/{g.n}</td>
               <td className={cn(table.td, table.num)}>{g.time}</td>
               <td className={cn(table.td, table.num)}>
-                {g.behind ? <Link href={behindHref(g)} className={link}>{g.behind}</Link> : <span className="text-muted-foreground">0</span>}
+                {g.behind || <span className="text-muted-foreground">0</span>}
               </td>
               <td className={cn(table.td, table.num)}>{g.never || <span className="text-muted-foreground">0</span>}</td>
             </tr>

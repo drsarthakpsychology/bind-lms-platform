@@ -218,16 +218,6 @@ export function safeActivity(v: unknown): A.AdminActivity & { data: A.ActivityDa
   };
 }
 
-export function behindFrom(a: A.AdminActivity, cohort: string): X.BehindList {
-  const items = a.behind
-    .filter((r) => !cohort || r.cohorts.some((c) => c.id === cohort))
-    .map((r) => ({ id: r.id, name: r.name, cohortId: r.cohorts[0]?.id ?? null, cohortName: r.cohorts[0]?.name ?? null, done: r.lecturesDone, available: r.lecturesAvailable, lastSeen: r.lastSeen, account: r.account }));
-  const seen = new Map<string, string>();
-  for (const c of a.cohorts) seen.set(c.id, c.name);
-  for (const r of a.behind) for (const c of r.cohorts) seen.set(c.id, c.name);
-  return { items, cohorts: [...seen].map(([id, name]) => ({ id, name })) };
-}
-
 /* --------------------------------------------------------------- messages */
 
 export function safeMessages(v: unknown): A.AdminMessages {

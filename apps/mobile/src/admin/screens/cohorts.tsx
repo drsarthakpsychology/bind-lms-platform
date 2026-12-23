@@ -194,7 +194,7 @@ export function AdminCohortScreen() {
                 { value: String(d.people.length), label: "students" },
                 { value: String(d.activeWeek), label: "active this week" },
                 { value: `${d.pct}%`, label: "lectures finished" },
-                { value: String(d.behind), label: "behind", onPress: d.behind ? () => pushOnce(`/admin/activity?view=behind`) : undefined },
+                { value: String(d.behind), label: "behind" },
               ]}
             />
             {canWrite ? <CohortDone id={String(id)} name={d.name} completed={Boolean(d.completedAt) || d.status === "ended"} /> : null}
