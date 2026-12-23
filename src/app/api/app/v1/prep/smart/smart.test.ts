@@ -136,6 +136,13 @@ describe("answer protection", () => {
           expect(gradeItem(it, right as never)?.correct).toBe(true);
         }
   });
+  it("a sorting question says which group each line belongs to, and one wrong line is still a miss", () => {
+    const it = UNITS.flatMap((u) => u.lessons.flatMap((l) => l.items)).find((x) => x.kind === "sort")!;
+    const right = rightAnswer(it) as { kind: "sort"; placed: Record<string, 0 | 1> };
+    expect(gradeItem(it, right as never)?.groups).toEqual(right.placed);
+    const oneWrong = { ...right, placed: { ...right.placed, "0": right.placed["0"] === 0 ? 1 : 0 } };
+    expect(gradeItem(it, oneWrong as never)).toMatchObject({ correct: false, groups: right.placed });
+  });
   it("a wrong answer is wrong", () => {
     const it = lesson.items.find((x) => x.kind === "mcq" || x.kind === "tf")!;
     const wrong = it.kind === "tf" ? { kind: "tf", value: !it.answer } : { kind: "mcq", option: (secretOrder(it.id, "o", (it as { options: string[] }).options.length).indexOf((it as { answer: number }).answer) + 1) % (it as { options: string[] }).options.length };

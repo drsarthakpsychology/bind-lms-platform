@@ -26,7 +26,7 @@ export const KAPLAN_2: CaseActivity[] = [
     "items": [
       {
         "id": "k2-ied-differential",
-        "vignette": "Arjun, 31, a bank cashier in Pune, comes after his fiance threatened to call off the wedding. Four or five times a year, over something small (a slow auto driver, a misplaced file), he shouts, punches walls and once smashed his phone. Each outburst lasts under half an hour and he is ashamed afterwards, apologising for days. Between episodes colleagues describe him as gentle and helpful. He drinks two beers on some weekends, never before outbursts. No head injury, no fits, no mood swings lasting days, no unusual beliefs. Physical examination and routine bloods are normal.",
+        "vignette": "Arjun, 31, a bank cashier in Pune, comes after his fiance threatened to call off the wedding. Four or five times a year, over something small (a slow auto driver, a misplaced file), he shouts, punches doors until they crack and has smashed two phones. Each outburst lasts under half an hour and he is ashamed afterwards, apologising for days. Between episodes colleagues describe him as gentle and helpful. He drinks two beers on some weekends, never before outbursts. No head injury, no fits, no mood swings lasting days, no unusual beliefs. Physical examination and routine bloods are normal.",
         "question": "Which is the most likely diagnosis?",
         "options": [
           "Intermittent explosive disorder",
@@ -58,7 +58,7 @@ export const KAPLAN_2: CaseActivity[] = [
   {
     "id": "k2-impulse-vs-compulsion-sort",
     "title": "Impulse or compulsion? Sort the behaviours",
-    "hook": "Separate impulse-driven acts (sought for pleasure or relief) from compulsions (unwanted acts done to…",
+    "hook": "Is it an impulse or a compulsion?",
     "module": "ocd",
     "level": "Intermediate",
     "objective": "Separate impulse-driven acts (sought for pleasure or relief) from compulsions (unwanted acts done to neutralise distress), while accepting that the boundary is blurred.",
@@ -68,7 +68,7 @@ export const KAPLAN_2: CaseActivity[] = [
       "pages": "file 2 PDF pp. 158, 160, 166 (global 1758, 1760, 1766)"
     },
     "reviewFlags": [
-      "Gaming item deliberately ambiguous: UI should accept both bins and show the note"
+      "Gaming item replaced: it fitted both groups"
     ],
     "format": "sort",
     "categories": [
@@ -108,16 +108,16 @@ export const KAPLAN_2: CaseActivity[] = [
       },
       {
         "id": "s5",
-        "text": "A young man plays an online game all night; he enjoys it at first but now feels driven to continue despite losing his job.",
+        "text": "A young man sees a phone for sale while passing a shop, buys it on the spot for the rush and cannot say why an hour later.",
         "category": "mainly-impulsive",
-        "explain": "Begins as reward-seeking. Such behaviours sit on the border and are best treated like addictive disorders; accept either answer with this explanation."
+        "explain": "A sudden act for the thrill of it, with no fear it is meant to undo: impulsive."
       }
     ]
   },
   {
     "id": "k2-ed-five-questions",
     "title": "Night shift in casualty: the five questions",
-    "hook": "Use a structured emergency approach: safety first, medical vs psychiatric, psychosis, risk to self or…",
+    "hook": "Work through a night emergency in the right order.",
     "module": "interview-mse",
     "level": "Intermediate",
     "objective": "Use a structured emergency approach: safety first, medical vs psychiatric, psychosis, risk to self or others, capacity for self-care.",
@@ -135,7 +135,7 @@ export const KAPLAN_2: CaseActivity[] = [
     "nodes": [
       {
         "id": "n1",
-        "text": "Before you begin the interview, what do you do first?",
+        "text": "Night shift. Mr Shetty, 58, has diabetes. Since yesterday he says people are hiding in the ceiling. He is sweating, frightened and unsure of the day. The police brought him. Before you begin the interview, what do you do first?",
         "choices": [
           {
             "text": "Check the room: exit route clear, no sharp objects, a staff member nearby, and approach him calmly and without threat.",
@@ -293,36 +293,75 @@ export const KAPLAN_2: CaseActivity[] = [
     },
     "reviewFlags": [
       "End-of-life theme: content warning",
-      "Check that pairing order matches the book table before publishing"
+      "Check the two groups against the book table"
     ],
-    "format": "matching",
-    "pairs": [
+    "format": "sort",
+    "categories": [
+      {
+        "id": "body",
+        "label": "Body signs illness can cause"
+      },
+      {
+        "id": "counts",
+        "label": "Signs that still count"
+      }
+    ],
+    "items": [
       {
         "id": "p1",
-        "left": "Change in appetite or weight",
-        "right": "Looking depressed, tearful"
+        "text": "Change in appetite or weight",
+        "category": "body",
+        "explain": "Physical illness can cause this by itself, so it should not count towards depression here."
+      },
+      {
+        "id": "p1b",
+        "text": "Looking depressed, tearful",
+        "category": "counts",
+        "explain": "Physical illness does not usually cause this, so it is counted in place of a body sign."
       },
       {
         "id": "p2",
-        "left": "Poor sleep",
-        "right": "Withdrawing from people, speaking less"
+        "text": "Poor sleep",
+        "category": "body",
+        "explain": "Physical illness can cause this by itself, so it should not count towards depression here."
+      },
+      {
+        "id": "p2b",
+        "text": "Withdrawing from people, speaking less",
+        "category": "counts",
+        "explain": "Physical illness does not usually cause this, so it is counted in place of a body sign."
       },
       {
         "id": "p3",
-        "left": "Fatigue, low energy",
-        "right": "Brooding, self-pity, pessimism"
+        "text": "Fatigue, low energy",
+        "category": "body",
+        "explain": "Physical illness can cause this by itself, so it should not count towards depression here."
+      },
+      {
+        "id": "p3b",
+        "text": "Brooding, self-pity, pessimism",
+        "category": "counts",
+        "explain": "Physical illness does not usually cause this, so it is counted in place of a body sign."
       },
       {
         "id": "p4",
-        "left": "Poor concentration, indecision",
-        "right": "Not brightening when good things happen (lack of reactivity)"
+        "text": "Poor concentration, indecision",
+        "category": "body",
+        "explain": "Physical illness can cause this by itself, so it should not count towards depression here."
+      },
+      {
+        "id": "p4b",
+        "text": "Not brightening when good things happen (lack of reactivity)",
+        "category": "counts",
+        "explain": "Physical illness does not usually cause this, so it is counted in place of a body sign."
       }
-    ]
+    ],
+    "debrief": "In someone who is physically ill, body signs can mislead. Count the signs of mood and thought instead."
   },
   {
     "id": "k2-bad-news-skill",
     "title": "Breaking bad news: the first two minutes",
-    "hook": "Choose responses that prepare, check what the person wants to know, use plain language and promise continued…",
+    "hook": "Choose kind, clear words for bad news.",
     "module": "interview-mse",
     "level": "Intermediate",
     "objective": "Choose responses that prepare, check what the person wants to know, use plain language and promise continued care.",
@@ -369,7 +408,7 @@ export const KAPLAN_2: CaseActivity[] = [
   {
     "id": "k2-euthanasia-dilemma",
     "title": "'Help me end this': a request for hastened death",
-    "hook": "Respond to a request for hastened death by assessing for treatable depression and unmet suffering,…",
+    "hook": "A patient asks to die. How do you answer?",
     "module": "ethics-law",
     "level": "Advanced",
     "objective": "Respond to a request for hastened death by assessing for treatable depression and unmet suffering, respecting autonomy within the law.",
@@ -416,7 +455,7 @@ export const KAPLAN_2: CaseActivity[] = [
   {
     "id": "k2-duty-to-protect",
     "title": "A threat in the counselling room",
-    "hook": "Decide when confidentiality must give way to protecting an identifiable person, and what proportionate…",
+    "hook": "Decide when safety comes before privacy.",
     "module": "ethics-law",
     "level": "Intermediate",
     "objective": "Decide when confidentiality must give way to protecting an identifiable person, and what proportionate action looks like.",
@@ -636,7 +675,7 @@ export const KAPLAN_2: CaseActivity[] = [
   {
     "id": "k2-mbt-skill",
     "title": "Staying curious: a mentalizing response",
-    "hook": "Choose a response that invites the client to think about her own and others' states of mind instead of…",
+    "hook": "Help a client think about what each person is feeling.",
     "module": "personality",
     "level": "Advanced",
     "objective": "Choose a response that invites the client to think about her own and others' states of mind instead of interpreting, arguing or reassuring.",
@@ -701,7 +740,7 @@ export const KAPLAN_2: CaseActivity[] = [
     "nodes": [
       {
         "id": "n1",
-        "text": "During testing she often says 'I don't know' without trying, but when given cues she recalls most words. Her speech and naming are normal. What does this pattern suggest?",
+        "text": "Saroja, 72, is brought by her son Mohan, who says she forgets everything. She has been low and eating little since her husband died last year. During testing she often says 'I don't know' without trying, but when given cues she recalls most words. Her speech and naming are normal. What does this pattern suggest?",
         "choices": [
           {
             "text": "Cognitive difficulty linked to depression is likely; assess mood fully.",

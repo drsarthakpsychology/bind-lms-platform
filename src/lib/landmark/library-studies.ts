@@ -609,7 +609,7 @@ export const LANDMARK_STUDIES: LandmarkCase[] = [
     understandNow: "When people have invested heavily in a belief, disconfirmation can increase commitment as they reduce dissonance. This helps explain persistence of beliefs in cults, conspiracy theories and some delusion-like convictions, and why simply arguing facts rarely changes them.",
     ethicsFailure: "Researchers joined the group under false pretences and may have strengthened members' beliefs by their presence.",
     quiz: [
-      { question: "What did many members do after the prophecy failed?", options: ["Abandoned the belief at once", "Became more committed and sought new followers", "Sued the leader", "Moved abroad"], correct: 1, rationale: "Many increased their commitment and proselytised. They did not all abandon it, sue or emigrate." },
+      { question: "What did the authors report many members did after the prophecy failed?", options: ["Abandoned the belief at once", "Became more committed and sought new followers", "Sued the leader", "Moved abroad"], correct: 1, rationale: "Many increased their commitment and proselytised. They did not all abandon it, sue or emigrate." },
       { question: "What theory explains this?", options: ["Classical conditioning", "Attachment theory", "Cognitive dissonance", "Psychosexual stages"], correct: 2, rationale: "Dissonance reduction explains holding on to a failed belief. The others do not apply." },
     ],
     tags: { topic: "beliefs", difficulty: 3, objective: "Explain belief persistence after disconfirmation", exams: ["ugc-net", "ma-semester"], module: "social" },

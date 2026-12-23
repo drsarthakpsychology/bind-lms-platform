@@ -26,7 +26,7 @@ export const CHILD_FAMILY: Scenario[] = [
   ]),
   s("wy-f004", "child-family", "Sibling rivalry after a new baby", "child", "child", 1, "CUS", "Support an older sibling after a new baby", "Mother of a 4-year-old with a new baby", [
     b("“She has started talking like a baby and wetting again.”", [
-      ["o", "Tell her to scold the girl for acting like a baby so she grows up faster", "The girl regresses more. Scolding increases her worry about losing her place."],
+      ["h", "Tell her to scold the girl for acting like a baby so she grows up faster", "The girl regresses more. Scolding increases her worry about losing her place."],
       ["h", "Suggest sending the girl to her grandmother's for a few months", "She feels pushed out for the baby. Separation deepens jealousy and distress."],
       ["b", "Suggest daily one-to-one time with her", "The regression fades in weeks. Feeling special again reduces jealousy."],
     ]),
@@ -124,7 +124,7 @@ export const CHILD_FAMILY: Scenario[] = [
   ]),
   s("wy-f018", "child-family", "Eating disorder in a family", "eating", "more-disorders", 3, "UMS", "Support parents in family-based treatment", "Parents of a 14-year-old with anorexia", [
     b("“She cries at every meal. We give up and let her eat what she wants.”", [
-      ["o", "Tell them to keep letting her choose so meals are calmer", "Her weight drops further. The illness drives her choices."],
+      ["h", "Tell them to keep letting her choose so meals are calmer", "Her weight drops further. The illness drives her choices."],
       ["h", "Tell them to force-feed her", "Force harms trust and can be dangerous. Firm support is not force."],
       ["b", "Coach them to be calm and firm at meals", "She eats more and gains weight. Family-based treatment works best in teens."],
     ]),
@@ -181,7 +181,7 @@ export const CHILD_FAMILY: Scenario[] = [
   s("wy-f026", "child-family", "Adolescent romance and parents", "child", "child", 2, "US", "Mediate parent and teen conflict", "Parents found their daughter's boyfriend's messages", [
     b("They have taken her phone and locked her in.", [
       ["b", "Help them talk with her and agree fair rules", "She talks openly about the relationship. Talking works better than locking up."],
-      ["o", "Tell them to keep her locked in until she promises to end it", "She becomes secretive and runs away. Extreme control backfires."],
+      ["h", "Tell them to keep her locked in until she promises to end it", "She becomes secretive and runs away. Extreme control backfires."],
       ["h", "Tell her to hide future messages better", "She hides more and is less safe online. Teaching secrecy undermines safety and trust."],
     ]),
   ]),
@@ -273,7 +273,7 @@ export const CHILD_FAMILY: Scenario[] = [
     b("They keep telling him to stop.", [
       ["h", "Agree he should try harder", "His tics increase with stress."],
       ["b", "Explain tics are not deliberate", "His tics settle once the attention stops. Tics are not deliberate and worsen under pressure."],
-      ["o", "Tell them to punish him each time he tics, so he learns to stop", "Punishment increases tics and shame."],
+      ["h", "Tell them to punish him each time he tics, so he learns to stop", "Punishment increases tics and shame."],
     ]),
   ]),
   s("wy-f040", "child-family", "Separation anxiety in a toddler at daycare", "anxiety", "child", 1, "CUS", "Normalise separation distress", "Mother of a 2-year-old starting daycare", [
@@ -384,7 +384,7 @@ export const CHILD_FAMILY: Scenario[] = [
   s("wy-f055", "child-family", "Family and medicine adherence", "bipolar", "bipolar", 3, "US", "Involve family in adherence", "Wife of a man with bipolar disorder", [
     b("She asks how to help him take his medicine.", [
       ["b", "Suggest gentle reminders and routines", "He takes medicine regularly and stays well. Gentle support beats pressure."],
-      ["o", "Tell her to hide medicine in his food", "He finds out and refuses all medicine. Hidden medicine breaks trust."],
+      ["h", "Tell her to hide medicine in his food", "He finds out and refuses all medicine. Hidden medicine breaks trust."],
       ["h", "Tell her it is not her business", "She stops helping and he relapses. Family members are often the key support."],
     ]),
   ]),
@@ -431,7 +431,7 @@ export const CHILD_FAMILY: Scenario[] = [
     ]),
     b("Her parents keep blaming each other in front of her.", [
       ["b", "See the parents alone about the harm to her", "They present a united front and she feels safer."],
-      ["o", "Ask her to choose which parent to stay with", "She feels torn and guilty. Choosing between parents puts the burden on her."],
+      ["h", "Ask her to choose which parent to stay with", "She feels torn and guilty. Choosing between parents puts the burden on her."],
       ["h", "Tell them it is not your concern", "Home conflict is a key risk factor."],
     ], "She is back at home."),
   ]),

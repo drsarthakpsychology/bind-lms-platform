@@ -117,7 +117,7 @@ export const BOARDS_CASES: SortBoard[] = [
       { dx: "malingering", threshold: null, items: [
         it("A man claims blindness after a minor accident while his compensation claim is pending", "Faking symptoms for an outside reward such as money is malingering, not a mental disorder. Look for an outside reward such as money, a certificate or avoiding court."),
         it("An undertrial reports voices only when court dates near, none on the ward", "Symptoms tied to avoiding a legal outcome suggest malingering. Look for an outside reward such as money, a certificate or avoiding court."),
-        it("A worker shows a limp at the clinic but plays cricket on video the same day", "Symptoms that vanish when unobserved, with a reward in view, fit malingering. Look for an outside reward such as money, a certificate or avoiding court."),
+        it("A worker on paid injury leave limps at the clinic but plays cricket the same day", "Symptoms that vanish when unobserved, with a reward in view, fit malingering. Look for an outside reward such as money, a certificate or avoiding court."),
         it("A man wants a certificate of unfitness to avoid a transfer and gives inconsistent stories", "An outside goal with inconsistent symptoms suggests malingering. Look for an outside reward such as money, a certificate or avoiding court."),
       ] },
     ],
@@ -260,7 +260,7 @@ export const BOARDS_CASES: SortBoard[] = [
         it("Radha: years of abuse as a child; flashbacks, feels worthless, cannot trust anyone", "PTSD symptoms plus lasting problems with self-worth, emotion and relationships after prolonged trauma fit complex PTSD. Look for prolonged trauma plus lasting problems with self-worth, emotion and relationships."),
         it("Salim: trafficked for years; now numb, explosive anger and deep shame", "Prolonged, inescapable trauma with emotional and self-image problems suggests complex PTSD. Look for prolonged trauma plus lasting problems with self-worth, emotion and relationships."),
         it("Leela: long domestic violence; nightmares and 'I am broken'", "Repeated trauma with a damaged sense of self fits complex PTSD. Look for prolonged trauma plus lasting problems with self-worth, emotion and relationships."),
-        it("Manoj: years in a violent hostel as a child; cannot keep relationships", "Prolonged trauma with relational problems points to complex PTSD. Look for prolonged trauma plus lasting problems with self-worth, emotion and relationships."),
+        it("Manoj: years in a violent hostel as a child; nightmares, deep shame, cannot keep relationships", "Prolonged trauma with relational problems points to complex PTSD. Look for prolonged trauma plus lasting problems with self-worth, emotion and relationships."),
       ] },
       { dx: "prolonged-grief", threshold: null, items: [
         it("Kavitha: 18 months after her sister's death, daily longing, sets two plates", "Intense longing beyond a year, beyond cultural norms, fits prolonged grief disorder. Look for a death more than a year ago and longing beyond cultural norms."),

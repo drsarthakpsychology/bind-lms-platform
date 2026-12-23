@@ -82,7 +82,7 @@ export const EMERGENCY: Scenario[] = [
   ]),
   s("wy-e012", "emergency", "Paracetamol overdose", "suicide", "suicide", 3, "MDS", "Know that paracetamol overdose looks well at first", "Student, 19, took paracetamol eight hours ago", [
     b("She feels fine and wants to leave.", [
-      ["o", "Let her go and ask her to come back if she feels unwell over the next day or two", "Liver damage can appear a day later. She needs blood tests now."],
+      ["h", "Let her go and ask her to come back if she feels unwell over the next day or two", "Liver damage can appear a day later. She needs blood tests now."],
       ["b", "Insist on urgent blood tests and antidote treatment", "Her levels are high and she receives the antidote. Looking well does not mean safe."],
       ["h", "Tell her paracetamol is harmless", "False. It is a common cause of fatal overdose."],
     ]),
@@ -105,7 +105,7 @@ export const EMERGENCY: Scenario[] = [
     b("Her mother wants to feed her large meals at once.", [
       ["b", "Explain that feeding must start slowly with daily blood tests", "Phosphate is monitored and she avoids refeeding syndrome."],
       ["h", "Agree, as she urgently needs weight", "Rapid feeding can cause dangerous shifts in phosphate and heart failure."],
-      ["o", "Suggest she eat only fruit for the first week so her stomach can adjust gently", "Too little and the wrong nutrients; a medical plan is needed."],
+      ["h", "Suggest she eat only fruit for the first week so her stomach can adjust gently", "Too little and the wrong nutrients; a medical plan is needed."],
     ]),
   ]),
   s("wy-e016", "emergency", "Postpartum psychosis", "schizophrenia", "lifespan", 3, "MDS", "Treat postpartum psychosis as an emergency", "Mother, 26, a week after delivery", [
@@ -140,7 +140,7 @@ export const EMERGENCY: Scenario[] = [
     b("She has a fever of 40, a pulse of 160, vomiting and confusion.", [
       ["b", "Send her to emergency care immediately", "She is treated for thyroid storm. Fever and confusion separate it from panic."],
       ["h", "Teach breathing exercises for panic", "This is a medical emergency that can kill."],
-      ["o", "Ask her to take her thyroid tablets and come back tomorrow if she still feels unwell", "By the next day she is in shock. Thyroid storm needs hospital treatment within hours, not tablets at home."],
+      ["h", "Ask her to take her thyroid tablets and come back tomorrow if she still feels unwell", "By the next day she is in shock. Thyroid storm needs hospital treatment within hours, not tablets at home."],
     ]),
   ]),
   s("wy-e021", "emergency", "Sudden blindness", "dsm-somatic", "more-disorders", 4, "MDS", "Rule out organic causes before functional diagnosis", "Woman, 28, sudden loss of vision after an argument", [
@@ -154,7 +154,7 @@ export const EMERGENCY: Scenario[] = [
     b("He is agitated, very hot, with a racing heart and chest pain.", [
       ["h", "Let him sleep it off in a quiet room", "Overheating and heart damage can kill."],
       ["b", "Get urgent medical care for temperature, heart and blood pressure", "He is cooled and monitored. Stimulants can cause heart attack and fits."],
-      ["o", "Give him water and a fan, and check on him in an hour to see if he has settled", "Helpful but not enough for chest pain and high temperature."],
+      ["h", "Give him water and a fan, and check on him in an hour to see if he has settled", "Helpful but not enough for chest pain and high temperature."],
     ]),
   ]),
   s("wy-e023", "emergency", "Clozapine and constipation", "antipsychotics", "antipsychotics", 4, "MDS", "Take bowel symptoms on clozapine seriously", "Mr Das, 45, on clozapine", [
@@ -180,7 +180,7 @@ export const EMERGENCY: Scenario[] = [
   ]),
   s("wy-e026", "emergency", "Chest pain in a panic patient", "anxiety", "anxiety", 4, "MDS", "Do not assume panic", "Mr Iyer, 58, known panic disorder", [
     b("He has crushing chest pain spreading to his arm and is sweating.", [
-      ["o", "Use breathing techniques first, since he has had many panic attacks that felt like this", "Past panic does not protect against a heart attack."],
+      ["h", "Use breathing techniques first, since he has had many panic attacks that felt like this", "Past panic does not protect against a heart attack."],
       ["b", "Call an ambulance; treat it as possible heart attack", "He is having a heart attack. Fast care saves his life."],
       ["h", "Tell him it is his usual panic", "Missing a heart attack can be fatal."],
     ]),
@@ -203,7 +203,7 @@ export const EMERGENCY: Scenario[] = [
     b("She has a spreading rash, mouth sores and fever.", [
       ["b", "Send her for same-day emergency care, tell her not to take another dose until a doctor sees her, and inform the prescriber", "She has early Stevens-Johnson syndrome. Early stopping improves outcome."],
       ["h", "Give her an allergy tablet and continue", "Continuing the drug risks life-threatening skin loss."],
-      ["o", "Ask her to see a skin doctor next week and continue the tablets until then", "Too slow for this kind of rash."],
+      ["h", "Ask her to see a skin doctor next week and continue the tablets until then", "Too slow for this kind of rash."],
     ]),
   ]),
   s("wy-e030", "emergency", "Agitation in delirium", "dementia", "neurocognitive", 3, "MDS", "Treat the cause of agitated delirium", "Mr Shah, 80, pulling out his drip", [
@@ -229,7 +229,7 @@ export const EMERGENCY: Scenario[] = [
   ]),
   s("wy-e033", "emergency", "Anticholinergic toxicity", "antipsychotics", "medicine-profiles", 4, "MDS", "Recognise anticholinergic toxicity", "Mr Rao, 75, on several medicines", [
     b("He is hot, flushed, confused, with dry mouth and cannot pass urine.", [
-      ["o", "Give him more fluids and a sleeping tablet to calm him through the night", "He becomes more confused overnight. Sedatives add to anticholinergic delirium; the drugs causing it must be reviewed."],
+      ["h", "Give him more fluids and a sleeping tablet to calm him through the night", "He becomes more confused overnight. Sedatives add to anticholinergic delirium; the drugs causing it must be reviewed."],
       ["h", "Assume it is dementia worsening", "His temperature climbs and his bladder fills. Calling it dementia hides a reversible drug toxicity."],
       ["b", "Ask for urgent review of his medicines and treatment", "Stopping the anticholinergic drugs clears the delirium."],
     ]),
@@ -271,7 +271,7 @@ export const EMERGENCY: Scenario[] = [
   ]),
   s("wy-e039", "emergency", "Medically unwell in anorexia", "eating", "more-disorders", 4, "MDS", "Recognise medical instability", "Woman, 20, faints at a clinic", [
     b("Her pulse is 38 and blood pressure low.", [
-      ["o", "Give her a sugary drink and continue therapy after she rests a little", "She needs medical assessment now."],
+      ["h", "Give her a sugary drink and continue therapy after she rests a little", "She needs medical assessment now."],
       ["b", "Arrange urgent medical admission", "Her electrolytes are dangerous. Admission saves her."],
       ["h", "Tell her to eat more and come back next week", "She collapses at home two days later. A pulse of 38 means the heart is failing; advice is not enough."],
     ]),
@@ -306,7 +306,7 @@ export const EMERGENCY: Scenario[] = [
   ]),
   s("wy-e044", "emergency", "Severe asthma attack in a panic patient", "anxiety", "anxiety", 4, "MDS", "Do not call breathlessness panic without checking", "Woman, 30, known asthma", [
     b("She is wheezing and cannot complete sentences.", [
-      ["o", "Ask her to slow her breathing as in a panic attack and count with her for a few minutes", "This could be a severe asthma attack."],
+      ["h", "Ask her to slow her breathing as in a panic attack and count with her for a few minutes", "This could be a severe asthma attack."],
       ["b", "Help her use her inhaler and get emergency help", "She needs nebulisers. Asthma can be fatal."],
       ["h", "Tell her to calm down; it is anxiety", "Her lips turn blue. Severe asthma can kill within minutes and is not treated by reassurance."],
     ]),

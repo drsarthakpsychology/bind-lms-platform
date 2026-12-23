@@ -104,7 +104,7 @@ export const CASES_E: CaseFile[] = [
       { id: "int", kind: "interview", title: "Interview: what happens in meetings", from: "Psychology intern", key: true, lines: [
         "Face goes hot and red, voice shakes, mind goes blank. Sure everyone thinks she is stupid.",
         "Rehearses sentences for hours; avoids the canteen and phone calls; eats lunch at her desk.",
-        "Fine with her family and one close friend. Wants more friends.",
+        "Fine with her family. Has close friends and feels equal to other people when nobody is judging her. Wants more friends.",
         "Has felt this way since school, when she was laughed at for her accent in Class 6.",
       ] },
       { id: "work", kind: "work", title: "Manager's appraisal", from: "Shared by Farzana", key: true, lines: [
@@ -220,9 +220,10 @@ export const CASES_E: CaseFile[] = [
       { id: "c2", doc: "lab", ok: true, text: "Low potassium with raised bicarbonate", why: "The blood picture of repeated vomiting." },
       { id: "c3", doc: "nurse", ok: true, text: "Calluses on the back of the hand and swollen cheeks", why: "Physical signs of self-induced vomiting." },
       { id: "c4", doc: "int", ok: true, text: "Her worth depends on how her stomach looks", why: "Self-evaluation driven by shape and weight." },
-      { id: "c5", doc: "nurse", ok: false, text: "BMI 22.4", why: "Rules out anorexia, but a normal weight is not evidence of bulimia on its own." },
+      { id: "c5", doc: "nurse", ok: true, text: "BMI 22.4", why: "Rules out anorexia, a look-alike on the list." },
       { id: "c6", doc: "lab", ok: false, text: "Thyroid normal", why: "This does not point to one diagnosis over another." },
       { id: "c7", doc: "scale", ok: false, text: "Moderate restriction items", why: "Restriction is common between binges; it does not decide." },
+      { id: "c9", doc: "fam", ok: false, text: "Food disappears from the hostel kitchen", why: "Hearsay that could be anyone; her own account and the signs carry the case." },
     ],
     chain: [
       { doc: "Interview", finding: "Binges with loss of control, vomiting, laxatives, shape-driven worth", meaning: "Core bulimia nervosa." },

@@ -189,7 +189,7 @@ export const PART_2: ClinicPrompt[] = [
     "A 35-year-old man facing a court case says he hears voices and remembers nothing. He gives wrong answers to very easy questions, such as 2 plus 2 is 5.",
     ["A pending court case", "Reports voices and total memory loss", "Gets very easy questions wrong", "Symptoms do not fit any known pattern"],
     "Malingering",
-    ["Malingering", "Psychotic disorder", "Dissociative amnesia"],
+    ["Malingering", "Ganser syndrome", "Psychotic disorder", "Dissociative amnesia"],
     "Check the story against records and observation, and ask what he expects to happen with the case.",
     "Faking with a clear outside gain is malingering. Approximate answers can occur in Ganser syndrome, so assess carefully before concluding."),
   k("cd-088", "more-disorders", "Anorexia nervosa", 1, "CUMS", "Recognise anorexia nervosa",

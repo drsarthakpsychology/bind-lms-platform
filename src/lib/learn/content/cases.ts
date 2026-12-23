@@ -48,7 +48,7 @@ export const CASES: Unit = {
           "A week of little sleep, big plans and spending, with hospital needed: mania.",
           "at least 1 week of elevated mood, decreased need for sleep, grandiosity, pressured speech and risky spending with marked impairment = manic episode → bipolar I.",
           "Neha, 24, has slept 2 hours a night for 9 days, says she will open five companies, spent ₹3 lakh in a day and talks non-stop. Her family brought her to hospital."),
-        mcq("cs8", "What should you check first?", ["Acute dystonia from the antipsychotic", "A seizure", "Conversion disorder", "Malingering"], 0,
+        mcq("cs8", "What is the most likely cause?", ["Acute dystonia from the antipsychotic", "A seizure", "Conversion disorder", "Malingering"], 0,
           "New antipsychotic, then sudden muscle spasm of the neck and eyes.",
           "High-potency antipsychotic started yesterday; oculogyric crisis and torticollis = acute dystonia. Treat promptly with an anticholinergic.",
           "Rahul, 19, started haloperidol yesterday. Today his neck is twisted to one side and his eyes keep rolling upwards. He is frightened but fully aware."),

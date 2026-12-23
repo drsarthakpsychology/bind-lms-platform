@@ -78,7 +78,7 @@ export const LIFESPAN: Unit = {
         mcq("ls3", "A child's attention problems happen only at school after a parental separation. What should you consider first?", ["ADHD, definitely", "Stress, anxiety or adjustment reaction", "Autism", "Nothing"], 1,
           "Look at what changed. Stress can look like ADHD.",
           "Differential for inattention: anxiety, depression, trauma, learning disorders, sleep problems, hearing/vision deficits, and situation-specific stressors."),
-        mcq("ls11", "Which of these at about 14 months is an early red flag for autism?", ["Walking without help only at 15 months", "Speaking first single words by 12 months", "Not pointing to share interest with others", "Strong preference for one parent at 9 months"], 2,
+        mcq("ls11", "Which of these at about 14 months is an early red flag for autism?", ["Not yet walking without help", "Speaking first single words by 12 months", "Not pointing to share interest with others", "Strong preference for one parent at 9 months"], 2,
           "Pointing to show you something is about sharing attention. Its absence is an early sign.",
           "Lack of joint attention (no pointing to share interest, poor response to name, little social smiling) is among the earliest autism signs; screen with M-CHAT-R/F at 18 to 24 months and refer early rather than wait."),
         tf("ls12", "ADHD is one of the specified disabilities listed under India's RPwD Act 2016.", false,

@@ -300,7 +300,7 @@ export const RICH_E: Scenario[] = [
     culture: "In his family, mental illness is seen as shameful, and 'tension' is the accepted word.",
     beats: [
       {
-        says: "Your supervisor asks, “What will you write for insight?”",
+        says: "Your supervisor asks, “How will you judge his insight?”",
         hints: [
           "Think about whether insight is all or nothing.",
           "Insight has parts: noticing a change, putting it down to illness, and accepting treatment. He may have some and not others.",

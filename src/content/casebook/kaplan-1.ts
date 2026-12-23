@@ -107,7 +107,7 @@ export const KAPLAN_1: CaseActivity[] = [
   {
     "id": "k1-02-depression-vs-dementia-sort",
     "title": "Who is losing memory, and why?",
-    "hook": "Sort clinical observations into those that point to depression-related cognitive difficulty and those that…",
+    "hook": "Is it depression or dementia? Sort the signs.",
     "module": "neurocognitive",
     "level": "Intermediate",
     "objective": "Sort clinical observations into those that point to depression-related cognitive difficulty and those that point to a neurodegenerative dementia.",
@@ -183,7 +183,7 @@ export const KAPLAN_1: CaseActivity[] = [
         "category": "points-to-neurodegenerative-de"
       }
     ],
-    "debrief": "No single item decides the diagnosis, and the two can coexist. A better term is 'depression-related cognitive dysfunction' to 'pseudodementia' because the cognitive problems are real."
+    "debrief": "No single item decides the diagnosis, and the two can coexist. 'Depression-related cognitive difficulty' is a better name than 'pseudodementia', because the problems are real."
   },
   {
     "id": "k1-03-thought-form-ear",
@@ -315,7 +315,7 @@ export const KAPLAN_1: CaseActivity[] = [
   {
     "id": "k1-04-affect-insight-judgement",
     "title": "Affect, insight and judgement are separate observations",
-    "hook": "Describe affect along its dimensions, and rate insight and judgement independently of each other and of how…",
+    "hook": "Rate affect, insight and judgement one at a time.",
     "module": "interview-mse",
     "level": "Intermediate",
     "objective": "Describe affect along its dimensions, and rate insight and judgement independently of each other and of how severe the illness is.",
@@ -383,7 +383,7 @@ export const KAPLAN_1: CaseActivity[] = [
   {
     "id": "k1-05-pnes-vs-epilepsy",
     "title": "Seizure or not? Sort the features",
-    "hook": "Sort clinical and EEG features into those more typical of epileptic seizures and those more typical of…",
+    "hook": "Epileptic or functional seizure? Sort the features.",
     "module": "more-disorders",
     "level": "Intermediate",
     "objective": "Sort clinical and EEG features into those more typical of epileptic seizures and those more typical of functional (psychogenic non-epileptic) seizures.",
@@ -542,7 +542,7 @@ export const KAPLAN_1: CaseActivity[] = [
   {
     "id": "k1-12-reliability-validity-sort",
     "title": "Is it reliability or validity?",
-    "hook": "Classify research descriptions as internal consistency, inter-rater reliability, test-retest reliability or…",
+    "hook": "Sort research examples into reliability and validity.",
     "module": "assessment",
     "level": "Foundation",
     "objective": "Classify research descriptions as internal consistency, inter-rater reliability, test-retest reliability or validity.",
@@ -677,7 +677,7 @@ export const KAPLAN_1: CaseActivity[] = [
   {
     "id": "k1-14-fear-conditioning-match",
     "title": "How a fear is learned, and unlearned",
-    "hook": "Apply classical conditioning terms to a clinical phobia, and understand extinction as new learning that can…",
+    "hook": "Put classical conditioning words onto a real phobia.",
     "module": "anxiety",
     "level": "Foundation",
     "objective": "Apply classical conditioning terms to a clinical phobia, and understand extinction as new learning that can be reversed. Meera, 16, was trapped in a lift in her apartment block during a power cut and was terrified in the dark for 40 minutes. Afterwards, the sound of the lift doors closing made her heart race, so she took the stairs to the 9th floor every day. With her therapist she rode the lift again and again, starting with one floor. After weeks of this the fear faded. A year later she got stuck briefly in a mall lift during a power failure, and her old fear came back.",
@@ -842,7 +842,7 @@ export const KAPLAN_1: CaseActivity[] = [
       },
       {
         "id": "n4",
-        "text": "End of case. You established ideation, a specific method and access to it. Next steps: assess intent and protective factors, involve family with his consent, make the pesticide inaccessible, agree a safety plan, and consult your supervisor today about the level of care.",
+        "text": "End of case. You established ideation, a specific method and access to it. Next steps: assess intent and protective factors, involve family with his consent, make the pesticide inaccessible, agree a safety plan, and consult your supervisor today about the level of care. If the danger is high, tell family and get help even without his consent, sharing only what is needed.",
         "choices": [
           {
             "text": "Finish",
