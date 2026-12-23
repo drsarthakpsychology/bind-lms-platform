@@ -940,7 +940,7 @@ Toxic effects reliably appear above about **1.5 mmol/L**, but can occur at lower
 - On restarting, review the cause and the target level.
 
 ### Lithium in pregnancy and stopping
-- First-trimester exposure carries a small increased risk of cardiac malformations (including Ebstein's anomaly); the absolute risk is lower than once thought. Levels change through pregnancy and fall rapidly after delivery, so monitor closely and plan delivery with obstetrics.
+- First-trimester exposure carries a small increased risk of cardiac malformations (including Ebstein's anomaly); the absolute risk is lower than once thought. Levels tend to fall during pregnancy and rise quickly after delivery, which can cause poisoning, so check levels often and plan the delivery with the obstetric team.
 - Stop gradually, over at least a month and preferably about three. Abrupt stopping can cause **rebound mania**.
 
 ### Sick-day rules to teach

@@ -305,7 +305,7 @@ export const PART: PrepQuestion[] = [
       "Reduce by half every three days",
     ],
     1,
-    "Short-acting, high-potency benzodiazepines such as alprazolam cause marked withdrawal and seizure risk, so switching to a long-acting drug like diazepam and tapering gradually (often 5 to 10% every 1 to 2 weeks, adjusted to symptoms) with psychological support is safest. Abrupt cessation risks seizures and delirium. Zolpidem has similar dependence potential. Halving every three days is far too fast.",
+    "Short-acting, high-potency benzodiazepines such as alprazolam cause marked withdrawal and seizure risk, so switching to a long-acting drug like diazepam and tapering gradually (often 5 to 10% every 2 to 4 weeks, adjusted to symptoms) with psychological support is safest. Abrupt cessation risks seizures and delirium. Zolpidem has similar dependence potential. Halving every three days is far too fast.",
     { exams: MDC, ref: "Ashton manual; Maudsley" },
   ),
   mt(
