@@ -96,10 +96,7 @@ export default async function ProgressPage() {
     <div className="mx-auto max-w-3xl space-y-8">
       <RefreshOnSave kinds={["learn"]} />
       <header className="space-y-4">
-        <div className="space-y-1.5">
-          <p className="text-eyebrow text-link">Progress</p>
-          <h1 className="text-h1">Your progress</h1>
-        </div>
+        <h1 className="text-h1">My progress</h1>
         {/* Two numbers that matter, side by side: how much of the course is
             read and tested, and how many module tests are passed. */}
         <dl className="grid grid-cols-2 overflow-hidden rounded-2xl border-2 border-foreground bg-card hard-shadow-sm">
