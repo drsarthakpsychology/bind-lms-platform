@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { ArrowRight, Bell, BookOpen, CalendarCheck, CalendarDays, ClipboardList, Database, GraduationCap, Inbox, KeyRound, Mail, MailWarning, MessageCircleQuestion, PhoneCall, Play, Plus, ShieldAlert, ToggleLeft, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
+import { loadNeedHelp } from "@/lib/people/need-help-data";
 import { loadAdminOverview, type AdminTodoIcon } from "@/lib/admin/overview";
 
 import { AddPeopleButton } from "@/components/admin/add-people-panel";
@@ -43,10 +44,16 @@ export default async function AdminOverviewPage() {
   if (!me) redirect("/dashboard");
   const v2 = uiV2For(await readFlags(), me.role);
   // The web Home also lists the clinic and doubt lines (todoWeb); the phone app keeps its own list.
-  const [{ students, activeThisWeek, neverIn, onNow, dbPct, todoWeb: todo, cohortCards, live, pendingSubmissions }, papers] = await Promise.all([
+  const [{ students, activeThisWeek, neverIn, onNow, dbPct, todoWeb, cohortCards, live, pendingSubmissions }, papers, needHelp] = await Promise.all([
     loadAdminOverview({ clinic: true }),
     papersToReview(),
+    // The same count as the Students who need help page. Null when it could not be read: then nothing is said.
+    loadNeedHelp().then((d) => d.students.length, (e: unknown) => {
+      console.error("admin today: need help", e instanceof Error ? e.message : e);
+      return null;
+    }),
   ]);
+  const todo = needHelp ? [...todoWeb, { label: "Students who need help", count: needHelp, detail: "Low attendance, away for 7 days, OPD cases behind or assignments not sent.", href: "/admin/pulse", urgent: false, icon: "users" as const }] : todoWeb;
   // The small counts on the Home buttons: what waits behind each one.
   const sum = (prefix: string) => todo.filter((a) => a.href.startsWith(prefix)).reduce((n, a) => n + a.count, 0);
   const counts: QuickCounts = { leave: sum("/admin/clinic/requests"), papers, submissions: pendingSubmissions, doubts: sum("/admin/doubts"), replies: sum("/admin/emails?folder=inbox") };
