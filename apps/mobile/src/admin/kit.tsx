@@ -597,6 +597,8 @@ export function SwipeRow({ children, action, enabled = true, testID }: { childre
     },
   });
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  // Nothing shows behind a closed row (a hairline of it used to, between rows).
+  const behind = useAnimatedStyle(() => ({ opacity: x.value < -0.5 ? 1 : 0 }));
   if (!enabled) return <>{children}</>;
   const run = () => {
     x.set(reduce ? 0 : withSpring(0, springs.snappy));
@@ -604,13 +606,13 @@ export function SwipeRow({ children, action, enabled = true, testID }: { childre
   };
   return (
     <View testID={testID} style={{ overflow: "hidden" }} accessibilityActions={[{ name: action.label, label: action.label }]} onAccessibilityAction={(e) => e.nativeEvent.actionName === action.label && run()}>
-      <View style={{ position: "absolute", right: 0, top: 0, bottom: 0, width: W, alignItems: "stretch", justifyContent: "center" }}>
+      <Reanimated.View style={[{ position: "absolute", right: 0, top: 0, bottom: 0, width: W, alignItems: "stretch", justifyContent: "center" }, behind]}>
         <Pressable accessibilityRole="button" accessibilityLabel={action.label} onPress={run} testID={testID ? `${testID}-action` : undefined} style={({ pressed }) => ({ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: action.danger ? c.danger : c.ink, opacity: pressed ? 0.85 : 1 })}>
           <T v="small" style={{ color: c.bg, fontFamily: scale.bodyStrong.fontFamily }}>
             {action.label}
           </T>
         </Pressable>
-      </View>
+      </Reanimated.View>
       <GestureDetector gesture={pan}>
         <Reanimated.View style={[{ backgroundColor: c.bg }, slide]}>{children}</Reanimated.View>
       </GestureDetector>

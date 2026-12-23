@@ -73,7 +73,8 @@ export function countOf(big: string): { value: number; rest: string } | null {
 
 /** The size of a big number: "5 Jan" on a half tile must not run out of room. */
 function bigSize(text: string, wide: boolean): number {
-  if (wide) return text.length > 9 ? 36 : 52;
+  // "Tomorrow" still leaves room for the note beside it on a 360dp phone.
+  if (wide) return text.length > 6 ? 38 : 52;
   return text.length > 6 ? 26 : text.length > 4 ? 34 : 42;
 }
 
@@ -116,7 +117,7 @@ export function Block({ label, side, big, title, note, icon: Icon, tone = "soft"
           </T>
         ) : null}
         {note ? (
-          <T v="small" style={{ color: k.quiet, flexShrink: 1, textAlign: wide && big && !large ? "right" : "left" }}>
+          <T v="small" style={{ color: k.quiet, flexShrink: 1, minWidth: 0, textAlign: wide && big && !large ? "right" : "left" }}>
             {note}
           </T>
         ) : null}

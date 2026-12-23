@@ -21,19 +21,22 @@ export function useClinicTiles() {
   const minute = minutesOf(istParts(now).time);
   const cls = nextClass(today, minute, day.data, [week.data, after.data]);
   const d = doesOpd(opd.data);
+  // Cached days show at once; only the first ever visit waits, and then all the tiles arrive together.
+  const first = (q: { isPending: boolean; fetchStatus: string }) => q.isPending && q.fetchStatus === "fetching";
   return {
     today,
+    minute,
     day: day.data,
     opd: opd.data,
     week: week.data,
     team: team.data?.ready ? team.data.team : null,
     scan: openToScan(day.data),
-    nextOpd: nextOpd(today, opd.data, day.data),
+    nextOpd: nextOpd(today, minute, opd.data, day.data),
     nextClass: cls,
     doesOpd: d,
     /** Nothing at the clinic for this account: no OPD, no class, nothing today. */
     none: !!opd.data && !!week.data && !d && !cls && !day.data?.sessions.length,
-    loading: !day.data && !opd.data && (day.isPending || opd.isPending) && (day.fetchStatus === "fetching" || opd.fetchStatus === "fetching"),
+    loading: first(day) || first(opd) || first(week),
     /** When the oldest of what is shown came from the server (0: nothing yet). */
     updatedAt: Math.min(...[day, opd, week].filter((q) => q.data !== undefined).map((q) => q.dataUpdatedAt), Number.MAX_SAFE_INTEGER),
     refreshing: day.isRefetching || opd.isRefetching,
