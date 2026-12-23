@@ -69,6 +69,11 @@ export function createOutbox(deps: { store: KeyValue; post: Post; schedule?: (fn
     // (Each offline change used to add another full copy; 25 of them could pass the
     // server's size limit and then nothing was ever saved again.)
     if (item.kind === "learn") items = items.filter((x) => x.kind !== "learn");
+    // A written answer is sent whole each time: only the newest copy of each try is kept.
+    if (item.kind === "written") {
+      const same = (x: SaveItem) => x.kind === "written" && (["kind", "item", "n"] as const).every((k) => x.payload.try[k] === item.payload.try[k]);
+      items = items.filter((x) => !same(x));
+    }
     items.push(item);
   }
 

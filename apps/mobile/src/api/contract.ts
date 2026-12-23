@@ -668,13 +668,14 @@ export type CompleteLectureResult = { completed: true; next: { id: string; title
 // The save outbox (same shapes as the website's /api/save)
 // ---------------------------------------------------------------------------
 
-export type SaveKind = "progress" | "complete" | "learn" | "history" | "events" | "practice";
+export type SaveKind = "progress" | "complete" | "learn" | "history" | "events" | "practice" | "written";
 
 export type SaveItem =
   | { id: string; kind: "progress"; payload: { lessonId: string; watched: number; duration: number } }
   | { id: string; kind: "complete"; payload: { lessonId: string } }
   | { id: string; kind: "learn"; payload: { state: LearnState } }
   | { id: string; kind: "history"; payload: { tool: string; answers: { item: string; correct: boolean | null }[] } }
+  | { id: string; kind: "written"; payload: { try: Record<string, unknown> } }
   | { id: string; kind: "events"; payload: Record<string, unknown> };
 
 /** POST /save: up to 25 items, 256 KB. Keep an item until its status is "ok" or "drop". */

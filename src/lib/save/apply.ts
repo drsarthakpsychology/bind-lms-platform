@@ -7,6 +7,8 @@ import { answerPractice } from "@/app/(dashboard)/study/map/actions";
 import { bankItem } from "@/lib/learn/model/topics";
 import { recordMyAnswers } from "@/lib/history/actions";
 import { isHistoryTool, isServerMarked } from "@/lib/history/order";
+import { readTry } from "@/lib/prep/written";
+import { saveTry } from "@/lib/prep/written-server";
 import type { LearnState } from "@/lib/learn/engine";
 
 /**
@@ -28,6 +30,8 @@ const payloads = {
   events: learnEventsSchema,
   // One answer from a study map practice round (the website's answerPractice).
   practice: z.object({ item: z.string().min(1).max(20), choice: z.union([z.number().int().min(0).max(10), z.boolean(), z.literal("skip")]), ms: z.number().int().min(0).max(3_600_000).optional() }),
+  // One try at a long or short answer (src/lib/prep/written.ts); joined with the stored copy, never overwriting it.
+  written: z.object({ try: z.record(z.string(), z.unknown()) }),
 } as const;
 
 export const saveItemsSchema = z.array(z.object({ id: z.string().min(1).max(80), kind: z.enum(SAVE_KINDS), payload: z.unknown() })).max(25);
@@ -93,6 +97,17 @@ export async function applySaves(profile: { id: string; role: string }, items: r
           }
           const r = await answerPractice(p, item.id);
           results.push({ id: item.id, status: r.saved ? "ok" : r.retry ? "retry" : "drop" });
+          break;
+        }
+        case "written": {
+          const t = readTry((parsed.data as z.infer<typeof payloads.written>).try);
+          if (!t) {
+            results.push({ id: item.id, status: "drop" });
+            break;
+          }
+          const r = await saveTry(profile.id, t);
+          // `device`: kept on the device only for now (the table is not there yet), so the screen never says "Saved" wrongly.
+          results.push({ id: item.id, status: r.status, data: r.saved ? { try: r.saved } : r.unavailable ? { device: true } : undefined });
           break;
         }
         case "events": {

@@ -25,6 +25,25 @@ export const listKey = (owner: string, kind: ListKind) => `${mine(owner)}.${kind
 const mem = new Map<string, string | null>();
 const listeners = new Set<() => void>();
 
+/** The stored text for a key, in event handlers and effects. */
+export function readStored(key: string): string | null {
+  return read(key);
+}
+
+/** Every stored key with this start. */
+export function storedKeys(start: string): string[] {
+  const out = new Set([...mem].flatMap(([k, v]) => (v !== null && k.startsWith(start) ? [k] : [])));
+  try {
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const k = window.localStorage.key(i);
+      if (k?.startsWith(start) && mem.get(k) !== null) out.add(k);
+    }
+  } catch {
+    /* storage blocked: only this visit's keys */
+  }
+  return [...out];
+}
+
 function read(key: string): string | null {
   if (mem.has(key)) return mem.get(key) ?? null;
   try {
