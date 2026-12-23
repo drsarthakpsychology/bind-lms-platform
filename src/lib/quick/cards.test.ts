@@ -1,0 +1,69 @@
+import { describe, expect, it } from "vitest";
+import { BLITZ_QUESTIONS } from "@/lib/games/blitz/questions";
+import { DUEL_ITEMS } from "@/lib/games/duel/items";
+import { BOARDS } from "@/lib/games/sort/boards";
+import { DRUGS, MYSTERIES, PUZZLES, REVIEWS } from "@/lib/games-sims/rx/content";
+import { HISTORY_TOOLS } from "@/lib/history/order";
+import { TERM_CARDS } from "@/lib/learn/terms-round";
+import { LANDMARK_CASES } from "@/lib/landmark/cases";
+import { allCards, cardByKey, cardKey, shownOptions } from "./cards";
+import { QUIZ_TOPICS } from "./types";
+
+const cards = allCards();
+const count = (tool: string) => cards.filter((c) => c.tool === tool).length;
+
+describe("quick quiz cards", () => {
+  it("loses nothing of the games that were merged into it", () => {
+    expect(count("blitz")).toBe(BLITZ_QUESTIONS.length);
+    expect(count("duel")).toBe(DUEL_ITEMS.length * 2);
+    expect(count("say-it")).toBe(TERM_CARDS.length);
+    expect(count("rx")).toBe(DRUGS.length * 4 + MYSTERIES.length + PUZZLES.length + REVIEWS.length);
+    expect(cards.filter((c) => c.tool === "sort" && !c.item.includes("/rule:")).length).toBe(BOARDS.length * 16);
+    expect(count("landmark")).toBe(LANDMARK_CASES.reduce((n, c) => n + c.quiz.length, 0));
+  });
+
+  it("has unique ids that fit the answer history", () => {
+    expect(new Set(cards.map(cardKey)).size).toBe(cards.length);
+    for (const c of cards) {
+      expect(HISTORY_TOOLS).toContain(c.tool);
+      expect(c.item.length).toBeLessThanOrEqual(200);
+    }
+  });
+
+  it("covers every topic a student can pick", () => {
+    for (const t of QUIZ_TOPICS) if (t.id !== "all") expect(cards.filter((c) => c.topic === t.id).length, t.id).toBeGreaterThan(30);
+  });
+
+  it("shows two to six different options with the right one among them, the same every time", () => {
+    for (const c of cards)
+      for (const seed of [1, 77]) {
+        const a = shownOptions(c, seed);
+        expect(a.options.length, cardKey(c)).toBeGreaterThanOrEqual(2);
+        expect(a.options.length, cardKey(c)).toBeLessThanOrEqual(6);
+        expect(new Set(a.options).size, cardKey(c)).toBe(a.options.length);
+        expect(a.options[a.answer], cardKey(c)).toBeTruthy();
+        expect(shownOptions(c, seed)).toEqual(a);
+      }
+  });
+
+  it("does not leave the right answer in one place", () => {
+    const places = new Set(Array.from({ length: 30 }, (_, i) => shownOptions(cardByKey("duel|du-01")!, i).answer));
+    expect(places.size).toBe(4);
+  });
+
+  it("says why, and never blames the right answer", () => {
+    for (const c of cards) {
+      expect(c.why.trim().length, cardKey(c)).toBeGreaterThan(3);
+      const { options, answer } = shownOptions(c, 5);
+      options.forEach((o, i) => {
+        if (i === answer) return;
+        const no = c.whyNot?.(o);
+        if (no) expect(no, cardKey(c)).not.toMatch(/undefined|null|\u2013|\u2014/);
+      });
+    }
+  });
+
+  it("asks what tells a patient apart only after the diagnosis", () => {
+    expect(cardByKey("duel|du-01:tell")?.after).toBe("du-01");
+  });
+});
