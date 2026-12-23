@@ -1,3 +1,5 @@
+import { AskHere } from "@/screens/doubts/ask-here";
+import { questionKey } from "@/screens/doubts/place";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
@@ -220,6 +222,7 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
             />
           ))}
         </View>
+        {reveal ? <AskHere key={q.n} place={{ at: "quiz", page: "Quick quiz", part: q.topic, path: mode === "quiz" ? "/games/quiz" : "/practise", q: { key: questionKey("quiz", `${q.case ?? ""} ${q.prompt}`), text: [q.case, q.prompt].filter(Boolean).join(" "), right: q.options[reveal.answer], pick: q.options[reveal.picked] } }} /> : null}
         {reveal?.learn ? <Button kind="text" label={reveal.learn.label} onPress={() => openTarget({ screen: "unknown", web: reveal.learn!.href })} testID="quiz-learn" /> : null}
         <MoveError text={mv.error} />
       </Swap>

@@ -1,5 +1,7 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
+import { questionKey } from "@/lib/doubts/place";
 import * as React from "react";
 import { startHowTo } from "@/components/help/how-to";
 import { AlertTriangle, ArrowDown, ArrowRight, ArrowUp, BookOpen, Hospital, MapPin, Minus, Play, RotateCcw, Users, Vote } from "lucide-react";
@@ -524,7 +526,7 @@ function Stage({
             </Panel>
           ) : null}
 
-          {reveal ? <RevealCard r={reveal} onNext={onNext} nextLabel={nextLabel} /> : null}
+          {reveal ? <RevealCard r={reveal} title={scene.title} onNext={onNext} nextLabel={nextLabel} /> : null}
         </div>
         <Dials vars={dials} before={reveal?.before ?? null} />
       </div>
@@ -591,7 +593,7 @@ function Dials({ vars, before }: { vars: Vars; before: Vars | null }) {
   );
 }
 
-function RevealCard({ r, onNext, nextLabel }: { r: WardReveal & { teamLine?: string }; onNext: () => void; nextLabel: string }) {
+function RevealCard({ r, title, onNext, nextLabel }: { r: WardReveal & { teamLine?: string }; title: string; onNext: () => void; nextLabel: string }) {
   const good = r.q === "best";
   return (
     <Panel className={cn("space-y-3", good ? m.pop : m.shake)} aria-live="polite">
@@ -610,6 +612,7 @@ function RevealCard({ r, onNext, nextLabel }: { r: WardReveal & { teamLine?: str
           <p className="mt-1 text-small">{r.best.why}</p>
         </div>
       ) : null}
+      <AskHere key={r.text} place={{ at: "case", page: title, part: r.chapterTitle, q: { key: questionKey("ward", `${title} ${r.best?.text ?? r.text}`), text: r.beats[r.beats.length - 1] ?? r.text, right: r.best?.text ?? r.text, pick: r.text } }} />
       {/* Phones: Next sits low, in thumb reach. */}
       <ThumbBar label="Next step">
         <Btn variant="primary" size="lg" className="w-full" onClick={onNext} autoFocus>

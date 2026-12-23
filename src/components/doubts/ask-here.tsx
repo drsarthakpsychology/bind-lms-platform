@@ -104,7 +104,8 @@ export function AskHere({ place: at, className }: { place: Omit<DoubtPlace, "pat
   }
 
   return (
-    <div className={cn("flex min-w-0 flex-col items-start gap-1", className)}>
+    // Enter and Space on these buttons are theirs, never the game's "Next".
+    <div data-hotkeys="off" className={cn("flex min-w-0 flex-col items-start gap-1", className)}>
       {answered ? (
         <div className="w-full min-w-0 rounded-[var(--ds-radius,10px)] border-[1.5px] border-[var(--ds-card-line,currentColor)] bg-card p-3 text-left">
           <p className="text-xs font-bold text-muted-foreground">{answered.answer?.by === "faculty" ? "VIBHA answered your doubt" : "Your doubt has an answer"}</p>
@@ -123,6 +124,7 @@ export function AskHere({ place: at, className }: { place: Omit<DoubtPlace, "pat
       </div>
       <MobileBottomSheet open={open} onOpenChange={setOpen} title="Ask a doubt" className="mx-auto max-w-xl">
         <form
+          data-hotkeys="off"
           className="flex flex-col gap-3 text-left"
           onSubmit={(e) => {
             e.preventDefault();

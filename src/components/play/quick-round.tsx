@@ -1,5 +1,7 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
+import { questionKey } from "@/lib/doubts/place";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -237,6 +239,7 @@ function Feedback({ q, reveal, last, onNext }: { q: QuizView; reveal: QuizReveal
           {reveal.learn.label}
         </Link>
       ) : null}
+      <AskHere place={{ at: "quiz", page: "Quick quiz", part: q.topic, q: { key: questionKey("quiz", `${q.case ?? ""} ${q.prompt}`), text: [q.case, q.prompt].filter(Boolean).join(" "), right: q.options[reveal.answer], pick: q.options[reveal.picked] } }} />
       <ThumbBar label="Next step">
         <button type="button" autoFocus onClick={onNext} className={cn(primaryButton, "w-full")}>
           {last ? "See how you did" : "Next"} <ArrowRight className="size-5" aria-hidden />

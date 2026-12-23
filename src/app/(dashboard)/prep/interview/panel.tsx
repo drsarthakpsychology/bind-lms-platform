@@ -1,5 +1,6 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -489,6 +490,7 @@ export function InterviewPanel({ questions: initial, saving, resume = null }: { 
             <p className="text-eyebrow">A strong answer</p>
             <p className="whitespace-pre-line">{rubric.modelAnswer}</p>
           </div>
+          <AskHere key={q.id} place={{ at: "quiz", page: "Mock interview", q: { key: `interview:${q.id}`, text: q.question } }} />
 
           <div className="space-y-2">
             {feedback?.text ? (

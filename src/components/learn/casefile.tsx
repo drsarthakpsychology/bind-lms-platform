@@ -1,5 +1,6 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
 import * as React from "react";
 import { ArrowDown, Check, FileText, FolderOpen, LoaderCircle, X } from "lucide-react";
 import type { LearnState } from "@/lib/learn/engine";
@@ -246,6 +247,8 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
             <li>Key files read: {result.parts.files}</li>
           </ul>
         </div>
+
+        <AskHere place={{ at: "case", page: "Case files", part: f.title, q: { key: `casefile:${f.id}`, text: f.title, right: optionLabel(result.answer) } }} />
 
         <Box label="The evidence chain">
           <Eyebrow>The evidence chain</Eyebrow>

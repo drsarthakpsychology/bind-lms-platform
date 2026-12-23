@@ -167,9 +167,10 @@ function WwydPlay({ deal, start, change, onNew, onFinish, busy, newError }: { de
     onFinish({ right: answers.filter((a) => a.correct).length, total: deck.reduce((n, x) => n + x.beats.length, 0), xp });
   };
 
-  const step: Step = beat ? { id: `${sc!.id}-${bi}`, kind: "single", prompt: beat.says, options: beat.choices.map((c, i) => ({ id: String(i), text: c.text })), hints: beat.hints ?? [] } : NO_STEP;
+  const step: Step = beat ? { id: `wwyd:${sc!.id}-${bi}`, kind: "single", prompt: beat.says, options: beat.choices.map((c, i) => ({ id: String(i), text: c.text })), hints: beat.hints ?? [] } : NO_STEP;
   const player = useStepPlay({
     step,
+    place: { at: "case", page: "Patient decisions", part: sc?.who, path: "/practice/scenarios" },
     resetKey: `${si}-${bi}`,
     retry: false,
     seed: si * 7 + bi,

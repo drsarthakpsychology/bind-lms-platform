@@ -1,4 +1,6 @@
 "use client";
+import { AskHere } from "@/components/doubts/ask-here";
+import { questionKey } from "@/lib/doubts/place";
 import { RecycleNote } from "@/components/cases/case-mark";
 
 import * as React from "react";
@@ -325,6 +327,7 @@ function Round({ play, change, setPlay, tagOnServer, onFinish }: { play: Play; c
             <p className="text-body">{result.why}</p>
             {result.whyNot ? <p className="rounded-md border-2 border-foreground/20 bg-card p-2 text-small">{result.whyNot}</p> : null}
             <LearnLink topic={label(result.answer)} href="/study/mse-deep" newTab />
+            <AskHere key={`${play.seen.length}-${play.idx}`} place={{ at: "case", page: "Mental state exam", part: e.who, q: { key: questionKey("mse", quote), text: quote, right: label(result.answer), pick: tag.term ? label(tag.term) : undefined } }} />
             {/* Phones: Next sits low, in thumb reach. */}
             <ThumbBar label="Next step">
               <Btn variant="primary" size="lg" className="w-full" onClick={next} autoFocus>

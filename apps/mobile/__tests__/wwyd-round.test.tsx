@@ -88,6 +88,7 @@ describe("Patient decisions, graded on the server", () => {
     await press("player-check");
     await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
     // The HUD sits behind the open verdict sheet.
+    expect(screen.getByTestId("ask-here-open", { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByText(/\+30/, { includeHiddenElements: true })).toBeNull();
   });
 

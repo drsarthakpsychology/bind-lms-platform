@@ -1,5 +1,6 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
 import * as React from "react";
 import { ArrowRight } from "lucide-react";
 
@@ -306,6 +307,7 @@ export function ScenarioGame({
           </div>
           {reveal.learn ? <TakeAway learn={reveal.learn} /> : null}
           <EveryChoice choices={reveal.choices} picked={reveal.pick} />
+          <AskHere key={`${sc.id}-${bi}`} place={{ at: "case", page: "Patient decisions", part: sc.who, q: { key: `wwyd:${sc.id}-${bi}`, text: [beat.context, beat.says].filter(Boolean).join(" "), right: reveal.choices.find((x) => x.outcome === "best")?.text, pick: shown.text } }} />
           <ThumbBar label="Next step">
             <button type="button" autoFocus onClick={next} className={cn(primaryButton, "w-full")}>
               {bi + 1 < sc.beats.length ? "What happens next" : si + 1 < deck.length ? "Next patient" : "See how you did"} <ArrowRight className="size-5" aria-hidden />

@@ -1,3 +1,4 @@
+import { AskHere } from "@/screens/doubts/ask-here";
 import { useQuietFeel } from "@/lib/quiet";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
@@ -126,6 +127,7 @@ export function QuickNoteScreen({ id: given }: { id?: string } = {}) {
           <ReadingSize>
             <View style={{ gap: space[6] }}>
               <QuickNoteBody v={note} jump={jump} />
+              <AskHere place={{ at: "notes", page: note.title, part: "Quick note", path: `/study/notes/${note.id}` }} />
             </View>
           </ReadingSize>
         )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
 import * as React from "react";
 import { BackLink } from "@/components/study/back";
 import { useRouter } from "next/navigation";
@@ -177,6 +178,8 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
       <div key={`${item.id}-${i}`} className={cn("mt-5 flex-1", s.rise)}>
         <ItemView item={item} locked={locked} onDone={onDone} />
       </div>
+
+      {last ? <AskHere key={`ask-${item.id}`} className="mt-4" place={{ at: "quiz", page: found ? found.lesson.title : "Review", q: { key: item.id, text: item.kind === "tf" ? item.statement : item.prompt, right: last.answer } }} /> : null}
 
       {/* Feedback sheet */}
       {last ? (

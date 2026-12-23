@@ -1,3 +1,5 @@
+import type { DoubtPlace } from "@/api/contract";
+import { AskHere } from "@/screens/doubts/ask-here";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, CircleHelp, FileText, X } from "lucide-react-native";
 import * as React from "react";
@@ -542,7 +544,7 @@ const REACT_WRONG = ["Not quite.", "Close, but no.", "Let's see why."];
  * a warm one when not, the word for it and why. It rises into place; the
  * haptic (success or warn) fires once. An optional "learn this" link follows.
  */
-export function Verdict({ right, title, why, seed = 0, learn, partial }: { right: boolean; title?: string; why?: string | null; seed?: number; learn?: { label: string; onPress: () => void } | null; partial?: boolean }) {
+export function Verdict({ right, title, why, seed = 0, learn, partial, ask }: { /** Where this question is: puts "Ask a doubt" under the answer. Never in a timed round. */ ask?: DoubtPlace; right: boolean; title?: string; why?: string | null; seed?: number; learn?: { label: string; onPress: () => void } | null; partial?: boolean }) {
   const c = useTheme();
   const reduce = useReducedMotion();
   const funny = settingsStore.use((s) => s.reactions);
@@ -572,6 +574,7 @@ export function Verdict({ right, title, why, seed = 0, learn, partial }: { right
         {why ? <Rich text={why} v="small" /> : null}
       </Animated.View>
       {learn ? <Button kind="text" label={learn.label} onPress={learn.onPress} testID="verdict-learn" /> : null}
+      {ask ? <AskHere key={ask.q?.key} place={ask} testID="verdict-ask" /> : null}
     </View>
   );
 }

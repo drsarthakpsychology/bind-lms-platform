@@ -1,3 +1,5 @@
+import type { DoubtPlace } from "@/api/contract";
+import { questionKey } from "@/screens/doubts/place";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
@@ -70,6 +72,7 @@ function Papers({ papers }: { papers?: WardPaper[] }) {
   );
 }
 
+const askOf = (title: string, r: WardReveal): DoubtPlace => ({ at: "case", page: title, part: r.chapterTitle, path: "/games/ward", q: { key: questionKey("ward", `${title} ${r.best?.text ?? r.text}`), text: r.beats[r.beats.length - 1] ?? r.text, right: r.best?.text ?? r.text, pick: r.text } });
 const verdictOf = (r: WardReveal) => ({ right: r.q === "best", partial: r.q === "ok", title: WARD_QUALITY[r.q] });
 
 /** Ward Week: one patient, your choices change the ending. Dealt and scored on the server. */
@@ -236,7 +239,7 @@ export function WardGame() {
               </T>
               <T v="bodyStrong">{reveal.text}</T>
             </View>
-            <Verdict {...verdictOf(reveal)} why={`${reveal.why}${reveal.best ? `\n\nStrongest call: ${reveal.best.text} ${reveal.best.why}` : ""}`} seed={s.step} />
+            <Verdict {...verdictOf(reveal)} why={`${reveal.why}${reveal.best ? `\n\nStrongest call: ${reveal.best.text} ${reveal.best.why}` : ""}`} seed={s.step} ask={askOf(s.title, reveal)} />
             <Dials vars={reveal.after} before={reveal.before} />
           </View>
         ) : s.decision ? (
@@ -389,7 +392,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
                 {`The team chose ${pending.letter}${pending.voters ? ` (${pending.voters} vote${pending.voters === 1 ? "" : "s"} in)` : ""}.`}
               </T>
             </View>
-            <Verdict {...verdictOf(pending)} why={`${pending.why}${pending.best ? `\n\nStrongest call: ${pending.best.text} ${pending.best.why}` : ""}`} seed={seen} />
+            <Verdict {...verdictOf(pending)} why={`${pending.why}${pending.best ? `\n\nStrongest call: ${pending.best.text} ${pending.best.why}` : ""}`} seed={seen} ask={askOf(scene.title, pending)} />
             <Dials vars={pending.after} before={pending.before} />
           </View>
         ) : scene.decision ? (
