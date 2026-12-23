@@ -2,7 +2,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import type { ClinicDayRequestQueue, ClinicRoundAdmin, ClinicRoundPreview } from "@/lib/app-api/contract";
+import type { ClinicRoundAdmin, ClinicRoundPreview } from "@/lib/app-api/contract";
 import { PrefsTab, RoundNotReady } from "./round";
 import { RoundLeads } from "./round-leads";
 import {
@@ -402,10 +402,6 @@ describe("OPD schedule screens", () => {
     expect(makeBlockedWhy({ stillOpen: false, noLeads: false, days: 3, dates: 5, from: "2027-01-04", to: "2027-02-28" })).toBeNull();
     expect(makeBlockedWhy({ stillOpen: true, noLeads: false, days: 3, dates: 5, from: "a", to: "b" })).toMatch(/still open/);
   });
-
-  const decidedRow = (o: Record<string, unknown>) =>
-    ({ v: 1, ready: true, requests: [{ id: "r3", weekday: 0, reason: "Exam", decisionNote: null, createdAt: "2026-12-20T00:00:00Z", decidedAt: "2026-12-21T00:00:00Z", userId: "u1", name: "Asha", roll: null, batch: "morning", teamName: "Cortex", warning: null, toBatch: null, ...o }] }) as unknown as ClinicDayRequestQueue;
-
 });
 
 describe("OPD schedule: invite list", () => {

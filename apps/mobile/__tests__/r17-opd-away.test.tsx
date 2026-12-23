@@ -116,18 +116,6 @@ describe("Dates you cannot come: one calendar for single days and stretches", ()
     return d;
   };
   const tap = (d: string) => fireEvent.press(screen.getByTestId(`opd-form-away-${d}`));
-  const order = (...ids: string[]) => {
-    const seen: string[] = [];
-    type Node = { props?: { testID?: string }; children?: (Node | string)[] | null };
-    const walk = (n: Node | Node[] | string | null) => {
-      if (!n || typeof n === "string") return;
-      if (Array.isArray(n)) return n.forEach(walk);
-      if (n.props?.testID) seen.push(n.props.testID);
-      (n.children ?? []).forEach((c) => walk(c));
-    };
-    walk(screen.toJSON() as never);
-    return ids.map((id) => seen.indexOf(id));
-  };
 
   it("the one form, step by step: morning or evening first, then the dates you cannot come, then the review", async () => {
     await render(<AvailabilityScreen />);

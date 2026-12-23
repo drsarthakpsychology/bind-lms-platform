@@ -30,7 +30,6 @@ const tok = (name: string) => `${Buffer.from(name).toString("base64url")}xxxxxxx
 const sid = (i: number) => (i === 0 ? STUDENT_ID : `5a5a5a5a-0000-4000-8000-${String(i).padStart(12, "0")}`);
 /** Ten students: 0 to 6 had picked morning before, 7 to 9 evening. */
 const ALL = Array.from({ length: 10 }, (_, i) => sid(i));
-const OLD_TEAM = "7e7e7e7e-0000-4000-8000-000000000001";
 let T: { student: string; admin: string; view: string; other: string };
 type Row = Record<string, unknown>;
 
@@ -87,10 +86,6 @@ async function openR(t = T.admin, body: Row = OPEN) {
 }
 const roundId = () => String(tables().clinic_opd_rounds![0]!.id);
 const pref = (t: string, body: Row) => send(savePref, "/clinic/opd/round/pref", t, { roundId: roundId(), ...body }, "PUT");
-/** Round answers written straight in (as if each student filled the form). */
-const answered = (ids: string[]) => {
-  for (const u of ids) if (!tables().clinic_opd_round_prefs!.some((p) => p.user_id === u)) tables().clinic_opd_round_prefs!.push({ round_id: roundId(), user_id: u, cohort_id: COHORT, time_pref: u === sid(7) || u === sid(8) || u === sid(9) ? "evening" : "morning", weekdays: [], unavailable: [], submitted_at: "2026-12-14T00:00:00Z", updated_at: "2026-12-14T00:00:00Z", set_by: u, locked: true });
-};
 const closeR = () => send(patchRound, `/clinic/admin/opd/round/${roundId()}`, T.admin, { action: "close" }, "PATCH", { id: roundId() });
 const leads = (ids: string[]) => send(patchRound, `/clinic/admin/opd/round/${roundId()}`, T.admin, { action: "leads", leadIds: ids }, "PATCH", { id: roundId() });
 const makeR = (body: Row = {}) => send(make, `/clinic/admin/opd/round/${roundId()}/make`, T.admin, body, "POST", { id: roundId() });
