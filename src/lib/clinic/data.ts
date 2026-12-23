@@ -1,4 +1,6 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
+import { isRemovedAccount } from "@/lib/people/removal-rules";
 import { allRows } from "@/lib/db/all-rows";
 import type { ClinicBatch, ClinicLeaveBalance, ClinicMySession, ClinicTrackerRow, ClinicVisit } from "@/lib/app-api/contract";
 import { tableMissing } from "@/lib/app-api/devices";
@@ -79,9 +81,9 @@ export type Person = { userId: string; name: string | null; roll: string | null;
 export async function cohortStudents(db: Db, cohortId: string): Promise<Person[]> {
   const members = await fetchAll<{ user_id: string; added_at: string | null }>(() => db.from("cohort_members").select("user_id, added_at").eq("cohort_id", cohortId));
   if (!members.length) return [];
-  const people: { id: string; name: string | null; roll_number: string | null; role: string; email?: string | null; is_test?: boolean | null }[] = [];
+  const people: { id: string; name: string | null; roll_number: string | null; role: string; email?: string | null; is_test?: boolean | null; status?: string | null; block_reason?: string | null }[] = [];
   for (const ids of chunk(members.map((m) => m.user_id))) {
-    people.push(...must(await db.from("profiles").select("id, name, roll_number, role, email, is_test").in("id", ids), []));
+    people.push(...must(await db.from("profiles").select("id, name, roll_number, role, email, is_test, status, block_reason").in("id", ids), []));
   }
   const byId = new Map(people.map((p) => [p.id, p]));
   // Test and robot accounts never count for a real cohort (trackers, OPD plan,
@@ -89,7 +91,7 @@ export async function cohortStudents(db: Db, cohortId: string): Promise<Person[]
   const scope = await currentTestScope();
   const counts = (id: string) => {
     const p = byId.get(id);
-    return Boolean(p) && p!.role === "student" && (!isHiddenAccount(p!) || id === scope?.testUserId);
+    return Boolean(p) && p!.role === "student" && !isRemovedAccount(p) && (!isHiddenAccount(p!) || id === scope?.testUserId);
   };
   return members
     .filter((m) => counts(m.user_id))
@@ -109,6 +111,12 @@ export async function cohortList(db: Db): Promise<{ id: string; name: string; st
   return cohortsFor(rows, await currentTestScope()).map((r) => ({ id: r.id, name: r.name, status: r.status ?? null, completed: Boolean(r.completed_at), ended: isEnded(r) }));
 }
 
+/** The cohorts an admin picker offers: the batches the admin sees, plus the one open now (`keep`). */
+export async function seenCohorts(db: Db, keep: string | null | undefined): Promise<Awaited<ReturnType<typeof cohortList>>> {
+  const [every, sight] = await Promise.all([cohortList(db), adminSight()]);
+  return every.filter((c) => c.id === keep || !sight.hiddenCohorts.has(c.id));
+}
+
 /** Test mode on: a row must belong to the admin's test cohort, or the change is refused. */
 export async function assertSandbox(cohortIds: readonly (string | null | undefined)[]): Promise<void> {
   const scope = await currentTestScope();
@@ -118,7 +126,8 @@ export async function assertSandbox(cohortIds: readonly (string | null | undefin
 
 /** The admin's cohort: the one asked for, else the newest active one that has not ended, else the newest that has not ended, else the newest. */
 export async function adminCohort(db: Db, requested: string | null | undefined): Promise<{ cohorts: { id: string; name: string; ended?: true }[]; cohortId: string | null }> {
-  const list = await cohortList(db);
+  // Batches I see: the rest stay out of the picker, but one opened by its own address still opens.
+  const list = await seenCohorts(db, requested);
   // The answer keeps its older shape ({ id, name } each, plus `ended: true` on an ended batch): older app builds read id and name only.
   const cohorts = list.map((c) => (c.ended ? { id: c.id, name: c.name, ended: true as const } : { id: c.id, name: c.name }));
   if (requested) {

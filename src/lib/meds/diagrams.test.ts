@@ -89,7 +89,9 @@ describe("medicine receptor explainer", () => {
     for (const d of DRUGS) {
       const mech = MECHANISMS[d.id];
       expect(d.target.line).not.toMatch(/\bPress\b/);
-      if (mech.receptor.messenger) expect(d.target.line.startsWith(`${d.name} does not bind`), d.id).toBe(true);
+      // Benzodiazepines and zolpidem do bind GABA-A, at their own place on it.
+      if (/GABA-A/.test(mech.receptor.name) && d.id !== "valproate") expect(d.target.line).toMatch(/binds the GABA-A receptor at its own side site/);
+      else if (mech.receptor.messenger) expect(d.target.line.startsWith(`${d.name} does not bind`), d.id).toBe(true);
     }
   });
 });

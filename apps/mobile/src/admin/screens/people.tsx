@@ -163,8 +163,8 @@ function Pipeline({ initialView, picked, setPicked, sheet, setSheet }: { initial
             <View style={{ flexDirection: "row" }}>
               <SearchBox value={search} onChange={setSearch} placeholder="Name, email or phone" label="Search people" testID="people-search" />
             </View>
-            {d.waiting ? <Locked><Notice action={<SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => run("send-waiting", () => adminCalls.sendWaitingPeople(), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} />}>
-                {`${plural(d.waiting, "email")} waiting for today's allowance.`}
+            {d.waiting ? <Locked><Notice action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} />}>
+                {`${plural(d.waiting, "email")} waiting.`}
               </Notice></Locked> : null}
             {d.paymentReady === false ? <Quiet>Mark paid needs a database step first. Ask the owner to paste it.</Quiet> : null}
             <FilterChips label="View" value={view} onChange={(v) => { setView(v); setPicked(new Set()); }} options={PEOPLE_VIEWS.map((v) => ({ id: v.id, name: v.label, count: count(v.id) }))} testID="people-view" />

@@ -5,11 +5,10 @@ vi.mock("@sentry/nextjs", () => ({ captureMessage: vi.fn(), captureException: vi
 import { fakeDb, type FakeDb } from "@/lib/certificates/fake-db";
 let db: FakeDb;
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => db }));
-const drains = vi.hoisted(() => ({ cert: vi.fn(async () => ({ sent: 2, left: 0, error: null as string | null })), people: vi.fn(async () => ({ error: null as string | null, sent: 1, failed: 0, left: 0 })) }));
-vi.mock("@/lib/certificates/server", () => ({ drainEmailQueue: drains.cert }));
+const drains = vi.hoisted(() => ({ all: vi.fn(async () => ({ error: null as string | null, sent: 3, failed: 0, left: 0 })) }));
+vi.mock("@/lib/email/waiting", () => ({ sendAllWaiting: drains.all }));
 const tasks = vi.hoisted(() => ({ run: vi.fn(async () => ({ errors: [] as string[], scanned: 1, soon: 1, due: 0, sent: 3 })) }));
 vi.mock("@/lib/notify/tasks", () => ({ runTaskReminders: tasks.run }));
-vi.mock("@/lib/email/personal", () => ({ sendWaitingPersonal: drains.people, ALL_WAITING: { all: true } }));
 
 import { GET } from "./route";
 import { drainAllowed } from "@/lib/email/drain-gate";
@@ -20,8 +19,7 @@ beforeEach(() => {
   vi.stubEnv("CRON_SECRET", "s3cret");
   vi.stubEnv("VERCEL_ENV", "production");
   vi.stubEnv("RESEND_API_KEY", "k");
-  drains.cert.mockClear();
-  drains.people.mockClear();
+  drains.all.mockClear();
 });
 
 describe("internal cron tasks", () => {
@@ -59,22 +57,21 @@ describe("internal cron tasks", () => {
   it("drains the email queues on the live site", async () => {
     db = fakeDb({});
     const r = await call("drain-email-queues");
-    expect(await r.json()).toMatchObject({ ok: true, certificates: { sent: 2 }, peopleAndForms: { sent: 1 } });
-    expect(drains.cert).toHaveBeenCalledTimes(1);
-    expect(drains.people).toHaveBeenCalledWith(db, { all: true });
+    expect(await r.json()).toMatchObject({ ok: true, sent: 3, left: 0 });
+    expect(drains.all).toHaveBeenCalledWith(db, null);
   });
 
   it("never drains on a preview site or without email", async () => {
     vi.stubEnv("VERCEL_ENV", "preview");
     db = fakeDb({});
     expect(await (await call("drain-email-queues")).json()).toMatchObject({ skipped: "not the live site" });
-    expect(drains.cert).not.toHaveBeenCalled();
+    expect(drains.all).not.toHaveBeenCalled();
     expect(drainAllowed({ VERCEL_ENV: "production" })).toEqual({ ok: false, why: "email is not set up" });
     expect(drainAllowed({ VERCEL_ENV: "development", RESEND_API_KEY: "k" }).ok).toBe(false);
   });
 
   it("a drain error answers 500 so the run fails and alerts", async () => {
-    drains.people.mockResolvedValueOnce({ error: "Couldn't read the waiting emails.", sent: 0, failed: 0, left: 0 });
+    drains.all.mockResolvedValueOnce({ error: "Couldn't read the waiting emails.", sent: 0, failed: 0, left: 0 });
     db = fakeDb({});
     expect((await call("drain-email-queues")).status).toBe(500);
   });

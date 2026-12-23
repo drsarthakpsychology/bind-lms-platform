@@ -7,11 +7,13 @@ import { answerRun, finishRun, startRun, type AnswerResult, type FinishResult, t
  * `opts.pictures`: the client shows the patient picture above a question.
  * The website and newer app builds send it; older app builds send nothing
  * and get only questions that make sense without the picture.
+ * `opts.lead`: how long the client counts down after the deal (the app).
  */
-export async function startBlitz(opts?: { pictures?: boolean }): Promise<StartResult> {
+export async function startBlitz(opts?: { pictures?: boolean; lead?: number }): Promise<StartResult> {
   const me = await currentPlayer();
   if (!me) return { ok: false, error: "Please sign in again." };
-  return startRun(me.id, { pictures: !!opts && typeof opts === "object" && opts.pictures === true });
+  const o = opts && typeof opts === "object" ? opts : {};
+  return startRun(me.id, { pictures: o.pictures === true, ...(typeof o.lead === "number" ? { lead: o.lead } : {}) });
 }
 
 export async function answerBlitz(token: string, n: number, choice: number): Promise<AnswerResult> {

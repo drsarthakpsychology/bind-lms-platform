@@ -10,7 +10,7 @@ import "server-only";
  * its history is read from there (src/lib/prep/history.ts), not from here.
  */
 import { createAdminClient } from "@/lib/supabase/server";
-import { withRetry } from "@/lib/save/retry";
+import { isTransient, withRetry } from "@/lib/save/retry";
 import { clientIdMissing } from "@/lib/save/once";
 import { cleanItem, cleanPick, isHistoryTool, nextRow, orderByHistory, seededRng, type History, type HistoryRow, type HistoryTool } from "./order";
 
@@ -114,7 +114,7 @@ export function plannedRows(had: ReadonlyMap<string, HistoryRow>, answers: reado
 
 /**
  * What an answer-history write means. "unavailable" = the table is not
- * installed yet (drop, don't retry); "retry" = a passing failure (a timeout).
+ * installed yet, or the database refuses the row (drop, don't retry); "retry" = a passing failure (a timeout).
  */
 export type HistoryWriteStatus = "saved" | "retry" | "unavailable";
 
@@ -147,7 +147,7 @@ async function writeHistory(userId: string, tool: HistoryTool, answers: readonly
       if (got.error) {
         if (tableMissing(got.error)) return "unavailable";
         console.error("recordHistory: answer_history read failed:", got.error.code, got.error.message);
-        return "retry";
+        return isTransient(got.error) ? "retry" : "unavailable";
       }
       const read = new Map<string, HistoryRow>();
       for (const r of got.data ?? []) {
@@ -176,7 +176,8 @@ async function writeHistory(userId: string, tool: HistoryTool, answers: readonly
     if (upErr) {
       if (tableMissing(upErr)) return "unavailable";
       console.error("recordHistory: answer_history write failed:", upErr.code, upErr.message);
-      return "retry";
+      // A write the database refuses would be refused for ever: do not ask for it again.
+      return isTransient(upErr) ? "retry" : "unavailable";
     }
     return "saved";
   } catch (e) {

@@ -27,7 +27,10 @@ export function CohortsListV2({
   tablesMissing,
   newForm,
   canAdd = true,
+  batches,
 }: {
+  /** The "Batches I see" setting. */
+  batches?: React.ReactNode;
   cohorts: CohortRowV2[];
   unassigned: number;
   tablesMissing?: boolean;
@@ -113,6 +116,7 @@ export function CohortsListV2({
           ) : null}
         </>
       )}
+      {batches}
     </AdminPage>
   );
 }

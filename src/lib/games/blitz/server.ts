@@ -3,7 +3,7 @@ import { istToday } from "@/lib/learn/engine";
 import { awardXp, XP_SOURCES } from "@/lib/leagues/xp";
 import { admin, cohortPeers, isMissing, namesFor } from "../server";
 import { sign, secretSeed, verify } from "../token";
-import { BLITZ_MS, blitzXp, emptyRun, plausible, step, timing, type RunState } from "./engine";
+import { BLITZ_MS, blitzXp, emptyRun, MAX_LEAD_MS, moveStart, plausible, readingMs, step, timing, type RunState } from "./engine";
 import { blitzBank, blitzDeck, promptOf, questionAt, type BlitzPrompt } from "./questions";
 import { loadHistory, record } from "@/lib/history/server";
 import { mulberry32 } from "../rng";
@@ -72,13 +72,17 @@ function readToken(raw: unknown, uid: string): Token | null {
   return t;
 }
 
-/** `pictures`: the client shows the patient picture (`case`). The website and newer app builds say so. */
-export async function startRun(uid: string, opts: { pictures?: boolean } = {}): Promise<StartResult> {
+/**
+ * `pictures`: the client shows the patient picture (`case`). The website and newer app builds say so.
+ * `lead`: the client counts 3, 2, 1 after the deal, so the clock starts this much later.
+ */
+export async function startRun(uid: string, opts: { pictures?: boolean; lead?: number } = {}): Promise<StartResult> {
   const plain = opts.pictures !== true;
   const bank = blitzBank(!plain);
   const run = crypto.randomUUID();
   const seed = secretSeed("blitz", run);
   const now = Date.now();
+  const begin = now + Math.min(MAX_LEAD_MS, Math.max(0, Number(opts.lead) || 0));
   let stored = false;
   try {
     const { error } = await admin()
@@ -92,7 +96,7 @@ export async function startRun(uid: string, opts: { pictures?: boolean } = {}): 
   // Answer history: never-seen questions first, then missed ones, right ones last.
   const history = await loadHistory(uid, "blitz");
   const deck = history.ready && history.map.size ? blitzDeck(history.map, now, mulberry32(seed), undefined, bank) : undefined;
-  const token: Token = { v: 1, run, uid, seed, start: now, last: now, s: emptyRun(), stored, ...(deck ? { deck } : {}), ...(plain ? { plain: true as const } : {}) };
+  const token: Token = { v: 1, run, uid, seed, start: begin, last: now, s: emptyRun(), stored, ...(deck ? { deck } : {}), ...(plain ? { plain: true as const } : {}) };
   return { ok: true, token: sign(token), question: promptOf(questionAt(seed, 0, bank, deck), 0), msLeft: BLITZ_MS };
 }
 
@@ -106,11 +110,12 @@ export async function answerRun(uid: string, raw: unknown, n: number, choice: nu
   const bank = blitzBank(t.plain !== true);
   const q = questionAt(t.seed, n, bank, t.deck);
   if (!Number.isInteger(choice) || choice < 0 || choice >= q.options.length) return { ok: false, error: "Pick one of the answers." };
-  const right = choice === q.answer;
-  const { state, gained, levelUp } = step(t.s, right);
+  let right = choice === q.answer;
+  let repeat = false;
 
   if (t.stored) {
     try {
+      const { state } = step(t.s, right);
       const { data, error } = await admin()
         .from(TABLE)
         .update({ score: state.score, correct: state.correct, answered: state.answered, best_combo: state.best })
@@ -119,16 +124,26 @@ export async function answerRun(uid: string, raw: unknown, n: number, choice: nu
         .eq("answered", t.s.answered)
         .is("finished_at", null)
         .select("id");
-      if (!error && !data?.length) return { ok: false, error: "That question was already answered." };
+      if (!error && !data?.length) {
+        // The first tap was saved but its reply was lost (weak internet): give that same result again,
+        // so the round goes on. The first answer stands; a second try never changes it.
+        const { data: row } = await admin().from(TABLE).select("correct, answered, finished_at").eq("run_id", t.run).eq("user_id", uid).maybeSingle();
+        if (!row || row.finished_at || Number(row.answered) !== t.s.answered + 1) return { ok: false, error: "That question was already answered." };
+        right = Number(row.correct) === t.s.correct + 1;
+        repeat = true;
+      }
       if (error) console.warn("blitz answer: save failed:", error.message);
     } catch (e) {
       console.warn("blitz answer: save failed:", e instanceof Error ? e.message : e);
     }
   }
 
-  later(() => record(uid, "blitz", q.id, right));
-  const next: Token = { ...t, last: now, s: state };
-  const msLeft = Math.max(0, t.start + BLITZ_MS - now);
+  const { state, gained, levelUp } = step(t.s, right);
+  if (!repeat) later(() => record(uid, "blitz", q.id, right));
+  const nextQ = questionAt(t.seed, state.answered, bank, t.deck);
+  const start = moveStart(t.start, now, right, readingMs(nextQ));
+  const next: Token = { ...t, start, last: now, s: state };
+  const msLeft = Math.min(BLITZ_MS, Math.max(0, start + BLITZ_MS - now));
   return {
     ok: true,
     token: sign(next),
@@ -139,7 +154,7 @@ export async function answerRun(uid: string, raw: unknown, n: number, choice: nu
     gained,
     levelUp,
     state,
-    next: msLeft > 0 ? promptOf(questionAt(t.seed, state.answered, bank, t.deck), state.answered) : null,
+    next: msLeft > 0 ? promptOf(nextQ, state.answered) : null,
     msLeft,
   };
 }

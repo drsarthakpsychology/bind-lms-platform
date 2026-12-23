@@ -95,13 +95,13 @@ function installExtrasRpc(today: string) {
       if (settings && ((settings.holidays as string[]) ?? []).includes(String(a.p_date))) return { data: { ok: false, status: "holiday" }, error: null };
       if (!(t().cohort_members ?? []).some((m) => m.cohort_id === extra.cohort_id && m.user_id === a.p_user)) return { data: { ok: false, status: "not_member" }, error: null };
       const st = (t().clinic_opd_students ?? []).find((r) => r.cohort_id === extra.cohort_id && r.user_id === a.p_user);
-      if (st && st.status !== "active") return { data: { ok: false, status: "not_active" }, error: null };
+      if (st?.status !== "active") return { data: { ok: false, status: "not_active" }, error: null };
       if ((t().clinic_opd_away ?? []).some((r) => r.cohort_id === extra.cohort_id && r.user_id === a.p_user && r.date === a.p_date)) return { data: { ok: false, status: "away" }, error: null };
       const slot = (t().clinic_opd_extra_slots ?? []).find((r) => r.extra_id === a.p_extra && r.date === a.p_date && r.batch === a.p_batch);
       if (!slot) return { data: { ok: false, status: "no_slot" }, error: null };
       const used = (t().clinic_opd_assignments ?? []).filter((r) => r.extra_id === a.p_extra && r.date === a.p_date && r.batch === a.p_batch && r.state === "published").length;
       if (used >= Number(slot.capacity)) return { data: { ok: false, status: "full" }, error: null };
-      if ((t().clinic_opd_assignments ?? []).some((r) => r.cohort_id === extra.cohort_id && r.user_id === a.p_user && r.date === a.p_date && r.state === "published")) return { data: { ok: false, status: "conflict" }, error: null };
+      if ((t().clinic_opd_assignments ?? []).some((r) => r.user_id === a.p_user && r.date === a.p_date && r.state === "published")) return { data: { ok: false, status: "conflict" }, error: null };
       const id = crypto.randomUUID();
       (t().clinic_opd_assignments ??= []).push({ id, cohort_id: extra.cohort_id, user_id: a.p_user, date: a.p_date, batch: a.p_batch, state: "published", source: "new", origin: "admin", pinned: true, kind: "extra", extra_id: a.p_extra });
       const have = (t().clinic_opd_extra_interests ?? []).find((r) => r.extra_id === a.p_extra && r.user_id === a.p_user);

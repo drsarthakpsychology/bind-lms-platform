@@ -198,6 +198,32 @@ describe("Rx Detective", () => {
     expect(screen.getByTestId("verdict")).toBeTruthy();
     expect(screen.getByTestId("verdict-learn")).toBeTruthy();
   });
+
+  it("shows a right pick as right and a wrong pick as wrong, whatever the option ids are", async () => {
+    await render(<RxGame />);
+    await playFrom();
+    const RIGHT = ["D2 action in the movement pathway", "Serotonin syndrome", "Amitriptyline: falls, confusion and urine retention at his age"];
+    let checked = 0;
+    for (let n = 0; n < 4; n++) {
+      await waitFor(() => expect(screen.getByTestId("rx-option-0")).toBeTruthy());
+      const rows = [0, 1, 2, 3].map((k) => String(screen.getByTestId(`rx-option-${k}`).props.accessibilityLabel));
+      const right = rows.findIndex((l) => RIGHT.some((r) => l.endsWith(r)));
+      if (right < 0) {
+        for (let k = 0; k < 4; k++) await press("rx-option-0");
+      } else {
+        // One case answered wrong, the others right.
+        const tap = checked === 0 ? (right + 1) % 4 : right;
+        await press(`rx-option-${tap}`);
+        await waitFor(() => expect(screen.getByTestId("rx-next")).toBeTruthy());
+        expect(screen.getByTestId(`rx-option-${right}`).props.accessibilityLabel).toContain("Correct answer");
+        if (tap !== right) expect(screen.getByTestId(`rx-option-${tap}`).props.accessibilityLabel).toContain("Your answer");
+        else expect(screen.queryAllByLabelText(/Your answer/)).toHaveLength(0);
+        checked++;
+      }
+      await press("rx-next");
+    }
+    expect(checked).toBe(3);
+  });
 });
 
 describe("MSE Lab", () => {

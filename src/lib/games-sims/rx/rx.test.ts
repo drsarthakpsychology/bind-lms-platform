@@ -3,8 +3,10 @@ import { makeRng } from "../common";
 import { TOPICS } from "@/lib/learn/model/topics";
 import { MEDS } from "@/lib/meds";
 import { MECHANISMS } from "@/lib/meds/mechanisms";
-import { DRUGS, EFFECTS, FAMILY, MYSTERIES, OUTCOMES, OVERLAP, PUZZLES } from "./content";
+import { DRUGS, EFFECTS, FAMILY, MYSTERIES, OUTCOMES, PUZZLES } from "./content";
+import { AE_LINES, ARGUABLE, CHAIN_WRONG, chainWrong, MON_LINES, type AeKey, type MonKey } from "./chain-wrong";
 import { EMPHASIS, PROFILE, conceptsOf } from "./drugs";
+import { isRight } from "./rules";
 import { attemptsFor, buildRun, canDistract, chainOptions, grade, LIVES, rxXp, runSummary, STEPS, type Answer } from "./game";
 
 /** Indian brands checked by hand for the first 21 Rx Detective medicines: all must still be offered. */
@@ -80,7 +82,8 @@ describe("Rx Detective medicines come from the shared Medicines reference", () =
       expect([...m.common, ...m.serious], `${d.id} ae`).toContain(d.ae);
       expect(m.checks, `${d.id} mon`).toContain(d.mon);
       expect(d.target.receptor).toBe(MECHANISMS[d.id].receptor.name);
-      for (const dose of m.doses) expect(d.dose).toContain(dose.amount);
+      for (const dose of m.doses) expect(`${d.dose}, ${d.level ?? ""}`).toContain(dose.amount);
+      expect(d.dose).not.toMatch(/mmol/);
     }
   });
   it("keeps the hand-checked Indian brand names", () => {
@@ -105,34 +108,64 @@ describe("Rx Detective medicines come from the shared Medicines reference", () =
 });
 
 describe("Rx Detective rules", () => {
-  it("chain distractors are never also true: other family, other topic, no shared idea with the asked medicine", () => {
+  it("every step has the right answer and three other options", () => {
     const rng = makeRng(7);
+    for (let k = 0; k < 20; k++)
+      for (const d of DRUGS)
+        for (const s of STEPS) {
+          const opts = chainOptions(d, s.key, rng);
+          expect(opts).toContain(d[s.key]);
+          expect(new Set(opts).size, `${d.id} ${s.key}`).toBe(4);
+        }
+  });
+  it("class and mechanism options share no idea with how the asked medicine works, and no arguable pair", () => {
+    const rng = makeRng(8);
     for (const d of DRUGS)
-      for (const s of STEPS) {
-        const opts = chainOptions(d, s.key, rng);
-        expect(opts).toContain(d[s.key]);
-        expect(new Set(opts).size).toBe(opts.length);
-        expect(opts.length, `${d.id} ${s.key}`).toBe(4);
-        const own = s.key === "cls" || s.key === "mech" ? PROFILE[d.id].pharm : PROFILE[d.id].clinical;
-        for (const o of opts) {
-          if (o === d[s.key]) continue;
-          const from = DRUGS.filter((x) => x[s.key] === o && canDistract(d, x, s.key));
-          expect(from.length, `${d.id} ${s.key}: ${o}`).toBeGreaterThan(0);
+      for (const key of ["cls", "mech"] as const)
+        for (const o of chainOptions(d, key, rng)) {
+          if (o === d[key]) continue;
+          const from = DRUGS.filter((x) => x[key] === o && canDistract(d, x, key));
+          expect(from.length, `${d.id} ${key}: ${o}`).toBeGreaterThan(0);
           for (const x of from) {
             expect(FAMILY[x.id]).not.toBe(FAMILY[d.id]);
-            if (s.key !== "cls") {
-              expect(x.topic).not.toBe(d.topic);
-              expect(OVERLAP.some((g) => g.includes(d.id) && g.includes(x.id))).toBe(false);
-            }
+            expect(ARGUABLE[x.id] ?? []).not.toContain(d.id);
           }
-          for (const c of conceptsOf(o)) expect(own.has(c), `${d.id} ${s.key}: "${o}" shares ${c}`).toBe(false);
+          for (const c of conceptsOf(o)) expect(PROFILE[d.id].has(c), `${d.id} ${key}: "${o}" shares ${c}`).toBe(false);
         }
-      }
   });
-  it("never offers clozapine's blood count as a wrong check for another medicine that needs blood counts", () => {
-    const carbamazepine = DRUGS.find((x) => x.id === "carbamazepine")!;
-    const clozapine = DRUGS.find((x) => x.id === "clozapine")!;
-    expect(canDistract(carbamazepine, clozapine, "mon")).toBe(false);
+  it("side effect and check: three fixed wrong options each, never one that is true for the medicine", () => {
+    const ids = new Set(DRUGS.map((d) => d.id));
+    expect(Object.keys(CHAIN_WRONG).sort()).toEqual([...ids].sort());
+    for (const line of [...Object.values(AE_LINES), ...Object.values(MON_LINES)]) for (const id of line.notFor) expect(ids.has(id), id).toBe(true);
+    for (const d of DRUGS) {
+      const w = CHAIN_WRONG[d.id];
+      expect(new Set(w.ae).size, d.id).toBe(3);
+      expect(new Set(w.mon).size, d.id).toBe(3);
+      for (const k of w.ae) expect(AE_LINES[k as AeKey].notFor, `${d.id} ${k}`).not.toContain(d.id);
+      for (const k of w.mon) expect(MON_LINES[k as MonKey].notFor, `${d.id} ${k}`).not.toContain(d.id);
+      // Nothing the reference itself says about this medicine.
+      const m = MEDS.find((x) => x.id === d.id)!;
+      const own = [...m.common, ...m.serious, ...m.checks, ...m.standout].map((x) => x.toLowerCase());
+      for (const o of [...chainWrong(d.id, "ae"), ...chainWrong(d.id, "mon")]) expect(own.some((x) => x.includes(o.toLowerCase())), `${d.id}: ${o}`).toBe(false);
+    }
+  });
+  it("never offers the facts that used to be marked wrong", () => {
+    const all = Object.keys(CHAIN_WRONG).flatMap((id) => [...chainWrong(id, "ae"), ...chainWrong(id, "mon")]).join("|");
+    for (const vague of ["Low sodium", "Suicidal", "QT", "taper", "medicine list", "Consent", "Insomnia", "Headache", "Dizziness", "Confusion"]) expect(all).not.toContain(vague);
+  });
+  it("counts a chain with three of four right as right in the answer history", () => {
+    const d = DRUGS[0];
+    expect(isRight(grade({ kind: "chain", id: d.id, picks: [d.cls, d.mech, d.ae, "nope"] })!.score)).toBe(true);
+    expect(isRight(grade({ kind: "chain", id: d.id, picks: [d.cls, d.mech, "nope", "nope"] })!.score)).toBe(false);
+  });
+  it("answer cards say what a medicine really does, and keep blood levels apart from doses", () => {
+    const line = (id: string) => DRUGS.find((d) => d.id === id)!.target.line;
+    for (const id of ["lorazepam", "clonazepam", "alprazolam", "diazepam", "chlordiazepoxide", "zolpidem"]) {
+      expect(line(id)).toContain("binds the GABA-A receptor at its own side site");
+      expect(line(id)).not.toContain("does not bind");
+    }
+    for (const d of DRUGS) expect(d.target.line).not.toContain("at a receptor.");
+    expect(DRUGS.find((d) => d.id === "lithium")!.level).toMatch(/0\.6 to 0\.8 mmol\/L/);
   });
   it("builds an interleaved run of 12 and grades with partial credit", () => {
     const run = buildRun("mixed", makeRng(3));

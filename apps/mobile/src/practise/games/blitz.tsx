@@ -16,9 +16,13 @@ import { say } from "../say";
 import { type Ticker, useTick, useTicker } from "../ticker";
 import { BLITZ_MS, multiplier, type BlitzAnswer, type BlitzFinish, type BlitzPrompt, type BlitzStart } from "../types";
 
-const HOW = ["You have **60 seconds**. The clock is the server's: it does not pause.", "Tap the answer. The next question comes at once.", "Three right in a row doubles your points, six triples them, ten makes it four times.", "A wrong answer only resets the streak. Nothing is taken away."];
+const HOW = ["You have **60 seconds**. The clock stops while you see the answer, and long questions bring a little more time.", "Tap the answer. The next question comes at once.", "Three right in a row doubles your points, six triples them, ten makes it four times.", "A wrong answer only resets the streak. Nothing is taken away."];
 const HOLD_RIGHT = 420;
 const HOLD_WRONG = 1100;
+/** The 3, 2, 1 after the deal: the server starts its clock this much later. */
+const LEAD_MS = 2000;
+/** A tap this soon after a new question appears was meant for the last one: it is ignored. */
+const FRESH_MS = 300;
 
 /** The phone's clock, only to draw the server's time left between replies. */
 const clock = () => Date.now();
@@ -55,6 +59,10 @@ export function BlitzGame() {
   const token = React.useRef<string | null>(null);
   const endAt = React.useRef(0);
   const finishing = React.useRef(false);
+  /** When the server's clock runs out for the first question. */
+  const serverEnd = React.useRef(0);
+  /** When the question on screen replaced the last one (0 for the first). */
+  const freshAt = React.useRef(0);
   /** The answer that was tapped and is on its way: it turns ink at once, before the server replies. */
   const [sent, setSent] = React.useState<number | null>(null);
   const lastTen = React.useRef(false);
@@ -110,7 +118,8 @@ export function BlitzGame() {
     if (phase.t !== "count") return;
     const n = phase.n;
     const go = () => {
-      endAt.current = clock() + BLITZ_MS;
+      // The server's own end, so an answer in the last seconds is never refused after a slow start.
+      endAt.current = Math.min(clock() + BLITZ_MS, serverEnd.current);
       setPhase({ t: "run" });
     };
     if (n <= 0) {
@@ -140,7 +149,7 @@ export function BlitzGame() {
     setPhase({ t: "count", n: 3 });
     let failed = false;
     const r = await mv.run(() =>
-      play<BlitzStart>("blitz", "start", { pictures: true }).catch((e: unknown) => {
+      play<BlitzStart>("blitz", "start", { pictures: true, lead: LEAD_MS }).catch((e: unknown) => {
         failed = true;
         throw e;
       }),
@@ -151,13 +160,15 @@ export function BlitzGame() {
       return;
     }
     token.current = r.token;
+    freshAt.current = 0;
+    serverEnd.current = clock() + LEAD_MS + r.msLeft;
     setQ(r.question);
     left.set(r.msLeft);
     setDealt(true);
   };
 
   const answer = async (choice: number) => {
-    if (!q || reveal || phase.t !== "run") return;
+    if (!q || reveal || phase.t !== "run" || clock() - freshAt.current < FRESH_MS) return;
     const asked = q;
     setSent(choice);
     const r = await mv.run(() => play<BlitzAnswer>("blitz", "answer", token.current, asked.n, choice));
@@ -174,6 +185,7 @@ export function BlitzGame() {
     setTimeout(
       () => {
         setReveal(null);
+        freshAt.current = clock();
         if (r.next) setQ(r.next);
         else void finish();
       },
@@ -242,7 +254,7 @@ export function BlitzGame() {
             </T>
           ) : null}
           <T v="label" tone="muted">
-            {q.kind === "tf" ? "True or false" : "Pick one"}
+            {q.kind === "tf" ? "Is this true or false?" : "Pick one"}
           </T>
           <T v="h2" testID="blitz-prompt">
             {q.prompt}

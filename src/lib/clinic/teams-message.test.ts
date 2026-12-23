@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   notifyClinicResult: vi.fn(async () => ({ notified: 0, failed: 0 })),
-  sendNotifications: vi.fn(async () => ({ error: null, created: 0, emailed: 0, emailFailed: 0, batchId: null })),
+  sendNotifications: vi.fn(async () => ({ error: null as string | null, created: 0, emailed: 0, emailFailed: 0, batchId: null })),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -46,7 +46,7 @@ function seed(ids: string[] = MEMBERS) {
   resetGuard({ clinic_teams: [teamRow], clinic_team_members: memberRows(ids) });
 }
 
-const OK = (created: number, emailFailed = 0) => ({ error: null, created, emailed: created, emailFailed, batchId: null });
+const OK = (created: number, emailFailed = 0) => ({ error: null as string | null, created, emailed: created, emailFailed, batchId: null });
 
 beforeEach(() => {
   h.notifyClinicResult.mockReset();
@@ -99,5 +99,17 @@ describe("messageTeam", () => {
     h.sendNotifications.mockResolvedValueOnce(OK(1, 0));
     const r = await messageTeam(clinicDb(), { cohortId: COHORT, teamId: TEAM, text: "Hello" }, ADMIN_ID);
     expect(r).toEqual({ notified: 1, failed: 2, total: 3 });
+  });
+
+  it("counts students, not emails: a failed email copy is not a missed student", async () => {
+    seed();
+    h.sendNotifications.mockResolvedValueOnce(OK(3, 2));
+    expect(await messageTeam(clinicDb(), { cohortId: COHORT, teamId: TEAM, text: "Hello" }, ADMIN_ID)).toEqual({ notified: 3, failed: 0, total: 3 });
+  });
+
+  it("says the reason when nobody got it", async () => {
+    seed();
+    h.sendNotifications.mockResolvedValueOnce({ ...OK(0), error: "The notice could not be saved." });
+    await expect(messageTeam(clinicDb(), { cohortId: COHORT, teamId: TEAM, text: "Hello" }, ADMIN_ID)).rejects.toMatchObject({ message: "The notice could not be saved." });
   });
 });

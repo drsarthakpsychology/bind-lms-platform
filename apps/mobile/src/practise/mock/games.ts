@@ -115,9 +115,9 @@ const RX: RxKey[] = [
     page: { id: "lithium", name: "Lithium" },
   },
   {
-    pub: { title: "Which medicine?", kind: "mystery", who: "Priya, 29", story: "Started a new medicine for schizophrenia two weeks ago. Now restless, can't sit still, paces the ward.", clues: ["A dopamine partial agonist", "Low risk of weight gain"], drug: "a second-generation antipsychotic", brand: "", options: [{ id: "aripiprazole", label: "Aripiprazole" }, { id: "olanzapine", label: "Olanzapine" }, { id: "clozapine", label: "Clozapine" }, { id: "haloperidol", label: "Haloperidol" }] },
-    correct: ["aripiprazole"],
-    reveal: { kind: "mystery", label: "Aripiprazole", why: "A partial agonist at D2 with akathisia as its common early side effect, and little weight gain.", not: "Olanzapine would sedate and raise appetite.", receptor: "D2 partial agonist", drug: "aripiprazole" },
+    pub: { title: "Mystery: Aripiprazole", kind: "mystery", who: "Priya, 29", story: "Started a new medicine for schizophrenia two weeks ago. Now restless, can't sit still, paces the ward.", clues: ["A dopamine partial agonist", "Low risk of weight gain"], drug: "Aripiprazole", brand: "Arip MT", options: [{ id: "h1", label: "Histamine H1 block" }, { id: "d2ns", label: "D2 action in the movement pathway" }, { id: "m1", label: "Muscarinic M1 block" }, { id: "gaba", label: "GABA-A boost" }] },
+    correct: ["d2ns"],
+    reveal: { kind: "mystery", label: "D2 action in the movement pathway", why: "Aripiprazole is a partial agonist at D2, with restlessness (akathisia) as its common early side effect.", not: "Histamine block would make her sleepy, not restless.", receptor: "D2 partial agonist", drug: "aripiprazole" },
     page: { id: "aripiprazole", name: "Aripiprazole" },
   },
   {
@@ -148,7 +148,10 @@ const rx = {
       const k = picks.length - 1;
       return { ok: true, token: swap(input.token, { ...run, picks }), step: { right: picks[k] === key.correct[k], correct: key.correct[k]! } };
     }
-    const parts = key.correct.map((c, k) => ({ ok: picks[k] === c, chosen: picks[k] ?? null, correct: c }));
+    // As the real server does: `answer` is an option id, the graded parts carry labels.
+    const pub = key.pub;
+    const label = (id: string | undefined) => (pub.kind === "chain" ? id : (pub.options.find((o) => o.id === id)?.label ?? id)) ?? null;
+    const parts = key.correct.map((c, k) => ({ ok: picks[k] === c, chosen: label(picks[k]), correct: label(c) ?? c }));
     const score = parts.filter((p) => p.ok).length / parts.length;
     const answered: P.RxAnswered = { graded: { score, parts }, answer: key.correct[key.correct.length - 1]!, reveal: key.reveal, learn: [{ id: key.page.id, name: key.page.name }], pages: [key.page] };
     return { ok: true, token: swap(input.token, { ...run, i: run.i + 1, picks: [], scores: [...run.scores, score] }), answered };

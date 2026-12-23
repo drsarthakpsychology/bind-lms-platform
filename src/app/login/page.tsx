@@ -1,3 +1,4 @@
+import { returnPath } from "@/lib/auth/return-path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -14,15 +15,16 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ email?: string; setup?: string; why?: string }>;
+  searchParams: Promise<{ email?: string; setup?: string; why?: string; next?: string }>;
 }) {
   const session = await getSession();
 
+  const { email, setup, why, next: rawNext } = await searchParams;
+  const next = returnPath(rawNext);
   if (session.status === "ok") {
-    redirect("/dashboard");
+    redirect(next ?? "/dashboard");
   }
 
-  const { email, setup, why } = await searchParams;
   const defaultEmail = typeof email === "string" && email.length < 200 ? email : undefined;
 
   return (
@@ -40,7 +42,7 @@ export default async function LoginPage({
           You were signed out here because your account was opened on another device. Sign in again to carry on.
         </p>
       ) : null}
-      <LoginForm defaultEmail={defaultEmail} />
+      <LoginForm defaultEmail={defaultEmail} next={next} />
       <p className="mt-5 border-t-2 border-foreground/10 pt-4 text-small text-muted-foreground">
         Forgot your password?{" "}
         <a href={CONTACT.whatsappHref} className="font-semibold text-link underline underline-offset-4 hover:text-foreground">

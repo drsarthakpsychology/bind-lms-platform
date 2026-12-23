@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, ChevronDown, Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { CHOICE_TYPES, FIELD_TYPE_LABEL, FIELD_TYPES, LIMITS, blankField, makeKey, type FieldType, type FormField } from "@/lib/forms/fields";
+import { CHOICE_TYPES, FIELD_TYPE_LABEL, FIELD_TYPES, LIMITS, blankField, formSections, makeKey, type FieldType, type FormField } from "@/lib/forms/fields";
 import { FormFields } from "@/components/forms/form-fields";
 import { cn } from "@/lib/utils";
 import { createForm, updateForm } from "./actions";
@@ -127,7 +127,15 @@ export function FormBuilder({ formId, initial, reservedKeys, responses }: Builde
           <h2 className="text-h2 break-words">{title || "Untitled form"}</h2>
           {description ? <p className="mt-2 whitespace-pre-wrap text-muted-foreground">{description}</p> : null}
           <form className="mt-6" onSubmit={(e) => e.preventDefault()}>
-            <FormFields fields={previewFields} idPrefix="preview" />
+            <div className="space-y-8">
+              {formSections(previewFields).map((p, i, all) => (
+                <section key={p.fields[0].key}>
+                  {all.length > 1 ? <p className="text-small font-semibold text-muted-foreground">Part {i + 1} of {all.length}</p> : null}
+                  {p.title ? <h3 className="mb-4 text-h3 break-words">{p.title}</h3> : null}
+                  <FormFields fields={p.fields} idPrefix="preview" />
+                </section>
+              ))}
+            </div>
             <button type="button" disabled className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-md border-2 border-foreground bg-primary text-base font-bold text-primary-foreground opacity-60">
               Send
             </button>
@@ -167,6 +175,7 @@ export function FormBuilder({ formId, initial, reservedKeys, responses }: Builde
                 const expanded = expandedUid === r.uid;
                 return (
                   <li key={r.uid} className="rounded-[10px] border-2 border-foreground bg-card">
+                    {f.section ? <p className="border-b-2 border-foreground px-4 py-2 text-sm font-bold break-words">Section: {f.section}</p> : null}
                     <div className="flex items-center gap-2 p-4">
                       <button
                         type="button"
@@ -230,6 +239,12 @@ export function FormBuilder({ formId, initial, reservedKeys, responses }: Builde
                           <input type="checkbox" checked={f.required} onChange={(e) => patch(r.uid, { required: e.target.checked })} className="size-5 accent-primary" />
                           <span className="text-sm font-semibold">Must answer</span>
                         </label>
+                        <div className="space-y-1.5">
+                          <label htmlFor={`section-${r.uid}`} className="block text-sm font-bold">
+                            Start a new section here <span className="font-normal text-muted-foreground">(optional)</span>
+                          </label>
+                          <input id={`section-${r.uid}`} className={input} value={f.section ?? ""} maxLength={LIMITS.section} onChange={(e) => patch(r.uid, { section: e.target.value || undefined })} placeholder="Section title. Each section is its own page." />
+                        </div>
                       </div>
                     ) : null}
                   </li>

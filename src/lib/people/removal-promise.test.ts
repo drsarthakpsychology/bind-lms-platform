@@ -41,6 +41,9 @@ function withLike(t: string) {
   return q;
 }
 
+/** One id per planned step: a table can be cleared by two columns (journal shares: given and received). */
+const rowId = (p: (typeof DELETE_PLAN)[number], who: string) => (DELETE_PLAN.find((x) => x.table === p.table) === p ? `${p.table}-${who}` : `${p.table}.${p.col}-${who}`);
+
 beforeEach(() => {
   const tables: Record<string, Record<string, unknown>[]> = {
     profiles: [profile({ id: "me", email: "owner@x.org", name: "Owner", role: "admin" }), profile({ id: "s1", email: "asha@x.org", name: "Asha Rao", roll_number: "VIBHA-000001" }), profile({ id: "s2", email: "ravi@x.org", name: "Ravi" })],
@@ -49,8 +52,8 @@ beforeEach(() => {
   // One row of theirs and one of another student's in every planned table.
   for (const p of DELETE_PLAN) {
     tables[p.table] ??= [];
-    tables[p.table].push({ id: `${p.table}-s1`, [p.col]: "s1", title: "my words", body: "my words", content: "my words", narrative: "my words", name: "Asha" });
-    tables[p.table].push({ id: `${p.table}-s2`, [p.col]: "s2", title: "their words", body: "their words", content: "their words", narrative: "their words", name: "Ravi" });
+    tables[p.table].push({ id: rowId(p, "s1"), [p.col]: "s1", title: "my words", body: "my words", content: "my words", narrative: "my words", name: "Asha" });
+    tables[p.table].push({ id: rowId(p, "s2"), [p.col]: "s2", title: "their words", body: "their words", content: "their words", narrative: "their words", name: "Ravi" });
   }
   tables.submissions = [
     { id: "sub1", user_id: "s1", assignment_id: A, audio_storage_path: `${A}/s1/1-voice.m4a`, text_content: "my answer" },
@@ -77,7 +80,7 @@ beforeEach(() => {
     { key: "login:app:fail:ravi@x.org", count: 3 },
   ];
   tables.credentials = [
-    { id: "cr1", credential_id: "VIBHA-C-1", type: "certificate", user_id: "s1", recipient_email: "asha@x.org", recipient_phone: "98" },
+    { id: "cr1", credential_id: "VIBHA-C-1", type: "certificate", status: "issued", student_name: "Asha Rao", user_id: "s1", recipient_email: "asha@x.org", recipient_phone: "98" },
     { id: "cr3", credential_id: "VIBHA-B-1", type: "badge", user_id: "s1" },
     { id: "cr2", credential_id: "VIBHA-C-2", type: "certificate", user_id: "s2", recipient_email: "ravi@x.org" },
   ];
@@ -126,26 +129,26 @@ describe("the public page and the delete code agree", () => {
 
 describe("deleteAccount does every step", () => {
   it("deletes or blanks their row in every planned table and leaves other students' rows alone", async () => {
-    expect(await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW })).toEqual({ error: null });
+    expect(await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true })).toEqual({ error: null });
     for (const p of DELETE_PLAN) {
-      const mine = of(p.table, `${p.table}-s1`);
+      const mine = of(p.table, rowId(p, "s1"));
       if (p.blank) {
         // The row stays (others' rows hang from it), with its words or link to them replaced.
         expect(mine, p.table).toMatchObject(p.blank);
       } else expect(mine, p.table).toBeUndefined();
-      expect(of(p.table, `${p.table}-s2`), `${p.table} (another student)`).toMatchObject({ [p.col]: "s2", title: "their words", name: "Ravi" });
+      expect(of(p.table, rowId(p, "s2")), `${p.table} (another student)`).toMatchObject({ [p.col]: "s2", title: "their words", name: "Ravi" });
     }
   });
 
   it("a doubt others replied to stays readable, with the words gone", async () => {
-    await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW });
+    await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true });
     expect(of("doubts", "doubts-s1")).toMatchObject({ user_id: "s1", title: REMOVED_TEXT, body: "" });
     expect(of("doubt_replies", "doubt_replies-s1")).toMatchObject({ body: REMOVED_TEXT, hidden: true });
     expect(of("wall_posts", "wall_posts-s1")).toMatchObject({ content: REMOVED_TEXT, is_anonymous: true });
   });
 
   it("removes assignment files and voice recordings, then the rows, never another student's file", async () => {
-    await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW });
+    await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true });
     expect([...objects].sort()).toEqual([`${A}/s2/1-voice.m4a`, `${A}/s2/9-notes.pdf`]);
     expect(db.tables.submissions.map((r) => r.id)).toEqual(["sub3"]);
     expect(db.tables.submission_files.map((r) => r.id)).toEqual(["f3"]);
@@ -153,25 +156,25 @@ describe("deleteAccount does every step", () => {
 
   it("keeps the rows when the files could not be removed, so a second run finds them", async () => {
     storageFails = true;
-    const r = await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW });
+    const r = await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true });
     expect(r.warning).toBeDefined();
     expect(db.tables.submissions.filter((x) => x.user_id === "s1")).toHaveLength(2);
     expect(of("profiles", "s1")!.email).toBe("asha@x.org");
     storageFails = false;
-    expect(await deleteAccount(client, ME, "s1", "Deleted account", { now: NOW })).toEqual({ error: null });
+    expect(await deleteAccount(client, ME, "s1", "Deleted account", { now: NOW, keepCertificates: true })).toEqual({ error: null });
     expect(db.tables.submissions.map((x) => x.id)).toEqual(["sub3"]);
     expect(objects.has(`${OTHER_A}/s1/2-essay.pdf`)).toBe(false);
   });
 
   it("assignment files count as not cleared without file storage", async () => {
     delete client.storage;
-    const r = await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW });
+    const r = await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true });
     expect(r.warning).toBeDefined();
     expect(db.tables.admin_audit_log[0].details).toMatchObject({ unfinished: ["submissions bucket"] });
   });
 
   it("deletes practice conversations, emails by their address, sign-in counters and badges; certificates stay checkable", async () => {
-    await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW });
+    await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true });
     expect(db.tables.sim_sessions.map((r) => r.id)).toEqual(["ss2"]);
     expect(db.tables.sim_turns.map((r) => r.id)).toEqual(["t2"]);
     expect(db.tables.sim_branches).toEqual([]);
@@ -188,9 +191,44 @@ describe("deleteAccount does every step", () => {
     expect(of("app_deletion_requests", "r1")).toMatchObject({ status: "done", email: null, reason: null });
   });
 
+  it("asks about a certificate first and changes nothing until the admin chooses", async () => {
+    const r = await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW });
+    expect(r).toMatchObject({ certificates: 1 });
+    expect(r.error).toMatch(/Keep certificate/);
+    expect(of("profiles", "s1")).toMatchObject({ name: "Asha Rao", status: "active" });
+    expect(of("cohort_members", "cohort_members-s1")).toBeDefined();
+  });
+
+  it("Remove certificate withdraws it and takes the name off; Keep leaves it as it was", async () => {
+    await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: false });
+    expect(of("credentials", "cr1")).toMatchObject({ status: "revoked", student_name: "Deleted account", revoke_reason: "[deleted]" });
+    expect(of("credentials", "cr2")).not.toHaveProperty("revoke_reason");
+  });
+
+  it("nothing of theirs is left in batches, OPD, teams, emails or enquiries, and case paper files go", async () => {
+    db.tables.clinic_case_papers = [{ id: "p1", user_id: "s1", r2_key: "papers/one.pdf" }, { id: "p2", user_id: "s2", r2_key: "papers/two.pdf" }];
+    db.tables.email_sends.push({ id: "m3", recipient: "asha@x.org", status: "pending" });
+    db.tables.enquiries = [{ id: "q1", email: "asha@x.org" }, { id: "q2", email: "ravi@x.org" }];
+    const files: string[] = [];
+    expect(await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true, deletePaperFile: async (k) => void files.push(k) })).toEqual({ error: null });
+    expect(files).toEqual(["papers/one.pdf"]);
+    expect(db.tables.clinic_case_papers.map((r) => r.id)).toEqual(["p2"]);
+    expect(of("email_sends", "m3")).toBeUndefined();
+    expect(db.tables.enquiries.map((r) => r.id)).toEqual(["q2"]);
+    for (const t of ["cohort_members", "course_enrollments", "clinic_opd_assignments", "clinic_team_members", "app_devices", "notifications"]) expect(db.tables[t].filter((r) => r.user_id === "s1"), t).toEqual([]);
+    expect(of("clinic_teams", "clinic_teams-s1")).toMatchObject({ lead_id: null });
+  });
+
+  it("keeps the paper rows when a file could not be removed, so Delete can finish it", async () => {
+    db.tables.clinic_case_papers = [{ id: "p1", user_id: "s1", r2_key: "papers/one.pdf" }];
+    const r = await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true, deletePaperFile: async () => { throw new Error("storage down"); } });
+    expect(r.warning).toBeDefined();
+    expect(db.tables.clinic_case_papers).toHaveLength(1);
+  });
+
   it("a database without the newer tables still finishes", async () => {
     for (const t of ["wall_posts", "sim_sessions", "app_device_changes", "email_inbound", "submissions"]) db.missing.add(t);
-    expect(await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW })).toEqual({ error: null });
+    expect(await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true })).toEqual({ error: null });
     expect(of("profiles", "s1")!.email).toBeNull();
   });
 });

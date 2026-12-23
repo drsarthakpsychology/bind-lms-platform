@@ -1,10 +1,11 @@
 import "server-only";
+import { isGone } from "@/lib/people/visible";
+import { adminSight } from "@/lib/people/sight";
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/db/all-rows";
 import { requestMemo } from "@/lib/app-api/context";
 import { loadActivity } from "@/lib/analytics/activity";
-import { isHiddenAccount } from "@/lib/people/hidden";
 import { presenceOf, type Presence } from "@/lib/people/presence";
 import { removalOf } from "./removal-rules";
 import { accountStatus, NEEDS_ACTION, type AccountStatus } from "./account-status";
@@ -50,7 +51,10 @@ export type RosterRow = {
 };
 
 export type Roster = {
+  /** The students the admin sees (Batches I see), with only the batches they see. */
   rows: RosterRow[];
+  /** Those plus students of batches left out, for a page opened by its own address (one student, one batch). */
+  everyone: RosterRow[];
   cohorts: { id: string; name: string; status: string | null; course_id: string | null; starts_on: string | null; ends_on: string | null }[];
   publishedLectures: number;
 };
@@ -76,7 +80,8 @@ async function readRoster(): Promise<Roster> {
     allRows(() => admin.from("progress").select("user_id, lesson_id").eq("is_completed", true).order("user_id").order("lesson_id")),
   ]);
 
-  const act = new Map(activity.rows.map((r) => [r.id, r]));
+  const sight = await adminSight();
+  const act = new Map(activity.everyone.map((r) => [r.id, r]));
   const cohorts = cohortsRes.error ? [] : (cohortsRes.data ?? []).filter((c) => !isTestCohort(c));
   const cohortName = new Map(cohorts.map((c) => [c.id as string, c.name as string]));
   const memberOf = new Map<string, string[]>();
@@ -136,9 +141,9 @@ async function readRoster(): Promise<Roster> {
   const failedTo = new Set((failedRes.data ?? []).map((f) => String(f.recipient).toLowerCase()));
 
   const now = Date.now();
-  const rows: RosterRow[] = (profilesRes.data ?? [])
-    // Deleted accounts are gone from the roster (their records stay, nameless).
-    .filter((p) => !isHiddenAccount(p) && removalOf(p) !== "deleted")
+  const everyone: RosterRow[] = (profilesRes.data ?? [])
+    // Removed and deleted people are gone from the roster (Remove people lists the ones who can come back).
+    .filter((p) => !isGone(p))
     .map((p) => {
       const id = p.id as string;
       const email = String(p.email ?? "");
@@ -208,9 +213,11 @@ async function readRoster(): Promise<Roster> {
     })
     .sort((a, b) => a.name.localeCompare(b.name));
 
+  const rows = everyone.filter((r) => !sight.hiddenPeople.has(r.id)).map((r) => (r.cohorts.some((c) => sight.hiddenCohorts.has(c.id)) ? { ...r, cohorts: r.cohorts.filter((c) => !sight.hiddenCohorts.has(c.id)) } : r));
   return {
     rows,
-    cohorts: cohorts.map((c) => ({
+    everyone,
+    cohorts: cohorts.filter((c) => !sight.hiddenCohorts.has(c.id as string)).map((c) => ({
       id: c.id as string,
       name: c.name as string,
       status: (c.status as string | null) ?? null,

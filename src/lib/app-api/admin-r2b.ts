@@ -1,4 +1,5 @@
 import "server-only";
+import { BATCH_KEY } from "@/lib/people/visible";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/server";
 import { LEARNING_CATALOG } from "@/lib/insights/load";
@@ -181,7 +182,7 @@ export type AdminSwitches = { v: 1; groups: { title: string; items: { key: strin
 
 export async function adminSwitches(admin: SupabaseClient): Promise<AdminSwitches> {
   const { data } = await admin.from("feature_flags").select("key, status, enabled").order("key");
-  const rows = (data ?? []).filter((f) => !RETIRED.has(String(f.key)));
+  const rows = (data ?? []).filter((f) => !RETIRED.has(String(f.key)) && !String(f.key).startsWith(BATCH_KEY));
   const state = (f: { status?: unknown; enabled?: unknown }): FlagState => (f.status === "off" || f.status === "live" || f.status === "unlocked" ? f.status : f.enabled ? "unlocked" : "off");
   const desc = new Map(PRACTICE_TOOLS.map((t) => [t.flag as string, t.description]));
   const placed = new Set(GROUPS.flatMap((g) => g.keys));
@@ -201,7 +202,7 @@ export async function adminSwitches(admin: SupabaseClient): Promise<AdminSwitche
 }
 
 export const isFlagKey = async (admin: SupabaseClient, key: string) => {
-  if (RETIRED.has(key)) return false;
+  if (RETIRED.has(key) || key.startsWith(BATCH_KEY)) return false;
   const { data } = await admin.from("feature_flags").select("key").eq("key", key).maybeSingle();
   return Boolean(data);
 };

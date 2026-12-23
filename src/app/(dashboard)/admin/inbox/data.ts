@@ -1,8 +1,8 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/server";
 import { displayName } from "@/lib/learn/leaderboard";
-import { isHiddenAccount } from "@/lib/people/hidden";
 import { groupReplies, threadNeedsReply, type NeedsReply, type ReplyRow, type ThreadRow } from "./logic";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 
@@ -33,9 +33,10 @@ export type LoginPerson = { name: string; email: string; roll: string | null };
 export async function loadLoginPeople(): Promise<LoginPerson[]> {
   try {
     const admin = createAdminClient();
-    const { data } = await allRows(() => admin.from("profiles").select("name, email, roll_number, is_test").eq("role", "student").order("name", { ascending: true }).order("id"));
+    const sight = await adminSight();
+    const { data } = await allRows(() => admin.from("profiles").select("id, name, email, roll_number, is_test").eq("role", "student").order("name", { ascending: true }).order("id"));
     return (data ?? [])
-      .filter((p) => p.email && !isHiddenAccount({ email: p.email as string, is_test: p.is_test as boolean | null }))
+      .filter((p) => p.email && !sight.hiddenPeople.has(p.id as string))
       .map((p) => ({ name: displayName((p.name as string | null) ?? null, String(p.email)), email: String(p.email), roll: (p.roll_number as string | null) ?? null }));
   } catch {
     return [];
@@ -57,7 +58,9 @@ async function waitingThreads(opts: { userId?: string } = {}) {
   if (opts.userId) q = q.eq("user_id", opts.userId);
   const { data: doubts, error } = await q;
   if (error) return { ready: false as const, waiting: [] as { row: ThreadRow; need: NeedsReply; replies: ReplyRow[] }[] };
-  const rows = (doubts ?? []) as ThreadRow[];
+  // One student's own page shows their threads whatever batch they are in.
+  const sight = opts.userId ? null : await adminSight();
+  const rows = ((doubts ?? []) as ThreadRow[]).filter((r) => !sight?.hiddenPeople.has(r.user_id));
   if (!rows.length) return { ready: true as const, waiting: [] };
   const [{ data: replies }, ids] = await Promise.all([
     admin.from("doubt_replies").select("doubt_id, user_id, hidden, created_at").in("doubt_id", rows.map((r) => r.id)),

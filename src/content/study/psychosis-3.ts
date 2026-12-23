@@ -145,7 +145,7 @@ PET studies show that antipsychotic response becomes likely at around **65%** st
 :::mcq
 Q: Which statement about xanomeline-trospium is correct as of late 2026?
 - It blocks D2 receptors strongly
-- *It was approved in the US in 2024 as the first antipsychotic without direct D2 blockade; an adjunctive trial failed in 2025
+- *It was approved in the US in 2024 as the first schizophrenia medicine without direct D2 blockade; an adjunctive trial failed in 2025
 - It causes marked weight gain
 - It is a TAAR1 agonist
 > A new muscarinic mechanism.
@@ -314,7 +314,7 @@ NMS features? :: Fever, rigidity, altered consciousness, autonomic instability, 
 Definition of treatment-resistant schizophrenia? :: Failure of two adequate antipsychotic trials with confirmed adherence.
 Which antipsychotic reduces suicidal behaviour? :: Clozapine.
 Effect of smoking on clozapine? :: Lowers levels via CYP1A2 induction.
-First non-D2 antipsychotic approved in the US? :: Xanomeline-trospium (2024).
+First non-D2 schizophrenia medicine approved in the US? :: Xanomeline-trospium (2024).
 Number of catatonia signs needed in DSM-5-TR? :: Three of 12.
 First-line treatment for catatonia? :: Lorazepam; ECT if it fails.
 What is aberrant salience? :: Dopamine-driven misattribution of significance to irrelevant stimuli.

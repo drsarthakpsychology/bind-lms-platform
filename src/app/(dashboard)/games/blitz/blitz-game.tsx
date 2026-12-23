@@ -7,7 +7,7 @@ import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { ArrowLeft, BookOpen, Check, Crown, Flame, LoaderCircle, RotateCcw, Timer, Trophy, Users, X, Zap } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
-import { BLITZ_MS, COMBO_STEPS, emptyRun, multiplier, type RunState } from "@/lib/games/blitz/engine";
+import { BLITZ_MS, COMBO_STEPS, emptyRun, multiplier, type RunState, HOLD_RIGHT_MS, HOLD_WRONG_MS } from "@/lib/games/blitz/engine";
 import type { BlitzPrompt } from "@/lib/games/blitz/questions";
 import type { Bests, FinishResult } from "@/lib/games/blitz/server";
 import { CountUp } from "@/lib/games/ui/count-up";
@@ -25,10 +25,8 @@ type Miss = { prompt: string; answer: string; why: string; learn: { label: strin
 type Reveal = { picked: number; answer: number; right: boolean };
 type Done = Extract<FinishResult, { ok: true }>;
 
-/** How long the right answer stays on screen before the next question. */
-// Long enough to see the answer land (and read the right one after a miss), short enough to keep the pace.
-const HOLD_RIGHT_MS = 420;
-const HOLD_WRONG_MS = 1100;
+/** A tap this soon after a new question appears was meant for the last one: it is ignored. */
+const FRESH_MS = 300;
 
 function nextStep(combo: number): number | null {
   return COMBO_STEPS.find((s) => s > combo) ?? null;
@@ -55,7 +53,7 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
   const [sent, setSent] = React.useState<number | null>(null);
   const [done, setDone] = React.useState<Done | null>(null);
   const [shown, setShown] = React.useState(bests);
-  // The clock is kept on the server and cannot pause: no how-to button while it runs.
+  // The clock is kept on the server and cannot be stopped from here: no how-to button while it runs.
   useHowTo("blitz", { hideWhile: phase === "countdown" || phase === "run" });
   const reaction = useReaction();
 
@@ -63,6 +61,8 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
   const endAt = React.useRef(0);
   const inflight = React.useRef<Promise<unknown> | null>(null);
   const finishing = React.useRef(false);
+  /** When the question on screen replaced the last one (0 for the first). */
+  const freshAt = React.useRef(0);
   const timers = React.useRef<number[]>([]);
   /** Bumped each round, so a late reply from the last round is ignored. */
   const gen = React.useRef(0);
@@ -161,7 +161,7 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
 
   const answer = React.useCallback(
     (choice: number) => {
-      if (phase !== "run" || !q || busy || reveal || !token.current) return;
+      if (phase !== "run" || !q || busy || reveal || !token.current || Date.now() - freshAt.current < FRESH_MS) return;
       setBusy(true);
       setSent(choice);
       const asked = q;
@@ -199,6 +199,7 @@ export function BlitzGame({ bests, serverState, save }: { bests: Bests; serverSt
         later(
           () => {
             setReveal(null);
+            freshAt.current = Date.now();
             if (res.next) setQ(res.next);
             else void finish();
           },
@@ -347,7 +348,7 @@ export function Question({ q, reveal, disabled, sent = null, onAnswer }: { q: Bl
     <section key={q.n} className={cn("space-y-3", reduce === false && fx.rise)} aria-label={`Question ${q.n + 1}`}>
       <div className={cn(card, "p-4 sm:p-5", reveal && !reveal.right && reduce === false && fx.shake)}>
         {q.case ? <p className="mb-3 border-l-2 border-foreground/40 pl-3 leading-snug">{q.case}</p> : null}
-        <p className="text-eyebrow text-link">{q.kind === "tf" ? "True or false" : "Pick one"}</p>
+        <p className="text-eyebrow text-link">{q.kind === "tf" ? "Is this true or false?" : "Pick one"}</p>
         <h2 ref={promptRef} tabIndex={-1} className="mt-1 text-xl font-bold leading-snug outline-none sm:text-2xl">{q.prompt}</h2>
       </div>
       <div className={cn("grid gap-2", q.kind === "tf" ? "grid-cols-2" : "sm:grid-cols-2")}>

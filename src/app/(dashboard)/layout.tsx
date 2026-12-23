@@ -1,3 +1,4 @@
+import { loginHref } from "@/lib/auth/return-path";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -37,7 +38,8 @@ export default async function DashboardLayout({
   }
 
   if (session.status === "unauthenticated") {
-    redirect("/login");
+    const h = await headers();
+    redirect(loginHref(`${h.get("x-pathname") ?? ""}${h.get("x-search") ?? ""}`));
   }
   // Signed in on another phone or laptop: say so, or it looks like a random logout.
   if (session.status === "session_replaced") {

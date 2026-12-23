@@ -1,9 +1,10 @@
+import { BulkLockControls } from "../students/bulk-lock";
+import { adminSight } from "@/lib/people/sight";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/design-system/page-header";
-import { isHiddenAccount } from "@/lib/people/hidden";
 import { loadAllBlocks } from "@/lib/access/blocks";
 import { FEATURES, RESETS } from "@/lib/access/features";
 import { AccessManager, type AccessRow } from "./access-manager";
@@ -40,11 +41,12 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
     allRows(() => admin.from("cohort_members").select("cohort_id, user_id").order("cohort_id").order("user_id")),
     loadAllBlocks(),
   ]);
-  const cohorts = cohortsRes.error ? [] : (cohortsRes.data ?? []).filter((c) => !isTestCohort(c)).map((c) => ({ id: c.id as string, name: c.name as string, courseId: (c.course_id as string | null) ?? null }));
+  const sight = await adminSight();
+  const cohorts = cohortsRes.error ? [] : (cohortsRes.data ?? []).filter((c) => !isTestCohort(c) && !sight.hiddenCohorts.has(c.id as string)).map((c) => ({ id: c.id as string, name: c.name as string, courseId: (c.course_id as string | null) ?? null }));
   const inCohort = new Map<string, string[]>();
   for (const m of membersRes.error ? [] : (membersRes.data ?? [])) inCohort.set(m.user_id as string, [...(inCohort.get(m.user_id as string) ?? []), m.cohort_id as string]);
   const rows: AccessRow[] = (profiles ?? [])
-    .filter((p) => !isHiddenAccount(p))
+    .filter((p) => !sight.hiddenPeople.has(p.id as string))
     .map((p) => ({
       id: p.id as string,
       email: String(p.email ?? ""),
@@ -68,6 +70,10 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
           initialQuery={sp.q ?? ""}
           initialCohort={sp.cohort ?? ""}
         />
+        <details className="group min-w-0 border-t border-[var(--ds-hairline)] pt-3">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">Lock or unlock everyone at once</summary>
+          <div className="mt-2"><BulkLockControls /></div>
+        </details>
       </AdminPage>
     );
   }

@@ -53,8 +53,8 @@ export function keepServerTests<T extends { best: number; total: number }>(
 /** One question of a graded module test, as the server reports it after marking. */
 export type GradedQuestion = { key: string; answer: number; correct: boolean; why: Mcq["why"] | null };
 
-/** What submitModuleTest answers. `review` carries the answers, sent only after the picks are in. */
-export type ModuleTestGrade = { ok: boolean; right?: number; total?: number; review?: GradedQuestion[]; limited?: boolean };
+/** What submitModuleTest and submitCheckpoint answer. `review` carries the answers, sent only after the picks are in. `kept` (checkpoints): the server stored the answers in the history itself. */
+export type ModuleTestGrade = { ok: boolean; kept?: boolean; right?: number; total?: number; review?: GradedQuestion[]; limited?: boolean };
 
 /**
  * A module test's questions for the browser: no answer and no explanation

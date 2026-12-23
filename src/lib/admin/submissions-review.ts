@@ -1,5 +1,6 @@
 import "server-only";
-import { loadHiddenIds, loadRemovedIds } from "@/lib/people/hidden-ids";
+import { adminSight } from "@/lib/people/sight";
+import { loadRemovedIds } from "@/lib/people/hidden-ids";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { loadTaskRosterAll, type RosterStudent } from "@/lib/admin/task-roster";
@@ -393,7 +394,7 @@ async function buildLecture(
 }
 
 async function excludedIds(): Promise<Set<string>> {
-  const [hidden, removed] = await Promise.all([loadHiddenIds().catch(() => new Set<string>()), loadRemovedIds().catch(() => new Set<string>())]);
+  const [hidden, removed] = await Promise.all([adminSight().then((x) => x.hiddenPeople), loadRemovedIds().catch(() => new Set<string>())]);
   return new Set([...hidden, ...removed]);
 }
 
@@ -676,7 +677,7 @@ export async function loadSubmissionReview({ courseFilter, assignmentFilter, sta
   }
 
   const needle = (q ?? "").trim().toLowerCase();
-  const hidden = await loadHiddenIds();
+  const hidden = (await adminSight()).hiddenPeople;
   const enriched = ((submissions ?? []) as Row[])
     .filter((s) => !hidden.has(s.user_id as string))
     .map((s) => {

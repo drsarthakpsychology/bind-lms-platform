@@ -432,7 +432,7 @@ Q: Clozapine levels rise when a patient:
 - Starts smoking
 - *Stops smoking
 - Starts carbamazepine
-- Drinks more coffee only
+- Takes paracetamol
 > Loss of CYP1A2 induction (caffeine is a minor competitor).
 
 Q: Which medicine is NOT known to raise lithium levels?
@@ -510,7 +510,7 @@ Q: Xanomeline-trospium treats schizophrenia by:
 - *Muscarinic M1 and M4 agonism, with peripheral muscarinic blockade by trospium
 - 5-HT2A agonism
 - Glutamate release
-> The first non-D2 antipsychotic class approved.
+> The first schizophrenia medicine that does not block D2 directly.
 
 Q: Which statement about valproate is correct?
 - Safe in pregnancy at low doses

@@ -3,13 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Download, Loader2, Mail, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Download, Mail, Search, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import type { EmailedMark } from "@/lib/forms/emailed";
-import { AdminPage, btn, control, Empty, Facts, Notice, Status, table } from "../../_v2/kit";
+import { AdminPage, btn, control, Empty, Facts, Status, table } from "../../_v2/kit";
 import { canEmail, EmailCompose, type Allowance } from "../email-compose";
-import { emailFormRespondents, sendWaitingFormEmails } from "../email-actions";
+import { WaitingLink } from "@/components/admin/waiting-link";
+import { emailFormRespondents } from "../email-actions";
 import { CopyButton } from "../forms-v2";
 import { FormRowActions } from "../form-row-actions";
 import { waLink, type ResponseRow, type TableColumn } from "./responses-table";
@@ -88,8 +89,6 @@ export function ResponsesV2({
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set());
   const [compose, setCompose] = React.useState<{ ids: string[] | "all"; audience?: EnrolFilter } | null>(() => (startEmail && canEdit && rows.length ? { ids: "all" } : null));
   const [openId, setOpenId] = React.useState<string | null>(null);
-  const [draining, setDraining] = React.useState(false);
-  const [drainNote, setDrainNote] = React.useState<string | null>(null);
 
   const tableCols = columns.filter((c) => c.inTable);
   const shown = React.useMemo(() => sortRows(filterResponses(rows, q, emailed, marks, enrol), sort.key, sort.dir), [rows, q, emailed, marks, enrol, sort]);
@@ -157,30 +156,7 @@ export function ResponsesV2({
         </>
       }
     >
-      {waiting > 0 ? (
-        <Notice className="flex-wrap items-center justify-between">
-          <span className="min-w-0">
-            <span className="font-semibold type-num">{waiting}</span> email{waiting === 1 ? " is" : "s are"} waiting for today&apos;s allowance.
-            {drainNote ? <span className="ml-2" role="status">{drainNote}</span> : null}
-          </span>
-          {canEdit ? (
-            <button
-              type="button"
-              className={btn.quiet}
-              disabled={draining || !allowance.configured}
-              onClick={async () => {
-                setDraining(true);
-                const r = await sendWaitingFormEmails(form.id).catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", sent: 0, failed: 0, left: waiting }));
-                setDraining(false);
-                setDrainNote(r.error ? r.error : r.sent ? `${r.sent} sent${r.left ? `, ${r.left} still waiting` : ""}.` : "Today's allowance is used up. Try tomorrow.");
-                router.refresh();
-              }}
-            >
-              {draining ? <Loader2 className="animate-spin" aria-hidden /> : null} Send waiting emails
-            </button>
-          ) : null}
-        </Notice>
-      ) : null}
+      <WaitingLink waiting={waiting} />
 
       {rows.length === 0 ? (
         <Empty>{form.isActive ? "No answers yet. Share the link; answers show up here." : "No answers. This form is closed; open it to take answers."}</Empty>

@@ -1,12 +1,14 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { sendResendEmail, logEmailSend, PREVIEW_GATE } from "@/lib/auth/roster";
+import { sendCredentialEmails, sendResendEmail, logEmailSend, PREVIEW_GATE } from "@/lib/auth/roster";
 import { isPreviewSite } from "./drain-gate";
 import { dailyEmailLimit } from "@/lib/certificates/email-plan";
 import { emailConfigured, emailsSentToday } from "@/lib/certificates/server";
 import { explainFailure, isQuotaStop } from "./pace";
 import { claimRow, claimable, finishRow, recoverStuck, releaseRow, rowSendKey, waitingStatus } from "./claim";
 import { SKIPPED_BOUNCED, isSuppressed, suppressedAddresses } from "./suppress";
+import { byImportance, emailRank, repeatedWaiting } from "./rank";
+import { appUrl } from "@/lib/app-url";
 import { escapeHtml, richToEmailHtml, textToHtml } from "./rich-html";
 import { mergeVars, planPersonal, renderMerge, type PersonalTarget } from "./personal-plan";
 import { fillDesigned } from "./designed-html";
@@ -263,7 +265,7 @@ export async function sendPersonalEmails(admin: SupabaseClient, targets: Persona
 export type WaitingResult = { error: string | null; sent: number; failed: number; left: number };
 
 /** Which waiting emails a drain picks up: exact template ids and/or template id prefixes ("form:"). */
-export type WaitingScope = { templateIds?: string[]; prefixes?: string[]; all?: boolean; /** Only rows saved within this many days. */ maxAgeDays?: number };
+export type WaitingScope = { templateIds?: string[]; prefixes?: string[]; all?: boolean; /** Only emails this important or more (see ./rank): 0 is login. */ maxRank?: number; /** Stop starting new emails at this time (ms), the rest stay waiting. */ until?: number; /** Only rows saved within this many days. */ maxAgeDays?: number };
 
 type Filterable = { in(c: string, v: string[]): Filterable; or(e: string): Filterable; like(c: string, v: string): Filterable; gte(c: string, v: string): Filterable };
 
@@ -303,13 +305,20 @@ export async function sendWaitingPersonal(admin: SupabaseClient, templateIds: st
   if (!emailConfigured()) return { error: "Email isn't set up on this site.", sent: 0, failed: 0, left: 0 };
   await recoverStuck(admin, "email_sends", now());
   const { data, error } = await scoped(
-    admin.from("email_sends").select("id, recipient, subject, body_text, html, retried_at, template_id").eq("status", waitingStatus("email_sends")),
+    admin.from("email_sends").select("id, recipient, subject, body_text, html, retried_at, template_id, created_at").eq("status", waitingStatus("email_sends")),
     scope,
   )
     .order("created_at", { ascending: true })
-    .limit(500);
+    .limit(1000);
   if (error) return { error: "Couldn't read the waiting emails.", sent: 0, failed: 0, left: 0 };
-  const rows = (data ?? []).filter((r) => claimable(r, "email_sends", now()));
+  // The most important first (login, then schedule and day changes); the same email waiting twice goes once.
+  const ready = (data ?? []).filter((r) => claimable(r, "email_sends", now()));
+  const repeats = repeatedWaiting(ready);
+  const rows = byImportance(ready.filter((r) => !repeats.has(String(r.id)) && emailRank(r.template_id as string, r.subject as string) <= (scope.maxRank ?? 99)));
+  for (const id of repeats) {
+    const claim = await claimRow(admin, "email_sends", id, (ready.find((r) => String(r.id) === id)?.retried_at as string | null) ?? null, now());
+    if (claim.claimed) await admin.from("email_sends").delete().eq("id", id);
+  }
   const blocked = await suppressedAddresses(admin, rows.map((r) => String(r.recipient)));
   // Automatic emails of a batch marked ended since they were saved are not sent.
   const autoCohorts = [...new Set(rows.map((r) => automaticCohortOf(r.template_id as string | null)).filter((c): c is string => Boolean(c)))];
@@ -317,6 +326,7 @@ export async function sendWaitingPersonal(admin: SupabaseClient, templateIds: st
   let sent = 0;
   let failed = 0;
   for (const row of rows) {
+    if (scope.until && Date.now() > scope.until) break;
     // Read the allowance again each time: another run may be sending too.
     if (dailyEmailLimit() - (await emailsSentToday(admin)) <= 0) break;
     const claim = await claimRow(admin, "email_sends", String(row.id), (row.retried_at as string | null) ?? null, now());
@@ -330,6 +340,24 @@ export async function sendWaitingPersonal(admin: SupabaseClient, templateIds: st
     if (batch && endedBatches.has(batch)) {
       await finishRow(admin, "email_sends", String(row.id), claim.mode, { status: "failed", error_reason: SKIPPED_ENDED });
       failed++;
+      continue;
+    }
+    if (row.template_id === "credential") {
+      // A login email keeps no text (its link is secret): it goes with a fresh link, unless they have set up since.
+      const { data: invite } = await admin.from("credential_invites").select("setup_completed_at").eq("email", String(row.recipient)).maybeSingle();
+      if (invite?.setup_completed_at) {
+        await admin.from("email_sends").delete().eq("id", row.id);
+        continue;
+      }
+      const r = await sendCredentialEmails([String(row.recipient)], { admin, appUrl: appUrl(), sendEmail: sendResendEmail, alreadyWaiting: true });
+      if (r.queued || r.results.some((x) => x.reason === PREVIEW_GATE)) {
+        await releaseRow(admin, "email_sends", String(row.id), claim.mode);
+        break;
+      }
+      // The sender logged its own row (sent, or failed with the reason): this waiting one is done.
+      await admin.from("email_sends").delete().eq("id", row.id);
+      if (r.sent) sent++;
+      else failed++;
       continue;
     }
     const text = String(row.body_text ?? "");

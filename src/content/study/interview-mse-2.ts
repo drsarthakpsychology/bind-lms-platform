@@ -161,10 +161,10 @@ Q: A man in a well-pressed suit with one shoe untied, who has not shaved half hi
 
 Q: A patient keeps a fixed, awkward posture for minutes when you raise her arm and leave it there. You record:
 - Stupor
-- *Waxy flexibility (catalepsy), a catatonic sign
+- *Catalepsy, a catatonic sign
 - Echopraxia
 - Akathisia
-> Write the exact behaviour and name it. Catatonia needs urgent assessment.
+> Catalepsy is keeping the posture you were placed in. Waxy flexibility is the feel of the limb as you mould it. Catatonia needs urgent assessment.
 :::
 
 ## 2.2 Speech [core][beginner]
@@ -1289,7 +1289,7 @@ Q: An arm placed in an odd position stays there for minutes. Waxy flexibility de
 > Process versus end result. Cataplexy is a sign of narcolepsy.
 
 Q: A man smiles while describing his plan to die. His affect is:
-- Inappropriate
+- Blunted
 - *Incongruent
 - Labile
 - Euthymic

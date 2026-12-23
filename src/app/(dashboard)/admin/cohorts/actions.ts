@@ -1,5 +1,6 @@
 "use server";
 
+import { isGone } from "@/lib/people/visible";
 import { appUrl as liveAppUrl } from "@/lib/app-url";
 import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth/guards";
@@ -197,8 +198,8 @@ export async function addPeopleFromPaste(
   let matched: NameMatch[] = [];
   if (names.length) {
     const admin = createAdminClient();
-    const { data } = await allRows(() => admin.from("profiles").select("name, email").eq("role", "student").order("id"));
-    matched = matchNames(names, (data ?? []).map((p) => ({ name: (p.name as string | null) ?? null, email: (p.email as string | null) ?? null })));
+    const { data } = await allRows(() => admin.from("profiles").select("name, email, is_test, status, block_reason").eq("role", "student").order("id"));
+    matched = matchNames(names, (data ?? []).filter((p) => !isGone(p)).map((p) => ({ name: (p.name as string | null) ?? null, email: (p.email as string | null) ?? null })));
   }
   const unmatched = matched.filter((m) => !m.email);
   const all = [...emails, ...matched.filter((m) => m.email).map((m) => m.email!)];
@@ -236,8 +237,8 @@ export async function previewPeopleFromPaste(
   const { emails, names } = splitPeople(text);
   let matched: NameMatch[] = [];
   if (names.length) {
-    const { data } = await allRows(() => admin.from("profiles").select("name, email").eq("role", "student").order("id"));
-    matched = matchNames(names, (data ?? []).map((p) => ({ name: (p.name as string | null) ?? null, email: (p.email as string | null) ?? null })));
+    const { data } = await allRows(() => admin.from("profiles").select("name, email, is_test, status, block_reason").eq("role", "student").order("id"));
+    matched = matchNames(names, (data ?? []).filter((p) => !isGone(p)).map((p) => ({ name: (p.name as string | null) ?? null, email: (p.email as string | null) ?? null })));
   }
   const unmatched = matched.filter((m) => !m.email);
   const resolved = [...emails, ...matched.filter((m) => m.email).map((m) => m.email!)];

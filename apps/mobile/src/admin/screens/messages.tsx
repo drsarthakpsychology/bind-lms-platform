@@ -13,6 +13,7 @@ import type { InboxItem } from "../extra";
 import { ago, plural, whatsapp } from "../format";
 import { Loaded, Notice, ScrollTabs, SmallButton, TabSwap, Tag } from "../kit";
 import { AdminTop, openCompose, openStudent } from "../nav";
+import { liveCalls, useWaitingEmails, type BouncedAddress } from "../live";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
 
 export function InboxLine({ i }: { i: InboxItem }) {
@@ -58,27 +59,96 @@ function Sent() {
   );
 }
 
-/** Messages: the inbox (replies, enquiries) and what was sent. New message is the one primary action. */
+/** Emails left today, what waits, the one button that sends it, and addresses that do not work. */
+function Waiting() {
+  const q = useWaitingEmails();
+  const { run, busy } = useAdminAction();
+  const [fix, setFix] = React.useState<BouncedAddress | null>(null);
+  const [email, setEmail] = React.useState("");
+  const save = async () => {
+    if (!fix) return;
+    const r = await run("address", () => liveCalls.correctAddress(fix.userId, email.trim()), { done: "Address saved" });
+    if (r) setFix(null);
+  };
+  return (
+    <Loaded q={q} soon what="waiting emails" skeleton={<RowsSkeleton rows={3} />}>
+      {(d) => (
+        <View style={{ gap: space[6] }}>
+          <View style={{ gap: space[3] }}>
+            <T v="h1">{`${d.left} of ${d.limit} left today`}</T>
+            <T>{d.waiting ? `${plural(d.waiting, "email")} waiting.` : "No emails waiting."}</T>
+            {d.kinds.length ? <T v="small" tone="muted">{d.kinds.map((x) => `${x.label} ${x.count}`).join(", ")}</T> : null}
+            {!d.configured ? <Notice tone="warn">Email is not set up on this site.</Notice> : null}
+            {d.waiting && d.left > 0 && d.configured ? (
+              <Locked>
+                <Button label="Send waiting emails" busy={busy === "send-waiting"} onPress={() => run("send-waiting", () => liveCalls.sendWaiting(), { done: (r) => `${r.sent} sent${r.failed ? `, ${r.failed} did not send` : ""}${r.left ? `, ${r.left} still waiting` : ""}` })} testID="waiting-send" />
+              </Locked>
+            ) : null}
+            {d.waiting && d.left === 0 ? <T v="small" tone="muted">Today's emails are used up. The rest go tomorrow morning.</T> : null}
+          </View>
+          <View style={{ gap: space[3] }}>
+            <T v="h2">Addresses that do not work</T>
+            {d.bounced.length ? (
+              d.bounced.map((b) => (
+                <View key={b.userId} style={{ gap: space[2] }}>
+                  <Row title={b.name} meta={`${b.email}. ${b.why === "spam" ? "They marked our email as spam." : "Emails come back from this address."}`} onPress={() => openStudent(b.userId)} />
+                  {fix?.userId === b.userId ? (
+                    <View style={{ gap: space[2] }}>
+                      <Field label="New email, also their login" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" testID="address-field" />
+                      <View style={{ flexDirection: "row", gap: space[2] }}>
+                        <SmallButton label="Save" busy={busy === "address"} onPress={save} testID="address-save" />
+                        <SmallButton label="Cancel" onPress={() => setFix(null)} />
+                      </View>
+                    </View>
+                  ) : (
+                    <Locked>
+                      <SmallButton
+                        label="Correct address"
+                        onPress={() => {
+                          setEmail(b.email);
+                          setFix(b);
+                        }}
+                        testID={`address-${b.userId}`}
+                      />
+                    </Locked>
+                  )}
+                </View>
+              ))
+            ) : (
+              <T tone="muted">Every address works.</T>
+            )}
+          </View>
+        </View>
+      )}
+    </Loaded>
+  );
+}
+
+type MessagesTab = "inbox" | "waiting" | "sent";
+
+/** Messages: the inbox (replies, enquiries), emails waiting to go, and what was sent. New message is the one primary action. */
 export function AdminMessagesScreen() {
   const c = useTheme();
   const params = useLocalSearchParams<{ tab?: string }>();
-  const [tab, setTab] = React.useState<"inbox" | "sent">(params.tab === "sent" ? "sent" : "inbox");
+  const [tab, setTab] = React.useState<MessagesTab>(params.tab === "sent" || params.tab === "waiting" ? params.tab : "inbox");
   const inbox = useInbox();
   const { canWrite } = useAdminRole();
   const { refresh, refreshing } = useRefreshAdmin();
   const unread = inbox.data?.unread ?? 0;
+  const waiting = useWaitingEmails().data?.waiting ?? 0;
   return (
     <Screen title="Announcements" testID="admin-messages" gap={space[5]} onRefresh={refresh} refreshing={refreshing} footer={<Locked><Button label="New message" icon={<PenLine size={20} color={c.onPrimary} />} onPress={() => openCompose()} testID="messages-new" /></Locked>}>
       <ScrollTabs
         tabs={[
           { id: "inbox" as const, name: unread ? `Inbox ${unread}` : "Inbox" },
+          { id: "waiting" as const, name: waiting ? `Waiting ${waiting}` : "Waiting" },
           { id: "sent" as const, name: "Sent" },
         ]}
         value={tab}
         onChange={setTab}
       />
-      <TabSwap tabs={[{ id: "inbox" as const }, { id: "sent" as const }]} value={tab} gap={space[5]}>
-        {tab === "inbox" ? <InboxList /> : <Sent />}
+      <TabSwap tabs={[{ id: "inbox" as const }, { id: "waiting" as const }, { id: "sent" as const }]} value={tab} gap={space[5]}>
+        {tab === "inbox" ? <InboxList /> : tab === "waiting" ? <Waiting /> : <Sent />}
       </TabSwap>
     </Screen>
   );

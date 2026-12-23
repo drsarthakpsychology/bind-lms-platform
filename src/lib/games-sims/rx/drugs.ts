@@ -6,14 +6,14 @@
  * changes with it. Every medicine in the reference is playable.
  *
  * The only game-specific data is EMPHASIS: for some medicines, which of the
- * reference's own side effects is "the one to remember" and which check to
+ * reference's own side effects is the right answer and which check to
  * ask about (picked by a phrase in the reference text). Without an entry the
  * first serious side effect and the first check are used.
  *
- * Distractor safety (see game.ts) uses CONCEPTS: a wrong option is only
- * offered when none of its ideas (weight, QT, white cells, D2, SERT, ...)
- * appear anywhere in the asked medicine's own reference entry, so a "wrong"
- * option is never also true.
+ * Wrong options (see game.ts): for class and mechanism, CONCEPTS keeps out
+ * any option whose idea (D2, SERT, ...) appears in how the asked medicine
+ * works. For the side effect and check, each medicine has three fixed wrong
+ * options in chain-wrong.ts.
  */
 import { MEDS, type Med } from "@/lib/meds";
 import { MECHANISMS, type Mechanism } from "@/lib/meds/mechanisms";
@@ -40,6 +40,8 @@ export type Drug = {
   mon: string;
   /** Dose steps from the reference, for learning only. */
   dose: string;
+  /** Blood level targets (lithium), kept apart from tablet doses. */
+  level: string | null;
   /** Receptor shown in the animation. */
   target: { receptor: string; action: Action; line: string };
 };
@@ -55,6 +57,7 @@ export const EMPHASIS: Record<string, { ae?: string; mon?: string }> = {
   venlafaxine: { ae: "high blood pressure", mon: "blood pressure" },
   mirtazapine: { ae: "appetite", mon: "weight" },
   amitriptyline: { ae: "overdose", mon: "suicide risk" },
+  vortioxetine: { ae: "nausea" },
   haloperidol: { ae: "stiffness", mon: "movements" },
   olanzapine: { ae: "weight gain", mon: "weight and waist" },
   risperidone: { ae: "prolactin", mon: "periods" },
@@ -71,7 +74,7 @@ export const EMPHASIS: Record<string, { ae?: string; mon?: string }> = {
   disulfiram: { ae: "reaction with alcohol", mon: "consent" },
 };
 
-/** Reference lines that say there is nothing to name ("Few"): never "the one to remember". */
+/** Reference lines that say there is nothing to name ("Few"): never the right answer. */
 const EMPTY_LINE = /^(few|none)\b/i;
 
 function pick(list: string[], phrase: string | undefined): string | undefined {
@@ -231,11 +234,6 @@ export function conceptsOf(text: string): Set<string> {
   return new Set(CONCEPTS.filter(([, re]) => re.test(t)).map(([k]) => k));
 }
 
-/** Everything the reference says a medicine does or needs (for side-effect and check options). */
-export function clinicalText(m: Med): string {
-  return [...m.common, ...m.serious, ...m.checks, ...m.standout].join(" | ");
-}
-
 /** Everything the reference says about how it works (for class and mechanism options). */
 export function pharmText(m: Med, mech: Mechanism | undefined): string {
   return [
@@ -254,6 +252,33 @@ const ACTION: Record<Mechanism["receptor"]["pick"], Action> = {
   "Inverse agonist": "inverse",
 };
 
+/** A blood level ("0.6 to 0.8 mmol/L"), not a dose. */
+const LEVEL = /mmol\/L|ng\/mL|mcg\/mL/i;
+
+/**
+ * What the medicine does at the receptor shown. Never pairs the medicine's
+ * name with an action it does not have: when it does not bind this receptor,
+ * the line says so and the action belongs to the body's own messenger.
+ */
+function actionLine(m: Med, { receptor: r }: Mechanism): string {
+  // Lithium, carbamazepine and others do not work at a receptor: the note says how they do.
+  if (r.name === "a receptor") return r.note;
+  // Benzodiazepines and zolpidem do bind GABA-A, at their own place on it.
+  if (r.name === "GABA-A" && /benzodiazepine|z-drug/i.test(m.cls)) {
+    const rest = r.note.split(/(?<=\.) /).filter((x) => !/on its own|benzodiazepine site/.test(x));
+    return [`${m.name} binds the GABA-A receptor at its own side site, not where GABA sits. It makes each GABA signal stronger but does not open the channel on its own.`, ...rest].join(" ");
+  }
+  const pick = r.pick.toLowerCase();
+  if (r.messenger) {
+    // The note often says these things itself: never the same sentence twice.
+    const note = r.note.replace(/^\w+ does not bind [^.;]*\. /, "");
+    const acts = /full agonist/i.test(note) ? "" : `${r.messenger} acts there as the ${pick}. `;
+    return `${m.name} does not bind ${r.name}. ${acts}${note}`;
+  }
+  if (r.note.startsWith(m.name) && r.note.split(". ")[0].toLowerCase().includes(pick)) return r.note;
+  return `${m.name} is ${/^[aeiou]/.test(pick) ? "an" : "a"} ${pick} at ${r.name}. ${r.note}`;
+}
+
 function toDrug(m: Med): Drug | null {
   const mech = MECHANISMS[m.id];
   if (!mech) return null;
@@ -266,15 +291,12 @@ function toDrug(m: Med): Drug | null {
     mech: mech.plain,
     ae: keyEffect(m),
     mon: keyCheck(m),
-    dose: m.doses.map((d) => d.amount).join(", "),
+    dose: m.doses.filter((d) => !LEVEL.test(d.amount)).map((d) => d.amount).join(", "),
+    level: m.doses.filter((d) => LEVEL.test(d.amount)).map((d) => d.amount).join(", ") || null,
     target: {
       receptor: mech.receptor.name,
       action: ACTION[mech.receptor.pick],
-      // Never pair the medicine's name with an action it does not have: when the medicine does not bind this
-      // receptor, the line says so and the action belongs to the body's own messenger.
-      line: mech.receptor.messenger
-        ? `${m.name} does not bind ${mech.receptor.name}. ${mech.receptor.messenger} acts there as the ${mech.receptor.pick.toLowerCase()}. ${mech.receptor.note}`
-        : `${m.name} is ${/^[AEIOU]/i.test(mech.receptor.pick) ? "an" : "a"} ${mech.receptor.pick.toLowerCase()} at ${mech.receptor.name}. ${mech.receptor.note}`,
+      line: actionLine(m, mech),
     },
   };
 }
@@ -289,17 +311,7 @@ export const FAMILY: Record<string, string> = Object.fromEntries(
   DRUGS.map((d) => [d.id, familyOf(MED_BY_ID.get(d.id)!)]),
 );
 
-/** Concepts in each medicine's own reference entry, per kind of question. */
-export const PROFILE: Record<string, { clinical: Set<string>; pharm: Set<string> }> =
-  Object.fromEntries(
-    DRUGS.map((d) => {
-      const m = MED_BY_ID.get(d.id)!;
-      return [
-        d.id,
-        {
-          clinical: conceptsOf(clinicalText(m)),
-          pharm: conceptsOf(pharmText(m, MECHANISMS[d.id])),
-        },
-      ];
-    }),
-  );
+/** Ideas in what the reference says about how each medicine works. */
+export const PROFILE: Record<string, Set<string>> = Object.fromEntries(
+  DRUGS.map((d) => [d.id, conceptsOf(pharmText(MED_BY_ID.get(d.id)!, MECHANISMS[d.id]))]),
+);

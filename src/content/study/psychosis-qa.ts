@@ -380,7 +380,7 @@ Offer clozapine early once two adequate trials fail; monitor blood counts, myoca
 
 :::qa Evaluate xanomeline-trospium as a new mechanism. [advanced]
 ### Short answer
-It is the first approved antipsychotic without direct D2 blockade, working through M1 and M4 muscarinic agonism with a peripheral blocker for side effects; it avoids EPS and prolactin, but long-term effectiveness and its place relative to existing drugs are still being settled.
+It is the first approved schizophrenia medicine without direct D2 blockade, working through M1 and M4 muscarinic agonism with a peripheral blocker for side effects; it avoids EPS and prolactin, but long-term effectiveness and its place relative to existing drugs are still being settled.
 
 ### How it works
 - Xanomeline stimulates M4 receptors (reducing striatal dopamine release indirectly) and M1 receptors (possible cognitive benefit).

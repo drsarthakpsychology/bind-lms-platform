@@ -1,11 +1,11 @@
-"""Chatterbox-Turbo OpenAI-compatible TTS server (Azure Container Apps GPU).
+"""Chatterbox-Turbo OpenAI-compatible TTS server.
 
 DIAGNOSTIC INSTRUMENTATION (2026-08-16) — the hang is downstream of a
 successful CUDA init (cuda available=True, Tesla T4, container serves). We
 instrument EVERYTHING before touching versions: faulthandler thread dumps every
 45s (the hanging frame, no exec needed), a heartbeat, env/egress probes, and a
 step-timed loader with a pure CUDA matmul probe. No torch import happens before
-this instrumentation. HF_HUB_OFFLINE=1 (in the Dockerfile) makes any missing
+this instrumentation. HF_HUB_OFFLINE=1 makes any missing
 egress-dependent call fail FAST with the exact file it wanted instead of hanging.
 """
 import faulthandler

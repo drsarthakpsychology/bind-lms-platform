@@ -107,7 +107,8 @@ export default function DeleteAccountPage() {
                 shown.
               </li>
               <li>
-                Any certificate we issued you stays on record, with the name printed on it, so it can still be checked.
+                A certificate we issued you can stay on record, with the name printed on it, so it can still be checked.
+                Tell us if you want it removed too.
               </li>
               <li>Your roll number may stay in our records, with no name or contact details linked to it.</li>
               <li>

@@ -5,6 +5,9 @@ vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({
   prior: [] as unknown[],
   upserts: [] as { table: string; rows: { client_id?: string | null }[] }[],
+  failTable: null as null | { table: string; error: { code?: string; message?: string } },
+  rpc: null as null | (() => { error: null | { code?: string; message?: string } }),
+  rpcCalls: [] as Record<string, unknown>[],
   writeError: null as null | { code?: string; message?: string },
   confusionsError: null as null | { code?: string; message?: string },
 }));
@@ -18,6 +21,10 @@ vi.mock("@/lib/history/server", () => ({ loadHistory: async () => ({ ready: fals
 
 vi.mock("@/lib/supabase/server", () => ({
   createAdminClient: () => ({
+    rpc: (_fn: string, args: Record<string, unknown>) => {
+      h.rpcCalls.push(args);
+      return Promise.resolve(h.rpc ? h.rpc() : { error: { code: "PGRST202", message: "no function" } });
+    },
     from: (t: string) => {
       const q: Record<string, unknown> = {};
       q.select = () => q;
@@ -32,6 +39,7 @@ vi.mock("@/lib/supabase/server", () => ({
       q.upsert = (rows: unknown) => {
         const list = (Array.isArray(rows) ? rows : [rows]) as { client_id?: string | null }[];
         h.upserts.push({ table: t, rows: list });
+        if (h.failTable?.table === t) return Promise.resolve({ error: h.failTable.error });
         return Promise.resolve(h.writeError ? { error: h.writeError } : { error: null });
       };
       return q;
@@ -47,6 +55,9 @@ beforeEach(() => {
   h.prior = [];
   h.upserts = [];
   h.writeError = null;
+  h.failTable = null;
+  h.rpc = null;
+  h.rpcCalls = [];
   h.confusionsError = null;
 });
 
@@ -78,6 +89,25 @@ describe("recordAttempts", () => {
     h.prior = [{ skill: "depression:criteria" }];
     expect(await recordAttempts("u1", [attempt], new Date(), "s1")).toBe("saved");
     expect(h.upserts).toEqual([]); // nothing written on the retry
+  });
+
+  it("a refused write is dropped, never sent again for ever", async () => {
+    h.writeError = { code: "23514", message: "violates check constraint" };
+    expect(await recordAttempts("u1", [attempt], new Date(), "s1")).toBe("unavailable");
+  });
+
+  it("a save that lost one part is not marked as stored", async () => {
+    h.failTable = { table: "item_stats", error: { message: "fetch failed" } };
+    expect(await recordAttempts("u1", [attempt], new Date(), "s1")).toBe("retry");
+    expect(h.upserts.some((u) => u.table === "skill_state")).toBe(false);
+  });
+
+  it("stores everything in one call when the database function is there", async () => {
+    h.rpc = () => ({ error: null });
+    expect(await recordAttempts("u1", [attempt], new Date(), "s1")).toBe("saved");
+    expect(h.upserts).toEqual([]);
+    expect(h.rpcCalls[0]).toMatchObject({ p_user: "u1", p_client: "s1" });
+    expect((h.rpcCalls[0].p_items as unknown[]).length).toBe(1);
   });
 
   it("recordAttempt wraps a single graded answer", async () => {

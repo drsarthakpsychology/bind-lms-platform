@@ -68,6 +68,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
       v2
       reviewHref={reviewHref(s.id)}
       submissionId={s.id}
+      studentName={s.studentName}
       studentEmail={s.studentEmail}
       courseTitle={s.courseTitle}
       lessonTitle={s.lessonTitle}

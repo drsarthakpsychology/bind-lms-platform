@@ -15,8 +15,8 @@ export const RX_MODES: Mode[] = ["mixed", "chain", "mystery", "puzzle", "review"
 export const STEPS: { key: StepKey; label: string; ask: string }[] = [
   { key: "cls", label: "Class", ask: "What kind of medicine is it?" },
   { key: "mech", label: "How it works", ask: "How does it work?" },
-  { key: "ae", label: "Watch for", ask: "Which side effect is the one to remember?" },
-  { key: "mon", label: "Check", ask: "What do you monitor?" },
+  { key: "ae", label: "Watch for", ask: "Which of these is a known side effect?" },
+  { key: "mon", label: "Check", ask: "Which check or step fits this medicine?" },
 ];
 
 export const LIVES = 3;
@@ -25,6 +25,8 @@ export const RUN_SIZE = 12;
 /** The answer history id of a question ("chain:lithium"). */
 export const rxItem = (kind: Kind, id: string) => `${kind}:${id}`;
 
+/** A case is kept as right in the answer history at three quarters: a chain with one slip in four is not a miss. */
+export const isRight = (score: number) => score >= 0.75;
 export const costsLife = (score: number) => score < 0.5;
 
 /** Points: 100 per fully right answer, part credit for chains, +10% per streak step (max +50%). */
@@ -51,7 +53,7 @@ export type PublicCase = { title: string } & (
 
 /** What the answer card shows once a case is answered. */
 export type Reveal =
-  | { kind: "chain"; name: string; values: string[]; dose: string; receptor: string; line: string }
+  | { kind: "chain"; name: string; values: string[]; dose: string; level: string | null; receptor: string; line: string }
   | { kind: "mystery"; label: string; why: string; not: string | null; receptor: string; drug: string }
   | { kind: "review"; answer: string; why: string; not: string }
   | { kind: "puzzle"; label: string; why: string; not: string | null; journey: (Omit<JourneyData, "caption"> & { caption?: string }) | null; receptor: { receptor: string; caption: string } | null; qt: boolean };

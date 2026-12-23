@@ -76,7 +76,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
   const [data, lessons, { cohorts }, roster] = await Promise.all([loadCohort(id), loadAllLessons(), loadCohortSummaries(), loadRoster()]);
   if (!data) notFound();
   const { cohort, members, lessonIds } = data;
-  const rosterById = new Map(roster.rows.map((r) => [r.id, r]));
+  const rosterById = new Map(roster.everyone.map((r) => [r.id, r]));
   const people = members.map((m) => ({ m, r: rosterById.get(m.userId) }));
   const courseIds = new Set<string>([...(cohort.course_id ? [cohort.course_id] : []), ...lessons.filter((l) => lessonIds.has(l.id)).map((l) => l.course_id)]);
   const courses = [...courseIds].map((cid) => ({ id: cid, title: lessons.find((l) => l.course_id === cid)?.course_title ?? "Course" }));
