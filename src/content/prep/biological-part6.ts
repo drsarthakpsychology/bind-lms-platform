@@ -296,7 +296,7 @@ export const QUESTIONS: PrepQuestion[] = [
     ],
     answer: 3,
     explanation:
-      "TCAs have quinidine-like sodium channel blockade in the heart, plus α1 blockade (hypotension) and anticholinergic effects; overdose produces broad QRS, ventricular arrhythmias, seizures and coma, and as little as a few weeks' supply can be fatal. Sodium bicarbonate is used to treat cardiotoxicity. Liver failure is typical of paracetamol overdose. TCAs do not act on opioid receptors. Hypoglycaemia is not the main danger.",
+      "TCAs have quinidine-like sodium channel blockade in the heart, plus α1 blockade (hypotension) and anticholinergic effects; overdose produces broad QRS, ventricular arrhythmias, seizures and coma. Sodium bicarbonate is used to treat cardiotoxicity. Liver failure is not the typical problem with these drugs. TCAs do not act on opioid receptors. Hypoglycaemia is not the main danger.",
     module: "antidepressants",
     ref: "Kaplan & Sadock's Synopsis, TCAs",
   }),
@@ -542,7 +542,7 @@ export const QUESTIONS: PrepQuestion[] = [
     type: "statement",
     stem: "Which of the following statements about opioid substitution and antagonist treatment are correct?",
     statements: [
-      "A. Buprenorphine's ceiling effect on respiratory depression makes it safer in overdose than methadone.",
+      "A. Buprenorphine has a ceiling effect on respiratory depression, which methadone does not have.",
       "B. Giving buprenorphine to someone with high levels of a full agonist on board can precipitate withdrawal.",
       "C. Naltrexone should be started only after the person is opioid-free, to avoid precipitated withdrawal.",
       "D. Methadone has a short half-life and must be taken four times a day.",

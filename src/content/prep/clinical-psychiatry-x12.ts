@@ -593,7 +593,7 @@ export const PART: PrepQuestion[] = [
     "mhrb",
     1,
     "Which body reviews supported admissions and hears complaints about violation of rights under the Mental Healthcare Act 2017?",
-    ["The Mental Health Review Board", "The Medical Council of India", "The State Human Rights Commission only", "The district police"],
+    ["The Mental Health Review Board", "The National Medical Commission", "The State Human Rights Commission only", "The district police"],
     0,
     "Mental Health Review Boards, set up under the State Mental Health Authorities and headed by a district judge or equivalent, review supported admissions, register advance directives, appoint nominated representatives in disputed cases and hear complaints. The medical regulator, human rights commissions and police do not have this statutory role under the MHCA.",
     { exams: MDCN, ref: "MHCA 2017 ch. XI" },

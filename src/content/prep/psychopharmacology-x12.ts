@@ -27,7 +27,7 @@ export const PART: PrepQuestion[] = [
     options: ["Paroxetine", "Fluoxetine", "Venlafaxine", "Amitriptyline"],
     answer: 1,
     explanation:
-      "Fluoxetine has the most consistent evidence in young people and is recommended first, alongside psychological therapy; sertraline or citalopram come next. Paroxetine and venlafaxine showed poor efficacy and more suicidality signals in youth trials. Tricyclics such as amitriptyline are ineffective in children and dangerous in overdose.",
+      "Fluoxetine has the most consistent evidence in young people and is recommended first, alongside psychological therapy; sertraline or citalopram come next. Paroxetine and venlafaxine showed poor efficacy and more suicidality signals in youth trials. Tricyclics such as amitriptyline are ineffective in children and can harm the heart.",
     module: "child",
     ref: "NICE depression in children and young people",
   }),
@@ -332,7 +332,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 1,
     explanation:
-      "Meta-analyses show tricyclics are not effective for depression in children and adolescents, and they carry cardiac toxicity and high lethality in overdose. They are not more effective than SSRIs. Age approval is not the reason. Agranulocytosis is not a common tricyclic effect.",
+      "Meta-analyses show tricyclics are not effective for depression in children and adolescents, and they can harm the heart, especially if too much is taken. They are not more effective than SSRIs. Age approval is not the reason. Agranulocytosis is not a common tricyclic effect.",
     module: "child",
     ref: "Cochrane review of tricyclics in child depression",
   }),
@@ -347,11 +347,11 @@ export const PART: PrepQuestion[] = [
       "Clomipramine, because it is the most serotonergic tricyclic",
       "Amitriptyline, because it is the most sedating and helps sleep",
       "Nortriptyline, with fewer anticholinergic and hypotensive effects",
-      "Dosulepin, because it is the safest tricyclic in overdose",
+      "Dosulepin, because it has no effect on the heart",
     ],
     answer: 2,
     explanation:
-      "Nortriptyline, a secondary amine, causes less orthostatic hypotension and fewer anticholinergic effects than tertiary amines and has a defined plasma level range. Amitriptyline's sedation and anticholinergic load make it poorly suited to older people. Clomipramine is strongly anticholinergic and serotonergic. Dosulepin is the most dangerous in overdose.",
+      "Nortriptyline, a secondary amine, causes less orthostatic hypotension and fewer anticholinergic effects than tertiary amines and has a defined plasma level range. Amitriptyline's sedation and anticholinergic load make it poorly suited to older people. Clomipramine is strongly anticholinergic and serotonergic. Dosulepin does affect the heart and is generally avoided.",
     module: "antidepressants",
     ref: "Maudsley, older adults",
   }),
@@ -783,13 +783,13 @@ export const PART: PrepQuestion[] = [
     stem: "What is the best next step?",
     options: [
       "Refuse medication because of the boxed warning",
-      "Offer fluoxetine with CBT, explaining the warning and arranging close early follow-up",
+      "Offer fluoxetine with therapy and close early follow-up",
       "Start paroxetine at 20 mg",
       "Start amitriptyline at night",
     ],
     answer: 1,
     explanation:
-      "Moderate depression not responding to psychological therapy warrants fluoxetine combined with therapy, with a clear explanation that the warning concerns increased suicidal thinking early on, managed by close monitoring, and that untreated depression also carries risk. Refusing treatment is not justified. Paroxetine is not recommended in youth. Amitriptyline is ineffective in adolescents and dangerous in overdose.",
+      "Moderate depression not responding to psychological therapy warrants fluoxetine combined with therapy, with a clear explanation that the warning concerns increased suicidal thinking early on, managed by close monitoring, and that untreated depression also carries risk. Refusing treatment is not justified. Paroxetine is not recommended in youth. Amitriptyline is ineffective in adolescents and can harm the heart.",
     module: "child",
     ref: "NICE depression in children and young people",
   }),

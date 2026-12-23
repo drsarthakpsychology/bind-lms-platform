@@ -693,7 +693,7 @@ export const PART: PrepQuestion[] = [
     options: ["1 and 4 only", "1, 2 and 4 only", "2 and 3 only", "1, 2, 3 and 4"],
     answer: 3,
     explanation:
-      "All four are correct. Monitoring is most important early and after changes (1). Several ecological studies linked reduced prescribing after the warnings to more suicide attempts, though causation is debated (2). The pooled paediatric trials found increased suicidal ideation and behaviour but no completed suicides (3). Limiting supplies of toxic drugs reduces overdose lethality (4).",
+      "All four are correct. Monitoring is most important early and after changes (1). Several ecological studies linked reduced prescribing after the warnings to more suicide attempts, though causation is debated (2). The pooled paediatric trials found increased suicidal ideation and behaviour but no completed suicides (3). Limiting supplies makes the home safer during a crisis (4).",
     module: "antidepressants",
     ref: "FDA paediatric antidepressant analysis; ecological studies",
   }),

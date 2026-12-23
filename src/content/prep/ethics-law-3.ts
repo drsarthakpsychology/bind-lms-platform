@@ -256,7 +256,7 @@ export const QUESTIONS_3: PrepQuestion[] = [
       "Inform only the police",
       "Delete all records so nothing more can be lost",
     ], 1,
-    "As a data fiduciary, the centre must notify both the Data Protection Board and the affected individuals of a breach, and must have taken reasonable security safeguards. Staying silent breaches the Act and professional duties. Police involvement may be appropriate for the crime but does not replace notification. Deleting records would destroy clinical records that must be kept.",
+    "As a data fiduciary, the centre must notify both the Data Protection Board and the affected individuals of a breach, and must have taken reasonable security safeguards. These breach duties take full effect in May 2027, and telling clients is already good practice. Staying silent breaks professional duties. Police involvement may be appropriate for the crime but does not replace notification. Deleting records would destroy clinical records that must be kept.",
     { ref: "DPDP Act 2023; DPDP Rules 2025" }),
   ps("el-240", "confidentiality-india", 2,
     "A clinical psychologist receives a summons and a court order from a family court asking for the assessment report of a client in a custody dispute.",

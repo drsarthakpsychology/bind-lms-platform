@@ -776,14 +776,14 @@ export const PART: PrepQuestion[] = [
       "A 30-year-old man who injects heroin daily attends at 9 a.m., last using at 1 a.m. He wants to start buprenorphine-naloxone. He is anxious but has no yawning, sweating, rhinorrhoea or dilated pupils; COWS score is 3. He also takes alprazolam bought without prescription.",
     stem: "What is the most appropriate action?",
     options: [
-      "Delay the first dose until objective withdrawal (COWS about 8 to 12), and address the alprazolam safely",
+      "Wait for clear withdrawal and review the alprazolam",
       "Give 16 mg buprenorphine-naloxone now",
-      "Start methadone 80 mg now",
+      "Start a full dose of methadone now",
       "Give naltrexone now to block heroin",
     ],
     answer: 0,
     explanation:
-      "Only 8 hours have passed and there are no objective withdrawal signs, so buprenorphine now risks precipitated withdrawal; induction should wait until moderate withdrawal, and benzodiazepine use needs assessment because the combination increases overdose risk. A large first dose now is the classic cause of precipitated withdrawal. Methadone 80 mg as a first dose is dangerous. Naltrexone would precipitate severe withdrawal.",
+      "Only 8 hours have passed and there are no objective withdrawal signs, so buprenorphine now risks precipitated withdrawal; induction should wait until moderate withdrawal, and benzodiazepine use needs assessment because the combination increases overdose risk. A large first dose now is the classic cause of precipitated withdrawal. A full dose of methadone on the first day is dangerous. Naltrexone would precipitate severe withdrawal.",
     module: "substance",
     ref: "Buprenorphine induction guidance",
   }),

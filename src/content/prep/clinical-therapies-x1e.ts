@@ -60,13 +60,13 @@ export const PART: PrepQuestion[] = [
     "CNS",
     "In India, the statutory body that maintains the register of licensed clinical psychologists and approves training programmes is the:",
     [
-      "Medical Council of India",
+      "National Medical Commission",
       "Rehabilitation Council of India",
       "University Grants Commission only",
       "Indian Psychiatric Society",
     ],
     1,
-    "Under the Rehabilitation Council of India Act, 1992, the RCI maintains the Central Rehabilitation Register, and practising as a clinical psychologist requires an RCI-recognised qualification (such as an M.Phil. or Professional Diploma in Clinical Psychology) and registration; the Mental Healthcare Act, 2017 also refers to RCI-recognised qualifications. The medical council regulates doctors, the UGC regulates universities generally, and the Indian Psychiatric Society is a professional association, not a regulator.",
+    "Under the Rehabilitation Council of India Act, 1992, the RCI maintains the Central Rehabilitation Register, and practising as a clinical psychologist requires an RCI-recognised qualification (such as an M.Phil. or Professional Diploma in Clinical Psychology) and registration; the Mental Healthcare Act, 2017 also refers to RCI-recognised qualifications. The National Medical Commission regulates doctors, the UGC regulates universities generally, and the Indian Psychiatric Society is a professional association, not a regulator.",
     { module: "ethics-law", ref: "RCI Act; MHCA 2017" },
   ),
   q.mcq(

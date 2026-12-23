@@ -764,7 +764,7 @@ export const QUESTIONS: PrepQuestion[] = [
     ],
     answer: 1,
     explanation:
-      "Benzodiazepines bind between the α and γ2 subunits and make GABA more effective, raising the frequency of Cl⁻ channel opening; they need GABA present, which gives a ceiling effect and relative safety. Barbiturates bind a different site, prolong opening and at high concentrations open the channel directly, which is why overdose is far more dangerous. Neither binds the GABA (orthosteric) site, and neither acts on GABA-B; the option giving barbiturates the frequency effect and benzodiazepines the duration effect has them reversed.",
+      "Benzodiazepines bind between the α and γ2 subunits and make GABA more effective, raising the frequency of Cl⁻ channel opening; they need GABA present, which gives a ceiling effect and relative safety. Barbiturates bind a different site, prolong opening and at high concentrations open the channel directly, so their effect has no such ceiling. Neither binds the GABA (orthosteric) site, and neither acts on GABA-B; the option giving barbiturates the frequency effect and benzodiazepines the duration effect has them reversed.",
     ref: "Stahl, ch. 9; Katzung, sedative-hypnotics",
   }),
   b({

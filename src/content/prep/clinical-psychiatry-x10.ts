@@ -191,10 +191,10 @@ export const PART: PrepQuestion[] = [
       "Wait for clear withdrawal, usually 12 hours or more after heroin",
       "Give a full dose of buprenorphine now to prevent withdrawal",
       "Give naltrexone first to clear opioids from receptors",
-      "Start methadone 80 mg today",
+      "Start a full dose of methadone today",
     ],
     0,
-    "Buprenorphine is a high-affinity partial agonist that displaces full agonists from mu receptors; given while heroin is still active it can precipitate withdrawal. Induction should wait for objective withdrawal (for example COWS around 8 to 12 or more), usually 12 or more hours after short-acting opioids. Giving it now risks precipitated withdrawal. Naltrexone would precipitate severe withdrawal. Methadone 80 mg on day one risks fatal overdose; induction doses are low and titrated slowly.",
+    "Buprenorphine is a high-affinity partial agonist that displaces full agonists from mu receptors; given while heroin is still active it can precipitate withdrawal. Induction should wait for objective withdrawal (for example COWS around 8 to 12 or more), usually 12 or more hours after short-acting opioids. Giving it now risks precipitated withdrawal. Naltrexone would precipitate severe withdrawal. A full dose of methadone on the first day is dangerous; treatment starts low and rises slowly.",
     { exams: MD, ref: "WHO and NDDTC opioid agonist treatment guidelines" },
   ),
   mcq(

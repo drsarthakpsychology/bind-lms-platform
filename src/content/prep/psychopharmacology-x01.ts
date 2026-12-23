@@ -258,7 +258,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 3,
     explanation:
-      "Benzodiazepines are positive allosteric modulators at the alpha and gamma2 interface that increase opening frequency and need GABA present, which caps their effect. Barbiturates prolong opening duration and at high doses open the channel directly, which is why they are more lethal in overdose. The reversed version swaps the two mechanisms. Barbiturates bind a different site from benzodiazepines. The claim that barbiturates always need GABA while benzodiazepines open the channel directly inverts the truth.",
+      "Benzodiazepines are positive allosteric modulators at the alpha and gamma2 interface that increase opening frequency and need GABA present, which caps their effect. Barbiturates prolong opening duration and at high doses open the channel directly, so their effect has no such cap. The reversed version swaps the two mechanisms. Barbiturates bind a different site from benzodiazepines. The claim that barbiturates always need GABA while benzodiazepines open the channel directly inverts the truth.",
     module: "stabilisers",
     ref: "Stahl Essential, GABA-A receptors",
   }),
@@ -452,7 +452,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 2,
     explanation:
-      "Dialysis removes drugs that are small, water soluble, not protein bound and have a small volume of distribution; lithium fits all four (about 0.7 to 0.9 L/kg). Lithium is not lipophilic or protein bound, so that description is backwards. Amitriptyline is hepatically metabolised rather than renally excreted. It is highly protein bound and lipophilic with a very large volume of distribution, which is precisely why dialysis is useless in tricyclic overdose.",
+      "Dialysis removes drugs that are small, water soluble, not protein bound and have a small volume of distribution; lithium fits all four (about 0.7 to 0.9 L/kg). Lithium is not lipophilic or protein bound, so that description is backwards. Amitriptyline is hepatically metabolised rather than renally excreted. It is highly protein bound and lipophilic with a very large volume of distribution, which is precisely why dialysis does not clear it.",
     module: "stabilisers",
     ref: "Maudsley, lithium toxicity; EXTRIP lithium",
   }),
@@ -522,7 +522,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 3,
     explanation:
-      "A is false: routine SSRI plasma levels are not recommended because levels correlate poorly with response; they are reserved for suspected non-adherence, toxicity or unusual metabolism. R is true: most patients respond at standard doses with little gain from escalation, and overdose is relatively safe. Drugs with established monitoring, such as lithium, clozapine, valproate and carbamazepine, are the exceptions.",
+      "A is false: routine SSRI plasma levels are not recommended because levels correlate poorly with response; they are reserved for suspected non-adherence, toxicity or unusual metabolism. R is true: most patients respond at standard doses with little gain from escalation, and the gap between helpful and harmful levels is wide. Drugs with established monitoring, such as lithium, clozapine, valproate and carbamazepine, are the exceptions.",
     module: "pharmacokinetics",
     ref: "Maudsley, plasma level monitoring",
   }),

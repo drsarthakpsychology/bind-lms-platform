@@ -83,7 +83,7 @@ export const PART: PrepQuestion[] = [
     options: ["Olanzapine", "Paliperidone", "Quetiapine", "Clozapine"],
     answer: 1,
     explanation:
-      "Paliperidone is excreted mainly unchanged in urine, so doses are reduced in mild to moderate impairment and avoided in severe impairment; amisulpride and sulpiride are similar. Olanzapine, quetiapine and clozapine are hepatically metabolised.",
+      "Paliperidone is excreted mainly unchanged in urine, so the dose is lowered step by step as kidney function falls, and the tablets are not recommended when creatinine clearance is below 10 mL/min; amisulpride and sulpiride are similar. Olanzapine, quetiapine and clozapine are hepatically metabolised.",
     module: "antipsychotics",
     ref: "Paliperidone prescribing information",
   }),
