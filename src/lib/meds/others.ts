@@ -163,7 +163,7 @@ export const SLEEP_ANXIETY: MedFacts[] = [
     cls: "Benzodiazepine (long acting)",
     forms: "Tablets 0.25, 0.5, 1, 2 mg; mouth-dissolving",
     student: "A long-acting calming medicine, very widely prescribed in India. Useful short term for panic and for antipsychotic restlessness, but it is often continued for years and causes dependence.",
-    clinician: "High-potency, long half-life (30 to 40 hours) benzodiazepine. Indicated in panic disorder, seizure disorders; used for akathisia and REM sleep behaviour disorder. Taper slowly (about 0.25 mg every 1 to 2 weeks).",
+    clinician: "High-potency, long half-life (30 to 40 hours) benzodiazepine. Indicated in panic disorder, seizure disorders; used for akathisia and REM sleep behaviour disorder. Taper slowly (about 5 to 10% of the current dose every 2 to 4 weeks, each step settled first).",
     standout: ["Often over-prescribed long term in India", "Helps antipsychotic restlessness", "Used for REM sleep behaviour disorder"],
     uses: ["Panic disorder (bridge until an SSRI works)", "Akathisia", "Seizures", "REM sleep behaviour disorder"],
     doses: [
@@ -214,7 +214,7 @@ export const SLEEP_ANXIETY: MedFacts[] = [
     standout: ["The reference dose for switching benzodiazepines", "Builds up in older people and liver disease", "Good for smooth tapering"],
     uses: ["Alcohol withdrawal", "Benzodiazepine tapering", "Seizures", "Muscle spasm"],
     doses: [
-      { amount: "2 to 5 mg", label: "Low dose", use: "Anxiety, tapering end-stage", student: "Small doses, used near the end of a taper.", clinician: "Reduce by about a tenth of the dose every 1 to 2 weeks; slower at the end.", watch: ["Drowsiness"] },
+      { amount: "2 to 5 mg", label: "Low dose", use: "Anxiety, tapering end-stage", student: "Small doses, used near the end of a taper.", clinician: "Reduce by about 5 to 10% of the current dose every 2 to 4 weeks, each step settled first; slower at the end.", watch: ["Drowsiness"] },
       { amount: "10 mg", label: "Usual dose", use: "Alcohol withdrawal, seizures", student: "A common dose in alcohol withdrawal regimens, guided by a withdrawal score. Thiamine is always given too.", clinician: "Alcohol withdrawal: symptom-triggered 10 to 20 mg (CIWA-Ar guided) or fixed reducing regimen.", watch: ["Sedation", "Breathing"] },
     ],
     defaultDose: 1,
