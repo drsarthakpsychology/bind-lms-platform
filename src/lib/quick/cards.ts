@@ -19,6 +19,7 @@ import { CHAIN_DRUGS, DRUGS, effectById, MYSTERIES, outcomeById, PUZZLES, REVIEW
 import { chainOptions, STEPS } from "@/lib/games-sims/rx/game";
 import { learnFor } from "@/lib/games-sims/rx/deal";
 import type { Drug } from "@/lib/games-sims/rx/drugs";
+import { whoseLine } from "@/lib/games-sims/rx/chain-wrong";
 import { LANDMARK_CASES } from "@/lib/landmark/cases";
 import { ALL_ITEMS, ALL_LESSONS, findItem } from "@/lib/learn/content";
 import { similarConcepts } from "@/lib/learn/adaptive";
@@ -206,7 +207,7 @@ function medicineCards(): Card[] {
       why: stop(`${d.name}: ${s.key === "cls" ? `${d.cls}. ${cap(d.mech)}` : d[s.key]}`),
       whyNot: (picked: string) => {
         const other = DRUG_OF.get(`${s.key}|${picked}`);
-        return other ? `That one fits ${other.name}, not ${d.name}.` : s.key === "ae" || s.key === "mon" ? `That belongs to a different medicine, not to ${d.name}.` : null;
+        return other ? `That one fits ${other.name}, not ${d.name}.` : s.key === "ae" || s.key === "mon" ? (whoseLine(picked) ?? `That belongs to a different medicine, not to ${d.name}.`) : null;
       },
       learn: learn("chain", d.id),
       attempt: attempt(d.topic, `rx:chain:${d.id}:${s.key}`, d[s.key]),
