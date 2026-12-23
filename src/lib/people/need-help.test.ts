@@ -1,16 +1,18 @@
-import { describe, expect, it } from "vitest";
-import { attendanceNeeded, attendanceTag, casesBehind, casesTag, quietTag, sortNeedHelp, type OpdDay } from "./need-help";
+import { describe, expect, it, vi } from "vitest";
+vi.mock("server-only", () => ({}));
+import { DEFAULT_ATTENDANCE_MIN, minOf } from "@/lib/clinic/attendance-min";
+import { attendanceTag, casesBehind, casesTag, quietTag, sortNeedHelp, type OpdDay } from "./need-help";
 
 const NOW = Date.parse("2026-12-23T06:00:00Z");
 const ago = (days: number) => new Date(NOW - days * 86_400_000).toISOString();
 const day = (id: string, date: string, state = "missed", extra?: boolean): OpdDay => ({ assignmentId: id, date, state, extra });
 
 describe("need help rules", () => {
-  it("uses the batch's attendance rule when saved, else 75", () => {
-    expect(attendanceNeeded({})).toBe(75);
-    expect(attendanceNeeded({ attendance_min: 60 })).toBe(60);
-    expect(attendanceNeeded({ attendance_min: 900 })).toBe(75);
-    expect(attendanceTag(74, 75)).toBe("Attendance 74%, needs 75%");
+  it("uses the batch's attendance rule when saved, else the certificate default", () => {
+    expect(minOf({})).toBe(DEFAULT_ATTENDANCE_MIN);
+    expect(minOf({ attendance_min: 60 })).toBe(60);
+    expect(minOf({ attendance_min: 900 })).toBe(80);
+    expect(attendanceTag(77, minOf({}))).toBe("Attendance 77%, needs 80%");
     expect(attendanceTag(75, 75)).toBeNull();
     expect(attendanceTag(null, 75)).toBeNull();
   });

@@ -250,8 +250,8 @@ export function opdPage(v: unknown): C.OpdPage & { visits: OpdVisitRound[] } {
   return { batch: oneOrNull(r.batch, BATCHES), batchLocked: !bool(r.canChooseBatch), total: num(q.total, num(q.base) + extras), extras, done: num(q.done), casesPerVisit: num(r.casesPerVisit, 2), visits, ...(plan ? { plan } : {}) };
 }
 
-/** What a certificate needs, in percent: the batch's own setting, 75 until the server sends one. */
-export const neededPct = (v: unknown): number => (typeof v === "number" && v >= 0 && v <= 100 ? Math.round(v) : 75);
+/** What a certificate needs, in percent: the batch's own setting, 80 until the server sends one. */
+export const neededPct = (v: unknown): number => (typeof v === "number" && v >= 0 && v <= 100 ? Math.round(v) : 80);
 
 export function attendance(v: unknown): C.MyAttendance {
   const r = obj(v);

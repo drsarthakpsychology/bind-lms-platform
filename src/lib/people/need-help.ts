@@ -6,8 +6,6 @@
 import type { AdminNeedHelpStudent, NeedHelpReason } from "@/lib/app-api/contract-practise-admin";
 
 export const QUIET_DAYS = 7;
-/** A certificate's attendance rule when the batch has nothing saved. */
-export const DEFAULT_ATTENDANCE = 75;
 const DAY_MS = 86_400_000;
 
 export const NEED_HELP_REASONS: readonly { key: NeedHelpReason; name: string }[] = [
@@ -17,12 +15,7 @@ export const NEED_HELP_REASONS: readonly { key: NeedHelpReason; name: string }[]
   { key: "assignments", name: "Assignments not sent" },
 ];
 
-/** The batch's required attendance (clinic_opd_settings.attendance_min), else 75. */
-export function attendanceNeeded(settings: unknown): number {
-  const n = (settings as { attendance_min?: unknown } | null | undefined)?.attendance_min;
-  return typeof n === "number" && Number.isInteger(n) && n >= 0 && n <= 100 ? n : DEFAULT_ATTENDANCE;
-}
-
+/** `needed`: the batch's own certificate setting (minOf, src/lib/clinic/attendance-min.ts). */
 export function attendanceTag(percent: number | null, needed: number): string | null {
   return percent !== null && percent < needed ? `Attendance ${percent}%, needs ${needed}%` : null;
 }

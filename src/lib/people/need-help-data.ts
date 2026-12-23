@@ -11,7 +11,8 @@ import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { latest } from "@/lib/people/presence";
 import { loadRoster, type RosterRow } from "@/lib/people/roster-data";
 import { createAdminClient } from "@/lib/supabase/server";
-import { assignmentsTag, attendanceNeeded, attendanceTag, casesBehind, casesTag, quietTag, sortNeedHelp } from "./need-help";
+import { minOf } from "@/lib/clinic/attendance-min";
+import { assignmentsTag, attendanceTag, casesBehind, casesTag, quietTag, sortNeedHelp } from "./need-help";
 
 /**
  * The list of students who need help. Who is on it: students of batches that
@@ -94,7 +95,7 @@ async function clinicReasons(students: readonly RosterRow[], members: readonly M
     [...byCohort].map(async ([cohortId, userIds]) => {
       const [b, taking, waiting] = await Promise.all([loadBundle(db, cohortId, undefined, { now }), opdTaking(db, cohortId), casesWaiting(db, cohortId)]);
       const past = b.sessions.filter((s) => s.date <= today);
-      const needed = attendanceNeeded(b.settings);
+      const needed = minOf(b.settings);
       for (const id of userIds) {
         const percent = summaryOf(mySessions(b, id, past, now)).percent;
         let cases: string | null = null;
