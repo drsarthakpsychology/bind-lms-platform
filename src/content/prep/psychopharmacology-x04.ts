@@ -768,7 +768,7 @@ export const PART: PrepQuestion[] = [
       "A 29-year-old man with schizophrenia received his second olanzapine pamoate injection (405 mg) 40 minutes ago. He becomes very drowsy, slurs his speech, is ataxic and briefly confused. Blood pressure is 150/90 mmHg and temperature is normal. There is no rigidity.",
     stem: "What is the most likely diagnosis and the correct response?",
     options: [
-      "Post-injection delirium sedation syndrome; supportive monitoring until recovery, as no antidote exists",
+      "Post-injection delirium sedation syndrome; supportive care",
       "Neuroleptic malignant syndrome; give dantrolene",
       "Anaphylaxis; give intramuscular adrenaline",
       "Acute dystonia; give intramuscular procyclidine",
@@ -807,7 +807,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Restart the full 150 mg and 100 mg loading regimen with oral cover",
       "Give the usual 100 mg dose and carry on as if nothing happened",
-      "Re-initiate with deltoid injections on day 1 and day 8 at the maintenance dose, then resume monthly",
+      "Give the maintenance dose on day 1 and day 8, then monthly",
       "Wait until relapse before restarting injections",
     ],
     answer: 2,

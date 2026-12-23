@@ -768,7 +768,7 @@ export const PART: PrepQuestion[] = [
       "A 48-year-old man with chronic atypical depression has responded well to phenelzine after failing three SSRIs. At a wedding he eats aged cheese and drinks draught beer. An hour later he has a severe occipital headache, palpitations, sweating and a blood pressure of 220/124 mmHg. He has no focal neurological signs.",
     stem: "What is the most appropriate management?",
     options: [
-      "Hypertensive crisis; give an alpha blocker such as intravenous phentolamine with monitoring, then review the MAOI",
+      "Hypertensive crisis; give phentolamine and monitor closely",
       "Serotonin syndrome; give cyproheptadine and cool him",
       "Migraine; give oral sumatriptan and send him home",
       "Panic attack; give lorazepam and reassure",
@@ -812,7 +812,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Bupropion can be used at 450 mg/day if combined with valproate",
       "Bupropion is ideal and the seizure history is irrelevant after 10 years",
-      "A past seizure is a contraindication, so choose another option such as an SSRI with varenicline or nicotine replacement",
+      "A past seizure is a contraindication, so choose another option",
       "Bupropion is contraindicated because of his alcohol intake",
     ],
     answer: 2,
@@ -834,7 +834,7 @@ export const PART: PrepQuestion[] = [
       "Double the escitalopram dose to speed tolerance",
       "Stop escitalopram abruptly to see if function returns",
       "Add cyproheptadine every day indefinitely",
-      "Add sildenafil as needed, or consider switching to a lower-risk agent if it persists",
+      "Add sildenafil as needed, or consider switching",
     ],
     answer: 3,
     explanation:

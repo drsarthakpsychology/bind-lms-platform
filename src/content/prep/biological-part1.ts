@@ -949,7 +949,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "A 30-year-old man starts haloperidol for schizophrenia. Over two months his hallucinations improve, but he develops a slow shuffling gait, reduced arm swing and tremor at rest. Blood tests show a raised prolactin level. His apathy and poor concentration have not improved.",
     options: [
-      "D2 blockade in the nigrostriatal pathway caused the motor signs, tuberoinfundibular blockade raised prolactin, and mesolimbic blockade helped hallucinations",
+      "Nigrostriatal D2 blockade caused the motor signs; tuberoinfundibular blockade raised prolactin",
       "D2 blockade in the mesolimbic pathway caused the motor signs; mesocortical blockade raised prolactin",
       "Serotonin 5-HT2A blockade caused all three effects",
       "Excess dopamine in the nigrostriatal pathway caused the tremor",

@@ -414,7 +414,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "In rats, small lesions are made in one of two hypothalamic regions. Group 1 eats much more than controls for several weeks and becomes obese, then body weight stabilises at a new high level; when food is made less palatable, Group 1 eats less than controls. Group 2 stops eating and drinking and dies unless tube-fed; if kept alive, it gradually recovers some eating, but body weight stabilises below control level.",
     options: [
-      "Group 1 has ventromedial lesions; Group 2 has lateral hypothalamic lesions; the findings fit a shifted body-weight set point rather than a simple on-off 'hunger centre' model",
+      "Group 1 has ventromedial lesions; Group 2 has lateral hypothalamic lesions; both show a shifted set point",
       "Group 1 has lateral hypothalamic lesions; Group 2 has ventromedial lesions; both groups show a raised set point",
       "Both groups have suprachiasmatic lesions with disrupted meal timing",
       "Group 1 has paraventricular lesions causing high CRH; Group 2 has arcuate lesions causing leptin excess",
@@ -792,8 +792,8 @@ export const QUESTIONS: PrepQuestion[] = [
       "A 68-year-old right-handed man suddenly loses the ability to read. He writes a dictated sentence correctly but cannot read it back a minute later. Speech, comprehension of speech and naming of objects are normal. He has a right homonymous hemianopia. He can identify words when they are spelled aloud to him or when he traces letters with his finger.",
     options: [
       "Left angular gyrus lesion",
-      "Right occipital lobe lesion only",
-      "Left occipital lobe plus splenium of the corpus callosum (posterior cerebral artery territory)",
+      "Right occipital lobe lesion with the callosum spared",
+      "Left occipital lobe plus splenium of the corpus callosum",
       "Lesion of Wernicke's area",
     ],
     answer: 2,

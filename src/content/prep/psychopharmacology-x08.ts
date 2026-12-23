@@ -766,7 +766,7 @@ export const PART: PrepQuestion[] = [
       "A 52-year-old woman has taken alprazolam 2 mg three times daily for 8 years, bought partly from several pharmacies. She stopped it abruptly 3 days ago after a news report. She is now tremulous, sweating, sensitive to light and sound, and had a generalised seizure this morning. She is oriented but frightened. She does not drink alcohol.",
     stem: "What is the most appropriate management?",
     options: [
-      "Admit, restart benzodiazepine cover (for example diazepam), then plan a slow outpatient taper",
+      "Admit, restart benzodiazepine cover, then taper slowly",
       "Start buspirone and discharge",
       "Give phenytoin and avoid all benzodiazepines",
       "Start an SSRI and advise her to wait for symptoms to settle",
@@ -788,7 +788,7 @@ export const PART: PrepQuestion[] = [
     stem: "Which choice best balances benefit and risk?",
     options: [
       "Long-term nitrazepam at night",
-      "Continue CBT-I and consider low-dose doxepin or an orexin antagonist with caution",
+      "Continue CBT-I, and consider low-dose doxepin",
       "Diphenhydramine every night",
       "Zolpidem 10 mg nightly indefinitely",
     ],
@@ -810,7 +810,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Give a stimulant to keep him awake",
       "Give flumazenil first to reverse diazepam",
-      "Support airway and breathing and give naloxone, recognising combined CNS depression",
+      "Support airway and breathing, and give naloxone",
       "Observe at home overnight",
     ],
     answer: 2,
@@ -832,7 +832,7 @@ export const PART: PrepQuestion[] = [
       "Switch to long-term alprazolam as the main treatment",
       "Stop sertraline permanently because it does not suit panic disorder",
       "Increase immediately to 200 mg to get past the jitteriness",
-      "Explain early jitteriness, reduce to 25 mg temporarily, and consider brief benzodiazepine cover if severe",
+      "Explain early jitteriness and reduce to 25 mg for a while",
     ],
     answer: 3,
     explanation:

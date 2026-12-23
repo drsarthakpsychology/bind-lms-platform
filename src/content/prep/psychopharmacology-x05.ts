@@ -805,7 +805,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Add mirtazapine to improve sleep and appetite control",
       "Stop olanzapine abruptly and observe",
-      "Lifestyle support plus metformin, with cardiometabolic monitoring and shared discussion about a switch",
+      "Lifestyle support, metformin and talk about a possible switch",
       "No action is needed until he develops diabetes",
     ],
     answer: 2,
@@ -827,7 +827,7 @@ export const PART: PrepQuestion[] = [
       "Add a second antipsychotic to improve control",
       "Add trihexyphenidyl long term",
       "Start levodopa for Parkinson's disease",
-      "Reduce the risperidone dose or switch to a lower-EPS antipsychotic such as quetiapine",
+      "Reduce risperidone or switch to a lower-risk drug",
     ],
     answer: 3,
     explanation:

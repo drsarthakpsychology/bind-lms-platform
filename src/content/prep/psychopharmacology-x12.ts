@@ -761,7 +761,7 @@ export const PART: PrepQuestion[] = [
       "A 29-year-old woman with schizophrenia is 10 weeks pregnant. She is well on olanzapine 15 mg, which she started 2 years ago after relapsing on aripiprazole and risperidone. BMI is 31 and she has a family history of type 2 diabetes. She asks whether she should stop her medicine.",
     stem: "What is the most appropriate advice?",
     options: [
-      "Continue olanzapine, arrange early glucose tolerance testing, and support healthy weight gain",
+      "Continue olanzapine and arrange early glucose testing",
       "Stop olanzapine at once to protect the baby",
       "Switch to valproate because it has better pregnancy data",
       "Halve the dose now and stop at 20 weeks",
@@ -805,7 +805,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Give rapid hypertonic saline to normalise sodium within 6 hours",
       "Increase sertraline because her confusion is depressive pseudodementia",
-      "Stop sertraline and the thiazide, restrict fluids, correct sodium slowly, and later consider mirtazapine",
+      "Stop sertraline and the thiazide, and correct sodium slowly",
       "Add lithium to raise the sodium",
     ],
     answer: 2,
@@ -827,7 +827,7 @@ export const PART: PrepQuestion[] = [
       "Avoid all treatment until she stops breastfeeding",
       "Stop breastfeeding before any antidepressant is started",
       "Start lithium because it is safest in breastfeeding",
-      "Restart sertraline and continue breastfeeding, with routine infant observation",
+      "Restart sertraline and continue breastfeeding",
     ],
     answer: 3,
     explanation:

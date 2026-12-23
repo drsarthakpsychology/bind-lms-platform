@@ -249,7 +249,7 @@ export const PART: PrepQuestion[] = [
     "A 78-year-old widower with chronic delusional disorder believes his neighbours poison his water supply. He makes a will leaving his house to his three children equally and a donation to a temple. He knows the value of his property, names all his children and explains why he wants to give to the temple. The neighbours are not mentioned in the will.",
     "Does he have testamentary capacity?",
     [
-      "Yes, because the delusion does not influence the dispositions and he meets the other limbs of the test",
+      "Yes, because the delusion does not shape the will and he meets the test",
       "No, because a person with a delusional disorder cannot make a valid will",
       "No, unless a psychiatrist co-signs the will",
       "Only if the delusion is first treated to full remission",
@@ -363,7 +363,7 @@ export const PART: PrepQuestion[] = [
     [
       "Hold him in the police lock-up overnight for his safety",
       "Leave him on the roadside because he is not violent",
-      "Take him into protection and to the nearest public health establishment within 24 hours, and lodge a missing person report",
+      "Take him to a public health establishment within 24 hours and report him missing",
       "Take him directly to a private mental hospital for admission for 90 days",
     ],
     2,
@@ -431,7 +431,7 @@ export const PART: PrepQuestion[] = [
     "How should the team proceed?",
     [
       "Override her refusal because she has schizophrenia",
-      "Treat her as having capacity for this decision, respect the refusal, and explore alternatives with lower weight-gain risk",
+      "Respect her capable refusal and discuss alternatives with her",
       "Convert her to supported admission so the dose can be increased",
       "Ask her nominated representative to consent instead",
     ],
@@ -530,8 +530,8 @@ export const PART: PrepQuestion[] = [
     [
       "That he has a diagnosis of schizophrenia",
       "That he stopped his medication",
-      "Whether, at the time, his illness made him incapable of knowing the nature of the act or that it was wrong or contrary to law",
-      "Whether he can now remember the event",
+      "Whether his illness stopped him knowing the act or that it was wrong",
+      "Whether he can now remember the event in clear detail",
     ],
     2,
     "The legal test turns on his mental state at the time: whether by reason of unsoundness of mind he was incapable of knowing the nature of the act or that it was wrong or contrary to law. His delusional belief that he was saving humanity bears directly on knowledge of wrongfulness, although calling the police could be argued either way and the court weighs all the evidence. A diagnosis alone is not enough. Stopping medication may be argued by the prosecution but is not the legal test. Present memory relates to fitness and evidence, not responsibility.",
@@ -618,7 +618,7 @@ export const PART: PrepQuestion[] = [
       "Keep the information confidential, since disclosure is never allowed",
       "Stop treating him",
       "Report him to the media",
-      "Discuss the risk with him again, document, and if he still refuses, disclose to the relevant authority to protect others",
+      "Try again to persuade him; if he refuses, tell the relevant authority",
     ],
     3,
     "Confidentiality under Section 23 has exceptions, including disclosure to protect others from serious harm; the psychiatrist should first try to persuade him and record the discussion, then inform the appropriate authority or employer if he persists, sharing only what is necessary. Absolute confidentiality ignores the risk to children. Media disclosure is prohibited and serves no protective purpose. Stopping treatment abandons him and does not reduce risk.",

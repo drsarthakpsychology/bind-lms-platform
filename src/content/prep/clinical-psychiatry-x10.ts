@@ -145,9 +145,9 @@ export const PART: PrepQuestion[] = [
     "A 55-year-old man with long-standing alcohol dependence, recovered from an episode of confusion and unsteadiness a year ago, now has profound inability to learn new information. He tells the doctor confidently that he went to the market this morning, though he has been on the ward for a week. His attention and general intellect are relatively preserved.",
     "Which lesion site is most associated with this syndrome?",
     [
-      "Hippocampus alone",
-      "Cerebellar vermis alone",
-      "Corpus callosum",
+      "Hippocampus on both sides alone",
+      "Cerebellar vermis and its deep nuclei",
+      "Genu and body of the corpus callosum",
       "Mammillary bodies and dorsomedial thalamus",
     ],
     3,
@@ -188,7 +188,7 @@ export const PART: PrepQuestion[] = [
     "A 28-year-old man dependent on heroin, which he last smoked 4 hours ago, attends a drug treatment clinic in Punjab wanting to start buprenorphine immediately. He has no withdrawal signs yet (COWS score 2).",
     "What is the correct advice?",
     [
-      "Wait until he has moderate withdrawal, usually 12 or more hours after heroin, before the first dose",
+      "Wait for clear withdrawal, usually 12 hours or more after heroin",
       "Give a full dose of buprenorphine now to prevent withdrawal",
       "Give naltrexone first to clear opioids from receptors",
       "Start methadone 80 mg today",
@@ -440,7 +440,7 @@ export const PART: PrepQuestion[] = [
     [
       "Home detoxification with chlordiazepoxide, reviewed weekly",
       "Outpatient baclofen alone",
-      "Inpatient detoxification with a short-acting benzodiazepine such as lorazepam, parenteral thiamine and monitoring",
+      "Inpatient care with lorazepam, parenteral thiamine and monitoring",
       "Stop drinking abruptly without medication, since he is motivated",
     ],
     2,
@@ -480,7 +480,7 @@ export const PART: PrepQuestion[] = [
     "Which approach to his dual diagnosis is best supported?",
     [
       "Refer to an addiction service and pause psychiatric follow-up until he is abstinent",
-      "Integrated treatment of both conditions by one team, with motivational interviewing, a long-acting antipsychotic if adherence is poor, and assertive follow-up",
+      "One team treats both, with motivational work and assertive follow-up",
       "Stop risperidone because it may interact with alcohol",
       "Admit compulsorily until he agrees to lifelong abstinence",
     ],
@@ -594,7 +594,7 @@ export const PART: PrepQuestion[] = [
       "Abrupt withdrawal now to protect the fetus",
       "Terminate the pregnancy because of opioid exposure",
       "Naltrexone implant",
-      "Opioid agonist treatment with methadone or buprenorphine during pregnancy",
+      "Start methadone or buprenorphine and continue it in pregnancy",
     ],
     3,
     "Opioid agonist treatment is recommended in pregnancy because abrupt withdrawal risks relapse, overdose and fetal distress; buprenorphine is associated with milder neonatal abstinence syndrome than methadone. Naltrexone is not standard in pregnancy. Opioid exposure is not in itself an indication for termination.",

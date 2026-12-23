@@ -791,7 +791,7 @@ export const PART: PrepQuestion[] = [
       "A 24-year-old man is brought to casualty agitated and confused, picking at the air. Temperature 38.9 degrees, heart rate 136, pupils 8 mm and unreactive, skin hot, dry and flushed, bladder palpable, bowel sounds absent. ECG shows sinus tachycardia with QRS 88 ms. He had eaten sweets given by a stranger on a train.",
     stem: "What is the most likely diagnosis and management?",
     options: [
-      "Anticholinergic toxicity, possibly Datura; supportive care, cooling, catheterisation, benzodiazepines, and physostigmine considered with monitoring",
+      "Anticholinergic toxicity; cooling and benzodiazepines",
       "Serotonin syndrome; give cyproheptadine",
       "Opioid overdose; give naloxone",
       "Alcohol withdrawal; start chlordiazepoxide",
@@ -813,7 +813,7 @@ export const PART: PrepQuestion[] = [
     stem: "Which is the most appropriate intramuscular option?",
     options: [
       "Intravenous diazepam without monitoring",
-      "Haloperidol with promethazine, with monitoring of vital signs and for dystonia",
+      "Haloperidol with promethazine, with monitoring",
       "Depot haloperidol decanoate",
       "Zuclopenthixol acetate for rapid calming",
     ],
@@ -835,7 +835,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Anticholinergic toxicity",
       "Serotonin toxicity from sertraline",
-      "NMS from haloperidol, given slow onset, rigidity, reduced reflexes and high CK",
+      "Neuroleptic malignant syndrome from haloperidol",
       "Malignant hyperthermia",
     ],
     answer: 2,

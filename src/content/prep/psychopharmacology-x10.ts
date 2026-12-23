@@ -798,7 +798,7 @@ export const PART: PrepQuestion[] = [
     stem: "What is the best immediate management?",
     options: [
       "Give dextrose and oral thiamine 100 mg once next week",
-      "Treat hypoglycaemia without delay, with high-dose IV thiamine given before or alongside, repeated for several days",
+      "Give high-dose IV thiamine with the glucose, without delay",
       "Withhold all glucose until MRI confirms Wernicke encephalopathy",
       "Give IV thiamine 100 mg once only and discharge",
     ],
@@ -837,7 +837,7 @@ export const PART: PrepQuestion[] = [
       "Nicotine withdrawal always causes weight gain only",
       "Varenicline is causing sedation; stop it immediately",
       "His schizophrenia has relapsed; increase olanzapine",
-      "Olanzapine levels have risen after smoking cessation; check level and reduce dose",
+      "Olanzapine levels rose after he quit; check and reduce dose",
     ],
     answer: 3,
     explanation:

@@ -109,7 +109,7 @@ export const QUESTIONS_2: PrepQuestion[] = [
       "Keep it confidential, because the relationship is consensual and she is nearly an adult",
       "End therapy so that the therapist has no duty",
       "Inform only her parents and let them decide",
-      "Recognise that POCSO treats any sexual act with a person under 18 as an offence regardless of consent, explain the duty to report honestly and sensitively, consult a supervisor, report as required, and keep supporting her",
+      "Explain the duty to report under POCSO, report as required, and keep supporting her",
     ], 3,
     "POCSO sets the age of consent at 18, and s.19 makes reporting mandatory, with no exception for consensual relationships or for professionals. Courts have raised concerns about adolescent cases, but the statutory duty stands. Good practice is transparency about the limits of confidentiality, supervision, reporting, and continued psychological support. Silence breaks s.19. Telling parents does not discharge the duty. Ending therapy to avoid a duty is abandonment and does not remove knowledge already gained.",
     { ref: "POCSO ss.2, 19, 21" }),
@@ -491,7 +491,7 @@ export const QUESTIONS_2: PrepQuestion[] = [
     [
       "Keep it confidential to preserve the alliance and review next week",
       "Phone the entire family and post an alert in the family WhatsApp group",
-      "Assess risk in detail, consult a supervisor and psychiatrist, consider admission (MHCA s.89 if criteria are met), and disclose to the potential victim and/or police only what is needed to protect them (MHCA s.23), documenting each step",
+      "Assess risk, consult, and disclose only what is needed to protect the relative",
       "Terminate therapy immediately",
     ], 2,
     "A specific, identifiable victim, a plan, means and a time frame show serious and imminent risk. Good practice combines clinical steps (risk assessment, psychiatric review, admission if s.89 criteria are met) with limited protective disclosure permitted by s.23, plus thorough documentation. Silence ignores a foreseeable danger. Broadcasting to the family breaches proportionality. Termination abandons the patient and does not reduce risk.",
@@ -565,7 +565,7 @@ export const QUESTIONS_2: PrepQuestion[] = [
     [
       "Refuse the client outright, even though no alternative exists",
       "Start a close friendship to build trust",
-      "Discuss the overlap openly at the start, agree how to handle chance meetings, consider referral if a reasonable alternative exists, document it, and seek consultation",
+      "Discuss the overlap, set limits and seek consultation",
       "Say nothing and hope the client does not notice",
     ], 2,
     "Rural and small-community practice often involves unavoidable overlapping relationships. Under APA 3.05 these are not unethical if impairment and exploitation risk are managed: transparency, clear agreements, documentation, consultation, and referral if feasible. Refusal may deny care when there is no alternative. A friendship makes the risk worse. Silence prevents informed consent.",
@@ -735,7 +735,7 @@ export const QUESTIONS_2: PrepQuestion[] = [
     "A clinical psychologist runs online ads promising '100% cure of depression in 6 sessions', shares before-and-after stories of identified clients, and offers a 20% commission to doctors who refer clients.",
     "Which statement best describes these practices?",
     [
-      "All three are ethically problematic: false or deceptive claims, using client testimonials that breach confidentiality and risk undue influence, and fee-splitting for referrals",
+      "All three are unethical: the claim, the stories and the fee",
       "All are acceptable marketing in private practice",
       "Only the commission is a problem",
       "Only the cure claim is a problem",
@@ -864,7 +864,7 @@ export const QUESTIONS_2: PrepQuestion[] = [
     "Which analysis is MOST accurate?",
     [
       "No problem, since both are adults and consent",
-      "It violates APA 7.07 (no sexual relationships with students or supervisees over whom one has evaluative authority), because the power gap undermines real consent; the faculty member should raise it with the supervisor and, if needed, the programme or ethics body",
+      "It breaches APA 7.07, because he grades the trainee's work",
       "Only the trainee has acted unethically",
       "It is fine if the grades are fair",
     ], 1,

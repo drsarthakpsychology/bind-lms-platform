@@ -186,7 +186,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "D2 occupancy is unrelated to either response or side effects",
       "Higher D2 occupancy always means better clinical response with no side-effect cost",
-      "There is a therapeutic window of D2 occupancy for most antipsychotics; clozapine's efficacy at low occupancy suggests mechanisms beyond D2 blockade",
+      "There is a therapeutic window of D2 occupancy, and clozapine works in other ways too",
       "Clozapine works by blocking more D2 receptors than other drugs",
     ],
     answer: 2,
@@ -641,7 +641,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "The drug has no pharmacological effect at all",
       "Placebo response in depression is negligible",
-      "Part of the apparent drug-placebo difference in the first comparison may reflect unblinding through side effects, which raises expectations",
+      "Guessing from side effects may inflate the difference",
       "Atropine is an effective antidepressant",
     ],
     answer: 2,
@@ -1020,7 +1020,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Lithium toxicity causing psychogenic polydipsia",
       "Central diabetes insipidus: lithium destroys vasopressin neurons",
       "Diabetes mellitus caused by lithium",
-      "Nephrogenic diabetes insipidus: lithium reduces the kidney's response to vasopressin",
+      "Nephrogenic diabetes insipidus: lithium blunts the kidney's response",
     ],
     answer: 3,
     explanation:

@@ -216,7 +216,7 @@ export const PART: PrepQuestion[] = [
     [
       "Admit her to an adult psychiatric ward for observation",
       "Dismiss the episode as attention seeking and discharge",
-      "Do a psychosocial assessment, involve the family with consent, make a safety plan and refer to child and adolescent services",
+      "Assess needs and risk, make a safety plan and refer her on",
       "Start fluoxetine and discharge without follow-up",
     ],
     2,
@@ -550,7 +550,7 @@ export const PART: PrepQuestion[] = [
     [
       "Acute mania; haloperidol intramuscularly",
       "Neuroleptic malignant syndrome; dantrolene",
-      "Serotonin toxicity; stop serotonergic drugs, give benzodiazepines and supportive care, with cyproheptadine if moderate",
+      "Serotonin toxicity; stop both drugs, give benzodiazepines",
       "Thyroid storm; start propylthiouracil",
     ],
     2,
