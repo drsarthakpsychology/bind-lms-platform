@@ -20,6 +20,7 @@ import { CHAIN_DRUGS, DRUGS, effectById, MYSTERIES, outcomeById, PUZZLES, REVIEW
 import { chainOptions, STEPS } from "@/lib/games-sims/rx/game";
 import { learnFor } from "@/lib/games-sims/rx/deal";
 import type { Drug } from "@/lib/games-sims/rx/drugs";
+import { whoseLine } from "@/lib/games-sims/rx/chain-wrong";
 import { LANDMARK_CASES } from "@/lib/landmark/cases";
 import { ALL_ITEMS, ALL_LESSONS, findItem } from "@/lib/learn/content";
 import { similarConcepts } from "@/lib/learn/adaptive";
@@ -32,7 +33,9 @@ import { GLOSSARY } from "@/lib/study/glossary";
 import { referenceHref } from "@/lib/reference/href";
 import type { HistoryTool } from "@/lib/history/order";
 import type { PrepQView } from "@/lib/prep/view";
+import { wrongWordLine } from "@/lib/decode/say-it-wrong";
 import { topicOfDomain, type CardTopic } from "./types";
+import { wrongPickLine } from "./wrong-picks";
 
 export type Card = {
   tool: HistoryTool;
@@ -152,7 +155,7 @@ function wordCards(): Card[] {
         why: [r.why, r.meaning, r.note].filter(Boolean).map((x) => stop(x!)).join(" "),
         whyNot: (picked: string) => {
           const phrase = PHRASE_OF_TERM.get(picked.toLowerCase());
-          return phrase && q.kind === "term" ? `${cap(picked)} is what you write for: “${phrase}”` : null;
+          return phrase && q.kind === "term" ? `${cap(picked)} is what you write for: “${phrase}”` : (wrongWordLine(picked) ?? null);
         },
       },
     ];
@@ -209,7 +212,7 @@ function medicineCards(): Card[] {
       why: stop(`${d.name}: ${s.key === "cls" ? `${d.cls}. ${cap(d.mech)}` : d[s.key]}`),
       whyNot: (picked: string) => {
         const other = DRUG_OF.get(`${s.key}|${picked}`);
-        return other ? `That one fits ${other.name}, not ${d.name}.` : s.key === "ae" || s.key === "mon" ? `That belongs to a different medicine, not to ${d.name}.` : null;
+        return other ? `That one fits ${other.name}, not ${d.name}.` : s.key === "ae" || s.key === "mon" ? (whoseLine(picked) ?? `That belongs to a different medicine, not to ${d.name}.`) : null;
       },
       learn: learn("chain", d.id),
       attempt: attempt(d.topic, `rx:chain:${d.id}:${s.key}`, d[s.key]),
@@ -353,7 +356,7 @@ function meaningOf(picked: string): string | undefined {
 }
 /** Why the option they picked is not the one, when there is something true to say. */
 export function whyNotOf(c: Card, picked: string): string | null {
-  return c.whyNot?.(picked) ?? (c.tf === undefined ? meaningOf(picked) : null) ?? null;
+  return wrongPickLine(cardKey(c), picked) ?? c.whyNot?.(picked) ?? (c.tf === undefined ? meaningOf(picked) : null) ?? null;
 }
 
 let all: Card[] | null = null;

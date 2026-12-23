@@ -16,7 +16,7 @@
  * options in chain-wrong.ts.
  */
 import { MEDS, type Med } from "@/lib/meds";
-import { CHAIN_WRONG } from "./chain-wrong";
+import { ALSO_DOES, CHAIN_WRONG } from "./chain-wrong";
 import { MECHANISMS, type Mechanism } from "@/lib/meds/mechanisms";
 
 export type Topic =
@@ -73,6 +73,8 @@ export const EMPHASIS: Record<string, { ae?: string; mon?: string }> = {
   methylphenidate: { ae: "appetite", mon: "height" },
   donepezil: { ae: "slow pulse", mon: "pulse" },
   disulfiram: { ae: "reaction with alcohol", mon: "consent" },
+  clobazam: { ae: "breathing" },
+  rivastigmine: { mon: "pulse before starting" },
 };
 
 /** Reference lines that say there is nothing to name ("Few"): never the right answer. */
@@ -319,5 +321,5 @@ export const FAMILY: Record<string, string> = Object.fromEntries(
 
 /** Ideas in what the reference says about how each medicine works. */
 export const PROFILE: Record<string, Set<string>> = Object.fromEntries(
-  DRUGS.map((d) => [d.id, conceptsOf(pharmText(MED_BY_ID.get(d.id)!, MECHANISMS[d.id]))]),
+  DRUGS.map((d) => [d.id, new Set([...conceptsOf(pharmText(MED_BY_ID.get(d.id)!, MECHANISMS[d.id])), ...(ALSO_DOES[d.id] ?? [])])]),
 );

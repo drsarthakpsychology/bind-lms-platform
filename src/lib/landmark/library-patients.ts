@@ -42,7 +42,7 @@ export const LANDMARK_PATIENTS: LandmarkCase[] = [
     understandNow: "K.F.'s case, the reverse pattern of H.M.'s, showed that short-term and long-term memory are partly separate. His problem was mainly with spoken, not visual, material, supporting the idea of separate stores within working memory.",
     quiz: [
       { question: "What was K.F.'s memory pattern?", options: ["Intact short-term memory with no new long-term memories", "Poor short-term span with intact long-term learning", "Total amnesia", "Only lost childhood memories"], correct: 1, rationale: "His short-term span was tiny but long-term learning worked. The reverse was H.M.'s pattern." },
-      { question: "Why is K.F. important alongside H.M.?", options: ["They prove memory is one system", "They both had epilepsy", "Their opposite patterns form a double dissociation", "They were brothers"], correct: 2, rationale: "Opposite patterns in two patients form a double dissociation. They do not show one system, and they were unrelated with different causes." },
+      { question: "Why is K.F. important alongside H.M.?", options: ["They prove memory is one system", "They both had a stroke", "Their opposite patterns form a double dissociation", "They were brothers"], correct: 2, rationale: "Opposite patterns in two patients form a double dissociation. They do not show one system, and they were unrelated with different causes." },
     ],
     tags: { topic: "memory", difficulty: 3, objective: "Explain double dissociation in memory", exams: ["ugc-net", "ma-semester"], module: "learning-memory" },
   },
@@ -107,7 +107,7 @@ export const LANDMARK_PATIENTS: LandmarkCase[] = [
     believedThen: "That restoring the eyes would immediately give a person full, normal vision.",
     understandNow: "Seeing is learned in early life during sensitive periods. Adults whose sight is restored often have lasting difficulty with depth, faces and objects. Their emotional adjustment can be hard, so psychological support should go with such treatment.",
     quiz: [
-      { question: "What could S.B. recognise soon after surgery?", options: ["All faces, including people he had never met", "Things he already knew by touch, like a clock face", "Depth perfectly", "Colours names he had never heard"], correct: 1, rationale: "Touch knowledge transferred to some recognition. Faces and depth were hard, and colour naming without learning was not possible." },
+      { question: "What could S.B. recognise soon after surgery?", options: ["All faces, including people he had never met", "Things he already knew by touch, like a clock face", "Depth perfectly", "Names of colours he had never been told"], correct: 1, rationale: "Touch knowledge transferred to some recognition. Faces and depth were hard, and colour naming without learning was not possible." },
       { question: "What does S.B.'s case teach about vision?", options: ["Once the eyes work, full vision follows within days", "Adults learn vision faster than children", "Seeing depends on learning in early sensitive periods", "Blind people never want to see"], correct: 2, rationale: "Visual skills are shaped early. Eyes alone are not enough, adults do not learn faster, and the case is about adjustment, not wish." },
     ],
     tags: { topic: "perception", difficulty: 3, objective: "Explain sensitive periods using restored sight", exams: ["cuet-pg", "ugc-net", "ma-semester"], module: "sensation-perception" },
@@ -176,7 +176,7 @@ export const LANDMARK_PATIENTS: LandmarkCase[] = [
     contested: "Whether the girls were ever raised by wolves is widely doubted.",
     quiz: [
       { question: "What is the main problem with the Amala and Kamala story?", options: ["There were too many witnesses", "No independent evidence supports the wolf-den account", "It was filmed live", "It was proved by DNA"], correct: 1, rationale: "No independent witnesses confirmed the rescue, and details are inconsistent. The other options are false." },
-      { question: "What is a more likely explanation for the girls' behaviour?", options: ["They were wolves", "They were acting as they had been trained to by the orphanage", "They may have been abandoned children with disabilities", "They were adults"], correct: 2, rationale: "Abandonment of disabled children is a plausible explanation. The others are not credible." },
+      { question: "What is a more likely explanation for the girls' behaviour?", options: ["They were wolves", "They were playing a long game that they had made up together", "They may have been abandoned children with disabilities", "They were adults"], correct: 2, rationale: "Abandonment of disabled children is a plausible explanation. The others are not credible." },
     ],
     tags: { topic: "critical-thinking", difficulty: 2, objective: "Evaluate a famous but doubtful case", exams: ["cuet-pg", "ugc-net", "ma-semester"], module: "research-methods" },
   },
