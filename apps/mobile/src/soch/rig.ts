@@ -312,22 +312,22 @@ export function sochBox(shapes: readonly SochShape[]): [number, number, number, 
       const g = pad + w / 2 + 1;
       x0 = Math.min(x0, a - g); x1 = Math.max(x1, a + g); y0 = Math.min(y0, b - g); y1 = Math.max(y1, b + g);
     };
-    for (const [, c, rest] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+    for (const [, c = "", rest = ""] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
       const n = (rest.match(/-?(\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
       const up = c.toUpperCase();
       const rel = c !== up;
       if (up === "Z") { x = sx; y = sy; continue; }
       const size = ({ M: 2, L: 2, H: 1, V: 1, Q: 4, C: 6, A: 7 } as Record<string, number>)[up] ?? 2;
       for (let i = 0; i + size <= n.length; i += size) {
-        const v = n.slice(i, i + size);
+        const v = (k: number) => n[i + k] ?? 0;
         const [ox, oy] = [rel ? x : 0, rel ? y : 0];
-        if (up === "H") x = ox + v[0];
-        else if (up === "V") y = oy + v[0];
+        if (up === "H") x = ox + v(0);
+        else if (up === "V") y = oy + v(0);
         else {
-          if (up === "A") see(x, y, Math.max(v[0], v[1]));
-          else for (let k = 0; k < size - 2; k += 2) see(ox + v[k], oy + v[k + 1]);
-          x = ox + v[size - 2]; y = oy + v[size - 1];
-          if (up === "A") see(x, y, Math.max(v[0], v[1]));
+          if (up === "A") see(x, y, Math.max(v(0), v(1)));
+          else for (let k = 0; k < size - 2; k += 2) see(ox + v(k), oy + v(k + 1));
+          x = ox + v(size - 2); y = oy + v(size - 1);
+          if (up === "A") see(x, y, Math.max(v(0), v(1)));
         }
         see(x, y);
         if (up === "M" && i === 0) { sx = x; sy = y; }
