@@ -1,5 +1,5 @@
 import * as web from "../../../src/lib/doubts/place";
-import { mcqKey } from "../../../src/lib/study/test-grade";
+import { mcqKey } from "../../../src/lib/study/mcq-key";
 import { askWords, placeLine, samePlace, studyKey, WRONG_TEXT } from "@/screens/doubts/place";
 import { safeDoubt } from "@/admin/safe";
 import { doubtListView } from "@/api/adapt-learn";

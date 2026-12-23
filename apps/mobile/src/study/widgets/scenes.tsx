@@ -29,7 +29,7 @@ import { Slider } from "@/ds/slider";
 import { T } from "@/ds/text";
 import { Arrow, C, Cv, E, L, Label, P, R, SketchSheet, plain } from "@/sketch/ink";
 import { Seen, TraceInk } from "@/motion";
-import { space } from "@/theme";
+import { space, useTheme } from "@/theme";
 import { JourneyArt } from "@/sketch/journey-art";
 import { ChoiceScene, StepPicker, StepScene, StepText, type SceneDef, type Variant } from "./engine";
 import { WidgetFrame } from "./frame";
