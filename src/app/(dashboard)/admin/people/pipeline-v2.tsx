@@ -7,7 +7,7 @@ import { Loader2, Mail, MessageCircle, MoreHorizontal, Search, SlidersHorizontal
 
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { STAGES, STAGE_LABEL, isStage, nowMs, type Person, type StageId } from "@/lib/crm/people";
+import { STAGES, STAGE_LABEL, isStage, nowMs, type Person, type StageId } from "@/lib/crm/stages";
 import {
   LAST_CONTACT_LABEL,
   QUICK_VIEWS,
