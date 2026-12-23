@@ -6,7 +6,7 @@ The other files in this folder hold the answers you paste:
 
 - `STORE_LISTING.md`: the store page texts and pictures.
 - `APP_CONTENT.md`: the answers for every card on Play's "App content" page.
-- `DATA_SAFETY.md`: the answers for the "Data safety" form.
+- `docs/play/DATA_SAFETY_ANSWERS.md`: the answers for the "Data safety" form and the permission questions.
 
 Before you start, this work must be on GitHub in `main` (ask Claude: "merge the Play store branch and push"). The buttons in GitHub "Actions" only appear for workflows that are on `main`.
 
@@ -149,7 +149,7 @@ Left menu **Policy and programs** > **App content**. Each card is one box on tha
 8. **Government apps**: No.
 9. **Financial features**: none.
 10. **Advertising ID**: No.
-11. **Data safety**: follow `DATA_SAFETY.md` page by page, then **Submit**.
+11. **Data safety**: follow `docs/play/DATA_SAFETY_ANSWERS.md` line by line.
 12. **Data deletion** (if it shows as its own card): paste `https://vibhapsychology.com/delete-account`.
 
 When every card shows a green tick, this part is done.
