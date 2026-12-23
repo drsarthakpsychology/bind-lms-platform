@@ -1,9 +1,11 @@
 "use client";
 
+import { FilterButton } from "@/components/filters/filter-button";
+import { clearedFilters, filterLine, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronRight, Download, KeyRound, ListFilter, Loader2, Lock, MessageSquare, Search, Unlock, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Download, KeyRound, Loader2, Lock, MessageSquare, Search, Unlock, X } from "lucide-react";
 import { toast } from "sonner";
 import { PersonPhoto } from "@/components/person/person-photo";
 import { ACCOUNT_LABEL, ACCOUNT_TONE, type AccountStatus } from "@/lib/people/account-status";
@@ -72,20 +74,19 @@ type Sort = "name" | "active" | "lectures" | "roll";
  *            student's page
  * One action bar appears at the bottom only while students are ticked.
  */
-export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", initialFilter = "" }: { rows: StudentRowLite[]; cohorts: { id: string; name: string }[]; canWrite: boolean; initialCohort?: string; initialFilter?: string }) {
+export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", initialFilter = "", initial = {} }: { rows: StudentRowLite[]; cohorts: { id: string; name: string }[]; canWrite: boolean; initialCohort?: string; initialFilter?: string; /** The rest of what the address held. */ initial?: { q?: string; account?: string; activity?: string; sort?: string } }) {
   const router = useRouter();
-  const [q, setQ] = React.useState("");
+  const [q, setQ] = React.useState((initial.q ?? "").slice(0, 80));
   const [cohort, setCohort] = React.useState(initialCohort);
-  const [account, setAccount] = React.useState<"" | AccountStatus>("");
-  const [activity, setActivity] = React.useState<"" | Presence>("");
+  const [account, setAccount] = React.useState<"" | AccountStatus>(initial.account && initial.account in ACCOUNT_LABEL ? (initial.account as AccountStatus) : "");
+  const [activity, setActivity] = React.useState<"" | Presence>(initial.activity && initial.activity in PRESENCE_LABEL ? (initial.activity as Presence) : "");
   const [attention, setAttention] = React.useState(initialFilter === "attention" || initialFilter === "details");
   // Opened from the "Details to fix" number: only logins, emails, mobiles and details forms.
   const detailsOnly = initialFilter === "details";
-  const [sort, setSort] = React.useState<Sort>("name");
+  const [sort, setSort] = React.useState<Sort>(initial.sort === "roll" || initial.sort === "active" || initial.sort === "lectures" ? initial.sort : "name");
   const [open, setOpen] = React.useState<string | null>(null);
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
   const [busy, setBusy] = React.useState<string | null>(null);
-  const [showFilters, setShowFilters] = React.useState(false);
   const lockPatch = useRowPatches<"locked" | "unlocked">(rows);
 
   const needle = q.trim().toLowerCase().replace(/\s+/g, " ");
@@ -109,8 +110,40 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
 
   const pickedRows = rows.filter((r) => picked.has(r.id));
   const allShownPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));
-  const selectFilters = [cohort, account, activity, attention ? "1" : ""].filter(Boolean).length;
-  const filtersOn = Boolean(q || selectFilters);
+  const groups: FilterGroup[] = [
+    { id: "cohort", label: "Batch", options: [{ value: "", label: "All batches" }, ...cohorts.map((c) => ({ value: c.id, label: c.name })), { value: "none", label: "Not in a batch" }] },
+    { id: "account", label: "Account", options: [{ value: "", label: "Any" }, ...(Object.keys(ACCOUNT_LABEL) as AccountStatus[]).map((k) => ({ value: k, label: ACCOUNT_LABEL[k] }))] },
+    { id: "activity", label: "Last active", options: [{ value: "", label: "Any time" }, ...(Object.keys(PRESENCE_LABEL) as Presence[]).map((k) => ({ value: k, label: PRESENCE_LABEL[k] }))] },
+    { id: "help", label: "Needs", options: [{ value: "", label: "Everyone" }, { value: "1", label: detailsOnly ? "Details to fix" : "Students who need help" }] },
+    { id: "sort", label: "Order", options: [{ value: "name", label: "By name" }, { value: "roll", label: "By roll number" }, { value: "active", label: "Last active first" }, { value: "lectures", label: "Most lectures first" }] },
+  ];
+  const values: FilterValues = { cohort, account, activity, help: attention ? "1" : "", sort };
+  function apply(v: FilterValues) {
+    setCohort(v.cohort);
+    setAccount(v.account as "" | AccountStatus);
+    setActivity(v.activity as "" | Presence);
+    setAttention(v.help === "1");
+    setSort(v.sort as Sort);
+  }
+  // The filters live in the address too, so opening a student and coming back finds the same list.
+  React.useEffect(() => {
+    const t = window.setTimeout(() => {
+      const p = new URLSearchParams(window.location.search);
+      const put = (k: string, v: string) => (v ? p.set(k, v) : p.delete(k));
+      put("q", q.trim());
+      put("cohort", cohort);
+      put("account", account);
+      put("activity", activity);
+      put("sort", sort === "name" ? "" : sort);
+      if (!detailsOnly) put("filter", attention ? "attention" : "");
+      const s = p.toString();
+      const next = s ? `${window.location.pathname}?${s}` : window.location.pathname;
+      if (next !== window.location.pathname + window.location.search) window.history.replaceState(null, "", next);
+    }, 250);
+    return () => window.clearTimeout(t);
+  }, [q, cohort, account, activity, attention, detailsOnly, sort]);
+  const words = filterLine(groups, values);
+  const filtersOn = Boolean(q || words);
   const togglePick = (id: string) =>
     setPicked((p) => {
       const n = new Set(p);
@@ -162,8 +195,8 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
   return (
     <div className="flex min-w-0 flex-col gap-3">
       {/* One filter bar */}
-      <div role="search" aria-label="Filter students" className="flex min-w-0 flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
-        <div className="flex min-w-0 gap-2 md:min-w-64 md:flex-1">
+      <div role="search" aria-label="Filter students" className="min-w-0">
+        <div className="flex min-w-0 gap-2 md:max-w-xl">
           <label className="relative block min-w-0 flex-1">
             <span className="sr-only">Search students</span>
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -175,44 +208,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
               className={cn(control, "w-full pl-9 text-base md:text-sm")}
             />
           </label>
-          <button type="button" className={cn(btn.quiet, "md:hidden")} aria-expanded={showFilters} aria-controls="students-filters" onClick={() => setShowFilters((v) => !v)}>
-            <ListFilter aria-hidden /> Filters{selectFilters ? ` (${selectFilters})` : ""}
-          </button>
-        </div>
-        <div id="students-filters" className={cn("min-w-0 grid-cols-2 gap-2 md:flex md:flex-wrap md:items-center", showFilters ? "grid" : "hidden")}>
-          <select aria-label="Cohort" value={cohort} onChange={(e) => setCohort(e.target.value)} className={cn(control, "md:max-w-48")}>
-            <option value="">All cohorts</option>
-            {cohorts.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-            <option value="none">Not in a cohort</option>
-          </select>
-          <select aria-label="Account" value={account} onChange={(e) => setAccount(e.target.value as AccountStatus | "")} className={control}>
-            <option value="">Any account state</option>
-            {(Object.keys(ACCOUNT_LABEL) as AccountStatus[]).map((k) => (
-              <option key={k} value={k}>{ACCOUNT_LABEL[k]}</option>
-            ))}
-          </select>
-          <select aria-label="Last active" value={activity} onChange={(e) => setActivity(e.target.value as Presence | "")} className={control}>
-            <option value="">Any activity</option>
-            {(Object.keys(PRESENCE_LABEL) as Presence[]).map((k) => (
-              <option key={k} value={k}>{PRESENCE_LABEL[k]}</option>
-            ))}
-          </select>
-          <select aria-label="Sort by" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={control}>
-            <option value="name">Sort: name</option>
-            <option value="roll">Sort: roll number</option>
-            <option value="active">Sort: last active</option>
-            <option value="lectures">Sort: lectures finished</option>
-          </select>
-          <button
-            type="button"
-            aria-pressed={attention}
-            onClick={() => setAttention((v) => !v)}
-            className={cn(btn.quiet, "col-span-2 md:col-span-1", attention && "border-foreground bg-foreground text-background hover:bg-foreground hover:opacity-90")}
-          >
-            {detailsOnly ? "Details to fix" : "Students who need help"}
-          </button>
+          <FilterButton groups={groups} values={values} onApply={apply} />
         </div>
       </div>
 
@@ -225,9 +221,10 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
         <p className="type-small text-muted-foreground type-num" aria-live="polite">
           {shown.length === rows.length ? `${rows.length} students` : `${shown.length} of ${rows.length}`}
         </p>
+        {words ? <span className="min-w-0 type-small font-semibold [overflow-wrap:anywhere]">{words}</span> : null}
         {filtersOn ? (
-          <button type="button" className={cn(btn.ghost, "-mx-2 text-link")} onClick={() => { setQ(""); setCohort(""); setAccount(""); setActivity(""); setAttention(false); }}>
-            <X aria-hidden /> Clear filters
+          <button type="button" className={cn(btn.ghost, "-mx-2 text-link")} onClick={() => { setQ(""); apply(clearedFilters(groups)); }}>
+            <X aria-hidden /> Clear
           </button>
         ) : null}
         <button type="button" onClick={download} className={cn(btn.ghost, "ml-auto -mr-2", picked.size && "invisible")}>

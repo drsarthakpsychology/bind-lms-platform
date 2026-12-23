@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
  *   <FilterButton .../> and <FilterLine .../>                         placed apart (beside a search box)
  *   <UrlFilters groups={groups} />                                    kept in the address, for server pages
  *
+ * A choice of only two that is used every time stays a slim switch (TabRow).
  * Not for tabs, a Morning or Evening switch on one day, answers or forms.
  */
 
@@ -114,6 +115,7 @@ export function FilterButton({
 
 /** Past this many choices a group is a drop-down, so the panel stays short. */
 const LONG = 10;
+const field = "h-11 w-full min-w-0 rounded-md border border-[var(--ds-card-line)] bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm";
 
 /** The open choices. It mounts afresh each time it opens, so a closed panel forgets what was not applied. */
 function FilterPanel({ groups, values, onApply }: FilterProps) {
@@ -132,10 +134,15 @@ function FilterPanel({ groups, values, onApply }: FilterProps) {
       className="flex min-w-0 flex-col gap-5"
     >
       {groups.map((g) =>
-        g.options.length > LONG ? (
+        g.kind === "day" ? (
           <label key={g.id} className="flex min-w-0 flex-col gap-2">
             <span className="type-small font-semibold">{g.label}</span>
-            <select value={valueOf(g, draft)} onChange={(e) => pick(g, e.target.value)} className="h-11 w-full min-w-0 rounded-md border border-[var(--ds-card-line)] bg-background px-3 text-base outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm">
+            <input type="date" value={valueOf(g, draft)} onChange={(e) => pick(g, e.target.value)} className={field} />
+          </label>
+        ) : g.options.length > LONG ? (
+          <label key={g.id} className="flex min-w-0 flex-col gap-2">
+            <span className="type-small font-semibold">{g.label}</span>
+            <select value={valueOf(g, draft)} onChange={(e) => pick(g, e.target.value)} className={field}>
               {g.options.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.count === undefined ? o.label : `${o.label} (${o.count})`}
@@ -181,14 +188,14 @@ export function FilterLine({ groups, values, onApply, className }: FilterProps &
   return (
     <p data-filter-line className={cn("flex min-w-0 items-center gap-1 type-small", className)}>
       <span className="min-w-0 font-semibold [overflow-wrap:anywhere]">{words}</span>
-      <button
+      {filtersOn(real, values).length ? <button
         type="button"
         aria-label="Clear the filter"
         onClick={() => onApply(clearedFilters(real, values))}
         className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded px-2 font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9"
       >
         Clear
-      </button>
+      </button> : null}
     </p>
   );
 }

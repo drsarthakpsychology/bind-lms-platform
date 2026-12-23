@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
-import { ArrowDown, Bell, ChevronRight, PlayCircle } from "lucide-react";
+import { UrlFilters } from "@/components/filters/filter-button";
+import { Bell, ChevronRight, PlayCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { AdminPage, Block, Empty, Figures, Meter, Notice, Status, ViewTabs, btn, link, table } from "./kit";
@@ -258,22 +259,7 @@ export function EveryoneV2({
       </div>
 
       <Block title="Every student" count={people.length || undefined}>
-        <nav aria-label="Sort by" className="-mx-1 flex min-w-0 gap-1 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {sorts.map((s) => (
-            <Link
-              key={s.id}
-              href={`/admin/activity?view=everyone&sort=${s.id}`}
-              aria-current={sort === s.id ? "true" : undefined}
-              className={cn(
-                "inline-flex h-11 shrink-0 items-center gap-1 rounded-full px-3 type-small font-semibold whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring lg:h-8",
-                sort === s.id ? "bg-foreground text-background" : "text-muted-foreground hover:bg-[var(--ds-tint)] hover:text-foreground",
-              )}
-            >
-              {s.label}
-              {sort === s.id ? <ArrowDown className="size-3.5" aria-hidden /> : null}
-            </Link>
-          ))}
-        </nav>
+        <UrlFilters groups={[{ id: "sort", label: "Order", options: sorts.map((s) => ({ value: s.id, label: s.label })) }]} />
         {people.length ? (
           <>
             <div className="hidden min-w-0 overflow-x-auto md:block 2xl:overflow-visible" tabIndex={0} role="group" aria-label="Every student, table">

@@ -1,36 +1,27 @@
 "use client";
 
-import * as React from "react";
 import Link from "next/link";
 
+import { Filters } from "@/components/filters/filter-button";
 import type { AdminNeedHelp, NeedHelpReason } from "@/lib/app-api/contract-practise-admin";
+import type { FilterGroup } from "@/lib/filters/filters";
+import { useKeptFilter } from "@/lib/filters/kept";
 import { NEED_HELP_REASONS } from "@/lib/people/need-help";
-import { cn } from "@/lib/utils";
 import { btn } from "../_v2/kit";
 
 const messageHref = (emails: string[]) => `/admin/emails?folder=notify&to=${encodeURIComponent(emails.join(","))}`;
 
-const chip = (on: boolean) =>
-  cn(
-    "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 type-small font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9",
-    on ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] text-muted-foreground hover:text-foreground",
-  );
-
 /** The names, filtered by reason. One action on each: Message. */
 export function NeedHelpList({ data, canMessage }: { data: AdminNeedHelp; canMessage: boolean }) {
-  const [reason, setReason] = React.useState<NeedHelpReason | null>(null);
+  const [reason, setReason] = useKeptFilter<NeedHelpReason | "">("need-help", "", ["", ...NEED_HELP_REASONS.map((r) => r.key)]);
   const shown = reason ? data.students.filter((s) => s.reasons.some((r) => r.key === reason)) : data.students;
   const unchecked = NEED_HELP_REASONS.filter((r) => data.unchecked.includes(r.key)).map((r) => r.name);
-  const filters = [{ key: null, name: "All", count: data.students.length }, ...NEED_HELP_REASONS.map((r) => ({ ...r, count: data.students.filter((s) => s.reasons.some((x) => x.key === r.key)).length }))];
+  const groups: FilterGroup[] = [
+    { id: "reason", label: "Reason", options: [{ value: "", label: "All", count: data.students.length }, ...NEED_HELP_REASONS.map((r) => ({ value: r.key, label: r.name, count: data.students.filter((s) => s.reasons.some((x) => x.key === r.key)).length }))] },
+  ];
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div role="group" aria-label="Reason" className="flex min-w-0 flex-wrap gap-2">
-        {filters.map((f) => (
-          <button key={f.key ?? "all"} type="button" aria-pressed={reason === f.key} className={chip(reason === f.key)} onClick={() => setReason(f.key)}>
-            {f.name} <span className="type-num">{f.count}</span>
-          </button>
-        ))}
-      </div>
+      <Filters groups={groups} values={{ reason }} onApply={(v) => setReason(v.reason as NeedHelpReason | "")} />
       {unchecked.length ? (
         <p role="status" className="type-small text-status-alert-fg">
           Could not check just now: {unchecked.join(", ")}. Reload to try again.

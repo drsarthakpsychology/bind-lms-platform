@@ -4,8 +4,8 @@ import * as React from "react";
 import { Search, X } from "lucide-react";
 
 import { chipCounts, chipFrom, countLine, findIn, findUrl, type FindChip, type FindPerson } from "@/lib/admin/find";
-import { FilterButton } from "@/components/filters/filter-button";
-import { filterLine, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
+import { FilterButton, type FilterProps } from "@/components/filters/filter-button";
+import { clearedFilters, filterLine, filtersOn, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
 import { cn } from "@/lib/utils";
 import { controlV2 } from "./filter-bar";
 
@@ -45,6 +45,8 @@ export type ListFinderProps = {
   /** Rows on screen and rows in all, for the count line. */
   shown: number;
   total: number;
+  /** More groups in the same Filter panel that the caller keeps (an order, a status in the address). */
+  more?: FilterProps;
   noun?: { one: string; many: string };
   /** Is anything narrowing the list? Shows Clear. */
   narrowed: boolean;
@@ -61,14 +63,18 @@ export type ListFinderProps = {
   className?: string;
 };
 
-export function ListFinder({ label, query, onQuery, chips, chip, onChip, noChip, chipsLabel = "Show", shown, total, noun, narrowed, onClear, onEnter, sticky = false, note, end, inputRef, className }: ListFinderProps) {
+export function ListFinder({ label, query, onQuery, chips, chip, onChip, noChip, chipsLabel = "Show", more, shown, total, noun, narrowed, onClear, onEnter, sticky = false, note, end, inputRef, className }: ListFinderProps) {
   const id = React.useId();
   const root = React.useRef<HTMLDivElement>(null);
   const fallback = React.useRef<HTMLInputElement>(null);
   const own = inputRef ?? fallback;
   const groups: FilterGroup[] = chips?.length ? [{ id: "show", label: chipsLabel, options: chips.map((c) => ({ value: c.id, label: c.label, count: c.count })), none: noChip }] : [];
-  const values = { show: chip ?? "" };
-  const apply = (next: FilterValues) => next.show !== undefined && onChip?.(next.show);
+  if (more) groups.push(...more.groups);
+  const values: FilterValues = chips?.length ? { ...more?.values, show: chip ?? "" } : (more?.values ?? {});
+  const apply = (next: FilterValues) => {
+    if (chips?.length && next.show !== undefined && next.show !== chip) onChip?.(next.show);
+    if (more?.groups.some((g) => next[g.id] !== more.values[g.id])) more.onApply(next);
+  };
   const words = filterLine(groups, values);
 
   // "/" jumps to the box, unless the admin is typing somewhere or a sheet is open.
@@ -182,8 +188,14 @@ export function ListFinder({ label, query, onQuery, chips, chip, onChip, noChip,
             {countLine(shown, total, noun)}
           </span>
           {words ? <span className="min-w-0 [overflow-wrap:anywhere]">{words}</span> : null}
-          {narrowed ? (
-            <button type="button" onClick={onClear} className="-my-3 inline-flex h-11 min-w-11 items-center rounded px-1 font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:-my-1 lg:h-8">
+          {narrowed || filtersOn(groups, values).length ? (
+            <button
+              type="button"
+              onClick={() => {
+                onClear();
+                if (more && filtersOn(more.groups, more.values).length) more.onApply(clearedFilters(more.groups, more.values));
+              }}
+              className="-my-3 inline-flex h-11 min-w-11 items-center rounded px-1 font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:-my-1 lg:h-8">
               Clear
             </button>
           ) : null}

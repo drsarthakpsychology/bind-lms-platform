@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 
+import { UrlFilters } from "@/components/filters/filter-button";
 import { cn } from "@/lib/utils";
 import { AdminPage, Block, Empty, Figures, Notice, RowLink, Rows, Status, Tag, ViewTabs, control, btn, link, nameLink, table, type Tone } from "./kit";
 
@@ -157,32 +158,21 @@ export function SubmissionsV2({
             { id: "graded", label: "Graded", href: keep("graded") },
           ]}
         />
-        <form action="/admin/submissions" method="get" className="flex min-w-0 flex-wrap items-center gap-2">
-          {cur !== "all" ? <input type="hidden" name="status" value={cur} /> : null}
-          <label className="min-w-0 flex-1 basis-48 sm:flex-none">
-            <span className="sr-only">Student name or email</span>
-            <input type="search" name="q" defaultValue={q} placeholder="Student name or email" className={cn(control, "w-full sm:w-56")} />
-          </label>
-          <label className="min-w-0 flex-1 basis-48 sm:flex-none">
-            <span className="sr-only">Course</span>
-            <select name="course" defaultValue={course} className={cn(control, "w-full sm:max-w-64")}>
-              <option value="">All courses</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>{c.title}</option>
-              ))}
-            </select>
-          </label>
-          <label className="min-w-0 flex-1 basis-48 sm:flex-none">
-            <span className="sr-only">Assignment</span>
-            <select name="assignment" defaultValue={assignment} className={cn(control, "w-full sm:max-w-64")}>
-              <option value="">All assignments</option>
-              {assignments.map((a) => (
-                <option key={a.id} value={a.id}>{a.title}</option>
-              ))}
-            </select>
-          </label>
-          <button type="submit" className={btn.quiet}>Filter</button>
-        </form>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <form action="/admin/submissions" method="get" role="search" className="min-w-0 flex-1 basis-40 sm:max-w-sm">
+            {cur !== "all" ? <input type="hidden" name="status" value={cur} /> : null}
+            {course ? <input type="hidden" name="course" value={course} /> : null}
+            {assignment ? <input type="hidden" name="assignment" value={assignment} /> : null}
+            <input type="search" name="q" defaultValue={q} aria-label="Student name or email" placeholder="Student name or email" className={cn(control, "w-full")} />
+          </form>
+          <UrlFilters
+            reset={["page"]}
+            groups={[
+              { id: "course", label: "Course", options: [{ value: "", label: "All courses" }, ...courses.map((c) => ({ value: c.id, label: c.title }))] },
+              { id: "assignment", label: "Assignment", options: [{ value: "", label: "All assignments" }, ...assignments.map((a) => ({ value: a.id, label: a.title }))] },
+            ]}
+          />
+        </div>
       </div>
       {count ? (
         <div className="flex min-w-0 flex-col">
