@@ -354,7 +354,7 @@ export async function chooseBatch(db: Db, userId: string, batch: ClinicBatch, co
  * The number of cases of an OPD day, from app versions that send it apart from the PDF. It only
  * waits: each case gets a record (slots 1..N, so a repeat makes no duplicates) and the student sends
  * a PDF; the admin's Accept is what counts it (./visit-cases.ts). A day already accepted is never
- * changed. "I was absent" is kept as before: it counts no cases. Before the case papers database
+ * changed; a count nobody accepted (counted before the PDF rule) gives way to the new number, which waits. "I was absent" is kept as before: it counts no cases. Before the case papers database
  * step there is nothing to wait on, so the log works exactly as it did.
  */
 export async function submitCaseLog(db: Db, userId: string, body: ClinicCaseLogBody, now: number): Promise<ClinicVisit & ClinicVisitPlanFields> {
@@ -369,16 +369,18 @@ export async function submitCaseLog(db: Db, userId: string, body: ClinicCaseLogB
   let planned: ClinicVisitPlanFields = {};
   let counted = false;
   if (sync) {
-    const { waitWithCount } = await import("./visit-cases");
+    const { fixedCount, waitWithCount } = await import("./visit-cases");
     const old = must(await db.from("clinic_case_logs").select("*").eq("assignment_id", a.id).maybeSingle(), null as { id: string; cases: number; absent: boolean; source?: string | null } | null);
-    if (old && !old.absent && (absent || old.cases !== cases)) throw new ApiFail("conflict", `The admin already accepted this day with ${old.cases} ${old.cases === 1 ? "case" : "cases"}. Ask the admin to change it.`);
+    const changes = Boolean(old && !old.absent && (absent || old.cases !== cases));
+    const fixed = changes ? await fixedCount(db, old!, sync.records) : null;
+    if (fixed) throw new ApiFail("conflict", fixed);
     if (old?.absent && old.source === "admin" && !absent) throw new ApiFail("conflict", "The admin marked you absent on this day. Ask the admin to change it.");
-    if (!old || old.absent) {
+    if (!old || old.absent || changes) {
       const rules = await paperRules(db, a.cohort_id);
       const dueOn = paperDueOn("opd", a.date, { doc_grace_days: rules.graceDays, offline_doc_days: rules.offlineDays });
       const caseIds = (await waitWithCount(db, a, cases, dueOn, now)) ?? [];
       if (absent) await writeLog(db, a, 0, true, body.note, now);
-      else if (old) must(await db.from("clinic_case_logs").delete().eq("id", old.id).eq("absent", true), null);
+      else if (old?.absent) must(await db.from("clinic_case_logs").delete().eq("id", old.id).eq("absent", true), null);
       counted = absent || Boolean(old);
       planned = { caseIds, papersDue: await papersStillDue(db, caseIds) };
     }

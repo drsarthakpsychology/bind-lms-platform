@@ -127,23 +127,33 @@ function movers(ctx: Ctx, plan: RoundPlan, row: DayRequestRow, choice: ClinicPar
   throw new ApiFail("conflict", `${name(row.user_id) ?? "This student"} travels with ${namesOfAll(apart.map(name))}. Travel partners stay together, so approve this on the Requests page to move them together.`);
 }
 
-/** The same days for travel partners moved together: only days all of them can come to, with a seat for each. */
-function moveTogether(plan: RoundPlan, input: RoundInput, users: readonly string[], toTeamKey: string): RoundPlan {
+/**
+ * The same days for travel partners moved together: only days all of them can come to, with a seat
+ * for each. Days before `from` stay and count, so the one with the most days still to come goes
+ * first and the others only take days from theirs.
+ */
+export function moveTogether(plan: RoundPlan, input: RoundInput, users: readonly string[], toTeamKey: string, from: string): RoundPlan {
   const mine = input.students.filter((s) => users.includes(s.userId));
   const away = [...new Set(mine.flatMap((s) => s.unavailable))].sort();
   const joined = mine.map((s) => s.joinedOn).filter((d): d is string => Boolean(d)).sort().at(-1) ?? null;
   const weekdays = [...new Set(mine.flatMap((s) => s.weekdays))].sort((a, b) => a - b);
   const students = input.students.map((s) => (users.includes(s.userId) ? { ...s, unavailable: away, joinedOn: joined, weekdays } : s));
   let next = plan;
-  users.forEach((userId, i) => {
+  const batch = plan.teams.find((t) => t.key === toTeamKey)?.batch;
+  const past = (u: string) => plan.visits.filter((v) => v.userId === u && v.date < from).length;
+  const order = [...users].sort((a, b) => past(a) - past(b));
+  let shared: Set<string> | null = null;
+  order.forEach((userId, i) => {
     // Seats kept free for the partners still to come.
-    const later = users.length - 1 - i;
-    const days = later ? input.days.map((d) => ({ ...d, seats: d.seats - later })) : input.days;
+    const later = order.length - 1 - i;
+    const theirs = shared;
+    const days = input.days.map((d) => ({ ...d, seats: theirs && d.batch === batch && !theirs.has(d.date) ? 0 : d.seats - later }));
     // A lead who moves stops leading the old team (the scheduler moves only students who do not lead).
     const base = { ...next, teams: next.teams.map((t) => (t.leadId === userId ? { ...t, leadId: null } : t)) };
-    const moved = applyEdit(base, { ...input, students, days }, { action: "move", userId, toTeamKey });
+    const moved = applyEdit(base, { ...input, students, days }, { action: "move", userId, toTeamKey }, from);
     if (moved === base) throw new ApiFail("conflict", "That move is not possible right now. Reload and try again.");
     next = moved;
+    shared ??= new Set(moved.visits.filter((v) => v.userId === userId && v.date >= from).map((v) => v.date));
   });
   return { ...next, stats: planStats(next, input) };
 }
@@ -241,7 +251,7 @@ async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBo
   const team = pickTeam(ctx, row, users, body.apply?.toTeamId ?? null);
   const key = plan.teams.find((t) => t.teamId === team.id)?.key;
   if (!key) throw new ApiFail("conflict", "That team is not in this schedule.");
-  const next = moveTogether(plan, ctx.input, users, key);
+  const next = moveTogether(plan, ctx.input, users, key, ctx.window.from);
   const teams = await teamsNow(db, ctx, plan, users);
   const stamp = new Date(now).toISOString();
   let days: UserDays[];

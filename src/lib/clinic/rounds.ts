@@ -1738,9 +1738,11 @@ function addToPlan(plan: RoundPlan, input: RoundInput, userId: string, teamKey: 
   const seats = new Map(input.days.map((d) => [`${d.date}|${d.batch}`, d.seats]));
   const used = new Map<string, number>();
   for (const v of plan.visits) used.set(`${v.date}|${v.batch}`, (used.get(`${v.date}|${v.batch}`) ?? 0) + 1);
+  // Days they already came to (before they were taken out) stay and count.
+  const past = plan.visits.filter((v) => v.userId === userId && v.date < from);
   const dates = [...new Set(plan.visits.filter((v) => v.teamKey === teamKey && !v.guest && v.date >= from).map((v) => v.date))].sort();
-  const mine = dates.filter((d) => !away.has(d) && (!s?.joinedOn || d >= s.joinedOn) && (used.get(`${d}|${team.batch}`) ?? 0) < (seats.get(`${d}|${team.batch}`) ?? Infinity)).slice(0, plan.visitsEach);
-  const visits = mine.map((date) => ({ userId, date, batch: team.batch, teamKey, guest: false }));
+  const mine = dates.filter((d) => !away.has(d) && (!s?.joinedOn || d >= s.joinedOn) && (used.get(`${d}|${team.batch}`) ?? 0) < (seats.get(`${d}|${team.batch}`) ?? Infinity)).slice(0, Math.max(0, plan.visitsEach - past.length));
+  const visits = [...past, ...mine.map((date) => ({ userId, date, batch: team.batch, teamKey, guest: false }))];
   const ticked = new Set(s?.weekdays ?? []);
   return {
     ...plan,
@@ -1799,7 +1801,7 @@ async function swapLeadLive(db: Db, r: RoundRow, ctx: MakeCtx, edit: Extract<Cli
   if (!keyA || !keyB) throw new ApiFail("conflict", "That team is not in this schedule.");
   // The plan must agree with the live teams before the swap (a lead set by hand is copied in first).
   const base: RoundPlan = { ...plan, teams: plan.teams.map((t) => (t.key === keyA ? { ...t, leadId: la } : t.key === keyB ? { ...t, leadId: lb } : t)) };
-  const next = applyEdit(base, ctx.input, { action: "swapLead", a: keyA, b: keyB });
+  const next = applyEdit(base, ctx.input, { action: "swapLead", a: keyA, b: keyB }, ctx.window.from);
   if (next === base) throw new ApiFail("conflict", NOT_POSSIBLE.swapLead ?? "That change is not possible.");
   const rowByKey = new Map(plan.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
   let changed: string[] = [];
@@ -1889,7 +1891,7 @@ async function liveEditIn(db: Db, id: string, edit: ClinicRoundLiveEdit, actor: 
     if (edit.action === "move" && plan.people.some((p) => p.userId === edit.userId)) {
       // A lead who moves stops leading the old team (the scheduler moves only non-leads).
       const base = { ...plan, teams: plan.teams.map((t) => (t.leadId === edit.userId ? { ...t, leadId: null } : t)) };
-      next = applyEdit(base, ctx.input, { action: "move", userId: edit.userId, toTeamKey: key });
+      next = applyEdit(base, ctx.input, { action: "move", userId: edit.userId, toTeamKey: key }, ctx.window.from);
       if (next === base) throw new ApiFail("conflict", "That move is not possible right now. Reload and try again.");
     } else next = addToPlan(plan, ctx.input, edit.userId, key, ctx.window.from);
     if (oldTeam?.lead_id === edit.userId) {

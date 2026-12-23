@@ -139,11 +139,23 @@ async function syncOf(db: Db, assignmentId: string) {
 }
 
 /** The day's records match the count. No separate paper is due for each case: the day has one PDF. */
-async function setCount(db: Db, a: AssignmentRow, n: number, actor: string, now: number): Promise<void> {
+async function setCount(db: Db, a: AssignmentRow, n: number, actor: string, now: number, keep?: string): Promise<void> {
   const sync = await syncOf(db, a.id);
+  if (keep) sync.papered = await stillPapered(db, sync, keep);
   const plan = planRecordSync(sync.records, sync.papered, n);
   if (plan.blocked.length) throw new ApiFail("conflict", blockedText(plan.blocked.length, "student"));
   await applyRecordSync(db, plan, { cohortId: a.cohort_id, userId: a.user_id, assignmentId: a.id, logId: null, date: a.date, dueOn: null, actor }, now);
+}
+
+/**
+ * The cases whose paper still holds them when one PDF for the whole day (`keep`) comes in: that one
+ * takes the place of earlier PDFs nobody accepted, so those no longer stop a lower number.
+ */
+async function stillPapered(db: Db, sync: { records: CaseRecordRow[]; papered: ReadonlySet<string> }, keep: string): Promise<Set<string>> {
+  if (!sync.papered.size) return new Set();
+  const all = needStep((await db.from("clinic_case_papers").select("*").in("case_id", [...sync.papered])) as Res<CasePaperRow[]>, []);
+  const replaced = ["submitted", "changes_requested", "rejected", "superseded", "uploading"];
+  return new Set(all.filter((p) => p.id === keep || p.kind !== "case" || !replaced.includes(p.status)).map((p) => p.case_id));
 }
 
 /** POST /clinic/opd/visits/:assignmentId/upload: a private place for the day's PDF. The same clientId again gives the same place. */
@@ -174,13 +186,13 @@ export async function sendVisit(db: Db, store: PaperStore, userId: string, assig
     // The admin has it open: the number on their screen must stay the number that is sent.
     const now_ = sync.records.filter((r) => r.completion !== "void").length;
     if (paper.status === "under_review" && body.cases !== now_) throw new ApiFail("conflict", LOOKING);
-    const blocked = planRecordSync(sync.records, sync.papered, body.cases).blocked;
+    const blocked = planRecordSync(sync.records, await stillPapered(db, sync, paper.id), body.cases).blocked;
     if (blocked.length) throw new ApiFail("conflict", blockedText(blocked.length, "student"));
     await finishUpload(db, store, userId, paper.id, now);
     // One PDF for the whole day: it takes the place of every earlier one.
     const older = (await dayPapers(db, sync.records)).filter((x) => x.id !== paper.id && ["submitted", "changes_requested", "rejected"].includes(x.status));
     if (older.length) needStep(await db.from("clinic_case_papers").update({ status: "superseded", updated_at: new Date(now).toISOString() }).in("id", older.map((x) => x.id)), null);
-    await setCount(db, a, body.cases, userId, now);
+    await setCount(db, a, body.cases, userId, now, paper.id);
     await keepAccepted(db, a, userId, now);
   }
   const mine = await myVisitCases(db, userId, a.cohort_id, now);
@@ -196,15 +208,41 @@ async function dayPapers(db: Db, records: readonly Pick<CaseRecordRow, "id">[]):
   return all.filter((p) => SENT.includes(p.status)).map((p) => ({ ...p })).sort((x, y) => String(y.uploaded_at ?? "").localeCompare(String(x.uploaded_at ?? "")));
 }
 
-/** The admin accepted while the student was changing the number: what was accepted stays, and the student is told. */
-async function keepAccepted(db: Db, a: AssignmentRow, userId: string, now: number): Promise<void> {
-  const log = must(await db.from("clinic_case_logs").select("cases, absent").eq("assignment_id", a.id).maybeSingle(), null as { cases: number; absent: boolean } | null);
-  if (!log || log.absent) return;
+/**
+ * Why a counted day cannot be changed by the student: the admin accepted a PDF of it, or set the
+ * number by hand. Null for a day counted before the PDF rule that nobody accepted.
+ */
+export async function fixedCount(db: Db, log: { cases: number; source?: string | null }, records: readonly Pick<CaseRecordRow, "id">[]): Promise<string | null> {
+  if ((await dayPapers(db, records)).some((p) => p.status === "approved")) return `The admin already accepted this day with ${casesWord(log.cases)}. Ask the admin to change it.`;
+  return log.source === "admin" ? `The admin set this day to ${casesWord(log.cases)}. Ask the admin to change it.` : null;
+}
+
+/**
+ * After the student wrote a number. An accepted day (also when that happened in the same moment)
+ * keeps what was accepted, and the student is told. A count nobody accepted goes: the new number is
+ * the student's claim and waits for the admin. True when such an old count was taken off.
+ */
+async function keepAccepted(db: Db, a: AssignmentRow, userId: string, now: number, again = true): Promise<boolean> {
+  const log = must(await db.from("clinic_case_logs").select("*").eq("assignment_id", a.id).maybeSingle(), null as { id: string; cases: number; absent: boolean; source?: string | null; updated_at?: string } | null);
+  if (!log || log.absent) return false;
   const sync = await syncOf(db, a.id);
-  if (sync.records.filter((r) => r.completion !== "void").length === log.cases) return;
+  const is = sync.records.filter((r) => r.completion !== "void").length;
+  if (is === log.cases) return false;
+  const fixed = await fixedCount(db, log, sync.records);
+  if (!fixed) {
+    // Only the count that was read: one the admin writes in this moment is never taken off.
+    const q = db.from("clinic_case_logs").delete().eq("id", log.id).eq("cases", log.cases);
+    if (must(await (log.updated_at ? q.eq("updated_at", log.updated_at) : q).select("id"), [] as { id: string }[]).length) {
+      await keepMemory(db, { cohortId: a.cohort_id, userId: a.user_id, entity: "student", entityId: a.id, action: "visit_count_changed", actor: userId, facts: { cases: is, before: log.cases } }, now).catch(() => undefined);
+      await markOpdDirty(db, a.cohort_id, "case_log", now);
+      return true;
+    }
+    if (!again) throw new ApiFail("conflict", "This day just changed. Reload and try again.");
+    return keepAccepted(db, a, userId, now, false);
+  }
   const back = planRecordSync(sync.records, sync.papered, log.cases);
   await applyRecordSync(db, back, { cohortId: a.cohort_id, userId: a.user_id, assignmentId: a.id, logId: null, date: a.date, dueOn: null, actor: userId }, now);
-  throw new ApiFail("conflict", `The admin already accepted this day with ${casesWord(log.cases)}. Ask the admin to change it.`);
+  throw new ApiFail("conflict", fixed);
 }
 
 /**
@@ -220,7 +258,8 @@ export async function waitWithCount(db: Db, a: AssignmentRow, cases: number, due
   const plan = planRecordSync(sync.records, sync.papered, cases);
   if (plan.blocked.length) throw new ApiFail("conflict", blockedText(plan.blocked.length, "student"));
   const ids = await applyRecordSync(db, plan, { cohortId: a.cohort_id, userId: a.user_id, assignmentId: a.id, logId: null, date: a.date, dueOn, actor: a.user_id }, now);
-  await keepAccepted(db, a, a.user_id, now);
+  // The old count is off and the PDF still has to come: the day is asked for, never read as missed.
+  if ((await keepAccepted(db, a, a.user_id, now)) && ids.length) must(await db.from("clinic_case_records").update({ paper_due_on: dueOn ?? a.date }).in("id", ids).is("paper_due_on", null), null);
   return ids;
 }
 

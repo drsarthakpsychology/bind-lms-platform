@@ -48,6 +48,7 @@ const ACTION_TEXT: Record<string, string> = {
   visit_number_shown: "Number of cases shown before approving",
   visit_taken_back: "Accepted case PDF taken back",
   visit_sent_back: "Case PDF sent back",
+  visit_count_changed: "Student changed a number of cases not accepted yet",
   details: "Internship details changed",
   note: "Note changed",
   cases_per_visit: "Cases per visit changed",

@@ -101,6 +101,61 @@ describe("the number of cases from an older app", () => {
   });
 });
 
+describe("a day counted before the PDF rule, never accepted", () => {
+  /** 3 cases counted when the student wrote them; its records have no paper due date (the catch-up made them). */
+  const legacy = (source = "student") => {
+    const w = world({
+      clinic_case_logs: [{ id: "old", assignment_id: DAY, user_id: S, cohort_id: COHORT, date: "2026-11-13", cases: 3, absent: false, note: null, source, updated_at: "2026-11-13T04:00:00Z" }],
+      clinic_case_records: [1, 2, 3].map((slot) => ({ id: `cccccccc-0000-4000-8000-00000000000${slot}`, cohort_id: COHORT, user_id: S, source: "opd", assignment_id: DAY, log_id: "old", slot, case_date: "2026-11-13", completion: "completed", void_reason: null, paper_due_on: null })),
+    });
+    return w;
+  };
+  const waiting = async (w: ReturnType<typeof world>) => (await adminVisitCases(w.db, ADMIN, COHORT, NOW)).waiting;
+
+  it("3 to 2 is the student's new number: the admin sees 2, and accepting counts 2", async () => {
+    const w = legacy();
+    const p = await w.send(2);
+    expect(await waiting(w)).toMatchObject([{ cases: 2, state: "waiting" }]);
+    expect([await w.done(), w.live()]).toEqual([0, 2]);
+    await acceptVisit(w.db, ADMIN, p, NOW, undefined, 2);
+    expect(await w.done()).toBe(2);
+    await expect(submitCaseLog(w.db, S, { assignmentId: DAY, cases: 1 }, NOW)).rejects.toThrow("already accepted this day with 2 cases");
+  });
+
+  it("also after Send back, from the new page and from an older app", async () => {
+    for (const older of [false, true]) {
+      const w = legacy();
+      const p = await w.send(3);
+      await decideVisit(w.db, ADMIN, p, { decision: "send_back", note: "Count again" }, NOW);
+      if (older) await submitCaseLog(w.db, S, { assignmentId: DAY, cases: 2 }, NOW + 1000);
+      await w.send(2, 2, NOW + 2000);
+      expect(await waiting(w)).toMatchObject([{ cases: 2, state: "waiting" }]);
+    }
+  });
+
+  it("with one PDF for each case, the one new PDF for the day takes a lower number", async () => {
+    const w = legacy();
+    await w.old(3);
+    await w.send(2, 9, NOW + 10_000);
+    expect(await waiting(w)).toMatchObject([{ cases: 2 }]);
+  });
+
+  it("an older app that sends only the number: the PDF is asked for, and the day is not missed", async () => {
+    const w = legacy();
+    const later = NOW + 3 * 24 * 3_600_000;
+    await submitCaseLog(w.db, S, { assignmentId: DAY, cases: 2 }, later);
+    expect(w.t().clinic_case_logs).toEqual([]);
+    expect(w.t().clinic_leave_requests ?? []).toEqual([]);
+    expect((await myVisitCases(w.db, S, COHORT, later)).visits[0]).toMatchObject({ state: "to_send", canSend: true });
+  });
+
+  it("a number the admin set by hand stays, and the message says that", async () => {
+    const w = legacy("admin");
+    await expect(submitCaseLog(w.db, S, { assignmentId: DAY, cases: 2 }, NOW)).rejects.toThrow("The admin set this day to 3 cases");
+    expect(await w.done()).toBe(3);
+  });
+});
+
 describe("the number the admin saw", () => {
   it("Accept says the number and is refused when the student changed it", async () => {
     const w = world();
