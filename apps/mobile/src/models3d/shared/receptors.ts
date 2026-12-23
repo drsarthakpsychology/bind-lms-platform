@@ -53,6 +53,7 @@ export function ligandText(l: LigandId, level: "low" | "high", messenger: string
     case "none":
       return level === "high" ? `Plenty of ${messenger} is around, so the receptor is switched on most of the time.` : `Little ${messenger} is around, so the signal is weak. Many receptors also give a small background signal on their own.`;
     case "full":
+      if (d && drug!.toLowerCase() === messenger.toLowerCase()) return `${d} is the body's own messenger here. It fits and switches the receptor fully on.`;
       return `${d ?? "A full agonist"} fits and switches the receptor fully on, as strongly as ${messenger} can.`;
     case "partial":
       return level === "high" ? `${d ?? "A partial agonist"} takes the place of ${messenger} but switches the receptor only partly on. With plenty of ${messenger} around, the signal goes down.` : `${d ?? "A partial agonist"} switches the receptor partly on. With little ${messenger} around, the signal goes up.`;
