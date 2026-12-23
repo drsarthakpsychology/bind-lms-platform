@@ -166,6 +166,7 @@ describe("lead updates: who can write and see", () => {
     await write("lead", "Update");
     const id = lastUpdate();
     await answer("me", id, "From Meera", MATE);
+    later(500);
     expect((await answer("mate", id, "From Nikhil")).status).toBe(200);
     expect(texts((await get("me")).data)).toEqual([["Update", "From Meera"]]);
     expect(texts((await get("mate")).data)).toEqual([["Update", "From Nikhil"]]);

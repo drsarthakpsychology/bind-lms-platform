@@ -17,6 +17,9 @@ export function ShareNumber({ share, hasNumber, save, onSaved }: { share: boolea
   const [value, setValue] = React.useState(share);
   const choose = (id: "yes" | "no") => {
     if (busy) return;
+    // The choice shows at once; it goes back if the server did not save it.
+    const before = value;
+    setValue(id === "yes");
     void run(
       () => save(id === "yes"),
       (page) => {
@@ -24,7 +27,9 @@ export function ShareNumber({ share, hasNumber, save, onSaved }: { share: boolea
         onSaved?.(page);
         router.refresh();
       },
-    );
+    ).then((ok) => {
+      if (!ok) setValue(before);
+    });
   };
   return (
     <div className="flex min-w-0 flex-col gap-2">
