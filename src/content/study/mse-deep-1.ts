@@ -96,10 +96,10 @@ It gets better when every item is tied to behaviour that can be seen and to the 
 
 :::mcq
 Q: Which line is the best MSE entry for appearance?
-- Looks schizophrenic
-- Poor hygiene
+- Looks schizophrenic, with the typical strange and empty appearance of the illness
+- Poor hygiene, much worse than one would expect in a patient of this age
 - *Hair matted, clothes stained with food, strong body odour, barefoot in a cold ward
-- Unkempt
+- Unkempt, and has clearly not been looking after himself for quite some time
 > “Looks schizophrenic” is a guess about a diagnosis, and nobody can see a diagnosis. “Poor hygiene” and “Unkempt” are bare labels: true perhaps, but the reader cannot picture anything. The matted hair, the stained clothes and the bare feet in a cold ward can be pictured and checked.
 
 Q: Farida, 40, was admitted on Sunday, crying all day. On Wednesday she is calm and eats with the others. Which line belongs in Wednesday's MSE?
@@ -358,10 +358,10 @@ In [[mixed features]], affect can change within minutes between tears, anger and
 
 :::mcq
 Q: A woman says she feels "very low" but laughs and jokes throughout the interview. This is best described as:
-- Restricted affect
+- Restricted affect throughout the interview
 - *Affect incongruent with stated mood
-- Flat affect
-- Euthymic mood
+- Flat affect with low mood
+- Euthymic mood with full affect
 > Restricted affect means that few feelings show, and she laughs and jokes freely. Her words say “very low” and her face says the opposite, so affect does not match stated mood: incongruent. Flat affect would show almost nothing. “Euthymic” means a normal, steady mood, and she tells you that hers is very low.
 
 Q: Joseph, 50, says in a level voice, "I feel all right." His face hardly moves, his arms are stiff, and he started an antipsychotic last month. What should you do before writing "blunted affect"?
@@ -377,38 +377,38 @@ Score 80% or more to open the Beginner level.
 
 :::mcq
 Q: The MSE begins:
-- After the history is complete
+- After the history is complete and written down
 - *From the first moment of contact, at the door
 - Only when the patient agrees to questions
-- With the MMSE
+- With the MMSE, before any other questions
 > Observation starts when you first see the person, at the door. Waiting for the history to end, or for permission to ask questions, loses the most natural minutes. The MMSE is a short memory and thinking test that fits inside one heading of the MSE.
 
 Q: Which is an observation rather than an interpretation?
-- Seems paranoid
+- Seems paranoid about the room and about the people outside it
 - *Looked behind the door twice and asked whether the room was recorded
-- Probably psychotic
-- Uncooperative personality
+- Probably psychotic, and hiding it from the interviewer
+- Uncooperative personality, with little interest in getting help
 > Looking behind the door and asking about recording can be seen and heard by anyone in the room. “Seems paranoid” and “Probably psychotic” are meanings somebody gave to it. “Uncooperative personality” is a judgement about the whole person.
 
 Q: The MSE describes:
-- The illness over the past year
+- The course of the patient's illness over the past year
 - *The patient's mental state at the time of the examination
-- The family history
-- Only cognition
+- The mental illnesses found in the patient's family
+- Only cognition, such as memory and orientation
 > The MSE is a photograph of the mental state now. The past year belongs to the history of the illness. The family has its own heading in the history. Cognition is only one part of the MSE.
 
 Q: A patient seen yesterday with pressured speech is calm and normal today. Today's MSE should say:
-- Pressured speech
+- Pressured speech, as seen this week
 - *Speech normal in rate and volume today
-- Not assessed
-- Same as yesterday
+- Speech not assessed today
+- Speech same as yesterday
 > Today's speech is normal, so that is what today's note says. “Pressured speech” and “Same as yesterday” would report a finding that is gone. “Not assessed” is untrue, because you heard him talk.
 
 Q: Which is the best way to record mood?
-- Depressed
+- Depressed, or another single clinical word that sums it up
 - *In the patient's own words, for example "I feel empty all the time"
-- As the examiner's impression only
-- As a diagnosis
+- As the examiner's impression only, for example "looks low"
+- As a diagnosis, for example "moderate depressive episode"
 > Mood is the person's own feeling, so their own words are the best record. “Depressed” and a diagnosis are your conclusions. The examiner's impression can be added, but it does not replace the quotation.
 
 Q: An inner urge to move after starting an antipsychotic is:
@@ -433,10 +433,10 @@ Q: Copying the examiner's movements is:
 > “Praxia” has to do with action, so echopraxia is copying movements. “Lalia” has to do with talking, so echolalia is repeating words. Perseveration is being stuck on one's own earlier answer. Stereotypy is one's own repeated movement without purpose.
 
 Q: Lowered gaze in a young Indian woman interviewed with her husband present should first be:
-- Recorded as psychotic withdrawal
+- Recorded as psychotic withdrawal, and followed up with questions about voices
 - *Described neutrally and interpreted in cultural context, ideally after seeing her alone
-- Ignored
-- Treated as hostility
+- Ignored, since eye contact has no place in the mental state examination
+- Treated as hostility towards the interviewer, and pointed out to her at once
 > A lowered gaze before a stranger or a husband is often respect, so describe it and see her alone if you can. Calling it psychotic withdrawal or hostility gives it a meaning without evidence. Ignoring it could miss fear or violence at home.
 
 Q: Affect that does not fit what the patient is saying is called:
@@ -449,23 +449,23 @@ Q: Affect that does not fit what the patient is saying is called:
 Q: Laughing while describing a parent's death is best described as:
 - Blunted affect
 - *Inappropriate affect
-- Reactive affect
+- Normally reactive affect
 - Euthymic mood
 > Laughter does not fit a parent's death, so it is inappropriate to the situation. Blunted affect would show very little feeling. Reactive affect changes with the topic in a way that fits. Euthymic mood is a steady, normal mood that the person reports.
 
 Q: A depressed man who has given away his belongings says he feels "peaceful". The priority is:
-- Recording euthymia
+- Recording euthymia and praising his recovery
 - *Direct assessment of suicidal intent and plans
-- Cognitive testing
-- Discharge
+- Cognitive testing for early memory loss
+- Discharge, since his distress has now lifted
 > Giving things away and a sudden peace can mean a decision to die, so ask directly now. Writing down a normal mood would hide the danger. Cognitive testing can wait. Sending him home could cost his life.
 
 Q: Which is the best open question about mood?
 - "You're depressed, aren't you?"
 - *"How have you been feeling in yourself lately?"
-- "Are you happy?"
-- "Rate your depression"
-> “How have you been feeling in yourself lately?” leaves the answer open. “You're depressed, aren't you?” suggests the answer. “Are you happy?” allows only yes or no. “Rate your depression” assumes that depression is there.
+- "Are you happy with your life these days?"
+- "Rate your depression from one to ten for me"
+> “How have you been feeling in yourself lately?” leaves the answer open. “You're depressed, aren't you?” suggests the answer. “Are you happy with your life these days?” allows only yes or no. “Rate your depression” assumes that depression is there.
 :::
 
 # Part II · Beginner: the confusable pairs, by ear
@@ -591,8 +591,8 @@ Q: "I came on the bus, the bus was red, red like blood, blood bank, bank loans, 
 Q: A patient answers every question with a long, colourless account full of irrelevant detail but always reaches the point. This is:
 - Tangentiality
 - *Circumstantiality
-- Thought block
-- Derailment
+- Thought blocking
+- Derailment of thought
 > In tangentiality the point is never reached, and he always reaches it. That makes it circumstantiality. Thought block is a sudden stop, and he does not stop. Derailment would leave you unable to follow, and he is only long and detailed.
 
 Q: Sushil, 33, stops in the middle of a sentence. You ask what happened. He says, "They pulled the thought out, as they did this morning." How should you record it?
@@ -718,8 +718,8 @@ The PSYRATS is a rating scale for voices and delusions. For a delusion it scores
 Q: A man says, "I know it's ridiculous, but I keep thinking my hands are contaminated, and I wash them 50 times a day." This is:
 - A delusion of contamination
 - *An obsession with a compulsion
-- An overvalued idea
-- A hallucination
+- An overvalued idea of dirt
+- A hallucination of touch
 > He says himself that the thought is ridiculous, so it is not a delusion, which is held with certainty. He is driven to wash by an unwanted thought: an obsession with a compulsion. In an overvalued idea he would largely agree with the thought. A hallucination is something seen, heard or felt that is not there, and he describes a thought.
 
 Q: Harish, 52, says his brother is poisoning the well. Tests of the water were clean. "They bribed the laboratory," he says. He now carries an iron rod. What should you do first?
@@ -978,10 +978,10 @@ For people with little or no schooling, the Hindi Mental State Examination was m
 
 :::mcq
 Q: Which feature most clearly distinguishes delirium from early dementia?
-- Memory complaints
-- Age over 65
+- Memory complaints noticed first by the family
+- Being over 65, with other illnesses in the body
 - *Acute onset with fluctuating attention and consciousness
-- Word-finding difficulty
+- Word-finding difficulty in ordinary conversation
 > Both conditions bring memory complaints, so these separate nothing. Both are commoner after 65. A start within hours or days, with attention and alertness that come and go, is what marks delirium. Trouble finding words is frequent in dementia, and can appear in delirium too.
 
 Q: Babulal, 70, a farmer who never went to school, fails at taking 7 from 100. He says the days of the week backwards without a mistake, in Bhojpuri. What do you conclude?
@@ -1082,10 +1082,10 @@ The Schedule for Assessment of Insight and the Scale to Assess Unawareness of Me
 
 :::mcq
 Q: A woman attributes her depression to "nazar" (the evil eye), as does her family, and takes her antidepressant regularly. Her insight is best described as:
-- Absent
+- Absent: she blames the evil eye, so she does not know that she is ill
 - *Present in parts: aware of illness, cultural attribution, accepts treatment
-- Delusional
-- Grade 6
+- Delusional: a belief in the evil eye is false and firmly held
+- Grade 6: true emotional insight, shown by taking her medicine every day
 > She knows that she is ill and takes her medicine, so insight is not absent. Her explanation is shared by the family, so it is a cultural belief and not a delusion. Present in parts describes her fairly: awareness, a cultural explanation, and treatment accepted. Grade 6 would need a deep understanding that changes how she lives, and nothing here shows that.
 
 Q: Kiran, 29, says he is not ill. He understands what the blood test is for, knows what may happen if he refuses, and says no. What do you write?
@@ -1122,17 +1122,17 @@ Q: Rapid speech with links by rhyme and pun that can be followed suggests:
 > Rhymes and puns are links that you can follow, and the speech is rapid: flight of ideas. In loosening no link can be found. Poverty of speech means few words. A neologism is one made-up word.
 
 Q: A patient stops mid-sentence and says the thought was "taken out" of his head. This is:
-- Thought block only
+- Thought block only, a gap in the flow
 - *Thought withdrawal, a passivity experience
-- Circumstantiality
-- An obsession
+- Circumstantiality, a long detour in speech
+- An obsession, an unwanted thought
 > He does not only stop, he says that the thought was taken out, so “thought block only” is not enough. It is thought withdrawal, a passivity experience. Circumstantiality is a long detour. An obsession is an unwanted thought that is there, not one that is taken away.
 
 Q: Which is most typical of an obsession?
-- Held with total conviction
+- Held with total conviction, whatever the evidence
 - *Recognised as one's own, unwanted and resisted
-- Shared by the person's culture
-- Experienced as coming from outside
+- Shared by the person's family and culture
+- Experienced as put in from outside
 > Unwanted, resisted and known to be one's own: that is an obsession. Total conviction belongs to a delusion. A belief shared by the culture is ordinary. A thought that seems to come from outside is thought insertion.
 
 Q: A mother has horrifying intrusive images of dropping her baby, avoids the balcony and fears she is "going mad". The most likely explanation is:
@@ -1143,10 +1143,10 @@ Q: A mother has horrifying intrusive images of dropping her baby, avoids the bal
 > She is horrified by the images and avoids the balcony to protect the baby: postpartum obsessions. In postpartum psychosis she might believe strange things about the baby, or be confused. A delusion of infidelity concerns a partner. Avoiding the place shows the opposite of intent to harm.
 
 Q: An overvalued idea differs from a delusion in that it is:
-- Always bizarre
+- Always bizarre, impossible in real life and held with complete certainty
 - *Strongly held and feeling-charged but less fixed, often understandable in context
-- Resisted like an obsession
-- A perception without a stimulus
+- Resisted like an obsession, and felt by the person to be senseless
+- A perception without a stimulus, heard or seen as if it were real
 > An overvalued idea is strong and full of feeling, yet less fixed, and often understandable. It need not be bizarre. It is not resisted as an obsession is. A perception without a stimulus is a hallucination.
 
 Q: A coat on a hook seen as a person in dim light is:
@@ -1157,52 +1157,52 @@ Q: A coat on a hook seen as a person in dim light is:
 > A real coat was taken for a person: an illusion. A hallucination needs no object at all. A pseudo-hallucination is felt inside the mind. In delusional perception the coat would be seen correctly and given a private meaning.
 
 Q: Hearing a voice "inside my head" while knowing it comes from one's own mind is best called:
-- True hallucination
+- A true hallucination
 - *Pseudo-hallucination
-- Illusion
-- Delusion
+- An illusion of hearing
+- A delusion of control
 > Inside the head, and known to be one's own mind: pseudo-hallucination. A true hallucination seems to come from outside and to be real. An illusion needs a real object. A delusion is a belief and not a voice.
 
 Q: Visual hallucinations in an older person should first prompt:
-- A diagnosis of schizophrenia
+- A diagnosis of late-onset schizophrenia and the start of an antipsychotic medicine
 - *A search for organic causes such as delirium, Lewy body disease, drugs or visual loss
-- Reassurance only
-- An IQ test
+- Reassurance only, since seeing things is a normal part of growing old
+- An IQ test, to find out whether the person has always had low ability
 > Visions in an older person point to the body, the brain, medicines or failing eyesight, so look there first. Schizophrenia rarely begins with visions in old age. Reassurance alone could miss delirium. An IQ test answers a different question.
 
 Q: A forward digit span of 3 in an alert adult suggests:
-- Normal attention
+- Normal attention for an adult
 - *Impaired attention, as in delirium
-- High intelligence
-- Depression only
+- High intelligence with low interest
+- Depression only, with no other cause
 > Healthy adults manage about five to nine digits, so three in an alert person suggests poor attention, as in delirium. It is not normal, and it is no sign of high intelligence. Depression can lower the result, but “only” would stop you from looking for delirium.
 
 Q: Which feature best distinguishes delirium from dementia?
-- Memory loss
+- Memory loss for recent events
 - *Acute onset with fluctuating attention
-- Older age
-- Poor sleep
+- Older age when the illness begins
+- Poor sleep with waking at night
 > A sudden start with attention that comes and goes marks delirium. Memory loss occurs in both. Older age is common to both. Poor sleep occurs in both.
 
 Q: For a patient with little schooling, the fairest attention test is:
-- Serial sevens
+- Serial sevens, counting down from 100 without any help
 - *Months or days of the week backwards in their own language
-- Abstract proverbs in English
-- Spelling WORLD backwards in English
+- Explaining the meaning of abstract proverbs in English
+- Spelling WORLD backwards in English, letter by letter
 > Months or days backwards in the person's own language need little schooling. Serial sevens need arithmetic. English proverbs and spelling WORLD both need English, and schooling too.
 
 Q: A man attributes his illness to black magic, as his family does, but takes his medicines and says they help. His insight is:
-- Absent
+- Absent; belief in black magic shows that he does not know he is ill
 - *Partly present; describe awareness, attribution and treatment acceptance separately
-- Delusional
-- Not assessable
+- Delusional; belief in black magic is false whatever his family thinks
+- Not assessable; insight cannot be judged when a belief comes from culture
 > He takes his medicines and says that they help, so insight is not absent. His family shares the explanation, so it is not a delusion. He has told you what he thinks, so it can be assessed. Describe awareness, explanation and acceptance of treatment one by one.
 
 Q: Which is a part of insight in the multidimensional model?
-- Orientation
-- Digit span
+- Orientation to time, place and person
+- Repeating a digit span forwards and backwards
 - *Relabelling unusual experiences as part of an illness
-- Abstract thinking
+- Abstract thinking, such as explaining a proverb
 > Seeing strange experiences as part of an illness is one of the parts of insight. Orientation, digit span and abstract thinking all belong to cognition.
 :::
 `;

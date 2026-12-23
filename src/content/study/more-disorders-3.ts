@@ -117,11 +117,11 @@ Q: In family-based treatment for adolescent anorexia, parents are initially:
 > **Supported to take charge of their child's eating** is right, for a time. **Excluded to protect the adolescent's privacy** takes away the strongest helpers. **Asked to leave meals to the dietitian** fails, because the dietitian is not at the dinner table. **Told they caused the illness** is untrue, and it paralyses them.
 
 Q: The most effective first-line psychological treatment for bulimia nervosa is:
-- Psychoanalysis
+- Psychoanalysis with several sessions each week
 - *CBT-E (enhanced cognitive behavioural therapy)
-- Hypnosis
-- Family therapy for adults
-> **CBT-E (enhanced cognitive behavioural therapy)** is right: it starts with regular eating and then goes to the beliefs. **Psychoanalysis** without work on eating does less well. **Hypnosis** has no good evidence here. **Family therapy for adults** is not the first choice; it is for the young.
+- Hypnosis to weaken the wish to binge and vomit
+- Family therapy for adults, with weekly meals
+> **CBT-E (enhanced cognitive behavioural therapy)** is right: it starts with regular eating and then goes to the beliefs. **Psychoanalysis with several sessions each week** without work on eating does less well. **Hypnosis to weaken the wish to binge and vomit** has no good evidence here. **Family therapy for adults, with weekly meals** is not the first choice; it is for the young.
 
 Q: Anu is in week 2 of CBT for bulimia. She says, "First stop my binges, then I will eat lunch." How do you answer?
 - "Good plan. Once the binges have stopped, regular meals will be easy."
@@ -270,11 +270,11 @@ Q: Which is the best long-term treatment for chronic insomnia in an older adult?
 > **CBT-I** is right: it works at 80 as well as at 30, and it lasts. **Lorazepam nightly** and **zolpidem nightly** both bring falls, memory trouble and dependence. **Diphenhydramine**, an antihistamine, can confuse older people.
 
 Q: Modafinil can reduce the effectiveness of:
-- Lithium
+- Lithium for bipolar disorder
 - *Hormonal contraception
-- Paracetamol
-- Insulin
-> **Hormonal contraception** is right: the hormones are broken down faster, so another method is needed. **Lithium** does not depend on the liver enzyme that modafinil speeds up. **Paracetamol** is not the known problem. **Insulin** is not affected in this way.
+- Paracetamol for pain
+- Insulin for diabetes
+> **Hormonal contraception** is right: the hormones are broken down faster, so another method is needed. **Lithium for bipolar disorder** does not depend on the liver enzyme that modafinil speeds up. **Paracetamol for pain** is not the known problem. **Insulin for diabetes** is not affected in this way.
 
 Q: Joseph, 40, has chronic insomnia and bipolar disorder, now stable. He asks for "that sleep restriction from the internet". What do you say?
 - *"Too little sleep could start a mania. We will plan gentler steps."
@@ -363,18 +363,18 @@ Functional seizures and weakness are common in Indian clinics. Explain in the fa
 
 :::mcq
 Q: The diagnosis of functional neurological disorder is best made by:
-- Excluding every disease with tests
+- Excluding every disease with tests, until there is nothing left to look for
 - *Finding positive clinical signs of incompatibility with neurological disease
-- Identifying a recent stressor
-- A psychological questionnaire
-> **Finding positive clinical signs of incompatibility with neurological disease** is right, for example Hoover's sign. **Excluding every disease with tests** never ends, and it leaves her with no diagnosis. **Identifying a recent stressor** may help the therapy, but it proves nothing. **A psychological questionnaire** cannot make this diagnosis.
+- Identifying a recent stressor that began in the weeks before the symptoms
+- A psychological questionnaire with a score above the published cut-off
+> **Finding positive clinical signs of incompatibility with neurological disease** is right, for example Hoover's sign. **Excluding every disease with tests, until there is nothing left to look for** never ends, and it leaves her with no diagnosis. **Identifying a recent stressor that began in the weeks before the symptoms** may help the therapy, but it proves nothing. **A psychological questionnaire with a score above the published cut-off** cannot make this diagnosis.
 
 Q: In confirmed functional seizures without epilepsy, which is most appropriate?
-- Increase anti-epileptics
-- Intubate during every attack
+- Increase anti-epileptics step by step, because attacks that go on show that the dose is still too low
+- Intubate during every attack that lasts longer than five minutes, to protect the brain and the lungs
 - *Explain the diagnosis, plan anti-epileptic withdrawal under supervision, and offer psychological therapy
-- Discharge without follow-up
-> **Explain the diagnosis, plan anti-epileptic withdrawal under supervision, and offer psychological therapy** is right. **Increase anti-epileptics** adds side effects and no benefit. **Intubate during every attack** can kill; it has happened to people taken for status epilepticus. **Discharge without follow-up** leaves her alone with a new diagnosis.
+- Discharge without follow-up, because more visits to a neurologist would only keep the attacks going
+> **Explain the diagnosis, plan anti-epileptic withdrawal under supervision, and offer psychological therapy** is right. **Increase anti-epileptics step by step, because attacks that go on show that the dose is still too low** adds side effects and no benefit. **Intubate during every attack that lasts longer than five minutes, to protect the brain and the lungs** can kill; it has happened to people taken for status epilepticus. **Discharge without follow-up, because more visits to a neurologist would only keep the attacks going** leaves her alone with a new diagnosis.
 
 Q: Deepa's leg moves better when she counts backwards while walking. Her brother says, "See, she was acting." What do you answer?
 - "You may be right, so let us watch her for a few more days first."
@@ -485,18 +485,18 @@ Shame, a wish for treatment, or a promise of secrecy does not change the duty un
 
 :::mcq
 Q: A man taking a nitrate for angina asks for sildenafil. The correct response is:
-- Prescribe 25 mg
-- Prescribe tadalafil instead
+- Prescribe 25 mg, the lowest dose, and ask him to rest for an hour after taking it
+- Prescribe tadalafil instead, since it acts more gently and is safer for the heart
 - *Do not prescribe; PDE5 inhibitors with nitrates can cause dangerous hypotension
-- Prescribe it with food
-> **Do not prescribe; PDE5 inhibitors with nitrates can cause dangerous hypotension** is right. **Prescribe 25 mg** is still dangerous; no dose is safe with a nitrate. **Prescribe tadalafil instead** is worse, because it stays longer. **Prescribe it with food** only slows it down.
+- Prescribe it with food, so that the level rises slowly and blood pressure stays even
+> **Do not prescribe; PDE5 inhibitors with nitrates can cause dangerous hypotension** is right. **Prescribe 25 mg, the lowest dose, and ask him to rest for an hour after taking it** is still dangerous; no dose is safe with a nitrate. **Prescribe tadalafil instead, since it acts more gently and is safer for the heart** is worse, because it stays longer. **Prescribe it with food, so that the level rises slowly and blood pressure stays even** only slows it down.
 
 Q: A man with schizophrenia on risperidone has low libido and high prolactin. A useful option is:
-- Increase risperidone
+- Increase risperidone until libido is back
 - *Switch to, or add, low-dose aripiprazole
-- Add haloperidol
-- Stop all antipsychotics
-> **Switch to, or add, low-dose aripiprazole** is right, decided by the doctor with an eye on relapse. **Increase risperidone** raises prolactin more. **Add haloperidol** raises prolactin too. **Stop all antipsychotics** risks a relapse of the psychosis.
+- Add haloperidol to lower the prolactin
+- Stop all antipsychotics for a few months
+> **Switch to, or add, low-dose aripiprazole** is right, decided by the doctor with an eye on relapse. **Increase risperidone until libido is back** raises prolactin more. **Add haloperidol to lower the prolactin** raises prolactin too. **Stop all antipsychotics for a few months** risks a relapse of the psychosis.
 
 Q: A couple comes because she has pain and fear at penetration. Both families want a child soon. What is the best first plan?
 - *Pause intercourse, explain her body and let her set the pace
@@ -574,18 +574,18 @@ You need three habits: **ask** about what nobody mentions, **look** for danger t
 
 :::mcq
 Q: As of Nov 2026, the newest class of medicine approved for narcolepsy type 1 works by:
-- Blocking orexin receptors
+- Blocking orexin receptors so that the person sleeps better at night
 - *Activating orexin receptors to replace the missing wake signal
-- Increasing melatonin
-- Blocking dopamine
-> **Activating orexin receptors to replace the missing wake signal** is right. **Blocking orexin receptors** is how the newer sleeping tablets work; in narcolepsy that would do harm. **Increasing melatonin** tells the body it is night. **Blocking dopamine** makes people sleepier.
+- Increasing melatonin so that the body clock has a stronger signal
+- Blocking dopamine so that strong emotion does not weaken the muscles
+> **Activating orexin receptors to replace the missing wake signal** is right. **Blocking orexin receptors so that the person sleeps better at night** is how the newer sleeping tablets work; in narcolepsy that would do harm. **Increasing melatonin so that the body clock has a stronger signal** tells the body it is night. **Blocking dopamine so that strong emotion does not weaken the muscles** makes people sleepier.
 
 Q: A woman of normal weight with bulimia is prescribed semaglutide for weight loss. The main concern is:
-- It will cure her bulimia
+- It will cure her bulimia, so that therapy may be stopped too early
 - *It can worsen restriction and medical risk; it is not indicated
-- It improves potassium levels
-- It has no effect
-> **It can worsen restriction and medical risk; it is not indicated** is right. **It will cure her bulimia** has not been shown. **It improves potassium levels** is false; more vomiting lowers them. **It has no effect** is false.
+- It improves potassium levels, so blood tests may look better than they are
+- It has no effect in a person whose weight is in the normal range
+> **It can worsen restriction and medical risk; it is not indicated** is right. **It will cure her bulimia, so that therapy may be stopped too early** has not been shown. **It improves potassium levels, so blood tests may look better than they are** is false; more vomiting lowers them. **It has no effect in a person whose weight is in the normal range** is false.
 
 Q: A man brings his brother and says, "He fasts for God, so his weight is no concern." He has grown very thin and faints. What do you do?
 - Respect the fast, since religion is not a matter for a clinic
@@ -684,11 +684,11 @@ export const test = String.raw`
 ## 4.5 Module test [core]
 :::mcq
 Q: Which feature is required for anorexia nervosa?
-- Amenorrhoea
+- Amenorrhoea for at least three months in a row
 - *Restriction leading to significantly low body weight
-- Binge eating
-- Vomiting
-> **Restriction leading to significantly low body weight** is right, together with fear of gaining and a disturbed view of the body. **Amenorrhoea** is no longer a criterion. **Binge eating** and **vomiting** occur only in one type.
+- Binge eating at least once a week for three months
+- Vomiting or laxative use after most of the meals
+> **Restriction leading to significantly low body weight** is right, together with fear of gaining and a disturbed view of the body. **Amenorrhoea for at least three months in a row** is no longer a criterion. **Binge eating at least once a week for three months** and **vomiting or laxative use after most of the meals** occur only in one type.
 
 Q: An adult with anorexia has a BMI of 15.6. Severity is:
 - Mild
@@ -698,18 +698,18 @@ Q: An adult with anorexia has a BMI of 15.6. Severity is:
 > **Severe** is right, 15 to 15.99. **Mild** is 17 or more. **Moderate** is 16 to 16.99. **Extreme** is below 15.
 
 Q: The most common cause of death in anorexia nervosa is:
-- Infection
+- Infection of the lungs or blood
 - *Cardiac complications and suicide
-- Kidney stones
-- Diabetes
-> **Cardiac complications and suicide** are the main ones, so ask about both. **Infection** is less often the cause. **Kidney stones** do not usually kill. **Diabetes** is not a result of anorexia.
+- Kidney stones and kidney failure
+- Diabetes with very high sugar
+> **Cardiac complications and suicide** are the main ones, so ask about both. **Infection of the lungs or blood** is less often the cause. **Kidney stones and kidney failure** do not usually kill. **Diabetes with very high sugar** is not a result of anorexia.
 
 Q: Refeeding syndrome typically occurs:
-- After months of normal eating
+- After months of normal eating, when the weight is almost restored
 - *In the first days of refeeding a severely malnourished person
-- Only with tube feeding
-- Only in bulimia
-> **In the first days of refeeding a severely malnourished person** is right, so blood is tested daily then. **After months of normal eating** the danger has passed. **Only with tube feeding** is wrong: ordinary food can cause it. **Only in bulimia** is wrong.
+- Only with tube feeding, since ordinary food is absorbed slowly
+- Only in bulimia, because vomiting empties the body of its salts
+> **In the first days of refeeding a severely malnourished person** is right, so blood is tested daily then. **After months of normal eating, when the weight is almost restored** the danger has passed. **Only with tube feeding, since ordinary food is absorbed slowly** is wrong: ordinary food can cause it. **Only in bulimia, because vomiting empties the body of its salts** is wrong: it is most feared in severe anorexia.
 
 Q: A normal-weight woman binges and uses laxatives weekly for months, with self-worth tied to shape. Diagnosis:
 - Anorexia, binge-purge type
@@ -719,18 +719,18 @@ Q: A normal-weight woman binges and uses laxatives weekly for months, with self-
 > **Bulimia nervosa** is right: binges, laxatives, normal weight, self-worth tied to shape. **Anorexia, binge-purge type** needs a low weight. **Binge-eating disorder** has no regular attempts to undo it. **ARFID** has no worry about shape.
 
 Q: Which feature belongs to binge-eating disorder?
-- Regular vomiting
+- Regular vomiting after meals, with a weight in the normal range
 - *Eating until uncomfortably full with distress, without compensation
-- Very low weight
-- Fear of choking
-> **Eating until uncomfortably full with distress, without compensation** is right. **Regular vomiting** belongs to bulimia. **Very low weight** belongs to anorexia. **Fear of choking** belongs to ARFID.
+- Very low weight with a strong fear of gaining even one kilogram
+- Fear of choking on food, so that only soft foods are ever eaten
+> **Eating until uncomfortably full with distress, without compensation** is right. **Regular vomiting after meals, with a weight in the normal range** belongs to bulimia. **Very low weight with a strong fear of gaining even one kilogram** belongs to anorexia. **Fear of choking on food, so that only soft foods are ever eaten** belongs to ARFID.
 
 Q: Pica in a young child should prompt testing for:
-- Thyroid function
+- Low thyroid function
 - *Iron deficiency and lead
-- Vitamin D
-- Cortisol
-> **Iron deficiency and lead** is right: one is a cause, the other a danger. **Thyroid function** is not the first test here. **Vitamin D** and **cortisol** have no special link with pica.
+- Low vitamin D and calcium
+- High morning cortisol
+> **Iron deficiency and lead** is right: one is a cause, the other a danger. **Low thyroid function** is not the first test here. **Low vitamin D and calcium** and **high morning cortisol** have no special link with pica.
 
 Q: Which is NOT a component of CBT-I?
 - Sleep restriction
@@ -740,11 +740,11 @@ Q: Which is NOT a component of CBT-I?
 > **Daily long naps** is the odd one out, because naps use up sleep pressure. **Sleep restriction**, **stimulus control** and **cognitive therapy** are the three working parts.
 
 Q: Sleep efficiency is:
-- Hours in bed
+- Hours in bed divided by hours awake
 - *Time asleep divided by time in bed
-- Number of awakenings
-- Dream frequency
-> **Time asleep divided by time in bed** is right; about 85% or more is good. **Hours in bed** is only the lower half of the sum. **Number of awakenings** and **dream frequency** are not part of it.
+- Number of awakenings in one night
+- Dream frequency over one week
+> **Time asleep divided by time in bed** is right; about 85% or more is good. **Hours in bed divided by hours awake** uses the wrong two numbers: you need the time asleep. **Number of awakenings in one night** and **dream frequency over one week** are not part of it.
 
 Q: Emotion-triggered muscle weakness with preserved awareness is:
 - Sleep paralysis
@@ -762,17 +762,17 @@ Q: The most effective treatment for obstructive sleep apnoea is:
 
 Q: A child who walks at night with a blank stare, early in the night, without recall, has:
 - REM sleep behaviour disorder
-- Nightmare disorder
+- Nightmare disorder of childhood
 - *Sleepwalking (an NREM parasomnia)
-- Narcolepsy
-> **Sleepwalking (an NREM parasomnia)** is right. **REM sleep behaviour disorder** comes late in the night, with a dream, mostly in older men. **Nightmare disorder** leaves a clear memory. **Narcolepsy** causes sleep attacks by day.
+- Narcolepsy in childhood
+> **Sleepwalking (an NREM parasomnia)** is right. **REM sleep behaviour disorder** comes late in the night, with a dream, mostly in older men. **Nightmare disorder of childhood** leaves a clear memory. **Narcolepsy in childhood** causes sleep attacks by day.
 
 Q: Restless legs syndrome is worse:
-- In the morning
+- In the morning, just after waking
 - *At rest in the evening and night
-- During exercise
-- After meals only
-> **At rest in the evening and night** is right. **In the morning** the legs are usually calm. **During exercise** it is better, because movement relieves it. **After meals only** is not the pattern.
+- During exercise and long walks
+- After meals only, above all lunch
+> **At rest in the evening and night** is right. **In the morning, just after waking** the legs are usually calm. **During exercise and long walks** it is better, because movement relieves it. **After meals only, above all lunch** is not the pattern.
 
 Q: Dopamine agonists in restless legs are now discouraged mainly because of:
 - Liver failure
@@ -782,11 +782,11 @@ Q: Dopamine agonists in restless legs are now discouraged mainly because of:
 > **Augmentation** is right: after months the symptoms come earlier, stronger and wider. **Liver failure** is not the reason. **Weight gain** and **hair loss** are not the main problem.
 
 Q: In somatic symptom disorder, the symptoms:
-- Must be medically unexplained
+- Must be medically unexplained after every test; a cause that is found rules it out
 - *May or may not have a medical cause; the excessive response defines the disorder
-- Are always faked
-- Must be neurological
-> **May or may not have a medical cause; the excessive response defines the disorder** is right. **Must be medically unexplained** is the old rule. **Are always faked** is false and hurtful. **Must be neurological** describes functional neurological disorder.
+- Are always faked, though the person may not admit it; a clear reward can be found
+- Must be neurological, such as weakness or fits; pain alone does not count for it
+> **May or may not have a medical cause; the excessive response defines the disorder** is right. **Must be medically unexplained after every test; a cause that is found rules it out** is the old rule. **Are always faked, though the person may not admit it; a clear reward can be found** is false and hurtful. **Must be neurological, such as weakness or fits; pain alone does not count for it** describes functional neurological disorder.
 
 Q: Health anxiety with minimal symptoms and repeated checking suggests:
 - Somatic symptom disorder
@@ -803,11 +803,11 @@ Q: Tremor that changes to match a rhythm tapped by the other hand suggests:
 > **Functional tremor** is right: it falls into the tapped rhythm. **Parkinson's disease** has a tremor at rest that keeps its own rhythm. **Essential tremor** keeps its rhythm too. **Cerebellar tremor** grows as the hand nears its target.
 
 Q: A mother who induces illness in her child has:
-- Malingering
+- Malingering through another person
 - *Factitious disorder imposed on another
-- Illness anxiety disorder
-- Somatic symptom disorder
-> **Factitious disorder imposed on another** is right, and it is child abuse. **Malingering** is for outside gain. **Illness anxiety disorder** is honest fear. **Somatic symptom disorder** is about one's own symptoms.
+- Illness anxiety disorder about a child
+- Somatic symptom disorder in a parent
+> **Factitious disorder imposed on another** is right, and it is child abuse. **Malingering through another person** is for outside gain. **Illness anxiety disorder about a child** is honest fear. **Somatic symptom disorder in a parent** is about one's own symptoms.
 
 Q: Young men attributing weakness to semen loss describes:
 - Koro
@@ -845,18 +845,18 @@ Q: Dapoxetine is used for:
 > **Premature ejaculation** is right. **Erectile disorder** is treated with PDE5 inhibitors. **Low desire in women** is not its use. **Gender dysphoria** is not treated with it.
 
 Q: In ICD-11, gender incongruence is classified:
-- As a personality disorder
-- In the mental disorders chapter
+- As a personality disorder that begins in youth
+- In the mental disorders chapter, beside anxiety
 - *In the chapter on conditions related to sexual health
-- As a psychotic disorder
-> **In the chapter on conditions related to sexual health** is right: less stigma, and care stays possible. **As a personality disorder** and **as a psychotic disorder** are both wrong. **In the mental disorders chapter** was the old place.
+- As a psychotic disorder with one fixed belief
+> **In the chapter on conditions related to sexual health** is right: less stigma, and care stays possible. **As a personality disorder that begins in youth** and **as a psychotic disorder with one fixed belief** are both wrong. **In the mental disorders chapter, beside anxiety** was the old place.
 
 Q: A paraphilia becomes a disorder when it:
-- Is unusual
+- Is unusual, and most people in the same culture would not share it
 - *Causes distress or impairment, or involves harm or risk to others
-- Is disclosed to a doctor
-- Starts in adolescence
-> **Causes distress or impairment, or involves harm or risk to others** is right. **Is unusual** is not enough. **Is disclosed to a doctor** changes nothing. **Starts in adolescence** is common and proves nothing.
+- Is disclosed to a doctor or to a partner for the very first time
+- Starts in adolescence and goes on into adult life without a change
+> **Causes distress or impairment, or involves harm or risk to others** is right. **Is unusual, and most people in the same culture would not share it** is not enough. **Is disclosed to a doctor or to a partner for the very first time** changes nothing. **Starts in adolescence and goes on into adult life without a change** is common and proves nothing.
 
 Q: Repeated stealing of unneeded items with tension before and relief after is:
 - Antisocial personality disorder
@@ -866,10 +866,10 @@ Q: Repeated stealing of unneeded items with tension before and relief after is:
 > **Kleptomania** is right. **Antisocial personality disorder** breaks rules for gain and without shame. **Malingering** is faking illness. **Conduct disorder** is a wide pattern in young people, with aggression and lying too.
 
 Q: Clozapine-induced bedwetting is best managed by:
-- Stopping clozapine at once
+- Stopping clozapine at once and starting another antipsychotic the same week, because bedwetting shows that the dose is toxic
 - *Asking openly, checking for infection or diabetes, adjusting timing and fluids, and considering desmopressin with sodium monitoring
-- Ignoring it
-- Adding a benzodiazepine
-> **Asking openly, checking for infection or diabetes, adjusting timing and fluids, and considering desmopressin with sodium monitoring** is right, and the doctor decides. **Stopping clozapine at once** can bring the psychosis back. **Ignoring it** leads to tablets stopped in secret. **Adding a benzodiazepine** makes waking up to go to the toilet even harder.
+- Ignoring it unless the patient or the family complains, because it is harmless, very rare and always passes in a few weeks
+- Adding a benzodiazepine at night, so that deeper sleep relaxes the bladder, and telling the patient to drink nothing after noon
+> **Asking openly, checking for infection or diabetes, adjusting timing and fluids, and considering desmopressin with sodium monitoring** is right, and the doctor decides. **Stopping clozapine at once and starting another antipsychotic the same week, because bedwetting shows that the dose is toxic** can bring the psychosis back. **Ignoring it unless the patient or the family complains, because it is harmless, very rare and always passes in a few weeks** is wrong: it is a common side effect, it may not pass by itself, and shame leads to tablets stopped in secret. **Adding a benzodiazepine at night, so that deeper sleep relaxes the bladder, and telling the patient to drink nothing after noon** is unsafe: with clozapine it can cause collapse and slow breathing, and it makes waking for the toilet harder.
 :::
 `;

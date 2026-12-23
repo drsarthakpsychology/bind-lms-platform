@@ -131,11 +131,11 @@ Under the Mental Healthcare Act, 2017, intellectual disability alone is not a "m
 
 :::mcq
 Q: A 9-year-old has an IQ of 66 on testing, but he is in a regular class with mild extra help, has friends, dresses himself and helps in his father's shop. The best view is:
-- He has mild intellectual disability because his IQ is below 70
+- He has mild intellectual disability because his IQ is below 70, and the test score decides the diagnosis
 - *The diagnosis needs clear adaptive deficits; his adaptive functioning looks adequate, so it may not apply
-- He has moderate intellectual disability
-- He has a specific learning disorder
-> His daily life works: he has friends, dresses himself and helps in the shop. Without clear adaptive deficits the diagnosis may not apply. "Mild intellectual disability because his IQ is below 70" uses the score alone. "Moderate intellectual disability" would mean much more need for support. "A specific learning disorder" would need one school skill that is stuck, and none is described.
+- He has moderate intellectual disability, because he still needs extra help with his lessons every day
+- He has a specific learning disorder, because he manages well at home but gets extra help in class
+> His daily life works: he has friends, dresses himself and helps in the shop. Without clear adaptive deficits the diagnosis may not apply. "Mild intellectual disability because his IQ is below 70" uses the score alone. "Moderate intellectual disability", because he needs extra help every day, is wrong: it would mean far more need. "A specific learning disorder" would need one school skill that is stuck, while extra help in class alone does not show it.
 
 Q: The commonest inherited cause of intellectual disability is:
 - Down syndrome
@@ -282,9 +282,9 @@ Several medicines were tested for the core features. In large trials, citalopram
 Q: A 7-year-old has difficulty with conversation, misses social cues and takes jokes literally, but has no repetitive behaviours, rigid routines, intense interests or sensory differences. Which diagnosis fits best?
 - Autism spectrum disorder, level 1
 - *Social (pragmatic) communication disorder
-- ADHD
-- Selective mutism
-> Social talk is weak but there are no repetitive behaviours, routines, intense interests or sensory differences, so this is social (pragmatic) communication disorder. Autism spectrum disorder, level 1, needs at least two of the four repetitive patterns. ADHD would show as poor attention or restlessness. Selective mutism would mean silence in some places and free speech at home.
+- ADHD, mainly the impulsive presentation
+- Selective mutism with social anxiety
+> Social talk is weak but there are no repetitive behaviours, routines, intense interests or sensory differences, so this is social (pragmatic) communication disorder. Autism spectrum disorder, level 1, needs at least two of the four repetitive patterns. ADHD, in the impulsive form or another, would show as poor attention or restlessness. Selective mutism with anxiety would mean silence in some places and free speech at home.
 
 Q: Which medicine has good evidence for severe irritability and aggression in autistic children?
 - Fluoxetine
@@ -416,18 +416,18 @@ Years later the groups looked alike. By then their treatments had become similar
 
 :::mcq
 Q: A 16-year-old with no attention problems before 14 now cannot concentrate, sleeps poorly and has lost interest in friends. The best first step is:
-- Start a stimulant
+- Start a stimulant, and see whether his concentration improves within two weeks
 - *Assess for depression and other causes, since ADHD needs childhood onset
-- Order an MRI
-- Diagnose adult-type ADHD
-> The trouble began at 14, with poor sleep and lost interest, so depression and other causes come first. Starting a stimulant would leave depression untreated and could worsen sleep. Ordering an MRI is not the first step without signs of a brain illness. "Adult-type ADHD" is wrong, because ADHD needs several symptoms before age 12.
+- Order an MRI to look for a brain illness before asking about his mood
+- Diagnose adult-type ADHD, since it can begin at any age in some people
+> The trouble began at 14, with poor sleep and lost interest, so depression and other causes come first. Starting a stimulant would leave depression untreated, even if concentration improves within weeks, and could worsen sleep. Ordering an MRI is not the first step without signs of a brain illness. To diagnose adult-type ADHD is wrong, because it cannot begin at any age: ADHD needs several symptoms before age 12.
 
 Q: A 9-year-old with snoring, mouth-breathing and daytime sleepiness is referred for 'ADHD'. The first thing to consider is:
-- Starting atomoxetine
+- Starting atomoxetine, which does not disturb sleep as a stimulant can do
 - *Sleep-disordered breathing, for example from enlarged tonsils and adenoids
-- Autism
-- Conduct disorder
-> Snoring, mouth breathing and daytime sleepiness point to disturbed breathing in sleep, often from large tonsils and adenoids. Starting atomoxetine would treat a label and miss the cause. Autism does not explain snoring. Conduct disorder is about harming others and breaking serious rules.
+- Autism, since many autistic children sleep badly and breathe by the mouth
+- Conduct disorder, since tired children often break rules and hurt others
+> Snoring, mouth breathing and daytime sleepiness point to disturbed breathing in sleep, often from large tonsils and adenoids. Starting atomoxetine, even if it does not disturb sleep, would treat a label and miss the cause. Autism can disturb sleep, but it does not make a child snore or breathe by the mouth. Conduct disorder is about harming others and breaking serious rules.
 :::
 
 ## 2.4 Learning disorders, tics and communication [core][beginner]
@@ -553,11 +553,11 @@ Now tell the four apart.
 
 :::mcq
 Q: A teacher punishes a 10-year-old for 'deliberately' clearing his throat in class, because he can stop for a few minutes when told. The best advice is:
-- The teacher is right; if he can stop, it is voluntary
+- The teacher is right; if he can stop for a few minutes, it is voluntary and he should do it
 - *Tics can be held back briefly but build up; explain tics to the school and avoid punishment
-- He needs an antipsychotic at once
-- He should be moved to a special school
-> Tics can be held back for a short time, but the urge builds up, so explain this to the school and stop the punishment. "If he can stop, it is voluntary" is the common mistake. "An antipsychotic at once" is too much for a tic that may need only explanation. "A special school" is wrong, because his learning is not the problem.
+- He needs an antipsychotic at once, before the habit becomes fixed and grows worse
+- He should be moved to a special school, where the noise will not disturb the other children
+> Tics can be held back for a short time, but the urge builds up, so explain this to the school and stop the punishment. "If he can stop for a few minutes, it is voluntary" is the common mistake, and the teacher is not right. "An antipsychotic at once", before it becomes fixed, is too much for a tic that may need only explanation. "A special school" is wrong, because his learning is not the problem.
 
 Q: A child of average intelligence has very poor handwriting, cannot tie laces or catch a ball, and is often called clumsy. The most likely diagnosis is:
 - Tourette's disorder
@@ -685,18 +685,18 @@ Up to age 25, antidepressants can raise suicidal thoughts early in treatment. In
 
 :::mcq
 Q: A 6-year-old who moved from Kerala to Delhi only recently does not speak at school but chatters in Malayalam at home. The best first view is:
-- Selective mutism; start fluoxetine
+- Selective mutism; start fluoxetine now, since early treatment works best and she already speaks well at home
 - *She is still learning the school's language and has only just arrived; selective mutism should not be diagnosed yet
-- Autism spectrum disorder
-- Oppositional defiant disorder
-> She has just arrived and is still learning the school's language, so it is too early for selective mutism. "Selective mutism; start fluoxetine" gives a label and a medicine to ordinary adjustment. Autism spectrum disorder does not fit a child who chatters freely at home. Oppositional defiant disorder is about anger and defiance, not silence in a new place.
+- Autism spectrum disorder; a child who does not speak in class has a problem in social communication at any age
+- Oppositional defiant disorder; she speaks when she wants to, so her silence at school is a way of saying no
+> She has just arrived and is still learning the school's language, so it is too early for selective mutism. "Selective mutism; start fluoxetine now, since early treatment works best and she already speaks well at home" gives a label and a medicine to ordinary adjustment. Autism spectrum disorder is not shown by silence in class, and does not fit a child who chatters freely at home. Oppositional defiant disorder is not a way of saying no by silence: it is about anger and defiance, not silence in a new place.
 
 Q: In the CAMS trial for childhood anxiety, which treatment gave the best response?
-- Sertraline alone
-- CBT alone
+- Sertraline given without CBT
+- CBT given without sertraline
 - *CBT combined with sertraline
-- Placebo
-> CBT combined with sertraline had the highest response. Sertraline alone helped, but fewer children. CBT alone also helped, but fewer than the two together. Placebo did least well.
+- A placebo tablet
+> CBT combined with sertraline had the highest response. Sertraline without CBT helped, but fewer children. CBT without sertraline also helped, but fewer than the two together. The placebo tablet did least well.
 
 Q: Farhan, 14, is irritable and has stopped cricket. Alone with you he says, "It would be easier if I wasn't here." It is your last case of the day. What comes first?
 - Fix an early visit for next week and tell him to call if he feels worse
@@ -827,11 +827,11 @@ A child who breaks the law comes under the **Juvenile Justice Act, 2015**. For v
 
 :::mcq
 Q: An 8-year-old has temper outbursts several times a week and is irritable almost every day in between, at home and at school, for over a year. He has never had periods of elevated mood or reduced need for sleep. The best diagnosis is:
-- Bipolar I disorder
+- Bipolar I disorder of early onset
 - *Disruptive mood dysregulation disorder
-- Conduct disorder
-- Normal tantrums
-> Outbursts several times a week with irritability on most days in between, for over a year in two settings, fit DMDD. Bipolar I disorder needs episodes of high mood, and he has had none. Conduct disorder needs harm to others or serious rule-breaking. Normal tantrums at eight would not be this frequent, nor fill the days between.
+- Childhood-onset conduct disorder
+- Normal tantrums in a strong-willed boy
+> Outbursts several times a week with irritability on most days in between, for over a year in two settings, fit DMDD. Bipolar I disorder of early onset needs episodes of high mood, and he has had none. Childhood-onset conduct disorder needs harm to others or serious rule-breaking. Normal tantrums, even in a strong-willed boy of eight, would not be this frequent, nor fill the days between.
 
 Q: Which is the best-evidenced first treatment for a 5-year-old with oppositional defiant disorder?
 - Risperidone
@@ -942,18 +942,18 @@ Two harder points need your senior's advice. Sex between two willing teenagers u
 
 :::mcq
 Q: A 4-year-old girl adopted from an institution at 3 hugs strangers, sits on visitors' laps and wanders off with unfamiliar adults in the market without looking back. The most likely diagnosis is:
-- Reactive attachment disorder
+- Reactive attachment disorder of childhood
 - *Disinhibited social engagement disorder
-- Autism spectrum disorder
-- ADHD
-> She was in an institution and now hugs strangers and walks off with them, which is disinhibited social engagement disorder. Reactive attachment disorder would make her withdrawn and not seeking comfort. Autism spectrum disorder would show repetitive patterns and little social approach. ADHD can make a child impulsive, but it does not explain going off with strangers after early neglect.
+- Autism spectrum disorder, level 1
+- ADHD, mainly the impulsive form
+> She was in an institution and now hugs strangers and walks off with them, which is disinhibited social engagement disorder. Reactive attachment disorder would make her withdrawn and not seeking comfort. Autism spectrum disorder would show repetitive patterns and little social approach. ADHD, mainly in the impulsive form, can make a child act fast, but it does not explain going off with strangers after early neglect.
 
 Q: A 9-year-old tells a counselling student that a neighbour touched him inappropriately. The student should first:
-- Ask the boy for every detail to be sure it is true
-- Promise not to tell his parents
+- Ask the boy for every detail to be sure it is true, and write a report only if it all fits
+- Promise not to tell his parents or anyone else, so that he feels safe enough to go on
 - *Listen, reassure him, record his words, and inform the supervisor so that a report is made
-- Wait for physical evidence
-> Listen, reassure, record his words and inform the supervisor, so that a report is made the same day. Asking for every detail distresses him and can harm the case, and proof is not your task. Promising not to tell his parents is a promise you may not be able to keep. Waiting for physical evidence leaves him in danger, and often there is none.
+- Wait for physical evidence or for a second child's story before you act
+> Listen, reassure, record his words and inform the supervisor, so that a report is made the same day. Asking for every detail distresses him and can harm the case, and proof is not your task. Promising not to tell his parents or anyone else is a promise you cannot keep. Waiting for physical evidence or a second story leaves him in danger, and often there is none.
 
 Q: You fear that a boy of 8 is being sexually abused at his hostel, but he denies it and you have no proof. Your friend says, "Wait until you are sure." What is right?
 - Wait and see him every week, because a report without proof is illegal
@@ -1051,18 +1051,18 @@ His father says, "He's lazy." Find the fact in the story that can change the fat
 
 :::mcq
 Q: A 7-year-old girl who had been dry for a year starts wetting again after her parents separate. This is best described as:
-- Primary nocturnal enuresis
+- Primary nocturnal enuresis, so start an alarm and leave the family matters for later
 - *Secondary enuresis, so look for a trigger such as stress, infection or constipation
-- Normal for her age
-- Encopresis
-> She was dry for a year and began again, so this is secondary enuresis, and you look for a trigger such as stress, infection or constipation. Primary nocturnal enuresis means never having been reliably dry. "Normal for her age" is wrong at seven, above all after a dry year. Encopresis is soiling with stool, not wetting.
+- Normal for her age, so no questions or tests are needed until she is about ten years
+- Encopresis, so look for constipation, hard stools and a fear of the school toilet
+> She was dry for a year and began again, so this is secondary enuresis, and you look for a trigger such as stress, infection or constipation. Primary nocturnal enuresis, where an alarm is a good start, means never having been reliably dry. "Normal for her age, so no questions or tests are needed until she is about ten years" is wrong at seven, above all after a dry year. Encopresis, with constipation and hard stools behind it, is soiling with stool, not wetting.
 
 Q: A mother says her 6-year-old 'soils on purpose' and leaks soft stool several times a day, though he passes large hard stools once a week. The most likely explanation is:
-- Deliberate defiance
+- Deliberate defiance to get attention
 - *Constipation with overflow incontinence
-- Inflammatory bowel disease
-- Normal development
-> Large hard stools once a week, with soft leaks in between, are constipation with overflow. Deliberate defiance is what parents often think, but he cannot feel or control the leak. Inflammatory bowel disease would bring blood, pain, fever or weight loss. Normal development does not include daily soiling at six.
+- Inflammatory bowel disease, early stage
+- Normal development for a boy of six
+> Large hard stools once a week, with soft leaks in between, are constipation with overflow. Deliberate defiance to get attention is what parents often think, but he cannot feel or control the leak. Inflammatory bowel disease, even at an early stage, would bring blood, pain, fever or weight loss. Normal development for a boy of six does not include daily soiling at six.
 :::
 
 ## 2.9 Level check · Beginner [core][beginner]
@@ -1070,11 +1070,11 @@ Twelve or more right out of fifteen opens the Advanced level.
 
 :::mcq
 Q: Severity of intellectual disability in DSM-5-TR is judged mainly by:
-- The IQ score alone
-- The cause
+- The IQ score alone, taken as the mean of two separate tests
+- The cause, when a gene or an illness before birth is found
 - *Adaptive functioning: how much support is needed in daily life
-- Head size
-> Severity follows adaptive functioning, that is, how much support is needed each day. The IQ score alone misses how the person lives. The cause matters for health and for the family, but does not set the level. Head size is one finding in the examination.
+- Head size at birth, compared with the average baby
+> Severity follows adaptive functioning, that is, how much support is needed each day. The IQ score alone, even the mean of two tests, misses how the person lives. The cause, a gene or an illness before birth, matters for health and for the family, but does not set the level. Head size at birth compared with the average baby is one finding in the examination.
 
 Q: A 3-year-old is behind in language, motor and social development. IQ cannot be tested reliably. The diagnosis is:
 - Mild intellectual disability
@@ -1084,94 +1084,94 @@ Q: A 3-year-old is behind in language, motor and social development. IQ cannot b
 > Under five, a delay in two or more areas that cannot yet be tested is global developmental delay. Mild intellectual disability needs a reliable test, which comes later. Autism would need social communication signs and repetitive patterns. Specific learning disorder is diagnosed only in the school years.
 
 Q: A young man with moderate intellectual disability suddenly starts self-injuring. The first step is:
-- Start an antipsychotic
+- Start an antipsychotic at a low dose and watch the result
 - *Search for pain, illness, environmental change or abuse
-- Increase supervision only
-- Accept it as part of his disability
-> A sudden change is a message, so search first for pain, illness, a change around him, or abuse. Starting an antipsychotic can hide the cause. "Increase supervision only" keeps him watched but not helped. "Accept it as part of his disability" is diagnostic overshadowing.
+- Increase supervision only, so he cannot harm himself
+- Accept it as part of his disability and protect his skin
+> A sudden change is a message, so search first for pain, illness, a change around him, or abuse. Starting an antipsychotic, even at a low dose, can hide the cause. "Increase supervision only, so he cannot harm himself" keeps him watched but not helped. "Accept it as part of his disability and protect his skin" is diagnostic overshadowing.
 
 Q: Autism requires:
-- Intellectual disability
+- Intellectual disability together with a delay in at least one area of early development
 - *All three social communication deficits and at least two restricted or repetitive patterns
-- Loss of skills
-- No speech
-> The rule is three of three social deficits and at least two of four repetitive patterns. Intellectual disability is present in only about a third. Loss of skills happens in some children and is not required. "No speech" is wrong, because many autistic people speak well.
+- Loss of skills in the second year, after a time in which development was quite typical
+- No speech, or only single words, by the age of four, with poor eye contact at home
+> The rule is three of three social deficits and at least two of four repetitive patterns. Intellectual disability with early delay is present in only about a third. Loss of skills in the second year happens in some children and is not required. "No speech, or only single words, by the age of four, with poor eye contact at home" is wrong, because many autistic people speak well.
 
 Q: Which is true of early intervention in autism?
-- Picture-based communication stops speech developing
+- Picture-based communication stops speech developing, so it is used last
 - *Parent-mediated programmes that build shared attention have good evidence
-- Stem-cell treatment is approved in India
-- Medicines treat the core features
-> Programmes that coach parents to build shared attention have good evidence. "Picture-based communication stops speech" is a myth, since pictures support speech. Stem-cell treatment is not approved in India for autism. Medicines may help problems that come with autism, but not the core features.
+- Stem-cell treatment is approved in India for children under the age of six
+- Medicines treat the core features if they are started before the age of three
+> Programmes that coach parents to build shared attention have good evidence. "Picture-based communication stops speech developing, so it is used last" is a myth, since pictures support speech. Stem-cell treatment is not approved in India for autism at any age. Medicines may help problems that come with autism, but they do not treat the core features, at the age of three or later.
 
 Q: ADHD symptoms must have begun:
-- Before 5 years
+- Before 5 years, and always in the first year of school
 - *In childhood, with several present before 12 years
-- At any age
-- Only in adolescence
-> Several symptoms must be present before 12 years. "Before 5 years" is too strict. "At any age" is wrong, because ADHD belongs to development. "Only in adolescence" points to another cause, such as depression.
+- At any age, as long as they last for at least a year
+- Only in adolescence, when school work becomes harder
+> Several symptoms must be present before 12 years. "Before 5 years, and always in the first year of school" is too strict. "At any age, as long as they last for at least a year" is wrong, because ADHD belongs to development. "Only in adolescence, when school work becomes harder" points to another cause, such as depression.
 
 Q: A 15-year-old with new poor concentration, sleeplessness and loss of interest most likely has:
-- ADHD
+- ADHD that was missed until now
 - *Depression, until shown otherwise
-- Autism
-- A learning disorder
-> New poor concentration with sleeplessness and lost interest is depression until shown otherwise. ADHD would have shown in childhood. Autism begins in early childhood too. A learning disorder would show in one school skill from the early classes.
+- Autism with a late onset
+- A specific learning disorder
+> New poor concentration with sleeplessness and lost interest is depression until shown otherwise. ADHD that was missed until now would have shown in childhood. Autism of late onset does not exist, since autism begins in early childhood. A specific learning disorder would show in one school skill from the early classes.
 
 Q: Which feature is part of Tourette's disorder?
-- Tics present for only a few months
+- Tics present for only a few months in all
 - *Several motor tics and at least one vocal tic
-- Tics that never change
+- One kind of tic that never changes
 - Tics that cannot be held back at all
-> Several motor tics and at least one vocal tic are needed. "Only a few months" would be a provisional tic disorder. "Tics that never change" is wrong, as they come and go. "Cannot be held back at all" is wrong, because many people can hold them for a while.
+> Several motor tics and at least one vocal tic are needed. "Only a few months in all" would be a provisional tic disorder. "One kind of tic that never changes" is wrong, as they come and go. "Cannot be held back at all" is wrong, because many people can hold them for a while.
 
 Q: Which treatment is first-line psychological therapy for impairing tics?
-- Psychoanalysis
+- Psychoanalysis of the urge
 - *Habit reversal within CBIT
-- Hypnosis
-- Play therapy
-> Habit reversal within CBIT teaches the child to notice the urge and make another movement. Psychoanalysis has no good evidence for tics. Hypnosis is not a first choice. Play therapy may comfort a child but does not treat tics.
+- Hypnosis for deep relaxation
+- Play therapy with a parent
+> Habit reversal within CBIT teaches the child to notice the urge and make another movement. Psychoanalysis of the urge has no good evidence for tics. Hypnosis for relaxation is not a first choice. Play therapy with a parent may comfort a child but does not treat tics.
 
 Q: Depression in a 10-year-old most often shows as:
-- Elevated mood
+- Elevated mood, with big plans and many new friends in class
 - *Irritability, body complaints and falling school performance
-- Hallucinations
-- Increased energy
-> Irritability, body complaints and falling marks are common ways for depression to show in a child. Elevated mood would suggest mania. Hallucinations are uncommon and need their own assessment. Increased energy is the opposite of what is expected.
+- Hallucinations, most often a voice that comments all day long
+- Increased energy, less sleep and much better marks at school
+> Irritability, body complaints and falling marks are common ways for depression to show in a child. Elevated mood, with big plans, would suggest mania. Hallucinations, such as a voice that comments, are uncommon and need their own assessment. Increased energy with less sleep is the opposite of what is expected.
 
 Q: School refusal differs from truancy because the child:
-- Hides the absence
+- Hides the absence from the parents and from school
 - *Is anxious and wants to be at home with the parent
-- Spends time with antisocial peers
-- Has conduct disorder
-> The child who refuses school is anxious and wants to be at home, and the parents know. Hiding the absence is truancy. Spending time with antisocial peers also fits truancy. Conduct disorder may go with truancy, not with fear of leaving home.
+- Spends time with antisocial peers during the day
+- Has conduct disorder and breaks many other rules
+> The child who refuses school is anxious and wants to be at home, and the parents know. Hiding the absence from the parents is truancy. Spending time with antisocial peers also fits truancy. Conduct disorder, with many broken rules, may go with truancy, not with fear of leaving home.
 
 Q: The best-evidenced first-line treatment for a 6-year-old with ODD is:
-- Medicine
+- A medicine for aggression
 - *Parent management training
-- Boarding school
-- Physical punishment
-> Parent management training breaks the coercive cycle. Medicine is only for severe aggression after that. Boarding school does not change the pattern at home. Physical punishment makes aggression worse and is harmful.
+- Boarding school for a year
+- Strict physical punishment
+> Parent management training breaks the coercive cycle. A medicine for aggression is only for severe aggression after that. Boarding school for a year does not change the pattern at home. Strict physical punishment makes aggression worse and is harmful.
 
 Q: Childhood-onset conduct disorder, compared with adolescent-onset, has:
-- A better outcome
+- A better outcome, since the family has more time to put things right
 - *A worse outcome and higher risk of antisocial personality disorder
-- No difference
-- Only theft, no aggression
-> Starting before ten means a worse outcome and a higher risk of antisocial personality disorder. "A better outcome" fits the adolescent-onset form. "No difference" is wrong, as age of onset is one of the best guides to outcome. "Only theft, no aggression" is wrong, because early onset brings more aggression.
+- No difference in outcome, since only the number of symptoms matters
+- Only theft and lies, no aggression, and an early end in most cases
+> Starting before ten means a worse outcome and a higher risk of antisocial personality disorder. "A better outcome, since the family has more time to put things right" fits the adolescent-onset form. "No difference in outcome, since only the number of symptoms matters" is wrong, as age of onset is one of the best guides to outcome. "Only theft and lies, no aggression, and an early end in most cases" is wrong, because early onset brings more aggression.
 
 Q: A child who is withdrawn, rarely seeks comfort, and grew up in severe neglect most likely has:
-- DSED
+- DSED after early neglect
 - *Reactive attachment disorder
-- Normal shyness
+- Normal shyness of a small child
 - Social anxiety disorder
-> Withdrawn, seeking no comfort, after severe neglect: this is reactive attachment disorder. DSED would make the child overfriendly with strangers. Normal shyness goes with seeking comfort from a carer. Social anxiety disorder is fear of being judged, not absence of comfort seeking.
+> Withdrawn, seeking no comfort, after severe neglect: this is reactive attachment disorder. DSED, which also follows neglect, would make the child overfriendly with strangers. Normal shyness of a small child goes with seeking comfort from a carer. Social anxiety disorder is fear of being judged, not absence of comfort seeking.
 
 Q: The enuresis alarm, compared with desmopressin:
-- Works faster
+- Works faster but needs a visit every week
 - *Gives more lasting dryness with fewer relapses
-- Is more dangerous
-- Is only for daytime wetting
-> The alarm gives more lasting dryness, with fewer relapses. "Works faster" is true of desmopressin, not of the alarm. "Is more dangerous" is wrong, since the alarm is safe, while desmopressin can lower blood sodium. "Only for daytime wetting" is wrong, because it is made for the night.
+- Is more dangerous because of low blood sodium
+- Is only for daytime wetting in older children
+> The alarm gives more lasting dryness, with fewer relapses. "Works faster but needs a visit every week" is wrong, because the alarm takes weeks to work, and it is desmopressin that works fast. "Is more dangerous because of low blood sodium" is wrong, since the alarm is safe, while desmopressin can lower blood sodium. "Only for daytime wetting" is wrong, because it is made for the night.
 :::
 `;

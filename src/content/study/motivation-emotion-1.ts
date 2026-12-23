@@ -90,17 +90,17 @@ The idea of balance is still used for hunger, thirst and body heat. A newer form
 
 :::mcq
 Q: A student explains a classmate's habit of helping others by saying, "He has a helping instinct, which we know because he helps." The main weakness of this explanation is that it is:
-- Too biological
+- Too biological: an inborn cause can never be a real explanation of behaviour
 - *Circular: the behaviour is used to prove the cause that is meant to explain it
-- Untestable because instincts are unconscious
-- Based on drive reduction
+- Untestable because instincts are unconscious and no one can report them
+- Based on drive reduction: it says that he helps in order to lower a bodily need
 > "Too biological" misses the problem, because an inborn cause can still be a real explanation. The explanation is circular: helping is the only proof of the instinct that is meant to explain helping. "Untestable because instincts are unconscious" is not the claim, as nothing was said about awareness. "Based on drive reduction" is wrong, because no need or tension was mentioned.
 
 Q: According to Hull, a secondary (acquired) drive is best illustrated by:
-- Thirst after exercise
-- Pain avoidance
+- Thirst after hard exercise, because the body has lost water and salt
+- Pain avoidance, because pulling away from harm protects the body
 - *The drive for money, learned because money reduces many primary drives
-- Shivering in the cold
+- Shivering in the cold, because it keeps the body temperature steady
 > Thirst after exercise is a primary drive, because it comes from the body. Pain avoidance is primary too, as nobody has to learn it. The drive for money is learned, because money has helped to lower many primary drives. Shivering in the cold is an automatic response that keeps the body warm.
 :::
 
@@ -208,16 +208,16 @@ There is a cultural question too. Self-actualisation at the top fits a society t
 :::mcq
 Q: Which statement about Maslow's hierarchy is most accurate?
 - A lower need must be completely satisfied before a higher need emerges
-- Esteem needs are growth needs
-- Self-actualisation is a deficiency need
+- Esteem needs are growth needs, which never become weaker when they are met
+- Self-actualisation is a deficiency need, which fades once it has been met
 - *Maslow described the order as a general tendency that individuals can reverse
 > "Must be completely satisfied" is the common myth, because Maslow said a need can be partly met. Esteem needs are deficiency needs, not growth needs. Self-actualisation is a growth need, not a deficiency need. Maslow described the order as a general tendency that individuals can reverse.
 
 Q: A worker who is repeatedly denied promotion starts demanding much higher pay. Which concept explains this best?
 - *Frustration-regression in ERG theory
-- Opponent process
-- Drive reduction
-- Optimal arousal
+- Opponent process in Solomon's theory
+- Drive reduction in Hull's theory
+- Optimal arousal in Berlyne's theory
 > Frustration-regression fits: his need to grow is blocked, so he goes back to a lower need, pay. Opponent process is about an after-feeling that grows with repetition. Drive reduction is about bodily needs such as thirst. Optimal arousal is about the right level of excitement, which is not the issue here.
 :::
 
@@ -324,9 +324,9 @@ James's main idea has returned in a new form. The **somatic marker hypothesis** 
 
 :::mcq
 Q: Which statement would Cannon and Bard accept?
-- We feel afraid because we tremble
-- Emotion is the label we give to unexplained arousal
-- Each emotion has a unique visceral pattern
+- We feel afraid because we tremble, not the other way round
+- Emotion is the label we give to arousal we cannot explain
+- Each emotion has its own unique pattern in the inner organs
 - *Feeling and bodily arousal are triggered at the same time by the brain
 > "Afraid because we tremble" is James-Lange, where the body comes first. Emotion as a label for unexplained arousal is the later two-factor theory. A unique visceral pattern for each emotion is what James-Lange needs and what Cannon denied. Feeling and bodily arousal starting at the same time is the Cannon-Bard view.
 
@@ -443,17 +443,17 @@ Researchers who need more than a checklist use a long interview, the **Life Even
 
 :::mcq
 Q: Selye's original observation was that rats exposed to different harmful agents showed:
-- Different responses to each agent
+- Different responses to each agent, depending on which organ the agent had harmed first
 - *The same triad: enlarged adrenals, shrunken thymus and lymph glands, and stomach ulcers
-- Only behavioural changes
-- Improved immunity
+- Only behavioural changes: less movement, less feeding and more fighting, with healthy organs
+- Improved immunity: a larger thymus and lymph glands that protected them from later illness
 > "Different responses to each agent" is what Selye expected and did not find. The same triad appeared each time: bigger adrenals, a smaller thymus and lymph glands, and stomach ulcers. "Only behavioural changes" is wrong, because the damage was in the organs. "Improved immunity" is wrong, as the glands of the immune system shrank.
 
 Q: Which is a major criticism of the Social Readjustment Rating Scale?
-- It contains too few events
-- It was developed only in India
+- It contains too few events, and leaves out marriage, divorce and the death of a partner
+- It was developed only in India, and has never been tested with people in other countries
 - *It treats positive and negative changes as equally stressful and ignores the person's appraisal
-- It measures daily hassles instead of life events
+- It measures daily hassles instead of life events, such as traffic jams and lost keys
 > "Too few events" is not the main problem, since it has 43. It was not developed only in India; the PSLES is the Indian scale. The major criticism is that it treats good and bad changes alike and ignores what they mean to the person. It does not measure daily hassles, which have their own scale.
 :::
 
@@ -462,9 +462,9 @@ Score 80% or more to open the Beginner level.
 
 :::mcq
 Q: Motivation is said to explain three features of behaviour. Which set is correct?
-- Memory, attention and perception
+- Memory, attention and perception of the goal
 - Stimulus, response and reinforcement
-- Id, ego and superego
+- Id, ego and superego in balance
 - *Activation, direction and intensity or persistence
 > Memory, attention and perception are mental processes, not features of motivation. Stimulus, response and reinforcement are the words of learning theory. Id, ego and superego are Freud's parts of the mind. Activation, direction and intensity or persistence are the three features that motivation explains.
 
@@ -504,9 +504,9 @@ Q: In Maslow's hierarchy, the need directly above safety is:
 > Esteem comes after belonging. Self-actualisation is at the top. Love and belonging comes directly above safety. Physiological needs are below safety.
 
 Q: Maslow's growth needs are also called:
-- D-needs
-- Primary drives
-- Secondary drives
+- D-needs (lower needs)
+- Primary (inborn) drives
+- Secondary (learned) drives
 - *B-needs (being needs)
 > D-needs are the four lower needs, whose lack makes us tense. Primary drives belong to Hull and are inborn bodily drives. Secondary drives are Hull's learned drives. B-needs, or being needs, are Maslow's growth needs.
 
@@ -525,9 +525,9 @@ Q: According to Cannon-Bard theory, which structure sends signals to both cortex
 > The thalamus was given this double role by Cannon and Bard. The amygdala became important in later research on fear. The hippocampus is known mainly for memory. The cerebellum mainly helps with movement and balance.
 
 Q: Which of these is a MOOD rather than an emotion?
-- A jolt of fear when a car swerves
-- A flash of anger at an insult
-- Surprise at a sudden noise
+- A sudden jolt of fear when a car swerves
+- A flash of anger at a friend's insult
+- A moment of surprise at a loud noise
 - *Feeling irritable all day without a clear reason
 > A jolt of fear at a car is short and has a clear cause, so it is an emotion. A flash of anger at an insult is an emotion for the same reason. Surprise at a noise is an emotion too. Feeling irritable all day without a clear reason is long and has no object, so it is a mood.
 
@@ -547,15 +547,15 @@ Q: The correct order of Selye's General Adaptation Syndrome is:
 
 Q: The fight-or-flight response is driven mainly by:
 - *The sympathetic nervous system and adrenal medulla
-- The parasympathetic nervous system
-- The cerebellum
-- Growth hormone
+- The parasympathetic nervous system and vagus nerve
+- The cerebellum and the motor cortex
+- Growth hormone from the pituitary
 > The sympathetic nervous system and adrenal medulla release adrenaline and noradrenaline. The parasympathetic system calms the body down. The cerebellum helps with movement. Growth hormone is mainly about growth and repair.
 
 Q: The Hassles Scale was developed because:
-- Life events had no link with health at all
-- Selye asked for a measure of exhaustion
-- Maslow needed a measure of esteem
+- Major life events were found to have no link with health at all
+- Selye asked for a measure of the exhaustion stage of stress
+- Maslow needed a measure of how far esteem needs were met
 - *Daily irritations were found to predict health better than major life events
 > "No link at all" goes too far, because life events do predict illness a little. Selye's exhaustion stage was not the reason for the scale. Maslow's esteem has nothing to do with it. Daily irritations predicted health better than major life events, so a scale was needed to measure them.
 :::
@@ -696,16 +696,16 @@ Q: According to Atkinson, a person high in achievement motivation is most likely
 > At 0.05 success is worth a lot but is far too unlikely. At 0.5 chance and value are balanced, so their product is highest. At 0.95 success is almost sure, so it is worth little. "It makes no difference" is wrong, because people high in this motive prefer moderate difficulty.
 
 Q: Under Vroom's theory, an employee who believes hard work will raise performance and that performance will be rewarded, but who does not value the reward at all, will have motivation that is:
-- High
-- Moderate
+- Very high
+- Moderately high
 - *Close to zero
-- Unaffected
-> "High" ignores that he does not want the reward. "Moderate" would be right if the three terms were added. Close to zero is right, because they are multiplied and valence is zero. "Unaffected" is wrong, since each of the three terms counts.
+- Unaffected by this
+> "Very high" ignores that he does not want the reward. "Moderately high" would be right if the three terms were added. Close to zero is right, because they are multiplied and valence is zero. "Unaffected" is wrong, since each of the three terms counts.
 
 Q: In Lepper, Greene and Nisbett's study, which group drew least in later free play?
-- Children who got no reward
+- Children who got no reward at any time
 - Children who got an unexpected reward
-- All groups drew the same
+- No single group: all groups drew the same
 - *Children who expected and received a reward
 > Children who got no reward kept their interest. Children who got an unexpected reward kept it too, because they had not drawn for a prize. "All groups drew the same" was not the result. Children who expected and received a reward drew least, as the prize had become the reason.
 :::
@@ -789,10 +789,10 @@ Trained raters agree well when they score the stories. The same person's score c
 
 :::mcq
 Q: The Kakinada study is best known for showing that:
-- Achievement motivation is purely inherited
+- Achievement motivation is purely inherited and cannot be trained
 - *Achievement motivation training could increase entrepreneurial activity
-- Affiliation is the strongest motive in India
-- The TAT is invalid in India
+- Affiliation is the strongest motive among businessmen in India
+- The TAT is invalid in India because its pictures are Western
 > "Purely inherited" is the opposite, because training changed behaviour. The training led to more new businesses, more investment and more jobs. Affiliation was not studied as India's strongest motive. The study did not test whether the TAT is valid in India.
 
 Q: A manager uses influence to help her team succeed rather than to boost her own status. McClelland would call this:
@@ -906,10 +906,10 @@ Plans of the "if this, then that" kind did better: in 94 studies the effect was 
 
 :::mcq
 Q: A student with very high skill is given a very easy task. According to Csikszentmihalyi's model, she is most likely to feel:
-- Flow
-- Anxiety
+- Flow and deep focus
+- Anxiety or worry
 - *Boredom or relaxation
-- Apathy
+- Apathy or sadness
 > Flow needs a high challenge, and this task is very easy. Anxiety comes when the task is too hard for the skill. Boredom or relaxation is what high skill with low challenge brings. Apathy comes when both skill and challenge are low.
 
 Q: Which subscale of Zuckerman's scale is tapped by "I like to travel to unusual places and try unfamiliar food"?
@@ -1022,17 +1022,17 @@ Leptin was found in 1994. A few people are born without it, and leptin treats th
 
 :::mcq
 Q: A person with long-term heavy alcohol use says, "I don't even enjoy it any more, but I can't stop wanting it." This best fits:
-- Drive reduction
+- Drive reduction: the need is met, so drinking stops
 - *Incentive sensitisation: wanting grows while liking falls
-- Set-point theory
-- The Yerkes-Dodson law
+- Set-point theory: the body defends a fixed level
+- The Yerkes-Dodson law: arousal is far too high
 > Drive reduction would expect drinking to stop once the need is met. Incentive sensitisation fits, because the wanting has grown while the liking has fallen. Set-point theory is about body weight. The Yerkes-Dodson law is about arousal and performance.
 
 Q: Leptin is best described as:
-- A stomach hormone that increases hunger before meals
-- A brain area that starts eating
+- A stomach hormone that rises before meals and increases hunger
+- A brain area in the hypothalamus that makes an animal start eating
 - *A hormone from fat cells that signals long-term energy stores and reduces hunger
-- A thirst hormone
+- A thirst hormone that tells the kidneys to hold on to more water
 > The stomach hormone that raises hunger before meals is ghrelin. A brain area that starts eating describes the old idea of the lateral hypothalamus. Leptin comes from fat cells, reports long-term stores and lowers hunger. The hormone linked with body water is vasopressin.
 :::
 
@@ -1144,16 +1144,16 @@ A modern relative is the **theory of constructed emotion** of Lisa Feldman Barre
 :::mcq
 Q: In Schachter and Singer's experiment, participants who were correctly informed about the effects of the injection:
 - *Were less likely to take on the stooge's emotion
-- Showed the strongest emotional contagion
-- Felt no arousal at all
-- Became angry in every condition
+- Showed the strongest emotional contagion of all
+- Felt no arousal at all after the injection
+- Became angry in every condition of the study
 > Informed people were less likely to take on the stooge's emotion, because the injection explained their racing heart. The strongest contagion was in people who had no explanation. "No arousal at all" is wrong, since they got adrenaline too. They did not become angry in every condition; the mood depended on the stooge.
 
 Q: Zajonc's "preferences need no inferences" means that:
-- All emotion depends on conscious appraisal
+- All emotion depends on conscious appraisal of the event
 - *Affective reactions can occur without prior cognitive processing
-- Emotion needs both arousal and a label
-- Feelings follow bodily changes
+- Emotion needs both bodily arousal and a label for it
+- Feelings follow the bodily changes that we notice
 > "All emotion depends on conscious appraisal" is the view that Zajonc attacked. He meant that affective reactions can occur without earlier thinking. Arousal plus a label is the two-factor theory. Feelings that follow bodily changes are James-Lange theory.
 :::
 
@@ -1247,10 +1247,10 @@ Q: In Russell's circumplex model, "calm contentment" lies in which region?
 > Unpleasant and high arousal is where panic and rage lie. Pleasant and low arousal is right for calm contentment. Unpleasant and low arousal is where sadness and boredom lie. Pleasant and high arousal is where excitement lies.
 
 Q: Which statement about the facial feedback hypothesis best reflects current evidence?
-- It has been completely disproved
+- It has been completely disproved, since posed smiles have no effect at all
 - It shows that facial expressions are the only cause of emotion
 - *Expressions can slightly intensify feelings, but effects are small and method-dependent
-- It works only in Western cultures
+- It works only in Western cultures, where people smile more often
 > "Completely disproved" goes too far, because posed smiles do have a small effect. "The only cause of emotion" was never shown. Expressions can strengthen feelings slightly, and the result depends on the method. "Only in Western cultures" is wrong, as the study of smiles covered 19 countries.
 
 Q: In rasa theory, the aesthetic emotion savoured by the audience is called:
@@ -1351,17 +1351,17 @@ Type D also predicted less in later, bigger groups, once depression and the seve
 
 :::mcq
 Q: A student says, "My chances in the viva are poor and I can't do anything about it." In Lazarus's terms, this mainly reflects:
-- A positive primary appraisal
-- Reappraisal as a challenge
-- Problem-focused coping
+- A positive primary appraisal of the exam
+- Reappraisal of the exam as a challenge
+- Problem-focused coping with the exam
 - *A secondary appraisal of few coping resources
 > A positive primary appraisal would mean that the event looks good. Reappraisal as a challenge would sound hopeful. Problem-focused coping would be an action, such as practising with a friend. "I can't do anything about it" is a secondary appraisal: he counts his resources and finds few.
 
 Q: Antonovsky's three components of a sense of coherence are:
-- Commitment, control and challenge
+- Commitment, control and a sense of challenge
 - *Comprehensibility, manageability and meaningfulness
 - Autonomy, competence and relatedness
-- Alarm, resistance and exhaustion
+- Alarm, resistance and finally exhaustion
 > Commitment, control and challenge are Kobasa's three Cs of hardiness. Comprehensibility, manageability and meaningfulness are Antonovsky's three. Autonomy, competence and relatedness are the needs of self-determination theory. Alarm, resistance and exhaustion are Selye's stages.
 :::
 
@@ -1378,9 +1378,9 @@ Q: In self-determination theory, "I study because I'd feel ashamed if I failed" 
 
 Q: Which kind of reward is most likely to undermine intrinsic motivation?
 - *An expected, tangible reward given for doing an enjoyable task
-- Unexpected verbal praise
-- Informational feedback
-- No reward at all
+- Unexpected verbal praise after the task has been finished
+- Informational feedback that shows what was done well
+- No reward at all, before, during or after the task
 > An expected, tangible reward can turn "I enjoy it" into "I do it for the prize". Unexpected verbal praise tends to keep interest alive. Informational feedback tells people that they are able, which helps. No reward at all leaves interest as it was.
 
 Q: Weiner would predict the LEAST future motivation after a failure attributed to:
@@ -1427,36 +1427,36 @@ Q: Which is NOT one of Zuckerman's sensation-seeking subscales?
 
 Q: Csikszentmihalyi collected data on flow mainly with:
 - *The experience sampling method
-- Lesion studies
-- The TAT
-- Brain scans
+- Studies of brain lesions
+- Stories told to TAT pictures
+- Brain scans during sport
 > The experience sampling method caught people at random moments with a pager. Lesion studies look at brain damage. The TAT uses stories about pictures. Brain scans were not his main method.
 
 Q: In "wanting versus liking", dopamine is most closely tied to:
-- The pleasure of a sweet taste
-- Satiety after a meal
+- The pleasure of a sweet taste on the tongue
+- Satiety, the full feeling after a meal
 - *Incentive salience, the pull towards a reward
-- Pain relief
+- Pain relief after a stressful event
 > The pleasure of a sweet taste is liking, which depends on opioid hotspots. Satiety is the feeling of fullness. Incentive salience, the pull towards a reward, is the work of dopamine. Pain relief is linked mainly with opioids.
 
 Q: In the Capilano bridge study, men on the scary bridge:
-- Rated the interviewer as less attractive
-- Showed no difference from the control group
-- Refused to take part
+- Rated the interviewer as less attractive, because fear had spoiled their mood
+- Showed no difference from the men who had crossed a low, solid bridge
+- Refused to take part once they learned that the study was about fear
 - *Were more likely to call the interviewer later, suggesting misattributed arousal
 > They did not find the interviewer less attractive. They did differ from the men on the low bridge. They did not refuse to take part. They were more likely to call her, as if they had read their fear as attraction.
 
 Q: The Lazarus-Zajonc debate was about whether:
-- Emotions are inherited
+- Emotions are inherited or learned
 - *Emotion requires prior cognitive appraisal
-- Stress causes illness
+- Stress causes illness in healthy people
 - Facial expressions are universal
 > The debate was not about inheritance. It was about whether emotion needs an appraisal first. Whether stress causes illness is another question. Whether faces are universal was Ekman's question.
 
 Q: Ekman's research among the Fore of Papua New Guinea supported:
-- The two-factor theory
-- The overjustification effect
-- Type A behaviour
+- The two-factor theory of emotion, with arousal and a label
+- The overjustification effect of expected rewards
+- The link between Type A behaviour and heart disease
 - *The universality of some basic facial expressions
 > The two-factor theory was tested with adrenaline. The overjustification effect was tested with rewards. Type A behaviour was studied in heart patients. The Fore matched faces to stories much as Westerners did, which supports universal expressions.
 

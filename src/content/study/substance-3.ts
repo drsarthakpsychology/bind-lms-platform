@@ -102,11 +102,11 @@ It is the same pace as in [[stopping benzodiazepines safely -> stabilisers/2.4]]
 
 :::mcq
 Q: A man with past delirium tremens asks for alcohol withdrawal at home. The best advice is:
-- Home withdrawal with a week's supply of diazepam
+- Home withdrawal with a week's supply of diazepam that he looks after himself
 - *Inpatient withdrawal, because past DTs predict a high risk of recurrence
-- No medicine is needed
-- Stop drinking gradually without help
-> Past delirium tremens makes another very likely, so hospital is safest. A week's supply of diazepam at home gives a dangerous medicine without anyone watching. "No medicine is needed" ignores what happened before. To stop gradually without help leaves him alone with fits and delirium.
+- No medicine is needed, because he has been through it before and knows the signs
+- Stop drinking gradually without help, so that DTs do not have time to come
+> Past delirium tremens makes another very likely, so hospital is safest. Home withdrawal with a week's supply of diazepam that he looks after himself gives a dangerous medicine without anyone watching. "No medicine is needed, because he has been through it before and knows the signs" ignores what happened before: knowing the signs does not prevent them. To stop gradually without help leaves him alone if the DTs do come.
 
 Q: CIWA-Ar is not reliable when the patient:
 - Is anxious
@@ -234,11 +234,11 @@ Q: A man with alcohol dependence takes tramadol daily for chronic pain. Which re
 > Naltrexone blocks opioid receptors, so with daily tramadol it would bring on withdrawal and take away his pain relief. Acamprosate works elsewhere and can be used if his kidneys are well. Baclofen and topiramate do not block opioids, though baclofen with tramadol makes people sleepy.
 
 Q: The most effective treatment for opioid dependence in reducing death is:
-- Repeated detox
-- Naltrexone tablets
+- Repeated detox in a hospital ward each year
+- Naltrexone tablets that he takes on his own
 - *Maintenance with methadone or buprenorphine
-- Clonidine
-> Maintenance with methadone or buprenorphine about halves the risk of death. Repeated detox lowers tolerance and is often followed by relapse. Naltrexone tablets fail when people stop taking them. Clonidine only eases withdrawal for some days.
+- Clonidine with sleeping tablets for a month
+> Maintenance with methadone or buprenorphine about halves the risk of death. Repeated detox in a hospital ward lowers tolerance and is often followed by relapse. Naltrexone tablets that people take on their own fail when people stop taking them. Clonidine, with sleeping tablets or not, only eases withdrawal for some days.
 :::
 
 :::mcq
@@ -344,18 +344,18 @@ MI also has a home in [[the therapies topic -> therapies/2.3]], with other uses.
 
 :::mcq
 Q: A man says, 'I know my drinking upsets my wife, but it's the only way I can cope with work.' The best MI response is:
-- 'You need to stop for your wife's sake.'
+- 'You need to stop for your wife's sake, because she will not go on like this for ever.'
 - *'Drinking helps you cope with work, and you're also aware of how it affects your wife.'
-- 'That's an excuse.'
-- 'Have you tried yoga?'
-> This reflection holds both sides and lets him go on. "You need to stop for your wife's sake" pushes, and he will push back. "That's an excuse" is a blow. "Have you tried yoga?" jumps to a solution before he has decided anything.
+- 'That's an excuse. Many people have hard work and do not drink to get through the day.'
+- 'Have you tried yoga? It helps many people with stress, and it is good for your sleep as well.'
+> This reflection holds both sides and lets him go on. "You need to stop for your wife's sake, because she will not go on" pushes, and he will push back. "That's an excuse, many people have hard work and do not drink" is a blow. "Have you tried yoga? It helps with stress and is good for sleep" jumps to a solution before he has decided anything.
 
 Q: In Project MATCH, which treatment gave clearly better overall outcomes than the others?
-- CBT
+- CBT, given in twelve weekly sessions
 - Motivational enhancement therapy
-- Twelve-step facilitation
+- Twelve-step facilitation groups
 - *None; all three gave similar outcomes
-> None was clearly better: all three gave similar outcomes. CBT, motivational enhancement therapy and twelve-step facilitation each helped, although motivational therapy used only four sessions.
+> None was clearly better: all three gave similar outcomes. CBT with its twelve weekly sessions helped, but not more than the others. Motivational enhancement therapy helped as much with only four sessions. Twelve-step facilitation helped too.
 :::
 
 :::mcq
@@ -451,18 +451,18 @@ The national de-addiction helpline is **14446**. Tele-MANAS on **14416** answers
 
 :::mcq
 Q: A man with schizophrenia uses cannabis daily. The community team wants to stop his antipsychotic until he is abstinent. The best response is:
-- Agree
+- Agree, since the medicine cannot work while he is still using cannabis daily
 - *Continue treating his psychosis and offer integrated help for cannabis use
-- Refer him to a residential centre that refuses medicines
-- Discharge him
-> Treat the psychosis and offer help with cannabis at the same time. To agree means he becomes ill again while he waits. A centre that refuses medicines would stop the one thing that keeps him well. To discharge him ends all contact.
+- Refer him to a residential centre that refuses medicines for both problems
+- Discharge him now, and see him again when he has stopped by his own choice
+> Treat the psychosis and offer help with cannabis at the same time. To agree that the medicine cannot work is wrong, and he becomes ill again while he waits. A centre that refuses medicines would stop the one thing that keeps him well. To discharge him until he has stopped by his own choice ends all contact.
 
 Q: Under the NDPS Act, a person charged with consuming a small quantity who volunteers for treatment may receive:
-- An automatic prison sentence
+- An automatic prison sentence of six months
 - *Immunity from prosecution under Section 64A
-- A fine only
-- Compulsory admission for a year
-> Section 64A protects a person who volunteers for treatment. A prison sentence is not automatic. A fine only is not what this section says. Nor does it order compulsory admission for a year, because it rests on the person's own wish.
+- A fine only, with no need to take treatment
+- Compulsory admission for a year or longer
+> Section 64A protects a person who volunteers for treatment. A prison sentence of six months is not automatic. A fine only, with no need to take treatment, is not what this section says. Nor does it order compulsory admission for a year, because it rests on the person's own wish.
 :::
 
 :::mcq
@@ -536,18 +536,18 @@ Before you sort, ask of each claim: tested in people? Against what? How many? Fo
 
 :::mcq
 Q: Which statement about GLP-1 medicines and alcohol is accurate as of Nov 2026?
-- They are approved for alcohol use disorder in India
+- They are approved for alcohol use disorder in India, but only as a second choice after naltrexone
 - *Randomised trials show reduced heavy drinking in some groups, but they are not approved for addiction
-- They have been shown to have no effect
-- They replace all other treatments
-> Trials show less heavy drinking in some groups, but no approval for addiction. They are not approved for alcohol use disorder in India or anywhere else. "No effect" is wrong, since trials found one. They do not replace treatments that have been proven for years.
+- They have no effect on drinking in any group, although people do eat less while they take them
+- They replace all other treatments, because they act on hunger, craving and mood at the same time
+> Trials show less heavy drinking in some groups, but no approval for addiction. They are not approved for alcohol use disorder in India or anywhere else. "No effect on drinking" is wrong, since trials found less heavy drinking, and not only in people who eat less. They do not replace other treatments for craving and mood that have been proven for years.
 
 Q: A patient overdoses on heroin mixed with xylazine. After naloxone, breathing improves but he remains very sedated. This is because:
-- Naloxone was given too late
+- Naloxone was given too late to reverse the heroin
 - *Xylazine sedation is not reversed by naloxone
-- He has Wernicke's encephalopathy
-- He is in opioid withdrawal
-> Xylazine is not an opioid, so naloxone leaves its sedation in place. Naloxone was not too late, since his breathing improved. Wernicke's encephalopathy comes from lack of thiamine. Opioid withdrawal would make him restless and wide awake.
+- He has Wernicke's encephalopathy from drinking
+- He is in opioid withdrawal caused by naloxone
+> Xylazine is not an opioid, so naloxone leaves its sedation in place. Naloxone was not given too late to reverse the heroin, since his breathing improved. Wernicke's encephalopathy, often from drinking, comes from lack of thiamine. Opioid withdrawal caused by naloxone would make him restless and wide awake.
 :::
 
 :::mcq
@@ -665,11 +665,11 @@ Q: A man meets two criteria for cannabis use disorder in the past year. Severity
 > Two to three criteria is mild. Moderate is four to five. Severe is six or more. Two is enough for a diagnosis, so "not a disorder" is wrong.
 
 Q: Which is the best single question to suggest alcohol dependence?
-- 'Do you like beer?'
+- 'Do you like beer more than whisky or other strong drinks?'
 - *'Do you need a drink in the morning to steady your nerves?'
-- 'Do you drink at weddings?'
-- 'Which brand do you prefer?'
-> A morning drink to steady the nerves treats withdrawal, a strong sign of dependence. "Do you like beer?" and "Which brand do you prefer?" are about taste. "Do you drink at weddings?" finds ordinary social drinking.
+- 'Do you drink at weddings and at parties with old friends?'
+- 'Which brand do you prefer when you buy a bottle for home?'
+> A morning drink to steady the nerves treats withdrawal, a strong sign of dependence. "Do you like beer more than whisky?" is only about taste. "Which brand do you prefer for home?" is about taste too. "Do you drink at weddings and at parties?" finds ordinary social drinking.
 
 Q: An Indian standard drink contains about:
 - 1 g of alcohol
@@ -679,18 +679,18 @@ Q: An Indian standard drink contains about:
 > 10 g is the Indian standard drink. 1 g is far too little. 30 g is about three drinks. 60 g is about a quarter bottle of whisky.
 
 Q: An AUDIT score of 9 suggests:
-- No risk
+- No risk, so the test can be repeated in some years
 - *Hazardous drinking, for which brief advice is appropriate
-- Dependence
-- Withdrawal
-> 8 to 15 is hazardous drinking, and brief advice fits. "No risk" is wrong, as even low scores are only low risk. Dependence is suspected from 20. The AUDIT does not measure withdrawal.
+- Dependence, for which planned withdrawal is needed
+- Withdrawal, for which a benzodiazepine is needed
+> 8 to 15 is hazardous drinking, and brief advice fits. "No risk, so the test can be repeated in some years" is wrong, as even low scores are only low risk. Dependence, which may need planned withdrawal, is suspected from 20. The AUDIT does not measure withdrawal or show who needs a benzodiazepine.
 
 Q: Alcohol withdrawal seizures typically occur:
-- Within the first hour
+- Within the first hour after the last drink
 - *About 12 to 48 hours after the last drink
-- After two weeks
-- Only during intoxication
-> Fits come mostly at 12 to 48 hours. In the first hour there is still alcohol in the blood. After two weeks withdrawal is over. They do not come only during intoxication, because it is the lack of alcohol that causes them.
+- About two to three weeks after stopping
+- Only during heavy intoxication
+> Fits come mostly at 12 to 48 hours. In the first hour there is still alcohol in the blood. Two to three weeks after stopping, withdrawal is over. They do not come only during heavy intoxication, because it is the lack of alcohol that causes them.
 
 Q: Which medicine should NOT be used alone for alcohol withdrawal agitation?
 - Chlordiazepoxide
@@ -707,11 +707,11 @@ Q: In liver failure, which benzodiazepine is preferred for alcohol withdrawal?
 > Lorazepam leaves no active products and does not pile up. Chlordiazepoxide and diazepam do, since a weak liver clears them slowly. Clonazepam is long-acting and is not the usual choice.
 
 Q: Korsakoff's syndrome is characterised by:
-- Visual hallucinations and fever
+- Visual hallucinations and high fever
 - *Anterograde amnesia and confabulation
-- Tremor and sweating
-- Pinpoint pupils
-> New memories do not stay, and the gaps are filled with invented stories. Visual hallucinations and fever suggest delirium tremens. Tremor and sweating are simple withdrawal. Pinpoint pupils mean opioids.
+- Tremor, sweating and a fast pulse
+- Pinpoint pupils and slow breathing
+> New memories do not stay, and the gaps are filled with invented stories. Visual hallucinations and fever suggest delirium tremens. Tremor, sweating and a fast pulse are simple withdrawal. Pinpoint pupils with slow breathing mean opioids.
 
 Q: Which sign is most typical of opioid intoxication?
 - Dilated pupils
@@ -721,18 +721,18 @@ Q: Which sign is most typical of opioid intoxication?
 > Pinpoint pupils are typical. Dilated pupils come in opioid withdrawal or with stimulants. High fever and hyperactivity also suggest stimulants.
 
 Q: The main danger of opioid overdose is:
-- Seizures
+- Repeated seizures
 - *Respiratory depression
-- Hyperthermia
-- Liver failure
-> Opioids stop the breathing. Seizures are not the main danger, though tramadol can cause them. Hyperthermia belongs to stimulants. Liver failure is not how an opioid overdose kills.
+- Very high body heat
+- Sudden liver failure
+> Opioids stop the breathing. Repeated seizures are not the main danger, though tramadol can cause them. Very high body heat belongs to stimulants. Sudden liver failure is not how an opioid overdose kills.
 
 Q: Why should people be observed for hours after naloxone?
-- Naloxone causes addiction
+- Naloxone causes addiction, so signs of craving must be noted
 - *Naloxone can wear off before the opioid, so overdose can return
-- Naloxone causes seizures
-- Naloxone lowers blood sugar
-> Naloxone may leave the body before the opioid does. It does not cause addiction, seizures or low blood sugar.
+- Naloxone causes seizures when it reaches its peak in the blood
+- Naloxone lowers blood sugar for hours, so it must be checked
+> Naloxone may leave the body before the opioid does. It does not cause addiction or craving. It does not cause seizures at its peak. It does not lower blood sugar for hours.
 
 Q: Buprenorphine given too early to someone using heroin may cause:
 - Overdose
@@ -770,11 +770,11 @@ Q: Daily use of high-potency cannabis increases the risk of:
 > The more often and the stronger, the higher the risk of a psychotic disorder. Opioid overdose needs an opioid. Wernicke's encephalopathy comes from lack of thiamine. Delirium tremens comes from alcohol withdrawal.
 
 Q: Repeated severe vomiting relieved by hot showers in a daily cannabis user suggests:
-- Opioid withdrawal
+- Opioid withdrawal syndrome
 - *Cannabis hyperemesis syndrome
 - Alcoholic gastritis
-- Methanol poisoning
-> Relief from hot showers is the clue to cannabis hyperemesis syndrome. Opioid withdrawal also has aches, yawning and a runny nose. Alcoholic gastritis needs alcohol. Methanol poisoning brings blurred vision.
+- Methanol poisoning in a drinker
+> Relief from hot showers is the clue to cannabis hyperemesis syndrome. Opioid withdrawal syndrome also has aches, yawning and a runny nose. Alcoholic gastritis needs alcohol. Methanol poisoning in a drinker brings blurred vision.
 
 Q: Stopping smoking can cause toxicity from:
 - Lithium
@@ -791,11 +791,11 @@ Q: Which is NOT part of the spirit of motivational interviewing?
 > Confrontation makes people defend their use. Partnership, evocation and compassion are parts of the spirit, together with acceptance.
 
 Q: 'I want to be there for my children' is an example of:
-- Sustain talk
+- Sustain talk (need)
 - *Change talk (desire)
-- Discord
+- Discord between us
 - Commitment only
-> "I want" is desire, a kind of change talk. Sustain talk would speak for staying the same. Discord is tension between you two. Commitment would be "I will".
+> "I want" is desire, a kind of change talk. Sustain talk would speak for staying the same. Discord is tension between the two of you. Commitment would be "I will".
 
 Q: A person thinking about change but undecided is in which stage?
 - Precontemplation
@@ -805,11 +805,11 @@ Q: A person thinking about change but undecided is in which stage?
 > Thinking about it but undecided is contemplation. In precontemplation he does not consider change. In action he is already changing. In maintenance he is keeping it up.
 
 Q: The psychological treatment with the strongest evidence for stimulant use disorder is:
-- Psychoanalysis
+- Long psychoanalysis
 - *Contingency management
-- Hypnosis
+- Hypnosis in a group
 - Aversion therapy
-> Contingency management rewards each clean test and has the strongest evidence. Psychoanalysis and hypnosis have no good evidence here. Aversion therapy is unpleasant and is not a recommended choice.
+> Contingency management rewards each clean test and has the strongest evidence. Psychoanalysis has no good evidence here. Hypnosis in a group has none either. Aversion therapy is unpleasant and is not a recommended choice.
 
 Q: A woman with bipolar disorder and alcohol use disorder is best helped by:
 - Treating alcohol first, then mood
@@ -819,11 +819,11 @@ Q: A woman with bipolar disorder and alcohol use disorder is best helped by:
 > One team treats both together. Alcohol first or mood first leaves the untreated illness to bring back the other. Rehabilitation without medicines leaves the bipolar disorder open to a new episode.
 
 Q: Section 64A of the NDPS Act provides:
-- Death penalty for trafficking
+- Death penalty for trafficking, whatever the amount or the number of offences
 - *Immunity from prosecution for small-quantity consumers who volunteer for treatment
-- Licensing of bhang shops
-- Compulsory detention
-> It protects people who use small quantities and volunteer for treatment. The death penalty concerns rare, repeated, large-scale trafficking. Bhang shops are a matter for state law. It rests on the person's wish, not on compulsory detention.
+- Licensing of bhang shops by the central government in all states of India
+- Compulsory detention in a treatment centre for anyone who is found with drugs
+> It protects people who use small quantities and volunteer for treatment. The death penalty for trafficking does not apply whatever the amount: it concerns rare, repeated, large-scale trafficking. Licensing of bhang shops is a matter for the states, not the central government. It rests on the person's wish, not on compulsory detention in a centre for anyone found with drugs.
 
 Q: Which is a criterion for gambling disorder?
 - Hearing voices
@@ -833,11 +833,11 @@ Q: Which is a criterion for gambling disorder?
 > Chasing losses means betting again to win money back. Hearing voices suggests psychosis. Withdrawal seizures and needing alcohol in the morning belong to alcohol use disorder.
 
 Q: As of Nov 2026, semaglutide for alcohol use disorder is best described as:
-- Approved and first-line
-- Shown to be useless
+- Approved in India as the first-line medicine
+- Shown to be useless in randomised trials
 - *Promising in randomised trials but not approved
-- Dangerous and banned
-> Trials are encouraging, but there is no approval. "Approved and first-line" is not true anywhere. "Useless" ignores the trials. It is not banned, since it is used for diabetes and obesity.
+- Dangerous, and banned by most countries
+> Trials are encouraging, but there is no approval. "Approved in India as the first-line medicine" is not true anywhere. "Useless" ignores what randomised trials have shown. It is not banned by most countries as dangerous, since it is used for diabetes and obesity.
 :::
 
 `;

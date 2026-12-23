@@ -180,17 +180,17 @@ End with the limits: resistance with normal dopamine, failed glutamate medicines
 
 :::mcq
 Q: The finding that best supports the original dopamine hypothesis is that:
-- Antipsychotics increase serotonin
+- Clinical potency of antipsychotics correlates with how much they raise serotonin
 - *Clinical potency of antipsychotics correlates with their D2 receptor binding affinity
-- Dopamine levels are high in the blood of patients
-- All patients respond to D2 blockade
+- Dopamine levels are high in the blood of patients and fall as they recover
+- All patients respond to D2 blockade if the dose is high enough
 > Raising serotonin is what many antidepressants do. The match between a medicine's strength and its hold on D2 is the classic support. Dopamine in the blood tells us nothing about the brain. Not all people respond to D2 blockade, which is a point against the theory.
 
 Q: Unlike amphetamine, ketamine in healthy volunteers produces:
-- Only positive symptoms
+- Only positive symptoms, such as voices
 - *Positive, negative and cognitive symptoms
-- No psychological effects
-- Only euphoria
+- No psychological effects at a low dose
+- Only euphoria that passes in minutes
 > Only positive symptoms is closer to amphetamine. Positive, negative and cognitive symptoms together are what ketamine brings, so it models more of the illness. It certainly has psychological effects. Euphoria alone does not describe them.
 
 Q: Patients with treatment-resistant schizophrenia often show:
@@ -373,17 +373,17 @@ That is an integrated answer: every level is there, and each one suggests someth
 
 :::mcq
 Q: Reserpine, used in the 1950s for high blood pressure, was linked with depression because it:
-- Blocks serotonin receptors
+- Blocks serotonin receptors on the receiving neuron
 - *Depletes monoamines by blocking vesicular storage
-- Inhibits MAO
-- Blocks reuptake
+- Inhibits MAO, so that monoamines build up
+- Blocks the reuptake of monoamines at the synapse
 > It does not block serotonin receptors. It stops the packing of monoamines into vesicles, so the stores run empty. MAO inhibitors do the opposite for mood. Blocking reuptake is how many antidepressants work.
 
 Q: Chronic antidepressant treatment and ECT both lead to:
 - Upregulation of beta-adrenergic receptors
 - *Downregulation of beta-adrenergic receptors
-- Loss of all serotonin receptors
-- No receptor changes
+- Loss of all types of serotonin receptors
+- No lasting change in any receptors
 > The receptors do not increase in number; they fall. This lowering of beta-adrenergic receptors takes weeks, like the relief itself. Serotonin receptors are not all lost. And there clearly are changes.
 
 Q: Berridge's inositol depletion hypothesis explains the action of:
@@ -401,17 +401,17 @@ Q: The kindling hypothesis of mood disorders was proposed by:
 > Schildkraut gave the catecholamine hypothesis. Robert Post brought kindling from epilepsy to mood disorders. John Cade introduced lithium for mania. Martin Seligman described learned helplessness.
 
 Q: Maier and Seligman's later neuroscience of learned helplessness concluded that:
-- Helplessness must be learned through repeated failure
+- Helplessness must be learned through repeated failure, and the prefrontal cortex stores it
 - *Passivity is the default response to uncontrollable stress, and the prefrontal cortex learns control
-- Serotonin plays no part
-- Helplessness cannot be reversed
+- Serotonin plays no part, and passivity comes from the loss of dopamine neurons alone
+- Helplessness cannot be reversed once the prefrontal cortex has learned to be passive
 > Helplessness learned through failure was the original account. The later one reverses it: passivity is the default, and control is what the prefrontal cortex learns. Serotonin does play a part, from the raphe nucleus. Helplessness can be reversed, which is why the idea matters in therapy.
 
 Q: Sunil, well on an SSRI, reads that serotonin theory is "disproved". He wants to stop tonight. Best reply?
-- "Then stop, since the theory was wrong."
-- "Never read such things about medicines."
+- "Then stop tonight, since the theory behind it was wrong."
+- "Never read such things about medicines. Just keep taking it."
 - *"How it works is debated; that it helps you is not. Let us plan."
-- "The article is false; serotonin is low in you."
+- "The article is false; serotonin is low in you. Carry on."
 > Stopping tonight could bring discontinuation symptoms and a relapse. Forbidding him to read insults him and ends the talk. Separating how it works from whether it helps is honest, and a planned, slow reduction stays possible. To say his serotonin is low claims something nobody has measured.
 :::
 
@@ -564,9 +564,9 @@ The two pictures need a different start. With the first person you help to calm 
 :::mcq
 Q: Sodium lactate infusion provokes panic attacks in:
 - *Most people with panic disorder and few healthy controls
-- Most healthy controls
-- Only people with OCD
-- Nobody
+- Most healthy controls and few people with panic disorder
+- Only people with OCD, and not those with panic disorder
+- Nobody, as long as they are told what to expect
 > Most people with panic disorder and only a few healthy people panic during the infusion, and this points to an oversensitive body alarm. Most healthy people do not. It is not limited to OCD; in fact that is not the group it is known for. "Nobody" is plainly wrong.
 
 Q: The drug whose superior efficacy in OCD led to the serotonin hypothesis is:
@@ -577,10 +577,10 @@ Q: The drug whose superior efficacy in OCD led to the serotonin hypothesis is:
 > Desipramine acts mostly on noradrenaline and does not help. Clomipramine acts strongly on serotonin and does, which is the clue. Bupropion acts on noradrenaline and dopamine. Diazepam acts on GABA and does not treat OCD.
 
 Q: Which finding suggests that a small hippocampus can be a pre-existing risk factor for PTSD?
-- PTSD patients have larger amygdalae
+- PTSD patients have larger amygdalae than veterans who saw the same combat
 - *Unexposed identical co-twins of veterans with PTSD also have small hippocampi
-- Hippocampal volume increases with trauma
-- PTSD has no genetic component
+- Hippocampal volume increases with trauma and shrinks again with recovery
+- PTSD has no genetic component, since it always needs a traumatic event
 > Larger amygdalae would say nothing about the hippocampus. The unexposed identical twin with the same small hippocampus shows that it was there before the trauma. The hippocampus does not grow with trauma. PTSD does have a genetic part.
 
 Q: Mice lacking SAPAP3 groom excessively until injured, a behaviour reversed by:
@@ -783,10 +783,10 @@ In [[cortical dementia = dementia that harms the brain's surface, with early los
 
 :::mcq
 Q: Cocaine and amphetamine both increase synaptic dopamine. The key difference is that amphetamine also:
-- Blocks D2 receptors
+- Blocks D2 receptors and so keeps dopamine from being recycled
 - *Reverses the dopamine transporter and releases dopamine from vesicles
-- Inhibits acetylcholinesterase
-- Activates mu opioid receptors
+- Inhibits acetylcholinesterase and raises acetylcholine in the cortex
+- Activates mu opioid receptors and releases the brake on dopamine
 > Neither of them blocks D2 receptors; antipsychotics do. Reversing the pump and emptying the vesicles is what amphetamine does in addition, while cocaine only blocks the pump. Acetylcholinesterase is blocked by dementia medicines. Mu receptors are the door for opioids.
 
 Q: Siegel's research on morphine and heroin tolerance showed that overdose deaths were more likely when a usual dose was given:
@@ -797,10 +797,10 @@ Q: Siegel's research on morphine and heroin tolerance showed that overdose death
 > The usual environment protected the rats, because their bodies prepared for the dose. A new environment took that preparation away, and more of them died. Food and time of day were not the point of the study.
 
 Q: The incentive sensitisation theory holds that with repeated drug use:
-- Liking increases while wanting falls
+- Liking grows steadily while wanting falls
 - *Wanting is sensitised while liking does not grow
-- Both disappear
-- Only withdrawal matters
+- Wanting and liking both fade away
+- Only fear of withdrawal keeps use going
 > Liking increasing while wanting falls is the reverse of the theory. Wanting becomes sensitive while liking does not grow: that is why people crave what they no longer enjoy. The two do not both disappear. Withdrawal matters, but it is not the core of this theory.
 
 Q: Early-onset familial Alzheimer's disease is caused by mutations in all of the following EXCEPT:
@@ -818,10 +818,10 @@ Q: A 72-year-old with fluctuating confusion, well-formed visual hallucinations o
 > Alzheimer's disease usually starts with forgetting, without early visions or stiffness. Dementia with Lewy bodies fits all four signs, and the bad reaction to haloperidol is a strong clue. Frontotemporal dementia starts with changed behaviour. Vascular dementia goes down in steps.
 
 Q: In subcortical dementia, memory testing typically shows:
-- Storage failure that cues cannot help
+- Storage failure that cues and recognition cannot help
 - *Retrieval failure that cues and recognition improve
-- Normal memory with aphasia
-- Loss of remote memory first
+- Normal memory with aphasia and loss of word meaning
+- Loss of remote memory first, with recent memory spared
 > Storage failure that hints cannot help is the cortical pattern, as in Alzheimer's disease. Retrieval failure that hints improve is the subcortical pattern. Aphasia belongs to cortical illness. Losing old memories first is not typical of either.
 
 Q: Mr Pillai, 74, sees children in his room, is stiff and falls. At night he shouts. What must staff avoid?

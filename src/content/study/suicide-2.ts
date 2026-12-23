@@ -710,8 +710,8 @@ Q: Sensational media reporting of suicide can cause:
 - The Papageno effect
 - *The Werther effect
 - No effect
-- Lower suicide rates
-> The Papageno effect is the protective one. The Werther effect is imitation after sensational reports. "No effect" and "lower suicide rates" do not fit what is seen.
+- The placebo effect
+> The Papageno effect is the protective one. The Werther effect is imitation after sensational reports. The placebo effect is about treatment, and "no effect" does not fit what is seen.
 
 Q: Which medicine has the best evidence for lowering suicide in mood disorders?
 - Benzodiazepines

@@ -94,7 +94,7 @@ Q: OCD in males typically begins:
 - *Earlier than in females, with nearly a quarter before age 10
 - Only after 40, often following a loss or an illness
 - At the same age as females, with the same early signs
-> Males start earlier, and nearly a quarter of them before age 10. "Later than in females" is the reverse. "Only after 40" is wrong, because a start after 35 is unusual. "At the same age as females" is wrong for the same reason.
+> Males start earlier, and nearly a quarter of them before age 10. "Later than in females" is the reverse. "Only after 40" is wrong, because a start after 35 is unusual. "At the same age as females" is wrong, because males start earlier on average.
 
 Q: Which belief domain is described by "If I don't check, any harm that happens will be my fault"?
 - Perfectionism

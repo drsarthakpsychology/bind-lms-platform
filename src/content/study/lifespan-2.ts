@@ -1021,10 +1021,10 @@ Q: Gilligan's ethic of care stage in which the person cares for others at the co
 > Goodness as self-sacrifice is right, the second level. Individual survival is the first. The morality of non-violence is the third and includes oneself. Law and order is Kohlberg's stage 4.
 
 Q: English-learning infants lose the ability to tell apart Hindi retroflex and dental sounds by about:
-- 3 months
-- 6 months
+- 3 to 4 months
+- 5 to 6 months
 - *10 to 12 months
-- Around 3 years
+- 3 to 4 years
 > By 10 to 12 months is right. At 3 and at 6 months babies still hear the difference. By 3 years it has long been lost.
 
 Q: Parents who are warm but set few rules or limits are:

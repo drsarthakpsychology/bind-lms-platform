@@ -87,11 +87,11 @@ So always ask about timing: "Which came first?" And ask about **every** substanc
 
 :::mcq
 Q: A woman takes prescribed morphine for cancer pain and needs higher doses over time; she has withdrawal if a dose is late. She uses it exactly as prescribed. Which is correct?
-- She has severe opioid use disorder
+- She has severe opioid use disorder, because rising doses together with withdrawal are the two core signs of it
 - *Tolerance and withdrawal are not counted for medicine used as prescribed, so she does not meet criteria on these alone
-- She has mild opioid use disorder
-- She should stop morphine at once
-> Tolerance and withdrawal are not counted when a medicine is used as prescribed. She has no severe or mild opioid use disorder, because nothing shows lost control or harm. To stop morphine at once would bring pain and withdrawal.
+- She has mild opioid use disorder, because two criteria are met and that number is enough for the diagnosis
+- She should stop morphine at once, because withdrawal after a late dose shows that harm is near
+> Tolerance and withdrawal are not counted when a medicine is used as prescribed. She has no severe opioid use disorder, because rising doses are not a core sign when nothing shows lost control. She has no mild opioid use disorder either: the two criteria that are met do not count towards that number here. To stop morphine at once would bring pain and withdrawal, and a late dose does not show harm.
 
 Q: A man meets four of the eleven criteria for alcohol use disorder in the past year. Severity is:
 - Mild
@@ -207,18 +207,18 @@ If the person was depressed long before the drinking, or is severely ill now, th
 
 :::mcq
 Q: A heavy drinker on a surgical ward becomes tremulous and sweaty on his second day after admission. The first-line treatment is:
-- Haloperidol
+- Haloperidol, repeated until he is calm and sleepy
 - *A benzodiazepine regimen with parenteral thiamine
-- Paracetamol only
-- Discharge
-> Shaking and sweating on day two of a hospital stay is alcohol withdrawal, treated with a benzodiazepine, and thiamine protects the brain. Haloperidol alone can make a fit more likely. Paracetamol only treats pain and fever. Discharge would send him home as the danger rises.
+- Paracetamol only, with fluids and a quiet room
+- Discharge home, since he wants to leave the ward
+> Shaking and sweating on day two of a hospital stay is alcohol withdrawal, treated with a benzodiazepine, and thiamine protects the brain. Haloperidol, repeated until he is calm, can make a fit more likely. Paracetamol with fluids and a quiet room only treats pain and fever. Discharge, even if he wants to leave, would send him home as the danger rises.
 
 Q: A man with long-standing heavy drinking accuses his wife of affairs with every visitor and checks her phone constantly. The most important concern is:
-- Normal jealousy
+- Normal jealousy in a marriage under some strain
 - *Morbid jealousy with risk of violence to his wife
-- Social anxiety
-- Alcohol withdrawal
-> A fixed false belief about her affairs, with constant checking, is morbid jealousy, and she may be in danger. Normal jealousy has a reason and can be talked through. Social anxiety is fear of being judged by others. Alcohol withdrawal shows shaking and sweating.
+- Social anxiety, with a fear of visitors at home
+- Alcohol withdrawal, with fear in the evenings
+> A fixed false belief about her affairs, with constant checking, is morbid jealousy, and she may be in danger. Normal jealousy, in a marriage under strain, has a reason and can be talked through. Social anxiety is a fear of visitors because of being judged by others. Alcohol withdrawal shows fear with shaking and sweating.
 :::
 
 :::mcq
@@ -347,11 +347,11 @@ Q: A dependent drinker admitted after a road accident becomes confused, terrifie
 > Confusion, visions, fever and a racing body on day three are delirium tremens. In alcoholic hallucinosis the mind is clear and there is no fever. Wernicke's encephalopathy only would show eye signs and unsteady walking without this storm in the body. Schizophrenia does not begin overnight with fever and confusion.
 
 Q: Only a minority of patients with Wernicke's encephalopathy show the full triad. The safest rule is to:
-- Wait for all three signs before treating
+- Wait for all three signs before treating, since large doses given without need may be harmful
 - *Treat with high-dose parenteral thiamine if any sign is present in a drinker or malnourished person
-- Give oral thiamine only
-- Give glucose first
-> One sign in a person at risk is enough to treat with high-dose thiamine by injection. To wait for all three signs misses most cases. Oral thiamine only is badly absorbed. Glucose first uses up the thiamine that is left.
+- Give oral thiamine only, for some weeks, and go to injections if walking and memory do not improve
+- Give glucose first to feed the brain, and then add thiamine the next day if it is still needed
+> One sign in a person at risk is enough to treat with high-dose thiamine by injection. To wait for all three signs before treating misses most cases, and high doses by injection are rarely harmful. Oral thiamine only is badly absorbed, and memory may not improve after weeks of delay. Glucose first does not feed the brain, it uses up the thiamine that is left, and the next day is too late to add it.
 :::
 
 :::mcq
@@ -462,18 +462,18 @@ Tramadol has a danger of its own. In large amounts it can cause **fits**.
 
 :::mcq
 Q: Which sign helps you tell opioid overdose from alcohol intoxication?
-- Slurred speech
+- Slurred speech and unsteady steps
 - *Pinpoint pupils with slow breathing
-- Smell of alcohol
-- Vomiting
-> Pinpoint pupils with slow breathing point to an opioid. Slurred speech is found in both. A smell of alcohol shows only that he drank, and he may have taken both. Vomiting happens in both as well.
+- Smell of alcohol on the breath
+- Vomiting with great sleepiness
+> Pinpoint pupils with slow breathing point to an opioid. Slurred speech with unsteady steps is found in both. A smell of alcohol shows only that he drank, and he may have taken both. Vomiting with sleepiness happens in both as well.
 
 Q: A man is released from prison after a year without heroin. The most important advice before release is:
-- He can safely use his old dose
+- He can safely use his old dose, because a year without heroin has given his body time to heal and become strong
 - *His tolerance has fallen, so his old dose could kill him; offer naloxone and link him to substitution treatment
-- Withdrawal will be severe
-- Only injecting is risky
-> A year without heroin has taken his tolerance away, so the old dose can kill, and naloxone with ongoing treatment protects him. "He can safely use his old dose" is the deadly mistake. Withdrawal ended long ago. "Only injecting is risky" is false, since smoked heroin can also stop the breathing.
+- Withdrawal will be severe on the day he goes out, so he should ask for strong sleeping tablets to take home
+- Only injecting is risky, so if he smokes heroin he can take his old dose without any danger to his breathing
+> A year without heroin has taken his tolerance away, so the old dose can kill, and naloxone with ongoing treatment protects him. "He can safely use his old dose, because a year without heroin has given his body time to heal and become strong" is the deadly mistake. Withdrawal will not be severe, because it ended long ago, and sleeping tablets would add danger. "Only injecting is risky, so if he smokes heroin he can take his old dose without any danger to his breathing" is false, since smoked heroin can also stop the breathing.
 :::
 
 :::mcq
@@ -574,18 +574,18 @@ Use one clue at a time: the age, the pupils, the temperature, what eased it, and
 
 :::mcq
 Q: A woman taking alprazolam 2 mg daily for eight years wants to stop. The safest approach is:
-- Stop today
+- Stop today, since the dose is small, and use propranolol for shaking or a fast pulse
 - *A slow taper, often after switching to a longer-acting benzodiazepine such as diazepam
-- Replace it with alcohol
-- Halve the dose every day
-> A slow taper over months, often with a switch to diazepam, lets the brain adapt. To stop today after eight years can cause a fit. Alcohol acts on the same brake and adds a second addiction. Halving every day is almost as sudden as stopping.
+- Replace it with a small evening drink of alcohol, and then cut the drink down slowly
+- Halve the dose every day, so that the whole thing is over before the end of the week
+> A slow taper over months, often with a switch to diazepam, lets the brain adapt. To stop today, even from a small dose with propranolol for the shaking, after eight years can cause a fit. A small evening drink of alcohol acts on the same brake, is hard to cut down and adds a second addiction. To halve the dose every day, so that it is over in a week, is almost as sudden as stopping.
 
 Q: A young man has paranoia and tactile hallucinations after a week of no sleep using methamphetamine. The most likely diagnosis is:
-- Schizophrenia
+- Schizophrenia of recent beginning
 - *Stimulant-induced psychotic disorder
-- Alcohol withdrawal
-- Cannabis intoxication
-> Suspicion and insects under the skin after a week awake on methamphetamine fit a stimulant-induced psychotic disorder. Schizophrenia is considered only if it lasts long after the drug is gone. Alcohol withdrawal needs a person who stopped drinking. Cannabis intoxication does not keep someone awake for a week.
+- Alcohol withdrawal with delirium
+- Severe cannabis intoxication
+> Suspicion and insects under the skin after a week awake on methamphetamine fit a stimulant-induced psychotic disorder. Schizophrenia of recent beginning is considered only if it lasts long after the drug is gone. Alcohol withdrawal with delirium needs a person who stopped drinking. Cannabis intoxication does not keep someone awake for a week.
 :::
 
 :::mcq
@@ -738,11 +738,11 @@ Q: Six of eleven criteria in the past year means:
 > Six or more is severe. Mild is two to three. Moderate is four to five. "Not a disorder" is fewer than two.
 
 Q: Which is NOT counted for a medicine taken as prescribed?
-- Craving
+- Craving for the medicine
 - *Tolerance and withdrawal
-- Role failure
+- Failure at work or home
 - Giving up activities
-> Tolerance and withdrawal are normal body reactions to a medicine taken as prescribed. Craving, role failure and giving up activities always count, because they show that the drug is running the person's life.
+> Tolerance and withdrawal are normal body reactions to a medicine taken as prescribed. Craving for the medicine always counts. Failure at work or home counts too, and so does giving up activities, because they show that the drug is running the person's life.
 
 Q: Pinpoint pupils, slow breathing and unresponsiveness suggest:
 - Stimulant intoxication
@@ -752,18 +752,18 @@ Q: Pinpoint pupils, slow breathing and unresponsiveness suggest:
 > These three signs together are an opioid overdose. Stimulant intoxication gives wide pupils and agitation. Alcohol withdrawal gives shaking and sweating. Cannabis intoxication gives red eyes and hunger.
 
 Q: Naloxone works by:
-- Stimulating the heart
+- Stimulating the heart and the breathing muscles
 - *Blocking opioid receptors, reversing the opioid
-- Replacing thiamine
-- Sedating the patient
-> Naloxone blocks the opioid receptors and pushes the opioid off. It does not stimulate the heart. Replacing thiamine is for heavy drinkers at risk of Wernicke's. It does not sedate the patient, it wakes him.
+- Replacing thiamine, so that the brain wakes up
+- Sedating the patient until the opioid has gone
+> Naloxone blocks the opioid receptors and pushes the opioid off. It does not work by stimulating the heart or the breathing muscles. Replacing thiamine so that the brain recovers is for heavy drinkers at risk of Wernicke's. It does not sedate the patient until the opioid has gone, it wakes him.
 
 Q: Delirium tremens most commonly begins:
-- Within an hour of the last drink
+- Within an hour or two of the last drink that was taken
 - *Around the second to fourth day after the last drink
-- After a fortnight or more
-- Only during intoxication
-> Delirium tremens begins around days two to four. Within an hour there is still alcohol in the blood. After a fortnight withdrawal is long over. It never comes only during intoxication, because it is caused by the lack of alcohol.
+- After a fortnight or more without any alcohol
+- Only during intoxication, while the level is still high
+> Delirium tremens begins around days two to four. Within an hour or two of the last drink there is still alcohol in the blood. After a fortnight withdrawal is long over. It never comes only during intoxication, while the level is high, because it is caused by the lack of alcohol.
 
 Q: The classic triad of Wernicke's encephalopathy is:
 - Fever, rash, headache
@@ -773,11 +773,11 @@ Q: The classic triad of Wernicke's encephalopathy is:
 > Confusion, eye signs and ataxia. Fever, rash and headache suggest an infection. Tremor, sweating and anxiety are simple withdrawal. Amnesia, confabulation and apathy describe Korsakoff's syndrome.
 
 Q: In a malnourished drinker with low blood sugar, you should:
-- Give glucose first
+- Give glucose first, and thiamine on the next day
 - *Give parenteral thiamine with or before glucose
-- Give oral thiamine next week
-- Give haloperidol
-> Thiamine by injection goes with or before glucose, and low sugar is corrected without delay. Glucose first can set off Wernicke's. Oral thiamine next week is too late and badly absorbed. Haloperidol treats neither problem.
+- Give oral thiamine next week, once he can eat well
+- Give haloperidol, and check the sugar level again
+> Thiamine by injection goes with or before glucose, and low sugar is corrected without delay. Glucose first, with thiamine only the next day, can set off Wernicke's. Oral thiamine next week, once he can eat, is too late and badly absorbed. Haloperidol, with a new sugar check, treats neither problem.
 
 Q: Which is the first-line medicine class for alcohol withdrawal?
 - Antipsychotics
@@ -787,25 +787,25 @@ Q: Which is the first-line medicine class for alcohol withdrawal?
 > Benzodiazepines act on the same brake as alcohol and prevent fits and delirium. Antipsychotics alone make fits more likely. Opioids would add a new danger. Antidepressants take weeks and do not treat withdrawal.
 
 Q: Daily use of high-potency cannabis is most strongly linked with:
-- Improved memory
+- Better memory in old age
 - *Increased risk of psychosis
-- Lower blood pressure
-- Weight loss
-> Daily strong cannabis raises the risk of psychosis. Memory gets worse, not better. Lower blood pressure is not its main risk. Weight loss is unlikely, since it increases hunger.
+- A lasting low blood pressure
+- Weight loss and poor hunger
+> Daily strong cannabis raises the risk of psychosis. Better memory in old age is wrong: it gets worse. Lower blood pressure is not its main risk. Weight loss with poor hunger is unlikely, since it makes people eat more.
 
 Q: Sudden stopping of long-term benzodiazepines can cause:
-- No effects
+- No effects at all
 - *Seizures and delirium
 - Pinpoint pupils
-- Hyperemesis
-> Seizures and delirium can follow, as with alcohol. "No effects" is a dangerous belief. Pinpoint pupils belong to opioids. Hyperemesis belongs to long, daily cannabis use.
+- Deep sleep and hunger
+> Seizures and delirium can follow, as with alcohol. "No effects at all" is a dangerous belief. Pinpoint pupils belong to opioids. Deep sleep and hunger do not fit: withdrawal brings poor sleep and often a poor appetite.
 
 Q: Opioid withdrawal is characterised by:
-- Pinpoint pupils
-- Constipation
+- Pinpoint pupils, warm dry skin and deep sleepiness
+- Constipation, dry mouth and slow, heavy movements
 - *Dilated pupils, runny nose, yawning, aches and diarrhoea
-- Slow breathing
-> Wide pupils, runny nose, yawning, aches and diarrhoea are the mirror image of the opioid effect. Pinpoint pupils, constipation and slow breathing are what opioids do while they are acting.
+- Slow breathing, blue lips and no answer when called
+> Wide pupils, runny nose, yawning, aches and diarrhoea are the mirror image of the opioid effect. Pinpoint pupils with warm dry skin and sleepiness are what opioids do while they are acting. Constipation with a dry mouth is an effect of the opioid itself. Slow breathing with blue lips is an overdose.
 
 Q: Quitting smoking can increase the blood level of:
 - Lithium

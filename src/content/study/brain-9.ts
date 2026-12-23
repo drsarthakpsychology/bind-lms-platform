@@ -169,10 +169,10 @@ He has done well on lithium for eight years. Now he feels low. What comes first?
 
 :::mcq
 Q: In the dexamethasone suppression test, a significant proportion of patients with melancholic depression show:
-- Exaggerated suppression of cortisol
+- Exaggerated suppression of cortisol the next day
 - *Failure to suppress cortisol (escape) the next day
-- No cortisol at all
-- A blunted prolactin response
+- No cortisol at all in the blood the next day
+- A blunted prolactin response the next morning
 > Exaggerated suppression is the pattern in PTSD. Failure to suppress, or escape, is right: the brake on cortisol is weak in melancholic depression. No cortisol at all would mean adrenal failure. A prolactin response is not what this test measures.
 
 Q: A false-positive DST (non-suppression without depression) is especially likely in a patient taking:
@@ -190,17 +190,17 @@ Q: Read the assertion and reason. Assertion (A): Blunted TSH response to TRH is 
 > A is true: the rise in TSH is small in about a quarter. R is true and explains it, because a pituitary that hears TRH all day takes away some of its receptors. Raised TRH in the spinal fluid of some depressed people supports this.
 
 Q: In chronic PTSD, the low-dose DST typically shows:
-- Non-suppression
+- Failure to suppress cortisol
 - *Exaggerated suppression
-- No change
+- No change in cortisol
 - A rise in cortisol
 > Non-suppression belongs to melancholic depression. Exaggerated suppression is typical of long-standing PTSD, because the brake is oversensitive. It is not true that nothing changes. Cortisol falls, it does not rise.
 
 Q: A prolactin of 280 ng/mL in a woman on a low dose of aripiprazole most suggests:
-- A typical antipsychotic effect
+- A typical antipsychotic effect that will settle if the dose is lowered
 - *A prolactinoma or other non-drug cause that needs investigation
-- Normal pregnancy only
-- Laboratory error that can be ignored
+- Normal pregnancy only, so no scan or other test will be needed
+- Laboratory error that can be ignored if she has no symptoms
 > Aripiprazole usually lowers prolactin, so this is not a typical antipsychotic effect. A prolactinoma or another cause has to be looked for at this level. Pregnancy is possible and must be tested, but it is not the only answer. A result like this is repeated and followed up, never ignored.
 :::
 `;
@@ -386,31 +386,31 @@ Low iron stores are a common and treatable cause, so the doctor checks **ferriti
 
 :::mcq
 Q: Which of the following sleep EEG changes are classically reported in major depressive disorder?
-- Longer REM latency and more slow-wave sleep
+- Longer REM latency, reduced REM density and increased slow-wave sleep
 - *Shorter REM latency, increased REM density and reduced slow-wave sleep
-- Absent REM sleep
-- Increased sleep spindles only
+- Absent REM sleep, with normal slow-wave sleep and few awakenings
+- Increased sleep spindles only, with normal REM and slow-wave sleep
 > Longer REM latency with more deep sleep is the reverse of what is found. Shorter REM latency, higher REM density and less slow-wave sleep is the classic picture. REM is not absent; it comes early. More spindles alone is not a finding in depression.
 
 Q: Lithium's effect on the circadian clock is thought to involve inhibition of:
-- CLOCK gene transcription directly
+- CLOCK gene transcription, directly
 - *Glycogen synthase kinase 3 (GSK-3)
-- Melatonin synthesis
-- Orexin receptors
+- The enzyme that makes melatonin
+- Orexin receptors (OX1 and OX2)
 > Lithium does not act straight on the CLOCK gene. It blocks GSK-3, an enzyme that times the breakdown of clock proteins, and so the clock runs slower. Making melatonin and the orexin receptors are not its known target here.
 
 Q: The most common relapse after one night of therapeutic sleep deprivation occurs:
-- After several months
+- After several months of steady good mood
 - *After the next night's recovery sleep
-- Only if antidepressants are stopped
-- Never
+- Only if antidepressants are stopped early
+- Never, because the effect is permanent
 > Months would be good news, but the benefit is much shorter. It is usually lost after the next recovery sleep, sometimes after a nap. It does not depend on stopping antidepressants. "Never" is wrong for most people.
 
 Q: A man with bipolar disorder sleeps only three hours for two nights after an overnight flight and then becomes elated and overactive. This illustrates:
-- Seasonal pattern
+- A seasonal pattern of mania
 - *Sleep loss as a trigger for mania
-- REM rebound
-- Antidepressant switch
+- REM rebound after lost dreaming
+- An antidepressant switch to mania
 > A seasonal pattern follows the time of year. Sleep loss as a trigger for mania fits: two short nights after a flight, then elation. REM rebound means more dreaming after REM was held down. An antidepressant switch would need a new antidepressant.
 
 Q: Familial advanced sleep phase syndrome has been linked to a mutation in:
@@ -639,17 +639,17 @@ If someone asks you to "prove" a lie or an illness with such a test, say what it
 
 :::mcq
 Q: The BOLD signal in functional MRI depends mainly on:
-- Glucose uptake by neurons
+- The rate of glucose uptake by active neurons
 - *The ratio of oxygenated to deoxygenated haemoglobin
-- Electrical currents from axons
-- Dopamine release
+- The electrical currents flowing along axons
+- The amount of dopamine released at synapses
 > Sugar uptake is what FDG-PET measures. The ratio of oxygenated to deoxygenated haemoglobin is right: blood without oxygen disturbs the magnetic field. Currents are measured by EEG. Dopamine release is studied with PET and raclopride.
 
 Q: PET studies with carbon-11 raclopride are used to measure:
-- Glucose metabolism
+- Glucose metabolism in the cortex, and how it changes during a task
 - *D2 receptor availability and occupancy, and dopamine release by displacement
-- Amyloid plaques
-- Serotonin transporters
+- Amyloid plaques in the cortex, and how fast they build up with age
+- Serotonin transporters, and how many of them an SSRI has blocked
 > Sugar use needs FDG. Raclopride sits on D2 receptors, so it shows how many are free or occupied, and dopamine can push it off. Amyloid has its own tracers, and so do serotonin transporters.
 
 Q: In a T1-weighted MRI, cerebrospinal fluid appears ____, and in a T2-weighted scan it appears ____.
@@ -660,10 +660,10 @@ Q: In a T1-weighted MRI, cerebrospinal fluid appears ____, and in a T2-weighted 
 > Dark on T1 and bright on T2 is right. A memory aid is "World War 2: water is white on T2". The other pairs mix up the two, or make them the same.
 
 Q: Which pattern most supports Lewy body dementia?
-- Severe hippocampal atrophy with normal DaTscan
+- Severe hippocampal atrophy on MRI with normal striatal DaTscan uptake
 - *Reduced striatal DaTscan uptake with relative sparing of the medial temporal lobes
-- Caudate atrophy with box-shaped ventricles
-- Cortical ribboning on diffusion MRI
+- Caudate atrophy with box-shaped ventricles and chorea in the family
+- Cortical ribboning on diffusion MRI with decline over a few weeks
 > Severe hippocampal shrinkage with a normal DaTscan points to Alzheimer's disease. A low DaTscan with a fairly well kept inner temporal lobe points to Lewy body dementia. A small caudate with box-shaped ventricles is Huntington's disease. A bright cortical ribbon is Creutzfeldt-Jakob disease.
 
 Q: Reduced prepulse inhibition of the startle reflex is most consistently found in:
@@ -674,10 +674,10 @@ Q: Reduced prepulse inhibition of the startle reflex is most consistently found 
 > Schizophrenia is where it is found most steadily, though also in OCD and Tourette syndrome. Specific phobia is known for strong startle to the feared thing, not for this. Healthy older adults and people with a slow thyroid are not the typical groups.
 
 Q: Which method is particularly suited to studying brain activity in infants?
-- PET
+- Positron emission tomography
 - *Functional near-infrared spectroscopy
-- CT
-- Intracranial EEG
+- Computed tomography of the head
+- Intracranial electroencephalography
 > PET needs a radioactive tracer. Functional near-infrared spectroscopy uses light, is silent, and allows movement, so it suits babies. CT uses X-rays and shows no activity. Electrodes inside the skull need surgery.
 :::
 `;
@@ -856,10 +856,10 @@ Q: Indoleamine 2,3-dioxygenase (IDO), induced by inflammatory cytokines, shifts 
 > Serotonin gets less tryptophan, not more. Melatonin is made from serotonin, so it is not favoured either. Kynurenine is right: IDO opens that road. Dopamine is made from tyrosine, not from tryptophan.
 
 Q: In germ-free mice, the HPA response to restraint stress is:
-- Absent
+- Absent, and restored by early bacterial colonisation
 - *Exaggerated, and normalised by early bacterial colonisation
-- Normal
-- Exaggerated only in old age
+- Normal, and unchanged by early bacterial colonisation
+- Exaggerated only in old age, when the gut wall weakens
 > The response is not absent. It is exaggerated, and early bacteria bring it back to normal. It is not normal without microbes. It is seen in young animals, not only in old age.
 
 Q: Read the assertion and reason. Assertion (A): Anti-inflammatory drugs are not a routine treatment for depression as of Nov 2026. Reason (R): Only a minority of depressed patients show raised inflammatory markers, and trial results are inconsistent.
@@ -870,17 +870,17 @@ Q: Read the assertion and reason. Assertion (A): Anti-inflammatory drugs are not
 > A is true: these medicines are not routine. R is true and explains it, because only about a quarter show raised markers and the trials disagree. That is why researchers now choose patients by their markers.
 
 Q: A child develops sudden severe OCD symptoms and tics weeks after a sore throat. The most accurate statement is:
-- The link is proven and antibiotics are standard treatment
+- The link is proven, and long courses of antibiotics are now standard treatment for childhood OCD
 - *An immune-triggered mechanism (PANDAS or PANS) is proposed but its diagnosis and treatment remain controversial
-- Infections never affect the brain
-- This must be Sydenham's chorea
+- Infections never affect the brain, so the sore throat is a coincidence and needs no thought
+- This must be Sydenham's chorea, since sudden tics after a sore throat have no other cause
 > The link is not proven, and antibiotics are not standard for OCD. A proposed but controversial immune mechanism is the accurate statement. Infections can affect the brain, so "never" is wrong. Sydenham's chorea has jerky movements after rheumatic fever; look for it, but it need not be this.
 
 Q: In mice, the anxiety-reducing effect of a Lactobacillus strain was abolished by:
-- Antidepressants
+- Giving antidepressants
 - *Cutting the vagus nerve
 - Removing the spleen
-- Feeding sugar
+- Feeding extra sugar
 > Antidepressants were not what stopped the effect. Cutting the vagus nerve did, and so the message must travel by that nerve. Removing the spleen and feeding sugar were not part of this finding.
 :::
 `;

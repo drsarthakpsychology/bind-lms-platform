@@ -153,17 +153,17 @@ Such studies show that defences grow in a certain order in childhood and increas
 
 :::mcq
 Q: Which statement about defence mechanisms is correct?
-- Only people with mental illness use them
-- They are always chosen consciously
+- Only people with mental illness use them, and healthy people face their feelings
+- They are always chosen consciously, and a person can simply decide to stop them
 - *Everyone uses them, mostly automatically, and they can be healthy or harmful
-- They should always be removed in therapy
+- They should always be removed in therapy, because each one hides the truth
 > Defences are part of every mind, so “only people with mental illness” is wrong. Most work without our noticing, so they are not always chosen. They can help or harm. Taking all of them away in therapy would leave a person unprotected.
 
 Q: A woman just diagnosed with cancer talks only about survival statistics and treatment protocols, with no visible feeling. The most helpful view is:
-- She is psychotic
+- She is psychotic, because a person who knew what was happening to her would cry or be afraid when speaking of it
 - *She may be using an intellectual defence to manage overwhelming fear, which can be respected while gently making room for feelings
-- She does not care about her health
-- She should be told to stop it
+- She does not care about her health, and she needs to hear plainly how serious the illness is before treatment starts
+- She should be told to stop it, because recovery can only begin once a person breaks down and shows her real feelings
 > Facts without feeling do not mean that she is psychotic: she knows what is real. She thinks about the illness instead of feeling the fear, and that protects her for now. It does not show that she doesn't care. An order to stop would take away her protection without helping with the fear.
 
 Q: Leela, 58, has had a breast lump for three months. "It is only a blocked gland," she says, and changes the subject. What is the best reply?
@@ -335,7 +335,7 @@ The poet and scholar A. K. Ramanujan later collected Indian tales. In many of th
 Q: Remembering your school friend's name when someone asks you is retrieval from the:
 - Unconscious
 - *Preconscious
-- Id
+- Id (instincts)
 - Superego
 > You can fetch the name when somebody asks, so it lay just below awareness: preconscious. What is unconscious cannot simply be fetched. Id and superego are parts of the personality, and not levels of awareness.
 
@@ -727,10 +727,10 @@ Score 80% or more to open the Beginner level.
 
 :::mcq
 Q: Defence mechanisms are best described as:
-- Conscious lies to others
+- Conscious lies told to others to avoid blame or punishment
 - *Mostly automatic ways the mind protects itself from painful feelings
-- Signs of psychosis
-- Learnt study skills
+- Early signs of psychosis that need treatment with medicines
+- Learnt study skills that help a person to concentrate
 > They work mostly by themselves and keep painful feelings away. A lie is told on purpose. They are no sign of psychosis, since everybody has them. Study skills are learned deliberately.
 
 Q: The id works on the:
@@ -755,10 +755,10 @@ Q: A child who starts thumb-sucking again when a new sibling arrives is showing:
 > Going back to an earlier habit under stress is regression. Sublimation makes something valued out of an urge. Projection sees one's own feeling in others. Altruism helps others.
 
 Q: Being extra friendly towards someone you dislike is:
-- Displacement
+- Displacement of dislike
 - *Reaction formation
-- Suppression
-- Humour
+- Suppression of dislike
+- Humour about dislike
 > The opposite of the real feeling is shown: reaction formation. Displacement would send the dislike to someone else. Suppression would put it aside knowingly. Humour would find its funny side.
 
 Q: An employee scolded by his manager goes home and shouts at his wife. This is:
@@ -769,10 +769,10 @@ Q: An employee scolded by his manager goes home and shouts at his wife. This is:
 > The anger with the manager lands on his wife, a safer target: displacement. In projection he would say that she is angry. A rationalisation gives a reason. Denial refuses a fact.
 
 Q: "I didn't get selected because I didn't really want it" is an example of:
-- Sublimation
+- Sublimation of envy
 - *Rationalisation
-- Repression
-- Altruism
+- Repression of hope
+- Altruism to others
 > A nice reason covers the hurt: rationalisation. Sublimation makes something valued of an urge. In repression the wish would be out of mind. Altruism helps others.
 
 Q: Which defence is considered mature and healthy?
@@ -825,10 +825,10 @@ Q: Object permanence develops during Piaget's:
 > A baby learns in the first two years that hidden things still exist: the sensorimotor stage. The three later stages build on this.
 
 Q: A doctor talks about her own father's death only in terms of medical statistics. This is:
-- Humour
+- Humour as a defence
 - *Intellectualisation
-- Regression
-- Acting out
+- Regression in grief
+- Acting out of grief
 > Statistics take the place of grief: intellectualisation. Humour would make her smile at it. Regression would be childlike behaviour. Acting out would be a sudden act in place of a feeling.
 :::
 
@@ -979,10 +979,10 @@ Q: Which defence is classed as immature?
 > Passive aggression shows anger by delay and forgetting, and others pay: immature. Sublimation and anticipation are mature, because the feeling is used well. Intellectualisation is neurotic: reality stays, and the feeling is hidden.
 
 Q: A patient describes being assaulted in a flat, calm voice, as though reading a newspaper. This is best called:
-- Humour
+- Humour about the event
 - *Isolation of affect
-- Altruism
-- Regression
+- Altruism to others
+- Regression to childhood
 > The memory is there and its feeling is missing: isolation of affect. In humour he would see a funny side. Altruism would help others. Regression would bring back younger behaviour.
 
 Q: Before her chemotherapy Hema, 44, asks what the first week will feel like. She cooks and freezes food, and tells a friend that she may cry. This is:
@@ -1127,10 +1127,10 @@ Q: After an angry thought about her father, a girl always says "God bless Papa" 
 > One small act cancels one thought: undoing. Reaction formation would be a lasting sweetness to her father. In isolation of affect the thought would come without any feeling. Sublimation would turn the anger into something useful.
 
 Q: A patient repeatedly provokes a calm therapist until the therapist feels genuinely irritated, mirroring the patient's own hidden anger. This is:
-- Displacement
+- Displacement of anger
 - Projection only
 - *Projective identification
-- Rationalisation
+- Rationalisation of anger
 > The therapist **really** becomes irritated, and carries the patient's hidden anger: projective identification. In displacement the patient would be angry with somebody safer. “Projection only” would leave the therapist unchanged. A rationalisation is an excuse.
 
 Q: Nisha, 30, failed an interview. All evening she explains hiring methods and labour markets to her flatmate, with charts. Which defence is this most likely to be?
@@ -1263,10 +1263,10 @@ The manuals have changed too. In DSM-5-TR, *somatic symptom disorder* no longer 
 
 :::mcq
 Q: Defences can help a clinician:
-- Make a diagnosis without other information
+- Make a diagnosis without other information, since each disorder has its own defence
 - *Understand how a patient manages feelings and anticipate how they will respond to stress and to therapy
-- Replace a mental status examination
-- Prove that symptoms are not real
+- Replace a mental status examination when the patient is too upset to answer questions
+- Prove that symptoms are not real, when a defence can be found that explains them
 > Defences show how someone handles feelings, and what they may do under stress. They cannot make a diagnosis alone, since healthy people use them too. They do not take the place of a mental status examination. They never prove that a symptom is not real.
 
 Q: A man with paranoid personality traits most characteristically uses:
@@ -1615,10 +1615,10 @@ Q: A toddler calls every four-legged animal "dog". This is:
 > New animals are pressed into the old pattern “dog”: assimilation. In accommodation she would form a new pattern, such as “cow”. Conservation is about amounts that stay the same. Scaffolding is help from others.
 
 Q: A teacher gives a student hints and gradually removes them as the student masters a skill. This idea comes from:
-- Piaget's equilibration
+- Piaget's equilibration, assimilation and accommodation
 - *Vygotsky's zone of proximal development and scaffolding
-- Erikson's generativity
-- Freud's latency
+- Erikson's generativity and care for the next generation
+- Freud's latency stage and the growth of learning
 > Help that is slowly withdrawn is scaffolding, and it works in Vygotsky's zone of proximal development. Equilibration is the inner drive for balance. Generativity is caring for the next generation. Latency is a stage in Freud's theory.
 
 Q: Arif, 5, is told that his grandfather has died. He asks every day, "When is Dada coming home?" What is the best way to help him?
@@ -1888,10 +1888,10 @@ Q: Which is a mature defence?
 > Anticipation prepares for a hard time in advance: mature. Acting out and projection are immature. Undoing is neurotic.
 
 Q: Turning in a report late again and again while saying "I forgot", to express hidden anger at the manager, is:
-- Acting out
+- Impulsive acting out
 - *Passive aggression
-- Sublimation
-- Isolation
+- Sublimation of anger
+- Isolation of affect
 > The anger shows itself in lateness and forgetting: passive aggression. Acting out would be an open, impulsive act. Sublimation would make something valued. Isolation would cut a feeling off from a memory.
 
 Q: Seeing a person as all good one day and all bad the next is:
@@ -1902,21 +1902,21 @@ Q: Seeing a person as all good one day and all bad the next is:
 > All good and then all bad is splitting. Displacement moves a feeling to a safer target. Undoing cancels a thought. Suppression puts a worry aside knowingly.
 
 Q: A patient with OCD who speaks of his father's death without emotion is using:
-- Humour
+- Humour about the loss
 - *Isolation of affect
-- Acting out
-- Altruism
+- Acting out of grief
+- Altruism to others
 > The event is remembered and its feeling is missing: isolation of affect. Humour would find something funny. Acting out would be an impulsive deed. Altruism would help others.
 
 Q: Projective identification differs from projection because:
-- It is always conscious
+- It is always conscious, while projection is always unconscious
 - *The other person is induced to feel or act out the projected feeling
-- It is a mature defence
-- It only occurs in dreams
+- It is a mature defence, while projection is an immature one
+- It only occurs in dreams, while projection occurs in waking life
 > The other person really begins to feel or act it. It is not conscious, it is not mature, and it happens between people who are awake, and not only in dreams.
 
 Q: Erikson's virtue for the school-age stage is:
-- Hope
+- Hopefulness
 - Fidelity
 - *Competence
 - Wisdom
@@ -1967,8 +1967,8 @@ Q: Studying in a rush just before scheduled exams reflects which schedule?
 Q: Bandura's Bobo doll studies demonstrated:
 - Classical conditioning of fear
 - *Observational learning of aggression
-- Learned helplessness
-- Operant extinction
+- Learned helplessness in children
+- Operant extinction of aggression
 > The children copied what they had watched: observational learning. No fear was conditioned. Nobody was made helpless. No reward was withdrawn.
 
 Q: Little Albert's fear spreading from a white rat to a fur coat is called:

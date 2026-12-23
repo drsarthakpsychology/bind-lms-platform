@@ -436,7 +436,7 @@ Q: Medicines that help OCD are mainly:
 - Sleeping tablets, taken at night so that the mind can rest from the thoughts
 - *SSRIs and clomipramine, often at higher doses and taking longer to work
 - Painkillers, since the distress of an obsession is felt in the same areas as pain
-- Antibiotics, since the illness often follows an infection of the throat
+- Antibiotics, taken as a full course until the unwanted thoughts have cleared
 > SSRIs and clomipramine act strongly on serotonin and help OCD. "Sleeping tablets" do not touch obsessions. "Painkillers" have no role. "Antibiotics" treat infections, not OCD.
 
 Q: Constant worry that one's nose is ugly, though others see nothing wrong, with mirror checking, suggests:

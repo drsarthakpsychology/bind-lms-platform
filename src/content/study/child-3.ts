@@ -93,11 +93,11 @@ Do not claim more than the data show. A label that is wrong follows a child for 
 
 :::mcq
 Q: A child's verbal IQ is 70 and performance IQ is 101. The best interpretation is:
-- Full-scale IQ of about 85 describes her well
-- She has intellectual disability
+- Full-scale IQ of about 85 describes her well, because it is the mean of the two and is the most reliable
+- She has intellectual disability, because one of the two main scores has reached 70, the usual cut-off
 - *The large gap makes the full-scale score misleading; look for language, learning or test-language problems
-- The test is broken
-> The gap of 31 points is large, so one total would mislead, and you look for a language, learning or test-language problem. "Full-scale IQ of about 85 describes her well" hides two very different abilities. "She has intellectual disability" does not fit an average performance score, and nothing is known of her daily skills. "The test is broken" is not needed to explain a common pattern.
+- The test is broken or was given wrongly, because the two scores must be close together in every child
+> The gap of 31 points is large, so one total would mislead, and you look for a language, learning or test-language problem. "Full-scale IQ of about 85 describes her well, because it is the mean of the two and is the most reliable" is wrong: this mean hides two very different abilities. "She has intellectual disability, because one of the two main scores has reached 70, the usual cut-off" is wrong, because her performance score is average and nothing is known of her daily skills. "The test is broken or was given wrongly, because the two scores must be close together in every child" is not needed to explain a common pattern.
 
 Q: In a 4 Ps formulation, a parent who lets an anxious child stay home whenever she complains is an example of a:
 - Predisposing factor
@@ -256,11 +256,11 @@ Lisdexamfetamine and mixed amphetamine salts are first choices for adults in sev
 
 :::mcq
 Q: A 10-year-old on methylphenidate has stopped eating lunch and lost weight. The most useful first step is:
-- Stop the medicine permanently
+- Stop the medicine permanently, since weight loss shows that his body cannot tolerate this group of medicines
 - *Give breakfast before the dose, a larger evening meal and snacks, and monitor growth; adjust the dose if needed
-- Add a second stimulant
-- Ignore it; it always settles
-> A good breakfast before the dose, a larger evening meal and snacks usually solve it, and growth is plotted. If weight still falls, the dose is changed. "Stop the medicine permanently" gives up a useful treatment for a problem that can be managed. "Add a second stimulant" would reduce appetite further. "Ignore it; it always settles" is unsafe in a child who is losing weight.
+- Add a second stimulant in the evening, so that the first can be given at a lower dose in the morning
+- Ignore it; it always settles by itself, and talking about food can make a child of this age more worried
+> A good breakfast before the dose, a larger evening meal and snacks usually solve it, and growth is plotted. If weight still falls, the dose is changed. "Stop the medicine permanently, since weight loss shows that his body cannot tolerate this group of medicines" gives up a useful treatment for a problem that can be managed. "Add a second stimulant in the evening, so that the first can be given at a lower dose in the morning" would reduce appetite further. "Ignore it; it always settles by itself, and talking about food can make a child of this age more worried" is unsafe in a child who is losing weight.
 
 Q: An adult with ADHD and a history of cannabis and alcohol misuse wants treatment. Which option is lowest in misuse potential?
 - Immediate-release methylphenidate
@@ -502,18 +502,18 @@ ECT is not given to a minor without the guardian's informed consent **and** the 
 
 :::mcq
 Q: A 12-year-old has had chronic irritability and daily angry outbursts for two years, with no episodes of reduced sleep or grandiosity. A colleague suggests lithium for 'paediatric bipolar disorder'. The best response is:
-- Agree, as irritability is the core of paediatric mania
+- Agree, as irritability is the core of paediatric mania, and lithium works best when started early
 - *Chronic, non-episodic irritability is not mania; consider DMDD, ADHD, anxiety or depression
-- Start valproate instead
-- Diagnose bipolar II disorder
-> Irritability that is there every day for two years is not an episode, so it is not mania, and you think of DMDD, ADHD, anxiety or depression. "Agree, as irritability is the core of paediatric mania" repeats the mistake that led to many wrong diagnoses. "Start valproate instead" treats a wrong diagnosis with a risky medicine. "Diagnose bipolar II disorder" needs episodes of hypomania, and there are none.
+- Start valproate instead, since it suits daily, chronic irritability in a child better than lithium
+- Diagnose bipolar II disorder, since angry outbursts without any grandiosity are hypomania
+> Irritability that is there every day for two years is not an episode, so it is not mania, and you think of DMDD, ADHD, anxiety or depression. "Agree, as irritability is the core of paediatric mania, and lithium works best when started early" repeats the mistake that led to many wrong diagnoses. "Start valproate instead, since it suits daily, chronic irritability in a child better than lithium" treats a wrong diagnosis with a risky medicine. "Diagnose bipolar II disorder, since angry outbursts without any grandiosity are hypomania" needs episodes of hypomania, and there are none.
 
 Q: In the POTS trial for paediatric OCD, the best outcome came from:
-- Sertraline alone
-- CBT alone
+- Sertraline given without CBT
+- CBT given without sertraline
 - *CBT combined with sertraline
-- Placebo
-> CBT combined with sertraline gave the best outcome. Sertraline alone helped less than the two together. CBT alone was strong, and is a good choice where a trained therapist is available. Placebo did least.
+- A placebo tablet
+> CBT combined with sertraline gave the best outcome. Sertraline without CBT helped less than the two together. CBT without sertraline was strong, and is a good choice where a trained therapist is available. The placebo tablet did least.
 :::
 
 ## 3.5 Schools, society and the frontier [core][advanced]
@@ -600,18 +600,18 @@ The second problem is direction. Does the phone make a girl unhappy, or does an 
 
 :::mcq
 Q: Which statement about screen time is best supported as of Nov 2026?
-- Any screen use causes depression
+- Any screen use causes depression in children, and the risk is about the same for one hour as for six
 - *Night-time use that displaces sleep is harmful; average links between total time and well-being are small
-- Screens have no effect on sleep
-- Social media causes autism
-> Night-time use that takes away sleep does harm, while the average link between total time and well-being is small. "Any screen use causes depression" goes far beyond the evidence. "Screens have no effect on sleep" is wrong, since late use delays sleep. "Social media causes autism" has no evidence, and autism begins long before a child uses it.
+- Screens have no effect on sleep, so a phone in the bedroom matters less than the total time in a day
+- Social media causes autism in children who start before the age of three, but not in older children
+> Night-time use that takes away sleep does harm, while the average link between total time and well-being is small. "Any screen use causes depression in children, and the risk is about the same for one hour as for six" goes far beyond the evidence. "Screens have no effect on sleep, so a phone in the bedroom matters less than the total time in a day" is wrong, since late use delays sleep. "Social media causes autism in children who start before the age of three, but not in older children" has no evidence, and autism begins long before a child uses it.
 
 Q: Under the National Education Policy 2020 and RPwD Act 2016, children with specific learning disabilities should mainly be:
-- Sent to special schools
+- Sent to special schools, where teachers have the right training
 - *Included in mainstream classes with early identification and support
-- Excluded from board exams
-- Given medicine
-> The law and the policy both ask for ordinary classes, with early identification and support. "Sent to special schools" separates children who can learn with others. "Excluded from board exams" is the opposite of their right to accommodations. "Given medicine" does not treat a learning disorder.
+- Excluded from board exams, so that they are not under pressure
+- Given medicine first, and moved to a small class if it fails
+> The law and the policy both ask for ordinary classes, with early identification and support. "Sent to special schools, where teachers have the right training", even with trained teachers, separates children who can learn with others. "Excluded from board exams, so that they are not under pressure" is the opposite of their right to accommodations. "Given medicine first, and moved to a small class if it fails" does not treat a learning disorder.
 :::
 
 # Part IV · Exam zone
@@ -713,25 +713,25 @@ export const test = String.raw`
 ## 4.5 Module test [core]
 :::mcq
 Q: The main yardstick for judging a child's behaviour is:
-- The parent's opinion alone
+- The parent's opinion alone, since nobody else sees the child every day
 - *What is expected for the child's age and stage, and whether it impairs life
-- The teacher's opinion alone
-- Whether the child is male
-> Age and stage come first, together with harm to daily life. "The parent's opinion alone" is one view, and an important one, but not the measure. "The teacher's opinion alone" is one view too. "Whether the child is male" does not decide what is a problem.
+- The teacher's opinion alone, since a teacher sees many of the same age
+- Whether the child is male, since boys are expected to be more active
+> Age and stage come first, together with harm to daily life. "The parent's opinion alone, since nobody else sees the child every day" is one view, and an important one, but not the measure. "The teacher's opinion alone, since a teacher sees many of the same age" is one view too. "Whether the child is male, since boys are expected to be more active" does not decide what is a problem.
 
 Q: Which developmental red flag always needs prompt assessment?
-- Late teething
+- Late teething, with no tooth by the first birthday
 - *Loss of previously acquired language or social skills
-- Left-handedness
-- Shyness with strangers at 9 months
-> Loss of language or social skills always needs prompt assessment. Late teething is seldom important. Left-handedness is an ordinary difference. Shyness with strangers at 9 months is a healthy sign of attachment.
+- Left-handedness that is clear before the age of three
+- Strong shyness with strangers at 9 months of age
+> Loss of language or social skills always needs prompt assessment. Late teething, even with no tooth by the first birthday, is seldom important. Left-handedness that is clear before three is an ordinary difference. Shyness with strangers at 9 months is a healthy sign of attachment.
 
 Q: Joint attention is typically present by about:
-- 3 months
+- 2 to 3 months
 - *12 to 18 months
-- 4 years
-- 6 years
-> Pointing and following a point usually appear between 12 and 18 months. At 3 months a baby smiles but does not yet share interest in a third thing. By 4 years its absence is long overdue. By 6 years even more so.
+- 4 to 5 years
+- 6 to 7 years
+> Pointing and following a point usually appear between 12 and 18 months. At 2 to 3 months a baby smiles but does not yet share interest in a third thing. By 4 to 5 years its absence is long overdue. By 6 to 7 years even more so.
 
 Q: Which test is used in India for disability certification in autism?
 - M-CHAT
@@ -741,11 +741,11 @@ Q: Which test is used in India for disability certification in autism?
 > ISAA, the Indian Scale for Assessment of Autism, gives the percentage for the certificate. M-CHAT is a screen for toddlers. VSMS measures daily living skills. Conners is a scale for ADHD.
 
 Q: Intellectual disability requires deficits in intellectual functioning, deficits in adaptive functioning, and:
-- An identified genetic cause
+- A genetic cause found on testing
 - *Onset during the developmental period
-- IQ below 50
-- A seizure disorder
-> The third criterion is onset in childhood or adolescence. An identified genetic cause is found in only some people. "IQ below 50" is wrong, because most have a higher score. A seizure disorder is common but not required.
+- IQ below 50 on two separate tests
+- A seizure disorder in early life
+> The third criterion is onset in childhood or adolescence. A genetic cause is found on testing in only some people. "IQ below 50 on two separate tests" is wrong, because most have a higher score. A seizure disorder in early life is common but not required.
 
 Q: About what proportion of people with intellectual disability have the mild form?
 - 10 in 100
@@ -755,18 +755,18 @@ Q: About what proportion of people with intellectual disability have the mild fo
 > About 85 in 100 have the mild form. "10 in 100" is about the share of the moderate form. "40 in 100" is far too low. "99 in 100" leaves no room for the other three levels.
 
 Q: Diagnostic overshadowing means:
-- Over-diagnosing autism
+- Over-diagnosing autism in every child who is quiet and has few friends
 - *Attributing a new symptom to an existing disability and missing its cause
-- Using too many tests
-- Giving two diagnoses
-> A new symptom is blamed on the disability, and its real cause is missed. Over-diagnosing autism is a different error. Using too many tests is poor planning. Giving two diagnoses is often correct.
+- Using so many tests that the main problem of the child is overlooked
+- Giving two diagnoses when a single one would explain all of the signs
+> A new symptom is blamed on the disability, and its real cause is missed. Over-diagnosing autism in every quiet child is a different error. Using so many tests that the main problem is overlooked is poor planning. Giving two diagnoses when a single one would do is not this, and two are often correct.
 
 Q: A girl with average intelligence has persistent, severe difficulty reading in two languages despite good teaching. The diagnosis is:
-- Intellectual disability
+- Intellectual disability of a mild degree, first seen now
 - *Specific learning disorder with impairment in reading
-- ADHD
-- Selective mutism
-> One skill is stuck in two languages in spite of good teaching, with average intelligence: a specific learning disorder with impairment in reading. Intellectual disability would slow everything. ADHD would show in many tasks, not only in reading. Selective mutism is about not speaking in some places.
+- ADHD, mainly the inattentive form, without treatment
+- Selective mutism, which shows only when she reads aloud
+> One skill is stuck in two languages in spite of good teaching, with average intelligence: a specific learning disorder with impairment in reading. Intellectual disability, even of a mild degree, would slow everything. ADHD, in the inattentive form too, would show in many tasks, not only in reading. Selective mutism does not show only when a child reads aloud: it is about not speaking in some places.
 
 Q: Which is NOT required for an ADHD diagnosis?
 - Several symptoms before 12
@@ -797,11 +797,11 @@ Q: Which is a recognised effect of long-term stimulant treatment in children?
 > A small reduction in height gain is known, so growth is plotted. "Severe addiction in most treated children" is wrong, since treated children do not have more drug problems. "Permanent personality change" does not happen, though a dose that is too high can make a child flat for a time. "Intellectual disability" is not caused by stimulants.
 
 Q: In autism, which statement is correct?
-- Restricted interests alone are enough for diagnosis
+- Restricted interests alone are enough for diagnosis when they fill most of the day
 - *Hyper- or hyporeactivity to sensory input is one of the restricted or repetitive criteria
-- Autism cannot coexist with ADHD
-- Speech delay is required
-> Unusual reactions to the senses are one of the four repetitive patterns. "Restricted interests alone are enough" is wrong, because all three social deficits are needed too. "Autism cannot coexist with ADHD" is an old rule that has been dropped. "Speech delay is required" is wrong, as many autistic people spoke on time.
+- Autism cannot coexist with ADHD, so the clinician has to choose between the two
+- Speech delay is required, so a child who spoke on time cannot be autistic at all
+> Unusual reactions to the senses are one of the four repetitive patterns. "Restricted interests alone are enough" is wrong, because all three social deficits are needed too. "Autism cannot coexist with ADHD, so the clinician has to choose between the two" is an old rule that has been dropped. "Speech delay is required, so a child who spoke on time cannot be autistic at all" is wrong, as many autistic people spoke on time.
 
 Q: Which medicine is approved for irritability associated with autism?
 - Fluoxetine
@@ -822,7 +822,7 @@ Q: A 10-year-old cannot go to school because of stomach aches and fear that her 
 - *Separation anxiety disorder
 - Specific phobia of school buildings
 - Malingering
-> The fear is that something will happen to his mother, which is separation anxiety disorder. Conduct disorder would mean rule-breaking and harm to others. "Specific phobia of school buildings" does not fit, because he fears for his mother. Malingering means pretending for a gain, while his pain is real.
+> The fear is that something will happen to her mother, which is separation anxiety disorder. Conduct disorder would mean rule-breaking and harm to others. "Specific phobia of school buildings" does not fit, because she fears for her mother. Malingering means pretending for a gain, while her pain is real.
 
 Q: In children and adolescents, depressed mood in the criteria may be replaced by:
 - Elevated mood
@@ -832,11 +832,11 @@ Q: In children and adolescents, depressed mood in the criteria may be replaced b
 > Irritable mood may take the place of low mood in the young. Elevated mood points to mania. Anxious mood is common, but does not replace it in the criteria. "Flat mood" is not in the criteria.
 
 Q: Which feature distinguishes conduct disorder from oppositional defiant disorder?
-- Arguing with adults
-- Losing temper
+- Arguing with adults and refusing to follow rules, both at home and at school
+- Losing temper often, with loud shouting, on most days over many months
 - *Serious violations of others' rights, such as cruelty, theft and fire-setting
-- Blaming others
-> Serious violations of others' rights mark conduct disorder. Arguing with adults is part of ODD. Losing temper is also part of ODD. Blaming others belongs to ODD too.
+- Blaming others for his own mistakes and annoying people on purpose
+> Serious violations of others' rights mark conduct disorder. Arguing with adults and refusing to follow rules is part of ODD. Losing temper often, with loud shouting on most days, is also part of ODD. Blaming others and annoying people belongs to ODD too.
 
 Q: DMDD differs from bipolar disorder because irritability in DMDD is:
 - Episodic with reduced need for sleep
@@ -846,25 +846,25 @@ Q: DMDD differs from bipolar disorder because irritability in DMDD is:
 > In DMDD the irritability is there on most days, without episodes. "Episodic with reduced need for sleep" describes mania. "Present only at school" is wrong, since it shows in at least two settings. "Associated with grandiosity" also describes mania.
 
 Q: Reactive attachment disorder requires a history of:
-- Autism in the family
+- Autism in a close relative
 - *Extremely insufficient care
-- Brain injury
-- Premature birth
-> Extremely insufficient care is required. Autism in the family is not part of the rule. Brain injury does not cause it. Premature birth is a risk for other problems, not for this one.
+- An early brain injury
+- Birth before 32 weeks
+> Extremely insufficient care is required. Autism in a close relative is not part of the rule. An early brain injury does not cause it. Birth before 32 weeks is a risk for other problems, not for this one.
 
 Q: Under POCSO, a counsellor who learns of child sexual abuse must:
-- Keep it confidential
+- Keep it confidential until the child agrees to a report
 - *Report it to the police or Special Juvenile Police Unit
-- Investigate personally first
-- Inform only the school principal and wait
-> The counsellor must report to the police or the Special Juvenile Police Unit. "Keep it confidential" is wrong, because safety and the law come first. "Investigate personally first" can harm the child and the case. "Inform only the school principal and wait" does not fulfil the duty.
+- Investigate personally first, to be sure that it is true
+- Inform only the school principal and wait for a decision
+> The counsellor must report to the police or the Special Juvenile Police Unit. "Keep it confidential until the child agrees to a report" is wrong, because safety and the law come first. "Investigate personally first, to be sure that it is true" can harm the child and the case. "Inform only the school principal and wait for a decision" does not fulfil the duty.
 
 Q: A 6-year-old wets the bed four nights a week and has never been dry. Tests are normal. The best long-term treatment is:
-- Imipramine
-- Punishment
+- Imipramine every night until he is dry
+- Punishment for each wet bed, and praise
 - *An enuresis alarm with simple bedtime measures
-- Fluid restriction all day
-> The alarm with simple bedtime measures gives lasting dryness. Imipramine is dangerous in overdose and a last choice. Punishment is harmful and does not work. "Fluid restriction all day" is wrong, since a child should drink well by day.
+- Fluid restriction all day, not only at night
+> The alarm with simple bedtime measures gives lasting dryness. Imipramine every night is dangerous in overdose and a last choice. Punishment for each wet bed is harmful and does not work. "Fluid restriction all day, not only at night" is wrong, since a child should drink well by day.
 
 Q: Most children with encopresis have:
 - Deliberate defiance
@@ -881,11 +881,11 @@ Q: A happy, frequently laughing child with absent speech, seizures and a missing
 > Missing the mother's copy gives Angelman syndrome, with laughter, little speech and fits. Prader-Willi syndrome comes from missing the father's copy. Williams syndrome involves chromosome 7, with fluent speech. Fragile X syndrome involves the X chromosome.
 
 Q: Adults with Down syndrome are at high risk of:
-- Schizophrenia
+- Schizophrenia in early adult life
 - *Early-onset Alzheimer's disease
-- Anorexia nervosa
-- Tourette's disorder
-> Three copies of chromosome 21 bring early-onset Alzheimer's disease. Schizophrenia is linked with 22q11.2 deletion. Anorexia nervosa is not typical of Down syndrome. Tourette's disorder is not typical either.
+- Anorexia nervosa in the teens
+- Tourette's disorder after 40
+> Three copies of chromosome 21 bring early-onset Alzheimer's disease. Schizophrenia in early adult life is linked with 22q11.2 deletion. Anorexia nervosa in the teens is not typical of Down syndrome. Tourette's disorder after 40 is not typical either.
 
 Q: Which therapy has the strongest evidence for an adolescent with anorexia nervosa?
 - Individual psychoanalysis
@@ -895,17 +895,17 @@ Q: Which therapy has the strongest evidence for an adolescent with anorexia nerv
 > Family-based treatment has the strongest evidence, with parents leading the feeding at first. Individual psychoanalysis does not restore weight in time. "Olanzapine alone" does not treat the illness. Hypnotherapy has no good evidence.
 
 Q: Under the Mental Healthcare Act 2017, a minor admitted to a mental health establishment must be:
-- Kept in an adult ward
+- Kept in an adult ward, as long as one parent agrees to it in writing
 - *Housed separately from adults, with a nominated representative or attendant
-- Admitted only by police order
-- Given ECT without permission
-> Minors are housed apart from adults, with a nominated representative or attendant. "Kept in an adult ward" is against the Act. "Admitted only by police order" is wrong, because the nominated representative applies. "Given ECT without permission" is forbidden, as the Board must agree first.
+- Admitted only by police order, with a report sent to the magistrate
+- Given ECT without permission if the psychiatrist finds it necessary
+> Minors are housed apart from adults, with a nominated representative or attendant. "Kept in an adult ward, as long as one parent agrees to it in writing" is against the Act. "Admitted only by police order, with a report sent to the magistrate" is wrong, because the nominated representative applies. "Given ECT without permission if the psychiatrist finds it necessary" is forbidden, as the Board must agree first.
 
 Q: The best approach to a school's request for universal depression screening is:
-- Screen everyone and share all results with teachers
+- Screen everyone and share all results with teachers, so that they can watch the students at risk
 - *Build a whole-school system with trained responders and a clear route to care before any screening
-- Ban phones and do nothing else
-- Refuse to help
-> Trained people and a clear route to care come before any screening. "Screen everyone and share all results with teachers" breaks confidentiality and frightens families. "Ban phones and do nothing else" leaves distress unseen. "Refuse to help" misses a chance to protect students.
+- Ban phones and do nothing else for one year, then compare the students' mood before and after
+- Refuse to help, because questions about mood may put sad ideas into the minds of healthy students
+> Trained people and a clear route to care come before any screening. "Screen everyone and share all results with teachers, so that they can watch the students at risk" breaks confidentiality and frightens families. "Ban phones and do nothing else for one year, then compare the students' mood before and after" leaves distress unseen. "Refuse to help, because questions about mood may put sad ideas into the minds of healthy students" misses a chance to protect students.
 :::
 `;

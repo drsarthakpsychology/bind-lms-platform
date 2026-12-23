@@ -105,17 +105,17 @@ A child who needs more help is sent to a **District Early Intervention Centre (D
 
 :::mcq
 Q: A mother says her 10-year-old 'can concentrate perfectly' on cartoons, so he cannot have an attention problem. The best reply is:
-- She is right; good focus on screens rules out attention problems
+- She is right; good focus on screens rules out attention problems, at home and at school as well
 - *Screens reward attention every second, so focus on them does not rule out an attention problem in duller tasks
-- Watching cartoons causes attention problems
-- Only teachers can judge attention
-> Screens reward attention every second, so good focus on them says little about homework, which is slow and gives no quick reward. "She is right" is the common mistake, because focus on screens does not rule out an attention problem. "Watching cartoons causes attention problems" goes far beyond what we know. "Only teachers can judge attention" forgets that parents and the child each see a part.
+- Watching cartoons causes attention problems, so the first step is to take away every screen in the house
+- Only teachers can judge attention, so what she sees at home cannot help you decide in one way or the other
+> Screens reward attention every second, so good focus on them says little about homework, which is slow and gives no quick reward. "She is right; good focus on screens rules out attention problems" is the common mistake, because focus on screens does not rule out an attention problem. "Watching cartoons causes attention problems, so the first step is to take away every screen in the house" goes far beyond what we know. "Only teachers can judge attention, so what she sees at home cannot help you decide in one way or the other" forgets that parents and the child each see a part.
 
 Q: Which child is MOST likely to be missed by adults?
-- A boy who hits classmates
-- A girl who shouts at teachers
+- A boy who hits his classmates in the playground
+- A girl who shouts at her teachers during lessons
 - *A quiet girl who is worried and sad most days
-- A boy who runs out of class
+- A boy who runs out of class most days
 > A quiet girl who is worried and sad most days disturbs no one, so adults may not notice for years. A boy who hits classmates is noticed the same day. A girl who shouts at teachers is sent for help quickly. A boy who runs out of class cannot be missed.
 
 Q: Meena, 12, tells you alone that an uncle touches her under her clothes, and begs you to tell no one. What do you do?
@@ -272,11 +272,11 @@ Help does not wait for the results. Therapy starts now.
 
 :::mcq
 Q: A 2-year-old used about ten words at 15 months but now uses none and has stopped looking at his parents. The most important point is:
-- Boys talk late, so wait
+- Boys talk later than girls do, so wait
 - *Loss of skills always needs prompt assessment
-- He needs speech therapy only
-- It is a normal phase of development
-> Loss of skills always needs prompt assessment, whatever the cause turns out to be. "Boys talk late, so wait" is wrong because he did talk, and then stopped. "He needs speech therapy only" treats the sign and misses the cause, such as hearing loss, epilepsy or autism. "It is a normal phase of development" is never true of lost words.
+- He needs speech therapy only, twice a week
+- It is a normal phase of development at two
+> Loss of skills always needs prompt assessment, whatever the cause turns out to be. "Boys talk later than girls do, so wait" is wrong because he did talk, and then stopped. "He needs speech therapy only, twice a week" treats the sign and misses the cause, such as hearing loss, epilepsy or autism. "It is a normal phase of development at two" is never true of lost words.
 
 Q: A child of 18 months walks well but does not point to show things or follow her mother's point. Which milestone is missing?
 - Pincer grasp
@@ -379,17 +379,17 @@ Help works. It means teaching parents, changing small things in the classroom, a
 
 :::mcq
 Q: A 9-year-old girl in Kochi daydreams in class, loses her books and forgets instructions, but is quiet and polite. Her mother says, 'She can't have ADHD, she's not naughty.' The best reply is:
-- Correct; ADHD always involves hyperactivity
+- Correct; ADHD always involves hyperactivity that others can see
 - *ADHD can be mainly inattentive, and quiet girls are often missed
-- This is a learning disorder by definition
-- She is too old for ADHD
-> ADHD can be mainly inattentive, and quiet girls like this one are often missed. "ADHD always involves hyperactivity" is wrong, because one form is mainly inattention. "This is a learning disorder by definition" does not fit, since her difficulty is with attention and memory for things, not with one skill such as reading. "She is too old for ADHD" is wrong, because nine is a common age to be found.
+- This is a learning disorder by definition, since lessons are lost
+- She is too old for ADHD, which shows itself before school age
+> ADHD can be mainly inattentive, and quiet girls like this one are often missed. "ADHD always involves hyperactivity" is wrong, because one form is mainly inattention. "This is a learning disorder by definition, since lessons are lost" does not fit, since her difficulty is with attention and memory for things, not with one skill such as reading. "She is too old for ADHD, which shows itself before school age" is wrong, because nine is a common age to be found.
 
 Q: Which feature is needed before ADHD can be diagnosed?
-- A brain scan showing changes
-- High sugar intake
+- A brain scan showing changes in the front of the brain
+- High sugar intake every day, at home or at school
 - *Symptoms in more than one setting, such as home and school
-- Poor marks in every subject
+- Poor marks in every subject for at least one school year
 > Symptoms in more than one setting are needed, because a problem in only one place points to that place. A brain scan showing changes is not part of the diagnosis, and no scan can show ADHD in one child. High sugar intake does not cause ADHD. Poor marks in every subject may have many causes, and some children with ADHD have good marks.
 :::
 
@@ -476,18 +476,18 @@ Early help improves communication, and none of these steps needs a final label. 
 
 :::mcq
 Q: A father in Pune asks whether his son's autism was caused by the MMR vaccine at 15 months. The most accurate answer is:
-- Possibly; it is still being debated
+- Possibly; it is still being debated by scientists in several countries
 - *No. Large studies show no link, and the original claim was fraudulent
-- Yes, in a small number of children
-- Only if several vaccines were given together
-> Large studies show no link, and the original claim was fraudulent and withdrawn. "Possibly; it is still being debated" is wrong, because scientists settled this long ago. "Yes, in a small number of children" has no evidence behind it. "Only if several vaccines were given together" has been studied too, and no link was found. The signs are often first noticed at the age when the vaccine is given, and that is why it looks like a cause.
+- Yes, in a small number of children who were already weak or ill that day
+- Only if several vaccines were given together on the same day as MMR
+> Large studies show no link, and the original claim was fraudulent and withdrawn. "Possibly; it is still being debated by scientists in several countries" is wrong, because scientists settled this long ago. "Yes, in a small number of children who were already weak or ill that day" has no evidence behind it. "Only if several vaccines were given together on the same day as MMR" has been studied too, and no link was found. The signs are often first noticed at the age when the vaccine is given, and that is why it looks like a cause.
 
 Q: Which sign belongs to the restricted and repetitive group?
-- Not pointing to show
-- Poor eye contact
+- Not pointing to show things he finds interesting
+- Poor eye contact when someone speaks to him
 - *Great distress when the route to school changes
-- Not responding to name
-> Great distress when the route to school changes is a need for sameness, which belongs to the restricted and repetitive group. Not pointing to show is a social communication sign. Poor eye contact is also social communication. Not responding to name is social communication too, and it calls for a hearing test.
+- Not responding to his name when he is called
+> Great distress when the route to school changes is a need for sameness, which belongs to the restricted and repetitive group. Not pointing to show things that interest him is a social communication sign. Poor eye contact when someone speaks is also social communication. Not responding to name is social communication too, and it calls for a hearing test.
 :::
 
 ## 1.5 Learning, intelligence and the Indian school [core][starting]
@@ -567,18 +567,18 @@ The national rules for certificates were revised in November 2026. For a learnin
 
 :::mcq
 Q: A Class 5 boy speaks well, understands lessons when they are read aloud, but cannot spell even simple words in English or Marathi despite two years of extra teaching. His general ability is average. The most likely problem is:
-- Intellectual disability
-- *Specific learning disorder with impairment in written expression and reading
-- ADHD
-- Lack of motivation
-> His spelling is stuck in two languages in spite of two years of extra teaching, while his general ability is average. That is a specific learning disorder. Intellectual disability would slow everything, and he understands lessons well when they are read aloud. ADHD would show as poor attention across many tasks, not as one stuck skill. Lack of motivation does not fit two years of extra work.
+- Intellectual disability, mild in degree, which shows first in school work
+- *Specific learning disorder with impairment in written expression, mainly spelling
+- ADHD, mainly inattentive, with careless mistakes in every written task
+- Lack of motivation after two years of extra teaching and poor marks
+> His spelling is stuck in two languages in spite of two years of extra teaching, while his general ability is average. That is a specific learning disorder. Intellectual disability, even mild in degree, would slow all school work, and he understands lessons well when they are read aloud. ADHD, with careless mistakes, would show as poor attention across many tasks, not as one stuck skill. Lack of motivation does not fit two years of extra work.
 
 Q: Under the RPwD Act 2016, which of these is a recognised disability?
-- Exam anxiety
+- Severe anxiety before exams
 - *Specific learning disability
-- Laziness
-- Left-handedness
-> Specific learning disability is one of the 21 disabilities listed in the Act. Exam anxiety can be painful and treatable, but it is not on the list. Laziness is a judgement, not a disability. Left-handedness is an ordinary difference between people.
+- Laziness in school work
+- Left-handedness in writing
+> Specific learning disability is one of the 21 disabilities listed in the Act. Severe anxiety before exams can be painful and treatable, but it is not on the list. Laziness in school work is a judgement, not a disability. Left-handedness in writing is an ordinary difference between people.
 :::
 
 ## 1.6 Level check · Starting [core][starting]
@@ -586,11 +586,11 @@ Twelve or more right out of fifteen opens the Beginner level. If you already kno
 
 :::mcq
 Q: Which statement about child mental health is most accurate?
-- Children have the same illnesses as adults, only milder
+- Children have the same illnesses as adults, only milder and shorter
 - *Whether a behaviour is a problem depends on the child's age and stage
-- Children cannot describe their own feelings
-- Parents always know best what a child feels
-> Age and stage are the yardstick, so the same behaviour can be ordinary at three and a problem at twelve. "The same illnesses as adults, only milder" is wrong, because some conditions begin in childhood and they are not always mild. "Children cannot describe their own feelings" is wrong, since many can from about eight years. "Parents always know best what a child feels" is wrong, because adults often miss worry and sadness.
+- Children cannot describe their own feelings until they are teenagers
+- Parents always know best what a child feels, so ask only the parents
+> Age and stage are the yardstick, so the same behaviour can be ordinary at three and a problem at twelve. "The same illnesses as adults, only milder" is wrong, because some conditions begin in childhood and they are not always mild. "Children cannot describe their own feelings until they are teenagers" is wrong, since many can from about eight years. "Parents always know best what a child feels, so ask only the parents" is wrong, because adults often miss worry and sadness.
 
 Q: Why do parents and teachers often disagree about a child?
 - One of them is lying
@@ -607,10 +607,10 @@ Q: Which group of children is most often missed?
 > Quiet, anxious or sad children disturb no one, so they are brought late or never. Children who hit others are noticed at once. Children who run out of class are quickly reported. Children who shout in class are seldom missed either.
 
 Q: Joint attention means:
-- Paying attention for a long time
+- Paying attention to one thing for a long time without looking away from it
 - *Sharing interest in something with another person by pointing and looking
-- Two children playing side by side
-- Attending to two tasks at once
+- Two children playing side by side with the same toys, each in their own game
+- Attending to two tasks at once, such as listening and drawing a picture
 > Sharing interest in something with another person, by pointing and looking, is joint attention. Paying attention for a long time is sustained attention. Two children playing side by side is parallel play. Attending to two tasks at once is divided attention.
 
 Q: A child loses words she used to say. The best response is:
@@ -628,66 +628,66 @@ Q: What must always be checked in a child with delayed speech?
 > Hearing comes first, because a child who cannot hear words cannot learn them, and hearing loss can be helped. Blood sugar does not explain late speech. Height is part of a general check but does not answer this question. Handedness has nothing to do with it.
 
 Q: RBSK and District Early Intervention Centres are mainly for:
-- Treating adult psychosis
+- Treating adult psychosis in villages where there is no psychiatrist
 - *Screening children for developmental delays and other problems, and providing early help
-- Running exams
-- Licensing psychologists
-> RBSK screens children for the 4 Ds, and the centres assess them and give early help. Treating adult psychosis is the work of psychiatric services. Running exams belongs to school boards. Licensing psychologists belongs to the professional council.
+- Running board exams, with extra time and a writer for those in need
+- Licensing psychologists and checking their training every few years
+> RBSK screens children for the 4 Ds, and the centres assess them and give early help. Treating adult psychosis in villages is the work of psychiatric services. Running board exams, with extra time for some, belongs to school boards. Licensing psychologists and checking their training belongs to the professional council.
 
 Q: Which is a symptom of inattention?
-- Blurting out answers
-- Climbing on furniture
+- Blurting out answers before the question ends
+- Climbing on furniture when others are seated
 - *Losing things needed for school nearly every day
-- Talking non-stop
+- Talking non-stop in class and at meals
 > Losing things needed for school nearly every day is a sign of inattention. Blurting out answers is impulsivity. Climbing on furniture is hyperactivity. Talking non-stop is also hyperactivity.
 
 Q: Which statement about ADHD is true?
-- It is caused by eating sugar
-- It is a sign of poor parenting
+- It is caused by eating too much sugar in the early years
+- It is a sign of poor parenting and of rules that change
 - *Girls often have the quiet, inattentive form and are missed
-- Everyone grows out of it by 12
-> Girls often have the quiet, inattentive form and are missed. "It is caused by eating sugar" was tested and not found. "It is a sign of poor parenting" is wrong, because genes play the largest part. "Everyone grows out of it by 12" is wrong, since inattention often stays into adult life.
+- Everyone grows out of it by 12, when the brain is mature
+> Girls often have the quiet, inattentive form and are missed. "It is caused by eating too much sugar in the early years" was tested and not found. "It is a sign of poor parenting and of rules that change" is wrong, because genes play the largest part. "Everyone grows out of it by 12, when the brain is mature" is wrong, since inattention often stays into adult life.
 
 Q: A boy plays video games for hours without a break. This means:
-- He cannot have ADHD
+- He cannot have ADHD, since his attention is strong
 - *Focus on fast, rewarding screens does not rule out ADHD
-- He has autism
-- He has a learning disorder
-> A game rewards him every second, so focus on it does not rule out ADHD, which shows most in slow, dull tasks. "He cannot have ADHD" is therefore wrong. "He has autism" does not follow from liking games. "He has a learning disorder" would need a school skill that is stuck.
+- He has autism, since he prefers a screen to people
+- He has a learning disorder, so he avoids school work
+> A game rewards him every second, so focus on it does not rule out ADHD, which shows most in slow, dull tasks. "He cannot have ADHD, since his attention is strong" is therefore wrong. "He has autism, since he prefers a screen to people" does not follow from liking games. "He has a learning disorder, so he avoids school work" would need a school skill that is stuck.
 
 Q: Which is a social communication sign of autism?
-- Lining up toys
+- Lining up toys in the same order
 - Distress at a change of routine
 - *Not bringing things to show a parent
 - Covering ears at loud sounds
 > Not bringing things to show a parent is a lack of sharing, which is social communication. Lining up toys is a repetitive behaviour. Distress at a change of routine is a need for sameness. Covering ears at loud sounds is a sensory difference.
 
 Q: Which statement about autism is correct?
-- It is caused by cold mothers
-- It is caused by the MMR vaccine
+- It is caused by cold mothers who do not hold or talk to their babies
+- It is caused by the MMR vaccine when it is given too early in life
 - *It is a lifelong developmental difference that varies greatly between people
-- Every autistic person has an intellectual disability
-> Autism is a lifelong developmental difference that varies greatly between people. "Caused by cold mothers" is an old and harmful myth. "Caused by the MMR vaccine" was a fraudulent claim. "Every autistic person has an intellectual disability" is wrong, as many have average or high ability.
+- Every autistic person has an intellectual disability of some degree
+> Autism is a lifelong developmental difference that varies greatly between people. "Caused by cold mothers who do not hold or talk to their babies" is an old and harmful myth. "Caused by the MMR vaccine when it is given too early" was a fraudulent claim. "Every autistic person has an intellectual disability of some degree" is wrong, as many have average or high ability.
 
 Q: A specific learning disorder differs from intellectual disability because:
-- It affects only boys
+- It affects only boys, while intellectual disability affects boys and girls
 - *The difficulty is narrow (for example reading) with usually average general ability
-- It cannot be helped
-- It always comes with ADHD
-> The difficulty is narrow, for example in reading, while general ability is usually average. "It affects only boys" is wrong, because girls have it too. "It cannot be helped" is wrong, since remedial teaching works. "It always comes with ADHD" is wrong, although the two often go together.
+- It cannot be helped, while intellectual disability improves with teaching
+- It always comes with ADHD, while intellectual disability comes by itself
+> The difficulty is narrow, for example in reading, while general ability is usually average. "It affects only boys, while intellectual disability affects boys and girls" is wrong, because girls have it too. "It cannot be helped, while intellectual disability improves with teaching" is wrong, since remedial teaching works. "It always comes with ADHD, while intellectual disability comes by itself" is wrong, although the two often go together.
 
 Q: A girl reads English poorly but has had English lessons only since last year after moving from a Tamil-medium school. The best view is:
-- She has dyslexia
-- She has intellectual disability
+- She has dyslexia, because reading is weak while her speech and her memory are good enough for class
+- She has intellectual disability, because a new language is learned within a year by most children
 - *Her difficulty may reflect limited exposure; learning disorder needs persistence despite adequate teaching
-- She has ADHD
-> She has had English for only one year, so limited exposure may explain it. "She has dyslexia" is too early, as the difficulty must persist despite proper teaching. "She has intellectual disability" does not follow from one weak language. "She has ADHD" is not suggested by anything here.
+- She has ADHD, because reading a new language needs long attention, and hers seems to be poor
+> She has had English for only one year, so limited exposure may explain it. "She has dyslexia, because reading is weak while her speech and her memory are good enough for class" is too early, as the difficulty must persist despite proper teaching. "She has intellectual disability, because a new language is learned within a year by most children" does not follow from one weak language. "She has ADHD, because reading a new language needs long attention, and hers seems to be poor" is not suggested by anything here.
 
 Q: Which help works best for a child with a specific reading disorder?
-- More hours of the same tuition
-- Punishment for careless mistakes
+- More hours of the same tuition with the same books, five days a week
+- Punishment for careless mistakes, with a small reward for each page without one
 - *Structured remedial teaching matched to the difficulty, plus exam accommodations
-- Moving to a special school for intellectual disability
-> Step by step remedial teaching aimed at the difficulty, with exam accommodations, helps most. More hours of the same tuition repeats what has already failed. Punishment for careless mistakes adds shame and teaches nothing. A special school for intellectual disability is wrong for a child whose general ability is average.
+- Moving to a special school for intellectual disability, where classes are small
+> Step by step remedial teaching aimed at the difficulty, with exam accommodations, helps most. More hours of the same tuition with the same books repeats what has already failed. Punishment for careless mistakes adds shame and teaches nothing. A special school for intellectual disability is wrong for a child whose general ability is average.
 :::
 `;

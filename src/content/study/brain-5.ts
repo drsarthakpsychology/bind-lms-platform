@@ -262,18 +262,18 @@ In multiple sclerosis, a hot bath can make vision or strength worse for a while.
 
 :::mcq
 Q: The rising phase of the action potential is caused mainly by:
-- Potassium leaving the cell
+- Potassium leaving the cell through leak channels
 - *Sodium entering through voltage-gated channels
 - Chloride entering through GABA-A channels
-- The sodium-potassium pump
+- The sodium-potassium pump pushing sodium inwards
 > Sodium entering through voltage-gated channels makes the line rise, and each opened channel helps to open more. Potassium leaving makes it fall again. Chloride through GABA-A channels holds the cell back. The pump works slowly in the background and makes no spike.
 
 Q: During the relative refractory period a neuron:
-- Cannot fire whatever the stimulus
+- Cannot fire, whatever the strength of the stimulus
 - *Can fire, but only to a stronger than usual stimulus
-- Fires spontaneously
-- Has a reversed resting potential
-> In the relative period some potassium channels are still open, so a stronger than usual push is needed. "Cannot fire whatever the stimulus" describes the absolute period. The neuron does not fire spontaneously then; it is harder to fire. The resting potential is slightly lower for a moment, not reversed.
+- Fires spontaneously, without any stimulus at all
+- Has a reversed resting potential, positive inside
+> In the relative period some potassium channels are still open, so a stronger than usual push is needed. "Cannot fire, whatever the strength of the stimulus" describes the absolute period. The neuron does not fire spontaneously then; it is harder to fire. The resting potential is slightly lower for a moment, not reversed.
 
 Q: Read the assertion and reason. Assertion (A): Action potentials normally travel in one direction along an axon. Reason (R): The membrane just behind the spike is in its refractory period.
 - *Both A and R are true, and R is the correct explanation of A
@@ -283,10 +283,10 @@ Q: Read the assertion and reason. Assertion (A): Action potentials normally trav
 > Both statements are true, and the second explains the first. Just behind the spike the sodium channels are inactivated, so the spike cannot turn back and must move forward.
 
 Q: In a neuron, the Goldman equation predicts the resting potential as:
-- The equilibrium potential of sodium
+- The equilibrium potential of sodium alone, since sodium starts the spike
 - *A weighted average of ion equilibrium potentials, weighted by permeability
-- The sum of all ion concentrations
-- Zero, because charges balance
+- The sum of all ion concentrations on the two sides of the membrane
+- Zero, because the positive and negative charges balance across the membrane
 > The Goldman equation gives an average of the balance points, weighted by how easily each ion crosses. The equilibrium potential of sodium alone would be about plus 60, which is far from rest. Adding up concentrations gives no voltage. The answer is not zero, because the charges are not equal on the two sides of the wall.
 
 Q: Which fibres carry the dull, burning "second pain" after a stubbed toe?
@@ -495,10 +495,10 @@ Release is also less certain than pictures suggest. At many brain synapses a spi
 
 :::mcq
 Q: Tetanus toxin causes rigid spasms, while botulinum toxin causes floppy paralysis, because tetanus toxin mainly blocks release from:
-- Motor neurons to muscle
+- Motor neurons ending on skeletal muscle
 - *Inhibitory interneurons in the spinal cord
-- Sensory neurons in the skin
-- Dopamine neurons
+- Sensory neurons that begin in the skin
+- Dopamine neurons of the substantia nigra
 > Tetanus toxin silences the inhibitory interneurons of the cord, so motor neurons lose their brake and fire without control. Blocking the motor neurons to muscle is what botulinum does, and it makes muscles floppy. Sensory neurons in the skin would give numbness. Dopamine neurons are not its target.
 
 Q: Match the agent with its action. Which pair is correct?
@@ -517,8 +517,8 @@ Q: The main way dopamine's action in the striatum is ended is:
 
 Q: A woman's eyelids droop and her speech fades as the day goes on; she recovers after rest. The most likely mechanism is:
 - *Antibodies against muscle nicotinic receptors
-- Antibodies against NMDA receptors
-- Loss of dopamine neurons
+- Antibodies against brain NMDA receptors
+- Loss of dopamine neurons in the midbrain
 - Damage to cerebellar Purkinje cells
 > Weakness that grows with use and recovers with rest fits antibodies against muscle nicotinic receptors: myasthenia gravis. Antibodies against NMDA receptors cause psychosis, seizures and confusion. Loss of dopamine neurons gives slowness, stiffness and tremor. Purkinje cell damage gives clumsy, unsteady movement.
 :::
@@ -756,14 +756,14 @@ Q: Glutamate-induced neuronal death after a stroke is mainly due to:
 - Excess chloride entry through GABA-A receptors
 - *Excess calcium entry, largely through NMDA receptors
 - Loss of potassium leak channels
-- Blocked acetylcholinesterase
+- Blocked acetylcholinesterase at the synapses
 > Glutamate holds NMDA gates open, calcium floods in and switches on enzymes that destroy the cell. Chloride through GABA-A receptors calms a cell and does not kill it. Losing potassium leak channels is not what a stroke does. Blocked acetylcholinesterase is pesticide poisoning.
 
 Q: Flumazenil reverses a benzodiazepine overdose because it is:
-- A GABA-A agonist
+- An agonist at the GABA binding site of the GABA-A receptor
 - *An antagonist at the benzodiazepine site of the GABA-A receptor
-- A GABA-B agonist
-- An NMDA antagonist
+- An agonist at the GABA-B receptor of the spinal cord
+- An antagonist at the channel of the NMDA receptor
 > Flumazenil sits at the benzodiazepine site, does nothing itself and keeps the benzodiazepine out. A GABA-A agonist would deepen the sleep. A GABA-B agonist is baclofen. An NMDA antagonist is ketamine or memantine.
 
 Q: Read the assertion and reason. Assertion (A): Combining alcohol with a barbiturate is more dangerous than combining alcohol with a benzodiazepine. Reason (R): Barbiturates can open the GABA-A channel directly at high doses, whereas benzodiazepines only enhance GABA's own action.
@@ -774,17 +774,17 @@ Q: Read the assertion and reason. Assertion (A): Combining alcohol with a barbit
 > Both statements are true, and the second explains the first. A benzodiazepine can only strengthen the GABA that is there, so alone it has a ceiling. A barbiturate can open the gate by itself, so with alcohol there is no ceiling.
 
 Q: Which receptor is a target of varenicline?
-- Muscarinic M1
+- Muscarinic M1 acetylcholine
 - *Nicotinic alpha-4 beta-2
-- NMDA
-- GABA-B
+- NMDA-type glutamate
+- GABA-B (metabotropic)
 > Varenicline turns the nicotinic alpha-4 beta-2 receptor partly on, which eases craving. Muscarinic M1 is linked to memory. NMDA is where memantine acts. GABA-B is where baclofen acts.
 
 Q: Small pupils, drooling, slow pulse, wheeze and muscle twitching after drinking a pesticide suggest:
-- Anticholinergic poisoning
+- Anticholinergic (muscarinic receptor blocker) poisoning
 - *Organophosphate (acetylcholinesterase inhibitor) poisoning
-- Opioid overdose alone
-- Serotonin syndrome
+- Opioid overdose alone, from tablets taken earlier
+- Serotonin syndrome from two antidepressants together
 > Drooling, tiny pupils, a slow pulse and twitching mean too much acetylcholine, as in organophosphate poisoning. Anticholinergic poisoning is the reverse: dry skin, wide pupils, fast pulse. Opioid overdose gives tiny pupils and slow breathing, but not drooling and twitching. Serotonin syndrome gives wide pupils, a fast pulse and jerky, overactive reflexes.
 :::
 
@@ -1059,24 +1059,24 @@ Q: The rate-limiting enzyme for serotonin synthesis is:
 > Tryptophan hydroxylase does the slow first step from tryptophan, so it sets the speed for serotonin. Tyrosine hydroxylase is the slow step for dopamine and noradrenaline. Monoamine oxidase A breaks serotonin down. Choline acetyltransferase makes acetylcholine.
 
 Q: Endocannabinoids such as anandamide are best described as:
-- Peptides stored in dense-core vesicles
+- Peptide messengers stored in dense-core vesicles and released by rapid firing
 - *Lipid messengers made on demand that act backwards on presynaptic CB1 receptors
-- Monoamines cleared by reuptake
-- Gases that act on guanylyl cyclase
+- Monoamine messengers made from tyrosine and cleared by reuptake pumps
+- Gas messengers that pass through membranes and act on guanylyl cyclase
 > Anandamide is a fat, made on demand, that travels backwards to CB1 receptors on the sending neuron. Peptides in dense-core vesicles are messengers such as endorphin. Monoamines are cleared by reuptake pumps, and it is not one. Gases such as nitric oxide act on guanylyl cyclase.
 
 Q: A man has sudden episodes of falling asleep and collapses at the knees when he laughs, without losing awareness. CSF testing would most likely show low:
-- Dopamine
-- Serotonin
+- Dopamine (from tyrosine)
+- Serotonin (5-HT)
 - *Orexin (hypocretin)
-- Melatonin
+- Melatonin (pineal)
 > Sleep attacks with cataplexy on laughing mean narcolepsy type 1, in which orexin cells are lost. Low dopamine gives the slowness of Parkinson's disease. Low serotonin is not a test for any sleep illness. Low melatonin affects the timing of sleep and does not make the knees buckle.
 
 Q: Caffeine promotes wakefulness mainly by:
-- Releasing histamine
+- Releasing extra histamine
 - *Blocking adenosine receptors
 - Blocking orexin receptors
-- Inhibiting MAO
+- Inhibiting the enzyme MAO
 > Caffeine blocks adenosine receptors, so the sleep-pressure signal is not felt. It does not work by releasing histamine. Blocking orexin receptors would make you sleepy. Inhibiting MAO is how one group of antidepressants works.
 
 Q: In the prefrontal cortex, where dopamine transporters are scarce, dopamine is cleared largely by:

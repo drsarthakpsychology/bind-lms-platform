@@ -1375,10 +1375,10 @@ Q: First-line treatment for chronic insomnia is:
 
 Q: About how much diazepam equals alprazolam 0.5 mg?
 - 1 mg
-- 5 mg
+- 2 mg
 - *10 mg
 - 50 mg
-> 0.5 mg of alprazolam equals about 10 mg of diazepam. 1 mg and 5 mg are too little, so withdrawal could follow the change. 50 mg is far too much and could be dangerous.
+> 0.5 mg of alprazolam equals about 10 mg of diazepam. 1 mg and 2 mg are too little, so withdrawal could follow the change. 50 mg is far too much and could be dangerous.
 :::
 `;
 

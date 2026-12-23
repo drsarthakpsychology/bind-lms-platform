@@ -244,17 +244,17 @@ In every case you did the same five things. You looked at **the moment** when it
 
 :::mcq
 Q: In Case 2, Daniel says breaks in therapy "don't bother me" while becoming more anxious before each one. This best illustrates:
-- Concordant countertransference
+- Concordant countertransference, with the feeling shared
 - *A predicted dismissing transference, with the need hidden
-- Primary process thinking
-- Sublimation
+- Primary process thinking, with no sense of time
+- Sublimation, with the need turned into useful work
 > "Breaks don't bother me", said by a man whose anxiety rises before every break, is the dismissing pattern that was predicted, with the need hidden. Countertransference would be the therapist's feeling. Primary process is dream-like thinking. Sublimation would turn the need into something useful.
 
 Q: When formulating, which statement shows the highest level of inference?
-- "She cried when talking about her mother"
+- "She cried when she was talking about her mother"
 - "She seems to avoid talking about her mother"
 - *"She defends against rage at a mother who abandoned her"
-- "She is 34 and works as a nurse"
+- "She is 34, works as a nurse and lives alone"
 > "Defends against rage at a mother who abandoned her" goes far beyond what was seen, so it is the highest level of inference. That she cried is an observation. That she seems to avoid the subject is a small step. Her age and work are plain facts.
 
 Q: In Meera's case, which event would best support the formulation?
@@ -406,9 +406,9 @@ Uneven. Supportive-expressive therapy and MBT have been tested for many years. T
 
 :::mcq
 Q: A brief therapy model where the approaching end of treatment is deliberately used to work on lifelong feelings about separation is:
-- ISTDP
+- Davanloo's intensive ISTDP
 - *Mann's time-limited psychotherapy
-- MBT
+- Mentalisation-based treatment
 - Supportive-expressive therapy
 > Mann fixed the end on the first day and worked with what it stirs up. ISTDP is known for challenging defences. MBT is about thinking about minds under stress. Supportive-expressive therapy is guided by the CCRT.
 
@@ -520,17 +520,17 @@ Guidelines weigh amount and quality of evidence, and also cost. The British depr
 
 :::mcq
 Q: A small trial finds no significant difference between psychodynamic therapy and CBT for anxiety. The most accurate conclusion is:
-- The two therapies are proven equivalent
-- Psychodynamic therapy is superior
+- The two therapies are proven equivalent, so no more studies are needed
+- Psychodynamic therapy is superior, because it matched a stronger rival
 - *The trial cannot rule out a meaningful difference; larger studies are needed
-- CBT is useless
+- CBT is useless for anxiety, because it did no better than another therapy
 > A small trial can miss a real difference, so it cannot rule one out, and larger studies are needed. That is why equivalence is not proven. Nothing here shows that psychodynamic therapy is superior. Nothing shows that CBT is useless.
 
 Q: Which statement about long-term psychodynamic psychotherapy (LTPP) is fairest?
-- It is proven superior to all shorter treatments
-- It has no evidence at all
+- It is proven superior to all shorter treatments, so it should be offered to anyone with a complex problem
+- It has no evidence at all, because nobody has ever studied a treatment that lasts longer than one year
 - *Some meta-analyses support it for complex problems, but their methods were disputed and the question remains open
-- It is recommended first line for all depression
+- It is recommended first line for all depression, because its effects have been shown to last longest
 > Some poolings support it for complex problems, and their methods were disputed, so the question is open. It is not proven superior to all shorter treatments. It is wrong that there is no evidence at all. It is not the first choice for all depression.
 
 Q: A new trial finds that one therapy is far better than CBT. All its authors invented that therapy and trained the therapists in both groups. What is your best first reaction?
@@ -642,10 +642,10 @@ There is a gap on the side of evidence. Hardly any good trial of dynamic therapy
 
 :::mcq
 Q: Which statement about Girindrasekhar Bose is correct?
-- He trained in Vienna under Freud
+- He trained in Vienna under Freud and brought the method back to Calcutta after the First World War
 - *He developed an analytic method independently and founded the Indian Psychoanalytic Society in 1922
-- He rejected the idea of the unconscious
-- He founded behaviour therapy in India
+- He rejected the idea of the unconscious and explained symptoms by habits learned in childhood
+- He founded behaviour therapy in India and set up its first training clinic in Calcutta
 > Bose worked out his method by himself and founded the society in 1922. He did not train in Vienna, since he knew Freud mainly through letters. He did not reject the unconscious, because his thesis was about repression. Behaviour therapy was not his field.
 
 Q: A couple in conflict both confide in their son and use him as a messenger. In Bowen's terms this is:
@@ -749,22 +749,22 @@ Q: According to signal anxiety theory, what does anxiety do?
 > Anxiety warns the ego, and the ego switches on a defence. It does not cause psychosis directly. It is not always caused by physical illness, although illness must be checked. It does not replace the superego.
 
 Q: Which caregiving feature did Ainsworth find most linked to secure attachment?
-- Strict discipline
+- Strict, steady discipline from the first months of life
 - *Sensitive, prompt and fitting responses to the infant's signals
-- Constant physical holding
-- Early independence training
+- Constant physical holding, by day and through the night
+- Early training in independence and in playing alone
 > Sensitive, prompt and fitting responses were most linked to security. Strict discipline, holding all the time and training for early independence were not what made babies secure.
 
 Q: Hartmann's "conflict-free sphere" refers to:
-- The superego's ideals
+- The superego's ideals, which grow once the Oedipal conflict is settled
 - *Ego functions such as perception, memory and language that develop without conflict
-- Dreams without wishes
-- The latency stage
+- Dreams without wishes, which appear when the day has been free of worry
+- The latency stage, in which sexual conflicts rest until puberty
 > Hartmann meant functions such as perception, memory and language, which grow without conflict. The ideals of the superego, dreams and the latency stage are other Freudian ideas.
 
 Q: Which defence belongs to the highest adaptive level?
-- Splitting
-- Denial
+- Splitting others
+- Denial of facts
 - *Anticipation
 - Acting out
 > Anticipation keeps the feeling in view and prepares for it, so it is a high adaptive defence. Splitting is major image-distorting. Denial belongs to disavowal. Acting out belongs to the action level.
@@ -784,10 +784,10 @@ Q: A patient fills the therapist with despair she cannot express, and the therap
 > The feeling reaches the therapist because the patient has no words for it, so its use is communication. Control would steer the therapist into a role. Evacuation would only get rid of the feeling. Sublimation is a separate defence.
 
 Q: Winnicott's "good-enough mother":
-- Never fails her infant
+- Never fails her infant, so that the child never meets frustration
 - *Adapts closely at first, then fails in bearable ways that help the child grow
-- Is emotionally distant
-- Always uses strict routines
+- Is emotionally distant, so that the child learns early to cope alone
+- Always uses strict routines, so that the child knows what comes next
 > She fits the baby closely at first, then fails in ways that can be borne, and the child grows. A mother who never fails would leave nothing to learn. Emotional distance and strict routines are not what Winnicott meant.
 
 Q: Kernberg's borderline personality organisation includes all EXCEPT:
@@ -798,16 +798,16 @@ Q: Kernberg's borderline personality organisation includes all EXCEPT:
 > Reality testing is broadly kept in borderline organisation, so its loss is the exception. Identity diffusion, splitting and unstable relationships are all part of the picture.
 
 Q: Kohut's "transmuting internalisation" follows:
-- Severe trauma
+- Severe trauma in the early years of life
 - *Small, repaired failures by selfobjects
-- Interpretation of envy
-- Behavioural conditioning
+- Interpretation of envy by the therapist
+- Behavioural conditioning by the parents
 > Small failures that are repaired let the self take over the job. Severe trauma damages the self. Interpreting envy is Kernberg's approach. Conditioning belongs to learning theory.
 
 Q: The infant attachment pattern most associated with later dissociation is:
 - Secure
-- Avoidant
-- Ambivalent
+- Insecure-avoidant
+- Insecure-ambivalent
 - *Disorganised
 > Disorganised attachment is the one linked to later dissociation. Secure, avoidant and ambivalent babies each have an organised way of dealing with fear.
 
@@ -826,17 +826,17 @@ Q: In Bartholomew's model, positive self and negative other is:
 > "I am fine, others are not to be relied on" is dismissing. Secure is positive about both. Preoccupied doubts the self and trusts others. Fearful is negative about both.
 
 Q: Feelings of romantic attraction a patient develops towards the therapist should be:
-- Reciprocated if genuine
-- Ignored completely
+- Reciprocated if genuine, once some months of therapy have passed
+- Ignored completely, so that the patient is not embarrassed
 - *Explored with care within firm boundaries, never acted on
 - Treated as a reason to end therapy immediately
 > Loving feelings are explored with care, inside firm limits, and never acted on. Returning them is a serious violation. Ignoring them loses something important. Ending at once would punish the patient for a feeling.
 
 Q: Winnicott's paper "Hate in the countertransference" describes:
-- Concordant countertransference
+- Concordant countertransference: feeling just what the patient is feeling
 - *Objective countertransference: reactions most people would have to the patient
-- Transference neurosis
-- Superego resistance
+- Transference neurosis: old conflicts coming alive around the therapist
+- Superego resistance: the patient feels too guilty to allow any improvement
 > Winnicott described the objective kind, a reaction that most people would have to this patient. Concordant means feeling as the patient feels. A transference neurosis and superego resistance are things on the patient's side.
 
 Q: "When you say you were 'fine', what did that feel like in your body?" is an example of:
@@ -847,10 +847,10 @@ Q: "When you say you were 'fine', what did that feel like in your body?" is an e
 > Asking for more about her own words is clarification. Confrontation would point to something she has not noticed. An interpretation would add a hidden meaning. Working through is the long repetition of an insight.
 
 Q: In the CCRT, "I expect people will find me boring" is the:
-- Wish
+- Wish of the Self
 - *Response of Other
 - Response of Self
-- Defence
+- Defence of the Self
 > What I expect others to feel about me is the Response of Other. The Wish would be "I want them to be interested". The Response of Self would be what I do then, such as going quiet. "Defence" is a corner of Malan's triangle, not a part of the CCRT.
 
 Q: Which brief model relentlessly challenges defences to unlock feelings?
@@ -861,24 +861,24 @@ Q: Which brief model relentlessly challenges defences to unlock feelings?
 > Davanloo's ISTDP is known for steadily challenging defences. Mann's TLP works with the time limit. DIT looks at one relationship pattern in depression. Supportive-expressive therapy joins support with interpretation.
 
 Q: Which statement about the evidence base is most accurate?
-- Psychodynamic therapy has more high-quality trials than CBT
+- Psychodynamic therapy has more high-quality trials than CBT, and most of them show that it is the stronger treatment
 - *Short-term psychodynamic therapy beats no treatment for several disorders and is broadly comparable to other therapies in available trials
-- No randomised trials of psychodynamic therapy exist
-- Long-term therapy has been proven superior to all brief therapies
+- No randomised trials of psychodynamic therapy exist, because what happens in it cannot be compared between patients
+- Long-term therapy has been proven superior to all brief therapies, whatever the disorder being treated
 > Short-term dynamic therapy beats no treatment for several disorders and is broadly similar to other therapies in the trials we have. CBT has more high-quality trials, not fewer. Randomised trials of dynamic therapy do exist. That long therapy is superior to every brief one is not proven.
 
 Q: Researcher allegiance means:
-- Patients prefer one therapy
+- Patients tend to stay longer in the therapy they prefer
 - *Results tend to favour the therapy the researchers prefer
-- Therapists follow manuals strictly
-- Funding comes from government
+- Therapists in a trial tend to follow their manuals strictly
+- Studies tend to be larger when the government funds them
 > Allegiance means that results tend to favour the therapy the researchers believe in. What patients prefer, following a manual and who pays for the study are other matters.
 
 Q: Bose's "theory of the opposite wish" states that:
-- All wishes are sexual
+- All wishes are sexual at first; the opposite feeling appears only after puberty
 - *Each wish has an opposite; one side is repressed while the other is expressed
-- Wishes are learned through conditioning
-- Only the superego has wishes
+- Wishes are learned through conditioning; the opposite wish comes from punishment
+- Only the superego has wishes; the ego and the id act on needs alone
 > Each wish has its opposite, and one side is repressed while the other shows. Bose did not say that all wishes are sexual, or that they are learned by conditioning. Wishes do not belong only to the superego.
 
 Q: Roland's term for an Indian self experienced through family relationships and hierarchy is:

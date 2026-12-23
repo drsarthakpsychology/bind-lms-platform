@@ -477,11 +477,11 @@ Q: A patient with borderline personality disorder and no comorbid illness asks f
 > No medicine treats the disorder itself, and structured therapy is the main treatment. Lamotrigine did no better than a dummy tablet in a large trial. Clonazepam every day risks dependence and more impulsive acts. Lithium is not first line here, and it is dangerous in overdose.
 
 Q: Which is the safest prescribing practice for a person with recurrent impulsive overdoses?
-- One-month supplies of amitriptyline, to save extra visits
+- One-month supplies of every medicine, to save extra visits
 - *Small supplies, avoiding medicines that are highly toxic in overdose
 - Benzodiazepines as needed, to be taken when the urge comes
 - No follow-up, so that the person learns to cope alone
-> Small supplies and safer medicines lower the danger when an impulse comes. A month of amitriptyline puts a very dangerous medicine at home. Benzodiazepines as needed can weaken self-control. No follow-up leaves her alone with the risk.
+> Small supplies and safer medicines lower the danger when an impulse comes. A month of tablets at home makes an impulse more dangerous. Benzodiazepines as needed can weaken self-control. No follow-up leaves her alone with the risk.
 
 Q: Gaurav, on clonazepam for two years, says he will throw it all away tonight because he read that it is "bad for borderline". What do you tell him?
 - "Good, the sooner it is out of your body, the better you will feel"

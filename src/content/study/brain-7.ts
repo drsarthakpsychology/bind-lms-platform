@@ -254,10 +254,10 @@ Thyroid hormones break the rule. They are made from an amino acid, yet they ente
 
 :::mcq
 Q: Oxytocin and vasopressin are synthesised in the ____ and released from the ____.
-- Anterior pituitary; posterior pituitary
+- Anterior pituitary, in cells beside the stalk; posterior pituitary
 - *Supraoptic and paraventricular nuclei of the hypothalamus; posterior pituitary
-- Pineal gland; anterior pituitary
-- Adrenal medulla; hypothalamus
+- Pineal gland, in the cells that also make melatonin; anterior pituitary
+- Adrenal medulla, in the cells that also make adrenaline; hypothalamus
 > The anterior pituitary makes other hormones and does not supply the posterior half. The supraoptic and paraventricular nuclei make both hormones, and their fibres carry them to the posterior pituitary, so this is right. The pineal gland makes melatonin. The adrenal medulla makes adrenaline.
 
 Q: The fast sympathetic-adrenal-medullary response to an acute stressor includes:
@@ -275,24 +275,24 @@ Q: Read the assertion and reason. Assertion (A): Antipsychotics that strongly ra
 > A is true: periods stop and bones thin when prolactin stays high. R is true and explains it, because prolactin switches off GnRH, and then oestrogen falls. Low oestrogen is what stops the periods and thins the bone.
 
 Q: Addison's disease is caused by:
-- Excess cortisol from a pituitary tumour
+- Excess cortisol from a tumour of the pituitary
 - *Failure of the adrenal cortex, usually autoimmune
-- Too much thyroid hormone
+- Too much thyroid hormone, usually autoimmune
 - A tumour of the adrenal medulla
 > Excess cortisol from a pituitary tumour causes Cushing's disease, the opposite. Failure of the adrenal cortex is Addison's disease, with low cortisol and aldosterone and high ACTH. Too much thyroid hormone is hyperthyroidism. A tumour of the adrenal medulla floods the body with adrenaline.
 
 Q: Prairie vole studies showed that partner preference depends strongly on:
-- Melatonin rhythms
+- Melatonin rhythms set by the length of the day
 - *Oxytocin and vasopressin receptors in reward areas
-- Growth hormone pulses
-- Thyroid hormone levels
+- Growth hormone pulses during deep slow-wave sleep
+- Thyroid hormone levels in the first days after birth
 > Melatonin rhythms follow light and dark. Oxytocin and vasopressin receptors in reward areas are what differ between faithful and wandering voles, and blocking them stops the bond. Growth hormone pulses and thyroid levels do not decide partner preference.
 
 Q: The Trier Social Stress Test raises cortisol mainly because it combines:
-- Cold water and loud noise
+- Painfully cold water and sudden loud noise
 - *Social-evaluative threat and uncontrollability
-- Hunger and thirst
-- Exercise and caffeine
+- Long hours of hunger and thirst
+- Hard exercise and a dose of caffeine
 > Cold water and loud noise are unpleasant but are not part of this test. Being judged and having no control are its two active parts, and together they drive cortisol most. Hunger, thirst, exercise and caffeine are kept steady so that they do not confuse the result.
 
 Q: Rekha, 34, is low and tired. She feels cold and has gained weight. Her TSH is high. What does this suggest?
@@ -601,15 +601,15 @@ Q: The first human EEG recordings were published in 1929 by:
 Q: In Saper's flip-flop model, the main sleep-promoting nucleus that inhibits the arousal systems is the:
 - Suprachiasmatic nucleus
 - *Ventrolateral preoptic nucleus
-- Locus coeruleus
+- Noradrenergic locus coeruleus
 - Tuberomammillary nucleus
 > The suprachiasmatic nucleus is the clock, not the switch. The ventrolateral preoptic nucleus is the sleep side of the switch and uses GABA. The locus coeruleus and the tuberomammillary nucleus are on the waking side.
 
 Q: Hobson and McCarley's activation-synthesis hypothesis proposed that dreams result from:
-- Unconscious wishes disguised by censorship
+- Unconscious wishes disguised by an inner censor so that sleep is not disturbed
 - *The forebrain making sense of semi-random brainstem activity during REM
-- Memory replay in N3 only
-- Rehearsal of threats
+- Memory replay in N3 only, as the day's events pass to the cortex for storage
+- Rehearsal of threats, which prepared our ancestors for danger during the day
 > Disguised wishes are Freud's idea. The forebrain making sense of brainstem activity in REM is right: the pons activates and the cortex builds the story. Memory replay in N3 is a theory of sleep, not of dreams. Rehearsing threats is the threat simulation theory.
 
 Q: A rhythm that repeats more than once a day, such as the roughly 90-minute sleep cycle, is called:

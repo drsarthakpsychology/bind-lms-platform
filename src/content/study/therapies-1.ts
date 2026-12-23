@@ -99,18 +99,18 @@ Therapists differ too. About 5 per cent of the difference in results depends on 
 
 :::mcq
 Q: Which factor is common to all effective therapies?
-- Lying on a couch
+- Lying on a couch in every session
 - *A strong therapeutic alliance
 - Homework every week
-- Free association
-> A strong alliance is found in every effective therapy, and it predicts the result. The couch and free association belong to psychoanalysis. Homework every week is typical of CBT.
+- Free association by the client
+> A strong alliance is found in every effective therapy, and it predicts the result. Lying on a couch belongs to psychoanalysis, and so does free association by the client. Homework every week is typical of CBT.
 
 Q: The dodo bird verdict suggests that:
-- Only CBT works
+- Only CBT works for common problems, and other therapies give broadly the same result as no help
 - *Many bona fide therapies produce broadly similar outcomes for common problems
-- Therapy does not work
-- Medicines are always better
-> The bird said that everybody has won, so many genuine therapies give similar results for common problems. It does not say that only CBT works, nor that therapy does not work. It says nothing about medicines.
+- Therapy does not work much better than a talk with a kind friend for most common problems
+- Medicines are always better than therapy, whatever the problem and its severity
+> The bird said that everybody has won, so many genuine therapies give similar results for common problems. It does not say that only CBT works and that others give no help. It does not say that therapy is no better than a talk with a friend. It says nothing about medicines being better.
 
 Q: Farhan, 24, likes his therapist and never misses a session. After six weeks he says, "I still don't know what we are working on." Which part of the alliance is weak?
 - *The agreement on goals, because he cannot name a shared aim
@@ -228,18 +228,18 @@ Rogers went further than most people today. In 1957 he called his conditions "ne
 
 :::mcq
 Q: "It sounds like you felt humiliated when your boss shouted in front of everyone" is a:
-- Paraphrase
+- Paraphrase of content
 - *Reflection of feeling
 - Closed question
-- Summary
-> "Humiliated" is an emotion, so this is a reflection of feeling. A paraphrase would restate only the event. A closed question would ask for a fact. A summary would pull several points together.
+- Summary of the session
+> "Humiliated" is an emotion, so this is a reflection of feeling. A paraphrase of the content would restate only the event. A closed question would ask for a fact. A summary of the session would pull several points together.
 
 Q: Unconditional positive regard means:
-- Agreeing with everything the client does
+- Agreeing with everything the client says and does, so that he feels safe with you
 - *Valuing the client as a person without judgement, even if you disagree with their actions
-- Praising the client constantly
-- Never challenging the client
-> You value the person even when you disagree with the act. Agreeing with everything is not needed. Constant praise is not regard, and it sounds false. Challenging gently is allowed.
+- Praising the client constantly, even for small things, so that he likes himself more
+- Never challenging the client, even if his actions harm someone else or himself
+> You value the person even when you disagree with the act. Agreeing with everything he says and does is not needed for him to feel safe. Praising constantly, even for small things, is not regard, and it sounds false. Challenging gently is allowed, above all when his actions harm someone else or himself.
 
 Q: Lata, 38, says, "My son failed again, my mother-in-law blames me, and I just sit in the kitchen." Which reply is a reflection of feeling?
 - "So your son failed, and your mother-in-law says that it is your fault."
@@ -444,18 +444,18 @@ In schizophrenia it does about as well as CBT on several outcomes when the two a
 
 :::mcq
 Q: The main aim of supportive psychotherapy is to:
-- Uncover unconscious conflicts
+- Uncover unconscious conflicts that began early in childhood
 - *Reduce distress, strengthen coping and maintain stability
-- Change core beliefs through homework
-- Analyse transference
-> The aim is less distress, better coping and stability. Uncovering unconscious conflicts and analysing transference (feelings carried over to the therapist) belong to psychodynamic therapy. Changing core beliefs through homework belongs to CBT.
+- Change core beliefs through homework and thought records
+- Analyse transference, the feelings carried over to the therapist
+> The aim is less distress, better coping and stability. Uncovering unconscious conflicts from childhood belongs to psychodynamic therapy. Analysing transference (feelings carried over to the therapist) belongs there too. Changing core beliefs through homework belongs to CBT.
 
 Q: The Friendship Bench trial showed that:
-- Only psychiatrists can treat depression
+- Only psychiatrists can treat depression, while others can only give support
 - *Lay health workers delivering structured problem-solving can reduce depression
-- Medicine is always needed
-- Benches cure anxiety
-> Trained lay workers used structured problem-solving, and depression fell. So it is not true that only psychiatrists can treat depression, or that medicine is always needed. The bench was only the place, not the cure.
+- Medicine is always needed, and talking alone has no effect
+- Benches cure anxiety, because an open place calms people more than a clinic
+> Trained lay workers used structured problem-solving, and depression fell. So it is not true that only psychiatrists can treat depression while others give support. It is not true that medicine is always needed and that talking has no effect. The bench was only the place, not the cure for anxiety or anything else.
 
 Q: Joseph, 52, was told yesterday that he has cancer. He cries and says, "I can't think." What fits best today?
 - Explore how his early relationship with his father shapes this reaction
@@ -470,45 +470,45 @@ Score 80% or more to open the Beginner level.
 
 :::mcq
 Q: The therapeutic alliance includes agreement on goals, agreement on tasks, and:
-- Homework
+- Weekly homework
 - *A bond of trust
-- Payment
-- Diagnosis
-> Bordin's third part is the bond of trust. Homework is a task used in some therapies, payment is a practical arrangement, and diagnosis is a medical step.
+- A fixed fee
+- A diagnosis
+> Bordin's third part is the bond of trust. Weekly homework is a task used in some therapies, a fixed fee is a practical arrangement, and diagnosis is a medical step.
 
 Q: Which therapist response shows empathy?
-- "You shouldn't feel that way."
+- "You shouldn't feel that way about your own sister."
 - *"It sounds like you felt really let down by her."
-- "Let's move on."
-- "Everyone has problems."
+- "Let's move on to what you did after that evening."
+- "Everyone has problems like this with their friends."
 > "Really let down" names her feeling. "You shouldn't feel that way" rejects it. "Let's move on" leaves it. "Everyone has problems" makes it small.
 
 Q: Which is an open question?
-- "Are you sleeping well?"
-- "Did you take your tablet?"
+- "Are you sleeping well at night these days?"
+- "Did you take your tablet this morning?"
 - *"What has been on your mind this week?"
-- "Is your mother at home?"
-> "What has been on your mind" invites a story. The questions about sleep, the tablet and the mother can each be answered with one word.
+- "Is your mother at home with you today?"
+> "What has been on your mind" invites a story. "Are you sleeping well these days?" can be answered with one word. So can "Did you take your tablet this morning?" So can "Is your mother at home today?"
 
 Q: Congruence means the therapist is:
-- Always agreeable
+- Always agreeable, so that no one feels hurt
 - *Genuine and real, not hiding behind a role
-- Silent
-- Directive
-> Congruence means being genuine. Always agreeing would be false. Being silent or directive describes a style, not honesty.
+- Silent, so that the client can think alone
+- Directive, with a clear plan for each hour
+> Congruence means being genuine. Always being agreeable, so that no one is hurt, would be false. Being silent so that the client can think describes a style, not honesty. Being directive with a clear plan is a style too.
 
 Q: "So you moved to Pune, started a new job and your father fell ill, all in two months" is a:
-- Reflection of feeling
+- Reflection of the feeling
 - *Paraphrase or summary of content
-- Challenge
-- Closed question
-> The sentence restates what happened, so it is a paraphrase or summary of content. No emotion is named, so it is not a reflection of feeling. It shows no contradiction, so it is no challenge. It is also not a question.
+- Challenge to a discrepancy
+- Closed question about facts
+> The sentence restates what happened, so it is a paraphrase or summary of content. No emotion is named, so it is not a reflection of feeling. It shows no contradiction, so it is no challenge to a discrepancy. It is also not a closed question, since it asks for nothing.
 
 Q: Gently pointing out that a client says he is fine but has not slept for days is:
-- A minimal encourager
+- A minimal encourager (Hmm)
 - *Challenging a discrepancy
-- A closed question
-- Silence
+- A closed fact question
+- Silence with a purpose
 > Two statements that do not fit are placed side by side, which is a gentle challenge. A minimal encourager would be "Hmm". A closed question asks for a fact. Silence says nothing.
 
 Q: Systematic desensitisation belongs to which family?
@@ -533,32 +533,32 @@ Q: REBT was developed by:
 > Albert Ellis developed REBT. Beck developed cognitive therapy, Rogers person-centred therapy, and Frankl logotherapy.
 
 Q: Narrative therapy was developed by:
-- Minuchin
+- Salvador Minuchin
 - *White and Epston
-- Bowen
-- Moreno
+- Murray Bowen
+- Jacob Moreno
 > White and Epston developed narrative therapy. Minuchin founded structural family therapy, Bowen family systems therapy, and Moreno psychodrama.
 
 Q: Supportive therapy is especially suitable for:
 - A highly insightful, stable client wanting deep exploration only
 - *A person in crisis or with severe mental illness and low ego strength
-- Nobody
-- Only children
-> Someone in crisis or with fragile coping needs holding more than digging. A stable person who wants deep exploration can use another therapy. "Nobody" is wrong, and it is not only for children.
+- Nobody, since it has no more effect than waiting without any help
+- Only children who are too young to talk about their thoughts
+> Someone in crisis or with fragile coping needs holding more than digging. A stable person who wants deep exploration can use another therapy. "Nobody, since it has no more effect than waiting without any help" is wrong. It is not only for young children who cannot talk about their thoughts.
 
 Q: The first step of problem-solving is to:
-- Choose a solution
+- Choose the best solution
 - *Define the problem clearly
-- Review outcomes
-- Brainstorm
-> You must define the problem before you can solve it. Brainstorming comes third, choosing fifth, and reviewing last.
+- Review the outcome so far
+- Brainstorm many solutions
+> You must define the problem before you can solve it. To brainstorm many solutions comes third. To choose the best comes fifth. To review the outcome comes last.
 
 Q: The dodo bird verdict refers to:
-- The superiority of CBT
+- The superiority of CBT over other therapies for most problems
 - *Similar outcomes across bona fide therapies for many problems
-- A bird phobia
-- A family therapy technique
-> The verdict says that many genuine therapies give similar results. It denies that CBT is superior. It has nothing to do with a fear of birds, and it is not a family therapy technique.
+- A bird phobia that was cured in a well-known single case study
+- A family therapy technique in which every member gets a prize
+> The verdict says that many genuine therapies give similar results. It denies the superiority of CBT over other therapies. It has nothing to do with a bird phobia or a single case study. It is not a family therapy technique with a prize.
 
 Q: A therapist sits facing the client, open posture, leaning slightly forward, with relaxed, comfortable eye contact. This is:
 - OARS
@@ -703,11 +703,11 @@ Q: Bringing on dizziness by spinning in a chair, to treat panic disorder, is:
 > Dizziness is a body feeling, so this is interoceptive exposure. In vivo exposure uses outside situations. Systematic desensitisation uses relaxation. Aversion therapy uses something unpleasant to stop a behaviour.
 
 Q: Habit reversal training is used mainly for:
-- Schizophrenia
+- Schizophrenia with voices
 - *Tics and trichotillomania
-- Mania
-- Dementia
-> Noticing the urge and doing a competing response helps in tics and hair-pulling. Schizophrenia, mania and dementia need other treatment.
+- Mania and hypomania
+- Dementia with wandering
+> Noticing the urge and doing a competing response helps in tics and hair-pulling. Schizophrenia with voices needs other treatment, and so do mania and dementia.
 
 Q: Imran, 34, fears crowded trains. He now travels daily, but only next to the door and with a tablet in his fist. His fear has not changed in two months. What is the best next step?
 - Stop the train rides, because two months of practice has not helped
@@ -971,18 +971,18 @@ In India a brief treatment built on MI, **Counselling for Alcohol Problems**, wa
 
 :::mcq
 Q: "I could probably cut down to two days a week" is an example of:
-- Sustain talk
+- Sustain talk (habit)
 - *Change talk (ability)
-- Resistance
-- A summary
+- Resistance (anger)
+- A summary of goals
 > "I could" shows ability, which is change talk. Sustain talk would favour drinking on. It is not resistance, because nobody is being pushed away. A summary gathers several points.
 
 Q: In MI, when a client argues against change, the clinician should:
-- Argue more strongly
-- Threaten consequences
+- Argue more strongly, with facts and test results, until he sees the danger he is in
+- Threaten consequences, such as telling his family, so that he takes the problem seriously
 - *Reflect the client's view without arguing, then gently explore the other side
-- End the session
-> Reflecting without arguing lets the client look at both sides himself. Arguing more strongly and threatening make him defend the drinking. Ending the session gives up the relationship.
+- End the session and tell him to come back only when he is ready to change
+> Reflecting without arguing lets the client look at both sides himself. Arguing more strongly, with facts and test results, makes him defend the drinking. Threatening consequences does the same. To end the session and tell him to come back when he is ready gives up the relationship.
 
 Q: Deepak, 27, says, "Tobacco helps me through the night shift. But my son has started to copy me with a pencil." Which reply fits MI best?
 - "Then you must stop now, because you are a bad example for the boy."
@@ -1086,10 +1086,10 @@ Q: Depression starting after migration for work is, in IPT, a:
 > Migration is a big change in life, so it is a role transition. Grief in IPT follows a death. A role dispute is a conflict with someone. Interpersonal deficits mean long loneliness that was there before.
 
 Q: Group IPT delivered by lay facilitators was shown effective for depression in:
-- Sweden
+- Urban Sweden
 - *Rural Uganda
-- Japan
-- Canada
+- Rural Japan
+- North Canada
 > The well-known trial of group IPT with lay leaders took place in rural Uganda. Sweden, Japan and Canada are not where this trial was done.
 
 Q: Harpreet, 58, became depressed three months after she sold the family farm and moved to her son's flat in Chandigarh. She gets on well with everyone there. Which goal fits IPT best?
@@ -1329,18 +1329,18 @@ In schools, programmes for everybody have small effects. Groups for students who
 
 :::mcq
 Q: Congruence in Holland's theory means:
-- The therapist is genuine
+- The therapist is genuine and does not hide behind a role
 - *A good match between a person's type and the work environment
-- Agreement between parents
-- High IQ
-> In Holland's theory congruence is the fit between the person's type and the workplace. A genuine therapist is Rogers's meaning of the word. Agreement between parents and high IQ are something else.
+- Agreement between parents about the career of their child
+- High IQ together with a wide range of interests at school
+> In Holland's theory congruence is the fit between the person's type and the workplace. A therapist who is genuine and does not hide behind a role is Rogers's meaning of the word. Agreement between parents about a child's career is something else, and so is a high IQ with wide interests.
 
 Q: A school counsellor learns that a Class 8 student is being sexually abused by a relative. The counsellor must:
-- Keep it confidential
+- Keep it confidential until the student agrees to a report
 - *Report it under POCSO and ensure the child's safety and support
-- Tell the student's friends
-- Wait for exams to finish
-> The law demands a report and the child needs safety and support. Keeping it confidential breaks the law. Telling friends betrays the child. Waiting for the exams leaves the child in danger.
+- Tell the student's friends, so that they can keep watch at school
+- Wait for exams to finish, so that the student is not disturbed
+> The law demands a report and the child needs safety and support. Keeping it confidential until the student agrees breaks the law. Telling friends betrays the child. Waiting for the exams leaves the child in danger.
 
 Q: Ayesha, 17, wants to study design. Her father says, "Only engineering." Her interest test shows Artistic and Realistic, and her maths marks are good. What is the best next step?
 - Tell the father that the test has proved that he is wrong this time
@@ -1355,11 +1355,11 @@ Score 80% or more to open the Advanced level.
 
 :::mcq
 Q: In exposure therapy, safety behaviours should be:
-- Encouraged
+- Encouraged during the first weeks
 - *Identified and gradually dropped
-- Ignored
-- Increased
-> Safety behaviours are found and dropped step by step, because they block new learning. Encouraging or increasing them feeds the fear. Ignoring them lets them go on unseen.
+- Ignored, so that they fade away
+- Increased when the fear is high
+> Safety behaviours are found and dropped step by step, because they block new learning. They are not encouraged, even in the first weeks, because that feeds the fear. They are not increased when fear is high either. Ignoring them does not make them fade away, it lets them go on unseen.
 
 Q: Wolpe's systematic desensitisation pairs a fear hierarchy with:
 - Punishment
@@ -1383,11 +1383,11 @@ Q: Beck's cognitive triad involves negative views of:
 > The triad is self, world and future. Past, present and future are only times. Mother and father, or body and spirit, are not part of Beck's model.
 
 Q: "If I'm not perfect, people will reject me" is an example of:
-- An automatic thought
+- An automatic thought in one situation
 - *An intermediate belief (rule or assumption)
-- A core belief
-- A behaviour
-> The word "if" shows a rule, so it is an intermediate belief. An automatic thought belongs to one moment. A core belief would be "I am unlovable". A behaviour is something one does.
+- A core belief about the whole self
+- A behaviour that keeps the fear going
+> The word "if" shows a rule, so it is an intermediate belief. An automatic thought belongs to one moment. A core belief about the whole self would be "I am unlovable". A behaviour is something one does, even if it keeps fear going.
 
 Q: In REBT, "C" stands for:
 - Cognition
@@ -1397,25 +1397,25 @@ Q: In REBT, "C" stands for:
 > C is the consequence, in feeling and in action. Cognition would be the B, the belief. Change and commitment are words from motivational interviewing.
 
 Q: The main tool for drawing out change talk in MI is:
-- Confrontation
+- Gentle confrontation
 - *Reflective listening
-- Interpretation
-- Homework
-> Reflective listening draws out more change talk. Confrontation draws out sustain talk. Interpretation belongs to psychodynamic therapy, and homework to CBT.
+- Deep interpretation
+- Weekly homework
+> Reflective listening draws out more change talk. Even gentle confrontation draws out sustain talk. Deep interpretation belongs to psychodynamic therapy, and weekly homework to CBT.
 
 Q: Which is mobilising change talk?
-- "I wish I drank less"
-- "I could stop"
+- "I wish I drank less than I do now"
+- "I could stop if I really tried"
 - *"I will stop drinking from Monday"
-- "Drinking helps me sleep"
-> "I will" is commitment, so it is mobilising. "I wish" is desire and "I could" is ability, which only prepare. "Drinking helps me sleep" is sustain talk.
+- "Drinking helps me sleep at night"
+> "I will" is commitment, so it is mobilising. "I wish I drank less" is desire, which only prepares. "I could stop if I tried" is ability, which only prepares too. "Drinking helps me sleep at night" is sustain talk.
 
 Q: IPT focuses mainly on:
-- Childhood conflicts
+- Childhood conflicts that are repeated in adult relationships
 - *Current relationships and life events linked to the depression
-- Irrational beliefs
-- Family structure only
-> IPT works on present relationships and events tied to the mood. Childhood conflicts are the field of psychodynamic therapy, irrational beliefs of REBT, and family structure of structural therapy.
+- Irrational beliefs that turn small events into strong feelings
+- Family structure only, with its boundaries and alliances
+> IPT works on present relationships and events tied to the mood. Childhood conflicts that are repeated are the field of psychodynamic therapy. Irrational beliefs that turn events into strong feelings are the field of REBT. Family structure with its boundaries is the field of structural therapy.
 
 Q: A person depressed after a long fight with her in-laws would be treated in IPT under:
 - Grief
@@ -1446,11 +1446,11 @@ Q: Family psychoeducation in schizophrenia reduces:
 > It lowers relapse. It does not lower intelligence, it does not make medicine unnecessary, and it does not change the diagnosis.
 
 Q: Holland's "Investigative" type prefers:
-- Leading and persuading
+- Leading, selling and persuading
 - *Thinking, analysing and science
-- Organising data
-- Helping people
-> The Investigative type likes thinking, analysing and science. Leading and persuading is Enterprising, organising data is Conventional, and helping people is Social.
+- Organising data and keeping records
+- Helping, teaching and healing people
+> The Investigative type likes thinking, analysing and science. Leading, selling and persuading is Enterprising. Organising data and records is Conventional. Helping, teaching and healing people is Social.
 
 Q: Super's stage of trying out roles and choosing a direction in adolescence and early adulthood is:
 - Growth
@@ -1463,7 +1463,7 @@ Q: Vinod, 45, drinks a bottle of spirits each day and shakes every morning. In a
 - Praise his commitment warmly, and write the date into his notes
 - *Affirm his decision, and get medical help today for the withdrawal
 - Reflect both sides again, because he has decided much too quickly
-- Advise him to keep on drinking, because stopping is too dangerous
-> Morning shakes show dependence, and a sudden stop can cause seizures or delirium. So you affirm him and arrange medical care today. Praise alone sends him into danger. More reflection misses the emergency. Telling him to go on drinking gives no way out.
+- Tell him the shaking is only nerves, and that it will pass in a day
+> Morning shakes show dependence, and a sudden stop can cause seizures or delirium. So you affirm him and arrange medical care today. Praise alone sends him into danger. More reflection misses the emergency. The shaking is withdrawal, not nerves, and it can get worse over the first days, so he should not stop suddenly on his own.
 :::
 `;

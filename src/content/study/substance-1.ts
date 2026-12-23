@@ -102,11 +102,11 @@ Q: Rekha drinks four or five pegs every Saturday, has never had problems, and ca
 > Risky use fits: she drinks a lot in one evening and drives, but nothing has gone wrong yet. It is not low-risk, because four or five pegs before driving can kill. Addiction does not fit, since she stops when she wants. Harmful use would need damage already present, and there is none.
 
 Q: Which statement about addiction is most accurate?
-- It is simply a lack of willpower
-- People with addiction never recover
+- It is simply a lack of willpower, and a person who truly wants to stop can do so in a few days
+- People with addiction never recover, because the brain changes it brings are always permanent
 - *It involves changes in reward and control systems, and people can and do recover with help
-- It only affects poor people
-> Reward and control systems change, and people do recover with help. A lack of willpower does not explain it, since many try very hard. "People with addiction never recover" is false: many do. It does not only affect poor people; it is found in every income group.
+- It only affects poor people, because stress and lack of work are its only causes
+> Reward and control systems change, and people do recover with help. A lack of willpower does not explain it, since many people who truly want to stop cannot do so in a few days. "People with addiction never recover, because the brain changes it brings are always permanent" is false: many do, and the brain changes are not always permanent. It does not only affect poor people; stress and lack of work add risk, but it is found in every income group.
 :::
 
 :::mcq
@@ -219,18 +219,18 @@ A well known model sees three stages that repeat: the high, the bad feeling when
 
 :::mcq
 Q: A man who has been off heroin for a year feels intense craving when he visits the area where he used to buy it. This is best explained by:
-- Withdrawal
+- Withdrawal that has come back
 - *Learned cue-triggered craving
-- Psychosis
-- Tolerance
-> The area is a learned cue, and cues can bring craving long after the last use. Withdrawal ended within days or weeks, not a year later. Psychosis would mean voices or false beliefs, and he has none. Tolerance has fallen by now, and it does not cause craving.
+- Early signs of a psychosis
+- Tolerance that never fell
+> The area is a learned cue, and cues can bring craving long after the last use. Withdrawal does not come back like this: it ended within days or weeks, not a year later. An early psychosis would show signs such as voices or false beliefs, and he has none. Tolerance fell long ago, and it does not cause craving.
 
 Q: Withdrawal from alcohol is dangerous mainly because:
-- Alcohol stimulates the brain, so stopping causes coma
+- Alcohol stimulates the brain, so stopping makes it too quiet, which can cause coma and slow breathing
 - *Alcohol calms the brain, so stopping leaves it over-excited, which can cause fits and confusion
-- Alcohol has no withdrawal
-- Withdrawal causes constipation
-> Alcohol calms the brain, so without it the brain is over-excited, and fits and confusion can follow. "Alcohol stimulates the brain" is the wrong way round. "Alcohol has no withdrawal" is false and dangerous. Constipation comes from opioids, not from alcohol withdrawal.
+- Alcohol has no withdrawal of its own, so shaking and confusion always mean another serious illness
+- Withdrawal causes constipation, which can end in a blocked bowel within a few days
+> Alcohol calms the brain, so without it the brain is over-excited, and fits and confusion can follow. That "alcohol stimulates the brain" and stopping makes it too quiet is the wrong way round. "Alcohol has no withdrawal of its own" is false and dangerous. Constipation that can end in a blocked bowel comes from opioids, not from alcohol withdrawal.
 :::
 
 :::mcq
@@ -451,18 +451,18 @@ Tests support a history. They never replace it.
 
 :::mcq
 Q: Which question is most likely to get an honest answer about heavy drinking?
-- 'You don't drink, do you?'
-- 'Are you an alcoholic?'
+- 'You don't drink much, do you? You don't look like a drinker.'
+- 'Are you an alcoholic, or is it still under your control?'
 - *'On a typical day, do you drink half a bottle or a full bottle?'
-- 'Your wife says you drink too much. Is she right?'
-> The bottle question treats heavy drinking as ordinary and lets him correct you downwards. "You don't drink, do you?" asks for a no. "Are you an alcoholic?" puts a label on him. "Your wife says you drink too much" sets him against her.
+- 'Your wife says you drink too much. Is she right about that?'
+> The bottle question treats heavy drinking as ordinary and lets him correct you downwards. "You don't drink much, do you?" tells him that he does not look like a drinker, so he says no. "Are you an alcoholic, or is it under control?" puts a label on him. "Your wife says you drink too much" sets him against her.
 
 Q: An AUDIT score of 22 suggests:
-- Low-risk drinking
-- Hazardous drinking only
+- Low-risk drinking, needing no further step
+- Hazardous drinking only, needing brief advice
 - *Possible dependence, needing full assessment
-- No drinking
-> 20 or more points to possible dependence and needs a full assessment. Low-risk drinking is 0 to 7. Hazardous drinking only is 8 to 15. "No drinking" would give a score near zero.
+- No drinking at all during the past year
+> 20 or more points to possible dependence and needs a full assessment. Low-risk drinking, needing no further step, is 0 to 7. Hazardous drinking only, needing brief advice, is 8 to 15. "No drinking at all during the past year" would give a score near zero.
 :::
 
 :::mcq
@@ -479,11 +479,11 @@ Twelve or more right out of fifteen opens the Beginner level.
 
 :::mcq
 Q: Drinking a lot at weekends and driving afterwards, with no harm yet, is:
-- Low-risk use
+- Low-risk (social) use
 - *Risky (hazardous) use
-- Addiction
+- Addiction (dependence)
 - Withdrawal
-> Risky use means a high chance of harm that has not happened yet, and driving after a lot of alcohol is exactly that. Low-risk use is rare and light. Addiction needs lost control. Withdrawal is what comes after stopping.
+> Risky use means a high chance of harm that has not happened yet, and driving after a lot of alcohol is exactly that. Low-risk social use is rare and light. Addiction, or dependence, needs lost control. Withdrawal is what comes after stopping.
 
 Q: Which is one of the four Cs of addiction?
 - Calm
@@ -521,11 +521,11 @@ Q: Runny nose, yawning, goosebumps and diarrhoea a day after stopping heroin are
 > These are the opposite of what opioids do, so this is opioid withdrawal. Alcohol withdrawal shows shaking and sweating. Cannabis intoxication shows red eyes and hunger. Methanol poisoning shows blurred vision and stomach pain.
 
 Q: Why can craving return months after detox?
-- The person is not trying
+- The person is not trying, and family and friends are too kind to say so
 - *Cues and stress trigger learned craving, and control systems are weaker
-- Withdrawal lasts for years
-- Tolerance has increased
-> Cues and stress wake up learned craving, and the brain's control is still weaker. "The person is not trying" is blame, not an explanation. Withdrawal ends within days or weeks, not years. Tolerance falls after detox, it does not increase.
+- Withdrawal lasts for years, and the shaking and sweating come and go
+- Tolerance has increased, and the body asks for more than it did before
+> Cues and stress wake up learned craving, and the brain's control is still weaker. "The person is not trying, and family and friends are too kind to say so" is blame, not an explanation. Withdrawal, with shaking and sweating, ends within days or weeks, not years. Tolerance falls after detox, so the body does not ask for more than before.
 
 Q: Charas is a form of:
 - Opioid
@@ -542,18 +542,18 @@ Q: Brown sugar is a street name for:
 > Brown sugar and smack are names for heroin. Methamphetamine is often sold as "yaba". Cannabis goes by bhang, ganja or charas. Cocaine is a white powder used mostly at city parties.
 
 Q: In India, smokeless tobacco is:
-- Rare
+- Rare outside the villages
 - *More common than smoking
-- Harmless
-- Illegal everywhere
-> More people chew or rub tobacco than smoke it. It is not rare: gutka and khaini are found everywhere. It is not harmless, because it causes mouth cancer. It is not illegal everywhere, although many states ban gutka.
+- Harmless, unlike smoking
+- Illegal in every state
+> More people chew or rub tobacco than smoke it. It is not rare outside the villages: gutka and khaini are found everywhere. It is not harmless, unlike what many think, because it causes mouth cancer. It is not illegal in every state, although many states ban gutka.
 
 Q: A doctor asks about alcohol while the patient's husband answers for her. The best approach is:
-- Accept the husband's answer
+- Accept the husband's answer, since he lives with her every day
 - *See the patient alone for part of the interview, routinely
-- Ask her in front of him whether she is an alcoholic
-- Skip the question
-> Seeing every patient alone for some minutes lets her speak safely. The husband's answer may hide the truth. To ask in front of him whether she is an alcoholic brings shame and a no. To skip the question leaves her without help.
+- Ask her in front of him, clearly, whether she is an alcoholic
+- Skip the question now, and wait until she speaks about it herself
+> Seeing every patient alone for some minutes lets her speak safely. The husband's answer, even if he lives with her every day, may hide the truth. To ask in front of him whether she is an alcoholic brings shame and a no. To skip the question and wait until she speaks leaves her without help.
 
 Q: Which question is least helpful?
 - 'How much do you drink on a typical day?'
@@ -570,18 +570,18 @@ Q: About how many grams of alcohol are in an Indian standard drink?
 > An Indian standard drink holds about 10 g. 1 g is a sip. 50 g is about five drinks. 100 g is about ten drinks.
 
 Q: An 'eye-opener' drink in the morning suggests:
-- Low-risk use
+- Low-risk use of quite a small amount
 - *Withdrawal relief and possible dependence
-- Social drinking
-- Cannabis use
-> A drink on waking treats the shakes of the night, so it suggests withdrawal and possible dependence. Low-risk use and social drinking do not start in the morning. Cannabis use has nothing to do with this word.
+- Social drinking with friends from work
+- Cannabis use on the evening before
+> A drink on waking treats the shakes of the night, so it suggests withdrawal and possible dependence. Low-risk use, even of quite a small amount, does not start in the morning. Social drinking with friends does not either. Cannabis use has nothing to do with this word.
 
 Q: Which statement about recovery is true?
-- People with addiction never recover
+- People with addiction never recover, so the only aim is to limit the harm to the family
 - *Many people recover, often with help, and relapse is a common part of the journey
-- Recovery happens only in hospital
-- One relapse means treatment has failed
-> Many recover, often with help, and a relapse on the way is common. "People with addiction never recover" is false. Recovery does not happen only in hospital; most of it happens at home. One relapse does not mean failure, it means the plan needs a change.
+- Recovery happens only in hospital, where the person is kept away from every cue for a year
+- One relapse means treatment has failed, and the same treatment should not be offered again
+> Many recover, often with help, and a relapse on the way is common. "People with addiction never recover, so the only aim is to limit the harm to the family" is false. Recovery does not happen only in hospital, away from every cue; most of it happens at home. One relapse does not mean that treatment has failed or should not be offered again, it means the plan needs a change.
 :::
 
 `;

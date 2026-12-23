@@ -260,24 +260,24 @@ The neural crest also forms the inner part of the adrenal gland, which makes adr
 
 :::mcq
 Q: Folic acid is advised before conception mainly because:
-- It improves the baby's later IQ in all cases
+- It improves the baby's later IQ in all cases, even when the diet is already good
 - *The neural tube closes within the first month, often before pregnancy is known
-- It replaces valproate as a mood stabiliser
-- It prevents all birth defects
+- It replaces valproate as a mood stabiliser while a woman is trying to conceive
+- It prevents all birth defects, provided it is started before the third month
 > The tube closes by about day 28, often before a woman knows she is pregnant, so the folic acid must already be there. It is not given to raise later IQ in all cases. It does not replace valproate, because it has no effect on mood. It lowers the risk of tube defects and does not prevent all birth defects.
 
 Q: A man touches a hot iron and pulls his hand back before he feels pain. This is possible because:
-- The cerebellum plans the movement
+- The cerebellum plans the movement before the iron is touched
 - *A spinal reflex arc links sensory and motor neurons inside the cord
-- The vagus nerve controls the arm
-- Pain travels faster than touch to the cortex
+- The vagus nerve controls the arm without help from the cord
+- Pain travels faster than touch to the cortex, which moves the hand
 > In a spinal reflex, sensory and motor neurons are linked inside the cord, so the hand moves before the brain feels the pain. The cerebellum smooths movement and did not plan this one. The vagus serves the heart and gut, not the arm. Pain travels more slowly than touch, not faster.
 
 Q: An older man who drinks heavily has fluctuating confusion since a fall a fortnight ago. The bleed most likely to explain this lies:
 - *Under the dura (chronic subdural haematoma)
-- Inside the cerebellum
-- In the vagus nerve
-- In the pineal gland
+- Inside the cerebellum (cerebellar haemorrhage)
+- In the vagus nerve (nerve sheath bleed)
+- In the pineal gland (pineal haemorrhage)
 > Small veins under the dura tear in a minor fall and bleed slowly, so the confusion comes and goes over days or weeks. A bleed inside the cerebellum would bring sudden vomiting and a staggering walk. The vagus is a nerve and does not bleed into confusion. The pineal gland only makes melatonin.
 :::
 
@@ -428,17 +428,17 @@ Q: Which method has the best timing precision (milliseconds) for brain activity?
 > EEG picks up electrical activity as it happens, within milliseconds. CT is a still picture of structure. PET needs minutes to collect its signal. Functional MRI follows blood flow, which lags by several seconds.
 
 Q: A newspaper says, "Scientists find the guilt centre: it lights up on brain scans." The best response is:
-- Accept it, since scans are objective
+- Accept it: scans are objective, so a bright area shows exactly where a feeling is made
 - *Be cautious: one area's extra activity in one task does not make it the centre of a feeling
-- Conclude guilt is not real
-- Conclude scans are useless
+- Conclude guilt is not real, because it is only blood flowing to one part of the brain
+- Conclude scans are useless, because they can never tell us anything about feelings
 > One area working harder in one task does not make it the centre of a feeling, so be cautious. Scans are measured by machines but read by people, so "objective" does not settle it. Guilt is real whatever a scan shows. Scans are useful for the right question, so they are not useless.
 
 Q: Taxi drivers' larger posterior hippocampus that grew with years in the job is evidence for:
-- The 10 per cent myth
+- The myth that we use 10 per cent of the brain
 - *Neuroplasticity driven by experience
-- Left-brain dominance
-- Genetic determinism
+- Left-brain dominance for spatial skills
+- Genetic determinism of brain size
 > The area grew with years in the job, which is neuroplasticity driven by experience. The 10 per cent myth is false and has nothing to do with it. Left-brain dominance is about language, and this area is on both sides. Genetic determinism would mean that training makes no difference, and it did.
 :::
 

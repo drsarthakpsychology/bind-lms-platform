@@ -84,11 +84,11 @@ Q: A clinician spends equal effort explaining treatment to a labourer and a busi
 > Justice means fairness: the labourer and the businessman get the same time and care. Autonomy would be about letting each of them choose. Beneficence would be about doing them good with the treatment itself. Fidelity would be about keeping a promise to them.
 
 Q: Avoiding a medicine that would be dangerous with a patient's heart condition reflects mainly:
-- Autonomy
+- Patient autonomy
 - *Non-maleficence
-- Justice
+- Justice for all
 - Veracity
-> Non-maleficence means not causing harm, and here the harm is a danger to the heart. Autonomy is about the patient's own choice. Justice is about fairness between people. Veracity is about telling the truth.
+> Non-maleficence means not causing harm, and here the harm is a danger to the heart. Patient autonomy is about the person's own choice. Justice for all is about fairness between people. Veracity is about telling the truth.
 
 Q: Mr Pillai, 62, asks his doctor, "Is it cancer? Tell me honestly." His son has begged the doctor to say it is only an ulcer. Which two principles does the son's request set against each other most directly?
 - Justice, and the wish to share hospital beds fairly
@@ -190,18 +190,18 @@ Appreciating is the ability most often lost in psychosis and in severe depressio
 
 :::mcq
 Q: A patient with capacity refuses a recommended medicine. The clinician should:
-- Give it anyway for the patient's good
+- Give it anyway for the patient's good, and explain the reasons later
 - *Respect the refusal, explore the reasons, and offer alternatives
-- Ask the family to consent instead
-- Discharge the patient
-> Her refusal stands, and good care goes on: ask why, and offer something else. Giving it anyway breaks consent, however kind the reason. The family cannot consent in place of an adult who can decide. Discharging her punishes her for choosing.
+- Ask the family to consent instead, and write down who has agreed
+- Discharge the patient, since no other care can be given without it
+> Her refusal stands, and good care goes on: ask why, and offer something else. To give it anyway for her good breaks consent, however kind the reason. To ask the family to consent instead does not work: they cannot agree in place of an adult who can decide. To discharge the patient punishes her for choosing.
 
 Q: Capacity is best described as:
-- Fixed for life once lost
+- Fixed for life once it has been lost
 - *Specific to a decision and a time
-- The same as IQ
-- Decided by the family
-> Capacity belongs to one decision at one time. It is not fixed for life, since it can return when delirium or mania clears. It is not the same as IQ: a person with a low IQ may decide many things with support. The family does not decide who has it.
+- The same as IQ on a standard test
+- Decided by the family with a doctor
+> Capacity belongs to one decision at one time. It is not fixed for life, since it can return when delirium or mania clears. It is not the same as IQ on a test: a person with a low IQ may decide many things with support. It is not decided by the family, with a doctor or without.
 
 Q: Farida, 28, has schizophrenia. She says, "The injection may bring back my voices less often, but it made me very stiff. I prefer tablets, and I know I must not miss them." What does this show?
 - She lacks capacity, because she has a long-term psychotic illness
@@ -288,18 +288,18 @@ If someone may be in danger of dying, do not leave them alone and do not carry i
 
 :::mcq
 Q: Which is NOT a legitimate reason to share confidential information?
-- The patient consents
-- A court orders it
+- The patient consents to it in writing
+- A court orders it in a pending case
 - *A curious neighbour asks how the patient is
 - There is serious risk to another person
-> A neighbour's curiosity is never a reason, however kindly he asks. Consent is a good reason, because the patient has opened the cupboard herself. A court's order must be followed. Serious risk to another person can also justify sharing what is needed to protect them.
+> A neighbour's curiosity is never a reason, however kindly he asks. The patient who consents in writing is a good reason, because the patient has opened the cupboard herself. An order of a court in a case must be followed. Serious risk to another person can also justify sharing what is needed to protect them.
 
 Q: When breaching confidentiality to prevent harm, you should share:
-- Everything in the file
+- Everything in the file, so that the police or the family can judge the danger for themselves
 - *Only the information needed to prevent the harm, with those who need it, and record why
-- Nothing at all
-- Information with the media
-> Share the least that prevents the harm, with those who can act, and record why. Sharing the whole file exposes things that have nothing to do with the danger. Sharing nothing leaves someone at risk. The media never need it.
+- Nothing at all until the person who is in danger has asked for it in writing, and record why
+- Information with the media, so that the public is warned as early and as widely as possible
+> Share the least that prevents the harm, with those who can act, and record why. Sharing everything in the file, so that others can judge, exposes things that have nothing to do with the danger. Sharing nothing until they have asked in writing leaves someone in danger. The media never need the information, and the public is not warned in this way.
 
 Q: Neha, 26, is in therapy for panic attacks. Her manager phones: "She takes leave every Tuesday. Is she seeing you? I only want to help." What is the best reply?
 - "Yes, she comes on Tuesdays, but I cannot tell you the reason."
@@ -389,11 +389,11 @@ Q: Which is always a boundary violation?
 > Sexual contact with a current patient is always a violation, and every code forbids it. A short touch on the arm, a handmade card, or five extra minutes in a crisis are crossings. They may be fine if they serve the patient and you think about them.
 
 Q: A family asks a psychologist to "cure" their son's homosexuality. In India the correct response is that:
-- It can be offered if the family pays
+- It can be offered if the family pays and signs a consent form; the psychologist should then explain the low chance of success and go on
 - *Conversion therapy is unethical and declared professional misconduct by the NMC; the psychologist can support the family and son in other ways
-- It is required by law
-- It is only acceptable for minors
-> Conversion therapy harms, and the National Medical Commission calls it professional misconduct, so the family gets support and not a "cure". Payment does not make it acceptable. No law requires it. It is not acceptable for minors either, who are hurt by it most.
+- It is required by law when parents ask for it in writing; the psychologist who refuses can lose the right to practise
+- It is only acceptable for minors, whose identity is still open to change; the psychologist should refuse if the son is older than eighteen
+> Conversion therapy harms, and the National Medical Commission calls it professional misconduct, so the family gets support and not a "cure". It cannot be offered even if the family pays and signs a form. It is not required by law, and no psychologist loses the right to practise by refusing. It is not acceptable for minors either, whose identity is not open to change by force, and who are hurt by it most.
 
 Q: Arvind, a new therapist, writes to one client at 11 pm most nights "to check she is okay". She is not in crisis. He has not told his supervisor, "because she would not understand". What is the most worrying sign?
 - The client has a phone and can read his messages at night
@@ -473,10 +473,10 @@ The Mental Healthcare Act was passed in **2017**. It came into force on **29 May
 
 :::mcq
 Q: The law that sets out advance directives for mental health treatment is the:
-- RPwD Act 2016
+- RPwD Act 2016, on disability
 - *Mental Healthcare Act 2017
-- POCSO Act 2012
-- NDPS Act 1985
+- POCSO Act 2012, on children
+- NDPS Act 1985, on drugs
 > The Mental Healthcare Act 2017 lets a person write down in advance how they want to be treated. The RPwD Act is about disability rights. POCSO is about sexual offences against children. The NDPS Act is about drugs.
 
 Q: The Indian Penal Code's insanity section 84 is now found in:
@@ -506,24 +506,24 @@ Q: Respecting a person's right to make their own decisions is:
 > Autonomy is the right to decide for yourself. Beneficence is doing good for someone. Justice is being fair. Non-maleficence is not harming.
 
 Q: "Do no harm" is the principle of:
-- Autonomy
+- Personal autonomy
 - Beneficence
 - *Non-maleficence
-- Fidelity
-> Non-maleficence means doing no harm. Autonomy is about choice, beneficence about helping, and fidelity about keeping promises.
+- Fidelity to promises
+> Non-maleficence means doing no harm. Personal autonomy is about choice. Beneficence is about helping. Fidelity is about keeping promises.
 
 Q: Valid consent requires information, capacity, voluntariness and:
-- Family approval
+- The family's approval
 - *A communicated decision
-- A written test
-- A lawyer
-> The fourth part is a decision that the person says or shows. Family approval is welcome but is not consent. No written test is needed, and no lawyer either.
+- A signature on a form
+- A witness in the room
+> The fourth part is a decision that the person says or shows. The family's approval is welcome but is not consent. A signature on a form records consent, but it is not one of the four parts. No witness in the room is needed either.
 
 Q: Under the MHCA, every adult is:
-- Presumed to lack capacity until tested
+- Presumed to lack capacity until tested by a doctor
 - *Presumed to have capacity unless shown otherwise
-- Required to have family consent
-- Assessed for capacity by a court
+- Required to have family consent for any treatment
+- Assessed for capacity by a court before treatment
 > The law starts from capacity, and incapacity has to be shown. Nobody is presumed unable until tested. Family consent does not replace the person's own. A court is not needed to assess it.
 
 Q: A patient can choose a meal but cannot weigh up a complex surgery. This shows capacity is:
@@ -534,18 +534,18 @@ Q: A patient can choose a meal but cannot weigh up a complex surgery. This shows
 > Capacity is about one decision, so it can be present for a meal and absent for surgery. It is not absent in general, IQ does not settle it, and it is not fixed for life.
 
 Q: A choice you disagree with:
-- Proves the patient lacks capacity
+- Proves that the patient lacks capacity
 - *Does not by itself show lack of capacity
-- Must be overridden
-- Should be reported to the police
-> Section 4 says openly that a choice others find wrong does not by itself show a lack of capacity. So it proves nothing, need not be overridden, and is no matter for the police.
+- Must be overridden by two doctors
+- Should be reported to the police first
+> Section 4 says openly that a choice others find wrong does not by itself show a lack of capacity. So it does not prove that the patient lacks it. It must not be overridden, by two doctors or more. It should not be reported to the police.
 
 Q: Confidentiality may be broken:
-- Whenever the family asks
+- Whenever the family asks, as long as they live with the patient and give care
 - *When there is serious risk of harm, when the law requires it, or with consent
-- Never
-- For research without consent
-> Serious risk, a legal duty, or the person's consent allow sharing. A family's wish alone does not. "Never" is wrong, because lives and children must be protected. Research needs its own consent.
+- Never, whatever the danger, because trust is the base of every treatment
+- For research without consent, if the results are likely to help other patients
+> Serious risk, a legal duty, or the person's consent allow sharing. A family that asks and gives care is not enough. "Never, whatever the danger, because trust is the base of every treatment" is wrong, because lives and children must be protected. Research needs its own consent, even if it is likely to help other patients.
 
 Q: The best time to explain confidentiality limits is:
 - After a crisis
@@ -555,11 +555,11 @@ Q: The best time to explain confidentiality limits is:
 > At the first meeting, so that nobody feels tricked later. After a crisis is too late. Saying nothing to avoid fear breaks trust in the end. Most people will not know that they should ask.
 
 Q: Accepting a small box of sweets at Diwali is best seen as:
-- A boundary violation
+- A boundary violation that must be reported to the council
 - *A boundary crossing to think about, which may be acceptable
-- Illegal
-- Required
-> It is a crossing: think about its meaning, and it may be fine. It does not use or harm the patient, so it is not a violation. It is neither illegal nor required.
+- Illegal, since even a small gift counts as a payment
+- Required, since a refusal would always insult the patient
+> It is a crossing: think about its meaning, and it may be fine. It does not use or harm the patient, so it is not a boundary violation to be reported. It is not illegal, and a small gift like this is no payment. It is not required either, since a kind refusal need not insult anyone.
 
 Q: A therapist borrowing money from a patient is:
 - A crossing
@@ -569,11 +569,11 @@ Q: A therapist borrowing money from a patient is:
 > It uses the patient for the therapist's need, so it is a violation. It is more than a crossing. An emergency does not excuse it, and it is no part of any therapy.
 
 Q: Conversion therapy for sexual orientation in India is:
-- Recommended
+- Recommended by the National Medical Commission for some adults
 - *Declared professional misconduct by the National Medical Commission
-- Required for minors
-- Allowed with family consent
-> The National Medical Commission has declared it professional misconduct. It is not recommended by anyone who follows the evidence, not required for minors, and family consent does not make it acceptable.
+- Required for minors when both parents ask for it in writing
+- Allowed with family consent if a psychiatrist is in charge
+> The National Medical Commission has declared it professional misconduct. It is not recommended for adults by anyone who follows the evidence. It is not required for minors, even when both parents ask in writing. It is not allowed with family consent either, even if a psychiatrist is in charge.
 
 Q: Registration of clinical psychologists in India is governed by the:
 - Mental Healthcare Act
@@ -597,11 +597,11 @@ Q: Reporting sexual abuse of a 14-year-old disclosed in therapy is required unde
 > POCSO makes reporting a duty for everyone. The RPwD Act is about disability, the NDPS Act about drugs, and the DPDP Act about personal data.
 
 Q: The RPwD Act 2016 includes which of these as a disability?
-- Common cold
+- A common cold that lasts for more than a week
 - *Mental illness and specific learning disabilities
-- Shyness
-- Left-handedness
-> Mental illness and specific learning disabilities are both on its list of 21. A common cold, shyness and left-handedness are not disabilities.
+- Shyness that makes it hard to speak in class
+- Left-handedness when writing at school
+> Mental illness and specific learning disabilities are both on its list of 21. A common cold is not a disability, however long it lasts. Shyness is not one, even if it is hard to speak in class. Left-handedness when writing is not one either.
 :::
 
 # Part II · Beginner: the Mental Healthcare Act, confidentiality and regulation
@@ -703,17 +703,17 @@ So part of your job is simple: tell them. A one-page sheet of rights in the loca
 
 :::mcq
 Q: Under section 18 of the MHCA, a homeless person with mental illness is entitled to:
-- Treatment only if a relative pays
+- Treatment only if a relative pays part of the bill
 - *Free treatment at government-funded establishments
-- No treatment
-- Treatment only in prison
-> A homeless person has a right to free treatment at government mental health establishments. It does not depend on a relative who pays. "No treatment" is the opposite of the Act, and a prison is never the only place to be treated.
+- No treatment until an address has been registered
+- Treatment only in prison or in a beggars' home
+> A homeless person has a right to free treatment at government mental health establishments. It does not depend on a relative who pays the bill. "No treatment until an address has been registered" is the opposite of the Act. Treatment only in prison or in a beggars' home is never what the Act asks for.
 
 Q: Under section 24, a hospital may release a patient's photograph to the media:
-- Whenever newsworthy
+- Whenever it is newsworthy
 - *Only with the patient's consent
-- Never, even with consent
-- If the family agrees
+- Never, though she agrees
+- If the family agrees to it
 > Only the patient's own consent allows a photograph. That it is newsworthy does not matter. "Never" goes too far, because she may agree. The family cannot agree in her place.
 
 Q: Sunita, 34, was treated for psychosis five years ago and has been well since. Her in-laws ask you to certify that she is mentally ill now, because "she was admitted once". What does section 3 say?
@@ -811,18 +811,18 @@ There is one place where the NR may consent in the person's stead for a while: a
 
 :::mcq
 Q: An advance directive can be cancelled by:
-- The family at any time
+- The family at any time, if all of them agree
 - *The person who made it, while they have capacity
-- The police
-- Any doctor
-> The person who made it controls it. The family cannot cancel it, and neither can the police or a doctor. Anyone else who disagrees must ask the Review Board.
+- The police, when there is a risk to others
+- Any doctor who is in charge of the treatment
+> The person who made it controls it. The family cannot cancel it, even if all of them agree. The police cannot do so, even when there is a risk. A doctor in charge of the treatment cannot either. Anyone else who disagrees must ask the Review Board.
 
 Q: If no nominated representative has been appointed, the law first looks to:
-- A police officer
+- A police officer from the area in which the person lives, then a neighbour
 - *The person named in an advance directive, then a relative or care-giver
-- The hospital director
-- The court
-> The Act looks first at the person named in an advance directive, then at a relative, then a care-giver. A police officer is not on the list. Neither the hospital's director nor a court comes first.
+- The hospital director, then the psychiatrist in charge of the treatment
+- The court of the district, which then appoints a lawyer for the person
+> The Act looks first at the person named in an advance directive, then at a relative, then a care-giver. A police officer from the area is not on the list, and a neighbour does not come next. The hospital director does not come first, and neither does the psychiatrist. A court does not appoint a lawyer for this.
 
 Q: Meera's directive says no to one medicine and names her sister. Today she is well, understands her choices, and asks for that same medicine because it is the cheapest. What counts?
 - The directive, because a registered paper is stronger than talk
@@ -941,11 +941,11 @@ What you write in the file for each route is in [[legal notes in the case sheet 
 
 :::mcq
 Q: Admission of a minor under the MHCA is applied for by:
-- The minor alone
+- The minor alone, if older than fourteen years
 - *The nominated representative (usually the guardian)
-- The police
-- The school
-> The nominated representative applies, usually a parent or guardian. The minor cannot apply alone, though their wishes are asked. The police and the school may bring a child to help, but they cannot apply.
+- The police officer who found the child
+- The school, with a letter from the head teacher
+> The nominated representative applies, usually a parent or guardian. The minor cannot apply alone, at fourteen or older, though their wishes are asked. A police officer who found the child may bring them to help, but cannot apply. The school cannot apply either, with a letter or without.
 
 Q: Which is NOT a criterion for supported admission under section 89?
 - Recent threats or attempts of self-harm
@@ -1056,18 +1056,18 @@ ECT is never allowed under the emergency rule. A team that thinks it is urgent h
 
 :::mcq
 Q: Under the MHCA, psychosurgery requires:
-- Only the family's consent
+- Only the family's consent, given by two adults
 - *The person's informed consent and the Board's approval
-- A court order only
-- Nothing special
-> Section 96 asks for two things: the person's own informed consent and the Board's approval. The family's consent is not enough. A court order is not what the Act asks for. And it is far from "nothing special".
+- A court order only, renewed every six months
+- Nothing special beyond the usual consent form
+> Section 96 asks for two things: the person's own informed consent and the Board's approval. The family's consent, even from two adults, is not enough. A court order, renewed or not, is not what the Act asks for. And the usual consent form is not enough, so "nothing special" is wrong.
 
 Q: A survivor of a suicide attempt in India today should be:
-- Prosecuted under IPC 309
+- Prosecuted under IPC 309, as for any other offence
 - *Offered care, treatment and rehabilitation, and not punished
-- Detained in jail
-- Fined
-> Section 115 asks for care, treatment and rehabilitation, without punishment. Prosecution under IPC 309 belongs to the past, since the BNS has no such general offence. Jail and a fine are both punishments, so both are wrong.
+- Detained in jail until a doctor has written a full report
+- Fined a small amount, and then sent home with the family
+> Section 115 asks for care, treatment and rehabilitation, without punishment. Prosecution under IPC 309 belongs to the past, since the BNS has no such general offence. To be detained in jail until a report is written is a punishment, so it is wrong. To be fined a small amount is a punishment too.
 
 Q: On a night shift two of four attendants are absent. The senior attendant says, "Tie Mr Das to his bed. He wanders about, and we cannot watch everyone." Mr Das is calm. What does section 97 say?
 - It is allowed if his brother is told about it by the next evening
@@ -1181,18 +1181,18 @@ In India the Supreme Court declared privacy a fundamental right in 2017, in the 
 
 :::mcq
 Q: The phrase "The protective privilege ends where the public peril begins" comes from:
-- The MHCA 2017
+- The Mental Healthcare Act 2017 of India
 - *Tarasoff v. Regents of the University of California
-- The Belmont Report
-- Puttaswamy v. Union of India
-> The words are from the Tarasoff judgment of 1976. The Mental Healthcare Act 2017 permits protective sharing but does not use them. The Belmont Report is about research. The Puttaswamy case is about privacy as a fundamental right in India.
+- The Belmont Report on research with human beings
+- Puttaswamy v. Union of India (privacy)
+> The words are from the Tarasoff judgment of 1976. The Mental Healthcare Act 2017 of India permits protective sharing but does not use them. The Belmont Report is about research with people. The Puttaswamy case is about privacy as a fundamental right in India.
 
 Q: A parent of an adult patient demands to know everything said in therapy. The clinician should:
-- Tell them everything
+- Tell them everything, because parents who pay for treatment have the same rights to information as the patient has
 - *Explain that the adult's consent is needed, listen to the parent's concerns, and give general information about the illness
-- Refuse to meet the parent
-- End therapy
-> Say that his consent is needed, listen to the worry, and explain the illness in general. Telling everything breaks his trust and his right. Refusing to meet the parent throws away help and information. Ending therapy punishes the patient for a parent's question.
+- Refuse to meet the parent at all, now or later, because even a short meeting breaks the patient's privacy
+- End therapy, because a parent who asks such questions will always stand between you and the patient
+> Say that his consent is needed, listen to the worry, and explain the illness in general. To tell them everything, because they pay, breaks his trust and his right. To refuse to meet the parent at all, because even a short meeting breaks privacy, throws away help and information. To end therapy punishes the patient because a parent asks such questions.
 
 Q: A woman of 27 comes to a private hospital after a rape. She wants treatment and says, "No police, please." What is both lawful and kind?
 - Send her to a government hospital, since private ones may not treat rape
@@ -1345,18 +1345,18 @@ Q: The MHCA 2017 came into force on:
 > It came into force on 29 May 2018, a year after it was passed. 1 July 2024 is the start of the new criminal laws. The other two dates have no link with the Act.
 
 Q: Under section 3, mental illness may NOT be determined on the basis of:
-- ICD criteria
+- The criteria set out in the current ICD
 - *Non-conformity with social or religious values
-- A psychiatric interview
-- Accepted medical standards
-> Not fitting social or religious values is never a sign of illness. ICD criteria, a psychiatric interview and accepted medical standards are exactly what a diagnosis should rest on.
+- A full interview with a psychiatrist
+- Medical standards that are widely accepted
+> Not fitting social or religious values is never a sign of illness. The criteria of the current ICD are what a diagnosis should rest on. So is a full interview with a psychiatrist, and so are medical standards that are widely accepted.
 
 Q: Insurance parity for mental illness is in section:
-- 18
+- 18(1)
 - *21(4)
-- 23
+- 23(1)
 - 115
-> Section 21(4) says insurers must treat mental and physical illness alike. Section 18 is access to care, section 23 is confidentiality, and section 115 is about suicide attempts.
+> Section 21(4) says insurers must treat mental and physical illness alike. Section 18(1) is access to care, section 23(1) is confidentiality, and section 115 is about suicide attempts.
 
 Q: An advance directive applies when:
 - The person has capacity
@@ -1366,18 +1366,18 @@ Q: An advance directive applies when:
 > It works only while capacity is lost. A person with capacity decides now. It does not cover emergency treatment under section 94. The family's wish does not switch it on.
 
 Q: Disagreement with a valid advance directive is decided by:
-- The family
-- The police
+- The family, by a majority
+- The police in that district
 - *The Mental Health Review Board
-- The treating nurse
-> The Mental Health Review Board decides, after hearing everyone. The family, the police and the treating nurse cannot set it aside.
+- The treating nurse and doctor
+> The Mental Health Review Board decides, after hearing everyone. The family cannot set it aside, even by a majority. The police cannot, and the treating nurse and doctor cannot.
 
 Q: Independent admission requires:
-- Family signature
+- A signature from an adult in the family
 - *The person's own capacity and free request
-- A court order
-- Police escort
-> The person's own capacity and free request are what count. A family signature, a court order and a police escort are not needed.
+- A court order for each month of care
+- A police escort as far as the hospital
+> The person's own capacity and free request are what count. A signature from an adult in the family is not needed. A court order is not needed, and neither is a police escort.
 
 Q: Supported admission under section 89 lasts up to:
 - 72 hours
@@ -1408,25 +1408,25 @@ Q: Seclusion of a patient in a locked room is:
 > Section 97 forbids it completely. No number of hours, no family consent and no wish to punish makes it lawful.
 
 Q: A person who attempts suicide, under section 115, is presumed to have:
-- Committed a crime
+- Committed a crime, which a court may forgive
 - *Severe stress, and shall not be tried or punished
-- A personality disorder
-- No need for care
-> The Act presumes severe stress and forbids trial and punishment. The person has not committed a crime. Nothing is presumed about personality. And the need for care is the very point of the section.
+- A personality disorder that needs a long treatment
+- No need for care once the body has healed
+> The Act presumes severe stress and forbids trial and punishment. The person has not committed a crime that needs to be forgiven. No personality disorder is presumed. And the need for care, after the body has healed too, is the very point of the section.
 
 Q: Tarasoff established a duty to:
-- Keep all information secret
+- Keep all information secret, whatever danger the patient describes
 - *Protect an identifiable person from serious danger posed by a patient
-- Report all crimes
-- Warn the media
-> It is the duty to protect an identifiable person from serious danger. It limits secrecy, so "keep all information secret" is the opposite. It does not ask for every crime to be reported, or for the media to be warned.
+- Report all crimes that a patient admits, however old or small they are
+- Warn the media, so that everyone near the patient can be careful
+> It is the duty to protect an identifiable person from serious danger. It limits secrecy, so "keep all information secret, whatever the danger" is the opposite. It does not ask you to report all crimes, however small. It does not ask you to warn the media so that everyone can be careful.
 
 Q: Before sharing information to protect someone, the clinician should ideally:
-- Post it online
+- Post it online without the name, so that other clinicians can say what they would do
 - *Assess risk, consult, try to work with the patient, act proportionately and document
-- Tell everyone in the family
-- Do nothing
-> Assess, consult, work with the patient, act in proportion and document. Posting it online and telling the whole family share far too much. Doing nothing leaves someone in danger.
+- Tell everyone in the family first, so that they can watch the patient day and night
+- Do nothing until the person in danger has made a complaint, and then document it
+> Assess, consult, work with the patient, act in proportion and document. To post it online, even without the name, shares far too much. To tell everyone in the family first does too. To do nothing until there is a complaint leaves a person in danger.
 
 Q: Practising as a clinical psychologist without RCI registration is:
 - Permitted with a counselling diploma
@@ -1436,11 +1436,11 @@ Q: Practising as a clinical psychologist without RCI registration is:
 > Section 13 of the RCI Act makes it an offence. A counselling diploma or a friend's supervision does not change that. It is the RCI Act, not only the Mental Healthcare Act, that regulates it.
 
 Q: As of May 2026, the RCI name for the master's training course in clinical psychology is:
-- MPhil Clinical Psychology
+- MPhil in Clinical Psychology (two years)
 - *Master in Clinical Psychology (M.Clin.Psy)
-- MSc Counselling
-- PDCP
-> Since 3 May 2026 it is the Master in Clinical Psychology. The MPhil was the earlier route. An MSc in counselling is a different degree. The PDCP is a one-year diploma, not a master's.
+- MSc in Counselling Psychology (M.Sc.)
+- PDCP (Diploma in Clinical Psychology)
+> Since 3 May 2026 it is the Master in Clinical Psychology. The MPhil in Clinical Psychology of two years was the earlier route. An MSc in Counselling Psychology is a different degree. The PDCP is a one-year diploma, not a master's.
 :::
 
 `;

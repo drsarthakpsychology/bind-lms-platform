@@ -664,7 +664,7 @@ Q: Prolonged grief disorder in an adult needs at least how long since the death 
 Q: One of the strongest post-trauma risk factors for PTSD is:
 - High intelligence
 - *Poor social support
-- Being male and young
+- Being male, at any age
 - Older age, above 60
 > Poor social support after the event is one of the strongest risks. High intelligence does not raise it. Being male does not either, since PTSD is more common in women. Older age is not one of the strong factors.
 
@@ -816,8 +816,8 @@ Q: Compared with melancholic depression, PTSD is more often associated with:
 - High baseline cortisol and reduced negative feedback
 - *Normal or low baseline cortisol and enhanced negative feedback
 - No HPA changes at all, at rest or after a stressor
-- Raised thyroid hormone with a fast resting pulse
-> Normal or low cortisol at rest with stronger feedback is the pattern linked with PTSD. High cortisol with reduced feedback is the pattern of melancholic depression. "No HPA changes at all" does not fit the findings. Raised thyroid hormone is a different system, and points to a thyroid illness.
+- Raised parathyroid hormone with high blood calcium
+> Normal or low cortisol at rest with stronger feedback is the pattern linked with PTSD. High cortisol with reduced feedback is the pattern of melancholic depression. "No HPA changes at all" does not fit the findings. Raised parathyroid hormone is a different system, and points to a gland problem.
 :::
 
 ## 4.2 Pharmacology at depth, and what failed [core][advanced]

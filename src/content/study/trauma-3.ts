@@ -157,8 +157,8 @@ Q: HPA findings in PTSD typically include:
 - High cortisol with reduced negative feedback
 - *Normal or low cortisol with enhanced negative feedback
 - Absent cortisol, with no feedback at all
-- Raised thyroxine with normal cortisol
-> Normal or low cortisol with stronger feedback is typical. High cortisol with reduced feedback is the melancholic depression pattern. Cortisol is not absent, which would be a medical emergency. Raised thyroxine is a thyroid problem.
+- Raised parathyroid hormone with high calcium
+> Normal or low cortisol with stronger feedback is typical. High cortisol with reduced feedback is the melancholic depression pattern. Cortisol is not absent, which would be a medical emergency. Raised parathyroid hormone is a different system and points to a gland problem.
 
 Q: The recommended early response to a disaster is:
 - Debriefing for all
@@ -209,12 +209,12 @@ Q: In ICD-11, prolonged grief disorder requires at least:
 - 24 months
 > ICD-11 asks for at least 6 months. One month is far too early. Twelve months is the DSM-5-TR rule for adults. Twenty-four months is not used by either.
 
-Q: A paramedic who repeatedly sees fatal injuries develops PTSD. Her exposure is under which route?
-- Direct, since she is there at the scene
+Q: A paramedic who repeatedly collects human remains develops PTSD. Her exposure is under which route?
+- Direct, since she was the one in danger
 - Witnessing a stranger only once
 - *Repeated or extreme exposure to aversive details
 - Learning of a close friend's death
-> Meeting the details of fatal injuries again and again at work is the fourth route. "Direct" would mean that she was the one in danger. "A stranger only once" is a single act of witnessing. "A close friend's death" is learning about someone close.
+> Meeting the aversive details again and again at work is the fourth route. "Direct" would mean that she was the one in danger. "A stranger only once" is a single act of witnessing. "A close friend's death" is learning about someone close.
 
 Q: Which is true about acute stress disorder?
 - Everyone with it develops PTSD

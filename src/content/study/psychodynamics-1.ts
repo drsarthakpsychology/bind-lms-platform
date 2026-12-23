@@ -116,10 +116,10 @@ A new symptom needs a medical check first. Thoughts of suicide, violence at home
 
 :::mcq
 Q: A therapist notices that a client talks about everything except her feelings about her recent divorce, and changes the subject when it comes up. Which feature of psychodynamic work is the therapist using?
-- Setting homework to test beliefs
+- Setting homework to test her beliefs
 - *Exploring attempts to avoid distressing feelings
 - Giving advice to solve the problem
-- Measuring symptoms each session
+- Measuring symptoms at each session
 > She notices what the client keeps away from, and that is exploring attempts to avoid distressing feelings. Setting homework to test beliefs belongs to CBT. Giving advice is not a psychodynamic aim. Measuring symptoms each session can be done in any therapy, and it is not what she is doing here.
 
 Q: Neha says, "I know he is like the others, and still I feel at home with him." Which shared idea does this sentence show best?
@@ -275,10 +275,10 @@ Q: In a dream, a woman's boss, her elder brother and her school principal merge 
 > Three people squeezed into one figure is condensation. Displacement would move a feeling from something important to something minor. Secondary revision tidies the dream into a story on waking. Sublimation is a defence, not a part of the dream work.
 
 Q: Which statement about Freud's legacy is most accurate today?
-- Every psychosexual stage has been proven in long-term studies
+- Every psychosexual stage has been proven in long-term studies that followed children into adult life
 - *The idea that much mental life is unconscious is broadly supported, while many specific developmental claims are not
-- Psychoanalysis has been shown to be the only effective therapy
-- The unconscious has been located in the brainstem
+- Psychoanalysis has been shown to be the only effective therapy, so other talking treatments are second best
+- The unconscious has been located in the brainstem, so his ideas can now be tested with brain scans
 > That much of mental life is unconscious is broadly supported, while many of Freud's exact claims about development are not. The psychosexual stages have not been proven in long studies. Many therapies work, so psychoanalysis is not the only effective one. No one has found the unconscious in the brainstem.
 
 Q: Ritu's hand goes weak on the exam morning, and doctors have found a functional cause. Which reading treats the weakness as a compromise formation?
@@ -371,10 +371,10 @@ One tested therapy for panic builds on this model. It looks at what happened in 
 
 :::mcq
 Q: A young woman has panic attacks whenever her husband travels for work, and becomes clingy before each trip. Which danger best fits?
-- Superego anxiety
+- Superego anxiety, fear of being a bad wife
 - *Separation, fear of losing the person she needs
-- Disintegration anxiety
-- Castration anxiety
+- Disintegration, fear of the self falling to pieces
+- Castration, fear of being harmed or punished
 > The attacks come when her husband leaves, so the danger is separation. Superego anxiety would sound like guilt: "I am bad." Disintegration would be a fear of falling to pieces, not of his going away. Castration anxiety is a fear of bodily harm or punishment.
 
 Q: Imran, 20, prays again and again because "a decent person would not have had that thought". He is not afraid that anyone will leave or hurt him. Which danger is this?
@@ -509,8 +509,8 @@ This may say something about the test itself. A Japanese baby who has almost nev
 Q: Which statement about the Strange Situation is correct?
 - An infant who does not cry at separation is classed as secure
 - *Classification rests mainly on the infant's behaviour at reunion
-- It is used to diagnose autism
-- It was designed for adolescents
+- It is used to diagnose autism in the second year of life
+- It was designed for adolescents and later used with infants
 > What the child does when the parent comes back decides the pattern, so behaviour at reunion is right. A child who does not cry may be avoidant, not secure. The test does not diagnose autism. It was made for babies of about one year, not for adolescents.
 
 Q: Zoya, 2, falls in the courtyard. She runs past her mother to her grandmother, is held, and goes back to play. What does this show best?
@@ -528,15 +528,15 @@ Score 80% or more to open the Beginner level.
 Q: Which idea is shared by almost all psychodynamic schools?
 - Behaviour is controlled only by rewards and punishments
 - *Much of mental life is outside awareness and can be in conflict
-- Symptoms are caused only by brain chemistry
-- The past has no effect on the present
+- Symptoms are caused only by a fault in brain chemistry
+- The past has no effect on what a person feels in the present
 > Unconscious mental life and inner conflict run through all the schools. Reward and punishment alone is the behaviourist view. Brain chemistry alone is a biological view. Every psychodynamic school says that the past does affect the present.
 
 Q: Psychoanalysis differs from psychodynamic psychotherapy mainly in:
-- Being based on learning theory
+- Being based on learning theory, with practice between the sessions
 - *Its intensity: several sessions a week, often on the couch, over years
-- Never discussing the past
-- Being given only by psychiatrists
+- Never discussing the past, and staying with present problems only
+- Being given only by psychiatrists, because it needs a medical degree
 > Psychoanalysis is the intensive form: several sessions a week, often on a couch, for years. It is not based on learning theory. It talks about the past a great deal. It is not given only by psychiatrists, since psychologists and others train in it too.
 
 Q: Thinking that is illogical, wish-driven and full of images, as in dreams, is called:
@@ -564,7 +564,7 @@ Q: On waking, a man's dream becomes a tidy story with a beginning and end. This 
 - Condensation
 - Symbolisation
 - *Secondary revision
-- Displacement
+- Displacement in dreams
 > Tidying the dream into a story on waking is secondary revision. Condensation joins several things into one. Symbolisation lets one thing stand for another. Displacement moves the feeling onto something minor.
 
 Q: A symptom that partly expresses a wish, partly punishes it and keeps it hidden is a:
@@ -603,10 +603,10 @@ Q: A two-year-old in hospital for a month first cries for his mother, then becom
 > First crying, then listless, then ignoring her: protest, despair, detachment. Secure, avoidant and ambivalent are patterns, not stages. Oral, anal and phallic are Freud's stages. Denial, anger and bargaining come from a model of facing death.
 
 Q: In Ainsworth's work, the strongest predictor of a secure infant was:
-- The family's income
+- The family's income and level of education
 - *Caregiver sensitivity to the infant's signals
-- How early the infant walked
-- Breastfeeding versus bottle feeding
+- How early the infant walked and talked
+- Breastfeeding instead of bottle feeding
 > Caregiver sensitivity was the best clue to security. Income, early walking and the way of feeding did not decide it.
 
 Q: A toddler ignores his mother when she returns in the Strange Situation but keeps playing. The most likely classification is:
@@ -919,9 +919,9 @@ Kernberg's three questions have been turned into a structured interview that can
 
 :::mcq
 Q: A child carries a frayed blanket everywhere and cannot sleep without it. In Winnicott's terms this is:
-- A false self
+- A false self object
 - *A transitional object
-- Splitting
+- Splitting of objects
 - A selfobject failure
 > The blanket is neither fully "me" nor fully "not me", so it is a transitional object. A false self is a way of pleasing others, not a thing. Splitting keeps good and bad apart. A selfobject failure is Kohut's term for care that let the self down.
 
@@ -933,10 +933,10 @@ Q: A patient has an unstable sense of who she is, uses splitting, but knows clea
 > An unsteady identity with splitting, while she knows what is real, is borderline organisation. In neurotic organisation her sense of herself would be steady. In psychotic organisation reality testing would be lost. Normal organisation would show neither splitting nor an unstable self.
 
 Q: After a session, a therapist feels unusually hopeless and heavy, though the patient said she was "fine". The most useful Kleinian idea is:
-- Sublimation
+- Sublimation of the therapist's own low mood
 - *Projective identification used as communication
-- Reaction formation
-- Secondary gain
+- Reaction formation against her own boredom
+- Secondary gain from staying in the sick role
 > She may be feeling what the patient cannot say, which is projective identification used as communication. Sublimation turns a wish into something useful. Reaction formation shows the opposite of a feeling. Secondary gain is a benefit of being ill.
 
 Q: Rekha says, "I was so angry with my mother, and then I saw how tired she looked. I made her tea." In Klein's terms, what has just happened?
@@ -1071,10 +1071,10 @@ Q: A young man feels he does not belong anywhere and is "from another planet". I
 > Feeling like someone from another planet is an unmet need for likeness, which is twinship. Unmet mirroring would sound like a craving for praise. Unmet idealising would be a search for someone strong. Containment is Bion's word, not one of Kohut's needs.
 
 Q: After a session ends early, a patient becomes enraged and says she feels "in pieces". Kohut would call this:
-- A depressive position
+- A depressive position, with guilt and concern for the therapist
 - *Fragmentation and narcissistic rage after an empathic failure
-- Reaction formation
-- An oral fixation
+- Reaction formation against her loving feelings for the therapist
+- An oral fixation that began with early feeding difficulties
 > A self that falls "in pieces" and rages after a small break shows fragmentation and narcissistic rage after an empathic failure. The depressive position is Klein's, and it brings concern. Reaction formation would hide the anger under sweetness. An oral fixation is a Freudian idea about early feeding.
 
 Q: Mohit, 25, was let down by a teacher he adored, and now he cannot settle to any work. "Without someone great to follow, I am nothing." Which selfobject need is speaking?
@@ -1422,8 +1422,8 @@ On countertransference, studies agree on a simple point. Therapists who notice a
 Q: A therapist finds herself feeling irritated and critical towards a patient in exactly the way the patient describes her mother. This is best called:
 - Concordant countertransference
 - *Complementary countertransference
-- Positive transference
-- Sublimation
+- Positive transference to the mother
+- Sublimation of the irritation
 > She feels as the mother felt, not as the patient feels, so it is complementary. Concordant would mean feeling small and criticised, like the patient. Positive transference is a warm feeling of the patient's. Sublimation is a defence.
 
 Q: "You have smiled each time you mentioned your husband's affair." This intervention is:
@@ -1453,10 +1453,10 @@ Score 80% or more to open the Advanced level.
 
 :::mcq
 Q: Ego psychology's main focus is:
-- The id's drives
+- The id's drives, and how they press for satisfaction in dreams
 - *How the ego adapts and copes, using defences and other functions
-- Learned behaviour only
-- Brain chemistry
+- Learned behaviour only, and how rewards keep it going
+- Brain chemistry, and how it changes with mood and stress
 > Ego psychology looks at how the ego copes and adapts, with defences and its other functions. The drives of the id were Freud's first interest. Learned behaviour alone is behaviourism. Brain chemistry belongs to biological psychiatry.
 
 Q: Who systematised the ego's defence mechanisms in 1936 and described identification with the aggressor?
@@ -1467,30 +1467,30 @@ Q: Who systematised the ego's defence mechanisms in 1936 and described identific
 > Anna Freud put the defences in order in 1936. Melanie Klein is known for the two positions. Heinz Hartmann described the conflict-free sphere. Karen Horney wrote about basic anxiety and culture.
 
 Q: A bullied boy starts bullying younger children in the same words. Anna Freud's term is:
-- Reaction formation
+- Reaction formation against fear
 - *Identification with the aggressor
-- Sublimation
-- Projection
+- Sublimation of his anger
+- Projection on to the weak
 > He becomes like those who frightened him, which is identification with the aggressor. Reaction formation would make him unusually gentle. Sublimation would turn his anger into something useful, such as sport. In projection he would say that the others want to bully him.
 
 Q: In Klein's depressive position, the child:
-- Splits the mother into all-good and all-bad
+- Splits the mother into all-good and all-bad, and keeps the two apart
 - *Sees the mother as one whole person, with guilt and the wish to repair
-- Has no feelings
-- Fears only external attack
+- Has no feelings, because the loss of the mother has emptied the self
+- Fears only external attack, and sees danger in everyone but the mother
 > In the depressive position the mother is one whole person, and there is guilt and the wish to repair. Splitting her into good and bad belongs to the paranoid-schizoid position, and so does the fear of attack from outside. The child is full of feeling, not without it.
 
 Q: A patient insists the therapist is angry while he himself is seething, and acts in ways that provoke the therapist. This is:
-- Sublimation
+- Sublimation of anger
 - *Projective identification
-- Undoing
+- Undoing by provoking
 - Isolation of affect
 > He puts his anger into the therapist and pushes until the therapist feels it: projective identification. Sublimation would use the anger for something useful. Undoing would cancel it with a ritual. Isolation of affect would keep the idea and lose the feeling.
 
 Q: Bion's idea that a carer takes in raw distress and returns it in bearable form is:
 - Holding environment
 - *Container and contained
-- Mirroring
+- Mirroring by a selfobject
 - Transitional space
 > Taking in raw distress and giving it back in a bearable form is Bion's container and contained. The holding environment and transitional space are Winnicott's ideas. Mirroring is Kohut's word for admiring recognition.
 
@@ -1502,17 +1502,17 @@ Q: A young woman who always pleased her parents says she does not know who she r
 > Someone who only pleases and does not know her own wishes shows a false self. A transitional object is a thing such as a blanket. The paranoid-schizoid position is Klein's split view of people. Twinship is Kohut's need for someone alike.
 
 Q: In Kernberg's model, which feature separates borderline from psychotic organisation?
-- Splitting
-- Identity diffusion
+- Splitting, used in borderline and absent in psychotic
+- Identity diffusion, present in borderline only
 - *Reality testing, intact in borderline and lost in psychotic
-- Use of repression
+- Repression, the main defence in borderline only
 > Reality testing is kept in borderline and lost in psychotic organisation. Splitting and identity diffusion are found in both, so they cannot separate the two. Repression belongs to the neurotic level.
 
 Q: Kohut saw pathological narcissism mainly as:
-- A defence against envy
+- A defence against envy and deep early rage
 - *A developmental arrest from unmet selfobject needs
-- A learned habit
-- A psychotic process
+- A learned habit rewarded by constant praise
+- A psychotic process hidden behind a grand manner
 > Kohut saw growth that stopped because needs were not met: a developmental arrest. A defence against envy is Kernberg's view. He did not call it a learned habit, and he did not call it a psychotic process.
 
 Q: A patient needs her therapist to admire every achievement she brings. In Kohut's terms this is a:
@@ -1523,24 +1523,24 @@ Q: A patient needs her therapist to admire every achievement she brings. In Kohu
 > Needing the therapist's admiration is a mirror transference. In a twinship transference she would want to be alike. In an idealising transference she would admire the therapist. A negative transference would be hostile or suspicious.
 
 Q: The Adult Attachment Interview classifies adults mainly by:
-- What happened to them in childhood
+- What happened to them in childhood, as reported by relatives
 - *How coherently they describe their childhood relationships
-- Their current relationship status
-- Personality test scores
+- Their current relationship status and how long it has lasted
+- Personality test scores for warmth, trust and dependence
 > The interview is scored by how coherently a person tells the story. What happened is not the score. It does not ask about relationship status, and it is not a personality test.
 
 Q: A parent's unresolved status on the AAI is most associated with which infant pattern?
 - Secure
-- Avoidant
-- Ambivalent
+- Insecure-avoidant
+- Insecure-ambivalent
 - *Disorganised
 > Unresolved loss or trauma in a parent goes with a disorganised baby. Secure babies go with secure-autonomous parents, avoidant with dismissing, and ambivalent with preoccupied.
 
 Q: Paula Heimann's main contribution was to show that countertransference:
-- Must always be eliminated
+- Must always be eliminated by further personal analysis
 - *Can be a valuable source of information about the patient
-- Only occurs in psychosis
-- Is the same as transference
+- Only occurs in the treatment of people with psychosis
+- Is the same as transference, seen from the patient's side
 > Heimann showed that the therapist's feelings can inform about the patient. That they must be removed is the older, classical view. They occur with every kind of patient, not only in psychosis. Transference is the patient's side, so the two are not the same.
 
 Q: A patient suddenly announces he is cured just after first discussing his abuse. The best term is:

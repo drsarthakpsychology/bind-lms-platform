@@ -90,11 +90,11 @@ Q: Experts rating whether items represent the full construct provide evidence of
 > Experts who check whether the items cover the construct give content validity. Test-retest reliability needs two dates. Predictive validity needs a later outcome. Norms need a large sample of ordinary people.
 
 Q: A respondent chooses "neither agree nor disagree" for almost every item. This is:
-- Acquiescence
+- Acquiescence (yes)
 - *Central tendency bias
-- Faking bad
-- Halo effect
-> Always choosing the middle is central tendency bias. Acquiescence is agreeing with everything. Faking bad is showing more illness than there is. The halo effect belongs to raters, not to the person who answers.
+- Faking bad on purpose
+- Halo effect in rating
+> Always choosing the middle is central tendency bias. Acquiescence is agreeing with everything. Faking bad on purpose is showing more illness than there is. The halo effect in rating belongs to raters, not to the person who answers.
 :::
 
 :::mcq
@@ -226,9 +226,9 @@ Q: In IRT, a steep item characteristic curve indicates:
 Q: Rasch models estimate:
 - Difficulty, discrimination and guessing
 - *Difficulty only, with discrimination fixed
-- Only reliability
-- Only validity
-> The Rasch model lets only difficulty change and keeps discrimination fixed. Difficulty, discrimination and guessing together belong to the three-parameter model. "Only reliability" and "only validity" are not item parameters.
+- Only reliability, one value for the test
+- Only validity, one value for the test
+> The Rasch model lets only difficulty change and keeps discrimination fixed. Difficulty, discrimination and guessing together belong to the three-parameter model. "Only reliability, one value for the test" and "only validity" are not item parameters: they describe a whole test.
 :::
 
 :::mcq
@@ -468,11 +468,11 @@ Most adapted tests are shown to reach the first level, and people then use them 
 
 :::mcq
 Q: Translating a test into Tamil and then having a different translator translate it back into English to check meaning is called:
-- Norming
+- Test norming
 - *Back-translation
-- Item analysis
-- Equating
-> A second translator turns the text back, so it is back-translation. Norming collects scores from a large group. Item analysis looks at single items by numbers. Equating puts two forms on one scale.
+- Item analysis (IRT)
+- Test equating
+> A second translator turns the text back, so it is back-translation. Test norming collects scores from a large group. Item analysis looks at single items by numbers. Test equating puts two forms on one scale.
 
 Q: A timed computer test disadvantages elderly villagers who have never used a computer. This is:
 - Construct bias
@@ -588,18 +588,18 @@ Many professional bodies now advise a check of effort in **every** neuropsycholo
 
 :::mcq
 Q: The Test of Memory Malingering is best described as a:
-- Projective test
+- Projective test in which the person tells a story about unclear pictures of accidents
 - *Performance validity test that looks hard but is easy even for most brain-injured patients
-- Personality inventory
-- Rating scale for depression
-> It looks hard and is easy, so a poor score shows poor effort: it is a performance validity test. A projective test uses unclear pictures. A personality inventory asks about traits. A rating scale for depression scores symptoms.
+- Personality inventory that finds people with a habit of breaking rules and telling lies
+- Rating scale for depression that is used when low mood has made the memory slow and weak
+> It looks hard and is easy, so a poor score shows poor effort: it is a performance validity test. A projective test asks the person for a story about unclear pictures. A personality inventory asks about traits, such as a habit of breaking rules. A rating scale for depression scores symptoms such as low mood.
 
 Q: A report says "Mr X is a sensitive person who sometimes worries about what others think". This kind of statement is a problem because:
-- It is too long
+- It is too long for the summary part of a report
 - *It is a Barnum statement that fits almost anyone
-- It uses technical terms
-- It violates confidentiality
-> It would fit nearly everyone, so it is a Barnum statement. It is not too long. It uses no technical terms. It gives away nothing secret, so confidentiality is not the problem.
+- It uses technical terms that a family cannot follow
+- It violates confidentiality by naming his worries
+> It would fit nearly everyone, so it is a Barnum statement. It is not too long for a report. It uses no technical terms. It violates no confidentiality, since naming such worries gives away nothing secret.
 :::
 
 :::mcq
@@ -723,11 +723,11 @@ Q: The most important first step of any assessment is to:
 > The question decides which tests to give, so it must be made clear first. The longest battery only tires the person. Scoring the tests and writing the recommendations come much later.
 
 Q: Which is the best way to describe behaviour in a report?
-- "Child is hyperactive and oppositional"
+- "Child is hyperactive and oppositional, and his behaviour was poor all through the test"
 - *"He left his seat four times in an hour and refused two tasks, saying they were boring"
-- "Typical ADHD child"
-- "Very naughty"
-> It says what he did, how often and in his own words, so any reader can picture it. "Hyperactive and oppositional", "typical ADHD child" and "very naughty" are labels or judgements that do not say what happened.
+- "Typical ADHD child who shows all the usual signs of the condition in the testing room"
+- "Very naughty, and he does not listen to adults or do as he is told in the test"
+> It says what he did, how often and in his own words, so any reader can picture it. "Hyperactive and oppositional" with "poor behaviour" is a label that does not say what happened. "Typical ADHD child with all the usual signs" is a label too. "Very naughty, does not listen to adults or do as he is told" is a judgement.
 :::
 
 :::mcq
@@ -839,9 +839,9 @@ Q: Posting the answer key of a standardised IQ test online mainly violates:
 Q: Under the Mental Healthcare Act 2017, a person with mental illness has the right to:
 - Have their test results published for research without consent
 - *Confidentiality of their information, with defined exceptions
-- Refuse to be told their results under any circumstances
+- See the test results of other patients in the same ward
 - Demand any test they like
-> Section 23 protects her information, with exceptions such as danger to someone. Results may not be published for research without consent. "Refuse to be told their results under any circumstances" is not what the Act is about. Nor does it let anyone demand any test they like.
+> Section 23 protects her information, with exceptions such as danger to someone. Results may not be published for research without consent. She has no right to see other patients' results, because their privacy is protected too. Nor does it let anyone demand any test they like.
 :::
 
 :::mcq
@@ -985,18 +985,18 @@ Q: A test always gives the same wrong reading. It is:
 > The reading is steady but wrong, so it is reliable and not valid. "Valid and reliable" would need the true value. "Valid but not reliable" cannot happen. Reliability does not require validity, so "neither" is wrong.
 
 Q: Kappa is used to measure:
-- Internal consistency
+- Internal consistency of the items on one scale
 - *Agreement between raters, corrected for chance
-- Predictive validity
-- Item difficulty
-> Kappa compares two raters and takes away the agreement that luck would give. Internal consistency uses alpha. Predictive validity uses a correlation with a later outcome. Item difficulty is a share of right answers.
+- Predictive validity over one year or more
+- Item difficulty, corrected for guessing
+> Kappa compares two raters and takes away the agreement that luck would give. Internal consistency of items uses alpha. Predictive validity uses a correlation with a later outcome. Item difficulty, corrected for guessing or not, is a share of right answers.
 
 Q: A test correlates strongly with other measures of depression and weakly with measures of intelligence. This supports its:
-- Face validity
+- Face validity (how the test looks to people)
 - *Construct validity (convergent and discriminant)
-- Test-retest reliability
-- Content validity only
-> Going along with related measures and not with unrelated ones is construct validity. Face validity is only the look. Test-retest reliability needs two dates. "Content validity only" would need experts who check the items.
+- Test-retest reliability over several weeks
+- Content validity only (all topics are covered)
+> Going along with related measures and not with unrelated ones is construct validity. Face validity is only how it looks to people. Test-retest reliability needs two dates some weeks apart. "Content validity only (all topics are covered)" would need experts who check the items.
 
 Q: A raw score one SD below the mean equals a T-score of:
 - 30
@@ -1041,18 +1041,18 @@ Q: If a test's reliability is 0.49, its validity can be no higher than:
 > The ceiling is the square root of 0.49, which is 0.70. 0.49 is the reliability itself. 0.24 is its square. 1.00 would need perfect reliability.
 
 Q: An item with a discrimination index of minus 0.15 should be:
-- Kept as excellent
+- Kept as excellent, since a minus sign shows a hard item
 - *Checked for a wrong key or ambiguity, and revised or dropped
-- Used only for the top group
-- Made easier
-> Weak people do better than strong ones, so check the key and the wording. It is not excellent. Using it only for the top group repairs nothing. Making it easier does not explain the reversal.
+- Used only for the top group, where it works best
+- Made easier, so that more people in both groups pass it
+> Weak people do better than strong ones, so check the key and the wording. It is not excellent, and a minus sign does not mean a hard item. It does not work best in the top group, so using it only there repairs nothing. To make it easier, so that more people pass, does not explain the reversal.
 
 Q: In IRT, the c parameter represents:
-- Difficulty
-- Discrimination
+- Difficulty (the midpoint)
+- Discrimination (the slope)
 - *Guessing (the lower asymptote)
-- Reliability
-> c is the floor of the curve, from guessing. Difficulty is b. Discrimination is a. Reliability is not an item parameter.
+- Reliability of one item
+> c is the floor of the curve, from guessing. Difficulty, the midpoint, is b. Discrimination, the slope, is a. Reliability is not an item parameter.
 
 Q: Computerised adaptive testing is made possible mainly by:
 - Classical test theory
@@ -1076,18 +1076,18 @@ Q: The Binet-Kamat test gives:
 > Tasks are arranged by age, so it gives a mental age and an IQ. A T-score profile and a personality code type come from the MMPI. A disability rating for mental illness comes from IDEAS.
 
 Q: Which test is best for a quick non-verbal reasoning estimate in an adult with no schooling?
-- WAIS-IV Vocabulary
-- MMPI-2
+- WAIS-IV Vocabulary (or another verbal test read aloud in his own language)
+- MMPI-2 (or a shorter inventory with items that can be read aloud)
 - *Raven's Progressive Matrices (or a performance battery such as Bhatia's)
-- BDI-II
-> Raven's matrices and Bhatia's tasks need few words and no reading. WAIS-IV Vocabulary depends on words and schooling. MMPI-2 and BDI-II must be read and do not measure reasoning.
+- BDI-II (or another self-report scale with only a few short questions)
+> Raven's matrices and Bhatia's tasks need few words and no reading. WAIS-IV Vocabulary, even read aloud in his own language, depends on words and schooling. MMPI-2 is an inventory and does not measure reasoning, even if read aloud. BDI-II is a self-report scale for depression.
 
 Q: The MMPI-2 code type 4-9 is classically associated with:
-- Anxious depression
+- Anxious depression with guilt
 - *Impulsive, acting-out behaviour
 - Somatic complaints with denial
-- Thought disorder
-> Scales 4 and 9 together suggest impulsive, rule-breaking behaviour. Anxious depression is 2-7. Somatic complaints with denial is 1-3. Thought disorder fits 6-8.
+- Thought disorder and withdrawal
+> Scales 4 and 9 together suggest impulsive, rule-breaking behaviour. Anxious depression with guilt is 2-7. Somatic complaints with denial is 1-3. Thought disorder with withdrawal fits 6-8.
 
 Q: The 16PF is based on:
 - Empirical criterion keying
@@ -1097,11 +1097,11 @@ Q: The 16PF is based on:
 > Cattell used factor analysis. Empirical criterion keying made the MMPI. The projective hypothesis is behind the Rorschach. Psychoanalytic theory did not produce the 16PF.
 
 Q: In the Rorschach, "form quality" refers to:
-- The number of responses
+- The number of responses given to all of the ten cards
 - *How well the response fits the actual shape of the blot
-- The colour of the card
-- The time taken
-> Form quality asks how well the answer fits the blot. The number of responses, the colour of the card and the time taken are other things.
+- The colour of the card and the reaction to that colour
+- The time taken from seeing the card to the first answer
+> Form quality asks how well the answer fits the blot. The number of responses to the ten cards is another thing. The colour of the card and the time taken to the first answer are other things too.
 
 Q: Murray's interpretation of TAT stories centres on:
 - Determinants and location
@@ -1125,39 +1125,39 @@ Q: A clinician wants to track a patient's OCD over exposure therapy. The best sc
 > Y-BOCS is made for OCD. HAM-D is for depression, PANSS for schizophrenia, and YMRS for mania.
 
 Q: The NIMHANS Neuropsychological Battery provides norms stratified by:
-- Religion
+- Religion and caste
 - *Age and education
 - Income only
-- Language only
-> Its norms are given by age and education, because both change the scores. Religion is not used. "Income only" and "language only" are wrong.
+- Mother tongue only
+> Its norms are given by age and education, because both change the scores. Religion and caste are not used. "Income only" is wrong, and so is "mother tongue only".
 
 Q: The AIIMS Comprehensive Neuropsychological Battery is notable for being:
-- A projective test
+- A projective test with Indian pictures and stories for all age groups
 - *A Hindi battery with adult and child forms based on Luria's approach
-- A rating scale for mania
-- An IQ test for infants
-> It is in Hindi, has adult and child forms, and follows Luria. It is not a projective test, not a rating scale for mania, and not an IQ test for infants.
+- A rating scale for mania that a nurse can fill in on the ward
+- An IQ test for infants based on their first words and their play
+> It is in Hindi, has adult and child forms, and follows Luria. It is not a projective test with pictures and stories. It is not a rating scale for mania on the ward. It is not an IQ test for infants based on first words and play.
 
 Q: Different chances of answering an item for Hindi and Tamil speakers of the same ability indicate:
-- High reliability
+- High test-retest reliability
 - *Differential item functioning
-- Criterion validity
-- Acquiescence
-> Same ability and different chances is the meaning of differential item functioning. High reliability is steadiness. Criterion validity is agreement with a standard. Acquiescence is saying yes to everything.
+- Good criterion validity
+- Acquiescence in one group
+> Same ability and different chances is the meaning of differential item functioning. High test-retest reliability is steadiness. Good criterion validity is agreement with a standard. Acquiescence in a group is saying yes to everything.
 
 Q: Below-chance performance on a two-choice memory test suggests:
-- Severe dementia
+- Severe dementia with loss of nearly all new learning
 - *Deliberate wrong answering (non-credible performance)
-- Normal memory
-- Depression only
-> Guessing alone gives about half right, so scoring below that means avoiding right answers. In severe dementia a person would guess and land near half. Normal memory would score high. Depression only would not push a score below chance.
+- Normal memory in a person who is tired or nervous
+- Depression only, with slow thinking and low effort
+> Guessing alone gives about half right, so scoring below that means avoiding right answers. In severe dementia with loss of new learning a person would guess and land near half. Normal memory, even in a tired person, would score high. Depression only, with slow thinking, would not push a score below chance.
 
 Q: A good psychological report should:
-- List every raw score without explanation
+- List every raw score without explanation, so that readers can judge for themselves
 - *Answer the referral question in plain language with specific recommendations
-- Use as many technical terms as possible
-- Avoid mentioning strengths
-> The report must answer the question in plain words and say what to do. Raw scores without explanation help nobody. Many technical terms hide the meaning. Strengths belong in every report.
+- Use as many technical terms as possible, so that it stands up in a court of law
+- Avoid mentioning strengths, since they weaken the case for giving extra help
+> The report must answer the question in plain words and say what to do. To list every raw score without explanation helps nobody. As many technical terms as possible hide the meaning. Mentioning strengths belongs in every report and does not weaken the case for help.
 
 Q: Sharing a test's items publicly violates:
 - Informed consent

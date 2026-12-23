@@ -94,11 +94,11 @@ Q: Which statement is correct?
 > A test is one piece of evidence, joined with the rest in a wider assessment. An IQ test cannot diagnose intellectual disability on its own, because daily skills and history must be checked. Projective tests give hints, not the absolute truth about a person. Clinical tests need training and registration, so not any graduate can give and interpret them.
 
 Q: The Vineland Social Maturity Scale mainly measures:
-- Personality traits
+- Personality traits in adults
 - *Adaptive (everyday) functioning
-- Depression severity
-- Brain damage
-> It asks how independently a person manages daily life, which is adaptive functioning. Personality traits are measured by tests such as the 16PF. Depression severity is rated by scales such as the HAM-D. Brain damage is studied with neuropsychological tests.
+- Severity of a depressive illness
+- Brain damage after an injury
+> It asks how independently a person manages daily life, which is adaptive functioning. Personality traits are measured by tests such as the 16PF. The severity of a depressive illness is rated by scales such as the HAM-D. Brain damage is studied with neuropsychological tests.
 :::
 
 :::mcq
@@ -426,9 +426,9 @@ Q: An IQ of 115 lies:
 Q: A child's reading is compared with a fixed standard of what a Class 3 child should read, regardless of other children. This is:
 - Norm-referenced testing
 - *Criterion-referenced testing
-- A projective test
-- A percentile rank
-> The child is compared with a fixed goal, so it is criterion-referenced. Norm-referenced testing and a percentile rank both compare with other children. A projective test uses unclear pictures and has nothing to do with reading level.
+- Projective testing of a child
+- Percentile rank testing
+> The child is compared with a fixed goal, so it is criterion-referenced. Norm-referenced testing and percentile rank testing both compare with other children. Projective testing uses unclear pictures and has nothing to do with reading level.
 :::
 
 :::mcq
@@ -445,11 +445,11 @@ Score 80% or more to open the Beginner level.
 
 :::mcq
 Q: A psychological test is best defined as:
-- A way of reading the mind
+- A way of reading the mind through hidden signs
 - *A standardised sample of behaviour compared with norms
-- A diagnosis
-- An interview without structure
-> A test is a standardised sample of behaviour, compared with norms. It is not a way of reading the mind. A diagnosis is a judgement made from many sources. An interview without structure has no fixed tasks or scoring.
+- A diagnosis that is given in the form of a number
+- An interview without structure, noted word for word
+> A test is a standardised sample of behaviour, compared with norms. It is not a way of reading the mind through signs. A diagnosis is not a number but a judgement made from many sources. An interview without structure has no fixed tasks or scoring.
 
 Q: Reliability refers to:
 - Accuracy for a purpose
@@ -459,11 +459,11 @@ Q: Reliability refers to:
 > Reliability is consistency. Accuracy for a purpose is validity. How pleasant a test is or how long a test takes has nothing to do with it.
 
 Q: Validity refers to:
-- Consistency over time
+- Consistency over time, or between two different raters
 - *Whether the test measures what it claims, for a purpose
-- The number of items
-- How many people have taken it
-> Validity asks whether the test measures what it claims, for a purpose. Consistency over time is reliability. The number of items and how many people have taken it can help quality, but they are not validity.
+- The number of items, and how hard they are to answer
+- How many people have taken it since it was published
+> Validity asks whether the test measures what it claims, for a purpose. Consistency over time or between raters is reliability. The number of items and how many people have taken it can help quality, but they are not validity.
 
 Q: A test given twice, a month apart, to the same people is being checked for:
 - Inter-rater reliability
@@ -522,11 +522,11 @@ Q: An IQ of 75 is usually described as:
 > 70 to 79 is called borderline. Average is 90 to 109. Low average is 80 to 89. Severe intellectual disability is never read from an IQ of 75.
 
 Q: Intellectual disability requires:
-- An IQ below 70 alone
+- An IQ below 70 alone, found on two separate tests on different days in one year
 - *Deficits in both intellectual and adaptive functioning, beginning in the developmental period
-- A brain scan
-- A projective test
-> Both intellectual and adaptive difficulties are needed, starting in the developmental period. An IQ below 70 alone is not enough. A brain scan is not required. A projective test does not measure ability.
+- A brain scan that shows a clear cause, such as an injury or a problem that began before birth
+- A projective test that shows immature thinking, together with poor marks at school
+> Both intellectual and adaptive difficulties are needed, starting in the developmental period. An IQ below 70 alone, even on two tests in one year, is not enough. A brain scan that shows a clear cause is not required. A projective test of immature thinking, even with poor marks at school, does not measure ability.
 
 Q: The Rorschach is an example of a:
 - Rating scale
@@ -536,11 +536,11 @@ Q: The Rorschach is an example of a:
 > Unclear inkblots make it a projective test. A rating scale scores symptoms. A neuropsychological battery measures thinking skills. An adaptive behaviour scale asks about daily life.
 
 Q: The HAM-D is used to rate:
-- Intelligence
+- Level of intelligence
 - *Severity of depression
-- Personality
-- Memory
-> HAM-D is the Hamilton scale for the severity of depression. Intelligence, personality and memory have their own tests.
+- Type of personality
+- Loss of memory
+> HAM-D is the Hamilton scale for the severity of depression. The level of intelligence has its own tests, and so do the type of personality and a loss of memory.
 
 Q: A test whose items seem obviously related to what it measures has high:
 - *Face validity
@@ -663,11 +663,11 @@ Q: A dementia screening test rarely misses true cases. It has high:
 > Missing few true cases is high sensitivity. Specificity is about healthy people who are left alone. Positive predictive value in all settings cannot be promised, because it changes with the base rate. Face validity is only about how the test looks.
 
 Q: The same screening test is used in a memory clinic and in a general community survey. Its positive predictive value will be:
-- The same in both
+- The same in both, because sensitivity and specificity do not change
 - *Higher in the memory clinic, where the condition is more common
-- Higher in the community
-- Zero in the community
-> The condition is more common in the memory clinic, so a positive result there is more often true. It cannot be the same in both, because the base rates differ. It is not higher in the community, where false alarms outnumber cases. It is low there, but not zero.
+- Higher in the community, where more people are tested in one day
+- Zero in the community, where the condition is rare
+> The condition is more common in the memory clinic, so a positive result there is more often true. It cannot be the same in both, because the base rates differ. It is not higher in the community, where false alarms outnumber cases. It is low there, but not zero, even where the condition is rare.
 :::
 
 :::mcq
@@ -823,18 +823,18 @@ Q: Which Wechsler index is most affected by slow, careful working in a depressed
 > Coding and Symbol Search are timed, so slow working lowers Processing Speed most. Verbal Comprehension is mostly untimed and holds up well. Perceptual Reasoning has some timed tasks and suffers less. "None" is wrong, because depression clearly slows people.
 
 Q: The Binet-Kamat test is mainly an:
-- Objective personality inventory
+- Objective personality inventory for adults, with true or false items
 - *Age-scale intelligence test giving mental age, adapted for Indian children
-- Projective test
-- Neuropsychological battery for adults
-> Tasks are arranged by age and give a mental age, so it is an age-scale test, adapted by Kamat. An objective personality inventory asks about traits. A projective test uses unclear pictures. A neuropsychological battery for adults looks at brain-based skills.
+- Projective test in which Indian children tell stories about pictures
+- Neuropsychological battery for adults who have had a brain injury
+> Tasks are arranged by age and give a mental age, so it is an age-scale test, adapted by Kamat. An objective personality inventory with true or false items asks about traits. A projective test asks for stories about unclear pictures. A neuropsychological battery for adults looks at brain-based skills.
 
 Q: The best test of non-verbal reasoning with minimal language demands is:
-- WAIS-IV Vocabulary
+- The WAIS-IV Vocabulary
 - *Raven's Progressive Matrices
-- MMPI-2
-- TAT
-> Raven's matrices are patterns with a missing piece, so hardly any words are needed. WAIS-IV Vocabulary is made of words. MMPI-2 is a personality questionnaire. TAT asks the person to tell stories.
+- MMPI-2 in a short form
+- The TAT picture stories
+> Raven's matrices are patterns with a missing piece, so hardly any words are needed. WAIS-IV Vocabulary is made of words. MMPI-2, in any form, is a personality questionnaire. The TAT, with its picture stories, asks the person to tell stories.
 :::
 
 :::mcq
@@ -972,11 +972,11 @@ The MMPI-2-RF and MMPI-3 took this shared part out and gave it its own scale. Th
 
 :::mcq
 Q: A very high F scale on the MMPI-2 most likely indicates:
-- Defensiveness
+- Defensiveness, with a wish to look healthier than the person is
 - *Severe distress, random responding or exaggeration of problems
-- Excellent mental health
-- High intelligence
-> F counts rare and extreme answers, so severe distress, random responding or exaggeration can all raise it. Defensiveness raises K and L. Excellent mental health does not bring rare symptoms. High intelligence is not measured by the MMPI-2.
+- Excellent mental health and good control over strong emotions
+- High intelligence with a careful, slow style of answering
+> F counts rare and extreme answers, so severe distress, random responding or exaggeration can all raise it. Defensiveness, a wish to look healthier, raises K and L. Excellent mental health with good control does not bring rare symptoms. High intelligence with a careful style is not measured by the MMPI-2.
 
 Q: The 16PF was developed by:
 - Hathaway and McKinley
@@ -1091,18 +1091,18 @@ The TAT has no single scoring that all accept. Some research systems, for the ne
 
 :::mcq
 Q: In the Rorschach, "determinants" refer to:
-- Which part of the blot is used
+- Which part of the blot is used (the whole, a large or a small detail)
 - *What features (form, colour, shading, movement) shaped the response
-- The person's age
-- How long the person took
-> Determinants are what shaped the answer: form, colour, shading or movement. Which part of the blot is used is called location. The person's age and how long the person took are not determinants.
+- The person's age and schooling, which decide the norms to use
+- How long the person took before the first response to each card
+> Determinants are what shaped the answer: form, colour, shading or movement. Which part of the blot is used, the whole or a detail, is called location. The person's age and schooling are not determinants. How long the person took before the first response is not one either.
 
 Q: The CAT differs from the TAT mainly in:
-- Using inkblots
+- Using inkblots instead of pictures
 - *Using animal pictures for young children
-- Being a questionnaire
-- Measuring IQ
-> The CAT shows animals, because young children talk about them easily. Inkblots belong to the Rorschach. It is not a questionnaire, because the child tells a story. It does not measure IQ.
+- Being a questionnaire for parents
+- Measuring IQ as well as personality
+> The CAT shows animals, because young children talk about them easily. Using inkblots instead of pictures belongs to the Rorschach. It is not a questionnaire for parents, because the child tells a story. It is not for measuring IQ.
 :::
 
 :::mcq
@@ -1389,7 +1389,7 @@ Q: The PGI Battery of Brain Dysfunction was developed at:
 Q: A test where the patient names the ink colour of the word "RED" printed in blue measures mainly:
 - Long-term memory
 - *Response inhibition
-- Vocabulary
+- Size of vocabulary
 - Visual acuity
 > She must hold back the easy answer, the word, and say the ink, so it is response inhibition. Long-term memory is not needed. Vocabulary is hardly tested by a colour word. Visual acuity only has to be good enough to see.
 :::
@@ -1408,11 +1408,11 @@ Score 80% or more to open the Advanced level.
 
 :::mcq
 Q: The standard error of measurement is used to:
-- Measure validity
+- Measure the validity of a test for one purpose
 - *Build a confidence interval around a person's score
-- Calculate the mean
-- Decide which test to use
-> The SEM gives the range around a person's score. It does not measure validity. It does not calculate the mean. It cannot decide which test to use.
+- Calculate the mean of a large group of scores
+- Decide which test to use for a given question
+> The SEM gives the range around a person's score. It does not measure validity. It does not calculate the mean of a group of scores. It cannot decide which test to use.
 
 Q: A test with high specificity, when positive, helps to:
 - Rule out the condition
@@ -1422,18 +1422,18 @@ Q: A test with high specificity, when positive, helps to:
 > Few false alarms mean that a positive result helps to rule in the condition. A negative result on a sensitive test helps to rule it out. Specificity does not measure reliability and does not set norms.
 
 Q: The positive predictive value of a test falls when:
-- Sensitivity rises
+- Sensitivity rises and nothing else is changed
 - *The condition becomes rarer in the tested group
-- The sample size grows
-- Specificity rises
-> When the condition becomes rarer, false alarms outnumber true cases. When sensitivity rises or specificity rises, the PPV goes up. The sample size alone does not change it.
+- The sample size grows but the group is the same
+- Specificity rises, so there are fewer false alarms
+> When the condition becomes rarer, false alarms outnumber true cases. When sensitivity rises and nothing else is changed, the PPV goes up. When specificity rises, with fewer false alarms, it goes up too. If the sample size grows, that alone does not change it.
 
 Q: Crystallised intelligence:
-- Peaks in adolescence and falls quickly
+- Peaks in adolescence and then falls quickly through adult life
 - *Reflects accumulated knowledge and keeps growing into later life
-- Is the same as working memory
-- Cannot be measured
-> Knowledge and words keep growing into later life. Fluid intelligence, not this one, peaks early. Working memory is a different skill. It can be measured, for example with a vocabulary test.
+- Is the same as working memory, only tested with longer lists
+- Cannot be measured, because it differs in every culture
+> Knowledge and words keep growing into later life. Fluid intelligence, not this one, peaks early. Working memory, tested with lists, is a different skill. It is not true that it cannot be measured or that it differs too much in every culture: it can be measured, for example with a vocabulary test.
 
 Q: Which WAIS-IV index includes Digit Span and Arithmetic?
 - Verbal Comprehension
@@ -1464,11 +1464,11 @@ Q: The MMPI scale that detects defensiveness is:
 > K shows a guarded way of answering. F shows rare, extreme answers. VRIN shows inconsistent answers. Scale 9 is a clinical scale for high energy.
 
 Q: The Big Five factors are measured by:
-- The TAT
+- The Thematic Apperception Test
 - *The NEO personality inventories
-- The PGI-BBD
-- The Bender-Gestalt
-> The NEO inventories by Costa and McCrae measure the Big Five. The TAT uses stories. The PGI-BBD looks at brain dysfunction. The Bender-Gestalt is a copying test.
+- The PGI Battery (PGI-BBD)
+- The Bender-Gestalt copying test
+> The NEO inventories by Costa and McCrae measure the Big Five. The Thematic Apperception Test uses stories. The PGI-BBD looks at brain dysfunction. The Bender-Gestalt is a copying test.
 
 Q: The TAT has how many cards in total?
 - 10
@@ -1478,18 +1478,18 @@ Q: The TAT has how many cards in total?
 > There are 31 cards, one of them blank. 10 is the number of Rorschach cards, and about 10 TAT cards are used with one person. 20 is not the full set. 9 is the number of Bender designs.
 
 Q: Which Rorschach indicators have the best research support?
-- Interpretation of drawings
+- Interpretation of drawings made after the last card
 - *Perceptual accuracy and thought disorder indices
-- Colour preference
-- Number of animals seen
-> Fit with the blot and disturbed logic have the best support. Interpretation of drawings, colour preference and the number of animals seen do not.
+- Colour preference across the ten cards
+- Number of animals seen in all of the cards
+> Fit with the blot and disturbed logic have the best support. Interpretation of drawings made afterwards does not. Colour preference across the cards does not. The number of animals seen does not either.
 
 Q: HAM-D is mainly used to:
-- Diagnose depression
+- Diagnose depression without any clinical interview
 - *Rate the severity of depression and track change
-- Measure intelligence
-- Screen for psychosis
-> It rates how severe depression is and follows change. It does not diagnose depression. It does not measure intelligence or screen for psychosis.
+- Measure intelligence in people with low mood
+- Screen for psychosis in a busy general clinic
+> It rates how severe depression is and follows change. It does not diagnose depression without an interview. It does not measure intelligence in anyone, with low mood or not. It does not screen for psychosis in a clinic.
 
 Q: A Y-BOCS score of 12 suggests:
 - Extreme OCD
@@ -1506,10 +1506,10 @@ Q: A rapid cognitive screen more sensitive than the MMSE for mild impairment is:
 > MoCA has more planning and drawing tasks, so it finds mild problems better. PANSS is for schizophrenia. BDI-II is for depression. AUDIT is for alcohol.
 
 Q: The Wisconsin Card Sorting Test is most sensitive to:
-- Occipital lesions
+- Occipital lobe lesions only
 - *Frontal executive dysfunction
-- Hearing loss
-- Low mood
-> The rule changes, and a person with a frontal problem gets stuck. Occipital lesions disturb vision. Hearing loss and low mood are not what this test looks for.
+- Hearing loss in old age
+- Low mood and poor sleep
+> The rule changes, and a person with a frontal problem gets stuck. Occipital lobe lesions disturb vision. Hearing loss in old age is not what this test looks for, and neither are low mood and poor sleep.
 :::
 `;

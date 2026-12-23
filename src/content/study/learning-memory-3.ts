@@ -331,10 +331,10 @@ Q: Saying "the, the, the" aloud while reading a list removes the word length eff
 > It blocks rehearsal in the phonological loop, because the inner voice is busy saying "the". It does not damage the visuospatial sketchpad, which works with pictures and places. The task does not depend on overloading the episodic buffer. Semantic processing goes on, since people still understand the words.
 
 Q: Which finding most directly challenges a strict levels-of-processing account?
-- Semantic processing beats structural processing on recognition
+- Semantic processing beats structural processing on a recognition test
 - *Rhyme processing beats semantic processing when the test is a rhyme test
-- Elaborative rehearsal helps more than maintenance rehearsal
-- Deep processing takes longer
+- Elaborative rehearsal helps later recall more than maintenance rehearsal
+- Deep processing of a word takes longer than shallow processing
 > Rhyme processing beats semantic processing when the test is a rhyme test, and a strict theory cannot allow that. Semantic processing beating structural processing is what the theory predicts. Elaborative rehearsal helping more fits it as well. Deep processing taking longer does not contradict it.
 :::
 
@@ -663,8 +663,8 @@ Use all five explanations to choose the best change.
 :::mcq
 Q: After learning the new metro map, a commuter cannot recall the old bus routes she used for years. This is:
 - Proactive interference
-- Trace decay
-- Repression
+- Decay of the memory trace
+- Repression of old memories
 - *Retroactive interference
 > Retroactive interference is right: the new map disturbs the old routes. Proactive interference would be the old routes disturbing the new map. Trace decay would blame time alone. Repression would need something threatening, and a bus route is not.
 
@@ -717,9 +717,9 @@ Q: Which schedule produces a pause after each reinforcement?
 
 Q: Partial reinforcement makes behaviour:
 - *Slower to learn but more resistant to extinction
-- Faster to learn and faster to extinguish
-- Impossible to extinguish
-- Less frequent overall
+- Faster to learn and also faster to extinguish
+- Quick to learn and impossible to extinguish
+- Less frequent overall than continuous reward does
 > Partial reward makes behaviour slower to learn but more resistant to extinction. Faster learning and faster extinction belong to continuous reward. It is not impossible to extinguish. It is also not less frequent overall, since it can be very frequent.
 
 Q: Köhler's chimpanzee Sultan joined two sticks after a pause. This illustrates:

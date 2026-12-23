@@ -93,18 +93,18 @@ In the first ACE-III study, the 88 line found nearly everyone with dementia and 
 
 :::mcq
 Q: A highly educated 66-year-old scores 29 on MMSE but her family describes clear decline in planning and finances. The best next step is:
-- Reassure; MMSE is normal
+- Reassure; MMSE is normal at 29, and a person with her education would notice any real problem before others do
 - *Use a more sensitive test (MoCA or ACE-III), take a detailed informant history and compare with her previous level
-- Diagnose dementia
-- Repeat MMSE in ten years
-> **Reassure; MMSE is normal** ignores the family and the ceiling. **Use a more sensitive test** is right, with the family's account and her own past level. **Diagnose dementia** jumps ahead of the evidence. **Repeat MMSE in ten years** loses the years when help matters most.
+- Diagnose dementia, because the family's description is enough when both planning and finances are affected
+- Repeat MMSE in ten years, because one score cannot show decline and she is still too young for a brain disease
+> **Reassure; MMSE is normal at 29, and a person with her education would notice any real problem before others do** ignores the family and the ceiling. **Use a more sensitive test** is right, with the family's account and her own past level. **Diagnose dementia, because the family's description is enough when both planning and finances are affected** jumps ahead of the evidence. **Repeat MMSE in ten years, because one score cannot show decline and she is still too young for a brain disease** loses the years when help matters most.
 
 Q: On ACE-III, low verbal fluency and language with preserved memory and visuospatial scores, plus behavioural change, suggest:
 - Alzheimer's disease
 - *Frontotemporal dementia
-- Delirium
-- Normal ageing
-> **Alzheimer's disease** takes memory first, and hers is preserved. **Frontotemporal dementia** is right: words and fluency fall, behaviour changes, memory and space hold. **Delirium** would lower attention. **Normal ageing** does not change behaviour.
+- Delirium of slow onset
+- Normal ageing at work
+> **Alzheimer's disease** takes memory first, and hers is preserved. **Frontotemporal dementia** is right: words and fluency fall, behaviour changes, memory and space hold. **Delirium of slow onset** would lower attention. **Normal ageing at work** does not change behaviour.
 
 Q: Kanta, 77, scores 14 on the MMSE while she has a high fever and is muddled. What do you write?
 - "Moderate dementia, as her score lies between 10 and 17 points."
@@ -231,18 +231,18 @@ Before treatment, MRI must show no more than four tiny bleeds, no old bleeding o
 
 :::mcq
 Q: Which dementia does NOT respond to cholinesterase inhibitors?
-- Alzheimer's disease
-- Dementia with Lewy bodies
+- Alzheimer's disease, mild to moderate
+- Dementia with Lewy bodies and visions
 - Parkinson's disease dementia
 - *Behavioural variant frontotemporal dementia
-> **Alzheimer's disease** responds modestly. **Dementia with Lewy bodies** often responds well, visions included. **Parkinson's disease dementia** responds too. **Behavioural variant frontotemporal dementia** is right: no gain, and behaviour may worsen.
+> **Alzheimer's disease, mild to moderate** responds modestly. **Dementia with Lewy bodies and visions** often responds well, visions included. **Parkinson's disease dementia** responds too. **Behavioural variant frontotemporal dementia** is right: no gain, and behaviour may worsen.
 
 Q: In CLARITY-AD, lecanemab slowed decline on CDR-Sum of Boxes by about:
-- 90%
+- 90% over 18 months
 - *27% over 18 months
-- 5%
-- None
-> **90%** would be close to a cure, and no medicine does that. **27% over 18 months** is right: slower, not stopped. **5%** is too low. **None** is wrong, though the size of the gain is debated.
+- 5% over 18 months
+- None at 18 months
+> **90% over 18 months** would be close to a cure, and no medicine does that. **27% over 18 months** is right: slower, not stopped. **5% over 18 months** is too low. **None at 18 months** is wrong, though the size of the gain is debated.
 
 Q: Mohan, 75, began donepezil three weeks ago. Today he fainted in the kitchen, and his pulse is 44. What should happen?
 - Raise the dose, because fainting shows that it has begun to work
@@ -352,11 +352,11 @@ Say to the family: "Feeding her by hand **is** feeding her. You are not letting 
 
 :::mcq
 Q: A man with dementia becomes agitated every afternoon. The first step is:
-- Start haloperidol
+- Start haloperidol at a low dose before the afternoon, and raise it if he is not calm
 - *Describe the pattern and look for causes such as pain, hunger, toileting or boredom
-- Lock his room
-- Start a benzodiazepine
-> **Start haloperidol** adds risks before anyone has looked. **Describe the pattern and look for causes** is right: the D and the I of DICE. **Lock his room** adds fear. **Start a benzodiazepine** adds falls and confusion.
+- Lock his room from lunch until dinner, so that he cannot hurt himself or anyone else
+- Start a benzodiazepine at lunch, so that he sleeps through the most difficult hours
+> **Start haloperidol at a low dose before the afternoon, and raise it if he is not calm** adds risks before anyone has looked. **Describe the pattern and look for causes** is right: the D and the I of DICE. **Lock his room from lunch until dinner, so that he cannot hurt himself or anyone else** adds fear. **Start a benzodiazepine at lunch, so that he sleeps through the most difficult hours** adds falls and confusion.
 
 Q: Antipsychotics in older people with dementia are associated with:
 - Improved survival
@@ -466,16 +466,16 @@ During delirium the blood shows more neurofilament light, a protein that leaks f
 Q: Which medicine type most often contributes to delirium in older people?
 - Vitamin supplements
 - *Anticholinergic medicines
-- Paracetamol
-- Iron tablets
-> **Vitamin supplements** rarely do this. **Anticholinergic medicines** is right: they lower the messenger that attention depends on. **Paracetamol** at usual doses often helps, by easing pain. **Iron tablets** can cause constipation, but are not a leading cause.
+- Paracetamol for pain
+- Iron and calcium tablets
+> **Vitamin supplements** rarely do this. **Anticholinergic medicines** is right: they lower the messenger that attention depends on. **Paracetamol for pain** at usual doses often helps, by easing pain. **Iron and calcium tablets** can cause constipation, but are not a leading cause.
 
 Q: In terminal delirium at home, the main goal is:
-- Full investigation in hospital
+- Full investigation in hospital to find every cause
 - *Comfort and dignity in line with the person's wishes
-- Restraints
-- No treatment at all
-> **Full investigation in hospital** goes against his wishes and brings little. **Comfort and dignity in line with the person's wishes** is right. **Restraints** add fear to the last days. **No treatment at all** is wrong, because pain, a full bladder and terror can all be eased.
+- Restraints, so that drips and tubes stay in place
+- No treatment at all, since nothing can help him now
+> **Full investigation in hospital to find every cause** goes against his wishes and brings little. **Comfort and dignity in line with the person's wishes** is right. **Restraints, so that drips and tubes stay in place** add fear to the last days. **No treatment at all, since nothing can help him now** is wrong, because pain, a full bladder and terror can all be eased.
 
 Q: Six weeks after a delirium, Vasant, 78, is home and calm, but his wife says "He is still not sharp." What is the best plan?
 - Tell her that delirium clears in days, so she must be mistaken
@@ -589,11 +589,11 @@ So the first line of care is you: hear the story, test fairly, look for what can
 
 :::mcq
 Q: As of Nov 2026, Alzheimer's blood biomarker tests are best used for:
-- Screening healthy 40-year-olds
+- Screening healthy 40-year-olds who have a parent with dementia
 - *Helping assess people with cognitive symptoms in specialist settings
-- Diagnosing delirium
-- Choosing antipsychotics
-> **Screening healthy 40-year-olds** brings worry and no treatment. **Helping assess people with cognitive symptoms in specialist settings** is right. **Diagnosing delirium** needs a bedside test of attention. **Choosing antipsychotics** has nothing to do with these tests.
+- Diagnosing delirium in older people who come to the emergency room
+- Choosing antipsychotics for people with agitation in dementia
+> **Screening healthy 40-year-olds who have a parent with dementia** brings worry and no treatment. **Helping assess people with cognitive symptoms in specialist settings** is right. **Diagnosing delirium in older people who come to the emergency room** needs a bedside test of attention. **Choosing antipsychotics for people with agitation in dementia** has nothing to do with these tests.
 
 Q: Which risk factor had one of the largest population attributable fractions in the 2024 international commission on dementia prevention?
 - Left-handedness
@@ -696,9 +696,9 @@ export const test = String.raw`
 Q: Which cognitive domain includes planning and judgement?
 - Language
 - *Executive function
-- Perceptual-motor
-- Memory
-> **Language** is finding and understanding words. **Executive function** is right: plan, judge, stop yourself. **Perceptual-motor** skill is about space and copying. **Memory** is storing and finding again.
+- Perceptual-motor skill
+- Learning and memory
+> **Language** is finding and understanding words. **Executive function** is right: plan, judge, stop yourself. **Perceptual-motor skill** is about space and copying. **Learning and memory** is storing and finding again.
 
 Q: Normal ageing typically includes:
 - Getting lost at home
@@ -708,11 +708,11 @@ Q: Normal ageing typically includes:
 > **Getting lost at home** needs an assessment. **Slower thinking speed** is right, and daily life goes on. **Inability to manage money** is lost independence. **Visual hallucinations** are never ordinary ageing.
 
 Q: The key distinguishing feature of delirium is:
-- Gradual decline over years
+- Gradual decline over years that starts with recent memory
 - *Acute disturbance of attention and awareness that fluctuates
-- Personality change
-- Normal attention
-> **Gradual decline over years** is dementia. **Acute disturbance of attention and awareness that fluctuates** is right. **Personality change** first suggests frontotemporal dementia. **Normal attention** makes delirium unlikely.
+- Personality change with loss of manners and of empathy
+- Normal attention with a poor memory for recent events
+> **Gradual decline over years that starts with recent memory** is dementia. **Acute disturbance of attention and awareness that fluctuates** is right. **Personality change with loss of manners and of empathy** first suggests frontotemporal dementia. **Normal attention with a poor memory for recent events** makes delirium unlikely.
 
 Q: Which delirium subtype has the worst outlook and is most often missed?
 - Hyperactive
@@ -722,18 +722,18 @@ Q: Which delirium subtype has the worst outlook and is most often missed?
 > **Hyperactive** delirium is loud, so it is found. **Hypoactive** is right: quiet, missed, and more dangerous. **Mixed** has loud hours that give it away. **Withdrawal** is a cause, not a level of activity.
 
 Q: Which is a precipitating (not predisposing) factor for delirium?
-- Dementia
-- Age over 80
+- Dementia of long standing
+- Being over 80 years of age
 - *A new anticholinergic medicine
-- Poor vision
-> **Dementia**, **Age over 80** and **Poor vision** make the brain vulnerable, and were there before. **A new anticholinergic medicine** is right: it is the push that starts it.
+- Poor vision for many years
+> **Dementia of long standing**, **Being over 80 years of age** and **Poor vision for many years** make the brain vulnerable, and were there before. **A new anticholinergic medicine** is right: it is the push that starts it.
 
 Q: The first step in managing delirium is to:
-- Sedate
-- Restrain
+- Sedate the person so that others can rest
+- Restrain the arms so that drips stay in
 - *Identify and treat the underlying causes
 - Start a cholinesterase inhibitor
-> **Sedate** silences the alarm. **Restrain** adds fear and injury. **Identify and treat the underlying causes** is right. **Start a cholinesterase inhibitor** has no place in treating delirium.
+> **Sedate the person so that others can rest** silences the alarm. **Restrain the arms so that drips stay in** adds fear and injury. **Identify and treat the underlying causes** is right. **Start a cholinesterase inhibitor** has no place in treating delirium.
 
 Q: Which is NOT a recommended non-drug measure in delirium?
 - Glasses and hearing aids
@@ -743,18 +743,18 @@ Q: Which is NOT a recommended non-drug measure in delirium?
 > **Glasses and hearing aids**, **Family presence** and **Early mobility** all calm and orient. **Physical restraints** is right, since they raise fear, injury and confusion.
 
 Q: In delirium from infection, benzodiazepines:
-- Are first-line
+- Are first-line, because they act within minutes
 - *Usually worsen confusion and should be avoided
-- Shorten the illness
-- Prevent falls
-> **Are first-line** is true only in alcohol or sedative withdrawal. **Usually worsen confusion and should be avoided** is right. **Shorten the illness** is the reverse of what happens. **Prevent falls** is wrong; they cause them.
+- Shorten the illness by one or two days
+- Prevent falls, because the person stays in bed
+> **Are first-line, because they act within minutes** is true only in alcohol or sedative withdrawal. **Usually worsen confusion and should be avoided** is right. **Shorten the illness by one or two days** is the reverse of what happens. **Prevent falls, because the person stays in bed** is wrong; they cause them.
 
 Q: Major neurocognitive disorder requires:
-- Memory loss only
+- Memory loss only, for a year or longer
 - *Significant decline interfering with independence
-- Onset before 65
-- Abnormal brain scan
-> **Memory loss only** is wrong, as any of the six areas counts. **Significant decline interfering with independence** is right. **Onset before 65** is only the young-onset kind. **Abnormal brain scan** is not required.
+- Onset before 65 in at least one relative
+- Abnormal brain scan with loss of volume
+> **Memory loss only, for a year or longer** is wrong, as any of the six areas counts. **Significant decline interfering with independence** is right. **Onset before 65 in at least one relative** can raise the risk, but no family history is required. **Abnormal brain scan with loss of volume** is not required.
 
 Q: Plaques and tangles are made of:
 - Alpha-synuclein and prion
@@ -781,15 +781,15 @@ Q: Severe stiffness and confusion after a small dose of haloperidol in a man wit
 - Alzheimer's disease
 - *Dementia with Lewy bodies
 - Delirium tremens
-- Vascular dementia
-> **Alzheimer's disease** does not explain the parkinsonism or so strong a reaction. **Dementia with Lewy bodies** is right, and the reaction can be fatal. **Delirium tremens** follows stopping alcohol. **Vascular dementia** shows strokes, not calm visions.
+- Vascular dementia after a stroke
+> **Alzheimer's disease** does not explain the parkinsonism or so strong a reaction. **Dementia with Lewy bodies** is right, and the reaction can be fatal. **Delirium tremens** follows stopping alcohol. **Vascular dementia after a stroke** shows strokes, not calm visions.
 
 Q: A 56-year-old with apathy, loss of empathy and sweet craving but good memory most likely has:
-- Alzheimer's disease
+- Alzheimer's disease with an early onset
 - *Behavioural variant frontotemporal dementia
 - Normal pressure hydrocephalus
-- Depression only
-> **Alzheimer's disease** would take memory first. **Behavioural variant frontotemporal dementia** is right. **Normal pressure hydrocephalus** starts with the walk. **Depression only** does not explain lost empathy and the new craving for sweets.
+- Depression only, without a clear low mood
+> **Alzheimer's disease with an early onset** would take memory first. **Behavioural variant frontotemporal dementia** is right. **Normal pressure hydrocephalus** starts with the walk. **Depression only, without a clear low mood** does not explain lost empathy and the new craving for sweets.
 
 Q: Which is potentially reversible?
 - Alzheimer's disease
@@ -806,18 +806,18 @@ Q: Which test result should be checked in every person with new cognitive declin
 > **Cardiac enzymes** are for a suspected heart attack. **Vitamin B12** is right: often low, and treatable. **Serum amylase** is for the pancreas. **Uric acid** is for gout.
 
 Q: An older woman answering 'I don't know' to many questions after her husband's death most likely has:
-- Alzheimer's disease
+- Alzheimer's disease, early stage
 - *Depression with cognitive symptoms
 - Creutzfeldt-Jakob disease
-- Delirium
-> **Alzheimer's disease** more often shows effort and near answers. **Depression with cognitive symptoms** is right: treat it, ask about suicide, then test again. **Creutzfeldt-Jakob disease** brings fast decline with jerks. **Delirium** would show poor attention over hours or days.
+- Delirium after a sudden loss
+> **Alzheimer's disease, early stage** more often shows effort and near answers. **Depression with cognitive symptoms** is right: treat it, ask about suicide, then test again. **Creutzfeldt-Jakob disease** brings fast decline with jerks. **Delirium after a sudden loss** would show poor attention over hours or days.
 
 Q: Which test is most affected by little schooling?
-- An informant history
+- An informant history taken from a son or daughter at home
 - *Standard MMSE or MoCA items such as writing and serial sevens
-- The HMSE
-- Observation of daily function
-> **An informant history** needs no schooling. **Standard MMSE or MoCA items such as writing and serial sevens** is right. **The HMSE** was made for people who cannot read. **Observation of daily function** suits everyone.
+- The HMSE, given in the language that the person speaks
+- Observation of daily function by a nurse or a relative
+> **An informant history taken from a son or daughter at home** needs no schooling. **Standard MMSE or MoCA items such as writing and serial sevens** is right. **The HMSE, given in the language that the person speaks** was made for people who cannot read. **Observation of daily function by a nurse or a relative** suits everyone.
 
 Q: ACE-III gives a total out of:
 - 30
@@ -834,52 +834,52 @@ Q: Cholinesterase inhibitors are useful in all EXCEPT:
 > **Alzheimer's disease**, **Dementia with Lewy bodies** and **Parkinson's disease dementia** can all gain. **Frontotemporal dementia** is right: no gain, and behaviour may worsen.
 
 Q: Before starting donepezil, which check is most important?
-- Liver biopsy
+- Liver biopsy, if he has ever drunk alcohol
 - *Pulse and, if slow or with heart disease, an ECG
-- Chest X-ray
-- Urine drug screen
-> **Liver biopsy** is never needed for this. **Pulse and, if slow or with heart disease, an ECG** is right, because the tablet slows the heart. **Chest X-ray** and **Urine drug screen** do not show that danger.
+- Chest X-ray, to look for an old lung infection
+- Urine drug screen, on two separate days
+> **Liver biopsy, if he has ever drunk alcohol** is never needed for this. **Pulse and, if slow or with heart disease, an ECG** is right, because the tablet slows the heart. **Chest X-ray, to look for an old lung infection** and **Urine drug screen, on two separate days** do not show that danger.
 
 Q: Memantine is mainly used for:
-- Mild cognitive impairment
+- Mild cognitive impairment at any age
 - *Moderate to severe Alzheimer's disease
-- Delirium
+- Delirium in older hospital patients
 - Frontotemporal dementia
-> **Mild cognitive impairment** is not an approved use. **Moderate to severe Alzheimer's disease** is right: it damps the constant leak of glutamate. **Delirium** needs its cause treated. **Frontotemporal dementia** does not gain from it.
+> **Mild cognitive impairment at any age** is not an approved use. **Moderate to severe Alzheimer's disease** is right: it damps the constant leak of glutamate. **Delirium in older hospital patients** needs its cause treated. **Frontotemporal dementia** does not gain from it.
 
 Q: Anti-amyloid antibodies are suitable for:
-- Severe dementia
+- Severe dementia due to Alzheimer's disease in a care home resident
 - *MCI or mild dementia due to Alzheimer's disease with confirmed amyloid
-- Vascular dementia
-- Any older person with forgetfulness
-> **Severe dementia** is too late for them. **MCI or mild dementia due to Alzheimer's disease with confirmed amyloid** is right. **Vascular dementia** is not caused by amyloid. **Any older person with forgetfulness** would face the risks without a reason.
+- Vascular dementia after two or more strokes, with a stepwise decline
+- Any older person with forgetfulness who asks for the newest treatment
+> **Severe dementia due to Alzheimer's disease in a care home resident** is too late for them. **MCI or mild dementia due to Alzheimer's disease with confirmed amyloid** is right. **Vascular dementia after two or more strokes, with a stepwise decline** is not caused by amyloid. **Any older person with forgetfulness who asks for the newest treatment** would face the risks without a reason.
 
 Q: The best first response to agitation in a care home resident with dementia is:
-- Antipsychotic
-- Benzodiazepine
+- Antipsychotic at a low dose, reviewed after six weeks
+- Benzodiazepine at night, so that others can sleep
 - *Look for pain, constipation and other causes using DICE
-- Restraint
-> **Antipsychotic** treatment raises stroke and death, so it comes late, if at all. **Benzodiazepine** treatment brings falls. **Look for pain, constipation and other causes using DICE** is right. **Restraint** adds fear.
+- Restraint for a short time, with a nurse in the room
+> **Antipsychotic at a low dose, reviewed after six weeks** raises the risk of stroke and death, so it comes late, if at all. **Benzodiazepine at night, so that others can sleep** brings falls. **Look for pain, constipation and other causes using DICE** is right. **Restraint for a short time, with a nurse in the room** adds fear.
 
 Q: Feeding tubes in advanced dementia:
-- Prevent pneumonia
-- Prolong life
+- Prevent pneumonia, because food no longer passes through the mouth and throat
+- Prolong life by about a year when they are placed before weight loss begins
 - *Do not improve survival or prevent aspiration; careful hand feeding is preferred
-- Are always required
-> **Prevent pneumonia** is a common belief, but saliva still goes down the wrong way. **Prolong life** has not been shown. **Do not improve survival or prevent aspiration** is right, so feed slowly by hand. **Are always required** is wrong; it is a decision about her comfort and wishes.
+- Are always required once a person can no longer swallow a full meal safely
+> **Prevent pneumonia, because food no longer passes through the mouth and throat** is a common belief, but saliva still goes down the wrong way. **Prolong life by about a year when they are placed before weight loss begins** has not been shown. **Do not improve survival or prevent aspiration** is right, so feed slowly by hand. **Are always required once a person can no longer swallow a full meal safely** is wrong; it is a decision about her comfort and wishes.
 
 Q: Which is a modifiable risk factor for dementia?
-- APOE e4
-- Age
+- The APOE e4 gene
+- Being over 65 years old
 - *Untreated hearing loss
 - Female sex
-> **APOE e4**, **Age** and **Female sex** cannot be changed. **Untreated hearing loss** is right, and it carries one of the largest shares.
+> **The APOE e4 gene**, **Being over 65 years old** and **Female sex** cannot be changed. **Untreated hearing loss** is right, and it carries one of the largest shares.
 
 Q: As of Nov 2026, oral semaglutide in early Alzheimer's disease:
-- Was approved
+- Was approved for people with mild dementia
 - *Did not slow decline in large phase 3 trials
-- Reversed amyloid
-- Is first-line in India
-> **Was approved** is wrong. **Did not slow decline in large phase 3 trials** is right: EVOKE and EVOKE+. **Reversed amyloid** was not shown. **Is first-line in India** is wrong; it has no such use.
+- Reversed amyloid on scans within a year
+- Is first-line in India for the early stage
+> **Was approved for people with mild dementia** is wrong. **Did not slow decline in large phase 3 trials** is right: EVOKE and EVOKE+. **Reversed amyloid on scans within a year** was not shown. **Is first-line in India for the early stage** is wrong; it has no such use.
 :::
 `;

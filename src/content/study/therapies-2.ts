@@ -115,11 +115,11 @@ Across studies the effects are moderate, and the certainty is low to moderate. T
 
 :::mcq
 Q: Splashing cold water on the face to bring down overwhelming emotion is part of which DBT skill?
-- DEAR MAN
+- DEAR MAN (interpersonal)
 - *TIPP (distress tolerance)
-- Opposite action
-- Wise mind
-> Cold water is the T in TIPP, a distress tolerance skill. DEAR MAN is for asking. Opposite action changes a feeling by acting against its urge. Wise mind balances feeling and reason.
+- Opposite action (emotion)
+- Wise mind (mindfulness)
+> Cold water is the T in TIPP, a distress tolerance skill. DEAR MAN, an interpersonal skill, is for asking. Opposite action changes an emotion by acting against its urge. Wise mind, a mindfulness skill, balances feeling and reason.
 
 Q: The central dialectic in DBT is between:
 - Past and present
@@ -129,11 +129,11 @@ Q: The central dialectic in DBT is between:
 > DBT holds acceptance and change together. Past and present is a theme of psychodynamic therapy. Thought and feeling belongs to CBT. Therapist and team are only parts of the structure.
 
 Q: A chain analysis is used to:
-- Measure IQ
+- Measure IQ in small linked steps that go from the easiest item to the most difficult
 - *Understand in detail the links leading to a target behaviour and find points for change
-- Draw a family tree
-- Diagnose BPD
-> A chain analysis finds the links that led to an act and the places where a skill can break them. It does not measure intelligence, a family tree is a genogram, and it does not make a diagnosis.
+- Draw a family tree that shows three generations, with illnesses and close ties
+- Diagnose BPD by counting how many of the nine criteria a person meets at present
+> A chain analysis finds the links that led to an act and the places where a skill can break them. It does not measure IQ in linked steps from easy to difficult. To draw a family tree of three generations, with illnesses, is a genogram. It does not diagnose BPD by counting criteria.
 
 Q: Naina, 23, wants to talk about her boss. Her diary card shows two missed groups and, on Tuesday, a strong urge to end her life. In which order do you work?
 - The boss first, then the missed groups, and then the urge on Tuesday
@@ -238,11 +238,11 @@ Q: Saying "I'm having the thought that I'm useless" is an example of:
 > The added words create distance from the thought, which is defusion. Restructuring would ask for evidence against it. Exposure means facing a feared thing. Interpretation gives a hidden meaning.
 
 Q: The passengers-on-the-bus metaphor teaches that:
-- Thoughts must be removed before acting
+- Thoughts must be removed one by one before acting, or they will steer the whole bus
 - *You can keep moving towards values while difficult thoughts and feelings come along
-- The therapist drives the bus
-- Anxiety is dangerous
-> The driver goes on while the passengers shout, so values can guide you while hard feelings come along. Nothing has to be removed first. The client drives and not the therapist. Anxiety is loud in this picture, not dangerous.
+- The therapist drives the bus until the client has learned to stay calm on his own
+- Anxiety is dangerous, so the bus must stop until every passenger has become quiet
+> The driver goes on while the passengers shout, so values can guide you while hard feelings come along. Thoughts do not have to be removed one by one before acting, and they need not steer. The client drives the bus and not the therapist, calm or not. Anxiety is loud in this picture, not dangerous, and the bus need not stop until every passenger is quiet.
 
 Q: Tanvi, 28, says, "I will start dating when I no longer fear being rejected." What would an ACT therapist most likely say?
 - "Let us list the evidence that people have in fact rejected you before."
@@ -334,11 +334,11 @@ Q: The "three-minute breathing space" is a practice from:
 > The three-minute breathing space is a short practice from MBCT. DBT has its own mindfulness skills. IPT works on relationships, and psychodrama on acting out scenes.
 
 Q: MBCT is LEAST suitable for:
-- A woman in remission after three depressive episodes
+- A woman in remission after three depressive episodes, now off all medicine
 - *A man in a severe acute depressive episode with active suicidal thoughts
-- Someone with residual symptoms after recovery
-- A person wanting to prevent relapse
-> A man with severe depression and suicidal thoughts needs safety and treatment now. A woman well after three episodes, someone with a few symptoms left, and a person who wants to prevent relapse are all good candidates.
+- Someone with residual symptoms after recovery who sleeps and works well
+- A person wanting to prevent relapse who has practised yoga for some years
+> A man with severe depression and suicidal thoughts needs safety and treatment now. A woman in remission after three episodes is a good candidate. So is someone with residual symptoms after recovery. So is a person wanting to prevent relapse, with or without years of yoga.
 
 Q: Leela, 44, has been well for a year after four depressions. After one bad night she thinks, "It is starting again, I am finished." What does MBCT train her to do at this moment?
 - Collect evidence against the thought until she no longer believes it
@@ -463,11 +463,11 @@ Q: In psychodrama, the person whose story is enacted is the:
 > The protagonist's own story is enacted. The director leads, an auxiliary ego plays another person, and a double speaks the unspoken thoughts.
 
 Q: Music therapy has its best evidence for:
-- Curing schizophrenia
+- Curing schizophrenia in young adults when it is started within the first year and used without tablets
 - *Improving negative symptoms and social functioning in schizophrenia, and agitation in dementia, as an add-on
-- Replacing medicine in mania
-- Treating head injury
-> Music therapy helps as an add-on in schizophrenia and dementia. It does not cure schizophrenia, it does not replace medicine in mania, and it does not treat a head injury itself.
+- Replacing medicine in mania, because calm music lowers energy and brings back normal sleep
+- Treating head injury, because rhythm makes damaged nerve cells grow again in the areas for speech
+> Music therapy helps as an add-on in schizophrenia and dementia. It is not a way of curing schizophrenia without tablets. It is no way of replacing medicine in mania, even if calm music may help sleep. It does not treat a head injury itself or make nerve cells grow again.
 
 Q: In a grief group in Nagpur, Ramesh always gives advice and never speaks of himself. Asha says, "When you advise me, I feel alone." He is silent, and then says, "Nobody ever told me that." Which factor is at work?
 - *Interpersonal learning, because he hears how he affects another person
@@ -574,18 +574,18 @@ One useful checklist, by Guillermo Bernal, has eight points: language, persons, 
 
 :::mcq
 Q: Which therapy has the strongest evidence for adolescent anorexia nervosa?
-- ACT
-- Psychodrama
+- ACT in small groups
+- Weekly psychodrama
 - *Family-based treatment
-- MBCT
-> Family-based treatment is the first choice for teenagers with anorexia. ACT is best supported in chronic pain, MBCT in preventing depression. Psychodrama has no strong evidence here.
+- MBCT with parents
+> Family-based treatment is the first choice for teenagers with anorexia. ACT in groups is best supported in chronic pain. MBCT, with parents or without, is for preventing depression. Weekly psychodrama has no strong evidence here.
 
 Q: Session-by-session outcome monitoring helps mainly by:
-- Replacing therapy
+- Replacing therapy for clients who do not like to talk much
 - *Detecting clients who are not improving so the plan can change
-- Lengthening sessions
-- Increasing fees
-> Measuring each time shows who is not improving, so that the plan can change. It does not replace therapy. Longer sessions and higher fees are not its purpose.
+- Lengthening sessions, so there is more time for each problem
+- Increasing fees when the scores show that a client improves
+> Measuring each time shows who is not improving, so that the plan can change. It is no way of replacing therapy for clients who do not talk much. Lengthening sessions to have more time for problems is not its purpose. Increasing fees when scores improve is not its purpose either.
 
 Q: A health worker in Raigarh leads a behavioural activation programme. One woman says that she has thought of ending her life this week. What should the programme have prepared?
 - A rule that the worker finishes all of the sessions before referring
@@ -678,18 +678,18 @@ The best-known stepped care system is the public therapy service in England. Abo
 
 :::mcq
 Q: For a man ambivalent about his drinking, the best first therapeutic approach is usually:
-- Exposure therapy
+- Graded exposure therapy
 - *Motivational interviewing
-- Psychoanalysis
-- Art therapy
-> He is in two minds, so motivational interviewing comes first. Exposure treats fear. Psychoanalysis is long and does not address his doubt about drinking. Art therapy is only an add-on.
+- Classical psychoanalysis
+- Group art therapy
+> He is in two minds, so motivational interviewing comes first. Graded exposure treats fear. Classical psychoanalysis is long and does not address his doubt about drinking. Group art therapy is only an add-on.
 
 Q: A repaired rupture in the therapeutic alliance is associated with:
-- Worse outcome than no rupture
+- Worse outcome than if no rupture had happened
 - *Good outcome, often better than no rupture
-- Immediate termination
-- No effect
-> Repair is linked to good outcome, often better than with no rupture. It does not lead to a worse outcome, it is no reason to end therapy at once, and it does have an effect.
+- Immediate termination by the client
+- No effect on outcome in either direction
+> Repair is linked to good outcome, often better than with no rupture. It does not lead to a worse outcome than no rupture. It does not lead to immediate termination by the client. It does have an effect on outcome.
 
 Q: Suresh, 36, has panic attacks and also drinks half a bottle of rum every night "to sleep". He asks for exposure therapy. What is the best order?
 - Exposure first, because he asks for it and panic is his main worry
@@ -828,11 +828,11 @@ Q: Which best predicts outcome across different therapies?
 > The alliance predicts outcome in every kind of therapy. The therapist's age, the number of techniques and the length of a session do not predict it in this steady way.
 
 Q: A counsellor says, "You felt invisible at that family function." This is:
-- A closed question
+- A closed, factual question
 - *A reflection of feeling
-- A challenge
-- Advice
-> "Invisible" names how the person felt, so it is a reflection of feeling. It asks nothing, so it is no closed question. It shows no contradiction, so it is no challenge, and it recommends nothing, so it is no advice.
+- A gentle confrontation
+- Advice on feelings
+> "Invisible" names how the person felt, so it is a reflection of feeling. It asks nothing, so it is no closed question. It shows no contradiction, so it is no confrontation, and it recommends nothing, so it is no advice.
 
 Q: Egan's model of helping is called:
 - The ABC model
@@ -844,23 +844,23 @@ Q: Egan's model of helping is called:
 Q: Supportive psychotherapy is especially indicated for:
 - Highly insightful clients seeking deep exploration only
 - *People in crisis, with severe mental illness or low ego strength
-- Nobody
-- Only children
-> People in crisis, with severe illness or with fragile coping need strengthening first. Insightful clients who want only deep exploration need another therapy. "Nobody" is wrong, and it is not only for children.
+- Nobody, because other therapies have replaced it everywhere
+- Only children and teenagers who live in an unstable family
+> People in crisis, with severe illness or with fragile coping need strengthening first. Insightful clients who want only deep exploration need another therapy. "Nobody, because other therapies have replaced it everywhere" is wrong. It is not only for children and teenagers from an unstable family.
 
 Q: In graded exposure, the person should:
-- Escape as soon as anxiety rises
+- Escape as soon as anxiety rises, rest for a while, and then try again on another day
 - *Stay in the situation without safety behaviours until anxiety reduces or the planned time ends
-- Take a sedative first
-- Avoid the top of the hierarchy forever
-> Staying without safety behaviours lets new learning happen. Escaping rewards the fear. A sedative becomes a safety behaviour. The top of the ladder is reached in the end, not avoided forever.
+- Take a sedative first, so that the situation is calm from the first minute to the last one
+- Avoid the top of the hierarchy forever, because the lower steps are enough for a normal life
+> Staying without safety behaviours lets new learning happen. To escape as soon as anxiety rises rewards the fear. A sedative taken first becomes a safety behaviour. To avoid the top of the hierarchy forever is not enough: it is reached in the end.
 
 Q: Contingency management is best evidenced for:
-- Schizophrenia
+- Chronic schizophrenia
 - *Stimulant use disorders
-- Dementia
-- Bipolar mania
-> Rewards for checked abstinence work best in stimulant use. Schizophrenia, dementia and mania need other treatment.
+- Early-stage dementia
+- Acute bipolar mania
+> Rewards for checked abstinence work best in stimulant use. Chronic schizophrenia needs other treatment, and so do early dementia and acute mania.
 
 Q: "I always ruin everything" is an example of:
 - Mind-reading
@@ -870,25 +870,25 @@ Q: "I always ruin everything" is an example of:
 > "Always" and "everything" turn one event into a rule, so it is overgeneralisation. Mind-reading guesses another person's thoughts. Personalisation takes the blame for outside events. Catastrophising predicts a disaster.
 
 Q: The core belief level in Beck's model refers to:
-- Moment-to-moment thoughts
-- Rules and assumptions
+- Moment-to-moment thoughts in one situation
+- Rules and assumptions about how to act
 - *Deep beliefs about self, others and the world
-- Behaviours
-> Core beliefs are the deep ones about self, others and the world. Moment-to-moment thoughts are automatic thoughts. Rules and assumptions are intermediate beliefs. Behaviours are actions and not beliefs.
+- Behaviours that keep the problem going
+> Core beliefs are the deep ones about self, others and the world. Moment-to-moment thoughts are automatic thoughts. Rules and assumptions are intermediate beliefs. Behaviours that keep a problem going are actions and not beliefs.
 
 Q: In MI, "I'm going to throw away my cigarettes tonight" is:
-- Sustain talk
-- Preparatory change talk
+- Sustain talk (reasons to go on)
+- Preparatory change talk (ability)
 - *Mobilising change talk (commitment)
-- Resistance
-> A clear plan for tonight is commitment, so it is mobilising. Sustain talk would defend smoking. Preparatory talk stays at "I wish" or "I could". Resistance would push against the helper.
+- Resistance (anger at the helper)
+> A clear plan for tonight is commitment, so it is mobilising. Sustain talk would defend smoking. Preparatory change talk stays at "I wish" or "I could". Resistance would push against the helper.
 
 Q: The spirit of MI includes:
-- Confrontation and persuasion
+- Confrontation, persuasion, advice and clear warnings
 - *Partnership, acceptance, compassion and evocation (or empowerment)
-- Interpretation and neutrality
-- Homework and agenda-setting
-> Partnership, acceptance, compassion and evocation (or empowerment) are the spirit. Confrontation and persuasion are its opposite. Interpretation and neutrality are psychoanalytic. Homework and agenda belong to CBT.
+- Interpretation, neutrality, abstinence and free association
+- Homework, agenda-setting, thought records and feedback
+> Partnership, acceptance, compassion and evocation (or empowerment) are the spirit. Confrontation, persuasion and warnings are its opposite. Interpretation, neutrality and free association are psychoanalytic. Homework, agenda-setting and thought records belong to CBT.
 
 Q: An IPT therapist doing a communication analysis is most likely working on a:
 - Grief problem
@@ -898,11 +898,11 @@ Q: An IPT therapist doing a communication analysis is most likely working on a:
 > Going through a quarrel word for word fits a role dispute. In grief the work is mourning. In interpersonal deficits it is building ties. A medication plan needs no such analysis.
 
 Q: Triangulation in family therapy refers to:
-- Three sessions per week
+- Three sessions per week, one of them with the parents alone
 - *Two people in conflict drawing in a third to reduce tension
-- A three-generation genogram
-- Three therapists in the room
-> Two people in conflict draw in a third. It has nothing to do with three sessions, three generations in a genogram, or three therapists.
+- A three-generation genogram with close and distant ties
+- Three therapists in the room, two of them behind a screen
+> Two people in conflict draw in a third. It has nothing to do with three sessions per week. A three-generation genogram shows close ties but is something else. Three therapists, in the room or behind a screen, are not meant either.
 
 Q: Which school uses circular questioning?
 - Structural
@@ -912,25 +912,25 @@ Q: Which school uses circular questioning?
 > The Milan group asked circular questions. Structural therapists work with boundaries, narrative therapists separate person and problem, and behavioural therapists look at what follows an action.
 
 Q: Holland's congruence predicts:
-- IQ
+- Intelligence (IQ) in adult life and old age
 - *Job satisfaction from person-environment fit
-- Personality disorder
-- Exam marks only
+- Personality disorder in later life
+- Exam marks only, and not success at work
 > A good match predicts satisfaction at work. It does not predict IQ, a personality disorder or exam marks.
 
 Q: Super's theory emphasises:
-- A single career choice at 18
+- A single career choice at 18 that must last for all of life
 - *Career development across the life-span and multiple life roles
-- Only aptitude tests
-- Unconscious conflict
-> Super described development across life and many roles. A single choice at 18 is what he argued against. Aptitude tests alone are not his theory, and unconscious conflict belongs to psychoanalysis.
+- Only aptitude tests, repeated at several set ages
+- Unconscious conflict and the choice of a father's trade
+> Super described development across life and many roles. A single choice at 18 that must last for life is what he argued against. Only aptitude tests, repeated at several ages, are not his theory, and unconscious conflict behind a choice belongs to psychoanalysis.
 
 Q: DBT's biosocial theory explains emotion dysregulation as arising from:
-- Unconscious guilt
+- Unconscious guilt over anger that was felt towards the parents
 - *Emotional vulnerability interacting with an invalidating environment
-- Faulty conditioning alone
-- Brain damage
-> Vulnerability and invalidation feed each other. Unconscious guilt is a psychoanalytic idea. Conditioning alone leaves out the inborn part. Brain damage is not part of the theory.
+- Faulty conditioning alone, through rewards for angry outbursts
+- Brain damage at birth that leaves strong feelings unchecked
+> Vulnerability and invalidation feed each other. Unconscious guilt over anger is a psychoanalytic idea. Faulty conditioning alone, through rewards, leaves out the inborn part. Brain damage at birth that leaves feelings unchecked is not part of the theory.
 
 Q: Which is a DBT interpersonal effectiveness skill?
 - TIPP
@@ -947,11 +947,11 @@ Q: The first target in a DBT session is:
 > Life-threatening behaviour comes first. Therapy-interfering behaviour is second, quality-of-life issues are third, and skills building is fourth.
 
 Q: In ACT, experiential avoidance is:
-- Healthy coping
+- Healthy coping, in which a person stays away from painful feelings until they pass
 - *Trying to avoid or control unwanted inner experiences at the cost of valued living
-- Avoiding the therapist
-- A mindfulness skill
-> Fighting inner experiences at the price of the life you want is experiential avoidance. ACT does not call it healthy coping. It is about feelings and not about avoiding the therapist, and mindfulness is its opposite.
+- Avoiding the therapist or coming late when a painful subject is about to come up
+- A mindfulness skill in which a person watches thoughts and lets them float away
+> Fighting inner experiences at the price of the life you want is experiential avoidance. ACT does not call it healthy coping to stay away from feelings. It is about feelings and not about avoiding the therapist or coming late. A mindfulness skill, watching thoughts, is its opposite.
 
 Q: Which ACT process is targeted by "What do you want your life to stand for?"
 - Defusion
@@ -961,60 +961,60 @@ Q: Which ACT process is targeted by "What do you want your life to stand for?"
 > What your life should stand for is a question about values. Defusion loosens thoughts, the present moment is about now, and self-as-context is about the one who notices.
 
 Q: MBCT combines CBT with:
-- Psychoanalysis
+- Short-term psychoanalysis of loss
 - *Mindfulness-based stress reduction
-- Family therapy
-- Hypnosis
-> MBCT joins CBT with mindfulness-based stress reduction. Psychoanalysis, family therapy and hypnosis are not part of it.
+- Weekly structural family therapy
+- Hypnosis and deep relaxation
+> MBCT joins CBT with mindfulness-based stress reduction. Short-term psychoanalysis is not part of it. Structural family therapy is not either. Hypnosis with deep relaxation is something else again.
 
 Q: Cognitive reactivity refers to:
-- Fast thinking speed
+- Fast thinking speed when a person with past depression is under pressure
 - *Small mood dips reactivating negative thinking in people with past depression
-- Reaction to medicines
-- A type of exposure
-> A small dip wakes up old dark thinking. It is not about how fast somebody thinks, about a reaction to medicines, or about a type of exposure.
+- A strong reaction to medicines that act on mood, seen in the first week
+- A type of exposure in which negative thoughts are read aloud every day
+> A small dip wakes up old dark thinking. It is not about fast thinking speed under pressure. It is not a reaction to medicines in the first week. It is not a type of exposure in which thoughts are read aloud.
 
 Q: In psychodrama, role reversal means the protagonist:
-- Leaves the stage
+- Leaves the stage while others play the scene
 - *Takes the role of another person in their story
-- Directs the scene
-- Watches silently
-> The protagonist takes the other person's role and sees from that side. He does not leave the stage, the director leads the scene, and watching silently is the audience's part.
+- Directs the scene and chooses the players
+- Watches silently and gives feedback later
+> The protagonist takes the other person's role and sees from that side. He does not leave the stage while others play. The director directs the scene and guides the players. Watching silently and giving feedback later is the audience's part.
 
 Q: Non-directive, child-centred play therapy is associated with:
-- Moreno
+- Jacob Moreno
 - *Virginia Axline
-- Minuchin
-- Linehan
+- Salvador Minuchin
+- Marsha Linehan
 > Virginia Axline developed child-centred play therapy. Moreno founded psychodrama, Minuchin structural family therapy, and Linehan DBT.
 
 Q: Single-session critical incident debriefing after trauma is:
-- First-line
+- First-line, as it prevents PTSD in most people who take part in it
 - *Not recommended, as it does not prevent PTSD and may harm some people
-- Required by law
-- The same as trauma-focused CBT
-> Debriefing does not prevent PTSD and may harm some people. So it is not first-line, and no law requires it. Trauma-focused CBT is a full treatment for PTSD and something different.
+- Required by law for the staff of hospitals, schools and the police
+- The same as trauma-focused CBT, only given in one longer session
+> Debriefing does not prevent PTSD and may harm some people. So it is not first-line, and it does not prevent PTSD in most people. It is not required by law for any staff. Trauma-focused CBT is not given in one session: it is a full treatment for PTSD and something different.
 
 Q: The Healthy Activity Program delivered by lay counsellors in India is based on:
-- Psychoanalysis
+- Short psychoanalysis
 - *Behavioural activation
-- Psychodrama
-- Hypnosis
-> The programme uses behavioural activation. Psychoanalysis, psychodrama and hypnosis are not part of it.
+- Group psychodrama
+- Hypnosis at home
+> The programme uses behavioural activation. Short psychoanalysis is not part of it. Group psychodrama and hypnosis are not part of it either.
 
 Q: Good cultural adaptation of a therapy changes:
-- The active ingredients
+- The active ingredients, while keeping the language and the examples of the manual
 - *Language, examples, family involvement and style, while keeping the active ingredients
-- Nothing
-- Only the fee
-> Language, examples, family and style change, and the active ingredients stay. If the active ingredients change, it is a different therapy. Changing nothing, or only the fee, is no adaptation.
+- Nothing, because a tested manual must be used word for word everywhere
+- Only the fee and the place, while keeping every word of the manual as it is
+> Language, examples, family and style change, and the active ingredients stay. If the active ingredients change, it is a different therapy. To change nothing, and use a tested manual word for word everywhere, is no adaptation. To change only the fee and the place is none either.
 
 Q: After eight sessions without improvement, the best step is to:
-- Continue unchanged indefinitely
+- Continue unchanged indefinitely, because some clients need years before anything moves
 - *Review diagnosis, formulation, comorbidity, adversity and alliance, and adjust the plan
-- Blame the client
-- End therapy without explanation
-> No change after a fair trial calls for a review of the whole plan. Going on unchanged wastes time. Blaming the client is wrong and hurts. Ending without explanation leaves him alone.
+- Blame the client, kindly but clearly, for not doing his homework between sessions
+- End therapy without explanation, so that the client is free to look for another person
+> No change after a fair trial calls for a review of the whole plan. To continue unchanged for years wastes time. To blame the client, even kindly, for not doing his homework is wrong and hurts. To end therapy without explanation leaves him alone.
 
 Q: In a supervised session, a client who was doing well in CBT says, "I have written the letters. I feel peaceful now." What is the right step?
 - Praise the peace he has found, and plan the last session together

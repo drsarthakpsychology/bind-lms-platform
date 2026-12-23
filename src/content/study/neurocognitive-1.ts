@@ -113,11 +113,11 @@ Five or more numbers repeated forwards is normal. With schooling, 15 or more ani
 
 :::mcq
 Q: A 72-year-old retired teacher in Bhopal takes longer to learn new things and sometimes searches for a word, but manages her money, cooking and travel by herself. This is most likely:
-- Dementia
-- Delirium
+- Early dementia
+- Quiet delirium
 - *Normal ageing
 - Depression
-> **Dementia** would take away her independence, and she still runs her own life. **Delirium** comes over hours or days. **Normal ageing** is right: slower learning and a lost word, with money, cooking and travel intact. **Depression** would show as low mood or lost interest.
+> **Early dementia** would take away her independence, and she still runs her own life. **Quiet delirium** comes over hours or days. **Normal ageing** is right: slower learning and a lost word, with money, cooking and travel intact. **Depression** would show as low mood or lost interest.
 
 Q: Which statement is correct?
 - Dementia is a normal part of ageing
@@ -241,11 +241,11 @@ When you are ready, learn [[the two-minute test for delirium -> neurocognitive/2
 
 :::mcq
 Q: An 85-year-old with dementia becomes much more confused over two days. The most important first thought is:
-- Her dementia is progressing
+- Her dementia is progressing faster now, as it often does after the age of eighty
 - *She may have delirium from a new physical cause, such as infection or a medicine
-- She needs a higher dose of her memory medicine
-- She needs a sleeping tablet
-> **Her dementia is progressing** is the common mistake: dementia moves over months, not two days. **She may have delirium from a new physical cause** is right, and she needs a check today. **She needs a higher dose of her memory medicine** would leave the real cause untreated. **She needs a sleeping tablet** could deepen the confusion and make her fall.
+- She needs a higher dose of her memory medicine, because the old dose has worn off
+- She needs a sleeping tablet, because tiredness is a common cause of confusion
+> **Her dementia is progressing faster now, as it often does after the age of eighty** is the common mistake: dementia moves over months, not two days. **She may have delirium from a new physical cause** is right, and she needs a check today. **She needs a higher dose of her memory medicine, because the old dose has worn off** would leave the real cause untreated. **She needs a sleeping tablet, because tiredness is a common cause of confusion** could deepen the confusion and make her fall.
 
 Q: Which presentation of delirium is most often missed?
 - Hyperactive
@@ -447,18 +447,18 @@ The Alzheimer's and Related Disorders Society of India runs memory clinics, day 
 
 :::mcq
 Q: A woman with dementia asks every evening where her late husband is. The most helpful response is:
-- 'He died ten years ago, you know that.'
+- 'He died ten years ago, you know that. We went to the funeral.'
 - *'You're missing him. Tell me about him.' and comfort her
-- Ignore the question
-- Give her a sedative
-> **'He died ten years ago, you know that.'** makes her hear the news as if for the first time, every evening. **'You're missing him. Tell me about him.'** is right, because it answers the feeling. **Ignore the question** leaves her alone with it. **Give her a sedative** treats sadness with sleepiness, and adds the risk of falls.
+- Ignore the question and turn on the television until she stops
+- Give her a sedative each evening before the question comes
+> **'He died ten years ago, you know that. We went to the funeral.'** makes her hear the news as if for the first time, every evening. **'You're missing him. Tell me about him.'** is right, because it answers the feeling. **Ignore the question and turn on the television until she stops** leaves her alone with it. **Give her a sedative each evening before the question comes** treats sadness with sleepiness, and adds the risk of falls.
 
 Q: The main carer of a man with dementia looks exhausted and tearful. The best step is:
-- Focus only on the patient
+- Focus only on the patient, because time in the clinic is short and she is not ill herself
 - *Ask privately about the carer's own health and offer support, information and respite
-- Tell her to try harder
-- Admit the patient permanently
-> **Focus only on the patient** forgets that his care depends on her. **Ask privately about the carer's own health** is right: she may be depressed, and she can be helped. **Tell her to try harder** adds guilt. **Admit the patient permanently** is a very large step before any simple help has been tried.
+- Tell her to try harder, because the patient does better when the carer stays calm
+- Admit the patient permanently, because a tired carer cannot look after him at home
+> **Focus only on the patient, because time in the clinic is short and she is not ill herself** forgets that his care depends on her. **Ask privately about the carer's own health** is right: she may be depressed, and she can be helped. **Tell her to try harder, because the patient does better when the carer stays calm** adds guilt. **Admit the patient permanently, because a tired carer cannot look after him at home** is a very large step before any simple help has been tried.
 
 Q: Salma's father has early dementia. Her brother says, "Do not tell him anything." What is your best first step?
 - Agree, since the family knows best what he is able to bear
@@ -472,11 +472,11 @@ Twelve or more right out of fifteen opens the Beginner level.
 
 :::mcq
 Q: Which is a cognitive domain?
-- Height
+- Height and weight
 - *Executive function
 - Blood pressure
-- Appetite
-> **Height** is a body measure. **Executive function** is right: planning, organising and judging. **Blood pressure** matters for the brain but is not a thinking skill. **Appetite** is a drive, not a thinking skill.
+- Appetite for food
+> **Height and weight** is a body measure. **Executive function** is right: planning, organising and judging. **Blood pressure** matters for the brain but is not a thinking skill. **Appetite for food** is a drive, not a thinking skill.
 
 Q: Which change is usually part of normal ageing?
 - Getting lost on a familiar route
@@ -493,11 +493,11 @@ Q: Delirium develops over:
 > **Years** is the pace of dementia. **Hours to days** is right, and this is why the family can often name the day. **Decades** is far too slow. **Only at night** is wrong: it is often worse at night, but it comes by day too.
 
 Q: The core problem in delirium is a disturbance of:
-- Mood
+- Mood and interest
 - *Attention and awareness
-- Personality only
-- Hearing
-> **Mood** can change, but it is not the core. **Attention and awareness** is right: she cannot hold on to your question. **Personality only** points more to frontotemporal dementia. **Hearing** loss raises the risk but is not the illness.
+- Personality and manners
+- Hearing and eyesight
+> **Mood and interest** can change, but it is not the core. **Attention and awareness** is right: she cannot hold on to your question. **Personality and manners** points more to frontotemporal dementia. **Hearing and eyesight** loss raises the risk but is not the illness.
 
 Q: A quiet, drowsy patient who eats little and cannot say what day it is may have:
 - Depression only
@@ -514,18 +514,18 @@ Q: Which is a common cause of delirium in older people?
 > **Reading** is harmless. **Urine infection** is right; infection is one of the leading causes. **Walking** helps to prevent delirium. **A balanced diet** protects.
 
 Q: Sudden worse confusion in a person with dementia should be treated as:
-- Normal progression
+- Normal progression that needs no new test
 - *Possible delirium needing medical assessment
 - A reason to increase the memory tablet
-- Laziness
-> **Normal progression** takes months, not days. **Possible delirium needing medical assessment** is right: look for the cause today. **A reason to increase the memory tablet** would miss it. **Laziness** blames an ill person.
+- Laziness, or a wish for more attention
+> **Normal progression that needs no new test** takes months, not days. **Possible delirium needing medical assessment** is right: look for the cause today. **A reason to increase the memory tablet** would miss it. **Laziness, or a wish for more attention** blames an ill person.
 
 Q: The commonest type of dementia is:
-- Vascular
+- Vascular dementia
 - *Alzheimer's disease
-- Lewy body
+- Lewy body dementia
 - Frontotemporal
-> **Vascular** dementia comes second. **Alzheimer's disease** is right, about 60 to 70 in 100. **Lewy body** dementia is less common. **Frontotemporal** dementia is uncommon, except in people under 65.
+> **Vascular dementia** comes second. **Alzheimer's disease** is right, about 60 to 70 in 100. **Lewy body dementia** is less common. **Frontotemporal** dementia is uncommon, except in people under 65.
 
 Q: Vivid visual hallucinations, fluctuations and parkinsonism suggest:
 - Alzheimer's disease
@@ -537,9 +537,9 @@ Q: Vivid visual hallucinations, fluctuations and parkinsonism suggest:
 Q: Personality change and disinhibition in a 58-year-old with good memory suggest:
 - Alzheimer's disease
 - *Frontotemporal dementia
-- Delirium
-- Normal ageing
-> **Alzheimer's disease** would take memory first. **Frontotemporal dementia** is right: manners go, memory stays. **Delirium** comes over hours or days with poor attention. **Normal ageing** does not change who a person is.
+- Delirium of slow onset
+- Normal ageing at work
+> **Alzheimer's disease** would take memory first. **Frontotemporal dementia** is right: manners go, memory stays. **Delirium of slow onset** comes over hours or days with poor attention. **Normal ageing at work** does not change who a person is.
 
 Q: Step-like decline after small strokes suggests:
 - *Vascular dementia
@@ -549,32 +549,32 @@ Q: Step-like decline after small strokes suggests:
 > **Vascular dementia** is right: one step down after each stroke. **Lewy body dementia** goes up and down from hour to hour. **Delirium** is sudden but often clears. **Depression** does not follow strokes in steps like this.
 
 Q: Which statement is true?
-- Dementia is normal in old age
-- Nothing can be done for dementia
+- Dementia is normal in old age, so everyone would get it if they lived long enough
+- Nothing can be done for dementia once the doctor is sure about the diagnosis
 - *A lot can be done: treating causes, symptoms, behaviour, and supporting carers
-- Dementia is caused by bad karma
-> **Dementia is normal in old age** is false; it is a disease. **Nothing can be done for dementia** is false, and it keeps families at home. **A lot can be done** is right. **Dementia is caused by bad karma** adds blame to an illness of the brain.
+- Dementia is caused by bad karma or by family quarrels that were never settled
+> **Dementia is normal in old age, so everyone would get it if they lived long enough** is false; it is a disease. **Nothing can be done for dementia once the doctor is sure about the diagnosis** is false, and it keeps families at home. **A lot can be done** is right. **Dementia is caused by bad karma or by family quarrels that were never settled** adds blame to an illness of the brain.
 
 Q: When a person with dementia insists on going to an office they left years ago, the best response is to:
-- Argue until they accept the facts
+- Argue until they accept the facts about their age
 - *Respond to the need behind it and redirect gently
-- Lock them in
-- Sedate them
-> **Argue until they accept the facts** brings anger, because he cannot hold the correction. **Respond to the need behind it** is right: he may miss being useful. **Lock them in** brings fear and injury. **Sedate them** brings falls.
+- Lock them in until the wish to leave has passed
+- Sedate them early, before the wish becomes strong
+> **Argue until they accept the facts about their age** brings anger, because he cannot hold the correction. **Respond to the need behind it** is right: he may miss being useful. **Lock them in until the wish to leave has passed** brings fear and injury. **Sedate them early, before the wish becomes strong** brings falls.
 
 Q: Which is a helpful carer strategy?
-- Changing the routine daily
+- Changing the routine daily, so that the person does not get bored
 - *Keeping a steady routine and using familiar objects and music
-- Arguing about facts
-- Extra sleeping tablets
-> **Changing the routine daily** confuses. **Keeping a steady routine** is right, with familiar things and music. **Arguing about facts** upsets. **Extra sleeping tablets** cause falls and more confusion.
+- Arguing about facts, so that the memory is kept in regular use
+- Extra sleeping tablets, so that everyone gets a full night's rest
+> **Changing the routine daily, so that the person does not get bored** confuses. **Keeping a steady routine** is right, with familiar things and music. **Arguing about facts, so that the memory is kept in regular use** upsets. **Extra sleeping tablets, so that everyone gets a full night's rest** cause falls and more confusion.
 
 Q: Carers of people with dementia commonly experience:
-- No effects
+- No effects, if the family is large enough
 - *High rates of depression, anxiety and strain
-- Improved health
-- Only financial benefits
-> **No effects** is wrong. **High rates of depression, anxiety and strain** is right, so ask the carer too. **Improved health** is the opposite of what is found. **Only financial benefits** is wrong: most families lose income.
+- Improved health, because they are more active
+- Only financial benefits from the state
+> **No effects, if the family is large enough** is wrong. **High rates of depression, anxiety and strain** is right, so ask the carer too. **Improved health, because they are more active** is the opposite of what is found. **Only financial benefits from the state** is wrong: most families lose income.
 :::
 # Part II · Beginner: diagnosis, types and the work-up
 
@@ -691,11 +691,11 @@ In pooled studies the 4AT finds about 88 in 100 people with delirium, and is rig
 
 :::mcq
 Q: For the CAM to be positive, which two features must always be present?
-- Disorganised thinking and hallucinations
+- Disorganised thinking and visual hallucinations
 - *Acute onset with fluctuating course, and inattention
-- Altered consciousness and agitation
-- Memory loss and disorientation
-> **Disorganised thinking and hallucinations**: the first is only one of two choices, and the second is not in the CAM. **Acute onset with fluctuating course, and inattention** is right; then add one of the other two features. **Altered consciousness and agitation** are not both required. **Memory loss and disorientation** also occur in dementia.
+- Altered consciousness and agitation at night
+- Memory loss and disorientation in time and place
+> **Disorganised thinking and visual hallucinations**: the first is only one of two choices, and the second is not in the CAM. **Acute onset with fluctuating course, and inattention** is right; then add one of the other two features. **Altered consciousness and agitation at night** are not both required. **Memory loss and disorientation in time and place** also occur in dementia.
 
 Q: A 4AT score of 6 in an older inpatient suggests:
 - Normal cognition
@@ -799,25 +799,25 @@ Dexmedetomidine, a sedative given by drip, lowers delirium in some intensive car
 
 :::mcq
 Q: Antipsychotics in delirium:
-- Cure the delirium
-- Shorten its duration
+- Cure the delirium when they are started within the first day after the confusion begins
+- Shorten its duration by some days, but only when they are given at a fixed time each night
 - *May be used briefly for severe distress or danger, but do not treat the underlying delirium
-- Are first-line for all patients
-> **Cure the delirium** is wrong; only treating the cause does that. **Shorten its duration** was tested and not found. **May be used briefly for severe distress or danger** is right. **Are first-line for all patients** would expose many people to harm for no gain.
+- Are first-line for all patients, quiet or restless, because the brain needs protection
+> **Cure the delirium when they are started within the first day after the confusion begins** is wrong; only treating the cause does that. **Shorten its duration by some days, but only when they are given at a fixed time each night** was tested and not found. **May be used briefly for severe distress or danger** is right. **Are first-line for all patients, quiet or restless, because the brain needs protection** would expose many people to harm for no gain.
 
 Q: A delirious patient with alcohol withdrawal is best treated with:
-- Haloperidol alone
+- Haloperidol alone, repeated
 - *A benzodiazepine, with thiamine
-- Restraints
-- Melatonin
-> **Haloperidol alone** does not stop withdrawal and can make fits more likely. **A benzodiazepine, with thiamine** is right: this is the exception to the rule. **Restraints** cause injury and panic. **Melatonin** does nothing for withdrawal.
+- Restraints and a dark room
+- Melatonin at bedtime
+> **Haloperidol alone, repeated** does not stop withdrawal and can make fits more likely. **A benzodiazepine, with thiamine** is right: this is the exception to the rule. **Restraints and a dark room** cause injury and panic. **Melatonin at bedtime** does nothing for withdrawal.
 
 Q: Mr Contractor, 79, has Parkinson's disease. He is delirious with a chest infection and is frightened of "men at the door". What is the best plan?
 - Haloperidol 0.5 mg now, since that is the usual low dose for his age
 - *Treat the infection, sit his son beside him, and keep haloperidol away
-- Lorazepam at night, because it is safer than haloperidol in Parkinson's
+- Lorazepam every night, because sound sleep will clear the delirium
 - Tie his hands loosely until the antibiotic has had time to work
-> **Haloperidol 0.5 mg now** is a low dose for others, but in Parkinson's disease even that can be dangerous. **Treat the infection, sit his son beside him** is right: the cause, then calm care. **Lorazepam at night** deepens a delirium that is not from withdrawal. **Tie his hands loosely** raises fear and injuries.
+> **Haloperidol 0.5 mg now** is a low dose for others, but in Parkinson's disease even that can be dangerous. **Treat the infection, sit his son beside him** is right: the cause, then calm care. **Lorazepam every night** can deepen a delirium that is not from withdrawal, and sleep alone does not treat the infection. **Tie his hands loosely** raises fear and injuries.
 :::
 
 ## 2.3 Mild and major neurocognitive disorder [core][beginner]
@@ -907,11 +907,11 @@ Q: A woman has mild memory decline on testing but manages her home, finances and
 > **Major neurocognitive disorder** needs lost independence, and she has kept hers. **Mild neurocognitive disorder** is right: a decline on testing, with reminders that still work. **Delirium** would be sudden. **Normal ageing with no decline** does not fit, because the test shows a decline.
 
 Q: Which activity is usually lost earliest in dementia?
-- Eating
-- Toileting
+- Eating with a spoon or by hand
+- Toileting without any help
 - *Managing money and medicines
-- Walking
-> **Eating** and **Toileting** are basic activities and are lost late. **Managing money and medicines** is right: complex tasks need planning and memory together. **Walking** usually stays until late, except in some types.
+- Walking inside the house
+> **Eating with a spoon or by hand** and **Toileting without any help** are basic activities and are lost late. **Managing money and medicines** is right: complex tasks need planning and memory together. **Walking inside the house** usually stays until late, except in some types.
 
 Q: Leela, 72, never went to school and scores low on a memory test. She still runs her vegetable stall and counts change correctly. What fits best?
 - Major disorder, because the score is far below the usual cut-off
@@ -1024,18 +1024,18 @@ Use the whole story: two years, memory first, normal blood tests.
 
 :::mcq
 Q: A woman with Down syndrome is at high risk of Alzheimer's disease because:
-- She has APOE e4 in all cases
+- She has APOE e4 in all cases, because the gene sits on the chromosome that is extra
 - *Chromosome 21, present in three copies, carries the amyloid precursor protein gene
-- She has vascular disease
-- She has frontotemporal degeneration
-> **She has APOE e4 in all cases** is untrue; it is no more certain in her than in others. **Chromosome 21, present in three copies, carries the amyloid precursor protein gene** is right, so more amyloid is made all her life. **She has vascular disease** is not the reason. **She has frontotemporal degeneration** is a different illness.
+- She has vascular disease from a young age, which slowly turns into Alzheimer's disease
+- She has frontotemporal degeneration from birth, and amyloid is laid down on top of it
+> **She has APOE e4 in all cases, because the gene sits on the chromosome that is extra** is untrue; it is no more certain in her than in others. **Chromosome 21, present in three copies, carries the amyloid precursor protein gene** is right, so more amyloid is made all her life. **She has vascular disease from a young age, which slowly turns into Alzheimer's disease** is not the reason. **She has frontotemporal degeneration from birth, and amyloid is laid down on top of it** is a different illness.
 
 Q: In early Alzheimer's disease, the most typical problem is:
-- Inability to walk
+- Inability to walk without some help
 - *Forgetting recent events and conversations
-- Incontinence
+- Incontinence of urine day and night
 - Visual hallucinations from the start
-> **Inability to walk** comes late. **Forgetting recent events and conversations** is right, since the hippocampus is hit first. **Incontinence** comes late. **Visual hallucinations from the start** point to Lewy body dementia.
+> **Inability to walk without some help** comes late. **Forgetting recent events and conversations** is right, since the hippocampus is hit first. **Incontinence of urine day and night** comes late. **Visual hallucinations from the start** point to Lewy body dementia.
 
 Q: Yusuf's mother tells her childhood stories perfectly, but forgets this morning's visitor. He says, "So her memory is fine." What is the best reply?
 - "Yes, a person who recalls childhood that well cannot have dementia."
@@ -1162,18 +1162,18 @@ Say what went first, then choose.
 
 :::mcq
 Q: Which feature most strongly suggests dementia with Lewy bodies rather than Alzheimer's disease?
-- Memory loss
+- Memory loss for recent events, noticed first by the family at home
 - *Recurrent well-formed visual hallucinations with fluctuating alertness
-- Gradual onset
-- Word-finding problems
-> **Memory loss** is found in both, and leads in Alzheimer's disease. **Recurrent well-formed visual hallucinations with fluctuating alertness** is right: two core features together. **Gradual onset** is shared by both. **Word-finding problems** fit Alzheimer's better.
+- Gradual onset over several years, with no clear day when it began
+- Word-finding problems, with long pauses in the middle of sentences
+> **Memory loss for recent events, noticed first by the family at home** is found in both, and leads in Alzheimer's disease. **Recurrent well-formed visual hallucinations with fluctuating alertness** is right: two core features together. **Gradual onset over several years, with no clear day when it began** is shared by both. **Word-finding problems, with long pauses in the middle of sentences** fit Alzheimer's better.
 
 Q: A 70-year-old has a shuffling, magnetic gait that started first, followed by urinary incontinence and slowed thinking. The diagnosis to rule out is:
-- Alzheimer's disease
+- Alzheimer's disease, late onset
 - *Normal pressure hydrocephalus
 - Frontotemporal dementia
-- Delirium
-> **Alzheimer's disease** begins with memory, and walking fails late. **Normal pressure hydrocephalus** is right, and a shunt may help. **Frontotemporal dementia** begins with behaviour or language. **Delirium** would be sudden, with poor attention.
+- Delirium from an infection
+> **Alzheimer's disease, late onset** begins with memory, and walking fails late. **Normal pressure hydrocephalus** is right, and a shunt may help. **Frontotemporal dementia** begins with behaviour or language. **Delirium from an infection** would be sudden, with poor attention.
 
 Q: Bhavna's husband, 57, has started taking food from strangers' plates. He laughed at his brother's funeral. He remembers every date. What should you think of first?
 - Early Alzheimer's disease, because he is under the age of 65
@@ -1278,25 +1278,25 @@ About half of older people with depression do poorly on tests of speed and plann
 
 :::mcq
 Q: Which history most suggests a chronic subdural haematoma?
-- Ten years of gradual memory loss
+- Ten years of gradual memory loss in a woman whose mother also had dementia, with no fall or headache
 - *A fall a few weeks ago in a person on blood thinners, followed by headache, drowsiness and confusion
-- Visual hallucinations with parkinsonism
-- Personality change in a 55-year-old
-> **Ten years of gradual memory loss** fits a slow brain disease. **A fall a few weeks ago in a person on blood thinners** is right, and he needs an urgent scan. **Visual hallucinations with parkinsonism** suggest Lewy body dementia. **Personality change in a 55-year-old** suggests frontotemporal dementia.
+- Visual hallucinations with parkinsonism, and clear hours followed by drowsy ones, over the last two years
+- Personality change in a 55-year-old, with rude jokes, a new love of sweets and no headache at all
+> **Ten years of gradual memory loss in a woman whose mother also had dementia, with no fall or headache** fits a slow brain disease. **A fall a few weeks ago in a person on blood thinners** is right, and he needs an urgent scan. **Visual hallucinations with parkinsonism, and clear hours followed by drowsy ones, over the last two years** suggest Lewy body dementia. **Personality change in a 55-year-old, with rude jokes, a new love of sweets and no headache at all** suggests frontotemporal dementia.
 
 Q: An older man answers 'I don't know' to most test items, complains about his poor memory, and became low after his wife's death. The most likely main problem is:
-- Alzheimer's disease
+- Alzheimer's disease, early stage
 - *Depression with cognitive symptoms
-- Lewy body dementia
-- Delirium
-> **Alzheimer's disease** usually shows effort, near answers and little complaint. **Depression with cognitive symptoms** is right: a loss, low mood first, and "I don't know". **Lewy body dementia** has visions and swings. **Delirium** would show poor attention over hours or days.
+- Lewy body dementia, early stage
+- Delirium after a sudden loss
+> **Alzheimer's disease, early stage** usually shows effort, near answers and little complaint. **Depression with cognitive symptoms** is right: a loss, low mood first, and "I don't know". **Lewy body dementia, early stage** has visions and swings. **Delirium after a sudden loss** would show poor attention over hours or days.
 
 Q: Gopal, 69, a lifelong vegetarian on metformin, is forgetful and has tingling feet. His blood count is normal. What next?
-- Rule out B12 deficiency, since his blood count came back normal
+- Skip the B12 test, since his blood count came back normal
 - *Check his B12 level, since it can be low with a normal blood count
 - Start donepezil now and check his vitamins if it does not help
 - Tell him that tingling and forgetting are both a part of ageing
-> **Rule out B12 deficiency** is the trap: a normal count does not exclude it. **Check his B12 level** is right, because diet, metformin and tingling all point there. **Start donepezil now** treats a guess and misses a cure. **Tell him that tingling and forgetting are both a part of ageing** is false.
+> **Skip the B12 test** is the trap: a normal count does not exclude a low B12. **Check his B12 level** is right, because diet, metformin and tingling all point there. **Start donepezil now** treats a guess and misses a cure. **Tell him that tingling and forgetting are both a part of ageing** is false.
 :::
 
 ## 2.7 Level check · Beginner [core][beginner]
@@ -1304,18 +1304,18 @@ Twelve or more right out of fifteen opens the Advanced level.
 
 :::mcq
 Q: Which feature is required for delirium?
-- Visual hallucinations
+- Visual hallucinations, mostly at night
 - *Disturbance of attention and awareness
-- Memory loss for years
-- Low mood
-> **Visual hallucinations** are common but not required. **Disturbance of attention and awareness** is right; without it, think of something else. **Memory loss for years** is dementia. **Low mood** is depression.
+- Memory loss for years before this illness
+- Low mood on most days of the week
+> **Visual hallucinations, mostly at night** are common but not required. **Disturbance of attention and awareness** is right; without it, think of something else. **Memory loss for years before this illness** is dementia. **Low mood on most days of the week** is depression.
 
 Q: The CAM requires acute onset with fluctuation and inattention, plus:
-- Hallucinations
+- Hallucinations, either seen or heard, during the last full day
 - *Either disorganised thinking or altered level of consciousness
-- Memory loss
-- Agitation
-> **Hallucinations** are not one of the four CAM features. **Either disorganised thinking or altered level of consciousness** is right: 1 and 2, plus 3 or 4. **Memory loss** is not asked in the CAM. **Agitation** is missing in the quiet kind.
+- Memory loss for the last few days, shown on a short word list
+- Agitation that puts the patient or the ward staff in danger
+> **Hallucinations, either seen or heard, during the last full day** are not one of the four CAM features. **Either disorganised thinking or altered level of consciousness** is right: 1 and 2, plus 3 or 4. **Memory loss for the last few days, shown on a short word list** is not asked in the CAM. **Agitation that puts the patient or the ward staff in danger** is missing in the quiet kind.
 
 Q: A 4AT score of four or more suggests:
 - Normal cognition
@@ -1353,11 +1353,11 @@ Q: Major neurocognitive disorder differs from mild because:
 > **Test scores are always lower** is wrong; two people with one score can differ. **Daily independence is impaired** is right. **It develops suddenly** describes delirium. **It only affects memory** is wrong, since any of the six areas may be hit.
 
 Q: Which activity is instrumental rather than basic?
-- Bathing
-- Eating
+- Bathing and washing
+- Eating a warm meal
 - *Managing medicines
 - Toileting
-> **Bathing**, **Eating** and **Toileting** are basic activities and are lost late. **Managing medicines** is right: a complex task, and one of the first to be lost.
+> **Bathing and washing**, **Eating a warm meal** and **Toileting** are basic activities and are lost late. **Managing medicines** is right: a complex task, and one of the first to be lost.
 
 Q: Amyloid plaques and tau tangles are features of:
 - Vascular dementia
@@ -1367,11 +1367,11 @@ Q: Amyloid plaques and tau tangles are features of:
 > **Vascular dementia** comes from blocked or narrow vessels. **Alzheimer's disease** is right: plaques outside the cells and tangles inside. **Normal pressure hydrocephalus** is a problem of fluid. **Delirium** has no such deposits.
 
 Q: The APOE e4 variant:
-- Guarantees Alzheimer's disease
+- Guarantees Alzheimer's disease before the age of 80
 - *Raises the risk of late-onset Alzheimer's disease
-- Protects against dementia
-- Causes vascular dementia only
-> **Guarantees Alzheimer's disease** is wrong; many carriers never get it. **Raises the risk of late-onset Alzheimer's disease** is right. **Protects against dementia** describes a different form, e2. **Causes vascular dementia only** is wrong.
+- Protects against dementia if there is only one copy
+- Causes vascular dementia only, by harming vessels
+> **Guarantees Alzheimer's disease before the age of 80** is wrong; many carriers never get it. **Raises the risk of late-onset Alzheimer's disease** is right. **Protects against dementia if there is only one copy** describes a different form, e2. **Causes vascular dementia only, by harming vessels** is wrong.
 
 Q: Fluctuating cognition, visual hallucinations, parkinsonism and acting out dreams suggest:
 - Alzheimer's disease
@@ -1381,11 +1381,11 @@ Q: Fluctuating cognition, visual hallucinations, parkinsonism and acting out dre
 > **Alzheimer's disease** starts with recent memory. **Dementia with Lewy bodies** is right, with all four core features. **Frontotemporal dementia** starts with behaviour or language. **Creutzfeldt-Jakob disease** is very fast, with jerks.
 
 Q: Gait disturbance, urinary incontinence and cognitive decline suggest:
-- Delirium
+- Delirium from a bladder infection
 - *Normal pressure hydrocephalus
 - Lewy body dementia
-- Depression
-> **Delirium** is sudden, with poor attention. **Normal pressure hydrocephalus** is right: wobbly, wet and wacky. **Lewy body dementia** has visions and swings. **Depression** does not cause this walk.
+- Depression with slow movement
+> **Delirium from a bladder infection** is sudden, with poor attention. **Normal pressure hydrocephalus** is right: wobbly, wet and wacky. **Lewy body dementia** has visions and swings. **Depression with slow movement** does not cause this walk.
 
 Q: Which is a potentially reversible cause of cognitive decline?
 - Alzheimer's disease
@@ -1402,10 +1402,10 @@ Q: A rapidly progressive dementia over months with myoclonus suggests:
 > **Alzheimer's disease** takes years. **Vascular dementia** goes in steps, without such jerks. **Creutzfeldt-Jakob disease** is right; refer at once. **Normal pressure hydrocephalus** is slower, and begins with the walk.
 
 Q: Which clue favours depression over dementia?
-- The person is unaware of problems
-- Slow onset over years
+- The person is unaware of problems that others see
+- Slow onset over years, with no clear beginning
 - *Many 'don't know' answers and low effort on testing
-- Near-miss answers with effort
-> **The person is unaware of problems** points to dementia. **Slow onset over years** also points to dementia. **Many 'don't know' answers and low effort on testing** is right. **Near-miss answers with effort** is how a person with dementia tries to cope.
+- Near-miss answers with effort on most of the items
+> **The person is unaware of problems that others see** points to dementia. **Slow onset over years, with no clear beginning** also points to dementia. **Many 'don't know' answers and low effort on testing** is right. **Near-miss answers with effort on most of the items** is how a person with dementia tries to cope.
 :::
 `;

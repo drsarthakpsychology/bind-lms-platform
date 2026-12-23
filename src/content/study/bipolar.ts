@@ -1518,11 +1518,11 @@ Start from the person's pattern of episodes, then look at their body, and then a
 
 :::mcq
 Q: A woman of 24 with bipolar I is planning a family. Which mood stabiliser should usually be avoided?
-- Lithium
+- Olanzapine
 - *Valproate
 - Quetiapine
 - Lamotrigine
-> Valproate should be avoided, because of its high risk of birth defects and developmental problems. Lithium needs careful planning and extra checks, but may be used. Quetiapine and lamotrigine are among the safer choices in pregnancy.
+> Valproate should be avoided, because of its high risk of birth defects and developmental problems. Olanzapine, quetiapine and lamotrigine are among the safer choices. Lithium is not listed here, but it also needs specialist advice before pregnancy.
 
 Q: A man on carbamazepine says his partner's contraceptive pill failed while she was also on carbamazepine for epilepsy. The mechanism is:
 - Carbamazepine blocks absorption of the pill in the gut
@@ -1922,7 +1922,7 @@ Q: Which finding supports a circadian model of bipolar disorder?
 - *Sleep deprivation can trigger mania, and lithium lengthens the circadian period
 - Lithium shortens sleep, and people who sleep less have fewer relapses
 - Circadian genes play no role, although sleep is disturbed in most patients
-> Sleep deprivation can trigger mania and lithium lengthens the circadian period, so both ends of the model have support. Mania does not only occur in winter; in many countries it peaks in spring and summer. Lithium shortening sleep is not the finding. Circadian genes do play a role, as the CLOCK mice show.
+> Sleep deprivation can trigger mania and lithium lengthens the circadian period, so both ends of the model have support. Mania does not only occur in winter; in many countries it peaks in spring and summer. Lithium shortening sleep is not the finding, and sleeping less raises the risk of relapse. Circadian genes do play a role, as the CLOCK mice show.
 :::
 
 ## 4.2 How the mood stabilisers work [core][advanced]
@@ -2509,11 +2509,11 @@ Q: Which maintenance treatment has the best evidence for reducing suicide in bip
 > Lithium has the best evidence among mood stabilisers, although one large trial found no benefit. Valproate and lamotrigine have less evidence for this. Clonazepam only calms and does not prevent suicide.
 
 Q: A woman of 24 with bipolar I is planning a family. Which mood stabiliser should usually be avoided?
-- Lithium
+- Olanzapine
 - *Valproate
 - Quetiapine
 - Lamotrigine
-> Valproate carries a high risk of birth defects and developmental problems. Lithium needs careful planning but may be used. Quetiapine and lamotrigine are among the safer choices.
+> Valproate carries a high risk of birth defects and developmental problems. Olanzapine, quetiapine and lamotrigine are among the safer choices. Lithium is not listed here, but it also needs specialist advice before pregnancy.
 
 Q: A patient on lithium develops diarrhoea, vomiting, coarse tremor and unsteadiness after starting ibuprofen. Most likely:
 - Lithium-induced hypothyroidism

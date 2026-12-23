@@ -144,10 +144,10 @@ Give [[psychological first aid -> trauma/3.1]]: safety, food, calm, contact with
 
 :::mcq
 Q: In Glass and Singer's noise studies, after-effects of noise were smaller when people:
-- Heard louder noise
+- Heard louder noise for a shorter time
 - Were told nothing about the noise
 - *Believed they could control the noise
-- Worked in groups
+- Worked in groups during the noise
 > They were calmer afterwards when they believed they could control the noise, even if they never did. Louder noise does more harm, not less. Being told nothing about the noise makes it unpredictable. Working in groups was not what they studied.
 
 Q: Telling hotel guests that most previous guests reused towels is an example of using:
@@ -304,9 +304,9 @@ Which prisoner needs which help? The **risk-need-responsivity** model answers in
 
 :::mcq
 Q: The legal insanity test in India asks mainly about the accused's:
-- Diagnosis at the time of trial
-- IQ score
-- Remorse after the act
+- Diagnosis at the time of trial, and whether treatment has now made the person well
+- IQ score, and whether it falls below the limit for intellectual disability
+- Remorse after the act, and whether the accused has said sorry to the family
 - *Capacity, at the time of the act, to know its nature or that it was wrong or contrary to law
 > It asks about the moment of the act: capacity to know what he did, or that it was wrong or against the law. The diagnosis at the time of trial may matter for fitness, not for this. An IQ score alone does not decide it. Remorse after the act is a different question.
 
@@ -754,16 +754,16 @@ Can a chatbot build a bond? Users say that they feel one. Whether it works like 
 :::mcq
 Q: A suicide-risk prediction model has good overall accuracy but most people it flags never attempt suicide. This mainly reflects:
 - *Low positive predictive value for a rare outcome
-- Hallucination
-- Sycophancy
-- The online disinhibition effect
+- Hallucination of risk factors by the model
+- Sycophancy towards the clinicians who use it
+- The online disinhibition effect in patients
 > Suicide attempts are rare, so even a good tool gives many false alarms: low positive predictive value for a rare outcome. Hallucination is inventing facts. Sycophancy is flattering the user. The online disinhibition effect is about how people behave online.
 
 Q: The best current description of generative AI chatbots in mental health is:
-- Proven replacements for therapy
+- Proven replacements for therapy, with better results than trained therapists in large trials
 - *Possibly helpful adjuncts in early trials, with real safety, privacy and oversight concerns
-- Useless and always harmful
-- Approved by the FDA for depression treatment
+- Useless and always harmful, with no trial that has shown any benefit for anyone who used them
+- Approved by the FDA for depression treatment, and safe to use without a clinician's oversight
 > They are possibly helpful adjuncts, an addition with safeguards. They are not proven replacements for therapy. “Useless and always harmful” does not fit the first trial. None was approved by the FDA for depression treatment.
 :::
 
@@ -1949,10 +1949,10 @@ Q: A woman delays a breast examination because the clinic is far and she would l
 > Distance and lost wages are perceived barriers. Perceived severity is how bad it would be. Perceived susceptibility is whether it could happen to her. A cue to action would be a reminder.
 
 Q: Which is a criticism of the Transtheoretical Model?
-- It has no stages
+- It has no stages, so nobody can tell how far a person has come
 - *Its stage boundaries are arbitrary and stage-matching shows weak benefits
-- It was developed only in India
-- It ignores relapse completely
+- It was developed only in India and never tested in other countries
+- It ignores relapse completely and treats every change as permanent
 > The borders between stages are arbitrary, and help matched to the stage has shown weak benefits. It does have stages. It came from the USA, not only from India. It does not ignore relapse: relapse is part of it.
 
 Q: Ryff's model of psychological wellbeing includes:
@@ -1970,16 +1970,16 @@ Q: Fairness, teamwork and leadership belong to which VIA virtue?
 > They are about living fairly together: justice. Humanity holds love and kindness, courage holds bravery and perseverance, and temperance holds forgiveness and self-control.
 
 Q: Herzberg would predict that improving office air-conditioning will:
-- Strongly motivate employees
+- Strongly motivate employees to work harder
 - *Reduce dissatisfaction but not create motivation
-- Have no effect at all
-- Increase intrinsic motivation
+- Have no effect at all on how employees feel
+- Increase intrinsic motivation for the work
 > A cool office is a working condition, so a hygiene factor: it reduces dissatisfaction and does not create motivation. It will not strongly motivate employees or increase intrinsic motivation. “No effect at all” is wrong, since complaints go down.
 
 Q: Autonomy and feedback are part of:
-- Equity theory
+- Equity theory of fairness
 - Goal-setting theory
-- The Managerial Grid
+- The Managerial Grid model
 - *The job characteristics model
 > They are two of the five features in the job characteristics model. Equity theory is about fairness. Goal-setting theory has feedback, but not autonomy, at its centre. The Managerial Grid is about leaders.
 
@@ -1998,8 +1998,8 @@ Q: In Leventhal's model, "Will this illness last forever?" concerns:
 > How long it lasts is the timeline. Identity is what it is. Cause is why it came. Consequences are what it does to life.
 
 Q: According to gate control theory, anxiety and attention to pain tend to:
-- Close the gate
-- Have no effect
+- Close the gate, reducing pain
+- Have no effect on the gate
 - Act only on the immune system
 - *Open the gate, increasing pain
 > Fear and watching the pain open the gate, and pain increases. Calm and distraction close the gate. So “no effect” is wrong, and the gate lies in the spinal cord, not in the immune system.
@@ -2020,16 +2020,16 @@ Q: Which PTG domain is "I feel much stronger than I thought I was"?
 
 Q: The positivity ratio was criticised because:
 - *Its mathematical basis was invalid
-- It was too small
+- It was too small to be useful
 - It applied only to children
-- It was never published
+- It was never published anywhere
 > The mathematics behind it was invalid, and that part was withdrawn. Its size was not the point. It was about adults too, not only children. It was published, and widely quoted.
 
 Q: Unspoken beliefs that really guide behaviour in an organisation are, in Schein's model:
-- Artefacts
+- Visible artefacts at work
 - *Basic underlying assumptions
-- Espoused values
-- Hygiene factors
+- Openly espoused values
+- Hygiene factors at work
 > What nobody says and all follow are basic underlying assumptions. Artefacts can be seen. Espoused values are written down. Hygiene factors belong to Herzberg.
 
 Q: Evaluating training by whether employees act differently at work is Kirkpatrick's level of:
@@ -2040,10 +2040,10 @@ Q: Evaluating training by whether employees act differently at work is Kirkpatri
 > Acting differently at work is behaviour. Reaction is whether they liked it. Learning is what they know now. Results are what the organisation gains.
 
 Q: Kelly's ecological principles do NOT include:
-- Interdependence
+- Interdependence of all parts
 - *Unconditional positive regard
 - Cycling of resources
-- Succession
+- Succession over time
 > Unconditional positive regard comes from Carl Rogers. Interdependence, cycling of resources and succession are three of James Kelly's four principles. Adaptation is the fourth.
 
 Q: Training non-specialists to deliver psychological care is called:
@@ -2068,17 +2068,17 @@ Q: Which term describes how gender, caste and class combine to shape experience?
 > It is intersectionality. Androgyny is being high on both masculine and feminine qualities. Gender schema is how we sort the world by gender. Gender similarities is Hyde's finding that men and women are mostly alike.
 
 Q: The contact hypothesis works best when groups have:
-- Unequal status
+- Unequal status, with one group leading the other
 - *Equal status and common goals with institutional support
-- Competitive goals
-- No interaction
+- Competitive goals and a prize for the best group
+- No interaction, so that no quarrels can start
 > Equal status, common goals and support from institutions make contact work. Unequal status and competitive goals can make prejudice worse. With no interaction there is no contact.
 
 Q: A packed festival ground feels joyful, but a packed hospital corridor feels unbearable. This illustrates:
 - *The difference between density and crowding
-- That density always causes stress
-- Territoriality
-- Attention restoration
+- The rule that density always causes stress
+- Territoriality in public places
+- Attention restoration in a crowd
 > The number of people is alike, the feeling is not: density is not crowding. So density does not always cause stress. Territoriality is marking a place as one's own. Attention restoration is about nature.
 
 Q: Being away, extent, soft fascination and compatibility describe:
@@ -2089,38 +2089,38 @@ Q: Being away, extent, soft fascination and compatibility describe:
 > These four make a restorative environment. Behaviour settings are places with fixed patterns of behaviour. Personal space zones are Hall's distances. Social dilemmas are about shared resources.
 
 Q: Leading questions after an event that distort memory demonstrate:
-- Weapon focus
-- Own-race bias
+- The weapon focus effect
+- Own-race bias in memory
 - *The misinformation effect
 - Internalised confession
 > A detail from outside enters the memory: the misinformation effect. Weapon focus is looking at the weapon. Own-race bias concerns faces of other groups. An internalised confession is a suspect's own false belief.
 
 Q: The PEACE model is an approach to:
-- Risk assessment
+- Violence risk assessment
 - *Investigative interviewing
-- Lineup construction
-- Insanity evaluation
+- Fair lineup construction
+- Insanity evaluation in court
 > PEACE is a way of questioning: investigative interviewing. Risk assessment uses tools such as the HCR-20. Lineup construction and insanity evaluation have their own rules.
 
 Q: Under the JJ Act 2015, a 17-year-old accused of a heinous offence can be tried as an adult only after:
 - *A preliminary assessment of mental and physical capacity by the Juvenile Justice Board
-- A polygraph test
-- An IQ test alone
-- The consent of the victim
+- A polygraph test arranged by the police, with the consent of the child's parents
+- An IQ test alone, showing that the child's mental age is eighteen or more
+- The consent of the victim or the victim's family, given in writing to the court
 > The Juvenile Justice Board must first make a preliminary assessment of mental and physical capacity. A polygraph test is not part of it. An IQ test alone is not enough. The consent of the victim is not what decides.
 
 Q: An athlete whose performance suddenly collapses as worry and arousal rise together fits:
-- Drive theory
-- The inverted-U
-- Reversal theory
+- The drive theory
+- The inverted-U curve
+- The reversal theory
 - *The catastrophe model
 > A sudden fall when worry and arousal are both high is the catastrophe model. Drive theory says that more is better for easy tasks. The inverted-U goes down slowly. Reversal theory is about how arousal feels.
 
 Q: Instructional self-talk is most helpful for:
-- Endurance running
-- Weightlifting
+- Endurance running over a long distance
+- Weightlifting with a heavy load
 - *Precision tasks such as a free throw
-- Sprinting
+- Sprinting over a short distance
 > Words that guide help precision tasks such as a free throw. For endurance running, weightlifting and sprinting, words that push work better.
 
 Q: Trolling under an anonymous username is an example of:
@@ -2138,10 +2138,10 @@ Q: Reducing distracting decorations on a slide to help learning follows Mayer's 
 > Cutting what is only pretty is coherence. Modality is speaking instead of long text. Segmenting is teaching in small steps. Multimedia is words with pictures.
 
 Q: Which is the most responsible use of AI by a clinical psychology trainee?
-- Pasting identifiable client notes into a public chatbot
-- Replacing supervision with a chatbot
+- Pasting identifiable client notes into a public chatbot to get a quick summary
+- Replacing supervision with a chatbot when the supervisor is too busy to meet
 - *Practising interviews with a simulated patient and reviewing them with a supervisor
-- Copying AI-written reports without checking
+- Copying AI-written reports into the file without checking them against the notes
 > A practice patient and a supervisor: no real person is at risk. Pasting identifiable client notes breaks confidentiality. Replacing supervision with a chatbot leaves you without a check. Copying AI-written reports without checking lets errors through.
 
 Q: Holland's RIASEC model is used mainly in:

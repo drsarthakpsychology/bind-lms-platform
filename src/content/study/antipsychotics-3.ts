@@ -710,11 +710,11 @@ Q: Two weeks into aripiprazole, a patient paces, can't sit still and feels terri
 > Akathisia is inner restlessness with pacing, early in treatment. Worsening psychosis would bring more voices or fear, and a higher dose would be the wrong answer here. Tardive dyskinesia takes months to years. Parkinsonism makes a person slow, not driven.
 
 Q: After 6 years on fluphenazine, a woman has lip smacking and tongue writhing. Which would worsen it?
-- Lowering the dose slowly with a VMAT2 inhibitor
+- Starting a VMAT2 inhibitor such as valbenazine
 - Switching to clozapine
 - *Adding an anticholinergic
 - Using the AIMS to track it
-> Adding an anticholinergic can worsen tardive dyskinesia. Lowering the dose slowly with a VMAT2 inhibitor is a treatment. Switching to clozapine has the lowest risk. Using the AIMS only measures the movements.
+> Adding an anticholinergic can worsen tardive dyskinesia. Starting a VMAT2 inhibitor such as valbenazine is a treatment. Switching to clozapine has the lowest risk. Using the AIMS only measures the movements.
 
 Q: Fever, lead-pipe rigidity, confusion, unstable BP and a CK of 9,000 on haloperidol. Diagnosis:
 - Serotonin syndrome
@@ -843,11 +843,11 @@ Q: A patient on clozapine develops pneumonia and becomes very drowsy with jerks.
 > Inflammation has suppressed CYP1A2, so his clozapine level rose. NMS brought on by fever would bring severe stiffness. If he had stopped his tablets when he fell ill, withdrawal would not look like this. Pneumonia by itself causes fever and cough, not these jerks and this deep sleepiness.
 
 Q: Flip-flop kinetics means that for a depot:
-- Elimination is faster than absorption, so it acts briefly
+- Elimination is slower than absorption, so the drug piles up
 - *Slow release from the injection site sets the apparent half-life
 - It cannot reach steady state, however long it is given
 - Levels rise for some weeks after the last injection is due
-> Slow release from the injection site sets the apparent half-life. Elimination being faster than absorption is true, but it makes the depot last long, not act briefly. It does reach steady state, if it is given long enough. Levels fall slowly in the weeks after the last injection, they do not rise.
+> Slow release from the injection site sets the apparent half-life. Elimination is not slower than absorption here: it is faster, and the slow release is what makes the depot last. It does reach steady state, if it is given long enough. Levels fall slowly in the weeks after the last injection, they do not rise.
 
 Q: Which criterion is part of the definition of treatment-resistant schizophrenia?
 - One failed trial of a few days, if the voices are still loud and the person is distressed

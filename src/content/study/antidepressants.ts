@@ -2606,9 +2606,9 @@ Q: An 80-year-old on amitriptyline, oxybutynin and chlorpheniramine becomes acut
 Q: Ketamine's antidepressant action is thought to begin with:
 - SERT block on the sending neuron, causing a slow rise in serotonin
 - *NMDA receptor block on inhibitory interneurons, causing a glutamate surge
-- Dopamine D2 block in the reward pathway, causing a dopamine surge
+- Dopamine D2 block in the reward pathway, causing a weaker dopamine signal
 - GABA-A modulation on glutamate neurons, causing a calming effect
-> The calming cells are blocked first, so glutamate surges, then AMPA, BDNF and mTOR follow. "SERT block on the sending neuron, causing a slow rise in serotonin" is how SSRIs work. "Dopamine D2 block in the reward pathway, causing a dopamine surge" is how antipsychotics work. "GABA-A modulation on glutamate neurons, causing a calming effect" is how zuranolone works.
+> The calming cells are blocked first, so glutamate surges, then AMPA, BDNF and mTOR follow. "SERT block on the sending neuron, causing a slow rise in serotonin" is how SSRIs work. "Dopamine D2 block in the reward pathway, causing a weaker dopamine signal" is how antipsychotics work. "GABA-A modulation on glutamate neurons, causing a calming effect" is how zuranolone works.
 
 Q: After esketamine, the patient must:
 - Drive straight home before the sedation begins, and then rest in bed until the next day

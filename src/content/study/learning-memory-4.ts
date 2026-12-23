@@ -465,10 +465,10 @@ Do not use hypnosis, guided pictures or repeated leading questions to "find" abu
 
 :::mcq
 Q: Witnesses asked how fast cars "smashed" into each other later falsely reported broken glass. This is best explained by:
-- Weapon focus
+- The weapon focus effect
 - Encoding specificity
 - *The misinformation effect
-- The own-race bias
+- The own-race bias in memory
 > The misinformation effect is right: a word heard after the event became part of the memory. Weapon focus needs a weapon that draws the eyes. Encoding specificity is about hints that match learning. The own-race bias is about recognising faces.
 
 Q: A witness confidently identifies a suspect, but only after police said "Good, that's our man" at a previous viewing. The confidence is:
@@ -817,8 +817,8 @@ Q: A depressed man is asked to recall a specific memory to the cue "happy" and r
 
 Q: A patient scores poorly on free recall of a word list, but recognises almost all the words when shown them. This pattern suggests:
 - A storage problem typical of hippocampal damage
-- Normal ageing only
-- Malingering in every case
+- Normal ageing only, so no further tests are needed
+- Malingering, as in every case of uneven scores
 - *A retrieval problem rather than a failure to store
 > It is a retrieval problem rather than a failure to store, since the words were there and only a hint was missing. A storage problem from hippocampal damage would also spoil recognition. Normal ageing only is not a safe conclusion from one test. Malingering in every case is wrong and unfair.
 :::
@@ -1777,7 +1777,7 @@ Q: In the original learned helplessness experiments, the critical comparison was
 
 Q: Pigeons fed every 15 seconds regardless of behaviour developed rituals. Skinner called this:
 - Instinctive drift
-- Shaping
+- Shaping by chance
 - *Superstitious behaviour
 - Learned helplessness
 > Superstitious behaviour is right: food came by chance after some movement. Instinctive drift is sliding back to natural behaviour. Shaping is done on purpose, step by step. Learned helplessness is giving up.
@@ -1825,8 +1825,8 @@ Q: Sperling's partial report technique demonstrated that iconic memory:
 > It holds most of a display but fades fast. About 18 seconds belongs to the Petersons' study of short-term memory. About four items is what people could name, not what the store held. Coding by sound belongs to short-term memory.
 
 Q: In the Petersons' study, rapid forgetting over 18 seconds was later attributed largely to:
-- Trace decay
-- Motivated forgetting
+- Decay of the memory trace with time
+- Motivated forgetting of dull material
 - Retroactive interference from counting
 - *Proactive interference from earlier trials
 > Proactive interference from earlier trials is right, since hardly anything was lost on the very first trial. That speaks against trace decay. Motivated forgetting needs a reason to forget. Counting was the same on every trial, so it cannot explain why later trials were worse.
@@ -1839,8 +1839,8 @@ Q: The word length effect is evidence for the:
 > The phonological loop is right, because it holds about as much as we can say in two seconds. The central executive stores nothing. The episodic buffer joins pieces together. The visuospatial sketchpad holds pictures and places.
 
 Q: Which of these is an implicit memory?
-- Recalling your school's name
-- Knowing the capital of Kerala
+- Recalling the name of your first school
+- Knowing the capital of the state of Kerala
 - Remembering your last birthday party
 - *Faster completion of a word stem seen earlier
 > Faster completion of a word stem seen earlier is priming, which works without remembering. Your school's name, the capital of Kerala and your last birthday party are all brought to mind and told, so they are explicit.

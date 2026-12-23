@@ -537,7 +537,7 @@ Q: Which sign best separates serotonin toxicity from NMS?
 - Confusion and agitation
 - *Clonus and hyperreflexia
 - Raised pulse and tremor
-> Fever with sweating occurs in both. Confusion with agitation occurs in both. Clonus and hyperreflexia is right, since NMS shows rigidity and slow reflexes. A raised pulse occurs in both.
+> Fever with sweating occurs in both. Confusion with agitation occurs in both. Clonus and hyperreflexia is right, since NMS shows rigidity and slow reflexes. A raised pulse and tremor can occur in both.
 
 Q: Carbamazepine added to quetiapine will:
 - Raise quetiapine levels in days

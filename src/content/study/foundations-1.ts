@@ -123,9 +123,9 @@ Q: Watson's 1913 definition of psychology emphasised:
 > Watson wanted psychology to study observable behaviour only. Studying conscious experience by introspection belongs to Wundt's time and to Titchener. The unconscious mind was Freud's subject. The soul was the subject of ancient thinkers.
 
 Q: A researcher wants to know whether a school yoga programme lowers exam anxiety. Which goal of psychology does this mainly serve?
-- Describe
-- Explain
-- Predict
+- Describe or count
+- Explain or interpret
+- Predict or forecast
 - *Control or change
 > She tests whether a programme changes something for the better, so the goal is control or change. Describing would count how common the anxiety is. Explaining would look for its causes. Predicting would find out who is likely to have it.
 
@@ -270,17 +270,17 @@ If a questionnaire asks about self-harm, someone must read the answers the same 
 
 :::mcq
 Q: A psychologist compares memory in 20-, 40- and 60-year-olds tested in the same month. Differences between the groups could reflect age or:
-- Random assignment
+- Random assignment to groups
 - The Hawthorne effect
 - *Generation (cohort) effects
-- Reverse causation
+- Reverse causation by memory
 > People of 20, 40 and 60 also belong to different generations, so cohort effects are possible. Random assignment is impossible here, since nobody can be assigned an age. The Hawthorne effect would touch all three groups. Reverse causation would mean that memory causes age.
 
 Q: Which method can establish cause and effect?
-- A case study
+- A detailed case study of one person
 - *An experiment with random assignment
-- A survey
-- Naturalistic observation
+- A survey with a very large sample
+- Naturalistic observation over years
 > Only in an experiment with random assignment does the researcher change the cause while chance makes the groups equal. A case study describes one person. A survey and naturalistic observation show what happens, not why.
 
 Q: A school in Nashik starts a reading hour, and a neighbouring school does not. After a year the first school reads better. What is the main weakness of this as proof?
@@ -428,10 +428,10 @@ And was 1879 really the first? William James had a small room for demonstrations
 
 :::mcq
 Q: Pressing on your closed eye produces a sensation of light. This illustrates:
-- Weber's law
-- The Bell-Magendie law
+- Weber's law of the just noticeable difference
+- The Bell-Magendie law of nerve roots
 - *Müller's doctrine of specific nerve energies
-- Associationism
+- Associationism and the linking of ideas
 > Pressure on the eye gives light, because each sensory nerve answers in its own way: Müller's doctrine. Weber's law is about noticing differences. The Bell-Magendie law is about where nerves enter and leave the spinal cord. Associationism is about linking ideas.
 
 Q: Which pair is correctly matched?
@@ -593,16 +593,16 @@ Score 80% or more to open the Beginner level.
 
 :::mcq
 Q: The modern definition of psychology is the scientific study of:
-- The soul
+- The soul and its immortality
 - Conscious experience only
 - *Behaviour and mental processes
 - Observable behaviour only
 > The modern definition includes behaviour and mental processes. The soul was the subject in ancient times. Conscious experience only was the view of the late 1800s. Observable behaviour only was Watson's view.
 
 Q: "The science of mental life" is the definition given by:
-- Watson
-- Skinner
-- Wundt
+- John B. Watson
+- B. F. Skinner
+- Wilhelm Wundt
 - *William James
 > The phrase comes from William James's textbook of 1890. Watson and Skinner spoke of behaviour. Wundt spoke of immediate experience.
 
@@ -622,9 +622,9 @@ Q: Explaining a child's aggression through hostile attribution bias is which per
 
 Q: Students who sleep more tend to get better marks. The best conclusion is:
 - *The two are related, but the cause is unknown without an experiment
-- Sleep causes better marks
-- Good marks cause better sleep
-- There is no relationship
+- Sleep causes better marks, so students should be told to sleep longer
+- Good marks cause better sleep, because successful students worry less
+- There is no relationship, because no experiment has been done yet
 > Two things that go together may be linked in several ways, so the cause stays unknown without an experiment. That sleep causes good marks, or good marks cause sleep, are only two of the possibilities. A relationship does exist.
 
 Q: In an experiment, the variable the researcher manipulates is the:
@@ -643,8 +643,8 @@ Q: Workers who improve their output simply because they know they are being stud
 
 Q: The idea that the mind is a blank slate at birth comes from:
 - Plato
-- Descartes
-- Kant
+- René Descartes
+- Immanuel Kant
 - *John Locke
 > The blank slate, tabula rasa, is Locke's picture. Plato believed in knowledge from birth. Descartes also believed in some inborn ideas. Kant thought that the mind brings its own forms.
 
@@ -973,9 +973,9 @@ Q: The Gestalt law that we tend to perceive the simplest, most stable form is th
 
 Q: Chomsky's 1959 review argued that language cannot be explained by reinforcement because:
 - *Children produce and understand sentences they have never heard
-- Children never imitate adults
-- Language is learned only after age ten
-- Animals can learn grammar
+- Children never imitate adults, whatever reward they are offered
+- Language is learned only after age ten, when reasoning is ready
+- Animals can learn grammar just as well as children, without reward
 > Children produce and understand sentences that they have never heard, so reward cannot be the whole story. Children do imitate adults, but this does not explain new sentences. Language is learned long before the age of ten. Animal grammar was not his argument.
 
 Q: Leela stares at a puzzle for ten minutes, moves nothing, then says "Oh!" and solves it in one go. Which idea fits best?
@@ -1111,10 +1111,10 @@ Q: In Vedanta, the part of the inner instrument that decides and discerns is:
 > Buddhi decides and discerns. Manas receives and wavers. Chitta stores impressions. Ahamkara says "I" and "mine".
 
 Q: Turiya refers to:
-- Deep dreamless sleep
-- The dream state
+- Deep dreamless sleep in which all awareness and all desire are at rest
+- The dream state, in which the mind makes a world of its own
 - *Pure consciousness that underlies waking, dreaming and deep sleep
-- The physical body
+- The physical body, seen as the outer cover of the true self
 > Turiya is the fourth, the consciousness said to lie beneath waking, dreaming and deep sleep. Dreamless sleep is sushupti. The dream state is svapna. The physical body is not a state of consciousness.
 
 Q: The concept of anasakti, studied by Pande and Naidu, is drawn from:
@@ -1687,10 +1687,10 @@ Q: The book that named cognitive psychology in 1967 was written by:
 > Ulric Neisser's book of 1967 gave the field its name. Miller wrote about the limits of memory. Chomsky wrote about language. Simon built problem-solving programs.
 
 Q: In Advaita Vedanta, the sense that the self is separate from Brahman is due to:
-- Karma yoga
+- Karma yoga (action)
 - *Avidya (ignorance)
-- Sattva
-- Pratyahara
+- Sattva (clarity)
+- Pratyahara (withdrawal)
 > For Advaita, not knowing, avidya, makes the self seem separate. Karma yoga is a path. Sattva is a guna. Pratyahara is a limb of yoga.
 
 Q: The part of the antahkarana that stores impressions and memories is:
@@ -1724,14 +1724,14 @@ Q: Clinging to life and fear of death is the klesha called:
 Q: In Buddhism, loving-kindness, compassion, sympathetic joy and equanimity together are the:
 - *Four brahmaviharas
 - Five skandhas
-- Three poisons
-- Eight limbs
+- Three mental poisons
+- Eight limbs of yoga
 > These four attitudes are the brahmaviharas. The skandhas are the five parts of a person. The poisons are greed, hatred and delusion. The eight limbs belong to yoga.
 
 Q: The Sufi stage of the self at peace is:
 - Nafs al-ammara
 - Nafs al-lawwama
-- Qalb
+- Qalb (the heart)
 - *Nafs al-mutma'inna
 > The self at peace is the nafs al-mutma'inna. Al-ammara commands and pushes. Al-lawwama reproaches itself. The qalb is the heart, not a stage of the nafs.
 

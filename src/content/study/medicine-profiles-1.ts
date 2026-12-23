@@ -536,7 +536,7 @@ Q: A patient asks whether sertraline is addictive. The most accurate answer is:
 - *No, it does not cause craving or escalating use, but it should be reduced gradually rather than stopped suddenly
 - Only at high doses, so a person on a low dose can stop suddenly on any day without symptoms of any kind
 - Only in women, because hormones change how the brain adapts, so men can take it freely for as long as they like
-> "Yes, like sleeping pills, it leads to craving and rising doses, so it should be used for a few weeks only" confuses sertraline with benzodiazepines. The answer that begins "No, it does not cause craving" is right, and it adds the honest part: reduce it slowly. "Only at high doses, so a person on a low dose can stop suddenly on any day without symptoms of any kind" is untrue, as no dose causes craving. "Only in women, because hormones change how the brain adapts, so men can take it freely for as long as they like" has no basis at all.
+> "Yes, like sleeping pills, it leads to craving and rising doses, so it should be used for a few weeks only" confuses sertraline with benzodiazepines. The answer that begins "No, it does not cause craving" is right, and it adds the honest part: reduce it slowly. "Only at high doses, so a person on a low dose can stop suddenly on any day without symptoms of any kind" is untrue: no dose causes craving, and stopping even a low dose suddenly can bring dizziness and nausea. "Only in women, because hormones change how the brain adapts, so men can take it freely for as long as they like" has no basis at all.
 
 Q: The best way to reduce relapse after recovery from depression is to:
 - Stop the antidepressant as soon as mood improves, so that the brain can learn to manage alone

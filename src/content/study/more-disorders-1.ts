@@ -114,11 +114,11 @@ Q: A woman of normal weight binges in secret and vomits afterwards several times
 > **Bulimia nervosa** fits: binges, then vomiting, at a normal weight. **Anorexia nervosa** needs a very low weight, and hers is normal. **ARFID** has no binges and no worry about weight. **Binge-eating disorder** has binges, but no regular vomiting afterwards.
 
 Q: Which statement is true?
-- Eating disorders only affect girls
-- You can always tell from a person's weight
+- Eating disorders only affect girls who come from rich homes in large cities
+- You can always tell from a person's weight whether they have one or not
 - *Eating disorders occur in all genders, sizes and countries, including India
-- They are a phase that passes without help
-> **Eating disorders occur in all genders, sizes and countries, including India**: this is true. **Eating disorders only affect girls** is false: boys and men have them too, and are missed more often. **You can always tell from a person's weight** is false, because most people with bulimia have a normal weight. **They are a phase that passes without help** is false: untreated, they can last for years.
+- They are a phase that passes without help once the school years are over
+> **Eating disorders occur in all genders, sizes and countries, including India**: this is true. **Eating disorders only affect girls who come from rich homes in large cities** is false: boys and men have them too, and are missed more often. **You can always tell from a person's weight whether they have one or not** is false, because most people with bulimia have a normal weight. **They are a phase that passes without help once the school years are over** is false: untreated, they can last for years.
 
 Q: Farah, 20, says she has "gas" and cannot eat. Her weight has fallen fast, and today she fainted in class. What comes first?
 - Advise antacids and a follow-up visit next month
@@ -247,18 +247,18 @@ In a [[polysomnography = a night in a sleep laboratory with brain waves, breathi
 
 :::mcq
 Q: A 17-year-old cannot fall asleep before 2 a.m. and cannot wake for school, but sleeps well from 2 a.m. to 10 a.m. on holidays. The most likely problem is:
-- Insomnia from depression
+- Insomnia from depression, on school days only
 - *A delayed body clock (delayed sleep phase)
-- Narcolepsy
-- Sleep apnoea
-> **A delayed body clock (delayed sleep phase)** fits: he sleeps long and well, only at a later time. **Insomnia from depression** would spoil his sleep on holidays too. **Narcolepsy** brings sudden sleep attacks in the day, even after a full night. **Sleep apnoea** gives snoring and sleep that does not refresh, at any hour.
+- Narcolepsy that begins in the teenage years
+- Sleep apnoea with a mild lack of oxygen
+> **A delayed body clock (delayed sleep phase)** fits: he sleeps long and well, only at a later time. **Insomnia from depression, on school days only** does not fit: it would spoil his sleep on holidays too. **Narcolepsy that begins in the teenage years** brings sudden sleep attacks in the day, even after a full night. **Sleep apnoea with a mild lack of oxygen** gives snoring and sleep that does not refresh, at any hour.
 
 Q: Alcohol at bedtime:
-- Improves sleep quality
+- Improves sleep quality if it is a small and regular amount
 - *Helps falling asleep but fragments sleep later in the night
-- Has no effect on sleep
-- Treats insomnia
-> **Helps falling asleep but fragments sleep later in the night** is what alcohol does. **Improves sleep quality** is wrong: sleep becomes lighter and more broken. **Has no effect on sleep** is wrong, as anyone who has woken at 3 a.m. after drinking knows. **Treats insomnia** is wrong: used nightly, it makes insomnia worse and can lead to dependence.
+- Has no effect on sleep once the body has become used to it
+- Treats insomnia as well as a sleeping tablet in most people
+> **Helps falling asleep but fragments sleep later in the night** is what alcohol does. **Improves sleep quality if it is a small and regular amount** is wrong: sleep becomes lighter and more broken. **Has no effect on sleep once the body has become used to it** is wrong, as anyone who has woken at 3 a.m. after drinking knows. **Treats insomnia as well as a sleeping tablet in most people** is wrong: used nightly, it makes insomnia worse and can lead to dependence.
 
 Q: Imran, 24, drinks strong tea at 9 p.m. and lies awake. What has the tea done?
 - It has reset his body clock to a later time zone
@@ -371,11 +371,11 @@ In clinics for the nerves, about a third of new patients have symptoms that are 
 
 :::mcq
 Q: A young woman has seizures with her eyes tightly closed, side-to-side head movements and full recall afterwards. Her EEG during an attack is normal. The most likely diagnosis is:
-- Epilepsy
+- Epilepsy of the frontal lobe
 - *Functional (dissociative) seizures
-- Malingering
-- Syncope
-> **Functional (dissociative) seizures** fit all the signs, and the normal EEG **during** an attack settles it. **Epilepsy** usually has open eyes and little memory of the attack, and the EEG changes during a big fit. **Malingering** needs a reward and a decision to pretend, and nothing here points to that. **Syncope**, a faint, is short and limp, with a drop in blood pressure.
+- Malingering to get sick leave
+- Syncope from standing too long
+> **Functional (dissociative) seizures** fit all the signs, and the normal EEG **during** an attack settles it. **Epilepsy of the frontal lobe** usually has open eyes and little memory of the attack, and the EEG changes during a big fit. **Malingering to get sick leave** needs a reward and a decision to pretend, and nothing here points to that. **Syncope from standing too long**, a faint, is short and limp, with a drop in blood pressure.
 
 Q: A man fakes back pain to obtain compensation after an accident. This is:
 - Factitious disorder
@@ -472,18 +472,18 @@ If anyone under 18 tells you about sexual abuse, the law says it must be reporte
 
 :::mcq
 Q: A woman feels as if she is watching herself from outside her body and knows it is not really happening. This is:
-- Psychosis
+- An early psychosis
 - *Depersonalisation
 - Derealisation
-- Possession
-> **Depersonalisation** is right: she feels outside **herself**. **Psychosis** is wrong, because she knows that it is not really happening. **Derealisation** is the feeling that the **world** is unreal. **Possession** means that another being seems to take over, and she does not say that.
+- Possession state
+> **Depersonalisation** is right: she feels outside **herself**. **An early psychosis** is wrong, because she knows that it is not really happening. **Derealisation** is the feeling that the **world** is unreal. **Possession state** means that another being seems to take over, and she does not say that.
 
 Q: Why should you ask about sexual function when prescribing an SSRI?
-- It is not relevant
+- It is not relevant to the treatment of depression, but the law asks for it to be recorded in the notes
 - *Sexual side effects are common, rarely volunteered, and a leading reason for stopping treatment
-- SSRIs improve sexual function
-- Only women are affected
-> **Sexual side effects are common, rarely volunteered, and a leading reason for stopping treatment**, so you ask. **It is not relevant** is wrong: many people stop their tablets for this reason. **SSRIs improve sexual function** is wrong; they often lower desire and delay orgasm. **Only women are affected** is wrong: men have them just as much.
+- SSRIs improve sexual function in most people, so the answer shows whether the tablets are being taken
+- Only women are affected, and they are less likely than men to stop their tablets because of it
+> **Sexual side effects are common, rarely volunteered, and a leading reason for stopping treatment**, so you ask. **It is not relevant to the treatment of depression, but the law asks for it to be recorded in the notes** is wrong: many people stop their tablets for this reason. **SSRIs improve sexual function in most people, so the answer shows whether the tablets are being taken** is wrong; they often lower desire and delay orgasm. **Only women are affected, and they are less likely than men to stop their tablets because of it** is wrong: men have them just as much.
 
 Q: Selvi enters a trance every year at her village festival, as others there do, and is well afterwards. How do you see this?
 - It is a dissociative disorder, because she loses control of herself
@@ -508,8 +508,8 @@ Q: Binges without regular compensatory behaviour describe:
 - Bulimia nervosa
 - *Binge-eating disorder
 - Anorexia nervosa
-- ARFID
-> **Binge-eating disorder** is right: binges and distress, without those attempts. **Bulimia nervosa** has binges **and** regular attempts to undo them. **Anorexia nervosa** is about very low weight. **ARFID** has no binges.
+- ARFID in a young adult
+> **Binge-eating disorder** is right: binges and distress, without those attempts. **Bulimia nervosa** has binges **and** regular attempts to undo them. **Anorexia nervosa** is about very low weight. **ARFID in a young adult** has no binges.
 
 Q: A child eats very few foods because of textures, with no concern about weight. This suggests:
 - Anorexia nervosa
@@ -547,11 +547,11 @@ Q: Loud snoring, pauses in breathing and daytime sleepiness suggest:
 > **Sleep apnoea** fits all three signs. **Narcolepsy** gives sleep attacks, without the pauses in breathing. **Insomnia** is trouble sleeping, not loud snoring. **Restless legs** is an urge to move in the evening.
 
 Q: Functional symptoms are best described as:
-- Imaginary
-- Always faked
+- Imaginary symptoms in a person under stress
+- Always faked, to get care or to avoid work
 - *Real symptoms from altered nervous system function
-- Always caused by structural damage
-> **Real symptoms from altered nervous system function** is right: software, not hardware. **Imaginary** is wrong: the person truly has them. **Always faked** is wrong, and it hurts patients. **Always caused by structural damage** is wrong, because the structure is intact.
+- Always caused by structural damage in the brain
+> **Real symptoms from altered nervous system function** is right: software, not hardware. **Imaginary symptoms in a person under stress** is wrong: the person truly has them. **Always faked, to get care or to avoid work** is wrong, and it hurts patients. **Always caused by structural damage in the brain** is wrong, because the structure is intact.
 
 Q: Faking illness for compensation is:
 - Factitious disorder
@@ -568,11 +568,11 @@ Q: Faking or inducing illness without an obvious external reward is:
 > **Factitious disorder** is right: the person wants to be cared for as a patient. **Malingering** has an outside reward. **Conversion disorder**, the older name for functional neurological disorder, is not done on purpose. **Hypochondriasis** is fear of illness, not faking.
 
 Q: A common Indian idiom of distress expressed through the body is:
-- Hearing voices
+- Hearing voices of the dead that speak in the mother tongue
 - *'Kamzori' (weakness) and 'ghabrahat' (panicky feeling)
-- Grandiosity
-- Elation
-> **'Kamzori' (weakness) and 'ghabrahat' (panicky feeling)** are heard every day in Indian clinics. **Hearing voices** is a symptom of psychosis, not a common way to speak of stress. **Grandiosity** and **elation** belong to mania.
+- Grandiosity, with talk of great powers from a family god
+- Elation, with singing and dancing for several days and nights
+> **'Kamzori' (weakness) and 'ghabrahat' (panicky feeling)** are heard every day in Indian clinics. **Hearing voices of the dead that speak in the mother tongue** is a symptom of psychosis, not a common way to speak of stress. **Grandiosity, with talk of great powers from a family god** and **elation, with singing and dancing for several days and nights** belong to mania.
 
 Q: Feeling that the world is unreal, like a dream, is:
 - Depersonalisation
@@ -582,24 +582,24 @@ Q: Feeling that the world is unreal, like a dream, is:
 > **Derealisation** is right: the **world** seems unreal. **Depersonalisation** is feeling detached from **oneself**. **Delusion** is a fixed false belief, and here the person knows it is only a feeling. **Hallucination** is seeing or hearing something that is not there.
 
 Q: Which statement is true?
-- Transgender identity is a mental illness
+- Transgender identity is a mental illness that needs treatment before any legal change of name
 - *Gender dysphoria refers to distress about incongruence between gender identity and assigned sex
-- Conversion therapy is recommended
-- Gender identity always matches assigned sex
-> **Gender dysphoria refers to distress about incongruence between gender identity and assigned sex** is right. **Transgender identity is a mental illness** is false. **Conversion therapy is recommended** is false: it does harm, and in India it is professional misconduct. **Gender identity always matches assigned sex** is false.
+- Conversion therapy is recommended when a person is young and the family asks for it in writing
+- Gender identity always matches assigned sex once a person has reached the age of eighteen
+> **Gender dysphoria refers to distress about incongruence between gender identity and assigned sex** is right. **Transgender identity is a mental illness that needs treatment before any legal change of name** is false. **Conversion therapy is recommended when a person is young and the family asks for it in writing** is false: it does harm, and in India it is professional misconduct. **Gender identity always matches assigned sex once a person has reached the age of eighteen** is false.
 
 Q: Kleptomania involves:
-- Stealing for money
+- Stealing for money, alone or with others, after careful planning
 - *Stealing items not needed, with tension before and relief after
-- Setting fires
-- Explosive anger
-> **Stealing items not needed, with tension before and relief after** is right. **Stealing for money** is ordinary theft. **Setting fires** is pyromania. **Explosive anger** is intermittent explosive disorder.
+- Setting fires on purpose, with interest in flames and fire engines
+- Explosive anger out of proportion to a small cause, then regret
+> **Stealing items not needed, with tension before and relief after** is right. **Stealing for money, alone or with others, after careful planning** is ordinary theft. **Setting fires on purpose, with interest in flames and fire engines** is pyromania. **Explosive anger out of proportion to a small cause, then regret** is intermittent explosive disorder.
 
 Q: A man stops his antidepressant because of embarrassing sexual side effects. The best approach is to:
-- Ignore it
+- Ignore it, since talking about it may make other patients stop too
 - *Ask directly and offer solutions such as dose change or switching
-- Tell him to tolerate it
-- Stop all treatment
-> **Ask directly and offer solutions such as dose change or switching** keeps him well, and the doctor decides on the change. **Ignore it** loses the patient. **Tell him to tolerate it** usually ends with tablets in the dustbin. **Stop all treatment** risks a relapse.
+- Tell him to tolerate it, since his mood matters more than this does
+- Stop all treatment until his sexual function is back to normal
+> **Ask directly and offer solutions such as dose change or switching** keeps him well, and the doctor decides on the change. **Ignore it, since talking about it may make other patients stop too** loses the patient. **Tell him to tolerate it, since his mood matters more than this does** usually ends with tablets in the dustbin. **Stop all treatment until his sexual function is back to normal** risks a relapse.
 :::
 `;

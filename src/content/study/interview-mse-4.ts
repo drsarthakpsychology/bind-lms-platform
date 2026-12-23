@@ -282,11 +282,11 @@ Q: Asked how long she has had fever, a woman describes her sister's wedding, the
 > She takes every side road but arrives at "four days ago", so this is circumstantiality. In tangentiality the answer never comes. In flight of ideas she would race along on chance links. In loosening of associations you could not follow how one part led to the next.
 
 Q: The essential feature distinguishing an obsession from a delusion is that the obsession is:
-- Held with less conviction by the person
+- Based on something that really happened
 - *Recognised as one's own and resisted
 - Culturally sanctioned and shared
 - Always about contamination by dirt
-> The person knows an obsession to be their own thought and fights it. "Held with less conviction" describes an overvalued idea better. "Culturally sanctioned" describes a shared belief. Contamination is only one theme among many, so it is not always about that.
+> The person knows an obsession to be their own thought and fights it. An obsession need not be based on anything that happened. "Culturally sanctioned" describes a shared belief. Contamination is only one theme among many, so it is not always about that.
 
 Q: The examiner raises a patient's arm and it stays there for twenty minutes despite discomfort. The maintained posture is:
 - Waxy flexibility

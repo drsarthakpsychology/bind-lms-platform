@@ -101,18 +101,18 @@ On the other side, a duty without exceptions protects children whose abusers are
 
 :::mcq
 Q: Under POCSO, a psychologist who learns in therapy that a 15-year-old is being sexually abused should:
-- Keep it confidential as requested
+- Keep it confidential, as the child has asked her to do
 - *Report it to the police or Special Juvenile Police Unit
-- Wait for the parents to decide
-- Investigate by questioning the alleged abuser
-> She reports to the police or the Special Juvenile Police Unit, because section 19 makes it a duty. A request for secrecy does not remove it. Waiting for the parents loses time, and a parent may be involved. Questioning the accused endangers the child and the evidence.
+- Wait for the parents to decide whether to report it or not
+- Investigate first by questioning the alleged abuser
+> She reports to the police or the Special Juvenile Police Unit, because section 19 makes it a duty. To keep it confidential because the child has asked does not remove that duty. Waiting for the parents to decide loses time, and a parent may be involved. To investigate by questioning the alleged abuser endangers the child and the evidence.
 
 Q: When a child discloses abuse, the clinician should avoid:
-- Listening calmly
+- Listening calmly to what the child wants to say
 - Reassuring that it is not the child's fault
 - *Asking detailed leading questions about what happened
-- Recording the disclosure verbatim
-> Detailed leading questions can put words into the child's mouth and spoil the evidence. Listening calmly, saying it is not the child's fault, and writing down the exact words are all part of doing it well.
+- Recording the disclosure in the child's own words
+> Detailed leading questions can put words into the child's mouth and spoil the evidence. Listening calmly to what the child wants to say is part of doing it well. So is reassuring that it is not the child's fault. So is recording the child's own words.
 
 Q: A boy of 9 tells his class teacher that the bus attendant "touches him down there". The principal says, "The attendant has worked here for 20 years. We will form a committee and report if it is true." What should the teacher do?
 - Wait for the committee, because the school has to be fair to its staff
@@ -354,11 +354,11 @@ Q: Expert opinion in Indian courts is now governed by:
 > BSA section 39 covers experts, and it replaced section 45 of the Evidence Act. BNS section 22 is about unsoundness of mind. BNSS section 367 is about an accused who cannot defend himself. MHCA section 23 is about confidentiality.
 
 Q: Under the Bolam test, a practitioner is not negligent if:
-- The patient is happy
+- The patient is happy with the treatment and has said so before leaving the clinic
 - *They acted according to a practice accepted as proper by a responsible body of professionals
-- They charged a low fee
-- No harm occurred, whatever they did
-> The test compares him with a responsible body of professionals in his field. A happy patient or a low fee says nothing about the standard. "No harm, whatever they did" is wrong too: harm is a separate question from the standard.
+- They charged a low fee, or no fee at all, and told the patient about it before they began
+- No harm occurred, whatever they did and however far it was from what others would have done
+> The test compares him with a responsible body of professionals in his field. That a patient is happy with the treatment and has said so before leaving proves nothing about the standard. That they charged a low fee and told the patient before they began proves nothing about it either. "No harm occurred, whatever they did" and however far from what others would have done, is wrong too: harm is a separate question from the standard.
 
 Q: Ravi, who has schizophrenia, broke a shop window during a psychotic episode. Six months later he is well and explains the court case clearly to his lawyer. Which is most accurate?
 - He is unfit for trial, because he was psychotic on the day of the act
@@ -490,11 +490,11 @@ Q: The Tuskegee study led most directly to the:
 > The scandal of Tuskegee led to the Belmont Report. The Nuremberg Code came earlier, after the Nazi experiments. The MHCA 2017 and the RPwD Act are Indian laws about care and disability.
 
 Q: Under MHCA section 99, research with a person with mental illness who cannot consent requires:
-- Only the researcher's judgement
+- Only the researcher's judgement that the study is safe, written down and signed by a second researcher before it begins
 - *Permission of the State Mental Health Authority and consent of the nominated representative, under strict conditions
-- Police permission
-- Nothing if it is low-cost
-> Two permissions are needed, from the State Mental Health Authority and from the nominated representative, and strict conditions besides. The researcher's own judgement is never enough. The police have no part in it. A low price does not make a study ethical.
+- Police permission for each person who takes part, together with a letter from the head of the hospital or institute
+- Nothing if it is low-cost, uses no medicine, and the results will be shared with other hospitals in the same state
+> Two permissions are needed, from the State Mental Health Authority and from the nominated representative, and strict conditions besides. The researcher's own judgement that it is safe, even signed by a second researcher, is never enough. Police permission has no part in it, nor has a letter from the head of the hospital. Low cost, with no medicine used, does not make a study ethical.
 
 Q: A professor invites her own MA students to join her study. "It is voluntary," she says, "and I will remember who helped me." Which problem is most serious?
 - The sample is small, so the result may not be true of all students
@@ -602,18 +602,18 @@ When all three agree, act. When they do not, you have found the real centre of t
 
 :::mcq
 Q: The first step in ethical decision-making is to:
-- Act quickly
+- Act quickly, before the problem has time to grow
 - *Identify the problem and whose interests are involved
-- Consult a lawyer only
-- Document the outcome
-> First be clear about the problem and about whose life it touches. Acting quickly may solve the wrong problem. A lawyer can help later, but not alone. Writing down the outcome comes at the end.
+- Consult a lawyer only, and do what the law allows
+- Document the outcome that is expected
+> First be clear about the problem and about whose life it touches. To act quickly, before the problem can grow, may solve the wrong problem. To consult a lawyer can help later, but the law is not the only guide. To document the outcome, expected or not, comes at the end.
 
 Q: Using an AI tool to transcribe therapy sessions requires above all:
-- Nothing, if the tool is popular
+- Nothing more, if the tool is popular and other clinicians in the same city already use it
 - *Informed consent and secure, lawful data handling, with the clinician responsible for the notes
-- Only the clinic owner's approval
-- Deleting the notes after a day
-> Informed consent, lawful and safe handling of the data, and your own responsibility for the note come first. That a tool is popular proves nothing. The owner's approval does not replace the client's. Deleting notes after a day would break the duty to keep records.
+- Only the clinic owner's approval, with the company responsible for the notes and their safety
+- Deleting the notes after a day, so that nothing can ever be read by others
+> Informed consent, lawful and safe handling of the data, and your own responsibility for the note come first. That a tool is popular and other clinicians use it proves nothing. The clinic owner's approval does not replace the client's, and the company is not responsible for your notes. Deleting the notes after a day, so that nothing can be read, would break the duty to keep records.
 
 Q: Therapist Joya learns that her new client is the wife of her brother's business partner. There are 14 other therapists in the city. What is the best first step?
 - Say nothing, since the link is distant and the client seems at ease
@@ -879,46 +879,46 @@ Q: Which is NOT an element of capacity under MHCA section 4?
 > Agreeing with the doctor is not part of capacity, since a person who can decide may say no. Understanding, appreciating and communicating are the three abilities in section 4.
 
 Q: Capacity should be assessed:
-- Once for life
+- Once for life, when treatment first begins
 - *For each decision, at the time it must be made
-- Only by a court
-- By IQ testing
-> It belongs to one decision, at the time it must be made. It is not settled once for life. A court is not needed for treatment decisions. IQ testing does not answer the question.
+- Only by a court, after hearing the family
+- By IQ testing, with a cut-off score of 70
+> It belongs to one decision, at the time it must be made. It is not settled once for life when treatment begins. A court is not needed for treatment decisions, even when the family differs. IQ testing with a cut-off score does not answer the question.
 
 Q: Information that a patient plans to kill an identified person can be shared under:
-- MHCA section 21
+- MHCA section 21, on equality and on insurers' duties
 - *MHCA section 23 exceptions, to protect another person from harm
-- RPwD section 32
-- BNS section 22
-> Section 23 allows what is necessary to protect another person. Section 21 is about equality and insurance. RPwD section 32 reserves places in higher education. BNS section 22 is about unsoundness of mind.
+- RPwD section 32, on seats for students with a disability
+- BNS section 22, on acts done with an unsound mind
+> Section 23 allows what is necessary to protect another person. MHCA section 21 is about equality and the duties of insurers. RPwD section 32 reserves seats for students in higher education. BNS section 22 is about acts of a person with an unsound mind.
 
 Q: A dual relationship is best avoided because it:
-- Is always illegal
+- Is always illegal, in every kind of practice
 - *Creates conflicts of interest and risks exploitation
-- Reduces fees
-- Improves therapy
-> A second role brings conflicts of interest, and the patient can be used. It is not always illegal. Its effect on fees is not the point. It does not improve therapy.
+- Reduces fees, since friends expect to pay less
+- Improves therapy too fast for the client to follow
+> A second role brings conflicts of interest, and the patient can be used. It is not always illegal in every practice. That friends expect lower fees is not the point. It does not improve therapy, fast or slowly.
 
 Q: Under section 3, which can be a basis for diagnosing mental illness?
-- Refusing an arranged marriage
-- Changing religion
-- Political protest
+- Refusing an arranged marriage more than once
+- Changing religion against the family's wish
+- Taking part in a political protest or strike
 - *Accepted medical standards such as ICD criteria
-> Only accepted medical standards, such as the ICD, may decide it. Refusing a marriage, changing religion and political protest are exactly what section 3 forbids as reasons.
+> Only accepted medical standards, such as the ICD, may decide it. Refusing an arranged marriage is exactly what section 3 forbids as a reason. Changing religion against the family's wish is another, and so is taking part in a political protest.
 
 Q: An adult with capacity writes an advance directive. It takes effect:
-- Immediately
+- Immediately, from the day on which it is signed
 - *When they later lack capacity for the relevant decision
-- Only in emergencies
-- When the family agrees
-> It starts to work when he later cannot make that decision. It has no effect on the day he signs. It does not cover emergencies under section 94. The family's agreement is not needed.
+- Only in emergencies, when care cannot wait
+- When the family agrees that it is now needed
+> It starts to work when he later cannot make that decision. It does not take effect immediately, on the day it is signed. It does not work in emergencies under section 94, when care cannot wait. It is not needed that the family agrees.
 
 Q: The nominated representative must:
-- Override the patient's wishes
+- Override the patient's wishes when the family thinks it is better
 - *Consider the patient's current and past wishes and support decisions
-- Be a lawyer
-- Always be the spouse
-> He considers her present and past wishes and supports her decisions. He may not override them. He need not be a lawyer, and he need not be the husband or wife.
+- Be a lawyer, or have a lawyer's written advice for each decision
+- Always be the spouse, or a parent if the patient is not married
+> He considers her present and past wishes and supports her decisions. He may not override the patient's wishes, whatever the family thinks. He need not be a lawyer or have written advice. He need not always be the spouse or a parent.
 
 Q: A woman in mania who lacks capacity and is at risk is admitted after two professionals agree. This is:
 - Independent admission
@@ -928,32 +928,32 @@ Q: A woman in mania who lacks capacity and is at risk is admitted after two prof
 > This is supported admission under section 89. It is not independent, because she cannot decide. Emergency treatment is short and needs no second examiner. No magistrate is involved.
 
 Q: Emergency treatment under the MHCA lasts at most:
-- 24 hours
+- 24 hours (or until the family can be reached)
 - *72 hours (or until assessed at an establishment)
-- 30 days
-- 90 days
-> The limit is 72 hours, or less if she is assessed at an establishment before that. 24 hours is the hold under section 88. 30 and 90 days belong to supported admission.
+- 30 days (as in supported admission)
+- 90 days (as in a longer admission)
+> The limit is 72 hours, or less if she is assessed at an establishment before that. 24 hours is the hold under section 88, not a wait until the family is reached. 30 days belongs to supported admission. 90 days belongs to a longer admission of that kind.
 
 Q: ECT for a minor under the MHCA requires:
-- Nothing special
+- Nothing special, since the same rules hold as for an adult who agrees to have it in a planned course
 - *The psychiatrist's judgement of necessity, the guardian's informed consent and the Board's prior permission
-- Only the child's consent
-- A court order
-> Three things are needed: the psychiatrist's judgement, the guardian's informed consent, and the Board's permission before it starts. "Nothing special" is wrong. The child's consent alone is not enough. The Act does not ask for a court order.
+- Only the child's consent, given twice on two different days and written down each time
+- A court order, asked for by the hospital and renewed after every third session of the course
+> Three things are needed: the psychiatrist's judgement, the guardian's informed consent, and the Board's permission before it starts. "Nothing special, since the same rules hold as for an adult who agrees to have it in a planned course" is wrong. Only the child's consent, even given twice on different days, is not enough. A court order, renewed after every session or not, is not asked for by the Act.
 
 Q: Physical restraint under section 97 must be:
-- Used to manage staff shortages
+- Used to manage staff shortages at night, as long as it is recorded and ends early in the morning
 - *A last resort to prevent imminent harm, recorded, supervised, and reported to the NR within 24 hours
-- Used as punishment for refusing medicine
-- Unrecorded
-> It is a last resort against harm that is about to happen, with a record, supervision and a report. A shortage of staff and punishment are both named as forbidden reasons. Leaving it out of the record breaks the Act.
+- Used as punishment for refusing medicine, but only once, and only after a clear warning to the patient
+- Unrecorded in the file, so that the patient does not feel ashamed when the notes are read later on
+> It is a last resort against harm that is about to happen, with a record, supervision and a report. Staff shortages at night are a forbidden reason, even if it is recorded. Punishment for refusing medicine is forbidden too, with a warning or without. To leave it unrecorded in the file breaks the Act.
 
 Q: Under the BNS, attempting suicide is:
-- Always punishable as under IPC 309
+- Always punishable as under IPC 309, with up to one year in prison; the court may choose to be lenient (section 309)
 - *Not a general offence; only attempting suicide to compel or restrain a public servant is punishable (section 226)
-- Punishable with a fine
-- Reportable under POCSO
-> The BNS has no general offence. Only an attempt meant to force or stop a public servant is punishable, under section 226. So "always punishable as under IPC 309" is out of date. A fine is not the general rule. POCSO is about sexual offences against children.
+- Punishable with a fine for a first attempt; a second attempt within one year can bring a short time in prison
+- Reportable under POCSO at any age; the hospital must inform the police before any treatment begins
+> The BNS has no general offence. Only an attempt meant to force or stop a public servant is punishable, under section 226. So "always punishable as under IPC 309" is out of date. A fine for a first attempt is not in the law, and a second attempt does not bring prison. It is not reportable under POCSO, which is about sexual offences against children, and treatment never waits until police are informed.
 
 Q: A counsellor fails to report a known sexual assault on a 12-year-old. Under POCSO this is:
 - Acceptable if the family objects
@@ -963,18 +963,18 @@ Q: A counsellor fails to report a known sexual assault on a 12-year-old. Under P
 > Section 21 makes silence an offence. The family's objection does not excuse it. It is more than a professional matter. Confidentiality never requires it, because the law has made an exception.
 
 Q: Under the JJ Act, a preliminary assessment of a 17-year-old accused of a heinous offence assesses:
-- Guilt
+- Guilt, by looking at the evidence and at what the witnesses have said in their statements
 - *Mental and physical capacity to commit the offence and understanding of its consequences
-- IQ only
-- Family income
-> Section 15 asks about mental and physical capacity and whether he understood the consequences. It never decides guilt. An IQ alone does not answer it, and the family's income is not part of it.
+- IQ only, with a score below 70 meaning that he must be treated in law as a small child
+- Family income and schooling, to decide whether the parents can pay for a lawyer
+> Section 15 asks about mental and physical capacity and whether he understood the consequences. It never decides guilt by looking at the evidence or at statements of witnesses. An IQ score alone, below 70 or not, does not answer it. The family's income and schooling, or whether they can pay for a lawyer, are not part of it.
 
 Q: Benchmark disability under the RPwD Act means:
-- Any disability
+- Any disability that a doctor has seen
 - *A certified disability of at least 40 per cent
-- Only physical disability
-- Disability above 80 per cent
-> It means at least 40 per cent, certified. "Any disability" is too wide. Mental disabilities count as well as physical ones. The line is not at 80 per cent.
+- Only physical disability, at any per cent
+- A certified disability above 80 per cent
+> It means at least 40 per cent, certified. "Any disability that a doctor has seen" is too wide. It is not only physical disability: mental disabilities count too. The line is not at 80 per cent.
 
 Q: Mental illness disability certification in India commonly uses:
 - ISAA
@@ -984,18 +984,18 @@ Q: Mental illness disability certification in India commonly uses:
 > IDEAS is made for disability from mental illness. ISAA is for autism. MISIC is an intelligence test for children. VSMS measures adaptive skills.
 
 Q: The legal test for unsoundness of mind in BNS section 22 focuses on:
-- The diagnosis alone
+- The diagnosis alone, as long as it was made by a psychiatrist before the act and not after it
 - *Incapacity, at the time of the act, to know its nature or that it was wrong or contrary to law
-- The person's IQ
-- The severity of symptoms at trial
-> It asks what he was able to know at the time of the act. The diagnosis alone does not answer it. Neither does his IQ. How ill he is at the trial is the question of fitness.
+- The person's IQ, with a score below 70 taken as proof that he could not know what he did
+- The severity of symptoms at trial, as seen by the judge and by the doctor of the prison
+> It asks what he was able to know at the time of the act. The diagnosis alone, even if made before the act, does not answer it. A low IQ score is no proof of it either. The severity of symptoms at the trial is the question of fitness.
 
 Q: A person found unfit to stand trial under the BNSS:
-- Is acquitted
+- Is acquitted, because an ill person can never be found guilty
 - *Has the trial postponed while they receive treatment, and it resumes when fit
-- Is sent to prison
-- Is fined
-> The trial waits while he is treated, and goes on when he is fit. He has not been acquitted, because nothing has been decided yet. Being unfit is not punished with prison or a fine.
+- Is sent to prison for the usual time, and may receive treatment there
+- Is fined instead of being sent to prison, and the family has to pay for care
+> The trial waits while he is treated, and goes on when he is fit. He is not acquitted, and an ill person can be found guilty later, because nothing has been decided yet. He is not sent to prison for the usual time. He is not fined instead either.
 
 Q: Under the NDPS Act, a user caught with a small quantity who volunteers for treatment may get immunity under:
 - Section 27
@@ -1005,11 +1005,11 @@ Q: Under the NDPS Act, a user caught with a small quantity who volunteers for tr
 > Section 64A protects someone who asks for treatment and completes it. Section 27 is the punishment for using drugs. Section 71 is about setting up treatment centres. Section 20 is about offences with cannabis.
 
 Q: Jacob Mathew v. State of Punjab (2005) is about:
-- Living wills
+- Living wills and the right to refuse care
 - *The threshold for criminal medical negligence
-- Privacy
-- Homosexuality
-> The case set the bar for criminal negligence: it must be gross. Living wills belong to Common Cause, privacy to Puttaswamy, and same-sex relations to Navtej Singh Johar.
+- Privacy as a fundamental right of citizens
+- Same-sex relations between adults in private
+> The case set the bar for criminal negligence: it must be gross. Living wills and the right to refuse care belong to Common Cause. Privacy as a fundamental right belongs to Puttaswamy. Same-sex relations between adults belong to Navtej Singh Johar.
 
 Q: The Belmont principle that requires fair selection of research participants is:
 - Respect for persons
@@ -1019,25 +1019,25 @@ Q: The Belmont principle that requires fair selection of research participants i
 > Justice asks who carries the burden and who gets the benefit. Respect for persons is about consent. Beneficence is about good and harm. Fidelity is not one of the Belmont three.
 
 Q: Deception in psychological research is acceptable only if:
-- The researcher wants it
+- The researcher wants natural answers, has used the same method before, and tells the ethics committee about it once the study is over
 - *It is essential, no harmless alternative exists, it would not affect willingness to take part, and participants are debriefed
-- Participants are students
-- It saves money
-> All four conditions must hold, and the last is a debriefing. That the researcher wants it, that participants are students, or that it saves money are never reasons.
+- Participants are students of the same department, get course marks for it, and know that many studies hide something from them
+- It saves money and time, the questions are not about health, and participants can read the results in a journal later on
+> All four conditions must hold, and the last is a debriefing. That the researcher wants natural answers and has used the method before is not a reason. That participants are students who get course marks and know that studies hide something is not one. That it saves money and time, or that the results can be read in a journal, is not one either.
 
 Q: Which body's guidelines govern research with human participants in India?
-- RCI
+- RCI (Rehabilitation Council of India)
 - *ICMR (National Ethical Guidelines 2017)
-- NCERT
-- IRDAI
+- NCERT (national council for schools)
+- IRDAI (insurance regulator of India)
 > The ICMR's guidelines of 2017 are India's main guide. The RCI registers rehabilitation professionals. NCERT works on school education. IRDAI regulates insurance.
 
 Q: Under the RCI Act, a person practising as a clinical psychologist without registration:
-- Is acting legally
+- Is acting legally if a doctor agrees
 - *Commits an offence under section 13
-- Needs only a state licence
-- Is covered by the MHCA
-> Section 13 makes it an offence. So it is not legal, a state licence does not repair it, and it is the RCI Act and not the MHCA that says so.
+- Needs only a state licence to go on
+- Is covered by the MHCA for one year
+> Section 13 makes it an offence. So it is not acting legally, even if a doctor agrees. A state licence alone does not repair it. The MHCA does not cover it for any time.
 
 Q: The APA Ethics Code has how many general principles and how many standards?
 - 4 and 8
@@ -1047,25 +1047,25 @@ Q: The APA Ethics Code has how many general principles and how many standards?
 > Five general principles and ten standards. The other pairs of numbers do not belong to this code.
 
 Q: The District Mental Health Programme was modelled on a pilot in:
-- Goa
+- Panaji in Goa
 - *Bellary, Karnataka
-- Chandigarh
-- Ranchi
-> The pilot was in Bellary, in Karnataka. Goa is known for its studies with lay counsellors. Chandigarh and Ranchi have well-known institutes, but the model did not come from there.
+- Chandigarh city
+- Ranchi, Jharkhand
+> The pilot was in Bellary, in Karnataka. Panaji in Goa is not the place; Goa is known for its studies with lay counsellors. Chandigarh city has a well-known institute, but the model did not come from there. The same is true of Ranchi in Jharkhand.
 
 Q: Tele-MANAS is:
-- A private app
+- A private app that offers paid video therapy sessions
 - *A national tele-mental health service launched in 2022
-- A law
-- A research guideline
-> It is the government's free telephone service, started in October 2022. It is not a private app, not a law and not a guideline for research.
+- A law on online treatment that was passed in 2022
+- A research guideline for studies done by telephone
+> It is the government's free telephone service, started in October 2022. It is not a private app with paid sessions. It is not a law on online treatment. It is not a research guideline for telephone studies.
 
 Q: The best response to a valuable gift from a grateful client is usually to:
-- Accept secretly
+- Accept it secretly, so that the client is not hurt and nobody is worried
 - *Decline warmly, honour its meaning, document and discuss in supervision
-- Sell it
-- Report the client to the police
-> Thank the client warmly, decline, write it down and talk about it in supervision. Accepting it secretly is a warning sign. Selling it means you have kept it. A grateful client has done nothing for the police to hear about.
+- Sell it, give the money to the clinic, and tell the client about it later
+- Report the client to the police, since a valuable gift counts as a bribe
+> Thank the client warmly, decline, write it down and talk about it in supervision. To accept it secretly, so that nobody is worried, is a warning sign. To sell it, even if the clinic gets the money, means you have kept it. To report the client to the police is wrong, since a gift of thanks is not a bribe.
 :::
 
 `;

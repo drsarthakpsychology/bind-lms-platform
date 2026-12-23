@@ -313,9 +313,9 @@ Someone who drinks heavily every day should not stop from one day to the next al
 :::mcq
 Q: In the TPB, which factor predicts behaviour both through intention and directly?
 - *Perceived behavioural control
-- Attitude
+- Attitude towards the behaviour
 - Subjective norm
-- Perceived severity
+- Perceived severity of harm
 > Perceived behavioural control works through intention and also directly, because it partly shows how much control there really is. Attitude and subjective norm work only through intention. Perceived severity belongs to the Health Belief Model.
 
 Q: A man says, "I'll start exercising next month; I've bought shoes and joined a gym." His stage is:
@@ -668,9 +668,9 @@ Q: Engel's biopsychosocial model was proposed as an alternative to:
 > Engel answered the biomedical model, in which illness is only a bodily fault. The Health Belief Model and positive psychology are not views he argued against. Scientific management belongs to factories.
 
 Q: The HBM was first developed to explain low uptake of:
-- Smoking cessation
-- Seat belts
-- HIV testing
+- Smoking cessation help
+- Seat belts in cars
+- HIV testing in clinics
 - *Tuberculosis screening
 > Few people came for free tuberculosis screening in the 1950s. Smoking cessation, seat belts and HIV testing were studied with the model later.
 
@@ -684,7 +684,7 @@ Q: "My family thinks I should stop smoking" reflects which TPB component?
 Q: A person who denies having any drinking problem is in which stage of change?
 - Contemplation
 - Preparation
-- Relapse
+- Relapse after change
 - *Precontemplation
 > He sees no problem, so he is in precontemplation. In contemplation he would be in two minds, and in preparation he would be planning. Relapse means going back after a change.
 
@@ -692,7 +692,7 @@ Q: Positive psychology was launched by Seligman during his presidency of:
 - The British Psychological Society
 - The National Academy of Psychology
 - *The American Psychological Association
-- The WHO
+- The World Health Organization
 > He was president of the American Psychological Association in 1998. The British Psychological Society, the National Academy of Psychology, which is Indian, and the WHO had no part in this start.
 
 Q: Life satisfaction, positive affect and low negative affect together make up:
@@ -705,29 +705,29 @@ Q: Life satisfaction, positive affect and low negative affect together make up:
 Q: In PERMA, "E" stands for:
 - Emotion
 - *Engagement
-- Esteem
+- Self-esteem
 - Efficacy
 > E is engagement, being absorbed in what you do. Emotion is in the P, positive emotion. Esteem and efficacy are not in PERMA.
 
 Q: Which is a VIA strength under the virtue of courage?
-- Kindness
-- Fairness
+- Kindness to others
+- Fairness to all
 - *Perseverance
 - Gratitude
 > Perseverance, going on when it is hard, belongs to courage. Kindness belongs to humanity, fairness to justice, and gratitude to transcendence.
 
 Q: According to broaden-and-build theory, positive emotions:
-- Narrow attention to threats
+- Narrow attention to threats and speed up escape
 - *Broaden thinking and build lasting resources
-- Have no lasting effects
-- Only reduce stress hormones
+- Have no lasting effects once the feeling has passed
+- Only reduce stress hormones for a short time
 > They broaden thinking and build lasting resources. To narrow attention to threats is what fear does. The theory says that they do have lasting effects, and that they do far more than only reduce stress hormones.
 
 Q: Hugo Münsterberg is best known in applied psychology for:
 - *Applying psychology to selecting and training workers, as an early founder of industrial psychology
-- Timing tasks with a stopwatch to pay workers by output
-- The Hawthorne studies
-- Launching positive psychology
+- Timing tasks with a stopwatch, so that workers could be paid by how much they produced
+- The Hawthorne studies, which showed how attention from managers changes the work of a group
+- Launching positive psychology, as president of the American Psychological Association
 > Münsterberg applied psychology to selecting and training workers. Timing tasks with a stopwatch was Taylor. The Hawthorne studies were read by Mayo. Launching positive psychology was Seligman.
 
 Q: In Herzberg's theory, a good salary is a:
@@ -1062,17 +1062,17 @@ Use the second criticism.
 
 :::mcq
 Q: According to Bonanno, the most common response after a potentially traumatic event is:
-- Chronic PTSD
-- Delayed distress
+- Chronic PTSD: symptoms that last for many years
+- Delayed distress: calm first, then a breakdown
 - Post-traumatic growth in all cases
 - *Resilience: stable functioning with brief disruption
 > Most people keep working after a short disruption: resilience. Chronic PTSD and delayed distress happen to fewer. Post-traumatic growth in all cases is not true, and growth is something else than resilience.
 
 Q: A main criticism of retrospective PTG reports is that:
-- They are always lower than real growth
-- They cannot be measured
+- They are always lower than the real growth, because people are modest
+- They cannot be measured, because growth has no agreed meaning
 - *Perceived growth often does not match change measured before and after
-- They apply only to children
+- They apply only to children, because adults rarely change after trauma
 > What people say afterwards often does not match change measured before and after. They are not always lower than real growth: they may be higher. They can be measured, and they do not apply only to children.
 :::
 
@@ -1535,17 +1535,17 @@ Q: Rival groups at a camp became friendly only after working together to fix the
 > They needed each other to get water: superordinate goals. Mere contact alone, such as eating together, had not helped. Cultural violence means ideas that excuse harm. Self-stigma is turning prejudice against oneself.
 
 Q: A person with schizophrenia stops applying for jobs because she believes "people like me can't work". This is:
-- Public stigma
+- Public stigma, with fear in others
 - *Self-stigma, with a "why try" effect
-- Structural stigma
+- Structural stigma, set in the rules
 - Discrimination by an employer
 > She has taken the prejudice into herself: self-stigma, with a “why try” effect. Public stigma is what others think. Structural stigma sits in rules. Discrimination by an employer would be a refusal, and nobody has refused her yet.
 
 Q: Which statement reflects the social model of disability?
-- Disability is a medical problem to be cured
-- Disability is caused by karma
+- Disability is a medical problem in the body that has to be cured
+- Disability is caused by karma and has to be accepted patiently
 - *A wheelchair user is disabled by the lack of ramps, not by her legs
-- Disability is the same as illness
+- Disability is the same as illness and should be treated by doctors
 > The missing ramp disables, not her legs: that is the social model. A medical problem to be cured is the medical model. Karma is a belief about causes. Disability is not the same as illness.
 :::
 
@@ -1562,30 +1562,30 @@ Q: Ader and Cohen's experiment showed that immune suppression could be:
 
 Q: In Cohen's 1991 study, higher stress predicted:
 - *Greater risk of catching a cold after exposure
-- Faster wound healing
-- Better vaccine response
-- No change in infection
+- Faster healing of small skin wounds
+- A better response to a flu vaccine
+- No change in the risk of catching a cold
 > More stress meant a greater risk of catching a cold after exposure. Faster wound healing and a better vaccine response are the opposite of what stress does. No change in infection was not what they found.
 
 Q: Leventhal's model is about:
 - *Illness representations that guide coping
-- Stages of change
-- Leadership styles
-- Prevention levels
+- Stages of change in a health habit
+- Leadership styles and group work
+- Three levels of preventing illness
 > Leventhal described illness representations that guide coping. Stages of change belong to Prochaska and DiClemente, leadership styles to work psychology, prevention levels to Caplan.
 
 Q: Which is NOT part of Ley's cognitive hypothesis of adherence?
-- Understanding
-- Memory
+- Understanding of advice
+- Memory for advice
 - *Perceived severity
-- Satisfaction
+- Satisfaction with care
 > Perceived severity belongs to the Health Belief Model. Understanding, memory and satisfaction are Ley's three.
 
 Q: Werner's Kauai study is best known for showing:
-- That all high-risk children develop problems
+- That all high-risk children develop serious problems by the time they are adults
 - *That many high-risk children grow into competent adults, helped by protective factors
-- That resilience is purely genetic
-- That PTG is universal
+- That resilience is purely genetic, so family and school make little difference
+- That post-traumatic growth is universal in children who grow up in poverty
 > About a third of the high-risk children became competent adults, helped by protective factors. So not all high-risk children develop problems. The study did not show that resilience is purely genetic, and PTG was not its subject.
 
 Q: In Snyder's hope theory, "I can find several ways to reach my goal" reflects:
@@ -1596,17 +1596,17 @@ Q: In Snyder's hope theory, "I can find several ways to reach my goal" reflects:
 > Several ways to the goal: pathways. Agency is the will. Optimism is a general expectation of good. Self-efficacy is being sure that one can do a task.
 
 Q: Which is a domain of post-traumatic growth?
-- Avoidance
+- Avoidance of reminders
 - Hyperarousal
 - *New possibilities
 - Re-experiencing
 > New possibilities is one of the five areas of growth. Avoidance, hyperarousal and re-experiencing are groups of PTSD symptoms.
 
 Q: A worker who helps train new colleagues without being asked is showing:
-- Continuance commitment
+- Continuance commitment to the job
 - *Organisational citizenship behaviour
-- Job strain
-- Halo effect
+- Job strain from high demands
+- The halo effect in teamwork
 > Helping without being asked is organisational citizenship behaviour. Continuance commitment is staying because leaving costs too much. Job strain is high demand with low control. The halo effect is a mistake in rating.
 
 Q: Karasek's model identifies the most stressful jobs as those with:

@@ -124,10 +124,10 @@ A fair judgement needs both halves. It also needs a warning. After uncritical bo
 
 :::mcq
 Q: The phrase "Western psychology in Indian garb" was used to criticise:
-- Bose's psychoanalysis
-- The Pondicherry Manifesto
+- Bose's psychoanalysis and his letters to Freud in Vienna
+- The Pondicherry Manifesto and the thinkers who signed it
 - *Research that simply replicated Western studies on Indian samples
-- Yoga research at NIMHANS
+- Yoga research at NIMHANS that used modern brain recordings
 > The phrase was aimed at research that repeated Western studies with Indian participants. Bose's psychoanalysis was original. The Pondicherry Manifesto asked for the opposite of copying. Yoga research starts from an Indian practice.
 
 Q: Research on rural development, poverty and deprivation is most typical of which phase?
@@ -240,15 +240,15 @@ Q: Which pioneer moved from Calcutta to build psychology at Lucknow University?
 > Sengupta moved from Calcutta to Lucknow in 1929. Bose stayed in Calcutta. Durganand Sinha worked at Allahabad. Kuppuswamy worked in Mysore.
 
 Q: The PASS model of intelligence was developed by:
-- J. B. P. Sinha
+- J. B. P. Sinha and colleagues
 - *J. P. Das and colleagues
-- Udai Pareek
-- K. Ramakrishna Rao
+- Udai Pareek and colleagues
+- K. Ramakrishna Rao and colleagues
 > J. P. Das and his colleagues built the PASS model: planning, attention, simultaneous and successive processing. J. B. P. Sinha studied leadership. Udai Pareek worked on human resources. K. Ramakrishna Rao worked on consciousness.
 
 Q: Kamla Chowdhry is associated with:
-- The Indian Psychoanalytical Society
-- The Pondicherry Manifesto
+- The Indian Psychoanalytical Society in Calcutta
+- The Pondicherry Manifesto on Indian psychology
 - *ATIRA and the founding faculty of IIM Ahmedabad
 - The Bureau of Psychology at Allahabad
 > Kamla Chowdhry worked at ATIRA and was among the first teachers at IIM Ahmedabad. The Psychoanalytical Society was Bose's. The Manifesto came from Pondicherry. The Bureau of Psychology was a government office for guidance.
@@ -520,16 +520,16 @@ Another way is the careful interview, which helps a person to describe one singl
 
 :::mcq
 Q: A researcher who believes reality is constructed through language and studies how people talk about "depression" in WhatsApp groups is working in:
-- Positivism
+- Classical positivism
 - *Social constructionism
 - Post-positivism
 - Logical empiricism
 > She sees depression as something made in talk, so she works in social constructionism. A positivist or a post-positivist would treat depression as a real state and measure it. Logical empiricism would accept only what observation or logic can check.
 
 Q: The "crisis" in postgraduate syllabi refers mainly to problems caused by:
-- The rise of Indian psychology
-- Too much qualitative research
-- The decline of psychoanalysis
+- The rise of Indian psychology and its use of old spiritual texts
+- Too much qualitative research, with too few experiments and statistics
+- The decline of psychoanalysis in university departments after 1960
 - *Strict adherence to the experimental-analytical paradigm of logical empiricism
 > The criticism was aimed at holding strictly to the experimental paradigm of logical empiricism, which left out meaning and culture. The rise of Indian psychology was one answer to it. There was too little qualitative research, not too much. The decline of psychoanalysis was a separate matter.
 
@@ -642,17 +642,17 @@ The cure for both is the same, and it is old. Nyaya demanded that you state your
 
 :::mcq
 Q: Which statement best reflects the evidence on yoga for depression?
-- It is a proven cure and can replace therapy
-- It has been shown to have no effect
+- It is a proven cure and can replace therapy and medicines in most people
+- It has been shown to have no effect, even as an add-on to other treatment
 - *It shows modest benefits, mainly as an add-on, with many trials at risk of bias
-- It works only for people raised in India
+- It works only for people raised in India, who already believe in it
 > Studies show modest help, mostly as an addition, and many of them are weak. It is not a proven cure and must not replace therapy. That it has no effect is also wrong. There is no good reason to think that it helps only people raised in India.
 
 Q: The claim that "Sattva scores predict wellbeing beyond the Big Five" is best tested by:
-- Reading the Gita more closely
+- Reading the Gita more closely for its account of wellbeing
 - *Measuring both in a sample and testing incremental validity
-- Asking a guru
-- A single case study
+- Asking a respected guru who has taught the Gita for many years
+- A single case study of a person with a very high sattva score
 > To see whether one measure adds something to another, you must measure both in the same people. Reading the Gita helps to define sattva, not to test the claim. A guru's opinion is testimony. A single case cannot show what is true of many.
 
 Q: A client with severe depression says, "My guruji says that medicine disturbs the soul. I stopped it last week." What is the best first response?
@@ -1518,7 +1518,7 @@ One crisis says, "You ask the **wrong questions**." The other says, "Your **answ
 Q: Which era defined psychology as the study of the soul?
 - *Ancient and medieval philosophy
 - Wundt's laboratory era
-- Behaviourism
+- The era of behaviourism
 - The cognitive revolution
 > Psyche meant soul for the ancient and medieval thinkers. Wundt studied immediate experience. Behaviourism studied behaviour. The cognitive revolution brought back mental processes.
 
@@ -1531,8 +1531,8 @@ Q: A study follows the same 500 children in Odisha from age 5 to age 25. This de
 
 Q: Which method was central to Titchener's structuralism?
 - *Trained analytic introspection
-- Free association
-- Operant conditioning
+- Free association on a couch
+- Operant conditioning of reports
 - Psychophysical scaling only
 > Titchener's observers were trained to analyse their own experience. Free association is Freud's method. Operant conditioning is Skinner's. Psychophysical scaling goes back to Fechner.
 
@@ -1544,9 +1544,9 @@ Q: Fechner's law states that sensation increases with:
 > Sensation grows with the logarithm of the intensity, quickly at first and then ever more slowly. A straight line or a square would mean that it keeps pace or runs ahead. The number of trials has nothing to do with it.
 
 Q: Which philosopher argued that complex ideas can create new qualities, like a chemical compound?
-- Locke
-- Hume
-- Hartley
+- John Locke
+- David Hume
+- David Hartley
 - *J. S. Mill
 > John Stuart Mill called it mental chemistry. Locke is known for the blank slate. Hume and Hartley built ideas by association, more like bricks than like a compound.
 
@@ -1600,7 +1600,7 @@ Q: In the Mandukya Upanishad, the state of deep dreamless sleep is:
 > Deep sleep without dreams is sushupti. Jagrat is waking, svapna is dreaming, and turiya is the fourth.
 
 Q: The Gita's ideal of a person of steady wisdom is the:
-- Guru
+- Spiritual guru
 - Bodhisattva
 - Sufi pir
 - *Sthitaprajna
@@ -1614,10 +1614,10 @@ Q: According to Samkhya, how many tattvas are there, including purusha?
 > Twenty-four principles from nature, with purusha, make 25. Five is the number of vrittis or kleshas. Eighteen is the number of chapters in the Gita. Fifty-two is the number of mental factors in the Abhidhamma.
 
 Q: The vritti called vikalpa refers to:
-- Correct knowledge
+- Correct knowledge gained through the senses or reasoning
 - *Verbal construction or imagination without a real object
-- Memory
-- Sleep
+- Memory of an object that was experienced in the past
+- Sleep, in which the mind rests on the absence of objects
 > Vikalpa is made of words, with no real object behind them. Correct knowledge is pramana. Memory is smriti. Sleep is nidra.
 
 Q: Which limb of yoga refers to ethical restraints such as non-violence?
@@ -1658,7 +1658,7 @@ Q: Dhikr in Sufism means:
 Q: Sri Aurobindo's psychology names the evolving soul as:
 - The supermind
 - The inconscient
-- Turiya
+- The turiya state
 - *The psychic being
 > The growing soul is the psychic being. The supermind is the highest level. The inconscient lies below awareness. Turiya comes from the Mandukya Upanishad.
 
@@ -1685,23 +1685,23 @@ Q: N. N. Sengupta co-wrote an early social psychology book with:
 
 Q: Who founded the Indian Psychoanalytical Society in 1922?
 - *Girindrasekhar Bose
-- N. N. Sengupta
+- Narendra Nath Sengupta
 - Sudhir Kakar
-- J. S. Neki
+- Jaswant Singh Neki
 > Bose founded it in Calcutta. Sengupta led the experimental department. Kakar and Neki belong to later generations.
 
 Q: The Kuppuswamy scale measures:
-- Intelligence
+- General intelligence
 - *Socioeconomic status
-- Personality
-- Psychopathology
+- Personality traits
+- Severity of mental illness
 > It adds up education, occupation and family income, so it measures socioeconomic status. It says nothing about intelligence, personality or illness.
 
 Q: In J. B. P. Sinha's model, the leader's nurturance is:
-- Given unconditionally to all
-- Avoided completely
+- Given unconditionally to all subordinates from the start
+- Avoided completely, so that authority stays clear
 - *Contingent on the subordinate's task performance
-- Given only to relatives
+- Given only to relatives and people of the same community
 > The leader's care follows good work, so it is contingent. It is not given to everyone alike, it is not left out, and it does not depend on being a relative.
 
 Q: Building a theory from the local concept of kapwa is an example of:
@@ -1726,10 +1726,10 @@ Q: Operationism defines a concept by:
 > For operationism a concept is the way it is measured. Everyday meaning, cultural origin and inner experience are exactly what it leaves out.
 
 Q: The Mundaka Upanishad's para vidya is:
-- Lower knowledge, including the sciences
-- Knowledge through perception only
+- Lower knowledge, including the sciences and ritual
+- Knowledge gained through perception only
 - *Higher knowledge by which the imperishable is known
-- Knowledge of grammar
+- Knowledge of grammar, metre and the stars
 > Para vidya is the higher knowledge of the imperishable. The sciences, grammar and other learning are apara, the lower knowledge. Perception is one of the pramanas.
 
 Q: An app claims that its "ancient breathing code" is proven, and shows letters from happy users. Which response uses the ideas of this topic best?

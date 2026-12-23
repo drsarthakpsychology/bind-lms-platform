@@ -353,10 +353,10 @@ Q: A 3-year-old from an orphanage rarely seeks comfort when hurt, shows little j
 > Withdrawn, without joy, and seeking no comfort after extreme lack of care: reactive attachment disorder. In disinhibited social engagement disorder he would run to everyone. A shy child still seeks comfort from his own people. In separation anxiety he would be afraid of **losing** a person he is bound to.
 
 Q: Which statement about disorganised attachment is correct?
-- It is a psychiatric disorder
+- It is a psychiatric disorder, and it should be diagnosed after one observation of the child
 - *It is a risk marker linked with frightening caregiving, but should not be used alone as proof of abuse
-- It occurs in most children
-- It is the same as DSED
+- It occurs in most children, and it fades without help once they start going to school
+- It is the same as DSED, in which a child goes off with strangers without looking back
 > It is a pattern that signals more risk, not an illness and not a proof. It occurs in a minority of children. DSED is a disorder with overfriendly behaviour towards strangers, and is a different thing.
 
 Q: Meena, 13 months, plays on when her mother leaves and turns away when she returns. The student writes, "Independent child, no distress." What is missing here?
@@ -532,10 +532,10 @@ Of all bereaved adults perhaps 1 in 10 or fewer develops a prolonged grief disor
 
 :::mcq
 Q: Research on bereavement shows that the most common course after losing a spouse is:
-- Chronic depression
+- Chronic depression: deep sorrow that lasts for years and needs treatment
 - *Resilience: sorrow with continued functioning and gradual recovery
-- Passing through five fixed stages
-- Psychosis
+- Passing through five fixed stages, one after another, ending in acceptance
+- Psychosis: hearing the dead person's voice and losing touch with reality
 > Most people are deeply sad and still go on: resilience. Lasting depression happens to a minority. Five fixed stages have not been found in mourners. Psychosis after a loss is rare, and hearing the dead person's voice alone does not mean psychosis.
 
 Q: Continuing to talk to a dead parent and honour them in rituals is best described as:
@@ -682,10 +682,10 @@ Q: People who were reminded of their own death then defended their national grou
 > Reminders of death that make people cling to their own group are the core of terror management theory. Learned helplessness is about giving up. Two-factor theory explains avoidance. Social learning theory is about learning by watching.
 
 Q: The main limitation of self-report defence questionnaires is that:
-- They cannot be scored
+- They cannot be scored, so results cannot be compared between people
 - *They capture conscious derivatives rather than unconscious processes directly
-- They are only available in German
-- They measure intelligence instead
+- They are only available in German, so few clinics are able to use them
+- They measure intelligence instead, because the questions are hard to read
 > People can report only what they notice, and most defending goes on unnoticed. The questionnaires can be scored. They exist in many languages. They do not measure intelligence.
 
 Q: A student says, "He denies being angry, so he is certainly repressing his anger." What is the best criticism of this sentence?
@@ -854,17 +854,17 @@ For staff, regular groups in which they talk about difficult patients, such as B
 
 :::mcq
 Q: A patient with recent psychosis, poor sleep and no family support uses denial about her illness. The best initial approach is:
-- Confront the denial firmly in the first session
+- Confront the denial firmly in the first session, so that she accepts treatment early
 - *Supportive work that builds the alliance and strengthens coping, before exploring the denial
-- Interpret the unconscious meaning of the denial at once
-- Discharge her until she accepts the diagnosis
+- Interpret the unconscious meaning of the denial at once, before it becomes a habit
+- Discharge her until she accepts the diagnosis and asks for help by herself
 > Recent psychosis, little sleep and no support mean soft ground, so support comes first. Firm confrontation and deep interpretation would take away her protection. Discharge would leave her alone at the most dangerous time. Accepting an illness often comes **after** trust and not before it.
 
 Q: Calling patients by bed number to avoid emotional involvement is an example of:
-- Sublimation
+- Sublimation at work
 - *A social defence system
-- Altruism
-- Anticipation
+- Altruism in a team
+- Anticipation of loss
 > A routine that keeps the staff from closeness is a social defence system. Sublimation would make something valued out of an urge. Altruism would help the patients. Anticipation would prepare for a hard time.
 
 Q: Tara, 35, has a job, good friends and sleeps well. She laughs each time she mentions her miscarriage. What could you say first?
@@ -988,17 +988,17 @@ Q: Defences operate mainly through the:
 > The ego deals with reality and uses the defences. The id wants, the superego judges, and the preconscious is only a level of awareness.
 
 Q: The preconscious contains:
-- Only repressed wishes
+- Only repressed wishes from childhood
 - *Material that can be recalled with effort
-- The id
-- Only dreams
+- The id and all of its instincts
+- Only dreams and their hidden meaning
 > What you can fetch when you try is preconscious. Repressed wishes lie deeper. The id is a part of the personality and is unconscious. Dreams are not its only content.
 
 Q: A man who feels strong hatred for his brother is excessively kind and attentive to him. This is:
-- Sublimation
+- Sublimation of hatred
 - *Reaction formation
-- Altruism
-- Projection
+- Altruism in a family
+- Projection of hatred
 > His kindness is too great and hides the opposite: reaction formation. Sublimation would turn the hate into something valued. In altruism he would really want to help. In projection he would say that his brother hates him.
 
 Q: Which defence is mature?
@@ -1023,23 +1023,23 @@ Q: A patient cuts herself whenever she feels rejected, instead of feeling the hu
 > She acts so as not to feel: acting out. Sublimation would turn the feeling into something of value. Isolation would keep the memory without its feeling. Suppression would put it aside knowingly.
 
 Q: The key difference between projection and displacement is that in projection:
-- The feeling is aimed at a safer target
+- The feeling is moved on to a safer target
 - *One's own feeling is attributed to another person
-- The person is aware of it
-- It is always mature
+- The person is fully aware of what he is doing
+- The defence is always counted as mature
 > In projection one's own feeling is given to another person. Aiming at a safer target is displacement. The person is not aware of it. It is not mature.
 
 Q: A widow who lost her son to drowning teaches swimming to village children for free. This is:
-- Reaction formation
+- Reaction formation (with undoing)
 - *Altruism (with sublimation)
-- Denial
-- Undoing
+- Denial (with repression)
+- Undoing (with isolation)
 > She turns her grief into help for others: altruism, with some sublimation. Reaction formation would hide a feeling behind its opposite. Denial would refuse the death. Undoing would try to cancel it.
 
 Q: According to Erikson, failure in the toddler stage leads to:
-- Mistrust
+- Basic mistrust
 - *Shame and doubt
-- Guilt
+- Lasting guilt
 - Inferiority
 > The toddler's question is autonomy, and its failure is shame and doubt. Mistrust belongs to infancy, guilt to the play age, and inferiority to the school years.
 
@@ -1072,24 +1072,24 @@ Q: A teenager believes no one has ever loved as deeply as he does and that nothi
 > “Nobody has ever felt like me, and nothing can happen to me” is the personal fable. The imaginary audience is the feeling of being watched. Animism gives life to things. Centration looks at one side only.
 
 Q: Scaffolding is most closely linked to:
-- Freud
+- Freud's stages of psychosexual development
 - *Vygotsky's zone of proximal development
-- Kohlberg
-- Mahler
+- Kohlberg's stages of moral reasoning
+- Mahler's separation and individuation
 > Scaffolding is help within Vygotsky's zone, taken away as skill grows. Freud, Kohlberg and Mahler wrote about other things.
 
 Q: Shweder's research in Bhubaneswar showed that:
-- Indians reason at lower moral stages
+- Indians reason at lower moral stages because fewer of them go to school
 - *Moral reasoning can draw on ethics of community and divinity, not only autonomy
-- Moral reasoning is identical across cultures
-- Kohlberg's stage 6 is universal
+- Moral reasoning is identical across cultures once age is taken into account
+- Kohlberg's stage 6 is universal and is reached by most adults everywhere
 > Shweder found three ethics, and Kohlberg measured mainly one of them. So Indians do not reason “lower”. Reasoning is not the same everywhere, and stage 6 has rarely been found anywhere.
 
 Q: Goodness of fit refers to:
-- IQ matching school level
+- The match between a child's IQ and the school level
 - *The match between a child's temperament and the environment
-- Matching a defence to a disorder
-- Fit between therapist and patient
+- The match between a defence and the disorder it causes
+- The match between a therapist's style and the patient
 > It is the match between a child's temperament and the surroundings. It is not about IQ and school, defences and disorders, or therapist and patient.
 
 Q: Kagan's behaviourally inhibited toddlers are at raised later risk of:
@@ -1100,17 +1100,17 @@ Q: Kagan's behaviourally inhibited toddlers are at raised later risk of:
 > Very wary toddlers develop social anxiety more often, though many do not. Conduct disorder and ADHD go more with impulsive behaviour. There is no such link with schizophrenia.
 
 Q: A 4-year-old adopted from an institution hugs strangers and wanders off with them without looking back. The most likely diagnosis is:
-- Reactive attachment disorder
+- Reactive attachment disorder of childhood
 - *Disinhibited social engagement disorder
-- Autism spectrum disorder
-- Normal behaviour
+- Autism spectrum disorder with low danger sense
+- Normal friendly behaviour for this age
 > Hugging strangers and going off with them after life in an institution is DSED. In RAD she would be withdrawn. Autism would show in play, speech and contact. This goes beyond ordinary friendliness.
 
 Q: The Bucharest Early Intervention Project found:
-- Institutional care is as good as foster care
+- Institutional care led to the same IQ and attachment as foster care
 - *Earlier placement in foster care led to better IQ and attachment outcomes
-- Age of placement had no effect
-- Foster care harmed language
+- Age at placement had no effect on IQ or attachment outcomes
+- Foster care harmed language because children had to change homes
 > Children who came earlier into families did better in thinking and attachment. So age mattered, institutions were not as good, and foster care helped language.
 
 Q: Kübler-Ross's stages were originally described in:
@@ -1121,10 +1121,10 @@ Q: Kübler-Ross's stages were originally described in:
 > She described people who were dying. Mourners, children and soldiers were not the group she worked with.
 
 Q: Oscillating between crying over photographs and learning to manage the household is described by:
-- Kübler-Ross
+- The Kübler-Ross stages
 - *The dual process model
-- Two-factor theory
-- Mahler
+- The two-factor theory
+- Mahler's rapprochement
 > The swing between loss and rebuilding is the dual process model. Kübler-Ross described stages. The two-factor theory is about avoidance. Mahler wrote about toddlers.
 
 Q: Under ICD-11, prolonged grief disorder requires at least:
@@ -1144,22 +1144,22 @@ Q: A smoker dismisses studies on lung cancer as "biased". The experimental conce
 Q: Drinking alcohol to stop withdrawal tremor, which then makes drinking more likely, is:
 - Positive punishment
 - *Negative reinforcement
-- Extinction
-- Modelling
+- Extinction of a habit
+- Modelling by others
 > The tremor is taken away and the drinking grows: negative reinforcement. Punishment would make it shrink. Extinction would let it fade. Modelling is learning by watching.
 
 Q: In a patient with low ego strength in crisis, the therapist should mainly:
-- Interpret defences quickly
+- Interpret defences quickly, before they grow stronger
 - *Use supportive techniques that strengthen adaptive defences
-- Confront all denial
-- Avoid any structure
+- Confront all denial firmly, so that she faces the facts
+- Avoid any structure, so that she can speak freely
 > In a crisis the ground is soft, so strengthen what holds. Quick interpretation and confronting denial take away protection. Structure is exactly what helps now.
 
 Q: Menzies Lyth's study of nurses described:
-- Learned helplessness
+- Learned helplessness in patients kept on long-stay wards
 - *Social systems as a defence against anxiety
-- Attachment styles
-- Moral stages
+- Attachment styles between nurses and their patients
+- Moral stages in how student nurses make decisions
 > She showed how routines of a hospital protect the staff from fear. Helplessness, attachment styles and moral stages come from other researchers.
 :::
 `;

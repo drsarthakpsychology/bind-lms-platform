@@ -366,7 +366,7 @@ Q: Which statement about lithium in pregnancy is MOST accurate today?
 - *It slightly raises the risk of heart malformations, about 2 in 100 versus 1 in 100, so a planned, monitored choice may be reasonable
 - It is safer than every other option in every case, so other medicines should be changed to it before a pregnancy
 - It must always be stopped in the first trimester, on the day of the test, whatever happened in earlier episodes
-> About 2 in 100 against 1 in 100 is what large modern studies find, so continuing with careful monitoring may be reasonable. Ebstein's anomaly in "1 in 10 pregnancies" comes from the old fear, not from good data. It is not safer than every other option in every case, and other medicines are not changed to it before pregnancy; lamotrigine and some antipsychotics have lower risks. It need not always be stopped in the first trimester, and a sudden stop can bringrelapse, most of all after bad earlier episodes.
+> About 2 in 100 against 1 in 100 is what large modern studies find, so continuing with careful monitoring may be reasonable. Ebstein's anomaly in "1 in 10 pregnancies" comes from the old fear, not from good data. It is not safer than every other option in every case, and other medicines are not changed to it before pregnancy; lamotrigine and some antipsychotics have lower risks. It need not always be stopped in the first trimester, and a sudden stop can bring relapse, most of all after bad earlier episodes.
 :::
 
 ## 5.6 GABA-A receptor science, dependence and newer sleep medicines [core][advanced]

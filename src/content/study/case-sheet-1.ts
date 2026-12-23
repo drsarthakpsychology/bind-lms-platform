@@ -156,11 +156,11 @@ Psychologists have the same duty in spirit. Their professional code asks for rec
 
 :::mcq
 Q: Which entry follows good practice?
-- "Patient is attention-seeking; cut herself after an argument to make her family feel guilty."
-- *"Patient cut her forearm superficially after an argument; says, 'I wanted the pain inside to stop.'"
-- "Typical borderline. Has cut herself again after an argument and will surely do it again soon."
-- "Drama queen. Small cut on the forearm after an argument, nothing to worry about this time."
-> The line about cutting describes the act and quotes her, so a reader can judge for themselves. "Attention-seeking" is an opinion about her motive. "Typical borderline" is a label with no evidence. "Drama queen" is an insult.
+- "Patient is attention-seeking; hurt herself after an argument to make her family feel guilty."
+- *"Patient injured herself superficially after an argument; says, 'I wanted the pain inside to stop.'"
+- "Typical borderline. Has hurt herself again after an argument and will surely do it again soon."
+- "Drama queen. Hurt herself a little after an argument, nothing to worry about this time."
+> The second line describes the act and quotes her, so a reader can judge for themselves. "Attention-seeking" is an opinion about her motive. "Typical borderline" is a label with no evidence. "Drama queen" is an insult, and small injuries still need a full check of suicide risk.
 
 Q: "If it is not written, it did not happen" mainly reflects the case sheet's role as a:
 - Teaching tool

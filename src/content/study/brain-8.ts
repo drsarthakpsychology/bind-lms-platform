@@ -192,22 +192,22 @@ Young people in this state are often frightened and low, so ask about suicide as
 Q: Neurons of the cerebral cortex reach their layers mainly by:
 - Migrating outside-in, with superficial layers formed first
 - *Migrating along radial glia inside-out, with deep layers formed first
-- Forming in place without migration
-- Migrating from the cerebellum
+- Forming in place, layer by layer, without any migration at all
+- Migrating from the cerebellum along the fibres of the brainstem
 > Outside-in is the wrong way round. Inside-out along radial glia is right: the deep layers settle first and later cells climb past them. Neurons do not form in place, because they are born deep beside the ventricles. They do not come from the cerebellum either.
 
 Q: The absence of gliosis in schizophrenia brains is used to argue that the abnormality is:
-- Infectious
+- Infectious, starting in adult life
 - *Developmental rather than degenerative
-- Caused by medicines
-- Located in the cerebellum
+- Caused by long use of medicines
+- Located in the cerebellum only
 > An infection in the adult brain would usually leave a scar too. Developmental is right: when cells are lost in adult life, support cells leave gliosis, and it is missing here. Medicines are not shown by the absence of a scar. The cerebellum has nothing to do with the argument.
 
 Q: Children exposed to severe famine early in gestation during the Dutch Hunger Winter later showed:
-- Lower risk of schizophrenia
+- About half the risk of schizophrenia
 - *About twice the risk of schizophrenia
-- No change in any outcome
-- Higher IQ
+- No change in any later health outcome
+- Higher IQ scores as young adults
 > The risk was not lower. It was about twice as high after severe famine early in pregnancy. It is wrong to say no outcome changed, because several did. A higher IQ was not found.
 
 Q: Feinberg's hypothesis proposed that schizophrenia results from:
@@ -417,38 +417,38 @@ What would you tell her?
 
 :::mcq
 Q: Long-term memory, but not short-term memory, for sensitisation in Aplysia requires:
-- Habituation of the reflex
+- Habituation of the reflex by many harmless touches in a row
 - *New protein synthesis via CREB and growth of new synapses
-- Reduced serotonin release
-- Loss of potassium channels
+- Reduced serotonin release from the modulating interneurons
+- Permanent loss of potassium channels from the sensory neuron
 > Habituation is a different and simpler kind of learning. New proteins through CREB and new synapses are right: only long-term memory needs them. Reduced serotonin release would weaken sensitisation. Potassium channels close for a while in sensitisation; they are not lost.
 
 Q: Associativity in LTP means that:
-- Only strongly stimulated synapses strengthen
+- Only strongly stimulated synapses strengthen, whatever else is active on the cell
 - *A weak input paired with a strong input onto the same cell is strengthened too
-- All synapses on a cell strengthen together
-- LTP lasts only seconds
+- All synapses on a cell strengthen together once any one of them is active
+- LTP lasts only seconds unless the same input is repeated again and again
 > That only strongly stimulated synapses strengthen is not the point here. A weak input that arrives with a strong one is strengthened too: that is associativity. All synapses strengthening together would break input specificity. LTP lasts for hours to months, not seconds.
 
 Q: Low-frequency stimulation producing a modest rise in postsynaptic calcium most likely leads to:
-- LTP via CaMKII
+- LTP via CaMKII and insertion of AMPA receptors
 - *LTD via phosphatases and removal of AMPA receptors
-- No change
-- Excitotoxic cell death
+- No change, because only a fast rise has any effect
+- Excitotoxic cell death via calcium-driven enzymes
 > LTP needs a large, fast rise in calcium. A modest, slow rise switches on phosphatases, AMPA receptors leave, and LTD follows. So it is wrong to expect no change. Excitotoxic cell death needs a flood of calcium, not a modest rise.
 
 Q: In spike-timing-dependent plasticity, a synapse is strengthened when:
 - *The presynaptic neuron fires a few milliseconds before the postsynaptic neuron
-- The postsynaptic neuron fires before the presynaptic neuron
-- Both are silent
-- The presynaptic neuron fires at random
+- The postsynaptic neuron fires a few milliseconds before the presynaptic neuron
+- Both neurons stay silent together for several seconds or longer
+- The presynaptic neuron fires at random times, whatever the postsynaptic neuron does
 > The sender firing a few milliseconds before the receiver is right, because it helped to cause the spike. If the receiver fires first, the link weakens. If both are silent, nothing is learned. Random firing gives no steady change.
 
 Q: The claim that antidepressants work mainly by generating new hippocampal neurons in humans is best described as:
-- Firmly established in human studies
+- Firmly established in human studies, including brain scans of patients on treatment
 - *A hypothesis based mostly on rodent studies; human adult neurogenesis is debated
-- Disproven in all species
-- Relevant only to ketamine
+- Disproven in all species, since no adult mammal makes new neurons after birth
+- Relevant only to ketamine, because older antidepressants do not affect the hippocampus
 > It is not firmly established in people. A hypothesis based mostly on rodents is the honest description. It has not been disproven in all species, since rodents clearly make new cells. It was proposed for ordinary antidepressants, not only for ketamine.
 :::
 `;
@@ -730,9 +730,9 @@ Q: According to Gottesman's pooled data, the lifetime risk of schizophrenia for 
 > Ten per cent is close to the figure for a brother or sister. Seventeen per cent is the figure for a fraternal twin. About 48 per cent is right, and it teaches both halves of the lesson. If it were 100 per cent, genes alone would decide.
 
 Q: Fragile X syndrome is caused by:
-- Trisomy of chromosome 21
+- An extra copy (trisomy) of chromosome 21 in every cell of the body
 - *A CGG trinucleotide repeat expansion in the FMR1 gene on the X chromosome
-- A deletion on chromosome 22
+- A small missing piece (deletion) on the long arm of chromosome 22
 - A single base change in the phenylalanine hydroxylase gene
 > Trisomy 21 is Down syndrome. The CGG repeat in FMR1 on the X chromosome is fragile X, and above 200 repeats the gene falls silent. A deletion on chromosome 22 gives the 22q11.2 syndrome. A fault in phenylalanine hydroxylase gives phenylketonuria.
 
@@ -751,10 +751,10 @@ Q: Read the assertion and reason. Assertion (A): A trait with a heritability of 
 > A is true: in phenylketonuria a gene causes the illness, and a diet prevents it. R is true and explains A, because heritability describes differences between people in given surroundings. Change the surroundings, and the outcome can change.
 
 Q: Belsky and Pluess's differential susceptibility hypothesis differs from the diathesis-stress model in proposing that:
-- Only negative environments matter
+- Only negative environments matter, and good ones make no difference to anyone
 - *Some individuals are more responsive to both negative and positive environments
-- Genes have no role
-- Stress always causes illness
+- Genes have no role, and all differences come from the way children are raised
+- Stress always causes illness once it passes a level that is the same for all
 > That only negative environments matter is closer to the diathesis-stress model. Greater response to both bad and good surroundings is the new idea. Genes do have a role in it, since they are part of why people differ in sensitivity. Stress does not always cause illness in any of these models.
 
 Q: Large studies in 2019 testing 18 classic candidate genes for depression found:
@@ -765,10 +765,10 @@ Q: Large studies in 2019 testing 18 classic candidate genes for depression found
 > The serotonin transporter gene did not get strong support; it failed. No support beyond chance is what the large study found. Depression is not caused by one gene. The candidate genes explain almost none of the heritability.
 
 Q: A 15-year-old with mild intellectual disability, a repaired cleft palate and a history of a heart defect develops psychosis. The most useful genetic test is:
-- A polygenic risk score
+- A polygenic risk score for schizophrenia, from thousands of common variants
 - *A chromosomal microarray for copy number variants such as 22q11.2 deletion
-- APOE genotyping
-- HLA-B*15:02 testing
+- APOE genotyping for the variant that raises the risk of early dementia
+- HLA-B*15:02 testing for the variant linked with severe skin reactions
 > A polygenic score cannot guide the care of one person. A chromosomal microarray fits, because cleft palate, a heart defect and psychosis together suggest a 22q11.2 deletion. APOE belongs to Alzheimer's risk. HLA-B*15:02 is tested before carbamazepine, to avoid a dangerous skin reaction.
 
 Q: Imran's father has schizophrenia. Imran, 20, asks, "So I will get it too?" Which answer is most accurate?

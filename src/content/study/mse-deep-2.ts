@@ -110,10 +110,10 @@ In **akinetic mutism**, damage deep in the front of the brain takes away the dri
 
 :::mcq
 Q: A mute, staring patient keeps her arm raised after you lift it. The first-line treatment to consider after medical causes are reviewed is:
-- An antipsychotic injection
+- A long-acting antipsychotic injection
 - *A benzodiazepine such as lorazepam
-- Waiting for her to speak
-- Psychotherapy
+- Waiting quietly for her to speak
+- Psychotherapy to explore her silence
 > A raised arm that stays, staring and silence are signs of catatonia. An antipsychotic can make it worse, and may bring on a dangerous reaction. A benzodiazepine such as lorazepam often helps within hours. Waiting risks dehydration and clots. Psychotherapy needs a person who can talk.
 
 Q: Gopal, 28, has been silent and stiff since this morning. He began an antipsychotic last week. His temperature is 39.5 and his pulse is racing. What is the right move?
@@ -225,10 +225,10 @@ Section 115 of the Mental Healthcare Act 2017 presumes that a person who attempt
 
 :::mcq
 Q: Which MSE finding most raises immediate risk to others?
-- Circumstantial speech
+- Circumstantial speech that takes ten minutes to answer a question about a neighbour
 - *A persecutory delusion about a named neighbour, with a stated plan to "deal with him"
-- Restricted affect
-- Poor abstract thinking
+- Restricted affect with little change of expression when he talks about his family
+- Poor abstract thinking, with only literal answers when asked to explain a proverb
 > A persecutory belief about one named neighbour, together with a plan, points to immediate danger to that person. Circumstantial speech is a long detour and harms nobody. Restricted affect shows few feelings and says nothing about violence. Poor abstract thinking may reflect schooling or illness, and not danger.
 
 Q: Lalita, 36, hears a voice telling her to jump. She says, "I hum a bhajan and it goes quieter. Last month I went up to the roof because of it." What matters most for tonight?
@@ -328,10 +328,10 @@ A Mental Health Review Board may read these pages. This board checks admissions 
 
 :::mcq
 Q: Which is the best MSE entry for thought content in a man with no suicidal thoughts?
-- Not suicidal
+- Not suicidal, as he seemed cheerful and relaxed
 - *No suicidal ideation, plans or intent on direct questioning
-- Normal
-- Probably fine
+- Normal thought content, nothing special to note
+- Probably fine, since he did not bring up the subject
 > “Not suicidal” gives a conclusion without saying what was asked. “No suicidal ideation, plans or intent on direct questioning” tells the reader what was asked and what was found. “Normal” could mean anything, or that nobody asked. “Probably fine” is a guess about somebody's life.
 
 Q: Which line would help a night doctor most?
@@ -445,10 +445,10 @@ Compare the three reports once more. The headings were the same each time, and s
 
 :::mcq
 Q: In Report 2, the voice saying "You are a sinner, you deserve to die" is best described as:
-- A third-person running commentary
+- A third-person auditory running commentary
 - *A second-person, mood-congruent auditory hallucination
-- An illusion
-- A pseudo-hallucination with insight
+- An illusion based on a sound in the room
+- A pseudo-hallucination with preserved insight
 > The voice speaks **to** her, “you are a sinner”, so it is second person. A running commentary would describe what she does, in the third person. An illusion needs a real sound that is misheard. A pseudo-hallucination would be inside her head or known to be unreal, and she hears it with her ears and takes it for God. It fits her guilt, so it is mood-congruent.
 
 Q: Which one-line synthesis of Mr Okafor's MSE is the most useful?
@@ -523,10 +523,10 @@ An even better review is a real person. After every interview, choose one senten
 
 :::mcq
 Q: Which is a common error that examiners penalise in an MSE?
-- Writing the mood in the patient's words
+- Writing the mood in the patient's own words
 - *Including events from last week in the MSE section
-- Grading insight
-- Recording important negatives
+- Grading insight and saying what the grade rests on
+- Recording important negatives that were asked about
 > Mood in the patient's own words is correct practice. Events from last week belong to the history, because the MSE describes the present. Grading insight is expected of you. Recording important negatives shows what you asked.
 
 Q: An examiner says, "You wrote flight of ideas. Why not loosening?" Which answer is strongest?
@@ -565,31 +565,31 @@ Answer everything before you look back. For each question, ask what in the sente
 
 :::mcq
 Q: Which statement about the MSE is correct?
-- It records the illness since onset
+- It records the course of the illness since its onset
 - *It is a cross-sectional record of the present mental state
-- It is the same as the MMSE
-- It is done only after the history
+- It is the same as the MMSE, with a score out of 30
+- It is done only after the history has been completed
 > The MSE is a record of the mental state now. The course since onset is history. The MMSE is a short scored test inside one heading. The MSE runs all through the meeting, and does not wait for the history to end.
 
 Q: Which is the best appearance entry?
-- Unkempt
-- Looks depressed
+- Unkempt and untidy, as he usually is when he comes to the ward
+- Looks depressed, tired and as if he has given up on himself
 - *Hair uncombed, same stained kurta as yesterday, sandals on the wrong feet
-- Poor hygiene, probably schizophrenic
+- Poor hygiene and strange dress, so probably schizophrenic
 > Uncombed hair, yesterday's stained kurta and sandals on the wrong feet can be pictured. “Unkempt” is a bare label. “Looks depressed” is an interpretation. The last option adds a diagnosis that nobody can see.
 
 Q: Which entry best records mood?
-- Depressed
+- Depressed, with loss of interest and a feeling of uselessness (moderate, by the examiner's rating)
 - *"Mann bilkul nahi lagta, sab bekaar lagta hai" (Nothing interests me, everything feels useless)
-- Affect sad
-- Low
+- Affect sad, tearful at times, with little change of expression when the topic changed
+- Low for several weeks, according to the family member who came with the patient
 > The sentence in her own language, with its meaning, is the best record of mood. “Depressed” and “Low” are somebody else's words. “Affect sad” describes what was seen, and that is affect.
 
 Q: A woman reports feeling "very happy" while sobbing. This is:
-- Euthymic
+- Euthymic mood with tears of joy
 - *Affect incongruent with stated mood
-- Flat affect
-- Reactive affect
+- Flat affect with happy mood
+- Reactive affect, normal in range
 > She says happy and she sobs, so what is seen does not match what is said: incongruent. Euthymic is a normal mood. Flat affect would show nothing. Reactive affect changes along with the topic.
 
 Q: An inner urge to keep moving after an increase in antipsychotic dose is:
@@ -614,24 +614,24 @@ Q: A long, detailed reply that eventually answers the question is:
 > The answer comes in the end, so it is circumstantial. A tangential reply never gets there. In loosening the links are lost. Flight of ideas runs fast on sounds and chance links.
 
 Q: "I like tea, tea for two, two of you, you are blue, blue sky, I can fly!" with cheerful, rapid speech suggests:
-- Loosening
+- Loosening of association with poor attention
 - *Flight of ideas with clang associations
-- Thought block
-- Perseveration
+- Thought block between two sentences
+- Perseveration on a single word or idea
 > Tea, two, you, blue: each jump follows a sound, with fast and cheerful speech. That is flight of ideas with clang associations. In loosening you could not follow. Thought block is a stop. Perseveration repeats one word or idea when it no longer fits.
 
 Q: Speech whose ideas have no understandable connection is:
-- Circumstantiality
+- Circumstantiality (over-inclusive detail)
 - *Loosening of association (derailment)
-- Pressure of speech
-- Poverty of speech
+- Pressure of speech (flood of words)
+- Poverty of speech (very few words)
 > No understandable link between ideas is loosening, also called derailment. Circumstantiality keeps its links and reaches the point. Pressure describes speed and force. Poverty of speech describes a small amount.
 
 Q: A man fears he left the gas on, knows it is unlikely, and checks ten times. This is:
-- A delusion
+- A delusion about the gas
 - *An obsession with a compulsion
-- An overvalued idea
-- A hallucination
+- An overvalued idea of danger
+- A hallucination of smell
 > He knows that it is unlikely and checks all the same: an obsession with a compulsion. A delusion would be certain. An overvalued idea would not feel senseless to him. A hallucination would be something he smells or hears.
 
 Q: A postpartum mother horrified by intrusive images of harming her baby, who avoids being alone with the baby, most likely has:
@@ -642,7 +642,7 @@ Q: A postpartum mother horrified by intrusive images of harming her baby, who av
 > She is horrified by the images and keeps herself away: obsessional thoughts. Intent would not frighten her in this way. In postpartum psychosis there may be strange beliefs or confusion. Infidelity is about a partner.
 
 Q: "My nose ruins my life; maybe I exaggerate, but I can't stop thinking about it" is best called:
-- Delusion
+- Somatic delusion
 - *Overvalued idea
 - Obsession
 - Hallucination
@@ -656,80 +656,80 @@ Q: A person sees a rope in dim light and mistakes it for a snake. This is:
 > A real rope is taken for a snake: illusion. A hallucination needs no rope at all. In delusional perception the rope is seen as a rope, and is given a private meaning. A pseudo-hallucination is felt inside the mind.
 
 Q: Hearing one's name called while falling asleep is:
-- A sign of psychosis
+- A sign of psychosis starting
 - *A hypnagogic experience, often normal
-- A functional hallucination
-- A command hallucination
+- A functional hallucination of hearing
+- A command hallucination without risk
 > Hearing one's name at the edge of sleep is hypnagogic, and healthy people have it. By itself it is no sign of psychosis. A functional hallucination needs a real sound beside it. A command tells the person to do something.
 
 Q: Olfactory hallucinations should prompt a search for:
-- Personality disorder
+- Personality disorder with odd beliefs
 - *Temporal lobe pathology such as seizures
-- Mania
-- OCD
+- Mania with heightened senses
+- OCD with fears of contamination
 > Smells that are not there can come from the temporal lobe, as in some seizures. Personality disorder, mania and OCD do not usually cause them.
 
 Q: Which is the core bedside sign of delirium?
 - Poor remote memory
 - *Inattention with fluctuation
 - Word-finding difficulty
-- Low mood
+- Low mood in the morning
 > Poor attention that comes and goes is the core of delirium. Remote memory is lost late and in other conditions. Word-finding trouble suggests dementia or stroke. Low mood suggests depression.
 
 Q: Which attention test is fairest for someone with little schooling?
-- Serial sevens
+- Serial sevens, counting down from 100 aloud
 - *Days of the week backwards in their own language
 - Spelling WORLD backwards in English
 - Interpreting English proverbs
 > Days backwards in the person's own language need the least schooling. Serial sevens need sums. The other two need English.
 
 Q: A patient believes her illness is caused by the evil eye, as her family does, and takes her medicine regularly. Insight should be recorded as:
-- Absent
+- Absent, because she names the evil eye as the cause instead of an illness of the mind
 - *Partial, with components described: aware of illness, cultural attribution, accepts treatment
-- Delusional
-- Grade 6
+- Delusional, because belief in the evil eye is false and cannot be corrected by facts
+- Grade 6, true emotional insight, because she takes her medicine regularly every day
 > She knows she is ill, gives a cause that her family shares, and takes her medicine: partial insight, described part by part. “Absent” ignores all that. “Delusional” ignores her culture. Grade 6 needs a deep understanding that changes how she lives.
 
 Q: A silent, staring patient who resists when you try to move her arm, and does not eat, should first be assessed for:
-- Malingering
+- Malingering, with a test to catch her pretending
 - *Catatonia, with a physical examination and medical work-up
-- Personality disorder
-- Normal shyness
+- Personality disorder, with questions about past relationships
+- Normal shyness, with time and a friendly chat
 > Silence, staring and resisting without reason suggest catatonia, so examine the body and look for a cause. Malingering, personality disorder and shyness are guesses, and each of them could cost her life while she does not eat.
 
 Q: Which interpreter practice is best?
-- Using a child from the family
-- Accepting a summary
+- Using a child from the family, who already knows the patient's words and habits
+- Accepting a short summary, so that the interview does not take too long
 - *Briefing a trained interpreter to translate exactly and flag speech that doesn't make sense
-- Speaking only to the interpreter
+- Speaking only to the interpreter, so that the patient does not feel stared at
 > A trained interpreter who translates exactly, and says when speech makes no sense, keeps the MSE true. A child is burdened and hears what no child should. A summary loses the detail. Speaking only to the interpreter shuts the patient out.
 
 Q: Which MSE finding most raises suicide risk?
-- Circumstantial speech
+- Circumstantial speech that reaches the answer only after a long detour
 - *A second-person voice telling the patient to die, which he has obeyed before
-- Restricted affect alone
-- Poor abstract thinking
+- Restricted affect alone, with a steady voice and few changes of expression
+- Poor abstract thinking, with literal answers to two common proverbs
 > A voice that tells him to die, and that he has obeyed before, is an urgent danger. Circumstantial speech, restricted affect alone and poor abstract thinking say little about suicide.
 
 Q: Which is the best written entry about suicide when none is present?
-- Not suicidal
+- Not suicidal, as he seemed in good spirits today
 - *No suicidal ideation, plans or intent on direct questioning
-- Fine
-- Normal
+- Fine, no worries about his safety at this time
+- Normal thoughts, nothing to report on this point
 > “No suicidal ideation, plans or intent on direct questioning” shows what was asked and found. “Not suicidal” hides whether anyone asked. “Fine” and “Normal” say nothing that can be checked.
 
 Q: "Patient was manipulative" is a poor MSE line because it:
-- Is too long
+- Is too long and gives the reader more detail than needed
 - *Is a judgemental label without observable description
-- Uses the patient's words
-- Records a negative
+- Uses the patient's words instead of the correct clinical term
+- Records a negative finding that nobody has asked about
 > “Manipulative” judges the person and shows nothing that was seen. It is not too long. These are not the patient's words. It does not record a negative finding either.
 
 Q: In a viva, an examiner asks for evidence of a thought disorder you described. The best response is:
-- Insist on the label
+- Insist on the label, because changing your mind in a viva looks weak
 - *Give the patient's exact words, and correct the label if they don't support it
-- Change the subject
-- Say it was obvious
+- Change the subject to a part of the case that you prepared better
+- Say it was obvious to everyone who was present at the interview
 > His exact words let the examiner check, and correcting the label shows honesty. Insisting on it is weaker than evidence. Changing the subject avoids the question. “Obvious” is no reason at all.
 :::
 `;

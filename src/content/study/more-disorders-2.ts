@@ -259,18 +259,18 @@ Two practical points. Send her to a dentist; after vomiting, rinse with water an
 
 :::mcq
 Q: Low potassium and raised bicarbonate in a young woman of normal weight with dental erosion suggest:
-- Anorexia nervosa, restricting type
+- Anorexia nervosa, restricting type, in recovery
 - *Self-induced vomiting, as in bulimia nervosa
-- Binge-eating disorder
-- ARFID
-> **Self-induced vomiting, as in bulimia nervosa** explains all three: acid is lost, potassium falls, teeth wear away. **Anorexia nervosa, restricting type** needs a low weight and has no vomiting. **Binge-eating disorder** has no regular vomiting. **ARFID** does not erode teeth or change the blood in this way.
+- Binge-eating disorder with frequent late meals
+- ARFID with a fear of choking on solid food
+> **Self-induced vomiting, as in bulimia nervosa** explains all three: acid is lost, potassium falls, teeth wear away. **Anorexia nervosa, restricting type, in recovery** needs a low weight and has no vomiting. **Binge-eating disorder with frequent late meals** has no regular vomiting. **ARFID with a fear of choking on solid food** does not erode teeth or change the blood in this way.
 
 Q: Which feature distinguishes binge-eating disorder from bulimia?
-- Loss of control
-- Distress
+- Loss of control during the eating episode
+- Distress and shame when the binge is over
 - *Absence of regular compensatory behaviour
-- Normal weight
-> **Absence of regular compensatory behaviour** is right: nothing is done regularly to undo the binge. **Loss of control** is part of both. **Distress** is found in both. **Normal weight** is common in bulimia and possible in both, so it does not separate them.
+- Normal weight in most people who have it
+> **Absence of regular compensatory behaviour** is right: nothing is done regularly to undo the binge. **Loss of control during the eating episode** is part of both. **Distress and shame when the binge is over** is found in both. **Normal weight in most people who have it** is common in bulimia and possible in both, so it does not separate them.
 
 Q: Kiran, 19, binges and vomits, and her weight is significantly low. She is terrified of gaining. What is the diagnosis?
 - Bulimia nervosa, because she binges and then vomits
@@ -377,18 +377,18 @@ Criteria ask for sleep attacks at least 3 times a week for 3 months, plus one of
 
 :::mcq
 Q: A 17-year-old has sudden sleep attacks in class and collapses at the knees whenever she laughs, while staying conscious. The most likely diagnosis is:
-- Epilepsy
+- Epilepsy with drop attacks
 - *Narcolepsy with cataplexy
 - Functional seizures
-- Sleep apnoea
-> **Narcolepsy with cataplexy** is right: sleep attacks plus weakness set off by emotion. **Epilepsy** may cause falls, but not regularly with laughter while she stays conscious. **Functional seizures** last longer and do not bring sleep attacks. **Sleep apnoea** causes sleepiness, but laughter does not make the knees give way.
+- Sleep apnoea in a teenager
+> **Narcolepsy with cataplexy** is right: sleep attacks plus weakness set off by emotion. **Epilepsy with drop attacks** may cause falls, but not regularly with laughter while she stays conscious. **Functional seizures** last longer and do not bring sleep attacks. **Sleep apnoea in a teenager** causes sleepiness, but laughter does not make the knees give way.
 
 Q: Which is the best first-line treatment for chronic insomnia disorder in adults?
-- Long-term zolpidem
+- Long-term zolpidem, five or more nights each week
 - *Cognitive behavioural therapy for insomnia (CBT-I)
-- Alcohol at night
-- Antipsychotics
-> **Cognitive behavioural therapy for insomnia (CBT-I)** is right: it works, and it lasts. **Long-term zolpidem** brings tolerance and dependence. **Alcohol at night** breaks up sleep and is dangerous with tablets. **Antipsychotics** have serious side effects and are not a sleep treatment.
+- Alcohol at night, in a small and measured amount
+- Antipsychotics at a low dose, taken before bed
+> **Cognitive behavioural therapy for insomnia (CBT-I)** is right: it works, and it lasts. **Long-term zolpidem, five or more nights each week** brings tolerance and dependence. **Alcohol at night, in a small and measured amount** breaks up sleep and is dangerous with tablets. **Antipsychotics at a low dose, taken before bed** have serious side effects and are not a sleep treatment.
 
 Q: Rekha, a nurse, has two jobs and only four hours in bed. She sleeps at once and is sleepy all day. What is her problem?
 - *Too little time for sleep, as she drops off at once
@@ -497,18 +497,18 @@ For frequent sleepwalking or terrors, the parents wake the child 15 to 30 minute
 
 :::mcq
 Q: A 70-year-old man has shouted and kicked in his sleep for years, acting out dreams. This most increases his future risk of:
-- Alzheimer's disease
+- Alzheimer's disease with early memory loss
 - *Parkinson's disease or Lewy body dementia
-- Schizophrenia
-- Narcolepsy
-> **Parkinson's disease or Lewy body dementia** is right: the brainstem areas that switch off the muscles are damaged early. **Alzheimer's disease** is not the one linked with acting out dreams. **Schizophrenia** begins much earlier in life and has no such link. **Narcolepsy** can include it, but it does not start as a later risk at 70.
+- Schizophrenia with a late onset
+- Narcolepsy with sudden daytime sleep
+> **Parkinson's disease or Lewy body dementia** is right: the brainstem areas that switch off the muscles are damaged early. **Alzheimer's disease with early memory loss** is not the one linked with acting out dreams. **Schizophrenia with a late onset** begins much earlier in life and has no such link. **Narcolepsy with sudden daytime sleep** can include it, but it does not start as a later risk at 70.
 
 Q: A teenager who cannot sleep before 3 a.m. and cannot wake for school most likely needs:
-- Long-term hypnotics
+- Long-term hypnotics at bedtime, with a dose that rises slowly
 - *Correctly timed melatonin, morning light and a fixed wake time
-- Antipsychotics
-- More naps
-> **Correctly timed melatonin, morning light and a fixed wake time** is right, because the timing is the problem. **Long-term hypnotics** do not move the clock. **Antipsychotics** have no place here. **More naps** use up sleep pressure and push the night still later.
+- Antipsychotics in a low dose, taken early in the evening
+- More naps after school, to make up for the sleep that is lost
+> **Correctly timed melatonin, morning light and a fixed wake time** is right, because the timing is the problem. **Long-term hypnotics at bedtime, with a dose that rises slowly** do not move the clock. **Antipsychotics in a low dose, taken early in the evening** have no place here. **More naps after school, to make up for the sleep that is lost** use up sleep pressure and push the night still later.
 
 Q: Mohan, 45, has crawling legs every evening since starting an antidepressant. Walking helps. What is the best first step?
 - Give a sleeping tablet for a month and see him again after that
@@ -643,18 +643,18 @@ DSM-5-TR lists functional neurological symptom disorder by its main symptom, suc
 
 :::mcq
 Q: The diagnosis of somatic symptom disorder requires:
-- That the symptoms have no medical explanation
+- That the symptoms have no medical explanation after a full set of tests
 - *An excessive response of thoughts, feelings or behaviours to the symptoms
-- A history of trauma
-- Hallucinations
-> **An excessive response of thoughts, feelings or behaviours to the symptoms** is right. **That the symptoms have no medical explanation** was the old idea, and it was dropped. **A history of trauma** is possible, but not needed. **Hallucinations** belong to other illnesses.
+- A history of trauma in childhood that is linked in time to the symptoms
+- Hallucinations of touch or pain that the person believes are quite real
+> **An excessive response of thoughts, feelings or behaviours to the symptoms** is right. **That the symptoms have no medical explanation after a full set of tests** was the old idea, and it was dropped. **A history of trauma in childhood that is linked in time to the symptoms** is possible, but not needed. **Hallucinations of touch or pain that the person believes are quite real** belong to other illnesses.
 
 Q: Which sign suggests a functional rather than epileptic seizure?
-- Tongue biting on the side
-- Incontinence
+- Tongue biting on the side, with some blood seen on the pillow afterwards
+- Incontinence during the attack, with wet clothes that she does not notice
 - *Eyes tightly closed with resistance to opening, and side-to-side head movement
-- Post-ictal confusion
-> **Eyes tightly closed with resistance to opening, and side-to-side head movement** is right. **Tongue biting on the side** points to epilepsy. **Incontinence** can happen in both, so it does not help much. **Post-ictal confusion**, being muddled after the attack, points to epilepsy.
+- Post-ictal confusion, with deep sleep and a headache for an hour or longer
+> **Eyes tightly closed with resistance to opening, and side-to-side head movement** is right. **Tongue biting on the side, with some blood seen on the pillow afterwards** points to epilepsy. **Incontinence during the attack, with wet clothes that she does not notice** can happen in both, so it does not help much. **Post-ictal confusion, with deep sleep and a headache for an hour or longer**, being muddled after the attack, points to epilepsy.
 
 Q: Gopal has a proven slipped disc. For a year he has read about it six hours a day, fears paralysis and has given up all activity. What fits best?
 - *Somatic symptom disorder, because his response is excessive
@@ -760,18 +760,18 @@ Treatment of dissociative identity disorder and other severe dissociation goes i
 
 :::mcq
 Q: A man is found in another state with no memory of who he is, soon after his business failed. Medical tests are normal. The most likely diagnosis is:
-- Dementia
+- Dementia of early onset, with loss of names
 - *Dissociative amnesia with dissociative fugue
-- Delirium
-- Malingering always
-> **Dissociative amnesia with dissociative fugue** is right: heavy stress, travel, lost identity, normal tests. **Dementia** comes slowly, and new learning goes first, not one's own name. **Delirium** brings clouded attention that comes and goes, with a physical illness behind it. **Malingering always** is too quick; think of it only when there is a clear reward.
+- Delirium from an infection not yet found
+- Malingering always, when money is involved
+> **Dissociative amnesia with dissociative fugue** is right: heavy stress, travel, lost identity, normal tests. **Dementia of early onset, with loss of names** comes slowly, and new learning goes first, not one's own name. **Delirium from an infection not yet found** brings clouded attention that comes and goes, with a physical illness behind it. **Malingering always, when money is involved** is too quick; think of it only when there is a clear reward.
 
 Q: Which treatment is NOT appropriate for dissociative episodes without psychosis?
-- Exploring stressors
-- Psychological therapy
-- Family work
+- Exploring stressors at home and work
+- Psychological therapy over some months
+- Family work to lower the pressure
 - *Antipsychotic medication as first-line
-> **Antipsychotic medication as first-line** is the wrong one: there is no psychosis, and she would only have the side effects. **Exploring stressors** is the heart of the work. **Psychological therapy** helps. **Family work** lowers the pressure at home.
+> **Antipsychotic medication as first-line** is the wrong one: there is no psychosis, and she would only have the side effects. **Exploring stressors at home and work** is the heart of the work. **Psychological therapy over some months** helps. **Family work to lower the pressure** lowers the pressure at home.
 
 Q: Tara says, "It is as if a glass wall stands between me and the world. I know it is there only in my feeling." What tells you it is not psychosis?
 - She is young and has never had a mental illness before now
@@ -898,11 +898,11 @@ Q: Which medicine class most commonly causes delayed orgasm and ejaculation?
 > **SSRIs** are right: more serotonin delays orgasm. **Stimulants** are not known mainly for this. **Antihistamines** cause sleepiness more than this. **Thyroid hormone** does not delay orgasm.
 
 Q: Under Indian law, which statement is correct?
-- Same-sex relations between consenting adults are a crime
+- Same-sex relations between consenting adults are a crime unless both live in the same house
 - *Conversion therapy has been declared professional misconduct by the National Medical Commission
-- Transgender people cannot obtain identity documents
-- Gender identity must be 'treated'
-> **Conversion therapy has been declared professional misconduct by the National Medical Commission** is right. **Same-sex relations between consenting adults are a crime** has been false since 2018. **Transgender people cannot obtain identity documents** is false: the District Magistrate issues certificates, though the rules became stricter in 2026. **Gender identity must be 'treated'** is false, because it is not an illness.
+- Transgender people cannot obtain identity documents that show the gender they live in
+- Gender identity must be 'treated' by a psychiatrist before a person can marry or be employed
+> **Conversion therapy has been declared professional misconduct by the National Medical Commission** is right. **Same-sex relations between consenting adults are a crime unless both live in the same house** has been false since 2018. **Transgender people cannot obtain identity documents that show the gender they live in** is false: the District Magistrate issues certificates, though the rules became stricter in 2026. **Gender identity must be 'treated' by a psychiatrist before a person can marry or be employed** is false, because it is not an illness.
 
 Q: Arvind, 29, cannot get an erection with his wife. Morning erections are normal, and it began after a quarrel about having a child. What is most likely?
 - Early damage to the blood vessels, as seen in diabetes
@@ -1020,11 +1020,11 @@ Q: An adult with anorexia nervosa has a BMI of 16.4. Severity is:
 > **Moderate** is right, 16 to 16.99. **Mild** starts at 17. **Severe** is 15 to 15.99. **Extreme** is below 15.
 
 Q: Refeeding syndrome is mainly caused by a sudden fall in:
-- Sodium
+- Sodium, chloride and bicarbonate
 - *Phosphate, potassium and magnesium
-- Calcium
-- Glucose only
-> **Phosphate, potassium and magnesium** is right: insulin pulls all three into the cells. **Sodium** can fall too, but it is not the core of it. **Calcium** is not the main one. **Glucose only** is wrong; low sugar is a danger of starvation itself.
+- Calcium, vitamin D and iron
+- Glucose only, in the first hours
+> **Phosphate, potassium and magnesium** is right: insulin pulls all three into the cells. **Sodium, chloride and bicarbonate** can fall too, but it is not the core of it. **Calcium, vitamin D and iron** is not the main one. **Glucose only, in the first hours** is wrong; low sugar is a danger of starvation itself.
 
 Q: Russell's sign suggests:
 - Restricting anorexia
@@ -1034,11 +1034,11 @@ Q: Russell's sign suggests:
 > **Self-induced vomiting** is right: hard skin on the knuckles. **Restricting anorexia** has no vomiting. **Binge-eating disorder** has no regular vomiting. **ARFID** has none either.
 
 Q: The best-evidenced medicine for bulimia nervosa is:
-- Bupropion
+- Bupropion 300 mg
 - *Fluoxetine 60 mg
-- Olanzapine
-- Lithium
-> **Fluoxetine 60 mg** is right, a higher dose than is usual for depression. **Bupropion** is forbidden here, because it can cause fits. **Olanzapine** is sometimes used in anorexia. **Lithium** is risky when vomiting disturbs the salts and water of the body.
+- Olanzapine 5 mg
+- Lithium 900 mg
+> **Fluoxetine 60 mg** is right, a higher dose than is usual for depression. **Bupropion 300 mg** is forbidden here, because it can cause fits. **Olanzapine 5 mg** is sometimes used in anorexia. **Lithium 900 mg** is risky when vomiting disturbs the salts and water of the body.
 
 Q: The first-line treatment for chronic insomnia is:
 - Zolpidem nightly
@@ -1048,32 +1048,32 @@ Q: The first-line treatment for chronic insomnia is:
 > **CBT-I** is right: it lasts. **Zolpidem nightly** brings tolerance and dependence. **Alcohol** breaks up sleep. **Long naps** use up sleep pressure.
 
 Q: Cataplexy is:
-- A type of epilepsy
+- A type of epilepsy in which the muscles go stiff and awareness is lost
 - *Sudden muscle weakness triggered by emotion, with preserved awareness
-- A nightmare
-- Sleepwalking
-> **Sudden muscle weakness triggered by emotion, with preserved awareness** is right. **A type of epilepsy** is wrong, though it is often mistaken for one. **A nightmare** happens in sleep. **Sleepwalking** comes from deep sleep.
+- A nightmare from which a person wakes unable to speak or move for a while
+- Sleepwalking that comes after strong emotion or a very long day at work
+> **Sudden muscle weakness triggered by emotion, with preserved awareness** is right. **A type of epilepsy in which the muscles go stiff and awareness is lost** is wrong, though it is often mistaken for one. **A nightmare from which a person wakes unable to speak or move for a while** happens in sleep. **Sleepwalking that comes after strong emotion or a very long day at work** comes from deep sleep.
 
 Q: Loud snoring, witnessed apnoeas and daytime sleepiness need:
-- Sleeping pills
+- Sleeping pills for a few weeks at a low dose
 - *A sleep study for obstructive sleep apnoea
-- Antidepressants only
-- Reassurance
-> **A sleep study for obstructive sleep apnoea** is right, together with advice about driving. **Sleeping pills** can make the pauses in breathing worse. **Antidepressants only** would miss the cause. **Reassurance** leaves him in danger.
+- Antidepressants only, since low mood is likely
+- Reassurance, and a new visit after six months
+> **A sleep study for obstructive sleep apnoea** is right, together with advice about driving. **Sleeping pills for a few weeks at a low dose** can make the pauses in breathing worse. **Antidepressants only, since low mood is likely** would miss the cause. **Reassurance, and a new visit after six months** leaves him in danger.
 
 Q: Sleep terrors arise from:
 - REM sleep, late in the night
 - *Deep NREM sleep, early in the night
-- Wakefulness
-- Daytime naps
-> **Deep NREM sleep, early in the night** is right, so the child remembers nothing. **REM sleep, late in the night** is the time of nightmares. **Wakefulness** is wrong. **Daytime naps** are not the usual time.
+- Wakefulness, just before falling asleep
+- Daytime naps after a very short night
+> **Deep NREM sleep, early in the night** is right, so the child remembers nothing. **REM sleep, late in the night** is the time of nightmares. **Wakefulness, just before falling asleep** is wrong. **Daytime naps after a very short night** are not the usual time.
 
 Q: Acting out dreams in an older man is an early sign of:
-- Alzheimer's disease
+- Alzheimer's disease of the usual late type
 - *Parkinson's disease or Lewy body dementia
-- Depression
-- Narcolepsy type 2
-> **Parkinson's disease or Lewy body dementia** is right, often years ahead. **Alzheimer's disease** is not the one linked with it. **Depression** is not announced this way. **Narcolepsy type 2** begins in youth.
+- Depression with early morning waking
+- Narcolepsy type 2 without cataplexy
+> **Parkinson's disease or Lewy body dementia** is right, often years ahead. **Alzheimer's disease of the usual late type** is not the one linked with it. **Depression with early morning waking** is not announced this way. **Narcolepsy type 2 without cataplexy** begins in youth.
 
 Q: Which blood test matters most in restless legs syndrome?
 - Vitamin D
@@ -1083,32 +1083,32 @@ Q: Which blood test matters most in restless legs syndrome?
 > **Ferritin** is right, because low iron stores make the legs worse. **Vitamin D** is not the key test. **Uric acid** is for gout. **Amylase** is for the pancreas.
 
 Q: Somatic symptom disorder is defined mainly by:
-- Absence of a medical cause
+- Absence of a medical cause after all the usual tests are done
 - *Excessive thoughts, feelings or behaviours about body symptoms
-- Faking symptoms
-- Trauma history
-> **Excessive thoughts, feelings or behaviours about body symptoms** is right. **Absence of a medical cause** is the old idea. **Faking symptoms** belongs to factitious disorder and malingering. **Trauma history** is not needed.
+- Faking symptoms to be looked after by doctors and by family
+- Trauma history in early life, with memories felt in the body
+> **Excessive thoughts, feelings or behaviours about body symptoms** is right. **Absence of a medical cause after all the usual tests are done** is the old idea. **Faking symptoms to be looked after by doctors and by family** belongs to factitious disorder and malingering. **Trauma history in early life, with memories felt in the body** is not needed.
 
 Q: Hoover's sign is used in diagnosing:
-- Epilepsy
+- Epilepsy of one side
 - *Functional limb weakness
-- Stroke
-- Parkinson's disease
-> **Functional limb weakness** is right: the leg pushes down when attention is elsewhere. **Epilepsy** is examined with EEG. **Stroke** weakness does not come back in this way. **Parkinson's disease** shows stiffness, slowness and tremor.
+- Stroke in the first hours
+- Early Parkinson's disease
+> **Functional limb weakness** is right: the leg pushes down when attention is elsewhere. **Epilepsy of one side** is examined with EEG. **Stroke in the first hours** brings a weakness that does not come back in this way. **Early Parkinson's disease** shows stiffness, slowness and tremor.
 
 Q: A carer who secretly induces illness in a child has:
-- Malingering
-- Somatic symptom disorder
+- Malingering through another person, which brings a reward
+- Somatic symptom disorder, passed from parent to child
 - *Factitious disorder imposed on another, which is child abuse
-- Illness anxiety disorder
-> **Factitious disorder imposed on another, which is child abuse** is right, and the child is protected first. **Malingering** is faking for a reward. **Somatic symptom disorder** has no faking. **Illness anxiety disorder** is honest fear.
+- Illness anxiety disorder about the health of a loved one
+> **Factitious disorder imposed on another, which is child abuse** is right, and the child is protected first. **Malingering through another person, which brings a reward** is faking for a reward. **Somatic symptom disorder, passed from parent to child** has no faking. **Illness anxiety disorder about the health of a loved one** is honest fear, with nothing done to the child.
 
 Q: Dhat syndrome is best managed by:
-- Ridicule
-- Many tests
+- Ridicule, so that he sees how foolish the belief is, and then no more visits for the complaint
+- Many tests, repeated every few months, so that he can see for himself that nothing is wrong
 - *Respectful education about sexual physiology and treating underlying anxiety or depression
-- Antipsychotics
-> **Respectful education about sexual physiology and treating underlying anxiety or depression** is right. **Ridicule** drives him to quacks. **Many tests** confirm his fear. **Antipsychotics** are not needed, because the belief is shared in his culture.
+- Antipsychotics for at least six months, because a fixed false belief about the body is a delusion
+> **Respectful education about sexual physiology and treating underlying anxiety or depression** is right. **Ridicule, so that he sees how foolish the belief is, and then no more visits for the complaint** drives him to quacks. **Many tests, repeated every few months, so that he can see for himself that nothing is wrong** confirm his fear. **Antipsychotics for at least six months, because a fixed false belief about the body is a delusion** are not needed, because the belief is shared in his culture.
 
 Q: Which is NOT required for a paraphilic disorder?
 - Recurrent intense sexual interest

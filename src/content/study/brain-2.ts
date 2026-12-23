@@ -187,10 +187,10 @@ Q: Which receptor is a Gq-coupled target of psychedelic drugs?
 > Psychedelics switch on 5-HT2A, which works through Gq. 5-HT1A works through Gi, and buspirone acts there. 5-HT3 is a fast gate with no G-protein. D2 works through Gi and is the target of antipsychotics.
 
 Q: Zuranolone and brexanolone act mainly as:
-- D2 antagonists
+- Antagonists of dopamine D2 receptors in the limbic system
 - *Positive allosteric modulators of GABA-A receptors (neurosteroids)
-- NMDA antagonists
-- Serotonin reuptake inhibitors
+- Antagonists of NMDA glutamate receptors, like ketamine
+- Inhibitors of serotonin reuptake, like the SSRIs
 > Zuranolone and brexanolone copy the body's own calming steroid and strengthen GABA at the GABA-A gate. D2 antagonists are antipsychotics. NMDA antagonists include ketamine. Serotonin reuptake inhibitors are the SSRIs.
 :::
 
@@ -586,10 +586,10 @@ Notice what the right answer does. It gives a number they can hold: for someone 
 
 :::mcq
 Q: Which statement about the heritability of schizophrenia is correct?
-- It means 80 per cent of an individual's illness is caused by genes
+- It means 80 per cent of an individual's illness is caused by genes and the rest by upbringing
 - *It describes how much of the variation in risk across a population relates to genetic differences
-- It proves the illness cannot be treated
-- It means identical twins are always both affected
+- It proves the illness cannot be treated, because nobody can change the genes a person is born with
+- It means identical twins are always both affected, since they share all of their genes
 > Heritability describes how much of the difference in risk across a group goes with genetic differences. It does not mean that 80 per cent of one person's illness is caused by genes. It does not prove that nothing can be done; the illness is treated every day. Identical twins are both affected in only about 40 to 50 of 100 pairs, not always.
 
 Q: Long-term potentiation depends especially on which receptor acting as a coincidence detector?
@@ -754,17 +754,17 @@ The five-day plan uses a resting MRI to find that spot in each person. Whether t
 
 :::mcq
 Q: Which statement about functional MRI in psychiatry is correct as of Nov 2026?
-- It is the standard test to diagnose depression
+- It is the standard test to diagnose depression in most large hospitals
 - *It is a research tool; no fMRI test is approved to diagnose a primary psychiatric disorder
-- It is required before starting antipsychotics
-- It measures serotonin levels directly
+- It is required before starting antipsychotics, to rule out other brain illness
+- It measures serotonin levels directly, so it can guide the choice of medicine
 > Functional MRI is a research tool, and none is approved to diagnose a primary mental disorder. It is not the standard test for depression, because there is no such test. It is not required before antipsychotics; weight, sugar and an ECG are more useful. It follows blood oxygen and does not measure serotonin.
 
 Q: Alpha rhythm is best seen:
-- In deep sleep
+- In deep sleep, as large slow waves over the front of the head
 - *In an awake, relaxed person with eyes closed, over the back of the head
-- During a seizure
-- In coma
+- During a seizure, as sharp rhythmic spikes over the temporal lobe
+- In coma, as a steady rhythm that does not change with eye opening
 > Alpha appears over the back of the head in an awake, relaxed person with eyes closed. Deep sleep shows large, slow delta waves. A seizure shows sharp, rhythmic spikes. In coma alpha of this normal kind is not expected.
 :::
 
@@ -910,10 +910,10 @@ Antibodies are looked for in blood **and** spinal fluid. In the NMDA type the sp
 
 :::mcq
 Q: A 19-year-old develops psychosis over a week after a fever, then has a seizure and abnormal mouth movements. The key next step is:
-- Start clozapine
+- Start clozapine, because psychosis with a seizure means a resistant illness
 - *Urgent neurological work-up including antibody testing in blood and spinal fluid
-- Discharge with outpatient follow-up in a month
-- Start ECT immediately
+- Discharge him with a sedative and arrange outpatient follow-up in a month
+- Start ECT immediately, because the illness is severe and moving fast
 > Psychosis over one week after a fever, with a seizure and mouth movements, points to autoimmune encephalitis, so he needs neurology and antibody tests now. Clozapine lowers the seizure threshold and treats a different illness. Going home for a month could cost his life. ECT is not the first step when the cause has not been looked for.
 
 Q: Lithium is most likely to affect which gland?
@@ -1189,10 +1189,10 @@ Score 80% or more to complete the module.
 
 :::mcq
 Q: The parasympathetic system is responsible for:
-- Pupil dilation in fear
+- Widening the pupils and airways in fear
 - *Slowing the heart and promoting digestion
-- Releasing cortisol
-- Voluntary movement
+- Releasing cortisol from the adrenal cortex
+- Moving the arm and leg muscles at will
 > The parasympathetic system slows the heart and helps digestion: rest and digest. Pupils widen in fear through the sympathetic system. Cortisol is released by the adrenal cortex on orders from the pituitary. Voluntary movement belongs to the somatic system.
 
 Q: Which ion rushes into the neuron during the rising phase of the action potential?
@@ -1203,17 +1203,17 @@ Q: Which ion rushes into the neuron during the rising phase of the action potent
 > Sodium rushes in when the voltage-gated sodium channels open. Potassium leaves afterwards and ends the spike. Chloride enters when a brake signal arrives. Magnesium plugs the NMDA gate and does not carry the spike.
 
 Q: Microglia are best described as:
-- Myelin-making cells
+- The cells that make myelin inside the brain
 - *The brain's immune cells that also prune synapses
-- Cells forming the blood-brain barrier alone
-- Neurons in the cerebellum
+- Cells that form the blood-brain barrier alone
+- Small neurons found only in the cerebellum
 > Microglia are the immune cells of the brain and also remove unused synapses. Myelin is made by oligodendrocytes and Schwann cells. The blood-brain barrier is formed by vessel walls with help from astrocytes. They are not neurons, in the cerebellum or anywhere else.
 
 Q: Which step triggers vesicles to release their transmitter?
-- Potassium leaving the cell
+- Potassium leaving the axon terminal
 - *Calcium entering the axon terminal
-- Myelin breaking down
-- Receptors upregulating
+- Myelin breaking down at the terminal
+- Receptors upregulating on the next cell
 > Calcium entering the axon terminal makes vesicles fuse and release. Potassium leaving the cell only ends the spike. Myelin does not break down to send a signal. Receptors upregulating is a slow change on the receiving side.
 
 Q: Noradrenaline is synthesised from:
@@ -1259,17 +1259,17 @@ Q: A patient can speak fluently and understands well but cannot repeat sentences
 > The arcuate fasciculus joins hearing words to saying them, so its loss spoils repetition alone. Damage to Broca's area makes speech slow. Damage to Wernicke's area takes away understanding. The occipital lobe serves vision.
 
 Q: A retired teacher becomes apathetic, speaks little and sits for hours without starting any activity. The most likely frontal area affected is the:
-- Orbitofrontal cortex
+- Orbitofrontal cortex above the eyes
 - *Medial frontal cortex and anterior cingulate
-- Occipital cortex
-- Primary motor cortex
+- Occipital cortex at the back of the head
+- Primary motor cortex in the precentral gyrus
 > The medial frontal cortex with the anterior cingulate starts action, and its loss gives apathy. Orbitofrontal damage gives loose, tactless behaviour. The occipital cortex serves vision. Primary motor cortex damage gives weakness, not lack of drive.
 
 Q: Henry Molaison could still learn mirror tracing because:
-- His hippocampus was intact
+- His hippocampus was intact on one side, and one side is enough to learn a new skill
 - *Procedural memory depends on the basal ganglia and cerebellum, not the hippocampus
-- He was faking amnesia
-- Working memory stores skills
+- He was faking amnesia for events, and the drawing task showed what he could recall
+- Working memory stores skills for years, and his working memory was normal
 > Mirror tracing is a skill, and procedural memory uses the basal ganglia and cerebellum. His hippocampus had been removed on both sides, so it was not intact. He was not faking; he truly did not recall practising. Working memory holds things for seconds and stores no skills.
 
 Q: Confabulation is characteristic of:
@@ -1287,21 +1287,21 @@ Q: Which hormone signals "night" to the body?
 > Melatonin from the pineal gland signals night. Cortisol peaks in the early morning. Thyroxine sets the speed of the body. Oxytocin is tied to birth, milk and bonding.
 
 Q: Sleepwalking arises mostly from:
-- REM sleep
-- Stage N1
+- REM sleep (dreaming sleep)
+- Stage N1 (light drowsiness)
 - *Stage N3 (slow-wave sleep)
-- Wakefulness
+- Wakefulness (quiet rest)
 > Sleepwalking comes out of N3, deep slow-wave sleep. In REM sleep the muscles are switched off, so walking is not possible. N1 is only drowsiness. In wakefulness it would not be sleepwalking.
 
 Q: Carbamazepine lowers the level of many other medicines because it:
-- Inhibits CYP enzymes
+- Inhibits CYP enzymes, so they are cleared slowly
 - *Induces CYP enzymes, including its own metabolism
-- Blocks their absorption
-- Binds them in the blood
+- Blocks their absorption from the small intestine
+- Binds them in the blood so they cannot act
 > Carbamazepine induces liver enzymes, so many medicines, and carbamazepine itself, are cleared faster. If it inhibited the enzymes, the levels would rise. It does not block absorption. Binding in the blood does not explain a lasting fall.
 
 Q: A medicine with a half-life of 24 hours, given daily, reaches steady state in about:
-- 1 day
+- About 1 day
 - *4 to 5 days
 - 2 weeks
 - 6 weeks
@@ -1315,10 +1315,10 @@ Q: Which medicine has the narrowest therapeutic index?
 > Lithium has the narrowest gap between helping and harming, so its level is measured. Sertraline, fluoxetine and escitalopram are SSRIs with a wide gap.
 
 Q: The delay in SSRI benefit is best explained at first by:
-- Slow absorption from the gut
+- Slow absorption from the gut, so that the blood level takes several weeks to begin rising
 - *5-HT1A autoreceptors initially reducing serotonin neuron firing until they desensitise
-- The SSRI not reaching the brain for weeks
-- Liver enzymes destroying the SSRI
+- The SSRI not reaching the brain for weeks, because the blood-brain barrier holds it back
+- Liver enzymes destroying the SSRI until they are used up after two to three weeks
 > Autoreceptors first slow the serotonin neurons, and only when they tire of doing so does release rise. Absorption from the gut takes hours. The medicine does reach the brain in the first days. The liver removes some of it but does not destroy it all.
 
 Q: A fear that was extinguished in therapy returns after a frightening new life event. This is:
@@ -1329,45 +1329,45 @@ Q: A fear that was extinguished in therapy returns after a frightening new life 
 > A new frightening event woke the old fear, which is reinstatement. Renewal needs a change of place. Habituation is a fading response to something repeated. Sensitisation alone is a growing response, without an earlier treated fear.
 
 Q: In addiction, control over drug-taking shifts over time from:
-- Dorsal to ventral striatum
+- Dorsal (habit) to ventral (goal-directed) striatum
 - *Ventral (goal-directed) to dorsal (habit) striatum
-- Cerebellum to occipital cortex
-- Brainstem to hippocampus
+- Cerebellum (timing) to occipital cortex (vision)
+- Brainstem (arousal) to hippocampus (memory)
 > Control moves from the ventral striatum, which acts for a goal, to the dorsal striatum, which runs habits. Dorsal to ventral is the wrong way round. The cerebellum and occipital cortex are not the main players. Nor does control pass from brainstem to hippocampus.
 
 Q: Which is TRUE about polygenic risk scores as of Nov 2026?
-- They can diagnose schizophrenia in an individual
+- They can diagnose schizophrenia in an individual before symptoms begin
 - *They are research tools with little power to predict an individual's illness
-- They are recommended before all pregnancies
-- They work equally well in all ancestries
+- They are recommended before all pregnancies to choose a healthy embryo
+- They work equally well in people of all ancestries across the world
 > The scores help research and say little about one person. They cannot diagnose schizophrenia. Nobody recommends them before all pregnancies. They work worse, not equally well, in people whose ancestry was not in the studies.
 
 Q: A 22q11.2 deletion is important in psychiatry because it:
-- Causes Down syndrome
+- Causes Down syndrome in most carriers
 - *Carries a high lifetime risk of psychosis
-- Protects against depression
-- Causes Huntington's disease
+- Protects against depression in adult life
+- Causes Huntington's disease in middle age
 > About 1 in 4 people with a 22q11.2 deletion develop a psychotic illness. Down syndrome comes from an extra chromosome 21. The deletion does not protect against depression. Huntington's disease comes from a repeat on chromosome 4.
 
 Q: Which scan best supports a diagnosis of Lewy body dementia?
-- Plain CT
+- Plain CT of the head without contrast
 - *Dopamine transporter (DAT) SPECT
-- fMRI during a memory task
-- EEG alone
+- Functional MRI during a memory task
+- EEG alone, recorded while awake
 > A DAT scan shows the loss of dopamine pumps found in Lewy body dementia. Plain CT may look normal or show only shrinkage. fMRI during a memory task is research. EEG alone may slow in many illnesses.
 
 Q: rTMS for depression is usually applied over the:
-- Occipital cortex
+- Primary visual occipital cortex
 - *Left dorsolateral prefrontal cortex
-- Cerebellum
-- Brainstem
+- Right cerebellar hemisphere
+- Upper brainstem near the pons
 > The usual target is the left dorsolateral prefrontal cortex. The occipital cortex serves vision. The cerebellum is not the standard target. The brainstem lies too deep for the coil.
 
 Q: A young woman with new psychosis, seizures and orofacial dyskinesia should be tested for:
-- Thyroid antibodies only
+- Antithyroid peroxidase antibodies only
 - *Anti-NMDA receptor antibodies
-- HLA-B*15:02
-- Vitamin D only
+- The HLA-B*15:02 gene variant
+- Low vitamin D in the blood only
 > New psychosis with seizures and mouth movements points to anti-NMDA receptor encephalitis. Thyroid antibodies only would miss it. HLA-B*15:02 is tested before carbamazepine. Vitamin D only would miss a treatable emergency.
 
 Q: HLA-B*15:02 testing is recommended before starting which medicine in at-risk Asian patients?
@@ -1378,10 +1378,10 @@ Q: HLA-B*15:02 testing is recommended before starting which medicine in at-risk 
 > HLA-B*15:02 predicts severe skin reactions with carbamazepine. Lithium needs kidney and thyroid tests. Valproate needs liver tests and a talk about pregnancy. Sertraline needs no gene test of this kind.
 
 Q: Xanomeline-trospium is notable because it:
-- Is a long-acting injectable haloperidol
+- Is a long-acting injectable form of haloperidol that is given once a month
 - *Treats schizophrenia through muscarinic receptors without direct D2 blockade
-- Is an NMDA antagonist for depression
-- Is a GABA-A modulator for postpartum depression
+- Is an NMDA antagonist that lifts depression within hours of the first dose
+- Is a GABA-A modulator taken for two weeks for postpartum depression
 > Xanomeline-trospium acts on muscarinic receptors without directly blocking D2. It is a capsule and has nothing to do with haloperidol injections. NMDA antagonists for depression are ketamine and esketamine. The GABA-A medicine for depression after childbirth is zuranolone.
 
 Q: Vasopressin (ADH) is released from the:
@@ -1392,10 +1392,10 @@ Q: Vasopressin (ADH) is released from the:
 > Vasopressin is made in the hypothalamus and released from the posterior pituitary. The anterior pituitary makes ACTH, TSH, prolactin and others. The adrenal medulla makes adrenaline. The pineal gland makes melatonin.
 
 Q: Ghrelin is best described as a:
-- Fullness hormone from fat
+- Fullness hormone from the fat cells
 - *Hunger hormone from the stomach
-- Thyroid hormone
-- Sex hormone
+- Thyroid hormone that raises body heat
+- Sex hormone from the ovaries and testes
 > Ghrelin comes from the empty stomach and says "eat". The fullness hormone from fat is leptin. Thyroid hormone sets the speed of the body. Sex hormones come from the ovaries and testes.
 
 Q: A split-brain patient's left hemisphere invents a reason for an action started by the right hemisphere. This illustrates:
@@ -1406,10 +1406,10 @@ Q: A split-brain patient's left hemisphere invents a reason for an action starte
 > The speaking half explains what it did not start: the interpreter. The Wada test puts one half to sleep. Dichotic listening plays different words to each ear. Anosognosia is not knowing about one's own loss.
 
 Q: In twin studies, the influence that makes siblings different from each other is called:
-- Additive genetics
-- Shared environment
+- Additive genetic influence
+- Shared (family) environment
 - *Unique (non-shared) environment
-- Assortative mating
+- Assortative mating of parents
 > The unique environment makes siblings differ. Additive genetics and the shared environment make them alike. Assortative mating means that people choose partners like themselves.
 
 Q: Children of mothers with schizophrenia adopted at birth into healthy families still showed raised risk. This came from:
@@ -1434,10 +1434,10 @@ Q: Tetrodotoxin abolishes action potentials but barely changes the resting poten
 > Tetrodotoxin plugs voltage-gated sodium channels, and rest does not depend on them. If it blocked potassium leak channels, the resting potential would change. It does not stop the pump. It does not open chloride channels.
 
 Q: Lambert-Eaton syndrome is caused by antibodies against:
-- Postsynaptic nicotinic receptors
+- Postsynaptic muscle nicotinic receptors
 - *Presynaptic voltage-gated calcium channels
-- NMDA receptors
-- Acetylcholinesterase
+- NMDA glutamate receptors in the brain
+- Acetylcholinesterase in the synaptic gap
 > The antibodies hit calcium channels on the sending side, so too little acetylcholine is released. Antibodies against nicotinic receptors on the muscle cause myasthenia gravis. Antibodies against NMDA receptors cause encephalitis. Acetylcholinesterase is blocked by pesticides.
 
 Q: The rate-limiting enzyme in the synthesis of dopamine and noradrenaline is:
@@ -1455,10 +1455,10 @@ Q: Which receptor is a G-protein receptor coupled to Gi?
 > D2 works through Gi and lowers cyclic AMP. 5-HT3, NMDA and nicotinic receptors are fast gates with no G-protein.
 
 Q: A stab wound hemisects the right side of the thoracic cord. Below the lesion there will be:
-- Left weakness and right pain loss
+- Left weakness and loss of vibration, with right loss of pain and temperature
 - *Right weakness and loss of vibration, with left loss of pain and temperature
-- Bilateral weakness only
-- No sensory loss
+- Bilateral weakness only, with every kind of sensation kept on both sides
+- No sensory loss, with right weakness that recovers within a few hours
 > Movement and vibration fibres cross in the medulla, so they are lost on the same side as the wound. Pain and temperature fibres cross in the cord, so they are lost on the other side. Left weakness with right pain loss would be a wound on the left. Bilateral weakness only would need both sides damaged. Sensation is certainly affected.
 
 Q: Bilateral sixth nerve palsy, ataxia and confusion in a malnourished drinker suggest:
@@ -1497,45 +1497,45 @@ Q: Cortisol is produced mainly by the:
 > The middle layer, the zona fasciculata, makes cortisol: salt, sugar, sex, from outside in. The zona glomerulosa makes aldosterone. The zona reticularis makes weak sex hormones. The adrenal medulla makes adrenaline.
 
 Q: Prolactin taken soon after an event may help distinguish:
-- Delirium from dementia
+- Delirium from dementia in an elderly person with confusion
 - *Epileptic seizures from functional (dissociative) seizures
-- Mania from schizophrenia
-- Depression from anxiety
+- Mania from schizophrenia in a first episode of psychosis
+- Depression from anxiety in a person with panic attacks
 > Prolactin often rises for a short time after a generalised epileptic seizure and usually not after a functional one, so it can support the history. A normal level does not rule out epilepsy. It does not tell delirium from dementia. It does not separate mania from schizophrenia, or depression from anxiety.
 
 Q: In chronic PTSD, the HPA axis typically shows:
-- High cortisol with non-suppression
+- High cortisol with non-suppression after dexamethasone
 - *Normal or low cortisol with enhanced negative feedback
-- Absent ACTH
-- Raised thyroid hormone
+- Absent ACTH with failure of the adrenal glands
+- Raised thyroid hormone with a low ACTH level
 > In long-lasting PTSD cortisol is often normal or low, with a brake that works too well. High cortisol with non-suppression is found in some severe depression. ACTH is not absent. Raised thyroid hormone is not the typical finding.
 
 Q: Shortened REM latency is:
-- Specific to depression
+- Specific to depression, so finding it confirms the diagnosis in any patient
 - *Found in depression but also in narcolepsy, schizophrenia and other conditions
-- Never found in depression
-- Caused only by antidepressants
+- Never found in depression, where the first REM period always comes late
+- Caused only by antidepressants, and it goes away when they are stopped
 > Early REM is found in depression, narcolepsy, schizophrenia and other conditions. So it is not specific to depression. "Never found" is wrong, because it is common there. Antidepressants usually delay REM and do not shorten the wait.
 
 Q: The protein whose variation explains part of the MHC-region signal for schizophrenia and which tags synapses for pruning is:
-- BDNF
+- Brain-derived neurotrophic factor
 - *Complement component 4
-- APOE
-- FMR1
+- Apolipoprotein E, type 4
+- Fragile X protein from FMR1
 > Complement component 4 tags synapses, and microglia then remove them. BDNF helps synapses grow. APOE is linked with Alzheimer's disease. FMR1 is the gene of fragile X syndrome.
 
 Q: Meaney's work showed that high maternal licking and grooming produces offspring with:
 - More methylation of the glucocorticoid receptor gene and larger stress responses
 - *Less methylation of the glucocorticoid receptor gene and smaller stress responses
-- No epigenetic change
-- Changes only in the liver
+- No epigenetic change, because pups inherit their stress responses from birth
+- Epigenetic changes only in the liver, with no effect on the stress response
 > Well-licked pups had fewer methyl tags on the stress receptor gene, a better brake and a calmer response. More methylation with larger stress responses was found in pups who were licked little. There was a clear epigenetic change. It was found in the hippocampus, not only in the liver.
 
 Q: Antidepressant-like effects of fluoxetine in mice were abolished when researchers blocked:
-- Dopamine release
+- Dopamine release in the striatum
 - *Hippocampal neurogenesis
-- Melatonin synthesis
-- Thyroid hormone
+- Melatonin synthesis at night
+- Thyroid hormone production
 > When new neurons in the hippocampus were prevented, the drug lost its effect in those mice. Dopamine release, melatonin and thyroid hormone were not what was blocked. Whether this holds in people is still debated.
 
 Q: Volkow's raclopride PET studies of people addicted to cocaine and alcohol showed:
@@ -1553,10 +1553,10 @@ Q: The amyloid precursor protein gene is on chromosome 21, which explains early 
 > The gene for the amyloid precursor protein is on chromosome 21, and Down syndrome brings three copies. Fragile X syndrome involves the X chromosome. In Turner syndrome one X is missing. Williams syndrome is a small deletion on chromosome 7.
 
 Q: A patient with dementia with Lewy bodies should usually avoid:
-- Rivastigmine
+- Rivastigmine and other cholinesterase inhibitors
 - *Typical antipsychotics such as haloperidol
-- Sleep hygiene
-- Physiotherapy
+- Sleep hygiene and regular daytime light
+- Physiotherapy for balance and walking
 > Haloperidol can cause severe stiffness, collapse and even death in Lewy body dementia. Rivastigmine often helps these patients. Sleep hygiene and physiotherapy are safe and useful.
 
 Q: Interferon-alpha treatment causes depression in a substantial minority of patients, which supports:

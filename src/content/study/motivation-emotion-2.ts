@@ -255,7 +255,7 @@ To help, lower the fear near the goal. A friendly call the evening before, or a 
 Q: Reminding yourself before a viva that the examiners want to see how you think, not to trap you, is an example of:
 - Response modulation
 - *Cognitive change (reappraisal)
-- Situation selection
+- Situation selection by choice
 - Attentional deployment
 > Response modulation would be slow breathing once the fear is there. Changing the meaning of the viva is cognitive change, or reappraisal. Situation selection would be choosing whether to go. Attentional deployment would be thinking about something else.
 
@@ -569,9 +569,9 @@ Judge a feeling by the person's **own** world. Loud crying at a funeral, or sile
 :::mcq
 Q: Motivational interviewing's emphasis on drawing out the client's own reasons for change fits most closely with:
 - *Self-determination theory's emphasis on autonomy
-- Drive-reduction theory
-- Opponent-process theory
-- The James-Lange theory
+- Drive-reduction theory's emphasis on bodily need
+- Opponent-process theory's emphasis on after-feelings
+- The James-Lange theory's emphasis on the body
 > Self-determination theory fits, because both let the reasons for change come from the person. Drive-reduction theory is about bodily needs such as thirst. Opponent-process theory is about after-feelings that grow. The James-Lange theory is about how a feeling arises from the body.
 
 Q: A patient says, "I don't know what I feel, I just have a headache and pressure in my chest." He struggles to name any emotion across several sessions. This best fits:
@@ -1694,8 +1694,8 @@ Q: In Alderfer's theory, the "R" stands for:
 
 Q: A person high in fear of failure, per Atkinson, is most likely to choose a task that is:
 - Of moderate difficulty
-- Always the hardest
-- Always the easiest
+- Always the hardest, never easy
+- Always the easiest, never hard
 - *Either very easy or very hard
 > Moderate difficulty is chosen by people who love achievement. "Always the hardest" and "always the easiest" each give only half the pattern. Very easy or very hard is right: the one cannot fail, and the other carries no shame.
 
@@ -1714,9 +1714,9 @@ Q: In the SDT continuum, "I exercise because health is important to me" is:
 > External regulation would be a prize or a scolding. Identified regulation fits, because the result matters to the person. Introjected regulation would be guilt or pride. Amotivation would be having no reason at all.
 
 Q: The TAT is used in motivation research mainly to assess:
-- Intelligence
-- Self-efficacy
-- Arousal level
+- General intelligence and reasoning ability
+- Self-efficacy for a particular task
+- Bodily arousal level before a challenge
 - *Implicit motives such as nAch, nAff and nPow
 > Intelligence is tested with other tools. Self-efficacy is asked about directly. Arousal is measured in the body. The TAT brings out implicit motives such as achievement, affiliation and power.
 
@@ -1728,10 +1728,10 @@ Q: Successful entrepreneurs, according to McClelland, typically score high on:
 > Need for affiliation makes people avoid conflict. Personalised power serves one's own image. Need for achievement fits people who start businesses, with moderate risks and quick feedback. Fear of success would hold a person back.
 
 Q: Experience seeking, disinhibition and boredom susceptibility are subscales of:
-- The PANAS
+- The Positive and Negative Affect Schedule
 - *Zuckerman's Sensation Seeking Scale
-- The SRRS
-- The MSCEIT
+- The Social Readjustment Rating Scale
+- The MSCEIT test of emotional intelligence
 > The PANAS measures positive and negative affect. Zuckerman's Sensation Seeking Scale has these three and thrill and adventure seeking. The SRRS lists life events. The MSCEIT tests emotional intelligence.
 
 Q: In the flow model, high challenge with low skill produces:
@@ -1770,10 +1770,10 @@ Q: A person who is aroused for no obvious reason looks to the situation to decid
 > Cannon-Bard theory has no search for a label. Facial feedback is about the expression. Opponent process is about after-feelings. The two-factor theory says that unexplained arousal takes its name from the situation.
 
 Q: Lazarus would say two students feel differently about the same exam because they:
-- Have different thalamic activity
-- Have different display rules
+- Have different activity in the thalamus of the brain
+- Have different display rules for showing emotion
 - *Appraise its meaning for their wellbeing differently
-- Differ only in arousal level
+- Differ only in the level of their bodily arousal
 > Thalamic activity belongs to Cannon-Bard. Display rules decide what is shown, not what is felt. The appraisal of what the exam means is Lazarus's answer. Arousal level alone cannot say which emotion it is.
 
 Q: Which is NOT one of Ekman's original six basic emotions?
@@ -1784,10 +1784,10 @@ Q: Which is NOT one of Ekman's original six basic emotions?
 > Disgust is one of the six. Guilt is not; it needs a judgement about oneself. Surprise is one of the six. Fear is one of the six, with happiness, sadness and anger.
 
 Q: The Facial Action Coding System codes expressions as:
-- Rasas
-- Valence and arousal
+- Rasas, the shared flavours of feeling in drama
+- Positions on two scales, valence and arousal
 - *Combinations of numbered muscle movements (action units)
-- Primary and secondary appraisals
+- Primary and secondary appraisals of the event
 > Rasas belong to the Natyashastra. Valence and arousal belong to Russell's circumplex. Numbered muscle movements, called action units, are the code of FACS. Appraisals belong to Lazarus.
 
 Q: In the Natyashastra, the outward expressions of an emotion, such as tears or trembling, are called:
@@ -1798,9 +1798,9 @@ Q: In the Natyashastra, the outward expressions of an emotion, such as tears or 
 > Vibhava are the causes of the emotion. Anubhava are the outward expressions, such as tears. Sthayi bhava is the lasting emotion underneath. Rasa is what the audience tastes.
 
 Q: Patient S.M., with bilateral amygdala damage, showed:
-- Loss of all emotions
-- Hypersexuality and hyperorality
-- Inability to feel disgust
+- Loss of all emotions, both pleasant and unpleasant
+- Hypersexuality and hyperorality, with a tame manner
+- Inability to feel disgust, with fear still intact
 - *Absent fear to external threats but intact other emotions
 > She did not lose all emotions. Hypersexuality and hyperorality belong to Klüver-Bucy syndrome. Loss of disgust is linked with the insula. She did not fear dangers outside her body, and her other emotions remained.
 
@@ -1812,8 +1812,8 @@ Q: The somatic marker hypothesis is associated with:
 > Damasio proposed it after work with people who had damage to the vmPFC. LeDoux described the two roads to fear. Papez described a loop for emotion. Plutchik made a wheel of emotions.
 
 Q: Hiding one's anger behind a calm face, according to Gross, is:
-- Cognitive change
-- Situation selection
+- Cognitive change (reappraisal)
+- Situation selection (avoidance)
 - *Response modulation (suppression)
 - Attentional deployment
 > Cognitive change would be seeing the event differently. Situation selection would be not going. Hiding the anger is response modulation, because the emotion has already formed. Attentional deployment would be thinking of something else.
@@ -1840,17 +1840,17 @@ Q: The Indian life events scale developed by Gurmeet Singh and colleagues is the
 > The PSLES is the Indian scale of Gurmeet Singh and colleagues. The SRRS is the scale of Holmes and Rahe. The LEDS is a long interview about events. The DS14 measures Type D.
 
 Q: Kobasa's hardiness research was done with:
-- Medical students during exams
-- Skydivers
-- Rats in a maze
+- Medical students during their final exams
+- Skydivers before and after a jump
+- Rats exposed to shocks in a maze
 - *Business executives during a company break-up
 > Medical students in exams were studied for changes in immunity. Skydivers belong to opponent-process theory. Rats belong to Selye and Miller. Kobasa studied managers whose company was breaking up.
 
 Q: Allostatic load refers to:
 - *The cumulative physiological cost of repeated or prolonged stress responses
-- The set point for body weight
-- The first stage of GAS
-- A coping strategy
+- The set point that the body defends for its weight and its energy stores
+- The first stage of GAS, in which the body gets ready to fight or flee
+- A coping strategy in which a person shares heavy tasks with other people
 > The cost to the body of repeated or long stress is allostatic load. The set point for weight belongs to theories of hunger. The first stage of GAS is alarm. A coping strategy is something that a person does.
 
 Q: Chronic stress, according to Segerstrom and Miller's meta-analysis, tends to:

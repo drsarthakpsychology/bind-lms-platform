@@ -261,10 +261,10 @@ This is the same emergency you will study with [[alcohol withdrawal and Wernicke
 
 :::mcq
 Q: Which cranial nerve is sensory only?
-- III Oculomotor
-- V Trigeminal
+- III Oculomotor nerve
+- V Trigeminal nerve
 - *VIII Vestibulocochlear
-- X Vagus
+- X Vagus nerve
 > The oculomotor nerve is motor, for eye movement and the pupil. The trigeminal nerve does both: it feels the face and drives chewing. The vestibulocochlear nerve only brings in hearing and balance, like nerves I and II, which are also purely sensory. The vagus does both.
 
 Q: The vomiting trigger zone that lies outside the blood-brain barrier is the:
@@ -514,24 +514,24 @@ Q: Which is NOT part of the basal ganglia?
 > The putamen is part of the striatum. The globus pallidus and the subthalamic nucleus are basal ganglia too. The thalamus only carries their messages on to the cortex, so it is the odd one out.
 
 Q: In the basal ganglia circuit, dopamine from the substantia nigra pars compacta facilitates movement by:
-- Inhibiting the direct pathway and exciting the indirect pathway
+- Inhibiting the direct pathway via D1 and exciting the indirect pathway via D2
 - *Exciting the direct pathway via D1 and inhibiting the indirect pathway via D2
-- Exciting the subthalamic nucleus
-- Directly exciting motor neurons in the spinal cord
+- Exciting the subthalamic nucleus, which then releases the thalamus from its brake
+- Directly exciting motor neurons in the spinal cord through a long descending tract
 > Inhibiting the direct and exciting the indirect pathway would hold movement back, the opposite of what dopamine does. Exciting the direct pathway through D1 and inhibiting the indirect one through D2 both ease the brake on the thalamus. Exciting the subthalamic nucleus would press the brake harder. The pars compacta has no direct line to the motor neurons of the cord.
 
 Q: Chronic heavy drinking most commonly causes which cerebellar picture?
-- Intention tremor of one arm
+- Intention tremor of one arm with a normal walk (one lateral hemisphere)
 - *Broad-based unsteady gait with relatively spared arms (anterior vermis)
-- Loss of smell
-- Hemiballismus
+- Loss of smell with normal walking and speech (olfactory bulb)
+- Wild flinging movements of one side, or hemiballismus (subthalamic nucleus)
 > An intention tremor of one arm suggests damage to one cerebellar hemisphere. A broad, unsteady walk with fairly good arms fits, because alcohol harms the front upper vermis, the strip for walking. Loss of smell points to other causes, such as Parkinson's disease. Hemiballismus comes from the subthalamic nucleus.
 
 Q: Thompson's work on classical eyeblink conditioning in rabbits located an essential part of the memory trace in the:
-- Hippocampus
-- Amygdala
+- Hippocampus (CA1 field)
+- Amygdala (central nucleus)
 - *Cerebellum (interpositus nucleus)
-- Motor cortex
+- Motor cortex (precentral gyrus)
 > The hippocampus stores memories of events and is not needed for a simple blink. The amygdala learns fear. The interpositus nucleus of the cerebellum is right: without it the learned blink disappears. The motor cortex is not needed for this reflex.
 
 Q: Mr Rao, 62, takes a new tablet for Parkinson's disease. His wife says he has begun to gamble at night. What fits best?
@@ -754,16 +754,16 @@ Fear of a thing in front of you leans on the central amygdala. Long, vague dread
 
 :::mcq
 Q: Match the hypothalamic nucleus with its function. Which pair is correct?
-- Suprachiasmatic nucleus: satiety
+- Suprachiasmatic nucleus: satiety signals after a full meal
 - *Supraoptic nucleus: vasopressin release to the posterior pituitary
-- Lateral hypothalamus: body clock
-- Mammillary bodies: thirst
+- Lateral hypothalamus: the body clock that is set by daylight
+- Mammillary bodies: thirst when the blood becomes salty
 > The suprachiasmatic nucleus is the body clock, not the seat of fullness. The supraoptic nucleus does make vasopressin and sends it to the posterior pituitary, so this pair is right. The lateral hypothalamus drives hunger and wakefulness. The mammillary bodies serve memory.
 
 Q: In correct order, Papez's circuit runs from the hippocampus via the:
 - *Fornix, mammillary bodies, anterior thalamus, cingulate gyrus
-- Amygdala, hypothalamus, pituitary, adrenal
-- Corpus callosum, insula, cerebellum
+- Amygdala, hypothalamus, anterior pituitary, adrenal cortex
+- Corpus callosum, insula, cerebellum, red nucleus
 - Fornix, caudate, putamen, globus pallidus
 > Fornix, mammillary bodies, anterior thalamus and cingulate gyrus is the right order, and the loop then returns through the parahippocampal cortex. Amygdala, hypothalamus, pituitary, adrenal describes a stress response. Corpus callosum, insula, cerebellum is not a circuit. The list with caudate, putamen and globus pallidus names the basal ganglia.
 
@@ -775,10 +775,10 @@ Q: The thalamic nucleus that projects to the prefrontal cortex and is damaged in
 > The lateral geniculate carries sight. The mediodorsal nucleus talks with the prefrontal cortex and is damaged, with the mammillary bodies, in Korsakoff syndrome. The ventral posterolateral nucleus carries touch and pain. The pulvinar helps visual attention.
 
 Q: A patient with bilateral amygdala destruction would most likely show:
-- Loss of all memory
+- Loss of all memory for past and recent events
 - *Absent fear and poor recognition of fear in faces
-- Cortical blindness
-- Inability to speak
+- Cortical blindness with normal pupil reactions
+- Inability to speak with good understanding
 > Loss of all memory does not follow, because the hippocampus is spared. Absent fear and poor recognition of fear in faces is what patient S.M. shows. Cortical blindness comes from the occipital lobes. Inability to speak comes from the language areas.
 :::
 
@@ -965,10 +965,10 @@ A newer idea says that the cortex is always guessing. The deep layers send guess
 
 :::mcq
 Q: The primary auditory cortex is found in:
-- The angular gyrus
+- The angular gyrus in the inferior parietal lobe
 - *Heschl's gyrus in the superior temporal lobe
-- The precentral gyrus
-- The calcarine sulcus
+- The precentral gyrus in the frontal lobe
+- The calcarine sulcus in the occipital lobe
 > The angular gyrus helps with reading and numbers. Heschl's gyrus, areas 41 and 42, is where sound first reaches the cortex. The precentral gyrus is the motor strip. The calcarine sulcus is where sight arrives.
 
 Q: The ventral visual stream runs from the occipital lobe to the:
@@ -1217,10 +1217,10 @@ Q: Cerebrospinal fluid is produced mainly by the:
 > The arachnoid granulations take the fluid back into the blood. The choroid plexus, inside the ventricles, makes it. The pineal gland makes melatonin. The dura mater is the tough outer cover of the brain.
 
 Q: An older man has a slow magnetic gait, urinary incontinence and slowed thinking; CT shows enlarged ventricles. The most likely diagnosis is:
-- Alzheimer's disease
+- Alzheimer's disease, early stage
 - *Normal pressure hydrocephalus
-- Parkinson's disease
-- Korsakoff syndrome
+- Idiopathic Parkinson's disease
+- Korsakoff syndrome from alcohol
 > In Alzheimer's disease memory usually fails first and the walk stays good for long. Normal pressure hydrocephalus fits the three signs together with wide ventricles, and it may be treatable. Parkinson's disease gives stiffness and a tremor at rest. Korsakoff syndrome is a memory loss after thiamine lack.
 
 Q: Blockage of the cerebral aqueduct would enlarge the:
@@ -1238,10 +1238,10 @@ Q: Late-life depression with white matter changes on MRI, slowed thinking and ex
 > Psychotic depression has delusions or hallucinations. Vascular depression fits: a late start, white matter changes, slowness and poor planning. Seasonal depression follows the time of year. Atypical depression has mood that lifts with good news, with more sleep and appetite.
 
 Q: A woman can write a sentence to dictation but cannot read what she has written. The lesion most likely involves:
-- Broca's area
+- Broca's area in the left frontal lobe and the insula beneath it
 - *The left occipital cortex and the splenium of the corpus callosum
-- The right parietal lobe
-- The cerebellum
+- The right parietal lobe and the white matter just below it
+- The cerebellum and its connections with the motor cortex
 > Damage to Broca's area makes speech effortful. The left occipital cortex with the splenium is right: the words are seen on the right side but cannot reach the language areas. The right parietal lobe gives neglect. The cerebellum gives clumsy movement.
 
 Q: Mr Das, 68, suddenly talks nonsense at dinner. His arm is weak, then he recovers in 20 minutes. What now?

@@ -100,10 +100,10 @@ Q: Ravi, 22, sweats and shakes before every exam, and his heart pounds. Which sy
 > The sympathetic arm of the autonomic nervous system speeds the heart and brings sweating and shaking when we feel threatened. The somatic nervous system moves the muscles we choose to move, and he did not choose this. The parasympathetic arm does the opposite: it slows the heart. The cerebellum steadies movement and balance and does not start a stress response.
 
 Q: A mother asks, "Is my son's depression in his mind or in his brain?" The most accurate reply is:
-- Only in his mind, so medicines cannot help
-- Only in his brain, so talking cannot help
+- Only in his mind: the brain is healthy in depression, so medicines that act on the brain cannot be expected to help
+- Only in his brain: it is a chemical fault like any bodily illness, so talking treatment cannot be expected to help
 - *Both: the same illness can be described in psychological and in biological terms, and both kinds of treatment act on it
-- Neither; it is a weakness of character
+- Neither: it is a weakness of character that shows under stress, and treatment only works once he decides to be strong
 > One illness can be described in psychological and in biological terms, and treatment can act through either. "Only in his mind" is wrong because medicines do help many people. "Only in his brain" is wrong because talking also changes the brain. "Weakness of character" is a judgement and explains nothing.
 :::
 
@@ -280,7 +280,7 @@ Q: A stronger pain stimulus makes a sensory neuron:
 > Spike size is fixed, so a stronger pain is sent as action potentials that come more often. Bigger action potentials do not exist: a spike is all or none. The neuron does not stop firing when pain grows; it fires faster. The resting potential returns to normal after every spike, so nothing is reversed permanently.
 
 Q: Which cells make myelin inside the brain?
-- Microglia
+- Microglial cells
 - Astrocytes
 - *Oligodendrocytes
 - Schwann cells
@@ -393,17 +393,17 @@ A fairer account today is that these medicines start with serotonin, but the ben
 
 :::mcq
 Q: An SSRI mainly acts at which step of transmission?
-- Making the transmitter
-- Storing it in vesicles
+- Making more transmitter in the neuron
+- Storing the transmitter in vesicles
 - *Stopping the signal, by blocking reuptake
-- Releasing calcium
+- Releasing calcium from the nerve ending
 > SSRIs block the pump that takes serotonin back, so the signal is stopped later and lasts longer. They do not help in making the transmitter. They do not change how it is stored in vesicles. Releasing calcium is not a step at all: calcium enters the nerve ending and triggers release.
 
 Q: Which statement about "chemical imbalance" is most accurate?
-- Doctors measure serotonin in the blood to diagnose depression
+- Doctors confirm depression by measuring serotonin in the blood, and they choose the medicine and its dose from how low the level is
 - *There is no test of a "serotonin level" for diagnosis, and the simple deficiency idea is not supported, though medicines that act on serotonin help many people
-- Depression has no link to brain chemistry
-- Therapy cannot change brain chemistry
+- Depression has no link to brain chemistry at all, so any benefit from medicines that act on serotonin comes only from expecting to feel better
+- Medicines correct the brain chemistry of depression, while therapy cannot change brain chemistry and helps only by giving comfort and company
 > There is no test of a "serotonin level" for diagnosis, yet medicines acting on serotonin help many people. Doctors do not measure serotonin in the blood to diagnose depression; they listen and examine. Saying depression has no link to brain chemistry goes too far the other way. Therapy does change the brain, so "cannot" is wrong.
 :::
 
@@ -712,10 +712,10 @@ One neuron often releases two messengers: a fast small one and a slow peptide.
 
 :::mcq
 Q: A patient in alcohol withdrawal is shaky and has a seizure. The best explanation is:
-- Too much dopamine
+- Too much dopamine released once the alcohol has gone
 - *Weakened GABA braking after the brain adapted to alcohol
-- Too little glutamate
-- Too much acetylcholine
+- Too little glutamate after years of heavy drinking
+- Too much acetylcholine acting on muscles and brain
 > Years of alcohol weaken the GABA brake, so when the drinking stops nothing holds glutamate back, and shaking and a seizure follow. Too much dopamine is linked to psychosis, not to withdrawal seizures. Too little glutamate would make a seizure less likely, not more. Too much acetylcholine gives sweating, saliva and slow pulse, and is not how withdrawal works.
 :::
 
@@ -818,10 +818,10 @@ Q: Which gland, controlled by the hypothalamus, directs most other hormone gland
 > The pituitary, under orders from the hypothalamus, directs most other glands. The thyroid sets energy use. The adrenal glands make cortisol and adrenaline. The pineal gland makes melatonin.
 
 Q: A woman's tiredness, weight gain and low mood improve with thyroxine. What lesson does this teach?
-- Depression is always a thyroid problem
+- Depression is always a thyroid problem, so give thyroxine to all
 - *Physical illnesses can look like depression, so screen for them
-- Medicines never help mood
-- Thyroid hormone is a neurotransmitter
+- Medicines never help mood, so the change must be a coincidence
+- Thyroid hormone is a neurotransmitter released between neurons
 > Physical illnesses such as an underactive thyroid can look like depression, so check for them. It is not always the thyroid; most depression is not. Medicines do help mood, and here one did. Thyroid hormone travels in the blood, so it is a hormone and not a neurotransmitter.
 
 Q: Which statement is a myth?
@@ -832,10 +832,10 @@ Q: Which statement is a myth?
 > The 10 per cent claim is the myth: over a day the whole brain is used. Language is mainly on the left in most people. Damage almost anywhere causes some problem. The cerebellum does help balance.
 
 Q: The ventricles of the adult brain develop from:
-- The neural crest
+- The neural crest beside the neural tube
 - *The hollow centre of the neural tube
-- The meninges
-- The circle of Willis
+- The meninges that wrap the early brain
+- The circle of Willis at the brain's base
 > The hollow centre of the tube stays hollow and becomes the ventricles. The neural crest forms most peripheral nerves. The meninges are the wrappings of the brain. The circle of Willis is a ring of arteries.
 
 Q: Peripheral nerves and their supporting Schwann cells come mostly from the:
@@ -860,10 +860,10 @@ Q: Which cranial nerve controls the muscles of facial expression?
 > The facial nerve moves the face. The trigeminal nerve gives the face its feeling and moves the chewing muscles. The vagus serves the heart, lungs and gut. The hypoglossal nerve moves the tongue.
 
 Q: CSF is made mainly by the:
-- Arachnoid mater
+- Arachnoid mater around the brain
 - *Choroid plexus in the ventricles
-- Pineal gland
-- Liver
+- Pineal gland behind the thalamus
+- Liver, which sends it in the blood
 > The choroid plexus makes about 500 millilitres of CSF a day inside the ventricles. The arachnoid mater is a wrapping, and CSF drains near it. The pineal gland makes melatonin. The liver makes no CSF.
 
 Q: The commonest type of stroke is caused by:
@@ -881,17 +881,17 @@ Q: Which method would best show whether a confused older patient is having seizu
 > EEG records the brain's electrical activity directly, so it shows a seizure nobody can see. CT shows structure and bleeding. A twin study separates genes from upbringing. Functional MRI follows blood flow, which is too slow and indirect.
 
 Q: Taxi drivers who learned a huge street map had a larger rear hippocampus than bus drivers. The best conclusion is that:
-- People with big hippocampi become taxi drivers
+- People born with big hippocampi become taxi drivers
 - *Experience can change brain structure (neuroplasticity)
-- Driving shrinks the brain
-- The hippocampus is only for driving
+- Years of city driving shrink most of the brain
+- The hippocampus is used only for driving and routes
 > The area grew with years of learning routes, so experience can change brain structure. That people with big hippocampi become taxi drivers was ruled out by following trainees over time. Driving did not shrink the brain; bus drivers were average. The hippocampus also stores new memories of every kind.
 
 Q: A baby with cataracts in both eyes should have surgery early because:
-- Cataracts spread to the brain
+- Cataracts spread from the lens to the brain if they are left alone
 - *Vision depends on a sensitive period when the visual cortex wires up
-- Babies feel no pain from surgery
-- Older children cannot be operated on
+- Babies feel no pain from surgery, so it can be done without anaesthesia
+- Older children cannot be operated on, because the lens has hardened
 > The visual cortex wires itself up in a sensitive period, so the eyes must see early. Cataracts stay in the lens and do not spread. Babies do feel pain and are given anaesthesia. Older children can be operated on, but full vision may no longer develop.
 :::
 
@@ -1449,17 +1449,17 @@ Testing in India needs care too. Letter tasks suit people who read a script with
 
 :::mcq
 Q: A 66-year-old with diabetes suddenly speaks in fluent nonsense with made-up words and cannot follow "close your eyes". He is brought to the psychiatry clinic. The best next step is:
-- Start an antipsychotic for late-onset schizophrenia
+- Start an antipsychotic for late-onset schizophrenia and review him in two weeks
 - *Urgent neurological assessment for a possible left temporal stroke (Wernicke's aphasia)
-- Reassure that it is age-related forgetfulness
-- Refer for psychotherapy
+- Reassure the family that it is age-related forgetfulness and needs no tests
+- Refer him for psychotherapy to find the stress behind the sudden change in speech
 > Sudden fluent nonsense with loss of understanding in a man with diabetes suggests a left temporal stroke, so he needs neurology now. An antipsychotic for schizophrenia would treat an illness that hardly ever begins suddenly at 66. Age-related forgetfulness does not make up words overnight. Psychotherapy cannot treat a blocked artery.
 
 Q: Which test is most sensitive to dorsolateral frontal dysfunction?
-- Naming a pen and a watch
+- Naming a pen and a watch on request
 - *Verbal fluency and set-shifting tasks
-- Reading a sentence aloud
-- Visual acuity
+- Reading a printed sentence aloud
+- Visual acuity on a letter chart
 > Fluency and set-shifting tasks need planning and flexible thinking, which the dorsolateral area provides. Naming a pen tests word finding. Reading aloud tests language and vision. Visual acuity tests the eyes.
 :::
 
@@ -1665,17 +1665,17 @@ Two rarer amnesias to know. In **transient global amnesia** a person past 50 sud
 
 :::mcq
 Q: A woman with severe amnesia after encephalitis cannot remember meeting her therapist, but each week she types faster on the computer. This shows that:
-- Her amnesia is faked
+- Her amnesia is faked, because real amnesia stops all new learning
 - *Procedural memory can be preserved when episodic memory is lost
-- Working memory is the only memory system
-- She has semantic dementia
+- Working memory is the only memory system and hers is intact
+- She has semantic dementia, which spares memory for events
 > Typing is a skill, held in procedural memory, and it can improve while episodic memory for meeting the therapist is lost. This is no sign that the amnesia is faked; it is what real amnesia looks like. Working memory lasts only seconds, so it cannot carry a skill from week to week. Semantic dementia is loss of the meaning of words and things.
 
 Q: Korsakoff syndrome is caused mainly by deficiency of:
-- Vitamin B12
-- Folate
+- Cobalamin (vitamin B12)
+- Folate (vitamin B9)
 - *Thiamine (vitamin B1)
-- Vitamin D
+- Calciferol (vitamin D)
 > Lack of thiamine, usually with heavy drinking, damages the mammillary bodies and the thalamus. Vitamin B12 deficiency harms nerves, blood and thinking but gives a different picture. Folate deficiency mainly affects the blood. Vitamin D deficiency affects bones and muscles.
 :::
 
@@ -1883,15 +1883,15 @@ In bipolar disorder, one or two nights without sleep can start a mania. Night sh
 Q: A sleep study in a depressed patient most typically shows:
 - Longer time until the first REM period
 - *Shorter time until the first REM period
-- More deep slow-wave sleep
-- No REM sleep at all
+- More deep slow-wave sleep in the first hours
+- No REM sleep at all through the night
 > In depression the first REM period comes sooner, which is called short REM latency. A longer time until REM is seen with many antidepressants, not with the illness. Deep slow-wave sleep is reduced, not increased. REM is present and often more intense, so "no REM" is wrong.
 
 Q: A 68-year-old man punches and kicks in his sleep while dreaming of being chased. This raises concern for:
-- Night terrors
+- Night terrors, which are common and harmless at this age
 - *A future synucleinopathy such as Parkinson's disease
-- Normal ageing
-- Sleep apnoea only
+- Normal ageing, in which dreams become more violent
+- Sleep apnoea only, so a breathing study is all he needs
 > Acting out dreams means the paralysis of REM sleep is lost, and this can come years before Parkinson's disease. Night terrors belong to children and to deep sleep, with no dream story. It is not normal ageing. Sleep apnoea can disturb sleep but does not by itself make a man fight in his dreams.
 :::
 
@@ -2081,17 +2081,17 @@ Carbamazepine even speeds up its own breakdown, so its level falls in the first 
 
 :::mcq
 Q: A patient taking lamotrigine is started on valproate. What should happen to the lamotrigine dose?
-- Double it, because valproate speeds its breakdown
+- Double it, because valproate speeds its breakdown and the level would fall too low
 - *Reduce it (roughly halve it), because valproate slows its breakdown and raises rash risk
-- No change is needed
-- Stop lamotrigine permanently
+- No change is needed, because the two medicines are cleared by separate routes
+- Stop lamotrigine permanently, because the two medicines can never be used together
 > Valproate slows the breakdown of lamotrigine, so the dose is reduced to about half to avoid a high level and a serious rash. Doubling it would be right with a medicine that speeds breakdown, such as carbamazepine. "No change" would let the level rise. Stopping lamotrigine permanently is not needed; the two can be used together with care.
 
 Q: Naloxone reverses an opioid overdose because it is:
-- A partial agonist
+- A partial agonist at opioid receptors
 - *An antagonist at opioid receptors
-- An enzyme inducer
-- A reuptake inhibitor
+- An enzyme inducer in the liver
+- A reuptake inhibitor in the brain
 > Naloxone is an antagonist: it takes the opioid's place and gives no signal. A partial agonist such as buprenorphine still gives some signal. An enzyme inducer changes the liver over days, far too slowly. A reuptake inhibitor blocks a pump and has no place here.
 
 Q: A woman on lithium develops diarrhoea and vomiting during a heatwave and becomes unsteady and confused. The most likely problem is:
@@ -2302,17 +2302,17 @@ For weight gained on antipsychotics, metformin has good evidence, and the eviden
 
 :::mcq
 Q: Destroying the ventromedial hypothalamus in classic animal studies caused:
-- Refusal to eat
+- Refusal to eat and wasting
 - *Overeating and obesity
-- Loss of thirst
-- Loss of sleep
+- Loss of thirst and drying out
+- Loss of sleep for days
 > The ventromedial area was called the fullness centre, so animals without it overeat and become obese. Refusal to eat follows damage to the lateral hypothalamus. Loss of thirst follows damage near the front of the hypothalamus. Loss of sleep is not the classic result either.
 
 Q: A man with chronic schizophrenia drinks over ten litres of water a day and has a seizure. The most likely cause is:
-- High sodium
+- High sodium from loss of body water
 - *Low sodium from psychogenic polydipsia
-- Lithium toxicity
-- Low thyroid
+- Lithium toxicity from poor kidneys
+- Low thyroid from his antipsychotic
 > More than ten litres of water dilutes the blood, so sodium falls and the brain swells: a seizure. High sodium comes from too little water. Lithium toxicity needs lithium, and there is none in the story. Low thyroid is slow and does not come from drinking.
 
 Q: Which stage is NOT part of Masters and Johnson's original response cycle?
@@ -2556,10 +2556,10 @@ Passive comes first in life. Active grows with age, which may be why IQ becomes 
 
 :::mcq
 Q: In most split-brain patients, an object felt only by the left hand cannot be named because:
-- The left hand has no sensory nerves
+- The left hand has no sensory nerves of its own, so the brain never learns what it is holding
 - *Touch from the left hand goes to the right hemisphere, which cannot pass it to the speaking left hemisphere
-- The corpus callosum controls speech
-- The cerebellum is cut
+- The corpus callosum controls speech, so cutting it takes away the power to name any object
+- The cerebellum is cut in this surgery, so the fingers can no longer explore the shape of an object
 > Touch from the left hand goes to the right half, which cannot speak, and the cut bridge cannot pass it to the left. The left hand does have sensory nerves; it can pick out the object. The corpus callosum carries messages and does not control speech. The cerebellum is not touched in this surgery.
 
 Q: If identical twins are much more alike for a trait than fraternal twins, this suggests:
@@ -2599,17 +2599,17 @@ Q: Serotonin-making neurons are found mainly in the:
 > The raphe nuclei, along the midline of the brainstem, make serotonin. The locus coeruleus makes noradrenaline. The substantia nigra and the ventral tegmental area make dopamine.
 
 Q: Dry mouth, constipation, blurred vision and confusion in an elderly patient point to blockade of:
-- H1 receptors
+- Histamine H1 receptors
 - *Muscarinic receptors
-- 5-HT2A receptors
-- Beta receptors
+- Serotonin 5-HT2A receptors
+- Beta-adrenergic receptors
 > Blocking muscarinic receptors dries the mouth, slows the gut, blurs vision and can confuse an older person. Blocking H1 gives sleepiness and hunger. Blocking 5-HT2A gives none of these. Blocking beta receptors slows the pulse.
 
 Q: Blocking D2 receptors in the mesolimbic pathway mainly:
-- Raises prolactin
+- Raises prolactin and stops periods
 - *Reduces delusions and hallucinations
-- Causes tardive dyskinesia
-- Worsens memory
+- Causes tardive dyskinesia of the face
+- Worsens memory for recent events
 > The mesolimbic road carries the "this matters" signal, so blocking it eases delusions and hallucinations. Prolactin rises through the tuberoinfundibular road. Tardive dyskinesia comes from the movement road after months or years. Memory is not the main job of this road.
 
 Q: The earliest extrapyramidal side effect to appear, often within hours to days, is:
@@ -2620,10 +2620,10 @@ Q: The earliest extrapyramidal side effect to appear, often within hours to days
 > Acute dystonia comes within hours to days. Parkinsonism takes days to weeks. Tardive dyskinesia takes months to years. Neuroleptic malignant syndrome is a rare emergency and not one of the four movement side effects.
 
 Q: High fever, severe rigidity, confusion and very high creatine kinase in a patient on an antipsychotic suggest:
-- Akathisia
+- Akathisia from the antipsychotic
 - Serotonin syndrome only
 - *Neuroleptic malignant syndrome
-- Normal response
+- Normal response to a first dose
 > Fever, severe stiffness, confusion and a very high creatine kinase mean neuroleptic malignant syndrome: stop the medicine and go to hospital. Akathisia is restlessness without fever. Serotonin syndrome brings jerks and overactive reflexes more than lead-like stiffness. This is never a normal response.
 
 Q: A patient speaks slowly with few words, understands well, and cannot repeat a phrase. This is:
@@ -2655,17 +2655,17 @@ Q: A heavy drinker who is confused should receive which treatment with or before
 > Thiamine goes in before or with glucose, because glucose uses up the last of it and can bring on Wernicke's encephalopathy. Vitamin C has no role here. Folate alone does not protect the memory circuit. A benzodiazepine alone treats withdrawal and leaves the vitamin lack untreated.
 
 Q: Leptin, released by fat cells, mainly signals:
-- Hunger right now
+- Hunger right now, telling the brain that a meal is due within minutes
 - *That energy stores are sufficient, reducing appetite over the long term
-- Thirst
-- Sexual desire
+- Thirst, telling the brain that the blood has become too salty
+- Sexual desire, which rises and falls with the amount of fat eaten
 > Leptin comes from fat cells and says that enough energy is stored. Hunger right now is signalled by ghrelin. Thirst is driven by salty blood and angiotensin II. Sexual desire depends on other hormones, such as testosterone.
 
 Q: The master body clock is in the:
-- Pineal gland
+- Pineal gland behind the thalamus
 - *Suprachiasmatic nucleus of the hypothalamus
-- Thalamus
-- Cerebellum
+- Anterior nucleus of the thalamus
+- Midline vermis of the cerebellum
 > The suprachiasmatic nucleus is the master clock and is set by light. The pineal gland only releases melatonin when the clock tells it to. The thalamus relays the senses. The cerebellum times movements, not days.
 
 Q: Fluvoxamine raises clozapine levels because it:
@@ -2691,23 +2691,23 @@ Q: Lithium levels rise with dehydration mainly because lithium:
 
 Q: The resting potential lies closer to the potassium equilibrium potential than to that of sodium because at rest the membrane is:
 - *Far more permeable to potassium through leak channels
-- Completely impermeable to sodium
-- Pumping potassium out
+- Completely impermeable to sodium at every point
+- Pumping potassium out and sodium into the cell
 - Full of open voltage-gated sodium channels
 > At rest potassium leaks through open channels far more easily than sodium, so the voltage sits near potassium's balance point. The membrane is not completely impermeable to sodium; a small leak pulls the voltage up. The pump brings potassium in, not out. Voltage-gated sodium channels are closed at rest.
 
 Q: The absolute refractory period is caused mainly by:
-- Potassium channels closing
+- Closing of voltage-gated potassium channels
 - *Inactivation of voltage-gated sodium channels
-- Depletion of neurotransmitter
-- The sodium-potassium pump stopping
+- Depletion of neurotransmitter in the terminal
+- Stopping of the sodium-potassium pump
 > After a spike the sodium channels are inactivated and must reset. Potassium channels that are still open cause the relative period. The neurotransmitter is not used up by one spike. The pump does not stop.
 
 Q: Botulinum toxin causes paralysis by:
-- Blocking nicotinic receptors
+- Blocking nicotinic receptors on the muscle so acetylcholine cannot act
 - *Cleaving SNARE proteins so acetylcholine cannot be released
-- Inhibiting acetylcholinesterase
-- Blocking glycine receptors
+- Inhibiting acetylcholinesterase so acetylcholine builds up
+- Blocking glycine receptors so motor neurons lose their brake
 > Botulinum toxin cuts SNARE proteins, so the vesicles cannot open. Blocking nicotinic receptors is what curare does. Inhibiting acetylcholinesterase is what pesticides do. Blocking glycine receptors is what strychnine does.
 
 Q: GABA is synthesised from glutamate by:
@@ -2718,24 +2718,24 @@ Q: GABA is synthesised from glutamate by:
 > Glutamic acid decarboxylase, or GAD, makes GABA and needs vitamin B6. GABA transaminase breaks it down. Tyrosine hydroxylase starts the dopamine line. Choline acetyltransferase makes acetylcholine.
 
 Q: Match the transmitter with its source nucleus. Which pair is correct?
-- Histamine: raphe nuclei
+- Histamine: raphe nuclei of the brainstem
 - *Acetylcholine: nucleus basalis of Meynert
-- Serotonin: locus coeruleus
-- Orexin: substantia nigra
+- Serotonin: locus coeruleus of the pons
+- Orexin: substantia nigra of the midbrain
 > The nucleus basalis of Meynert sends acetylcholine to the cortex. Histamine comes from the tuberomammillary nucleus, not the raphe. Serotonin comes from the raphe, not the locus coeruleus. Orexin comes from the lateral hypothalamus, not the substantia nigra.
 
 Q: Rimonabant was withdrawn from the market mainly because blocking CB1 receptors caused:
-- Seizures
+- Seizures and loss of consciousness
 - *Depression and suicidal thinking
-- Psychosis
-- Liver failure
+- Psychosis with vivid hallucinations
+- Liver failure needing a transplant
 > Blocking CB1 receptors caused depression and suicidal thinking, so the medicine was withdrawn. Seizures were not the main reason. Psychosis is linked with switching CB1 on, as THC does. Liver failure was not the problem.
 
 Q: Pain and temperature fibres cross to the opposite side:
-- In the medulla
+- In the medulla, just above the cord
 - *In the spinal cord, near where they enter
-- In the thalamus
-- They do not cross
+- In the thalamus, before the cortex
+- They do not cross at any level
 > Pain and temperature fibres cross in the spinal cord, close to where they enter. In the medulla it is touch and position that cross. The thalamus receives fibres that have already crossed. To say they do not cross is wrong, because the brain feels pain from the opposite side.
 
 Q: Hemiballismus follows a lesion of the:
@@ -2767,17 +2767,17 @@ Q: Bilateral leg weakness, incontinence and abulia point to a stroke in the terr
 > The anterior cerebral arteries feed the inner frontal lobes, where the legs, bladder control and drive are represented. The middle cerebral arteries feed the areas for face, arm and language. The posterior cerebral arteries feed the areas for vision. The vertebral arteries feed the brainstem and cerebellum.
 
 Q: The triad of normal pressure hydrocephalus is:
-- Fever, neck stiffness, rash
+- Fever, neck stiffness, spreading skin rash
 - *Gait disturbance, urinary incontinence, dementia
 - Confusion, ataxia, eye-movement palsy
-- Tremor, rigidity, slowness
+- Resting tremor, muscle rigidity, slowness
 > A poor walk, loss of bladder control and dementia are the triad: wobbly, wet and wacky. Fever, stiff neck and rash suggest meningitis. Confusion, ataxia and an eye-movement palsy are Wernicke's encephalopathy. Tremor, rigidity and slowness are Parkinson's disease.
 
 Q: Prolactin is tonically inhibited by:
-- Serotonin
-- TRH
+- Serotonin from the raphe nuclei
+- TRH from the hypothalamus
 - *Dopamine from the arcuate nucleus
-- Cortisol
+- Cortisol from the adrenal cortex
 > Dopamine from the arcuate nucleus keeps prolactin down all the time. Serotonin tends to raise it. TRH also raises it. Cortisol is part of the stress chain and is not its brake.
 
 Q: The stages of Selye's general adaptation syndrome, in order, are:
@@ -2796,9 +2796,9 @@ Q: Which light most strongly suppresses melatonin?
 
 Q: Borbély's two-process model explains sleep timing by:
 - *Homeostatic sleep pressure and a circadian signal
-- REM-on and REM-off neurons only
-- Melatonin and cortisol only
-- Dream content
+- REM-on and REM-off neurons taking turns
+- Melatonin and cortisol levels in the blood
+- Dream content and the need to finish it
 > Sleep pressure that builds through the day and a clock signal together set the time of sleep. REM-on and REM-off neurons explain the switch between stages. Melatonin and cortisol are only outputs of the clock. Dream content plays no part.
 
 Q: An event-related potential that appears to a rare attended target about 300 ms later and is smaller in schizophrenia is the:

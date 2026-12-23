@@ -2506,8 +2506,8 @@ Q: Why does mirtazapine cause little nausea compared with an SSRI?
 - It does not raise serotonin
 - *It blocks 5HT3 receptors
 - It is given at night
-- It blocks H1 receptors
-> Blocking 5HT3 receptors is the reason, since these receptors cause serotonin's nausea. It does raise serotonin, by lifting the alpha-2 brake. Being given at night does not remove nausea. Blocking H1 receptors explains sleepiness and hunger.
+- It blocks the serotonin pump
+> Blocking 5HT3 receptors is the reason, since these receptors cause serotonin's nausea. It does raise serotonin, by lifting the alpha-2 brake. Being given at night does not remove nausea. Blocking the serotonin pump is what an SSRI does.
 
 Q: A man on phenelzine eats aged cheese at a wedding and develops a severe headache and very high blood pressure. The mechanism is:
 - Serotonin syndrome from too much serotonin in the blood
@@ -3252,9 +3252,9 @@ Q: Which therapy focuses on grief, role disputes, role transitions and interpers
 Q: SSRI benefit lags behind SERT blockade mainly because:
 - The drug is absorbed slowly and takes weeks to reach and block the pump
 - *5HT1A autoreceptors must desensitise and downstream plasticity must develop
-- Serotonin rises slowly, because the brain must first make a new store of it
+- The medicine must first be turned into a hormone, which the body does slowly
 - The dose is too low at first, and only the later, higher dose has any effect
-> 5HT1A autoreceptors must become less sensitive and plasticity must develop. Slow absorption is wrong, since the pump is blocked within hours. Serotonin does not rise slowly. A dose that is too low is a different problem.
+> 5HT1A autoreceptors must become less sensitive and plasticity must develop. Slow absorption is wrong, since the pump is blocked within hours. The medicine is not turned into a hormone. A dose that is too low is a different problem.
 
 Q: Dry mouth, constipation and urinary retention from a tricyclic come from blocking:
 - H1 receptors
@@ -3278,7 +3278,7 @@ Q: Zuranolone is approved in the US for:
 > Postpartum depression, as a short oral course with a warning about driving. It was not approved for all major depression, for bipolar depression or for insomnia.
 
 Q: Which statement about psychedelics is accurate as of late 2026?
-- Psilocybin is FDA-approved for depression, after two large trials were completed in 2024
+- Psilocybin is FDA-approved for depression, and any family doctor can now prescribe it
 - *No classic psychedelic is FDA-approved; MDMA therapy received a complete response letter in 2024
 - MDMA is approved for depression, but only when it is given together with talking therapy
 - Psychedelics are legal medicines in India, if they are given inside a psychiatric hospital
