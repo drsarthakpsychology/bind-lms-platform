@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ANATOMY } from "./anatomy";
 import { CHARTS } from "./charts";
+import { FIGURE_FILES, figureFile } from "./files";
 import { FIGURES, FIGURE_ALIAS } from "./registry";
 
 describe("figure registry", () => {
@@ -14,5 +15,17 @@ describe("figure registry", () => {
       expect(FIGURES[old]).toBe(FIGURES[kept]);
       expect(FIGURES[old]).toBeDefined();
     }
+  });
+
+  it("every figure is listed with the file that draws it, so a page can load just that file", async () => {
+    expect(Object.values(FIGURE_FILES).flatMap((ids) => ids.split(" ")).sort()).toEqual([...ANATOMY, ...CHARTS].map((f) => f.id).sort());
+    const files = import.meta.glob("./{anatomy,charts}/*.tsx");
+    for (const [file, ids] of Object.entries(FIGURE_FILES)) {
+      const mod = (await files[`./${file}.tsx`]()) as Record<string, unknown>;
+      const drawn = Object.values(mod).flat().map((x) => (x as { id?: string } | null)?.id);
+      for (const id of ids.split(" ")) expect(drawn, `${id} in ${file}`).toContain(id);
+    }
+    for (const old of Object.keys(FIGURE_ALIAS)) expect(figureFile(old)).toBeDefined();
+    expect(figureFile("no-such-figure")).toBeUndefined();
   });
 });
