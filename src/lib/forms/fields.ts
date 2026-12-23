@@ -406,6 +406,10 @@ export function blankField(type: FieldType, taken: Iterable<string>, label = "")
   return f;
 }
 
+const PRIVATE = /aadh?aar|\bpan\b|passport|licen[cs]e|voter|\bids?\b|identity|roll\s*(no|number)|(registration|enrol?ment)\s*(no|number)|phone|mobile|whats\s*app|contact\s*(no|number)|\b(account|bank|upi|ifsc|card)\b|password|\botp\b/i;
+/** May this answer wait in a draft? Never phone, ID or bank numbers. Keys read "id_number", so underscores count as spaces. */
+export const keepable = (f: FormField): boolean => f.type !== "phone" && !PRIVATE.test(`${f.label} ${f.key.replace(/[_-]+/g, " ")}`);
+
 export type FormSection = { title: string | null; fields: FormField[] };
 
 /** The form's pages: one per section. Questions before the first section title make an untitled first page; a form with no sections is one page. */

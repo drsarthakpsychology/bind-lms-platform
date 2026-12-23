@@ -1,11 +1,7 @@
-import type { AnswerValue, FormField } from "./fields";
+import { keepable, type AnswerValue, type FormField } from "./fields";
 
 /** How long unsent answers stay in the browser. Short: the next person may use the same computer. */
 export const FORM_DRAFT_MS = 24 * 60 * 60 * 1000;
-
-const PRIVATE = /aadh?aar|\bpan\b|passport|licen[cs]e|voter|\bids?\b|identity|roll\s*(no|number)|(registration|enrol?ment)\s*(no|number)|phone|mobile|whats\s*app|contact\s*(no|number)|\b(account|bank|upi|ifsc|card)\b|password|\botp\b/i;
-/** Never kept in the browser: phone numbers, ID and bank numbers, files. Keys read "id_number", so underscores count as spaces. */
-export const keepable = (f: FormField): boolean => f.type !== "phone" && !PRIVATE.test(`${f.label} ${f.key.replace(/[_-]+/g, " ")}`);
 
 type Values = Record<string, AnswerValue | undefined>;
 

@@ -6,7 +6,7 @@ import { Button, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/drafts";
 import { space, useTheme } from "@/theme";
-import { answerText, formPages, STEPPER_MAX, validateAnswers, visibleFields, YES_NO, type AnswerValue, type Answers, type FormField } from "./fields";
+import { answerText, formPages, keepable, STEPPER_MAX, validateAnswers, visibleFields, YES_NO, type AnswerValue, type Answers, type FormField } from "./fields";
 import { ChoiceQ, DateQ, ListQ, PhoneQ, StepperQ, TextQ, TimeQ } from "./kit";
 
 type Values = Record<string, AnswerValue | undefined>;
@@ -25,7 +25,7 @@ export function sayAnswer(f: Pick<FormField, "type">, v: AnswerValue | undefined
   return t;
 }
 
-/** Drafts are forgotten after a day, and phone numbers are never kept (as on the website). */
+/** Drafts are forgotten after a day, and phone and ID numbers are never kept (as on the website). */
 const DRAFT_MS = 24 * 60 * 60 * 1000;
 const NEXT_MS = 240;
 
@@ -133,7 +133,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
     if (errors[key]) setErrors(Object.fromEntries(Object.entries(errors).filter(([k]) => k !== key)));
     setProblem(null);
     if (draftKey) {
-      const keep = Object.fromEntries(fields.filter((f) => f.type !== "phone" && now[f.key]?.length).map((f) => [f.key, now[f.key]]));
+      const keep = Object.fromEntries(fields.filter((f) => keepable(f) && now[f.key]?.length).map((f) => [f.key, now[f.key]]));
       void saveDraft(draftKey, { until: Date.now() + DRAFT_MS, values: keep });
     }
     const one = page?.fields.length === 1 ? page.fields[0].type : null;
