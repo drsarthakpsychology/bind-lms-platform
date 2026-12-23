@@ -181,3 +181,19 @@ export function isFocusPath(pathname: string): boolean {
     /^\/study\/(?:notes|reference)$/.test(pathname)
   );
 }
+
+/**
+ * Where nothing moves on its own (owner, 23 Dec 2026): reading a section, a
+ * note or a medicine, sitting a mock test, and marking or scanning attendance.
+ * Buttons still answer a press.
+ */
+export function isCalmPath(pathname: string): boolean {
+  return (
+    /^\/study\/(?!map(?:\/|$))[^/]+\/[^/]+/.test(pathname) ||
+    /^\/(?:practice\/medicines|tools\/psychopharm)\/[^/]+/.test(pathname) ||
+    /^\/courses\/[^/]+\/materials\//.test(pathname) ||
+    /^\/prep\/mock\/(?!result$)[^/]+/.test(pathname) ||
+    /^\/attendance\/scan/.test(pathname) ||
+    /^\/admin\/clinic\/(?:session|attendance)(?:\/|$)/.test(pathname)
+  );
+}

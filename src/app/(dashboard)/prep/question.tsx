@@ -100,6 +100,8 @@ export function Options({ q, picked, onPick, answer, disabled, stampMotion = tru
             key={i}
             type="button"
             role="radio"
+            // Blocks: the right choice pops, a wrong pick shakes a little (globals.css).
+            data-answer={locked && (isPicked || state === "right") ? state : undefined}
             aria-checked={isPicked}
             disabled={locked || disabled}
             onClick={() => onPick(i)}

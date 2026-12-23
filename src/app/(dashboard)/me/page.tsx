@@ -3,6 +3,8 @@ import { loadNavAccess } from "@/lib/ui/access";
 import { createClient } from "@/lib/supabase/server";
 import { LEGAL } from "@/lib/legal-constants";
 import { ME_GROUPS, visibleGroups } from "@/components/navigation/v2-config";
+import { blocksMeGroups } from "@/components/navigation/blocks-config";
+import { myBatchEnded } from "@/lib/cohorts/ended-server";
 import { anyScannable } from "@/lib/clinic/scannable";
 import { loadToday } from "../_clinic/bridge";
 import { MeView } from "./me-view";
@@ -23,11 +25,12 @@ async function hideScan(student: boolean): Promise<boolean> {
 export default async function MePage() {
   const nav = await loadNavAccess();
   if (!nav) return null;
-  const { profile, access, preview } = nav;
+  const { profile, access, preview, blocks } = nav;
   const supabase = await createClient();
-  const [{ data: me }, noScan] = await Promise.all([supabase.from("profiles").select("name").eq("id", profile.id).maybeSingle(), hideScan(profile.role === "student")]);
+  const [{ data: me }, noScan] = await Promise.all([supabase.from("profiles").select("name").eq("id", profile.id).maybeSingle(), hideScan(profile.role === "student" && !blocks)]);
   const name = (me?.name as string | null | undefined)?.trim() || null;
-  const groups = visibleGroups(ME_GROUPS, access)
+  // Blocks: the clinic has its own place, so Me holds the rest (an ended batch keeps its clinic history here).
+  const groups = blocks ? blocksMeGroups({ ...access, clinic: !(await myBatchEnded()) }) : visibleGroups(ME_GROUPS, access)
     .map((g) => (noScan ? { ...g, rows: g.rows.filter((r) => r.href !== "/attendance/scan") } : g))
     .filter((g) => g.rows.length);
   const whatsapp = `https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`;
@@ -41,6 +44,7 @@ export default async function MePage() {
       rollNumber={profile.roll_number ?? null}
       groups={groups}
       whatsappHref={whatsapp}
+      blocks={blocks}
       student={profile.role === "student"}
       preview={preview}
     />

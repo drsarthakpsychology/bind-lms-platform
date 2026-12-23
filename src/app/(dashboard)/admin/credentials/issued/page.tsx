@@ -6,7 +6,7 @@ import { loadIssued } from "@/lib/certificates/issued-load";
 import { AdminPage, LoadError } from "../../_v2/kit";
 import { IssuedList } from "./issued-ui";
 
-export const metadata: Metadata = { title: "Issued" };
+export const metadata: Metadata = { title: "Certificates given" };
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
@@ -27,7 +27,7 @@ export default async function IssuedPage({ searchParams }: { searchParams: Promi
   const person = sp.student ? people.get(sp.student) : undefined;
 
   return (
-    <AdminPage title="Issued">
+    <AdminPage title="Certificates given">
       {error ? (
         <LoadError what="what was issued" href="/admin/credentials/issued" />
       ) : (

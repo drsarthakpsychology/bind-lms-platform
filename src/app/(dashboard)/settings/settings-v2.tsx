@@ -5,7 +5,7 @@ import { MiddleTruncate } from "@/components/ui/middle-truncate";
 import { logout } from "@/lib/auth/actions";
 import { ReminderSwitches } from "@/components/settings/reminder-switches";
 import type { ReminderPrefs } from "@/lib/app-api/contract";
-import { DisplaySwitches, LearningSwitches, LogOutRow } from "./settings-controls";
+import { DisplaySwitches, FeelSwitches, LearningSwitches, LogOutRow } from "./settings-controls";
 
 /**
  * Settings (new design): grouped rows, like a phone's settings app. Who is
@@ -56,6 +56,10 @@ export function SettingsV2({
       <Section id="display" title="Display">
         <DisplaySwitches />
         <p className="type-caption text-muted-foreground">Kept on this device.</p>
+      </Section>
+
+      <Section id="feel" title="Sound and touch">
+        <FeelSwitches />
       </Section>
 
       {student ? (

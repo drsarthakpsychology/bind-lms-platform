@@ -369,7 +369,7 @@ function EditableBlock({
   if (editing) {
     return (
       <div className="rounded-md border-2 border-primary p-3">
-        <textarea
+        <textarea aria-label="New text"
           value={v}
           onChange={(e) => setV(e.target.value)}
           rows={2}

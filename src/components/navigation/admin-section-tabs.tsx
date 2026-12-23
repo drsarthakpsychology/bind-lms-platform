@@ -3,7 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MoreHorizontal } from "lucide-react";
 
+import { tabClass, tabStrip } from "@/components/ds/parts";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { adminPlaceTabs, type TabLink } from "@/components/navigation/blocks-config";
 import { adminSectionFor } from "@/components/navigation/nav-config";
 import { cn } from "@/lib/utils";
 
@@ -15,7 +19,10 @@ import { cn } from "@/lib/utils";
 export function AdminSectionTabs({
   v2 = false,
   viewOnly = false,
+  blocks = false,
 }: {
+  /** The Blocks look: the tabs of the seven places (blocks-config.ts), with a second row where a tab holds several pages. */
+  blocks?: boolean;
   /** New design: quiet underlined tabs, no eyebrow, hairline edge. */
   v2?: boolean;
   /** A View Admin: tabs for Super Admin pages are left out (those pages send them back). */
@@ -28,6 +35,17 @@ export function AdminSectionTabs({
   React.useEffect(() => {
     activeRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
   }, [pathname]);
+
+  if (blocks) {
+    const at = adminPlaceTabs(pathname, viewOnly);
+    if (!at || !at.tabs.length) return null;
+    return (
+      <div className="mb-[var(--ds-5)] flex min-w-0 flex-col gap-2 md:mb-[var(--ds-6)]">
+        <PlaceTabs label={`${at.place.label} pages`} tabs={at.tabs} path={pathname} />
+        {at.sub.length > 1 ? <PlaceTabs label={`${at.tabs.find((t) => t.current)?.label ?? at.place.label} pages`} tabs={at.sub} path={pathname} quiet /> : null}
+      </div>
+    );
+  }
 
   const tabs = section ? section.tabs.filter((t) => !t.hidden && !(viewOnly && t.superOnly)) : [];
   if (!section || tabs.length < 2) return null;
@@ -91,5 +109,47 @@ export function AdminSectionTabs({
         </ul>
       </nav>
     </div>
+  );
+}
+
+/**
+ * One row of tabs, five at most: pages used now and then sit under the three
+ * dots at the end (the open page always shows in the row). On a narrow phone
+ * the row scrolls sideways and the open tab comes into view.
+ */
+function PlaceTabs({ label, tabs, path, quiet = false }: { label: string; tabs: TabLink[]; path: string; quiet?: boolean }) {
+  const open = React.useRef<HTMLAnchorElement>(null);
+  React.useEffect(() => {
+    // Not scrollIntoView: that also moves where the first Tab press starts, past the skip link and the menu.
+    const el = open.current;
+    const strip = el?.parentElement;
+    if (el && strip) strip.scrollLeft = el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2;
+  }, [path]);
+  const shown = tabs.filter((t) => !t.rare || t.current);
+  const rare = tabs.filter((t) => t.rare && !t.current);
+  return (
+    <nav aria-label={label} className={cn("flex min-w-0 items-center", quiet ? "" : "border-b border-[var(--ds-hairline)]")}>
+      <div data-ds-tabs className={cn(tabStrip, "gap-x-5 border-b-0")}>
+        {shown.map((t) => (
+          <Link key={t.href} href={t.href} ref={t.current ? open : undefined} data-ds-tab={quiet ? "sub" : ""} aria-current={t.current ? "page" : undefined} className={cn(tabClass(t.current), "whitespace-nowrap")}>
+            {t.label}
+          </Link>
+        ))}
+      </div>
+      {rare.length ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger aria-label={`More ${label}`} className="ds-press ml-auto grid size-11 shrink-0 cursor-pointer place-items-center rounded-md outline-hidden hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring">
+            <MoreHorizontal className="size-5" aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {rare.map((t) => (
+              <DropdownMenuItem key={t.href} asChild className="min-h-11">
+                <Link href={t.href}>{t.label}</Link>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+    </nav>
   );
 }

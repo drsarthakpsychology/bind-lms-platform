@@ -9,6 +9,8 @@ import { TopBar } from "@/components/navigation/top-bar";
 import { SIDEBAR_BOOT_SCRIPT } from "@/components/navigation/sidebar-boot";
 import { ADMIN_ITEMS, ADMIN_SECTIONS, studentItems, withLecturesHref } from "@/components/navigation/nav-config";
 import { adminV2SidebarItems, v2SidebarItems } from "@/components/navigation/v2-config";
+import { BLOCKS_ADMIN_ITEMS, blocksStudentItems } from "@/components/navigation/blocks-config";
+import { FeelLayer } from "@/components/ds/feel-layer";
 import { PaletteHost } from "@/components/search/palette-host";
 import { InboxBadge } from "@/components/admin/inbox-badge";
 import { InboxLink } from "@/components/navigation/inbox-link";
@@ -37,6 +39,8 @@ export function AppShell({
   unread = 0,
   flags = {},
   v2 = false,
+  blocks = false,
+  clinic = true,
   lecturesHref = "/courses",
   children,
 }: {
@@ -44,6 +48,10 @@ export function AppShell({
   lecturesHref?: string;
   /** The new design (ui_v2, lib/ui/v2.ts): five places, quiet chrome. Students and the admin side. */
   v2?: boolean;
+  /** The Blocks look (look_blocks, lib/ui/look.ts): sets data-look on the shell and the new places in the menus. */
+  blocks?: boolean;
+  /** Blocks: false for a student whose every batch has ended (no Clinic place). */
+  clinic?: boolean;
   /** Feature switches (key to status): menu items whose switch is not on are hidden. */
   flags?: Record<string, string>;
   /** Unread notifications (bell badge). */
@@ -63,7 +71,11 @@ export function AppShell({
   const v2Student = v2 && !isAdminView;
   // Admin side, new design: the same quiet chrome as students (five phone tabs with a More screen, regrouped sidebar).
   const v2Admin = v2 && isAdminView;
-  const items = isAdminView ? (v2Admin ? adminV2SidebarItems(ADMIN_SECTIONS) : ADMIN_ITEMS) : withLecturesHref(v2Student ? v2SidebarItems({ scope, showStudy, blocked, flags }) : studentItems({ scope, showStudy, blocked, flags }), lecturesHref);
+  const items = blocks
+    ? isAdminView
+      ? BLOCKS_ADMIN_ITEMS
+      : withLecturesHref(blocksStudentItems({ scope, showStudy, blocked, flags, clinic }), lecturesHref)
+    : isAdminView ? (v2Admin ? adminV2SidebarItems(ADMIN_SECTIONS) : ADMIN_ITEMS) : withLecturesHref(v2Student ? v2SidebarItems({ scope, showStudy, blocked, flags }) : studentItems({ scope, showStudy, blocked, flags }), lecturesHref);
   // The sidebar gate treats "admin previewing as student" like a student on
   // inner pages (they get the drill-down too).
   const gateRole = role === "admin" && mode === "student" ? "admin-preview" : role;
@@ -71,7 +83,7 @@ export function AppShell({
   const showSettings = role === "admin" || scope === "full";
 
   return (
-    <div className="min-h-dvh bg-background" data-ui={v2 ? "v2" : undefined}>
+    <div className="min-h-dvh bg-background" data-ui={v2 ? "v2" : undefined} data-look={blocks ? "blocks" : undefined}>
       {/* The remembered sidebar size, set before the sidebar paints (no jump on load). */}
       <script dangerouslySetInnerHTML={{ __html: SIDEBAR_BOOT_SCRIPT }} />
       <a
@@ -131,7 +143,8 @@ export function AppShell({
       {/* Funny reactions on quiz answers (students; one pop-up app wide). */}
       {isAdminView ? null : <ReactionLayer />}
 
-      <BottomTabBar mode={mode} scope={scope} showStudy={showStudy} blocked={blocked} v2={v2Student || v2Admin} lecturesHref={isAdminView ? undefined : lecturesHref} />
+      {blocks ? <FeelLayer /> : null}
+      <BottomTabBar mode={mode} scope={scope} showStudy={showStudy} blocked={blocked} v2={v2Student || v2Admin} blocks={blocks} clinic={clinic} lecturesHref={isAdminView ? undefined : lecturesHref} />
       <MobileNav
         items={items}
         viewModeSwitch={viewModeSwitch}

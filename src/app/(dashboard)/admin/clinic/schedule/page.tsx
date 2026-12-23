@@ -35,7 +35,7 @@ import { RoundPreview, type PreviewActions } from "../_ui/round-preview";
 import { DayRequestQueue } from "../_ui/team-schedule";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "OPD" };
+export const metadata = { title: "OPD schedule" };
 
 /** Where each view sits in the OPD steps. */
 const PLACE: Record<RoundTab, OpdPlace> = { prefs: "answers", leads: "leads", make: "make", preview: "preview", published: "published", requests: "changes" };
@@ -53,7 +53,7 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
   const { canWrite, cohort } = await clinicAdmin(Promise.resolve(sp));
   const ov = await loadOverview(cohort);
   if (!ov.ok || !ov.data.cohortId) {
-    return <AdminPage title="OPD">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="the OPD schedule" />}</AdminPage>;
+    return <AdminPage title="OPD schedule">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="the OPD schedule" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
   const [res, waiting, rules] = await Promise.all([loadRoundAdmin(cohortId), loadChangeRequests(cohortId, "pending"), opdRules(cohortId).catch(() => null)]);
@@ -63,7 +63,7 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
   const switcher = (view: string) => <CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(id) => `/admin/clinic/schedule?view=${view}&cohort=${id}`} />;
   if (!res.ok || !res.data.ready) {
     return (
-      <AdminPage title="OPD" actions={switcher("prefs")}>
+      <AdminPage title="OPD schedule" actions={switcher("prefs")}>
         <OpdSteps cohortId={cohortId} here={PLACE[ROUND_TABS.some((t) => t.id === sp.view) ? (sp.view as RoundTab) : "prefs"]} />
         {res.ok || res.code === "unavailable" ? <RoundNotReady /> : <ClinicLoadError res={res} what="the OPD schedule" />}
       </AdminPage>
@@ -77,7 +77,7 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
   const lead = r && r.status !== "cancelled" ? `${periodWords(r.startDate, r.endDate)}. ${statusWords(a)}` : undefined;
 
   return (
-    <AdminPage title="OPD" lead={lead} actions={switcher(view)}>
+    <AdminPage title="OPD schedule" lead={lead} actions={switcher(view)}>
       <OpdSteps cohortId={cohortId} here={PLACE[view]} />
       {view === "prefs" ? <PrefsTab data={a} actions={{ open: openRound, patch: patchRound, remind: remindRound }} canWrite={write} opdDates={opdDates} /> : null}
       {(view === "leads" || view === "make" || view === "preview") && (!r || r.status === "cancelled") ? <FromListStart data={a} open={openRound} canWrite={write} opdDates={opdDates} /> : null}

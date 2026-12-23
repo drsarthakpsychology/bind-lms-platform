@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth/session";
 import { readFlags } from "@/lib/flags";
 import { blockedList, loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { VIEW_MODE_COOKIE } from "@/app/(dashboard)/view-mode-constants";
+import { blocksFor } from "./look";
 import { uiV2For } from "./v2";
 
 /**
@@ -28,6 +29,7 @@ export const loadNavAccess = cache(async () => {
     profile,
     preview,
     v2: uiV2For(flags, profile.role),
+    blocks: blocksFor(flags, profile.role),
     access: {
       scope: (preview || profile.role === "admin" ? "full" : profile.scope) as "full" | "lectures_only",
       showStudy: flags.learn === "unlocked",

@@ -86,7 +86,7 @@ export function PracticeHubV2({
 }) {
   const empty = !main.length && !think.length && !more.length;
   return (
-    <PageFrame title="Practice" lead={newCases ? <HubNote label={newCases} /> : undefined}>
+    <PageFrame title="Practice cases" lead={newCases ? <HubNote label={newCases} /> : undefined}>
       {main.length ? (
         <Section id="main-skills" title="Main skills">
           {resume ? (

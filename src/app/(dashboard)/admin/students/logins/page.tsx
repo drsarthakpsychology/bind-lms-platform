@@ -18,7 +18,7 @@ export default async function LoginsPage() {
   const rows = await loadLoginRows();
   if (uiV2For(await readFlags(), me.role)) {
     return (
-      <AdminPage title="Login links" back={{ href: "/admin/students", label: "Students" }} lead="Who has their login link and who has set their own password. Send links to many people at once. Nobody's password is stored or shown.">
+      <AdminPage title="Logins" back={{ href: "/admin/students", label: "Students" }} lead="Who has their login link and who has set their own password. Send links to many people at once. Nobody's password is stored or shown.">
         <RosterActions v2 rows={rows} />
       </AdminPage>
     );

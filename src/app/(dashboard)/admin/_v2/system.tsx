@@ -43,7 +43,7 @@ export function InfraV2({
 }) {
   const pct = Math.round((dbBytes / LIMIT) * 100);
   return (
-    <AdminPage title="Usage and AI providers" lead="Storage and AI use. Anything past 70% is flagged before it becomes a problem.">
+    <AdminPage title="Usage and AI" lead="Storage and AI use. Anything past 70% is flagged before it becomes a problem.">
       {pct >= 70 ? (
         <Notice tone="alert">
           <span>Storage is at {pct}% of the free limit. Free up space or plan an upgrade before the cohort starts.</span>

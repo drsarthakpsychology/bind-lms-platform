@@ -255,7 +255,7 @@ export function Coach({ serverState, save, domain }: { serverState: LearnState |
                   answer(ok, guess);
                 }}
               >
-                <input
+                <input aria-label="Your answer"
                   autoFocus
                   value={typed}
                   disabled={locked}

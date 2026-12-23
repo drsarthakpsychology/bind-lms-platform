@@ -20,7 +20,7 @@ import "./admin-v2.css";
 
 /** A text field or dropdown in a filter bar. 44px on touch, 36px with a mouse. */
 export const control =
-  "h-11 min-w-0 rounded-md border border-[var(--ds-card-line)] bg-background px-3 type-small text-foreground outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:border-foreground/50 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring lg:h-9";
+  "h-11 min-w-0 rounded-md border border-[var(--ds-field-line,var(--ds-card-line))] bg-background px-3 type-small text-foreground outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:border-foreground/50 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring lg:h-9";
 
 const btnBase =
   "inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 type-small font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45 lg:h-9 [&_svg]:size-4 [&_svg]:shrink-0";
@@ -173,6 +173,7 @@ export function ViewTabs({ label, tabs, current }: { label: string; tabs: { id: 
               href={t.href}
               aria-current={current === t.id ? "page" : undefined}
               data-keep
+              data-ds-tab
               className={cn(
                 "inline-flex h-11 min-w-11 items-center justify-center gap-1.5 border-b-2 px-3 type-small font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring",
                 current === t.id ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",

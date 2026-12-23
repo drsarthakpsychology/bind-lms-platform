@@ -15,7 +15,7 @@ import { AdminPage, Block, Empty, Figures, Notice, RowItem, RowLink, Rows, Statu
  */
 export function FlagsV2({ counts, canWrite, groups }: { counts: Record<string, number>; canWrite: boolean; groups: { title: string; items: React.ReactNode[] }[] }) {
   return (
-    <AdminPage title="What's live" lead="Hidden is not shown. Live is shown but locked. Unlock is open to students.">
+    <AdminPage title="What students can open" lead="Hidden is not shown. Live is shown but locked. Unlock is open to students.">
       <Figures
         items={[
           { value: counts.unlocked ?? 0, label: "open to students" },

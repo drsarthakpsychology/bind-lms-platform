@@ -59,7 +59,7 @@ export default async function AdminPulsePage({ searchParams }: { searchParams: P
   if (!standingRead) {
     if (uiV2For(await readFlags(), me.role)) {
       return (
-        <AdminPage title="Who needs a nudge" lead="Students who have gone quiet, and a quick way to email them.">
+        <AdminPage title="Students who need help" lead="Students who have gone quiet, and a quick way to email them.">
           <p role="status" className="type-small text-muted-foreground">{BOARD_TRY_AGAIN}</p>
         </AdminPage>
       );
@@ -129,7 +129,7 @@ export default async function AdminPulsePage({ searchParams }: { searchParams: P
 
   if (uiV2For(await readFlags(), me.role)) {
     return (
-      <AdminPage title="Who needs a nudge" lead="Students who have gone quiet, and a quick way to email them.">
+      <AdminPage title="Students who need help" lead="Students who have gone quiet, and a quick way to email them.">
         <QuietPanel v2 students={quietStudents} cohorts={cohorts} initialCohort={initialCohort} initialDays={parseQuietDays(sp.days)} todayIso={new Date(now).toISOString()} emailReady={emailConfigured()} />
         <PulseView
           v2

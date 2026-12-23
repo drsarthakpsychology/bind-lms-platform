@@ -17,7 +17,7 @@ import { opdAddOfflineCases, opdCasesOf, opdOldPapers, opdPaperLink, opdPapers, 
 export const dynamic = "force-dynamic";
 
 const todayInIndia = () => localDate(Date.now());
-export const metadata = { title: "OPD case papers" };
+export const metadata = { title: "Case PDFs" };
 
 const isDay = (v: string | null) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
 
@@ -40,7 +40,7 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
 
   if (!res.ok) {
     return (
-      <AdminPage title="OPD" back={{ href: "/admin/clinic/opd-board", label: "OPD" }}>
+      <AdminPage title="Case PDFs" back={{ href: "/admin/clinic/opd-board", label: "OPD" }}>
         {res.code === "unavailable" ? (
           <div className="flex min-w-0 flex-col gap-1 border-y border-[var(--ds-hairline)] py-6">
             <p className="type-body font-semibold">{NOT_SET_UP}.</p>
@@ -70,7 +70,7 @@ export default async function OpdPapersPage({ searchParams }: { searchParams: Pr
 
   return (
     <AdminPage
-      title="OPD"
+      title="Case PDFs"
       lead={completed ? "Batch ended. View only." : undefined}
       actions={<CohortSwitcher cohorts={cohorts} current={data.cohortId} href={`/admin/clinic/opd-board/papers?cohort={cohort}${show === "waiting" ? "" : `&show=${show}`}`} />}
     >

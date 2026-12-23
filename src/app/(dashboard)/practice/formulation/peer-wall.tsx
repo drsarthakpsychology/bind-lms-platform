@@ -76,13 +76,13 @@ export function PeerWall() {
         <p className="flex items-center gap-1.5 text-caption font-semibold text-muted-foreground">
           <Eye className="size-3.5" aria-hidden /> Share your formulation anonymously: the cohort learns from each other&apos;s structure.
         </p>
-        <input
+        <input aria-label="Case title"
           value={caseTitle}
           onChange={(e) => setCaseTitle(e.target.value)}
           placeholder="Case title (optional)"
           className="min-h-11 w-full rounded-md border-2 border-border bg-background px-3 py-1.5 text-small focus:outline-none focus:ring-2 focus:ring-ring"
         />
-        <textarea enterKeyHint="enter"
+        <textarea aria-label="Your formulation, with no names" enterKeyHint="enter"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           rows={4}

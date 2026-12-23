@@ -171,11 +171,11 @@ describe("admin search", () => {
     const first = startEntries(adminOpen, true);
     expect(first.length).toBeGreaterThan(5);
     expect(first.every((e) => e.group === "Admin")).toBe(true);
-    expect(first.map((e) => e.href)).toEqual(expect.arrayContaining(["/admin/clinic", "/admin/clinic/leave", "/admin/students", "/admin/submissions"]));
+    expect(first.map((e) => e.href)).toEqual(expect.arrayContaining(["/admin/clinic", "/admin/clinic/requests", "/admin/students", "/admin/submissions"]));
   });
 
   it("plain words find the right admin page", () => {
-    expect(searchPalette(adminOpen, "leave")[0]?.href).toBe("/admin/clinic/leave");
+    expect(searchPalette(adminOpen, "leave")[0]?.href).toBe("/admin/clinic/requests");
     expect(searchPalette(adminOpen, "opd").map((e) => e.href)).toContain("/admin/clinic/opd-board");
     expect(searchPalette(adminOpen, "certificate").map((e) => e.href)).toContain("/admin/credentials/studio");
   });
