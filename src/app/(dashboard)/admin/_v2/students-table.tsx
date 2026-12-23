@@ -3,8 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronRight, Download, KeyRound, ListFilter, Loader2, Lock, MessageSquare, Search, Unlock, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Download, KeyRound, ListFilter, Loader2, MessageSquare, MoreHorizontal, Search, X } from "lucide-react";
 import { toast } from "sonner";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PersonPhoto } from "@/components/person/person-photo";
 import { ACCOUNT_LABEL, ACCOUNT_TONE, type AccountStatus } from "@/lib/people/account-status";
 import { FLAG_LABEL, hasDetailsToFix } from "@/lib/people/attention";
@@ -122,7 +123,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
 
   async function bulk(kind: "lock" | "unlock" | "links") {
     if (busy || !pickedRows.length) return;
-    if (kind === "lock" && !window.confirm(`Lock ${pickedRows.length} account${pickedRows.length === 1 ? "" : "s"}? They can't sign in until unlocked.`)) return;
+    if (kind === "lock" && !window.confirm(`Pause ${pickedRows.length} student${pickedRows.length === 1 ? "" : "s"}? They cannot sign in until you press Resume.`)) return;
     setBusy(kind);
     const ids = pickedRows.map((r) => r.id);
     // The rows show the new state at once; one that fails goes back.
@@ -131,14 +132,14 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
     let ok = 0;
     const failed: string[] = [];
     for (const r of pickedRows) {
-      const res = await (kind === "links" ? sendLoginLink(r.email) : setAccountStatus(r.id, kind === "lock" ? "blocked" : "active", kind === "lock" ? "Locked from Students (bulk)" : undefined)).catch(() => ({ error: "failed" }));
+      const res = await (kind === "links" ? sendLoginLink(r.email) : setAccountStatus(r.id, kind === "lock" ? "blocked" : "active", kind === "lock" ? "Paused from Students (bulk)" : undefined)).catch(() => ({ error: "failed" }));
       if (res.error) failed.push(r.id);
       else ok++;
     }
     lockPatch.settle(ids.filter((id) => !failed.includes(id)));
     if (failed.length) lockPatch.drop(failed);
     setBusy(null);
-    const what = kind === "links" ? "Login links sent" : kind === "lock" ? "Locked" : "Unlocked";
+    const what = kind === "links" ? "Login links sent" : kind === "lock" ? "Paused" : "Can sign in again";
     if (failed.length) toast.error(kind === "links" ? `${what}: ${ok}. ${failed.length} did not send: see Messages, Failed.` : someFailed(what, ok, failed.length));
     else toast.success(`${what}: ${ok}.`);
     router.refresh();
@@ -319,7 +320,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                             <Link href={`/admin/students/${r.id}`} className={btn.ink}>Open profile</Link>
                             <Link href={`/admin/students/${r.id}?tab=access`} className={btn.quiet}>Access & login</Link>
                             <Link href={`/admin/students/${r.id}?tab=activity`} className={btn.quiet}>Activity</Link>
-                            <Link href={`/admin/students/${r.id}?tab=credentials`} className={btn.quiet}>Credentials</Link>
+                            <Link href={`/admin/students/${r.id}?tab=credentials`} className={btn.quiet}>Certificates</Link>
                             {canWrite ? <LoginQuick email={r.email} name={r.name} /> : null}
                           </div>
                         </td>
@@ -378,23 +379,32 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
               <button type="button" className={btn.quiet} disabled={Boolean(busy)} onClick={() => bulk("links")}>
                 {busy === "links" ? <Loader2 className="animate-spin" aria-hidden /> : <KeyRound aria-hidden />} Send login link
               </button>
-              <button type="button" className={btn.quiet} disabled={Boolean(busy)} onClick={() => bulk("lock")}>
-                {busy === "lock" ? <Loader2 className="animate-spin" aria-hidden /> : <Lock aria-hidden />} Lock
-              </button>
-              <button type="button" className={btn.quiet} disabled={Boolean(busy)} onClick={() => bulk("unlock")}>
-                {busy === "unlock" ? <Loader2 className="animate-spin" aria-hidden /> : <Unlock aria-hidden />} Unlock
-              </button>
               <Link className={btn.quiet} href={`/admin/emails?folder=notify&to=${encodeURIComponent(pickedRows.map((r) => r.email).join(","))}`}>
                 <MessageSquare aria-hidden /> Message
               </Link>
             </>
           ) : null}
-          <button type="button" className={btn.quiet} onClick={download}>
-            <Download aria-hidden /> Download
-          </button>
           <button type="button" className={cn(btn.ghost, "ml-auto")} onClick={() => setPicked(new Set())}>
             <X aria-hidden /> Clear
           </button>
+          {/* The rarer actions, away from the everyday two. Pausing asks first. */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:w-9")} aria-label="More for the selected students" disabled={Boolean(busy)}>
+                {busy === "lock" || busy === "unlock" ? <Loader2 className="animate-spin" aria-hidden /> : <MoreHorizontal aria-hidden />}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="min-w-52">
+              <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={download}>Download these as a list</DropdownMenuItem>
+              {canWrite ? (
+                <>
+                  <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => void bulk("unlock")}>Resume sign in</DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" className="min-h-11 lg:min-h-9" onSelect={() => void bulk("lock")}>Pause sign in</DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       ) : null}
     </div>

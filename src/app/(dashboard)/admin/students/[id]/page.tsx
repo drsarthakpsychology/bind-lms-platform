@@ -407,8 +407,8 @@ async function AccessTab({ id, email, canWrite, person, r, isTest, v2 }: { id: s
         loginControls={
           canWrite ? (
             <>
-              <LoginQuick email={email} name={r?.name || email.split("@")[0]} />
-              <LockToggle userId={id} status={status} />
+              {/* "Copy login" is at the top of the page; Pause and End are under the three dots. */}
+              <LoginQuick only="send" email={email} name={r?.name || email.split("@")[0]} />
               <StudentActions userId={id} isTest={isTest} status={status} name={r?.name || email} confirmWord={confirmWord({ name: (person.profile.name as string | null) ?? null, email })} removed={removalOf(person.profile as { status?: string | null; block_reason?: string | null }) === "removed"} />
             </>
           ) : undefined

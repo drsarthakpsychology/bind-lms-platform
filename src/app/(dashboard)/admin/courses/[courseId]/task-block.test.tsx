@@ -68,7 +68,7 @@ describe("Task for students block", () => {
     const { rerender } = render(<TaskBlock idBase="t" value={fresh()} onChange={() => undefined} />);
     expect(screen.getByText("Due 72 hours after students can watch it.")).toBeInTheDocument();
     rerender(<TaskBlock idBase="t" value={fresh()} onChange={() => undefined} lectureOpen={false} />);
-    expect(screen.getByText("Due 72 hours after students can watch it. Due date is set when you unlock the lecture.")).toBeInTheDocument();
+    expect(screen.getByText("Due 72 hours after students can watch it. Due date is set when you open the lecture.")).toBeInTheDocument();
     expect(screen.getByLabelText("Hours after students can watch it")).toHaveValue(72);
   });
 

@@ -62,7 +62,7 @@ const VIDEO: Record<EditorLecture["video"], { label: string; tone: Tone } | null
 export const LECTURE_CHIPS: FindChip<EditorLecture>[] = [
   { id: "all", label: "All" },
   { id: "hidden", label: "Hidden", test: (l) => l.status === "hidden" },
-  { id: "soon", label: "Yet to be live", test: (l) => l.status === "live" },
+  { id: "soon", label: "Coming soon", test: (l) => l.status === "live" },
   { id: "novideo", label: "No video", test: (l) => l.video !== "ready" },
   { id: "task", label: "Task to set up", test: (l) => l.needsTask && !l.task },
 ];
@@ -569,7 +569,7 @@ function LectureRow({
           </div>
         ) : (
           <div className="col-span-2 lg:col-span-1 lg:col-start-3 lg:row-start-1">
-            <Status tone={l.status === "unlocked" ? "ok" : l.status === "live" ? "warn" : "quiet"}>{l.status === "unlocked" ? "Unlocked" : l.status === "live" ? "Yet to be live" : "Hidden"}</Status>
+            <Status tone={l.status === "unlocked" ? "ok" : l.status === "live" ? "warn" : "quiet"}>{l.status === "unlocked" ? "Open" : l.status === "live" ? "Coming soon" : "Hidden"}</Status>
           </div>
         )}
       </div>

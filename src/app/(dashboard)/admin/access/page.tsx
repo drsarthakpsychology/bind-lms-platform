@@ -71,7 +71,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
           initialCohort={sp.cohort ?? ""}
         />
         <details className="group min-w-0 border-t border-[var(--ds-hairline)] pt-3">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">Lock or unlock everyone at once</summary>
+          <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">Pause or resume sign in for everyone</summary>
           <div className="mt-2"><BulkLockControls /></div>
         </details>
       </AdminPage>

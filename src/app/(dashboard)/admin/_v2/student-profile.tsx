@@ -224,7 +224,7 @@ export function AccessV2({
                 </p>
               ) : null}
               {loginControls ? <div className="flex min-w-0 flex-wrap items-center gap-2">{loginControls}</div> : null}
-              <p className="type-small text-muted-foreground">Lock = can&apos;t sign in until unlocked. A new login link replaces older ones.</p>
+              <p className="type-small text-muted-foreground">A new login link replaces older ones. To pause sign in or end the student, use the three dots.</p>
             </div>
           </Block>
           <Block title="Switch sections off">

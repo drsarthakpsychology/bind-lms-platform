@@ -95,7 +95,7 @@ function GradeSheet({ s, onClose }: { s: Submission | null; onClose: () => void 
           <>
             <Field label="Feedback for the student (if you want)" value={feedback} onChangeText={setFeedback} area maxLength={4000} testID="grade-feedback" />
             <Field label={`Score out of ${s.maxGrade} (if you give one)`} value={grade} onChangeText={setGrade} keyboardType="decimal-pad" error={error} maxLength={5} testID="grade-value" />
-            {typed || s.status !== "pending" ? <Button label={s.status === "graded" ? "Send new feedback" : "Accept and send feedback"} busy={busy === "grade"} onPress={() => save()} testID="grade-save" /> : <Button label="Accept" busy={busy === "grade"} onPress={() => approve()} testID="grade-approve" />}
+            {typed || s.status !== "pending" ? <Button label={s.status === "graded" ? "Send new feedback" : "Send feedback"} busy={busy === "grade"} onPress={() => save()} testID="grade-save" /> : <Button label="Accept" busy={busy === "grade"} onPress={() => approve()} testID="grade-approve" />}
           </>
         ) : (
           <>

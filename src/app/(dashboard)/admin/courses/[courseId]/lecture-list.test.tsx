@@ -192,7 +192,7 @@ describe("LectureList (course editor)", () => {
     act(() => vi.advanceTimersByTime(50));
     expect(titles()).toEqual(["c"]);
     fireEvent.click(screen.getByRole("button", { name: "Clear" }));
-    expect(within(screen.getByRole("group", { name: "Show" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["All 4", "Hidden 1", "Yet to be live 0", "No video 1", "Task to set up 1"]);
+    expect(within(screen.getByRole("group", { name: "Show" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["All 4", "Hidden 1", "Coming soon 0", "No video 1", "Task to set up 1"]);
     fireEvent.change(screen.getByRole("combobox", { name: "Show lectures for" }), { target: { value: "none" } });
     expect(titles()).toEqual(["d"]);
     expect(window.location.search).toBe("?cohort=none");
@@ -221,7 +221,7 @@ describe("LectureList (course editor)", () => {
 
   it("a View Admin sees the lectures but no way to add, edit, move or delete", () => {
     render(<LectureList courseId="k" lectures={course} cohorts={cohorts} canWrite={false} />);
-    expect(screen.getAllByText("Unlocked").length).toBe(3);
+    expect(screen.getAllByText("Open").length).toBe(3);
     expect(screen.getAllByRole("link", { name: "Watch" }).length).toBe(3);
     expect(screen.queryByRole("button", { name: /^(Add|Edit|Move|More)/ })).toBeNull();
     expect(screen.queryByRole("group", { name: "Who can see this lecture" })).toBeNull();
