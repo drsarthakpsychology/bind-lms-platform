@@ -30,7 +30,7 @@ export function TravelScreen() {
 
   return (
     <>
-      <OwnHeader />
+      <OwnHeader drags />
       <Screen plain safeTop top={<BackBar home="/home" />} title={open ? undefined : "Travel"} testID="travel" onRefresh={open ? undefined : () => void q.refetch()} refreshing={q.isRefetching}>
         <ClinicLoaded q={q} what="your days" skeleton={<RowsSkeleton rows={3} />}>
           {(d) => {

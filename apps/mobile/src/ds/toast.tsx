@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -9,6 +9,7 @@ import { presets, Press } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { bottomChrome, toastBottom } from "./bottom-chrome";
 import { T } from "./text";
+import { frontWindow, useWindow, windows } from "./windows";
 
 /** One thing the toast offers, for a slip that can be taken back ("Undo"). Runs once. */
 export type ToastAction = { label: string; onPress: () => void };
@@ -55,15 +56,13 @@ export const toast = {
  * footer and the tab bar (both measured, see bottom-chrome.ts), in ink. The
  * host stays mounted so a toast leaves the way it came (rises 12px in 180ms,
  * drops and fades in 140ms); a new toast pushes the old one out.
+ *
+ * A sheet or pop-up is its own window above this one, so each has a host too
+ * (`WindowToast`), and only the window in front draws the toast.
  */
 export function ToastHost() {
-  const c = useTheme();
-  const insets = useSafeAreaInsets();
-  const reduce = useReducedMotion();
-  const { id, text, action } = store.use((s) => s);
-  const bottom = bottomChrome.use((s) => toastBottom(s, insets.bottom)) + space[3];
-  // The offline pill goes away by itself; say once that the internet is back, so the change is not silent.
   const offline = useOffline();
+  // The offline pill goes away by itself; say once that the internet is back, so the change is not silent.
   const wasOffline = React.useRef(offline);
   React.useEffect(() => {
     // At most once in 30 seconds: a connection that keeps dropping must not keep talking.
@@ -73,8 +72,49 @@ export function ToastHost() {
     }
     wasOffline.current = offline;
   }, [offline]);
+  return <ToastLine id={0} />;
+}
+
+/**
+ * The toast inside a sheet or pop-up (`id` from useWindow). At the top of the screen, over the
+ * scrim: a sheet's own buttons sit at the bottom. It waits a moment first, so "Saved" with a sheet
+ * that is closing shows once, on the page underneath.
+ */
+export function WindowToast({ id, place = "top" }: { id: number; place?: "top" | "bottom" }) {
+  return <ToastLine id={id} place={place} wait={90} />;
+}
+
+/**
+ * For a page that slides up as a card. On iPhone that card is a window over the app, so it draws
+ * its own toast and the PIN screen goes above it; on Android it is part of the app and this does nothing.
+ */
+export function CardPage({ children }: { children: React.ReactNode }) {
+  const ios = Platform.OS === "ios";
+  const { id } = useWindow(ios);
   return (
-    <View pointerEvents={action ? "box-none" : "none"} style={{ position: "absolute", left: 0, right: 0, bottom, alignItems: "center", paddingHorizontal: layout.gutter }}>
+    <>
+      {children}
+      {ios ? <WindowToast id={id} place="bottom" /> : null}
+    </>
+  );
+}
+
+function ToastLine({ id: mine, place = "bottom", wait = 0 }: { id: number; place?: "top" | "bottom"; wait?: number }) {
+  const c = useTheme();
+  const insets = useSafeAreaInsets();
+  const reduce = useReducedMotion();
+  const { id, text: said, action } = store.use((s) => s);
+  const front = windows.use(frontWindow) === mine;
+  const [waited, setWaited] = React.useState(wait ? 0 : id);
+  React.useEffect(() => {
+    if (!wait || !front) return;
+    const t = setTimeout(() => setWaited(id), wait);
+    return () => clearTimeout(t);
+  }, [id, wait, front]);
+  const text = front && (!wait || waited === id) ? said : null;
+  const bottom = bottomChrome.use((s) => toastBottom(s, insets.bottom)) + space[3];
+  return (
+    <View pointerEvents={action ? "box-none" : "none"} style={{ position: "absolute", left: 0, right: 0, ...(place === "top" ? { top: insets.top + space[2] } : { bottom }), alignItems: "center", paddingHorizontal: layout.gutter }}>
       {text ? (
         <Animated.View
           key={id}

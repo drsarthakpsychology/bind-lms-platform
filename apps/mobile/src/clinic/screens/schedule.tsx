@@ -181,7 +181,7 @@ export function ScheduleScreen() {
   );
   return (
     <AreaProvider area="home">
-      <OwnHeader />
+      <OwnHeader drags />
       <Screen area="home" safeTop top={<BackBar home="/home" />} title="Schedule" field={field} testID="clinic-schedule" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
         {/* The things students do most, one tap each (owner, 20 Dec 2026): scan (only with a class to scan today), case paper, OPD days, leave. */}
         <Pebbles

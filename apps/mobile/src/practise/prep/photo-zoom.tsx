@@ -5,12 +5,15 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-g
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useWindow } from "@/ds";
+
 const MAX = 5;
 
 /** A page of handwriting, full screen: pinch to enlarge, drag to move, tap twice to jump in and out. */
 export function PhotoZoom({ uri, label, onClose }: { uri: string | null; label: string; onClose: () => void }) {
+  const win = useWindow(!!uri);
   return (
-    <Modal visible={!!uri} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+    <Modal visible={!!uri && !win.hold} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       {uri ? <Zoom key={uri} uri={uri} label={label} onClose={onClose} /> : null}
     </Modal>
   );

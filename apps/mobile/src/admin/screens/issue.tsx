@@ -3,8 +3,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Chips, Field, ProgressLine, Row, RowList, SwitchRow, T } from "@/ds";
-import { EmptyState, LoadError, Screen } from "../ui";
+import { Button, Chips, Field, ProgressLine, Row, RowList, screenList, SwitchRow, T } from "@/ds";
+import { EmptyState, LoadError, Screen, useListSlot } from "../ui";
 import { haptic } from "@/lib/haptics";
 import { Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
@@ -64,6 +64,27 @@ function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) 
     set({ recipients: members.data.items.map((r) => ({ userId: r.id, name: r.name })) });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the cohort's members change
   }, [mode, d.cohortId, memberIds]);
+  const after = (
+    <View style={{ gap: space[4], paddingTop: space[4] }}>
+      <T v="small" tone="muted" num accessibilityLiveRegion="polite" testID="issue-count">
+        {d.recipients.length ? `${plural(d.recipients.length, "certificate")} to issue` : "Nobody picked yet"}
+      </T>
+      <LowAttendance d={d} />
+    </View>
+  );
+  // The students are the screen's own list: only the rows in view are drawn, and Next stays in the footer.
+  useListSlot(
+    screenList({
+      data: mode === "students" ? list : [],
+      keyOf: (r) => r.id,
+      render: (r) => (
+        <SelectRow on={picked.has(r.id)} label={`Pick ${r.name}`} testID={`issue-pick-${r.id}`} onToggle={() => set({ recipients: picked.has(r.id) ? d.recipients.filter((x) => x.userId !== r.id) : [...d.recipients, { userId: r.id, name: r.name }] })}>
+          <Row title={r.name} meta={[r.rollNumber, r.cohorts.map((c) => c.name).join(", ")].filter(Boolean).join(" · ")} />
+        </SelectRow>
+      ),
+      after,
+    }),
+  );
   return (
     <View style={{ gap: space[4] }}>
       <Chips
@@ -87,23 +108,10 @@ function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) 
             ))}
         </View>
       ) : (
-        <>
-          <View style={{ flexDirection: "row" }}>
-            <SearchBox value={search} onChange={setSearch} placeholder="Name or roll number" label="Search students" testID="issue-search" />
-          </View>
-          <View>
-            {list.map((r) => (
-              <SelectRow key={r.id} on={picked.has(r.id)} label={`Pick ${r.name}`} testID={`issue-pick-${r.id}`} onToggle={() => set({ recipients: picked.has(r.id) ? d.recipients.filter((x) => x.userId !== r.id) : [...d.recipients, { userId: r.id, name: r.name }] })}>
-                <Row title={r.name} meta={[r.rollNumber, r.cohorts.map((c) => c.name).join(", ")].filter(Boolean).join(" · ")} />
-              </SelectRow>
-            ))}
-          </View>
-        </>
+        <View style={{ flexDirection: "row" }}>
+          <SearchBox value={search} onChange={setSearch} placeholder="Name or roll number" label="Search students" testID="issue-search" />
+        </View>
       )}
-      <T v="small" tone="muted" num accessibilityLiveRegion="polite" testID="issue-count">
-        {d.recipients.length ? `${plural(d.recipients.length, "certificate")} to issue` : "Nobody picked yet"}
-      </T>
-      <LowAttendance d={d} />
     </View>
   );
 }
@@ -250,6 +258,7 @@ export function AdminIssueScreen() {
 
   return (
     <Screen
+      listSlot
       testID="issue"
       gap={space[5]}
       footer={
