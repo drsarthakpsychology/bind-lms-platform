@@ -2,7 +2,6 @@ import "server-only";
 import type { CertStanding } from "@/lib/app-api/contract";
 import type { CertAttendance } from "@/lib/app-api/contract-practise-admin";
 import { currentFirst } from "@/lib/cohorts/joining";
-import { offlineDone } from "./papers/records";
 import { DEFAULT_ATTENDANCE_MIN, minOf } from "./attendance-min";
 import { chunk, loadBundle, must, mySessions, myVisits, quotaFor, summaryOf, todayOf, type Bundle, type Db } from "./data";
 
@@ -50,17 +49,11 @@ async function readStandings(db: Db, userIds: readonly string[], now: number, fo
       min[id] = minOf(b.settings);
       const percent = out[id];
       const quota = quotaFor(b, id, myVisits(b, id, today));
-      const done = casesSaved(b, id);
+      const { done } = quota;
       const cases = quota.total > 0 || done > 0 ? { done, needed: quota.total } : null;
       const attendance = percent === null || percent === undefined ? null : { percent, needed: min[id]! };
       standings.set(id, { cases, attendance, ready: (cases !== null || attendance !== null) && (!cases || cases.done >= cases.needed) && (!attendance || attendance.percent >= attendance.needed) });
     }
   }
   return { attendance: { min, percent: out, cases: Object.fromEntries([...standings].map(([id, s]) => [id, s.cases])) }, standings };
-}
-
-/** Cases saved for this student: logged ones plus the ones an admin entered. */
-export function casesSaved(b: Pick<Bundle, "logs" | "offline">, userId: string): number {
-  const logged = b.logs.filter((l) => l.user_id === userId && !l.absent).reduce((n, l) => n + l.cases, 0);
-  return logged + offlineDone(b.offline ?? [], userId);
 }

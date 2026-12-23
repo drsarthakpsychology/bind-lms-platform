@@ -229,7 +229,7 @@ describe("visits and case tallies", () => {
       toVisit({ ...base, assignment: { ...a, id: "a3" } }), // missed: nothing
       toVisit({ ...base, assignment: { ...a, id: "a4" }, session: null }), // due but never attended: nothing
     ];
-    const q = quotaOf({ base: 7, extras: [{ count: 2, note: "paid 12 Nov", created_at: "2026-11-12T00:00:00Z" }], visits, casesPerVisit: 2, attended: new Set(["a2"]) });
+    const q = quotaOf({ base: 7, extras: [{ count: 2, note: "paid 12 Nov", created_at: "2026-11-12T00:00:00Z" }], visits, casesPerVisit: 2, attended: new Set(["a2"]), done: 3 });
     expect(q).toMatchObject({ base: 7, total: 9, done: 3, pending: 4 });
     expect(q.extras).toEqual([{ count: 2, note: "paid 12 Nov", at: "2026-11-12T00:00:00Z" }]);
     expect(visitTally(visits)).toEqual({ planned: 4, done: 1, absent: 0, missed: 1, due: 2 });

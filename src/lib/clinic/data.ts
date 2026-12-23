@@ -14,7 +14,8 @@ import { approvedLeaveMap, balance, daysOffCovers, earlyLeaveMap, type DaysOffRo
 import { localDate } from "./time";
 import { isEnded } from "@/lib/cohorts/ended";
 import { countsFrom, currentFirst, pickedDay } from "@/lib/cohorts/joining";
-import { offlineDone, softAll } from "./papers/records";
+import { casesDoneOf } from "./case-count";
+import { softAll } from "./papers/records";
 import { listTaking, type ListStudentRow } from "./round-list";
 import { batchOfKind, toSession } from "./timetable";
 import { marksForBundle } from "./online-apply";
@@ -432,6 +433,11 @@ export function attendedVisits(b: Bundle, userId: string): Set<string> {
   return out;
 }
 
+/** Cases done of this student: the one count (./case-count.ts). */
+export function casesSaved(b: Pick<Bundle, "logs" | "offline">, userId: string): number {
+  return casesDoneOf(b.logs.filter((l) => l.user_id === userId), (b.offline ?? []).filter((r) => r.user_id === userId));
+}
+
 export function quotaFor(b: Bundle, userId: string, visits: readonly ClinicVisit[]) {
   return quotaOf({
     base: b.quotas.find((q) => q.user_id === userId)?.base ?? 0,
@@ -439,7 +445,7 @@ export function quotaFor(b: Bundle, userId: string, visits: readonly ClinicVisit
     visits,
     casesPerVisit: b.settings.cases_per_visit,
     attended: attendedVisits(b, userId),
-    offline: offlineDone(b.offline ?? [], userId),
+    done: casesSaved(b, userId),
   });
 }
 
