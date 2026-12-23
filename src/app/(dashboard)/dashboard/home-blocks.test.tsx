@@ -48,6 +48,7 @@ describe("Today, Blocks", () => {
   });
   it.each([
     ["no clinic", { clinic: null }],
+    ["no clinic, work due", { clinic: null, tasksRow: { kind: "tasks", title: "Tasks", meta: "Next due 27 Dec", href: "/assignments" } }],
     ["lectures only", { clinic: null, lecturesOnly: true }],
     ["ended batch", { clinic: null, ended: true, tasksRow: { kind: "tasks", title: "Tasks", meta: "Next due 27 Dec", href: "/assignments" } }],
   ] as [string, Partial<HomeBlocksProps>][])("%s: no clinic tiles, no hole", (_n, p) => {

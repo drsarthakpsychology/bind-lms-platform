@@ -118,7 +118,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
           </Tile>
         ) : null}
 
-        {tasks ? <Tile href={tasks.href} icon={<ClipboardCheck />} label="Assignments" title={tasks.meta} /> : null}
+        {tasks ? <Tile size={c || clinic === "failed" || ended || lecturesOnly ? 1 : last} href={tasks.href} icon={<ClipboardCheck />} label="Assignments" title={tasks.meta} /> : null}
         {c?.form ? <Tile tone="wash" href="/opd?view=availability" icon={<ClipboardCheck />} label="OPD form" title={c.form.title} meta={c.form.meta} /> : null}
         {c?.scan && !scanNow ? <Tile href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null}
         {c?.team ? <Tile href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null}

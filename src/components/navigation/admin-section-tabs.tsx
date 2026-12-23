@@ -120,7 +120,10 @@ export function AdminSectionTabs({
 function PlaceTabs({ label, tabs, path, quiet = false }: { label: string; tabs: TabLink[]; path: string; quiet?: boolean }) {
   const open = React.useRef<HTMLAnchorElement>(null);
   React.useEffect(() => {
-    open.current?.scrollIntoView({ block: "nearest", inline: "center" });
+    // Not scrollIntoView: that also moves where the first Tab press starts, past the skip link and the menu.
+    const el = open.current;
+    const strip = el?.parentElement;
+    if (el && strip) strip.scrollLeft = el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2;
   }, [path]);
   const shown = tabs.filter((t) => !t.rare || t.current);
   const rare = tabs.filter((t) => t.rare && !t.current);
