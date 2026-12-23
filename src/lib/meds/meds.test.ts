@@ -56,8 +56,10 @@ describe("medicine reference", () => {
     for (const m of MEDS) {
       const c = m.care;
       expect(c, m.id).toBeTruthy();
-      // Short lists: at most four of each, five for what shows in a session.
-      for (const k of ["now", "sameDay", "slow", "tell"] as const) expect(c[k].length, `${m.id} ${k}`).toBeLessThanOrEqual(4);
+      // Short lists, but no danger sign is dropped to keep one short.
+      for (const k of ["slow", "tell"] as const) expect(c[k].length, `${m.id} ${k}`).toBeLessThanOrEqual(4);
+      expect(c.now.length, `${m.id} now`).toBeLessThanOrEqual(6);
+      expect(c.sameDay.length, `${m.id} sameDay`).toBeLessThanOrEqual(5);
       expect(c.now.length, `${m.id} now`).toBeGreaterThan(0);
       expect(c.notice.length, `${m.id} notice`).toBeGreaterThan(1);
       expect(c.notice.length, `${m.id} notice`).toBeLessThanOrEqual(5);
@@ -87,6 +89,26 @@ describe("medicine reference", () => {
     const cls = classById("mood-stabilisers")!.sameDay.join(" ");
     for (const t of [day, cls]) expect(t).toMatch(/vomiting, loose motions, fever, or shaking that gets worse.*ask before taking the next dose/i);
   });
+  it("no page tells a patient to stop a medicine alone, and naloxone is never held back in an overdose", () => {
+    for (const x of [...MEDS.map((m) => ({ id: m.id, text: [...m.care.tell, ...m.care.stopping, ...m.care.now, ...m.care.sameDay, ...m.serious, ...m.checks] })), ...CLASSES.map((c) => ({ id: c.id, text: [...c.now, ...c.sameDay, ...c.stopping, c.pregnancy] }))]) {
+      for (const line of x.text) expect(/(^|[.:;,(] ?)(and )?stop (it|if|and|the|taking|at once)\b|apart from a rash/i.test(line), `${x.id}: ${line}`).toBe(false);
+    }
+    const mixes = medById("methadone")!.interactions.join(" ");
+    expect(mixes).toMatch(/naloxone[^"]*in an overdose it saves life and must be given/i);
+  });
+  it("serious signs and mixes from the clinical review stay on every page that needs them", () => {
+    for (const m of MEDS) {
+      const now = m.care.now.join(" ");
+      if (m.group === "Antipsychotics") {
+        expect(now, m.id).toMatch(/blood clot/);
+        expect(now, m.id).toMatch(/stroke/);
+      }
+      if (m.group === "Antidepressants" && m.id !== "agomelatine") expect(m.interactions.join(" "), m.id).toMatch(/MAOI antidepressants.*linezolid|linezolid and MAOI/);
+      if (["olanzapine", "quetiapine", "clozapine"].includes(m.id)) expect(now, m.id).toMatch(/high blood sugar/);
+      if (["pregabalin", "gabapentin"].includes(m.id)) expect(now, m.id).toMatch(/swelling of the face/i);
+    }
+    expect(classById("antipsychotics")!.now.join(" ")).toMatch(/overdose/i);
+  });
   it("every medicine page has the agreed sections, one picture at most, and a pregnancy line", () => {
     for (const m of MEDS) {
       const s = medicineSections(m, MECHANISMS[m.id], medVisuals(m.id), halfLifeOf(m.id));
@@ -115,7 +137,7 @@ describe("medicine reference", () => {
       if (p?.diagram.kind === "figure") expect(figs, m.id).not.toContain(p.diagram.id);
     }
     for (const c of CLASSES) {
-      for (const k of ["now", "sameDay", "slow"] as const) expect(c[k].length, `${c.id} ${k}`).toBeLessThanOrEqual(4);
+      for (const [k, max] of [["now", 7], ["sameDay", 5], ["slow", 4]] as const) expect(c[k].length, `${c.id} ${k}`).toBeLessThanOrEqual(max);
       expect(/[\u2013\u2014]/.test(JSON.stringify(c)), c.id).toBe(false);
       expect(moduleById(c.study), c.id).toBeTruthy();
     }
