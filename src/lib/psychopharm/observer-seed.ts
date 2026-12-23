@@ -11,7 +11,7 @@
  *
  * This file holds the CROSS-DRUG (class-level) observations that apply to many
  * bands and drugs at once; per-drug content lives in the drug-scoped drafts.
- * The same safety rules as src/lib/meds/psychologist.ts: the psychologist
+ * The same safety rules as src/lib/meds/care.ts: the psychologist
  * notices, asks and passes on, never advises a dose change, and every red flag
  * says where it goes (the prescriber the same day, or emergency care).
  */

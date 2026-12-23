@@ -20,7 +20,7 @@ export type Dose = {
   watch?: string[];
 };
 
-import type { PsychologistView } from "./psychologist";
+import type { Care } from "./care";
 
 export type Med = {
   id: string;
@@ -37,15 +37,17 @@ export type Med = {
   standout: string[];
   uses: string[];
   doses: Dose[];
-  /** Index of the dose chip selected first. */
+  /** Index of the usual dose. */
   defaultDose: number;
   common: string[];
   serious: string[];
   checks: string[];
   interactions: string[];
   groups: { label: string; text: string }[];
-  tell: string[];
   related: string[];
-  /** What a psychologist should notice, raise and explain (./psychologist). Optional. */
-  psychologist?: PsychologistView;
+  /** Danger signs, what shows in a session, timing and what to tell the family (./care). */
+  care: Care;
 };
+
+/** The facts file of a medicine, before the care notes are merged in (./index.ts). */
+export type MedFacts = Omit<Med, "care">;

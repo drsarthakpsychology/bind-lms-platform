@@ -11,7 +11,7 @@ vi.mock("@/lib/auth/api-guard", () => ({
       : { ok: true, profile: { id: "student-1", role: "student", scope: "full" } };
   },
 }));
-vi.mock("@/lib/auth/guards", () => ({ requireSession: async () => ({ id: "student-1", role: "student" }) }));
+vi.mock("@/lib/auth/guards", () => ({ requireSession: async () => ({ id: "student-1", role: "student" }), isAdminLike: () => false }));
 vi.mock("@/lib/supabase/server", () => {
   const chain: Record<string, unknown> = {};
   Object.assign(chain, { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: null, error: null }) });
@@ -44,8 +44,8 @@ describe("Medicines API routes", () => {
 
   it("answer an allowed student", async () => {
     expect((await search(new Request("http://x/api/psychopharm/search?q=ser"))).status).toBe(200);
-    expect((await bands(new Request("http://x/api/psychopharm/bands?drug=nope"))).status).toBe(200);
-    // Unknown drug: past the gate, the route's own 404.
-    expect((await document(new Request("http://x/api/psychopharm/document?drug=nope"))).status).toBe(404);
+    // The older library's text stays with the admins.
+    expect(await (await bands(new Request("http://x/api/psychopharm/bands?drug=sertraline"))).json()).toEqual([]);
+    expect((await document(new Request("http://x/api/psychopharm/document?drug=sertraline"))).status).toBe(404);
   });
 });

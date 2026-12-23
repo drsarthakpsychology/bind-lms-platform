@@ -12,9 +12,14 @@ import { studyModuleFor } from "./study-link";
  * Shared by the website's medicine page and the app's medicine page.
  */
 export async function medicineStudyLink(med: Parameters<typeof studyModuleFor>[0]): Promise<{ href: string; title: string; moduleId: string } | null> {
+  return studyLinkFor(studyModuleFor(med));
+}
+
+/** The same for a module id: the family pages name theirs. */
+export async function studyLinkFor(id: string): Promise<{ href: string; title: string; moduleId: string } | null> {
   const [flags, session] = await Promise.all([readFlags(), getSession()]);
   if (flags.learn !== "unlocked" || session.status !== "ok" || session.profile.scope === "lectures_only") return null;
-  const m = moduleById(studyModuleFor(med)) ?? moduleById("medicine-profiles");
+  const m = moduleById(id) ?? moduleById("medicine-profiles");
   if (!m) return null;
   const blocks: BlocksRead = session.profile.role === "student" ? await loadMyBlocks(session.profile.id) : { ready: true, blocked: [] };
   const off = blocks.ready ? blockedBy(`/study/${m.id}`, blocks.blocked) : "/study"; // unreadable blocks: no link

@@ -37,7 +37,7 @@ export async function searchIndexEntries({
   let reference: PaletteEntry[] = [];
   if (flags.learn === "unlocked") {
     try {
-      reference = referencePaletteEntries(referenceIndex({ full: false }));
+      reference = referencePaletteEntries(referenceIndex());
     } catch {
       reference = []; // search still works without the Quick Reference
     }

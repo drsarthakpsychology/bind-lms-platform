@@ -1,13 +1,11 @@
 "use client";
 
 /**
- * The "How it works" pictures on a medicine page, all hand-drawn
+ * The pictures on a medicine page (one each) and a class page, all hand-drawn
  * (src/components/meds/sketch). These are used only on medicine pages; the
  * Study modules keep their own widgets unchanged.
  */
-import { OnceHint } from "@/components/help/once-hint";
 import type { Med } from "@/lib/meds/types";
-import type { Mechanism } from "@/lib/meds/mechanisms";
 import type { MedVisual } from "@/lib/meds/visuals";
 import { CompareSketch } from "./sketch/compare";
 import { DoseSketch, HalfLifeSketch } from "./sketch/curves";
@@ -18,7 +16,7 @@ import { BrainMapSketch, HypnogramSketch, NervousSketch } from "./sketch/places"
 import { MainTarget, ReceptorSketch } from "./sketch/receptor";
 import { SynapseSketch } from "./sketch/synapse";
 import { Figure } from "@/components/study/figures/figure";
-import { medicineDiagrams, visualDiagram, type MedDiagram } from "@/lib/meds/diagrams";
+import { visualDiagram, type MedDiagram } from "@/lib/meds/diagrams";
 
 export { blocks2A, doseShapeFor, synapseActionFor } from "@/lib/meds/diagrams";
 
@@ -65,19 +63,4 @@ export function MedicineDiagram({ d }: { d: MedDiagram }) {
 /** One extra picture for a medicine (see src/lib/meds/visuals.ts). */
 export function MedicineVisual({ v, med, atypical = false }: { v: MedVisual; med: Pick<Med, "id" | "name">; atypical?: boolean }) {
   return <MedicineDiagram d={visualDiagram(v, med, atypical)} />;
-}
-
-/** Every "how it works" picture for one medicine: its main target, the receptor (or the body's own messenger), the journey through the body, then its own pictures. */
-export function MedicineSketches({ med, mech, visuals }: { med: Med; mech?: Mechanism; visuals: MedVisual[] }) {
-  const plan = medicineDiagrams(med, mech, visuals);
-  return (
-    <div className="grid items-start gap-4 lg:grid-cols-2">
-      <OnceHint id="meds-how-it-works" className="text-caption text-muted-foreground lg:col-span-2">
-        Tap the buttons under a picture to change it.
-      </OnceHint>
-      {plan.map((d, k) => (
-        <MedicineDiagram key={`${d.kind}-${k}`} d={d} />
-      ))}
-    </div>
-  );
 }

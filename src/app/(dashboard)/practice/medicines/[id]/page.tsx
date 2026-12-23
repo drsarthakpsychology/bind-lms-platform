@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { MEDS, medById } from "@/lib/meds";
-import { MedicineView } from "@/components/meds/medicine-view";
-import { MedicinePage as MedicinePageV2 } from "@/components/play/medicine-page";
-import { uiV2 } from "@/lib/ui/v2-server";
+import { classHref, classOf } from "@/lib/meds/classes";
+import { medicineSections } from "@/lib/meds/page";
+import { medForSlug } from "@/lib/meds/slug";
+import { MedicinePage as MedicinePageView } from "@/components/play/medicine-page";
 import { mechanismOf } from "@/lib/meds/mechanisms";
 import { halfLifeOf, medVisuals } from "@/lib/meds/visuals";
 import { medicineStudyLink } from "@/lib/meds/study-access";
@@ -17,18 +18,25 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return { title: medById(id)?.name ?? "Medicine" };
 }
 
-/** (src/lib/meds/study-access.ts, shared with the mobile app.) */
-async function studyLink(med: Parameters<typeof medicineStudyLink>[0]): Promise<{ href: string; title: string } | null> {
-  const link = await medicineStudyLink(med);
-  return link ? { href: link.href, title: link.title } : null;
-}
-
-/** One medicine: practical facts first, "How it works" last (#how-it-works). */
+/** One medicine: what a psychology student needs first, doses last (src/lib/meds/page.ts). */
 export default async function MedicinePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const med = medById(id);
-  if (!med) notFound();
+  if (!med) {
+    const other = medForSlug(id); // an old or differently written name
+    if (other) redirect(`/practice/medicines/${other.id}`);
+    notFound();
+  }
   const related = med.related.map(medById).filter((m): m is NonNullable<typeof m> => Boolean(m)).map((m) => ({ id: m.id, name: m.name, cls: m.cls }));
-  if (await uiV2()) return <MedicinePageV2 med={med} related={related} mech={mechanismOf(med.id)} visuals={medVisuals(med.id)} half={halfLifeOf(med.id)} study={await studyLink(med)} />;
-  return <MedicineView med={med} related={related} mech={mechanismOf(med.id)} visuals={medVisuals(med.id)} half={halfLifeOf(med.id)} study={await studyLink(med)} />;
+  const family = classOf(med.id);
+  const study = await medicineStudyLink(med);
+  return (
+    <MedicinePageView
+      med={{ id: med.id, name: med.name, group: med.group, cls: med.cls, brands: med.brands }}
+      sections={medicineSections(med, mechanismOf(med.id), medVisuals(med.id), halfLifeOf(med.id))}
+      family={family ? { href: classHref(family.id), name: family.name } : null}
+      related={related}
+      study={study ? { href: study.href, title: study.title } : null}
+    />
+  );
 }

@@ -66,7 +66,7 @@ function build() {
     add({ key: `note:${n.id}`, type: "summary", title: n.title.replace(/&/g, "and"), line: cut(n.tagline), topic, topicLabel: TOPIC_LABEL[topic], aka: [], href: `/study/notes/${e(n.id)}`, app: appPath("notes", n.id) }, noteText(n), 1);
   }
   const disorder = new Map(DISORDERS.map((d) => [d.slug, d]));
-  for (const r of referenceIndex({ full: false })) {
+  for (const r of referenceIndex()) {
     if (r.kind === "medicine") continue; // medicines come from the medicine pages below
     if (r.kind === "disorder") {
       if (REPLACED_SLUGS.has(r.slug)) continue; // a typed criteria note holds it now

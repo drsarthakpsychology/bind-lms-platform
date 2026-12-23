@@ -8,37 +8,36 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MEDS } from "@/lib/meds";
-import { mechanismFigure, mechanismOf } from "@/lib/meds/mechanisms";
+import { medicinePicture } from "@/lib/meds/diagrams";
+import { mechanismOf } from "@/lib/meds/mechanisms";
 import { medVisuals } from "@/lib/meds/visuals";
-import { MedicineSketches } from "./medicine-visuals";
+import { MedicineDiagram } from "./medicine-visuals";
 import { labelProblems } from "@/components/sketch/check";
 
 vi.mock("@/lib/tips/store", () => ({ useTip: () => ({ seen: true, dismiss: () => {} }), dismissTip: () => {} }));
 
+/** The picture on each medicine's page. */
+const PICTURES = MEDS.flatMap((med) => {
+  const p = medicinePicture(med, mechanismOf(med.id), medVisuals(med.id));
+  return p ? [{ id: med.id, d: p.diagram }] : [];
+});
+
 describe("medicine pictures", () => {
-  it("every medicine shows its receptor (when it has one), its journey and each of its own pictures, all hand-drawn", () => {
-    for (const med of MEDS) {
-      const mech = mechanismOf(med.id);
-      const visuals = medVisuals(med.id);
-      const { container, unmount } = render(<MedicineSketches med={med} mech={mech} visuals={visuals} />);
-      // The labelled study figure (svg[data-fig]) is counted apart from the hand-drawn sketches.
-      const all = [...container.querySelectorAll("figure")];
-      const figures = all.filter((f) => !f.querySelector("svg[data-fig]"));
-      expect(all.length - figures.length, `${med.id} study figure`).toBe(mech && mechanismFigure(med.id) ? 1 : 0);
-      const receptor = mech && mech.receptor.name !== "a receptor" ? 1 : 0;
-      expect(figures.length, med.id).toBe(receptor + (mech ? 1 : 0) + visuals.length);
-      for (const f of figures) expect(f.querySelector("svg[data-sketch]"), `${med.id}: ${f.querySelector("figcaption")?.textContent}`).toBeTruthy();
+  it("each page's picture renders, hand-drawn or as a labelled study figure", () => {
+    for (const { id, d } of PICTURES) {
+      const { container, unmount } = render(<MedicineDiagram d={d} />);
+      expect(container.querySelector(d.kind === "figure" ? "svg[data-fig]" : "svg[data-sketch]"), `${id} ${d.kind}`).toBeTruthy();
       unmount();
     }
   });
 
   it("no label overlaps another or runs off the drawing, in any state", () => {
     const problems = new Set<string>();
-    for (const med of MEDS) {
-      const { container, unmount } = render(<MedicineSketches med={med} mech={mechanismOf(med.id)} visuals={medVisuals(med.id)} />);
+    for (const { id, d } of PICTURES) {
+      const { container, unmount } = render(<MedicineDiagram d={d} />);
       for (const f of container.querySelectorAll("figure")) {
         const check = () => {
-          for (const svg of f.querySelectorAll<SVGSVGElement>("svg[data-sketch]")) for (const p of labelProblems(svg)) problems.add(`${med.id} ${p}`);
+          for (const svg of f.querySelectorAll<SVGSVGElement>("svg[data-sketch]")) for (const p of labelProblems(svg)) problems.add(`${id} ${p}`);
         };
         check();
         for (const b of f.querySelectorAll<HTMLButtonElement>("button[aria-pressed]")) {
@@ -51,9 +50,12 @@ describe("medicine pictures", () => {
     expect([...problems]).toEqual([]);
   }, 180_000);
 
-  it("has no instruction lines in the pictures; the one how-to line is shown once for all medicines", () => {
-    const med = MEDS.find((m) => m.id === "olanzapine")!;
-    const { container } = render(<MedicineSketches med={med} mech={mechanismOf(med.id)} visuals={medVisuals(med.id)} />);
-    expect(container.textContent).not.toMatch(/\b(Press|Tap|Click|Switch on)\b/);
+  it("has no instruction lines in the pictures", () => {
+    for (const { id, d } of PICTURES) {
+      if (d.kind === "figure") continue;
+      const { container, unmount } = render(<MedicineDiagram d={d} />);
+      expect(container.textContent, id).not.toMatch(/\b(Press|Tap|Click|Switch on)\b/);
+      unmount();
+    }
   });
 });

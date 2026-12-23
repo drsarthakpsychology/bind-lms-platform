@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { ChevronRight, Pin, Search, X } from "lucide-react-native";
+import { ChevronDown, ChevronRight, Pin, Search, X } from "lucide-react-native";
 import * as React from "react";
 import { RefreshControl, ScrollView, TextInput, useWindowDimensions, View, type ScrollViewInstance, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
@@ -215,6 +215,29 @@ export function Block({ title, children, onLayout, testID, alert, note }: { titl
           {note}
         </T>
       ) : null}
+    </View>
+  );
+}
+
+/** A section folded to its name and one line; a tap opens it in place. `open` is held by the page, so a jump can open it too. */
+export function FoldBlock({ title, brief, open, onToggle, children, onLayout, testID }: { title: string; brief?: string; open: boolean; onToggle: () => void; children?: React.ReactNode; onLayout?: (e: { nativeEvent: { layout: { y: number } } }) => void; testID?: string }) {
+  const c = useTheme();
+  return (
+    <View onLayout={onLayout} testID={testID} style={{ borderBottomWidth: 1, borderColor: c.hairline }}>
+      <Press accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={!open && brief ? `${title}. ${brief}` : title} onPress={onToggle} scale={0.98} testID={testID ? `${testID}-toggle` : undefined} innerStyle={{ minHeight: layout.row, paddingVertical: space[3], flexDirection: "row", alignItems: "center", gap: space[3] }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+          <T v="h3">{title}</T>
+          {!open && brief ? (
+            <T v="small" tone="muted">
+              {brief}
+            </T>
+          ) : null}
+        </View>
+        <View style={{ transform: [{ rotate: open ? "180deg" : "0deg" }] }}>
+          <ChevronDown size={20} color={c.muted} />
+        </View>
+      </Press>
+      {open ? <View style={{ gap: space[4], paddingBottom: space[5] }}>{children}</View> : null}
     </View>
   );
 }
