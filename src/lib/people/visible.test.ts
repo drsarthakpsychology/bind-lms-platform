@@ -35,10 +35,18 @@ describe("who the admin sees", () => {
     expect(s.hiddenEmails.has("old@x.co")).toBe(true);
     expect(s.batches).toEqual([{ id: "c1", name: "Cohort 1", ended: true, seen: false }, { id: "c2", name: "Cohort 2", ended: false, seen: true }]);
   });
-  it("ticking the ended batch shows its people; deleted and removed people never come back", () => {
+  it("an ended batch stays gone until it is reopened: an old tick does not bring it back", () => {
     const s = look([{ key: batchKey("c1"), status: "unlocked" }]);
-    expect(s.hiddenCohorts.size).toBe(0);
-    expect([...s.hiddenPeople].sort()).toEqual(["deleted", "removed", "test"]);
+    expect([...s.hiddenCohorts]).toEqual(["c1"]);
+    expect(s.hiddenPeople.has("old")).toBe(true);
+    const back = sightOf({ cohorts: cohorts.map((c) => ({ ...c, status: "active", completed_at: null })), people, members, choices: new Map() });
+    expect(back.hiddenCohorts.size).toBe(0);
+    expect([...back.hiddenPeople].sort()).toEqual(["deleted", "removed", "test"]);
+  });
+  it("someone added ahead shows, with the day they start", () => {
+    const s = sightOf({ cohorts, people, choices: new Map(), members: [{ cohort_id: "c2", user_id: "new", added_at: "2026-12-23T18:30:00.000Z" }], now: Date.parse("2026-12-23T06:00:00Z") });
+    expect([...s.startsOn]).toEqual([["new", "2026-12-24"]]);
+    expect(s.hiddenPeople.has("new")).toBe(false);
   });
   it("a running batch can be unticked", () => {
     const s = look([{ key: batchKey("c2"), status: "off" }]);

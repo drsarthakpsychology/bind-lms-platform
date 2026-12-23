@@ -4,10 +4,12 @@
  * release build: only the mock transport calls it.
  */
 import type { RawRequest, RawResponse } from "@/api/client";
-import type { RemovalPerson, RemovalRequest } from "./remove";
+import type { EndBatch, RemovalPerson, RemovalRequest } from "./remove";
 
-type State = { people: RemovalPerson[]; requests: RemovalRequest[] };
+type State = { people: RemovalPerson[]; requests: RemovalRequest[]; batches: EndBatch[]; runs: number };
 const fresh = (): State => ({
+  batches: [{ id: "c2", name: "Cohort Two", ended: false, people: 12 }, { id: "c1", name: "Cohort One", ended: true, people: 9 }],
+  runs: 0,
   people: [
     { id: "me", name: "Owner", email: "admin@example.com", role: "admin", rollNumber: null, state: "active", note: null, removedAt: null, confirmWord: "Owner", certificates: 0, isYou: true },
     { id: "s1", name: "Aanya Sharma", email: "aanya@example.com", role: "student", rollNumber: "VIBHA-000001", state: "active", note: null, removedAt: null, confirmWord: "Aanya Sharma", certificates: 0, isYou: false },
@@ -27,7 +29,7 @@ export function removeRoute(req: RawRequest, role: "admin" | "view_admin"): RawR
   const path = req.path.split("?")[0]!;
   if (!path.startsWith("/admin/removal")) return null;
   const body = (req.body ?? {}) as Record<string, unknown>;
-  if (req.method === "GET" && path === "/admin/removal") return ok({ people: s.people, requests: s.requests, requestsReady: true, activeSupers: 1, canWrite: role === "admin" });
+  if (req.method === "GET" && path === "/admin/removal") return ok({ people: s.people, requests: s.requests, batches: s.batches, requestsReady: true, activeSupers: 1, canWrite: role === "admin" });
   if (role !== "admin") return fail(403, "forbidden", "Only a Super Admin can do this.");
   const dec = path.match(/^\/admin\/removal\/requests\/([^/]+)\/decline$/);
   if (dec) {
@@ -38,6 +40,20 @@ export function removeRoute(req: RawRequest, role: "admin" | "view_admin"): RawR
     r.handledAt = new Date().toISOString();
     return ok({ declined: true });
   }
+  const b = path.match(/^\/admin\/removal\/batches\/([^/]+)\/(preview|delete)$/);
+  if (b) {
+    const x = s.batches.find((y) => y.id === b[1]);
+    if (!x) return fail(404, "not_found", "That batch could not be found.");
+    if (b[2] === "preview") return ok({ word: x.name, students: x.people - 1, stay: 1, counts: [{ label: "Certificates", n: 4 }, { label: "Attendance marks", n: 310 }] });
+    if (norm(String(body.confirmName ?? "")) !== norm(x.name)) return fail(409, "conflict", "The name you typed does not match. Type it exactly as shown.");
+    // Two runs, as a big batch takes on the server.
+    s.runs++;
+    if (s.runs === 1) return ok({ done: false, left: 3 });
+    s.batches = s.batches.filter((y) => y !== x);
+    return ok({ done: true, left: 0 });
+  }
+  const pre = path.match(/^\/admin\/removal\/([^/]+)\/preview$/);
+  if (pre) return ok({ word: s.people.find((x) => x.id === pre[1])?.confirmWord ?? "", students: 1, stay: 0, counts: [{ label: "Attendance marks", n: 24 }] });
   const m = path.match(/^\/admin\/removal\/([^/]+)\/(remove|restore|delete)$/);
   if (!m) return null;
   const p = s.people.find((x) => x.id === m[1]);
@@ -51,7 +67,7 @@ export function removeRoute(req: RawRequest, role: "admin" | "view_admin"): RawR
     return ok({ removed: true });
   }
   if (m[2] === "restore") {
-    if (p.state !== "removed") return fail(409, "conflict", "This person still has access. There is nothing to restore.");
+    if (p.state !== "removed") return fail(409, "conflict", "This person still has access. There is nothing to reopen.");
     p.state = "active";
     p.note = null;
     return ok({ restored: true });
