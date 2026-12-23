@@ -5,7 +5,7 @@ import { dateLabel } from "@/clinic/logic";
 
 export const KIND_TITLE: Record<W.CourseRequestKind, string> = {
   letter: "Letter of recommendation",
-  certificate: "Printed certificate",
+  certificate: "Certificate",
   data: "Copy of my data",
 };
 
@@ -63,4 +63,13 @@ export function askedLine(r: Pick<W.CourseRequest, "kind" | "purpose" | "address
   if (r.kind === "letter") return [r.purpose, r.addressedTo ? `to ${r.addressedTo}` : null, r.neededBy ? `by ${dateLabel(r.neededBy)}` : null].filter(Boolean).join(", ");
   if (r.kind === "certificate") return r.delivery === "post" ? "By post" : "Collect in person";
   return "Everything kept about you, in one file";
+}
+
+/** What is done towards the certificate, one line each (the website's standingLines). */
+export function standingLines(s: W.CertStanding | null | undefined): { label: string; value: string; met: boolean }[] {
+  if (!s) return [];
+  const out: { label: string; value: string; met: boolean }[] = [];
+  if (s.cases) out.push({ label: "Cases", value: s.cases.needed ? `${s.cases.done} of ${s.cases.needed}` : String(s.cases.done), met: s.cases.done >= s.cases.needed });
+  if (s.attendance) out.push({ label: "Attendance", value: `${s.attendance.percent}%, ${s.attendance.needed}% is the standard`, met: s.attendance.percent >= s.attendance.needed });
+  return out;
 }

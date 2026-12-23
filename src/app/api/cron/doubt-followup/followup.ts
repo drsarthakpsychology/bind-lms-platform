@@ -7,7 +7,7 @@ import { isQuotaStop } from "@/lib/email/pace";
 import { appUrl } from "@/lib/app-url";
 import { explainFailure } from "@/lib/email/pace";
 import { suppressedAddresses } from "@/lib/email/suppress";
-import { endedOnlyUserIds } from "@/lib/cohorts/ended";
+import { quietUserIds } from "@/lib/cohorts/joining";
 import { CLAIM_STALE_MS, CATCH_UP_MS, answerPreview, answersNeedingNotice, emailDecision, esc, makeThrottle, type AnswerRow, type DoubtRef, type FollowupRow } from "./rules";
 
 /**
@@ -144,7 +144,7 @@ async function sendDueEmails(admin: Admin, opts: { now: number; limit: number })
   const site = appUrl();
   const bounced = await suppressedAddresses(admin, (people ?? []).map((p) => String(p.email ?? "")));
   // The answer is still on their bell; the automatic follow-up email skips someone whose every batch has ended.
-  const ended = await endedOnlyUserIds(admin, [...new Set(rows.map((r) => r.user_id))]);
+  const ended = await quietUserIds(admin, [...new Set(rows.map((r) => r.user_id))]);
 
   let emailed = 0;
   let emailFailed = 0;

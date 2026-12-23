@@ -208,10 +208,8 @@ describe("the approved student menu (Nov 2026)", () => {
     expect(lit("/study/map")).toBe("/progress");
     expect(lit("/study/map/practice")).toBe("/progress");
     expect(lit("/journey")).toBe("/progress");
-    expect(lit("/wall")).toBe("/doubts");
     expect(backTarget("/study/map/practice", null)).toEqual({ href: "/progress", label: "Back to Progress" });
     expect(backTarget("/journey", null)).toEqual({ href: "/progress", label: "Back to Progress" });
-    expect(backTarget("/wall", null)).toEqual({ href: "/doubts", label: "Back to Doubts" });
   });
 
   it("lecture-only accounts keep My journey in their own menu", () => {

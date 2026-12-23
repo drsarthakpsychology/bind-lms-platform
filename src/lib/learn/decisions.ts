@@ -20,7 +20,7 @@ import type { DecisionTopic } from "./decision-topics";
 
 /** The question a vignette ends on ("Which action comes first?") is what the student answers; the rest is the picture. */
 export function splitAsk(text: string): { picture: string; ask: string } {
-  const m = /^(.*[.!?'"”’)])\s+([^.!?]+\?)$/s.exec(text.trim());
+  const m = /^([\s\S]*[.!?'"”’)])\s+([^.!?]+\?)$/.exec(text.trim());
   return m ? { picture: m[1]!, ask: m[2]! } : { picture: text.trim(), ask: "What do you do?" };
 }
 

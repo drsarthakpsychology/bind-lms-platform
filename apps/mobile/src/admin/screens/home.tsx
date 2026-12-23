@@ -13,7 +13,7 @@ import { Block, BlockGrid, Row, Skeleton, SkeletonGroup, SkeletonRow, SkeletonTi
 import { config } from "@/lib/config";
 import { TwoUp } from "@/screens/home/home";
 import { layout, space, useTheme } from "@/theme";
-import { useAdminHome, useEnquiries } from "../api";
+import { useAdminHome, useEnquiries, useNeedHelp } from "../api";
 import { useFailedEmails, useWallReports } from "../live";
 import type { AdminHome } from "../contract";
 import { todoHref } from "../safe";
@@ -88,6 +88,17 @@ export function NeedHelpSlot({ children }: { children?: React.ReactNode }) {
   return children ?? null;
 }
 
+/** One tile with how many students need help (the same count as its page). Nobody, or not loaded: no tile. */
+function NeedHelpBlock() {
+  const n = useNeedHelp().data?.students.length ?? 0;
+  if (!n) return null;
+  return (
+    <BlockGrid testID="need-help-block">
+      <Block wide label="Students who need help" big={String(n)} note="Low attendance, away, or work not sent" onPress={() => pushOnce("/admin/activity?view=behind")} testID="home-need-help" />
+    </BlockGrid>
+  );
+}
+
 /** The tiles at the top of admin Today. Nothing waiting: no tiles. */
 export function WaitingTiles() {
   const { list: waiting, loading } = useWaiting();
@@ -129,7 +140,7 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
     ...(toGrade ? [{ key: "grade", count: toGrade, label: "Tasks to check", detail: "Work students sent in.", urgent: false, go: () => pushOnce("/admin/review") }] : []),
   ];
   if (clinic?.logsDue) todo.push({ key: "logs", count: clinic.logsDue, label: "Cases not written up", detail: "OPD days with no cases logged yet.", urgent: false, go: () => pushOnce("/admin/clinic/trackers?show=logs") });
-  if (reports && !todo.some((t) => t.key.includes("wall"))) todo.push({ key: "wall", count: reports, label: "Wall reports", detail: "Posts and doubts students reported. Read and mark handled.", urgent: false, go: () => pushOnce("/admin/wall-reports") });
+  if (reports && !todo.some((t) => t.key.includes("wall"))) todo.push({ key: "wall", count: reports, label: "Reported doubts", detail: "Doubts and answers students reported. Read and mark handled.", urgent: false, go: () => pushOnce("/admin/wall-reports") });
   if (failed && !todo.some((t) => t.key.includes("email") && t.label.toLowerCase().includes("fail"))) todo.push({ key: "failed-emails", count: failed, label: "Emails that did not arrive", detail: "Send them again, or clear them.", urgent: false, go: () => pushOnce("/admin/failed-emails") });
   // A queue that has its tile is not said again in the list.
   const rest = todo.filter((t) => !TILED.test(`${t.key} ${t.label}`));
@@ -193,7 +204,9 @@ export function AdminHomeScreen() {
     >
       <WaitingTiles />
       <AdminTodayBlock />
-      <NeedHelpSlot />
+      <NeedHelpSlot>
+        <NeedHelpBlock />
+      </NeedHelpSlot>
       <Loaded q={q} soon what="today" skeleton={<AdminHomeSkeleton />}>
         {(d) => <AdminHomeView data={d} />}
       </Loaded>

@@ -77,7 +77,8 @@ export function nativeFor(web: string | undefined): string | null {
       if (c === "result" && d) return `/prep/mock/result/${enc(d)}`;
       return c ? `/prep/mock/${enc(c)}` : "/prep/mock";
     }
-    if (b === "long") return "/prep/long";
+    if (b === "long" || b === "short") return `/prep/${b}${q.get("subject") ? `?subject=${enc(q.get("subject")!)}` : ""}`;
+    if (b === "written") return (c === "long" || c === "short") && d ? `/prep/written?kind=${c}&id=${enc(d)}` : c === "open" && q.get("kind") === "short" ? "/prep/short" : "/prep/long";
     // Off on the website too (it sends these back to /prep).
     if (b === "diagnostic" || b === "goal") return "/prep";
     if (b === "interview") return "/interview";
@@ -120,7 +121,7 @@ export function nativeFor(web: string | undefined): string | null {
     if (b === "calm") return c ? `/calm/${enc(c)}` : "/calm";
     return b ? `/selfcheck/${enc(b)}` : "/selfcheck";
   }
-  if (a === "leaderboard") return b === "shop" ? "/shop" : "/game/leaderboard";
+  if (a === "leaderboard") return "/game/leaderboard";
   if (a === "journey") return "/journey";
   // The website's own clinic pages (the app keeps them under /clinic).
   if (a === "leave" || a === "opd") return `/clinic/${a}`;
@@ -199,10 +200,10 @@ function learnPathFor(web: string | undefined): string | null {
   if (p === "/assignments") return "/assignments";
   if (p === "/study/map") return "/map";
   if (p === "/study/map/practice") return "/map/practice";
-  if (p === "/wall") return "/wall";
+  if (p === "/wall") return "/doubts"; // the class wall is gone
   // Clinic notices (leave decided, a session moved, OPD days published) link to /clinic: the schedule.
   if (p === "/clinic" || p === "/clinic/schedule" || p === "/dashboard/clinic") return "/clinic/schedule";
-  if ((m = /^\/clinic\/(leave|opd|attendance|scan)$/.exec(p))) return `/clinic/${m[1]}`;
+  if ((m = /^\/clinic\/(leave|opd|attendance|scan|travel)$/.exec(p))) return `/clinic/${m[1]}`;
   return null;
 }
 

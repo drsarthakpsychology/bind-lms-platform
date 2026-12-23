@@ -8,6 +8,8 @@ import {
   BAN_FOREVER,
   checkRemoval,
   confirmWord,
+  lockBefore,
+  STILL_LOCKED,
   nameMatches,
   REFUSE,
   DELETED_MARK,
@@ -43,7 +45,7 @@ export type RemovalDb = {
   /** File storage (the `submissions` bucket). The service-role client has it; without it, assignment files count as not cleared. */
   storage?: {
     from: (bucket: string) => {
-      list: (prefix: string, opts?: { limit?: number }) => Promise<{ data: { name: string }[] | null; error: Err }>;
+      list: (prefix: string, opts?: { limit?: number; offset?: number }) => Promise<{ data: { name: string }[] | null; error: Err }>;
       remove: (paths: string[]) => Promise<{ data?: unknown; error: Err }>;
     };
   };
@@ -122,7 +124,9 @@ export async function removeAccess(db: RemovalDb, actor: Actor & { email?: strin
   const refused = checkRemoval("remove", actor, target, await activeSupers(db));
   if (refused) return { error: refused };
   const at = now.toISOString();
-  const err = await updateProfile(db, targetId, { status: "blocked", block_reason: removedReason(note), active_session_token: null }, { removed_at: at, removed_by: actor.id });
+  // Already locked: the lock and its reason are kept, so Reopen gives back exactly that.
+  const lock = target!.status === "blocked" ? { reason: target!.block_reason ?? null } : null;
+  const err = await updateProfile(db, targetId, { status: "blocked", block_reason: removedReason(note, lock), active_session_token: null }, { removed_at: at, removed_by: actor.id });
   if (err) return { error: "Could not remove their access. Nothing was changed." };
   const ban = await db.auth.admin.updateUserById(targetId, { ban_duration: BAN_FOREVER });
   if (ban.error) console.error("removal: sign-in ban failed (the block still stops them):", ban.error.message);
@@ -136,7 +140,8 @@ export async function restoreAccess(db: RemovalDb, actor: Actor & { email?: stri
   const target = await loadTarget(db, targetId);
   const refused = checkRemoval("restore", actor, target, await activeSupers(db));
   if (refused) return { error: refused };
-  const err = await updateProfile(db, targetId, { status: "active", block_reason: null }, { removed_at: null, removed_by: null });
+  const lock = lockBefore(target!.block_reason);
+  const err = await updateProfile(db, targetId, lock ? { status: "blocked", block_reason: lock.reason } : { status: "active", block_reason: null }, { removed_at: null, removed_by: null });
   if (err) return { error: "Could not restore their access." };
   const ban = await db.auth.admin.updateUserById(targetId, { ban_duration: "none" });
   if (ban.error) {
@@ -145,7 +150,7 @@ export async function restoreAccess(db: RemovalDb, actor: Actor & { email?: stri
     return { error: "Could not turn their sign-in back on. Try again in a minute." };
   }
   await audit(db as never, { action: "person.access_restored", targetType: "profile", targetId, details: { email: target!.email ?? null, role: target!.role }, actor: who(actor) });
-  return { error: null };
+  return lock ? { error: null, warning: STILL_LOCKED } : { error: null };
 }
 
 /**
@@ -193,7 +198,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
   { group: "learning", table: "journal_shares", col: "shared_by" },
   { group: "learning", table: "journal_entries", col: "user_id" },
   ...[
-    "progress", "learn_progress", "learn_events", "answer_history", "review_cards", "card_reviews", "skill_state", "learn_saves", "study_marks",
+    "progress", "learn_progress", "learn_events", "answer_history", "answer_reviews", "written_answers", "review_cards", "card_reviews", "skill_state", "learn_saves", "study_marks",
     "library_notes", "confusions", "hint_ledger", "xp_ledger", "placement", "streaks", "streak_repairs",
     "league_weeks", "standing_snapshots", "weekly_points", "leaderboard_prefs", "ratings", "tip_dismissals", "attention_checks", "checkins", "competency_events",
     "supervision_entries", "corpus_dictations", "page_visits", "psych_user_acknowledgements", "ai_case_flags",
@@ -203,7 +208,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
     "clinic_online_marks", "clinic_online_requests", "clinic_attendance", "clinic_case_logs", "clinic_case_extras", "clinic_case_quotas", "clinic_day_requests", "clinic_leave_requests",
     "clinic_leave_allowances", "clinic_leave_allowance_log", "clinic_opd_assignments", "clinic_opd_prefs", "clinic_team_members", "clinic_phone_sharing",
     // Their place in batches, courses and the OPD plan: without these a deleted person still counted and showed as a nameless row.
-    "cohort_members", "course_enrollments", "lesson_grants", "access_blocks", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_pairs", "clinic_opd_away", "clinic_opd_away_ranges",
+    "cohort_members", "course_enrollments", "lesson_grants", "access_blocks", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_pairs", "clinic_travel", "clinic_opd_away", "clinic_opd_away_ranges",
     "clinic_opd_round_prefs", "clinic_opd_round_invites", "clinic_opd_extra_interests", "clinic_opd_email_sends", "clinic_opd_events", "clinic_case_papers", "clinic_case_records", "clinic_attendance_removed",
     "cohort_goal_progress", "quest_progress", "practice_chains", "voice_metrics", "voice_sessions", "sct_panel_members",
   ].map((table) => ({ group: "learning" as const, table, col: "user_id" })),
@@ -230,8 +235,8 @@ export const DELETE_PLAN: readonly PlanStep[] = [
 
 /** Steps that need more than one query; listed so the page test can see every group is covered. */
 export const DELETE_SPECIAL: Record<DeleteGroup, readonly string[]> = {
-  account: ["profiles", "profile_photos and their pictures", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "enquiries", "contacts", "clinic_opd_round_invites by email", "rate_limits", "app_deletion_requests"],
-  learning: ["sim_sessions", "sim_turns", "sim_branches", "credentials (badges; certificates only when not kept)", "case paper files"],
+  account: ["profiles", "profile_photos and their pictures", "admin_audit_log details", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "enquiries", "contacts", "clinic_opd_round_invites by email", "rate_limits", "app_deletion_requests"],
+  learning: ["sim_sessions", "sim_turns", "sim_branches", "credentials (badges; certificates only when not kept)", "certificate files", "case paper files", "written-photos bucket"],
   doubts: [],
   assignments: ["submissions bucket", "submission_files", "submissions"],
   phone: [],
@@ -295,18 +300,18 @@ async function readRows<T>(p: PromiseLike<Res<T[] | null>>, what: string, failed
 /**
  * Assignment work: the files and voice recordings in the `submissions` bucket
  * (every object under each of their own `<assignmentId>/<userId>/` folders,
- * plus any recorded path in that folder), then the file rows, then the
+ * handed in or not, plus any recorded path in that folder), then the file rows, then the
  * answers. Rows go only after their files are gone, so a failed run can be
  * repeated and still find the files.
  */
 async function deleteSubmissions(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
   const subs = await readRows<{ id: string; assignment_id: string; audio_storage_path: string | null }>(db.from("submissions").select("id, assignment_id, audio_storage_path").eq("user_id", userId), "submissions", failed);
-  if (!subs || !subs.length) return;
-  const files = await readRows<{ submission_id: string; storage_path: string }>(db.from("submission_files").select("submission_id, storage_path").in("submission_id", subs.map((x) => x.id)), "submission_files", failed);
+  if (!subs) return;
+  const files = !subs.length ? [] : await readRows<{ submission_id: string; storage_path: string }>(db.from("submission_files").select("submission_id, storage_path").in("submission_id", subs.map((x) => x.id)), "submission_files", failed);
   if (!files) return;
   const bucket = db.storage?.from("submissions");
   if (!bucket) {
-    failed.push("submissions bucket");
+    if (subs.length) failed.push("submissions bucket");
     return;
   }
   const paths = new Set<string>();
@@ -314,16 +319,29 @@ async function deleteSubmissions(db: RemovalDb, userId: string, failed: string[]
   for (const x of subs) if (isOwnSubmissionPath(x.audio_storage_path, String(x.assignment_id), userId)) paths.add(x.audio_storage_path);
   for (const f of files) if (isOwnSubmissionPath(f.storage_path, assignmentOf.get(f.submission_id) ?? "", userId)) paths.add(f.storage_path);
   let ok = true;
-  for (const a of new Set(subs.map((x) => String(x.assignment_id)))) {
-    const prefix = submissionPrefix(a, userId);
-    try {
-      const listed = await bucket.list(prefix.slice(0, -1), { limit: 1000 });
+  const names = async (folder: string): Promise<string[]> => {
+    const out: string[] = [];
+    for (let offset = 0; ; offset += 1000) {
+      const listed = await bucket.list(folder, { limit: 1000, offset });
       if (listed.error) throw new Error(listed.error.message);
-      for (const o of listed.data ?? []) if (o?.name && isOwnSubmissionPath(prefix + o.name, a, userId)) paths.add(prefix + o.name);
-    } catch (e) {
-      console.error("account delete: submission folder not listed:", e instanceof Error ? e.message : e);
-      ok = false;
+      out.push(...(listed.data ?? []).map((o) => o?.name).filter(Boolean));
+      if ((listed.data ?? []).length < 1000) return out;
     }
+  };
+  try {
+    // Every task folder in the bucket, not only the tasks they handed in: a file can be uploaded and never sent.
+    const tasks = [...new Set([...subs.map((x) => String(x.assignment_id)), ...(await names(""))])];
+    for (let i = 0; i < tasks.length; i += 10) {
+      await Promise.all(
+        tasks.slice(i, i + 10).map(async (a) => {
+          const prefix = submissionPrefix(a, userId);
+          for (const n of await names(prefix.slice(0, -1))) if (isOwnSubmissionPath(prefix + n, a, userId)) paths.add(prefix + n);
+        }),
+      );
+    }
+  } catch (e) {
+    console.error("account delete: submission folder not listed:", e instanceof Error ? e.message : e);
+    ok = false;
   }
   const all = [...paths];
   for (let i = 0; i < all.length; i += 100) {
@@ -339,9 +357,32 @@ async function deleteSubmissions(db: RemovalDb, userId: string, failed: string[]
     failed.push("submissions bucket");
     return;
   }
+  if (!subs.length) return;
   const ids = subs.map((x) => x.id);
   await step(db.from("submission_files").delete().in("submission_id", ids), "submission_files", failed);
   await step(db.from("submissions").delete().eq("user_id", userId), "submissions", failed);
+}
+
+/** Photos of answers they wrote on paper (bucket `written-photos`, folder `<userId>/`). No bucket yet means no photos. */
+async function deleteWrittenPhotos(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
+  const bucket = db.storage?.from("written-photos");
+  if (!bucket) return;
+  try {
+    for (let round = 0; round < 50; round++) {
+      const listed = await bucket.list(userId, { limit: 1000 });
+      if (listed.error) {
+        if (/not.?found/i.test(listed.error.message ?? "")) return;
+        throw new Error(listed.error.message);
+      }
+      const names = (listed.data ?? []).flatMap((o) => (o?.name ? [`${userId}/${o.name}`] : []));
+      if (!names.length) return;
+      const removed = await bucket.remove(names);
+      if (removed.error) throw new Error(removed.error.message);
+    }
+  } catch (e) {
+    console.error("account delete: answer photos not removed:", e instanceof Error ? e.message : e);
+    failed.push("written-photos bucket");
+  }
 }
 
 /** The files behind their OPD case papers (private storage). False when any could not be removed: the rows then stay, so a second run finds them. */
@@ -382,6 +423,52 @@ async function deletePhoto(db: RemovalDb, userId: string, failed: string[]): Pro
     return;
   }
   await step(db.from("profile_photos").delete().eq("user_id", userId), "profile_photos", failed);
+}
+
+/** Personal words in a log line about them. The line itself (what happened, when, by whom) stays. */
+const LOG_WORDS = ["email", "name", "note", "recipient"] as const;
+
+/** The admin log lines about them, from "access removed" to certificates: the address, name and note go. */
+async function scrubLog(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
+  type Line = { id: string; details: Record<string, unknown> | null };
+  const lines = new Map<string, Line>();
+  // Their own lines, and lines about something of theirs (a certificate) that name them.
+  for (const col of ["target_id", "details->>user_id"]) {
+    const rows = await readRows<Line>(allRows<Line>(() => db.from("admin_audit_log").select("id, details").eq(col, userId).order("id")) as PromiseLike<Res<Line[] | null>>, "admin log", failed);
+    for (const r of rows ?? []) lines.set(String(r.id), r);
+  }
+  for (const { id, details } of lines.values()) {
+    if (!details || typeof details !== "object" || !LOG_WORDS.some((k) => k in details)) continue;
+    const kept = Object.fromEntries(Object.entries(details).filter(([k]) => !(LOG_WORDS as readonly string[]).includes(k)));
+    await step(db.from("admin_audit_log").update({ details: kept }).eq("id", id), "admin log", failed);
+  }
+}
+
+/** Certificate and badge PDFs. Badge files always go; certificate files (and the oldest kind of certificate, table `certificates`) only when nothing is kept. */
+async function deleteCertificateFiles(db: RemovalDb, userId: string, all: boolean, failed: string[], remove?: (key: string) => Promise<unknown>): Promise<void> {
+  const rows = await readRows<{ id: string; type: string | null; pdf_storage_path: string | null }>(db.from("credentials").select("id, type, pdf_storage_path").eq("user_id", userId), "certificate files", failed);
+  for (const r of rows ?? []) {
+    if (!r.pdf_storage_path || (r.type === "certificate" && !all)) continue;
+    try {
+      await (remove ?? (await import("@/lib/achievements/storage")).deleteCredentialAsset)(r.pdf_storage_path);
+      await step(db.from("credentials").update({ pdf_storage_path: null }).eq("id", r.id), "certificate files", failed);
+    } catch (e) {
+      console.error("account delete: certificate file not removed:", e instanceof Error ? e.message : e);
+      failed.push("certificate files");
+    }
+  }
+  if (!all) return;
+  const old = await readRows<{ id: string; pdf_storage_path: string | null }>(db.from("certificates").select("id, pdf_storage_path").eq("user_id", userId), "certificates (old)", failed);
+  const paths = (old ?? []).map((r) => r.pdf_storage_path).filter((x): x is string => Boolean(x));
+  if (paths.length) {
+    const r = db.storage ? await db.storage.from("videos").remove(paths) : { error: { message: "no storage" } };
+    if (r.error) {
+      console.error("account delete: old certificate files not removed:", r.error.message);
+      failed.push("certificate files");
+      return;
+    }
+  }
+  if (old?.length) await step(db.from("certificates").delete().eq("user_id", userId), "certificates (old)", failed);
 }
 
 /** Practice conversations with the simulated patient: turns and branches first, then the sessions. */
@@ -439,7 +526,7 @@ export const CLEANUP_WARNING = "Account deleted, but some clean-up did not finis
  * account that is deleted but unfinished). Failed steps come back as
  * `warning`, never as a silent success.
  */
-export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: string | null }, targetId: string, typedName: string, opts: { requestId?: string | null; now?: Date; keepCertificates?: boolean; /** Deletes one case paper file from storage (tests pass their own). */ deletePaperFile?: (key: string) => Promise<unknown> } = {}): Promise<Outcome> {
+export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: string | null }, targetId: string, typedName: string, opts: { requestId?: string | null; now?: Date; keepCertificates?: boolean; /** Deletes one case paper file from storage (tests pass their own). */ deletePaperFile?: (key: string) => Promise<unknown>; /** The same for a certificate or badge file. */ deleteCertificateFile?: (key: string) => Promise<unknown>; /** Deleting a whole batch: their place in it goes only when all else is gone, so a stopped run finds them again. */ placeLast?: boolean } = {}): Promise<Outcome> {
   const target = await loadTarget(db, targetId);
   // Finished earlier, but the roll number could not be cleared then: only that step runs again.
   const papersLeft = removalOf(target) === "deleted" && !cleanupUnfinished(target) && (await hasCasePapers(db, targetId));
@@ -505,12 +592,15 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
   const papersGone = await deleteCasePapers(db, targetId, failed, opts.deletePaperFile);
   for (const p of DELETE_PLAN) {
     if (p.table === "clinic_case_papers" && !papersGone) continue;
+    if (p.table === "cohort_members" && opts.placeLast) continue;
     const q = db.from(p.table);
     await step(p.blank ? q.update(p.blank).eq(p.col, targetId) : q.delete().eq(p.col, targetId), p.table, failed);
   }
   await deleteSubmissions(db, targetId, failed);
+  await deleteWrittenPhotos(db, targetId, failed);
   await deleteSimSessions(db, targetId, failed);
   await deletePhoto(db, targetId, failed);
+  await scrubLog(db, targetId, failed);
   for (const b of batches) {
     // Best effort: an older database has no planner, and the plan is checked again every night anyway.
     if (typeof db.rpc === "function") await Promise.resolve(db.rpc("clinic_opd_mark_dirty", { p_cohort: b.cohort_id, p_reason: "member" })).catch(() => undefined);
@@ -518,10 +608,12 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
 
   // 4. Certificates stay checkable by their number (never deleted; the database refuses it),
   //    without contact details. Badges are not certificates: they go.
+  // The PDFs first (a kept certificate keeps its file): a file that could not go is found again by the next run.
+  await deleteCertificateFiles(db, targetId, opts.keepCertificates === false, failed, opts.deleteCertificateFile);
   await step(db.from("credentials").update({ recipient_email: null, recipient_phone: null }).eq("user_id", targetId), "credentials", failed);
   // Not kept: the database never deletes a certificate, so it is withdrawn and its name goes. Its check page then finds nothing.
   if (opts.keepCertificates === false)
-    await step(db.from("credentials").update({ status: "revoked", revoked_at: at, revoke_reason: DELETED_MARK, revoked_by: actor.id, student_name: DELETED_NAME, recipient_name: null, is_public: false }).eq("user_id", targetId).eq("type", "certificate"), "certificates", failed);
+    await step(db.from("credentials").update({ status: "revoked", revoked_at: at, revoke_reason: DELETED_MARK, revoked_by: actor.id, student_name: DELETED_NAME, recipient_name: null, is_public: false, cohort_id: null, reason: null }).eq("user_id", targetId).eq("type", "certificate"), "certificates", failed);
   await step(db.from("credentials").delete().eq("user_id", targetId).neq("type", "certificate"), "credentials (badges)", failed);
 
   // Emails tied to this account, whatever address they went to.
@@ -553,6 +645,8 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
   }
   // Their own deletion requests are answered, and the stored address and reason go with the rest.
   await step(db.from("app_deletion_requests").update({ status: "done", handled_at: at, handled_by: actor.id, email: null, reason: null }).eq("user_id", targetId), "app_deletion_requests", failed);
+
+  if (opts.placeLast && !failed.length) await step(db.from("cohort_members").delete().eq("user_id", targetId), "cohort_members", failed);
 
   // 6. Last: the address itself, only once everything else is clean.
   if (!failed.length) {

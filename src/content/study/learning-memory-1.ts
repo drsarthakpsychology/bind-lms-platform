@@ -3,10 +3,24 @@ export const part1 = String.raw`
 # Part I · Starting: how experience changes us
 
 ## 1.1 What counts as learning [core][starting]
-Psychologists define **learning** as a **relatively permanent change in behaviour, or in the capacity for behaviour, that comes from experience**. Each part of the definition does work:
-- **Relatively permanent**: a change that lasts. Feeling sleepy after lunch is not learning.
-- **Behaviour or the capacity for it**: you may learn the route to a friend's house in Jaipur and show it only months later, when you need it. Learning and **performance** are not the same thing.
-- **From experience**: not from growing up (**maturation**: a baby walks because her body is ready), fatigue, illness, injury or drugs.
+A child touches a hot tawa once. She never touches it again. Nobody gave her a lesson; one experience changed what she does. That is learning, and this topic begins there because every later idea, from fear to addiction to therapy, is built on it.
+
+### What the word learning means
+:::define Learning
+A fairly lasting change in behaviour, or in what a person is able to do, that comes from experience.
+:::
+
+Each piece of that sentence does some work.
+- **Fairly lasting**: feeling sleepy after lunch passes by itself, so it is not learning. Exam answers say "relatively permanent".
+- **Able to do**: you may learn the way to a friend's house in Jaipur today and use it only next year.
+- **From experience**: something happened to the person, or they did something.
+
+The second point matters more than it looks. What you know and what you show are two things. What you show is called [[performance = what a person actually does at a given moment, which may be less than what they have learned]]. A student who freezes in a viva has poor performance, and may have learned everything.
+
+### Changes that are not learning
+Behaviour also changes for other reasons. A baby walks at about one year because her nerves and muscles are ready. This ripening of the body is called [[maturation = change that comes from the body growing up, with little need for practice]]. Tiredness, illness, injury and drugs change behaviour too, without teaching anything.
+
+For each card, ask one question. Did an experience cause this change, or did the body?
 
 :::widget sort
 {
@@ -23,29 +37,40 @@ Psychologists define **learning** as a **relatively permanent change in behaviou
 }
 :::
 
-### The simplest learning: habituation and sensitisation
-These are **non-associative** forms: the animal learns about one stimulus, not a link between two.
-- **Habituation**: a response weakens when a harmless stimulus repeats. The traffic noise outside a Mumbai flat stops waking you after a few nights.
-- **Sensitisation**: after a strong or painful event, responses to many stimuli grow. After a near-accident on the highway, every horn makes you jump.
-- **Dishabituation**: a new or changed stimulus restores a habituated response.
+### Getting used to things: habituation
+The simplest learning is about one single thing in the world, not a link between two.
+
+On your first night in a flat beside a Mumbai road, every horn wakes you. After a week you sleep through. The sound came again and again and nothing followed, so your brain stopped answering it. This is [[habituation = responding less and less to a harmless thing that keeps repeating]].
+
+It saves effort: attention stays free for what is new. If the noise suddenly changes, you notice it again. That return of the response is [[dishabituation = the return of a faded response when something new or different happens]].
+
+### Becoming jumpy: sensitisation
+The opposite also happens. After a near accident on the highway, every horn makes you jump, even a soft one far away. One strong or painful event has turned up your reactions to many things. This is [[sensitisation = reacting more strongly to many things after a strong or painful event]].
+
+Slide between the two and look at what comes first: a harmless thing repeated, or one shock.
 
 :::widget compare
 {"title": "Slide between the two simplest kinds of learning", "a": {"label": "Habituation", "points": ["A harmless stimulus repeats again and again", "The response gets weaker each time", "Example: the ceiling fan's hum stops bothering you", "A new or changed sound brings the response back (dishabituation)"], "summary": "Habituation: you learn that a repeated thing does not matter, so you stop reacting to it."}, "b": {"label": "Sensitisation", "points": ["A strong or painful event happens once", "Responses to many other stimuli get bigger", "Example: after a near-accident, every horn makes you jump", "It usually fades over hours or days"], "summary": "Sensitisation: one shock puts you on alert, so you react more to everything."}, "caption": "Both are non-associative: you learn about one stimulus, not a link between two."}
 :::
 
-### Associative learning: three big families
-| Family | What is linked | Classic name |
+You will meet both again in the clinic. People with post-traumatic stress startle easily at small sounds, as described in [[the four symptom clusters of PTSD -> trauma/1.2]]. Lasting pain can also make the nerves more sensitive.
+
+### Learning that links two things
+Most learning joins one thing to another. There are three families, and the rest of this topic follows them.
+
+{rows}
+| Family | What gets linked | Names to know |
 |---|---|---|
-| **Classical conditioning** | Two stimuli: a signal and what it predicts | Pavlov |
-| **Operant (instrumental) conditioning** | A behaviour and its consequence | Thorndike, Skinner |
-| **Cognitive and observational learning** | Information, expectations and the behaviour of others | Tolman, Köhler, Bandura |
+| **Classical conditioning** | A signal and what it predicts | Pavlov, Watson |
+| **Operant conditioning** | What you do and what follows | Thorndike, Skinner |
+| **Cognitive and observational learning** | Knowledge, expectations and what others do | Tolman, Köhler, Bandura |
 
-:::student
-A quick test: in classical conditioning, something happens **to** you (the bell, then the food) whatever you do. In operant conditioning, what happens **depends on** what you do (press the lever, get the food).
-:::
+Here is a quick way to tell the first two apart. In classical conditioning things happen **to** you: the bell rings and food comes, whatever you do. In operant conditioning what happens **depends on** you: press the lever, and food comes.
 
-:::clinician
-Habituation and sensitisation were the first forms of learning whose cellular mechanisms were worked out (Kandel's work on the sea slug Aplysia, discussed at the Advanced level). Clinically, habituation underlies part of exposure therapy's early session-by-session fall in fear, though modern accounts emphasise new inhibitory learning rather than simple habituation. Sensitisation is relevant to chronic pain, to the escalating sensitivity to drug cues in addiction (incentive sensitisation, Robinson and Berridge), and to the exaggerated startle of PTSD.
+:::deeper How do nerve cells habituate?
+Habituation and sensitisation were the first kinds of learning to be traced to single nerve cells, in a sea slug. When the slug habituates, one cell releases less messenger onto the next. When it is sensitised, more is released. [[The sea slug experiments -> learning-memory/4.2]] come later.
+
+Sensitisation has also been used to explain addiction. With repeated drug use, the cues of the drug may pull harder and harder, even when the drug itself gives less pleasure.
 :::
 
 :::recall
@@ -61,30 +86,44 @@ Q: Which of these is the best example of learning rather than maturation?
 - *A child stops touching a hot tawa after a burn
 - A teenager's voice deepens during puberty
 - A toddler's first steps appear at about one year
-> Avoiding the tawa follows a specific experience; the others mainly follow maturation.
+> Avoiding the tawa follows one painful experience, so it is learned. Babbling at six months, a voice that deepens at puberty and first steps at about one year all come mainly from the growing body.
 :::
 
 ## 1.2 Classical conditioning: learning what predicts what [core][starting]
-Ivan Pavlov, a Russian physiologist, won the Nobel Prize in 1904 for work on digestion. While measuring dogs' saliva, he noticed that they began to salivate **before** food arrived: at the sight of the assistant, or at footsteps. He turned this "psychic secretion" into a method.
+Now take the first family. You learn that one thing is a sign of another. The smell of rain tells you to bring in the washing. Nobody rewards you for knowing it; the two simply came together often enough.
+
+### Pavlov and the drooling dogs
+Ivan Pavlov was a Russian physiologist. He won the Nobel Prize in 1904, not for learning, but for his work on digestion. To study digestion he collected the saliva of dogs.
+
+Then something spoiled his measurements. The dogs began to drool **before** the food came, at the sight of the assistant or the sound of his steps. The body was reacting to a sign of food. Pavlov saw that this was worth studying. In the picture, find where the saliva was collected, and what the dog could hear.
 
 :::widget figure
 {"id": "pavlov-apparatus"}
 :::
 
-### The terms
-| Term | Meaning | Pavlov's example |
-|---|---|---|
-| **Unconditioned stimulus (UCS)** | Triggers a response without any learning | Food in the mouth |
-| **Unconditioned response (UCR)** | The natural, unlearned response | Salivation to food |
-| **Neutral stimulus (NS)** | Produces no relevant response at first | A metronome or bell |
-| **Conditioned stimulus (CS)** | The once-neutral stimulus, after pairing with the UCS | The bell, after training |
-| **Conditioned response (CR)** | The learned response to the CS | Salivation to the bell |
+### Five names you will always need
+Learning a signal in this way is [[classical conditioning = learning that one thing signals another, so that the signal alone brings on a reaction]]. It has five words of its own. "Conditioned" simply means learned, and "unconditioned" means not learned.
 
-The CR is usually similar to the UCR but not identical: it is often weaker, and sometimes it is a preparation for the UCS rather than a copy of the response to it.
+{rows}
+| Term | What it is | Pavlov's dog |
+|---|---|---|
+| **Unconditioned stimulus (UCS)** | Brings a reaction with no learning | Food in the mouth |
+| **Unconditioned response (UCR)** | The natural reaction to it | Drooling at the food |
+| **Neutral stimulus (NS)** | Means nothing yet | The bell at first |
+| **Conditioned stimulus (CS)** | The same bell, once it has become a signal | The bell after training |
+| **Conditioned response (CR)** | The learned reaction to the signal | Drooling at the bell |
+
+A [[stimulus = anything a person or animal can sense and react to]] is something you sense; a response is what you do or feel. The learned response is often weaker than the natural one. Sometimes it is a preparation for what is coming, not a copy.
+
+### Try it with the dog
+Give the bell alone, pair it with food, then ring the bell alone again. Find the moment when the bell begins to work without food.
 
 :::widget conditioning
 {"kind": "classical", "title": "Watch Pavlov's dog learn", "caption": "Notice the moment the bell alone starts the drooling, and what happens when the bell keeps ringing with no food."}
 :::
+
+### Try it at home
+Now use the five names on your own evening. Ask first: which thing would work on a newborn baby? That one is unconditioned.
 
 :::widget sort
 {
@@ -99,6 +138,11 @@ The CR is usually similar to the UCR but not identical: it is often weaker, and 
 }
 :::
 
+The same story in three stages is the diagram to draw in an exam.
+
+### Before, during and after
+Follow the bell. It is the same sound in every box; only its meaning changes.
+
 :::widget flow
 {
  "title": "Classical conditioning in three stages",
@@ -106,12 +150,12 @@ The CR is usually similar to the UCR but not identical: it is often weaker, and 
  "nodes": [
   {
    "id": "b1",
-   "label": "Before: food → salivation",
+   "label": "Before: food brings salivation",
    "detail": "The unconditioned stimulus (food) produces the unconditioned response (salivation) with no learning."
   },
   {
    "id": "b2",
-   "label": "Before: bell → nothing",
+   "label": "Before: bell brings nothing",
    "detail": "The bell is a neutral stimulus. The dog may turn its head, but does not salivate."
   },
   {
@@ -121,23 +165,27 @@ The CR is usually similar to the UCR but not identical: it is often weaker, and 
   },
   {
    "id": "a",
-   "label": "After: bell → salivation",
+   "label": "After: bell brings salivation",
    "detail": "The bell is now a conditioned stimulus, and salivation to it is a conditioned response."
   }
  ]
 }
 :::
 
-### The basic phenomena
-- **Acquisition**: the CR grows over repeated CS-UCS pairings. Learning is fastest when the CS comes **just before** the UCS and reliably predicts it.
-- **Extinction**: if the CS is repeatedly presented **without** the UCS, the CR fades.
-- **Spontaneous recovery**: after a rest, an extinguished CR comes back, usually weaker. Extinction suppresses the old learning; it does not erase it.
-- **Stimulus generalisation**: stimuli similar to the CS also produce the CR, less strongly the less similar they are.
-- **Stimulus discrimination**: with training, the animal responds to the CS and not to similar stimuli that are never followed by the UCS.
+### Learning the signal, and losing it
+Five things happen in nearly every experiment. The first three are about time.
+- **Acquisition**: the response grows as signal and food keep coming together. It grows fastest when the signal comes just **before** the food and is a sign you can trust.
+- **Extinction**: the bell rings again and again with no food, and the drooling fades.
+- **Spontaneous recovery**: after a rest, the faded response comes back by itself, usually weaker.
+
+The third one is a surprise with a large meaning. If [[extinction = the fading of a learned response when the signal keeps coming without what it predicted]] had wiped out the learning, nothing could come back. So the old learning is only held down. Put the steps in order.
 
 :::widget timeline
 {"prompt": "Put the steps of a Pavlov-style experiment in the order they happen in the lab.", "events": [{"label": "Bell alone: the dog only pricks up its ears", "when": "Before"}, {"label": "Bell rings, then food arrives, many times", "when": "Pairing"}, {"label": "Bell alone now makes the dog salivate", "when": "Test"}, {"label": "Bell rings again and again with no food, and salivation fades", "when": "Extinction"}, {"label": "After a night's rest, the bell brings back some salivation", "when": "Next day"}], "why": "Neutral at first, then paired, then a conditioned response, then extinction, then spontaneous recovery. The last step is the clue that extinction hides the old learning rather than wiping it out."}
 :::
+
+### How much comes back overnight?
+Guess before you look. Then think of a patient whose fear has gone after good treatment.
 
 :::widget guess
 {
@@ -151,16 +199,32 @@ The CR is usually similar to the UCR but not identical: it is often weaker, and 
 }
 :::
 
-### Little Albert: conditioned fear
-John B. Watson and Rosalie Rayner (1920) showed an 11-month-old boy, "Albert B.", a white rat; he reached for it happily. Then, each time he touched the rat, they struck a steel bar loudly behind his head. After seven pairings, Albert cried and crawled away at the sight of the rat alone. His fear **generalised** to a rabbit, a dog, a fur coat and a Santa Claus mask.
+### Spreading and telling apart
+The other two things are about likeness.
+- **Generalisation**: things that resemble the signal bring the response too. The closer the likeness, the stronger it is.
+- **Discrimination**: with practice, the animal reacts to the true signal only, because the look-alikes were never followed by food.
+
+After a bite from one black dog, a child fears every dog in the lane. That is generalisation. A year with a neighbour's gentle dog teaches her which dogs are safe. That is discrimination. Here the word has nothing to do with treating people unfairly.
+
+### Little Albert: a fear that was taught
+In 1920 John B. Watson and Rosalie Rayner showed an 11-month-old boy, called Albert, a white rat. He reached for it happily. Then, each time he touched the rat, they struck a steel bar loudly behind him. After seven pairings he cried and crawled away at the sight of the rat alone. The fear spread to a rabbit, a dog, a fur coat and a Santa Claus mask.
+
+Look for the UCS in the picture. It is the noise, not the rat.
+
+:::widget figure
+{"id": "little-albert"}
+:::
 
 :::trap Little Albert is famous, not a model study
-One child, no proper measurement, no attempt to remove the fear before he left, and serious ethical problems. Today's ethics committees would never allow it. Use it to illustrate conditioned fear and generalisation, and always add the critique.
+One child, no proper measurement, no attempt to take the fear away before he left, and serious harm to a baby. No ethics committee would allow it today. Use it to show how fear can be learned, and always add this criticism.
 :::
 
-:::example Conditioning in everyday Indian life
-A student who failed a mathematics test after a teacher shouted at her may feel her stomach tighten at the smell of chalk or the sight of the classroom. A patient who had chemotherapy in a ward that smelt of a particular disinfectant may feel nauseous on smelling it in a shop. A child who gets sweets every time the temple bell rings starts to smile at the sound.
+### Conditioning around you
+:::example Three signals in ordinary life
+A girl was shouted at in mathematics class. Now her stomach tightens at the smell of chalk. A man had chemotherapy in a ward that smelt of one disinfectant, and feels sick when he meets that smell in a shop. A child gets a sweet each time the temple bell rings, and smiles at the sound.
 :::
+
+None of them chose this. Learned signals work by themselves, in the body, without a decision. So "just don't be afraid" does not help. What does help is new experience, and [[how a fear is learned and unlearned -> anxiety/1.2]] shows the same steps in patients.
 
 :::recall
 1. In Pavlov's study, what were the UCS, UCR, CS and CR? || Food; salivation to food; the bell after pairing; salivation to the bell.
@@ -175,32 +239,50 @@ Q: After a dog bite, a child fears all dogs, including small puppies. This is:
 - Spontaneous recovery
 - Stimulus discrimination
 - Extinction
-> The conditioned fear spreads to stimuli similar to the original CS.
-:::
-
-:::widget figure
-{"id": "little-albert"}
+> Stimulus generalisation is right: the fear spreads to animals that resemble the dog that bit. Spontaneous recovery is the return of a faded fear after a rest. Stimulus discrimination would mean fearing that one dog only. Extinction would mean the fear fades.
 :::
 
 ## 1.3 Operant conditioning: learning from consequences [core][starting]
-Around 1898, **Edward Thorndike** put hungry cats in **puzzle boxes** that opened when the cat pulled a loop or pressed a lever. Over trials, the cats escaped faster, not by sudden understanding but gradually, as useless moves dropped out. His **law of effect**: responses followed by satisfying consequences become more likely; those followed by discomfort become less likely.
+In the last section things happened to the learner. Now the learner acts, and the world answers. If the answer is good, the act is repeated. This is how most habits are built, the helpful and the harmful.
 
-**B. F. Skinner** (1938) built the **operant chamber** (the "Skinner box"), in which a rat presses a lever or a pigeon pecks a key, and a **cumulative recorder** draws the rate of responding over time. He called the behaviour an **operant**, because it operates on the environment.
+### Cats in a box
+Around 1898 Edward Thorndike shut hungry cats in wooden boxes. A loop or a lever opened the door, and food stood outside. At first a cat scratched and pushed everywhere. By luck it hit the lever. On later trials the useless moves dropped away and it escaped faster, little by little, with no sudden moment of understanding.
+
+From this came his [[law of effect = acts followed by something satisfying become more likely, and acts followed by discomfort become less likely]]. It is the root of everything below.
+
+### Skinner's box
+B. F. Skinner made this exact. In his [[operant chamber = a box in which an animal presses a lever or pecks a key, and each reward can be controlled and counted]], a rat presses a lever, a pellet drops, and a pen draws every press on moving paper. He called such acts **operants**, because they operate on the world.
+
+Learning from what follows our acts is therefore called [[operant conditioning = learning in which an act becomes more or less likely because of what follows it]]. Choose what follows the lever press, and watch the rate change.
 
 :::widget conditioning
 {"kind": "operant", "title": "Watch a rat learn from consequences"}
 :::
 
+### Inside the chamber
+Find the four working parts: the lever, the food tray, the light and the pen that records. Each has a twin in daily life. The light is like an "open" sign on a shop: it says when an act will pay.
+
 :::widget figure
 {"id": "skinner-box"}
 :::
 
-### Reinforcement and punishment
-**Reinforcement** always **increases** a behaviour; **punishment** always **decreases** it. **Positive** means something is **added**; **negative** means something is **removed**.
-| | Something added | Something removed |
+### Two questions, four answers
+To name any consequence, ask two questions in this order.
+1. Did the behaviour go **up** or **down**? Up is [[reinforcement = anything following an act that makes the act more likely]]. Down is [[punishment = anything following an act that makes the act less likely]].
+2. Was something **added** or **taken away**? Added is "positive". Taken away is "negative". These words do not mean good and bad here.
+
+{compare}
+| | Something added | Something taken away |
 |---|---|---|
-| **Behaviour increases** | **Positive reinforcement**: praise after a correct answer | **Negative reinforcement**: the seat-belt alarm stops when you buckle up |
-| **Behaviour decreases** | **Positive punishment**: a fine for jumping a red light | **Negative punishment**: phone taken away after rudeness |
+| **Goes up** | **Positive reinforcement**: praise for a right answer | **Negative reinforcement**: the seat belt alarm stops when you buckle up |
+| **Goes down** | **Positive punishment**: a fine for jumping a red light | **Negative punishment**: the phone is taken after rudeness |
+
+:::trap Negative reinforcement is not punishment
+It makes a behaviour **more** likely, by taking away something unpleasant. If the behaviour goes up, it is reinforcement, whatever the sign.
+:::
+
+### Name the consequence
+Do not judge whether it seems kind. Look only at whether the behaviour goes up or down.
 
 :::widget sort
 {
@@ -218,19 +300,25 @@ Around 1898, **Edward Thorndike** put hungry cats in **puzzle boxes** that opene
 }
 :::
 
-:::trap Negative reinforcement is not punishment
-This is the most common exam trap. Negative reinforcement **increases** a behaviour by **removing** something unpleasant. If the behaviour goes up, it is reinforcement, whatever the sign.
-:::
+### Why negative reinforcement matters so much
+Relief is one of the strongest teachers there is. A woman afraid of lifts takes the stairs, and her fear drops at once. The relief teaches her to take the stairs again. Nobody praised her. The same relief keeps hand washing going in OCD, and morning drinking in a person whose hands shake without alcohol.
 
-### Shaping
-Skinner taught pigeons to turn circles, and even to play a kind of ping-pong, by **shaping**: reinforcing **successive approximations** to the target behaviour. A speech therapist shapes a child's speech by first praising any sound, then sounds close to the word, then the word.
+So when a behaviour makes no sense, ask what it **ends**, not only what it brings. [[Why avoiding keeps anxiety alive -> anxiety/2.8]] rests on this one idea.
+
+### Shaping: building a new act in small steps
+You cannot reward an act that never happens. Skinner's answer was [[shaping = rewarding small steps that come closer and closer to the act you want]]. Exam answers say "reinforcing successive approximations". He taught pigeons to turn in circles, and even to play a kind of table tennis.
+
+Watch how the demand rises only when the last step is secure.
 
 :::widget flow
 {"title": "Shaping a pigeon to turn a full circle", "layout": "chain", "nodes": [{"id": "a", "label": "Any slight turn of the head to the left", "detail": "At first, reward the smallest hint of the target. The pigeon gets grain for even a tiny head movement in the right direction."}, {"id": "b", "label": "A clear quarter turn", "detail": "Now small head turns earn nothing. Only bigger turns are rewarded, so the bird starts turning further."}, {"id": "c", "label": "A half turn", "detail": "The bar is raised again. Each step asks a little more than the last one."}, {"id": "d", "label": "A full circle", "detail": "Only the complete behaviour is rewarded now. A behaviour the bird never showed at the start has been built piece by piece."}], "edgeLabels": {"a>b": "raise the bar", "b>c": "raise the bar", "c>d": "raise the bar"}, "caption": "Shaping means rewarding closer and closer approximations. The same idea helps a child with autism learn to say a word, one sound at a time."}
 :::
 
-### The Premack principle
-David Premack (1959): a **more-preferred activity can reinforce a less-preferred one**. "Finish your homework, then you can play cricket." Parents in every culture discovered this long before he named it.
+### Using something liked to reward something disliked
+"Finish your homework, then you can play cricket." Parents everywhere use this. David Premack gave it a name, the [[Premack principle = a more liked activity can be used as the reward for a less liked one]]. It is handy in clinics, because you need no sweets and no money. You only need to know what the person already loves doing.
+
+### When a tantrum pays
+Two people are learning in this shop. Work out what each of them gets.
 
 :::widget decide
 {
@@ -242,6 +330,12 @@ David Premack (1959): a **more-preferred activity can reinforce a less-preferred
     { "label": "Give in sometimes and refuse sometimes, to be fair", "verdict": "harm", "outcome": "The screaming becomes even more persistent.", "why": "Unpredictable reinforcement (a variable schedule) makes behaviour most resistant to extinction. You will meet this in the section on schedules." }
   ]
 }
+:::
+
+A burst of louder screaming when the reward first stops is called an [[extinction burst = a short rise in a behaviour just after its reward stops, before it fades]]. Warn parents about it. If they give in during the burst, they teach the child that louder works.
+
+:::safety Before you ignore a behaviour
+Ignoring works only for behaviour that is safe to ignore. Never ignore talk of dying, self-injury, or a child who may be ill, in pain or being hurt. Do not advise hitting. It teaches fear, not what to do instead. If a parent tells you that a child is beaten, tell your senior the same day.
 :::
 
 :::recall
@@ -258,36 +352,51 @@ Q: A woman with a fear of lifts always takes the stairs, and her anxiety drops e
 - Positive punishment
 - *Negative reinforcement
 - Negative punishment
-> Avoidance removes anxiety (something unpleasant), so the avoiding behaviour increases.
+> Negative reinforcement is right: avoiding the lift takes away the anxiety, so avoiding grows. Positive reinforcement would need something pleasant to be added. Positive punishment and negative punishment would both make the avoiding less likely, and here it is growing.
 :::
 
 ## 1.4 Memory: getting in, staying in, getting out [core][starting]
-Memory is the capacity to **encode**, **store** and **retrieve** information.
-- **Encoding**: getting information in, in a form the brain can use (as sounds, images or meanings).
-- **Storage**: keeping it over time.
-- **Retrieval**: getting it back out when needed.
+Learning changes us, and memory is how the change stays. Without it, each morning would be the first. Memory problems are also among the commonest complaints in a clinic, so it helps to know at which step they arise.
 
-A failure at any stage looks like "forgetting". You may never have encoded the name of a person introduced at a wedding (you were looking at the food), or you encoded it but cannot retrieve it now (it is on the tip of your tongue).
+### Three steps: in, stay, out
+Think of a shop's storeroom. Goods must come in, be kept, and be found again. Memory has the same three steps.
+- [[Encoding = turning what you meet into a form the brain can keep]]: getting it in, as a sound, a picture or a meaning.
+- **Storage**: keeping it over time.
+- [[Retrieval = bringing stored information back when you need it]]: getting it out again.
+
+"I forgot her name" can be a failure at any of them. Perhaps you were looking at the food at the wedding and never took the name in. Perhaps it faded. Or it is there, on the tip of your tongue, and comes back at midnight.
+
+:::note Why a clinician asks which step failed
+A worried or depressed person often fails at the first step, because attention is elsewhere. In early Alzheimer's disease new information is taken in and then lost. [[Memory and the ageing brain -> neurocognitive/1.1]] goes further.
+:::
 
 ### Three stores in a row
-The best-known model (Atkinson and Shiffrin, 1968) has three stores:
-| Store | How long | How much | Kept going by |
+The best known picture of memory comes from Richard Atkinson and Richard Shiffrin. In their model information passes through three stores. Compare how long each one holds things, and how much.
+
+{rows}
+| Store | How long | How much | What keeps it there |
 |---|---|---|---|
-| **Sensory memory** | Under a second (vision) to a few seconds (hearing) | Large | Nothing; it fades or is attended |
-| **Short-term memory** | About 15 to 30 seconds without rehearsal | About seven items, or fewer chunks | Rehearsal (repeating it) |
-| **Long-term memory** | Minutes to a lifetime | Effectively unlimited | Meaningful encoding |
+| **Sensory memory** | Under a second for sight, a few seconds for sound | A great deal | Nothing: it fades unless you attend to it |
+| **Short-term memory** | About 15 to 30 seconds | About seven items, or fewer groups | [[Rehearsal = repeating something to yourself so that it stays in mind]] |
+| **Long-term memory** | Minutes to a lifetime | No known limit | Meaning, use and links to what you know |
+
+### Follow one phone number
+Choose what the person does with the number, and see where it gets lost.
 
 :::widget memoryflow
 {"title": "Follow one phone number through memory", "caption": "Information you do not attend to is lost in the first box. What you rehearse stays in working memory; what you encode with meaning reaches long-term memory, and comes back out when retrieved."}
 :::
 
-### Three ways to measure what is remembered
-- **Recall**: produce the information with few cues ("Name the founder of psychophysics"). The hardest.
-- **Recognition**: pick it out from options (an MCQ). Easier.
-- **Relearning (savings)**: how much faster you learn something the second time. Even "forgotten" material is relearnt faster, so some trace remained.
+The lesson is simple. What you do not attend to is gone in a second. What you only repeat stays for a while. What you link to a meaning can stay for years.
 
-### The first experiment on memory
-Hermann Ebbinghaus (1885) learned lists of **nonsense syllables** (like DAX, BUP, ZOL), so that meaning would not help, and tested himself after different delays using the savings method.
+### Three ways to test what is left
+Suppose a friend learned a poem in Class 5. How would you find out what remains?
+- [[Recall = producing something from memory with little or no help]]: "Say the poem." This is the hardest.
+- [[Recognition = picking out what you met before from several choices]]: "Which of these four lines is from it?" This is easier, because the answer itself is a hint.
+- **Relearning**: "Learn it again, and I will time you." This is the most sensitive. Even a poem that feels lost is learned faster the second time. The time saved is called **savings**, and it shows that a trace remained.
+
+### The man who tested himself
+In the 1880s Hermann Ebbinghaus studied memory on one person, himself. He learned lists of made-up syllables such as DAX, BUP and ZOL. They mean nothing, so old knowledge could not help him. Then he waited, relearned them, and counted the savings.
 
 :::widget guess
 {
@@ -301,6 +410,9 @@ Hermann Ebbinghaus (1885) learned lists of **nonsense syllables** (like DAX, BUP
 }
 :::
 
+### The forgetting curve
+Forgetting is a cliff first and a gentle slope later. Now add reviews, and watch what each one does to the slope.
+
 :::widget curve
 {
  "kind": "forgetting",
@@ -309,15 +421,21 @@ Hermann Ebbinghaus (1885) learned lists of **nonsense syllables** (like DAX, BUP
 }
 :::
 
-### Study tips that come straight from memory research
-- **Test yourself** rather than reread. Retrieving strengthens memory (the **testing effect**).
-- **Space it out**. Three short sessions on different days beat one long session (the **spacing effect**).
-- **Make it meaningful**. Link new ideas to what you know and to examples; ask "why?".
-- **Mix related topics** (interleave): practise classical and operant questions together so you learn to tell them apart.
+A review just as the memory begins to fade makes the next fall slower. So leave a longer gap each time.
+
+### Study the way memory works
+Four habits follow from this research.
+- **Test yourself.** Pulling a fact out strengthens it more than reading it again: the [[testing effect = remembering something better because you practised pulling it out of memory]].
+- **Space it out.** Three short sessions on three days beat one long one: the [[spacing effect = remembering better when study is spread over days than when it is done at one go]].
+- **Give it meaning.** Ask why, and find an example from your own life.
+- **Mix related topics.** Practise classical and operant questions together, so that you learn to tell them apart.
 
 :::widget compare
 {"title": "Two ways to prepare for the same exam", "a": {"label": "Cramming", "points": ["One long session the night before", "Rereading the notes again and again", "One topic at a time, in blocks", "Feels fluent and easy"], "summary": "Cramming feels good on the night but fades fast. Rereading creates a feeling of knowing, not durable memory."}, "b": {"label": "Spaced and tested", "points": ["Short sessions spread over several days", "Closing the book and recalling from memory", "Topics mixed together", "Feels harder and slower"], "summary": "Spacing, self-testing and mixing feel effortful, but that effort is exactly what makes memories last."}, "caption": "The study method that feels easier is usually the one that works less well."}
 :::
+
+### Why rereading feels better than it is
+One group read a passage four times. Another read it once and tested themselves three times. Guess who remembered more after a week.
 
 :::widget guess
 {
@@ -327,9 +445,11 @@ Hermann Ebbinghaus (1885) learned lists of **nonsense syllables** (like DAX, BUP
   "step": 5,
   "unit": "%",
   "answer": [55, 65],
-  "reveal": "About 61 percent, roughly half as much again as the rereading group (Roediger and Karpicke, 2006). Five minutes after studying, the rereaders did slightly better and felt more confident, which is why rereading feels effective but is not."
+  "reveal": "About 61 percent, roughly half as much again as the rereading group. Five minutes after studying, the rereaders did slightly better and felt more confident, which is why rereading feels effective but is not."
 }
 :::
+
+After rereading, the page feels familiar, and we mistake that for knowing. Close the book and write down what you remember. The effort is a sign that it is working.
 
 :::recall
 1. Name the three stages of memory processing. || Encoding, storage, retrieval.
@@ -345,7 +465,7 @@ Q: A student cannot recall the name of a theorist, but immediately picks it from
 - The memory was never encoded
 - Short-term memory has failed
 - *Recognition is usually easier than recall
-> Recognition provides the cue that recall lacks.
+> Recognition is usually easier than recall, because the options supply the hint that was missing. Relearning was not measured here at all. If the memory was never encoded, she could not have picked the name out. Short-term memory is not involved, since the name was learned long before.
 :::
 
 ## 1.5 Level check · Starting [core][starting]
@@ -357,97 +477,97 @@ Q: Which change is NOT considered learning?
 - Learning a new route to work
 - *Feeling drowsy after a heavy meal
 - Getting used to traffic noise
-> A temporary state change is not a relatively permanent change from experience.
+> Feeling drowsy after a heavy meal passes by itself, so it is not learning. Avoiding a food, learning a route and getting used to traffic noise all come from experience and last.
 
 Q: You stop noticing the ticking of a clock in your room. This is:
 - *Habituation
 - Sensitisation
 - Extinction
 - Shaping
-> A response to a repeated harmless stimulus weakens.
+> Habituation is right: a harmless sound repeats and you stop reacting. Sensitisation would make you react more. Extinction needs a learned signal that stops being followed by anything. Shaping builds a new act in steps.
 
 Q: In Pavlov's experiment, salivation to food is the:
 - Conditioned response
 - Conditioned stimulus
 - Unconditioned stimulus
 - *Unconditioned response
-> The natural, unlearned reaction is the UCR.
+> The unconditioned response is the natural reaction, and nobody taught the dog to drool at food. The unconditioned stimulus is the food itself. The conditioned stimulus is the trained bell, and the conditioned response is drooling at the bell.
 
 Q: After conditioning, the bell alone produces salivation. The bell is now the:
 - Unconditioned stimulus
 - *Conditioned stimulus
 - Neutral stimulus
 - Unconditioned response
-> A neutral stimulus becomes a CS through pairing.
+> The bell is now a conditioned stimulus, because pairing gave it its power. It was a neutral stimulus before training. The unconditioned stimulus is the food. An unconditioned response is a reaction, not a sound.
 
 Q: A CR fades when the CS is repeatedly presented alone. This is:
 - Generalisation
 - *Extinction
 - Spontaneous recovery
 - Discrimination
-> Extinction follows CS-alone trials.
+> Extinction is the fading that follows when the signal comes alone again and again. Generalisation is spread to similar things. Spontaneous recovery is the return after a rest. Discrimination is reacting to one signal and not to its look-alikes.
 
 Q: An extinguished fear returns briefly after a rest. This is:
 - Generalisation
 - Higher-order conditioning
 - Acquisition
 - *Spontaneous recovery
-> Extinguished responses can recover after a delay.
+> Spontaneous recovery is the return of a faded response after time has passed. Generalisation is spread to similar things. Higher-order conditioning uses an old signal to train a new one. Acquisition is the first learning.
 
 Q: Little Albert's fear spread from the rat to a rabbit and a fur coat. This is:
 - *Generalisation
 - Extinction
 - Habituation
 - Discrimination
-> The CR spread to similar stimuli.
+> Generalisation is right, since the rabbit and the fur coat resemble the rat. Extinction would be a fading. Habituation is getting used to a harmless thing. Discrimination would keep the fear to the rat alone.
 
 Q: Who formulated the law of effect?
 - Ivan Pavlov
 - B. F. Skinner
 - *Edward Thorndike
 - John B. Watson
-> Thorndike, from his puzzle-box studies with cats.
+> Edward Thorndike stated it after his work with cats in puzzle boxes. Ivan Pavlov studied signals and reflexes. B. F. Skinner built on the law later. John B. Watson is known for Little Albert.
 
 Q: Taking away a teenager's phone to reduce rudeness is:
 - Positive punishment
 - *Negative punishment
 - Negative reinforcement
 - Positive reinforcement
-> Something wanted is removed to decrease a behaviour.
+> Negative punishment is right: something wanted is taken away, and the rudeness goes down. Positive punishment would add something unpleasant. Negative reinforcement and positive reinforcement both make a behaviour go up.
 
 Q: A child does his homework faster to stop his mother's nagging. The nagging stopping is:
 - Extinction
 - Positive punishment
 - Negative punishment
 - *Negative reinforcement
-> Removal of an unpleasant stimulus increases the behaviour.
+> Negative reinforcement is right: something unpleasant ends, and the homework gets done faster. Extinction would weaken the behaviour. Positive punishment and negative punishment would also make it less likely.
 
 Q: Reinforcing closer and closer approximations to a target behaviour is called:
 - Chaining
 - Generalisation
 - *Shaping
 - Discrimination
-> Shaping builds behaviour step by step.
+> Shaping is right: each step comes a little closer to the target. Chaining joins acts that are already known into a sequence. Generalisation and discrimination are about which signals bring a response.
 
 Q: The Premack principle states that:
 - *A preferred activity can reinforce a less-preferred one
 - Punishment always works better than reward
 - Every response needs a primary, biological reinforcer
 - Most behaviour is learned in one single trial
-> High-probability behaviour reinforces low-probability behaviour.
+> A preferred activity can reinforce a less preferred one, as in homework first and cricket after. The principle says nothing about punishment being better than reward. It does not demand a biological reinforcer, and it does not claim learning in one single trial.
 
 Q: Which store holds information for about 15 to 30 seconds without rehearsal?
 - Sensory memory
 - Long-term memory
 - *Short-term memory
 - Procedural memory
-> Short-term memory fades quickly unless rehearsed.
+> Short-term memory holds things for about 15 to 30 seconds unless you repeat them. Sensory memory lasts a second or a few. Long-term memory can last a lifetime. Procedural memory is for skills.
 
 Q: Which method showed that "forgotten" material is relearnt faster?
 - Recall
 - *Savings
 - Recognition
 - Free association
-> Ebbinghaus's savings method.
+> Savings is right: it measures the time saved when you learn something again. Recall and recognition test memory directly. Free association is a method of psychoanalysis.
 :::
 `;

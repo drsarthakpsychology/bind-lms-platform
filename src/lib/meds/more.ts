@@ -63,7 +63,7 @@ export const MORE: MedFacts[] = [
     uses: ["Depression with anxiety, when others have failed"],
     doses: [
       { amount: "25 to 75 mg", label: "Start", use: "Depression, older adults", student: "Taken at night because it makes people sleepy.", clinician: "Up to 75 mg/day at night or divided. Older adults 50 to 75 mg/day at most to begin; half the usual dose may be enough.", watch: ["Sleepiness", "Falls"] },
-      { amount: "75 to 150 mg", label: "Usual dose", use: "Depression", student: "The usual range. Even a few days' supply can kill if taken together.", clinician: "Raise to 150 mg/day if needed; dispense small amounts.", watch: ["Heart rhythm", "Overdose danger"] },
+      { amount: "75 to 150 mg", label: "Usual dose", use: "Depression", student: "The usual range. Any overdose is an emergency, so supplies are kept small.", clinician: "Raise to 150 mg/day if needed; dispense small amounts.", watch: ["Heart rhythm", "Overdose danger"] },
     ],
     defaultDose: 1,
     common: ["Sleepiness", "Dry mouth", "Constipation", "Dizziness on standing", "Weight change"],

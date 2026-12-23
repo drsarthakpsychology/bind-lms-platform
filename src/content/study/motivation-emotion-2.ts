@@ -3,129 +3,110 @@ export const part2 = String.raw`
 # Part III · Advanced: brain, regulation, body and practice
 
 ## 3.1 The emotional brain [core][advanced]
+The theories of emotion argued about order: body, feeling, thought. Now look at the parts of the brain that do the work. You will see that James, Cannon and Lazarus each described something real.
 
-:::widget figure
-{"id": "limbic-system"}
-:::
+### The first map: a loop for emotion
+In 1937 **James Papez** suggested that emotion runs in a loop, the **Papez circuit**. It starts in the [[hippocampus = a curved part deep in the temporal lobe that is needed to form new memories]]. From there it passes through the fornix, the mammillary bodies, the anterior thalamus, the cingulate cortex and the parahippocampal cortex, and then returns to the hippocampus.
 
-:::widget figure
-{"id": "amygdala-fear"}
-:::
-
-:::widget figure
-{"id": "prefrontal", "focus": ["vmpfc", "acc", "mofc"]}
-:::
-
-### From Papez to the limbic system
-In 1937 the neuroanatomist **James Papez** proposed a loop of structures for emotion, the **Papez circuit**: hippocampus → fornix → mammillary bodies → mammillothalamic tract → anterior thalamic nuclei → cingulate cortex → parahippocampal (entorhinal) cortex → back to the hippocampus. The idea was that the cingulate cortex turns hypothalamic activity into conscious feeling.
-
-**Paul MacLean** (1952) widened the loop into the **limbic system**, adding the amygdala, septum and parts of the prefrontal cortex, and later proposed the **triune brain** (a "reptilian" core, a "paleomammalian" limbic layer and a "neomammalian" neocortex). Exams still ask about both, but you should know their status: the Papez circuit is now seen mainly as a **memory** circuit (damage to the mammillary bodies and anterior thalamus causes amnesia, as in Korsakoff syndrome), and the triune brain is **not accepted** by comparative neuroscience: brains did not evolve by adding layers on top of each other.
-
+Papez thought that in the cingulate cortex, body signals become conscious feeling. Follow the loop once.
 
 :::widget flow
-{
-  "title": "The Papez circuit",
-  "layout": "cycle",
-  "nodes": [
-    { "id": "hip", "label": "Hippocampus", "detail": "Starting point of the loop in Papez's 1937 proposal." },
-    { "id": "fx", "label": "Fornix", "detail": "The arching fibre bundle carrying output from the hippocampus." },
-    { "id": "mb", "label": "Mammillary bodies", "detail": "Small nuclei of the hypothalamus; damaged in Korsakoff syndrome." },
-    { "id": "at", "label": "Anterior thalamus", "detail": "Reached through the mammillothalamic tract." },
-    { "id": "cg", "label": "Cingulate cortex", "detail": "Papez thought this was where hypothalamic activity became conscious feeling." },
-    { "id": "ph", "label": "Parahippocampal cortex", "detail": "Returns the loop to the hippocampus through the entorhinal cortex." }
-  ],
-  "caption": "Today it is seen mainly as a memory circuit; emotion depends more on the amygdala, insula and prefrontal cortex."
-}
+{"title":"The Papez circuit","layout":"cycle","nodes":[{"id":"hip","label":"Hippocampus","detail":"Papez began his loop here."},{"id":"fx","label":"Fornix","detail":"An arch of nerve fibres that carries signals out of the hippocampus."},{"id":"mb","label":"Mammillary bodies","detail":"Two small nuclei of the hypothalamus. They are damaged in Korsakoff syndrome."},{"id":"at","label":"Anterior thalamus","detail":"Signals reach it through a bundle called the mammillothalamic tract."},{"id":"cg","label":"Cingulate cortex","detail":"Papez thought that body signals became conscious feeling here."},{"id":"ph","label":"Parahippocampal cortex","detail":"Its entorhinal part leads back into the hippocampus."}],"caption":"Today it is seen mainly as a memory circuit; emotion depends more on the amygdala, insula and prefrontal cortex."}
 :::
 
-### Classic lesion findings
-- **Sham rage** (Bard in 1928): cats with the cortex removed but the hypothalamus intact showed sudden, undirected rage attacks at slight touches. The **hypothalamus** organises the bodily side of emotion; the cortex normally restrains and directs it.
-- **Klüver-Bucy syndrome** (1937 to 1939): monkeys with both temporal lobes removed (including the amygdalae) became **tame and fearless**, put objects in their mouths (**hyperorality**), failed to recognise the meaning of objects (**psychic blindness**, a visual agnosia), touched everything (**hypermetamorphosis**) and showed **hypersexuality**. In humans it can follow herpes encephalitis or trauma.
+### What has become of the old maps
+Today the Papez circuit is seen mainly as a **memory** circuit. Damage to the mammillary bodies and the anterior thalamus brings severe memory loss, as in [[Korsakoff syndrome -> substance/2.3]].
+
+**Paul MacLean** widened the loop into the [[limbic system = a group of deep brain areas linked with emotion and memory, such as the amygdala and hippocampus]]. He added the amygdala, the septum and part of the frontal lobe. Later he spoke of a **triune brain**, a reptile brain with an old mammal brain and a new mammal brain laid on top.
+
+You will still be asked about this picture, but it is **not accepted**. Brains did not grow by adding layers. A lizard has a forebrain too, and in us all the parts work together.
+
+:::widget link
+{"figure":"limbic-system","title":"The limbic system","note":"Find the amygdala and the hippocampus. The rest of this section turns around them."}
+:::
+
+### Two experiments that changed the field
+In cats whose cortex had been removed but whose hypothalamus was whole, **Philip Bard** saw sudden rage at the lightest touch. The rage had no aim, so it was called [[sham rage = sudden undirected rage in an animal whose cortex has been removed]]. The hypothalamus can organise the **body side** of anger. The cortex normally holds it back and gives it a direction.
+
+**Heinrich Klüver and Paul Bucy** removed both temporal lobes of monkeys, with the amygdalae. The wild animals became tame. They walked up to snakes.
 
 :::widget brainmap
-{"title": "Two classic lesion findings", "focus": ["hypothalamus", "amygdala", "temporal"], "notes": {"hypothalamus": "Sham rage: with the cortex removed but the hypothalamus intact, cats showed sudden, undirected rage. The hypothalamus organises the bodily side of emotion.", "amygdala": "Removing both amygdalae with the temporal lobes made monkeys tame and fearless: the core of Klüver-Bucy syndrome.", "temporal": "Temporal lobe damage also caused psychic blindness, hyperorality and hypersexuality in Klüver-Bucy monkeys."}, "caption": "The cortex normally holds the hypothalamus in check; the amygdala tags things as dangerous or important."}
+{"title":"Two classic lesion findings","focus":["hypothalamus","amygdala","temporal"],"notes":{"hypothalamus":"Sham rage: with the cortex removed but the hypothalamus intact, cats showed sudden, undirected rage. The hypothalamus organises the bodily side of emotion.","amygdala":"Removing both amygdalae with the temporal lobes made monkeys tame and fearless: the core of Klüver-Bucy syndrome.","temporal":"Temporal lobe damage also caused psychic blindness, hyperorality and hypersexuality in Klüver-Bucy monkeys."},"caption":"The cortex normally holds the hypothalamus in check; the amygdala tags things as dangerous or important."}
 :::
 
-:::mnemonic Klüver-Bucy: "Hyper, Hyper, Hyper, Placid, Blind"
-**Hyper**orality, **hyper**sexuality, **hyper**metamorphosis, **placid**ity (loss of fear), psychic **blind**ness.
-:::
+### Klüver-Bucy syndrome
+The full picture has five parts:
+- **Placidity**: loss of fear and anger.
+- **Hyperorality**: putting everything in the mouth.
+- **Hypermetamorphosis**: a need to touch and explore every object.
+- **Hypersexuality**: sexual behaviour without the usual limits.
+- **Psychic blindness**: seeing an object without knowing what it means. This is a [[visual agnosia = seeing an object clearly but not recognising it]].
 
-### The amygdala and fear
-The **amygdala**, an almond-shaped group of nuclei in the medial temporal lobe, detects **threat and salience**. **Joseph LeDoux**, studying fear conditioning in rats, described two routes:
-- The **low road**: sensory thalamus → amygdala directly. It is **fast and crude**, triggering a startle before you know what you saw.
-- The **high road**: sensory thalamus → sensory cortex → amygdala. It is **slower but detailed**, allowing you to decide "it's only a stick" and calm the response.
+In people it can follow a viral infection of the brain called herpes encephalitis, a head injury, or a dementia that affects the temporal lobes. New behaviour of this kind, above all with fever or confusion, is a medical emergency and not a "character problem".
 
-The **lateral nucleus** receives sensory input and stores fear associations; the **central nucleus** sends output to the hypothalamus and brainstem, producing freezing, raised heart rate and stress hormones.
-
-:::example Patient S.M.
-S.M., a woman in the United States with **Urbach-Wiethe disease**, a rare genetic condition that calcified both her amygdalae, could not recognise fear in faces and did not feel fear when shown snakes and spiders, in a haunted house, or in real-life dangers such as being held at knifepoint (2011). She still felt other emotions. Interestingly, she did feel panic when breathing air with a high carbon dioxide level, a threat detected inside the body rather than outside.
-:::
-
+### The amygdala: two roads
+The [[amygdala = an almond-shaped group of nerve cells in the temporal lobe that marks what is dangerous or important]] asks of everything: does this matter? **Joseph LeDoux** studied fear in rats and found two roads to it.
+- **Low road**: from the thalamus straight to the amygdala. It is fast and rough. You jump.
+- **High road**: from the thalamus to the sensory cortex, and then to the amygdala. It is slower and exact. "It is only a stick."
 
 :::widget flow
-{
-  "title": "LeDoux's two roads to fear",
-  "layout": "tree",
-  "nodes": [
-    { "id": "st", "label": "Sensory thalamus", "detail": "A curved shape on the forest path reaches the thalamus." },
-    { "id": "low", "label": "Low road: straight to the amygdala", "parent": "st", "detail": "Fast and crude. You jump before you know what you saw." },
-    { "id": "cx", "label": "High road: sensory cortex", "parent": "st", "detail": "Slower and detailed. The cortex identifies the shape." },
-    { "id": "am", "label": "Amygdala (via cortex)", "parent": "cx", "detail": "Detailed information arrives: “It's only a stick,” and the response is calmed." },
-    { "id": "out", "label": "Central nucleus output", "parent": "low", "detail": "Freezing, startle, raised heart rate and stress hormones, through the hypothalamus and brainstem." }
-  ],
-  "caption": "The two routes explain why fear can be both instant and correctable."
-}
+{"title":"LeDoux's two roads to fear","layout":"tree","nodes":[{"id":"st","label":"Sensory thalamus","detail":"A curved shape on the forest path reaches the thalamus."},{"id":"low","label":"Low road: straight to the amygdala","parent":"st","detail":"Fast and crude. You jump before you know what you saw."},{"id":"cx","label":"High road: sensory cortex","parent":"st","detail":"Slower and detailed. The cortex identifies the shape."},{"id":"am","label":"Amygdala (via cortex)","parent":"cx","detail":"Detailed information arrives: “It's only a stick,” and the response is calmed."},{"id":"out","label":"Central nucleus output","parent":"low","detail":"Freezing, startle, raised heart rate and stress hormones, through the hypothalamus and brainstem."}],"caption":"Because there are two roads, fear can come at once and can still be corrected."}
 :::
 
-### The insula, the cingulate and the prefrontal cortex
-- **Insula**: maps the body's internal state (**interoception**), central to **disgust** and to the feeling of heartbeats, breathing and gut sensations. People with insula damage may lose the sense of disgust.
-- **Anterior cingulate cortex (ACC)**: conflict monitoring and the distress of pain, including social pain (being excluded; Eisenberger's "Cyberball" studies).
-- **Ventromedial prefrontal cortex (vmPFC)** and orbitofrontal cortex: link emotion with decisions and help regulate the amygdala.
+Inside the amygdala, the **lateral nucleus** receives signals and stores the link between a cue and danger. The **central nucleus** sends the orders: freeze, raise the heart rate, release stress hormones. [[The fear circuit in detail -> anxiety/4.1]] goes on from here.
 
-:::example Phineas Gage and the somatic marker
-In 1848 a tamping iron passed through the left frontal lobe of **Phineas Gage**, a railway foreman in Vermont. He survived but became impulsive and unreliable, "no longer Gage". **Antonio Damasio**'s modern patient "Elliot", after surgery for a frontal tumour, had normal intelligence but could not make sensible life decisions and seemed emotionally flat. Damasio's **somatic marker hypothesis** says that bodily emotional signals, learned from past outcomes, mark options as good or bad and guide decisions. In the **Iowa Gambling Task**, healthy people develop a skin-conductance "warning" before choosing from risky decks, often before they can say why; vmPFC patients do not.
+### A woman who does not feel fear
+:::example Patient S.M.
+S.M., a woman in the United States, has a rare inherited illness, **Urbach-Wiethe disease**. It has destroyed both her amygdalae. She cannot recognise fear in a face. Snakes, haunted houses and even a real attack with a knife did not frighten her. Her other emotions are there.
 :::
+
+One finding surprised everyone. When she breathed air with much carbon dioxide, she **panicked**. So a threat from **inside** the body can bring fear without the amygdala. The amygdala is a detector of danger outside, and not the only home of fear.
+
+### The insula and the cingulate
+The **insula** lies hidden in a fold of the cortex. It maps the inner body: heartbeat, breath, gut. This sense is called [[interoception = the brain's sense of what is going on inside the body]]. The insula is also central to **disgust**. Here James was partly right, for part of feeling is reading the body.
+
+The **anterior cingulate cortex (ACC)** notices conflict and carries the distress of pain. It is active too when people are left out of a simple ball game on a screen. "It hurts to be left out" is more than a figure of speech.
+
+### The front of the brain: feeling and choosing
+In 1848 an iron rod shot through the left frontal lobe of **Phineas Gage**, a railway foreman. He lived, but he became rude and unreliable. His friends said that he was "no longer Gage".
+
+**Antonio Damasio** met a modern patient, "Elliot", after surgery for a tumour in the same region. His intelligence was normal. Yet he could not decide anything sensibly, and he told his sad story without any feeling.
+
+The region is the [[ventromedial prefrontal cortex = the lower middle part of the frontal lobe, which joins feeling with choosing]], or **vmPFC**. It also helps to calm the amygdala.
+
+:::widget link
+{"figure":"prefrontal","title":"The parts of the prefrontal cortex","note":"The **vmPFC** joins feeling with choosing. Find it below and in the middle, next to the **ACC**.","with":{"focus":["vmpfc","acc","mofc"]}}
+:::
+
+### The body as an adviser
+Damasio's **somatic marker hypothesis** says that signals from the body, learned from past results, mark a choice as good or bad before we can explain why. It is what we call a gut feeling.
+
+The **Iowa Gambling Task** tests this. People draw cards from four decks, and two of them lose in the long run. Healthy people begin to sweat slightly before they reach for a bad deck, often before they can say which one is bad. People with vmPFC damage do not, and they keep choosing badly.
+
+Critics note that many people know more about the decks than was thought. So the bodily signal may go along with the knowledge and not cause it.
 
 :::widget sort
-{
-  "prompt": "Which structure is most involved?",
-  "buckets": ["Amygdala", "Insula", "Hypothalamus", "Ventromedial PFC"],
-  "items": [
-    { "text": "A fast startle when a shape on the path looks like a snake", "bucket": 0 },
-    { "text": "Disgust at the smell of rotting food", "bucket": 1, "why": "Disgust and the sense of the body's inner state are mapped mainly in the insula." },
-    { "text": "Noticing your own heartbeat racing", "bucket": 1 },
-    { "text": "Sham rage in cats without a cortex", "bucket": 2 },
-    { "text": "Choosing safely in the Iowa Gambling Task after learning which decks lose", "bucket": 3 },
-    { "text": "Failure to recognise fear in faces (patient S.M.)", "bucket": 0 }
-  ]
-}
+{"prompt":"Which structure is most involved?","buckets":["Amygdala","Insula","Hypothalamus","Ventromedial PFC"],"items":[{"text":"A fast startle when a shape on the path looks like a snake","bucket":0},{"text":"Disgust at the smell of rotting food","bucket":1,"why":"Disgust and the sense of the body's inner state are mapped mainly in the insula."},{"text":"Noticing your own heartbeat racing","bucket":1},{"text":"Sham rage in cats without a cortex","bucket":2},{"text":"Choosing safely in the Iowa Gambling Task after learning which decks lose","bucket":3},{"text":"Failure to recognise fear in faces (patient S.M.)","bucket":0}]}
 :::
 
+### Messengers, sides, and measures
+Many messengers colour emotion. **Adrenaline** and **noradrenaline** bring arousal, and **cortisol** a longer stress response. **Oxytocin** belongs to bonding and **endorphins** to relief of pain. **Serotonin** is linked with mood and impulse control, **dopamine** with wanting.
+
+**Richard Davidson** linked more activity on the **left** of the frontal lobe with **approach** emotions such as joy, interest and also **anger**. More activity on the **right** goes with **withdrawal** emotions such as fear, disgust and sadness. Anger feels bad, but it moves us towards the target.
+
+Researchers measure emotion by [[skin conductance = how well the skin carries a tiny current, which rises when we sweat]], heart rate, hormones, brain scans, and small muscles of the face. The frown muscle is the corrugator, and the smile muscle is the zygomaticus. The **polygraph** joins several of these. It measures arousal, not lies, as [[forensic psychology -> applied/3.2]] explains.
+
+### Networks, not centres
+Is there a fear centre, an anger centre, a joy centre? When many brain scans are put together, the answer is mostly no. Each emotion uses several areas, and each area serves several emotions. The amygdala also answers to what is new, uncertain or important.
+
+LeDoux himself now separates two things. A **survival circuit** detects danger and moves the body. The **conscious feeling** of fear also needs the cortex. So a medicine that calms an animal's freezing may not calm a person's worry.
+
+**Polyvagal theory** is popular in trauma courses. Specialists dispute its main claims about anatomy and evolution. You may use the calming exercises, but do not teach the theory as fact.
+
+In anxiety, PTSD and depression, groups of patients show a stronger amygdala response and a weaker frontal brake. This can become more normal with therapy or medicine. No scan can diagnose one person.
 
 :::widget brainmap
-{
-  "title": "The emotional brain at a glance",
-  "focus": ["amygdala", "hippocampus", "hypothalamus", "thalamus", "prefrontal"],
-  "notes": {
-    "amygdala": "Detects threat and salience; stores fear associations (lateral nucleus) and triggers responses (central nucleus).",
-    "hippocampus": "Adds context: the same dog is frightening in a dark lane, not in a friend's living room.",
-    "hypothalamus": "Organises the body's side of emotion: sympathetic arousal, stress hormones, sham rage when the cortex is removed.",
-    "thalamus": "Relay station; the start of LeDoux's low and high roads.",
-    "prefrontal": "The ventromedial prefrontal cortex links emotion to decisions and calms the amygdala; damaged in Phineas Gage."
-  },
-  "caption": "Emotions come from these regions working as networks, not from one centre."
-}
-:::
-
-### Hormones, chemicals and the two sides of the brain
-- **Adrenaline and noradrenaline** (sympathetic arousal), **cortisol** (longer stress response), **oxytocin** (bonding, trust, maternal care), **endorphins** (pain relief), **serotonin** (mood and impulse control) and **dopamine** (wanting and reward) all shape emotion.
-- **Richard Davidson** found that greater **left prefrontal** activity goes with **approach** emotions (joy, interest, and also anger, which is an approach emotion) and greater **right prefrontal** activity with **withdrawal** emotions (fear, disgust, sadness).
-
-### Measuring emotion in the body
-Researchers use **skin conductance (galvanic skin response)**, heart rate and heart-rate variability, blood pressure, **facial EMG** (corrugator muscle for frowning, zygomaticus for smiling), startle eye-blink, hormone levels and brain imaging. The **polygraph** combines several of these; why it fails as a "lie detector" is discussed in the applied module.
-
-:::clinician
-Current affective neuroscience treats emotions as products of distributed networks rather than single "centres". Meta-analyses of neuroimaging (2012) found little evidence that discrete emotions map onto dedicated regions; the amygdala responds to salience, novelty and uncertainty in general, not only fear. LeDoux himself now distinguishes **defensive survival circuits** (amygdala-dependent threat detection and response) from the **conscious feeling of fear**, which he argues depends on cortical working-memory and self-related networks; calling the amygdala the "fear centre" conflates the two. Interoceptive accounts (Craig's posterior-to-anterior insula model; Barrett and Simmons's predictive interoception) give James's idea a modern form. **Polyvagal theory** (Porges) is popular in trauma training but its central evolutionary and anatomical claims are disputed by autonomic physiologists (2007); teach it as a contested model. Clinically, amygdala hyper-reactivity and reduced prefrontal regulation are reported in anxiety disorders, PTSD and depression, and normalisation after CBT or SSRIs has been shown in several imaging studies, though effects are group-level and not diagnostic.
+{"title":"The emotional brain at a glance","focus":["amygdala","hippocampus","hypothalamus","thalamus","prefrontal"],"notes":{"amygdala":"Detects threat and salience; stores fear associations (lateral nucleus) and triggers responses (central nucleus).","hippocampus":"Adds context: the same dog is frightening in a dark lane, not in a friend's living room.","hypothalamus":"Organises the body's side of emotion: sympathetic arousal, stress hormones, sham rage when the cortex is removed.","thalamus":"Relay station; the start of LeDoux's low and high roads.","prefrontal":"The ventromedial prefrontal cortex links emotion to decisions and calms the amygdala; damaged in Phineas Gage."},"caption":"Emotions come from these regions working as networks, not from one centre."}
 :::
 
 :::recall
@@ -143,119 +124,123 @@ Q: A monkey with bilateral temporal lobe lesions becomes fearless, puts stones i
 - Sham rage
 - Korsakoff syndrome
 - Learned helplessness
-> Placidity, hyperorality and psychic blindness after temporal lesions.
+> Klüver-Bucy syndrome fits: no fear, everything in the mouth, and objects without meaning after damage to both temporal lobes. Sham rage would be the opposite, sudden rage without a cortex. Korsakoff syndrome is a loss of memory from lack of thiamine. Learned helplessness is giving up after trouble that could not be escaped.
 
 Q: A hiker jumps back from a curved stick before consciously recognising it. Which pathway is mainly responsible for the jump?
 - Thalamus to sensory cortex to amygdala
 - Hippocampus to fornix
 - Insula to cingulate
 - *Thalamus directly to amygdala
-> LeDoux's fast, crude low road.
+> Through the sensory cortex is the high road, which is slower and comes second. Hippocampus to fornix belongs to memory. Insula to cingulate belongs to body feeling and distress. The thalamus directly to the amygdala is the low road, fast enough for the jump.
 
 Q: Which statement about anger fits Davidson's model?
 - It is a withdrawal emotion linked to right frontal activity
 - It has no frontal asymmetry
 - *It is an approach emotion linked to left frontal activity
 - It is processed only by the hypothalamus
-> Anger motivates approach, so it groups with left frontal activity despite being negative.
+> Anger is unpleasant but it is not withdrawal, so the right side does not fit. "No asymmetry" is wrong, because Davidson did find one. Anger moves us towards its target, so it goes with left frontal activity. The hypothalamus organises the body side only.
 :::
 
 ## 3.2 Emotion regulation, emotional intelligence and conflict [core][advanced]
-### Gross's process model
-**Emotion regulation** is how people influence which emotions they have, when they have them and how they experience and express them. **James Gross** (1998) organised strategies by **when** they act in the unfolding of an emotion:
-| Point in the process | Strategy family | Example before a tense family dinner in Kolkata |
-|---|---|---|
-| 1. Situation | **Situation selection** | Decide to go, but leave early |
-| 2. Situation | **Situation modification** | Sit next to your supportive cousin, not your critical uncle |
-| 3. Attention | **Attentional deployment** | Focus on the food and the children's games (distraction) or stop replaying insults (less rumination) |
-| 4. Appraisal | **Cognitive change** (reappraisal) | "My uncle's comments are about his worries, not my worth" |
-| 5. Response | **Response modulation** | Hide your irritation (suppression), take slow breaths, have a glass of water |
+The brain has a fast alarm and a slower brake. What do people do with that brake in daily life? This section is about steering a feeling, understanding feelings, and being pulled two ways.
 
-The first four are **antecedent-focused** (they act before the emotion is fully formed). The fifth is **response-focused** (it acts on an emotion already under way).
+:::define Emotion regulation
+Emotion regulation is everything we do to change which emotions we have, when we have them and how we show them.
+:::
 
+### Five places to step in
+**James Gross** saw that an emotion unfolds in steps, and that we can step in at each one. Take a tense family dinner in Kolkata. Follow it from left to right in time.
+
+| Family of strategies | At the dinner |
+|---|---|
+| **Situation selection** | Go, but leave early |
+| **Situation modification** | Sit beside the kind cousin, not the critical uncle |
+| **Attentional deployment** | Watch the children play |
+| **Cognitive change** | "He is worried about money. It is not about me." |
+| **Response modulation** | Breathe slowly, hide the irritation |
+
+The first four act **before** the emotion is fully there, so they are called [[antecedent-focused = acting before the emotion has fully formed]]. The last acts on an emotion that is already running. It is **response-focused**.
+
+### The five in motion
+An early step usually costs less than a late one. It is easier to turn off the gas than to hold down the lid.
 
 :::widget flow
-{
-  "title": "Gross's process model of emotion regulation",
-  "layout": "chain",
-  "nodes": [
-    { "id": "sel", "label": "Situation selection", "detail": "Choose whether to enter the situation: go to the family dinner, or not." },
-    { "id": "mod", "label": "Situation modification", "detail": "Change the situation once in it: sit next to the supportive cousin." },
-    { "id": "att", "label": "Attentional deployment", "detail": "Shift attention: focus on the children's games, stop replaying the insult." },
-    { "id": "cog", "label": "Cognitive change", "detail": "Reappraise: “His comments are about his worries, not my worth.”" },
-    { "id": "resp", "label": "Response modulation", "detail": "Act on the emotion already under way: hide irritation, slow breathing." }
-  ],
-  "edgeLabels": { "cog>resp": "emotion now formed" },
-  "caption": "The first four act before the emotion fully forms (antecedent-focused); the last acts after (response-focused). Earlier strategies usually cost less."
-}
+{"title":"Gross's process model of emotion regulation","layout":"chain","nodes":[{"id":"sel","label":"Situation selection","detail":"Choose whether to enter the situation: go to the family dinner, or not."},{"id":"mod","label":"Situation modification","detail":"Change the situation once in it: sit next to the supportive cousin."},{"id":"att","label":"Attentional deployment","detail":"Shift attention: focus on the children's games, stop replaying the insult."},{"id":"cog","label":"Cognitive change","detail":"Reappraise: “His comments are about his worries, not my worth.”"},{"id":"resp","label":"Response modulation","detail":"Act on the emotion already under way: hide irritation, slow breathing."}],"edgeLabels":{"cog>resp":"emotion now formed"},"caption":"The first four act before the emotion is formed, the last one after. This is Gross's process model."}
 :::
 
-### Reappraisal versus suppression
-**Gross and John** (2003) built the **Emotion Regulation Questionnaire (ERQ)** to measure two strategies:
-- **Cognitive reappraisal**: changing how you think about a situation to change its emotional impact. Linked to more positive emotion, better relationships and wellbeing.
-- **Expressive suppression**: hiding the outward expression of an emotion. It reduces the visible expression but **not** the inner feeling; it **raises** sympathetic arousal, impairs memory for the event (2000) and can make conversation partners feel less close.
-
-:::widget compare
-{"title": "Reappraisal or suppression?", "a": {"label": "Cognitive reappraisal", "points": ["Acts early, before the emotion is in full flow", "Changes the meaning: 'the examiner is strict with everyone'", "Less negative feeling, less arousal", "Memory and conversation unaffected"], "summary": "Reappraisal changes the emotion itself, and goes with better wellbeing and relationships."}, "b": {"label": "Expressive suppression", "points": ["Acts late, once the emotion is under way", "Hides the face and voice", "Inner feeling unchanged, sympathetic arousal rises", "Worse memory for the event, stiffer conversation"], "summary": "Suppression changes what others see, not what you feel, and costs effort. Habitual use goes with poorer wellbeing."}}
-:::
+### Sort some everyday tricks
+For each one, ask at which moment the person steps in.
 
 :::widget sort
-{
-  "prompt": "Which family of Gross's model is each strategy?",
-  "buckets": ["Situation selection or modification", "Attentional deployment", "Cognitive change", "Response modulation"],
-  "items": [
-    { "text": "Taking the longer route to avoid a stretch where you once had an accident", "bucket": 0 },
-    { "text": "Counting tiles on the ceiling during an injection", "bucket": 1 },
-    { "text": "Telling yourself a rejection letter is one editor's view, not a verdict on your work", "bucket": 2 },
-    { "text": "Keeping a straight face while your boss scolds you", "bucket": 3 },
-    { "text": "Asking a friend to come to a hard hospital appointment with you", "bucket": 0 },
-    { "text": "Slow belly breathing once panic has already started", "bucket": 3 }
-  ]
-}
+{"prompt":"Which family of Gross's model is each strategy?","buckets":["Situation selection or modification","Attentional deployment","Cognitive change","Response modulation"],"items":[{"text":"Taking the longer route to avoid a stretch where you once had an accident","bucket":0},{"text":"Counting tiles on the ceiling during an injection","bucket":1},{"text":"Telling yourself a rejection letter is one editor's view, not a verdict on your work","bucket":2},{"text":"Keeping a straight face while your boss scolds you","bucket":3},{"text":"Asking a friend to come to a hard hospital appointment with you","bucket":0},{"text":"Slow belly breathing once panic has already started","bucket":3}]}
 :::
+
+### Change the meaning or hide the face?
+Two strategies have been studied most. **Gross and John** measure them with the **Emotion Regulation Questionnaire (ERQ)**.
+- [[Cognitive reappraisal = changing how we understand a situation so that it feels different]] changes the meaning.
+- [[Expressive suppression = hiding the outer signs of an emotion while still feeling it]] changes only the face.
+
+:::widget compare
+{"title":"Reappraisal or suppression?","a":{"label":"Cognitive reappraisal","points":["Acts early, before the emotion is in full flow","Changes the meaning: 'the examiner is strict with everyone'","Less negative feeling, less arousal","Memory and conversation unaffected"],"summary":"Reappraisal changes the emotion itself, and goes with better wellbeing and relationships."},"b":{"label":"Expressive suppression","points":["Acts late, once the emotion is under way","Hides the face and voice","Inner feeling unchanged, sympathetic arousal rises","Worse memory for the event, stiffer conversation"],"summary":"Suppression changes what others see, not what you feel, and costs effort. Habitual use goes with poorer wellbeing."}}
+:::
+
+Suppression hides the feeling, but it does not make the feeling smaller. The body works harder, the person remembers less of the event, and others feel less close. This is why "just control yourself" is poor advice.
+
+### When hiding is not a problem
+:::trap Suppression is not always harmful
+The social cost of suppression was smaller among people who had grown up with Asian values, where holding back in company is respected. In many Indian families, not showing anger to an elder is good manners, not a symptom.
+:::
+
+Reappraisal also has limits. If a woman is hit at home, she needs safety, not a kinder way of seeing it. If a rule at work is unfair, changing the rule may be better than changing the view.
+
+So the best question is not "Which strategy is healthy?" It is "Does it fit this situation, and can this person switch?" This is called [[regulatory flexibility = choosing a way of handling emotion that fits the situation, and changing it when needed]].
+
+### Practise a reappraisal
+Reappraisal is the working part of cognitive therapy. Do one slowly, with evidence on both sides. The aim is a **true** thought, not a sweet one.
 
 :::widget thoughtrecord
-{"situation": "My cousin's wedding photos are full of my old school friends, and I was not invited to the sangeet.", "thought": "Nobody wants me around. I will always be left out.", "emotion": "hurt", "traps": [{"label": "Overgeneralisation", "right": true, "why": "One missed invitation has become 'nobody' and 'always'."}, {"label": "Mind reading", "right": true, "why": "You are assuming what everyone feels about you without asking."}, {"label": "Catastrophising", "why": "Close, but the thought is about others' feelings and a pattern, not a coming disaster."}, {"label": "Should statements", "why": "No 'should' or 'must' rule is being applied here."}], "forEvidence": ["I was not invited to this one event."], "againstEvidence": ["The sangeet was only for the bride's side and close family.", "Two of those friends messaged me last week.", "I was invited to the reception."], "balanced": "Missing one event hurts, but it does not show that nobody wants me. I can ask my cousin, and meet my friends at the reception."}
+{"situation":"My cousin's wedding photos are full of my old school friends, and I was not invited to the sangeet.","thought":"Nobody wants me around. I will always be left out.","emotion":"hurt","traps":[{"label":"Overgeneralisation","right":true,"why":"One missed invitation has become 'nobody' and 'always'."},{"label":"Mind reading","right":true,"why":"You are assuming what everyone feels about you without asking."},{"label":"Catastrophising","why":"Close, but the thought is about others' feelings and a pattern, not a coming disaster."},{"label":"Should statements","why":"No 'should' or 'must' rule is being applied here."}],"forEvidence":["I was not invited to this one event."],"againstEvidence":["The sangeet was only for the bride's side and close family.","Two of those friends messaged me last week.","I was invited to the reception."],"balanced":"Missing one event hurts, but it does not show that nobody wants me. I can ask my cousin, and meet my friends at the reception."}
 :::
 
-:::trap Suppression is not always harmful
-Western studies link suppression with poorer wellbeing. But **Butler, Lee and Gross** (2007) found that the social costs of suppression were smaller for people with Asian bicultural values, where hiding strong emotion in company is expected and valued. In many Indian families, not showing anger to an elder is a sign of respect, not a symptom. Ask what the strategy means and costs in the person's world.
-:::
+Two other patterns do harm in many disorders. [[Rumination = going over the same painful thoughts again and again without solving anything]] keeps the feeling alive. **Experiential avoidance** means running from one's own feelings, and it makes life smaller. [[Acceptance and commitment therapy -> therapies/3.2]] works on the second.
 
-### Emotional intelligence (EI)
-**Peter Salovey and John Mayer** (1990) defined emotional intelligence as the ability to perceive, use, understand and manage emotions. Their **four-branch ability model**:
-1. **Perceiving** emotions in faces, voices and art.
-2. **Using** emotions to help thinking (a positive mood for brainstorming).
-3. **Understanding** emotions: how they blend and change ("irritation can grow into rage").
-4. **Managing** emotions in yourself and others.
+### Emotional intelligence
+**Peter Salovey and John Mayer** asked whether some people are better at understanding emotion, as others are better at numbers. Their **ability model** has four branches:
+1. **Perceiving** emotions in faces and voices.
+2. **Using** emotions to help thinking.
+3. **Understanding** how emotions mix and grow. Irritation can become rage.
+4. **Managing** emotions in oneself and others.
 
-It is measured with the **MSCEIT**, a performance test with right and wrong answers. The journalist **Daniel Goleman** (1995) popularised a **mixed model** (self-awareness, self-regulation, motivation, empathy and social skill), and **Reuven Bar-On** developed the self-report **EQ-i**.
+The **MSCEIT** tests these abilities with tasks that have better and worse answers. The journalist **Daniel Goleman** made the idea famous with a wider **mixed model**: self-awareness, self-regulation, motivation, empathy and social skill. **Reuven Bar-On** made a questionnaire, the **EQ-i**.
 
-:::clinician
-Mixed models and self-report EI scales overlap heavily with the Big Five (especially neuroticism and extraversion) and with self-efficacy, and their incremental validity beyond personality and cognitive ability is limited. Ability EI (MSCEIT) is more distinct but correlates moderately with verbal intelligence, and the "managing" branch carries most of its predictive power for job performance in emotionally demanding work. Claims such as "EQ matters twice as much as IQ" are not supported. Gross's **extended process model** (2015) adds valuation stages (identification, selection, implementation, monitoring), and **regulatory flexibility** (Bonanno and Burton in 2013) argues that adaptation depends on fitting strategy to context rather than on any single strategy. Clinically, reappraisal is the active ingredient of cognitive restructuring; acceptance-based strategies (in ACT and DBT) target the relationship to emotion rather than its content, and rumination and experiential avoidance are trans-diagnostic targets across depression, anxiety and eating disorders.
-:::
+### Is it really a new kind of intelligence?
+The answer depends on the model. Questionnaires for mixed models overlap strongly with personality, above all with how anxious and how outgoing a person is. They add little to a personality test.
 
-### Motivational and emotional conflict
-**Kurt Lewin** described three kinds of conflict, and **Neal Miller** studied them with rats in harness:
-| Conflict | What it looks like | Example |
+The ability test stands more on its own. It has a modest link with verbal intelligence, and it helps a little in predicting success in jobs with much emotional work, such as nursing. One difficulty remains. Who decides which answer is right? A "correct" way to handle anger in Boston may be wrong in Bhopal.
+
+The claim that EQ matters twice as much as IQ is **not supported**. [[Wider ideas of intelligence -> thinking-language/3.2]] compares these models with others.
+
+### Pulled two ways
+**Kurt Lewin** described how goals can clash. To *approach* is to want, and to *avoid* is to fear. Say aloud which one you had last week.
+
+| Conflict | What it is | Example |
 |---|---|---|
-| **Approach-approach** | Two attractive goals | Choosing between admission to two good colleges. Usually resolved easily. |
-| **Avoidance-avoidance** | Two unattractive options | Study for an exam you hate or face failing. People vacillate or try to escape the field. |
-| **Approach-avoidance** | One goal with good and bad sides | Accepting a well-paid job in another city, far from ageing parents |
-| **Double (multiple) approach-avoidance** | Two or more options, each mixed | Arranged match A is kind but lives abroad; match B is local but less compatible |
+| **Approach-approach** | Two good things | Two good colleges say yes |
+| **Avoidance-avoidance** | Two bad things | Study a hated subject, or fail |
+| **Approach-avoidance** | One thing, both good and bad | A good job far from ageing parents |
+| **Double approach-avoidance** | Two things, each good and bad | Match A is kind but lives abroad, match B is near but less suited |
 
-Miller found that the **avoidance gradient is steeper** than the approach gradient: as you get closer to a goal with mixed features, fear rises faster than desire. So people rush towards a mixed goal from far away, then hesitate or back off when it is near, as in cold feet before a wedding.
+The first is usually solved quickly. In the second, people go back and forth and try to **leave the field**, for example by falling ill on the day.
+
+### Why feet get cold
+**Neal Miller** measured how hard rats pulled towards a place where they had received both food and shock. Near the goal, both wishes grew stronger, but fear grew **faster**. We say that the [[avoidance gradient = how fast the urge to avoid grows as we come closer to a goal]] is **steeper** than the approach gradient.
+
+So from far away we run towards a mixed goal, and close to it we stop. This is the bride who is sure in March and frightened on the last evening. It is also the man who books a clinic visit and cancels that morning.
+
+To help, lower the fear near the goal. A friendly call the evening before, or a brother who comes along, does more than one more lecture on the benefits.
 
 :::widget decide
-{
-  "scene": "Ishaan, 24, has an offer to join a start-up in Bengaluru. Months before the joining date he is excited and tells everyone. Two days before, he panics and considers declining, though nothing about the job has changed.",
-  "ask": "What explains this best?",
-  "choices": [
-    { "label": "He has realised the job is bad", "verdict": "ok", "outcome": "Possible, but nothing new has happened.", "why": "Without new information, a change of heart near the goal is better explained by the gradients." },
-    { "label": "An approach-avoidance conflict: the avoidance gradient rises more steeply as the goal comes near", "verdict": "best", "outcome": "Naming the pattern helps him list the real pros and cons calmly and he decides to join.", "why": "Miller's steeper avoidance gradient predicts eager approach from afar and hesitation up close." },
-    { "label": "He has an avoidance-avoidance conflict", "verdict": "harm", "outcome": "Treating the job as a purely negative option feeds his urge to back out.", "why": "The job has attractive features; this is a single goal with mixed features." }
-  ]
-}
+{"scene":"Ishaan, 24, has an offer to join a start-up in Bengaluru. Months before the joining date he is excited and tells everyone. Two days before, he panics and considers declining, though nothing about the job has changed.","ask":"What explains this best?","choices":[{"label":"He has realised the job is bad","verdict":"ok","outcome":"Possible, but nothing new has happened.","why":"Without new information, a change of heart near the goal is better explained by the gradients."},{"label":"An approach-avoidance conflict: the avoidance gradient rises more steeply as the goal comes near","verdict":"best","outcome":"Naming the pattern helps him list the real pros and cons calmly and he decides to join.","why":"Miller's steeper avoidance gradient predicts eager approach from afar and hesitation up close."},{"label":"He has an avoidance-avoidance conflict","verdict":"harm","outcome":"Treating the job as a purely negative option feeds his urge to back out.","why":"The job has attractive features; this is a single goal with mixed features."}]}
 :::
 
 :::recall
@@ -270,108 +255,110 @@ Miller found that the **avoidance gradient is steeper** than the approach gradie
 Q: Reminding yourself before a viva that the examiners want to see how you think, not to trap you, is an example of:
 - Response modulation
 - *Cognitive change (reappraisal)
-- Situation selection
+- Situation selection by choice
 - Attentional deployment
-> Changing the meaning of the situation is reappraisal.
+> Response modulation would be slow breathing once the fear is there. Changing the meaning of the viva is cognitive change, or reappraisal. Situation selection would be choosing whether to go. Attentional deployment would be thinking about something else.
 
 Q: Which measure of emotional intelligence is a performance test with scored answers rather than a self-report?
 - *MSCEIT
 - EQ-i
 - ERQ
 - PANAS
-> The MSCEIT tests ability; the EQ-i is self-report.
+> The MSCEIT gives tasks with better and worse answers, so it tests ability. The EQ-i is a self-report questionnaire. The ERQ asks about reappraisal and suppression. The PANAS measures positive and negative affect.
 :::
 
 ## 3.3 Stress, the body and illness [core][advanced]
+You know the two alarms, the fast one and the slow one. Now we ask the hard question. How can a worry about money end in a heart attack, an infection or a depression?
 
-:::widget figure
-{"id": "autonomic", "quiz": true}
+### Two alarms, step by step
+1. **The SAM axis** (sympathetic, adrenal, medullary) works in seconds. Sympathetic nerves and the inner adrenal gland release **adrenaline and noradrenaline**. This is Cannon's fight or flight.
+2. **The HPA axis** (hypothalamic, pituitary, adrenal) works over minutes. The hypothalamus releases **CRH**, the pituitary releases **ACTH**, and the outer adrenal gland, the **adrenal cortex**, releases **cortisol**.
+
+Cortisol raises blood sugar and damps inflammation. A simple way to keep the adrenal gland straight: the **m**edulla is in the **m**iddle.
+
+:::widget link
+{"figure":"hpa-axis","title":"The HPA axis","note":"Test yourself: the names are hidden. Say CRH, ACTH and cortisol in order, and where each one is made.","with":{"quiz":true}}
 :::
 
-:::widget figure
-{"id": "hpa-axis", "quiz": true}
-:::
-
-### Two stress systems
-The stress response runs through two linked systems:
-1. **The SAM axis** (sympathetic-adrenal-medullary): within seconds, the sympathetic nerves and the adrenal medulla release **adrenaline and noradrenaline**. This is Cannon's fight or flight.
-2. **The HPA axis** (hypothalamic-pituitary-adrenal): over minutes, the **hypothalamus** releases **CRH**, the **pituitary** releases **ACTH**, and the **adrenal cortex** releases **cortisol**. Cortisol raises blood glucose, damps inflammation and, through **negative feedback** on the hypothalamus and pituitary, switches the response off.
-
-:::widget worked
-{
-  "title": "Follow the stress response through the body",
-  "steps": [
-    { "q": "Priya, a resident doctor in Delhi, is told at 2 am that a patient is crashing. What happens in the first seconds?", "a": "The amygdala signals the hypothalamus; sympathetic nerves and the adrenal medulla release adrenaline and noradrenaline. Her heart races, breathing quickens, glucose rises: the SAM axis." },
-    { "q": "What happens over the next few minutes?", "a": "The hypothalamus releases CRH, the pituitary releases ACTH, and the adrenal cortex releases cortisol: the HPA axis. Cortisol keeps energy available and dampens inflammation." },
-    { "q": "The crisis ends and she rests. What switches the system off?", "a": "Cortisol feeds back on the hypothalamus and pituitary (and the hippocampus), reducing CRH and ACTH. The parasympathetic system restores heart rate." },
-    { "q": "Now imagine months of night shifts, conflicts and little sleep. What changes?", "a": "The system stays switched on or stops switching off properly. Cortisol rhythms flatten, sleep and immunity suffer, blood pressure and blood sugar creep up. This wear and tear is allostatic load." }
-  ],
-  "yourTurn": [
-    { "q": "A farmer in Vidarbha faces three failed harvests and growing debt. Describe what chronic stress may do to his HPA axis and health, in four steps.", "a": "Repeated threat keeps CRH, ACTH and cortisol output high or poorly regulated; feedback weakens and the daily rhythm flattens; sleep, mood and immune function deteriorate and blood pressure rises; the cumulative cost (allostatic load) raises risk of heart disease, infection and depression. Social and economic support are as much part of the answer as personal coping." }
-  ]
-}
-:::
-
+### The brake
+An alarm that never stops is of no use. Cortisol itself goes back to the hypothalamus, the pituitary and the hippocampus and says "enough". This is [[negative feedback = a product that switches off its own production]].
 
 :::widget flow
-{
-  "title": "The HPA axis and its brake",
-  "layout": "cycle",
-  "nodes": [
-    { "id": "hy", "label": "Hypothalamus releases CRH", "detail": "Triggered by the amygdala's threat signal." },
-    { "id": "pit", "label": "Pituitary releases ACTH", "detail": "ACTH travels in the blood to the adrenal glands." },
-    { "id": "adr", "label": "Adrenal cortex releases cortisol", "detail": "Cortisol raises glucose, damps inflammation and keeps energy available." },
-    { "id": "fb", "label": "Negative feedback", "detail": "Cortisol acts on the hypothalamus, pituitary and hippocampus to switch the system off." }
-  ],
-  "caption": "Chronic stress weakens the brake: cortisol rhythms flatten and the system stays on, building allostatic load."
-}
+{"title":"The HPA axis and its brake","layout":"cycle","nodes":[{"id":"hy","label":"Hypothalamus releases CRH","detail":"Triggered by the amygdala's threat signal."},{"id":"pit","label":"Pituitary releases ACTH","detail":"ACTH travels in the blood to the adrenal glands."},{"id":"adr","label":"Adrenal cortex releases cortisol","detail":"Cortisol raises glucose, damps inflammation and keeps energy available."},{"id":"fb","label":"Negative feedback","detail":"Cortisol acts on the hypothalamus, pituitary and hippocampus to switch the system off."}],"caption":"Chronic stress weakens the brake: cortisol rhythms flatten and the system stays on, building allostatic load."}
 :::
 
-### Allostasis and allostatic load
-**Homeostasis** means keeping a set point. **Allostasis** (Sterling and Eyer in 1988) means **stability through change**: the body adjusts its set points to meet expected demands (blood pressure is higher when you stand up or face a challenge). **Bruce McEwen** called the cost of repeated or prolonged adaptation **allostatic load**. He described four patterns:
-1. **Repeated hits**: frequent stressors.
-2. **Lack of adaptation**: no getting used to a repeated stressor (still panicking at the hundredth presentation).
-3. **Prolonged response**: failure to switch off after the stressor ends.
-4. **Inadequate response**: too little response from one system, leading others to overreact (for example low cortisol allowing inflammation to rise).
+### One night and many nights
+Walk with Priya through one emergency, and then through months of them. Answer each question before you open it.
+
+:::widget worked
+{"title":"Follow the stress response through the body","steps":[{"q":"Priya, a resident doctor in Delhi, is told at 2 am that a patient is crashing. What happens in the first seconds?","a":"The amygdala signals the hypothalamus; sympathetic nerves and the adrenal medulla release adrenaline and noradrenaline. Her heart races, breathing quickens, glucose rises: the SAM axis."},{"q":"What happens over the next few minutes?","a":"The hypothalamus releases CRH, the pituitary releases ACTH, and the adrenal cortex releases cortisol: the HPA axis. Cortisol keeps energy available and dampens inflammation."},{"q":"The crisis ends and she rests. What switches the system off?","a":"Cortisol feeds back on the hypothalamus and pituitary (and the hippocampus), reducing CRH and ACTH. The parasympathetic system restores heart rate."},{"q":"Now imagine months of night shifts, conflicts and little sleep. What changes?","a":"The system stays switched on or stops switching off properly. Cortisol rhythms flatten, sleep and immunity suffer, blood pressure and blood sugar creep up. This wear and tear is allostatic load."}],"yourTurn":[{"q":"A farmer in Vidarbha faces three failed harvests and growing debt. Describe what chronic stress may do to his HPA axis and health, in four steps.","a":"Repeated threat keeps CRH, ACTH and cortisol output high or poorly regulated; feedback weakens and the daily rhythm flattens; sleep, mood and immune function deteriorate and blood pressure rises; the cumulative cost (allostatic load) raises risk of heart disease, infection and depression. Social and economic support are as much part of the answer as personal coping."}]}
+:::
+
+### Stable by changing
+A thermostat holds one value. The body does something cleverer. Before you stand up, your blood pressure is already rising. **Allostasis** means **stability through change**: the body moves its own settings to meet what it expects.
+
+This has a price. **Bruce McEwen** called it [[allostatic load = the wear and tear on the body from adapting to stress again and again]]. Think of a scooter that is always driven in first gear. It still runs, but the engine wears out.
+
+Researchers estimate the load by adding up blood pressure, waist, blood sugar, cholesterol, cortisol and signs of inflammation. A higher total predicts illness and earlier death.
+
+### Four ways to wear out
+McEwen described four patterns:
+1. **Repeated hits**: one stress after another.
+2. **Lack of adaptation**: the hundredth presentation still brings panic.
+3. **Prolonged response**: the event is over, but the body does not calm down.
+4. **Inadequate response**: one system answers too weakly, so another does too much. If there is too little cortisol, inflammation can run free.
 
 :::widget compare
-{"title": "Acute stress or chronic stress?", "a": {"label": "Acute: a short burst", "points": ["Heart rate and glucose rise, then settle", "Cortisol peaks and the brake switches it off", "Immune defences briefly boosted", "Memory for the event sharpened"], "summary": "A brief stress response is adaptive. It mobilises the body and then shuts down."}, "b": {"label": "Chronic: always on", "points": ["Blood pressure stays high", "Cortisol stays high or becomes blunted", "Immunity suppressed, inflammation rises", "Hippocampus shrinks, mood and memory suffer"], "summary": "Repeated or prolonged activation is allostatic load: the wear and tear of adapting, which raises the risk of heart disease, diabetes and depression."}}
+{"title":"Acute stress or chronic stress?","a":{"label":"Acute: a short burst","points":["Heart rate and glucose rise, then settle","Cortisol peaks and the brake switches it off","Immune defences briefly boosted","Memory for the event sharpened"],"summary":"A brief stress response is adaptive. It mobilises the body and then shuts down."},"b":{"label":"Chronic: always on","points":["Blood pressure stays high","Cortisol stays high or becomes blunted","Immunity suppressed, inflammation rises","Hippocampus shrinks, mood and memory suffer"],"summary":"Repeated or prolonged activation is allostatic load: the wear and tear of adapting, which raises the risk of heart disease, diabetes and depression."}}
 :::
 
 ### Tend and befriend
-**Shelley Taylor and colleagues** (2000) pointed out that fight or flight was studied mostly in male animals. Especially in females, a common response to threat is **tend and befriend**: protecting offspring and seeking social support, linked to **oxytocin** and endogenous opioids. Both patterns are found in both sexes.
+Fight or flight was studied mostly in male animals. **Shelley Taylor's** group pointed to another answer to danger: protect the young and turn to others. They called it [[tend and befriend = answering a threat by caring for one's children and seeking support from others]], and linked it with **oxytocin**.
 
-### Stress and illness
-- **Cardiovascular**: acute anger and stress can trigger heart attacks; chronic stress raises blood pressure. Hostility and job strain predict coronary disease.
-- **Immune**: brief, acute stress tends to **boost** some quick immune defences; **chronic** stress **suppresses** many immune functions (Segerstrom and Miller's 2004 meta-analysis of about 300 studies). Medical students show lower natural killer cell activity during exams (Kiecolt-Glaser and colleagues), and wounds heal more slowly in stressed caregivers.
-- **Gut and skin**: stress worsens irritable bowel syndrome and psoriasis. **Peptic ulcers**, once thought "stress ulcers", are mainly caused by the bacterium **Helicobacter pylori** (Barry Marshall and Robin Warren won the 2005 Nobel Prize for this discovery), with stress as a contributor.
-- **Mind**: stress is a major trigger of depression and anxiety, especially with genetic or early-life vulnerability (the diathesis-stress model).
+They thought that it is more common in females. Both answers are found in both sexes, though, and the difference is small. In India, men too meet trouble by calling the family together. The evidence for oxytocin comes mostly from animals. Studies in people, above all with nasal sprays, have often not been repeated.
 
-The details of psychoneuroimmunology and chronic illness are taught in the applied module's health psychology lessons.
+### What stress does to the body
+- **Heart**: sudden anger can set off a heart attack in someone at risk. Years of stress raise blood pressure.
+- **Defences**: a **short** stress strengthens some quick immune defences. **Long** stress weakens many of them. **Suzanne Segerstrom and Gregory Miller** found this in about 300 studies. Wounds heal more slowly in worn-out carers.
+- **Gut and skin**: irritable bowel and psoriasis get worse.
+- **Stomach ulcers**: these are not simply "stress ulcers". The main causes are a germ, **Helicobacter pylori**, and certain painkillers. Stress only adds to them.
 
-:::widget guess
-{
-  "prompt": "In the Western Collaborative Group Study, how many times higher was the rate of coronary heart disease in Type A men than in Type B men?",
-  "min": 1,
-  "max": 5,
-  "step": 0.5,
-  "unit": "times",
-  "answer": [1.5, 2.5],
-  "reveal": "About twice as high. Later studies were less consistent, and hostility turned out to be the stronger predictor.",
-  "clinician": "Rosenman and colleagues (1975) reported a relative risk around 2 over roughly eight and a half years of follow-up, independent of standard risk factors. MRFIT and later cohorts did not replicate global Type A effects; hostility, anger and depression have more consistent prospective associations with coronary events."
-}
-:::
+Never tell a patient "it is only stress" about pain in the chest or black stools. Those need a doctor the same day. [[Body, mind and illness -> applied/2.1]] has more on these links.
+
+### Why this person and not that one?
+Stress is a strong trigger of depression and anxiety. Yet two sisters can live through the same year, and only one falls ill. The [[diathesis-stress model = the idea that illness appears when stress meets an existing vulnerability]] explains this. **Diathesis** means vulnerability, from genes, early life or illness. The more of it a person has, the less stress it takes.
+
+Move through the picture and look for what a clinician can still change.
 
 :::widget figure
-{"id": "stress-vulnerability"}
+{"id":"stress-vulnerability"}
 :::
 
-### Burnout
-**Burnout** (Christina Maslach) is a response to chronic work stress with three parts: **exhaustion**, **cynicism or depersonalisation** (a cold, detached attitude to clients or work) and **reduced professional efficacy**. It is common among doctors, nurses, teachers and IT workers. **ICD-11** lists burnout as an **occupational phenomenon** (code QD85) in the chapter on factors influencing health status, **not** as a medical condition, and only for the work context.
+### Personality and the heart
+Think back to Type A. Make your estimate before you open the answer.
 
-:::clinician
-Chronic stress is associated with HPA dysregulation, but the direction differs across conditions: melancholic depression often shows hypercortisolaemia and dexamethasone non-suppression, whereas PTSD and some chronic fatigue and burnout samples show low or flattened cortisol with enhanced feedback sensitivity (Yehuda's work on PTSD). Glucocorticoid excess has been linked to reduced hippocampal volume in animal models (Sapolsky) and in Cushing's syndrome, with partial reversibility. Allostatic load is operationalised as composite indices of neuroendocrine, cardiovascular, metabolic and immune markers (Seeman and colleagues, MacArthur Studies of Successful Aging), which predict mortality and decline. The Segerstrom and Miller meta-analysis (2004) distinguished acute time-limited stressors (up-regulation of natural immunity), brief naturalistic stressors such as exams (shift from cellular to humoral responses), and chronic stressors (global suppression). Tend-and-befriend remains a hypothesis supported mainly by animal oxytocin work and self-report patterns; human oxytocin findings, especially intranasal studies, have replicated poorly.
+:::widget guess
+{"prompt":"In the Western Collaborative Group Study, how many times higher was the rate of coronary heart disease in Type A men than in Type B men?","min":1,"max":5,"step":0.5,"unit":"times","answer":[1.5,2.5],"reveal":"About twice as high. Later studies were less consistent, and hostility turned out to be the stronger predictor.","clinician":"The men were followed for about eight and a half years, and other known risks were taken into account. Later large studies did not find the effect for Type A as a whole. Hostility, anger and depression are linked with heart disease more steadily."}
 :::
+
+### When work burns a person out
+**Christina Maslach** described [[burnout = a reaction to long stress at work, with exhaustion, coldness towards the work and a sense of achieving little]]. It has three parts:
+- **Exhaustion**: nothing left to give.
+- **Cynicism or depersonalisation**: patients become "the bed in the corner".
+- **Reduced efficacy**: "Whatever I do makes no difference."
+
+**ICD-11** lists it (code QD85) as an **occupational phenomenon**. It is **not** a medical condition, and the word is only for work.
+
+:::safety Burnout or depression?
+Ask about days off. If joy is gone at home as well, or if sleep, appetite and hope are gone, assess for depression. Ask directly about thoughts of suicide. Health workers often hide them. [[Looking after the helper -> trauma/3.4]] is for you too.
+:::
+
+### Cortisol is not simply "high"
+It would be easy if stress always meant more cortisol. In severe depression with [[melancholic features = @melancholic-features]], cortisol is often high and the brake is weak. In PTSD it is often normal or **low**, and the brake is very sensitive. In long exhaustion, the daily rise and fall can become flat.
+
+In animals, too much cortisol for a long time shrinks the hippocampus. People whose bodies make too much cortisol, in **Cushing's syndrome**, show this too, and part of it comes back after treatment.
+
+So a cortisol test cannot tell you whether a person is "stressed". Listen to the person. [[Hormone tests in psychiatry -> brain/6.1]] shows where such tests do help.
 
 :::recall
 1. Which hormones does the SAM axis release, and which does the HPA axis end with? || SAM: adrenaline and noradrenaline. HPA: CRH, then ACTH, then cortisol.
@@ -388,111 +375,98 @@ Q: The correct order of the HPA axis is:
 - *CRH from the hypothalamus, ACTH from the pituitary, cortisol from the adrenal cortex
 - Cortisol from the pituitary, ACTH from the adrenal cortex
 - Adrenaline from the hypothalamus, cortisol from the thyroid
-> Hypothalamus to pituitary to adrenal cortex.
+> In the first option CRH and ACTH have changed places, and the medulla makes adrenaline, not cortisol. The second is right: hypothalamus, pituitary, adrenal cortex. The third is upside down, because cortisol comes from the adrenal cortex. The fourth names a gland, the thyroid, that is not part of this axis.
 
 Q: A nurse in a Mumbai ICU feels drained, has become cold and detached with patients, and feels she achieves nothing. This picture is:
 - Type A behaviour
 - The alarm stage of GAS
 - Learned helplessness
 - *Burnout
-> Exhaustion, depersonalisation and reduced efficacy define burnout.
+> Type A behaviour is hurry, competition and hostility. The alarm stage of GAS is short and full of energy. Learned helplessness is giving up after trouble that could not be controlled, without the coldness to patients. Burnout has all three: she is drained, detached and feels that she achieves nothing.
 :::
 
 ## 3.4 Stress management: what works [core][advanced]
-Stress management aims at three levels: the **stressor** (change it), the **appraisal** (see it differently) and the **response** (calm the body and mind). Good programmes combine all three.
+If stress is a meeting between a person and a demand, there are three places to help. We can change the **stressor**, the **appraisal** or the **response** of the body. A good plan uses all three. A weak plan teaches breathing and leaves the impossible workload as it was.
 
-### Relaxation methods
-- **Progressive muscle relaxation (PMR)**: **Edmund Jacobson** (1920s to 1930s) taught people to tense and then release muscle groups in sequence, learning to notice and let go of tension. Shorter modern versions are widely used.
-- **The relaxation response**: **Herbert Benson** (1975), a cardiologist at Harvard, described a state opposite to fight or flight, produced by a repeated word or breath focus, a passive attitude, a quiet setting and a comfortable posture. He drew on Transcendental Meditation research.
-- **Autogenic training**: **Johannes Schultz** (1932) used self-suggestions of heaviness and warmth in the limbs.
-- **Breathing**: slow, paced breathing (around six breaths a minute) raises heart-rate variability and calms arousal. **Pranayama** comes from yoga.
+### Letting go of the body
+- **Progressive muscle relaxation (PMR)**, from **Edmund Jacobson**: tense one group of muscles, then let go. You learn to notice tension and release it.
+- **The relaxation response**, from the heart doctor **Herbert Benson**: the opposite of fight or flight. It needs four things: a repeated word or focus, a passive attitude, a quiet place and a comfortable position.
+- **Autogenic training**, from **Johannes Schultz**: you tell yourself that your arms are heavy and warm.
+- **Slow breathing**: about six breaths a minute calms the heart. The [[pranayama = the breathing practices of yoga]] of yoga uses the breath too.
 
-### Biofeedback
-**Biofeedback** gives people real-time information about a body signal they normally cannot sense, so they can learn to control it:
-| Type | Signal | Common use |
+PMR has good evidence in [[generalised anxiety disorder -> anxiety/2.1]]. It needs practice on quiet days, or it will not be there on a hard one.
+
+### Seeing an inner signal
+Nobody can feel a slight tension in the forehead. If a screen shows it, people can learn to lower it. This is [[biofeedback = learning to control a body signal by seeing or hearing it live]].
+
+| Type | Signal | Used for |
 |---|---|---|
-| **EMG** | Muscle tension | Tension headache, bruxism |
-| **Thermal** | Skin temperature | Migraine, Raynaud's |
-| **Heart-rate variability** | Beat-to-beat variation | Anxiety, stress |
-| **Skin conductance** | Sweat gland activity | Anxiety |
-| **EEG (neurofeedback)** | Brain waves | ADHD, epilepsy (evidence mixed) |
+| **EMG** | Muscle tension | Tension headache, teeth grinding |
+| **Thermal** | Skin temperature | Migraine, Raynaud's disease |
+| **Heart-rate variability** | Small changes between beats | Anxiety, stress |
+| **Skin conductance** | Sweat | Anxiety |
+| **EEG (neurofeedback)** | Brain waves | ADHD, epilepsy |
 
-### Mindfulness-based programmes
-**Jon Kabat-Zinn** started **Mindfulness-Based Stress Reduction (MBSR)** in 1979 at the University of Massachusetts Medical Center for patients with chronic pain and illness. He defined mindfulness as "paying attention in a particular way: on purpose, in the present moment, and non-judgementally". MBSR draws on Buddhist meditation, presented in a secular form. **Mindfulness-Based Cognitive Therapy (MBCT)** (Segal, Williams and Teasdale) combines it with cognitive therapy to prevent depressive relapse.
+The best evidence is for headache and migraine. For neurofeedback in ADHD the evidence is weak. The benefit almost disappears when the people who rate the child do not know who had the real training.
+
+### Mindfulness
+**Jon Kabat-Zinn** began **Mindfulness-Based Stress Reduction (MBSR)** in a hospital, for people with long pain and illness. He took it from Buddhist meditation and taught it without religion. For him [[mindfulness = paying attention on purpose, in the present moment, without judging]] is paying attention on purpose, in the present moment, and non-judgementally.
 
 :::widget guess
-{
-  "prompt": "A standard MBSR course is a series of group classes plus one full-day retreat. How many group classes does it have?",
-  "min": 2,
-  "max": 20,
-  "unit": "classes",
-  "answer": [8, 8],
-  "reveal": "Eight. Each class lasts about two and a half hours, with daily home practice of roughly 45 minutes and a full-day silent retreat near the end.",
-  "clinician": "Standard MBSR: eight weekly 2.5-hour sessions, a day-long retreat in the sixth or seventh week, and around 45 minutes of daily home practice (body scan, sitting meditation, mindful yoga). MBCT keeps the eight-week structure and is recommended by NICE for people with recurrent depression who are currently well. Meta-analyses show moderate effects on stress, anxiety and depression compared with waitlist (2015), with smaller effects against active controls (2018)."
-}
+{"prompt":"A standard MBSR course is a series of group classes plus one full-day retreat. How many group classes does it have?","min":2,"max":20,"unit":"classes","answer":[8,8],"reveal":"Eight. Each class lasts about two and a half hours, with daily home practice of roughly 45 minutes and a full-day silent retreat near the end.","clinician":"The full-day retreat comes in the sixth or seventh week. Home practice includes a slow scan of the body, sitting meditation and gentle yoga. Benefits for stress, anxiety and low mood are moderate against waiting, and smaller against another active treatment."}
 :::
 
-### Stress inoculation training (SIT)
-**Donald Meichenbaum** (1985) built **stress inoculation training**, which works like a vaccine: small, manageable doses of stress build resistance. It has three phases:
-1. **Conceptualisation**: understand the stress and your reactions; see stress as a set of problems to solve.
-2. **Skills acquisition and rehearsal**: learn relaxation, problem solving, coping self-statements ("One step at a time; I can handle this").
-3. **Application and follow-through**: practise in imagery, role play and real life, with graded exposure and relapse prevention.
+**MBCT** joins mindfulness with cognitive therapy, and helps to prevent new episodes in people with repeated depression. A few people become more anxious or feel unreal while they meditate. Ask about this. With psychosis or fresh trauma, go slowly and with an experienced teacher. See [[mindfulness-based cognitive therapy -> therapies/3.3]].
 
-:::widget sort
-{
-  "prompt": "Which phase of stress inoculation training is each step?",
-  "buckets": ["Conceptualisation", "Skills acquisition", "Application"],
-  "items": [
-    { "text": "A police trainee in Hyderabad learns how his body reacts when he is shouted at", "bucket": 0 },
-    { "text": "He practises slow breathing and the self-statement “Stay calm, gather facts”", "bucket": 1 },
-    { "text": "He handles a staged angry crowd in a training exercise", "bucket": 2 },
-    { "text": "He learns to see his stress as a set of problems that can be broken down", "bucket": 0 },
-    { "text": "He rehearses assertive phrases for de-escalation", "bucket": 1 },
-    { "text": "He plans what to do if he slips back into old reactions", "bucket": 2, "why": "Relapse prevention and follow-through belong to the application phase." }
-  ]
-}
-:::
-
+### A vaccine against stress
+A vaccine gives a small, safe dose so that the body can learn. **Donald Meichenbaum's** [[stress inoculation training = a method that builds coping by meeting small, planned doses of stress]] (**SIT**) does the same with stress, in three phases.
 
 :::widget flow
-{
-  "title": "Stress inoculation training in three phases",
-  "layout": "chain",
-  "nodes": [
-    { "id": "c", "label": "Conceptualisation", "detail": "Understand your stress reactions and see stress as a set of problems that can be broken down." },
-    { "id": "s", "label": "Skills acquisition and rehearsal", "detail": "Learn relaxation, problem solving and coping self-statements such as “One step at a time.”" },
-    { "id": "a", "label": "Application and follow-through", "detail": "Practise in imagery, role play and real life with graded doses of stress; plan for slips." }
-  ],
-  "caption": "Like a vaccine: small, manageable doses build resistance to the full challenge."
-}
+{"title":"Stress inoculation training in three phases","layout":"chain","nodes":[{"id":"c","label":"Conceptualisation","detail":"Understand your stress reactions and see stress as a set of problems that can be broken down."},{"id":"s","label":"Skills acquisition and rehearsal","detail":"Learn relaxation, problem solving and coping self-statements such as “One step at a time.”"},{"id":"a","label":"Application and follow-through","detail":"Practise in imagery, role play and real life with graded doses of stress; plan for slips."}],"caption":"Small doses that a person can manage build strength for the full test."}
 :::
 
-### Changing the stressor and the appraisal
-- **Problem solving**: define the problem, generate options, weigh them, act, review (D'Zurilla and Goldfried).
-- **Cognitive restructuring**: catch and test catastrophic thoughts (from CBT).
-- **Time management and assertiveness**: prioritise, say no, ask for help.
-- **Social support**: Cohen and Wills (1985) described two effects: a **main effect** (support helps everyone) and a **buffering effect** (support protects most when stress is high). Perceived support matters more than support actually received.
-- **Expressive writing**: **James Pennebaker** found that writing about traumatic or stressful experiences for 15 to 20 minutes on a few consecutive days led to fewer doctor visits and better mood later.
-- **Exercise and sleep**: among the best-supported, cheapest stress buffers.
+A useful tool in the second phase is the **coping self-statement**. "One step at a time. I have done this before." It is short, true, and said in the person's own language.
 
-### Yoga, meditation and Indian practices
-Yoga combines posture (asana), breathing (pranayama), relaxation and meditation. Trials in India and abroad show benefits for stress, anxiety and mild to moderate depression, though many are small and hard to blind. At **NIMHANS**, Janakiramaiah, Gangadhar and colleagues studied **Sudarshan Kriya Yoga**, a rhythmic breathing practice, in melancholic depression and dysthymia, with encouraging results in small trials. Yoga is now part of several Indian mental health and school wellbeing programmes.
+### Which phase is it?
+Follow a police trainee in Hyderabad.
 
+:::widget sort
+{"prompt":"Which phase of stress inoculation training is each step?","buckets":["Conceptualisation","Skills acquisition","Application"],"items":[{"text":"A police trainee in Hyderabad learns how his body reacts when he is shouted at","bucket":0},{"text":"He practises slow breathing and the self-statement “Stay calm, gather facts”","bucket":1},{"text":"He handles a staged angry crowd in a training exercise","bucket":2},{"text":"He learns to see his stress as a set of problems that can be broken down","bucket":0},{"text":"He rehearses assertive phrases for de-escalation","bucket":1},{"text":"He plans what to do if he slips back into old reactions","bucket":2,"why":"Relapse prevention and follow-through belong to the application phase."}]}
+:::
+
+SIT helps with anxiety, anger and stress at work. It is also part of some therapies for trauma.
+
+### Changing the load itself
+- **Problem solving**: name the problem, collect options, choose, act, look back.
+- **Cognitive restructuring**: catch the frightening thought and test it.
+- **Time and assertiveness**: put first things first, say no, ask for help.
+- **Sleep and exercise**: cheap and well supported.
+- **Expressive writing**: **James Pennebaker** asked people to write about hard experiences for 15 to 20 minutes on three or four days. Later they saw the doctor less often. The effect is small, and it is not for someone in crisis.
+
+### How other people protect us
+**Social support** can work in two ways. The **main effect** means that it is good for everyone, always. The [[buffering effect = support protects most when stress is high]] means that it helps most when life is hard. Both are true.
+
+One detail is important. **Believing** that help would come protects more than the help actually given. So ask a patient: "If you were in trouble at two at night, whom could you call?" The answer tells you more than the number of relatives.
+
+### Yoga and Indian practices
+Yoga joins posture, breath, relaxation and meditation. Studies from India and other countries show less stress and anxiety, and some help in mild to moderate depression. At **NIMHANS**, Janakiramaiah, Gangadhar and colleagues studied **Sudarshan Kriya Yoga**, a rhythmic breathing practice, in depression, with encouraging results.
+
+Be fair about the limits. Many studies are small, and people know that they are doing yoga, so hope plays a part. Yoga can stand **beside** treatment for a serious depression. It does not replace it.
+
+### A company asks for help
 :::widget decide
-{
-  "scene": "A software company in Gurugram asks you to design a stress programme after several employees burn out during a product launch. The HR head wants a one-hour yoga session a month as the whole solution.",
-  "ask": "What do you recommend?",
-  "choices": [
-    { "label": "Agree: yoga alone will fix burnout", "verdict": "ok", "outcome": "Some employees enjoy it, but the burnout continues.", "why": "Individual relaxation helps, but burnout is driven largely by workload, control and fairness at work." },
-    { "label": "Combine individual skills (relaxation, SIT, sleep) with changes to the stressor itself: workload planning, realistic deadlines, recognition and manager training", "verdict": "best", "outcome": "Six months later, sick days and resignations fall.", "why": "Effective programmes act on the stressor, the appraisal and the response. Organisational causes need organisational fixes." },
-    { "label": "Screen staff and dismiss those who seem least resilient", "verdict": "harm", "outcome": "Fear rises and people hide distress.", "why": "Punishing the stressed blames individuals for systemic problems and raises stress for everyone." }
-  ]
-}
+{"scene":"A software company in Gurugram asks you to design a stress programme after several employees burn out during a product launch. The HR head wants a one-hour yoga session a month as the whole solution.","ask":"What do you recommend?","choices":[{"label":"Agree: yoga alone will fix burnout","verdict":"ok","outcome":"Some employees enjoy it, but the burnout continues.","why":"Individual relaxation helps, but burnout is driven largely by workload, control and fairness at work."},{"label":"Combine individual skills (relaxation, SIT, sleep) with changes to the stressor itself: workload planning, realistic deadlines, recognition and manager training","verdict":"best","outcome":"Six months later, sick days and resignations fall.","why":"Effective programmes act on the stressor, the appraisal and the response. Organisational causes need organisational fixes."},{"label":"Screen staff and dismiss those who seem least resilient","verdict":"harm","outcome":"Fear rises and people hide distress.","why":"Punishing the stressed blames individuals for systemic problems and raises stress for everyone."}]}
 :::
 
-:::clinician
-Evidence summary for exam answers. **PMR and applied relaxation** (Öst) have good evidence in generalised anxiety disorder, comparable to CBT in some trials. **Biofeedback** has the best evidence for tension-type headache and migraine (EMG and thermal), reasonable evidence for HRV biofeedback in anxiety, and contested evidence for EEG neurofeedback in ADHD once blinded raters are used (2016). **SIT** has support in anxiety, anger, performance and occupational stress, and is a component of prolonged and trauma-focused CBT protocols. **Mindfulness**: Goldberg and colleagues' meta-analysis (2018) found mindfulness-based interventions superior to no treatment and comparable to other evidence-based treatments for several conditions; adverse effects (anxiety, dissociation) occur in a minority and should be monitored. **Yoga**: Cramer and colleagues' meta-analyses show short-term benefits for depression and anxiety with high risk of bias in many trials. **Organisational interventions** (job redesign, participatory approaches) reduce burnout more durably than individual programmes alone (2017, in physicians). Assessment of stress commonly uses the **Perceived Stress Scale** (Cohen, Kamarck and Mermelstein in 1983; 10-item version widely used in India), the PSLES for life events and the Brief COPE for coping.
-:::
+Changing the work itself lowers burnout more, and for longer, than courses for single workers.
+
+### Measure before and after
+If you do not measure, you do not know whether you helped. Three tools cover most needs:
+- The **Perceived Stress Scale**: 10 questions on how uncontrollable and overloaded life has felt in the last month. It is widely used in India.
+- The **PSLES** for life events.
+- The **Brief COPE** for ways of coping.
+
+A score is a start. Ask what the number means to the person. If the score is high and the person looks hopeless, go back to safety first.
 
 :::recall
 1. Who developed progressive muscle relaxation, and how does it work? || Edmund Jacobson; tensing then releasing muscle groups to learn to notice and release tension.
@@ -508,71 +482,82 @@ Q: A patient with tension headaches learns to lower forehead muscle tension whil
 - Neurofeedback
 - *EMG biofeedback
 - Autogenic training
-> EMG biofeedback measures muscle activity.
+> Thermal biofeedback shows skin temperature. Neurofeedback shows brain waves. EMG biofeedback shows muscle tension, which is what she lowers here. Autogenic training uses self-suggestions of heaviness and warmth, with no display.
 
 Q: According to the buffering hypothesis, social support protects health:
 - Equally at all levels of stress
 - Only when it is received, not perceived
 - Only in women
 - *Most strongly when stress is high
-> Buffering means the protective effect is greatest under high stress.
+> "Equally at all levels" describes the main effect. "Only when received" is wrong, because perceived support matters more. "Only in women" is wrong, as it is found in both sexes. Buffering means that support protects most when stress is high.
 :::
 
 ## 3.5 Motivation and emotion in the clinic and across cultures [core][advanced]
-Everything in this module matters in clinical work. This section ties it together for PG answers and interviews.
+Now the whole topic meets the patient. Families say "lazy", "moody" and "it is all in the head". You have better words, and better words lead to better help.
 
-### Motivation problems in disorders
-- **Avolition and apathy**: reduced initiation of goal-directed behaviour, common in schizophrenia (negative symptoms), depression, frontal lobe damage and dementia. Apathy is motivational; it is not the same as sadness.
-- **Anhedonia**: loss of pleasure. Research separates **anticipatory** anhedonia (reduced wanting, linked with dopamine and effort-based decision-making) from **consummatory** anhedonia (reduced liking). Many people with depression and schizophrenia still enjoy things in the moment but do not expect to, so they do not try.
-- **Learned helplessness and explanatory style**: the bridge from motivation theory to Beck's and Seligman's models of depression.
-- **Ambivalence**: in addiction, people are often stuck in an approach-avoidance conflict. **Motivational interviewing** (Miller and Rollnick) works with this ambivalence, drawing out the person's own reasons for change, which is SDT's autonomy in practice. The **transtheoretical model** of stages of change is taught in the applied module.
+### "He does nothing all day"
+Four different troubles can hide behind that sentence:
+- [[Apathy = a loss of drive to start or continue things, without being sad]]: no drive, and no sadness either.
+- [[Avolition = a marked loss of the will to start and finish goal-directed activity]]: the word used above all in schizophrenia.
+- **Anhedonia**: the joy is gone.
+- **Depressed mood**: heavy, sad, hopeless.
 
+Apathy is common after damage to the frontal lobes, in dementia, in Parkinson's disease and after a stroke. Before you use any of these words, ask about sleep, thyroid, medicines, alcohol and other drugs. Each can make a person look "lazy".
+
+### Cannot look forward, or cannot enjoy?
+Remember wanting and liking. [[Anhedonia = @anhedonia]] has the same two sides:
+- **Anticipatory**: the person does not expect joy, so she does not start. This is reduced **wanting**.
+- **Consummatory**: the joy itself is missing, even in the moment. This is reduced **liking**.
+
+Many people with depression or schizophrenia still enjoy a film when someone takes them along. They only do not believe beforehand that they will. That is good news, because activity can come first and the wish can follow. [[Behavioural activation -> depression/4.4]] is built on this.
 
 :::widget sort
-{
-  "prompt": "Apathy, anhedonia or depressed mood?",
-  "buckets": ["Apathy", "Anticipatory anhedonia", "Depressed mood"],
-  "items": [
-    { "text": "“I don't start anything unless someone reminds me, but I'm not sad.”", "bucket": 0 },
-    { "text": "“I never expect a film to be fun, so I don't go. When dragged along, I enjoy it.”", "bucket": 1 },
-    { "text": "“I feel heavy and low from morning to night.”", "bucket": 2 },
-    { "text": "A man after a frontal stroke who sits all day but laughs at comedies", "bucket": 0 },
-    { "text": "A student who won't plan a trip because she is sure it will feel empty", "bucket": 1 },
-    { "text": "“Everything feels hopeless and grey.”", "bucket": 2 }
-  ]
-}
+{"prompt":"Apathy, anhedonia or depressed mood?","buckets":["Apathy","Anticipatory anhedonia","Depressed mood"],"items":[{"text":"“I don't start anything unless someone reminds me, but I'm not sad.”","bucket":0},{"text":"“I never expect a film to be fun, so I don't go. When dragged along, I enjoy it.”","bucket":1},{"text":"“I feel heavy and low from morning to night.”","bucket":2},{"text":"A man after a frontal stroke who sits all day but laughs at comedies","bucket":0},{"text":"A student who won't plan a trip because she is sure it will feel empty","bucket":1},{"text":"“Everything feels hopeless and grey.”","bucket":2}]}
 :::
 
-### Emotion problems in disorders
-- **Emotion dysregulation**: intense, fast, slow-to-settle emotions with poor regulation strategies, central to borderline personality disorder and targeted by DBT.
-- **Alexithymia**: difficulty identifying and describing feelings and telling them apart from bodily sensations (Sifneos). It is common in somatic symptom presentations and is measured by the Toronto Alexithymia Scale (TAS-20).
-- **Affect in the MSE**: described by range, reactivity, intensity, stability and congruence with mood and thought (see the MSE module).
-
+### Mr Tiwari sits all day
 :::widget decide
-{
-  "scene": "Mr Tiwari, 60, after a stroke affecting his frontal lobe, sits at home all day and says he “just doesn't feel like doing anything”. He denies sadness, eats well, sleeps well and laughs at TV comedies. His family say he is “depressed and lazy”.",
-  "ask": "What is the most accurate understanding?",
-  "choices": [
-    { "label": "He has major depression and needs an antidepressant immediately", "verdict": "ok", "outcome": "Depression should be screened for, but the core features don't fit well.", "why": "Post-stroke depression is common, but he denies sadness and enjoys things. Assess carefully before labelling." },
-    { "label": "This looks like apathy, a loss of motivation that can follow frontal damage; plan structured, cued activity and assess for depression too", "verdict": "best", "outcome": "A daily schedule with prompts from his grandson gets him walking and gardening.", "why": "Apathy is a motivational disorder distinct from depression; it responds to external structure and cues." },
-    { "label": "He is lazy and needs to be pushed harder with criticism", "verdict": "harm", "outcome": "He withdraws further and the family relationship sours.", "why": "Moral judgement misreads a brain-based motivational deficit." }
-  ]
-}
+{"scene":"Mr Tiwari, 60, after a stroke affecting his frontal lobe, sits at home all day and says he “just doesn't feel like doing anything”. He denies sadness, eats well, sleeps well and laughs at TV comedies. His family say he is “depressed and lazy”.","ask":"What is the most accurate understanding?","choices":[{"label":"He has major depression and needs an antidepressant immediately","verdict":"ok","outcome":"Depression should be screened for, but the core features don't fit well.","why":"Post-stroke depression is common, but he denies sadness and enjoys things. Assess carefully before labelling."},{"label":"This looks like apathy, a loss of motivation that can follow frontal damage; plan structured, cued activity and assess for depression too","verdict":"best","outcome":"A daily schedule with prompts from his grandson gets him walking and gardening.","why":"Apathy is a motivational disorder distinct from depression; it responds to external structure and cues."},{"label":"He is lazy and needs to be pushed harder with criticism","verdict":"harm","outcome":"He withdraws further and the family relationship sours.","why":"Moral judgement misreads a brain-based motivational deficit."}]}
 :::
 
-### Culture and emotion in Indian clinical work
-- **Idioms of distress**: people often express distress in bodily or local terms: "ghabrahat" (a mix of anxiety and palpitations), "dil baith raha hai" (sinking heart), "tension", "mann nahi lagta" (the mind doesn't settle). These carry emotion even when the word "sad" or "anxious" is never used.
-- **Somatisation and emotion talk**: many patients first present with aches, fatigue or burning sensations. This is not "denial"; in many settings bodily language is the accepted way to speak about distress.
-- **Collectivist motivation**: duty (kartavya), family honour and harmony can be powerful motives. Socially oriented achievement and interdependent self-construal (Markus and Kitayama) are better frames than calling such motives "external".
-- **Emotion display**: anger towards elders is often suppressed; grief may be expressed loudly at funerals and then held tightly. Normal and abnormal must be judged against the person's own cultural norms.
+Apathy gets better with structure: a fixed time, a small task, a person who prompts. Do not wait for him to feel like it. There are scales for apathy, and it is treated as its own target. Some antidepressants can make it worse.
+
+### Pulled two ways: alcohol and change
+A man who drinks wants health and his family's trust. He also fears shame, and he fears losing his only way to relax. This is an approach-avoidance conflict. It is not a lack of motivation. The word for it is [[ambivalence = wanting and not wanting the same thing at the same time]].
+
+If you push one side, he will speak for the other. **Motivational interviewing** draws out **his own** reasons. In the language of self-determination theory, it protects **autonomy**. You can practise it in [[motivational interviewing in addiction -> substance/3.3]].
+
+### Feelings too strong, feelings without names
+**Emotion dysregulation** means that feelings come fast, are very strong and settle slowly. It is at the centre of borderline personality disorder, and [[dialectical behaviour therapy -> therapies/3.1]] teaches skills for it.
+
+[[Alexithymia = difficulty in noticing, naming and describing one's own feelings]] is nearly the opposite. "I don't know what I feel. I have a headache." The feeling is there, but it has no name. The **Toronto Alexithymia Scale (TAS-20)** measures it. Help with a short list of feeling words, and join them to body signs. "When your chest gets tight, what has just happened?"
+
+How to describe the range and fit of a feeling is in [[mood and affect -> interview-mse/2.3]].
+
+### Distress in Indian words
+People tell you about distress in the words that their home has given them. Such expressions are [[idioms of distress = the usual ways in which people of a culture express suffering]].
+- **Ghabrahat**: unease with a racing heart.
+- **Dil baith raha hai**: "my heart is sinking".
+- **Mann nahi lagta**: "my mind does not settle on anything".
+- **Tension**: almost any worry.
+
+Many patients begin with aches, tiredness or burning. This is **not denial**. In many homes the body is the accepted language of pain. Take the body seriously, do the needed check, and then ask: "When the family fights, does the burning get worse?"
+
+### Whose goal, whose feeling?
+Duty (**kartavya**), family honour and harmony are strong motives. They are not lesser because others share them. In a culture that sees the self as joined to others, called an [[interdependent self = a sense of self that is defined through ties with others]], "for my parents" can be a deeply personal reason.
 
 :::example Two students, one exam
-Ananya in Kota and Lucas in Lyon both fail an entrance mock. Ananya says, "I've let my parents down; they spent so much on coaching." Lucas says, "I'm disappointed in myself; I wanted that school." Both are distressed. Ananya's motive is more socially oriented and her emotion is closer to guilt and shame before family; Lucas's is more individual and closer to disappointment. Good counselling works with the person's own motive, not against it: for Ananya, a conversation with her parents may matter as much as a new study plan.
+Ananya in Kota and Lucas in Lyon both fail a mock test. She says, "I have let my parents down." He says, "I am disappointed in myself." Her feeling is near to guilt and shame, his to disappointment. For her, a talk with her parents may matter as much as a new timetable.
 :::
 
-:::clinician
-Indian research on emotion and wellbeing includes work on **anasakti** (non-attachment, from the Gita, measured by Pande and Naidu in 1992), which predicted lower stress-related strain in some samples, and on **lajja** and **shame-based** self-regulation (Menon and Shweder). Cultural concepts of distress listed in DSM-5-TR include **dhat syndrome** and **kufungisisa** (Zimbabwe: "thinking too much"), and the Cultural Formulation Interview is designed to elicit such idioms. Apathy has its own scales (Marin's Apathy Evaluation Scale) and is a separate target from depression in Parkinson's disease, stroke and dementia; dopaminergic agents have some evidence for apathy, SSRIs may worsen it. Effort-based decision tasks (EEfRT, Treadway) quantify motivational anhedonia and are used in RDoC's positive valence systems domain. For entrance interviews, practise one integrated answer: how the Yerkes-Dodson law, appraisal theory and SDT each inform how you would help an anxious, demotivated student.
-:::
+If a student says that nothing matters any more, first ask about safety. [[How to ask -> suicide/2.1]] comes before any theory of motivation.
+
+### What Indian thought adds
+In the Bhagavad Gita, **anasakti** means doing one's duty without clinging to the result. Indian researchers built a scale for it. In some groups, people high in anasakti felt less strain from stress. It does not mean "do not care". It is close to focusing on what one can control.
+
+Calm contentment, **santosha**, is valued in many Indian traditions more than loud excitement. So a quiet patient who says "I am at peace" may be well.
+
+Judge a feeling by the person's **own** world. Loud crying at a funeral, or silence before an elder, may be just what that world expects. [[The Bhagavad Gita -> foundations/2.3]] has the background, and [[culture and the frontier -> more-disorders/3.5]] the disorders linked with culture.
 
 :::recall
 1. How does apathy differ from depression? || Apathy is reduced motivation and initiation without necessarily low mood; depression centres on low mood or loss of pleasure.
@@ -584,106 +569,82 @@ Indian research on emotion and wellbeing includes work on **anasakti** (non-atta
 :::mcq
 Q: Motivational interviewing's emphasis on drawing out the client's own reasons for change fits most closely with:
 - *Self-determination theory's emphasis on autonomy
-- Drive-reduction theory
-- Opponent-process theory
-- The James-Lange theory
-> MI supports autonomous motivation.
+- Drive-reduction theory's emphasis on bodily need
+- Opponent-process theory's emphasis on after-feelings
+- The James-Lange theory's emphasis on the body
+> Self-determination theory fits, because both let the reasons for change come from the person. Drive-reduction theory is about bodily needs such as thirst. Opponent-process theory is about after-feelings that grow. The James-Lange theory is about how a feeling arises from the body.
 
 Q: A patient says, "I don't know what I feel, I just have a headache and pressure in my chest." He struggles to name any emotion across several sessions. This best fits:
 - Anhedonia
 - Apathy
 - *Alexithymia
 - Emotional lability
-> Difficulty identifying and describing feelings is alexithymia.
+> Anhedonia would be a loss of joy. Apathy would be a loss of drive. Alexithymia fits: he feels the body, but cannot name the emotion. Emotional lability would be feelings that change quickly and strongly.
 :::
 
 # Part IV · Exam zone
 
 ## 4.1 Long answers with model outlines [core]
-Use the scoring frame for every long answer: **definition → theory or model → evidence or study → Indian example → critique → conclusion**.
+Every long answer can stand on the same six steps: **define it, give the theory, give the evidence, use an Indian example, criticise, conclude**. Spend one minute on a plan before you write.
+
+Try each question on paper first. Then open the outline and mark what you left out.
 
 ### Q1. Critically evaluate the major theories of emotion. (15 marks)
 :::widget reveal
-{
-  "prompt": "Plan your answer in one minute, then reveal the model outline.",
-  "answer": "1. Define emotion with its five components (appraisal, body, expression, feeling, action tendency); separate emotion, mood and affect. 2. James-Lange: body first, feeling as perception of bodily change; Cannon's five criticisms. 3. Cannon-Bard: thalamus triggers both together; critique (thalamus is a relay). 4. Schachter-Singer two-factor: arousal plus label; the adrenaline-stooge experiment; misattribution (Dutton and Aron); weak replication (Marshall and Zimbardo). 5. Lazarus's appraisal and core relational themes versus Zajonc's affective primacy; the definitional nature of the debate. 6. Facial feedback: Strack's pen study, the failed replication and the small meta-analytic effect. 7. Modern synthesis: LeDoux's two routes, Damasio's somatic marker, Barrett's constructed emotion. 8. Indian contribution: rasa theory (bhava, rasa, vibhava, anubhava), lajja. 9. Conclusion: each theory captured a piece; modern views integrate bodily, cognitive and cultural components."
-}
+{"prompt":"Plan your answer in one minute, then reveal the model outline.","answer":"1. **Define** emotion with its five parts: appraisal, body, expression, feeling, action tendency. Keep emotion, mood and affect apart. 2. **James-Lange**: the body comes first. Give Cannon's five objections. 3. **Cannon-Bard**: the thalamus starts feeling and body together. Critique: it is only a relay. 4. **Schachter-Singer**: arousal plus a label. Describe the adrenaline study and the two bridges, and say that later attempts were weak. 5. **Lazarus** against **Zajonc**: does meaning come first, or can feeling come first? Much of the quarrel is about the word appraisal. 6. **Facial feedback**: a small effect that depends on the method. 7. **Today**: LeDoux's two roads, Damasio's somatic marker, Barrett's constructed emotion. 8. **India**: rasa theory and lajja. 9. **Conclude**: each theory saw one part. Modern views join body, thought and culture."}
 :::
 
 ### Q2. Discuss theories of motivation, with special reference to need theories. (15 marks)
 :::widget reveal
-{
-  "prompt": "Plan, then reveal.",
-  "answer": "1. Define motivation (activation, direction, intensity); push versus pull. 2. Biological: instinct (McDougall; circularity), drive reduction (Hull; primary and secondary drives; homeostasis), arousal (Yerkes-Dodson, task difficulty), opponent process. 3. Need theories: Murray's needs and press; Maslow's hierarchy with D and B needs and the evidence (Wahba and Bridwell; Tay and Diener); Alderfer's ERG and frustration-regression; McClelland's nAch, nAff, nPow, TAT measurement, Kakinada training, leadership motive pattern. 4. Cognitive: SDT (three needs, continuum, overjustification), expectancy-value (Atkinson, Vroom), attribution (Weiner), goal-setting, self-efficacy. 5. Indian critique: socially oriented achievement (Agarwal and Misra), interdependent self. 6. Conclusion: need theories describe content; cognitive theories describe process; both are needed."
-}
+{"prompt":"Plan, then reveal.","answer":"1. **Define** motivation: activation, direction, intensity and persistence. Push and pull. 2. **Biological theories**: instinct (circular), drive reduction (Hull, primary and secondary drives, homeostasis), arousal (Yerkes-Dodson), opponent process. 3. **Need theories**, in most detail: Murray's needs and press. Maslow's five levels, D-needs and B-needs, and the weak evidence for a strict order. Alderfer's ERG with frustration-regression. McClelland's three needs, the TAT, Kakinada and the leadership motive pattern. 4. **Cognitive theories**, briefly: self-determination, expectancy-value, attribution, goals, self-efficacy. 5. **Indian critique**: socially oriented achievement. 6. **Conclude**: need theories say *what* moves us, and cognitive theories say *how* we come to act. We need both."}
 :::
 
 ### Q3. Explain the transactional model of stress and evaluate the role of personality in stress and health. (15 marks)
 :::widget reveal
-{
-  "prompt": "Plan, then reveal.",
-  "answer": "1. Three meanings of stress (stimulus, response, transaction). 2. Response-based: Cannon, Selye's GAS with the triad and its critique (Mason). 3. Stimulus-based: SRRS, PSLES, hassles; critiques. 4. Lazarus and Folkman: primary appraisal (harm, threat, challenge), secondary appraisal, reappraisal; coping: problem- and emotion-focused, approach-avoidance, meaning-focused, religious; goodness of fit. 5. Personality: Type A (WCGS, hostility as the toxic part, MRFIT), Types C and D with evidence status, hardiness (Kobasa), sense of coherence (Antonovsky), optimism, locus of control. 6. Mechanisms: HPA, SAM, allostatic load, health behaviour. 7. Indian example: farmer distress or exam stress with family support and religious coping. 8. Conclusion: stress is a transaction; personality acts through appraisal, coping, physiology and behaviour."
-}
+{"prompt":"Plan, then reveal.","answer":"1. **Three meanings of stress**: a cause, a response, a transaction. 2. **Response**: Cannon, then Selye's three stages and the three kinds of damage. Critique: he left out meaning. 3. **Cause**: life events (SRRS, PSLES) and daily hassles, with their limits. 4. **Transaction**: primary appraisal (harm, threat, challenge), secondary appraisal, reappraisal. Coping: problem-focused, emotion-focused, meaning-focused, religious. Goodness of fit. 5. **Personality**: Type A, where hostility is the harmful part. Types C and D, with how strong the evidence is. Protection: hardiness, sense of coherence, hope, locus of control. 6. **How it reaches the body**: SAM, HPA, allostatic load, habits. 7. **Indian example**: a farmer in debt, with family and faith as resources. 8. **Conclude**: personality works through appraisal, coping, the body and behaviour."}
 :::
 
 ### Q4. Describe the neural basis of emotion. (10 marks)
 :::widget reveal
-{
-  "prompt": "Plan, then reveal.",
-  "answer": "Papez circuit and MacLean's limbic system (with status); hypothalamus and sham rage; Klüver-Bucy; amygdala, LeDoux's low and high roads, patient S.M.; insula and interoception; ACC; vmPFC, Phineas Gage, Damasio's somatic marker and the Iowa Gambling Task; frontal asymmetry (Davidson); neurochemistry; measurement (GSR, EMG, fMRI); modern network view (Lindquist) and LeDoux's survival circuits versus feelings."
-}
+{"prompt":"Plan, then reveal.","answer":"1. **Old maps**: the Papez circuit and MacLean's limbic system, and what is thought of them today. 2. **Hypothalamus**: sham rage. 3. **Amygdala**: Klüver-Bucy syndrome, LeDoux's low and high roads, patient S.M. 4. **Insula** for the inner body and disgust. **ACC** for conflict and the distress of pain. 5. **vmPFC**: Phineas Gage, Damasio's somatic marker, the Iowa Gambling Task. 6. **Two sides**: Davidson on approach and withdrawal. 7. **Messengers and measures**: skin conductance, facial muscles, scans. 8. **Conclude**: networks, not centres. LeDoux separates the survival circuit from the conscious feeling."}
 :::
 
 ## 4.2 Short notes and viva [core]
-Short note frame: **definition, three or four key points, one example, one line of significance.**
+A short note has four pieces: **a definition, three or four main points, one example, and one line on why it matters**. Say yours aloud before you open the model.
 
+### The Yerkes-Dodson law
 :::widget reveal
-{
-  "prompt": "Short note: Yerkes-Dodson law",
-  "answer": "Inverted-U relation between arousal and performance (1908, mice). Optimal arousal is higher for simple tasks and lower for complex ones. Example: a practised sprinter benefits from high arousal; a student facing new problem types needs calm. Significance: basis of performance anxiety work; refined in sport by IZOF and catastrophe models."
-}
+{"prompt":"Short note: Yerkes-Dodson law","answer":"**Definition**: performance follows arousal in the shape of an upside-down U. **Points**: too little arousal makes us careless, too much makes us freeze. The best level is higher for simple tasks and lower for complex ones. The first data came from mice. **Example**: a trained sprinter gains from high arousal. A student who meets a new kind of problem needs calm. **Why it matters**: it is the basis of work on exam and performance anxiety."}
 :::
 
+### Flow
 :::widget reveal
-{
-  "prompt": "Short note: Flow",
-  "answer": "Csikszentmihalyi's state of complete absorption in an intrinsically rewarding activity. Occurs when high challenge meets high skill. Features: clear goals, immediate feedback, concentration, sense of control, loss of self-consciousness, time distortion, autotelic experience. Studied by experience sampling. Example: a musician improvising. Significance: central to positive psychology, education and sport."
-}
+{"prompt":"Short note: Flow","answer":"**Definition**: Csikszentmihalyi's name for being fully absorbed in an activity that is its own reward. **Points**: it needs high challenge matched by high skill. The goal is clear, feedback comes at once, the self is forgotten and time feels different. It was studied by asking people at random moments. **Example**: a musician improvising. **Why it matters**: it is used in education, sport and positive psychology."}
 :::
 
+### The overjustification effect
 :::widget reveal
-{
-  "prompt": "Short note: Overjustification effect",
-  "answer": "An expected external reward for an intrinsically enjoyable task reduces later intrinsic interest. Deci (1971) puzzles; Lepper, Greene and Nisbett (1973) nursery drawing with expected certificates. Explained by cognitive evaluation theory: the reward is seen as controlling. Meta-analysis (1999): tangible expected rewards undermine, verbal praise does not. Significance: design of school and workplace incentives."
-}
+{"prompt":"Short note: Overjustification effect","answer":"**Definition**: an expected reward for an enjoyable activity lowers later interest in it. **Points**: students paid for puzzles played less with them afterwards. Children promised a certificate drew less. The reward feels like control, says cognitive evaluation theory. Expected prizes harm interest, and honest praise does not. **Example**: paying a child for every book. **Why it matters**: it guides rewards in schools and at work."}
 :::
 
+### The General Adaptation Syndrome
 :::widget reveal
-{
-  "prompt": "Short note: General Adaptation Syndrome",
-  "answer": "Selye's non-specific bodily response to any demand. Triad in rats: adrenal enlargement, thymus and lymph shrinkage, gastric ulcers. Stages: alarm (shock, counter-shock), resistance (adaptation with lowered cross-resistance), exhaustion (diseases of adaptation). Eustress versus distress. Critique: ignores appraisal (Mason). Significance: founded stress research and the link to illness."
-}
+{"prompt":"Short note: General Adaptation Syndrome","answer":"**Definition**: Selye's name for the body's one general answer to any demand. **Points**: rats under different kinds of stress showed larger adrenals, a smaller thymus and lymph glands, and stomach ulcers. The stages are alarm, resistance and exhaustion. During resistance a new stressor hits harder. **Example**: a student who nurses a parent for months and falls ill at exam time. **Critique**: it leaves out what the stressor means. **Why it matters**: it began the study of stress and illness."}
 :::
 
+### Rasa theory
 :::widget reveal
-{
-  "prompt": "Short note: Rasa theory",
-  "answer": "From Bharata's Natyashastra. Bhava is the emotional state; eight sthayi bhavas are lasting emotions; rasa is the aesthetic savouring of emotion produced by vibhava (causes), anubhava (expressions) and vyabhichari bhava (transient states). Eight rasas plus shanta (Abhinavagupta) make navarasa. Significance: an early, systematic Indian theory separating feeling, expression and context; used in modern research on emotion recognition in dance and music."
-}
+{"prompt":"Short note: Rasa theory","answer":"**Definition**: the theory of emotion in performance from Bharata's Natyashastra. **Points**: bhava is the emotion, rasa is its taste for the audience. Rasa arises from vibhava (causes), anubhava (expressions) and vyabhichari bhava (passing states) over a lasting sthayi bhava. Eight rasas, and shanta as the ninth from Abhinavagupta. **Example**: karuna in a scene of loss. **Why it matters**: an early and orderly theory that keeps feeling, expression and situation apart."}
 :::
 
+### Type D personality
 :::widget reveal
-{
-  "prompt": "Short note: Type D personality",
-  "answer": "Denollet (1996): negative affectivity plus social inhibition. Measured by the DS14. Linked with poorer prognosis after heart disease in early studies; later larger studies weakened the link once depression and disease severity were controlled. Compare Type A (hostility) and Type C (suppression, weak cancer link). Significance: shows that hiding distress and chronic negative emotion may carry health costs."
-}
+{"prompt":"Short note: Type D personality","answer":"**Definition**: Denollet's distressed type, with negative affectivity plus social inhibition. **Points**: the person is gloomy and worried, and tells nobody. The DS14 measures it. Early studies linked it with worse results in heart patients. In larger studies the link grew weaker once depression and severity were counted. **Example**: a man who worries all night after a heart attack and says that he is fine. **Why it matters**: it reminds us to ask quiet patients twice."}
 :::
 
+### Gross's model of emotion regulation
 :::widget reveal
-{
-  "prompt": "Short note: Gross's process model of emotion regulation",
-  "answer": "Five families ordered by timing: situation selection, situation modification, attentional deployment, cognitive change, response modulation. First four antecedent-focused, last response-focused. Reappraisal is linked with better outcomes than suppression in Western samples (measured with the ERQ), though culture moderates the cost of suppression. Significance: framework for CBT, DBT and ACT targets."
-}
+{"prompt":"Short note: Gross's process model of emotion regulation","answer":"**Definition**: Gross's model of five points at which we can steer an emotion. **Points**: situation selection, situation modification, attentional deployment, cognitive change, response modulation. The first four act before the emotion has formed, the last one after. Reappraisal usually works better than suppression, though the cost of suppression depends on culture. **Example**: sitting beside the kind cousin at a tense dinner. **Why it matters**: it shows where CBT, DBT and ACT step in."}
 :::
 
 :::viva
@@ -708,7 +669,7 @@ What did the 23-lab replication find for ego depletion? :: An effect close to ze
 
 :::qa How does drive-reduction theory differ from incentive theory, and why do most psychologists use both? [starting]
 ### Short answer
-Drive theory explains behaviour as a **push from inside** (reducing an unpleasant biological tension); incentive theory explains it as a **pull from outside** (the attraction of an expected reward). Real behaviour usually involves both, so neither alone is enough.
+Drive theory sees a **push from inside**: the body lacks something, and we act to end the tension. Incentive theory sees a **pull from outside**: a reward attracts us. Real behaviour mostly has both, so neither is enough alone.
 
 ### Side by side
 | Feature | Drive reduction (Hull) | Incentive theory |
@@ -728,12 +689,12 @@ A student skips dinner to revise (the scholarship is a strong incentive), but by
 
 :::qa Explain the Yerkes-Dodson law with an example from exam preparation. [starting]
 ### Short answer
-Performance rises with arousal up to a point and then falls (an **inverted U**), and the best level of arousal is **lower for complex tasks** than for simple ones.
+As arousal rises, performance first improves and then falls, like an **upside-down U**. For **complex tasks** the best level of arousal is **lower** than for simple ones.
 
 ### Key points
 1. **Low arousal**: drowsy, careless, slow. Mistakes from lack of attention.
 2. **Moderate arousal**: alert and focused. Best performance.
-3. **High arousal**: anxiety floods working memory; attention narrows; you freeze or rush.
+3. **High arousal**: worry fills the small mental space you think with, called working memory. Attention narrows, and you freeze or rush.
 4. **Task difficulty shifts the peak**: simple, practised tasks tolerate more arousal; new, complex tasks need a calmer state.
 
 ### Exam example
@@ -742,13 +703,13 @@ Performance rises with arousal up to a point and then falls (an **inverted U**),
 - Practical lesson: practise hard question types until they become "simple", and use slow breathing before complex sections.
 
 :::trap
-The law is a description of a pattern, not a precise formula, and it says nothing about *why* arousal helps or hurts. Later models (cognitive versus somatic anxiety, catastrophe theory) explain more.
+The law describes a pattern. It is not an exact formula, and it does not say *why* arousal helps or hurts. Later models separate worried thoughts from a tense body.
 :::
 :::
 
 :::qa What are the strengths and weaknesses of Maslow's hierarchy? [starting]
 ### Short answer
-Maslow gave psychology a hopeful, whole-person model of motivation that is easy to apply, but research does not support a strict order of needs, and the model reflects individualist values.
+Maslow gave a hopeful picture of the whole person, and it is easy to use. But research does not support a strict order of needs, and the top of the pyramid fits societies that put the individual first.
 
 ### Strengths
 - Puts **growth and meaning** into motivation, not only deficits.
@@ -759,18 +720,18 @@ Maslow gave psychology a hopeful, whole-person model of motivation that is easy 
 | Criticism | What it means |
 |---|---|
 | Weak evidence for strict order | People often pursue higher needs while lower ones are unmet (artists in poverty, freedom fighters in prison) |
-| Vague concepts | Self-actualisation is hard to define and measure |
+| Unclear ideas | Self-actualisation is hard to define and measure |
 | Biased sample | Built from a few admired, mostly Western men |
 | Cultural bias | Puts individual self-actualisation at the top; many Indian families value duty, belonging and harmony above it |
 
 ### A stronger exam answer adds
 - Alderfer's **ERG** model (three needs that can operate together, and frustration-regression).
-- Large cross-national survey findings: needs are broadly universal, but their order is flexible.
+- A survey across 123 countries: the needs are nearly universal, but their order can change.
 :::
 
 :::qa Compare the James-Lange and Cannon-Bard theories of emotion. [starting]
 ### Short answer
-James-Lange says the **bodily change comes first** and the feeling is our perception of it; Cannon-Bard says the brain triggers **feeling and bodily change at the same time**, so the body is not the cause of the feeling.
+James-Lange says that the **body changes first**, and the feeling is our noticing of that change. Cannon-Bard says that the brain starts **feeling and body change at the same time**. So for Cannon the body does not cause the feeling.
 
 ### Comparison
 | Point | James-Lange | Cannon-Bard |
@@ -778,7 +739,7 @@ James-Lange says the **bodily change comes first** and the feeling is our percep
 | Sequence | Event, body, feeling | Event, thalamus, feeling and body together |
 | Role of the body | Cause of the feeling | Parallel effect |
 | Prediction | Each emotion has its own bodily pattern | Different emotions share similar arousal |
-| Supporting evidence | Bodily feedback can intensify feeling; interoception research | Emotion persists when bodily feedback is cut; arousal is similar across emotions |
+| Supporting evidence | Signals from the body can strengthen a feeling | Emotion remains when signals from the body are cut, and arousal is similar across emotions |
 
 ### Cannon's five criticisms, in brief
 1. Emotion survives when the viscera are cut off from the brain.
@@ -793,11 +754,11 @@ Both were partly right: bodily signals do shape feelings, and the brain can prod
 
 :::qa What is the difference between Selye's view of stress and the life-events view? [starting]
 ### Short answer
-Selye treated stress as the body's **response** to any demand; the life-events view treats stress as the **stimulus**, the amount of change a person must adjust to.
+Selye saw stress as the body's **response** to any demand. The life-events view sees stress as the **cause outside**, the amount of change a person must adjust to.
 
 ### Selye (response-based)
-- Non-specific bodily response: the General Adaptation Syndrome (alarm, resistance, exhaustion).
-- Evidence: the same triad of damage in rats exposed to very different agents.
+- The body has one general answer to every demand, the General Adaptation Syndrome: alarm, resistance, exhaustion.
+- Evidence: rats given very different troubles showed the same three kinds of damage.
 
 ### Life events (stimulus-based)
 - The Social Readjustment Rating Scale gives each event a number of life change units; a high total predicts illness.
@@ -810,12 +771,12 @@ Selye treated stress as the body's **response** to any demand; the life-events v
 | Coping resources | The same event hits harder with no support |
 | Chronic daily strain | Hassles predict symptoms better than big events |
 
-These gaps led to the transactional model you meet at the Beginner level.
+The transactional model of Lazarus and Folkman was built to fill these gaps.
 :::
 
 :::qa How do psychologists infer and measure motivation if it cannot be seen? [starting]
 ### Short answer
-Motivation is a **hypothetical construct**: we infer it from patterns of behaviour and report, the way fever is inferred from a thermometer reading.
+Nobody can see motivation. We **infer** it from what people do and say, as a doctor infers fever from a thermometer. An idea of this kind is called a **hypothetical construct**.
 
 ### What we look at
 | Indicator | What it tells us | Example |
@@ -829,7 +790,7 @@ Motivation is a **hypothetical construct**: we infer it from patterns of behavio
 
 ### Why several measures are needed
 - People do not always know their motives (implicit motives).
-- Behaviour can have many causes, so converging measures are more convincing.
+- One behaviour can have many causes, so we trust a conclusion more when several measures agree.
 
 ### Example
 A teacher in Indore notices a boy who arrives early, chooses extra problems and keeps trying after mistakes: high activation, clear direction, strong persistence.
@@ -837,7 +798,7 @@ A teacher in Indore notices a boy who arrives early, chooses extra problems and 
 
 :::qa Why did instinct theory fail, and what parts of it survived? [starting]
 ### Short answer
-Instinct theory failed because its lists of instincts grew endlessly and its explanations were **circular**. The idea of **inborn, species-typical behaviour** survived in ethology and evolutionary psychology.
+The lists of instincts never ended, and the explanations were **circular**: the behaviour was the only proof of its own cause. The idea of **inborn behaviour shared by a species** lived on in the study of animals and of evolution.
 
 ### The failures
 - **Circularity**: "He fights because of a fighting instinct; we know he has one because he fights."
@@ -847,10 +808,10 @@ Instinct theory failed because its lists of instincts grew endlessly and its exp
 ### What survived
 | Survivor | Idea |
 |---|---|
-| Ethology | Fixed action patterns triggered by specific releasers, such as a gull chick pecking a red spot |
+| Study of animal behaviour | A fixed action set off by one sign, such as a gull chick pecking a red spot |
 | Imprinting | Lorenz's goslings following the first moving object |
-| Evolutionary psychology | Evolved predispositions (fear of snakes, mate preferences) that interact with learning |
-| Preparedness | Some associations, such as snake fears, are learned faster than others |
+| Evolutionary psychology | Inborn leanings, such as fear of snakes, that work together with learning |
+| Preparedness | We learn some fears, such as of snakes, faster than others |
 
 ### Exam tip
 Contrast a description ("an instinct to fight") with an explanation that predicts when fighting will and will not happen.
@@ -858,7 +819,7 @@ Contrast a description ("an instinct to fight") with an explanation that predict
 
 :::qa Distinguish primary and secondary drives with examples from Indian life. [starting]
 ### Short answer
-**Primary drives** arise from unlearned biological needs; **secondary (acquired) drives** are learned because they become linked with reducing primary drives.
+**Primary drives** come from the needs of the body and nobody has to learn them. **Secondary drives**, also called acquired drives, are learned because they have helped to satisfy primary ones.
 
 ### Comparison
 | Feature | Primary drive | Secondary drive |
@@ -878,11 +839,11 @@ Drive theory struggles to explain motives that reduce no tension at all, such as
 
 :::qa Explain opponent-process theory using an example of addiction and an example of exam relief. [starting]
 ### Short answer
-Every strong emotional state is followed by an **opposite after-state**. With repetition, the first state weakens and the after-state strengthens, which changes why people repeat the behaviour.
+A strong feeling is followed by its **opposite**. When the experience is repeated, the first feeling grows weaker and the opposite after-feeling grows stronger. So the reason for doing it changes over time.
 
 ### How it works
-1. **A-state**: the first emotional reaction to a stimulus.
-2. **B-state**: the opposite reaction that follows and outlasts it.
+1. **A-state**: the first feeling.
+2. **B-state**: the opposite feeling, which follows and lasts longer.
 3. **Repetition**: A shrinks, B grows and starts earlier.
 
 ### Two examples
@@ -898,7 +859,7 @@ The model explains the shift from drinking for pleasure to drinking to avoid fee
 
 :::qa What are D-needs and B-needs, and what did Maslow say self-actualising people are like? [starting]
 ### Short answer
-**D-needs** (deficiency needs) are the lower four levels: their lack creates tension that drives behaviour. **B-needs** (being or growth needs) drive self-actualisation, the fulfilment of one's potential.
+**D-needs**, or deficiency needs, are the four lower levels. When they are not met, we feel tense and act. **B-needs**, or being needs, pull us to grow and to become all that we can be.
 
 ### The two kinds of need
 | Feature | D-needs | B-needs |
@@ -908,13 +869,13 @@ The model explains the shift from drinking for pleasure to drinking to avoid fee
 | When met | Tension falls | Desire grows, not ends |
 
 ### Features of self-actualising people (Maslow's list, selected)
-- Accurate perception of reality and acceptance of self and others.
+- They see reality clearly, and accept themselves and others.
 - Spontaneity and simplicity.
 - Focus on problems outside themselves.
 - Need for privacy and independence.
 - Fresh appreciation of ordinary things.
 - **Peak experiences**: moments of intense joy, wonder and unity.
-- Deep relationships with a few people; democratic character; a philosophical sense of humour.
+- Deep ties with a few people, respect for everyone, and a kind sense of humour.
 
 ### Critique
 His sample was small and chosen by his own values; the concept is hard to measure.
@@ -922,7 +883,7 @@ His sample was small and chosen by his own values; the concept is hard to measur
 
 :::qa Compare Maslow's hierarchy with Alderfer's ERG theory. [starting]
 ### Short answer
-ERG theory condenses Maslow's five levels into three (**Existence, Relatedness, Growth**), allows several needs to act at once, and adds **frustration-regression**.
+ERG theory turns Maslow's five levels into three: **Existence, Relatedness and Growth**. Several can be active together. It adds **frustration-regression**: when a higher need is blocked, a lower one grows louder.
 
 ### Comparison
 | Feature | Maslow | Alderfer (ERG) |
@@ -944,7 +905,7 @@ A bank clerk in Patna denied a promotion (growth blocked) starts focusing on ove
 
 :::qa How do emotion, mood, affect and temperament differ? [starting]
 ### Short answer
-They differ in **duration, intensity, focus and stability**: emotions are brief and about something; moods last longer and lack a clear object; affect is the umbrella term; temperament is a stable, inborn tendency to react.
+They differ in **how long they last, how strong they are and whether they are about something**. An emotion is short and about something. A mood lasts longer, often without a clear object. Affect is the wide word for both. Temperament is a steady, inborn way of reacting.
 
 ### Comparison
 | Term | Duration | Has an object? | Example |
@@ -955,7 +916,7 @@ They differ in **duration, intensity, focus and stability**: emotions are brief 
 | Temperament | Lifelong, stable | No | A child who is easily upset from infancy |
 
 ### Clinical relevance
-- In the mental status examination, **mood** is what the person reports and **affect** is what the clinician observes.
+- In the mental state examination, **mood** is what the person reports and **affect** is what the clinician observes.
 - A mismatch (reporting sadness while smiling) is clinically important.
 
 ### Example
@@ -964,24 +925,24 @@ A student feels a jolt of fear when her name is called (emotion), stays anxious 
 
 :::qa How were Cannon's criticisms of the James-Lange theory answered by later research? [starting]
 ### Short answer
-Some of Cannon's points still stand, but later work showed that the **body does shape feeling**, so James was partly right.
+Some of Cannon's points still stand. But later work showed that the **body does shape feeling**, so James was partly right.
 
 ### Point by point
 | Cannon's criticism | Later evidence |
 |---|---|
-| Emotion survives without visceral feedback | True for emotional behaviour, but some studies of spinal injury suggested reduced intensity (later findings were mixed) |
+| Emotion survives without visceral feedback | True for behaviour. Early reports of weaker feelings after spinal injury were not confirmed |
 | Different emotions share similar arousal | Some patterns differ: anger and fear differ in heart rate and skin temperature, though not consistently |
-| Viscera are insensitive | Interoception research shows people vary in sensing their heartbeat, and better sensing goes with stronger feelings |
+| Viscera are insensitive | People differ in how well they sense their heartbeat, and good sensing goes with stronger feelings |
 | Visceral changes are too slow | Facial and muscle feedback is fast |
 | Artificial arousal gives only "as if" emotion | Context matters: arousal can intensify emotion when a label is available |
 
 ### Today's picture
-Feelings arise from the brain's reading of bodily signals together with context and appraisal. Damasio's somatic marker idea and interoception research revived James in a modern form.
+Feelings arise from the brain's reading of bodily signals together with context and appraisal. Damasio's somatic marker idea has given James a modern form.
 :::
 
 :::qa What is the difference between eustress and distress, and what does the fight-or-flight response do? [starting]
 ### Short answer
-**Eustress** is stress that motivates and feels manageable; **distress** is stress that overwhelms or harms. **Fight or flight** is the fast sympathetic response that prepares the body for action in either case.
+**Eustress** is stress that moves us and feels manageable. **Distress** overwhelms or harms us. **Fight or flight** is the fast response of the sympathetic nerves, and it comes with both.
 
 ### Eustress versus distress
 | Feature | Eustress | Distress |
@@ -997,12 +958,12 @@ Feelings arise from the brain's reading of bodily signals together with context 
 - Digestion slows; pupils widen; blood moves to muscles.
 
 ### Key point
-The same body response can feel like eustress or distress depending on how the situation is appraised, which is why reappraising nerves as excitement can help before a performance.
+The same body response can feel like eustress or distress. The appraisal decides. So telling yourself "I am excited" can help before a performance.
 :::
 
 :::qa Compare the life-events approach and the daily hassles approach to measuring stress. [starting]
 ### Short answer
-The life-events approach counts **major changes**; the hassles approach counts **small, frequent irritations**. Hassles usually predict everyday symptoms better, while major events matter for serious illness and depression.
+The life-events approach counts **big changes**. The hassles approach counts **small troubles that come back**. Hassles usually predict daily symptoms better. Big events matter more for serious illness and depression.
 
 ### Comparison
 | Feature | Life events | Daily hassles |
@@ -1024,18 +985,18 @@ A Mumbai commuter with no major events this year but two hours of crowded trains
 
 :::qa Explain self-determination theory and its implications for teaching. [beginner]
 ### Short answer
-Self-determination theory says people have three basic psychological needs (**autonomy, competence and relatedness**) and that the *quality* of motivation, from controlled to autonomous, matters more than its amount.
+People have three basic needs of the mind: **autonomy, competence and relatedness**. When these are met, their reasons for acting become more their own. The **kind** of motivation matters more than the amount.
 
 ### The theory in four steps
 1. **Three needs**: feeling that you choose (autonomy), that you can do it (competence), and that you belong (relatedness).
 2. **A continuum** from amotivation through external, introjected, identified and integrated regulation to intrinsic motivation.
 3. **Rewards can undermine**: expected, tangible rewards for an enjoyable task reduce later interest (the overjustification effect); informative praise does not.
-4. **Internalisation**: people can come to own values that began outside them, when the three needs are supported.
+4. **Making it one's own**: values that began outside can become the person's own when the three needs are met.
 
 ### Implications for an Indian classroom
 | Need | What undermines it | What supports it |
 |---|---|---|
-| Autonomy | Threats, constant surveillance, "because I said so" | Explaining why a task matters, offering some choice of topic or method |
+| Autonomy | Threats, constant watching, "because I said so" | Explaining why a task matters, offering some choice of topic or method |
 | Competence | Tasks far too hard or too easy, comparison with toppers | Clear goals, graded challenge, specific feedback |
 | Relatedness | Public shaming, cold teacher relationships | Warmth, knowing students by name, group work |
 
@@ -1045,11 +1006,11 @@ Autonomy in this theory means **volition**, not independence. A student who choo
 
 :::qa How did McClelland measure and change achievement motivation, and what is the Indian critique? [beginner]
 ### Short answer
-McClelland measured the need for achievement by scoring the stories people told to TAT pictures, linked it to entrepreneurship and economic growth, and showed in Kakinada that it could be trained. Indian researchers argued that achievement in collectivist settings is often **socially oriented**.
+He scored the achievement themes in stories that people told about TAT pictures. In Kakinada he showed that the motive can be trained. Indian researchers replied that achievement here is often **socially oriented**: the goal is shared with family and community.
 
 ### Measurement
-- People write stories about ambiguous pictures; trained coders count achievement imagery (concern with standards of excellence, unique accomplishment, long-term goals).
-- These implicit motives predict long-term spontaneous behaviour better than self-reports do.
+- People tell stories about unclear pictures. Trained raters count themes of doing very well, reaching something special and working for a distant goal.
+- Such hidden, or implicit, motives predict what people do freely over years better than their own reports do.
 
 ### Features of high nAch
 - Prefers moderate risk, wants concrete feedback, takes personal responsibility.
@@ -1070,7 +1031,7 @@ Both forms coexist; a good counsellor finds out which one is driving a student.
 
 :::qa Critically evaluate the Schachter-Singer two-factor theory. [beginner]
 ### Short answer
-The theory proposed that emotion is **arousal plus a cognitive label** drawn from the situation. It inspired research on misattribution and the role of thinking in emotion, but its original evidence was weaker than often claimed.
+The theory says that emotion is **arousal plus a label** taken from the situation. It opened the study of misattribution and brought thinking into emotion research. Its first evidence, though, was weaker than its fame.
 
 ### The experiment
 - Participants received adrenaline (told it was a vitamin). Some were told the true side effects; others were misinformed or told nothing.
@@ -1088,15 +1049,15 @@ The theory proposed that emotion is **arousal plus a cognitive label** drawn fro
 4. It does not explain why some emotions have distinct bodily or facial patterns.
 
 ### Legacy
-It started the cognitive turn in emotion research and is an ancestor of today's constructionist view, in which the brain categorises bodily changes using learned emotion concepts.
+It brought thinking into the study of emotion. Today's constructionist view grew from it: the brain sorts the changes in the body with learned emotion words.
 :::
 
 :::qa Explain the transactional model of stress with an Indian example. [beginner]
 ### Short answer
-Lazarus and Folkman defined stress as a **relationship** in which a person appraises demands as taxing or exceeding their resources; appraisal and coping, not the event alone, decide the outcome.
+For Lazarus and Folkman, stress is a **relationship**. It exists when a person judges that the demands are greater than the resources. The judgement and the coping decide the result, not the event alone.
 
 ### The steps
-1. **Primary appraisal**: irrelevant, benign-positive, or stressful (harm or loss, threat, challenge).
+1. **Primary appraisal**: does it matter? It may be irrelevant, good, or stressful (harm or loss, threat, challenge).
 2. **Secondary appraisal**: what can I do, and with what resources?
 3. **Coping**: problem-focused or emotion-focused, approach or avoidance, meaning-focused, religious.
 4. **Reappraisal**: the picture is updated as things change.
@@ -1110,12 +1071,12 @@ Lazarus and Folkman defined stress as a **relationship** in which a person appra
 | Reappraisal | Still serious, but now manageable, with a plan |
 
 ### Why it matters
-It explains individual differences and points to interventions at both appraisal (reframing, information) and resources (support, services).
+It explains why people differ. It also shows two places to help: the judgement (information, another view) and the resources (support, services).
 :::
 
 :::qa Compare Type A, Type C and Type D personalities and the evidence for each. [beginner]
 ### Short answer
-All three link personality to illness, but only the **hostility** part of Type A and, more weakly, Type D have reasonable support; Type C's link with cancer is weak.
+All three link personality with illness. Only the **hostility** in Type A has steady support. Type D has some, and the link between Type C and cancer is weak.
 
 ### Comparison
 | Type | Core features | Proposed illness link | Evidence |
@@ -1126,7 +1087,7 @@ All three link personality to illness, but only the **hostility** part of Type A
 | **D** | Negative affectivity plus social inhibition | Poorer outcomes after heart disease | Early support; weaker once depression and disease severity are controlled |
 
 ### Mechanisms worth naming
-- Cardiovascular reactivity to stress.
+- A stronger reaction of heart and blood pressure to stress.
 - Health behaviours (smoking, poor sleep, missed medicines).
 - Less social support.
 
@@ -1136,7 +1097,7 @@ End with the protective factors (hardiness, sense of coherence, optimism) to sho
 
 :::qa When do rewards undermine intrinsic motivation, and when do they help? [beginner]
 ### Short answer
-Rewards undermine interest when they are **expected, tangible and contingent on simply doing an already enjoyable task**, because they feel controlling. They help when they **inform people about their competence** or make a dull task worth doing.
+Rewards harm interest when they are **expected, can be touched, and are given just for doing something already enjoyable**. They feel like control. They help when they **tell people that they are able**, or when the task is dull.
 
 ### Evidence
 - Students paid to solve interesting puzzles later chose them less in free time.
@@ -1157,7 +1118,7 @@ Paying children per book read may raise reading for a month but lower their love
 
 :::qa Trace the development of learned helplessness from the animal studies to the reformulated model. [beginner]
 ### Short answer
-Dogs exposed to inescapable shock later failed to escape avoidable shock. In humans, the reformulated model said what matters is how people **explain** uncontrollable bad events: internal, stable and global explanations predict helplessness and depression.
+Dogs that could not escape shock later did not try, even when escape was possible. In people, what counts is how they **explain** bad events. "It is me, always, in everything" leads to helplessness and depression.
 
 ### Stages of the theory
 | Stage | Key idea |
@@ -1173,12 +1134,12 @@ Dogs exposed to inescapable shock later failed to escape avoidable shock. In hum
 - **Global or specific**: "everything" versus "just statistics."
 
 ### Application
-Attributional retraining teaches students to explain failures with controllable, unstable causes (strategy, effort), which raises persistence.
+Students can be taught to explain a failure by something they can change, such as method or effort. Then they go on trying.
 :::
 
 :::qa Explain goal-setting theory, its mechanisms and its limits. [beginner]
 ### Short answer
-Specific, difficult goals produce higher performance than vague "do your best" goals, because they focus attention, mobilise effort, increase persistence and prompt strategy search, provided there is commitment, feedback and enough skill.
+Specific, difficult goals lead to better work than "do your best". They direct attention, raise effort, keep people going and make them look for better methods. They need commitment, feedback and enough skill.
 
 ### Mechanisms
 1. **Direction**: attention goes to goal-relevant activity.
@@ -1191,11 +1152,11 @@ Specific, difficult goals produce higher performance than vague "do your best" g
 |---|---|
 | Commitment | Goals work only if accepted |
 | Feedback | Needed to track progress |
-| Task complexity | Complex tasks benefit from learning goals rather than outcome targets |
+| Task complexity | For complex tasks, a goal to learn works better than a target number |
 | Ability | Goals beyond ability lead to failure and frustration |
 
 ### Limits
-- Narrow targets can crowd out other important work.
+- A narrow target can push out other important work.
 - Pressure to hit targets can encourage cheating and shortcuts.
 
 ### Example
@@ -1204,7 +1165,7 @@ Specific, difficult goals produce higher performance than vague "do your best" g
 
 :::qa Describe Bandura's four sources of self-efficacy with examples from an Indian classroom. [beginner]
 ### Short answer
-Self-efficacy is the belief that you can carry out a specific task. It grows from **mastery experiences, vicarious experience, verbal persuasion and physiological or emotional states**, with mastery the strongest.
+Self-efficacy is the belief that I can do this particular task. It grows from **mastery experiences, vicarious experience, verbal persuasion, and physical and emotional states**. Mastery is the strongest.
 
 ### Sources
 | Source | What it is | Classroom example |
@@ -1223,7 +1184,7 @@ Efficacy is task-specific: a student may feel capable in maths and helpless in E
 
 :::qa What is flow, when does it occur, and how can it be used in education and work? [beginner]
 ### Short answer
-Flow is complete absorption in an intrinsically rewarding activity. It happens when **challenge and skill are both high and matched**, with clear goals and immediate feedback.
+Flow is being fully absorbed in an activity that is its own reward. It comes when **challenge and skill are both high and match**, the goal is clear and feedback comes at once.
 
 ### Features
 - Clear goals and immediate feedback.
@@ -1249,7 +1210,7 @@ A tabla student practising a new composition just above her level, with her teac
 
 :::qa What does the ego-depletion story teach us about psychological science? [beginner]
 ### Short answer
-Ego depletion claimed that self-control draws on a limited resource that runs down with use. Hundreds of studies seemed to support it, but large pre-registered replications found an effect **close to zero**, which shows how publication bias and flexible methods can build a false consensus.
+The claim was that willpower is used up like a fuel. Hundreds of studies seemed to agree. When many laboratories tested it together, with the plan fixed beforehand, the effect was **close to zero**. A whole field can be wrong if only the successes are published.
 
 ### The original claim
 - People who resisted tempting food later gave up sooner on puzzles.
@@ -1264,15 +1225,15 @@ Ego depletion claimed that self-control draws on a limited resource that runs do
 | Weak manipulations | Unclear whether self-control was really used |
 
 ### What replaced it
-Fatigue after effort may reflect a shift in motivation and attention rather than a depleted fuel tank.
+Tiredness after effort may mean that wish and attention have shifted. It does not mean that a fuel tank is empty.
 
 ### Lesson for students
-Ask whether a finding has been replicated in large, pre-registered studies before teaching it as fact.
+Before you teach a finding as fact, ask whether large studies have repeated it with a plan that was fixed beforehand.
 :::
 
 :::qa Explain the difference between wanting and liking, and why it matters clinically. [beginner]
 ### Short answer
-**Wanting** (incentive salience, the pull towards a reward) depends mainly on dopamine; **liking** (the pleasure itself) depends on small opioid and endocannabinoid hotspots. They can come apart.
+**Wanting** is the pull towards a reward and depends mainly on dopamine. **Liking** is the pleasure itself and depends on small opioid and endocannabinoid hotspots. In illness the two can come apart.
 
 ### Evidence
 - Rats with dopamine blocked still show pleasure reactions to sugar but will not work to get it.
@@ -1286,18 +1247,18 @@ Ask whether a finding has been replicated in large, pre-registered studies befor
 | Schizophrenia (negative symptoms) | Reduced | Often intact in the moment | Low motivation despite enjoying activities |
 
 ### Treatment implications
-Behavioural activation works partly by restarting activity before wanting returns, letting liking rebuild motivation.
+In behavioural activation, the person starts an activity before the wanting is back. The liking then helps the wanting to return.
 :::
 
 :::qa Is emotion universal? Compare Ekman's view with the constructionist view. [beginner]
 ### Short answer
-Ekman argued that a small set of **basic emotions** with universal facial expressions evolved in all humans. Constructionists argue that emotions are **built** by the brain from core affect and learned concepts, so categories vary across cultures. Current evidence supports a middle position.
+Ekman said that a few **basic emotions**, with the same faces everywhere, are inborn. Constructionists say that the brain **builds** emotions from simple feelings and learned words, so they differ between cultures. The evidence today supports a middle position.
 
 ### Comparison
 | Point | Basic emotion view | Constructionist view |
 |---|---|---|
-| Core claim | Six or seven innate emotion programs | Core affect (valence and arousal) plus cultural concepts |
-| Evidence | Recognition across cultures, including remote groups | Lower agreement with free labelling; different sorting in remote groups |
+| Core claim | Six or seven inborn emotions | Pleasant or unpleasant, calm or excited, plus learned words |
+| Evidence | Recognition across cultures, including remote groups | Less agreement when people choose their own words, and other ways of sorting faces |
 | Faces | Universal signals | Context-dependent and learned |
 | Culture's role | Display rules modify expression | Culture shapes what emotions are |
 
@@ -1311,16 +1272,16 @@ Mention display rules, rasa theory and lajja for Indian depth.
 
 :::qa Present rasa theory as a psychological theory of emotion and compare it with modern models. [beginner]
 ### Short answer
-Rasa theory, from the Natyashastra, explains how emotions are **produced, expressed and shared**: lasting emotions (sthayi bhava) arise from causes (vibhava), show through expressions (anubhava) and are coloured by passing states (vyabhichari bhava), producing an aesthetic emotion (rasa) in the audience.
+The Natyashastra explains how an emotion is **caused, shown and shared**. A lasting emotion (sthayi bhava) has causes (vibhava), shows in expressions (anubhava) and is coloured by passing states (vyabhichari bhava). What the audience tastes is the **rasa**.
 
 ### Components and modern parallels
 | Rasa concept | Meaning | Modern parallel |
 |---|---|---|
-| Vibhava | Causes and situations | Eliciting stimulus and appraisal |
-| Anubhava | Bodily and facial expressions | Expressive component |
+| Vibhava | Causes and situations | The event and what it means |
+| Anubhava | Bodily and facial expressions | The part of emotion that others see |
 | Vyabhichari bhava | Transient states | Moment-to-moment feelings layered on an emotion |
 | Sthayi bhava | Lasting emotion | Emotion or mood with stable core |
-| Rasa | Savoured aesthetic emotion | Empathy and emotional contagion in audiences |
+| Rasa | Savoured aesthetic emotion | Empathy, and catching a feeling from others |
 
 ### The nine rasas
 Shringara, hasya, karuna, raudra, vira, bhayanaka, bibhatsa, adbhuta and shanta.
@@ -1332,7 +1293,7 @@ Shringara, hasya, karuna, raudra, vira, bhayanaka, bibhatsa, adbhuta and shanta.
 
 :::qa Compare hardiness and sense of coherence as protective factors against stress. [beginner]
 ### Short answer
-Both are personality orientations that buffer stress. **Hardiness** (commitment, control, challenge) came from studies of executives under pressure; **sense of coherence** (comprehensibility, manageability, meaningfulness) came from Antonovsky's study of what keeps people healthy.
+Both are ways of seeing life that protect against stress. **Hardiness** means commitment, control and challenge. **Sense of coherence** means that life feels understandable, manageable and meaningful.
 
 ### Comparison
 | Feature | Hardiness | Sense of coherence |
@@ -1344,17 +1305,17 @@ Both are personality orientations that buffer stress. **Hardiness** (commitment,
 | Measure | Hardiness scales | SOC-13 and SOC-29 |
 
 ### Evidence
-Both predict better health and less distress under stress; overlap with low neuroticism is a criticism.
+Both go with better health and less distress. Critics say that they partly measure simply being a calm person.
 
 ### Indian example
-A nurse in a Chennai government hospital who sees her hard posting as meaningful service (meaningfulness), knows her routines (comprehensibility) and has supportive colleagues (manageability) copes better than a colleague who feels the work is chaotic and pointless.
+A nurse in a Chennai government hospital sees her hard posting as service (meaningful). She knows her routines (comprehensible) and has helpful colleagues (manageable). She copes better than a colleague who finds the same work chaotic and pointless.
 :::
 
 ## 4.5 Q&A bank · Advanced [advanced]
 
 :::qa Describe the neural circuitry of fear and how it relates to anxiety disorders. [advanced]
 ### Short answer
-Fear depends on a network centred on the **amygdala**, fed by fast thalamic and slower cortical inputs, given context by the **hippocampus**, regulated by the **ventromedial prefrontal cortex** and expressed through the **hypothalamus and brainstem**. In many anxiety disorders, the threat system is over-reactive and its regulation is weaker.
+The **amygdala** is the centre of a network for fear. It gets quick, rough news from the thalamus and slower, exact news from the cortex. The **hippocampus** adds the place and time, and the **ventromedial prefrontal cortex** is the brake. The **hypothalamus and brainstem** move the body. In many anxiety disorders the alarm is too strong and the brake too weak.
 
 ### The circuit
 | Part | Role |
@@ -1376,12 +1337,12 @@ Fear depends on a network centred on the **amygdala**, fed by fast thalamic and 
 2. LeDoux separates defensive survival circuits from the conscious feeling of fear, which needs cortical networks.
 
 ### Treatment link
-Exposure therapy works by building new safety learning (extinction) that the prefrontal cortex uses to hold back the old fear memory.
+In exposure therapy the person learns that the cue is now safe. The prefrontal cortex uses this new learning to hold back the old fear.
 :::
 
 :::qa Why is reappraisal usually more adaptive than suppression, and when is it not? [advanced]
 ### Short answer
-Reappraisal changes the emotion **before** it fully forms, at little cost; suppression hides the expression **after** the emotion forms, so the feeling stays and costs rise. But context and culture change the balance, and flexibility matters more than any single strategy.
+Reappraisal changes the emotion **before** it has fully formed, and costs little. Suppression hides the face **after** it has formed, so the feeling stays and the cost rises. But situation and culture matter, and being able to switch matters most.
 
 ### Why reappraisal tends to win
 | Outcome | Reappraisal | Suppression |
@@ -1394,16 +1355,16 @@ Reappraisal changes the emotion **before** it fully forms, at little cost; suppr
 
 ### When the picture changes
 - **Culture**: where restraint is valued (many Asian and Indian family settings), suppression carries smaller social costs.
-- **Controllable stressors**: reappraising an injustice can reduce motivation to fix it; problem-solving may be better.
+- **Things that can be changed**: seeing an injustice in a milder light can weaken the will to end it. Solving the problem may be better.
 - **Intense emotion**: reappraisal is hard at very high arousal; distraction or breathing may work first.
 
 ### The modern frame
-**Regulatory flexibility**: healthy people read the situation, choose a fitting strategy, monitor it and switch if needed. Clinically, rumination and experiential avoidance cut across many disorders.
+**Regulatory flexibility**: people who cope well read the situation, choose a strategy that fits, check whether it works, and switch if needed. Rumination and running from one's own feelings appear in many disorders.
 :::
 
 :::qa Explain allostatic load and its importance for understanding stress-related illness. [advanced]
 ### Short answer
-Allostasis is the body's active adjustment of its set points to meet expected demands; **allostatic load** is the wear and tear from repeated or prolonged adjustment, which raises risk of heart disease, metabolic disease, infection, cognitive decline and depression.
+Allostasis means that the body changes its own settings to meet what it expects. **Allostatic load** is the wear and tear from doing this too often or too long. It raises the risk of heart disease, diabetes, infection, memory problems and depression.
 
 ### From homeostasis to allostasis
 - Homeostasis: hold a fixed set point.
@@ -1411,20 +1372,20 @@ Allostasis is the body's active adjustment of its set points to meet expected de
 
 ### Four patterns of load
 1. **Repeated hits**: frequent stressors.
-2. **Lack of adaptation**: no habituation to a repeated stressor.
+2. **Lack of adaptation**: the body never gets used to a stressor that returns.
 3. **Prolonged response**: failure to switch off.
 4. **Inadequate response**: one system under-responds, so others over-respond.
 
 ### How it is measured
-Composite indices combine markers such as blood pressure, waist-to-hip ratio, cholesterol, glycated haemoglobin, cortisol, adrenaline and inflammatory markers. Higher scores predict later illness and mortality.
+Researchers add up signs such as blood pressure, waist, cholesterol, long-term blood sugar, cortisol, adrenaline and inflammation. A higher total predicts illness and earlier death.
 
 ### Why it matters in India
-Chronic financial strain, caregiving, long commutes, heat and poor sleep add up. The concept explains why social conditions get "under the skin" and why stress management must include structural change, not only personal coping.
+Chronic financial strain, caregiving, long commutes, heat and poor sleep add up. The idea explains how living conditions get "under the skin". It also shows why conditions must change, and not only the coping of one person.
 :::
 
 :::qa Evaluate the evidence for mindfulness, biofeedback and yoga as stress-management methods. [advanced]
 ### Short answer
-All three have real but modest benefits; mindfulness has the strongest evidence base, biofeedback works best for specific conditions, and yoga's trials are promising but often at high risk of bias.
+All three help, but modestly. Mindfulness has the most studies behind it. Biofeedback works best for certain conditions, above all headache. Yoga looks promising, but many of its trials are small or weak.
 
 ### Evidence summary
 | Method | Best evidence | Limits |
@@ -1438,7 +1399,7 @@ All three have real but modest benefits; mindfulness has the strongest evidence 
 - What was the control group: waitlist or an active treatment?
 - Were outcome raters blind?
 - Was the sample clinical or healthy volunteers?
-- Who ran the trial, and do they have an allegiance?
+- Who ran the trial, and do they have a reason to want a good result?
 
 ### Conclusion
 Recommend these as parts of a plan matched to the person and the problem, combined with changes to the stressor where possible.
@@ -1446,10 +1407,10 @@ Recommend these as parts of a plan matched to the person and the problem, combin
 
 :::qa A Class 12 student in Kota has stopped studying, says nothing matters and feels flat. How would theories from this module guide your assessment and help? [advanced]
 ### Short answer
-First assess **safety and possible depression** carefully; then use motivation, emotion and stress theories to understand what is maintaining the shutdown and to build a plan with the student and family.
+First ask about **safety and depression**. A theory comes after that. Then use what you know of motivation, emotion and stress to understand what keeps him stuck, and make a plan with him and his family.
 
 ### Assessment, step by step
-1. **Safety first**: ask directly and kindly about hopelessness and thoughts of self-harm; follow your service's risk protocol and involve senior staff if needed.
+1. **Safety first**: ask directly and kindly about hopelessness and thoughts of suicide or self-harm. Tell a senior the same day, whatever he answers. If he may act on such thoughts, do not leave him alone.
 2. **Mood or motivation?** Separate depressed mood, anticipatory anhedonia and apathy.
 3. **Stress appraisal**: what is the demand, and how does the student appraise it (threat, loss)? What resources are left?
 4. **Attributions**: "I'm just not smart enough" (internal, stable, global) predicts helplessness.
@@ -1471,7 +1432,7 @@ Theory guides questions and plans, but a student who says nothing matters needs 
 
 :::qa What do Klüver-Bucy syndrome and patient S.M. tell us about the amygdala? [advanced]
 ### Short answer
-Both show that the amygdala is needed to **detect threat and give stimuli emotional meaning**: without it, fear of external dangers disappears while many other abilities remain.
+Both show that the amygdala is needed to **notice danger and to give things emotional meaning**. Without it, fear of dangers outside is gone, while many other abilities remain.
 
 ### Comparison
 | Feature | Klüver-Bucy (monkeys, bilateral temporal lobectomy) | Patient S.M. (bilateral amygdala calcification) |
@@ -1492,7 +1453,7 @@ Klüver-Bucy features can follow herpes encephalitis, head injury or frontotempo
 
 :::qa Critically evaluate Damasio's somatic marker hypothesis. [advanced]
 ### Short answer
-The hypothesis proposes that **bodily emotional signals**, learned from past outcomes, mark options as good or bad and guide decisions, especially under uncertainty. It revived interest in emotion as part of rational choice, but its key evidence has alternative explanations.
+The idea is that **signals from the body**, learned from past results, mark a choice as good or bad. This guides us, above all when we cannot be sure. It made emotion a part of good thinking again, but its main evidence can be explained in other ways.
 
 ### Evidence for
 - Patients with ventromedial prefrontal damage (like Damasio's patient "Elliot") keep normal intelligence but make poor life decisions.
@@ -1502,17 +1463,17 @@ The hypothesis proposes that **bodily emotional signals**, learned from past out
 | Criticism | Point |
 |---|---|
 | Conscious knowledge | Some studies found people knew the deck values early, so bodily signals may not be needed |
-| Task complexity | Poor performance may reflect reversal learning or working memory problems |
-| Body necessity | People with spinal injuries can still decide well |
+| Task complexity | Poor results may come from trouble with memory, or with changing a learned rule |
+| Is the body needed? | People with spinal injuries can still decide well |
 | Specificity | The markers are hard to measure directly |
 
 ### Contribution
-It undermined the idea that emotion is the enemy of reason and links to modern work on interoception and decision neuroscience.
+It showed that emotion is not the enemy of reason, and it opened new work on how the body takes part in decisions.
 :::
 
 :::qa Compare ability and mixed models of emotional intelligence and evaluate the evidence. [advanced]
 ### Short answer
-**Ability models** treat EI as a set of mental abilities measured by performance tests; **mixed models** combine abilities with traits and competencies measured by self-report. Ability EI is more distinct; mixed models overlap heavily with personality.
+**Ability models** see EI as a set of skills and test them with tasks. **Mixed models** add traits and habits, and ask people about themselves. Ability EI is more clearly a thing of its own. Mixed models overlap greatly with personality.
 
 ### Comparison
 | Feature | Ability model (Mayer and Salovey) | Mixed models (Goleman; Bar-On) |
@@ -1520,7 +1481,7 @@ It undermined the idea that emotion is the enemy of reason and links to modern w
 | Content | Perceiving, using, understanding, managing emotions | Self-awareness, self-regulation, motivation, empathy, social skill, optimism |
 | Measure | Performance test with scored answers | Self-report questionnaires |
 | Overlap | Moderate with verbal intelligence | High with the Big Five and self-esteem |
-| Predictive value | Some incremental value for emotionally demanding jobs | Little beyond personality |
+| Predictive value | Adds a little for jobs with much emotional work | Little beyond personality |
 
 ### Critique
 - Popular claims that EI matters more than IQ are not supported.
@@ -1532,7 +1493,7 @@ Training in emotion recognition and regulation helps in nursing, teaching and co
 
 :::qa Explain Lewin's and Miller's analysis of conflict and apply it to a clinical case. [advanced]
 ### Short answer
-Lewin described approach-approach, avoidance-avoidance and approach-avoidance conflicts. Miller showed that the **avoidance gradient is steeper**, so people approach mixed goals from afar and retreat as they get close.
+Lewin described being drawn to two good things, pushed from two bad things, or both drawn and pushed by one thing. Miller showed that the **avoidance gradient is steeper**. So people go towards a mixed goal from far away and turn back when it is near.
 
 ### The types
 | Conflict | Typical behaviour |
@@ -1549,14 +1510,14 @@ Rohan, 30, in Pune, plans for months to start therapy for alcohol use. He books 
 - Near the goal, avoidance rises faster than approach.
 
 ### Interventions
-- **Lower avoidance**: a friendly first phone call, normalising ambivalence.
+- **Lower the fear**: a friendly first phone call, and the message that mixed feelings are normal.
 - **Raise approach near the goal**: a family member accompanies him.
 - **Motivational interviewing** explores both sides without pushing.
 :::
 
 :::qa How does burnout differ from depression, and why does the difference matter? [advanced]
 ### Short answer
-Burnout is a **work-specific** syndrome of exhaustion, cynicism and reduced efficacy; depression is a **pervasive** mood disorder affecting all areas of life. They overlap, but treatment and responsibility differ.
+Burnout belongs to **work**: exhaustion, coldness and a sense of achieving little. Depression touches **all of life**. They overlap, and a person can have both. The help they need is different.
 
 ### Comparison
 | Feature | Burnout | Depression |
@@ -1570,7 +1531,7 @@ Burnout is a **work-specific** syndrome of exhaustion, cynicism and reduced effi
 
 ### Why it matters
 - Calling depression "just burnout" can delay treatment.
-- Calling burnout "depression" can medicalise a workplace problem that needs organisational change.
+- Calling burnout "depression" can turn a problem of the workplace into a problem of the worker.
 
 ### Example
 A software engineer in Hyderabad who enjoys days off and family but dreads work may have burnout; one who has lost interest in everything needs assessment for depression.
@@ -1578,7 +1539,7 @@ A software engineer in Hyderabad who enjoys days off and family but dreads work 
 
 :::qa Evaluate the tend-and-befriend theory. [advanced]
 ### Short answer
-The theory proposes that, especially in females, a common response to threat is to **protect offspring and seek social support**, linked to oxytocin and endogenous opioids. It corrected a male-biased view of stress but has mixed evidence in humans.
+The theory says that people, and especially females, often answer danger by **protecting the young and seeking others**. It links this with oxytocin and the body's own opioids. It corrected a view based on male animals, but the evidence in humans is mixed.
 
 ### The argument
 - Fight or flight was studied mostly in male animals.
@@ -1601,11 +1562,11 @@ A valuable correction and a useful idea, but not a fixed sex difference.
 
 :::qa Design a stress inoculation programme for police trainees in India. [advanced]
 ### Short answer
-Use Meichenbaum's three phases, tailored to the stressors of Indian policing: crowd control, public hostility, long shifts, trauma exposure and hierarchy.
+Use Meichenbaum's three phases. Fit them to what Indian police really meet: crowds, public anger, long shifts, shocking scenes and a strict hierarchy.
 
 ### Phase 1: Conceptualisation
 - Teach the stress response and the appraisal model.
-- Trainees list personal triggers (being abused by a crowd, seeing a child victim).
+- Trainees list personal triggers (being abused by a crowd, seeing a child who has been hurt).
 
 ### Phase 2: Skills acquisition and rehearsal
 | Skill | Example |
@@ -1622,12 +1583,12 @@ Use Meichenbaum's three phases, tailored to the stressors of Indian policing: cr
 - Booster sessions after postings.
 
 ### Evaluation
-Measure physiological reactions in simulations, use-of-force complaints, sick leave and wellbeing before and after.
+Measure before and after: heart rate in the simulations, complaints about the use of force, sick leave and wellbeing.
 :::
 
 :::qa How should a clinician in India approach a patient who presents emotional distress through bodily symptoms? [advanced]
 ### Short answer
-Treat bodily symptoms as **real and meaningful**: rule out medical causes, explore the person's own idioms and explanations, and gently link body, emotion and life stress without dismissing either.
+The symptoms are **real and they mean something**. Check for a medical cause. Ask for the person's own words and explanation. Then join body, feeling and life gently, without dismissing any of them.
 
 ### Steps
 1. **Medical assessment** appropriate to the symptoms.
@@ -1639,10 +1600,10 @@ Treat bodily symptoms as **real and meaningful**: rule out medical causes, explo
 ### Concepts that help
 | Concept | Use |
 |---|---|
-| Alexithymia | Difficulty naming feelings; teach emotion words gradually |
+| Alexithymia | Feelings are hard to name, so teach feeling words step by step |
 | Somatic idioms | Culturally accepted language for distress |
 | Biopsychosocial formulation | Holds body, mind and context together |
-| Cultural formulation interview | Structured way to ask about meaning and help-seeking |
+| Cultural Formulation Interview | A ready set of questions about meaning and the search for help |
 
 ### Pitfalls
 - Saying "it's all in your mind" destroys trust.
@@ -1654,7 +1615,7 @@ A 45-year-old woman in Varanasi with headaches and weakness improves when her cl
 
 :::qa Discuss the role of culture in emotion with Indian examples. (15 marks) [advanced]
 ### Short answer
-Culture shapes **which situations trigger emotions, how they are appraised, expressed, labelled and regulated**, and which emotions are valued. A biologically prepared core is elaborated very differently across cultures.
+Culture shapes **what sets off an emotion, what it means, how it is shown, named and handled**, and which emotions are valued. There seems to be a shared human core, and each culture builds on it differently.
 
 ### Answer plan
 1. **Introduction**: emotion components; the universality debate.
@@ -1677,7 +1638,7 @@ Culture shapes **which situations trigger emotions, how they are appraised, expr
 
 :::qa How does motivational interviewing apply motivation theory to behaviour change? [advanced]
 ### Short answer
-Motivational interviewing (MI) is a collaborative conversation style that strengthens a person's **own motivation** for change by exploring ambivalence. It applies self-determination theory, approach-avoidance conflict and the stages-of-change idea.
+Motivational interviewing (MI) is a way of talking that brings out a person's **own reasons** for change. It treats ambivalence as normal. It uses self-determination theory, the idea of approach-avoidance conflict and the stages of change.
 
 ### Links to theory
 | Theory | How MI uses it |
@@ -1698,7 +1659,7 @@ Motivational interviewing (MI) is a collaborative conversation style that streng
 MI has good evidence for alcohol and substance use and health behaviours, especially as a brief intervention.
 
 ### Example
-A man in Ludhiana with diabetes who resists diet change starts walking after an MI conversation linked health to being present at his daughter's wedding.
+A man in Ludhiana with diabetes did not want to hear about his health. In an MI talk he said himself that he wants to dance at his daughter's wedding. He began to walk each evening.
 :::
 
 ## 4.6 Module test [core]
@@ -1708,216 +1669,216 @@ Q: Which theory is most clearly circular in its explanations?
 - *Instinct theory
 - Self-determination theory
 - Arousal theory
-> Naming a behaviour as an instinct and using the behaviour as proof is circular.
+> Drive-reduction theory points to a bodily need that can be measured apart from the behaviour. Instinct theory is circular, because the behaviour is the only proof of the instinct. Self-determination theory rests on needs that can be tested. Arousal theory uses arousal, which can be measured.
 
 Q: According to Hull, behaviour is strengthened when it:
 - Increases arousal
 - Leads to self-actualisation
 - *Reduces a drive
 - Produces an opposite after-reaction
-> Drive reduction is the reinforcer.
+> More arousal is not a reward in Hull's theory. Self-actualisation belongs to Maslow. Reducing a drive is what strengthens a behaviour for Hull. An opposite after-reaction belongs to Solomon and Corbit.
 
 Q: Monkeys working to open latch puzzles for no external reward challenged:
 - *Drive-reduction theory
 - Arousal theory
 - Opponent-process theory
 - Incentive theory
-> Behaviour without any drive to reduce.
+> Drive-reduction theory cannot explain work with no need to satisfy. Arousal theory can, because the puzzle gives stimulation. Opponent-process theory is about after-feelings. Incentive theory can count the puzzle itself as attractive.
 
 Q: In Alderfer's theory, the "R" stands for:
 - Reward
 - *Relatedness
 - Resistance
 - Recognition
-> Existence, Relatedness, Growth.
+> Reward is not one of the three. Relatedness is the R, between Existence and Growth. Resistance is a stage in Selye's syndrome. Recognition is a part of esteem in Maslow's model.
 
 Q: A person high in fear of failure, per Atkinson, is most likely to choose a task that is:
 - Of moderate difficulty
-- Always the hardest
-- Always the easiest
+- Always the hardest, never easy
+- Always the easiest, never hard
 - *Either very easy or very hard
-> Very easy tasks guarantee success; very hard ones excuse failure.
+> Moderate difficulty is chosen by people who love achievement. "Always the hardest" and "always the easiest" each give only half the pattern. Very easy or very hard is right: the one cannot fail, and the other carries no shame.
 
 Q: Vroom's "instrumentality" refers to the belief that:
 - *Performance will lead to a reward
 - Effort will lead to performance
 - The reward is valuable
 - The task is enjoyable
-> Expectancy is effort to performance; instrumentality is performance to reward.
+> "Performance will lead to a reward" is instrumentality. "Effort will lead to performance" is expectancy. "The reward is valuable" is valence. "The task is enjoyable" is intrinsic motivation, which is not in Vroom's formula.
 
 Q: In the SDT continuum, "I exercise because health is important to me" is:
 - External regulation
 - *Identified regulation
 - Introjected regulation
 - Amotivation
-> Valuing the outcome is identified regulation.
+> External regulation would be a prize or a scolding. Identified regulation fits, because the result matters to the person. Introjected regulation would be guilt or pride. Amotivation would be having no reason at all.
 
 Q: The TAT is used in motivation research mainly to assess:
-- Intelligence
-- Self-efficacy
-- Arousal level
+- General intelligence and reasoning ability
+- Self-efficacy for a particular task
+- Bodily arousal level before a challenge
 - *Implicit motives such as nAch, nAff and nPow
-> McClelland's scoring systems for implicit motives.
+> Intelligence is tested with other tools. Self-efficacy is asked about directly. Arousal is measured in the body. The TAT brings out implicit motives such as achievement, affiliation and power.
 
 Q: Successful entrepreneurs, according to McClelland, typically score high on:
 - Need for affiliation
 - Personalised power
 - *Need for achievement
 - Fear of success
-> nAch suits entrepreneurs and individual contributors.
+> Need for affiliation makes people avoid conflict. Personalised power serves one's own image. Need for achievement fits people who start businesses, with moderate risks and quick feedback. Fear of success would hold a person back.
 
 Q: Experience seeking, disinhibition and boredom susceptibility are subscales of:
-- The PANAS
+- The Positive and Negative Affect Schedule
 - *Zuckerman's Sensation Seeking Scale
-- The SRRS
-- The MSCEIT
-> The fourth subscale is thrill and adventure seeking.
+- The Social Readjustment Rating Scale
+- The MSCEIT test of emotional intelligence
+> The PANAS measures positive and negative affect. Zuckerman's Sensation Seeking Scale has these three and thrill and adventure seeking. The SRRS lists life events. The MSCEIT tests emotional intelligence.
 
 Q: In the flow model, high challenge with low skill produces:
 - Flow
 - Boredom
 - Relaxation
 - *Anxiety
-> Challenge exceeding skill produces anxiety.
+> Flow needs high skill as well. Boredom comes from high skill with an easy task. Relaxation also comes when the task is easy for the skill. Anxiety comes when the challenge is greater than the skill.
 
 Q: Damage to the lateral hypothalamus in rats produced:
 - Overeating and obesity
 - Excess drinking
 - *Reduced eating
 - Hypersexuality
-> The LH was called the hunger (start-eating) centre.
+> Overeating followed damage to the ventromedial part. Excess drinking was not the finding. Reduced eating followed damage to the lateral hypothalamus, the old "hunger centre". Hypersexuality belongs to damage of the temporal lobes.
 
 Q: Which hormone rises before meals and increases hunger?
 - *Ghrelin
 - Leptin
 - Insulin
 - CCK
-> Ghrelin is released by the stomach.
+> Ghrelin comes from the stomach before meals and raises hunger. Leptin reports fat stores and lowers it. Insulin follows blood sugar and lowers it. CCK signals fullness after a meal.
 
 Q: Which sequence matches the James-Lange theory?
 - *Event, bodily change, feeling
 - Event, feeling, bodily change
 - Event, thalamus, feeling and body together
 - Event, arousal, cognitive label, feeling
-> The feeling is the perception of the bodily change.
+> Event, bodily change, feeling is James-Lange: we notice the body and that is the feeling. Feeling before the body is the common-sense view. The thalamus starting both together is Cannon-Bard. Arousal with a label is Schachter-Singer.
 
 Q: A person who is aroused for no obvious reason looks to the situation to decide what she feels. This fits:
 - Cannon-Bard theory
 - Facial feedback
 - Opponent process
 - *The two-factor theory
-> Arousal plus a situational label.
+> Cannon-Bard theory has no search for a label. Facial feedback is about the expression. Opponent process is about after-feelings. The two-factor theory says that unexplained arousal takes its name from the situation.
 
 Q: Lazarus would say two students feel differently about the same exam because they:
-- Have different thalamic activity
-- Have different display rules
+- Have different activity in the thalamus of the brain
+- Have different display rules for showing emotion
 - *Appraise its meaning for their wellbeing differently
-- Differ only in arousal level
-> Appraisal determines emotion.
+- Differ only in the level of their bodily arousal
+> Thalamic activity belongs to Cannon-Bard. Display rules decide what is shown, not what is felt. The appraisal of what the exam means is Lazarus's answer. Arousal level alone cannot say which emotion it is.
 
 Q: Which is NOT one of Ekman's original six basic emotions?
 - Disgust
 - *Guilt
 - Surprise
 - Fear
-> Guilt is a self-conscious emotion, not in the original six.
+> Disgust is one of the six. Guilt is not; it needs a judgement about oneself. Surprise is one of the six. Fear is one of the six, with happiness, sadness and anger.
 
 Q: The Facial Action Coding System codes expressions as:
-- Rasas
-- Valence and arousal
+- Rasas, the shared flavours of feeling in drama
+- Positions on two scales, valence and arousal
 - *Combinations of numbered muscle movements (action units)
-- Primary and secondary appraisals
-> FACS was developed by Ekman and Friesen.
+- Primary and secondary appraisals of the event
+> Rasas belong to the Natyashastra. Valence and arousal belong to Russell's circumplex. Numbered muscle movements, called action units, are the code of FACS. Appraisals belong to Lazarus.
 
 Q: In the Natyashastra, the outward expressions of an emotion, such as tears or trembling, are called:
 - Vibhava
 - *Anubhava
 - Sthayi bhava
 - Rasa
-> Vibhava are causes; anubhava are expressions.
+> Vibhava are the causes of the emotion. Anubhava are the outward expressions, such as tears. Sthayi bhava is the lasting emotion underneath. Rasa is what the audience tastes.
 
 Q: Patient S.M., with bilateral amygdala damage, showed:
-- Loss of all emotions
-- Hypersexuality and hyperorality
-- Inability to feel disgust
+- Loss of all emotions, both pleasant and unpleasant
+- Hypersexuality and hyperorality, with a tame manner
+- Inability to feel disgust, with fear still intact
 - *Absent fear to external threats but intact other emotions
-> She lacked fear of external threats.
+> She did not lose all emotions. Hypersexuality and hyperorality belong to Klüver-Bucy syndrome. Loss of disgust is linked with the insula. She did not fear dangers outside her body, and her other emotions remained.
 
 Q: The somatic marker hypothesis is associated with:
 - *Damasio
 - LeDoux
 - Papez
 - Plutchik
-> Damasio, from vmPFC patients and the Iowa Gambling Task.
+> Damasio proposed it after work with people who had damage to the vmPFC. LeDoux described the two roads to fear. Papez described a loop for emotion. Plutchik made a wheel of emotions.
 
 Q: Hiding one's anger behind a calm face, according to Gross, is:
-- Cognitive change
-- Situation selection
+- Cognitive change (reappraisal)
+- Situation selection (avoidance)
 - *Response modulation (suppression)
 - Attentional deployment
-> Acting on the expression after the emotion has formed.
+> Cognitive change would be seeing the event differently. Situation selection would be not going. Hiding the anger is response modulation, because the emotion has already formed. Attentional deployment would be thinking of something else.
 
 Q: Choosing between two attractive job offers is an example of:
 - Avoidance-avoidance conflict
 - Approach-avoidance conflict
 - Double approach-avoidance conflict
 - *Approach-approach conflict
-> Two attractive goals.
+> Avoidance-avoidance needs two bad options. Approach-avoidance needs one goal with a good and a bad side. Double approach-avoidance needs two options that are each mixed. Two attractive offers make an approach-approach conflict.
 
 Q: According to Lazarus and Folkman, "Do I have the resources to handle this?" is:
 - Primary appraisal
 - *Secondary appraisal
 - Reappraisal
 - Emotion-focused coping
-> Secondary appraisal evaluates coping options.
+> Primary appraisal asks whether the event matters. Secondary appraisal asks what I can do and with what resources. Reappraisal is looking again later. Emotion-focused coping is an action that eases the feeling.
 
 Q: The Indian life events scale developed by Gurmeet Singh and colleagues is the:
 - *PSLES
 - SRRS
 - LEDS
 - DS14
-> Presumptive Stressful Life Events Scale.
+> The PSLES is the Indian scale of Gurmeet Singh and colleagues. The SRRS is the scale of Holmes and Rahe. The LEDS is a long interview about events. The DS14 measures Type D.
 
 Q: Kobasa's hardiness research was done with:
-- Medical students during exams
-- Skydivers
-- Rats in a maze
+- Medical students during their final exams
+- Skydivers before and after a jump
+- Rats exposed to shocks in a maze
 - *Business executives during a company break-up
-> Illinois Bell executives.
+> Medical students in exams were studied for changes in immunity. Skydivers belong to opponent-process theory. Rats belong to Selye and Miller. Kobasa studied managers whose company was breaking up.
 
 Q: Allostatic load refers to:
 - *The cumulative physiological cost of repeated or prolonged stress responses
-- The set point for body weight
-- The first stage of GAS
-- A coping strategy
-> McEwen's concept.
+- The set point that the body defends for its weight and its energy stores
+- The first stage of GAS, in which the body gets ready to fight or flee
+- A coping strategy in which a person shares heavy tasks with other people
+> The cost to the body of repeated or long stress is allostatic load. The set point for weight belongs to theories of hunger. The first stage of GAS is alarm. A coping strategy is something that a person does.
 
 Q: Chronic stress, according to Segerstrom and Miller's meta-analysis, tends to:
 - Boost all immune functions
 - *Suppress many immune functions
 - Have no effect on immunity
 - Affect only the skin
-> Chronic stressors produce broad suppression.
+> "Boost all" is wrong; only short stress strengthens some quick defences. Long stress weakens many immune functions. "No effect" does not fit about 300 studies. "Only the skin" is far too narrow.
 
 Q: Which is the correct phase order in stress inoculation training?
 - Application, conceptualisation, skills acquisition
 - Skills acquisition, application, conceptualisation
 - *Conceptualisation, skills acquisition, application
 - Conceptualisation, application, skills acquisition
-> Understand, learn skills, then apply.
+> Application cannot come first, because the person has no skills yet. Starting with skills leaves out the understanding. Conceptualisation, skills acquisition, application is right: understand, learn, use. The last option practises before it teaches.
 
 Q: Expressive writing as a stress intervention is associated with:
 - Jacobson
 - Meichenbaum
 - Benson
 - *Pennebaker
-> Writing about stressful experiences over a few days.
+> Jacobson developed muscle relaxation. Meichenbaum developed stress inoculation. Benson described the relaxation response. Pennebaker asked people to write about hard experiences on a few days.
 
 Q: A recovering stroke patient lacks initiative but denies sadness and enjoys jokes. The best term is:
 - *Apathy
 - Anhedonia
 - Alexithymia
 - Learned helplessness
-> A primary motivational deficit without low mood.
+> Apathy fits, because the drive is gone and he is not sad. Anhedonia would mean that jokes no longer please him. Alexithymia is trouble in naming feelings. Learned helplessness comes from trouble that could not be controlled.
 :::
 `;

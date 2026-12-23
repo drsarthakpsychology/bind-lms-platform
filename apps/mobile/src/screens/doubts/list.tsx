@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { Check, MessagesSquare, Plus } from "lucide-react-native";
+import { Check, Plus } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -11,7 +11,7 @@ import { api } from "@/auth";
 import { Button, Chips, Jyo, QuietEmpty, Screen, screenList, Stone, T, type ScreenList } from "@/ds";
 import { MoreButton, useMorePages } from "@/ds/more";
 import { TabTop } from "@/nav/top";
-import { Fetched, Pill, Tile, TilesSkeleton } from "@/screens/learn/parts";
+import { Fetched, Pill, TilesSkeleton } from "@/screens/learn/parts";
 import { when } from "@/screens/notifications/list";
 import { space, useTheme } from "@/theme";
 
@@ -72,7 +72,6 @@ function useDoubtsBody(): { head: React.ReactNode; list: ScreenList } {
       <Fetched q={q} what="doubts" skeleton={<TilesSkeleton rows={4} />}>
         {(d) => (
           <>
-            {d.wall ? <Tile testID="doubts-wall" quiet icon={MessagesSquare} title="Class wall" meta="Talk with your batch, with or without your name" onPress={() => pushOnce("/wall")} /> : null}
             {d.items.length ? null : <QuietEmpty testID="doubts-empty" art={<Jyo pose="resting" size={64} />} title={mine === "mine" ? "You have not asked anything yet" : "No doubts yet"} body="Ask about anything from the lectures or the reading. The faculty and your batch answer here." />}
           </>
         )}

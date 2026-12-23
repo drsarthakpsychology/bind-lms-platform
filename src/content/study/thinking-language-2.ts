@@ -3,14 +3,21 @@ export const part2 = String.raw`
 # Part II · Beginner: thinking, deciding and language
 
 ## 2.1 Concepts and categories [core][beginner]
-Concepts let us treat new things as instances of the familiar: once you know "fruit", you know a new fruit can be eaten. How concepts are represented is a classic exam question with four answers.
+In 1.1 concepts were one of the building blocks of thought. Look closer now. You see an animal you have never met, call it a dog, and at once you know that it may bark and bite. A concept lets you use old knowledge on a new thing.
 
-| View | A concept is | Strength | Problem |
-|---|---|---|---|
-| **Classical (defining features)** | A list of necessary and sufficient features ("a bachelor is an unmarried adult male") | Fits formal concepts (triangle, prime number) | Most natural concepts have no defining list: what feature do all "games" share? (Wittgenstein's **family resemblance**) |
-| **Prototype** (Eleanor Rosch, 1970s) | An abstract "best example" or average; members are judged by similarity to it | Explains **typicality effects**: a sparrow is judged a bird faster than a penguin; typical members are named first and learned earlier | Ignores variability and knowledge of particular members |
-| **Exemplar** | Stored memories of many actual members; a new item is compared with all of them | Captures variability and unusual members (you know some dogs are tiny) | Heavy on memory; how are exemplars chosen? |
-| **Theory (knowledge)-based** | Concepts are embedded in our explanations of the world | Explains why we classify a raccoon surgically altered to look like a skunk as still a raccoon (Keil): its "inside" matters | Harder to test precisely |
+But what exactly is stored in your mind under "dog"? There are four answers.
+
+### A definition, or a best example?
+The **classical view** says that a concept is a definition. A triangle is a closed figure with three straight sides. Whatever fits is in, whatever does not is out.
+
+This works for triangles and fails for daily life. Try to find one feature that all games share. Cricket, chess and a child throwing a ball alone have only a [[family resemblance = members of a group being alike in overlapping ways, with no single feature that all share]], as **Ludwig Wittgenstein** put it.
+
+In the 1970s **Eleanor Rosch** offered the **prototype view**. We store a [[prototype = the average or best example of a category]], and judge new things by how close they come. This explains [[typicality effects = typical members of a category being recognised faster than unusual ones]]. "A sparrow is a bird" is agreed to faster than "a penguin is a bird".
+
+### Many cases, or a theory?
+The **exemplar view** says that there is no average in the mind. You store the many dogs you have met, and compare a new animal with all of them. That explains how you know that some dogs are tiny. It asks a lot of memory.
+
+The **theory-based view** says that a concept is part of how we explain the world. If a doctor painted a white stripe on a raccoon so that it looked like a skunk, what is it? Even children of about ten say "still a raccoon". What it is **inside** counts, not its looks.
 
 :::widget flow
 {
@@ -49,11 +56,14 @@ Concepts let us treat new things as instances of the familiar: once you know "fr
 }
 :::
 
-### Levels of categories
-Rosch found that categories form a hierarchy, and one level is privileged:
-- **Superordinate**: furniture, vehicle, fruit.
-- **Basic level**: chair, car, mango. Named first by children, used most in everyday speech, and the most informative level at which members still look alike.
-- **Subordinate**: kitchen chair, Maruti Swift, Alphonso mango. Experts often shift their "basic level" downwards (a mango farmer thinks first in varieties).
+### The level we think at
+You see a thing with four legs and a back. You say "chair", not "furniture", and not "kitchen chair". Rosch found that one level comes first.
+
+- **Superordinate**: furniture, vehicle, fruit. Wide, with little in common to picture.
+- **Basic level**: chair, car, mango. Children learn these names first, and we use them most.
+- **Subordinate**: kitchen chair, Alphonso mango. Fine detail.
+
+Experts move down. A mango farmer thinks first of the variety.
 
 :::widget sort
 {
@@ -70,13 +80,18 @@ Rosch found that categories form a hierarchy, and one level is privileged:
 }
 :::
 
-### How people form concepts in the laboratory
-- **Clark Hull (1920)** taught people to give nonsense names to Chinese characters that shared a common radical. They learned to name new characters correctly without being able to say what the common feature was: concept learning can be **implicit**.
-- **Jerome Bruner, Jacqueline Goodnow and George Austin** (1956) gave people cards varying in shape, colour, number of figures and borders, and asked them to discover a concept (for example "two red figures") by choosing cards and getting feedback. They identified strategies:
-  - **Simultaneous scanning**: holding every possible hypothesis in mind and eliminating them; logically ideal but overloads memory.
-  - **Successive scanning**: testing one hypothesis at a time.
-  - **Conservative focusing**: taking a positive card as a focus and changing **one** feature at a time; efficient and safe.
-  - **Focus gambling**: changing **several** features at once; risky, sometimes fast.
+### How people discover a concept
+**Clark Hull** taught people made-up names for Chinese characters. Those that shared a hidden part shared a name. People began to name new characters correctly and could not say why. So concepts can be learned **implicitly**, without knowing the rule.
+
+**Jerome Bruner**, **Jacqueline Goodnow** and **George Austin** let people discover a rule, such as "two red figures", by choosing cards and hearing yes or no. They saw four strategies.
+
+- **Simultaneous scanning**: keep every possible rule in mind and cross them off. Perfect in theory, too heavy for memory.
+- **Successive scanning**: test one rule at a time.
+- **Conservative focusing**: start from a "yes" card and change **one** feature each time. Safe and efficient.
+- **Focus gambling**: change **several** features at once. Fast if you are lucky.
+
+### Why this matters for diagnosis
+A diagnosis is a concept too. Students often learn the prototype and miss everyone who differs from it.
 
 :::widget decide
 {
@@ -89,6 +104,8 @@ Rosch found that categories form a hierarchy, and one level is privileged:
   ]
 }
 :::
+
+So learn the criteria, and then collect cases: typical, unusual and borderline ones. Put them next to their look-alikes. Think of [[catatonia -> psychosis/3.1]] in anyone who has stopped moving and speaking, whatever the diagnosis on the file.
 
 :::recall
 1. What is a prototype, and what effect supports prototype theory? || A best example or average of a category; typicality effects.
@@ -103,31 +120,38 @@ Q: People verify "A robin is a bird" faster than "An ostrich is a bird." This is
 - The classical view of concepts
 - Conservative focusing
 - Functional fixedness
-> Typical members, closer to the prototype, are categorised faster.
+> A robin is close to the prototype of a bird, so the answer comes fast. On the classical view both fit the definition and should be equally fast. Conservative focusing is a way to discover a rule. Functional fixedness is about the use of objects.
 :::
 
 ## 2.2 Reasoning: deduction and induction [core][beginner]
-- **Deductive reasoning** goes from general premises to a conclusion that **must** follow if the premises are true. It is judged by **validity**: does the conclusion follow logically?
-- **Inductive reasoning** goes from particular observations to a general conclusion that is **probably** true. It is judged by **strength**: how well do the observations support it?
+Concepts are the bricks. Reasoning puts them together to reach something new. There are two directions.
 
-### Validity is not truth
-"All psychologists are doctors. Kavya is a psychologist. So Kavya is a doctor." The argument is **valid** (the conclusion follows), but the first premise is false, so the conclusion need not be **true**. An argument can be invalid with a true conclusion, too.
+**Deductive reasoning** goes from general statements to a conclusion that **must** follow. All mammals breathe, a whale is a mammal, so a whale breathes. **Inductive reasoning** goes from cases to a general conclusion that is **probably** true. Every crow I have seen is black, so crows are black. One white crow is enough to spoil it.
+
+### Valid is not the same as true
+We judge a deduction by its [[validity = whether the conclusion must follow if the premises are taken as true]]. Validity asks only about the form. Take this: "All psychologists are doctors. Asha is a psychologist. So Asha is a doctor." The form is right, so it is **valid**. The first statement is false, so the conclusion need not be **true**.
+
+An argument from cases is judged by its **strength**: how well do the cases support it?
 
 :::widget sort
 {"prompt": "Ignore whether each conclusion is true in real life. Is the argument valid?", "buckets": ["Valid", "Invalid"], "items": [{"text": "All mammals can fly. Cows are mammals. So cows can fly.", "bucket": 0, "why": "Valid: the conclusion follows. It is false only because the first premise is false."}, {"text": "All flowers need water. Roses need water. So roses are flowers.", "bucket": 1, "why": "Invalid: many things need water. The believable conclusion tempts people to accept it. This is belief bias."}, {"text": "No reptiles have fur. All snakes are reptiles. So no snakes have fur.", "bucket": 0, "why": "Valid, and true as well."}, {"text": "Some students are tired. Some tired people are hungry. So some students are hungry.", "bucket": 1, "why": "Invalid: the tired students and the hungry tired people may be different people."}, {"text": "All doctors are graduates. Rekha is not a graduate. So Rekha is not a doctor.", "bucket": 0, "why": "Valid: this is denying the consequent (modus tollens)."}, {"text": "All doctors are graduates. Rekha is a graduate. So Rekha is a doctor.", "bucket": 1, "why": "Invalid: affirming the consequent. Plenty of graduates are not doctors."}]}
 :::
 
-### Syllogisms and their traps
-- **Belief bias**: people accept invalid arguments with believable conclusions and reject valid ones with unbelievable conclusions. ("All flowers need water. Roses need water. So roses are flowers." Invalid, but it feels right.)
-- **Atmosphere effect** (Woodworth and Sells, 1935): premises with "some" or "not" create an "atmosphere" that pulls people towards conclusions with "some" or "not".
+### Two traps in syllogisms
+A [[syllogism = an argument with two statements and a conclusion that is said to follow from them]] looks simple and fools nearly everybody.
 
-### Conditional reasoning: if P then Q
-| Form | Pattern | Valid? |
+- **Belief bias**: we accept a conclusion because we believe it. "All flowers need water. Roses need water. So roses are flowers." It is true and it does **not** follow.
+- **Atmosphere effect**: the word "some" or "not" in the statements makes a conclusion with "some" or "not" sound right.
+
+### If P, then Q
+Most rules in clinic have the form "if P, then Q". There are four ways to use them. Two are safe.
+
+| Form | How it runs | Valid? |
 |---|---|---|
-| **Modus ponens** | If P then Q; P; so Q | Valid |
-| **Modus tollens** | If P then Q; not Q; so not P | Valid, but people find it hard |
-| **Affirming the consequent** | If P then Q; Q; so P | **Invalid** (a common error) |
-| **Denying the antecedent** | If P then Q; not P; so not Q | **Invalid** |
+| **Modus ponens** | P is so, therefore Q | Yes |
+| **Modus tollens** | Q is not so, therefore not P | Yes, though many miss it |
+| **Affirming the consequent** | Q is so, therefore P | **No** |
+| **Denying the antecedent** | P is not so, therefore not Q | **No** |
 
 :::widget flow
 {
@@ -176,11 +200,13 @@ Q: People verify "A robin is a bird" faster than "An ostrich is a bird." This is
 }
 :::
 
+The third form is the most dangerous one for a clinician. "Panic gives a racing heart. She has a racing heart. So it is panic." Her thyroid may be the cause.
+
 :::widget worked
 {
   "title": "Checking conditional arguments",
   "steps": [
-    { "q": "'If a patient has lithium toxicity, she will have a coarse tremor. Mrs Rao has a coarse tremor. So she has lithium toxicity.' Valid?", "a": "Invalid: affirming the consequent. Tremor can have other causes (anxiety, thyrotoxicosis, valproate, caffeine). Clinically, this is how premature diagnoses happen." },
+    { "q": "'If a patient has lithium toxicity, she will have a coarse tremor. Mrs Rao has a coarse tremor. So she has lithium toxicity.' Valid as logic?", "a": "Invalid: affirming the consequent. Tremor can have other causes (anxiety, thyrotoxicosis, valproate, caffeine). But invalid logic does not mean safe. If she takes lithium, a coarse tremor is a warning: contact the doctor at once, because the lithium level and kidney function must be checked the same day." },
     { "q": "'If it rained last night, the ground is wet. The ground is not wet. So it did not rain.' Valid?", "a": "Valid: modus tollens. If P had been true, Q would have to be true; Q is false, so P is false." },
     { "q": "'If a student studies, she will pass. Neha did not study. So she will fail.' Valid?", "a": "Invalid: denying the antecedent. She might pass for other reasons." }
   ],
@@ -190,8 +216,8 @@ Q: People verify "A robin is a bird" faster than "An ostrich is a bird." This is
 }
 :::
 
-### The Wason selection task
-Peter Wason (1966) showed people four cards, each with a letter on one side and a number on the other: **E, K, 4, 7**. Rule: "If a card has a vowel on one side, it has an even number on the other." Which cards must you turn over to test the rule?
+### Four cards
+**Peter Wason** put four cards on a table: **E, K, 4, 7**. Each has a letter on one side and a number on the other. The rule is, "If there is a vowel on one side, there is an even number on the other." Which cards must you turn to test it? Decide first.
 
 :::widget guess
 {
@@ -204,17 +230,23 @@ Peter Wason (1966) showed people four cards, each with a letter on one side and 
 }
 :::
 
-Why the social version is easier is debated: **pragmatic reasoning schemas** for permission and obligation (Cheng and Holyoak, 1985), an evolved **cheater-detection** module (Leda Cosmides, 1989), or simple familiarity.
+You must turn E, since an odd number behind it breaks the rule. You must also turn 7, since a vowel behind it breaks the rule. Turning 4 can't break anything.
 
-### Two theories of how we reason
-- **Mental logic**: we carry formal inference rules in our heads (Lance Rips, Martin Braine).
-- **Mental models** (Philip Johnson-Laird): we build small models of the situations the premises describe and check whether any model contradicts the conclusion. Errors come when we fail to build all the possible models. Problems needing more models are harder, which fits the data well.
+Why is the beer version so easy? Perhaps we have learned [[pragmatic reasoning schemas = learned rules for permission and duty that help us reason in social situations]]. Perhaps, as **Leda Cosmides** argued, humans evolved to detect cheats. Perhaps it is only more familiar. The matter is open.
 
-### Inductive reasoning and confirmation bias
-In Wason's **2-4-6 task** (1960), people were told that "2, 4, 6" fits a rule and asked to discover it by proposing other triples. Most tested triples like 8-10-12, got "yes", and confidently announced "even numbers rising by two". The rule was simply "**any ascending numbers**". Few tried triples that could prove them wrong (1-7-50). This is **confirmation bias** in hypothesis testing.
+### How do we reason at all?
+**Mental logic** says that we carry rules like modus ponens in our heads. **Mental models**, the theory of **Philip Johnson-Laird**, says that we picture the situations that the statements allow. Then we check whether any picture goes against the conclusion. Errors come when we stop after the first picture. Problems that need more pictures are in fact harder.
+
+### Looking for a no
+Wason told people that 2, 4, 6 fits a rule. They could test other triples. Most tried 8, 10, 12 and heard "yes". They then said, "Even numbers going up by two." Wrong. The rule was **any rising numbers**. Few tried a triple such as 1, 7, 50, which would have shown their mistake.
+
+This is [[confirmation bias = looking for facts that support an idea and overlooking those against it]] at work. A test that can only say yes teaches you nothing. Good science, and a good interview, ask for the "no". [[Hypotheses that can be shown false -> research-methods/1.3]] rest on this.
+
+### An Indian way to reason
+Indian philosophers built their own full theory of inference, long before modern logic. It asks for a reason **and** a familiar example.
 
 :::example Indian logic: the five-step inference
-The Nyaya school of Indian philosophy described **anumana** (inference) in five members, a structure taught for over two thousand years: (1) **pratijna**, the claim ("the hill has fire"); (2) **hetu**, the reason ("because it has smoke"); (3) **udaharana**, the example with the general rule ("wherever there is smoke there is fire, as in a kitchen"); (4) **upanaya**, application ("this hill has smoke of that kind"); (5) **nigamana**, the conclusion ("so the hill has fire"). It combines deduction with an inductive example, and it appears in the logical reasoning part of general papers.
+The Nyaya school of Indian philosophy described **anumana** (inference) in five members, a structure taught for over two thousand years: (1) **pratijna**, the claim ("the hill has fire"); (2) **hetu**, the reason ("because it has smoke"); (3) **udaharana**, the example with the general rule ("wherever there is smoke there is fire, as in a kitchen"); (4) **upanaya**, application ("this hill has smoke of that kind"); (5) **nigamana**, the conclusion ("so the hill has fire"). It combines deduction with an inductive example. More on this is in [[Nyaya and the ways of knowing -> foundations/2.6]].
 :::
 
 :::recall
@@ -227,43 +259,47 @@ The Nyaya school of Indian philosophy described **anumana** (inference) in five 
 
 :::mcq
 Q: "If the patient has a UTI, she will have a fever. She has a fever. So she has a UTI." This argument:
-- Is valid by modus ponens
-- Is valid by modus tollens
+- Is valid by the rule of modus ponens
+- Is valid by the rule of modus tollens
 - *Commits the error of affirming the consequent
 - Commits the error of denying the antecedent
-> Fever has many causes; Q does not establish P.
+> The argument goes from Q (fever) back to P (UTI), which is affirming the consequent. Modus ponens would start from the UTI. Modus tollens would start from no fever. Denying the antecedent would start from no UTI.
 
 Q: The mental models theory explains reasoning errors mainly by:
 - A lack of formal logic rules in the mind
 - *Failing to build every possible model
 - Emotional interference with working memory
 - Poor vocabulary for logical terms
-> Harder problems need more models, and people stop too soon.
+> We stop before building every possible model, and miss the one that breaks the conclusion. Lacking formal rules is what a mental logic theorist would discuss. Emotion can disturb reasoning, but it is not the core of this theory. Poor vocabulary is not its explanation either.
 :::
 
 ## 2.3 Problem solving: from insight to search [core][beginner]
-### The Gestalt view: restructuring
-Gestalt psychologists saw problem solving as **restructuring** the problem until the solution "falls into place".
-- **Max Wertheimer** (1945) contrasted **productive thinking** (understanding the structure of a problem, so you can solve new versions) with **reproductive thinking** (reusing past solutions).
-- **Karl Duncker** (1945) studied functional fixedness (the candle problem) and the **radiation problem**: how can a doctor destroy a tumour with rays without destroying healthy tissue the rays pass through?
-- **Norman Maier** (1931): the **two-string problem**. Two strings hang from the ceiling, too far apart to hold both. Solution: tie a pair of pliers to one string and swing it like a pendulum. When the experimenter casually brushed a string to set it swinging, many people then solved it, often without noticing the hint.
+Section 1.2 gave you the obstacles: mental set and functional fixedness. This section gives the great theories. The first says that solving is **seeing differently**. The second says that it is **searching**.
 
-### Mental set: Luchins' water jars
-Abraham Luchins (1942) gave people problems such as: "Jar A holds 21, B holds 127, C holds 3. Measure out exactly 100." The answer is B minus A minus 2C. After five such problems, he gave one that could be solved by the same long method **or** by a simple one (A minus C).
+### Gestalt: see it differently
+For the Gestalt psychologists a problem is solved by [[restructuring = seeing the parts of a problem in a new relation to each other]]. **Max Wertheimer** separated two kinds of thinking. **Productive** thinking grasps the structure, so you can solve new versions as well. **Reproductive** thinking repeats what worked before. A student who understands why a formula works has the first. One who learned it by heart has the second.
+
+**Norman Maier** hung two strings from a ceiling, too far apart to hold both. The answer was to tie pliers to one and let it swing. When he brushed against a string "by accident", many people solved it. Few knew where the idea had come from.
+
+### Mental set: the water jars
+**Abraham Luchins** asked people to measure water with three jars. Jar A holds 21, B holds 127, C holds 3. Get exactly 100. The way is B minus A minus C twice. Five problems in a row went like this. Then came one that also had a very short way.
 
 :::widget reveal
 {
   "prompt": "Predict what most people did on the critical problem, and what happened on a later problem that could be solved only by the simple method.",
-  "answer": "Most kept using the long B − A − 2C method when A − C would do, and many failed the problem that the long method could not solve, even though it was easy. People who had not done the training problems found the simple solution at once. This rigidity is called mental set, or Einstellung. When Luchins simply wrote 'Don't be blind!' on the paper, about half of the trained group broke the set."
+  "answer": "Most kept using the long method (B minus A minus 2C) when A minus C would do, and many failed the problem that the long method could not solve, even though it was easy. People who had not done the training problems found the simple solution at once. This rigidity is called mental set, or Einstellung. When Luchins simply wrote 'Don't be blind!' on the paper, about half of the trained group broke the set."
 }
 :::
 
-### The information-processing view: search through a problem space
-Allen Newell and Herbert Simon (1972) modelled problem solving as **search** through a **problem space**: an **initial state**, a **goal state**, **operators** (allowed moves) and the **intermediate states** they create. Their computer program, the **General Problem Solver**, used heuristics that people also use:
-- **Means-ends analysis**: find the biggest difference between where you are and the goal, and pick an operator that reduces it, setting up **sub-goals** when an operator cannot yet be used.
-- **Hill climbing**: always take the step that seems to move closest to the goal. Simple, but it can trap you on a "foothill" where any move looks worse.
-- **Working backwards**: start from the goal (useful in mazes and proofs).
-- **Analogy**: use the solution of a similar problem.
+### Newell and Simon: search
+**Allen Newell** and **Herbert Simon** saw solving as a walk through a [[problem space = all the states a problem can be in, and the moves that lead from one to another]]. You begin in an **initial state**, want to reach a **goal state**, and have **operators**, the moves that are allowed.
+
+A computer could try every move. People can't, so they use heuristics:
+
+- **Means-ends analysis**: find the biggest gap between now and the goal, and reduce it. If you can't yet, make that your next, smaller goal.
+- **Hill climbing**: always take the step that brings you nearer.
+- **Working backwards**: start at the goal, as in a maze.
+- **Analogy**: use the answer to a similar problem.
 
 :::widget flow
 {
@@ -295,6 +331,9 @@ Allen Newell and Herbert Simon (1972) modelled problem solving as **search** thr
 }
 :::
 
+### When nearer is not better
+Hill climbing can trap you. In fog you climb until every step leads down, and you are on a small hill beside the mountain. Some problems need a step away from the goal first.
+
 :::widget guess
 {
   "prompt": "The Tower of Hanoi: move a stack of three discs, one at a time, from the left peg to the right peg, never putting a bigger disc on a smaller one. What is the minimum number of moves?",
@@ -306,8 +345,14 @@ Allen Newell and Herbert Simon (1972) modelled problem solving as **search** thr
 }
 :::
 
-### Analogy: the radiation problem
-Mary Gick and Keith Holyoak (1980) told people a story about a general who captured a fortress by splitting his army into small groups that converged from many roads at once. Then they gave Duncker's radiation problem.
+For any number of discs the fewest moves are 2 raised to that number, minus 1.
+
+In treatment too, things may get harder before they get better. A person in [[exposure therapy -> anxiety/3.1]] first feels more fear.
+
+### Using one answer for another problem
+**Karl Duncker** asked this. A tumour can be destroyed by strong rays, but strong rays also harm healthy tissue on the way. What can the doctor do? The answer is many weak rays from different sides that meet at the tumour.
+
+**Mary Gick** and **Keith Holyoak** first told people a story. A general split his army into small groups, which came by many roads and met at the fortress.
 
 :::widget guess
 {
@@ -321,17 +366,19 @@ Mary Gick and Keith Holyoak (1980) told people a story about a general who captu
 }
 :::
 
-### Experts and novices
-- **Adriaan de Groot** and later **William Chase and Herbert Simon** (1973) showed that chess masters, after a five-second look, recalled real game positions far better than novices, but no better for **randomly** placed pieces. Expertise is a huge store of meaningful **chunks**, not a better memory in general.
-- Experts classify problems by **deep structure** (physics problems by principle, such as conservation of energy); novices by **surface features** (problems "about inclined planes") (Chi, Feltovich and Glaser, 1981).
-- K. Anders Ericsson's **deliberate practice**: focused, effortful practice with feedback, aimed at weaknesses. A large 2014 meta-analysis found it explained only about 12 percent of the differences in performance overall: practice matters, but so do starting abilities, age of starting and other factors.
+People notice what is alike on the **surface**. They miss what is alike in **structure**. So when you study, compare two different cases and ask what is the same underneath.
+
+### What experts have
+Chess masters looked at a real game for five seconds and then rebuilt it far better than beginners. With pieces placed at random, the advantage nearly vanished. **William Chase** and **Herbert Simon** concluded that masters do not have better memories. They have thousands of stored [[chunks = groups of items that are remembered as one meaningful unit]].
 
 :::widget compare
 {"title": "How a novice and an expert see the same problem", "a": {"label": "Novice", "points": ["Sorts problems by surface features ('it has a pulley')", "Recalls few pieces from a real chess position", "Works backwards from the goal, step by step", "Holds every detail in working memory", "Slow, effortful, easily overloaded"], "summary": "The novice sees many separate details and has to reason through each one."}, "b": {"label": "Expert", "points": ["Sorts problems by deep principle ('conservation of energy')", "Recalls whole meaningful chunks, but no better for random positions", "Works forwards from a recognised pattern", "Uses large, well-organised knowledge in long-term memory", "Fast, and spots what matters first"], "summary": "Expertise is mostly organised, domain-specific knowledge, built by years of practice. It does not transfer well to other fields."}}
 :::
 
-### Incubation
-Taking a break from an unsolved problem sometimes helps. Explanations include rest, forgetting a misleading approach (breaking mental set), and continued unconscious processing. A 2009 meta-analysis found a reliable, modest incubation effect, strongest for creative problems with many possible answers.
+**K. Anders Ericsson** stressed **deliberate practice**: effortful work on your weak points, with feedback. It matters. It is not everything. In one large review it explained about 12 percent of the differences between people.
+
+### Leaving it alone for a while
+[[Incubation = a break from a problem after which the solution comes more easily]] helps a little, mostly in creative problems with many good answers. Rest may be the reason, or forgetting a wrong approach. Some believe that the mind works on without our noticing.
 
 :::recall
 1. Contrast productive and reproductive thinking. || Productive: grasping the problem's structure. Reproductive: reusing old solutions.
@@ -345,59 +392,30 @@ Taking a break from an unsolved problem sometimes helps. Explanations include re
 Q: In Luchins' water-jar experiment, participants who kept using a long formula when a short one would work showed:
 - Functional fixedness
 - Means-ends analysis
-- Incubation
+- Incubation after a break
 - *Einstellung (mental set)
-> Persisting with a learned method is Einstellung.
+> Keeping to the learned formula is Einstellung, or mental set. Functional fixedness is about the use of an object. Means-ends analysis reduces the gap to the goal. Incubation is a helpful break.
 
 Q: A heuristic that always chooses the move bringing you closest to the goal, and can get stuck, is:
 - Means-ends analysis
 - Working backwards
 - *Hill climbing
 - An algorithm
-> Hill climbing can trap you at a local peak.
+> Hill climbing always moves nearer and can get stuck on a small hill. Means-ends analysis can set a smaller goal and step aside. Working backwards starts from the goal. An algorithm is sure to reach the answer.
 :::
 
 ## 2.4 Decisions: heuristics and biases [core][beginner]
-**Normative** theories say how a perfectly rational person **should** decide (expected utility theory: choose the option with the highest probability-weighted value). **Descriptive** theories say how people **actually** decide.
+A problem has an answer to be found. A decision asks you to **choose**, often without knowing how things will turn out.
 
-### Bounded rationality
-Herbert Simon (Nobel Prize in economics, 1978) argued that people have limited time, information and processing capacity, so they show **bounded rationality**: they **satisfice**, choosing the first option that is "good enough", rather than **optimise**. Buying a phone, you stop at the first that meets your budget and needs, not after comparing all 300 models.
+Two kinds of theory must be kept apart. A **normative** theory says how a perfectly rational person **should** choose. The main one is **expected utility**: weigh each result by its value and its chance, and take the best. A **descriptive** theory says how people **do** choose.
 
-### Tversky and Kahneman's three heuristics (1974)
-Amos Tversky and Daniel Kahneman (Nobel Prize 2002, after Tversky's death) showed that people judge probabilities using shortcuts that cause predictable errors.
+### Good enough is often good enough
+You need a phone. Do you compare 300 models? No. You take the first one that fits your budget and needs. **Herbert Simon** called this [[satisficing = choosing the first option that is good enough instead of searching for the best]].
 
-**1. Representativeness**: judging probability by how much something resembles a typical case.
-- **The Linda problem** (1983): Linda is 31, single, outspoken and very bright; she majored in philosophy and was deeply concerned with discrimination and social justice. Which is more probable: (a) Linda is a bank teller, or (b) Linda is a bank teller and active in the feminist movement?
-- **Base-rate neglect**: ignoring how common something is in the population.
-- **The gambler's fallacy**: believing that after a run of reds, black is "due".
+He did not mean it as blame. Time, facts and brain power are limited, so our rationality is **bounded**. He received the Nobel Prize in economics in 1978.
 
-:::widget guess
-{
-  "prompt": "What percentage of participants judged 'bank teller AND feminist' as more probable than 'bank teller'?",
-  "min": 0,
-  "max": 100,
-  "step": 5,
-  "unit": "%",
-  "answer": [80, 90],
-  "reveal": "About 85 percent. But a conjunction of two things can never be more probable than either one alone: every feminist bank teller is a bank teller. This is the conjunction fallacy. Linda resembles our picture of a feminist, so representativeness overrides probability."
-}
-:::
-
-**2. Availability**: judging frequency by how easily examples come to mind. People overestimate deaths from dramatic, well-reported causes (plane crashes, shark attacks) and underestimate quiet ones (diabetes, road accidents in one's own district). After a vivid news story about a suicide, clinicians may overestimate risk in the next few patients.
-
-**3. Anchoring and adjustment**: starting from an initial value (the anchor) and adjusting too little.
-
-:::widget guess
-{
-  "prompt": "People watched a 'wheel of fortune' land on 10 or 65, then estimated the percentage of African countries in the United Nations. Those who saw 10 gave a median of 25 percent. What did those who saw 65 give?",
-  "min": 0,
-  "max": 100,
-  "step": 5,
-  "unit": "%",
-  "answer": [40, 50],
-  "reveal": "About 45 percent. A number they knew was random still dragged their estimates. Anchors work in salary negotiations, in sale prices ('MRP ₹4,999, now ₹1,999') and in clinical judgment, where the first diagnosis offered at handover anchors everyone who follows."
-}
-:::
+### Three shortcuts and their price
+**Amos Tversky** and **Daniel Kahneman** showed that we judge chances with a few shortcuts. Each is useful, and each errs in a way you can predict.
 
 :::widget flow
 {
@@ -446,37 +464,90 @@ Amos Tversky and Daniel Kahneman (Nobel Prize 2002, after Tversky's death) showe
 }
 :::
 
-### Framing and prospect theory
-The same choice described differently can flip decisions. In Tversky and Kahneman's **Asian disease problem** (1981), 600 people are threatened by a disease:
-- **Gain frame**: Programme A saves 200 people; Programme B has a one-third chance of saving all 600 and a two-thirds chance of saving none. **72 percent chose A** (the sure thing).
-- **Loss frame**: With C, 400 people die; with D, a one-third chance that nobody dies and a two-thirds chance that all 600 die. **78 percent chose D** (the gamble).
-A and C are identical; so are B and D.
+The three have long names. The next parts take them one at a time.
+
+### Representativeness: it looks like one
+We judge how likely a thing is by how much it **resembles** our picture of it.
+
+Linda is 31, single, outspoken and very bright. As a student she cared deeply about discrimination and social justice. Which is more likely? (a) She is a bank teller. (b) She is a bank teller and active in the feminist movement.
+
+:::widget guess
+{
+  "prompt": "What percentage of participants judged 'bank teller AND feminist' as more probable than 'bank teller'?",
+  "min": 0,
+  "max": 100,
+  "step": 5,
+  "unit": "%",
+  "answer": [80, 90],
+  "reveal": "About 85 percent. But a conjunction of two things can never be more probable than either one alone: every feminist bank teller is a bank teller. This is the conjunction fallacy. Linda resembles our picture of a feminist, so representativeness overrides probability."
+}
+:::
+
+This is the [[conjunction fallacy = judging two things together as more likely than one of them alone]].
+
+The same shortcut gives two more errors. In [[base-rate neglect = ignoring how common something is when judging how likely it is]] we forget how rare a thing is. In the **gambler's fallacy** we think that after five reds black must be "due".
+
+In clinic: a young man is suspicious and keeps to himself. He looks like schizophrenia. But cannabis use, trauma and social anxiety are all more common.
+
+### Availability and anchoring
+**Availability** is judging how common a thing is by how easily examples come to mind. Plane crashes come easily, so flying feels dangerous. Diabetes makes no headlines, so it feels safe.
+
+**Anchoring** is starting from a first number or idea and not moving far enough from it.
+
+:::widget guess
+{
+  "prompt": "People watched a 'wheel of fortune' land on 10 or 65, then estimated the percentage of African countries in the United Nations. Those who saw 10 gave a median of 25 percent. What did those who saw 65 give?",
+  "min": 0,
+  "max": 100,
+  "step": 5,
+  "unit": "%",
+  "answer": [40, 50],
+  "reveal": "About 45 percent. A number they knew was random still dragged their estimates. Anchors work in salary negotiations, in sale prices ('MRP ₹4,999, now ₹1,999') and in clinical judgment, where the first diagnosis offered at handover anchors everyone who follows."
+}
+:::
+
+In a ward the first diagnosis said at handover becomes the anchor. Everyone who follows moves only a little away from it.
+
+### The same facts in other words
+A disease threatens 600 people. The next picture gives you the same two programmes twice, once as lives saved and once as deaths. Compare what people choose.
 
 :::widget compare
 {"title": "The same choice in two frames", "a": {"label": "Gain frame", "points": ["A: 200 people will be saved", "B: one-third chance all 600 saved, two-thirds chance none saved", "72 percent choose A"], "summary": "Described as lives saved, most people take the sure thing. People are risk-averse for gains."}, "b": {"label": "Loss frame", "points": ["C: 400 people will die", "D: one-third chance nobody dies, two-thirds chance all 600 die", "78 percent choose D"], "summary": "Described as deaths, most people gamble. People are risk-seeking for losses. A equals C and B equals D: only the words changed."}, "caption": "Clinicians frame too: 'a 90 percent survival rate' and 'a 10 percent death rate' lead patients to different choices."}
 :::
 
-**Prospect theory** (Kahneman and Tversky, 1979) explains this:
-- Outcomes are judged as **gains or losses from a reference point**, not as final states.
-- **Loss aversion**: losses hurt about **twice** as much as equal gains please.
-- **Diminishing sensitivity**: people are **risk-averse for gains** and **risk-seeking for losses**.
-- **Probability weighting**: small probabilities are overweighted (why lotteries and insurance both sell).
+This is the **framing effect**. It has a moral for consent. Tell a patient both sides: "90 of 100 people live, and 10 die." [[Consent is a conversation -> ethics-law/1.2]] about facts, and a one-sided frame can push a person.
 
-### More biases worth knowing
-| Bias | What it is | Example |
-|---|---|---|
-| **Sunk cost** | Continuing because of what has already been spent | Sitting through a bad film because the ticket was ₹500; continuing a failing course "because I've done two years" |
-| **Endowment effect** | Valuing something more once you own it | Asking more to sell a mug than you would pay to buy it |
-| **Overconfidence** | Being surer than accuracy justifies | Students predicting marks well above what they get |
-| **Hindsight bias** | "I knew it all along" after the outcome (Fischhoff, 1975) | After a patient's suicide, the warning signs seem obvious in a way they were not before |
-| **Confirmation bias** | Seeking and favouring supporting evidence | Asking only questions that fit the first diagnosis |
+### Prospect theory
+Kahneman and Tversky explained such choices in **prospect theory**. It has four ideas.
+
+- **Reference point**: we feel gains and losses from where we stand, not the final amount.
+- **Loss aversion**: a loss hurts about twice as much as an equal gain pleases.
+- **Diminishing sensitivity**: the first 1,000 rupees matter more than the tenth. So we avoid risk when we can gain and take risk when we can lose.
+- **Probability weighting**: tiny chances feel bigger than they are. That is why both lotteries and insurance sell.
+
+Kahneman received the Nobel Prize in 2002. Tversky had died before.
+
+### Four more biases
+- **Sunk cost**: you go on because of what you have already spent. The money is gone either way.
+- **Endowment effect**: a thing is worth more to you once it is yours.
+- **Overconfidence**: you are surer than you are right.
+- **Hindsight bias**: once you know the outcome, it seems that you "knew it all along".
 
 :::widget sort
 {"prompt": "Name the bias in each situation.", "buckets": ["Sunk cost", "Endowment effect", "Overconfidence", "Hindsight bias"], "items": [{"text": "Staying in an engineering course you hate because you have already paid two years' fees", "bucket": 0, "why": "Past costs cannot be recovered, so they should not decide the future."}, {"text": "Refusing ₹15,000 for your old phone when you would only pay ₹10,000 for the same model", "bucket": 1, "why": "Owning something makes it feel more valuable."}, {"text": "Being 'sure' you scored 80 in the exam and getting 58", "bucket": 2, "why": "Confidence ran ahead of accuracy."}, {"text": "After the result, saying you always knew that team would win the final", "bucket": 3, "why": "Knowing the outcome makes it feel predictable."}, {"text": "Holding on to shares that keep falling because 'I have already lost so much on them'", "bucket": 0, "why": "Throwing good money after bad."}, {"text": "A trainee who rates her own diagnoses as 95 percent correct when supervisors agree with 70 percent", "bucket": 2, "why": "Overconfidence is common, and feedback is the cure."}]}
 :::
 
-### Are heuristics bad?
-Gerd Gigerenzer argues that **fast and frugal heuristics** are often **ecologically rational**: they work well in the real world because they fit its structure. In the **recognition heuristic**, if you recognise one of two cities, guess that it is bigger. German students did better than American students at judging which of two American cities was larger, because they recognised only the big ones. Simple rules can beat complex models when information is noisy and limited.
+:::trap Hindsight after a tragedy
+After a patient's suicide the warning signs look clear. They did not look so clear before. Families and staff often blame themselves with a knowledge they did not have. Review what was done honestly, against what was known **then**.
+:::
+
+### Are shortcuts bad?
+**Gerd Gigerenzer** says no. Simple rules often work **because** the world has a structure they fit. He calls them **fast and frugal heuristics**.
+
+Take the **recognition heuristic**. Which of two foreign cities is bigger? Guess the one whose name you know. German students did well in this way on American cities, sometimes better than Americans, who knew both names.
+
+### Stop and ask what else
+What matters is to know when a shortcut fits. In an emergency, stop for a moment.
 
 :::widget decide
 {
@@ -489,6 +560,8 @@ Gerd Gigerenzer argues that **fast and frugal heuristics** are often **ecologica
   ]
 }
 :::
+
+Ask "What else could this be?" before you write the diagnosis. New anxiety symptoms need [[a look for physical causes -> anxiety/2.7]].
 
 :::recall
 1. What is satisficing? || Choosing the first option that is good enough, rather than the best possible (Simon).
@@ -504,20 +577,29 @@ Q: After seeing news of two plane crashes, a man decides to drive 1,500 km inste
 - Anchoring on the first number heard
 - The endowment effect for his own car
 - Satisficing between travel options
-> Vivid, easily recalled examples inflate judged risk.
+> Vivid news makes crashes easy to recall, and so they seem common, which is availability. Anchoring needs a first number, and none was given. The endowment effect is about valuing what you own. Satisficing is taking what is good enough, but he believes that he chose the safer way.
 
 Q: People prefer a sure gain of ₹5,000 to a 50 percent chance of ₹10,000, but prefer a 50 percent chance of losing ₹10,000 to a sure loss of ₹5,000. Prospect theory calls this:
 - Loss aversion, with no effect of framing
 - The gambler's fallacy after a run of losses
 - *Risk aversion for gains, risk seeking for losses
 - The recognition heuristic for familiar sums
-> Diminishing sensitivity produces opposite risk attitudes in gains and losses.
+> People took the sure gain and gambled to avoid the loss, so they avoid risk for gains and seek it for losses. Framing plays a part here, so "no effect of framing" is wrong. The gambler's fallacy needs a run of earlier results. The recognition heuristic is about known and unknown names.
 :::
 
 ## 2.5 Metacognition: thinking about thinking [core][beginner]
-John Flavell (1979) coined **metacognition**: knowledge about, and control of, one's own thinking. It has two sides.
-- **Metacognitive knowledge**: what you know about cognition. Flavell divided it into knowledge of **persons** ("I learn better in the morning"), **tasks** ("recall is harder than recognition") and **strategies** ("self-testing works better than rereading").
-- **Metacognitive regulation**: **planning** (how will I tackle this?), **monitoring** (am I understanding? am I on track?) and **evaluating** (did it work?).
+In 2.4 you saw that the mind errs in regular ways. Can it watch itself? It can, to a degree. **Metacognition** is knowing about your own thinking and steering it. **John Flavell** gave it the name in the 1970s.
+
+"I have read this page and taken in nothing" is metacognition. So is turning back to read it again.
+
+### What you know, and what you do
+**Metacognitive knowledge** is what you know about thinking. Flavell named three kinds:
+
+- **Person**: "I learn better in the morning."
+- **Task**: "Recalling is harder than recognising."
+- **Strategy**: "Testing myself works better than reading again."
+
+**Metacognitive regulation** is what you do with it: **planning**, **monitoring** and **evaluating**.
 
 :::widget flow
 {
@@ -549,19 +631,21 @@ John Flavell (1979) coined **metacognition**: knowledge about, and control of, o
 }
 :::
 
-Thomas Nelson and Louis Narens (1990) described a **meta level** that **monitors** an object level (thinking itself) and **controls** it, for example deciding to restudy an item judged poorly learned.
+Another model, by **Thomas Nelson** and **Louis Narens**, has two levels. The lower one thinks. The upper one **monitors** it and **controls** it, for example by deciding to study a weak chapter again.
 
-### Judgments we make about our memory
-- **Judgments of learning (JOLs)**: "How likely am I to remember this tomorrow?" JOLs made immediately after study are inflated by fluency; **delayed JOLs** are much more accurate.
-- **Feeling of knowing**: sensing you know an answer you cannot recall now, as in the tip-of-the-tongue state.
-- **Calibration**: how well confidence matches accuracy.
+### Can you judge your own memory?
+Three terms describe such judgements.
 
-### Illusions of competence
-Rereading notes and highlighting make material feel **fluent** and familiar, so students feel they know it. Self-testing feels harder but works better. Many students' study habits are guided by metacognitive illusions.
+- A [[judgment of learning = a person's guess about how well he or she will remember something later]] is poor when made right after reading. Made a day later, it is far better, because you must really try to recall.
+- A **feeling of knowing** says, "I know it, it is on the tip of my tongue."
+- **Calibration** is how well your confidence fits the truth.
+
+### Why rereading fools you
+Read a page three times and it goes down smoothly. The mind takes this [[fluency = the feeling of ease when something is read or thought]] for knowledge. That is an **illusion of competence**. Testing yourself feels harder and teaches more.
 
 :::widget decide
 {
-  "scene": "Pooja is preparing for a competitive psychology exam. She reads each chapter twice, highlights it, and rates herself 9 out of 10 on every topic. In her first mock she scores 41 percent and is shocked.",
+  "scene": "Pooja is preparing for a big psychology exam. She reads each chapter twice, highlights it, and rates herself 9 out of 10 on every topic. In her first mock she scores 41 percent and is shocked.",
   "ask": "What is the best metacognitive advice?",
   "choices": [
     { "label": "Read each chapter a third time with a different colour highlighter", "verdict": "harm", "outcome": "She feels even more confident and her next mock score barely moves.", "why": "Rereading builds fluency, which is mistaken for knowledge. Her confidence and accuracy are badly calibrated." },
@@ -571,12 +655,19 @@ Rereading notes and highlighting make material feel **fluent** and familiar, so 
 }
 :::
 
-### The Dunning-Kruger effect, and a caution
-David Dunning and Justin Kruger (1999) found that people scoring in the **bottom quarter** on tests of logic, grammar and humour estimated themselves to be **above average** (around the 60th percentile), while top scorers slightly underestimated themselves. The explanation offered: the skills needed to do well are the skills needed to judge how well you did. Critics have since shown that part of the pattern is a **statistical artefact** (regression to the mean plus a general "better than average" tendency), so the effect is real but smaller than popular accounts suggest.
+[[Why recall strengthens memory -> learning-memory/3.3]] explains the second half of this advice.
 
-:::clinician
-Metacognition has clinical uses. Adrian Wells' **metacognitive therapy** targets beliefs about thinking (for example "worrying keeps me safe" and "my worry is uncontrollable") in generalised anxiety and depression, rather than the content of worries. **Metacognitive training** for psychosis (Moritz and Woodward) is a group programme that makes cognitive biases, such as jumping to conclusions and overconfidence in errors, visible and discussable; meta-analyses show small to moderate effects on delusions. **Insight** in psychosis can be seen partly as a metacognitive capacity (clinical insight versus cognitive insight, measured by the Beck Cognitive Insight Scale).
-:::
+### The Dunning-Kruger effect, with care
+**David Dunning** and **Justin Kruger** gave students tests in logic, grammar and humour. The weakest quarter thought they were above average. The best slightly underrated themselves. Their explanation: the skill that you need to do well is the same skill that you need to see that you did badly.
+
+Be careful when you quote it. Part of the pattern is statistics. Extreme scores drift towards the middle when measured in another way, and most people think they are a little above average. So the effect is smaller than the internet says. And it is no name to call other people by.
+
+### Metacognition in treatment
+Beliefs about thinking can keep a person ill. "Worrying keeps my family safe." "I can't stop my worry." **Metacognitive therapy**, developed by **Adrian Wells**, works on such beliefs, and not on the content of each worry. It is used in [[generalised anxiety -> anxiety/2.1]] and depression.
+
+**Metacognitive training** for psychosis is a group programme. People learn, with everyday puzzles, how all of us jump to conclusions and feel too sure. It has a small to moderate effect on delusions, and is given together with other care.
+
+**Insight** in psychosis is partly metacognition: can I step back and ask whether my belief might be wrong? A clinician calls this [[cognitive insight = the ability to doubt one's own beliefs and to accept that they may be mistaken]].
 
 :::recall
 1. Name Flavell's three kinds of metacognitive knowledge. || Person, task, strategy.
@@ -591,27 +682,35 @@ Q: A student stops studying a topic because it "feels familiar" after rereading,
 - Accurate calibration of her learning
 - The testing effect working as intended
 - Functional fixedness about her notes
-> Fluency is mistaken for durable learning.
+> Rereading made the text feel easy, and she took ease for knowledge, which is an illusion of competence. Accurate calibration would have told her that she would forget. The testing effect needs a test, and she did none. Functional fixedness is about the use of objects.
 :::
 
 ## 2.6 Language and thought [core][beginner]
-Does the language you speak shape how you think? Or does thought come first?
+You often think in words. Then do the words shape the thought? A Hindi speaker must choose between "chacha" and "mama", and an English speaker says "uncle" for both. Do they think differently about family?
 
-### The linguistic relativity hypothesis
-Edward Sapir and his student Benjamin Lee Whorf (1940s) proposed:
-- **Strong version (linguistic determinism)**: language **determines** thought; you cannot think what your language has no words for.
-- **Weak version (linguistic relativity)**: language **influences** perception, memory and habits of thought.
+### Two versions of one idea
+**Edward Sapir** and his student **Benjamin Lee Whorf** argued that language shapes thought. Their idea, the [[Sapir-Whorf hypothesis = the idea that the language we speak shapes the way we think]], comes in two strengths.
 
 :::widget compare
 {"title": "Two versions of the Sapir-Whorf hypothesis", "a": {"label": "Strong: determinism", "points": ["Language determines thought", "No word means no concept", "Hopi speakers could not think of time as a quantity", "Little support: the Dani remember focal colours well with only two colour terms"], "summary": "The strong version has largely been rejected."}, "b": {"label": "Weak: relativity", "points": ["Language influences thought", "Words make some distinctions easier and faster", "Berinmo speakers discriminate colours best across their own colour boundary", "Language shapes habits of attention and memory"], "summary": "The weak version has good support: language nudges perception and memory, but does not imprison thought."}}
 :::
 
-Whorf claimed the Hopi language had no words for time as a quantity, so Hopi speakers thought about time differently. Later fieldwork (Malotki, 1983) found the Hopi language does have rich ways of expressing time. The popular claim that "Eskimos have hundreds of words for snow" is also exaggerated.
+Learn to keep them apart. The strong version, **linguistic determinism**, says that language **decides** what we can think. The weak one, **linguistic relativity**, says that it **influences** how we think.
 
-### Colour: the test case
-- **Brent Berlin and Paul Kay** (1969) found that languages have between two and eleven **basic colour terms**, added in a fairly fixed order (black and white; then red; then green or yellow; then blue; then brown; then purple, pink, orange, grey). Colour naming seems constrained by the visual system.
-- **Eleanor Rosch Heider** (1972) studied the **Dani** of New Guinea, who have only two colour terms (roughly dark-cool and light-warm). They still remembered **focal** colours (the "best" red) better than non-focal ones, as English speakers do. Evidence **against** the strong version.
-- But later studies support the weak version. The **Berinmo**, also of New Guinea, have a boundary between two colour terms ("nol" and "wor") in the green-yellow region. They discriminated colours better across their boundary than within it, and not at the English blue-green boundary (Roberson and colleagues, 2000). Russian speakers, who have separate basic words for light blue ("goluboy") and dark blue ("siniy"), were faster at telling apart blues across that boundary, an advantage that disappeared when they did a verbal task at the same time (Winawer and colleagues, 2007).
+Whorf said that the Hopi people of North America had no words for time as something you count. Later fieldwork found many. The famous "hundreds of Eskimo words for snow" are an exaggeration too.
+
+### Colour puts it to the test
+The colours of the rainbow have no borders. Languages draw them in different places. That makes colour a good test.
+
+**Brent Berlin** and **Paul Kay** compared many languages. They found from two to eleven basic colour words. New ones came in nearly the same order everywhere: black and white, then red, then green or yellow, then blue. So names do not fall just anywhere. The eye seems to guide them.
+
+**Eleanor Rosch**, then Rosch Heider, studied the **Dani** of New Guinea, who have two colour words. They still remembered the best, purest red better than an unclear one, as English speakers do. No word, and yet a clear colour. This counts **against** the strong version.
+
+### Where words do make a difference
+Other results support the weak version.
+
+- The **Berinmo** of New Guinea have a border between two colour words where English has none. They tell colours apart better across **their** border than within it.
+- **Russian** has separate basic words for light blue and dark blue. Speakers are quicker when two blues lie on different sides of that border. In the study led by **Jonathan Winawer** the gain vanished when they had to repeat words silently at the same time. So language was helping at that very moment.
 
 :::widget sort
 {
@@ -628,16 +727,23 @@ Whorf claimed the Hopi language had no words for time as a quantity, so Hopi spe
 }
 :::
 
+### In our own languages
 :::example Kinship words in Indian languages
 English has one word, "uncle". Hindi distinguishes **chacha** (father's younger brother), **tau** (father's elder brother), **mama** (mother's brother), **phupha** (father's sister's husband) and **mausa** (mother's sister's husband); Tamil and other languages make similar distinctions. Children in such language communities learn the structure of the family partly through these words, and speakers find it natural to think about who belongs to which side. English speakers can still understand the relationships; the words make them quicker and habitual. This is the weak version in everyday life.
 :::
 
-### Three developmental views
-| Theorist | Relation of language and thought | Key ideas |
+In clinic, remember that a patient's language may have no single word for "anxiety" or "depression". That does not mean that the suffering is absent. Listen for "ghabrahat", heat in the head or a heavy heart. [[Culture and language in the interview -> interview-mse/2.12]] shows how to ask.
+
+### Which comes first in a child?
+Three great names gave three answers.
+
+| Theorist | The relation | Key idea |
 |---|---|---|
-| **Jean Piaget** | **Thought comes first**; language reflects the level of cognitive development | **Egocentric speech** in young children (talking aloud without regard to a listener) reflects egocentric thought and fades as thinking becomes social, around 7 |
-| **Lev Vygotsky** (1934) | Thought and language have **separate roots** and **merge** around age 2: thought becomes verbal and speech becomes rational | **Private speech** (talking to oneself) is a tool for self-guidance that goes "underground" as **inner speech**; children use more private speech on harder tasks |
-| **Noam Chomsky** | Language is a **separate, specialised module**, largely independent of general thought | Universal grammar; language acquisition device |
+| **Jean Piaget** | Thought comes first | Self-talk is **egocentric speech** and fades at about 7 |
+| **Lev Vygotsky** | Separate roots, joined at about 2 | Self-talk is **private speech**, a tool for guiding oneself |
+| **Noam Chomsky** | Language is a system of its own | An inborn capacity for grammar |
+
+For Vygotsky, speech travels inwards. First others guide the child with words. Then she guides herself aloud. In the end the words go silent. That is [[inner speech = silent talking to oneself that is used to think, plan and control oneself]].
 
 :::widget flow
 {
@@ -664,6 +770,7 @@ English has one word, "uncle". Hindi distinguishes **chacha** (father's younger 
 }
 :::
 
+### A child who talks to herself
 :::widget decide
 {
   "scene": "In a Pune nursery, four-year-old Ira talks to herself while building a block tower: “Big one at the bottom… no, that's wobbly… slowly, slowly.” Her teacher worries she has a problem and tells her to work quietly.",
@@ -675,6 +782,8 @@ English has one word, "uncle". Hindi distinguishes **chacha** (father's younger 
   ]
 }
 :::
+
+Adults do it too: "Keys, phone, purse." It is normal. It is also not the same as [[hearing voices -> interview-mse/2.5]]. In self-talk you know that the words are your own.
 
 :::recall
 1. Distinguish the strong and weak versions of the Sapir-Whorf hypothesis. || Strong: language determines thought. Weak: language influences thought.
@@ -689,31 +798,47 @@ Q: Which finding gives the clearest support for the weak version of linguistic r
 - Languages add basic colour terms in a fairly fixed order
 - The Hopi language turns out to have many ways of expressing time
 - *Russian speakers tell apart blues faster across their naming boundary
-> A naming boundary producing a discrimination advantage shows language influencing perception.
+> Russian speakers were faster across a border that only their language draws, so language helped them to see. The Dani result shows memory without words, which speaks against the strong version. A fixed order of colour words points to the eye, not to language. Finding time words in Hopi removes an old argument and shows no influence.
 :::
 
 ## 2.7 How children acquire language [core][beginner]
-### The learning view: Skinner
-In 1957, B. F. Skinner argued that language is learned like other behaviour, by **imitation, reinforcement and shaping**. He described verbal operants: **mands** (requests, reinforced by getting what is asked for), **tacts** (naming things), **echoics** (repeating) and others.
+In 1.3 you followed the road from crying to sentences. Nobody gives a three-year-old lessons in grammar. How does she do it? Three answers were given: she **learns** it, she is **born** ready for it, she **shares** it.
 
-### The nativist view: Chomsky
-Noam Chomsky's 1959 review of Skinner's account became one of the most influential papers in psychology. His arguments:
-- **Productivity**: children produce sentences they have never heard, which imitation cannot explain.
-- **Poverty of the stimulus**: the speech children hear is incomplete and full of errors, yet all normal children master complex grammar, quickly, at similar ages.
-- **Errors that are never modelled**: "goed" and "mouses" show a child applying rules, not copying.
-- **Parents rarely correct grammar**; they correct truth ("That's not a dog, that's a cat").
-Chomsky proposed an innate **language acquisition device (LAD)** containing **universal grammar**: principles common to all languages, with **parameters** set by experience (for example, verb-object order). He also distinguished **deep structure** (the underlying meaning) from **surface structure** (the actual word order), linked by transformational rules.
+### Skinner: she learns it
+**B. F. Skinner** treated speech as behaviour, shaped by its results. The child imitates, is rewarded, and says it again. [[Reinforcement -> learning-memory/1.3]] does the work. He gave names to kinds of speech:
+
+- **Mand**: a request. "Pani", and water comes.
+- **Tact**: a name for something. "Doggy!", and mother smiles.
+- **Echoic**: repeating what was heard.
+
+These terms are still used every day in teaching autistic children to communicate.
+
+### Chomsky: she is born ready
+In 1959 **Noam Chomsky** wrote a famous attack on this view. His points were these:
+
+- Children say sentences that they have **never heard**.
+- What they hear is broken and limited, and yet all of them reach a rich grammar. He called this the [[poverty of the stimulus = the argument that what children hear is too limited to explain the grammar they learn]].
+- They make errors that no adult models, such as "goed".
+- Parents seldom correct grammar. They correct **facts**: "That's not a dog, that's a cat."
+
+So something must be inborn. He called it the **language acquisition device**, or LAD. It holds a **universal grammar**, principles that all languages share. Experience only sets the switches, or **parameters**, such as whether the verb comes last, as in Hindi.
 
 :::widget compare
 {"title": "Skinner and Chomsky on how children learn language", "a": {"label": "Skinner: learning", "points": ["Language is verbal behaviour like any other", "Learned by imitation, reinforcement and shaping", "Mands and tacts are reinforced by results", "The environment does the teaching"], "summary": "Skinner's view explains accent, vocabulary and why children speak the language around them."}, "b": {"label": "Chomsky: nativist", "points": ["Children produce sentences they have never heard", "Input is too poor to teach grammar alone", "Errors like 'goed' show rules, not copying", "An innate universal grammar, with parameters set by experience"], "summary": "Chomsky's view explains how fast and uniformly grammar appears. Most researchers now combine both, with social interaction in the middle."}}
 :::
 
-### Interactionist and social views
-- **Jerome Bruner**: a **language acquisition support system (LASS)**: routines, games and **child-directed speech** (slower, higher-pitched, simpler, repetitive, "motherese") scaffold the child.
-- **Michael Tomasello**: language grows from **joint attention** and reading others' intentions.
+### Deep and surface structure
+He also separated **deep structure**, the meaning underneath, from **surface structure**, the words as spoken. "The dog bit the man" and "The man was bitten by the dog" differ on the surface and share the depth.
 
-### Statistical learning
-Jenny Saffran, Richard Aslin and Elissa Newport (1996) played infants a continuous stream of nonsense syllables (bidakupadotigolabubidaku…) with no pauses. Within the stream, some syllables always followed each other ("bi-da-ku"), forming "words"; others did so only by chance.
+### She shares it with others
+Two later thinkers put people in the centre.
+
+**Jerome Bruner** answered Chomsky's LAD with a LASS, a **language acquisition support system**. Games, routines and [[child-directed speech = the slow, high, simple and repeated way in which adults talk to babies]] hold the child up until she can do it alone.
+
+**Michael Tomasello** begins with **joint attention**. Baby and mother look at the same bird, and the word "bird" finds its place. A lack of joint attention is one of the early signs of [[autism -> child/2.2]].
+
+### Babies count what they hear
+Speech has no gaps between words. How does a baby know where one ends? **Jenny Saffran**, **Richard Aslin** and **Elissa Newport** played eight-month-olds a stream of nonsense syllables without a pause. Some syllables always came together, others only by chance.
 
 :::widget guess
 {
@@ -726,18 +851,28 @@ Jenny Saffran, Richard Aslin and Elissa Newport (1996) played infants a continuo
 }
 :::
 
-### Is there a critical period?
-Eric Lenneberg (1967) proposed a **critical period** for language, ending around puberty.
+This is **statistical learning**. It shows that a baby can learn far more from what she hears than people had thought.
+
+### Is there a time window?
+**Eric Lenneberg** proposed a [[critical period = a limited time in life in which an ability must develop or it never fully will]] for language, ending at about puberty. The evidence comes from hard places.
+
+- **Genie** was found at 13 after years of isolation and abuse. She learned many words and never a full grammar. She had been deprived of everything, so no single cause can be named.
+- **Jacqueline Johnson** and **Elissa Newport** tested people who had moved to the United States.
 
 :::widget guess
 {"prompt": "Immigrants who arrived in the United States as children were later tested on English grammar. Up to about what age of arrival did they still reach native-like grammar?", "min": 0, "max": 20, "step": 1, "unit": "years", "answer": [6, 8], "reveal": "About 7. After that, scores fell steadily the later they arrived, and adults who arrived after their mid-teens varied a lot. Grammar and accent seem to have a sensitive period; vocabulary can grow at any age.", "clinician": "Age of arrival predicted grammar scores far better than years of exposure. This is one reason sensitive-period language is preferred over a sharp critical period, and why delayed language input in deaf children who are not offered sign language early is a real developmental risk."}
 :::
 
-- **Genie**, found in Los Angeles in 1970 at the age of 13 after extreme isolation and abuse, learned many words but never mastered grammar. (One case, with severe deprivation of every kind, so causes cannot be separated.)
-- **Jacqueline Johnson and Elissa Newport** (1989) tested Chinese and Korean immigrants to the United States. Those who arrived before about age 7 reached native-like grammar; scores fell steadily with later arrival.
-- **Nicaraguan Sign Language**: deaf children brought together in schools in the 1980s created a new sign language, and younger children made its grammar more systematic than older ones did.
-Most researchers now speak of a **sensitive period**, strongest for phonology and grammar, rather than a sharp cut-off.
+Those who came before about 7 had full grammar. After that, the later they had come, the weaker it was.
 
+- In **Nicaragua** deaf children came together in new schools and created a sign language. The younger ones made its grammar richer.
+
+### A sensitive period, not a deadline
+Most researchers now speak of a **sensitive period**: a time when learning is easiest, with no sudden end. It is clearest for grammar and accent.
+
+This has a practical result. A deaf child needs a full language **early**, spoken with good hearing aids or implants, or signed. Waiting does harm.
+
+### The areas in the brain
 :::widget brainmap
 {
  "title": "Language areas of the brain",
@@ -757,8 +892,12 @@ Most researchers now speak of a **sensitive period**, strongest for phonology an
 }
 :::
 
-### Bilingualism
-Most Indian children grow up with two or more languages. Bilingual children may mix languages and may have a slightly smaller vocabulary **in each** language, but their **total** vocabulary is similar to monolinguals', and milestones are on time. Claims of a broad "bilingual advantage" in executive control have not held up well in large studies. An intriguing Indian finding: in a study of 648 patients with dementia in Hyderabad, published in 2013, bilinguals developed dementia about four and a half years later than monolinguals, even among people who could not read, though such observational findings are debated.
+### Growing up with many languages
+Most Indian children hear two or more languages. They mix them, and may know a little fewer words in **each**. Counted together they know as many as other children, and they reach the milestones on time.
+
+Do two languages make a child cleverer in general? Large studies found little support. In a study in Hyderabad, people with two languages developed dementia about four and a half years later than people with one. Such a study observes and does not prove a cause.
+
+So what do you tell parents? Speak the language in which you are warm and at ease.
 
 :::widget sort
 {
@@ -789,6 +928,6 @@ Q: Chomsky's "poverty of the stimulus" argument states that:
 - *The input is too limited to explain the grammar learned
 - Children need rich reinforcement to learn grammar
 - Language is acquired only by imitating adults
-> Children master grammar beyond what the input alone could teach.
+> The argument says that the input is too limited to explain the grammar that every child reaches. It has nothing to do with poorer families, although the name may suggest it. A need for rich reinforcement is Skinner's side. Imitation alone is what Chomsky denied.
 :::
 `;

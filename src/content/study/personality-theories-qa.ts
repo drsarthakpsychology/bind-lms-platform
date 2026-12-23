@@ -3,891 +3,929 @@ export const qa = String.raw`
 # Part IV · Exam zone
 
 ## 4.1 Q&A bank · Starting [starting]
-
 :::qa What is the difference between a type and a trait approach, and why has the field moved to traits? [starting]
 ### Short answer
-A **type** puts people into separate categories; a **trait** places everyone on a continuous dimension. The field moved to traits because measured characteristics are distributed continuously, and type cut-offs throw away information and are unstable.
-### Comparison
-| Issue | Types | Traits |
+A **type** is a box: you are in it or not. A **trait** is a scale: everyone has some amount. The field moved to traits because real scores lie along a curve, not in boxes.
+
+### Side by side
+| | Types | Traits |
 |---|---|---|
-| Structure | Categories (introvert or extravert) | Dimensions (how extraverted, from very low to very high) |
-| Examples | Humours, Sheldon, Jung, MBTI, Type A | Allport, Cattell, Eysenck's dimensions, Big Five, HEXACO |
-| Retest stability | Poor near the cut-off | Good |
-| Prediction | Weaker | Stronger, especially aggregated |
-### Why traits won
-1. Most traits show a **normal distribution**, not two humps.
-2. Splitting at the middle labels near-identical people differently.
-3. Trait scores predict outcomes (health, work, relationships) better.
-### A nuance
-Eysenck used "type" for his superfactors but treated them as dimensions. A few genuine categories may exist at extremes (for example, some evidence for a taxon in schizotypy), but they are exceptions.
+| Picture | Introvert **or** extravert | How extraverted, from very low to very high |
+| Examples | Humours, Sheldon, Jung, MBTI, Type A | Allport, Cattell, Eysenck, Big Five, HEXACO |
+| On retest | The label often changes near the line | The score stays close |
+| Foretelling life | Weaker | Stronger, above all over many occasions |
+
+### Why the line in the middle fails
+Most people stand near the middle. Cut there, and two people who are almost the same get opposite labels.
+
+### One fine point
+Eysenck called his superfactors “types”, but he measured them as scales.
 :::
 
 :::qa Compare the approaches of Allport, Cattell and Eysenck. [starting]
 ### Short answer
-All three are trait theorists, but **Allport** was idiographic and theoretical, **Cattell** was a data-driven factor analyst who found many primary traits, and **Eysenck** combined factor analysis with hypothesis testing and biology to find three superfactors.
-### Comparison
-| Issue | Allport | Cattell | Eysenck |
+All three believed in traits. **Allport** wanted to understand one person. **Cattell** let the data speak and found sixteen. **Eysenck** started from the nervous system and found three.
+
+### Side by side
+| | Allport | Cattell | Eysenck |
 |---|---|---|---|
-| Method | Case studies, rational analysis, lexical list | Factor analysis of L, Q and T data | Factor analysis plus experiments |
-| Emphasis | The unique individual | A periodic table of traits | Biological causes |
-| Units | Cardinal, central, secondary dispositions | 16 source traits; ergs and sentiments | P, E, N superfactors in a hierarchy |
-| Measure | Personal documents | 16PF | EPQ |
-| Big idea | Functional autonomy; the proprium | Specification equation; fluid and crystallised abilities | Arousal and limbic reactivity |
-| Main weakness | Hard to test | Factors hard to replicate exactly | Weak P scale; integrity problems in later health papers |
+| Method | Letters, the dictionary | Factor analysis of L, Q and T data | Factor analysis and experiments |
+| Units | Cardinal, central, secondary | 16 source traits, ergs, sentiments | P, E and N |
+| Big idea | Functional autonomy, proprium | A “periodic table” of traits | Arousal and the limbic system |
+| Test | None of his own for this | 16PF | EPQ |
+| Weak point | Hard to test | The sixteen are hard to find again exactly | Weak P scale, unsafe later papers |
+
 ### How they connect
-The lexical list began with Allport, Cattell refined it, and the Big Five emerged from the same lexical road. Eysenck's E and N survive almost unchanged in the Big Five.
+Allport's word list went to Cattell, and from there to the Big Five. Eysenck's E and N are still there, almost unchanged.
 :::
 
 :::qa What does the Big Five predict in real life, and how strong are the effects? [starting]
 ### Short answer
-The Big Five predict health, longevity, relationships, education and work, with **modest correlations** (about 0.1 to 0.3) that matter a lot when added up over a lifetime and across a population.
+They foretell health, length of life, relationships and work. The links are **modest**, about 0.1 to 0.3. Over a lifetime and a whole population that is a lot.
+
 ### Trait by trait
-| Trait | Outcomes it predicts |
+| Trait | What goes with a high score |
 |---|---|
-| Conscientiousness | Longevity, healthy habits, grades, job performance, lower dementia risk |
-| Neuroticism | Depression, anxiety, many physical health problems, marital dissatisfaction |
-| Extraversion | Positive emotion, leadership emergence, social network size |
-| Agreeableness | Relationship quality, less antisocial behaviour |
-| Openness | Creativity, educational attainment, liberal attitudes |
-### How big?
-Reviews of long-term studies found traits predict mortality, divorce and occupational success about as well as socioeconomic status and IQ.
-### Cautions
-- Correlations are averages; they do not decide one person's fate.
-- Self-report bias; informant reports help.
-- Causality can run both ways (illness raises neuroticism scores).
+| Conscientiousness | Longer life, good habits, marks, work, less dementia |
+| Neuroticism | Depression, anxiety, unhappy marriages, poorer health |
+| Extraversion | Good mood, becoming the leader, many contacts |
+| Agreeableness | Good relationships, little antisocial behaviour |
+| Openness | Creativity, more education, liberal views |
+
+### Three cautions
+- An average does not decide one person's fate.
+- People describe themselves kindly. Ask someone who knows them too.
+- It can run the other way: illness itself raises neuroticism scores.
 :::
 
 :::qa What is HEXACO, and what does it add to the Big Five? [starting]
 ### Short answer
-HEXACO is a **six-factor** model from cross-language lexical studies. It adds **Honesty-Humility** and reshapes emotionality and agreeableness.
-### The six factors
-| Factor | Key content |
+HEXACO has **six** factors, found in word studies in many languages. New is **Honesty-Humility**. Two old factors change their content.
+
+### What changes
+| Factor | What it holds |
 |---|---|
-| Honesty-Humility | Sincerity, fairness, greed avoidance, modesty |
-| Emotionality | Fearfulness, anxiety, dependence, sentimentality (anger moves elsewhere) |
-| eXtraversion | Social self-esteem, boldness, sociability, liveliness |
-| Agreeableness | Forgiveness, gentleness, flexibility, patience (low = irritable) |
-| Conscientiousness | Organisation, diligence, perfectionism, prudence |
-| Openness | Aesthetic appreciation, inquisitiveness, creativity, unconventionality |
+| Honesty-Humility | Sincere, fair, modest, not greedy |
+| Emotionality | Fear, worry, tenderness, needing others. No anger |
+| Agreeableness | Patience, forgiving, gentle. Low means a short temper |
+| Extraversion, conscientiousness, openness | Much as in the Big Five |
+
 ### Why it matters
-Honesty-Humility predicts **cheating, workplace deviance, exploitation and the dark triad** better than any Big Five factor. In applied settings such as integrity screening, this is a real gain.
-### Debate
-Big Five defenders argue honesty is a facet of agreeableness. HEXACO researchers reply that it emerges as its own factor in many languages when evaluative words are included.
+It foretells cheating, using others and dark triad traits better than any of the five.
+
+### The debate
+Some say that honesty is only a part of agreeableness. HEXACO researchers answer that it stands alone in many languages, once words that judge people are left in the list.
 :::
 
 :::qa Unpack Allport's definition of personality and explain what determines personality. [starting]
 ### Short answer
-Allport defined personality as "the dynamic organisation within the individual of those psychophysical systems that determine his characteristic behaviour and thought". Personality is shaped by heredity, environment, culture and situation acting together.
-### The definition, word by word
-| Word | Meaning | Example |
-|---|---|---|
-| Dynamic | Changes and develops over time | A shy child becomes a confident teacher |
-| Organisation | Parts fit into a pattern, not a list | Kindness and anxiety combining into people-pleasing |
-| Within the individual | Inside the person, not just observed behaviour | Beliefs, motives and traits |
-| Psychophysical | Both mind and body | Temperament linked to physiology |
-| Determine | Causes behaviour, not only describes it | Traits as real causes |
-| Characteristic | Distinctive to this person | Your recognisable style |
-### Determinants
-| Determinant | Evidence |
+Personality is “the dynamic organisation within the individual of those psychophysical systems that determine his characteristic behaviour and thought”. Heredity, environment, culture and situation shape it together.
+
+### Word by word
+| Word | It means |
 |---|---|
-| Heredity | About 40% of trait variation in twin studies |
-| Non-shared environment | Different friends, teachers, illnesses, chance events |
-| Shared family environment | Surprisingly small effect on adult traits |
-| Culture | Values, self-construal, which traits are rewarded |
-| Situation | Strong situations suppress trait differences |
-### Exam tip
-Contrast with Cattell's definition ("that which permits a prediction of what a person will do in a given situation"), which is more predictive and less structural.
+| Dynamic | It moves and develops |
+| Organisation | The parts form a pattern, not a list |
+| Within the individual | It lies inside, not only in what we see |
+| Psychophysical | Mind and body together |
+| Determine | It causes behaviour |
+| Characteristic | It marks this person out |
+
+### What shapes it
+- **Heredity**: about 40% of the differences between people.
+- **Non-shared environment**: own friends, teachers, illnesses, luck. A large part.
+- **Shared home**: surprisingly little for adult traits.
+- **Culture**: which traits are praised.
+- **Situation**: strong ones hide differences.
+
+### A contrast
+Cattell defined personality as that which permits a prediction of what a person will do in a given situation. Allport asks what it **is**, Cattell what it is **good for**.
 :::
 
 :::qa How should we evaluate a personality theory? Apply the criteria to Freud and to the Big Five. [starting]
 ### Short answer
-Good theories are comprehensive, parsimonious, testable, heuristic, useful and internally consistent. Freud scores high on comprehensiveness and heuristic value but low on testability; the Big Five is the reverse.
-### Applying the criteria
-| Criterion | Freud's theory | Big Five |
+A good theory explains much with little, can be tested, leads to new work, is useful and does not contradict itself. Freud is strong on breadth and weak on testing. The Big Five is the reverse.
+
+### Side by side
+| Criterion | Freud | Big Five |
 |---|---|---|
-| Comprehensiveness | Very high: dreams, slips, development, illness, culture | Moderate: describes traits, explains little about motives or development |
-| Parsimony | Low: many constructs | High: five factors |
-| Testability | Low for many claims (Oedipal conflict); some ideas testable | High: measurable and predictive |
-| Heuristic value | Very high: inspired a century of work | High in research |
-| Applied value | Therapy, culture, literature | Selection, health research, diagnosis |
-| Internal consistency | Mixed | Good |
+| Comprehensive | Very: dreams, slips, illness, culture | Less: describes, explains little |
+| Parsimonious | Low, many ideas | High, five factors |
+| Testable | Low for many claims | High |
+| Leads to new work | A century of it | Much research |
+| Useful | Therapy, literature | Health, work, diagnosis |
+| Consistent | Partly | Mostly |
+
 ### Conclusion
-The criteria trade off: a theory that explains everything risks explaining nothing; a precise theory may leave much out. McAdams's three levels (traits, adaptations, life stories) are one way to combine strengths.
+You pay for one with the other. A theory that explains everything may explain nothing, and a precise one leaves much out. So use more than one.
 :::
 
 :::qa Compare nomothetic and idiographic approaches to personality. [starting]
 ### Short answer
-The **nomothetic** approach seeks general laws and dimensions that apply to everyone; the **idiographic** approach seeks to understand the unique pattern of one person.
-### Comparison
-| Issue | Nomothetic | Idiographic |
+**Nomothetic** looks for laws that hold for all. **Idiographic** looks for the pattern of one person.
+
+### Side by side
+| | Nomothetic | Idiographic |
 |---|---|---|
-| Goal | General laws, comparison between people | Understanding one person in depth |
-| Methods | Questionnaires, large samples, factor analysis | Case studies, letters, repertory grids, interviews |
-| Theorists | Cattell, Eysenck, Big Five researchers | Allport (personal dispositions), Kelly, narrative psychologists |
-| Strength | Prediction, reliability, generalisation | Richness, individual meaning |
-| Weakness | May miss what is unique | Hard to generalise or test |
-### Examples
-- Nomothetic: comparing conscientiousness scores of 10,000 workers to predict job performance.
-- Idiographic: Allport's analysis of 301 letters by one woman; a repertory grid with one client.
-### Modern blend
-Person-specific network analysis and ecological momentary assessment measure many states in one person over time, then compare patterns across people: an "idiothetic" middle path.
+| Methods | Questionnaires, large groups | Case study, letters, repertory grid |
+| Names | Cattell, Eysenck, Big Five | Allport, Kelly |
+| Strong at | Comparing and predicting | Depth and meaning |
+| Weak at | May miss what is special | Hard to carry over to others |
+
+### One example each
+Comparing 10,000 workers on conscientiousness is nomothetic. Reading Jenny's 301 letters is idiographic.
+
+### The path between
+Today people can report by phone, many times a day, how they feel. You first find the pattern of each person, then compare the patterns.
 :::
 
 :::qa Explain Allport's concepts of the proprium and functional autonomy. [starting]
 ### Short answer
-The **proprium** is the self: the parts of personality that feel central and "mine". **Functional autonomy** means adult motives can become independent of the needs that first created them.
-### Development of the proprium
-| Stage | Aspect of self |
+The **proprium** is the self, everything that feels like “mine”. **Functional autonomy** means that a motive goes on after its first reason is gone.
+
+### How the proprium grows
+| Age, roughly | New step |
 |---|---|
-| Infancy | Bodily self |
-| Early childhood | Self-identity, self-esteem |
-| Childhood | Self-extension (my toys, my family), self-image |
-| Later childhood | Self as rational coper |
-| Adolescence | Propriate striving: long-term goals |
-### Two types of functional autonomy
-| Type | Meaning | Example |
-|---|---|---|
-| Perseverative | Low-level habits that keep running | Taking the same route though a quicker one exists |
-| Propriate | Self-related interests and values | A doctor who chose medicine for family approval now loves it for itself |
-### Significance
-Functional autonomy challenged Freud's view that adult motives always trace back to childhood drives, and supported Allport's focus on the present, conscious, healthy adult.
-### Critique
-Hard to test: how do we know a motive is truly independent of its origin?
+| Infancy | My body |
+| Early childhood | I am the same each day; I am proud |
+| Childhood | My things and people; my picture of me |
+| Later childhood | I can solve problems by thinking |
+| Adolescence | I live for long-term goals |
+
+### Two kinds of autonomy
+- **Perseverative**: a habit runs on. The old way home, though a shorter one exists.
+- **Propriate**: a value has become part of me. She became a doctor to please her father, and now loves the work.
+
+### Why it mattered
+Freud traced adult motives back to childhood. Allport said: look at what moves this person **now**. The weak point is testing. How do you prove that a motive is free of its origin?
 :::
 
 :::qa Explain Cattell's approach to personality: data sources, surface and source traits, and the 16PF. [starting]
 ### Short answer
-Cattell used factor analysis on three kinds of data to find **source traits**, the underlying causes of observed **surface traits**, and measured 16 of them with the 16PF.
-### Three data sources
-| Data | Source | Example | Weakness |
-|---|---|---|---|
-| L-data | Life records, ratings by others | School reports, accident records | Observer bias |
-| Q-data | Self-report questionnaires | 16PF | Self-presentation |
-| T-data | Objective tests | Reaction times, body sway | Low validity for some traits |
-### Surface versus source traits
-- **Surface traits**: clusters of behaviours that go together (observed correlations).
-- **Source traits**: deeper factors that produce surface traits, found by factor analysis.
+Cattell put three kinds of data through factor analysis. He looked for **source traits**, the causes beneath the **surface traits** we see. He measured 16 of them with the 16PF.
+
+### Three kinds of data
+| Data | Example | Weak point |
+|---|---|---|
+| L-data, life record | School reports, ratings | The rater may be biased |
+| Q-data, questionnaire | The 16PF itself | People present themselves well |
+| T-data, objective test | Reaction time, body sway | Often far from daily life |
+
 ### Kinds of traits
-Ability (fluid and crystallised intelligence), temperament (style) and dynamic (motivation: ergs and sentiments, linked in a dynamic lattice).
-### The specification equation
-Behaviour = the sum of traits weighted by their relevance to the situation, an early interactionist idea.
-### Evaluation
-Rigorous and data-driven, but the 16 factors have not replicated exactly; higher-order analysis of the 16PF gives five global factors close to the Big Five.
+- **Ability**: fluid and crystallised intelligence.
+- **Temperament**: style.
+- **Dynamic**: motives, inborn ergs and learnt sentiments.
+
+### Judging it
+It is careful work, close to data. But others did not find exactly the same sixteen. Analysed again, they give five broad factors close to the Big Five. His specification equation, traits weighted by the situation, was ahead of its time.
 :::
 
 :::qa Describe Eysenck's PEN model and its proposed biological basis. [starting]
 ### Short answer
-Eysenck found three broad superfactors, **Psychoticism, Extraversion and Neuroticism**, organised in a hierarchy, and proposed a biological basis for each.
-### The three superfactors
-| Dimension | High scorers | Proposed biology | Measure |
-|---|---|---|---|
-| Extraversion | Sociable, lively, sensation-seeking | Lower cortical arousal (ARAS) | EPI, EPQ |
-| Neuroticism | Anxious, moody, reactive | More reactive limbic system | EPI, EPQ |
-| Psychoticism | Cold, aggressive, impulsive, tough-minded | Male hormones, dopamine (speculative) | EPQ |
-### Hierarchy
-Specific responses, habitual responses, traits, types.
-### Link to the four temperaments
+**P**sychoticism, **E**xtraversion and **N**euroticism stand at the top of a ladder: acts, habits, traits, superfactors. Each was given a cause in the body.
+
+### The three
+| Superfactor | High scorers | Proposed cause |
+|---|---|---|
+| Extraversion | Sociable, lively | A less awake cortex, so they seek more |
+| Neuroticism | Anxious, moody | A more reactive limbic system |
+| Psychoticism | Cold, impulsive, tough | Male hormones, dopamine: a guess |
+
+### The old temperaments
 | | Low N | High N |
 |---|---|---|
 | High E | Sanguine | Choleric |
 | Low E | Phlegmatic | Melancholic |
-### Evidence
-- Lemon juice test: introverts salivate more.
-- Introverts prefer lower stimulation and perform better in quiet conditions.
-- Heritability of E and N is substantial.
-### Critique
-- Resting arousal differences are inconsistent; reactivity is better supported.
-- P scale is weak and splits into low agreeableness and low conscientiousness.
-- Later papers on personality and fatal disease were judged unsafe.
+
+### For and against
+For: introverts make more saliva with lemon juice, and prefer quiet. E and N are clearly heritable. Against: at rest the difference in arousal is not reliable. P is weak and mixes two traits. His later papers on fatal illness were judged unsafe.
 :::
 
 :::qa Explain and critique the lexical hypothesis. [starting]
 ### Short answer
-The lexical hypothesis states that the most important ways people differ will be encoded as words in language, so analysing trait words reveals the structure of personality.
-### The process
-1. Allport and Odbert listed about 18,000 person-describing words.
-2. Cattell reduced them to clusters.
-3. Factor analyses (Tupes and Christal, Norman, Goldberg) repeatedly found five factors.
-4. Studies in many languages, including Indian languages, found similar large factors, sometimes with a sixth (honesty-humility).
-### Strengths
-- Grounded in what people in a culture find important.
-- Testable across languages.
-- Led to the Big Five and HEXACO.
-### Critiques
-| Critique | Explanation |
-|---|---|
-| Language is not psychology | Words reflect what people talk about, not necessarily what causes behaviour |
-| Word selection | Including or excluding evaluative words changes the result |
-| Cultural differences | Some languages yield different factors |
-| Lay versus expert | Folk concepts may miss traits ordinary language lacks words for |
-| Adjective bias | Mostly adjectives; motives and values underrepresented |
+If a difference between people matters, a language will have a word for it. So the words for people can show us the structure of personality.
+
+### The road it opened
+1. Allport and Odbert listed about 18,000 words.
+2. Cattell cut them down to groups.
+3. Tupes and Christal, Norman and Goldberg kept finding five factors.
+4. Studies in many languages found similar ones, sometimes with honesty as a sixth.
+
+### For
+It starts from what people themselves find important, and it can be tested in any language.
+
+### Against
+- Words show what people **talk about**, not what causes behaviour.
+- Which words you leave in decides what comes out.
+- Most are adjectives, so motives and values get lost.
+- Some languages give other factors.
 :::
 
 :::qa What is factor analysis, and why is it central to trait psychology? [starting]
 ### Short answer
-Factor analysis is a statistical method that finds groups of measures that **correlate together** and summarises them as a smaller number of **underlying factors**.
-### Step by step, in plain words
-1. Many people answer many items (talkative, loves parties, quiet, anxious, worries).
-2. The correlations between all items are calculated.
-3. Items that go together form clusters (talkative and loves parties correlate; anxious and worries correlate).
-4. Each cluster is summarised as a factor (extraversion, neuroticism).
-5. The researcher decides how many factors to keep and names them.
-### Key decisions
-| Decision | Effect | Who chose what |
-|---|---|---|
-| Number of factors | Fewer broad or many narrow factors | Eysenck three; Cattell sixteen; Big Five five |
-| Rotation | Orthogonal (independent factors) or oblique (correlated factors) | Eysenck orthogonal; Cattell oblique |
-| Items included | Changes what can emerge | Lexical versus questionnaire routes |
-### Exploratory versus confirmatory
-Exploratory analysis discovers structure; confirmatory analysis tests whether a proposed structure fits new data.
-### Limitation
-Factor analysis shows **what goes together**, not **why**. Causes need other evidence (genetics, experiments, biology).
+Factor analysis finds which answers **move together**, and sums them up in a few **factors**. Trait psychology needs it to get from thousands of words to a handful.
+
+### Step by step
+1. Many people answer many questions.
+2. The computer checks how each answer goes with every other.
+3. Groups appear: “talkative” with “loves parties”, “anxious” with “worries”.
+4. Each group is a factor.
+5. The researcher decides how many to keep, and names them.
+
+### Where people decide
+| Decision | Who did what |
+|---|---|
+| How many factors? | Eysenck three, Big Five five, Cattell sixteen |
+| May they be related? | Eysenck: no (orthogonal). Cattell: yes (oblique) |
+| Which questions go in? | Words from the dictionary, or test items |
+
+Exploratory analysis looks for a structure. Confirmatory analysis tests one that you already expect.
+
+### Its limit
+It shows **what** goes together, not **why**.
 :::
 
 :::qa Does Type A personality cause heart disease? [starting]
 ### Short answer
-The global Type A pattern does not reliably predict heart disease. **Hostility and anger** are the toxic components.
-### History
-| Period | Finding |
+Not the whole pattern. Within it, **hostility and anger** are what carries the risk.
+
+### The story
+| Time | What was found |
 |---|---|
-| Early studies | Type A (competitive, hurried, hostile) men had more coronary disease |
-| Later trials | Several large studies failed to confirm the global link |
-| Component analysis | Hostility, cynicism and anger predict heart disease best |
-| Type D | Negative affectivity plus social inhibition proposed; findings inconsistent in large samples |
-### Mechanisms
-- Physiological: frequent stress responses, high blood pressure, inflammation.
-- Behavioural: smoking, poor sleep, low social support.
-- Social: hostile people have more conflict and less support.
-### Clinical application
-Anger-management and stress-reduction programmes for cardiac patients; screening for depression, which strongly predicts poor outcomes after heart attack.
-### Exam tip
-Name the shift from Type A to its **hostility** component, with a line on why global constructs often fail.
+| First studies | Hurried, competitive, hostile men had more heart disease |
+| Later large studies | The whole pattern did not foretell it reliably |
+| Looking at the parts | Hostility and anger did |
+| Type D (gloomy and holding back) | Results do not agree |
+
+### How anger may harm
+Frequent stress reactions and high blood pressure; more smoking and poor sleep; more quarrels and fewer friends.
+
+### In the clinic
+Help heart patients with anger and stress. Look for **depression** too, because after a heart attack it goes with a worse outcome. And never explain new chest pain by personality: it needs a doctor at once.
 :::
 
 :::qa Why do psychologists criticise the MBTI? [starting]
 ### Short answer
-The MBTI sorts people into 16 types based on Jung, but it uses **dichotomies** for continuous traits, has **poor retest stability** of types, and predicts job performance poorly.
-### Problems
-| Problem | Explanation |
+It cuts scales into boxes. So the type often changes on retest, and it says little about how well someone will work.
+
+### The problems
+| Problem | Why it matters |
 |---|---|
-| Dichotomies | Most people score near the middle; splitting them gives opposite labels to near-identical people |
-| Retest instability | Many people get a different type when retested within weeks |
-| Missing neuroticism | A major dimension of personality is absent |
-| Weak prediction | Little evidence it predicts job performance or team success |
-| Commercial use | Used for selection and team-building beyond its evidence |
-### What it gets right
-Its continuous scores correlate with Big Five extraversion, openness, agreeableness and conscientiousness, so the underlying measures carry some information.
+| Two boxes per scale | Near the middle, almost equal people get opposite letters |
+| Changes on retest | Many get another type within weeks |
+| No neuroticism | One of the most important traits is missing |
+| Weak at foretelling | Not a basis for hiring |
+
+### What is right about it
+Used as scales, its scores go with four of the Big Five. So the questions do carry information.
+
 ### Better choices
-Validated trait measures (NEO, BFI, HEXACO) for research; structured interviews and work samples for selection.
+For research: the NEO, the Big Five Inventory or the HEXACO. For hiring: a structured interview and a sample of real work.
 :::
 
 ## 4.2 Q&A bank · Beginner [beginner]
 :::qa How was the person-situation debate resolved? [beginner]
 ### Short answer
-Neither persons nor situations "win". Traits predict **aggregated** behaviour well, situations matter a lot for single acts, and individuals show **stable patterns of variation** across situations.
-### The challenge
-Mischel's 1968 critique: trait-behaviour correlations in single situations rarely exceed about 0.30.
-### The responses
-| Response | Key idea |
+Nobody won. Traits foretell behaviour well when you look **many times**. The situation decides much of a **single** act. And each person changes from place to place in their own stable way.
+
+### The attack
+Mischel, in 1968: a trait score and one act in one situation hardly ever correlate above 0.30.
+
+### The replies
+| Reply | In plain words |
 |---|---|
-| Aggregation | Average behaviour across many occasions and correlations rise sharply |
-| Situational effects are similar in size | Classic social psychology effects convert to correlations of about 0.3 to 0.4 |
-| Strong versus weak situations | Traits show most in ambiguous situations |
-| Interactionism | Behaviour depends on person, situation and their interaction |
-| If-then signatures (CAPS) | Stable patterns of responding differently to different situations |
-| Whole trait theory | Traits are stable distributions of varying states |
+| Aggregation | Average many occasions, and the link climbs |
+| Same size | Famous effects of the situation are only 0.3 to 0.4 too |
+| Strong and weak situations | Rules hide traits, freedom shows them |
+| Interactionism | Person and situation act together |
+| If-then signatures | The pattern of change is itself stable |
+| Whole trait theory | A trait is the centre of changing states |
+
 ### Conclusion
-Personality is best seen as **consistent variability**: knowing someone's traits tells you their typical range, and knowing the situation tells you where in that range they will be.
+The trait tells you a person's usual range. The situation tells you where in the range they are now.
 :::
 
 :::qa Compare Rogers and Maslow. [beginner]
 ### Short answer
-Both are humanists who see people as growth-oriented. **Rogers** built a theory of the **self** and of therapy; **Maslow** built a theory of **motivation** and of healthy, exceptional people.
-### Comparison
-| Issue | Rogers | Maslow |
+Both trust in growth. **Rogers** built a theory of the **self** and a therapy. **Maslow** built a theory of **needs** and studied healthy people.
+
+### Side by side
+| | Rogers | Maslow |
 |---|---|---|
-| Core motive | One actualising tendency | A hierarchy of needs ending in self-actualisation |
-| Focus | Self-concept, congruence, conditions of worth | D-needs, B-needs, self-actualisers |
-| Source of data | Therapy sessions | Studies of admired people |
-| Healthy person | Fully functioning person | Self-actualiser, peak experiences |
-| Cause of problems | Conditions of worth and incongruence | Unmet needs; metapathologies |
-| Application | Client-centred therapy; core conditions | Motivation, education, management |
-| Research | Q-sort studies; relationship meta-analyses | Cross-national needs research; little support for a strict order |
-### Evaluation
-Rogers is more testable and has more clinical impact; Maslow had more influence on management and positive psychology. Both have been criticised for an individualist view of the self.
+| Main drive | One: the actualising tendency | A ladder of needs |
+| Learnt from | Clients in therapy | People he admired |
+| Health is | The fully functioning person | The self-actualising person |
+| Trouble comes from | Conditions of worth, incongruence | Unmet needs, metapathologies |
+| Used in | Counselling | Teaching, management |
+| Evidence | Q-sort, studies of empathy | Needs found widely, strict order not |
+
+### Judging them
+Rogers can be tested better and matters more in the clinic. Both are said to look too much at the single person and too little at family and society.
 :::
 
 :::qa How does self-efficacy differ from self-esteem and locus of control? [beginner]
 ### Short answer
-**Self-efficacy** is "**can I do this specific task?**"; **self-esteem** is "**am I worthwhile overall?**"; **locus of control** is "**do outcomes depend on what I do?**".
-### Comparison
-| Concept | Question | Scope | Theorist | Example |
-|---|---|---|---|---|
-| Self-efficacy | Can I do it? | Task-specific | Bandura | "I can give an injection" |
-| Outcome expectancy | Will doing it work? | Task-specific | Bandura | "If I give it correctly, the pain will ease" |
-| Locus of control | Do my actions or outside forces decide outcomes? | Generalised | Rotter | "My results depend on my effort" |
-| Self-esteem | Am I worthwhile? | Global | Rosenberg | "I am a person of worth" |
-### Why the distinction matters clinically
-A depressed doctor may keep internal locus and good injection self-efficacy but have very low self-esteem; a patient may believe exercise helps (outcome expectancy) but doubt she can manage it (low efficacy). Each needs a different intervention.
+Self-efficacy: **can I do this task?** Self-esteem: **am I worth something?** Locus of control: **does what I do matter at all?**
+
+### Side by side
+| Idea | How wide | Example |
+|---|---|---|
+| Self-efficacy (Bandura) | One task | “I can give an injection” |
+| Outcome expectancy (Bandura) | One task | “If I give it well, the pain will ease” |
+| Locus of control (Rotter) | Life in general | “My results depend on my effort” |
+| Self-esteem (Rosenberg) | The whole person | “I am a person of worth” |
+
+### Why it helps you
+Each needs something different. A doctor who is depressed may inject perfectly and still feel worthless. A patient may be sure that walking helps, and doubt that she can do it. She needs small steps, not another talk about walking.
 :::
 
 :::qa Explain Kelly's personal construct theory and its use in practice. [beginner]
 ### Short answer
-Kelly saw people as **scientists** who interpret and predict events through personal, bipolar **constructs**, and who can always choose new ways to construe their lives (constructive alternativism).
-### Key ideas
-- **Fundamental postulate**: processes are channelled by the ways we anticipate events.
-- **Constructs** are bipolar ("warm versus cold") and form a hierarchy with core and peripheral constructs.
-- **Eleven corollaries**, including individuality, organisation, choice, range, experience, commonality and sociality.
-- **Emotions** as transitions in construing: anxiety, threat, guilt, hostility.
+Kelly saw everyone as a **scientist** who makes guesses about people and tests them. We guess with **constructs**, pairs of opposites. And there is always another way to see a thing.
+
+### Main ideas
+- **Fundamental postulate**: what we think and do runs along the tracks of what we expect.
+- **Constructs** have two ends, such as warm or cold. Some are central, some are not.
+- **Eleven corollaries** say how constructs differ, change and are shared.
+- **Feelings** such as threat and guilt show that constructs are shaking.
+
 ### In practice
 | Tool | What it does |
 |---|---|
-| Rep test and repertory grid | Elicits a person's constructs by comparing triads of significant people |
-| Fixed-role therapy | The client lives as a new character for a while to test new constructs |
-| Laddering | Moves from peripheral to core constructs by asking why a pole matters |
-### Evaluation
-Strengths: respects the individual, gives a measurable idiographic tool, anticipated cognitive therapy. Weaknesses: little on emotion and development, and the corollaries are abstract.
+| Rep test, repertory grid | Compares three known people at a time to find constructs |
+| Laddering | Asks “why does that matter to you?” until a central value appears |
+| Fixed-role therapy | The client lives as a new character for a short time |
+
+### Judging it
+It respects the person and can still be measured, and it came before cognitive therapy. It says little about strong feelings and about childhood.
 :::
 
 :::qa How stable is personality across the lifespan, and can it change? [beginner]
 ### Short answer
-Personality becomes **more stable** with age, but it continues to change, mostly in a **more mature** direction, and it can be changed by life roles and therapy.
+It becomes **steadier** with age and still changes, mostly towards **maturity**. Roles and therapy can change it.
+
 ### Four kinds of stability
-| Kind | Question | Finding |
+| Kind | The question | The answer |
 |---|---|---|
-| Rank-order | Do people keep their position relative to others? | Rises from about 0.3 in childhood to about 0.7 between 50 and 70 |
-| Mean-level | Do averages change? | More conscientious, agreeable and stable with age (maturity principle) |
-| Individual-level | Does a given person change? | Many people change reliably on at least one trait |
-| Ipsative | Does the profile shape stay the same? | Fairly stable |
-### What drives change
-- Social roles: work, partnership, parenthood (social investment).
-- Major life events: some, like widowhood or unemployment, can lower well-being and change traits.
-- Therapy: reduces neuroticism within months.
-- Intentional change: people who want to change a trait can make modest progress with practice.
-### Clinical relevance
-Telling clients "it's just your personality" is inaccurate and discouraging; trait change is a legitimate goal.
+| Rank-order | Do I keep my place? | From 0.3 in childhood to about 0.7 between 50 and 70 |
+| Mean-level | Does the group move? | More conscientious, more agreeable, calmer |
+| Individual | Has this person changed? | Many do, on at least one trait |
+| Ipsative | Does my profile keep its shape? | Fairly well |
+
+### What brings change
+Work, partnership and children. Hard events, such as losing a job. Therapy, which lowers neuroticism within months. And one's own effort, with modest success.
+
+### In the clinic
+“It's just your personality” is wrong, and it takes away hope.
 :::
 
 :::qa Evaluate Rogers's necessary and sufficient conditions for therapeutic change. [beginner]
 ### Short answer
-Rogers proposed six conditions, including three therapist attitudes (genuineness, unconditional positive regard, empathy). Research supports these as **important** but not **sufficient** for all problems.
-### The six conditions
-1. Psychological contact.
+Six conditions, three of them the therapist's own: genuineness, warmth without conditions, empathy. They are **important**. They are not **enough** for every problem.
+
+### The six
+1. Two people are in contact.
 2. The client is incongruent.
-3. The therapist is congruent.
-4. The therapist feels unconditional positive regard.
-5. The therapist feels empathic understanding.
-6. The client perceives the therapist's empathy and regard.
-### Evidence
-| Condition | Correlation with outcome in meta-analyses |
-|---|---|
-| Empathy | About 0.28 |
-| Positive regard | About 0.28 |
-| Congruence | About 0.23 |
-### Why "not sufficient"
-- Specific techniques add benefit for OCD (exposure), PTSD (trauma-focused therapy), panic.
-- Correlations are partly due to client factors (cooperative clients elicit more empathy).
-### Why still essential
-Relationship factors predict dropout and outcome across all therapies. CBT and psychodynamic therapists rely on them too.
-### Indian application
-Core conditions form the base of counselling micro-skills training; empathy must be culturally attuned (for example, understanding family duty rather than pushing individual choice).
+3. The therapist is genuine.
+4. The therapist accepts without conditions.
+5. The therapist understands from inside.
+6. The client notices it.
+
+### The evidence
+Correlations with outcome are about 0.28 for empathy, 0.28 for positive regard and 0.23 for genuineness. Part of this comes from the client: open, friendly clients are easier to understand.
+
+### Why not enough
+OCD needs exposure, and PTSD needs trauma-focused therapy. The relationship makes it possible for people to stay and do this hard work.
+
+### In India
+Empathy includes the family. Understand what duty means to her before you speak of her own wishes.
 :::
 
 :::qa Apply Rogers's theory to an Indian student's distress. [beginner]
 ### The case
-Ananya, 20, is in second-year commerce in Kolkata because her parents wanted a "secure career". She loves theatre and feels most alive on stage. She now feels numb, anxious and says, "I don't know who I am."
-### Rogerian formulation
-| Concept | In Ananya's case |
+Ananya, 20, studies commerce in Kolkata because her parents wanted a safe career. On stage she feels alive. Now she is numb and anxious: “I don't know who I am.”
+
+### In Rogers's words
+| Idea | In Ananya |
 |---|---|
-| Actualising tendency | Her growth towards creative expression |
-| Conditions of worth | Approval depended on choosing a "safe" career |
-| Self-concept | "I am a sensible commerce student who should be grateful" |
-| Experience | Boredom with commerce; joy in theatre |
-| Incongruence | Self-concept and experience clash |
-| Defences | Distortion ("theatre is just a hobby"); denial of anger at parents |
-| Symptoms | Anxiety, numbness, confused identity |
-### Therapy
-- Provide unconditional positive regard and empathy so she can hear her own valuing.
-- Avoid advice ("leave commerce") or judgement ("your parents are wrong").
-- Allow her to integrate both her values and her family relationships.
-### Cultural adaptation
-In Indian families, growth may mean finding ways to honour both self and family (for example, theatre alongside studies, or a negotiated path), not rejecting family.
+| Actualising tendency | The pull towards the stage |
+| Condition of worth | “We are proud of you if you choose something safe” |
+| Self-concept | “I am a sensible, grateful daughter” |
+| Real experience | Bored in class, happy in theatre |
+| Incongruence | The two do not fit |
+| Distortion | “Theatre is only a hobby” |
+| Denial | “I am not angry with anyone” |
+
+### What helps
+Listen without judging, so that she can hear herself. Do not say “leave commerce”, and do not say “your parents are wrong”. First ask about mood, sleep and thoughts of dying: numbness can be depression.
+
+### With the family in mind
+Growth need not mean a break. Theatre beside her studies, or a plan the parents can accept, may fit both sides.
 :::
 
 :::qa Critically evaluate Maslow's study of self-actualising people. [beginner]
 ### Short answer
-Maslow described self-actualisers as realistic, accepting, spontaneous, autonomous and prone to peak experiences. His method was **unsystematic and value-laden**, but his questions seeded positive psychology.
-### Characteristics he described
-Efficient perception of reality; acceptance; spontaneity; problem-centring; detachment; autonomy; freshness of appreciation; peak experiences; kinship with humanity; deep relationships; democratic character; philosophical humour; creativity; resistance to enculturation.
-### Problems with the method
-| Problem | Explanation |
+He asked a great question with a weak method. He **chose** healthy people by his own idea of health, and then described them.
+
+### What he saw
+Clear sight, acceptance, naturalness, a task outside oneself, independence, fresh eyes, peak experiences, kinship with all, few deep friendships, humour without cruelty, creativity.
+
+### What is wrong with the method
+| Problem | Why |
 |---|---|
-| Sampling | Hand-picked admired figures, many historical |
-| Circularity | He chose people who fit his idea of health, then described them |
-| Values | Criteria reflect Western, individualist ideals |
-| Measurement | No standardised measures at the time |
-| Generalisation | Fewer than one in a hundred people would qualify |
-### What survives
-- The study of human strengths and well-being (positive psychology).
-- Peak experiences and flow.
-- The distinction between deficiency and growth motivation, echoed in self-determination theory.
+| Hand-picked | People he admired, many of them long dead |
+| Circular | He put in what he later found |
+| His values | Western, and centred on the single person |
+| No measures | Others could not repeat it |
+| Very rare | Fewer than 1 in 100 would count |
+
+### What lasts
+The study of strengths, the idea of peak experience, and the difference between needs from lack and needs from growth.
 :::
 
 :::qa Compare May's and Frankl's existential theories. [beginner]
 ### Short answer
-Both see people as free and responsible in the face of death and meaninglessness. **May** focuses on **anxiety, the daimonic, love and will**; **Frankl** focuses on the **will to meaning** and the techniques of logotherapy.
-### Comparison
-| Issue | Rollo May | Viktor Frankl |
+Both say: we are free, we will die, and we must answer for our life. **May** looks at anxiety, love and will. **Frankl** looks at meaning.
+
+### Side by side
+| | Rollo May | Viktor Frankl |
 |---|---|---|
-| Core motive | Becoming oneself; integrating the daimonic | Will to meaning |
-| Anxiety | Normal (proportionate, growth-promoting) versus neurotic | Anticipatory anxiety maintains symptoms |
-| Key concepts | Dasein; Umwelt, Mitwelt, Eigenwelt; love (sex, eros, philia, agape); freedom and destiny | Creative, experiential and attitudinal meaning; tragic triad; existential vacuum; noogenic neurosis |
-| Therapy | Existential psychotherapy, exploring freedom and responsibility | Logotherapy: paradoxical intention, dereflection, Socratic dialogue |
-| Background | American psychologist influenced by European philosophy | Viennese psychiatrist, camp survivor |
-### Common ground
-Freedom, responsibility, the reality of death, and meaning as central to mental health.
-### Evaluation
-Rich and clinically humane, but difficult to test. Modern meaning-centred therapies and meaning-in-life research give some empirical support.
+| Main drive | To be oneself | The will to meaning |
+| Anxiety | Normal, or neurotic | Fear of the symptom feeds the symptom |
+| Key words | Dasein, three worlds, the daimonic, four loves, destiny | Three roads to meaning, tragic triad, existential vacuum |
+| Therapy | Exploring freedom and responsibility | Logotherapy with clear techniques |
+| Life | American, close to European philosophy | Psychiatrist in Vienna, survived the camps |
+
+### Judging them
+Rich and humane, but hard to test. Therapies centred on meaning now have some support from trials.
 :::
 
 :::qa Explain logotherapy techniques with clinical examples. [beginner]
 ### Short answer
-Logotherapy helps people find meaning and break symptom cycles using **paradoxical intention**, **dereflection** and **Socratic dialogue**.
-### Techniques
-| Technique | What it does | Example |
+Frankl's tools are **paradoxical intention**, **dereflection** and **Socratic dialogue**. They break the circle around a symptom, or help to find meaning.
+
+### The tools
+| Tool | What you do | Example |
 |---|---|---|
-| Paradoxical intention | Deliberately wish for or exaggerate the feared symptom, often with humour | A man afraid of trembling while speaking tries to "tremble so much the audience feels an earthquake" |
-| Dereflection | Shift attention from oneself to meaningful outside tasks | A woman preoccupied with insomnia focuses on planning her daughter's wedding before bed |
-| Socratic dialogue | Questions that help the person discover meaning | "What would your late husband want for you now?" |
-| Attitude modulation | Change the stance towards unavoidable suffering | A man with chronic illness sees himself as a model of courage for his children |
-### Why paradoxical intention works
-It breaks **anticipatory anxiety**: fear of the symptom produces the symptom. Wishing for it removes the fight.
-### Links to modern therapy
-Similar to exposure, acceptance-based approaches and ACT's "willingness".
-### Caution
-Not appropriate for suicidal or psychotic presentations; use with good rapport and humour.
+| Paradoxical intention | Wish for what you fear, with humour | “Today I will tremble so much that the hall shakes” |
+| Dereflection | Turn from yourself to a task or person | Not watching for sleep, but planning a daughter's wedding |
+| Socratic dialogue | Ask until the person finds the answer | “What would your husband wish for you now?” |
+| Change of attitude | A new stance to what cannot be changed | An ill man wants to show his children courage |
+
+### Why wishing for it works
+Fear of trembling makes you tremble. When you wish for it, there is nothing left to fight.
+
+### When not to use it
+Never when someone is suicidal, or has psychosis. Joking about a symptom needs trust first. Never tell anyone to wish for something dangerous.
 :::
 
 :::qa How is self-efficacy built and used in rehabilitation? [beginner]
 ### Short answer
-Self-efficacy grows from four sources, strongest first: **mastery experiences**, **vicarious experience**, **verbal persuasion** and **physiological and emotional states**. Rehabilitation programmes use all four.
-### Example: a stroke patient learning to walk again
-| Source | Intervention |
+It grows from four sources: doing it (strongest), seeing others do it, being told you can, and reading your body calmly. Good rehabilitation uses all four.
+
+### Learning to walk again after a stroke
+| Source | What the team does |
 |---|---|
-| Mastery | Graded tasks: standing, then a few steps, then a corridor walk |
-| Vicarious | Watching a similar patient succeed; peer groups |
-| Verbal persuasion | Specific, honest encouragement from physiotherapists |
-| Physiological states | Teaching that a racing heart during effort is normal, not danger |
-### Measurement
-Task-specific scales ("How confident are you that you can walk 10 metres without help?"), not global confidence scales.
-### Why it matters
-Self-efficacy predicts adherence and outcome in cardiac rehabilitation, diabetes self-care, smoking cessation and pain management.
+| Mastery | Stand, then three steps, then the corridor |
+| Vicarious | Meets a patient like him who walks again |
+| Persuasion | “Yesterday four steps, today seven” |
+| Body | Explains that a fast heart during effort is expected |
+
+A racing heart with chest pain, breathlessness or dizziness is different. Stop, and call the doctor.
+
+### How to ask
+Ask about one task. “From 0 to 10, how sure are you that you can walk ten metres alone?”
+
 ### Caution
-Unrealistically high efficacy can lead to risk (attempting stairs too early); aim for accurate, growing efficacy.
+Too much confidence is also a risk, for example on stairs too early. Aim for confidence that is true.
 :::
 
 :::qa Compare Rotter's and Levenson's approaches to locus of control, and summarise what locus predicts. [beginner]
 ### Short answer
-Rotter measured locus of control on **one dimension** (internal versus external). Levenson split external into **powerful others** and **chance**, giving three independent scales.
-### Comparison
-| Issue | Rotter | Levenson |
+Rotter used **one line**, from internal to external. Levenson used **three scales**: internal, powerful others, chance.
+
+### Side by side
+| | Rotter, I-E scale | Levenson, IPC scale |
 |---|---|---|
-| Structure | One bipolar dimension | Three scales: Internal, Powerful others, Chance |
-| Format | 29 forced-choice pairs (23 scored) | Likert-type items |
-| Scoring | Higher = more external | Separate scores on each scale |
-| Strength | Simple, widely used | Separates hierarchy from luck |
-### Why the split matters in India
-In hierarchical settings, belief in **powerful others** (bosses, officials, elders) may be realistic and differs from belief in **fate or luck**.
-### What internal locus predicts
-- Better health behaviours and coping.
-- Higher academic achievement.
-- More information seeking.
+| Form | 29 pairs, 23 are scored | Statements to agree or disagree with |
+| Score | High means external | One score for each scale |
+| Strong at | Simple | Separates “my boss decides” from “luck decides” |
+
+### Why this matters in India
+Where officials, elders or employers really decide, belief in powerful others may be realistic. It is not the same as belief in fate.
+
+### What an internal locus foretells
+Better coping, healthier habits, better marks, more asking for information.
+
 ### Cautions
-- Internality in uncontrollable situations can produce self-blame.
-- External beliefs can be accurate under discrimination or poverty.
-- Cultural beliefs in karma or fate can be fatalistic or consoling, depending on use.
+When nothing can be done, it brings self-blame. Under poverty or discrimination an external view may be true. Karma can console or paralyse: ask what the belief does for this person.
 :::
 
 :::qa What does the marshmallow test really measure? [beginner]
 ### Short answer
-It measures a young child's **delay of gratification** in a particular situation, which reflects self-regulation **strategies**, **trust** in the adult and **family circumstances**, not a fixed amount of willpower.
-### The original findings
-- Children who waited longer used distraction and reframing strategies.
-- Early follow-ups linked longer waiting with higher test scores and better coping, in small samples from a university nursery.
-### The 2018 conceptual replication
-| Aspect | Finding |
+It shows how long **this** child waits in **this** situation. That depends on tricks of attention, on trust in the adult and on life at home. It is not a measure of willpower for life.
+
+### The first findings
+Children who looked away, sang, or thought of the sweet as a cloud waited longer. In small groups from a university nursery, waiting went with better school results later.
+
+### The larger study in 2018
+| | Result |
 |---|---|
-| Sample | About 900 children from a diverse national study |
-| Link to achievement at 15 | About half the original size |
-| After controlling for background and early ability | Shrank by about two-thirds |
-| Behaviour problems | No meaningful link |
-### Other evidence
-Children waited less after an unreliable experimenter broke a promise: waiting can be a rational response to the environment.
-### Conclusion
-Self-regulation matters, but delay in one test is a weak, context-dependent marker. Mischel's real lesson was that self-control strategies can be **taught**.
+| Children | About 900, from many kinds of homes |
+| Link with achievement at 15 | About half as strong |
+| After taking home and early ability into account | Down by about two-thirds |
+| Problem behaviour at 15 | No clear link |
+
+### Trust counts
+Children waited less after an adult had broken a promise. If promises are not kept, taking it now is sensible.
+
+### What to keep
+Ways of waiting can be **taught**.
 :::
 
 :::qa How does Mischel's CAPS model reconcile traits and situations? [beginner]
 ### Short answer
-CAPS describes personality as a stable **network** of cognitive-affective units that are activated differently by different situations, producing stable **if-then signatures**.
-### The units
-Encodings, expectancies and beliefs, affects, goals and values, and competencies and self-regulatory plans.
-### How consistency appears
-| Traditional trait view | CAPS view |
+CAPS sees personality as a stable **network** of thoughts and feelings. Different situations light up different parts, so behaviour changes and the pattern stays.
+
+### The five units
+How I read the situation, what I expect, what I feel, what I want, and what I am able to do.
+
+### Two ways to see consistency
+| Older trait view | CAPS |
 |---|---|
-| A person is aggressive in all situations | A person is aggressive **if** teased by peers, compliant **if** warned by adults |
-| Variation across situations is error | Variation is meaningful and stable |
-| Consistency = same behaviour everywhere | Consistency = same pattern of variation |
-### Evidence
-Summer-camp observations showed children with similar average aggression had different, stable if-then profiles.
-### Clinical use
-Formulation in CBT and DBT often maps if-then patterns: "If my partner is late, I think 'he doesn't care', feel panic, and text repeatedly."
-### Evaluation
-Integrates trait and situational views and fits network approaches, but it is complex to measure fully.
+| He is aggressive | He hits **if** friends tease him, and obeys **if** adults warn him |
+| Change is noise | Change has meaning |
+| Same behaviour everywhere | Same pattern everywhere |
+
+At a summer camp, children with the same amount of aggression had different patterns, and each one kept its own.
+
+### In therapy
+Write the pattern down with the client. “If he comes late, I think he doesn't care, I panic, and I send twenty messages.” Now you can choose where to step in. The whole network is hard to measure.
 :::
 
 :::qa Explain Bandura's mechanisms of moral disengagement with examples. [beginner]
 ### Short answer
-Moral disengagement explains how people do harm while still feeling moral, by **switching off** self-condemnation through eight mechanisms.
-### The mechanisms
-| Group | Mechanism | Example |
+It is how people do harm and still feel good about themselves. They **switch off** their inner judge, in eight ways.
+
+### The eight ways
+| What is changed | How | Example |
 |---|---|---|
-| Reframing the act | Moral justification | "We beat him to teach him a lesson for the community's honour" |
-| | Euphemistic labelling | "Collateral damage", "ragging is just interaction" |
-| | Advantageous comparison | "At least we didn't kill anyone" |
-| Hiding responsibility | Displacement of responsibility | "The senior told us to" |
-| | Diffusion of responsibility | "Everyone in the group did it" |
-| Distorting consequences | Disregarding or minimising harm | "It was just a little teasing" |
-| Blaming the victim | Dehumanisation | Calling a group "vermin" |
-| | Attribution of blame | "She provoked it" |
-### Applications
-- Bullying and ragging prevention in colleges.
-- Understanding corruption and communal violence.
-- Training soldiers and police on unlawful orders.
-### Link
-Connects with Milgram (displacement of responsibility) and with deindividuation (diffusion).
+| The act | Moral justification | “It was for the honour of the community” |
+| | Soft words | “Ragging is just getting to know each other” |
+| | Comparing | “At least nobody was injured” |
+| Who did it | Passing it up | “The senior told us to” |
+| | Spreading it | “Everybody did it” |
+| The harm | Making it small | “It was only teasing” |
+
+The last two change how the other person is seen: **dehumanisation**, calling people “vermin”, and **blaming them**, “she provoked it”.
+
+### Where you can use it
+In work against ragging and bullying, in understanding corruption and violence between groups, and in teaching people when an order must not be followed. Passing it up is what Milgram's study on obedience showed.
 :::
 
 ## 4.3 Q&A bank · Advanced [advanced]
 :::qa Critically evaluate biological explanations of personality. [advanced]
 ### Short answer
-Biology clearly matters: traits are moderately heritable and linked to reward and threat systems. But specific claims (single genes, neat transmitter-trait links, brain-structure correlates) have often failed to replicate.
-### What holds up
+Biology matters: traits are partly inherited, and systems for reward and threat lie beneath them. But most **neat, single** claims have failed: one gene, one messenger, one brain area.
+
+### What holds
 | Evidence | Finding |
 |---|---|
-| Twin and adoption studies | Heritability about 40%; shared environment near zero |
-| Twins reared apart | About as similar as twins reared together |
-| Temperament | Behavioural inhibition in infancy predicts later shyness and amygdala reactivity |
-| Genome-wide studies | Many tiny genetic effects; genetic overlap of neuroticism with depression and anxiety |
-### What has not held up
-- Candidate genes (DRD4 and novelty seeking; serotonin transporter and neuroticism).
-- Many small-sample brain-imaging correlations with the Big Five.
-- Simple one-transmitter-one-trait mappings (Cloninger's original links are only partly supported).
-- Eysenck's resting-arousal hypothesis (reactivity is better supported than baseline).
-### Models compared
-| Model | Systems | Status |
-|---|---|---|
-| Eysenck | Cortical arousal (E), limbic reactivity (N) | Historically central; partly revised |
-| Gray's RST | BAS, BIS, FFFS | Strong conceptual and pharmacological support |
-| Cloninger | Four temperaments, three character dimensions | Widely used clinically; neurotransmitter links weak |
+| Twins and adoption | About 40% heritable, the shared home counts for little |
+| Twins raised apart | About as alike as twins raised together |
+| Babies who react strongly | More often shy later, with a stronger alarm response |
+| Studies of all genes | Very many tiny effects, partly shared with depression |
+
+### What did not hold
+- DRD4 for novelty seeking, and the serotonin gene for neuroticism.
+- Small brain scan studies of the Big Five.
+- Cloninger's one messenger for one temperament.
+- Eysenck's difference in arousal **at rest**. How strongly people react is better supported.
+
 ### Conclusion
-Biology sets ranges and sensitivities; experience, especially non-shared, shapes where a person ends up.
+Biology sets how sensitive we are. What we meet, above all what each of us meets alone, shapes where we end up. Of the models, Gray's fits the evidence best.
 :::
 
 :::qa Compare the triguna model with the Big Five. [advanced]
 ### Short answer
-Both describe broad dimensions of human nature, but the triguna model is **dynamic, moral and spiritual**, aimed at liberation, while the Big Five is **descriptive and value-neutral**, aimed at prediction.
-### Comparison
-| Issue | Triguna | Big Five |
+Both describe broad lines of human nature. The triguna is a **moving balance with a goal**. The Big Five is a **neutral description** made to predict.
+
+### Side by side
+| | Triguna | Big Five |
 |---|---|---|
-| Source | Samkhya philosophy, Bhagavad Gita | Lexical and questionnaire factor analysis |
-| Units | Sattva, rajas, tamas, all present in a changing balance | Five independent continuous traits |
-| Stability | Balance changes with food, company, practice | Fairly stable, slowly maturing |
-| Values | Sattva is preferred; ultimate aim is to go beyond all three | Neither pole is "better" in principle |
-| Goal | Self-realisation, liberation | Description and prediction |
-| Measurement | Vedic Personality Inventory, Indian guna scales | NEO, BFI and others |
-| Evidence | Correlates sensibly with Big Five and well-being; small samples | Large, cross-cultural evidence base |
-### Points of contact
-Sattva overlaps with emotional stability, conscientiousness and agreeableness; rajas with extraversion and some neuroticism; tamas with neuroticism and low conscientiousness.
-### Evaluation
-The triguna model adds a **change-oriented** and **ethical** dimension that Western trait models lack, and is culturally meaningful for many Indian clients. Its measures need stronger validation, and it should not be used to label patients as "tamasic by nature".
+| Comes from | Samkhya, the Gita | Word lists and questionnaires |
+| Units | Three, all in everyone | Five separate scales |
+| Change | With food, company, practice | Slow, over years |
+| Values | Sattva is better, beyond all three is best | No end is better |
+| Aim | Freedom | Description and prediction |
+| Evidence | Small studies, scales need work | Large, in many countries |
+
+### Where they meet
+Sattva goes with calm, conscientiousness and agreeableness. Rajas goes with extraversion and some neuroticism. Tamas goes with neuroticism and low conscientiousness.
+
+### Judging it
+The gunas add two things trait models lack: how to change, and what for. Many clients know these words. But the scales are not ready for decisions about patients. “Tamasic by nature” has no place in a report.
 :::
 
 :::qa Using explanatory style and self-discrepancy theory, formulate a student's depression after failing an entrance exam. [advanced]
 ### The case
-Rohan, 19, failed the medical entrance for the second time. He says: "I'm useless. I'll never be a doctor. My parents sacrificed everything; I've let them down." He sleeps most of the day.
-### Explanatory style
-| Dimension | His explanation | Effect |
+Rohan, 19, has failed the medical entrance for the second time. “I'm useless. I'll never be a doctor. My parents sacrificed everything; I've let them down.” He sleeps most of the day.
+
+### Safety first
+He is hopeless, ashamed and has just failed. Ask today, in plain words, about thoughts of ending his life. If yes, do not leave him alone, call your senior and involve the family. Tele-MANAS, 14416, is free day and night.
+
+### How he explains it
+| Dimension | His words | What it does |
 |---|---|---|
-| Internal | "I'm useless" | Lowers self-esteem |
-| Stable | "I'll never be a doctor" | Hopelessness about the future |
-| Global | Implies he is useless in general | Depression spreads beyond exams |
-### Self-discrepancy
-- **Actual versus ought**: "My parents sacrificed everything" points to a duty gap, so **agitation and guilt**.
-- **Actual versus ideal**: "I'll never be a doctor" points to a hope gap, so **dejection**.
-- Both together are common in Indian exam culture, where family duty and personal dreams are tied.
-### Formulation and plan
-1. Assess risk carefully (hopelessness is a key warning sign), with a helpline and family involvement as needed.
-2. Behavioural activation to restore routine and mastery.
-3. Cognitive work on the three dimensions: "I failed this exam this year" (specific, unstable), with honest acknowledgement of controllable factors.
-4. Family session to explore the ought self: what parents actually want, and alternative careers.
-5. Build self-efficacy through small, achievable goals.
+| Internal | “I'm useless” | Lowers self-esteem |
+| Stable | “I'll never” | Takes hope away |
+| Global | Useless in everything | Spreads to all of life |
+
+### Which gaps hurt
+- Actual against **ought**: “they sacrificed everything”. Guilt and agitation.
+- Actual against **ideal**: “never a doctor”. Sadness.
+
+### Plan
+1. Check for depression, and treat it.
+2. A daily routine with one small success a day.
+3. Work on the three words: **this** exam, **this** year, and what he can do differently.
+4. Meet the parents. What do they really wish for him? Which other paths are there?
 :::
 
 :::qa Evaluate Kohlberg's theory in the light of Gilligan, Shweder and Haidt. [advanced]
 ### Short answer
-Kohlberg described the development of **justice reasoning** well, but Gilligan added **care**, Shweder added **community and divinity**, and Haidt showed that moral judgment is often **intuitive**, with reasoning following.
-### The three challenges
-| Critic | Claim | Evidence | Verdict |
-|---|---|---|---|
-| Gilligan | An ethic of care is undervalued, especially in women's reasoning | Interviews with women facing real dilemmas | Care matters; gender differences are small |
-| Shweder | Morality includes duty, hierarchy, purity, not only harm and rights | Bhubaneswar and Chicago comparisons | Strong support for cultural breadth |
-| Haidt | Intuition drives judgment; reasoning justifies | Moral dumbfounding; moral foundations research | Well supported, though reasoning can change intuitions over time |
+Kohlberg described how reasoning about **justice** grows. Gilligan added **care**, Shweder added **community and divinity**, and Haidt showed that a **feeling** often comes first.
+
+### Three challenges
+| Critic | Says | Verdict |
+|---|---|---|
+| Gilligan | Care is undervalued, above all in women | Care matters, the gender difference is small |
+| Shweder | Morality is also duty and purity | Well supported, for example in Bhubaneswar |
+| Haidt | We judge by intuition and argue later | Well supported, but thinking can change feeling over time |
+
 ### What remains of Kohlberg
-- The sequence of justice reasoning is well supported longitudinally.
-- Stage 5 and above are rare, and culturally linked to education.
-- Reasoning predicts behaviour only modestly; moral identity and emotion matter.
-### Integration
-A full account of moral character needs reasoning (Kohlberg), care (Gilligan), cultural ethics (Shweder), intuitions (Haidt), and emotions and identity.
+People who are followed for years do move through the stages in order. Stage 5 is rare and goes with education. Reasoning foretells action only modestly. How much it matters to someone to be good, and what they feel for others, foretell more.
+
+### Conclusion
+A full picture of character needs all of it: reasons, care, culture, intuition and feeling.
 :::
 
 :::qa Compare Gray's reinforcement sensitivity theory with Eysenck's arousal theory. [advanced]
 ### Short answer
-Eysenck explained traits by **cortical arousal** and limbic reactivity; Gray explained them by sensitivity to **reward and punishment** systems, rotating Eysenck's axes and later adding a conflict system.
-### Comparison
-| Issue | Eysenck | Gray (revised RST) |
+Eysenck asked how **awake** the brain is. Gray asked how strongly it reacts to **reward, conflict and threat**.
+
+### Side by side
+| | Eysenck | Gray, revised |
 |---|---|---|
-| Core idea | Introverts are chronically more aroused | Individual differences in BAS, BIS and FFFS sensitivity |
-| Main dimensions | Extraversion, neuroticism | Impulsivity (BAS), anxiety (BIS), fear (FFFS) |
-| Relation to Eysenck | Original | Axes rotated about 30 degrees: anxiety lies between high N and low E; impulsivity between high N and high E |
-| Brain basis | ARAS, limbic system | Dopamine reward circuits; septo-hippocampal system; amygdala and periaqueductal grey |
-| Evidence | Mixed for resting arousal | Pharmacological and animal evidence; BIS/BAS scales |
-| Clinical value | General vulnerability (N) | Distinguishes fear (panic, phobia) from anxiety (worry) |
+| Main idea | Introverts are more aroused | People differ in BAS, BIS and FFFS |
+| Traits | Extraversion, neuroticism | Impulsivity, anxiety, fear |
+| Brain | ARAS, limbic system | Dopamine paths, septum and hippocampus, amygdala |
+| Evidence | Mixed at rest | Animal studies, effects of medicines |
+| In the clinic | N as a general risk | Separates fear from anxiety |
+
+### How the axes fit
+Gray turned Eysenck's axes by about 30 degrees. Anxiety lies between high N and low E. Impulsivity lies between high N and high E.
+
 ### Example
-A student who panics at a dog (FFFS) differs from one who worries for weeks before an exam (BIS).
-### Evaluation
-RST is the better-supported model of motivation and emotion systems, but its personality scales have measurement problems.
+Running from a dog is FFFS. Worrying for weeks before an exam is BIS.
+
+### Judging it
+Gray's is the better account of the systems. The questionnaires for it are not yet as good as the theory.
 :::
 
 :::qa Describe Cloninger's model and its clinical uses. [advanced]
 ### Short answer
-Cloninger proposed four inherited **temperaments** and three learnt **character** dimensions. Low character scores identify personality disorder, while temperament profiles suggest its type.
-### The model
-| Temperament | Description | Proposed transmitter |
+Four **temperaments** we are born with, three sides of **character** we develop. Low character points to **whether** there is a personality disorder. Temperament points to **which kind**.
+
+### Temperament
+| | In a person | First linked with |
 |---|---|---|
-| Novelty seeking | Exploration, impulsivity | Dopamine |
-| Harm avoidance | Worry, shyness, fatigue | Serotonin |
-| Reward dependence | Sentimentality, need for approval | Noradrenaline |
-| Persistence | Determination | Partial reinforcement learning |
-| Character | Description |
-|---|---|
-| Self-directedness | Responsibility, purpose, resourcefulness |
-| Cooperativeness | Empathy, helpfulness, tolerance |
-| Self-transcendence | Spiritual acceptance, unity with the world |
-### Clinical uses
-- Low self-directedness and cooperativeness mark personality disorder.
-- High harm avoidance is common in depression and anxiety, partly as a state effect.
-- High novelty seeking with low harm avoidance is linked to substance use.
-- Self-transcendence links to spirituality, relevant in Indian clinical contexts.
-### Evaluation
-Clinically useful profiles, but the neurotransmitter links have weak direct support, and factor structure does not always replicate.
+| Novelty seeking | Curious, impulsive | Dopamine |
+| Harm avoidance | Worried, shy, tires easily | Serotonin |
+| Reward dependence | Warm, needs approval | Noradrenaline |
+| Persistence | Keeps going | No messenger |
+
+### Character
+- **Self-directedness**: responsible, has a purpose.
+- **Cooperativeness**: feels with others, helps.
+- **Self-transcendence**: feels part of something larger.
+
+### In the clinic
+Low self-directedness with low cooperativeness suggests a personality disorder. High harm avoidance is common in depression and anxiety, partly because of the present mood. High novelty seeking with low harm avoidance goes with substance use.
+
+### Judging it
+The profiles are useful. The match with messengers is weak, and the seven scales are not always found again.
 :::
 
 :::qa What does "personality is 40% heritable" mean, and what does it not mean? [advanced]
 ### Short answer
-It means that, in the populations studied, about 40% of the **differences between people** in a trait are associated with genetic differences. It does not mean 40% of any one person's personality comes from genes.
-### Common misreadings
-| Misreading | Correction |
+In the groups studied, about 40% of the **differences between people** go with genetic differences. It says nothing about how much of **one person** comes from genes.
+
+### Common mistakes
+| People say | Better |
 |---|---|
-| "40% of my personality is genetic" | Heritability describes variation in a group, not individuals |
-| "Heritable means unchangeable" | Height is highly heritable yet rose with nutrition; traits change with therapy |
-| "The other 60% is parenting" | Most of the rest is non-shared environment and error; shared family environment is near zero |
-| "Heritability is fixed" | It changes with the range of environments |
-| "A gene for neuroticism exists" | Thousands of variants with tiny effects |
-### Shared versus non-shared environment
-- **Shared**: things siblings have in common (family income, parenting style overall).
-- **Non-shared**: different friends, different treatment by parents, illnesses, chance.
-### Why parenting still matters
-Parenting can be non-shared (each child is treated differently), can interact with genes, and matters greatly at extremes (abuse, neglect).
+| “40% of me is genetic” | It is about differences in a group |
+| “Heritable means fixed” | Height is heritable, and it rose with better food |
+| “The other 60% is parenting” | Mostly it is what each child meets alone, plus error |
+| “The number is fixed” | It changes with the surroundings |
+| “There is a gene for it” | There are thousands, each tiny |
+
+### Does parenting still matter?
+Yes. Parents treat each child differently, and that counts as non-shared. Children also react differently to the same home. And cruelty or neglect do great harm. Ordinary homes just do not make brothers and sisters **alike**.
 :::
 
 :::qa Why do individual differences in personality persist, according to evolutionary psychology? [advanced]
 ### Short answer
-Because no single trait level is best in every environment: **trade-offs** keep variation alive, aided by **frequency-dependent selection** and **environmental variation**.
-### Trade-offs (Nettle)
-| Trait | Benefit | Cost |
+Because no level is best everywhere. **Trade-offs** keep differences alive. **Frequency-dependent selection** and **changing surroundings** help.
+
+### Gain and price
+| Trait | Gain | Price |
 |---|---|---|
-| Extraversion | Social allies, mating, exploration | Risk, accidents, instability |
-| Neuroticism | Vigilance, striving | Stress, depression |
-| Openness | Creativity, attractiveness | Unusual beliefs |
-| Conscientiousness | Long-term success, health | Rigidity, missed chances |
-| Agreeableness | Cooperation | Exploitation |
-### Other mechanisms
-- **Frequency dependence**: a rare strategy (such as cheating) pays until it becomes common.
-- **Environmental heterogeneity**: harsh, unpredictable settings may favour different traits from stable ones.
-- **Mutation-selection balance**: many small harmful variants persist.
-### Critiques
-Difficult to test; risk of "just-so" stories; life-history personality factors do not hold together well in recent analyses.
-### Value
-Explains why traits that cause distress (like high neuroticism) are common: they had benefits too.
+| Extraversion | Allies, partners | Accidents, unstable families |
+| Neuroticism | Sees danger early | Stress, depression |
+| Openness | New ideas | Strange beliefs |
+| Conscientiousness | Health, success | Rigid |
+| Agreeableness | Trust | Is used by others |
+
+### The other reasons
+- A rare strategy, such as cheating, pays until it is common.
+- Harsh places reward other traits than safe ones.
+- Small harmful gene changes keep arising.
+
+### Judging it
+Hard to test, and easily a “just-so” story. The idea of fast and slow lives has not held together well. Still, it answers a patient's question: why am I like this? Because it was sometimes useful.
 :::
 
 :::qa Compare the Vedantic model of the inner instrument and the five sheaths with Western models of mind and self. [advanced]
 ### Short answer
-Vedantic psychology describes layered functions of mind (manas, buddhi, chitta, ahamkara) and sheaths of the self (pancha kosha) around a true self (atman). Western models describe parts of mind for different purposes, without a transcendent self as the goal.
-### Comparison
-| Vedantic concept | Function | Nearest Western concept | Key difference |
-|---|---|---|---|
-| Manas | Receives sensations, doubts, desires | Perception, emotion, impulse | Part of a hierarchy under buddhi |
-| Buddhi | Decides, discriminates | Executive function, ego's judgment | Aimed at discriminating real from unreal |
-| Chitta | Stores impressions (samskaras) | Memory, unconscious traces | Impressions shape future tendencies |
-| Ahamkara | The "I-maker" | Ego, self-concept | Seen as the source of suffering through false identification |
-| Atman | True self, pure awareness | No direct equivalent | The goal is to realise it |
-### The koshas and holistic care
-Body (annamaya), energy (pranamaya), mind (manomaya), intellect (vijnanamaya) and bliss (anandamaya) map onto biological, physiological, emotional, cognitive and spiritual levels of the biopsychosocial-spiritual model.
-### Clinical use
-Yoga-based interventions in India organise practices across the koshas.
-### Evaluation
-Rich, coherent and culturally meaningful; empirical testing is still limited, so it is best used as a framework, not a set of proven facts.
+Vedanta describes four functions of the mind and five sheaths around a true self. Western models also divide the mind, but have no true self beyond it as the goal.
+
+### Side by side
+| Vedanta | Does what | Nearest Western idea |
+|---|---|---|
+| Manas | Takes in, doubts, wants | Perception, impulse |
+| Buddhi | Decides, tells apart | Judgement, executive functions |
+| Chitta | Stores impressions (samskaras) | Memory, unconscious traces |
+| Ahamkara | Says “I” and “mine” | Ego, self-concept |
+| Atman | The true self | None |
+
+“Nearest” is not “the same”. For Freud a strong ego is health. In Vedanta, taking the “I” for the true self is the cause of suffering.
+
+### The five sheaths and whole-person care
+Body, breath, mind, intellect and bliss can be laid beside a biological, psychological, social and spiritual view of a patient. Yoga programmes order their practices this way.
+
+### Judging it
+Rich and meaningful to many people. As a picture it helps. As a set of facts it has hardly been tested.
 :::
 
 :::qa Describe research on Indian concepts of personality and self. [advanced]
 ### Short answer
-Indian psychologists have built and tested indigenous concepts such as **anasakti**, **triguna**, the **coexistence of individualism and collectivism** and the **familial self**.
-### Key contributions
-| Concept | Researchers | Finding |
+Indian researchers have turned ideas such as **anasakti**, the **gunas** and the **familial self** into concepts that can be studied. They have also shown that Indians hold **individual and family values together**.
+
+### Who found what
+| Idea | Names | Finding |
 |---|---|---|
-| Anasakti (non-attachment) | Naidu and Pande | Higher non-attachment buffered the effects of stress |
-| Triguna | Wolf; Indian scale developers | Sattva links with well-being and stability; tamas with distress |
-| Individualism and collectivism | J. B. P. Sinha and R. C. Tripathi | Indians hold both and switch by context |
-| Familial self | Alan Roland | A self experienced through family relationships and hierarchy |
-| Indigenisation | Durganand Sinha, Girishwar Misra | Theories should grow from Indian realities |
-| Self and identity | Anand Paranjpe | Compared Erikson with Vedantic views |
-### Methodological issues
-- Small samples and limited validation.
-- Translation and back-translation of constructs.
-- Risk of romanticising tradition or stereotyping "the Indian".
-### Exam tip
-Name at least three researchers and one empirical finding each.
+| Anasakti | Naidu and Pande | Non-attached people were less harmed by stress |
+| Triguna | Wolf, Indian scale makers | Sattva goes with well-being, tamas with distress |
+| Opposites side by side | J. B. P. Sinha, R. C. Tripathi | Values change with the situation |
+| Familial self | Alan Roland | A self lived through family ties |
+| Indigenous psychology | Durganand Sinha, Girishwar Misra | Theory should grow from Indian life |
+| Identity | Anand Paranjpe | Erikson compared with Vedanta |
+
+### Problems
+Small groups, scales that need more checking, and words that are hard to translate. Two traps: to praise everything old, and to speak of “the Indian” as if there were one.
 :::
 
 :::qa Does self-esteem matter? Evaluate the evidence. [advanced]
 ### Short answer
-High self-esteem feels good and helps persistence, but it does **not cause** better performance, health or relationships. **How** self-esteem is based matters more than how high it is.
+It feels good and helps us to try again. It does **not cause** better marks, work or health. **What it rests on** matters more than how high it is.
+
 ### The evidence
 | Claim | Finding |
 |---|---|
-| High self-esteem causes better grades | Mostly no; success raises self-esteem |
-| Boosting self-esteem improves achievement | Programmes have failed |
-| Low self-esteem causes depression | Prospective studies support a vulnerability effect |
-| High self-esteem prevents risky behaviour | Not reliably |
-| Self-esteem relates to happiness | Yes, strongly |
-### Better concepts
-| Concept | Idea |
-|---|---|
-| Sociometer theory | Self-esteem tracks social acceptance |
-| Contingent self-worth | Self-worth based on marks or looks is fragile |
-| Secure versus fragile self-esteem | Fragile, defensive high self-esteem resembles narcissism |
-| Self-compassion | Kindness to oneself in failure; supports resilience without comparison |
-### Indian application
-Students whose worth is contingent on ranks are vulnerable after exam results; self-compassion and broader sources of worth help.
+| It brings better marks | Mostly no. Success raises it |
+| Programmes to raise it help achievement | They did not |
+| It protects from risky behaviour | Not reliably |
+| Low self-esteem makes depression more likely | Yes, somewhat |
+| It goes with happiness | Yes, clearly |
+
+### Better questions to ask
+- **Does she feel accepted?** Self-esteem is a gauge of that.
+- **What does it hang on?** Worth that hangs on marks falls with marks.
+- **Is it secure?** High and easily hurt is closer to narcissism.
+- **Is she kind to herself when she fails?** Self-compassion protects without comparing.
+
+### In India
+After board results, a student whose whole worth was her rank is at risk. Ask her what else she is.
 :::
 
 :::qa Compare independent and interdependent self-construals, with Indian evidence. [advanced]
 ### Short answer
-The **independent** self is defined by personal traits and uniqueness; the **interdependent** self by relationships, roles and group membership. Indian evidence shows people often hold **both**.
-### Comparison
-| Feature | Independent self | Interdependent self |
+The **independent** self is “what makes me special”. The **interdependent** self is “whose I am and what I owe”. Most Indians have **both**.
+
+### Side by side
+| | Independent | Interdependent |
 |---|---|---|
-| Self defined by | Inner attributes | Relationships and roles |
-| Goal | Be unique, express yourself | Fit in, maintain harmony |
-| Self-esteem from | Personal achievement | Fulfilling roles and duties |
-| Emotions emphasised | Pride, anger | Shame, sympathy |
-| Attribution | Dispositional | Situational |
-### Indian findings
-- Hindu Indian adults explain behaviour more situationally.
-- Indians treat helping friends and family as moral duty.
-- Individualist and collectivist values coexist and are activated by context: work versus family.
-- Urban, educated young Indians often show a mixed self.
-### Clinical relevance
-Assessment and therapy goals ("assertiveness", "independence") should match the client's self-construal and family system.
+| I am | My traits | My ties and roles |
+| Goal | Be special, speak up | Fit in, keep harmony |
+| Proud of | My success | Doing my part well |
+| Feelings that stand out | Pride, anger | Shame, sympathy |
+| Explains others by | Their character | Their situation |
+
+### Findings from India
+Adults explain behaviour more by the situation. Helping family and friends counts as a duty. Individual values may rule at work and family values at home, in the same person.
+
+### In the clinic
+“Be more assertive” is not a goal for everyone. Ask what a good result would look like for her **and** for the people she lives with. If the family harms her, her safety comes first.
 :::
 
 :::qa Compare the original, reformulated and hopelessness models of learned helplessness, and the 2016 revision. [advanced]
 ### Short answer
-The theory moved from **uncontrollability** (original) to **attributions** (reformulated) to **hopelessness expectations**, and then to a neuroscience revision in which **control**, not helplessness, is learnt.
-### Comparison
-| Model | Key cause of helplessness | Key evidence |
+From **no control**, to **how I explain it**, to **hopelessness**. And then the turn: not helplessness is learnt, but **control**.
+
+### Four steps
+| Model | What makes us give up | Evidence |
 |---|---|---|
-| Original | Learning that outcomes are uncontrollable | Triadic dog studies; noise studies in humans |
-| Reformulated | Internal, stable, global attributions for bad events | ASQ predicts depression after setbacks |
-| Hopelessness theory | Expectation that bad outcomes will happen and nothing can be done | Predicts a "hopelessness depression" subtype |
-| 2016 revision | Passivity is the default; prefrontal detection of control learns to switch it off | Animal neuroscience on dorsal raphe and medial prefrontal cortex |
-### Implications for treatment
-- Reformulated: change attributions (CBT).
-- Hopelessness: target hopelessness directly (a suicide-risk marker).
-- 2016: build experiences of control (behavioural activation, mastery tasks).
-### Evaluation
-Strong animal base and clinical relevance; human attribution effects are moderate; the ASQ has modest reliability.
+| Original | Learning that nothing helps | Three groups of dogs, noise with people |
+| Reformulated | Internal, stable, global explanations | Style foretells depression after setbacks |
+| Hopelessness | Being sure that nothing good will come | A kind of depression led by hopelessness |
+| 2016 revision | Passivity is the default, control switches it off | Brainstem serotonin cells, medial prefrontal cortex |
+
+### What each means for treatment
+- Explanations: cognitive therapy.
+- Hopelessness: ask about suicide, and work on hope directly.
+- Control: small tasks that succeed.
+
+### Judging it
+Strong in animals and useful in the clinic. In people the effects are moderate, and the questionnaire is only fairly reliable.
 :::
 
 :::qa Distinguish dispositional optimism from optimistic explanatory style. [advanced]
 ### Short answer
-**Dispositional optimism** is a general **expectation** that good things will happen; **optimistic explanatory style** is a way of **explaining** bad events as external, unstable and specific.
-### Comparison
-| Issue | Dispositional optimism | Explanatory style |
+**Dispositional optimism** looks **forward**: good things will come. **Explanatory style** looks **back**: why did this happen?
+
+### Side by side
+| | Dispositional optimism | Explanatory style |
 |---|---|---|
-| Theorists | Scheier and Carver | Seligman, Peterson |
-| Focus | Future expectations | Causal explanations of past events |
-| Measure | Life Orientation Test (LOT-R) | ASQ; CAVE |
-| Predicts | Coping, health, recovery from surgery | Depression after setbacks, health, sales success |
-| Relationship to the other | Moderately correlated with explanatory style | Moderately correlated with optimism |
-### Example
-A student may expect the future to go well (optimism) yet explain each failure as "my stupidity" (pessimistic style).
+| Names | Scheier and Carver | Seligman, Peterson |
+| Test | LOT-R | ASQ, CAVE |
+| Foretells | Coping, health, recovery after surgery | Depression after setbacks, health, sales |
+
+The two are moderately related.
+
+### They can come apart
+Tanvi is sure that the year will go well. When one test goes badly, she says “I'm stupid”. She is hopeful, with a pessimistic style.
+
 ### Caution
-Unrealistic optimism can lead to risk-taking (ignoring health warnings). Seligman's "flexible optimism" keeps realistic accountability.
+“Nothing will happen to me” can stop people from seeing a doctor. Seligman's **flexible optimism** keeps both hope and a clear eye.
 :::
 
 :::qa Design a study to test whether a triguna scale predicts well-being beyond the Big Five. [advanced]
 ### Short answer
-Use an **incremental validity** design: measure both, then test whether guna scores explain extra variance in well-being after the Big Five are entered.
-### Design
-| Element | Choice |
+Measure both, and see whether the gunas explain anything **more** once the Big Five have done their part. This is called [[incremental validity = how much a new test adds to what other tests already tell us]].
+
+### The plan
+| Step | Choice |
 |---|---|
-| Question | Do sattva, rajas and tamas add prediction of well-being beyond the Big Five? |
-| Design | Prospective correlational, with a six-month follow-up |
-| Sample | Adults from diverse Indian regions and languages; size from a power analysis |
-| Measures | Validated guna scale; Big Five Inventory; well-being and distress scales |
-| Analysis | Hierarchical regression: Big Five first, guna scores second; check the change in explained variance |
-| Validity checks | Factor structure of the guna scale; convergent and discriminant correlations |
-### Threats
-- Item overlap between scales inflates correlations.
-- Shared method variance (all self-report): add informant ratings.
-- Translation issues: use forward and back translation.
-### Interpretation
-If guna scores add little, they may be a culturally meaningful re-description of Big Five traits. If they add substantially, they capture something the Big Five misses.
+| Question | Do the gunas foretell well-being beyond the Big Five? |
+| Design | Measure now, and well-being again after six months |
+| People | Adults from several regions and languages, number worked out beforehand |
+| Tools | A tested guna scale, a Big Five test, scales of well-being and distress |
+| Analysis | Regression in two steps: first the Big Five, then the gunas |
+| What counts | How much more is explained in step two |
+
+### What can go wrong
+- The questions of two scales are nearly the same. Check them first.
+- Everything is self-report. Ask a family member too.
+- Meaning is lost in translation. Translate forward and back.
+
+### Reading the result
+Little added: the gunas may be another way to speak of the same traits. Much added: they catch something that the five miss. Get consent and ethics approval before you start.
 :::
 
 :::qa Use McAdams's three levels to integrate theories in formulating one person. [advanced]
 ### The case
-Vikram, 38, a successful bank manager in Pune, has chronic worry, perfectionism and conflict with his teenage son.
-### Level 1: traits
-- High neuroticism and conscientiousness, low openness (Big Five).
-- High harm avoidance (Cloninger), high BIS (Gray).
-### Level 2: characteristic adaptations
-- Self-efficacy high at work, low as a parent (Bandura).
-- If-then signature: "if my son questions me, I feel disrespected and become rigid" (Mischel).
-- Actual-ought discrepancy as a provider, producing agitation (Higgins).
-- Conditions of worth from his own father (Rogers).
-- Rajasic striving; pessimistic explanatory style for family problems.
-### Level 3: life story
-A narrative of "I rose from a small town through discipline; any weakness will undo everything." Generativity concerns: wanting his son to have the security he lacked.
-### Integration and plan
-| Level | Intervention |
-|---|---|
-| Traits | Reduce neuroticism through CBT for worry |
-| Adaptations | Parenting skills; reframe if-then patterns; build parenting efficacy |
-| Story | Re-author the narrative to value connection as well as discipline |
-:::
+Vikram, 38, a bank manager in Pune, worries all the time, must do everything perfectly, and fights with his teenage son.
 
+### Level 1: traits
+High neuroticism, high conscientiousness, low openness. High harm avoidance, and a strong BIS.
+
+### Level 2: how he lives
+- Sure of himself at work, unsure as a father (self-efficacy).
+- “If my son asks why, I feel disrespected and become hard” (if-then signature).
+- “I should provide for all” (a gap to the ought self, so agitation).
+- Love in his childhood had to be earned (conditions of worth).
+
+### Level 3: his story
+“I came from a small town, and discipline saved me. One weak moment and everything falls.” He wants his son to be safe. The son hears only orders.
+
+### Plan
+| Level | What to do |
+|---|---|
+| Traits | Therapy for worry, which also lowers neuroticism |
+| How he lives | Practise one calmer answer to “why?”, build confidence as a father |
+| Story | Tell it anew, with closeness beside discipline |
+
+Ask also about alcohol, sleep and mood. And ask whether the fights with his son ever become physical.
+:::
 `;

@@ -75,6 +75,9 @@ describe("words", () => {
     expect(attendanceLine(a, "v")).toEqual({ text: "Attendance 80%", low: false });
     expect(attendanceLine(a, "w")).toEqual({ text: "No attendance yet", low: false });
     expect(attendanceLine(undefined, "u")).toBeNull();
+    const some = { ...a, cases: { u: { done: 7, needed: 8 }, v: { done: 7, needed: 8 }, w: null } };
+    expect(attendanceLine(some, "u")).toEqual({ text: "7 of 8 cases. Attendance 79%, needs 80%", low: true });
+    expect(attendanceLine(some, "v")).toEqual({ text: "7 of 8 cases. Attendance 80%", low: true });
   });
   it("Mark present: only from the start on, never on leave, never when both times are there", () => {
     const r = { inAt: null, outAt: null, state: "missing" as const, leaveAt: null };

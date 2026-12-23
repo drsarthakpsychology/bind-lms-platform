@@ -10,7 +10,6 @@ import { PREP_ONBOARDING_ENABLED, PREP_TITLE, SUBJECT_GROUPS } from "@/lib/prep/
 import { openPractical } from "@/lib/practise/places";
 import { loadNavAccess } from "@/lib/ui/access";
 import { loadHome } from "@/lib/prep/path";
-import { longCount } from "@/lib/prep/long-server";
 import { ListRow, PrepFrame, PrepHero, bigCount, pctText } from "./ui";
 import { prepViewer } from "./viewer";
 import { EmptyState } from "@/components/design-system/empty-state";
@@ -68,7 +67,8 @@ export default async function PrepPage() {
           <RowList>
             <Row href="/prep/mock" icon={<Clock />} title="Mock tests" meta="Timed papers with marking" />
             <Row href="/prep/interview" icon={<MessagesSquare />} title="Interview practice" meta="Practise for the panel" />
-            <Row href="/prep/long" icon={<PenLine />} title="Long answers" meta={bigCount(longCount(), "written answers") ?? "Written answers"} />
+            <Row href="/prep/long" icon={<PenLine />} title="Long answers" meta="Plan, write, check, improve" />
+            <Row href="/prep/short" icon={<PenLine />} title="Short answers" meta="About three minutes each" />
             {practical.map((t) => (
               <Row key={t.id} href={t.href} icon={<ClipboardCheck />} title={t.title} meta={t.line} />
             ))}
@@ -114,7 +114,8 @@ export default async function PrepPage() {
         <Tool href="/prep/saved" icon={Bookmark} title="Saved questions" text={home.saved ? `${home.saved} saved` : "Questions you keep"} />
       </nav>
 
-      <ListRow href="/prep/long" title="Long answers" sub={bigCount(longCount(), "written answers") ?? "Written answers"} />
+      <ListRow href="/prep/long" title="Long answers" sub="Plan, write, check, improve" />
+      <ListRow href="/prep/short" title="Short answers" sub="About three minutes each" />
 
       <section aria-labelledby="subjects" className="space-y-3">
         <h2 id="subjects" className="text-h2">

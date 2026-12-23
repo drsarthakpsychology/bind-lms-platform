@@ -8,10 +8,9 @@ import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
 import { toast } from "@/ds/toast";
 import { DoubtScreen } from "@/screens/doubts/thread";
-import { WallScreen } from "@/screens/wall/wall";
 import { render } from "./utils";
 
-/** Report in Doubts (Play needs in-app reporting of posts and people), and report a reply on the class wall. */
+/** Report in Doubts (Play needs in-app reporting of posts and people). */
 
 const params = useLocalSearchParams as jest.Mock;
 const reports = () => mock.log().filter((l) => l.method === "POST" && l.path === "/doubts/reports");
@@ -76,22 +75,12 @@ describe("Report in Doubts", () => {
   });
 });
 
-describe("Report a reply on the class wall", () => {
-  it("sends the reply's id to the wall's reports", async () => {
-    await render(<WallScreen />);
-    fireEvent.press(await screen.findByTestId("post-replies-p3"));
-    fireEvent.press(await screen.findByTestId("wall-reply-report-r3"));
-    await pressWhenReady("wall-reply-report-send");
-    await waitFor(() => expect(mock.log().some((l) => l.path === "/wall/reports" && (l.body as { replyId?: string })?.replyId === "r3")).toBe(true));
-  });
-});
-
 describe("Admin reports queue", () => {
   it("reads Doubts reports and older answers safely", () => {
     const [a, b] = wallFrom({ items: [{ id: "1", text: "x", kind: "reply", author: "Bela", source: "doubts", about: "person" }, { id: "2", text: "y", kind: "post" }] });
     expect(a).toMatchObject({ source: "doubts", about: "person" });
     expect(b).toMatchObject({ source: "wall", about: "content" });
     expect(reportLine(a!)).toBe("The person who wrote this answer in Doubts: Bela");
-    expect(reportLine(b!)).toBe("A post on the wall by someone posting without their name");
+    expect(reportLine(b!)).toBe("A doubt by someone posting without their name");
   });
 });

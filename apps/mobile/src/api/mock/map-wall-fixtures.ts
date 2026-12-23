@@ -2,9 +2,8 @@ import type { RawResponse } from "../client";
 import type * as C from "../contract";
 
 /**
- * Mock answers for the learning map (/study/map...) and the class wall
- * (/wall...), in the server's shapes. Sample words only. The wall keeps
- * what you post, reply and react until the mock is reset.
+ * Mock answers for the learning map (/study/map...), in the server's
+ * shapes. Sample words only.
  */
 
 const ok = <T,>(data: T): RawResponse => ({ status: 200, json: { ok: true, data } });
@@ -62,51 +61,10 @@ const QUESTIONS: C.MapQuestion[] = [
   { id: "q3", kind: "mcq", topic: "m01", label: "Mood disorders · Medicines", text: "Which blood test matters most before starting lithium?", options: ["Kidney function", "Liver enzymes", "Blood sugar", "Vitamin B12"], answer: 0, student: "Lithium leaves the body through the kidneys, so check them first, and the thyroid too.", clinician: "Baseline renal function (eGFR, creatinine) and TFTs; also calcium and ECG when indicated." },
 ];
 
-type WallState = { posts: C.WallPostItem[]; n: number };
-let wall: WallState = fresh();
-
-function fresh(): WallState {
-  return {
-    n: 0,
-    posts: [
-      {
-        id: "p1",
-        content: "Case of the week: a 24 year old with three days of no sleep and big plans. What would you ask first?",
-        isAnonymous: false,
-        isFaculty: true,
-        isPinned: true,
-        createdAt: "2026-11-15T09:30:00.000Z",
-        reactions: { insight: 6, question: 2 },
-        mine: ["insight"],
-        replies: [
-          { id: "r1", content: "Drugs and alcohol, and whether this has happened before.", isAnonymous: false, isFaculty: false, createdAt: "2026-11-15T10:05:00.000Z", reactions: { heart: 2 }, mine: [] },
-          { id: "r2", content: "Family history of bipolar disorder.", isAnonymous: true, isFaculty: false, createdAt: "2026-11-15T10:40:00.000Z", reactions: {}, mine: [] },
-        ],
-      },
-      { id: "p2", content: "Anyone want to practise MSE write-ups together this weekend?", isAnonymous: false, isFaculty: false, isPinned: false, createdAt: "2026-11-14T17:12:00.000Z", reactions: { heart: 3, applause: 1 }, mine: [], replies: [] },
-      { id: "p3", content: "I still mix up delusions and overvalued ideas. Does anyone have a simple way to tell them apart?", isAnonymous: true, isFaculty: false, isPinned: false, createdAt: "2026-11-13T08:00:00.000Z", reactions: { question: 4, worry: 1 }, mine: [], replies: [{ id: "r3", content: "Ask how they would react if shown proof. A delusion does not move.", isAnonymous: false, isFaculty: true, createdAt: "2026-11-13T12:00:00.000Z", reactions: { insight: 5 }, mine: [] }] },
-    ],
-  };
-}
-
-export function resetMapWallMock() {
-  wall = fresh();
-}
-
-const KEYS = ["heart", "insight", "question", "applause", "worry"] as const;
-
-function toggle(item: C.WallReplyItem, key: C.WallReactionKey): boolean {
-  const had = item.mine.includes(key);
-  item.mine = had ? item.mine.filter((k) => k !== key) : [...item.mine, key];
-  item.reactions = { ...item.reactions, [key]: Math.max(0, (item.reactions[key] ?? 0) + (had ? -1 : 1)) };
-  return !had;
-}
-
-/** Answers the map and wall routes, or null for any other route. `kind` is the account kind; lectures-only accounts are refused as on the server. */
+/** Answers the map routes, or null for any other route. `kind` is the account kind; lectures-only accounts are refused as on the server. */
 export function mapWallRoute(method: string, path: string, body: Record<string, unknown>, query: Record<string, string>, kind: string, opts: { empty: boolean }): RawResponse | null {
   const isMap = path === "/study/map" || path.startsWith("/study/map/");
-  const isWall = path === "/wall" || path.startsWith("/wall/");
-  if (!isMap && !isWall) return null;
+  if (!isMap) return null;
   if (kind === "lecture") return fail(403, "scope", "This isn't part of your access.");
 
   if (method === "GET" && path === "/study/map") return ok(studyMap(opts.empty));
@@ -121,32 +79,5 @@ export function mapWallRoute(method: string, path: string, body: Record<string, 
     return ok<C.MapAnswerResult>({ ok: body.choice === q.answer, saved: true });
   }
 
-  if (method === "GET" && path === "/wall") return ok<C.WallFeed>({ posts: opts.empty ? [] : wall.posts });
-  const text = String(body.content ?? "").trim();
-  if (method === "POST" && path === "/wall/posts") {
-    if (!text) return fail(400, "bad_request", "Write something first.");
-    const id = `new-p${++wall.n}`;
-    wall.posts.splice(wall.posts.filter((p) => p.isPinned).length, 0, { id, content: text, isAnonymous: body.isAnonymous === true, isFaculty: false, isPinned: false, createdAt: new Date().toISOString(), reactions: {}, mine: [], replies: [] });
-    return ok<C.WallWriteResult>({ id });
-  }
-  const m = /^\/wall\/posts\/([^/]+)\/replies$/.exec(path);
-  if (method === "POST" && m) {
-    const p = wall.posts.find((x) => x.id === decodeURIComponent(m[1]!));
-    if (!p) return fail(404, "not_found", "We could not find that post.");
-    if (!text) return fail(400, "bad_request", "Write a reply first.");
-    const id = `new-r${++wall.n}`;
-    p.replies.push({ id, content: text, isAnonymous: body.isAnonymous === true, isFaculty: false, createdAt: new Date().toISOString(), reactions: {}, mine: [] });
-    return ok<C.WallWriteResult>({ id });
-  }
-  if (method === "POST" && path === "/wall/reactions") {
-    const key = KEYS.find((k) => k === body.reaction);
-    if (!key) return fail(400, "bad_request", "Pick a reaction.");
-    const p = body.postId ? wall.posts.find((x) => x.id === body.postId) : undefined;
-    const r = body.replyId ? wall.posts.flatMap((x) => x.replies).find((x) => x.id === body.replyId) : undefined;
-    const item = p ?? r;
-    if (!item) return fail(404, "not_found", "We could not find that.");
-    return ok<C.WallReactResult>({ added: toggle(item, key) });
-  }
-  if (method === "POST" && path === "/wall/reports") return ok({ reported: true });
   return fail(404, "not_found", "We could not find that.");
 }

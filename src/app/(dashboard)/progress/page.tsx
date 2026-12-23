@@ -112,8 +112,8 @@ export default async function ProgressPage() {
         <section className="flex items-start gap-3 rounded-[10px] border-2 border-foreground bg-primary p-5 text-primary-foreground hard-shadow-md" role="status">
           <ShieldCheck className="mt-0.5 size-7 shrink-0" aria-hidden />
           <div className="min-w-0">
-            <h2 className="text-xl font-bold leading-tight">You have earned the course certificate</h2>
-            <p className="mt-1 text-sm font-semibold">Every module test passed. The team will issue it; it appears in Achievements.</p>
+            <h2 className="text-xl font-bold leading-tight">Every module test passed</h2>
+            <p className="mt-1 text-sm font-semibold">All of them are on your record.</p>
           </div>
         </section>
       ) : next ? (
@@ -122,7 +122,7 @@ export default async function ProgressPage() {
           className="group/continue flex min-w-0 flex-col gap-4 rounded-2xl border-2 border-foreground bg-primary p-5 text-primary-foreground hard-shadow-md outline-none transition-[transform,translate,scale,box-shadow] duration-fast ease-snappy hover:-translate-y-0.5 hover:hard-shadow-lg focus-visible:ring-[3px] focus-visible:ring-ring/60 active:translate-y-px active:shadow-none motion-reduce:hover:translate-y-0 sm:flex-row sm:items-center"
         >
           <span className="min-w-0 flex-1">
-            <span className="block text-eyebrow opacity-80">Next for your certificate</span>
+            <span className="block text-eyebrow opacity-80">Next test</span>
             <span className="mt-1 block text-h2 [overflow-wrap:anywhere]">Module {next.num} test: {next.title}</span>
           </span>
           <span className="inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-md border-2 border-foreground bg-foreground px-5 text-sm font-bold text-background transition-transform duration-fast ease-snappy group-hover/continue:translate-x-0.5 sm:min-h-11 sm:w-fit">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerColumns, identityKeys, makeKey, normalizeFields, pickIdentity, slugKey, validateAnswers, validateFieldDefs, type FormField } from "./fields";
+import { answerColumns, identityKeys, makeKey, normalizeFields, pickIdentity, slugKey, validateAnswers, validateFieldDefs, type FormField, formPages } from "./fields";
 
 const LEGACY = [
   { key: "full_name", type: "text", label: "Full Name", required: true },
@@ -75,11 +75,11 @@ describe("validateAnswers", () => {
     if (r.ok) return;
     expect(r.errors).toEqual({
       name: "Please fill this in.",
-      email: "Enter a valid email.",
+      email: "Enter a valid email, like name@gmail.com.",
       phone: "Enter a valid phone number.",
       age: "Enter a number.",
       dob: "Enter a date.",
-      year: "Please fill this in.",
+      year: "Please pick one.",
       topics: "Pick from the list.",
       city: "Pick from the list.",
       ok: "Please tick this box.",
@@ -127,5 +127,45 @@ describe("sections", () => {
     expect(v.ok && v.fields[1].section).toBe("About you");
     expect(formSections(normalizeFields(raw)).map((s) => [s.title, s.fields.map((f) => f.key)])).toEqual([[null, ["a"]], ["About you", ["b", "c"]]]);
     expect(formSections(normalizeFields(raw.slice(0, 1)))).toHaveLength(1);
+  });
+});
+
+describe("conditions, new types and pages", () => {
+  const base: FormField[] = [
+    { key: "come", type: "yes_no", label: "Coming?", required: true },
+    { key: "guests", type: "stepper", label: "Guests", required: true, showIf: { key: "come", is: ["Yes"] } },
+    { key: "why", type: "text", label: "Why not", required: true, showIf: { key: "come", is: ["No"] } },
+    { key: "at", type: "time", label: "Time", required: false },
+  ];
+
+  it("asks, requires and saves only what applies", () => {
+    expect(validateAnswers(base, { come: "No", guests: "4", why: "Ill" })).toEqual({ ok: true, answers: { come: "No", why: "Ill" } });
+    expect(validateAnswers(base, { come: "Yes" })).toMatchObject({ ok: false, errors: { guests: expect.any(String) } });
+    expect(validateAnswers(base, { come: "Yes", guests: "02", at: "25:00" })).toMatchObject({ ok: false, errors: { at: "Enter a time." } });
+    expect(validateAnswers(base, { come: "Yes", guests: "02", at: "09:30" })).toEqual({ ok: true, answers: { come: "Yes", guests: "2", at: "09:30" } });
+  });
+
+  it("keeps good conditions, refuses bad ones when saving, and drops them when reading", () => {
+    expect(validateFieldDefs(base)).toEqual({ ok: true, fields: base });
+    expect(validateFieldDefs([base[1], base[0]])).toMatchObject({ ok: false });
+    expect(validateFieldDefs([base[0], { ...base[1], showIf: { key: "come", is: ["Maybe"] } }])).toMatchObject({ ok: false });
+    expect(normalizeFields([base[1], base[0]])[0].showIf).toBeUndefined();
+  });
+
+  it("shows one question, or a few quick ones, on each screen", () => {
+    const q = (key: string, type: FormField["type"], section?: string): FormField => ({ key, type, label: key, required: false, ...(section ? { section } : {}) });
+    const keys = (f: FormField[]) => formPages(f).map((p) => p.fields.map((x) => x.key).join());
+    expect(keys([q("a", "text"), q("b", "long_text"), q("c", "yes_no")])).toEqual(["a,b,c"]);
+    expect(keys([q("n", "text"), q("e", "email"), q("p", "phone"), q("d", "date"), q("y", "yes_no"), q("l", "long_text")])).toEqual(["n,e,p", "d", "y", "l"]);
+    expect(keys([q("n", "text"), q("e", "email", "Reach you")])).toEqual(["n", "e"]);
+    expect(formPages([q("n", "text", "You"), q("l", "long_text"), q("y", "yes_no"), q("d", "date")]).map((p) => p.title)).toEqual(["You", "You", "You", "You"]);
+  });
+
+  it("an Indian number needs 10 digits after the code", () => {
+    const tel: FormField[] = [{ key: "t", type: "phone", label: "Phone", required: true }];
+    expect(validateAnswers(tel, { t: "+91 98765 43210" }).ok).toBe(true);
+    expect(validateAnswers(tel, { t: "+91 98765" }).ok).toBe(false);
+    expect(validateAnswers(tel, { t: "9876543210" }).ok).toBe(true);
+    expect(validateAnswers(tel, { t: "+44 20 7946 0958" }).ok).toBe(true);
   });
 });

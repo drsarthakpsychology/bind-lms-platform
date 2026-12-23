@@ -1,4 +1,5 @@
 import "server-only";
+import { startsLater } from "@/lib/cohorts/joining";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { ClinicOpdEmailReminders } from "@/lib/app-api/contract";
@@ -389,7 +390,10 @@ export async function runOpdEmails({ db, now, send }: ReminderDeps): Promise<Rem
 
 async function runCohort(db: Db, s: SettingsRow, period: number, today: string, now: number, send: SendFn, report: ReminderRunReport): Promise<void> {
   const cohortId = s.cohort_id;
-  const members = needStep((await db.from("cohort_members").select("user_id").eq("cohort_id", cohortId)) as Res<{ user_id: string }[]>, []).map((m) => m.user_id);
+  // Someone who joins later gets no email before their first day.
+  const members = needStep((await db.from("cohort_members").select("user_id, added_at").eq("cohort_id", cohortId)) as Res<{ user_id: string; added_at?: string | null }[]>, [])
+    .filter((m) => !startsLater(m.added_at, now))
+    .map((m) => m.user_id);
   // Finished, withdrawn or on hold: not doing OPD now ("all" still sends to everyone but withdrawn).
   const profiles = (await softAll<{ user_id: string; status: string }>(() => db.from("clinic_opd_students").select("user_id, status").eq("cohort_id", cohortId).order("user_id"))) ?? [];
   const audience: Audience = s.audience === "all" || s.audience === "papers" ? s.audience : "active";

@@ -141,7 +141,7 @@ export function NervousSystem({ d }: { d: NervousSystemData }) {
 
 function LevelRow({ ids, level, pick, indent = 0 }: { ids: Level[]; level: Level; pick: (l: Level) => void; indent?: number }) {
   return (
-    <div className={cn("grid gap-1.5", ids.length > 1 ? "grid-cols-2" : "grid-cols-1")} style={{ paddingLeft: `${indent * 0.75}rem` }}>
+    <div className={cn("grid gap-1.5", ids.length > 1 ? "grid-cols-1 min-[440px]:grid-cols-2" : "grid-cols-1")} style={{ paddingLeft: `${indent * 0.75}rem` }}>
       {ids.map((id) => {
         const l = LEVELS.find((x) => x.id === id)!;
         return (

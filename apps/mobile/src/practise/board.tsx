@@ -1,13 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack } from "expo-router";
-import { Check, Crown, Moon, ShoppingBag, TrendingUp, Users } from "lucide-react-native";
+import { Check, Crown, Moon, TrendingUp, Users } from "lucide-react-native";
 import * as React from "react";
 import { View, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from "react-native-reanimated";
 
 import { AdminLeaderboardScreen } from "@/admin/screens/leaderboard";
 import { messageOf } from "@/api/errors";
-import { pushOnce } from "@/api/prefetch";
 import { useMe } from "@/api/queries";
 import { api } from "@/auth";
 import { Block, BlockGrid, BlockLink, Row, RowList, Screen, Section, Sheet, Skeleton, SkeletonGroup, StillTrying, SwitchRow, T, TabRow } from "@/ds";
@@ -281,12 +280,13 @@ export function PointsView({ d, onHide }: { d: PointsBoard; onHide: (hide: boole
         </Section>
       ) : null}
 
-      <Section title="More">
-        <RowList>
-          {d.me.canHide && d.batch ? <SwitchRow testID="board-name" title="Show my name" meta={d.me.hidden ? 'Your batch sees "A classmate"' : "Your batch sees your first name and initial"} value={!d.me.hidden} onChange={(on) => onHide(!on)} /> : null}
-          <Row testID="board-shop" icon={<ShoppingBag size={20} color={c.ink} />} title="XP shop" onPress={() => pushOnce("/shop")} />
-        </RowList>
-      </Section>
+      {d.me.canHide && d.batch ? (
+        <Section title="More">
+          <RowList>
+            <SwitchRow testID="board-name" title="Show my name" meta={d.me.hidden ? 'Your batch sees "A classmate"' : "Your batch sees your first name and initial"} value={!d.me.hidden} onChange={(on) => onHide(!on)} />
+          </RowList>
+        </Section>
+      ) : null}
     </>
   );
 }

@@ -12,7 +12,7 @@ import { useTheme } from "@/theme";
  * Parts of the app a lectures-only account cannot open (the server refuses
  * them with "scope"). The first part of the address.
  */
-export const FULL_ONLY = new Set(["study", "practise", "game", "case", "prep", "map", "wall", "clinic"]);
+export const FULL_ONLY = new Set(["study", "practise", "game", "case", "prep", "map", "clinic"]);
 
 /** True when a lectures-only account is on a screen that is not part of it. */
 export function outsideLectures(group: string, top: string | undefined): boolean {

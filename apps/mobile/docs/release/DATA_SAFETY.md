@@ -33,6 +33,7 @@ Tick only these. Leave everything else empty (Location, Financial info, Health a
 Why each one (do not paste; this is for you):
 - Name, email, user ID: your account. Phone number: optional, only in "Request an invitation".
 - Photos: the student's profile photo, which every student adds (taken with the camera or chosen in the system picker). Seen only by the student, the school's admins and the student's OPD team.
+- Photos: also photos of answers a student wrote on paper, when they choose to add them (camera or system picker). Seen only by the student and the school's staff.
 - Photos, videos, audio files, files and docs: also when a student picks a file to hand in an assignment (the system file picker; the app never reads the gallery).
 - Voice recordings: an assignment answer recorded in the app.
 - App interactions: lectures watched, progress, answers, test results.

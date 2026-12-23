@@ -1,833 +1,814 @@
 /* Module · The MSE in depth, Part V (the Q&A bank: Starting, Beginner, Advanced). Original text written for VIBHA School of Psychology. */
 export const part3 = String.raw`
-
 # Part V · Exam zone: Q&A bank
 
 ## 5.1 Q&A bank · Starting [starting]
+Say your own answer aloud first, in one sentence. Then open the question and compare.
 
 ### What the MSE is
 
 :::qa What is the mental status examination, and how is it different from the history? [starting]
 ### Short answer
-The history tells the story of the illness over time, mostly in the patient's and family's words. The MSE is a structured description of the person's mental state now, in this room, built mainly from what you observe and hear.
+The history tells the story of the illness over time, mostly as the patient and family report it. The MSE describes how the person's mind is working now, in this room, from what you see, hear and test.
 
 ### Side by side
 | | History | MSE |
 |---|---|---|
-| Time | Past months and years | The present moment |
-| Source | What the patient and family report | Your observation plus what the patient says now |
-| Example | "He has not slept for four nights," says his mother | "Yawning repeatedly, eyes red, restless in the chair" |
-| Changes | Grows over time | Can change from day to day |
+| Time | Months and years | This moment |
+| Comes from | What people report | What you observe and ask today |
+| Example | “He has not slept for four nights,” says his mother | Yawning, eyes red, restless in the chair |
+| Changes | Grows with each meeting | May change from day to day |
 
 ### Why keep them apart
-If last week's events slip into today's MSE, a reader cannot tell whether the patient is still unwell. Keep "reports that..." in the history and "observed..." in the MSE.
+If last week's voices slip into today's MSE, the next reader cannot tell whether the person still hears them. “Reports that ...” goes into the history. “Observed ...” goes into the MSE.
 :::
 
 :::qa Why should the MSE begin at the door, before the first question? [starting]
 ### Short answer
-Because some of the most honest information comes before the person has prepared a face for you: how they walk in, who comes with them, who speaks first, where they sit and how they look at you.
+Because the first minute is the least prepared. How a person walks in, who comes along, who speaks first and where they sit all tell you something before anyone has chosen their words.
 
 ### What the first minute can show
-- **Walk and posture**: slowed, restless, shuffling, unsteady.
-- **Company**: who brought them, who answers questions.
-- **Dress and care**: neglect, bright mismatched clothes, signs of injury.
-- **Contact**: looks at you, looks away, stares, scans the room.
-- **Reaction to you**: friendly, wary, angry, indifferent.
+- **Walk and posture**: slow, restless, shuffling, unsteady.
+- **Company**: who came, and who answers.
+- **Clothes and care**: neglect, an unusual style, injuries.
+- **Contact**: looks at you, looks away, searches the room.
 
-:::example The first minute
-Before saying a word, Mr Singh's mother sits closest to you, and she answers your first question. Mr Singh keeps glancing at the corner of the ceiling. Two useful observations before the interview has even started.
+:::example The first minute with Mr Singh
+His mother sits closest to you and answers your first question. Mr Singh glances again and again at a corner of the ceiling. You have two observations, and the interview has not begun.
 :::
+
+Write these down as you saw them. What they mean comes later.
 :::
 
 :::qa What is the difference between an observation and an interpretation, and why does it matter? [starting]
 ### Short answer
-An observation is what you saw or heard. An interpretation is the meaning you draw from it. Good notes keep them apart so another clinician can check your reasoning.
+An observation is what you saw or heard. An interpretation is the meaning you give to it. Keep them apart, so that another clinician can check your thinking.
 
 ### Examples
 | Observation | Interpretation |
 |---|---|
-| Looked behind the door twice and asked whether the room was recorded | Possibly suspicious or paranoid |
-| Paused mid-sentence, glanced to the left, then nodded | Possibly responding to unseen stimuli |
-| Shirt buttoned wrongly, unshaven, smell of stale sweat | Self-care neglected over some days |
+| Looked behind the door twice, asked if the room was recorded | Possibly suspicious |
+| Stopped in mid-sentence, glanced left, nodded | Possibly listening to a voice |
+| Shirt buttoned wrongly, unshaven, smell of stale sweat | Has neglected himself for some days |
 
 ### Why it matters
-1. Another clinician can **check** an observation; they can only trust or distrust an interpretation.
-2. Interpretations can be **wrong**; observations stay useful even if your first idea was wrong.
-3. Labels such as "weird" or "schizophrenic" tell the reader nothing they can picture.
+An interpretation can be wrong. The observation is still useful when your first idea has fallen. And a label such as “weird” gives the reader nothing at all.
 
-### A simple test
-Could someone who never met the patient picture them from your line? If not, add detail.
+**The test:** could somebody who never met the patient picture them from your line?
 :::
 
 :::qa Why is the MSE repeated at every review, and why is it dated and timed? [starting]
 ### Short answer
-Because mental state changes, sometimes within hours. Each MSE is a snapshot of one moment, so it must be redone and labelled with when it was taken.
+Because the state of the mind changes, sometimes within hours. Each MSE is a photograph of one moment, and a photograph without a date is of little use.
 
-### Reasons
-- **Treatment response**: a manic man may be calm three days later.
-- **New risks**: suicidal thoughts can appear or disappear.
-- **Delirium** fluctuates through the day.
-- **Legal decisions** about admission and capacity depend on the state at that time.
+### What can change
+- **Treatment works**: a man in mania may be calm three days later.
+- **Danger comes and goes**: thoughts of suicide can appear overnight.
+- **Delirium** changes during the day.
+- **The law** asks what the person could understand at the time of a decision.
 
 ### The common mistake
-Copying yesterday's findings into today's note. If the patient is calm today, write that today's speech is normal in rate, and record the change in the progress note.
+Copying yesterday's findings. If speech is normal today, write that it is normal today. Describe the change in the progress note.
 :::
 
 ### Looking and listening
 
 :::qa What do you look for in appearance, and why does each item matter? [starting]
 ### Short answer
-Appearance gives clues about self-care, mood, judgement, physical health and safety. Describe it in detail rather than in one word.
+Look at clothes, cleanliness, build, skin, face and signs of illness. They give clues to self-care, mood, safety and physical health. Describe them in detail, not in one word.
 
 ### What to note
-| Look at | It can suggest | Example |
-|---|---|---|
-| Grooming and hygiene | Self-care, mood, cognition | Matted hair, food-stained clothes |
-| Dress | Mood, judgement, culture | Bright, mismatched layers in a hot clinic |
-| Build | Eating, illness, substances | Thin, sunken cheeks |
-| Marks and scars | Self-harm, injection use, injury | Healed horizontal forearm cuts |
-| Face | Affect, parkinsonism | Mask-like, little movement |
-| Signs of illness | Withdrawal, thyroid, jaundice | Tremor and sweating |
+| Look at | It may tell you about |
+|---|---|
+| Hair, nails, clothes | Self-care, mood, memory |
+| Style of dress | Mood, custom, taste |
+| Build | Eating, illness, substances |
+| Marks and scars | Self-harm, injections, violence by others |
+| Face | Feeling, or stiffness from a medicine |
+| Shaking, sweating, yellow eyes | Withdrawal, thyroid or liver disease |
 
 ### How to write it
-Not "unkempt", but "hair uncombed, clothes stained, strong body odour, barefoot on a cold ward".
+Not “unkempt”, but “hair uncombed, clothes stained with food, barefoot on a cold ward”.
 :::
 
 :::qa How can culture change what eye contact, dress and manner mean? [starting]
 ### Short answer
-Much behaviour that looks like a symptom in one setting is normal and respectful in another. Describe what you see, think about culture and setting, and where possible see the person alone before deciding what it means.
+What looks like a symptom in one place is good manners in another. Describe what you see, ask what is usual for this person, and see them alone before you decide what it means.
 
 ### Common examples in India
-- **Lowered gaze** in a young woman before a male doctor or her husband: often modesty or respect, not withdrawal.
-- **A relative answering for the patient**: common family practice, not always control.
-- **Somatic language** ("my head is heavy") for low mood.
-- **Ritual or religious dress and marks**: part of identity, not grandiosity.
+- **Lowered eyes** before a male doctor or a husband are often respect.
+- **A relative who answers** may be caring, and is not always controlling.
+- **“My head is heavy”** may be the way someone tells you about sadness.
+- **Religious dress and marks** are part of who the person is.
 
 ### What to do
-1. Describe neutrally.
-2. Ask yourself whether this would be usual in the patient's community.
-3. Ask the patient or family what is usual for them.
-4. See the patient alone if possible, ideally with a same-gender colleague for sensitive topics.
+1. Describe it without judging.
+2. Ask the person or family, “Is this usual at home?”
+3. Arrange time alone, with a colleague of the same gender for delicate subjects.
+
+Culture is also not an excuse to look away. If the family finds the change strange, take it seriously.
 :::
 
 :::qa What is the difference between psychomotor retardation and agitation? [starting]
 ### Short answer
-Retardation is slowing of movement, speech and thought, seen by others. Agitation is restless, purposeless activity driven by inner tension. Both are common in depression.
+Retardation is a visible slowing of movement, speech and thinking. Agitation is restless movement without purpose, driven by inner distress. Both can occur in depression.
 
-### Comparison
+### Side by side
 | | Retardation | Agitation |
 |---|---|---|
-| Movement | Slow, few gestures | Restless, pacing, hand-wringing |
-| Speech | Long pauses before answers | Repeated anxious questions |
-| How it feels | "Like moving through mud" | "I can't stop, my heart races" |
-| Seen in | Depression, catatonia, sedation | Anxious or agitated depression, mixed states, delirium |
+| Movement | Slow, few gestures | Paces, wrings hands |
+| Speech | Long pauses first | The same worried questions |
+| From inside | “Like walking through mud” | “If I sit, my heart races” |
+| Also seen in | Catatonia, sleepiness from medicines | Mixed states, delirium, withdrawal |
 
 ### Why it matters
-Both count as depressive symptoms only when others can see them. Severe agitation raises suicide risk; severe retardation can lead to stupor and poor eating.
+For a diagnosis of depression these must be visible to others, and not only felt. Strong agitation with despair raises the danger of suicide. Strong slowing can end in not eating or drinking.
 :::
 
 :::qa What is akathisia, and why should you never miss it? [starting]
 ### Short answer
-Akathisia is an inner, often unbearable urge to move, usually caused by antipsychotics or sometimes antidepressants. It is easily mistaken for anxiety or worsening illness, and it can drive distress, poor adherence and even suicidal thoughts.
+Akathisia is a distressing inner urge to keep moving, usually caused by an antipsychotic, and sometimes by an antidepressant or an anti-vomiting medicine. It is mistaken for anxiety, and it can be so unbearable that it brings thoughts of suicide.
 
 ### How to recognise it
-- Starts after a new medicine or a dose increase.
-- The person says the restlessness is "inside": "my legs won't stay still", "like ants inside".
-- Shifting from foot to foot, crossing and uncrossing legs, pacing.
+- It begins soon after a new medicine or a higher dose.
+- The person feels it **inside**: “like ants in my legs”.
+- They shift from foot to foot, cross and uncross the legs, walk up and down.
 
 ### Why it matters
-If it is called "agitation", the dose may be raised and akathisia gets worse. Asking one question, "Is it a feeling inside that makes you need to move?", can prevent this.
+If it is called “agitation”, the dose may be raised, and it gets worse. One question can prevent this: “Is it a feeling inside that forces you to move?” If yes, tell the doctor the same day, and ask about thoughts of suicide.
 :::
 
 ### Mood and affect
 
 :::qa What is the difference between mood and affect, and how do you record each? [starting]
 ### Short answer
-Mood is what the patient tells you about their sustained feeling; record it in their own words. Affect is what you observe of their feeling, moment to moment; describe it in your words across five dimensions.
+Mood is the lasting feeling that the person tells you about. Write it in their words. Affect is the feeling you see from moment to moment. Write it in yours.
 
-### Comparison
+### Side by side
 | | Mood | Affect |
 |---|---|---|
-| Source | Patient's report | Your observation |
-| Time | Sustained over days | Moment to moment |
-| How to record | A quote and a 0 to 10 rating | Quality, range, reactivity, congruence, appropriateness |
-| Example | "I feel empty, like nothing matters" | Sad, restricted, briefly reactive, congruent |
+| Source | The person | You |
+| Time | Lasts days or weeks | Changes with the moment |
+| Record | A quotation, and a number from 0 to 10 | Quality, range, reactivity, congruence, appropriateness |
+| Example | “I feel empty, like nothing matters” | Sad, restricted, smiled once, congruent |
 
 ### Exam trap
-Writing "mood depressed" from your impression. Mood belongs to the patient; quote them.
+“Mood: depressed” is your conclusion and not the person's mood. Quote them first. You may add your own view after it, marked as such.
 :::
 
 :::qa How do you ask about mood without leading the patient? [starting]
 ### Short answer
-Start with an open question, record their exact words, then ask for a rating and how it varies. Avoid questions that suggest the answer.
+Begin with an open question, wait, write the exact words, then ask for a number and how it changes. Never offer the answer inside the question.
 
-### Steps
-1. **Open**: "How have you been feeling in yourself lately?" or "Aapka mann kaisa rehta hai?"
-2. **Exact words**: write them as said.
-3. **Rating**: "From 0, the worst you've felt, to 10, the best, where are you today?"
-4. **Variation**: "Does it change through the day? With what happens?"
-5. **Link to thoughts**: "When you feel like that, what goes through your mind?"
+### Step by step
+1. **Open**: “How have you been feeling in yourself?” or “Aapka mann kaisa rehta hai?”
+2. **Wait.** Finding words for a feeling takes time.
+3. **Number**: “From 0, the worst ever, to 10, the best, where are you today?”
+4. **Change**: “Is it the same all day?”
+5. **Thoughts**: “When you feel like that, what goes through your mind?”
 
 ### Avoid
-"You're feeling depressed, aren't you?" A leading question gets agreement, not information.
+“You're feeling depressed, aren't you?” People agree out of politeness, and you have learned nothing. Step 5 often opens the door to hopelessness. If it does, ask about suicide then and there.
 :::
 
 :::qa Explain range, reactivity, congruence and appropriateness of affect with examples. [starting]
 ### Short answer
-They describe how much feeling shows, whether it moves with the conversation, whether it matches what the patient says, and whether it fits the situation.
+Range is how many feelings show. Reactivity is whether they move with the talk. Congruence is whether they match the person's words. Appropriateness is whether they fit the situation.
 
 ### The four, with examples
-| Dimension | Question | Example |
-|---|---|---|
-| Range | How much does expression vary? | Restricted: little change even when talking about her children |
-| Reactivity | Does it respond to the conversation? | Reactive: smiles briefly at a joke, then sad again |
-| Congruence | Does it match what they say? | Incongruent: says "I feel very low" while laughing and joking |
-| Appropriateness | Does it fit the situation? | Inappropriate: laughs while describing his father's funeral |
+| Word | Example |
+|---|---|
+| Range | Restricted: the face hardly changes, even when she speaks of her children |
+| Reactivity | Reactive: smiles at a joke, then is sad again |
+| Congruence | Incongruent: says “I feel very low” while joking |
+| Appropriateness | Inappropriate: laughs while describing his father's funeral |
 
-### Why these matter
-Non-reactive affect fits melancholic depression. Incongruent calm can be a suicide warning sign. Inappropriate affect is seen in some psychoses and frontal conditions, but culture and politeness smiles must be considered.
+### Why it matters
+Mood that nothing can lift fits a severe, melancholic depression. Calm that does not match a desperate story can be a warning of suicide. But a polite smile before a doctor is only a polite smile. Ask before you name.
 :::
 
 :::qa Why is sudden calm in a depressed person a warning sign? [starting]
 ### Short answer
-Because calm that appears suddenly, especially with final acts such as giving away belongings or writing letters, can mean the person has decided to die. It must be followed by a direct, kind question about suicide.
+Because it can mean that the person has decided to die, and that the struggle has stopped. The suspicion grows if they also give things away, write letters or say goodbye. Ask directly, the same hour.
 
 ### What to look for
-- Sudden peace after weeks of distress.
-- Putting affairs in order, saying goodbye.
-- Calm affect that does not fit their circumstances or recent behaviour.
+- Peace that appears overnight, with no reason you can see.
+- Papers put in order, belongings given away, goodbyes.
+- Calm that does not fit what happened yesterday.
 
 ### What to do
-1. Record their words and the incongruent calm.
-2. Ask directly: "Have you been thinking of ending your life? Have you made any plans?"
-3. Act on the answer the same day.
+1. Ask: “Have you been thinking of ending your life? Have you made any plans?”
+2. If yes, do not leave the person alone. Call your senior at once.
+3. Write down their words and the calm.
+
+Many people do become calm because they are better. You cannot tell the difference by looking. You can tell by asking.
 :::
 
 :::qa How do you describe rapport and the patient's attitude fairly? [starting]
 ### Short answer
-Describe the patient's attitude towards you with specific behaviour, and how rapport developed over the interview. Do not write whether you liked them.
+Name the attitude, and give the behaviour that shows it. Describe how the contact changed during the meeting. Whether you liked the person does not belong there.
 
-### Useful words, with evidence
-| Attitude | Example of evidence |
+### Words with their evidence
+| Attitude | Evidence |
 |---|---|
-| Cooperative | Answered all questions, offered extra detail |
-| Guarded | Short answers, asked why you wanted to know, refused some topics |
-| Hostile | Raised voice, threats, refused to sit |
-| Over-familiar | Called the examiner "boss", touched your arm, personal questions |
-| Indifferent | Little interest in the interview or its outcome |
+| Cooperative | Answered everything, added details |
+| Guarded | Short answers, “Why do you want to know?” |
+| Hostile | Raised voice, would not sit |
+| Over-familiar | Called you “boss”, asked personal questions |
+| Indifferent | Showed no interest in what would happen |
 
-### How rapport changes
-"Initially guarded, answering in single words; became more open after discussing his children." That line tells the reader how to approach him next time.
+### A useful line
+“Guarded at first, answered in single words. Spoke more freely after we talked about his children.” Now the next clinician knows how to begin.
+
+Give the reason if there is one. A man brought by the police has cause to be careful.
 :::
 
 :::qa What is catatonia, in plain words, and why is it urgent? [starting]
 ### Short answer
-Catatonia is a state of abnormal movement and behaviour: the person may not move or speak, may hold odd postures, resist being moved, or copy words and movements. It is urgent because the person may stop eating and drinking and can become physically very ill, but it often responds quickly to treatment.
+Catatonia is a severe disturbance of movement and response. The person may be silent and still, hold strange postures, resist without reason, or copy you. It is urgent because they may stop eating and drinking, and because it can be treated.
 
 ### Signs to know
-- Mutism and staring.
-- Posturing and waxy flexibility (an arm stays where you place it).
-- Negativism (resisting for no reason).
-- Echolalia and echopraxia (copying words and movements).
+- No speech, staring.
+- An arm that stays where you put it.
+- Resisting every movement for no clear reason.
+- Repeating your words or copying your gestures.
 
-### Why urgent
-Dehydration, clots, pressure sores and a dangerous form with fever and unstable pulse. Medicines such as lorazepam, and ECT, are very effective.
+### Why it is urgent
+Lack of fluid, clots in the legs and lungs, and pressure sores can follow. **With fever or a racing pulse it can kill within days.** Call a doctor today, and at once if there is fever. Lorazepam often helps within hours, and ECT works well when it does not.
 :::
 
 ## 5.2 Q&A bank · Beginner [beginner]
-These questions use the confusable pairs, perception, cognition and insight from the Beginner level.
+Here are the pairs that are most often confused, with beliefs, voices, memory and insight.
 
 ### Speech and thought form
 
 :::qa Distinguish circumstantiality, tangentiality and derailment, with examples. [beginner]
 ### Short answer
-Circumstantiality reaches the goal after many details. Tangentiality drifts away from the question and never returns. Derailment (loosening) is a breakdown in the links between ideas so that the speech cannot be followed.
+Circumstantial talk makes a long detour and arrives. Tangential talk leaves the question and never returns. In derailment, also called loosening, the links between ideas are lost, and nobody can follow.
 
-### Comparison
-| | Goal reached? | Links followable? | Example reply to "Why did you come?" |
+### Side by side
+| | Arrives? | Can you follow? | “Why did you come?” |
 |---|---|---|---|
-| Circumstantiality | Yes, eventually | Yes | Long account of the morning, the milk, the shopkeeper's son, then "and my chest hurt, so I came" |
-| Tangentiality | No | Yes, locally | "Hospitals in Delhi are crowded. My cousin is in Dubai, the airport is modern" |
-| Derailment | No | No | "The window went yellow because of my brother's electricity, so the tables are for counting" |
+| Circumstantial | Yes, late | Yes | The milk, the shop, the shopkeeper's son, “and my chest hurt” |
+| Tangential | No | Yes, step by step | “Hospitals in Delhi are crowded. My cousin is in Dubai ...” |
+| Derailment | No | No | “The window went yellow because of my brother's electricity” |
 
-### Clinical meaning
-Circumstantiality is common in older people, obsessional styles and some neurological conditions, and is not psychotic thought disorder. Tangentiality and derailment suggest disorganisation, but check for delirium, aphasia and intoxication first.
+### What they mean
+Circumstantial talk is common in healthy older people and in very careful ones. Tangential talk and derailment suggest disordered thinking. Before you say psychosis, exclude delirium, alcohol, and loss of language after a stroke.
 :::
 
 :::qa How do you tell flight of ideas from loosening of association? [beginner]
 ### Short answer
-In flight of ideas the jumps are fast but the links can be followed: by sound, rhyme, pun or chance association, usually with elevated mood. In loosening, the links between ideas cannot be followed at all.
+Try to follow each jump. In flight of ideas you can, by rhyme, double meaning or a chance link. In loosening you cannot, even slowly and on paper.
 
-### Comparison
+### Side by side
 | | Flight of ideas | Loosening |
 |---|---|---|
-| Speed | Fast, pressured | Any speed |
-| Links | Understandable: clang, puns, associations | Not understandable |
-| Mood | Usually elevated or irritable | Any, often blunted |
-| Typical setting | Mania | Schizophrenia, other psychoses |
-| Example | "Car, star, I'm a star, sky-high prices, onions, I'll fix the economy!" | "The tables are for counting because the window went yellow" |
+| Speed | Fast, hard to stop | Any speed |
+| Links | Can be followed | Cannot be found |
+| Mood | Usually high or irritable | Any |
+| Typical of | Mania | Schizophrenia |
+| Example | “Car, star, I'm a star, sky-high prices!” | “The tables are for counting because the window went yellow” |
 
-### Tip for the viva
-Always give the quote and say which link you could follow. That proves your term.
+### In the viva
+Give the quotation, and name the link that you could follow. “Typical of” is not “only in”: severe mania can also bring talk that nobody can follow.
 :::
 
 :::qa What is the difference between thought block and thought withdrawal? [beginner]
 ### Short answer
-Thought block is an observed sudden stop in the flow of speech and thought. Thought withdrawal is the patient's experience that an outside force has taken the thought out of their mind, a passivity experience.
+Thought block is what you observe: the sentence stops and the mind is empty. Thought withdrawal is what the person experiences: someone or something took the thought away.
 
 ### How to separate them
-1. **Observe** the stop mid-sentence.
-2. **Ask**: "What happened just then?"
-3. If the reply is "It just went", record thought block.
-4. If it is "Someone took it out of my head", record thought withdrawal.
+Ask, “What happened just then?”
+- “It just went.” Write **thought block**.
+- “They took it out of my head.” Write **thought withdrawal**.
 
 ### Why it matters
-Thought withdrawal, insertion and broadcasting are passivity experiences with strong links to psychosis. Thought block alone can also occur in severe anxiety or fatigue.
+Withdrawal belongs with insertion and broadcasting. In all three, the border between one's own mind and the outside is broken. They point strongly towards psychosis, though not to one illness only. A pause by itself can come from tiredness or great anxiety.
 :::
 
 :::qa Distinguish poverty of speech from poverty of content, and negative symptoms from depression. [beginner]
 ### Short answer
-Poverty of speech means few words. Poverty of content means many words that carry little information. Both can be negative symptoms, but low output also occurs in depression, sedation and parkinsonism, so look at mood and the whole picture.
+Poverty of speech is too few words. Poverty of content is many words that say little. Both occur among the negative symptoms of schizophrenia, meaning the things that illness takes away. A person with depression may also say little, but usually feels great pain.
 
-### Comparison
-| | Poverty of speech | Poverty of content |
-|---|---|---|
-| Amount | Very little speech | Adequate or a lot |
-| Information | Little | Little |
-| Example | "Yes." "No." "Don't know." | Long, vague, repetitive answers that say nothing definite |
-
-### Negative symptoms versus depression
+### Negative symptoms or depression?
 | | Negative symptoms | Depression |
 |---|---|---|
-| Mood | Often not sad; blunted | Sad, hopeless |
-| Guilt and worthlessness | Absent | Common |
-| Course | Persistent | Episodic, linked to mood |
-| Response | Poor to antidepressants | Responds to treatment |
+| Inner feeling | Often empty, not sad | Sad, hopeless |
+| Guilt | Uncommon | Common |
+| Course | Steady, lasting | Comes in episodes |
 
-Also check for parkinsonism from antipsychotics, which can mimic both.
+### Two more possibilities
+A medicine can make face and movement stiff, and can look like either. Check for stiff arms, tremor and small steps. And a person who speaks little may simply not be at home in your language.
+
+One question helps: “Your face is quiet. How is it inside?”
 :::
 
 ### Belief and perception
 
 :::qa How do you distinguish a delusion, an overvalued idea and an obsession? [beginner]
 ### Short answer
-A delusion is fixed, not changed by evidence and not shared by the person's culture. An overvalued idea is a strong, emotionally charged belief that is less fixed and often understandable in context. An obsession is an unwanted intrusive thought that the person recognises as their own and tries to resist.
+Ask two things: how sure is the person, and do they want the thought? A delusion is held with total certainty. An overvalued idea is strong, with a little doubt. An obsession is unwanted, known to be one's own, and resisted.
 
-### Comparison
+### Side by side
 | | Delusion | Overvalued idea | Obsession |
 |---|---|---|---|
-| Conviction | Total | Strong, partly open | Knows it is excessive |
-| Resisted | No | No | Yes |
-| Shared by culture | No | Often understandable | Not a belief but an intrusion |
-| Example | "Neighbours put a chip in my tooth" | "My nose ruins my life" | "I keep thinking I'll shout something obscene in the temple; I hate these thoughts" |
+| Certainty | Total | Strong, some doubt | Knows it is too much |
+| Resisted? | No | No | Yes |
+| Example | “They put a chip in my tooth” | “My nose has ruined my life” | “I'll shout something dirty in the temple. I hate this thought” |
 
-### Grey zone
-In OCD and body dysmorphic disorder, insight runs from good to absent. A person with OCD may hold a contamination belief with delusional conviction; it is still recorded as OCD with absent insight.
+### The grey zone
+In OCD and in body dysmorphic disorder, insight runs from good to none. Someone with OCD may be completely certain about the germs. It is still OCD, “with absent insight”.
 :::
 
 :::qa How do you decide whether a culturally shaped belief, such as sorcery, is a delusion? [beginner]
 ### Short answer
-A belief is cultural, not delusional, when it is shared by the person's family and community and held in the usual way. It becomes suspicious of delusion when the person's version goes far beyond the shared belief in conviction, elaboration, oddness or personal reference, or when the family itself finds it strange.
+If family and community share the belief and hold it in the same way, it is a cultural belief. Think of a delusion when this person's version goes far beyond the shared one, or when the family itself finds it strange.
 
 ### Questions to ask
-1. "Do others in your family believe this?"
-2. "How do people in your village usually understand this?"
-3. "Is your experience like theirs, or different?"
-4. Ask the family: "Does this sound like him?"
+1. “Do others at home believe this too?”
+2. “How do people in your village usually explain such things?”
+3. “Is what happens to you like that, or different?”
+4. To the family: “Does this sound like him?”
 
-### Clues pointing towards delusion
-- Highly personal and elaborate ("The sorcerer is sending messages through my television").
-- Unshakeable even when the community disagrees.
-- New, out of character, with other symptoms such as voices or social withdrawal.
+### Clues to a delusion
+- Private details: “The sorcerer sends me messages through the television.”
+- Certainty even when the healer himself disagrees.
+- New, and accompanied by voices, withdrawal or neglect.
 
-### Why it matters
-Calling a cultural belief a delusion insults the patient and damages trust. Missing a delusion behind cultural language delays treatment.
+### Both mistakes hurt
+Calling a shared belief a delusion insults a family. Calling a delusion “just culture” leaves an ill person without treatment.
 :::
 
 :::qa How do you explore a delusion safely, and what dimensions should you record? [beginner]
 ### Short answer
-Explore with curiosity, not argument: ask how they know, how sure they are, what they have done about it and how it affects them. Record conviction, preoccupation, distress, action and risk, not only presence.
+Be curious and do not argue. Ask how the person knows, how sure they are and what they have done about it. Record certainty, how much of the day it fills, distress, action and risk.
 
-### Steps
-1. Open: "Has anything strange or puzzling been happening?"
-2. Evidence: "How did you come to know this?"
-3. Conviction: "Could there be any other explanation?"
-4. Action: "Have you done anything to protect yourself?"
-5. Distress and preoccupation: "How much of the day do you think about it?"
-6. Risk: specific targets, weapons, plans.
+### Step by step
+1. “Has anything strange or puzzling been happening?”
+2. “How did you come to know this?”
+3. “Could there be any other explanation?”
+4. “What have you done to protect yourself?”
+5. “How much of the day do you think about it?”
 
-### Dimensions to record
-| Dimension | Example |
+### What to record
+| Side | Example |
 |---|---|
-| Conviction | 100 percent sure, not shaken by evidence |
-| Preoccupation | Thinks about it most of the day |
-| Distress | Very frightened |
+| Certainty | Completely sure, not moved by proof |
+| Time and distress | Most of the day, very frightened |
 | Action | Has stopped eating food cooked at home |
-| Risk | Has named a neighbour; says he will "deal with him" |
+| Risk | Names a neighbour, will “deal with him” |
+
+The last two rows cannot wait. Not eating, or a plan against one person, goes to your senior the same day.
 :::
 
 :::qa Distinguish true hallucinations, pseudo-hallucinations, illusions and functional hallucinations. [beginner]
 ### Short answer
-An illusion misperceives a real stimulus. A true hallucination is a perception without a stimulus experienced as real and external. A pseudo-hallucination is experienced in inner space, often with insight. A functional hallucination is triggered by and heard alongside a real stimulus in the same sense.
+Ask whether something real is there, and where the experience is felt.
 
-### Comparison
-| | Real stimulus? | Where experienced | Example |
+### Side by side
+| | Something real? | Where? | Example |
 |---|---|---|---|
-| Illusion | Yes, misperceived | Outside | A coat on a hook seen as a person |
-| True hallucination | No | Outside, through the senses | Two men's voices outside the window |
-| Pseudo-hallucination | No | Inside the head | Her dead father's voice "in my mind", known to be her own mind |
-| Functional hallucination | Yes, a separate perception alongside | Outside | A voice heard only when the fan runs, together with the fan's hum |
+| Illusion | Yes, taken for something else | Outside | A coat seen as a man |
+| True hallucination | No | Outside | Two men talking outside the window |
+| Pseudo-hallucination | No | Inside the head | A dead father's voice “in my mind” |
+| Functional hallucination | Yes, heard **as well** | Outside | A voice only while the fan runs, heard along with the fan |
 
-### Practical advice
-The labels are used inconsistently. Describe location, vividness, control and insight separately, and assess risk whatever the label.
+### In practice
+Books do not agree on “pseudo”, so describe place, vividness, control and insight. And ask about commands every time. A voice inside the head can be as dangerous as one outside.
 :::
 
 :::qa How do you ask about hallucinations, and what should your note include? [beginner]
 ### Short answer
-Normalise first, then ask specific questions about the experience and observe behaviour. Your note should describe the experience in enough detail to show what it is and whether it carries risk.
+Make it ordinary first, then go down to the details, and watch while you ask. The note must show what the experience is and whether it is dangerous.
 
 ### How to ask
-1. "Sometimes when people are under great stress, they hear things others can't hear. Has anything like that happened to you?"
-2. "One voice or more? Man or woman? Do you recognise it?"
-3. "Where does it seem to come from: outside, or inside your head?"
-4. "What does it say? Does it talk to you, or about you?"
-5. "Does it tell you to do things? Have you done them?"
-6. "What do you think the voices are?"
+1. “Under great stress, some people hear things that others can't. Has that happened to you?”
+2. “One voice or more? Do you know who it is?”
+3. “Do you hear it with your ears, or inside your head?”
+4. “Does it talk to you, or about you? What does it say?”
+5. “Does it tell you to do things? Have you done them?”
+6. “What do you think it is?”
 
-### Checklist for the note
-Number, gender, recognised or not, location, content (quoted), person (second or third), commands and compliance, insight, observed behaviour (glancing, muttering, pausing).
+### What the note needs
+How many voices, whose, where, the exact words, second or third person, commands and whether they were obeyed, what the person believes, and what you saw them do.
+
+If there is a command to harm, stop the list and assess the danger now.
 :::
 
 :::qa What are first-rank symptoms, and how should they be used today? [beginner]
 ### Short answer
-First-rank symptoms are a group of experiences once thought specific to schizophrenia: audible thoughts, voices arguing or commenting, thought insertion, withdrawal and broadcasting, passivity of feelings, impulses and actions, somatic passivity and delusional perception. They are now seen as important but not diagnostic on their own.
+They are experiences that Kurt Schneider thought pointed strongly to schizophrenia. Today they are seen as important signs of psychosis, but not as proof of one illness.
 
 ### The list
-| Group | Examples |
+| Group | Experiences |
 |---|---|
-| Auditory | Thoughts heard aloud; voices discussing the person in the third person; running commentary |
-| Thought interference | Insertion, withdrawal, broadcasting |
-| Passivity | Feelings, impulses or actions controlled by an outside force; somatic passivity |
-| Delusional perception | A normal perception given a sudden, private delusional meaning |
+| Voices | One's thoughts spoken aloud, voices discussing the person, a running commentary |
+| Thoughts | Put in, taken out, or broadcast to others |
+| Control | Feelings, impulses, acts or body sensations made by an outside force |
+| Belief | Delusional perception: a normal thing suddenly has a private meaning |
 
-### Status today
-- They occur in mood disorders with psychosis, organic states and sometimes trauma-related conditions.
-- DSM-5 removed the special weight given to bizarre delusions and commenting voices.
-- In the MSE, record them precisely, because they strongly suggest psychosis, but do not diagnose from them alone.
+### How to use them
+- They also occur in mania, in psychotic depression and in brain illness.
+- Many people with schizophrenia never have them.
+- DSM-5 dropped the special weight once given to commenting voices and to bizarre delusions.
+
+So describe them exactly, take them seriously, and do not diagnose from them alone.
 :::
 
 ### Cognition, insight and judgement
 
 :::qa Describe a bedside cognitive assessment and what each part tests. [beginner]
 ### Short answer
-Work from consciousness to attention to memory to higher functions, because each step depends on the one before. A patient who cannot attend will fail memory tests for the wrong reason.
+Go from the bottom up: being awake, orientation, attention, new memory, old memory, language, abstract thinking. Each step needs the one below it.
 
 ### The sequence
-| Step | Test | What it tells you |
-|---|---|---|
-| Consciousness | Observe alertness, fluctuation | Clouding suggests delirium |
-| Orientation | Time, place, person | Time is lost first |
-| Attention | Months backwards, digit span | Core deficit in delirium |
-| Registration and recall | Three words, recall after five minutes | Short-term memory |
-| Remote memory | Verifiable life and public events | Long-term memory |
-| Language and praxis | Naming, three-step command | Aphasia, apraxia |
-| Abstraction | Similarities, local proverbs | Abstract thinking, frontal function |
+| Step | Test |
+|---|---|
+| Consciousness | Watch: awake, sleepy, changing? |
+| Orientation | Time, place, person. Time is lost first |
+| Attention | Months backwards, digits repeated |
+| New memory | Three words, asked again after five minutes |
+| Old memory | Life events, checked with the family |
+| Language and action | Name objects, follow a three-step request |
+| Abstract thinking | How are an apple and a banana alike? |
 
-### Fairness
-Choose tests that suit the patient's education and language, and record both.
+### How to read it
+Find the **lowest** step that fails. If it is attention, say that the memory tests cannot be judged. A sudden failure there is delirium until shown otherwise.
 :::
 
 :::qa How do you distinguish delirium, dementia and depression at the bedside? [beginner]
 ### Short answer
-Delirium is sudden, fluctuating and marked by inattention and clouded consciousness. Dementia is gradual with clear consciousness and attention kept early. Depression with cognitive complaints follows mood change, with poor effort and loud complaints of poor memory.
+Delirium is sudden, comes and goes, and ruins attention. Dementia comes slowly, with a clear mind at first. In depression, memory complaints follow the low mood.
 
-### Comparison
+### Side by side
 | | Delirium | Dementia | Depression |
 |---|---|---|---|
-| Onset | Hours to days | Months to years | With mood change |
-| Course | Fluctuates, worse at night | Slowly progressive | Mood-linked |
-| Attention | Markedly impaired | Kept early | Poor effort |
-| Consciousness | Clouded | Clear early | Clear |
-| Answers | Confused, drowsy | Near misses, confabulation | "I don't know" |
+| Start | Hours to days | Months to years | With the mood |
+| Course | Ups and downs, worse at night | Slowly worse | Moves with mood |
+| Attention | Very poor | Fair at first | Little effort |
+| Answers | Muddled, sleepy | Near misses, covers up | “I don't know” |
 
-### Remember
-- Hypoactive delirium is quiet and often mistaken for depression.
-- Delirium on top of dementia is common.
-- Delirium is a medical emergency: look for the cause.
+### Never forget
+- **Delirium is a medical emergency.** Call a doctor and look for the cause.
+- The quiet kind is often taken for depression.
+- It is common on top of a dementia. “She has dementia” does not explain a change since yesterday.
 :::
 
 :::qa How can you make cognitive testing fair for patients with little schooling or a different language? [beginner]
 ### Short answer
-Use tests that depend less on education, test in the patient's strongest language, interpret against appropriate norms, and record education and language in your note.
+Test the mind and not the school. Use the person's strongest language, choose tasks that need no schooling, compare with people of similar age and education, and write both down.
 
-### Practical choices
+### Better choices
 | Instead of | Use |
 |---|---|
-| Serial sevens | Months or days of the week backwards in their language |
-| English proverbs | Similarities, or local proverbs used carefully |
-| Spelling WORLD backwards | Digit span, counting backwards from 20 |
-| Writing a sentence | Following spoken commands |
+| Taking 7 from 100 | Days or months backwards |
+| English proverbs | How are two things alike? |
+| Spelling WORLD backwards | Counting back from 20 |
+| Writing a sentence | Following a spoken request |
 
-### Interpreting
-Education-adjusted cut-offs and versions designed for low literacy exist, including the Hindi Mental State Examination. A low score with little schooling may be normal for that person; compare with their own previous level and family report.
+### Reading the result
+Cut-offs suited to schooling exist, and so do tests made for people who cannot read, such as the Hindi Mental State Examination. A low score may be normal for this person. The best comparison is with the person's own past: “What could she do last year that she can't do now?”
 :::
 
 :::qa Explain the components of insight and how to record them. [beginner]
 ### Short answer
-Insight has four parts: awareness of change, attribution to illness, acceptance of treatment and relabelling of experiences. Record each with evidence instead of only a grade.
+Four parts: noticing a change, explaining it as illness, accepting treatment, and seeing strange experiences as part of the illness. Give the grade, and then each part with its evidence.
 
 ### The four parts
-| Part | Question | Example finding |
+| Part | Ask | Example |
 |---|---|---|
-| Awareness | "Have you noticed anything different in yourself?" | "I've become short-tempered and can't sleep" |
-| Attribution | "What do you think is causing it?" | "Black magic by a neighbour" |
-| Treatment acceptance | "Do you think treatment could help?" | Takes tablets daily |
-| Relabelling | "Could the voices be part of an illness?" | "No, they are real people" |
+| Awareness | “Have you noticed anything different?” | “I've become short-tempered” |
+| Explanation | “What do you think is causing it?” | “A neighbour's black magic” |
+| Treatment | “Could treatment help?” | Takes the tablets daily |
+| Relabelling | “Could the voices be part of an illness?” | “No, they are real people” |
 
-### Example note
-"Aware of change; attributes it to sorcery, as does his family; accepts and adheres to medication; does not relabel voices as illness. Partial insight."
+### A model note
+“Aware of a change. Blames sorcery, as his family does. Accepts and takes medicine. Believes the voices are real people. Partial insight.”
+
+The note shows where to begin: he already takes the tablets.
 :::
 
 :::qa How is insight different from capacity under the Mental Healthcare Act 2017? [beginner]
 ### Short answer
-Insight is about how a person understands their illness. Capacity is decision-specific: can the person understand, retain, use and weigh information about a particular decision and communicate a choice? A person with poor insight may still have capacity for some decisions.
+Insight is how a person understands their illness. Capacity is whether they can make one particular decision now. Someone with poor insight may still have capacity.
 
-### Comparison
+### Side by side
 | | Insight | Capacity |
 |---|---|---|
-| About | Understanding of the illness overall | One specific decision at one time |
-| Graded? | In parts or grades | Present or absent for that decision |
-| Legal weight | Clinical description | Determines legal decision-making |
-| Example | "I'm not ill; it's black magic" | Can still weigh risks and benefits of a blood test |
+| About | The illness as a whole | One decision, today |
+| Recorded as | A grade or parts | Present or absent for this decision |
+| Weight | A clinical finding | Decides who may decide |
 
-### Why it matters
-Under the Act, people are presumed to have capacity. Poor insight alone does not remove the right to decide. Document both separately.
+### The three abilities in the Act
+Can the person **understand** the information, **appreciate** what is likely to follow, and **communicate** the decision? Everyone is presumed to have capacity. An unwise choice does not prove that it is missing.
+
+“I'm not ill, it's black magic” shows poor insight. The same man may understand a blood test very well, and may refuse it. Write the two on separate lines.
 :::
 
 :::qa Why assess judgement from real behaviour rather than only from test questions? [beginner]
 ### Short answer
-Because hypothetical questions such as "What would you do if you found a stamped letter?" test knowledge of social rules, not whether the person is actually making safe decisions now. Real behaviour shows judgement in action.
+Because “What would you do with a stamped letter?” shows only that the person knows a rule. What they did last week shows whether they are safe.
 
-### What to record
-- Spending, loans, giving away money.
-- Driving, sexual risk, substance use.
-- Care of children or dependants.
-- Refusing food, fluids or medicines.
-- Leaving home, wandering, unsafe living.
+### What to look at
+- Money: spending, loans, gifts.
+- Driving, sex, alcohol and drugs.
+- Care of children, parents, animals.
+- Refusing food, water or needed medicine.
+- Leaving home, wandering.
 
 ### Example
-"Judgement impaired: has spent two lakh rupees of family savings in four days on a car booking and plans to resign tomorrow." A reader immediately sees the risk.
+“Judgement impaired: spent two lakh rupees of family savings in four days on a car booking, and plans to resign tomorrow.” The reader sees the harm that has been done, and the harm that can still be prevented.
 :::
 
-:::widget figure
-{"id": "copy-and-clock", "quiz": true}
+### Label the drawings yourself
+Close with two pictures from the bedside. The labels are hidden. Name each part, and say what a wrong drawing could mean.
+
+:::widget link
+{"figure":"copy-and-clock","title":"Copied shapes and drawn clocks, labels hidden","note":"Test yourself: which drawing shows poor planning, and which leaves one side out?","with":{"quiz":true}}
 :::
 
 ## 5.3 Q&A bank · Advanced [advanced]
-These questions expect postgraduate depth: phenomenology, risk reasoning, reliability and medico-legal practice.
+These answers join several ideas. In an exam, give the short answer first and then one example.
 
 ### Hard situations
 
 :::qa Outline a systematic approach to the mute, motionless patient, including the differential of stupor. [advanced]
 ### Short answer
-Treat it first as a medical problem: check airway, vital signs, hydration and consciousness; examine neurologically; then use observation to classify the stupor as catatonic, depressive, dissociative or organic, remembering that organic causes must be excluded before calling it functional.
+Treat it as a medical problem first. Check breathing, pulse, temperature, fluids, blood sugar and alertness. Then look for the pattern: catatonic, depressive, dissociative or organic, meaning caused by body or brain disease. Organic causes are excluded before the others are accepted.
 
 ### Step by step
-1. **Safety and physiology**: vital signs, temperature, hydration, glucose, oxygen.
-2. **Observation**: eyes open or closed, tracking, response to voice and touch, posture, resistance.
-3. **Catatonia screen**: Bush-Francis items.
-4. **Neurological exam**: tone, reflexes, signs of seizures.
-5. **Investigations**: bloods including CK, EEG, imaging, lumbar puncture where indicated.
-6. **History from others**: onset, drugs, mood before, trauma.
+1. **Safety**: vital signs, oxygen, blood sugar, fluids.
+2. **Watch**: eyes open? Do they follow you? Posture, resistance.
+3. **Test for catatonia** with the Bush-Francis items.
+4. **The doctor examines the nervous system** and arranges tests: blood with CK, an EEG, a scan, spinal fluid if needed.
+5. **Ask others**: when did it begin, which medicines, what mood before?
 
-### Differential
-| Type | Clues |
+### The four kinds
+| Kind | Clues |
 |---|---|
-| Catatonic | Posturing, waxy flexibility, negativism, echo signs; responds to lorazepam |
-| Depressive | Prior depression, sad face, profound slowing |
-| Dissociative | Resists eye opening, avoids painful stimuli, inconsistent signs |
-| Organic | Fever, rigidity, fluctuating consciousness, neurological signs; encephalitis, NMS, non-convulsive status, metabolic causes |
+| Catatonic | Postures, waxy limbs, resisting, copying |
+| Depressive | Low mood before, sad face, extreme slowing |
+| Dissociative | Signs that do not fit together, often after stress |
+| Organic | Fever, stiffness, changing alertness, fits |
 
-### Documentation
-Record what was observed under every heading and state that insight and judgement could not be assessed, with the reason.
+Write what you saw under each heading. State why insight could not be judged.
 :::
 
 :::qa Discuss catatonia: phenomenology, assessment, the lorazepam challenge and the distinction from neuroleptic malignant syndrome. [advanced]
 ### Short answer
-Catatonia is a psychomotor syndrome seen most often in mood disorders, as well as psychosis and medical illness. It is screened with the Bush-Francis scale, often responds dramatically to lorazepam, and must be distinguished from NMS, which it can overlap with.
+Catatonia is a disturbance of movement and response, seen most often with mood disorders, and also with schizophrenia and medical illness. It is found by examining for it, often improves with lorazepam, and overlaps with neuroleptic malignant syndrome (NMS).
 
-### Phenomenology
-Mutism, stupor, staring, posturing, catalepsy and waxy flexibility, negativism, mitgehen, echolalia and echopraxia, stereotypy, mannerisms, withdrawal from food; excited forms with purposeless overactivity.
+### Signs and assessment
+Silence, stillness, staring, held postures, waxy limbs, resisting, copying words or movements, odd repeated acts. An excited form also exists. On the Bush-Francis screen, two or more of 14 items suggest it. DSM-5-TR asks for three or more of 12 signs. Lorazepam is given under medical care, and the signs are then rated again.
 
-### Assessment
-- Bush-Francis: two or more screening items suggest catatonia.
-- Lorazepam challenge under monitoring; re-rate after.
-
-### Malignant catatonia versus NMS
+### Malignant catatonia or NMS?
 | | Malignant catatonia | NMS |
 |---|---|---|
-| Trigger | Can arise without antipsychotics | Follows dopamine blockers (or withdrawal of dopaminergic drugs) |
-| Prodrome | Catatonic signs, often excitement | Rigidity and autonomic instability after a drug |
-| Shared features | Fever, autonomic instability, raised CK | Same |
-| Treatment | Lorazepam, urgent ECT | Stop the drug; supportive care; dantrolene or bromocriptine; ECT if resistant |
+| Trigger | May need no medicine | A dopamine-blocking medicine, or sudden stopping of a dopamine medicine |
+| Shared | Fever, unstable pulse, stiffness, raised CK | The same |
+| Treatment | Lorazepam, urgent ECT | Stop the medicine, intensive care, sometimes dantrolene or bromocriptine, ECT |
 
-Many consider NMS a drug-induced form of malignant catatonia. Avoid antipsychotics in acute catatonia until NMS is excluded.
+Some experts see NMS as malignant catatonia caused by a medicine. Both need a hospital **now**, and in both the antipsychotic is stopped.
 :::
 
 :::qa Why do risk scales predict suicide poorly in individuals? Explain with base rates. [advanced]
 ### Short answer
-Suicide is rare, so even a test with good sensitivity and specificity flags many more people who will not die by suicide than people who will. The positive predictive value is therefore very low, which is why national guidance advises against using risk scores to decide treatment.
+Because suicide is rare, even among people at raised risk. A scale that looks good on paper then gives mostly false alarms, and it still misses some of those who die.
 
 ### A worked example
-Imagine 1,000 patients seen after self-harm, of whom 10 will die by suicide in the next year.
-- A scale with 80 percent sensitivity flags 8 of the 10.
-- With 70 percent specificity, it also flags 30 percent of the 990 others: about 297 people.
-- Of about 305 flagged as "high risk", only 8 die by suicide: a positive predictive value under 3 percent.
-- Two of the ten deaths were labelled "low risk".
+Take 1,000 people seen after self-harm. Suppose that 10 of them will die by suicide within a year. The scale finds 80 percent of these, and correctly clears 70 percent of the others.
+- It flags 8 of the 10.
+- It also flags 30 percent of the other 990, which is 297 people.
+- So 305 are called “high risk”, and 8 of them die. That is under 3 in 100.
+- Two of the ten deaths were called “low risk”.
 
-### Consequences
-1. "Low risk" labels falsely reassure.
-2. "High risk" labels cannot guide resource use precisely.
-3. Static factors dominate scores but do not change.
+### What follows
+“Low risk” comforts falsely, and “high risk” is wrong for most. National guidance in England advises against using such scales to decide who gets care.
 
-### The better approach
-A risk formulation: static, dynamic and protective factors, the specific plan, and a needs-based management plan for every patient. Safety planning and means restriction help regardless of predicted risk.
+### What to do in their place
+Write what raises, lowers and could change the danger. Give **everyone** a safety plan, make dangerous means hard to reach, and meet the person's needs.
 :::
 
 :::qa How do you assess command hallucinations, and which features raise the risk of compliance? [advanced]
 ### Short answer
-Explore what the voice commands, who it is, the person's beliefs about its power, past compliance, ability to resist and coping strategies, then assess plans and means. Past compliance, a powerful or benevolent voice, supporting delusions and less severe commands raise the chance of acting.
+Ask what the voice orders, who it is, how powerful it seems, whether the person has obeyed before, and how they resist. Having obeyed before is the most useful warning.
 
-### Features linked to compliance
+### What makes obeying more likely
 | Feature | Why |
 |---|---|
-| Past compliance | Best predictor |
-| Voice seen as powerful or all-knowing | Fear of consequences of disobeying |
-| Voice is benevolent or a deity | The person wants to obey |
-| Delusions consistent with the command | The act makes sense to them |
-| Less dangerous commands | More often obeyed than extreme ones |
-| Intoxication, agitation, hopelessness | Lower resistance |
+| Has obeyed before | The step has already been taken once |
+| The voice seems powerful | Fear of what follows disobeying |
+| The voice is kind, or a god | The person wants to obey |
+| A delusion that fits the order | The act makes sense |
+| Alcohol, agitation, hopelessness | Less strength to resist |
 
-### Recording
-Quote the command; state person (second or third), frequency, distress, resistance, compliance history and the plan. Then link to risk management and treatment.
+Harmless orders are obeyed more often than dangerous ones. That is no reason to relax: one act can be enough.
+
+### What to write and do
+Quote the order. Note how often it comes, what the person did, and how they cope. If the voice orders harm, do not leave them alone, and call your senior at once.
 :::
 
 :::qa How do you conduct an MSE through an interpreter, and what are the pitfalls? [advanced]
 ### Short answer
-Use a trained interpreter, brief them beforehand, ask for literal translation including odd words and nonsense, speak directly to the patient, and debrief afterwards. Pitfalls include family interpreters editing content, thought disorder vanishing in translation and cultural meanings being lost.
+Use a trained interpreter, prepare them, look at the patient, ask for every word, and talk with the interpreter afterwards. The main danger is that disordered speech arrives tidied up.
 
-### Before
-- Choose a trained interpreter, not a relative, especially for suicide, abuse and sexual topics.
-- Brief on confidentiality and the need for exact translation.
-- Agree that they will tell you if speech does not make sense in the original language.
-
-### During
-- Sit in a triangle; look at and address the patient.
-- Use short sentences; check understanding.
-- Note the language used and any code-switching.
+### Before, during, after
+- **Before**: agree on privacy and exact translation, odd words included.
+- **During**: sit in a triangle. Say “you” to the patient. Use short sentences.
+- **After**: “Did anything sound unusual for a speaker of that language?”
 
 ### Pitfalls
-| Pitfall | Effect |
+| Pitfall | What is lost |
 |---|---|
-| Family member as interpreter | Censoring, softening, the patient not disclosing |
-| Summarising | "She says she is fine" loses detail |
-| Smoothing disorganised speech | Thought disorder missed |
-| Idioms translated literally | Normal expressions mistaken for delusions |
+| A relative interprets | Suicide, sex and violence are softened |
+| A child interprets | Never do this: it burdens the child |
+| Summaries | “She says she is fine” hides everything |
+| Idioms word for word | An ordinary saying sounds like a delusion |
 
-### After
-Debrief: ask whether anything sounded unusual for a speaker of that language or community.
+Record the language, and the interpreter's name or role.
 :::
 
 ### Phenomenology and method
 
 :::qa Explain primary and secondary delusions and delusional mood and perception, using Jaspers' idea of understandability. [advanced]
 ### Short answer
-Jaspers distinguished experiences we can understand empathically from ones that can only be explained causally. Secondary delusions are understandable from mood or other experiences. Primary delusions arise without such understandable roots, as in delusional perception and autochthonous delusions, often preceded by delusional mood.
+Karl Jaspers asked whether we can feel our way into how a belief arose. If it grows from a mood or a voice, we can: it is secondary. If it appears out of nowhere, we cannot: it is primary.
 
-### Definitions
+### The words
 | Term | Meaning | Example |
 |---|---|---|
-| Secondary delusion | Understandable from another experience | Guilt delusion in severe depression; persecutory delusion explaining voices |
-| Delusional mood | A sense that something uncanny and significant is happening, without knowing what | "Something is going on; everything feels strange" |
-| Delusional perception | A normal perception suddenly given a private, unrelated delusional meaning | "The traffic light turned red, so I knew I was the chosen one" |
-| Autochthonous delusion | A delusion that arises suddenly, out of nowhere | Waking with the sudden certainty of a mission |
+| Secondary delusion | Grows from another experience | “I am wicked”, in deep depression |
+| Delusional mood | Something strange is going on, but what? | “Everything feels arranged” |
+| Delusional perception | A normal sight suddenly has a private meaning | “The light turned red, so I knew that I was chosen” |
+| Sudden delusional idea | Arrives complete | Wakes up certain of a mission |
+
+The last one is also called an autochthonous delusion.
 
 ### Why it matters
-Understanding the form of a delusion guides diagnosis: primary delusions point more strongly to schizophrenia; secondary, mood-congruent delusions point to psychotic mood disorders.
+Primary delusions point more towards schizophrenia. Delusions that fit the mood point towards a mood disorder with psychosis. A warning: “I can't understand it” may only mean that you have not yet asked enough.
 :::
 
 :::qa Why does the MSE separate form from content, and what does this add to diagnosis? [advanced]
 ### Short answer
-Form is how mental activity is organised; content is what it is about. The same content (for example, persecution) can occur in many disorders, while form often points more specifically to the type of disturbance, so separating them sharpens the differential.
+Content is what an experience is about. Form is what kind of experience it is. Persecution can be the content of a delusion, a voice, an obsession or a real memory. The form tells you which, and it guides the diagnosis more.
 
 ### Examples
-| Domain | Form | Content |
+| Area | Form | Content |
 |---|---|---|
-| Thought | Flight of ideas, loosening, block | Grandiose, persecutory, guilty themes |
-| Perception | True versus pseudo; modality; person | What the voices say |
-| Belief | Primary versus secondary; conviction | Persecution, jealousy, love |
+| Thought | Flight of ideas, loosening, block | Greatness, guilt, danger |
+| Perception | Outside or inside, second or third person | What the voice says |
+| Belief | Primary or secondary, how certain | Jealousy, persecution, love |
 
-### Diagnostic value
-- Flight of ideas with grandiose content suggests mania.
-- Loosening with bizarre content suggests schizophrenia.
-- Visual hallucinations of small animals with fluctuating attention suggest delirium.
-- Persecutory content alone fits many conditions.
+### What it adds
+Fast, linked jumps with ideas of greatness suggest mania. Lost links suggest schizophrenia. Small animals seen while attention comes and goes suggest delirium. “He feels persecuted” alone fits all of these.
 
-### In writing
-Record form and content on separate lines, with a quote for each.
+Content still matters. It tells you what the person fears, and whether someone is in danger. Write both, with a quotation for each.
 :::
 
 :::qa How reliable is the MSE, and how can structured approaches improve it? [advanced]
 ### Short answer
-Unstructured MSE items have only modest agreement between examiners, especially for affect, thought form and insight. Reliability improves when items are anchored in observable behaviour, verbatim speech and operational definitions, as in structured instruments.
+Reliable means that two examiners reach the same finding. For a free MSE this is only modest, above all for affect, thought form and insight. Clear definitions, exact quotations and structured tools improve it.
 
-### Sources of unreliability
-- Different meanings of terms (blunted, restricted, pseudo-hallucination).
-- Information variance: different questions asked.
-- Observation variance: different things noticed.
-- Interpretation variance: same finding, different label.
+### Why examiners differ
+- They ask different questions.
+- They notice different things.
+- They use the same word differently, such as “blunted”.
+- The patient really has changed.
 
-### Ways to improve
-| Strategy | Example |
+### What helps
+| Step | Example |
 |---|---|
-| Operational definitions | The Thought, Language and Communication scale for thought disorder items |
-| Structured interviews | Present State Examination within SCAN |
-| Rating scales for specific signs | Bush-Francis for catatonia, Barnes for akathisia, CAM or 4AT for delirium |
-| Verbatim quotes | Lets the reader re-rate |
-| Training with videos and calibration | Shared anchors |
+| Clear definitions | The Thought, Language and Communication scale |
+| Structured interview | The Present State Examination, within SCAN |
+| A scale for one sign | Bush-Francis, Barnes, 4AT |
+| Exact quotations | Another person can judge again |
+| Practice on the same video | Raters compare and correct |
 
-### Validity, briefly
-Reliability is necessary but not sufficient: a sign can be rated consistently and still not predict outcome. Link findings to outcomes, such as inattention predicting delirium mortality.
+### Reliable is not yet true
+Two examiners can agree and both be wrong. Agreement is needed, but it is not enough. The finding must also mean something, such as poor attention that leads to a delirium being found.
 :::
 
 :::qa What makes an MSE defensible in medico-legal settings? [advanced]
 ### Short answer
-A defensible MSE is contemporaneous, dated, timed and signed; uses the standard order; separates observation from report and interpretation; quotes the patient; records relevant negatives and what could not be assessed; documents capacity separately; and avoids judgemental language.
+It was written on the day, it is dated, timed and signed, and it shows how each conclusion was reached. It keeps what was told apart from what was seen, and treats capacity separately.
 
 ### Checklist
-| Element | Why |
+| Element | It shows |
 |---|---|
-| Date, time, place, examiner and designation | Establishes when and by whom |
-| Language and interpreter use | Shows whether communication was adequate |
-| Observations described with examples | Allows independent judgement |
-| Quotes in the original language with translation | Preserves meaning |
-| Relevant negatives | "No suicidal ideation, plans or intent on direct questioning" |
-| What could not be assessed and why | Prevents false conclusions |
-| Capacity assessed for the specific decision | Required for admission and treatment decisions |
-| No copy-forward | Each MSE reflects that encounter |
-| Corrections struck through once and initialled | Transparency |
+| Date, time, place, name, post | When and by whom |
+| Language and interpreter | Whether you understood each other |
+| Description and quotations | The evidence |
+| Important negatives | That you asked |
+| What could not be assessed, and why | Honest limits |
+| Capacity for this decision | That the person's rights were respected |
 
-### Under the Mental Healthcare Act 2017
-Admissions, capacity and nominated representative decisions are reviewed by Mental Health Review Boards; the MSE is often the key document they read.
+### Two rules on paper
+Never copy an old MSE forward. Correct with a single line, initials and date, so that the first words can still be read.
+
+A Mental Health Review Board under the Mental Healthcare Act 2017 may have only your words to go by.
 :::
 
 :::qa Work through an MSE synthesis: from findings to a syndromal summary, using a delirious older man. [advanced]
 ### Short answer
-List abnormal findings, group them by domain, identify the pattern that links them, state it as a syndrome with risk, and point to immediate actions, without jumping to a final diagnosis.
+List what is abnormal, group it, find the pattern that joins the groups, name it as a syndrome (a pattern of signs), and add the danger and the next step.
 
-### Findings (Mr Okafor, 74, after a fall)
-- Drowsy, then picking at sheets, trying to climb out of bed.
-- Slurred, rambling, at times incoherent speech.
-- Perplexed, fearful, labile affect.
-- Fleeting persecutory ideas.
-- Seeing insects on the wall.
-- Fluctuating consciousness, disoriented, digit span 3, could not do months backwards.
-
-### Grouping
-| Pattern | Evidence |
+### Mr Okafor, 74, after a fall
+| Group | What was found |
 |---|---|
-| Disturbed consciousness and attention | Fluctuation, inattention, disorientation |
-| Perceptual disturbance | Visual hallucinations |
-| Disorganised thinking | Rambling, fleeting ideas |
-| Psychomotor change | Picking, climbing out of bed |
+| Alertness and attention | Drowsy, then awake. Three digits only. Months backwards failed |
+| Orientation | Wrong time and place |
+| Perception | Sees insects on the wall |
+| Thought | Rambling, brief ideas of being imprisoned |
+| Behaviour | Picks at the sheet, climbs out of bed |
 
-### Synthesis
-"An acute confusional state with fluctuating consciousness, inattention, visual hallucinations and disorganised thinking: consistent with delirium. High risk of falls. Urgent search for causes, including head injury given the fall and bruise."
+### The pattern
+Attention and alertness are at the bottom of the ladder, and they fail. So everything above is explained by them.
+
+### The sentence
+“Acute confusion with changing alertness, poor attention and visual hallucinations after a fall, consistent with delirium. High risk of falling again. Urgent search for the cause, including bleeding inside the skull.”
 :::
 
 :::qa How does the MSE capture mixed affective states, and why are they easy to misread? [advanced]
 ### Short answer
-Mixed states show features of both poles at the same time: racing thoughts, pressured speech or restlessness alongside despair, guilt or suicidal thinking, with rapidly shifting, labile affect. They are misread as agitated depression, anxiety or personality difficulties.
+In a mixed state, high and low are present together: racing thoughts and great energy along with despair. It is misread as anxiety, agitated depression or “personality”, because each clinician notices one half.
 
-### MSE signs
-| Heading | Mixed-state finding |
+### What you find
+| Heading | Finding |
 |---|---|
-| Behaviour | Restless, unable to settle, agitated |
-| Speech | Pressured or rapid, but content despairing |
-| Mood | "My mind won't stop and I want to die" |
-| Affect | Labile: irritable, tearful, briefly elated |
-| Thought | Racing thoughts with hopeless or guilty themes |
-| Risk | Suicidal ideation with energy and impulsivity |
+| Behaviour | Cannot settle |
+| Speech | Fast, but the words are dark |
+| Mood | “My mind won't stop and I want to die” |
+| Affect | Angry, tearful, briefly elated, within minutes |
+| Thought | Races, with hopeless and guilty ideas |
 
 ### Why it matters
-Mixed states carry high suicide risk and worsen with antidepressants alone. Writing "anxious and low" hides the manic features that change treatment; quote the racing thoughts and note the pressured speech.
+Despair **with** energy is among the most dangerous states. Ask about suicide at once, and do not leave the person alone if there is a plan.
+
+It also changes treatment, because an antidepressant alone may make it worse. “Anxious and low” would hide this. Write the fast speech and the racing thoughts, with a quotation.
 :::
 
 :::qa Which MSE findings suggest an organic (medical or neurological) cause? [advanced]
 ### Short answer
-Clouded or fluctuating consciousness, disorientation, inattention, visual, olfactory or tactile hallucinations, sudden late onset, neurological signs, and features out of keeping with any primary psychiatric syndrome all point towards an organic cause.
+Changing alertness, poor attention, not knowing time or place, seeing, smelling or feeling things that are not there, a first illness late in life, and any sign from the nervous system.
 
-### Red flags
-| Finding | Possible cause |
+### Warning signs
+| Finding | Think of |
 |---|---|
-| Fluctuating consciousness, inattention | Delirium |
-| Visual hallucinations of people or animals | Delirium, Lewy body disease, drugs, visual loss |
-| Olfactory or gustatory hallucinations | Temporal lobe seizures or lesions |
-| Tactile hallucinations (insects on skin) | Alcohol or stimulant withdrawal, cocaine |
-| New psychosis or mania after 50 | Stroke, tumour, dementia, thyroid, drugs |
-| Disinhibition, apathy, perseveration | Frontal lobe disease |
-| Abnormal movements, gait change | Parkinsonism, Wilson's disease, NMS |
+| Alertness that changes, poor attention | Delirium |
+| Seeing people or animals | Delirium, Lewy body disease, medicines, poor sight |
+| Strange smells or tastes | Seizures in the temporal lobe |
+| Insects felt on the skin | Alcohol withdrawal, cocaine and other stimulants |
+| First psychosis or mania after 50 | Stroke, tumour, dementia, thyroid, medicines |
+| Rude, careless, repeats itself | Disease of the frontal lobe |
 
-### Action
-Full physical and neurological examination, medication review, blood tests, and imaging or EEG as indicated. Psychiatric diagnosis comes after organic causes are considered.
+### What to do
+A doctor examines the person, reviews all medicines, and orders tests. Sudden confusion, fever, a fit or new weakness is an emergency. A psychiatric diagnosis comes **after** these causes have been considered.
 :::
 
 :::qa How do you tell blunted affect in schizophrenia from depression and from drug-induced parkinsonism? [advanced]
 ### Short answer
-Look at what the patient feels, not only what you see. In blunted affect the person often reports little emotion and no sadness; in depression the person reports sadness and hopelessness; in parkinsonism the face is masked but the inner feeling may be normal, with tremor, rigidity and slowness.
+Ask about the feeling behind the face. In negative symptoms there may be little feeling. In depression there is pain. In parkinsonism, a stiffness caused by a medicine, the feeling may be normal while the face cannot show it.
 
-### Comparison
-| | Negative symptoms | Depression | Drug-induced parkinsonism |
+### Side by side
+| | Negative symptoms | Depression | Parkinsonism |
 |---|---|---|---|
-| Subjective mood | Flat, indifferent | Sad, hopeless, guilty | Can be normal or low |
-| Facial expression | Reduced | Sad, may be reduced | Masked |
-| Other signs | Alogia, avolition, asociality | Early waking, guilt, suicidal ideas | Tremor, cogwheel rigidity, shuffling gait |
-| Timing | Persistent | Episodic | After starting or increasing antipsychotics |
-| Response | Limited | Antidepressants, therapy | Dose reduction, switching, anticholinergics short term |
+| Inner feeling | Empty, indifferent | Sad, guilty | Often normal |
+| Face | Little shown | Sad, or still | Like a mask |
+| Also | Little speech, little drive | Poor sleep, thoughts of suicide | Stiff arms, tremor, small steps |
+| Timing | Lasts for years | In episodes | After a new or higher dose |
 
-### Tools
-Calgary Depression Scale for Schizophrenia separates depression from negative symptoms; a neurological exam identifies parkinsonism.
+### Why it matters
+The treatments differ, and one patient may have all three. If the antipsychotic is the cause, the doctor may lower or change it. The Calgary Depression Scale was made to find depression in schizophrenia. Always ask about suicide.
 :::
 
 :::qa Discuss formal thought disorder: positive and negative forms, assessment tools and what language research has added. [advanced]
 ### Short answer
-Positive thought disorder includes derailment, tangentiality, incoherence and neologisms; negative thought disorder includes poverty of speech and of content. Structured scales define items operationally, and computational analysis of speech now measures coherence objectively.
+Formal thought disorder is a disturbance in how ideas are joined. In the positive form something is added or distorted, and in the negative form something is missing. Scales define each kind, and computers can now measure how closely sentences belong together.
 
-### Positive and negative
+### Two groups
 | Positive | Negative |
 |---|---|
 | Derailment, tangentiality, incoherence | Poverty of speech |
-| Illogicality, clanging, neologisms | Poverty of content |
-| Pressure of speech | Blocking (sometimes grouped here) |
+| Illogical links, sound links, made-up words | Poverty of content |
 
-### Assessment tools
-- Thought, Language and Communication scale: 18 operationally defined items.
-- Thought and Language Index and similar scales for research.
+Pressure of speech is counted with the positive group. Blocking is sometimes placed in the negative one.
 
-### Language research
-- Automated measures of semantic coherence (how related successive sentences are) predict transition to psychosis in high-risk youth in some studies.
-- Speech graph analysis maps connections between words.
-- Cautions: small samples, language and culture effects, and bilingual speakers.
+### Tools
+The Thought, Language and Communication scale defines 18 kinds. The Thought and Language Index is used in research.
+
+### What language research adds
+In some small studies, less connected speech in young people at high risk came before a psychosis. This is not ready for the clinic. The groups were small, and most were recorded in a few languages. A person who mixes Hindi and English could be marked as ill by a program trained on English.
 
 ### Clinical meaning
-Thought disorder predicts functional outcome; negative thought disorder is linked to poorer prognosis.
+Marked thought disorder, above all the negative kind, goes with more difficulty in work and daily life.
 :::
 
 :::qa How do you integrate the Cultural Formulation Interview and explanatory models into the MSE? [advanced]
 ### Short answer
-Use cultural formulation questions to understand how the person and family define the problem, its cause, its meaning and the help they want, then use that understanding to interpret MSE findings accurately and to plan care that fits.
+First ask how the person and family understand the trouble. Then use the answers to read your findings correctly, and to plan help that they can accept.
 
-### Kleinman's questions, adapted
+### Six questions, after Arthur Kleinman
 1. What do you call the problem?
 2. What do you think caused it?
 3. Why did it start when it did?
@@ -835,40 +816,41 @@ Use cultural formulation questions to understand how the person and family defin
 5. What do you fear most?
 6. What kind of help do you want?
 
-### Where culture changes MSE interpretation
-| Domain | Example |
-|---|---|
-| Appearance and behaviour | Modest gaze, religious dress |
-| Mood | Distress described as body symptoms |
-| Thought content | Sorcery, karma, nazar beliefs |
-| Perception | Hearing a dead relative's voice in mourning |
-| Insight | Cultural attribution alongside medical treatment |
+The Cultural Formulation Interview of the DSM-5-TR covers similar ground with 16 core questions.
 
-### The balance
-Avoid both over-pathologising cultural beliefs and dismissing real pathology wrapped in cultural language. Ask the family what is normal for them.
+### Where culture changes your reading
+| Heading | Example |
+|---|---|
+| Behaviour | Lowered eyes, religious dress |
+| Mood | Sadness told as a heavy head |
+| Thought | Sorcery, karma, nazar |
+| Perception | A dead mother's voice in the weeks of mourning |
+| Insight | Blames nazar, and takes the tablet |
+
+### Keep the balance
+Do not turn custom into illness, and do not dismiss illness as custom. The family usually knows where the line runs.
 :::
 
 :::qa An examiner challenges one of your MSE terms in a viva. How do you defend or correct it? [advanced]
 ### Short answer
-Give the verbatim example, show how it meets the definition, name the look-alike you considered and why you rejected it, and if the evidence does not support your term, correct yourself clearly.
+Give the patient's exact words, show how they meet the definition, and say why the neighbouring term does not fit. If the words do not support you, correct yourself at once.
 
-### A model answer structure
-1. **Quote**: "When asked why he came, he said..."
-2. **Definition**: "Circumstantiality is reaching the goal after excessive detail."
-3. **Look-alike**: "I considered tangentiality, but he did return to the question."
-4. **Conclusion**: "So I recorded circumstantiality."
+### Four sentences
+1. **Quote**: “Asked why he came, he described the bus and the shop, and then said his chest hurt.”
+2. **Define**: “Circumstantiality reaches the point after needless detail.”
+3. **Exclude**: “I considered tangentiality, but he did answer.”
+4. **Conclude**: “So I wrote circumstantiality.”
 
-### When you were wrong
-"Thinking again, he was slow and detailed but reached the point, so this was circumstantiality rather than loosening." Examiners reward honest correction from evidence far more than rigid defence.
+### If you were wrong
+“Thinking again, he was slow and detailed but he arrived. I should not have called it loosening.” An honest correction shows better judgement than a stubborn defence.
 
-### Common challenges to prepare
-| Pair | Deciding question |
+### Deciding questions
+| Pair | Ask |
 |---|---|
-| Circumstantial versus tangential | Was the goal reached? |
-| Flight of ideas versus loosening | Could the links be followed? |
-| Mood versus affect | Reported or observed? |
-| True versus pseudo-hallucination | Outer or inner space? |
-| Obsession versus delusion | Resisted and recognised as own? |
-| Akathisia versus agitation | Inner urge after a medicine? |
+| Circumstantial or tangential | Did he arrive? |
+| Flight of ideas or loosening | Could I follow? |
+| Mood or affect | Told or seen? |
+| Obsession or delusion | Resisted, or believed? |
+| Akathisia or agitation | An inner urge after a medicine? |
 :::
 `;

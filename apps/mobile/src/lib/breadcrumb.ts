@@ -32,8 +32,6 @@ const NAMES: Record<string, string> = {
   doubts: "Doubts",
   doubt: "Doubt",
   map: "Your map",
-  wall: "Class wall",
-  shop: "Shop",
   prep: "Mock papers",
   game: "Game",
   case: "Case",

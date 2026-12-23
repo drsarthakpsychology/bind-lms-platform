@@ -5,80 +5,81 @@ export const qa = String.raw`
 
 :::qa How do you tell a strong personality trait from a personality disorder? Use an example. [starting]
 ### Short answer
-Everyone has traits. A disorder is diagnosed only when the pattern is rigid, long-standing, far from cultural expectations, shows up across many situations, and causes real suffering or impairment.
+Everyone has traits. A trait becomes part of a disorder only when the pattern is rigid, goes back to youth, is far from what the culture expects, shows everywhere, and causes real harm.
 ### Five tests
 | Test | Trait | Disorder |
 |---|---|---|
-| Flexibility | Adapts to the situation | The same response everywhere, even when it fails |
-| Duration | May vary across life | Since adolescence or early adulthood |
-| Pervasiveness | Shows in some areas | Shows in work, love, friendships, family |
-| Harm | Little or none | Distress, failed relationships, lost jobs |
-| Culture | Fits the person's background | Clearly outside it |
+| Can it bend? | Changes with the situation | Same reaction everywhere, even when it fails |
+| How long? | May soften or grow over life | Since the teens or early adult life |
+| How wide? | Shows in some areas | Work, love, friends and family |
+| Does it harm? | Little or not at all | Suffering, lost jobs, broken relationships |
+| Does it fit the culture? | Yes | Clearly not, even to the family |
 ### Example
-Ananya is careful and tidy; she keeps lists and likes order, and her colleagues value her. That is a trait. Rohit cannot finish any report because it is never perfect, will not delegate, works every weekend, and has lost two jobs and his marriage over his rigidity. That pattern, present since college, may be obsessive-compulsive personality disorder.
+Ananya is tidy and loves lists. Her colleagues are glad to have her. That is a trait. Rohit never finishes a report, because it is never perfect. He cannot hand over work, and he has lost two jobs and his marriage over it. It has been so since college. That may be obsessive-compulsive personality disorder.
 :::
 
 :::qa Why is calling self-harm "attention-seeking" or "manipulative" harmful, and what should you do instead? [starting]
 ### Short answer
-The labels misread distress as deliberate trickery, increase shame, reduce the care people receive, and raise the risk of suicide. Self-harm usually relieves unbearable feelings or communicates pain.
-### What self-harm often does for the person
-- Brings quick relief from overwhelming emotion.
-- Ends numbness or emptiness.
-- Shows others how bad things are when words fail.
-- Punishes the self in people with intense shame.
+The words turn pain into a trick. The person feels ashamed, gets worse care and may not come back, so the risk of suicide rises. Most self-harm brings down an unbearable feeling, or shows a pain that words did not reach.
+### What it may do for the person
+- It brings quick relief from a feeling that is too strong.
+- It ends numbness for a moment.
+- It shows others how bad things are.
+- It punishes the self, when shame is very strong.
 ### What to do instead
-1. Stay calm and kind; avoid shock or disgust.
-2. Ask about what happened, what the person felt, and what they hoped would happen.
-3. Assess physical harm and current suicide risk every time.
-4. Acknowledge the feeling: "It sounds like the pain was too much to bear."
-5. Plan safer ways to cope and who to contact in a crisis.
-6. Document in neutral words, describing behaviour, not character.
+1. Stay calm and kind. Show no shock or disgust.
+2. See to the body first. Any overdose needs medical care, even if the person looks well.
+3. Ask what happened and what the person felt.
+4. Ask directly about thoughts of suicide, every time.
+5. Name the feeling: "It sounds as if the pain was too much to bear."
+6. Tell a senior the same day, and at once if there is a plan, intent or a recent attempt.
+7. Write down behaviour, not character.
 :::
 
 :::qa The ten personality disorders are grouped into three clusters. How useful are the clusters? [starting]
 ### Short answer
-They are a handy memory aid that captures a broad flavour (odd, dramatic, anxious), but research does not support them as three natural groups, and many people show features from more than one cluster.
-### Strengths
-- Easy to learn and teach.
-- Give a quick sense of the kind of difficulty.
-- Link loosely to related conditions (Cluster A with the schizophrenia spectrum, Cluster C with anxiety disorders).
-### Weaknesses
+They help you remember. They do not show how nature is arranged. Odd, dramatic and anxious are first impressions, and many people have signs from more than one cluster.
+### What they are good for
+- They are easy to learn.
+- They give a quick feel for the kind of difficulty.
+- They hint at relatives: Cluster A at schizophrenia, Cluster C at anxiety disorders.
+### Where they fail
 | Problem | Example |
 |---|---|
-| Overlap | A person may be both borderline (B) and avoidant (C) |
-| Arbitrary thresholds | Five of nine criteria for borderline, four of seven for avoidant |
-| Mixed groups | Cluster B combines very different patterns (antisocial and histrionic) |
-| Weak evidence | Statistical studies do not recover three clean clusters |
+| Overlap | One person is borderline (B) and avoidant (C) |
+| Hand-drawn lines | Five of nine signs for one, four of seven for another |
+| Mixed groups | Antisocial and histrionic share a cluster and little else |
+| Weak evidence | Studies do not find three clean groups |
 ### Where this leads
-These problems are why newer systems describe **severity** and **trait domains** instead, which you meet at the Advanced level.
+Newer systems ask instead how **severe** the problem is and which **traits** colour it.
 :::
 
 :::qa A young woman in Lucknow lets her parents choose her husband and consults them on every big decision. Does she have dependent personality disorder? [starting]
 ### Short answer
-Not on that information. In many Indian families, involving parents in marriage and big decisions is expected. A disorder needs a pattern far beyond what her culture expects, with distress or impairment.
+Not from this alone. In many Indian families, sharing big decisions with parents is expected. A disorder goes far beyond what her culture expects and causes suffering or harm.
 ### Questions that would help
-1. Can she make **everyday** decisions (what to eat, wear, buy) without reassurance?
-2. Does she feel **helpless or panicky** when alone?
-3. Does she stay in **harmful** situations because she cannot imagine managing alone?
-4. Does her family or community see her behaviour as unusual?
-5. Is she distressed by it, or is it harming her life?
+1. Can she decide **small** things alone, such as food, clothes and shopping?
+2. Does she panic when she is by herself?
+3. Does she stay in harmful situations because she cannot imagine managing alone?
+4. Do her own family and friends find it unusual?
+5. Does she suffer from it?
 ### The principle
-Judge personality against the person's own culture, gender and life stage, and ask how people from her background would see the behaviour.
+Judge a person against their own culture, gender and stage of life. Is she **unable** to decide, or is she choosing to be respectful?
 :::
 
 :::qa What does "remission" mean in borderline personality disorder, and why does it give hope? [starting]
 ### Short answer
-Remission means no longer meeting enough criteria for the diagnosis for a sustained period. Most people with borderline personality disorder reach remission within about ten years, and relapse after long remission is uncommon.
-### What changes first and what changes slowly
-| Changes fastest | Changes slowest |
+Remission means that the person no longer has enough signs for the diagnosis, for a lasting time. Most people with borderline personality disorder reach it within about ten years. After a long remission, few go back.
+### What eases first, and what takes longer
+Each column is its own list.
+{lists}
+| Eases first | Takes longer |
 |---|---|
-| Self-harm and suicide attempts | Feelings of emptiness |
-| Impulsive behaviour (spending, substances) | Fear of abandonment |
-| Stormy, crisis-driven relationships | Steady work and lasting close relationships |
+| Self-harm and suicide attempts | Feeling empty |
+| Impulsive spending, drinking and other acts | Fear of being left |
+| Relationships full of crises | Steady work and lasting closeness |
 ### Why it matters
-- It contradicts the old view that personality disorders are permanent.
-- It supports offering active treatment and planning for recovery, not just containment.
-- Recovery of daily functioning (work, study, relationships) is slower and needs support.
+It proves the old belief wrong, that a personality disorder is for life. It is also a reason to offer treatment early. And it reminds us that when the symptoms are gone, a person may still need help with work and friendships.
 :::
 
 ${qa2.starting}
@@ -86,93 +87,96 @@ ${qa2.starting}
 ## 4.3 Q&A bank · Beginner [core][beginner]
 :::qa A man in his forties is admitted with severe depression and appears hostile, dependent and hopeless. How would you assess his personality without confusing state and trait? [beginner]
 ### Short answer
-Treat the depression first, gather a lifetime history with collateral from someone who has known him for years, look for patterns across many situations since youth, and defer any personality diagnosis until he is well.
+Treat the depression first. Meanwhile, learn what he was like over his whole life, from him and from someone who has known him for years. Decide about personality only when he is well.
 ### Step by step
-1. **Note** current behaviour as "observed during depression", not as personality.
-2. **Lifetime history**: school, college, work, friendships, relationships, how he handled stress in the past.
-3. **Collateral**: wife, sibling or old friend; ask what he was like before this illness.
-4. **Look for consistency**: the same conflicts with different bosses, partners and friends over years.
-5. **Use tools carefully**: structured interviews (SCID-5-PD, IPDE) when he is euthymic; avoid self-report questionnaires during the episode.
-6. **Reassess** after recovery.
-### Signs that it is mainly state
-- Behaviour began with the episode.
-- Collateral describes a different person before.
-- It eases as mood improves.
+1. Check his safety. Ask about suicidal thoughts, and tell a senior the same day.
+2. Write what you see as "observed during this depression".
+3. Take a life history: school, work, friends, love, earlier hard times.
+4. With his consent, ask his wife or an old friend, "What was he like before this?"
+5. Look for the same pattern with different people, since youth.
+6. Use structured interviews such as the SCID-5-PD or IPDE after he recovers. Questionnaires filled in now would only show his low mood.
+7. Look again when he is well.
+### Signs that it is mainly the illness
+- The behaviour began with the depression.
+- His family describe a different man before.
+- It fades as his mood lifts.
 :::
 
 :::qa Distinguish borderline personality disorder, bipolar II disorder and complex PTSD. [beginner]
 ### Short answer
-All three can involve mood instability, impulsivity and relationship problems, but they differ in the timing of mood changes, the role of trauma, and the core disturbance of self.
-### Comparison
-| Feature | Borderline PD | Bipolar II | Complex PTSD |
+In all three, feelings are stormy and relationships suffer. Ask how long a mood lasts, whether there was trauma with flashbacks, and how the person sees herself.
+### Mood and trauma
+| Feature | Borderline | Bipolar II | Complex PTSD |
 |---|---|---|---|
-| Mood changes | Hours, triggered by relationships | Episodes of days to weeks, a change from usual self | Persistent difficulty regulating emotion |
-| Highs | No sustained highs | Hypomania: less need for sleep, energy, more activity for days | No |
-| Trauma | Often, but not required | Not required | Required: prolonged or repeated |
-| Re-experiencing | Not core | No | Yes (flashbacks, nightmares, avoidance) |
-| Self-image | Unstable, shifting | Usually stable between episodes | Persistently negative (worthless, defeated) |
-| Abandonment fear | Central | Not central | Less central |
-| Self-harm | Common | Can occur in depression | Can occur |
-| Main treatment | DBT, MBT, other structured therapy | Mood stabilisers, psychoeducation | Trauma-focused therapy with stabilisation |
-### Practical tips
-- Ask for a **mood chart** over weeks.
-- Look for **discrete episodes** with reduced need for sleep.
-- Remember the conditions can coexist.
+| Mood changes | Hours, after events with people | Episodes of days to weeks | Lasting trouble calming feelings |
+| Highs | No lasting highs | Days of energy, little need for sleep | None |
+| Trauma | Often, not required | Not required | Needed, usually long or repeated |
+| Flashbacks, avoiding reminders | Not part of it | No | Yes |
+### Self and treatment
+| Feature | Borderline | Bipolar II | Complex PTSD |
+|---|---|---|---|
+| View of self | Keeps changing | Usually steady between episodes | Always low, "I am worthless" |
+| Fear of being left | At the centre | Not central | Less central |
+| Self-harm | Common | Mostly in depression | Can occur |
+| Main treatment | DBT, MBT and similar therapies | Mood medicine with education | Trauma-focused therapy |
+### In practice
+Ask for a mood chart over some weeks. Look for clear episodes with less need for sleep. Remember that two of the three can be present together. Ask about suicidal thoughts in all three.
 :::
 
 :::qa A 25-year-old man has almost no friends and prefers to be alone. How would you separate schizoid personality, avoidant personality, schizotypal personality and autism? [beginner]
 ### Short answer
-Ask whether he wants closeness, why he avoids people, whether there are odd beliefs, and whether social communication differences and restricted interests began in early childhood.
-### Comparison
-| Feature | Schizoid | Avoidant | Schizotypal | Autism |
-|---|---|---|---|---|
-| Wants relationships | No | Yes, longs for them | Uneasy, suspicious | Often yes, but finds them confusing |
-| Reason for avoiding | Little interest | Fear of rejection and shame | Paranoid unease that does not fade with familiarity | Difficulty reading social cues; sensory overload |
-| Odd beliefs or perceptions | No | No | Yes | No (literal thinking, special interests) |
-| Onset | Adolescence or early adulthood | Adolescence | Adolescence | Early childhood |
-| Repetitive behaviour, sensory differences | No | No | No | Yes |
+Ask four things. Does he **want** friends? What keeps him away? Does he have odd beliefs? Were there social differences and narrow interests in early childhood?
+### The three personality patterns
+| Feature | Schizoid | Avoidant | Schizotypal |
+|---|---|---|---|
+| Wants closeness | No | Yes, very much | Uneasy about it |
+| Why he stays away | Little interest | Fear of rejection | Fear that others mean harm |
+| Odd beliefs | No | No | Yes |
+| Begins | Teens or early adult life | Teens | Teens |
+### How autism differs
+In autism the differences begin in **early childhood**. He may well want friends, but finds social signals confusing. Noise and touch can be too much. There are strong narrow interests and a need for sameness.
 ### What to ask
 1. "Would you like more friends?"
 2. "What stops you?"
-3. "Have you ever had unusual experiences, such as sensing things others don't?"
-4. A developmental history from a parent about early childhood.
+3. "Have you ever sensed things that other people do not?"
+4. Ask a parent: "How did he play and talk when he was three?"
 :::
 
 :::qa Write a crisis plan for a patient with borderline personality disorder, and explain each part. [beginner]
 ### Short answer
-A crisis plan is written with the patient, in their words, and says what triggers crises, what the early signs are, what they can do, who they can contact, and what services will do.
-### Example plan for Meenal, 30
-| Section | Content |
+A crisis plan is written **with** the person on a calm day, in her own words. It says what sets off a crisis, how it begins, what she can do, whom she can call and what the services will do.
+### Example: Meenal, 30
+| Part | What she wrote |
 |---|---|
-| My triggers | Arguments with my flatmate; my mother criticising me; nights alone |
-| Early warning signs | Feeling numb, scrolling for hours, not eating, thinking "everyone leaves" |
-| Things I can do | Ice-cold water on my face; a fast walk; paced breathing; my playlist; writing the feeling down |
-| People I can contact | My cousin Ritu; my friend Arjun; my therapist during working hours |
-| Making my space safer | Give spare tablets to Ritu; keep blades out of my room |
-| If risk rises | Call the crisis team number given by my clinic; go to the nearest emergency department |
-| What services will do | Listen, assess risk, agree a short plan, contact my therapist next working day |
-### Why it works
-- Makes coping steps concrete before a crisis.
-- Reduces the urge to rescue or reject among staff.
-- Builds the person's own skills and sense of control.
+| What sets it off | Quarrels with my flatmate, my mother's criticism, nights alone |
+| Early signs | Feeling numb, not eating, thinking "everyone leaves" |
+| What I can do | Cold water on my face, slow breathing, a walk, my playlist |
+| Whom I can call | My cousin Ritu, my friend Arjun, my therapist in working hours |
+| Making my home safer | Ritu keeps spare medicines and anything I could hurt myself with |
+| If I may act on it | Call 112 or go to the nearest emergency department. Do not stay alone |
+| What services will do | Listen, assess risk, call my therapist the next working day |
+### Why each part is there
+At the height of a storm nobody can think of new ideas, so the ideas are ready. The early signs let her act sooner. The part on services gives staff one shared way to respond, without rescuing or rejecting. In India, Tele-MANAS on 14416 can be added as a helpline that answers day and night.
+### Keep it alive
+Look at the plan again after each crisis. A plan does not replace asking about suicide. A senior is told the same day about any suicidal thought or self-harm.
 :::
 
 :::qa How is antisocial personality disorder different from psychopathy, and what are the ethical concerns in assessing psychopathy? [beginner]
 ### Short answer
-Antisocial personality disorder is defined mainly by behaviour (repeated violation of others' rights since youth). Psychopathy adds a core of interpersonal and emotional traits: callousness, shallow emotion, grandiosity and manipulation. Psychopathy labels carry heavy consequences and must be used carefully.
+Antisocial personality disorder is defined mostly by what a person **does**: harming the rights of others since youth. Psychopathy adds what is **missing inside**: guilt, warmth and fear. The word can change a person's life in court, so it needs great care.
 ### Comparison
-| Feature | Antisocial PD | Psychopathy |
+| Feature | Antisocial personality disorder | Psychopathy |
 |---|---|---|
-| Basis | DSM criteria, behavioural | PCL-R, traits plus behaviour |
-| Prevalence in prisons | High (often over half of men) | Much lower (a minority) |
-| Core | Law-breaking, deceit, impulsivity, aggression, no remorse | Plus glib charm, callousness, shallow affect, grandiosity |
-| Prognosis | Some improvement with age | Higher risk of violent reoffending |
+| Based on | DSM criteria, mainly behaviour | PCL-R checklist, traits and behaviour |
+| In prisons | Often about half of men | A minority |
+| Core | Crime, lies, impulsivity, no remorse | Also charm, coldness, shallow feelings |
+| Later | Often eases somewhat with age | Higher risk of new violence |
 ### Ethical concerns
-1. **Stigma and permanence**: the label suggests untreatable evil and can shape court and parole decisions.
-2. **Rater training**: the PCL-R must be scored by trained people with file information, not from an interview alone.
-3. **Cultural validity**: norms developed in other countries may not fit Indian populations.
-4. **Adolescents**: traits are less stable; avoid adult labels.
-5. **Dual roles**: clinicians assessing for courts must be clear they are not acting as the person's therapist.
+1. **The label sticks.** It can influence courts and suggest that nobody can help.
+2. **Training.** Only trained raters use the PCL-R, with records and not only an interview.
+3. **Culture.** Its norms come from other countries.
+4. **Young people** are still changing, so adult labels are avoided.
+5. **Two roles.** If you assess for a court, you are not the person's therapist, and you must say so at the start.
 :::
 
 ${qa2.beginner}
@@ -180,119 +184,115 @@ ${qa2.beginner}
 ## 4.4 Q&A bank · Advanced [core][advanced]
 :::qa Critically compare categorical and dimensional models of personality disorder. Which would you use in an Indian clinic, and why? [advanced]
 ### Short answer
-Categorical models are familiar, simple and linked to much of the treatment evidence, but suffer from overlap, arbitrary thresholds and heterogeneity. Dimensional models (ICD-11 severity plus trait domains; the DSM-5-TR alternative model) fit the data better and predict outcomes, but need training and new tools. In practice, an ICD-11 severity rating plus traits, with a borderline pattern specifier where relevant, gives the most useful picture.
+Categories are familiar, quick, and used in most treatment trials. But they overlap, and they draw lines by hand. Dimensions rate severity and traits. They fit the evidence better, and need training. In an Indian clinic, an ICD-11 severity rating with traits, and the borderline pattern where it fits, gives the most useful picture.
 ### Problems with categories
-| Problem | Consequence |
+| Problem | What follows |
 |---|---|
-| Comorbidity | Most patients meet criteria for more than one disorder |
-| Heterogeneity | Two people with borderline PD may share only one criterion |
-| Arbitrary thresholds | Loss of information above and below the cut-off |
-| "Other specified" diagnoses common | The system misses many presentations |
-| Poor stability of specific diagnoses | People move across categories over time |
-### Strengths of dimensions
-- A **general severity factor** captures most of what personality disorders have in common and predicts risk, function and service use.
-- **Traits** link to normal personality research (five-factor model) and to broader frameworks like HiTOP.
-- Fewer arbitrary boundaries; may reduce stigma.
-### Weaknesses of dimensions
-- Clinicians and patients are used to categories.
-- Treatment trials were designed around categories (hence the borderline pattern specifier).
-- Reliability of severity ratings depends on training.
-### For an Indian clinic
-1. Record ICD-11 severity (difficulty, mild, moderate, severe) to guide intensity of care.
-2. Note prominent trait domains to guide therapy focus (for example negative affectivity and detachment).
-3. Add the borderline pattern when present, to guide access to DBT or MBT.
-4. Use culturally adapted interviews and collateral history.
+| Overlap | Most patients get more than one label |
+| Different people, same name | Two people may share only one borderline sign |
+| Hand-drawn cut-offs | Four signs count for nothing, five for everything |
+| Many "other specified" | The system misses people |
+| Labels change over time | The same person moves between boxes |
+### What dimensions add
+- Severity predicts risk, daily functioning and need for care better than the type does.
+- Traits connect to ordinary personality research and to models such as HiTOP.
+- The words may hurt less.
+### What speaks against them
+- Clinicians and patients know the old names.
+- Trials chose their patients by category. This is one reason why ICD-11 kept a borderline pattern.
+- Raters need training to agree with each other.
+- Nobody has yet shown that using severity ratings improves results.
+### In an Indian clinic
+1. Rate the severity to decide how much care to offer.
+2. Note the leading traits to choose the focus of therapy.
+3. Add the borderline pattern if it fits, so that the person can reach DBT or MBT.
+4. Check culture and hear a relative, with consent.
 :::
 
 :::qa Compare the proposed mechanisms of change in DBT and MBT. What do they share? [advanced]
 ### Short answer
-DBT changes behaviour by teaching emotion regulation and distress tolerance skills within a validating, structured relationship; MBT restores the capacity to understand mental states under emotional pressure. Both provide a coherent model, structure, emotional focus and a reliable relationship, which may explain much of their shared effectiveness.
-### DBT
-| Mechanism | How it works |
+DBT says that the person lacks **skills** for strong feelings, and teaches them. MBT says that the person loses the ability to **think about minds** when upset, and brings it back. Both give a clear model, structure and a reliable relationship, which may explain much of the benefit.
+### How DBT may work
+| Part | What it does |
 |---|---|
-| Skills acquisition | Mindfulness, distress tolerance, emotion regulation, interpersonal effectiveness |
-| Exposure and reinforcement | Chain analysis, contingency management, reducing reinforcement of self-harm |
-| Validation | Reduces emotional arousal enough for learning |
-| Dialectical stance | Balances acceptance and change |
-### MBT
-| Mechanism | How it works |
+| Skills | New ways to calm down, cope and ask |
+| Chain analysis | Shows where to act differently next time |
+| Rewarding skills | Skilful behaviour gets more warmth than crisis does |
+| Validation | Lowers the storm enough to learn |
+### How MBT may work
+| Part | What it does |
 |---|---|
-| Restoring mentalising | Not-knowing curiosity about mental states |
-| Arousal regulation | Slowing down when emotion rises so mentalising can come back online |
-| Epistemic trust | A trustworthy relationship lets the person learn from others again |
-| Here-and-now focus | Working on what happens between patient and therapist |
+| Not-knowing questions | Bring back curiosity about minds |
+| Slowing down | Lets thinking return when feelings are high |
+| Trust | Makes it possible to learn from others again |
+| Here and now | Works on what happens in the room |
 ### What they share
-1. A clear model the patient can understand.
-2. Structure and a crisis plan.
-3. Active, validating therapists.
-4. Focus on emotions and relationships.
-5. Team support for therapists.
-### Research question
-Dismantling studies (for example DBT skills alone versus full DBT) suggest skills training is a key ingredient for self-harm, while individual therapy adds to other outcomes. MBT trials show improvement in reflective function, but whether this mediates outcome is still debated.
+A model the patient understands, structure with a crisis plan, active and validating therapists, a focus on feelings and relationships, and support for the therapist.
+### What is still open
+When DBT was taken apart, teaching skills seemed to be the most important part for reducing self-harm. In MBT, mentalising improves, but it is not proved that this is **why** people get better.
 :::
 
 :::qa A patient with borderline personality disorder is on five psychotropic medicines with little benefit. Critically appraise the evidence for medicines in BPD and plan a deprescribing strategy. [advanced]
 ### Short answer
-No medicine is effective for the core features of BPD; trials show small, inconsistent effects on some symptoms. Polypharmacy brings weight gain, sedation, overdose risk and dependence. Deprescribing, done slowly and collaboratively alongside structured psychotherapy, is usually the right goal.
+No medicine treats the core of borderline personality disorder. Effects in trials are small and do not agree with each other. Five medicines bring weight gain, sleepiness, dependence and danger in overdose. The goal is to reduce slowly, together with the patient, while structured therapy begins. The psychiatrist leads this.
 ### The evidence
-| Class | Findings |
+| Group | What was found |
 |---|---|
-| Mood stabilisers | Early small trials positive; a large lamotrigine trial negative |
-| Antipsychotics | Small, short-term effects on psychotic-like and angry symptoms in some trials |
-| Antidepressants | Little effect on BPD itself; useful for coexisting major depression |
-| Benzodiazepines | No evidence; increase disinhibition and dependence |
-### Deprescribing plan
-1. **Engage**: explain the evidence; agree goals (fewer side effects, clearer thinking).
-2. **Prioritise**: first stop the most dangerous (tricyclics, large lithium supplies without indication, long-term benzodiazepines), then the least useful.
-3. **One at a time**, slowly, with a review of mood and risk after each change.
-4. **Benzodiazepines**: taper gradually, often via diazepam.
-5. **Valproate** in women of childbearing age: replace or stop, given teratogenicity.
-6. **Keep** medicines for clear comorbid illness (for example an SSRI for major depression).
-7. **Replace** with structured therapy, skills groups and a crisis plan.
-8. **Dispense** small quantities while risk is high.
+| Mood stabilisers | Small early trials were hopeful, a large lamotrigine trial was negative |
+| Antipsychotics | Small, short effects on anger or suspicion in some trials |
+| Antidepressants | Little effect on the disorder, useful for depression |
+| Benzodiazepines | No good evidence, less self-control, dependence |
+### The plan
+1. **Explain and agree.** Fewer side effects, a clearer head, safer supplies.
+2. **Check the diagnoses.** Is there bipolar disorder or depression that needs a medicine?
+3. **Begin with the most dangerous**: tricyclics, lithium without a clear reason, long-term benzodiazepines.
+4. **One change at a time**, slowly. Review mood and suicide risk after each step.
+5. **Never stop a benzodiazepine suddenly.** It can cause fits.
+6. **Valproate** is replaced in anyone who could become pregnant.
+7. **Keep** what treats a clear illness.
+8. **Add what works**: therapy, a skills group, a crisis plan.
+9. **Small supplies** while the risk is high.
 :::
 
 :::qa Integrate biosocial, attachment and mentalisation accounts into a developmental model of borderline personality disorder. [advanced]
 ### Short answer
-A temperament with high emotional sensitivity and impulsivity meets early environments that invalidate emotion or disrupt attachment. The child fails to develop reliable emotion regulation and mentalising, so under stress (especially in close relationships) emotions overwhelm thinking, others' minds become unreadable, and impulsive actions such as self-harm become ways of coping.
-### Components
-| Model | Core idea | Contribution |
+A child is born sensitive and impulsive. Her world dismisses her feelings, or frightens her. She does not learn to calm herself or to read minds safely. Later, in close relationships, feeling floods thinking, and self-harm or frantic acts become ways to cope.
+### What each account adds
+| Account | Main idea | What it explains |
 |---|---|---|
-| Biosocial (Linehan) | Emotional vulnerability plus invalidating environment | Explains emotion dysregulation and why validation and skills help |
-| Attachment | Insecure, especially disorganised, attachment from frightening or frightened caregiving | Explains fear of abandonment and chaotic relationships |
-| Mentalisation (Fonagy, Bateman) | Under attachment stress, the ability to understand mental states collapses into pre-mentalising modes | Explains rapid shifts, misreading others, teleological self-harm |
-| Object relations (Kernberg) | Splitting of self and others into all-good and all-bad | Explains idealisation and devaluation |
-### An integrated pathway
-1. **Heritable temperament**: high negative affectivity, impulsivity.
-2. **Early environment**: invalidation, neglect, abuse or inconsistent care.
-3. **Developmental outcome**: weak emotion regulation, insecure or disorganised attachment, fragile mentalising.
-4. **Adolescence**: identity pressures and peer relationships expose these weaknesses; self-harm and substance use appear.
-5. **Maintenance**: crises provoke rejecting or rescuing responses from others and services, confirming beliefs and repeating patterns.
-### Implications
-- Early intervention in adolescence.
-- Treatments target emotion regulation (DBT), mentalising (MBT), identity and splitting (TFP), and unmet needs (schema therapy).
-- Services should avoid repeating invalidating or rejecting patterns.
+| Biosocial (Linehan) | Sensitivity meets dismissal | Storms, and why validation and skills help |
+| Attachment | Care that frightens or changes without warning | Fear of being left, clinging and pushing away |
+| Mentalising (Fonagy, Bateman) | Thinking about minds fails under stress | Misreading others, action in place of words |
+| Object relations (Kernberg) | People are seen as all good or all bad | Sudden switches from love to contempt |
+### One path through childhood
+1. **Birth:** strong feelings, slow to settle, partly from genes.
+2. **Early care:** dismissal, neglect, abuse or unpredictable care.
+3. **Childhood:** weak self-calming, unsafe attachment, fragile mentalising.
+4. **Teens:** identity, friends and love test these weak points. Self-harm or drugs may begin.
+5. **Later:** crises make others reject or rescue her, and both confirm the old belief.
+### What follows for care
+Help early. Aim at calming feelings (DBT), reading minds (MBT), whole pictures of people (TFP) and unmet needs (schema therapy). Services must not repeat the pattern by dismissing or dropping her. Remember that many people follow only part of this path, and that nobody in the family is to blame.
 :::
 
 :::qa Design a stepped-care service for people with personality disorders in an Indian district, with limited specialists. [advanced]
 ### Short answer
-Train generalists to deliver good basic care, offer brief structured interventions and skills groups locally, reserve specialist therapy for those with severe difficulties, and build crisis pathways, family support and outcome measurement.
-### Steps of care
+Give many people a little good care near home, and keep specialists for those with severe problems. Train general staff, run skills groups in local languages, build a safe path for crises, include families, and measure what happens.
+### The steps
 | Step | Who | What |
 |---|---|---|
-| 1 Recognition and basic care | Primary care doctors, district mental health programme staff | Recognise patterns, avoid stigma, treat comorbid illness, basic crisis plan |
-| 2 Brief structured care | Trained psychologists and counsellors | Psychoeducation, a short GPM-style programme, problem-solving, family sessions |
-| 3 Group skills | Psychologists with supervision | DBT-informed or STEPPS-style skills groups in local languages, with family groups |
-| 4 Specialist therapy | Clinical psychologists, psychiatrists in a hub | DBT, MBT or schema therapy for severe, high-risk cases |
-| Crisis pathway | Emergency departments, Tele-MANAS, district team | Consistent response, short focused admissions, follow-up within days |
-### Supporting elements
-1. **Training and supervision** for each step, with consultation teams.
-2. **Family involvement** with the patient's consent.
-3. **Medication stewardship** to prevent polypharmacy.
-4. **Outcome measures**: self-harm events, emergency visits, admissions, functioning, a brief severity scale.
-5. **Equity**: outreach to women, rural patients and those with little income.
-### Evaluation
-A stepped-wedge rollout across blocks, measuring reductions in self-harm and emergency use, with cost and acceptability data.
+| 1. Notice and care | Primary care, district mental health team | Kind recognition, treat other illnesses, crisis plan |
+| 2. Short structured care | Trained psychologists and counsellors | Teaching, problem-solving, family sessions |
+| 3. Skills groups | Psychologists with supervision | DBT-style or STEPPS-style groups |
+| 4. Specialist therapy | A hub with specialists | DBT, MBT or schema therapy for severe problems |
+### The crisis path
+Emergency departments, the district team and Tele-MANAS (14416) follow one plan. Every person is asked about suicide. A senior hears of any risk the same day. Admission is short and has a goal, and somebody contacts the person within days.
+### What holds it up
+1. Training and regular supervision at every step.
+2. Families included, with the person's consent.
+3. A check on medicines, so that they do not pile up.
+4. Special effort for women, villages and people with little money.
+### How to know if it works
+Start in some blocks before others and compare them. Count self-harm, emergency visits, admissions and daily functioning, and ask people whether the care felt respectful. Record costs.
 :::
 
 ${qa2.advanced}

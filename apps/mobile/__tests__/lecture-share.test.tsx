@@ -4,7 +4,7 @@
  * all saved at once with "Saved", the real count and Undo. Plus Complete /
  * Reopen a cohort, and counts that never show more finished than held.
  */
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen } from "@testing-library/react-native";
 import * as React from "react";
 
 import { adminMock } from "@/admin/mock";
@@ -12,7 +12,6 @@ import { lectureShareState } from "@/admin/mock-lecture-share";
 import { safeRow, cohortFrom } from "@/admin/safe";
 import { personLecturesFrom } from "@/admin/live";
 import {
-  CohortDone,
   CohortLectures,
   heldMeta,
   StudentLectures,
@@ -106,15 +105,6 @@ describe("as the Super Admin", () => {
     await fireEvent.press(screen.getByTestId("cohort-lectures-undo"));
     expect(await screen.findByText(/Undone\. Saved\. Cohort Two now has 1 lecture\./)).toBeTruthy();
     expect([...lectureShareState.links.get("c2")!]).toEqual(["l1"]);
-  });
-
-  it("marks a batch ended and Undo reopens it", async () => {
-    await render(<CohortDone id="c2" name="Cohort Two" completed={false} />);
-    await fireEvent.press(screen.getByTestId("cohort-complete"));
-    expect(await screen.findByText(/Cohort Two has ended/)).toBeTruthy();
-    expect(lectureShareState.completed.get("c2")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("cohort-done-undo"));
-    await waitFor(() => expect(lectureShareState.completed.get("c2")).toBeNull());
   });
 });
 

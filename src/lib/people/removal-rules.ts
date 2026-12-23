@@ -40,15 +40,33 @@ export function removalOf(p: Marked | null | undefined): Removal {
 /** Hidden from every student-facing list (leaderboards, wall, doubts). */
 export const isRemovedAccount = (p: Marked | null | undefined): boolean => removalOf(p) !== null;
 
-/** The block_reason written for a removal: the mark, then the admin's own note. */
-export function removedReason(note?: string | null): string {
+/** Kept inside the mark for someone who was locked before they ended: Reopen puts the same lock back. */
+const LOCK = /^\[removed\]\[locked:([^\]]*)\]/;
+
+/** The block_reason written for a removal: the mark, the lock they already had (its reason), then the admin's own note. */
+export function removedReason(note?: string | null, lock?: { reason: string | null } | null): string {
   const n = (note ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
-  return n ? `${REMOVED_MARK} ${n}` : REMOVED_MARK;
+  const mark = lock ? `${REMOVED_MARK}[locked:${encodeURIComponent(lock.reason ?? "")}]` : REMOVED_MARK;
+  return n ? `${mark} ${n}` : mark;
 }
+
+/** The lock someone had before they ended, or null when they were not locked. */
+export function lockBefore(reason: string | null | undefined): { reason: string | null } | null {
+  const m = LOCK.exec((reason ?? "").trim());
+  if (!m) return null;
+  try {
+    return { reason: decodeURIComponent(m[1]!) || null };
+  } catch {
+    return { reason: null };
+  }
+}
+
+/** Said after reopening someone who was locked before. */
+export const STILL_LOCKED = "They were locked before they ended, so they are locked again. Unlock them on their page to let them in.";
 
 /** The admin's note without the mark, for showing back to admins. */
 export function removalNote(reason: string | null | undefined): string | null {
-  const r = (reason ?? "").trim();
+  const r = (reason ?? "").trim().replace(LOCK, REMOVED_MARK);
   const bare = r.startsWith(REMOVED_MARK) ? r.slice(REMOVED_MARK.length) : r.startsWith(DELETED_MARK) ? r.slice(DELETED_MARK.length) : r;
   return bare.trim() || null;
 }
@@ -67,9 +85,10 @@ export const REFUSE = {
   superAdmin: "A Super Admin cannot be removed. Change them to a View Admin first, in Admins.",
   alreadyRemoved: "This person is already removed.",
   alreadyDeleted: "This account is already deleted.",
-  notRemoved: "This person still has access. There is nothing to restore.",
-  deletedForGood: "This account was deleted. It cannot be restored. Add them again as a new person.",
+  notRemoved: "This person still has access. There is nothing to reopen.",
+  deletedForGood: "This account was deleted. It cannot be reopened. Add them again as a new person.",
   certificateChoice: "They have a certificate. Choose Keep certificate or Remove certificate first.",
+  stayingRecords: "Some students keep their account but have attendance or cases in this batch. End the batch and keep the records, or tick the box to erase those too.",
   nameMismatch: "The name you typed does not match. Type it exactly as shown.",
 } as const;
 
@@ -122,23 +141,24 @@ export const BAN_FOREVER = "876000h";
 /** What each choice does, in the owner's words. Shown on the confirm sheet on the website and in the app. */
 export const REMOVE_WORDS = {
   remove: {
-    title: "Remove access",
-    short: "Can be undone",
+    title: "End, keep certificates and records",
+    short: "Can be undone with Reopen",
     does: [
       "Signs them out on every phone and browser.",
       "Stops them signing in.",
-      "Hides them from other students' lists, the wall and leaderboards.",
+      "Takes them out of every list, count, search, notice and leaderboard, for you and for students.",
     ],
     keeps: ["Their records, marks and attendance.", "Their certificates, which still check as real."],
-    after: "You can restore them later from the same place.",
+    after: "Reopen brings them back exactly as they were. Find it in Remove people.",
   },
   delete: {
-    title: "Delete for good",
-    short: "Permanent",
+    title: "End and delete everything for good",
+    short: "Cannot be undone",
     does: [
       "Removes their sign-in, name, email, phone and personal details.",
       "Removes their attendance, OPD days, case papers, leave, team place and team lead role.",
-      "Removes their marks, answers, files, recordings, notes, doubts and wall posts.",
+      "Removes their marks, answers, files, recordings, notes and doubts.",
+      "Removes their certificates. The check page then finds nothing.",
       "Removes notices and emails kept for them, waiting emails, and their phones.",
       "They stop showing everywhere, for you and for students.",
     ],
@@ -146,13 +166,46 @@ export const REMOVE_WORDS = {
     after: "This cannot be undone.",
   },
   restore: {
-    title: "Restore access",
-    short: "Undo a removal",
+    title: "Reopen",
+    short: "Undo an end",
     does: ["Lets them sign in again with their old email and password.", "Shows them in students' lists again."],
     keeps: [],
     after: "They will need to sign in again.",
   },
 } as const;
 
+/** Who stays but would lose records with the batch, in the words both screens show. */
+export const STAYING_WORDS = {
+  title: "These students stay, but would lose their records from this batch",
+  safe: "To keep them, end the batch and keep the records.",
+  ended: "The batch has already ended and its records are kept. You can leave it like this.",
+  keep: "End, keep records",
+  tick: "Also erase the attendance and cases of the people named above. They cannot be brought back.",
+} as const;
+
+/** "12 attendance marks, 3 cases, 2 case papers" */
+export function stayingLine(s: { attendance: number; cases: number; logs: number; papers: number }): string {
+  const one = (n: number, a: string, b: string) => (n ? [`${n} ${n === 1 ? a : b}`] : []);
+  return [...one(s.attendance, "attendance mark", "attendance marks"), ...one(s.cases, "case", "cases"), ...one(s.logs, "case log", "case logs"), ...one(s.papers, "case paper", "case papers")].join(", ");
+}
+
 /** One row of a deletion request from the app, as an admin sees it. */
 export type DeletionRequestState = "open" | "done" | "declined";
+
+/** The same two choices for a whole batch. */
+export const BATCH_WORDS = {
+  end: {
+    title: REMOVE_WORDS.remove.title,
+    short: REMOVE_WORDS.remove.short,
+    does: ["Takes the batch and its students out of every list, count, search, notice and leaderboard.", "Stops every automatic reminder, email and notice."],
+    keeps: ["Every record, mark and case.", "Certificates, which still check as real.", "The students' own sign in, lectures and resources."],
+    after: "Reopen brings the batch back exactly as it was. Find it under Ended batches.",
+  },
+  delete: {
+    title: REMOVE_WORDS.delete.title,
+    short: REMOVE_WORDS.delete.short,
+    does: ["Deletes every student who is only in this batch: their account, records, files and certificates.", "Deletes the batch itself: sessions, OPD plan, teams and settings.", "Deletes what everyone else did in this batch too: attendance, cases, logs, OPD days, papers and leave."],
+    keeps: ["The accounts of students who are also in another batch, and of staff, with everything from their other batches.", "Payment records, without names. The law asks for these."],
+    after: "This cannot be undone.",
+  },
+} as const;

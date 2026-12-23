@@ -197,7 +197,7 @@ const CORE_CASES: LandmarkCase[] = [
     understandNow: "Sizemore's own later writings complicate the picture: she described more than three 'faces' and a long recovery. The case fuels the ongoing contestation about whether DID reflects genuine dissociative states or culturally-shaped presentations: the debate itself is the teaching point.",
     quiz: [
       { question: "What does Sizemore's own account add?", options: ["It confirms exactly three personalities", "It complicates the popular image: more states, a long recovery, and the authorship question", "It disproves dissociation entirely", "Nothing"], correct: 1, rationale: "Her memoir shows the popular 'three faces' framing was a simplification." },
-      { question: "How should students hold the DID debate?", options: ["DID is proven fake", "DID is proven real", "The phenomenology is real for those who live it; the causal and cultural account is contested", "Ignore it"], correct: 1, rationale: "Respect the experience while holding the scientific contestation: that is the skill." },
+      { question: "How should students hold the DID debate?", options: ["DID is proven fake", "DID is proven real", "The phenomenology is real for those who live it; the causal and cultural account is contested", "Ignore it"], correct: 2, rationale: "Respect the experience while holding the scientific contestation: that is the skill." },
     ],
   },
   {

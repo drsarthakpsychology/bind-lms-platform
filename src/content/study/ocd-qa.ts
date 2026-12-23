@@ -4,30 +4,33 @@ export const qa = String.raw`
 
 :::qa Does having a horrible intrusive thought mean you secretly want it to happen? [starting]
 ### Short answer
-No. Intrusive thoughts are almost universal and often about the very things we fear most. The horror they cause shows that they go against your values, not that they express a wish.
+No. Over 9 in 10 people have intrusive thoughts, often about the very things they fear most. The horror they cause shows that they go against your values.
 
 ### Why they stick
-- Treating the thought as meaningful ("Only a bad person would think this").
+- Giving the thought a meaning: "Only a bad person would think this."
 - Trying hard to push it away, which brings it back more often.
-- Doing rituals to cancel it, which teaches the brain the thought was dangerous.
+- Doing rituals to cancel it, which teaches the brain that the thought was dangerous.
 
 ### What helps
-Noticing the thought, labelling it ("just an intrusive thought") and carrying on, and getting help if the thoughts and rituals take over.
+Notice the thought, call it "just an intrusive thought", and carry on. Get help if thoughts and rituals take over the day.
+
+### What is different
+A wish to die, or a plan to hurt someone, is not an intrusive thought. It needs help the same day.
 :::
 
 :::qa Why do rituals make OCD worse in the long run if they make the person feel better? [starting]
 ### Short answer
-Because the relief teaches the brain that the ritual was necessary, so the next time the obsession comes the urge to do the ritual is even stronger.
+Relief teaches the brain that the ritual was needed. So the next time the obsession comes, the urge to do the ritual is stronger.
 
 ### The cycle
 1. Obsession: "My hands are contaminated."
 2. Anxiety rises.
 3. Ritual: washing.
 4. Relief.
-5. The brain learns: "Washing saved me." The obsession returns stronger.
+5. The brain learns: "Washing saved me." The obsession comes back stronger.
 
 ### Breaking it
-Exposure and response prevention: facing the trigger without doing the ritual, so the brain learns that anxiety falls on its own.
+In exposure and response prevention the person meets the trigger and does not do the ritual. The fear falls by itself, and the brain learns that no ritual was needed.
 :::
 
 :::qa What is the difference between being religious and having religious OCD? [starting]
@@ -44,16 +47,17 @@ Faith brings meaning and comfort. Religious OCD (scrupulosity) brings torment: r
 
 :::qa How can a family help a member with OCD? [starting]
 ### Short answer
-Learn about OCD, stay warm and patient, avoid joining in rituals or giving endless reassurance, and support the person in getting treatment, with a plan agreed together.
+Learn about OCD, stay warm, and support the person in getting treatment. Step by step, with a plan made together, stop joining in the rituals.
 
 ### Helpful
-- Saying "I know this is hard; what would your therapist suggest?" instead of answering reassurance questions.
-- Praising effort when a ritual is resisted.
-- Planning gradual changes together.
+- "I know this is hard. What would your therapist suggest?" in place of an answer to a reassurance question.
+- Praise when a ritual is resisted.
+- Small changes, planned together.
 
 ### Unhelpful
 - Doing rituals on request to keep the peace.
-- Anger, mockery or sudden refusal of all requests without a plan.
+- Anger or mockery.
+- Refusing everything suddenly, without a plan.
 :::
 
 :::qa Is OCD just being very neat and clean? [starting]
@@ -70,56 +74,67 @@ No. OCD is driven by distressing, unwanted thoughts and the rituals done to reli
 
 :::qa What are mental compulsions, and why are they easy to miss? [starting]
 ### Short answer
-Mental compulsions are rituals done in the mind, such as counting, praying in a fixed way, repeating phrases or reviewing events. Nobody can see them, so the person may seem to have 'only obsessions'.
+They are rituals done in the mind, such as counting, praying in a fixed way, repeating phrases or going over events. Nobody can see them, so the person may seem to have "only obsessions".
 
 ### How to ask
 - "When the thought comes, do you do anything in your head to make it go away or feel better?"
 - "Do you repeat words, prayers or numbers?"
 - "Do you go over things again and again to be sure?"
+
+### Why it matters
+If silent rituals are missed, ERP fails. The person faces the trigger and quietly cancels it in the mind.
 :::
 
 :::qa Can children have OCD? [starting]
 ### Short answer
-Yes. OCD often begins in childhood or adolescence, especially in boys. Children may not explain their fears, and often involve parents in rituals and reassurance.
+Yes. A quarter of OCD begins by age 14, and boys start earlier than girls. Children often cannot explain the fear, and they pull their parents into the rituals.
 
 ### Signs parents may notice
 - Long bathroom or bedtime routines.
-- Repeated questions needing the same answer.
-- Distress if things are not 'just right'.
-- Slowness in homework from rewriting or rereading.
+- The same question, which needs the same answer.
+- Distress if things are not "just right".
+- Slow homework, from rewriting or rereading.
+
 ### What helps
-CBT with exposure and response prevention, with parents involved.
+CBT with exposure and response prevention, with the parents taking part. A start that comes overnight, or a child who stops eating or drinking, needs a doctor at once.
 :::
 
 :::qa Why does reassurance not help OCD? [starting]
 ### Short answer
-Because reassurance works like a ritual: it brings brief relief, so the brain learns it needs reassurance, and the doubt soon returns stronger.
+Reassurance works like a ritual. It brings brief relief, so the brain learns that it needs reassurance, and the doubt soon comes back stronger.
 
 ### A better response
-Instead of "Yes, the door is locked" for the twentieth time:
-"I know this doubt feels awful. We agreed I wouldn't answer, because answering keeps the OCD going. Let's sit with the feeling for a few minutes."
+Do not answer "Yes, the door is locked" for the twentieth time. Try this, once you have agreed on it together:
+
+"I know this doubt feels awful. We agreed that I wouldn't answer, because answering keeps the OCD going. Let's sit with the feeling for a few minutes."
 :::
 
 :::qa Is OCD caused by bad parenting? [starting]
 ### Short answer
-No. OCD arises from a mix of genes, brain circuit differences and learning. Families do not cause it, though family responses such as accommodation can keep it going, and changing them helps recovery.
+No. OCD comes from a mix of genes, brain circuits and learning. Families do not cause it. But joining in the rituals can keep it going, and changing this helps recovery.
 
 ### Causes in brief
-- Genes: OCD runs in families.
-- Brain circuits linking the front of the brain and deeper structures.
-- Learning: rituals relieve anxiety, so they are repeated.
-- Beliefs about responsibility and thoughts.
+- **Genes**: OCD runs in families.
+- **Brain**: a loop between the front of the brain and deeper parts stays too active.
+- **Learning**: rituals bring relief, so they are repeated.
+- **Beliefs**: "If I think it, it is my fault."
+
+### What to tell parents
+"You did not cause this. You can be a big part of the way out."
 :::
 
 :::qa What is body dysmorphic disorder in simple terms? [starting]
 ### Short answer
-It is constant worry that something about one's appearance is ugly or deformed, when others see little or nothing wrong, with hours of checking, hiding or fixing. It is not vanity, and it can be very dangerous because of the risk of suicide.
+It is constant worry that some part of one's looks is ugly, when others see little or nothing wrong. It takes hours of checking, hiding or fixing. It is not vanity, and it carries a high risk of suicidal thoughts.
 
 ### Common signs
-- Checking mirrors or avoiding them.
+- Checking mirrors, or avoiding them.
 - Covering the feature with make-up, caps or hair.
 - Comparing with others.
 - Seeking cosmetic procedures that do not bring relief.
+
+### What helps
+CBT made for this problem, and an SSRI. Ask about suicide every time.
 :::
 
 :::qa How is hoarding different from collecting? [starting]
@@ -138,102 +153,125 @@ Collecting is organised, themed and enjoyable, and rooms can still be used. Hoar
 
 :::qa Explain the cognitive-behavioural model of OCD. [beginner]
 ### Short answer
-Normal intrusions become obsessions when they are appraised as meaningful, dangerous or one's responsibility; the distress drives neutralising, which brings relief and keeps the cycle going.
+Everyone has odd thoughts. In OCD the thought is given a dangerous meaning. The distress leads to rituals, the rituals bring relief, and relief keeps the cycle going.
 
-1. **Intrusions are normal**: over 9 in 10 people have unwanted intrusive thoughts.
-2. **Appraisal**: in OCD, the intrusion is interpreted as meaningful and dangerous: "Having this thought means I may harm my baby and I am responsible for preventing it" (Salkovskis' inflated responsibility; Rachman's thought-action fusion).
-3. **Distress**: anxiety, guilt or disgust follow the appraisal, not the thought.
-4. **Neutralising**: compulsions, mental rituals, reassurance-seeking, avoidance and thought suppression reduce distress briefly.
-5. **Maintenance**: neutralising prevents disconfirmation, increases the salience and frequency of intrusions (suppression rebound), and strengthens the belief that the ritual prevented harm.
-**Treatment target**: change appraisals (cognitive work) and break neutralising (ERP).
+### Step by step
+1. **An intrusion comes.** Over 9 in 10 people have them.
+2. **It is given a meaning**, called the appraisal: "This thought means I may harm my baby, and I must prevent it." Salkovskis called this inflated responsibility. Rachman described thought-action fusion.
+3. **Distress follows** the meaning, not the thought itself.
+4. **The person neutralises**: rituals, reassurance, avoidance, pushing the thought away.
+5. **The cycle holds.** The person never finds out that nothing would have happened. They also watch for the thought, so it comes more often.
+
+### What treatment does
+Cognitive work changes the meaning at step 2. ERP removes step 4.
 :::
 
 :::qa Distinguish OCD from OCPD, GAD worry, depressive rumination and delusions. [beginner]
 ### Short answer
-Ego-dystonic, resisted intrusions neutralised by rituals point to OCD; ego-syntonic perfectionism to OCPD; realistic concerns to GAD; mood-congruent brooding to depression; unresisted fixed false beliefs to delusion.
+Ask two things: how does the person hold the thought, and what do they do with it? In OCD the thought is unwanted, resisted and answered by a ritual.
 
-| Feature | OCD | OCPD | GAD worry | Depressive rumination | Delusion |
-|---|---|---|---|---|---|
-| Content | Often unusual, repugnant or "senseless" | Order, rules, perfection | Real-life concerns | Past failures, loss | Fixed false belief |
-| Ego | Dystonic | Syntonic | Felt as reasonable but excessive | Mood-congruent | Syntonic, not resisted |
-| Neutralising rituals | Yes | No | Rarely | No | Actions follow belief, not neutralising |
-| Insight | Usually retained (variable) | Little sense of problem | Present | Variable | Absent |
+| | What it is about | How it is held | Rituals to undo it |
+|---|---|---|---|
+| OCD | Often strange or shocking | Unwanted, resisted | Yes |
+| OCPD | Order, rules, perfection | Feels right | No |
+| GAD | Real daily matters | Reasonable but too much | Rarely |
+| Depression | Failure and loss | Fits the low mood | No |
+| Delusion | A fixed false belief | Simply true | No, but the person may act on it |
+
+### The hard cases
+Insight in OCD can be poor or absent. If the belief is the content of the obsession, and there are no other psychotic signs, it is still OCD. People can also have two of these together, such as OCD and depression.
 :::
 
 :::qa Design an ERP programme for checking OCD, including the family. [beginner]
 ### Short answer
-Map rituals, build a graded hierarchy, practise exposure with response prevention daily, add cognitive work on responsibility, and agree a staged family plan to withdraw reassurance.
+Map the rituals, build a graded list, practise every day without the ritual, and let the family withdraw reassurance in planned steps.
 
-1. **Assessment**: map triggers, feared outcomes, overt and mental rituals, reassurance-seeking, avoidance; Y-BOCS.
-2. **Psychoeducation**: the OCD cycle and why rituals maintain doubt.
-3. **Hierarchy**: graded tasks (check once; leave without checking; leave without photos or phone calls; leave when last out of the house).
-4. **Exposure with response prevention**: daily, long enough to learn that anxiety and the doubt are tolerable and that feared outcomes don't follow.
-5. **Cognitive work**: responsibility pie charts, double standards, probability estimates.
-6. **Family**: agree a staged plan to withdraw reassurance and participation, with supportive scripts.
-7. **Relapse prevention**: self-directed ERP, warning signs, booster sessions.
+### The programme
+1. **Assess**: triggers, feared result, visible and mental rituals, avoidance, Y-BOCS, mood and suicide risk.
+2. **Explain** the cycle, and why checking feeds doubt.
+3. **Hierarchy**: check once; leave without checking; leave without photos or phone calls; be the last to leave the house.
+4. **Practise daily.** Say the prediction first. Do the step. Do not check, ask or go over it later.
+5. **Work on responsibility.** Draw a pie chart of everything that would have to go wrong for a fire to start.
+6. **Family**: agree when answers will stop, and what kind words replace them.
+7. **Keep the gains**: a list of early signs, own practice, and a few later sessions.
+
+### How you know it works
+The Y-BOCS falls, the time to leave home shortens, and she can say, "I am not sure, and I can still go."
 :::
 
 :::qa What is family accommodation, and why does it predict poor outcome? [beginner]
 ### Short answer
-Family accommodation is participation in rituals, reassurance and avoidance; it works like the patient's own compulsions and predicts worse severity and response, so reducing it is part of treatment.
+It is the family joining in rituals, giving reassurance, or helping the person avoid. It works like the person's own compulsion, and more of it goes with worse OCD and a weaker response to treatment.
 
-**Definition**: family participation in rituals, facilitation of avoidance, reassurance and modification of family routines.
-**Prevalence**: very common, especially in children and in joint families.
-**Mechanism**: it functions like the patient's own compulsions: relief that reinforces the cycle; it also reduces motivation for change and generates conflict and burden.
-**Evidence**: higher accommodation predicts greater severity and poorer treatment response; reducing it improves outcomes.
-**Intervention**: psychoeducation, a joint plan, gradual reduction with empathy, and support for carers.
+### Examples
+Answering the same question, washing on request, waiting for rituals to finish, changing the family's routine. It is very common, above all when the patient is a child.
+
+### Why it leads to a poorer outcome
+- It brings relief, so the cycle is rewarded.
+- The person never learns that the fear passes.
+- There is less reason to change, because life has been arranged around OCD.
+- The family becomes tired and angry, and quarrels raise the stress.
+
+### What to do
+Explain it without blame. Make a joint plan. Reduce it step by step and with warmth, and support the carers.
 :::
 
 :::qa Why did hoarding become a separate disorder? [beginner]
 ### Short answer
-Because hoarding often occurs without OCD, is ego-syntonic, is driven by difficulty discarding rather than obsessions, and responds poorly to standard OCD treatment.
+Hoarding often occurs without any other sign of OCD. It is driven by a need to keep things, not by obsessions, and it responds poorly to the usual treatment for OCD.
 
-- Hoarding often occurs **without other OCD symptoms**.
-- It is usually **ego-syntonic**, with poor insight; distress comes from others' interventions.
-- It is driven by **attachment to objects and difficulty discarding**, not by intrusive obsessions and neutralising.
-- It responds **poorly** to standard OCD treatment (SSRIs, ERP) and needs specific CBT for hoarding.
-- Neuroimaging and neuropsychology show distinct patterns (for example decision-making and categorisation difficulties).
-- Its prevalence and age pattern (worsening with age) differ from OCD.
+### The reasons
+- **No obsession.** Thoughts about the objects are not unwanted. Often they are pleasant.
+- **A different feeling.** Distress comes when others clear things, not from the saving itself.
+- **A different difficulty**: deciding, sorting, and parting with things.
+- **A different course.** It grows worse with each decade.
+- **A different treatment.** SSRIs and ERP help little. CBT made for hoarding helps more.
+
+### The exception
+If a person keeps papers because discarding them "will cause a death", the saving is a compulsion. Then the diagnosis is OCD.
 :::
 
 :::qa How does culture shape OCD in India? [beginner]
 ### Short answer
-Culture shapes the content (purity, scrupulosity), how rituals are perceived, who is involved and when help is sought; treatment must separate normal practice from tormenting excess.
+Culture gives OCD its content, decides who is drawn in, and affects when help is sought. The illness and its treatment stay the same.
 
-- **Content**: contamination themes tied to purity and pollution; religious scrupulosity; somatic obsessions; concerns about menstruation and ritual impurity.
-- **Insight and help-seeking**: rituals can be mistaken for religious devotion; families seek religious remedies first; shame delays treatment.
-- **Family**: high accommodation in joint families.
-- **Practice**: separate normative religious practice from excessive, tormenting repetition; involve religious leaders where helpful; adapt ERP tasks to cultural meaning (for example agreeing what level of washing is normal for the family's practice).
+### What you will see
+- **Content**: purity and pollution, fear of mistakes in prayer or puja, periods and impurity, worries about the body.
+- **Delay**: rituals may be taken for devotion, families may seek religious remedies first, and shame hides the rest.
+- **Family**: many relatives may be drawn into the rituals.
+
+### What to do
+- Ask, "How much would others in your faith do?" Practice that brings peace is not OCD. Repetition that brings torment may be.
+- With consent, involve a religious leader.
+- Fit ERP to the person's life, and agree what amount of washing is normal in that home. Never ask for an act that insults the faith.
 :::
 
 :::qa Apply the DSM-5-TR criteria to diagnose OCD in a case with religious themes. [beginner]
 ### Short answer
-Identify obsessions and compulsions, check criterion B (time or impairment), exclude other causes, and decide whether the behaviour exceeds the person's religious norms, then specify insight.
+Find the obsession and the compulsion, check time and impairment, exclude other causes, and ask whether the behaviour goes beyond what the faith asks. Then add the insight specifier.
 
-### Case
-Zainab, 24, from Hyderabad, fears that her prayers are invalid if any thought distracts her. She repeats each prayer up to ten times, spends four hours a day praying and has stopped going to college. Her family and imam say her repetition is far more than her faith requires. She knows it is excessive.
+### The case
+Zainab, 24, from Hyderabad, fears that a prayer is invalid if any thought distracts her. She repeats each prayer up to ten times and prays for four hours a day. She has stopped going to college. Her family and her imam say this is far more than her faith requires. She knows it is excessive.
 
 ### Step by step
-1. **Obsession**: intrusive doubts that prayers are invalid; distressing; she tries to suppress them.
-2. **Compulsion**: repeating prayers to neutralise the doubt; excessive.
-3. **Criterion B**: four hours a day; impairment.
-4. **Exclusions**: no substances or medical cause; not depressive guilt or psychosis.
-5. **Culture**: repetition exceeds religious norms, confirmed by her religious leader.
+1. **Obsession**: unwanted doubt that the prayer is invalid. It distresses her, and she tries to suppress it.
+2. **Compulsion**: repeating the prayer to cancel the doubt.
+3. **Criterion B**: four hours a day, and she has left college.
+4. **Exclusions**: no substance or medical cause, no depressive guilt, no psychosis.
+5. **Faith**: the repetition goes beyond the norm, as her imam confirms.
 6. **Insight**: good or fair.
-**Diagnosis**: OCD (scrupulosity), good or fair insight.
+
+**Diagnosis**: OCD with good or fair insight. The theme is religious scrupulosity.
 :::
 
 :::qa What is the Y-BOCS, and how is it scored and used? [beginner]
 ### Short answer
-The Yale-Brown Obsessive Compulsive Scale is a clinician-rated scale with a symptom checklist and 10 severity items (5 for obsessions, 5 for compulsions), each 0 to 4, totalling 0 to 40. It rates severity and tracks change.
+The Yale-Brown Obsessive Compulsive Scale is rated by a clinician. It has a symptom checklist and 10 severity items, five for obsessions and five for compulsions. Each is scored 0 to 4, so the total is 0 to 40.
 
-### The five items, for obsessions and compulsions separately
-1. Time occupied.
-2. Interference with functioning.
-3. Distress.
-4. Resistance.
-5. Degree of control.
-### Severity bands
+### The five items, asked twice
+Time taken, interference with life, distress, resistance, and degree of control.
+
+### Severity
 | Score | Severity |
 |---|---|
 | 0 to 7 | Subclinical |
@@ -241,13 +279,14 @@ The Yale-Brown Obsessive Compulsive Scale is a clinician-rated scale with a symp
 | 16 to 23 | Moderate |
 | 24 to 31 | Severe |
 | 32 to 40 | Extreme |
+
 ### Use
-Response in trials is often a fall of 25 to 35% or more; the CY-BOCS is used in children.
+Score it at the start and about once a month in treatment. A fall of 25 to 35% or more is usually called a response. It does not make the diagnosis; the interview does. Children have the CY-BOCS.
 :::
 
 :::qa How do you distinguish OCD from tic disorder, and why does it matter? [beginner]
 ### Short answer
-Tics are sudden, brief movements or sounds preceded by a physical premonitory urge and relieved by doing them; compulsions follow obsessions and aim to prevent harm or distress. Many people have both, and tic-related OCD responds better to antipsychotic augmentation.
+A tic is a sudden, brief movement or sound that eases a physical urge. A compulsion follows a thought and is meant to prevent harm or lower distress. It matters because tic-related OCD responds better when a low-dose antipsychotic is added.
 
 | | Tic | Compulsion |
 |---|---|---|
@@ -255,37 +294,42 @@ Tics are sudden, brief movements or sounds preceded by a physical premonitory ur
 | Form | Sudden, brief, stereotyped | Purposeful, often elaborate |
 | Goal | Relieve the urge | Prevent harm or reduce distress |
 | Onset | Early childhood | Later childhood onwards |
-### Overlap
-'Just right' compulsions such as touching until it feels right sit between the two.
+
+### Where they meet
+Touching a table until it feels "just right" sits between the two. Many people have both. Ask, "What happens inside you just before?" and "What if you don't do it?"
 :::
 
 :::qa A man with OCD asks his wife to confirm every night that he did not knock anyone over while driving. Design the family part of treatment. [beginner]
 ### Short answer
-Explain accommodation, agree a staged reduction plan with both partners, give the wife supportive scripts instead of reassurance, and link each step to the patient's ERP hierarchy.
+Explain to both why reassurance feeds the doubt. Agree on steps to reduce it, give the wife kind words to use, and tie each step to his ERP.
 
-### Steps
-1. **Psychoeducation for both**: reassurance works like a ritual.
-2. **Map accommodation**: nightly reassurance, checking the car, avoiding driving routes.
-3. **Agree a plan**: first limit reassurance to once a night, then to none.
-4. **Scripts**: "I know this is hard. We agreed I won't answer. Let's ride it out together."
-5. **Coordinate with ERP**: driving without checking mirrors or routes.
-6. **Support the wife**: her own stress, guilt and anger are normal and need space.
-7. **Review weekly**: adjust pace if distress is overwhelming, but do not reverse direction.
+### The plan
+1. **Explain to both** that her answer works like a ritual.
+2. **List the help she gives**: the nightly answer, looking at the car, changing the route.
+3. **Reduce in steps**: one answer a night for a week, then none.
+4. **Give her words**: "I know this is hard. We agreed I won't answer. I'll sit with you."
+5. **Match his ERP**: he drives the busy road, and does not go back to look or search the news.
+6. **Care for her**: ask about her own tiredness, guilt and anger.
+7. **Review weekly.** If a step is too hard, make it smaller. Do not go back to answering.
+
+### Be clear about safety
+He still drives as a careful driver does, and looks in the mirrors as normal. What stops is the going back.
 :::
 
 :::qa Why are benzodiazepines not used for OCD? [beginner]
 ### Short answer
-They do not reduce obsessions or compulsions, may interfere with the learning in ERP, and carry dependence risk. Their calming effect can also become another way of avoiding distress.
+They do not reduce obsessions or compulsions. They can get in the way of ERP, and they carry a risk of dependence.
 
-### Evidence
-Trials have not shown meaningful effects on core OCD symptoms.
-### Practical
-Short-term use for a specific crisis may occasionally be justified; long-term use is not.
+### Why they get in the way
+In ERP the person learns, "I can bear this, and it passes." With a tablet the lesson becomes, "The tablet saved me." It turns into one more way to avoid.
+
+### In practice
+A doctor may sometimes use one for a few days in a crisis. It is not a treatment for OCD, and it should not become a habit.
 :::
 
 :::qa What is the evidence for ERP compared with medicines in OCD? [beginner]
 ### Short answer
-ERP is the most effective single treatment in trials; SSRIs and clomipramine are also effective; combining them helps in moderate to severe OCD and when one alone is not enough. Gains from ERP tend to last after treatment ends.
+Both work. ERP is the most effective single treatment in trials, and its gains tend to last after it ends. An SSRI helps about half of people, but relapse is common when it is stopped early.
 
 | | ERP | SSRIs or clomipramine |
 |---|---|---|
@@ -293,27 +337,32 @@ ERP is the most effective single treatment in trials; SSRIs and clomipramine are
 | Onset | Weeks of practice | 10 to 12 weeks |
 | Relapse after stopping | Lower | High if stopped early |
 | Barriers | Requires trained therapist; hard work | Side effects |
-### Combination
-Adding ERP to an SSRI improves outcomes more than adding an antipsychotic in some trials.
+
+### Together
+Combine them when OCD is moderate to severe, or when one alone is not enough. For people who still have symptoms on an SSRI, adding ERP has helped more than adding an antipsychotic.
 :::
 
 :::qa How do you treat body dysmorphic disorder? [beginner]
 ### Short answer
-With CBT for BDD (exposure without camouflage, response prevention of checking and grooming, perceptual retraining, and work on beliefs about appearance) and SSRIs, often at high doses; cosmetic procedures are discouraged and suicide risk is assessed throughout.
+Use CBT made for BDD, an SSRI, or both. Discourage cosmetic procedures, and ask about suicide at every visit.
 
-### CBT components
-1. Psychoeducation and a shared model.
-2. Exposure: going out without make-up, cap or hair over the face.
-3. Response prevention: limiting mirror checks and grooming.
-4. Perceptual retraining: looking at the whole body neutrally, describing rather than judging.
-5. Cognitive work: appearance and self-worth.
+### The parts of CBT
+1. **Understanding**: draw the person's own loop.
+2. **Exposure**: go out without make-up, cap or hair over the face.
+3. **Response prevention**: fewer mirror checks and less grooming.
+4. **Perceptual retraining**: look at the whole body and describe, without judging.
+5. **Beliefs**: looks and self-worth.
+
 ### Medicines
-SSRIs at high doses; useful even with delusional conviction.
+SSRIs, often at high doses. They help even when the person is fully convinced. An antipsychotic alone does not treat it.
+
+### Start well
+Do not argue about the nose. Say, "I can see how much pain this causes. I would like to help with that."
 :::
 
 :::qa A mother fears she may harm her newborn and avoids bathing him. How do you separate perinatal OCD from postpartum psychosis? [beginner]
 ### Short answer
-In OCD the thoughts are unwanted, horrifying and resisted, insight is preserved and risk is not raised; postpartum psychosis brings delusions, hallucinations, confusion or mood elevation, and risk is real. Assess carefully and urgently.
+In OCD the thoughts horrify her, she resists them, and the risk is not raised. In postpartum psychosis there may be false beliefs, voices, confusion or extreme mood, and the risk is real. If you are unsure, treat it as urgent.
 
 | | Perinatal OCD | Postpartum psychosis |
 |---|---|---|
@@ -322,206 +371,265 @@ In OCD the thoughts are unwanted, horrifying and resisted, insight is preserved 
 | Other symptoms | Anxiety, avoidance, checking | Confusion, mania or severe depression, hallucinations |
 | Onset | Pregnancy or weeks after birth | Often within days to two weeks |
 | Risk to baby | Not raised | Raised; emergency |
+
+### What to ask
+"How do you feel when the thought comes?" "Do you ever feel it is right, or that someone tells you to do it?" "Have you hardly needed sleep?" Also ask about low mood and suicide.
+
+### What to do
+For OCD: explain, reassure once, and start CBT with ERP, with an SSRI if needed. For psychosis: do not leave her alone with the baby, and get psychiatric help the same day.
 :::
 
 :::qa What is trichotillomania, and why is ERP not the main treatment? [beginner]
 ### Short answer
-Trichotillomania is recurrent hair pulling with hair loss and failed attempts to stop. It is driven by urges, tension or automatic habit rather than obsessions, so habit reversal training, not ERP, is the core treatment.
+It is pulling out one's own hair again and again, with hair loss and failed attempts to stop. The drive is an urge, tension or an automatic habit, not an obsession. So there is no fear to face, and habit reversal training is the main treatment.
 
-### Habit reversal components
-- Awareness of when and how pulling happens.
-- A competing response held for a minute.
-- Stimulus control (gloves, caps, changing places).
-- Social support.
-### Medicines
-N-acetylcysteine has some evidence; SSRIs less.
+### Habit reversal
+- **Awareness**: when, where and how the hand moves.
+- **Competing response**: a fist or a stress ball for a minute.
+- **Stimulus control**: a cap, finger tape, another place to study.
+- **Support**: someone who praises and gently reminds.
+
+### Do not miss
+Ask whether the hair is swallowed. A hairball in the stomach can need surgery. N-acetylcysteine has some evidence, and SSRIs less.
 :::
 
 :::qa How do you assess insight in OCD, and why does it matter? [beginner]
 ### Short answer
-Ask how likely the feared consequence really is, rate conviction, and see whether the person can consider alternatives. Poor insight predicts slower response and may need more motivational work, but absent insight is still OCD, not psychosis.
+Ask how likely the feared event really is, and whether the person can think of another explanation. Poor insight often means a slower response and more work on motivation. Absent insight is still OCD, not psychosis.
 
 ### Questions
-- "If you did not wash, how likely is it that your family would get ill, out of 100?"
-- "Could there be another explanation for your fear?"
-### Specifiers
-Good or fair; poor; absent or delusional beliefs.
-### Tools
-The Brown Assessment of Beliefs Scale rates conviction, fixity and insight.
+- "If you did not wash, how likely is it, out of 100, that your family would fall ill?"
+- "Would others see it the same way?"
+- "How sure are you now, and how sure when your hand is on the tap?"
+
+### How to record it
+Good or fair; poor; absent or delusional beliefs. The Brown Assessment of Beliefs Scale rates how firmly a belief is held.
+
+### Why it matters
+A person who is sure of the danger will not agree to ERP yet. Start from what OCD costs them, and use an SSRI. An antipsychotic alone is not the answer.
 :::
 
 ## 4.5 Q&A bank · Advanced [core][advanced]
 
 :::qa Why must SSRIs be given at higher doses and for longer in OCD? [advanced]
 ### Short answer
-Response takes longer and rises with dose, perhaps because serotonin autoreceptors in the orbitofrontal cortex desensitise only with prolonged, higher exposure; so titrate high and wait 8 to 12 weeks.
+In OCD, response comes slowly and rises with the dose. One explanation is that the serotonin brakes in the orbitofrontal cortex let go only after longer, higher exposure.
 
-- **Clinical observation**: response often takes 10 to 12 weeks, and efficacy increases with dose.
-- **Proposed mechanism**: in the orbitofrontal cortex, terminal serotonin autoreceptors appear to desensitise only after more prolonged, higher exposure than in other regions, delaying increased serotonin release where it matters.
-- **Practice**: titrate to the upper range (for example fluoxetine 40 to 60 mg, sertraline 150 to 200 mg, fluvoxamine 200 to 300 mg), judge after 8 to 12 weeks including several weeks at the top tolerated dose, and continue at least a year after response.
+### The clinical fact
+Response often takes 10 to 12 weeks. Higher doses work better than lower ones, which is not so clear in depression.
+
+### The possible reason
+Nerve endings have autoreceptors, which slow the release of serotonin. In animals they desensitise later in the orbitofrontal cortex than elsewhere, and only at higher doses. This has not been proved in people.
+
+### What it means in practice
+- Raise the dose in steps to the upper range, such as fluoxetine 40 to 60 mg or sertraline 150 to 200 mg.
+- Judge after 8 to 12 weeks, with at least 6 at the top tolerated dose.
+- Continue for at least a year after response.
+- Check sodium, bleeding risk and, where needed, an ECG.
 :::
 
 :::qa Describe the CSTC circuit model and its evidence. [advanced]
 ### Short answer
-Overactive loops from orbitofrontal and cingulate cortex through the caudate and thalamus are thought to keep a 'something is wrong' signal running; imaging, treatment effects and neurosurgery support it, but it is not the whole story.
+A loop runs from the orbitofrontal and cingulate cortex through the caudate and thalamus, and back. In OCD it is thought to keep a "something is wrong" signal going. Scans, treatment effects and surgery support this, but it is not the whole story.
 
-**Anatomy**: orbitofrontal and anterior cingulate cortex project to the caudate and ventral striatum; outputs through the globus pallidus and substantia nigra to the thalamus, which projects back to cortex.
-**Model**: an imbalance between the direct ("go") and indirect ("stop") pathways sustains a looping "something is wrong" signal and repetitive action.
-**Evidence**: OFC, ACC and caudate hyperactivity at rest and on symptom provocation; partial normalisation after either SSRI or behaviour therapy; lesions or stimulation of nodes in this circuit (capsulotomy, DBS) relieve symptoms; enlarged error-related negativity over the ACC.
-**Limits**: imaging findings vary; habit-learning and reward-processing models add explanatory power; the circuit is not specific to OCD.
+### The model
+The direct pathway says "go" and the indirect pathway says "stop". If "go" is too strong, the signal keeps returning and the feeling of "done" does not come.
+
+### Evidence for it
+- The orbitofrontal cortex, anterior cingulate and caudate are overactive, more so when symptoms are triggered.
+- This settles partly after an SSRI **or** behaviour therapy.
+- Capsulotomy and DBS, which act on this loop, can relieve symptoms.
+- The error signal over the cingulate is larger than usual.
+
+### Limits
+Findings vary between studies. The loop is also involved in other disorders. Habit and reward explain things that the simple "go and stop" picture does not.
 :::
 
 :::qa How do you manage treatment-resistant OCD? [advanced]
 ### Short answer
-Check diagnosis, dose, duration, adherence and therapy quality first; then optimise or switch, intensify ERP, augment with low-dose risperidone or aripiprazole, and reserve neuromodulation and surgery for refractory cases.
+First check that the treatment was real. Then optimise or switch, do more ERP, and add low-dose risperidone or aripiprazole. Stimulation and surgery are for the few who are not helped by all this.
 
-1. **Check**: diagnosis, comorbidity (depression, tics, autism, bipolar disorder, substance use), adherence, adequacy of SSRI dose and duration, quality of ERP, family accommodation.
-2. **Optimise**: maximum tolerated SSRI; switch to another SSRI or clomipramine.
-3. **Intensify therapy**: more frequent, home-based or intensive ERP.
-4. **Augment**: low-dose risperidone or aripiprazole for 6 to 8 weeks (about a third respond; better with tics).
-5. **Weaker options**: memantine, N-acetylcysteine, topiramate, ondansetron; intravenous clomipramine in specialist centres.
-6. **Neuromodulation**: deep TMS.
-7. **Neurosurgery** (DBS or ablation) for severe, long-standing, refractory OCD, with informed consent and Mental Health Review Board approval under section 96 of the Mental Healthcare Act 2017.
+### The order
+1. **Check** diagnosis, dose, time, tablets taken, quality of ERP, other illnesses, alcohol and drugs, family accommodation.
+2. **Optimise**: highest tolerated SSRI dose, another SSRI, or clomipramine.
+3. **More ERP**: more often, at home, or in an intensive programme.
+4. **Augment**: low-dose risperidone or aripiprazole for 6 to 8 weeks. About a third respond, more with tics. Stop it if there is no benefit.
+5. **Weaker options**: memantine, N-acetylcysteine, topiramate, ondansetron.
+6. **Deep TMS.**
+7. **DBS or ablation**, for severe and long-standing refractory OCD. Section 96 of the Mental Healthcare Act 2017 requires informed consent and the approval of the Mental Health Review Board.
+
+### Throughout
+Ask about suicide and hopelessness. Years of failed treatment wear people down.
 :::
 
 :::qa Critically appraise new treatments for OCD as of November 2026. [advanced]
 ### Short answer
-Most new treatments are promising but unproven; deep TMS, DBS for refractory cases, and intensive or remote ERP have the best support.
+Deep TMS, DBS for refractory cases, and new ways of giving ERP have the best support. New medicines are unproven or have failed.
 
+### Treatments you may be asked about
+{rows}
 | Treatment | Evidence | Verdict |
 |---|---|---|
-| Psilocybin | A 15-person randomised trial (2026) with an active placebo showed short-term Y-BOCS reductions | Hypothesis-generating; tiny sample; unblinding risk; not legal in India |
-| Glutamate modulators (troriluzole, memantine, NAC) | Phase 3 troriluzole trials completed; earlier agents mixed | Not established; no approval |
-| Deep TMS | Sham-controlled trial; FDA-cleared 2018 | Modest benefit; an option in resistant cases |
-| DBS | Open studies with about half to two-thirds responding | For refractory cases in specialist centres |
-| Digital or video ERP | Outcomes near in-person ERP | Useful where specialists are scarce |
-| Concentrated ERP (Bergen four-day model) | High response rates, replicated internationally | Promising service model |
+| Deep TMS | Trial against sham; cleared in the US in 2018 | Modest benefit in resistant cases |
+| DBS | Open studies, about half to two thirds respond | Refractory cases, specialist centres |
+| ERP by video | Results close to ERP in person | Useful where therapists are few |
+| Four-day ERP (Bergen) | High response rates in several countries | A promising way to deliver ERP |
+| Psilocybin | One trial with 15 people | Unproven, and illegal in India outside research |
+| Troriluzole | No benefit in a large trial | Its OCD programme ended in 2025 |
+
+### How to judge the next one
+How many people? Compared with what? Could they guess which treatment they had? How long did it last? Who paid for it?
 :::
 
 :::qa Explain the habit hypothesis of OCD and its evidence. [advanced]
 ### Short answer
-It proposes that compulsions start as over-learned habits controlled by the dorsal striatum, with obsessions arising later as explanations; outcome-devaluation and slips-of-action tasks show greater habit reliance in OCD.
+It says that compulsions are habits that have become too strong. Fear may come later, as the explanation the person gives. Experiments in which a reward is made worthless support it.
 
 ### Evidence
-- In devaluation tests, people with OCD keep responding for outcomes that are no longer valuable.
-- Avoidance habits persist after the threat is removed.
-- Imaging links this to caudate and putamen activity.
-- In large online samples, a 'compulsivity' dimension across diagnoses tracks reduced goal-directed control.
-### Implications
-Treatment may need to target habit loops directly, through repeated practice of alternative responses, not only through beliefs.
+- People with OCD keep responding for rewards that no longer have value.
+- They keep up learned avoidance after the threat has gone.
+- Scans link this to the caudate and putamen.
+- In large online samples, a "compulsive" trait across diagnoses goes with weaker goal-directed control.
+
+### Limits
+Many people describe a clear fear from the first day. The laboratory tasks are far from daily life. Habit may be a result of years of rituals, and not their cause.
+
+### What it means for treatment
+Changing beliefs may not be enough. The person must practise a different response to the same cue, many times and in many places. That is what response prevention does.
 :::
 
 :::qa Discuss the genetics of OCD. [advanced]
 ### Short answer
-OCD is moderately heritable, with twin estimates around 40 to 50% and higher for childhood onset; a 2025 genome-wide study identified 30 loci with overlap with anxiety, depression, anorexia and Tourette syndrome. No single gene causes OCD.
+OCD is moderately heritable, about 40 to 50% in twin studies, and more when it starts in childhood. A large study in 2025 found 30 places in the genome. No single gene causes OCD.
 
 ### Key points
-- **Family studies**: raised rates in first-degree relatives, especially of early-onset probands; tics and related disorders also cluster.
-- **Twin studies**: heritability around 40 to 50%.
-- **Molecular**: 30 loci (2025); glutamate transporter genes such as SLC1A1 studied earlier.
-- **Overlap**: shared genetic liability with Tourette syndrome and anorexia nervosa.
-- **Use**: research only; no clinical genetic test.
+- **Families**: close relatives have more OCD, tics and related disorders, above all when OCD began early.
+- **Genome**: 30 places, each with a tiny effect. Earlier work on the glutamate gene SLC1A1 gave mixed results.
+- **Overlap**: anxiety, depression, anorexia nervosa and Tourette syndrome.
+- **Clinic**: there is no genetic test for OCD.
+
+### What to tell a family
+"The tendency can run in families. Most children of a parent with OCD do not get it. If signs appear, come early, because treatment works."
 :::
 
 :::qa What is PANS or PANDAS, and why is it controversial? [advanced]
 ### Short answer
-PANS describes sudden-onset OCD or eating restriction in children with other neuropsychiatric symptoms; PANDAS is a subset linked to streptococcal infection. Evidence for an autoimmune cause and for immune treatments is mixed, so it remains contested.
+PANS is a sudden start of OCD or refusal of food in a child, with other changes. PANDAS is the form that follows a streptococcal infection. It is argued over because the immune cause and the immune treatments are not proven.
 
-### Features
-- Abrupt, dramatic onset (often overnight).
-- Anxiety, emotional lability, irritability, regression, sleep and urinary changes, handwriting deterioration.
-### Controversies
-- Many children with strep never develop symptoms; many with symptoms show no infection.
-- Antibody findings are inconsistent.
-- Trials of antibiotics and immunoglobulin are small with mixed results.
-### Practical approach
-Assess carefully, treat any infection, and give standard OCD treatment (CBT with ERP, SSRIs if needed).
+### What you see
+A very sudden start, often within a day or two. With it come anxiety, mood swings, irritability, younger behaviour, poor sleep, bedwetting and worse handwriting.
+
+### Why it is argued over
+- Many children have strep, and very few develop OCD.
+- Many children with this picture show no infection.
+- Antibody tests give mixed answers.
+- Trials of antibiotics and immunoglobulin are small and disagree.
+
+### What to do
+Send the child to a paediatrician soon, to look for infection and brain illness. Treat any infection found. Treat the OCD in the usual way, with ERP and an SSRI if needed. Refusal of food or fluids is an emergency.
 :::
 
 :::qa When is neurosurgery considered for OCD, and how do DBS and ablation compare? [advanced]
 ### Short answer
-For severe, chronic OCD that has failed adequate medicines (including clomipramine and augmentation) and intensive CBT. DBS is adjustable and reversible; ablation is permanent but needs no device management.
+It is considered for severe OCD of many years, when SSRIs, clomipramine, an added antipsychotic and intensive ERP have all failed. DBS can be adjusted and removed. Ablation is permanent but needs no device.
 
-| | DBS | Ablation (capsulotomy, cingulotomy) |
+{compare}
+| | DBS | Ablation |
 |---|---|---|
-| Method | Implanted electrodes with a stimulator | Small lesion by radiofrequency or gamma knife |
-| Reversible | Yes, adjustable | No |
-| Response | About half to two-thirds in open studies | About half in long-term series |
-| Burden | Programming, batteries, cost | Surgical risks; possible apathy or cognitive change |
-| Law in India | Informed consent and Mental Health Review Board approval (MHCA s.96) | Same |
+| What is done | Electrodes and a battery | A small planned lesion |
+| Can it be undone? | Yes | No |
+| Response | Half to two thirds, open studies | About half, long-term follow-up |
+| Burden | Programming, batteries, cost | Loss of drive or changes in thinking |
+
+### The law in India
+Both need the person's informed consent and the approval of the Mental Health Review Board, under section 96 of the Mental Healthcare Act 2017.
+
+### How to choose
+Ask what the person prefers, and whether they can come for years of follow-up. DBS far from a specialist centre can fail for practical reasons.
 :::
 
 :::qa Explain the cognitive specificity of OCD beliefs and its limits. [advanced]
 ### Short answer
-Six belief domains (responsibility, threat, importance and control of thoughts, perfectionism, intolerance of uncertainty) are elevated in OCD, but they are not unique to it, and a subgroup with OCD scores normally on them, often driven by incompleteness rather than harm-avoidance.
+Six beliefs are stronger in OCD, but they are also raised in anxiety and depression. Some people with OCD do not hold them strongly at all. So the beliefs explain a part of OCD, not all of it.
 
-### Evidence
-- Obsessive Beliefs Questionnaire scores are higher in OCD than controls.
-- Similar elevations appear in other anxiety disorders and depression.
-- A 'low beliefs' subgroup exists.
-### Two motivational dimensions
-| Harm avoidance | Incompleteness |
+### The six
+Responsibility, threat, importance of thoughts, control of thoughts, perfectionism, and intolerance of uncertainty.
+
+### Two kinds of drive
+| Avoiding harm | Incompleteness |
 |---|---|
-| Fear of causing harm | 'Not just right' feelings |
+| "Something bad will happen" | "It is not right yet" |
 | Checking, washing | Ordering, evening up, repeating |
-| Responds to cognitive work on responsibility | May need more habit-focused and sensory approaches |
+| Test the belief about responsibility | Practise leaving it "not right" |
+
+### Why this matters
+Ask, "What are you afraid of?" If the answer is "Nothing, it just feels wrong", do not search for a hidden fear. Work with the feeling.
 :::
 
 :::qa How does ERP produce change, according to inhibitory learning theory? [advanced]
 ### Short answer
-ERP creates new safety learning that competes with the old fear association; change depends on violating expectations and tolerating distress rather than waiting for habituation, and on practising across contexts.
+ERP does not erase the old fear. It builds a new learning, "this is safe enough", that competes with it. The learning is strongest when the person's prediction turns out to be wrong.
 
-### Practical implications for OCD
-1. Ask for the specific prediction before each exposure.
-2. Continue until the prediction is disconfirmed, not until anxiety disappears.
-3. Vary triggers and settings.
-4. Remove safety signals such as wipes or the spouse's presence.
-5. Combine triggers once each is mastered.
-6. Expect and plan for return of fear after stress.
+### What this changes in the session
+1. Ask for the exact prediction before each exposure.
+2. Go on until the prediction has been tested, not until anxiety is gone.
+3. Change the place, the time and the object.
+4. Take away safety signals, such as wipes in the bag or the husband nearby.
+5. Put two triggers together once each has been practised.
+6. Prepare for the fear to return under stress, and practise again when it does.
+
+### An example
+Lakshmi says, "If I touch this handle, the children will be ill by tomorrow." She touches it and cooks. The next day she looks at what happened. That surprise is the lesson.
 :::
 
 :::qa Critically evaluate the serotonin hypothesis of OCD. [advanced]
 ### Short answer
-The selective efficacy of serotonergic drugs suggests a role for serotonin, but there is no consistent serotonin deficit, many patients do not respond, and dopamine and glutamate are also implicated. Serotonin modulates rather than causes OCD.
+Serotonin medicines help, so serotonin is involved. But no steady lack of serotonin has been found, many people do not respond, and dopamine and glutamate matter too. Serotonin tunes the circuit. It is not the cause.
 
 ### For
-- SSRIs and clomipramine work; noradrenergic antidepressants do not.
-- Response increases with dose.
+- SSRIs and clomipramine work, and noradrenaline antidepressants do not.
+- Response rises with the dose.
+
 ### Against
-- Biochemical studies of serotonin markers are inconsistent.
-- Up to half do not respond adequately.
-- Antipsychotic augmentation (dopamine) helps some.
-- Glutamate findings and trials suggest broader neurochemistry.
+- Studies of serotonin in blood and brain fluid disagree.
+- About half do not respond well to a first SSRI.
+- Adding a dopamine medicine helps some people.
+- That a medicine helps does not show what caused the illness.
+
 ### Conclusion
-Serotonergic drugs change circuit function rather than correct a simple deficit.
+Say it like this: "Serotonin medicines change how the circuit works. They do not fill up something that was missing."
 :::
 
 :::qa How would you evaluate a new claim that an app-based ERP programme is as good as therapist-led ERP? [advanced]
 ### Short answer
-Check whether a non-inferiority trial was done with an appropriate margin, who was included, how severity and adherence were measured, how long benefits lasted, and who funded it.
+Ask whether the trial was designed to show "not worse than", with a margin set in advance. Then look at who took part, who dropped out, how long it lasted, and who paid.
 
 ### Questions to ask
-1. Was it randomised, with a credible comparison (therapist-led ERP)?
-2. Was a non-inferiority margin set in advance and justified?
-3. Were assessors blind?
-4. Were severe cases and those with poor insight included?
-5. What was dropout?
-6. How long was follow-up?
-7. Was the sample similar to your patients (language, digital access)?
-8. Who developed and funded the app?
+1. Were people placed by chance, and was the comparison real ERP with a therapist?
+2. Was it a [[non-inferiority trial = a trial that tests whether a treatment is not worse than another by more than a set margin]]? Was the margin set before the trial, and is it small enough?
+3. Did the raters know who had which treatment?
+4. Were severe cases and people with poor insight included?
+5. How many stopped using the app?
+6. Did the benefit last for months?
+7. Were the people like your patients, in language and phone access?
+8. Who made the app, and who paid for the trial?
+
+### A common trap
+"No significant difference" does not mean "just as good". A small trial can miss a real difference.
 :::
 
 :::qa Explain why hoarding responds poorly to standard OCD treatment. [advanced]
 ### Short answer
-Hoarding is driven by emotional attachment to objects, difficulties with decision-making and categorisation, and poor insight rather than by intrusive obsessions and neutralising, so ERP for obsessions and SSRIs target the wrong mechanisms.
+SSRIs and ERP are aimed at fear and rituals. Hoarding is driven by attachment to things, trouble with decisions, and little sense that there is a problem. So the usual tools miss the target.
 
-### Distinct mechanisms
-- Information-processing deficits: categorisation, decision-making, attention.
-- Emotional attachment: objects as part of identity or safety.
-- Avoidance of decisions and loss.
-- Poor insight and low motivation.
-### Effective approach
-CBT for hoarding: motivational interviewing, sorting and discarding practice, non-acquisition exposure, skills training and home visits; harm reduction for safety.
+### What drives it
+- Trouble with sorting, deciding and paying attention.
+- Objects feel like part of oneself, or like safety.
+- Decisions and losses are avoided.
+- Insight is often poor, so there is little wish to change.
+
+### What works better
+CBT for hoarding: motivational work, practice in sorting and discarding, practice in not acquiring, and home visits. Make the home safe first: a clear exit, a safe stove, one usable bed.
 :::
 
 `;

@@ -47,14 +47,14 @@ const TOOLS: PaletteEntry[] = [
   { id: "achievements", label: "Achievements", hint: "Badges and certificates", href: "/achievements", group: "Nav", keywords: ["badge", "certificate"] },
   { id: "leaderboard", label: "Leaderboard", hint: LEADERBOARD.explainer, href: LEADERBOARD.href, group: "Nav", keywords: ["league", "weekly", "ranking", "rankings", "rank", "points", "xp", "level", "teams", "streak"] },
   { id: "reflect", label: "Journal", href: "/reflect", group: "Nav", keywords: ["reflection", "diary"], flag: "journal" },
-  { id: "wall", label: "Wall", hint: "Posts from your batch", href: "/wall", group: "Nav", keywords: ["discussion", "posts", "cohort wall"] },
   { id: "journey", label: "My journey", hint: "Hours, lectures and level", href: "/journey", group: "Nav", keywords: ["timeline", "history"] },
 
   // Where saved things are found again.
   { id: "marks", label: "Bookmarks and notes", hint: "Sections you saved in Study", href: "/study#marks", group: "Nav", keywords: ["bookmark", "my notes", "saved", "highlight"], flag: "learn" },
   { id: "saved-q", label: "Saved questions", hint: "Exam questions you saved", href: "/prep/saved", group: "Nav", keywords: ["saved", "bookmark", "starred"], flag: "learn" },
   { id: "mocks", label: "Mock tests", hint: "Timed papers with marking", href: "/prep/mock", group: "Tools", keywords: ["mock", "paper", "timed", "test"], flag: "learn" },
-  { id: "long", label: "Long answers", hint: "Written answers", href: "/prep/long", group: "Tools", keywords: ["essay", "written", "long answer", "short notes"], flag: "learn" },
+  { id: "long", label: "Long answers", hint: "Written answers", href: "/prep/long", group: "Tools", keywords: ["essay", "written", "long answer"], flag: "learn" },
+  { id: "short", label: "Short answers", hint: "Three minutes each", href: "/prep/short", group: "Tools", keywords: ["short answer", "short notes", "one line", "key points"], flag: "learn" },
 
   { id: "daily", label: "Daily case", hint: "One new patient a day", href: "/practice/daily", group: "Tools", keywords: ["case", "diagnose", "daily"], flag: "learn" },
   { id: "cr", label: "AI patient interview", hint: "Talk to an AI patient", href: "/practice/consulting-room", group: "Tools", keywords: ["sim", "patient", "voice", "interview", "ai patient", "consulting room"], flag: "consulting_room" },

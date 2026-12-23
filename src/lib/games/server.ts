@@ -4,6 +4,7 @@ import { gamesAllowed } from "@/lib/auth/scope";
 import { denyUnlessGate, type ApiGate } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRowsIn } from "@/lib/db/all-rows";
+import { loadBoardHiddenIds, loadStudentHiddenIds } from "@/lib/people/hidden-ids";
 
 /** Shared server helpers for the games. */
 
@@ -36,7 +37,8 @@ export function admin() {
 
 /**
  * The people a player is compared with: everyone in their cohort(s). If the
- * player has no cohort (or the cohort tables are missing), null.
+ * player has no cohort (or the cohort tables are missing), null. Test accounts,
+ * people who have ended and those who have not started yet are left out.
  */
 export async function cohortPeers(userId: string): Promise<string[] | null> {
   try {
@@ -45,7 +47,8 @@ export async function cohortPeers(userId: string): Promise<string[] | null> {
     if (error || !mine?.length) return null;
     const ids = mine.map((m) => m.cohort_id as string);
     const { data: peers } = await allRowsIn(ids, (c) => db.from("cohort_members").select("user_id").in("cohort_id", c).order("cohort_id").order("user_id"));
-    return [...new Set((peers ?? []).map((p) => p.user_id as string))];
+    const [gone, quiet] = await Promise.all([loadStudentHiddenIds(), loadBoardHiddenIds().catch(() => new Set<string>())]);
+    return [...new Set((peers ?? []).map((p) => p.user_id as string))].filter((id) => id === userId || (!gone.has(id) && !quiet.has(id)));
   } catch {
     return null;
   }

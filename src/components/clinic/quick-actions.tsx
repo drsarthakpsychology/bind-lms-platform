@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarOff, FileUp, QrCode } from "lucide-react";
+import { Bus, CalendarOff, FileUp, QrCode } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -13,6 +13,7 @@ export const QUICK = [
   { href: "/attendance/scan", label: "Scan attendance", icon: QrCode, needs: "scan" as const },
   { href: "/opd?view=papers", label: "Send my cases", icon: FileUp, needs: "papers" as const },
   { href: "/leave", label: "I can't come", icon: CalendarOff },
+  { href: "/clinic/travel", label: "Travel, or held up", icon: Bus },
 ];
 
 export function OpdQuickActions({ papers, scan = false }: { papers: boolean; /** They have a session today that is not OPD and can be scanned. */ scan?: boolean }) {

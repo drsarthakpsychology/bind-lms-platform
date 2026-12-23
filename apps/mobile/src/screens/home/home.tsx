@@ -7,7 +7,8 @@ import type { QuestCard } from "@/api/contract";
 import { outbox } from "@/api/outbox";
 import { useHome, useMe, type HomeData } from "@/api/queries";
 import { PrefPopup } from "@/clinic/pref-popup";
-import { BlockGrid, Jyo, LoadError, QuietEmpty, Row, RowList, Screen, Sheet, Skeleton, SkeletonGroup, StillTrying, Stone, T } from "@/ds";
+import { longDate } from "@/course-end/words";
+import { BlockGrid, FieldCard, Jyo, LoadError, QuietEmpty, Row, RowList, Screen, Sheet, Skeleton, SkeletonGroup, StillTrying, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Enter, PixelBurst, Press, ProgressRing, RollingNumber, Stamp } from "@/motion";
 import { openTarget } from "@/nav/targets";
@@ -15,6 +16,9 @@ import { TabTop } from "@/nav/top";
 import { NumberAsk } from "@/screens/me/number-ask";
 import { layout, space, useAccent, useTheme } from "@/theme";
 import { CantCome, CasesTile, CertificatesTile, ClassTile, DoubtsTile, LessonTile, OpdTile, PrefTile, ScanTile, TeamTile, UpdatesSlot } from "./tiles";
+import { AssignmentsBlock } from "./assignments-block";
+import { useTeamPage } from "@/clinic/team-page";
+import { UpdatesBlock } from "@/clinic/team-updates-block";
 import { useClinicTiles } from "./use-clinic";
 
 /**
@@ -252,6 +256,7 @@ export function AssignmentsSlot({ children }: { children?: React.ReactNode }) {
 /** A student at the clinic. What is next first: OPD, class, the lesson to carry on with; then assignments; then the rest. */
 export function ClinicHome({ data }: { data: HomeData }) {
   const k = useClinicTiles();
+  const updates = useTeamPage().data?.updates ?? [];
   const showOpd = k.doesOpd || !!k.nextOpd;
   // The first visit ever: the lesson is ready before the clinic is, so it is there to tap, in its place.
   if (k.loading)
@@ -273,10 +278,12 @@ export function ClinicHome({ data }: { data: HomeData }) {
         {k.nextClass && k.nextClass.id !== k.scan?.id ? <ClassTile s={k.nextClass} today={k.today} wide={!showOpd} lead={!showOpd} /> : null}
         <LessonTile data={data} quiet={!!k.scan} />
       </BlockGrid>
-      <AssignmentsSlot />
+      <AssignmentsSlot>
+        <AssignmentsBlock />
+      </AssignmentsSlot>
       {k.none ? null : (
         <BlockGrid testID="home-more">
-          <UpdatesSlot note={k.day?.note} />
+          <UpdatesSlot note={k.day?.note}>{updates.length ? <UpdatesBlock updates={updates} /> : null}</UpdatesSlot>
           {showOpd && k.opd ? <CasesTile opd={k.opd} /> : null}
           {k.team ? <TeamTile team={k.team} /> : null}
           <CantCome left={k.day?.leavesLeft} />
@@ -314,7 +321,9 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
           <BlockGrid testID="home-tiles">
             <LessonTile data={data} wide />
           </BlockGrid>
-          <AssignmentsSlot />
+          <AssignmentsSlot>
+            <AssignmentsBlock />
+          </AssignmentsSlot>
           <BlockGrid>
             <CertificatesTile />
           </BlockGrid>
@@ -332,7 +341,26 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
   );
 });
 
+/** A student added ahead: their first day, and that nothing is missed meanwhile. Nothing else is asked or shown until then. */
+function StartsOn({ day }: { day: string }) {
+  return (
+    <Screen tab area="home" top={<TabTop />} testID="home-starts-on" gap={space[5]} field={<FieldCard testID="starts-on" title={`You start on ${longDate(day)}`} meta="Your place is ready. Lectures, classes and OPD open here on that day." />}>
+      <Stone quiet>
+        <View style={{ gap: space[2] }}>
+          <T v="bodyStrong">Nothing counts before then.</T>
+          <T tone="muted">No attendance, no leave, no OPD. You do not need to do anything until that day.</T>
+        </View>
+      </Stone>
+    </Screen>
+  );
+}
+
 export function HomeScreen() {
+  const startsOn = useMe().data?.startsOn;
+  return startsOn ? <StartsOn day={startsOn} /> : <HomeNow />;
+}
+
+function HomeNow() {
   const q = useHome();
   const empty = !!q.data && !q.data.step && !q.data.upNext.length && !q.data.allDone;
   return (

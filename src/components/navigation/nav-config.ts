@@ -25,7 +25,7 @@ export const STUDENT_ITEMS: NavItem[] = [
   { href: "/leaderboard", label: "Leaderboard", short: "Ranks", icon: "trophy", section: "More" },
   { href: "/reflect", label: "Journal", icon: "notebook", section: "More", flag: "journal" },
   // Not menu places of their own (owner-approved menu, Nov 2026): My journey
-  // opens from Progress, the batch Wall from Doubts (navigation/sections.ts).
+  // opens from Progress (navigation/sections.ts).
 ];
 
 /**
@@ -209,7 +209,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { href: "/admin/doubts", label: "Doubts & concerns" },
       { href: "/admin/supervision", label: "Sign-offs" },
       { href: "/admin/sim-review", label: "Practice sessions", hidden: true },
-      { href: "/admin/wall-reports", label: "Wall reports", hidden: true },
+      { href: "/admin/wall-reports", label: "Reported doubts", hidden: true },
       { href: "/admin/calibration", label: "Calibration", hidden: true },
     ],
   },

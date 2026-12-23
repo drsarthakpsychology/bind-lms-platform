@@ -309,7 +309,7 @@ describe("results", () => {
   async function finish(right: number) {
     const submit = jest.fn(async (picks: Record<string, number>) => ({ right, total: 3, review: fx.review(picks) }));
     const onDone = jest.fn();
-    await render(<QuizRunner title="Checkpoint 1" questions={fx.testQuestions} submit={submit} onDone={onDone} doneLabel="Back" />);
+    await render(<QuizRunner sitting="s1:0" title="Checkpoint 1" questions={fx.testQuestions} submit={submit} onDone={onDone} doneLabel="Back" />);
     for (const pick of [1, 2, 0]) {
       await fireEvent.press(screen.getByTestId(`option-${pick}`));
       await fireEvent.press(screen.getByTestId("quiz-next"));

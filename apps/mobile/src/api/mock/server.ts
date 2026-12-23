@@ -26,7 +26,7 @@ import type * as C from "../contract";
 import type * as X from "../extra";
 import * as fx from "./fixtures";
 import { learnRoute, noteMarkedRead, resetLearnMock } from "./learn-fixtures";
-import { mapWallRoute, resetMapWallMock } from "./map-wall-fixtures";
+import { mapWallRoute } from "./map-wall-fixtures";
 import { publicHome } from "./public-home";
 import { checkPostLink } from "@/lecture/post-link";
 import { wordProblem } from "@/lecture/words";
@@ -101,7 +101,6 @@ export const mock = {
     courseEndMock?.resetCourseEndMock();
     resetJournalMock();
     resetLearnMock();
-    resetMapWallMock();
     labMock?.resetLabMock();
     testingMock?.resetTestingMock();
   },
@@ -411,7 +410,7 @@ async function route(req: RawRequest): Promise<RawResponse> {
     const items = doubtRows()
       .filter((d) => (query.mine ? d.mine : true))
       .map(({ body: _b, replies, ...d }) => ({ ...d, replies: replies.length }));
-    return ok<C.DoubtList>({ items, nextCursor: null, cohorts: [{ id: "c2", name: "Cohort Two" }], ready: true, wall: kind !== "lecture" });
+    return ok<C.DoubtList>({ items, nextCursor: null, cohorts: [{ id: "c2", name: "Cohort Two" }], ready: true, wall: false });
   }
   if (is("POST", "/doubts")) {
     const title = String(body.title ?? "").trim();
@@ -455,7 +454,7 @@ async function route(req: RawRequest): Promise<RawResponse> {
     return ok<C.DoubtActionResult>({ thread: d });
   }
 
-  /* ------------------------------------------------- map and class wall */
+  /* ------------------------------------------------- map */
   const mw = mapWallRoute(req.method, path, body, query, kind, { empty: isNew || state.scenario === "empty" });
   if (mw) return mw;
 

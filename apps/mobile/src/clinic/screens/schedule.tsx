@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarOff, ChevronLeft, ChevronRight, FileUp, Hospital, QrCode } from "lucide-react-native";
+import { Bus, CalendarCheck, CalendarOff, ChevronLeft, ChevronRight, FileUp, Hospital, QrCode } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -190,6 +190,7 @@ export function ScheduleScreen() {
             { label: "My cases", icon: FileUp, onPress: () => go("/clinic/papers"), testID: "clinic-quick-papers" },
             { label: "My OPD", icon: Hospital, onPress: () => go("/clinic/opd"), testID: "clinic-quick-opd" },
             { label: "I can't come", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "clinic-quick-leave" },
+            { label: "Travel", icon: Bus, onPress: () => go("/clinic/travel"), testID: "clinic-quick-travel" },
           ]}
         />
         <ClinicLoaded q={q} what="your schedule" skeleton={<WeekSkeleton />}>

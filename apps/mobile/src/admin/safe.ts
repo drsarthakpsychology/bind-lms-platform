@@ -51,6 +51,7 @@ export function safeRow(v: unknown): A.AdminStudentRow {
     blocked: bool(r.blocked),
     expiresAt: strOr(r.expiresAt),
     account: str(r.account, bool(r.blocked) ? "locked" : "active"),
+    joinsOn: strOr(r.joinsOn),
     presence: oneOf(r.presence, PRESENCE, "never"),
     lastSeen: strOr(r.lastSeen),
     cohorts,

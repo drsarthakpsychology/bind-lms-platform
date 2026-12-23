@@ -4,6 +4,7 @@ const h = vi.hoisted(() => ({ push: vi.fn(), failInsert: false, throwInsert: fal
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/app-api/push", () => ({ queuePush: h.push }));
+vi.mock("@/lib/people/hidden-ids", () => ({ loadRemovedIds: async () => new Set(["ended"]) }));
 vi.mock("@/lib/test-mode/server", () => ({ sandboxRecipients: async (ids: readonly string[]) => [...new Set(ids)] }));
 vi.mock("@/lib/supabase/server", () => ({
   createAdminClient: () => ({
@@ -32,6 +33,12 @@ describe("notifyClinicResult", () => {
     expect(await notifyClinicResult({ userIds: [], title: "T", text: "x", sentBy: "admin" })).toEqual({ notified: 0, failed: 0 });
     expect(h.inserted).toHaveLength(0);
     expect(h.push).not.toHaveBeenCalled();
+  });
+
+  it("someone who has ended is told nothing", async () => {
+    expect(await notifyClinicResult({ userIds: ["ended"], title: "T", text: "x", sentBy: "admin" })).toEqual({ notified: 0, failed: 0 });
+    expect(await notifyClinicResult({ userIds: ["ended", "u1"], title: "T", text: "x", sentBy: "admin" })).toEqual({ notified: 1, failed: 0 });
+    expect((h.inserted.flat() as { user_id: string }[]).map((r) => r.user_id)).toEqual(["u1"]);
   });
 
   it("a successful write reports every recipient and no failures", async () => {

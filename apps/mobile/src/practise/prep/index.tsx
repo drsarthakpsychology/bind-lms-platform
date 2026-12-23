@@ -37,6 +37,7 @@ export function PrepHome() {
     ? [
         { label: "Mock tests", icon: Timer, onPress: () => go("/prep/mock"), testID: "prep-more-mock" },
         { label: "Long answers", icon: BookOpen, onPress: () => pushOnce("/prep/long"), testID: "prep-long" },
+        { label: "Short answers", icon: BookOpen, onPress: () => pushOnce("/prep/short"), testID: "prep-short" },
         { label: "Interview", icon: MessagesSquare, onPress: () => pushOnce("/interview"), testID: "prep-interview" },
       ]
     : [];
@@ -141,7 +142,8 @@ export function PrepSubject() {
           </RowList>
           {d.long ? (
             <RowList>
-              <Row testID="prep-subject-long" title="Long answers" meta="Exam questions with a model answer" onPress={() => pushOnce(`/prep/long?subject=${enc(subject)}`)} />
+              <Row testID="prep-subject-long" title="Long answers" meta="Plan, write, check, improve" onPress={() => pushOnce(`/prep/long?subject=${enc(subject)}`)} />
+              <Row testID="prep-subject-short" title="Short answers" meta="About three minutes each" onPress={() => pushOnce(`/prep/short?subject=${enc(subject)}`)} />
             </RowList>
           ) : null}
         </Stagger>

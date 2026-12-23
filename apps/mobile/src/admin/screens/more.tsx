@@ -58,7 +58,7 @@ export function AdminMoreScreen() {
         <Panel rows>
           <Row title="Messages" meta="Your inbox, and what you sent" icon={<IconDot icon={Mail} />} onPress={() => pushOnce("/admin/messages")} testID="more-messages" />
           <Row title="Doubts and concerns" meta="Questions and private worries students sent" icon={<IconDot icon={MessageCircleQuestion} />} trailing={n(waiting.data?.items.filter(isWaiting).length)} onPress={() => pushOnce("/admin/doubts")} testID="more-doubts" />
-          <Row title="Wall reports" meta="Posts and doubts students reported" icon={<IconDot icon={Flag} />} trailing={n(wall.data?.length)} onPress={() => pushOnce("/admin/wall-reports")} testID="more-wall" />
+          <Row title="Reported doubts" meta="Doubts and answers students reported" icon={<IconDot icon={Flag} />} trailing={n(wall.data?.length)} onPress={() => pushOnce("/admin/wall-reports")} testID="more-wall" />
           <Row title="Failed emails" meta="Emails that did not arrive, and why" icon={<IconDot icon={MailWarning} />} trailing={n(failed.data?.items.length)} onPress={() => pushOnce("/admin/failed-emails")} testID="more-failed" />
         </Panel>
       </Group>
@@ -75,7 +75,7 @@ export function AdminMoreScreen() {
           <Row title="Certificates" meta="Give certificates and badges, and see the ones given" icon={<IconDot icon={Award} />} onPress={() => pushOnce("/admin/certificates")} testID="more-certificates" />
           <Row title="Letters, certificates, data" meta="What students asked for" icon={<IconDot icon={FileCheck} />} onPress={() => pushOnce("/admin/course-requests")} testID="more-course-requests" />
           {/* View-only admins cannot add or remove anyone: not offered. */}
-          {canWrite ? <Row title="Remove people" meta="Take someone off VIBHA, or bring them back" icon={<IconDot icon={UserX} />} onPress={() => pushOnce("/admin/remove")} testID="more-remove" /> : null}
+          {canWrite ? <Row title="End a student or batch" meta="Keep the records or delete everything, and reopen" icon={<IconDot icon={UserX} />} onPress={() => pushOnce("/admin/remove")} testID="more-remove" /> : null}
         </Panel>
       </Group>
       <Group title="Settings">

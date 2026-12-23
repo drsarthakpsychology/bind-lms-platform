@@ -4,6 +4,7 @@ import "server-only";
  * quietly: if the games2 tables (supabase/migrations_pending/2026_11_games2.sql)
  * are missing, reads come back empty and writes are dropped.
  */
+import { loadBoardHiddenIds } from "@/lib/people/hidden-ids";
 import { isGone } from "@/lib/people/visible";
 import { getSession } from "@/lib/auth/session";
 import { gamesAllowed } from "@/lib/auth/scope";
@@ -154,9 +155,10 @@ export async function cohortNames(me: string | null): Promise<Map<string, string
     const role = (viewer.data as { role?: string } | null)?.role;
     const everyone = role === "admin" || role === "view_admin";
     const mine = (me && cohorts.get(me)) || [];
+    const off = await loadBoardHiddenIds().catch(() => new Set<string>());
     for (const p of data ?? []) {
-      if (isGone(p)) continue;
       const id = p.id as string;
+      if (isGone(p) || off.has(id)) continue;
       if (!everyone && id !== me && !sameGroup(mine, cohorts.get(id) ?? [])) continue;
       out.set(id, displayName(p.name as string | null, String(p.email ?? "")));
     }

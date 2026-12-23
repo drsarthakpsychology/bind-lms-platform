@@ -3,14 +3,11 @@ import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import * as L from "@/api/adapt-learn";
-import type { WallFeed } from "@/api/contract";
 import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
 import { pathFromLink } from "@/nav/targets";
 import { MapScreen } from "@/screens/map/map";
 import { MapPracticeScreen, seededOrder } from "@/screens/map/practice";
-import { flipReaction, WallScreen } from "@/screens/wall/wall";
-import { DoubtsScreen } from "@/screens/doubts/list";
 import { render } from "./utils";
 
 /** Press a button once it is enabled (state updates land a tick later in this test setup). */
@@ -31,7 +28,7 @@ beforeEach(() => {
 });
 
 describe("map and wall answers are read safely", () => {
-  it.each([L.studyMapView, L.mapPracticeView, L.wallFeedView].map((f) => [f.name, f] as const))("%s never throws", (_n, f) => {
+  it.each([L.studyMapView, L.mapPracticeView].map((f) => [f.name, f] as const))("%s never throws", (_n, f) => {
     for (const j of [null, undefined, 3, "x", [], {}, { topics: [null, { id: "t" }], questions: [{ id: "q", kind: "mcq", text: "T", options: ["a"], answer: 4 }], posts: [{ id: "p", reactions: { heart: "x" }, mine: ["nope"] }] }]) expect(() => f(j as never)).not.toThrow();
   });
 
@@ -49,7 +46,7 @@ describe("map and wall answers are read safely", () => {
   it("opens website links to the map and the wall in the app", () => {
     expect(pathFromLink("https://vibhapsychology.com/study/map")).toBe("/map");
     expect(pathFromLink("https://vibhapsychology.com/study/map/practice?topic=m01")).toBe("/map/practice?topic=m01");
-    expect(pathFromLink("https://vibhapsychology.com/wall")).toBe("/wall");
+    expect(pathFromLink("https://vibhapsychology.com/wall")).toBe("/doubts");
   });
 });
 
@@ -98,44 +95,5 @@ describe("Map practice", () => {
     await render(<MapPracticeScreen />);
     expect(await screen.findByTestId("load-error")).toBeTruthy();
     expect(screen.queryByText(/Check your internet/)).toBeNull();
-  });
-});
-
-describe("Class wall", () => {
-  it("flips a reaction and its count, and back", () => {
-    const feed: WallFeed = { posts: [{ id: "p", content: "x", isAnonymous: false, isFaculty: false, isPinned: false, createdAt: "", reactions: { heart: 1 }, mine: [], replies: [{ id: "r", content: "y", isAnonymous: false, isFaculty: false, createdAt: "", reactions: {}, mine: ["worry"] }] }] };
-    const on = flipReaction(feed, { postId: "p" }, "heart");
-    expect(on.posts[0]).toMatchObject({ reactions: { heart: 2 }, mine: ["heart"] });
-    expect(flipReaction(on, { postId: "p" }, "heart").posts[0]).toMatchObject({ reactions: { heart: 1 }, mine: [] });
-    expect(flipReaction(feed, { replyId: "r" }, "worry").posts[0]!.replies[0]).toMatchObject({ reactions: { worry: 0 }, mine: [] });
-  });
-
-  it("shows posts without names, reacts, replies and posts", async () => {
-    await render(<WallScreen />);
-    expect(await screen.findByTestId("post-p1")).toBeTruthy();
-    expect(screen.getByText("Case of the week")).toBeTruthy();
-    expect(screen.getAllByText("Anonymous").length).toBeGreaterThan(0);
-    fireEvent.press(screen.getAllByTestId("react-heart")[1]!);
-    await waitFor(() => expect(mock.log().some((l) => l.path === "/wall/reactions")).toBe(true));
-    fireEvent.press(screen.getByTestId("post-replies-p2"));
-    fireEvent.changeText(await screen.findByTestId("reply-field-p2"), "Count me in");
-    await pressWhenReady("reply-send-p2");
-    expect(await screen.findByText("Count me in")).toBeTruthy();
-    fireEvent.press(screen.getByTestId("wall-write"));
-    fireEvent.changeText(await screen.findByTestId("wall-text"), "Hello batch");
-    await pressWhenReady("wall-send");
-    expect(await screen.findByText("Hello batch")).toBeTruthy();
-  });
-
-  it("has a quiet empty state", async () => {
-    mock.setScenario("empty");
-    await render(<WallScreen />);
-    expect(await screen.findByTestId("wall-empty")).toBeTruthy();
-  });
-
-  it("is linked from Doubts when it is open for you", async () => {
-    await render(<DoubtsScreen />);
-    fireEvent.press(await screen.findByTestId("doubts-wall"));
-    expect(router.push).toHaveBeenCalledWith("/wall");
   });
 });

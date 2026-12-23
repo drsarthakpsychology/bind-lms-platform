@@ -14,12 +14,13 @@ import type { CohortDetail, CohortStatus } from "../extra";
 import { byName } from "../find";
 import { ListFinder, useListFind } from "../finder";
 import { accountLabel, accountTone, ago, day, pct, plural, type Tone } from "../format";
-import { Block, FilterChips, Figures, Loaded, Meter, Quiet, ScrollTabs, SelectRow, Status } from "../kit";
+import { Block, FilterChips, Figures, Loaded, Meter, Quiet, ScrollTabs, SelectRow, SmallButton, Status } from "../kit";
 import { liveCalls, useBatchesISee } from "../live";
 import { openCompose, openStudent } from "../nav";
 import { useAdminRole } from "../role";
-import { CohortDone, CohortLectures } from "./lecture-share";
+import { CohortLectures } from "./lecture-share";
 import { PersonPhoto } from "@/person/photos";
+import { RemoveSheet, type RemoveTarget } from "./remove";
 
 export const COHORT_STATUS: Record<CohortStatus, { label: string; tone: Tone }> = {
   upcoming: { label: "Upcoming", tone: "info" },
@@ -126,22 +127,52 @@ export function AdminCohortsScreen() {
   );
 }
 
-/** One setting for the whole admin side: ticked batches and their students show, the rest stay out of every list. */
+/** Ending a batch (two choices) or reopening it, on the batch's own screen. */
+function EndBatch({ id, name, ended }: { id: string; name: string; ended: boolean }) {
+  const [open, setOpen] = React.useState<"menu" | "restore" | "delete" | null>(null);
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }} testID="cohort-done">
+      <SmallButton label={ended ? "Reopen" : "End batch"} onPress={() => setOpen(ended ? "restore" : "menu")} testID={ended ? "cohort-reopen" : "cohort-complete"} />
+      {ended ? <SmallButton label="Delete for good" danger onPress={() => setOpen("delete")} testID="cohort-delete" /> : null}
+      <RemoveSheet target={{ kind: "batch", id, name, confirmWord: name, state: ended ? "removed" : "active" }} open={open !== null} start={open ?? undefined} onClose={() => setOpen(null)} />
+    </View>
+  );
+}
+
+/** Running batches with a tick (unticked ones stay out of every list), and the ended ones, out of everything until they are reopened here. */
 function BatchesISee() {
   const q = useBatchesISee();
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
-  if (!q.data?.length) return null;
+  const [pick, setPick] = React.useState<RemoveTarget | null>(null);
+  const running = (q.data ?? []).filter((b) => !b.ended);
+  const ended = (q.data ?? []).filter((b) => b.ended);
   return (
-    <Block title="Batches I see" testID="batches-i-see">
-      <T v="small" tone="muted">Only ticked batches and their students show in admin. Students keep their own access.</T>
-      {q.data.map((b) => (
-        <SelectRow key={b.id} label={b.name} on={b.seen} onToggle={() => (canWrite && !busy ? void run("batches", () => liveCalls.setBatchSeen(b.id, !b.seen)) : undefined)} testID={`batch-see-${b.id}`}>
-          <T v="bodyStrong">{b.name}</T>
-          {b.ended ? <T v="small" tone="muted">Ended</T> : null}
-        </SelectRow>
-      ))}
-    </Block>
+    <>
+      {running.length > 1 || running.some((b) => !b.seen) ? (
+        <Block title="Batches I see" testID="batches-i-see">
+          <T v="small" tone="muted">Only ticked batches and their students show in admin. Students keep their own access.</T>
+          {running.map((b) => (
+            <SelectRow key={b.id} label={b.name} on={b.seen} onToggle={() => (canWrite && !busy ? void run("batches", () => liveCalls.setBatchSeen(b.id, !b.seen)) : undefined)} testID={`batch-see-${b.id}`}>
+              <T v="bodyStrong">{b.name}</T>
+            </SelectRow>
+          ))}
+        </Block>
+      ) : null}
+      {ended.length ? (
+        <Block title="Ended batches" testID="batches-ended">
+          <T v="small" tone="muted">Out of every list, count and search. Their records and certificates are kept.</T>
+          {ended.map((b) => (
+            <View key={b.id} style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+              <T v="bodyStrong" style={{ flex: 1, minWidth: 0 }}>{b.name}</T>
+              <SmallButton label="Open" onPress={() => pushOnce(`/admin/cohort/${b.id}`)} testID={`batch-open-${b.id}`} />
+              {canWrite ? <SmallButton label="Reopen" onPress={() => setPick({ kind: "batch", id: b.id, name: b.name, confirmWord: b.name, state: "removed" })} testID={`batch-reopen-${b.id}`} /> : null}
+            </View>
+          ))}
+        </Block>
+      ) : null}
+      <RemoveSheet target={pick} open={pick !== null} onClose={() => setPick(null)} />
+    </>
   );
 }
 
@@ -219,7 +250,7 @@ export function AdminCohortScreen() {
                 { value: String(d.behind), label: "behind" },
               ]}
             />
-            {canWrite ? <CohortDone id={String(id)} name={d.name} completed={Boolean(d.completedAt) || d.status === "ended"} /> : null}
+            {canWrite ? <EndBatch id={String(id)} name={d.name} ended={Boolean(d.completedAt) || d.status === "ended"} /> : null}
             {d.status === "ended" || d.completedAt ? <Quiet>This batch has ended. Automatic messages are off; what you send yourself still goes.</Quiet> : null}
             {d.sessions.length ? (
               <Quiet>

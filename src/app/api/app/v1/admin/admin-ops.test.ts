@@ -95,6 +95,16 @@ describe("PATCH /admin/cohorts/:id/settings", () => {
     expect(r.status).toBe(200);
     expect(cohort()).toMatchObject({ name: "Cohort 2", status: "ended", ends_on: "2027-04-30", starts_on: "2026-11-02" });
   });
+  it("ending keeps its day and what the batch was; opening it clears the day", async () => {
+    Object.assign(cohort(), { status: "upcoming", completed_at: null });
+    const set = (status: string) => editCohort(appReq(`/admin/cohorts/${COHORT}/settings`, { ...asAdmin, method: "PATCH", body: { status } }), id(COHORT));
+    await set("ended");
+    expect(cohort().status).toBe("ended");
+    expect(cohort().completed_at).toBeTruthy();
+    expect(G.db.tables.clinic_opd_events!.at(-1)).toMatchObject({ action: "completed", before: { status: "upcoming" } });
+    await set("active");
+    expect(cohort()).toMatchObject({ status: "active", completed_at: null });
+  });
   it("refuses an end before the start, an empty body, the test cohort and a view admin", async () => {
     const bad = await read(await editCohort(appReq(`/admin/cohorts/${COHORT}/settings`, { ...asAdmin, method: "PATCH", body: { endsOn: "2026-01-01" } }), id(COHORT)));
     expect(bad.status).toBe(400);
@@ -124,6 +134,8 @@ describe("lessons", () => {
     const r = await read(await editLesson(appReq(`/admin/lessons/${LESSON2}`, { ...asAdmin, method: "PATCH", body: { status: "unlocked" } }), id(LESSON2)));
     expect(r.data).toEqual({ id: LESSON2, status: "unlocked" });
     expect(lesson(LESSON2).status).toBe("unlocked");
+    // Only the lesson's own columns are written.
+    expect(G.db.log.filter((l) => l.table === "lessons" && l.op === "update").at(-1)!.payload).toEqual({ status: "unlocked" });
     await editLesson(appReq(`/admin/lessons/${LESSON}`, { ...asAdmin, method: "PATCH", body: { title: " Intro " } }), id(LESSON));
     expect(lesson().title).toBe("Intro");
     expect(G.db.tables.assignments[0]!.title).toBe("Intro");

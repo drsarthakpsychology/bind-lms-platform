@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 
 import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
 import { CLEANUP_WARNING, declineDeletionRequest, deleteAccount, loadRemovalData, loadRemovedIdsFrom, removeAccess, restoreAccess, type RemovalDb } from "./removal";
-import { DELETED_NAME, REFUSE } from "./removal-rules";
+import { DELETED_NAME, REFUSE, removalNote, STILL_LOCKED } from "./removal-rules";
 
 const ME = { id: "me", role: "admin", email: "owner@x.org" };
 const NOW = new Date("2026-11-22T06:00:00Z");
@@ -92,6 +92,18 @@ describe("restoreAccess", () => {
     expect(row("s1")).toMatchObject({ status: "active", block_reason: null, removed_at: null });
     expect(authCalls).toEqual([{ id: "s1", attrs: { ban_duration: "none" } }]);
     expect(audits()).toEqual(["person.access_removed", "person.access_restored"]);
+  });
+  it("someone who was locked before stays locked, with the same reason, and the admin is told", async () => {
+    Object.assign(row("s1"), { status: "blocked", block_reason: "fee [not] paid" });
+    await removeAccess(client, ME, "s1", "left", NOW);
+    expect(removalNote(row("s1").block_reason as string)).toBe("left");
+    expect(await restoreAccess(client, ME, "s1")).toEqual({ error: null, warning: STILL_LOCKED });
+    expect(row("s1")).toMatchObject({ status: "blocked", block_reason: "fee [not] paid", removed_at: null });
+    // A lock with no reason, and no note.
+    row("s1").block_reason = null;
+    await removeAccess(client, ME, "s1", null, NOW);
+    await restoreAccess(client, ME, "s1");
+    expect(row("s1")).toMatchObject({ status: "blocked", block_reason: null });
   });
   it("puts the block back when the sign-in cannot be turned on", async () => {
     await removeAccess(client, ME, "s1", "x", NOW);

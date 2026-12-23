@@ -9,8 +9,10 @@ import { ACCOUNT_LABEL, ACCOUNT_TONE } from "@/lib/people/account-status";
 import { byProgress, cohortFigures } from "@/lib/cohorts/figures";
 import { agoLabel } from "@/lib/analytics/timeline";
 import { AddPeopleButton } from "@/components/admin/add-people-panel";
-import { AddPeopleForm, BatchEndedButton, CohortSettings, LessonSharing, MemberActions } from "@/components/admin/cohorts-ui";
+import { AddPeopleForm, CohortSettings, LessonSharing, MemberActions } from "@/components/admin/cohorts-ui";
+import { EndButton } from "@/components/admin/end-sheet";
 import { ENDED_SEND_NOTE } from "@/lib/cohorts/ended";
+import { joinDay, startsLater } from "@/lib/cohorts/joining";
 import { CohortCalendarForm } from "../../tools/cohort-calendar-form";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -24,6 +26,8 @@ import { CohortDetailV2, CohortMembersV2, CohortMessagesV2, CohortOverviewV2, Co
 import { formatDateIST } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
+/** Deleting a batch works in runs of up to 40 seconds each. */
+export const maxDuration = 120;
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -56,6 +60,9 @@ async function loadClinicSetup(cohortId: string): Promise<CohortSetupInput["clin
     timetableSlots: timetable?.ok ? timetable.data.slots.length : null,
   };
 }
+
+/** "Joins on 5 Jan 2027" for someone added ahead, else null. */
+const joinsLine = (addedAt: string) => (startsLater(addedAt, Date.now()) ? `Joins on ${formatDateIST(joinDay(addedAt)!)}` : null);
 
 const hm = (min: number) => (min >= 60 ? `${Math.floor(min / 60)}h ${min % 60}m` : `${min}m`);
 /**
@@ -112,7 +119,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
             <>
               <Link href={notifyHref} className={btn.quiet}>Message cohort</Link>
               <AddPeopleButton cohortId={id} size="default" />
-              <BatchEndedButton cohortId={id} name={cohort.name} ended={cohort.status === "ended"} />
+              <EndButton target={{ kind: "batch", id, name: cohort.name, confirmWord: cohort.name, ended: cohort.status === "ended" }} />
             </>
           ) : undefined
         }
@@ -144,10 +151,11 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
               name: r?.name || m.name || m.email,
               email: m.email,
               roll: r?.roll ?? null,
-              account: r ? { label: ACCOUNT_LABEL[r.account], tone: toneOf(ACCOUNT_TONE[r.account]) } : null,
+              // Someone added ahead shows their first day in place of the account state.
+              account: joinsLine(m.addedAt) ? { label: joinsLine(m.addedAt)!, tone: "info" as const } : r ? { label: ACCOUNT_LABEL[r.account], tone: toneOf(ACCOUNT_TONE[r.account]) } : null,
               scope: m.scope === "full" ? "Full platform" : "Lectures only",
               detailsPending: !m.detailsDone,
-              actions: canWrite ? <MemberActions cohortId={id} userId={m.userId} email={m.email} setUp={m.setUp} /> : undefined,
+              actions: canWrite ? <MemberActions cohortId={id} userId={m.userId} email={m.email} setUp={m.setUp} firstDay={m.firstDay} /> : undefined,
             }))}
           />
         ) : null}
@@ -200,7 +208,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
           <div className="flex flex-wrap gap-2">
             <AddPeopleButton cohortId={id} size="default" />
             <Link href={`/admin/emails?folder=notify&to=${encodeURIComponent(emails)}`} className={cn(pill, "bg-card")}><Bell className="size-4" aria-hidden /> Message cohort</Link>
-            <BatchEndedButton cohortId={id} name={cohort.name} ended={cohort.status === "ended"} />
+            <EndButton target={{ kind: "batch", id, name: cohort.name, confirmWord: cohort.name, ended: cohort.status === "ended" }} />
           </div>
         ) : null}
       </header>
@@ -268,12 +276,13 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
                     <Link href={`/admin/students/${m.userId}`} className="block truncate text-sm font-bold hover:underline">{r?.name || m.name || m.email}</Link>
                     <span className="block truncate text-caption text-muted-foreground">{r?.roll ? <span className="font-mono font-semibold text-foreground">{r.roll} · </span> : null}{m.email}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
+                      {joinsLine(m.addedAt) ? <Badge variant="pending">{joinsLine(m.addedAt)}</Badge> : null}
                       {r ? <Badge variant={ACCOUNT_TONE[r.account]}>{ACCOUNT_LABEL[r.account]}</Badge> : null}
                       <span className="rounded-full border-2 border-foreground/20 px-2 text-[0.7rem] font-semibold">{m.scope === "full" ? "Full platform" : "Lectures only"}</span>
                       {!m.detailsDone ? <span className="rounded-full border-2 border-foreground/20 px-2 text-[0.7rem] font-semibold text-muted-foreground">Details pending</span> : null}
                     </span>
                   </span>
-                  {canWrite ? <MemberActions cohortId={id} userId={m.userId} email={m.email} setUp={m.setUp} /> : null}
+                  {canWrite ? <MemberActions cohortId={id} userId={m.userId} email={m.email} setUp={m.setUp} firstDay={m.firstDay} /> : null}
                 </li>
               ))}
             </ul>

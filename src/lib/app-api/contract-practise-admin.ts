@@ -446,6 +446,8 @@ export type AdminStudentRow = {
   account: string;
   presence: "now" | "today" | "week" | "quiet" | "never";
   lastSeen: string | null;
+  /** The first day, when it is still ahead (YYYY-MM-DD). */
+  joinsOn?: string | null;
   cohorts: { id: string; name: string }[];
   minutes7: number;
   activeDays30: number;
@@ -1107,7 +1109,7 @@ export type AdminCertTypes = {
 export type CertTypeBody = { type: "badge" | "certificate"; title: string; description?: string; tone?: string; icon?: string | null; moduleId?: string | null; courseId?: string | null; rule: TypeRule };
 /** POST /admin/certificates/types/:id/enabled { enabled } */
 export type CertTypeEnabledBody = { enabled: boolean };
-/** GET /admin/certificates/types/:id/eligible (super admin) : students who meet a course certificate's rule and have none yet. */
+/** GET /admin/certificates/types/:id/eligible (super admin) : students without this certificate, those who have done everything first, each with what they have done. */
 export type CertEligible = { items: { id: string; name: string; reason: string }[] };
 /** POST /admin/certificates/types/:id/drafts { userIds } (super admin) : drafts to issue from Issued. */
 export type CertDraftsBody = { userIds: string[] };
@@ -1159,7 +1161,7 @@ export type AdminPersonEvent = { at: string; kind: string; title: string; body: 
 export type AdminPersonDetail = AdminPerson & { v: 1; facts: { label: string; value: string }[]; timeline: AdminPersonEvent[]; paymentReady: boolean; canWrite: boolean };
 
 /** POST /admin/certificates/attendance { userIds }: attendance in percent (null: none yet) and what each student's batch needs (`min`, set by the admin, 80 by default). It only warns. */
-export type CertAttendance = { min: Record<string, number>; percent: Record<string, number | null> };
+export type CertAttendance = { min: Record<string, number>; percent: Record<string, number | null>; /** Cases saved, any category, against the number asked (null: none asked). */ cases?: Record<string, { done: number; needed: number } | null> };
 
 /** GET /admin/need-help: students of running batches who need help, and why. Admins only. */
 export type NeedHelpReason = "attendance" | "quiet" | "cases" | "assignments";

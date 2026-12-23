@@ -58,9 +58,17 @@ export function readRequest(v: unknown): W.CourseRequest {
     updatedAt: str(r.updatedAt),
   };
 }
+function readStanding(v: unknown): W.CertStanding | null {
+  if (!v || typeof v !== "object") return null;
+  const r = obj(v);
+  const n = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : 0);
+  const cases = r.cases ? obj(r.cases) : null;
+  const attendance = r.attendance ? obj(r.attendance) : null;
+  return { cases: cases ? { done: n(cases.done), needed: n(cases.needed) } : null, attendance: attendance ? { percent: n(attendance.percent), needed: n(attendance.needed) } : null, ready: bool(r.ready) };
+}
 export function readMine(v: unknown): W.MyCourseRequests {
   const r = obj(v);
-  return { v: 1, ready: bool(r.ready), certificate: bool(r.certificate), items: arr(r.items).map(readRequest).filter((x) => x.id) };
+  return { v: 1, ready: bool(r.ready), certificate: bool(r.certificate), given: bool(r.given), standing: readStanding(r.standing), items: arr(r.items).map(readRequest).filter((x) => x.id) };
 }
 export function readAdmin(v: unknown): W.AdminCourseRequests {
   const r = obj(v);
@@ -69,7 +77,7 @@ export function readAdmin(v: unknown): W.AdminCourseRequests {
       .map((i): W.AdminCourseRequest => {
         const o = obj(i);
         const a = o.address && typeof o.address === "object" ? obj(o.address) : null;
-        return { ...readRequest(i), userId: str(o.userId), name: strOr(o.name), roll: strOr(o.roll), address: a ? { address: str(a.address), phone: str(a.phone) } : null, credentialId: strOr(o.credentialId), letterSaved: bool(o.letterSaved) };
+        return { ...readRequest(i), userId: str(o.userId), name: strOr(o.name), roll: strOr(o.roll), address: a ? { address: str(a.address), phone: str(a.phone) } : null, credentialId: strOr(o.credentialId), letterSaved: bool(o.letterSaved), standing: readStanding(o.standing) };
       })
       .filter((i) => i.id);
   return { v: 1, ready: bool(r.ready), canWrite: bool(r.canWrite), waiting: list(r.waiting), working: list(r.working), done: list(r.done) };

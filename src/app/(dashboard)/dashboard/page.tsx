@@ -1,3 +1,4 @@
+import { nowMs } from "@/lib/crm/stages";
 import * as React from "react";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -13,7 +14,7 @@ import { HomeV2, HomeV2Skeleton } from "./home-v2";
 import { HomeBlocks, HomeBlocksSkeleton, UpdateTile } from "./home-blocks";
 import { AssignmentsBlock } from "@/components/assignments/assignments-block";
 import { teamPageAction } from "@/lib/clinic/team-update-actions";
-import { loadClinicTiles } from "../_clinic/tiles-data";
+import { loadClinicTiles, type ClinicTiles } from "../_clinic/tiles-data";
 import { blocksFor } from "@/lib/ui/look";
 import { uiV2For } from "@/lib/ui/v2";
 import { HomeBody } from "./home-view";
@@ -156,7 +157,7 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
     loadHomeModel(profile, { preview }),
     endedP,
     // Lectures only and ended batches have no clinic to come to: nothing is read for them.
-    endedP.then((over) => (lecturesOnly || over ? { clinic: null, changed: null, round: null } : loadClinicTiles(Date.now()))),
+    endedP.then(async (over): Promise<Pick<ClinicTiles, "clinic" | "changed" | "round">> => (lecturesOnly || over ? { clinic: null, changed: null, round: null } : loadClinicTiles(nowMs()))),
     // My lead's newest message (My team). Nothing shows when there is none, or it did not load.
     endedP.then((over) => (lecturesOnly || over ? null : teamPageAction().catch(() => null))),
   ]);

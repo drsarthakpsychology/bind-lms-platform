@@ -97,6 +97,18 @@ describe("addPeopleToCohort", () => {
     ]);
   });
 
+  it("adding with a later first day keeps that day; nonsense adds nobody", async () => {
+    h.db.tables.cohort_members.length = 0;
+    expect((await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full", joinsOn: "2099-02-30" })).error).toBe("Pick a real first day.");
+    expect(h.db.tables.cohort_members).toEqual([]);
+    await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full", joinsOn: "2099-01-05" });
+    expect(h.db.tables.cohort_members[0]).toMatchObject({ added_at: "2099-01-04T18:30:00.000Z", first_day: "2099-01-05" });
+    // No day picked: no mark.
+    h.db.tables.cohort_members.length = 0;
+    await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full" });
+    expect(h.db.tables.cohort_members[0]).not.toHaveProperty("first_day");
+  });
+
   it("has no reason when everything saved", async () => {
     const r = await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full" });
     expect(r.rows).toEqual([{ email: "u1@x.co", outcome: "added", mailed: false, reason: undefined }]);
@@ -116,7 +128,13 @@ describe("remove from a cohort, then Undo", () => {
     expect(await restoreToCohort("old", "u1", r.was!)).toEqual({ error: null });
     expect(row()).toMatchObject({ added_at: "2026-11-01T10:00:00.000Z", added_by: A });
   });
-  it("a join date that is not a real past date becomes now", async () => {
+  it("Undo keeps a picked first day", async () => {
+    h.db.tables.cohort_members[0] = { cohort_id: "old", user_id: "u1", added_at: "2026-12-04T18:30:00.000Z", first_day: "2026-12-05", added_by: A };
+    const r = await removeFromCohort("old", "u1");
+    await restoreToCohort("old", "u1", r.was!);
+    expect(row()).toMatchObject({ first_day: "2026-12-05" });
+  });
+  it("a join date that is not a real one becomes now", async () => {
     h.db.tables.cohort_members.length = 0;
     const before = Date.now();
     await restoreToCohort("old", "u1", { addedAt: "2999-01-01T00:00:00Z", addedBy: "not-an-id" });
@@ -186,5 +204,12 @@ describe("lectures from Cohort 1 given to a Cohort 2 student, then taken back", 
     expect(await setCohortLessons("c2", ["a", "b"], false)).toEqual({ error: null, sharedCount: 1 });
     expect(h.db.tables.lesson_cohorts.filter((l) => l.cohort_id === "c2").map((l) => l.lesson_id)).toEqual(["own"]);
     expect(getStreamVerdict("s1", "a")).toBeNull();
+  });
+
+  it("a first day still to come is kept through remove and Undo", async () => {
+    const day = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    h.db.tables.cohort_members.length = 0;
+    await restoreToCohort("old", "u1", { addedAt: day, addedBy: null });
+    expect(h.db.tables.cohort_members[0]!.added_at).toBe(day);
   });
 });

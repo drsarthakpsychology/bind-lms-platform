@@ -39,7 +39,7 @@ describe("scoreTopics", () => {
     expect(dep.n).toBe(6);
     expect(dep.studyHref).toBe("/study/depression");
     expect(dep.practiceHref).toBe("/prep/psychopathology/mood");
-    expect(out.find((o) => o.id === "brain")!.practiceHref).toBe("/prep/smart");
+    expect(out.find((o) => o.id === "brain")!.practiceHref).toBe("/revise");
     const stats = out.find((o) => o.id === "prep-statistics")!;
     expect(stats.title).toBe("Statistics");
     expect(stats.practiceHref).toBe("/prep/practice/statistics");

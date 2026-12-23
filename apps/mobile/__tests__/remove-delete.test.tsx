@@ -31,8 +31,8 @@ describe("as the Super Admin", () => {
     await render(<RemoveBlock id="s1" name="Aanya Sharma" />);
     fireEvent.press(await screen.findByTestId("remove-open"));
     fireEvent.press(await screen.findByTestId("remove-pick-delete"));
-    expect(await screen.findByText("They have a certificate")).toBeTruthy();
-    fireEvent.press(screen.getByTestId("keep-certificate"));
+    // Two clear choices: keep everything, or delete everything. Delete says the certificates go too.
+    expect(await screen.findByText("Removes their certificates. The check page then finds nothing.")).toBeTruthy();
     fireEvent.press(screen.getByTestId("remove-confirm"));
     expect(removeMock.state().people.some((p) => p.id === "s1")).toBe(true);
     fireEvent.changeText(screen.getByTestId("remove-typed"), "aanya sharma");

@@ -218,9 +218,20 @@ describe("the printed certificate", () => {
     expect((await act(id, "posted")).data).toMatchObject({ status: "ready", step: "posted" });
     expect((await call(adminList, T.admin)).data.done).toHaveLength(1);
   });
-  it("needs a certificate that was given", async () => {
-    expect((await call(list, T.peer)).data.certificate).toBe(false);
-    expect((await askFor(POST, T.peer)).status).toBe(409);
+  it("can be asked for at any time, with what is done so far; only the admin gives it, at any level", async () => {
+    // 10 asked (8 and 2 extra), 3 done; came to 1 of 2 sessions; no standard saved, so 80.
+    const standing = { cases: { done: 3, needed: 10 }, attendance: { percent: 50, needed: 80 }, ready: false };
+    expect((await call(list, T.student)).data).toMatchObject({ certificate: true, given: true, standing });
+    expect((await call(list, T.peer)).data).toMatchObject({ certificate: true, given: false });
+    const id = (await askFor(POST, T.peer)).data.id as string;
+    expect((await call(adminList, T.admin)).data.waiting[0]).toMatchObject({ credentialId: null, standing: { cases: { done: 7 } } });
+    // Under the standard, and still the admin may say yes. Saying yes gives nothing by itself.
+    expect((await act(id, "approve")).data).toMatchObject({ status: "preparing" });
+    expect(G.db.tables.credentials).toHaveLength(1);
+    expect((await act(id, "printed")).error?.message).toBe("Give the certificate first, then mark it printed.");
+    G.db.tables.credentials!.push({ id: "c9", credential_id: "VIBHA-9", user_id: PEER, recipient_email: null, type: "certificate", status: "issued", revoked_at: null, created_at: "2026-12-21T00:00:00Z" });
+    expect((await act(id, "printed")).data).toMatchObject({ status: "ready", step: "printed" });
+    expect((await call(adminList, T.admin)).data.working[0]).toMatchObject({ credentialId: "VIBHA-9" });
   });
   it("cancelling removes the address; a started one cannot be cancelled", async () => {
     const id = (await askFor(POST)).data.id as string;
@@ -240,7 +251,7 @@ describe("notices and safety", () => {
     await act(id, "collected");
     await act(id, "take_back");
     const mine = mail.sent.filter((m) => m.userIds.includes(STUDENT_ID));
-    expect(mail.sent.filter((m) => !mine.includes(m)).map((m) => [m.userIds, m.title, Boolean(m.alsoEmail)])).toEqual([[[ADMIN_ID], "Asha Rao asked: Printed certificate", false]]);
+    expect(mail.sent.filter((m) => !mine.includes(m)).map((m) => [m.userIds, m.title, Boolean(m.alsoEmail)])).toEqual([[[ADMIN_ID], "Asha Rao asked: Certificate", false]]);
     expect(mine.map((m) => [m.title.split(": ")[1], Boolean(m.alsoEmail)])).toEqual([["being prepared", false], ["ready", true], ["collected", false]]);
     expect(mine.every((m) => m.userIds.length === 1)).toBe(true);
   });

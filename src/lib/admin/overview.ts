@@ -108,7 +108,9 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
     return Number.isFinite(t) && (now - t) / DAY < 7;
   };
   const activeThisWeek = [...studentIds].filter(activeWeek).length;
+  const { startsOn } = await adminSight();
   const quietCount = [...studentIds].filter((id) => {
+    if (startsOn.has(id)) return false; // added ahead, not started yet
     const last = lastOf(id);
     if (!last) return false;
     const t = new Date(String(last)).getTime();
@@ -117,7 +119,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
 
   // Students with no progress at all (never started a lesson), from the view's
   // started flag (no separate unbounded progress scan).
-  const notStarted = realStudents.filter((s) => !activityByUser.get(s.id)?.started && !lastOf(s.id)).length;
+  const notStarted = realStudents.filter((s) => !startsOn.has(s.id) && !activityByUser.get(s.id)?.started && !lastOf(s.id)).length;
 
   // Infra warning strip: the one silent failure that takes the cohort down.
   const { data: infraData } = await infraP;

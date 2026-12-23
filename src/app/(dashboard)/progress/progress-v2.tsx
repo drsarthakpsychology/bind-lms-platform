@@ -70,10 +70,10 @@ export function ProgressV2Body({
       </div>
 
       {eligible ? (
-        <Section title="Certificate">
+        <Section title="Module tests passed">
           <p className="flex min-w-0 items-start gap-2 type-body">
             <Check className="mt-1 size-5 shrink-0 text-status-success-fg" aria-hidden />
-            <span className="min-w-0 max-w-[60ch]">Every module test is passed. Your course certificate will show in Certificates and badges once it is issued.</span>
+            <span className="min-w-0 max-w-[60ch]">Every module test is passed. They are on your record.</span>
           </p>
         </Section>
       ) : next ? (

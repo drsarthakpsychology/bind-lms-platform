@@ -17,6 +17,9 @@ vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NOT_FOUND");
   },
+  redirect: (to: string) => {
+    throw new Error(`GO ${to}`);
+  },
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
   usePathname: () => "/prep",
   useSearchParams: () => new URLSearchParams(),
@@ -32,20 +35,21 @@ const subjects = BANK_SUBJECTS.filter((s) => bankTopics(s).length > 0);
 
 describe("prep subject pages render for every subject", () => {
   for (const flag of [true, false]) {
-    it(`subject list, both tabs (v2 ${flag})`, async () => {
+    it(`subject list (v2 ${flag})`, async () => {
       v2 = flag;
       for (const subject of subjects) {
-        for (const tab of [undefined, "long"]) {
-          const ui = await SubjectPage({ params: Promise.resolve({ subject }), searchParams: Promise.resolve({ tab }) });
-          const { unmount } = render(ui);
-          const h1 = screen.getByRole("heading", { level: 1 });
-          if (subject !== "ugc-paper1") expect(h1).toHaveTextContent(SUBJECT_TITLE[subject]);
-          expect(document.body.textContent).not.toMatch(/undefined|NaN/);
-          unmount();
-        }
+        const { unmount } = render(await SubjectPage({ params: Promise.resolve({ subject }), searchParams: Promise.resolve({}) }));
+        const h1 = screen.getByRole("heading", { level: 1 });
+        if (subject !== "ugc-paper1") expect(h1).toHaveTextContent(SUBJECT_TITLE[subject]);
+        expect(document.body.textContent).not.toMatch(/undefined|NaN/);
+        unmount();
       }
     });
   }
+
+  it("the old Long answers tab opens Long answers with the subject picked", async () => {
+    await expect(SubjectPage({ params: Promise.resolve({ subject: "biological" }), searchParams: Promise.resolve({ tab: "long" }) })).rejects.toThrow("GO /prep/long?subject=biological");
+  });
 
   it("unknown subject is a 404", async () => {
     await expect(SubjectPage({ params: Promise.resolve({ subject: "nope" }), searchParams: Promise.resolve({}) })).rejects.toThrow("NOT_FOUND");

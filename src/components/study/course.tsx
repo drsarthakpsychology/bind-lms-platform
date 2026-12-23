@@ -489,7 +489,7 @@ export function ModuleView({
               title="Test, then re-test"
               done={Boolean(t)}
               current={step === 4}
-              sub={t ? `Best ${t.best} of ${t.total}. Pass with 80% for your certificate.` : "Pass with 80% for your certificate."}
+              sub={t ? `Best ${t.best} of ${t.total}. 80% is a pass. It goes on your record.` : "80% is a pass. It goes on your record."}
             />
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <Link href={sectionHref(m, test)} className={cn("inline-flex h-12 items-center gap-2 rounded-2xl border-2 border-foreground px-5 font-bold hard-shadow-sm", step >= 4 ? "bg-primary text-primary-foreground" : "bg-card")}>

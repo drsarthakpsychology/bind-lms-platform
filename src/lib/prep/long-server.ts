@@ -46,15 +46,4 @@ export function longSubjects(): { subject: Subject; title: string; count: number
   });
 }
 
-export const longHref = (x: Pick<LongItem, "subject" | "topic" | "id">) => `/prep/${x.subject}/long/${x.topic}/${x.id}`;
-
-/** Short cards for the Saved and Practise again lists: each id where it is first listed. */
-export function longCards(ids: readonly string[]): { id: string; question: string; marks: number; subjectTitle: string; href: string }[] {
-  const { items } = build();
-  const first = new Map<string, LongItem>();
-  for (const x of items) if (!first.has(x.id)) first.set(x.id, x);
-  return ids.flatMap((id) => {
-    const x = first.get(id);
-    return x ? [{ id, question: x.question, marks: x.marks, subjectTitle: SUBJECT_TITLE[x.subject], href: longHref(x) }] : [];
-  });
-}
+export const longHref = (x: Pick<LongItem, "id">) => `/prep/written/long/${x.id}`;

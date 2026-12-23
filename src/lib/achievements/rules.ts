@@ -10,7 +10,7 @@ import { readingSections, testSection } from "@/lib/study/plan";
  *   - xp              : a minimum total Learn XP.
  *   - watch_seconds   : a minimum total recorded video playback.
  *   - course_complete : every lesson in a course finished.
- *   - module_tests_passed : the course certificate rule: every module test
+ *   - module_tests_passed : every module test
  *     passed at CERTIFICATE_PASS_PCT or more, any order, best score counts
  *     (src/lib/achievements/certificate.ts).
  */

@@ -49,7 +49,7 @@ describe("Quick quiz", () => {
     expect(label(wrong)).toContain("Your answer");
     expect(label(wrong)).toContain("this pair is one to avoid");
     const right = [0, 1, 2, 3].find((k) => label(k).includes("build up"))!;
-    expect(label(right)).toContain("Correct answer");
+    expect(label(right)).toContain("Right answer");
     expect(label(right)).toContain("clear less lithium");
     // One question in this topic: the round ends with what to look at again, and the next round is one tap away.
     await press("quiz-next");

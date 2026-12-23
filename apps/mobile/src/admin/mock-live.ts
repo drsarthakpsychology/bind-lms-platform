@@ -62,7 +62,6 @@ const SECTIONS = [
   { key: "practice", name: "Practice (every tool)", group: "Sections" },
   { key: "medicines", name: "Medicines", group: "Sections" },
   { key: "doubts", name: "Doubts", group: "Sections" },
-  { key: "wall", name: "Wall", group: "Sections" },
   { key: "tool:ethics", name: "Ethics, law and referral", group: "Practice tools" },
 ];
 

@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2, MessageCircleQuestion, Plus, Send, ShieldAlert, ThumbsUp } from "lucide-react";
 import { askDoubt, markSolved, reclassifyMine, replyToDoubt, voteReply } from "./actions";
 import type { ConductState } from "@/lib/wall/conduct-rules";
-import { useConductGate } from "../wall/conduct-gate";
+import { useConductGate } from "./conduct-gate";
 import { ReportControl } from "./report-control";
 import { COMPLAINT_NOTICE, looksLikeComplaint } from "@/lib/doubts/classify";
 import type { DoubtListItem, DoubtThread } from "@/lib/doubts/data";

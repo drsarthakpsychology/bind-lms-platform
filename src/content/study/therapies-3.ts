@@ -3,518 +3,573 @@ export const part3 = String.raw`
 # Part V · Exam zone: Q&A bank
 
 ## 5.1 Q&A bank · Starting [starting]
+Try each question aloud before you open the answer. If you get stuck, go back to the section, not to the answer.
 
 :::qa Why do common factors matter, and when do specific techniques matter more? [starting]
-**Common factors**
-- The alliance, empathy, positive regard, genuineness, hope and a credible rationale predict outcome across therapies.
-- The alliance-outcome link is consistent across hundreds of studies, of small-to-moderate size.
-- Therapist differences also matter: some therapists consistently get better outcomes.
+**Common factors** matter in every therapy. The alliance, empathy, warmth, hope and an explanation that makes sense predict the result, whatever the therapy is called. The link is modest and very steady. Therapists differ too: some get better results than others with the same method.
 
-**Where specific techniques clearly matter**
-| Problem | Specific ingredient | Why |
+A **specific technique** matters more when we know what keeps the problem going, and the technique breaks exactly that.
+
+| Problem | Technique | What it breaks |
 |---|---|---|
-| Phobias, OCD, panic | Exposure (with response prevention) | Avoidance maintains fear; new learning needs approach |
-| Insomnia | Sleep restriction and stimulus control in CBT-I | Targets the conditioned arousal and sleep pressure mechanisms |
-| Adolescent anorexia | Family taking charge of re-feeding | Medical urgency and family-level maintenance |
-| Recurrent self-harm in BPD | DBT skills and chain analysis | Specific deficits in emotion regulation |
+| Phobia, panic, OCD | Exposure, in OCD without the ritual | Avoidance, which feeds fear |
+| Insomnia | Shorter time in bed, bed only for sleep | The bed as a signal for being awake |
+| Anorexia in a teenager | Parents take charge of meals | Dangerous weight loss, helplessness at home |
+| Repeated self-harm | DBT skills, chain analysis | Relief through self-harm |
 
-**Reasoning**: For broad, mild-to-moderate problems, many bona fide therapies converge because common factors carry much of the effect. Where a disorder has a well-understood maintaining mechanism, a technique that targets it adds substantial benefit. A good clinician delivers specific methods **through** a strong relationship.
+So the two are not rivals. A good clinician delivers the specific method **through** a strong relationship.
 :::
 
 :::qa When is supportive therapy the treatment of choice rather than a fallback? [starting]
-- **Severe mental illness** with fragile reality testing, where exploratory work can destabilise.
-- **Acute crisis** (bereavement, disaster, medical diagnosis) where the priority is stabilising coping.
-- **Medical and palliative settings**, where goals are comfort, meaning and adjustment.
-- **Low ego strength**: poor impulse control, limited reflective capacity, unstable relationships.
-- When the patient **prefers** a non-intensive approach and evidence for alternatives is similar.
-Supportive therapy is a planned treatment with goals and techniques (ventilation, honest reassurance, psychoeducation, advice, environmental change, strengthening adaptive defences, problem-solving), not unstructured conversation.
+Think of what the person can carry now. Supportive therapy is the first choice:
+
+- in **severe mental illness**, when contact with reality is fragile and deep exploration could unsettle the person
+- in an **acute crisis**, such as a death, a disaster or a new diagnosis
+- in serious **medical illness** and at the end of life, where comfort and meaning are the goals
+- with **low ego strength**: strong impulses, little ability to reflect, unstable ties
+- when the person **prefers** it and other therapies are not clearly better
+
+It is a planned treatment. It has goals and techniques: ventilation, honest reassurance, psychoeducation, advice, a change in the surroundings, strengthening healthy defences, and problem-solving.
 :::
 
 :::qa How would you adapt CBT for a client with low literacy? [starting]
-- Replace written thought records with **spoken** or **picture-based** versions (faces for emotions, simple symbols).
-- Use **stories, proverbs and local examples**.
-- Shorter sessions with more repetition; involve a trusted family member to support practice if the client agrees.
-- Emphasise **behavioural** components (activation, exposure) which need less reading.
-- Use audio recordings of session summaries on the client's phone.
-- Check understanding by asking the client to explain the idea back.
+Reading is only the packaging. The active parts are noticing, testing and doing, and all of them work without a pen.
+
+- **Speak** the thought record, or draw it: faces for feelings, simple signs for good and bad evidence.
+- Use **stories and proverbs** she knows.
+- Keep sessions **shorter**, and repeat more.
+- Lean on **action**: planned activities and exposure need little reading.
+- Record a short **summary on her phone**.
+- Ask her to **explain it back** in her own words.
+- If she agrees, let one trusted relative help with practice at home.
 :::
 
 :::qa What are the main ways psychotherapy can harm, and how are they prevented? [starting]
-| Harm | Example | Prevention |
+Therapy is strong enough to help, so it is strong enough to hurt. About 5 to 10 in 100 clients get worse.
+
+| Harm | Example | How to prevent it |
 |---|---|---|
-| Deterioration | Symptoms worsen during therapy | Routine outcome monitoring, supervision |
-| Wrong treatment | Exploratory therapy destabilising psychosis | Accurate assessment and formulation |
-| Iatrogenic memories | Suggestive "recovered memory" work | Avoid suggestive techniques |
-| Harmful protocols | Single-session debriefing, conversion therapy, coercive holding therapy | Evidence-based practice, ethics codes |
-| Boundary violations | Dual relationships, sexual contact | Training, supervision, clear codes |
-| Dependency | Endless therapy without goals | Clear goals, review, planned ending |
+| Getting worse unnoticed | Low mood deepens week by week | Measure each session, use supervision |
+| Wrong therapy | Deep exploration in unstable psychosis | Assess and formulate first |
+| False memories | "You must have been abused. Try to remember." | Never suggest a memory |
+| Harmful methods | Single-session debriefing, conversion therapy, forced holding | Use tested methods |
+| Broken boundaries | Friendship, business or sex with a client | Clear codes, supervision |
+| Dependence | Years of sessions without an aim | Goals, reviews, a planned ending |
 :::
 
 :::qa A client says, "Just tell me what to do." How do you use microskills to respond helpfully without simply giving advice? [starting]
-### Short answer
-Acknowledge the wish for direction, reflect the feeling under it, then use open questions and summaries to help the client find options, offering information or suggestions only where they truly help.
-### Step by step
-1. **Reflect**: "You're exhausted and you want someone to show you a way out."
-2. **Clarify**: "What have you already tried? What has helped even a little?"
-3. **Summarise** the options that emerge.
-4. **Offer information** if needed, as a menu ("Some people find X or Y helpful; which fits you?").
-5. **Check**: "How does that sound to you?"
-### Why
-Advice given too early is often rejected or followed without commitment. Choices the client helps make are more likely to be carried out, and they build confidence.
+**In short:** hear the wish, name the feeling below it, and help her to find a next step. Give information when it truly helps.
+
+1. **Reflect:** "You are exhausted, and you want someone to show you a way out."
+2. **Ask:** "What have you tried? What helped even a little?"
+3. **Summarise** the options that appear.
+4. **Offer a menu:** "Some people do this, others do that. Which fits you?"
+5. **Check:** "How does that sound?"
+
+Early advice is often refused, or followed without heart. A step that the client chose is more likely to be taken.
+
+There is an exception. When there is **danger**, you do say what to do, clearly and at once.
 :::
 
 :::qa What is the difference between counselling and psychotherapy? [starting]
+They differ in degree and not in kind.
+
 | | Counselling | Psychotherapy |
 |---|---|---|
-| Focus | Life problems, decisions, adjustment | Mental health conditions, long-standing patterns |
-| Length | Often shorter | Short or long |
-| Depth | Present-focused, practical | May address deeper patterns and history |
-| Training | Varies; counselling courses | Specific therapy training, often clinical |
-### In practice
-The line is blurry. Both are structured, confidential, evidence-informed and for the client's benefit; both use the same microskills.
+| Focus | Life problems, decisions | Mental illness, old patterns |
+| Length | Often short | Short or long |
+| Depth | The present, practical | May go into history |
+| Training | Courses of many kinds | Training in a therapy, often clinical |
+
+Both are structured, confidential, based on evidence and there for the client. Both use the same microskills. In an exam answer, say that the line is blurry, and then give the table.
 :::
 
 :::qa Give an example of each core microskill in response to: "My husband never listens, and I'm tired of everything." [starting]
 | Skill | Response |
 |---|---|
 | Open question | "What happens when you try to talk to him?" |
-| Minimal encourager | "Hmm... go on." |
-| Paraphrase | "You feel he doesn't hear you when you speak." |
-| Reflection of feeling | "You sound worn out, and maybe lonely in the marriage." |
-| Clarifying | "When you say tired of everything, what do you mean?" (also a gentle risk check) |
-| Summary | "So you feel unheard at home, exhausted, and it's affecting everything." |
+| Minimal encourager | "Hmm. Go on." |
+| Paraphrase | "You speak, and he does not hear you." |
+| Reflection of feeling | "You sound worn out, and maybe lonely in this marriage." |
+| Clarifying | "Tired of everything. What do you mean by that?" |
+| Summary | "You feel unheard at home, you are exhausted, and it touches everything." |
+
+"Tired of everything" can also mean tired of living. So after clarifying, ask directly: "Have you had thoughts of ending your life?" If yes, tell your senior the same day. Ask in private, too, whether she is safe at home.
 :::
 
 :::qa What is behavioural activation, and why does it help depression? [starting]
-### The idea
-Depression leads to withdrawal; withdrawal removes pleasure and achievement; this deepens depression. Behavioural activation breaks the cycle by scheduling valued and enjoyable activities step by step.
-### Steps
-1. Monitor activities and mood for a few days.
-2. Identify values (family, faith, health, work).
-3. Choose small, specific activities linked to them.
-4. Schedule them, starting easy.
-5. Review what helped, problem-solve barriers, build up.
-### Why it works
-It increases positive reinforcement and mastery, and reduces avoidance and rumination. It is effective, simple to train, and the basis of the Healthy Activity Program delivered by lay counsellors in India.
+**The idea.** Low mood makes people withdraw. Without company, movement or small successes, the mood sinks further. Behavioural activation breaks the circle from the outside: first do, then feel.
+
+1. Write down activities and mood for some days.
+2. Ask what matters: family, faith, health, work.
+3. Choose **small, exact** activities. "Tea with my sister on Tuesday at five", not "be more social".
+4. Put them into the week, the easy ones first.
+5. Look at what helped, solve what got in the way, and build up.
+
+**Why it works.** Good experiences return, a sense of ability grows, and there is less time to brood. It is easy to teach. That is why lay counsellors in India can deliver it in the Healthy Activity Program.
 :::
 
 :::qa What is exposure and response prevention, and how does it differ from ordinary exposure? [starting]
+Both ask the person to go towards the fear and stay. ERP adds one thing: the ritual is left out.
+
 | | Exposure | ERP |
 |---|---|---|
-| Used for | Phobias, panic, social anxiety | OCD |
-| What it involves | Approaching the feared situation and staying | Approaching the obsession trigger and **not** doing the ritual |
-| What is learned | The situation is safe; anxiety falls | The feared outcome does not happen without the ritual; anxiety falls on its own |
-### Example
-For contamination OCD: touch a public doorknob (exposure) and not wash (response prevention), staying with the anxiety until it reduces.
+| Used for | Phobia, panic, social anxiety | OCD |
+| The person | Goes to the feared situation and stays | Touches the trigger and does **not** do the ritual |
+| Learns | "The situation is safe, and I can bear it." | "Nothing happens without the ritual, and the fear falls by itself." |
+
+**Example.** In contamination OCD she touches a public doorknob, which is exposure. Then she does not wash, which is response prevention. She stays with the anxiety until it eases or the planned time is over.
 :::
 
 :::qa List common thinking traps with one example each. [starting]
+Five traps guess or exaggerate:
+
 | Trap | Example |
 |---|---|
 | All-or-nothing | "If I don't top, I've failed." |
-| Catastrophising | "If I make a mistake, I'll be fired." |
+| Catastrophising | "One mistake, and I'll be fired." |
 | Mind-reading | "They think I'm boring." |
 | Fortune-telling | "I'll fail anyway." |
 | Overgeneralisation | "I always mess up." |
+
+The other five judge the self:
+
+| Trap | Example |
+|---|---|
 | Personalisation | "My child's low marks are my fault." |
 | Should statements | "I should handle this alone." |
 | Emotional reasoning | "I feel stupid, so I am stupid." |
-| Discounting the positive | "They only praised me to be polite." |
+| Discounting the positive | "They praised me only to be polite." |
 | Labelling | "I'm a loser." |
 :::
 
 :::qa What are Rogers's core conditions, and why are they not the whole of therapy? [starting]
-### The conditions
-Empathy, unconditional positive regard, congruence.
-### Why they matter
-They create safety, trust and the experience of being understood, which predict outcome across therapies.
-### Why they are not everything
-- Some problems need specific methods (exposure for OCD, family-based treatment for adolescent anorexia).
-- Severe or risky situations need structure, assessment and sometimes direction.
-- Rogers proposed them as necessary and sufficient; research supports them as important but not sufficient for every person and problem.
+The three conditions are **empathy**, **unconditional positive regard** and **congruence**. They make a person feel safe and understood, and they predict a good result in all therapies.
+
+They are not the whole:
+
+- Some problems need a method. Warmth alone does not treat OCD, and it does not bring back the weight in anorexia.
+- Danger needs structure: direct questions, a plan, a senior.
+- Rogers called his conditions necessary **and** sufficient. Research supports "important", not "enough for everyone".
+
+A good last line: they are the soil in which every method grows.
 :::
 
 :::qa A client cries in the first session. What should the therapist do and avoid? [starting]
-### Do
-- Pause and allow the feeling.
-- Reflect: "This is really painful."
-- Offer tissues and time.
-- Return to the story when the client is ready.
-### Avoid
-- Rushing to fix or teach a technique.
-- Saying "don't cry".
-- Changing the subject because the therapist feels uncomfortable.
-### Why
-Accepting emotion builds the alliance and tells the client their feelings belong in therapy.
+**Do** wait. Slow down, let the tears come, and say, "This is really painful." Offer a tissue without hurry. Go on when she is ready.
+
+**Avoid** three things: saying "don't cry", teaching a technique at once, and changing the subject because **you** feel uncomfortable.
+
+The tears are not a problem to be solved. When they are welcome, the client learns that feelings belong here, and the alliance grows. Before she leaves, ask how she will get home and whether she has had thoughts of dying.
 :::
 
 :::qa Name the main family therapy schools and one key technique each. [starting]
-| School | Founder | Key technique |
+| School | Founder | One technique |
 |---|---|---|
-| Structural | Minuchin | Enactment; restructuring boundaries |
-| Strategic | Haley, Madanes | Directives; paradoxical tasks |
-| Milan systemic | Selvini Palazzoli | Circular questioning |
-| Bowen | Bowen | Genograms; differentiation of self |
+| Structural | Minuchin | Enactment, changing boundaries |
+| Strategic | Haley, Madanes | Tasks, also paradoxical ones |
+| Milan | Selvini Palazzoli | Circular questions |
+| Bowen | Bowen | Genogram, differentiation of self |
 | Narrative | White, Epston | Externalising the problem |
-| Solution-focused | de Shazer, Berg | Miracle question; scaling questions |
+| Solution-focused | de Shazer, Berg | Miracle question, scaling question |
+
+To remember them, picture one family. Minuchin moves the chairs. Haley gives homework. Milan asks questions about two others. Bowen draws the grandparents. White gives the problem a name. De Shazer asks about the day without it.
 :::
 
 :::qa What is psychoeducation, and how is it done well? [starting]
-### Definition
-Teaching the person (and family) about the condition, treatment, warning signs and self-help, in a way that is understood and used.
-### Doing it well
+Psychoeducation means helping a person and the family to understand the illness, the treatment, the warning signs and what they can do.
+
 1. Ask what they already know and believe.
-2. Use plain language, local idioms and examples.
-3. Give small amounts at a time; repeat.
-4. Use pictures, leaflets or audio for low literacy.
-5. Check understanding by asking them to explain back.
-6. Link to action: what to do if warning signs appear.
-### Evidence
-Psychoeducation reduces relapse in bipolar disorder and schizophrenia, especially when families are included.
+2. Use plain words and their own examples.
+3. Give a little at a time, and repeat.
+4. Use pictures or audio when reading is hard.
+5. Ask them to explain it back.
+6. Link it to action: "If he does not sleep for two nights, whom do you call?"
+
+It lowers relapse in schizophrenia and bipolar disorder, above all when the family takes part. A leaflet put into someone's hand is not psychoeducation.
 :::
 
 ## 5.2 Q&A bank · Beginner [beginner]
+These questions want a plan. Say first what you would check, then what you would do, then how you would know that it works.
+
 :::qa A client with depression in a joint family in rural Bihar cannot attend weekly sessions. How would you deliver evidence-based help? [beginner]
-**Step 1: Safety and assessment.** Screen severity and risk; check for physical illness.
-**Step 2: Choose a low-intensity, task-shared option.**
-- Behavioural activation (as in the Healthy Activity Program) delivered by a trained community health worker or lay counsellor.
-- Problem-solving sessions focused on practical stressors.
-**Step 3: Adapt delivery.**
-- Fewer, longer sessions at home or the health and wellness centre; phone check-ins.
-- Involve a family member she chooses; respect the household hierarchy.
-- Use local idioms and examples; simple illustrated material for low literacy.
-**Step 4: Step up if needed.** Refer for medicine and specialist care for moderate to severe depression, psychotic features or high risk.
-**Step 5: Monitor.** A brief scale (for example PHQ-9 read aloud) at each contact.
+**First, safety.** How severe is it? Are there thoughts of suicide, violence at home, signs of psychosis? Could a physical illness, such as anaemia or a thyroid problem, be part of it? With suicidal thoughts, a senior is told the same day.
+
+**Then a simple, tested treatment.** Behavioural activation or problem-solving, given by a trained health worker under supervision.
+
+**Fit it to her life.** Fewer and longer sessions at home or at the health centre, phone calls in between, words such as "mann nahi lagta" (nothing interests me). Speak with her **alone** at least once each time. Include the relative **she** chooses.
+
+**Watch the result.** Read a short scale such as the PHQ-9 aloud at each contact.
+
+**Step up** to a doctor and specialist care when the depression is severe, there is risk, or nothing changes.
 :::
 
 :::qa How does IPT differ from psychodynamic therapy and from CBT? [beginner]
+Ask what each therapist would talk about in the first ten minutes.
+
 | | IPT | Psychodynamic | CBT |
 |---|---|---|---|
-| Focus | Current relationships and roles | Unconscious conflict, past relationships, the therapy relationship | Thoughts and behaviours in the present |
-| Time frame | Here and now | Past and present linked | Here and now |
+| Focus | Present relationships and roles | Hidden conflict, early bonds | Thoughts and behaviour now |
+| Time | Now | Past and present together | Now |
 | Transference | Not interpreted | Central | Not central |
 | Homework | Informal tasks | Rare | Essential |
-| Length | 12 to 16 sessions | Brief or long-term | 12 to 20 sessions for depression |
-| Model of depression | Medical illness linked to interpersonal context | Conflict, loss, self-criticism | Negative cognitions and behaviour |
+| Length | 12 to 16 sessions | Short or long | 12 to 20 sessions |
+| Why depression? | An illness tied to life with others | Conflict, loss, self-attack | Dark thoughts and withdrawal |
 
-See the Psychodynamics in depth module for brief dynamic therapy in detail.
+**Transference** means feelings from old relationships that turn up towards the therapist. See [[transference -> psychodynamics/2.5]].
 :::
 
 :::qa What makes a reflection "complex" in motivational interviewing, and why does it matter? [beginner]
-- A **simple reflection** repeats or rephrases what was said ("You're tired of being told what to do").
-- A **complex reflection** adds meaning or emphasis: the feeling beneath, the unspoken next step, or both sides of ambivalence ("Part of you enjoys the evenings with friends, and part of you is worried about what it's doing to your health").
-- Types: amplified reflection, double-sided reflection, reframing, continuing the paragraph.
-- **Why it matters**: complex reflections deepen understanding and are associated with more change talk; fidelity coding expects a good proportion of reflections to be complex.
+A **simple** reflection repeats: "You are tired of being told what to do." A **complex** one adds what was not said: a feeling, a meaning or the other side.
+
+- **Double-sided:** "You enjoy the evenings with friends, and you worry about your health."
+- **Amplified:** "So nothing about it troubles you at all." It must be said without irony.
+- **Reframing:** "Her nagging may be how she shows fear."
+- **Continuing the thought:** "And you would like your son to remember you differently."
+
+It matters because the person feels understood more deeply, and more change talk follows. When MI sessions are rated, raters look at how many reflections are complex.
 :::
 
 :::qa Describe the role of the family in treating schizophrenia, with mechanism and evidence. [beginner]
-**Mechanism**
-- High expressed emotion (criticism, hostility, over-involvement) predicts relapse, probably through chronic stress and reduced adherence.
-- Families also carry burden, stigma and lack of information.
-**Intervention components**
-1. Psychoeducation about illness, medicines and early warning signs.
-2. Communication training (expressing feelings without criticism).
-3. Problem-solving skills.
-4. Crisis planning and support for carers' own well-being.
-**Evidence**: family interventions reduce relapse and readmission substantially over a year or more and improve adherence. **India**: families are closely involved, which makes this both feasible and culturally fitting; burden reduction for carers is an explicit goal.
+**Why the family matters.** Criticism, hostility and over-involvement together are called expressed emotion. When it is high, relapse is more likely, probably through constant stress and missed medicine. Families are also tired, ashamed and badly informed.
+
+**What the work contains:**
+
+1. Facts about the illness, the medicine and early signs.
+2. Talking without blame: "I worry when you don't sleep," not "You are ruining us."
+3. Solving one problem at a time.
+4. A plan for a crisis.
+5. Care for the carers.
+
+**What it brings.** Clearly fewer relapses and admissions over a year or more, and better use of medicine. In India, families are nearly always there, so this treatment fits. Less burden for the carers is a goal of its own.
 :::
 
 :::qa A 16-year-old is referred for career counselling but presents with low mood and sleep problems. How do you proceed? [beginner]
-1. **Assess first**: mood, sleep, risk (including suicidal thoughts), substance use, academic and family pressure.
-2. **If depression or risk is present**: prioritise safety and treatment; inform parents as needed; refer appropriately.
-3. **Then career work**: interests (for example a Holland-based inventory), aptitudes, values and constraints; explore options with the student and family.
-4. **Address the family's expectations**: often the conflict between parent and child goals is a key stressor.
-5. **Plan with back-ups**: entrance routes, alternative courses, timelines.
-6. **Review**: mood and decision readiness.
-Key principle: never do career counselling over unaddressed depression or risk.
+1. **Ask about safety first.** Mood, sleep, thoughts of dying, substances, pressure at home and school. If there are suicidal thoughts, tell your senior **the same day** and involve the parents. If there is a plan, he is not left alone.
+2. **Treat before you test.** If it is depression, he needs care for that now. A low mood also makes every career look impossible.
+3. **Then the career work:** interests, aptitudes, values and limits.
+4. **Bring the family in.** Often two dreams collide, the parents' and his.
+5. **Plan with a second route.**
+6. **Review** both, the mood and the plan.
+
+One sentence to remember: never do career counselling over untreated depression or risk.
 :::
 
 :::qa Describe the structure of a typical CBT session. [beginner]
-1. **Mood check** and a brief rating scale.
-2. **Bridge** from the last session.
-3. **Agenda** set together.
-4. **Homework review**: what was done and learned.
-5. **Agenda items**: work using techniques (thought records, experiments, activity scheduling).
-6. **Summaries** during the session.
-7. **New homework** agreed together.
-8. **Feedback**: what was helpful or not.
-### Why structure matters
-It makes the best use of time, keeps focus, and teaches the client a model they can use alone.
+1. **Mood check**, with a short scale and a question about risk.
+2. **Bridge** from the last session: "What stayed with you?"
+3. **Agenda**, set together.
+4. **Homework review**: what was done, what was learned?
+5. **Work** on the agenda with a technique.
+6. **Short summaries** on the way.
+7. **New homework**, agreed and not ordered.
+8. **Feedback**: "What helped today, and what did not?"
+
+The structure saves time. It also teaches a method that the client can use alone later. That is the real aim: to make the therapist unnecessary.
 :::
 
 :::qa A man says, "My wife makes me drink." How would a motivational interviewer respond, and why? [beginner]
-### Response
-A reflection, not an argument: "Things with your wife feel really stressful, and drinking seems like a way to cope with that."
-### Next
-An open question to explore the other side: "What effect is the drinking having on things between you?"
-### Why
-- Arguing ("No, you choose to drink") triggers defence and sustain talk.
-- Reflecting shows understanding and lowers resistance.
-- Exploring consequences invites change talk from him, which predicts change.
+He would reflect and not argue: "Things at home are very tense, and drinking is how you get some peace."
+
+Then an open question to the other side: "And what does the drinking do to things between you?"
+
+**Why not correct him?** If you say, "Nobody forces you to drink," he must defend himself. He then hears himself speak **for** drinking. When you reflect, he need not defend. He may say, "It makes the fights worse." Now that is his own reason for change.
+
+Two things are still to be asked: does he shake or get fits without alcohol, and is anyone at home being hurt?
 :::
 
 :::qa How does IPT treat grief, and how is this different from normal bereavement support? [beginner]
-### IPT for grief
-Used when depression follows a death and mourning is stuck.
-1. Reconstruct the relationship with the person who died, including good and difficult memories.
-2. Encourage the expression of feelings (sadness, guilt, anger).
-3. Help the person re-engage with life and relationships.
-### Difference from normal support
-Normal grief needs no treatment, only support. IPT is for **depression** linked to grief, with a structured, time-limited approach and a focus on mood and functioning.
+Normal grief needs company, time and respect, not therapy. IPT for grief is for **depression** after a death, when mourning has got stuck.
+
+1. Tell the whole story of the relationship, the good and the difficult.
+2. Make room for every feeling, also anger, guilt and relief.
+3. Go back, step by step, to people and activities.
+
+The difference lies in three points: there is a diagnosis, there is a time limit, and mood and daily life are followed from week to week. Ask as well whether the person wishes to die **in order to be with** the one who is gone. If yes, a senior is told the same day.
 :::
 
 :::qa How does family psychoeducation reduce relapse in schizophrenia? [beginner]
-### Mechanism
-High expressed emotion (criticism, hostility, over-involvement) predicts relapse. Families often lack information and carry burden.
-### Components
-1. Education about illness, medicines and warning signs.
-2. Communication training: expressing concerns without criticism.
-3. Problem-solving skills.
-4. Crisis planning.
-5. Support for carers' own well-being.
-### Outcome
-Fewer relapses and admissions, better adherence, and less carer burden.
+Think of a chain: the family does not understand the illness, so they criticise or watch every step. The tension at home rises. The person sleeps badly and leaves out medicine. A relapse follows.
+
+Family psychoeducation cuts this chain at several places:
+
+| Part | What it changes |
+|---|---|
+| Facts about the illness | "He is lazy" becomes "this is a symptom" |
+| Calmer talk | Less criticism and tension |
+| Problem-solving | Fewer daily fights |
+| Early signs and crisis plan | Help comes days earlier |
+| Support for carers | More patience, less exhaustion |
+
+The result is fewer relapses and admissions, more regular medicine and a lighter load for the family.
 :::
 
 :::qa How would you build an exposure hierarchy for social anxiety in a college student? [beginner]
+Build it with her, in her own words. This is one example.
+
 | Step | Situation | SUDS |
 |---|---|---|
-| 1 | Saying hello to a classmate | 25 |
+| 1 | Greeting a classmate | 25 |
 | 2 | Asking a shopkeeper a question | 35 |
-| 3 | Asking a question in a small tutorial | 50 |
-| 4 | Eating in the canteen alone | 60 |
-| 5 | Joining a group conversation | 70 |
-| 6 | Presenting for two minutes in class | 90 |
-### Principles
-- Start where anxiety is manageable.
-- Drop safety behaviours (avoiding eye contact, rehearsing every word).
-- Repeat until each step feels manageable, then move up.
-- Use behavioural experiments to test predictions ("everyone will laugh").
+| 3 | Asking a question in a small class | 50 |
+| 4 | Eating alone in the canteen | 60 |
+| 5 | Joining a group that is talking | 70 |
+| 6 | Speaking for two minutes in class | 90 |
+
+- Start where it is hard but possible.
+- Drop safety behaviours, such as looking down or learning each word by heart.
+- Before each step, write a prediction: "Everyone will laugh." Afterwards write what happened.
+- Repeat a step until it is manageable, then go up.
 :::
 
 :::qa What does a career counsellor assess, and with what kinds of tools? [beginner]
-| Area | Example tools or methods |
+| Area | How to find out |
 |---|---|
-| Interests | Holland-based inventories |
-| Aptitudes | Indian adaptations of differential aptitude tests |
-| Personality | Big Five or other inventories |
-| Values | Card sorts, values questionnaires |
-| Academic record | Marks, subject strengths |
-| Constraints | Finances, location, family expectations |
-| Mood and stress | Brief screening, since distress affects decisions |
-### Principle
-Tests inform a conversation; they do not decide a career.
+| Mood and stress | Talk and a short screening, **first** |
+| Interests | A test built on Holland's types |
+| Aptitudes | Indian forms of aptitude tests |
+| Personality | A Big Five or similar test |
+| Values | Sorting cards: money, freedom, helping, safety |
+| School record | Marks and favourite subjects |
+| Limits | Money, distance, the family's wishes |
+
+Mood stands first because distress changes every other answer. The tests open a conversation. They do not decide a career.
 :::
 
 :::qa What should a school counsellor do when a student is being bullied online? [beginner]
-1. **Listen** and take it seriously.
-2. **Assess** impact: mood, sleep, school avoidance, self-harm risk.
-3. **Preserve evidence**: screenshots, dates.
-4. **Safety plan**: block, report on the platform, trusted adults to tell.
-5. **Involve** parents and school leadership under the anti-bullying policy.
-6. **Address** the bullying students through the school's procedure.
-7. **Refer** if there is depression, self-harm or sexual content (POCSO applies to sexual material involving minors).
-8. **Follow up** regularly.
+1. **Listen, and take it seriously.** Never "Just switch off the phone."
+2. **Ask what it does to her:** sleep, mood, staying away from school, self-harm, thoughts of dying. With suicidal thoughts, a senior is told the same day.
+3. **Keep the evidence:** screenshots with dates. Do **not** copy or forward sexual pictures of anyone under 18. Leave those to the police.
+4. **Make her safe:** block, report on the platform, name two adults she can call.
+5. **Bring in** the parents and the school's rules against bullying.
+6. **Deal with those who did it** through the school, and do not shame them in public.
+7. **Report** sexual content that involves a minor under the POCSO Act.
+8. **Follow up**, more than once. Childline **1098** and the cybercrime helpline **1930** can help.
 :::
 
 :::qa Compare REBT and Beck's cognitive therapy. [beginner]
+Both say that beliefs stand between event and feeling. They differ in the target and in the tone.
+
 | | REBT (Ellis) | Cognitive therapy (Beck) |
 |---|---|---|
-| Model | ABC: activating event, belief, consequence | Automatic thoughts, intermediate beliefs, core beliefs |
-| Key targets | Irrational beliefs: demands ("musts"), awfulising, low frustration tolerance, global self-rating | Distorted automatic thoughts and schemas |
-| Style | More directive, active disputing | Collaborative empiricism, Socratic questioning |
-| Testing beliefs | Philosophical and logical disputing | Evidence and behavioural experiments |
-| Goal | Unconditional self-acceptance and rational philosophy | More balanced, evidence-based thinking |
+| Model | ABC: event, belief, consequence | Three levels of thoughts |
+| Target | "Musts", "awful", "I can't stand it", judging the whole person | Distorted thoughts and schemas |
+| Style | Direct, open disputing | Questions, finding out together |
+| Test | Logic and philosophy | Evidence and experiments |
+| Goal | Accepting oneself without conditions | More balanced thinking |
+
+**Example.** "My friend did not greet me." Beck asks, "What else could explain it?" Ellis asks, "And if she really dislikes you, must everybody like you?"
 :::
 
 :::qa How do you adapt therapy for a client who speaks little English and has limited schooling? [beginner]
-1. Work in the client's language, or with a trained interpreter.
-2. Use local idioms ("tension", "mann nahi lagta").
+1. Work in **her language**, or with a trained interpreter and not with her child.
+2. Take over her words, such as "tension" or "mann nahi lagta" (nothing interests me).
 3. Use stories, proverbs and pictures instead of worksheets.
-4. Emphasise behavioural methods (activation, exposure, problem-solving).
-5. Record session summaries as audio on the client's phone.
-6. Involve a trusted family member if the client agrees.
-7. Check understanding by asking the client to explain back.
+4. Prefer **doing**: activation, exposure, problem-solving.
+5. Leave a short voice message as the summary.
+6. Include a trusted relative if she agrees.
+7. Ask her to explain the plan back to you.
+
+Little schooling is not little understanding. She has solved harder problems than your worksheet.
 :::
 
 ## 5.3 Q&A bank · Advanced [advanced]
-:::qa Compare cognitive restructuring in CBT with cognitive defusion in ACT. [advanced]
-| | CBT restructuring | ACT defusion |
-|---|---|---|
-| Target | Content and believability of the thought | Relationship to the thought; its function |
-| Question asked | "Is this thought true? What is the evidence?" | "Is this thought helpful? What happens when you hold it tightly?" |
-| Typical method | Thought records, Socratic questioning, behavioural experiments | "I'm having the thought that...", word repetition, leaves on a stream |
-| Assumption | Changing the thought changes the feeling | Thoughts need not change for behaviour to change |
-| Risk | Can become an argument with a thought, or used for avoidance | Can be misread as dismissing real problems |
+Here there is often more than one good answer. Show how you weigh things up.
 
-**Example**: For "I will fail the exam", CBT examines past results and plans study; ACT notes the thought, makes room for anxiety, and commits to studying because learning matters. **In practice** many therapists use both: restructure thoughts that are clearly distorted and checkable; defuse from repetitive, uncheckable or self-critical thoughts.
+:::qa Compare cognitive restructuring in CBT with cognitive defusion in ACT. [advanced]
+| | CBT: restructuring | ACT: defusion |
+|---|---|---|
+| Works on | The content of the thought | The relationship with the thought |
+| Asks | "Is it true? What is the evidence?" | "Does it help when you hold it tightly?" |
+| Method | Thought record, experiment | "I'm having the thought that...", leaves on a stream |
+| Assumes | A changed thought changes the feeling | You can act well while the thought is there |
+| Can go wrong | Becomes a quarrel with oneself | Sounds as if real problems did not count |
+
+**Example:** "I will fail the exam." In CBT you look at past results and plan the study. In ACT you notice the thought, let the fear sit beside you, and study because learning matters.
+
+In practice many therapists use both. Restructure what is **distorted and can be checked**. Defuse from what **repeats, cannot be checked, or only attacks the self**.
 :::
 
 :::qa Explain how DBT addresses the problem of invalidation in therapy itself. [advanced]
-- Standard change-focused CBT can feel to people with borderline patterns like the invalidating environment that shaped them ("you're thinking wrongly"), leading to anger, shame and drop-out.
-- DBT balances **validation** (communicating that the person's responses make sense in context) with **change strategies**.
-- **Levels of validation** range from attentive listening, accurate reflection, articulating the unspoken, validating in terms of past learning or biology, validating in terms of present circumstances, to radical genuineness.
-- **Dialectical strategies** (for example "both-and" statements, devil's advocate, extending) help move past stuck polarities.
-- The **consultation team** helps therapists stay balanced rather than drifting into either harsh pushing or passive acceptance.
+Standard CBT can repeat the old wound. "Your thought is distorted" sounds like "Your feeling is wrong", which she has heard since childhood. She gets angry or ashamed, and leaves.
+
+DBT answers on three levels:
+
+1. **Validation in every session.** It begins with listening and exact reflecting. It goes on to saying the unsaid and showing how the feeling makes sense, from the past and from now. It ends with meeting her as an equal.
+2. **Both and.** "You are doing your best, **and** you need new skills." When two sides are stuck, the therapist looks for what is true in each.
+3. **The consultation team.** Tired therapists drift into pushing or into giving up. The team notices it and brings them back.
+
+Say one more thing in an exam: validating the feeling is not approving the act.
 :::
 
 :::qa Critically evaluate expressive therapies. [advanced]
-**Strengths**
-- Access experience that is hard to put into words (trauma, young children, severe mental illness, dementia).
-- Engaging, often enjoyable; can improve social connection.
-- Some evidence: music therapy for negative symptoms and social function in schizophrenia, and for agitation in dementia; play therapy moderate effects in children.
-**Limitations**
-- Many small, low-quality trials; heterogeneous methods; difficult blinding.
-- Some large trials show no benefit over usual care (for example group art therapy in psychosis).
-- Risk of overinterpreting artwork or play as "proof" (for example of abuse).
-- Requires trained therapists; few formal training routes in India.
-**Conclusion**: valuable adjuncts for selected people and goals; not substitutes for evidence-based core treatments.
+**What speaks for them.** They reach what words do not: early trauma, small children, dementia, severe illness. People enjoy them and meet others. Music therapy helps negative symptoms and social life in schizophrenia, and agitation in dementia. Play therapy shows moderate effects.
+
+**What speaks against strong claims.** Most trials are small, the methods differ, and nobody can be kept unaware of the treatment. A large trial of group art therapy in schizophrenia found no benefit over usual care. Trained therapists are few in India.
+
+**A danger.** Reading a drawing or a game as "proof", for example of abuse.
+
+**Conclusion.** Valuable additions for chosen people and goals. Not a substitute for treatments that are known to work.
 :::
 
 :::qa Why does MBCT reduce relapse mainly in people with several past episodes of depression? [advanced]
-### Mechanism
-- With each episode, links between low mood and negative thinking strengthen (**cognitive reactivity**), so small mood dips can trigger rumination and a new episode.
-- People with three or more episodes show this reactivity most, and relapse becomes less dependent on major life stress.
-- MBCT teaches **decentring** and recognising early warning signs, interrupting the slide from a dip to an episode.
-### Evidence pattern
-- The benefit is clearest with three or more past episodes and with residual symptoms.
-- For one or two past episodes, relapse is more often triggered by major stress, and MBCT shows less clear benefit.
-### Practical point
-Offer MBCT when the person is well, not during a severe acute episode.
+**The mechanism.** Each episode ties low mood more tightly to dark thinking. Later a small dip is enough to start the whole film. This is cognitive reactivity. After three or more episodes, relapse depends less on big events and more on this inner slide. MBCT trains exactly this moment: notice, step back, use the plan.
+
+After one or two episodes, relapse more often follows a real blow, such as a loss. Decentring helps less against that, so the benefit is less clear.
+
+**In practice.** Offer it when the person is **well**, not in the middle of severe depression. It also suits people who still have some symptoms left. It is no reason to stop an antidepressant without the doctor.
 :::
 
 :::qa Eight sessions of CBT have produced no change in a depressed client. Lay out your reasoning for what to do next. [advanced]
-### Step 1: Check the measurement
-Is the scale right, and is the client reporting honestly? Ask about specific symptoms and functioning.
-### Step 2: Revisit the diagnosis
-- Bipolar depression, substance use, a medical cause, a personality disorder, or hidden trauma or abuse?
-### Step 3: Revisit the formulation
-Is the maintaining factor being targeted? An ongoing stressor (harassment, debt, abuse) may be driving the mood.
-### Step 4: Check the alliance and engagement
-Ruptures, homework not done, shame, or goals not shared.
-### Step 5: Adjust
-| Option | When |
+Begin with one sentence: no change is information, not failure. Then go from the outside to the inside.
+
+1. **Risk.** Ask again. Hopelessness grows when treatment fails.
+2. **The measure.** Does the scale fit what he tells you?
+3. **The diagnosis.** Bipolar depression, alcohol, thyroid disease, trauma?
+4. **The formulation.** Is something going on now that he is ashamed of, such as harassment, debt or violence?
+5. **The alliance.** Homework not done, politeness, goals that were never his?
+
+Then choose the change that fits:
+
+| Change | When |
 |---|---|
 | Add an antidepressant | Moderate to severe depression |
-| Switch therapy focus | For example to IPT if a role dispute is central, or behavioural activation if avoidance dominates |
-| Increase intensity | More frequent sessions, involve family |
-| Refer | Specialist care, risk, complexity |
-### Step 6: Supervision and review
-Record the decision and review in a few sessions.
+| Move to IPT | A conflict or a loss is at the centre |
+| Move to activation | He mostly withdraws |
+| More sessions, or a specialist | Risk, or several problems at once |
+
+Take it to supervision, write down the decision, and set a date for the next review.
 :::
 
 :::qa A client in DBT has missed three skills groups. Where does this sit in the target hierarchy, and how would you address it? [advanced]
-### Placement
-**Therapy-interfering behaviour**, second only to life-threatening behaviour.
-### Approach
-1. Raise it directly and without blame in individual therapy.
-2. Do a chain analysis of one missed group: vulnerability, prompting event, thoughts, feelings, actions.
-3. Identify solutions (travel, shame in the group, conflicting duties).
-4. Strengthen commitment (pros and cons, devil's advocate).
-5. Discuss in the consultation team, including any therapist behaviours contributing.
-### Why it matters
-Skills cannot be learned without attending; avoidance often repeats the client's wider pattern.
+It is **therapy-interfering behaviour**, the second level. Only life-threatening behaviour stands above it, so ask about that first.
+
+1. Say it openly and without blame: "You missed three groups. I want to understand, because I want you to stay."
+2. Do a **chain analysis** of one missed evening. What came first? What did she think at the door?
+3. Look for solutions: the bus, shame in the group, a clash with work.
+4. Strengthen her commitment with pros and cons.
+5. Ask your team what **you** may be adding to it.
+
+There is also a rule: whoever misses four weeks in a row is out of the programme until the treatment year ends. So three is the moment to act. Staying away often repeats the pattern that brought her here.
 :::
 
 :::qa Explain how ACT and CBT would each approach a client with health anxiety. [advanced]
+Before either, one proper medical check. After that, repeated tests feed the fear.
+
 | | CBT | ACT |
 |---|---|---|
-| Formulation | Misinterpretation of bodily sensations as signs of serious illness; reassurance-seeking and checking maintain it | Fusion with health thoughts and avoidance of uncertainty narrow life |
-| Techniques | Test beliefs, reduce checking and reassurance, behavioural experiments | Defusion ("I'm having the thought that this is cancer"), acceptance of uncertainty, values-based action |
-| Goal | Reduce anxiety and catastrophic beliefs | Live fully even with anxious thoughts |
-### Common ground
-Both reduce checking, reassurance-seeking and avoidance, which keep the problem going.
+| What keeps it going | Harmless feelings read as illness, checking, asking for reassurance | Taking the thought as fact, fighting uncertainty |
+| What you do | Test the belief, reduce checking, experiments | "I'm having the thought that this is cancer", make room, act on values |
+| Aim | Less fear and fewer false alarms | A full life, even with the thought |
+
+**The common ground** is larger than the table shows. Both cut down checking, reassurance and avoiding, because these keep the problem alive.
 :::
 
 :::qa A client in IPT for a role dispute with her mother-in-law describes repeated fights. Plan two sessions. [advanced]
-### Session A
-1. Clarify the dispute: what each wants, expectations around cooking, money, childcare.
-2. Identify the stage: renegotiation (still talking), impasse (silent standoff) or dissolution.
-3. Communication analysis of one recent fight, word for word.
-4. Link the dispute to her mood.
-### Session B
-1. Explore options: what could she ask for, what might she offer, who else could help (husband).
-2. Role-play a calm request using "I" statements.
-3. Plan when to try it.
-4. Review the result next session and link changes to mood.
-### Cultural note
-Joint-family hierarchies shape what is possible; involve the husband if she wishes.
+**Before session A:** see her alone and ask whether anyone hits, threatens or controls her. If yes, this is violence and needs a safety plan and a senior, not a dispute plan.
+
+**Session A**
+
+1. What does each want? Kitchen, money, children, respect.
+2. Which stage is it: still talking, silent standoff, or over?
+3. One quarrel, word for word. What did she want to say, and what arrived?
+4. Link it to the mood: "What happened to your mood that evening?"
+
+**Session B**
+
+1. Options: what could she ask for, what could she offer, who could help?
+2. Role-play a calm request: "I feel tired when I cook alone. I would like help on two days."
+3. Fix a good moment to try it.
+4. Next time, look at the result and at the mood.
+
+In a joint family rank matters. An open demand may cost her more than a talk through her husband. Let **her** choose the way.
 :::
 
 :::qa Describe how you would evaluate the evidence for a new therapy marketed in India as "a 3-session cure for depression". [advanced]
-### Questions
-1. Are there **randomised controlled trials**, independent of the developers?
-2. What was the **comparison**: waitlist (weak), usual care, or an established therapy (strong)?
-3. Were outcomes measured **blind**, with validated scales?
-4. How many dropped out, and were they included in analysis?
-5. Was there **follow-up** beyond the end of treatment?
-6. Were results **replicated** in Indian samples?
-7. Are **harms** reported?
-### Red flags
-Claims of cure, testimonials instead of trials, very high success rates, expensive training with secret methods.
-### Conclusion
-Without good evidence, recommend established, evidence-based treatments.
+Ask seven questions:
+
+1. Are there **randomised trials**, done by people other than the inventors?
+2. What was it **compared** with? A waiting list is easy to beat. An established therapy is not.
+3. Did the raters **not know** who had which treatment?
+4. How many **dropped out**, and were they counted?
+5. Was there a **follow-up** after months?
+6. Was it **repeated**, also in India?
+7. Were **harms** reported?
+
+**Warning signs:** the word "cure", success stories instead of trials, 95 per cent success, costly training in a "secret" method.
+
+**Conclusion.** Without good evidence, recommend an established treatment. Tell the family kindly why, because hope is what is being sold. More in [[testing a new claim -> anxiety/5.2]].
 :::
 
 :::qa What does research say about the therapeutic alliance and ruptures? [advanced]
-### The alliance
-Across many studies, a stronger alliance predicts better outcome across therapy types, with a small-to-moderate effect.
-### Ruptures
-Breakdowns in agreement or bond (withdrawal, confrontation) are common.
-### Repair
-- Notice the rupture.
-- Invite the client to talk about what happened.
-- Acknowledge your part without defensiveness.
-- Adjust tasks or goals.
-### Finding
-Repaired ruptures are associated with good outcomes, sometimes better than therapies with no rupture at all. Training therapists in rupture repair improves process.
+**Alliance.** Across hundreds of studies a stronger alliance goes with a better result, in all kinds of therapy. The link is small to moderate and very steady.
+
+**Ruptures** are breaks in agreement or trust. Some clients attack: "This is useless." Others withdraw and become polite, silent or late. The second kind is easy to miss.
+
+**Repair:**
+
+1. Notice it.
+2. Invite: "Did something I said last week hurt you?"
+3. Own your part, without excuses.
+4. Change the task or the goal.
+
+**Finding.** A repaired rupture goes with good results, sometimes better than therapy without any. Therapists can train this skill.
 :::
 
 :::qa How would you choose between CBT, IPT and behavioural activation for a woman with postpartum depression in rural India? [advanced]
-| Factor | Consideration |
+**Safety first.** Ask about thoughts of harming herself **or the baby**, about voices, strange beliefs, and about nights without need for sleep. Any of these is an **emergency**: she needs psychiatric care today, and she and the baby are not left alone.
+
+If she is safe, ask what keeps it going:
+
+| What stands in front | Start with |
 |---|---|
-| Severity and risk | Assess first; severe illness or psychotic features need psychiatric care urgently |
-| Main maintaining factor | Withdrawal and inactivity suggest behavioural activation; role transition or marital conflict suggests IPT; negative beliefs about being a bad mother suggest CBT |
-| Delivery | Task-shared options (behavioural activation or CBT-based programmes for perinatal depression) work with community health workers |
-| Family | Involve the husband and mother-in-law if she wishes |
-| Breastfeeding | Psychological treatment avoids medicine exposure; medicines can be used safely when needed |
-### Choice
-For mild to moderate illness in this setting, a task-shared, behaviour-focused programme is often the most feasible first step, stepping up if needed.
+| She withdraws and does nothing for herself | Behavioural activation |
+| A new role, a conflict with husband or in-laws | IPT |
+| "I am a bad mother" | CBT |
+
+In a village the way of delivery decides as well. A short programme based on activation or CBT, led by a supervised health worker, is often the most realistic start. Include husband and mother-in-law **if she wishes**.
+
+If it is moderate or severe, or does not improve, step up. There are antidepressants that can be used while breastfeeding. A doctor decides this with her.
 :::
 
 :::qa A client with chronic schizophrenia asks for "talk therapy". Which options have evidence, and what are realistic goals? [advanced]
-| Option | Goals |
+Yes, and it stands **beside** his medicine.
+
+| Option | What it can bring |
 |---|---|
-| CBT for psychosis | Reduce distress from voices and delusions, improve coping (modest effects) |
-| Family interventions | Reduce relapse and carer burden |
-| Social skills training | Improve everyday social functioning |
-| Cognitive remediation | Improve attention, memory and executive skills |
-| Supported employment | Work and income |
-| Supportive therapy | Stability, coping, alliance |
-### Realistic goals
-Better coping, fewer relapses, more activity and relationships, and meaningful roles, alongside medicine.
+| Family work | Fewer relapses, less burden |
+| CBT for psychosis | Less distress from voices and beliefs, modest effect |
+| Social skills training | Easier daily contact |
+| Cognitive remediation | Better attention and memory |
+| Supported employment | Paid work |
+| Supportive therapy | Stability, someone who knows him |
+
+**Realistic goals:** to cope better, relapse less, do more, know more people, and have a role that counts. "No voices ever again" is not a fair promise. Ask **him** first: "If the talks help, what will be different in your day?"
 :::
 
 :::qa What are the main ethical issues in delivering therapy online across state or national borders? [advanced]
-1. **Jurisdiction**: is practice permitted where the client is located?
-2. **Competence** in remote work.
-3. **Crisis planning**: local emergency contacts and services.
-4. **Privacy**: secure platforms; the client's private space; recording only with consent.
-5. **Consent**: an agreement covering these points.
-6. **Records and data**: storage location and data protection law.
-7. **Payment and boundaries**: clear policies.
+1. **Law of the place:** may you practise where the client is sitting?
+2. **Competence:** have you learned to work through a screen?
+3. **Emergency:** at the start of each session, ask where she is. Keep the number of a local contact and local services.
+4. **Privacy:** a safe platform, a closed door on both sides, no recording without consent.
+5. **Consent:** a written agreement about all of this.
+6. **Records:** where is the data kept, and under which law?
+7. **Money and limits:** fees, messages at night, missed sessions.
+
+If you cannot arrange help in an emergency where she lives, do not take on a client at high risk online. How Indian rules see this is in [[confidentiality and records -> ethics-law/2.5]].
 :::
 
 :::qa Design an outcome monitoring system for a small counselling centre. [advanced]
-### Components
-1. **Measures**: brief, validated scales in local languages (for example PHQ-9 for depression, GAD-7 for anxiety, a general distress scale).
-2. **Timing**: at intake, every session or every few sessions, and at the end.
-3. **Feedback**: therapists see scores with alerts when a client is "not on track".
-4. **Review**: discuss off-track clients in supervision.
-5. **Privacy**: secure storage, consent.
-6. **Service data**: drop-out, waiting times, recovery rates, compared over time.
-### Benefit
-Monitoring with feedback helps catch deterioration early and improves outcomes, especially for clients at risk of not improving.
-:::
+Keep it so simple that tired people will do it.
 
+1. **Measures:** short, tested, free scales in the local language. PHQ-9 for depression, GAD-7 for anxiety, one general scale.
+2. **Times:** at the start, at every session, at the end.
+3. **Feedback:** the therapist sees the curve **before** the session, with a mark for people who are off track.
+4. **Risk rule:** look at the PHQ-9 question on thoughts of death or self-harm each time. Any "yes" is followed up the **same day** by a trained person, and a senior is told.
+5. **Supervision:** off-track clients are discussed first.
+6. **Privacy:** consent and safe storage.
+7. **The centre as a whole:** drop-out, waiting time, share of people who recover.
+
+The benefit is greatest for people who are getting worse without anyone seeing it. Never use the numbers to punish therapists, or the numbers will soon be wrong.
+:::
 `;

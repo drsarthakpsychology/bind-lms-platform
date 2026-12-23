@@ -105,11 +105,9 @@ describe("POST /admin/courses/:id/people", () => {
     expect((await post({ action: "enroll", userIds: [STUDENT_ID], cohortId: FOREIGN })).status).toBe(404);
     // An ended batch is out of the admin's view, so to a stale screen it is not there.
     expect((await post({ action: "enroll", userIds: [STUDENT_ID], cohortId: ENDED })).status).toBe(404);
-    // Ticked in "Batches I see" it is listed again, and still takes nobody new.
+    // An old tick in "Batches I see" does not bring it back: only reopening does.
     G.db.tables.feature_flags = [...(G.db.tables.feature_flags ?? []), { key: `batch:${ENDED}`, status: "unlocked" }];
-    const ended = await read(await post({ action: "enroll", userIds: [STUDENT_ID], cohortId: ENDED }));
-    expect(ended.status).toBe(400);
-    expect(ended.error?.message).toBe("Cohort One has ended. Pick a running cohort.");
+    expect((await post({ action: "enroll", userIds: [STUDENT_ID], cohortId: ENDED })).status).toBe(404);
     expect(h.add).not.toHaveBeenCalled();
   });
   it("unenrols and answers only this course's cohorts they left, for Undo", async () => {

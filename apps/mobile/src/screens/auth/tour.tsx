@@ -18,7 +18,7 @@ export const TOUR_TABS: { id: string; area: Area; name: string; icon: IconType; 
   { id: "learn", area: "learn", name: "Learn", icon: BookOpen, line: "Lectures, study topics, medicines.", points: ["Watch lectures and keep your place", "Look up any medicine or note", "Send assignments and ask doubts"] },
   { id: "practise", area: "practise", name: "Practise", icon: Target, line: "Cases and games for your clinical eye.", points: ["A case of the day in about five minutes", "Games that train what you notice", "Practice sets and full mocks"] },
   { id: "clinic", area: "home", name: "Clinic", icon: CalendarDays, line: "OPD, classes, leave, attendance.", points: ["Your OPD days, your team and your cases", "Scan in for a class", "Leave, and how your attendance stands"] },
-  { id: "me", area: "me", name: "Me", icon: User, line: "Your progress and your settings.", points: ["Progress and certificates", "Leaderboard and class wall", "Text size, vibration, PIN and fingerprint"] },
+  { id: "me", area: "me", name: "Me", icon: User, line: "Your progress and your settings.", points: ["Progress and certificates", "Leaderboard and your record", "Text size, vibration, PIN and fingerprint"] },
 ];
 
 /* Shown once on this phone, after the first sign-in. */

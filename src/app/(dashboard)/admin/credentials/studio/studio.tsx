@@ -371,7 +371,7 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
                             onChange={(e) => setPicked((list) => list.map((x) => (x.userId === p.userId ? { ...x, name: e.target.value } : x)))}
                           />
                           <p className="mt-1 type-caption text-muted-foreground [overflow-wrap:anywhere]">{s?.roll ?? "No roll number"} · {s?.email || "no email on file"}</p>
-                          <AttendanceLine pct={attendance.of(p.userId)} min={attendance.min(p.userId)} />
+                          <AttendanceLine pct={attendance.of(p.userId)} min={attendance.min(p.userId)} cases={attendance.cases(p.userId)} />
                         </div>
                         {locked ? null : <RemoveButton name={p.name} onClick={() => setPicked((list) => list.filter((x) => x.userId !== p.userId))} />}
                       </li>
@@ -638,7 +638,7 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
           </ul>
           {low ? (
             <p role="status" className="type-small font-semibold text-status-pending-fg">
-              {low === 1 ? "1 student has" : `${low} students have`} less attendance than their batch needs. You can still give the {low === 1 && count === 1 ? "certificate" : "certificates"}.
+              {low === 1 ? "1 student has" : `${low} students have`} not done everything their batch needs. You can still give the {low === 1 && count === 1 ? "certificate" : "certificates"}.
             </p>
           ) : null}
           {seed?.replaces ? <p className="type-small text-muted-foreground">The old certificate will show as revoked and point to the new one.</p> : null}

@@ -13,6 +13,7 @@ import { quotaOf, toVisit, visitTally, countsAsLeave } from "./cases";
 import { approvedLeaveMap, balance, daysOffCovers, earlyLeaveMap, type DaysOffRow } from "./leave";
 import { localDate } from "./time";
 import { isEnded } from "@/lib/cohorts/ended";
+import { countsFrom, currentFirst, pickedDay } from "@/lib/cohorts/joining";
 import { offlineDone, softAll } from "./papers/records";
 import { listTaking, type ListStudentRow } from "./round-list";
 import { batchOfKind, toSession } from "./timetable";
@@ -75,11 +76,11 @@ export function chunk<T>(list: readonly T[], n = 200): T[][] {
 
 /* ------------------------------------------------------------ people */
 
-export type Person = { userId: string; name: string | null; roll: string | null; joinedOn: string | null };
+export type Person = { userId: string; name: string | null; roll: string | null; joinedOn: string | null; /** The first day an admin picked; none for most. Only this one leaves earlier days out. */ firstDay?: string | null };
 
 /** The students of a cohort (role student), with the day they were added. */
 export async function cohortStudents(db: Db, cohortId: string): Promise<Person[]> {
-  const members = await fetchAll<{ user_id: string; added_at: string | null }>(() => db.from("cohort_members").select("user_id, added_at").eq("cohort_id", cohortId));
+  const members = await fetchAll<{ user_id: string; added_at: string | null; first_day?: string | null }>(() => db.from("cohort_members").select("*").eq("cohort_id", cohortId));
   if (!members.length) return [];
   const people: { id: string; name: string | null; roll_number: string | null; role: string; email?: string | null; is_test?: boolean | null; status?: string | null; block_reason?: string | null }[] = [];
   for (const ids of chunk(members.map((m) => m.user_id))) {
@@ -95,7 +96,7 @@ export async function cohortStudents(db: Db, cohortId: string): Promise<Person[]
   };
   return members
     .filter((m) => counts(m.user_id))
-    .map((m) => ({ userId: m.user_id, name: byId.get(m.user_id)?.name ?? null, roll: byId.get(m.user_id)?.roll_number ?? null, joinedOn: m.added_at ? localDate(Date.parse(m.added_at)) : null }))
+    .map((m) => ({ userId: m.user_id, name: byId.get(m.user_id)?.name ?? null, roll: byId.get(m.user_id)?.roll_number ?? null, joinedOn: m.added_at ? localDate(Date.parse(m.added_at)) : null, firstDay: pickedDay(m) }))
     .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "") || a.userId.localeCompare(b.userId));
 }
 
@@ -163,7 +164,8 @@ export async function studentCohort(db: Db, userId: string, requested?: string |
     if (!memberOf.includes(requested)) throw new ApiFail("forbidden", "That is not your cohort.");
     return { cohortId: requested, joinedOn: joined(requested), memberOf };
   }
-  const sorted = [...rows].sort((a, b) => String(b.added_at ?? "").localeCompare(String(a.added_at ?? "")));
+  // A batch they only join later never hides the one they are in now.
+  const sorted = currentFirst(rows, Date.now());
   const set = must(await db.from("clinic_opd_settings").select("cohort_id").in("cohort_id", memberOf), [] as { cohort_id: string }[]);
   const withClinic = sorted.find((r) => set.some((s) => s.cohort_id === r.cohort_id));
   const pick = (withClinic ?? sorted[0]!).cohort_id;
@@ -211,6 +213,8 @@ export type Bundle = {
   daysOff?: DaysOffRow[];
   /** OPD days whose case PDF waits for the admin ("waiting") or was sent back ("back"), by assignment id: not missed meanwhile. */
   sentVisits?: ReadonlyMap<string, "waiting" | "back">;
+  /** The first day an admin picked for a student (src/lib/cohorts/joining.ts): nothing before it counts as missed. Someone with none picked is not in it. Empty when unreadable. */
+  joined?: ReadonlyMap<string, string>;
 };
 
 export async function loadBundle(db: Db, cohortId: string, userId?: string, opts: { now?: number } = {}): Promise<Bundle> {
@@ -239,7 +243,26 @@ export async function loadBundle(db: Db, cohortId: string, userId?: string, opts
   const online = await marksForBundle(db, cohortId, userId, sessionById, att, opts.now ?? Date.now());
   const daysOff = await approvedDaysOff(db, cohortId, userId);
   const sentVisits = await openSubmissions(db, cohortId, userId);
-  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff, sentVisits };
+  const joined = await joinDays(db, cohortId, userId);
+  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff, sentVisits, joined };
+}
+
+/** The picked first days in the batch. Never fails a read: unreadable means every day counts, as before. */
+async function joinDays(db: Db, cohortId: string, userId?: string): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  try {
+    const rows = await softAll<{ user_id: string; added_at: string | null; first_day?: string | null }>(() => {
+      const q = db.from("cohort_members").select("*").eq("cohort_id", cohortId);
+      return (userId ? q.eq("user_id", userId) : q).order("user_id");
+    });
+    for (const r of rows ?? []) {
+      const d = pickedDay(r);
+      if (d) out.set(r.user_id, d);
+    }
+  } catch {
+    // Quiet.
+  }
+  return out;
 }
 
 /** OPD days with a case PDF not decided yet. Never fails a read: before the papers step there are none. */
@@ -315,8 +338,9 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
   return sessions.map((row) => {
     const s = toSession(row);
     const isAssigned = s.batch ? assigned.has(`${s.date}|${s.batch}`) : false;
-    const required = s.batch ? isAssigned : s.compulsory;
+    // Before a picked first day nothing is asked of them (a mark already there still counts).
     const att = attBy.get(s.id) ?? null;
+    const required = (s.batch ? isAssigned : s.compulsory) && (Boolean(att) || countsFrom(b.joined?.get(userId), s.date));
     // Days off excuse only a day not come to: a student who came anyway is present.
     const excused = leaveMap.has(s.id) || (!att?.in_at && off(s.date, isAssigned));
     const missedOpd = !excused && missed.has(s.id);
@@ -372,8 +396,14 @@ export function myVisits(b: Bundle, userId: string, today: string): ClinicVisit[
   const logs = new Map(b.logs.filter((l) => l.user_id === userId).map((l) => [l.assignment_id, l]));
   const attIn = new Set(b.att.filter((a) => a.user_id === userId && a.in_at).map((a) => a.session_id));
   const absent = new Set(b.att.filter((a) => a.user_id === userId && !a.in_at).map((a) => a.session_id));
+  const from = b.joined?.get(userId);
+  const marked = (a: AssignmentRow) => {
+    const s = opdSessionOf(b, a.date, a.batch);
+    return Boolean(s) && (attIn.has(s!.id) || absent.has(s!.id));
+  };
   return b.assignments
-    .filter((a) => a.user_id === userId)
+    // An OPD day before a picked first day is not theirs, unless something was already done on it (a case, a mark, a paper).
+    .filter((a) => a.user_id === userId && (countsFrom(from, a.date) || logs.has(a.id) || Boolean(b.sentVisits?.has(a.id)) || marked(a)))
     .sort((x, y) => x.date.localeCompare(y.date))
     .map((a) => {
       const s = opdSessionOf(b, a.date, a.batch);

@@ -51,26 +51,18 @@ const tables: Tables = {
 };
 
 describe("admin reports queue", () => {
-  it("shows wall and Doubts reports together, anonymous wall authors staying hidden", async () => {
+  it("shows reports from Doubts only: the class wall is gone, its old reports stay in the table", async () => {
     const out = await wallReports(fake(tables, true));
     expect(out.map((r) => [r.id, r.source, r.about, r.kind, r.author])).toEqual([
-      ["r1", "wall", "content", "post", null],
       ["r2", "doubts", "person", "reply", "Bela"],
       ["r3", "doubts", "content", "post", "Asha"],
     ]);
-    expect(out[1]).toMatchObject({ text: "an unkind answer", authorId: "u2", where: "Why is it so" });
-    expect(out[2]).toMatchObject({ text: "Why is it so\nPlease explain", reason: "No reason given" });
-  });
-
-  it("still shows wall reports before the doubts SQL has been run", async () => {
-    const out = await wallReports(fake({ ...tables, wall_reports: [tables.wall_reports![0]!] }, false));
-    expect(out).toHaveLength(1);
-    expect(out[0]).toMatchObject({ id: "r1", text: "wall words", source: "wall" });
+    expect(out[0]).toMatchObject({ text: "an unkind answer", authorId: "u2", where: "Why is it so" });
+    expect(out[1]).toMatchObject({ text: "Why is it so\nPlease explain", reason: "No reason given" });
   });
 
   it("labels each report in plain words", () => {
     expect(reportLabel({ source: "doubts", about: "person", kind: "reply", author: "Bela", where: null })).toBe("The person who wrote this answer in Doubts by Bela");
     expect(reportLabel({ source: "doubts", about: "content", kind: "post", author: null, where: null })).toBe("A doubt");
-    expect(reportLabel({ source: "wall", about: "content", kind: "reply", author: null, where: null })).toBe("A reply on the class wall");
   });
 });

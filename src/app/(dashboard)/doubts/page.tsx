@@ -5,10 +5,7 @@ import { loadConduct } from "@/lib/wall/conduct";
 import { doubtsReady, loadDoubts } from "@/lib/doubts/data";
 import { DoubtsBoard } from "./doubts-ui";
 import Link from "next/link";
-import { ArrowRight, MessagesSquare } from "lucide-react";
 import { ToolHeader } from "@/components/help/tool-header";
-import { loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
-import { blockedBy } from "@/lib/access/features";
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { uiV2Role } from "@/lib/ui/v2-server";
 import { PageFrame, EmptyLine } from "@/components/ds";
@@ -46,10 +43,6 @@ export default async function DoubtsPage({ searchParams }: { searchParams: Promi
 
   const [cohorts, conduct] = await Promise.all([loadMyCohorts(session.profile.id), loadConduct(session.profile)]);
   const items = await loadDoubts({ userId: session.profile.id, isAdmin, cohortIds: cohorts.map((c) => c.id), cohortFilter: isAdmin ? sp.cohort ?? null : null });
-  // The Wall link shows only where the Wall opens: full accounts, not switched off for this student.
-  const myBlocks: BlocksRead = session.profile.role === "student" ? await loadMyBlocks(session.profile.id) : { ready: true, blocked: [] };
-  const wallBlocked = myBlocks.ready ? blockedBy("/wall", myBlocks.blocked) : "/wall"; // unreadable blocks: hide the Wall
-  const showWall = !isAdmin && session.profile.scope !== "lectures_only" && !wallBlocked;
   const group = cohorts.length ? cohorts.map((c) => c.name).join(" & ") : "your batch";
 
   if (v2) {
@@ -60,7 +53,6 @@ export default async function DoubtsPage({ searchParams }: { searchParams: Promi
         canAskCohort={cohorts[0]?.id ?? null}
         canAsk={!isAdmin}
         group={isAdmin ? undefined : group}
-        showWall={showWall}
         conduct={conduct}
         adminNote={
           isAdmin ? (
@@ -93,12 +85,6 @@ export default async function DoubtsPage({ searchParams }: { searchParams: Promi
         </p>
       ) : null}
       <DoubtsBoard viewerId={session.profile.id} items={items} canAskCohort={cohorts[0]?.id ?? null} canAsk={!isAdmin} conduct={conduct} />
-      {/* The batch Wall is not a menu place of its own: it opens from here. */}
-      {showWall ? (
-        <Link href="/wall" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-link underline-offset-4 hover:underline">
-          <MessagesSquare className="size-4" aria-hidden /> Wall: posts from your batch <ArrowRight className="size-4" aria-hidden />
-        </Link>
-      ) : null}
     </div>
   );
 }

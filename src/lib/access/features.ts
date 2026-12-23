@@ -15,7 +15,6 @@ const SECTIONS: Feature[] = [
   { key: "rankings", label: "Overall leaderboard", paths: ["/leaderboard", "/practice/leaderboard"], group: "Sections" },
   { key: "doubts", label: "Doubts", paths: ["/doubts"], group: "Sections" },
   { key: "journey", label: "My journey", paths: ["/journey"], group: "Sections" },
-  { key: "wall", label: "Wall", paths: ["/wall"], group: "Sections" },
   { key: "journal", label: "Journal", paths: ["/reflect"], group: "Sections" },
 ];
 

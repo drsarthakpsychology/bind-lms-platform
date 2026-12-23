@@ -74,7 +74,7 @@ export async function computePracticeStates(
 
   // Every count is independent: read them all at once (one round trip, not nine).
   const today = { todayOnly: true } as const;
-  const [activeSessions, completeToday, mseToday, mseCount, osceToday, osceCount, formToday, formCount, sctToday, sctCount, pairCount, wallCount, libCount] = await Promise.all([
+  const [activeSessions, completeToday, mseToday, mseCount, osceToday, osceCount, formToday, formCount, sctToday, sctCount, pairCount, libCount] = await Promise.all([
     countRows(supabase, "sim_sessions", userId, { status: "active" }),
     countRows(supabase, "sim_sessions", userId, { status: "complete", todayOnly: true, todayCol: "ended_at" }),
     countRows(supabase, "mse_attempts", userId, today),
@@ -86,7 +86,6 @@ export async function computePracticeStates(
     countRows(supabase, "sct_attempts", userId, today),
     countRows(supabase, "sct_attempts", userId),
     countRows(supabase, "pair_sessions", userId, { or: `student_a.eq.${userId},student_b.eq.${userId}` }),
-    countRows(supabase, "wall_posts", userId, { userCol: "author_id" }),
     countRows(supabase, "library_notes", userId),
   ]);
 
@@ -113,8 +112,6 @@ export async function computePracticeStates(
   // --- Peer Role-Play: pair_sessions (a OR b) ---
   if (pairCount > 0) out["/practice/role-play"] = { state: "in_progress", progress: `${pairCount} session${pairCount === 1 ? "" : "s"}` };
 
-  // --- Cohort Wall: wall_posts (author_id) ---
-  if (wallCount > 0) out["/wall"] = { progress: `${wallCount} post${wallCount === 1 ? "" : "s"}` };
 
   // --- Case Library: library_notes ---
   if (libCount > 0) out["/practice/library"] = { progress: `${libCount} note${libCount === 1 ? "" : "s"}` };

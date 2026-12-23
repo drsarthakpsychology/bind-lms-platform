@@ -13,6 +13,7 @@ export type QuickType = "criteria" | "summary" | "differential" | "distinction" 
 /** Where a link goes in the app. Same shape as the app's AppTarget, so the app can open it directly. */
 export type QuickTarget =
   | { screen: "studyModule"; moduleId: string; web: string }
+  | { screen: "game"; game: string | null; web: string }
   | { screen: "studyNote"; noteId: string; web: string }
   | { screen: "practice"; tool: string | null; web: string }
   | { screen: "unknown"; web: string };

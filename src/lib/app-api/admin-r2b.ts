@@ -206,7 +206,7 @@ export const isFlagKey = async (admin: SupabaseClient, key: string) => {
   return Boolean(data);
 };
 
-/* -------------------------------------------------------- wall reports */
+/* ------------------------------------------------------ reported doubts */
 
 export type AdminWallReport = {
   id: string;
@@ -226,32 +226,25 @@ export type AdminWallReport = {
 };
 
 type ReportRow = { id: string; post_id: string | null; reply_id: string | null; doubt_id?: string | null; doubt_reply_id?: string | null; reported_user_id?: string | null; about?: string | null; reason: string | null; created_at: string };
-type Written = { id: string; content: string; author_id: string; is_anonymous: boolean };
 
 export async function wallReports(admin: SupabaseClient): Promise<AdminWallReport[]> {
   // Before the doubts step is run the new columns do not exist: read the old ones.
   const wide = await admin.from("wall_reports").select("id, post_id, reply_id, doubt_id, doubt_reply_id, reported_user_id, about, reason, status, created_at").eq("status", "open").order("created_at", { ascending: true }).limit(100);
-  const list = ((wide.error ? (await admin.from("wall_reports").select("id, post_id, reply_id, reason, status, created_at").eq("status", "open").order("created_at", { ascending: true }).limit(100)).data : wide.data) ?? []) as ReportRow[];
-  const ids = (k: "post_id" | "reply_id" | "doubt_id" | "doubt_reply_id") => [...new Set(list.map((r) => r[k]).filter(Boolean))] as string[];
-  const postIds = ids("post_id");
-  const replyIds = ids("reply_id");
+  const all = ((wide.error ? (await admin.from("wall_reports").select("id, post_id, reply_id, reason, status, created_at").eq("status", "open").order("created_at", { ascending: true }).limit(100)).data : wide.data) ?? []) as ReportRow[];
+  // The class wall is gone (23 Dec 2026): an old report on a wall post has nowhere to lead, so only Doubts ones are listed.
+  const list = all.filter((r) => r.doubt_id);
+  const ids = (k: "doubt_id" | "doubt_reply_id") => [...new Set(list.map((r) => r[k]).filter(Boolean))] as string[];
   const doubtIds = ids("doubt_id");
   const doubtReplyIds = ids("doubt_reply_id");
   const none = Promise.resolve({ data: [] as never[] });
-  const [{ data: posts }, { data: replies }, { data: doubts }, { data: doubtReplies }] = await Promise.all([
-    postIds.length ? admin.from("wall_posts").select("id, content, author_id, is_anonymous").in("id", postIds) : none,
-    replyIds.length ? admin.from("wall_replies").select("id, content, author_id, is_anonymous").in("id", replyIds) : none,
+  const [{ data: doubts }, { data: doubtReplies }] = await Promise.all([
     doubtIds.length ? admin.from("doubts").select("id, title, body, user_id").in("id", doubtIds) : none,
     doubtReplyIds.length ? admin.from("doubt_replies").select("id, body, user_id").in("id", doubtReplyIds) : none,
   ]);
-  const byPost = new Map(((posts ?? []) as Written[]).map((p) => [String(p.id), p]));
-  const byReply = new Map(((replies ?? []) as Written[]).map((p) => [String(p.id), p]));
   const byDoubt = new Map(((doubts ?? []) as { id: string; title: string; body: string | null; user_id: string }[]).map((p) => [String(p.id), p]));
   const byDoubtReply = new Map(((doubtReplies ?? []) as { id: string; body: string; user_id: string }[]).map((p) => [String(p.id), p]));
   const authorIds = [
     ...new Set([
-      ...((posts ?? []) as Written[]).map((p) => p.author_id),
-      ...((replies ?? []) as Written[]).map((p) => p.author_id),
       ...[...byDoubt.values()].map((d) => d.user_id),
       ...[...byDoubtReply.values()].map((d) => d.user_id),
       ...list.map((r) => r.reported_user_id),
@@ -261,16 +254,11 @@ export async function wallReports(admin: SupabaseClient): Promise<AdminWallRepor
   const nameOf = new Map((people ?? []).map((p) => [String(p.id), (p.name as string | null) || (p.email as string | null) || null]));
   return list.map((r): AdminWallReport => {
     const base = { id: String(r.id), reason: (r.reason as string | null) || "No reason given", at: String(r.created_at) };
-    if (r.doubt_id) {
-      const d = byDoubt.get(String(r.doubt_id));
-      const dr = r.doubt_reply_id ? byDoubtReply.get(String(r.doubt_reply_id)) : null;
-      const writer = String((dr ? dr.user_id : d?.user_id) ?? r.reported_user_id ?? "");
-      const text = r.doubt_reply_id ? (dr ? dr.body : "(the answer was deleted)") : d ? [d.title, d.body].filter(Boolean).join("\n") : "(the doubt was deleted)";
-      return { ...base, kind: r.doubt_reply_id ? "reply" : "post", text, author: writer ? (nameOf.get(writer) ?? null) : null, authorId: writer || null, source: "doubts", about: r.about === "person" ? "person" : "content", where: d?.title ?? null };
-    }
-    const c = r.reply_id ? byReply.get(String(r.reply_id)) : byPost.get(String(r.post_id));
-    const uid = c?.author_id && !c.is_anonymous ? String(c.author_id) : null;
-    return { ...base, kind: r.reply_id ? "reply" : "post", text: c ? String(c.content ?? "") : r.reply_id ? "(the reply was deleted)" : "(the post was deleted)", author: uid ? (nameOf.get(uid) ?? null) : null, authorId: uid, source: "wall", about: "content" };
+    const d = byDoubt.get(String(r.doubt_id));
+    const dr = r.doubt_reply_id ? byDoubtReply.get(String(r.doubt_reply_id)) : null;
+    const writer = String((dr ? dr.user_id : d?.user_id) ?? r.reported_user_id ?? "");
+    const text = r.doubt_reply_id ? (dr ? dr.body : "(the answer was deleted)") : d ? [d.title, d.body].filter(Boolean).join("\n") : "(the doubt was deleted)";
+    return { ...base, kind: r.doubt_reply_id ? "reply" : "post", text, author: writer ? (nameOf.get(writer) ?? null) : null, authorId: writer || null, source: "doubts", about: r.about === "person" ? "person" : "content", where: d?.title ?? null };
   });
 }
 

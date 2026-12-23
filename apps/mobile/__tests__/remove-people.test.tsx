@@ -1,7 +1,7 @@
 /**
  * Remove people (More > Remove people, and the Access tab of a student):
- * Remove access is the default and can be undone, Delete account needs the
- * name typed, deletion requests can be approved or declined, view admins
+ * end and keep the records (Reopen undoes it), or delete everything for good
+ * (counts first, name typed), deletion requests can be approved or declined, view admins
  * see everything locked.
  */
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
@@ -25,11 +25,11 @@ beforeAll(async () => {
   await session.boot();
 });
 
-/** Switch to the Everyone list (pressing again if a tap guard swallowed the first press). */
+/** Switch to the Students and staff list (pressing again if a tap guard swallowed the first press). */
 async function everyone() {
-  await screen.findByText("Everyone");
+  await screen.findByText("Students and staff");
   await waitFor(() => {
-    if (!screen.queryByTestId("remove-search")) fireEvent.press(screen.getByText("Everyone"));
+    if (!screen.queryByTestId("remove-search")) fireEvent.press(screen.getByText("Students and staff"));
     expect(screen.getByTestId("remove-search")).toBeTruthy();
   }, { timeout: 3000 });
 }
@@ -44,7 +44,7 @@ describe("pure parts", () => {
     expect(nameMatches("", "")).toBe(false);
   });
   it("reads a broken answer without crashing", () => {
-    expect(removalFrom(null)).toEqual({ people: [], requests: [], requestsReady: true, activeSupers: 0, canWrite: false });
+    expect(removalFrom(null)).toEqual({ people: [], requests: [], requestsReady: true, activeSupers: 0, canWrite: false, batches: [] });
     expect(removalFrom({ people: [{ id: "x", state: "weird", role: "boss" }] }).people[0]).toMatchObject({ state: "active", role: "student", name: "No name" });
   });
 });
@@ -68,14 +68,29 @@ describe("as the Super Admin", () => {
     expect(screen.queryByTestId("remove-pick-access")).toBeNull();
   });
 
-  it("an unfinished delete opens on Delete (to finish), never Restore", async () => {
+  it("delete stays off until the name is typed, then deletes", async () => {
+    await render(<RemoveBlock id="s1" name="Aanya Sharma" />);
+    fireEvent.press(await screen.findByTestId("remove-open"));
+    fireEvent.press(await screen.findByTestId("remove-pick-delete"));
+    // The numbers first, and the certificates go too.
+    expect(await screen.findByText("Attendance marks")).toBeTruthy();
+    expect(screen.getByText("Removes their certificates. The check page then finds nothing.")).toBeTruthy();
+    fireEvent.press(screen.getByTestId("remove-confirm"));
+    expect(removeMock.state().people.some((p) => p.id === "s1")).toBe(true);
+    fireEvent.changeText(screen.getByTestId("remove-typed"), "aanya sharma");
+    await waitFor(() => expect(screen.getByTestId("remove-confirm").props.accessibilityState.disabled).toBe(false));
+    fireEvent.press(screen.getByTestId("remove-confirm"));
+    await waitFor(() => expect(removeMock.state().people.some((p) => p.id === "s1")).toBe(false));
+  });
+
+  it("an unfinished delete opens on Delete (to finish), never Reopen", async () => {
     const p = removeMock.state().people.find((x) => x.id === "s2")!;
     Object.assign(p, { name: "Deleted account (clean-up not finished)", confirmWord: "Deleted account", unfinished: true });
     await render(<RemovePeopleScreen />);
     await everyone();
     fireEvent.press(await screen.findByTestId("remove-row-s2"));
     expect(await screen.findByTestId("remove-typed")).toBeTruthy();
-    expect(screen.queryByText("Restore access")).toBeNull();
+    expect(screen.queryByText("Reopen")).toBeNull();
   });
 
   it("reads the unfinished mark and the already-sent group", () => {
@@ -84,7 +99,34 @@ describe("as the Super Admin", () => {
     expect(emailReportLine({ sent: 1, failed: 0, alreadySent: 2 })).toBe("Sent 1, 2 already sent");
   });
 
-  it("a removed person can be restored from their page", async () => {
+  it("a batch: two choices; delete shows the numbers, needs its name, and goes on by itself until it is gone", async () => {
+    await render(<RemovePeopleScreen />);
+    await waitFor(() => {
+      if (!screen.queryByTestId("end-batch-c1")) fireEvent.press(screen.getByText("Batches"));
+      expect(screen.getByTestId("end-batch-c1")).toBeTruthy();
+    }, { timeout: 3000 });
+    fireEvent.press(screen.getByTestId("end-batch-c2"));
+    expect(await screen.findByText("End, keep certificates and records")).toBeTruthy();
+    fireEvent.press(screen.getByTestId("remove-pick-delete"));
+    expect(await screen.findByText("310")).toBeTruthy();
+    expect(screen.getByText(/1 person keeps their account/)).toBeTruthy();
+    // Who would lose records, by name, with the safe ending offered and a tick of its own.
+    expect(screen.getByText("Aanya Sharma: 12 attendance marks, 3 cases")).toBeTruthy();
+    expect(screen.getByTestId("staying-keep")).toBeTruthy();
+    // One press at a time: two at once leave the test renderer stuck for the tests after this one.
+    await fireEvent.changeText(screen.getByTestId("remove-typed"), "cohort two");
+    expect(screen.getByTestId("remove-confirm").props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByText(/They cannot be brought back/)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("staying-tick"));
+    await waitFor(() => expect(screen.getByTestId("remove-confirm").props.accessibilityState.disabled).toBe(false));
+    fireEvent.press(screen.getByTestId("remove-confirm"));
+    await waitFor(() => expect(removeMock.state().batches.map((b) => b.id)).toEqual(["c1"]));
+    expect(removeMock.state().runs).toBe(2);
+    // The sheet closes and the list is read again before the next test starts.
+    await waitFor(() => expect(screen.queryByTestId("end-batch-c2")).toBeNull());
+  });
+
+  it("an ended person can be reopened from their page", async () => {
     await render(<RemoveBlock id="s2" name="Rohan Mehta" />);
     fireEvent.press(await screen.findByTestId("remove-restore"));
     fireEvent.press(await screen.findByTestId("remove-confirm"));
@@ -111,7 +153,7 @@ describe("removing from the list", () => {
   beforeAll(async () => {
     await signInAs("admin@example.com");
   });
-  it("removes access from the Everyone list, with the sheet saying what is kept", async () => {
+  it("removes access from the list, with the sheet saying what is kept", async () => {
     await render(<RemovePeopleScreen />);
     await everyone();
     fireEvent.press(await screen.findByTestId("remove-row-s1"));
@@ -121,6 +163,6 @@ describe("removing from the list", () => {
     fireEvent.press(screen.getByTestId("remove-confirm"));
     await waitFor(() => expect(removeMock.state().people.find((p) => p.id === "s1")!.state).toBe("removed"));
     // The list reads again after the change.
-    expect(await screen.findByText("Removed (2)")).toBeTruthy();
+    expect(await screen.findByText("Ended (2)")).toBeTruthy();
   });
 });

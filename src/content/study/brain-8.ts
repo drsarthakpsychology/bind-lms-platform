@@ -1,23 +1,39 @@
-/* Module · Brain and behaviour, new Advanced sections: development, plasticity, and psychiatric genetics and epigenetics in depth. Original text written for VIBHA School of Psychology. */
+/* Module · Brain and behaviour, Advanced sections: development, plasticity, and psychiatric genetics and epigenetics in depth. Original text written for VIBHA School of Psychology. */
 
 export const advDevelopment = String.raw`
 ## 5.4 Building the brain: development in depth and the neurodevelopmental hypothesis [core][advanced]
-You know the outline: tube, neurons, connections, pruning, myelin. At this level each step becomes a mechanism, each mechanism has a disease, and together they support one of the most influential ideas in psychiatry: that schizophrenia and several other disorders begin long before their first symptoms.
+A young man hears his first voice at 19. When did his illness begin? Perhaps not at 19. Many researchers think that the first step was taken before he was born. To judge that claim you need to know how a brain is built, step by step, and what goes wrong at each step. The outline came in [[plasticity, development and genes -> brain/5.3]]; here is the depth.
 
-### Six processes, in overlapping order
+### From a tube to a brain
+In the first month of pregnancy a flat sheet of cells rolls up into the [[neural tube = the early tube of cells that becomes the brain and spinal cord]]. Its front end swells into three bulbs, then five, and these become the parts you know.
 
-:::widget figure
-{"id": "brain-vesicles", "quiz": true}
+:::widget link
+{"figure": "brain-vesicles", "title": "The bulbs that become the brain", "note": "The labels are hidden. Which bulb becomes the two halves of the cortex?", "with": {"quiz": true}}
 :::
 
-| Process | Mechanism | When it fails |
+The tube closes by about the fourth week, often before the woman knows that she is pregnant. That is why **folic acid** is started *before* conception, and why some medicines have to be reviewed before a pregnancy and not after it.
+
+### Making cells, and moving them
+**Neurogenesis** means making nerve cells. They are born deep inside, beside the fluid-filled centre, from parent cells, many of them [[radial glia = parent cells that also stretch out like ropes for young nerve cells to climb]]. In the middle of pregnancy the brain adds a huge number of cells every minute. If too few are made, the head and brain stay small: **microcephaly**. The Zika virus can cause this.
+
+Then the young cells travel. Think of a building filled from the ground floor up. The first cells settle in the deepest layer, and each later group climbs past them. This is **inside-out migration**. Cells that will use GABA come from elsewhere and travel sideways.
+
+When migration fails, the surface may stay smooth (**lissencephaly**), or cells get stuck on the way (**heterotopia**). Epilepsy and intellectual disability follow.
+
+### Wiring, trimming and wrapping
+Once in place, the cells must connect.
+
+| Step | What happens | If it goes wrong |
 |---|---|---|
-| **Neurogenesis** | Progenitor cells in the **ventricular zone**, many of them **radial glia**, divide; at the peak, mid-gestation, the fetal brain adds hundreds of thousands of neurons a minute | **Microcephaly** (genetic, or after Zika virus infection) |
-| **Migration** | Excitatory neurons climb radial glial fibres outward, **inside-out**: the deepest layer forms first and later neurons pass through it to settle above. Inhibitory interneurons travel **tangentially** from the ganglionic eminences | **Lissencephaly** ("smooth brain"), **heterotopias**, polymicrogyria: epilepsy, intellectual disability |
-| **Differentiation and wiring** | Axon **growth cones** follow attractive and repulsive cues (netrins, slits, semaphorins, ephrins) | Agenesis of the corpus callosum; miswired circuits |
-| **Programmed cell death** | Up to about half of neurons made die (apoptosis); survivors receive **neurotrophins** from their targets (nerve growth factor, discovered by Rita Levi-Montalcini) | Excess or deficient cell death |
-| **Synaptogenesis and pruning** | Synapses overshoot in infancy and early childhood, then **pruning** removes unused ones, guided by activity, complement proteins and microglia; prefrontal pruning continues through adolescence | Proposed excessive pruning in schizophrenia; reduced pruning in some autism models |
-| **Myelination** | Back to front and bottom to top: sensory and motor tracts first, prefrontal connections last, into the twenties and beyond | Leukodystrophies; adolescent vulnerability |
+| **Wiring** | A [[growth cone = the feeling tip of a growing nerve fibre that follows chemical signs]] leads each fibre to its target | Corpus callosum may not form |
+| **Cell death** | Up to about half of the cells die; those that reach a target are fed by **neurotrophins** | Too many or too few cells |
+| **Synapses, then pruning** | Far too many connections form, then the unused ones are cut | Too much cutting in schizophrenia, too little in autism: both are ideas under study |
+| **Myelination** | Fibres are wrapped for speed, back of the brain first, front last | Leukodystrophies |
+
+[[Pruning = cutting back the connections that are not used]] is like a gardener shaping a hedge. The prefrontal hedge is trimmed last, through the teenage years, and its fibres are still being wrapped after twenty.
+
+### Which parts are ready first?
+Put the milestones in order, and note how late the front of the brain comes.
 
 :::widget timeline
 {
@@ -34,13 +50,27 @@ You know the outline: tube, neurons, connections, pruning, myelin. At this level
 }
 :::
 
-### Sensitive periods and the role of experience
-- **David Hubel and Torsten Wiesel** sewed one eyelid of kittens shut for a few weeks early in life; the visual cortex rewired to favour the open eye, and the deprived eye stayed functionally blind even after opening. The same closure in an adult cat did little. The human counterpart is **amblyopia**, treated by patching the good eye in early childhood.
-- **Konrad Lorenz's** goslings followed the first moving object they saw (imprinting) within a narrow window.
-- **The English and Romanian Adoptees study** (Michael Rutter's group) followed children adopted out of severely depriving Romanian institutions: those adopted before about six months largely caught up; those adopted later had more lasting cognitive and social problems, including "quasi-autistic" features and disinhibited attachment.
-- Sensitive periods are **opened and closed** by molecular brakes, such as the maturation of parvalbumin-containing GABA interneurons and the perineuronal nets around them.
+This order has a daily meaning. A 15-year-old can see, move and feel like an adult, but planning and self-control are still being built. In the **dual-systems** idea, the reward system is at its loudest in the middle teens, while the prefrontal brake is not ready. Friends and thrills weigh most at just that age.
 
-### Prenatal hazards exams ask
+### Windows that open and close
+Some skills must be learned at the right time. A [[sensitive period = a stretch of early life when one kind of experience shapes the brain most]] is such a window.
+
+- **David Hubel and Torsten Wiesel** closed one eye of kittens for a few weeks. The visual cortex gave itself to the open eye, and the other eye stayed almost blind even after it was opened. The same in an adult cat did little.
+- In a child this is **amblyopia**, or lazy eye. Patching the good eye helps when it is done early. So a squint in a small child is not something to wait out.
+- **Konrad Lorenz's** goslings followed the first moving thing they saw, but only in a short time after hatching.
+
+:::deeper What closes the window?
+Late-ripening GABA cells and a net that forms around them work like cement. In animals, loosening that net can reopen the window for a while. Nobody yet knows how to do this safely in people.
+:::
+
+### Children who had no one
+A team led by Michael Rutter followed children who were adopted out of Romanian institutions where nobody held or spoke to them. Those adopted before about six months mostly caught up. Those adopted later more often kept problems with thinking, attention and closeness, some of them looking rather like autism.
+
+Two lessons go together. Early care matters enormously. And even late-placed children improved: a window that is closing is not a wall. This is the brain side of [[attachment -> lifespan/2.4]] and of [[childhood attachment disorders -> trauma/2.3]].
+
+### Harm before birth
+Match each exposure to its result.
+
 :::widget sort
 {
  "prompt": "Match each prenatal exposure to its best-known outcome.",
@@ -57,8 +87,16 @@ You know the outline: tube, neurons, connections, pruning, myelin. At this level
 }
 :::
 
-### The neurodevelopmental hypothesis of schizophrenia
-In 1987 Daniel Weinberger in the United States and Robin Murray and Shôn Lewis in London independently argued that schizophrenia is the late expression of an **early** brain abnormality, which stays largely silent until the brain's normal adolescent maturation, especially of prefrontal circuits and dopamine regulation, unmasks it. Irwin Feinberg had earlier suggested that **excessive adolescent synaptic pruning** was the trigger.
+:::safety Two facts for every OPD
+**Valproate** in pregnancy can damage the baby's spine and lower its intelligence, so it should not be used in a woman who could become pregnant unless a specialist finds nothing else works and contraception is in place. A woman who is already taking it must **not stop suddenly on her own**: she needs her doctor this week. And **no amount of alcohol** in pregnancy has been shown to be safe.
+:::
+
+There is more in [[prenatal development and birth -> lifespan/1.4]] and [[mood stabilisers and pregnancy -> stabilisers/5.5]].
+
+### A late illness with an early cause
+In 1987 **Daniel Weinberger** in the United States, and **Robin Murray and Shôn Lewis** in London, proposed the same thing independently. In schizophrenia something small goes wrong **early**, often before birth. It stays almost silent, because the circuits it affects are not in use yet. When the prefrontal cortex and the dopamine system mature in adolescence, the old fault begins to show. This is the [[neurodevelopmental hypothesis = the idea that an illness of youth begins with small changes in the very early brain]].
+
+Picture a wall with a weak brick near the bottom. Nothing happens until the upper floors are added.
 
 :::widget flow
 {
@@ -75,12 +113,24 @@ In 1987 Daniel Weinberger in the United States and Robin Murray and Shôn Lewis 
 }
 :::
 
-### The evidence for it
-- **Childhood precursors**: in the British 1946 birth cohort, children who later developed schizophrenia sat, stood, walked and talked later and preferred solitary play. Elaine Walker's study of family home movies found more odd movements and less positive facial emotion in such children, years before illness.
-- **Minor physical anomalies** (high-arched palate, low-set ears) and altered fingerprint patterns, which form in the second trimester.
-- **Brain changes already present at the first episode**: enlarged ventricles and reduced grey matter, without the scarring (gliosis) that a degenerative process would leave.
-- **Early environmental risks** listed above, and genetic risk enriched in genes expressed in the developing brain and at synapses.
-- **C4 and pruning**: the strongest common genetic signal for schizophrenia (in the MHC region) partly reflects variation in complement component 4, which tags synapses for removal by microglia; higher C4 expression predicts higher risk.
+**Irwin Feinberg** had already suggested what the late step might be: **too much pruning** in adolescence.
+
+### Five clues that point to an early start
+1. **Childhood signs.** In a British group followed from birth, children who later developed schizophrenia sat, walked and talked a little later, and more often played alone. In old family films, their movements and smiles already differed slightly.
+2. **Small body signs**, such as a high-arched palate or unusual fingerprints. These form in the middle of pregnancy.
+3. **Changes already there at the first episode**: larger ventricles and less grey matter.
+4. **No scar.** When adult brain cells die, support cells leave a scar called [[gliosis = scarring by support cells after brain tissue is damaged]]. It is not found, which points to an early fault.
+5. **Early risks**, such as famine, infection in pregnancy and lack of oxygen at birth.
+
+Most children with any of these signs never become ill. They are clues about causes, not a test for a child.
+
+### The gene that marks synapses for removal
+The strongest common genetic signal in schizophrenia lies in an immune region. Part of it comes from **C4**, a protein that tags synapses so that [[microglia = the brain's immune cells, which also clear away unused connections]] remove them. People whose genes make more C4 have a slightly higher risk. This gives Feinberg's old idea a possible mechanism.
+
+Keep the size in mind. C4 is one small push among thousands. It does not decide whether a person falls ill, and no doctor tests for it.
+
+### Fault at the start, or decline later?
+**Emil Kraepelin** called schizophrenia "dementia praecox" and expected decline. Which view fits better?
 
 :::widget compare
 {
@@ -99,10 +149,20 @@ In 1987 Daniel Weinberger in the United States and Robin Murray and Shôn Lewis 
 }
 :::
 
-### Other disorders with a developmental story
-- **Autism**: early brain overgrowth in some toddlers (larger head circumference in the second year), differences in cortical organisation, and an altered balance of excitation and inhibition.
-- **ADHD**: a large longitudinal MRI study led by Philip Shaw found the cortex reached its peak thickness about three years later in children with ADHD, most of all in the prefrontal cortex: a **delay** rather than a fixed deficit, consistent with many children improving with age.
-- **Adolescent risk-taking**: in the **dual-systems** model, reward sensitivity in the ventral striatum peaks in mid-adolescence while prefrontal control matures into the twenties, so peers and rewards weigh most heavily at about 15 to 17.
+Many people with schizophrenia recover a good life, which a steady degeneration would not allow. Say this to families.
+
+:::deeper How big are these risks?
+Each early risk is small. Birth complications raise the odds to about 1.5 to 2 times, growing up in a city or migrating to about 2 times, and birth in winter hardly at all. Daily use of strong cannabis stands out, at about 3 to 5 times in some studies. Even 3 times a risk of 1 in 100 leaves 97 of 100 people well.
+:::
+
+### Autism and ADHD: other timings
+- **Autism**: some toddlers have a faster growing brain in the second year. The balance between excitation and inhibition may differ. See [[autism spectrum disorder -> child/2.2]].
+- **ADHD**: a large study that scanned children again and again found that the cortex reached its full thickness about **three years later**, most of all at the front. This looks like a **delay** and not like damage, and it fits with the many children who improve with age.
+
+That second point helps parents: "His brake is growing. It is late, not broken." It must not become a reason to wait: he needs help now.
+
+### Varun hears sounds differently
+Use the model: what can still be changed?
 
 :::widget decide
 {
@@ -116,9 +176,7 @@ In 1987 Daniel Weinberger in the United States and Robin Murray and Shôn Lewis 
 }
 :::
 
-:::clinician
-Radial unit hypothesis (Rakic): cortical columns arise from ventricular zone proliferative units; expansion of outer subventricular zone progenitors (outer radial glia) underlies primate cortical expansion. Reelin from Cajal-Retzius cells regulates the inside-out pattern (reeler mice invert layers); reduced reelin and GAD67 in post-mortem schizophrenia cortex implicate interneuron development. Parvalbumin interneurons, which generate gamma oscillations, are vulnerable to oxidative stress and NMDA hypofunction and show reduced markers in schizophrenia. Maternal immune activation models (poly I:C) produce offspring with prepulse inhibition deficits and dopamine changes at adolescence. Sekar and colleagues (2016) showed that C4A expression drives risk and that C4 mediates synapse elimination in mice. Effect sizes for individual environmental risks are modest (odds ratios mostly 1.5 to 2 for obstetric complications, winter birth about 1.1, urban upbringing about 2, migrant status about 2, daily high-potency cannabis about 3 to 5 in some samples). The ERA study's six-month cut-off emerged in the institutionalised Romanian sample; in the Bucharest Early Intervention Project the advantage was strongest with foster placement before about two years.
-:::
+Young people in this state are often frightened and low, so ask about suicide as well. What a service offers is described in [[early intervention and the at-risk mental state -> psychosis/2.4]].
 
 :::recall
 1. In what order do cortical layers form? || Inside-out: deep layers first, with later neurons migrating past them to superficial layers.
@@ -134,53 +192,59 @@ Radial unit hypothesis (Rakic): cortical columns arise from ventricular zone pro
 Q: Neurons of the cerebral cortex reach their layers mainly by:
 - Migrating outside-in, with superficial layers formed first
 - *Migrating along radial glia inside-out, with deep layers formed first
-- Forming in place without migration
-- Migrating from the cerebellum
-> Later-born neurons pass the earlier ones.
+- Forming in place, layer by layer, without any migration at all
+- Migrating from the cerebellum along the fibres of the brainstem
+> Outside-in is the wrong way round. Inside-out along radial glia is right: the deep layers settle first and later cells climb past them. Neurons do not form in place, because they are born deep beside the ventricles. They do not come from the cerebellum either.
 
 Q: The absence of gliosis in schizophrenia brains is used to argue that the abnormality is:
-- Infectious
+- Infectious, starting in adult life
 - *Developmental rather than degenerative
-- Caused by medicines
-- Located in the cerebellum
-> Degeneration in adulthood leaves glial scarring.
+- Caused by long use of medicines
+- Located in the cerebellum only
+> An infection in the adult brain would usually leave a scar too. Developmental is right: when cells are lost in adult life, support cells leave gliosis, and it is missing here. Medicines are not shown by the absence of a scar. The cerebellum has nothing to do with the argument.
 
 Q: Children exposed to severe famine early in gestation during the Dutch Hunger Winter later showed:
-- Lower risk of schizophrenia
+- About half the risk of schizophrenia
 - *About twice the risk of schizophrenia
-- No change in any outcome
-- Higher IQ
-> Prenatal nutritional deprivation is a risk factor.
+- No change in any later health outcome
+- Higher IQ scores as young adults
+> The risk was not lower. It was about twice as high after severe famine early in pregnancy. It is wrong to say no outcome changed, because several did. A higher IQ was not found.
 
 Q: Feinberg's hypothesis proposed that schizophrenia results from:
 - Too little dopamine in adolescence
 - *Excessive synaptic pruning during adolescence
 - A single gene on chromosome 22
 - Viral infection of the cerebellum
-> Linked today with complement C4 and microglial pruning.
+> Too little dopamine in adolescence is not his idea. Excessive pruning in adolescence is, and the C4 gene gives it new interest. A single gene on chromosome 22 does not explain schizophrenia, although a deletion there raises risk. A viral infection of the cerebellum was never his proposal.
 :::
 `;
 
 export const advPlasticity = String.raw`
 ## 5.5 Plasticity in depth: LTP, LTD, a sea slug and the growing brain [core][advanced]
-In 5.3 you saw LTP in four steps. Here are the molecular stages, its opposite (LTD), the timing rule that decides between them, the sea slug that earned a Nobel Prize, and the honest state of evidence on adult neurogenesis and BDNF in psychiatry.
+Read this sentence twice and something in you will have changed. Not your cells, but the strength of the links between them. That is [[plasticity = the brain's ability to change its connections through use]]. Every therapy, every habit and every memory depends on it. Now you will see how a connection gets stronger, how it gets weaker, and what is known, and not known, about medicines that "regrow" the brain.
 
-### From Hebb to Bliss and Lømo
+### Cells that fire together
+In 1949 **Donald Hebb** made a guess: if one cell often helps to fire another, the link between them grows stronger. We say, "cells that fire together wire together".
 
-:::widget figure
-{"id": "hippocampus", "focus": ["schaffer", "ammon"]}
+In 1973 **Timothy Bliss and Terje Lømo** found it. They gave a short, fast burst of current to a pathway into the rabbit hippocampus, from the **perforant path** to the **dentate gyrus**. Afterwards every single pulse gave a bigger answer, for hours and even days. This is [[long-term potentiation = a lasting strengthening of a synapse after strong use]], or **LTP**.
+
+:::widget link
+{"figure": "hippocampus", "title": "Inside the hippocampus", "note": "Look at the chain of cells. The Schaffer fibres are where LTP has been studied most since.", "with": {"focus": ["schaffer", "ammon"]}}
 :::
 
-- **Donald Hebb** (1949) proposed that when one cell repeatedly helps fire another, the connection between them strengthens: "cells that fire together wire together".
-- **Timothy Bliss and Terje Lømo** (1973) found it: brief high-frequency stimulation of the pathway into the rabbit hippocampus (the perforant path to the dentate gyrus) made responses stronger for hours to days. They called it **long-term potentiation**.
+It is like a footpath across a field. One person leaves no trace. A crowd in one morning leaves a path that others then follow.
 
-LTP has four properties that make it a good memory mechanism:
-1. **Input specificity**: only the stimulated synapses strengthen.
-2. **Cooperativity**: enough inputs must be active together to reach the threshold.
-3. **Associativity**: a weak input paired with a strong one onto the same cell is strengthened too, the cellular version of classical conditioning.
-4. **Persistence**: it lasts hours to months.
+### Four features that suit a memory
+LTP behaves as a memory mechanism should.
 
-### Early and late LTP
+1. **Input specificity**: only the synapses that were used grow stronger, not the whole cell.
+2. **Cooperativity**: enough inputs must arrive together. A whisper changes nothing.
+3. **Associativity**: a weak input that arrives *with* a strong one is strengthened too. This is how a harmless sound can borrow the power of a shock, as in [[classical conditioning -> learning-memory/1.2]].
+4. **Persistence**: it lasts for hours to months.
+
+### From a minute to a month
+How does a brief burst leave a lasting mark? In two stages.
+
 :::widget flow
 {
  "title": "Early LTP becomes late LTP",
@@ -196,14 +260,23 @@ LTP has four properties that make it a good memory mechanism:
 }
 :::
 
-- **Synaptic tagging and capture**: a weakly stimulated synapse gets a temporary "tag" and can capture the new proteins made for a strongly stimulated neighbour, so a trivial event near an important one may be remembered too.
-- **Retrograde messengers** such as **nitric oxide** may tell the presynaptic terminal to release more.
+The gate is the [[NMDA receptor = a glutamate receptor that opens only when both cells are active at once]]. When it opens, calcium flows in and enzymes called **kinases** switch on. In **early LTP** they improve the AMPA receptors that are there and bring in spare ones. No new protein is needed, and it fades in a few hours.
 
-### Long-term depression and the calcium rule
-**LTD** is a lasting weakening, produced by prolonged **low-frequency** stimulation (about once a second for several minutes).
-- A **small, slow** rise in calcium activates **phosphatases** (calcineurin, protein phosphatase 1), which remove phosphates and pull AMPA receptors **out** of the membrane.
-- A **large, fast** rise activates **kinases** and gives LTP.
-- In the **cerebellum**, LTD at the parallel fibre to Purkinje cell synapse, triggered when the climbing fibre fires at the same time (signalling an error), underlies motor learning, as Masao Ito showed.
+If the burst is strong or repeated, the message reaches the nucleus. **CREB**, a switch for genes, is turned on, new proteins are made, and the small spines on the cell grow. That is **late LTP**.
+
+Early LTP is furniture moved for a party. Late LTP is a new wall.
+
+:::deeper Why you remember the lunch before the accident
+A weakly used synapse gets a temporary tag. If a strong event nearby makes the cell produce new proteins, the tagged synapse can catch some of them. This **synaptic tagging and capture** may explain why small details close to a big event stay with us.
+:::
+
+### Weakening counts too
+A brain that could only strengthen would soon be full. **Long-term depression**, or **LTD**, is a lasting weakening. The word has nothing to do with the illness.
+
+Slow, quiet use brings it on, about one pulse a second for several minutes. What decides the direction is **calcium**:
+
+- a **large, fast** rise switches on **kinases**: AMPA receptors go in, LTP
+- a **small, slow** rise switches on **phosphatases**: AMPA receptors come out, LTD
 
 :::widget compare
 {
@@ -222,22 +295,31 @@ LTP has four properties that make it a good memory mechanism:
 }
 :::
 
-### Spike-timing-dependent plasticity
-Timing within a few tens of milliseconds decides the direction:
-- the sending neuron fires **just before** the receiving neuron: the synapse is **strengthened** (it helped cause the spike);
-- the sending neuron fires **just after**: the synapse is **weakened** (it was irrelevant).
+LTD is how the cerebellum learns. When a climbing fibre reports an error, the synapses that were active at that moment are weakened. The clumsy movement is unlearned.
 
-This turns Hebb's rule into a causal rule. On top of it, **homeostatic scaling** turns all of a neuron's synapses up or down together to keep its overall firing in a healthy range, and **metaplasticity** means a synapse's recent history changes how easily it changes next.
+### Timing decides cause
+Order matters, down to hundredths of a second.
 
-### Learning in a sea slug: Eric Kandel's Aplysia
-Kandel chose the sea slug **Aplysia**, with about 20,000 large, identifiable neurons, and studied its **gill-withdrawal reflex**. He shared the 2000 Nobel Prize for this work.
+- The sender fires **just before** the receiver: it helped, so the link is **strengthened**.
+- The sender fires **just after**: it had no part in it, so the link is **weakened**.
 
-| Learning | What happens at the synapse |
-|---|---|
-| **Habituation** (repeated gentle touches; the reflex weakens) | The sensory neuron releases **less** transmitter onto the motor neuron (fewer calcium channels open, fewer vesicles ready) |
-| **Sensitisation** (a shock to the tail; the reflex strengthens) | Facilitating interneurons release **serotonin** onto the sensory neuron terminal; cAMP and protein kinase A close potassium channels, prolonging the spike, letting in more calcium and releasing **more** transmitter |
-| **Long-term sensitisation** (repeated shocks) | Protein kinase A enters the nucleus, activates **CREB**, and new proteins build **new synapses**: long-term memory needs gene expression and growth |
-| **Classical conditioning** | A touch paired with a shock gives activity-dependent presynaptic facilitation, larger than either alone |
+This is [[spike-timing-dependent plasticity = the order in which two cells fire decides whether their link grows or shrinks]]. It turns Hebb's rule into a rule about causes.
+
+Two safety systems sit on top. **Homeostatic scaling** turns all of a cell's synapses up or down together, like the main volume. **Metaplasticity** means that a synapse's recent past changes how easily it will change next.
+
+### What a sea slug taught us
+**Eric Kandel** wanted to see a memory form, so he chose **Aplysia**, a sea slug with about 20,000 large nerve cells that can be told apart by eye. Touch it, and it pulls in its gill. He shared the Nobel Prize in 2000.
+
+| Kind of learning | What the slug does | What the synapse does |
+|---|---|---|
+| **Habituation** | Many gentle touches: it stops reacting | Releases **less** messenger |
+| **Sensitisation** | A shock to the tail: it reacts more to any touch | Releases **more** messenger |
+| **Conditioning** | Touch paired with shock: strongest reaction | Both effects add up |
+
+You know habituation: after ten minutes you no longer hear the fan. Sensitisation is jumping at every sound after a scare.
+
+### Short memory, long memory, one chain
+Follow the shock from tail to synapse.
 
 :::widget flow
 {
@@ -255,15 +337,31 @@ Kandel chose the sea slug **Aplysia**, with about 20,000 large, identifiable neu
 }
 :::
 
-### Structural plasticity and new neurons
+One shock gives a memory of minutes, and existing proteins are enough. Several shocks, spread out, switch on **CREB**. The cell makes new proteins and grows **new synapses**, and the memory lasts for days.
 
-:::widget figure
-{"id": "hippocampus", "focus": ["dg"]}
+So **short-term memory changes what is there; long-term memory builds something new.** Spaced repetition works in slugs and in students, as you see in [[why we forget -> learning-memory/3.4]].
+
+:::deeper A memory can be opened again
+When a fear memory is recalled, it can become unstable for a few hours and must be stored again. This is **reconsolidation**. In rats, blocking new proteins at that moment weakened the fear. Trials in people with PTSD, using propranolol, have had mixed results, so this is not yet a standard treatment.
 :::
 
-- **Enriched environments**: Mark Rosenzweig and colleagues found that rats raised with toys, companions and changing cages developed a heavier, thicker cortex with more synapses than rats housed alone; William Greenough's group counted more dendritic spines.
-- **Learning in humans**: three months of learning to juggle increased grey matter in a motion-processing area of the temporal cortex, which shrank back after practice stopped; string players have a larger cortical representation of the fingers of the left hand.
-- **Adult neurogenesis**: new neurons are born in the dentate gyrus of the hippocampus (and, in rodents, the walls of the lateral ventricles feeding the olfactory bulb). In humans the scale is **contested**: one carbon-dating study estimated about 700 new neurons a day in each hippocampus, while other post-mortem studies found almost none in adults.
+### Experience changes the shape of the brain
+- **Rats with toys and company** grew a thicker cortex with more synapses than rats kept alone.
+- **People who learned to juggle** for three months showed more grey matter in an area for motion. When they stopped, it shrank back.
+- **String players** have a larger map for the fingers of the left hand.
+
+The message for a patient is honest and hopeful: practice changes the brain, and stopping lets it change back. That is the reason for homework in therapy, and for daily exercises after a stroke.
+
+### Do adults grow new nerve cells?
+In mice and rats, yes. New cells appear in the **dentate gyrus** of the hippocampus for the whole of life. This is [[adult neurogenesis = the birth of new nerve cells in a grown brain]].
+
+:::widget link
+{"figure": "hippocampus", "title": "The dentate gyrus", "note": "Find the dentate gyrus. This is where new cells are born in rodents.", "with": {"focus": ["dg"]}}
+:::
+
+In mice, when new cells were prevented from forming, some of the effects of **fluoxetine** disappeared. This made many people think that antidepressants work by growing new cells.
+
+In people the question is open. What did one clever study find?
 
 :::widget guess
 {
@@ -278,11 +376,23 @@ Kandel chose the sea slug **Aplysia**, with about 20,000 large, identifiable neu
 }
 :::
 
-### BDNF and the neurotrophic hypothesis of depression
-- **Brain-derived neurotrophic factor (BDNF)** supports neuron survival, spine growth and late LTP.
-- Ronald Duman's **neurotrophic hypothesis**: chronic stress and high cortisol lower BDNF and shrink dendrites in the hippocampus and prefrontal cortex; antidepressants, ECT and exercise raise BDNF and reverse the shrinkage over weeks. Ketamine triggers BDNF release and mTOR-dependent spine growth within hours.
-- Serum BDNF is lower on average in depression and rises with treatment, but it overlaps too much with healthy levels to be a test.
-- A common variant, **Val66Met**, reduces activity-dependent BDNF release; Met carriers have, on average, slightly smaller hippocampi and weaker episodic memory, but its link with depression itself is weak.
+Other teams looked at adult brains and found almost no young cells. The fair sentence is: "possible in people, but not settled".
+
+### BDNF and depression: a good story with gaps
+[[BDNF = a protein that helps nerve cells survive and grow connections]] is short for brain-derived neurotrophic factor. **Ronald Duman** built the **neurotrophic hypothesis** of depression on it:
+
+- lasting stress and high cortisol lower BDNF, and branches of cells in the hippocampus and prefrontal cortex shrink
+- antidepressants, ECT and exercise raise BDNF, and over weeks the branches grow back
+- **ketamine** seems to do this within hours, in animals
+
+It explains why [[antidepressants take time -> antidepressants/1.2]]. But most of the evidence comes from rodents. In blood, BDNF is lower on average in depression, yet the overlap with healthy people is so large that **it cannot be used as a test**.
+
+:::deeper A common variant and its small effect
+In the gene for BDNF, the variant **Val66Met** lowers the release of BDNF during activity. Carriers have, on average, slightly weaker memory for events. Its link with depression itself is weak.
+:::
+
+### Priya has read something online
+What would you tell her?
 
 :::widget decide
 {
@@ -296,10 +406,6 @@ Kandel chose the sea slug **Aplysia**, with about 20,000 large, identifiable neu
 }
 :::
 
-:::clinician
-Late LTP maintenance has been attributed to the persistently active atypical kinase PKMzeta (ZIP erased established memories in rodents), but PKMzeta knockout mice still show LTP and memory, with compensation by PKC iota/lambda, so the maintenance mechanism is debated. Memory reconsolidation: Nader, Schafe and LeDoux (2000) showed that a reactivated fear memory became labile and could be blocked by protein synthesis inhibition in the amygdala; human propranolol-reconsolidation trials in PTSD have mixed results. Engram cells (Tonegawa): optogenetic reactivation of dentate gyrus cells tagged during learning recalls fear in a new context. Fragile X: loss of FMRP leads to exaggerated mGluR5-dependent LTD and protein synthesis (Bear's mGluR theory); mGluR5 antagonist trials in humans failed, a lesson in translation. Psychedelics and ketamine increase spine density in rodent prefrontal cortex ("psychoplastogens"), but human evidence of structural change is indirect. Kindling (Goddard, 1967): repeated subconvulsive stimulation progressively lowers seizure threshold until spontaneous seizures occur, the model behind Post's kindling and sensitisation hypothesis of recurrent mood episodes (Section 7.2).
-:::
-
 :::recall
 1. Who first described LTP, in which structure and year? || Bliss and Lømo, rabbit hippocampus (perforant path to dentate gyrus), 1973.
 2. Name the four properties of LTP. || Input specificity, cooperativity, associativity, persistence.
@@ -311,64 +417,87 @@ Late LTP maintenance has been attributed to the persistently active atypical kin
 
 :::mcq
 Q: Long-term memory, but not short-term memory, for sensitisation in Aplysia requires:
-- Habituation of the reflex
+- Habituation of the reflex by many harmless touches in a row
 - *New protein synthesis via CREB and growth of new synapses
-- Reduced serotonin release
-- Loss of potassium channels
-> Kandel's distinction between short- and long-term facilitation.
+- Reduced serotonin release from the modulating interneurons
+- Permanent loss of potassium channels from the sensory neuron
+> Habituation is a different and simpler kind of learning. New proteins through CREB and new synapses are right: only long-term memory needs them. Reduced serotonin release would weaken sensitisation. Potassium channels close for a while in sensitisation; they are not lost.
 
 Q: Associativity in LTP means that:
-- Only strongly stimulated synapses strengthen
+- Only strongly stimulated synapses strengthen, whatever else is active on the cell
 - *A weak input paired with a strong input onto the same cell is strengthened too
-- All synapses on a cell strengthen together
-- LTP lasts only seconds
-> The cellular parallel of classical conditioning.
+- All synapses on a cell strengthen together once any one of them is active
+- LTP lasts only seconds unless the same input is repeated again and again
+> That only strongly stimulated synapses strengthen is not the point here. A weak input that arrives with a strong one is strengthened too: that is associativity. All synapses strengthening together would break input specificity. LTP lasts for hours to months, not seconds.
 
 Q: Low-frequency stimulation producing a modest rise in postsynaptic calcium most likely leads to:
-- LTP via CaMKII
+- LTP via CaMKII and insertion of AMPA receptors
 - *LTD via phosphatases and removal of AMPA receptors
-- No change
-- Excitotoxic cell death
-> The calcium rule of plasticity.
+- No change, because only a fast rise has any effect
+- Excitotoxic cell death via calcium-driven enzymes
+> LTP needs a large, fast rise in calcium. A modest, slow rise switches on phosphatases, AMPA receptors leave, and LTD follows. So it is wrong to expect no change. Excitotoxic cell death needs a flood of calcium, not a modest rise.
 
 Q: In spike-timing-dependent plasticity, a synapse is strengthened when:
 - *The presynaptic neuron fires a few milliseconds before the postsynaptic neuron
-- The postsynaptic neuron fires before the presynaptic neuron
-- Both are silent
-- The presynaptic neuron fires at random
-> It contributed causally to the spike.
+- The postsynaptic neuron fires a few milliseconds before the presynaptic neuron
+- Both neurons stay silent together for several seconds or longer
+- The presynaptic neuron fires at random times, whatever the postsynaptic neuron does
+> The sender firing a few milliseconds before the receiver is right, because it helped to cause the spike. If the receiver fires first, the link weakens. If both are silent, nothing is learned. Random firing gives no steady change.
 
 Q: The claim that antidepressants work mainly by generating new hippocampal neurons in humans is best described as:
-- Firmly established in human studies
+- Firmly established in human studies, including brain scans of patients on treatment
 - *A hypothesis based mostly on rodent studies; human adult neurogenesis is debated
-- Disproven in all species
-- Relevant only to ketamine
-> Treat it as unsettled.
+- Disproven in all species, since no adult mammal makes new neurons after birth
+- Relevant only to ketamine, because older antidepressants do not affect the hippocampus
+> It is not firmly established in people. A hypothesis based mostly on rodents is the honest description. It has not been disproven in all species, since rodents clearly make new cells. It was proposed for ordinary antidepressants, not only for ketamine.
 :::
 `;
 
 export const advGenetics = String.raw`
 ## 5.6 Psychiatric genetics and epigenetics in depth [core][advanced]
-Exams at this level ask for numbers (risks, heritabilities, loci), for named studies, and for the reasoning that links twin estimates, molecular findings and the environment. They also reward a clear grasp of what genetics can and cannot tell an individual patient.
+"My brother has schizophrenia. Will my child get it?" Sooner or later someone will ask you this. To answer well you need three things: the numbers, how sure we are of them, and words that neither frighten nor falsely reassure. You met twin and adoption studies in [[how we study genes and behaviour -> brain/4.5]]. This section takes you from single genes to thousands of them, and then to how life marks the genes.
 
-### Single-gene and chromosomal conditions with behavioural features
-| Condition | Genetic cause | Behavioural and psychiatric features |
+### What to say to a worried relative
+Start with the fact that matters most. Schizophrenia affects about **1 in 100** people. For the child of one affected parent it is about **13 in 100**, so about **87 in 100 will not** get it. Nobody can tell which child it will be, and no blood test can.
+
+Then say what can be changed: good care in pregnancy, no cannabis in the teenage years, sleep, a calm home, and early help if something seems wrong.
+
+:::trap "It is in the genes, so nothing helps"
+Families may hear genetics as a sentence, or as blame. Say both things: "You did not cause this by the way you brought him up," and "Genes load the dice; they do not decide the throw." Marriage prospects are often the hidden fear, so ask gently.
+:::
+
+### When a piece of chromosome is extra or missing
+Some conditions come from one large change that a laboratory can see. The [[chromosome = one of the 46 long threads of DNA in each cell]] is affected itself.
+
+| Condition | Change | What you may notice |
 |---|---|---|
-| **Down syndrome** | Trisomy 21 (mostly nondisjunction; risk rises with maternal age) | Commonest genetic cause of intellectual disability; Alzheimer's pathology by about 40 because the amyloid precursor protein gene is on chromosome 21 |
-| **Fragile X syndrome** | X-linked; CGG repeat expansion in FMR1 (over 200 repeats silences the gene by methylation) | Commonest **inherited** cause of intellectual disability; autism features, social anxiety, gaze avoidance, ADHD; long face, large ears, large testes after puberty. Premutation carriers (55 to 200) risk a late-onset tremor-ataxia syndrome and early menopause |
-| **22q11.2 deletion (velocardiofacial)** | Microdeletion on chromosome 22, about 1 in 4,000 births | About a quarter develop psychosis; heart defects, cleft palate, immune problems; the region includes COMT |
-| **Williams syndrome** | Microdeletion at 7q11.23, including the elastin gene | Very sociable, chatty "cocktail party" manner, relatively strong language but weak visuospatial skills, anxiety, love of music, a narrowed aorta |
-| **Prader-Willi syndrome** | Loss of **paternal** 15q11 to 13 (deletion or two maternal copies) | Insatiable hunger and obesity, skin picking, OCD-like behaviour, tantrums; psychosis especially with maternal disomy |
-| **Angelman syndrome** | Loss of **maternal** UBE3A in the same region | Severe intellectual disability, absent speech, frequent laughter, seizures, jerky gait |
-| **Turner syndrome** | 45,X | Short stature, normal verbal ability, weaker visuospatial and arithmetic skills, social cognition difficulties |
-| **Klinefelter syndrome** | 47,XXY | Tall, small testes, language and reading delays, higher rates of anxiety, depression and ADHD |
-| **Phenylketonuria** | Autosomal recessive; phenylalanine hydroxylase deficiency | Untreated: intellectual disability; prevented by a low-phenylalanine diet from birth |
-| **Huntington's disease** | Autosomal dominant CAG expansion on chromosome 4 | Depression, irritability, psychosis, suicide, dementia, chorea |
-| **Lesch-Nyhan syndrome** | X-linked recessive; HPRT deficiency | Severe compulsive self-biting, gout |
-| **Rett syndrome** | MECP2, X-linked, almost only girls | Normal early months, then regression, hand-wringing, loss of speech |
-| **Smith-Magenis syndrome** | 17p11.2 deletion | Self-hugging, self-injury, sleep disturbance from an inverted melatonin rhythm |
+| **Down syndrome** | An extra chromosome 21 | Commonest genetic cause of intellectual disability; Alzheimer's changes by about 40 |
+| **22q11.2 deletion** | A small piece of 22 is missing | Cleft palate, heart defect; about 1 in 4 develop psychosis |
+| **Williams** | A small piece of 7 is missing | Very friendly and talkative, weak at drawing, narrowed aorta |
+| **Smith-Magenis** | A small piece of 17 is missing | Self-hugging, self-injury, sleep turned round |
+| **Turner** | Only one X (45,X) | Short girl, good with words, weaker with space and sums |
+| **Klinefelter** | An extra X (47,XXY) | Tall boy, small testes, reading trouble, anxiety |
 
-Prader-Willi and Angelman syndromes are the textbook example of **genomic imprinting**: the same stretch of DNA causes different syndromes depending on which parent's copy is missing, because some genes are switched on only from one parent's chromosome.
+In Down syndrome the reason for early Alzheimer's is simple: the gene for the amyloid protein sits on chromosome 21, so there are three copies. More faces and behaviours are in [[genetic syndromes -> child/3.3]].
+
+### When a single gene fails
+
+| Condition | Gene and inheritance | What you may notice |
+|---|---|---|
+| **Fragile X** | Repeat in *FMR1*, on the X | Commonest **inherited** cause of intellectual disability; avoids eye contact, long face, large ears |
+| **Phenylketonuria** | An enzyme is missing; recessive | Intellectual disability, **prevented by diet** from birth |
+| **Huntington's disease** | Repeat on chromosome 4; dominant | Low mood, irritability, then chorea and dementia |
+| **Rett** | *MECP2*, on the X; almost only girls | Normal first months, then loses speech, wrings hands |
+| **Lesch-Nyhan** | *HPRT*, on the X; boys | Severe self-biting, gout |
+
+In **fragile X**, three letters of DNA, CGG, are repeated too often. Above 200 repeats the gene is silenced. A relative with 55 to 200 repeats, a [[premutation = a lengthened repeat that does not cause the full syndrome but can grow in the next generation]], may develop tremor and unsteadiness late in life, or an early menopause.
+
+Phenylketonuria is the best cure for fatalism: the gene is unchanged, and the child is well.
+
+### The same gap, two syndromes
+A stretch of chromosome 15 can be missing. If the **father's** copy is lost, the child has **Prader-Willi syndrome**: floppy as a baby, then endless hunger, weight gain, skin picking and tantrums. If the **mother's** copy is lost, with its gene *UBE3A*, the child has **Angelman syndrome**: hardly any speech, seizures, a jerky walk and frequent laughter.
+
+Why should it matter whose copy it was? Because some genes are switched on from one parent's chromosome only. This is [[genomic imprinting = a gene is active only on the copy from one particular parent]].
 
 :::widget sort
 {
@@ -384,7 +513,9 @@ Prader-Willi and Angelman syndromes are the textbook example of **genomic imprin
 }
 :::
 
-### Inheritance patterns and risk arithmetic
+### Working out the risk in single-gene conditions
+Cover the answers and draw the family first.
+
 :::widget worked
 {
  "title": "Risk for relatives in single-gene conditions",
@@ -399,21 +530,45 @@ Prader-Willi and Angelman syndromes are the textbook example of **genomic imprin
 }
 :::
 
-### How much do genes matter in common psychiatric disorders?
-| Disorder | Twin heritability (approximate) |
+:::safety Testing needs counselling first
+A test for Huntington's disease in a healthy adult can change a life and cannot be undone. It is offered only with genetic counselling before and after, and only if the person wants it. Healthy children are not tested for illnesses that begin in adult life.
+:::
+
+### How much do genes matter in common illnesses?
+Common disorders do not come from one gene. We measure the share with twins. [[Heritability = the share of the differences between people, in one population, that goes with genetic differences]] is high for some disorders and moderate for others.
+
+| Mostly genetic differences | Twin heritability |
 |---|---|
-| Schizophrenia | About 80 per cent (estimates 60 to 85) |
+| Schizophrenia | About 80 per cent |
 | Bipolar disorder | About 60 to 85 per cent |
 | Autism | About 80 per cent |
 | ADHD | About 70 to 80 per cent |
+
+| Genes and life about equally, or life more | Twin heritability |
+|---|---|
 | Anorexia nervosa | About 50 to 60 per cent |
 | Alcohol use disorder | About 50 per cent |
 | OCD | About 40 to 50 per cent |
 | Panic disorder | About 40 per cent |
-| Major depression | About 35 to 40 per cent (higher in recurrent and early-onset illness) |
-| Generalised anxiety disorder, PTSD | About 30 to 40 per cent |
-| Big Five personality traits | About 40 to 50 per cent |
-| Adult general intelligence | About 50 to 80 per cent, rising with age |
+| Major depression | About 35 to 40 per cent |
+| Generalised anxiety, PTSD | About 30 to 40 per cent |
+
+The Big Five personality traits stand at about 40 to 50 per cent. Adult intelligence stands at about 50 to 80 per cent and rises with age.
+
+### What heritability does not mean
+An 80 per cent heritability does **not** mean that 80 per cent of one person's illness is genetic, or that nothing can be changed. It speaks of **differences between people, in one place, at one time**. Height is highly heritable, and yet children grew taller within two generations when food improved.
+
+- **Broad-sense heritability** counts every genetic effect.
+- **Narrow-sense heritability** counts only the effects that simply **add up**. It predicts how much children resemble their parents.
+
+**Concordance** is a different number: of twin pairs in which one is ill, how often is the other ill too?
+
+:::deeper Three laws of behaviour genetics
+**Eric Turkheimer** summed up decades of twin studies. All behavioural traits are partly heritable. Growing up in the same family matters less than genes do. And a large part of the differences is explained by neither. A related idea is Gottesman's **reaction range**: genes set a range, and life decides where in it a person lands.
+:::
+
+### Gottesman's risks for schizophrenia
+**Irving Gottesman** pooled European family and twin studies. Guess each bar before you look.
 
 :::widget experiment
 {
@@ -436,17 +591,32 @@ Prader-Willi and Angelman syndromes are the textbook example of **genomic imprin
 }
 :::
 
-### Adoption studies that changed psychiatry
-- **Leonard Heston (1966)**: of 47 children born to mothers with schizophrenia and adopted soon after birth, 5 developed schizophrenia; none of 50 matched adoptees did.
-- **Seymour Kety, David Rosenthal and Paul Wender** (Danish registers): schizophrenia-spectrum illness was concentrated in the **biological**, not the adoptive, relatives of adoptees with schizophrenia.
-- **Pekka Tienari** (Finnish adoption study): children of mothers with schizophrenia developed illness mainly when raised in **disturbed** adoptive families; good adoptive families appeared protective: a real **gene-environment interaction**.
+Learn four of them: identical twin about **48**, fraternal twin about **17**, brother or sister about **9**, child of two affected parents about **46** in 100.
 
-### From genome scans to polygenic scores
-- **GWAS** compare millions of common variants in huge case-control samples. The largest schizophrenia study (2022, about 77,000 cases) found **287 associated regions**, enriched in genes expressed in neurons and at synapses. One sits at **DRD2**, the target of all antipsychotics, a reassuring overlap between genetics and treatment. Bipolar disorder GWAS have found dozens of regions, and depression GWAS now find several hundred.
-- **Polygenic risk scores** sum these effects. For schizophrenia they explain only a modest share of liability (well under a tenth) in people of European ancestry, less in other ancestries; most people with high scores never become ill.
-- **SNP heritability** (what common variants together capture) is much lower than twin heritability, about a quarter for schizophrenia, the "missing heritability".
-- **Genetic correlations** show heavy overlap: schizophrenia and bipolar disorder share much of their common-variant risk; depression, anxiety and neuroticism overlap strongly too.
-- **Rare variants**: copy number variants (22q11.2 deletion, 3q29 deletion, 1q21.1 and 15q13.3 deletions, 16p11.2 duplication, NRXN1 deletions) and rare damaging mutations in genes such as SETD1A raise schizophrenia risk many times, and also raise risks for autism, intellectual disability and epilepsy.
+Two lessons follow. Risk grows with shared genes, so genes matter. Yet half of identical twins stay well, so genes are not enough.
+
+### Adopted children: separating genes from home
+In most families, genes and home come from the same people. Adoption separates them.
+
+- **Leonard Heston** followed 47 children of mothers with schizophrenia who were adopted soon after birth. Five developed it. In 50 comparison adoptees, none did.
+- **Kety, Rosenthal and Wender**, using Danish registers, found the illness clustered in the **biological** relatives and not in the adoptive ones.
+- **Pekka Tienari** in Finland added the most useful finding. Children at genetic risk became ill mainly in **disturbed** adoptive homes. A warm, clear home seemed to protect.
+
+Tienari's result is a [[gene-environment interaction = genes change how strongly a person is affected by the surroundings]]. It must never be turned into blame of parents, but it is a good reason for [[family work -> psychosis/2.3]].
+
+### Thousands of tiny pushes
+A [[genome-wide association study = a comparison of millions of DNA letters between people with and without an illness]], or **GWAS**, looks everywhere at once. The largest one in schizophrenia, with about 77,000 people with the illness, found **287 regions**. Each pushes the risk up by a hair. One of them holds **DRD2**, the gene for the D2 receptor that antipsychotics block.
+
+Add up all the pushes, and you get a [[polygenic score = one number that adds up many small genetic risks]]. It is useful in research. It is **not** useful for one person: most people with a high score never become ill, and the scores work worse for Indians, because most of the people studied were European.
+
+These studies also show that diagnoses share genes. Schizophrenia and bipolar disorder overlap strongly, and so do depression and anxiety.
+
+:::deeper The missing heritability
+Twins suggest 80 per cent for schizophrenia, but the common variants together capture only about a quarter. Rare variants, effects too small to detect, and some over-estimation by twin studies may fill the gap.
+:::
+
+### A few big pushes
+Rare changes act differently. A [[copy number variant = a stretch of DNA that is missing or doubled]], or **CNV**, may raise the risk many times. The 22q11.2 deletion raises it more than twentyfold.
 
 :::widget compare
 {
@@ -465,18 +635,35 @@ Prader-Willi and Angelman syndromes are the textbook example of **genomic imprin
 }
 :::
 
-### Candidate genes and gene-environment interaction: lessons in caution
-- In 2002, Avshalom Caspi and Terrie Moffitt reported in the Dunedin cohort that maltreated boys with a **low-activity MAOA** variant were more likely to become antisocial; meta-analyses give modest support.
-- In 2003 they reported that the **short serotonin transporter (5-HTTLPR)** allele increased depression after stressful life events. Large later studies, including a 2019 analysis of 18 classic candidate genes for depression, found **no support** for these candidate effects.
-- **COMT and adolescent cannabis** (2005) likewise failed to replicate robustly.
-- What does hold: **genetic liability** as a whole (family history or polygenic score) interacts with stress, cannabis and adversity; Kenneth Kendler showed that severe life events raised depression risk most in women at highest genetic risk; Tienari's adoption study above is another example.
-- **Differential susceptibility** (Jay Belsky and Michael Pluess) proposes that some people are more sensitive to the environment "for better and for worse": they fare worst in poor environments and best in supportive ones, unlike the one-way **diathesis-stress** model.
+The practical rule: think of a **chromosomal microarray**, a test for missing or doubled pieces, when psychosis comes with intellectual disability, unusual facial features or a birth defect of the heart or palate. The same variants also raise the risk of autism and epilepsy.
 
-### Epigenetics: experience written on the genome
-**Epigenetic** marks change gene activity without changing the DNA sequence:
-- **DNA methylation**: methyl groups on cytosines (at CpG sites) in a gene's promoter usually **silence** it.
-- **Histone modification**: acetylation loosens chromatin and allows transcription; deacetylation tightens it. (Valproate is a histone deacetylase inhibitor.)
-- **Non-coding RNAs** such as microRNAs fine-tune protein production.
+### Famous genes that did not hold up
+Some of the best known findings in psychiatry failed when bigger studies looked again.
+
+- **5-HTTLPR**, the short form of the serotonin transporter gene, was said to make people depressed after stressful events. In 2019 a very large study tested 18 famous candidate genes for depression, this one too, and found **no support beyond chance**.
+- **COMT** with teenage cannabis has not been confirmed firmly.
+- **MAOA**: boys who were maltreated and had the low-activity form were more often antisocial. Later studies give this only modest support.
+
+Why did it happen? Small samples, many tests, and a taste for exciting results. The same trap is described in [[claims, replication and open science -> research-methods/3.5]].
+
+What does hold is this: a person's **overall** genetic risk makes stress bite harder.
+
+### Orchids and dandelions
+In the **diathesis-stress** model, vulnerable people do worse in bad conditions, and that is all. **Jay Belsky and Michael Pluess** proposed something kinder: some people are more sensitive to *everything*. In a harsh home they do worst of all. In a warm home they do **best** of all. This is [[differential susceptibility = some people react more strongly to both bad and good surroundings]].
+
+So a sensitive child is not only a risk. He may gain most from your help.
+
+### Notes in the margin: epigenetics
+Think of DNA as a printed cookbook. You cannot change the print, but you can clip a page shut or put a bookmark in it. [[Epigenetics = chemical marks that turn genes up or down without changing the DNA itself]] is those clips and bookmarks.
+
+- **DNA methylation** at the start of a gene usually **silences** it: the clip.
+- **Histone acetylation** loosens the packing, so the gene can be read: the bookmark.
+- **Small RNAs** adjust how much protein is made.
+
+Much of this is ordinary life. It is how a liver cell and a nerve cell differ with the same DNA.
+
+### Can care leave a mark?
+**Michael Meaney** watched rat mothers. Some lick and groom their pups a great deal, others little. Follow what the licking does.
 
 :::widget flow
 {
@@ -489,26 +676,23 @@ Prader-Willi and Angelman syndromes are the textbook example of **genomic imprin
   { "id": "g", "label": "More glucocorticoid receptors in the hippocampus", "detail": "Stronger negative feedback on the HPA axis." },
   { "id": "a", "label": "A calmer adult with smaller stress responses", "detail": "And, if female, a high-licking mother herself." }
  ],
- "caption": "Cross-fostering proved it was the mothering, not the genes. In people, a study of suicide victims found more methylation of the same receptor gene in the hippocampus of those abused in childhood."
+ "caption": "Cross-fostering proved it was the mothering, not the genes. In people, a study of people who died by suicide found more methylation of the same receptor gene in the hippocampus of those abused in childhood."
 }
 :::
 
-Other examples exams ask:
-- **Dutch Hunger Winter**: about six decades later, people conceived during the famine had **less methylation** of the IGF2 gene than their unexposed siblings, with higher rates of obesity, heart disease and schizophrenia.
-- **FKBP5**: in people with a particular FKBP5 variant, childhood trauma (not adult trauma) removes methylation in a stress-responsive region, raising later PTSD and depression risk: gene, timing and environment together.
-- **Imprinting** (Prader-Willi and Angelman) and **X-inactivation** in females are normal epigenetic processes.
-- Claims that trauma is passed on epigenetically across human generations remain **unproven**; animal findings exist but are debated.
+In people the evidence is thinner but points the same way. Those conceived in the **Dutch Hunger Winter** showed less methylation of the growth gene *IGF2* about sixty years later than their own brothers and sisters. And in people with one form of the stress gene *FKBP5*, trauma in **childhood**, not in adult life, changed the marks on that gene and raised the risk of PTSD.
 
-### Concepts exams define
-| Term | Meaning |
-|---|---|
-| **Heritability** | The proportion of **variation** in a trait in a **particular population and environment** associated with genetic differences; not a property of an individual |
-| **Broad-sense heritability** | All genetic variance (additive, dominance, interaction between genes) |
-| **Narrow-sense heritability** | Only the **additive** part; predicts resemblance between parents and children and response to selection |
-| **Concordance** | The share of twin pairs in which, if one has the disorder, the other does too |
-| **Endophenotype** (Irving Gottesman and Todd Gould) | A measurable, heritable, state-independent trait between genes and diagnosis, found more often in unaffected relatives: P50 gating, prepulse inhibition, smooth pursuit eye movements, working memory |
-| **Reaction range** (Gottesman) | Genes set a range of possible outcomes; environment decides where within it a person lands |
-| **Turkheimer's laws** | All behavioural traits are heritable; the effect of being raised in the same family is smaller than the effect of genes; a large part of variation is explained by neither genes nor family |
+:::trap "Trauma is passed on in our genes"
+This is claimed often and is **not proven** in people. Parents pass on much through care, stories, poverty and fear, and that is enough to explain a great deal. Do not tell a survivor that her children are marked for life.
+:::
+
+### Endophenotypes: a step between gene and illness
+From gene to diagnosis is a long way. Researchers look for a halfway house: an [[endophenotype = a measurable inherited sign that lies between genes and the illness]]. It must be heritable, be there even when the person is well, and appear more often in healthy relatives too.
+
+Examples in schizophrenia are poor **P50 gating**, jerky **smooth pursuit** when the eyes follow a moving point, weak **prepulse inhibition**, and poor working memory. They help research. None of them is a diagnostic test.
+
+### Mrs Desai asks about a test
+Which test, for whom?
 
 :::widget decide
 {
@@ -522,8 +706,8 @@ Other examples exams ask:
 }
 :::
 
-:::clinician
-Key molecular facts: PGC3 schizophrenia GWAS (2022) reported 287 loci with fine-mapping prioritising about 120 genes, and rare-variant exome studies (SCHEMA) implicated ten genes with large effects (including SETD1A, GRIN2A, GRIA3, CACNA1G, SP4, XPO7, TRIO, CUL1, HERC1, RB1CC1). CNV odds ratios for schizophrenia range from about 2 to 4 (16p11.2 duplication, 1q21.1) to above 20 (22q11.2 deletion) and about 40 (3q29 deletion). APOE e4: one copy raises Alzheimer's risk about threefold, two copies roughly eight- to twelvefold; e2 is protective; early-onset familial Alzheimer's follows APP, PSEN1 or PSEN2 mutations. DISC1, discovered through a translocation co-segregating with major mental illness in a Scottish family, is not supported by population GWAS. The 2019 analysis by Border and colleagues of 18 depression candidate genes in very large samples found no effects larger than chance, a cautionary tale about underpowered studies. Indian psychiatric genetics is under-represented: polygenic scores derived in Europeans perform worse in South Asians, and consanguinity in parts of South India increases recessive disorders; family cohorts such as the NIMHANS-led accelerator study of multiplex families are filling this gap. Klengel and colleagues (2013) reported allele-specific, childhood-trauma-dependent FKBP5 demethylation. Galton coined "nature and nurture" and pioneered twin and family methods, but also founded eugenics, a history that should shape how genetic information is used.
+:::deeper A warning from history
+**Francis Galton** began the study of twins and families. He also founded eugenics, the idea of "improving" people by deciding who may have children. It led to forced sterilisation and worse. That is why genetic counselling today never tells a person what to do. In India, marriage between close relatives raises the risk of rare recessive illnesses in some communities. It is a fact to explain without contempt.
 :::
 
 :::recall
@@ -543,48 +727,55 @@ Q: According to Gottesman's pooled data, the lifetime risk of schizophrenia for 
 - 17 per cent
 - *48 per cent
 - 100 per cent
-> Half: genes matter, but are not destiny.
+> Ten per cent is close to the figure for a brother or sister. Seventeen per cent is the figure for a fraternal twin. About 48 per cent is right, and it teaches both halves of the lesson. If it were 100 per cent, genes alone would decide.
 
 Q: Fragile X syndrome is caused by:
-- Trisomy of chromosome 21
+- An extra copy (trisomy) of chromosome 21 in every cell of the body
 - *A CGG trinucleotide repeat expansion in the FMR1 gene on the X chromosome
-- A deletion on chromosome 22
+- A small missing piece (deletion) on the long arm of chromosome 22
 - A single base change in the phenylalanine hydroxylase gene
-> Full mutations above 200 repeats are methylated and silenced.
+> Trisomy 21 is Down syndrome. The CGG repeat in FMR1 on the X chromosome is fragile X, and above 200 repeats the gene falls silent. A deletion on chromosome 22 gives the 22q11.2 syndrome. A fault in phenylalanine hydroxylase gives phenylketonuria.
 
 Q: DNA methylation at a gene's promoter usually:
 - Activates the gene
 - *Silences the gene
 - Changes the DNA sequence
 - Duplicates the gene
-> An epigenetic off switch.
+> Methylation at the start of a gene does not usually activate it. It silences it, like a clip that holds a page shut. It does not change the DNA sequence, which is what makes it epigenetic. It does not duplicate the gene.
 
 Q: Read the assertion and reason. Assertion (A): A trait with a heritability of 0.8 can still be changed greatly by the environment. Reason (R): Heritability describes variance in a particular population and environment, not the fixed cause of a trait in an individual.
 - *Both A and R are true, and R is the correct explanation of A
 - Both A and R are true, but R is not the correct explanation of A
 - A is true, but R is false
 - A is false, but R is true
-> Phenylketonuria is the classic example.
+> A is true: in phenylketonuria a gene causes the illness, and a diet prevents it. R is true and explains A, because heritability describes differences between people in given surroundings. Change the surroundings, and the outcome can change.
 
 Q: Belsky and Pluess's differential susceptibility hypothesis differs from the diathesis-stress model in proposing that:
-- Only negative environments matter
+- Only negative environments matter, and good ones make no difference to anyone
 - *Some individuals are more responsive to both negative and positive environments
-- Genes have no role
-- Stress always causes illness
-> "For better and for worse".
+- Genes have no role, and all differences come from the way children are raised
+- Stress always causes illness once it passes a level that is the same for all
+> That only negative environments matter is closer to the diathesis-stress model. Greater response to both bad and good surroundings is the new idea. Genes do have a role in it, since they are part of why people differ in sensitivity. Stress does not always cause illness in any of these models.
 
 Q: Large studies in 2019 testing 18 classic candidate genes for depression found:
 - Strong support for the serotonin transporter gene
 - *No support beyond chance for the candidate genes
 - That depression is caused by one gene
 - That candidate genes explain most heritability
-> Underpowered early studies produced false positives.
+> The serotonin transporter gene did not get strong support; it failed. No support beyond chance is what the large study found. Depression is not caused by one gene. The candidate genes explain almost none of the heritability.
 
 Q: A 15-year-old with mild intellectual disability, a repaired cleft palate and a history of a heart defect develops psychosis. The most useful genetic test is:
-- A polygenic risk score
+- A polygenic risk score for schizophrenia, from thousands of common variants
 - *A chromosomal microarray for copy number variants such as 22q11.2 deletion
-- APOE genotyping
-- HLA-B*15:02 testing
-> Rare large-effect variants are clinically testable.
+- APOE genotyping for the variant that raises the risk of early dementia
+- HLA-B*15:02 testing for the variant linked with severe skin reactions
+> A polygenic score cannot guide the care of one person. A chromosomal microarray fits, because cleft palate, a heart defect and psychosis together suggest a 22q11.2 deletion. APOE belongs to Alzheimer's risk. HLA-B*15:02 is tested before carbamazepine, to avoid a dangerous skin reaction.
+
+Q: Imran's father has schizophrenia. Imran, 20, asks, "So I will get it too?" Which answer is most accurate?
+- "Yes, it runs in families, so be ready for it."
+- "No, your father's illness has nothing to do with you."
+- *"Your risk is higher, but most children stay well."
+- "A genetic test can tell you for certain today."
+> "Be ready for it" is wrong and cruel, because about 87 in 100 children of one affected parent do not develop it. "Nothing to do with you" is false comfort: the risk is about 13 in 100 against 1 in 100. "Higher, but most stay well" is true, and it opens the talk about cannabis and early help. No genetic test can give certainty.
 :::
 `;

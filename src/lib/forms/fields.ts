@@ -3,9 +3,11 @@
  * answer validation. Pure (no server-only) so it is unit-testable and can be
  * shared by the builder, the public form and the server actions.
  *
- * Stored shape (public.link_forms.fields): [{ key, type, label, required, options?, section? }].
+ * Stored shape (public.link_forms.fields): [{ key, type, label, required, options?, section?, help?, showIf? }].
  * `section` (optional) starts a new section with that title at this question;
  * the public form then shows one section per page.
+ * `showIf` (optional) asks the question only after a given answer to an
+ * earlier question; a question that was not asked is never required or saved.
  * Answers (public.link_form_submissions.responses): { [key]: string | string[] }.
  * Keys never change once a field exists, so renaming a field keeps its answers.
  */
@@ -17,6 +19,9 @@ export const FIELD_TYPES = [
   { type: "phone", label: "Phone" },
   { type: "number", label: "Number" },
   { type: "date", label: "Date" },
+  { type: "time", label: "Time" },
+  { type: "yes_no", label: "Yes or no" },
+  { type: "stepper", label: "How many (plus and minus)" },
   { type: "single_choice", label: "Pick one" },
   { type: "multiple_choice", label: "Pick many" },
   { type: "dropdown", label: "Dropdown" },
@@ -27,6 +32,18 @@ export type FieldType = (typeof FIELD_TYPES)[number]["type"];
 export const FIELD_TYPE_LABEL = Object.fromEntries(FIELD_TYPES.map((t) => [t.type, t.label])) as Record<FieldType, string>;
 export const CHOICE_TYPES: FieldType[] = ["single_choice", "multiple_choice", "dropdown"];
 
+/** The answers a question can be shown for: only questions with a short list of answers can decide. */
+export const YES_NO = ["Yes", "No"];
+export function decidingAnswers(f: Pick<FormField, "type" | "options">): string[] | null {
+  if (f.type === "yes_no" || f.type === "checkbox") return YES_NO;
+  return CHOICE_TYPES.includes(f.type) ? (f.options ?? []) : null;
+}
+
+/** The most a "How many" answer can be. */
+export const STEPPER_MAX = 99;
+
+export type ShowIf = { key: string; is: string[] };
+
 export type FormField = {
   key: string;
   type: FieldType;
@@ -35,6 +52,10 @@ export type FormField = {
   options?: string[];
   /** A new section, with this title, starts at this question. */
   section?: string;
+  /** One short line under the question. */
+  help?: string;
+  /** Ask only when the earlier question `key` was answered with one of `is`. */
+  showIf?: ShowIf;
 };
 
 export type AnswerValue = string | string[];
@@ -45,6 +66,7 @@ export const LIMITS = {
   description: 2000,
   label: 300,
   section: 120,
+  help: 200,
   fields: 60,
   options: 50,
   option: 200,
@@ -67,6 +89,8 @@ const TYPE_ALIAS: Record<string, FieldType> = {
   select: "dropdown",
   checkboxes: "multiple_choice",
   multi: "multiple_choice",
+  boolean: "yes_no",
+  count: "stepper",
 };
 
 export function isFieldType(v: unknown): v is FieldType {
@@ -120,16 +144,54 @@ export function normalizeFields(raw: unknown): FormField[] {
       field.options = Array.isArray(r.options) ? r.options.filter((o): o is string => typeof o === "string" && o.trim() !== "").map((o) => o.trim()) : [];
     }
     if (typeof r.section === "string" && r.section.trim()) field.section = r.section.trim();
+    if (typeof r.help === "string" && r.help.trim()) field.help = r.help.trim();
+    const cond = readShowIf(r.showIf);
+    // A condition that no longer makes sense is dropped: the question is then always asked, never lost.
+    if (cond && !conditionProblem(cond, out)) field.showIf = cond;
     seen.add(key);
     out.push(field);
   }
   return out;
 }
 
+function readShowIf(raw: unknown): ShowIf | null {
+  const r = raw as { key?: unknown; is?: unknown } | null | undefined;
+  if (!r || typeof r !== "object" || typeof r.key !== "string") return null;
+  return { key: r.key.trim(), is: Array.isArray(r.is) ? [...new Set(r.is.filter((v): v is string => typeof v === "string").map((v) => v.trim()).filter(Boolean))] : [] };
+}
+
+function conditionProblem(cond: ShowIf, earlier: readonly FormField[]): string | null {
+  const on = earlier.find((f) => f.key === cond.key);
+  if (!on) return "depends on a question that does not come before it. Move it down or ask it always";
+  const can = decidingAnswers(on);
+  if (!can) return "depends on a question without choices";
+  if (!cond.is.length || cond.is.some((v) => !can.includes(v))) return "needs the answers that show it to be picked again";
+  return null;
+}
+
+/** The questions to ask, given the answers so far. A question that depends on a hidden one is hidden too. */
+export function visibleFields(fields: readonly FormField[], input: Readonly<Record<string, AnswerValue | undefined>>): FormField[] {
+  const shown = new Map<string, FormField>();
+  for (const f of fields) {
+    if (f.showIf) {
+      const on = shown.get(f.showIf.key);
+      if (!on) continue;
+      const raw = input[on.key];
+      const list = (Array.isArray(raw) ? raw : raw ? [raw] : []).map((v) => String(v).trim());
+      const now = on.type === "checkbox" ? [ticked(list[0] ?? "") ? "Yes" : "No"] : list;
+      if (!f.showIf.is.some((v) => now.includes(v))) continue;
+    }
+    shown.set(f.key, f);
+  }
+  return [...shown.values()];
+}
+
+const ticked = (v: string) => v === "yes" || v === "on" || v === "true" || v === "Yes";
+
 /** "year_of_study" -> "Year of study" (for answers whose field was removed). */
 export function humanizeKey(key: string): string {
   const s = key.replace(/[_-]+/g, " ").trim();
-  return s ? s[0].toUpperCase() + s.slice(1) : key;
+  return s ? s[0]!.toUpperCase() + s.slice(1) : key;
 }
 
 /** Check a form definition from the builder. Returns the cleaned fields or the first problem. */
@@ -161,6 +223,15 @@ export function validateFieldDefs(raw: unknown): { ok: true; fields: FormField[]
     const section = typeof r.section === "string" ? r.section.trim() : "";
     if (section.length > LIMITS.section) return { ok: false, error: `The section title at question ${n} is too long.` };
     if (section) field.section = section;
+    const help = typeof r.help === "string" ? r.help.trim() : "";
+    if (help.length > LIMITS.help) return { ok: false, error: `The help line at question ${n} is too long.` };
+    if (help) field.help = help;
+    if (r.showIf) {
+      const cond = readShowIf(r.showIf);
+      const why = cond ? conditionProblem(cond, fields) : "has a condition that could not be read";
+      if (why) return { ok: false, error: `Question ${n} ${why}.` };
+      field.showIf = cond!;
+    }
     keys.add(key);
     fields.push(field);
   }
@@ -172,9 +243,19 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function phoneOk(v: string): boolean {
   if (!/^[+\d][\d\s()./-]*$/.test(v)) return false;
+  // India: 10 digits after the code. Other countries differ, so only the length range is checked.
+  if (/^\+91(?!\d{11,})/.test(v)) return v.replace(/\D/g, "").length === 12;
   const digits = v.replace(/\D/g, "").length;
   return digits >= 7 && digits <= 15;
 }
+
+const MISSING: Partial<Record<FieldType, string>> = {
+  single_choice: "Please pick one.",
+  dropdown: "Please pick one.",
+  yes_no: "Pick Yes or No.",
+  date: "Please pick a date.",
+  time: "Please pick a time.",
+};
 
 /**
  * Validate one submission against the form. `input` maps key to what the
@@ -187,7 +268,7 @@ export function validateAnswers(
 ): { ok: true; answers: Answers } | { ok: false; errors: Record<string, string> } {
   const answers: Answers = {};
   const errors: Record<string, string> = {};
-  for (const f of fields) {
+  for (const f of visibleFields(fields, input)) {
     const raw = input[f.key];
     if (f.type === "multiple_choice") {
       const list = (Array.isArray(raw) ? raw : raw ? [raw] : []).map((v) => String(v).trim()).filter(Boolean);
@@ -198,15 +279,17 @@ export function validateAnswers(
       else if (picked.length) answers[f.key] = (f.options ?? []).filter((o) => picked.includes(o));
       continue;
     }
-    const value = String(Array.isArray(raw) ? (raw[0] ?? "") : (raw ?? "")).trim();
+    let value = String(Array.isArray(raw) ? (raw[0] ?? "") : (raw ?? "")).trim();
+    // Only a country code picked: no number was given.
+    if (f.type === "phone" && /^\+\d{0,3}$/.test(value)) value = "";
     if (f.type === "checkbox") {
-      const on = value === "yes" || value === "on" || value === "true" || value === "Yes";
+      const on = ticked(value);
       if (f.required && !on) errors[f.key] = "Please tick this box.";
       else answers[f.key] = on ? "Yes" : "No";
       continue;
     }
     if (!value) {
-      if (f.required) errors[f.key] = "Please fill this in.";
+      if (f.required) errors[f.key] = MISSING[f.type] ?? "Please fill this in.";
       continue;
     }
     const max = f.type === "long_text" ? LIMITS.longText : LIMITS.text;
@@ -216,11 +299,11 @@ export function validateAnswers(
     }
     switch (f.type) {
       case "email":
-        if (!EMAIL_RE.test(value) || value.length > 200) errors[f.key] = "Enter a valid email.";
+        if (!EMAIL_RE.test(value) || value.length > 200) errors[f.key] = "Enter a valid email, like name@gmail.com.";
         else answers[f.key] = value.toLowerCase();
         break;
       case "phone":
-        if (!phoneOk(value)) errors[f.key] = "Enter a valid phone number.";
+        if (!phoneOk(value)) errors[f.key] = value.startsWith("+91") ? "Enter a valid phone number: 10 digits." : "Enter a valid phone number.";
         else answers[f.key] = value;
         break;
       case "number":
@@ -233,6 +316,18 @@ export function validateAnswers(
         else answers[f.key] = value;
         break;
       }
+      case "time":
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) errors[f.key] = "Enter a time.";
+        else answers[f.key] = value;
+        break;
+      case "stepper":
+        if (!/^\d{1,3}$/.test(value) || Number(value) > STEPPER_MAX) errors[f.key] = `Enter a number from 0 to ${STEPPER_MAX}.`;
+        else answers[f.key] = String(Number(value));
+        break;
+      case "yes_no":
+        if (!YES_NO.includes(value)) errors[f.key] = "Pick Yes or No.";
+        else answers[f.key] = value;
+        break;
       case "single_choice":
       case "dropdown":
         if (!(f.options ?? []).includes(value)) errors[f.key] = "Pick from the list.";
@@ -311,6 +406,10 @@ export function blankField(type: FieldType, taken: Iterable<string>, label = "")
   return f;
 }
 
+const PRIVATE = /aadh?aar|\bpan\b|passport|licen[cs]e|voter|\bids?\b|identity|roll\s*(no|number)|(registration|enrol?ment)\s*(no|number)|phone|mobile|whats\s*app|contact\s*(no|number)|\b(account|bank|upi|ifsc|card)\b|password|\botp\b/i;
+/** May this answer wait in a draft? Never phone, ID or bank numbers. Keys read "id_number", so underscores count as spaces. */
+export const keepable = (f: FormField): boolean => f.type !== "phone" && !PRIVATE.test(`${f.label} ${f.key.replace(/[_-]+/g, " ")}`);
+
 export type FormSection = { title: string | null; fields: FormField[] };
 
 /** The form's pages: one per section. Questions before the first section title make an untitled first page; a form with no sections is one page. */
@@ -318,7 +417,35 @@ export function formSections(fields: readonly FormField[]): FormSection[] {
   const out: FormSection[] = [];
   for (const f of fields) {
     if (f.section || !out.length) out.push({ title: f.section ?? null, fields: [] });
-    out[out.length - 1].fields.push(f);
+    out[out.length - 1]!.fields.push(f);
   }
   return out;
+}
+
+/** Quick answers that may share a screen (name, email and phone together). Anything to read or think about gets its own. */
+const QUICK: ReadonlySet<FieldType> = new Set(["text", "email", "phone", "number", "date", "time", "stepper", "dropdown"]);
+const TOGETHER = 3;
+
+/**
+ * The screens of a form: one question, or one small group of quick ones, at a
+ * time. A new section always starts a new screen. A form of three questions or
+ * fewer without sections stays on one page.
+ */
+export function formPages(fields: readonly FormField[]): FormSection[] {
+  const made = formSections(fields);
+  if (made.length === 1 && fields.length <= TOGETHER) return made;
+  return made.flatMap((s) => {
+    const out: FormSection[] = [];
+    let quick = false;
+    for (const f of s.fields) {
+      const q = QUICK.has(f.type);
+      const last = out[out.length - 1];
+      // A question asked only sometimes keeps its own screen, so nothing jumps in or out of a group.
+      const same = last && JSON.stringify(last.fields[0]!.showIf) === JSON.stringify(f.showIf);
+      if (same && q && quick && last.fields.length < TOGETHER) last.fields.push(f);
+      else out.push({ title: s.title, fields: [f] });
+      quick = q;
+    }
+    return out;
+  });
 }

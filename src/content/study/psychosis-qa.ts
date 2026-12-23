@@ -4,127 +4,138 @@ export const qa = String.raw`
 
 :::qa Does schizophrenia mean having a split personality? [starting]
 ### Short answer
-No. Schizophrenia is a psychotic illness affecting perception, belief, thinking, motivation and emotional expression. A 'split personality' refers to dissociative identity disorder, which is a different condition.
+No. Schizophrenia is an illness that affects what a person senses, believes, feels and wants to do. "Split personality" refers to dissociative identity disorder, which is a different condition.
 
 ### Where the confusion came from
-The name comes from Greek words meaning "split mind", which Bleuler used to describe a splitting between thinking, emotion and behaviour, not two personalities.
+The name was made from Greek words for "split mind". Bleuler, who chose it, meant a split between thinking, feeling and behaviour inside **one** person. He did not mean two people in one body.
 
 ### Why it matters
-The myth adds stigma and fear. Using accurate language helps people seek help.
+The myth makes people afraid and ashamed. A family that hears "split personality" may hide the patient. A correct sentence helps: "It is an illness in which the mind loses touch with what is real, and it can be treated."
 :::
 
 :::qa Why do people with psychosis often not realise they are unwell? [starting]
 ### Short answer
-Because the experiences feel completely real, and the illness can affect the brain systems that judge one's own state. Lack of insight is a feature of the illness, not stubbornness.
+Because the experience feels completely real, and because the illness can affect the very brain systems we use to judge our own state. Poor insight is part of the illness. It is not stubbornness.
+
+### An everyday comparison
+In a dream you do not know that you are dreaming. No one can argue you awake. For a person in psychosis the voice is as real as yours, so "you are ill" sounds like a lie or an insult.
 
 ### What helps
-- Not arguing about the belief.
-- Focusing on what the person does want help with: sleep, fear, stress, getting back to college.
-- Building trust over time.
-- Involving the family kindly.
-- Using the law and supported decision-making only when needed for safety.
+- Do not argue about the belief.
+- Find something the person **does** want help with: sleep, fear, stress, going back to college.
+- Build trust over several meetings.
+- Involve the family kindly.
+- Use the law only when safety needs it, and with support for the person's own decisions.
 :::
 
 :::qa Is cannabis really linked to psychosis? [starting]
 ### Short answer
-Yes. Regular, especially daily, use of high-potency cannabis starting in the teenage years raises the risk of psychosis several-fold in vulnerable people, and continued use worsens outcomes in people who already have psychosis.
+Yes. Regular use raises the risk of psychosis, and daily use of strong cannabis raises it about five times. The risk is greatest when use starts in the teens. In people who already have psychosis, continued use makes the course worse.
 
-### Key points
-- Not everyone who uses cannabis develops psychosis; genes and other risks matter.
-- Risk rises with frequency, potency (high THC) and early age of starting.
-- Stopping cannabis after a first episode is linked to fewer relapses.
+### Keep it in proportion
+Most people who use cannabis never become psychotic. Genes and other risks matter too. But of all the risks for psychosis, this is one of the few that a person can change. Stopping after a first episode is linked with fewer relapses.
 
 ### For a friend
-Share accurate information without lecturing; if they hear voices or become very suspicious, help them see a doctor.
+Give the facts without a lecture. If they hear voices or become very suspicious, go with them to a doctor.
 :::
 
 :::qa What does recovery from schizophrenia look like? [starting]
 ### Short answer
-Recovery ranges from full remission to living a meaningful life with some ongoing symptoms. Many people work, study, marry and raise families, especially with early treatment, family support and rehabilitation.
+It ranges from having no symptoms at all to living a meaningful life with some symptoms still present. Many people work, study, marry and raise families.
 
 ### Two meanings
-- **Clinical recovery**: symptoms in remission and functioning restored.
-- **Personal recovery**: hope, identity, meaning and control over one's life, even with some symptoms.
+- **Clinical recovery:** the symptoms are gone or slight, and the person functions as before.
+- **Personal recovery:** the person has hope, a role and control over their life, even if a voice remains.
+
+A woman who still hears a faint voice, but runs a tailoring shop and laughs with her sister, may not be recovered in the first sense. In the second sense she is.
 
 ### What helps most
-Early treatment, continuing medicine where it helps, family support with low criticism, work or study with support, physical health care and avoiding cannabis.
+Early treatment, continued medicine where it helps, a family with little criticism, supported work or study, care of the body, and staying away from cannabis.
 :::
 
 :::qa What is the difference between a hallucination and an illusion? [starting]
 ### Short answer
-An illusion is a misperception of something that is really there (a coat seen as a person in the dark). A hallucination is a perception with nothing there at all (a voice in an empty room).
+In an illusion something real is there, and it is taken for something else. In a hallucination nothing is there at all.
 
 | | Illusion | Hallucination |
 |---|---|---|
-| Real stimulus | Yes | No |
-| Example | Rope seen as a snake | Hearing your name with nobody near |
-| Common in healthy people | Yes, especially when tired or afraid | Occasionally, at the edge of sleep |
+| Is something really there? | Yes | No |
+| Example | A rope in the dark is seen as a snake | A voice in an empty room |
+| In healthy people | Common when tired or afraid | Now and then, at the edge of sleep |
+
+### Why ask
+Illusions are common in fear, tiredness and delirium. Lasting hallucinations in a clear mind point more to psychosis. Ask: "Was there anything there that it could have been?"
 :::
 
 :::qa Are people with schizophrenia dangerous? [starting]
 ### Short answer
-Most are not. People with schizophrenia are much more likely to be victims of violence than perpetrators. Risk rises mainly with substance use, untreated threat-related beliefs and a past history of violence.
+Most are not. People with schizophrenia are much more likely to have violence done to them than to be violent.
 
-### Facts to share
-- The great majority are never violent.
-- They face higher rates of assault, exploitation and neglect.
-- Treatment and support lower any risk further.
-- Fear and stigma keep people from seeking help.
+### What raises the risk in a few
+Alcohol or drug use, an untreated belief that someone is about to attack them, and violence in the past. Treatment and support lower the risk.
+
+### Why the myth hurts
+Fear leads to beating, locking up and chaining. Stigma keeps families from seeking help, and so the illness stays untreated, which is the very thing that raises the risk.
 :::
 
 :::qa What are negative symptoms, and why are they often mistaken for laziness? [starting]
 ### Short answer
-Negative symptoms are losses: less motivation, less speech, less emotional expression, less pleasure and social withdrawal. They look like laziness or rudeness but are part of the illness and are often the most disabling symptoms.
+They are normal abilities that have faded: drive, speech, expression, pleasure, and interest in people. From outside this looks like laziness or rudeness. But a lazy person can act when he wants something. Here the wanting itself has faded.
 
 ### What helps
-- Explaining them to the family.
-- Small, structured goals.
-- Supported work or study.
-- Checking for depression or medicine side effects that mimic them.
+- Explain this to the family, in these words.
+- Use small, clear goals with a fixed time: "At nine we water the plants together."
+- Arrange supported work or study.
+- Check for depression, or a medicine side effect that looks the same.
 :::
 
 :::qa Why do some people stop their antipsychotic medicine? [starting]
 ### Short answer
-Common reasons include side effects (weight gain, stiffness, sleepiness, sexual problems), feeling well, not believing they are ill, stigma, cost and difficulty getting to clinics.
+Usually for good reasons, seen from their side: weight gain, stiffness, sleepiness or sexual problems; feeling well; not believing they are ill; shame; cost; and the distance to the clinic.
 
 ### What helps
-- Choosing a medicine with the person, based on their priorities.
-- Treating side effects actively.
-- Long-acting injections for some.
-- Explaining relapse risk honestly.
-- Involving family with consent.
+- Choose the medicine together, by what matters to them.
+- Ask about side effects each time, and treat them.
+- Offer a long-acting injection to those who would like one.
+- Explain honestly that relapse is much more likely without medicine.
+- Involve the family, with the person's consent.
+
+Ask without blame: "Many people miss some tablets. How many did you miss last week?"
 :::
 
 :::qa What should a family do if they notice early warning signs of relapse? [starting]
 ### Short answer
-Contact the treating team early. Common early signs include poor sleep, withdrawal, suspiciousness, irritability and odd ideas. Acting quickly can prevent a full relapse.
+Contact the treating team the same day or the next. Early signs are poor sleep, withdrawal, suspicion, irritability and odd ideas. Acting quickly can prevent a full relapse.
 
-### A simple early-warning plan
-1. List the person's own early signs.
-2. Agree who notices and who calls.
-3. Keep the clinic number handy.
-4. Check medicine-taking and cannabis use.
-5. Reduce stress where possible.
+### A simple plan, written while things are calm
+1. List this person's own early signs.
+2. Agree who watches, and who calls.
+3. Keep the clinic number on the wall and in the phone.
+4. Check gently whether tablets were missed or cannabis was used.
+5. Lower the pressure at home for some days.
+
+If the person talks of dying, or someone is in danger, do not wait for the clinic. Call 112, or go to the nearest hospital.
 :::
 
 :::qa What is catatonia in plain words? [starting]
 ### Short answer
-Catatonia is a state in which a person's movement and speech are severely affected: they may become still and silent, hold odd postures, resist being moved, or become very agitated without purpose. It is a medical emergency but usually very treatable.
+It is a state in which movement and speech go badly wrong. The person may be still and silent, hold strange postures, resist being moved, or become very restless without purpose. It is an emergency, but it is usually very treatable.
 
 ### Why it is serious
-People may stop eating and drinking and develop clots or infections.
+A person who does not eat, drink or move can become dehydrated, or develop clots and infections. If there is also fever, life is in danger.
+
 ### Treatment
-Lorazepam usually helps quickly; ECT if it does not.
+Lorazepam often helps within hours. If it does not, ECT usually does.
 :::
 
 :::qa Does schizophrenia run in families? [starting]
 ### Short answer
-Yes, the risk is higher in relatives, but most people with schizophrenia have no affected parent. Genes raise vulnerability; environment and chance also matter.
+The risk is higher in relatives, but most people with schizophrenia have no affected parent, and most children of an affected parent stay well. Genes raise vulnerability. Life events and chance do the rest.
 
-| Relationship to someone with schizophrenia | Approximate lifetime risk |
+| Relation to someone with schizophrenia | Rough lifetime risk |
 |---|---|
-| General population | About 1% |
-| Child or sibling | About 10% |
+| None (general population) | Under 1% |
+| Child, brother or sister | About 10% |
 | Child of two affected parents | About 40 to 50% |
 | Identical twin | About 40 to 50% |
 :::
@@ -133,422 +144,457 @@ Yes, the risk is higher in relatives, but most people with schizophrenia have no
 
 :::qa Work through the differential diagnosis of a first episode of psychosis. [beginner]
 ### Short answer
-Rule out organic and substance causes, check for mood episodes, then use duration and pattern to choose between brief psychotic disorder, schizophreniform disorder, schizophrenia, delusional disorder and schizoaffective disorder.
+First rule out body and substance causes. Then look for mood episodes. Then use duration and pattern to choose between the psychotic disorders.
 
 ### Step by step
-1. **Organic red flags**: late or sudden onset, clouded consciousness, visual or tactile hallucinations, neurological signs, fever, cognitive decline. Investigate first.
-2. **Substances and medicines**: cannabis, stimulants, alcohol withdrawal, steroids, levodopa; urine drug screen.
-3. **Mood**: psychosis only during mania or depression points to a mood disorder with psychotic features.
-4. **Duration**:
-| Duration | Diagnosis |
-|---|---|
-| 1 day to under 1 month, full recovery | Brief psychotic disorder |
-| 1 to under 6 months | Schizophreniform disorder |
-| 6 months or more | Schizophrenia |
-5. **Pattern**: isolated non-bizarre delusions with preserved functioning suggest delusional disorder; psychosis plus major mood episodes for most of the illness, with 2 weeks of psychosis without mood symptoms, suggests schizoaffective disorder.
-6. **Personality and development**: schizotypal personality, autism.
-7. **Culture**: shared beliefs and culturally sanctioned states are not psychosis.
+1. **Red flags for an organic cause.** Late or sudden onset, clouded consciousness, visual or tactile hallucinations, nerve signs, fever, memory loss. Investigate first.
+2. **Substances and medicines.** Cannabis, stimulants, alcohol withdrawal, steroids, levodopa. Ask, and do a urine screen.
+3. **Mood.** Psychosis only during mania or depression means a mood disorder with psychotic features.
+4. **Duration.** One day to under 1 month with full recovery: brief psychotic disorder. One to under 6 months: schizophreniform disorder. Six months or more: schizophrenia.
+5. **Pattern.** Only delusions, with life mostly intact: delusional disorder. Major mood episodes for most of the illness, plus 2 weeks of psychosis without them: schizoaffective disorder.
+6. **Personality and development.** Schizotypal personality disorder, autism.
+7. **Culture.** A belief or state that the community shares and accepts is not psychosis.
+
+The order matters. A missed encephalitis can kill within days. A wrong choice between two psychotic disorders can be corrected next month.
 :::
 
 :::qa Explain expressed emotion and how family intervention reduces relapse. [beginner]
 ### Short answer
-Expressed emotion is a family's level of critical comments, hostility and emotional over-involvement; high levels roughly double relapse risk. Family intervention lowers it through education, communication training and problem-solving.
+Expressed emotion is the level of critical comments, hostility and emotional over-involvement in a family. High levels roughly double the risk of relapse. Family intervention lowers them through education, better communication and problem-solving.
 
-### Components
-| Component | Example |
+### The three parts
+| Part | Example |
 |---|---|
-| Critical comments | "He's lazy; he could work if he wanted" |
-| Hostility | Rejection, generalised criticism of the person |
-| Emotional over-involvement | Excessive self-sacrifice, intrusiveness, over-protection |
+| Critical comments | "He is lazy. He could work if he wanted." |
+| Hostility | "He has ruined this family." |
+| Emotional over-involvement | Does everything for him, never leaves him alone |
 
-### Family intervention
-1. Education about the illness, including negative symptoms (not laziness).
-2. Communication skills: expressing feelings without blame, listening.
-3. Problem-solving as a family.
-4. Early warning signs and a relapse plan.
-5. Support for carers' own stress.
+### What family intervention contains
+1. Learning about the illness, above all that negative symptoms are not laziness.
+2. Saying feelings without blame, and listening.
+3. Solving one problem at a time as a family.
+4. A plan for early signs.
+5. Support for the carers' own stress.
 
-### Context
-High expressed emotion is understandable carer stress, not blame. Interventions are recommended for all families in contact with the person.
+### Why it works
+Less criticism means less daily stress on a vulnerable person. More knowledge means that tablets are taken and early signs are caught. High expressed emotion is tiredness and fear, so do not blame the family for it.
 :::
 
 :::qa Choose an antipsychotic for a 21-year-old woman with a first episode who is worried about weight and periods. [beginner]
 ### Short answer
-Prefer a low-dose agent with low metabolic and prolactin effects, such as aripiprazole, explain side effects, start low, monitor closely and review at 4 to 6 weeks.
+Aripiprazole in a low dose is a good first choice, because it has little effect on weight and prolactin. Explain side effects, start low, watch closely, and judge at 4 to 6 weeks.
 
 ### Reasoning
-- **Avoid** olanzapine and clozapine first (weight, metabolic).
-- **Avoid** risperidone, paliperidone and amisulpride if periods matter (prolactin).
-- **Aripiprazole** (partial agonist): low prolactin and metabolic risk; watch for akathisia.
-- **Lurasidone** is another lower-metabolic option (taken with food).
+- **Weight** makes olanzapine a poor first choice. Clozapine is not a first-episode medicine at all.
+- **Periods** depend on prolactin, so risperidone, paliperidone and amisulpride are less suitable.
+- **Aripiprazole** is a partial agonist. Warn her about akathisia: "a restless feeling inside. Call us if it comes."
+- **Lurasidone,** taken with a full meal, is another option.
 
 ### Plan
-1. Baseline weight, BMI, waist, blood pressure, glucose, lipids, prolactin, ECG.
-2. Start aripiprazole 5 mg, rise to 10 to 15 mg over 1 to 2 weeks.
-3. Review weekly early; weight weekly for 6 weeks.
-4. Judge response at about 4 to 6 weeks at a therapeutic dose.
-5. Psychoeducation, family work, CBT for psychosis, and advice on cannabis.
+1. Before starting: weight, waist, blood pressure, sugar, blood fats, prolactin, ECG, and a pregnancy test if relevant.
+2. The doctor starts aripiprazole at 5 mg and rises to 10 to 15 mg over 1 to 2 weeks.
+3. See her often at first. Weigh her weekly for 6 weeks.
+4. Judge the response after 4 to 6 weeks at a treatment dose.
+5. From the first week: education, family work, CBT for psychosis, and advice on cannabis.
 :::
 
 :::qa Recognise and manage neuroleptic malignant syndrome. [beginner]
 ### Short answer
-NMS is a rare, life-threatening reaction with fever, severe rigidity, altered consciousness, autonomic instability and raised CK. Stop the antipsychotic, give supportive medical care urgently, and consider benzodiazepines, dantrolene, bromocriptine or ECT.
+NMS is a rare, life-threatening reaction to antipsychotics: fever, severe rigidity, confusion, unstable pulse and blood pressure, and raised CK. Stop the antipsychotic and get medical care at once.
 
 ### Features
-- Fever, sweating, labile blood pressure, fast heart rate.
-- Lead-pipe rigidity, tremor.
-- Confusion or reduced consciousness.
-- Raised CK, raised white cells, possible kidney injury from muscle breakdown.
+- Fever, sweating, fast pulse, blood pressure that swings.
+- Stiffness like a lead pipe, sometimes tremor.
+- Confusion or falling consciousness.
+- Raised CK and white cells. The kidneys may be injured by substances from broken muscle.
 
-### Risk factors
-New or increased dose, high-potency or depot drugs, dehydration, agitation, restraint, lithium co-prescription.
+### Who is at risk
+Someone with a new or raised dose, a strong D2 blocker or a depot, dehydration, agitation, restraint, or lithium given together.
 
 ### Management
-1. Stop antipsychotics.
-2. Transfer to medical care; cool, hydrate, monitor.
-3. Benzodiazepines for rigidity and agitation; dantrolene or bromocriptine in severe cases; ECT if refractory.
-4. Wait at least two weeks after recovery before cautiously re-challenging with a low-potency drug.
+1. Stop the antipsychotic.
+2. Move to medical care, often ICU: cooling, fluids, monitoring.
+3. A benzodiazepine for stiffness and agitation. Dantrolene or bromocriptine in severe cases. ECT if nothing else works.
+4. After full recovery wait at least two weeks. Then a specialist may carefully try a different antipsychotic in a low dose.
 
-### Differentials
-Serotonin syndrome (clonus, hyperreflexia), malignant catatonia, infection, heat stroke.
+### What else could it be?
+Serotonin syndrome, which shows jerks and brisk reflexes after a serotonin medicine. Malignant catatonia, infection, or heat stroke.
 :::
 
 :::qa How does CBT for psychosis differ from CBT for depression? [beginner]
 ### Short answer
-CBTp starts with engagement and a shared, normalising formulation, works collaboratively with beliefs about voices and delusions rather than disputing them directly, and focuses on distress and goals rather than eliminating symptoms.
+CBT for psychosis spends longer on trust, builds a story that makes the experience less strange, never attacks the belief directly, and aims at less distress rather than no symptoms.
 
 | | CBT for depression | CBT for psychosis |
 |---|---|---|
-| Starting point | Shared model of mood | Longer engagement; normalising explanations (stress-vulnerability) |
-| Target | Negative thoughts and inactivity | Distress from voices and beliefs; safety behaviours |
-| Style with beliefs | Evaluate evidence | Gentle, collaborative, never confrontational |
-| Typical goals | Lift mood | Reduce fear, increase control, return to valued activities |
-| Adjuncts | Behavioural activation | Coping strategies, family work, relapse plans |
+| Start | A shared picture of the mood | Longer engagement, normalising |
+| Works on | Negative thoughts, inactivity | Fear of voices and beliefs, safety behaviours |
+| Style | Test the evidence openly | Gentle, side by side, never confronting |
+| Goal | Better mood | Less fear, more control, daily life back |
+| Added parts | Behavioural activation | Coping skills, family work, relapse plan |
+
+**Normalising** means showing that strange experiences can happen to anyone under enough stress or without sleep. It lowers shame, and shame is often half of the suffering.
 :::
 
 :::qa A 19-year-old develops psychosis after daily cannabis use. How do you decide between cannabis-induced psychosis and schizophrenia? [beginner]
 ### Short answer
-Look at timing and course: substance-induced psychosis begins during or soon after use and resolves within weeks of stopping; persistence beyond about a month of abstinence, or psychosis before use began, points to a primary disorder. Follow up, because many cannabis-induced psychoses later convert to schizophrenia.
+Look at timing. Cannabis-induced psychosis begins during or soon after use, and clears within days to weeks after stopping. If it lasts beyond about a month without cannabis, or began before the use did, think of a primary disorder. Either way, follow him up.
 
 ### Step by step
-1. Detailed use history: amount, potency, timing relative to symptoms.
-2. Urine drug screen.
-3. Observe over a period of abstinence.
-4. Family history and premorbid functioning.
-5. Treat the psychosis meanwhile.
-6. Advise strongly against further cannabis use.
+1. Take a detailed history: how much, how strong, how often, and which came first.
+2. Do a urine drug screen. It shows use, not cause.
+3. Watch the course over a period without cannabis.
+4. Ask about family history and how he was before.
+5. Treat the psychosis now. Do not wait for the label.
+6. Advise strongly against any further cannabis.
+
 ### Prognosis
-A substantial minority of cannabis-induced psychoses are later diagnosed as schizophrenia or bipolar disorder.
+A substantial minority are later diagnosed with schizophrenia or bipolar disorder. So never say "it was only the ganja" and discharge him.
 :::
 
 :::qa How do you distinguish delusional disorder from schizophrenia and paranoid personality disorder? [beginner]
 ### Short answer
-Delusional disorder has one or more delusions for at least a month with otherwise fairly preserved functioning and no criterion A for schizophrenia; schizophrenia has broader psychotic and negative symptoms; paranoid personality disorder has lifelong suspiciousness without fixed delusions.
+Delusional disorder: fixed delusions for at least a month, and otherwise a fairly normal life. Schizophrenia: delusions together with other psychotic or negative symptoms and a decline. Paranoid personality disorder: lifelong mistrust with no fixed delusion.
 
 | | Delusional disorder | Schizophrenia | Paranoid personality disorder |
 |---|---|---|---|
-| Delusions | Yes, often non-bizarre | Yes, often bizarre | No fixed delusions |
-| Hallucinations | Not prominent | Common | No |
+| Delusions | Yes, often possible in real life | Yes, may be bizarre | None fixed |
+| Hallucinations | Absent or minor | Common | No |
 | Negative symptoms | No | Common | No |
-| Functioning | Mostly preserved | Declines | Strained relationships |
-| Onset | Middle or later life | Late teens to early thirties | Early adulthood, lifelong |
+| Functioning | Mostly kept | Declines | Relationships strained |
+| Begins | Middle or later life | Late teens to early thirties | Early adulthood, then lifelong |
+
+The best single question is about change: "Was he always like this, or did it start at some point?"
 :::
 
 :::qa What is the PANSS, and how is it structured? [beginner]
 ### Short answer
-The Positive and Negative Syndrome Scale is a 30-item clinician-rated scale used to measure symptom severity in schizophrenia, with 7 positive, 7 negative and 16 general psychopathology items, each rated 1 to 7.
+The Positive and Negative Syndrome Scale measures how severe the symptoms of schizophrenia are. A trained clinician rates 30 items from 1 (absent) to 7 (extreme) after an interview.
 
-### Subscales
-- **Positive**: delusions, conceptual disorganisation, hallucinations, excitement, grandiosity, suspiciousness, hostility.
-- **Negative**: blunted affect, emotional withdrawal, poor rapport, social withdrawal, abstract thinking difficulty, lack of spontaneity, stereotyped thinking.
-- **General**: anxiety, guilt, depression, disorientation, poor attention, lack of insight and others.
-### Range
-30 to 210; used to track change and define response in trials.
+### Its three parts
+- **Positive (7 items):** delusions, conceptual disorganisation, hallucinations, excitement, grandiosity, suspiciousness, hostility.
+- **Negative (7 items):** blunted affect, emotional withdrawal, poor rapport, social withdrawal, difficulty in abstract thinking, lack of spontaneity, stereotyped thinking.
+- **General (16 items):** anxiety, guilt, depression, disorientation, poor attention, lack of insight and others.
+
+### Reading the score
+The total runs from 30 to 210. Because the lowest score is 30 and not 0, a total of 30 means no symptoms. It is used to follow change and to define response in trials. It does not make the diagnosis.
 :::
 
 :::qa Explain the extrapyramidal side effects and their management. [beginner]
 ### Short answer
-They arise from D2 blockade in the nigrostriatal pathway and appear in a typical order: acute dystonia, akathisia, parkinsonism and tardive dyskinesia, each with its own management.
+They come from D2 blockade in the nigrostriatal pathway, and they appear in a typical order: dystonia, akathisia, parkinsonism, tardive dyskinesia. Each is managed differently.
 
-| Side effect | Onset | Features | Management |
+| Side effect | When | What you see | Management |
 |---|---|---|---|
-| Acute dystonia | Hours to days | Painful muscle spasm, eyes rolling up, neck twisting | Anticholinergic (procyclidine, promethazine) |
-| Akathisia | Days to weeks | Inner restlessness, cannot sit still | Reduce dose, propranolol, switch |
-| Parkinsonism | Weeks | Tremor, rigidity, slowness, masked face | Reduce dose, switch, anticholinergic short term |
-| Tardive dyskinesia | Months to years | Involuntary mouth, tongue and limb movements | Review need, switch to clozapine or quetiapine, VMAT2 inhibitors |
+| Acute dystonia | Hours to days | Painful spasm, eyes rolled up, twisted neck | Anticholinergic (procyclidine) or promethazine |
+| Akathisia | Days to weeks | Inner restlessness, cannot sit | Lower dose, propranolol, change medicine |
+| Parkinsonism | Weeks | Tremor, stiffness, slowness, mask-like face | Lower dose, change; anticholinergic for a short time |
+| Tardive dyskinesia | Months to years | Mouth, tongue and limb movements | Review need; clozapine or quetiapine; VMAT2 inhibitors |
+
+### Two traps
+Akathisia is mistaken for agitation, and the dose is raised, which makes it worse. And anticholinergics do not help tardive dyskinesia. They can worsen it.
 :::
 
 :::qa Describe early intervention in psychosis services and their evidence. [beginner]
 ### Short answer
-These are specialist teams for people in a first episode, offering rapid assessment, low-dose medicine, family work, CBT for psychosis, education and employment support and physical health care, usually for about three years. They reduce relapse and admissions and improve functioning.
+They are special teams for people in a first episode. They give quick assessment, low-dose medicine, family work, CBT for psychosis, help with study and work, and body care, usually for about three years. They reduce relapse and admissions and improve daily functioning.
 
 ### Core principles
 - Shorten the duration of untreated psychosis.
-- Youth-friendly, flexible, home-based where possible.
-- Low-dose second-generation antipsychotics.
-- Families as partners.
-- Individual Placement and Support for work.
+- Be easy for young people to use: flexible, friendly, at home where possible.
+- Use low doses of second-generation antipsychotics.
+- Treat families as partners.
+- Offer Individual Placement and Support for work.
+
 ### Limits
-Gains may fade after discharge back to general services.
+The gains may fade when the person moves back to an ordinary clinic. This suggests that the support itself was doing the work, and that it should not stop suddenly.
 :::
 
 :::qa How would you assess a person with psychosis for risk? [beginner]
 ### Short answer
-Assess risk to self (suicide, self-neglect, exploitation), risk to others (threat-related delusions, command hallucinations, substance use, past violence) and risk from the illness itself (relapse, physical health), and formulate rather than score.
+Assess risk to self, risk to others, risk **from** others, and self-neglect. Then write a short formulation: what raises the risk, what lowers it, and what could change it soon. A score alone does not predict what a person will do.
 
-### Questions
-1. Suicidal thoughts, especially early in illness or after discharge.
-2. Command hallucinations: content, whether the person feels compelled to obey, past compliance.
-3. Delusions involving specific people: plans, weapons.
-4. Substance use.
-5. History of violence.
-6. Self-care, nutrition, housing.
-7. Vulnerability to exploitation.
+### What to ask about
+1. Thoughts of suicide, above all early in the illness and after discharge.
+2. Command voices: what they say, whether he feels he must obey, whether he ever has.
+3. Beliefs about a named person: any plan, anything carried for protection.
+4. Alcohol and drugs.
+5. Violence in the past, and what was happening then.
+6. Food, washing, housing.
+7. Being cheated, abused, locked up or chained.
+
+### Then act
+Share it with your supervisor the same day, make a safety plan with the person and the family, and write down who will do what, and by when.
 :::
 
 :::qa What are first-episode antipsychotic dosing principles? [beginner]
 ### Short answer
-Start low and go slow: first-episode patients respond to lower doses and are more sensitive to side effects. Use a second-generation drug chosen with the person, titrate over one to two weeks, judge response after about four to six weeks at a therapeutic dose, and monitor physical health.
+Start low and go slowly. In a first episode, lower doses work and side effects come more easily. Raise over 1 to 2 weeks, judge after 4 to 6 weeks at a treatment dose, and look after the body from the first day.
 
 ### Practical checklist
-- Baseline physical work-up.
-- Choose by side-effect profile.
-- Avoid high doses and combinations.
+- Do the physical checks before the first dose where possible.
+- Choose by side effects, with the person.
+- Avoid high doses and two antipsychotics together.
 - Weigh weekly for six weeks.
-- Continue for at least one to two years after remission.
-- Offer psychological and family interventions alongside.
+- Continue for at least 1 to 2 years after the person is well.
+- Offer psychological and family help alongside.
+
+### The reason behind it
+Response becomes likely when about 65% of D2 receptors are filled, and a low dose usually reaches this in a first episode. More medicine then adds mainly side effects, and a bad first experience is a common reason for refusing treatment later.
 :::
 
 :::qa How do you manage a patient on clozapine who develops a fever in the third week? [beginner]
 ### Short answer
-Treat it as possible myocarditis or neutropenia until proven otherwise: check full blood count, troponin, CRP and ECG, assess for infection, and stop or hold clozapine if myocarditis or neutropenia is found.
+Treat it as possible neutropenia or myocarditis until tests say otherwise. The same day: full blood count, troponin, CRP and ECG, pulse and blood pressure, and a search for infection. The doctor stops or holds clozapine if either is found or strongly suspected.
 
-### Differential
-- Benign clozapine fever (common early, usually settles).
-- Myocarditis (first two months: chest pain, fast heart rate, raised troponin and CRP).
-- Neutropenia or agranulocytosis with infection.
-- Neuroleptic malignant syndrome.
-- Ordinary infection.
+### What it could be
+- **Neutropenia or agranulocytosis** with infection.
+- **Myocarditis:** first two months, chest pain, breathlessness, fast pulse, raised troponin and CRP.
+- **Neuroleptic malignant syndrome:** stiffness and confusion too.
+- **Ordinary infection.**
+- **Harmless clozapine fever:** common early, and it settles. This is what remains after the others are ruled out.
+
 ### Action
-Urgent tests; specialist advice; do not simply continue without review.
+Send the person to hospital. Do not advise paracetamol and waiting, and do not simply continue without a review. If more than 48 hours of doses are missed meanwhile, clozapine must be started again from a low dose.
 :::
 
 :::qa What is the role of family psychoeducation in India? [beginner]
 ### Short answer
-Most people with schizophrenia in India live with families, who provide most care. Psychoeducation helps families understand the illness, reduce criticism and over-involvement, recognise relapse, manage medicines and look after themselves.
+Most people with schizophrenia in India live with their families, who give most of the care. Psychoeducation helps families to understand the illness, lower criticism and over-involvement, notice a relapse early, manage medicines, and look after themselves.
 
-### Indian adaptations
-- Sessions with extended family members.
-- Addressing beliefs about causes (black magic, karma).
-- Practical help with marriage, work and money concerns.
-- Linking with community resources and disability benefits.
+### Fitting it to Indian families
+- Invite the people who decide. This may be a grandfather or an elder brother.
+- Ask what they believe caused it, whether black magic or karma, and add the medical explanation without insult.
+- Talk about marriage, work and money openly, because these are their real worries.
+- Tell them about disability benefits and local groups.
+
+### Example
+After two sessions a father in Indore said, "So he is not doing this to me." He stopped shouting. Nothing else had changed, and the home was quieter within a week.
 :::
 
 ## 5.5 Q&A bank · Advanced [core][advanced]
 
 :::qa Explain the dopamine hypothesis as it stands today. [advanced]
 ### Short answer
-The modern version locates the main abnormality in increased presynaptic dopamine synthesis and release in the associative striatum, which assigns aberrant salience to experiences; D2 blockade dampens this, but some people with treatment-resistant illness may have a different mechanism.
+The main fault is thought to be raised production and release of dopamine on the sending side, in the associative striatum. It gives false importance to ordinary events (aberrant salience). D2 blockade dampens this. Some people with treatment-resistant illness may have a different mechanism.
 
-### Versions
-| Version | Claim | Status |
+### How the idea grew
+| Version | Claim | What supports it |
 |---|---|---|
-| Original | Too much dopamine; antipsychotic potency tracks D2 affinity | Supported by pharmacology |
-| Revised | Mesolimbic excess plus mesocortical deficit | Explains positive versus negative symptoms |
-| Current | Presynaptic synthesis and release capacity raised, especially in associative striatum, as a final common pathway influenced by genes, stress and glutamate | Strong imaging support |
+| First | Too much dopamine | The stronger a medicine binds D2, the lower the dose needed |
+| Second | Too much in the mesolimbic path, too little in the mesocortical | Explains positive and negative symptoms separately |
+| Current | Raised presynaptic synthesis and release, as a final common path for genes, stress and glutamate | Strong imaging evidence |
 
-### Aberrant salience
-Dysregulated dopamine marks irrelevant events as important; delusions are attempts to explain that strange significance.
+### From chemistry to belief
+Badly timed dopamine marks unimportant events as important. The delusion is the person's attempt to explain why everything feels significant.
 
 ### Limits
-Negative and cognitive symptoms respond little to D2 blockade; some treatment-resistant patients have normal striatal dopamine synthesis.
+Negative and cognitive symptoms respond little to D2 blockade. Some people with resistant illness have normal dopamine synthesis. And medicines block the receptor after the synapse, while the fault lies before it.
 :::
 
 :::qa Why does clozapine work when other antipsychotics fail? [advanced]
 ### Short answer
-The reason is not fully known. Clozapine has low D2 occupancy and acts on many receptors (D4, 5-HT2A, muscarinic, adrenergic, histamine) and on glutamate signalling, which may treat a non-dopamine-driven form of illness.
+We do not fully know. Clozapine fills few D2 receptors and acts on many others, and perhaps on glutamate. It may treat a form of illness that dopamine does not drive.
 
-### Hypotheses
-1. **Broad receptor profile**: strong 5-HT2A and alpha-adrenergic blockade, D4 affinity, muscarinic effects (its metabolite N-desmethylclozapine is an M1 agonist).
-2. **Fast dissociation from D2**: allows normal dopamine signalling between doses.
-3. **Glutamate**: may enhance NMDA function.
-4. **Different illness**: some treatment-resistant patients have normal dopamine synthesis, so D2 blockers miss the mechanism.
+### Four hypotheses
+1. **Many receptors.** Strong 5-HT2A and alpha-adrenergic blockade, D4 affinity and muscarinic effects. Its breakdown product N-desmethylclozapine switches on M1.
+2. **Loose binding.** It leaves D2 quickly, so normal dopamine signals can still pass.
+3. **Glutamate.** It may strengthen NMDA function.
+4. **A different illness.** Some people with resistant illness have normal dopamine synthesis, so a D2 blocker misses the target.
 
-### Practical upshot
-Offer clozapine early once two adequate trials fail; monitor blood counts, myocarditis, constipation, seizures and metabolic effects.
+These do not exclude each other. None has yet produced a safer copy of clozapine, which tells us that we have not found the key part.
+
+### In practice
+Offer it early once two adequate trials have failed. Watch blood counts, the heart, the bowels, fits and metabolism.
 :::
 
 :::qa Evaluate xanomeline-trospium as a new mechanism. [advanced]
 ### Short answer
-It is the first approved schizophrenia medicine without direct D2 blockade, working through M1 and M4 muscarinic agonism with a peripheral blocker for side effects; it avoids EPS and prolactin, but long-term effectiveness and its place relative to existing drugs are still being settled.
+It is the first approved schizophrenia medicine without direct D2 blockade. It works through M1 and M4 receptors, with a partner that protects the body. It avoids EPS and prolactin rise. Its long-term value, and its place beside older medicines, are not settled.
 
-### How it works
-- Xanomeline stimulates M4 receptors (reducing striatal dopamine release indirectly) and M1 receptors (possible cognitive benefit).
-- Trospium blocks peripheral muscarinic receptors, reducing nausea, vomiting and other gut effects.
+### Mechanism
+- Xanomeline switches on M4, which lowers dopamine release from upstream, and M1, which may help thinking.
+- Trospium blocks muscarinic receptors outside the brain and so reduces vomiting and other gut effects.
 
-### Evidence
-- Positive acute trials led to US approval in 2024.
-- An add-on trial to existing antipsychotics did not meet its primary endpoint (2025).
-- Other muscarinic drugs (for example emraclidine) failed in trials.
+### Evidence for and against
+- Positive short trials against placebo led to US approval in 2024.
+- A trial of adding it to an existing antipsychotic missed its main goal in 2025.
+- Emraclidine, another M4 medicine, failed in 2024. So the class is not proven by one success.
 
 ### Clinical meaning
-Useful for people troubled by EPS, prolactin or weight; gastrointestinal effects and urinary retention need watching; not yet available in India as of late 2026.
+It may suit people troubled by EPS, prolactin or weight. Gut effects, urinary retention and pulse need watching. It is not available in India as of late 2026.
 :::
 
 :::qa What do genetics studies tell us about schizophrenia, and what don't they tell us? [advanced]
 ### Short answer
-They show strong heritability spread across hundreds of common variants and some rare high-impact variants, pointing to synaptic biology and overlap with other disorders, but they cannot diagnose or predict illness in an individual.
+They show that the risk is strongly inherited, spread over hundreds of common variants and a few rare powerful ones, and that it points to the synapse and overlaps with other disorders. They cannot diagnose or predict illness in one person.
 
 ### What we know
-- Twin heritability about 80%.
-- 287 common-variant loci (2022), enriched in neuronal and synaptic genes.
-- Rare damaging variants in about 10 genes (several in glutamate signalling).
-- Copy number variants (22q11.2 deletion and others) with high risk and shared neurodevelopmental effects.
-- Complement C4A variation linked to synaptic pruning.
+- Twin heritability is about 80%.
+- 287 common loci (2022), gathered in genes active in neurons and at synapses.
+- Rare damaging variants in about 10 genes, several in glutamate signalling.
+- Copy number variants such as the 22q11.2 deletion carry high risk, and also raise risk of autism and intellectual disability.
+- C4A variation is linked with synaptic pruning.
 
-### What we don't know
-- How variants combine with environment over development.
-- Why identical twins differ.
-- How to turn findings into treatments.
+### What we do not know
+- How genes and life events work together over the years.
+- Why one identical twin becomes ill and the other does not.
+- How to turn these findings into treatments.
 
-### Clinical use
-Polygenic scores are research tools; genetic counselling relies on family history and CNV testing in specific cases.
+### In clinic
+Polygenic scores are research tools. Genetic counselling rests on family history, with testing for copy number variants when the picture suggests one.
 :::
 
 :::qa Discuss the outcome of schizophrenia in low- and middle-income countries, using Indian evidence. [advanced]
 ### Short answer
-Early WHO studies suggested better outcomes in lower-income countries, including Indian centres, but later analyses raised concerns about mortality, disability and case mix. Indian follow-up studies show many remit, while community-based care trials show what improves outcomes.
+Early WHO studies found better outcomes in lower-income countries, including Indian centres. Later analyses raised doubts about deaths, disability and the mix of cases. Indian follow-up studies show that many remit, and an Indian trial shows what improves outcome.
 
 ### Evidence
-- **WHO international studies**: better social outcomes in centres such as Agra and Chandigarh than in many high-income centres.
-- **Critiques**: higher mortality, loss to follow-up, more acute and transient psychoses in some samples, chaining and neglect in some settings.
-- **Madras Longitudinal Study**: many first-episode patients remitted and lived with families; a minority had persistent illness.
-- **COPSI trial**: lay health worker community care modestly improved symptoms and disability.
+- **WHO international studies:** better social outcome in Agra and Chandigarh than in many high-income centres.
+- **The critique:** higher mortality, patients lost to follow-up, more acute and transient psychoses in the samples, and chaining and neglect in some places.
+- **Madras Longitudinal Study:** many first-episode patients remitted and lived with their families. A minority had lasting illness.
+- **COPSI trial:** community care by lay health workers modestly improved symptoms and disability.
 
 ### Interpretation
-Outcome depends on access to care, family support, work opportunities and stigma, not on geography itself.
+Geography itself does not heal. Access to care, family support, flexible work and low stigma do. A strong answer gives both sides and ends with what a service should do.
 :::
 
 :::qa Discuss the neurodevelopmental hypothesis of schizophrenia. [advanced]
 ### Short answer
-It proposes that schizophrenia results from early disruption of brain development (genes, obstetric complications, prenatal infection) that is 'unmasked' in adolescence by normal maturational processes such as synaptic pruning, explaining onset in young adulthood.
+Early disturbance of brain development, through genes, birth complications or infection before birth, leaves a hidden weakness. Normal changes of adolescence, such as synaptic pruning, then uncover it. This explains why an illness with early roots begins in young adulthood.
 
-### Evidence
-- Obstetric complications and prenatal infection raise risk.
-- Subtle motor, cognitive and social differences in childhood.
-- Structural changes present at first episode.
-- Genetic overlap with autism and intellectual disability.
-- Adolescent pruning of prefrontal synapses; complement C4A links.
+### Evidence for it
+- Birth complications and prenatal infection raise the risk.
+- Small motor, cognitive and social differences are seen in childhood, years before illness.
+- Brain differences are present at the first episode.
+- Genes are shared with autism and intellectual disability.
+- C4A links pruning with genetic risk.
+
 ### Limits
-Progressive changes after onset suggest additional neurodegenerative or medication-related processes.
+Some brain changes continue after onset, so development is not the whole story. Illness, medicines, smoking and an inactive life may all add to them. And most children with these early signs never develop schizophrenia, so the signs cannot be used to predict it.
 :::
 
 :::qa Explain the D2 occupancy window and its clinical consequences. [advanced]
 ### Short answer
-PET studies show antipsychotic response becomes likely at about 65% striatal D2 occupancy, prolactin rises above about 72% and EPS above about 78%, so effective treatment sits in a narrow window and higher doses mostly add side effects.
+PET studies show that response becomes likely when about 65% of striatal D2 receptors are filled, prolactin rises above about 72%, and EPS appear above about 78%. The useful range is narrow, and higher doses mostly add side effects.
 
 ### Consequences
-- Low doses often suffice in first episodes.
-- Raising the dose beyond the window rarely adds benefit.
-- Partial agonists lower EPS and prolactin by limiting maximal blockade.
-- Clozapine works with low D2 occupancy, showing that D2 is not the whole story.
+- Low doses are often enough in a first episode.
+- If there is no response inside the window, more of the same medicine rarely helps. Check adherence, then change.
+- Partial agonists can fill most receptors with little EPS or prolactin rise, because each filled receptor still gives a small signal.
+- Clozapine works below the window. So D2 is not the whole story.
+
+### Caution
+These are averages from small groups. An older person, or one never treated before, may get EPS at a lower figure.
 :::
 
 :::qa Compare first- and second-generation antipsychotics. [advanced]
 ### Short answer
-Second-generation drugs as a group cause fewer EPS but vary widely in metabolic and prolactin effects; efficacy is broadly similar except for clozapine in resistant illness. Individual drug profiles matter more than the generation label.
+As a group, second-generation medicines cause fewer EPS, but they differ widely in their effects on metabolism and prolactin. They work about equally well, except that clozapine is better in resistant illness. The single medicine matters more than its generation.
 
-| | First generation (for example haloperidol) | Second generation (for example olanzapine, aripiprazole) |
+| | First generation (haloperidol) | Second generation (olanzapine, aripiprazole) |
 |---|---|---|
-| Mechanism | Strong D2 blockade | D2 blockade or partial agonism plus 5-HT2A effects |
-| EPS | High | Lower (varies) |
-| Prolactin | High | Variable (high with risperidone, amisulpride) |
-| Metabolic | Lower for high-potency drugs | High for olanzapine and clozapine |
-| Efficacy | Similar overall | Similar overall; clozapine superior in resistance |
+| Mechanism | Strong D2 blockade | D2 blockade or partial agonism, plus 5-HT2A effects |
+| EPS | High | Lower, but it varies |
+| Prolactin | High | Varies: high with risperidone and amisulpride |
+| Weight and sugar | Lower with high-potency ones | High with olanzapine and clozapine |
+| Benefit | Similar overall | Similar overall; clozapine better in resistance |
+
+### Judgement
+The older ones are cheap and widely available, which matters in India. At low doses they can be a fair choice. The question is always which harm this person is least able to bear.
 :::
 
 :::qa What does the evidence say about antipsychotic dose reduction after a first episode? [advanced]
 ### Short answer
-Stopping or reducing medicine after a first episode increases short-term relapse; one long-term follow-up suggested better functioning in a guided dose-reduction group, but findings are debated and relapse risk is real. Decisions should be shared and closely monitored.
+Reducing or stopping after a first episode raises relapse in the short term. One long follow-up found better functioning in the group with guided dose reduction, but this finding is debated. The decision should be shared, slow and closely watched.
 
 ### Key points
-- Maintenance reduces relapse substantially in the first years.
-- Some people do well on lower doses; some can stop under supervision.
-- Relapses carry risks: suicide, loss of work and relationships.
-- Shared decision-making, slow tapering and early-warning plans are essential.
+- Staying on medicine clearly lowers relapse in the first years.
+- Some people do well on lower doses, and some stop safely with supervision. We cannot yet tell beforehand who they are.
+- A relapse is not a small price. It can mean suicide, a lost job or a broken marriage.
+- If reduction is tried, go slowly over months, with an early-warning plan and a quick way back.
+
+### Why the studies disagree
+Short studies count relapses. Long studies count work and relationships. Both are real outcomes, and people weigh them differently. This is why it has to be a shared decision.
 :::
 
 :::qa How do you evaluate a claim that a new antipsychotic improves negative symptoms? [advanced]
 ### Short answer
-Check whether negative symptoms were primary or secondary (depression, EPS, positive symptoms), whether the trial was designed for negative symptoms, the scale used, effect size, duration and replication.
+Ask whether the negative symptoms were primary, whether the trial was designed for them, which scale was used, how large and how lasting the effect was, and whether anyone has repeated it.
 
-### Questions
-1. Were patients selected for predominant negative symptoms with stable positive symptoms?
-2. Were secondary causes controlled (EPS, depression)?
-3. Which scale (PANSS negative, SANS, CAINS, BNSS)?
-4. Clinically meaningful effect size?
-5. Long enough (at least several months)?
-6. Functional outcomes as well as scores?
-7. Independent replication?
+### Seven questions
+1. Were patients chosen for lasting, leading negative symptoms, with stable positive symptoms?
+2. Were secondary causes such as EPS and depression controlled?
+3. Which scale: PANSS negative, SANS, CAINS or BNSS?
+4. Is the effect large enough for a family to notice?
+5. Did it last for several months at least?
+6. Did daily functioning improve, and not only the score?
+7. Has an independent group found the same?
+
+### The usual trick of the numbers
+If a new medicine causes less stiffness than high-dose haloperidol, the "negative" score falls. The face moves more because the side effect is less. The primary symptom may not have changed at all.
 :::
 
 :::qa Explain the role of the immune system in schizophrenia. [advanced]
 ### Short answer
-Evidence includes raised risk after maternal and childhood infection, raised inflammatory markers in a subgroup, complement C4A variants linked to synaptic pruning, and autoimmune encephalitis mimicking psychosis. Anti-inflammatory treatments have shown inconsistent benefits.
+Several lines of evidence point to it: infection before birth and in childhood, raised inflammation in a subgroup, C4A variants linked with pruning, and autoimmune encephalitis that imitates psychosis. Anti-inflammatory treatment has given mixed results.
 
 ### Evidence
-- Epidemiology: prenatal infection, autoimmune disease associations.
-- Genetics: the MHC region and C4A.
-- Biomarkers: CRP, IL-6 raised in some patients.
-- Clinical: anti-NMDA receptor encephalitis.
-### Treatment trials
-Add-on anti-inflammatories (minocycline, aspirin, others): mixed results; may help an inflamed subgroup.
+- **Populations:** prenatal infection and autoimmune diseases are linked with a modestly higher risk.
+- **Genes:** a strong signal in the immune region of the genome (the MHC region), partly explained by C4A.
+- **Blood:** CRP and IL-6 are raised in some patients.
+- **Clinic:** anti-NMDA receptor encephalitis shows that an immune attack can produce psychosis.
+
+### Weighing it
+Raised CRP may also come from smoking, weight or poor sleep, so a link is not yet a cause. Adding minocycline, aspirin and others has given inconsistent results. Future trials may need to choose only people with raised inflammation.
 :::
 
 :::qa Discuss cognitive impairment in schizophrenia and how it can be treated. [advanced]
 ### Short answer
-Cognitive deficits (attention, working memory, processing speed, executive function, social cognition) are common, present before onset, strongly predict functioning and respond little to antipsychotics. Cognitive remediation, combined with rehabilitation, is the best-supported treatment.
+Problems with attention, working memory, speed, planning and social understanding are common. They are present before the first episode, predict daily functioning strongly, and respond little to antipsychotics. Cognitive remediation joined with rehabilitation is the best-supported treatment.
 
 ### Key facts
-- Often one to two standard deviations below population means.
-- Anticholinergic burden worsens cognition; review medicines.
+- On average, scores are one to two standard deviations below those of other people. Some patients score in the normal range.
+- Anticholinergic medicines make thinking worse. Review them.
+
 ### Treatments
 | Approach | Evidence |
 |---|---|
-| Cognitive remediation | Modest improvement, larger with rehabilitation |
-| Exercise | Small benefits |
-| Reducing anticholinergics | Improves cognition |
-| New drugs | Several failed; muscarinic agents under study |
+| Cognitive remediation | Modest gain, larger with rehabilitation |
+| Exercise | Small gain |
+| Fewer anticholinergics | Thinking improves |
+| New medicines | Several failed; muscarinic ones under study |
+
+### In daily life
+Do not wait for a cure. Write instructions down, give one step at a time, use a phone alarm for tablets, and choose work that fits. These cost nothing.
 :::
 
 :::qa Why did ICD-11 drop the schizophrenia subtypes? [advanced]
 ### Short answer
-Subtypes (paranoid, hebephrenic, catatonic, undifferentiated, residual) were unstable over time, had poor reliability, predicted little about outcome or treatment, and many patients fitted several. Symptom specifiers capture variation better.
+The subtypes (paranoid, hebephrenic, catatonic, undifferentiated, residual) changed over time in the same person, were rated differently by different doctors, and told us little about outcome or treatment. Many patients fitted several. Symptom specifiers describe the person better.
 
-### Replacement
-ICD-11 symptom specifiers rated not present, mild, moderate or severe:
-- Positive
-- Negative
-- Depressive mood
-- Manic mood
-- Psychomotor
-- Cognitive
-### Advantage
-Dimensions can change with the illness and guide treatment.
+### What replaced them
+Six specifiers, each rated not present, mild, moderate or severe: positive, negative, depressive mood, manic mood, psychomotor, and cognitive.
+
+### The advantage
+The ratings can change as the illness changes, and each points to an action. Severe negative symptoms call for rehabilitation. Depressive symptoms call for a suicide assessment. Catatonia is now a separate group in ICD-11, because it occurs with many disorders.
 :::
 
 :::qa How would you approach a patient with schizophrenia who has lost insight and refuses admission during a relapse? [advanced]
 ### Short answer
-Assess capacity for the decision, explore what the person wants and fears, involve the nominated representative and family, consider less restrictive options, and use supported admission under the Mental Healthcare Act only if criteria are met, with all safeguards.
+Assess the risk and the person's capacity for this decision. Find out what they fear and want. Bring in the nominated representative and the family. Try less restrictive options first. Use supported admission under the Mental Healthcare Act only if its conditions are met, with every safeguard.
 
 ### Step by step
-1. Assess risk and capacity for this decision.
-2. Engage: listen to fears (side effects, past coercion).
+1. Assess risk today, and capacity for **this** decision. A diagnosis or poor insight alone does not prove lack of capacity.
+2. Listen. Refusal often comes from past force or from side effects.
 3. Check for an advance directive.
-4. Offer alternatives: home treatment, daily visits, crisis care.
+4. Offer alternatives: home treatment, daily visits, a short voluntary stay.
 5. Involve the nominated representative.
-6. If criteria for supported admission are met, follow the law: documentation, time limits, Board review.
-7. Minimise restraint and restore autonomy as soon as possible.
+6. If the conditions for supported admission are met, follow the law on documents, time limits and Board review.
+7. Use as little restraint as possible, never chains, and return decisions to the person as soon as they can make them.
+
+### Afterwards
+Talk about what happened. Ask what should be done differently next time, and write it as an advance directive. This turns a painful event into a plan.
 :::
 
 `;

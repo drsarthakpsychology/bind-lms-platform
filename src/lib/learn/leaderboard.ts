@@ -1,5 +1,6 @@
 import "server-only";
 import { isHiddenAccount } from "@/lib/people/hidden";
+import { loadBoardHiddenIds } from "@/lib/people/hidden-ids";
 import { isRemovedAccount } from "@/lib/people/removal-rules";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/db/all-rows";
@@ -69,15 +70,17 @@ export async function loadBoard(): Promise<BoardRow[]> {
 
 async function readBoard(): Promise<BoardRow[]> {
   const admin = createAdminClient();
-  const [{ data: rows, error }, { data: profiles, error: pErr }] = await Promise.all([
+  const [{ data: rows, error }, { data: profiles, error: pErr }, off] = await Promise.all([
     allRows(() => admin.from("learn_progress").select(BOARD_COLS).order("user_id")),
     allRows(() => admin.from("profiles").select("id, name, email, role, is_test, status, block_reason").eq("role", "student").order("id")),
+    // Ended batches (until reopened) and people who have not started yet are on no board.
+    loadBoardHiddenIds().catch(() => new Set<string>()),
   ]);
   // A failed read must not be cached as "nobody on the board".
   if (error || pErr) throw new Error(`leaderboard read failed: ${(error ?? pErr)?.message ?? ""}`);
   const today = istToday();
   const weekStart = addDays(today, -6);
-  const prof = new Map((profiles ?? []).filter((p) => !isHiddenAccount(p) && !isRemovedAccount(p)).map((p) => [p.id as string, p]));
+  const prof = new Map((profiles ?? []).filter((p) => !off.has(p.id as string) && !isHiddenAccount(p) && !isRemovedAccount(p)).map((p) => [p.id as string, p]));
   return (rows ?? [])
     .filter((r) => prof.has(r.user_id as string))
     .map((r) => {

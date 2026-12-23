@@ -4,18 +4,66 @@ export const part4 = String.raw`
 # Part IV · Exam zone
 
 ## 4.1 Long answers, short notes and viva [core]
-### Long answer plans
-**1. Classify antipsychotic medicines and describe their mechanisms and adverse effects.**
-Classification (first and second generation, partial agonists, muscarinic agents) → the four dopamine pathways and the effect of D2 blockade in each → occupancy window → 5-HT2A and the atypical idea → receptor profiles predicting side effects (H1, M1, alpha-1, 5-HT2C) → movement effects (dystonia, akathisia, parkinsonism, tardive dyskinesia) → prolactin → metabolic syndrome and monitoring → cardiac (QT, myocarditis) → NMS → clozapine in depth → choosing an antipsychotic for an individual.
+A long answer is a skeleton with flesh on it. Learn the order first. Then hang one patient, one number and one reason on each bone. Three skeletons and two finished short notes stand below.
 
-**2. Lithium: pharmacology, indications, monitoring and toxicity.**
-Mechanism (inositol depletion, GSK-3 inhibition, neuroprotection) → indications (bipolar prevention, mania, augmentation, suicide reduction) → pharmacokinetics (renal, like sodium, narrow index) → pre-treatment tests → levels and schedule → long-term effects (kidney, thyroid, parathyroid, weight, skin) → interactions (NSAIDs, ACE inhibitors, ARBs, thiazides) → toxicity (causes, features, management, dialysis) → pregnancy and lactation.
+### Long answer: antipsychotics
+Notice that every side effect is tied to a receptor or a pathway. That is what shows understanding.
 
-**3. Drug interactions in psychiatry, with examples.**
-Pharmacokinetic (inhibition, induction, CYP1A2, 2D6, 3A4, 2C19, UGT; smoking; prodrugs) and pharmacodynamic (serotonin toxicity, QT, sedation, anticholinergic burden) → a five-step method → key examples (fluvoxamine and clozapine, carbamazepine and quetiapine, valproate and lamotrigine, MAOI and tyramine or dextromethorphan, NSAIDs and lithium, methadone and rifampicin) → genetic factors (CYP2D6, CYP2C19, HLA-B*15:02).
+:::example Q. Classify antipsychotic medicines and describe their mechanisms and adverse effects.
+1. **Classification**: first generation, second generation, partial agonists, and muscarinic medicines.
+2. **Pathways**: the four dopamine pathways, and what D2 block does in each.
+3. **Occupancy**: the window of about 65 to 80%, and the exceptions.
+4. **Serotonin 2A** and the idea of an "atypical" medicine.
+5. **Receptor profiles**: H1, M1, alpha-1 and 5-HT2C, each with its side effect.
+6. **Movement effects** by time: dystonia, akathisia, parkinsonism, tardive dyskinesia. Then prolactin.
+7. **Metabolic, heart and rare dangers**: weight, sugar, QT, NMS, with the checks for each.
+8. **Clozapine**, and choosing for one person.
+:::
 
-### Short notes to practise
-Partial agonists · D2 occupancy · Clozapine monitoring · Lithium toxicity · Valproate in women · Lamotrigine titration · Serotonin syndrome versus NMS · Tyramine reaction · Anticholinergic burden in older adults · HLA-B*15:02 · Esketamine · Xanomeline-trospium.
+### Long answer: lithium
+The kidney runs through the whole answer. Name it early and return to it.
+
+:::example Q. Lithium: pharmacology, indications, monitoring and toxicity.
+1. **How it works**: slows inositol recycling and the enzyme GSK-3 inside the cell; no receptor.
+2. **Uses**: prevention in bipolar disorder, mania, adding to an antidepressant, lowering suicide risk.
+3. **Kinetics**: not changed by the liver, cleared by the kidney like sodium, narrow index.
+4. **Before starting**: kidney, thyroid, calcium, weight, pregnancy test, heart tracing if at risk.
+5. **Levels**: 12 hours after a dose, 5 to 7 days after a change, and the target for each use.
+6. **Long-term effects**: kidney, thyroid, parathyroid, weight, skin.
+7. **Interactions**: NSAIDs, ACE inhibitors, angiotensin blockers, thiazides, dehydration.
+8. **Toxicity**: causes, signs, hospital care, dialysis. Then pregnancy and breastfeeding.
+:::
+
+### Long answer: interactions
+Do not write a list of pairs. Give the method, then use the pairs as proof.
+
+:::example Q. Drug interactions in psychiatry, with examples.
+1. **Two kinds**: one medicine changes the level of the other, or both push the same system.
+2. **Level goes up**: fluvoxamine and clozapine; valproate and lamotrigine; NSAIDs and lithium.
+3. **Level goes down**: carbamazepine and quetiapine; rifampicin and methadone; smoking and olanzapine.
+4. **Not switched on**: fluoxetine with codeine or tamoxifen.
+5. **Same system**: serotonin toxicity, QT, sedation and breathing, anticholinergic burden, MAOI with tyramine.
+6. **The five steps**: victim, clearance route, perpetrator, direction and timing, decide and monitor.
+7. **Genes**: CYP2D6, CYP2C19, HLA-B*15:02.
+:::
+
+### Short note: serotonin syndrome and NMS
+Put the two contrasts first, speed and muscles. The rest supports them.
+
+:::word In an exam answer, write
+Serotonin syndrome follows the addition or increase of a serotonergic medicine and begins within hours. It shows agitation, sweating, diarrhoea, dilated pupils, tremor, hyperreflexia and clonus, worse in the legs. Neuroleptic malignant syndrome follows a dopamine blocker, or withdrawal of a dopaminergic medicine, and develops over days. It shows lead-pipe rigidity, fever, autonomic instability, mutism and a very high creatine kinase.
+
+Both need hospital care, withdrawal of the cause, cooling, fluids and benzodiazepines. Cyproheptadine may be added in the first, and bromocriptine or dantrolene in the second.
+:::
+
+### Short note: valproate in women
+:::word In an exam answer, write
+Valproate causes major malformations in about 10% of exposed pregnancies, including neural tube, cardiac and facial defects. It causes neurodevelopmental problems in up to 30 to 40% of exposed children. It is therefore avoided in girls and women who could become pregnant, unless no other treatment is effective and a pregnancy prevention plan is in place.
+
+A woman planning pregnancy is changed to another medicine before conception. A woman who is already pregnant does not stop it alone but is reviewed urgently.
+:::
+
+More short notes to practise: partial agonists, D2 occupancy, clozapine monitoring, starting lamotrigine, the tyramine reaction, anticholinergic burden, HLA-B*15:02, esketamine, xanomeline-trospium.
 
 :::viva
 Main target of SSRIs? :: The serotonin transporter (SERT).
@@ -53,73 +101,78 @@ Xanomeline mechanism? :: M1 and M4 muscarinic agonism.
 
 :::qa Why does an SSRI take weeks to lift mood when it blocks the serotonin pump within hours? [starting]
 ### Short answer
-The pump is blocked quickly, but the brain's recovery depends on slower adaptations that follow: changes in receptors, in the strength of connections between nerve cells, and in how the person processes emotional information.
+The blocked pump is only the first step. After it, the brain has to adapt, and those slower changes seem to lift mood.
 ### Step by step
-1. **Hours**: the SSRI blocks the serotonin transporter, so serotonin builds up around the nerve ending.
-2. **First days**: the extra serotonin also stimulates **autoreceptors** on the sending neuron, which act like a thermostat and turn release **down**. Net change in signalling is small, and side effects such as nausea and jitteriness appear first.
-3. **Following weeks**: the autoreceptors **desensitise**, so release rises and signalling at target receptors increases.
-4. **Downstream**: gene expression changes, including more brain-derived neurotrophic factor, and new connections form in areas such as the hippocampus and prefrontal cortex.
-5. **Psychological level**: people start to notice positive information a little more, which over time shifts mood.
+1. **Hours.** The pump is blocked, and serotonin builds up around the cells that make it.
+2. **First days.** The extra serotonin also presses a "slow down" sensor on those same cells, the **autoreceptor**. Release drops, so little is gained yet. Nausea and jitteriness come now.
+3. **Next weeks.** The sensor becomes less sensitive. Release picks up again.
+4. **Alongside.** Growth proteins such as BDNF rise, and new connections form in memory and planning areas.
+5. **In daily life.** The person starts to notice a kind face or a good moment. Mood follows.
 ### Why it matters
-- Patients need to know that side effects come **before** benefit, so they do not stop early.
-- Some improvement often appears within the first two weeks in people who will respond; no improvement at all after an adequate trial suggests a change of plan.
+Tell the person that side effects come **before** benefit, or they will stop in week two. Some small improvement within two weeks is a good sign. No change at all after a fair trial means the plan needs to change.
 :::
 
 :::qa A patient asks, "If two side effects come from the same medicine, why does one go away and the other stay?" How would you explain this? [starting]
 ### Short answer
-Some side effects come from receptors the brain gets used to (tolerance develops), while others come from effects that do not fade or that build up with time.
+The body gets used to some effects and not to others. Where a receptor adapts, the side effect fades. Where the push goes on every day, or builds up over time, it stays.
 ### Examples
-| Side effect | Usually fades? | Why |
+{rows}
+| Side effect | Does it fade? | Why |
 |---|---|---|
-| SSRI nausea | Yes, within a couple of weeks | Serotonin 5-HT3 receptors in the gut and brainstem adapt |
-| SSRI sexual dysfunction | Often persists | Ongoing serotonin effects on spinal and brain sexual pathways |
-| Antipsychotic sedation | Often lessens | Tolerance to H1 blockade |
-| Antipsychotic weight gain | Usually continues | Ongoing appetite and metabolic effects (H1, 5-HT2C) |
-| Lithium tremor | May persist | Direct effect, worse at higher levels |
-### How to use this
-- Warn patients which effects are likely to pass and which may need action.
-- Lasting effects call for solutions: dose change, a switch, or a treatment for the side effect.
+| Nausea on an SSRI | Usually, in about two weeks | The 5-HT3 receptors in gut and brainstem adapt |
+| Sexual problems on an SSRI | Often not | Serotonin keeps acting on sexual pathways |
+| Sleepiness on an antipsychotic | Often eases | The brain gets used to histamine block |
+| Weight gain on an antipsychotic | Usually goes on | Appetite stays raised |
+| Tremor on lithium | May stay | A direct effect, worse at higher levels |
+### What to do with this
+Say on the first day which effects should pass. For the ones that stay, waiting is not a plan. The doctor can lower the dose, change the medicine or treat the side effect.
 :::
 
 :::qa What is the difference between a medicine's half-life and how long it takes to work? [starting]
 ### Short answer
-Half-life describes how quickly the **level in the blood** falls. How long a medicine takes to **work** depends on what it does in the brain, which may be much slower or much faster than its blood level suggests.
-### Contrasts
-- **Benzodiazepines**: work within minutes to an hour, matching their blood levels.
-- **Antidepressants**: reach steady blood levels in days, but mood benefit builds over weeks.
-- **Lithium**: steady level in about five days, prevention measured over months.
-- **Fluoxetine**: very long half-life; benefit timing similar to other SSRIs, but it lingers for weeks after stopping.
-### Practical points
-1. Steady state takes about four to five half-lives, so dose changes are judged after that point.
-2. A long half-life protects against missed doses and discontinuation symptoms but makes side effects and interactions last longer.
-3. Effects on brain adaptation (receptor changes, connections) are the main reason benefits lag.
+Half-life tells you how fast the **level in the blood** falls. How soon it works depends on what must change in the **brain**. The two can be far apart.
+### Compare four medicines
+{rows}
+| Medicine | Blood level | Effect |
+|---|---|---|
+| Lorazepam | Rises within an hour or two | Calm comes with it |
+| Sertraline | Steady in about 5 days | Mood lifts over weeks |
+| Lithium | Steady in about 5 days | Prevention is judged over months |
+| Fluoxetine | Steady only after weeks | Works about as fast as other SSRIs, and fades slowly after stopping |
+### How to use both
+Use the half-life to decide when to take the next dose, when to check a level and how long an interaction lasts. Use the time to effect to decide when to judge the medicine.
 :::
 
 :::qa Why do so many psychiatric medicines cause weight gain, and which ones are least likely to? [starting]
 ### Short answer
-Blocking histamine H1 and serotonin 5-HT2C receptors increases appetite and changes how the body handles energy. Medicines with strong action at these receptors cause the most weight gain.
+Many of them block two receptors that control hunger: histamine **H1** and serotonin **5-HT2C**. Block both strongly, and the person feels hungry soon after a full meal.
 ### A rough ranking
-| Higher risk | Moderate | Lower risk |
-|---|---|---|
-| Clozapine, olanzapine, mirtazapine, valproate, lithium (some) | Quetiapine, risperidone, paliperidone, amitriptyline, paroxetine | Aripiprazole, lurasidone, ziprasidone, cariprazine, bupropion, fluoxetine, sertraline (mostly neutral), lamotrigine, topiramate (may lower weight) |
+{rows}
+| Risk | Medicines |
+|---|---|
+| Higher | Clozapine, olanzapine, mirtazapine, valproate |
+| Middle | Quetiapine, risperidone, paliperidone, amitriptyline, paroxetine, lithium |
+| Lower | Aripiprazole, lurasidone, ziprasidone, cariprazine, sertraline, fluoxetine, bupropion, lamotrigine |
 ### What helps
 1. Choose a lower-risk medicine when the illness allows.
-2. Measure weight, waist and blood tests at the start and regularly.
-3. Offer diet and activity support early.
-4. Consider metformin for antipsychotic weight gain, or a switch.
+2. Weigh the person on day one and every week at first. Early gain predicts later gain.
+3. Start the food and walking plan before the weight comes, with the family who cooks.
+4. The doctor may add metformin or switch.
+### A word about blame
+"You must control yourself" is unfair. The medicine raised the hunger. Say so, and the person will stay in treatment.
 :::
 
 :::qa A family in a small town says, "We bought the cheaper brand of the tablet, but he got worse." What would you check? [starting]
 ### Short answer
-Check that the new product contains the **same ingredient, the same strength and the same release form**, and whether something else changed at the same time.
-### Checklist
-1. **Ingredient and dose**: brands can look similar; mistakes happen.
-2. **Release form**: an ordinary tablet replacing a slow-release one (for example lithium, valproate, venlafaxine, quetiapine) changes peaks and troughs and can cause side effects or loss of effect.
-3. **Lithium**: brands differ in absorption, so lithium is prescribed by brand and levels are checked after a change.
-4. **Adherence**: did the change come with missed doses or confusion?
-5. **Other changes**: illness, new medicines (for example a painkiller with lithium), smoking, alcohol, stress.
-### Message for the family
-Quality generics with the same ingredient, dose and release form work the same. Tell the prescriber whenever the product changes.
+Check three things on the strip: the **same ingredient, the same strength and the same release form**. Then ask what else changed in the same week.
+### Look at both strips
+1. **Ingredient and strength.** Names look alike, and mistakes happen at the counter.
+2. **Release form.** SR, ER or XR means slow release. An ordinary tablet in its place gives a high peak and then a low trough. This matters for venlafaxine, quetiapine, valproate and lithium.
+3. **Lithium.** Brands release it differently, so a change of brand needs a new blood level.
+### Then look around the tablet
+Were doses missed because the new strip looked strange? Is there a new painkiller, alcohol, a fever, or a big worry at home? Was he already slipping before the change?
+### What to tell the family
+"A good generic with the same ingredient, dose and form works the same. Bring me the old strip and the new one whenever the shop gives you something different."
 :::
 
 ${qa2.starting}
@@ -127,91 +180,98 @@ ${qa2.starting}
 ## 4.3 Q&A bank · Beginner [core][beginner]
 :::qa Compare haloperidol, olanzapine and aripiprazole at the receptor level, and explain how each profile predicts its side effects. [beginner]
 ### Short answer
-Haloperidol is a strong, selective D2 blocker (movement and prolactin effects). Olanzapine blocks many receptors, especially H1 and 5-HT2C (sedation and weight gain). Aripiprazole is a D2 partial agonist (little prolactin or weight gain, but akathisia).
-### Side-by-side
+Haloperidol blocks D2 hard and little else, so the trouble is movement and prolactin. Olanzapine blocks many receptors, so the trouble is weight and sleepiness. Aripiprazole half opens D2, so the trouble is restlessness.
+### Side by side
+{compare}
 | Feature | Haloperidol | Olanzapine | Aripiprazole |
 |---|---|---|---|
-| D2 action | Full antagonist, high affinity | Antagonist, moderate | Partial agonist, very high affinity |
-| 5-HT2A | Weak | Strong antagonist | Moderate antagonist; 5-HT1A partial agonist |
+| D2 | Strong block | Moderate block | Half opens, tight hold |
+| 5-HT2A | Weak | Strong block | Moderate block |
 | H1 | Weak | Very strong | Weak |
-| M1 | Weak | Moderate | Negligible |
-| Main side effects | Dystonia, parkinsonism, akathisia, prolactin rise | Weight gain, diabetes, lipids, sedation | Akathisia, nausea, insomnia, impulse-control problems (rare) |
-| Prolactin | High | Mild, transient | Low or reduced |
-### Reasoning
-1. **Full D2 blockade** in the striatum above about 80% occupancy causes extrapyramidal effects; in the pituitary it raises prolactin.
-2. **H1 and 5-HT2C blockade** increase appetite; olanzapine has both strongly.
-3. **Partial agonism** keeps some signal at each receptor, so prolactin and parkinsonism are spared, but restlessness (akathisia) is common.
-### Clinical choice
-- A young woman worried about weight and periods: aripiprazole may suit.
-- Severe agitation needing sedation: olanzapine can help short term, with metabolic monitoring.
-- Haloperidol remains useful in emergencies and at low doses in first-episode psychosis.
+| M1 | Weak | Moderate | Almost none |
+| Prolactin | High | Little rise | Low, may fall |
+| Main trouble | Spasm, stiffness | Weight, diabetes | Restlessness, nausea |
+### The reasoning
+- Full D2 block above about 80% stiffens the body. At the pituitary it raises prolactin.
+- H1 and 5-HT2C block together raise appetite.
+- A half-open receptor keeps some signal, so stiffness and prolactin are spared. Restlessness is not.
+### Three people
+A young woman worried about weight and periods may suit aripiprazole. A very agitated man who has not slept may be helped by olanzapine for a short time, with weight and sugar checked. In an emergency, or in a low dose in first-episode psychosis, haloperidol still has a place.
 :::
 
 :::qa Explain how lithium toxicity develops, and plan the advice you would give a patient starting lithium. [beginner]
 ### Short answer
-The kidney handles lithium like sodium. Anything that makes the body hold on to salt and water, or reduces kidney clearance, raises lithium levels. Because the therapeutic index is narrow, a small rise can cause toxicity.
-### Mechanism
-1. Lithium is filtered and then reabsorbed in the proximal tubule along with sodium.
-2. **Dehydration or low sodium** (vomiting, diarrhoea, heat, low-salt diets, fasting) increases reabsorption.
-3. **NSAIDs** reduce renal prostaglandins and blood flow; **ACE inhibitors and ARBs** reduce filtration; **thiazides** increase proximal sodium and lithium reabsorption.
-4. Levels rise; neurotoxicity follows.
-### Advice for the patient
-- **Blood tests**: level about five to seven days after starting or changing the dose, 12 hours after the last dose, then regularly; kidney and thyroid tests every six months.
-- **Drink normally**, more in hot weather; avoid sudden low-salt or crash diets.
-- **Avoid over-the-counter painkillers** such as ibuprofen and diclofenac; paracetamol is safer.
-- **Tell every doctor** you take lithium, especially if starting blood pressure tablets.
-- **Warning signs**: vomiting, loose motions, fever, or shaking that gets worse: contact the doctor the same day and ask before taking the next dose. Very unsteady, confused, very drowsy or having a fit: go to hospital now.
-- **Pregnancy**: plan ahead with your psychiatrist.
+The kidney treats lithium like sodium. When the body is short of salt or water, the kidney holds on to both, and lithium stays too. The safe range is narrow, so even a small rise can poison.
+### How the level climbs
+1. The kidney filters lithium and then takes much of it back, together with sodium.
+2. Heat, fever, loose motions, fasting or a low-salt diet make it take back more.
+3. **Ibuprofen-type painkillers** reduce blood flow in the kidney. **ACE inhibitors and angiotensin blockers** reduce filtering. **Thiazide tablets** make the kidney take back more.
+4. The level rises, and the brain is hit first: shaking, unsteadiness, slurred speech, confusion.
+### What to tell the person
+- **Blood test** 5 to 7 days after starting or changing, 12 hours after the last dose, then regularly. Kidney and thyroid every six months.
+- **Drink enough**, more in May heat. No crash diets. Plan any religious fast with the doctor first.
+- **For pain**, paracetamol. Ask before anything else.
+- **Tell every doctor and chemist** that you take lithium.
+- **Same day call**: vomiting, loose motions, fever or worse shaking. Ask before the next dose.
+- **Hospital now**: very unsteady, confused, very drowsy, or a fit.
+- **Plan pregnancy** ahead with your psychiatrist.
 :::
 
 :::qa A patient on sertraline is prescribed tramadol for a fracture. Walk through the risks and a safer plan. [beginner]
 ### Short answer
-Tramadol adds serotonin reuptake blockade and lowers the seizure threshold, so with sertraline there is a risk of serotonin toxicity and seizures. Its pain relief also depends partly on CYP2D6 activation.
-### Risks, one by one
-| Mechanism | Consequence |
+Tramadol is a painkiller that also raises serotonin and makes fits more likely. With sertraline there is a risk of serotonin toxicity and fits.
+### The risks, one by one
+{rows}
+| What tramadol does | What can follow |
 |---|---|
-| Tramadol inhibits serotonin and noradrenaline reuptake | Additive serotonergic effect with sertraline: serotonin toxicity (hours) |
-| Tramadol lowers seizure threshold | Seizures, especially at high doses or with other risks |
-| Tramadol is activated by CYP2D6 to its more potent opioid metabolite | Weaker pain relief with strong 2D6 inhibitors (fluoxetine, paroxetine); sertraline is a weak inhibitor |
-### Safer plan
-1. Use paracetamol, and an NSAID if the stomach, kidneys and bleeding risk allow (remember SSRIs plus NSAIDs raise bleeding risk; add gastroprotection).
-2. If an opioid is needed, prefer one without serotonergic action (for example morphine in hospital, short term), with constipation and sedation precautions.
-3. Teach the patient the signs of serotonin toxicity: agitation, sweating, shivering, jerking muscles, diarrhoea, fever.
+| Blocks the serotonin and noradrenaline pumps | Serotonin toxicity within hours |
+| Lowers the threshold for fits | A fit, above all with high doses or past fits |
+| Needs CYP2D6 to be switched on | Poor pain relief with fluoxetine or paroxetine; sertraline matters less |
+### A safer plan for the doctor
+1. Start with paracetamol and good splinting.
+2. An ibuprofen-type painkiller may be added if stomach, kidneys and bleeding risk allow. With an SSRI, bleeding is more likely, so the stomach is protected.
+3. If a strong painkiller is needed, one with little serotonin action, such as morphine, is used for a short time and watched.
+### What you say to the person
+"If you start shivering, sweating or feeling very restless, or your legs jerk, go to hospital straight away. Show them both strips." Do not advise stopping sertraline suddenly.
 :::
 
 :::qa Why is clozapine reserved for treatment-resistant schizophrenia, and how do you make it safe enough to use? [beginner]
 ### Short answer
-Clozapine works when other antipsychotics fail and reduces suicide in schizophrenia, but it carries serious risks (agranulocytosis, myocarditis, gut hypomotility, seizures). It is reserved for those who need it, with structured monitoring that makes it safe for most.
-### The case for clozapine
-- Responds in roughly 40% to 60% of people who did not respond to two other antipsychotics.
-- Reduces suicidal behaviour and aggression.
-- Lower relapse and mortality in long-term cohort studies than other antipsychotics.
-### Making it safe
-1. **Blood counts** on a fixed schedule; stop if neutrophils fall below the threshold.
-2. **Myocarditis watch** in the first month: pulse, temperature, symptoms, troponin and CRP.
-3. **Bowel care** from day one: ask every visit, prescribe laxatives.
-4. **Slow titration** and level monitoring; adjust for smoking changes and interacting drugs.
-5. **Metabolic monitoring**: weight, glucose, lipids.
-6. **Patient and family education** about fever, sore throat, chest pain, constipation.
-### Common mistake
-Delaying clozapine for years in clear treatment resistance. Every year of delay is a year of avoidable illness.
+It works where others have failed, and it may lower suicide risk. It also has rare, serious dangers. So it is kept for people who need it, and each danger is paired with a check.
+### The case for it
+- About 4 to 6 in 10 people respond after two other antipsychotics have failed.
+- Suicidal behaviour and aggression fall.
+- In long-term studies relapse and death are less common than with other antipsychotics.
+### Danger and check
+{rows}
+| Danger | The check |
+|---|---|
+| Loss of white cells | Weekly blood count for at least 18 weeks, then less often. Fever or sore throat: count the same day |
+| Inflamed heart | Pulse, temperature, troponin and CRP every week for four weeks |
+| Blocked bowel | Ask at every visit; laxatives early |
+| Fits | Slow increases; blood level; lower dose or added protection |
+| Diabetes, weight | Weight, sugar and blood fats |
+| Sudden rise in level | Ask about smoking, infection and new medicines |
+### The common mistake
+Waiting for years. When two good trials have failed, delay costs work, friendships and sometimes life. Offer it early, explain it well, and put the checks on a calendar.
 :::
 
 :::qa A 70-year-old woman on several medicines has become confused. How would you assess the role of her medicines? [beginner]
 ### Short answer
-Review every medicine for anticholinergic, sedative, hyponatraemic, and interaction effects, look for recent changes, and treat the confusion as delirium until proven otherwise.
+Treat new confusion as delirium. List everything she takes, find what changed just before it began, and look for four kinds of culprit: drying, sedating, sodium-lowering and interacting medicines.
 ### Step by step
-1. **List everything**, including over-the-counter, herbal and eye drops.
-2. **Timeline**: what was started, stopped or changed before the confusion?
-3. **Anticholinergic burden**: tricyclics, oxybutynin, chlorpheniramine, promethazine, trihexyphenidyl, paroxetine, some antipsychotics.
-4. **Sedatives**: benzodiazepines, Z-drugs, opioids, gabapentinoids.
-5. **Sodium**: SSRIs, SNRIs, carbamazepine, oxcarbazepine, diuretics.
-6. **Levels**: lithium, digoxin, anticonvulsants.
-7. **Interactions**: for example clarithromycin raising quetiapine or carbamazepine.
-8. **Withdrawal**: a benzodiazepine or alcohol stopped on admission.
-9. **Other causes**: infection, dehydration, pain, constipation, retention.
+1. **Get every packet**: chemist tablets, syrups, eye drops, powders, a neighbour's sleeping tablet.
+2. **Draw a timeline.** What was started, stopped or raised in the last weeks?
+3. **Drying medicines**: amitriptyline, oxybutynin, chlorpheniramine, promethazine, trihexyphenidyl, paroxetine.
+4. **Sedating medicines**: benzodiazepines, zolpidem, opioids, pregabalin.
+5. **Sodium**: SSRIs, SNRIs, carbamazepine, oxcarbazepine, water tablets.
+6. **Levels**: lithium, digoxin, medicines for fits.
+7. **Clashes**: for example, clarithromycin raising quetiapine or carbamazepine.
+8. **Something stopped**: alcohol, or a sleeping tablet left at home on admission.
+### Do not stop at the medicines
+Infection, dehydration, pain, constipation and a full bladder are just as common, and often come together with a medicine cause.
 ### Then act
-Stop or reduce the likely culprits one at a time, correct sodium, treat causes, and review cognition after recovery.
+Send her for medical review the same day. The doctor removes the likely culprits, corrects sodium and treats the cause. Test her memory again only when the confusion has cleared.
 :::
 
 ${qa2.beginner}
@@ -219,118 +279,120 @@ ${qa2.beginner}
 ## 4.4 Q&A bank · Advanced [core][advanced]
 :::qa Critically evaluate the monoamine hypothesis of depression in the light of how antidepressants and newer rapid-acting drugs work. [advanced]
 ### Short answer
-The monoamine hypothesis explains how first antidepressants were discovered and why they share mechanisms, but it cannot explain the delayed onset, the variable response, the failure of acute monoamine depletion to cause depression in most healthy people, or the rapid effects of drugs acting on glutamate and GABA. Current models emphasise neural plasticity, network function and information processing, with monoamines as modulators.
-### Evidence for
-- Reserpine (which depletes monoamines) was linked with depressive symptoms in some people; drugs raising monoamines relieve depression.
-- Tryptophan depletion can briefly lower mood in people with a history of depression who have recovered on SSRIs.
-### Evidence against, or complicating
-| Observation | Problem for a simple monoamine model |
+The idea that depression comes from too little serotonin or noradrenaline explains how the first antidepressants were found. It does not explain the slow benefit, the many people who do not respond, or medicines that work in hours through glutamate. Today these messengers are seen as one way into a larger system.
+### What speaks for it
+- Medicines that raise these messengers relieve depression.
+- When the building block of serotonin is removed from the diet, mood can dip in people who recovered on an SSRI.
+### What speaks against it
+{rows}
+| Observation | The problem |
 |---|---|
-| Reuptake is blocked in hours, mood lifts over weeks | Implies downstream adaptation, not deficiency |
-| Monoamine depletion rarely causes depression in healthy volunteers | Low monoamines are not sufficient |
-| About a third of patients do not respond to several monoamine drugs | Heterogeneous mechanisms |
-| Umbrella reviews have not found consistent evidence of low serotonin in depression | The "chemical imbalance" message is an oversimplification |
-| Ketamine and esketamine act in hours via glutamate | A non-monoaminergic route to rapid response |
-| Neurosteroids act via GABA-A within days | Another non-monoaminergic route |
-### Integrative view
-1. **Neuroplasticity**: chronic stress reduces dendritic spines in prefrontal cortex and hippocampus; antidepressants (slowly) and ketamine (rapidly, via BDNF and mTOR signalling) restore them.
-2. **Cognitive neuropsychological model**: antidepressants shift emotional processing towards positive information early, before mood changes; experience then reshapes mood.
-3. **Networks**: altered default mode, salience and reward networks; ECT, ketamine and psychedelics may "reset" network connectivity.
-### Implications for practice and teaching
-- Explain depression to patients as a treatable brain-and-life condition rather than a simple "chemical imbalance".
-- Choose treatments on evidence and individual profile, not on a supposed deficit.
+| The pump is blocked in hours, mood lifts in weeks | Something slower must happen in between |
+| Lowering serotonin rarely makes healthy people depressed | Low serotonin is not enough by itself |
+| About a third do not recover after several such medicines | There is more than one road into depression |
+| Large reviews find no steady proof of low serotonin | "Chemical imbalance" is too simple |
+| Esketamine works in hours, zuranolone in days | Other systems can lift mood too |
+### A fuller picture
+1. **Connections.** Long stress thins connections in the planning and memory areas. Treatment helps them regrow, slowly with an SSRI, quickly with ketamine.
+2. **Attention to emotion.** Early in treatment people notice more that is positive. Life then does the rest.
+3. **Networks.** Large brain networks for self-focus and reward work differently, and several treatments shift them.
+### In the clinic
+Do not say "your serotonin is low". Say: "Depression changes how the brain and life work together. This medicine helps the brain to change again, and therapy uses that chance."
 :::
 
 :::qa Using receptor occupancy and pharmacokinetics, explain why antipsychotic dosing follows a "lowest effective dose" principle, and when it does not. [advanced]
 ### Short answer
-Because dose-occupancy curves are hyperbolic and the therapeutic window (about 65% to 80% striatal D2) sits close to the side-effect threshold, increases beyond the window add harm without benefit. Exceptions arise with partial agonists, drugs with fast dissociation, poor absorption or rapid metabolism, and pharmacokinetic interactions.
-### Reasoning
-1. **Hyperbolic occupancy**: occupancy = dose divided by (dose plus a constant, the dose giving 50% occupancy). The first increments rise steeply; later ones add little.
-2. **Window**: below about 60%, little effect; above about 78% to 80%, EPS; above about 72%, prolactin rises.
-3. **First-episode patients** respond at the lower end; higher doses increase dropouts from side effects.
-### When higher doses are justified
+The useful window, about 65 to 80% of D2 receptors, lies right beside the point where stiffness starts. The curve is flat there, so more milligrams add harm and little benefit. The rule bends when the medicine does not reach the brain in the usual amount, or does not work by simple block.
+### The reasoning
+1. **The curve.** Occupancy equals the dose divided by the dose plus a constant. The constant is the dose that covers half the receptors. If 4 mg covers 75%, 8 mg covers about 86%.
+2. **The lines.** Below 60%, little effect. Above 72%, prolactin. Above 78 to 80%, stiffness.
+3. **First episodes** respond at the lower end. Higher doses mostly make people leave treatment.
+### When a higher dose makes sense
+{rows}
 | Situation | Why |
 |---|---|
-| Ultrarapid metabolism (for example CYP2D6 with risperidone) or enzyme induction (carbamazepine with quetiapine) | Plasma levels and occupancy are lower than expected |
-| Smoking with clozapine or olanzapine | CYP1A2 induction lowers levels |
-| Partial agonists | Need over 90% occupancy for effect because they still transmit signal |
-| Quetiapine and clozapine | Fast dissociation; transient occupancy |
-| Treatment resistance | Not a reason for high doses of the same drug; switch, then clozapine |
-### Using plasma levels
-Measure levels to separate pharmacokinetic failure (low level despite adherence) from pharmacodynamic failure (adequate level, no response). The second points towards clozapine.
+| Fast metaboliser, or carbamazepine with quetiapine | The blood level is lower than the dose suggests |
+| Heavy smoker on clozapine or olanzapine | Smoke speeds up CYP1A2 |
+| Partial agonist | Needs about 90% cover, because it still passes signal |
+| Quetiapine | Lets go quickly, so its cover is short |
+Treatment resistance is **not** on this list. It calls for a different medicine, and then clozapine.
+### What a blood level adds
+Low level, poor response: the medicine never arrived. Good level, poor response: the wrong medicine. Measure before you climb.
 :::
 
 :::qa A 32-year-old woman with bipolar I disorder, stable on valproate for six years, plans pregnancy. Build a full medication plan and justify each step. [advanced]
 ### Short answer
-Valproate should be replaced before conception with an effective alternative of lower teratogenic risk, chosen from her history (often lithium or an antipsychotic such as quetiapine or aripiprazole, sometimes lamotrigine for depression-predominant illness), with careful cross-taper, monitoring and a postpartum relapse plan.
-### Step 1: assess the illness and risks
-- Number and severity of manic and depressive episodes, psychotic features, previous postpartum episodes, time to relapse after any past stopping.
-- Untreated bipolar disorder carries a high risk of postpartum relapse (very high if she stops all treatment).
-### Step 2: explain valproate's risk
-- About 10% major malformations (neural tube defects, cardiac, cleft palate, limb) and neurodevelopmental problems (lower IQ, autism) in up to 30% to 40%. These are dose-related but present at all doses.
-### Step 3: choose an alternative
-| Option | Points for | Points against |
+Replace valproate **before** conception. Choose the new medicine from her own history, change over slowly, show that she stays well, and plan the weeks after birth as carefully as the pregnancy.
+### Step 1: know her illness
+How many manic and depressive episodes? Psychosis? A past episode after birth? How soon did she relapse when she once stopped? With no treatment at all, the risk after birth is very high.
+### Step 2: explain the risk honestly
+About 1 in 10 exposed babies has a major defect, of the spine, heart, palate or limbs. Up to 3 or 4 in 10 have problems with learning or development. The risk grows with the dose, but **no dose is safe**.
+### Step 3: choose the next medicine
+{rows}
+| Option | For | Against |
 |---|---|---|
-| Lithium | Strongest prevention of mania and suicide; malformation risk lower than once thought | Monitoring through pregnancy and delivery; neonatal effects; breastfeeding complex |
-| Quetiapine, aripiprazole, olanzapine | Reassuring malformation data; effective for mania | Gestational diabetes and weight (quetiapine, olanzapine) |
-| Lamotrigine | Low teratogenic risk; good for depressive relapse | Weak against mania; levels fall in pregnancy |
-### Step 4: switch safely
-1. Start the new agent and titrate to an effective dose or level.
-2. Taper valproate over several weeks once stable.
-3. Confirm stability for some months before trying to conceive.
-4. Folic acid at a higher dose was traditionally advised with anticonvulsants; current guidance varies, so follow local obstetric advice.
-### Step 5: through pregnancy and after
-- Monitor levels (lithium falls in later pregnancy; plan reduction around delivery).
-- Detailed anomaly scan and fetal echocardiography if lithium.
-- Postpartum: high-risk period, close review, sleep protection, consider continuing prophylaxis, decide on breastfeeding.
-- Involve the obstetrician and family; document shared decisions.
+| Lithium | Best protection from mania and suicide | Levels swing around birth; breastfeeding is difficult |
+| Quetiapine, olanzapine, aripiprazole | Work in mania; mostly reassuring data | Weight and diabetes of pregnancy with the first two |
+| Lamotrigine | Low risk to the baby; good against depression | Weak against mania; level falls in pregnancy |
+### Step 4: change over safely
+1. Keep contraception going until the change is finished.
+2. Build the new medicine to a working dose or level.
+3. Lower valproate over several weeks.
+4. Watch her stay well for some months before she tries to conceive.
+5. Folic acid: the dose advised differs, so follow the obstetrician.
+### Step 5: pregnancy and after
+A detailed scan of the baby, with a heart scan if she takes lithium. Levels checked as pregnancy goes on, and a written plan for labour. After birth: close review, protected sleep, a decision about feeding, and a family who knows the first signs.
+### Justify it in one line
+Each step compares two risks, the medicine's and the illness's, and leaves the choice with her.
 :::
 
 :::qa Explain the pharmacology of benzodiazepine dependence and design a withdrawal plan for an older adult on long-term alprazolam. [advanced]
 ### Short answer
-Chronic positive allosteric modulation of GABA-A receptors causes adaptive changes: altered subunit composition, uncoupling of the benzodiazepine site, and compensatory increases in glutamate signalling. Sudden removal leaves an over-excited brain. Withdrawal should be slow, often via a longer-acting agent, with psychological support.
-### Mechanism
-1. Benzodiazepines bind at the alpha-gamma interface of GABA-A receptors, increasing chloride channel opening frequency when GABA binds.
-2. With continued use: receptor down-regulation and subunit changes (fewer sensitive alpha-1 containing receptors), reduced coupling, and up-regulated glutamatergic transmission (NMDA, AMPA).
-3. Result: tolerance (especially to sedation) and withdrawal on stopping (anxiety, insomnia, perceptual disturbance, seizures).
-4. Short half-life high-potency drugs (alprazolam) produce sharper inter-dose rebound and more severe withdrawal.
-### Withdrawal plan for an older adult on alprazolam 1.5 mg daily
-| Step | Action |
+Long use makes the brain's brake less sensitive and its accelerator stronger. Take the tablet away suddenly, and the brain races. So the dose comes down slowly, often on a longer-acting medicine, with support for sleep and worry.
+### What changes in the brain
+1. The medicine sits between the alpha and gamma parts of the GABA-A receptor. GABA then opens the channel **more often**.
+2. After weeks, the receptors change their make-up and respond less to the side site.
+3. Glutamate, the accelerator, is turned up to balance it.
+4. The result is tolerance while taking it, and anxiety, no sleep or fits when it stops.
+5. Alprazolam is strong and short, so the person feels the drop **between** doses too.
+### A plan for alprazolam 1.5 mg a day
+{rows}
+| Step | What is done |
 |---|---|
-| 1 | Shared decision: explain falls, memory and fracture risk, and that sleep and anxiety usually return to baseline |
-| 2 | Convert to diazepam (alprazolam 1.5 mg is roughly diazepam 30 mg by the usual table; use a cautious lower equivalent in older adults, often about 10 to 15 mg) in steps |
-| 3 | Reduce by about 5% to 10% of the current dose every one to two weeks; slower below 10 mg |
-| 4 | Pause, do not reverse, if symptoms are troublesome |
-| 5 | Add CBT for insomnia or anxiety; treat depression if present |
-| 6 | Avoid substituting another sedative; review alcohol use |
-| 7 | Expect the whole process to take several months |
-### Safety notes
-- Never stop abruptly after long-term use (seizure risk).
-- Consider inpatient withdrawal if very high doses, past withdrawal seizures or serious medical illness.
+| 1. Agree | Explain falls, memory and the way back. No blame |
+| 2. Change over | To diazepam, bit by bit. Tables give 1.5 mg as about 30 mg of diazepam. In older people a doctor may start lower and watch closely for withdrawal |
+| 3. Reduce | By about 5 to 10% of the current dose every two to four weeks. Each step settles first. Slower at the end |
+| 4. Pause if hard | Stay at the same step. Do not go back up |
+| 5. Support | Talking therapy for sleep or worry; treat depression |
+| 6. No swap | Not another sedative, and look at alcohol |
+| 7. Time | Several months. Say so at the start |
+If the liver is weak, diazepam builds up, so the doctor needs a different plan.
+### Safety
+Never stop suddenly after long use: a fit can follow. Very high doses, past withdrawal fits or serious illness call for a hospital bed. When lowering is slower than planned, it is still success.
 :::
 
 :::qa Design and defend a research study that tests whether pharmacogenomic testing improves outcomes in Indian patients starting antidepressants. [advanced]
 ### Short answer
-A pragmatic randomised controlled trial comparing genotype-guided prescribing (CYP2D6 and CYP2C19) with usual prescribing in Indian outpatients starting an antidepressant, with remission and tolerability as outcomes and cost-effectiveness as a key secondary aim.
-### Design
-| Element | Choice | Reason |
+A randomised trial in ordinary clinics. Half the patients have their dose guided by a gene test for CYP2D6 and CYP2C19, and half have usual care. The main question is how many are well at 12 weeks.
+### The design, and why
+{rows}
+| Part | Choice | Reason |
 |---|---|---|
-| Population | Adults with moderate to severe depression starting or switching an antidepressant in several Indian sites (urban and district) | Generalisability; CYP2C19 poor metaboliser frequency is relatively high in South Asians |
-| Intervention | Rapid genotyping with a clear report and guideline-based recommendations | Tests the whole pathway, not just the test |
-| Comparator | Usual care, with genotyping done but results withheld until study end | Allows analysis by genotype in both arms |
-| Blinding | Patients and outcome raters blind to arm; prescribers cannot be blind | Reduce detection bias |
-| Primary outcome | Remission (for example a PHQ-9 or HAM-D threshold) at 12 weeks | Clinically meaningful |
-| Secondary | Response, side effects, dropouts, number of switches, time to remission, costs, quality of life | Captures tolerability and value |
-| Analysis | Intention to treat; pre-specified subgroup by "actionable" genotype | Benefit is expected mainly in those with actionable results |
-| Sample size | Powered for a modest absolute difference (for example 8 to 10 percentage points in remission) | Previous trials suggest small effects |
-### Threats and how to handle them
-- **Prescriber non-adherence** to recommendations: measure and report it.
-- **Contamination**: cluster randomisation by clinician if needed.
-- **Generalisability**: include primary care and district sites, local languages, low-literacy measures.
-- **Ethics**: informed consent, data protection, return of results.
-### What a positive or negative result would mean
-- Positive in actionable genotypes only: targeted rather than universal testing.
-- Negative overall: genotype explains a small part of response; clinical factors dominate.
+| People | Adults with moderate to severe depression, city and district clinics | Slow CYP2C19 is fairly common in South Asia |
+| Test group | Quick gene result with clear dose advice | Tests the whole pathway, not only the laboratory |
+| Comparison | Usual care; gene result kept closed until the end | Both groups can later be compared by gene |
+| Blinding | Patients and raters do not know the group; prescribers must | Keeps the scoring fair |
+| Main outcome | Remission on a depression scale at 12 weeks | It matters to patients |
+| Other outcomes | Side effects, dropouts, switches, cost | A test may help comfort more than cure |
+| Size | Enough to find a difference of 8 to 10 in 100 | Earlier trials found small effects |
+Everyone is counted in the group they were given, whatever happened later.
+### Threats, and answers
+- **Doctors ignore the advice.** Record how often, and report it.
+- **Advice leaks to the comparison group.** Randomise by clinic if needed.
+- **Only city patients join.** Include district sites, local languages and help with reading.
+- **Ethics.** Consent, safe storage of gene data, and telling people their result at the end.
+### Reading the result
+If only people with an unusual gene gain, test selected people, not everyone. If nobody gains, genes explain only a small part of response, and the money is better spent on follow-up.
 :::
 
 ${qa2.advanced}
@@ -342,181 +404,181 @@ Q: A drug that reduces signalling when a messenger is in excess and adds signal 
 - Silent antagonist
 - *Partial agonist
 - Inverse agonist only
-> A stabiliser.
+> A full agonist adds signal whether or not there is already too much. A silent antagonist only blocks. A partial agonist is right: it lifts a weak signal and lowers a strong one. An inverse agonist only pushes the signal down.
 
 Q: Steady state is reached after about:
 - One half-life
 - *Four to five half-lives
 - Twenty half-lives
 - One week for all drugs
-> General rule.
+> One half-life reaches only half of the steady level. Four to five half-lives is right. Twenty half-lives is far too long. "One week for all drugs" ignores that half-lives differ.
 
 Q: Which receptor blockade most predicts sedation and weight gain?
-- D2
+- D2 (with 5-HT1A for calm)
 - *H1 (with 5-HT2C for weight)
-- Alpha-2
-- NMDA
-> Antihistamine effects.
+- Alpha-2 (with MAO for mood)
+- NMDA (with AMPA for growth)
+> D2 block, with 5-HT1A or without, predicts stiffness and prolactin. H1, with 5-HT2C for weight, is right. Alpha-2 block, with MAO or without, releases more noradrenaline. NMDA block, with an AMPA rise, is how ketamine works.
 
 Q: Anticholinergic toxicity typically shows:
-- Sweaty skin and diarrhoea
+- Sweaty skin, diarrhoea, brisk reflexes and shaking
 - *Hot dry skin, dilated pupils, urinary retention and delirium
-- Pinpoint pupils
-- Lead-pipe rigidity
-> Hot as a hare, dry as a bone.
+- Pinpoint pupils, slow breathing and deep sleep
+- Lead-pipe rigidity, high fever and a very high CK
+> Sweaty skin, diarrhoea and brisk reflexes fit serotonin toxicity. Hot dry skin, dilated pupils, urinary retention and delirium is right, because acetylcholine is blocked. Pinpoint pupils with slow breathing suggest opioids. Lead-pipe rigidity with a very high CK suggests NMS.
 
 Q: Which SSRI is a strong CYP1A2 inhibitor?
 - Sertraline
 - Escitalopram
 - *Fluvoxamine
 - Citalopram
-> Raises clozapine and olanzapine.
+> Sertraline has little effect on CYP1A2. Escitalopram also has little effect. Fluvoxamine is right, so clozapine and olanzapine build up. Citalopram has little effect.
 
 Q: Which SSRI is usually avoided in pregnancy?
 - Sertraline
 - *Paroxetine
 - Fluoxetine
 - Escitalopram
-> Cardiac malformation signal.
+> Sertraline is much used in pregnancy. Paroxetine is right, because of a possible link with heart defects. Fluoxetine is used when needed. Escitalopram is also used when needed.
 
 Q: Mirtazapine's antidepressant action begins with blockade of:
-- SERT
+- SERT, the serotonin pump
 - *Alpha-2 adrenergic receptors
-- D2 receptors
-- MAO
-> Disinhibits release.
+- Dopamine D2 receptors
+- MAO-A, a brain enzyme
+> The SERT pump is what SSRIs block. Alpha-2 adrenergic receptors is right: blocking this brake releases more noradrenaline and serotonin. D2 receptors are the target of antipsychotics. The MAO-A enzyme is the target of MAOIs.
 
 Q: Bupropion is contraindicated in:
-- Smokers
+- Smokers who have failed to quit
 - *Epilepsy and bulimia with purging
-- Obesity
-- Sexual dysfunction
-> Seizure risk.
+- Obesity with high cholesterol
+- Sexual dysfunction on an SSRI
+> Smokers who have failed to quit may in fact be offered it, to help them stop. Epilepsy and bulimia with purging is right, because fits are more likely. Obesity with high cholesterol is no bar, since it adds no weight. Sexual dysfunction on an SSRI is a reason to choose it.
 
 Q: Which is a tyramine-containing food dangerous with irreversible MAOIs?
 - Fresh rice
 - *Aged cheese
 - Fresh milk
 - Boiled eggs
-> Hypertensive crisis.
+> Fresh rice holds almost no tyramine. Aged cheese is right, because ageing makes tyramine. Fresh milk is safe. Boiled eggs are safe.
 
 Q: The therapeutic D2 occupancy window for most antipsychotics is about:
 - 10% to 20%
 - 30% to 40%
 - *65% to 80%
 - 95% to 100%
-> Above about 80%, EPS.
+> 10% to 20% is far too low for an effect. 30% to 40% is also too low. 65% to 80% is right. 95% to 100% would bring stiffness with a full blocker.
 
 Q: Aripiprazole rarely raises prolactin because it is:
 - A D2 full agonist
 - *A D2 partial agonist
 - A pure 5-HT2A blocker
 - Not an antipsychotic
-> Retains some dopamine signalling.
+> A D2 full agonist would worsen psychosis. A D2 partial agonist is right, so the pituitary still gets some dopamine signal. It is not a pure 5-HT2A blocker; it acts on D2. "Not an antipsychotic" is untrue.
 
 Q: Which antipsychotic raises prolactin most?
 - Quetiapine
 - Clozapine
 - *Amisulpride
 - Aripiprazole
-> Poor brain penetration; pituitary blockade.
+> Quetiapine raises it little. Clozapine raises it little. Amisulpride is right: it acts strongly at the pituitary, which lies outside the blood-brain barrier. Aripiprazole can lower it.
 
 Q: Fever, tachycardia and raised troponin in week three of clozapine suggest:
 - Agranulocytosis
 - *Myocarditis
 - NMS
 - Serotonin toxicity
-> Stop and refer.
+> Agranulocytosis shows in the blood count, not in troponin. Myocarditis is right, since troponin leaks from injured heart muscle. NMS brings rigidity and a high creatine kinase. Serotonin toxicity brings clonus within hours.
 
 Q: Clozapine levels rise when a patient:
 - Starts smoking
 - *Stops smoking
 - Starts carbamazepine
 - Takes paracetamol
-> Loss of CYP1A2 induction (caffeine is a minor competitor).
+> Starting to smoke lowers the level. "Stops smoking" is right, because smoke no longer speeds up CYP1A2. Carbamazepine lowers the level and is not combined with clozapine. Paracetamol has no important effect.
 
 Q: Which medicine is NOT known to raise lithium levels?
 - Ibuprofen
 - Lisinopril
 - Bendroflumethiazide
 - *Paracetamol
-> Paracetamol is the safer painkiller.
+> Ibuprofen raises lithium. Lisinopril, an ACE inhibitor, raises it. Bendroflumethiazide, a thiazide, raises it. Paracetamol is right, and it is the safer painkiller.
 
 Q: The mood stabiliser with the strongest evidence for reducing suicide is:
 - Valproate
 - *Lithium
 - Lamotrigine
 - Carbamazepine
-> Anti-suicidal effect.
+> Valproate has weaker evidence here. Lithium is right. Lamotrigine helps bipolar depression, but the suicide evidence is weaker. Carbamazepine has weaker evidence too.
 
 Q: Lamotrigine dose must be halved when combined with:
 - Carbamazepine
 - *Valproate
 - Lithium
 - Sertraline
-> Valproate inhibits its glucuronidation.
+> Carbamazepine lowers lamotrigine, so more is needed, not less. Valproate is right, because it roughly doubles the level. Lithium does not change it much. Sertraline does not usually need this change.
 
 Q: Before starting carbamazepine in a patient of Southeast Asian ancestry, test for:
 - APOE e4
 - *HLA-B*15:02
 - CYP2D6
 - Factor V Leiden
-> SJS and TEN risk.
+> APOE e4 relates to Alzheimer's disease. HLA-B*15:02 is right, because it predicts a severe skin reaction. CYP2D6 does not predict this rash. Factor V Leiden relates to blood clots.
 
 Q: The benzodiazepine preferred in liver failure is:
 - Diazepam
 - Chlordiazepoxide
 - *Lorazepam
 - Clonazepam
-> No active metabolites; glucuronidation.
+> Diazepam and its products build up in a weak liver. Chlordiazepoxide builds up too. Lorazepam is right: it is cleared by a simple step and leaves no active products. Clonazepam depends more on the liver.
 
 Q: Which sign best separates serotonin toxicity from NMS?
-- Fever
-- Confusion
+- Fever with sweating
+- Confusion and agitation
 - *Clonus and hyperreflexia
-- Raised pulse
-> NMS has rigidity and slow responses.
+- Raised pulse and tremor
+> Fever with sweating occurs in both. Confusion with agitation occurs in both. Clonus and hyperreflexia is right, since NMS shows rigidity and slow reflexes. A raised pulse and tremor can occur in both.
 
 Q: Carbamazepine added to quetiapine will:
-- Raise quetiapine levels
+- Raise quetiapine levels in days
 - *Lower quetiapine levels markedly
-- Have no effect
+- Have no effect on quetiapine
 - Cause serotonin toxicity
-> CYP3A4 induction.
+> It will not raise quetiapine levels in days. "Lower quetiapine levels markedly" is right, because carbamazepine makes the liver build more CYP3A4. "Have no effect on quetiapine" is wrong and leads to relapse. Serotonin toxicity is not the risk here.
 
 Q: Codeine is less effective with fluoxetine because:
-- It is a CYP3A4 inducer
+- Fluoxetine is an inducer that breaks codeine down
 - *Fluoxetine inhibits CYP2D6, which activates codeine
-- It blocks opioid receptors
-- Of a kidney interaction
-> Prodrug activation blocked.
+- Fluoxetine blocks the opioid receptors itself
+- Both leave by the kidney and push each other out
+> Fluoxetine is not an inducer that breaks codeine down. "Fluoxetine inhibits CYP2D6, which activates codeine" is right, so little morphine is made. It does not block the opioid receptors itself. They do not push each other out of the kidney.
 
-Q: Which medicine is most dangerous in overdose?
+Q: Which medicine would a prescriber avoid for someone at risk of suicide?
 - Sertraline
 - Mirtazapine
 - *Amitriptyline
 - Escitalopram at usual doses
-> Cardiac sodium channel block.
+> Amitriptyline is right, because it can block sodium channels in the heart. Sertraline, mirtazapine and escitalopram are safer choices, given in small supplies. Any overdose still needs hospital care.
 
 Q: Esketamine acts mainly by:
-- Blocking SERT
+- Blocking the SERT pump
 - *Blocking NMDA glutamate receptors
 - Stimulating GABA-A receptors
-- Blocking D2 receptors
-> Rapid plasticity.
+- Blocking dopamine D2 receptors
+> Blocking the SERT pump is what SSRIs do. Blocking NMDA glutamate receptors is right. Stimulating GABA-A receptors is closer to zuranolone. Blocking dopamine D2 receptors is what antipsychotics do.
 
 Q: Xanomeline-trospium treats schizophrenia by:
-- D2 blockade
+- D2 blockade in the striatum, with less stiffness because of trospium
 - *Muscarinic M1 and M4 agonism, with peripheral muscarinic blockade by trospium
-- 5-HT2A agonism
-- Glutamate release
-> The first schizophrenia medicine that does not block D2 directly.
+- 5-HT2A agonism in the cortex, with trospium preventing hallucinations
+- Glutamate release in the cortex, with trospium calming the neurons
+> D2 blockade in the striatum is exactly what it avoids. Muscarinic M1 and M4 agonism with trospium is right: one works in the brain and one protects the body. 5-HT2A agonism, which can bring hallucinations, is how psilocybin acts. Glutamate release in the cortex is linked with ketamine.
 
 Q: Which statement about valproate is correct?
-- Safe in pregnancy at low doses
+- It is safe in pregnancy at low doses, so a woman who may conceive needs only folic acid and a yearly blood test
 - *Its use in women of childbearing potential requires a pregnancy prevention plan because of major teratogenic and neurodevelopmental risk
-- It raises lithium levels
-- It has no liver effects
-> Avoid where possible.
+- It raises lithium levels to a toxic range, so the two can never be prescribed together, not even in severe mania
+- It has no liver effects, so no blood tests are needed before starting it or during the first months of treatment
+> It is not safe in pregnancy at low doses, and folic acid does not make it so. The need for a pregnancy prevention plan is right, because of birth defects and learning problems. It does not raise lithium levels, and the two can be prescribed together in severe mania. It does have liver effects, so blood tests are done before starting and in the first months.
 :::
 `;

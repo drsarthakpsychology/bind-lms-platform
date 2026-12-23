@@ -1,4 +1,5 @@
 import "server-only";
+import { countsFrom } from "@/lib/cohorts/joining";
 import { engineOn, refuseInEngineMode, withoutLogged } from "./engine/guard";
 import { applySeatChanges } from "./seat-changes";
 import { createHash } from "node:crypto";
@@ -1054,7 +1055,8 @@ export async function remindRound(db: Db, id: string, actor: string, now: number
   if (!isOpenNow(r, now)) throw new ApiFail("conflict", "Preferences are closed, so there is nobody to remind.");
   const done = new Set((await prefsWithList(db, r)).map((p) => p.user_id));
   const list = await takingSet(db, r);
-  const ids = (await studentIds(db, r.cohort_id)).filter((u) => !done.has(u) && takesPart(list, u));
+  // Someone added ahead is not reminded before their first day.
+  const ids = (await cohortStudents(db, r.cohort_id)).filter((p) => countsFrom(p.firstDay, todayOf(now)) && !done.has(p.userId) && takesPart(list, p.userId)).map((p) => p.userId);
   if (!ids.length) return { notified: 0 };
   const notified = await notifyClinic({ userIds: ids, title: "OPD preference", text: `Please fill your OPD preference. Open until ${closeWords(r.prefs_close_at)}.`, sentBy: actor, link: "/opd" });
   return { notified };

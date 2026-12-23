@@ -1,6 +1,13 @@
 import { type CertKind, isCertKind, isDay, KIND_DEFAULTS } from "./kinds";
 import { cleanText } from "./text";
 
+/** The attendance percentage is never on a certificate (owner, 23 Dec 2026): a line that names it is refused before anything is made. */
+export const ATTENDANCE_REFUSED = "Take the attendance percentage out. It is never shown on a certificate.";
+export function saysAttendance(text: string | null | undefined): boolean {
+  const t = String(text ?? "");
+  return /attend/i.test(t) && /\d\s*(%|per\s?cent)/i.test(t);
+}
+
 /**
  * What the studio sends to the server when it issues, and the check that runs
  * before anything is written. Pure, so it is tested.
@@ -60,6 +67,8 @@ export function checkIssue(input: StudioIssueInput, today: string): { error: str
   if (def.needsExpiry && !expiresOn) return { error: "A provisional certificate needs a date it runs out." };
   if (expiresOn && expiresOn < input.issuedOn) return { error: "The expiry date is before the issue date." };
   if (expiresOn && expiresOn < today) return { error: "The expiry date has already passed." };
+
+  if ([title, input.heading, input.lead, input.connector, input.citation, input.courseLabel, input.moduleLabel].some(saysAttendance)) return { error: ATTENDANCE_REFUSED };
 
   const signatories = (input.signatories ?? [])
     .map((s) => ({ name: cut(s.name, 60), role: cut(s.role, 60), signatureFrom: s.signatureFrom || null }))
