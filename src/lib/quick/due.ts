@@ -47,16 +47,6 @@ export function lessonCard(id: string): Card | undefined {
   return undefined;
 }
 
-/** A word they mix up: its meaning is shown, the look-alike words are the wrong answers. */
-export function wordCard(id: string): Card | undefined {
-  const c = conceptById(id);
-  if (!c) return undefined;
-  // The same three every time, so the answer is marked against the options that were shown.
-  const wrong = similarConcepts(c, 8).filter((x, i, a) => x.term !== c.term && a.findIndex((y) => y.term === x.term) === i).slice(0, 3);
-  if (wrong.length < 2) return undefined;
-  return { tool: "coach", item: id, group: `coach:${id}`, topic: "words", level: 2, case: c.student, prompt: "Which word is this?", make: () => [c.term, ...wrong.map((x) => x.term)], why: c.clinician, whyNot: (p) => { const x = wrong.find((w) => w.term === p); return x ? `${x.term}: ${x.student}` : null; } };
-}
-
 /** An exam bank question. The bank is large, so it is loaded only when one is due. */
 async function examCard(id: string): Promise<Card | undefined> {
   const [{ KEY, learnHrefForQuestion }, { toView }] = await Promise.all([import("@/lib/prep/bank"), import("@/lib/prep/view")]);
@@ -70,7 +60,6 @@ async function examCard(id: string): Promise<Card | undefined> {
 export async function findCard(tool: string, item: string): Promise<Card | undefined> {
   if (tool === "study-check" || tool === "module-test") return studyCard(tool, item);
   if (tool === "learn") return lessonCard(item);
-  if (tool === "coach") return wordCard(item);
   if (tool === "prep") return examCard(item);
   return cardByKey(`${tool}|${item}`);
 }
@@ -101,6 +90,20 @@ async function dueRows(userId: string, now: number): Promise<Row[]> {
   }
 }
 
+/**
+ * Boxes and words answered lately. The learn state is also saved whole by the
+ * browser, so an older copy can put a box back; the answer history cannot be
+ * put back, so an item whose next time is still ahead there is not due.
+ */
+async function answeredLately(userId: string, now: number): Promise<Set<string>> {
+  try {
+    const { data } = await createAdminClient().from("answer_history").select("tool, item").eq("user_id", userId).in("tool", ["learn", "coach"]).gt("next_due", new Date(now).toISOString()).limit(1000);
+    return new Set((data ?? []).map((r) => `${r.tool}|${r.item}`));
+  } catch {
+    return new Set();
+  }
+}
+
 /** Coach words that were missed and are due to come back. */
 export function dueWords(s: LearnState, today: string): string[] {
   return Object.entries(s.coach.concepts)
@@ -112,8 +115,9 @@ export function dueWords(s: LearnState, today: string): string[] {
 /** What is due now, as (tool, item) in the order to ask it: missed first, then the reviews of right ones. */
 export async function dueList(userId: string, state: LearnState | null, now: number): Promise<{ tool: string; item: string }[]> {
   const today = istToday(new Date(now));
-  const [rows, exam] = await Promise.all([
+  const [rows, lately, exam] = await Promise.all([
     dueRows(userId, now),
+    answeredLately(userId, now),
     import("@/lib/prep/answers")
       .then(async ({ loadAnswers }) => {
         const [book, { wrongIds }] = [await loadAnswers(userId), await import("@/lib/prep/progress")];
@@ -121,8 +125,8 @@ export async function dueList(userId: string, state: LearnState | null, now: num
       })
       .catch(() => [] as string[]),
   ]);
-  const boxes = state ? dueItems(state, today).filter((id) => ["tf", "mcq"].includes(findItem(id)?.kind ?? "")) : [];
-  const words = state ? dueWords(state, today) : [];
+  const boxes = state ? dueItems(state, today).filter((id) => ["tf", "mcq"].includes(findItem(id)?.kind ?? "") && !lately.has(`learn|${id}`)) : [];
+  const words = state ? dueWords(state, today).filter((id) => !lately.has(`coach|${id}`) && cardByKey(`coach|${id}`)) : [];
   // Fast facts made from a lesson question share it: ask it once.
   const inBoxes = new Set(boxes.map((id) => `l:${id}`));
   const wrong = rows.filter((r) => !r.ok && !(r.tool === "blitz" && inBoxes.has(r.item)));

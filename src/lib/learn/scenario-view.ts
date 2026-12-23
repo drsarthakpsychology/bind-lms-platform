@@ -28,6 +28,6 @@ export type ScenarioDeal = { ok: true; token: string; deck: ScenarioView[]; at: 
 /** `ended`: the round can no longer be answered (expired, or not this student's): start a new one. */
 export type ScenarioAnswer = { ok: true; token: string; reveal: BeatReveal } | { ok: false; error: string; ended?: true };
 
-export type DealScenarios = (input: { noteId?: string; seen?: unknown }) => Promise<ScenarioDeal>;
+export type DealScenarios = (input: { noteId?: string; topic?: string; seen?: unknown }) => Promise<ScenarioDeal>;
 export type ResumeScenarios = (input: { token?: string; ids: unknown; at: number }) => Promise<ScenarioDeal>;
 export type AnswerScenario = (input: { token: string; si: number; bi: number; pick: number; hints: number }) => Promise<ScenarioAnswer>;

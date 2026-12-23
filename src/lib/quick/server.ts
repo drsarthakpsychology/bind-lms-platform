@@ -24,7 +24,7 @@ const LIFE_MS = 6 * 3600_000;
 const FAIL = "This did not load on our side. Try again in a minute.";
 const ENDED = "This round has ended. Start a new one.";
 
-const QUIZ_TOOLS = ["blitz", "say-it", "duel", "rx", "sort", "mse-trainer", "landmark", "quick"] as const;
+const QUIZ_TOOLS = ["blitz", "say-it", "duel", "rx", "sort", "mse-trainer", "landmark", "quick", "coach"] as const;
 
 const split = (key: string): [string, string] => {
   const i = key.indexOf("|");

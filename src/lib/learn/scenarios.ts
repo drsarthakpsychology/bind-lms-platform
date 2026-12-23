@@ -101,12 +101,12 @@ export function scenarioHistory(server: readonly HistoryRow[], local: History): 
  * once. `at` is where the saved place lands in the new list. Null when any
  * id no longer resolves.
  */
-export function savedRound(ids: unknown, at: number): { deck: Scenario[]; at: number } | null {
+export function savedRound(ids: unknown, at: number, byId: (id: string) => Scenario | undefined = scenarioById): { deck: Scenario[]; at: number } | null {
   if (!Array.isArray(ids) || !ids.length) return null;
   const deck: Scenario[] = [];
   let place = -1;
   for (const [i, id] of ids.entries()) {
-    const sc = typeof id === "string" ? scenarioById(id) : undefined;
+    const sc = typeof id === "string" ? byId(id) : undefined;
     if (!sc) return null;
     let k = deck.indexOf(sc);
     if (k < 0) k = deck.push(sc) - 1;

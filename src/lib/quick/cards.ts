@@ -21,6 +21,8 @@ import { learnFor } from "@/lib/games-sims/rx/deal";
 import type { Drug } from "@/lib/games-sims/rx/drugs";
 import { LANDMARK_CASES } from "@/lib/landmark/cases";
 import { ALL_LESSONS } from "@/lib/learn/content";
+import { similarConcepts } from "@/lib/learn/adaptive";
+import { ALL_CONCEPTS, conceptById, type Domain } from "@/lib/learn/concepts";
 import { checkPick, optionsFor, questionOf, TERM_CARDS, termPhrase } from "@/lib/learn/terms-round";
 import type { Attempt } from "@/lib/learn/model/student";
 import { CONFUSABLE_PAIRS, MULTI_TERM_DRILLS } from "@/lib/mse/confusable";
@@ -276,6 +278,31 @@ function famousCards(): Card[] {
   );
 }
 
+const DOMAIN_TOPIC: Record<Domain, CardTopic> = { psychopathology: "words", disorders: "disorders", neuroscience: "mind", pharmacology: "medicines", therapy: "therapy", counselling: "therapy", assessment: "clinic", ethics: "law", law: "law" };
+
+/** The Coach's words: the meaning is shown, and the wrong answers are the words most like it (the same three every time). */
+function conceptCard(id: string): Card | undefined {
+  const c = conceptById(id);
+  if (!c) return undefined;
+  const wrong = similarConcepts(c, 8).filter((x, i, a) => x.term !== c.term && a.findIndex((y) => y.term === x.term) === i).slice(0, 3);
+  if (wrong.length < 2) return undefined;
+  return {
+    tool: "coach",
+    item: id,
+    group: `coach:${id}`,
+    topic: DOMAIN_TOPIC[c.domain],
+    level: 1,
+    case: c.student,
+    prompt: "Which one is this?",
+    make: () => [c.term, ...wrong.map((x) => x.term)],
+    why: `${c.term}. ${stop(c.clinician)}`,
+    whyNot: (picked) => {
+      const x = wrong.find((w) => w.term === picked);
+      return x ? `${x.term}: ${stop(x.student[0]!.toLowerCase() + x.student.slice(1))}` : null;
+    },
+  };
+}
+
 function shuffled<T>(a: readonly T[], rng: () => number): T[] {
   return permutation(Math.floor(rng() * 2 ** 31), a.length).map((i) => a[i]!);
 }
@@ -284,7 +311,7 @@ let all: Card[] | null = null;
 let byKey: Map<string, Card> | null = null;
 /** Every quick question (built once per server). */
 export function allCards(): Card[] {
-  all ??= [...BLITZ_QUESTIONS.map(factCard), ...wordCards(), ...lookAlikeCards(), ...medicineCards(), ...tileCards(), ...mseWordCards(), ...lawCards(), ...famousCards()];
+  all ??= [...BLITZ_QUESTIONS.map(factCard), ...wordCards(), ...lookAlikeCards(), ...medicineCards(), ...tileCards(), ...mseWordCards(), ...lawCards(), ...famousCards(), ...ALL_CONCEPTS.flatMap((c) => conceptCard(c.id) ?? [])];
   return all;
 }
 export function cardByKey(key: string): Card | undefined {
