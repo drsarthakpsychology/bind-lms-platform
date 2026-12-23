@@ -112,7 +112,7 @@ function NameChip({ seat, onPress, canWrite }: { seat: PlanSeat; onPress: () => 
         onPress();
       }}
       scale={0.94}
-      innerStyle={{ minHeight: 36, paddingHorizontal: space[3], borderRadius: 18, justifyContent: "center", backgroundColor: c.tint, opacity: seat.fixed ? 0.7 : 1 }}
+      innerStyle={{ minHeight: 36, paddingHorizontal: space[3], borderRadius: 10, justifyContent: "center", backgroundColor: c.tint, opacity: seat.fixed ? 0.7 : 1 }}
       hitSlop={4}
     >
       <T v="small">{seat.name.split(" ")[0]}</T>

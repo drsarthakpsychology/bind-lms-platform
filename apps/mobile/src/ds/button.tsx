@@ -5,6 +5,7 @@ import Svg from "react-native-svg";
 
 import { recheckNow, useOffline } from "@/api/online";
 import { crumb } from "@/lib/breadcrumb";
+import { haptic } from "@/lib/haptics";
 import { curves, DrawInk, dur, PressFeel, springs, usePressFeel } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { T } from "./text";
@@ -49,11 +50,10 @@ type ButtonProps = {
 };
 
 /**
- * Buttons are pills. The primary one is lime: the one live thing on a screen.
+ * Buttons are rounded rectangles, 10px, as on the website. The primary one is lime: the one live thing on a screen.
  * On press a button sinks to 0.97 over 120ms, started on the UI thread at
- * finger down. No haptic: the result of the action gives one when it
- * matters (saved, wrong, done), and a tick at the press as well would be two
- * close together.
+ * finger down. The main button also gives a light tap, unless what it does
+ * already gave a haptic in the same moment (saved, wrong).
  */
 export function Button({ label, onPress, kind = "primary", small, icon, disabled, busy, done, doneLabel = "Done", needsServer, tall, full, testID, accessibilityHint, style }: ButtonProps) {
   const c = useTheme();
@@ -92,7 +92,12 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   }, [release]);
   const run = () => {
     crumb.action(label);
-    return onPress?.();
+    try {
+      return onPress?.();
+    } finally {
+      // After the action: a result it gave at once is felt instead (haptics.ts drops a tap that close).
+      if (kind === "primary") haptic.tap();
+    }
   };
   // With a `busy` state the press holds the next one off; without one, only for as long as a returned promise takes.
   const fire = () => guard(run, busy !== undefined);
@@ -153,7 +158,7 @@ export function Button({ label, onPress, kind = "primary", small, icon, disabled
   return (
     <PressFeel gesture={gesture} depth={depth}>
     <Pressable {...a11y} testID={testID} onPress={press} onPressIn={pressIn} onPressOut={pressOut} disabled={stopped} hitSlop={small ? 4 : 0} style={[{ alignSelf: full === false || small ? "flex-start" : "stretch", opacity: blocked && kind !== "primary" ? 0.6 : 1 }, style]}>
-      <Animated.View style={[{ minHeight: small ? 44 : tall ? TALL : kind === "primary" || kind === "ink" ? layout.primary : layout.target, paddingHorizontal: small ? space[4] : space[5], paddingVertical: small ? space[2] : space[3], borderRadius: 999, backgroundColor: fill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2] }, sunk]}>
+      <Animated.View style={[{ minHeight: small ? 44 : tall ? TALL : kind === "primary" || kind === "ink" ? layout.primary : layout.target, paddingHorizontal: small ? space[4] : space[5], paddingVertical: small ? space[2] : space[3], borderRadius: layout.radius, backgroundColor: fill, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2] }, sunk]}>
         <Animated.View style={[{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2], flexShrink: 1 }, labelFace]}>
           <T
             v={small ? "small" : "button"}

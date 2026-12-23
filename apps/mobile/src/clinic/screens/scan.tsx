@@ -1,3 +1,4 @@
+import { useQuietFeel } from "@/lib/quiet";
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { CircleAlert, Clock, WifiOff } from "lucide-react-native";
@@ -79,7 +80,7 @@ function Already({ r }: { r: MarkResult }) {
   const c = useTheme();
   return (
     <View testID="scan-done" accessible accessibilityLiveRegion="polite" accessibilityLabel={doneLabel(r)} style={{ alignItems: "center", gap: space[2], paddingVertical: space[6] }}>
-      <View style={{ width: 132, height: 132, backgroundColor: c.card, alignItems: "center", justifyContent: "center", gap: 2, borderTopLeftRadius: 60, borderTopRightRadius: 68, borderBottomRightRadius: 62, borderBottomLeftRadius: 66, marginBottom: space[3] }}>
+      <View style={{ width: 132, height: 132, backgroundColor: c.card, alignItems: "center", justifyContent: "center", gap: 2, borderTopLeftRadius: 12, borderTopRightRadius: 12, borderBottomRightRadius: 12, borderBottomLeftRadius: 12, marginBottom: space[3] }}>
         <Clock size={22} color={c.muted} />
         <T maxFontSizeMultiplier={1.15} style={{ fontFamily: fonts.big, fontSize: 46, lineHeight: 48, letterSpacing: -1.2 }} testID="scan-direction">
           {WORD[r.direction]}
@@ -116,6 +117,7 @@ function Mark({ offline }: { offline?: boolean }) {
  * offers Try again. The phone buzzes only for the result. No companion here.
  */
 export function ScanScreen() {
+  useQuietFeel();
   const qc = useQueryClient();
   const c = useTheme();
   const insets = useSafeAreaInsets();

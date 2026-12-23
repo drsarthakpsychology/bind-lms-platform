@@ -10,9 +10,9 @@ import type { Recent } from "@/lib/recent";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { ApiFailure, isClosed, reasonOf } from "@/api/errors";
-import { ComingSoon, layerShadow, OfflineLine, QuietEmpty, RowsSkeleton, StillTrying, T, toast, useWordFit, WaitingForInternet } from "@/ds";
+import { ComingSoon, OfflineLine, QuietEmpty, RowsSkeleton, StillTrying, T, toast, useWordFit, WaitingForInternet } from "@/ds";
 import { LoadSwap, Press, presets, useFromRow, useGrowIn, useMotionTier } from "@/motion";
-import { layout, space, type as scale, useLightStatusBar, useTheme } from "@/theme";
+import { layout, space, type as scale, PageField, useTheme } from "@/theme";
 import { pinsShown } from "./pins";
 
 /**
@@ -67,17 +67,25 @@ export function useJump(): Jump {
   );
 }
 
+type LookupProps = { testID?: string; /** The small kind line over the title ("Disorder", "Antidepressants · SSRI"). */ tag?: React.ReactNode; title?: string; sub?: string; /** One short thing on the field under the title. */ field?: React.ReactNode; children?: React.ReactNode; onRefresh?: () => void; refreshing?: boolean; jump?: Jump; gap?: number; /** Shown at the right of the header. */ pin?: React.ReactNode };
+
 /**
- * A look-up page: what it is and its name on the blue field, the layer rising
- * under it with the facts. Same look as `Screen`, but it hands out its scroll
+ * A look-up page: what it is and its name on top, the facts under it. Same look as `Screen`, but it hands out its scroll
  * (`jump`) so a row of section chips can move the page.
  */
-export function LookupScreen({ testID, tag, title, sub, field, children, onRefresh, refreshing = false, jump, gap = space[5], pin }: { testID?: string; /** The small kind line over the title ("Disorder", "Antidepressants · SSRI"). */ tag?: React.ReactNode; title?: string; sub?: string; /** One short thing on the field under the title. */ field?: React.ReactNode; children?: React.ReactNode; onRefresh?: () => void; refreshing?: boolean; jump?: Jump; gap?: number; /** Shown at the right of the header. */ pin?: React.ReactNode }) {
+export function LookupScreen(props: LookupProps) {
+  return (
+    <PageField>
+      <LookupPage {...props} />
+    </PageField>
+  );
+}
+
+function LookupPage({ testID, tag, title, sub, field, children, onRefresh, refreshing = false, jump, gap = space[5], pin }: LookupProps) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
   const tier = useMotionTier();
-  useLightStatusBar(true);
   const grow = useGrowIn();
   const head = reduce ? undefined : presets.head(tier.low);
   const fromRow = useFromRow(title, head);
@@ -111,7 +119,7 @@ export function LookupScreen({ testID, tag, title, sub, field, children, onRefre
                   onRefresh();
                 }}
                 tintColor={c.onField}
-                colors={[c.lime]}
+                colors={[c.accent]}
                 progressBackgroundColor={c.field}
               />
             ) : undefined
@@ -141,7 +149,7 @@ export function LookupScreen({ testID, tag, title, sub, field, children, onRefre
           ) : (
             <View style={{ height: space[3] }} />
           )}
-          <Animated.View testID="layer" onLayout={jump?.layer} entering={reduce ? undefined : presets.layer(tier.low)} style={{ flexGrow: 1, backgroundColor: c.bg, borderTopLeftRadius: layout.radiusLayer, borderTopRightRadius: layout.radiusLayer, ...layerShadow(c) }}>
+          <Animated.View testID="layer" onLayout={jump?.layer} style={{ flexGrow: 1, backgroundColor: c.bg }}>
             <View style={[column, { paddingLeft: padL, paddingRight: padR, paddingTop: space[5], paddingBottom: insets.bottom + space[7], gap }]}>{children}</View>
           </Animated.View>
         </ScrollView>
@@ -288,7 +296,7 @@ export function JumpChips({ items, onJump, label = "Jump to" }: { items: { id: s
   return (
     <ScrollView keyboardShouldPersistTaps="handled" horizontal showsHorizontalScrollIndicator={false} accessibilityLabel={label} style={{ marginHorizontal: -layout.gutter, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: layout.gutter, gap: space[2] }}>
       {items.map((x) => (
-        <Press key={x.id} testID={`jump-${x.id}`} accessibilityRole="button" accessibilityLabel={`Go to ${x.name}`} onPress={() => onJump(x.id)} scale={0.95} innerStyle={{ minHeight: 44, justifyContent: "center", paddingHorizontal: space[4], borderRadius: 22, backgroundColor: c.card }}>
+        <Press key={x.id} testID={`jump-${x.id}`} accessibilityRole="button" accessibilityLabel={`Go to ${x.name}`} onPress={() => onJump(x.id)} scale={0.95} innerStyle={{ minHeight: 44, justifyContent: "center", paddingHorizontal: space[4], borderRadius: 10, backgroundColor: c.card }}>
           <T v="small">{x.name}</T>
         </Press>
       ))}
@@ -360,9 +368,9 @@ function PinToggle({ list, id, name }: { list: Recent; id: string; name: string 
         else list.add(id);
         toast.show(on ? "Unpinned" : "Pinned to the top of the list");
       }}
-      innerStyle={{ width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.lime : c.fieldTint }}
+      innerStyle={{ width: 44, height: 44, borderRadius: layout.radius, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.lime : c.card }}
     >
-      <Pin size={19} color={on ? c.onLime : c.onField} fill={on ? c.onLime : "transparent"} strokeWidth={2} />
+      <Pin size={19} color={on ? c.onLime : c.ink} fill={on ? c.onLime : "transparent"} strokeWidth={2} />
     </Press>
   );
 }

@@ -68,7 +68,7 @@ export function Pills<V extends string>({ options, value, onChange, label, testI
                 onChange(o.id);
               }}
               scale={0.94}
-              innerStyle={{ minHeight: 44, minWidth: 44, paddingHorizontal: space[3], borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : "transparent" }}
+              innerStyle={{ minHeight: 44, minWidth: 44, paddingHorizontal: space[3], borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : "transparent" }}
             >
               <T v="small" style={{ color: on ? c.link : c.ink }}>
                 {o.name}
@@ -101,7 +101,7 @@ export function MultiPills({ options, value, onChange, label, testID }: { option
                 onChange(on ? value.filter((x) => x !== o.id) : [...value, o.id]);
               }}
               scale={0.94}
-              innerStyle={{ minHeight: 44, paddingHorizontal: space[3], borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : "transparent" }}
+              innerStyle={{ minHeight: 44, paddingHorizontal: space[3], borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.link : c.cardLine, backgroundColor: on ? c.pill : "transparent" }}
             >
               <T v="small" style={{ color: on ? c.link : c.ink }}>
                 {o.name}

@@ -83,7 +83,7 @@ export function Meter({ pct, label, tone = "info" }: { pct: number; label?: stri
         </T>
       ) : null}
       <View style={{ height: 4, flex: 1, minWidth: 32, borderRadius: 2, overflow: "hidden", backgroundColor: c.hairline }}>
-        <View style={{ height: "100%", width: `${p}%`, borderRadius: 2, backgroundColor: tone === "warn" ? toneColor(c, "warn") : c.dark ? c.primary : c.brand }} />
+        <View style={{ height: "100%", width: `${p}%`, borderRadius: 2, backgroundColor: tone === "warn" ? toneColor(c, "warn") : c.accent }} />
       </View>
     </View>
   );
@@ -403,7 +403,7 @@ export function DayBars({ days }: { days: { day: string; min: number }[] }) {
     <View style={{ gap: space[2] }}>
       <View accessible accessibilityRole="image" accessibilityLabel={`Minutes per day for the last 30 days. Most in one day: ${peak} minutes.`} style={{ height: 96, flexDirection: "row", alignItems: "flex-end", gap: 3, borderBottomWidth: 1, borderColor: c.hairline }}>
         {days.map((d) => (
-          <View key={d.day} style={{ flex: 1, height: `${Math.max(d.min ? 5 : 1, (d.min / max) * 100)}%`, borderTopLeftRadius: 2, borderTopRightRadius: 2, backgroundColor: d.min ? (c.dark ? c.primary : c.brand) : c.hairline }} />
+          <View key={d.day} style={{ flex: 1, height: `${Math.max(d.min ? 5 : 1, (d.min / max) * 100)}%`, borderTopLeftRadius: 2, borderTopRightRadius: 2, backgroundColor: d.min ? c.accent : c.hairline }} />
         ))}
       </View>
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -530,7 +530,7 @@ function Chip({ on, name, count, onPress, testID }: { on: boolean; name: string;
       }}
       style={{ minHeight: layout.target, justifyContent: "center" }}
     >
-      <Reanimated.View style={[{ minHeight: 36, paddingHorizontal: space[3], flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 18, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }, pressed]}>
+      <Reanimated.View style={[{ minHeight: 36, paddingHorizontal: space[3], flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 999, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }, pressed]}>
         {on ? (
           <Reanimated.View entering={reduce ? undefined : presets.fadeState()}>
             <CheckIcon size={14} color={c.bg} strokeWidth={3} />

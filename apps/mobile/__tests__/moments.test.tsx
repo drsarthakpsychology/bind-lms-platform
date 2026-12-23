@@ -17,12 +17,11 @@ import { render } from "./utils";
 
 const note = Haptics.notificationAsync as jest.Mock;
 
-// Medium: success and warning are full notification haptics (Light makes them gentle bumps).
 beforeEach(() => {
   note.mockClear();
-  settingsStore.set({ haptics: "medium" });
+  settingsStore.set({ haptics: true });
 });
-afterAll(() => settingsStore.set({ haptics: "light" }));
+afterAll(() => settingsStore.set({ haptics: true }));
 
 describe("end of a round (storyboard 2)", () => {
   it("a lost round gets a warning haptic, never a success one", async () => {

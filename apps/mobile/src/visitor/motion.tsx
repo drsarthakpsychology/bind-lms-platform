@@ -28,7 +28,7 @@ import { fixedSize } from "@/ds/text";
 import { curves, springs } from "@/motion";
 
 /** The brand's two colours, fixed in both themes (the website's blue and lime panels). */
-export const BLUE = "#1d44d8";
+export const BLUE = "#2a37e8";
 export const LIME = "#cdf24b";
 export const INK = "#111111";
 

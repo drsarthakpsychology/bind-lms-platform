@@ -34,13 +34,13 @@ function Count({ value, label, testID, big }: { value: number; label: string; te
 function AttendanceSkeleton() {
   return (
     <View style={{ gap: space[4] }}>
-      <Skeleton h={128} r={26} />
+      <Skeleton h={128} r={12} />
       <View style={{ flexDirection: "row", gap: space[3] }}>
         {[0, 1, 2, 3].map((i) => (
-          <Skeleton key={i} h={68} r={26} style={{ flex: 1 }} />
+          <Skeleton key={i} h={68} r={12} style={{ flex: 1 }} />
         ))}
       </View>
-      <Skeleton h={220} r={26} />
+      <Skeleton h={220} r={12} />
     </View>
   );
 }
@@ -55,7 +55,7 @@ function Body({ d }: { d: MyAttendance }) {
       <Stone pad={space[5]}>
         {/* Large text: the ring sits over the words, so they keep the stone's width. */}
         <View style={{ flexDirection: big ? "column" : "row", alignItems: big ? "flex-start" : "center", gap: space[5] }}>
-          <ProgressRing pct={pct} size={104} stroke={9} color={c.dark ? c.lime : c.brand} track={c.dark ? c.fieldTint : c.hairline} label={d.pct === null ? "No sessions yet" : `${d.pct} percent present`}>
+          <ProgressRing pct={pct} size={104} stroke={9} color={c.accent} track={c.dark ? c.fieldTint : c.hairline} label={d.pct === null ? "No sessions yet" : `${d.pct} percent present`}>
             <RollingNumber v="h2" value={pct} suffix="%" testID="att-pct" />
           </ProgressRing>
           <View style={big ? { alignSelf: "stretch", gap: space[1] } : { flex: 1, minWidth: 0, gap: space[1] }}>

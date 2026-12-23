@@ -1,5 +1,5 @@
 
-import { ArrowRight, Award, Bell, CalendarCheck, CalendarDays, CalendarOff, CircleHelp, ClipboardList, MessageCircleQuestionMark, MessagesSquare, QrCode, Settings, ShoppingBag, Trophy } from "lucide-react-native";
+import { ArrowRight, Award, Bell, CircleHelp, MessageCircleQuestionMark, MessagesSquare, Settings, ShoppingBag, Trophy } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -7,25 +7,21 @@ import type { Journey, Progress } from "@/api/contract";
 import { useJourney } from "@/api/learn";
 import { go, pushOnce } from "@/api/prefetch";
 import { useAchievements, useMe, useProgress } from "@/api/queries";
-import { FieldCard, Label, pebbleShape, ProgressLine, Row, Screen, Skeleton, Stone, T, useBigText } from "@/ds";
-import { Enter, Press, ProgressRing, RollingNumber } from "@/motion";
+import { FieldCard, Label, ProgressLine, Row, Screen, Skeleton, Stone, T, useBigText } from "@/ds";
+import { Enter, ProgressRing, RollingNumber } from "@/motion";
 import { TabTop } from "@/nav/top";
 import { space, useTheme } from "@/theme";
-import { useClinicToday } from "@/clinic/api";
-import { offerScan } from "@/clinic/logic";
-import { MyOpdTeamRow } from "@/clinic/screens/schedule-part";
 import { Avatar, Group, Tile } from "./parts";
 
 /**
- * Me, in the Layers look (docs/DESIGN.md, "Hub or dashboard with numbers").
- * On the field: who you are, and your level as the one pill.
- * On the layer, top to bottom:
+ * Me.
+ * Who you are, and your level as the one blue tile. Then, top to bottom:
  *   1. How you are doing: one stone with a ring that draws in and three rolling
  *      numbers. It grows into Progress.
  *   2. The next certificate to earn.
- *   3. Clinic: five pebbles (the clinic screens belong to the clinic builder).
- *   4. Yours: a shelf of tiles (certificates, leaderboard, shop, wall, doubts, notifications).
- *   5. Account: settings and help.
+ *   3. Yours: a shelf of tiles (certificates, leaderboard, shop, wall, doubts, notifications).
+ *   4. Account: settings and help.
+ * The clinic has its own tab.
  */
 
 /** Lectures and sections done, as one share of everything there is. */
@@ -117,35 +113,6 @@ function NextCertificate() {
   );
 }
 
-const CLINIC = [
-  { id: "me-scan", label: "Scan", say: "Scan attendance", icon: QrCode, href: "/clinic/scan" },
-  { id: "me-schedule", label: "Schedule", say: "Schedule", icon: CalendarDays, href: "/clinic/schedule" },
-  { id: "me-leave", label: "Leave", say: "Leave", icon: CalendarOff, href: "/clinic/leave" },
-  { id: "me-opd", label: "OPD", say: "OPD cases", icon: ClipboardList, href: "/clinic/opd" },
-  { id: "me-attendance", label: "Attendance", say: "My attendance", icon: CalendarCheck, href: "/clinic/attendance" },
-] as const;
-
-/** Pebbles in one row: the clinic, one tap away. Scan only on a day with a class to scan (OPD is marked by the admin). */
-function ClinicPebbles() {
-  const c = useTheme();
-  const scan = offerScan(useClinicToday().data?.sessions);
-  const items = CLINIC.filter((it) => it.id !== "me-scan" || scan);
-  return (
-    <View style={{ flexDirection: "row" }}>
-      {items.map((it, i) => (
-        <Press key={it.id} testID={it.id} accessibilityRole="button" accessibilityLabel={it.say} onPress={() => go(it.href)} scale={0.9} squish style={{ flex: 1 }} innerStyle={{ alignItems: "center", gap: 6, paddingVertical: 2 }}>
-          <View style={[{ width: 54, height: 54, alignItems: "center", justifyContent: "center", backgroundColor: c.card }, pebbleShape(i)]}>
-            <it.icon size={21} color={c.ink} strokeWidth={1.9} />
-          </View>
-          <T v="caption" numberOfLines={1} maxFontSizeMultiplier={1.15}>
-            {it.label}
-          </T>
-        </Press>
-      ))}
-    </View>
-  );
-}
-
 /** "Level 4 · Keen Observer", with how far to the next one. */
 function levelCard(j: Journey | undefined): { title: string; meta: string } | null {
   if (!j) return null;
@@ -201,16 +168,9 @@ export function MeScreen() {
           <Doing p={p.data} lecturesOnly={lecturesOnly} />
         </Enter>
       ) : p.isError ? null : (
-        <Skeleton h={168} r={26} />
+        <Skeleton h={168} r={12} />
       )}
       {me && can?.achievements !== false ? <NextCertificate /> : null}
-      {!lecturesOnly ? (
-        <Enter i={1} style={{ gap: space[3] }}>
-          <Label>Clinic</Label>
-          <ClinicPebbles />
-          <MyOpdTeamRow />
-        </Enter>
-      ) : null}
       <Enter i={2} style={{ gap: space[3] }}>
         <Label>Yours</Label>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[3] }}>

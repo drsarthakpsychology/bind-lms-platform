@@ -91,7 +91,7 @@ export function DateSheet({ open, title, value, min, optional, dots, onClose, on
     });
   };
   const cells = monthGrid(ym.y, ym.m);
-  const nav = { width: layout.target, height: layout.target, alignItems: "center" as const, justifyContent: "center" as const, borderRadius: 22 };
+  const nav = { width: layout.target, height: layout.target, alignItems: "center" as const, justifyContent: "center" as const, borderRadius: 10 };
   return (
     <Sheet open={open} onClose={onClose} title={title} testID={testID}>
       <View style={{ gap: space[3] }}>
@@ -133,7 +133,7 @@ export function DateSheet({ open, title, value, min, optional, dots, onClose, on
                     haptic.select();
                     onPick(iso);
                   }}
-                  style={({ pressed }) => ({ width: layout.target, height: layout.target, borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: isToday && !on ? 1.5 : 0, borderColor: c.cardLine, backgroundColor: on ? c.ink : pressed ? c.tint : "transparent", opacity: off ? 0.35 : 1 })}
+                  style={({ pressed }) => ({ width: layout.target, height: layout.target, borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: isToday && !on ? 1.5 : 0, borderColor: c.cardLine, backgroundColor: on ? c.ink : pressed ? c.tint : "transparent", opacity: off ? 0.35 : 1 })}
                 >
                   <T num style={{ color: on ? c.bg : c.ink, fontFamily: on || isToday ? scale.bodyStrong.fontFamily : scale.body.fontFamily }}>
                     {String(d)}

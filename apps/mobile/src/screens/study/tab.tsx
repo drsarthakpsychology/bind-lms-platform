@@ -6,14 +6,13 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 
 import { go, pushOnce } from "@/api/prefetch";
 import { useMe, useStudyHome } from "@/api/queries";
-import { IconDot, Jyo, QuietEmpty, Screen, Stone, T } from "@/ds";
+import { BackBar, IconDot, Jyo, OwnHeader, QuietEmpty, Screen, Stone, T } from "@/ds";
 import { springs, Swap, useMotionTier } from "@/motion";
 import { hasStudy, isSide, loadStudySide, saveStudySide, studySideNow, type StudySide } from "@/nav/study";
-import { TabTop } from "@/nav/top";
 import { QuickBrowse } from "@/library/quick-browse";
 import { useQuickLibrary } from "@/library/quick-notes";
 import { Fetched, TilesSkeleton } from "@/screens/learn/parts";
-import { fonts, space, useTheme } from "@/theme";
+import { fonts, layout, space, useTheme } from "@/theme";
 import { StudyHomeBody } from "./home";
 
 type IconType = React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
@@ -22,7 +21,7 @@ const H = 64;
 const INSET = 4;
 
 /**
- * The two big switches on the field: Modules | Notes. One lime pill slides
+ * The two big switches: Modules | Notes. One blue block slides
  * under the side you are on (transform and width, UI thread, snappy spring);
  * Reduce Motion and low-end Android: it jumps. Each half is a 64px target with
  * its name and a short count.
@@ -56,13 +55,13 @@ export function SideSwitch({ side, onChange, modulesMeta, notesMeta }: { side: S
         onPress={() => onChange(id)}
         style={{ flex: 1, height: H - INSET * 2, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[2], paddingHorizontal: space[2] }}
       >
-        <Icon size={20} color={on ? c.onLime : c.onField} strokeWidth={on ? 2.3 : 2} />
+        <Icon size={20} color={on ? c.onBrand : c.onField} strokeWidth={on ? 2.3 : 2} />
         <View style={{ minWidth: 0, flexShrink: 1 }}>
-          <T numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.bold, fontSize: 16, lineHeight: 20, color: on ? c.onLime : c.onField }}>
+          <T numberOfLines={1} maxFontSizeMultiplier={1.3} style={{ fontFamily: fonts.bold, fontSize: 16, lineHeight: 20, color: on ? c.onBrand : c.onField }}>
             {name}
           </T>
           {meta ? (
-            <T numberOfLines={1} num maxFontSizeMultiplier={1.2} style={{ fontSize: 12, lineHeight: 15, color: on ? c.onLime : c.onFieldMuted, opacity: on ? 0.78 : 1 }}>
+            <T numberOfLines={1} num maxFontSizeMultiplier={1.2} style={{ fontSize: 12, lineHeight: 15, color: on ? c.onBrand : c.onFieldMuted }}>
               {meta}
             </T>
           ) : null}
@@ -75,9 +74,9 @@ export function SideSwitch({ side, onChange, modulesMeta, notesMeta }: { side: S
       testID="study-switch"
       accessibilityRole="tablist"
       onLayout={(e: LayoutChangeEvent) => setW(Math.round(e.nativeEvent.layout.width))}
-      style={{ height: H, borderRadius: H / 2, backgroundColor: c.fieldTint, flexDirection: "row", alignItems: "center", padding: INSET }}
+      style={{ height: H, borderRadius: layout.radiusLg, backgroundColor: c.fieldTint, flexDirection: "row", alignItems: "center", padding: INSET }}
     >
-      {half ? <Animated.View pointerEvents="none" testID="study-switch-pill" style={[{ position: "absolute", left: INSET, top: INSET, width: half, height: H - INSET * 2, borderRadius: (H - INSET * 2) / 2, backgroundColor: c.lime }, pill]} /> : null}
+      {half ? <Animated.View pointerEvents="none" testID="study-switch-pill" style={[{ position: "absolute", left: INSET, top: INSET, width: half, height: H - INSET * 2, borderRadius: layout.radius, backgroundColor: c.brand }, pill]} /> : null}
       {item("modules", "Modules", modulesMeta, BookOpen)}
       {item("notes", "Notes", notesMeta, NotebookText)}
     </View>
@@ -125,7 +124,7 @@ function useSide(): [StudySide, (s: StudySide) => void] {
 }
 
 /**
- * Study, the tab: Modules and Notes side by side, one big switch on the field.
+ * Modules and notes, opened from Learn: side by side, one big switch.
  * Modules: carry on reading, Your map, every module on three shelves.
  * Notes: Quick Notes, the one look-up library (criteria, comparisons,
  * medicines, therapies, summaries and words). The side you used
@@ -145,17 +144,20 @@ export function StudyTab() {
 
   if (!on) {
     return (
-      <Screen tab area="library" top={<TabTop />} title="Study" testID="study-tab">
+      <Screen safeTop area="library" top={<BackBar home="/learn" />} title="Modules and notes" testID="study-tab">
+        <OwnHeader />
         <QuietEmpty testID="study-off" art={<Jyo pose="resting" size={64} />} title="Modules are not open for you" body="Your lectures are in Learn." action={{ label: "Open Learn", onPress: () => pushOnce("/learn") }} />
       </Screen>
     );
   }
   return (
+    <>
+    <OwnHeader />
     <Screen
-      tab
+      safeTop
       area="library"
-      top={<TabTop />}
-      title="Study"
+      top={<BackBar home="/learn" />}
+      title="Modules and notes"
       testID="study-tab"
       gap={space[5]}
       onRefresh={refresh}
@@ -195,5 +197,6 @@ export function StudyTab() {
         )}
       </Swap>
     </Screen>
+    </>
   );
 }

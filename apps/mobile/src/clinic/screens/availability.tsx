@@ -65,10 +65,10 @@ export function AvailabilityScreen() {
     <AreaProvider area="home">
       <OwnHeader />
       <Screen area="home" safeTop plain top={<BackBar home="/clinic/opd" />} title={AVAIL_WORDS.title} testID="clinic-availability" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching} footer={bar ? <StepFooter bar={bar} /> : undefined}>
-        <ClinicLoaded q={q} what="your OPD form" skeleton={<Skeleton h={320} r={26} />}>
+        <ClinicLoaded q={q} what="your OPD form" skeleton={<Skeleton h={320} r={12} />}>
           {(p: OpdPage) =>
             p.plan ? (
-              <LoadSwap ready={!round.isPending && !team.isPending} skeleton={<Skeleton h={320} r={26} />}>
+              <LoadSwap ready={!round.isPending && !team.isPending} skeleton={<Skeleton h={320} r={12} />}>
                 <OpdForm key={p.plan.availability.editableFrom} a={p.plan.availability} round={round.data ?? null} team={team.data?.ready ? team.data : null} pin={setBar} />
               </LoadSwap>
             ) : (

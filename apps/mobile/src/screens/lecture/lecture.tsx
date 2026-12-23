@@ -80,7 +80,7 @@ function MaterialRows({ items, courseId }: { items: Material[]; courseId: string
 function TimeChip({ at, on }: { at: number; on?: boolean }) {
   const c = useTheme();
   return (
-    <View style={{ minWidth: 52, height: 30, borderRadius: 15, paddingHorizontal: space[2], backgroundColor: on ? c.ink : c.bg, alignItems: "center", justifyContent: "center" }}>
+    <View style={{ minWidth: 52, height: 30, borderRadius: 12, paddingHorizontal: space[2], backgroundColor: on ? c.ink : c.bg, alignItems: "center", justifyContent: "center" }}>
       <T v="caption" num maxFontSizeMultiplier={1.2} style={{ color: on ? c.bg : c.ink }}>
         {clock(at)}
       </T>
@@ -161,10 +161,10 @@ function LectureSkeleton({ failed }: { failed: boolean }) {
     <View style={{ padding: layout.gutter, gap: space[3] }}>
       <Skeleton w="90%" h={28} />
       <Skeleton w="50%" h={14} />
-      <Skeleton h={40} r={20} style={{ marginTop: space[3] }} />
+      <Skeleton h={40} r={12} style={{ marginTop: space[3] }} />
       <Skeleton h={16} />
       <Skeleton w="80%" h={16} />
-      <Skeleton h={72} r={22} style={{ marginTop: space[3] }} />
+      <Skeleton h={72} r={12} style={{ marginTop: space[3] }} />
       <StillTrying failed={failed} />
     </View>
   );

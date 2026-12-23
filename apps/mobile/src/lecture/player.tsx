@@ -17,6 +17,7 @@ import { api, session } from "@/auth";
 import { Button, T } from "@/ds";
 import { BRAND } from "@/lib/brand";
 import { openLink } from "@/lib/open";
+import { useVideoCaptureBlock } from "@/lib/screenshots";
 import { Press, Wait, dur, presets, usePressScale } from "@/motion";
 import { ThemeProvider, fixed, fonts, layout, space } from "@/theme";
 import { LectureIntro, type IntroInfo } from "./intro";
@@ -29,8 +30,9 @@ import { Watermark } from "./watermark";
  *    AES-128 stream and quality ladder as the website) and plays it with the
  *    headers the server names on every request.
  *  - Draws the moving watermark (name and roll number) over the picture.
- *  - Android: the whole app has FLAG_SECURE (app/_layout.tsx), so recordings
- *    and screenshots come out black. iPhone: while the screen is recorded or
+ *  - Android: FLAG_SECURE while the player is up, for admins too
+ *    (src/lib/screenshots.ts; students have it in the whole app), so
+ *    recordings and screenshots come out black. iPhone: while the screen is recorded or
  *    mirrored the picture is hidden and the lecture paused.
  *  - Full screen is the app's own, so the watermark and these controls stay on
  *    top: the lecture screen owns it (src/lecture/fullscreen.ts: the side lock,
@@ -503,6 +505,7 @@ export type PlayerControl = { seek: (seconds: number) => void; play: () => void 
 type Phase = { kind: "loading" } | { kind: "ready"; access: StreamAccess } | { kind: "refused"; message: string } | { kind: "error"; message: string };
 
 export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = false, onFull, control }: PlayerProps) {
+  useVideoCaptureBlock();
   // Per lecture: Next and Previous replace the lecture in the same player.
   const [playedFor, setPlayedFor] = React.useState<string | null>(null);
   const played = playedFor === lessonId;

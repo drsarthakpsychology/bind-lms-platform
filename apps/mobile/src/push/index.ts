@@ -114,14 +114,14 @@ async function enablePushInner(): Promise<PushStatus> {
   }
   if (Platform.OS === "android") {
     // eslint-disable-next-line import/namespace -- re-exported with export *
-    await Notifications.setNotificationChannelAsync("default", { name: "Messages and reminders", importance: Notifications.AndroidImportance.DEFAULT, lightColor: "#1d44d8" }).catch(() => undefined);
+    await Notifications.setNotificationChannelAsync("default", { name: "Messages and reminders", importance: Notifications.AndroidImportance.DEFAULT, lightColor: "#2a37e8" }).catch(() => undefined);
     // The server names these channels on each push (src/lib/app-api/push.ts); without them Android files the push under "Other".
     // eslint-disable-next-line import/namespace -- re-exported with export *
-    await Notifications.setNotificationChannelAsync("messages", { name: "Messages from the school", importance: Notifications.AndroidImportance.DEFAULT, lightColor: "#1d44d8" }).catch(() => undefined);
+    await Notifications.setNotificationChannelAsync("messages", { name: "Messages from the school", importance: Notifications.AndroidImportance.DEFAULT, lightColor: "#2a37e8" }).catch(() => undefined);
     // eslint-disable-next-line import/namespace -- re-exported with export *
-    await Notifications.setNotificationChannelAsync("achievements", { name: "Badges and certificates", importance: Notifications.AndroidImportance.DEFAULT, lightColor: "#1d44d8" }).catch(() => undefined);
+    await Notifications.setNotificationChannelAsync("achievements", { name: "Badges and certificates", importance: Notifications.AndroidImportance.DEFAULT, lightColor: "#2a37e8" }).catch(() => undefined);
     // eslint-disable-next-line import/namespace -- re-exported with export *
-    await Notifications.setNotificationChannelAsync("reminders", { name: "Clinic reminders", importance: Notifications.AndroidImportance.HIGH, lightColor: "#1d44d8" }).catch(() => undefined);
+    await Notifications.setNotificationChannelAsync("reminders", { name: "Clinic reminders", importance: Notifications.AndroidImportance.HIGH, lightColor: "#2a37e8" }).catch(() => undefined);
   }
   let p = await Notifications.getPermissionsAsync();
   if (!p.granted && p.canAskAgain) p = await Notifications.requestPermissionsAsync();
@@ -179,7 +179,7 @@ export async function setStudyReminder(on: boolean, time: string): Promise<void>
   const [h = "19", m = "0"] = (time || "19:00").split(":");
   await Promise.resolve()
     .then(() => Notifications.scheduleNotificationAsync({
-    content: { title: "Time to study", body: "Ten minutes today keeps your streak going.", data: { target: { screen: "home", web: "/dashboard" } } },
+    content: { title: "Time to study", body: "Ten minutes is a good start.", data: { target: { screen: "home", web: "/dashboard" } } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: Number(h) || 19, minute: Number(m) || 0, channelId: "default" },
   }))
     .catch(() => undefined);

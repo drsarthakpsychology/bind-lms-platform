@@ -167,7 +167,7 @@ describe("as the Super Admin", () => {
 
   it("More offers the new screens and the people tools", async () => {
     await render(<AdminMoreScreen />);
-    for (const id of ["more-lessons", "more-devices", "more-add-students", "more-remove", "more-admins"]) expect(await screen.findByTestId(id)).toBeTruthy();
+    for (const id of ["more-devices", "more-cohorts", "more-remove", "more-admins"]) expect(await screen.findByTestId(id)).toBeTruthy();
   });
 });
 
@@ -177,10 +177,10 @@ describe("as a view-only admin", () => {
   });
   beforeEach(() => opsMock.reset());
 
-  it("More hides Add students, Remove people and Admins, and keeps Devices", async () => {
+  it("More hides Remove people and Admins, and keeps Devices", async () => {
     await render(<AdminMoreScreen />);
     expect(await screen.findByTestId("more-devices")).toBeTruthy();
-    for (const id of ["more-add-students", "more-remove", "more-admins", "more-people-tools"]) expect(screen.queryByTestId(id)).toBeNull();
+    for (const id of ["more-remove", "more-admins"]) expect(screen.queryByTestId(id)).toBeNull();
   });
 
   it("cannot make or change a cohort, or change a lesson", async () => {

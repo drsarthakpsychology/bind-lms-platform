@@ -1,11 +1,10 @@
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { useFonts } from "expo-font";
 import { Stack, router, useGlobalSearchParams, usePathname, useSegments, type ErrorBoundaryProps } from "expo-router";
-import * as ScreenCapture from "expo-screen-capture";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as React from "react";
-import { AppState, Platform, View } from "react-native";
+import { AppState, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -22,6 +21,7 @@ import { CrashBoundary, CrashScreen, describe, installCrashHandlers } from "@/li
 import { applyDevSession, applyMockFromUrl } from "@/lib/dev";
 import { holdPortrait } from "@/lib/orientation";
 import "@/lib/sign-out-clean";
+import { setCaptureBlock, useScreenshotRule } from "@/lib/screenshots";
 import { loadSettings, settingsStore } from "@/lib/settings";
 import { useReducedMotion } from "react-native-reanimated";
 
@@ -34,6 +34,8 @@ import { FirstRunPermissions } from "@/screens/auth/permissions";
 import { ThemeProvider, fixed, fonts, useTheme } from "@/theme";
 
 installCrashHandlers();
+// Blocked before anything is drawn; a full admin is let through once the account is known (src/lib/screenshots.ts).
+setCaptureBlock("app", true);
 // Read last run's breadcrumb before this run writes its own.
 const lastRun = crumb.load();
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
@@ -54,12 +56,6 @@ function useBoot(): boolean {
     PixDigits: require("../assets/fonts/PixDigits.ttf"),
     "Kalam-Regular": require("../assets/fonts/Kalam-Regular.ttf"),
     "Kalam-Bold": require("../assets/fonts/Kalam-Bold.ttf"),
-    "Bricolage-600": require("../assets/fonts/Bricolage-600.ttf"),
-    "Bricolage-700": require("../assets/fonts/Bricolage-700.ttf"),
-    "Figtree-400": require("../assets/fonts/Figtree-400.ttf"),
-    "Figtree-500": require("../assets/fonts/Figtree-500.ttf"),
-    "Figtree-600": require("../assets/fonts/Figtree-600.ttf"),
-    "Figtree-700": require("../assets/fonts/Figtree-700.ttf"),
   });
   const phase = useSession((s) => s.phase);
   const settingsReady = settingsStore.use((s) => s.loaded);
@@ -73,15 +69,6 @@ function useBoot(): boolean {
       .then(() => applyDevSession(session))
       .catch(() => undefined);
     void holdPortrait();
-    // Android: FLAG_SECURE on the whole app (no screenshots, no screen recording,
-    // blank in the recent-apps list). iOS: recordings come out blank.
-    if (Platform.OS !== "web") {
-      try {
-        void ScreenCapture.preventScreenCaptureAsync("app").catch(() => undefined);
-      } catch {
-        /* Screen-capture blocking is optional: a failure only turns it off. */
-      }
-    }
   }, []);
 
   // Lock after five minutes in the background.
@@ -219,10 +206,10 @@ const Navigator = React.memo(function Navigator() {
   const m = useStackMotion();
   const reduce = !!useReducedMotion();
   const header = {
-    // The header is part of the blue field; the layer rises under it.
-    headerStyle: { backgroundColor: c.field },
-    headerTintColor: c.onField,
-    headerTitleStyle: { fontFamily: fonts.h3, fontSize: 18, color: c.onField },
+    // The header is part of the page.
+    headerStyle: { backgroundColor: c.bg },
+    headerTintColor: c.ink,
+    headerTitleStyle: { fontFamily: fonts.h3, fontSize: 18, color: c.ink },
     headerShadowVisible: false,
     headerBackButtonDisplayMode: "minimal" as const,
     headerTitleAlign: "left" as const,
@@ -251,7 +238,8 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="doubts/index" options={{ title: "Doubts" }} />
       <Stack.Screen name="doubts/ask" options={{ title: "Ask a doubt", ...m.sheet }} />
       <Stack.Screen name="doubt/[id]" options={{ title: "" }} />
-      <Stack.Screen name="study/index" options={{ title: "Study" }} />
+      <Stack.Screen name="library" options={{ headerShown: false }} />
+      <Stack.Screen name="study/index" options={{ title: "Modules" }} />
       <Stack.Screen name="study/[moduleId]/index" options={{ title: "" }} />
       <Stack.Screen name="study/[moduleId]/[sectionId]" options={{ headerShown: false }} />
       <Stack.Screen name="study/[moduleId]/checkpoint/[n]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
@@ -334,11 +322,13 @@ function Shell() {
   const cfg = useConfig();
   // The top route group, kept here only when it changes: a push inside a group does not re-render the shell.
   const [top, setTop] = React.useState<string | undefined>(undefined);
-  const viewing = useViewingAsStudent() && top === "(student)";
+  const viewAs = useViewingAsStudent();
+  const viewing = viewAs && top === "(student)";
   const testSide = useTestMode();
   const opening = useOpening(phase, top);
   const holdPin = handoff.use((s) => s.holdPin);
   const me = useSession((s) => s.me);
+  useScreenshotRule({ phase, me, viewingAsStudent: viewAs, testStudent: testSide === "student" });
 
   // Last run closed itself (a native crash the error page could not catch): say where, once.
   const [closedOn, setClosedOn] = React.useState("");

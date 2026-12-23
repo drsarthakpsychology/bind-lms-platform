@@ -329,7 +329,7 @@ function PrepBlock({ home, row }: { home: PrepHome | undefined; row: PractiseRow
         }}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
-          <ProgressRing pct={pct} size={52} stroke={6} color={c.dark ? c.lime : c.brand} track={c.hairline} label={`${pct} percent of the question bank answered`}>
+          <ProgressRing pct={pct} size={52} stroke={6} color={c.accent} track={c.hairline} label={`${pct} percent of the question bank answered`}>
             <ListChecks size={18} color={c.ink} />
           </ProgressRing>
           <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -357,12 +357,12 @@ function PrepBlock({ home, row }: { home: PrepHome | undefined; row: PractiseRow
 function HubSkeleton({ failed }: { failed: boolean }) {
   return (
     <View style={{ gap: space[5] }} testID="practise-loading" accessibilityRole="progressbar" accessibilityLabel="Loading Practise">
-      <Skeleton h={76} r={26} />
+      <Skeleton h={76} r={12} />
       <Skeleton w="40%" h={24} />
       {[0, 1].map((k) => (
         <View key={k} style={{ flexDirection: "row", gap: space[3] }}>
-          <Skeleton h={164} r={26} style={{ flex: 1 }} />
-          <Skeleton h={164} r={26} style={{ flex: 1 }} />
+          <Skeleton h={164} r={12} style={{ flex: 1 }} />
+          <Skeleton h={164} r={12} style={{ flex: 1 }} />
         </View>
       ))}
       <StillTrying failed={failed} />

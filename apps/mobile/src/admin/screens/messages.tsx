@@ -137,7 +137,7 @@ export function AdminMessagesScreen() {
   const unread = inbox.data?.unread ?? 0;
   const waiting = useWaitingEmails().data?.waiting ?? 0;
   return (
-    <Screen title="Announcements" testID="admin-messages" gap={space[5]} onRefresh={refresh} refreshing={refreshing} footer={<Locked><Button label="New message" icon={<PenLine size={20} color={c.onPrimary} />} onPress={() => openCompose()} testID="messages-new" /></Locked>}>
+    <Screen title="Messages" testID="admin-messages" gap={space[5]} onRefresh={refresh} refreshing={refreshing} footer={<Locked><Button label="New message" icon={<PenLine size={20} color={c.onPrimary} />} onPress={() => openCompose()} testID="messages-new" /></Locked>}>
       <ScrollTabs
         tabs={[
           { id: "inbox" as const, name: unread ? `Inbox ${unread}` : "Inbox" },

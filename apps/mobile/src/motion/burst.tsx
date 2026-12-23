@@ -83,7 +83,7 @@ export function Burst({ fire, count = 10, reach = 34, size = 5 }: { fire: number
             height: reach * 1.6,
             borderRadius: reach,
             borderWidth: 2,
-            borderColor: c.dark ? c.primary : c.brand,
+            borderColor: c.accent,
           },
           ringStyle,
         ]}

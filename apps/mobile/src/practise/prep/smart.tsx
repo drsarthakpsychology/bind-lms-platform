@@ -10,7 +10,6 @@ import { go } from "@/api/prefetch";
 import { Button, Chips, Field, Label, ProgressLine, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Stone, T } from "@/ds";
 import { Loaded, openWebsite } from "@/ds/query";
 import { toast } from "@/ds/toast";
-import { haptic } from "@/lib/haptics";
 import { Enter, Swap } from "@/motion";
 import { Rich } from "@/study/rich";
 import { space, useTheme } from "@/theme";
@@ -61,7 +60,7 @@ function PayoutPanel({ p, title, right, total, lesson, children }: { p: SmartPay
       scoreOf={lesson ? "of 3 stars" : `of ${total}`}
       right={right}
       total={total}
-      line={p.goalHit ? "Daily goal done. Come back tomorrow to keep your streak." : undefined}
+      line={p.goalHit ? "Daily goal done. Well done." : undefined}
       stats={[
         { label: "XP", value: `+${p.xp}` },
         { label: "Streak", value: `${p.streak.count} ${p.streak.count === 1 ? "day" : "days"}` },
@@ -171,8 +170,6 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
     if (!r) return;
     receipts.current.push(r.receipt);
     react.answer(r.correct);
-    if (r.correct) haptic.success();
-    else haptic.warn();
     setCombo((c) => (r.correct ? c + 1 : 0));
     if (!isRetry) setMarks((m) => [...m, r.correct ? "ok" : "miss"]);
     if (!r.correct && !isRetry) {
@@ -469,8 +466,6 @@ function CoachRun({ domain, run, again }: { domain: string; run: number; again: 
     if (!r) return;
     receipts.current.push(r.receipt);
     react.answer(r.correct);
-    if (r.correct) haptic.success();
-    else haptic.warn();
     // The first answer to each term counts for the score; a second chance only teaches.
     if (!step.reason.startsWith("Second chance")) {
       setFirsts((n) => n + 1);

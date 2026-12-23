@@ -191,7 +191,7 @@ export function ChoicePair({ value, onChange, options, locked, height = 200 }: {
                 scale={0.95}
                 squish
                 style={{ flex: 1 }}
-                innerStyle={[{ flex: 1, height, justifyContent: "flex-end", padding: space[4], overflow: "hidden", backgroundColor: k.bg }, i === 0 ? { borderTopLeftRadius: 44, borderTopRightRadius: 36, borderBottomRightRadius: 40, borderBottomLeftRadius: 32 } : { borderTopLeftRadius: 36, borderTopRightRadius: 44, borderBottomRightRadius: 32, borderBottomLeftRadius: 40 }]}
+                innerStyle={[{ flex: 1, height, justifyContent: "flex-end", padding: space[4], overflow: "hidden", backgroundColor: k.bg }, i === 0 ? { borderTopLeftRadius: 12, borderTopRightRadius: 12, borderBottomRightRadius: 12, borderBottomLeftRadius: 12 } : { borderTopLeftRadius: 12, borderTopRightRadius: 12, borderBottomRightRadius: 12, borderBottomLeftRadius: 12 }]}
               >
                 <T maxFontSizeMultiplier={1.15} numberOfLines={1} style={{ fontFamily: fonts.big, fontSize: off || !o.allowed ? 30 : 46, lineHeight: off || !o.allowed ? 32 : 46, letterSpacing: -1.2, color: k.fg }}>
                   {WORD[d]}
@@ -321,7 +321,7 @@ export function HoldToMark({ dir, onConfirm, disabled, busy, testID = "scan-conf
         onPress={tap ? fire : undefined}
         // A long hold must not turn into a system long-press action.
         delayLongPress={HOLD_MS * 4}
-        style={{ minHeight: 64, borderRadius: 32, backgroundColor: full ? k.bg : c.card, overflow: "hidden", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: space[2], opacity: off ? 0.6 : 1 }}
+        style={{ minHeight: 64, borderRadius: 10, backgroundColor: full ? k.bg : c.card, overflow: "hidden", alignItems: "center", justifyContent: "center", flexDirection: "row", gap: space[2], opacity: off ? 0.6 : 1 }}
       >
         {full ? null : <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: 32 - r, width: r * 2, height: r * 2, borderRadius: r, backgroundColor: k.bg }, circle]} />}
         <T v="button" center style={{ color: off ? c.muted : full || down ? k.fg : c.ink }}>

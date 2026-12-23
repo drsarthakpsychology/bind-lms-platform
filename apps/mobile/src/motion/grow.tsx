@@ -114,7 +114,7 @@ export function useGrowIn(): StyleProp<ViewStyle> | null {
     const k = 1 - p.value;
     return {
       opacity: interpolate(p.value, [0, 0.25], [0, 1], "clamp"),
-      borderRadius: 26 * k,
+      borderRadius: 12 * k,
       overflow: p.value < 1 ? ("hidden" as const) : ("visible" as const),
       transform: [{ translateX: dx * k }, { translateY: dy * k }, { scale: s + (1 - s) * p.value }],
     };

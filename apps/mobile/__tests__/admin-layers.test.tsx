@@ -43,13 +43,11 @@ describe("as the Super Admin", () => {
     await signInAs("admin@example.com");
   });
 
-  it("Home has no blue field, no Jyo and no sticker, and leads with today's to-do and the numbers", async () => {
+  it("Home has no blue field, no Jyo and no sticker, and leads with what is waiting", async () => {
     await render(<AdminHomeScreen />);
     expect(await screen.findByText("Fix logins")).toBeTruthy();
-    expect(screen.getByText("To do today")).toBeTruthy();
+    expect(screen.getByText("To do")).toBeTruthy();
     expect(await screen.findByTestId("todo-wall")).toBeTruthy();
-    expect(screen.getByTestId("home-students")).toBeTruthy();
-    expect(screen.getByTestId("role-pill")).toBeTruthy();
     expect(screen.queryByTestId("jyo")).toBeNull();
     expect(screen.queryByTestId("meme")).toBeNull();
     expect(screen.queryByTestId("view-only-note")).toBeNull();
@@ -58,9 +56,10 @@ describe("as the Super Admin", () => {
 
   it("More groups every admin place in plain words and opens them", async () => {
     await render(<AdminMoreScreen />);
-    for (const id of ["more-switches", "more-access", "more-test-mode", "more-wall", "more-failed", "more-leaderboards", "more-admins"]) expect(screen.getByTestId(id)).toBeTruthy();
-    expect(screen.queryByTestId("more-insights")).toBeNull();
-    expect(screen.getByText("Features for students")).toBeTruthy();
+    for (const id of ["more-messages", "more-people", "more-forms", "more-switches", "more-test-mode", "more-wall", "more-failed", "more-admins"]) expect(screen.getByTestId(id)).toBeTruthy();
+    // What a tab already holds is not repeated here.
+    for (const id of ["more-access", "more-leaderboards", "more-lab", "more-lessons", "more-review", "more-add-students"]) expect(screen.queryByTestId(id)).toBeNull();
+    expect(screen.getByText("What students can open")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("more-switches"));
     expect(router.push).toHaveBeenCalledWith("/admin/switches");
   });

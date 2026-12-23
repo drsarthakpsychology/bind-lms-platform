@@ -56,7 +56,7 @@ export function Jyo({ pose = "hello", size = 72, still, label, testID = "jyo" }:
   const flame = useAnimatedStyle(() => ({
     transform: [{ rotate: `${f.lean + sway.value * 4}deg` }, { scaleX: f.scale * (1 - Math.abs(sway.value) * 0.04) }, { scaleY: f.scale * (1 + Math.abs(sway.value) * 0.06) }],
   }));
-  const blue = c.dark ? "#6d8aff" : "#1d44d8";
+  const blue = c.dark ? "#6d8aff" : "#2a37e8";
   const limeEdge = c.dark ? "#e6ff8a" : "#8eae14";
   const eyeY = 82;
   const happy = pose === "wellDone";

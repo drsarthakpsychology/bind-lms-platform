@@ -779,7 +779,7 @@ function ObserveLine({ o }: { o: { labels: string[]; observations: number; words
 function DiffWords({ diff }: { diff: { missing: string[]; present: string[] } }) {
   const c = useTheme();
   const chip = (w: string, got: boolean) => (
-    <View key={`${got}-${w}`} style={{ minHeight: 28, paddingHorizontal: space[2], borderRadius: 14, justifyContent: "center", backgroundColor: got ? c.lime : c.card }}>
+    <View key={`${got}-${w}`} style={{ minHeight: 28, paddingHorizontal: space[2], borderRadius: 12, justifyContent: "center", backgroundColor: got ? c.lime : c.card }}>
       <T v="small" style={{ color: got ? c.onLime : c.muted }}>
         {w}
       </T>

@@ -125,9 +125,9 @@ export function CrashScreen({ crash, onRetry }: { crash: Crash; onRetry: () => v
         </Text>
         <Text style={{ fontSize: 14, lineHeight: 20, fontWeight: "500", color: c.onFieldMuted }}>Your work is saved.</Text>
       </View>
-      <View style={{ flex: 1, marginTop: -28, backgroundColor: c.bg, borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 32 }}>
+      <View style={{ flex: 1, marginTop: -28, backgroundColor: c.bg, borderTopLeftRadius: 12, borderTopRightRadius: 12, paddingHorizontal: 20, paddingTop: 24, paddingBottom: 32 }}>
         <View style={{ flex: 1, gap: 12, width: "100%", maxWidth: 420, alignSelf: "center" }}>
-          <Text style={{ fontSize: 17, lineHeight: 28, color: c.ink }}>The app ran into a problem on this screen. Try again, and if it keeps happening, send us a screenshot of this page.</Text>
+          <Text style={{ fontSize: 17, lineHeight: 28, color: c.ink }}>The app ran into a problem on this screen. Try again, and if it keeps happening, tell us the words under Show details.</Text>
           {where ? (
             <Text testID="crash-where" style={{ fontSize: 14, lineHeight: 20, color: c.muted }}>
               {`It happened on: ${where}`}
@@ -137,14 +137,14 @@ export function CrashScreen({ crash, onRetry }: { crash: Crash; onRetry: () => v
             <Text style={{ fontSize: 14, fontWeight: "700", color: c.link }}>{open ? "Hide details" : "Show details"}</Text>
           </Pressable>
           {open ? (
-            <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 220, borderRadius: 18, backgroundColor: c.card }} contentContainerStyle={{ padding: 16 }}>
+            <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 220, borderRadius: 12, backgroundColor: c.card }} contentContainerStyle={{ padding: 16 }}>
               <Text selectable testID="crash-details" style={{ fontFamily: mono, fontSize: 12, lineHeight: 17, color: c.ink }}>
                 {`${crash.message}\n(${crash.where})${where ? `\nScreen: ${where}` : ""}${crash.detail ? `\n\n${crash.detail}` : ""}`}
               </Text>
             </ScrollView>
           ) : null}
         </View>
-        <Pressable accessibilityRole="button" onPress={onRetry} testID="crash-retry" style={({ pressed }) => ({ minHeight: 56, borderRadius: 28, alignItems: "center", justifyContent: "center", backgroundColor: c.lime, opacity: pressed ? 0.85 : 1, width: "100%", maxWidth: 420, alignSelf: "center" })}>
+        <Pressable accessibilityRole="button" onPress={onRetry} testID="crash-retry" style={({ pressed }) => ({ minHeight: 56, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: c.lime, opacity: pressed ? 0.85 : 1, width: "100%", maxWidth: 420, alignSelf: "center" })}>
           <Text style={{ fontSize: 17, fontWeight: "700", color: c.onLime }}>Try again</Text>
         </Pressable>
       </View>

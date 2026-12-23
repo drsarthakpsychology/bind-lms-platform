@@ -299,7 +299,7 @@ function RequestRow({ r, onCancel, today }: { r: LeaveRequest; onCancel: () => v
         </T>
       ) : null}
       {r.adminNote ? (
-        <View style={{ marginTop: space[1], backgroundColor: c.bg, borderRadius: 14, borderTopLeftRadius: 4, paddingVertical: space[2], paddingHorizontal: space[3] }}>
+        <View style={{ marginTop: space[1], backgroundColor: c.bg, borderRadius: 12, borderTopLeftRadius: 4, paddingVertical: space[2], paddingHorizontal: space[3] }}>
           <T v="caption" tone="muted">
             From the admin
           </T>
@@ -355,9 +355,9 @@ function DaysOffRow({ r, editableFrom, busy, onTakeBack }: { r: W.ClinicOpdAwayR
 function LeaveSkeleton() {
   return (
     <View style={{ gap: space[4] }}>
-      <Skeleton h={128} r={26} />
-      <Skeleton h={52} r={26} />
-      <Skeleton h={160} r={26} />
+      <Skeleton h={128} r={12} />
+      <Skeleton h={52} r={12} />
+      <Skeleton h={160} r={12} />
     </View>
   );
 }
@@ -488,7 +488,7 @@ export function LeaveScreen() {
               )}
               <Stone pad={space[5]} testID="leave-left-ring">
                 <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
-                  <ProgressRing pct={p.allowance ? Math.max(0, Math.min(100, Math.round((p.left / p.allowance) * 100))) : 0} size={96} stroke={9} color={p.left > 0 ? (c.dark ? c.lime : c.brand) : c.danger} track={c.dark ? c.fieldTint : c.hairline} label={`${p.left} of ${p.allowance} leaves left`}>
+                  <ProgressRing pct={p.allowance ? Math.max(0, Math.min(100, Math.round((p.left / p.allowance) * 100))) : 0} size={96} stroke={9} color={p.left > 0 ? c.accent : c.danger} track={c.dark ? c.fieldTint : c.hairline} label={`${p.left} of ${p.allowance} leaves left`}>
                     <RollingNumber v="h1" value={Math.max(0, p.left)} />
                   </ProgressRing>
                   <View style={{ flex: 1, minWidth: 0, gap: space[1] }}>

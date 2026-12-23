@@ -101,7 +101,7 @@ export function useReactions() {
       /** `feel: false` where the screen already buzzes for the answer (VerdictBand does). */
       answer(right: boolean, ctx: AnswerCtx = {}, feel = true) {
         if (feel && right) haptic.success();
-        else if (feel) haptic.warn();
+        else if (feel) haptic.wrong();
         const d = decide(run.current, right, ctx, { now: Date.now(), lastShownAt: lastAt, rand: Math.random, enabled: on() });
         run.current = d.run;
         if (d.mood) show(d.mood);

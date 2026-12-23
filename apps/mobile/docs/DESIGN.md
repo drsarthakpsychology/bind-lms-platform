@@ -1,92 +1,57 @@
-# VIBHA phone app: the "Layers" look
+# VIBHA phone app: the "Blocks" look
 
-This is the spec every builder follows. Read it once, then copy from the
-recipes. The kit lives in `src/ds` (parts) and `src/motion` (movement). The
-tokens live in `src/theme/tokens.ts`. See every part in its real states at the
-route `/kit` (file `src/screens/kit.tsx`). The finished reference screen is
-Today (`src/screens/home/home.tsx`). Motion numbers are in `docs/MOTION.md`.
+This is the spec every builder follows (owner, 23 Dec 2026). Tokens live in
+`src/theme/tokens.ts`, parts in `src/ds`, movement in `src/motion`
+(`docs/MOTION.md`). Every part in its real states: the route `/kit`. The
+reference screens are Today (`src/screens/home/home.tsx`) and admin Today
+(`src/admin/screens/home.tsx`). The same colours, font and corners are used on
+the website.
 
-**Who owns what.** The kit (`src/ds`), the theme (`src/theme`), the motion
-kit (`src/motion`), the tab bar and `app/_layout.tsx` have one owner (the
-foundation builder). Area builders do not edit them: if a part is missing or
-wrong, write it up as a "Kit wish" in your report. Kit names and props only
-grow; nothing is renamed or removed.
+**Who owns what.** The kit, the theme, the motion kit, the tab bar and
+`app/_layout.tsx` have one owner. If a part is missing, write it up as a "Kit
+wish" in your report. Kit names and props only grow.
 
-**Scope.** Build only features that are live on the website. Uploading
-courses and lectures is not built in the app (the upload recipe is for
-student hand-ins and photos only).
-
-This phase is design only. Do not change the API client, server routes, the
-website or the database. Where a screen needs data the app does not have yet,
-see "Mock data" and "To connect" at the end.
+Anything below that speaks of a "field" is about a screen that fills itself
+with blue (a game, a quiz, signing in). On ordinary pages the same names give
+the page's own colours (`PageField`), so parts read right on both.
 
 ## 1. The idea in five lines
 
-1. A deep blue **field** is the place you are in. It is always behind.
-2. A soft white **layer** rises over the field. It holds what you do now.
-3. **Stone** surfaces rest on the layer. They hold things: a card, a row group.
-4. **Lime** is the one live thing on a screen: go, now, done. One, not three.
-5. **Ink** is your current choice: the picked answer, the button on a result.
+1. A plain page. No blue header, no layer, no shadow.
+2. **Tiles** (`Block`, `BlockGrid`) say the few things that matter, read at a glance.
+3. One **blue** tile a screen: the thing that matters most.
+4. One **lime** thing a screen: the main action. Never lime for decoration.
+5. Everything else is ink, white and greys, in rows.
 
-Depth comes from real overlap and one soft shadow. No glass, no blur, no
-outlines around cards, no gradients.
+A tile says what it is, one number or a few words, and one quiet line. If it
+has no number and no action, it is a row, not a tile. Six tiles at most.
 
 ## 2. Colour roles (`useTheme()`)
 
-| Role | Token | Light | Dark | Use |
-|---|---|---|---|---|
-| Field | `c.field` | `#1d44d8` | `#17257a` | The background of every student screen's top zone |
-| Text on field | `c.onField`, `c.onFieldMuted` | white, 90% white | white, 78% white | Greeting, title, lead line |
-| Patch on field | `c.fieldTint` | 14% white | 12% white | The "now" pill, round buttons, a progress track |
-| Layer | `c.layer` (same as `c.bg`) | `#fbfaf6` | `#13151d` | The sheet that rises over the field |
-| Stone | `c.stone` (same as `c.card`) | `#efede6` | `#21242f` | Cards, options, pebbles, quiet buttons |
-| Raised | `c.raised` | `#ffffff` | `#2a2e3b` | A thing above stone: a sheet, a menu |
-| Lime | `c.lime` (same as `c.primary`), text `c.onLime` | `#cdf24b` | `#cdf24b` | The one live action, progress, the current tab |
-| Ink | `c.ink`, text on it `tone="onInk"` | `#12131a` | `#f2f3f7` | Text, the picked option, the result button |
-| Muted, faint | `c.muted`, `c.faint` | `#565864`, `#5e606c` | `#aeb2c0`, `#9ea2b2` | Second and third level text |
-| Wrong pick | `c.missBg` | `#ffd9c9` | `#5c2a1a` | A wrong answer. Warm, never red alarm |
-| Link | `c.link` | blue | soft blue | Text links only |
-| Danger | `c.danger`, `c.alertBg`, `c.alertFg` | | | Delete, sign out, real errors |
-| Area washes | `c.areas[area]` | | | A small icon patch per area. Never a whole card |
+| Role | Token | Light | Dark |
+|---|---|---|---|
+| Blue tile, with text on it | `c.brand`, `c.onBrand` | `#2a37e8`, white | `#3541f0`, white |
+| Blue words, icons, current tab | `c.accent`, `c.link` | `#2a37e8` | `#7f8cff` |
+| Main action, with text on it | `c.lime`, `c.onLime` | `#cdf24b`, `#111111` | the same |
+| Text | `c.ink`, `c.muted` | see tokens | see tokens |
+| Page, grey tile | `c.bg`, `c.card` | see tokens | see tokens |
+| Wrong pick, danger | `c.missBg`, `c.danger` | see tokens | see tokens |
 
-Older names (`bg`, `card`, `primary`, `brand`, `hairline`, `tint`, `band`...)
-still work and carry the new colours. Never write a hex value in a screen.
-
-**Dark mode is its own design.** The field becomes a deep night blue, the
-layer a blue-black, stone is lighter than the layer (height is shown by a
-lighter surface, not a shadow), the progress ring turns lime, links turn soft
-blue. Check every screen in both.
+No yellow and no sky blue. Never write a hex value in a screen. Check both themes.
 
 ## 3. Type (`<T v="...">`)
 
-| Role | `v` | Face | Size |
-|---|---|---|---|
-| Greeting, screen title | `display` | Bricolage Grotesque 600 | 32 |
-| Long title | `h1` | Bricolage 600 | 27 |
-| Card title, question | `h2` | Bricolage 600 | 21 |
-| Row title, strong label | `h3`, `bodyStrong` | Figtree 700, 600 | 17, 16 |
-| Everything read | `body`, `reading` | Figtree 400 | 16, 17 |
-| Second line | `small` | Figtree 500 | 14 |
-| Group label | `label` | Figtree 700 | 13 |
-| Tiny | `caption` | Figtree 600 | 12 |
-| Buttons | `button` | Figtree 700 | 16 |
-| IN and OUT | `fonts.big` | Bricolage 700 | 46 |
-| VIBHA wordmark | `fonts.wordmark` | Archivo | only in `Wordmark` |
+Archivo for everything, as on the website, in seven static cuts bundled with
+the app. `display` 32, `h1` 26, `h2` 21, `h3` 17, `body` 16, `reading` 17,
+`small` 14, `label` 13, `caption` 12. Big tile numbers use `fonts.big`. The
+pixel faces are for scores and timers only. Sentence case, no all-caps labels.
 
-Bricolage is for greetings, titles and questions only. Figtree is for
-everything read and tapped. Sentence case everywhere. No all-caps labels.
-Font files and their OFL licences are in `assets/fonts`.
+## 4. Shape and space
 
-## 4. Shape, space, shadow
-
-- Corners: layer top `layout.radiusLayer` 30, stone card `layout.radiusLg` 26,
-  small things (options, fields, chips) `layout.radius` 18, buttons are pills.
-- Pebbles are hand-shaped: four uneven corner sets, `pebbleShape(i)`.
-- Space steps only: `space[1..8]` = 4, 8, 12, 16, 24, 32, 48, 64. Side margin
-  `layout.gutter` 20. Between groups on a layer `space[5]` 24.
-- Touch targets 48 or more (`layout.target`). Main button 52.
-- One shadow: `layerShadow(c)`, cast by a layer onto the field, and by a rising
-  sheet. The tab bar has its own. Nothing else has a shadow.
+- Corners: cards, tiles and sheets `layout.radiusLg` 12; buttons, fields and
+  options `layout.radius` 10; pills only for status and filters.
+- Space steps only: `space[1..8]` = 4, 8, 12, 16, 24, 32, 48, 64. Side margin 20.
+- Touch targets 48 or more. Main button 52.
 
 ## 5. The kit
 
@@ -94,6 +59,8 @@ Import from `@/ds` and `@/motion`.
 
 | Part | What it is | One-line use |
 |---|---|---|
+| `BlockGrid`, `Block` | Tiles, two to a row; `wide` takes the row. They rise in one after another, and a count rolls up | `<Block tone="blue" wide label="Next OPD" big="5 Jan" note="Tuesday" onPress={open} />` |
+| `BlockLink` | A short full-width tile for one action | `<BlockLink label="I can't come" onPress={open} />` |
 | `Screen` | Field plus layer, safe areas, scroll, pull to refresh, footer | `<Screen title="Lectures" lead="12 of 40 done" field={...}>...</Screen>` |
 | `Screen plain` | No field, all layer (reader, long forms, admin lists) | `<Screen plain title="Timetable">` |
 | `BlueField`, `Layer` | The same two pieces for a screen that lays itself out | `<BlueField>...</BlueField><Layer>...</Layer>` |
@@ -127,7 +94,7 @@ Import from `@/ds` and `@/motion`.
 | `Field` | A text input | `<Field label="Reason" value={v} onChangeText={setV} />` |
 | `Chips`, `TabRow` | Filters and in-page tabs | `<Chips label="Filter" options={o} value={v} onChange={setV} />` |
 | `Jyo`, `Flame` | The companion, and its flame alone | `<Jyo pose="hello" size={72} />` |
-| `TabBar` | The floating dark bar with the lime pill | in `app/(student)/_layout.tsx` only |
+| `TabBar` | Five names in a row, the current one blue | in `app/(student)/_layout.tsx` only |
 
 ### Do
 
@@ -147,7 +114,6 @@ Import from `@/ds` and `@/motion`.
 - No card inside a card. A stone holds content, not another stone.
 - No borders around stones, no drop shadows, no gradients, no blur.
 - No new colours, radii or font sizes in a screen file.
-- No Bricolage for body text or buttons.
 - No emoji as icons. Icons come from `lucide-react-native`, stroke 1.9 to 2.
 - Do not put the app's API calls inside kit parts.
 
@@ -174,7 +140,7 @@ parts so it stays one voice. Rules that never bend:
 | Rows arrive one after another and close gaps | `StaggerList` | `<StaggerList>{rows}</StaggerList>` |
 | A ring or bar draws in | `ProgressRing`, `ProgressLine`, `ProgressFill` | see the kit table |
 | A number rolls | `RollingNumber` | `<RollingNumber value={points} />` |
-| The lime pill slides between tabs | built into `TabBar` | nothing to add |
+| The blue mark glides between tabs | built into `TabBar` | nothing to add |
 | Something soft squishes under the thumb | `Press squish` | `<Press squish scale={0.9} onPress={go} innerStyle={...}>` |
 | A row or card sinks under the thumb | `Press`, `usePressScale` | `<Press onPress={open} innerStyle={...}>` |
 | Hold to confirm, colour floods | `HoldButton`, `Flood` | see the kit table |
@@ -194,7 +160,7 @@ sheet curve or a spring with no bounce; a real win up to 900 ms, once; rows
 (`springs.layer`, `springs.sheet`, `springs.snappy`, `springs.bouncy`). Do
 not invent new numbers.
 
-Tabs: the screens switch at once (no slide between tabs). Only the pill moves.
+Tabs: the screens switch at once (no slide between tabs). Only the mark moves.
 
 Big moments are rare: one celebration per real win. Right answers in the
 middle of a set do not get sparks; finishing the set does.
@@ -220,23 +186,22 @@ would be.
 
 ## 8. Navigation
 
-Student tabs: **Today, Learn, Study, Practise, Me**. Route files keep their
-old names so every link still works: Today is `/home`, Study is `/library`
-(`/library?side=modules` or `?side=notes`; `/study` redirects to the Modules
-side). Study opens on the side used last (`src/nav/study.ts`) and is hidden
-for accounts without modules.
+Student tabs: **Today, Learn, Practise, Clinic, Me**, the same as the website.
+Admin: **Today, Students, Clinic, Teaching, More** (More holds Messages,
+Admissions and Settings). Old addresses still work: Today is `/home`, and
+`/library` (`?side=modules` or `?side=notes`) opens Modules and notes from Learn.
 
-- Today: greeting, the now pill with Scan in, Keep going, quick actions, After that.
-- Learn: pick up, this week's lectures, hand-ins, doubts, and a card to Study.
-- Study (`src/screens/study/tab.tsx`): two big switches, Modules | Notes, with a
-  sliding lime pill (UI thread) and a crossfade. Modules: carry on, Your map,
-  every module. Notes: the hub below.
+- Today says what is next: scan while a class is open, next OPD, next class, the
+  lesson to carry on with; then assignments (`AssignmentsSlot`); then updates, my
+  cases, my team and "I can't come". An ended batch and a lectures-only account
+  see only what is theirs.
+- Learn: Lectures, Study (the topics), Quick notes, Medicines, Assignments, Doubts.
 - Practise: cases, games, exam prep.
-- Notes: a hub (`src/screens/notes/hub.tsx`) for Revision notes (`/notes`),
-  Quick reference (`/reference`) and Medicines (`/medicines`, the old library
-  list), plus Saved and Compare. Medicine links that used to open the tab now
-  open `/medicines`.
-- Me: clinic first, then progress, certificates, settings.
+- Clinic opens on the month (`screens/clinic/month.tsx`: OPD days blue, a dot for
+  a class, swipe to turn), then "I can't come", attendance, my cases, my team.
+- Me: progress, certificates, settings.
+- Admin Today: tiles for what waits for a yes (case PDFs, Requests, new
+  enquiries), today's sessions, then a list of the rest. Each thing once.
 
 Search and the bell stay in the top bar on every tab. Add any new route to
 `app/_layout.tsx` with its motion kind, and to `src/nav/targets.ts` if the
@@ -359,9 +324,7 @@ without marking them.
 |---|---|---|
 | Study tab, Notes side (`src/screens/notes/hub.tsx`) | Search is the top bar's | One search across notes, reference and medicines |
 | Study tab, Notes side | Three shelves that link to three old lists | One merged library with filters (Criteria, Disorders, Medicines, Terms) |
-| Today (`src/screens/home/home.tsx`) | "Your day" still uses the old clinic block (`src/clinic/today.tsx`) | Restyle with the clinic screens; no new data |
 | Attendance (`/clinic/scan`) | Kit parts only (`ChoicePebbles`, `HoldButton`, `Flood` in `/kit`) | The two-step scan contract (identify, then confirm IN or OUT) |
-| Today, quick actions | Scan is always shown | Hide or dim Scan on days with no clinic, from the clinic day data |
 
 No mock data files exist yet. Add a row here for each one you create.
 
@@ -369,6 +332,6 @@ No mock data files exist yet. Add a row here for each one you create.
 
 - `npx tsc --noEmit`, `npx eslint .`, `npx jest` pass (run through the gate script).
 - Looked at in the browser build at 390 wide, light and dark, with real and empty data.
-- One lime thing. Title on the field. Nothing clipped under the tab bar.
+- One lime thing. Nothing clipped under the tab bar.
 - Works with Reduce Motion and with large text (no cut-off words).
 - testIDs kept; new pressables have labels.

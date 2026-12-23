@@ -51,7 +51,7 @@ export function AdminSearchScreen() {
   return (
     <View testID="admin-search" style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[1], paddingRight: layout.gutter, paddingLeft: space[1], minHeight: 64, borderBottomWidth: 1, borderColor: c.hairline }}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={({ pressed }) => ({ width: layout.target, height: layout.target, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? c.tint : "transparent" })}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => router.back()} style={({ pressed }) => ({ width: layout.target, height: layout.target, borderRadius: 10, alignItems: "center", justifyContent: "center", backgroundColor: pressed ? c.tint : "transparent" })}>
           <ChevronLeft size={26} color={c.ink} />
         </Pressable>
         <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: space[2], minHeight: layout.target, borderRadius: layout.radius, backgroundColor: c.tint, paddingLeft: space[3] }}>

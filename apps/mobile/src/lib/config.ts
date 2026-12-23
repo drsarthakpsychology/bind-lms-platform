@@ -3,7 +3,7 @@ import Constants from "expo-constants";
 /**
  * Every default the owner may want to change lives here.
  */
-const extra = (Constants.expoConfig?.extra ?? {}) as { apiUrl?: string; apiMode?: string; site?: string; facebookAppId?: string };
+const extra = (Constants.expoConfig?.extra ?? {}) as { apiUrl?: string; apiMode?: string; site?: string; facebookAppId?: string; cacheShape?: string };
 
 export const config = {
   appName: "Vibha Psychology",
@@ -16,6 +16,8 @@ export const config = {
   appVersion: Constants.expoConfig?.version ?? "1.0.0",
   /** The build number (Android versionCode), which goes up on every upload even when the version stays. */
   appBuild: String(Constants.expoConfig?.android?.versionCode ?? Constants.expoConfig?.ios?.buildNumber ?? "1"),
+  /** Changes only when the shape of the saved server answers does (app.config.ts). Without it, every build counts as a new shape. */
+  cacheShape: extra.cacheShape ?? `b${String(Constants.expoConfig?.android?.versionCode ?? Constants.expoConfig?.ios?.buildNumber ?? "1")}`,
   pin: {
     length: 4,
     /** Lock after this long in the background. */

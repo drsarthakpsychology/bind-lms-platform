@@ -86,7 +86,7 @@ function DayTicks({ days, value, onChange }: { days: number[]; value: number[]; 
             feel="select"
             scale={0.94}
             onPress={() => onChange(on ? value.filter((x) => x !== d) : [...value, d].sort((a, b) => a - b))}
-            innerStyle={{ minHeight: 44, minWidth: 56, paddingHorizontal: space[3], borderRadius: 22, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}
+            innerStyle={{ minHeight: 44, minWidth: 56, paddingHorizontal: space[3], borderRadius: 10, alignItems: "center", justifyContent: "center", borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.ink : "transparent" }}
           >
             <T v="small" style={{ color: on ? c.bg : c.ink }}>
               {WEEKDAY_SHORT[d]}

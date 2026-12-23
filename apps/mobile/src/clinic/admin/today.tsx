@@ -220,7 +220,7 @@ export function StartBanner({ sessions, today }: { sessions: AdminSession[]; tod
   return (
     <View accessibilityLiveRegion="polite" testID="clinic-start-banner" style={{ gap: space[3] }}>
       {list.map((s) => (
-        <View key={s.id} style={{ borderRadius: 18, backgroundColor: c.warnBg, borderWidth: 2, borderColor: c.warn, padding: space[4] }}>
+        <View key={s.id} style={{ borderRadius: 12, backgroundColor: c.warnBg, borderWidth: 2, borderColor: c.warn, padding: space[4] }}>
           <StartBannerRow s={s} />
         </View>
       ))}

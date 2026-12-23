@@ -239,7 +239,7 @@ export function AdminStudentsScreen() {
   });
 
   return (
-    <Screen tab title="People" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={<><BarAction label="Access for many students" icon={SlidersHorizontal} onPress={() => pushOnce("/admin/access")} testID="students-access" /><BarAction label="Add a student" icon={UserPlus} onPress={() => pushOnce("/admin/students/new")} testID="students-add" /></>} testID="admin-students" gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={bar} list={list}>
+    <Screen tab title="Students" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={<><BarAction label="Access for many students" icon={SlidersHorizontal} onPress={() => pushOnce("/admin/access")} testID="students-access" /><BarAction label="Add a student" icon={UserPlus} onPress={() => pushOnce("/admin/students/new")} testID="students-add" /></>} testID="admin-students" gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={bar} list={list}>
       <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
         <SearchBox value={f.search} onChange={(search) => setF((x) => ({ ...x, search }))} placeholder="Name, email, roll, mobile" label="Search students" testID="students-search" />
         <Pressable
@@ -261,7 +261,7 @@ export function AdminStudentsScreen() {
         {() => (
           <View style={{ gap: space[2] }}>
             {flag ? (
-              <Press scale={0.97} testID="flag-chip" accessibilityRole="button" accessibilityLabel={`Showing ${FLAG_LABEL[flag]}. Remove`} onPress={() => setFlag(undefined)} style={{ alignSelf: "flex-start" }} innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 22, paddingHorizontal: space[3], backgroundColor: c.tint }}>
+              <Press scale={0.97} testID="flag-chip" accessibilityRole="button" accessibilityLabel={`Showing ${FLAG_LABEL[flag]}. Remove`} onPress={() => setFlag(undefined)} style={{ alignSelf: "flex-start" }} innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 10, paddingHorizontal: space[3], backgroundColor: c.tint }}>
                 <T v="small">{FLAG_LABEL[flag]}</T>
                 <X size={16} color={c.muted} />
               </Press>

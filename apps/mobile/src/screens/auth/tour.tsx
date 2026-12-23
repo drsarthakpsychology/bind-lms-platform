@@ -1,4 +1,4 @@
-import { BookOpen, House, LibraryBig, Target, User } from "lucide-react-native";
+import { BookOpen, CalendarDays, House, Target, User } from "lucide-react-native";
 import * as React from "react";
 import { BackHandler, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
@@ -14,11 +14,11 @@ type IconType = React.ComponentType<{ size?: number; color?: string; strokeWidth
 
 /** The five tabs, in the order of the tab bar (app/(student)/_layout.tsx). */
 export const TOUR_TABS: { id: string; area: Area; name: string; icon: IconType; line: string; points: [string, string, string] }[] = [
-  { id: "today", area: "home", name: "Today", icon: House, line: "What matters right now.", points: ["Your next class or clinic session, with Scan in", "The lecture you stopped, ready to pick up", "Quick ways to Medicines, Notes and Leave"] },
-  { id: "learn", area: "learn", name: "Learn", icon: BookOpen, line: "Lectures, hand-ins and doubts.", points: ["Watch lectures and keep your place", "Hand in your assignments", "Ask a doubt and see the answer"] },
-  { id: "study", area: "library", name: "Study", icon: LibraryBig, line: "Modules and notes, one switch apart.", points: ["Modules: read, take the checkpoints, see your map", "Notes: revision notes and quick reference", "Medicines, with a way to compare two"] },
+  { id: "today", area: "home", name: "Today", icon: House, line: "What matters right now.", points: ["Your next OPD day and your next class", "The lesson you stopped, ready to pick up", "Your cases, and a way to say you can't come"] },
+  { id: "learn", area: "learn", name: "Learn", icon: BookOpen, line: "Lectures, study topics, medicines.", points: ["Watch lectures and keep your place", "Look up any medicine or note", "Send assignments and ask doubts"] },
   { id: "practise", area: "practise", name: "Practise", icon: Target, line: "Cases and games for your clinical eye.", points: ["A case of the day in about five minutes", "Games that train what you notice", "Practice sets and full mocks"] },
-  { id: "me", area: "me", name: "Me", icon: User, line: "Your clinic, your progress, your settings.", points: ["Attendance, leave and your schedule", "Progress and certificates", "Text size, vibration, PIN and fingerprint"] },
+  { id: "clinic", area: "home", name: "Clinic", icon: CalendarDays, line: "OPD, classes, leave, attendance.", points: ["Your OPD days, your team and your cases", "Scan in for a class", "Leave, and how your attendance stands"] },
+  { id: "me", area: "me", name: "Me", icon: User, line: "Your progress and your settings.", points: ["Progress and certificates", "Leaderboard and class wall", "Text size, vibration, PIN and fingerprint"] },
 ];
 
 /* Shown once on this phone, after the first sign-in. */
@@ -172,14 +172,14 @@ function MiniBar({ current, onPick }: { /** -1 on the hello page: no pill yet. *
   }, [current, cell, reduce, low, x, on]);
   const pill = useAnimatedStyle(() => ({ opacity: on.value, transform: [{ translateX: x.value }, { scale: 0.9 + on.value * 0.1 }] }));
   return (
-    <View accessibilityRole="tablist" testID="tour-bar" style={{ alignSelf: "center", width: "100%", maxWidth: 340, height: BAR_H, borderRadius: BAR_H / 2, backgroundColor: c.dark ? c.raised : c.ink, paddingHorizontal: 7, marginBottom: space[2] }}>
+    <View accessibilityRole="tablist" testID="tour-bar" style={{ alignSelf: "center", width: "100%", maxWidth: 340, height: BAR_H, borderRadius: layout.radiusLg, backgroundColor: c.card, paddingHorizontal: 7, marginBottom: space[2] }}>
       <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{ flex: 1, flexDirection: "row", alignItems: "center" }}>
-        {w > 0 ? <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: (BAR_H - PILL_H) / 2, width: cell, height: PILL_H, borderRadius: PILL_H / 2, backgroundColor: c.lime }, pill]} /> : null}
+        {w > 0 ? <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: (BAR_H - PILL_H) / 2, width: cell, height: PILL_H, borderRadius: layout.radius, backgroundColor: c.lime }, pill]} /> : null}
         {TOUR_TABS.map((t, i) => {
           const focused = i === current;
           return (
             <Press key={t.id} squish scale={0.9} onPress={() => onPick(i)} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={`Show ${t.name}`} testID={`tour-tab-${t.id}`} style={{ flex: 1 }} innerStyle={{ height: BAR_H, alignItems: "center", justifyContent: "center" }}>
-              <t.icon size={22} color={focused ? c.onLime : c.dark ? c.ink : c.bg} strokeWidth={2} />
+              <t.icon size={22} color={focused ? c.onLime : c.ink} strokeWidth={2} />
             </Press>
           );
         })}

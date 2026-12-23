@@ -79,7 +79,7 @@ export function Wait({ label, size = "inline", after = 0, late = STILL_TRYING, f
   const breathing = useAnimatedStyle(() => ({ opacity: 0.55 + 0.45 * breath.value, transform: [{ scale: (stage ? 0.94 : 0.97) + (stage ? 0.06 : 0.03) * breath.value }] }));
   if (!shown) return null;
   const line = offline ? OFFLINE_LINE : isLate && late !== false ? late : label;
-  const mark = color ?? (field ? c.lime : c.dark ? c.primary : c.brand);
+  const mark = color ?? (field ? c.lime : c.accent);
   const words = line ? (
     <T v="small" tone={field ? undefined : "muted"} center={stage} style={field ? { color: c.onField } : undefined} accessibilityLiveRegion="polite" testID={`${testID}-line`}>
       {line}

@@ -165,9 +165,9 @@ function RoundSkeleton() {
 function OpdSkeleton() {
   return (
     <View style={{ gap: space[4] }}>
-      <Skeleton h={136} r={26} />
+      <Skeleton h={136} r={12} />
       <Skeleton h={18} w="40%" />
-      <Skeleton h={170} r={26} />
+      <Skeleton h={170} r={12} />
     </View>
   );
 }
@@ -253,7 +253,7 @@ export function OpdScreen() {
                 <Stone pad={space[5]} testID="opd-cases">
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
                     <View style={{ alignItems: "center", justifyContent: "center" }}>
-                      <ProgressRing pct={pct(p.done, p.total) ?? 0} size={104} stroke={9} color={c.dark ? c.lime : c.brand} track={c.dark ? c.fieldTint : c.hairline} label={casesLine(p.done, p.total)}>
+                      <ProgressRing pct={pct(p.done, p.total) ?? 0} size={104} stroke={9} color={c.accent} track={c.dark ? c.fieldTint : c.hairline} label={casesLine(p.done, p.total)}>
                         <RollingNumber v="h1" value={p.done} />
                       </ProgressRing>
                       <Burst fire={fire} reach={64} />

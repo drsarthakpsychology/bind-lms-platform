@@ -32,7 +32,7 @@ function Choice({ label, on, onPress, testID }: { label: string; on: boolean; on
       accessibilityLabel={label}
       feel="select"
       onPress={onPress}
-      innerStyle={{ minHeight: 52, paddingHorizontal: space[4], justifyContent: "center", borderRadius: 14, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.tint : "transparent" }}
+      innerStyle={{ minHeight: 52, paddingHorizontal: space[4], justifyContent: "center", borderRadius: 10, borderWidth: 1.5, borderColor: on ? c.ink : c.cardLine, backgroundColor: on ? c.tint : "transparent" }}
     >
       <T v={on ? "bodyStrong" : "body"}>{label}</T>
     </Press>

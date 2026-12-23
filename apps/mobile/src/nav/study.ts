@@ -2,8 +2,8 @@ import type { Me } from "@/api/contract";
 import { prefs } from "@/lib/storage";
 
 /**
- * The Study tab (route `library`, so every old link to the Notes tab still
- * opens it) has two sides: Modules and Notes. These are the addresses that
+ * Modules and notes (route `library`, so every old link still opens it) is
+ * one screen under Learn with two sides: Modules and Notes. These are the addresses that
  * open it on one side, and the memory of the side last used.
  */
 export type StudySide = "modules" | "notes";

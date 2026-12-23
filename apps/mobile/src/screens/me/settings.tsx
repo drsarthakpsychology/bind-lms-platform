@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { pushOnce } from "@/api/prefetch";
 import { Stack } from "expo-router";
-import { Bell, CircleHelp, FileText, LogOut, Moon, ShieldCheck, Smartphone, Trash2, Type, Vibrate } from "lucide-react-native";
+import { Bell, CircleHelp, FileText, LogOut, Moon, ShieldCheck, Smartphone, Trash2, Type } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -25,7 +25,7 @@ import { Group, IconPatch, Load } from "./parts";
  * Settings, in the Layers look. On the field: who is signed in, with Edit.
  * On the layer, groups on stones:
  *   Look            light or dark, text size, colour-blind colours
- *   Feel            vibration strength, funny stickers
+ *   Feel            vibration, funny stickers
  *   This phone      the phone, PIN, fingerprint or face
  *   Notifications   opens "What you get"; the phone's permissions
  *   Your account    what the school holds (from the server)
@@ -36,12 +36,6 @@ import { Group, IconPatch, Load } from "./parts";
  * the server, and a failed load never hides Sign out.
  */
 
-const STRENGTHS = [
-  { id: "off" as const, name: "Off" },
-  { id: "light" as const, name: "Light" },
-  { id: "medium" as const, name: "Medium" },
-  { id: "strong" as const, name: "Strong" },
-];
 const THEMES = [
   { id: "system" as const, name: "Match phone" },
   { id: "light" as const, name: "Light" },
@@ -229,18 +223,17 @@ export function SettingsScreen() {
 
       <View style={{ gap: space[3] }}>
         <Label>Feel</Label>
-        <ChoiceStone title="Vibration" icon={Vibrate} testID="pref-haptics">
-          <Chips
-            label="Vibration"
-            options={STRENGTHS}
+        <Group>
+          <SwitchRow
+            testID="pref-haptics"
+            title="Vibration"
+            meta="A small tap when you press, answer or save. Never in a timed test, while you read, or at attendance."
             value={haptics}
             onChange={(v) => {
               updateSettings({ haptics: v });
               haptic.tap();
             }}
           />
-        </ChoiceStone>
-        <Group>
           <SwitchRow testID="pref-reactions" title="Funny stickers" meta="A meme picture and a cheeky line after some answers and on some empty screens. Off unless you turn it on. This phone only." value={reactions} onChange={(v) => updateSettings({ reactions: v })} />
         </Group>
       </View>

@@ -45,7 +45,7 @@ export function CountdownRing({ seconds, period, size = 64 }: { seconds: number;
     <View accessible accessibilityRole="timer" accessibilityLabel={`New code in ${seconds} seconds`} style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}>
       <Svg width={size} height={size} style={{ position: "absolute", transform: [{ rotate: "-90deg" }] }}>
         <Circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} stroke={c.hairline} />
-        <AnimatedCircle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" stroke={c.dark ? c.primary : c.brand} strokeDasharray={`${len}`} animatedProps={props} />
+        <AnimatedCircle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} strokeLinecap="round" stroke={c.accent} strokeDasharray={`${len}`} animatedProps={props} />
       </Svg>
       <T v="score" num testID="code-seconds">
         {seconds}
@@ -160,7 +160,7 @@ export function ShowCodeScreen() {
           <>
             <Swap k={code.code} testID="code-swap">
               <View style={{ alignItems: "center", gap: space[4] }}>
-                <View style={{ padding: space[3], backgroundColor: fixed.white, borderRadius: 20 }}>
+                <View style={{ padding: space[3], backgroundColor: fixed.white, borderRadius: 12 }}>
                   <QrCode text={code.qr} size={qrSize} testID="code-qr" />
                 </View>
                 <T accessibilityLabel={`Code ${code.code.split("").join(" ")}`} testID="code-text" style={{ fontFamily: fonts.display, fontSize: 44, lineHeight: 52, letterSpacing: 8, color: c.ink }} maxFontSizeMultiplier={1.2}>
@@ -195,7 +195,7 @@ export function ShowCodeScreen() {
             <Button kind="quiet" label="Try again" onPress={() => setTries((x) => x + 1)} />
           </View>
         ) : (
-          <View style={{ width: qrSize, height: qrSize, borderRadius: 20, backgroundColor: c.skeleton }} accessibilityLabel="Loading the code" />
+          <View style={{ width: qrSize, height: qrSize, borderRadius: 12, backgroundColor: c.skeleton }} accessibilityLabel="Loading the code" />
         )}
       </View>
       <T v="small" tone="muted" center style={{ paddingHorizontal: layout.gutter }}>

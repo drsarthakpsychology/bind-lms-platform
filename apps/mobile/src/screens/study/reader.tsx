@@ -1,3 +1,4 @@
+import { useQuietFeel } from "@/lib/quiet";
 import { useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { ALargeSmall, ArrowRight, Bookmark, Check, ChevronLeft, ListOrdered, NotebookPen } from "lucide-react-native";
@@ -46,7 +47,7 @@ function RecallCards({ cards }: { cards: RecallCard[] }) {
             setOpen((s) => new Set(s).add(i));
           }}
           scale={0.98}
-          innerStyle={{ borderRadius: 22, backgroundColor: c.card, padding: space[4], gap: space[2], minHeight: layout.row }}
+          innerStyle={{ borderRadius: 12, backgroundColor: c.card, padding: space[4], gap: space[2], minHeight: layout.row }}
         >
           <Rich text={card.q} v="bodyStrong" />
           {open.has(i) ? (
@@ -166,6 +167,7 @@ export function readerPlace(num: string, sections: { isTest?: boolean }[] | unde
 }
 
 export function ReaderScreen() {
+  useQuietFeel();
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();

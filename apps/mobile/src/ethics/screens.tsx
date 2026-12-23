@@ -34,7 +34,7 @@ function HomeSkeleton() {
   return (
     <View style={{ gap: space[3] }}>
       {[0, 1, 2].map((i) => (
-        <Skeleton key={i} h={132} r={26} />
+        <Skeleton key={i} h={132} r={12} />
       ))}
     </View>
   );

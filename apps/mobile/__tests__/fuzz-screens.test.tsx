@@ -140,7 +140,8 @@ type Shot = { file: string; params?: Record<string, string> };
 const STUDENT: Shot[] = [
   { file: "(student)/home" },
   { file: "(student)/learn" },
-  { file: "(student)/library" },
+  { file: "(student)/clinic" },
+  { file: "library" },
   { file: "(student)/me" },
   { file: "assignments" },
   { file: "certificate/[id]", params: { id: "VIBHA-C2-0123-M1" } },

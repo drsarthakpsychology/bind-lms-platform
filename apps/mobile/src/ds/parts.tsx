@@ -49,14 +49,13 @@ export function Section({ title, action, children, quiet, style }: { title?: str
 /* ------------------------------------------------------------- IconDot */
 
 /**
- * A row's icon on a soft circle in the screen's accent family (a pastel wash
- * with the deep colour on it). Outside a tab screen it stays grey. Pass a
+ * A row's icon on a soft grey patch, in the blue inside a tab area. Outside a tab screen it stays grey. Pass a
  * lucide icon, or `render` for an icon that takes a colour.
  */
 export function IconDot({ icon: Icon, render, size = 36 }: { icon?: React.ComponentType<{ size?: number; color?: string; strokeWidth?: number }>; render?: (color: string) => React.ReactNode; size?: number }) {
   const a = useAccent();
   return (
-    <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: a.wash, alignItems: "center", justifyContent: "center" }}>
+    <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ width: size, height: size, borderRadius: layout.radius, backgroundColor: a.wash, alignItems: "center", justifyContent: "center" }}>
       {render ? render(a.deep) : Icon ? <Icon size={Math.round(size * 0.5)} color={a.deep} strokeWidth={2} /> : null}
     </View>
   );
@@ -261,7 +260,7 @@ export function Tint({ children, style }: { children?: React.ReactNode; style?: 
   return <View style={[{ borderRadius: layout.radius, backgroundColor: c.tint, padding: space[4], gap: space[2] }, style]}>{children}</View>;
 }
 
-/** One object tapped as a whole (a certificate, a case): a stone surface resting on the layer, 26px corners, no outline, no shadow. */
+/** One object tapped as a whole (a certificate, a case): a stone surface 12px corners, no outline, no shadow. */
 export function Card({ children, onPress, accessibilityLabel, style, testID }: { children?: React.ReactNode; onPress?: () => void; accessibilityLabel?: string; style?: StyleProp<ViewStyle>; testID?: string }) {
   const c = useTheme();
   const base: ViewStyle = {
@@ -425,7 +424,7 @@ export function SkeletonRow({ i = 0, icon }: { i?: number; /** A round icon dot 
   );
   return (
     <View style={{ minHeight: layout.row, justifyContent: "center", flexDirection: icon ? "row" : "column", alignItems: icon ? "center" : "stretch", gap: space[3] }}>
-      {icon ? <Skeleton w={36} h={36} r={18} /> : null}
+      {icon ? <Skeleton w={36} h={36} r={12} /> : null}
       {lines}
     </View>
   );
@@ -438,7 +437,7 @@ export function SkeletonCard({ h = 120, w = "100%" }: { h?: number; w?: number |
 
 /** A tile in a list of tiles (lectures, courses, practise): 68px, 22px corners. */
 export function SkeletonTile({ h = 68 }: { h?: number }) {
-  return <Skeleton h={h} r={22} />;
+  return <Skeleton h={h} r={12} />;
 }
 
 /** A row of numbers with labels (`Stat`): a number line and a caption line each. */
@@ -461,7 +460,7 @@ export function SkeletonChips({ n = 4 }: { n?: number }) {
   return (
     <View style={{ flexDirection: "row", gap: space[2], minHeight: layout.target, alignItems: "center", overflow: "hidden" }}>
       {Array.from({ length: n }, (_, i) => (
-        <Skeleton key={i} w={widths[i % widths.length]} h={36} r={18} />
+        <Skeleton key={i} w={widths[i % widths.length]} h={36} r={12} />
       ))}
     </View>
   );
@@ -622,7 +621,7 @@ function Chip({ name, on, onPress, mark }: { name: string; on: boolean; onPress:
             paddingHorizontal: space[4],
             paddingVertical: space[1],
             justifyContent: "center",
-            borderRadius: 18,
+            borderRadius: 999,
             borderWidth: 1.5,
             borderColor: on ? fill : c.cardLine,
             backgroundColor: on ? fill : "transparent",

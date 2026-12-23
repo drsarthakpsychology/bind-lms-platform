@@ -29,7 +29,7 @@ const PORT = 9100 + Math.floor(Math.random() * 800);
 const types = { ".js": "text/javascript", ".html": "text/html", ".css": "text/css", ".png": "image/png", ".ttf": "font/ttf", ".json": "application/json", ".webp": "image/webp", ".svg": "image/svg+xml", ".jpg": "image/jpeg" };
 const server = http.createServer((req, res) => { const p = decodeURIComponent(req.url.split("?")[0]); let f = path.join(ROOT, p); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = fs.existsSync(f + ".html") ? f + ".html" : path.join(ROOT, "index.html"); res.setHeader("content-type", types[path.extname(f)] ?? "application/octet-stream"); fs.createReadStream(f).pipe(res); }).listen(PORT);
 const n = (p) => p.replace(/^\//, "").replace(/[/?=&@.]+/g, "-");
-const student = ["/home", "/learn", "/practise", "/library", "/me", "/assignments", "/certificates", "/certificate/VIBHA-C2-0123-M1", "/course/course-1", "/doubt/d1", "/doubts/ask", "/doubts", "/help", "/journey",
+const student = ["/home", "/learn", "/practise", "/library", "/clinic", "/me", "/assignments", "/certificates", "/certificate/VIBHA-C2-0123-M1", "/course/course-1", "/doubt/d1", "/doubts/ask", "/doubts", "/help", "/journey",
   "/lecture/l5", "/lecture/l6?tab=assignment", "/lectures", "/map", "/map/practice", "/material/m1", "/notes/depression", "/notes", "/notification/n1", "/notifications", "/progress", "/reference/anhedonia", "/reference",
   "/saved", "/search", "/search?q=dep", "/settings", "/study/m02/s1", "/study/m02/checkpoint/1", "/study/m02", "/study/m01/test", "/study", "/wall", "/shop", "/game/leaderboard", "/case/library",
   "/game/blitz", "/game/sort", "/game/mse", "/game/ward", "/game/rx", "/game/duel", "/game/escape", "/game/comorbid", "/case/daily", "/case/detective", "/case/wwyd", "/case/osce", "/case/formulation",
@@ -42,7 +42,7 @@ const S = [
   ...student.map((p) => ["s-" + n(p), p, "student"]),
   ...["/home?mock=new", "/home?mock=done", "/home?mock=error", "/learn?mock=error", "/practise?mock=error", "/me?mock=error", "/notifications?mock=empty", "/doubts?mock=empty", "/certificates?mock=empty", "/saved?mock=empty", "/assignments?mock=empty", "/library?mock=error", "/notes?mock=empty", "/wall?mock=empty", "/admin/home?mock=error|admin", "/admin/students?mock=empty|admin", "/lo/home?mock=error|lecture"].map((p) => { const [u, as = "student"] = p.split("|"); return ["x-" + n(u) + (as !== "student" ? "-" + as : ""), u.split("?")[0], as, u.split("?")[1]]; }),
   ...["/lo/home", "/lo/lectures", "/lo/doubts", "/lo/me", "/lectures", "/lecture/l2", "/settings", "/search"].map((p) => ["l-" + n(p), p, "lecture"]),
-  ...["/admin/home", "/admin/students", "/admin/activity", "/admin/messages", "/admin/more", "/admin/alerts", "/admin/certificates", "/admin/certificates/anyone", "/admin/certificates/new", "/admin/cohort/c2", "/admin/cohorts",
+  ...["/admin/home", "/admin/students", "/admin/clinic", "/admin/teaching", "/admin/activity", "/admin/messages", "/admin/more", "/admin/alerts", "/admin/certificates", "/admin/certificates/anyone", "/admin/certificates/new", "/admin/cohort/c2", "/admin/cohorts",
     "/admin/doubt/ad1", "/admin/doubts", "/admin/form/f1", "/admin/forms", "/admin/inbox", "/admin/people", "/admin/person/tanvi@example.com", "/admin/review", "/admin/search", "/admin/system", "/admin/thread/i1", "/student/u1", "/compose"].map((p) => ["a-" + n(p), p, "admin"]),
 ];
 

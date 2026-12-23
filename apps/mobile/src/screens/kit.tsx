@@ -86,7 +86,7 @@ export function KitScreen({ start }: { start?: string }) {
           <Label>Progress ring, progress bar, toast</Label>
           <Stone>
             <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
-              <ProgressRing pct={28} size={58} stroke={5} color={c.dark ? c.lime : c.brand} track={c.hairline} />
+              <ProgressRing pct={28} size={58} stroke={5} color={c.accent} track={c.hairline} />
               <View style={{ flex: 1, gap: space[2] }}>
                 <T v="bodyStrong">Module 2 of 8</T>
                 <ProgressLine value={40} label="40 percent done" />
@@ -108,7 +108,7 @@ export function KitScreen({ start }: { start?: string }) {
         </View>
         <View style={{ gap: space[3] }}>
           <Label>ChoicePebbles, HoldButton, Flood</Label>
-          <View style={{ borderRadius: 30, overflow: "hidden", gap: space[4] }}>
+          <View style={{ borderRadius: 12, overflow: "hidden", gap: space[4] }}>
             <ChoicePebbles
               label="Arriving or leaving"
               value={way}
@@ -127,7 +127,7 @@ export function KitScreen({ start }: { start?: string }) {
           <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
             {POSES.map((p) => (
               <View key={p} style={{ alignItems: "center", gap: 4 }}>
-                <View style={{ backgroundColor: c.card, borderRadius: 18, padding: 6 }}>
+                <View style={{ backgroundColor: c.card, borderRadius: 12, padding: 6 }}>
                   <Jyo pose={p} size={64} testID={`jyo-${p}`} />
                 </View>
                 <T v="caption" tone="muted">
