@@ -8,7 +8,7 @@ import { loadBests } from "@/lib/games/blitz/server";
 import { BlitzGame } from "./blitz-game";
 import { loadLearnState, saveLearnState } from "../../study/actions";
 
-export const metadata: Metadata = { title: "Blitz" };
+export const metadata: Metadata = { title: "Against the clock" };
 export const dynamic = "force-dynamic";
 
 /** /games/blitz: 60 seconds of fast facts. The only timed game. */
@@ -18,7 +18,7 @@ export default async function BlitzPage() {
   if (!me) redirect("/login");
   const [bests, serverState] = await Promise.all([loadBests(me.id), loadLearnState()]);
   return (
-    <PlayFrame v2={await uiV2()} title="Blitz" fallback="/games" tip={{ id: "blitz", intro: "Fast facts against the clock.", steps: ["Answer as many as you can before the clock runs out.", "Right answers in a row multiply your points. A wrong answer resets the combo.", "Keys: 1 to 4, or T and F."] }}>
+    <PlayFrame v2={await uiV2()} title="Against the clock" fallback="/games/quiz" tip={{ id: "blitz", intro: "Fast facts against the clock.", steps: ["Answer as many as you can before the clock runs out.", "Right answers in a row multiply your points. A wrong answer resets the combo.", "Keys: 1 to 4, or T and F."] }}>
       <BlitzGame bests={bests} serverState={serverState} save={saveLearnState} />
     </PlayFrame>
   );

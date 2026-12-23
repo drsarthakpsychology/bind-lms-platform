@@ -43,7 +43,7 @@ export default async function QuizLeaderboardPage({ searchParams }: { searchPara
           <BackLink href="/practise">Practise</BackLink>
         ) : (
           <Link href="/practise" className={backLinkClass}>
-            <ArrowLeft className="size-4" aria-hidden /> Back to Games
+            <ArrowLeft className="size-4" aria-hidden /> Back to Practise
           </Link>
         )}
         <BoardSwitch active="quiz" />

@@ -740,7 +740,7 @@ function TeamPlay({ teamId, actions, onExit }: { teamId: string; actions: Action
         <h1 className="text-h2">Team not found</h1>
         <p className="text-body">You may not be in this team, or team play is not open yet.</p>
         <Btn variant="primary" onClick={onExit}>
-          Back to Ward Week
+          Back to the patients
         </Btn>
       </div>
     );
@@ -790,7 +790,7 @@ function TeamPlay({ teamId, actions, onExit }: { teamId: string; actions: Action
         waiting,
         header: (
           <div className="space-y-2">
-            <TeamCode code={view.code} name={view.name} message={`Join my Ward Week team on VIBHA (${scene.title}).`} />
+            <TeamCode code={view.code} name={view.name} message={`Join my team on VIBHA (${scene.title}).`} />
             <Members members={view.members.map((x) => ({ name: x.name, me: x.me, done: x.voted, doneWord: "Voted", waitWord: "Not yet" }))} max={TEAM_LIMITS.ward.max} />
           </div>
         ),

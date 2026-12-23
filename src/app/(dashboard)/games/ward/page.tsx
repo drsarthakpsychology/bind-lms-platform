@@ -12,7 +12,7 @@ import { caseContext } from "@/lib/cases/server";
 import { castWardVote, createWardTeam, joinWardTeam, pickWardSolo, resumeWardSolo, startWardSolo, wardTeamView } from "./actions";
 import { WardWeek } from "./ward-week";
 
-export const metadata: Metadata = { title: "Ward Week" };
+export const metadata: Metadata = { title: "One patient, a whole week" };
 
 export default async function WardPage({ searchParams }: { searchParams: Promise<{ team?: string }> }) {
   await requireFeature("learn");
@@ -20,7 +20,7 @@ export default async function WardPage({ searchParams }: { searchParams: Promise
   const [{ team }, user] = await Promise.all([searchParams, currentUser()]);
   const [ready, teams, cases] = await Promise.all([teamsReady(), user ? myTeams("ward", user.id) : Promise.resolve([]), caseContext("ward", CAMPAIGNS.map((c) => c.id), "ward", user?.id ?? "")]);
   return (
-    <PlayFrame v2={await uiV2()} title="Ward Week" titleAs="p" tip={{ id: "ward-week", intro: "One patient. You are the trainee psychologist.", steps: ["Read each session, then make the call.", "See why it was strong or weak.", "Team mode: classmates vote, and matching votes move the story on."] }}>
+    <PlayFrame v2={await uiV2()} title="One patient, a whole week" titleAs="p" tip={{ id: "ward-week", intro: "One patient. You are the trainee psychologist.", steps: ["Read each session, then make the call.", "See why it was strong or weak.", "Team mode: classmates vote, and matching votes move the story on."] }}>
       <LearnStoreInit serverState={learnState} save={saveLearnState} />
       <WardWeek
         campaigns={campaignCards()}

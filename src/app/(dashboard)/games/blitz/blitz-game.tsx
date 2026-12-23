@@ -535,8 +535,8 @@ function Result({ done, run, misses, bests, error, pending, onAgain }: { done: D
         <button type="button" className={cn(btnPrimary, "min-h-12")} onClick={onAgain} disabled={pending}>
           <RotateCcw className="size-4" aria-hidden /> Play again <span className="hidden text-sm font-normal lg:inline">(Enter)</span>
         </button>
-        <Link href="/games" className={btnSecondary}>
-          <ArrowLeft className="size-4" aria-hidden /> Back to Games
+        <Link href="/practise" className={btnSecondary}>
+          <ArrowLeft className="size-4" aria-hidden /> Back to Practise
         </Link>
       </div>
     </div>

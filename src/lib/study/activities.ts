@@ -6,8 +6,9 @@ import type { Activity } from "./types";
 export const act = {
   lesson: (lessonId: string, title: string, why: string): Activity => ({ id: `lesson-${lessonId}`, title, why, href: `/prep/smart/play?lesson=${lessonId}`, kind: "lesson" }),
   coach: (domain: Domain, title: string, why: string): Activity => ({ id: `coach-${domain}`, title, why, href: `/games/quiz?topic=${topicOfDomain(domain)}`, kind: "coach" }),
-  detective: (title: string, why: string): Activity => ({ id: "detective", title, why, href: "/practice/detective", kind: "detective" }),
+  /** The game's own name now, whatever the page called it. */
+  detective: (_was: string, why: string): Activity => ({ id: "detective", title: "Guess from clues", why, href: "/practice/detective", kind: "detective" }),
   scenarios: (noteId: string, title: string, why: string): Activity => ({ id: `cases-${noteId}`, title, why, href: `/practice/scenarios?note=${noteId}`, kind: "scenarios" }),
-  terms: (title: string, why: string): Activity => ({ id: "terms", title, why, href: "/practice/terms", kind: "terms" }),
+  terms: (_was: string, why: string): Activity => ({ id: "terms", title: "Clinical words", why, href: "/games/quiz?topic=words", kind: "terms" }),
   notes: (noteId: string, title: string, why: string): Activity => ({ id: `note-${noteId}`, title, why, href: `/study/notes/${noteId}`, kind: "notes" }),
 };
