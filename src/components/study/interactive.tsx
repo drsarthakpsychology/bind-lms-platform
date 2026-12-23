@@ -5,7 +5,8 @@ import * as React from "react";
 import { HowToButton } from "@/components/help/how-to";
 import { ArrowLeft, ArrowRight, Check, Eye, Layers, RotateCcw, X } from "lucide-react";
 import { istToday, recordTest } from "@/lib/learn/engine";
-import { getLearnState, learnOwner, setLearnState } from "@/lib/learn/store";
+import { getLearnState, learnOwner, setLearnState, SLOW_SAVE_MS } from "@/lib/learn/store";
+import { begun, cleanOpen, resumeOn, type OpenTest } from "@/lib/study/open-test";
 import type { Card, Mcq } from "@/lib/study/types";
 import { noteAnswers, orderFor, useHistoryPrefetch } from "@/lib/history/client";
 import type { HistoryTool } from "@/lib/history/order";
@@ -48,16 +49,22 @@ export function CardDeck({
   onDone,
   title,
   autoStart = false,
+  start,
+  onMove,
 }: {
   items: Card[];
   kind: "recall" | "viva";
   onDone?: (knew: number, total: number) => void;
   title?: string;
   autoStart?: boolean;
+  /** Where the student had got to, when they come back to a deck left halfway. */
+  start?: { i: number; missed: number[] };
+  /** Told the place after every card, to keep it. */
+  onMove?: (i: number, missed: number[]) => void;
 }) {
-  const [i, setI] = React.useState(autoStart ? 0 : -1);
+  const [i, setI] = React.useState(start?.i ?? (autoStart ? 0 : -1));
   const [shown, setShown] = React.useState(false);
-  const [missed, setMissed] = React.useState<number[]>([]);
+  const [missed, setMissed] = React.useState<number[]>(start?.missed ?? []);
   const [rounds, setRounds] = React.useState(0);
   const reaction = useReaction();
   const label = title ?? (kind === "recall" ? "Check yourself" : "Viva rapid-fire");
@@ -89,7 +96,7 @@ export function CardDeck({
         </p>
         <p className="mt-1 type-small opacity-80">{missed.length ? "Re-read the parts behind the ones you missed, then try again." : "Solid. Move on."}</p>
         <div className="mt-5 flex flex-wrap gap-3">
-          <button type="button" onClick={() => { reaction.reset(); setRounds((n) => n + 1); setI(0); setShown(false); setMissed([]); }} className="inline-flex min-h-12 items-center gap-2 rounded-[var(--ds-radius)] border-[1.5px] border-background/40 px-5 type-body font-semibold">
+          <button type="button" onClick={() => { reaction.reset(); setRounds((n) => n + 1); setI(0); setShown(false); setMissed([]); onMove?.(0, []); }} className="inline-flex min-h-12 items-center gap-2 rounded-[var(--ds-radius)] border-[1.5px] border-background/40 px-5 type-body font-semibold">
             <RotateCcw className="size-4" aria-hidden /> Again
           </button>
           {onDone ? (
@@ -128,7 +135,7 @@ export function CardDeck({
         <p className="mt-4 text-lg font-bold">Done: {items.length - missed.length} of {items.length} you knew</p>
         <p className="mt-1 text-sm text-muted-foreground">{missed.length ? "Re-read the parts behind the ones you missed, then try again." : "Solid. Move on."}</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <button type="button" onClick={() => { reaction.reset(); setRounds((n) => n + 1); setI(0); setShown(false); setMissed([]); }} className="inline-flex h-11 items-center gap-2 rounded-xl border-2 border-foreground px-4 font-semibold">
+          <button type="button" onClick={() => { reaction.reset(); setRounds((n) => n + 1); setI(0); setShown(false); setMissed([]); onMove?.(0, []); }} className="inline-flex h-11 items-center gap-2 rounded-xl border-2 border-foreground px-4 font-semibold">
             <RotateCcw className="size-4" aria-hidden /> Again
           </button>
           {onDone ? (
@@ -143,7 +150,9 @@ export function CardDeck({
 
   const c = items[i];
   const next = (knew: boolean) => {
-    if (!knew) setMissed([...missed, i]);
+    const now = knew ? missed : [...missed, i];
+    setMissed(now);
+    onMove?.(i + 1, now);
     reaction.onAnswer(knew);
     setShown(false);
     setI(i + 1);
@@ -256,6 +265,25 @@ function YourAnswer({ m, pick, className }: { m: Mcq; pick: number | undefined; 
 /** A stable id for a study question in the answer history (its text, hashed). */
 export { mcqKey };
 
+/** The test the student left unfinished (kept with their study progress), or null. Not during the first paint of a page. */
+export function openTestOf(testKey: string): OpenTest | null {
+  const study = getLearnState()?.study;
+  const o = study ? cleanOpen(study.open, study.tests)?.[testKey] : null;
+  return begun(o) ? o : null;
+}
+
+/** Said when a test opens where it was left. */
+function BackAgain({ onRestart }: { onRestart: () => void }) {
+  return (
+    <div role="status" className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[var(--ds-radius)] bg-[var(--ds-tint)] px-4 py-2 text-sm">
+      <span className="min-w-0">You are back where you stopped. Your answers are kept.</span>
+      <button type="button" onClick={onRestart} className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-4">
+        <RotateCcw className="size-4" aria-hidden /> Start again
+      </button>
+    </div>
+  );
+}
+
 const TEST_INTRO = ["Pass mark: 80%. Your best score counts."];
 
 export function TestRunner({
@@ -291,23 +319,83 @@ export function TestRunner({
   grade?: (moduleId: string, picks: Record<string, number>) => Promise<ModuleTestGrade>;
 }) {
   useHistoryPrefetch(historyTool);
-  const [items, setItems] = React.useState(given);
+  const keyOf = (m: Mcq) => mcqKey(moduleId, m);
+  // An unfinished try comes back to the same question with its answers. A runner that starts at once (a
+  // checkpoint) is only ever drawn in the browser and reads it here; the others wait for the first paint below.
+  const readKept = () => {
+    const o = openTestOf(moduleId);
+    const back = o ? resumeOn(o, given, keyOf, !retry) : null;
+    return o && back ? { n: o.n, r: o.r, items: back.items, i: back.i, picks: Object.fromEntries(back.items.flatMap((m, k) => (back.picks[keyOf(m)] === undefined ? [] : [[k, back.picks[keyOf(m)] as number]]))) as Record<number, number> } : null;
+  };
+  const [first] = React.useState(() => (autoStart ? readKept() : null));
+  const [resumed, setResumed] = React.useState(!!first);
+  // Which try this is (n) and which "Start again" inside it (r).
+  const run = React.useRef({ n: first?.n ?? getLearnState()?.study.tests[moduleId]?.tries ?? 0, r: first?.r ?? 0 });
+  const [items, setItems] = React.useState(first?.items ?? given);
   // Set when "Try again" has nothing left to ask (every question already right).
   const [allRight, setAllRight] = React.useState(false);
   const sent = React.useRef(false);
   // Options are shown in a new order each attempt (the same after reopening, and in the app); picks stay the original places.
   const sittingNow = () => testSitting(learnOwner(), getLearnState()?.study.tests[moduleId]?.tries);
-  const [sitting, setSitting] = React.useState(sittingNow);
+  const [sitting, setSitting] = React.useState(() => (first ? testSitting(learnOwner(), first.n) : sittingNow()));
   const orderOf = (m: Mcq) => optionOrder(m.options, sitting, mcqKey(moduleId, m));
   const reorder = () => {
     setSitting(sittingNow());
     const next = retry ? retry() : orderFor(historyTool, given, (m) => mcqKey(moduleId, m));
     if (!next.length) return false;
     setItems(next);
+    run.current = { n: getLearnState()?.study.tests[moduleId]?.tries ?? 0, r: 0 };
+    setResumed(false);
     return true;
   };
-  const [i, setI] = React.useState(autoStart ? 0 : -1);
-  const [picks, setPicks] = React.useState<Record<number, number>>({});
+  const [i, goTo] = React.useState(first?.i ?? (autoStart ? 0 : -1));
+  const [picks, setPicks] = React.useState<Record<number, number>>(first?.picks ?? {});
+  /** Keep this try with the student's study progress: in the browser now, on the server within seconds. */
+  const keep = (now: { i: number; picks: Record<number, number>; items?: Mcq[]; empty?: boolean }) => {
+    const s = getLearnState();
+    if (!s || (!now.empty && !Object.keys(now.picks).length)) return;
+    const list = now.items ?? items;
+    const o: OpenTest = { ...run.current, at: Date.now(), q: list.map(keyOf), p: list.map((_, k) => now.picks[k] ?? -1), i: Math.max(0, now.i) };
+    setLearnState({ ...s, study: { ...s.study, open: { ...cleanOpen(s.study.open, s.study.tests), [moduleId]: o } } }, { waitMs: SLOW_SAVE_MS });
+  };
+  const setI = (to: number) => {
+    goTo(to);
+    keep({ i: to, picks });
+  };
+  const choose = (j: number) => {
+    const next = { ...picks, [i]: j };
+    setPicks(next);
+    keep({ i, picks: next });
+  };
+  /** "Start again": the kept answers go, here and on the student's other devices. */
+  const restart = () => {
+    const r = run.current.r + 1;
+    const next = retry ? retry() : given;
+    const list = next.length ? next : items;
+    const n = run.current.n;
+    run.current = { n, r };
+    setItems(list);
+    setPicks({});
+    goTo(0);
+    setFailed(null);
+    setResumed(false);
+    keep({ i: 0, picks: {}, items: list, empty: true });
+  };
+  const comeBack = React.useEffectEvent(() => {
+    const back = i < 0 ? readKept() : null;
+    if (!back) return;
+    run.current = { n: back.n, r: back.r };
+    setSitting(testSitting(learnOwner(), back.n));
+    setItems(back.items);
+    setPicks(back.picks);
+    goTo(back.i);
+    setResumed(true);
+  });
+  React.useEffect(() => {
+    if (autoStart) return;
+    const id = window.setTimeout(() => comeBack(), 0);
+    return () => window.clearTimeout(id);
+  }, [autoStart]);
   const [done, setDone] = React.useState(false);
   const [attempt, setAttempt] = React.useState(0);
   // Server-graded tests: the marked sitting, and whether it is being marked or failed.
@@ -379,7 +467,7 @@ export function TestRunner({
             <li key={t}>{t}</li>
           ))}
         </ul>
-        <button type="button" onClick={() => { reorder(); setI(0); }} className={cn(v2Lime, "mt-2 w-full md:w-fit md:min-w-60")}>
+        <button type="button" onClick={() => { reorder(); goTo(0); }} className={cn(v2Lime, "mt-2 w-full md:w-fit md:min-w-60")}>
           Start <ArrowRight className="size-5" aria-hidden />
         </button>
       </div>
@@ -414,7 +502,7 @@ export function TestRunner({
                 setAttempt((n) => n + 1);
                 setPicks({});
                 setDone(false);
-                setI(0);
+                goTo(0);
                 toTop();
               }}
               className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-[var(--ds-radius)] border-[1.5px] border-primary px-5 type-body font-semibold text-primary"
@@ -461,6 +549,7 @@ export function TestRunner({
     const left = items.length - Object.keys(picks).length;
     return (
       <div ref={top} className="flex scroll-mt-shell flex-col gap-4" aria-live="polite">
+        {resumed ? <BackAgain onRestart={restart} /> : null}
         <div className="flex items-center justify-between gap-3 type-small text-muted-foreground">
           <span className="font-semibold">{label}</span>
           <span className="flex items-center gap-1">
@@ -482,7 +571,7 @@ export function TestRunner({
               type="button"
               role="radio"
               aria-checked={pick === j}
-              onClick={() => setPicks({ ...picks, [i]: j })}
+              onClick={() => choose(j)}
               className={cn(
                 "flex min-h-14 items-center gap-3 rounded-[var(--ds-radius)] border-[1.5px] px-4 py-3 text-left type-body outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring",
                 pick === j ? "border-foreground bg-[var(--ds-tint)] font-semibold" : "border-[var(--ds-card-line)] hover:border-foreground",
@@ -529,7 +618,7 @@ export function TestRunner({
             <li key={t}>{t}</li>
           ))}
         </ul>
-        <button type="button" onClick={() => { reorder(); setI(0); }} className="btn-sweep mt-5 inline-flex h-12 items-center gap-2 rounded-2xl border-2 border-foreground bg-primary px-6 font-bold text-primary-foreground hard-shadow-sm">
+        <button type="button" onClick={() => { reorder(); goTo(0); }} className="btn-sweep mt-5 inline-flex h-12 items-center gap-2 rounded-2xl border-2 border-foreground bg-primary px-6 font-bold text-primary-foreground hard-shadow-sm">
           Start <ArrowRight className="size-5" aria-hidden />
         </button>
       </div>
@@ -564,7 +653,7 @@ export function TestRunner({
                 setAttempt((n) => n + 1);
                 setPicks({});
                 setDone(false);
-                setI(0);
+                goTo(0);
                 toTop();
               }}
               className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-md border-2 border-primary px-3 py-1.5 text-sm font-semibold text-primary"
@@ -607,6 +696,7 @@ export function TestRunner({
   return (
     <div ref={top} className="relative isolate overflow-hidden rounded-3xl border-2 border-foreground bg-card p-4 sm:p-6" aria-live="polite">
       <HalftoneCorner />
+      {resumed ? <BackAgain onRestart={restart} /> : null}
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span className="font-semibold text-link">{label}</span>
         <span className="flex items-center gap-1">
@@ -630,7 +720,7 @@ export function TestRunner({
             type="button"
             role="radio"
             aria-checked={pick === j}
-            onClick={() => setPicks({ ...picks, [i]: j })}
+            onClick={() => choose(j)}
             className={cn("flex items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-left transition-colors", pick === j ? "border-foreground bg-brand text-brand-foreground" : "border-foreground/30 hover:border-foreground")}
           >
             <span className="grid size-6 shrink-0 place-items-center rounded-full border-2 border-current text-xs font-semibold">{String.fromCharCode(97 + at)}</span>

@@ -20,6 +20,7 @@
 import { istToday } from "@/lib/practice/streaks";
 import { daysInARow } from "@/lib/points/streak";
 import type { CoachData } from "./adaptive";
+import { cleanOpen, type OpenTests } from "@/lib/study/open-test";
 
 export type LessonStats = { stars: 0 | 1 | 2 | 3; best: number; plays: number };
 export type SrsCard = { box: number; due: string };
@@ -176,6 +177,8 @@ export type StudyProgress = {
   acts: Record<string, Record<string, string>>;
   /** Where the student last was, for "Continue". */
   last: { module: string; section: string } | null;
+  /** Tests started and not finished, to come back to (src/lib/study/open-test.ts). */
+  open?: OpenTests;
 };
 
 export function emptyStudy(): StudyProgress {
@@ -382,7 +385,8 @@ function normaliseStudy(raw: unknown): StudyProgress {
   ) as StudyProgress["tests"];
   const acts = Object.fromEntries(Object.entries(r.acts ?? {}).map(([k, v]) => [k, strMap(v)]));
   const last = r.last && typeof r.last.module === "string" && typeof r.last.section === "string" ? { module: r.last.module, section: r.last.section } : null;
-  return { done: strMap(r.done), secs, tests, written: strMap(r.written), acts, last };
+  const open = cleanOpen(r.open, tests);
+  return { done: strMap(r.done), secs, tests, written: strMap(r.written), acts, last, ...(open ? { open } : {}) };
 }
 
 /** Award XP outside a quiz (finishing a section, a test, a written task): daily goal, streak, history. */
