@@ -7,7 +7,7 @@ import { listWritten } from "./written-server";
 import { historyItem, type Mark, type WrittenKind } from "./written";
 
 export type MineRow = WrittenCard & { tries: number; at: number; first: Mark | null; last: Mark | null; writing: boolean };
-export type WrittenHome = { kind: WrittenKind; subjects: PickerSubject[]; /** Weak ones whose time has come. */ due: WrittenCard[]; mine: MineRow[] };
+export type WrittenHome = { kind: WrittenKind; subjects: PickerSubject[]; /** Weak ones whose time has come. */ due: WrittenCard[]; mine: MineRow[]; /** Three to start with, for a student who has not written one yet. */ starters: WrittenCard[] };
 
 export async function writtenHome(userId: string, kind: WrittenKind, now = Date.now()): Promise<WrittenHome> {
   const [all, book] = await Promise.all([listWritten(userId), loadHistory(userId, "long")]);
@@ -20,7 +20,9 @@ export async function writtenHome(userId: string, kind: WrittenKind, now = Date.
     .sort((a, b) => (a.due ?? 0) - (b.due ?? 0))
     .slice(0, 5)
     .map((r) => ({ kind, item: r.item.replace(/^short:/, "") }));
-  return { kind, subjects: pickerSubjects(kind), due: writtenCards(due), mine: mine.slice(0, 100) };
+  const pool = mine.length ? [] : writtenPool(kind);
+  const starters = pickRound(pool, (x) => historyItem(kind, x.id), book.map, now, requestRng(userId), 3).map((x) => ({ kind, item: x.id }));
+  return { kind, subjects: pickerSubjects(kind), due: writtenCards(due), mine: mine.slice(0, 100), starters: writtenCards(starters) };
 }
 
 /** One question to open now: never tried first, then weak ones, then the oldest. Null when nothing fits the choice. */

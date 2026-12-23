@@ -52,8 +52,8 @@ export async function addMyPhoto(base64: string): Promise<{ path: string } | { e
 }
 
 /** The teacher's marks. */
-export async function saveMarks(id: string, ticks: number[], comment: string): Promise<{ error: string | null }> {
+export async function saveMarks(id: string, ticks: number[], comment: string, sentAt?: string): Promise<{ error: string | null }> {
   const admin = await requireSuperAdmin();
   if (!admin) return { error: "Only a full admin can mark answers." };
-  return markReview(String(id), admin.id, Array.isArray(ticks) ? ticks : [], String(comment ?? ""));
+  return markReview(String(id), admin.id, Array.isArray(ticks) ? ticks : [], String(comment ?? ""), typeof sentAt === "string" ? sentAt : undefined);
 }

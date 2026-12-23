@@ -190,12 +190,26 @@ export function improveTry(tries: readonly WrittenTry[], by: string, now: number
 
 /* -------------------------------------------------- marks and history */
 
-/** The question's marks shared over its key points, in half marks, the first points a little more. They always add up. */
-export function pointMarks(marks: number, points: number): number[] {
+/**
+ * The question's marks shared over its key points, in half marks, the first
+ * points a little more. They always add up. `light`: points that only name a
+ * part of the answer ("Conclusion"); they get at most one mark, and the
+ * points with content share the rest.
+ */
+export function pointMarks(marks: number, points: number, light: readonly number[] = []): number[] {
   if (points < 1) return [];
   const halves = Math.round(marks * 2);
-  const each = Math.floor(halves / points);
-  return Array.from({ length: points }, (_, i) => (each + (i < halves % points ? 1 : 0)) / 2);
+  const small = new Set(light.length < points ? light : []);
+  const one = Math.min(2, Math.floor(halves / points));
+  const heavy = points - small.size;
+  const left = halves - one * small.size;
+  let k = 0;
+  return Array.from({ length: points }, (_, i) => {
+    if (small.has(i)) return one / 2;
+    const x = Math.floor(left / heavy) + (k < left % heavy ? 1 : 0);
+    k++;
+    return x / 2;
+  });
 }
 
 /** Marks for the points ticked. */

@@ -48,15 +48,19 @@ describe("long answer", () => {
     fireEvent.change(box(), { target: { value: "Depressed mood with loss of interest." } });
     click(/Check my answer/);
 
-    const list = screen.getByRole("list", { name: "What the marks are for" });
+    const list = screen.getByRole("group", { name: "What the marks are for" });
     const ticks = within(list).getAllByRole("checkbox") as HTMLInputElement[];
     expect(ticks.map((t) => t.checked)).toEqual([true, true, false]);
-    expect(within(list).getByText("We did not see this")).toBeInTheDocument();
+    expect(within(list).getByText("Key words found")).toBeInTheDocument();
+    expect(within(list).getByText("Did you write these?")).toBeInTheDocument();
+    // The words we found are marked in the student's own text.
+    expect([...document.querySelectorAll("mark")].map((m) => m.textContent)).toContain("Depressed");
     expect(list.textContent).not.toMatch(/wrong/i);
     expect(screen.getByRole("status")).toHaveTextContent("7 of 10 marks");
 
     click("Save my marks");
     expect(h.notes.at(-1)).toEqual(["long", "q1", true]);
+    expect(screen.getByText("Add these next time")).toBeInTheDocument();
     // Our answer opens on the part that was missed.
     expect(screen.getByText("Sleep text").closest("details")).toHaveAttribute("open");
     expect(screen.getByText("Features text").closest("details")).not.toHaveAttribute("open");
@@ -114,7 +118,10 @@ describe("long answer", () => {
     expect(h.sent).toHaveLength(1);
     unmount();
     render(<LongDesk {...long} tries={[t]} reviews={[{ n: 1, status: "marked", ticks: [0, 1], comment: "Say more about sleep.", markedAt: null }]} />);
-    expect(screen.getByText("Your teacher gave 7 of 10")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("7 of 10 marks");
+    expect(screen.getByText("From your teacher")).toBeInTheDocument();
+    expect(screen.getByText("You gave yourself 3.5")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /Early waking/ })).toBeDisabled();
     expect(screen.getByText("Say more about sleep.")).toBeInTheDocument();
   });
 });
@@ -129,7 +136,8 @@ describe("short answer", () => {
     expect(screen.getByText(/We saw: .*pleasure/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("checkbox"));
     click("Save my marks");
-    expect(screen.getByRole("heading", { name: "You gave yourself 2 of 2" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Your marks" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("2 of 2 marks");
     expect(h.notes.at(-1)).toEqual(["long", "short:q1", true]);
     expect(screen.getByText("Our short answer")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Next question/ })).toHaveAttribute("href", "/next");

@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Eye, Send } from "lucide-react";
-import { Choices, Fold, Section, Tint, fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds";
+import { ArrowRight, Camera, Keyboard, Send } from "lucide-react";
+import { Fold, Section, fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds";
 import { historyFor, noteAnswer, useHistoryPrefetch } from "@/lib/history/client";
 import { haptic } from "@/lib/haptics";
 import { useGrow } from "@/lib/hooks/use-grow";
@@ -14,7 +14,7 @@ import type { WrittenItem } from "@/lib/prep/written-items";
 import type { MyReview } from "@/lib/prep/written-server";
 import { useWritten } from "@/lib/prep/written-store";
 import { cn } from "@/lib/utils";
-import { AnswerParts, Photos, PointList, SaveWord, Steps, Timer, markWord, num, writeBox, type SectionView } from "./parts";
+import { AnswerParts, OwnText, Photos, PointList, SaveWord, Score, Steps, Switch, Timer, num, panel, paperBox, paperFrame, paperStyle, softBox, type SectionView } from "./parts";
 
 export type DeskProps = {
   owner: string;
@@ -107,6 +107,9 @@ export function LongDesk(p: DeskProps) {
   ];
   const doneSteps = new Set([...(planText.trim() ? ["plan"] : []), ...(wrote ? ["write"] : []), ...(done ? ["check"] : []), ...(done && t.n > 1 ? ["improve"] : [])]);
   const improving = t.n > 1 && !done;
+  const perfect = done && !!item.points.length && t.check!.v.ticks.length >= item.points.length;
+  const review = p.reviews.find((r) => r.n === t.n);
+  const checks = React.useMemo(() => (body.trim() ? checkPoints(item.points, body) : null), [item.points, body]);
   const heading = (words: string, line: string) => (
     <div className="space-y-1">
       <h2 ref={top} tabIndex={-1} className="scroll-mt-24 type-h3 outline-hidden">
@@ -136,24 +139,32 @@ export function LongDesk(p: DeskProps) {
               <label htmlFor="answer-plan" className={labelClass}>
                 Your points
               </label>
+              <div className={paperFrame}>
               <textarea
                 id="answer-plan"
-                rows={5}
+                rows={6}
+                style={paperStyle}
                 value={planText}
                 maxLength={4000}
                 onChange={(e) => {
                   setPlan(e.target.value);
                   w.edit({ plan: lines(e.target.value) });
                 }}
-                className={cn(fieldClass, "min-h-36 resize-y py-3 leading-relaxed")}
+                className={cn(paperBox, "min-h-[11.25rem]")}
               />
+              </div>
             </div>
             {showPlan ? (
               <div className="min-w-0 space-y-2">
                 <h3 className={labelClass}>Our plan</h3>
-                <ol className="list-decimal space-y-1.5 pl-6 type-body [overflow-wrap:anywhere]">
+                <ol className={cn(softBox, "space-y-2.5")}>
                   {item.plan.map((x, i) => (
-                    <li key={i}>{x}</li>
+                    <li key={i} className="flex min-w-0 gap-3 type-body">
+                      <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-bold text-background tabular-nums">
+                        {i + 1}
+                      </span>
+                      <span className="min-w-0 [overflow-wrap:anywhere]">{x}</span>
+                    </li>
                   ))}
                 </ol>
               </div>
@@ -174,21 +185,37 @@ export function LongDesk(p: DeskProps) {
 
       {step === "write" ? (
         <section className="flex min-w-0 flex-col gap-4">
-          {improving ? heading("Now make it better", "Your first try is kept. Add what was missing.") : heading("Now write your answer", "Type it, or write on paper as in the exam and add a photo.")}
+          {improving ? heading("Now make it better", "Your last try is kept. Add what was missing.") : heading("Now write your answer", "Type it, or write on paper as in the exam and add a photo.")}
           {improving && last?.check ? <Missed item={item} ticks={last.check.v.ticks} /> : planText.trim() ? <Fold title="Your plan"><PlainList items={lines(planText)} /></Fold> : null}
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <Choices label="How to answer" value={onPaper ? "paper" : "type"} options={[{ id: "type", label: "Type" }, { id: "paper", label: "Photo of paper" }]} onChange={(v) => setPaper(v === "paper")} />
-            <Timer minutes={p.minutes} />
-          </div>
+          <Switch
+            label="How to answer"
+            value={onPaper ? "paper" : "type"}
+            options={[
+              { id: "type", label: "Type", icon: <Keyboard aria-hidden /> },
+              { id: "paper", label: "Photo of paper", icon: <Camera aria-hidden /> },
+            ]}
+            onChange={(v) => setPaper(v === "paper")}
+          />
           {onPaper ? (
-            <Photos paths={photos} urls={p.photoUrls} onChange={(v) => w.edit({ photos: v })} />
+            <div className="min-w-0 space-y-3">
+              <Photos paths={photos} urls={p.photoUrls} onChange={(v) => w.edit({ photos: v })} />
+              <div className="flex min-w-0 items-center justify-between gap-4">
+                <Timer minutes={p.minutes} />
+                {wrote ? <SaveWord state={w.state} /> : null}
+              </div>
+            </div>
           ) : (
-            <textarea ref={area} aria-label="Your answer" value={body} maxLength={BODY_MAX} rows={9} onChange={(e) => w.edit({ body: e.target.value })} className={writeBox} />
+            <div className={paperFrame}>
+              <textarea ref={area} aria-label="Your answer" value={body} maxLength={BODY_MAX} rows={10} style={paperStyle} onChange={(e) => w.edit({ body: e.target.value })} className={cn(paperBox, "max-h-[70vh] min-h-[18.75rem]")} />
+              <div className="flex min-h-12 min-w-0 items-center justify-between gap-4 border-t border-[var(--ds-hairline)] pr-4 pl-1 sm:pl-2">
+                <Timer minutes={p.minutes} />
+                <span className="flex min-w-0 items-center gap-3">
+                  <Words text={body} />
+                  {wrote ? <SaveWord state={w.state} /> : null}
+                </span>
+              </div>
+            </div>
           )}
-          <p className="flex min-h-5 min-w-0 flex-wrap justify-between gap-x-4">
-            <Words text={body} />
-            {wrote ? <SaveWord state={w.state} /> : null}
-          </p>
           <Kept t={t} />
           <button type="button" className={primaryButton} disabled={!wrote} onClick={() => go("check")}>
             Check my answer <ArrowRight aria-hidden />
@@ -197,38 +224,49 @@ export function LongDesk(p: DeskProps) {
       ) : null}
 
       {step === "check" && wrote ? (
-        <section className="flex min-w-0 flex-col gap-5">
+        <section className="flex min-w-0 flex-col gap-6">
           {done
-            ? heading(`You gave yourself ${num(scoreFor(item, t.check!.v.ticks))} of ${outOf(item)}`, t.peek ? "You opened our full answer before you checked." : "Read what you missed, then improve it.")
-            : heading("Now check it", body.trim() ? "We looked for the key words. Tick what you wrote, and untick what you did not." : "Look at your page and tick what you wrote.")}
-          <div className="grid min-w-0 gap-6 lg:grid-cols-2">
+            ? heading("Your marks", t.peek ? "You opened our full answer before you checked." : perfect ? "You had every point." : "Read what you missed, then improve it.")
+            : heading("Now check it", body.trim() ? "We looked for the key words in your answer. You decide the marks." : "Look at your page and tick what you wrote.")}
+          <div className="grid min-w-0 gap-6 lg:grid-cols-2 lg:gap-8">
             <div className="min-w-0 lg:order-2">
-              <Marking item={item} t={t} edit={w.edit} review={p.reviews.find((r) => r.n === t.n)} onDone={() => requestAnimationFrame(() => top.current?.focus())} />
+              <Marking
+                item={item}
+                t={t}
+                edit={w.edit}
+                review={review}
+                was={last?.check?.v.done ? scoreFor(item, last.check.v.ticks) : null}
+                onDone={() => requestAnimationFrame(() => top.current?.scrollIntoView({ block: "start" }))}
+                actions={
+                  <>
+                    {perfect ? null : (
+                      <button type="button" className={primaryButton} onClick={improve}>
+                        Improve it <ArrowRight aria-hidden />
+                      </button>
+                    )}
+                    <SendButton t={t} review={review} />
+                    <Link href={p.next} className={perfect ? primaryButton : cn(textButton, "justify-center")}>
+                      Next question {perfect ? <ArrowRight aria-hidden /> : null}
+                    </Link>
+                  </>
+                }
+              />
             </div>
-            <div className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto">
-              <div className="flex min-w-0 items-center justify-between gap-3">
-                <h3 className={labelClass}>Your answer</h3>
+            <div className="min-w-0 space-y-2 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-8rem)] lg:self-start lg:overflow-y-auto">
+              <div className="flex min-h-11 min-w-0 items-center justify-between gap-3">
+                <h3 className="type-body font-bold">Your answer</h3>
                 {!done ? (
                   <button type="button" className={textButton} onClick={() => go("write")}>
                     Change it
                   </button>
                 ) : null}
               </div>
-              {photos.length ? <Photos paths={photos} urls={p.photoUrls} locked /> : null}
-              {body.trim() ? <p className="type-body leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{body}</p> : null}
+              <div className={cn(panel, "space-y-4 p-4 sm:p-5")}>
+                {photos.length ? <Photos paths={photos} urls={p.photoUrls} locked /> : null}
+                {body.trim() ? <OwnText text={body} checks={checks} /> : null}
+              </div>
             </div>
           </div>
-          {done ? (
-            <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <button type="button" className={primaryButton} onClick={improve}>
-                Improve it <ArrowRight aria-hidden />
-              </button>
-              <SendButton t={t} review={p.reviews.find((r) => r.n === t.n)} />
-              <Link href={p.next} className={cn(quietButton, "min-h-[3.25rem]")}>
-                Next question
-              </Link>
-            </div>
-          ) : null}
         </section>
       ) : null}
 
@@ -237,12 +275,22 @@ export function LongDesk(p: DeskProps) {
       ) : showAll ? (
         full
       ) : (
-        <button type="button" className={cn(textButton, "self-start")} onClick={showFull}>
-          <Eye aria-hidden /> Show our full answer
-        </button>
+        <ShowBar onShow={showFull} />
       )}
 
       {w.tries.length > 1 && step === "check" ? <Before item={item} tries={w.tries.filter((x) => x.n < t.n)} /> : null}
+    </div>
+  );
+}
+
+/** Our full answer, one tap away at any time. */
+function ShowBar({ onShow }: { onShow: () => void }) {
+  return (
+    <div className={cn(panel, "flex items-center justify-between gap-3 py-2 pr-2 pl-4")}>
+      <p className="min-w-0 type-body font-semibold">Our full answer</p>
+      <button type="button" aria-label="Show our full answer" className={quietButton} onClick={onShow}>
+        Show
+      </button>
     </div>
   );
 }
@@ -261,10 +309,10 @@ function Missed({ item, ticks }: { item: WrittenItem; ticks: readonly number[] }
   const missed = item.points.filter((_, i) => !ticks.includes(i));
   if (!missed.length) return null;
   return (
-    <Tint className="space-y-2">
-      <h3 className={labelClass}>Missing last time</h3>
+    <div className={cn(softBox, "space-y-2")}>
+      <h3 className="type-body font-bold">Missing last time</h3>
       <PlainList items={missed} />
-    </Tint>
+    </div>
   );
 }
 
@@ -273,7 +321,7 @@ function Words({ text }: { text: string }) {
   const n = wordsIn(text);
   if (!n) return <span />;
   return (
-    <button type="button" className="min-h-6 cursor-pointer type-small text-muted-foreground tabular-nums outline-hidden focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setOff(!off)} aria-label={off ? "Show the word count" : `${n} words. Hide the word count`}>
+    <button type="button" className="min-h-11 cursor-pointer type-small text-muted-foreground tabular-nums outline-hidden focus-visible:ring-2 focus-visible:ring-ring" onClick={() => setOff(!off)} aria-label={off ? "Show the word count" : `${n} words. Hide the word count`}>
       {off ? "Show words" : `${n} ${n === 1 ? "word" : "words"}`}
     </button>
   );
@@ -295,8 +343,8 @@ function Kept({ t }: { t: WrittenTry }) {
   );
 }
 
-/** The point list with marks: what we saw, what the student says, and the teacher's marks when they come. */
-function Marking({ item, t, edit, review, onDone }: { item: WrittenItem; t: WrittenTry; edit: (e: { check: SelfCheck }) => WrittenTry; review?: MyReview; onDone: () => void }) {
+/** The marks, then the point list: what we found, what the student says, and the teacher's marks when they come. */
+function Marking({ item, t, edit, review, was = null, onDone, actions }: { item: WrittenItem; t: WrittenTry; edit: (e: { check: SelfCheck }) => WrittenTry; review?: MyReview; /** The marks of the try before. */ was?: number | null; onDone: () => void; /** What to do next, once the marks are saved. */ actions: React.ReactNode }) {
   const text = t.body?.v ?? "";
   const checks = React.useMemo(() => (text.trim() ? checkPoints(item.points, text) : null), [item.points, text]);
   const check = t.check?.v ?? firstCheck(checks, item.points.length);
@@ -305,26 +353,35 @@ function Marking({ item, t, edit, review, onDone }: { item: WrittenItem; t: Writ
     const next = [...list].sort((a, b) => a - b);
     return edit({ check: { ticks: next, said: next.filter((i) => checks !== null && checks[i]?.state !== "seen"), total: item.points.length, done } });
   };
-  const five = item.shape === "points";
+  const marked = review?.status === "marked";
+  const given = new Set(review?.ticks ?? []);
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      {review?.status === "marked" ? (
-        <Tint className="space-y-1">
-          <p className="type-body font-bold">
-            Your teacher gave {num(scoreFor(item, review.ticks ?? []))} of {outOf(item)}
-          </p>
-          {review.comment ? <p className="type-body whitespace-pre-wrap [overflow-wrap:anywhere]">{review.comment}</p> : null}
-        </Tint>
-      ) : review ? (
-        <p className="type-small text-muted-foreground">Sent to your teacher. You will get a notice when it is marked.</p>
+    <div className="flex min-w-0 flex-col gap-6">
+      <div className={cn(panel, "flex flex-col gap-4 p-4 sm:p-5")}>
+        {marked ? (
+          <>
+            <Score live got={scoreFor(item, given)} of={outOf(item)} label="From your teacher" />
+            {review.comment ? <p className={cn(softBox, "type-body whitespace-pre-wrap [overflow-wrap:anywhere]")}>{review.comment}</p> : null}
+            <p className="type-small text-muted-foreground tabular-nums">You gave yourself {num(scoreFor(item, ticks))}</p>
+          </>
+        ) : (
+          <Score live got={scoreFor(item, ticks)} of={outOf(item)} label={item.shape === "points" ? "Any 5 count" : check.done ? "Marked by you" : "Your marks so far"} was={was} />
+        )}
+        {check.done ? <div className="flex min-w-0 flex-col gap-2">{actions}</div> : null}
+      </div>
+      {review && !marked ? (
+        <p className={cn(softBox, "type-small font-semibold")}>Sent to your teacher. You will get a notice when it is marked.</p>
       ) : null}
       <PointList
+        key={marked ? "teacher" : check.done ? "done" : "checking"}
         name="What the marks are for"
         points={item.points}
         marks={item.pointMarks}
         checks={checks}
-        ticks={ticks}
-        by={review?.status === "marked" ? new Set(review.ticks ?? []) : null}
+        ticks={marked ? given : ticks}
+        done={check.done || marked}
+        locked={marked}
+        own={marked ? ticks : null}
         onTick={(i, on) => {
           const n = new Set(ticks);
           if (on) n.add(i);
@@ -334,12 +391,6 @@ function Marking({ item, t, edit, review, onDone }: { item: WrittenItem; t: Writ
           if (check.done) noteAnswer("long", historyItem(item.kind, item.id), verdictOf(next));
         }}
       />
-      <p role="status" className="flex items-baseline justify-between gap-3 type-body font-bold tabular-nums">
-        <span>{five ? "Any 5 count" : "Your marks"}</span>
-        <span>
-          {num(scoreFor(item, ticks))} of {markWord(outOf(item))}
-        </span>
-      </p>
       {!check.done ? (
         <button
           type="button"
@@ -422,7 +473,7 @@ function Before({ item, tries }: { item: WrittenItem; tries: readonly WrittenTry
 
 const ASK = {
   lines: { say: "Answer in 3 to 5 lines", rows: 5 },
-  line: { say: "Answer in one line", rows: 2 },
+  line: { say: "Answer in one or two lines", rows: 2 },
   points: { say: "Give 5 key points", rows: 1 },
   long: { say: "", rows: 5 },
 } as const;
@@ -438,6 +489,9 @@ export function ShortDesk(p: DeskProps) {
   const [open, setOpen] = React.useState(false);
   const [showAll, setShowAll] = React.useState(false);
   const checking = !!body.trim() && (done || open);
+  const last = w.tries.find((x) => x.n === t.n - 1);
+  const perfect = done && !!item.points.length && scoreFor(item, t.check!.v.ticks) >= outOf(item);
+  const checks = React.useMemo(() => (body.trim() ? checkPoints(item.points, body) : null), [item.points, body]);
   const result = React.useRef<HTMLHeadingElement>(null);
   const area = useGrow(body, !checking);
   const five = Array.from({ length: 5 }, (_, i) => body.split("\n")[i] ?? "");
@@ -454,93 +508,107 @@ export function ShortDesk(p: DeskProps) {
     <div className="flex min-w-0 flex-col gap-5" aria-busy={!w.ready}>
       {!checking ? (
         <section className="flex min-w-0 flex-col gap-4">
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-            <h2 className="type-h3">{ASK[item.shape].say}</h2>
-            <Timer minutes={p.minutes} />
+          <h2 className="type-h3">{ASK[item.shape].say}</h2>
+          <div className={paperFrame}>
+            {item.shape === "points" ? (
+              <ol className="divide-y divide-[var(--ds-hairline)]">
+                {five.map((v, i) => (
+                  <li key={i} className="flex min-w-0 items-center gap-3 pl-4 focus-within:bg-[var(--ds-tint)]">
+                    <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-full border-2 text-xs font-bold tabular-nums transition-colors duration-[var(--ds-state)]", v.trim() ? "border-foreground bg-primary text-primary-foreground" : "border-[var(--ds-card-line)] text-muted-foreground")}>
+                      {i + 1}
+                    </span>
+                    <input
+                      aria-label={`Point ${i + 1}`}
+                      value={v}
+                      maxLength={300}
+                      enterKeyHint="next"
+                      onKeyDown={(e) => {
+                        if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+                        e.preventDefault();
+                        e.currentTarget.closest("li")?.nextElementSibling?.querySelector("input")?.focus();
+                      }}
+                      onChange={(e) => w.edit({ body: five.map((x, k) => (k === i ? e.target.value.replace(/\n/g, " ") : x)).join("\n") })}
+                      className="min-h-14 w-full min-w-0 bg-transparent pr-4 text-base outline-hidden"
+                    />
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <textarea ref={area} aria-label="Your answer" value={body} maxLength={3000} rows={ASK[item.shape].rows} style={paperStyle} onChange={(e) => w.edit({ body: e.target.value })} className={cn(paperBox, item.shape === "line" ? "min-h-[3.75rem]" : "min-h-[9.375rem]")} />
+            )}
+            <div className="flex min-h-12 min-w-0 items-center justify-between gap-4 border-t border-[var(--ds-hairline)] pr-4 pl-1 sm:pl-2">
+              <Timer minutes={p.minutes} />
+              {body.trim() ? <SaveWord state={w.state} /> : null}
+            </div>
           </div>
-          {item.shape === "points" ? (
-            <ol className="space-y-2">
-              {five.map((v, i) => (
-                <li key={i} className="flex min-w-0 items-center gap-3">
-                  <span aria-hidden className="w-5 shrink-0 type-body font-bold tabular-nums">
-                    {i + 1}
-                  </span>
-                  <input
-                    aria-label={`Point ${i + 1}`}
-                    value={v}
-                    maxLength={300}
-                    enterKeyHint="next"
-                    onKeyDown={(e) => {
-                      if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
-                      e.preventDefault();
-                      e.currentTarget.closest("li")?.nextElementSibling?.querySelector("input")?.focus();
-                    }}
-                    onChange={(e) => w.edit({ body: five.map((x, k) => (k === i ? e.target.value.replace(/\n/g, " ") : x)).join("\n") })}
-                    className={fieldClass}
-                  />
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <textarea ref={area} aria-label="Your answer" value={body} maxLength={3000} rows={ASK[item.shape].rows} onChange={(e) => w.edit({ body: e.target.value })} className={cn(fieldClass, "resize-none py-3 leading-relaxed [field-sizing:content]", item.shape === "line" ? "min-h-20" : "min-h-36")} />
-          )}
           <Kept t={t} />
           <button type="button" className={primaryButton} disabled={!body.trim()} onClick={check}>
             Check my answer
           </button>
         </section>
       ) : (
-        <section className="flex min-w-0 flex-col gap-4">
+        <section className="flex min-w-0 flex-col gap-5">
           <div className="space-y-1">
-            <h2 ref={result} tabIndex={-1} className="type-h3 outline-hidden">
-              {done ? `You gave yourself ${num(scoreFor(item, t.check!.v.ticks))} of ${outOf(item)}` : "Is this right?"}
+            <h2 ref={result} tabIndex={-1} className="scroll-mt-24 type-h3 outline-hidden">
+              {done ? "Your marks" : "Now check it"}
             </h2>
-            {done ? null : <p className="type-small text-muted-foreground">We looked for the key words. Tick what you wrote, and untick what you did not.</p>}
+            <p className="type-small text-muted-foreground">{!done ? "We looked for the key words in your answer. You decide the marks." : t.peek ? "You opened our full answer before you checked." : perfect ? "You had every point." : "Read what you missed, then go on."}</p>
           </div>
-          <Tint>
-            <p className="type-body whitespace-pre-wrap [overflow-wrap:anywhere]">{body}</p>
-          </Tint>
-          <Marking item={item} t={t} edit={w.edit} review={p.reviews.find((r) => r.n === t.n)} onDone={() => requestAnimationFrame(() => result.current?.focus())} />
-          {done ? (
-            <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <Link href={p.next} className={primaryButton}>
-                Next question <ArrowRight aria-hidden />
-              </Link>
-              <button
-                type="button"
-                className={cn(quietButton, "min-h-[3.25rem]")}
-                onClick={() => {
-                  if (w.improve()) {
-                    setOpen(false);
-                    setShowAll(false);
-                  }
-                }}
-              >
-                Improve it
-              </button>
-              {item.shape === "lines" ? <SendButton t={t} review={p.reviews.find((r) => r.n === t.n)} /> : null}
+          <div className="min-w-0 space-y-2">
+            <div className="flex min-h-11 min-w-0 items-center justify-between gap-3">
+              <h3 className="type-body font-bold">Your answer</h3>
+              {!done ? (
+                <button type="button" className={textButton} onClick={() => setOpen(false)}>
+                  Change it
+                </button>
+              ) : null}
             </div>
-          ) : (
-            <button type="button" className={cn(textButton, "self-start")} onClick={() => setOpen(false)}>
-              Change my answer
-            </button>
-          )}
+            <div className={cn(panel, "p-4 sm:p-5")}>
+              <OwnText text={body.trim()} checks={checks} />
+            </div>
+          </div>
+          <Marking
+            item={item}
+            t={t}
+            edit={w.edit}
+            review={p.reviews.find((r) => r.n === t.n)}
+            was={last?.check?.v.done ? scoreFor(item, last.check.v.ticks) : null}
+            onDone={() => requestAnimationFrame(() => result.current?.scrollIntoView({ block: "start" }))}
+            actions={
+              <>
+                <Link href={p.next} className={primaryButton}>
+                  Next question <ArrowRight aria-hidden />
+                </Link>
+                {item.shape === "lines" ? <SendButton t={t} review={p.reviews.find((r) => r.n === t.n)} /> : null}
+                {perfect ? null : (
+                  <button
+                    type="button"
+                    className={cn(textButton, "justify-center")}
+                    onClick={() => {
+                      if (w.improve()) {
+                        setOpen(false);
+                        setShowAll(false);
+                      }
+                    }}
+                  >
+                    Improve it
+                  </button>
+                )}
+              </>
+            }
+          />
         </section>
       )}
       {done || showAll ? (
         <FullAnswer key={done ? "after" : "before"} item={item} sections={p.sections} missed={new Set(done ? item.points.map((_, i) => i).filter((i) => !t.check!.v.ticks.includes(i)) : [])} />
       ) : (
-        <button
-          type="button"
-          className={cn(textButton, "self-start")}
-          onClick={() => {
+        <ShowBar
+          onShow={() => {
             w.edit({ peek: true });
             noteSeen(item);
             setShowAll(true);
           }}
-        >
-          <Eye aria-hidden /> Show our full answer
-        </button>
+        />
       )}
       {w.tries.length > 1 && done ? <Before item={item} tries={w.tries.filter((x) => x.n < t.n)} /> : null}
     </div>

@@ -2,7 +2,7 @@
  * Which key points can be seen in a student's own answer.
  *
  * It is a helper, never a judge: it reads words, not meaning. So it only ever
- * says "seen", "partly" or "not seen", never "wrong", and the student can
+ * says "seen", "partly", "not seen" or "you judge", never "wrong", and the student can
  * always tick "I did say this". To be fair it accepts other forms of a word
  * (depressed, depression), British and American spelling, short forms (SSRI),
  * common synonyms, number words and small typing slips. It never treats
@@ -12,7 +12,8 @@
  * checks they match). Change both together.
  */
 
-export type PointCheck = { state: "seen" | "partly" | "not-seen"; found: string[]; missing: string[] };
+/** "judge": the point names a part of the answer ("Definition", "Balanced conclusion"), not its words, so only a person can tell. */
+export type PointCheck = { state: "seen" | "partly" | "not-seen" | "judge"; found: string[]; missing: string[] };
 
 /** Words and phrases that mean the same in an exam answer. Only true synonyms and forms: a wrong pair here would praise a wrong answer. */
 const SAME: readonly (readonly string[])[] = [
@@ -118,6 +119,16 @@ const ABOUT = new Set(
   "define defines defined definition explain explains explained explanation describe describes description give gives given name names named naming state states stated mention mentions mentioned list lists listed outline outlines discuss discusses discussion compare compares comparison distinguish distinguishes note notes identify identifies include includes including show shows cite cites use uses used using example examples clear clearly brief briefly correct correctly point points key main idea ideas term terms least one two three four five six link links linked relevant answer conclusion introduction".split(" "),
 );
 
+/** Names for a part of an answer. A point made only of these ("Comparison table", "Balanced conclusion") is judged by a person, never searched for. */
+const PART_NAMES = new Set(
+  "table diagram conclusions evaluation evaluate critique criticism criticisms critical critically synthesis integration integrated balanced balance comparative model narrative entry insight angle research evidence lesson wider caveat caveats legacy application applications implication implications limit limits limitation limitations strength strengths weakness weaknesses reasoning reasons reason decision consequence consequences summary overview context principle principles component components type types feature features cause causes effect effects finding findings procedure formula mechanism mechanisms rule rules step steps theory theories analysis assumption assumptions difference differences practical clinical definitions examples explanation interpretation worked exam tip question questions students note correct role purpose significance both core criteria factors seven eight nine ten".split(" "),
+);
+/** True when nothing in the point can be looked for in the text. */
+export function isJudged(point: string): boolean {
+  const w = wordsOf(point).filter((x) => !SMALL.has(x));
+  return w.length > 0 && w.every((x) => ABOUT.has(x) || PART_NAMES.has(x));
+}
+
 const NUMBERS: Record<string, string> = { zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", eleven: "11", twelve: "12", fifteen: "15", twenty: "20", thirty: "30", forty: "40", fifty: "50", sixty: "60", seventy: "70", eighty: "80", ninety: "90", hundred: "100", half: "50%" };
 
 /** Lower case words: marks, accents, hyphens and possessives gone. */
@@ -173,7 +184,7 @@ const LONG_FORM: Record<string, string> = { US: "unconditioned stimulus", UR: "u
 
 /* -------------------------------------------------------- typing slips */
 
-const TWINS = [["hyper", "hypo"], ["inter", "intra"], ["macro", "micro"], ["over", "under"]];
+const TWINS = [["hyper", "hypo"], ["inter", "intra"], ["macro", "micro"], ["over", "under"], ["triad", "trial"], ["trait", "trial"], ["trait", "triad"]];
 const twins = (a: string, b: string) => TWINS.some(([x, y]) => (a.startsWith(x) && b.startsWith(y)) || (a.startsWith(y) && b.startsWith(x)));
 
 /** Edits between two words (a swap of neighbours is one), giving up past `max`. */
@@ -243,7 +254,8 @@ export function checkPoints(points: readonly string[], answer: string): PointChe
   const known = new Set(units.flatMap((u) => u.flatMap((x) => x.stems)));
   const odd = [...has].filter((w) => !known.has(w) && w.length >= 5);
   const word = (s: string, label: string): boolean => has.has(s) || (NUMBERS[label] !== undefined && has.has(NUMBERS[label])) || odd.some((o) => slip(s, o));
-  return units.map((list) => {
+  return units.map((list, i) => {
+    if (isJudged(points[i])) return { state: "judge", found: [], missing: [] };
     const found: string[] = [];
     const missing: string[] = [];
     for (const u of list) {
@@ -253,4 +265,50 @@ export function checkPoints(points: readonly string[], answer: string): PointChe
     const need = list.length <= 2 ? list.length : Math.ceil(list.length * 0.6);
     return { state: list.length && found.length >= need ? "seen" : found.length ? "partly" : "not-seen", found, missing };
   });
+}
+
+/* --------------------------------------------- marking the words found */
+
+export type TextPart = { text: string; on: boolean };
+
+/** The student's own text in pieces, with the words we found marked (`on`). Joined together the pieces are the text, unchanged. */
+export function markWords(text: string, found: readonly string[]): TextPart[] {
+  const units = found.flatMap(unitsOf);
+  if (!units.length || !text) return text ? [{ text, on: false }] : [];
+  const ids = new Set(units.flatMap((u) => (u.id === undefined ? [] : [u.id])));
+  const want = new Set(units.flatMap((u) => u.stems.filter((_, k) => !SMALL.has(u.label.split(" ")[k]))));
+  for (const u of units) for (const w of u.label.split(" ")) if (NUMBERS[w]) want.add(NUMBERS[w]);
+  const pieces = text.split(/(\s+)/);
+  const raw: string[] = [];
+  const from: number[] = [];
+  pieces.forEach((p, i) => {
+    for (const w of wordsOf(clean(p))) {
+      raw.push(w);
+      from.push(i);
+    }
+  });
+  const stems = raw.map(stemOf);
+  // A slip is only looked for when the word itself is nowhere in the text.
+  const long = [...want].filter((w) => w.length >= 5 && !stems.includes(w));
+  const lit = new Set<number>();
+  stems.forEach((s, i) => {
+    if (!SMALL.has(raw[i]) && (want.has(s) || want.has(NUMBERS[raw[i]] ?? "") || long.some((w) => slip(w, s)))) lit.add(from[i]);
+    for (const p of BY_FIRST.get(s) ?? []) if (ids.has(p.id) && p.words.every((w, k) => stems[i + k] === w) && !(p.words.length === 1 && CAPS_ONLY.has(raw[i]))) p.words.forEach((_, k) => lit.add(from[i + k]));
+  });
+
+  const out: TextPart[] = [];
+  const add = (t: string, on: boolean) => {
+    const last = out[out.length - 1];
+    if (!t) return;
+    if (last && last.on === on) last.text += t;
+    else out.push({ text: t, on });
+  };
+  pieces.forEach((p, i) => {
+    const m = lit.has(i) ? p.match(/^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}%]*)$/su) : null;
+    if (!m) return add(p, false);
+    add(m[1], false);
+    add(m[2], true);
+    add(m[3], false);
+  });
+  return out;
 }

@@ -10,6 +10,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/server";
 import { sendNotifications } from "@/lib/notify/send";
+import { adminSight } from "@/lib/people/sight";
 import { joinTry, isEmptyTry, readTry, rowOf, scoreOf, summarise, type SummaryRow, type WrittenKind, type WrittenSummary, type WrittenTry } from "./written";
 
 const TABLE = "written_answers";
@@ -188,15 +189,19 @@ export type ReviewCard = { id: string; student: string; question: string; status
 export async function reviewList(status: "sent" | "marked"): Promise<ReviewCard[]> {
   const db = admin();
   if (!db) return [];
-  const { data } = await db.from(REVIEWS).select("*").eq("status", status).order(status === "sent" ? "sent_at" : "marked_at", { ascending: status === "sent" }).limit(200);
-  const list = ((data ?? []) as Record<string, unknown>[]).map(toReview);
+  const { data } = await db.from(REVIEWS).select("*").eq("status", status).order(status === "sent" ? "sent_at" : "marked_at", { ascending: status === "sent" }).limit(500);
+  // Deleted people and hidden batches are in no admin list.
+  const { hiddenPeople } = await adminSight();
+  const list = ((data ?? []) as Record<string, unknown>[]).map(toReview).filter((r) => !hiddenPeople.has(r.userId));
   const names = await namesOf(list.map((r) => r.userId));
   return list.map((r) => ({ id: r.id, student: names.get(r.userId) ?? "Student", question: r.question, status: r.status, sentAt: r.sentAt, score: r.ticks ? `${scoreOf(r.marks, r.ticks)} of ${r.marks.reduce((a, b) => a + b, 0)}` : null }));
 }
 
 export async function reviewsWaiting(): Promise<number> {
-  const res = await admin()?.from(REVIEWS).select("id", { count: "exact", head: true }).eq("status", "sent");
-  return res?.count ?? 0;
+  const db = admin();
+  if (!db) return 0;
+  const [{ data }, { hiddenPeople }] = await Promise.all([db.from(REVIEWS).select("user_id").eq("status", "sent").limit(1000), adminSight()]);
+  return ((data ?? []) as { user_id: string }[]).filter((r) => !hiddenPeople.has(r.user_id)).length;
 }
 
 async function namesOf(ids: string[]): Promise<Map<string, string>> {
@@ -219,10 +224,11 @@ export async function reviewById(id: string): Promise<(Review & { student: strin
 }
 
 /** The teacher's marks on the same point list, with a short comment. The student is told once; marks can be corrected later. */
-export async function markReview(id: string, teacherId: string, ticks: number[], comment: string): Promise<{ error: string | null }> {
+export async function markReview(id: string, teacherId: string, ticks: number[], comment: string, /** `sentAt` of the copy the teacher opened. */ opened?: string): Promise<{ error: string | null }> {
   const db = admin();
   const r = db && (await reviewById(id));
   if (!db || !r) return { error: "This answer is not here any more." };
+  if (opened && Date.parse(opened) !== Date.parse(r.sentAt)) return { error: "The student sent a newer copy. Open it again." };
   const own = [...new Set(ticks)].filter((i) => Number.isInteger(i) && i >= 0 && i < r.points.length).sort((a, b) => a - b);
   // The same sending the teacher looked at: a newer copy sent meanwhile is not marked unseen.
   const { data, error } = await db.from(REVIEWS).update({ status: "marked", ticks: own, comment: comment.trim().slice(0, 2000) || null, marked_by: teacherId, marked_at: new Date().toISOString() }).match({ id, sent_at: r.sentAt }).select("id");

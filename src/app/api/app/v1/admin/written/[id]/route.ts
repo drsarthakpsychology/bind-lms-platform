@@ -12,13 +12,13 @@ export const GET = appRoute<{ id: string }>({ auth: "admin" }, async ({ params }
   return r;
 });
 
-const schema = z.object({ ticks: z.array(z.number().int().min(0).max(100)).max(100), comment: z.string().max(2000) });
+const schema = z.object({ ticks: z.array(z.number().int().min(0).max(100)).max(100), comment: z.string().max(2000), sentAt: z.string().max(40).optional() });
 
-/** POST /api/app/v1/admin/written/:id {ticks, comment}: the teacher's marks (super admin only). */
+/** POST /api/app/v1/admin/written/:id {ticks, comment, sentAt}: the teacher's marks (super admin only). */
 export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ user, params, body, limitWrite }) => {
   const b = await body(schema, 16_000);
   await limitWrite(`app:review:${user.profile.id}`, 120);
-  const r = await markReview(params.id, user.profile.id, b.ticks, b.comment);
+  const r = await markReview(params.id, user.profile.id, b.ticks, b.comment, b.sentAt);
   if (r.error) throw new ApiFail("conflict", r.error);
   return { marked: true };
 });

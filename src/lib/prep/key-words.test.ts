@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { LONG_QA } from "@/content/prep-long/index";
-import { checkPoints, stemOf } from "./key-words";
+import { checkPoints, markWords, stemOf } from "./key-words";
 
 vi.mock("server-only", () => ({}));
 const one = (point: string, answer: string) => checkPoints([point], answer)[0].state;
@@ -74,6 +74,26 @@ describe("key words", () => {
       }
     });
     expect(seen / points).toBeLessThan(0.1);
+  });
+
+  it("marks the words it found, and leaves the text as it was", () => {
+    const text = "Low mood, and she lost interest.\n\nThe cognitive triad (CBT) was tested in many trials.";
+    const found = checkPoints(["Cognitive triad", "Low mood", "Cognitive behaviour therapy"], text).flatMap((c) => c.found);
+    const parts = markWords(text, found);
+    expect(parts.map((p) => p.text).join("")).toBe(text);
+    expect(parts.filter((p) => p.on).map((p) => p.text)).toEqual(["Low", "mood", "cognitive", "triad", "CBT"]);
+    expect(markWords(text, [])).toEqual([{ text, on: false }]);
+    expect(markWords("depresion", ["depression"])).toEqual([{ text: "depresion", on: true }]);
+  });
+
+  it("a point that only names a part of the answer is for a person to judge", () => {
+    for (const p of ["Definition", "Balanced conclusion", "Comparison table", "Clinical implications"]) expect(checkPoints([p], "Harm reduction lowers the harm of drug use."), p).toEqual([{ state: "judge", found: [], missing: [] }]);
+    for (const p of ["Cognitive triad", "Three levels of cognition", "Treatment relevance", "Lithium", "Four stages of sleep"]) expect(checkPoints([p], "nothing")[0].state, p).toBe("not-seen");
+  });
+
+  it("a trial, a trait and a triad are three different words", () => {
+    expect(checkPoints(["Triad"], "Shown in one trial.")[0].state).toBe("not-seen");
+    expect(checkPoints(["Trait"], "Shown in one trial.")[0].state).toBe("not-seen");
   });
 
   it("the app's copies match", () => {

@@ -11,7 +11,7 @@ vi.mock("@/lib/history/server", () => ({ loadHistory: async () => ({ ready: true
 
 import QuestionPage from "@/app/(dashboard)/prep/written/[kind]/[id]/page";
 import { AnswersPage } from "@/app/(dashboard)/prep/written/answers-page";
-import { answerSections, pickerSubjects, writtenItem, writtenPool } from "./written-items";
+import { answerSections, pickerSubjects, twoParts, writtenItem, writtenPool } from "./written-items";
 import { openOne } from "./written-home";
 
 afterEach(cleanup);
@@ -33,6 +33,14 @@ describe("written questions", () => {
   it("short answers are a real mix", () => {
     const n = (s: string) => writtenPool("short").filter((x) => x.shape === s).length;
     for (const s of ["line", "lines", "points"]) expect(n(s), s).toBeGreaterThan(100);
+  });
+
+  it("half of a one line answer gets half the marks", () => {
+    expect(twoParts("It is a salt. It prevents highs and lows.")).toEqual(["It is a salt.", "It prevents highs and lows."]);
+    expect(twoParts("Yes. Daily use raises the risk.")).toEqual(["Yes. Daily use raises the risk."]);
+    expect(twoParts("One part has intent to die; the other part has none.")).toEqual(["One part has intent to die.", "The other part has none."]);
+    expect(twoParts("Only one part here")).toEqual(["Only one part here"]);
+    for (const x of writtenPool("short", { shape: "line" })) expect(x.pointMarks.join(), x.id).toBe(x.points.length === 2 ? "1,1" : "2");
   });
 
   it("the full answer says which points each part explains", () => {

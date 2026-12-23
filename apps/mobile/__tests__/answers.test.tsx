@@ -41,6 +41,7 @@ it("a long answer goes plan, write, check, improve, and the first try is kept", 
   await fireEvent.changeText(screen.getByTestId("answer-box"), `About ${point}`);
   await press("to-check");
   expect(screen.getByText("Now check it")).toBeTruthy();
+  expect(screen.getByText("Key words found")).toBeTruthy();
   expect(screen.getAllByText(/^We saw: /).length).toBeGreaterThan(0);
   await press("save-marks");
   expect(screen.getByText("Our full answer")).toBeTruthy();

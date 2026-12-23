@@ -11,7 +11,7 @@ const card = (kind: WrittenKind, x: (typeof L)[number]) => ({ kind, id: x.id, qu
 
 export function writtenHome(kind: WrittenKind) {
   const subjects = [...new Set(L.map((l) => l.subject))].map((s) => ({ id: s, title: title(s), topics: [...new Set(L.filter((l) => l.subject === s).map((l) => l.topic))].map((t) => ({ id: t, title: words(t) })) }));
-  return { v: 1, kind, subjects, due: L.slice(0, 1).map((x) => card(kind, x)), mine: L.slice(1, 2).map((x) => ({ ...card(kind, x), tries: 2, at: 1, first: { covered: 2, total: 5, done: true }, last: { covered: 4, total: 5, done: true }, writing: false })) };
+  return { v: 1, kind, starters: [], subjects, due: L.slice(0, 1).map((x) => card(kind, x)), mine: L.slice(1, 2).map((x) => ({ ...card(kind, x), tries: 2, at: 1, first: { covered: 2, total: 5, done: true }, last: { covered: 4, total: 5, done: true }, writing: false })) };
 }
 
 export function writtenOpen(q: URLSearchParams) {

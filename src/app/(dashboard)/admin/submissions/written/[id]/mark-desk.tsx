@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PointList, markWord, num } from "@/components/answers/parts";
+import { OwnText, PointList, Score, panel } from "@/components/answers/parts";
 import { fieldClass, labelClass, primaryButton, quietButton } from "@/components/ds";
 import { checkPoints } from "@/lib/prep/key-words";
 import { scoreOf } from "@/lib/prep/written";
@@ -22,8 +22,8 @@ export function MarkDesk({ review: r, canMark, next }: { review: Review; canMark
   const checks = React.useMemo(() => (r.body.trim() ? checkPoints(r.points, r.body) : null), [r.points, r.body]);
   const total = r.marks.reduce((a, b) => a + b, 0);
   return (
-    <div className="grid min-w-0 gap-8 lg:grid-cols-2">
-      <div className="min-w-0 space-y-4">
+    <div className="grid min-w-0 gap-6 lg:grid-cols-2 lg:gap-8">
+      <div className={cn(panel, "space-y-4 p-4 sm:p-6 lg:self-start")}>
         <h2 className="type-h3 [overflow-wrap:anywhere]">{r.question}</h2>
         {r.photoUrls.map((u, i) => (
           <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="block outline-hidden focus-visible:ring-2 focus-visible:ring-ring">
@@ -32,9 +32,12 @@ export function MarkDesk({ review: r, canMark, next }: { review: Review; canMark
             <img src={u} alt={`Page ${i + 1}`} className="w-full rounded-[var(--ds-radius)] bg-[var(--ds-tint)]" />
           </a>
         ))}
-        {r.body.trim() ? <p className="type-body leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere]">{r.body}</p> : null}
+        {r.body.trim() ? <OwnText text={r.body} checks={checks} /> : null}
       </div>
-      <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+      <div className="flex min-w-0 flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
+        <div className={cn(panel, "p-4 sm:p-5")}>
+          <Score live got={scoreOf(r.marks, ticks)} of={total} label={r.ticks ? "Marked" : "Starts from the student's ticks"} />
+        </div>
         <PointList
           name="Points"
           points={r.points}
@@ -53,12 +56,6 @@ export function MarkDesk({ review: r, canMark, next }: { review: Review; canMark
             });
           }}
         />
-        <p role="status" className="flex justify-between gap-3 type-body font-bold tabular-nums">
-          <span>Marks</span>
-          <span>
-            {num(scoreOf(r.marks, ticks))} of {markWord(total)}
-          </span>
-        </p>
         <div className="space-y-1.5">
           <label htmlFor="mark-comment" className={labelClass}>
             Comment for the student
@@ -73,7 +70,7 @@ export function MarkDesk({ review: r, canMark, next }: { review: Review; canMark
               disabled={state.busy}
               onClick={() => {
                 setState({ busy: true });
-                saveMarks(r.id, [...ticks], comment).then(
+                saveMarks(r.id, [...ticks], comment, r.sentAt).then(
                   (x) => {
                     setState(x.error ? { error: x.error } : { saved: true });
                     if (!x.error) router.refresh();

@@ -102,6 +102,10 @@ describe("tries and marks", () => {
       expect(s).toHaveLength(n);
       expect(s.reduce((a, b) => a + b, 0)).toBe(m);
     }
+    // Points that only name a part of the answer never carry the marks.
+    expect(pointMarks(15, 4, [3])).toEqual([5, 4.5, 4.5, 1]);
+    expect(pointMarks(5, 8, [0, 7]).reduce((a, b) => a + b, 0)).toBe(5);
+    expect(pointMarks(10, 2, [0, 1])).toEqual([5, 5]);
     expect(scoreOf([2, 1.5, 1.5], [0, 2, 2, 9])).toBe(3.5);
   });
   it("a weak mark is due again, a good one is not, an unmarked one says nothing", () => {

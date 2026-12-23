@@ -1,15 +1,15 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
-import { Image, View } from "react-native";
+import { Image, Pressable, View } from "react-native";
 
 import { messageOf } from "@/api/errors";
 import { pushOnce } from "@/api/prefetch";
 import { api } from "@/auth";
 import { Button, Chips, Field, Row, RowList, RowsSkeleton, T } from "@/ds";
-import { haptic } from "@/lib/haptics";
-import { PointRow } from "@/practise/prep/answers";
+import { OwnText, PointList, Score } from "@/practise/prep/answers";
 import { checkPoints } from "@/practise/prep/key-words";
+import { PhotoZoom } from "@/practise/prep/photo-zoom";
 import { scoreOf } from "@/practise/prep/written";
 import { layout, space, useTheme } from "@/theme";
 import { useAdminAction } from "../api";
@@ -18,7 +18,7 @@ import { useAdminRole } from "../role";
 import { EmptyState, Screen } from "../ui";
 
 type Card = { id: string; student: string; question: string; status: "sent" | "marked"; sentAt: string; score: string | null };
-type Review = { id: string; student: string; question: string; points: string[]; marks: number[]; body: string; photoUrls: string[]; ownTicks: number[]; status: "sent" | "marked"; ticks: number[] | null; comment: string | null };
+type Review = { id: string; student: string; question: string; points: string[]; marks: number[]; body: string; photoUrls: string[]; ownTicks: number[]; status: "sent" | "marked"; ticks: number[] | null; comment: string | null; sentAt?: string };
 
 const KEY = ["admin", "written"] as const;
 const useList = (show: "sent" | "marked") => useQuery({ queryKey: [...KEY, show], queryFn: () => api.get<{ items: Card[] }>("/admin/written", { query: { show } }) });
@@ -65,45 +65,53 @@ function MarkForm({ r }: { r: Review }) {
   const { canWrite } = useAdminRole();
   const { busy, run } = useAdminAction();
   const [ticks, setTicks] = React.useState(() => new Set(r.ticks ?? r.ownTicks));
+  const waiting = useList("sent");
+  const [big, setBig] = React.useState<string | null>(null);
   const [comment, setComment] = React.useState(r.comment ?? "");
   const checks = React.useMemo(() => (r.body.trim() ? checkPoints(r.points, r.body) : null), [r.points, r.body]);
   async function save() {
-    const ok = await run("grade", () => api.post<{ marked: true }>(`/admin/written/${encodeURIComponent(r.id)}`, { ticks: [...ticks], comment }), { done: "Marks sent" });
+    const ok = await run("grade", () => api.post<{ marked: true }>(`/admin/written/${encodeURIComponent(r.id)}`, { ticks: [...ticks], comment, sentAt: r.sentAt }), { done: "Marks sent" });
     if (!ok) return;
     void qc.invalidateQueries({ queryKey: KEY });
-    router.back();
+    // Straight on to the next one waiting; back to the list when there is none.
+    const next = waiting.data?.items.find((x) => x.id !== r.id);
+    if (next && r.status === "sent") router.replace(`/admin/written?id=${encodeURIComponent(next.id)}`);
+    else router.back();
   }
   return (
     <Screen title={r.student} testID="admin-mark" gap={space[5]} footer={canWrite ? <Button testID="give-marks" label={`Give ${scoreOf(r.marks, ticks)} of ${r.marks.reduce((a, b) => a + b, 0)}`} busy={!!busy} onPress={() => void save()} needsServer /> : undefined}>
       <T v="h3">{r.question}</T>
       {r.photoUrls.map((u, i) => (
-        <Image key={u} source={{ uri: u }} accessibilityLabel={`Page ${i + 1}`} resizeMode="contain" style={{ width: "100%", aspectRatio: 0.75, borderRadius: layout.radius, backgroundColor: c.tint }} />
+        <Pressable key={u} testID={`page-${i + 1}`} accessibilityRole="imagebutton" accessibilityLabel={`Page ${i + 1}. Open it large`} onPress={() => setBig(u)}>
+          <Image source={{ uri: u }} resizeMode="contain" style={{ width: "100%", aspectRatio: 0.75, borderRadius: layout.radius, backgroundColor: c.tint }} />
+        </Pressable>
       ))}
-      {r.body.trim() ? <T>{r.body}</T> : null}
-      <View>
-        {r.points.map((p, i) => (
-          <PointRow
-            key={i}
-            teacher
-            point={p}
-            marks={r.marks[i] ?? 0}
-            check={checks?.[i]}
-            on={ticks.has(i)}
-            onPress={
-              canWrite
-                ? () => {
-                    haptic.select();
-                    setTicks((t) => {
-                      const n = new Set(t);
-                      if (!n.delete(i)) n.add(i);
-                      return n;
-                    });
-                  }
-                : undefined
-            }
-          />
-        ))}
+      <PhotoZoom uri={big} label="The student's page" onClose={() => setBig(null)} />
+      {r.body.trim() ? (
+        <View style={{ backgroundColor: c.card, borderRadius: layout.radius, padding: space[4] }}>
+          <OwnText text={r.body.trim()} checks={checks} />
+        </View>
+      ) : null}
+      <View style={{ backgroundColor: c.card, borderRadius: layout.radius, padding: space[4] }}>
+        <Score got={scoreOf(r.marks, ticks)} of={r.marks.reduce((a, b) => a + b, 0)} label={r.ticks ? "Marked" : "Starts from the student's ticks"} />
       </View>
+      <PointList
+        teacher
+        points={r.points}
+        marks={r.marks}
+        checks={checks}
+        ticks={ticks}
+        onTick={
+          canWrite
+            ? (i) =>
+                setTicks((t) => {
+                  const n = new Set(t);
+                  if (!n.delete(i)) n.add(i);
+                  return n;
+                })
+            : undefined
+        }
+      />
       <Field label="Comment for the student" area value={comment} maxLength={2000} editable={canWrite} onChangeText={setComment} testID="mark-comment" />
     </Screen>
   );

@@ -3,18 +3,19 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Choices, Fold, Row, RowList, Section, StatusWord, fieldClass, labelClass, primaryButton, textButton } from "@/components/ds";
+import { Fold, ProgressRing, Row, RowList, Section, chipClass, chipRow, fieldClass, labelClass, primaryButton, textButton } from "@/components/ds";
 import { cardsForDrafts } from "@/lib/prep/written-actions";
 import type { MineRow, WrittenHome } from "@/lib/prep/written-home";
 import { useIdList } from "@/lib/prep/long-store";
 import { localWork } from "@/lib/prep/written-store";
 import type { Mark, WrittenKind } from "@/lib/prep/written";
 import { cn } from "@/lib/utils";
+import { panel } from "./parts";
 
 export const answerHref = (kind: WrittenKind, id: string) => `/prep/written/${kind}/${id}`;
 
 const SIZES: Record<WrittenKind, { id: string; label: string }[]> = {
-  long: [{ id: "", label: "Any" }, { id: "10", label: "10 marks" }, { id: "15", label: "15 marks" }, { id: "20", label: "20 marks" }],
+  long: [{ id: "", label: "Any" }, { id: "10", label: "10" }, { id: "15", label: "15" }, { id: "20", label: "20" }],
   short: [{ id: "", label: "A mix" }, { id: "line", label: "One line" }, { id: "lines", label: "3 to 5 lines" }, { id: "points", label: "5 key points" }],
 };
 
@@ -26,6 +27,9 @@ export function progressLine(r: Pick<MineRow, "first" | "last" | "writing" | "tr
   if (b === null) return r.writing ? "Not checked yet" : "Checked";
   return r.tries > 1 && a !== null && a !== b ? `${a}% then ${b}%` : `${b}% of the points`;
 }
+
+/** A question as a row title: two lines at most, so the list stays easy to scan. */
+const Ask = ({ children }: { children: string }) => <span className="line-clamp-2">{children}</span>;
 
 /** Choose and start (one question opens at once), go on with one, or go back to a weak one. */
 export function AnswersHome({ home, owner, subject = "" }: { home: WrittenHome; owner: string; subject?: string }) {
@@ -70,14 +74,20 @@ export function AnswersHome({ home, owner, subject = "" }: { home: WrittenHome; 
   const rows = (list: readonly MineRow[], label: string) => (
     <RowList label={label}>
       {list.map((m) => (
-        <Row key={m.id} href={answerHref(m.kind, m.id)} title={m.question} meta={m.subjectTitle} trailing={<StatusWord>{progressLine(m)}</StatusWord>} />
+        <Row
+          key={m.id}
+          href={answerHref(m.kind, m.id)}
+          title={<Ask>{m.question}</Ask>}
+          meta={`${m.subjectTitle} · ${progressLine(m)}`}
+          trailing={m.last?.total ? <ProgressRing pct={(m.last.covered / m.last.total) * 100} label="Points you had" /> : undefined}
+        />
       ))}
     </RowList>
   );
 
   return (
     <>
-      <form action="/prep/written/open" method="get" className="flex min-w-0 flex-col gap-4">
+      <form action="/prep/written/open" method="get" className={cn(panel, "flex flex-col gap-5 p-4 sm:p-6")}>
         <input type="hidden" name="kind" value={home.kind} />
         <input type="hidden" name={home.kind === "long" ? "marks" : "shape"} value={size} />
         <div className="grid min-w-0 gap-4 sm:grid-cols-2">
@@ -110,7 +120,18 @@ export function AnswersHome({ home, owner, subject = "" }: { home: WrittenHome; 
             </div>
           ) : null}
         </div>
-        <Choices label="Length" options={SIZES[home.kind]} value={size} onChange={setSize} />
+        <div role="group" aria-labelledby="pick-size" className="min-w-0 space-y-2">
+          <p id="pick-size" className={labelClass}>
+            {home.kind === "long" ? "Marks" : "Kind"}
+          </p>
+          <div className={chipRow}>
+            {SIZES[home.kind].map((o) => (
+              <button key={o.id} type="button" aria-pressed={size === o.id} onClick={() => setSize(o.id)} className={chipClass(size === o.id)}>
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <button type="submit" className={cn(primaryButton, "sm:self-start")}>
           Give me a question <ArrowRight aria-hidden />
         </button>
@@ -121,12 +142,21 @@ export function AnswersHome({ home, owner, subject = "" }: { home: WrittenHome; 
         ) : null}
       </form>
 
+      {home.starters.length && !mine.length ? (
+        <Section id="start" title="Or start with one of these">
+          <RowList label="Or start with one of these">
+            {home.starters.map((d) => (
+              <Row key={d.id} href={answerHref(d.kind, d.id)} title={<Ask>{d.question}</Ask>} meta={d.subjectTitle} />
+            ))}
+          </RowList>
+        </Section>
+      ) : null}
       {open.length ? <Section id="go-on" title="Go on writing">{rows(open.slice(0, 5), "Go on writing")}</Section> : null}
       {home.due.length ? (
         <Section id="due" title="Try these again">
           <RowList label="Try these again">
             {home.due.map((d) => (
-              <Row key={d.id} href={answerHref(d.kind, d.id)} title={d.question} meta={d.subjectTitle} />
+              <Row key={d.id} href={answerHref(d.kind, d.id)} title={<Ask>{d.question}</Ask>} meta={d.subjectTitle} />
             ))}
           </RowList>
         </Section>
@@ -135,7 +165,7 @@ export function AnswersHome({ home, owner, subject = "" }: { home: WrittenHome; 
         <Fold title="Questions you saved">
           <RowList label="Questions you saved">
             {marked.map((d) => (
-              <Row key={d.id} href={answerHref("long", d.id)} title={d.question} meta={d.subjectTitle} />
+              <Row key={d.id} href={answerHref("long", d.id)} title={<Ask>{d.question}</Ask>} meta={d.subjectTitle} />
             ))}
           </RowList>
         </Fold>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LongDesk, ShortDesk } from "@/components/answers/desk";
+import { QuestionHead } from "@/components/answers/parts";
 import { BackLink, PageFrame } from "@/components/ds";
 import { requireFeature } from "@/lib/flags";
 import { cleanItemId, isKind } from "@/lib/prep/written";
@@ -39,12 +40,7 @@ export default async function WrittenQuestionPage({ params, searchParams }: Prop
     <div className="space-y-2">
       <BackLink href={`/prep/${item.kind}`}>{item.kind === "long" ? "Long answers" : "Short answers"}</BackLink>
       <PageFrame>
-        <header className="space-y-2">
-          <p className="type-small text-muted-foreground">
-            {item.subjectTitle} · {item.marks} marks · about {minutes} minutes{item.shape === "long" ? ` · ${item.points.length} points to cover` : ""}
-          </p>
-          <h1 className="type-h2 text-balance [overflow-wrap:anywhere]">{item.question}</h1>
-        </header>
+        <QuestionHead item={item} minutes={minutes} />
         <Desk
           key={`${item.kind}:${item.id}`}
           owner={me.id}

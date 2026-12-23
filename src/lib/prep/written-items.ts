@@ -14,7 +14,7 @@ import "server-only";
 import { GLOSSARY, GLOSSARY_IDS } from "@/lib/study/glossary";
 import type { Block } from "@/lib/study/types";
 import { SUBJECT_TITLE } from "./catalog";
-import { checkPoints } from "./key-words";
+import { checkPoints, isJudged, wordsOf } from "./key-words";
 import { headingsOf, type LongItem } from "./long";
 import { longSubjects, longTopicsFor } from "./long-server";
 import type { PrepVisual, Subject } from "./types";
@@ -56,6 +56,20 @@ export function shortParagraph(blocks: readonly Block[]): string | null {
   return null;
 }
 
+/** A one line answer with two parts as two points of one mark, so half an answer gets half the marks. */
+export function twoParts(said: string): string[] {
+  const words = (s: string) => wordsOf(s).length;
+  let bits = said.split(/(?<=[.?!])(?<!\b(?:Dr|Mr|Mrs|Ms|St|vs|etc|eg|ie|e\.g|i\.e)\.)\s+(?=["\p{Lu}\d])/u);
+  if (bits.length < 2) bits = said.split(/(?<=;)\s+/).map((b, i) => (i ? b.replace(/^./, (c) => c.toUpperCase()) : b));
+  // "Yes." or "Rarely." belongs with what follows it.
+  bits = bits.reduceRight<string[]>((out, b) => (words(b) < 4 && out.length ? [`${b} ${out[0]}`, ...out.slice(1)] : [b, ...out]), []);
+  if (bits.length > 1 && words(bits[bits.length - 1]) < 4) bits = [...bits.slice(0, -2), bits.slice(-2).join(" ")];
+  if (bits.length < 2) return [said];
+  // Cut where the two halves are closest in length.
+  const cut = bits.map((_, i) => i).slice(1).reduce((a, b) => (Math.abs(words(bits.slice(0, b).join(" ")) - words(bits.slice(b).join(" "))) < Math.abs(words(bits.slice(0, a).join(" ")) - words(bits.slice(a).join(" "))) ? b : a));
+  return [bits.slice(0, cut), bits.slice(cut)].map((x) => x.join(" ").replace(/;$/, "."));
+}
+
 function fromLong(x: LongItem, kind: WrittenKind, shape: Shape, over: Partial<WrittenItem> = {}): WrittenItem {
   const marks = over.marks ?? x.marks;
   const points = over.points ?? x.keyPoints.map(plainText);
@@ -71,7 +85,7 @@ function fromLong(x: LongItem, kind: WrittenKind, shape: Shape, over: Partial<Wr
     marks,
     plan: x.plan.map(plainText),
     points,
-    pointMarks: shape === "points" ? points.map(() => 1) : pointMarks(marks, points.length),
+    pointMarks: shape === "points" ? points.map(() => 1) : pointMarks(marks, points.length, points.flatMap((p, i) => (isJudged(p) ? [i] : []))),
     pitfalls: (x.pitfalls ?? []).map(plainText),
     study: x.studyHref ? { href: x.studyHref, label: x.studyTitle ? `Read it in Study: ${x.studyTitle}` : "Learn this in Study" } : null,
     ...over,
@@ -91,7 +105,7 @@ function build() {
         long.set(x.id, { item: fromLong(x, "long", "long"), blocks: x.blocks, visuals: x.visuals ?? [] });
         const said = shortParagraph(x.blocks);
         if (said) {
-          short.set(x.id, { item: fromLong(x, "short", "line", { marks: 2, points: [plainText(said)], plan: [], pitfalls: [] }), blocks: [{ t: "p", text: said }], visuals: [] });
+          short.set(x.id, { item: fromLong(x, "short", "line", { marks: 2, points: twoParts(plainText(said)), plan: [], pitfalls: [] }), blocks: [{ t: "p", text: said }], visuals: [] });
         } else if (x.source === "prep" && x.marks === 5) {
           short.set(x.id, { item: fromLong(x, "short", "lines"), blocks: x.blocks, visuals: x.visuals ?? [] });
         } else if (x.source === "prep" && x.keyPoints.length >= 5) {
@@ -103,7 +117,7 @@ function build() {
     const g = GLOSSARY[id];
     const blocks: Block[] = [{ t: "p", text: g.means }, { t: "p", text: g.why }, ...(g.mixup ? [{ t: "p", text: `**Do not mix it up with:** ${g.mixup}` } satisfies Block] : [])];
     short.set(`w-${id}`, {
-      item: { kind: "short", shape: "line", id: `w-${id}`, subject: null, subjectTitle: "Clinical words", topic: "words", topicTitle: "Clinical words", question: `What does "${g.term}" mean?`, marks: 2, plan: [], points: [plainText(g.means)], pointMarks: [2], pitfalls: [], study: null },
+      item: { kind: "short", shape: "line", id: `w-${id}`, subject: null, subjectTitle: "Clinical words", topic: "words", topicTitle: "Clinical words", question: `What does "${g.term}" mean?`, marks: 2, plan: [], points: twoParts(plainText(g.means)), pointMarks: pointMarks(2, twoParts(plainText(g.means)).length), pitfalls: [], study: null },
       blocks,
       visuals: [],
     });
