@@ -339,9 +339,9 @@ export async function setJoinDay(cohortId: string, userId: string, day: string):
 export async function restoreToCohort(cohortId: string, userId: string, was: RemovedMembership): Promise<Result> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized." };
-  // The join date comes back from the browser: a real date is kept (it may be a later first day), anything else becomes now.
+  // The join date comes back from the browser: a real date is kept (it may be a first day still to come, up to a year ahead), anything else becomes now.
   const at = Date.parse(String(was?.addedAt ?? ""));
-  const addedAt = Number.isFinite(at) ? new Date(at).toISOString() : new Date().toISOString();
+  const addedAt = Number.isFinite(at) && at < Date.now() + 366 * 86_400_000 ? new Date(at).toISOString() : new Date().toISOString();
   const addedBy = was?.addedBy === null ? null : typeof was?.addedBy === "string" && /^[0-9a-f-]{36}$/i.test(was.addedBy) ? was.addedBy : me.id;
   const { error } = await createAdminClient()
     .from("cohort_members")

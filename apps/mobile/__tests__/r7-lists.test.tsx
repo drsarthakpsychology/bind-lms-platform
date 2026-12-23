@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
 
 import { Screen, screenList } from "@/ds";
 import { notificationLines } from "@/screens/notifications/list";

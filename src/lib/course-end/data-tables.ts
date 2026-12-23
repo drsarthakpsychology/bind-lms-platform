@@ -175,5 +175,7 @@ export const LEFT_OUT: readonly string[] = [
 export const LEFT_OUT_TABLES: readonly string[] = [
   "credential_invites", "account_setup_tokens", "course_request_letters", // sign-in keys, letter drafts
   "app_push_tickets", "app_reminder_log", "doubt_followups", "ai_case_flags", // technical logs
-  "journal_shares", "clinic_teams", // other people
+  "app_roles", "staff_permissions", "idempotency_keys", "master_login_events", "certificate_email_queue", "module_access", "learn_saves", "clinic_opd_email_sends", "clinic_opd_events", // technical logs
+  "clinic_opd_student_staff", "sct_panel_members", // staff working notes
+  "journal_shares", "clinic_teams", "clinic_opd_pairs", "clinic_opd_round_invites", // other people
 ];

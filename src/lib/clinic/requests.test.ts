@@ -114,8 +114,8 @@ describe("one Requests page", () => {
 });
 
 describe("the attendance a certificate needs is the batch's own setting", () => {
-  it("75 until something is saved, or before the database update", () => {
-    expect([null, undefined, {}, { attendance_min: null }, { attendance_min: 101 }, { attendance_min: 62.5 }, { attendance_min: "80" }].map((r) => minOf(r))).toEqual([75, 75, 75, 75, 75, 75, 75]);
+  it("80 until something is saved, or before the database update", () => {
+    expect([null, undefined, {}, { attendance_min: null }, { attendance_min: 101 }, { attendance_min: 62.5 }, { attendance_min: "80" }].map((r) => minOf(r))).toEqual([80, 80, 80, 80, 80, 80, 80]);
     expect([0, 60, 100].map((n) => minOf({ attendance_min: n }))).toEqual([0, 60, 100]);
   });
   it("only a whole number from 0 to 100", () => {
