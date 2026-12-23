@@ -555,7 +555,7 @@ export async function correctCaseLog(db: Db, who: Staff, assignmentId: string, b
     reason: body.reason,
   });
   // Cases and attendance are one thing: the admin was asked, and said the student was there.
-  if (body.present && n > 0) {
+  if (body.present && n > 0 && who.role === "admin") {
     const { presentWithCount } = await import("../visit-cases");
     await presentWithCount(db, a as unknown as AssignmentRow, who.id, now);
   }

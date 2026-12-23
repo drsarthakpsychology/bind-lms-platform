@@ -143,6 +143,7 @@ describe("one count and one PDF for an OPD day", () => {
     // The admin saw "Absent", was asked, and approves anyway: present, and Take back brings the Absent back.
     const y = world({ clinic_attendance: [{ ...absent }] });
     const again = await y.send(2);
+    await expect(decideVisit(y.db, { ...ADMIN, role: "view_admin" }, again.up.paperId, { decision: "accept", cases: 2, present: true }, NOW)).rejects.toThrow("Only the Super Admin");
     expect((await decideVisit(y.db, ADMIN, again.up.paperId, { decision: "accept", cases: 2, present: true }, NOW)).message).toContain("Marked present");
     expect(y.att()).toMatchObject({ in_at: IN, out_at: OUT });
     await takeVisitBack(y.db, ADMIN, again.up.paperId, NOW);

@@ -99,7 +99,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
     if (r.ok) setD(r.data);
   };
   const one = (r: ClinicAttendanceRow, body: ClinicVisitDecideBody) => (decide && r.visit?.paperId ? decide(r.visit.paperId, body).catch(() => LOST) : Promise.resolve(LOST));
-  const approveBody = (r: ClinicAttendanceRow): ClinicVisitDecideBody => ({ decision: "accept", ...(r.visit?.cases == null ? {} : { cases: r.visit.cases }), ...(markOfRow(r) === "absent" ? { present: true as const } : {}) });
+  const approveBody = (r: ClinicAttendanceRow): ClinicVisitDecideBody => ({ decision: "accept", ...(r.visit?.cases == null ? {} : { cases: r.visit.cases }), ...(canWrite && markOfRow(r) === "absent" ? { present: true as const } : {}) });
   const act = (r: ClinicAttendanceRow, body: ClinicVisitDecideBody, undo = true) =>
     void press(`${r.userId}:${body.decision}`, async () => {
       const x = await one(r, body);
@@ -110,7 +110,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
     });
   const approve = (r: ClinicAttendanceRow) =>
     markOfRow(r) === "absent"
-      ? setAsk({ title: `You marked ${r.name ?? "this student"} absent`, body: "Approve makes them present and counts the cases.", confirm: "Approve", go: () => act(r, approveBody(r)) })
+      ? setAsk({ title: `You marked ${r.name ?? "this student"} absent`, body: canWrite ? "Approve makes them present and counts the cases." : "Approve counts the cases. The Absent stays: only the Super Admin changes it.", confirm: "Approve", go: () => act(r, approveBody(r)) })
       : act(r, approveBody(r));
   const toApprove = rows.filter((r) => waits(r) && markOfRow(r) !== "absent");
   const several = async (list: ClinicAttendanceRow[], body: (r: ClinicAttendanceRow) => ClinicVisitDecideBody) => {

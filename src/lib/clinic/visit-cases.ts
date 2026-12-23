@@ -647,6 +647,8 @@ export async function presentWithCount(db: Db, a: AssignmentRow, actor: string, 
 }
 
 export async function decideVisit(db: Db, who: Staff, paperId: string, body: z.infer<typeof visitDecideSchema>, now: number, notify: Notify = notifyClinic): Promise<ClinicVisitDecideResult> {
+  // Changing an Absent, or marking one, is the Super Admin's, as with every mark by hand. Staff who may only review PDFs approve and send back.
+  if ((body.present || body.decision === "absent") && who.role !== "admin") throw new ApiFail("forbidden", "Only the Super Admin can change an Absent mark.");
   if (body.decision === "accept") {
     if (body.cases === undefined) throw new ApiFail("bad_request", "Reload the list, check the number of cases, then accept.", { fields: ["cases"] });
     return acceptVisit(db, who, paperId, now, notify, body.cases, body.present);

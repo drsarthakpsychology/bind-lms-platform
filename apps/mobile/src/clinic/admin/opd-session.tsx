@@ -105,7 +105,7 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
       }
     });
   const one = (r: RosterRow, body: W.ClinicVisitDecideBody) => adminClinicCalls.decideVisit(r.visit!.paperId!, body);
-  const approveBody = (r: RosterRow): W.ClinicVisitDecideBody => ({ decision: "accept", ...(r.visit?.cases == null ? {} : { cases: r.visit.cases }), ...(markOfRow(r) === "absent" ? { present: true as const } : {}) });
+  const approveBody = (r: RosterRow): W.ClinicVisitDecideBody => ({ decision: "accept", ...(r.visit?.cases == null ? {} : { cases: r.visit.cases }), ...(canWrite && markOfRow(r) === "absent" ? { present: true as const } : {}) });
   const act = (r: RosterRow, body: W.ClinicVisitDecideBody, undo = true) =>
     work(`${r.studentId}:${body.decision}`, async () => {
       const x = await one(r, body);
@@ -113,7 +113,7 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
       setBack(null);
       toast.show(`${r.name}: ${x.message}`, undo ? { action: { label: "Undo", onPress: () => act(r, { decision: "take_back" }, false) } } : undefined);
     });
-  const approve = (r: RosterRow) => (markOfRow(r) === "absent" ? setAsk({ title: `You marked ${r.name} absent`, body: "Approve makes them present and counts the cases.", confirm: "Approve", go: () => act(r, approveBody(r)) }) : act(r, approveBody(r)));
+  const approve = (r: RosterRow) => (markOfRow(r) === "absent" ? setAsk({ title: `You marked ${r.name} absent`, body: canWrite ? "Approve makes them present and counts the cases." : "Approve counts the cases. The Absent stays: only the Super Admin changes it.", confirm: "Approve", go: () => act(r, approveBody(r)) }) : act(r, approveBody(r)));
   const toApprove = rows.filter((r) => waits(r) && markOfRow(r) !== "absent");
   const several = async (list: RosterRow[], body: (r: RosterRow) => W.ClinicVisitDecideBody) => {
     const done: RosterRow[] = [];
