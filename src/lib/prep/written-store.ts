@@ -55,7 +55,7 @@ export function takeOld(owner: string, item: string, points: number): WrittenTry
   if (readStored(oldKey(owner, item)) === mark) return null;
   writeStored(oldKey(owner, item), mark);
   const total = Math.max(points, ...ticks.map((i) => i + 1));
-  return { kind: "long", item, n: 1, kept: [], ...(text.trim() ? { body: { v: text, at: 1, by: "before", base: 0 } } : {}), ...(ticks.length ? { check: { v: { ticks, said: [], total, done: false }, at: 1, by: "before", base: 0 } } : {}) };
+  return { kind: "long", item, n: 1, kept: [], ...(text.trim() ? { body: { v: text, at: 1, by: `old-${deviceId()}`, base: 0 } } : {}), ...(ticks.length ? { check: { v: { ticks, said: [], total, done: false }, at: 1, by: `old-${deviceId()}`, base: 0 } } : {}) };
 }
 
 /** Every question with work on this device: new tries and drafts from before. */
@@ -68,7 +68,7 @@ export function localWork(owner: string): WrittenSummary[] {
       const item = rest.slice(6);
       const text = readStored(k) ?? "";
       if (!text.trim() || readStored(triesKey(owner, "long", item))) return [];
-      return [rowOf({ kind: "long", item, n: 1, kept: [], body: { v: text, at: 1, by: "before", base: 0 } })];
+      return [rowOf({ kind: "long", item, n: 1, kept: [], body: { v: text, at: 1, by: `old-${deviceId()}`, base: 0 } })];
     }
     return [];
   });

@@ -14,7 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { CourseTasksV2, LectureReviewV2, Pager, SubmissionsV2 } from "../_v2/review";
-import { btn } from "../_v2/kit";
+import { RowLink, Rows, btn } from "../_v2/kit";
+import { reviewsWaiting } from "@/lib/prep/written-server";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const PAGE_SIZE = 50;
@@ -47,7 +48,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
     return `/admin/submissions?${u.toString()}`;
   };
   const courseStrip = courseFilter && UUID.test(courseFilter) ? await loadCourseTaskStats(courseFilter).catch(() => null) : null;
-  const top = courseStrip ? (
+  const strip = courseStrip ? (
     <CourseTasksV2
       courseId={courseStrip.course.id}
       title={courseStrip.course.title}
@@ -55,6 +56,15 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
       lectures={courseStrip.lectures.map((l) => ({ lessonId: l.lessonId, title: l.title, kind: l.task.kindLabel, stats: l.stats, maxMarks: l.task.maxMarks }))}
     />
   ) : null;
+  const written = await reviewsWaiting().catch(() => 0);
+  const top = (
+    <>
+      <Rows label="Also here">
+        <RowLink href="/admin/submissions/written" title="Written answers" meta="Long and short answers students sent for marking" end={written ? `${written} to mark` : undefined} />
+      </Rows>
+      {strip}
+    </>
+  );
 
   // Checking one by one: the full page keeps these filters, so Next walks this list.
   const keep = new URLSearchParams();

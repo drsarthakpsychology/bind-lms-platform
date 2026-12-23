@@ -31,7 +31,7 @@ export default async function LongTopicPage({ params, searchParams }: Params) {
 
   return (
     <PrepFrame>
-      <BackToPrep href={`/prep/${subject}?tab=long`} label={SUBJECT_TITLE[subject]} />
+      <BackToPrep href={`/prep/long?subject=${subject}`} label={SUBJECT_TITLE[subject]} />
       <header className="space-y-1">
         <p className="text-eyebrow text-link">Long answers</p>
         <h1 className="text-h1 text-balance [overflow-wrap:anywhere]">{t.title}</h1>

@@ -8,7 +8,6 @@ import { ArrowRight, Bookmark, Clock, MessagesSquare, Sparkles, type LucideIcon 
 import { requireFeature } from "@/lib/flags";
 import { PREP_ONBOARDING_ENABLED, PREP_TITLE, SUBJECT_GROUPS } from "@/lib/prep/catalog";
 import { loadHome } from "@/lib/prep/path";
-import { longCount } from "@/lib/prep/long-server";
 import { ListRow, PrepFrame, PrepHero, bigCount, pctText } from "./ui";
 import { prepViewer } from "./viewer";
 import { EmptyState } from "@/components/design-system/empty-state";
@@ -67,7 +66,8 @@ export default async function PrepPage() {
             <Row href="/prep/mock" icon={<Clock />} title="Mock tests" meta="Timed papers with marking" />
             <Row href="/prep/interview" icon={<MessagesSquare />} title="Mock interview" meta="Practise for the panel" />
             <Row href={home.saved || !home.wrong ? "/prep/saved" : "/prep/wrong"} icon={<Bookmark />} title="Saved and wrong" meta={savedLine} />
-            <Row href="/prep/long" icon={<PenLine />} title="Long answers" meta={bigCount(longCount(), "written answers") ?? "Written answers"} />
+            <Row href="/prep/long" icon={<PenLine />} title="Long answers" meta="Plan, write, check, improve" />
+            <Row href="/prep/short" icon={<PenLine />} title="Short answers" meta="About three minutes each" />
           </RowList>
         </Section>
       </PageFrame>
@@ -109,7 +109,8 @@ export default async function PrepPage() {
         <Tool href={home.saved || !home.wrong ? "/prep/saved" : "/prep/wrong"} icon={Bookmark} title="Saved and wrong" text={home.saved || home.wrong ? (home.canSave ? `${home.saved} saved · ${home.wrong} wrong` : `${home.wrong} to look at again`) : "Questions to look at again"} />
       </nav>
 
-      <ListRow href="/prep/long" title="Long answers" sub={bigCount(longCount(), "written answers") ?? "Written answers"} />
+      <ListRow href="/prep/long" title="Long answers" sub="Plan, write, check, improve" />
+      <ListRow href="/prep/short" title="Short answers" sub="About three minutes each" />
 
       <section aria-labelledby="subjects" className="space-y-3">
         <h2 id="subjects" className="text-h2">
