@@ -73,6 +73,6 @@ export function splitWhy(explanation: string, options: readonly string[], answer
 
 /** "... Next: ask about suicidal thoughts." The next step in real life, taken off the end of an explanation. */
 export function splitNext(explanation: string): { text: string; next?: string } {
-  const m = /^(.*?)\s*\bNext:\s+(\S.*)$/s.exec(explanation);
+  const m = /^([\s\S]*?)\s*\bNext:\s+(\S[\s\S]*)$/.exec(explanation);
   return m && m[1] ? { text: m[1], next: m[2][0].toUpperCase() + m[2].slice(1) } : { text: explanation };
 }

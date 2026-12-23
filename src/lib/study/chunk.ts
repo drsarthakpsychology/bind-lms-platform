@@ -1,3 +1,4 @@
+import { withoutKeywords } from "./keywords";
 import { countWords } from "./parse";
 import type { Block, Card, Mcq, Section, WidgetKind } from "./types";
 
@@ -60,7 +61,7 @@ const stripTag = (text: string): { text: string; tag?: "core" | "extra" } => {
   return m ? { text: m[1], tag: m[2] as "core" | "extra" } : { text };
 };
 /** A name for menus and buttons: the words, without bold and italic marks. */
-const plain = (text: string) => text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*(?!\s)(.+?)\*/g, "$1");
+const plain = (text: string) => withoutKeywords(text).replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*(?!\s)(.+?)\*/g, "$1");
 
 type Item = { b: Block; from: number };
 
@@ -93,7 +94,7 @@ function foldTitle(blocks: readonly Block[]): string {
   if (!b) return "";
   if (b.t === "h3") return plain(stripTag(b.text).text);
   if (b.t === "box" && b.title) return plain(b.title);
-  if (b.t === "widget" && (b.data as { title?: string }).title) return plain((b.data as { title: string }).title);
+  if (b.t === "widget") return plain((b.data as { title?: string }).title ?? ACTIVITY[b.kind] ?? "An activity");
   if (b.t === "table") return plain(b.head.filter((h) => h.trim()).join(", "));
   const text = plain(b.t === "p" ? b.text : b.t === "ul" || b.t === "ol" ? (b.items[0]?.text ?? "") : b.t === "box" ? foldTitle(b.blocks) : b.t === "qa" ? b.q : "");
   // "Ego depletion: the report found ..." names itself.
