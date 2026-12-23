@@ -4,6 +4,8 @@ import type { Profile } from "@/lib/auth/session";
 import { isSuperAdmin } from "@/lib/auth/guards";
 import { loadOverview, loadWaitingRequests } from "@/app/(dashboard)/_clinic/bridge";
 import { opdPapers } from "@/app/(dashboard)/admin/clinic/opd-board/actions";
+import { clinicDb } from "@/lib/clinic/db";
+import { heldUpToday } from "@/lib/clinic/travel";
 import type { ClinicAdminOverview } from "@/lib/clinic/types";
 import { openComplaintCount, unansweredDoubtCount } from "@/lib/doubts/data";
 import { loadOpenFailures } from "@/lib/email/failed";
@@ -58,9 +60,9 @@ async function followUpsDue(now: number): Promise<number> {
 /** Everything waiting on the Requests page of one batch: its own count. */
 const requestsWaiting = (id: string) => count(loadWaitingRequests(id), (n) => n);
 
-async function cohortWaiting(id: string, name: string): Promise<CohortWaiting> {
-  const [requests, papers] = await Promise.all([requestsWaiting(id), count(opdPapers({ cohort: id, state: "waiting" }), (d) => d.counts?.waiting ?? d.papers.length)]);
-  return { id, name, requests, papers };
+async function cohortWaiting(id: string, name: string, now: number): Promise<CohortWaiting> {
+  const [heldUp, requests, papers] = await Promise.all([orNull(heldUpToday(clinicDb(), id, now)), requestsWaiting(id), count(opdPapers({ cohort: id, state: "waiting" }), (d) => d.counts?.waiting ?? d.papers.length)]);
+  return { id, name, requests, papers, heldUp };
 }
 
 export async function loadAdminToday(me: Profile, now: number): Promise<AdminToday> {
@@ -72,7 +74,7 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
     if (!first?.ok) return { failed: !first || first.code !== "unavailable", date: null, sessions: [] as TodaySession[], cohorts: [] as CohortWaiting[] };
     const running = first.data.cohorts.filter((c) => !("ended" in c && c.ended)).slice(0, MAX_COHORTS);
     const own = first.data;
-    const parts = await Promise.all(running.map((c) => Promise.all([c.id === own.cohortId ? { ok: true as const, data: own } : orNull(loadOverview(c.id)), cohortWaiting(c.id, c.name)])));
+    const parts = await Promise.all(running.map((c) => Promise.all([c.id === own.cohortId ? { ok: true as const, data: own } : orNull(loadOverview(c.id)), cohortWaiting(c.id, c.name, now)])));
     const seen = new Set<string>();
     const sessions: TodaySession[] = [];
     let failed = false;

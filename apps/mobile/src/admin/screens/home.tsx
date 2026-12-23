@@ -9,6 +9,7 @@ import { AdminTodayBlock } from "@/clinic/admin/today-block";
 import { useAdminClinicToday } from "@/clinic/api";
 import type { AdminPapers } from "@/clinic/papers";
 import { useAdminPapers } from "@/clinic/plan-api";
+import { useAdminTravel } from "@/clinic/travel";
 import { Block, BlockGrid, Row, Skeleton, SkeletonGroup, SkeletonRow, SkeletonTitle, T } from "@/ds";
 import { config } from "@/lib/config";
 import { TwoUp } from "@/screens/home/home";
@@ -56,7 +57,7 @@ const TILED = /\b(leave|request|enquir|case pdf|case paper)/i;
 type Todo = { key: string; count: number; label: string; detail: string; urgent: boolean; go: () => void };
 
 /**
- * What waits for a yes, each once, with its count: case PDFs, requests (leave,
+ * What waits for a yes, each once, with its count: who is held up today, case PDFs, requests (leave,
  * OPD leave and online are one page) and new enquiries. A queue the server
  * does not have (or this admin may not open) counts as nothing.
  */
@@ -64,14 +65,18 @@ export function useWaiting(): { list: Todo[]; loading: boolean } {
   const clinic = useAdminClinicToday();
   const papersQ = useAdminPapers({ state: "waiting" });
   const enquiriesQ = useEnquiries();
+  const travelQ = useAdminTravel();
   // The tiles come together: one arriving late would push the page down under a thumb.
-  const loading = [clinic, papersQ, enquiriesQ].some((q) => q.isPending && q.fetchStatus === "fetching");
+  const loading = [clinic, papersQ, enquiriesQ, travelQ].some((q) => q.isPending && q.fetchStatus === "fetching");
   const requests = clinic.data?.pendingLeaves ?? 0;
   const papers = papersQ.data;
   const enquiries = enquiriesQ.data?.items;
   const nPapers = papers?.ready ? ((papers as AdminPapers).counts?.waiting ?? 0) : 0;
   const nNew = enquiries?.filter((e) => !e.answered).length ?? 0;
+  const nHeld = travelQ.data?.items.filter((i) => i.held && i.date === travelQ.data.today).length ?? 0;
   const list: Todo[] = [
+    // First: it is about the next hour.
+    { key: "held-up", count: nHeld, label: "Held up today", detail: "See when they reach", urgent: true, go: () => pushOnce("/admin/clinic/travel") },
     { key: "papers", count: nPapers, label: "Case PDFs", detail: "to accept", urgent: false, go: () => pushOnce("/admin/clinic/papers") },
     { key: "requests", count: requests, label: "Requests", detail: "to answer", urgent: false, go: () => pushOnce("/admin/clinic/requests") },
     { key: "enquiries", count: nNew, label: "New enquiries", detail: "to answer", urgent: false, go: () => pushOnce("/admin/people?tab=enquiries") },

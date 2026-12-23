@@ -2,6 +2,7 @@ import { clinicAdminTravel } from "@/lib/clinic/actions";
 import { opdLinkPair } from "@/lib/clinic/engine/actions";
 import { AdminPage, Empty, Notice } from "../../_v2/kit";
 import { ClinicLoadError } from "../_ui/load-error";
+import { OpdSteps } from "../_ui/opd-steps";
 import { CohortSwitch } from "../_ui/overview";
 import { clinicAdmin } from "../_ui/page-bits";
 import { TravelList } from "../_ui/travel-list";
@@ -16,6 +17,7 @@ export default async function AdminTravelPage({ searchParams }: { searchParams: 
   const id = res.ok ? res.data.cohortId : null;
   return (
     <AdminPage title="Travel" actions={res.ok && id ? <CohortSwitch cohorts={res.data.cohorts} current={id} hrefFor={(c) => `/admin/clinic/travel?cohort=${c}`} /> : null}>
+      {id ? <OpdSteps cohortId={id} here="travel" /> : null}
       {!res.ok ? (
         <ClinicLoadError res={res} what="the travel list" href="/admin/clinic/travel" />
       ) : !id ? (
