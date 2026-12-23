@@ -1,5 +1,6 @@
 import "server-only";
 import { isHiddenAccount } from "@/lib/people/hidden";
+import { loadBoardHiddenIds } from "@/lib/people/hidden-ids";
 import { isRemovedAccount } from "@/lib/people/removal-rules";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
@@ -157,8 +158,10 @@ export async function loadStandingFresh(): Promise<Board> {
     xp.set(l.user_id as string, st.xp || Number(l.xp) || 0);
     weekXp.set(l.user_id as string, Object.entries(st.history).reduce((a, [d, x]) => (d >= weekStart ? a + Number(x) : a), 0));
   }
+  // Ended batches (until reopened) and people who have not started yet are on no board.
+  const off = await loadBoardHiddenIds().catch(() => new Set<string>());
   const rows = profiles
-    .filter((p) => !isHiddenAccount(p) && !isRemovedAccount(p))
+    .filter((p) => !off.has(p.id as string) && !isHiddenAccount(p) && !isRemovedAccount(p))
     .map((p) => {
       const id = p.id as string;
       const t = totals.get(id);

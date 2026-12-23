@@ -17,16 +17,18 @@ import { Facts, Notice, OptionRow, SearchBox, SelectRow } from "../kit";
 import { useAdminRole } from "../role";
 import { draftError, emptyDraft, STEPS, stepError, toIssueInput, withKind, type Draft } from "../studio";
 
-/** "Attendance 62%, needs 80%". It only warns; the admin decides. Null while it is read. */
+/** "7 of 8 cases. Attendance 62%, needs 80%". It only warns; the admin decides. Null while it is read. */
 export function attendanceLine(a: CertAttendance | undefined, id: string): { text: string; low: boolean } | null {
   const pct = a?.percent[id];
   if (!a || pct === undefined) return null;
   const min = a.min[id] ?? 0;
-  const low = pct !== null && pct < min;
-  return { text: pct === null ? "No attendance yet" : `Attendance ${pct}%${low ? `, needs ${min}%` : ""}`, low };
+  const under = pct !== null && pct < min;
+  const cases = a.cases?.[id];
+  const said = pct === null ? "No attendance yet" : `Attendance ${pct}%${under ? `, needs ${min}%` : ""}`;
+  return { text: cases?.needed ? `${cases.done} of ${cases.needed} cases. ${said}` : said, low: under || Boolean(cases && cases.done < cases.needed) };
 }
 
-/** The picked students whose attendance is under what their batch needs, before the certificates go. */
+/** The picked students whose cases or attendance are under what their batch needs, before the certificates go. */
 function LowAttendance({ d }: { d: Draft }) {
   const a = useCertAttendance(d.recipients.map((r) => r.userId), d.cohortId).data;
   const low = d.recipients.map((r) => ({ r, line: attendanceLine(a, r.userId) })).filter((x) => x.line?.low);
@@ -34,7 +36,7 @@ function LowAttendance({ d }: { d: Draft }) {
   return (
     <Notice tone="warn" testID="issue-low-attendance">
       <View style={{ gap: space[1] }}>
-        <T v="bodyStrong">{low.length === 1 ? "1 student has less attendance than their batch needs." : `${low.length} students have less attendance than their batch needs.`}</T>
+        <T v="bodyStrong">{low.length === 1 ? "1 student has not done everything their batch needs." : `${low.length} students have not done everything their batch needs.`}</T>
         {low.map((x) => (
           <T key={x.r.userId} v="small" num>
             {x.r.name}: {x.line!.text}
@@ -170,7 +172,7 @@ function Preview({ d }: { d: Draft }) {
 
 /** Issue certificates as five short steps: type, people, wording, preview, send. */
 export function AdminIssueScreen() {
-  const params = useLocalSearchParams<{ kind?: string; to?: string; replaces?: string; title?: string }>();
+  const params = useLocalSearchParams<{ kind?: string; to?: string; replaces?: string; title?: string; name?: string }>();
   const replaces = params.replaces ? String(params.replaces) : null;
   const today = todayIst();
   const options = useStudioOptions();
@@ -195,7 +197,8 @@ export function AdminIssueScreen() {
   if (!filled.to && params.to && students.data) {
     setFilled((f) => ({ ...f, to: true }));
     const r = students.data.items.find((x) => x.id === params.to);
-    if (r) set({ recipients: [{ userId: r.id, name: r.name }] });
+    // A student of an ended batch is not in the list: their name comes with the request.
+    if (r || params.name) set({ recipients: [{ userId: String(params.to), name: r?.name ?? String(params.name) }] });
   }
 
   if (!canWrite) {

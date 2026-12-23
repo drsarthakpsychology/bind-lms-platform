@@ -273,5 +273,5 @@ export type NewSupportKey = { plain: string; last4: string };
 
 /* ------------------------------------------------- certificate attendance */
 
-/** Each student's attendance in percent (null: none yet) and what their batch needs, by user id. */
-export type CertAttendance = { min: Record<string, number>; percent: Record<string, number | null> };
+/** Each student's attendance in percent (null: none yet) and what their batch needs, by user id. `cases`: saved against asked (missing on an older server). */
+export type CertAttendance = { min: Record<string, number>; percent: Record<string, number | null>; cases?: Record<string, { done: number; needed: number } | null> };

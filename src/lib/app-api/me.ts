@@ -1,4 +1,5 @@
 import "server-only";
+import { waitingUntil } from "@/lib/cohorts/joining";
 import { isEndedOnly } from "@/lib/cohorts/ended";
 import type { Profile } from "@/lib/auth/session";
 import { gateFailure, type ApiGate, type BlocksInput } from "@/lib/auth/api-gate";
@@ -71,7 +72,7 @@ async function singleLesson(userId: string): Promise<string | null> {
 /** Everything the app needs to know about the signed-in account. */
 export async function buildMe(profile: Profile, name: string | null): Promise<Me> {
   const student = profile.role === "student";
-  const [blocks, flags, cohorts, unread, lessonId, test, ended, photo] = await Promise.all([
+  const [blocks, flags, cohorts, unread, lessonId, test, ended, photo, startsOn] = await Promise.all([
     student ? loadMyBlocks(profile.id) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] }),
     readFlags(),
     profile.role === "admin" || profile.role === "view_admin" ? Promise.resolve([]) : loadMyCohorts(profile.id),
@@ -80,6 +81,7 @@ export async function buildMe(profile: Profile, name: string | null): Promise<Me
     scopeForProfile(profile).catch(() => null),
     student || profile.role === "alumni" ? isEndedOnly(createAdminClient(), profile.id).catch(() => false) : Promise.resolve(false),
     photoAskFor(profile).catch(() => null),
+    student ? waitingUntil(createAdminClient(), profile.id, Date.now()).catch(() => null) : Promise.resolve(null),
   ]);
   return {
     id: profile.id,
@@ -99,5 +101,6 @@ export async function buildMe(profile: Profile, name: string | null): Promise<Me
     testMode: test ? { as: test.as } : null,
     batchEnded: ended,
     photoAsk: photo?.why ?? null,
+    startsOn,
   };
 }

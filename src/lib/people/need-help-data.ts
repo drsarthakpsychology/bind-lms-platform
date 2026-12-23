@@ -1,4 +1,5 @@
 import "server-only";
+import { waitingOf } from "@/lib/cohorts/joining";
 import { loadActivity } from "@/lib/analytics/activity";
 import type { AdminNeedHelp, AdminNeedHelpStudent, NeedHelpReason } from "@/lib/app-api/contract-practise-admin";
 import { loadBundle, mySessions, myVisits, opdTaking, summaryOf, todayOf, type Db } from "@/lib/clinic/data";
@@ -29,7 +30,9 @@ export async function loadNeedHelp(now: number = Date.now()): Promise<AdminNeedH
     allRows<{ user_id: string; last_active_at: string | null }>(() => admin.from("student_last_activity").select("user_id, last_active_at").order("user_id")),
   ]);
   const running = new Map(roster.cohorts.filter((c) => !ended.has(c.id)).map((c) => [c.id, c.name]));
-  const students = roster.rows.filter((r) => !hidden.has(r.id) && !r.blocked && r.account !== "locked" && r.account !== "expired" && r.cohorts.some((c) => running.has(c.id)));
+  // Someone added ahead has not started, so nothing is asked of them yet.
+  const waiting = waitingOf(membersRes.data ?? [], now);
+  const students = roster.rows.filter((r) => !hidden.has(r.id) && !waiting.has(r.id) && !r.blocked && r.account !== "locked" && r.account !== "expired" && r.cohorts.some((c) => running.has(c.id)));
   const ids = new Set(students.map((s) => s.id));
   const members = (membersRes.data ?? []).filter((m) => ids.has(m.user_id) && running.has(m.cohort_id));
 

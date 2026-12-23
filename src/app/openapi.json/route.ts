@@ -40,9 +40,6 @@ const spec = {
         responses: { "200": { description: "Patient reply" } },
       },
     },
-    "/api/practice/wall/posts": {
-      get: { summary: "Formulation wall posts", security: [{ bearerAuth: [] }], responses: { "200": { description: "Wall posts" } } },
-    },
     "/api/knowledge/ask": {
       post: { summary: "Psychology tutor answer", security: [{ bearerAuth: [] }], responses: { "200": { description: "Grounded answer" } } },
     },

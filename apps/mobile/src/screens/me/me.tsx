@@ -1,6 +1,6 @@
 
 import { WellbeingExtras } from "@/lab/entries";
-import { ArrowRight, Award, Bell, CircleHelp, FileCheck, FileText, MessageCircleQuestionMark, MessagesSquare, Settings, ShoppingBag, Trophy } from "lucide-react-native";
+import { ArrowRight, Award, Bell, CircleHelp, FileCheck, FileText, MessageCircleQuestionMark, Settings, Trophy } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -21,7 +21,7 @@ import { MyPhoto } from "@/screens/photo/mine";
  *   1. How you are doing: one stone with a ring that draws in and three rolling
  *      numbers. It grows into Progress.
  *   2. The next certificate to earn.
- *   3. Yours: a shelf of tiles (certificates, leaderboard, shop, wall, doubts, notifications).
+ *   3. Yours: a shelf of tiles (certificates, leaderboard, doubts, notifications).
  *   4. Account: settings and help.
  * The clinic has its own tab.
  */
@@ -178,8 +178,6 @@ export function MeScreen() {
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[3] }}>
           {can?.achievements !== false ? <Tile testID="me-certificates" title="Certificates" meta={certs ? `${certs} earned, and your badges` : "And your badges"} icon={Award} area="me" open={() => go("/certificates")} /> : null}
           {board ? <Tile testID="me-leaderboard" title="Leaderboard" meta={j.data?.rank ? `You are number ${j.data.rank}` : "Your league and the boards"} icon={Trophy} area="practise" open={() => pushOnce("/game/leaderboard")} /> : null}
-          {board ? <Tile testID="me-shop" title="XP shop" meta="Name frames, titles, a streak repair" icon={ShoppingBag} area="home" open={() => pushOnce("/shop")} /> : null}
-          {!lecturesOnly && !me?.access?.blocks?.includes("wall") ? <Tile testID="me-wall" title="Class wall" meta="Posts from your batch" icon={MessagesSquare} area="learn" open={() => pushOnce("/wall")} /> : null}
           {!lecturesOnly && can?.doubts !== false ? <Tile testID="me-doubts" title="Doubts" meta="Ask and see answers" icon={MessageCircleQuestionMark} area="library" open={() => go("/doubts")} /> : null}
           <Tile testID="me-notifications" title="Notifications" meta={me?.unreadNotifications ? `${me.unreadNotifications} new` : "Nothing new"} badge={me?.unreadNotifications || undefined} icon={Bell} area="me" open={() => go("/notifications")} />
         </View>

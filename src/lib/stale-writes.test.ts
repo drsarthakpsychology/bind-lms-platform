@@ -86,6 +86,7 @@ const KNOWN: string[] = [
   "action app/(dashboard)/achievements/actions.ts",
   "action app/(dashboard)/courses/[courseId]/lessons/[lessonId]/actions.ts",
   "action app/(dashboard)/courses/[courseId]/lessons/[lessonId]/attention-actions.ts",
+  "action app/(dashboard)/doubts/conduct-actions.ts",
   "action app/(dashboard)/games/blitz/actions.ts",
   "action app/(dashboard)/games/comorbid/actions.ts",
   "action app/(dashboard)/games/escape/actions.ts",
@@ -106,7 +107,6 @@ const KNOWN: string[] = [
   "action app/(dashboard)/settings/reminder-actions.ts",
   "action app/(dashboard)/study/actions.ts",
   "action app/(dashboard)/study/placement/actions.ts",
-  "action app/(dashboard)/wall/conduct-actions.ts",
   "action lib/cases/progress-actions.ts",
   "action lib/clinic/actions.ts",
   "action lib/clinic/round-actions.ts",
@@ -138,7 +138,6 @@ const KNOWN: string[] = [
   "fetch app/(dashboard)/practice/role-play/role-play-lobby.tsx",
   "fetch app/(dashboard)/practice/role-play/role-play-room.tsx",
   "fetch app/(dashboard)/reflect/journal-view.tsx",
-  "fetch app/(dashboard)/wall/wall-view.tsx",
   "fetch components/analytics/visit-tracker.tsx",
   "fetch components/practice/quiz-check.tsx",
   // Loads the page again, or swaps the picture everywhere (photo-index).

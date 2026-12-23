@@ -19,8 +19,11 @@ import { BlocksProvider, UiV2Provider } from "@/components/ds/v2";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { SaveStatus } from "@/components/save/save-status";
 import { ownerTag } from "@/lib/save/owner";
-import { blockedBy } from "@/lib/access/features";
+import { blockedBy, FEATURES } from "@/lib/access/features";
 import { myBatchEnded } from "@/lib/cohorts/ended-server";
+import { waitingUntil } from "@/lib/cohorts/joining";
+import { createAdminClient } from "@/lib/supabase/server";
+import { StartsOnPage } from "@/components/start/starts-on";
 import { VIEW_MODE_COOKIE } from "./view-mode-constants";
 import { myLecturesHref } from "@/lib/courses/my-courses";
 import { loadShellData } from "@/lib/shell/layout-data";
@@ -31,6 +34,9 @@ import { STEP_COOKIE } from "@/lib/profile-photo/rules";
 import { photoForPage } from "@/lib/profile-photo/store";
 import { PhotoAfterThis, PhotoGate } from "@/components/profile-photo/photo-gate";
 import { LEGAL } from "@/lib/legal-constants";
+
+/** Open to a student who has not started yet: their own details, settings and messages. */
+const BEFORE_START = /^\/(settings|me|notifications)(\/|$)/;
 
 export default async function DashboardLayout({
   children,
@@ -88,7 +94,9 @@ export default async function DashboardLayout({
   // Where Lectures opens (the one course, when there is exactly one) is read
   // beside them, only for the student side.
   const [h, jarNow] = await Promise.all([headers(), cookies()]);
-  const [{ blocked, blocksReady, details, unread, flags, testScope }, [cookieStore, lecturesHref], photoAsk] = await Promise.all([
+  // Added ahead: until their first day a student sees "You start on ...", with only their own details and settings beside it.
+  const [startsOn, { blocked: switchedOff, blocksReady, details, unread, flags, testScope }, [cookieStore, lecturesHref], photoAsk] = await Promise.all([
+    session.profile.role === "student" ? waitingUntil(createAdminClient(), session.profile.id, Date.now()).catch(() => null) : null,
     loadShellData(session.profile),
     cookies().then(async (jar) => {
       const r = session.profile.role;
@@ -98,6 +106,9 @@ export default async function DashboardLayout({
     photoForPage(session.profile, { pathname: h.get("x-pathname") ?? "", dest: h.get("sec-fetch-dest"), referer: h.get("referer"), stepShown: jarNow.has(STEP_COOKIE) }).catch(() => null),
   ]);
 
+  const blocked = startsOn ? FEATURES.map((f) => f.key) : switchedOff;
+  const startsHere = startsOn && !BEFORE_START.test((await headers()).get("x-pathname") ?? "") ? startsOn : null;
+
   // Sections the admin switched off for this student (People → Access):
   // hidden from the menu, and their pages send the student home. If the list
   // could not be read (a timeout, not a missing table), don't guess "nothing
@@ -105,9 +116,9 @@ export default async function DashboardLayout({
   if (!blocksReady) {
     const pathname = (await headers()).get("x-pathname") ?? "";
     if (pathname !== "/dashboard") redirect("/dashboard");
-  } else if (blocked.length) {
+  } else if (switchedOff.length && !startsOn) {
     const pathname = (await headers()).get("x-pathname") ?? "";
-    if (blockedBy(pathname, blocked)) redirect("/dashboard?off=1");
+    if (blockedBy(pathname, switchedOff)) redirect("/dashboard?off=1");
   }
 
   const viewingAsStudent = cookieStore.get(VIEW_MODE_COOKIE)?.value === "student";
@@ -165,7 +176,7 @@ export default async function DashboardLayout({
         {testScope ? <TestModeBar as={testScope.as} /> : null}
         {gate}
         {/* OPD preferences missing: the student's form over every page until saved (after the first-login details). */}
-        {!gate && !photo && role === "student" ? (
+        {!gate && !photo && !startsOn && role === "student" ? (
           <Suspense fallback={null}>
             <OpdMustFillGate userId={session.profile.id} role={role} />
           </Suspense>
@@ -174,7 +185,7 @@ export default async function DashboardLayout({
         {/* Sends queued work to the server and says so when a save keeps failing. */}
         <SaveStatus owner={ownerTag(session.profile.id)} />
         {photo?.wait ? <PhotoAfterThis /> : null}
-        {photo && !photo.wait ? <PhotoGate userId={session.profile.id} why={photo.ask.why} whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`} /> : children}
+        {photo && !photo.wait ? <PhotoGate userId={session.profile.id} why={photo.ask.why} whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`} /> : startsHere ? <StartsOnPage day={startsHere} /> : children}
       </UiV2Provider>
       </BlocksProvider>
     </AppShell>

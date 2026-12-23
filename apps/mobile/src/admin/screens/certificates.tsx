@@ -12,14 +12,13 @@ import { Enter } from "@/motion";
 import { toast } from "@/ds/toast";
 import { config } from "@/lib/config";
 import { space, useTheme } from "@/theme";
-import { adminCalls, useAdminAction, useBadges, useCertAttendance, useCertTypes, useCertificates, useEligible, useRefreshAdmin, useStudents, useStudioSettings } from "../api";
+import { adminCalls, useAdminAction, useBadges, useCertTypes, useCertificates, useEligible, useRefreshAdmin, useStudents, useStudioSettings } from "../api";
 import { KIND_DEFAULTS, type BadgeRow, type CertRow, type CertStatus, type CertType, type CertTypeList, type RuleKind, type StudioSignatory, type TypeRule } from "../extra";
 import { day, plural, type Tone } from "../format";
 import { Block, ConfirmSheet, Facts, FilterChips, Loaded, Meter, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
 import { openStudent } from "../nav";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
 import { pickSignature } from "../signature-pick";
-import { attendanceLine } from "./issue";
 import { PersonPhoto } from "@/person/photos";
 
 export const CERT_STATUS: Record<CertStatus, { label: string; tone: Tone }> = {
@@ -336,28 +335,27 @@ function TypeSheet({ list, editing, onClose }: { list: CertTypeList; editing: Ce
   );
 }
 
-/** A course certificate: who meets its rule now, and drafts for them (issued from Issued). */
+/** A certificate: everyone without it, those who have done everything first, with what each has done. The admin picks at any level; drafts are given from Issued. */
 function EligibleSheet({ t, onClose }: { t: CertType | null; onClose: () => void }) {
   const q = useEligible(t?.id ?? null);
   const { run, busy } = useAdminAction();
   const [pick, setPick] = React.useState<Set<string>>(new Set());
-  const att = useCertAttendance((q.data ?? []).map((p) => p.id)).data;
   if (!t) return null;
   return (
     <Sheet open onClose={onClose} title={t.title} testID="eligible-sheet">
       <View style={{ gap: space[3] }}>
-        <Loaded q={q} what="who qualifies" skeleton={<RowsSkeleton rows={3} />}>
+        <Loaded q={q} what="students" skeleton={<RowsSkeleton rows={3} />}>
           {(items) =>
             items.length ? (
               <View>
                 {items.map((p) => (
                   <SelectRow key={p.id} on={pick.has(p.id)} label={`Pick ${p.name}`} onToggle={() => setPick((x) => { const n = new Set(x); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n; })} testID={`eligible-${p.id}`}>
-                    <Row title={p.name} meta={[p.reason, attendanceLine(att, p.id)?.text].filter(Boolean).join(". ")} />
+                    <Row title={p.name} meta={p.reason} />
                   </SelectRow>
                 ))}
               </View>
             ) : (
-              <EmptyState mood="clear" title="Nobody new qualifies" body="Everyone who meets the rule already has one." />
+              <EmptyState mood="clear" title="Nobody left" body="Every student already has one." />
             )
           }
         </Loaded>
@@ -416,7 +414,7 @@ function Types() {
             <Locked><>
                 <SwitchRow title="Switched on" meta={open.type === "badge" ? "Students can earn it" : "Drafts can be made"} value={open.enabled} onChange={(v) => { const t = open; setOpen({ ...t, enabled: v }); void run("studio-settings", () => adminCalls.enableType(t.id, v), { done: v ? "Switched on" : "Switched off" }); }} testID="type-enabled" />
                 {open.type === "badge" && open.enabled ? <Button label="Give it by hand" onPress={() => { const b = (badges.data?.items ?? []).find((x) => x.id === open.id) ?? { id: open.id, title: open.title, about: open.description ?? "", enabled: true, issued: open.issued, automatic: !!open.rule }; setOpen(null); setGiving(b); }} testID="type-give" /> : null}
-                {open.type === "certificate" && open.enabled ? <Button label="Who qualifies now" onPress={() => { const t = open; setOpen(null); setEligible(t); }} testID="type-eligible" /> : null}
+                {open.type === "certificate" && open.enabled ? <Button label="Who does not have it" onPress={() => { const t = open; setOpen(null); setEligible(t); }} testID="type-eligible" /> : null}
                 {open.rule ? <Button kind="quiet" label="Change it" onPress={() => { const t = open; setOpen(null); setEditing(t); }} testID="type-edit" /> : null}
               </></Locked>
           </View>

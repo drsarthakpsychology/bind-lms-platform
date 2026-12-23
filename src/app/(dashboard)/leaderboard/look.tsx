@@ -1,7 +1,7 @@
 import { parseLook } from "@/lib/leagues/shop";
 import { cn } from "@/lib/utils";
 
-/** The small initial avatar, with the frame a student bought in the shop. */
+/** The small initial avatar, with the frame a student chose earlier. */
 export function Avatar({ name, look, me = false }: { name: string; look: string | null; me?: boolean }) {
   const { frame } = parseLook(look);
   return (

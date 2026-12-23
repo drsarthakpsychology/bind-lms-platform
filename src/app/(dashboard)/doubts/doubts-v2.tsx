@@ -17,7 +17,7 @@ import { ThumbBar } from "@/components/mobile/thumb-bar";
 import { OnceHint } from "@/components/help/once-hint";
 import { ago, EMPTY } from "./doubts-ui";
 import type { ConductState } from "@/lib/wall/conduct-rules";
-import { useConductGate } from "../wall/conduct-gate";
+import { useConductGate } from "./conduct-gate";
 
 type Filter = "all" | "open" | "mine" | "complaint";
 const FILTERS: [Filter, string][] = [
@@ -39,7 +39,6 @@ export function DoubtsV2({
   title = "Doubts",
   group,
   adminNote,
-  showWall = false,
   conduct,
   viewerId,
 }: {
@@ -50,7 +49,6 @@ export function DoubtsV2({
   /** Who sees a post ("Batch 2", "your batch"). */
   group?: string;
   adminNote?: React.ReactNode;
-  showWall?: boolean;
   /** The posting rules before a first doubt. */
   conduct?: ConductState | null;
   /** The signed-in person: what they type is kept on this device under their own name only. */
@@ -224,12 +222,6 @@ export function DoubtsV2({
         )}
       </div>
 
-      {/* The batch Wall is not a menu place of its own: it opens from here. */}
-      {showWall ? (
-        <Link href="/wall" className={cn(textButton, "w-fit")}>
-          Wall: posts from your batch <ChevronRight aria-hidden />
-        </Link>
-      ) : null}
 
       {canAsk && !open ? (
         <ThumbBar label="Ask" className="md:hidden" inlineClassName="md:hidden">

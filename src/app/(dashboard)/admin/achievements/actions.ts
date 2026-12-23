@@ -2,20 +2,22 @@
 
 import { isGone } from "@/lib/people/visible";
 import { adminSight } from "@/lib/people/sight";
+import type { CertStanding } from "@/lib/app-api/contract";
+import { certStandings } from "@/lib/clinic/certificate-attendance";
+import { clinicDb } from "@/lib/clinic/db";
+import { standingLines } from "@/lib/course-end/words";
 import { revalidatePath } from "next/cache";
 import { istToday } from "@/lib/practice/streaks";
 import { requireSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { audit } from "@/lib/auth/audit";
-import { awardEligibleBadges, loadEvalCtx } from "@/lib/achievements/server";
-import { evaluate } from "@/lib/achievements/engine";
+import { awardEligibleBadges } from "@/lib/achievements/server";
 import { generateCredentialPdf } from "@/lib/achievements/pdf";
 import { putCredentialAsset, credentialDownloadUrl, newCredentialId } from "@/lib/achievements/storage";
 import { notifyCredential } from "@/lib/achievements/notify";
 import { getObjectBufferR2 } from "@/lib/media/r2";
 import { displayName } from "@/lib/learn/leaderboard";
 import { REQUIREMENT_KINDS, type AchievementRequirement } from "@/lib/achievements/rules";
-import { certificateStatus } from "@/lib/achievements/certificate-server";
 import { allRows } from "@/lib/db/all-rows";
 
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
@@ -189,41 +191,43 @@ export async function listCredentials(opts: { status?: string; type?: string; se
   return { rows, total: count ?? 0 };
 }
 
-/** Students currently eligible for a course-complete certificate achievement. */
+/**
+ * Everyone who does not have this certificate yet, with what they have done.
+ * Nothing here stops the admin: a certificate can be given at any level, and
+ * module tests are on the record, not a condition (owner, 23 Dec 2026).
+ */
 export async function listCertificateEligible(achievementId: string): Promise<Array<{ id: string; name: string; reason: string }>> {
   const me = await requireSuperAdmin();
   if (!me) return [];
   const admin = createAdminClient();
-  const { data: ach } = await admin.from("achievements").select("requirements").eq("id", achievementId).eq("type", "certificate").maybeSingle();
+  const { data: ach } = await admin.from("achievements").select("id").eq("id", achievementId).eq("type", "certificate").maybeSingle();
   if (!ach) return [];
-  const req = (ach.requirements ?? {}) as AchievementRequirement;
-  const { data: everyone } = await allRows(() => admin.from("profiles").select("id, name, email").eq("role", "student").order("id"));
-  const sight = await adminSight();
-  const students = (everyone ?? []).filter((s) => !sight.hiddenPeople.has(s.id as string));
-  const out: Array<{ id: string; name: string; reason: string }> = [];
-  for (const s of students ?? []) {
-    const ctx = await loadEvalCtx(admin, s.id as string);
-    const r = evaluate(req, ctx);
-    if (r.ok) {
-      const { data: already } = await admin.from("credentials").select("id").eq("user_id", s.id).eq("achievement_id", achievementId).neq("status", "revoked").maybeSingle();
-      if (!already) out.push({ id: s.id as string, name: displayName(s.name as string | null, String(s.email ?? "")), reason: r.reason });
-    }
-  }
-  return out.sort((a, b) => a.name.localeCompare(b.name));
+  const [{ data: everyone }, { data: have }, sight] = await Promise.all([
+    allRows(() => admin.from("profiles").select("id, name, email").eq("role", "student").order("id")),
+    allRows(() => admin.from("credentials").select("user_id").eq("achievement_id", achievementId).neq("status", "revoked").order("id")),
+    adminSight(),
+  ]);
+  const given = new Set((have ?? []).map((c) => String(c.user_id)));
+  const students = (everyone ?? []).filter((s) => !sight.hiddenPeople.has(s.id as string) && !given.has(s.id as string));
+  const standings = await certStandings(clinicDb(), students.map((s) => s.id as string), Date.now()).catch(() => new Map<string, CertStanding>());
+  return students
+    .map((s) => {
+      const st = standings.get(s.id as string) ?? null;
+      return { id: s.id as string, name: displayName(s.name as string | null, String(s.email ?? "")), ready: st?.ready ?? false, reason: standingLines(st).map((l) => `${l.label} ${l.value}`).join(". ") || "Nothing saved yet" };
+    })
+    .sort((x, y) => Number(y.ready) - Number(x.ready) || x.name.localeCompare(y.name))
+    .map(({ id, name, reason }) => ({ id, name, reason }));
 }
 
 export async function createCertificateDraft(userId: string, achievementId: string): Promise<{ error: string | null; credentialId?: string }> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized." };
   const admin = createAdminClient();
-  const [{ data: ach }, { data: profile }, ctx] = await Promise.all([
+  const [{ data: ach }, { data: profile }] = await Promise.all([
     admin.from("achievements").select("requirements, title").eq("id", achievementId).eq("type", "certificate").maybeSingle(),
     admin.from("profiles").select("name, email").eq("id", userId).maybeSingle(),
-    loadEvalCtx(admin, userId),
   ]);
   if (!ach) return { error: "Not a certificate achievement." };
-  const r = evaluate((ach.requirements ?? {}) as never, ctx);
-  if (!r.ok) return { error: "This student is not currently eligible." };
   const name = displayName(profile?.name as string | null, String(profile?.email ?? "")) || String(profile?.email ?? "Student");
   const credentialId = newCredentialId();
   const { error } = await admin.from("credentials").insert({
@@ -233,7 +237,8 @@ export async function createCertificateDraft(userId: string, achievementId: stri
     type: "certificate",
     status: "draft",
     student_name: name,
-    reason: r.reason,
+    // Shown on the check page, so never what they scored or attended.
+    reason: null,
   });
   if (error) return { error: error.message };
   await audit(admin, { action: "certificate.draft_created", targetType: "credential", targetId: credentialId, details: { user_id: userId, achievement_id: achievementId }, actor: me });
@@ -253,16 +258,6 @@ export async function issueCertificate(credentialId: string): Promise<{ error: s
 
   const { data: ach } = await admin.from("achievements").select("title, requirements, signature_asset_path, signature_label").eq("id", cred.achievement_id).maybeSingle();
   if (!ach?.signature_asset_path) return { error: "Set an authorised signature asset on this certificate first." };
-
-  // Check the rule again at the moment of issue, so a draft can never be issued early.
-  const req = (ach.requirements ?? {}) as AchievementRequirement;
-  if (req.kind === "module_tests_passed") {
-    const cert = await certificateStatus(cred.user_id as string, admin);
-    if (!cert.eligible) return { error: `Not eligible yet: ${cert.passed.length} of ${cert.total} module tests passed.` };
-  } else if (req.kind && (REQUIREMENT_KINDS as readonly string[]).includes(req.kind)) {
-    const r = evaluate(req, await loadEvalCtx(admin, cred.user_id as string));
-    if (!r.ok) return { error: `Not eligible yet: ${r.reason}` };
-  }
 
   // Fetch the signature asset from R2 (never expose the key to the browser).
   let signaturePng: Buffer | null = null;

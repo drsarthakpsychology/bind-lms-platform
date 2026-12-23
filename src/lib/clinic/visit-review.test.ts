@@ -266,7 +266,7 @@ describe("a certificate uses its own batch", () => {
       clinic_sessions: [cls("s1", COHORT), cls("s2", B2)],
       clinic_attendance: [{ id: "a", session_id: "s1", user_id: S, in_at: "2026-11-10T04:30:00Z", out_at: "2026-11-10T06:30:00Z" }],
     });
-    expect(await certAttendance(w.db, [S], NOW, COHORT)).toEqual({ min: { [S]: 60 }, percent: { [S]: 100 } });
-    expect(await certAttendance(w.db, [S], NOW, B2)).toEqual({ min: { [S]: 90 }, percent: { [S]: 0 } });
+    expect(await certAttendance(w.db, [S], NOW, COHORT)).toMatchObject({ min: { [S]: 60 }, percent: { [S]: 100 } });
+    expect(await certAttendance(w.db, [S], NOW, B2)).toMatchObject({ min: { [S]: 90 }, percent: { [S]: 0 } });
   });
 });

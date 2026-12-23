@@ -126,7 +126,7 @@ describe("the attendance a certificate needs is the batch's own setting", () => 
   it("saved for one batch: the progress list and certificates use it, and it warns only", async () => {
     const w = world();
     // One of two past classes attended: 50 percent.
-    expect(await certAttendance(w.db, [S], NOW)).toEqual({ min: { [S]: 80 }, percent: { [S]: 50 } });
+    expect(await certAttendance(w.db, [S], NOW)).toMatchObject({ min: { [S]: 80 }, percent: { [S]: 50 } });
     expect(await setAttendanceMin(w.db, { cohortId: COHORT, min: 40 }, ADMIN, NOW)).toEqual({ min: 40 });
     expect((await trackers(w.db, COHORT, NOW)).attendanceMin).toBe(40);
     expect((await certAttendance(w.db, [S], NOW)).min[S]).toBe(40);

@@ -148,5 +148,4 @@ export const GATES = {
   journey: { path: "/journey" },
   /** The website's /study/map: requireFeature("learn") plus its own path for blocks and scope. */
   studyMap: { path: "/study/map", flag: "learn" },
-  wall: { path: "/wall" },
 } as const satisfies Record<string, ApiGate>;

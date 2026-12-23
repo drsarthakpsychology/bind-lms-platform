@@ -39,7 +39,7 @@ describe("decideApiAccess", () => {
     expect(decide({ blocks: ["tool:mse"] })).toMatchObject({ reason: "access_block" });
     expect(decide({ gates: [{ path: "/reflect", flag: "journal" }], flags: { journal: "unlocked" }, blocks: ["journal"] })).toMatchObject({ reason: "access_block" });
     // An unrelated block does not apply.
-    expect(decide({ blocks: ["wall", "tool:osce"] })).toEqual({ ok: true });
+    expect(decide({ blocks: ["doubts", "tool:osce"] })).toEqual({ ok: true });
   });
 
   it("403s unless the feature flag is unlocked (live, off and missing all deny)", () => {
@@ -49,8 +49,8 @@ describe("decideApiAccess", () => {
   });
 
   it("ignores flags for a gate with no flag", () => {
-    expect(decide({ gates: [{ path: "/wall" }], flags: {} })).toEqual({ ok: true });
-    expect(decide({ gates: [{ path: "/wall" }], blocks: ["wall"] })).toMatchObject({ reason: "access_block" });
+    expect(decide({ gates: [{ path: "/doubts" }], flags: {} })).toEqual({ ok: true });
+    expect(decide({ gates: [{ path: "/doubts" }], blocks: ["doubts"] })).toMatchObject({ reason: "access_block" });
   });
 
   it("fails closed when the switched-off sections could not be read", () => {
@@ -84,8 +84,8 @@ describe("gateFailure / gatesNeedFlags", () => {
   });
 
   it("knows when the flag table is needed", () => {
-    expect(gatesNeedFlags([{ path: "/wall" }])).toBe(false);
-    expect(gatesNeedFlags([{ path: "/wall" }, MSE])).toBe(true);
+    expect(gatesNeedFlags([{ path: "/doubts" }])).toBe(false);
+    expect(gatesNeedFlags([{ path: "/doubts" }, MSE])).toBe(true);
   });
 });
 

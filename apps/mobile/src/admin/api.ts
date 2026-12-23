@@ -120,7 +120,7 @@ export const useStudioOptions = () => useQuery({ queryKey: k("studio3"), queryFn
 export const useBadges = () => useQuery({ queryKey: k("badges"), queryFn: async () => badgesFrom(await get("/admin/badges")) });
 export const useStudioSettings = () => useQuery({ queryKey: k("studio-settings2"), queryFn: async () => studioSettingsFrom(await get("/admin/certificates/settings")) });
 export const useCertTypes = () => useQuery({ queryKey: k("cert-types"), queryFn: async () => certTypesFrom(await get("/admin/certificates/types")) });
-/** Students who meet a course certificate's rule (checks everyone, so only on request). */
+/** Students who do not have this certificate yet, ready ones first (checks everyone, so only on request). */
 export const useEligible = (typeId: string | null) => useQuery({ queryKey: k("eligible", typeId ?? ""), queryFn: async () => arr<{ id: string; name: string; reason: string }>(obj(await get(`/admin/certificates/types/${enc(typeId ?? "")}/eligible`)).items), enabled: !!typeId, staleTime: 60_000 });
 /** Attendance of the students picked for a certificate, and what the batch of the certificate needs (it only warns). Quiet on an older server. */
 export function useCertAttendance(userIds: string[], cohortId: string | null = null) {
@@ -131,7 +131,7 @@ export function useCertAttendance(userIds: string[], cohortId: string | null = n
       const r = obj(await api.post<unknown>("/admin/certificates/attendance", { userIds: ids, ...(cohortId ? { cohortId } : {}) }));
       const pct = obj(r.percent);
       const min = obj(r.min);
-      return { min: Object.fromEntries(Object.entries(min).map(([id, v]) => [id, num(v)])), percent: Object.fromEntries(Object.entries(pct).map(([id, v]) => [id, typeof v === "number" ? v : null])) };
+      return { min: Object.fromEntries(Object.entries(min).map(([id, v]) => [id, num(v)])), percent: Object.fromEntries(Object.entries(pct).map(([id, v]) => [id, typeof v === "number" ? v : null])), cases: Object.fromEntries(Object.entries(obj(r.cases)).map(([id, v]) => [id, v ? { done: num(obj(v).done), needed: num(obj(v).needed) } : null])) };
     },
     enabled: ids.length > 0,
     staleTime: 60_000,

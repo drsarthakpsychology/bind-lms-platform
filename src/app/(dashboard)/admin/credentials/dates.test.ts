@@ -15,7 +15,8 @@ vi.mock("@/lib/achievements/notify", () => ({ emailCustomCertificate: async () =
 vi.mock("@/lib/media/r2", () => ({ getObjectBufferR2: async () => null }));
 vi.mock("@/lib/achievements/manual-award", () => ({ awardBadgeManually: async () => ({}) }));
 
-import { previewCertificateToAnyone, previewCustomCertificate } from "./actions";
+import { ATTENDANCE_REFUSED } from "@/lib/certificates/issue-input";
+import { issueCertificateToAnyone, issueCustomCertificate, previewCertificateToAnyone, previewCustomCertificate } from "./actions";
 
 beforeEach(() => {
   h.issuedAt = [];
@@ -35,5 +36,16 @@ describe("certificate dates default to the India day", () => {
   it("a date the admin picked is kept", async () => {
     await previewCustomCertificate({ userId: "u1", studentName: "Asha", title: "Course", issuedOn: "2026-11-01" } as Parameters<typeof previewCustomCertificate>[0]);
     expect(h.issuedAt).toEqual(["2026-11-01"]);
+  });
+});
+
+describe("a typed attendance percentage is never printed", () => {
+  it("is refused in every printed line, before anything is made", async () => {
+    const line = "Attendance of 85% in OPD";
+    const custom = { userId: "u1", studentName: "Asha", title: "Course", email: false };
+    for (const f of ["title", "studentName", "heading", "lead", "description"]) expect(await issueCustomCertificate({ ...custom, [f]: line }), f).toEqual({ error: ATTENDANCE_REFUSED });
+    const anyone = { name: "Asha", email: "asha@example.com", title: "Course", paragraph: "Helped at the camp.", email_it: false };
+    for (const f of ["name", "title", "heading", "lead", "paragraph"]) expect(await issueCertificateToAnyone({ ...anyone, [f]: line }), f).toEqual({ error: ATTENDANCE_REFUSED });
+    expect(h.issuedAt).toEqual([]);
   });
 });

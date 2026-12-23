@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { auditQuietly } from "@/lib/auth/audit";
 import { allRows } from "@/lib/db/all-rows";
+import { waitingUntil } from "@/lib/cohorts/joining";
 import { isEndedOnly } from "@/lib/cohorts/ended";
 import { createAdminClient } from "@/lib/supabase/server";
 import { scopeForProfile } from "@/lib/test-mode/server";
@@ -41,9 +42,10 @@ export async function photoAskFor(p: Who, now = Date.now()): Promise<PhotoAsk> {
     if (read.row?.path && !read.row.ask_again_at) fine.set(p.id, now + FINE_MS);
     return null;
   }
-  // Rare from here on (only while a photo is missing): ended students and the admin's test student are left alone.
-  const [ended, test] = await Promise.all([isEndedOnly(createAdminClient(), p.id).catch(() => true), scopeForProfile(p as Profile).catch(() => null)]);
-  return ended || test ? null : ask;
+  // Rare from here on (only while a photo is missing): ended students, students whose first day is still to come
+  // ("you do not need to do anything until that day") and the admin's test student are left alone.
+  const [ended, test, startsOn] = await Promise.all([isEndedOnly(createAdminClient(), p.id).catch(() => true), scopeForProfile(p as Profile).catch(() => null), waitingUntil(createAdminClient(), p.id, now).catch(() => null)]);
+  return ended || test || startsOn ? null : ask;
 }
 
 /** An exam of theirs is still open. When that cannot be read, yes: an exam is never cut off. */

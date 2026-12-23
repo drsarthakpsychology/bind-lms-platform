@@ -21,7 +21,6 @@ import Doubts from "./doubts/loading";
 import Doubt from "./doubts/[id]/loading";
 import Journey from "./journey/loading";
 import League from "./leaderboard/loading";
-import Shop from "./leaderboard/shop/loading";
 import Leave from "./leave/loading";
 import Me from "./me/loading";
 import Notifications from "./notifications/loading";
@@ -53,7 +52,6 @@ import StudyMapPractice from "./study/map/practice/loading";
 import Reference from "./study/reference/loading";
 import ReferenceOne from "./study/reference/[slug]/loading";
 import Psychopharm from "./tools/psychopharm/loading";
-import Wall from "./wall/loading";
 
 const ROUTES: [string, () => ReactNode, string?][] = [
   ["achievements", Achievements, "Certificates and badges"],
@@ -67,7 +65,6 @@ const ROUTES: [string, () => ReactNode, string?][] = [
   ["doubts/[id]", Doubt, "Doubts"],
   ["journey", Journey, "My journey"],
   ["leaderboard", League],
-  ["leaderboard/shop", Shop, "XP shop"],
   ["leave", Leave, "Leave"],
   ["me", Me],
   ["notifications", Notifications, "Notifications"],
@@ -99,7 +96,6 @@ const ROUTES: [string, () => ReactNode, string?][] = [
   ["study/reference", Reference, "One-page summaries"],
   ["study/reference/[slug]", ReferenceOne, "Back to Quick Notes"],
   ["tools/psychopharm", Psychopharm],
-  ["wall", Wall, "Wall"],
 ];
 
 describe("route loading files take their page's shape", () => {

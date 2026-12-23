@@ -24,7 +24,7 @@ export async function buyHintsAction(): Promise<{ ok: boolean; error: string | n
   const me = await currentUser(HINT_GATES);
   if (!me) return { ok: false, error: "Please sign in again.", status: null };
   const r = await buyHints(me.id);
-  if (r.ok) revalidatePath("/leaderboard/shop");
+  if (r.ok) revalidatePath("/leaderboard");
   return { ok: r.ok, error: r.ok ? null : r.error, status: r.status };
 }
 

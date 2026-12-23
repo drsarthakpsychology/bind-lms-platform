@@ -1,4 +1,5 @@
 import "server-only";
+import { startsLater } from "@/lib/cohorts/joining";
 import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
@@ -70,14 +71,16 @@ export async function loadTaskRosterAll(lessonId: string, opts: { seenOnly?: boo
 
   // Each candidate's own cohorts (the rule asks "are they in any cohort at all").
   const [theirCohorts, profiles, hidden, removed] = await Promise.all([
-    allRowsIn<Row>([...candidates], (c) => admin.from("cohort_members").select("user_id, cohort_id").in("user_id", c).order("user_id").order("cohort_id")),
+    allRowsIn<Row>([...candidates], (c) => admin.from("cohort_members").select("user_id, cohort_id, added_at").in("user_id", c).order("user_id").order("cohort_id")),
     allRowsIn<Row>([...candidates], (c) => admin.from("profiles").select("id, name, email, role, scope, status, is_test, roll_number").in("id", c).order("id")),
     opts.seenOnly ? adminSight().then((x) => x.hiddenPeople) : loadHiddenIds().catch(() => new Set<string>()),
     loadRemovedIds().catch(() => new Set<string>()),
   ]);
   const cohortsOf = new Map<string, string[]>();
+  const later = new Set<string>(); // "person|batch" of a batch they join on a later day: its tasks are not theirs yet
   for (const r of theirCohorts.data ?? []) {
     const k = String(r.user_id);
+    if (startsLater(str(r.added_at), Date.now())) later.add(`${k}|${String(r.cohort_id)}`);
     const list = cohortsOf.get(k);
     if (list) list.push(String(r.cohort_id));
     else cohortsOf.set(k, [String(r.cohort_id)]);
@@ -96,7 +99,7 @@ export async function loadTaskRosterAll(lessonId: string, opts: { seenOnly?: boo
     const mine = cohortsOf.get(id) ?? [];
     const access: StudentAccess = {
       cohortIds: mine,
-      cohortLessonIds: new Set(mine.some((c) => sharedCohorts.has(c)) ? [lessonId] : []),
+      cohortLessonIds: new Set(mine.some((c) => sharedCohorts.has(c) && !later.has(`${id}|${c}`)) ? [lessonId] : []),
       grantedLessonIds: new Set(grantedIds.has(id) ? [lessonId] : []),
     };
     const may = decideContentAccess({

@@ -1,5 +1,6 @@
 import "server-only";
 import { isHiddenAccount } from "@/lib/people/hidden";
+import { loadBoardHiddenIds } from "@/lib/people/hidden-ids";
 import { isRemovedAccount } from "@/lib/people/removal-rules";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/db/all-rows";
@@ -77,7 +78,9 @@ async function readBoard(): Promise<BoardRow[]> {
   if (error || pErr) throw new Error(`leaderboard read failed: ${(error ?? pErr)?.message ?? ""}`);
   const today = istToday();
   const weekStart = addDays(today, -6);
-  const prof = new Map((profiles ?? []).filter((p) => !isHiddenAccount(p) && !isRemovedAccount(p)).map((p) => [p.id as string, p]));
+  // Ended batches (until reopened) and people who have not started yet are on no board.
+  const off = await loadBoardHiddenIds().catch(() => new Set<string>());
+  const prof = new Map((profiles ?? []).filter((p) => !off.has(p.id as string) && !isHiddenAccount(p) && !isRemovedAccount(p)).map((p) => [p.id as string, p]));
   return (rows ?? [])
     .filter((r) => prof.has(r.user_id as string))
     .map((r) => {

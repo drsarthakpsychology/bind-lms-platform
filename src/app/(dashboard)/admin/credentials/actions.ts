@@ -5,6 +5,7 @@ import { requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { audit } from "@/lib/auth/audit";
 import { localDate } from "@/lib/clinic/time";
+import { ATTENDANCE_REFUSED, saysAttendance } from "@/lib/certificates/issue-input";
 import { generateCredentialPdf } from "@/lib/achievements/pdf";
 import { putCredentialAsset, newCredentialId } from "@/lib/achievements/storage";
 import { emailCustomCertificate, notifyCredential } from "@/lib/achievements/notify";
@@ -72,6 +73,7 @@ export async function issueCustomCertificate(input: CustomCertInput): Promise<{ 
   const name = input.studentName.trim().slice(0, 80);
   if (!title) return { error: "Give the certificate a title." };
   if (!name) return { error: "Type the name to print." };
+  if ([input.title, input.studentName, input.heading, input.lead, input.description].some(saysAttendance)) return { error: ATTENDANCE_REFUSED };
   const admin = createAdminClient();
   const { data: student } = await admin.from("profiles").select("id, email, roll_number").eq("id", input.userId).maybeSingle();
   if (!student) return { error: "Student not found." };
@@ -174,6 +176,7 @@ function checkAnyone(input: AnyoneCertInput): { error: string } | { name: string
   if (!email) return { error: "Type a real email address." };
   if (!title) return { error: "Give the certificate a title." };
   if (!paragraph) return { error: "Write a few lines about what they did." };
+  if ([input.name, input.title, input.heading, input.lead, input.paragraph].some(saysAttendance)) return { error: ATTENDANCE_REFUSED };
   const phone = input.phone?.trim() ? cleanPhone(input.phone) : null;
   if (input.phone?.trim() && !phone) return { error: "That phone number doesn't look right." };
   return { name, email, phone, title, paragraph };

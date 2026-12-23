@@ -398,6 +398,8 @@ export type Me = {
   batchEnded?: boolean;
   /** The student must add a profile photo now ("first"), or the admin asked for a clearer one. Null or absent: nothing to do. */
   photoAsk?: "first" | "clearer" | null;
+  /** Added ahead: the student's first day, while it is still to come. Nothing counts before it. Null or missing: they have started. */
+  startsOn?: string | null;
 };
 
 /** GET /people/photos: every profile photo this account may see, person id to version (part of the picture's address). */
@@ -1486,6 +1488,8 @@ export type AdminStudentRow = {
   lecturesAvailable: number;
   xp: number;
   flags: AttentionFlag[];
+  /** Added ahead: the day they start, while it is still to come. */
+  joinsOn?: string | null;
 };
 
 /** GET /admin/home */
@@ -3700,7 +3704,10 @@ export type CourseRequest = {
   updatedAt: string;
 };
 /** GET /me/requests. `ready` false: not switched on yet. `certificate`: the student has a certificate that can be printed. */
-export type MyCourseRequests = { v: 1; ready: boolean; certificate: boolean; items: CourseRequest[] };
+/** What is done towards the certificate: cases of any category, and attendance against what the batch needs. It decides nothing: a student may ask at any time, only the admin gives it. */
+export type CertStanding = { cases: { done: number; needed: number } | null; attendance: { percent: number; needed: number } | null; ready: boolean };
+/** `certificate`: the student may ask (always true now; older servers: only once it was given). `given`: it has been given already. */
+export type MyCourseRequests = { v: 1; ready: boolean; certificate: boolean; given?: boolean; standing?: CertStanding | null; items: CourseRequest[] };
 /** POST /me/requests. `clientId`: the same one on a second try, so a form is never stored twice. */
 export type CourseRequestBody =
   | { kind: "letter"; purpose: string; addressedTo: string; neededBy?: string | null; about: string; clientId: string }
@@ -3717,6 +3724,8 @@ export type AdminCourseRequest = CourseRequest & {
   /** The certificate to print (its number). */
   credentialId: string | null;
   letterSaved: boolean;
+  /** A certificate request only: what the student has done so far. Null when it could not be read. */
+  standing?: CertStanding | null;
 };
 /** GET /admin/course-requests: waiting, being worked on, and finished (newest first). */
 export type AdminCourseRequests = { v: 1; ready: boolean; canWrite: boolean; waiting: AdminCourseRequest[]; working: AdminCourseRequest[]; done: AdminCourseRequest[] };

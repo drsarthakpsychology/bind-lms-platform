@@ -1,4 +1,5 @@
 import "server-only";
+import { pickedDay } from "./joining";
 import { isGone, type PersonState } from "@/lib/people/visible";
 import { adminSight } from "@/lib/people/sight";
 import { cache } from "react";
@@ -35,6 +36,8 @@ export type MemberRow = {
   setUp: boolean;
   detailsDone: boolean;
   addedAt: string;
+  /** The first day an admin picked; null when none was. */
+  firstDay: string | null;
 };
 
 /** Every cohort with its member, lecture and details-filled counts. */
@@ -125,7 +128,7 @@ export async function loadCohort(id: string) {
   const { data: cohort } = await admin.from("cohorts").select("id, name, course_id, starts_on, ends_on, status, created_at").eq("id", id).maybeSingle();
   if (!cohort) return null;
   const [{ data: members }, { data: links }] = await Promise.all([
-    allRows(() => admin.from("cohort_members").select("user_id, added_at").eq("cohort_id", id).order("user_id")),
+    allRows(() => admin.from("cohort_members").select("*").eq("cohort_id", id).order("user_id")),
     allRows(() => admin.from("lesson_cohorts").select("lesson_id").eq("cohort_id", id).order("lesson_id")),
   ]);
   const ids = (members ?? []).map((m) => m.user_id as string);
@@ -158,6 +161,7 @@ export async function loadCohort(id: string) {
         setUp: setUp.has(email) || Boolean(p?.active_session_token),
         detailsDone: done.has(m.user_id as string),
         addedAt: m.added_at as string,
+        firstDay: pickedDay(m as { added_at?: string | null; first_day?: string | null }),
       };
     })
     .sort((a, b) => a.email.localeCompare(b.email));

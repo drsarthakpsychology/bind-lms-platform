@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { queuePush } from "@/lib/app-api/push";
 import { sandboxRecipients } from "@/lib/test-mode/server";
+import { loadRemovedIds } from "@/lib/people/hidden-ids";
 
 /**
  * Bell notices (and phone push) for the clinic: leave decisions, sessions
@@ -25,7 +26,11 @@ export type ClinicNotifyResult = { notified: number; failed: number };
  */
 export async function notifyClinicResult(input: ClinicNotifyInput): Promise<ClinicNotifyResult> {
   // Test mode: only the test student; real notices never reach a test account.
-  const ids = await sandboxRecipients([...new Set(input.userIds)].slice(0, 2000)).catch(() => [] as string[]);
+  const allowed = await sandboxRecipients([...new Set(input.userIds)].slice(0, 2000)).catch(() => [] as string[]);
+  if (!allowed.length) return { notified: 0, failed: 0 };
+  // Someone who has ended is told nothing until they are reopened.
+  const removed = await loadRemovedIds().catch(() => new Set<string>());
+  const ids = allowed.filter((id) => !removed.has(id));
   if (!ids.length) return { notified: 0, failed: 0 };
   const link = input.link ?? CLINIC_LINK;
   const rows = ids.map((userId) => {

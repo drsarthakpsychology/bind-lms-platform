@@ -29,7 +29,7 @@ const TODAY: NavItem = { href: "/dashboard", label: "Today", icon: "home", exact
 const LEARN: NavItem = { href: "/learn", label: "Learn", icon: "bookOpen", match: [...LEARN_MATCH, ...LIBRARY_MATCH] };
 const PRACTISE: NavItem = { href: "/practise", label: "Practise", icon: "stethoscope", match: PRACTISE_MATCH };
 const CLINIC: NavItem = { href: "/clinic", label: "Clinic", icon: "calendar", match: CLINIC_MATCH };
-const DOUBTS: NavItem = { href: "/doubts", label: "Doubts", icon: "doubt", match: ["/wall"] };
+const DOUBTS: NavItem = { href: "/doubts", label: "Doubts", icon: "doubt" };
 const LECTURES: NavItem = { href: "/courses", label: "Lectures", icon: "play", match: ["/assignments"] };
 const meItem = (without: string[]): NavItem => ({ href: "/me", label: "Me", icon: "user", match: ME_MATCH.filter((p) => !without.includes(p)) });
 
@@ -40,10 +40,10 @@ export function blocksStudentItems(access: StudentAccess): NavItem[] {
   const off = access.blocked ?? [];
   const items =
     access.scope === "lectures_only"
-      ? [TODAY, LECTURES, DOUBTS, meItem(["/doubts", "/wall"])]
+      ? [TODAY, LECTURES, DOUBTS, meItem(["/doubts"])]
       : hasClinic(access)
         ? [TODAY, LEARN, PRACTISE, CLINIC, meItem(CLINIC_MATCH)]
-        : [TODAY, LEARN, PRACTISE, DOUBTS, meItem(["/doubts", "/wall"])];
+        : [TODAY, LEARN, PRACTISE, DOUBTS, meItem(["/doubts"])];
   return items.filter((i) => !blockedBy(i.href, off) && !(i === DOUBTS && blockedBy("/doubts", off)));
 }
 

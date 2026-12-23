@@ -92,16 +92,14 @@ export async function ensureBadgeCatalog(admin: SupabaseClient): Promise<{ added
     if (slugs.has(slug) || moduleBadges.has(f.id)) continue;
     rows.push({ slug, type: "badge", title: `Completed ${f.title}`, description: `Finished every part of ${f.title}.`, module_id: f.id, icon: "✓", tone: "lime", requirements: { kind: "module_complete", module: f.id }, enabled: true });
   }
-  // The course certificate (owner rule, 7 Nov 2026). Issued by the Super
-  // Admin from Achievements; the rule is checked when the draft is made and
-  // again when it is issued, so it cannot go out early.
+  // The course certificate. Only the Super Admin gives it, at any level (owner, 23 Dec 2026).
   const hasCourseCert = (data ?? []).some((a) => (a.requirements as { kind?: string } | null)?.kind === "module_tests_passed");
   if (!slugs.has(COURSE_CERTIFICATE_SLUG) && !hasCourseCert) {
     rows.push({
       slug: COURSE_CERTIFICATE_SLUG,
       type: "certificate",
       title: "Course certificate",
-      description: "Passed every module test with 80% or more.",
+      description: "Completed the course with VIBHA School of Psychology.",
       icon: "🎓",
       tone: "gold",
       requirements: { kind: "module_tests_passed" },

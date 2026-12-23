@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronRight, Crown, Eye, Moon, ShoppingBag, TrendingUp, Trophy, Users } from "lucide-react";
+import { Check, ChevronRight, Crown, Eye, Moon, TrendingUp, Trophy, Users } from "lucide-react";
 import { CountUp, Row, RowList, Section, TabRow, Tile, TileGrid, TileProgress } from "@/components/ds";
 import { SheetRow } from "@/components/ds/sheet";
 import { SwitchRow } from "@/components/v2me/switch-row";
@@ -57,12 +57,11 @@ export function PointsBoardView({ data }: { data: PointsBoard }) {
         </Section>
       ) : null}
 
-      <Section id="more" title="More">
-        {data.me.canHide && data.batch ? <NameSwitch hidden={data.me.hidden} /> : null}
-        <RowList>
-          <Row href="/leaderboard/shop" icon={<ShoppingBag />} title="XP shop" />
-        </RowList>
-      </Section>
+      {data.me.canHide && data.batch ? (
+        <Section id="more" title="More">
+          <NameSwitch hidden={data.me.hidden} />
+        </Section>
+      ) : null}
     </>
   );
 }
@@ -202,7 +201,7 @@ function Tower({ r, unit, i }: { r: PointsRow; unit: string; i: number }) {
   );
 }
 
-/** Frames bought in the shop: an edge round the name. */
+/** Name frames chosen before the shop closed: an edge round the name. */
 function frameClass(look: string | undefined): string | false {
   const { frame } = parseLook(look);
   return frame ? cn("rounded-md px-1.5 outline-2 outline-offset-1", frame === "frame-blue" ? "outline-link" : frame === "frame-lime" ? "outline-primary" : "outline-foreground outline-double outline-4") : false;

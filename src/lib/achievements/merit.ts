@@ -1,16 +1,12 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { generateCredentialPdf } from "./pdf";
-import { newCredentialId, putCredentialAsset } from "./storage";
-import { notifyCredential } from "./notify";
-import { CUSTOM_SIGNATORY } from "./linkedin";
+import { newCredentialId } from "./storage";
 
 /**
- * The monthly merit certificate (owner decision 38), issued by the monthly
- * job with the same building blocks as Credentials → Issue a certificate
- * (src/app/(dashboard)/admin/credentials/actions.ts): one certificate type
- * per month, a PDF on R2, a credential with a public verify page, and the
- * usual in-app notification. Idempotent: one per student per month.
+ * The monthly merit certificate (owner decision 38). The monthly job only
+ * prepares it: one certificate type per month and a draft for each winner. The
+ * admin issues it (nothing is given by itself, owner 23 Dec 2026), and only
+ * then is there a PDF, a check page and a notice. One per student per month.
  */
 
 export type MeritInput = { userId: string; name: string; email: string | null; rollNumber: string | null; monthLabel: string; month: string; detail: string };
@@ -40,45 +36,16 @@ export async function issueMeritCertificate(admin: SupabaseClient, achievementId
   if (existing?.length) return { issued: false, error: null };
 
   const credentialId = newCredentialId();
-  const title = `Monthly merit · ${input.monthLabel}`;
-  // Dated the last day of the month it rewards.
-  const [y, m] = input.month.split("-").map(Number);
-  const issuedOn = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-  let key: string | null = null;
-  try {
-    const pdf = await generateCredentialPdf({
-      studentName: input.name,
-      title,
-      issuedAt: issuedOn,
-      credentialId,
-      signaturePng: null,
-      rollNumber: input.rollNumber,
-      heading: "Certificate of Merit",
-      lead: "is recognised as a top performer for",
-      description: input.detail,
-      signatory: CUSTOM_SIGNATORY,
-    });
-    key = await putCredentialAsset(`certificates/${credentialId}.pdf`, pdf, "application/pdf");
-  } catch (e) {
-    // No storage configured: the credential still counts and can be verified;
-    // the PDF can be re-made from Credentials later.
-    console.warn("merit certificate PDF skipped:", e instanceof Error ? e.message : e);
-  }
-  const now = new Date().toISOString();
   const { error } = await admin.from("credentials").insert({
     credential_id: credentialId,
     user_id: input.userId,
     achievement_id: achievementId,
     type: "certificate",
-    status: "issued",
+    // Never issued by the job: it waits as a draft until the admin gives it (Certificates, Issued).
+    status: "draft",
     student_name: input.name,
     reason: input.detail,
-    issued_at: new Date(`${issuedOn}T12:00:00+05:30`).toISOString(),
-    approved_at: now,
-    issued_by: null,
-    pdf_storage_path: key,
   });
   if (error) return { issued: false, error: error.message };
-  await notifyCredential({ userId: input.userId, email: input.email, name: input.name, type: "certificate", title, credentialId }).catch(() => {});
   return { issued: true, error: null };
 }

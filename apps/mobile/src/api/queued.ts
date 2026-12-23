@@ -5,7 +5,7 @@ import { queryClient, retryDelay, shouldRetryWrite } from "./queries";
 /**
  * Writes that must arrive even on a weak or missing connection: a finished
  * practise attempt, a half-done case, a bookmark or note, a reaction on the
- * class wall, "mark all read". Each is a React Query mutation with the key
+ * "mark all read". Each is a React Query mutation with the key
  * ["write"]:
  *  - it goes out at once when the phone is online;
  *  - while the phone is offline it waits (paused) and is sent by itself when

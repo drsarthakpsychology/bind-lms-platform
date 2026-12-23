@@ -3,6 +3,7 @@ import { DbUnreachableError, isDbUnreachable } from "@/lib/db/unreachable";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/db/all-rows";
 import { isHiddenAccount } from "@/lib/people/hidden";
+import { loadBoardHiddenIds } from "@/lib/people/hidden-ids";
 import { isRemovedAccount } from "@/lib/people/removal-rules";
 import { displayName } from "@/lib/learn/leaderboard";
 import { loadCohortMapSafe } from "@/lib/standing/cohort-map";
@@ -59,8 +60,10 @@ export async function loadStudents(admin: Admin = createAdminClient(), opts: Rea
     if (opts.strict) throw e;
     return new Map<string, string[]>();
   });
+  // Ended batches (until reopened) and people who have not started yet are on no board.
+  const off = await loadBoardHiddenIds().catch(() => new Set<string>());
   return rows
-    .filter((p) => !isHiddenAccount(p as { email?: string | null; is_test?: boolean | null }) && !isRemovedAccount(p as { status?: string | null; block_reason?: string | null }))
+    .filter((p) => !off.has(p.id as string) && !isHiddenAccount(p as { email?: string | null; is_test?: boolean | null }) && !isRemovedAccount(p as { status?: string | null; block_reason?: string | null }))
     .map((p) => {
       const email = String(p.email ?? "");
       const name = (p.name as string | null) ?? null;

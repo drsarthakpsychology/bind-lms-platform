@@ -252,7 +252,6 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="progress" options={{ title: "Progress" }} />
       <Stack.Screen name="map/index" options={{ title: "Your map" }} />
       <Stack.Screen name="map/practice" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
-      <Stack.Screen name="wall" options={{ title: "Class wall" }} />
       <Stack.Screen name="certificates" options={({ route }) => ({ title: "Certificates", ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="record" options={{ title: "My record" }} />
       <Stack.Screen name="requests" options={{ title: "My requests" }} />
@@ -261,7 +260,6 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="search" options={{ headerShown: false, ...m.overlay }} />
       <Stack.Screen name="game/[id]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       <Stack.Screen name="game/leaderboard" options={{ title: "" }} />
-      <Stack.Screen name="shop" options={{ title: "" }} />
       <Stack.Screen name="case/[id]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       <Stack.Screen name="prep/index" options={{ title: "" }} />
       <Stack.Screen name="prep/[subject]" options={{ title: "" }} />

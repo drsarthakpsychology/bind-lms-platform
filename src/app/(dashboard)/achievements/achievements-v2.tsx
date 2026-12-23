@@ -149,7 +149,7 @@ export function AchievementsV2({ earned, progress, rollNumber, siteUrl }: { earn
             ))}
           </ul>
         ) : (
-          <EmptyLine art={<MemeArt sticker="flower-cat" size={72} />} title="No certificates yet">Pass every module test and your course certificate shows here, ready to download and share.</EmptyLine>
+          <EmptyLine art={<MemeArt sticker="flower-cat" size={72} />} title="No certificates yet">Your certificate shows here once it is given, ready to download and share. You can ask for it any time in My requests.</EmptyLine>
         )}
       </Section>
 

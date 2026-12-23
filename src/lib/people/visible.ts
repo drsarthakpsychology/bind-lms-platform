@@ -6,14 +6,18 @@
  * - A person whose access was removed shows only on the Remove people page,
  *   where they can be restored.
  * - Test and robot accounts never show.
- * - "Batches I see": an ended batch is left out unless the admin ticks it (and
- *   any batch can be unticked). A person shows while at least one of their
- *   batches is ticked. Someone in no batch always shows.
+ * - An ended batch, and everyone whose every batch has ended, is gone from
+ *   every list until the batch is reopened. An old tick does not bring it back.
+ * - "Batches I see": any running batch can be unticked. A person shows while at
+ *   least one of their batches is ticked. Someone in no batch always shows.
+ * - Added ahead (joins later): they show, marked with the day they start
+ *   (`startsOn`), and nothing they have not done yet counts against them.
  *
  * None of this changes what students themselves can open, or what they are
  * sent: a message to everyone or to a course uses `noSendPeople`, not the view.
  */
 import { isEnded, type CohortEndState } from "@/lib/cohorts/ended";
+import { waitingOf, type Membership } from "@/lib/cohorts/joining";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { isHiddenAccount } from "./hidden";
 import { isRemovedAccount } from "./removal-rules";
@@ -46,29 +50,32 @@ export type Sight = {
   batches: BatchLine[];
   hiddenCohorts: ReadonlySet<string>;
   hiddenPeople: ReadonlySet<string>;
-  /** Who a send to "everyone" or a course skips: gone people and those whose batches all ended (and are unticked). Unticking a running batch skips nobody. */
+  /** Who a send to "everyone" or a course skips: gone people and those whose batches all ended. Unticking a running batch skips nobody. */
   noSendPeople: ReadonlySet<string>;
   /** Lower-case addresses of hidden people, for records kept by email. */
   hiddenEmails: ReadonlySet<string>;
+  /** People added ahead who have not started in any batch yet, with their first day. */
+  startsOn: ReadonlyMap<string, string>;
 };
 
 export function sightOf(input: {
   cohorts: readonly SightCohort[];
   choices: ReadonlyMap<string, BatchChoice>;
-  members: readonly { cohort_id: string; user_id: string }[];
+  members: readonly Membership[];
   people: readonly (PersonState & { id: string })[];
+  now?: number;
 }): Sight {
   const batches = input.cohorts
     .filter((c) => !isTestCohort(c))
     .map((c) => {
       const ended = isEnded(c);
       const pick = input.choices.get(c.id);
-      return { id: c.id, name: String(c.name ?? "Batch"), ended, seen: pick ? pick === "see" : !ended };
+      return { id: c.id, name: String(c.name ?? "Batch"), ended, seen: !ended && pick !== "hide" };
     });
   const seen = new Set(batches.filter((b) => b.seen).map((b) => b.id));
   const real = new Set(batches.map((b) => b.id));
   const inSeen = new Set<string>();
-  const reach = new Set(batches.filter((b) => b.seen || !b.ended).map((b) => b.id));
+  const reach = new Set(batches.filter((b) => !b.ended).map((b) => b.id));
   const inReach = new Set<string>();
   const inAny = new Set<string>();
   for (const m of input.members) {
@@ -87,5 +94,5 @@ export function sightOf(input: {
     const e = (p.email ?? "").trim().toLowerCase();
     if (e) hiddenEmails.add(e);
   }
-  return { batches, hiddenCohorts: new Set(batches.filter((b) => !b.seen).map((b) => b.id)), hiddenPeople, noSendPeople, hiddenEmails };
+  return { batches, hiddenCohorts: new Set(batches.filter((b) => !b.seen).map((b) => b.id)), hiddenPeople, noSendPeople, hiddenEmails, startsOn: waitingOf(input.members.filter((m) => real.has(m.cohort_id)), input.now ?? Date.now()) };
 }

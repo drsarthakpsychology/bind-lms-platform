@@ -7,7 +7,8 @@ import type { QuestCard } from "@/api/contract";
 import { outbox } from "@/api/outbox";
 import { useHome, useMe, type HomeData } from "@/api/queries";
 import { PrefPopup } from "@/clinic/pref-popup";
-import { BlockGrid, Jyo, LoadError, QuietEmpty, Row, RowList, Screen, Sheet, Skeleton, SkeletonGroup, StillTrying, Stone, T } from "@/ds";
+import { longDate } from "@/course-end/words";
+import { BlockGrid, FieldCard, Jyo, LoadError, QuietEmpty, Row, RowList, Screen, Sheet, Skeleton, SkeletonGroup, StillTrying, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Enter, PixelBurst, Press, ProgressRing, RollingNumber, Stamp } from "@/motion";
 import { openTarget } from "@/nav/targets";
@@ -340,7 +341,26 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
   );
 });
 
+/** A student added ahead: their first day, and that nothing is missed meanwhile. Nothing else is asked or shown until then. */
+function StartsOn({ day }: { day: string }) {
+  return (
+    <Screen tab area="home" top={<TabTop />} testID="home-starts-on" gap={space[5]} field={<FieldCard testID="starts-on" title={`You start on ${longDate(day)}`} meta="Your place is ready. Lectures, classes and OPD open here on that day." />}>
+      <Stone quiet>
+        <View style={{ gap: space[2] }}>
+          <T v="bodyStrong">Nothing counts before then.</T>
+          <T tone="muted">No attendance, no leave, no OPD. You do not need to do anything until that day.</T>
+        </View>
+      </Stone>
+    </Screen>
+  );
+}
+
 export function HomeScreen() {
+  const startsOn = useMe().data?.startsOn;
+  return startsOn ? <StartsOn day={startsOn} /> : <HomeNow />;
+}
+
+function HomeNow() {
   const q = useHome();
   const empty = !!q.data && !q.data.step && !q.data.upNext.length && !q.data.allDone;
   return (

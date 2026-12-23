@@ -10,7 +10,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const reply = vi.fn<(...a: unknown[]) => Promise<{ error: string | null }>>(async () => ({ error: null }));
 const ask = vi.fn<(input: unknown) => Promise<{ error: string | null; id: string | undefined }>>(async () => ({ error: null, id: "new" }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
-vi.mock("../wall/conduct-actions", () => ({ agreeToConduct: vi.fn(async () => ({ saved: false })) }));
+vi.mock("./conduct-actions", () => ({ agreeToConduct: vi.fn(async () => ({ saved: false })) }));
 vi.mock("./actions", () => ({
   askDoubt: (input: unknown) => ask(input),
   replyToDoubt: (...a: unknown[]) => reply(...a),

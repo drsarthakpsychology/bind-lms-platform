@@ -538,6 +538,21 @@ describe("completing a cohort", () => {
     expect((await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.view, { reopen: true }, "PATCH", { id: COHORT })).status).toBe(403);
   });
 
+  it("an upcoming batch comes back upcoming, also after it was reopened and ended again as active", async () => {
+    const send1 = (body: object) => send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, body, "PATCH", { id: COHORT });
+    const c = tables().cohorts![0]!;
+    c.status = "upcoming";
+    await send1({ complete: true });
+    expect(c.status).toBe("ended");
+    await send1({ reopen: true });
+    expect(c).toMatchObject({ status: "upcoming", completed_at: null });
+    tables().clinic_opd_events = [];
+    c.status = "active";
+    await send1({ complete: true });
+    await send1({ reopen: true });
+    expect(c.status).toBe("active");
+  });
+
   it("reopens only a completed cohort; completes only one that is not", async () => {
     const reopen = await send(cohortPatch as Fn, `/admin/cohorts/${COHORT}`, T.admin, { reopen: true }, "PATCH", { id: COHORT });
     expect(reopen.status).toBe(409);

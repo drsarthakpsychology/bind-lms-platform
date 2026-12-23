@@ -38,7 +38,7 @@ export function resetGuard(over: Record<string, Record<string, unknown>[]> = {},
 
 const client = () => ({
   from: (t: string) => G.db.from(t),
-  storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: G.storage.signedUrl }, error: null }) }) },
+  storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: G.storage.signedUrl }, error: null }), list: async () => ({ data: [], error: null }), remove: async () => ({ data: [], error: null }) }) },
   auth: { admin: { signOut: async () => ({ error: null }) } },
 });
 

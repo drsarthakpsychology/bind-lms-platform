@@ -100,4 +100,4 @@ Should not appear: the app has no background playback or recording (checked by t
 
 ## User-generated content (if asked)
 
-Students post doubts, replies and class wall posts. Before the first post a student agrees to the posting rules; every doubt, reply and wall post has **Report**, and admins review reports.
+Students post doubts and replies. Before the first post a student agrees to the posting rules; every doubt and reply has **Report**, and admins review reports.

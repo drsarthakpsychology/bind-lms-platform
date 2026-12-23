@@ -9,7 +9,7 @@ import { Choices, Row, RowList, Section, StatusWord, SuccessMark } from "@/compo
 import { fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
 import type { CourseRequest, CourseRequestBody, CourseRequestKind, MyCourseRequests } from "@/lib/app-api/contract";
 import { istDay, longDate } from "@/lib/certificates/kinds";
-import { askedLine, KIND_TITLE, stateWords } from "@/lib/course-end/words";
+import { askedLine, KIND_TITLE, standingLines, stateWords } from "@/lib/course-end/words";
 import { cn } from "@/lib/utils";
 
 /**
@@ -33,7 +33,7 @@ export function MyRequests({ data, send, cancel }: { data: MyCourseRequests; sen
 
   const options: { kind: CourseRequestKind; icon: React.ReactNode; meta: string; open: boolean }[] = [
     { kind: "letter", icon: <FileText />, meta: "For a course, a job or an internship", open: true },
-    { kind: "certificate", icon: <Award />, meta: !data.certificate ? "Opens once your certificate has been given" : has("certificate") ? "You have asked for this" : "By post, or collect it from us", open: data.certificate && !has("certificate") },
+    { kind: "certificate", icon: <Award />, meta: !data.certificate ? "Opens once your certificate has been given" : has("certificate") ? "You have asked for this" : "Ask any time. By post, or collect it from us", open: data.certificate && !has("certificate") },
     { kind: "data", icon: <FolderDown />, meta: has("data") ? "You have asked for this" : "Everything kept about you, in one file", open: !has("data") },
   ];
 
@@ -61,6 +61,7 @@ export function MyRequests({ data, send, cancel }: { data: MyCourseRequests; sen
           <AskForm
             key={asking}
             kind={asking}
+            standing={data.standing}
             send={send}
             onClose={() => setAsking(null)}
             onSent={() => {
@@ -150,7 +151,7 @@ function Mine({ r, cancel, onChange }: { r: CourseRequest; cancel: Cancel; onCha
   );
 }
 
-function AskForm({ kind, send, onClose, onSent }: { kind: CourseRequestKind; send: Send; onClose: () => void; onSent: () => void }) {
+function AskForm({ kind, standing, send, onClose, onSent }: { kind: CourseRequestKind; standing?: MyCourseRequests["standing"]; send: Send; onClose: () => void; onSent: () => void }) {
   const [purpose, setPurpose] = React.useState("");
   const [addressedTo, setAddressedTo] = React.useState("");
   const [neededBy, setNeededBy] = React.useState("");
@@ -204,6 +205,7 @@ function AskForm({ kind, send, onClose, onSent }: { kind: CourseRequestKind; sen
       ) : null}
       {kind === "certificate" ? (
         <>
+          <Standing standing={standing} />
           <Choices label="How do you want it?" options={[{ id: "post", label: "Send by post" }, { id: "collect", label: "I will collect it" }]} value={delivery} onChange={setDelivery} />
           {delivery === "post" ? (
             <>
@@ -233,6 +235,28 @@ function AskForm({ kind, send, onClose, onSent }: { kind: CourseRequestKind; sen
         </button>
       </div>
     </form>
+  );
+}
+
+/** What is done so far, beside the certificate request. It never stops the student from asking. */
+function Standing({ standing }: { standing?: MyCourseRequests["standing"] }) {
+  const lines = standingLines(standing);
+  if (!lines.length) return null;
+  return (
+    <div className="flex min-w-0 flex-col gap-2" data-testid="cert-standing">
+      <p className={labelClass}>What you have done</p>
+      <dl className="divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+        {lines.map((l) => (
+          <div key={l.label} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 py-2.5">
+            <dt className="type-body font-semibold">{l.label}</dt>
+            <dd className="type-body tabular-nums">
+              {l.value} <StatusWord tone={l.met ? "good" : "quiet"}>{l.met ? "Done" : "Not yet"}</StatusWord>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="type-small text-muted-foreground">You can ask now either way. The admin decides.</p>
+    </div>
   );
 }
 

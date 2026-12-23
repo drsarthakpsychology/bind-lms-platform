@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, screen } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
@@ -35,10 +35,9 @@ describe("Me", () => {
     // The clinic has its own tab: nothing of it is repeated here.
     for (const id of ["me-scan", "me-schedule", "me-leave", "me-opd", "me-attendance"]) expect(screen.queryByTestId(id)).toBeNull();
     // Tiles grow into the screen they open, so the open lands a moment after the tap.
-    await fireEvent.press(screen.getByTestId("me-shop"));
-    await waitFor(() => expect(router.push).toHaveBeenLastCalledWith("/shop"));
-    await fireEvent.press(screen.getByTestId("me-wall"));
-    await waitFor(() => expect(router.push).toHaveBeenLastCalledWith("/wall"));
+    // The points shop and the class wall are gone.
+    expect(screen.queryByTestId("me-shop")).toBeNull();
+    expect(screen.queryByTestId("me-wall")).toBeNull();
   });
 });
 

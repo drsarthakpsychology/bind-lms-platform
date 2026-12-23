@@ -1,5 +1,5 @@
 import "server-only";
-import { makeR2Client, GetObjectCommand, PutObjectCommand } from "@/lib/media/r2";
+import { makeR2Client, DeleteObjectCommand, GetObjectCommand, PutObjectCommand } from "@/lib/media/r2";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 /**
@@ -21,6 +21,13 @@ export async function putCredentialAsset(key: string, bytes: Buffer | Uint8Array
     new PutObjectCommand({ Bucket: b, Key: key, Body: bytes, ContentType: contentType }),
   );
   return key;
+}
+
+/** Removes a certificate or badge file for good (deleting a person). A key that is not there any more is fine. */
+export async function deleteCredentialAsset(key: string): Promise<void> {
+  // Only ever a file of this kind: the bucket also holds the lecture videos.
+  if (!/\.(pdf|png|svg)$/i.test(key) || !/^(certificates?|credentials?|badges?)\//i.test(key)) throw new Error("not a certificate file");
+  await makeR2Client().send(new DeleteObjectCommand({ Bucket: bucket(), Key: key }));
 }
 
 /** Mint a short-lived, signed download URL for a private credential asset. */

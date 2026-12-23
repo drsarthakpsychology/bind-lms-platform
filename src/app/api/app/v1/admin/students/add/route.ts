@@ -10,6 +10,8 @@ const schema = z.object({
   cohortId: z.string().uuid(),
   scope: z.enum(["full", "lectures_only"]),
   sendEmail: z.boolean(),
+  /** Their first day, when it is not today (nothing counts before it). Older apps leave it out. */
+  joinsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish(),
 });
 
 /**
@@ -21,7 +23,7 @@ const schema = z.object({
 export const POST = appRoute({ auth: "superAdmin" }, async ({ user, body, limitWrite }): Promise<{ rows: AddRow[]; invalid: string[] }> => {
   const b = await body(schema, 64 * 1024);
   await limitWrite(`app:add-student:${user.profile.id}`, 10);
-  const r = await addPeopleToCohort(b.cohortId, b.emails.join("\n"), { sendEmail: b.sendEmail, scope: b.scope });
+  const r = await addPeopleToCohort(b.cohortId, b.emails.join("\n"), { sendEmail: b.sendEmail, scope: b.scope, joinsOn: b.joinsOn ?? null });
   if (r.error) throw new ApiFail(r.error === "Not authorized." ? "forbidden" : "bad_request", r.error);
   return { rows: r.rows, invalid: r.invalid };
 });

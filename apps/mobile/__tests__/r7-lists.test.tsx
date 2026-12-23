@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
-import { Pressable, Text } from "react-native";
+import { Text } from "react-native";
 
 import { Screen, screenList } from "@/ds";
 import { notificationLines } from "@/screens/notifications/list";
@@ -9,7 +9,6 @@ import { refLines } from "@/screens/reference/reference";
 import { AdminActivityScreen } from "@/admin/screens/activity";
 import { AdminPeopleScreen } from "@/admin/screens/people";
 import { AdminStudentsScreen } from "@/admin/screens/students";
-import { PostView, WallScreen, type ReplyDraft } from "@/screens/wall/wall";
 import { render } from "./utils";
 
 /**
@@ -50,12 +49,6 @@ const mockWrite = { value: true };
 jest.mock("@/admin/role", () => {
   const actual = jest.requireActual("@/admin/role");
   return { ...actual, useAdminRole: () => ({ role: mockWrite.value ? "owner" : "viewer", canWrite: mockWrite.value }) };
-});
-jest.mock("@/api/map-wall", () => {
-  const actual = jest.requireActual("@/api/map-wall");
-  const { useQuery: uq } = jest.requireActual("@tanstack/react-query");
-  const posts = Array.from({ length: 500 }, (_, i) => ({ id: `w${i}`, content: `Post ${i}`, isAnonymous: false, isFaculty: false, createdAt: new Date().toISOString(), reactions: {}, mine: [], isPinned: false, replies: [] }));
-  return { ...actual, useWall: () => uq({ queryKey: ["t-wall"], queryFn: async () => ({ posts }) }) };
 });
 const drawn = (re: RegExp) => screen.queryAllByTestId(re).length;
 
@@ -109,14 +102,6 @@ describe("500 rows, a window drawn", () => {
     expect(drawn(/^act-s\d+$/)).toBeLessThan(60);
     expect(screen.queryByTestId("act-s499")).toBeNull();
   });
-
-  it("the class wall: a window of posts", async () => {
-    await render(<WallScreen />);
-    await waitFor(() => expect(screen.getByTestId("post-w0")).toBeTruthy());
-    expect(drawn(/^post-w\d+$/)).toBeLessThan(60);
-    expect(screen.queryByTestId("post-w499")).toBeNull();
-    expect(screen.getByTestId("wall-write")).toBeTruthy();
-  });
 });
 
 describe("Screen list", () => {
@@ -154,32 +139,5 @@ describe("list lines", () => {
     const search = refLines(many, true);
     expect(search[0]).toMatchObject({ k: "head", text: "80 matches" });
     expect(search).toHaveLength(61);
-  });
-});
-
-describe("wall reply drafts", () => {
-  it("the wall: a reply being written survives its post leaving the screen and coming back", async () => {
-    const post = { id: "w9", content: "Hello", isAnonymous: false, isFaculty: false, createdAt: new Date().toISOString(), reactions: {}, mine: [], isPinned: false, replies: [] } as never;
-    function Harness() {
-      const [on, setOn] = React.useState(true);
-      const [drafts, setDrafts] = React.useState<Record<string, ReplyDraft>>({});
-      return (
-        <>
-          <Pressable testID="toggle" onPress={() => setOn((v) => !v)}><Text>toggle</Text></Pressable>
-          {on ? <PostView p={post} draft={drafts.w9} onDraft={(id, patch) => setDrafts((d) => ({ ...d, [id]: { open: false, text: "", anon: false, ...d[id], ...patch } }))} onReact={() => undefined} onReply={async () => true} onMore={() => undefined} /> : null}
-        </>
-      );
-    }
-    await render(<Harness />);
-    fireEvent.press(screen.getByTestId("post-replies-w9"));
-    fireEvent.changeText(await screen.findByTestId("reply-field-w9"), "Thank you for this");
-    await act(async () => {
-      fireEvent.press(screen.getByTestId("toggle"));
-    });
-    expect(screen.queryByTestId("post-w9")).toBeNull();
-    await act(async () => {
-      fireEvent.press(screen.getByTestId("toggle"));
-    });
-    await waitFor(() => expect(screen.getByTestId("reply-field-w9").props.value).toBe("Thank you for this"));
   });
 });

@@ -1,12 +1,13 @@
 import "server-only";
 import { z } from "zod";
-import type { AdminCourseRequest, AdminCourseRequests, CourseFile, CourseLetter, CourseRequest, CourseRequestDecideBody, CourseRequestDecideResult, MyCourseRequests } from "@/lib/app-api/contract";
+import type { AdminCourseRequest, AdminCourseRequests, CertStanding, CourseFile, CourseLetter, CourseRequest, CourseRequestDecideBody, CourseRequestDecideResult, MyCourseRequests } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { ownsCredential, selectOwnedCredentials } from "@/lib/achievements/owned";
 import { appUrl } from "@/lib/app-url";
 import { audit } from "@/lib/auth/audit";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import type { Db } from "@/lib/clinic/data";
+import { certStandings } from "@/lib/clinic/certificate-attendance";
 import { todayOf } from "@/lib/clinic/data";
 import { isDate } from "@/lib/clinic/time";
 import { batchIdFor, sendNotifications } from "@/lib/notify/send";
@@ -100,11 +101,22 @@ async function printable(db: Db, me: { id: string; email: string | null }): Prom
   return c ? String(c.credential_id) : null;
 }
 
+/** What this student has done towards the certificate, or null when it cannot be read (the page then leaves the numbers out). */
+async function standingOf(db: Db, userId: string, now: number): Promise<CertStanding | null> {
+  try {
+    return (await certStandings(db, [userId], now)).get(userId) ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export async function myRequests(db: Db, me: { id: string; email: string | null }, now: number): Promise<MyCourseRequests> {
   const r = await db.from("course_requests").select("*").eq("user_id", me.id).order("created_at", { ascending: false }).limit(100);
   if (tableMissing(r.error)) return { v: 1, ready: false, certificate: false, items: [] };
   check(r);
-  return { v: 1, ready: true, certificate: Boolean(await printable(db, me)), items: (r.data as Row[]).filter((x) => x.status !== "withdrawn").map((x) => toRequest(x, now)) };
+  const [given, standing] = await Promise.all([printable(db, me), standingOf(db, me.id, now)]);
+  // A certificate can be asked for at any time; the admin decides.
+  return { v: 1, ready: true, certificate: true, given: Boolean(given), standing, items: (r.data as Row[]).filter((x) => x.status !== "withdrawn").map((x) => toRequest(x, now)) };
 }
 
 const MAX_OPEN_LETTERS = 5;
@@ -128,9 +140,8 @@ export async function askRequest(db: Db, me: { id: string; email: string | null 
     if ((open.data ?? []).length) throw new ApiFail("conflict", "You have already asked for this. We are on it.");
   }
   if (body.kind === "certificate") {
-    const cert = await printable(db, me);
-    if (!cert) throw new ApiFail("conflict", "You can ask once your certificate has been given.");
-    Object.assign(row, { delivery: body.delivery, credential_id: cert });
+    // Asked at any time. When it is already given, the request is for the printed copy of it.
+    Object.assign(row, { delivery: body.delivery, credential_id: await printable(db, me) });
   }
 
   const made = await db.from("course_requests").insert(row);
@@ -219,13 +230,17 @@ export async function adminRequests(db: Db, opts: { canWrite: boolean }, now: nu
   check(addr);
   const addressOf = new Map((addr.data ?? []).map((a) => [a.request_id, { address: a.address, phone: a.phone }]));
 
+  // What each certificate student has done, next to their request.
+  const asked = rows.filter((x) => x.kind === "certificate" && !isDone(x)).map((x) => x.user_id);
+  const standings = asked.length ? await certStandings(db, asked, now).catch(() => new Map<string, CertStanding>()) : new Map<string, CertStanding>();
+
   const list: { item: AdminCourseRequest; done: boolean }[] = [];
   for (const x of rows) {
     const p = by.get(x.user_id);
     // Deleted people and test accounts are in no admin list.
     if (!p || removalOf(p) === "deleted" || isHiddenAccount(p)) continue;
     list.push({
-      item: { ...toRequest(x, now), userId: x.user_id, name: p.name ?? null, roll: p.roll_number ?? null, address: addressOf.get(x.id) ?? null, credentialId: x.credential_id ?? null, letterSaved: saved.has(x.id) },
+      item: { ...toRequest(x, now), userId: x.user_id, name: p.name ?? null, roll: p.roll_number ?? null, address: addressOf.get(x.id) ?? null, credentialId: x.credential_id ?? null, letterSaved: saved.has(x.id), ...(x.kind === "certificate" ? { standing: standings.get(x.user_id) ?? null } : {}) },
       done: isDone(x),
     });
   }
@@ -279,8 +294,17 @@ export async function decideRequest(db: Db, body: CourseRequestDecideBody, admin
     check(l);
     if (!l.data) throw new ApiFail("conflict", "Save the letter first.");
   }
+  // Approving never gives a certificate: only the admin does, in the studio. Printing needs one that was given.
+  let certificate: string | null = null;
+  if (body.decision === "printed" && !row.credential_id) {
+    const p = await db.from("profiles").select("email").eq("id", row.user_id).maybeSingle();
+    check(p);
+    certificate = await printable(db, { id: row.user_id, email: (p.data?.email as string | null) ?? null });
+    if (!certificate) throw new ApiFail("conflict", "Give the certificate first, then mark it printed.");
+  }
   const at = new Date(now).toISOString();
   const patch = {
+    ...(certificate ? { credential_id: certificate } : {}),
     status: to.status,
     step: to.step,
     decided_by: admin.id,

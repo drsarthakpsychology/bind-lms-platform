@@ -34,7 +34,6 @@ describe("Blocks, student places", () => {
     ["/progress", "/me"],
     ["/study/map", "/me"],
     ["/doubts", "/me"],
-    ["/wall", "/me"],
     ["/leaderboard", "/me"],
   ])("%s lights %s", (p, tab) => {
     expect(activeNavHref(blocksStudentItems(full), p)).toBe(tab);
@@ -45,7 +44,6 @@ describe("Blocks, student places", () => {
     expect(me).toEqual(expect.arrayContaining(["/attendance", "/schedule", "/achievements"]));
     expect(me).not.toContain("/doubts");
     expect(activeNavHref(blocksStudentItems(a), "/attendance")).toBe("/me");
-    expect(activeNavHref(blocksStudentItems(a), "/wall")).toBe("/doubts");
   });
   it("Me lists no page twice and no clinic page; medicines follow the per student switch", () => {
     const me = blocksMeGroups(full).flatMap((g) => g.rows.map((r) => r.href.split("#")[0]));

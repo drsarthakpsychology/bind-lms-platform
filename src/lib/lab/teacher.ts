@@ -1,4 +1,5 @@
 import "server-only";
+import { startsLater } from "@/lib/cohorts/joining";
 import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/db/all-rows";
@@ -38,7 +39,7 @@ async function people(admin: ReturnType<typeof createAdminClient>): Promise<{ st
     if (!names.has(m.cohort_id as string)) continue;
     const at = String(m.added_at ?? "");
     const cur = latest.get(m.user_id as string);
-    if (!cur || at > cur.at) latest.set(m.user_id as string, { cohort: m.cohort_id as string, at });
+    if (!cur || (at > cur.at && !startsLater(at, Date.now()))) latest.set(m.user_id as string, { cohort: m.cohort_id as string, at });
   }
   const students: Person[] = (profiles.data ?? [])
     .filter((p) => !sight.hiddenPeople.has(String(p.id)))
