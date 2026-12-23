@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const reply = vi.fn(async () => ({ error: null as string | null }));
 const solve = vi.fn(async () => ({ error: "Only the person who asked can mark it solved." as string | null }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 const agree = vi.fn(async () => ({ saved: false }));
 vi.mock("./conduct-actions", () => ({ agreeToConduct: () => agree() }));
 const ask = vi.fn<(input: unknown) => Promise<{ error: string | null; id: string }>>(async () => ({ error: null, id: "new" }));

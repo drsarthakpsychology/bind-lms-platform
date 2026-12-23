@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const showEndReaction = vi.fn();
 vi.mock("@/components/reactions/store", () => ({
-  showEndReaction: (m: string) => showEndReaction(m),
+  showFor: vi.fn(), showEndReaction: (m: string) => showEndReaction(m),
   showReaction: vi.fn(),
   lastShownAt: () => 0,
   dismissReaction: vi.fn(),

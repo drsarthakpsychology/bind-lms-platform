@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 /** The website player shows a deep case's file, its four grades with reasons, and the debrief. */
 
 vi.mock("@/components/reactions/store", () => ({
-  showEndReaction: vi.fn(),
+  showFor: vi.fn(), showEndReaction: vi.fn(),
   showReaction: vi.fn(),
   lastShownAt: () => 0,
   dismissReaction: vi.fn(),
