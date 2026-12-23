@@ -27,6 +27,7 @@ export function OutOfDepthDrill() {
 
   const total = OUT_OF_DEPTH_SCENARIOS.length;
   const isLast = idx + 1 >= total;
+  const [round, setRound] = React.useState(0);
   const s = OUT_OF_DEPTH_SCENARIOS[idx];
   // The choices switch off once one is picked: focus goes to the reasoning, then to the next client after Next.
   const reasonRef = useFocusWhen(chosen !== null);
@@ -56,6 +57,7 @@ export function OutOfDepthDrill() {
   }
 
   function restart() {
+    setRound((n) => n + 1);
     setIdx(0);
     setChosen(null);
     setOverReferrals(0);
@@ -113,6 +115,7 @@ export function OutOfDepthDrill() {
       </div>
 
       <MobileChoiceList
+        mix={`${round}:${s.vignette}`}
         options={optionLabels}
         correct={[correctIndex]}
         picked={pickedIndex >= 0 ? [pickedIndex] : []}

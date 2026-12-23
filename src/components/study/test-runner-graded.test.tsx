@@ -9,6 +9,9 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { resetHistoryCache, setHistoryTransport } from "@/lib/history/client";
 import { mcqKey, withoutAnswers, type ModuleTestGrade } from "@/lib/study/test-grade";
 import type { Mcq } from "@/lib/study/types";
+import { emptyState } from "@/lib/learn/engine";
+import { initLearnStore } from "@/lib/learn/store";
+import { optionOrder, testSitting } from "@/lib/study/option-order";
 import { TestRunner } from "./interactive";
 
 beforeAll(() => {
@@ -65,5 +68,28 @@ describe("server-graded module test", () => {
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Submit" })));
     expect(grade).toHaveBeenCalledTimes(2);
     expect(screen.getByText("2 / 2")).toBeInTheDocument();
+  });
+
+  it("reopening keeps the option order, the next attempt changes it, and the original place is what is sent", async () => {
+    const six: Mcq[] = [{ q: "Six?", options: ["one", "two", "three", "four", "five", "six"], answer: 1 }];
+    const key = mcqKey("mod6", six[0]);
+    initLearnStore({ ...emptyState(), owner: "u1" } as never, async () => undefined);
+    const grade = vi.fn(async (_m: string, p: Record<string, number>): Promise<ModuleTestGrade> => ({ ok: true, right: 1, total: 1, review: [{ key, answer: 1, correct: p[key] === 1, why: null }] }));
+    const shown = () => screen.getAllByRole("radio").map((r) => r.textContent!.slice(1));
+    const open = () => {
+      render(<TestRunner items={withoutAnswers(six)} moduleId="mod6" grade={grade} />);
+      fireEvent.click(screen.getByRole("button", { name: /Start/ }));
+      return shown();
+    };
+    const first = open();
+    expect(first).toEqual(optionOrder(six[0].options, testSitting("u1", 0), key).map((j) => six[0].options[j]));
+    cleanup();
+    expect(open()).toEqual(first);
+    fireEvent.click(screen.getByRole("radio", { name: /two/ }));
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Submit" })));
+    expect(grade).toHaveBeenCalledWith("mod6", { [key]: 1 });
+    cleanup();
+    expect(open()).toEqual(optionOrder(six[0].options, testSitting("u1", 1), key).map((j) => six[0].options[j]));
+    expect(shown()).not.toEqual(first);
   });
 });

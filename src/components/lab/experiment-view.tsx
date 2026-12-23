@@ -560,6 +560,7 @@ function CheckStage({ exp, recheck, onDone }: { exp: LabExperiment; recheck: boo
       <h2 className="type-h3">{c.q}</h2>
       <MobileChoiceList
         key={i}
+        mix={`${exp.id}:${i}`}
         label="Answers"
         options={c.options}
         correct={[c.answer]}

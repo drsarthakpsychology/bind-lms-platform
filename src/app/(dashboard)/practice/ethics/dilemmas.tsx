@@ -18,6 +18,7 @@ import { FOCUS_BLOCK, moments as mo, useFocusOnStep, useFocusWhen } from "@/comp
  */
 export function DilemmaFlow({ dilemmas }: { dilemmas: EthicDilemma[] }) {
   const [idx, setIdx] = React.useState(0);
+  const [round, setRound] = React.useState(0);
   const [chosen, setChosen] = React.useState<number | null>(null);
   const [finished, setFinished] = React.useState(false);
   const [right, setRight] = React.useState(0);
@@ -68,7 +69,7 @@ export function DilemmaFlow({ dilemmas }: { dilemmas: EthicDilemma[] }) {
         </p>
         <button
           type="button"
-          onClick={() => { setIdx(0); setChosen(null); setRight(0); reaction.reset(); setFinished(false); haptic("tap"); }}
+          onClick={() => { setRound((n) => n + 1); setIdx(0); setChosen(null); setRight(0); reaction.reset(); setFinished(false); haptic("tap"); }}
           className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-md border-2 border-border bg-primary px-4 py-2 text-small font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px sm:w-auto"
         >
           Run the dilemmas again
@@ -96,6 +97,7 @@ export function DilemmaFlow({ dilemmas }: { dilemmas: EthicDilemma[] }) {
 
         <div className="mt-4">
           <MobileChoiceList
+            mix={`${round}:${d.id}`}
             options={d.options.map((o) => o.label)}
             correct={[correctIndex]}
             picked={chosen !== null ? [chosen] : []}

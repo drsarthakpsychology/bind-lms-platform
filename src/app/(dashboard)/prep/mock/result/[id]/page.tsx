@@ -25,7 +25,7 @@ export default async function MockResultPage({ params }: { params: Promise<{ id:
     <PrepFrame>
       <BackToPrep href="/prep/mock" label="Mock tests" />
       {attempt.result ? (
-        <MockResult view={resultView(spec, attempt.result, standing ?? attempt.standing, { saved: true, late: attempt.late, marked: attempt.marked })} />
+        <MockResult view={resultView(spec, attempt.result, standing ?? attempt.standing, { saved: true, late: attempt.late, marked: attempt.marked, attemptId: id })} />
       ) : (
         <div className={card}>
           <p className="font-semibold">This mock wasn&apos;t submitted.</p>

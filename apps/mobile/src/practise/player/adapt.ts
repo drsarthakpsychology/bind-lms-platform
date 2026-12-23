@@ -1,13 +1,15 @@
 import type { ToolReveal } from "../types";
 import type { Grade, Option, Step, StepKey } from "./types";
+import { optionOrder } from "@/study/option-order";
 
 /**
  * Today's "pick one" steps (the tool engine, the question bank) as the rich
  * shape. They carry less: no hints, one why, sometimes a note per option.
  * The player leaves out what is not there.
  */
-export function stepFromPick(id: string, ask: string, options: string[]): Step {
-  return { id, kind: "single", prompt: ask, options: options.map((text, i): Option => ({ id: String(i), text })), hints: [] };
+/** The options are shown mixed for this `sitting`; each id stays the original place, which is what gets sent. */
+export function stepFromPick(id: string, ask: string, options: string[], sitting = ""): Step {
+  return { id, kind: "single", prompt: ask, options: optionOrder(options, sitting, id).map((i): Option => ({ id: String(i), text: options[i]! })), hints: [] };
 }
 
 const VERDICT_GRADE: Record<"best" | "ok" | "harm", Grade> = { best: "best", ok: "acceptable", harm: "harmful" };

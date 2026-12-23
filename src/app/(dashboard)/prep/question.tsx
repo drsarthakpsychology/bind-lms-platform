@@ -4,6 +4,7 @@ import * as React from "react";
 import { Check, X } from "lucide-react";
 import type { PrepQView } from "@/lib/prep/view";
 import { cn } from "@/lib/utils";
+import { optionOrder } from "@/lib/study/option-order";
 import { TipButton, TipPanel, useFirstTimeTip } from "@/components/help/first-time-tip";
 import { AnswerStamp, HalftoneCorner } from "@/components/reactions/graphics";
 
@@ -85,14 +86,16 @@ export function QuestionBody({ q, headingRef, number, v2 = false }: { q: PrepQVi
 }
 
 /**
- * The four options. Keys 1 to 4 are shown on each. With `answer` set, picks lock
+ * The four options, mixed for this `sitting`. `picked`, `answer` and `onPick` are
+ * always the original places. Keys 1 to 4 (the place on screen) are shown on each. With `answer` set, picks lock
  * and right/wrong show with an icon and a word (never colour alone).
  */
-export function Options({ q, picked, onPick, answer, disabled, stampMotion = true, v2 = false }: { q: PrepQView; picked: number | null; onPick: (i: number) => void; answer?: number; disabled?: boolean; stampMotion?: boolean; v2?: boolean }) {
+export function Options({ q, picked, onPick, answer, disabled, stampMotion = true, v2 = false, sitting }: { q: PrepQView; /** The attempt: the same one always gives the same order. */ sitting: string; picked: number | null; onPick: (i: number) => void; answer?: number; disabled?: boolean; stampMotion?: boolean; v2?: boolean }) {
   const locked = answer !== undefined;
   return (
     <div role="radiogroup" aria-label="Answers" className="grid gap-2.5">
-      {q.options.map((label, i) => {
+      {optionOrder(q.options, sitting, q.id).map((i, at) => {
+        const label = q.options[i];
         const isPicked = picked === i;
         const state = locked ? (i === answer ? "right" : isPicked ? "wrong" : "idle") : isPicked ? "picked" : "idle";
         return (
@@ -113,7 +116,7 @@ export function Options({ q, picked, onPick, answer, disabled, stampMotion = tru
           >
             {locked && isPicked ? <AnswerStamp ok={state === "right"} animate={stampMotion} /> : null}
             <span className={keyBox} aria-hidden>
-              {state === "right" ? <Check className="size-4" /> : state === "wrong" ? <X className="size-4" /> : i + 1}
+              {state === "right" ? <Check className="size-4" /> : state === "wrong" ? <X className="size-4" /> : at + 1}
             </span>
             <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
               <span className="block">{label}</span>

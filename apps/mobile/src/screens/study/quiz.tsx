@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { CheckpointResult, LearnStateResult, ModuleTestResult, QuestionReview, TestQuestion } from "@/api/contract";
 import { messageOf, reasonOf } from "@/api/errors";
-import { keys, qo, useCheckpoint, useModule } from "@/api/queries";
+import { keys, qo, useCheckpoint, useLearnState, useMe, useModule } from "@/api/queries";
 import { api } from "@/auth";
 import { BlueField, Button, FieldProgress, HintText, Jyo, Label, Layer, OptionList, QuietEmpty, RoundButton, Sheet, Skeleton, StillTrying, T } from "@/ds";
 import { toast } from "@/ds/toast";
@@ -17,7 +17,7 @@ import { streakMoment } from "@/moments/host";
 import { beats, ClosingRule, Confetti, Enter, Press, ProgressRing, RollingNumber, StaggerList, StampMark, Swap } from "@/motion";
 import { useHardwareBack } from "@/nav/back";
 import { Pill } from "@/screens/learn/parts";
-import { optionOrder } from "@/study/option-order";
+import { optionOrder, testSitting } from "@/study/option-order";
 import { plainText, Rich } from "@/study/rich";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
 
@@ -64,7 +64,7 @@ function ReviewItem({ n, q, r, order, start }: { n: number; q: TestQuestion; r: 
   );
 }
 
-export function QuizRunner({ title, questions, submit, onDone, doneLabel }: { title: string; questions: TestQuestion[]; submit: (picks: Record<string, number>) => Promise<Result>; onDone: () => void; doneLabel: string }) {
+export function QuizRunner({ sitting: given, title, questions, submit, onDone, doneLabel }: { /** The attempt (testSitting): the same order after reopening and on the website. */ sitting: string; title: string; questions: TestQuestion[]; submit: (picks: Record<string, number>) => Promise<Result>; onDone: () => void; doneLabel: string }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   useLightStatusBar();
@@ -77,8 +77,9 @@ export function QuizRunner({ title, questions, submit, onDone, doneLabel }: { ti
   const [leave, setLeave] = React.useState(false);
   const scroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const q = questions[i];
-  // Options are shown in a new order each sitting; the pick kept and sent is always the original place.
-  const [sitting] = React.useState(() => String(Math.random()));
+  // Options are shown in a new order each attempt; the pick kept and sent is always the original place.
+  // Held from the first look: saving the result moves the attempt on, the review must not.
+  const [sitting] = React.useState(given);
   const orderOf = (x: TestQuestion) => optionOrder(x.options, sitting, x.key);
   const shownOrder = q ? orderOf(q) : [];
   const picked = q ? picks[q.key] : undefined;
@@ -267,6 +268,8 @@ export function CheckpointScreen() {
   const moduleId = String(p.moduleId ?? "");
   const n = Number(p.n ?? 1);
   const q = useCheckpoint(moduleId, n);
+  const learn = useLearnState();
+  const me = useMe();
   // Once answers are sent this sitting is used up: drop its questions when the screen closes, so the next one is fresh.
   const sent = React.useRef(false);
   React.useEffect(
@@ -277,9 +280,11 @@ export function CheckpointScreen() {
   );
   const done = () => router.replace(`/study/${encodeURIComponent(moduleId)}`);
   const close = () => (router.canGoBack() ? router.back() : done());
-  if (!q.data) return <QuizWait what="this checkpoint" failed={q.failureCount > 0} error={q.isError ? q.error : null} onRetry={() => void q.refetch()} onClose={close} />;
+  // The attempt number comes with the learn state: wait for it, unless it cannot be had.
+  if (!q.data || learn.isLoading || me.isLoading) return <QuizWait what="this checkpoint" failed={q.failureCount > 0} error={q.isError ? q.error : null} onRetry={() => void q.refetch()} onClose={close} />;
   return (
     <QuizRunner
+      sitting={testSitting(me.data?.id, learn.data?.state.study.tests[q.data.key]?.tries)}
       title={q.data.title}
       questions={q.data.questions}
       doneLabel="Back to the module"
@@ -300,6 +305,8 @@ export function ModuleTestScreen() {
   const p = useLocalSearchParams<{ moduleId: string }>();
   const moduleId = String(p.moduleId ?? "");
   const mod = useModule(moduleId);
+  const learn = useLearnState();
+  const me = useMe();
   // The module names its test section. Ask for the test only once that is known (asking for a
   // made-up id first cost a wasted round trip and a second wait); both are usually loaded ahead.
   const testId = mod.data?.sections.find((s) => s.isTest)?.id ?? null;
@@ -311,8 +318,10 @@ export function ModuleTestScreen() {
     const error = q.isError ? q.error : mod.isError && !mod.data ? mod.error : noTest ? new Error("not found") : null;
     return <QuizWait what="the module test" failed={q.failureCount > 0 || mod.failureCount > 0} error={error} onRetry={() => void (testId ? q.refetch() : mod.refetch())} onClose={close} />;
   }
+  if (learn.isLoading || me.isLoading) return <QuizWait what="the module test" failed={false} error={null} onRetry={() => void learn.refetch()} onClose={close} />;
   return (
     <QuizRunner
+      sitting={testSitting(me.data?.id, learn.data?.state.study.tests[moduleId]?.tries)}
       title={`Module ${q.data.moduleNum} test`}
       questions={q.data.test.questions}
       doneLabel="Back to the module"

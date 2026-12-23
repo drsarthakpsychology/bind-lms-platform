@@ -204,8 +204,10 @@ function PrepQuestion({ set, q, i, marks, saved, onSave, onChecked, onNext, erro
     if (!r.ok) onSave(!want);
   };
   const [answered, setAnswered] = React.useState<{ id: string; right: number; pick: number } | null>(null);
+  // The same order all day, also after reopening and on the website; another day mixes afresh. India date.
+  const [sitting] = React.useState(() => `${new Date(Date.now() + 19_800_000).toISOString().slice(0, 10)}:0`);
   const player = useStepPlay({
-    step: stepFromPick(q.id, q.stem, q.options),
+    step: stepFromPick(q.id, q.stem, q.options, sitting),
     resetKey: q.id,
     ids: { option: "prep-option", next: "prep-next" },
     seed: i,

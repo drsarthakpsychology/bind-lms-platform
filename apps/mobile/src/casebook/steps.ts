@@ -51,10 +51,10 @@ export function caseSteps(c: Case, seed = 1): Step[] {
     case "differential":
       return cut(c.items).map((it) => ({ id: it.id, context: it.vignette, prompt: it.question ?? "What is the most likely answer?", options: it.options, answer: it.answer, ...whyParts(it) }));
     case "triage":
-      return cut(c.items).map((it) => ({ id: it.id, context: it.vignette, prompt: "How urgent is this?", options: URGENCIES.map((u) => URGENCY_LABEL[u]), answer: URGENCIES.indexOf(it.answer), why: it.explain }));
+      return cut(c.items).map((it) => ({ id: it.id, context: it.vignette, prompt: "How urgent is this?", fixed: true, options: URGENCIES.map((u) => URGENCY_LABEL[u]), answer: URGENCIES.indexOf(it.answer), why: it.explain }));
     case "sort": {
       const cats = c.categories.slice(0, 5);
-      return cut(c.items.filter((it) => cats.some((k) => k.id === it.category))).map((it) => ({ id: it.id, context: it.text, prompt: "Which group does this belong to?", options: cats.map((k) => k.label), answer: cats.findIndex((k) => k.id === it.category), why: it.explain }));
+      return cut(c.items.filter((it) => cats.some((k) => k.id === it.category))).map((it) => ({ id: it.id, context: it.text, prompt: "Which group does this belong to?", fixed: true, options: cats.map((k) => k.label), answer: cats.findIndex((k) => k.id === it.category), why: it.explain }));
     }
     case "matching":
       return cut(c.pairs).map((p) => {

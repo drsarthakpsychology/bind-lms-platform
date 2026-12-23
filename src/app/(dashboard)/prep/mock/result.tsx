@@ -188,7 +188,7 @@ export function MockResult({ view }: { view: MockResultView }) {
           <ol className="space-y-2">
             {shown.map((r) => (
               <li key={r.q.id}>
-                <ReviewItem row={r} n={view.rows.indexOf(r) + 1} />
+                <ReviewItem row={r} sitting={view.attemptId ?? ""} n={view.rows.indexOf(r) + 1} />
               </li>
             ))}
           </ol>
@@ -209,7 +209,7 @@ export function MockResult({ view }: { view: MockResultView }) {
   );
 }
 
-function ReviewItem({ row, n }: { row: ReviewRow; n: number }) {
+function ReviewItem({ row, n, sitting }: { row: ReviewRow; n: number; sitting: string }) {
   const state = row.chosen === null ? "Blank" : row.correct ? "Right" : "Wrong";
   const Icon = row.chosen === null ? Circle : row.correct ? Check : X;
   return (
@@ -234,7 +234,7 @@ function ReviewItem({ row, n }: { row: ReviewRow; n: number }) {
       </summary>
       <div className="space-y-3 border-t-2 border-foreground p-3">
         <QuestionBody q={row.q} />
-        <Options q={row.q} picked={row.chosen} onPick={() => undefined} answer={row.answer} stampMotion={false} />
+        <Options q={row.q} sitting={sitting} picked={row.chosen} onPick={() => undefined} answer={row.answer} stampMotion={false} />
         <div className="rounded-md border-2 border-dashed border-foreground/50 p-3">
           <p className="text-eyebrow text-muted-foreground">Why</p>
           <p className="mt-1 whitespace-pre-line">{row.explanation}</p>

@@ -20,7 +20,7 @@ function One({ title, spec, picked, onPick }: { title: string; spec: PickOne; pi
     <Section title={title}>
       <div className="flex max-w-[65ch] flex-col gap-3">
         <p className="type-body">{spec.q}</p>
-        <MobileChoiceList label={title} options={spec.options} correct={[spec.answer]} picked={picked === null ? [] : [picked]} revealed={picked !== null} onPick={onPick} />
+        <MobileChoiceList mix={spec.q} label={title} options={spec.options} correct={[spec.answer]} picked={picked === null ? [] : [picked]} revealed={picked !== null} onPick={onPick} />
         {picked !== null ? (
           <p className="type-small" role="status">
             <b>{picked === spec.answer ? "Right." : "Not quite."}</b> {spec.why}
@@ -68,7 +68,7 @@ export function DesignStage({ spec, onDone }: { spec: DesignSpec; onDone: (score
       <Section title="Controls">
         <div className="flex max-w-[65ch] flex-col gap-3">
           <p className="type-body">{spec.controls.q}</p>
-          <MobileChoiceList multi label="Controls" options={spec.controls.options.map((o) => o.text)} correct={okControls} picked={controls} revealed={controlsChecked} onPick={(i) => setControls((c) => (c.includes(i) ? c.filter((x) => x !== i) : [...c, i]))} />
+          <MobileChoiceList multi mix={spec.controls.q} label="Controls" options={spec.controls.options.map((o) => o.text)} correct={okControls} picked={controls} revealed={controlsChecked} onPick={(i) => setControls((c) => (c.includes(i) ? c.filter((x) => x !== i) : [...c, i]))} />
           {!controlsChecked ? (
             <button type="button" className={cn(quietButton, "self-start")} disabled={!controls.length} onClick={() => setControlsChecked(true)}>
               Check my controls

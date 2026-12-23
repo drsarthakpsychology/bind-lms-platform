@@ -5,7 +5,7 @@ import { ArrowRight, CheckCircle2, CircleX } from "lucide-react";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { scoreQuiz, type QuizItem } from "@/lib/quiz/quiz";
-import { hashSeed, identityOrder, seededShuffle } from "@/lib/quiz/shuffle";
+import { optionOrder } from "@/lib/study/option-order";
 import { MobileCompletionState } from "@/components/mobile/mobile-completion-state";
 import { findReference } from "@/lib/ai/student-text";
 import { EndReaction } from "@/components/reactions/graphics";
@@ -53,7 +53,7 @@ export function QuizCheck({ items }: { items: QuizItem[] }) {
   const orders = React.useMemo(() => {
     const result: Record<string, number[]> = {};
     for (const q of items) {
-      result[q.id] = seededShuffle(identityOrder(q.options.length), hashSeed(q.id));
+      result[q.id] = optionOrder(q.options, "", q.id);
     }
     return result;
   }, [items]);

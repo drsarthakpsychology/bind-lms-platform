@@ -64,6 +64,7 @@ function Current({ step, state, onState }: { step: StatStep; state: StepState; o
         <div className="flex flex-col gap-3">
           <p className="type-body font-semibold">{step.prompt}</p>
           <MobileChoiceList
+            mix={step.prompt}
             label="Answers"
             options={step.options}
             correct={[step.answer]}

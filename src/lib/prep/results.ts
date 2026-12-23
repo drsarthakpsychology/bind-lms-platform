@@ -13,6 +13,8 @@ import type { Subject } from "./types";
 export type ReviewRow = { q: PrepQView; section: string; chosen: number | null; answer: number; correct: boolean; ms: number | null; explanation: string; learnHref: string; marked: boolean };
 
 export type MockResultView = {
+  /** The saved attempt: the review shows the options in the order the exam did. */
+  attemptId?: string | null;
   specId: string;
   title: string;
   marksPerRight: number;
@@ -32,7 +34,7 @@ export type MockResultView = {
   rows: ReviewRow[];
 };
 
-export function resultView(spec: PrepSpec, s: MockScore, standing: Standing | null, opts: { saved: boolean; late: boolean; marked?: string[] }): MockResultView {
+export function resultView(spec: PrepSpec, s: MockScore, standing: Standing | null, opts: { saved: boolean; late: boolean; marked?: string[]; attemptId?: string }): MockResultView {
   const marked = new Set(opts.marked ?? []);
   const rows: ReviewRow[] = s.items.flatMap((it) => {
     const q = KEY.get(it.id);
@@ -51,6 +53,7 @@ export function resultView(spec: PrepSpec, s: MockScore, standing: Standing | nu
     blank: s.blank,
     accuracy: s.accuracy,
     standing,
+    attemptId: opts.attemptId ?? null,
     saved: opts.saved,
     late: opts.late,
     totalMs: s.items.reduce((a, i) => a + (i.ms ?? 0), 0),

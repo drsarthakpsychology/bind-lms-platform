@@ -59,7 +59,7 @@ export const AnswerRow = React.memo(AnswerRowBase);
  * screen passes a steady `onPick` (called with the row's index) instead of a
  * new `onPress` closure each render.
  */
-function AnswerRowBase({ index, text, state: given = "idle", onPress, onPick, testID, disabled, note, sending }: { index: number; text: string; state?: RowState; onPress?: () => void; /** Called with `index`; pass one steady function to every row. */ onPick?: (index: number) => void; testID?: string; disabled?: boolean; /** The screen is sending the answer that was just tapped (a move is on its way): the tapped row holds ink until this ends. */ sending?: boolean; /** Under the text after checking: why this option is right or wrong. */ note?: string | null }) {
+function AnswerRowBase({ index, value = index, text, state: given = "idle", onPress, onPick, testID, disabled, note, sending }: { /** The place on screen (the letter). */ index: number; /** The option's original place, when the options are shown mixed: what `onPick` gets. */ value?: number; text: string; state?: RowState; onPress?: () => void; /** Called with `index`; pass one steady function to every row. */ onPick?: (index: number) => void; testID?: string; disabled?: boolean; /** The screen is sending the answer that was just tapped (a move is on its way): the tapped row holds ink until this ends. */ sending?: boolean; /** Under the text after checking: why this option is right or wrong. */ note?: string | null }) {
   const c = useTheme();
   const press = usePressScale(0.98, false, !disabled);
   // A tap that sends the answer straight to the server: when the screen says it is sending, the row
@@ -86,7 +86,7 @@ function AnswerRowBase({ index, text, state: given = "idle", onPress, onPick, te
           haptic.select();
           if (sending !== undefined) setTapped(true);
           onPress?.();
-          onPick?.(index);
+          onPick?.(value);
         }}
       >
         <Animated.View style={[{ minHeight: layout.row, borderRadius: layout.radius, backgroundColor: bg, paddingVertical: space[3], paddingHorizontal: space[4], gap: space[1], opacity: state === "dim" ? 0.5 : 1 }, disabled ? null : press.style]}>

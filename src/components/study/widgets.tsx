@@ -18,6 +18,7 @@ import { cn } from "@/lib/utils";
 import { Rich } from "./rich";
 import { HEAVY_WIDGETS } from "./widget-map";
 import { trackLearn } from "@/lib/learn/track";
+import { optionOrder } from "@/lib/study/option-order";
 
 /**
  * Pieces inside module text. The tasks (guess, choose, tick, sort) make the
@@ -137,7 +138,7 @@ function Decide({ d }: { d: DecideData }) {
       <div className="mt-2 rounded-xl bg-muted p-3 text-[0.98rem] leading-relaxed"><Rich text={d.scene} /></div>
       <p className="mt-3 font-semibold"><Rich text={d.ask} /></p>
       <div className="mt-3 grid gap-2">
-        {d.choices.map((ch, i) => (
+        {optionOrder(d.choices.map((x) => x.label), "", d.ask).map((i, at) => ({ ch: d.choices[i], i, at })).map(({ ch, i, at }) => (
           <button
             key={i}
             type="button"
@@ -153,7 +154,7 @@ function Decide({ d }: { d: DecideData }) {
             )}
           >
             <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border-2 border-current text-xs font-bold">
-              {tried.includes(i) ? (ch.verdict === "best" ? <Check className="size-3" /> : ch.verdict === "harm" ? <X className="size-3" /> : "~") : String.fromCharCode(65 + i)}
+              {tried.includes(i) ? (ch.verdict === "best" ? <Check className="size-3" /> : ch.verdict === "harm" ? <X className="size-3" /> : "~") : String.fromCharCode(65 + at)}
             </span>
             <span><Rich text={ch.label} /></span>
           </button>
@@ -382,7 +383,7 @@ function Moodline({ d }: { d: MoodlineData }) {
         {d.labels ? <figcaption className="mt-1 flex justify-between pl-[23%] text-xs text-muted-foreground">{d.labels.map((l) => <span key={l}>{l}</span>)}</figcaption> : null}
       </figure>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        {d.options.map((o, i) => (
+        {optionOrder(d.options, "", d.prompt).map((i) => ({ o: d.options[i], i })).map(({ o, i }) => (
           <button
             key={i}
             type="button"

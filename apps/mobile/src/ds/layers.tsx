@@ -12,6 +12,7 @@ import { fonts, layout, space, useTheme, type Palette } from "@/theme";
 import { Button } from "./button";
 import { EmptySketch, type SketchKind } from "./parts";
 import { T, useBigText } from "./text";
+import { optionOrder } from "@/study/option-order";
 
 /**
  * The Layers parts (docs/DESIGN.md).
@@ -258,11 +259,13 @@ export function Pebbles({ items }: { items: Pebble[] }) {
  * answer"; a wrong pick turns warm with "Your answer"; the rest dim. Colour is
  * never the only sign. Up to five options.
  */
-export function OptionList({ options, picked, onPick, checked = false, answer, testID = "options" }: { options: string[]; picked: number | null; onPick: (i: number) => void; /** The answer has been checked: rows lock and show the result. */ checked?: boolean; /** Index of the right answer (needed once checked). */ answer?: number; testID?: string }) {
+export function OptionList({ options, picked, onPick, checked = false, answer, mix, testID = "options" }: { /** Show the options in a mixed order: the question's id (with the round, so "again" mixes afresh). `picked`, `answer`, `onPick` and the testIDs keep the original places. */ mix?: string; options: string[]; picked: number | null; onPick: (i: number) => void; /** The answer has been checked: rows lock and show the result. */ checked?: boolean; /** Index of the right answer (needed once checked). */ answer?: number; testID?: string }) {
+  const shown = options.slice(0, 5);
+  const order = mix === undefined ? shown.map((_, i) => i) : optionOrder(shown, "", mix);
   return (
     <View accessibilityRole="radiogroup" testID={testID} style={{ gap: space[2] }}>
-      {options.slice(0, 5).map((text, i) => (
-        <OptionPill key={i} text={text} picked={picked === i} checked={checked} right={checked && answer === i} onPress={() => onPick(i)} testID={`${testID}-${i}`} />
+      {order.map((i) => (
+        <OptionPill key={i} text={shown[i]!} picked={picked === i} checked={checked} right={checked && answer === i} onPress={() => onPick(i)} testID={`${testID}-${i}`} />
       ))}
     </View>
   );

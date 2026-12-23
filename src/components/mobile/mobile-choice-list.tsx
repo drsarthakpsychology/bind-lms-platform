@@ -3,6 +3,7 @@
 import * as React from "react";
 import { CheckCircle2, CircleX } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { optionOrder } from "@/lib/study/option-order";
 
 /**
  * MobileChoiceList: the single-option-row interaction used by every drill.
@@ -33,6 +34,7 @@ export function MobileChoiceList({
   onPick,
   label,
   multi = false,
+  mix,
   className,
 }: {
   options: string[];
@@ -44,12 +46,15 @@ export function MobileChoiceList({
   onPick: (index: number) => void;
   label: string;
   multi?: boolean;
+  /** Show the options in a mixed order: the question's id (add the round number, so "again" mixes afresh). Every index here stays the original one. */
+  mix?: string;
   className?: string;
 }) {
   const groupRef = React.useRef<HTMLDivElement>(null);
   // Radio group: one stop in the tab order (the picked row, else the first); arrows move between rows.
   // Moving does not pick: a pick can be final, so Space or Enter chooses.
-  const tabStop = picked.length ? picked[0] : 0;
+  const order = mix === undefined ? options.map((_, i) => i) : optionOrder(options, "", mix);
+  const tabStop = picked.length ? picked[0] : order[0];
   function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
     if (multi) return;
     const step = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
@@ -69,7 +74,8 @@ export function MobileChoiceList({
       role={multi ? "group" : "radiogroup"}
       aria-label={label}
     >
-      {options.map((option, idx) => {
+      {order.map((idx) => {
+        const option = options[idx];
         const isPicked = picked.includes(idx);
         const isCorrect = correct.includes(idx);
         const showCorrect = revealed && isCorrect;

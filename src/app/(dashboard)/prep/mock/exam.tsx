@@ -12,6 +12,7 @@ import { btnInk, btnPlain, btnPrimary, card } from "../ui";
 import { MockResult } from "./result";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
+import { optionOrder } from "@/lib/study/option-order";
 
 type Phase = "intro" | "starting" | "exam" | "confirm" | "submitting" | "result";
 
@@ -287,7 +288,7 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
   const toggleMark = () => q && setMarked((m) => ({ ...m, [q.id]: !m[q.id] }));
 
   useShortcuts({
-    pick: (i) => phase === "exam" && pick(i),
+    pick: (at) => phase === "exam" && q && pick(optionOrder(q.options, paper?.attemptId ?? "", q.id)[at]),
     next: () => phase === "exam" && move(1),
     mark: () => phase === "exam" && toggleMark(),
   });
@@ -493,7 +494,7 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
               <KeysHint mark />
             </div>
             <QuestionBody key={q.id} q={q} number={num} headingRef={heading} />
-            <Options q={q} picked={answers[q.id] ?? null} onPick={pick} />
+            <Options q={q} sitting={paper?.attemptId ?? ""} picked={answers[q.id] ?? null} onPick={pick} />
             {/* Phones: Clear sits under the answers; Back, Mark and Next sit low (ThumbBar). */}
             {answers[q.id] != null ? (
               <button type="button" className="inline-flex min-h-11 items-center gap-1.5 px-1 text-sm font-semibold text-muted-foreground hover:text-foreground hover:underline md:hidden" onClick={clear}>
