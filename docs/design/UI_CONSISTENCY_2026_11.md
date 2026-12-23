@@ -1,5 +1,9 @@
 # UI consistency inventory, November 2026
 
+> **Old look (marked 23 December 2026).** Colours, shapes, shadows, fonts, tabs and
+> navigation here are replaced by the Blocks look: [BLOCKS.md](BLOCKS.md). Where they
+> differ, Blocks wins. Kept as a record.
+
 What the eight student sections did before this pass, and the one rule each
 now follows. Findings are numbered in
 [IMPECCABLE_AUDIT_2026_11.md](IMPECCABLE_AUDIT_2026_11.md). The look stays the

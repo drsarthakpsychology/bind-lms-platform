@@ -1,5 +1,10 @@
 # UI RULES — VIBHA School of Psychology
 
+> **Old look (marked 23 December 2026).** Colours, shapes, shadows, fonts, tabs and
+> navigation here are replaced by the Blocks look: [BLOCKS.md](design/BLOCKS.md). Where they
+> differ, Blocks wins. Engineering rules (states,
+> access, loading) still apply.
+
 Every new screen is checked against this before it ships. This is the authority
 for the UI engineering standard. **The reasons behind these rules, and the mandatory
 25-question check for every UI change, live in [`docs/design/`](design/DESIGN_INTELLIGENCE.md)
