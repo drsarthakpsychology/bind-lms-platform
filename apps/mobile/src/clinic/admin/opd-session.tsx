@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { useAdminAction } from "@/admin/api";
 import { ConfirmSheet, Notice, Quiet, SmallButton, Status } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
-import { api } from "@/api/client";
+import { api } from "@/auth";
 import { Button, T, toast } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { adminClinicCalls } from "../api";

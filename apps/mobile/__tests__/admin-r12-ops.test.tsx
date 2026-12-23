@@ -86,7 +86,7 @@ describe("as the Super Admin", () => {
     await render(<AdminCohortScreen />);
     await fireEvent.press(await screen.findByTestId("cohort-more"));
     await fireEvent.press(await screen.findByTestId("cohort-edit"));
-    expect(screen.getByTestId("cohort-ends")).toBeTruthy();
+    expect(await screen.findByTestId("cohort-ends")).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("cohort-name"), "");
     await fireEvent.press(screen.getByTestId("cohort-save"));
     expect(await screen.findByText("Give the batch a name.")).toBeTruthy();
