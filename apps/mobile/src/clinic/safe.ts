@@ -215,13 +215,13 @@ const balance = (v: unknown) => {
   return { allowance: num(b.allowance), used: num(b.used), pending: num(b.pending), left: num(b.left) };
 };
 
-/** GET /clinic/leave, with the student's sessions from today on (from the week answers) to pick from. */
+/** GET /clinic/leave, with the student's sessions from today on to pick from (from the week answers on an older server). */
 export function leavePage(v: unknown, weeks: unknown[]): C.LeavePage {
   const r = obj(v);
   const t = todayIST();
   const seen = new Set<string>();
-  const upcoming = weeks
-    .flatMap((w) => week(w).days.flatMap((d) => d.sessions))
+  const mine = Array.isArray(r.upcoming) ? arr(r.upcoming).filter(mineOnly).map(session) : weeks.flatMap((w) => week(w).days.flatMap((d) => d.sessions));
+  const upcoming = mine
     .filter((s) => s.date >= t && s.status !== "cancelled" && s.mine && s.mine.state !== "leave" && s.mine.state !== "done" && !seen.has(s.id) && !!seen.add(s.id));
   const d = r.daysOff && typeof r.daysOff === "object" ? obj(r.daysOff) : null;
   const today = d ? str(d.today, t) : t;

@@ -6,6 +6,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { PressRoot } from "@/motion";
 import { ThemeProvider } from "@/theme";
+import { clearDraft } from "@/lib/drafts";
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 24, left: 0, right: 0, bottom: 16 } };
 
@@ -24,3 +25,8 @@ export async function render(ui: React.ReactElement) {
     </GestureHandlerRootView>,
   );
 }
+
+// Half-filled forms wait on the phone: never from one test into the next.
+beforeEach(async () => {
+  for (const k of ["leave", "opd-form", "details", "request-letter", "request-certificate"]) await clearDraft(k);
+});

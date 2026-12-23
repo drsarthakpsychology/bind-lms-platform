@@ -34,6 +34,7 @@ export async function OpdMustFillGate({ userId, role }: { userId: string; role: 
   const [round, team] = await Promise.all([loadMyRound().catch(() => null), loadMyTeam().catch(() => null)]);
   return (
     <OpdMustFill
+      draftKey={`opd:${userId}`}
       a={form.a}
       missing={form.missing}
       round={round?.ok ? round.data : null}

@@ -154,4 +154,4 @@ export const PDF_HOW: { title: string; phones: { name: string; steps: string[] }
 };
 
 /** Under the form once it is sent. */
-export const SENT_WORDS = "Sent. The admin approves it, then you are present and the cases count.";
+export const SENT_WORDS = "The admin approves it, then you are present and the cases count.";

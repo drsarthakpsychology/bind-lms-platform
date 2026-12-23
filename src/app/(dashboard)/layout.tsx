@@ -144,7 +144,7 @@ export default async function DashboardLayout({
   // First-login details: a student who hasn't filled, checked and submitted
   // their details sees the form over every page until they do (once only).
   // If the table isn't there yet (database file not run), nobody is asked.
-  const gate: React.ReactNode = details ? <DetailsGate initial={details} /> : null;
+  const gate: React.ReactNode = details ? <DetailsGate initial={details} draftKey={`details:${session.profile.id}`} /> : null;
   // Then the profile photo. The page itself is not sent until it is in (src/lib/profile-photo/rules.ts says when a page may
   // stay open). Never for an admin who opened the student's account with the master password.
   const photo = gate || testScope || cookieStore.get(MASTER_COOKIE) ? null : photoAsk;

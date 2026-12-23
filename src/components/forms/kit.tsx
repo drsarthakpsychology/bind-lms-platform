@@ -25,6 +25,8 @@ export type Common = {
   help?: string;
   error?: string | null;
   disabled?: boolean;
+  /** A box that belongs to the question above it: quieter words. */
+  small?: boolean;
 };
 
 const aria = (p: Common) =>
@@ -62,7 +64,7 @@ const labelCls = "block text-lg leading-snug font-bold [overflow-wrap:anywhere] 
 export function FieldShell({ children, ...p }: Common & { children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={p.id} className={labelCls}>
+      <label htmlFor={p.id} className={p.small ? "block type-body font-semibold" : labelCls}>
         <LabelText {...p} />
       </label>
       <Help {...p} />
@@ -104,11 +106,11 @@ export const DateField = ({ min, max, ...p }: Str & { min?: string; max?: string
 export const TimeField = (p: Str) => <TextField {...p} input={{ type: "time" }} />;
 
 /** Long text: grows as you write, and says how much room is left only near the end. */
-export function LongTextField({ value, onChange, onBlur, max = 5000, rows = 4, placeholder, ...p }: Str & { max?: number; rows?: number; placeholder?: string }) {
+export function LongTextField({ value, onChange, onBlur, max = 5000, rows = 4, placeholder, area, ...p }: Str & { max?: number; rows?: number; placeholder?: string; area?: Pick<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "autoComplete"> }) {
   const left = max - value.length;
   return (
     <FieldShell {...p}>
-      <textarea id={p.id} value={value} rows={rows} maxLength={max} disabled={p.disabled} required={p.required} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} className={cn(control, "h-auto min-h-36 py-3 leading-normal [field-sizing:content]")} {...aria(p)} />
+      <textarea id={p.id} value={value} rows={rows} maxLength={max} disabled={p.disabled} required={p.required} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} className={cn(control, "h-auto min-h-36 py-3 leading-normal [field-sizing:content]")} {...aria(p)} {...area} />
       {left <= Math.min(200, max * 0.1) ? (
         <p className="mt-1 type-caption text-muted-foreground type-num" aria-live="polite">
           {left} letters left
@@ -187,12 +189,17 @@ function Mark({ round }: { round: boolean }) {
   );
 }
 
-function Option({ type, name, value, checked, onChange, disabled }: { type: "radio" | "checkbox"; name: string; value: string; checked: boolean; onChange: () => void; disabled?: boolean }) {
+type Words = { /** Words for answers that are ids. */ names?: Readonly<Record<string, string>>; /** A small line under an answer. */ notes?: Readonly<Record<string, string>> };
+
+function Option({ type, name, value, checked, onChange, disabled, words, note }: { type: "radio" | "checkbox"; name: string; value: string; checked: boolean; onChange: () => void; disabled?: boolean; words?: string; note?: string }) {
   return (
     <label className={optionCls}>
       <input type={type} name={name} value={value} checked={checked} disabled={disabled} onChange={onChange} className="peer sr-only" />
       <Mark round={type === "radio"} />
-      <span className="min-w-0 flex-1 text-lg leading-snug [overflow-wrap:anywhere]">{value}</span>
+      <span className="min-w-0 flex-1 text-lg leading-snug [overflow-wrap:anywhere]">
+        {words ?? value}{" "}
+        {note ? <span className="mt-0.5 block type-small text-muted-foreground">{note}</span> : null}
+      </span>
     </label>
   );
 }
@@ -201,12 +208,12 @@ function Option({ type, name, value, checked, onChange, disabled }: { type: "rad
 const pairs = (options: readonly string[]) => options.length <= 4 && options.length % 2 === 0 && options.every((o) => o.length <= 11);
 
 /** Pick one: every answer in view, one tap. */
-export function ChoiceField({ value, onChange, options, ...p }: Str & { options: readonly string[] }) {
+export function ChoiceField({ value, onChange, options, names, notes, ...p }: Str & Words & { options: readonly string[] }) {
   return (
     <GroupShell role="radiogroup" {...p}>
-      <div className={cn("grid gap-2", pairs(options) && "grid-cols-2")}>
+      <div className={cn("grid gap-2", !notes && pairs(options.map((o) => names?.[o] ?? o)) && "grid-cols-2")}>
         {options.map((o) => (
-          <Option key={o} type="radio" name={p.id} value={o} checked={value === o} disabled={p.disabled} onChange={() => onChange(o)} />
+          <Option key={o} type="radio" name={p.id} value={o} checked={value === o} words={names?.[o]} note={notes?.[o]} disabled={p.disabled} onChange={() => onChange(o)} />
         ))}
       </div>
     </GroupShell>
@@ -216,12 +223,12 @@ export function ChoiceField({ value, onChange, options, ...p }: Str & { options:
 export const YesNoField = (p: Str) => <ChoiceField {...p} options={["Yes", "No"]} />;
 
 /** Pick as many as apply. */
-export function ManyField({ value, onChange, options, ...p }: Common & { value: readonly string[]; onChange: (v: string[]) => void; options: readonly string[] }) {
+export function ManyField({ value, onChange, options, names, notes, ...p }: Common & Words & { value: readonly string[]; onChange: (v: string[]) => void; options: readonly string[] }) {
   return (
     <GroupShell role="group" {...p} help={p.help ?? "Pick all that apply."}>
       <div className="grid gap-2">
         {options.map((o) => (
-          <Option key={o} type="checkbox" name={p.id} value={o} checked={value.includes(o)} disabled={p.disabled} onChange={() => onChange(options.filter((x) => (x === o ? !value.includes(o) : value.includes(x))))} />
+          <Option key={o} type="checkbox" name={p.id} value={o} checked={value.includes(o)} words={names?.[o]} note={notes?.[o]} disabled={p.disabled} onChange={() => onChange(options.filter((x) => (x === o ? !value.includes(o) : value.includes(x))))} />
         ))}
       </div>
     </GroupShell>
@@ -229,14 +236,14 @@ export function ManyField({ value, onChange, options, ...p }: Common & { value: 
 }
 
 /** A long list of answers as the phone's own picker. */
-export function SelectField({ value, onChange, onBlur, options, ...p }: Str & { options: readonly string[] }) {
+export function SelectField({ value, onChange, onBlur, options, names, ...p }: Str & Words & { options: readonly string[] }) {
   return (
     <FieldShell {...p}>
       <select id={p.id} value={value} required={p.required} disabled={p.disabled} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} className={control} {...aria(p)}>
         <option value="">Pick one</option>
         {options.map((o) => (
           <option key={o} value={o}>
-            {o}
+            {names?.[o] ?? o}
           </option>
         ))}
       </select>
@@ -285,6 +292,51 @@ export function TickField({ value, onChange, links, ...p }: Common & { value: bo
 export type SendFile = (file: File, o: { onProgress: (pct: number) => void; signal: AbortSignal }) => Promise<{ ok: true } | { ok: false; error: string }>;
 
 const size = (b: number) => (b >= 1024 * 1024 ? `${(b / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
+
+/**
+ * One PDF, only picked here: the form sends it after its last check (a case PDF
+ * may not leave the phone before the student has said what is taken out of it).
+ */
+export function PdfPickField({ file, onFile, check, ...p }: Common & { file: File | null; onFile: (f: File | null) => void; /** What is wrong with this file, or null. */ check: (f: File) => Promise<string | null> | string | null }) {
+  const ref = React.useRef<HTMLInputElement>(null);
+  const [problem, setProblem] = React.useState<string | null>(null);
+  async function take(f: File | undefined) {
+    if (!f) return;
+    const bad = await check(f);
+    setProblem(bad);
+    if (!bad) onFile(f);
+  }
+  return (
+    <GroupShell role="group" {...p} error={problem ?? p.error}>
+      <input
+        ref={ref}
+        type="file"
+        accept="application/pdf,.pdf"
+        tabIndex={-1}
+        aria-hidden
+        className="sr-only"
+        onChange={(e) => {
+          void take(e.target.files?.[0]);
+          e.target.value = "";
+        }}
+      />
+      {file ? (
+        <div className="mb-2 flex min-w-0 items-center gap-3 rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] bg-card p-3">
+          <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-md bg-[var(--ds-tint)]">
+            <FileText className="size-6" />
+          </span>
+          <div className="min-w-0 flex-1" aria-live="polite">
+            <p className="truncate type-small font-semibold">{file.name}</p>
+            <p className="type-caption text-muted-foreground type-num">{size(file.size)}</p>
+          </div>
+        </div>
+      ) : null}
+      <button type="button" disabled={p.disabled} className={cn(quietButton, "min-h-14 w-full bg-card")} onClick={() => ref.current?.click()}>
+        <Upload aria-hidden /> {file ? "Choose another PDF" : "Choose a PDF"}
+      </button>
+    </GroupShell>
+  );
+}
 
 /**
  * One file, sent as soon as it is picked, with progress, Stop and Try again.

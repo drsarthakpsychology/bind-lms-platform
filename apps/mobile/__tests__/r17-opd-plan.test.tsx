@@ -163,7 +163,7 @@ describe("availability", () => {
     const cell = (await screen.findAllByTestId(/^opd-form-away-\d{4}/, {}, { timeout: 8000 }))[0]!;
     await fireEvent.press(cell);
     for (let i = 0; i < 3 && !screen.queryByTestId("opd-form-submit"); i++) {
-      for (const t of screen.queryAllByTestId(/^opd-form-day-\d$/).slice(0, 2)) await fireEvent.press(t);
+      for (const t of screen.queryAllByTestId(/^opd-form-weekdays-\d$/).slice(0, 2)) await fireEvent.press(t);
       await fireEvent.press(screen.getByTestId("opd-form-next"));
     }
     await fireEvent.press(screen.getByTestId("opd-form-submit"));

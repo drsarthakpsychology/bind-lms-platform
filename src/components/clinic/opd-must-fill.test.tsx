@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ClinicOpdAvailability } from "@/lib/app-api/contract";
@@ -12,6 +12,8 @@ import { MUST_FILL, OpdMustFill, missingLine } from "./opd-must-fill";
 const a: ClinicOpdAvailability = { shift: null, durationKey: null, durationWeeks: null, away: [], blocked: [], canEdit: true, canEditDetails: true, editableFrom: "2026-12-22", openDates: ["2026-12-22", "2026-12-23"] };
 const ok = async () => ({ ok: true as const, data: null });
 
+const press = (name: string | RegExp) => act(async () => void fireEvent.click(screen.getByRole("button", { name })));
+
 describe("OPD preferences pop-up (website)", () => {
   it("covers the page with the one OPD form, says what is missing, and has no close button", () => {
     render(<OpdMustFill a={a} missing={["shift"]} actions={{ save: ok }} />);
@@ -20,24 +22,23 @@ describe("OPD preferences pop-up (website)", () => {
     expect(screen.getByText(/Still needed: morning or evening\./)).toBeTruthy();
     expect(screen.queryByRole("button", { name: /close|later|skip/i })).toBeNull();
     expect(screen.getByRole("button", { name: MUST_FILL.signOut })).toBeTruthy();
-    expect(screen.getByTestId("opd-form-steps").getAttribute("data-step")).toBe("time");
-    expect(screen.getByTestId("opd-form-step-line").textContent).toBe("Step 1 of 3");
+    expect(screen.getByText("Step 1 of 3")).toBeTruthy();
   });
   it("Escape does not close it", () => {
     render(<OpdMustFill a={a} missing={["shift"]} actions={{ save: ok }} />);
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeNull();
   });
-  it("Next without an answer says what to fill and stays on the step", () => {
+  it("Next without an answer says what to fill and stays on the step", async () => {
     const save = vi.fn(ok);
     render(<OpdMustFill a={a} missing={["shift"]} actions={{ save }} />);
-    fireEvent.click(screen.getByTestId("opd-form-next"));
-    expect(screen.getByTestId("opd-form-gap").textContent).toBe("Choose morning or evening.");
+    await press(/^(Next|Check answers)$/);
+    expect(screen.getByRole("alert").textContent).toBe("Choose morning or evening.");
     fireEvent.click(screen.getByRole("radio", { name: "Morning" }));
-    fireEvent.click(screen.getByTestId("opd-form-next"));
-    expect(screen.getByTestId("opd-form-steps").getAttribute("data-step")).toBe("dates");
-    fireEvent.click(screen.getByTestId("opd-form-next"));
-    expect(screen.getByTestId("opd-form-gap").textContent).toBe("Mark the dates you cannot come, or tick I can come on all OPD days.");
+    await press(/^(Next|Check answers)$/);
+    expect(screen.getByText("Step 2 of 3")).toBeTruthy();
+    await press(/^(Next|Check answers)$/);
+    expect(screen.getByRole("alert").textContent).toBe("Mark the dates you cannot come, or tick I can come on all OPD days.");
     expect(save).not.toHaveBeenCalled();
   });
   it("Problem filling this? sends the admin a private note with what the student wrote", async () => {
@@ -57,10 +58,10 @@ describe("OPD preferences pop-up (website)", () => {
     const save = vi.fn(ok);
     render(<OpdMustFill a={a} missing={["shift"]} actions={{ save }} />);
     fireEvent.click(screen.getByRole("radio", { name: "Morning" }));
-    fireEvent.click(screen.getByTestId("opd-form-next"));
-    fireEvent.click(screen.getByRole("checkbox", { name: "I can come on all OPD days" }));
-    fireEvent.click(screen.getByTestId("opd-form-next"));
-    fireEvent.click(screen.getByTestId("opd-form-submit"));
+    await press(/^(Next|Check answers)$/);
+    fireEvent.click(screen.getByRole("checkbox", { name: /^I can come on all OPD days/ }));
+    await press(/^(Next|Check answers)$/);
+    await press("Submit");
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ shift: "morning", away: [] }));
   });

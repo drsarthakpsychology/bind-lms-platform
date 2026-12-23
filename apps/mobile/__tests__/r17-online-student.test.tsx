@@ -22,6 +22,16 @@ import { render } from "./utils";
 const wf = (fn: () => void) => waitFor(fn, { timeout: 8000 });
 jest.setTimeout(30_000);
 const DASH = /[\u2013\u2014]/;
+/** Leave, "Online", the first class (tap goes nowhere by itself: more can be picked), then on to the check. */
+const askOnline = async (reason?: string) => {
+  await fireEvent.press(await screen.findByTestId("ask-what-online", {}, { timeout: 8000 }));
+  await fireEvent.press(screen.getAllByTestId(/^ask-classes-/)[0]!);
+  await fireEvent.press(screen.getByTestId("ask-next"));
+  if (reason) await fireEvent.press(screen.getByTestId(`ask-online_reason-${reason}`));
+  await fireEvent.press(screen.getByTestId("ask-next"));
+};
+const send = () => fireEvent.press(screen.getByTestId("ask-next"));
+const seeRequests = async () => fireEvent.press(await screen.findByTestId("ask-done-go", {}, { timeout: 8000 }));
 const withToast = (ui: React.ReactElement) => (
   <>
     {ui}
@@ -77,20 +87,20 @@ describe("Attend online on the Leave screen", () => {
   it("picks classes, sends one request per class with a send-once key, and shows them waiting", async () => {
     const post = jest.spyOn(api, "post");
     await render(withToast(<LeaveScreen />));
-    await fireEvent.press(await screen.findByTestId("online-ask", {}, { timeout: 8000 }));
-    await wf(() => expect(screen.getByTestId("online-sheet")).toBeTruthy());
-    // Sending with nothing picked says what to do.
-    await fireEvent.press(screen.getByTestId("online-send"));
-    await wf(() => expect(screen.getByTestId("online-error").props.children).toBe("Pick at least one class."));
-    const picks = screen.getAllByTestId(/^online-pick-/);
+    await fireEvent.press(await screen.findByTestId("ask-what-online", {}, { timeout: 8000 }));
+    // Going on with nothing picked says what to do.
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await wf(() => expect(screen.getByText("Pick at least one class.")).toBeTruthy());
+    const picks = screen.getAllByTestId(/^ask-classes-/);
     expect(picks.length).toBeGreaterThan(1);
     await fireEvent.press(picks[0]!);
     await fireEvent.press(picks[1]!);
-    expect(screen.getByTestId("online-send")).toBeTruthy();
-    await wf(() => expect(screen.getByText("Ask for 2 classes")).toBeTruthy());
-    await fireEvent.changeText(screen.getByTestId("online-reason"), "College exam");
-    await fireEvent.press(screen.getByTestId("online-send"));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Sent. You will get a notification when it is decided."));
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await fireEvent.press(screen.getByTestId("ask-online_reason-Other"));
+    await fireEvent.changeText(screen.getByTestId("ask-online_reason-more"), "College exam");
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await send();
+    await seeRequests();
     const call = post.mock.calls.find((x) => x[0] === "/clinic/online");
     expect(call?.[1]).toMatchObject({ sessionIds: expect.any(Array), reason: "College exam", clientId: expect.stringMatching(/^on-/) });
     expect((call?.[1] as W.ClinicOnlineRequestBody).sessionIds).toHaveLength(2);
@@ -108,14 +118,13 @@ describe("Attend online on the Leave screen", () => {
       return real(path, body);
     }) as typeof api.post);
     await render(withToast(<LeaveScreen />));
-    await fireEvent.press(await screen.findByTestId("online-ask", {}, { timeout: 8000 }));
-    await fireEvent.press(screen.getAllByTestId(/^online-pick-/)[0]!);
-    await fireEvent.press(screen.getByTestId("online-send"));
-    await wf(() => expect(screen.getByTestId("online-error").props.children).toBe("Check your internet and try again."));
+    await askOnline();
+    await send();
+    await wf(() => expect(screen.getByText("Check your internet and try again.")).toBeTruthy());
     // A person reads the line before tapping again (the button holds a second tap for half a second).
     await new Promise((r) => setTimeout(r, 600));
-    await fireEvent.press(screen.getByTestId("online-send"));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Sent. You will get a notification when it is decided."));
+    await send();
+    await seeRequests();
     const keys = post.mock.calls.filter((x) => x[0] === "/clinic/online").map((x) => (x[1] as W.ClinicOnlineRequestBody).clientId);
     expect(keys).toHaveLength(2);
     expect(keys[0]).toBe(keys[1]);
@@ -133,14 +142,15 @@ describe("Attend online on the Leave screen", () => {
       return real(path, body);
     }) as typeof api.post);
     await render(withToast(<LeaveScreen />));
-    await fireEvent.press(await screen.findByTestId("online-ask", {}, { timeout: 8000 }));
-    await fireEvent.press(screen.getAllByTestId(/^online-pick-/)[0]!);
-    await fireEvent.press(screen.getByTestId("online-send"));
-    await wf(() => expect(screen.getByTestId("online-error").props.children).toBe("Check your internet and try again."));
-    await fireEvent.changeText(screen.getByTestId("online-reason"), "College exam");
+    await askOnline();
+    await send();
+    await wf(() => expect(screen.getByText("Check your internet and try again.")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("ask-change-online_reason"));
+    await fireEvent.press(screen.getByTestId("ask-online_reason-Exam or college"));
+    await fireEvent.press(screen.getByTestId("ask-next"));
     await new Promise((r) => setTimeout(r, 600));
-    await fireEvent.press(screen.getByTestId("online-send"));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Sent. You will get a notification when it is decided."));
+    await send();
+    await seeRequests();
     const keys = post.mock.calls.filter((x) => x[0] === "/clinic/online").map((x) => (x[1] as W.ClinicOnlineRequestBody).clientId);
     expect(keys).toHaveLength(2);
     expect(keys[0]).not.toBe(keys[1]);
@@ -148,9 +158,9 @@ describe("Attend online on the Leave screen", () => {
 
   it("a failed Undo of a withdraw offers Try again with the same key", async () => {
     await render(withToast(<LeaveScreen />));
-    await fireEvent.press(await screen.findByTestId("online-ask", {}, { timeout: 8000 }));
-    await fireEvent.press(screen.getAllByTestId(/^online-pick-/)[0]!);
-    await fireEvent.press(screen.getByTestId("online-send"));
+    await askOnline();
+    await send();
+    await seeRequests();
     await fireEvent.press((await screen.findAllByTestId(/^oreq-.+-withdraw$/, {}, { timeout: 8000 }))[0]!);
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Request withdrawn"));
     const real = api.post.bind(api);
@@ -175,9 +185,9 @@ describe("Attend online on the Leave screen", () => {
   it("withdraws a waiting request at once, with Undo that asks again", async () => {
     const del = jest.spyOn(api, "del");
     await render(withToast(<LeaveScreen />));
-    await fireEvent.press(await screen.findByTestId("online-ask", {}, { timeout: 8000 }));
-    await fireEvent.press(screen.getAllByTestId(/^online-pick-/)[0]!);
-    await fireEvent.press(screen.getByTestId("online-send"));
+    await askOnline();
+    await send();
+    await seeRequests();
     const withdraw = (await screen.findAllByTestId(/^oreq-.+-withdraw$/, {}, { timeout: 8000 }))[0]!;
     await fireEvent.press(withdraw);
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Request withdrawn"));
@@ -200,6 +210,6 @@ describe("Attend online on the Leave screen", () => {
     await render(<LeaveScreen />);
     await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
     expect(screen.queryByTestId("online-part")).toBeNull();
-    expect(screen.getByTestId("leave-ask")).toBeTruthy();
+    expect(screen.getByTestId("ask-what-leave")).toBeTruthy();
   });
 });

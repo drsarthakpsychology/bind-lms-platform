@@ -34,6 +34,7 @@ import { LockScreen, OtherDeviceScreen, PausedScreen, SetPinScreen, UpdateScreen
 import { BootVeil, BootWait, hideSplash, useSplashHandoff } from "@/screens/auth/boot";
 import { FirstRun } from "@/screens/auth/first-run";
 import { NoticeAsk } from "@/screens/notice-ask";
+import { DetailsStep, useDetailsStep } from "@/details/step";
 import { PhotoStep, usePhotoStep } from "@/screens/photo/step";
 import { ThemeProvider, fixed, fonts, useTheme } from "@/theme";
 
@@ -311,14 +312,16 @@ const Navigator = React.memo(function Navigator() {
   );
 });
 
-/** Over the open app, one at a time: the profile photo, then the tab tour. Notices are asked for later, after something useful. */
+/** Over the open app, one at a time: the first details, the profile photo, then the tab tour. Notices are asked for later, after something useful. */
 function AfterSignIn({ active, me }: { active: boolean; me: Me | null }) {
-  const photo = usePhotoStep(active, me);
+  const details = useDetailsStep(active, me);
+  const photo = usePhotoStep(active && !details, me);
   return (
     <>
+      {details && me ? <DetailsStep me={me} /> : null}
       {photo.show && me ? <PhotoStep me={me} onLater={photo.later} /> : null}
-      <FirstRun active={active && !photo.show} me={me} />
-      <NoticeAsk active={active && !photo.show} />
+      <FirstRun active={active && !details && !photo.show} me={me} />
+      <NoticeAsk active={active && !details && !photo.show} />
     </>
   );
 }

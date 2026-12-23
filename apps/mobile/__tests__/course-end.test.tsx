@@ -75,16 +75,29 @@ describe("student", () => {
     const post = jest.spyOn(api, "post");
     await page(<RequestsScreen />);
     await fireEvent.press(await find("ask-letter"));
-    await fireEvent.press(await find("ask-send"));
-    await wf(() => expect(screen.getByTestId("ask-error")).toBeTruthy());
+    await fireEvent.press(await find("ask-next"));
+    await wf(() => expect(screen.getAllByText("Please fill this in.")).toHaveLength(2));
     expect(post).not.toHaveBeenCalled();
     await fireEvent.changeText(screen.getByTestId("ask-purpose"), "A master's course");
-    await fireEvent.changeText(screen.getByTestId("ask-to"), "The admissions office");
+    await fireEvent.changeText(screen.getByTestId("ask-addressed_to"), "The admissions office");
+    await fireEvent.press(screen.getByTestId("ask-next"));
     await fireEvent.changeText(screen.getByTestId("ask-about"), "I liked the OPD days.");
-    await fireEvent.press(screen.getByTestId("ask-send"));
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await fireEvent.press(await find("ask-done-go"));
     await wf(() => expect(screen.getByText("Waiting")).toBeTruthy());
     expect(post).toHaveBeenCalledTimes(1);
-    expect(post.mock.calls[0]![1]).toMatchObject({ kind: "letter", clientId: expect.stringMatching(/^cr-/) });
+    expect(post.mock.calls[0]![1]).toEqual({ kind: "letter", purpose: "A master's course", addressedTo: "The admissions office", neededBy: null, about: "I liked the OPD days.", clientId: expect.stringMatching(/^cr-/) });
+  });
+  it("collecting the certificate: one screen, the tap never sends by itself", async () => {
+    const post = jest.spyOn(api, "post");
+    await page(<RequestsScreen />);
+    await fireEvent.press(await find("ask-certificate"));
+    await fireEvent.press(await find("ask-delivery-collect"));
+    await new Promise((r) => setTimeout(r, 400));
+    expect(post).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await wf(() => expect(post).toHaveBeenCalledWith("/me/requests", { kind: "certificate", delivery: "collect", clientId: expect.stringMatching(/^cr-/) }));
   });
   it("is calm before the database step", async () => {
     setCourseEndMock({ ready: false });

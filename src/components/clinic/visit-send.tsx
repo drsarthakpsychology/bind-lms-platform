@@ -2,13 +2,14 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Minus, Plus } from "lucide-react";
 
-import { StatusWord, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
+import { StatusWord, textButton } from "@/components/ds/parts";
+import { KitForm, type Hows, type SendResult } from "@/components/forms/kit-form";
+import { PdfPickField, SentScreen } from "@/components/forms/kit";
+import type { Answers, FormField } from "@/lib/forms/fields";
 import type { ClinicMyVisitCases, ClinicOpdFileLink, ClinicOpdPaperUpload, ClinicVisitCase, ClinicVisitSendBody, ClinicVisitUploadBody } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
 import { newId } from "./case-papers";
-import { DetailsTick } from "./details-tick";
 import { BATCH_LABEL, PATIENT_DETAILS, cases, dayLong } from "./format";
 import { SENT_WORDS } from "@/lib/clinic/opd-day";
 import { PdfHowTo } from "./pdf-how-to";
@@ -130,53 +131,68 @@ function SentRow({ v, maxBytes, actions, put }: { v: ClinicVisitCase; maxBytes: 
   );
 }
 
+const ASK: FormField[] = [
+  { key: "cases", type: "stepper", label: "How many cases did you take?", required: true },
+  { key: "pdf", type: "long_text", label: "One PDF with all your cases", required: true, help: PATIENT_DETAILS.remind },
+  { key: "clean", type: "checkbox", label: PATIENT_DETAILS.tick, required: true },
+];
+
+/** Three quick things on one screen. Nothing leaves the phone before the tick. */
 function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; maxBytes: number; actions: VisitSendActions; put: PutFn; onClose?: () => void }) {
   const router = useRouter();
-  const input = React.useRef<HTMLInputElement>(null);
-  const [n, setN] = React.useState(v.cases ?? 2);
   const [file, setFile] = React.useState<File | null>(null);
-  const [clean, setClean] = React.useState(false);
-  const [pct, setPct] = React.useState<number | null>(null);
-  const [err, setErr] = React.useState<string | null>(null);
-  const [sent, setSent] = React.useState(false);
+  const [pct, setPct] = React.useState(0);
+  const [sent, setSent] = React.useState<number | null>(null);
   // One id per picked file, and the finished upload, so Send again never uploads twice.
   const job = React.useRef<{ clientId: string; paperId: string | null } | null>(null);
 
-  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    e.target.value = "";
-    if (!f) return;
-    const bad = await checkPdf(f, maxBytes);
-    setErr(bad);
-    if (bad) return;
-    job.current = { clientId: newId(), paperId: null };
-    setFile(f);
-    // Another file: its details have to be checked again.
-    setClean(false);
-  }
+  const how: Hows = {
+    cases: { min: 1, max: 20, check: (x) => (Number(x) >= 1 && Number(x) <= 20 ? null : "Pick 1 to 20.") },
+    pdf: {
+      // Another file: its details have to be checked again. A picked file cannot wait in a draft.
+      clears: ["clean"],
+      keep: false,
+      check: () => (file ? null : "Add your PDF first."),
+      missing: "Add your PDF first.",
+      draw: (q) => (
+        <div className="flex min-w-0 flex-col gap-1">
+        <PdfPickField
+          id={q.id}
+          label={q.label}
+          required={q.required}
+          help={q.help}
+          error={q.error}
+          file={file}
+          check={(f) => checkPdf(f, maxBytes)}
+          onFile={(f) => {
+            job.current = { clientId: newId(), paperId: null };
+            setFile(f);
+            q.onChange(f?.name ?? "");
+          }}
+        />
+        <PdfHowTo />
+        </div>
+      ),
+    },
+    clean: { keep: false, missing: PATIENT_DETAILS.missing },
+  };
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (pct !== null) return;
-    if (!file || !job.current) return setErr("Add your PDF first.");
-    if (!clean) return setErr(PATIENT_DETAILS.missing);
-    setErr(null);
-    setPct(0);
-    const stop = (text: string) => {
-      setPct(null);
-      setErr(text);
-    };
-    const lost = { ok: false as const, error: LOST };
+  async function send(a: Answers): Promise<SendResult> {
     const j = job.current;
+    if (!file || !j) return { ok: false, error: "Add your PDF first." };
+    const n = Number(a.cases);
+    const no = (error: string) => ({ ok: false as const, error });
+    const lost = no(LOST);
+    setPct(0);
     if (!j.paperId) {
       const name = /\.pdf$/i.test(file.name) ? file.name.slice(-200) : "cases.pdf";
       const place = await actions.start(v.assignmentId, { clientId: j.clientId, bytes: file.size, name }).catch(() => lost);
-      if (!place.ok) return stop(place.error);
+      if (!place.ok) return no(place.error);
       try {
         const status = await put(place.data.uploadUrl, file, place.data.headers, (loaded) => setPct(Math.min(99, Math.round((loaded / file.size) * 100))), new AbortController().signal);
-        if (status < 200 || status >= 300) return stop(LOST);
+        if (status < 200 || status >= 300) return lost;
       } catch {
-        return stop(LOST);
+        return lost;
       }
       j.paperId = place.data.paperId;
     }
@@ -187,70 +203,29 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
         job.current = null;
         setFile(null);
       }
-      return stop(done.error);
+      return no(done.error);
     }
-    setPct(null);
-    setSent(true);
+    setSent(n);
     router.refresh();
+    return { ok: true };
   }
 
-  if (sent) {
+  if (sent !== null) {
     return (
-      <p role="status" className="type-body font-semibold">
-        {cases(n)}, {dayLong(v.date)}. {SENT_WORDS}
-      </p>
+      <SentScreen title="Sent">
+        {cases(sent)} for {dayLong(v.date)}. {SENT_WORDS}
+      </SentScreen>
     );
   }
-  const busy = pct !== null;
   return (
-    <form onSubmit={submit} className="flex min-w-0 flex-col gap-4" aria-label={`Cases for ${dayLong(v.date)}`}>
+    <section aria-label={`Cases for ${dayLong(v.date)}`} className="flex w-full max-w-xl min-w-0 flex-col gap-5">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="type-h3">{dayLine(v)}</h2>
         {v.state === "sent_back" ? (
           <p className="type-body font-semibold text-status-alert-fg [overflow-wrap:anywhere]">Sent back{v.note ? `: ${v.note}` : ". Fix it and send again."}</p>
         ) : null}
       </div>
-      <div className="flex min-w-0 flex-col gap-2">
-        <span id={`n-${v.assignmentId}`} className={labelClass}>
-          How many cases did you take?
-        </span>
-        <div role="group" aria-labelledby={`n-${v.assignmentId}`} className="flex items-center gap-2">
-          <button type="button" aria-label="One less" disabled={busy || n <= 1} onClick={() => setN((x) => Math.max(1, x - 1))} className={cn(quietButton, "size-12 px-0")}>
-            <Minus aria-hidden className="size-5" />
-          </button>
-          <output aria-live="polite" className="w-14 text-center type-h1 type-num">
-            {n}
-          </output>
-          <button type="button" aria-label="One more" disabled={busy || n >= 20} onClick={() => setN((x) => Math.min(20, x + 1))} className={cn(quietButton, "size-12 px-0")}>
-            <Plus aria-hidden className="size-5" />
-          </button>
-        </div>
-      </div>
-      <div className="flex min-w-0 flex-col items-start gap-2">
-        <span className={labelClass}>One PDF with all your cases</span>
-        {file ? <span className="type-small [overflow-wrap:anywhere]">{file.name}</span> : null}
-        <button type="button" disabled={busy} className={quietButton} onClick={() => input.current?.click()}>
-          {file ? "Pick another PDF" : "Add PDF"}
-        </button>
-        <input ref={input} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} aria-label={`PDF for ${dayLong(v.date)}`} onChange={(e) => void pick(e)} />
-        <PdfHowTo />
-      </div>
-      <DetailsTick on={clean} disabled={busy} onChange={(v) => { setErr(null); setClean(v); }} />
-      {err ? (
-        <p role="alert" className="type-small text-status-alert-fg">
-          {err}
-        </p>
-      ) : null}
-      <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={busy} className={primaryButton}>
-          {busy ? `Sending ${pct}%` : v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"}
-        </button>
-        {onClose ? (
-          <button type="button" disabled={busy} onClick={onClose} className={quietButton}>
-            Cancel
-          </button>
-        ) : null}
-      </div>
-    </form>
+      <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2) }} draftKey={`visit:${v.assignmentId}`} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={send} onClose={onClose} />
+    </section>
   );
 }

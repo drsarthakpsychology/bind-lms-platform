@@ -3,22 +3,23 @@ import { Award, FileText, FolderDown } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { DateField } from "@/admin/date-field";
 import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { useQueryClient } from "@/api/queries";
 import { todayIST } from "@/clinic/logic";
-import { Button, Chips, Field, QuietEmpty, Row, Screen, Sheet, Stone, T, toast } from "@/ds";
-import { haptic } from "@/lib/haptics";
+import { Button, QuietEmpty, Row, Screen, Stone, T, toast } from "@/ds";
+import { SentQ } from "@/forms/kit";
+import { KitForm } from "@/forms/kit-form";
 import { Enter } from "@/motion";
 import { Group, Load } from "@/screens/me/parts";
 import { space, useTheme } from "@/theme";
 import { courseEndCalls, courseEndKeys, openCourseFile, requestFormId, useMyRequests } from "./api";
+import { DATA_LINE, REQUEST_FIELDS, requestBody, requestHow } from "./request-form";
 import { askedLine, KIND_TITLE, longDate, standingLines, stateWords } from "./words";
 
 /**
  * My requests. What was asked for comes first, with where it stands. Under it
- * the three things to ask for; each opens its short form from below.
+ * the three things to ask for; each opens its short form in its place.
  */
 
 const isOpen = (r: W.CourseRequest) => r.status === "waiting" || r.status === "preparing";
@@ -80,14 +81,6 @@ function Mine({ r }: { r: W.CourseRequest }) {
   );
 }
 
-function AskSheet({ kind, standing, onClose }: { kind: W.CourseRequestKind | null; standing?: W.CertStanding | null; onClose: () => void }) {
-  return (
-    <Sheet open={kind !== null} onClose={onClose} title={kind ? KIND_TITLE[kind] : ""} testID="ask-sheet">
-      {kind ? <AskForm key={kind} kind={kind} standing={standing} onClose={onClose} /> : null}
-    </Sheet>
-  );
-}
-
 /** What is done so far. It never stops the student from asking. */
 function Standing({ standing }: { standing?: W.CertStanding | null }) {
   const lines = standingLines(standing);
@@ -105,86 +98,33 @@ function Standing({ standing }: { standing?: W.CertStanding | null }) {
   );
 }
 
-function AskForm({ kind, standing, onClose }: { kind: W.CourseRequestKind; standing?: W.CertStanding | null; onClose: () => void }) {
+function AskForm({ kind, standing, onClose, onSent }: { kind: W.CourseRequestKind; standing?: W.CertStanding | null; onClose: () => void; onSent: () => void }) {
   const qc = useQueryClient();
-  const [purpose, setPurpose] = React.useState("");
-  const [addressedTo, setAddressedTo] = React.useState("");
-  const [neededBy, setNeededBy] = React.useState("");
-  const [about, setAbout] = React.useState("");
-  const [delivery, setDelivery] = React.useState<"post" | "collect">("post");
-  const [address, setAddress] = React.useState("");
-  const [phone, setPhone] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const [err, setErr] = React.useState<string | null>(null);
+  // The same id on a second try, so a form that did arrive is not stored twice.
   const [clientId] = React.useState(requestFormId);
-
-  const send = async () => {
-    if (busy) return;
-    const t = (s: string) => s.trim();
-    if (kind === "letter" && (!t(purpose) || !t(addressedTo) || !t(about))) return setErr("Fill in what it is for, who it is written to, and a few lines about you.");
-    if (kind === "certificate" && delivery === "post" && (!t(address) || t(phone).replace(/\D/g, "").length < 8)) return setErr("Fill in your full address and a phone number.");
-    const body: W.CourseRequestBody =
-      kind === "letter"
-        ? { kind, purpose: t(purpose), addressedTo: t(addressedTo), neededBy: neededBy || null, about: t(about), clientId }
-        : kind === "data"
-          ? { kind, clientId }
-          : delivery === "post"
-            ? { kind, delivery, address: t(address), phone: t(phone), clientId }
-            : { kind, delivery, clientId };
-    setBusy(true);
-    setErr(null);
-    try {
-      await courseEndCalls.ask(body);
-      haptic.success();
-      toast.show("Sent. You will get a notice when it moves.");
-      void qc.invalidateQueries({ queryKey: courseEndKeys.mine });
-      onClose();
-    } catch (e) {
-      setErr(`Not sent. ${messageOf(e)}`);
-      setBusy(false);
-    }
-  };
-
+  const base = requestHow(todayIST());
   return (
-    <View style={{ gap: space[4] }}>
-      {kind === "letter" ? (
-        <>
-          <Field label="What is it for?" value={purpose} onChangeText={setPurpose} maxLength={200} placeholder="Master's in clinical psychology" testID="ask-purpose" />
-          <Field label="Who is it written to?" value={addressedTo} onChangeText={setAddressedTo} maxLength={200} placeholder="The admissions office, name of the college" testID="ask-to" />
-          <DateField label="When do you need it? (optional)" value={neededBy} onChange={setNeededBy} min={todayIST()} optional="No date" testID="ask-by" />
-          <Field label="A few lines about you" area value={about} onChangeText={setAbout} maxLength={1500} placeholder="What you did here, and what you want to do next" testID="ask-about" />
-        </>
-      ) : null}
-      {kind === "certificate" ? (
-        <>
-          <Standing standing={standing} />
-          <Chips
-            label="How do you want it?"
-            value={delivery}
-            onChange={setDelivery}
-            options={[
-              { id: "post" as const, name: "Send by post" },
-              { id: "collect" as const, name: "I will collect it" },
-            ]}
-          />
-          {delivery === "post" ? (
-            <>
-              <Field label="Full address with PIN code" area value={address} onChangeText={setAddress} maxLength={500} autoComplete="street-address" testID="ask-address" />
-              <Field label="Phone number for the delivery" value={phone} onChangeText={setPhone} maxLength={25} keyboardType="phone-pad" autoComplete="tel" testID="ask-phone" />
-              <T v="small" tone="muted">
-                Only the admin sees your address.
-              </T>
-            </>
-          ) : null}
-        </>
-      ) : null}
-      {kind === "data" ? <T>You get one file with everything VIBHA keeps about you. It opens here for 7 days once the admin approves it.</T> : null}
-      {err ? (
-        <T v="small" tone="danger" accessibilityLiveRegion="polite" testID="ask-error">
-          {err}
-        </T>
-      ) : null}
-      <Button label="Send request" busy={busy} needsServer onPress={() => void send()} testID="ask-send" />
+    <View style={{ gap: space[5] }}>
+      {kind === "certificate" ? <Standing standing={standing} /> : null}
+      <KitForm
+        fields={REQUEST_FIELDS[kind]}
+        how={{ ...base, address: { ...base.address, input: { autoComplete: "street-address" } } }}
+        draftKey={kind === "data" ? null : `request-${kind}`}
+        sendLabel="Send request"
+        beforeSend={kind === "data" ? () => <T>{DATA_LINE}</T> : undefined}
+        onClose={onClose}
+        onSend={async (a) => {
+          try {
+            await courseEndCalls.ask(requestBody(kind, a, clientId));
+          } catch (e) {
+            return { ok: false, error: `Not sent. ${messageOf(e)}` };
+          }
+          void qc.invalidateQueries({ queryKey: courseEndKeys.mine });
+          onSent();
+          return { ok: true };
+        }}
+        testID="ask"
+      />
     </View>
   );
 }
@@ -193,13 +133,28 @@ export function RequestsScreen() {
   const c = useTheme();
   const q = useMyRequests();
   const [asking, setAsking] = React.useState<W.CourseRequestKind | null>(null);
+  const [sent, setSent] = React.useState(false);
   const icon = { size: 20, color: c.ink };
   return (
-    <Screen testID="my-requests" title="My requests" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen testID="my-requests" title={asking ? KIND_TITLE[asking] : "My requests"} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Stack.Screen options={{ title: "" }} />
       <Load q={q} what="your requests">
         {(d) => {
           if (!d.ready) return <QuietEmpty testID="requests-off" title="Not switched on yet" body="You will be able to ask for a letter, your certificate and your data here." />;
+          if (sent) return <SentQ line="You will get a notice when it moves." label="See my requests" onPress={() => setSent(false)} testID="ask-done" />;
+          if (asking)
+            return (
+              <AskForm
+                key={asking}
+                kind={asking}
+                standing={d.standing}
+                onClose={() => setAsking(null)}
+                onSent={() => {
+                  setAsking(null);
+                  setSent(true);
+                }}
+              />
+            );
           const has = (k: W.CourseRequestKind) => d.items.some((r) => r.kind === k && isOpen(r));
           const certOpen = d.certificate && !has("certificate");
           return (
@@ -222,7 +177,6 @@ export function RequestsScreen() {
           );
         }}
       </Load>
-      <AskSheet kind={asking} standing={q.data?.standing} onClose={() => setAsking(null)} />
     </Screen>
   );
 }

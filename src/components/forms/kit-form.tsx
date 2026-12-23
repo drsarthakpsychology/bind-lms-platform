@@ -2,13 +2,15 @@
 
 import * as React from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { answerText, formPages, validateAnswers, visibleFields, type AnswerValue, type Answers, type FormField } from "@/lib/forms/fields";
+import { answerText, checkAnswers, formPages, stillOpen, visibleFields, type AnswerValue, type Answers, type FormField, type HowBase } from "@/lib/forms/fields";
 import { draftOf, FORM_DRAFT_MS, fromDraft } from "@/lib/forms/form-draft";
 import { clearDraft, useFirstDraft, writeDraft } from "@/lib/drafts/store";
 import { primaryButton, quietButton } from "@/components/ds/parts";
 import { cn } from "@/lib/utils";
-import { FormFields, type Values } from "./form-fields";
-import { ReviewRow } from "./kit";
+import { FormFields, type How, type Hows, type Values } from "./form-fields";
+import { ReviewRow, TickField } from "./kit";
+
+export type { How, Hows, Values };
 
 export type SendResult = { ok: true } | { ok: false; error: string; errors?: Record<string, string> };
 
@@ -16,7 +18,9 @@ export type SendResult = { ok: true } | { ok: false; error: string; errors?: Rec
 const since = (t: number) => Date.now() - t;
 
 /** An answer as people say it: "5 January 2027", "9:30 am". */
-export function sayAnswer(f: Pick<FormField, "type">, v: AnswerValue | undefined): string {
+export function sayAnswer(f: Pick<FormField, "type">, v: AnswerValue | undefined, how: HowBase = {}, all: Readonly<Values> = {}): string {
+  if (how.say) return v?.length ? how.say(v, all) : "";
+  if (how.names) return (Array.isArray(v) ? v : v ? [v] : []).map((x) => how.names![x] ?? x).join(", ");
   const t = answerText(v);
   if (f.type === "checkbox") return t ? "Yes" : "No";
   if (f.type === "date" && /^\d{4}-\d{2}-\d{2}$/.test(t)) return new Date(`${t}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -36,6 +40,9 @@ const NEXT_MS = 240;
  *
  * With `draftKey`, unsent answers stay in this browser for a day (phone and ID
  * numbers never). The caller shows its own SentScreen when `onSend` says ok.
+ *
+ * Our own forms add to a question with `how` (see How): words for answers that
+ * are ids, one more rule, or a part they draw themselves, such as a calendar.
  */
 export function KitForm({
   fields,
@@ -43,6 +50,12 @@ export function KitForm({
   initial,
   draftKey = null,
   sendLabel = "Send",
+  sendingLabel = "Sending…",
+  how = {},
+  startAt = 0,
+  beforeSend,
+  confirm,
+  onClose,
   children,
 }: {
   fields: readonly FormField[];
@@ -50,17 +63,30 @@ export function KitForm({
   initial?: Readonly<Values>;
   draftKey?: string | null;
   sendLabel?: string;
+  /** Shown on the button while it is sent ("Sending 40%"). */
+  sendingLabel?: string;
+  how?: Hows;
+  /** Open on this screen: an earlier answer is already given (a link that says what is needed). */
+  startAt?: number;
+  /** More lines on the check screen. */
+  beforeSend?: (values: Readonly<Values>) => React.ReactNode;
+  /** A promise to tick on the check screen before it can be sent. */
+  confirm?: string;
+  /** Back on the first question. */
+  onClose?: () => void;
   /** Extra inputs inside the form (a bot trap). */
   children?: React.ReactNode;
 }) {
   const uid = React.useId();
   const kept = useFirstDraft<Record<string, unknown>>(draftKey);
   const [cleared, setCleared] = React.useState(false);
-  const old = React.useMemo(() => (cleared ? {} : fromDraft(fields, kept)), [cleared, fields, kept]);
+  const old = React.useMemo(() => (cleared ? {} : fromDraft(fields.filter((f) => how[f.key]?.keep !== false), kept)), [cleared, fields, kept, how]);
   const [typed, setTyped] = React.useState<Values>({});
-  const values: Values = { ...initial, ...old, ...typed };
+  // Opened past the first question by a link: what the link says wins over an older draft.
+  const values: Values = { ...initial, ...old, ...(startAt ? initial : null), ...typed };
 
-  const [at, setAt] = React.useState(0);
+  const [at, setAt] = React.useState(startAt);
+  const [agreed, setAgreed] = React.useState(false);
   const [toCheck, setToCheck] = React.useState(false);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [problem, setProblem] = React.useState<string | null>(null);
@@ -73,28 +99,36 @@ export function KitForm({
   React.useEffect(() => () => clearTimeout(timer.current), []);
 
   const every = React.useMemo(() => formPages(fields), [fields]);
-  const asked = new Set(visibleFields(fields, values).map((f) => f.key));
-  const pages = every.map((p) => ({ ...p, fields: p.fields.filter((f) => asked.has(f.key)) })).filter((p) => p.fields.length);
-  // One short page is sent straight away: a check screen would only add a tap.
-  const steps = pages.length > 1 ? pages.length + 1 : 1;
+  const lay = (vals: Values) => {
+    const asked = new Set(visibleFields(fields, vals).map((f) => f.key));
+    const pages = every.map((p) => ({ ...p, fields: p.fields.filter((f) => asked.has(f.key)) })).filter((p) => p.fields.length);
+    // One short page is sent straight away: a check screen would only add a tap.
+    // Until the first answer says what else is asked, the number of steps is not known.
+    const open = stillOpen(fields, vals);
+    return { pages, open, steps: pages.length > 1 || open ? pages.length + 1 : 1 };
+  };
+  const { pages, open, steps } = lay(values);
   const step = Math.min(at, steps - 1);
   const page = pages.at(step);
   const checking = step >= pages.length;
 
   function check(vals: Values): { answers: Answers | null; bad: Record<string, string> } {
-    const r = validateAnswers(fields as FormField[], vals);
-    return r.ok ? { answers: r.answers, bad: {} } : { answers: null, bad: r.errors };
+    return checkAnswers(fields, vals, how);
   }
 
   function change(key: string, v: AnswerValue) {
     clearTimeout(timer.current);
-    setTyped({ ...typed, [key]: v });
+    const gone = Object.fromEntries((how[key]?.clears ?? []).map((k) => [k, ""]));
+    const now = { ...values, ...gone, [key]: v };
+    setTyped({ ...typed, ...gone, [key]: v });
+    setAgreed(false);
     if (errors[key]) setErrors(Object.fromEntries(Object.entries(errors).filter(([k]) => k !== key)));
     setProblem(null);
-    if (draftKey) writeDraft(draftKey, draftOf(fields, { ...values, [key]: v }), FORM_DRAFT_MS);
+    if (draftKey) writeDraft(draftKey, draftOf(fields.filter((f) => how[f.key]?.keep !== false), now), FORM_DRAFT_MS);
     // Picked with a finger or a mouse, and nothing else to do here: go on. Arrow keys only move the choice.
     const one = page?.fields.length === 1 ? page.fields[0].type : null;
-    if (steps > 1 && (one === "single_choice" || one === "yes_no") && since(tapped.current) < 600) timer.current = setTimeout(() => formRef.current?.requestSubmit(), NEXT_MS);
+    // A tap never sends: when this answer turns out to be the only question, Send waits for its own press.
+    if (lay(now).steps > 1 && (one === "single_choice" || one === "yes_no") && since(tapped.current) < 600) timer.current = setTimeout(() => formRef.current?.requestSubmit(), NEXT_MS);
   }
 
   /** A box just left: say what is wrong with what was written, but never nag about an empty one. */
@@ -147,6 +181,7 @@ export function KitForm({
       }
     }
     if (!answers) return show(bad, "Please check the answers marked below.");
+    if (confirm && !agreed) return setProblem("Tick the box first.");
     busy.current = true;
     setSending(true);
     setProblem(null);
@@ -188,10 +223,10 @@ export function KitForm({
       {steps > 1 ? (
         <div ref={topRef} tabIndex={-1} className="mb-8 scroll-mt-6 outline-hidden">
           <p className="type-small font-semibold text-muted-foreground type-num">
-            Step {step + 1} of {steps}
+            {open ? `Step ${step + 1}` : `Step ${step + 1} of ${steps}`}
           </p>
           <div aria-hidden className="mt-2 h-2 overflow-hidden rounded-full bg-foreground/10">
-            <div className="h-full origin-left rounded-full bg-link transition-transform duration-300 ease-[var(--ds-ease)] motion-reduce:transition-none" style={{ transform: `scaleX(${(step + 1) / steps})` }} />
+            <div className="h-full origin-left rounded-full bg-link transition-transform duration-300 ease-[var(--ds-ease)] motion-reduce:transition-none" style={{ transform: `scaleX(${(step + 1) / (open ? every.length + 1 : steps)})` }} />
           </div>
         </div>
       ) : null}
@@ -209,18 +244,18 @@ export function KitForm({
         {!checking && page ? (
           <>
             {page.title ? <h2 className="mb-3 type-small font-bold text-link [overflow-wrap:anywhere]">{page.title}</h2> : null}
-            <FormFields fields={page.fields} values={values} onChange={change} onBlur={blur} errors={errors} idPrefix={uid} />
+            <FormFields fields={page.fields} values={values} onChange={change} onBlur={blur} errors={errors} idPrefix={uid} how={how} />
           </>
         ) : (
           <>
-            <h2 className="mb-4 text-2xl font-bold tracking-tight">Check your answers</h2>
-            <dl className="border-b border-[var(--ds-hairline)]">
+            {pages.length ? <h2 className="mb-4 text-2xl font-bold tracking-tight">Check your answers</h2> : null}
+            <dl className={cn(pages.length > 0 && "border-b border-[var(--ds-hairline)]")}>
               {pages.flatMap((p, i) =>
                 p.fields.map((f) => (
                   <ReviewRow
                     key={f.key}
                     label={f.label}
-                    answer={sayAnswer(f, values[f.key])}
+                    answer={sayAnswer(f, values[f.key], how[f.key], values)}
                     onChange={() => {
                       setToCheck(true);
                       goTo(i);
@@ -229,6 +264,21 @@ export function KitForm({
                 )),
               )}
             </dl>
+            {beforeSend ? <div className="mt-4">{beforeSend(values)}</div> : null}
+            {confirm ? (
+              <div className="mt-5">
+                <TickField
+                  id={`${uid}-confirm`}
+                  label={confirm}
+                  required
+                  value={agreed}
+                  onChange={(on) => {
+                    setAgreed(on);
+                    setProblem(null);
+                  }}
+                />
+              </div>
+            ) : null}
           </>
         )}
       </div>
@@ -242,11 +292,12 @@ export function KitForm({
       ) : null}
 
       <div className="mt-8 flex gap-3">
-        {step > 0 ? (
+        {step > 0 || onClose ? (
           <button
             type="button"
             disabled={sending}
             onClick={() => {
+              if (step === 0) return onClose?.();
               setToCheck(false);
               goTo(step - 1);
             }}
@@ -256,7 +307,7 @@ export function KitForm({
           </button>
         ) : null}
         <button type="submit" aria-disabled={sending} className={cn(primaryButton, "min-h-14 flex-1 text-lg", sending && "opacity-60")}>
-          {sending ? "Sending…" : word}
+          {sending ? sendingLabel : word}
           {step < steps - 1 ? <ArrowRight aria-hidden /> : null}
         </button>
       </div>

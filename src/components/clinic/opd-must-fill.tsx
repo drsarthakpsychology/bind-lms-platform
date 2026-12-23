@@ -36,7 +36,7 @@ export function missingLine(missing: readonly ClinicOpdPrefField[]): string | nu
   return `Still needed: ${list}.`;
 }
 
-export function OpdMustFill({ a, missing, actions, round, team }: { a: ClinicOpdAvailability; missing: readonly ClinicOpdPrefField[]; actions: OpdFormActions; round?: ClinicMyRound | null; team?: (ClinicMyTeam & { mode?: "rotation" | "round" }) | null }) {
+export function OpdMustFill({ draftKey = null, a, missing, actions, round, team }: { draftKey?: string | null; a: ClinicOpdAvailability; missing: readonly ClinicOpdPrefField[]; actions: OpdFormActions; round?: ClinicMyRound | null; team?: (ClinicMyTeam & { mode?: "rotation" | "round" }) | null }) {
   const [done, setDone] = React.useState(false);
   const box = React.useRef<HTMLDivElement>(null);
   useBodyScrollLock(!done);
@@ -74,7 +74,7 @@ export function OpdMustFill({ a, missing, actions, round, team }: { a: ClinicOpd
             {need ? ` ${need}` : ""}
           </p>
         </header>
-        <OpdForm a={a} round={round} team={team} actions={actions} onSaved={() => setDone(true)} />
+        <OpdForm draftKey={draftKey} a={a} round={round} team={team} actions={actions} onSaved={() => setDone(true)} />
         <form action={logout} className="border-t border-[var(--ds-hairline)] pt-4">
           <button type="submit" className={cn(quietButton, "w-full justify-center")}>
             {MUST_FILL.signOut}

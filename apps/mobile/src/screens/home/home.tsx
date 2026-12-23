@@ -14,7 +14,6 @@ import { haptic } from "@/lib/haptics";
 import { Enter, PixelBurst, Press, ProgressRing, RollingNumber, Stamp } from "@/motion";
 import { openTarget } from "@/nav/targets";
 import { TabTop } from "@/nav/top";
-import { NumberAsk } from "@/screens/me/number-ask";
 import { layout, space, useAccent, useTheme } from "@/theme";
 import { CantCome, CasesTile, CertificatesTile, ClassTile, DoubtsTile, LessonTile, OpdTile, PrefTile, ScanTile, TeamTile, UpdatesSlot } from "./tiles";
 import { AssignmentsBlock } from "./assignments-block";
@@ -375,7 +374,6 @@ function HomeNow() {
       )}
       {empty ? <QuietEmpty testID="home-empty" art={<Jyo pose="resting" size={64} />} title="Nothing here yet" body="Your first lecture appears here as soon as it opens." /> : null}
       <PrefPopup />
-      <NumberAsk />
     </Screen>
   );
 }
