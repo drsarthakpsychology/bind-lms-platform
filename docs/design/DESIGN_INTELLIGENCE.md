@@ -1,5 +1,9 @@
 # VIBHA design intelligence
 
+> **Old look (marked 23 December 2026).** Colours, shapes, shadows, fonts, tabs and
+> navigation here are replaced by the Blocks look: [BLOCKS.md](BLOCKS.md). Where they
+> differ, Blocks wins. The reasoning still applies.
+
 > **What this is:** the permanent, evidence-based reasoning behind VIBHA's
 > interface. It explains *why*. The operational rules stay in
 > [UI_RULES.md](../UI_RULES.md), the visual world stays in the `vibha-design`
