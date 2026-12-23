@@ -4,7 +4,6 @@ import { Pressable, View } from "react-native";
 
 import type { BuildData, CompareData, DecideData, ExperimentData, GuessData, MoodlineData, RevealData, SortData, ThoughtRecordData, TimelineData, WorkedData } from "@/api/contract";
 import { Button } from "@/ds/button";
-import { TabRow } from "@/ds/parts";
 import { OptionRow, VerdictBand } from "@/ds/quiz";
 import { Slider } from "@/ds/slider";
 import { T } from "@/ds/text";
@@ -270,30 +269,25 @@ export function TimelineWidget({ d }: { d: TimelineData }) {
 
 /* ---------------------------------------------------------------- compare */
 
+/** Two things side by side, point against point, so the eye compares like with like. */
 export function CompareWidget({ d }: { d: CompareData }) {
-  const [side, setSide] = React.useState<"a" | "b">("a");
-  const s = d[side];
+  const c = useTheme();
+  const rows = Math.max(d.a.points.length, d.b.points.length);
+  const cell = { flex: 1, paddingHorizontal: space[3], paddingVertical: space[2] } as const;
+  const pair = (key: string, l: React.ReactNode, r: React.ReactNode, first = false, wash = false) => (
+    <View key={key} style={{ flexDirection: "row", borderTopWidth: first ? 0 : 1, borderColor: c.hairline, backgroundColor: wash ? c.sk.wash : undefined }}>
+      <View style={cell}>{l}</View>
+      <View style={{ width: 1.5, backgroundColor: c.cardLine }} />
+      <View style={cell}>{r}</View>
+    </View>
+  );
   return (
     <WidgetFrame label="Compare" title={d.title} caption={d.caption} testID="w-compare">
-      <TabRow
-        tabs={[
-          { id: "a" as const, name: d.a.label.replace(/[*`]/g, "") },
-          { id: "b" as const, name: d.b.label.replace(/[*`]/g, "") },
-        ]}
-        value={side}
-        onChange={setSide}
-      />
-      <View style={{ gap: space[2] }}>
-        {s.points.map((p, i) => (
-          <View key={`${side}${i}`} style={{ flexDirection: "row", gap: space[3] }}>
-            <T v="reading" tone="muted">
-              •
-            </T>
-            <Rich text={p} v="reading" style={{ flex: 1 }} />
-          </View>
-        ))}
+      <View style={{ borderWidth: 1.5, borderColor: c.cardLine, borderRadius: 10, overflow: "hidden" }}>
+        {pair("head", <Rich text={d.a.label} v="bodyStrong" />, <Rich text={d.b.label} v="bodyStrong" />, true)}
+        {Array.from({ length: rows }, (_, i) => pair(String(i), d.a.points[i] ? <Rich text={d.a.points[i]} v="small" /> : null, d.b.points[i] ? <Rich text={d.b.points[i]} v="small" /> : null))}
+        {d.a.summary || d.b.summary ? pair("sum", <Rich text={d.a.summary} v="bodyStrong" />, <Rich text={d.b.summary} v="bodyStrong" />, false, true) : null}
       </View>
-      <Rich text={s.summary} v="bodyStrong" />
     </WidgetFrame>
   );
 }

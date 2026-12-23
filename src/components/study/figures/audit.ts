@@ -104,3 +104,35 @@ export function outside(f: FigureDef, boxes: TextBox[]): string[] {
   const [x, , w] = parseViewBox(f.viewBox);
   return boxes.filter((b) => !b.rotated).filter((b) => b.x0 < x - 2 || b.x1 > x + w + 2).map((b) => `"${b.s}" runs outside the drawing`);
 }
+
+/**
+ * Words crossed out by a label's leader line or covered by its dot, for a
+ * drawing `px` pixels wide. The line runs from the number circle in the
+ * margin to the point on the part.
+ */
+export function crossedText(f: FigureDef, boxes: TextBox[], px: number): string[] {
+  const L = layoutLabels(f.viewBox, f.labels, px);
+  const bad: string[] = [];
+  for (const p of L.placed) {
+    const x1 = p.side === "left" ? L.leftEdge : L.rightEdge;
+    for (const b of boxes) {
+      if (b.rotated) continue;
+      // The letters themselves: a line just above or below them is fine.
+      const h = b.y1 - b.y0;
+      const [x0, xe, y0, y1] = [b.x0 + 1, b.x1 - 1, b.y0 + h * 0.18, b.y1 - h * 0.18];
+      // Clip the leader to the box (Liang and Barsky).
+      let a = 0;
+      let z = 1;
+      const dx = p.tx - x1;
+      const dy = p.ty - p.y;
+      for (const [q, r] of [[-dx, x1 - x0], [dx, xe - x1], [-dy, p.y - y0], [dy, y1 - p.y]]) {
+        if (q === 0) {
+          if (r < 0) z = -1;
+        } else if (q < 0) a = Math.max(a, r / q);
+        else z = Math.min(z, r / q);
+      }
+      if (a < z) bad.push(`${p.id} crosses "${b.s}"`);
+    }
+  }
+  return bad;
+}

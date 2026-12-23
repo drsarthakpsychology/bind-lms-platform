@@ -79,11 +79,11 @@ describe("study figures in the app", () => {
       </SafeAreaProvider>
     );
     const a = await rtlRender(wrap(<FigureWidget d={{ id: "two" }} />));
-    expect(screen.getByText("1. Alpha part")).toBeTruthy();
-    expect(screen.getByText("2. Bravo part")).toBeTruthy();
+    expect(screen.getByLabelText("1. Alpha part")).toBeTruthy();
+    expect(screen.getByLabelText("2. Bravo part")).toBeTruthy();
     a.unmount();
     await rtlRender(wrap(<FigureWidget d={{ id: "old" }} />));
-    expect(screen.getByText("1. Bravo part")).toBeTruthy();
-    expect(screen.getByText("2. Alpha part")).toBeTruthy();
+    expect(screen.getByLabelText("1. Bravo part")).toBeTruthy();
+    expect(screen.getByLabelText("2. Alpha part")).toBeTruthy();
   });
 });

@@ -1,15 +1,20 @@
-import { ExternalLink } from "lucide-react-native";
+import { ChevronDown, ExternalLink, Image as ImageIcon } from "lucide-react-native";
 import * as React from "react";
+import { View } from "react-native";
 import { openLink } from "@/lib/open";
 
-import type { WidgetBlock, WidgetDataByKind, WidgetKind } from "@/api/contract";
+import type { LinkData, WidgetBlock, WidgetDataByKind, WidgetKind } from "@/api/contract";
 import { Row, RowList } from "@/ds/parts";
 import { config } from "@/lib/config";
-import { useTheme } from "@/theme";
+import { plain } from "@/sketch/ink";
+import { space, useTheme } from "@/theme";
+import { Rich } from "../rich";
 import { BrainExplorerWidget } from "./brain-explorer";
 import { BrainMapWidget } from "./brainmap";
-import { CurveWidget, FigureWidget, FlowWidget, LayersWidget, SynapseWidget } from "./diagrams";
-import { ActionPotentialWidget, AmesRoomWidget, AttentionWidget, BrainSlicerWidget, ConditioningWidget, ConservationWidget, DissonanceWidget, GenogramWidget, HpaLoopWidget, HypnogramWidget, IllusionWidget, JourneyWidget, MemoryFlowWidget, NervousSystemWidget, NeuronWidget, PathwaysWidget, ReceptorWidget, ReleaseWidget, StrangeWidget, StressWidget, Synapse3dWidget } from "./scenes";
+import { CurveWidget } from "./curves";
+import { FigureWidget, FlowWidget, LayersWidget, SynapseWidget } from "./diagrams";
+import { ActionPotentialWidget, AmesRoomWidget, AttentionWidget, BrainSlicerWidget, ConservationWidget, DissonanceWidget, GenogramWidget, HpaLoopWidget, HypnogramWidget, IllusionWidget, JourneyWidget, NervousSystemWidget, NeuronWidget, PathwaysWidget, ReceptorWidget, ReleaseWidget, StrangeWidget, Synapse3dWidget } from "./scenes";
+import { ConditioningWidget, MemoryFlowWidget, StressWidget } from "./learning";
 import { BuildWidget, CompareWidget, DecideWidget, ExperimentWidget, GuessWidget, MoodlineWidget, RevealWidget, SortWidget, ThoughtRecordWidget, TimelineWidget, WorkedWidget } from "./interactive";
 
 /**
@@ -19,6 +24,24 @@ import { BuildWidget, CompareWidget, DecideWidget, ExperimentWidget, GuessWidget
  * than the app knows, becomes a plain "Open on the website" row and never a
  * crash (docs/app/API_CONTRACT.md, section 3.3).
  */
+
+/** A picture that lives somewhere else in the course: one closed line that opens the same picture here. */
+function SamePictureWidget({ d }: { d: LinkData }) {
+  const c = useTheme();
+  const [open, setOpen] = React.useState(false);
+  if (!d.pic) return null;
+  const own = (d.pic.data as { title?: unknown } | null)?.title;
+  const name = d.title ?? (typeof own === "string" ? own : undefined);
+  return (
+    <View style={{ gap: space[3] }}>
+      {d.note ? <Rich text={d.note} v="reading" /> : null}
+      <RowList>
+        <Row testID="same-picture" title={name ? `Same picture: ${plain(name)}` : "Same picture"} chevron={false} icon={open ? <ChevronDown size={20} color={c.muted} /> : <ImageIcon size={20} color={c.muted} />} onPress={() => setOpen((o) => !o)} />
+      </RowList>
+      {open ? <WidgetView block={{ t: "widget", kind: d.pic.kind, v: 1, data: d.pic.data } as WidgetBlock} ctx={{ moduleId: "", sectionId: "" }} /> : null}
+    </View>
+  );
+}
 
 export type WidgetContext = { moduleId: string; sectionId: string };
 
@@ -66,6 +89,7 @@ export const REGISTRY: Registry = {
   hpaloop: { v: 1, C: HpaLoopWidget },
   brainslicer: { v: 1, C: BrainSlicerWidget },
   amesroom: { v: 1, C: AmesRoomWidget },
+  link: { v: 1, C: SamePictureWidget },
 };
 
 /** Kinds the app draws today (the rest fall back to the website row). */

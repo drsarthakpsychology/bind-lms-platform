@@ -8,7 +8,7 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MEDS } from "@/lib/meds";
-import { medicinePicture } from "@/lib/meds/diagrams";
+import { medicineDiagrams, medicinePicture } from "@/lib/meds/diagrams";
 import { mechanismOf } from "@/lib/meds/mechanisms";
 import { medVisuals } from "@/lib/meds/visuals";
 import { MedicineDiagram } from "./medicine-visuals";
@@ -29,6 +29,17 @@ describe("medicine pictures", () => {
       expect(container.querySelector(d.kind === "figure" ? "svg[data-fig]" : "svg[data-sketch]"), `${id} ${d.kind}`).toBeTruthy();
       unmount();
     }
+  });
+
+  it("opens the ordinary journey on demand", () => {
+    const med = MEDS.find((m) => m.id === "sertraline")!;
+    const d = medicineDiagrams(med, mechanismOf(med.id), medVisuals(med.id)).find((x) => x.kind === "journey")!;
+    const { container } = render(<MedicineDiagram d={d} />);
+    expect(container.querySelector("svg[data-sketch=journey]")).toBeNull();
+    const box = container.querySelector("details")!;
+    box.open = true;
+    fireEvent(box, new Event("toggle"));
+    expect(container.querySelector("svg[data-sketch=journey]")).not.toBeNull();
   });
 
   it("no label overlaps another or runs off the drawing, in any state", () => {

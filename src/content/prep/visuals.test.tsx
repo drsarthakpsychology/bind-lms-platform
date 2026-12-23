@@ -18,8 +18,9 @@ import { ASSIGNED } from "./visuals/assigned";
 import { CONCEPTS } from "./visuals";
 
 const KINDS = ["guess", "decide", "sort", "build", "moodline", "worked", "synapse", "reveal", "flow", "curve", "layers", "brainmap", "journey", "neuron", "pathways", "receptor", "conditioning", "memoryflow", "stress", "timeline", "compare", "attention", "dissonance", "conservation", "experiment", "release", "thoughtrecord", "hypnogram", "strange", "illusion", "nervoussystem", "brainexplorer", "actionpotential", "synapse3d", "genogram", "hpaloop", "brainslicer", "amesroom", "figure"] as const satisfies readonly WidgetKind[];
-// Fails to compile if a WidgetKind is missing from the list above.
-const allKinds: Exclude<WidgetKind, (typeof KINDS)[number]> extends never ? true : false = true;
+// Fails to compile if a WidgetKind is missing from the list above. "link" is left out on purpose:
+// it points to a page of the course, and Exam Prep closes its own repeated pictures.
+const allKinds: Exclude<WidgetKind, (typeof KINDS)[number] | "link"> extends never ? true : false = true;
 
 const REGIONS = new Set(["frontal", "prefrontal", "motor", "sensory", "parietal", "occipital", "temporal", "broca", "wernicke", "cerebellum", "brainstem", "corpus-callosum", "thalamus", "hypothalamus", "basal-ganglia", "amygdala", "hippocampus"]);
 const BANNED = [/\bet al\.?/, /https?:\/\//, /\bdoi\b/i, /\bpp?\.\s?\d+/, /\b(Kaplan|Sadock|Stahl'?s|Maudsley|Ahuja|Hilgard|Lancet|JAMA|NEJM|Cochrane|Prescriber'?s Guide)\b/, /\b\d+(st|nd|rd|th) (ed\.|edition)\b/i];
@@ -44,7 +45,7 @@ describe("exam prep diagrams", () => {
   it("show a real labelled figure under at least 800 explanations, and every figure has a concept", () => {
     expect(attached.filter((q) => q.visual!.kind === "figure").length).toBeGreaterThanOrEqual(800);
     const named = new Set(CONCEPTS.filter((c) => c.v.kind === "figure").map((c) => (c.v.data as FigureData).id));
-    expect(Object.keys(FIGURES).filter((id) => !named.has(id))).toEqual([]);
+    expect(Object.keys(FIGURES).filter((id) => FIGURES[id].id === id && !named.has(id))).toEqual([]);
   });
 
   it("point at real questions and real concepts", () => {

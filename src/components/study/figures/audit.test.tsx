@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { writeFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { FIGURES } from "./registry";
-import { calloutsOutside, outside, overlaps, smallestTextPx, textBoxes } from "./audit";
+import { calloutsOutside, crossedText, outside, overlaps, smallestTextPx, textBoxes } from "./audit";
 
 /**
  * Drawing checks for every figure: text inside the drawing, no two pieces of
@@ -36,6 +36,13 @@ describe("figure audit", () => {
 
   it("no figure's text runs outside its drawing", () => {
     expect(rows.filter((r) => r.outside.length).map((r) => `${r.id}: ${r.outside.join(", ")}`)).toEqual([]);
+  });
+  it("no label line crosses out a word, on a phone or a laptop", () => {
+    const bad = Object.values(FIGURES).flatMap((f) => {
+      const b = textBoxes(markup(f.id), f.textScale ?? 1);
+      return [...new Set([330, 900].flatMap((px) => crossedText(f, b, px)))].map((c) => `${f.id}: ${c}`);
+    });
+    expect(bad).toEqual([]);
   });
   it("no figure has overlapping text", () => {
     expect(rows.filter((r) => r.overlaps.length && !KNOWN_OVERLAP.has(r.id)).map((r) => `${r.id}: ${r.overlaps.join(", ")}`)).toEqual([]);

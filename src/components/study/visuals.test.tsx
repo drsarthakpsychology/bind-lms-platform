@@ -46,7 +46,54 @@ describe("visual widgets", () => {
 });
 
 import { Journey, Neuron, Pathways, Receptor } from "./animations";
+describe("curves", () => {
+  const said = () => screen.getAllByRole("status").at(-1)!;
+  it("forgetting flattens at about a fifth, as measured, and reviews lift it", () => {
+    render(<Curve d={{ kind: "forgetting" }} />);
+    expect(said()).toHaveTextContent("21%");
+    fireEvent.click(screen.getByRole("button", { name: "Review on day 1" }));
+    expect(said()).toHaveTextContent(/With 1 spaced review/);
+  });
+  it("half-life: medicines, real time, missed and stopped doses", () => {
+    render(<Curve d={{ kind: "half-life" }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Fluoxetine" }));
+    fireEvent.click(screen.getByRole("button", { name: "Miss one dose" }));
+    expect(said()).toHaveTextContent(/forgives a missed dose/);
+    fireEvent.click(screen.getByRole("button", { name: "Monthly injection" }));
+    fireEvent.click(screen.getByRole("button", { name: "Stop the doses" }));
+    expect(said()).toHaveTextContent("25 weeks");
+  });
+  it("a rare condition makes most alarms false, and a low score can be the positive one", () => {
+    const { container, unmount } = render(<Curve d={{ kind: "sdt", common: 2, groups: ["no attempt", "attempt"] }} />);
+    expect(said()).toHaveTextContent(/only 6% have it/);
+    unmount();
+    void container;
+    const low = render(<Curve d={{ kind: "sdt", low: true }} />);
+    expect(low.container.textContent).toContain("\u2190 say");
+  });
+  it("two groups, sample means and the harm curve open when the page asks for them", () => {
+    const a = render(<Curve d={{ kind: "normal", second: 0.3 }} />);
+    expect(said()).toHaveTextContent("62%");
+    a.unmount();
+    const b = render(<Curve d={{ kind: "normal", sample: true }} />);
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "4" } });
+    expect(said()).toHaveTextContent("= 3.8");
+    b.unmount();
+    render(<Curve d={{ kind: "dose-response", show: "harm" }} />);
+    expect(said()).toHaveTextContent(/Benefit/);
+  });
+});
+
 describe("animated explainers", () => {
+  it("journey opens on a route that is offered, asks how much arrives, and skips the gut under the tongue", () => {
+    const a = render(<Journey d={{ drug: "esketamine", target: "NMDA", routes: ["nasal", "iv"] }} />);
+    expect(screen.queryByText(/The tablet is swallowed/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Check" }));
+    expect(screen.getByText(/About 50 mg of every 100 mg/)).toBeInTheDocument();
+    a.unmount();
+    render(<Journey d={{ drug: "buprenorphine", target: "mu", routes: ["sublingual"] }} />);
+    expect(screen.queryByRole("button", { name: /Gut|Liver/ })).toBeNull();
+  });
   it("journey lists every stage with its words, tapping one moves the picture, and it switches route", () => {
     render(<Journey d={{ drug: "sertraline", target: "serotonin transporters", routes: ["oral", "iv"] }} />);
     expect(screen.getAllByText(/first-pass/).length).toBeGreaterThan(0);
@@ -77,24 +124,53 @@ describe("animated explainers", () => {
 });
 
 describe("process animations", () => {
-  it("classical conditioning shows every step at once; tapping one moves the picture", () => {
-    render(<Conditioning d={{ kind: "classical" }} />);
-    expect(screen.getByText(/spontaneous recovery/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /^(Back|Next|Play)/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /^Extinction/ }));
-    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent("Showing 5: Extinction");
+  it("pairing: guess first, then the cue alone brings the response, and it fades without the event", () => {
+    render(<Conditioning d={{ kind: "classical", cue: "smell of diesel", event: "the crash", response: "terror" }} />);
+    const said = () => screen.getAllByRole("status").at(-1)!;
+    fireEvent.click(screen.getByRole("button", { name: "The crash" }));
+    expect(said()).toHaveTextContent(/by itself/);
+    const pair = screen.getByRole("button", { name: "Smell of diesel, then the crash" });
+    for (let i = 0; i < 5; i++) fireEvent.click(pair);
+    const alone = screen.getByRole("button", { name: "Smell of diesel alone" });
+    fireEvent.click(alone);
+    expect(said()).toHaveTextContent(/conditioned stimulus/);
+    for (let i = 0; i < 4; i++) fireEvent.click(alone);
+    expect(said()).toHaveTextContent(/Extinction/);
+    fireEvent.click(screen.getByRole("button", { name: "Wait a day" }));
+    expect(said()).toHaveTextContent(/Spontaneous recovery/);
   });
-  it("operant conditioning explains variable ratio", () => {
+  it("reward: sometimes beats always, and stopping brings a burst before it fades", () => {
     render(<Conditioning d={{ kind: "operant" }} />);
-    expect(screen.getByText(/variable ratio/)).toBeInTheDocument();
+    const said = () => screen.getAllByRole("status").at(-1)!;
+    fireEvent.click(screen.getByRole("button", { name: "Only sometimes" }));
+    expect(said()).toHaveTextContent(/variable ratio/);
+    fireEvent.click(screen.getByRole("button", { name: "Nothing" }));
+    expect(said()).toHaveTextContent(/Extinction burst/);
+    fireEvent.click(screen.getByRole("button", { name: "Nothing" }));
+    expect(said()).toHaveTextContent(/slowly/);
   });
-  it("memory flow and stress response show every step", () => {
+  it("relief: giving in is negative reinforcement; staying weakens the urge", () => {
+    render(<Conditioning d={{ kind: "relief", cue: "a door handle", event: "fear of germs", response: "washing hands" }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Gives in: washing hands" }));
+    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent(/Negative reinforcement/);
+    fireEvent.click(screen.getByRole("button", { name: "Stays, and waits" }));
+    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent(/exposure/);
+  });
+  it("memory flow: the student's choice decides where the number is lost", () => {
     render(<MemoryFlow d={{}} />);
-    expect(screen.getByText(/encodes it into long-term memory/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Making it stick/ }));
-    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent(/Making it stick/);
-    render(<StressResponse d={{}} />);
-    expect(screen.getByText(/Cortisol feeds back/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Pay attention" }));
+    fireEvent.click(screen.getByRole("button", { name: "Answer a question" }));
+    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent(/Pushed out/);
+    fireEvent.click(screen.getByRole("button", { name: "Start again" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pay attention" }));
+    fireEvent.click(screen.getByRole("button", { name: "Link it to a known date" }));
+    expect(screen.getAllByRole("status").at(-1)).toHaveTextContent(/long-term memory/);
+  });
+  it("stress shows every step, names both parts of the adrenal gland, and keeps the picture in view", () => {
+    const { container } = render(<StressResponse d={{}} />);
+    expect(screen.getAllByText(/medulla/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/Cortisol travels back/)).toBeInTheDocument();
+    expect(container.querySelector("[data-sticky-picture] svg")).not.toBeNull();
   });
   it("timeline scores the order", () => {
     render(<Timeline d={{ prompt: "Order Piaget's stages", events: [{ label: "Sensorimotor" }, { label: "Preoperational" }, { label: "Concrete operational" }] }} />);
@@ -105,9 +181,15 @@ describe("process animations", () => {
     fireEvent.click(screen.getByRole("button", { name: "Check the order" }));
     expect(screen.getByRole("status")).toHaveTextContent("3 of 3 in the right place");
   });
+  it("compare puts the points in pairs, row by row", () => {
+    render(<Compare d={{ a: { label: "Novice", points: ["Slow", "Careful"], summary: "" }, b: { label: "Expert", points: ["Fast"], summary: "" } }} />);
+    const rows = screen.getAllByRole("listitem");
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent(/Slow.*Fast/);
+  });
   it("compare shows both sides and both summaries at once, with no slider", () => {
     render(<Compare d={{ a: { label: "Novice", points: ["Slow"], summary: "Effortful" }, b: { label: "Expert", points: ["Fast"], summary: "Automatic" } }} />);
-    for (const t of ["Novice", "Slow", "Effortful", "Expert", "Fast", "Automatic"]) expect(screen.getByText(t)).toBeInTheDocument();
+    for (const t of ["Novice", "Slow", "Effortful", "Expert", "Fast", "Automatic"]) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
     expect(screen.queryByRole("slider")).toBeNull();
   });
 });

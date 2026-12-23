@@ -483,7 +483,7 @@ const ILLUSIONS: Record<IllusionKind, { title: string; ask: string; options: str
   },
   ebbinghaus: {
     title: "The Ebbinghaus circles",
-    ask: "Which orange centre circle is bigger?",
+    ask: "Which centre circle is bigger?",
     options: ["The left one", "The right one", "They are the same"],
     seen: 1,
     result: "Measured: both centre circles are exactly the same size (28 units across).",

@@ -15,11 +15,14 @@ import type { Block, BoxKind, Card, Level, ListItem, Mcq, Section, WidgetData, W
  *                                       sounds, analogy, note, safety)
  *   :::recall   1. Question || optional answer   :::
  *   :::viva     Question :: Answer               :::
+ *   :::widget link {"figure":"id"} or {"home":"module/section","kind":"curve"}
+ *                                  the same picture again, as one closed line
+ *                                  (docs/STUDY_PICTURES.md)
  *   :::mcq      Q: …  - option  - *correct  > why   (blank line between) :::
  */
 
 const BOXES = new Set<BoxKind>(["define", "word", "trap", "mnemonic", "example", "sounds", "analogy", "note", "safety"]);
-export const WIDGETS: ReadonlySet<WidgetKind> = new Set<WidgetKind>(["guess", "decide", "sort", "build", "moodline", "worked", "synapse", "reveal", "flow", "curve", "layers", "brainmap", "journey", "neuron", "pathways", "receptor", "conditioning", "memoryflow", "stress", "timeline", "compare", "attention", "dissonance", "conservation", "experiment", "release", "thoughtrecord", "hypnogram", "strange", "illusion", "nervoussystem", "brainexplorer", "actionpotential", "synapse3d", "genogram", "hpaloop", "brainslicer", "amesroom", "figure"]);
+export const WIDGETS: ReadonlySet<WidgetKind> = new Set<WidgetKind>(["guess", "decide", "sort", "build", "moodline", "worked", "synapse", "reveal", "flow", "curve", "layers", "brainmap", "journey", "neuron", "pathways", "receptor", "conditioning", "memoryflow", "stress", "timeline", "compare", "attention", "dissonance", "conservation", "experiment", "release", "thoughtrecord", "hypnogram", "strange", "illusion", "nervoussystem", "brainexplorer", "actionpotential", "synapse3d", "genogram", "hpaloop", "brainslicer", "amesroom", "figure", "link"]);
 
 export function slugNum(num: string): string {
   return num.replace(/\./g, "-").toLowerCase();
@@ -38,7 +41,7 @@ export function countWords(blocks: Block[]): number {
     else if (b.t === "mcq") b.items.forEach((m) => (w(m.q), m.options.forEach(w), m.why && w(m.why)));
     else if (b.t === "view") n += countWords(b.blocks);
     else if (b.t === "qa") n += countWords(b.blocks) + b.q.split(/\s+/).length;
-    else if (b.t === "widget") n += JSON.stringify(b.data).split(/\s+/).length * 0.6;
+    else if (b.t === "widget" && b.kind !== "link") n += JSON.stringify(b.data).split(/\s+/).length * 0.6;
   }
   return n;
 }
@@ -272,7 +275,7 @@ function levelCheckOf(title: string, blocks: Block[]): Level | undefined {
 /** Study minutes for a section: careful reading (about 110 words a minute) plus recall time. */
 export function sectionMinutes(s: Section): number {
   const widgetMin = (b: Block): number =>
-    b.t === "widget" ? (b.kind === "decide" ? 3 : b.kind === "worked" ? 4 : b.kind === "build" || b.kind === "sort" || b.kind === "curve" || b.kind === "journey" || b.kind === "pathways" || b.kind === "timeline" || b.kind === "conditioning" || b.kind === "attention" || b.kind === "dissonance" || b.kind === "experiment" || b.kind === "release" || b.kind === "thoughtrecord" || b.kind === "hypnogram" || b.kind === "strange" || b.kind === "nervoussystem" || b.kind === "brainexplorer" || b.kind === "actionpotential" || b.kind === "synapse3d" || b.kind === "genogram" || b.kind === "hpaloop" || b.kind === "brainslicer" || b.kind === "amesroom" ? 3 : 2) : b.t === "qa" ? 3 : b.t === "view" || b.t === "box" ? b.blocks.reduce((a, x) => a + widgetMin(x), 0) : 0;
+    b.t === "widget" ? (b.kind === "link" ? 0.3 : b.kind === "decide" ? 3 : b.kind === "worked" ? 4 : b.kind === "build" || b.kind === "sort" || b.kind === "curve" || b.kind === "journey" || b.kind === "pathways" || b.kind === "timeline" || b.kind === "conditioning" || b.kind === "attention" || b.kind === "dissonance" || b.kind === "experiment" || b.kind === "release" || b.kind === "thoughtrecord" || b.kind === "hypnogram" || b.kind === "strange" || b.kind === "nervoussystem" || b.kind === "brainexplorer" || b.kind === "actionpotential" || b.kind === "synapse3d" || b.kind === "genogram" || b.kind === "hpaloop" || b.kind === "brainslicer" || b.kind === "amesroom" ? 3 : 2) : b.t === "qa" ? 3 : b.t === "view" || b.t === "box" ? b.blocks.reduce((a, x) => a + widgetMin(x), 0) : 0;
   const recall = s.blocks.reduce((a, b) => a + (b.t === "recall" ? b.items.length * 1.5 : b.t === "mcq" ? b.items.length * 1 : b.t === "viva" ? b.items.length * 0.5 : 0) + widgetMin(b), 0);
   return Math.max(3, Math.round(s.words / 110 + recall));
 }

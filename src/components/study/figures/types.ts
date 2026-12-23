@@ -8,7 +8,15 @@ import type { ReactNode } from "react";
  * `data-line="<label id>"` (lines and tracts) and it lights up when the label
  * is tapped, and tapping it selects the label.
  */
-export type FigureLabel = { id: string; name: string; x: number; y: number; about: string };
+export type FigureLabel = {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  about: string;
+  /** The margin the number sits in. Left out, it is the half of the drawing the part is in. */
+  side?: "left" | "right";
+};
 
 /** Makes an id unique to one rendered copy of a figure (for gradients and clip paths). */
 export type FigureUid = (name: string) => string;

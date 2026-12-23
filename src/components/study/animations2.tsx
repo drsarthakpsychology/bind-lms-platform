@@ -6,15 +6,16 @@ import type { CompareData, ConditioningData, MemoryFlowData, StressData, Timelin
 import { cn } from "@/lib/utils";
 import { Rich } from "./rich";
 import { trackLearn } from "@/lib/learn/track";
-import { StepPicker } from "./pacing";
-import { Arrow, C, E, HAND, Head, L, Label, P, R, Sheet, wrap } from "@/components/sketch/ink";
+import { StepPicker, StickyPicture } from "./pacing";
+import { DEFAULT_CASE, STRESS_EXAMPLE, STRESS_STOPS, memState, pairing, pairingWords, reliefRun, reliefWords, rewardRun, rewardWords, type LearnCase, type PairTrial, type ReliefChoice, type RewardRule } from "@/lib/study/visual-data";
+import { Arrow, C, HAND, Head, L, Label, P, R, Sheet, fit, plain, wrap } from "@/components/sketch/ink";
 import { BOX, SketchFrame } from "@/components/sketch/frame";
 
 /**
- * Animated explainers for core psychology processes: classical and operant
- * conditioning, the memory stores and the stress response (every step is
- * listed with its words; tapping one moves the picture), an order-the-events
- * task, and a side-by-side compare. Transform and opacity only, stops under
+ * Core psychology processes the student works, not watches: learning by
+ * pairing, by reward and by relief, the memory stores, the stress response
+ * (every step listed with its words, the picture staying in view), an
+ * order-the-events task, and a point-by-point compare. Transform and opacity only, stops under
  * reduce-motion, and every state is written in words.
  */
 
@@ -23,201 +24,330 @@ const label = "text-xs font-semibold tracking-wide uppercase text-link";
 const btn = "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border-2 border-foreground px-4 font-semibold";
 
 /* --------------------------------------------------------- conditioning */
-const CLASSICAL = [
-  { id: "before", name: "Before learning", text: "Food (an unconditioned stimulus) makes the dog salivate on its own. The bell means nothing yet: the dog just looks at it." },
-  { id: "pair1", name: "Pairing", text: "The bell rings, and right after it the food arrives. Bell, then food. Bell, then food. The brain starts to link them." },
-  { id: "pair2", name: "More pairings", text: "After several pairings, salivation begins a little earlier each time, starting when the bell rings rather than when the food arrives." },
-  { id: "after", name: "After learning", text: "Now the bell alone brings salivation. The bell has become a conditioned stimulus, and the salivation to it is a conditioned response." },
-  { id: "extinction", name: "Extinction", text: "Ring the bell many times with no food, and the response fades. It is not erased: it is held back by new learning, which is why it can return later (spontaneous recovery)." },
-];
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const pill = (on = false) => cn("min-h-11 rounded-md border-2 px-3 py-1.5 text-left text-sm font-semibold", on ? "border-foreground bg-primary text-primary-foreground" : "border-foreground bg-card active:translate-y-px");
 
-const OPERANT = [
-  { id: "explore", name: "Trying things", text: "The rat moves around the box, sniffing and pressing things by accident. Nothing happens yet." },
-  { id: "press", name: "A lucky press", text: "It presses the lever and a food pellet drops. Something good followed the action." },
-  { id: "repeat", name: "Pressing more", text: "Presses that are followed by food become more frequent. This is positive reinforcement: adding something pleasant strengthens the behaviour." },
-  { id: "schedule", name: "Not every time", text: "Food now arrives only after some presses, at unpredictable moments (a variable ratio). The rat presses faster and harder than before. This is the slot-machine pattern." },
-  { id: "extinct", name: "Food stops", text: "No more food. Pressing bursts briefly (an extinction burst), then slowly fades. Behaviour learned on an unpredictable schedule fades the slowest." },
-];
+/** A drawn box with its words, as big as they fit. */
+function WordBox({ k, x, y, w, h, text, on = false, sub }: { k: string; x: number; y: number; w: number; h: number; text: string; on?: boolean; sub?: string }) {
+  const f = fit(text, w - 12, sub ? 2 : 3, [15, 13, 11.5]) ?? { lines: wrap(text, w - 12, 11.5).slice(0, 3), size: 11.5 };
+  const lh = Math.round(f.size * 1.15);
+  const total = f.lines.length * lh + (sub ? 13 : 0);
+  const y0 = y + h / 2 - total / 2 + f.size * 0.85;
+  const color = on ? "var(--sk-on-lime)" : C.ink;
+  return (
+    <g>
+      <R k={`${k}-${on}`} x={x} y={y} w={w} h={h} sw={2} fill={on ? C.lime : C.paper} fillStyle="solid" />
+      <Label x={x + w / 2} y={y0} size={f.size} lines={f.lines} anchor="middle" color={color} />
+      {sub ? <Label x={x + w / 2} y={y0 + f.lines.length * lh + 1} size={11.5} anchor="middle" bold={false} color={color}>{sub}</Label> : null}
+    </g>
+  );
+}
+
+function Told({ name, text }: { name: string; text: string }) {
+  return (
+    <p className="vibha-pop mt-3 rounded-xl bg-muted p-3 text-[0.95rem] leading-relaxed" key={name + text} role="status" aria-live="polite">
+      <span className="font-semibold">{name}: </span>{text}
+    </p>
+  );
+}
+
+function Again({ onClick }: { onClick: () => void }) {
+  return <button type="button" className={cn(btn, "bg-card px-3 text-sm")} onClick={onClick}><RotateCcw className="size-4" aria-hidden /> Start again</button>;
+}
+
+const PX = (n: number) => 52 + n * 26;
+const PY = (v: number) => 222 - v * 76;
+const MAX_TRIALS = 12;
+
+/** Classical: the student pairs a cue with an event, then gives the cue alone, and sees the link grow and fade. */
+function Pairing({ c }: { c: LearnCase }) {
+  const [guess, setGuess] = React.useState<"cue" | "event" | null>(null);
+  const [trials, setTrials] = React.useState<PairTrial[]>([]);
+  const v = pairing(trials);
+  const now = v[v.length - 1] ?? 0;
+  const last = trials[trials.length - 1];
+  const add = (t: PairTrial) => {
+    if (!trials.length) trackLearn({ type: "widget", kind: "conditioning", item: "classical" });
+    setTrials((x) => [...x, t]);
+  };
+  const full = trials.length >= MAX_TRIALS;
+  const told = pairingWords(trials, c);
+  return (
+    <>
+      <Sheet name="conditioning-classical" w={380} h={262} label={`${c.cue}, ${c.event} and ${c.response}. The ${c.cue} alone brings ${Math.round(now * 100)}% of the full response.`} className="mx-auto mt-3 max-w-[32rem]">
+        <WordBox k="cl-cue" x={8} y={8} w={126} h={48} text={cap(c.cue)} sub="cue" on={last === "pair" || last === "cue"} />
+        <WordBox k="cl-event" x={8} y={72} w={126} h={48} text={cap(c.event)} sub="event" on={last === "pair"} />
+        <WordBox k="cl-resp" x={256} y={38} w={116} h={52} text={cap(c.response)} sub="response" on={last === "pair" || (last === "cue" && now > 0.25)} />
+        {guess ? <Arrow k="cl-e-r" from={[137, 94]} to={[252, 74]} sw={2} /> : null}
+        {guess ? <Label x={194} y={106} size={12} anchor="middle" bold={false}>by itself</Label> : null}
+        {v.length ? <Arrow k={`cl-c-r-${Math.round(now * 10)}`} from={[137, 32]} to={[252, 54]} stroke={C.blue} sw={1 + now * 5} dash={now < 0.1 ? "4 5" : undefined} /> : null}
+        {v.length ? <Label x={196} y={26} size={12} anchor="middle" bold={false} color={C.blue}>learned</Label> : null}
+        <L k="cl-x" x1={36} y1={PY(0) + 2} x2={372} y2={PY(0) + 2} sw={1.6} />
+        <L k="cl-y" x1={36} y1={PY(0) + 2} x2={36} y2={PY(1)} sw={1.6} />
+        <Label x={8} y={138} size={12.5} bold={false}>{`response to the cue`}</Label>
+        {v.map((x, k) => (k ? <L key={`l${k}`} k={`cl-l${k}-${Math.round(x * 50)}`} x1={PX(k - 1)} y1={PY(v[k - 1])} x2={PX(k)} y2={PY(x)} stroke={C.blue} sw={2} single rough={0.3} dash={trials[k] === "rest" ? "3 4" : undefined} /> : null))}
+        {v.map((x, k) => <circle key={k} cx={PX(k)} cy={PY(x)} r={5} fill={trials[k] === "pair" ? C.blue : trials[k] === "cue" ? C.paper : C.lime} stroke={trials[k] === "rest" ? C.ink : C.blue} strokeWidth={2} />)}
+        <Label x={372} y={252} size={12.5} anchor="end" bold={false}>{"trials \u2192"}</Label>
+        {trials.length ? <Label x={36} y={252} size={12.5} bold={false}>filled: paired, open: cue alone</Label> : null}
+      </Sheet>
+      {!guess ? (
+        <div className="mt-3">
+          <p className="text-[0.95rem] font-semibold">Before any learning, which one brings {c.response} by itself?</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" className={pill()} onClick={() => setGuess("cue")}>{cap(c.cue)}</button>
+            <button type="button" className={pill()} onClick={() => setGuess("event")}>{cap(c.event)}</button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Next trial">
+            <button type="button" disabled={full} className={cn(pill(true), "disabled:opacity-40")} onClick={() => add("pair")}>{cap(c.cue)}, then {c.event}</button>
+            <button type="button" disabled={full} className={cn(pill(), "disabled:opacity-40")} onClick={() => add("cue")}>{cap(c.cue)} alone</button>
+            <button type="button" disabled={full || !trials.includes("cue")} className={cn(pill(), "disabled:opacity-40")} onClick={() => add("rest")}>Wait a day</button>
+            {trials.length ? <Again onClick={() => setTrials([])} /> : null}
+          </div>
+          <Told name={trials.length ? told.name : guess === "event" ? "Yes" : `No, it is ${c.event}`} text={told.text} />
+        </>
+      )}
+    </>
+  );
+}
+
+const RX = (n: number) => 40 + n * 54;
+const RY = (total: number) => 214 - (total / 170) * 138;
+const MAX_RUNS = 6;
+
+/** Operant: the student decides what follows the behaviour, and reads the cumulative line: steeper means faster. */
+function Rewards({ c }: { c: LearnCase }) {
+  const [rules, setRules] = React.useState<RewardRule[]>([]);
+  const run = rewardRun(rules);
+  const totals = run.reduce<number[]>((a, r) => [...a, a[a.length - 1] + r.presses], [0]);
+  const last = rules[rules.length - 1];
+  const told = rewardWords(rules, c);
+  const add = (r: RewardRule) => {
+    if (!rules.length) trackLearn({ type: "widget", kind: "conditioning", item: "operant" });
+    setRules((x) => [...x, r]);
+  };
+  const full = rules.length >= MAX_RUNS;
+  const now = run[run.length - 1];
+  return (
+    <>
+      <Sheet name="conditioning-operant" w={380} h={246} label={`${told.name}. Running total of ${c.response}: ${totals[totals.length - 1]}`} className="mx-auto mt-3 max-w-[32rem]">
+        <WordBox k="op-b" x={30} y={8} w={140} h={42} text={cap(c.response)} on={rules.length > 0} />
+        <Arrow k={`op-a-${last === "none"}`} from={[174, 29]} to={[228, 29]} sw={2} dash={last === "none" ? "4 5" : undefined} stroke={last && last !== "none" ? C.blue : C.ink} />
+        <WordBox k="op-e" x={232} y={8} w={140} h={42} text={last === "none" ? `no ${c.event}` : last === "some" ? `${c.event}, sometimes` : c.event} on={!!last && last !== "none"} />
+        <L k="op-x" x1={36} y1={216} x2={372} y2={216} sw={1.6} />
+        <L k="op-y" x1={36} y1={216} x2={36} y2={70} sw={1.6} />
+        <Label x={42} y={76} size={12.5} bold={false}>running total</Label>
+        {run.map((r, k) => {
+          const [x0, x1, y0, y1] = [RX(k), RX(k + 1), RY(totals[k]), RY(totals[k + 1])];
+          return (
+            <g key={k}>
+              <L k={`op-l${k}-${r.presses}`} x1={x0} y1={y0} x2={x1} y2={y1} stroke={C.blue} sw={2.6} single rough={0.3} />
+              {Array.from({ length: Math.min(6, r.rewards) }, (_, j) => {
+                const t = (j + 1) / (Math.min(6, r.rewards) + 1);
+                return <line key={j} x1={x0 + (x1 - x0) * t} y1={y0 + (y1 - y0) * t} x2={x0 + (x1 - x0) * t + 5} y2={y0 + (y1 - y0) * t + 7} stroke={C.red} strokeWidth={2} strokeLinecap="round" />;
+              })}
+              <Label x={(x0 + x1) / 2} y={232} size={11.5} anchor="middle" bold={false}>{{ every: "always", some: "at times", none: "never" }[r.rule]}</Label>
+            </g>
+          );
+        })}
+      </Sheet>
+      <p className="mt-2 text-sm text-muted-foreground">Steeper line: it happens more often. Small red marks: {c.event}.</p>
+      <p className="mt-2 text-[0.95rem] font-semibold">What should follow {c.response}?</p>
+      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`What follows ${c.response}`}>
+        <button type="button" disabled={full} className={cn(pill(last === "every"), "disabled:opacity-40")} onClick={() => add("every")}>{cap(c.event)} every time</button>
+        <button type="button" disabled={full} className={cn(pill(last === "some"), "disabled:opacity-40")} onClick={() => add("some")}>Only sometimes</button>
+        <button type="button" disabled={full} className={cn(pill(last === "none"), "disabled:opacity-40")} onClick={() => add("none")}>Nothing</button>
+        {rules.length ? <Again onClick={() => setRules([])} /> : null}
+      </div>
+      <Told name={now ? `${told.name} (${now.presses} in this stretch)` : told.name} text={told.text} />
+    </>
+  );
+}
+
+const EX0 = 40;
+const EW = 55;
+const EY = (v: number) => 172 - v * 132;
+
+/** Relief: the student gives in or stays, and sees the feeling fall and the urge grow or weaken. */
+function Relief({ c }: { c: LearnCase }) {
+  const [choices, setChoices] = React.useState<ReliefChoice[]>([]);
+  const run = reliefRun(choices);
+  const told = reliefWords(choices, c);
+  const full = choices.length >= MAX_RUNS;
+  const add = (x: ReliefChoice) => {
+    if (!choices.length) trackLearn({ type: "widget", kind: "conditioning", item: "relief" });
+    setChoices((p) => [...p, x]);
+  };
+  const eventName = fit(cap(c.event), 200, 1, [13.5, 12]) ?? { lines: wrap(cap(c.event), 200, 12).slice(0, 1), size: 12 };
+  return (
+    <>
+      <Sheet name="conditioning-relief" w={380} h={256} label={`${told.name}. ${told.text}`} className="mx-auto mt-3 max-w-[32rem]">
+        <L k="rl-x" x1={36} y1={174} x2={372} y2={174} sw={1.6} />
+        <L k="rl-y" x1={36} y1={174} x2={36} y2={30} sw={1.6} />
+        <Label x={40} y={20} size={eventName.size} lines={eventName.lines} />
+        {!run.length ? <P k="rl-first" d={`M${EX0} ${EY(0.05)} C${EX0 + 14} ${EY(0.1)} ${EX0 + 18} ${EY(0.8)} ${EX0 + 30} ${EY(0.8)}`} stroke={C.red} sw={2.6} single rough={0.3} /> : null}
+        {!run.length ? <Label x={EX0 + 40} y={EY(0.8) + 6} size={13} bold={false}>the feeling climbs</Label> : null}
+        {run.map((e, k) => {
+          const x = EX0 + k * EW;
+          const d = e.choice === "do"
+            ? `M${x} ${EY(0.05)} C${x + 7} ${EY(0.1)} ${x + 9} ${EY(e.peak)} ${x + 15} ${EY(e.peak)} L${x + 20} ${EY(e.end)} L${x + EW - 4} ${EY(0.05)}`
+            : `M${x} ${EY(0.05)} C${x + 7} ${EY(0.1)} ${x + 9} ${EY(e.peak)} ${x + 15} ${EY(e.peak)} C${x + 30} ${EY(e.peak * 0.85)} ${x + 36} ${EY(e.end)} ${x + EW - 4} ${EY(0.08)}`;
+          return (
+            <g key={k}>
+              <P k={`rl-${k}-${e.choice}`} d={d} stroke={e.choice === "do" ? C.red : C.blue} sw={2.6} single rough={0.3} />
+              <Label x={x + 24} y={190} size={11.5} anchor="middle" bold={false}>{e.choice === "do" ? "gave in" : "stayed"}</Label>
+              <R k={`rl-u-${k}-${Math.round(e.urge * 20)}`} x={x + 14} y={234 - e.urge * 34} w={20} h={Math.max(2, e.urge * 34)} sw={1.4} fill={C.lime} fillStyle="solid" />
+            </g>
+          );
+        })}
+        <L k="rl-ux" x1={36} y1={235} x2={372} y2={235} sw={1.2} stroke={C.soft} />
+        <Label x={372} y={250} size={12.5} anchor="end" bold={false}>urge the next time</Label>
+      </Sheet>
+      <p className="mt-3 text-[0.95rem] font-semibold">{cap(c.cue)} comes{choices.length ? " again" : ""}. What does the person do?</p>
+      <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="What the person does">
+        <button type="button" disabled={full} className={cn(pill(), "disabled:opacity-40")} onClick={() => add("do")}>Gives in: {c.response}</button>
+        <button type="button" disabled={full} className={cn(pill(), "disabled:opacity-40")} onClick={() => add("stay")}>Stays, and waits</button>
+        {choices.length ? <Again onClick={() => setChoices([])} /> : null}
+      </div>
+      <Told {...told} />
+    </>
+  );
+}
+
+const LEARN_TITLE = { classical: "Classical conditioning", operant: "Operant conditioning", relief: "Learning from relief" } as const;
 
 export function Conditioning({ d }: { d: ConditioningData }) {
-  const classical = d.kind === "classical";
-  const steps = classical ? CLASSICAL : OPERANT;
-  const [i, setI] = React.useState(0);
-  const cur = steps[i];
-  const drool = classical ? [0, 0.15, 0.5, 1, 0.2][i] : 0;
-  const pressRate = classical ? 0 : [0.1, 0.3, 0.7, 1, 0.25][i];
+  const base = DEFAULT_CASE[d.kind];
+  const c: LearnCase = { cue: plain(d.cue ?? base.cue), event: plain(d.event ?? base.event), response: plain(d.response ?? base.response) };
   return (
     <figure className={card}>
-      <p className={label}>{d.title ? <Rich text={d.title} /> : classical ? "Classical conditioning" : "Operant conditioning"}</p>
-      <Sheet name={classical ? "conditioning-classical" : "conditioning-operant"} w={380} h={210} label={`${cur.name}: ${cur.text}`} className="mx-auto mt-3 max-w-[32rem]">
-        {classical ? (
-          <>
-            {/* bell */}
-            <g key={i} style={{ transformOrigin: "62px 36px", animationIterationCount: 2 }} className={i >= 1 && i <= 4 ? "vibha-swing" : undefined}>
-              <P k={`bell-${i >= 1}`} d="M44 74 C44 44 52 30 62 30 C72 30 80 44 80 74 Z" sw={2.2} fill={i >= 1 ? C.lime : C.paper} fillStyle={i >= 1 ? "hachure" : "solid"} gap={4} />
-              <L k="bell-rim" x1={38} y1={74} x2={86} y2={74} sw={2.4} />
-              <E k="bell-clapper" cx={62} cy={80} w={9} h={9} fill={C.ink} fillStyle="solid" sw={1} />
-              <L k="bell-hang" x1={62} y1={30} x2={62} y2={20} sw={2} />
-            </g>
-            <Label x={62} y={106} size={15} anchor="middle">bell</Label>
-            {/* food */}
-            <g style={{ transform: `translateY(${i >= 1 && i <= 3 ? 0 : -40}px)`, opacity: i >= 1 && i <= 3 ? 1 : 0, transition: "transform 700ms var(--ease-out-expo), opacity 500ms" }}>
-              <P k="bowl" d="M134 62 L190 62 C188 80 178 88 162 88 C146 88 136 80 134 62 Z" sw={2} fill={C.paper} fillStyle="solid" />
-              <E k="food" cx={162} cy={60} w={50} h={14} fill={C.red} gap={3.5} sw={1.6} />
-            </g>
-            {i >= 1 && i <= 3 ? <Label x={162} y={108} size={15} anchor="middle">food</Label> : null}
-            {/* dog */}
-            <E k="dog-body" cx={292} cy={140} w={118} h={62} sw={2.2} fill={C.wash} fillStyle="solid" />
-            <P k="dog-legs" d="M252 164 L250 192 M272 168 L272 194 M312 168 L314 194 M332 162 L336 190 M350 128 Q372 112 366 96" sw={2.2} single />
-            <E k="dog-head" cx={244} cy={110} w={50} h={46} sw={2.2} fill={C.wash} fillStyle="solid" />
-            <P k="dog-ear" d="M232 90 L222 66 L248 84" sw={2} fill={C.wash} fillStyle="solid" />
-            <P k="dog-snout" d="M222 116 Q208 120 212 128 Q220 132 230 128" sw={1.8} single />
-            <E k="dog-eye" cx={238} cy={104} w={5} h={5} fill={C.ink} fillStyle="solid" sw={1} />
-            {[0, 1, 2].map((k) => (
-              <ellipse key={k} cx={216 + k * 4} cy={140 + k * 14} rx={3.5} ry={4.5} fill={C.blue} style={{ opacity: drool > k / 3 ? 0.9 : 0, transform: `translateY(${drool > k / 3 ? 0 : -8}px)`, transition: "opacity 500ms, transform 500ms" }} />
-            ))}
-            <Label x={292} y={206} size={15} anchor="middle">{`salivation: ${Math.round(drool * 100)}%`}</Label>
-          </>
-        ) : (
-          <>
-            {/* the box */}
-            <R k="box" x={20} y={40} w={240} h={140} sw={2.2} fill={C.wash} fillStyle="solid" />
-            <g style={{ transform: `rotate(${pressRate > 0.2 ? -10 : 0}deg)`, transformOrigin: "40px 100px", transition: "transform 300ms" }}>
-              <R k="lever" x={40} y={96} w={40} h={9} sw={1.6} fill={C.ink} fillStyle="solid" />
-            </g>
-            <Label x={60} y={128} size={14} anchor="middle">lever</Label>
-            <R k="tray" x={40} y={146} w={44} h={22} sw={1.6} fill={C.paper} fillStyle="solid" />
-            <ellipse cx={62} cy={157} rx={5} ry={5} fill={C.red} style={{ opacity: i >= 1 && i <= 3 ? 1 : 0, transition: "opacity 400ms" }} />
-            <Label x={62} y={30} size={14} anchor="middle">food tray</Label>
-            <L k="tray-lead" x1={62} y1={34} x2={62} y2={144} stroke={C.soft} sw={1} single dash="2 4" />
-            {/* the rat */}
-            <g style={{ transform: `translateX(${i === 0 ? 100 : 20}px)`, transition: "transform 900ms var(--ease-out-expo)" }}>
-              <E k="rat-body" cx={120} cy={146} w={52} h={28} sw={2} fill={C.paper} fillStyle="solid" />
-              <E k="rat-head" cx={96} cy={140} w={22} h={18} sw={2} fill={C.paper} fillStyle="solid" />
-              <E k="rat-eye" cx={92} cy={137} w={3} h={3} fill={C.ink} fillStyle="solid" sw={1} />
-              <P k="rat-tail" d="M146 148 Q170 136 180 154" sw={1.8} single />
-            </g>
-            {/* presses per minute */}
-            {Array.from({ length: 10 }, (_, k) => {
-              const h = Math.min(1, pressRate * (1 + (k % 3) * 0.15)) * 70;
-              return <R key={`${k}-${i}`} k={`bar-${k}-${i}`} x={276 + k * 9.5} y={150 - h} w={7} h={Math.max(1, h)} stroke="none" fill={C.blue} gap={2.5} fw={1.6} style={{ opacity: k < pressRate * 10 + 1 ? 1 : 0.2 }} />;
-            })}
-            <L k="bars-base" x1={272} y1={150} x2={372} y2={150} sw={1.8} />
-            <Label x={322} y={174} size={14} anchor="middle" lines={["presses", "per minute"]} />
-          </>
-        )}
-      </Sheet>
-      <StepPicker steps={steps} i={i} onPick={setI} kind="conditioning" />
+      <p className={label}>{d.title ? <Rich text={d.title} /> : LEARN_TITLE[d.kind]}</p>
+      {d.kind === "classical" ? <Pairing c={c} /> : d.kind === "operant" ? <Rewards c={c} /> : <Relief c={c} />}
       {d.caption ? <figcaption className="mt-2 text-sm text-muted-foreground"><Rich text={d.caption} /></figcaption> : null}
     </figure>
   );
 }
 
 /* ------------------------------------------------------------- memory */
-const MEM_STEPS = [
-  { id: "input", name: "Something happens", text: "A phone number is said aloud. Everything you sense enters the sensory register for a moment: a fraction of a second for sights, a few seconds for sounds." },
-  { id: "attend", name: "Attention", text: "You attend to it, so it moves into short-term (working) memory. Anything you did not attend to simply fades from the sensory register." },
-  { id: "hold", name: "Holding it", text: "Working memory keeps about four chunks for around 15 to 30 seconds unless you keep repeating it. Say the number in your head and it stays; get distracted and it goes." },
-  { id: "encode", name: "Making it stick", text: "Repeating alone is weak. Linking it to meaning (a date you know, a pattern) encodes it into long-term memory, which has no known limit." },
-  { id: "retrieve", name: "Recalling later", text: "Tomorrow you bring it back from long-term memory into working memory to dial it. Each recall strengthens the trace, which is why testing yourself beats rereading." },
-];
+const MEM_X = { sensory: 49, working: 200, long: 351, lost: 200 } as const;
 
 export function MemoryFlow({ d }: { d: MemoryFlowData }) {
-  const [i, setI] = React.useState(0);
-  const cur = MEM_STEPS[i];
-  const pos = [6, 150, 150, 300, 150][i];
+  const [path, setPath] = React.useState<string[]>([]);
+  const st = memState(path);
+  const step = path[path.length - 1];
   const boxes = [
-    { x: 4, name: "Sensory register", sub: "under 1 to 4 s", on: i === 0 },
-    { x: 155, name: "Working memory", sub: "about 4 chunks, 15 to 30 s", on: i === 1 || i === 2 || i === 4 },
-    { x: 306, name: "Long-term memory", sub: "no known limit", on: i === 3 },
+    { id: "sensory", x: 4, name: "Sensory register", sub: "under 1 to 4 s" },
+    { id: "working", x: 155, name: "Working memory", sub: "about 4 chunks, 15 to 30 s" },
+    { id: "long", x: 306, name: "Long-term memory", sub: "no known limit" },
   ];
+  const lostFrom = step === "miss" ? 49 : 200;
   return (
     <figure className={card}>
       <p className={label}>{d.title ? <Rich text={d.title} /> : "How a memory is stored"}</p>
-      <Sheet name="memoryflow" w={400} h={194} label={`${cur.name}: ${cur.text}`} className="mx-auto mt-3 max-w-[32rem]">
-        {boxes.map((b, k) => (
-          <g key={b.name}>
-            <R k={`mem-box-${k}-${b.on}`} x={b.x} y={40} w={90} h={96} sw={2} fill={b.on ? C.lime : C.paper} fillStyle="solid" />
-            <Label x={b.x + 45} y={62} size={15} anchor="middle" lines={wrap(b.name, 82, 15)} color={b.on ? "var(--sk-on-lime)" : C.ink} />
-            <Label x={b.x + 45} y={102} size={13} anchor="middle" bold={false} lines={wrap(b.sub, 82, 13, false)} color={b.on ? "var(--sk-on-lime)" : C.ink} />
-          </g>
-        ))}
-        <Arrow k="m-att" from={[97, 92]} to={[152, 92]} />
-        <Label x={125} y={84} size={13} anchor="middle" bold={false}>attention</Label>
-        <Arrow k="m-enc" from={[248, 76]} to={[303, 76]} />
-        <Label x={276} y={68} size={13} anchor="middle" bold={false}>encoding</Label>
-        <Arrow k="m-ret" from={[303, 108]} to={[248, 108]} />
-        <Label x={276} y={124} size={13} anchor="middle" bold={false}>retrieval</Label>
-        <P k={`m-reh-${i === 2}`} d="M176 138 Q200 160 224 138" stroke={i === 2 ? C.blue : C.ink} sw={1.6} single dash="4 4" />
-        <Head k="m-reh-h" x={176} y={138} a={-2.4} stroke={i === 2 ? C.blue : C.ink} size={7} sw={1.6} />
-        <Label x={200} y={174} size={13} anchor="middle" bold={false}>rehearsal keeps it alive</Label>
-        {[0, 1, 2].map((k) => (
-          <ellipse key={k} cx={26 + k * 18} cy={146 + k * 5} rx={3.5} ry={3.5} fill={C.soft} style={{ opacity: i === 0 ? 1 - k * 0.3 : 0, transition: "opacity 700ms" }} />
-        ))}
-        {i === 0 ? <Label x={4} y={174} size={13} bold={false} color={C.soft} lines={["unattended", "items fade"]} /> : null}
-        {/* the memory */}
-        <g style={{ transform: `translate(${pos}px, 0px)`, transition: "transform 900ms var(--ease-out-expo)" }}>
-          <R k="chip" x={14} y={8} w={52} h={22} sw={1.8} fill={C.lime} fillStyle="solid" />
-          <text x={40} y={24} fontSize={13} fontWeight={700} textAnchor="middle" fill="var(--sk-on-lime)">98210</text>
+      <Sheet name="memoryflow" w={400} h={216} label={`${st.name}. ${st.text}`} className="mx-auto mt-3 max-w-[32rem]">
+        {boxes.map((b, k) => {
+          const on = st.place === b.id;
+          return (
+            <g key={b.name}>
+              <R k={`mem-box-${k}-${on}`} x={b.x} y={36} w={90} h={96} sw={2} fill={on ? C.lime : C.paper} fillStyle="solid" />
+              <Label x={b.x + 45} y={58} size={15} anchor="middle" lines={wrap(b.name, 82, 15)} color={on ? "var(--sk-on-lime)" : C.ink} />
+              <Label x={b.x + 45} y={98} size={13} anchor="middle" bold={false} lines={wrap(b.sub, 82, 13, false)} color={on ? "var(--sk-on-lime)" : C.ink} />
+            </g>
+          );
+        })}
+        <Arrow k={`m-att-${step === "attend"}`} from={[97, 88]} to={[152, 88]} stroke={step === "attend" ? C.blue : C.ink} />
+        <Label x={125} y={80} size={13} anchor="middle" bold={false}>attention</Label>
+        <Arrow k={`m-enc-${step === "link"}`} from={[248, 72]} to={[303, 72]} stroke={step === "link" ? C.blue : C.ink} />
+        <Label x={276} y={64} size={13} anchor="middle" bold={false}>meaning</Label>
+        <Arrow k={`m-ret-${step === "tomorrow"}`} from={[303, 104]} to={[248, 104]} stroke={step === "tomorrow" ? C.blue : C.ink} />
+        <Label x={276} y={120} size={13} anchor="middle" bold={false}>recall</Label>
+        {step === "repeat" ? <P k="m-reh" d="M228 135 Q200 172 173 138" stroke={C.blue} sw={2} single /> : null}
+        {step === "repeat" ? <Head k="m-reh-h" x={172} y={136} a={-2.2} stroke={C.blue} size={8} sw={2} /> : null}
+        {step === "repeat" ? <Label x={200} y={176} size={14} anchor="middle" color={C.blue}>repeating keeps it here</Label> : null}
+        {st.place === "lost" ? <Arrow k={`m-lost-${lostFrom}`} from={[lostFrom, 134]} to={[lostFrom, 168]} stroke={C.red} dash="4 4" /> : null}
+        {st.place === "lost" ? <Label x={lostFrom + 44} y={194} size={15} color={C.red}>lost here</Label> : null}
+        {/* the number being remembered */}
+        <g style={{ transform: `translate(${(st.place === "lost" ? lostFrom : MEM_X[st.place]) - 40}px, ${st.place === "lost" ? 170 : 0}px)`, opacity: st.place === "lost" ? 0.55 : 1, transition: "transform 800ms var(--ease-out-expo), opacity 500ms" }}>
+          <R k="chip" x={12} y={4} w={56} h={24} sw={1.8} fill={C.lime} fillStyle="solid" />
+          <text x={40} y={21} fontSize={14} fontWeight={700} textAnchor="middle" fill="var(--sk-on-lime)">98210</text>
         </g>
       </Sheet>
-      <StepPicker steps={MEM_STEPS} i={i} onPick={setI} kind="memoryflow" />
-      {d.caption ? <figcaption className="mt-2 text-sm text-muted-foreground"><Rich text={d.caption} /></figcaption> : null}
+      <Told name={st.name} text={st.text} />
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="What happens next">
+        {st.next.map((n) => (
+          <button key={n.id} type="button" className={pill()} onClick={() => { if (!path.length) trackLearn({ type: "widget", kind: "memoryflow", item: n.id }); setPath((p) => [...p, n.id]); }}>{n.name}</button>
+        ))}
+        {path.length ? <Again onClick={() => setPath([])} /> : null}
+      </div>
+      {d.caption ? <figcaption className="mt-3 text-sm text-muted-foreground"><Rich text={d.caption} /></figcaption> : null}
     </figure>
   );
 }
 
 /* -------------------------------------------------------------- stress */
-const STRESS_STEPS = [
-  { id: "threat", name: "A threat appears", text: "You see a snake, or a difficult exam paper. The amygdala tags it as a threat within a fraction of a second, before you have consciously thought about it." },
-  { id: "fast", name: "The fast route", text: "The amygdala signals the hypothalamus, which fires the sympathetic nervous system. The adrenal glands release adrenaline: heart races, breathing quickens, pupils widen, digestion pauses. All within seconds." },
-  { id: "slow", name: "The slow route", text: "The hypothalamus also releases CRH. This tells the pituitary to release ACTH into the blood, which tells the adrenal cortex to release cortisol. This takes minutes, and cortisol keeps energy high for longer." },
-  { id: "feedback", name: "Switching off", text: "Cortisol feeds back to the hippocampus and hypothalamus, which lower CRH. The system brakes itself. The threat passes, and the parasympathetic system restores calm." },
-  { id: "chronic", name: "When it never switches off", text: "Under lasting stress the brake wears out. Cortisol stays high, the hippocampus can shrink, sleep and immunity suffer, and the stage is set for depression and anxiety. This is the link between life stress and biology." },
-];
-
 export function StressResponse({ d }: { d: StressData }) {
   const [i, setI] = React.useState(0);
-  const cur = STRESS_STEPS[i];
-  const hr = [72, 125, 110, 80, 95][i];
-  const cortisol = [0.1, 0.15, 0.8, 0.3, 0.9][i];
-  const node = (name: string, x: number, y: number, w: number, on: boolean) => (
-    <g key={name}>
-      <R k={`s-node-${name}-${on}`} x={x} y={y} w={w} h={42} sw={2} fill={on ? C.lime : C.paper} fillStyle="solid" />
-      <Label x={x + w / 2} y={y + 27} size={16} anchor="middle" color={on ? "var(--sk-on-lime)" : C.ink}>{name}</Label>
-    </g>
-  );
+  const cur = STRESS_STOPS[i];
+  const fast = i === 1;
+  const slow = i === 2 || i === 4;
+  const broken = i === 4;
+  const hr = STRESS_EXAMPLE.heart[i];
+  const cortisol = STRESS_EXAMPLE.cortisol[i];
+  const red = (on: boolean) => ({ stroke: on ? C.red : C.soft, sw: on ? 2.6 : 1.5 });
   return (
     <figure className={card}>
       <p className={label}>{d.title ? <Rich text={d.title} /> : "What stress does inside you"}</p>
-      <Sheet name="stress" w={380} h={262} label={`${cur.name}: ${cur.text}`} className="mx-auto mt-3 max-w-[32rem]">
-        {node("amygdala", 6, 14, 96, true)}
-        {node("hypothalamus", 126, 14, 124, i >= 1)}
-        {node("pituitary", 126, 108, 124, i >= 2)}
-        {node("adrenal glands", 126, 202, 124, i >= 1)}
-        <Arrow k={`s-a-h-${i >= 1}`} from={[104, 35]} to={[124, 35]} stroke={i >= 1 ? C.blue : C.ink} />
-        <Arrow k={`s-h-p-${i >= 2}`} from={[188, 58]} to={[188, 106]} stroke={i >= 2 ? C.blue : C.ink} />
-        <Label x={198} y={88} size={15}>CRH</Label>
-        <Arrow k={`s-p-a-${i >= 2}`} from={[188, 152]} to={[188, 200]} stroke={i >= 2 ? C.blue : C.ink} />
-        <Label x={198} y={182} size={15}>ACTH</Label>
-        {/* the fast route: nerves to the adrenal glands and the heart */}
-        <Arrow k={`s-symp-${i === 1}`} from={[252, 40]} to={[300, 62]} stroke={C.red} sw={i === 1 ? 2.4 : 1.6} dash="5 4" />
-        <Label x={374} y={20} size={14} anchor="end" color={C.red} bold={false}>adrenaline</Label>
-        {/* the brake */}
-        <P k={`s-fb-${i === 3}`} d="M124 224 C88 224 84 160 92 118 C96 92 104 70 124 52" stroke={i >= 3 ? C.blue : C.soft} sw={i === 3 ? 2.2 : 1.4} single dash="4 4" style={{ opacity: i >= 3 ? 1 : 0.6 }} />
-        <Head k="s-fb-h" x={124} y={52} a={-0.75} stroke={i >= 3 ? C.blue : C.soft} size={7} />
-        <Label x={6} y={132} size={14} bold={false} lines={["cortisol", "feeds", "back"]} color={i >= 3 ? C.blue : C.soft} />
-        {/* heart */}
-        <g key={i} style={{ transformOrigin: "326px 80px", animationIterationCount: 3 }} className={hr > 90 ? "vibha-beat" : undefined}>
-          <P k="heart" d="M326 104 C292 82 300 50 326 64 C352 50 360 82 326 104 Z" sw={2} fill={C.red} gap={4} />
-        </g>
-        <Label x={326} y={128} size={15} anchor="middle">{`${hr} beats/min`}</Label>
-        {/* cortisol gauge */}
-        <R k="gauge" x={306} y={146} w={40} h={80} sw={2} />
-        <R k={`gauge-fill-${i}`} x={309} y={224 - cortisol * 74} w={34} h={cortisol * 74} stroke="none" fill={C.blue} gap={3.5} fw={1.6} />
-        <Label x={326} y={250} size={15} anchor="middle">cortisol</Label>
-      </Sheet>
-      <StepPicker steps={STRESS_STEPS} i={i} onPick={setI} kind="stress" />
+      <StickyPicture>
+        <Sheet name="stress" w={400} h={304} label={`${cur.name}: ${cur.text}`} className="mx-auto max-w-[32rem]">
+          <WordBox k="s-amy" x={4} y={10} w={104} h={40} text="amygdala" on={i === 0 || fast} />
+          <WordBox k="s-hyp" x={140} y={10} w={130} h={40} text="hypothalamus" on={i >= 1} />
+          <WordBox k="s-pit" x={140} y={104} w={110} h={40} text="pituitary" on={slow} />
+          <WordBox k="s-cor" x={112} y={206} w={120} h={54} text="outer part: cortex" sub="makes cortisol" on={slow || i === 3} />
+          <WordBox k="s-med" x={232} y={206} w={122} h={54} text="inner part: medulla" sub="makes adrenaline" on={fast} />
+          <Label x={233} y={280} size={15} anchor="middle">adrenal glands (above the kidneys)</Label>
+          <Arrow k={`s-a-h-${i < 2}`} from={[110, 30]} to={[137, 30]} stroke={i < 2 ? C.blue : C.soft} />
+          {/* the fast route: nerves to the heart and to the inner adrenal */}
+          <P k={`s-nerve-${fast}`} d="M273 30 Q306 32 306 64 L306 200" {...red(fast)} single rough={0.4} />
+          <Head k={`s-nerve-h-${fast}`} x={306} y={203} a={Math.PI / 2} {...red(fast)} />
+          <Arrow k={`s-nerve-heart-${fast}`} from={[307, 84]} to={[334, 84]} {...red(fast)} />
+          <Label x={299} y={174} size={13} bold={false} anchor="end" color={fast ? C.red : C.soft}>nerves</Label>
+          <P k={`s-adr-${fast}`} d="M356 236 Q386 232 384 142" {...red(fast)} dash="5 4" single rough={0.4} />
+          <Head k={`s-adr-h-${fast}`} x={384} y={140} a={-Math.PI / 2} {...red(fast)} />
+          <Label x={378} y={186} size={13} bold={false} anchor="end" color={fast ? C.red : C.soft}>adrenaline</Label>
+          {/* the slow route: hormones in the blood */}
+          <Arrow k={`s-h-p-${slow}`} from={[195, 53]} to={[195, 101]} stroke={slow ? C.blue : C.soft} sw={slow ? 2.4 : 1.5} />
+          <Label x={204} y={82} size={14}>CRH</Label>
+          <Arrow k={`s-p-a-${slow}`} from={[180, 147]} to={[180, 203]} stroke={slow ? C.blue : C.soft} sw={slow ? 2.4 : 1.5} />
+          <Label x={189} y={182} size={14}>ACTH</Label>
+          {/* the brake: cortisol back to the brain, broken under lasting stress */}
+          {broken ? (
+            <>
+              <P k="s-fb-low" d="M109 236 C90 232 86 206 86 180" stroke={C.red} sw={2.4} dash="5 5" single />
+              <P k="s-fb-top" d="M86 122 C88 92 100 66 134 48" stroke={C.soft} sw={1.5} dash="3 6" single />
+              <P k="s-fb-x" d="M77 142 l18 18 M95 142 l-18 18" stroke={C.red} sw={3} single />
+            </>
+          ) : (
+            <>
+              <P k={`s-fb-${i === 3}`} d="M109 236 C76 226 74 96 134 50" stroke={i === 3 ? C.blue : C.soft} sw={i === 3 ? 2.8 : 1.4} dash={i === 3 ? undefined : "4 4"} single rough={0.4} />
+              <Head k={`s-fb-h-${i === 3}`} x={136} y={49} a={-0.7} stroke={i === 3 ? C.blue : C.soft} size={9} />
+            </>
+          )}
+          <Label x={broken ? 102 : 96} y={166} size={13.5} bold={false} color={broken ? C.red : i === 3 ? C.blue : C.soft}>{broken ? "weak" : "brake"}</Label>
+          {/* heart */}
+          <g key={i} style={{ transformOrigin: "364px 86px", animationIterationCount: 3 }} className={hr > 90 ? "vibha-beat" : undefined}>
+            <P k={`heart-${fast}`} d="M364 108 C330 86 338 54 364 68 C390 54 398 86 364 108 Z" sw={2} fill={C.red} gap={fast ? 3 : 6} />
+          </g>
+          <Label x={396} y={126} size={12.5} anchor="end" bold={false}>{`${hr} a minute`}</Label>
+          {/* cortisol level */}
+          <R k="gauge" x={12} y={92} w={32} h={96} sw={2} fill={C.paper} fillStyle="solid" />
+          <rect x={15} y={95} width={26} height={90} fill={C.blue} style={{ transform: `scaleY(${cortisol})`, transformBox: "fill-box", transformOrigin: "50% 100%", transition: "transform 800ms var(--ease-out-expo)" }} />
+          <Label x={4} y={206} size={13} bold={false} lines={["cortisol", "level"]} />
+        </Sheet>
+        <p className="mt-1 text-center text-xs text-muted-foreground">Heart rate and cortisol are examples.</p>
+      </StickyPicture>
+      <StepPicker steps={[...STRESS_STOPS]} i={i} onPick={setI} kind="stress" />
       {d.caption ? <figcaption className="mt-2 text-sm text-muted-foreground"><Rich text={d.caption} /></figcaption> : null}
     </figure>
   );
@@ -308,28 +438,39 @@ export function Timeline({ d }: { d: TimelineData }) {
 }
 
 /* -------------------------------------------------------------- compare */
-/** Two states side by side: healthy vs depressed brain, before vs after treatment, novice vs expert. Hand-drawn boxes round real text. */
+/** Two things side by side, point against point, so the eye compares like with like. Hand-drawn boxes round real text. */
 export function Compare({ d }: { d: CompareData }) {
-  const side = (x: CompareData["a"], id: string) => (
-    <div data-sk="box" data-sk-id={`cmp-${id}`} className={cn(BOX, "min-w-0 p-4")}>
-      <p className="font-bold [overflow-wrap:anywhere]">
-        <span data-sk="mark" data-sk-id={`cmp-mark-${id}`} data-sk-label="" className="text-[1.1rem] text-[var(--sk-ink)] group-data-drawn:text-[var(--sk-on-lime)]" style={{ fontFamily: HAND }}><Rich text={x.label} /></span>
-      </p>
-      <ul className="mt-2 space-y-1 text-[0.95rem]">
-        {x.points.map((p, i) => (
-          <li key={i} className="flex gap-2"><span aria-hidden className="font-bold text-[var(--sk-blue)]" style={{ fontFamily: HAND }}>-</span><span className="min-w-0 [overflow-wrap:anywhere]"><Rich text={p} /></span></li>
-        ))}
-      </ul>
-      {x.summary ? <p data-sk="box" data-sk-id={`cmp-sum-${id}`} data-sk-tone="wash" className={cn(BOX, "mt-3 border-dashed p-2.5 text-[0.92rem] leading-relaxed")}><Rich text={x.summary} /></p> : null}
-    </div>
+  const rows = Math.max(d.a.points.length, d.b.points.length);
+  const cell = "min-w-0 px-2.5 py-2 text-[0.92rem] leading-snug [overflow-wrap:anywhere] sm:px-3 sm:text-[0.95rem]";
+  const head = (x: CompareData["a"], id: string) => (
+    <p id={`cmp-h-${id}`} className={cn(cell, "pt-3 font-bold")}>
+      <span data-sk="mark" data-sk-id={`cmp-mark-${id}`} data-sk-label="" className="text-[1.05rem] text-[var(--sk-ink)] group-data-drawn:text-[var(--sk-on-lime)]" style={{ fontFamily: HAND }}><Rich text={x.label} /></span>
+    </p>
   );
   return (
     <figure className={card}>
       {d.title ? <p className={label}><Rich text={d.title} /></p> : null}
       <SketchFrame salt={`cmp-${d.a.label.slice(0, 12)}`} className={d.title ? "mt-3" : undefined}>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {side(d.a, "a")}
-          {side(d.b, "b")}
+        <div data-sk="box" data-sk-id="cmp-all" className={cn(BOX, "relative overflow-hidden")}>
+          <span aria-hidden className="absolute inset-y-0 left-1/2 border-l-2 border-[var(--sk-ink)]" />
+          <div className="grid grid-cols-2">{head(d.a, "a")}{head(d.b, "b")}</div>
+          <ul>
+            {Array.from({ length: rows }, (_, i) => (
+              <li key={i} className="grid grid-cols-2 border-t border-foreground/20">
+                {[d.a, d.b].map((x, k) => (
+                  <div key={k} className={cell}>
+                    {x.points[i] ? <><span className="sr-only"><Rich text={x.label} />: </span><Rich text={x.points[i]} /></> : null}
+                  </div>
+                ))}
+              </li>
+            ))}
+          </ul>
+          {d.a.summary || d.b.summary ? (
+            <div className="grid grid-cols-2 border-t-2 border-foreground bg-[var(--sk-wash)] font-semibold">
+              <p className={cell}><Rich text={d.a.summary} /></p>
+              <p className={cell}><Rich text={d.b.summary} /></p>
+            </div>
+          ) : null}
         </div>
       </SketchFrame>
       {d.caption ? <figcaption className="mt-2 text-sm text-muted-foreground"><Rich text={d.caption} /></figcaption> : null}

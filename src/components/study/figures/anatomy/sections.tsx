@@ -48,7 +48,7 @@ export const coronalSection: FigureDef = {
   id: "coronal-section",
   textScale: 1.04,
   title: "A coronal slice through the basal ganglia and thalamus",
-  viewBox: "30 20 540 390",
+  viewBox: "30 20 540 396",
   summary: "A front-to-back cut through the middle of the brain showing grey and white matter, the corpus callosum, ventricles, thalamus, caudate, putamen, globus pallidus, internal capsule, insula and hippocampus.",
   art: (u) => (
     <g>
@@ -72,7 +72,8 @@ export const coronalSection: FigureDef = {
       <path d={tube([[178, 168], [230, 142], [300, 132], [370, 142], [422, 168]], [10, 16, 18, 16, 10])} fill={C.paper} stroke={C.ink} strokeWidth={1.8} data-part="cc" />
       <path d="M297 150 L297 176 L303 176 L303 150 Z" fill={C.t2} stroke={C.ink} strokeWidth={1} />
       <path d="M296 192 C294 230 294 270 296 304 L304 304 C306 270 306 230 304 192 Z" fill={C.blueSoft} stroke={C.ink} strokeWidth={1.4} data-part="v3" />
-      <Note x={300} y={404}>Left brain on the right of the picture, as on a scan</Note>
+      <Note x={300} y={394}>As on a scan: the left brain</Note>
+      <Note x={300} y={411}>is on the right</Note>
     </g>
   ),
   labels: [

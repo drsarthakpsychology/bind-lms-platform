@@ -28,6 +28,19 @@ export function readingMs(text?: string | null, min = MIN_STEP_MS) {
 export type Step = { id: string; name: string; text?: React.ReactNode };
 
 /**
+ * Keeps a picture on screen while its steps scroll past below it, so a
+ * student on a phone reads step 5 with the picture in view. On a short or
+ * sideways screen, where it would fill the screen, it scrolls away as usual.
+ */
+export function StickyPicture({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div data-sticky-picture="" className={cn("top-1 z-10 -mx-1 mt-3 bg-card px-1 pb-2 tall:sticky md:top-[calc(var(--top-h)+0.5rem)] max-sm:[&>svg]:max-h-[38dvh]", className)}>
+      {children}
+    </div>
+  );
+}
+
+/**
  * Every step, numbered, with its words. The chosen step is the one the
  * picture shows; a screen reader hears which one when it changes.
  */

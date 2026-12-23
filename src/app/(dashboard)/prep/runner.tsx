@@ -330,7 +330,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
             Correct answer: {result.answer + 1}. {q.options[result.answer]}
           </p>
           <p className="whitespace-pre-line text-foreground">{result.explanation}</p>
-          {result.visual ? <PrepVisualView visual={result.visual} /> : null}
+          {result.visual ? <PrepVisualView key={q.id} owner={q.id} visual={result.visual} /> : null}
         </div>
       )}
       {result ? <AskHere key={q.id} place={{ at: "quiz", page: label, q: { key: q.id, text: q.stem, right: q.options[result.answer], pick: result.picked === null ? undefined : q.options[result.picked] } }} /> : null}

@@ -13,7 +13,7 @@ import { ClosingRule, FIRST_ROWS_MS, makeRowClock, MotionActiveValue, playsRowIn
 import { EndPanel, GameFrame } from "@/practise/frame";
 import { rankGain, RankUp, useRankUp } from "@/practise/rank-up";
 import { QuizRunner } from "@/screens/study/quiz";
-import { CurveWidget } from "@/study/widgets/diagrams";
+import { CurveWidget } from "@/study/widgets/curves";
 import { ActionPotentialWidget, HypnogramWidget } from "@/study/widgets/scenes";
 import { SketchSheet } from "@/sketch/ink";
 import { render } from "./utils";

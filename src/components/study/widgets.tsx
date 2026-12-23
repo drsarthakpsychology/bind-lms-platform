@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronRight, Eye, RotateCcw, Sparkles, TriangleAlert, X } from "lucide-react";
+import { Check, ChevronRight, Eye, Image as ImageIcon, RotateCcw, Sparkles, TriangleAlert, X } from "lucide-react";
 import type {
   BuildData,
   DecideData,
   GuessData,
+  LinkData,
   MoodlineData,
   RevealData,
   SortData,
@@ -339,32 +340,43 @@ function Build({ d }: { d: BuildData }) {
 /* ------------------------------------------------------------- moodline */
 function Moodline({ d }: { d: MoodlineData }) {
   const [pick, setPick] = React.useState<number | null>(null);
-  const w = 320;
-  const h = 150;
+  const w = 340;
+  const h = 170;
+  const left = 78;
   const n = d.series.length;
-  const x = (i: number) => 16 + (i * (w - 32)) / Math.max(1, n - 1);
-  const y = (v: number) => h / 2 - (v * (h / 2 - 12)) / 3;
+  const x = (i: number) => left + 10 + (i * (w - left - 22)) / Math.max(1, n - 1);
+  const y = (v: number) => h / 2 - (v * (h / 2 - 6)) / 3;
   const pts = d.series.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  // Each zone is named in the margin, so the line never runs through a word.
+  const zones: { name: string[]; from: number; to: number; cls: string }[] = [
+    { name: ["mania"], from: 3, to: 2, cls: "fill-[var(--status-alert-bg)]" },
+    { name: ["hypomania"], from: 2, to: 1, cls: "fill-[var(--muted)]" },
+    { name: ["usual self"], from: 1, to: -1, cls: "" },
+    { name: ["low mood"], from: -1, to: -2, cls: "fill-[var(--muted)]" },
+    { name: ["major", "depression"], from: -2, to: -3, cls: "fill-[var(--status-info-bg)]" },
+  ];
   return (
     <div className={card}>
       <p className={label}>Read the mood line</p>
       <p className="mt-2 font-semibold"><Rich text={d.prompt} /></p>
       <figure className="mt-3">
-        <svg viewBox={`0 0 ${w} ${h}`} className="w-full rounded-xl border-2 border-foreground bg-background" role="img" aria-label={`Mood over time: ${d.series.join(", ")} (−3 very low to +3 very high)`}>
-          <rect x="0" y={y(3)} width={w} height={y(2) - y(3)} className="fill-[var(--status-alert-bg)]" />
-          <rect x="0" y={y(2)} width={w} height={y(1) - y(2)} className="fill-[var(--muted)]" />
-          <rect x="0" y={y(-2)} width={w} height={y(-3) - y(-2)} className="fill-[var(--status-info-bg)]" />
-          <line x1="0" x2={w} y1={y(0)} y2={y(0)} className="stroke-foreground/30" strokeDasharray="4 4" />
-          <text x="4" y={y(2.55)} className="fill-foreground text-[9px] font-semibold">mania zone</text>
-          <text x="4" y={y(1.55)} className="fill-foreground text-[9px]">hypomania</text>
-          <text x="4" y={y(0) - 3} className="fill-muted-foreground text-[9px]">usual self</text>
-          <text x="4" y={y(-2.6)} className="fill-foreground text-[9px] font-semibold">major depression</text>
-          <polyline points={pts} fill="none" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" className="vibha-draw stroke-[var(--brand)]" pathLength={1} />
+        <svg viewBox={`0 0 ${w} ${h}`} className="w-full rounded-xl border-2 border-foreground bg-background" role="img" aria-label={`Mood over time: ${d.series.join(", ")} (minus 3 very low to plus 3 very high)`}>
+          {zones.map((z) => (
+            <g key={z.name.join(" ")}>
+              {z.cls ? <rect x={left} y={y(z.from)} width={w - left} height={y(z.to) - y(z.from)} className={z.cls} /> : null}
+              {z.name.map((t, k) => (
+                <text key={t} x={left - 6} y={(y(z.from) + y(z.to)) / 2 + 4 + (k - (z.name.length - 1) / 2) * 12} textAnchor="end" className="fill-foreground text-[11px] font-semibold">{t}</text>
+              ))}
+            </g>
+          ))}
+          <line x1={left} x2={left} y1="0" y2={h} className="stroke-foreground" strokeWidth="1.5" />
+          <line x1={left} x2={w} y1={y(0)} y2={y(0)} className="stroke-foreground/40" strokeDasharray="4 4" />
+          <polyline points={pts} fill="none" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" className="vibha-draw stroke-[var(--link)]" pathLength={1} />
           {d.series.map((v, i) => (
-            <circle key={i} cx={x(i)} cy={y(v)} r="3" className="fill-foreground" />
+            <circle key={i} cx={x(i)} cy={y(v)} r="3.5" className="fill-foreground" />
           ))}
         </svg>
-        {d.labels ? <figcaption className="mt-1 flex justify-between text-[0.7rem] text-muted-foreground">{d.labels.map((l) => <span key={l}>{l}</span>)}</figcaption> : null}
+        {d.labels ? <figcaption className="mt-1 flex justify-between pl-[23%] text-xs text-muted-foreground">{d.labels.map((l) => <span key={l}>{l}</span>)}</figcaption> : null}
       </figure>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         {d.options.map((o, i) => (
@@ -498,6 +510,33 @@ function Reveal({ d }: { d: RevealData }) {
   );
 }
 
+/**
+ * A picture that lives somewhere else in the course: one closed line that
+ * opens the same picture here, so nobody loses their place. Nothing of it is
+ * drawn until it is opened. Also used in Exam Prep for a picture already shown.
+ */
+export function SamePicture({ d, children }: { d: LinkData; children?: React.ReactNode }) {
+  const [open, setOpen] = React.useState(false);
+  if (!d.pic) return null;
+  const own = (d.pic.data as { title?: unknown }).title;
+  const name = d.title ?? (typeof own === "string" ? own : null);
+  return (
+    <div className="space-y-2">
+      {d.note ? <p><Rich text={d.note} /></p> : null}
+      <details className="group rounded-xl border-2 border-foreground/25 bg-card" onToggle={(e) => { if (e.currentTarget.open) setOpen(true); }}>
+        <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-3 py-2 [&::-webkit-details-marker]:hidden">
+          <ImageIcon className="size-5 shrink-0 text-link" aria-hidden />
+          <span className="min-w-0 flex-1 text-[0.95rem] leading-snug">
+            <span className="font-semibold">Same picture{name ? ": " : ""}</span>{name ? <Rich text={name} /> : null}
+          </span>
+          <ChevronRight className="size-5 shrink-0 transition-transform duration-fast group-open:rotate-90" aria-hidden />
+        </summary>
+        {open ? <div className="px-2 pb-2"><Widget kind={d.pic.kind} data={d.pic.data as WidgetData} />{children}</div> : null}
+      </details>
+    </div>
+  );
+}
+
 export function Widget({ kind, data }: { kind: WidgetKind; data: WidgetData }) {
   switch (kind) {
     case "guess":
@@ -516,6 +555,8 @@ export function Widget({ kind, data }: { kind: WidgetKind; data: WidgetData }) {
       return <Synapse d={data as SynapseData} />;
     case "reveal":
       return <Reveal d={data as RevealData} />;
+    case "link":
+      return <SamePicture d={data as LinkData} />;
     default: {
       const Heavy = HEAVY_WIDGETS[kind];
       return Heavy ? <Heavy d={data as never} /> : null;

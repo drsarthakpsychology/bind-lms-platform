@@ -45,6 +45,12 @@ const SAY: Record<SynapseAction, Record<State, string>> = {
   },
 };
 
+/** Two pumps blocked at once (serotonin and noradrenaline, or dopamine and noradrenaline). */
+const SAY_TWO: Record<State, string> = {
+  without: "Two messengers are shown together here; in the brain each has its own nerve endings. Each has its own pump, which soon pulls it back in to be reused.",
+  with: "The medicine blocks both pumps, so both messengers stay in the gap longer and keep reaching their receptors.",
+};
+
 const VESICLES: [number, number][] = [
   [138, 66], [172, 56], [206, 66], [154, 92], [190, 90],
 ];
@@ -59,7 +65,7 @@ function dots(n: number, seed: number): [number, number][] {
   return out;
 }
 
-export function SynapseSketch({ medName, action, transmitter, title, caption }: { medName: string; action: SynapseAction; transmitter: string; title: string; caption?: string }) {
+export function SynapseSketch({ medName, action, transmitter, title, caption, also }: { medName: string; action: SynapseAction; transmitter: string; title: string; caption?: string; /** A second messenger whose pump is blocked too. */ also?: string }) {
   const [state, setState] = React.useState<State>("with");
   const w = state === "with";
   const name = medName.toLowerCase();
@@ -99,13 +105,19 @@ export function SynapseSketch({ medName, action, transmitter, title, caption }: 
         )}
         {/* messenger in the gap */}
         {cleft.map(([x, y], i) => (
-          <E key={i} k={`dot${i}`} cx={x} cy={y} w={7} h={7} stroke="none" fill={C.blue} fillStyle="solid" />
+          <E key={i} k={`dot${i}`} cx={x} cy={y} w={7} h={7} stroke="none" fill={also && i % 2 ? C.red : C.blue} fillStyle="solid" />
         ))}
         {/* the pump that recycles it */}
         {action === "reuptake" ? (
           <>
             <R k="pump" x={248} y={98} w={20} h={18} sw={1.8} fill={w ? C.lime : undefined} fillStyle="solid" />
             {w ? <P k="pump-x" d="M250 100 l16 14 M266 100 l-16 14" stroke={C.ink} sw={1.8} single /> : <Arrow k="recycle" from={[262, 132]} to={[256, 84]} stroke={C.blue} sw={2} />}
+          </>
+        ) : null}
+        {also ? (
+          <>
+            <R k="pump2" x={100} y={98} w={20} h={18} sw={1.8} fill={w ? C.lime : undefined} fillStyle="solid" />
+            {w ? <P k="pump2-x" d="M102 100 l16 14 M118 100 l-16 14" stroke={C.ink} sw={1.8} single /> : <Arrow k="recycle2" from={[104, 132]} to={[112, 84]} stroke={C.red} sw={2} />}
           </>
         ) : null}
         {/* the calcium channel on the nerve ending */}
@@ -127,9 +139,10 @@ export function SynapseSketch({ medName, action, transmitter, title, caption }: 
         {/* labels */}
         <Label x={12} y={24}>{"nerve ending"}</Label>
         <Callout k="l-ves" x={12} y={70} lines={["vesicles"]} to={[124, 68]} />
-        <Callout k="l-word" x={12} y={138} lines={[word]} to={[(cleft[0]?.[0] ?? 130) - 4, cleft[0]?.[1] ?? 130]} />
+        <Callout k="l-word" x={12} y={also ? 142 : 138} size={also ? 13 : 15} lines={[word]} to={[(cleft[0]?.[0] ?? 130) - 4, cleft[0]?.[1] ?? 130]} />
         <Label x={72} y={256}>{"next cell"}</Label>
-        {action === "reuptake" ? <Callout k="l-pump" x={292} y={92} lines={["pump"]} to={[268, 104]} active={w} /> : null}
+        {action === "reuptake" ? <Callout k="l-pump" x={292} y={92} size={also ? 13 : 15} lines={also ? [transmitter, "pump"] : ["pump"]} to={[268, 104]} active={w} /> : null}
+        {also ? <Callout k="l-pump2" x={8} y={98} size={13} lines={[also, "pump"]} to={[100, 106]} active={w} /> : null}
         {action === "gaba" ? (
           <>
             <Callout k="l-rec" x={238} y={196} lines={["GABA-A", "receptor"]} to={[208, 172]} />
@@ -161,7 +174,7 @@ export function SynapseSketch({ medName, action, transmitter, title, caption }: 
         ]}
       />
       <T v="reading" accessibilityLiveRegion="polite">
-        {SAY[action][state]}
+        {also && action === "reuptake" ? SAY_TWO[state] : SAY[action][state]}
       </T>
       {caption ? (
         <T v="small" tone="muted">

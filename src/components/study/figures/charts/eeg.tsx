@@ -1,5 +1,5 @@
 import type { FigureDef } from "../types";
-import { Arrow, Axes, FILL, L, Line, P, T, callouts, plot, polar } from "./kit";
+import { Arrow, Axes, FILL, L, Line, P, T, callouts, plot } from "./kit";
 
 /** A trace over [x0, x1] at baseline y: fn(u) gives the upward deflection for u in 0..1 (u = fraction of the trace). */
 function trace(x0: number, x1: number, y: number, fn: (u: number) => number, n = 400) {
@@ -20,7 +20,7 @@ const eegWaves: FigureDef = {
   id: "eeg-rhythms",
   textScale: 1.62,
   title: "The four EEG rhythms, one second each",
-  viewBox: "0 0 420 300",
+  viewBox: "0 0 420 322",
   summary: "One second of each EEG rhythm: fast low beta, alpha at about 10 per second, slower theta, and slow tall delta.",
   art: (
     <g>
@@ -29,10 +29,10 @@ const eegWaves: FigureDef = {
       <P d={trace(W0, W1, ROW[2], (u) => sine(16, 6, 1)(u) + noise(3)(u))} w={1.3} />
       <P d={trace(W0, W1, ROW[3], (u) => sine(26, 2, 0.5)(u) + noise(3)(u))} w={1.3} tone="red" />
       {ROW.map((y, i) => <T key={i} x={60} y={y + 4} size={9} anchor="end" muted>{["20 Hz", "10 Hz", "6 Hz", "2 Hz"][i]}</T>)}
-      <Line x1={W0} y1={290} x2={W1} y2={290} w={2} />
-      <Line x1={W0} y1={285} x2={W0} y2={295} w={2} />
-      <Line x1={W1} y1={285} x2={W1} y2={295} w={2} />
-      <T x={230} y={286} size={9} muted>1 second</T>
+      <Line x1={W0} y1={298} x2={W1} y2={298} w={2} />
+      <Line x1={W0} y1={293} x2={W0} y2={303} w={2} />
+      <Line x1={W1} y1={293} x2={W1} y2={303} w={2} />
+      <T x={230} y={316} size={9} muted>1 second</T>
       <Line x1={404} y1={240} x2={404} y2={280} w={2} />
       <T x={400} y={236} size={8} anchor="end" muted>50 µV</T>
     </g>
@@ -155,7 +155,7 @@ const hypA = callouts(
 );
 const hypB = callouts(
   [
-    { id: "cycle", name: "One cycle, about 90 min", at: [HX(2.2), 184], about: "NREM and REM alternate in cycles of about 90 minutes, 4 to 6 times a night." },
+    { id: "cycle", name: "One cycle, about 90 min", at: [HX(0.3), 168], about: "NREM and REM alternate in cycles of about 90 minutes, 4 to 6 times a night." },
     { id: "wake", name: "Brief awakening", at: [HX(3.08), HY.W], about: "Short awakenings are normal and usually not remembered." },
     { id: "remlate", name: "REM lengthens", at: [HX(7.5), HY.R], about: "REM periods get longer towards morning, so most dreaming and REM happen in the last third of the night. Overall REM is about 20 to 25 percent of sleep." },
   ],
@@ -178,122 +178,10 @@ const hypnogram: FigureDef = {
       <Axes x={54} y={176} w={226} h={150} />
       {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((h) => <T key={h} x={HX(h)} y={188} size={9} muted>{h}</T>)}
       <T x={HX(8)} y={200} size={9} anchor="end" muted>hours asleep</T>
-      <Arrow x1={HX(0.3)} y1={184} x2={HX(1.75)} y2={184} both size={4} w={1} />
+      <Arrow x1={HX(0.3)} y1={168} x2={HX(1.75)} y2={168} both size={4} w={1} />
     </g>
   ),
   labels: [...hypA.labels, ...hypB.labels],
-};
-
-/* ---------- 5. EEG 10-20 system ---------- */
-// Reference checked: International 10-20 system: electrodes at 10 and 20 percent distances between nasion, inion and the
-// preauricular points; letters Fp, F, C, T, P, O; odd numbers left, even right, z midline (Wikimedia Commons 10-20 diagram; NCBI Bookshelf, StatPearls: EEG).
-const HC = { x: 130, y: 172 };
-const R = 104;
-const ELEC: [string, number, number][] = [
-  ["Fp1", R, -18], ["Fp2", R, 18], ["F7", R, -54], ["F8", R, 54], ["T3", R, -90], ["T4", R, 90], ["T5", R, -126], ["T6", R, 126], ["O1", R, -162], ["O2", R, 162],
-  ["F3", R * 0.62, -38], ["F4", R * 0.62, 38], ["P3", R * 0.62, -142], ["P4", R * 0.62, 142], ["Fz", R * 0.5, 0], ["Pz", R * 0.5, 180], ["C3", R * 0.5, -90], ["C4", R * 0.5, 90], ["Cz", 0, 0],
-];
-/** The right-hand edge of an electrode, where a leader line can touch it without hiding its name. */
-const E = (name: string): [number, number] => {
-  const e = ELEC.find((x) => x[0] === name)!;
-  const [x, y] = polar(HC.x, HC.y, e[1], e[2]);
-  return [x + 11, y];
-};
-const tenC = callouts(
-  [
-    { id: "nasion", name: "Nasion (front)", at: [HC.x, HC.y - R - 20], about: "The dip between the eyes at the top of the nose. Measurements start here and run back to the inion." },
-    { id: "fp", name: "Fp and F: frontal", at: E("Fp1"), about: "Fp is frontopolar, over the forehead; F is frontal. Eye blinks and eye movements show up most here." },
-    { id: "c", name: "C: central", at: E("C4"), about: "Over the motor and sensory strips. Cz sits at the vertex, the top of the head." },
-    { id: "t", name: "T: temporal", at: E("T4"), about: "Over the temporal lobes, where the commonest focal epilepsy arises. T3 and T4 are called T7 and T8 in the newer naming." },
-    { id: "p", name: "P: parietal", at: E("P4"), about: "Over the parietal lobes." },
-    { id: "o", name: "O: occipital", at: E("O2"), about: "Over the visual cortex at the back, where the alpha rhythm is strongest." },
-    { id: "z", name: "z: midline", at: E("Fz"), about: "A z (zero) marks the midline: Fz, Cz, Pz. Odd numbers are on the left, even numbers on the right." },
-    { id: "spacing", name: "10 and 20 percent steps", at: [HC.x - 28, HC.y - 10], about: "Electrodes sit at 10 or 20 percent of the total distance front to back and ear to ear, so the map fits any head size." },
-    { id: "ear", name: "Ear reference (A1, A2)", at: [HC.x + R + 14, HC.y], about: "Ear lobe electrodes are often used as a reference. A standard recording uses 19 scalp electrodes plus references." },
-  ],
-);
-const tenTwenty: FigureDef = {
-  id: "eeg-10-20",
-  title: "The 10-20 EEG electrode map",
-  viewBox: "0 0 262 320",
-  summary: "Seen from above with the nose at the top, 19 EEG electrodes are placed at 10 and 20 percent steps across the head and named by brain region and side.",
-  art: (
-    <g>
-      <path d={`M${HC.x - 12},${HC.y - R - 8} L${HC.x},${HC.y - R - 24} L${HC.x + 12},${HC.y - R - 8}`} className={`${FILL.n} stroke-foreground`} strokeWidth={1.5} />
-      <ellipse cx={HC.x - R - 8} cy={HC.y} rx={9} ry={20} className={`${FILL.n} stroke-foreground`} strokeWidth={1.5} />
-      <ellipse cx={HC.x + R + 8} cy={HC.y} rx={9} ry={20} className={`${FILL.n} stroke-foreground`} strokeWidth={1.5} />
-      <circle cx={HC.x} cy={HC.y} r={R + 6} className={`${FILL.a} stroke-foreground`} strokeWidth={2} />
-      <circle cx={HC.x} cy={HC.y} r={R} className="fill-none stroke-muted-foreground" strokeWidth={0.8} strokeDasharray="3 3" />
-      <circle cx={HC.x} cy={HC.y} r={R * 0.5} className="fill-none stroke-muted-foreground" strokeWidth={0.8} strokeDasharray="3 3" />
-      <line x1={HC.x} y1={HC.y - R} x2={HC.x} y2={HC.y + R} className="stroke-muted-foreground" strokeWidth={0.8} strokeDasharray="3 3" />
-      <line x1={HC.x - R} y1={HC.y} x2={HC.x + R} y2={HC.y} className="stroke-muted-foreground" strokeWidth={0.8} strokeDasharray="3 3" />
-      {ELEC.map(([n, r, a]) => {
-        const [x, y] = polar(HC.x, HC.y, r, a);
-        return (
-          <g key={n}>
-            <circle cx={x} cy={y} r={11} className={`${FILL.n} stroke-foreground`} strokeWidth={1.2} />
-            <T x={x} y={y + 3} size={7.5} bold>{n}</T>
-          </g>
-        );
-      })}
-      <T x={HC.x - R - 8} y={HC.y + 34} size={8} muted>A1</T>
-      <T x={HC.x + R + 8} y={HC.y + 34} size={8} muted>A2</T>
-      <T x={HC.x} y={HC.y + R + 22} size={8} muted>inion (back)</T>
-      <T x={20} y={20} size={8} anchor="start" muted>left</T>
-      <T x={240} y={20} size={8} anchor="end" muted>right</T>
-    </g>
-  ),
-  labels: tenC.labels,
-};
-
-/* ---------- 6. ECT electrode placements ---------- */
-// Reference checked: bitemporal (both temples, about 2.5 cm above the midpoint of the line from the outer eye corner to the
-// ear opening), bifrontal (about 5 cm above each outer eye corner), right unilateral d'Elia placement (right temple and
-// just right of the vertex) (NCBI Bookshelf, StatPearls: Electroconvulsive therapy).
-const heads = [70, 210, 350];
-const HR = 52;
-function Head({ x }: { x: number }) {
-  return (
-    <g>
-      <path d={`M${x - 8},${110 - HR - 4} L${x},${110 - HR - 16} L${x + 8},${110 - HR - 4}`} className={`${FILL.n} stroke-foreground`} strokeWidth={1.2} />
-      <ellipse cx={x - HR - 4} cy={110} rx={6} ry={12} className={`${FILL.n} stroke-foreground`} strokeWidth={1.2} />
-      <ellipse cx={x + HR + 4} cy={110} rx={6} ry={12} className={`${FILL.n} stroke-foreground`} strokeWidth={1.2} />
-      <circle cx={x} cy={110} r={HR} className={`${FILL.a} stroke-foreground`} strokeWidth={1.5} />
-    </g>
-  );
-}
-function Pad({ at }: { at: [number, number] }) {
-  return <circle cx={at[0]} cy={at[1]} r={8} className="fill-chart-5 stroke-foreground" strokeWidth={1.2} />;
-}
-const bt: [number, number][] = [polar(heads[0], 110, HR - 6, -70), polar(heads[0], 110, HR - 6, 70)];
-const bf: [number, number][] = [polar(heads[1], 110, HR - 8, -28), polar(heads[1], 110, HR - 8, 28)];
-const rul: [number, number][] = [polar(heads[2], 110, HR - 6, 70), polar(heads[2], 110, 16, 70)];
-const eegLead: [number, number][] = [polar(heads[2], 110, HR - 6, -18), polar(heads[2], 110, HR - 6, 18)];
-const ectLabels = [
-  L("bt", "Bitemporal", bt[0][0], bt[0][1], "One electrode on each temple. Fastest and most reliable for very ill, suicidal or catatonic patients, but most memory side effects."),
-  L("bf", "Bifrontal", bf[1][0], bf[1][1], "About 5 cm above each outer eye corner. Similar effectiveness with less effect on verbal memory than bitemporal."),
-  L("rul", "Right unilateral", rul[0][0], rul[0][1], "One electrode on the right temple and one just right of the top of the head. Fewest memory effects; needs a dose about 6 times the seizure threshold to work well."),
-  L("vertex", "Vertex pad", rul[1][0], rul[1][1], "The second electrode in right unilateral placement sits just to the right of the vertex, keeping current away from the left (language) hemisphere."),
-  L("eeg", "EEG leads", eegLead[0][0], eegLead[0][1], "Two forehead EEG leads record the seizure, which should last at least about 15 to 25 seconds; a cuffed arm shows the motor seizure despite the muscle relaxant."),
-];
-const ect: FigureDef = {
-  id: "ect-from-above",
-  textScale: 1.62,
-  title: "ECT electrode placements, seen from above",
-  viewBox: "0 0 420 186",
-  summary: "The three ECT electrode placements: bitemporal on both temples, bifrontal on the forehead, and right unilateral on the right temple and near the top of the head.",
-  art: (
-    <g>
-      {heads.map((x) => <Head key={x} x={x} />)}
-      {bt.map((p, i) => <Pad key={`a${i}`} at={p} />)}
-      {bf.map((p, i) => <Pad key={`b${i}`} at={p} />)}
-      {rul.map((p, i) => <Pad key={`c${i}`} at={p} />)}
-      {eegLead.map((p, i) => <circle key={`e${i}`} cx={p[0]} cy={p[1]} r={4} className="fill-foreground" />)}
-      {heads.map((x) => <T key={x} x={x} y={36} size={8} muted>nose</T>)}
-      <T x={heads[2] - 40} y={178} size={8} muted>left</T><T x={heads[2] + 40} y={178} size={8} muted>right</T>
-    </g>
-  ),
-  labels: ectLabels,
 };
 
 /* ---------- 7. two process model with sleep hygiene ---------- */
@@ -323,11 +211,11 @@ const twoA = callouts(
 );
 const twoB = callouts(
   [
-    { id: "h1", name: "1 Same wake time, light", at: [TT(7.2), 196], about: "Get up at the same time every day, weekends too, and get daylight in the first hour." },
-    { id: "h2", name: "2 Caffeine before 2 pm", at: [TT(14), 196], about: "Caffeine lasts for hours, so avoid tea, coffee and colas in the afternoon and evening. Avoid alcohol and nicotine near bedtime too." },
-    { id: "h3", name: "3 Dim light, screens off", at: [TT(21.5), 196], about: "Dim the lights and put screens away about an hour before bed." },
-    { id: "h4", name: "4 Wind-down routine", at: [TT(22.4), 196], about: "A calm, repeated routine, with worries written down earlier in the evening." },
-    { id: "h5", name: "5 Bed only for sleep", at: [TT(23.2), 196], about: "Go to bed only when sleepy; if awake for about 20 minutes, get up and return when sleepy. This is stimulus control, the core of CBT for insomnia." },
+    { id: "h1", name: "Same wake time, light", at: [TT(7.2), 196], about: "Get up at the same time every day, weekends too, and get daylight in the first hour." },
+    { id: "h2", name: "Caffeine before 2 pm", at: [TT(14), 188], about: "Caffeine lasts for hours, so avoid tea, coffee and colas in the afternoon and evening. Avoid alcohol and nicotine near bedtime too." },
+    { id: "h3", name: "Dim light, screens off", at: [TT(21.5), 196], about: "Dim the lights and put screens away about an hour before bed." },
+    { id: "h4", name: "Wind-down routine", at: [TT(22.4), 196], about: "A calm, repeated routine, with worries written down earlier in the evening." },
+    { id: "h5", name: "Bed only for sleep", at: [TT(23.2), 196], about: "Go to bed only when sleepy; if awake for about 20 minutes, get up and return when sleepy. This is stimulus control, the core of CBT for insomnia." },
   ],
 );
 const twoProcess: FigureDef = {
@@ -343,11 +231,11 @@ const twoProcess: FigureDef = {
       <P d={plot(SS, 7, 31, (h) => 40 + (h - 7) * 10, (v) => VY(v), 200)} tone="acc" w={2.5} />
       <P d={plot(CC, 7, 31, (h) => 40 + (h - 7) * 10, (v) => VY(v), 200)} tone="red" w={2.5} dash />
       <Axes x={40} y={190} w={250} h={160} />
-      {[7, 11, 15, 19, 23, 3, 7].map((h, i) => <T key={i} x={40 + i * 40} y={206} size={8} muted>{`${String(h).padStart(2, "0")}:00`}</T>)}
+      {[7, 11, 15, 19, 23, 3].map((h, i) => <T key={i} x={40 + i * 40} y={206} size={8} muted>{`${String(h).padStart(2, "0")}:00`}</T>)}
       {[7.2, 14, 21.5, 22.4, 23.2].map((h) => <path key={h} d={`M${TT(h)},190 l-4,-8 l8,0 Z`} className="fill-foreground" />)}
     </g>
   ),
   labels: [...twoA.labels, ...twoB.labels],
 };
 
-export const EEG: FigureDef[] = [eegWaves, sleepTraces, spikeWave, hypnogram, tenTwenty, ect, twoProcess];
+export const EEG: FigureDef[] = [eegWaves, sleepTraces, spikeWave, hypnogram, twoProcess];
