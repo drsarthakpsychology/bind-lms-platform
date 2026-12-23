@@ -965,7 +965,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Hartley's associationism, which influenced structuralism only",
       "Locke's empiricism, which influenced behaviourism",
       "Berkeley's idealism, which influenced psychoanalysis",
-      "Kant's rationalist position, which influenced the nativist and holistic outlook of Gestalt psychology",
+      "Kant's rationalism, which influenced Gestalt psychology",
     ],
     answer: 3,
     explanation:

@@ -179,7 +179,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "Groupthink in both projects",
       "Social facilitation in both projects",
-      "Social compensation in the high-stakes project, and the 'sucker effect' (not wanting to carry loafers) in the low-stakes one",
+      "Social compensation, then the 'sucker effect'",
       "Deindividuation in the high-stakes project",
     ],
     answer: 2,
@@ -285,9 +285,9 @@ export const QUESTIONS: PrepQuestion[] = [
       "A hiring panel of four must choose between two candidates. Before the meeting, each member receives some information. Information favouring Candidate X is given to all four members; most information favouring Candidate Y, who is in fact the better candidate, is spread so that each member gets a different piece. In discussion, members mostly talk about the facts they all share, and they choose Candidate X.",
     options: [
       "Deindividuation",
-      "Social facilitation",
+      "Social facilitation by the other members",
       "Social loafing on a physical task",
-      "The hidden profile (common knowledge) effect: groups discuss shared information more than unshared information",
+      "The hidden profile (common knowledge) effect",
     ],
     answer: 3,
     explanation:
@@ -1030,9 +1030,9 @@ export const QUESTIONS: PrepQuestion[] = [
       "Women undergraduates who are strong at maths take a difficult maths test. Group 1 is told that the test has shown gender differences in the past. Group 2 is told that the test has never shown gender differences. Men in both conditions score similarly. Women in Group 1 score much lower than men, while women in Group 2 score about the same as men. In a follow-up, teaching women about stereotype threat before the test reduces the gap in Group 1.",
     options: [
       "The test was easier in Group 2",
-      "Women have lower maths ability than men",
+      "Women have lower ability in maths than men do",
       "Men performed better because of social facilitation",
-      "The performance gap in Group 1 is caused by the situational threat of confirming a stereotype, not by a fixed difference in ability",
+      "The Group 1 gap comes from stereotype threat",
     ],
     answer: 3,
     explanation:

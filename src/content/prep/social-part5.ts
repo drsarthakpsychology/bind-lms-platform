@@ -141,7 +141,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Ease of escape had no effect for anyone",
       "All participants helped only to avoid watching her suffer",
       "Empathy reduced helping",
-      "High empathy produced helping that did not depend on escaping one's own distress, supporting an altruistic motive",
+      "High empathy led to helping from an altruistic motive",
     ],
     answer: 3,
     explanation:
@@ -480,7 +480,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "In one condition of a study, children watch a film in which an adult attacks a doll and is then praised and given sweets. In another, the adult is scolded and warned. Later, children who saw the model punished copy fewer of the aggressive acts. However, when all children are then offered stickers for showing the experimenter what the model did, the two groups copy the acts equally well.",
     options: [
       "The punished group never learned the behaviour",
-      "Vicarious punishment reduced the performance of aggression, but the children in both groups had learned the behaviour equally; learning and performance are different",
+      "Both groups learned it, but one performed it less",
       "Rewards make children forget what they saw",
       "Observational learning does not occur in children",
     ],
@@ -738,7 +738,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "A study in Jaipur compared couples in arranged marriages with couples in 'love marriages', measuring love with a standard love scale. In love marriages, reported love was highest in the first years and then declined. In arranged marriages, love started lower but rose over time and, after about five years, was higher than in the love marriages.",
     options: [
-      "Love can grow within committed relationships, and the course of love may depend on cultural expectations about marriage",
+      "Love can grow over time, and culture may shape its course",
       "Arranged marriages never involve love",
       "Love always declines over time in every marriage",
       "Love marriages always produce more love than arranged marriages",
@@ -908,10 +908,10 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "In a survey in a north Indian city, members of a religious minority group were asked about their economic position. Those who felt their group was worse off than the majority group, and believed this gap was unfair and growing, expressed more negative attitudes towards the majority and more support for collective action. Those who felt personally badly off but saw their group as doing as well as others showed much weaker intergroup hostility.",
     options: [
-      "Relative deprivation theory, specifically fraternal (group-based) deprivation",
+      "Relative deprivation theory",
       "Mere exposure",
       "Social facilitation",
-      "The matching hypothesis",
+      "The matching hypothesis of attraction",
     ],
     answer: 0,
     explanation:

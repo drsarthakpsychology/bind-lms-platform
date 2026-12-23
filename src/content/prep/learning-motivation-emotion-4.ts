@@ -109,8 +109,8 @@ export const QUESTIONS_4: PrepQuestion[] = [
       "Participants were injected with adrenaline (epinephrine) or a placebo, supposedly a vitamin. Some adrenaline participants were told the correct side effects (racing heart, trembling), some were misinformed, and some were told nothing. Each then waited with a confederate who acted euphoric. Misinformed and uninformed participants showed and reported more euphoria than informed participants.",
     options: [
       "Adrenaline directly causes euphoria",
-      "When people are aroused without an explanation, they look to the situation to label the arousal, and the label shapes the emotion",
-      "The confederate had no effect",
+      "Unexplained arousal is labelled from the situation",
+      "The confederate had no effect on what participants felt",
       "Placebo participants felt the strongest emotion",
     ],
     answer: 1,
@@ -581,8 +581,8 @@ export const QUESTIONS_4: PrepQuestion[] = [
     passage:
       "Patient SM has a rare genetic condition (Urbach-Wiethe disease) that destroyed both amygdalae. She cannot recognise fear in other people's faces, though she recognises other expressions. In a pet shop she handled snakes and spiders with curiosity, and in a haunted house she was not frightened. She has been held up at knifepoint and reported no fear. She experiences other emotions normally.",
     options: [
-      "The amygdala plays a key role in experiencing fear and recognising it in others",
-      "The amygdala is needed for all emotions",
+      "The amygdala plays a key role in fear",
+      "The amygdala is needed for all of the emotions",
       "Fear is learnt only through language",
       "SM is pretending",
     ],
@@ -995,7 +995,7 @@ export const QUESTIONS_4: PrepQuestion[] = [
     options: [
       "The film's images alone determined the stress response",
       "Sound always increases stress",
-      "Changing how the events were appraised changed the emotional and physiological response to the same images",
+      "Appraisal changes the emotional response",
       "The silent group was most stressed",
     ],
     answer: 2,

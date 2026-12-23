@@ -136,7 +136,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
       "The horses (senses) are allowed to choose the road",
       "The lord of the chariot (self) takes the reins directly",
       "The chariot (body) is made stronger",
-      "The charioteer (intellect, buddhi) holds the reins (mind) firmly, so the senses are directed",
+      "The charioteer (intellect) holds the reins (mind) firmly",
     ], 3,
     "The text goes on: one who lacks discrimination, with an uncontrolled mind, has senses like vicious horses; one with discrimination and a controlled mind has senses like good horses. Control flows from buddhi through manas to the senses. Strengthening the body does not address control. The self in this picture is the passenger and witness, not the driver.",
     { ref: "Katha Upanishad 1.3.3 to 6" }),
@@ -244,7 +244,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
     "Which modern intervention most closely parallels this sutra?",
     [
       "Systematic desensitisation",
-      "Loving-kindness and compassion-focused practices that cultivate prosocial emotions to reduce distress",
+      "Loving-kindness meditation",
       "Token economy",
       "Free association",
     ], 1,
@@ -621,8 +621,8 @@ export const QUESTIONS_1: PrepQuestion[] = [
     "Alan Roland, who worked as a psychoanalyst with patients in India and Japan, described an Indian 'familial self' marked by intense emotional connectedness, a 'we-self' and sensitivity to hierarchy, alongside a 'spiritual self'. He contrasted this with the American 'individualised self'.",
     "Which implication for psychotherapy in India follows most directly from Roland's account?",
     [
-      "Therapists should understand family embeddedness and hierarchy, and may work with the family and with the client's spiritual frame rather than assume Western individuation as the goal",
-      "Therapy should always push the client to separate from the family",
+      "Therapists should respect family ties and the client's spiritual frame",
+      "Therapy should always push the client to separate from the wider family",
       "Family members must never be involved",
       "Spiritual beliefs should be treated as symptoms",
     ], 0,

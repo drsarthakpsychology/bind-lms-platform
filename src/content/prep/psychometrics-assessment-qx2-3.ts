@@ -108,7 +108,7 @@ export const QUESTIONS: PrepQuestion[] = [
   num("paq2-216", "rorschach", 3,
     "A Comprehensive System protocol has R = 24, with form quality ordinary or better (+ or o) on 14 responses and minus (−) on 6. What are X+% and X−%?",
     ["X+% = .58, X−% = .25", "X+% = .25, X−% = .58", "X+% = .83, X−% = .25", "X+% = .58, X−% = .17"], 0,
-    "X+% = (FQ+ plus FQo)/R = 14/24 = .58; X−% = FQ−/R = 6/24 = .25. An X−% of .25 is well above typical adult values (around .15 or less), suggesting perceptual distortion. Reversing the two swaps the indices. .83 would add the unusual (u) responses as well. .17 divides 6 by 36.",
+    "X+% = (FQ+ plus FQo)/R = 14/24 = .58; X−% = FQ−/R = 6/24 = .25. An X−% of .25 is well above typical adult values (around .15 or less), suggesting perceptual distortion. Reversing the two swaps the indices. .83 adds the minus responses to the good ones (20/24). .17 divides 6 by 36.",
     { ...MCP, ref: R }),
   num("paq2-217", "rorschach", 4,
     "A protocol has M = 5 and WSumC = 3.5, and es components FM 4, m 2, SumC′ 1, SumT 1, SumV 0, SumY 1. What are EA and es?",

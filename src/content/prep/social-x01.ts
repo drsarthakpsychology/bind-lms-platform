@@ -114,8 +114,8 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     { exams: NM, ref: "Snyder & Swann 1978" }),
 
   mcq("socx-019", "social-cognition", 4,
-    "A meta-analysis by Oswald and colleagues examined how well the Implicit Association Test (IAT) predicts discriminatory behaviour. It concluded that",
-    ["near-perfect prediction of discriminatory behaviour", "that the IAT cannot measure anything at all", "weak prediction, about as good as explicit measures", "that explicit measures are completely useless"], 2,
+    "A meta-analysis by Oswald and colleagues examined how well the Implicit Association Test (IAT) predicts discriminatory behaviour. It reported",
+    ["near-perfect prediction of discriminatory behaviour", "no measurable associations on the IAT at all", "weak prediction, about as good as explicit measures", "no predictive value for explicit measures"], 2,
     "Oswald and colleagues found a small average correlation, around 0.15, between IAT scores and criterion behaviours, not better than explicit measures; other analyses report somewhat larger values, and the debate continues. Almost perfect prediction is far from the evidence. The IAT does measure association strength reliably enough for group research. Explicit measures predicted behaviour about as well, so they are not useless.",
     { exams: NM, ref: "Oswald, Mitchell, Blanton, Jaccard & Tetlock 2013; Greenwald et al. 2009" }),
 
@@ -340,7 +340,7 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     [
       "Silver medallists were simply more tired",
       "Bronze medallists were rated by more generous judges",
-      "Upward and downward counterfactual comparisons shaped how each group felt",
+      "Thoughts of what might have been shaped their feelings",
       "Objective achievement always determines happiness",
     ], 2,
     "Silver medallists compared themselves with the gold they nearly won, an upward counterfactual, while bronze medallists compared themselves with missing a medal, a downward counterfactual, so the less successful group felt better. Tiredness was not measured and would not explain the interview content. The same raters judged both groups. Silver is the better objective result, so objective achievement did not determine happiness.",
@@ -350,7 +350,7 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     "In a 'perception' task, participants memorised either the words 'adventurous' and 'independent' or 'reckless' and 'aloof'. In a supposedly separate study, they read about Donald, who plans to sail across the Atlantic and rarely relies on others. Those who had memorised positive words rated Donald more favourably than those who had memorised negative words. Priming had no effect when the words did not fit Donald's behaviour.",
     "What does this study show?",
     [
-      "Recently activated concepts can shape how ambiguous behaviour is interpreted, if they are applicable",
+      "Recently activated ideas can shape judgement if they fit",
       "People always ignore earlier tasks when judging others",
       "Any word, relevant or not, changes impressions equally",
       "Donald's behaviour was clearly negative",
@@ -363,7 +363,7 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     "Which concept best explains these results?",
     [
       "The bystander effect",
-      "Motivated reasoning, with personally threatening conclusions being judged more critically",
+      "Motivated reasoning",
       "Social loafing",
       "The mere exposure effect",
     ], 1,

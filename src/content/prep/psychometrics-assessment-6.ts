@@ -689,7 +689,7 @@ export const QUESTIONS_6: PrepQuestion[] = [
     passage:
       "Patient A, after a frontal tumour resection, makes many perseverative errors on the WCST but has normal immediate and delayed recall on the AVLT. Patient B, after herpes encephalitis affecting the medial temporal lobes, has severely impaired AVLT delayed recall but completes all six WCST categories with few errors.",
     options: [
-      "A double dissociation between executive set-shifting and episodic memory, supporting separate underlying systems",
+      "A double dissociation between set-shifting and memory",
       "A single dissociation, which cannot separate the two functions",
       "That both patients have the same deficit",
       "That the WCST is a memory test",
@@ -924,8 +924,8 @@ export const QUESTIONS_6: PrepQuestion[] = [
       "A 68-year-old retired teacher reports forgetting appointments for a year. His wife says he has also become withdrawn, sleeps poorly and has lost interest in his garden. He scored 25/30 on the MoCA in the outpatient clinic.",
     options: [
       "Diagnose dementia from the MoCA score alone",
-      "Reassure him, since 25 is close to normal",
-      "Do a detailed neuropsychological assessment of memory, executive function, language and visuospatial skills, with formal assessment of depression, because depression can mimic or accompany early dementia",
+      "Reassure him, since a score of 25 is close to normal",
+      "Do full cognitive testing and assess depression",
       "Give only a personality inventory",
     ],
     answer: 2,

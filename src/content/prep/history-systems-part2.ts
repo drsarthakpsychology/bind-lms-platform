@@ -309,7 +309,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "In the late 1950s, a young linguist published a long critical review of a book that explained language as verbal behaviour shaped by reinforcement. He argued that children produce sentences they have never heard, learn grammar without systematic reinforcement, and acquire complex rules quickly, so language cannot be explained by conditioning alone. The review was widely read and is often cited as a turning point.",
     options: [
       "Watson's critique of structuralism",
-      "Chomsky's critique of Skinner, which contributed to the decline of behaviourism and the rise of cognitive psychology",
+      "Chomsky's critique of Skinner's behaviourism",
       "Wertheimer's critique of associationism",
       "Rogers' critique of psychoanalysis",
     ],
@@ -658,7 +658,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "A mathematics teacher is unhappy that her students can recite the formula for the area of a parallelogram but cannot solve problems with unusual shapes. Instead of drilling the formula, she shows a parallelogram and asks students to look at how a triangle cut from one end could be moved to the other end to form a rectangle. Students then solve new problems by seeing the structure of each shape for themselves.",
     options: [
-      "Wertheimer's Gestalt account of productive thinking, which emphasises understanding the structure of a problem rather than blind repetition",
+      "Wertheimer's account of productive thinking",
       "Thorndike's law of exercise",
       "Watson's conditioning of emotional responses",
       "Ebbinghaus's rote learning of nonsense syllables",

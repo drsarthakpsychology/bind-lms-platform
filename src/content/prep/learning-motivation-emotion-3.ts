@@ -187,8 +187,8 @@ export const QUESTIONS_3: PrepQuestion[] = [
       "Percentage correct at three arousal levels. Simple task (sorting cards by colour): low 70%, moderate 88%, high 90%. Complex task (solving reasoning problems): low 60%, moderate 78%, high 55%.",
     options: [
       "Arousal helps both tasks equally",
-      "High arousal is best for every task",
-      "The optimal arousal level is lower for the complex task, which is harmed by high arousal, while the simple task holds up well at high arousal",
+      "High arousal gives the best performance on every kind of task",
+      "The best arousal level is lower for the complex task",
       "Arousal has no effect on the simple task",
     ],
     answer: 2,
@@ -536,8 +536,8 @@ export const QUESTIONS_3: PrepQuestion[] = [
     passage:
       "Students worked on interesting block puzzles in three sessions. In session 2, one group was paid a dollar for each puzzle solved; the other group was not paid. In session 3 neither group was paid. During a free-choice period in each session, when the experimenter left the room, the paid group spent less time on the puzzles in session 3 than in session 1, while the unpaid group's time stayed about the same.",
     options: [
-      "Payment increased intrinsic interest",
-      "Contingent payment undermined intrinsic motivation, shown once the payment was withdrawn",
+      "Payment increased intrinsic interest in puzzles",
+      "Payment undermined intrinsic motivation",
       "Both groups lost interest equally",
       "The puzzles were too difficult",
     ],
@@ -993,8 +993,8 @@ export const QUESTIONS_3: PrepQuestion[] = [
     passage:
       "After scoring poorly in two statistics tests, Meera says, 'I am just not a maths person; there is no point trying.' She has stopped attending tutorials. Her counsellor notices that she prepared for the tests only the night before, using rereading.",
     options: [
-      "Her attribution is external and unstable; no help is needed",
-      "She attributes failure to an internal, stable, uncontrollable cause (ability), which lowers expectancy and persistence; attributional retraining towards effort and study strategy is appropriate",
+      "Her attribution is external and unstable; she needs no extra help",
+      "She blames fixed ability; retrain towards effort and strategy",
       "She is attributing failure to luck",
       "Her behaviour shows high achievement motivation",
     ],
