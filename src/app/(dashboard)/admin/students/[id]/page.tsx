@@ -601,6 +601,7 @@ async function CredentialsTab({ id, email, roll, v2 }: { id: string; email: stri
       <CredentialsV2
         manageHref={`/admin/credentials?q=${encodeURIComponent(roll ?? id)}`}
         notReady={Boolean(error)}
+        recordHref={`/api/admin/students/${id}/record`}
         rows={(data ?? []).map((c) => ({
           id: c.id as string,
           title: one(c.achievements as { title?: string } | { title?: string }[] | null)?.title ?? "Credential",

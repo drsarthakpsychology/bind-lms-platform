@@ -152,6 +152,20 @@ The one-phone rule:
 | built | `POST /test-mode/session` | bearer, admins with test mode on | `TestModeSessionBody` | `TestModeSessionResult` | `appTestStudentSignIn` (`src/lib/app-api/auth.ts`): tokens for the test student, no password. The app keeps the admin's tokens to come back |
 | built | `POST /test-mode/reset` | bearer, admins (any), 6 a minute | none | `TestModeResetResult` | `resetTestData`: wipes the test student's progress and everything made in test mode |
 
+### 2.3a End of the course (record and requests)
+
+Code: `src/lib/course-end`. Needs `supabase/migrations_pending/2026_12_23_course_requests.sql`; before it the lists answer `ready: false` and writes answer 503.
+
+| Route | Who | What |
+|---|---|---|
+| `GET /me/record`, `GET /me/record/pdf` | student | Their own one page record, and its PDF inside the answer (`CourseFile`) |
+| `GET /me/requests`, `POST /me/requests`, `DELETE /me/requests/:id` | student | Ask for a letter, a printed certificate or a data copy; cancel one nobody has started |
+| `GET /me/requests/:id/file` | that student only | Their data copy, for 7 days after the admin approves it. An admin gets 404 |
+| `GET /admin/students/:id/record`, `/pdf` | any admin | One student's record |
+| `GET /admin/course-requests` | any admin | The list. The postal address only for the Super Admin |
+| `POST /admin/course-requests/decide` | Super Admin | `approve`, `decline` (reason needed), `ready`, `printed`, `posted`, `collected`, `take_back` |
+| `GET`, `PUT /admin/course-requests/:id/letter`, `GET .../letter/pdf` | read: any admin, write: Super Admin | The draft, the saved wording, the PDF with a blank line to sign. Never sent to the student |
+
 ### 2.4 Home, courses, lectures
 
 | Status | Method and path | Auth | Request | Response | Calls |

@@ -261,6 +261,8 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="map/practice" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       <Stack.Screen name="wall" options={{ title: "Class wall" }} />
       <Stack.Screen name="certificates" options={{ title: "Certificates" }} />
+      <Stack.Screen name="record" options={{ title: "My record" }} />
+      <Stack.Screen name="requests" options={{ title: "My requests" }} />
       <Stack.Screen name="certificate/[id]" options={{ title: "" }} />
       <Stack.Screen name="verify/[certificateId]" options={{ title: "Verify a certificate" }} />
       <Stack.Screen name="search" options={{ headerShown: false, ...m.overlay }} />

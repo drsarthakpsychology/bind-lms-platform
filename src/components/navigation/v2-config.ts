@@ -79,6 +79,8 @@ export const ME_GROUPS: HubGroup[] = [
       { href: "/journey", label: "My journey", icon: "route" },
       { href: "/achievements", label: "Certificates", icon: "award" },
       { href: "/achievements#badges", label: "Badges", icon: "medal" },
+      { href: "/me/record", label: "My record", icon: "fileCheck" },
+      { href: "/me/requests", label: "My requests", icon: "clipboardList" },
       { href: "/leaderboard", label: "Leaderboard", icon: "trophy", full: true },
       { href: "/reflect", label: "Journal", icon: "notebook", flag: "journal", full: true },
     ],

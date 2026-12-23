@@ -83,6 +83,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     rows: [
       { href: "/admin/credentials/studio", label: "Give a certificate", hint: "Make and send certificates", icon: "award", keywords: ["certificate", "issue", "credential"], start: true },
       { href: "/admin/credentials/issued", label: "Certificates given", hint: "Every certificate sent, and revoke", icon: "award", keywords: ["issued", "revoke", "sent"] },
+      { href: "/admin/credentials/requests", label: "Letters, certificates, data", hint: "What students asked for", icon: "fileCheck", keywords: ["letter of recommendation", "lor", "printed certificate", "post", "my data", "request"] },
       { href: "/admin/credentials/types", label: "Certificate types and badges", hint: "The kinds of certificates and badges", icon: "medal", keywords: ["badge", "achievement", "type", "template"] },
       { href: "/admin/credentials/settings", label: "Certificate settings", hint: "Signatures and wording", icon: "settings", keywords: ["signature", "seal"] },
     ],
