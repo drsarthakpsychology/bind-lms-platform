@@ -54,9 +54,14 @@ export function NeedHelp() {
                                 </Tag>
                               ))}
                             </View>
+                            {s.messaged ? (
+                              <T v="small" tone="muted" testID={`help-${s.id}-messaged`}>
+                                {s.messaged}
+                              </T>
+                            ) : null}
                             <Locked>
                               <View style={{ alignSelf: "flex-start" }}>
-                                <SmallButton label="Message" testID={`help-message-${s.id}`} onPress={() => openCompose({ to: [s.id], title: "Checking in" })} />
+                                <SmallButton label="Message" testID={`help-message-${s.id}`} onPress={() => openCompose({ to: [s.id], ...(s.draft ?? d.drafts?.mixed ?? { title: "Checking in" }) })} />
                               </View>
                             </Locked>
                           </View>
@@ -68,7 +73,7 @@ export function NeedHelp() {
                   after:
                     shown.length > 1 ? (
                       <Locked>
-                        <Button kind="quiet" label={`Message all ${shown.length}`} onPress={() => openCompose({ to: shown.map((s) => s.id), title: "Checking in" })} testID="help-message-all" />
+                        <Button kind="quiet" label={`Message all ${shown.length}`} onPress={() => openCompose({ to: shown.map((s) => s.id), ...(d.drafts?.[reason || (NEED_HELP_REASONS.find((r) => shown.every((s) => s.reasons.length === 1 && s.reasons[0]!.key === r.id))?.id ?? "mixed")] ?? { title: "Checking in" }) })} testID="help-message-all" />
                       </Locked>
                     ) : null,
                 })}

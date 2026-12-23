@@ -11,7 +11,7 @@ import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { latest } from "@/lib/people/presence";
 import { loadRoster, type RosterRow } from "@/lib/people/roster-data";
 import { createAdminClient } from "@/lib/supabase/server";
-import { assignmentsTag, attendanceNeeded, attendanceTag, casesBehind, casesTag, quietTag, sortNeedHelp } from "./need-help";
+import { assignmentsTag, attendanceNeeded, attendanceTag, casesBehind, casesTag, draftFor, lastMessaged, MESSAGED_DAYS, messagedLine, NEED_HELP_DRAFTS, quietTag, sortNeedHelp, type SentRow } from "./need-help";
 
 /**
  * The list of students who need help. Who is on it: students of batches that
@@ -39,7 +39,7 @@ export async function loadNeedHelp(now: number = Date.now()): Promise<AdminNeedH
   const unchecked: NeedHelpReason[] = [];
   if (membersRes.error) unchecked.push("attendance", "cases", "assignments");
 
-  const [clinic, unsent] = await Promise.all([
+  const [clinic, unsent, wrote] = await Promise.all([
     clinicReasons(students, members, now).catch((e: unknown) => {
       console.error("need help: clinic", e instanceof Error ? e.message : e);
       unchecked.push("attendance", "cases");
@@ -50,6 +50,7 @@ export async function loadNeedHelp(now: number = Date.now()): Promise<AdminNeedH
       unchecked.push("assignments");
       return new Map<string, number>();
     }),
+    messages(students, now),
   ]);
 
   const seen = new Map(activity.rows.map((r) => [r.id, r.lastSeen]));
@@ -64,9 +65,20 @@ export async function loadNeedHelp(now: number = Date.now()): Promise<AdminNeedH
     ];
     const reasons = tags.filter((t): t is [NeedHelpReason, string] => t[1] !== null).map(([key, label]) => ({ key, label }));
     if (!reasons.length) continue;
-    out.push({ id: s.id, name: s.name, email: s.email, rollNumber: s.roll, cohorts: s.cohorts.filter((c) => running.has(c.id)).map((c) => c.name), reasons });
+    out.push({ id: s.id, name: s.name, email: s.email, rollNumber: s.roll, cohorts: s.cohorts.filter((c) => running.has(c.id)).map((c) => c.name), reasons, ...(messagedLine(wrote.get(s.id), now) ? { messaged: messagedLine(wrote.get(s.id), now) } : {}), draft: draftFor(reasons) });
   }
-  return { students: sortNeedHelp(out), unchecked: [...new Set(unchecked)] };
+  return { drafts: NEED_HELP_DRAFTS, students: sortNeedHelp(out), unchecked: [...new Set(unchecked)] };
+}
+
+/** When an admin last wrote to each student (Messages, by hand). Other notices carry no batch id. Never fails the list. */
+async function messages(students: readonly RosterRow[], now: number): Promise<Map<string, string>> {
+  try {
+    const since = new Date(now - (MESSAGED_DAYS + 1) * 86_400_000).toISOString();
+    const r = await allRows<SentRow>(() => createAdminClient().from("notifications").select("id, user_id, batch_id, created_at").not("batch_id", "is", null).not("sent_by", "is", null).is("credential_id", null).gte("created_at", since).order("id"));
+    return r.error ? new Map() : lastMessaged(r.data ?? [], students.length);
+  } catch {
+    return new Map();
+  }
 }
 
 type Member = { cohort_id: string; user_id: string; added_at: string | null };

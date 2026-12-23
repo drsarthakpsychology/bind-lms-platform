@@ -975,9 +975,13 @@ export function studentDetailsFrom(v: unknown): A.AdminStudentDetails {
 }
 
 /** Students who need help: rows without an id or a reason are left out. */
+const draftOf = (v: unknown): A.NeedHelpDraft | null => (str(obj(v).title) && str(obj(v).text) ? { title: str(obj(v).title), text: str(obj(v).text) } : null);
 export function needHelpFrom(v: unknown): A.AdminNeedHelp {
   const d = obj(v);
+  const all = obj(d.drafts);
+  const plain: A.NeedHelpDraft = { title: "Checking in", text: "" };
   return {
+    drafts: { attendance: draftOf(all.attendance) ?? plain, quiet: draftOf(all.quiet) ?? plain, cases: draftOf(all.cases) ?? plain, assignments: draftOf(all.assignments) ?? plain, mixed: draftOf(all.mixed) ?? plain },
     students: arr(d.students)
       .map((x) => {
         const s = obj(x);
@@ -991,6 +995,8 @@ export function needHelpFrom(v: unknown): A.AdminNeedHelp {
             .map(obj)
             .map((r) => ({ key: str(r.key) as A.NeedHelpReason, label: str(r.label) }))
             .filter((r) => r.key && r.label),
+          ...(strOr(s.messaged) ? { messaged: str(s.messaged) } : {}),
+          ...(draftOf(s.draft) ? { draft: draftOf(s.draft)! } : {}),
         };
       })
       .filter((s) => s.id && s.reasons.length),

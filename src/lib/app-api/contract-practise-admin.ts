@@ -1184,9 +1184,16 @@ export type AdminNeedHelpStudent = {
   /** Running batches only. */
   cohorts: string[];
   reasons: { key: NeedHelpReason; label: string }[];
+  /** An admin wrote to them in the last days: "Messaged yesterday". They come last until then (absent: nobody did, or an older server). */
+  messaged?: string;
+  /** A first draft of the message, which the admin can change (absent from older servers). */
+  draft?: NeedHelpDraft;
 };
+export type NeedHelpDraft = { title: string; text: string };
 export type AdminNeedHelp = {
   students: AdminNeedHelpStudent[];
+  /** Drafts for several students at once: one for each reason, and `mixed` for different reasons (absent from older servers). */
+  drafts?: Record<NeedHelpReason | "mixed", NeedHelpDraft>;
   /** Reasons that could not be checked just now. */
   unchecked: NeedHelpReason[];
 };

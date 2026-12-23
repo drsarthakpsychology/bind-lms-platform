@@ -57,14 +57,14 @@ function PickStudents({ open, onClose, picked, onChange }: { open: boolean; onCl
 /** New message: to some students or a whole cohort. It lands in their bell and as a push, and by email if you want. */
 export function AdminComposeScreen() {
   const c = useTheme();
-  const params = useLocalSearchParams<{ to?: string; cohort?: string; title?: string }>();
+  const params = useLocalSearchParams<{ to?: string; cohort?: string; title?: string; text?: string }>();
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
   const [to, setTo] = React.useState<To>(params.cohort ? "cohort" : "students");
   const [ids, setIds] = React.useState<string[]>(params.to ? String(params.to).split(",").filter(Boolean) : []);
   const [cohort, setCohort] = React.useState(params.cohort ?? "");
   const [title, setTitle] = React.useState(params.title ?? "");
-  const [text, setText] = React.useState("");
+  const [text, setText] = React.useState(params.text ?? "");
   const [email, setEmail] = React.useState(false);
   const [picking, setPicking] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);

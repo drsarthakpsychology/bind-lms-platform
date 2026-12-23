@@ -22,9 +22,11 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: 
  * it" to send the same message by email. Below: what was sent and how many
  * opened it.
  */
-export function NotifyTab({ batches, ready, canWrite, initialTo = [], initialTitle = "", v2 = false }: { batches: NotifyBatch[]; ready: boolean; canWrite: boolean; initialTo?: string[]; /** A title to start with, from the page that opened this. */ initialTitle?: string; /** Admin v2: no own title, hairlines instead of boxes, sent list as a table. */ v2?: boolean }) {
+export function NotifyTab({ batches, ready, canWrite, initialTo = [], initialTitle = "", initialText = "", v2 = false }: { batches: NotifyBatch[]; ready: boolean; canWrite: boolean; initialTo?: string[]; /** A title to start with, from the page that opened this. */ initialTitle?: string; /** A first draft of the message, plain text. */ initialText?: string; /** Admin v2: no own title, hairlines instead of boxes, sent list as a table. */ v2?: boolean }) {
   const [title, setTitle] = React.useState(initialTitle);
-  const [html, setHtml] = React.useState("");
+  // Plain text from the address: escaped, so it can never bring its own tags.
+  const [draft, setDraft] = React.useState(() => (initialText.trim() ? `<p>${initialText.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>` : ""));
+  const [html, setHtml] = React.useState(draft);
   const [key, setKey] = React.useState(0);
   const [alsoEmail, setAlsoEmail] = React.useState(false);
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set(initialTo));
@@ -58,6 +60,7 @@ export function NotifyTab({ batches, ready, canWrite, initialTo = [], initialTit
     else {
       setResult({ ok: true, text: `Sent to ${r.created} student${r.created === 1 ? "" : "s"}.${alsoEmail ? ` Emailed ${r.emailed}${r.emailQueued ? `, ${r.emailQueued} waiting for tomorrow` : ""}${r.emailFailed ? `, ${r.emailFailed} emails failed (see Failed)` : ""}.` : ""}` });
       setTitle("");
+      setDraft("");
       setHtml("");
       setKey((k) => k + 1);
       setSelected(new Set());
@@ -92,7 +95,7 @@ export function NotifyTab({ batches, ready, canWrite, initialTo = [], initialTit
           </div>
           <div className="space-y-1.5">
             <span className="text-sm font-semibold">Message</span>
-            <RichEditor key={key} onChange={setHtml} minHeight="9rem" placeholder="Type it like a chat. Use the buttons for bold, lists or links." ariaLabel="Notification message" />
+            <RichEditor key={key} initialHtml={draft} onChange={setHtml} minHeight="9rem" placeholder="Type it like a chat. Use the buttons for bold, lists or links." ariaLabel="Notification message" />
           </div>
           <label className={v2 ? "flex min-h-11 items-start gap-3 py-1 type-small" : "flex items-start gap-2 rounded-xl border-2 border-foreground/15 bg-card p-3 text-sm"}>
             <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={alsoEmail} onChange={(e) => setAlsoEmail(e.target.checked)} />

@@ -31,7 +31,7 @@ export function AdminTop() {
 export const openStudent = (id: string, tab?: string) => pushOnce(`/student/${encodeURIComponent(id)}${tab ? `?tab=${tab}` : ""}`);
 
 /** Open New message, optionally for some students, a cohort, or with a title. */
-export function openCompose(p: { to?: string[]; cohort?: string; title?: string } = {}) {
-  const q = [p.to?.length ? `to=${encodeURIComponent(p.to.join(","))}` : null, p.cohort ? `cohort=${encodeURIComponent(p.cohort)}` : null, p.title ? `title=${encodeURIComponent(p.title)}` : null].filter(Boolean).join("&");
+export function openCompose(p: { to?: string[]; cohort?: string; title?: string; text?: string } = {}) {
+  const q = [p.to?.length ? `to=${encodeURIComponent(p.to.join(","))}` : null, p.cohort ? `cohort=${encodeURIComponent(p.cohort)}` : null, p.title ? `title=${encodeURIComponent(p.title)}` : null, p.text ? `text=${encodeURIComponent(p.text)}` : null].filter(Boolean).join("&");
   pushOnce(`/compose${q ? `?${q}` : ""}`);
 }
