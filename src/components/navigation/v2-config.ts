@@ -191,8 +191,6 @@ export const ADMIN_MORE_MATCH = [
   "/admin/calibration",
   "/admin/courses",
   "/admin/flags",
-  "/admin/psychopharm",
-  "/admin/psychopharm-review",
   "/admin/ai-cases",
   "/admin/cards",
   "/admin/idioms",

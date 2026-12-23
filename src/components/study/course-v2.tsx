@@ -97,7 +97,7 @@ export function StudyHomeV2({ modules, serverState, save, owner = "" }: { module
       <Section title="More">
         <RowList>
           <Row href="/study/notes" title="One-page summaries" />
-          <Row href="/progress" title="Certificate" />
+          <Row href="/achievements" title="Certificate" />
         </RowList>
       </Section>
     </PageFrame>

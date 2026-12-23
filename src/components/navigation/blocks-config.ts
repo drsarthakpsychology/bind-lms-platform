@@ -129,7 +129,6 @@ export const ADMIN_PLACES: AdminPlace[] = [
       { href: "/admin/courses", inside: ["/admin/calibration", "/admin/idioms", "/admin/corpus", "/admin/cards", "/admin/modules"] },
       { href: "/admin/submissions", sub: ["/admin/supervision", "/admin/triage", "/admin/sim-review"] },
       { href: "/admin/lab" },
-      { href: "/admin/psychopharm-review", inside: ["/admin/psychopharm"] },
       { href: "/admin/ai-cases", rare: true },
     ],
   },
