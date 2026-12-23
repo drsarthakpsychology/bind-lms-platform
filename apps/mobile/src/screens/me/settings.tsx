@@ -219,7 +219,7 @@ export function SettingsScreen() {
         </ChoiceStone>
         <Group>
           <TextSizeRow icon={<IconPatch icon={Type} area="me" size={36} />} />
-          <SwitchRow testID="pref-colour-blind" title="Colour-blind friendly colours" meta="Right shows blue, wrong shows orange. Saved on this phone." value={colourBlind} onChange={(v) => updateSettings({ colourBlind: v })} />
+          <SwitchRow testID="pref-colour-blind" title="Colour-blind friendly colours" meta="Right shows blue, wrong shows orange." value={colourBlind} onChange={(v) => updateSettings({ colourBlind: v })} />
         </Group>
       </View>
 
@@ -247,7 +247,7 @@ export function SettingsScreen() {
               if (v) sound.success();
             }}
           />
-          <SwitchRow testID="pref-reactions" title="Funny stickers" meta="A meme picture and a cheeky line after some answers and on some empty screens. Off unless you turn it on. This phone only." value={reactions} onChange={(v) => updateSettings({ reactions: v })} />
+          <SwitchRow testID="pref-reactions" title="Funny stickers" meta="A meme and a cheeky line after some answers." value={reactions} onChange={(v) => updateSettings({ reactions: v })} />
         </Group>
       </View>
 

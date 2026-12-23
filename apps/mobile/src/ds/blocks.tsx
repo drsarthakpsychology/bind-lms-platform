@@ -73,9 +73,9 @@ export function countOf(big: string): { value: number; rest: string } | null {
 
 /** The size of a big number: "5 Jan" on a half tile must not run out of room. */
 function bigSize(text: string, wide: boolean): number {
-  // "Tomorrow" still leaves room for the note beside it on a 360dp phone.
-  if (wide) return text.length > 6 ? 38 : 52;
-  return text.length > 6 ? 26 : text.length > 4 ? 34 : 42;
+  if (wide) return text.length > 9 ? 36 : 52;
+  // "24 Dec" stays on one line on a half tile of a 320dp phone.
+  return text.length > 6 ? 26 : text.length > 5 ? 30 : text.length > 4 ? 34 : 42;
 }
 
 /** One tile. It says its label, its number and its note as one sentence to a screen reader. */
@@ -86,6 +86,8 @@ export function Block({ label, side, big, title, note, icon: Icon, tone = "soft"
   const size = big ? bigSize(big, !!wide || large) : 0;
   const face: ViewStyle = { borderRadius: layout.radiusLg, backgroundColor: k.bg, padding: space[4], minHeight: wide ? 116 : 124, flexGrow: 1, justifyContent: "space-between", gap: space[3] };
   const place: ViewStyle = { flexBasis: wide || large ? "100%" : "46%", flexGrow: 1 };
+  // The note sits beside a short number ("Today"), and under a long one ("Tomorrow").
+  const beside = !!wide && !!big && !large && big.length <= 6;
   const count = big ? countOf(big) : null;
   const numeral = { fontFamily: fonts.big, fontSize: size, lineHeight: Math.round(size * 1.06), letterSpacing: -size * 0.04, color: k.fg, flexShrink: 0 };
   const say = [label, side, big, title, note].filter(Boolean).join(". ");
@@ -103,7 +105,7 @@ export function Block({ label, side, big, title, note, icon: Icon, tone = "soft"
           <Icon size={22} color={k.fg} strokeWidth={2} />
         ) : null}
       </View>
-      <View style={wide && big && !large ? { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: space[3] } : { gap: space[1] }}>
+      <View style={beside ? { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: space[3] } : { gap: space[1] }}>
         {count ? (
           <RollingNumber value={count.value} suffix={count.rest} cap={1.2} style={numeral} />
         ) : big ? (
@@ -117,8 +119,8 @@ export function Block({ label, side, big, title, note, icon: Icon, tone = "soft"
           </T>
         ) : null}
         {note ? (
-          <T v="small" style={{ color: k.quiet, flexShrink: 1, minWidth: 0, textAlign: wide && big && !large ? "right" : "left" }}>
-            {note}
+          <T v="small" style={{ color: k.quiet, flexShrink: 1, minWidth: 0, textAlign: beside ? "right" : "left" }}>
+            {wide && !beside ? note.replace(/\n/g, ", ") : note}
           </T>
         ) : null}
       </View>

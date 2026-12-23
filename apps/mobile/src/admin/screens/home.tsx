@@ -79,6 +79,15 @@ export function useWaiting(): { list: Todo[]; loading: boolean } {
   return { list: list.filter((t) => t.count > 0), loading };
 }
 
+/**
+ * Where "Students who need help" goes on admin Today (low attendance, not
+ * opened for 7 days, OPD cases behind, work not sent). The place for a block
+ * that loads and hides itself, made from `admin/screens/need-help.tsx`.
+ */
+export function NeedHelpSlot({ children }: { children?: React.ReactNode }) {
+  return children ?? null;
+}
+
 /** The tiles at the top of admin Today. Nothing waiting: no tiles. */
 export function WaitingTiles() {
   const { list: waiting, loading } = useWaiting();
@@ -184,6 +193,7 @@ export function AdminHomeScreen() {
     >
       <WaitingTiles />
       <AdminTodayBlock />
+      <NeedHelpSlot />
       <Loaded q={q} soon what="today" skeleton={<AdminHomeSkeleton />}>
         {(d) => <AdminHomeView data={d} />}
       </Loaded>

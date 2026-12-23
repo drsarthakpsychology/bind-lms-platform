@@ -127,7 +127,7 @@ export function LessonTile({ data, quiet, wide }: { data: HomeData; quiet?: bool
   if (!step) return null;
   const first = !welcomeBack && step.kind === "lecture";
   return (
-    <Block wide={wide} tone={quiet ? "soft" : "lime"} label={first ? "Start your first lecture" : step.kind !== "lecture" ? "Continue" : progress ? "Carry on watching" : "Next lesson"} title={step.title || "Carry on"} note={step.meta ?? undefined} grow={() => openTarget(step.target)} testID="home-continue">
+    <Block wide={wide} tone={quiet ? "soft" : "lime"} label={first ? "Start your first lecture" : step.kind !== "lecture" ? "Continue" : progress ? "Carry on" : "Next lesson"} title={step.title || "Carry on"} note={step.meta ?? undefined} grow={() => openTarget(step.target)} testID="home-continue">
       {progress ? <ProgressFill pct={progress.pct} height={6} delay={300} color={quiet ? undefined : "#111111"} track="rgba(17,17,17,0.18)" /> : null}
     </Block>
   );
