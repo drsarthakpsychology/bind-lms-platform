@@ -10,6 +10,7 @@ import { openTarget } from "@/nav/targets";
 import { Rich } from "@/study/rich";
 import { space } from "@/theme";
 import type { AppTarget } from "@/api/contract";
+import { aboutOf } from "@/soch/places";
 import { play, readQuery, useMove } from "../api";
 import type { PractiseHubData } from "../contract";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, MoveError, StepStrip } from "../frame";
@@ -45,7 +46,7 @@ export function ReviseGame() {
 function QuickRound({ mode, from }: { mode: Mode; from: string }) {
   const mv = useMove();
   const { run } = mv;
-  const react = useReactions();
+  const react = useReactions("quiz");
   const place = usePlace("quiz");
   const qc = useQueryClient();
   const [round, setRound] = React.useState<Round | null>(null);
@@ -111,7 +112,7 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
     setReveal(v);
     setAhead({ token: r.token, q: r.next, end: r.end });
     setMarks((m) => [...m, v.correct ? "ok" : "miss"]);
-    react.answer(v.correct);
+    react.answer(v.correct, { about: aboutOf(round.q) });
     sayOnIos(v.correct ? `Right. ${v.why}` : `Not quite. The answer is ${round.q.options[v.answer]}. ${v.whyNot ?? ""} ${v.why}`);
     if (r.end) waiting.current = ask(topic).catch(() => null);
   };
@@ -141,7 +142,7 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
   if (end)
     return (
       <GameFrame testID={testID} title={title} thumb={<EndThumb again={() => void start(topic, { ready: true })} againLabel={mode === "revise" ? "Next ones" : "Next round"} />}>
-        <EndPanel score={String(end.right)} scoreOf={`of ${end.total}`} line={end.right === end.total ? "Every one right" : "right"} right={end.right} total={Math.max(1, end.total)} stats={end.xp > 0 ? [{ label: "XP", value: `+${end.xp}` }] : undefined}>
+        <EndPanel soch={{ round: "quiz", about: aboutOf(topic, end.missed) }} score={String(end.right)} scoreOf={`of ${end.total}`} line={end.right === end.total ? "Every one right" : "right"} right={end.right} total={Math.max(1, end.total)} stats={end.xp > 0 ? [{ label: "XP", value: `+${end.xp}` }] : undefined}>
           {end.missed.length ? (
             <View style={{ gap: space[2] }} testID="quiz-missed">
               <Label>Look at these again</Label>

@@ -6,6 +6,7 @@ import { HowToButton } from "@/components/help/how-to";
 import { ArrowLeft, ArrowRight, Check, Eye, Layers, RotateCcw, X } from "lucide-react";
 import { istToday, recordTest } from "@/lib/learn/engine";
 import { getLearnState, learnOwner, setLearnState } from "@/lib/learn/store";
+import { aboutOf } from "@/lib/soch/places";
 import type { Card, Mcq } from "@/lib/study/types";
 import { noteAnswers, orderFor, useHistoryPrefetch } from "@/lib/history/client";
 import type { HistoryTool } from "@/lib/history/order";
@@ -59,7 +60,7 @@ export function CardDeck({
   const [shown, setShown] = React.useState(false);
   const [missed, setMissed] = React.useState<number[]>([]);
   const [rounds, setRounds] = React.useState(0);
-  const reaction = useReaction();
+  const reaction = useReaction("recall");
   const label = title ?? (kind === "recall" ? "Check yourself" : "Viva rapid-fire");
   const v2 = useUiV2();
 
@@ -82,7 +83,7 @@ export function CardDeck({
           <div className="text-foreground">
             <ScoreDial right={knew} total={items.length} label="known" />
           </div>
-          <EndReaction right={knew} total={items.length} seed={rounds} tone="dark" className="min-w-0 flex-1 basis-56" />
+          <EndReaction round="recall" about={aboutOf(label, items)} right={knew} total={items.length} seed={rounds} tone="dark" className="min-w-0 flex-1 basis-56" />
         </div>
         <p className="mt-4 type-h3">
           {knew} of {items.length} you knew
@@ -123,7 +124,7 @@ export function CardDeck({
       <section className="rounded-2xl border-2 border-foreground bg-card p-5 text-center" role="status">
         <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
           <ScoreDial right={items.length - missed.length} total={items.length} label="known" />
-          <EndReaction right={items.length - missed.length} total={items.length} seed={rounds} className="min-w-0 basis-56" />
+          <EndReaction round="recall" about={aboutOf(label, items)} right={items.length - missed.length} total={items.length} seed={rounds} className="min-w-0 basis-56" />
         </div>
         <p className="mt-4 text-lg font-bold">Done: {items.length - missed.length} of {items.length} you knew</p>
         <p className="mt-1 text-sm text-muted-foreground">{missed.length ? "Re-read the parts behind the ones you missed, then try again." : "Solid. Move on."}</p>
@@ -144,7 +145,7 @@ export function CardDeck({
   const c = items[i];
   const next = (knew: boolean) => {
     if (!knew) setMissed([...missed, i]);
-    reaction.onAnswer(knew);
+    reaction.onAnswer(knew, { about: aboutOf(label, c) });
     setShown(false);
     setI(i + 1);
   };
@@ -395,7 +396,7 @@ export function TestRunner({
             <div className="text-foreground">
               <ScoreDial right={right} total={items.length} />
             </div>
-            <EndReaction right={right} total={items.length} seed={attempt} tone="dark" className="min-w-0 flex-1 basis-56" />
+            <EndReaction round="recall" about={aboutOf(label, items)} right={right} total={items.length} seed={attempt} tone="dark" className="min-w-0 flex-1 basis-56" />
           </div>
           <p className="sr-only">
             {right} / {items.length}
@@ -545,7 +546,7 @@ export function TestRunner({
             <div className="text-foreground">
               <ScoreDial right={right} total={items.length} />
             </div>
-            <EndReaction right={right} total={items.length} seed={attempt} tone="dark" className="min-w-0 flex-1 basis-56" />
+            <EndReaction round="recall" about={aboutOf(label, items)} right={right} total={items.length} seed={attempt} tone="dark" className="min-w-0 flex-1 basis-56" />
           </div>
           <p className="sr-only">
             {right} / {items.length}

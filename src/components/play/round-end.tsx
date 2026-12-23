@@ -25,6 +25,7 @@ export function RoundEnd({
   error,
   change,
   children,
+  about,
 }: {
   right: number;
   total: number;
@@ -37,6 +38,8 @@ export function RoundEnd({
   /** The Change topic button. */
   change?: React.ReactNode;
   children?: React.ReactNode;
+  /** What the round was about: Soch may close it. Left out for rounds with patients. */
+  about?: string;
 }) {
   const head = useFocusOnMount<HTMLHeadingElement>();
   const share = right / Math.max(1, total);
@@ -44,7 +47,7 @@ export function RoundEnd({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <EndReaction right={right} total={total} />
+        <EndReaction right={right} total={total} round={about ? "quiz" : undefined} about={about} />
         <h2 ref={head} tabIndex={-1} className="type-h1 outline-none">
           <CountUp value={right} /> of {total} right
         </h2>

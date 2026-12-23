@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { SochSpot } from "@/components/soch";
 import { ArrowRight, BookOpen, Check, ChevronRight, FileText, Lock, Play } from "lucide-react";
 
 import { STATE_LABEL, type OverviewLesson, type OverviewModel } from "@/components/course/course-overview-view";
@@ -198,13 +199,13 @@ export function CourseV2({ model }: { model: OverviewModel }) {
               ))}
               {weeks.length === 0 ? (
                 model.empty ? (
-                  <EmptyLine art={<IdleArt kind="page" />} title="No lectures yet">Lectures appear here as soon as they are added.</EmptyLine>
+                  <EmptyLine art={<SochSpot place="empty" fallback={<IdleArt kind="page" />} />} title="No lectures yet">Lectures appear here as soon as they are added.</EmptyLine>
                 ) : cohort && filter === "all" ? (
                   <EmptyLine art={<IdleArt kind="page" />} title="No lectures here yet">Lectures for this cohort appear here as they are added.</EmptyLine>
                 ) : filter === "watched" ? (
                   <EmptyLine art={<IdleArt kind="page" />} title="Nothing watched yet">Lectures you finish show up here.</EmptyLine>
                 ) : (
-                  <EmptyLine art={<IdleArt kind="done" />} title="All caught up">You have watched everything that is open.</EmptyLine>
+                  <EmptyLine art={<SochSpot place="clear" fallback={<IdleArt kind="done" />} />} title="All caught up">You have watched everything that is open.</EmptyLine>
                 )
               ) : null}
             </>

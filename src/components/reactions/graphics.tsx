@@ -6,6 +6,8 @@ import { BookOpen, Check, Flame, X } from "lucide-react";
 import { moodForScore, stickerById, stickerSrc, type Mood } from "@/lib/reactions/stickers";
 import { cn } from "@/lib/utils";
 import { Burst } from "@/components/motion/graphics";
+import { SochSpot } from "@/components/soch";
+import type { SochPlace, SochRound } from "@/lib/soch/places";
 import { useReactionsOn } from "./use-reaction";
 import { showEndReaction } from "./store";
 import s from "./reactions.module.css";
@@ -38,24 +40,28 @@ export function EndReaction({
   right,
   total,
   seed = "",
+  round,
+  about,
 }: {
   mood?: Mood;
   right?: number;
   total?: number;
   seed?: string | number;
+  /** Both given: Soch may close the round (lib/soch/places). `about` is its topic, or its questions. */
+  round?: SochRound;
+  about?: string;
   /** Kept for callers; the pop-up has its own look. */
   tone?: "light" | "dark";
   className?: string;
 }) {
-  const [on] = useReactionsOn();
   const mood = given ?? moodForScore(right ?? 0, total ?? 0);
   const key = `${mood}|${seed}`;
   const shown = React.useRef<string | null>(null);
   React.useEffect(() => {
-    if (!on || shown.current === key) return;
+    if (shown.current === key) return;
     shown.current = key;
-    showEndReaction(mood);
-  }, [on, key, mood]);
+    showEndReaction(mood, { round, about });
+  }, [key, mood, round, about]);
   return null;
 }
 
@@ -170,14 +176,13 @@ export function HalftoneCorner({ className }: { className?: string }) {
 
 /* ---------------------------------------------------------- empty state */
 /** An empty state with a sticker (plain text when funny reactions are off). */
-export function EmptySticker({ sticker, title, children, className }: { sticker: string; title: string; children?: React.ReactNode; className?: string }) {
+export function EmptySticker({ sticker, soch, title, children, className }: { sticker: string; /** Soch in this place instead (the sticker when he is hidden). */ soch?: SochPlace; title: string; children?: React.ReactNode; className?: string }) {
   const [on] = useReactionsOn();
   const st = stickerById(sticker);
+  const art = on && st ? <Image src={stickerSrc(st.id)} alt={st.alt} width={st.w} height={st.h} unoptimized loading="lazy" draggable={false} className="h-24 w-auto shrink-0 -rotate-3 select-none" /> : null;
   return (
     <div className={cn("flex flex-col items-center gap-3 py-2 text-center sm:flex-row sm:text-left", className)}>
-      {on && st ? (
-        <Image src={stickerSrc(st.id)} alt={st.alt} width={st.w} height={st.h} unoptimized loading="lazy" draggable={false} className="h-24 w-auto shrink-0 -rotate-3 select-none" />
-      ) : null}
+      {soch ? <SochSpot place={soch} size={96} fallback={art} /> : art}
       <div className="min-w-0 space-y-1">
         <p className="text-body-strong">{title}</p>
         {children ? <div className="text-small text-muted-foreground">{children}</div> : null}

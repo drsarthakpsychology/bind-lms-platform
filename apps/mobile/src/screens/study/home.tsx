@@ -1,3 +1,4 @@
+import { SochSpot } from "@/soch";
 import { ArrowRight, Flame as FlameIcon } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -64,7 +65,7 @@ export function StudyHomeBody({ d, after }: { d: StudyHome; /** Shown under the 
         </Group>
       </Enter>
     ) : null;
-  if (!d.modules.length) return <QuietEmpty testID="study-empty" art={<Jyo pose="resting" size={64} />} title="Modules open soon" body="Your first module opens here when your course starts." />;
+  if (!d.modules.length) return <QuietEmpty testID="study-empty" art={<SochSpot place="empty" size={88} fallback={<Jyo pose="resting" size={64} />} />} title="Modules open soon" body="Your first module opens here when your course starts." />;
   const test = d.next.kind === "test" || d.next.kind === "retest";
   return (
     <>

@@ -7,6 +7,7 @@ import { Flame, Zap } from "lucide-react";
 import { BADGES, answerXp, dueItems, emptyState, finishLesson, istToday, levelFor, type LearnState, type Payout } from "@/lib/learn/engine";
 import { BLITZ_ITEMS, findItem, findLesson } from "@/lib/learn/content";
 import type { Item } from "@/lib/learn/types";
+import { aboutOf } from "@/lib/soch/places";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { Chai, ChaiSays, type ChaiMood } from "./chai";
@@ -16,6 +17,7 @@ import { setLearnState, useLearnState, initLearnStore } from "@/lib/learn/store"
 import { BothLines } from "./both-lines";
 import s from "./learn.module.css";
 import { useReaction, useReactionsOn } from "@/components/reactions/use-reaction";
+import { SochSpot, useSochOn } from "@/components/soch";
 import { EndReaction, MemeArt, StreakMeter } from "@/components/reactions/graphics";
 import { Burst } from "@/components/motion/graphics";
 import { momentStyle } from "@/components/ds/motion";
@@ -78,12 +80,12 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
   const [retried, setRetried] = React.useState<string[]>([]);
   const [result, setResult] = React.useState<Payout | null>(null);
   const [confetti, setConfetti] = React.useState<{ x: number; d: number; c: string }[]>([]);
-  const reaction = useReaction();
+  const reaction = useReaction("lesson");
 
   if (!queue.length) {
     return (
       <div className="mx-auto max-w-xl space-y-6 py-10 text-center">
-        <MemeArt sticker={mode.kind === "review" ? "sunlit-dog" : "screaming-point-cat"} size={120} className="mx-auto" />
+        {mode.kind === "review" ? <SochSpot place="clear" size={120} className="mx-auto" fallback={<MemeArt sticker="sunlit-dog" size={120} className="mx-auto" />} /> : <MemeArt sticker="screaming-point-cat" size={120} className="mx-auto" />}
         <h1 className="text-h1">{mode.kind === "review" ? "Nothing to review right now." : "Lesson not found."}</h1>
         <p className="text-muted-foreground">
           {mode.kind === "review" ? "Questions you miss come back here on the right day. Do a lesson and check back tomorrow." : ""}
@@ -101,7 +103,7 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
 
   function onDone(correct: boolean, answer: string) {
     setLocked(true);
-    reaction.onAnswer(correct);
+    reaction.onAnswer(correct, { about: aboutOf(found?.lesson.title ?? "", item) });
     if (!isRetry) {
       setAnswers((a) => [...a, { id: item.id, correct }]);
       noteAnswer("learn", item.id, correct);
@@ -155,7 +157,7 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
   }
 
   if (result) {
-    return <Summary result={result} state={state} confetti={confetti} title={found ? found.lesson.title : "Review"} onAgain={() => router.refresh()} />;
+    return <Summary result={result} state={state} confetti={confetti} title={found ? found.lesson.title : "Review"} about={aboutOf(found?.lesson.title ?? "Review", queue)} onAgain={() => router.refresh()} />;
   }
 
   const mood: ChaiMood = !last ? (combo >= 3 ? "happy" : "idle") : last.correct ? (combo >= 3 ? "cheer" : "happy") : "sad";
@@ -230,6 +232,7 @@ export function Summary({
   title,
   onAgain,
   mood,
+  about,
 }: {
   result: Payout;
   state: LearnState;
@@ -238,9 +241,12 @@ export function Summary({
   onAgain: () => void;
   /** The sticker for this round, when stars do not tell (games with no stars pass their score). */
   mood?: Mood;
+  /** What the round was about: Soch may close it. */
+  about?: string;
 }) {
   const [chestOpen, setChestOpen] = React.useState(!result.chest);
   const [funny] = useReactionsOn();
+  const [soch] = useSochOn();
   const endMood = mood ?? (result.stars >= 3 ? "streak" : result.stars === 2 ? "right" : result.stars === 1 ? "near" : "wrong");
   const lvl = levelFor(state.xp);
   const shown = chestOpen ? result.lines : result.lines.filter((l) => !l.label.toLowerCase().includes("chest"));
@@ -254,8 +260,8 @@ export function Summary({
           ))}
         </div>
       ) : null}
-      {funny ? (
-        <EndReaction mood={endMood} seed={title} className="mx-auto w-fit max-w-full justify-center" />
+      {funny || (soch && about) ? (
+        <EndReaction mood={endMood} seed={title} round="lesson" about={about} className="mx-auto w-fit max-w-full justify-center" />
       ) : (
         <Chai mood={result.stars >= 2 || result.levelUp ? "cheer" : result.stars === 0 ? "sad" : "happy"} size={150} />
       )}

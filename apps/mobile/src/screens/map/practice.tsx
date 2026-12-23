@@ -18,6 +18,7 @@ import { useHardwareBack } from "@/nav/back";
 import { bothLines } from "@/api/adapt-learn";
 import { Confetti, Enter, ProgressRing, RollingNumber, Swap } from "@/motion";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
+import { aboutOf } from "@/soch/places";
 
 /**
  * A practice round from your map (the website's /study/map/practice): one
@@ -77,7 +78,7 @@ export function RoundRunner({ round, onAgain, onDone }: { round: MapPractice; on
   const startedAt = React.useRef(0);
   const unsaved = React.useRef(0);
   const scroll = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const react = useReactions();
+  const react = useReactions("map");
   const total = round.questions.length;
   const done = i >= total;
   const q = round.questions[i];
@@ -96,7 +97,7 @@ export function RoundRunner({ round, onAgain, onDone }: { round: MapPractice; on
     const ok = p === q.answer;
     setPicked(p);
     setChecked(true);
-    react.answer(ok, {}, false);
+    react.answer(ok, { about: aboutOf(q) }, false);
     if (ok) setRight((r) => r + 1);
     const ms = Math.max(0, Math.min(3_600_000, Date.now() - startedAt.current));
     // The server grades again and updates the map. One quiet retry, then a single line.
@@ -191,7 +192,7 @@ export function RoundRunner({ round, onAgain, onDone }: { round: MapPractice; on
         <ResultSheet testID="verdict" open={checked && !done} right={ok} title={ok ? "Yes, that fits" : "Not quite"} why={why} action={{ label: i + 1 === total ? "See how you did" : "Next", onPress: next }} />
       </Layer>
       {allRight ? <Confetti fire={1} /> : null}
-      {done ? <EndReaction right={right} total={total} /> : null}
+      {done ? <EndReaction right={right} total={total} round="map" about={aboutOf(round.questions)} /> : null}
       <ReactionLayer />
     </View>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SochSpot } from "@/components/soch";
 import { useOffline } from "@/lib/hooks/use-offline";
 import { flushOnExit, flushSaves, getSaveStatus, getServerSaveStatus, installStaleWatch, reloadForNewVersion, setSaveOwner, subscribeSaveStatus } from "@/lib/save/client";
 
@@ -19,6 +20,11 @@ export const SAVE_NOTE_TEXT = {
 export const SAVE_NOTE_BOTTOM = "calc(var(--nav-h, 0px) + var(--thumb-h, 0px) + var(--sticky-h, 0px) + 16px)";
 
 type Note = keyof typeof SAVE_NOTE_TEXT;
+
+/** Offline, Soch holds the loose plug where the dot is. Otherwise the dot. */
+function SochDot({ show, children }: { show: boolean; children: React.ReactNode }) {
+  return show ? <SochSpot place="offline" size={52} fallback={children} className="-my-1" /> : children;
+}
 
 /**
  * Runs the save outbox for the signed-in student (src/lib/save/client.ts) and
@@ -61,10 +67,12 @@ export function SaveStatus({ owner }: { owner: string }) {
       style={{ bottom: SAVE_NOTE_BOTTOM }}
       className="fixed inset-x-0 z-50 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-3 rounded-[var(--ds-radius)] border border-border bg-popover px-3.5 py-2.5 text-sm font-medium text-popover-foreground shadow-lg motion-safe:transition-opacity"
     >
-      <span
-        className={`size-2 shrink-0 rounded-full ${note === "offline" ? "bg-muted-foreground" : note === "retrying" ? "bg-primary" : "bg-brand"}`}
-        aria-hidden
-      />
+      <SochDot show={note === "offline"}>
+        <span
+          className={`size-2 shrink-0 rounded-full ${note === "offline" ? "bg-muted-foreground" : note === "retrying" ? "bg-primary" : "bg-brand"}`}
+          aria-hidden
+        />
+      </SochDot>
       <span>{SAVE_NOTE_TEXT[note]}</span>
       {note === "stale" ? (
         <button

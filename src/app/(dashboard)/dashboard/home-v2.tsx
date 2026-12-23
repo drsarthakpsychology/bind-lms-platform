@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { SochHello } from "@/components/soch";
 import { ArrowRight, BookOpen, Check, ClipboardCheck, ChevronRight, Circle, Dumbbell, Flame, Play, Sparkles, Stethoscope } from "lucide-react";
 import Link from "next/link";
 
@@ -137,6 +138,7 @@ export function HomeV2({ adminPreview, welcomeBack, dateLine, step, progress, al
             That section is not open for you. Ask the VIBHA team if you need it.
           </p>
         ) : null}
+        {!welcomeBack && step.kind === "lecture" ? <SochHello /> : null}
       </div>
 
       <div className="grid min-w-0 gap-8 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:gap-12">

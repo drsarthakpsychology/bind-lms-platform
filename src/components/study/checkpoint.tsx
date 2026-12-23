@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { aboutOf } from "@/lib/soch/places";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ListChecks } from "lucide-react";
 import { istToday, recordTest, type LearnState } from "@/lib/learn/engine";
@@ -156,7 +157,7 @@ export function CheckpointView({
                 <div className="text-foreground">
                   <ScoreDial right={score.right} total={score.total} />
                 </div>
-                <EndReaction right={score.right} total={score.total} tone="dark" className="min-w-0 flex-1 basis-56" />
+                <EndReaction round="recall" about={aboutOf(moduleTitle, covers, ordered, recall)} right={score.right} total={score.total} tone="dark" className="min-w-0 flex-1 basis-56" />
                 <p className="sr-only">
                   {score.right} / {score.total}
                 </p>
@@ -239,7 +240,7 @@ export function CheckpointView({
               <div className="text-foreground">
                 <ScoreDial right={score.right} total={score.total} />
               </div>
-              <EndReaction right={score.right} total={score.total} tone="dark" className="min-w-0 flex-1 basis-56" />
+              <EndReaction round="recall" about={aboutOf(moduleTitle, covers, ordered, recall)} right={score.right} total={score.total} tone="dark" className="min-w-0 flex-1 basis-56" />
               <p className="sr-only">
                 {score.right} / {score.total}
               </p>

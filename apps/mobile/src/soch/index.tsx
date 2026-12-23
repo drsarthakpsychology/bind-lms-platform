@@ -1,16 +1,21 @@
+import { usePathname } from "expo-router";
 import * as React from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import Svg, { Path } from "react-native-svg";
 
+import { settingsStore } from "@/lib/settings";
+import { T } from "@/ds/text";
+import { layout, space, useTheme } from "@/theme";
 import { useMotionActive } from "@/motion/active";
 import { useMotionTier } from "@/motion/tier";
+import { sochLines, sochMood, sochQuiet, type SochPlace } from "./places";
 import { SOCH_BLEND, SOCH_BOARD, SOCH_COLORS, SOCH_HEAD, SOCH_HOPS, SOCH_LOOPS, SOCH_SMALL, sochBox, sochLoop, sochParts, sochPose, type SochLoop, type SochPart, type SochShape, type SochState, type SochStep } from "./rig";
 
 export { SOCH_STATES, type SochState } from "./rig";
 
 /** Loops that are only for show stop after about this long (motion budget rule 7). A wait keeps going. */
-const REST_AFTER = 20_000;
+const REST_AFTER = 8_000;
 const SPRINGY = Easing.bezier(0.3, 1.35, 0.5, 1);
 
 /** Each loop as plain columns of numbers, ready for the UI thread. */
@@ -162,6 +167,41 @@ export function Soch({ state = "idle", size = 120, still: hold = false, testID }
         {/* The white sticker edge of every part goes under all of them. */}
         {[true, false].map((edge) => parts.map((p) => <Part key={`${edge}-${p.id}`} part={p} scene={scene} edge={edge} />))}
       </Animated.View>
+    </View>
+  );
+}
+
+/** May he be here: the switch is on and this is not an area he never enters (./places). */
+export function useSochHere(): boolean {
+  const on = settingsStore.use((s) => s.soch !== false);
+  const path = usePathname();
+  return on && !sochQuiet(path);
+}
+
+/**
+ * Soch in one of his places (./places, the same list as the website): the mood
+ * comes from the list, he moves for a few seconds and rests, and he is a still
+ * picture on a slow phone or with Reduce Motion. Hidden in Settings, or in an
+ * area he never enters, the `fallback` shows instead.
+ */
+export function SochSpot({ place, size = 88, fallback = null, testID = `soch-${place}` }: { place: SochPlace; size?: number; fallback?: React.ReactNode; testID?: string }) {
+  const here = useSochHere();
+  const { low } = useMotionTier();
+  if (!here) return <>{fallback}</>;
+  return <Soch state={sochMood(place)} size={size} still={low} testID={testID} />;
+}
+
+/** The first visit: Soch waves and names the one thing to do. Nothing at all when he is hidden. */
+export function SochHello() {
+  const here = useSochHere();
+  const c = useTheme();
+  if (!here) return null;
+  return (
+    <View testID="soch-hello" style={{ flexDirection: "row", alignItems: "center", gap: space[4], backgroundColor: c.card, borderRadius: layout.radiusLg, paddingVertical: space[3], paddingHorizontal: space[4] }}>
+      <SochSpot place="welcome" size={88} />
+      <T v="bodyStrong" style={{ flex: 1, minWidth: 0 }}>
+        {sochLines("welcome")[0]}
+      </T>
     </View>
   );
 }

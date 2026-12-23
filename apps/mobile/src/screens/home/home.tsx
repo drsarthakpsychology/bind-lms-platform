@@ -1,3 +1,4 @@
+import { SochHello, SochSpot } from "@/soch";
 import { Check, ChevronRight, Circle, Flame } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -300,6 +301,7 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
   const { goal, welcomeBack } = data;
   return (
     <>
+      {!welcomeBack && !ended && data.step?.kind === "lecture" ? <SochHello /> : null}
       {ended ? (
         <>
           <Stone testID="home-batch-ended">
@@ -371,7 +373,7 @@ function HomeNow() {
           <StillTrying failed={q.failureCount > 0} />
         </>
       )}
-      {empty ? <QuietEmpty testID="home-empty" art={<Jyo pose="resting" size={64} />} title="Nothing here yet" body="Your first lecture appears here as soon as it opens." /> : null}
+      {empty ? <QuietEmpty testID="home-empty" art={<SochSpot place="empty" size={88} fallback={<Jyo pose="resting" size={64} />} />} title="Nothing here yet" body="Your first lecture appears here as soon as it opens." /> : null}
       <PrefPopup />
       <NumberAsk />
     </Screen>

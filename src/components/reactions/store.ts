@@ -1,6 +1,8 @@
 import { pickReaction, type Reaction } from "@/lib/reactions/pick";
 import { readReactionsOn } from "@/lib/reactions/prefs";
 import { stickerSrc, type Mood } from "@/lib/reactions/stickers";
+import { SOCH_SHOW_MS, sochLine, sochPlaceFor, whoShows, type SochPlace, type SochRound } from "@/lib/soch/places";
+import { readSochOn } from "@/lib/soch/prefs";
 
 /**
  * The one reaction on screen (app wide). Quiz screens ask for one through
@@ -8,7 +10,12 @@ import { stickerSrc, type Mood } from "@/lib/reactions/stickers";
  * React so any screen can fire one without a provider.
  */
 
-export type Shown = Reaction & { key: number };
+/** A cat or dog sticker with its line, or Soch (`soch` is his place) with his. */
+export type Shown = (Reaction | { mood: Mood; line: string; soch: SochPlace }) & { key: number };
+
+/** The kind of round, and what the question (or the finished round) is about. Soch only joins when both are given. */
+export type SochCtx = { round?: SochRound; about?: string };
+let lastSoch = 0;
 
 let current: Shown | null = null;
 let lastAt = 0;
@@ -71,11 +78,32 @@ export function dismissReaction(key?: number): void {
 export function resetReactionStore(): void {
   current = null;
   lastAt = 0;
+  lastSoch = 0;
   emit();
 }
 
-/** A round has ended: always pop (no throttle), replacing any sticker on screen. */
-export function showEndReaction(mood: Mood): void {
+/** Soch, or a sticker, or nobody (lib/soch/places decides). `why` is "end" for a finished round. */
+export function showFor(mood: Mood, why: Parameters<typeof whoShows>[0]["why"], ctx: SochCtx = {}): void {
+  if (typeof window === "undefined") return;
+  const now = Date.now();
+  const who = whoShows({ why, ...ctx, sochOn: readSochOn(), funnyOn: readReactionsOn(), lastSochAt: lastSoch, now, rand: Math.random });
+  if (who === "sticker") return showReaction(mood);
+  if (who !== "soch") return;
+  lastAt = lastSoch = now;
+  const place = sochPlaceFor(mood, why === "end");
+  const mine = gen;
+  setTimeout(() => {
+    if (mine !== gen || !readSochOn()) return;
+    current = { mood, line: sochLine(place, Math.random), soch: place, key: ++seq };
+    emit();
+  }, SETTLE_MS);
+}
+
+/** How long this one stays: Soch leaves sooner than a sticker. */
+export const stayMs = (r: Shown, sticker: number): number => ("soch" in r ? SOCH_SHOW_MS : sticker);
+
+/** A round has ended: no throttle, and it replaces anything on screen. */
+export function showEndReaction(mood: Mood, ctx?: SochCtx): void {
   lastAt = 0;
-  showReaction(mood);
+  showFor(mood, "end", ctx);
 }

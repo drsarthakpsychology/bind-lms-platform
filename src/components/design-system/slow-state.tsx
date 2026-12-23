@@ -4,6 +4,7 @@ import * as React from "react";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WaitMoment } from "@/components/motion/wait-moment";
+import { SochSpot, useSochHere } from "@/components/soch";
 import { cn } from "@/lib/utils";
 
 export const SLOW_AFTER_MS = 3000;
@@ -26,6 +27,7 @@ export function SlowState({
   message?: string;
   className?: string;
 }) {
+  const soch = useSochHere();
   const [stage, setStage] = React.useState<"quiet" | "slow" | "stuck">("quiet");
 
   React.useEffect(() => {
@@ -43,7 +45,14 @@ export function SlowState({
         <span>Loading</span>
       ) : (
         <>
-          <WaitMoment inline announce={false} size={48} text={message} />
+          {soch ? (
+            <>
+              <SochSpot place="slow" size={64} />
+              <p className="min-w-0 flex-1 type-small text-muted-foreground [overflow-wrap:anywhere]">{message}</p>
+            </>
+          ) : (
+            <WaitMoment inline announce={false} size={48} text={message} />
+          )}
           {stage === "stuck" ? (
             <Button type="button" variant="outline" size="sm" className="pointer-coarse:min-h-11" onClick={() => window.location.reload()}>
               <RotateCcw aria-hidden /> Try again

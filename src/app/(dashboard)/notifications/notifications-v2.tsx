@@ -1,5 +1,6 @@
 import type * as React from "react";
 import Link from "next/link";
+import { SochSpot } from "@/components/soch";
 import { MemeArt } from "@/components/reactions/graphics";
 import { PageFrame, BackLink, EmptyLine, quietButton } from "@/components/ds";
 import { cn } from "@/lib/utils";
@@ -83,7 +84,7 @@ export function NotificationsListV2({ rows }: { rows: NoteRow[] }) {
   return (
     <>
       {rows.length === 0 ? (
-        <EmptyLine art={<MemeArt sticker="sunlit-dog" size={72} />} title="Nothing new">Messages from the VIBHA team, badges and certificates you earn, and replies to your posts show here.</EmptyLine>
+        <EmptyLine art={<SochSpot place="clear" fallback={<MemeArt sticker="sunlit-dog" size={72} />} />} title="Nothing new">Messages from the VIBHA team, badges and certificates you earn, and replies to your posts show here.</EmptyLine>
       ) : (
         <ul data-ds-list className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
           {rows.map((n) => (

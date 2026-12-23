@@ -1,3 +1,4 @@
+import { SochHello } from "@/components/soch";
 import * as React from "react";
 import { Award, BookOpen, CalendarDays, CalendarX2, ClipboardCheck, Dumbbell, Megaphone, Play, ScanLine, Sparkles, Stethoscope, Users } from "lucide-react";
 
@@ -114,6 +115,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
         ) : null}
         <h1 className="type-h1">Today</h1>
         <p className="type-body text-muted-foreground type-num">{welcomeBack ? dateLine : `Welcome to VIBHA. ${dateLine}`}</p>
+        {!welcomeBack && !ended && step.kind === "lecture" ? <SochHello /> : null}
         {sectionOff ? (
           <p role="status" className="type-small font-semibold">
             That section is not open for you. Ask the VIBHA team if you need it.

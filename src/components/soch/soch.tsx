@@ -56,7 +56,7 @@ const Drawing = React.memo(function Drawing({ state, small }: { state: SochState
  *
  *   <Soch state="right" size={96} />
  */
-export function Soch({ state = "idle", size = 120, still = false, className }: { state?: SochState; /** Width and height in px. At 44 or under only the head is drawn. */ size?: number; /** No movement at all. */ still?: boolean; className?: string }) {
+export function Soch({ state = "idle", size = 120, still = false, brief = false, className }: { state?: SochState; /** Width and height in px. At 44 or under only the head is drawn. */ size?: number; /** No movement at all. */ still?: boolean; /** The small loops play a few times, then he rests. */ brief?: boolean; className?: string }) {
   const ref = React.useRef<HTMLSpanElement>(null);
   useLive(ref);
   React.useEffect(() => {
@@ -70,7 +70,7 @@ export function Soch({ state = "idle", size = 120, still = false, className }: {
     return () => hop.cancel();
   }, [state, still]);
   return (
-    <span ref={ref} aria-hidden="true" data-soch={state} className={cn(css.soch, still && css.still, className)} style={{ width: size, height: size }}>
+    <span ref={ref} aria-hidden="true" data-soch={state} className={cn(css.soch, still && css.still, brief && css.brief, className)} style={{ width: size, height: size }}>
       <Drawing state={state} small={size <= SOCH_SMALL} />
     </span>
   );
