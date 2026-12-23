@@ -99,7 +99,7 @@ export const LANDMARK_LEGAL_B: LandmarkCase[] = [
     believedThen: "That disability meant only physical or sensory impairment, and that people with mental illness were not 'disabled' for rights and benefits.",
     understandNow: "Mental illness and developmental conditions are recognised disabilities, with rights to non-discrimination, reasonable accommodation in education and work, and reservations for those with benchmark disabilities. Psychologists are often involved in assessment and certification, and in arguing for accommodations.",
     quiz: [
-      { question: "How many disabilities does the 2016 Act recognise?", options: ["Seven", "Thirteen", "Forty", "Twenty-one"], correct: 3, rationale: "The Act lists twenty-one. Seven was the number under the 1995 law; twelve and forty are not correct." },
+      { question: "How many disabilities does the 2016 Act recognise?", options: ["Seven", "Thirteen", "Forty", "Twenty-one"], correct: 3, rationale: "The Act lists twenty-one. Seven was the number under the 1995 law; thirteen and forty are not correct." },
       { question: "Which of these is a recognised disability under the 2016 Act?", options: ["Specific learning disability", "Severe exam stress and anxiety", "Being left-handed", "Shyness"], correct: 0, rationale: "Specific learning disabilities are listed. Exam stress, handedness and shyness are not disabilities." },
     ],
     tags: { topic: "rights", difficulty: 1, objective: "Recall that mental illness is a recognised disability in Indian law", exams: ["ugc-net", "mcp-entrance", "ma-semester"], module: "ethics-law" },

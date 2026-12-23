@@ -45,6 +45,13 @@ describe("wrong picks", () => {
     expect(missing).toEqual([]);
   });
 
+  it("every famous case has a written line for every wrong option", () => {
+    const famous = cards.filter((c) => c.tool === "landmark");
+    expect(famous.length).toBeGreaterThan(0);
+    const missing = famous.flatMap((c) => wrongOf(c, 5).filter((o) => !WRONG_LINES[cardKey(c)]?.[o]).map((o) => `${cardKey(c)}: ${o}`));
+    expect(missing).toEqual([]);
+  });
+
   it("each written line belongs to a wrong option that is really shown, and is short and plain", () => {
     for (const [key, lines] of Object.entries(WRONG_LINES)) {
       const c = cardByKey(key);

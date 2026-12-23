@@ -195,7 +195,7 @@ const CORE_CASES: LandmarkCase[] = [
     understandNow: "Sizemore's own later writings complicate the picture: she described more than three 'faces' and a long recovery. The case fuels the ongoing contestation about whether DID reflects genuine dissociative states or culturally-shaped presentations: the debate itself is the teaching point.",
     quiz: [
       { question: "What does Sizemore's own account add?", options: ["It confirms exactly three personalities", "It complicates the popular image: more states, a long recovery, and the authorship question", "It disproves dissociation entirely", "Nothing"], correct: 1, rationale: "Her memoir shows the popular 'three faces' framing was a simplification." },
-      { question: "How should students hold the DID debate?", options: ["DID is proven fake", "DID is proven real", "The phenomenology is real for those who live it; the causal and cultural account is contested", "Ignore it"], correct: 1, rationale: "Respect the experience while holding the scientific contestation: that is the skill." },
+      { question: "How should students hold the DID debate?", options: ["DID is proven fake", "DID is proven real", "The phenomenology is real for those who live it; the causal and cultural account is contested", "Ignore it"], correct: 2, rationale: "Respect the experience while holding the scientific contestation: that is the skill." },
     ],
   },
   {
@@ -255,11 +255,11 @@ const CORE_CASES: LandmarkCase[] = [
     domain: "development",
     story: "John Watson's 1920 experiment conditioned an infant, 'Little Albert', to fear a white rat by pairing it with a loud noise. The boy left the study before the fear was ever unconditioned.",
     believedThen: "That the study cleanly demonstrated that fears are learned, and that a brief experiment on an infant was acceptable.",
-    understandNow: "The ethics failure is now the primary lesson: no parental informed consent in any meaningful sense, distress inflicted on an infant, and the feared response was never removed before the child left, the 'unconditioning' Watson promised never happened. It remains the founding case of behaviourism's evidence AND its cautionary tale.",
+    understandNow: "The ethics failure is now the primary lesson: no parental informed consent in any meaningful sense, distress inflicted on an infant, and the feared response was never removed before the child left, the 'unconditioning' Watson wrote about never happened. It remains the founding case of behaviourism's evidence AND its cautionary tale.",
     ethicsFailure: "An infant was conditioned to fear without adequate consent, and the distress was never reversed.",
     quiz: [
       { question: "What is the primary modern lesson of Little Albert?", options: ["Fears are always learned", "The ethics failure: an infant conditioned to fear without consent and never unconditioned", "Conditioning is fake", "Infants can't learn"], correct: 1, rationale: "The ethics failure is now taught as the primary lesson." },
-      { question: "Why is the missing unconditioning significant?", options: ["It's irrelevant", "Watson promised to remove the fear and never did: leaving the infant distressed", "It proves learning", "It was intentional"], correct: 1, rationale: "The unremoved fear compounds the ethical violation." },
+      { question: "Why is the missing unconditioning significant?", options: ["It's irrelevant", "Watson described ways to remove the fear and never tried them, leaving the infant distressed", "It proves learning", "The fear had already gone"], correct: 1, rationale: "The unremoved fear compounds the ethical violation." },
     ],
   },
   {
