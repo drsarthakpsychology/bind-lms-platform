@@ -15,6 +15,7 @@ import { ApiFailure } from "@/api/errors";
 import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
 import { AdminOpdBoardScreen, weekRows } from "@/clinic/admin/board";
+import { AdminOpdRulesScreen } from "@/clinic/admin/rules";
 import { AdminOpdPapersScreen, reviewQueue } from "@/clinic/admin/papers";
 import { AdminOpdStudentScreen, doneLine, openSessions, studentDays, undoFor, undoOf } from "@/clinic/admin/student-sheet";
 import { setPlanMock } from "@/clinic/mock-plan";
@@ -99,18 +100,20 @@ describe("the OPD board", () => {
     await signInAs("admin@example.com");
   });
 
-  it("lists every student with the eight lists as chips, and finds one by name", async () => {
+  it("lists every student with the eight lists in the filter, and finds one by name", async () => {
     await render(<AdminOpdBoardScreen />);
     await wf(() => expect(screen.getByTestId("board-find-search")).toBeTruthy());
-    expect(screen.getByText("To schedule")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("board-find-filter"));
+    await wf(() => expect(screen.getByText("To schedule")).toBeTruthy());
     expect(screen.getByText("Papers to review")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("board-find-filter-apply"));
     await wf(() => expect(screen.getByTestId("board-row-u3")).toBeTruthy());
     await fireEvent.changeText(screen.getByTestId("board-find-search"), "meera");
     await wf(() => expect(screen.queryByTestId("board-row-u5")).toBeNull());
     expect(screen.getByTestId("board-row-u3")).toBeTruthy();
   });
   it("Plan now in Show me first makes a proposal to Apply; the mode change has Undo", async () => {
-    await render(withToast(<AdminOpdBoardScreen />));
+    await render(withToast(<AdminOpdRulesScreen />));
     await fireEvent.press(await screen.findByTestId("board-plan-now"));
     await wf(() => expect(screen.getByTestId("board-proposal")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("board-apply"));
@@ -120,17 +123,26 @@ describe("the OPD board", () => {
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Automatic planning: Off"));
     await fireEvent.press(screen.getByTestId("toast-action"));
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Undone. Automatic planning: Show me first"));
+    // Turning it on asks first.
+    await fireEvent.press(screen.getByTestId("board-mode-auto"));
+    await wf(() => expect(screen.getByText("Turn on automatic planning?")).toBeTruthy());
+    expect(screen.getByTestId("toast").props.children).toBe("Undone. Automatic planning: Show me first");
+  });
+  it("automatic planning is not in the student list", async () => {
+    await render(<AdminOpdBoardScreen />);
+    await wf(() => expect(screen.getByTestId("board-row-u3")).toBeTruthy());
+    expect(screen.queryByTestId("board-planner")).toBeNull();
   });
   it("a refused run says what broke, and nothing changed", async () => {
     setPlanMock({ refuse: true });
-    await render(<AdminOpdBoardScreen />);
+    await render(<AdminOpdRulesScreen />);
     await fireEvent.press(await screen.findByTestId("board-plan-now"));
     await wf(() => expect(screen.getByTestId("board-refused")).toBeTruthy());
     expect(within(screen.getByTestId("board-refused")).getByText(/would have 7 students for 6 seats\.$/)).toBeTruthy();
   });
-  it("a view admin sees the board but no planner controls", async () => {
+  it("a view admin sees automatic planning but no controls", async () => {
     await signInAs("viewadmin@example.com");
-    await render(<AdminOpdBoardScreen />);
+    await render(<AdminOpdRulesScreen />);
     await wf(() => expect(screen.getByTestId("board-planner-line")).toBeTruthy());
     expect(screen.queryByTestId("board-plan-now")).toBeNull();
     expect(screen.queryByTestId("board-mode-off")).toBeNull();

@@ -5,6 +5,12 @@ import { ONE_TEAM } from "@/lib/clinic/one-team";
 import { TEAM_RULE } from "@/lib/clinic/team-plan";
 import { addDays, weekday } from "@/lib/clinic/time";
 
+/** The newest published round: the current one, or the last one while the next period takes answers. */
+export function publishedId(a: ClinicRoundAdmin): string | null {
+  if (a.round?.status === "published") return a.round.id;
+  return a.history[0]?.id ?? null;
+}
+
 /**
  * Plain words and small sums for the OPD schedule screens (admin). No React,
  * so tests read them directly. No dashes.

@@ -6,13 +6,14 @@ import { localDate } from "@/lib/clinic/time";
  * dates, what students answered, how the admin arranges them, the schedule, requests, case
  * papers and progress. Each step names the pages it holds (the old OPD
  * planner, OPD schedule, OPD teams and OPD pages, moved under one roof), and
- * says in one line where it stands. No React, so tests read it directly.
+ * says in one line where it stands. "days" is the OPD page itself (this week
+ * and the calendar), above all steps. No React, so tests read it directly.
  */
 
 export type OpdStepId = "list" | "choices" | "arrange" | "schedule" | "requests" | "papers" | "progress";
 
 /** One page inside a step. */
-export type OpdPlace = "list" | "answers" | "emails" | "students" | "leads" | "teams" | "numbers" | "make" | "preview" | "published" | "week" | "free" | "extras" | "team-days" | "changes" | "papers" | "trackers" | "cases" | "quota";
+export type OpdPlace = "list" | "answers" | "emails" | "students" | "leads" | "teams" | "numbers" | "make" | "preview" | "published" | "week" | "days" | "extras" | "team-days" | "changes" | "papers" | "trackers" | "cases" | "quota";
 
 export type OpdStep = { id: OpdStepId; n: number; label: string; places: { id: OpdPlace; label: string; href: string }[] };
 
@@ -57,7 +58,7 @@ export function opdSteps(cohortId: string): OpdStep[] {
       n: 3,
       label: "Arrange",
       places: [
-        { id: "students", label: "Students and travel partners", href: board() },
+        { id: "students", label: "Students and travel partners", href: board("students") },
         { id: "leads", label: "Team leads", href: sched("leads") },
         { id: "teams", label: "Teams", href: teams("teams") },
         { id: "quota", label: "Cases per student", href: `/admin/clinic/opd?part=cases&${c}` },
@@ -72,7 +73,6 @@ export function opdSteps(cohortId: string): OpdStep[] {
         { id: "preview", label: "Review and publish", href: sched("preview") },
         { id: "published", label: "Published", href: sched("published") },
         { id: "week", label: "Seats by week", href: board("week") },
-        { id: "free", label: "Free seats", href: board("free") },
         { id: "extras", label: "Extra days", href: board("extras") },
         { id: "team-days", label: "Team days", href: teams("schedule") },
       ],
@@ -110,6 +110,10 @@ export function duplicateDestinations(steps: readonly OpdStep[]): string[] {
 export function stepOf(place: OpdPlace, steps: readonly OpdStep[]): OpdStep {
   return steps.find((s) => s.places.some((p) => p.id === place)) ?? steps[0]!;
 }
+
+/** Steps 1 to 4 are for setting OPD up once: they sit inside "Set up OPD", in the same order (owner, 23 Dec 2026). */
+export const SETUP: readonly OpdStepId[] = ["list", "choices", "arrange", "schedule"];
+export const opdHome = (cohortId: string) => `/admin/clinic/opd-day?cohort=${cohortId}`;
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 

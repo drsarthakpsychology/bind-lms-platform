@@ -32,6 +32,7 @@ import { StudentStretches } from "./away";
 import { TravelPartners } from "./pairs";
 import { StudentPrefs } from "./opd-prefs";
 import { ClinicLoaded, ClinicSectionsSkeleton, Pills } from "./kit";
+import { SeatCalendar } from "./seat-calendar";
 
 type Seat = W.ClinicOpdSeat;
 type DayAction = Omit<W.ClinicOpdDayActionBody, "cohortId" | "version">;
@@ -304,25 +305,30 @@ function DaySheet({
   );
 }
 
-/** Pick a session (to add or to move to): from today on, seats used of seats. */
+/** Pick a session to move to: a month calendar from today on, then morning or evening of that day. */
 function SessionPick({
   open,
   title,
   sessions,
+  today,
   onPick,
   onClose,
 }: {
   open: boolean;
   title: string;
+  today: string;
   sessions: (Seat & { used: number; seats: number })[];
   onPick: (s: Seat) => void;
   onClose: () => void;
 }) {
+  const [date, setDate] = React.useState<string | null>(null);
   return (
     <Sheet open={open} onClose={onClose} title={title} testID="opd-session-pick">
       {sessions.length ? (
+        <View style={{ gap: space[4] }}>
+        <SeatCalendar sessions={sessions.map((s) => ({ date: s.date, batch: s.batch, count: s.used }))} date={date} today={today} onPick={setDate} testID="opd-move-cal" />
         <Panel rows>
-          {sessions.slice(0, 40).map((s) => (
+          {sessions.filter((s) => s.date === date).map((s) => (
             <Row
               key={`${s.date}-${s.batch}`}
               title={seatShort(s)}
@@ -333,6 +339,7 @@ function SessionPick({
             />
           ))}
         </Panel>
+        </View>
       ) : (
         <Quiet>
           No OPD sessions are planned in the coming weeks. Add sessions in the OPD timetable first.
@@ -519,9 +526,7 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
   const [day, setDay] = React.useState<(Seat & { pinned: boolean }) | null>(null);
   const [why, setWhy] = React.useState<Seat | null>(null);
   const [removing, setRemoving] = React.useState<Seat | null>(null);
-  const [picking, setPicking] = React.useState<
-    { kind: "add" } | { kind: "move"; from: Seat } | null
-  >(null);
+  const [moving, setMoving] = React.useState<Seat | null>(null);
   if (!row)
     return (
       <EmptyState
@@ -568,7 +573,7 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
           canAct
             ? {
                 label: "Add OPD day",
-                onPress: () => setPicking({ kind: "add" }),
+                onPress: () => go(`/admin/clinic/opd-day?student=${encodeURIComponent(userId)}`),
                 testID: "opd-add-day",
               }
             : undefined
@@ -634,7 +639,7 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
           setDay(null);
         }}
         onMove={() => {
-          setPicking({ kind: "move", from: day! });
+          setMoving(day!);
           setDay(null);
         }}
       />
@@ -657,25 +662,16 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
         }}
       />
       <SessionPick
-        open={!!picking}
-        title={picking?.kind === "move" ? `Move ${seatShort(picking.from)} to` : "Add an OPD day"}
+        key={moving ? `${moving.date}-${moving.batch}` : "none"}
+        open={!!moving}
+        title={moving ? `Move ${seatShort(moving)} to` : ""}
+        today={today}
         sessions={sessions}
-        onClose={() => setPicking(null)}
+        onClose={() => setMoving(null)}
         onPick={(s) => {
-          const p = picking!;
-          setPicking(null);
-          void send(
-            p.kind === "add"
-              ? { action: "add", userId, date: s.date, batch: s.batch }
-              : {
-                  action: "move",
-                  userId,
-                  date: p.from.date,
-                  batch: p.from.batch,
-                  toDate: s.date,
-                  toBatch: s.batch,
-                },
-          );
+          const from = moving!;
+          setMoving(null);
+          void send({ action: "move", userId, date: from.date, batch: from.batch, toDate: s.date, toBatch: s.batch });
         }}
       />
       <ConfirmSheet

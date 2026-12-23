@@ -2586,6 +2586,40 @@ export type ClinicRoundLiveEdit =
   /** The team's group chat link (https:// only, 300 characters), or null to clear it. Nobody is told. */
   | { action: "chatLink"; teamId: string; link: string | null };
 
+// Put a student on an open OPD day by hand (owner, 23 Dec 2026). New: an older server answers 404 and the app hides it.
+/** One open OPD session that has not started, up to the last day of the published schedule, also with nobody in it. */
+export type ClinicPlaceSession = { date: string; batch: ClinicBatch; seats: number; people: { userId: string; name: string | null; /** An extra visit given by hand, which can be taken off here. */ off?: true }[] };
+export type ClinicPlacePerson = {
+  userId: string;
+  name: string | null;
+  roll: string | null;
+  /** What the student asked for; null: never answered. */
+  timePref: ClinicTimePref | null;
+  joinedOn: string | null;
+  /** False: not on the OPD list of this schedule. */
+  onList: boolean;
+  /** Every published OPD day in this schedule's period, earliest first. */
+  days: { date: string; batch: ClinicBatch }[];
+  /** Coming days of the schedule that another day can replace. */
+  movable: string[];
+  /** Dates away or on leave. */
+  away: string[];
+  /** Travel partners. */
+  partners: string[];
+  /** With the days planned now they do not reach the cases they need. */
+  behind: boolean;
+};
+/** GET /clinic/admin/opd/round/:id/place */
+export type ClinicPlaceBoard = { v: 1; roundId: string; /** Today. */ from: string; sessions: ClinicPlaceSession[]; people: ClinicPlacePerson[] };
+/** `fourth`: more than the 3 students a session aims for (4 is the most). */
+export type ClinicPlaceWarning = "time" | "partner" | "list" | "fourth";
+/** POST /clinic/admin/opd/round/:id/place. `instead`: the day of a student it takes the place of; a student not in it gets an extra visit. */
+export type ClinicPlaceBody =
+  | { action: "add"; userIds: string[]; date: string; batch: ClinicBatch; instead?: Record<string, string>; /** The warnings the admin said yes to. */ ok?: ClinicPlaceWarning[] }
+  | { action: "off"; userIds: string[]; date: string };
+/** `undo`: send these one after another to put everything back. */
+export type ClinicPlaceResult = { board: ClinicPlaceBoard; told: string; undo: ClinicPlaceBody[] };
+
 // ===========================================================================
 // Round 15: admin Lab work and Smart practice parts. Every type below is new
 // and optional for the app: an older server answers 404 and the app hides the part.
