@@ -154,7 +154,7 @@ describe("app route sweep: the clinic routes (docs/app/API_CONTRACT_CLINIC.md)",
     const auth = new RegExp(`export const ${c.method} = appRoute(?:<[^>]*>)?\\(\\{ auth: "([a-zA-Z]+)"`).exec(src)?.[1];
     // Admin writes: the Super Admin, or (doc: "writes the Super Admin or a View Admin with the matching
     // permission") an admin route whose comment names the staff permission its code checks.
-    const want = c.path.startsWith("/clinic/admin/") ? (c.method === "GET" ? ["admin"] : /Staff permission "[a-z.]+"/.test(src) ? ["superAdmin", "admin"] : ["superAdmin"]) : ["bearer"];
+    const want = c.path.startsWith("/clinic/admin/") ? (c.method === "GET" ? ["admin"] : /Staff permission "[a-z.]+"/.test(src) ? ["superAdmin", "admin"] : ["superAdmin"]) : c.path === "/admin/certificates/attendance" ? ["admin"] /* only reads, for any admin */ : ["bearer"];
     expect(want).toContain(auth);
   });
 });

@@ -961,3 +961,23 @@ export function courseMaterialsFrom(v: unknown): A.CourseMaterialsData {
       .filter((m) => m.id),
   };
 }
+
+const DETAIL_KEYS = ["full_name", "phone", "city", "state", "country", "qualification", "institution", "occupation"] as const;
+/** GET /admin/students/:id/details. Never invents values: an answer without them is refused, so a save cannot wipe what is there. */
+export function studentDetailsFrom(v: unknown): A.AdminStudentDetails {
+  const r = obj(v);
+  if (!r.values || typeof r.values !== "object") throw new Error("These details could not be read.");
+  const values = obj(r.values);
+  const change = r.lastChange ? obj(r.lastChange) : null;
+  const choices = obj(r.choices);
+  const list = (x: unknown) => arr<unknown>(x).map((s) => str(s)).filter(Boolean);
+  return {
+    v: 1,
+    email: str(r.email),
+    values: Object.fromEntries(DETAIL_KEYS.map((key) => [key, str(values[key])])) as A.AdminDetailsValues,
+    hasDetails: bool(r.hasDetails),
+    lastChange: change && str(change.at) ? { at: str(change.at), by: str(change.by, "an admin"), fields: list(change.fields) } : null,
+    canWrite: bool(r.canWrite),
+    choices: { states: list(choices.states), qualifications: list(choices.qualifications), occupations: list(choices.occupations) },
+  };
+}

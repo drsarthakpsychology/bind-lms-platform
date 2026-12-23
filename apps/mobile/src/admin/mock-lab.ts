@@ -2,7 +2,7 @@
  * Mock answers for the admin Lab work screen (mock builds only, through
  * src/admin/mock.ts): the website's /admin/lab shapes with made-up runs.
  */
-import type { AdminLabList, AdminLabRecord, AdminLabRow } from "@/api/contract";
+import type { AdminLabList, AdminLabMarks, AdminLabRecord, AdminLabRow } from "@/api/contract";
 
 const PRACTICALS = [
   { id: "stroop", title: "Stroop effect" },
@@ -33,6 +33,17 @@ const ROWS: AdminLabRow[] = [
   row("s-rohan", "Rohan Mehta", "stroop", { cohortId: null, cohort: "No cohort", key: null, usable: false, report: null, snippet: null, modeLabel: "Sample data", mode: "sample" }),
   row("s-ananya", "Ananya Iyer", "mental-rotation", { key: "12 ms per degree", report: { met: 6, total: 6, hasText: true } }),
 ];
+
+let marks: AdminLabMarks["items"] = [];
+export function resetLabMarks() {
+  marks = [...PRACTICALS, { id: "schedules", title: "Reward schedules" }].map((p) => ({ ...p, hidden: false, checked: false }));
+}
+resetLabMarks();
+export const labMarks = (canWrite: boolean): AdminLabMarks => ({ v: 1, canWrite, items: marks });
+export function setLabMark(b: Record<string, unknown>): AdminLabMarks["items"][number] | null {
+  marks = marks.map((m) => (m.id === b.id ? { ...m, hidden: typeof b.hidden === "boolean" ? b.hidden : m.hidden, checked: typeof b.checked === "boolean" ? b.checked : m.checked } : m));
+  return marks.find((m) => m.id === b.id) ?? null;
+}
 
 export function labList(query: Record<string, string>, empty: boolean): AdminLabList {
   const cohort = query.cohort ?? "";

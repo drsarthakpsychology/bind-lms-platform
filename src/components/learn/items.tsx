@@ -127,14 +127,18 @@ function Match({ item, locked, onDone }: { item: MatchItem; locked: boolean; onD
   const right = React.useMemo(() => seeded(item.pairs.map((_, i) => i), item.id + "r"), [item]);
   const [pick, setPick] = React.useState<number | null>(null);
   const [done, setDone] = React.useState<number[]>([]);
+  // Right-hand cards already matched (two can carry the same words).
+  const [used, setUsed] = React.useState<number[]>([]);
   const [miss, setMiss] = React.useState<number | null>(null);
   const [mistakes, setMistakes] = React.useState(0);
 
   function chooseRight(i: number) {
-    if (pick === null || locked || done.includes(i)) return;
-    if (pick === i) {
+    if (pick === null || locked || used.includes(i)) return;
+    // Two pairs can share the same words on the right: the words decide, not which copy was tapped.
+    if (item.pairs[pick][1] === item.pairs[i][1]) {
       haptic("tap");
-      const next = [...done, i];
+      const next = [...done, pick];
+      setUsed([...used, i]);
       setDone(next);
       setPick(null);
       if (next.length === item.pairs.length) onDone(mistakes === 0, item.pairs.map((p) => `${p[0]} → ${p[1]}`).join(" · "));
@@ -173,13 +177,13 @@ function Match({ item, locked, onDone }: { item: MatchItem; locked: boolean; onD
         <div className="grid gap-2.5">
           {right.map((i) => (
             <button
-              key={item.pairs[i][1]}
+              key={i}
               type="button"
-              disabled={locked || done.includes(i)}
+              disabled={locked || used.includes(i)}
               onClick={() => chooseRight(i)}
               className={cn(
                 "min-h-14 min-w-0 rounded-xl border-2 border-foreground bg-card px-2.5 py-2 text-left text-[0.8rem] leading-snug font-semibold [overflow-wrap:anywhere] hard-shadow-sm transition-transform active:translate-y-0.5 sm:px-3 sm:text-sm",
-                done.includes(i) && "border-dashed bg-muted opacity-70 shadow-none",
+                used.includes(i) && "border-dashed bg-muted opacity-70 shadow-none",
                 miss === i && cn("bg-foreground text-background", s.shake),
               )}
             >

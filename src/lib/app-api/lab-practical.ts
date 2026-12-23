@@ -7,6 +7,7 @@ import type { LabExperiment } from "@/lib/lab/experiments";
 import { CLASS_MIN, classView, placeInClass, type ClassView, type Place } from "@/lib/lab/class";
 import { STAGES, type ClassSpec, type Cutoffs, type DataView, type DesignSpec, type Pad, type Planned, type Practical, type ReportSection, type RunMode, type RunSummary, type StatStep, type Table, type TaskKind } from "@/lib/lab/practical";
 import { practicalById, PRACTICALS } from "@/lib/lab/practicals";
+import { CHANGE_WHOLE } from "@/lib/lab/practicals/change";
 import { ML_MAX, ML_MIN } from "@/lib/lab/practicals/muller";
 import { DELAY_MS, LIST_LEN, WORD_GAP_MS, WORD_MS } from "@/lib/lab/practicals/serial";
 import { cleanRun, type CleanRun } from "@/lib/lab/runs-server";
@@ -284,9 +285,10 @@ export function runOut(p: Practical, rec: LabPractical): RunOut {
   };
 }
 
-export function practicalView(p: Practical, e: LabExperiment, s: LearnState): PracticalView {
+/** `probe` (GET ?probe=1): the build can show one square at test. Builds up to 304 do not send it and get the version with all squares, scored for that. */
+export function practicalView(p: Practical, e: LabExperiment, s: LearnState, opts: { probe?: boolean } = {}): PracticalView {
   const rec = s.lab[p.id];
-  return { v: 1, id: p.id, spec: practicalSpec(p, e), record: rec ? recordOut(rec, { stage: true }) : null, run: rec?.practical ? runOut(p, rec.practical) : null };
+  return { v: 1, id: p.id, spec: practicalSpec(p.id === CHANGE_WHOLE.id && !opts.probe ? CHANGE_WHOLE : p, e), record: rec ? recordOut(rec, { stage: true }) : null, run: rec?.practical ? runOut(p, rec.practical) : null };
 }
 
 /* ------------------------------------------------------------------ */

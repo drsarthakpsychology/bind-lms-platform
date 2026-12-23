@@ -120,7 +120,7 @@ function LongQuestion({ q, subject, topic }: { q: LongQ; subject: string; topic:
       {open ? (
         <Animated.View entering={reduce ? undefined : presets.rise()} style={{ gap: space[6] }} testID="long-answer">
           <Section title="Model answer">
-            <Blocks blocks={item.blocks} ctx={{ moduleId: "prep", sectionId: item.id, view: "student" }} />
+            <Blocks blocks={item.blocks} ctx={{ moduleId: "prep", sectionId: item.id }} />
           </Section>
           <Section title="What the examiner looks for">
             <T v="small" tone="muted">

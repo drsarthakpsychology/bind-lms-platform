@@ -152,7 +152,7 @@ export const CASES_D: CaseFile[] = [
       { id: "c4", doc: "int", ok: true, text: "Feels empty inside most of the time", why: "Chronic emptiness is a core feature." },
       { id: "c5", doc: "rx", ok: false, text: "Valproate was tried for mood swings", why: "Shows the earlier label, not the diagnosis." },
       { id: "c6", doc: "lab", ok: false, text: "Thyroid normal", why: "Rules out one cause but does not support the diagnosis." },
-      { id: "c7", doc: "nurse", ok: false, text: "Calm within an hour of arriving at casualty", why: "Consistent with reactive mood, but on its own weak." },
+      { id: "c7", doc: "nurse", ok: true, text: "Calm within an hour of arriving at casualty", why: "Rules out a lasting low mood, a look-alike on the list." },
       { id: "c8", doc: "work", ok: false, text: "Excellent trainer on good days", why: "A strength to build on, not a criterion." },
     ],
     chain: [

@@ -4,6 +4,7 @@ import { requireStudentApi } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { rateLimitWrite } from "@/lib/rate-limit";
 import { clientKey, insertOnce } from "@/lib/save/once";
+import { authoredCoding } from "@/lib/practice/mse";
 import { scoreMseAttemptServer, type MseAttemptCoding } from "@/lib/practice/mse-attempt";
 
 export const runtime = "nodejs";
@@ -67,12 +68,13 @@ export async function POST(req: Request) {
   let coding: MseAttemptCoding | null = null;
   if (!isSessionLevel && parsed.data.stimulus_id) {
     const isUuid = UUID_RE.test(parsed.data.stimulus_id);
-    const query = admin.from("mse_stimuli").select("id, expert_coding");
+    const query = admin.from("mse_stimuli").select("id, slug, expert_coding");
     const { data: stimulus } = isUuid
       ? await query.eq("id", parsed.data.stimulus_id).maybeSingle()
       : await query.eq("slug", parsed.data.stimulus_id).maybeSingle();
     stimulusId = stimulus?.id ?? parsed.data.stimulus_id; // fall back; FK will catch if invalid
-    coding = (stimulus?.expert_coding ?? null) as MseAttemptCoding | null;
+    const own = parsed.data.level === "2" ? authoredCoding((stimulus as { slug?: string } | null)?.slug ?? parsed.data.stimulus_id) : null;
+    coding = own ?? ((stimulus?.expert_coding ?? null) as MseAttemptCoding | null);
   }
 
   // Score on the server only: the browser supplies the raw answers (picked,

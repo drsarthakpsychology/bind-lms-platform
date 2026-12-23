@@ -10,7 +10,7 @@ import { DOMAIN_UNITS, MSE_DOMAIN_ORDER, formatDomainKey } from "@/lib/mse/ladde
 import { MSE_VOCAB } from "@/lib/practice/mse";
 import { SEED_MSE_STIMULI, domainRound, type MseStimulus } from "@/lib/practice/mse";
 import { historyFor, noteAnswer, useHistoryPrefetch } from "@/lib/history/client";
-import { buildMseAttemptPayload, scoreMseLevel2Attempt } from "@/lib/practice/mse-attempt";
+import { buildMseAttemptPayload, missedExpert, mseLevel2Right, scoreMseLevel2Attempt } from "@/lib/practice/mse-attempt";
 import { OnceHint } from "@/components/help/once-hint";
 import { EndReaction } from "@/components/reactions/graphics";
 
@@ -24,9 +24,8 @@ import { EndReaction } from "@/components/reactions/graphics";
  * bank is the fallback when the DB is empty or the fetch fails.
  */
 /** Read out once the answer is checked: how many of the picks were right, and what was missed. */
-function resultLine(picked: string[], good: string[], expert: string[]): string {
+function resultLine(picked: string[], good: string[], missed: string[]): string {
   const right = picked.filter((t) => good.includes(t));
-  const missed = expert.filter((t) => !picked.includes(t));
   const wrong = picked.length - right.length;
   const parts = [`${right.length} of your ${picked.length} ${picked.length === 1 ? "tag is" : "tags are"} right`];
   if (wrong > 0) parts.push(`${wrong} not right`);
@@ -82,7 +81,7 @@ export function DomainLevel({
   /** Persist the just-scored stimulus attempt (a check, not a test, silent on failure). */
   async function persistStimulus() {
     const completedAt = new Date();
-    noteAnswer("mse-trainer", stimulus.id, scoreMseLevel2Attempt(picked, stimulus.expertTags, stimulus.amberTags ?? []) >= 0.6);
+    noteAnswer("mse-trainer", stimulus.id, mseLevel2Right(picked, stimulus.expertTags, stimulus.amberTags ?? []));
     const payload = buildMseAttemptPayload(
       stimulus,
       "2",
@@ -119,6 +118,7 @@ export function DomainLevel({
   // After Next the keyboard and screen reader start at the new excerpt.
   const excerptRef = useFocusOnStep<HTMLParagraphElement>(`${domainIdx}:${stimulusIdx}`);
   const good = stimulus ? [...stimulus.expertTags, ...(stimulus.amberTags ?? [])] : [];
+  const missed = stimulus ? missedExpert(picked, stimulus.expertTags, stimulus.amberTags ?? []) : [];
 
   return (
     <div className="space-y-4 rounded-lg border-2 border-border bg-card p-4 hard-shadow-sm sm:p-5">
@@ -178,7 +178,7 @@ export function DomainLevel({
                 const mine = picked.includes(tag);
                 const ok = good.includes(tag);
                 // After the check each tag says what it was, in words and a mark, not only a colour.
-                const verdict = !revealed ? null : mine && ok ? "right" : mine ? "not this" : stimulus.expertTags.includes(tag) ? "missed" : null;
+                const verdict = !revealed ? null : mine && ok ? "right" : mine ? "not this" : missed.includes(tag) ? "missed" : null;
                 return (
                   <button
                     key={tag}
@@ -218,7 +218,7 @@ export function DomainLevel({
           ) : (
             <div className={cn("space-y-2 rounded-md border border-border bg-background p-3", mo.settle)}>
               <p role="status" className="text-small font-semibold first-letter:uppercase">
-                {resultLine(picked, good, stimulus.expertTags)}
+                {resultLine(picked, good, missed)}
               </p>
               <p className="text-small">
                 <span className="font-semibold text-status-success-fg">Expert: </span>
@@ -226,7 +226,7 @@ export function DomainLevel({
               </p>
               {stimulus.amberTags?.length ? (
                 <p className="text-small text-status-pending-fg">
-                  <span className="font-semibold">Defensible: </span>
+                  <span className="font-semibold">Also fair: </span>
                   {stimulus.amberTags.join(", ")}
                 </p>
               ) : null}

@@ -46,7 +46,7 @@ type RowState = "idle" | "picked" | "right" | "wrong" | "dim";
 /**
  * An answer row (A, B, C...) in the Layers look: a stone pill with its letter.
  * Picked turns ink; after checking the right one turns lime with the words
- * "Correct answer", a wrong pick turns warm with "Your answer", the rest dim.
+ * "Right answer", a wrong pick turns warm with "Your answer", the rest dim.
  * It sinks under the thumb, pops when its state lands and a wrong one shakes
  * once. Colour is never the only sign. Where a tap answers at once (no Check
  * button), the screen passes `sending` and the tapped row holds ink while the
@@ -68,7 +68,7 @@ function AnswerRowBase({ index, text, state: given = "idle", onPress, onPick, te
   const [tapped, setTapped] = React.useState(false);
   if (tapped && (!sending || given !== "idle")) setTapped(false);
   const state: RowState = tapped && sending && given === "idle" ? "picked" : given;
-  const word = state === "right" ? "Correct answer" : state === "wrong" ? "Your answer" : null;
+  const word = state === "right" ? "Right answer" : state === "wrong" ? "Your answer" : null;
   const bg = state === "right" ? c.lime : state === "wrong" ? c.missBg : state === "picked" ? c.ink : c.card;
   const fg = state === "right" ? c.onLime : state === "picked" ? c.bg : c.ink;
   const l = letter(index);

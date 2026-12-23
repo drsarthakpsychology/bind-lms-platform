@@ -48,7 +48,7 @@ export function askLine(item: SmartItem): string {
   }
 }
 
-type Props = { item: SmartItem; draft: Draft; onDraft: (d: Draft) => void; locked: boolean; verdict: { correct: boolean; answer: string } | null };
+type Props = { item: SmartItem; draft: Draft; onDraft: (d: Draft) => void; locked: boolean; verdict: { correct: boolean; answer: string; groups?: Record<string, 0 | 1> } | null };
 
 export function SmartItemView({ item, draft, onDraft, locked, verdict }: Props) {
   return (
@@ -63,7 +63,7 @@ export function SmartItemView({ item, draft, onDraft, locked, verdict }: Props) 
       {item.kind === "tf" ? <TrueFalse draft={draft} onDraft={onDraft} locked={locked} verdict={verdict} /> : null}
       {item.kind === "match" ? <Match item={item} draft={draft} onDraft={onDraft} locked={locked} /> : null}
       {item.kind === "order" ? <Order item={item} draft={draft} onDraft={onDraft} locked={locked} /> : null}
-      {item.kind === "sort" ? <Sort item={item} draft={draft} onDraft={onDraft} locked={locked} /> : null}
+      {item.kind === "sort" ? <Sort item={item} draft={draft} onDraft={onDraft} locked={locked} groups={verdict?.groups} /> : null}
     </View>
   );
 }
@@ -186,18 +186,24 @@ function Order({ item, draft, onDraft, locked }: { item: Extract<SmartItem, { ki
   );
 }
 
-/** Each line goes in one of two groups. */
-function Sort({ item, draft, onDraft, locked }: { item: Extract<SmartItem, { kind: "sort" }>; draft: Draft; onDraft: (d: Draft) => void; locked: boolean }) {
+/** How one group button of a sorting line looks, before and after the check. */
+export function sortState(placed: number | undefined, right: number | undefined, k: number): "idle" | "on" | "right" | "wrong" | "dim" {
+  if (right === undefined) return placed === k ? "on" : "idle";
+  return k === right ? "right" : k === placed ? "wrong" : "dim";
+}
+
+/** Each line goes in one of two groups. After the check, every line shows if it was put right and where it belongs. */
+function Sort({ item, draft, onDraft, locked, groups }: { item: Extract<SmartItem, { kind: "sort" }>; draft: Draft; onDraft: (d: Draft) => void; locked: boolean; groups?: Record<string, 0 | 1> }) {
   const placed = draft.placed ?? {};
   return (
     <View style={{ gap: space[3] }}>
       {item.items.map((x) => (
         <View key={x.id} style={{ gap: space[2] }}>
-          <T v="bodyStrong">{x.text}</T>
+          <T v="bodyStrong">{groups ? `${placed[String(x.id)] === groups[String(x.id)] ? "✓" : "✗"} ${x.text}` : x.text}</T>
           <View style={{ flexDirection: "row", gap: space[2] }}>
             {item.buckets.map((b, k) => (
               <View key={b} style={{ flex: 1 }}>
-                <Tile text={b} lines={2} state={placed[String(x.id)] === k ? "on" : "idle"} disabled={locked} testID={`smart-sort-${x.id}-${k}`} onPress={() => onDraft({ placed: { ...placed, [String(x.id)]: k as 0 | 1 } })} />
+                <Tile text={b} lines={2} state={sortState(placed[String(x.id)], groups?.[String(x.id)], k)} disabled={locked} testID={`smart-sort-${x.id}-${k}`} onPress={() => onDraft({ placed: { ...placed, [String(x.id)]: k as 0 | 1 } })} />
               </View>
             ))}
           </View>

@@ -52,9 +52,11 @@ const CORE_CASES: LandmarkCase[] = [
     story: "To stop severe epilepsy, Molaison had both medial temporal lobes removed in 1953. The epilepsy improved. He could no longer form new memories: his life froze at the operation.",
     believedThen: "Memory was a single faculty; the brain didn't 'store' experiences in a way an operation could destroy.",
     understandNow: "H.M. revealed the distinction between declarative memory (what, gone for him) and procedural memory (how, intact). He could learn a mirror-tracing task and deny ever having seen it. That split is still the backbone of memory science.",
+    contested: "He took part in research for five decades, but could not remember agreeing to it. Even very valuable findings can leave a consent question open.",
     quiz: [
       { question: "H.M. taught us that memory is:", options: ["A single unified faculty", "Divided into declarative and procedural systems", "Located entirely in the hippocampus", "Purely emotional"], correct: 1, rationale: "H.M.'s intact procedural learning alongside lost declarative memory proved memory is multiple systems." },
       { question: "Which task could H.M. learn despite his amnesia?", options: ["A word list", "Names of faces", "Mirror-tracing", "A new language"], correct: 2, rationale: "Procedural (skill) memory survived; declarative did not: mirror-tracing is a skill." },
+      { question: "What ethical question does H.M. raise?", options: ["Consent from someone who cannot remember agreeing", "Whether amnesia can be faked for money", "Whether animals felt pain in the study", "Whether his name should be on the findings first"], correct: 0, rationale: "He could not form new memories, so his agreement to years of testing is hard to call informed." },
     ],
   },
   {
@@ -67,7 +69,7 @@ const CORE_CASES: LandmarkCase[] = [
     ethicsFailure: "No consent (an infant cannot consent), no opportunity to withdraw, and Albert was never deconditioned: the study created distress it refused to repair. This is why consent procedures and debriefing exist.",
     contested: "Later research never confirmed Albert's identity or long-term outcome; the 'success' rests on Watson's reports alone.",
     quiz: [
-      { question: "What is the PRIMARY lesson of Little Albert?", options: ["Fear can be conditioned", "Classical conditioning works on humans", "The ethics failure: consentless distress on an infant", "Rats cause fear"], correct: 2, rationale: "The finding is real but the method is indefensible: that is the lesson to teach." },
+      { question: "Which ethical lesson do we take from this study today?", options: ["Adults must always be paid", "Animals should be used instead of people", "An infant cannot consent, and harm must be undone", "Results matter more than comfort"], correct: 2, rationale: "The finding is real but the method is indefensible: that is the lesson to teach." },
       { question: "Why is Albert's case now a teaching example of bad research?", options: ["The result was fake", "No consent, no debriefing, no repair of the distress", "He was too old", "It used too many animals"], correct: 1, rationale: "Consentless conditioning of an infant with no deconditioning is the canonical ethics failure." },
     ],
   },
@@ -80,7 +82,7 @@ const CORE_CASES: LandmarkCase[] = [
     understandNow: "Genie acquired some language but never full grammar, supporting a critical-period view. But the research became a second exploitation: scientists fought over her, and the funding that paid her care ended when the findings did. She re-entered institutions where she regressed.",
     ethicsFailure: "Genie was treated as a research opportunity first and a child second: competing researchers, no durable care, and abandonment when the science moved on. The lesson is that a human subject is never 'the data'.",
     quiz: [
-      { question: "What does Genie's case primarily teach us today?", options: ["Language has a critical period", "Isolation causes language delay", "The exploitation of a vulnerable person in the name of science", "Adoption is always harmful"], correct: 2, rationale: "Genie is now taught as much for the failure of research ethics as for language development." },
+      { question: "Which ethical lesson does Genie's case teach?", options: ["Children never recover from neglect", "Isolation causes language delay", "The exploitation of a vulnerable person in the name of science", "Adoption is always harmful"], correct: 2, rationale: "Genie is now taught as much for the failure of research ethics as for language development." },
       { question: "What was the ethical failure in Genie's care?", options: ["She got too much therapy", "Research interest overrode her wellbeing and durable care", "She was overpaid", "The media ignored her"], correct: 1, rationale: "The researchers' competition and withdrawal of care when findings ended is the failure." },
     ],
   },
@@ -250,31 +252,6 @@ const CORE_CASES: LandmarkCase[] = [
     ],
   },
   {
-    id: "landmark-little-albert-ethics",
-    title: "Little Albert: the ethics reread",
-    domain: "development",
-    story: "John Watson's 1920 experiment conditioned an infant, 'Little Albert', to fear a white rat by pairing it with a loud noise. The boy left the study before the fear was ever unconditioned.",
-    believedThen: "That the study cleanly demonstrated that fears are learned, and that a brief experiment on an infant was acceptable.",
-    understandNow: "The ethics failure is now the primary lesson: no parental informed consent in any meaningful sense, distress inflicted on an infant, and the feared response was never removed before the child left, the 'unconditioning' Watson promised never happened. It remains the founding case of behaviourism's evidence AND its cautionary tale.",
-    ethicsFailure: "An infant was conditioned to fear without adequate consent, and the distress was never reversed.",
-    quiz: [
-      { question: "What is the primary modern lesson of Little Albert?", options: ["Fears are always learned", "The ethics failure: an infant conditioned to fear without consent and never unconditioned", "Conditioning is fake", "Infants can't learn"], correct: 1, rationale: "The ethics failure is now taught as the primary lesson." },
-      { question: "Why is the missing unconditioning significant?", options: ["It's irrelevant", "Watson promised to remove the fear and never did: leaving the infant distressed", "It proves learning", "It was intentional"], correct: 1, rationale: "The unremoved fear compounds the ethical violation." },
-    ],
-  },
-  {
-    id: "landmark-hm-consent",
-    title: "H.M. Consent in the golden age",
-    domain: "neuropsychology",
-    story: "Henry Molaison's bilateral hippocampal removal (for epilepsy) produced the most studied amnesia case in history. He could not form new episodic memories, yet was a willing, cooperative research participant for five decades.",
-    believedThen: "That the surgery was the price of epilepsy relief, and that his lifelong participation was unproblematic.",
-    understandNow: "His contribution is enormous (memory systems science), but the case also raises consent questions: his retrograde consent was given before surgery that produced a disability he could not later fully comprehend, and decades of testing operated on a man who could not remember agreeing. The case teaches that even the most valuable data can carry an unresolved ethical residue.",
-    quiz: [
-      { question: "What does H.M. contribute?", options: ["Nothing", "The foundational evidence that the hippocampus is essential to forming new episodic memories", "Proof memory is one system", "A surgical success story"], correct: 1, rationale: "H.M. is the canonical case for hippocampal-dependent memory formation." },
-      { question: "What ethical question does H.M. raise?", options: ["None", "Consent for irreversible surgery and testing a man who cannot remember agreeing", "That research is always harmful", "That amnesia is fake"], correct: 1, rationale: "His incapacity to remember consent frames the modern informed-consent debate." },
-    ],
-  },
-  {
     id: "landmark-ranki",
     title: "The Ranchi European Lunatic Asylum: Indian asylum history",
     domain: "indian",
@@ -346,8 +323,6 @@ const CORE_TAGS: Record<string, Tags> = {
   "landmark-milgram": T("social", 1, "Explain the obedience findings and their ethical problems", ["cuet-pg", "ugc-net", "ma-semester"], "social"),
   "landmark-genovese": T("social", 2, "Explain the bystander effect and the myth around the case", ["cuet-pg", "ugc-net", "ma-semester"], "social"),
   "landmark-reimer": T("development", 3, "Describe what the case showed about gender identity and consent", ["ugc-net", "ma-semester"], "lifespan"),
-  "landmark-little-albert-ethics": T("ethics", 2, "Name the ethics failures of the Little Albert study", ["cuet-pg", "ugc-net", "ma-semester"], "ethics-law"),
-  "landmark-hm-consent": T("ethics", 3, "Discuss consent in landmark neuroscience research", ["ugc-net", "ma-semester"], "ethics-law"),
   "landmark-ranki": T("history", 2, "Place the Ranchi asylum in Indian psychiatric history", ["ugc-net", "mcp-entrance"], "foundations"),
   "landmark-beri-beri": T("medical-mimics", 3, "Recognise nutritional causes of psychiatric symptoms", ["mcp-entrance", "md-psychiatry"], "neurocognitive"),
   "landmark-morselli": T("history", 3, "Describe psychiatric effects of the 1918 pandemic", ["ugc-net", "mcp-entrance"], "foundations"),

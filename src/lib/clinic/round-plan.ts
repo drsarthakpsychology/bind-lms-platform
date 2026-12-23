@@ -792,10 +792,10 @@ function finish(ctx: Ctx, plan: RoundPlan, teams: PlanTeam[], visits: PlanVisit[
   return next;
 }
 
-/** Drops a student's visits (not fixed ones) and gives them their team's days and make-ups again. */
-function revisit(ctx: Ctx, plan: RoundPlan, teams: PlanTeam[], visits: PlanVisit[], users: readonly string[]): PlanVisit[] {
+/** Drops a student's visits (not fixed ones, nor days before `from`: those stay and count) and gives them their team's days and make-ups again. */
+function revisit(ctx: Ctx, plan: RoundPlan, teams: PlanTeam[], visits: PlanVisit[], users: readonly string[], from: string | undefined): PlanVisit[] {
   const drop = new Set(users);
-  const kept = visits.filter((v) => !drop.has(v.userId) || ctx.fixedKeys.has(`${v.userId}|${v.date}`));
+  const kept = visits.filter((v) => !drop.has(v.userId) || (from !== undefined && v.date < from) || ctx.fixedKeys.has(`${v.userId}|${v.date}`));
   const book = bookOf(kept);
   const onDay = teamsOnDay(teams);
   for (const u of users) {
@@ -805,23 +805,39 @@ function revisit(ctx: Ctx, plan: RoundPlan, teams: PlanTeam[], visits: PlanVisit
   return book.visits;
 }
 
+/** Their days were just given again, so a day still owed is only owed while they are short (else the repair would add one too many). */
+function owedStill(plan: RoundPlan, users: readonly string[]): RoundPlan {
+  if (!plan.needsDay?.some((n) => users.includes(n.userId))) return plan;
+  const missing = new Map(users.map((u) => [u, Math.max(0, plan.visitsEach - plan.visits.filter((v) => v.userId === u).length)]));
+  const needsDay = plan.needsDay.filter((n) => {
+    const left = missing.get(n.userId);
+    if (left === undefined) return true;
+    missing.set(n.userId, left - 1);
+    return left > 0;
+  });
+  const next: RoundPlan = { ...plan, needsDay };
+  if (!needsDay.length) delete next.needsDay;
+  return next;
+}
+
 /**
- * One hand edit on a draft. Returns the same plan object when the edit cannot
+ * One hand edit on a draft, or on the published schedule with `from` (the first day that can still
+ * change): days before it stay in the plan and count towards the visits each student gets. Returns the same plan object when the edit cannot
  * be done (unknown student or team, a lead moved by `move`, no free seat, an
  * away date, or a fixed visit), so the caller can tell nothing changed.
  */
-export function applyEdit(plan: RoundPlan, input: RoundInput, edit: PlanEdit): RoundPlan {
+export function applyEdit(plan: RoundPlan, input: RoundInput, edit: PlanEdit, from?: string): RoundPlan {
   const ctx = ctxOf(input);
   const teams = plan.teams.map((t) => ({ ...t, members: [...t.members], days: [...t.days] }));
   const teamOfUser = (u: string) => teams.find((t) => t.members.includes(u));
   if (edit.action === "move") {
-    const from = teamOfUser(edit.userId);
+    const old = teamOfUser(edit.userId);
     const to = teams.find((t) => t.key === edit.toTeamKey);
-    if (!from || !to || from === to || from.leadId === edit.userId) return plan;
-    from.members = from.members.filter((m) => m !== edit.userId);
+    if (!old || !to || old === to || old.leadId === edit.userId) return plan;
+    old.members = old.members.filter((m) => m !== edit.userId);
     to.members = [...to.members, edit.userId];
-    const visits = revisit(ctx, plan, teams, plan.visits, [edit.userId]);
-    return finish(ctx, plan, teams, visits, new Set([edit.userId]), new Set([edit.userId]));
+    const visits = revisit(ctx, plan, teams, plan.visits, [edit.userId], from);
+    return owedStill(finish(ctx, plan, teams, visits, new Set([edit.userId]), new Set([edit.userId])), [edit.userId]);
   }
   if (edit.action === "lead") {
     const t = teams.find((x) => x.key === edit.teamKey);
@@ -841,8 +857,8 @@ export function applyEdit(plan: RoundPlan, input: RoundInput, edit: PlanEdit): R
     b.members = [la, ...b.members.filter((m) => m !== lb)];
     a.leadId = lb;
     b.leadId = la;
-    const visits = revisit(ctx, plan, teams, plan.visits, [la, lb]);
-    return finish(ctx, plan, teams, visits, new Set([la, lb]), new Set());
+    const visits = revisit(ctx, plan, teams, plan.visits, [la, lb], from);
+    return owedStill(finish(ctx, plan, teams, visits, new Set([la, lb]), new Set()), [la, lb]);
   }
   // visit: move one visit to another date with a free seat
   const own = teamOfUser(edit.userId);

@@ -4,6 +4,7 @@ import { getSession } from "@/lib/auth/session";
 import { MODULES } from "@/lib/study";
 import { toReviseModule } from "@/lib/revise/plan";
 import { ReviseHome } from "@/components/revise/revise-home";
+import { hiddenLabIds } from "@/lib/lab/marks-server";
 import { caseSummaries } from "@/lib/casebook/summaries";
 import { loadLearnState, saveLearnState } from "@/app/(dashboard)/study/actions";
 
@@ -17,5 +18,6 @@ export default async function RevisePage() {
   // Lab re-checks are listed only when the Lab is open (same rule as the Lab card on /games).
   const lab = isAdmin || labStatus === "unlocked";
   const caseTitles = lab ? Object.fromEntries(caseSummaries().map((c) => [c.id, c.title])) : {};
-  return <ReviseHome modules={MODULES.map(toReviseModule)} serverState={serverState} save={saveLearnState} lab={lab} caseTitles={caseTitles} />;
+  const hiddenLab = lab && !isAdmin ? await hiddenLabIds() : [];
+  return <ReviseHome modules={MODULES.map(toReviseModule)} serverState={serverState} save={saveLearnState} lab={lab} caseTitles={caseTitles} hiddenLab={hiddenLab} />;
 }

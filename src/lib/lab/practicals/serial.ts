@@ -22,7 +22,7 @@ const CONDITIONS = [
   { id: "immediate", label: "Straight away" },
   { id: "delayed", label: "After 20 seconds" },
 ];
-const WORDS = [...WORD_POOL, "marble", "bottle", "cotton", "spider", "pocket", "ribbon", "turtle", "walnut"];
+const WORDS = [...WORD_POOL, "marble", "bottle", "cotton", "spider", "cherry", "ribbon", "turtle", "walnut"];
 
 function sums(rand: () => number): { text: string; right: boolean }[] {
   return Array.from({ length: 14 }, () => {

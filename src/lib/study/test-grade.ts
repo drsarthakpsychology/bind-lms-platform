@@ -24,8 +24,12 @@ export function gradeTest(mcqs: readonly Mcq[], moduleId: string, picks: Readonl
  */
 export function withTestResult(s: LearnState, module: string, right: number, total: number, today: string): LearnState {
   const prev = s.study.tests[module];
-  const best = Math.max(right, prev?.best ?? 0);
-  return { ...s, study: { ...s.study, tests: { ...s.study.tests, [module]: { best, total, day: today, tries: (prev?.tries ?? 0) + 1 } } } };
+  // Best and total travel together (as in recordTest): after a test changes
+  // size the better percentage wins, so 10 of 10 never turns into 10 of 20.
+  const keepOld = prev && prev.total > 0 && prev.best * total >= right * prev.total;
+  const best = keepOld ? prev.best : right;
+  const outOf = keepOld ? prev.total : total;
+  return { ...s, study: { ...s.study, tests: { ...s.study.tests, [module]: { best, total: outOf, day: today, tries: (prev?.tries ?? 0) + 1 } } } };
 }
 
 /**

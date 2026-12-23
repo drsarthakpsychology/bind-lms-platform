@@ -40,9 +40,9 @@ export const POST = appRoute<{ moduleId: string }>({ auth: "bearer", gates: GATE
   if (!m || !section) throw new ApiFail("not_found");
   const r = await submitModuleTest(m.id, picks);
   if (!r.ok || r.total === undefined || r.right === undefined) throw new ApiFail("server_error", "Couldn't grade the test. Try again.");
-  // The answer history the website's test runner keeps ("module-test"): only the order of later practice reads it.
+  // The answer history the website's test runner keeps ("module-test"), with the option picked.
   const userId = user.profile.id;
-  later(() => recordHistory(userId, "module-test", review.map((q) => ({ item: q.key, correct: q.correct }))));
+  later(() => recordHistory(userId, "module-test", review.map((q) => ({ item: q.key, correct: q.correct, pick: q.picked }))));
   // Then the attempt's points.
   const saved = await writeLearnState(recordTest(before, m.id, r.right, r.total, istToday()));
   return testResult(m, r.right, r.total, review, saved.ok && saved.state ? saved.state : await myLearnState());

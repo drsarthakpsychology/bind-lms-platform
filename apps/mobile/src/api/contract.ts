@@ -676,7 +676,7 @@ export type SaveItem =
   | { id: string; kind: "progress"; payload: { lessonId: string; watched: number; duration: number } }
   | { id: string; kind: "complete"; payload: { lessonId: string } }
   | { id: string; kind: "learn"; payload: { state: LearnState } }
-  | { id: string; kind: "history"; payload: { tool: string; answers: { item: string; correct: boolean | null }[] } }
+  | { id: string; kind: "history"; payload: { tool: string; answers: { item: string; correct: boolean | null; pick?: number | null }[] } }
   | { id: string; kind: "events"; payload: Record<string, unknown> };
 
 /** POST /save: up to 25 items, 256 KB. Keep an item until its status is "ok" or "drop". */
@@ -2543,6 +2543,8 @@ export type AdminLabList = {
   /** Pass as ?cursor= for the next page; null on the last page. */
   next: string | null;
 };
+/** GET /admin/lab/experiments (any admin); POST { id, hidden?, checked? } answers the one item (Super Admin). hidden: students do not see it. checked: a teacher has checked it (admins only). */
+export type AdminLabMarks = { v: 1; canWrite: boolean; items: { id: string; title: string; hidden: boolean; checked: boolean }[] };
 export type AdminLabTable = { caption: string; head: string[]; rows: (string | number)[][]; note?: string };
 export type AdminLabChart =
   | { kind: "bars"; label: string; unit: string; items: { label: string; value: number; highlight?: boolean }[] }
@@ -2611,7 +2613,8 @@ export type SmartAnswer =
 /** GET /prep/smart/play/:lesson (a lesson id, or "review" for the questions due again). `run`: send it back with every check and with finish. */
 export type SmartPlay = { v: 1; id: string; title: string; mode: "lesson" | "review"; items: SmartItem[]; run: string };
 /** POST /prep/smart/play/:lesson/check { run, item, answer } : the server grades. Only the first check of an item in a run counts. `receipt` goes back with finish. */
-export type SmartCheck = { correct: boolean; answer: string; student: string; clinician: string; receipt: string };
+/** `groups`: sorting questions only, the right group of each line by its id, so each one can be marked. */
+export type SmartCheck = { correct: boolean; answer: string; student: string; clinician: string; receipt: string; groups?: Record<string, 0 | 1> };
 /** What a finished lesson or coach session pays. */
 export type SmartPayout = {
   stars: 0 | 1 | 2 | 3;

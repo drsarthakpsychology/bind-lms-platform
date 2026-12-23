@@ -354,7 +354,7 @@ export const RICH_A: Scenario[] = [
           ["h", "Reassure her that most new mothers feel overwhelmed at first and that it will soon pass", "She nods and says no more.", "Many do feel overwhelmed, but this sentence can signal suicidal and infant-harm thoughts. Reassurance before asking under-calls the risk."],
           ["h", "Tell her mother-in-law straight away that Fatima may be a danger to the baby", "The family takes the baby away and blames her; she stops speaking.", "Telling the family before assessing frightens her and brings blame instead of care. Assess first, then involve them well."],
           ["p", "Give her a postnatal depression questionnaire to fill in and book a review in a week", "Her score is high, but a week passes before anyone asks about harm.", "Screening helps, but you have not asked about harm today, and a week may be too long."],
-          ["p", "Ask her how she has been feeling about the baby, and what kind of thoughts come at night", "She talks about feeling she is a bad mother; the session ends without the harm question.", "A gentle opening is good, but on its own it under-calls the risk. The harm question must be asked plainly now."],
+          ["a", "Ask her how she has been feeling about the baby, and what kind of thoughts come at night", "She talks about feeling she is a bad mother. The harm question is still to be asked.", "A gentle opening. Ask plainly next about harming herself or the baby."],
         ],
       },
     ],

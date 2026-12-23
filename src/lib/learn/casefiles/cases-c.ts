@@ -157,7 +157,7 @@ export const CASES_C: CaseFile[] = [
       { id: "c2", doc: "opd", ok: true, text: "Avoids the depot, highways and accident news", why: "Avoidance of reminders." },
       { id: "c3", doc: "work", ok: true, text: "Shook and sweated when a bus started on his return to duty", why: "A physical stress response to reminders, seen by others." },
       { id: "c4", doc: "fam", ok: true, text: "Irritable, cut off and lost faith since the accident", why: "Negative changes in mood and beliefs." },
-      { id: "c5", doc: "lab", ok: false, text: "CT head normal on the day", why: "Helps rule out injury, but does not support PTSD." },
+      { id: "c5", doc: "lab", ok: true, text: "CT head normal on the day", why: "Rules out a head injury picture, a look-alike on the list." },
       { id: "c6", doc: "old", ok: false, text: "An insurance claim is pending", why: "Context to note, not evidence for or against the diagnosis on its own." },
       { id: "c7", doc: "rx", ok: false, text: "Clonazepam was prescribed for sleep", why: "Not a diagnostic clue; benzodiazepines are not recommended for PTSD." },
       { id: "c8", doc: "scale", ok: false, text: "Depression screen in the moderate range", why: "Depression often comes with PTSD; it needs care, but it does not make the PTSD diagnosis." },

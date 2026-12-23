@@ -4,6 +4,7 @@ import { saveLearnState } from "@/app/(dashboard)/study/actions";
 import { istToday, recordLabCheck, recordLabReflection, recordLabRun, type LabRecord, type LearnState } from "@/lib/learn/engine";
 import { BIAS_CASES, BIASES, EXPERIMENTS, experimentById, type LabExperiment } from "@/lib/lab/experiments";
 import { EXPERIMENTS_3, webExperimentById } from "@/lib/lab/experiments3";
+import { hiddenIds, type LabMarks } from "@/lib/lab/marks";
 import { practicalIdsFor } from "@/lib/lab/practicals";
 import { withSources, type LabExperimentFull } from "@/lib/lab/sources";
 import { ATTRIBUTION_CASES, CONS_ITEMS, CONS_REASONS, CONS_STAGES, CONS_TASK_TEXT, CORR_READINGS, CORR_SCENARIOS } from "@/lib/lab/experiments2";
@@ -50,6 +51,8 @@ export type LabHome = {
   records: Record<string, LabRecordOut>;
   /** Builds that run the six-stage practicals (GET /lab?practicals=1): their ids. Older builds get the twelve experiments and no list. */
   practicals?: string[];
+  /** Admins only: which experiments are hidden from students, and which a teacher has checked. */
+  marks?: LabMarks;
 };
 type Shown<A> = A extends unknown ? Omit<A, "bookRef" | "reviewFlags"> : never;
 export type CaseOut = Shown<CaseActivity>;
@@ -85,24 +88,31 @@ export function caseOut(c: CaseActivity): CaseOut {
   } as CaseOut;
 }
 
+/** The app leaves out the hidden dots and the redraw button, so it gets the wording that fits its plot. */
+const APP_SCENARIOS = CORR_SCENARIOS.map(({ behindApp, ...sc }) => ({ ...sc, behind: behindApp ?? sc.behind }));
+
 const isCaseKey = (k: string) => k.startsWith("cb-");
 
 /**
  * `practicals`: the build runs the six-stage practicals, so it also gets the two practicals that exist only in that form.
  * `allKinds` (GET /lab?practicals=2): the build also runs digit span and change detection as practicals; older builds keep their older screens for those two.
+ * `marks`: experiments hidden from students are left out, except for an admin (`isAdmin`), who gets them all with their marks.
  */
-export function labHome(s: LearnState, opts: { practicals?: boolean; allKinds?: boolean } = {}): LabHome {
+export function labHome(s: LearnState, opts: { practicals?: boolean; allKinds?: boolean; marks?: LabMarks; isAdmin?: boolean } = {}): LabHome {
+  const hidden = opts.isAdmin ? [] : hiddenIds(opts.marks ?? {});
+  const shown = (id: string) => !hidden.includes(id);
   const known = opts.practicals ? webExperimentById : experimentById;
   const records: Record<string, LabRecordOut> = {};
-  for (const [id, r] of Object.entries(s.lab)) if (!isCaseKey(id) && known(id)) records[id] = recordOut(r, { stage: opts.practicals });
+  for (const [id, r] of Object.entries(s.lab)) if (!isCaseKey(id) && known(id) && shown(id)) records[id] = recordOut(r, { stage: opts.practicals });
   const out: LabHome = {
     v: 1,
     today: istToday(),
-    experiments: [...EXPERIMENTS.map(experimentOut), ...(opts.practicals ? EXPERIMENTS_3.map((e) => ({ ...experimentOut(e), refs: [], review: [] })) : [])],
-    data: { BIASES, BIAS_CASES, CONS_TASK_TEXT, CONS_ITEMS, CONS_STAGES, CONS_REASONS, ATTRIBUTION_CASES, CORR_READINGS, CORR_SCENARIOS },
+    experiments: [...EXPERIMENTS.map(experimentOut), ...(opts.practicals ? EXPERIMENTS_3.map((e) => ({ ...experimentOut(e), refs: [], review: [] })) : [])].filter((e) => shown(e.id)),
+    data: { BIASES, BIAS_CASES, CONS_TASK_TEXT, CONS_ITEMS, CONS_STAGES, CONS_REASONS, ATTRIBUTION_CASES, CORR_READINGS, CORR_SCENARIOS: APP_SCENARIOS },
     records,
   };
-  if (opts.practicals) out.practicals = practicalIdsFor(opts.allKinds ? 2 : 1);
+  if (opts.practicals) out.practicals = practicalIdsFor(opts.allKinds ? 2 : 1).filter(shown);
+  if (opts.isAdmin) out.marks = opts.marks ?? {};
   return out;
 }
 

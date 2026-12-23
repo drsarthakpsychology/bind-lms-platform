@@ -7,6 +7,7 @@ import { buildSession, distractors, domainMastery, formatFor, reasonFor, recordA
 import { ALL_CONCEPTS, conceptById, DOMAINS, type Concept, type Domain } from "@/lib/learn/concepts";
 import { buildRevisionPlan, toReviseModule, type ReviseItem } from "@/lib/revise/plan";
 import { MODULES } from "@/lib/study";
+import { hiddenLabIds } from "@/lib/lab/marks-server";
 import { caseSummaries } from "@/lib/casebook/summaries";
 import { getFeatureStatus } from "@/lib/flags";
 import { recordHistory, order } from "@/lib/history/server";
@@ -91,7 +92,7 @@ export function itemView(it: Item): SmartItem {
 }
 
 /** Right or wrong, and the answer in words (the website's own wording). Null when the answer is not for this kind of item. */
-export function gradeItem(it: Item, a: SmartAnswer): { correct: boolean; answer: string } | null {
+export function gradeItem(it: Item, a: SmartAnswer): { correct: boolean; answer: string; groups?: Record<string, 0 | 1> } | null {
   if (it.kind !== a.kind) return null;
   if (it.kind === "mcq" && a.kind === "mcq") {
     const p = secretOrder(it.id, "o", it.options.length);
@@ -100,7 +101,11 @@ export function gradeItem(it: Item, a: SmartAnswer): { correct: boolean; answer:
   if (it.kind === "tf" && a.kind === "tf") return { correct: a.value === it.answer, answer: it.answer ? "True" : "False" };
   if (it.kind === "match" && a.kind === "match") {
     const p = secretOrder(it.id, "r", it.pairs.length);
-    const correct = it.pairs.every((_, i) => p[a.pairs[String(i)] ?? -1] === i);
+    const correct = it.pairs.every((pair, i) => {
+      const orig = p[a.pairs[String(i)] ?? -1];
+      // Two pairs can share the same words on the right: either copy is right.
+      return orig !== undefined && it.pairs[orig]![1] === pair[1];
+    }) && new Set(it.pairs.map((_, i) => a.pairs[String(i)])).size === it.pairs.length;
     return { correct, answer: it.pairs.map((x) => `${x[0]} → ${x[1]}`).join(" · ") };
   }
   if (it.kind === "order" && a.kind === "order") {
@@ -111,7 +116,8 @@ export function gradeItem(it: Item, a: SmartAnswer): { correct: boolean; answer:
   if (it.kind === "sort" && a.kind === "sort") {
     const p = secretOrder(it.id, "i", it.items.length);
     const correct = p.every((orig, k) => a.placed[String(k)] === it.items[orig]![1]);
-    return { correct, answer: it.buckets.map((name, k) => `${name}: ${it.items.filter((x) => x[1] === k).map((x) => x[0]).join(", ")}`).join(" · ") };
+    const groups = Object.fromEntries(p.map((orig, k) => [String(k), it.items[orig]![1]]));
+    return { correct, groups, answer: it.buckets.map((name, k) => `${name}: ${it.items.filter((x) => x[1] === k).map((x) => x[0]).join(", ")}`).join(" · ") };
   }
   return null;
 }
@@ -271,7 +277,7 @@ export async function smartCheck(p: Profile, lessonId: string, runToken: string,
   if (full) throw new ApiFail("rate_limited", FULL);
   if (first) await recordHistory(p.id, "learn", [{ item: it.id, correct: g.correct }]).catch(() => false);
   const receipt: Receipt = { k: "lesson", u: p.id, l: lessonId, n: run.n, i: it.id, ok: g.correct, f: first, t: Date.now() };
-  return { correct: g.correct, answer: g.answer, student: it.student, clinician: it.clinician, receipt: sign(receipt) };
+  return { correct: g.correct, answer: g.answer, ...(g.groups ? { groups: g.groups } : {}), student: it.student, clinician: it.clinician, receipt: sign(receipt) };
 }
 
 /** Receipts of this student and this run, oldest first, unchanged. */
@@ -536,7 +542,7 @@ async function revisionPlan(p: Profile, st: LearnState) {
   // Lab re-checks are listed only when the Lab is open (the website's rule).
   const lab = isAdmin || (await getFeatureStatus("lab").catch(() => "locked")) === "unlocked";
   const caseTitles = lab ? Object.fromEntries(caseSummaries().map((c) => [c.id, c.title])) : {};
-  return buildRevisionPlan(st, istToday(), MODULES.map(toReviseModule), { lab, caseTitles });
+  return buildRevisionPlan(st, istToday(), MODULES.map(toReviseModule), { lab, caseTitles, hiddenLab: lab && !isAdmin ? await hiddenLabIds() : [] });
 }
 
 function reviseItem(it: ReviseItem): SmartReviseItem {

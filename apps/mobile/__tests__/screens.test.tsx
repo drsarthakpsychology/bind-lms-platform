@@ -88,18 +88,23 @@ describe("Quiz", () => {
     await render(<QuizRunner title="Checkpoint 1" questions={fx.testQuestions} submit={submit} onDone={() => undefined} doneLabel="Back" />);
     expect(screen.getByTestId("question-0")).toBeTruthy();
     expect(screen.getByTestId("quiz-next")).toBeDisabled();
-    await fireEvent.press(screen.getByTestId("option-1"));
+    await fireEvent.press(screen.getByText("Two weeks"));
     await fireEvent.press(screen.getByTestId("quiz-next"));
     expect(screen.getByTestId("question-1")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("option-2"));
+    await fireEvent.press(screen.getByText("Loss of interest"));
     await fireEvent.press(screen.getByTestId("quiz-next"));
-    await fireEvent.press(screen.getByTestId("option-0"));
+    await fireEvent.press(screen.getByText("Reassure and move on"));
     await fireEvent.press(screen.getByTestId("quiz-next"));
     expect(submit).toHaveBeenCalledWith({ q1: 1, q2: 2, q3: 0 });
     expect(await screen.findByTestId("quiz-result")).toBeTruthy();
     expect(screen.getByLabelText("2 of 3 right")).toBeTruthy();
     // The result lists every question with its verdict; tapping one shows the right answer.
     expect(screen.getByLabelText(/^Question 1, (right|not right)\./)).toBeTruthy();
+    // The first wrong one is open already, with both answers named; the others open on a tap.
+    expect(screen.getByTestId("review-2-options")).toBeTruthy();
+    expect(screen.getByText("Your answer")).toBeTruthy();
+    expect(screen.getByText("Right answer")).toBeTruthy();
+    expect(screen.queryByTestId("review-0-options")).toBeNull();
     await fireEvent.press(screen.getByTestId("review-0"));
     expect(screen.getByTestId("review-0-options")).toBeTruthy();
   });

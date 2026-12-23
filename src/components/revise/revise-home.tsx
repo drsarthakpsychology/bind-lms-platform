@@ -165,9 +165,9 @@ export function ReviseView({ plan }: { plan: RevisionPlan }) {
 }
 
 /** /prep/smart/revise: what to revisit today. */
-export function ReviseHome({ modules, serverState, save, lab, caseTitles = {} }: { modules: ReviseModule[]; serverState: LearnState | null; save: Save; lab: boolean; caseTitles?: Record<string, string> }) {
+export function ReviseHome({ modules, serverState, save, lab, caseTitles = {}, hiddenLab = [] }: { hiddenLab?: readonly string[]; modules: ReviseModule[]; serverState: LearnState | null; save: Save; lab: boolean; caseTitles?: Record<string, string> }) {
   initLearnStore(serverState, save);
   const st = useLearnState(serverState ?? EMPTY);
-  const plan = buildRevisionPlan(st, istToday(), modules, { lab, caseTitles });
+  const plan = buildRevisionPlan(st, istToday(), modules, { lab, caseTitles, hiddenLab });
   return <ReviseView plan={plan} />;
 }

@@ -14,7 +14,7 @@ export interface SctAttemptPayload {
   item_id: string;
   /** The student's rating, -2..2. */
   response: SctResponse;
-  /** Panel-aligned score 0..1 (deterministic from the simulated panel). */
+  /** Score 0..1 from the item's written key (the server scores it again). */
   scored: number;
   /** Seconds spent on the item. */
   seconds_spent: number;

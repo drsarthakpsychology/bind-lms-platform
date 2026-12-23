@@ -11,7 +11,7 @@ import { haptic } from "@/lib/haptics";
 import type * as A from "./contract";
 import type * as X from "./extra";
 import { guarded, useAdminRole, type AdminAction } from "./role";
-import { anyoneResultFrom, arr, badgesFrom, behindFrom, certListFrom, certTypesFrom, cohortFrom, cohortsFrom, drawingFrom, emailReportFrom, enquiriesFrom, formFrom, formsFrom, inboxFrom, issueResultFrom, newKeyFrom, num, obj, peopleFrom, personPageFrom, previewFrom, pushPrefsFrom, safeActivity, safeDoubt, safeDoubts, safeHome, safeMessages, safeStudent, safeStudentList, courseTasksFrom, lectureReviewFrom, signOffsFrom, studentMessagesFrom, studioFrom, studioSettingsFrom, submissionsFrom, systemFrom } from "./safe";
+import { anyoneResultFrom, arr, badgesFrom, behindFrom, certListFrom, certTypesFrom, cohortFrom, cohortsFrom, drawingFrom, emailReportFrom, enquiriesFrom, formFrom, formsFrom, inboxFrom, issueResultFrom, newKeyFrom, num, obj, peopleFrom, personPageFrom, previewFrom, pushPrefsFrom, safeActivity, safeDoubt, safeDoubts, safeHome, safeMessages, safeStudent, safeStudentList, courseTasksFrom, lectureReviewFrom, signOffsFrom, studentDetailsFrom, studentMessagesFrom, studioFrom, studioSettingsFrom, submissionsFrom, systemFrom } from "./safe";
 
 /** Admin server data. Every key starts with "admin" so one call refreshes it all after an action. */
 const k = keys.admin;
@@ -54,6 +54,8 @@ export const useStudents = (q: { search?: string; cohort?: string; flag?: string
 export const useStudentProfile = (id: string) => useQuery({ queryKey: k("profile3", id), queryFn: async () => safeStudent(await get(`/admin/students/${enc(id)}`)), enabled: id.length > 0 });
 export const useStudentCredentials = (id: string) => useQuery({ queryKey: k("student-creds", id), queryFn: async () => certListFrom(await getAll("/admin/certificates/issued", { student: id, limit: 200 })), enabled: id.length > 0 });
 export const useStudentMessages = (id: string) => useQuery({ queryKey: k("student-msgs", id), queryFn: async () => studentMessagesFrom(await get(`/admin/students/${enc(id)}/messages`)), enabled: id.length > 0 });
+/** The personal details an admin can change, and the last change. An older server has no such route: the screen then shows nothing extra. */
+export const useStudentDetails = (id: string) => useQuery({ queryKey: k("student-details", id), queryFn: async () => studentDetailsFrom(await get(`/admin/students/${enc(id)}/details`)), enabled: id.length > 0, retry: false });
 export const useStudentDoubts = (id: string) => useQuery({ queryKey: k("student-doubts", id), queryFn: async () => safeDoubts(await getAll("/admin/doubts", { student: id, limit: 100 })), enabled: id.length > 0 });
 
 export const useActivity = () => useQuery(adminQo.activity());
@@ -124,7 +126,7 @@ export const useEligible = (typeId: string | null) => useQuery({ queryKey: k("el
 export function useCertAttendance(userIds: string[], cohortId: string | null = null) {
   const ids = [...new Set(userIds)].sort().slice(0, 500);
   return useQuery({
-    queryKey: k("cert-attendance", cohortId ?? "", ids.join(",")),
+    queryKey: k("cert-attendance", `${cohortId ?? ""}:${ids.join(",")}`),
     queryFn: async (): Promise<X.CertAttendance> => {
       const r = obj(await api.post<unknown>("/admin/certificates/attendance", { userIds: ids, ...(cohortId ? { cohortId } : {}) }));
       const pct = obj(r.percent);
@@ -157,6 +159,10 @@ export const adminCalls = {
   loginLink: async (id: string): Promise<X.LoginLinkResult> => {
     const r = obj(await api.post<unknown>(`/admin/students/${enc(id)}/login-link`, {}));
     return { sent: r.sent !== false, emailed: r.emailed !== false, url: (r.url as string | null) ?? null, expiresAt: (r.expiresAt as string | null) ?? null };
+  },
+  saveStudentDetails: async (id: string, body: A.AdminDetailsValues) => {
+    const r = obj(await api.post<unknown>(`/admin/students/${enc(id)}/details`, body));
+    return { changed: arr<string>(r.changed), logged: r.logged !== false };
   },
   allowPhoneChange: (userId: string) => api.post<C.AllowDeviceChangeResult>("/admin/devices/allow-change", { userId } satisfies C.AllowDeviceChangeBody),
   send: async (body: A.AdminSendBody): Promise<A.AdminSendResult> => {

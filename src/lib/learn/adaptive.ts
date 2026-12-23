@@ -201,12 +201,55 @@ function lev(a: string, b: string) {
     for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
   return d[a.length][b.length];
 }
+/** Names people also write for a term, each way round (normalised as `norm` does). */
+const SHORT_NAMES: readonly (readonly string[])[] = [
+  ["mdd", "major depressive disorder", "major depression"],
+  ["pdd", "persistent depressive disorder", "dysthymia"],
+  ["gad", "generalised anxiety disorder", "generalized anxiety disorder"],
+  ["sad", "social anxiety disorder", "social phobia"],
+  ["ocd", "obsessive compulsive disorder"],
+  ["ocpd", "obsessive compulsive personality disorder"],
+  ["bdd", "body dysmorphic disorder"],
+  ["ptsd", "post traumatic stress disorder", "posttraumatic stress disorder"],
+  ["asd", "autism spectrum disorder", "autism"],
+  ["adhd", "attention deficit hyperactivity disorder"],
+  ["bed", "binge eating disorder"],
+  ["bpd", "borderline personality disorder"],
+  ["aspd", "antisocial personality disorder"],
+  ["npd", "narcissistic personality disorder"],
+  ["avpd", "avoidant personality disorder"],
+  ["fnd", "functional neurological disorder", "conversion disorder"],
+  ["ftd", "frontotemporal dementia"],
+  ["dlb", "dementia with lewy bodies", "lewy body dementia"],
+  ["pgd", "prolonged grief disorder"],
+  ["cbt", "cognitive behavioural therapy", "cognitive behavioral therapy", "cognitive behaviour therapy", "cognitive behavior therapy"],
+  ["cbt i", "cbti", "cbt for insomnia"],
+  ["dbt", "dialectical behaviour therapy", "dialectical behavior therapy", "dialectical behavioural therapy", "dialectical behavioral therapy"],
+  ["act", "acceptance and commitment therapy"],
+  ["emdr", "eye movement desensitisation and reprocessing", "eye movement desensitization and reprocessing"],
+  ["erp", "exposure and response prevention"],
+  ["ipt", "interpersonal therapy", "interpersonal psychotherapy"],
+  ["mbct", "mindfulness based cognitive therapy"],
+  ["mi", "motivational interviewing"],
+  ["upr", "unconditional positive regard"],
+  ["nms", "neuroleptic malignant syndrome"],
+  ["td", "tardive dyskinesia"],
+  ["ssri", "selective serotonin reuptake inhibitor"],
+  ["snri", "serotonin noradrenaline reuptake inhibitor", "serotonin norepinephrine reuptake inhibitor"],
+  ["tca", "tricyclic antidepressant", "tricyclic"],
+  ["maoi", "monoamine oxidase inhibitor"],
+  ["fga", "first generation antipsychotic", "typical antipsychotic"],
+  ["sga", "second generation antipsychotic", "atypical antipsychotic"],
+  ["noradrenaline", "norepinephrine"],
+  ["pfc", "prefrontal cortex"],
+];
 /** Accept small typos and the main word of a long term ("loosening" for "Loosening of associations"). */
 export function typedMatches(typed: string, term: string): boolean {
   const t = norm(typed);
   const target = norm(term);
   if (!t) return false;
   if (t === target) return true;
+  if (SHORT_NAMES.some((names) => names.includes(t) && names.includes(target))) return true;
   const tolerance = target.length <= 5 ? 0 : target.length <= 9 ? 1 : 2;
   if (lev(t, target) <= tolerance) return true;
   const words = target.split(" ");

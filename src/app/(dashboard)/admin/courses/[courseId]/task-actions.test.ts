@@ -276,6 +276,21 @@ describe("the edit form reads the task when it opens", () => {
     expect(r).toMatchObject({ exists: true, live: true, hasHandIns: true, needsDbStep: false, setup: { kind: "quiz", dueMoved: true } });
     expect(r.setup?.quiz[0]).toMatchObject({ answer: 0, why: "Planning." });
   });
+  it("a corrected key marks the sent answers again; a hand-changed mark stays; moving options is refused", async () => {
+    const quiz = { ...forKind("quiz"), maxMarks: 10 };
+    await saveLessonTask(C1, "L1", "Old lecture", setup(quiz));
+    const id = task().id as string;
+    const sub = (n: string, pick: number, right: number, score: number) => ({ id: n, assignment_id: id, user_id: n, status: "approved", score, quiz_answers: { picks: [pick], right, total: 1 } });
+    h.db.tables.submissions.push(sub("S1", 1, 0, 0), sub("S2", 0, 1, 10), sub("S3", 1, 0, 7));
+    const moved = await saveLessonTask(C1, "L1", "Old lecture", setup({ ...quiz, quiz: [{ ...quizOf()[0], options: ["Occipital", "Frontal"], answer: 1 }] }));
+    expect(moved.error).toMatch(/can't be added, removed or moved/);
+    const r = await saveLessonTask(C1, "L1", "Old lecture", setup({ ...quiz, quiz: [{ ...quizOf()[0], answer: 1 }] }));
+    expect(r.error).toBeNull();
+    const by = Object.fromEntries(h.db.tables.submissions.map((x) => [x.id, x]));
+    expect(by.S1).toMatchObject({ score: 10, quiz_answers: { right: 1 } });
+    expect(by.S2).toMatchObject({ score: 0, quiz_answers: { right: 0 } });
+    expect(by.S3).toMatchObject({ score: 7, quiz_answers: { right: 1 } });
+  });
   it("the quiz key is for Super Admins only", async () => {
     await saveLessonTask(C1, "L1", "Old lecture", setup(forKind("quiz")));
     h.superAdmin = false;

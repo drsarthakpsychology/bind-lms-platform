@@ -5,7 +5,7 @@ import { b, s } from "./make";
 export const CRISIS: Scenario[] = [
   s("wy-c001", "crisis", "Psychological first aid", "ptsd", "trauma", 1, "CUS", "Use the basics of psychological first aid", "Survivor, 35, after a building collapse", [
     b("He is shaking and asks where his brother is.", [
-      ["o", "Ask him to tell you everything that happened from the start, so he can get it off his chest", "Pushing for a full account right now can overwhelm him. Early forced debriefing does not prevent PTSD."],
+      ["h", "Ask him to tell you everything that happened from the start, so he can get it off his chest", "Pushing for a full account right now can overwhelm him. Early forced debriefing does not prevent PTSD."],
       ["b", "Make sure he is safe and warm, help him find news of his brother, and stay calm with him", "He settles once he knows where to ask. Safety, practical help and connection are the core of first aid."],
       ["h", "Tell him to be strong and not cry", "He holds it in and feels alone. Telling people how to feel blocks the support they need."],
     ]),
@@ -153,7 +153,7 @@ export const CRISIS: Scenario[] = [
   s("wy-c022", "crisis", "Hospital ward fire evacuation", "dementia", "neurocognitive", 3, "US", "Keep vulnerable patients safe in a crisis", "Psychogeriatric ward, fire alarm", [
     b("A confused patient refuses to leave.", [
       ["b", "Use simple calm words, guide him by the hand, and ask staff to help", "He follows you out calmly. Simple words and a guiding hand work better than orders for a confused person."],
-      ["o", "Leave him for now and come back once the others are out of the building", "The smoke spreads before anyone returns for him. Leaving a confused patient behind in a fire may be too late."],
+      ["h", "Leave him for now and come back once the others are out of the building", "The smoke spreads before anyone returns for him. Leaving a confused patient behind in a fire may be too late."],
       ["h", "Drag him out roughly", "He falls and bruises his arm, more frightened than before. Force can injure and terrify a confused person."],
     ]),
   ]),
@@ -287,7 +287,7 @@ export const CRISIS: Scenario[] = [
     b("He keeps seeing the scene.", [
       ["h", "Tell him to toughen up", "He keeps quiet and starts drinking to sleep. Dismissing real distress pushes people to cope alone."],
       ["b", "Offer support and screen again in a few weeks", "He improves; follow-up catches any PTSD."],
-      ["o", "Ask him to describe the accident in full detail now, so he can process it properly", "He relives the scene and cannot sleep that night. Pushing for full detail early may overwhelm him."],
+      ["h", "Ask him to describe the accident in full detail now, so he can process it properly", "He relives the scene and cannot sleep that night. Pushing for full detail early may overwhelm him."],
     ]),
   ]),
   s("wy-c042", "crisis", "Crisis in an older woman after a fall", "dementia", "lifespan", 2, "US", "Address fear after a fall", "Mrs Rao, 78, afraid to walk", [
@@ -349,7 +349,7 @@ export const CRISIS: Scenario[] = [
   s("wy-c050", "crisis", "Crisis in a person in police custody", "schizophrenia", "ethics-law", 3, "MDS", "Know police duties for a person with mental illness", "Man, 35, with psychosis, held by police", [
     b("The police plan to keep him in the lock-up overnight.", [
       ["h", "Agree; it is safer for everyone", "MHCA bars keeping such a person in a lock-up."],
-      ["b", "Remind them he must go to a hospital within 24 hours", "He is taken to hospital and assessed."],
+      ["b", "Say he cannot be kept in the lock-up and must be taken to a public hospital now, within 24 hours at the most", "He is taken to hospital and assessed."],
       ["h", "Suggest the police call his family to collect him in the morning instead", "Delay and lock-up are not allowed."],
     ]),
   ]),
@@ -399,7 +399,7 @@ export const CRISIS: Scenario[] = [
     b("She grips the seat and says she will die.", [
       ["b", "Speak calmly, breathe slowly with her, and tell the crew", "She settles and the crew keep an eye on her. Calm breathing and help from the crew work well."],
       ["h", "Tell her planes crash often", "She panics more and tries to unbuckle. Frightening facts increase panic."],
-      ["o", "Ignore her and put on your headphones, since the crew will handle it if needed", "She panics alone and the crew notice late. Ignoring her leaves her feeling alone."],
+      ["h", "Ignore her and put on your headphones, since the crew will handle it if needed", "She panics alone and the crew notice late. Ignoring her leaves her feeling alone."],
     ]),
   ]),
   s("wy-c058", "crisis", "Crisis in a person after a medical diagnosis", "depression", "depression", 3, "US", "Support after bad news", "Man, 50, just told he has cancer", [

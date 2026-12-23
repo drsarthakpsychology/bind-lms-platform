@@ -2,6 +2,7 @@ import * as React from "react";
 import { primaryButton, Section, StatRow } from "@/components/ds";
 import { CLASS_MIN, placeInClass, type ClassView } from "@/lib/lab/class";
 import type { ClassSpec, RunSummary } from "@/lib/lab/practical";
+import { RoughNote } from "../rough-note";
 import { ClassStrip } from "./charts";
 import { ModeNote } from "./data-stage";
 
@@ -61,6 +62,7 @@ export function ClassStage({ spec, summary, view, onNext }: { spec: ClassSpec; s
               {place.text} {place.counted ? "" : "Your run is not counted in the class totals."}
             </p>
           ) : null}
+          <RoughNote />
         </div>
       </Section>
 

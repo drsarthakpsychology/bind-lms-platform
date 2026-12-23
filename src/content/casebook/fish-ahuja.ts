@@ -7,7 +7,7 @@ export const FISH_AHUJA: CaseActivity[] = [
   {
     "id": "symptom-spotter",
     "title": "Symptom Spotter: name the phenomenon",
-    "hook": "Read what a patient says, in their own words, and name the descriptive phenomenon, telling it apart from the…",
+    "hook": "Name what the patient is describing, in their own words.",
     "module": "interview-mse",
     "level": "Intermediate",
     "objective": "Read what a patient says, in their own words, and name the descriptive phenomenon, telling it apart from the classic look-alikes (delusion vs overvalued idea vs obsession; hallucination vs pseudohallucination vs illusion; insertion vs obsessional intrusion; derailment vs tangentiality vs circumstantiality; depersonalisation vs derealisation).",
@@ -705,7 +705,7 @@ export const FISH_AHUJA: CaseActivity[] = [
       },
       {
         "id": "cnf-01",
-        "quote": "Yesterday? I went to the bank, met the manager, we had cutting chai, and he sanctioned my loan.",
+        "quote": "Yesterday? I went to the bank, met the manager, we had cutting chai, and he sanctioned my loan. (He has not left the ward for three weeks.)",
         "answer": "confabulation",
         "distractors": [
           "delusion",
@@ -716,7 +716,7 @@ export const FISH_AHUJA: CaseActivity[] = [
       },
       {
         "id": "cnf-02",
-        "quote": "Of course we've met, doctor. You came to my shop last week and bought two kilos of sugar.",
+        "quote": "Of course we've met, doctor. You came to my shop last week and bought two kilos of sugar. (This is your first meeting.)",
         "answer": "confabulation",
         "distractors": [
           "misidentification",
@@ -727,7 +727,7 @@ export const FISH_AHUJA: CaseActivity[] = [
       },
       {
         "id": "rtf-01",
-        "quote": "I've always been a failure, right from school. I've never achieved anything.",
+        "quote": "I've always been a failure, right from school. I've never achieved anything. (Now deeply low. School records show prizes.)",
         "answer": "retrospective-falsification",
         "distractors": [
           "delusion",
@@ -738,7 +738,7 @@ export const FISH_AHUJA: CaseActivity[] = [
       },
       {
         "id": "rtf-02",
-        "quote": "My marriage was miserable from the very first day. There was never one happy moment.",
+        "quote": "My marriage was miserable from the very first day. There was never one happy moment. (Now deeply low. Family remember many happy years.)",
         "answer": "retrospective-falsification",
         "distractors": [
           "delusion",
@@ -935,9 +935,9 @@ export const FISH_AHUJA: CaseActivity[] = [
       },
       {
         "id": "law-09",
-        "text": "Hindu Marriage Act: unsoundness of mind, mental disorder or 'recurrent attacks of insanity or epilepsy' make a marriage voidable; incurable unsoundness is a divorce ground.",
-        "category": "updated",
-        "explain": "Mental disorder grounds remain, but 'epilepsy' was removed from s.5(ii)(c) by amendment (1999). Courts now read 'unsound mind' narrowly and look at function. Never treat a diagnosis alone as grounds."
+        "text": "Hindu Marriage Act: epilepsy makes a marriage voidable.",
+        "category": "replaced",
+        "explain": "Epilepsy was removed as a ground in 1999."
       },
       {
         "id": "law-10",
@@ -960,8 +960,8 @@ export const FISH_AHUJA: CaseActivity[] = [
       {
         "id": "law-13",
         "text": "Professional conduct: MCI Code of Medical Ethics Regulations, 2002.",
-        "category": "replaced",
-        "explain": "The Medical Council of India was dissolved and replaced by the National Medical Commission (NMC Act 2019). Check which NMC professional-conduct regulations are currently in force before teaching section numbers."
+        "category": "updated",
+        "explain": "The council that wrote it was replaced in 2020, but doctors are still held to these 2002 rules while new ones are pending. Check for changes."
       },
       {
         "id": "law-14",
@@ -972,7 +972,7 @@ export const FISH_AHUJA: CaseActivity[] = [
       {
         "id": "law-15",
         "text": "NDPS Act 1985: punishments for possession and use, with lighter penalties for 'small quantities'.",
-        "category": "updated",
+        "category": "current",
         "explain": "The Act is still in force but has been amended several times since 1985 (including 2001 and 2014). Check current quantity grading and penalties before teaching them."
       }
     ]
@@ -980,7 +980,7 @@ export const FISH_AHUJA: CaseActivity[] = [
   {
     "id": "culture-or-symptom",
     "title": "Culture or symptom?",
-    "hook": "Tell culturally shared beliefs and idioms apart from cultural distress syndromes, dissociative possession,…",
+    "hook": "Tell a shared belief from a sign of illness.",
     "module": "interview-mse",
     "level": "Intermediate",
     "objective": "Tell culturally shared beliefs and idioms apart from cultural distress syndromes, dissociative possession, and psychotic phenomena in the Indian setting.",
@@ -1034,7 +1034,7 @@ export const FISH_AHUJA: CaseActivity[] = [
       },
       {
         "id": "cul-03",
-        "quote": "(Family report) At the temple fair she began swaying, spoke in a deep voice as the Devi, and gave orders. An hour later she was herself again and remembered nothing.",
+        "quote": "(Family report) At home, in the middle of a quarrel, she began swaying, spoke in a deep voice as the Devi, and gave orders. It has happened four times and frightens her. She remembers nothing.",
         "answer": "dissociative-possession",
         "distractors": [
           "psychotic-symptom",

@@ -231,9 +231,11 @@ export function stroopEffect(rs: readonly StroopResponse[]) {
 export type ChangeTrial = { setSize: number; changed: boolean; saidChanged: boolean };
 
 /**
- * Cowan's K = N × (hit rate − false-alarm rate), per set size. A rough
- * estimate of how many items were held in mind; it can be negative with
- * guessing, so it is floored at 0 for display.
+ * Cowan's K = N × (hit rate − false-alarm rate), per set size. Right only when
+ * ONE item is shown at test (Rouder and others, 2011). A rough estimate of how
+ * many items were held in mind; it can be negative with guessing, so it is
+ * floored at 0 for display. A size with no change trials, or no same trials,
+ * cannot be corrected for guessing and gives 0.
  */
 export function cowanK(trials: readonly ChangeTrial[]): { setSize: number; k: number; hits: number; falseAlarms: number }[] {
   const sizes = [...new Set(trials.map((t) => t.setSize))].sort((a, b) => a - b);
@@ -243,8 +245,18 @@ export function cowanK(trials: readonly ChangeTrial[]): { setSize: number; k: nu
     const same = at.filter((t) => !t.changed);
     const h = change.length ? change.filter((t) => t.saidChanged).length / change.length : 0;
     const fa = same.length ? same.filter((t) => t.saidChanged).length / same.length : 0;
-    return { setSize: n, k: Math.max(0, Math.round(n * (h - fa) * 10) / 10), hits: h, falseAlarms: fa };
+    const raw = change.length && same.length ? n * (h - fa) : 0;
+    return { setSize: n, k: Math.max(0, Math.round(raw * 10) / 10), hits: h, falseAlarms: fa };
   });
+}
+
+/**
+ * One K for the whole run: the mean over the two largest set sizes, before
+ * flooring. Never the highest K, which picks out the luckiest size.
+ */
+export function overallK(trials: readonly ChangeTrial[]): number {
+  const top = cowanK(trials).slice(-2);
+  return Math.max(0, Math.round(mean(top.map((x) => x.setSize * (x.hits - x.falseAlarms))) * 10) / 10);
 }
 
 /* ------------------------------------------------------------------ */
@@ -265,6 +277,17 @@ export function illusionBias(trueLen: number, matched: number): number {
 /* ------------------------------------------------------------------ */
 
 export type Schedule = "FR" | "VR" | "FI" | "VI" | "EXT";
+/** The rule in force before rewards stopped. CRF: a reward for every press. */
+export type RewardHistory = "CRF" | "FR" | "FI" | "VI" | "VR";
+/** How much of the habit is left after each second without rewards. Teaching values, in the usual order. */
+export const FADE: Record<RewardHistory, number> = { CRF: 0.9, FI: 0.94, FR: 0.955, VI: 0.97, VR: 0.985 };
+
+/** Why the habit that lasted longest did so, in words that are true of that rule. */
+export function fadeReason(rule: RewardHistory): string {
+  if (rule === "VR" || rule === "VI") return "When rewards come at unpredictable moments, it is hard to notice they have stopped.";
+  if (rule === "FR" || rule === "FI") return "When rewards come only some of the time, it takes longer to notice they have stopped.";
+  return "When every press is rewarded, it is easy to notice that rewards have stopped.";
+}
 
 /**
  * A deliberately simple simulated learner so students can see the classic
@@ -273,11 +296,12 @@ export type Schedule = "FR" | "VR" | "FI" | "VI" | "EXT";
  * - Fixed interval pays only after time passes, so responding drops after
  *   each reward and climbs as the next one nears (the "scallop").
  * - Variable schedules are unpredictable, so responding stays steady.
- * - Extinction: no rewards. Responding fades, and fades more slowly after a
- *   variable (intermittent) history.
+ * - Extinction: no rewards. Responding fades at a rate set by the rule that
+ *   came before: fastest after a reward for every press, slowest after a
+ *   variable ratio (the partial reinforcement extinction effect).
  * Returns the cumulative response count per second and the reward times.
  */
-export function simulateSchedule(opts: { schedule: Schedule; value: number; seconds: number; history?: "continuous" | "intermittent"; seed?: number }) {
+export function simulateSchedule(opts: { schedule: Schedule; value: number; seconds: number; history?: RewardHistory; seed?: number }) {
   const rand = seeded(opts.seed ?? 7);
   const { schedule, value, seconds } = opts;
   const cumulative: number[] = [];
@@ -287,7 +311,7 @@ export function simulateSchedule(opts: { schedule: Schedule; value: number; seco
   let lastReward = 0; // time of last reward
   let nextVar = Math.max(1, Math.round(value * (0.5 + rand())));
   let strength = 1; // extinction decays this
-  const decay = opts.history === "intermittent" ? 0.985 : 0.94;
+  const decay = FADE[opts.history ?? "CRF"];
 
   for (let t = 1; t <= seconds; t++) {
     let rate: number; // responses per second

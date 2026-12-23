@@ -5,6 +5,7 @@ import { View } from "react-native";
 import { Button, HintText, Label, OptionList, ResultSheet, Stone, T } from "@/ds";
 import { Enter, ProgressRing, RollingNumber, StaggerList, Swap } from "@/motion";
 import { space, useTheme } from "@/theme";
+import { HelpLine } from "@/calm/screens";
 import { leave, PlayShell } from "./shell";
 
 /** One question in a run: something to read, a question, up to five answers. */
@@ -19,6 +20,10 @@ export type Step = {
   prompt: string;
   options: string[];
   answer: number;
+  /** Other options that are also right. */
+  accept?: number[];
+  /** Shows the helpline under the reading (it mentions suicide). */
+  support?: boolean;
   /** Why the right answer is right. */
   why?: string;
   /** What happens for each option (ethics, best response): shown instead of `why` for the one chosen. */
@@ -68,7 +73,7 @@ export function QuestionRun({ steps, title, calm, home, onClose, onDone, doneLab
     );
   }
 
-  const right = picked === step.answer;
+  const right = picked !== null && (picked === step.answer || !!step.accept?.includes(picked));
   const last = i === steps.length - 1;
   const check = () => {
     if (picked === null) return;
@@ -116,11 +121,12 @@ export function QuestionRun({ steps, title, calm, home, onClose, onDone, doneLab
             </Stone>
           </View>
         ) : null}
+        {step.support ? <HelpLine /> : null}
         {step.art}
         <T v="h2" accessibilityRole="header">
           {step.prompt}
         </T>
-        <OptionList testID="run-options" options={step.options} picked={picked} onPick={setPicked} checked={checked} answer={step.answer} />
+        <OptionList testID="run-options" options={step.options} picked={picked} onPick={setPicked} checked={checked} answer={right && picked !== null ? picked : step.answer} />
         {reading && step.more ? (
           <View style={{ gap: space[2] }}>
             <Label>{step.more.label}</Label>

@@ -295,14 +295,17 @@ export function ChangeTask({ spec, plan, untimed, onFinish, onClose }: { spec: P
   }, [phase, i, plan, rows, onFinish, base.p]);
 
   // Before the early return: hooks run on every render.
-  const toSay = !stim || !untimed ? "" : phase === "study" ? `${stim.cells.length} squares: ${stim.names.join(", ")}.` : phase === "test" ? `Now: ${stim.names.map((n, k) => (stim.changed && k === stim.changeAt ? stim.newName : n)).join(", ")}.` : "";
+  const toSay = !stim || !untimed ? "" : phase === "study" ? `${stim.cells.length} squares: ${stim.names.join(", ")}.` : phase === "test" && stim.probe ? `Square ${stim.changeAt + 1} in that list: ${stim.changed ? stim.newName : stim.names[stim.changeAt]}.` : phase === "test" ? `Now: ${stim.names.map((n, k) => (stim.changed && k === stim.changeAt ? stim.newName : n)).join(", ")}.` : "";
   useAnnounce(toSay);
 
   if (!stim) return null;
+  const atTest = phase === "test" || (phase === "gap" && base.p);
+  // One square comes back, in its old place (an older server sends no probe: then all of them do).
+  const one = stim.probe === true;
   const testColours = stim.colours.map((col, k) => (stim.changed && k === stim.changeAt ? stim.newColour : col));
-  const showing = phase === "study" ? stim.colours : phase === "test" || (phase === "gap" && base.p) ? testColours : null;
+  const showing = phase === "study" ? stim.colours : atTest ? (one ? [testColours[stim.changeAt]!] : testColours) : null;
   const label = phase === "study" ? "The first display" : phase === "test" ? "The second display" : phase === "blank" ? "Blank" : "Get ready";
-  const said = phase === "gap" && base.p && last ? (last.ok ? "Right." : stim.changed ? "Not that one. One square changed." : "Not that one. Nothing changed.") : "";
+  const said = phase === "gap" && base.p && last ? (last.ok ? "Right." : stim.changed ? "Not that one. The colour changed." : one ? "Not that one. It was the same colour." : "Not that one. Nothing changed.") : "";
   const spoken = toSay;
 
   const footer = pause ? (
@@ -327,7 +330,7 @@ export function ChangeTask({ spec, plan, untimed, onFinish, onClose }: { spec: P
         <PauseBody pause={pause} />
       ) : (
         <>
-          <Squares cells={stim.cells} colours={showing} label={label} cross={phase === "fix"} />
+          <Squares cells={one && atTest ? [stim.cells[stim.changeAt]!] : stim.cells} colours={showing} label={label} cross={phase === "fix"} />
           <T v="bodyStrong" accessibilityLiveRegion="polite" style={{ minHeight: 24 }}>
             {`${said} ${spoken}`.trim()}
           </T>

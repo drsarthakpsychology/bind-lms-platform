@@ -134,8 +134,6 @@ export const MULTI_TERM_DRILLS: MultiTermDrill[] = [
     items: [
       { prompt: "Every answer is two or three words: 'Fine.' 'No.' 'Don't know.' The interview ends after ten minutes with almost nothing said.", correct: "Poverty of speech" },
       { prompt: "The patient talks for thirty minutes (fluently, continuously) but says nothing specific: 'You know, things, situations, the usual, whatever happens, people say things…'", correct: "Poverty of content" },
-      { prompt: "Answers are brief but the words used are accurate and meaningful, no poverty of either kind.", correct: "Poverty of speech" },
-      { prompt: "An older patient answers briefly because of Parkinson's bradykinesia: the amount of speech is reduced by motor slowing, not by poverty of speech as a formal sign.", correct: "Poverty of speech" },
       { prompt: "The patient gives long answers that repeat the same vague phrases without ever adding a new fact.", correct: "Poverty of content" },
     ],
   },

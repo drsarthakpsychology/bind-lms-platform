@@ -3,8 +3,8 @@ import { s } from "./mse-stimuli-helpers";
 
 export const STIM_3 = [
   /* ---------------- thought content */
-  s("tc01", "thought_content", 1, "Schizophrenia", "\"My neighbours are poisoning my water. I'm completely sure.\"", "persecutory delusion; delusions", "", "A fixed belief of being harmed, held with certainty: persecutory delusion."),
-  s("tc02", "thought_content", 1, "Mania", "\"I am the richest man in India. Ambani works for me.\"", "grandiose delusion; delusions", "", "Grandiose delusion."),
+  s("tc01", "thought_content", 1, "Schizophrenia", "\"My neighbours are poisoning my water. I'm completely sure.\"", "persecutory delusion", "delusions", "A fixed belief of being harmed, held with certainty: persecutory delusion."),
+  s("tc02", "thought_content", 1, "Mania", "\"I am the richest man in India. Ambani works for me.\"", "grandiose delusion", "delusions", "Grandiose delusion."),
   s("tc03", "thought_content", 1, "OCD", "\"The thought that my hands are dirty keeps coming. I know it's silly.\"", "obsessions", "worries", "Intrusive, resisted, recognised as senseless: obsession."),
   s("tc04", "thought_content", 2, "Depression", "\"Sometimes I wish I wouldn't wake up. I've never thought how.\"", "passive death wish; suicidal ideation", "", "A wish to be dead without a plan: passive."),
   s("tc05", "thought_content", 2, "Depression", "\"I've saved 40 sleeping tablets. I'll take them on Sunday when everyone is out.\"", "suicidal plan; suicidal ideation", "passive death wish", "Method, time and preparation: a suicidal plan. Act today."),
@@ -102,11 +102,11 @@ export const STIM_3 = [
   s("pe15", "perception", 3, "Psychotic depression", "\"A voice says 'you are a sinner, you should die'.\"", "auditory hallucinations; command hallucinations", "", "Mood-congruent, commanding."),
   s("pe16", "perception", 4, "Functional hallucination", "\"When the tap runs I hear voices in the water. They stop when I close it.\"", "auditory hallucinations", "illusions", "Functional hallucination: both the real sound and the voices are heard."),
   s("pe17", "perception", 5, "Lewy body dementia", "\"A small brown dog in the bedroom, very real.\" (fluctuating, parkinsonian)", "visual hallucinations", "illusions", "Recurrent well-formed visual hallucinations: Lewy body dementia."),
-  s("pe18", "perception", 2, "Schizophrenia", "\"I hear voices discussing me.\"", "third-person voices", "", "Third person."),
+  s("pe18", "perception", 2, "Schizophrenia", "\"I hear voices discussing me.\"", "third-person voices", "auditory hallucinations", "Third person."),
   s("pe19", "perception", 1, "Alcohol withdrawal", "\"Small men running on the bed.\"", "visual hallucinations", "", "Visual hallucinations in DTs."),
   s("pe20", "perception", 3, "Pareidolia", "\"The damp patch looks like a face. I know it's damp.\"", "no perceptual abnormality", "illusions", "Pareidolia is a normal experience."),
   s("pe21", "perception", 4, "Borderline personality", "\"When upset, a voice in my head says I'm worthless. I know it's my mind.\"", "pseudo-hallucinations", "command hallucinations", "Inner voice with insight."),
-  s("pe22", "perception", 5, "Mixed", "\"Voices say 'cut your wrist'; I also smell burning hair.\"", "command hallucinations; olfactory hallucinations", "", "Two findings, one a risk."),
+  s("pe22", "perception", 5, "Mixed", "\"Voices say 'cut your wrist'; I also smell burning hair.\"", "command hallucinations; olfactory hallucinations", "auditory hallucinations", "Two findings, one a risk."),
   s("pe23", "perception", 2, "Schizophrenia", "\"Gas smell through the wall at night, sweetish.\"", "olfactory hallucinations", "", "Olfactory."),
   s("pe24", "perception", 3, "Narcolepsy", "\"Falling asleep I see people in my room for seconds.\"", "hypnagogic hallucinations", "visual hallucinations", "Hypnagogic, with narcolepsy."),
   s("pe25", "perception", 4, "Depersonalisation versus passivity", "\"My hands feel like a doll's. I move them myself.\"", "depersonalization", "", "Depersonalisation, not passivity."),
@@ -117,7 +117,7 @@ export const STIM_3 = [
   s("pe30", "perception", 5, "Steroid psychosis", "\"I hear them plotting through the drip.\" (lupus, steroids)", "auditory hallucinations", "pseudo-hallucinations", "Consider steroids or lupus of the brain."),
   s("pe31", "perception", 1, "Normal MSE", "A 48-year-old shopkeeper, asked directly about voices, visions, odd smells, tastes and feelings in the body, denies each one and seems puzzled by the questions.", "no perceptual abnormality", "", "Asked and denied: no perceptual abnormality. Writing the negative shows you asked."),
   s("pe32", "perception", 2, "Mania", "\"God tells me I'll rule the world.\"", "auditory hallucinations", "", "Mood-congruent voices."),
-  s("pe33", "perception", 3, "Late-onset psychosis", "\"'The old woman is useless', they say through the wall.\" (deaf, no hearing aid)", "third-person voices", "", "Third-person voices; sensory loss is a risk factor."),
+  s("pe33", "perception", 3, "Late-onset psychosis", "\"'The old woman is useless', they say through the wall.\" (deaf, no hearing aid)", "third-person voices", "auditory hallucinations", "Third-person voices; sensory loss is a risk factor."),
   s("pe34", "perception", 4, "Trauma in a refugee", "\"At night I hear soldiers saying they'll find me.\"", "auditory hallucinations", "pseudo-hallucinations", "Decide true versus trauma intrusion by location and insight."),
   s("pe35", "perception", 5, "Hepatic encephalopathy", "\"Insects on the wall\" (jaundiced, flapping tremor, drowsy).", "visual hallucinations", "illusions", "Visual hallucinations in an organic delirium."),
   s("pe36", "perception", 1, "Depersonalisation", "A 26-year-old student: \"Since the exams I feel I'm watching myself from outside, like a camera. I know I'm here, it's just a feeling.\"", "depersonalization", "derealization", "Detached from herself, knowing it is only a feeling: depersonalisation."),

@@ -171,7 +171,7 @@ describe("checkpoints (graded on the server)", () => {
     expect(a.status).toBe(200);
     expect(a.data).toMatchObject({ right: qs.length, asked: qs.length, known: { right: qs.length, total: qs.length } });
     // Saved data: every answer in the history, the score in the progress.
-    expect(h.recorded).toEqual([{ tool: "study-check", answers: qs.map((q) => ({ item: mcqKey(cp.key, q), correct: true })) }]);
+    expect(h.recorded).toEqual([{ tool: "study-check", answers: qs.map((q) => ({ item: mcqKey(cp.key, q), correct: true, pick: q.answer })) }]);
     expect((h.state as { study: { tests: Record<string, unknown> } }).study.tests[cp.key]).toMatchObject({ best: qs.length, total: qs.length });
     // The reply's state is the saved one, and progress was read once (before grading).
     expect(a.data.state).toEqual(JSON.parse(JSON.stringify(h.state)));
@@ -219,7 +219,7 @@ describe("module test", () => {
     expect(h.save).toHaveBeenCalledTimes(1);
     expect(r.data.state).toEqual(JSON.parse(JSON.stringify(h.state)));
     expect(h.load).toHaveBeenCalledTimes(1);
-    expect(h.recorded).toEqual([{ tool: "module-test", answers: mcq.map((q) => ({ item: mcqKey(m.id, q), correct: true })) }]);
+    expect(h.recorded).toEqual([{ tool: "module-test", answers: mcq.map((q) => ({ item: mcqKey(m.id, q), correct: true, pick: q.answer })) }]);
   });
 
   it("answers server_error when grading fails, and 404 for a module without a test", async () => {

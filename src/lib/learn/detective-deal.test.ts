@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CASES } from "./detective";
-import { caseAt, clueOf, deal, hintOf, judge, poolFor, ROUNDS } from "./detective-deal";
+import { caseAt, clueOf, deal, hintOf, judge, optionName, poolFor, ROUNDS } from "./detective-deal";
 import { DETECTIVE_GUIDE } from "./detective-guide";
 import { hintLoss } from "./detective-rules";
 import { conceptById } from "./concepts";
@@ -53,7 +53,19 @@ describe("Clinic detective deal", () => {
     const drugs = poolFor("drug").map((c) => c.answer).reverse();
     const dd = deal("u1", "run-b", drugs, mask, rng);
     dd.rounds.forEach((_, i) => expect(caseAt(dd.payload, "u1", i, mask)?.answer).toBe(drugs[i]));
-    expect(dd.rounds.every((r) => r.options.every((o) => CASES.find((x) => x.answer === o)?.family === "drug"))).toBe(true);
+    dd.rounds.forEach((r, i) => {
+      const c = CASES.find((x) => x.answer === drugs[i])!;
+      expect([...r.options].sort()).toEqual([c.answer, ...c.wrong].sort());
+    });
+  });
+});
+
+describe("Clinic detective: fixed choices", () => {
+  it("every case has three wrong choices of its own, each with a name", () => {
+    for (const c of CASES) {
+      expect(new Set([c.answer, ...c.wrong]).size, c.answer).toBe(4);
+      for (const o of c.wrong) expect(optionName(o), `${c.answer}: ${o}`).not.toBe(o);
+    }
   });
 });
 

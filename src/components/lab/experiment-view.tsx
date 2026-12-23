@@ -15,6 +15,7 @@ import { LAB_KIND_LABEL, labKind, practicalById } from "@/lib/lab/practicals";
 import { loadLabClass, saveLabProgress, saveLabRun } from "@/app/(dashboard)/games/lab/actions";
 import { cn } from "@/lib/utils";
 import { LabButton, Panel, type LabResult } from "./lab-ui";
+import { RoughNote } from "./rough-note";
 import { TrialStage } from "./trial-stage";
 import { ClassStage } from "./practical/class-stage";
 import { DataStage } from "./practical/data-stage";
@@ -22,7 +23,7 @@ import { DesignStage } from "./practical/design-stage";
 import { ReportStage } from "./practical/report-stage";
 import { StatsStage } from "./practical/stats-stage";
 import { DigitSpanRunner, SerialPositionRunner } from "./runners/memory";
-import { ChangeDetectionRunner, MullerLyerRunner, StroopRunner } from "./runners/attention";
+import { MullerLyerRunner, StroopRunner } from "./runners/attention";
 import { BiasSpotterRunner, SchedulesRunner } from "./runners/thinking";
 import { PavlovRunner } from "./runners/conditioning";
 import { CorrelationRunner, DesignStudyRunner } from "./runners/methods";
@@ -34,7 +35,6 @@ const RUNNERS: Record<string, React.ComponentType<{ onDone: (r: LabResult) => vo
   "digit-span": DigitSpanRunner,
   "serial-position": SerialPositionRunner,
   stroop: StroopRunner,
-  "change-detection": ChangeDetectionRunner,
   "muller-lyer": MullerLyerRunner,
   schedules: SchedulesRunner,
   "bias-spotter": BiasSpotterRunner,
@@ -66,6 +66,8 @@ type Props = {
   save: (s: LearnState) => Promise<unknown>;
   recheck: boolean;
   isAdmin: boolean;
+  /** Admins only: is it hidden from students, and has a teacher checked it? */
+  mark?: { hidden: boolean; checked: boolean };
 };
 
 export function ExperimentView(props: Props) {
@@ -93,6 +95,14 @@ export function ExperimentView(props: Props) {
             </span>
           }
         >
+          {props.mark ? (
+            <p className="mb-2 type-small font-semibold">
+              {props.mark.checked ? "Checked by a teacher." : "Not checked by a teacher yet."} {props.mark.hidden ? "Hidden from students." : "Shown to students."}{" "}
+              <Link href="/admin/lab/experiments" className="text-link underline underline-offset-4">
+                Change
+              </Link>
+            </p>
+          ) : null}
           <ul className="list-disc space-y-1 pl-5 type-small">
             {props.sources.review.map((r) => (
               <li key={r}>{r}</li>
@@ -438,6 +448,7 @@ function ClassicFlow({ exp, moduleTitles, serverState, recheck }: Props) {
                   <p>Your last result: {Object.entries(record?.result ?? {}).map(([k, v]) => `${k} ${v}`).join(" · ") || "none yet"}.</p>
                 </Panel>
               )}
+              <RoughNote />
               <div className="space-y-1">
                 <p className="type-caption text-muted-foreground">What usually happens</p>
                 <p className="type-body">{exp.finding}</p>

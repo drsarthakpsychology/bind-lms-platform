@@ -52,5 +52,5 @@ export function placeInClass(s: RunSummary, view: ClassView, spec: ClassSpec): P
       : band === "above"
         ? `Your score, ${mine}, is higher than three quarters of ${who}.`
         : `Your score, ${mine}, is lower than three quarters of ${who}.`;
-  return { band, text, counted: s.mode === "timed" && s.usable };
+  return { band, text, counted: s.mode === "timed" && s.usable && (!spec.onlyIf || s.measures[spec.onlyIf] === 1) };
 }

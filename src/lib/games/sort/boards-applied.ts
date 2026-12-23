@@ -239,7 +239,7 @@ BOARDS_APPLIED.push(
       ]),
       fg("sc-vygotsky", "Vygotsky's ideas", [
         ft("A peer helps a classmate solve a sum she could not do alone", "Help from a more able peer works in the ZPD."),
-        ft("A child talks to herself while doing a puzzle", "Private speech guides thinking in Vygotsky's view."),
+        ft("Talking to oneself is seen as a tool that guides thinking", "Private speech guides thinking in Vygotsky's view."),
         ft("A teacher gives hints, then withdraws them as skill grows", "Scaffolding is faded support within the ZPD."),
         ft("Learning is shaped by the language and tools of one's culture", "Vygotsky stressed social and cultural roots of thought."),
       ]),
@@ -271,7 +271,7 @@ BOARDS_APPLIED.push(
       fg("sc-behav", "Behaviour support", [
         ft("A plan after finding a boy tears worksheets to escape maths", "A behaviour plan based on function is behaviour support."),
         ft("Earned breaks for finishing short work chunks", "Reinforcing a replacement behaviour supports change."),
-        ft("A visual timetable for a child with autism who resists change", "Predictable structure reduces challenging behaviour."),
+        ft("A reward plan teaching a child to ask for a break, not scream", "Teaching a new behaviour to replace a hard one is behaviour support."),
         ft("Praise for staying seated, recorded on a chart", "Reinforcing wanted behaviour is behaviour support."),
       ]),
       fg("sc-refer", "Referral out", [
@@ -442,7 +442,7 @@ BOARDS_APPLIED.push(
     exams: exams("basic"),
     groups: [
       fg("cm-primary", "Primary prevention", [
-        ft("Life skills classes for all Class 8 students", "Preventing problems before they begin is primary prevention."),
+        ft("Life skills classes to stop drug use starting in Class 8", "Preventing problems before they begin is primary prevention."),
         ft("Locking away pesticides in farming villages", "Means restriction prevents suicide deaths."),
         ft("Parenting classes for new parents in a ward", "Reducing future risk for children."),
         ft("Banning alcohol sales near schools", "Changing the environment to prevent harm."),
@@ -451,7 +451,7 @@ BOARDS_APPLIED.push(
         ft("Screening mothers for depression at the six-week check", "Early detection is secondary prevention."),
         ft("A teacher spots early signs of psychosis and refers", "Catching illness early to treat quickly."),
         ft("Brief alcohol screening in primary care", "Finding problems early to intervene."),
-        ft("Hotline triage of distressed callers", "Early identification and help."),
+        ft("Calling back people who screened high for distress", "Early identification and help."),
       ]),
       fg("cm-tertiary", "Tertiary prevention", [
         ft("Vocational training for people with long-term schizophrenia", "Reducing disability is tertiary prevention."),
@@ -531,7 +531,7 @@ BOARDS_APPLIED.push(
         ft("A nurse uses her kindness in a new way each day", "Using signature strengths raises well-being."),
         ft("A survey shows curiosity and fairness as top strengths", "The VIA survey lists 24 strengths."),
         ft("A manager builds tasks around a worker's creativity", "Strength-based work improves engagement."),
-        ft("Courage and honesty grouped under virtues", "Strengths fall under six virtues."),
+        ft("Bravery and honesty, grouped under the virtue of courage", "Strengths fall under six virtues."),
       ]),
       fg("po-hope", "Hope", [
         ft("A student sees many routes to her goal of nursing", "Pathways thinking is part of hope."),
@@ -604,7 +604,7 @@ BOARDS_APPLIED.push(
       fg("he-tpb", "Theory of planned behaviour", [
         ft("She exercises because her friends expect her to", "Subjective norms shape intention."),
         ft("He believes condoms are good and intends to use them", "Attitude shapes intention."),
-        ft("She feels able to cook healthy meals despite work", "Perceived control shapes intention."),
+        ft("She means to eat well: she likes it, family approve, she can choose", "Attitude, others' approval and control together shape intention."),
         ft("Intention best predicts whether he takes his tablets", "Intention leads to behaviour."),
       ]),
       fg("he-efficacy", "Self-efficacy", [
