@@ -258,6 +258,10 @@ async function route(req: RawRequest): Promise<RawResponse> {
   if (state.scenario === "paused") return fail(403, "account_blocked", "Your account is paused. Message us on WhatsApp to sort it out.");
   if (is("GET", "/me")) return ok(meFor(kind));
   if (is("PATCH", "/me")) return ok(meFor(kind));
+  if (is("GET", "/people/photos")) return ok<C.PeoplePhotos>({ photos: {} });
+  if (is("POST", "/me/photo/later")) return ok({ ok: true });
+  if (req.method === "PUT" && /^\/people\/[^/]+\/photo$/.test(req.path)) return ok({ version: "mock" });
+  if (req.method === "POST" && /^\/admin\/people\/[^/]+\/photo-again$/.test(req.path)) return ok({ ok: true });
   if (is("GET", "/devices")) return ok(fx.device);
   if (is("PUT", "/devices/current")) {
     if ("pushToken" in body) state.pushToken = (body.pushToken as string | null) ?? null;

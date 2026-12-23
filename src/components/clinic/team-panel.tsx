@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+import { PersonPhoto } from "@/components/person/person-photo";
 import { fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
 import type { ClinicDayRequestBody, ClinicMyTeam, ClinicMyTeamRoundFields } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
@@ -56,7 +57,10 @@ function MyTeam({ data }: { data: ClinicMyTeam }) {
           <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
             {t.members.map((m) => (
               <li key={m.userId} className="flex min-h-11 min-w-0 items-center justify-between gap-4 py-2">
-                <span className="min-w-0 type-body [overflow-wrap:anywhere]">{m.name ?? "Student"}</span>
+                <span className="flex min-w-0 items-center gap-3 type-body [overflow-wrap:anywhere]">
+                  <PersonPhoto id={m.userId} name={m.name ?? "Student"} />
+                  <span className="min-w-0">{m.name ?? "Student"}</span>
+                </span>
                 {m.lead ? <span className="type-small text-muted-foreground">Lead</span> : null}
               </li>
             ))}

@@ -1,4 +1,4 @@
-import { Bell, Camera } from "lucide-react-native";
+import { Bell, Camera, Mic } from "lucide-react-native";
 import * as React from "react";
 import { Platform } from "react-native";
 
@@ -44,8 +44,9 @@ export function PermissionsSection({ only }: { /** Show one permission only (the
   if (Platform.OS === "web") return null;
   return (
     <Group title={only ? "This phone's permission" : "Permissions"} testID="permissions">
-      {!only || only === "notifications" ? <PermRow kind="notifications" title="Notifications" meta="Class and leave updates." icon={Bell} /> : null}
-      {!only || only === "camera" ? <PermRow kind="camera" title="Camera" meta="Scanning the attendance code." icon={Camera} /> : null}
+      {!only || only === "notifications" ? <PermRow kind="notifications" title="Notifications" meta="Class changes, new lectures and answers." icon={Bell} /> : null}
+      {!only || only === "camera" ? <PermRow kind="camera" title="Camera" meta="The attendance code and your profile photo." icon={Camera} /> : null}
+      {!only || only === "microphone" ? <PermRow kind="microphone" title="Microphone" meta="Recording a spoken answer." icon={Mic} /> : null}
       <Row testID="perm-open-settings" title="Open phone settings" onPress={openPhoneSettings} />
     </Group>
   );

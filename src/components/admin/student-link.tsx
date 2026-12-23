@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { PersonPhoto } from "@/components/person/person-photo";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,6 +24,7 @@ export const studentLinkClass = "font-semibold text-foreground underline-offset-
 export function StudentLink({ userId, cohort, tab = "clinic", className, children }: { userId: string; cohort?: string | null; tab?: StudentTab; className?: string; children: React.ReactNode }) {
   return (
     <Link href={studentHref(userId, { tab, cohort })} className={cn(studentLinkClass, className)}>
+      <PersonPhoto id={userId} name={null} onlyPhoto className="mr-2 size-7 align-middle" />
       {children}
     </Link>
   );

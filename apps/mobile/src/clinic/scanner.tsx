@@ -29,7 +29,7 @@ export function scannerCopy(state: PermState, failed: boolean): { title: string;
     case "granted":
       return null;
     case "ask":
-      return { title: "Allow the camera to scan the code", body: "It is used only for this. You can also type the code below.", action: "allow", testID: "scanner-ask" };
+      return { title: "Allow the camera to scan the code", body: "To read the code on the class screen. If you say no, type the code below.", action: "allow", testID: "scanner-ask" };
     case "retry":
       return { title: "The camera is off for this app", body: "Allow it to scan, or type the code below.", action: "allow", testID: "scanner-retry" };
     case "blocked":

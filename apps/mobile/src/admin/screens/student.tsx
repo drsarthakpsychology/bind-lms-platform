@@ -26,6 +26,7 @@ import { StudentDetailsBlock } from "./student-details";
 import { RemoveBlock } from "./remove";
 import { openLectureReview } from "./review-lecture";
 import { STATE_WORD } from "./review-tasks";
+import { StudentPhoto } from "./student-photo";
 
 const TABS = [
   { id: "overview" as const, name: "Overview" },
@@ -278,6 +279,7 @@ export function AdminStudentView({ r, d, tab, onTab, phone, tasks }: { r: AdminS
   };
   return (
     <>
+      <StudentPhoto id={r.id} name={r.name} canWrite={canWrite} />
       <View style={{ gap: space[2] }}>
         <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space[4], rowGap: space[2], paddingTop: space[1] }}>
           <Status tone={accountTone(r.account)}>{accountLabel(r.account)}</Status>

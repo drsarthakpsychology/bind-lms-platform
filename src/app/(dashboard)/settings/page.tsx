@@ -15,6 +15,8 @@ const ROLE_LABEL: Record<string, string> = { admin: "Admin", view_admin: "Admin 
 import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { uiV2Role } from "@/lib/ui/v2-server";
 import { LEGAL } from "@/lib/legal-constants";
+import { PermissionList } from "@/components/permissions/permission-list";
+import { MyPhoto } from "@/components/profile-photo/my-photo";
 import { SettingsV2 } from "./settings-v2";
 import { ReminderSwitches } from "@/components/settings/reminder-switches";
 import { activePushTargets } from "@/lib/app-api/devices";
@@ -58,6 +60,8 @@ export default async function SettingsPage() {
   if (await uiV2Role(role)) {
     return (
       <SettingsV2
+        userId={session.profile.id}
+        name={email}
         email={email}
         roleLabel={roleLabel}
         rollNumber={session.profile.roll_number ?? null}
@@ -90,6 +94,16 @@ export default async function SettingsPage() {
             </p>
           </div>
         </div>
+
+        {role === "student" ? (
+          <MobileSection title="Profile photo">
+            <MyPhoto id={session.profile.id} name={email} />
+          </MobileSection>
+        ) : null}
+
+        <MobileSection title="Permissions">
+          <PermissionList />
+        </MobileSection>
 
         {/* The two things this device remembers for you. */}
         <MobileSection title="Learning">

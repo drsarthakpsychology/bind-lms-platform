@@ -13,6 +13,7 @@ import type { OsceDebrief, OsceStart } from "@/lib/practice/osce-split";
 import type { OsceCard } from "@/lib/practice/osce-cards";
 import { loadOsceDebrief, loadOsceStation } from "./actions";
 import { createWebStt, webSttSupported } from "@/lib/voice/stt";
+import { MicNote } from "@/components/permissions/mic";
 import { OSCE_COMPETENCY_KEYS, recordCompetencyEvent } from "@/lib/practice/competency-client";
 import { noteAnswer, useHistoryPrefetch, useToolHistory } from "@/lib/history/client";
 import { arrangeCases } from "@/lib/cases/fresh";
@@ -322,6 +323,7 @@ export function OsceStationView({ cards, cases = NO_CASES }: { cards: OsceCard[]
                   {spoken}
                 </p>
               ) : null}
+              <MicNote />
             </div>
           ) : null}
 

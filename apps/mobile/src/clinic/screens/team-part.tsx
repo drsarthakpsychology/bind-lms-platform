@@ -13,6 +13,7 @@ import { Pills } from "../admin/kit";
 import { teamCalls, WEEKDAY_LONG, WEEKDAY_SHORT } from "../teams";
 import { Line, Pill, StoneList } from "../ui";
 import { ConfirmStep } from "./leave";
+import { PersonPhoto } from "@/person/photos";
 
 /**
  * My team and my fixed day, under the OPD cases. Nothing shows before OPD
@@ -79,6 +80,7 @@ function MyTeam({ data }: { data: W.ClinicMyTeam }) {
           <StoneList>
             {t.members.map((m) => (
               <Line key={m.userId} testID={`opd-team-${m.userId}`}>
+                <PersonPhoto id={m.userId} name={m.name ?? "Student"} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <T v={m.lead ? "bodyStrong" : "body"}>{m.name ?? "Student"}</T>
                 </View>

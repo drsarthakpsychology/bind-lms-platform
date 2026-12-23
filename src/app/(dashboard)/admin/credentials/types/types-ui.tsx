@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PersonPhoto } from "@/components/person/person-photo";
 import { useRowPatches } from "@/components/admin/optimistic";
 import { Loader2, Plus, Upload } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -378,7 +379,7 @@ function Eligible({ a, onClose }: { a: AchievementRow; onClose: () => void }) {
             {rows.map((r) => (
               <RowItem key={r.id} className="flex-row items-center gap-3 py-2.5">
                 <span className="min-w-0 flex-1">
-                  <Link href={`/admin/students/${r.id}`} className={cn(nameLink, "type-small")}>{r.name}</Link>
+                  <Link href={`/admin/students/${r.id}`} className={cn(nameLink, "type-small")}><PersonPhoto id={r.id} name={r.name} onlyPhoto className="mr-2 size-7 align-middle" />{r.name}</Link>
                   <span className="block type-caption text-muted-foreground [overflow-wrap:anywhere]">{r.reason}</span>
                 </span>
                 {made[r.id] ? (

@@ -28,7 +28,7 @@ import { config } from "@/lib/config";
 import { createStore } from "@/lib/store";
 import { haptic } from "@/lib/haptics";
 import { beats, DrawInk, Enter, Press, Reveal, StaggerList, StampMark, Swap, useFromRow, useLoadGate } from "@/motion";
-import { enablePush, pushStatus } from "@/push";
+import { askForNotices } from "@/screens/notice-ask";
 import { Group, Pill, Tile } from "@/screens/learn/parts";
 import { fixed, layout, space, useLightStatusBar, useTheme } from "@/theme";
 import { SHOWN } from "@/lib/shown";
@@ -171,25 +171,6 @@ function LectureSkeleton({ failed }: { failed: boolean }) {
   );
 }
 
-/** Ask for notifications once, at a moment that makes sense: after the first finished lecture. */
-function ReminderSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
-  return (
-    <Sheet open={open} onClose={onClose} title="Want a nudge when the next lecture opens?">
-      <View style={{ gap: space[4] }}>
-        <T tone="muted">We send a notification for new lectures and answers to your doubts. Nothing else.</T>
-        <Button
-          label="Yes, notify me"
-          onPress={() => {
-            onClose();
-            void enablePush().then((s) => toast.show(s === "granted" ? "Notifications are on" : "You can turn notifications on in Settings"));
-          }}
-        />
-        <Button kind="text" full label="Not now" onPress={onClose} />
-      </View>
-    </Sheet>
-  );
-}
-
 export function LectureScreen() {
   const c = useTheme();
   // The top is always black (video), so the clock and battery stay white in light mode too.
@@ -201,11 +182,9 @@ export function LectureScreen() {
   const q = useLecture(lessonId);
   const [tab, setTab] = React.useState<Tab>(params.tab === "assignment" ? "assignment" : "about");
   const [busy, setBusy] = React.useState(false);
-  const [ask, setAsk] = React.useState(false);
   const [done, setDone] = React.useState(false);
   const nextTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   // The next lecture to open once the notifications question closes.
-  const afterAsk = React.useRef<string | null>(null);
   React.useEffect(
     () => () => {
       if (nextTimer.current) clearTimeout(nextTimer.current);
@@ -299,16 +278,15 @@ export function LectureScreen() {
       void qc.invalidateQueries({ queryKey: keys.lecture(l.id) });
       void qc.invalidateQueries({ queryKey: keys.course(l.courseId) });
       void qc.invalidateQueries({ queryKey: keys.courses });
-      // The notifications question first; the next lecture opens when it closes (whatever the answer).
-      if ((await pushStatus()) === "undetermined") {
-        afterAsk.current = r.next?.id ?? null;
-        setAsk(true);
-      }
+      // The notices question first; the next lecture opens when it closes (whatever the answer).
+      const nextId = r.next?.id ?? null;
+      const asking = await askForNotices(() => {
+        // Let the sheet slide away first.
+        if (nextId) nextTimer.current = setTimeout(() => go(nextId), beats.stats);
+      });
+      if (asking) return;
       // The next lecture opens once the tick has drawn and been seen.
-      else if (r.next) {
-        const id = r.next.id;
-        nextTimer.current = setTimeout(() => go(id), beats.stats);
-      }
+      if (nextId) nextTimer.current = setTimeout(() => go(nextId), beats.stats);
     } catch (e) {
       haptic.warn();
       toast.show(messageOf(e));
@@ -433,16 +411,6 @@ export function LectureScreen() {
               {l.next && (done || !(watched && tab !== "assignment")) ? <Button kind="text" label="Next" icon={<ArrowRight size={18} color={c.link} />} onPress={() => go(l.next!.id)} testID="lecture-next" /> : null}
             </View>
           </View>
-          <ReminderSheet
-            open={ask}
-            onClose={() => {
-              setAsk(false);
-              const id = afterAsk.current;
-              afterAsk.current = null;
-              // Let the sheet slide away first.
-              if (id) nextTimer.current = setTimeout(() => go(id), beats.stats);
-            }}
-          />
           <Sheet open={writing !== null} onClose={() => setWriting(null)} title="A note on this lecture" testID="lecture-note-sheet">
             <View style={{ gap: space[4] }}>
               <T v="small" tone="muted" num>

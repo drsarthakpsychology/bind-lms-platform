@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { Lightbulb, NotebookPen, Flag, User } from "lucide-react";
+import { MicFirst } from "@/components/permissions/mic";
 import { haptic } from "@/lib/haptics";
 import { useVoiceMetrics } from "@/lib/voice/use-voice-metrics";
 import { affectToVoice, type Affect } from "@/lib/voice/affect-to-voice";
@@ -351,7 +352,8 @@ export function SimSessionView({
           turns, same session, same patient as text (one brain). Realtime
           LiveKit when configured, the browser conversational loop otherwise. */}
       {voiceMode ? (
-        livekitEnabled ? (
+        <MicFirst onType={() => setVoiceMode(false)}>
+        {livekitEnabled ? (
         <LiveKitVoiceScreen
           sessionId={sessionId}
           patientName={patientName}
@@ -372,7 +374,8 @@ export function SimSessionView({
           onEnd={() => setConfirmFinish(true)}
           busy={busy}
         />
-        )
+        )}
+        </MicFirst>
       ) : (
         <>
       <SimulationHeader

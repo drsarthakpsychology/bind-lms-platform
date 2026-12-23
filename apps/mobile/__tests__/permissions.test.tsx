@@ -9,8 +9,9 @@ import { AppState, Linking } from "react-native";
 import type { Me } from "@/api/contract";
 import { api } from "@/auth";
 import { CodeScanner, scannerCopy } from "@/clinic/scanner";
-import { resetIntroForTests, stateLabel, stateOf } from "@/lib/permissions";
-import { FirstRunPermissions, introSteps } from "@/screens/auth/permissions";
+import { stateLabel, stateOf } from "@/lib/permissions";
+import { FirstRun } from "@/screens/auth/first-run";
+import { askForNotices, mayAskAgain, NoticeAsk } from "@/screens/notice-ask";
 import { markTourSeen, resetTourForTests, TOUR_TABS } from "@/screens/auth/tour";
 import { outsideLectures } from "@/screens/auth/scope";
 import { PermissionsSection, rowAction } from "@/screens/me/permissions";
@@ -41,7 +42,6 @@ beforeEach(async () => {
   notif.getPermissionsAsync.mockResolvedValue(NEVER);
   notif.requestPermissionsAsync.mockResolvedValue(YES);
   await AsyncStorage.clear();
-  resetIntroForTests();
   // The tab tour comes before the permission steps; most tests here start after it.
   resetTourForTests();
   markTourSeen();
@@ -59,7 +59,7 @@ describe("permission states", () => {
     expect(stateOf(NO_ONCE)).toBe("retry");
     expect(stateOf(NO_FOR_GOOD)).toBe("blocked");
     expect(stateOf(YES)).toBe("granted");
-    expect(stateLabel("granted")).toBe("Allowed");
+    expect(stateLabel("granted")).toBe("On");
     expect(stateLabel("blocked")).toBe("Off");
   });
 
@@ -131,36 +131,35 @@ describe("the first-run tab tour", () => {
     resetTourForTests();
   };
 
-  it("students see it once, before any permission question: hello, five tabs, Start", async () => {
+  it("students see it once, and no permission is asked for at the door: hello, five tabs, Start", async () => {
     await fresh();
-    const view = await render(<FirstRunPermissions active me={{ ...student, name: "Ananya Mehta" } as Me} />);
+    const view = await render(<FirstRun active me={{ ...student, name: "Ananya Mehta" } as Me} />);
     expect(await screen.findByTestId("tab-tour")).toBeTruthy();
     expect(screen.getByText("Hello, Ananya")).toBeTruthy();
     expect(screen.getByTestId("jyo")).toBeTruthy();
-    expect(screen.queryByTestId("first-run-permissions")).toBeNull();
     for (const t of TOUR_TABS) {
       await fireEvent.press(screen.getByTestId("tour-next"));
       expect(screen.getByTestId(`tour-page-${t.id}`)).toBeTruthy();
       expect(screen.getByText(t.name)).toBeTruthy();
     }
-    // The last page has no Skip, and Start closes the tour; the permission steps follow.
+    // The last page has no Skip, and Start closes the tour.
     expect(screen.queryByTestId("tour-skip")).toBeNull();
     await fireEvent.press(screen.getByTestId("tour-next"));
     await waitFor(() => expect(screen.queryByTestId("tab-tour")).toBeNull());
-    expect(await screen.findByTestId("perm-step-notifications")).toBeTruthy();
+    expect(notif.requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(cam.requestCameraPermissionsAsync).not.toHaveBeenCalled();
     await view.unmount();
 
     // Next time (even after a restart): never again.
     resetTourForTests();
-    resetIntroForTests();
-    await render(<FirstRunPermissions active me={student} />);
+      await render(<FirstRun active me={student} />);
     await act(async () => undefined);
     expect(screen.queryByTestId("tab-tour")).toBeNull();
   });
 
   it("can be skipped from the first page, and a tab in the small bar jumps to its page", async () => {
     await fresh();
-    await render(<FirstRunPermissions active me={student} />);
+    await render(<FirstRun active me={student} />);
     await fireEvent.press(await screen.findByTestId("tour-tab-study"));
     expect(screen.getByTestId("tour-page-study")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("tour-skip"));
@@ -169,12 +168,12 @@ describe("the first-run tab tour", () => {
 
   it("is not shown to admins or before the app is open", async () => {
     await fresh();
-    const v = await render(<FirstRunPermissions active={false} me={student} />);
+    const v = await render(<FirstRun active={false} me={student} />);
     await act(async () => undefined);
     expect(screen.queryByTestId("tab-tour")).toBeNull();
     await v.unmount();
-    await render(<FirstRunPermissions active me={admin} />);
-    expect(await screen.findByTestId("perm-step-notifications")).toBeTruthy();
+    await render(<FirstRun active me={admin} />);
+    await act(async () => undefined);
     expect(screen.queryByTestId("tab-tour")).toBeNull();
   });
 });
@@ -192,10 +191,8 @@ describe("lectures-only accounts", () => {
 
   it("see a plain page with a way back to their lectures", async () => {
     (useSegments as jest.Mock).mockReturnValue(["study", "m02"]);
-    // Nothing left to ask: the permission steps do not come first.
-    notif.getPermissionsAsync.mockResolvedValue(YES);
     try {
-      await render(<FirstRunPermissions active me={{ role: "student", scope: "lectures_only", access: { lecturesOnly: true } } as unknown as Me} />);
+      await render(<FirstRun active me={{ role: "student", scope: "lectures_only", access: { lecturesOnly: true } } as unknown as Me} />);
       expect(await screen.findByTestId("lectures-only")).toBeTruthy();
       await fireEvent.press(screen.getByTestId("lectures-only-back"));
       expect(router.replace).toHaveBeenCalledWith("/lo/lectures");
@@ -205,43 +202,45 @@ describe("lectures-only accounts", () => {
   });
 });
 
-describe("first run", () => {
-  it("asks only what the phone can still ask; camera only for students", () => {
-    expect(introSteps(student, { notifications: "ask", camera: "ask" })).toEqual(["notifications", "camera"]);
-    expect(introSteps(admin, { notifications: "ask", camera: "ask" })).toEqual(["notifications"]);
-    expect(introSteps(student, { notifications: "granted", camera: "blocked" })).toEqual([]);
-    expect(introSteps(student, { notifications: "retry", camera: "granted" })).toEqual(["notifications"]);
+describe("notices, after something useful", () => {
+  let appState: jest.SpyInstance;
+  beforeEach(() => {
+    appState = jest.spyOn(AppState, "addEventListener").mockImplementation(() => ({ remove: jest.fn() }) as unknown as ReturnType<typeof AppState.addEventListener>);
   });
-
-  it("notifications then camera; Allow shows the phone's question, Not now skips; shown once", async () => {
-    cam.getCameraPermissionsAsync.mockResolvedValue(NEVER);
-    const view = await render(<FirstRunPermissions active me={student} />);
-    expect(await screen.findByTestId("perm-step-notifications")).toBeTruthy();
-    expect(screen.getByText("Get class and leave updates")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("perm-allow-notifications"));
+  afterEach(() => appState.mockRestore());
+  it("asked at that moment with the reason first; Continue shows the phone's question", async () => {
+    await render(<NoticeAsk active />);
+    expect(screen.queryByTestId("ask-notifications")).toBeNull();
+    const next = jest.fn();
+    await act(async () => void (await askForNotices(next)));
+    await fireEvent.press(await screen.findByTestId("ask-notifications-go"));
     await waitFor(() => expect(notif.requestPermissionsAsync).toHaveBeenCalled());
-    expect(await screen.findByTestId("perm-step-camera")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("perm-skip-camera"));
-    await waitFor(() => expect(screen.queryByTestId("first-run-permissions")).toBeNull());
-    expect(cam.requestCameraPermissionsAsync).not.toHaveBeenCalled();
-    await view.unmount();
-
-    // Next time (even after a restart): never again.
-    resetIntroForTests();
-    resetTourForTests();
-    await render(<FirstRunPermissions active me={student} />);
-    await act(async () => undefined);
-    expect(screen.queryByTestId("first-run-permissions")).toBeNull();
+    await waitFor(() => expect(next).toHaveBeenCalledTimes(1));
   });
 
-  it("waits until the app is open (after the PIN) and says nothing when all is allowed", async () => {
-    notif.getPermissionsAsync.mockResolvedValue(YES);
-    const v = await render(<FirstRunPermissions active={false} me={student} />);
-    await act(async () => undefined);
-    expect(notif.getPermissionsAsync).not.toHaveBeenCalled();
-    await v.rerender(<FirstRunPermissions active me={student} />);
-    await waitFor(() => expect(notif.getPermissionsAsync).toHaveBeenCalled());
-    expect(screen.queryByTestId("first-run-permissions")).toBeNull();
+  it("Not now asks the phone nothing, carries on, and is not repeated the next time", async () => {
+    await render(<NoticeAsk active />);
+    const next = jest.fn();
+    await act(async () => void (await askForNotices(next)));
+    await fireEvent.press(await screen.findByTestId("ask-notifications-no"));
+    expect(next).toHaveBeenCalledTimes(1);
+    expect(notif.requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(await askForNotices(next)).toBe(false);
+  });
+
+  it("once more after two weeks, then never", () => {
+    const day = 24 * 3600_000;
+    expect(mayAskAgain(null, 0)).toBe(true);
+    expect(mayAskAgain("1:0", 13 * day)).toBe(false);
+    expect(mayAskAgain("1:0", 15 * day)).toBe(true);
+    expect(mayAskAgain("2:0", 90 * day)).toBe(false);
+  });
+
+  it("nothing to ask when it is on, or off for good", async () => {
+    for (const s of [YES, NO_FOR_GOOD]) {
+      notif.getPermissionsAsync.mockResolvedValue(s);
+      expect(await askForNotices()).toBe(false);
+    }
   });
 });
 
@@ -256,7 +255,8 @@ describe("Settings > Permissions", () => {
     notif.getPermissionsAsync.mockResolvedValue(NO_FOR_GOOD);
     await render(<PermissionsSection />);
     await waitFor(() => expect(screen.getByLabelText(/Notifications: Off/)).toBeTruthy());
-    expect(screen.getByLabelText(/Camera: Allowed/)).toBeTruthy();
+    expect(screen.getByLabelText(/Camera: On/)).toBeTruthy();
+    expect(await screen.findByLabelText(/Microphone: On/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("perm-row-notifications"));
     expect(openSettings).toHaveBeenCalled();
     await fireEvent.press(screen.getByTestId("perm-open-settings"));

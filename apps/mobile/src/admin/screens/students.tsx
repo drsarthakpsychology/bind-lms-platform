@@ -18,6 +18,7 @@ import { ACCOUNT_LABEL, accountLabel, accountTone, ago, filterCount, filterStude
 import { ActionBar, Check, ConfirmSheet, Loaded, SearchBox, SelectRow, SmallButton, Status, SwipeRow, Tag, Tags } from "../kit";
 import { AdminTop, openCompose, openStudent } from "../nav";
 import { guarded, useAdminRole } from "../role";
+import { PersonPhoto } from "@/person/photos";
 
 /** One student in the list: name, account and when last seen, lectures, flags. The row opens the profile. */
 export function StudentLine({ r, onPress, onLongPress, selecting }: { r: AdminStudentRow; onPress: () => void; onLongPress?: () => void; selecting?: boolean }) {
@@ -43,7 +44,8 @@ export function StudentLine({ r, onPress, onLongPress, selecting }: { r: AdminSt
       {...handlers}
       style={({ pressed }) => ({ borderRadius: 8, backgroundColor: pressed ? c.tint : "transparent" })}
     >
-      <Animated.View style={[{ minHeight: 72, paddingVertical: space[3], paddingHorizontal: space[2], flexDirection: "row", alignItems: "center", gap: space[2] }, pressStyle]}>
+      <Animated.View style={[{ minHeight: 72, paddingVertical: space[3], paddingHorizontal: space[2], flexDirection: "row", alignItems: "center", gap: space[3] }, pressStyle]}>
+      <PersonPhoto id={r.id} name={r.name} size={44} />
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         <T v="bodyStrong">{r.name}</T>
         <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space[3], rowGap: 2 }}>

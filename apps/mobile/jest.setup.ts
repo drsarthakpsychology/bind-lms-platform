@@ -97,6 +97,8 @@ jest.mock("expo-secure-store", () => {
 
 // The photo picker (admin signature upload): picks a small PNG unless a test says otherwise.
 jest.mock("expo-image-picker", () => ({
+  CameraType: { front: "front", back: "back" },
+  launchCameraAsync: jest.fn(async () => ({ canceled: false, assets: [{ uri: "file:///me.jpg", base64: "/9j/4AAQSkZJRg==", mimeType: "image/jpeg", width: 800, height: 800 }] })),
   launchImageLibraryAsync: jest.fn(async () => ({ canceled: false, assets: [{ uri: "file:///sig.png", base64: "iVBORw0KGgo=", mimeType: "image/png", width: 300, height: 100 }] })),
   // The lecture video picker's full-quality settings (src/admin/lecture-upload.ts).
   UIImagePickerControllerQualityType: { High: 0, Medium: 1, Low: 2 },
@@ -175,6 +177,7 @@ jest.mock("expo-router", () => {
     useRouter: () => ({ push, replace, back }),
     useLocalSearchParams: jest.fn(() => ({})),
     useSegments: jest.fn(() => []),
+    usePathname: jest.fn(() => "/"),
     useNavigation: jest.fn(() => ({ setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()) })),
     useFocusEffect: jest.fn(),
     useIsFocused: jest.fn(() => true),
@@ -203,6 +206,7 @@ jest.mock("expo-file-system", () => {
 jest.mock("expo-audio", () => ({
   RecordingPresets: { HIGH_QUALITY: {} },
   requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true })),
+  getRecordingPermissionsAsync: jest.fn(async () => ({ granted: true, canAskAgain: true })),
   setAudioModeAsync: jest.fn(async () => undefined),
   useAudioRecorder: jest.fn(() => ({ prepareToRecordAsync: jest.fn(async () => undefined), record: jest.fn(), stop: jest.fn(async () => undefined), uri: "file:///cache/recording.m4a" })),
   useAudioRecorderState: jest.fn(() => ({ isRecording: false, durationMillis: 0, canRecord: true })),

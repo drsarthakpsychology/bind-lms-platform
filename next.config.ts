@@ -152,8 +152,8 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Permissions-Policy",
-            // camera=(self): the attendance scanner (/attendance/scan) reads the class QR code.
-            value: "camera=(self), microphone=(), geolocation=()",
+            // camera=(self): the attendance scanner and the profile photo. microphone=(self): speaking to the practice patient.
+            value: "camera=(self), microphone=(self), geolocation=()",
           },
         ],
       },

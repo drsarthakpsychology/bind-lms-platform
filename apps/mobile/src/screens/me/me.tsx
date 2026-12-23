@@ -14,7 +14,8 @@ import { space, useTheme } from "@/theme";
 import { useClinicToday } from "@/clinic/api";
 import { offerScan } from "@/clinic/logic";
 import { MyOpdTeamRow } from "@/clinic/screens/schedule-part";
-import { Avatar, Group, Tile } from "./parts";
+import { Group, Tile } from "./parts";
+import { MyPhoto } from "@/screens/photo/mine";
 
 /**
  * Me, in the Layers look (docs/DESIGN.md, "Hub or dashboard with numbers").
@@ -180,7 +181,7 @@ export function MeScreen() {
       field={
         <View style={{ gap: space[4] }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
-            <Avatar name={me?.name ?? me?.email} onField />
+            <MyPhoto me={me} />
             <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <T v={(me?.name ?? "").length > 18 ? "h1" : "display"} tone="onField" accessibilityRole="header" numberOfLines={2} testID="me-name">
                 {me ? (me.name ?? me.email ?? "You") : " "}

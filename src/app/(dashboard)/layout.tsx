@@ -2,7 +2,7 @@ import { loginHref } from "@/lib/auth/return-path";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/auth/session";
+import { getSession, MASTER_COOKIE } from "@/lib/auth/session";
 import { lectureOnlyAllowed } from "@/lib/auth/guards";
 
 // The LMS (student coursework, journals, simulated-patient content) must
@@ -25,6 +25,10 @@ import { loadShellData } from "@/lib/shell/layout-data";
 import { TestModeBar, TestModeSwitch } from "@/components/test-mode/test-mode-bar";
 import { Suspense } from "react";
 import { OpdMustFillGate } from "./_clinic/opd-must-fill-gate";
+import { STEP_COOKIE } from "@/lib/profile-photo/rules";
+import { photoForPage } from "@/lib/profile-photo/store";
+import { PhotoAfterThis, PhotoGate } from "@/components/profile-photo/photo-gate";
+import { LEGAL } from "@/lib/legal-constants";
 
 export default async function DashboardLayout({
   children,
@@ -81,13 +85,15 @@ export default async function DashboardLayout({
   // feature flags and test mode.
   // Where Lectures opens (the one course, when there is exactly one) is read
   // beside them, only for the student side.
-  const [{ blocked, blocksReady, details, unread, flags, testScope }, [cookieStore, lecturesHref]] = await Promise.all([
+  const [h, jarNow] = await Promise.all([headers(), cookies()]);
+  const [{ blocked, blocksReady, details, unread, flags, testScope }, [cookieStore, lecturesHref], photoAsk] = await Promise.all([
     loadShellData(session.profile),
     cookies().then(async (jar) => {
       const r = session.profile.role;
       const studentSide = !((r === "admin" || r === "view_admin") && jar.get(VIEW_MODE_COOKIE)?.value !== "student");
       return [jar, studentSide ? await myLecturesHref(session.profile.id, r, session.profile.scope) : "/courses"] as const;
     }),
+    photoForPage(session.profile, { pathname: h.get("x-pathname") ?? "", dest: h.get("sec-fetch-dest"), referer: h.get("referer"), stepShown: jarNow.has(STEP_COOKIE) }).catch(() => null),
   ]);
 
   // Sections the admin switched off for this student (People → Access):
@@ -121,6 +127,9 @@ export default async function DashboardLayout({
   // their details sees the form over every page until they do (once only).
   // If the table isn't there yet (database file not run), nobody is asked.
   const gate: React.ReactNode = details ? <DetailsGate initial={details} /> : null;
+  // Then the profile photo. The page itself is not sent until it is in (src/lib/profile-photo/rules.ts says when a page may
+  // stay open). Never for an admin who opened the student's account with the master password.
+  const photo = gate || testScope || cookieStore.get(MASTER_COOKIE) ? null : photoAsk;
   return (
     <AppShell
       lecturesHref={lecturesHref}
@@ -147,7 +156,7 @@ export default async function DashboardLayout({
         {testScope ? <TestModeBar as={testScope.as} /> : null}
         {gate}
         {/* OPD preferences missing: the student's form over every page until saved (after the first-login details). */}
-        {!gate && role === "student" ? (
+        {!gate && !photo && role === "student" ? (
           <Suspense fallback={null}>
             <OpdMustFillGate userId={session.profile.id} role={role} />
           </Suspense>
@@ -155,7 +164,8 @@ export default async function DashboardLayout({
         {role === "student" ? <VisitTracker /> : null}
         {/* Sends queued work to the server and says so when a save keeps failing. */}
         <SaveStatus owner={ownerTag(session.profile.id)} />
-        {children}
+        {photo?.wait ? <PhotoAfterThis /> : null}
+        {photo && !photo.wait ? <PhotoGate userId={session.profile.id} why={photo.ask.why} whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`} /> : children}
       </UiV2Provider>
     </AppShell>
   );

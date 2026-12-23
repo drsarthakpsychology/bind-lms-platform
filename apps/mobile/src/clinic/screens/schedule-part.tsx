@@ -17,6 +17,7 @@ import { myOpdLine, roundCalls, roundKeys, useMyRound } from "../rounds";
 import { Line, Pill, StoneList } from "../ui";
 import { ChangeSheet } from "./change-sheet";
 import { ConfirmStep } from "./leave";
+import { PersonPhoto } from "@/person/photos";
 
 /**
  * What a student sees once an OPD schedule is published (also while the next
@@ -186,6 +187,7 @@ export function SchedulePart({ data }: { data: W.ClinicMyRound | undefined }) {
           <StoneList testID="my-team">
             {members.map((m) => (
               <Line key={m.userId} testID={`my-team-${m.userId}`}>
+                <PersonPhoto id={m.userId} name={m.name ?? "Student"} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <T v={m.lead ? "bodyStrong" : "body"}>{m.name ?? "Student"}</T>
                 </View>

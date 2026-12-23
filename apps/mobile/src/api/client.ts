@@ -27,7 +27,7 @@ export type TokenSource = {
 };
 
 /** Codes that end or pause the session; the session store listens for them. */
-export type SessionEvent = { code: Extract<ApiErrorCode, "device_replaced" | "account_expired" | "account_blocked" | "upgrade_required" | "unauthenticated">; message: string; details: Record<string, unknown> };
+export type SessionEvent = { code: Extract<ApiErrorCode, "device_replaced" | "account_expired" | "account_blocked" | "upgrade_required" | "unauthenticated" | "photo_needed">; message: string; details: Record<string, unknown> };
 
 /** How long the server may take to start answering. React Native's fetch has no time limit of its own, so a stalled
  * mobile connection left a screen on its skeleton for ever. */
@@ -212,6 +212,8 @@ export function createClient(deps: { transport: Transport; tokens: TokenSource; 
       Accept: "application/json",
       [APP_HEADERS.appVersion]: deps.version ?? config.appVersion,
       [APP_HEADERS.platform]: deps.platform ?? (Platform.OS === "ios" ? "ios" : "android"),
+      // This build has the profile photo step; older ones never say so and are never asked.
+      [APP_HEADERS.can]: "photo",
     };
     // Every call says which phone it is. /auth/refresh needs it too, and it is sent
     // without a bearer token: leaving it out made every renewal fail after the
@@ -301,7 +303,7 @@ export function createClient(deps: { transport: Transport; tokens: TokenSource; 
 
   function report(e: unknown): void {
     if (!(e instanceof ApiFailure)) return;
-    if (e.code === "device_replaced" || e.code === "account_expired" || e.code === "account_blocked" || e.code === "upgrade_required" || e.code === "unauthenticated") {
+    if (e.code === "device_replaced" || e.code === "account_expired" || e.code === "account_blocked" || e.code === "upgrade_required" || e.code === "unauthenticated" || e.code === "photo_needed") {
       deps.onSessionEvent?.({ code: e.code, message: e.message, details: e.details });
     }
   }

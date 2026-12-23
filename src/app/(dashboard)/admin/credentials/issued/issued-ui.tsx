@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Download, Loader2, MoreHorizontal, Search, SlidersHorizontal, X } from "lucide-react";
+import { PersonPhoto } from "@/components/person/person-photo";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
@@ -220,7 +221,7 @@ export function IssuedList({
                   <tr key={r.credentialId} className={table.tr}>
                     <td className={table.td}>
                       {r.userId ? (
-                        <Link href={`/admin/students/${r.userId}`} className={nameLink}>{r.name}</Link>
+                        <Link href={`/admin/students/${r.userId}`} className={nameLink}><PersonPhoto id={r.userId} name={r.name} onlyPhoto className="mr-2 size-7 align-middle" />{r.name}</Link>
                       ) : (
                         <span className="font-semibold [overflow-wrap:anywhere]">{r.name}</span>
                       )}
@@ -252,7 +253,7 @@ export function IssuedList({
               return (
                 <RowItem key={r.credentialId} className="flex-row items-start gap-3">
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="type-body font-semibold [overflow-wrap:anywhere]">{r.name}</span>
+                    <span className="type-body font-semibold [overflow-wrap:anywhere]"><PersonPhoto id={r.userId} name={r.name} onlyPhoto className="mr-2 size-7 align-middle" />{r.name}</span>
                     <span className="type-small [overflow-wrap:anywhere]">{r.title}</span>
                     <span className="type-small text-muted-foreground">
                       {typeLabel(r)} · {issuedDay(r)}

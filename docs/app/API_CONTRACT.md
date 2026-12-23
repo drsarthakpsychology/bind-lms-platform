@@ -21,6 +21,7 @@ Last updated: 2026-11-16.
 | `X-App-Device-Id` | every signed-in route, and video requests | The id the app made at first start. 16 to 80 characters: letters, digits, `.`, `-`, `_`. Keep it in secure storage and never change it |
 | `X-App-Version` | every request | e.g. `1.0.0`. Below the server's minimum every route answers 426 `upgrade_required` |
 | `X-App-Platform` | every request | `android` or `ios` |
+| `X-App-Can` | every request (newer builds) | What the build can show: `photo` (the profile photo step). A build that leaves it out is never answered `photo_needed` |
 | `If-None-Match` | optional, any GET | The `ETag` of the copy the app already holds. Unchanged: the answer is an empty `304` (keep showing the held copy) |
 
 ### Answer shape
@@ -55,6 +56,7 @@ Every successful GET (the `{ ok: true }` JSON answers) carries an `ETag` and `Ca
 | 403 | `access_block` | Section switched off for this student | Hide the section |
 | 403 | `feature_locked` | Shown as coming soon | Show coming soon |
 | 403 | `feature_off` | Feature is off | Hide the section |
+| 403 | `photo_needed` | The student must add a profile photo first (only with `X-App-Can: photo`; never on `/me`, scanning, exams or any write) | Show the photo step |
 | 403 | `forbidden` | Not enrolled, not the owner, not an admin | Show the message |
 | 403 | `device_limit` | Too many phone changes this month. `details.nextChangeAt` | Show the message and the support contact |
 | 403 | `video_refused` | Video refused (rooted phone) | Show the message |

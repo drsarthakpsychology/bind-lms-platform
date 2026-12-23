@@ -19,6 +19,7 @@ import { clockOf, dateLabel, isOpdKind, KIND_NAME, sessionMeta, rangeLabel, sess
 import { RosterWord } from "../parts";
 import { OpdSessionBody } from "./opd-session";
 import { openCode } from "./today";
+import { PersonPhoto } from "@/person/photos";
 
 type Filter = "all" | "in" | "out" | "missing" | "late" | "leave";
 
@@ -167,6 +168,7 @@ function RosterLine({ r, onPress, canWrite, picking, picked, onPick, onTimeFor, 
   const times = rosterTimes(r);
   const body = (
     <View style={{ minHeight: layout.row, paddingVertical: space[2], flexDirection: "row", alignItems: "center", gap: space[3] }}>
+      <PersonPhoto id={r.studentId} name={r.name} size={40} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <T v="bodyStrong">{r.name}</T>
         {times ? (

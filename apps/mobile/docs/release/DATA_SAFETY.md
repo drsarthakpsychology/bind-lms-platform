@@ -32,12 +32,13 @@ Tick only these. Leave everything else empty (Location, Financial info, Health a
 
 Why each one (do not paste; this is for you):
 - Name, email, user ID: your account. Phone number: optional, only in "Request an invitation".
-- Photos, videos, audio files, files and docs: only when a student picks a file to hand in an assignment (the system file picker; the app never reads the gallery).
+- Photos: the student's profile photo, which every student adds (taken with the camera or chosen in the system picker). Seen only by the student, the school's admins and the student's OPD team.
+- Photos, videos, audio files, files and docs: also when a student picks a file to hand in an assignment (the system file picker; the app never reads the gallery).
 - Voice recordings: an assignment answer recorded in the app.
 - App interactions: lectures watched, progress, answers, test results.
 - Other user-generated content: doubts and replies, written assignment answers, highlights and notes.
 - Device or other IDs: the phone id the app makes for "one phone at a time", and the push messages token.
-- Not collected, so not ticked: camera pictures (the camera only reads the attendance code on the phone; only the code is sent), the self-check questionnaire answers and the calm tools (they stay on the phone), fingerprint or face unlock (stays on the phone), location, contacts.
+- Not collected, so not ticked: what the camera sees while it reads the attendance code (only the code is sent), the self-check questionnaire answers and the calm tools (they stay on the phone), fingerprint or face unlock (stays on the phone), location, contacts.
 
 ## Page 3: For each ticked type
 
@@ -55,7 +56,8 @@ Do not tick Analytics, Developer communications, Advertising or marketing, or Pe
 | Type | Required or optional |
 |---|---|
 | Name, Email address, User IDs, Device or other IDs, App interactions | **Required** |
-| Phone number, Photos, Videos, Voice or sound recordings, Other audio files, Files and docs, Other user-generated content | **Users can choose** (optional) |
+| Photos | **Required** (students add a profile photo) |
+| Phone number, Videos, Voice or sound recordings, Other audio files, Files and docs, Other user-generated content | **Users can choose** (optional) |
 
 "Not shared": the school's own service providers (website hosting, database, video and push delivery) only process data for us, which Google does not count as sharing.
 

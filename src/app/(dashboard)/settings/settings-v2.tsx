@@ -3,6 +3,8 @@ import { Bell, MessageCircle, Smartphone } from "lucide-react";
 import { PageFrame, Row, RowList, Section } from "@/components/ds";
 import { MiddleTruncate } from "@/components/ui/middle-truncate";
 import { logout } from "@/lib/auth/actions";
+import { PermissionList } from "@/components/permissions/permission-list";
+import { MyPhoto } from "@/components/profile-photo/my-photo";
 import { ReminderSwitches } from "@/components/settings/reminder-switches";
 import { StudyReminder } from "@/components/settings/study-reminder";
 import type { ReminderPrefs } from "@/lib/app-api/contract";
@@ -14,6 +16,8 @@ import { DisplaySwitches, LearningSwitches, LogOutRow } from "./settings-control
  * notifications are, help, and log out last.
  */
 export function SettingsV2({
+  userId,
+  name,
   email,
   roleLabel,
   rollNumber,
@@ -24,6 +28,8 @@ export function SettingsV2({
   devices = null,
   teamNumber = null,
 }: {
+  userId: string;
+  name: string | null;
   email: string | null;
   roleLabel: string;
   rollNumber: string | null;
@@ -58,6 +64,16 @@ export function SettingsV2({
             </div>
           ) : null}
         </dl>
+      </Section>
+
+      {student ? (
+        <Section id="photo" title="Profile photo">
+          <MyPhoto id={userId} name={name} />
+        </Section>
+      ) : null}
+
+      <Section id="permissions" title="Permissions">
+        <PermissionList />
       </Section>
 
       <Section id="display" title="Display">
