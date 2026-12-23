@@ -254,7 +254,7 @@ export type InvestigateItem = { id: string; who: string; setting: string; diffic
 /* ------------------------------------------------------------------- prep */
 /** src/lib/prep/view.ts */
 export type PrepQView = { id: string; subject: string; topic: string; type: "mcq" | "assertion-reason" | "match" | "statement" | "passage" | "numerical"; stem: string; passage?: string; statements?: string[]; lists?: { left: string[]; right: string[] }; options: [string, string, string, string] };
-export type PrepReveal = { id: string; answer: number; explanation: string; learnHref: string; visual?: unknown };
+export type PrepReveal = { id: string; answer: number; explanation: string; /** The explanation in three pieces: why right, about your pick, the rest. An older server sends none. */ why?: { right: string; picked?: string; rest: string }; learnHref: string; visual?: unknown };
 export type PrepChecked = PrepReveal & { correct: boolean };
 
 /** src/app/(dashboard)/prep/actions.ts startMock: a fresh paper, no answers in it. `deadline` and `serverNow` are the server's clock. */

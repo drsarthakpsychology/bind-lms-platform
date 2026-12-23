@@ -56,8 +56,8 @@ export type QuickSection = {
   bullets?: string[];
   steps?: string[];
   table?: QuickTable;
-  /** Label above value; `noteId` makes the row open that Quick Note. */
-  pairs?: { label: string; value: string; noteId?: string }[];
+  /** Label above value; `noteId` makes the row open that Quick Note, `href` another page of the website. */
+  pairs?: { label: string; value: string; noteId?: string; href?: string }[];
 };
 
 export type QuickLink = { label: string; meta?: string; href: string; target: QuickTarget };

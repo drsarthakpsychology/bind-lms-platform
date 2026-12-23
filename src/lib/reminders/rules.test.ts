@@ -76,7 +76,7 @@ describe("OPD today (morning of an OPD day)", () => {
     expect(kinds(f, at("06:59"))).toEqual([]);
     const r = dueFor(f, at("07:00"));
     expect(r).toHaveLength(1);
-    expect(r[0]).toMatchObject({ userId: ANU, kind: "opdDay", ref: "a-1", title: "OPD today, evening 5 to 8", text: "At Clinic, Navrangpura. Scan in when you arrive." });
+    expect(r[0]).toMatchObject({ userId: ANU, kind: "opdDay", ref: "a-1", title: "OPD today, evening 5 to 8", text: "At Clinic, Navrangpura. Be on time. The admin marks who came." });
     // 7:00 IST is 01:30 UTC.
     expect(new Date(at("07:00")).toISOString()).toBe("2026-11-18T01:30:00.000Z");
   });
@@ -101,7 +101,7 @@ describe("OPD today (morning of an OPD day)", () => {
 
   it("an OPD day with no session made yet still gets the batch, without times", () => {
     const r = dueFor(facts({ visits: [visit({ sessionId: null, start: null, end: null })] }), at("07:05"));
-    expect(r[0]).toMatchObject({ kind: "opdDay", title: "OPD today, evening", text: "Scan in when you arrive." });
+    expect(r[0]).toMatchObject({ kind: "opdDay", title: "OPD today, evening", text: "Be on time. The admin marks who came." });
   });
 
   it("India time decides the day: 1 am UTC on the 18th is 6:30 am on the 18th", () => {

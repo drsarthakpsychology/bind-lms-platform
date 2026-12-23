@@ -4,7 +4,7 @@
  * is special to each (and the family's danger signs, which stay on every page).
  * The one picture here explains how the whole family works.
  */
-import { AKATHISIA, BENZO_FITS, BENZO_MORE, DEPENDENCE, FALL, LIVER, LOW_SODIUM, MANIA, METABOLIC, NMS, OVERDOSE, PROLACTIN, RASH_NOW, SEROTONIN, SLEEPY_BREATH, SPASM, SPASM_BREATH, SUICIDE, TARDIVE, TCA_OVERDOSE, type TimeStep } from "./care";
+import { AKATHISIA, CLOT, FAINT, HIGH_SUGAR, LITHIUM_NOW, LOW_MOOD, STROKE, BENZO_FITS, BENZO_MORE, DEPENDENCE, FALL, LIVER, LOW_SODIUM, MANIA, METABOLIC, NMS, OVERDOSE, PROLACTIN, RASH_NOW, SEROTONIN, SLEEPY_BREATH, SPASM, SPASM_BREATH, SUICIDE, TARDIVE, TCA_OVERDOSE, type TimeStep } from "./care";
 import type { MedDiagram } from "./diagrams";
 export { classHref } from "./class-href";
 import { dangerParts, type DangerPart } from "./page";
@@ -79,7 +79,7 @@ export const CLASSES: MedClass[] = [
     line: "For depression when an SSRI does not suit, and for pain, poor sleep or poor appetite.",
     group: "Antidepressants",
     now: [TCA_OVERDOSE, SEROTONIN, "Any fit, above all with bupropion", "A painful erection, or one lasting over 4 hours (trazodone)"],
-    sameDay: [SUICIDE, MANIA, "Fainting, or a racing or uneven heartbeat", `${LIVER}, above all with agomelatine`],
+    sameDay: [SUICIDE, MANIA, FAINT, `${LIVER}, above all with agomelatine`],
     slow: ["Weight gain (mirtazapine, tricyclics)", "Blood pressure going up (bupropion)"],
     notice: ["Tricyclics: dry mouth, constipation, blurred sight, sleepiness", "Mirtazapine: sleepy and hungry", "Bupropion: restless, poor sleep", "Dizziness on standing, above all in older people"],
     rows: [
@@ -114,8 +114,8 @@ export const CLASSES: MedClass[] = [
     name: "Antipsychotics",
     line: "For psychosis, mania and severe agitation. Some also help bipolar depression.",
     group: "Antipsychotics",
-    now: [NMS, SPASM_BREATH, "Collapse, chest pain, or a fit", "On clozapine: a swollen or painful belly with no stools"],
-    sameDay: [SPASM, AKATHISIA, "Fainting, or a racing or uneven heartbeat", "On clozapine: fever, sore throat or mouth ulcers"],
+    now: [NMS, SPASM_BREATH, STROKE, CLOT, `On olanzapine, quetiapine or clozapine: ${HIGH_SUGAR[0].toLowerCase()}${HIGH_SUGAR.slice(1)}`, "On clozapine: a swollen or painful belly with no stools", OVERDOSE],
+    sameDay: [SPASM, AKATHISIA, FAINT, "On clozapine: fever, sore throat or mouth ulcers"],
     slow: [METABOLIC, PROLACTIN, TARDIVE],
     notice: ["Stiffness, slowness, a face with little expression: can look like depression", "Restlessness and pacing: can look like anxiety", "Sleepiness and large appetite", "Missed periods or sexual problems, often kept secret"],
     rows: [
@@ -157,8 +157,8 @@ export const CLASSES: MedClass[] = [
     name: "Mood stabilisers",
     line: "For bipolar disorder: they treat mania and prevent new highs and lows.",
     group: "Mood stabilisers",
-    now: ["On lithium: very unsteady, confused, very drowsy or having a fit (possible poisoning)", RASH_NOW, "On valproate: confused, or severe tummy pain with vomiting", OVERDOSE],
-    sameDay: ["On lithium: vomiting, loose motions, fever, or shaking that gets worse. Ask before taking the next dose", "Any new rash with lamotrigine, carbamazepine or oxcarbazepine", "A pregnancy, or plans for one", LIVER],
+    now: [`On lithium: ${LITHIUM_NOW[0].toLowerCase()}${LITHIUM_NOW.slice(1)}`, RASH_NOW, "On valproate: confused, or severe tummy pain with vomiting", OVERDOSE],
+    sameDay: ["On lithium: vomiting, loose motions, fever, or shaking that gets worse. Ask before taking the next dose", "Any new rash with lamotrigine, carbamazepine or oxcarbazepine: before the next dose", LOW_MOOD, "A pregnancy, or plans for one", LIVER],
     slow: ["Lithium: thyroid, kidneys, calcium", "Valproate: weight, periods, thinning hair", "Carbamazepine, oxcarbazepine: low sodium"],
     notice: ["Lithium: fine shaking of the hands, thirst", "Valproate: weight gain, thinning hair", "Carbamazepine: dizziness, double vision", "Missing the highs: a common hidden reason for stopping"],
     rows: [
@@ -175,7 +175,7 @@ export const CLASSES: MedClass[] = [
       { when: "About 6 weeks", what: "Lamotrigine reaches its working dose" },
       { when: "Months to years", what: "Prevents new episodes" },
     ],
-    stopping: ["Stopping lithium suddenly brings a high risk of mania and suicide within months.", "In epilepsy, stopping suddenly can bring on fits.", "The one exception is a rash: stop and see a doctor the same day."],
+    stopping: ["Stopping lithium suddenly brings a high risk of mania and suicide within months.", "In epilepsy, stopping suddenly can bring on fits.", "A rash needs a doctor the same day, before the next dose. With fever, blisters or sore eyes, hospital now."],
     pregnancy: "Plan before pregnancy. Valproate is avoided in girls and women who could become pregnant. Carbamazepine and oxcarbazepine weaken the pill. Lithium needs a specialist plan. Never stop on your own.",
     tests: ["Lithium: level 5 to 7 days after each change, then regularly; kidney, thyroid, calcium and weight every 6 months", "Valproate: liver and blood count, weight, contraception", "Carbamazepine: gene test (HLA-B*15:02) where available, blood count, sodium, liver"],
     myths: [
@@ -190,7 +190,7 @@ export const CLASSES: MedClass[] = [
     name: "Calming and sleep medicines",
     line: "For short-term severe anxiety, poor sleep, alcohol withdrawal and catatonia.",
     group: "Anxiety and sleep",
-    now: [SLEEPY_BREATH, BENZO_FITS, "Driving or leaving home while asleep", OVERDOSE],
+    now: [SLEEPY_BREATH, BENZO_FITS, "Driving or leaving home while asleep", "On pregabalin or gabapentin: swelling of the face, lips or tongue, or trouble breathing", OVERDOSE],
     sameDay: [BENZO_MORE, FALL, "Doing things at night that the person does not remember", "Wheezing on propranolol: hospital now if breathing is hard"],
     slow: [DEPENDENCE, "Poor memory with long use"],
     notice: ["Calm within the hour, then sleepiness and slow thinking", "Anxiety that returns between doses: often the medicine wearing off", "Gaps in memory, so therapy may not stick", "Asking for the next supply early"],
@@ -233,7 +233,7 @@ export const CLASSES: MedClass[] = [
     line: "Medicines with one special job each.",
     group: "ADHD, dementia and addiction",
     now: ["Very drowsy or slow breathing on buprenorphine or methadone", "Severe reaction after alcohol on disulfiram: vomiting, chest pain, breathlessness", "Collapse, or a very slow pulse", OVERDOSE],
-    sameDay: ["Fainting or falls on a dementia medicine", "New suicidal thoughts in a young person on atomoxetine", "Any opioid use while on naltrexone", LIVER],
+    sameDay: ["A fall or feeling faint on a dementia medicine. Hospital now if the person has fainted", "New suicidal thoughts in a young person on atomoxetine", "Any opioid use while on naltrexone", LIVER],
     slow: ["Growth, pulse and blood pressure (ADHD medicines)", "Weight loss (dementia medicines)", "Poor memory (trihexyphenidyl)"],
     notice: ["ADHD: better focus; less appetite, late sleep", "Dementia: the change is small, and slower decline is the aim", "Addiction: less craving, a steadier day", "Side effect medicines: less stiffness; dry mouth, forgetfulness"],
     rows: [

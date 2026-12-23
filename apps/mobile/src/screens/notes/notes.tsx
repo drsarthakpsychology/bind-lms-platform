@@ -5,7 +5,7 @@ import * as React from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 
-import { bulletText } from "@/api/adapt-learn";
+import { bothLines, bulletText } from "@/api/adapt-learn";
 import type { RevisionNote, RevisionNoteList, RevisionNoteSummary } from "@/api/contract";
 import { learnKeys, useNote, useNotes, useTerms } from "@/api/learn";
 import { Chips, IconDot, Jyo, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, SkeletonReading, Stone, T } from "@/ds";
@@ -14,7 +14,6 @@ import { pinnedNotes, recentNotes } from "@/library/pins";
 import { SummaryQuickNotes } from "@/library/quick-module";
 import { OnceHint } from "@/lib/once";
 import { ReadingSize } from "@/lib/reading";
-import { settingsStore, updateSettings } from "@/lib/settings";
 import { Enter, Press, springs } from "@/motion";
 import { openTarget } from "@/nav/targets";
 import { exactRef, TermSheet } from "@/screens/reference/reference";
@@ -259,7 +258,7 @@ function Quotes({ lines }: { lines: string[] }) {
 }
 const looksSpoken = (words: string[]) => words.some((w) => w.length > 32 || /^["\u201c\u2018']/.test(w));
 
-export function NoteBody({ n, view, neighbours, jump }: { n: RevisionNote; view: "student" | "clinician"; neighbours: { prev: RevisionNoteSummary | null; next: RevisionNoteSummary | null }; jump?: Jump }) {
+export function NoteBody({ n, neighbours, jump }: { n: RevisionNote; neighbours: { prev: RevisionNoteSummary | null; next: RevisionNoteSummary | null }; jump?: Jump }) {
   const c = useTheme();
   const ids = n.sections.map((_, i) => `s${i}`);
   return (
@@ -268,18 +267,19 @@ export function NoteBody({ n, view, neighbours, jump }: { n: RevisionNote; view:
         <Stone pad={space[5]} testID="note-short">
           <View style={{ gap: space[2] }}>
             <T v="label" tone="muted">
-              {view === "clinician" ? "Clinical summary" : "In short"}
+              In short
             </T>
-            {points(bulletText(n.tldr, view), 4).map((p, i) => (
+            {points(bulletText(n.tldr, "student"), 4).map((p, i) => (
               <Rich key={i} text={p} v="h3" />
             ))}
+            {typeof n.tldr === "string" ? null : <Rich text={`**In a case sheet:** ${bulletText(n.tldr, "clinician")}`} v="small" />}
           </View>
         </Stone>
       </Enter>
       {jump && n.sections.length > 3 ? <JumpChips items={n.sections.map((s, i) => ({ id: ids[i]!, name: s.title }))} onJump={jump.go} /> : null}
       {n.sections.map((s, si) => {
         const alert = s.style === "alert";
-        const words = s.style === "chips" ? s.points.map((p) => bulletText(p, view).replace(/\*\*|`|\*/g, "")) : [];
+        const words = s.style === "chips" ? s.points.map((p) => bulletText(p, "student").replace(/\*\*|`|\*/g, "")) : [];
         const body =
           s.style === "chips" ? (
             looksSpoken(words) ? (
@@ -288,7 +288,7 @@ export function NoteBody({ n, view, neighbours, jump }: { n: RevisionNote; view:
               <WordList words={words} />
             )
           ) : (
-            <Bullets items={s.points.map((p) => bulletText(p, view))} steps={s.style === "steps"} tone={alert ? "alert" : undefined} render={(t) => <Rich text={t} v="reading" tone={alert ? "alert" : "ink"} />} />
+            <Bullets items={s.points.map((p) => bothLines(bulletText(p, "student"), bulletText(p, "clinician")))} steps={s.style === "steps"} tone={alert ? "alert" : undefined} render={(t) => <Rich text={t} v="reading" tone={alert ? "alert" : "ink"} />} />
           );
         return (
           <Block key={`${s.title}-${si}`} title={s.title} alert={alert} onLayout={jump?.at(ids[si]!)} testID={`note-section-${si}`}>
@@ -353,7 +353,6 @@ export function NoteScreen() {
   const qc = useQueryClient();
   const q = useNote(noteId);
   const list = useNotes();
-  const view = settingsStore.use((s) => s.readAs);
   const [word, setWord] = React.useState<string | null>(null);
   const closeWord = React.useCallback(() => setWord(null), []);
   const jump = useJump();
@@ -374,22 +373,11 @@ export function NoteScreen() {
     <TermPress.Provider value={setWord}>
       <LookupScreen testID="note" jump={jump} tag={n ? n.blockTitle || "Revision note" : undefined} title={n?.title} sub={n?.tagline || undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} pin={n ? <PinButton list={pinnedNotes} id={noteId} name={n.title} /> : undefined}>
         <Stack.Screen options={{ title: "" }} />
-        {n ? (
-          <Chips
-            label="Explain as a"
-            options={[
-              { id: "student", name: "Student" },
-              { id: "clinician", name: "Clinician" },
-            ]}
-            value={view}
-            onChange={(v) => updateSettings({ readAs: v })}
-          />
-        ) : null}
         <Loads q={q} what="this note" skeleton={<SkeletonReading />} missing={<QuietEmpty title="This note is not here" body="It may have moved. Search the notes for it." action={{ label: "See all notes", onPress: () => router.replace("/notes") }} testID="note-missing" />}>
           {(note) => (
             <ReadingSize>
               <View style={{ gap: space[6] }}>
-                <NoteBody n={note} view={view} neighbours={neighbours} jump={jump} />
+                <NoteBody n={note} neighbours={neighbours} jump={jump} />
               </View>
             </ReadingSize>
           )}

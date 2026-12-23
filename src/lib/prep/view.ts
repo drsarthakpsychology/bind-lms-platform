@@ -2,6 +2,7 @@
  * What the browser may see of a question before it is answered: everything
  * except the answer, the explanation and the admin-only source note.
  */
+import type { Why } from "./why";
 import type { PrepQuestion, PrepVisual, QuestionType, Subject } from "./types";
 
 export type PrepQView = {
@@ -42,4 +43,4 @@ export const PREP_REFUSAL: Record<PrepRefusal["error"], string> = {
 export const refusal = (error: PrepRefusal["error"]): PrepRefusal => ({ error, message: PREP_REFUSAL[error] });
 export const isPrepRefusal = (x: unknown): x is PrepRefusal => !!x && typeof x === "object" && typeof (x as PrepRefusal).message === "string" && typeof (x as PrepRefusal).error === "string" && !("answer" in x);
 
-export type PrepReveal = { id: string; answer: number; explanation: string; learnHref: string; visual?: PrepVisual };
+export type PrepReveal = { id: string; answer: number; explanation: string; /** The same explanation in three pieces: why right, about your pick, the rest (why.ts). */ why?: Why; learnHref: string; visual?: PrepVisual };

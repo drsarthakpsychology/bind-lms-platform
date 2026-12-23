@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, RotateCcw, X } from "lucide-react";
-import { useExplainView, ViewToggle } from "@/components/learn/view-toggle";
+import { BothLines } from "@/components/learn/both-lines";
 import { cn } from "@/lib/utils";
 import { answerPractice } from "../actions";
 import { QuestionView, type Pick, type QView } from "../question";
@@ -19,7 +19,6 @@ export type PracticeQ = QView & { answer: number | boolean; student: string; cli
 /** A short adaptive round: answer, see why, next. Every answer is saved to the student model. */
 export function PracticeRunner({ questions, title, saving }: { questions: PracticeQ[]; title: string; saving: boolean }) {
   const router = useRouter();
-  const view = useExplainView();
   const [idx, setIdx] = React.useState(0);
   const [picked, setPicked] = React.useState<Pick>(null);
   const [checked, setChecked] = React.useState(false);
@@ -116,7 +115,6 @@ export function PracticeRunner({ questions, title, saving }: { questions: Practi
         </p>
         <div className="flex items-center gap-2">
           {streak > 0 ? <StreakMeter streak={streak} /> : null}
-          <ViewToggle />
         </div>
       </div>
       <div className="h-2.5 overflow-hidden rounded-full border-2 border-foreground bg-card" aria-hidden>
@@ -145,7 +143,9 @@ export function PracticeRunner({ questions, title, saving }: { questions: Practi
             {ok ? <Check className="size-5" aria-hidden /> : <X className="size-5" aria-hidden />}
             {ok ? "Right" : "Not quite"}
           </p>
-          <p className="text-foreground">{view === "clinician" ? q.clinician : q.student}</p>
+          <p className="text-foreground">
+            <BothLines plain={q.student} sheet={q.clinician} />
+          </p>
         </div>
       ) : null}
       {checked ? (

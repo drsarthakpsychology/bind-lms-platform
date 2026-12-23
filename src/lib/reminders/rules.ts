@@ -101,7 +101,8 @@ export function dueFor(f: StudentFacts, now: number): Reminder[] {
         kind: "opdDay",
         ref: v.assignmentId,
         title: `OPD today, ${batchWord(v.batch)}${times}`,
-        text: s?.place ? `At ${s.place}. Scan in when you arrive.` : "Scan in when you arrive.",
+        // OPD is never scanned: the admin marks who came.
+        text: `${s?.place ? `At ${s.place}. ` : ""}Be on time. The admin marks who came.`,
         link: SCHEDULE_LINK,
       });
     }

@@ -10,7 +10,7 @@ Students see two learning sections in the main menu: **Notes** (`/study`) and **
    3. Practise: the module's games. Each opens and then returns to the module.
    4. Test: the module test. Re-tests are scheduled 3, 7 and 21 days later and show up first on the Continue card when due.
 3. **/study/[module]/[section]**: the reader.
-   - Each section is split into short parts (`src/lib/study/chunk.ts`): a new part at each sub-heading, or after about 200 words.
+   - Each section is split into short parts (`src/lib/study/chunk.ts`): a new part at each sub-heading, at a second activity, or after about 200 words. Text for one reading view joins the part before it, so no page is empty.
    - **Phones**: one part per screen, with a fixed Back / Next bar at the bottom. Nothing else on screen.
    - **Desktop**: contents column on the left; parts appear one after another with a "Continue" button, so the student is never faced with a wall of text.
    - Tables become stacked cards on phones.
@@ -31,6 +31,7 @@ Study time is counted only while the page is open and the student is active, sav
   - Blocks: `:::define`, `:::word`, `:::trap`, `:::mnemonic`, `:::example`, `:::sounds`, `:::analogy`, `:::note`, `:::safety`.
   - `:::recall` (question `||` answer), `:::viva` (question `::` answer), `:::mcq` (`Q:`, options, `- *correct`, `> why`).
   - An `:::mcq` inside a reading section is a checkpoint case question (hidden from the reading). The section titled "Module test" is the module test.
+- Key words, table shapes and everything else a writer can use: `docs/STUDY_WRITING.md`.
 - `src/lib/study/study.test.ts` checks every module: it parses, has a test, has no maths symbols and no book names, every question has one correct answer, and no self-test leaks into the reading.
 - Module 1 (Interview and MSE) is the VIBHA study notes. The other modules follow the same format and depth.
 

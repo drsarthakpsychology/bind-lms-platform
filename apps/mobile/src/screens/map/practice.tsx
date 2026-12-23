@@ -14,7 +14,7 @@ import { EndReaction, ReactionLayer, reactions, useReactions } from "@/ds/reacti
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { useHardwareBack } from "@/nav/back";
-import { settingsStore } from "@/lib/settings";
+import { bothLines } from "@/api/adapt-learn";
 import { Confetti, Enter, ProgressRing, RollingNumber, Swap } from "@/motion";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
 
@@ -65,7 +65,6 @@ export function RoundRunner({ round, onAgain, onDone }: { round: MapPractice; on
   const c = useTheme();
   const insets = useSafeAreaInsets();
   useLightStatusBar();
-  const readAs = settingsStore.use((s) => s.readAs);
   const qc = useQueryClient();
   const [i, setI] = React.useState(0);
   const [picked, setPicked] = React.useState<Pick>(null);
@@ -117,7 +116,7 @@ export function RoundRunner({ round, onAgain, onDone }: { round: MapPractice; on
   const allRight = done && total > 0 && right === total;
   const pct = Math.round((right / Math.max(1, total)) * 100);
   const ok = !!q && picked === q.answer;
-  const why = q ? (readAs === "clinician" ? q.clinician || q.student : q.student || q.clinician) : null;
+  const why = q ? bothLines(q.student, q.clinician) : null;
 
   return (
     <View testID="map-round" onTouchStart={reactions.touched} style={{ flex: 1, backgroundColor: c.field }}>

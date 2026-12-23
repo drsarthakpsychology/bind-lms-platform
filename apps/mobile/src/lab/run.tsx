@@ -148,6 +148,7 @@ function Summary({ title, steps, results, takeaway, doneLabel, onClose, onAgain 
   const got = results.filter((r) => r.right).length;
   const total = Math.max(1, steps.length);
   const pct = Math.round((got / total) * 100);
+  const picks = new Map(results.map((r) => [r.id, r.picked]));
   const missed = steps.filter((s) => results.find((r) => r.id === s.id && !r.right));
   return (
     <PlayShell
@@ -206,6 +207,7 @@ function Summary({ title, steps, results, takeaway, doneLabel, onClose, onAgain 
                     <Check size={18} color={c.ink} style={{ marginTop: 3 }} />
                     <T style={{ flex: 1 }}>{s.options[s.answer]}</T>
                   </View>
+                  {s.options[picks.get(s.id) ?? -1] ? <T v="small" tone="muted">{`You chose: ${s.options[picks.get(s.id)!]}`}</T> : null}
                   {s.why ? (
                     <T v="small" tone="muted">
                       {s.why}

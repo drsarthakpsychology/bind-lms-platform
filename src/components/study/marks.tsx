@@ -17,7 +17,7 @@ type SaveState = "idle" | "saving" | "saved" | "failed";
  * Bookmark and "My note" for one section. The note opens inline under the
  * title (never over the fixed Back / Next bar) and saves itself as you type.
  */
-export function SectionMarks({ owner, moduleId, sectionId, sectionLabel, lead }: { owner: string; moduleId: string; sectionId: string; sectionLabel: string; /** Shown first in the same row (the view toggle). */ lead?: React.ReactNode }) {
+export function SectionMarks({ owner, moduleId, sectionId, sectionLabel }: { owner: string; moduleId: string; sectionId: string; sectionLabel: string }) {
   const key = markKey(moduleId, sectionId);
   const [marks, update] = useMarks(owner);
   const hydrated = useHydrated();
@@ -31,11 +31,9 @@ export function SectionMarks({ owner, moduleId, sectionId, sectionLabel, lead }:
 
   return (
     <div className={v2 ? undefined : "mt-3"}>
-      {/* One row at every width: the view switch takes the room, Bookmark and
-          My note are square 44px buttons on phones (named for screen readers)
-          and get their words from 640px. Reading starts one row sooner. */}
+      {/* One row: square 44px buttons on phones (named for screen readers), with
+          their words from 640px. */}
       <div className="flex items-center gap-2 sm:flex-wrap">
-        {lead ? <div className="min-w-0 flex-1 sm:flex-none">{lead}</div> : null}
         <button
           type="button"
           onClick={() => update((m) => toggleBookmark(m, key, Date.now()))}

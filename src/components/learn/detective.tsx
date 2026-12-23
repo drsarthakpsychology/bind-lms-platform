@@ -23,7 +23,7 @@ import { Chai, ChaiSays } from "./chai";
 import { Summary } from "./player";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { moodForScore } from "@/lib/reactions/stickers";
-import { useExplainView } from "./view-toggle";
+import { BothLines } from "./both-lines";
 import s from "./learn.module.css";
 import { Kbd, useHotkeys } from "@/lib/games-sims/ui/kit";
 import { SrStatus } from "@/components/play/feedback";
@@ -50,7 +50,6 @@ function GuessKeys({ options, onGuess, enabled }: { options: readonly string[]; 
 export function Detective({ serverState, save, progress: serverProgress }: { serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; progress?: ProgressSnapshot }) {
   initLearnStore(serverState, save);
   const state = useLearnState(serverState ?? EMPTY);
-  const view = useExplainView();
   const [game, setGame] = React.useState<Deal | null>(null);
   const [r, setR] = React.useState(0);
   /** The clues opened in this round (their text comes from the server one at a time). */
@@ -392,7 +391,11 @@ export function Detective({ serverState, save, progress: serverProgress }: { ser
             <div role="status">
               <p className="text-lg font-bold">{solved.correct ? (clues === 1 ? `First clue! +${solved.gained}` : `Solved! +${solved.gained}`) : "Case closed without you."}</p>
               <p className="font-bold">{answer?.term ?? solved.answer}</p>
-              {answer ? <p className="text-sm">{view === "clinician" ? answer.clinician : answer.student}</p> : null}
+              {answer ? (
+                <p className="text-sm">
+                  <BothLines plain={answer.student} sheet={answer.clinician} />
+                </p>
+              ) : null}
               <LearnLink topic={answer?.term ?? solved.answer} className="text-current" />
             </div>
           </div>

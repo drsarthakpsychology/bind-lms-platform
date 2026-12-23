@@ -25,6 +25,13 @@ export function itemCount(c: Case): number {
   return c.items.length;
 }
 
+/** The reason against the option they picked, the deciding clue, a short rest, then the next step in real life. An older server sends one paragraph. */
+function whyParts(it: Extract<Case, { format: "differential" }>["items"][number]): Pick<Step, "why" | "notes"> {
+  const p = it.parts;
+  if (!p) return { why: it.explain };
+  return { why: p.right, notes: it.options.map((_, k) => [p.picked[k], p.right, p.rest[k], p.next ? `Next step: ${p.next}` : null].filter(Boolean).join("\n\n")) };
+}
+
 /**
  * A round of questions for the six formats that are "read, then choose":
  * up to eight items, in a seeded order so a test can repeat it. Branching
@@ -42,7 +49,7 @@ export function caseSteps(c: Case, seed = 1): Step[] {
       });
     }
     case "differential":
-      return cut(c.items).map((it) => ({ id: it.id, context: it.vignette, prompt: it.question ?? "What is the most likely answer?", options: it.options, answer: it.answer, why: it.explain }));
+      return cut(c.items).map((it) => ({ id: it.id, context: it.vignette, prompt: it.question ?? "What is the most likely answer?", options: it.options, answer: it.answer, ...whyParts(it) }));
     case "triage":
       return cut(c.items).map((it) => ({ id: it.id, context: it.vignette, prompt: "How urgent is this?", options: URGENCIES.map((u) => URGENCY_LABEL[u]), answer: URGENCIES.indexOf(it.answer), why: it.explain }));
     case "sort": {
@@ -53,7 +60,7 @@ export function caseSteps(c: Case, seed = 1): Step[] {
       return cut(c.pairs).map((p) => {
         const others = shuffle(c.pairs.filter((x) => x.id !== p.id), rand).slice(0, 3);
         const options = shuffle([p, ...others], rand);
-        return { id: p.id, context: p.left, prompt: "Which one goes with it?", options: options.map((x) => x.right), answer: options.indexOf(p) };
+        return { id: p.id, context: p.left, prompt: "Which one goes with it?", options: options.map((x) => x.right), answer: options.indexOf(p), why: p.why };
       });
     case "skill":
       return cut(c.items).map((it) => {

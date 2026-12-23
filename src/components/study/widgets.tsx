@@ -14,7 +14,6 @@ import type {
   WidgetKind,
   WorkedData,
 } from "@/lib/study/types";
-import { useExplainView } from "@/components/learn/view-toggle";
 import { cn } from "@/lib/utils";
 import { Rich } from "./rich";
 import { HEAVY_WIDGETS } from "./widget-map";
@@ -59,7 +58,6 @@ function scramble<T>(arr: T[], seed: string): number[] {
 
 /* ---------------------------------------------------------------- guess */
 function Guess({ d }: { d: GuessData }) {
-  const view = useExplainView();
   const mid = Math.round((d.min + d.max) / 2);
   const [v, setV] = React.useState(mid);
   const [locked, setLocked] = React.useState(false);
@@ -115,7 +113,14 @@ function Guess({ d }: { d: GuessData }) {
           <p className="font-semibold">
             {inRange ? "Right in the zone." : "Outside the usual range."} The highlighted band shows it: about {d.answer[0]} to {d.answer[1]} {d.unit}.
           </p>
-          <p className="mt-1"><Rich text={view === "clinician" && d.clinician ? d.clinician : d.reveal} /></p>
+          <p className="mt-1">
+            <Rich text={d.reveal} />
+          </p>
+          {d.clinician ? (
+            <p className="mt-1 text-sm">
+              <span className="font-semibold">In more detail:</span> <Rich text={d.clinician} />
+            </p>
+          ) : null}
         </Verdict>
       )}
     </div>
@@ -521,16 +526,4 @@ export function Widget({ kind, data }: { kind: WidgetKind; data: WidgetData }) {
       return Heavy ? <Heavy d={data as never} /> : null;
     }
   }
-}
-
-/** Content that shows only in one reading view. */
-export function ViewOnly({ view, children }: { view: "student" | "clinician"; children: React.ReactNode }) {
-  const v = useExplainView();
-  if (v !== view) return null;
-  return (
-    <div className={cn("rounded-2xl border-2 p-4", view === "clinician" ? "border-foreground bg-foreground text-background [&_a]:text-primary" : "border-foreground/30 bg-card")}>
-      <p className={cn("mb-2 text-xs font-semibold tracking-wide uppercase", view === "clinician" ? "text-primary" : "text-link")}>{view === "clinician" ? "Clinician view" : "In plain words"}</p>
-      <div className="space-y-3">{children}</div>
-    </div>
-  );
 }
