@@ -52,7 +52,7 @@ describe("put a student on an OPD day", () => {
     expect(rows.getByText(/1 visit so far · next .*4 Jan · travels with Bela Shah/)).toBeTruthy();
     expect((rows.getByRole("checkbox", { name: /Diya Patel/ }) as HTMLInputElement).disabled).toBe(true);
     expect(rows.getByText("Away or on leave this day")).toBeTruthy();
-    await click(rows.getByRole("checkbox", { name: /Asha Rao/ }));
+    await click(rows.getByRole("checkbox", { name: /^Asha Rao/ }));
     expect(screen.getByText(/Asha Rao travels with Bela Shah, who is not picked/)).toBeTruthy();
     await click(screen.getByRole("button", { name: "Add Bela too" }));
     await click(screen.getByRole("button", { name: /^Put Asha and Bela on Mon,? 28 Dec, morning$/ }));

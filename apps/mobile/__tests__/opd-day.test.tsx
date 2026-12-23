@@ -48,6 +48,11 @@ describe("put a student on an OPD day", () => {
     const post = jest.spyOn(api, "post");
     await render(ui);
     await wf(() => expect(screen.getByTestId("opd-day-open")).toBeTruthy());
+    // The first day in the calendar with nobody at all.
+    await wf(() => expect(screen.getByTestId("opd-cal")).toBeTruthy());
+    for (let n = 0; n < 4 && !screen.queryAllByLabelText(/: morning nobody, evening nobody/).length; n++) await press("opd-cal-next");
+    await act(async () => void fireEvent.press(screen.getAllByLabelText(/: morning nobody, evening nobody/)[0]!));
+    await wf(() => expect(screen.getByTestId("opd-day-nobody")).toBeTruthy());
     await press("opd-day-add");
     await wf(() => expect(screen.getAllByTestId(/^opd-day-row-/).length).toBeGreaterThan(0));
     const id = String(screen.getAllByTestId(/^opd-day-row-/)[0]!.props.testID).replace("opd-day-row-", "");

@@ -100,11 +100,13 @@ describe("the OPD board", () => {
     await signInAs("admin@example.com");
   });
 
-  it("lists every student with the eight lists as chips, and finds one by name", async () => {
+  it("lists every student with the eight lists in the filter, and finds one by name", async () => {
     await render(<AdminOpdBoardScreen />);
     await wf(() => expect(screen.getByTestId("board-find-search")).toBeTruthy());
-    expect(screen.getByText("To schedule")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("board-find-filter"));
+    await wf(() => expect(screen.getByText("To schedule")).toBeTruthy());
     expect(screen.getByText("Papers to review")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("board-find-filter-apply"));
     await wf(() => expect(screen.getByTestId("board-row-u3")).toBeTruthy());
     await fireEvent.changeText(screen.getByTestId("board-find-search"), "meera");
     await wf(() => expect(screen.queryByTestId("board-row-u5")).toBeNull());

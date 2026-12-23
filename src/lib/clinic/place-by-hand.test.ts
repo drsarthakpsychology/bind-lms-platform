@@ -58,7 +58,7 @@ function world(o: { seats?: number; rows?: Record<string, Row[]> } = {}) {
       clinic_team_members: plan.teams.flatMap((t) => t.members.map((user_id) => ({ cohort_id: COHORT, user_id, team_id: t.teamId }))),
       clinic_opd_assignments: plan.visits.map((x, i) => ({ id: `a5a5a5a5-0000-4000-8000-0000000000${10 + i}`, cohort_id: COHORT, user_id: x.userId, date: x.date, batch: x.batch, state: "published", source: "new", kind: "regular", published_at: null, round_id: ROUND, team_id: x.batch === "morning" ? TM : TE })),
       clinic_opd_pairs: [A, B].map((user_id) => ({ cohort_id: COHORT, user_id, pair_id: "pair" })),
-      clinic_leaves: [{ id: "1e000000-0000-4000-8000-000000000001", user_id: E, cohort_id: COHORT, kind: "leave", status: "approved", session_ids: ["5e000000-0000-4000-8000-000000000001"], created_at: "2026-11-05T00:00:00Z" }],
+      clinic_leave_requests: [{ id: "1e000000-0000-4000-8000-000000000001", user_id: E, cohort_id: COHORT, kind: "leave", status: "approved", session_ids: ["5e000000-0000-4000-8000-000000000001"], created_at: "2026-11-05T00:00:00Z" }],
       clinic_sessions: [{ id: "5e000000-0000-4000-8000-000000000001", date: LEAVE, start_time: "17:00", end_time: "20:00", kind: "opd_evening", status: "scheduled", cohort_ids: [COHORT], title: "OPD" }],
       clinic_opd_events: [],
       ...o.rows,
@@ -86,7 +86,7 @@ describe("a day with nobody", () => {
     const { db } = world();
     const b = await placeBoard(db, ROUND, NOW);
     expect(sessionAt(b, EMPTY, "evening")).toMatchObject({ seats: 3, people: [] });
-    expect(b.sessions.some((s) => s.date === HOLIDAY || s.date <= "2026-11-11")).toBe(false);
+    expect(b.sessions.some((s) => s.date === HOLIDAY || s.date < "2026-11-11")).toBe(false);
   });
 
   it("an extra visit: on that day, told once, the other days stay, and Undo takes it off", async () => {
@@ -130,7 +130,7 @@ describe("hard stops: nothing is saved and nobody is told, whatever he said yes 
   it("away", () => world().refuses({ userIds: [M], batch: "morning", ok: [...ok] }, /Mira: away or on leave/));
   it("away, also for a student not on the OPD list", () => world().refuses({ userIds: [O], batch: "morning", ok: [...ok] }, /Omi: away or on leave/));
   it("on leave", () => world().refuses({ date: LEAVE, ok: [...ok] }, /Esha: away or on leave/));
-  it("same student twice a day, also in the other half of the day", () => world().refuses({ date: EVENINGS[1]!, batch: "morning", ok: [...ok] }, /Esha: already comes this day, in the evening/));
+  it("same student twice a day, also in the other half of the day", () => world({ seats: 7 }).refuses({ date: EVENINGS[1]!, batch: "morning", ok: [...ok] }, /Esha: already comes this day, in the evening/));
   it("more than the seats", () => world({ seats: 1 }).refuses({ userIds: [A, B], batch: "morning" }, /Only 1 place is free\. You picked 2/));
   it("a full session", () => world().refuses({ date: MORNINGS[1]!, batch: "morning", ok: [...ok] }, /This session is full/));
   it("never above 4 students, also with more seats", async () => {

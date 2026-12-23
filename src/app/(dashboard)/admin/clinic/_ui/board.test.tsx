@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { pickFilter } from "@/components/filters/testing";
 import type { ClinicOpdBoard, ClinicOpdBoardRow, ClinicOpdRules } from "@/lib/app-api/contract";
 import type { BoardActions } from "./board-actions";
 import { BoardEmails, badFields, onLine, previewText } from "./board-emails";
@@ -175,7 +176,7 @@ describe("BoardView", () => {
     await waitFor(() => expect(screen.queryByText("Asha Rao")).toBeNull());
     expect(screen.getByText("Meera Shah")).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText("Find a student"), { target: { value: "" } });
-    fireEvent.click(within(screen.getByRole("search")).getByRole("button", { name: /On hold/ }));
+    pickFilter(/On hold/);
     await waitFor(() => expect(screen.queryByText("Meera Shah")).toBeNull());
     expect(screen.getByText("Ravi Kumar")).toBeTruthy();
   });
