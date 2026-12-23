@@ -73,6 +73,7 @@ export async function savePhoto(userId: string, by: { id: string; email?: string
   const db = createAdminClient();
   const before = await readPhoto(userId);
   if (!before.known) return failed;
+  const oldPath = before.row?.path ?? null;
   const version = randomUUID().slice(0, 8);
   const path = `${userId}/${version}`;
   const [full, small] = files(path);
@@ -90,7 +91,7 @@ export async function savePhoto(userId: string, by: { id: string; email?: string
     return failed;
   }
   forgetPhotoCheck(userId);
-  if (before.row?.path) await bucket().remove(files(before.row.path)).catch(() => undefined);
+  if (oldPath) await bucket().remove(files(oldPath)).catch(() => undefined);
   if (by.id !== userId) await auditQuietly(db, { action: "person.photo_set", targetType: "profile", targetId: userId, actor: { id: by.id, email: by.email ?? null } });
   return { ok: true, version };
 }

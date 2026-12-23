@@ -13,7 +13,7 @@ For the purposes of the DPDP Act, VIBHA School of Psychology is the **Data Fiduc
 ## 6.1 Data we collect
 
 **You give us directly:**
-- Name, email address, phone or WhatsApp number, city of residence
+- Name, email address, phone or WhatsApp number, city of residence, and a profile photo
 - Educational and professional background provided during registration
 - Payment records, transaction references, and billing details
 - Assessment submissions, assignments, and course work
@@ -114,7 +114,7 @@ The Vibha Psychology app for Android and iPhone uses the same account as this we
 - **Keeps a phone id**, made by the app when you sign in, with your phone's model, its system version and the app's version. We use it so your account is open on one phone at a time, and to show you which phone that is.
 - **Keeps a push messages address** for your phone, if you allow notifications, so we can send you messages, replies to your doubts and certificate news. Turn it off at any time in the app's Settings or your phone's settings.
 - **Uses the microphone only when you record an answer** to an assignment. The recording is sent to us as your answer. Nothing is recorded at any other time.
-- **Uses the camera only to scan the attendance code** at a session. The code is read on your phone and only the code is sent to us; no photo or video is taken or sent.
+- **Uses the camera to scan the attendance code** at a session, and to take your profile photo if you choose to take one. A code is read on your phone and only the code is sent to us. Your profile photo is stored privately and is seen only by you, our staff and your OPD team. Any location saved inside the photo is removed.
 - **Sends files only when you choose them** to hand in an assignment.
 - **Blocks screenshots and screen recording** inside the app, and shows your name and roll number over lecture videos, to protect the course material. This happens on your phone; nothing about it is sent to us.
 - **Checks whether the phone is rooted or jailbroken** before a lecture plays, and tells our server only yes or no, because lectures do not play on such phones.

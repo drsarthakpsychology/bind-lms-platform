@@ -203,6 +203,11 @@ describe("lectures-only accounts", () => {
 });
 
 describe("notices, after something useful", () => {
+  let appState: jest.SpyInstance;
+  beforeEach(() => {
+    appState = jest.spyOn(AppState, "addEventListener").mockImplementation(() => ({ remove: jest.fn() }) as unknown as ReturnType<typeof AppState.addEventListener>);
+  });
+  afterEach(() => appState.mockRestore());
   it("asked at that moment with the reason first; Continue shows the phone's question", async () => {
     await render(<NoticeAsk active />);
     expect(screen.queryByTestId("ask-notifications")).toBeNull();

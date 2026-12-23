@@ -177,6 +177,7 @@ jest.mock("expo-router", () => {
     useRouter: () => ({ push, replace, back }),
     useLocalSearchParams: jest.fn(() => ({})),
     useSegments: jest.fn(() => []),
+    usePathname: jest.fn(() => "/"),
     useNavigation: jest.fn(() => ({ setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()) })),
     useFocusEffect: jest.fn(),
     useIsFocused: jest.fn(() => true),
