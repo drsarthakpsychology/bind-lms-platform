@@ -1,10 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { addDays, mondayOf, weekday } from "../time";
 import { checkPlan } from "./check";
 import { hasDash } from "./explain";
 import { nextInput, planOpd } from "./plan";
 import { pileUpCohort, randomCohort, shuffled, withPairs } from "./testkit";
 import type { EngineInput, EngineOutput, Shift } from "./types";
+
+// Many seeds: slower than 20 seconds when the machine is busy.
+vi.setConfig({ testTimeout: 120_000 });
 
 const SEEDS = 400;
 

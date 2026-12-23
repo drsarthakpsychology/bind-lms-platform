@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { opdDays, type GenDay } from "./opd";
 import { checkPlan, leadCheckLines, leadEstimate, makeSchedule, moreLeadsText, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
 import { TEAM_RULE } from "./team-plan";
+
+// Many seeds: slower than 20 seconds when the machine is busy.
+vi.setConfig({ testTimeout: 120_000 });
 
 /**
  * Teams around leads, end to end through the real scheduler (owner, 21 Dec

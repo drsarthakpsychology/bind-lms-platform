@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ONE_TEAM, sessionStats } from "./one-team";
 import { opdDays, type GenDay } from "./opd";
 import { checkPlan, makeSchedule, makeupOptions, applyEdit, regiveDays, repairPlan, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
 import { TEAM_RULE } from "./team-plan";
+
+// Many seeds: slower than 20 seconds when the machine is busy.
+vi.setConfig({ testTimeout: 120_000 });
 
 const id = (i: number) => `u${String(i).padStart(3, "0")}`;
 const period = (to = "2027-02-22", from = "2026-12-24"): GenDay[] =>
