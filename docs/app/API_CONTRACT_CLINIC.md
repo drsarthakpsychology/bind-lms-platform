@@ -286,4 +286,4 @@ When the planner runs: weekly at the cohort's day and time; "Plan again now"; an
 - Accept never overwrites attendance an admin set by hand; a real check-in stays. What Accept or an approved OPD leave changed is kept on a `clinic_opd_events` row, so Take back restores it exactly, or refuses in plain words.
 - After the OPD schedule is published, a new day away is an OPD leave: one leave, always decided by the admin.
 - Bulk mark `present` works for classes too: planned times where missing, or `at` and `outAt`.
-- `clinic_opd_settings.attendance_min` comes with `2026_12_23_attendance_min.sql`. Before it is run everything uses 75 and saving answers 503 with that reason.
+- `clinic_opd_settings.attendance_min` comes with `2026_12_23_attendance_min.sql`. Before it is run everything uses 80 and saving answers 503 with that reason.

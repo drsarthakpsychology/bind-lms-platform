@@ -114,8 +114,8 @@ describe("one Requests page", () => {
 });
 
 describe("the attendance a certificate needs is the batch's own setting", () => {
-  it("75 until something is saved, or before the database update", () => {
-    expect([null, undefined, {}, { attendance_min: null }, { attendance_min: 101 }, { attendance_min: 62.5 }, { attendance_min: "80" }].map((r) => minOf(r))).toEqual([75, 75, 75, 75, 75, 75, 75]);
+  it("80 until something is saved, or before the database update", () => {
+    expect([null, undefined, {}, { attendance_min: null }, { attendance_min: 101 }, { attendance_min: 62.5 }, { attendance_min: "80" }].map((r) => minOf(r))).toEqual([80, 80, 80, 80, 80, 80, 80]);
     expect([0, 60, 100].map((n) => minOf({ attendance_min: n }))).toEqual([0, 60, 100]);
   });
   it("only a whole number from 0 to 100", () => {
@@ -126,7 +126,7 @@ describe("the attendance a certificate needs is the batch's own setting", () => 
   it("saved for one batch: the progress list and certificates use it, and it warns only", async () => {
     const w = world();
     // One of two past classes attended: 50 percent.
-    expect(await certAttendance(w.db, [S], NOW)).toEqual({ min: { [S]: 75 }, percent: { [S]: 50 } });
+    expect(await certAttendance(w.db, [S], NOW)).toEqual({ min: { [S]: 80 }, percent: { [S]: 50 } });
     expect(await setAttendanceMin(w.db, { cohortId: COHORT, min: 40 }, ADMIN, NOW)).toEqual({ min: 40 });
     expect((await trackers(w.db, COHORT, NOW)).attendanceMin).toBe(40);
     expect((await certAttendance(w.db, [S], NOW)).min[S]).toBe(40);
@@ -138,6 +138,6 @@ describe("the attendance a certificate needs is the batch's own setting", () => 
     const from = w.db.from.bind(w.db);
     const db = { ...w.db, from: (t: string) => (t === "clinic_opd_settings" ? Object.assign(Object.create(from(t) as object), { upsert: async () => ({ data: null, error: { code: "PGRST204", message: "Could not find the 'attendance_min' column" } }) }) : from(t)) } as unknown as typeof w.db;
     await expect(setAttendanceMin(db, { cohortId: COHORT, min: 60 }, ADMIN, NOW)).rejects.toThrow(ATTENDANCE_MIN_NOT_READY);
-    expect((await trackers(w.db, COHORT, NOW)).attendanceMin).toBe(75);
+    expect((await trackers(w.db, COHORT, NOW)).attendanceMin).toBe(80);
   });
 });

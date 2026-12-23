@@ -114,11 +114,11 @@ export function VisitCases({ d, write }: { d: W.ClinicAdminVisitCases; write: bo
       void qc.invalidateQueries({ queryKey: ["admin"] });
     }
   };
-  const pdf = async (v: Visit) => {
-    if (!v.paperId || opening) return;
-    setOpening(v.paperId);
+  const pdf = async (paperId: string | null) => {
+    if (!paperId || opening) return;
+    setOpening(paperId);
     try {
-      await openLink((await boardCalls.file(v.paperId)).url);
+      await openLink((await boardCalls.file(paperId)).url);
     } catch (e) {
       toast.show(messageOf(e));
     } finally {
@@ -126,7 +126,13 @@ export function VisitCases({ d, write }: { d: W.ClinicAdminVisitCases; write: bo
     }
   };
   const takeBack = (v: Visit) => (write ? <SmallButton label="Take back" busy={busy === `${v.paperId}:take_back`} onPress={() => decide(v, { decision: "take_back" })} testID={`visit-${v.assignmentId}-undo`} /> : null);
-  const openPdf = (v: Visit) => <SmallButton label="Open PDF" busy={opening === v.paperId} onPress={() => pdf(v)} testID={`visit-${v.assignmentId}-pdf`} />;
+  // One button for each PDF when an older app sent several for the day.
+  const openPdf = (v: Visit) =>
+    v.files && v.files.length > 1 ? (
+      v.files.map((f, i) => <SmallButton key={f.paperId} label={`Open PDF ${i + 1} of ${v.files!.length}`} busy={opening === f.paperId} onPress={() => pdf(f.paperId)} testID={`visit-${v.assignmentId}-pdf-${i + 1}`} />)
+    ) : (
+      <SmallButton label="Open PDF" busy={opening === v.paperId} onPress={() => pdf(v.paperId)} testID={`visit-${v.assignmentId}-pdf`} />
+    );
   const row = (v: Visit, children?: React.ReactNode) => (
     <View key={v.assignmentId} testID={`visit-${v.assignmentId}`} style={{ paddingVertical: space[3], gap: space[2] }}>
       <Who v={v} today={today} />
@@ -150,8 +156,8 @@ export function VisitCases({ d, write }: { d: W.ClinicAdminVisitCases; write: bo
               row(
                 v,
                 <>
-                  {write ? <Button label={`Accept ${v.cases === null ? "" : caseCount(v.cases)}`.trim()} busy={busy === `${v.paperId}:accept`} disabled={!!busy} needsServer onPress={() => void decide(v, { decision: "accept" })} testID={`visit-${v.assignmentId}-accept`} /> : null}
-                  <View style={{ flexDirection: "row", gap: space[2] }}>
+                  {write ? <Button label={`Accept ${v.cases === null ? "" : caseCount(v.cases)}`.trim()} busy={busy === `${v.paperId}:accept`} disabled={!!busy} needsServer onPress={() => void decide(v, { decision: "accept", ...(v.cases === null ? {} : { cases: v.cases }) })} testID={`visit-${v.assignmentId}-accept`} /> : null}
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
                     {openPdf(v)}
                     {write ? <SmallButton label="Send back" onPress={() => setBack(v)} testID={`visit-${v.assignmentId}-back`} /> : null}
                   </View>
@@ -182,7 +188,7 @@ export function VisitCases({ d, write }: { d: W.ClinicAdminVisitCases; write: bo
       {fold("accepted", "Accepted", d.accepted, (v) =>
         row(
           v,
-          <View style={{ flexDirection: "row", gap: space[2] }}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
             {openPdf(v)}
             {takeBack(v)}
           </View>,
