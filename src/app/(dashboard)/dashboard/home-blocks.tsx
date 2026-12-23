@@ -2,8 +2,7 @@ import type * as React from "react";
 import { Award, BookOpen, CalendarDays, CalendarX2, ClipboardCheck, Dumbbell, Megaphone, Play, ScanLine, Sparkles, Stethoscope, Users } from "lucide-react";
 
 import { CANT_COME_HREF, MY_TEAM_HREF } from "@/components/navigation/blocks-config";
-import { BlockMeter, PageFrame, Row, RowList, Section, Tile, TileGrid, TileProgress, tileCols } from "@/components/ds";
-import { Bone } from "@/components/ds/loading";
+import { BlockMeter, PageFrame, Row, RowList, Section, Tile, TileBones, TileGrid, TileProgress, tileCols } from "@/components/ds";
 import { ENDED_STUDENT_LINE } from "@/lib/cohorts/ended";
 import { HomeSaveLine } from "./home-save-line";
 import { Today, type HomeV2Props } from "./home-v2";
@@ -58,12 +57,29 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
   const main = allDone
     ? { label: "All caught up", title: "Try a case or a weak topic", href: lecturesOnly ? "/courses" : "/practise", meta: null }
     : { label: step.eyebrow, title: step.title, href: step.href, meta: step.meta };
-  // Half-width tiles on a phone. An odd one out would leave a hole, so the last one takes the full row.
   const tasks = assignments ? null : tasksRow;
-  const halves = [c?.cases, tasks, c?.form, c?.scan && !scanNow, c?.team, updates, c, clinic === "failed", ended || lecturesOnly].filter(Boolean).length;
-  const last = halves % 2 ? 2 : 1;
-  const big = [c?.opd, scanNow, true, c?.nextClass].filter(Boolean).length;
   const pct = !allDone && progress && progress.pct > 0 ? progress : null;
+
+  // What is next. A day at the OPD or a class that is TODAY is the big tile on
+  // its own and the other date steps down; otherwise the two dates stand side by side.
+  const opdToday = c?.opd?.kind === "day" && c.opd.now;
+  const classToday = Boolean(c?.nextClass?.now);
+  // The class being scanned is not named twice.
+  const nextClass = c?.nextClass && !(scanNow && classToday && c.nextClass.title === c.scan?.title) ? c.nextClass : null;
+  const hero = scanNow ? null : opdToday ? "opd" : classToday && nextClass ? "class" : null;
+  const both = Boolean(c?.opd) && Boolean(nextClass);
+  const down = scanNow || hero !== null; // the other date goes to the second grid
+  const opdOnTop = Boolean(c?.opd) && (!down || hero === "opd");
+  const classOnTop = Boolean(nextClass) && (!down || hero === "class");
+  const dateSize = !down && both ? 1 : 2;
+  const opdTileNode = c?.opd ? <DateTileBlock key="opd" tone="blue" art="opd" href="/opd" icon={<Stethoscope />} label="Next OPD" size={opdOnTop ? dateSize : 1} t={c.opd} /> : null;
+  const classTileNode = nextClass ? <DateTileBlock key="class" tone={hero === "class" ? "blue" : "wash"} art="class" href="/schedule" icon={<CalendarDays />} label="Next class" size={classOnTop ? dateSize : 1} t={{ kind: "day", ...nextClass, line: nextClass.title }} /> : null;
+  const topCells = (opdOnTop ? dateSize : 0) + (classOnTop ? dateSize : 0) + (scanNow ? 2 : 0) + 2;
+
+  // Half-width tiles on a phone. An odd one out would leave a hole, so the last one takes the full row.
+  const halves = [c?.opd && !opdOnTop, nextClass && !classOnTop, c?.cases, tasks, c?.form, c?.scan && !scanNow, c?.team, c, clinic === "failed", ended || lecturesOnly].filter(Boolean).length;
+  const last = halves % 2 ? 2 : 1;
+  const restCells = halves + (last - 1) + (updates ? 2 : 0);
   return (
     <PageFrame area="home" className="gap-6 md:gap-8">
       <header className="flex min-w-0 flex-col gap-1">
@@ -87,26 +103,21 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
         {c?.note ? <p className="mt-1 rounded-[var(--ds-radius)] bg-[var(--tile-wash)] px-4 py-3 type-small [overflow-wrap:anywhere]">{c.note}</p> : null}
       </header>
 
-      <TileGrid label="Next" className={big === 3 ? "lg:grid-cols-6!" : big === 1 ? "lg:grid-cols-2!" : undefined}>
-        {c?.opd?.kind === "day" ? (
-          <Tile tone="blue" size={2} art="opd" href="/opd" icon={<Stethoscope />} label="Next OPD" aside={c.opd.time} big={c.opd.big} meta={line(c.opd.now ? null : c.opd.day, c.opd.line)} />
-        ) : c?.opd ? (
-          <Tile tone="blue" size={2} art="opd" href="/opd" icon={<Stethoscope />} label="OPD" title={c.opd.title} meta={c.opd.meta} />
-        ) : null}
-
+      <TileGrid label="Next" className={topCells === 2 ? "lg:grid-cols-2!" : undefined}>
         {c?.scan && scanNow ? <Tile tone="lime" size={2} art="scan" href="/attendance/scan" icon={<ScanLine />} label={c.scan.out ? "Scan out" : "Scan in"} title={c.scan.title} meta="Scan the code at the class" /> : null}
-
-        <Tile tone={scanNow ? "wash" : "lime"} size={2} art={allDone ? "done" : "play"} href={main.href} icon={<Play />} label={main.label} aside={pct ? `${pct.pct}%` : undefined} title={main.title} meta={main.meta}>
+        {opdOnTop ? opdTileNode : null}
+        {classOnTop ? classTileNode : null}
+        <Tile tone={scanNow ? "wash" : "lime"} size={2} art={allDone ? "done" : "play"} href={main.href} label={main.label} title={main.title} meta={main.meta || pct ? <>{main.meta}{pct ? <span className="block">{pct.label}: {pct.pct}%</span> : null}</> : undefined}>
           {pct ? <TileProgress pct={pct.pct} label={pct.label} /> : null}
         </Tile>
-
-        {c?.nextClass ? <Tile tone="wash" size={2} art="class" href="/schedule" icon={<CalendarDays />} label="Next class" aside={c.nextClass.time} big={c.nextClass.big} meta={line(c.nextClass.now ? null : c.nextClass.day, c.nextClass.title, c.nextClass.line)} /> : null}
-
       </TileGrid>
 
       {assignments}
 
-      {halves ? <TileGrid label="More for today" className={tileCols(halves)}>
+      {restCells ? <TileGrid label="More for today" className={tileCols(restCells)}>
+        {updates}
+        {opdOnTop ? null : opdTileNode}
+        {classOnTop ? null : classTileNode}
         {c?.cases ? (
           <Tile
             href={c.cases.papers ? "/opd?view=papers" : "/opd"}
@@ -122,8 +133,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
         {c?.form ? <Tile tone="wash" href="/opd?view=availability" icon={<ClipboardCheck />} label="OPD form" title={c.form.title} meta={c.form.meta} /> : null}
         {c?.scan && !scanNow ? <Tile href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null}
         {c?.team ? <Tile href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null}
-        {updates}
-        {c ? <Tile size={last} href={CANT_COME_HREF} icon={<CalendarX2 />} label="Something came up?" title="I can't come" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null}
+        {c ? <Tile size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} icon={<CalendarX2 />} title="I can't come" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null}
         {clinic === "failed" ? <Tile size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Tap to try again" /> : null}
 
         {ended || lecturesOnly ? <Tile size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null}
@@ -156,29 +166,43 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
   );
 }
 
-/** One update, in at most three lines: the team lead's newest, or the newest change to my OPD days. */
-export function UpdateTile({ href, text, label = "Updates" }: { href: string; text: string; label?: string }) {
-  return <Tile href={href} icon={<Megaphone />} label={label} title={<span className="line-clamp-3 text-base leading-snug">{text}</span>} />;
+/** One date: the day big, then when. On the wide tile the team or the class name too. */
+export function DateTileBlock({ t, size, label, ...tile }: { t: Exclude<OpdTile, null>; size: 1 | 2; label: string; tone: "blue" | "wash"; art: "opd" | "class"; href: string; icon: React.ReactNode }) {
+  // Half a phone has room for the words only: no picture there.
+  const { art, ...rest } = tile;
+  const base = { ...rest, size, art: size === 2 ? art : undefined, className: "ds-tile-start" };
+  if (t.kind === "words") return <Tile {...base} label="OPD" title={t.title} meta={t.meta} />;
+  return (
+    <Tile
+      {...base}
+      label={label}
+      big={t.big}
+      meta={
+        <>
+          {t.now ? t.time : t.day}
+          {t.now ? null : <span className="block">{t.time}</span>}
+          {(size === 2 || label === "Next class") && t.line ? <span className="block">{t.line}</span> : null}
+        </>
+      }
+    />
+  );
 }
 
-/** Today while its data comes: the same grid, so nothing jumps. */
+/** One update, in at most three lines: the team lead's newest, or the newest change to my OPD days. */
+export function UpdateTile({ href, text, label = "Updates" }: { href: string; text: string; label?: string }) {
+  return <Tile tone="wash" size={2} href={href} icon={<Megaphone />} className="ds-tile-start" label={label} title={<span className="line-clamp-3 text-base leading-snug">{text}</span>} />;
+}
+
+/** Today while its data comes: the title is known, and the tiles keep their places, so nothing jumps. */
 export function HomeBlocksSkeleton() {
   return (
     <div role="status" aria-label="Loading" aria-busy="true" className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-6 px-1 sm:px-0 md:gap-8">
-      <div aria-hidden className="flex flex-col gap-3">
-        <Bone className="h-8 w-32" />
-        <Bone className="h-4 w-28" />
+      <div aria-hidden className="flex flex-col gap-1">
+        <p className="type-h1">Today</p>
+        <span className="ds-tile-bone my-1 w-28" />
       </div>
-      <div aria-hidden className="ds-tiles ds-tiles-still">
-        {[2, 2, 2, 1, 1].map((n, i) => (
-          <div key={i} data-size={n} className="ds-tile-cell">
-            <div className="ds-tile">
-              <Bone className="h-4 w-20" />
-              <Bone className="h-8 w-3/4" />
-            </div>
-          </div>
-        ))}
-      </div>
+      <TileBones sizes={[1, 1, 2]} />
+      <TileBones sizes={[1, 1, 1, 1]} />
     </div>
   );
 }

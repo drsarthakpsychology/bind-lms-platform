@@ -2,16 +2,17 @@ import type { Metadata } from "next";
 import { CalendarDays, CalendarX2, ClipboardCheck, ScanLine, Stethoscope } from "lucide-react";
 
 import { PageFrame, Row, RowList } from "@/components/ds";
-import { HubTileGrid } from "@/components/ds/hub";
-import { CANT_COME_HREF, CLINIC_ROWS } from "@/components/navigation/blocks-config";
 import { blocksOn } from "@/lib/ui/v2-server";
 import { TodayBlock } from "@/components/clinic/sessions";
 import { dayShort, leaves } from "@/components/clinic/format";
 import type { ClinicTodayRoundFields } from "@/lib/app-api/contract";
 import type { ClinicToday } from "@/lib/clinic/types";
 import { anyScannable } from "@/lib/clinic/scannable";
+import { PrefPopup } from "@/components/clinic/pref-popup";
 import { loadToday } from "../_clinic/bridge";
 import { ClinicNotReady } from "../_clinic/not-ready";
+import { loadClinicTiles } from "../_clinic/tiles-data";
+import { ClinicView } from "./clinic-view";
 
 export const metadata: Metadata = { title: "Clinic" };
 export const dynamic = "force-dynamic";
@@ -23,22 +24,11 @@ async function canScanNow(t: ClinicToday | null): Promise<boolean> {
 
 /** The student's clinic: today (sessions, OPD day, the admin's note), then the clinic screens. Notices link here. */
 export default async function ClinicPage() {
-  const [res, blocks] = await Promise.all([loadToday(), blocksOn()]);
+  if (await blocksOn()) return <ClinicBlocks />;
+  const res = await loadToday();
   const t: (ClinicToday & ClinicTodayRoundFields) | null = res.ok ? res.data : null;
   const scan = await canScanNow(t);
   const next = t?.nextOpd ? `Next: ${dayShort(t.nextOpd.date)}` : undefined;
-  if (blocks) {
-    const meta: Record<string, string | undefined> = {
-      [CANT_COME_HREF]: t?.leavesLeft !== null && t?.leavesLeft !== undefined ? `${leaves(t.leavesLeft)} left` : undefined,
-      "/opd": t?.logsDue ? `${t.logsDue} to send` : next,
-    };
-    return (
-      <PageFrame title="Clinic">
-        {t ? <TodayBlock today={t} /> : <ClinicNotReady error={res.ok ? "" : res.error} />}
-        <HubTileGrid rows={CLINIC_ROWS} label="Clinic pages" meta={meta} />
-      </PageFrame>
-    );
-  }
   return (
     <PageFrame title="Clinic">
       {t ? <TodayBlock today={t} /> : <ClinicNotReady error={res.ok ? "" : res.error} />}
@@ -51,5 +41,16 @@ export default async function ClinicPage() {
         <Row href="/attendance" icon={<ClipboardCheck />} title="My attendance" />
       </RowList>
     </PageFrame>
+  );
+}
+
+/** Clinic, Blocks: my next two dates, two weeks as blocks, then one tile for each thing to do. */
+async function ClinicBlocks() {
+  const { clinic: c, today, days, round, error } = await loadClinicTiles(new Date().getTime(), { twoWeeks: true });
+  return (
+    <>
+      <PrefPopup data={round} />
+      <ClinicView clinic={c} today={today} days={days} error={error} />
+    </>
   );
 }

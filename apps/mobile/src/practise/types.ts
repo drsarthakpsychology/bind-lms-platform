@@ -253,11 +253,6 @@ export type ProgressSnapshot = { owner: string | null; rows: { item: string; sta
 
 /* ================================================= drawn on the phone */
 
-/** Once the game is over: the rival's diagnosis. */
-  rivalDx: { id: string; name: string } | null;
-  xp?: number;
-};
-
 /**
  * The practice tools whose whole case comes to the browser on the website
  * (What would you do, Say it clinically, Judgment calls, Ethics, Landmark,

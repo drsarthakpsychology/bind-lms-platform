@@ -1,13 +1,12 @@
 import { notFound } from "next/navigation";
 import { AppShell } from "@/components/app-shell";
 import { AdminSectionTabs } from "@/components/navigation/admin-section-tabs";
-import { blocksMeGroups, CLINIC_ROWS, medicinesOpen } from "@/components/navigation/blocks-config";
+import { blocksMeGroups, medicinesOpen } from "@/components/navigation/blocks-config";
 import { LEARN_GROUPS, PRACTISE_GROUPS, visibleGroups } from "@/components/navigation/v2-config";
-import { HubTileGrid, HubTiles } from "@/components/ds/hub";
-import { PageFrame, Row, RowList, Section, Tile, TileGrid, TabRow, NextStep, ProgressLine, fieldClass, labelClass, primaryButton, quietButton, SuccessMark, StatRow, StatItem, chipClass, chipRow } from "@/components/ds";
+import { HubTileGrid, MedicinesTile } from "@/components/ds/hub";
+import { PageFrame, Row, RowList, Section, TabRow, NextStep, ProgressLine, fieldClass, labelClass, primaryButton, quietButton, SuccessMark, StatRow, StatItem, chipClass, chipRow } from "@/components/ds";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Pill } from "lucide-react";
 import { HomeBlocks, HomeBlocksSkeleton, UpdateTile, type HomeBlocksProps } from "@/app/(dashboard)/dashboard/home-blocks";
 import { MeView } from "@/app/(dashboard)/me/me-view";
 import { AdminTodayBlocks } from "@/app/(dashboard)/admin/_v2/today-blocks";
@@ -15,6 +14,12 @@ import { AdminMoreScreen } from "@/app/(dashboard)/admin/more/more-screen";
 import { btn } from "@/app/(dashboard)/admin/_v2/kit";
 import { waitingRows } from "@/lib/admin/today-rows";
 import { Options } from "@/app/(dashboard)/prep/question";
+import { ClinicView } from "@/app/(dashboard)/clinic/clinic-view";
+import ClinicLoading from "@/app/(dashboard)/clinic/loading";
+import PractiseLoading from "@/app/(dashboard)/practise/loading";
+import AdminLoading from "@/app/(dashboard)/admin/loading";
+import { BlocksProvider } from "@/components/ds/v2";
+import { addDays } from "@/components/clinic/format";
 import { At } from "./path";
 
 const access = { scope: "full" as const, showStudy: true, blocked: [], flags: { journal: "unlocked" } };
@@ -26,6 +31,11 @@ const base: HomeBlocksProps = {
   tasksRow: { kind: "tasks", title: "Tasks", meta: "Next due 27 Dec, 9 pm", href: "/assignments" }, sectionOff: false,
   clinic: { opd: { kind: "day", big: "5 Jan", day: "Tuesday, in 13 days", time: "11 am to 2 pm", line: "Team Hippocampus", now: false }, nextClass: { big: "27 Dec", day: "Sunday", time: "10 am to 1 pm", title: "Class 9, interviewing", line: "College", now: false }, scan: null, cases: { big: "2/8", meta: "6 to go", done: 2, required: 8, papers: 0 }, team: { title: "Team Hippocampus", meta: "Meera leads, 4 people" }, leavesLeft: 2, note: null, form: null, logsDue: 0 },
 };
+const days = Array.from({ length: 14 }, (_, i) => {
+  const date = addDays("2026-12-21", i);
+  const one = (kind: string, title: string, start: string, end: string) => ({ id: date + kind, kind, title, start, end, status: "scheduled", assigned: true, required: true });
+  return { date, note: null, sessions: i === 6 || i === 13 ? [one("class", "Class 9", "10:00", "13:00")] : i === 1 || i === 9 ? [one("opd_morning", "OPD", "11:00", "14:00")] : [] };
+}) as never;
 const full = base.clinic as Exclude<HomeBlocksProps["clinic"], null | "failed">;
 const sess = (id: string, kind: string, batch: string | null, title: string, start: string, end: string, expected: number, came: number, onLeave = 0) => ({ id, kind, batch, title, start, end, cohortIds: ["a"], cohort: null, date: "2026-12-23", status: "scheduled", counts: { expected, in: came, out: 0, late: 0, onLeave } }) as never;
 
@@ -42,16 +52,20 @@ export default async function Fixture({ searchParams }: { searchParams: Promise<
   if (s === "lectures") body = <HomeBlocks {...base} clinic={null} lecturesOnly goal={null} upNext={[]} />;
   if (s === "failed") body = <HomeBlocks {...base} clinic="failed" />;
   if (s === "loading") body = <HomeBlocksSkeleton />;
-  if (s === "learn") { path = "/learn"; body = <PageFrame title="Learn" area="learn">{medicinesOpen(access) ? <TileGrid className="lg:grid-cols-2!"><Tile tone="blue" art="medicine" size={2} href="/practice/medicines" icon={<Pill />} label="Look up" title="Medicines" meta="Uses, dose, side effects and warnings" className="lg:min-h-36" /></TileGrid> : null}<HubTileGrid label="Learn" rows={visibleGroups(LEARN_GROUPS, access).flatMap((g) => g.rows)} /></PageFrame>; }
-  if (s === "practise") { path = "/practise"; body = <PageFrame title="Practise" area="practise"><HubTiles startWithFirst groups={visibleGroups(PRACTISE_GROUPS, access)} /></PageFrame>; }
-  if (s === "clinic") { path = "/clinic"; body = <PageFrame title="Clinic"><HubTileGrid rows={CLINIC_ROWS} label="Clinic pages" meta={{ "/leave": "2 leaves left", "/opd": "Next: Tue 5 Jan" }} /></PageFrame>; }
+  if (s === "learn") { path = "/learn"; body = <PageFrame title="Learn" area="learn" className="gap-6 md:gap-8">{medicinesOpen(access) ? <MedicinesTile /> : null}<HubTileGrid label="Learn" rows={visibleGroups(LEARN_GROUPS, access).flatMap((g) => g.rows)} /></PageFrame>; }
+  if (s === "practise") { path = "/practise"; body = <PageFrame title="Practise" area="practise"><HubTileGrid label="Practise" first meta={{ "/practice/daily": "One new patient every day" }} rows={visibleGroups(PRACTISE_GROUPS, access).flatMap((g) => g.rows)} /></PageFrame>; }
+  if (s === "clinic") { path = "/clinic"; body = <ClinicView clinic={full} days={days} today={{ v: 1, date: "2026-12-23", cohortId: "a", note: null, sessions: [], opd: null, leavesLeft: 2, logsDue: 0 }} error={null} />; }
+  if (s === "opd-today") body = <HomeBlocks {...base} clinic={{ ...full, opd: { kind: "day", big: "Today", day: "Wednesday", time: "11 am to 2 pm", line: "Team Hippocampus", now: true }, nextClass: { ...full.nextClass!, big: "Tomorrow" } }} />;
+  if (s === "clinic-loading") { path = "/clinic"; body = <ClinicLoading />; }
+  if (s === "practise-loading") { path = "/practise"; body = <PractiseLoading />; }
+  if (s === "admin-loading") body = <AdminLoading />;
   if (s === "me") { path = "/me"; body = <MeView name="Anika Verma" email="anika@example.com" roleWord="Student" rollNumber="VSP-042" groups={blocksMeGroups(access)} whatsappHref="#" student preview={false} blocks />; }
   if (s === "parts") { path = "/practise"; body = <PageFrame title="Parts"><TabRow label="View" current="a" tabs={[{ id: "a", label: "Plan", href: "#" }, { id: "b", label: "Papers", href: "#b" }]} /><NextStep label="Up next" title="Mood and affect" pct={40} pctText="40%" href="#" action="Resume" /><Section title="Buttons"><div className="flex flex-wrap gap-3"><Button>Save</Button><Button variant="brand">Confirm</Button><Button variant="outline">Cancel</Button><Button variant="danger">Remove</Button><button className={primaryButton}>Send</button><button className={quietButton}>Later</button><button className={btn.primary}>Admin main</button><button className={btn.quiet}>Admin quiet</button></div></Section><Section title="Fields"><label className={labelClass} htmlFor="x">Name</label><input id="x" className={fieldClass} placeholder="Your name" /><Input aria-label="Old" placeholder="Older field" /></Section><Section title="Progress"><ProgressLine pct={60} label="Done" /><StatRow><StatItem value={12} label="Lectures" /><StatItem value="75%" label="Attendance" /></StatRow><div className={chipRow}><button className={chipClass(true)}>All</button><button className={chipClass(false)}>Open</button></div><SuccessMark /></Section><Section title="Answer"><Options q={{ options: ["Delusion", "Compulsion", "Phobia"] } as never} picked={0} answer={1} onPick={undefined as never} v2 /></Section><div className="rounded-2xl border-2 border-foreground bg-card p-4 hard-shadow-md">An older box</div></PageFrame>; }
   if (admin) {
     path = { "admin-today": "/admin", "admin-empty": "/admin", "admin-students": "/admin/learning", "admin-clinic": "/admin/clinic/requests", "admin-more": "/admin/more" }[s] ?? "/admin";
     const waiting = waitingRows([{ id: "c", name: "Cohort 2", requests: 7, papers: 4 }], { submissions: 17, doubts: 2, concerns: 0, replies: null, enquiries: 5, failedEmails: 1 }, true);
     const t = { students: 62, activeThisWeek: 48, onNow: 5, dbPct: 74, actions: <button className={btn.quiet}>Message</button> };
-    body = s === "admin-today" ? <AdminTodayBlocks {...t} today={{ date: "2026-12-23", clinicFailed: false, waiting, sessions: [sess("1", "opd_morning", "morning", "OPD", "11:00", "14:00", 3, 1), sess("2", "opd_evening", "evening", "OPD", "17:00", "20:00", 2, 0, 1), sess("3", "class", null, "Class 9, interviewing", "10:00", "13:00", 48, 48)] }} also={[{ label: "Fix logins", count: 4, detail: "Link expired or never invited.", href: "/admin/students/logins" }]} />
+    body = s === "admin-loading" ? body : s === "admin-today" ? <AdminTodayBlocks {...t} today={{ date: "2026-12-23", clinicFailed: false, waiting, sessions: [sess("1", "opd_morning", "morning", "OPD", "11:00", "14:00", 3, 1), sess("2", "opd_evening", "evening", "OPD", "17:00", "20:00", 2, 0, 1), sess("3", "class", null, "Class 9, interviewing", "10:00", "13:00", 48, 48)] }} also={[{ label: "Fix logins", count: 4, detail: "Link expired or never invited.", href: "/admin/students/logins" }]} />
       : s === "admin-empty" ? <AdminTodayBlocks {...t} dbPct={20} today={{ date: "2026-12-23", clinicFailed: false, waiting: [], sessions: [] }} also={[]} />
       : s === "admin-more" ? <AdminMoreScreen email="admin@example.com" viewOnly={false} blocks />
       : <PageFrame title={s === "admin-students" ? "Learning insights" : "Requests"} width="wide"><RowList><Row title="Sample" meta="Row" /></RowList></PageFrame>;
@@ -60,7 +74,7 @@ export default async function Fixture({ searchParams }: { searchParams: Promise<
     <At path={path} dark={dark === "1"}>
       <AppShell role={admin ? "admin" : "student"} mode={admin ? "admin" : "student"} blocks v2 showStudy flags={access.flags} clinic={!ended} scope={lo ? "lectures_only" : "full"} email="anika@example.com">
         {admin ? <AdminSectionTabs v2 blocks /> : null}
-        {body}
+        <BlocksProvider value>{body}</BlocksProvider>
       </AppShell>
     </At>
   );

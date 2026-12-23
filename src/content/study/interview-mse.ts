@@ -26,7 +26,7 @@ export const meta: ModuleMeta = {
     act.lesson("mse-1", "Quiz: the MSE domains, in order", "Locks in the eight headings and their sub-headings."),
     act.lesson("signs-1", "Quiz: thought and speech signs", "Flight of ideas, blocking, loosening and friends."),
     act.lesson("signs-2", "Quiz: perception and belief", "Hallucinations, illusions and delusions under time pressure."),
-    act.lesson("signs-3", "Quiz: the whole picture", "Put each sign in its place."),
+    act.lesson("signs-3", "Quiz: mood, affect and movement", "Describe feelings and movement in exact words."),
     act.coach("psychopathology", "Coach: psychopathology terms", "Chai spots the terms you mix up and repeats them until they stick."),
     act.terms("Say it clinically", "Turn what patients say into case-sheet language."),
   ],

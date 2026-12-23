@@ -52,7 +52,7 @@ export function ErrorState({
             <Button asChild variant="outline">
               <Link href={homeHref}>
                 <ArrowLeft className="size-4" aria-hidden />
-                Back to Home
+                Back to Today
               </Link>
             </Button>
           ) : null}
