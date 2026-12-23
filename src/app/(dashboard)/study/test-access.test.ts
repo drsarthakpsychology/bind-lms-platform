@@ -11,6 +11,7 @@ const h = vi.hoisted(() => ({
   fullAsked: [] as unknown[],
   limited: false,
   limits: [] as string[],
+  recorded: [] as { tool: string; answers: unknown[] }[],
   db: null as unknown as TestDb,
 }));
 
@@ -23,7 +24,7 @@ vi.mock("@/lib/rate-limit", () => ({
   rateLimit: async () => true,
   rateLimitResult: async () => "allowed",
 }));
-vi.mock("@/lib/history/server", () => ({ loadHistory: async () => ({ ready: true, map: new Map() }), recordHistory: async () => true }));
+vi.mock("@/lib/history/server", () => ({ loadHistory: async () => ({ ready: true, map: new Map() }), recordHistory: async (_u: string, tool: string, answers: unknown[]) => (h.recorded.push({ tool, answers }), true) }));
 vi.mock("@/lib/achievements/server", () => ({ awardEligibleBadges: async () => undefined }));
 vi.mock("next/server", () => ({ after: () => undefined }));
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => h.db, createClient: async () => h.db }));
@@ -32,7 +33,8 @@ import { MODULES } from "@/lib/study";
 import { testSection } from "@/lib/study/plan";
 import { splitSection } from "@/lib/study/chunk";
 import { mcqKey, withoutAnswers } from "@/lib/study/test-grade";
-import { submitModuleTest } from "./actions";
+import { checkpointQuestions, checkpoints } from "@/lib/study/checkpoints";
+import { submitCheckpoint, submitModuleTest } from "./actions";
 
 const mod = MODULES.find((m) => testSection(m) && splitSection(testSection(m)!).mcq.length > 1)!;
 const mcq = splitSection(testSection(mod)!).mcq;
@@ -43,6 +45,7 @@ beforeEach(() => {
   h.fullAsked = [];
   h.limited = false;
   h.limits = [];
+  h.recorded = [];
   h.db = makeTestDb({ learn_progress: [], learn_events: [] });
   process.env.SUPABASE_SERVICE_ROLE_KEY = "test";
 });
@@ -104,5 +107,20 @@ describe("submitModuleTest", () => {
     expect((await submitModuleTest("nope", allRight)).ok).toBe(false);
     expect((await submitModuleTest(mod.id, [] as unknown as Record<string, number>)).ok).toBe(false);
     expect(h.limits).toEqual([]);
+  });
+});
+
+describe("submitCheckpoint", () => {
+  it("keeps the option picked with the server's own mark", async () => {
+    const m = MODULES.find((x) => checkpoints(x).some((c) => checkpointQuestions(x, c).mcq.length > 1))!;
+    const cp = checkpoints(m).find((c) => checkpointQuestions(m, c).mcq.length > 1)!;
+    const [a, b] = checkpointQuestions(m, cp).mcq;
+    const wrong = b.answer === 0 ? 1 : 0;
+    const r = await submitCheckpoint(m.id, cp.n, { [mcqKey(cp.key, a)]: a.answer, [mcqKey(cp.key, b)]: wrong });
+    expect(r).toMatchObject({ ok: true, right: 1, total: 2 });
+    expect(h.recorded).toEqual([{ tool: "study-check", answers: [
+      { item: mcqKey(cp.key, a), correct: true, pick: a.answer },
+      { item: mcqKey(cp.key, b), correct: false, pick: wrong },
+    ] }]);
   });
 });
