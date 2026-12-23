@@ -42,6 +42,8 @@ export type Card = {
   group: string;
   /** Only once this item has been answered (the second question about a patient gives the first one away). */
   after?: string;
+  /** The right option gives itself away: never dealt as new (its id still opens, for Revise and old records). */
+  givesAway?: true;
   topic: CardTopic;
   /** 1 recognise to 5 full case. */
   level: number;
@@ -156,6 +158,15 @@ function wordCards(): Card[] {
 /** A phrase each clinical word stands for, to explain a wrong pick. */
 const PHRASE_OF_TERM = new Map(TERM_CARDS.flatMap(({ id, term }) => (term ? [[term.toLowerCase(), termPhrase(id) ?? ""] as const] : [])).filter(([, p]) => p));
 
+const COMMON = new Set(["disord", "major", "due", "with", "type", "other", "induce", "specif", "relate"]);
+const stems = (s: string) => new Set((s.toLowerCase().match(/[a-z]{4,}/g) ?? []).map((w) => w.slice(0, 6)).filter((w) => !COMMON.has(w)));
+/** Only the right option repeats a word of the diagnosis just named, so matching words is enough to pick it. */
+export function namesItself(diagnosis: string, [right, ...wrong]: readonly string[]): boolean {
+  const dx = stems(diagnosis);
+  const says = (o: string) => [...stems(o)].some((w) => dx.has(w));
+  return says(right ?? "") && !wrong.some(says);
+}
+
 function lookAlikeCards(): Card[] {
   const name = (id: string) => diagnosisById(id)?.name ?? id;
   return DUEL_ITEMS.flatMap((d): Card[] => {
@@ -164,7 +175,7 @@ function lookAlikeCards(): Card[] {
     const shared = { tool: "duel" as const, group: `duel:${d.id}`, topic, level: d.level ?? 3, case: d.vignette, learn: study(d.module) };
     return [
       { ...shared, item: d.id, prompt: "What is the most likely diagnosis?", make: () => [...options], why: `${stop(d.why)} What tells it apart: ${stop(d.features[0])}`, whyNot: dxNeeds },
-      { ...shared, item: `${d.id}:tell`, after: d.id, prompt: `This is ${options[0]}. What tells it apart from its look-alikes?`, make: () => [...d.features], why: d.why, whyNot: () => `That points to a look-alike, not to ${options[0]}.` },
+      { ...shared, item: `${d.id}:tell`, after: d.id, ...(namesItself(options[0]!, d.features) ? { givesAway: true as const } : {}), prompt: `This is ${options[0]}. What tells it apart from its look-alikes?`, make: () => [...d.features], why: d.why, whyNot: () => `That points to a look-alike, not to ${options[0]}.` },
     ];
   });
 }

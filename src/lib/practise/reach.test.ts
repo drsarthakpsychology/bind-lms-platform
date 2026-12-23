@@ -56,6 +56,8 @@ type Set_ = { ids: readonly string[]; tools?: readonly HistoryTool[] } & ({ in: 
 const WRITING = "Writing it in your own words waits until its marking is checked (switch: mse).";
 const CLINICIAN = "Waits for a clinician's check. A row in Exam practice once its switch is on.";
 
+const GIVEN_AWAY = allCards().filter((c) => c.givesAway).map(cardKey);
+
 const SETS: Record<string, Set_> = {
   "Daily cases": { in: "daily", ids: DAILY.map((c) => c.id), tools: ["daily"] },
   "Clue cases": { in: "clues", ids: DETECTIVE.map((c) => c.answer), tools: ["detective"] },
@@ -68,7 +70,8 @@ const SETS: Record<string, Set_> = {
   "Escape rooms": { in: "decisions", ids: ROOMS.map((r) => r.id), tools: ["escape"] },
   "Fast facts": { in: "quiz", ids: BLITZ_QUESTIONS.map((q) => `blitz|${q.id}`), tools: ["blitz"] },
   "Clinical words": { in: "quiz", ids: TERM_CARDS.map((t) => `say-it|${t.id}`), tools: ["say-it"] },
-  "Look-alike patients": { in: "quiz", ids: DUEL_ITEMS.flatMap((d) => [`duel|${d.id}`, `duel|${d.id}:tell`]), tools: ["duel"] },
+  "Look-alike patients": { in: "quiz", ids: DUEL_ITEMS.flatMap((d) => [`duel|${d.id}`, `duel|${d.id}:tell`]).filter((k) => !GIVEN_AWAY.includes(k)), tools: ["duel"] },
+  "Second questions that give themselves away": { hidden: "The right option repeats the diagnosis just named. The first question about each patient is still asked.", ids: GIVEN_AWAY },
   "Medicine steps": { in: "quiz", ids: CHAIN_DRUGS.flatMap((d) => ["cls", "mech", "ae", "mon"].map((s) => `rx|chain:${d.id}:${s}`)), tools: ["rx"] },
   "Steps of the newest medicines": { hidden: "Their wrong options are not written and checked yet. Their pages are open under Medicines.", ids: DRUGS.filter((d) => !CHAIN_DRUGS.includes(d)).map((d) => d.id) },
   "Side effects": { in: "quiz", ids: MYSTERIES.map((m) => `rx|mystery:${m.id}`) },
@@ -132,7 +135,7 @@ describe("played to the end, every item comes up", () => {
     const rng = seededRng(3);
     for (const t of QUIZ_TOPICS) {
       if (t.id === "all") continue;
-      const pool = allCards().filter((c) => c.topic === t.id);
+      const pool = allCards().filter((c) => c.topic === t.id && !c.givesAway);
       const goal = got.size + pool.length;
       for (let round = 0; got.size < goal && round < pool.length; round++)
         for (const c of pickCards(pool, { topic: t.id, stage: 1, books: books as Books, now: NOW, rng })) {

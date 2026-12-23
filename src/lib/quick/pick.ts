@@ -109,7 +109,7 @@ export function spread(cards: readonly Card[], keyOf: (c: Card) => string): Card
 
 export function pickCards(cards: readonly Card[], opts: { topic: QuizTopic; stage: Stage; books: Books; now: number; rng: () => number; size?: number }): Card[] {
   const { topic, stage, books, now, rng, size = ROUND } = opts;
-  const pool = topic === "all" ? cards : cards.filter((c) => c.topic === topic);
+  const pool = cards.filter((c) => !c.givesAway && (topic === "all" || c.topic === topic));
   const answered = (c: Card) => !c.after || rowOf({ tool: c.tool, item: c.after }, books) !== undefined;
   const tiers: Card[][] = [[], [], [], [], []];
   for (const c of shuffle(pool, rng)) if (answered(c)) tiers[tierOf(rowOf(c, books), now)]!.push(c);

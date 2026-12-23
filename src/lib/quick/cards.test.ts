@@ -6,7 +6,7 @@ import { CHAIN_DRUGS, MYSTERIES, PUZZLES, REVIEWS } from "@/lib/games-sims/rx/co
 import { HISTORY_TOOLS } from "@/lib/history/order";
 import { TERM_CARDS } from "@/lib/learn/terms-round";
 import { LANDMARK_CASES } from "@/lib/landmark/cases";
-import { allCards, cardByKey, cardKey, shownOptions, whyNotOf } from "./cards";
+import { allCards, cardByKey, cardKey, namesItself, shownOptions, whyNotOf } from "./cards";
 import { QUIZ_TOPICS } from "./types";
 
 const cards = allCards();
@@ -79,5 +79,15 @@ describe("quick quiz cards", () => {
 
   it("asks what tells a patient apart only after the diagnosis", () => {
     expect(cardByKey("duel|du-01:tell")?.after).toBe("du-01");
+  });
+
+  it("a second question that only needs matching words is marked, and still opens by its id", () => {
+    expect(namesItself("Opioid withdrawal", ["Withdrawal precipitated by buprenorphine", "Lasts a week", "Starts in childhood"])).toBe(true);
+    expect(namesItself("Opioid withdrawal", ["Withdrawal after heroin", "Withdrawal after alcohol", "Fear of crowds"])).toBe(false);
+    expect(namesItself("Major depressive disorder", ["At least two weeks", "Six months of worry"])).toBe(false);
+    const marked = cards.filter((c) => c.givesAway);
+    expect(marked.length).toBeGreaterThan(50);
+    expect(marked.length).toBeLessThan(200);
+    expect(marked.every((c) => c.after && cardByKey(cardKey(c)) && !cardByKey(`duel|${c.after}`)?.givesAway)).toBe(true);
   });
 });
