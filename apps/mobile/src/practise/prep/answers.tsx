@@ -2,7 +2,7 @@ import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { Camera, Check, ChevronDown, Clock, ImagePlus, Keyboard, X } from "lucide-react-native";
 import * as React from "react";
-import { type StyleProp, type ViewStyle, Image, PixelRatio, Platform, Pressable, TextInput, View } from "react-native";
+import { type StyleProp, type ViewStyle, Image, PixelRatio, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 
 import type { Block } from "@/api/contract";
 import { pushOnce } from "@/api/prefetch";
@@ -205,11 +205,24 @@ function Desk({ q, filter }: { q: Question; filter: string }) {
   const checks = React.useMemo(() => (body.trim() ? checkPoints(item.points, body) : null), [item.points, body]);
   const missed = new Set(done ? item.points.map((_, i) => i).filter((i) => !t.check!.v.ticks.includes(i)) : []);
 
+  // Each step opens at the step line, so its first words are what the student sees.
+  const page = React.useRef<React.ComponentRef<typeof ScrollView> | null>(null);
+  const start = React.useRef<View>(null);
+  function toStart() {
+    requestAnimationFrame(() => {
+      const inner = page.current?.getInnerViewRef?.();
+      const to = (y: number) => page.current?.scrollTo?.({ y: Math.max(0, y - space[4]), animated: false });
+      if (inner && start.current?.measureLayout) start.current.measureLayout(inner as never, (_x, y) => to(y), () => to(0));
+      else to(0);
+    });
+  }
+
   function go(s: Step) {
     haptic.select();
     const check = s === "check" ? openCheck(t, item.points) : null;
     if (check) w.edit({ check });
     setPicked(s);
+    toStart();
   }
   function improve() {
     if (!w.improve()) return;
@@ -248,6 +261,7 @@ function Desk({ q, filter }: { q: Question; filter: string }) {
           const now = w.edit({ check: { ...(t.check?.v ?? firstCheck(null, item.points.length)), done: true } });
           noteAnswers("long", [{ item: historyItem(item.kind, item.id), correct: verdictOf(now) }]);
           haptic.success();
+          toStart();
         }}
       />
     ) : long && !perfect ? (
@@ -257,7 +271,7 @@ function Desk({ q, filter }: { q: Question; filter: string }) {
     );
 
   return (
-    <Screen testID="written" title={long ? "Long answer" : "Short answer"} footer={footer}>
+    <Screen testID="written" title={long ? "Long answer" : "Short answer"} footer={footer} scrollRef={page}>
       <Panel style={{ gap: space[3], padding: space[5] }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space[3] }}>
           <T v="small" tone="muted" style={{ flex: 1 }}>{`${item.subjectTitle} · ${q.minutes} min`}</T>
@@ -267,7 +281,11 @@ function Desk({ q, filter }: { q: Question; filter: string }) {
         </View>
         <T v="h2" accessibilityRole="header">{item.question}</T>
       </Panel>
-      {long ? <Steps at={step === "write" && improving ? "improve" : step} wrote={wrote} done={done} planned={!!planText.trim()} tries={t.n} onGo={(s) => (s === "improve" ? (done ? improve() : go("write")) : go(s))} /> : null}
+      {long ? (
+        <View ref={start} collapsable={false}>
+          <Steps at={step === "write" && improving ? "improve" : step} wrote={wrote} done={done} planned={!!planText.trim()} tries={t.n} onGo={(s) => (s === "improve" ? (done ? improve() : go("write")) : go(s))} />
+        </View>
+      ) : null}
 
       {step === "plan" ? (
         <View style={{ gap: space[4] }}>

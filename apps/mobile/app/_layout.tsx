@@ -274,6 +274,8 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="prep/[subject]" options={{ title: "" }} />
       <Stack.Screen name="prep/set" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       <Stack.Screen name="prep/long" options={{ title: "" }} />
+      <Stack.Screen name="prep/short" options={{ title: "" }} />
+      <Stack.Screen name="prep/written" options={{ title: "" }} />
       <Stack.Screen name="prep/mock/index" options={{ title: "" }} />
       <Stack.Screen name="prep/mock/[spec]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       <Stack.Screen name="prep/mock/result/[id]" options={{ title: "" }} />

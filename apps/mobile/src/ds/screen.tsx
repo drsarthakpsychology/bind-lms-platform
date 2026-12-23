@@ -151,6 +151,8 @@ export type ScreenProps = {
   refreshing?: boolean;
   /** False for screens that manage their own scrolling. */
   scroll?: boolean;
+  /** The page's own scroller, for a screen with steps that opens each one at its start. */
+  scrollRef?: React.RefObject<React.ComponentRef<typeof ScrollView> | null>;
   /** Add the status-bar inset (screens with no bar above them). */
   safeTop?: boolean;
   /** Inside the tab bar: it already clears the gesture bar. */
@@ -178,7 +180,7 @@ export type ScreenProps = {
  * refresh, an optional pinned footer, and a centred column on wide screens.
  * When a card grew into this screen (`growFrom`), it opens out of that card.
  */
-export function Screen({ children, title, lead, top, pinned, footer, onRefresh, refreshing = false, scroll = true, safeTop, tab, bleed, gap = layout.section, testID, contentStyle, area, field, plain, list }: ScreenProps) {
+export function Screen({ children, title, lead, top, pinned, footer, onRefresh, refreshing = false, scroll = true, scrollRef, safeTop, tab, bleed, gap = layout.section, testID, contentStyle, area, field, plain, list }: ScreenProps) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
@@ -332,7 +334,10 @@ export function Screen({ children, title, lead, top, pinned, footer, onRefresh, 
           {onField ? <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%", backgroundColor: c.bg }} /> : null}
           {listed ?? (scroll ? (
             <ScrollView
-              ref={scroller}
+              ref={(r) => {
+                scroller.current = r;
+                if (scrollRef) scrollRef.current = r;
+              }}
               keyboardShouldPersistTaps="handled"
               keyboardDismissMode="on-drag"
               contentInsetAdjustmentBehavior="automatic"
