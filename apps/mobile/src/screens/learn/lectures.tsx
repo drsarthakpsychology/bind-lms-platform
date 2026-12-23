@@ -1,3 +1,4 @@
+import { SochSpot } from "@/soch";
 import { Stack } from "expo-router";
 import { Play } from "lucide-react-native";
 import * as React from "react";
@@ -27,7 +28,7 @@ function CourseLine({ pct, title }: { pct: number; title: string }) {
   return <ProgressLine value={shown} height={6} label={`${shown}% of ${title}`} />;
 }
 
-const NoLectures = () => <QuietEmpty testID="lectures-empty" art={<Jyo pose="resting" size={64} />} title="No lectures yet" body="Your lectures appear here as soon as your cohort starts." />;
+const NoLectures = () => <QuietEmpty testID="lectures-empty" art={<SochSpot place="empty" size={88} fallback={<Jyo pose="resting" size={64} />} />} title="No lectures yet" body="Your lectures appear here as soon as your cohort starts." />;
 
 /** The lecture to carry on with: a stone that grows into the lecture, with the one lime play. */
 export function ContinueCard({ course, testID = "lectures-continue" }: { course: CourseSummary; testID?: string }) {

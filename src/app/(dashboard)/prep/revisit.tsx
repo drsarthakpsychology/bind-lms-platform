@@ -48,7 +48,7 @@ export async function RevisitPage({ page }: { page: number }) {
         back={{ href: "/prep", label: "Back to Exam practice" }}
         empty={
           list.canSave ? (
-            <EmptySticker sticker="pointing-cat" title="Nothing saved yet.">
+            <EmptySticker soch="empty" sticker="pointing-cat" title="Nothing saved yet.">
               Save any question to keep it here.
             </EmptySticker>
           ) : (

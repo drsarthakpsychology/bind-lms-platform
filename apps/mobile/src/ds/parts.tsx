@@ -9,6 +9,8 @@ import Svg from "react-native-svg";
 import { crumb } from "@/lib/breadcrumb";
 import { haptic } from "@/lib/haptics";
 import { continuity, DrawInk, dur, FlowGap, presets, PressFeel, ProgressFill, RollingNumber, Shimmer, SkeletonIn, springs, staggerDelay, usePressScale } from "@/motion";
+import { SochSpot } from "@/soch";
+import type { SochPlace } from "@/soch/places";
 import type { StateMood } from "@/lib/reactions/stickers";
 import { C, type Shape } from "@/sketch/ink";
 import { layout, space, useAccent, useTheme } from "@/theme";
@@ -501,11 +503,12 @@ export type EmptyMood = StateMood | OldMood;
  * Nothing here, or something went wrong: a meme picture (see STATE_STICKER
  * for which one each `mood` shows), one line, and at most one action.
  */
-export function EmptyState({ title, body, action, mood = "empty", sticker = false, sketch, testID }: { title: string; body?: string; action?: { label: string; onPress: () => void; primary?: boolean }; mood?: EmptyMood; /** Show the reaction sticker (only when "Funny reactions" is on). Off by default, and never for an error. */ sticker?: boolean; /** A small hand-drawn picture above the title (student empty states only; never on an error or an admin screen). */ sketch?: SketchKind; testID?: string }) {
+export function EmptyState({ title, body, action, mood = "empty", sticker = false, sketch, soch, testID }: { /** Soch above the title, in one of his places. */ soch?: SochPlace; title: string; body?: string; action?: { label: string; onPress: () => void; primary?: boolean }; mood?: EmptyMood; /** Show the reaction sticker (only when "Funny reactions" is on). Off by default, and never for an error. */ sticker?: boolean; /** A small hand-drawn picture above the title (student empty states only; never on an error or an admin screen). */ sketch?: SketchKind; testID?: string }) {
   const m = mood in OLD ? OLD[mood as OldMood] : (mood as StateMood);
   const meme = sticker && m !== "error";
   return (
     <View testID={testID} style={{ alignItems: "flex-start", gap: space[3], paddingVertical: space[5] }}>
+      {soch && !meme && m !== "error" ? <SochSpot place={soch} size={104} /> : null}
       {meme ? <Meme mood={m} /> : null}
       {sketch && !meme && m !== "error" ? <EmptySketch kind={sketch} /> : null}
       <T v="h2">{title}</T>
@@ -595,7 +598,7 @@ export function LoadError({ onRetry, what = "this", error }: { onRetry: () => vo
     }, STALL_RETRY_MS);
     return () => clearInterval(t);
   }, [stall]);
-  if (stall) return <EmptyState mood="wait" title="Still trying" body={STALL_LINE} action={{ label: "Try now", onPress: onRetry }} testID="load-stall" />;
+  if (stall) return <EmptyState soch="slow" mood="wait" title="Still trying" body={STALL_LINE} action={{ label: "Try now", onPress: onRetry }} testID="load-stall" />;
   // Only blame the internet when the phone really could not reach the server (reasonOf).
   const body = spent ? "Something went wrong on our side. Try again in a minute." : reasonOf(error);
   return <EmptyState mood="error" title={`Could not load ${what}`} body={body} action={{ label: "Try again", onPress: onRetry }} testID="load-error" />;

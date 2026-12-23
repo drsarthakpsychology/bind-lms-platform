@@ -27,7 +27,7 @@ import { iconOf, type Icon } from "./catalog";
 import { EntryIcon } from "./icons";
 import { Bump } from "./fx";
 import { moodForScore, reactions, StickerLayer } from "./reactions";
-import { SETTLE_MS } from "@/ds/reactions";
+import { SETTLE_MS, type SochCtx } from "@/ds/reactions";
 import { say, sayOnIos } from "./say";
 
 export function leave(): void {
@@ -596,7 +596,7 @@ export function Verdict({ right, title, why, seed = 0, learn, partial, ask }: { 
  */
 export const END_AT = { land: beats.haptic, sticker: beats.sticker, stats: beats.stats, statStep: 60 } as const;
 
-export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, right, total, outcome, best, quiet, children }: { kicker?: string; /** A clinical case: no sticker and no confetti (docs/DESIGN.md, case player). */ quiet?: boolean; score: string; scoreOf?: string; line?: string; stats?: { label: string; value: string }[]; right?: number; total?: number; outcome?: "won" | "lost" | "mixed"; /** A new personal best: confetti. */ best?: boolean; children?: React.ReactNode }) {
+export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, right, total, outcome, best, quiet, soch, children }: { /** Where Soch may close the round, and what it was about (soch/places). Never for patients or a clock. */ soch?: SochCtx; kicker?: string; /** A clinical case: no sticker and no confetti (docs/DESIGN.md, case player). */ quiet?: boolean; score: string; scoreOf?: string; line?: string; stats?: { label: string; value: string }[]; right?: number; total?: number; outcome?: "won" | "lost" | "mixed"; /** A new personal best: confetti. */ best?: boolean; children?: React.ReactNode }) {
   const c = useTheme();
   const reduce = useReducedMotion();
   const fx = React.useContext(FrameFx);
@@ -620,7 +620,7 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
       ...(won ? [{ at: beats.particles, motion: true, run: () => (setBurst(1), !quiet && (perfect || best) ? fx.confetti() : undefined) }] : []),
       ...(result === "lost" ? [{ at: beats.haptic, motion: true, run: () => dip.set(withSequence(withTiming(2, { duration: dur.micro, easing: curves.out }), withSpring(0, springs.smooth))) }] : []),
       // The shared reaction layer waits SETTLE_MS itself, so ask early enough to land on the beat.
-      ...(quiet ? [] : [{ at: Math.max(0, beats.sticker - SETTLE_MS), run: () => reactions.show(mood) }]),
+      ...(quiet ? [] : [{ at: Math.max(0, beats.sticker - SETTLE_MS), run: () => reactions.show(mood, soch) }]),
     ]);
     // Once per panel: a new round mounts a new panel.
     // eslint-disable-next-line react-hooks/exhaustive-deps

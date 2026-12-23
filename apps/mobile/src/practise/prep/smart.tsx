@@ -9,6 +9,7 @@ import { Button, Label, QuietEmpty, Row, Stone, T } from "@/ds";
 import { Swap } from "@/motion";
 import { Rich } from "@/study/rich";
 import { space } from "@/theme";
+import { aboutOf } from "@/soch/places";
 import { useMove } from "../api";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, MoveError, StepStrip } from "../frame";
 import { VerdictSheet } from "../player/parts";
@@ -25,9 +26,10 @@ import { smartCalls, smartKeys, useSmartPlay, withRetry } from "./smart-api";
 
 const stars = (n: number) => `${"★".repeat(n)}${"☆".repeat(Math.max(0, 3 - n))}`;
 
-function PayoutPanel({ p, title, right, total, children }: { p: SmartPayout; title: string; right: number; total: number; children?: React.ReactNode }) {
+function PayoutPanel({ p, title, right, total, about, children }: { /** What the round was about: Soch may close it. */ about?: string; p: SmartPayout; title: string; right: number; total: number; children?: React.ReactNode }) {
   return (
     <EndPanel
+      soch={{ round: "lesson", about }}
       kicker={`${title} done`}
       score={`${p.stars}`}
       scoreOf="of 3 stars"
@@ -74,7 +76,7 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
   const q = useSmartPlay(id, run);
   const qc = useQueryClient();
   const mv = useMove();
-  const react = useReactions();
+  const react = useReactions("lesson");
   const [queue, setQueue] = React.useState<SmartPlay["items"] | null>(null);
   const [total, setTotal] = React.useState(0);
   const [retried, setRetried] = React.useState<string[]>([]);
@@ -107,7 +109,7 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
     const firstMarks = marks.slice(0, total);
     return (
       <GameFrame testID="smart-play" title={title} thumb={<EndThumb again={again} againLabel="Practise again" />}>
-        <PayoutPanel p={result.payout} title={title} right={firstMarks.filter((m) => m === "ok").length} total={total} />
+        <PayoutPanel p={result.payout} title={title} right={firstMarks.filter((m) => m === "ok").length} total={total} about={aboutOf(title, queue)} />
       </GameFrame>
     );
   }
@@ -122,7 +124,7 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
     const r = await mv.run(() => smartCalls.check(id, d.run, item.id, ans));
     if (!r) return;
     receipts.current.push(r.receipt);
-    react.answer(r.correct);
+    react.answer(r.correct, { about: aboutOf(id, item) });
     setCombo((c) => (r.correct ? c + 1 : 0));
     if (!isRetry) setMarks((m) => [...m, r.correct ? "ok" : "miss"]);
     if (!r.correct && !isRetry) {

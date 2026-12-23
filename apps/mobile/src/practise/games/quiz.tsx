@@ -12,6 +12,8 @@ import { openTarget } from "@/nav/targets";
 import { Rich } from "@/study/rich";
 import { space } from "@/theme";
 import type { AppTarget } from "@/api/contract";
+import { SochSpot } from "@/soch";
+import { aboutOf } from "@/soch/places";
 import { play, readQuery, useMove } from "../api";
 import type { PractiseHubData } from "../contract";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, MoveError, StepStrip } from "../frame";
@@ -47,7 +49,9 @@ export function ReviseGame() {
 function QuickRound({ mode, from }: { mode: Mode; from: string }) {
   const mv = useMove();
   const { run } = mv;
-  const react = useReactions();
+  const react = useReactions("quiz");
+  /** Every question of this round, so a heavy one keeps Soch away from its end too. */
+  const [asked, setAsked] = React.useState("");
   const place = usePlace("quiz");
   const qc = useQueryClient();
   const [round, setRound] = React.useState<Round | null>(null);
@@ -71,6 +75,7 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
     setAhead(null);
     setEnd(null);
     setMarks([]);
+    setAsked("");
     setEmpty("empty" in d);
     setRound(roundOf(d));
   }, []);
@@ -113,7 +118,8 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
     setReveal(v);
     setAhead({ token: r.token, q: r.next, end: r.end });
     setMarks((m) => [...m, v.correct ? "ok" : "miss"]);
-    react.answer(v.correct);
+    setAsked((a) => aboutOf(a, round.q));
+    react.answer(v.correct, { about: aboutOf(round.q) });
     sayOnIos(v.correct ? `Right. ${v.why}` : `Not quite. The answer is ${round.q.options[v.answer]}. ${v.whyNot ?? ""} ${v.why}`);
     if (r.end) waiting.current = ask(topic).catch(() => null);
   };
@@ -143,7 +149,7 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
   if (end)
     return (
       <GameFrame testID={testID} title={title} thumb={<EndThumb again={() => void start(topic, { ready: true })} againLabel={mode === "revise" ? "Next ones" : "Next round"} />}>
-        <EndPanel score={String(end.right)} scoreOf={`of ${end.total}`} line={end.right === end.total ? "Every one right" : "right"} right={end.right} total={Math.max(1, end.total)}>
+        <EndPanel soch={{ round: "quiz", about: aboutOf(topic, asked), beside: aboutOf(end.missed) }} score={String(end.right)} scoreOf={`of ${end.total}`} line={end.right === end.total ? "Every one right" : "right"} right={end.right} total={Math.max(1, end.total)}>
           {end.missed.length ? (
             <View style={{ gap: space[2] }} testID="quiz-missed">
               <Label>Look at these again</Label>
@@ -168,7 +174,7 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
     if (!empty && !mv.error) return <FrameLoading title={title} />;
     return (
       <GameFrame testID={testID} title={title} thumb={<Button label={empty ? "Practise my weak topics" : "New round"} busy={mv.pending} onPress={() => void start(topic, { more: empty })} testID="quiz-more" />}>
-        {empty ? <QuietEmpty sketch="tick" title="Nothing is due today" body="Questions you miss come back here when it is time." testID="quiz-empty" /> : null}
+        {empty ? <QuietEmpty art={<SochSpot place="clear" size={88} />} title="Nothing is due today" body="Questions you miss come back here when it is time." testID="quiz-empty" /> : null}
         {rest}
         <MoveError text={mv.error} />
       </GameFrame>

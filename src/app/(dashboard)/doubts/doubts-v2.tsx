@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SochSpot } from "@/components/soch";
 import { useDraft } from "@/lib/hooks/use-draft";
 import { useGrow } from "@/lib/hooks/use-grow";
 import Link from "next/link";
@@ -198,7 +199,7 @@ export function DoubtsV2({
         <Filters groups={[{ id: "show", label: "Show", options: FILTERS.map(([k, l]) => ({ value: k, label: l })) }]} values={{ show: filter }} onApply={(v) => setFilter(v.show as Filter)} />
 
         {shown.length === 0 ? (
-          <EmptyLine art={<MemeArt sticker="wet-cat-stare" size={72} />} title={EMPTY[filter]} />
+          <EmptyLine art={<SochSpot place="empty" fallback={<MemeArt sticker="wet-cat-stare" size={72} />} />} title={EMPTY[filter]} />
         ) : (
           <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
             {shown.map((d) => (

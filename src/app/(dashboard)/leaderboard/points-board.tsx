@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { SochSpot, useSochHere } from "@/components/soch";
+import { sochLines, sochStreakPlace } from "@/lib/soch/places";
 import { Check, ChevronRight, Crown, Eye, Moon, TrendingUp, Trophy, Users } from "lucide-react";
 import { CountUp, Row, RowList, Section, TabRow, Tile, TileGrid, TileProgress } from "@/components/ds";
 import { SheetRow } from "@/components/ds/sheet";
@@ -72,8 +74,10 @@ const SAY = { done: "done", rest: "rest day", missed: "missed", today: "today", 
 /** Days in a row, and this week as seven blocks. One missed day a week is a rest day, so it never looks like a failure. */
 function StreakTile({ s }: { s: PointsBoard["streak"] }) {
   const line = s.days === 0 ? "Study, a class or an OPD day starts it." : s.todayDone ? "Today is done." : s.restLeft ? "Today is still open. One rest day a week is free." : "Today is still open.";
+  const place = sochStreakPlace(s);
+  const soch = useSochHere() ? place : null;
   return (
-    <Tile tone="wash" size={2} label="Days in a row" big={String(s.days)} meta={line}>
+    <Tile tone="wash" size={2} label="Days in a row" big={String(s.days)} meta={soch === "rest" ? sochLines("rest")[0] : line} aside={soch ? <SochSpot place={soch} size={84} /> : undefined}>
       <span className="mt-2 grid grid-cols-7 gap-1.5">
         {s.week.map((d, i) => (
           <span key={d.day} className="flex min-w-0 flex-col items-center gap-1">
