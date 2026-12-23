@@ -2,6 +2,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { pickFilter } from "@/components/filters/testing";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => "/admin/students", useSearchParams: () => new URLSearchParams() }));
 vi.mock("../students/actions", () => ({ setAccountStatus: vi.fn(async () => ({})) }));
 vi.mock("../cohorts/actions", () => ({ sendLoginLink: vi.fn(async () => ({})) }));
@@ -56,7 +57,7 @@ describe("StudentsTableV2", () => {
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "meera" } });
     expect(within(table).getAllByRole("row")).toHaveLength(2);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
-    fireEvent.click(screen.getByRole("button", { name: "Students who need help" }));
+    pickFilter("Students who need help");
     expect(within(table).getAllByRole("row")).toHaveLength(2);
     expect(within(table).getByRole("link", { name: "Meera Iyer" })).toHaveAttribute("href", "/admin/students/id-2");
   });
