@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 const h = vi.hoisted(() => ({ rows: [] as unknown[], role: "student" }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
-vi.mock("next/navigation", () => ({ redirect: (to: string) => { throw new Error(`redirect ${to}`); } }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/assignments", redirect: (to: string) => { throw new Error(`redirect ${to}`); } }));
 vi.mock("@/lib/auth/session", () => ({ getSession: async () => ({ status: "ok", profile: { id: "s1", role: h.role, scope: "full" } }) }));
 vi.mock("@/lib/auth/session-redirect", () => ({ leaveWithoutSession: () => null }));
 vi.mock("@/lib/course/mine", () => ({ loadMyCourses: async () => [{ id: "c1", title: "Course", is_published: true }] }));
