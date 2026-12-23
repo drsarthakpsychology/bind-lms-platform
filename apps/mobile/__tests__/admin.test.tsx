@@ -291,6 +291,19 @@ describe("admin screens as a Super Admin", () => {
     expect(adminMock.state().batches[0]).toMatchObject({ title: "Reunion", total: 2 });
   });
 
+  it("from a request, opens on the finished picture with one button to give it", async () => {
+    params.mockReturnValue({ to: "u5", name: "Student", quick: "1" });
+    await render(<AdminIssueScreen />);
+    await waitFor(() => expect(screen.getByTestId("cert-drawing")).toBeTruthy());
+    expect(screen.queryByTestId("issue-step")).toBeNull();
+    expect(screen.getByText("Give the certificate")).toBeTruthy();
+    // The words can still be changed, and Next comes back to the picture.
+    await fireEvent.press(screen.getByTestId("issue-change"));
+    expect(screen.getByTestId("issue-title").props.value).not.toBe("");
+    await fireEvent.press(screen.getByTestId("issue-next"));
+    await waitFor(() => expect(screen.getByTestId("issue-change")).toBeTruthy());
+  });
+
   it("issues a certificate in five steps", async () => {
     params.mockReturnValue({ to: "u5" });
     await render(<AdminIssueScreen />);

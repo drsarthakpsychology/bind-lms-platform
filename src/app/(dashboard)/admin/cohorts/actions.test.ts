@@ -4,7 +4,8 @@ import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
 
-const h = vi.hoisted(() => ({ db: null as unknown as TestDb, failOn: new Set<string>() }));
+const h = vi.hoisted(() => ({ db: null as unknown as TestDb, failOn: new Set<string>(), opd: vi.fn() }));
+vi.mock("@/lib/clinic/engine/prefs-refill", () => ({ setOpdList: h.opd }));
 vi.mock("@/lib/auth/guards", () => ({ requireSuperAdmin: async () => ({ id: "me", email: "me@x.co", role: "admin" }) }));
 vi.mock("@/lib/app-url", () => ({ appUrl: () => "https://example.test" }));
 vi.mock("@/lib/auth/roster", () => ({
@@ -107,6 +108,18 @@ describe("addPeopleToCohort", () => {
     h.db.tables.cohort_members.length = 0;
     await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full" });
     expect(h.db.tables.cohort_members[0]).not.toHaveProperty("first_day");
+  });
+
+  it("Does OPD puts them on the OPD list, and a failure there is said, not hidden", async () => {
+    h.opd.mockReset().mockResolvedValueOnce({ changed: 1 }).mockRejectedValueOnce(new Error("no"));
+    const add = (opd?: boolean) => addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full", opd });
+    expect((await add(true)).opd).toBe("on");
+    expect(h.opd).toHaveBeenCalledWith(expect.anything(), { cohortId: "new", onList: true, emails: ["u1@x.co"] }, { id: "me", email: "me@x.co" }, expect.any(Number));
+    const bad = await add(true);
+    expect(bad).toMatchObject({ error: null, opd: "failed" });
+    // Not asked (an older app): nothing about OPD happens.
+    expect(await add()).not.toHaveProperty("opd");
+    expect(h.opd).toHaveBeenCalledTimes(2);
   });
 
   it("has no reason when everything saved", async () => {
