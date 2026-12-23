@@ -34,7 +34,7 @@ describe("as the Super Admin", () => {
   });
 
   it("opens the form, shows a field error, then saves", async () => {
-    await render(<StudentDetailsBlock id="s1" />);
+    await render(<StudentDetailsBlock id="u1" />);
     fireEvent.press(await screen.findByTestId("edit-details"));
     expect(await screen.findByText(/It cannot be changed here/)).toBeTruthy();
     fireEvent.changeText(screen.getByTestId("edit-full_name"), "A");
@@ -54,7 +54,7 @@ describe("as a View Admin", () => {
     await signInAs("viewadmin@example.com");
   });
   it("sees the details but no button", async () => {
-    await render(<StudentDetailsBlock id="s1" />);
+    await render(<StudentDetailsBlock id="u1" />);
     expect(await screen.findByTestId("student-details")).toBeTruthy();
     expect(screen.queryByTestId("edit-details")).toBeNull();
   });
