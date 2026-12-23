@@ -7,7 +7,7 @@ export default function Loading() {
     <AdminLoading
       shape={
         <AdminShape title="Activity">
-          <TabsShape labels={["Live now", "Cohorts", "Falling behind", "Everyone (30 days)"]} />
+          <TabsShape labels={["Live now", "Cohorts", "Everyone (30 days)"]} />
           <FiguresShape n={4} />
           <TableShape columns={5} rows={8} />
         </AdminShape>

@@ -101,6 +101,9 @@ export async function assignmentRows(models: OverviewModel[], userId: string): P
       required: t.required,
       maxMarks: t.maxMarks,
       isLate: t.isLate,
+      feedback: t.feedback,
+      checkedAt: t.checkedAt,
+      closed: t.closed,
     });
   }
   return rows;

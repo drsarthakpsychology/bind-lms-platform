@@ -1115,3 +1115,20 @@ export type AdminPersonDetail = AdminPerson & { v: 1; facts: { label: string; va
 
 /** POST /admin/certificates/attendance { userIds }: attendance in percent (null: none yet) and what each student's batch needs (`min`, set by the admin, 75 by default). It only warns. */
 export type CertAttendance = { min: Record<string, number>; percent: Record<string, number | null> };
+
+/** GET /admin/need-help: students of running batches who need help, and why. Admins only. */
+export type NeedHelpReason = "attendance" | "quiet" | "cases" | "assignments";
+export type AdminNeedHelpStudent = {
+  id: string;
+  name: string;
+  email: string;
+  rollNumber: string | null;
+  /** Running batches only. */
+  cohorts: string[];
+  reasons: { key: NeedHelpReason; label: string }[];
+};
+export type AdminNeedHelp = {
+  students: AdminNeedHelpStudent[];
+  /** Reasons that could not be checked just now. */
+  unchecked: NeedHelpReason[];
+};
