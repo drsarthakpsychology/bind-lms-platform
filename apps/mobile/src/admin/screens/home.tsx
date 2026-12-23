@@ -70,10 +70,11 @@ export function useWaiting(): { list: Todo[]; loading: boolean } {
   const requests = clinic.data?.pendingLeaves ?? 0;
   const papers = papersQ.data;
   const enquiries = enquiriesQ.data?.items;
-  const nPapers = papers?.ready ? ((papers as AdminPapers).counts?.waiting ?? 0) : 0;
+  // An OPD day's cases are approved on its session (the tile above). Only papers of offline cases stay here.
+  const nPapers = papers?.ready ? (papers as AdminPapers).papers.filter((p) => p.caseSource !== "opd").length : 0;
   const nNew = enquiries?.filter((e) => !e.answered).length ?? 0;
   const list: Todo[] = [
-    { key: "papers", count: nPapers, label: "Case PDFs", detail: "to accept", urgent: false, go: () => pushOnce("/admin/clinic/papers") },
+    { key: "papers", count: nPapers, label: "Papers of offline cases", detail: "to accept", urgent: false, go: () => pushOnce("/admin/clinic/papers?show=waiting") },
     { key: "requests", count: requests, label: "Requests", detail: "to answer", urgent: false, go: () => pushOnce("/admin/clinic/requests") },
     { key: "enquiries", count: nNew, label: "New enquiries", detail: "to answer", urgent: false, go: () => pushOnce("/admin/people?tab=enquiries") },
   ];
@@ -107,7 +108,7 @@ export function ToMarkBlock() {
   return (
     <BlockGrid testID="opd-to-mark">
       {rows.map((x, i) => (
-        <Block key={x.sessionId} wide tone={i === 0 ? "blue" : "soft"} title={x.label} note="Say who came. Until then nobody loses a leave" onPress={() => openSession(x.sessionId)} testID={`to-mark-${x.sessionId}`} />
+        <Block key={x.sessionId} wide tone={i === 0 ? "blue" : "soft"} title={x.label} note={x.waiting ? "Approve makes them present and counts the cases" : "Say who came. Until then the day counts for nothing"} onPress={() => openSession(x.sessionId)} testID={`to-mark-${x.sessionId}`} />
       ))}
     </BlockGrid>
   );

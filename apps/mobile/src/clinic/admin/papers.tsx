@@ -7,8 +7,8 @@ import type * as W from "@/api/contract";
 import { ApiFailure, messageOf } from "@/api/errors";
 import { useRefreshAdmin } from "@/admin/api";
 import { findIn } from "@/admin/find";
-import { FilterChips, MoreRows, Quiet, SearchBox, Tag } from "@/admin/kit";
-import { EmptyState, Pinned, Screen, SlotRows } from "@/admin/ui";
+import { FilterChips, MoreRows, Quiet, SearchBox, Status, Tag } from "@/admin/kit";
+import { EmptyState, Group, Panel, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { Button, Field, Row, Sheet, T, screenList, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
@@ -16,6 +16,8 @@ import { space } from "@/theme";
 import { dateLabel } from "../logic";
 import { FILTER_NAME, KIND_NAME, PAPER_FILTERS, type AdminPapers } from "../papers";
 import { useAdminVisits } from "../api";
+import { lineWords } from "../requests";
+import { openSession } from "./today";
 import { boardCalls, useAdminPapers } from "../plan-api";
 import { BOARD_OFF, openOpdStudent } from "./board";
 import { ClinicListSkeleton, ClinicLoaded } from "./kit";
@@ -166,8 +168,35 @@ function PapersBody({ d, filter, setFilter }: { d: AdminPapers; filter: W.Clinic
 /** The papers of cases done offline only: an OPD day has its one PDF in the list before them. */
 const offlineOnly = (d: AdminPapers): AdminPapers => ({ ...d, papers: d.papers.filter((p) => p.caseSource !== "opd"), missing: d.missing?.filter((m) => m.caseSource !== "opd"), counts: undefined });
 
+/** PDFs of days whose session was never made. */
+const looseVisits = (d: W.ClinicAdminVisitCases): W.ClinicAdminVisitCases => ({ ...d, waiting: d.waiting.filter((v) => !v.sessionId), sentBack: d.sentBack.filter((v) => !v.sessionId), accepted: [], notSent: [] });
+
+/** The OPD sessions up to today, as on the website: the ones with work first, each opens its own page. */
+function OpdSessions({ list }: { list: readonly W.ClinicOpdSessionLine[] }) {
+  const [open, setOpen] = React.useState(false);
+  const work = list.filter((s) => s.waiting || s.left).sort((a, b) => Number(!a.waiting) - Number(!b.waiting) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const done = list.filter((s) => !s.waiting && !s.left);
+  const row = (s: W.ClinicOpdSessionLine) => {
+    const w = lineWords(s);
+    return <Row key={s.sessionId} testID={`opd-line-${s.sessionId}`} title={`${dateLabel(s.date)}, ${s.batch}`} meta={w.tone === "ok" ? undefined : `${s.present} of ${s.expected} present`} trailing={<Status tone={w.tone}>{w.text}</Status>} onPress={() => openSession(s.sessionId)} />;
+  };
+  return (
+    <>
+      <Group title="To do" count={work.length || undefined} testID="opd-lines">
+        {work.length ? <Panel rows>{work.map(row)}</Panel> : <Quiet>Every OPD session is done.</Quiet>}
+      </Group>
+      {done.length ? (
+        <View style={{ gap: space[2] }}>
+          <Button kind="text" label={open ? "Hide done" : `Done (${done.length})`} onPress={() => setOpen(!open)} testID="opd-lines-done" />
+          {open ? <Panel rows>{done.map(row)}</Panel> : null}
+        </View>
+      ) : null}
+    </>
+  );
+}
+
 /**
- * Case PDFs: one per student per OPD day, accepted in one tap (./visits.tsx).
+ * OPD attendance: the sessions, each with its own page where cases are approved.
  * Papers of cases done offline (one for each case) are behind one quiet
  * button. Super Admin, or staff with the review permission. `?show=` (an older
  * link) opens the offline papers.
@@ -182,23 +211,25 @@ export function AdminOpdPapersScreen() {
   const { refresh, refreshing } = useRefreshAdmin();
   const no = (x: { isError: boolean; error: unknown }) => x.isError && x.error instanceof ApiFailure && (x.error.status === 403 || x.error.code === "forbidden");
   return (
-    <Screen listSlot testID="admin-opd-papers" title="Case PDFs" onRefresh={refresh} refreshing={refreshing}>
+    <Screen listSlot testID="admin-opd-papers" title="OPD attendance" onRefresh={refresh} refreshing={refreshing}>
       {no(q) || no(visits) ? (
-        <EmptyState title="No access to case PDFs" body={NO_ACCESS} testID="papers-denied" />
+        <EmptyState title="No access to OPD attendance" body={NO_ACCESS} testID="papers-denied" />
       ) : offline ? (
         <View style={{ gap: space[4] }}>
-          <Button kind="text" label="Back to case PDFs" onPress={() => setOffline(false)} testID="papers-to-visits" />
+          <Button kind="text" label="Back to OPD attendance" onPress={() => setOffline(false)} testID="papers-to-visits" />
           <ClinicLoaded admin q={q} what="the papers" skeleton={<ClinicListSkeleton search chips rows={6} />}>
             {(d) => (d.ready ? <PapersBody d={offlineOnly(d)} filter={filter} setFilter={setFilter} /> : <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="papers-admin-off" />)}
           </ClinicLoaded>
         </View>
       ) : (
-        <ClinicLoaded admin q={visits} what="the case PDFs" skeleton={<ClinicListSkeleton rows={6} />}>
+        <ClinicLoaded admin q={visits} what="the OPD sessions" skeleton={<ClinicListSkeleton rows={6} />}>
           {(d) =>
             d.ready ? (
               <View style={{ gap: space[5] }}>
-                <VisitCases d={d} write={!!(q.data?.ready && q.data.canReview)} />
-                <Button kind="text" label="Papers for cases done offline" onPress={() => setOffline(true)} testID="papers-offline" />
+                {d.sessions ? <OpdSessions list={d.sessions} /> : null}
+                {/* A day with no session (or an older server) has no page of its own: its PDF is decided here. */}
+                {!d.sessions || looseVisits(d).waiting.length + looseVisits(d).sentBack.length ? <VisitCases d={d.sessions ? looseVisits(d) : d} write={!!(q.data?.ready && q.data.canReview)} /> : null}
+                <Button kind="text" label="Papers of cases done offline" onPress={() => setOffline(true)} testID="papers-offline" />
               </View>
             ) : (
               <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="papers-admin-off" />

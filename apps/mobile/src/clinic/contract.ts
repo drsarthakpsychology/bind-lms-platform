@@ -208,9 +208,10 @@ export type AdminSession = ClinicSession & { counts: SessionCounts; tracking: Tr
 
 /** `date`: the day shown (today unless the admin picked another); `today`: today in India; `sessionDays`: days near it with sessions (calendar dots). */
 /** `lastSession`: the cohort's last session that is on, which "Add next session" copies (null from an older server or when there is none). */
-export type AdminClinicToday = { cohorts: Ref[]; cohortId: string | null; date: string; today: string; sessionDays: string[]; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; /** OPD sessions that are over and not fully marked, oldest first. */ toMark?: { sessionId: string; label: string }[]; canWrite: boolean; lastSession: ClinicSession | null };
+export type AdminClinicToday = { cohorts: Ref[]; cohortId: string | null; date: string; today: string; sessionDays: string[]; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; /** OPD sessions that are over and not fully marked, oldest first. */ toMark?: { sessionId: string; label: string; waiting: number }[]; canWrite: boolean; lastSession: ClinicSession | null };
 
 export type RosterState = "in" | "out" | "missing" | "leave" | "no_out" | "left_early";
+export type SessionVisit = { state: "to_send" | "waiting" | "sent_back" | "accepted"; cases: number | null; paperId: string | null; note: string | null; files: { paperId: string; name: string | null }[] };
 export type RosterRow = {
   studentId: string;
   name: string;
@@ -235,6 +236,8 @@ export type RosterRow = {
   markedAbsent?: boolean;
   /** On leave only because the OPD day was missed. */
   missedOpd?: boolean;
+  /** OPD: the day's cases. Sending them asks for attendance; Approve gives it (absent from an older server). */
+  visit?: SessionVisit;
 };
 export type AdminSessionDetail = {
   session: AdminSession;
@@ -245,6 +248,8 @@ export type AdminSessionDetail = {
   tracking: Tracking | null;
   /** The server's counts for Check everyone out and Give full attendance (null from an older server). */
   endCounts: { checkOut: number; checkedIn: number; expected: number } | null;
+  /** OPD: this person may approve cases (null: the server did not say). */
+  canApprove?: boolean | null;
 };
 /** One action for the students picked (the server's ClinicBulkMarkBody). */
 export type BulkAction = "in" | "out" | "clear" | "clear_out" | "on_time" | "late_rule";

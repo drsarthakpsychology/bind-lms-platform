@@ -5,9 +5,9 @@ import * as React from "react";
 import { session } from "@/auth";
 import { AdminSessionScreen } from "@/clinic/admin/session";
 import { NotDoingOpd } from "@/clinic/admin/not-doing-opd";
-import { beforeStart, everyoneLabel, cameLine } from "@/clinic/admin/opd-session";
+import { beforeStart, everyoneLabel, cameLine, OpdSessionBody } from "@/clinic/admin/opd-session";
 import { untrackedNow } from "@/clinic/admin/today";
-import { cohortStore } from "@/clinic/api";
+import { adminClinicCalls, cohortStore } from "@/clinic/api";
 import type { AdminSession, ClinicToday, RosterRow } from "@/clinic/contract";
 import { offerScan, scanOpen } from "@/clinic/logic";
 import { clinicMock } from "@/clinic/mock";
@@ -79,7 +79,70 @@ describe("the admin marks OPD", () => {
     expect(untrackedNow({ ...s, kind: "class" } as AdminSession, "2026-12-14", 10 * 60 + 30)).toBe(true);
   });
 
-  it("list at once, Everyone came, then Absent for one, then Undo", async () => {
+  /** The session as the server sends it: who sent cases, who did not. */
+  const detail = (over: object[] = []) =>
+    S.sessionDetail({
+      session: { id: "s1", kind: "opd_evening", status: "scheduled", date: "2026-12-14", start: "17:00", end: "20:00", title: "OPD Evening" },
+      canApprove: true,
+      rows: [
+        { userId: "u1", name: "Asha", status: "upcoming", visit: { state: "waiting", cases: 2, paperId: "p1", files: [] } },
+        { userId: "u2", name: "Dev", status: "upcoming", visit: { state: "waiting", cases: 1, paperId: "p2", files: [] } },
+        { userId: "u3", name: "Mira", status: "upcoming", visit: { state: "to_send", cases: null, paperId: null, files: [] } },
+        { userId: "u4", name: "Zoya", status: "present", inAt: "2026-12-14T11:30:00Z", outAt: "2026-12-14T14:30:00Z", visit: { state: "accepted", cases: 2, paperId: "p4", files: [] } },
+        ...over,
+      ],
+    });
+  const show = (d = detail()) =>
+    render(
+      <>
+        <OpdSessionBody d={d} />
+        <ToastHost />
+      </>,
+    );
+  const tap = async (id: string) => act(async () => void fireEvent.press(await screen.findByTestId(id, {}, { timeout: 8000 })));
+
+  it("one page: says where each one stands, Approve all approves the ones who sent", async () => {
+    const decide = jest.spyOn(adminClinicCalls, "decideVisit").mockResolvedValue({ state: "accepted", message: "Accepted. 2 cases counted. Marked present." });
+    await show();
+    expect(String(screen.getByTestId("opd-came").props.children)).toBe("1 of 4 present. 2 to approve. 1 not sent yet.");
+    // By hand is out of sight while the page is about approving.
+    expect(screen.queryByTestId("opd-everyone")).toBeNull();
+    await tap("opd-approve-all");
+    await wf(() => expect(decide.mock.calls).toEqual([["p1", { decision: "accept", cases: 2 }], ["p2", { decision: "accept", cases: 1 }]]));
+    await wf(() => expect(screen.getByTestId("toast-action")).toBeTruthy());
+    decide.mockClear();
+    await tap("opd-u1-approve");
+    await wf(() => expect(decide).toHaveBeenCalledWith("p1", { decision: "accept", cases: 2 }));
+    decide.mockRestore();
+  });
+
+  it("a student marked Absent who sent cases is approved only after a question; Absent on an approved one asks about the cases", async () => {
+    const decide = jest.spyOn(adminClinicCalls, "decideVisit").mockResolvedValue({ state: "accepted", message: "Saved." });
+    const bulk = jest.spyOn(adminClinicCalls, "bulk");
+    await show(detail([{ userId: "u5", name: "Ravi", status: "absent", markedAbsent: true, visit: { state: "waiting", cases: 3, paperId: "p5", files: [] } }]));
+    await tap("opd-u5-approve");
+    expect(decide).not.toHaveBeenCalled();
+    await tap("confirm-go");
+    await wf(() => expect(decide).toHaveBeenLastCalledWith("p5", { decision: "accept", cases: 3, present: true }));
+    await tap("opd-u4-more");
+    await tap("opd-u4-menu-absent");
+    await tap("opd-cut-both");
+    await wf(() => expect(decide).toHaveBeenLastCalledWith("p4", { decision: "absent" }));
+    expect(bulk).not.toHaveBeenCalled();
+    decide.mockRestore();
+    bulk.mockRestore();
+  });
+
+  it("the day after, a student who sent nothing has the two buttons by hand", async () => {
+    const bulk = jest.spyOn(adminClinicCalls, "bulk").mockResolvedValue({ changed: 1, skipped: 0, undoId: "x", onLeave: [] } as never);
+    await show();
+    await tap("opd-u3-present");
+    await wf(() => expect(bulk).toHaveBeenCalledWith("s1", { userIds: ["u3"], action: "present" }));
+    expect(screen.queryByTestId("opd-u1-present")).toBeNull();
+    bulk.mockRestore();
+  });
+
+  it("the real screen: Everyone came is under the three dots", async () => {
     params.mockReturnValue({ id: opd().id });
     await render(
       <>
@@ -90,26 +153,13 @@ describe("the admin marks OPD", () => {
     await wf(() => expect(screen.getByTestId("opd-session")).toBeTruthy());
     expect(screen.queryByTestId("tracking-panel")).toBeNull();
     expect(screen.queryByTestId("session-code")).toBeNull();
-    const rows = screen.getAllByTestId(/^opd-row-/);
-    expect(rows.length).toBeGreaterThan(0);
-    await act(async () => {
-      fireEvent.press(screen.getByTestId("opd-everyone"));
-    });
+    expect(screen.getAllByTestId(/^opd-row-/).length).toBeGreaterThan(0);
+    await tap("opd-more");
+    await tap("opd-everyone");
     // Before its start time (the clock decides which) it asks once.
-    if (screen.queryByTestId("confirm-go")) await act(async () => void fireEvent.press(screen.getByTestId("confirm-go")));
-    await wf(() => expect(String(screen.getByTestId("opd-came").props.children)).not.toMatch(/not marked/));
-    const all = String(screen.getByTestId("opd-came").props.children);
-    const absent = screen.getAllByTestId(/^opd-.+-absent$/)[0]!;
-    await act(async () => {
-      fireEvent.press(absent);
-    });
-    if (screen.queryByTestId("confirm-go")) await act(async () => void fireEvent.press(screen.getByTestId("confirm-go")));
-    await wf(() => expect(String(screen.getByTestId("opd-came").props.children)).not.toBe(all));
-    await wf(() => expect(screen.getByTestId("toast-action")).toBeTruthy());
-    await act(async () => {
-      fireEvent.press(screen.getByTestId("toast-action"));
-    });
-    await wf(() => expect(String(screen.getByTestId("opd-came").props.children)).toBe(all));
+    await act(async () => new Promise((r) => setTimeout(r, 800)));
+    if (screen.queryByTestId("confirm-go")) await tap("confirm-go");
+    await wf(() => expect(String(screen.getByTestId("opd-came").props.children)).not.toMatch(/not sent/));
   });
 
   it("names the session on the button, and knows when it has not started", () => {
@@ -121,7 +171,7 @@ describe("the admin marks OPD", () => {
 
   it("counts who came, who is not marked, and leaves approved leave out", () => {
     const r = (over: Partial<RosterRow>) => ({ studentId: "x", name: "X", state: "missing", inAt: null, outAt: null, ...over }) as RosterRow;
-    expect(cameLine([r({ inAt: "a" }), r({ markedAbsent: true }), r({}), r({ state: "leave" })])).toBe("1 of 3 came. 1 not marked.");
+    expect(cameLine([r({ inAt: "a" }), r({ markedAbsent: true }), r({}), r({ state: "leave" })])).toBe("1 of 3 present. 1 not marked.");
   });
 });
 

@@ -312,7 +312,7 @@ export function adminToday(v: unknown, sessions?: unknown): C.AdminClinicToday {
     sessions: sortT(arr(r.sessions).map(adminSession)),
     pendingLeaves: num(r.pendingLeave),
     logsDue: num(r.logsDue),
-    toMark: arr(r.toMark).map(obj).filter((x) => x.sessionId && x.label).map((x) => ({ sessionId: str(x.sessionId), label: str(x.label) })),
+    toMark: arr(r.toMark).map(obj).filter((x) => x.sessionId && x.label).map((x) => ({ sessionId: str(x.sessionId), label: str(x.label), waiting: num(x.waiting) })),
     canWrite: bool(r.canWrite),
     lastSession: r.lastSession && typeof r.lastSession === "object" && str(obj(r.lastSession).date) ? session(r.lastSession) : null,
   };
@@ -345,12 +345,19 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
     .map((o) => {
       const inAt = strOr(o.inAt);
       const outAt = strOr(o.outAt);
-      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt), ...(o.online === true ? { online: true } : {}), ...(o.onlineHeld === true ? { onlineHeld: true } : {}), ...(o.markedAbsent === true ? { markedAbsent: true } : {}), ...(o.missedOpd === true ? { missedOpd: true } : {}) };
+      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt), ...(o.online === true ? { online: true } : {}), ...(o.onlineHeld === true ? { onlineHeld: true } : {}), ...(o.markedAbsent === true ? { markedAbsent: true } : {}), ...(o.missedOpd === true ? { missedOpd: true } : {}), ...(sessionVisit(o.visit) ? { visit: sessionVisit(o.visit)! } : {}) };
     })
     .sort(byName);
   const t = tracking(r.tracking);
   const ec = r.endCounts && typeof r.endCounts === "object" ? obj(r.endCounts) : null;
-  return { session: { ...session(r.session), counts: counts(r.counts), tracking: t }, roster, open: bool(r.open), lateMinutes: num(r.lateMinutes, 10), tracking: t, endCounts: ec ? { checkOut: num(ec.checkOut), checkedIn: num(ec.checkedIn), expected: num(ec.expected) } : null };
+  return { session: { ...session(r.session), counts: counts(r.counts), tracking: t }, roster, open: bool(r.open), lateMinutes: num(r.lateMinutes, 10), tracking: t, endCounts: ec ? { checkOut: num(ec.checkOut), checkedIn: num(ec.checkedIn), expected: num(ec.expected) } : null, canApprove: typeof r.canApprove === "boolean" ? r.canApprove : null };
+}
+
+/** What a student sent for that OPD day. */
+function sessionVisit(v: unknown): C.SessionVisit | null {
+  if (!v || typeof v !== "object") return null;
+  const r = obj(v);
+  return { state: oneOf(r.state, ["to_send", "waiting", "sent_back", "accepted"] as const, "to_send"), cases: numOr(r.cases), paperId: strOr(r.paperId), note: strOr(r.note), files: arr(r.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name) })).filter((f) => f.paperId) };
 }
 
 /**
