@@ -94,7 +94,7 @@ beforeEach(() => {
     auth: { admin: { updateUserById: async () => ({ error: null }) } },
     storage: {
       from: () => ({
-        list: async (prefix: string) => ({ data: [...objects].filter((o) => o.startsWith(prefix + "/")).map((o) => ({ name: o.slice(prefix.length + 1) })), error: null }),
+        list: async (prefix: string) => ({ data: [...objects].filter((o) => !prefix || o.startsWith(prefix + "/")).map((o) => (prefix ? o.slice(prefix.length + 1) : o).split("/")[0]!).filter((n, i, a) => a.indexOf(n) === i).map((name) => ({ name })), error: null }),
         remove: async (paths: string[]) => {
           if (storageFails) return { error: { message: "storage down" } };
           for (const x of paths) objects.delete(x);
@@ -152,6 +152,39 @@ describe("deleteAccount does every step", () => {
     expect([...objects].sort()).toEqual([`${A}/s2/1-voice.m4a`, `${A}/s2/9-notes.pdf`]);
     expect(db.tables.submissions.map((r) => r.id)).toEqual(["sub3"]);
     expect(db.tables.submission_files.map((r) => r.id)).toEqual(["f3"]);
+  });
+
+  it("removes files uploaded for a task that was never handed in, also with no submission at all", async () => {
+    objects.add("a9/s1/5-draft.pdf").add("a9/s2/5-draft.pdf");
+    await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true });
+    expect([...objects].filter((o) => o.includes("/s1/"))).toEqual([]);
+    db.tables.submissions = db.tables.submissions.filter((x) => x.user_id !== "s2");
+    await deleteAccount(client, ME, "s2", "Ravi", { now: NOW, keepCertificates: true });
+    expect([...objects]).toEqual([]);
+  });
+
+  it("removes the profile photo, pictures first; a storage failure keeps the row for the next run", async () => {
+    db.tables.profile_photos = [{ user_id: "s1", path: "s1/v1" }, { user_id: "s2", path: "s2/v1" }];
+    db.tables.submissions = [];
+    objects = new Set(["s1/v1.jpg", "s1/v1-s.jpg", "s2/v1.jpg"]);
+    storageFails = true;
+    expect((await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true })).warning).toBeDefined();
+    expect(db.tables.profile_photos).toHaveLength(2);
+    storageFails = false;
+    expect(await deleteAccount(client, ME, "s1", "Deleted account", { now: NOW, keepCertificates: true })).toEqual({ error: null });
+    expect(db.tables.profile_photos.map((r) => r.user_id)).toEqual(["s2"]);
+    expect([...objects]).toEqual(["s2/v1.jpg"]);
+  });
+
+  it("the log keeps what happened, without the address, name or note from an earlier end", async () => {
+    db.tables.admin_audit_log = [
+      { id: "l1", action: "person.access_removed", target_id: "s1", details: { email: "asha@x.org", role: "student", note: "Asha left" } },
+      { id: "l2", action: "person.access_removed", target_id: "s2", details: { email: "ravi@x.org", role: "student" } },
+    ];
+    await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW, keepCertificates: true });
+    expect(of("admin_audit_log", "l1")).toMatchObject({ action: "person.access_removed", details: { role: "student" } });
+    expect(JSON.stringify(db.tables.admin_audit_log)).not.toMatch(/asha/i);
+    expect(of("admin_audit_log", "l2")).toMatchObject({ details: { email: "ravi@x.org" } });
   });
 
   it("keeps the rows when the files could not be removed, so a second run finds them", async () => {

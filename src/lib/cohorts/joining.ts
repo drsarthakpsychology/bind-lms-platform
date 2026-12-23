@@ -1,12 +1,13 @@
 /**
  * The day a student joins a batch: cohort_members.added_at, read as a day in
- * India. It is the day they were added, or the day the admin picked when
- * adding them ahead ("Joins on 5 January"), so no new column is needed.
+ * India. It is the moment they were added, or the start of the day the admin
+ * picked ("Joins on 5 January").
  *
- * Everything that counts days for a student counts from this day, never from
- * the batch's first day: attendance, OPD days, leaves used, reminders and the
- * "needs attention" flags. Pure rules first; the reads below them never throw
- * (a hiccup means nobody is treated as waiting to start).
+ * Days before it are left out of attendance, OPD, leaves and reminders ONLY
+ * when an admin picked the day (`pickedDay`). Everyone has an added_at, and
+ * for most it is just when their account was made: their earlier absences
+ * stay. Pure rules first; the reads below them never throw (a hiccup means
+ * nobody is treated as waiting to start).
  */
 import { localDate } from "@/lib/clinic/time";
 import { endedCohortIds, type EndedDb } from "./ended";
@@ -19,22 +20,42 @@ export function joinDay(addedAt: string | null | undefined): string | null {
   return Number.isFinite(t) ? localDate(t) : null;
 }
 
+/** Midnight in India (18:30 UTC): what a picked day is saved as. Someone just added never lands on it, to the millisecond. */
+const PICKED = /T18:30:00(\.0+)?(Z|\+00(:?00)?)$/;
+
+/**
+ * The first day an admin picked for this membership, or null when none was.
+ * Read the row with select("*"): the column first_day comes with
+ * 2026_12_23_first_day.sql. Until then a picked day is told by its added_at.
+ */
+export function pickedDay(m: { added_at?: string | null; first_day?: string | null }): string | null {
+  if ("first_day" in m) return m.first_day ?? null;
+  return PICKED.test(String(m.added_at ?? "").replace(" ", "T")) ? joinDay(m.added_at) : null;
+}
+
+type SaveErr = { code?: string; message: string } | null;
+/** Save memberships with the first_day mark, and without it while the database has no such column. */
+export async function saveMembers<T extends { error: SaveErr }>(run: (mark: boolean) => PromiseLike<T>): Promise<T> {
+  const r = await run(true);
+  return r.error && (/^(42703|PGRST204)$/.test(r.error.code ?? "") || /first_day/.test(r.error.message)) ? run(false) : r;
+}
+
 /** True while this membership starts on a later day. */
 export function startsLater(addedAt: string | null | undefined, now: number): boolean {
   const d = joinDay(addedAt);
   return d !== null && d > localDate(now);
 }
 
-/** Whether a day counts for this student. A day before they joined never does; an unknown joining day hides nothing. */
-export const countsFrom = (joinedOn: string | null | undefined, date: string): boolean => !joinedOn || date >= joinedOn;
+/** Whether a day counts for this student. A day before their picked first day never does; with none picked every day counts. */
+export const countsFrom = (firstDay: string | null | undefined, date: string): boolean => !firstDay || date >= firstDay;
 
-/** What to keep as added_at for a picked day: today means now, any other day its start in India. Null when it is not a real day. */
+/** What to keep as added_at: now when no day was picked, else the start of that day in India. Null when it is not a real day. */
 export function addedAtFor(day: string | null | undefined, now: number): string | null {
   if (!day) return new Date(now).toISOString();
   if (!DAY.test(day)) return null;
   const t = Date.parse(`${day}T00:00:00+05:30`);
   if (!Number.isFinite(t) || localDate(t) !== day) return null;
-  return day === localDate(now) ? new Date(now).toISOString() : new Date(t).toISOString();
+  return new Date(t).toISOString();
 }
 
 export type Membership = { user_id: string; cohort_id: string; added_at?: string | null };

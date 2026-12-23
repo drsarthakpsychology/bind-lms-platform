@@ -9,7 +9,7 @@ import type { RemovalDb } from "@/lib/people/removal";
 export const runtime = "nodejs";
 export const maxDuration = 120;
 
-const schema = z.object({ confirmName: z.string().min(1).max(300) });
+const schema = z.object({ confirmName: z.string().min(1).max(300), /** Ticked: the attendance and cases of people who stay go too. Without it such a batch is refused. */ eraseStaying: z.boolean().optional() });
 /** Shorter than the app's own wait for an answer. */
 const RUN_MS = 12_000;
 
@@ -20,9 +20,9 @@ const RUN_MS = 12_000;
  */
 export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ user, params, body, limitWrite }): Promise<{ done: boolean; left: number; warning?: string }> => {
   if (!uuid.safeParse(params.id).success) throw new ApiFail("not_found");
-  const { confirmName } = await body(schema, 2048);
+  const { confirmName, eraseStaying } = await body(schema, 2048);
   await limitWrite(`app:end-batch:${user.profile.id}`, 60);
-  const r = await deleteBatch(createAdminClient() as unknown as RemovalDb, user.profile, params.id, confirmName, { until: Date.now() + RUN_MS });
+  const r = await deleteBatch(createAdminClient() as unknown as RemovalDb, user.profile, params.id, confirmName, { until: Date.now() + RUN_MS, eraseStaying });
   if (r.error) throw new ApiFail(/could not be found/.test(r.error) ? "not_found" : "conflict", r.error);
   return { done: r.done, left: r.left, ...(r.warning ? { warning: r.warning } : {}) };
 });

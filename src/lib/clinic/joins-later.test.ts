@@ -63,12 +63,32 @@ describe("added today, starts tomorrow", () => {
     expect((await trackers(world(TOMORROW), COHORT, NOW)).rows.find((r) => r.userId === AHEAD)!.attendance.absent).toBe(0);
   });
 
-  it("a mark that is already there still counts, and someone who joined late misses only their own days", async () => {
-    const db = world("2026-12-22T05:00:00.000Z");
+  it("a mark that is already there still counts, and someone with a picked first day misses only their own days", async () => {
+    const db = world("2026-12-21T18:30:00.000Z");
     (db as unknown as { tables: Record<string, object[]> }).tables.clinic_attendance = [{ id: "m1", session_id: "s1", user_id: AHEAD, in_at: "2026-12-21T03:30:00Z", out_at: "2026-12-21T05:30:00Z", in_method: "manual", out_method: "manual", note: null, marked_by: null, updated_at: null }];
     const b = await loadBundle(db, COHORT, undefined, { now: NOW });
     const past = b.sessions.filter((s) => s.date <= "2026-12-23");
     // Came on the 21st (marked), missed the 22nd and today.
     expect(summaryOf(mySessions(b, AHEAD, past, NOW))).toMatchObject({ present: 1, absent: 2 });
+  });
+
+  it("a current student with no picked day keeps every absence, whenever their account was added", async () => {
+    const db = world("2026-12-22T05:00:00.000Z");
+    const [b, people] = [await loadBundle(db, COHORT, undefined, { now: NOW }), await cohortStudents(db, COHORT)];
+    const past = b.sessions.filter((s) => s.date <= "2026-12-23");
+    expect(summaryOf(mySessions(b, AHEAD, past, NOW))).toEqual(summaryOf(mySessions(b, HERE, past, NOW)));
+    expect(myVisits(b, AHEAD, "2026-12-23").map((v) => v.date)).toEqual(["2026-12-20", "2026-12-28"]);
+    expect(liveRows(b, b.sessionById.get("s1")!, people, NOW).counts.expected).toBe(2);
+  });
+
+  it("an OPD day before the first day stays when it has a mark or a sent paper", async () => {
+    const mark = { id: "m1", session_id: "o1", user_id: AHEAD, in_at: "2026-12-20T03:30:00Z", out_at: null, in_method: "manual", out_method: null, note: null, marked_by: null, updated_at: null };
+    for (const extra of [{ clinic_attendance: [mark] }, { clinic_attendance: [{ ...mark, in_at: null }] }]) {
+      const db = world(TOMORROW);
+      Object.assign((db as unknown as { tables: Record<string, object[]> }).tables, extra);
+      expect(myVisits(await loadBundle(db, COHORT, undefined, { now: NOW }), AHEAD, "2026-12-23").map((v) => v.date)).toEqual(["2026-12-20", "2026-12-28"]);
+    }
+    const b = await loadBundle(world(TOMORROW), COHORT, undefined, { now: NOW });
+    expect(myVisits({ ...b, sentVisits: new Map([["a1", "waiting"]]) }, AHEAD, "2026-12-23").map((v) => v.date)).toEqual(["2026-12-20", "2026-12-28"]);
   });
 });

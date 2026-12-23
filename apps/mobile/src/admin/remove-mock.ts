@@ -23,6 +23,7 @@ export const removeMock = { reset: () => void (s = fresh()), state: () => s };
 
 const ok = <T,>(data: T): RawResponse => ({ status: 200, json: { ok: true, data } });
 const fail = (status: number, code: string, message: string): RawResponse => ({ status, json: { ok: false, error: { code, message } } });
+const STAYING = [{ id: "s1", name: "Aanya Sharma", attendance: 12, cases: 3, logs: 0, papers: 0 }];
 const norm = (x: string) => x.replace(/\s+/g, " ").trim().toLowerCase();
 
 export function removeRoute(req: RawRequest, role: "admin" | "view_admin"): RawResponse | null {
@@ -44,8 +45,9 @@ export function removeRoute(req: RawRequest, role: "admin" | "view_admin"): RawR
   if (b) {
     const x = s.batches.find((y) => y.id === b[1]);
     if (!x) return fail(404, "not_found", "That batch could not be found.");
-    if (b[2] === "preview") return ok({ word: x.name, students: x.people - 1, stay: 1, counts: [{ label: "Certificates", n: 4 }, { label: "Attendance marks", n: 310 }] });
+    if (b[2] === "preview") return ok({ word: x.name, students: x.people - 1, stay: 1, counts: [{ label: "Certificates", n: 4 }, { label: "Attendance marks", n: 310 }], staying: STAYING });
     if (norm(String(body.confirmName ?? "")) !== norm(x.name)) return fail(409, "conflict", "The name you typed does not match. Type it exactly as shown.");
+    if (body.eraseStaying !== true) return fail(409, "conflict", "Some students keep their account but have attendance or cases in this batch. End the batch and keep the records, or tick the box to erase those too.");
     // Two runs, as a big batch takes on the server.
     s.runs++;
     if (s.runs === 1) return ok({ done: false, left: 3 });

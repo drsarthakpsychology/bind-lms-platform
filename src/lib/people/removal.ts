@@ -8,6 +8,8 @@ import {
   BAN_FOREVER,
   checkRemoval,
   confirmWord,
+  lockBefore,
+  STILL_LOCKED,
   nameMatches,
   REFUSE,
   DELETED_MARK,
@@ -43,7 +45,7 @@ export type RemovalDb = {
   /** File storage (the `submissions` bucket). The service-role client has it; without it, assignment files count as not cleared. */
   storage?: {
     from: (bucket: string) => {
-      list: (prefix: string, opts?: { limit?: number }) => Promise<{ data: { name: string }[] | null; error: Err }>;
+      list: (prefix: string, opts?: { limit?: number; offset?: number }) => Promise<{ data: { name: string }[] | null; error: Err }>;
       remove: (paths: string[]) => Promise<{ data?: unknown; error: Err }>;
     };
   };
@@ -122,7 +124,9 @@ export async function removeAccess(db: RemovalDb, actor: Actor & { email?: strin
   const refused = checkRemoval("remove", actor, target, await activeSupers(db));
   if (refused) return { error: refused };
   const at = now.toISOString();
-  const err = await updateProfile(db, targetId, { status: "blocked", block_reason: removedReason(note), active_session_token: null }, { removed_at: at, removed_by: actor.id });
+  // Already locked: the lock and its reason are kept, so Reopen gives back exactly that.
+  const lock = target!.status === "blocked" ? { reason: target!.block_reason ?? null } : null;
+  const err = await updateProfile(db, targetId, { status: "blocked", block_reason: removedReason(note, lock), active_session_token: null }, { removed_at: at, removed_by: actor.id });
   if (err) return { error: "Could not remove their access. Nothing was changed." };
   const ban = await db.auth.admin.updateUserById(targetId, { ban_duration: BAN_FOREVER });
   if (ban.error) console.error("removal: sign-in ban failed (the block still stops them):", ban.error.message);
@@ -136,7 +140,8 @@ export async function restoreAccess(db: RemovalDb, actor: Actor & { email?: stri
   const target = await loadTarget(db, targetId);
   const refused = checkRemoval("restore", actor, target, await activeSupers(db));
   if (refused) return { error: refused };
-  const err = await updateProfile(db, targetId, { status: "active", block_reason: null }, { removed_at: null, removed_by: null });
+  const lock = lockBefore(target!.block_reason);
+  const err = await updateProfile(db, targetId, lock ? { status: "blocked", block_reason: lock.reason } : { status: "active", block_reason: null }, { removed_at: null, removed_by: null });
   if (err) return { error: "Could not restore their access." };
   const ban = await db.auth.admin.updateUserById(targetId, { ban_duration: "none" });
   if (ban.error) {
@@ -145,7 +150,7 @@ export async function restoreAccess(db: RemovalDb, actor: Actor & { email?: stri
     return { error: "Could not turn their sign-in back on. Try again in a minute." };
   }
   await audit(db as never, { action: "person.access_restored", targetType: "profile", targetId, details: { email: target!.email ?? null, role: target!.role }, actor: who(actor) });
-  return { error: null };
+  return lock ? { error: null, warning: STILL_LOCKED } : { error: null };
 }
 
 /**
@@ -155,7 +160,7 @@ export async function restoreAccess(db: RemovalDb, actor: Actor & { email?: stri
  */
 export type DeleteGroup = "account" | "learning" | "doubts" | "assignments" | "phone";
 export const DELETE_PROMISE: Record<DeleteGroup, string> = {
-  account: "Your sign-in, name, email and phone number",
+  account: "Your sign-in, name, email, phone number and profile photo",
   learning: "Your progress, answers, test results, highlights and notes",
   doubts: "Doubts, replies and class wall posts you wrote",
   assignments: "Assignment answers, files and voice recordings you handed in",
@@ -226,7 +231,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
 
 /** Steps that need more than one query; listed so the page test can see every group is covered. */
 export const DELETE_SPECIAL: Record<DeleteGroup, readonly string[]> = {
-  account: ["profiles", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "enquiries", "contacts", "clinic_opd_round_invites by email", "rate_limits", "app_deletion_requests"],
+  account: ["profiles", "profile_photos and their pictures", "admin_audit_log details", "auth sign-in", "crm_contacts", "crm_activities", "link_form_submissions", "credential_invites by email", "email_inbound", "email_sends", "enquiries", "contacts", "clinic_opd_round_invites by email", "rate_limits", "app_deletion_requests"],
   learning: ["sim_sessions", "sim_turns", "sim_branches", "credentials (badges; certificates only when not kept)", "certificate files", "case paper files"],
   doubts: [],
   assignments: ["submissions bucket", "submission_files", "submissions"],
@@ -291,18 +296,18 @@ async function readRows<T>(p: PromiseLike<Res<T[] | null>>, what: string, failed
 /**
  * Assignment work: the files and voice recordings in the `submissions` bucket
  * (every object under each of their own `<assignmentId>/<userId>/` folders,
- * plus any recorded path in that folder), then the file rows, then the
+ * handed in or not, plus any recorded path in that folder), then the file rows, then the
  * answers. Rows go only after their files are gone, so a failed run can be
  * repeated and still find the files.
  */
 async function deleteSubmissions(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
   const subs = await readRows<{ id: string; assignment_id: string; audio_storage_path: string | null }>(db.from("submissions").select("id, assignment_id, audio_storage_path").eq("user_id", userId), "submissions", failed);
-  if (!subs || !subs.length) return;
-  const files = await readRows<{ submission_id: string; storage_path: string }>(db.from("submission_files").select("submission_id, storage_path").in("submission_id", subs.map((x) => x.id)), "submission_files", failed);
+  if (!subs) return;
+  const files = !subs.length ? [] : await readRows<{ submission_id: string; storage_path: string }>(db.from("submission_files").select("submission_id, storage_path").in("submission_id", subs.map((x) => x.id)), "submission_files", failed);
   if (!files) return;
   const bucket = db.storage?.from("submissions");
   if (!bucket) {
-    failed.push("submissions bucket");
+    if (subs.length) failed.push("submissions bucket");
     return;
   }
   const paths = new Set<string>();
@@ -310,16 +315,29 @@ async function deleteSubmissions(db: RemovalDb, userId: string, failed: string[]
   for (const x of subs) if (isOwnSubmissionPath(x.audio_storage_path, String(x.assignment_id), userId)) paths.add(x.audio_storage_path);
   for (const f of files) if (isOwnSubmissionPath(f.storage_path, assignmentOf.get(f.submission_id) ?? "", userId)) paths.add(f.storage_path);
   let ok = true;
-  for (const a of new Set(subs.map((x) => String(x.assignment_id)))) {
-    const prefix = submissionPrefix(a, userId);
-    try {
-      const listed = await bucket.list(prefix.slice(0, -1), { limit: 1000 });
+  const names = async (folder: string): Promise<string[]> => {
+    const out: string[] = [];
+    for (let offset = 0; ; offset += 1000) {
+      const listed = await bucket.list(folder, { limit: 1000, offset });
       if (listed.error) throw new Error(listed.error.message);
-      for (const o of listed.data ?? []) if (o?.name && isOwnSubmissionPath(prefix + o.name, a, userId)) paths.add(prefix + o.name);
-    } catch (e) {
-      console.error("account delete: submission folder not listed:", e instanceof Error ? e.message : e);
-      ok = false;
+      out.push(...(listed.data ?? []).map((o) => o?.name).filter(Boolean));
+      if ((listed.data ?? []).length < 1000) return out;
     }
+  };
+  try {
+    // Every task folder in the bucket, not only the tasks they handed in: a file can be uploaded and never sent.
+    const tasks = [...new Set([...subs.map((x) => String(x.assignment_id)), ...(await names(""))])];
+    for (let i = 0; i < tasks.length; i += 10) {
+      await Promise.all(
+        tasks.slice(i, i + 10).map(async (a) => {
+          const prefix = submissionPrefix(a, userId);
+          for (const n of await names(prefix.slice(0, -1))) if (isOwnSubmissionPath(prefix + n, a, userId)) paths.add(prefix + n);
+        }),
+      );
+    }
+  } catch (e) {
+    console.error("account delete: submission folder not listed:", e instanceof Error ? e.message : e);
+    ok = false;
   }
   const all = [...paths];
   for (let i = 0; i < all.length; i += 100) {
@@ -335,6 +353,7 @@ async function deleteSubmissions(db: RemovalDb, userId: string, failed: string[]
     failed.push("submissions bucket");
     return;
   }
+  if (!subs.length) return;
   const ids = subs.map((x) => x.id);
   await step(db.from("submission_files").delete().in("submission_id", ids), "submission_files", failed);
   await step(db.from("submissions").delete().eq("user_id", userId), "submissions", failed);
@@ -355,6 +374,47 @@ async function deleteCasePapers(db: RemovalDb, userId: string, failed: string[],
     console.error("account delete: case paper files not removed:", e instanceof Error ? e.message : e);
     failed.push("case paper files");
     return false;
+  }
+}
+
+/** Their profile photo: the pictures first, then the row (it cascades only when the profile itself goes). */
+async function deletePhoto(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
+  const row: Res<{ path: string | null } | null> = await db.from("profile_photos").select("path").eq("user_id", userId).maybeSingle();
+  if (row.error) {
+    if (!tableMissing(row.error)) failed.push("profile photo");
+    return;
+  }
+  if (!row.data) return;
+  try {
+    const bucket = db.storage?.from("profile-photos");
+    const listed = await bucket?.list(userId, { limit: 100 });
+    if (!bucket || !listed || listed.error) throw new Error("not listed");
+    const names = (listed.data ?? []).map((o) => `${userId}/${o.name}`);
+    if (names.length && (await bucket.remove(names)).error) throw new Error("not removed");
+  } catch (e) {
+    console.error("account delete: profile photo:", e instanceof Error ? e.message : e);
+    failed.push("profile photo");
+    return;
+  }
+  await step(db.from("profile_photos").delete().eq("user_id", userId), "profile_photos", failed);
+}
+
+/** Personal words in a log line about them. The line itself (what happened, when, by whom) stays. */
+const LOG_WORDS = ["email", "name", "note", "recipient"] as const;
+
+/** The admin log lines about them, from "access removed" to certificates: the address, name and note go. */
+async function scrubLog(db: RemovalDb, userId: string, failed: string[]): Promise<void> {
+  type Line = { id: string; details: Record<string, unknown> | null };
+  const lines = new Map<string, Line>();
+  // Their own lines, and lines about something of theirs (a certificate) that name them.
+  for (const col of ["target_id", "details->>user_id"]) {
+    const rows = await readRows<Line>(allRows<Line>(() => db.from("admin_audit_log").select("id, details").eq(col, userId).order("id")) as PromiseLike<Res<Line[] | null>>, "admin log", failed);
+    for (const r of rows ?? []) lines.set(String(r.id), r);
+  }
+  for (const { id, details } of lines.values()) {
+    if (!details || typeof details !== "object" || !LOG_WORDS.some((k) => k in details)) continue;
+    const kept = Object.fromEntries(Object.entries(details).filter(([k]) => !(LOG_WORDS as readonly string[]).includes(k)));
+    await step(db.from("admin_audit_log").update({ details: kept }).eq("id", id), "admin log", failed);
   }
 }
 
@@ -512,6 +572,8 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
   }
   await deleteSubmissions(db, targetId, failed);
   await deleteSimSessions(db, targetId, failed);
+  await deletePhoto(db, targetId, failed);
+  await scrubLog(db, targetId, failed);
   for (const b of batches) {
     // Best effort: an older database has no planner, and the plan is checked again every night anyway.
     if (typeof db.rpc === "function") await Promise.resolve(db.rpc("clinic_opd_mark_dirty", { p_cohort: b.cohort_id, p_reason: "member" })).catch(() => undefined);

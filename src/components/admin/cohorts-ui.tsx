@@ -207,7 +207,7 @@ export function AddPeopleForm({
                 Access: <span className="font-semibold text-foreground">{scope === "full" ? "Full platform" : "Lectures only"}</span>
               </li>
               <li>
-                First day: <span className="font-semibold text-foreground">{joins ? formatDateIST(joins) : "Today"}</span>
+                First day: <span className="font-semibold text-foreground">{joins ? formatDateIST(joins) : "Not picked, every class counts"}</span>
               </li>
               <li>
                 Login emails: <span className="font-semibold text-foreground">{mail ? `${review.emailCount} ${review.emailCount === 1 ? "link" : "links"}` : "off"}</span>
@@ -278,7 +278,7 @@ export function AddPeopleForm({
           <div className="space-y-1.5">
             <Label htmlFor={`${idPrefix}-joins`}>First day</Label>
             <Input id={`${idPrefix}-joins`} type="date" value={joins} onChange={(e) => setJoins(e.target.value)} />
-            <p className="text-caption text-muted-foreground">Leave it empty for today. Nothing counts before their first day: no attendance, leave, OPD or reminders.</p>
+            <p className="text-caption text-muted-foreground">Pick a day and nothing before it counts: no attendance, leave, OPD or reminders. Leave it empty and they start now, with every class of the batch counted.</p>
           </div>
           <fieldset className="space-y-1.5">
             <legend className="text-sm font-semibold">Access for new accounts</legend>
@@ -504,21 +504,21 @@ export function LessonSharing({ cohortId, cohortName, lessons, sharedIds }: { co
 }
 
 /* ------------------------------------------------------------ member row */
-export function MemberActions({ cohortId, userId, email, setUp, joinedOn }: { cohortId: string; userId: string; email: string; setUp: boolean; /** Their first day in this batch. */ joinedOn?: string | null }) {
+export function MemberActions({ cohortId, userId, email, setUp, firstDay }: { cohortId: string; userId: string; email: string; setUp: boolean; /** The first day picked for them in this batch; null when none was. */ firstDay?: string | null }) {
   const router = useRouter();
   const [pending, start] = React.useTransition();
   // Remove answers on the tap; if it fails the buttons come back with a line saying why.
   const [removed, setRemoved] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
-  const [day, setDay] = React.useState(joinedOn ?? "");
+  const [day, setDay] = React.useState(firstDay ?? "");
   const saveDay = (next: string) => {
-    if (!next || next === joinedOn) return;
+    if (!next || next === firstDay) return;
     setDay(next);
     setErr(null);
     start(async () => {
       const r = await setJoinDay(cohortId, userId, next).catch(() => ({ error: SAVE_FAILED }));
       if (r.error) {
-        setDay(joinedOn ?? "");
+        setDay(firstDay ?? "");
         return setErr(`First day not changed. ${r.error}`);
       }
       toast.success(`${email} starts on ${formatDateIST(next)}.`);
@@ -537,7 +537,7 @@ export function MemberActions({ cohortId, userId, email, setUp, joinedOn }: { co
       <Link href={`/admin/students/${userId}?tab=access`} className="inline-flex h-8 items-center gap-1 rounded-md border-2 border-foreground px-2.5 text-xs font-semibold" aria-label={`Access for ${email}`}>
         <Settings2 className="size-3.5" aria-hidden /> Access
       </Link>
-      {joinedOn !== undefined ? (
+      {firstDay !== undefined ? (
         <label className="inline-flex h-8 items-center gap-1.5 rounded-md border-2 border-foreground px-2 text-xs font-semibold">
           First day
           <input type="date" value={day} disabled={pending} onChange={(e) => setDay(e.target.value)} onBlur={(e) => saveDay(e.target.value)} className="bg-transparent text-xs" />

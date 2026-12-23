@@ -92,12 +92,12 @@ export async function previewDelete(kind: "student" | "batch", id: string): Prom
 /** One run works for this long, then answers how many are left; the screen calls again. */
 const RUN_MS = 40_000;
 
-export async function deleteBatchForGood(cohortId: string, typedName: string): Promise<BatchDeleteResult> {
+export async function deleteBatchForGood(cohortId: string, typedName: string, eraseStaying?: boolean): Promise<BatchDeleteResult> {
   const me = await requireSuperAdmin();
   if (!me) return { error: NOT_ALLOWED.error, left: 0, done: false };
   if (!UUID.test(cohortId)) return { error: "That batch could not be found.", left: 0, done: false };
   try {
-    const r = await deleteBatch(db(), me, cohortId, String(typedName ?? "").slice(0, 300), { until: Date.now() + RUN_MS });
+    const r = await deleteBatch(db(), me, cohortId, String(typedName ?? "").slice(0, 300), { until: Date.now() + RUN_MS, eraseStaying: eraseStaying === true });
     if (r.done) refresh();
     return r;
   } catch (e) {

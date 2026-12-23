@@ -1054,7 +1054,7 @@ export async function remindRound(db: Db, id: string, actor: string, now: number
   const done = new Set((await prefsWithList(db, r)).map((p) => p.user_id));
   const list = await takingSet(db, r);
   // Someone added ahead is not reminded before their first day.
-  const ids = (await cohortStudents(db, r.cohort_id)).filter((p) => countsFrom(p.joinedOn, todayOf(now)) && !done.has(p.userId) && takesPart(list, p.userId)).map((p) => p.userId);
+  const ids = (await cohortStudents(db, r.cohort_id)).filter((p) => countsFrom(p.firstDay, todayOf(now)) && !done.has(p.userId) && takesPart(list, p.userId)).map((p) => p.userId);
   if (!ids.length) return { notified: 0 };
   const notified = await notifyClinic({ userIds: ids, title: "OPD preference", text: `Please fill your OPD preference. Open until ${closeWords(r.prefs_close_at)}.`, sentBy: actor, link: "/opd" });
   return { notified };

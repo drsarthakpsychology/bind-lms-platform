@@ -102,7 +102,11 @@ describe("addPeopleToCohort", () => {
     expect((await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full", joinsOn: "2099-02-30" })).error).toBe("Pick a real first day.");
     expect(h.db.tables.cohort_members).toEqual([]);
     await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full", joinsOn: "2099-01-05" });
-    expect(h.db.tables.cohort_members[0]).toMatchObject({ added_at: "2099-01-04T18:30:00.000Z" });
+    expect(h.db.tables.cohort_members[0]).toMatchObject({ added_at: "2099-01-04T18:30:00.000Z", first_day: "2099-01-05" });
+    // No day picked: no mark.
+    h.db.tables.cohort_members.length = 0;
+    await addPeopleToCohort("new", "u1@x.co", { sendEmail: false, scope: "full" });
+    expect(h.db.tables.cohort_members[0]).not.toHaveProperty("first_day");
   });
 
   it("has no reason when everything saved", async () => {
@@ -123,6 +127,12 @@ describe("remove from a cohort, then Undo", () => {
     expect(r.was).toEqual({ addedAt: "2026-11-01T10:00:00.000Z", addedBy: A });
     expect(await restoreToCohort("old", "u1", r.was!)).toEqual({ error: null });
     expect(row()).toMatchObject({ added_at: "2026-11-01T10:00:00.000Z", added_by: A });
+  });
+  it("Undo keeps a picked first day", async () => {
+    h.db.tables.cohort_members[0] = { cohort_id: "old", user_id: "u1", added_at: "2026-12-04T18:30:00.000Z", first_day: "2026-12-05", added_by: A };
+    const r = await removeFromCohort("old", "u1");
+    await restoreToCohort("old", "u1", r.was!);
+    expect(row()).toMatchObject({ first_day: "2026-12-05" });
   });
   it("a join date that is not a real one becomes now", async () => {
     h.db.tables.cohort_members.length = 0;

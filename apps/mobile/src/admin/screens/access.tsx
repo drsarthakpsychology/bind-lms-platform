@@ -212,7 +212,7 @@ export function AddStudentScreen() {
         </Loaded>
       </Group>
       <Group title="First day">
-        <DateField label="First day" value={joinsOn} onChange={setJoinsOn} optional="Today" testID="add-joins" />
+        <DateField label="First day" value={joinsOn} onChange={setJoinsOn} optional="Not picked, every class counts" testID="add-joins" />
         <Quiet>Nothing counts before their first day: no attendance, leave, OPD or reminders.</Quiet>
       </Group>
       <Group title="Access">

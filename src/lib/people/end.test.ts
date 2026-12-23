@@ -59,7 +59,8 @@ const drop = async (k: string) => {
   files.delete(k);
 };
 const opts = { deletePaperFile: drop, deleteCertificateFile: drop };
-const run = (o: object = {}) => deleteBatch(client, ME, "c1", " cohort 1 ", { ...opts, ...o });
+/** With the separate tick that the records of people who stay go too. */
+const run = (o: object = {}) => deleteBatch(client, ME, "c1", " cohort 1 ", { ...opts, eraseStaying: true, ...o });
 const member = (u: string) => db.tables.cohort_members!.filter((m) => m.user_id === u).map((m) => m.cohort_id);
 
 describe("End and delete everything for good, a batch", () => {
@@ -78,7 +79,36 @@ describe("End and delete everything for good, a batch", () => {
     expect(await previewStudentDelete(client, ME, "s1")).toMatchObject({ word: "Asha", students: 1, stay: 0 });
   });
 
-  it("leaves nothing behind: no row of the batch or of its students, no file; people who stay are only taken out", async () => {
+  it("refuses, changing nothing, while a student who stays has attendance or cases here; the preview names them", async () => {
+    const before = JSON.stringify(db.tables);
+    expect(await previewBatchDelete(client, ME, "c1")).toMatchObject({ staying: [{ id: "both", name: "Bela", attendance: 1, cases: 1, logs: 1, papers: 1 }] });
+    expect(await run({ eraseStaying: undefined })).toEqual({ error: REFUSE.stayingRecords, left: 0, done: false });
+    // Someone who already moved to the other batch keeps their old records too.
+    db.tables.cohort_members = db.tables.cohort_members!.filter((m) => !(m.user_id === "both" && m.cohort_id === "c1"));
+    expect((await run({ eraseStaying: false })).error).toBe(REFUSE.stayingRecords);
+    expect(db.log.filter((l) => l.op !== "select")).toEqual([]);
+    expect(JSON.parse(before).clinic_case_records).toEqual(db.tables.clinic_case_records);
+    expect(files.size).toBe(5);
+  });
+
+  it("needs no tick when nobody who stays has records here, and counts attendance, cases and logs for everyone", async () => {
+    const n = Object.fromEntries(((await previewBatchDelete(client, ME, "c1")) as { counts: { label: string; n: number }[] }).counts.map((c) => [c.label, c.n]));
+    // Attendance: Asha's row, her row in the shared session, and Bela's in this batch's own session.
+    expect(n).toMatchObject({ "Attendance marks": db.tables.clinic_attendance!.filter((a) => a.user_id === "s1").length + 1, "Case records": 2, "Case logs": 2 });
+    for (const t of ["clinic_case_records", "clinic_case_logs", "clinic_case_papers", "clinic_attendance"]) db.tables[t] = db.tables[t]!.filter((r) => r.user_id !== "both" || r.cohort_id === "c2" || r.session_id === "shared");
+    expect(await previewBatchDelete(client, ME, "c1")).toMatchObject({ staying: [] });
+    expect(await run({ eraseStaying: undefined })).toMatchObject({ done: true });
+    expect(db.tables.clinic_attendance!.map((a) => a.id)).toEqual(["a2"]);
+  });
+
+  it("changes nothing when attendance cannot be read (only a missing table counts as none)", async () => {
+    const from = client.from;
+    client.from = (t) => (t === "clinic_case_records" ? { select: () => ({ eq: () => ({ order: () => ({ range: async () => ({ data: null, error: { code: "57014", message: "timeout" } }) }) }) }) } : from(t));
+    expect((await run({ eraseStaying: undefined })).error).toMatch(/Nothing was changed/);
+    expect(db.log.filter((l) => l.op !== "select")).toEqual([]);
+  });
+
+  it("with the tick, leaves nothing behind: no row of the batch or of its students, no file; people who stay keep their account and their other batch", async () => {
     expect(await run()).toEqual({ error: null, left: 0, done: true });
     expect(db.tables.cohorts!.map((c) => c.id)).toEqual(["c2"]);
     for (const [table, rows] of Object.entries(db.tables)) {
@@ -107,6 +137,8 @@ describe("End and delete everything for good, a batch", () => {
     expect(first).toEqual({ error: null, left: 2, done: false });
     expect(db.tables.cohorts!.find((c) => c.id === "c1")).toMatchObject({ status: "ended" });
     expect(member("s1")).toEqual(["c1"]);
+    // Stopped here, Reopen still knows what the batch was.
+    expect(db.tables.clinic_opd_events!.at(-1)).toMatchObject({ cohort_id: "c1", action: "completed", before: { status: "active" } });
     expect(await run()).toMatchObject({ done: true, left: 0 });
     // Pressing it once more finds nothing.
     expect((await run()).error).toMatch(/could not be found/);

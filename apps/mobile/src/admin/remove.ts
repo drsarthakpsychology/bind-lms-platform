@@ -85,8 +85,8 @@ export const BATCH_WORDS = {
   delete: {
     title: REMOVE_WORDS.delete.title,
     short: REMOVE_WORDS.delete.short,
-    does: ["Deletes every student who is only in this batch: their account, records, files and certificates.", "Deletes the batch itself: sessions, OPD plan, teams and settings."],
-    keeps: ["Students who are also in another batch, and staff. They are only taken out of this one.", "Payment records, without names. The law asks for these."],
+    does: ["Deletes every student who is only in this batch: their account, records, files and certificates.", "Deletes the batch itself: sessions, OPD plan, teams and settings.", "Deletes what everyone else did in this batch too: attendance, cases, logs, OPD days, papers and leave."],
+    keeps: ["The accounts of students who are also in another batch, and of staff, with everything from their other batches.", "Payment records, without names. The law asks for these."],
     after: "This cannot be undone.",
   },
   restore: {
@@ -98,12 +98,26 @@ export const BATCH_WORDS = {
   },
 } as const;
 
+/** Who stays but would lose records with the batch (STAYING_WORDS and stayingLine on the website). */
+export type Staying = { id: string; name: string; attendance: number; cases: number; logs: number; papers: number };
+export const STAYING_WORDS = {
+  title: "These students stay, but would lose their records from this batch",
+  safe: "To keep them, end the batch and keep the records.",
+  ended: "The batch has already ended and its records are kept. You can leave it like this.",
+  keep: "End, keep records",
+  tick: "Also erase the attendance and cases of the people named above. They cannot be brought back.",
+} as const;
+export function stayingLine(s: Staying): string {
+  const one = (n: number, a: string, b: string) => (n ? [`${n} ${n === 1 ? a : b}`] : []);
+  return [...one(s.attendance, "attendance mark", "attendance marks"), ...one(s.cases, "case", "cases"), ...one(s.logs, "case log", "case logs"), ...one(s.papers, "case paper", "case papers")].join(", ");
+}
+
 /** What a delete would remove, in counts. */
-export type EndPreview = { word: string; students: number; stay: number; counts: { label: string; n: number }[] };
+export type EndPreview = { word: string; students: number; stay: number; counts: { label: string; n: number }[]; staying: Staying[] };
 export function previewFrom(raw: unknown): EndPreview {
   const r = obj(raw);
   const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
-  return { word: s(r.word), students: n(r.students), stay: n(r.stay), counts: arr<unknown>(r.counts).map((x) => ({ label: s(obj(x).label), n: n(obj(x).n) })).filter((x) => x.label && x.n > 0) };
+  return { word: s(r.word), students: n(r.students), stay: n(r.stay), counts: arr<unknown>(r.counts).map((x) => ({ label: s(obj(x).label), n: n(obj(x).n) })).filter((x) => x.label && x.n > 0), staying: arr<unknown>(r.staying).map((x) => ({ id: s(obj(x).id), name: s(obj(x).name) || "No name", attendance: n(obj(x).attendance), cases: n(obj(x).cases), logs: n(obj(x).logs), papers: n(obj(x).papers) })).filter((x) => x.id) };
 }
 
 /** A batch on the End screen. */
@@ -176,9 +190,9 @@ export const removalCalls = {
   endBatch: (id: string) => api.patch<unknown>(`/admin/cohorts/${enc(id)}`, { complete: true }),
   reopenBatch: (id: string) => api.patch<unknown>(`/admin/cohorts/${enc(id)}`, { reopen: true }),
   /** Works in short runs: goes on until everything is gone, or something could not be deleted. */
-  deleteBatch: async (id: string, confirmName: string, onLeft: (left: number) => void): Promise<{ warning?: string }> => {
+  deleteBatch: async (id: string, confirmName: string, eraseStaying: boolean, onLeft: (left: number) => void): Promise<{ warning?: string }> => {
     for (;;) {
-      const r = await api.post<{ done: boolean; left: number; warning?: string }>(`/admin/removal/batches/${enc(id)}/delete`, { confirmName });
+      const r = await api.post<{ done: boolean; left: number; warning?: string }>(`/admin/removal/batches/${enc(id)}/delete`, { confirmName, ...(eraseStaying ? { eraseStaying: true } : {}) });
       if (r.done || r.warning) return { warning: r.warning };
       onLeft(r.left);
     }

@@ -266,9 +266,9 @@ export async function listSessions(db: Db, cohort: string | null | undefined, fr
 async function studentsOfCohorts(db: Db, cohortIds: readonly string[]): Promise<Person[]> {
   const seen = new Map<string, Person>();
   for (const c of cohortIds) for (const p of await cohortStudents(db, c)) {
-    // In two of them: the earlier joining day counts.
+    // In two of them: the earlier picked first day counts, and none picked means every day does.
     const had = seen.get(p.userId);
-    if (!had || (had.joinedOn ?? "") > (p.joinedOn ?? "")) seen.set(p.userId, p);
+    if (!had || (had.firstDay ?? "") > (p.firstDay ?? "")) seen.set(p.userId, p);
   }
   return [...seen.values()];
 }
@@ -281,7 +281,7 @@ async function notifySession(db: Db, s: SessionRow, title: string, text: string,
     const rows = must(await db.from("clinic_opd_assignments").select("user_id, cohort_id").eq("date", s.date).eq("batch", batch).eq("state", "published"), [] as { user_id: string; cohort_id: string }[]);
     ids = rows.filter((r) => s.cohort_ids.includes(r.cohort_id)).map((r) => r.user_id);
   } else {
-    ids = (await studentsOfCohorts(db, s.cohort_ids)).filter((p) => countsFrom(p.joinedOn, s.date)).map((p) => p.userId);
+    ids = (await studentsOfCohorts(db, s.cohort_ids)).filter((p) => countsFrom(p.firstDay, s.date)).map((p) => p.userId);
   }
   return notifyClinic({ userIds: ids, title, text, sentBy: actor });
 }
@@ -660,7 +660,7 @@ export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], 
   for (const p of people) {
     const att = attBy.get(p.userId) ?? null;
     // Someone who joins later is not expected yet and not on this list.
-    if (!att && !countsFrom(p.joinedOn, s.date)) continue;
+    if (!att && !countsFrom(p.firstDay, s.date)) continue;
     const required = batch ? assigned.has(p.userId) : s.compulsory;
     if (!required && !att && !onLeave.has(p.userId) && batch) continue; // OPD: only the assigned and anyone who came
     // A past assigned OPD day missed with no approved leave counts as a leave (the same rule as the student's own page).

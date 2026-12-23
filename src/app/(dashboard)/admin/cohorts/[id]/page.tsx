@@ -155,7 +155,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
               account: joinsLine(m.addedAt) ? { label: joinsLine(m.addedAt)!, tone: "info" as const } : r ? { label: ACCOUNT_LABEL[r.account], tone: toneOf(ACCOUNT_TONE[r.account]) } : null,
               scope: m.scope === "full" ? "Full platform" : "Lectures only",
               detailsPending: !m.detailsDone,
-              actions: canWrite ? <MemberActions cohortId={id} userId={m.userId} email={m.email} setUp={m.setUp} joinedOn={joinDay(m.addedAt)} /> : undefined,
+              actions: canWrite ? <MemberActions cohortId={id} userId={m.userId} email={m.email} setUp={m.setUp} firstDay={m.firstDay} /> : undefined,
             }))}
           />
         ) : null}
@@ -282,7 +282,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
                       {!m.detailsDone ? <span className="rounded-full border-2 border-foreground/20 px-2 text-[0.7rem] font-semibold text-muted-foreground">Details pending</span> : null}
                     </span>
                   </span>
-                  {canWrite ? <MemberActions cohortId={id} userId={m.userId} email={m.email} setUp={m.setUp} joinedOn={joinDay(m.addedAt)} /> : null}
+                  {canWrite ? <MemberActions cohortId={id} userId={m.userId} email={m.email} setUp={m.setUp} firstDay={m.firstDay} /> : null}
                 </li>
               ))}
             </ul>

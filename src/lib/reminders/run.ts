@@ -90,7 +90,7 @@ export async function collectDue(db: Db, now: number): Promise<{ cohorts: number
     const todayRows = b.sessions.filter((s) => s.date === today);
     for (const p of people) {
       // Nothing before their first day (added ahead, joining later).
-      if (blocked.has(p.userId) || !countsFrom(p.joinedOn, today)) continue;
+      if (blocked.has(p.userId) || !countsFrom(p.firstDay, today)) continue;
       const list = dueFor(
         {
           userId: p.userId,

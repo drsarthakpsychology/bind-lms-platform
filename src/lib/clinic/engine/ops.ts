@@ -1,4 +1,5 @@
 import "server-only";
+import { rememberStatus, statusBefore } from "@/lib/cohorts/reopen";
 import { ApiFail } from "@/lib/app-api/respond";
 import type {
   ClinicOpdAdminAwayRangeBody,
@@ -178,15 +179,17 @@ export async function completeCohort(db: Db, who: Who, cohortId: string, body: {
   // Before the update the cohort has no completed column: say so instead of failing on the write.
   const cur = readyOpd(await db.from("cohorts").select("*").eq("id", cohortId).maybeSingle(), null as Record<string, unknown> | null);
   if (cur && !("completed_at" in cur)) throw new ApiFail("unavailable", OPD_NOT_READY);
+  const was = cur?.status as string | null | undefined;
   const stamp = new Date(now).toISOString();
-  const patch = body.complete ? { status: "ended", completed_at: stamp, completed_by: who.id } : { status: "active", completed_at: null, completed_by: null, reopened_at: stamp, reopened_by: who.id };
+  const patch = body.complete ? { status: "ended", completed_at: stamp, completed_by: who.id } : { status: await statusBefore(db, cohortId, cur?.starts_on as string | null | undefined, now), completed_at: null, completed_by: null, reopened_at: stamp, reopened_by: who.id };
   // Only a cohort that is not completed is completed, and only a completed one is reopened (checked in the same write).
   // A batch ended before the completed day was kept (status only) can be reopened too.
   const statusOnly = Boolean(body.reopen && cur && cur.status === "ended" && !cur.completed_at);
   const q = db.from("cohorts").update(patch).eq("id", cohortId);
   const rows = readyOpd(await (body.complete ? q.is("completed_at", null) : (statusOnly ? q.eq("status", "ended") : q.not("completed_at", "is", null))).select("id, status, completed_at"), [] as { id: string; status: string; completed_at: string | null }[]);
   if (!rows[0]) throw new ApiFail("conflict", body.complete ? "This batch has already ended." : "This batch has not ended, so there is nothing to reopen.");
-  await recordEvent(db, { cohort_id: cohortId, entity: "cohort", action: body.complete ? "completed" : "reopened", actor: who.id, reason: body.reason ?? null });
+  if (body.complete) await rememberStatus(db, cohortId, was, who.id, body.reason);
+  else await recordEvent(db, { cohort_id: cohortId, entity: "cohort", action: "reopened", actor: who.id, reason: body.reason ?? null });
   return { id: rows[0].id, status: rows[0].status, completedAt: rows[0].completed_at };
 }
 

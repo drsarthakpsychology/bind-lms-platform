@@ -5,8 +5,8 @@ import { Pressable, View } from "react-native";
 import { Button, Field, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
 import { space, useTheme, fonts } from "@/theme";
 import { useAdminAction } from "../api";
-import { Block, Loaded, Quiet, ScrollTabs, SearchBox, SmallButton, Status } from "../kit";
-import { BATCH_WORDS, nameMatches, REMOVE_WORDS, removalCalls, ROLE_LABEL, STATE_LABEL, useRemoval, type EndPreview, type RemovalPerson, type RemovalRequest } from "../remove";
+import { Block, Check, Loaded, Quiet, ScrollTabs, SearchBox, SmallButton, Status } from "../kit";
+import { BATCH_WORDS, nameMatches, REMOVE_WORDS, removalCalls, ROLE_LABEL, STAYING_WORDS, stayingLine, STATE_LABEL, useRemoval, type EndPreview, type RemovalPerson, type RemovalRequest } from "../remove";
 import { useAdminRole } from "../role";
 import { Locked, Screen } from "../ui";
 import { ago, day } from "../format";
@@ -65,7 +65,7 @@ function Counts({ got, batch }: { got: EndPreview | "failed" | null; batch: bool
           <T v="bodyStrong" num>{r.n}</T>
         </View>
       )) : <T v="small">Their account. No records were saved.</T>}
-      {batch && got.stay ? <T v="small">{`${got.stay} ${got.stay === 1 ? "person is" : "people are"} only taken out of this batch. Their account stays.`}</T> : null}
+      {batch && got.stay ? <T v="small">{`${got.stay} ${got.stay === 1 ? "person keeps their" : "people keep their"} account. What they did in this batch is deleted with it.`}</T> : null}
     </View>
   );
 }
@@ -87,6 +87,8 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
   const [step, setStep] = React.useState<Step>(first);
   const [note, setNote] = React.useState("");
   const [typed, setTyped] = React.useState("");
+  const [erase, setErase] = React.useState(false);
+  const [unfinished, setUnfinished] = React.useState<string | null>(null);
   const batch = target?.kind === "batch";
   const [counts, setCounts] = React.useState<EndPreview | "failed" | null>(null);
   const [left, setLeft] = React.useState<number | null>(null);
@@ -100,6 +102,8 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
       setStep(openKey);
       setNote("");
       setTyped("");
+      setErase(false);
+      setUnfinished(null);
       setCounts(null);
       setLeft(null);
     }
@@ -122,7 +126,8 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
   const words = step === "menu" ? null : (batch ? BATCH_WORDS : REMOVE_WORDS)[step];
   const title = step === "menu" ? `End ${name}` : step === "remove" ? `End ${name} and keep the records?` : step === "delete" ? `Delete ${name} for good?` : `Reopen ${name}?`;
   // The counts must be on the screen before anything can be deleted.
-  const ok = step !== "delete" || (nameMatches(typed, target.confirmWord) && counts !== null && counts !== "failed");
+  const staying = counts && counts !== "failed" ? counts.staying : [];
+  const ok = step !== "delete" || (nameMatches(typed, target.confirmWord) && counts !== null && counts !== "failed" && (!staying.length || erase));
   const go = async () => {
     const said = (res: unknown, line: string) => (res && typeof res === "object" && typeof (res as { warning?: unknown }).warning === "string" ? (res as { warning: string }).warning : line);
     const r = await run<unknown>(
@@ -130,11 +135,16 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
       () => {
         if (step === "remove") return batch ? removalCalls.endBatch(target.id) : removalCalls.remove(target.id, note.trim());
         if (step === "restore") return batch ? removalCalls.reopenBatch(target.id) : removalCalls.restore(target.id);
-        return batch ? removalCalls.deleteBatch(target.id, typed, setLeft) : removalCalls.delete(target.id, typed, target.requestId, false);
+        return batch ? removalCalls.deleteBatch(target.id, typed, erase, setLeft) : removalCalls.delete(target.id, typed, target.requestId, false);
       },
       { tag: "remove", done: (res) => said(res, step === "remove" ? `${name} has ended. Everything is kept.` : step === "restore" ? `${name} is open again` : `${name} and everything of ${batch ? "the batch" : "theirs"} is deleted`) },
     );
-    if (r !== undefined) onClose();
+    if (r === undefined) return;
+    // Not all of the batch is gone: the sheet stays, with Delete to press again.
+    const warning = batch && step === "delete" ? (r as { warning?: string }).warning : undefined;
+    if (!warning) return onClose();
+    setLeft(null);
+    setUnfinished(warning);
   };
   return (
     <Sheet open={open} onClose={onClose} title={title} testID="remove-sheet">
@@ -147,7 +157,22 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
           </>
         ) : words ? (
           <>
+            {unfinished ? <T v="small" tone="danger" testID="remove-unfinished">{unfinished}</T> : null}
             {step === "delete" ? <Counts got={counts} batch={batch} /> : null}
+            {step === "delete" && staying.length ? (
+              <View style={{ gap: space[3], padding: space[3], borderRadius: 14, borderWidth: 1, borderColor: c.danger }} testID="staying">
+                <T v="small" style={{ fontFamily: fonts.bold }}>{STAYING_WORDS.title}</T>
+                {staying.map((x) => (
+                  <T key={x.id} v="small">{`${x.name}: ${stayingLine(x)}`}</T>
+                ))}
+                <T v="small">{target.state === "removed" ? STAYING_WORDS.ended : STAYING_WORDS.safe}</T>
+                {target.state === "removed" ? null : <Button label={STAYING_WORDS.keep} onPress={() => setStep("remove")} testID="staying-keep" />}
+                <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
+                  <Check on={erase} onPress={() => setErase((v) => !v)} label={STAYING_WORDS.tick} testID="staying-tick" />
+                  <T v="small" style={{ flex: 1 }}>{STAYING_WORDS.tick}</T>
+                </View>
+              </View>
+            ) : null}
             <Lines title="This will" items={words.does} />
             <Lines title="Kept" items={words.keeps} keep />
             <T v="small" style={{ fontFamily: fonts.bold }}>

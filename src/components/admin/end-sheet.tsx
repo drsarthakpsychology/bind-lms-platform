@@ -8,8 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { deleteBatchForGood, deletePersonAccount, endBatchKeep, previewDelete, removePersonAccess, reopenBatch, restorePersonAccess } from "@/app/(dashboard)/admin/remove/actions";
-import type { EndPreview } from "@/lib/people/end";
-import { BATCH_WORDS, nameMatches, REMOVE_WORDS } from "@/lib/people/removal-rules";
+import type { EndPreview, Staying } from "@/lib/people/end";
+import { BATCH_WORDS, nameMatches, REMOVE_WORDS, STAYING_WORDS, stayingLine } from "@/lib/people/removal-rules";
 
 export type EndTarget = {
   kind: "student" | "batch";
@@ -64,7 +64,33 @@ function Counts({ kind, got }: { kind: EndTarget["kind"]; got: EndPreview | { er
       ) : (
         <p className="type-small">Their account. No records were saved.</p>
       )}
-      {kind === "batch" && got.stay ? <p className="type-small">{got.stay} {got.stay === 1 ? "person is" : "people are"} only taken out of this batch. Their account stays.</p> : null}
+      {kind === "batch" && got.stay ? <p className="type-small">{got.stay} {got.stay === 1 ? "person keeps their" : "people keep their"} account. What they did in this batch is deleted with it.</p> : null}
+    </div>
+  );
+}
+
+/** The people who stay but would lose their records: names and numbers, the safe way first, then a separate tick. */
+function StayingBox({ staying, ended, ticked, onTick, onKeep, disabled }: { staying: Staying[]; ended: boolean; ticked: boolean; onTick: (v: boolean) => void; onKeep: () => void; disabled: boolean }) {
+  return (
+    <div className="space-y-3 rounded-lg border-2 border-status-alert-fg p-3" data-testid="staying">
+      <p className="type-small font-bold">{STAYING_WORDS.title}</p>
+      <ul className="max-h-48 space-y-1 overflow-y-auto">
+        {staying.map((s) => (
+          <li key={s.id} className="type-small">
+            <span className="font-semibold">{s.name}</span>: {stayingLine(s)}
+          </li>
+        ))}
+      </ul>
+      <p className="type-small">{ended ? STAYING_WORDS.ended : STAYING_WORDS.safe}</p>
+      {ended ? null : (
+        <Button type="button" className="w-full" disabled={disabled} onClick={onKeep} data-testid="staying-keep">
+          {STAYING_WORDS.keep}
+        </Button>
+      )}
+      <label className="flex min-h-11 items-start gap-2 type-small">
+        <input type="checkbox" className="mt-0.5 size-5 shrink-0" checked={ticked} disabled={disabled} onChange={(e) => onTick(e.target.checked)} data-testid="staying-tick" />
+        <span>{STAYING_WORDS.tick}</span>
+      </label>
     </div>
   );
 }
@@ -83,6 +109,7 @@ export function EndSheet({ target, open, onOpenChange, start }: { target: EndTar
   const [step, setStep] = useState<Step>(first);
   const [note, setNote] = useState("");
   const [typed, setTyped] = useState("");
+  const [erase, setErase] = useState(false);
   const [counts, setCounts] = useState<EndPreview | { error: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -111,6 +138,7 @@ export function EndSheet({ target, open, onOpenChange, start }: { target: EndTar
       setStep(first);
       setNote("");
       setTyped("");
+      setErase(false);
       setCounts(null);
       setError(null);
       setWarning(null);
@@ -121,14 +149,15 @@ export function EndSheet({ target, open, onOpenChange, start }: { target: EndTar
   }
 
   const words = step === "menu" ? null : step === "reopen" ? REMOVE_WORDS.restore : batch ? BATCH_WORDS[step === "end" ? "end" : "delete"] : REMOVE_WORDS[step === "end" ? "remove" : "delete"];
-  const canDelete = nameMatches(typed, { name: target.confirmWord, email: null }) && counts !== null && !("error" in counts);
+  const staying = counts && !("error" in counts) ? (counts.staying ?? []) : [];
+  const canDelete = nameMatches(typed, { name: target.confirmWord, email: null }) && counts !== null && !("error" in counts) && (!staying.length || erase);
 
   async function act(): Promise<{ error: string | null; warning?: string }> {
     if (step === "end") return batch ? endBatchKeep(target.id) : removePersonAccess(target.id, note);
     if (step === "reopen") return batch ? reopenBatch(target.id) : restorePersonAccess(target.id);
     if (!batch) return deletePersonAccount(target.id, typed, target.requestId ?? null, false);
     for (;;) {
-      const r = await deleteBatchForGood(target.id, typed);
+      const r = await deleteBatchForGood(target.id, typed, erase);
       if (r.error || r.done || r.warning) return { error: r.error, warning: r.warning };
       setLeft(r.left);
     }
@@ -141,6 +170,13 @@ export function EndSheet({ target, open, onOpenChange, start }: { target: EndTar
       try {
         const r = await act();
         if (r.error) return setError(r.error);
+        // Not all of the batch is gone: never "Done". The sheet stays, with Delete to press again.
+        if (r.warning && batch) {
+          setLeft(null);
+          setError(r.warning);
+          router.refresh();
+          return;
+        }
         // Done, but not all of it: say so.
         if (r.warning) setWarning(r.warning);
         setDone(step === "end" ? `${target.name} has ended. Everything is kept. Reopen it any time.` : step === "reopen" ? `${target.name} is open again.` : `${target.name} and everything of ${batch ? "the batch" : "theirs"} is deleted.`);
@@ -151,7 +187,7 @@ export function EndSheet({ target, open, onOpenChange, start }: { target: EndTar
     });
   }
 
-  const title = done ? "Done" : step === "menu" ? `End ${target.name}` : step === "end" ? `End ${target.name} and keep the records?` : step === "delete" ? `Delete ${target.name} for good?` : `Reopen ${target.name}?`;
+  const title = done ? (warning && step === "delete" ? "Not finished" : "Done") : step === "menu" ? `End ${target.name}` : step === "end" ? `End ${target.name} and keep the records?` : step === "delete" ? `Delete ${target.name} for good?` : `Reopen ${target.name}?`;
   const footer = done ? (
     <Button type="button" className="w-full" onClick={() => close(false)}>
       Close
@@ -191,6 +227,7 @@ export function EndSheet({ target, open, onOpenChange, start }: { target: EndTar
       ) : words ? (
         <div className="space-y-4">
           {step === "delete" ? <Counts kind={target.kind} got={counts} /> : null}
+          {step === "delete" && staying.length ? <StayingBox staying={staying} ended={target.ended} ticked={erase} onTick={setErase} onKeep={() => setStep("end")} disabled={pending} /> : null}
           <Lines title="This will" items={words.does} />
           <Lines title="Kept" items={words.keeps} keep />
           <p className="type-small font-semibold">{step === "reopen" && batch ? "Everything is there as it was." : words.after}</p>

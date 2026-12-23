@@ -40,15 +40,33 @@ export function removalOf(p: Marked | null | undefined): Removal {
 /** Hidden from every student-facing list (leaderboards, wall, doubts). */
 export const isRemovedAccount = (p: Marked | null | undefined): boolean => removalOf(p) !== null;
 
-/** The block_reason written for a removal: the mark, then the admin's own note. */
-export function removedReason(note?: string | null): string {
+/** Kept inside the mark for someone who was locked before they ended: Reopen puts the same lock back. */
+const LOCK = /^\[removed\]\[locked:([^\]]*)\]/;
+
+/** The block_reason written for a removal: the mark, the lock they already had (its reason), then the admin's own note. */
+export function removedReason(note?: string | null, lock?: { reason: string | null } | null): string {
   const n = (note ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
-  return n ? `${REMOVED_MARK} ${n}` : REMOVED_MARK;
+  const mark = lock ? `${REMOVED_MARK}[locked:${encodeURIComponent(lock.reason ?? "")}]` : REMOVED_MARK;
+  return n ? `${mark} ${n}` : mark;
 }
+
+/** The lock someone had before they ended, or null when they were not locked. */
+export function lockBefore(reason: string | null | undefined): { reason: string | null } | null {
+  const m = LOCK.exec((reason ?? "").trim());
+  if (!m) return null;
+  try {
+    return { reason: decodeURIComponent(m[1]!) || null };
+  } catch {
+    return { reason: null };
+  }
+}
+
+/** Said after reopening someone who was locked before. */
+export const STILL_LOCKED = "They were locked before they ended, so they are locked again. Unlock them on their page to let them in.";
 
 /** The admin's note without the mark, for showing back to admins. */
 export function removalNote(reason: string | null | undefined): string | null {
-  const r = (reason ?? "").trim();
+  const r = (reason ?? "").trim().replace(LOCK, REMOVED_MARK);
   const bare = r.startsWith(REMOVED_MARK) ? r.slice(REMOVED_MARK.length) : r.startsWith(DELETED_MARK) ? r.slice(DELETED_MARK.length) : r;
   return bare.trim() || null;
 }
@@ -70,6 +88,7 @@ export const REFUSE = {
   notRemoved: "This person still has access. There is nothing to reopen.",
   deletedForGood: "This account was deleted. It cannot be reopened. Add them again as a new person.",
   certificateChoice: "They have a certificate. Choose Keep certificate or Remove certificate first.",
+  stayingRecords: "Some students keep their account but have attendance or cases in this batch. End the batch and keep the records, or tick the box to erase those too.",
   nameMismatch: "The name you typed does not match. Type it exactly as shown.",
 } as const;
 
@@ -155,6 +174,21 @@ export const REMOVE_WORDS = {
   },
 } as const;
 
+/** Who stays but would lose records with the batch, in the words both screens show. */
+export const STAYING_WORDS = {
+  title: "These students stay, but would lose their records from this batch",
+  safe: "To keep them, end the batch and keep the records.",
+  ended: "The batch has already ended and its records are kept. You can leave it like this.",
+  keep: "End, keep records",
+  tick: "Also erase the attendance and cases of the people named above. They cannot be brought back.",
+} as const;
+
+/** "12 attendance marks, 3 cases, 2 case papers" */
+export function stayingLine(s: { attendance: number; cases: number; logs: number; papers: number }): string {
+  const one = (n: number, a: string, b: string) => (n ? [`${n} ${n === 1 ? a : b}`] : []);
+  return [...one(s.attendance, "attendance mark", "attendance marks"), ...one(s.cases, "case", "cases"), ...one(s.logs, "case log", "case logs"), ...one(s.papers, "case paper", "case papers")].join(", ");
+}
+
 /** One row of a deletion request from the app, as an admin sees it. */
 export type DeletionRequestState = "open" | "done" | "declined";
 
@@ -170,8 +204,8 @@ export const BATCH_WORDS = {
   delete: {
     title: REMOVE_WORDS.delete.title,
     short: REMOVE_WORDS.delete.short,
-    does: ["Deletes every student who is only in this batch: their account, records, files and certificates.", "Deletes the batch itself: sessions, OPD plan, teams and settings."],
-    keeps: ["Students who are also in another batch, and staff. They are only taken out of this one.", "Payment records, without names. The law asks for these."],
+    does: ["Deletes every student who is only in this batch: their account, records, files and certificates.", "Deletes the batch itself: sessions, OPD plan, teams and settings.", "Deletes what everyone else did in this batch too: attendance, cases, logs, OPD days, papers and leave."],
+    keeps: ["The accounts of students who are also in another batch, and of staff, with everything from their other batches.", "Payment records, without names. The law asks for these."],
     after: "This cannot be undone.",
   },
 } as const;

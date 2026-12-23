@@ -1,5 +1,6 @@
 import "server-only";
 import { isEnded } from "@/lib/cohorts/ended";
+import { rememberStatus } from "@/lib/cohorts/reopen";
 import { allRows } from "@/lib/db/all-rows";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
@@ -84,6 +85,7 @@ export async function editCohortRow(db: Db, id: string, b: z.infer<typeof cohort
   if (readErr) throw new ApiFail("server_error", "Could not read the cohort. Try again.");
   const row = cur as { id: string; name?: string | null; is_test?: boolean | null; status?: string | null; completed_at?: string | null; reopened_at?: string | null; starts_on?: string | null; ends_on?: string | null } | null;
   if (!row || isTestCohort(row)) throw new ApiFail("not_found", "That cohort is not there any more.");
+  const [wasStatus, wasEnded] = [row.status, isEnded(row)];
   const patch: Record<string, unknown> = {};
   if (b.name !== undefined) {
     const p = cohortNameProblem(b.name);
@@ -110,6 +112,8 @@ export async function editCohortRow(db: Db, id: string, b: z.infer<typeof cohort
     throw new ApiFail("server_error", "Could not save the cohort. Try again.");
   }
   if (!((data ?? []) as unknown[]).length) throw new ApiFail("not_found", "That cohort is not there any more.");
+  // What it was before it ended, so Reopen gives exactly that back.
+  if (b.status === "ended" && !wasEnded) await rememberStatus(db, id, wasStatus, null);
   refreshCohorts(id);
   return { id };
 }
@@ -261,14 +265,7 @@ export async function editLesson(db: Db, id: string, b: z.infer<typeof lessonEdi
   const row = cur as { id: string; course_id: string; requires_assignment?: boolean | null } | null;
   if (!row) throw new ApiFail("not_found", "That lesson is not there any more.");
   const patch: Record<string, unknown> = {};
-  if (b.status !== undefined) {
-    patch.status = b.status;
-    // Ended keeps its day, and reopening clears it, so every list agrees (src/lib/cohorts/ended.ts).
-    const was = isEnded(row);
-    const stamp = new Date().toISOString();
-    if ("completed_at" in row && b.status === "ended" && !was) patch.completed_at = stamp;
-    if ("completed_at" in row && b.status !== "ended" && was) Object.assign(patch, { completed_at: null, reopened_at: stamp });
-  }
+  if (b.status !== undefined) patch.status = b.status;
   if (b.title !== undefined) patch.title = b.title.trim();
   // The service role, and a check that a row really changed (the website's deleteLesson lesson: a filtered update says nothing).
   const { data, error } = await db.from("lessons").update(patch).eq("id", id).select("id");

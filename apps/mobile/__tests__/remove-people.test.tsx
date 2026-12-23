@@ -109,12 +109,21 @@ describe("as the Super Admin", () => {
     expect(await screen.findByText("End, keep certificates and records")).toBeTruthy();
     fireEvent.press(screen.getByTestId("remove-pick-delete"));
     expect(await screen.findByText("310")).toBeTruthy();
-    expect(screen.getByText(/1 person is only taken out of this batch/)).toBeTruthy();
-    fireEvent.changeText(screen.getByTestId("remove-typed"), "cohort two");
+    expect(screen.getByText(/1 person keeps their account/)).toBeTruthy();
+    // Who would lose records, by name, with the safe ending offered and a tick of its own.
+    expect(screen.getByText("Aanya Sharma: 12 attendance marks, 3 cases")).toBeTruthy();
+    expect(screen.getByTestId("staying-keep")).toBeTruthy();
+    // One press at a time: two at once leave the test renderer stuck for the tests after this one.
+    await fireEvent.changeText(screen.getByTestId("remove-typed"), "cohort two");
+    expect(screen.getByTestId("remove-confirm").props.accessibilityState.disabled).toBe(true);
+    expect(screen.getByText(/They cannot be brought back/)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("staying-tick"));
     await waitFor(() => expect(screen.getByTestId("remove-confirm").props.accessibilityState.disabled).toBe(false));
     fireEvent.press(screen.getByTestId("remove-confirm"));
     await waitFor(() => expect(removeMock.state().batches.map((b) => b.id)).toEqual(["c1"]));
     expect(removeMock.state().runs).toBe(2);
+    // The sheet closes and the list is read again before the next test starts.
+    await waitFor(() => expect(screen.queryByTestId("end-batch-c2")).toBeNull());
   });
 
   it("an ended person can be reopened from their page", async () => {

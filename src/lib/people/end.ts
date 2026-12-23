@@ -4,6 +4,7 @@ import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { isEnded } from "@/lib/cohorts/ended";
 import { batchKey } from "./visible";
 import { isTestCohort } from "@/lib/test-mode/rules";
+import { rememberStatus } from "@/lib/cohorts/reopen";
 import { deleteAccount, type Outcome, type RemovalDb } from "./removal";
 import { confirmWord, nameMatches, REFUSE, removalOf, type Actor } from "./removal-rules";
 
@@ -17,7 +18,10 @@ import { confirmWord, nameMatches, REFUSE, removalOf, type Actor } from "./remov
  *  1. The batch is marked ended first, so from that moment it is in no list.
  *  2. Its students, a few at a time. A student who is only in this batch is
  *     deleted completely (deleteAccount). One who is also in another batch,
- *     and staff, are only taken out of this one.
+ *     and staff, keep their account; what they did in THIS batch goes with it.
+ *     So nothing starts while any of them (or a student who moved on to
+ *     another batch) has attendance or cases here, unless the admin ticked
+ *     that those go too (`eraseStaying`). Their rows are never moved.
  *  3. When nobody is left, the batch's own rows and files go, the batch last.
  * Every step can run again: what is gone is not found, what is left is. The
  * answer says how many are left, and the screen calls again until it is 0.
@@ -88,6 +92,8 @@ async function membersOf(db: RemovalDb, cohortId: string): Promise<Member[]> {
 /* ------------------------------------------------------------- the counts */
 
 export type EndCount = { label: string; n: number };
+/** Someone whose account stays but whose records in this batch would be erased with it. */
+export type Staying = { id: string; name: string; attendance: number; cases: number; logs: number; papers: number };
 export type EndPreview = {
   /** What to type. */
   word: string;
@@ -95,6 +101,8 @@ export type EndPreview = {
   students: number;
   stay: number;
   counts: EndCount[];
+  /** Batches only: whose records would be lost although they stay. Not empty: the delete needs its own tick. */
+  staying?: Staying[];
 };
 
 /** What is counted, in the order shown. Each group adds up its tables. */
@@ -102,6 +110,8 @@ const COUNTED: readonly { label: string; tables: readonly string[]; col?: string
   { label: "Certificates", tables: ["credentials"] },
   { label: "Attendance marks", tables: ["clinic_attendance"] },
   { label: "OPD days", tables: ["clinic_opd_assignments"], batch: true },
+  { label: "Case records", tables: ["clinic_case_records"], batch: true },
+  { label: "Case logs", tables: ["clinic_case_logs"], batch: true },
   { label: "Case papers", tables: ["clinic_case_papers"], batch: true },
   { label: "Leave and online requests", tables: ["clinic_leave_requests", "clinic_online_requests", "clinic_opd_away_ranges"], batch: true },
   { label: "Assignments handed in", tables: ["submissions"] },
@@ -124,7 +134,55 @@ async function countIn(db: RemovalDb, table: string, col: string, ids: readonly 
   return n;
 }
 
-async function counts(db: RemovalDb, deleted: readonly string[], cohort: { id: string } | null, stay: readonly string[]): Promise<EndCount[]> {
+/** Rows of this batch in one table that belong to anyone who is not deleted with it. */
+async function restOfBatch(db: RemovalDb, table: string, cohortId: string, deleted: readonly string[]): Promise<number> {
+  const r = (await db.from(table).select("*", { count: "exact", head: true }).eq("cohort_id", cohortId)) as { count?: number | null; error: Err };
+  if (r.error) {
+    if (gone(r.error)) return 0;
+    throw new Error(`${table} not counted`);
+  }
+  const theirs = await countIn(db, table, "user_id", deleted, ((q: { eq: (c: string, v: string) => unknown }) => q.eq("cohort_id", cohortId)) as never);
+  return Math.max(0, (r.count ?? 0) - theirs);
+}
+
+/**
+ * Everyone not deleted with the batch who has attendance, cases, logs or
+ * papers in it. Found from the rows, not from the members, so a student who
+ * already moved to another batch is found too. Throws when it cannot be read.
+ */
+async function stayingIn(db: RemovalDb, cohortId: string, leaving: readonly string[]): Promise<Staying[]> {
+  type Mark = { user_id: string | null };
+  const out = new Set(leaving);
+  const by = new Map<string, Staying>();
+  const add = (key: "attendance" | "cases" | "logs" | "papers", rows: readonly Mark[]) => {
+    for (const { user_id: id } of rows) {
+      if (!id || out.has(id)) continue;
+      const s = by.get(id) ?? { id, name: "No name", attendance: 0, cases: 0, logs: 0, papers: 0 };
+      s[key]++;
+      by.set(id, s);
+    }
+  };
+  const read = async (table: string, run: () => PromiseLike<{ data: Mark[] | null; error: unknown }>): Promise<Mark[]> => {
+    const r = await run();
+    if (r.error && !gone(r.error as Err)) throw new Error(`${table} not read`);
+    return r.error ? [] : (r.data ?? []);
+  };
+  // Marks of sessions shared with another batch stay with that batch.
+  const sessions = (await batchDays(db, cohortId)).filter((d) => d.table === "clinic_sessions" && d.ids.every((x) => x === cohortId)).map((d) => d.id);
+  add("attendance", await read("clinic_attendance", () => allRowsIn<Mark>(sessions, (c) => db.from("clinic_attendance").select("id, user_id").in("session_id", c).order("id"))));
+  for (const [key, table] of [["cases", "clinic_case_records"], ["logs", "clinic_case_logs"], ["papers", "clinic_case_papers"]] as const) add(key, await read(table, () => allRows<Mark>(() => db.from(table).select("id, user_id").eq("cohort_id", cohortId).order("id"))));
+  if (!by.size) return [];
+  const people = await allRowsIn<Row & { id: string }>([...by.keys()], (c) => db.from("profiles").select("*").in("id", c).order("id"));
+  if (people.error || !people.data) throw new Error("people not read");
+  for (const p of people.data) {
+    // Leftovers of an account that is already deleted belong to nobody.
+    if (removalOf(p as never) === "deleted") by.delete(p.id);
+    else by.get(p.id)!.name = confirmWord(p as never) || "No name";
+  }
+  return [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+async function counts(db: RemovalDb, deleted: readonly string[], cohort: { id: string } | null, staying: readonly Staying[]): Promise<EndCount[]> {
   const out = await Promise.all(
     COUNTED.map(async (g) => {
       const each = await Promise.all(
@@ -132,7 +190,7 @@ async function counts(db: RemovalDb, deleted: readonly string[], cohort: { id: s
           const issued = t === "credentials" ? (q: { eq: (c: string, v: string) => { eq: (c: string, v: string) => unknown } }) => q.eq("type", "certificate").eq("status", "issued") : undefined;
           const theirs = await countIn(db, t, g.col ?? "user_id", deleted, issued as never);
           // Rows of this batch that belong to people who stay go with the batch too.
-          const more = cohort && g.batch && stay.length ? await countIn(db, t, "user_id", stay, ((q: { eq: (c: string, v: string) => unknown }) => q.eq("cohort_id", cohort.id)) as never) : 0;
+          const more = !cohort ? 0 : t === "clinic_attendance" ? staying.reduce((n, s) => n + s.attendance, 0) : g.batch ? await restOfBatch(db, t, cohort.id, deleted) : 0;
           return theirs + more;
         }),
       );
@@ -149,10 +207,10 @@ export async function previewBatchDelete(db: RemovalDb, actor: Who, cohortId: st
   if (!c || isTestCohort(c)) return { error: "That batch could not be found." };
   const people = (await membersOf(db, cohortId)).filter((m) => !m.gone);
   const deleted = people.filter((m) => !m.elsewhere && !m.staff).map((m) => m.user_id);
-  const stay = people.filter((m) => m.elsewhere || m.staff).map((m) => m.user_id);
-  const list = await counts(db, deleted, c, stay);
+  const staying = await stayingIn(db, cohortId, deleted);
+  const list = await counts(db, deleted, c, staying);
   const sessions = (await batchDays(db, cohortId)).filter((s) => s.table === "clinic_sessions" && s.ids.length === 1).length;
-  return { word: String(c.name ?? "").trim(), students: deleted.length, stay: stay.length, counts: sessions ? [...list, { label: "Class and OPD sessions", n: sessions }] : list };
+  return { word: String(c.name ?? "").trim(), students: deleted.length, stay: people.length - deleted.length, staying, counts: sessions ? [...list, { label: "Class and OPD sessions", n: sessions }] : list };
 }
 
 /** What "delete everything" would remove for one student. Reads only. */
@@ -190,6 +248,8 @@ export type BatchDeleteOptions = {
   now?: Date;
   /** Stop starting new people after this time (ms). The answer then says how many are left. */
   until?: number;
+  /** The admin ticked that the attendance and cases of people who stay are erased too. */
+  eraseStaying?: boolean;
   deletePaperFile?: (key: string) => Promise<unknown>;
   deleteCertificateFile?: (key: string) => Promise<unknown>;
 };
@@ -207,6 +267,10 @@ export async function deleteBatch(db: RemovalDb, actor: Who, cohortId: string, t
     if (!cohort || isTestCohort(cohort)) return no("That batch could not be found.");
     if (!nameMatches(typedName, { name: cohort.name ?? "", email: null })) return no(REFUSE.nameMismatch);
     people = await membersOf(db, cohortId);
+    if (opts.eraseStaying !== true) {
+      const staying = await stayingIn(db, cohortId, people.filter((m) => !m.elsewhere && !m.staff).map((m) => m.user_id));
+      if (staying.length) return no(REFUSE.stayingRecords);
+    }
   } catch (e) {
     console.error("batch delete:", e instanceof Error ? e.message : e);
     return no("Could not read the batch. Nothing was changed. Try again.");
@@ -214,10 +278,12 @@ export async function deleteBatch(db: RemovalDb, actor: Who, cohortId: string, t
   const at = (opts.now ?? new Date()).toISOString();
 
   // 1. Ended first: from here on it is in no list, whatever happens next.
+  const [wasStatus, wasEnded] = [cohort.status, isEnded(cohort)];
   if (cohort.status !== "ended" || ("completed_at" in cohort && !cohort.completed_at)) {
     const patch: Row = { status: "ended", ...("completed_at" in cohort ? { completed_at: at, completed_by: actor.id } : {}) };
     const r: Res = await db.from("cohorts").update(patch).eq("id", cohortId);
     if (r.error) return no("Could not end the batch. Nothing was deleted. Try again.");
+    if (!wasEnded) await rememberStatus(db, cohortId, wasStatus, actor.id);
   }
 
   // 2. Its people, a few at a time. Those only in this batch go completely; an unfinished one stays in the batch for the next run.

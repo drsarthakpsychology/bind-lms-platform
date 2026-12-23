@@ -88,7 +88,7 @@ export default function DeleteAccountPage() {
               What we delete
             </h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-body text-muted-foreground">
-              <li>Your sign-in, name, email and phone number</li>
+              <li>Your sign-in, name, email, phone number and profile photo</li>
               <li>Your progress, answers, test results, highlights and notes</li>
               <li>Doubts, replies and class wall posts you wrote</li>
               <li>Assignment answers, files and voice recordings you handed in</li>
