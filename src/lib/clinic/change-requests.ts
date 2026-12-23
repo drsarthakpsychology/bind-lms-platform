@@ -1,4 +1,5 @@
 import "server-only";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import { refuseInEngineMode } from "./engine/guard";
 import type { ClinicBatch, ClinicChangeRequestBody, ClinicDayDecisionBody, ClinicDayDecisionRoundFields, ClinicDayRequest, ClinicMakeupOption, ClinicMyRound, ClinicPartnerChoice } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
@@ -67,6 +68,7 @@ export async function askChange(db: Db, userId: string, body: ClinicChangeReques
   });
   if (r.error?.code === "23505") throw new ApiFail("conflict", WAITING);
   must(r, null);
+  tellAdminsWaiting(db, { kind: "requests_waiting", cohortId: c.cohortId, userId, what: "an OPD change" });
   return myRound(db, userId, c.cohortId, now);
 }
 

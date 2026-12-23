@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 /** GET /api/app/v1/admin/push-preferences: this admin's own phone notices. */
 export const GET = appRoute({ auth: "admin" }, async ({ user }): Promise<AdminPushPrefs> => loadAdminPushPrefs(createAdminClient(), user.profile.id));
 
-const schema = z.object({ newDoubt: z.boolean().optional(), newEnquiry: z.boolean().optional(), fallingBehind: z.boolean().optional() }).strict();
+const schema = z.object({ newDoubt: z.boolean().optional(), newEnquiry: z.boolean().optional(), fallingBehind: z.boolean().optional(), requests: z.boolean().optional(), casePdfs: z.boolean().optional() }).strict();
 
 /** PUT /api/app/v1/admin/push-preferences: any admin changes their own (view-only admins too: it is their phone), 60 a minute. */
 export const PUT = appRoute({ auth: "admin" }, async ({ user, body, limitWrite }): Promise<AdminPushPrefs> => {

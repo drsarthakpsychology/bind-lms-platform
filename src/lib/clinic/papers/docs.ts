@@ -1,4 +1,5 @@
 import "server-only";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { ClinicOpdOldPapers, ClinicOpdRemoveOldPapersResult } from "@/lib/app-api/contract";
@@ -283,6 +284,7 @@ export async function finishUpload(db: Db, store: PaperStore, userId: string, pa
   needStep(upd, null);
   const after = await load();
   if (!after) throw new ApiFail("not_found", "That paper was not found.");
+  if (p.kind === "case") tellAdminsWaiting(db, { kind: "case_pdfs", cohortId: p.cohort_id, userId, what: "case PDF" });
   await logEvent(db, {
     cohort_id: p.cohort_id,
     user_id: userId,

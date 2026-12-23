@@ -783,7 +783,7 @@ export type SignOffBody = { decision: "signed" | "rejected" };
 export type SignOffResult = { id: string; status: "signed" | "rejected" };
 
 /** GET and PUT /admin/push-preferences : this admin's own phone notices. */
-export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean };
+export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean; requests: boolean; casePdfs: boolean };
 
 /** GET /admin/people/:key : one person's record with the whole history, newest first. */
 export type AdminPersonEvent = { at: string; kind: string; title: string; body: string | null; tone: "ok" | "info" | "warn" | "quiet" };

@@ -260,7 +260,7 @@ export type StudentMessage = { id: string; title: string; at: string; opened: bo
 export type { AdminAlertKind, AdminPushKind };
 /** Extra field on PushData for admin notices. */
 export type AdminPushData = { admin: AdminPushKind | AdminAlertKind; id?: string | null };
-export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean };
+export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean; requests: boolean; casePdfs: boolean };
 
 /* ----------------------------------------------------------------- system */
 

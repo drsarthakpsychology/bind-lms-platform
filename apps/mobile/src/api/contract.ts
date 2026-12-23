@@ -23,6 +23,8 @@ export const APP_HEADERS = {
   deviceId: "X-App-Device-Id",
   /** App version, e.g. "1.0.3". Used for the minimum-version check. */
   appVersion: "X-App-Version",
+  /** The build number (Android versionCode, iPhone buildNumber), which goes up on every upload. Builds up to 304 do not send it. */
+  appBuild: "X-App-Build",
   /** "android" | "ios". */
   platform: "X-App-Platform",
   /** What this build can show, comma separated ("photo": the profile photo step). Older builds send nothing. */
@@ -136,6 +138,8 @@ export type AppConfig = {
   /** Newest released version, for a soft "update available" line. */
   latestVersion: string;
   storeUrl: { android: string; ios: string | null };
+  /** A newer build this phone can download now, or null. Sent only to builds that send X-App-Build; absent from older servers. */
+  update?: { build: number; url: string } | null;
   /** One-line notice for every user (maintenance and the like), or null. */
   notice: string | null;
   /** Rules the app enforces on the device. Kept here so they change without a release. */
@@ -1228,8 +1232,8 @@ export type PushData = {
   admin?: AdminPushKind | AdminAlertKind;
   id?: string | null;
 };
-/** The three admin phone notices (GET/PUT /admin/push-preferences turns each on or off). */
-export type AdminPushKind = "new_doubt" | "new_enquiry" | "falling_behind";
+/** The admin phone notices (GET/PUT /admin/push-preferences turns each on or off). The last two are grouped ("3 requests waiting"); their `id` is the batch. */
+export type AdminPushKind = "new_doubt" | "new_enquiry" | "falling_behind" | "requests_waiting" | "case_pdfs";
 /** Admin phone notices with no switch of their own (a safety net, always sent): a session started and nobody pressed Start tracking; `id` is the session. */
 export type AdminAlertKind = "session_not_tracked";
 
