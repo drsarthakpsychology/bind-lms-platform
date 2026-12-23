@@ -302,8 +302,8 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
             <LinkCard
               items={[
                 ...(extra?.practice ?? []).map((p) => ({ title: p.title, meta: p.meta, icon: <Dumbbell size={20} color={c.ink} />, onPress: () => onOpen(p.href) })),
-                { testID: "ref-practise-detective", title: "Clinic detective", meta: "Name the disorder from clues", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => onOpen("/case/detective") },
-                { testID: "ref-practise-sort", title: "Criteria sort", meta: "Sort criteria into look-alike disorders", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => onOpen("/game/sort") },
+                { testID: "ref-practise-detective", title: "Guess from clues", meta: "Name the disorder from its clues", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => onOpen("/case/detective?topic=disorder") },
+                { testID: "ref-practise-sort", title: "Tell them apart", meta: "Quick quiz on disorders that look alike", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => onOpen("/game/quiz?topic=apart") },
               ]}
             />
           </View>
@@ -334,7 +334,7 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
             For learning, not a prescription. Doses, interactions and cautions are on the medicine page.
           </T>
           <Button label="Open the medicine page" icon={<Pill size={20} color={c.onPrimary} />} onPress={() => onOpen(`/medicine/${encodeURIComponent(e.medId)}`)} testID="ref-medicine" />
-          <LinkCard items={[{ testID: "ref-practise-rx", title: "Rx Detective", meta: "Medicines, receptors and risky mixes", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => onOpen("/game/rx") }]} />
+          <LinkCard items={[{ testID: "ref-practise-rx", title: "Quiz me on medicines", meta: "How they work, side effects, risky mixes", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => onOpen("/game/quiz?topic=medicines") }]} />
         </>
       ) : (
         <>
@@ -370,7 +370,7 @@ export function EntryBody({ e, labelOf, onOpen, extra }: { e: RefEntry; labelOf:
           ) : null}
           <View style={{ gap: space[2] }}>
             <Label>Practise this</Label>
-            <LinkCard items={[{ testID: "ref-practise-say", title: "Say it clinically", meta: "Everyday words into case-sheet words", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => onOpen("/case/say-it") }]} />
+            <LinkCard items={[{ testID: "ref-practise-say", title: "Quiz me on clinical words", meta: "From what people say to what you write", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => onOpen("/game/quiz?topic=words") }]} />
           </View>
         </>
       )}

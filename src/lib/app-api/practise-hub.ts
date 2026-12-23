@@ -5,15 +5,18 @@ import { blockedList, loadMyBlocks, type BlocksRead } from "@/lib/access/blocks"
 import { blockedBy } from "@/lib/access/features";
 import { createClient } from "@/lib/supabase/server";
 import { OLD_GAMES, OLD_TOOLS, shownTools, type ShownTool } from "@/lib/practise/tools";
-import { openPlaces, openPractical } from "@/lib/practise/places";
+import { openMore, openPlaces, openPractical, type PlaceId } from "@/lib/practise/places";
 import { placeStates } from "@/lib/practise/states";
+import { DECISION_TOPICS, LAW_TOPICS } from "@/lib/learn/decision-topics";
+import { FAMILIES } from "@/lib/learn/detective-rules";
+import { QUIZ_TOPICS } from "@/lib/quick/types";
 import { BOARDS } from "@/lib/standing/boards";
 import { computePracticeStates, type SurfaceState } from "@/lib/practice/practice-state";
 import { recentPracticeVisits } from "@/lib/practice/resume";
 import { pickResume } from "@/lib/practice/resume-pick";
 import { hubNewCasesBoth } from "@/lib/cases/hubs";
 import { toAppTarget } from "./target";
-import type { PractiseHubData, PractiseRow, PractiseToolId } from "./contract-practise-admin";
+import type { PlaceTopic, PractiseHubData, PractiseRow, PractiseToolId } from "./contract-practise-admin";
 
 /**
  * The app's Practise tab (GET /practise): `places` for newer apps, and the
@@ -56,6 +59,14 @@ function toolRow(t: ShownTool): PractiseRow {
   return { id, title: t.title, meta: t.text, kind: "case", target: toAppTarget(t.href), trailing: t.state?.state ? (CHIP[t.state.state] ?? null) : null, locked: t.locked, play: TOOL_OF_HREF[t.href] ? "native" : "web" };
 }
 
+/** The topics a game's sheet offers, from the lists the website's games use. */
+function topicsOf(id: PlaceId, law: boolean): PlaceTopic[] {
+  if (id === "quiz") return QUIZ_TOPICS.map(({ id, label, line }) => ({ id, label, line }));
+  if (id === "clues") return FAMILIES.map(({ id, label, line }) => ({ id, label, line }));
+  if (id === "decisions") return DECISION_TOPICS.filter((t) => law || !LAW_TOPICS.has(t.id)).map(({ id, label, line }) => ({ id, label, line }));
+  return [];
+}
+
 /** GET /practise: the website's two hubs and Exam Prep, gated the same way. */
 export async function practiseHub(profile: Profile): Promise<PractiseHubData> {
   const supabase = await createClient();
@@ -82,7 +93,19 @@ export async function practiseHub(profile: Profile): Promise<PractiseHubData> {
     boards: [...board("league", !isBlocked("/leaderboard")), ...board("quiz", gamesOpen), ...board("overall", !isBlocked("/leaderboard"))],
     newCases: { practice: newCases.practice, games: gamesOpen ? newCases.games : null },
     // The five games, Revise today and Exam practice: what newer apps draw.
-    places: openPlaces(access).map((p) => ({ id: p.id, title: p.title, line: p.skill, state: words[p.id] ?? null, target: toAppTarget(p.href) })),
+    places: openPlaces(access).map((p) => {
+      const topics = topicsOf(p.id, flags.ethics === "unlocked" && !isBlocked("/practice/ethics"));
+      const more = openMore(p.id, access);
+      return {
+        id: p.id,
+        title: p.title,
+        line: p.skill,
+        state: words[p.id] ?? null,
+        target: toAppTarget(p.href),
+        ...(topics.length ? { topics } : {}),
+        ...(more ? { more: { title: more.title, choices: more.choices.map(({ id, label, line, href }) => ({ id, label, line, target: toAppTarget(href) })) } } : {}),
+      };
+    }),
     practical: openPractical(access).map((p) => ({ id: p.id, title: p.title, line: p.line, target: toAppTarget(p.href) })),
     resume: resume ? { title: resume.title, target: toAppTarget(resume.href) } : null,
   };

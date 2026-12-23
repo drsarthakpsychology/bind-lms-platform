@@ -8,23 +8,24 @@ import { Rich } from "@/study/rich";
 import { space } from "@/theme";
 import { queryClient } from "@/api/queries";
 import { saveCase, toolQuery, useMove } from "../api";
-import { caseTool } from "../catalog";
-import { EndPanel, EndThumb, GameFrame, HudLine, HudWord, MoveError, StartScreen, StepStrip } from "../frame";
+import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, MoveError, StepStrip } from "../frame";
 import { Story } from "../parts";
 import { CaseStone } from "../player/parts";
 import { useStepPlay } from "../player/step";
 import type { Step } from "../player/types";
 import { factBlocks } from "../tools/engine";
-import { answerStep, dealRound, isEnded, keyFromServer, resumeRound, ROUND_SLOT, type WwydDeal, type WwydSaved } from "../tools/wwyd-round";
+import { answerStep, dealRound, isEnded, keyFromServer, resumeRound, ROUND_SLOT, type WwydAsk, type WwydDeal, type WwydSaved } from "../tools/wwyd-round";
+import { ChangeTopic, usePlace } from "../topics";
 import { ApiFailure } from "@/api/errors";
 
-const TITLE = "What would you do?";
-const NO_RESUME = "That round can't be carried on. Start new patients.";
+const TITLE = "Patient decisions";
 const RECYCLED = "You have done every case. They come round again, oldest first.";
+const HOW = ["Read the patient, then choose what you would say or do.", "Then see what happens next, and why.", "Your first answer to each step is the one that counts."];
 
 type Answer = { id: string; correct: boolean };
 type Place = { si: number; bi: number; answers: Answer[]; xp: number };
 type Result = { right: number; total: number; xp: number };
+type Open = { deal: WwydDeal; place: Place };
 
 /** A deal or a resume that could not reach the server: about the internet, not an answer. */
 const OFFLINE = "Check your internet and try again.";
@@ -33,101 +34,100 @@ const offline = (e: unknown) => (e instanceof ApiFailure && e.code === "network"
 /** A refusal from the server (not a lost connection): the saved round will not come back. */
 const refused = (e: unknown) => e instanceof ApiFailure && e.code !== "network" && e.code !== "server_error" && e.code !== "unavailable" && e.code !== "rate_limited";
 
+const fresh = async (ask: WwydAsk): Promise<Open> => {
+  const deal = await dealRound(ask);
+  return { deal, place: { si: deal.at, bi: 0, answers: [], xp: 0 } };
+};
+/** Carry on a saved round; one the server refuses (a case gone, the round too old) is forgotten and new patients come instead. */
+const carryOn = async (s: WwydSaved): Promise<Open> => {
+  try {
+    const deal = await resumeRound(s);
+    return { deal, place: { si: deal.at, bi: s.bi < (deal.deck[deal.at]?.beats.length ?? 0) ? s.bi : 0, answers: s.answers, xp: s.xp ?? 0 } };
+  } catch (e) {
+    if (!refused(e)) throw e;
+    saveCase("wwyd", ROUND_SLOT, null);
+    return fresh({});
+  }
+};
+
 /**
- * What would you do, played against the server: a round of patients dealt
- * there, each step graded there after the answer (the first answer counts),
- * XP as the server paid it. A saved round (here or on the website) can be
- * carried on.
+ * Patient decisions (What would you do, law and ethics, when to refer),
+ * played against the server: a round of patients dealt there, each step
+ * graded there after the answer (the first answer counts), XP as the server
+ * paid it. It opens on a patient: the round left half way (here or on the
+ * website), or a new one.
  */
-export function WwydRound({ howTo, saved: savedAtLoad }: { howTo: string[]; saved: WwydSaved | null }) {
-  const entry = caseTool("wwyd");
+export function WwydRound({ saved, ask }: { saved: WwydSaved | null; ask: WwydAsk }) {
   const mv = useMove();
-  const [saved, setSaved] = React.useState(savedAtLoad);
-  const [round, setRound] = React.useState<{ deal: WwydDeal; place: Place; n: number } | null>(null);
+  const place = usePlace("decisions");
+  const [topic, setTopic] = React.useState(ask.topic ?? "all");
+  const [round, setRound] = React.useState<(Open & { n: number }) | null>(null);
   const [result, setResult] = React.useState<Result | null>(null);
-  const [startError, setStartError] = React.useState<string | null>(null);
+  const [failed, setFailed] = React.useState<unknown>(null);
+  const [tries, setTries] = React.useState(0);
   // Coming back to the tool reads the saved round again.
   React.useEffect(() => () => void queryClient.invalidateQueries({ queryKey: toolQuery("wwyd").queryKey }), []);
 
-  const begin = (deal: WwydDeal, place: Place) => {
+  const show = React.useCallback((o: Open) => {
     setResult(null);
-    setRound((r) => ({ deal, place, n: (r?.n ?? 0) + 1 }));
-  };
-  const fresh = async () => {
-    setStartError(null);
-    const d = await mv.run(() =>
-      dealRound().catch((e: unknown) => {
+    setRound((r) => ({ ...o, n: (r?.n ?? 0) + 1 }));
+  }, []);
+  // The first patient, as soon as the screen opens. A topic, a note or one patient asked for by the link comes before the saved round.
+  const first = React.useRef({ saved, ask });
+  React.useEffect(() => {
+    let live = true;
+    const { saved: s, ask: a } = first.current;
+    const wanted = a.item || a.noteId || (a.topic && a.topic !== "all");
+    (s && !wanted ? carryOn(s) : fresh(a)).then(
+      (o) => live && show(o),
+      (e: unknown) => live && setFailed(offline(e)),
+    );
+    return () => {
+      live = false;
+    };
+  }, [show, tries]);
+
+  const again = async (t = topic) => {
+    const o = await mv.run(() =>
+      fresh({ topic: t }).catch((e: unknown) => {
         throw offline(e);
       }),
     );
-    if (d) begin(d, { si: d.at, bi: 0, answers: [], xp: 0 });
+    if (!o) return;
+    setTopic(t);
+    show(o);
   };
-  const carryOn = async (s: WwydSaved) => {
-    setStartError(null);
-    const d = await mv.run(() =>
-      resumeRound(s).catch((e: unknown) => {
-        // Refused (a case gone, the round too old): forget it, so Carry on goes away.
-        if (refused(e)) {
-          saveCase("wwyd", ROUND_SLOT, null);
-          setSaved(null);
-          setStartError(NO_RESUME);
-          return null;
-        }
-        throw offline(e);
-      }),
-    );
-    if (d) begin(d, { si: d.at, bi: s.bi < (d.deck[d.at]?.beats.length ?? 0) ? s.bi : 0, answers: s.answers, xp: s.xp ?? 0 });
-  };
-  const forget = () => {
-    setSaved(null);
-    setRound(null);
-  };
+  const change = <ChangeTopic place={place} at={topic} onPick={(t) => void again(t)} />;
 
   if (result) {
     return (
-      <GameFrame testID="wwyd-end" title={TITLE} thumb={<EndThumb again={() => void fresh()} againLabel="New patients" />}>
-        <EndPanel quiet kicker="Round done" score={String(result.right)} scoreOf={String(result.total)} line="Steps with full marks" right={result.right} total={Math.max(1, result.total)} stats={result.xp > 0 ? [{ label: "XP", value: `+${result.xp}` }] : undefined} />
+      <GameFrame testID="wwyd-end" title={TITLE} thumb={<EndThumb again={() => void again()} againLabel="New patients" />}>
+        <EndPanel quiet score={String(result.right)} scoreOf={`of ${result.total}`} line="Steps with full marks" right={result.right} total={Math.max(1, result.total)} stats={result.xp > 0 ? [{ label: "XP", value: `+${result.xp}` }] : undefined} />
         <MoveError text={mv.error} />
       </GameFrame>
     );
   }
-  if (round) {
-    return (
-      <WwydPlay
-        key={round.n}
-        deal={round.deal}
-        start={round.place}
-        howTo={howTo}
-        onEnded={forget}
-        onNew={() => void fresh()}
-        busy={mv.pending}
-        newError={mv.error}
-        onFinish={(r) => {
-          setSaved(null);
-          setRound(null);
-          setResult(r);
-        }}
-      />
-    );
-  }
+  if (!round) return failed ? <FrameError title={TITLE} web="/practice/scenarios" error={failed} onRetry={() => (setFailed(null), setTries((n) => n + 1))} /> : <FrameLoading title={TITLE} />;
   return (
-    <StartScreen
-      testID="wwyd-start"
-      title={TITLE}
-      line={entry?.line ?? "Tricky patient moments, real consequences."}
-      howTo={howTo}
-      playLabel={saved ? "Carry on" : "Start"}
-      onPlay={() => void (saved ? carryOn(saved) : fresh())}
+    <WwydPlay
+      key={round.n}
+      deal={round.deal}
+      start={round.place}
+      change={change}
+      onNew={() => void again()}
       busy={mv.pending}
-      error={startError ?? mv.error}
-      below={saved ? <Button kind="quiet" label="New patients" onPress={() => void fresh()} disabled={mv.pending} testID="wwyd-new" /> : null}
+      newError={mv.error}
+      onFinish={(r) => {
+        setRound(null);
+        setResult(r);
+      }}
     />
   );
 }
 
 const NO_STEP: Step = { id: "none", kind: "single", prompt: "", options: [], hints: [] };
 
-function WwydPlay({ deal, start, howTo, onEnded, onNew, onFinish, busy, newError }: { deal: WwydDeal; start: Place; howTo: string[]; onEnded: () => void; onNew: () => void; onFinish: (r: Result) => void; busy: boolean; newError: string | null }) {
+function WwydPlay({ deal, start, change, onNew, onFinish, busy, newError }: { deal: WwydDeal; start: Place; change: React.ReactNode; onNew: () => void; onFinish: (r: Result) => void; busy: boolean; newError: string | null }) {
   const mv = useMove();
   const deck = deal.deck;
   const [token, setToken] = React.useState(deal.token);
@@ -221,11 +221,11 @@ function WwydPlay({ deal, start, howTo, onEnded, onNew, onFinish, busy, newError
   const hud = (
     <View style={{ gap: space[2] }}>
       <StepStrip at={si} total={deck.length} marks={caseMarks} />
-      <HudLine left={`${sc.topic} · patient ${si + 1} of ${deck.length}`} right={xp > 0 ? <HudWord testID="wwyd-xp">{`+${xp} XP`}</HudWord> : undefined} />
+      <HudLine left={`${sc.topic} · patient ${si + 1} of ${deck.length}`} right={change} />
     </View>
   );
   return (
-    <GameFrame testID="wwyd-play" title={sc.who} howTo={howTo} hud={hud} confirmLeave scrollKey={`${si}-${bi}`} peek={blocks.length ? { label: "The case", content: <CaseStone blocks={blocks} foldable={false} testID="peek-case" /> } : null} over={ended ? undefined : player.over} thumb={ended ? <Button label="New patients" onPress={onNew} busy={busy} testID="wwyd-new-patients" /> : player.thumb}>
+    <GameFrame testID="wwyd-play" title={sc.who} howTo={HOW} score={xp > 0 ? `+${xp}` : undefined} scoreLabel="Points" hud={hud} scrollKey={`${si}-${bi}`} peek={blocks.length ? { label: "The case", content: <CaseStone blocks={blocks} foldable={false} testID="peek-case" /> } : null} over={ended ? undefined : player.over} thumb={ended ? <Button label="New patients" onPress={onNew} busy={busy} testID="wwyd-new-patients" /> : player.thumb}>
       {deal.recycled && si === 0 && bi === 0 && !player.answered ? (
         <T v="small" tone="link" testID="wwyd-recycled">
           {RECYCLED}

@@ -21,57 +21,6 @@ export const BLITZ_MS = 60_000;
 export const COMBO_STEPS = [3, 6, 10] as const;
 export const multiplier = (combo: number) => (combo >= 10 ? 4 : combo >= 6 ? 3 : combo >= 3 ? 2 : 1);
 
-/* ------------------------------------------------------------------- sort */
-/** src/app/(dashboard)/games/sort/actions.ts */
-export type SortTier = "basic" | "advanced";
-export type SortReveal = { solved: boolean; score: number; tiles: { text: string; group: number; why: string }[]; thresholds: (string | null)[]; module: string; topic: string };
-export type SortView = {
-  mode: "daily" | "practice";
-  tier: SortTier;
-  boardId: string;
-  title: string;
-  difficulty: number;
-  groups: string[];
-  tiles: string[];
-  thresholds: string[] | null;
-  triesUsed: number;
-  done: SortReveal | null;
-  cohort: { played: number; solvedPct: number; scope: "batch" | "everyone" } | null;
-  stored: boolean;
-};
-export type SortLoad = { ok: true; view: SortView };
-export type SortCheck = { ok: true; groupsDone: boolean[]; oneAway: number[]; thresholdWrong: number[]; triesUsed: number; done: SortReveal | null; xp: number; xpSaved: boolean; cohort: SortView["cohort"] };
-export const SORT_MAX_TRIES = 4;
-
-/* --------------------------------------------------------------------- rx */
-/** src/lib/games-sims/rx/rules.ts */
-export type RxKind = "chain" | "mystery" | "puzzle" | "review";
-export type RxMode = "mixed" | RxKind;
-export type RxOpt = { id: string; label: string };
-export type RxCase = { title: string } & (
-  | { kind: "chain"; name: string; brands: string[]; steps: string[][] }
-  | { kind: "mystery"; who: string; story: string; clues: string[]; drug: string; brand: string; options: RxOpt[] }
-  | { kind: "puzzle"; a: string; b: string; aBrands: string[] | null; bBrands: string[] | null; story: string; options: RxOpt[] }
-  | { kind: "review"; who: string; story: string; rx: string[]; options: RxOpt[] }
-);
-export type RxReveal =
-  | { kind: "chain"; name: string; values: string[]; dose: string; level?: string | null; receptor: string; line: string }
-  | { kind: "mystery"; label: string; why: string; not: string | null; receptor: string; drug: string }
-  | { kind: "review"; answer: string; why: string; not: string }
-  | { kind: "puzzle"; label: string; why: string; not: string | null; journey: unknown; receptor: { receptor: string; caption: string } | null; qt: boolean };
-export type RxGraded = { score: number; parts: { ok: boolean; chosen: string | null; correct: string }[] };
-export type RxAnswered = { graded: RxGraded; answer: string; reveal: RxReveal; learn: { id: string; name: string; href?: string }[]; pages: { id: string; name: string }[] };
-export type RxDeal = { ok: true; token: string; run: string; cases: RxCase[] };
-export type RxPick = { ok: true; token: string; step?: { right: boolean; correct: string }; answered?: RxAnswered };
-export const RX_STEPS = [
-  { key: "cls", label: "Class", ask: "What kind of medicine is it?" },
-  { key: "mech", label: "How it works", ask: "How does it work?" },
-  { key: "ae", label: "Watch for", ask: "Which of these is a known side effect?" },
-  { key: "mon", label: "Check", ask: "Which check or step fits this medicine?" },
-] as const;
-export const RX_LIVES = 3;
-export const rxPoints = (score: number, streak: number) => Math.round(score * 100 * (1 + Math.min(5, streak) * 0.1));
-
 /* -------------------------------------------------------------------- mse */
 /** src/lib/games-sims/mse/rules.ts */
 export type MseLevel = 1 | 2 | 3;
@@ -126,14 +75,27 @@ export const ESC_PENALTY_S = 20;
 /* -------------------------------------------------------------- detective */
 /** src/lib/learn/detective-rules.ts, src/lib/cases/fresh.ts */
 export type CaseMark = "started" | "week" | "new" | "done";
-export type DetFamily = "drug" | "disorder" | "mixed";
-export type DetRound = { options: string[]; clue: string; /** Newer servers: a free starting picture, and the options as names. */ picture?: string; names?: string[] };
+/** "mixed" is the older mix (servers before the clinic patients). */
+export type DetFamily = "all" | "patient" | "disorder" | "drug" | "mixed";
+export type DetRound = { options: string[]; clue: string; /** Newer servers: a free starting picture, and the options as names. */ picture?: string; names?: string[]; noHints?: true };
 /** Up to three guided hints: the first free, the next two 5 points each. */
 export const DET_HINT_COST = [0, 5, 5] as const;
 export type DetDeal = { ok: true; token: string; run: string; rounds: DetRound[]; marks: CaseMark[]; recycled: boolean };
 export const DET_POINTS = [40, 30, 20, 10] as const;
 export const DET_WRONG = 5;
 export const DET_CLUES = 4;
+
+/** After a clinic patient: the expert's list in order, the next question to ask, and the lesson. */
+export type DetClinic = { list: string[]; next: string; lesson: string };
+export type DetGuess = { ok: true; right: boolean; answer: string | null; item?: string; clinic?: DetClinic; /** What the wrong pick is, and what the answer is. */ whyNot?: string; why?: string };
+
+/* ------------------------------------------------------------------ quiz */
+/** src/lib/quick/types.ts: Quick quiz and Revise today. One question at a time; the answer comes only after picking. */
+export type QuizView = { n: number; topic: string; case?: string; lines?: string[]; prompt: string; options: string[]; exam?: PrepQView; again?: true };
+export type QuizReveal = { picked: number; correct: boolean; answer: number; why: string; whyNot?: string; learn?: { label: string; href: string } };
+export type QuizEnd = { right: number; total: number; xp: number; missed: { prompt: string; answer: string }[] };
+export type QuizDeal = { ok: true; token: string; total: number; topic: string; question: QuizView } | { ok: true; empty: true };
+export type QuizAnswer = { ok: true; token: string; reveal: QuizReveal; next: QuizView | null; end?: QuizEnd };
 
 /* ------------------------------------------------------------------ daily */
 /** src/lib/games/daily/view.ts, engine.ts */
@@ -291,18 +253,7 @@ export type ProgressSnapshot = { owner: string | null; rows: { item: string; sta
 
 /* ================================================= drawn on the phone */
 
-/** What the Comorbid screen draws, built on the phone from the server's comorbid.state game (src/practise/games/comorbid.tsx). */
-export type CoCard = { uid: string; kind: "sym" | "rule" | "clear"; id: string; label: string; line: string };
-export type CoView = {
-  ok: true;
-  token: string;
-  you: { dx: { id: string; name: string; rule: string; need: number }; hand: CoCard[]; built: { id: string; label: string }[]; blocked: { id: string; label: string } | null };
-  rival: { name: string; built: { id: string; label: string }[]; blocked: { id: string; label: string } | null; hand: number };
-  turn: "you" | "rival";
-  deck: number;
-  log: { who: "you" | "rival"; text: string; ok: boolean }[];
-  winner: "you" | "rival" | "draw" | null;
-  /** Once the game is over: the rival's diagnosis. */
+/** Once the game is over: the rival's diagnosis. */
   rivalDx: { id: string; name: string } | null;
   xp?: number;
 };

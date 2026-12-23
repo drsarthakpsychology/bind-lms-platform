@@ -1,9 +1,8 @@
 /**
- * Mock Smart practice (mock builds only): the coach, the quiz path, a lesson,
- * the review and the revise list, in the server's shapes. The keys live
+ * Mock lesson quizzes and the daily goal (mock builds only), in the server's shapes. The keys live
  * here, never in a screen. Sample content written for the mock.
  */
-import type { SmartAnswer, SmartCoach, SmartCoachCheck, SmartCoachStep, SmartItem, SmartMore, SmartPayout, SmartPlay, SmartQuizzes, SmartRevise } from "@/api/contract";
+import type { SmartAnswer, SmartItem, SmartPayout, SmartPlay, SmartQuizzes } from "@/api/contract";
 
 type Key = { item: SmartItem; right: (a: SmartAnswer) => boolean; answer: string; student: string; clinician: string };
 
@@ -45,11 +44,10 @@ const ITEMS: Key[] = [
   },
 ];
 
-const state = { stars: 0, goal: 20, coachRight: 0 };
+const state = { stars: 0, goal: 20 };
 export function resetSmart() {
   state.stars = 0;
   state.goal = 20;
-  state.coachRight = 0;
 }
 
 const payout = (right: number, total: number): SmartPayout => ({
@@ -63,8 +61,6 @@ const payout = (right: number, total: number): SmartPayout => ({
   goalHit: false,
   level: { level: 2, title: "Observer", toNext: 120, nextTitle: "Note taker" },
 });
-
-export const smartMore = (): SmartMore => ({ v: 1, revise: 2, coachPct: 12, nextLesson: state.stars ? null : { id: "signs-1", title: "Words for what you see" } });
 
 export const smartQuizzes = (): SmartQuizzes => ({
   v: 1,
@@ -80,7 +76,6 @@ export const setGoal = (g: unknown) => {
 };
 
 export function smartPlay(id: string): SmartPlay | null {
-  if (id === "review") return { v: 1, id, title: "Review", mode: "review", items: [ITEMS[0]!.item], run: "mock-run-review" };
   if (id !== "signs-1" && id !== "signs-2") return null;
   return { v: 1, id, title: id === "signs-1" ? "Words for what you see" : "Mood words", mode: "lesson", items: ITEMS.map((k) => k.item), run: `mock-run-${id}` };
 }
@@ -92,7 +87,7 @@ export function smartCheck(item: string, answer: SmartAnswer) {
   const correct = k.right(answer);
   return { correct, answer: k.answer, student: k.student, clinician: k.clinician, receipt: `r${++n}:${item}:${correct ? 1 : 0}` };
 }
-export function smartFinish(id: string, receipts: unknown) {
+export function smartFinish(receipts: unknown) {
   const list = Array.isArray(receipts) ? (receipts as string[]) : [];
   const seen = new Map<string, boolean>();
   for (const r of list) {
@@ -101,73 +96,6 @@ export function smartFinish(id: string, receipts: unknown) {
   }
   const right = [...seen.values()].filter(Boolean).length;
   const p = payout(right, seen.size);
-  if (id !== "review") state.stars = Math.max(state.stars, p.stars);
+  state.stars = Math.max(state.stars, p.stars);
   return { payout: p };
 }
-
-const COACH: { id: string; term: string; meaning: string }[] = [
-  { id: "c1", term: "Anhedonia", meaning: "No pleasure from things that used to feel good" },
-  { id: "c2", term: "Avolition", meaning: "Hard to start or keep going with tasks" },
-];
-const ask = (c: (typeof COACH)[number], reason: string, again = false): SmartCoachStep => ({
-  kind: "ask",
-  reason,
-  format: "pick-term",
-  prompt: "Which term is this?",
-  question: `"${c.meaning}"`,
-  options: COACH.map((x, k) => ({ id: String(k), text: x.term })),
-  ticket: `t:${c.id}:${again ? 1 : 0}`,
-});
-const teach = (c: (typeof COACH)[number], reason: string): SmartCoachStep => ({ kind: "teach", reason, domain: "Signs and symptoms", term: c.term, meaning: c.meaning, clinician: `${c.term}: ask how a usual week looks.`, hook: null, mixed: false, near: [] });
-
-export function smartCoach(domain: string | null): SmartCoach {
-  const d = domain || "all";
-  return {
-    v: 1,
-    domain: d,
-    title: d === "all" ? "Mixed coaching" : "Signs and symptoms",
-    domains: [{ id: "psychopathology", title: "Signs and symptoms" }],
-    mastery: { pct: 12, seen: 4, total: 40, mastered: 1 },
-    mixups: [{ a: "Anhedonia", b: "Avolition", times: 2 }],
-    steps: [teach(COACH[0]!, "New concept"), ask(COACH[0]!, "New concept"), ask(COACH[1]!, "Due for review")],
-    run: "mock-coach-run",
-  };
-}
-export function smartCoachCheck(ticket: string, pick: string | null): SmartCoachCheck {
-  const [, id, again] = ticket.split(":");
-  const c = COACH.find((x) => x.id === id) ?? COACH[0]!;
-  const chosen = COACH[Number(pick)];
-  const correct = chosen?.id === c.id;
-  return {
-    correct,
-    term: c.term,
-    meaning: c.meaning,
-    clinician: `${c.term}: ask how a usual week looks.`,
-    level: correct ? 2 : 0,
-    picked: correct || !chosen ? null : { term: chosen.term, meaning: chosen.meaning },
-    again: correct || again === "1" ? [] : [teach(c, "Let's lock this one in"), ask(c, "Second chance", true)],
-    receipt: `k:${c.id}:${correct ? 1 : 0}`,
-  };
-}
-export function smartCoachFinish(receipts: unknown) {
-  const list = Array.isArray(receipts) ? (receipts as string[]) : [];
-  const seen = new Map<string, boolean>();
-  for (const r of list) {
-    const [, id, ok] = r.split(":");
-    if (id && !seen.has(id)) seen.set(id, ok === "1");
-  }
-  const right = [...seen.values()].filter(Boolean).length;
-  return { payout: { ...payout(right, seen.size), stars: 0 as const }, changed: [...seen.entries()].map(([id, ok]) => ({ term: COACH.find((x) => x.id === id)?.term ?? id, before: 1, after: ok ? 2 : 0 })) };
-}
-
-export const smartRevise = (): SmartRevise => ({
-  v: 1,
-  status: "ready",
-  minutes: 8,
-  today: [
-    { id: "review", kind: "review", title: "Review questions you missed", why: "They are due today", minutes: 3, open: { screen: "review" } },
-    { id: "coach-psychopathology", kind: "coach", title: "Coach: Signs and symptoms", why: "Terms you mixed up", minutes: 5, open: { screen: "coach", domain: "psychopathology" } },
-  ],
-  later: [{ id: "refresh-m1", kind: "refresh", title: "Look again at Mood disorders", why: "Last read two weeks ago", minutes: 6, when: "Tomorrow", open: { screen: "target", target: { screen: "study", web: "/study" } } }],
-  week: { days: ["2026-12-09", "2026-12-10", "2026-12-11", "2026-12-12", "2026-12-13", "2026-12-14", "2026-12-15"].map((day, i) => ({ day, active: i % 2 === 0 })), modules: 2 },
-});

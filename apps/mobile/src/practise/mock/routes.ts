@@ -18,40 +18,28 @@ const practice = (tool: string | null, web: string): AppTarget => ({ screen: "pr
 const game = (g: string, web: string): AppTarget => ({ screen: "game", game: g, web });
 const row = (id: string, title: string, meta: string, kind: C.PractiseRow["kind"], target: AppTarget, extra: Partial<C.PractiseRow> = {}): C.PractiseRow => ({ id, title, meta, kind, target, trailing: null, locked: false, play: "native", ...extra });
 
+const topic = (id: string, label: string, line: string) => ({ id, label, line });
 export function hub(): C.PractiseHubData {
-  const { doneItems } = caseState;
+  const { doneItems, started } = caseState;
+  const half = (tool: string) => ([...started.keys()].some((k) => k.startsWith(`${tool}:`)) ? "Half way" : null);
   return {
     v: 1,
-    cases: [
-      row("daily", "Case of the day", "One new patient a day. Name it in as few clues as you can.", "case", practice("daily", "/practice/daily"), { trailing: doneItems.has("daily:today") ? "Done today" : null }),
-      row("detective", "Clinic detective", "Name the disorder or medicine from clues.", "case", practice("detective", "/practice/detective")),
-      row("wwyd", "What would you do?", "Tricky patient moments, real consequences.", "case", practice("scenarios", "/practice/scenarios"), { trailing: "In progress" }),
-      row("two-minute", "Two-minute clinic", "A patient, two minutes, your differential.", "case", practice("two-minute-clinic", "/practice/two-minute-clinic")),
-      row("terms", "Say it clinically", "Everyday words into case-sheet words.", "case", practice("terms", "/practice/terms")),
-      row("judgment", "Judgment calls", "New facts change the odds.", "case", practice("judgment", "/practice/judgment")),
-      row("mse", "Mental state exam", "Describe what you see before you label it.", "case", practice("mse", "/practice/mse")),
-      row("formulation", "Build the formulation", "Sort the 5Ps and see the story of the case.", "case", practice("formulation", "/practice/formulation")),
-      row("osce", "OSCE stations", "One task, out loud, against the clock.", "case", practice("osce", "/practice/osce")),
-      row("landmark", "Landmark cases", "Famous cases: what was believed, and what held up.", "case", practice("landmark", "/practice/landmark")),
-      row("ethics", "Ethics, law & referral", "What to do, then the law behind it.", "case", practice("ethics", "/practice/ethics")),
-      row("out-of-depth", "Know when to refer", "Know when a case needs someone else.", "case", practice("out-of-depth", "/practice/out-of-depth")),
-      row("weak-spots", "Weak spots", "A short drill on what you miss most.", "case", practice("weak-spots", "/practice/weak-spots")),
-      row("testing", "Testing Lab", "Give, score and report on tests.", "case", practice("testing", "/practice/testing"), { play: "web" }),
-      row("consulting-room", "Consulting Room", "Interview a patient out loud.", "case", { screen: "unknown", web: "/practice/consulting-room" }, { play: "web" }),
+    places: [
+      { id: "daily", title: "Daily case", line: "Work out the diagnosis", state: doneItems.has("daily:today") ? "Done today" : null, target: practice("daily", "/practice/daily") },
+      { id: "clues", title: "Guess from clues", line: "Recognise it", state: half("detective"), target: practice("detective", "/practice/detective"), topics: [topic("all", "Everything", "Patients, disorders and medicines."), topic("disorder", "Disorders", "Name the disorder from its clues."), topic("drug", "Medicines", "Name the medicine from its clues.")] },
+      { id: "decisions", title: "Patient decisions", line: "Choose what to do", state: half("wwyd"), target: practice("scenarios", "/practice/scenarios"), topics: [topic("all", "Everything", "A mix, with the ones you got wrong."), topic("law", "Law and ethics", "What to do, and the law behind it.")], more: { title: "Longer cases", choices: [{ ...topic("week", "One patient, a whole week", "Your choices change the ending."), target: game("ward", "/games/ward") }, { ...topic("together", "Solve a case together", "With your team, or alone."), target: game("escape", "/games/escape") }] } },
+      { id: "quiz", title: "Quick quiz", line: "Test your facts", state: null, target: game("quiz", "/games/quiz"), topics: [topic("all", "Everything", "A mix that leans on what you got wrong."), topic("medicines", "Medicines", "How they work, side effects, risky mixes, prescriptions.")], more: { title: "Other ways to play", choices: [{ ...topic("clock", "Against the clock", "One minute. Beat your best."), target: game("blitz", "/games/blitz") }, { ...topic("classmate", "Play a classmate", "The same patients, at the same time."), target: game("duel", "/games/duel") }] } },
+      { id: "mse", title: "Mental state exam", line: "Name what you see", state: null, target: game("mse", "/games/mse") },
+      { id: "revise", title: "Revise today", line: "Everything due again", state: "3 due", target: { screen: "unknown", web: "/revise" } },
+      { id: "exam", title: "Exam practice", line: "Questions, mock tests, interview", state: null, target: practice(null, "/prep") },
     ],
-    games: [
-      row("blitz", "Blitz", "Fast facts against the clock.", "game", game("blitz", "/games/blitz")),
-      row("sort", "Criteria sort", "Sort criteria into look-alike disorders.", "game", game("sort", "/games/sort")),
-      row("mse-lab", "MSE Lab", "Tag every finding in an interview.", "game", game("mse", "/games/mse")),
-      row("ward", "Ward Week", "One patient. Your choices change the ending.", "game", game("ward", "/games/ward")),
-      row("rx", "Rx Detective", "Medicines, receptors and risky mixes.", "game", game("rx", "/games/rx")),
-      row("duel", "Differential duel", "1v1 on look-alike diagnoses. Live or against the bot.", "game", game("duel", "/games/duel")),
-      row("escape", "Team Escape Room", "Race other teams through linked clues.", "game", game("escape", "/games/escape")),
-      row("comorbid", "Comorbid", "A card duel. Build a diagnosis; block your rival with rule-outs.", "game", game("comorbid", "/games/comorbid")),
-    ],
-    prep: [row("prep", "Exam Prep", "Questions with answers and explanations", "prep", practice("prep", "/prep"))],
-    boards: [row("league", "League", "Points from everything you practise, this week", "board", { screen: "unknown", web: "/leaderboard" }, { trailing: "This week" }), row("quiz", "Games board", "Your best game scores", "board", { screen: "unknown", web: "/games/leaderboard" }, { trailing: "This week" })],
-    newCases: { practice: "120+ new cases", games: null },
+    practical: [{ id: "osce", title: "Practical exam", line: "One task, out loud, against the clock", target: practice("osce", "/practice/osce") }],
+    // What older apps draw.
+    cases: [row("daily", "Daily case", "One new patient a day.", "case", practice("daily", "/practice/daily")), row("detective", "Guess from clues", "Name it from clues.", "case", practice("detective", "/practice/detective")), row("wwyd", "Patient decisions", "Choose what to do.", "case", practice("scenarios", "/practice/scenarios"))],
+    games: [row("mse-lab", "Mental state exam", "Name what you see in an interview.", "game", game("mse", "/games/mse"))],
+    prep: [row("prep", "Exam practice", "Questions with answers and explanations", "prep", practice("prep", "/prep"))],
+    boards: [row("league", "League", "Points from everything you practise, this week", "board", { screen: "unknown", web: "/leaderboard" }, { trailing: "This week" })],
+    newCases: { practice: null, games: null },
     resume: null,
   };
 }
@@ -179,10 +167,6 @@ export function prepTopic(subject: string, topic: string, n: number): C.PrepSet 
   const open = tp.ids.findIndex((q) => !prepData.answered.has(q));
   const first = n || (open < 0 ? 1 : 1 + Math.floor(open / SET));
   return setOf(tp.title, tp.ids, first, `${subject}/${topic}`);
-}
-export function prepSmart(): C.PrepSet {
-  const ids = prepData.PREP.filter((q) => !prepData.answered.get(q.id)).slice(0, SET).map((q) => q.id);
-  return { ...setOf("Smart practice", ids, 1, "smart"), sets: [] };
 }
 export function prepList(list: string): C.PrepSet {
   const ids = list === "saved" ? [...saved] : [...prepData.answered.entries()].filter(([, v]) => !v).map(([k]) => k);

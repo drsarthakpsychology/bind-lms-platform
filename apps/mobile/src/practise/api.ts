@@ -148,11 +148,10 @@ export function noteAnswers(tool: string, answers: { item: string; correct: bool
 
 export type PrepSetParams = { subject?: string; topic?: string; set?: string; list?: string };
 
-/** The server route for one Exam Prep set (a topic's set, Smart practice, or the Saved and Wrong lists). */
+/** The server route for one Exam Prep set (a topic's set, or the saved questions). */
 export function prepSetPath(p: PrepSetParams): string {
   const enc = encodeURIComponent;
-  if (p.list === "smart") return "/prep/smart";
-  if (p.list === "saved" || p.list === "wrong") return `/prep/lists/${p.list}`;
+  if (p.list === "saved") return "/prep/lists/saved";
   return `/prep/subjects/${enc(p.subject ?? "")}/topics/${enc(p.topic ?? "")}${p.set ? `?set=${enc(p.set)}` : ""}`;
 }
 

@@ -9,6 +9,7 @@ import { go, pushOnce } from "@/api/prefetch";
 import { useCourse, useCourses, useMe, useStudyHome } from "@/api/queries";
 import { Block, BlockGrid, Button, Jyo, Label, Pebbles, QuietEmpty, Screen, Skeleton } from "@/ds";
 import { toast } from "@/ds/toast";
+import { LabShelf } from "@/lab/entries";
 import { Enter, ProgressFill, StaggerList } from "@/motion";
 import { openTarget } from "@/nav/targets";
 import { hasStudy, STUDY_MODULES, STUDY_NOTES } from "@/nav/study";
@@ -24,6 +25,7 @@ import { Group, Pill, StateMark, Tile, TilesSkeleton } from "./parts";
  *   2. Medicines (blue), Study, Quick notes, Lectures
  *   3. this week's lectures and what is due
  *   4. Assignments, Doubts, Saved
+ *   5. the Casebook and the Lab, when they are open
  */
 
 /** The next lecture, with how much of the course is watched. */
@@ -137,6 +139,11 @@ export function LearnHub() {
               ...(studyOn ? [{ label: "Saved", icon: Bookmark, onPress: () => pushOnce("/saved"), testID: "learn-saved" }] : []),
             ]}
           />
+        </Enter>
+      ) : null}
+      {studyOn && !loading && !nothing ? (
+        <Enter i={5}>
+          <LabShelf />
         </Enter>
       ) : null}
       <View style={{ height: layout.gutter - space[4] }} />

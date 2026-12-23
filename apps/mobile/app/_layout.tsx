@@ -256,8 +256,6 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="game/leaderboard" options={{ title: "" }} />
       <Stack.Screen name="shop" options={{ title: "" }} />
       <Stack.Screen name="case/[id]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
-      <Stack.Screen name="case/library" options={{ title: "" }} />
-      <Stack.Screen name="practise/[group]" options={{ title: "" }} />
       <Stack.Screen name="prep/index" options={{ title: "" }} />
       <Stack.Screen name="prep/[subject]" options={{ title: "" }} />
       <Stack.Screen name="prep/set" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
@@ -265,10 +263,7 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="prep/mock/index" options={{ title: "" }} />
       <Stack.Screen name="prep/mock/[spec]" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       <Stack.Screen name="prep/mock/result/[id]" options={{ title: "" }} />
-      <Stack.Screen name="prep/smart/quizzes" options={{ title: "" }} />
-      <Stack.Screen name="prep/smart/revise" options={{ title: "" }} />
       <Stack.Screen name="prep/smart/play" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
-      <Stack.Screen name="prep/smart/coach" options={{ headerShown: false, ...m.play, gestureEnabled: false }} />
       {/* Opened from the Notes hub's shelves: the shelf grows into the screen. */}
       <Stack.Screen name="medicines" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="notes/index" options={({ route }) => ({ title: "", ...growOr(route.key ?? route.name, m.push, reduce) })} />
@@ -298,8 +293,6 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="casebook/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="casebook/saved" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="casebook/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-      <Stack.Screen name="ethics/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
-      <Stack.Screen name="ethics/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.play, reduce), gestureEnabled: false })} />
       <Stack.Screen name="interview/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="selfcheck/index" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="selfcheck/[id]" options={({ route }) => ({ headerShown: false, ...growOr(route.key ?? route.name, m.push, reduce) })} />

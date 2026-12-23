@@ -8,6 +8,7 @@ import { cleanItem, mergeHistory, type HistoryRow } from "@/lib/history/order";
 import { freshRound, arrangeCases, type CaseMark } from "@/lib/cases/fresh";
 import { ownerTag } from "@/lib/cases/progress";
 import { clinicOf, clueOf, deal, hintOf, itemOf, judge, poolFor, ROUNDS, type DealToken, type DealtRound, type Family } from "@/lib/learn/detective-deal";
+import { conceptById } from "@/lib/learn/concepts";
 import { FAMILIES, type ClinicReveal } from "@/lib/learn/detective-rules";
 import { detectiveCase, detectiveMask as mask } from "@/lib/learn/detective-server";
 
@@ -77,7 +78,7 @@ export async function detectiveAllClues(token: string, round: number): Promise<{
   return c ? { ok: true, clues: [...c.clues] } : { ok: false, error: FAIL };
 }
 
-export type GuessResult = { ok: true; right: boolean; answer: string | null; /** The case's id in the answer history, once it is over. */ item?: string; clinic?: ClinicReveal } | { ok: false; error: string };
+export type GuessResult = { ok: true; right: boolean; answer: string | null; /** The case's id in the answer history, once it is over. */ item?: string; clinic?: ClinicReveal; /** After a wrong guess: what the picked one is, so it is clear why it does not fit. */ whyNot?: string; /** Once it is over: what the answer is, in plain words. */ why?: string } | { ok: false; error: string };
 
 /**
  * Check a guess. The answer comes back only when right, or when the round is
@@ -91,8 +92,11 @@ export async function detectiveGuess(token: string, round: number, guess: string
   const res = judge(c, guess, final === true);
   const run = verify<DealToken>(token)?.run ?? "";
   const { result: first } = await oncePerStep(me.id, "detective", run, `${round}`, () => ({ ok: res.right }));
-  if (res.answer === null) return { ok: true, ...res };
+  const not = res.right ? undefined : conceptById(guess)?.student;
+  const whyNot = not ? { whyNot: not } : {};
+  if (res.answer === null) return { ok: true, ...res, ...whyNot };
   await record(me.id, "detective", itemOf(c), first?.ok === true).catch(() => false);
   const clinic = clinicOf(c);
-  return { ok: true, ...res, item: itemOf(c), ...(clinic ? { clinic } : {}) };
+  const why = conceptById(res.answer)?.student ?? clinic?.lesson;
+  return { ok: true, ...res, item: itemOf(c), ...(clinic ? { clinic } : {}), ...whyNot, ...(why ? { why } : {}) };
 }

@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { Redirect, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { QuietEmpty } from "@/ds";
@@ -11,6 +11,16 @@ import { InvestigateScreen } from "./investigate";
 import { ToolCaseScreen } from "./tool";
 import { RichCaseScreen } from "../player/rich";
 import { SHOWN } from "@/lib/shown";
+
+/** Case tools that became part of a game. Old links and what this phone remembers still open the right thing. */
+export const MOVED_CASES: Record<string, string> = {
+  "say-it": "/game/quiz?topic=words",
+  landmark: "/game/quiz?topic=famous",
+  ethics: "/case/wwyd?topic=law",
+  "out-of-depth": "/case/wwyd?topic=refer",
+  "two-minute": "/case/detective?topic=patient",
+  library: "/practise",
+};
 
 /** Every case tool by its id (/case/:id). */
 export function CaseRoute() {
@@ -31,6 +41,8 @@ export function CaseRoute() {
       </AccentProvider>
     );
   const screen = t?.kind === "daily" ? <DailyCase /> : t?.kind === "detective" ? <DetectiveCase /> : t?.kind === "tool" && t.toolId ? <ToolCaseScreen key={t.toolId} tool={t.toolId} /> : null;
+  const moved = MOVED_CASES[String(id)];
+  if (moved) return <Redirect href={moved as never} />;
   if (screen) return <AccentProvider value={accentFor(String(id))}>{screen}</AccentProvider>;
   return (
     <GameFrame title="Case">

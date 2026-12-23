@@ -21,7 +21,7 @@ import { SoonState } from "./soon";
 import { beats, ClosingRule, Confetti, curves, dur, PixelBurst, presets, Press, shift, ProgressRing, RollingNumber, scaled, springs, staggerDelay, useCelebrate, useMotionTier } from "@/motion";
 import { MaskUp, PixelLoader, useSlow } from "@/moments/parts";
 import { emblemOn, useGameAccent } from "./accents";
-import { ALL_ENTRIES, type Icon } from "./catalog";
+import { iconOf, type Icon } from "./catalog";
 import { EntryIcon } from "./icons";
 import { Bump } from "./fx";
 import { moodForScore, reactions, StickerLayer } from "./reactions";
@@ -375,7 +375,7 @@ export function StartScreen<V extends string>({
   const c = useTheme();
   const reduce = useReducedMotion();
   const [help, setHelp] = React.useState(false);
-  const mark = icon ?? ALL_ENTRIES.find((e) => e.title === title)?.icon;
+  const mark = icon ?? iconOf(title);
   // The rules show in the empty middle until the first Play on this phone; after that, one link.
   const rules = useSeen(`howto.${testID ?? title}`);
   const play = () => {

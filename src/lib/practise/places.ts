@@ -19,6 +19,34 @@ export const PLACES: readonly Place[] = [
   { id: "exam", href: "/prep", title: "Exam practice", skill: "Questions, mock tests, interview", kind: "exam", icon: "clipboardCheck" },
 ];
 
+/** Other ways to play one game, in its "Change topic" sheet. `needs`: a switch of its own. */
+export type More = { id: string; label: string; line: string; href: string; needs?: string };
+export const MORE: Partial<Record<PlaceId, { title: string; choices: readonly More[] }>> = {
+  quiz: {
+    title: "Other ways to play",
+    choices: [
+      { id: "clock", label: "Against the clock", line: "One minute. Beat your best.", href: "/games/blitz" },
+      { id: "classmate", label: "Play a classmate", line: "The same patients, at the same time.", href: "/games/duel" },
+    ],
+  },
+  decisions: {
+    title: "Longer cases",
+    choices: [
+      { id: "week", label: "One patient, a whole week", line: "Your choices change the ending.", href: "/games/ward" },
+      { id: "together", label: "Solve a case together", line: "With your team, or alone.", href: "/games/escape" },
+    ],
+  },
+  // Writing the findings in your own words waits until its marking is checked.
+  mse: { title: "Other ways to play", choices: [{ id: "write", label: "Write it yourself", line: "Describe what you see, then compare.", href: "/practice/mse", needs: "mse" }] },
+};
+
+/** The other ways this account may open for one game, or null. */
+export function openMore(id: PlaceId, { blocked = [], flags = {} }: Access): { title: string; choices: More[] } | null {
+  const m = MORE[id];
+  const choices = m?.choices.filter((x) => (!x.needs || flags[x.needs] === "unlocked") && !blockedBy(x.href, blocked)) ?? [];
+  return m && choices.length ? { title: m.title, choices } : null;
+}
+
 /** The places this account may open. All of them come with Study; lectures-only accounts have none. */
 export function openPlaces({ scope = "full", showStudy = false, blocked = [] }: Access): Place[] {
   if (scope === "lectures_only" || !showStudy) return [];

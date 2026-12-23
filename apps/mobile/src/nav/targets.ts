@@ -6,8 +6,23 @@ import { openWebsite } from "@/ds/query";
 import { STUDY_MODULES, STUDY_NOTES } from "./study";
 
 /** Practise case tools the app has (src/practise/catalog.ts), and the website's names for them. */
-const CASE_TOOLS = new Set(["daily", "detective", "wwyd", "two-minute", "say-it", "judgment", "ethics", "landmark", "osce", "mse-trainer", "formulation", "out-of-depth", "weak-spots"]);
-const WEB_TOOL: Record<string, string> = { scenarios: "wwyd", terms: "say-it", mse: "mse-trainer", "two-minute-clinic": "two-minute" };
+const CASE_TOOLS = new Set(["daily", "detective", "wwyd", "judgment", "osce", "mse-trainer", "formulation", "weak-spots"]);
+const WEB_TOOL: Record<string, string> = { scenarios: "wwyd", mse: "mse-trainer" };
+/** Practice pages that became part of one of the five games: the same places the website sends them. */
+const MOVED: Record<string, string> = {
+  "practice/terms": "/game/quiz?topic=words",
+  "practice/landmark": "/game/quiz?topic=famous",
+  "practice/ethics": "/case/wwyd?topic=law",
+  "practice/out-of-depth": "/case/wwyd?topic=refer",
+  "practice/two-minute-clinic": "/case/detective?topic=patient",
+  "practice/library": "/practise",
+  "games/rx": "/game/quiz?topic=medicines",
+  "games/sort": "/game/quiz?topic=apart",
+  "games/comorbid": "/game/quiz?topic=apart",
+  "games/coach": "/game/quiz",
+  "games/quizzes": "/game/quiz",
+  "games/revise": "/game/revise",
+};
 
 /** The first tab for this account. */
 export function homeHref(me: Me | null): string {
@@ -54,12 +69,10 @@ export function nativeFor(web: string | undefined): string | null {
   const [a, b, c, d, e] = seg;
   if (a === "prep") {
     if (!b) return "/prep";
-    if (b === "smart" && c === "coach") return `/prep/smart/coach${q.get("domain") ? `?domain=${enc(q.get("domain")!)}` : ""}`;
-    if (b === "smart" && c === "quizzes") return "/prep/smart/quizzes";
-    if (b === "smart" && c === "revise") return "/prep/smart/revise";
-    if (b === "smart" && c === "play") return q.get("mode") === "review" ? "/prep/smart/play?mode=review" : q.get("lesson") ? `/prep/smart/play?lesson=${enc(q.get("lesson")!)}` : "/prep/smart/quizzes";
-    if (b === "smart" || b === "review") return "/prep/set?list=smart";
-    if (b === "wrong" || b === "saved") return `/prep/set?list=${b}`;
+    if (b === "smart" && c === "play" && q.get("lesson")) return `/prep/smart/play?lesson=${enc(q.get("lesson")!)}`;
+    if (b === "smart" && (c === "coach" || c === "quizzes")) return "/game/quiz";
+    if (b === "smart" || b === "review" || b === "wrong") return "/game/revise";
+    if (b === "saved") return "/prep/set?list=saved";
     if (b === "mock") {
       if (c === "result" && d) return `/prep/mock/result/${enc(d)}`;
       return c ? `/prep/mock/${enc(c)}` : "/prep/mock";
@@ -78,14 +91,24 @@ export function nativeFor(web: string | undefined): string | null {
     if (c && c !== "learn") return `/medicine/${enc(c)}`;
     return "/medicines";
   }
+  if (a === "revise") return "/game/revise";
+  const moved = b ? MOVED[`${a}/${b}`] : undefined;
+  if (moved) return moved;
+  /** The game, on the topic, the note or the one patient the link asks for. */
+  const on = (href: string, ...keys: string[]) => {
+    const kept = keys.flatMap((k) => (q.get(k) ? [`${k}=${enc(q.get(k)!)}`] : []));
+    return kept.length ? `${href}?${kept.join("&")}` : href;
+  };
   if (a === "practice") {
+    if (b === "daily" && q.get("investigate")) return "/case/investigate";
+    if (b === "scenarios") return on("/case/wwyd", "topic", "note", "item");
+    if (b === "detective") return on("/case/detective", "topic");
     if (b === "medicines") return c ? `/medicine/${enc(c)}` : "/medicines";
-    if (b === "library") return "/case/library";
-    if (b === "ethics") return "/ethics";
     if (b === "leaderboard") return "/game/leaderboard";
     return null;
   }
   if (a === "games") {
+    if (b === "quiz") return on("/game/quiz", "topic");
     if (b === "leaderboard") return "/game/leaderboard";
     if (b === "progress") return "/progress";
     if (b === "lab") return c === "cases" ? (d ? `/casebook/${enc(d)}` : "/casebook") : c ? `/lab/${enc(c)}` : "/lab";
@@ -152,7 +175,6 @@ export function hrefFor(t: AppTarget): string | null {
       if (!t.tool) return "/practise";
       if (t.tool === "prep") return "/prep";
       if (t.tool === "medicines") return "/medicines";
-      if (t.tool === "ethics") return "/ethics";
       if (t.tool.startsWith("case-") || CASE_TOOLS.has(t.tool)) return `/case/${encodeURIComponent(WEB_TOOL[t.tool] ?? t.tool)}`;
       if (WEB_TOOL[t.tool]) return `/case/${WEB_TOOL[t.tool]}`;
       return "/practise";

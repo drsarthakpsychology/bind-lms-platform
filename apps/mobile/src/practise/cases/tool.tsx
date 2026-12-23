@@ -13,7 +13,7 @@ import type { CaseMark, PractiseRecordKind } from "../contract";
 import { formatDomainKey } from "../tools/mse";
 import { API_TOOL, arrange, buildDefs, clinicKey, countsRight, grade, HISTORY_TOOL, PROGRESS_TOOL, recordsFor, type Def } from "../tools/engine";
 import { useOsceLater } from "../tools/osce-later";
-import { isDealt, savedRound } from "../tools/wwyd-round";
+import { isDealt, ROUND_SLOT, savedRound } from "../tools/wwyd-round";
 import { WwydRound } from "./wwyd";
 import { Feel, Flip, Rise, Stagger } from "../fx";
 import { caseTool } from "../catalog";
@@ -58,7 +58,7 @@ const SEED = String(Math.floor(Math.random() * 1e9));
  */
 export function ToolCaseScreen({ tool }: { tool: ToolId }) {
   const entry = caseTool(tool);
-  const params = useLocalSearchParams<{ item?: string }>();
+  const params = useLocalSearchParams<{ item?: string; topic?: string; note?: string }>();
   const q = useTool(API_TOOL[tool]);
   const title = entry?.title ?? q.data?.title ?? "Practice";
   const list = React.useMemo(() => (q.data ? arrange(buildDefs(tool, q.data.data, SEED), q.data.cases) : null), [q.data, tool]);
@@ -66,7 +66,7 @@ export function ToolCaseScreen({ tool }: { tool: ToolId }) {
   if (!list || !q.data) return <FrameLoading title={title} />;
   const howTo = q.data.howTo.length ? q.data.howTo : HOW[tool];
   // Newer servers deal and grade What would you do there: no cases on the phone.
-  if (tool === "wwyd" && isDealt(q.data.data)) return <WwydRound howTo={[...HOW.wwyd, "Your first answer to each step is the one that counts."]} saved={savedRound(q.data.cases)} />;
+  if (tool === "wwyd" && isDealt(q.data.data)) return <WwydRound key={`${params.topic ?? ""}|${params.note ?? ""}|${params.item ?? ""}`} saved={savedRound(q.data.cases)} ask={{ ...(params.topic ? { topic: params.topic } : {}), ...(params.note ? { noteId: params.note } : {}), ...(params.item && params.item !== ROUND_SLOT ? { item: params.item } : {}) }} />;
   return <ToolCases tool={tool} title={title} line={entry?.line ?? ""} howTo={howTo} list={list} records={q.data.records} recycleLine={q.data.cases?.recycleLine ?? null} first={params.item ?? null} />;
 }
 

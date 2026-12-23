@@ -5,7 +5,7 @@ import { createStore } from "./store";
 
 /**
  * A short "recently opened" list kept on this phone (newest first), for the
- * Practise hub (what you opened, the last Exam Prep subject) and the medicine
+ * medicine
  * library (Recently opened). Loaded once per list; writes are fire and forget.
  */
 export type Recent = {
@@ -65,10 +65,6 @@ export function recentList(name: string, max = 8): Recent {
   };
 }
 
-/** Practise rows opened from the hub, by the server's row id. */
-export const recentPractise = recentList("practise");
-/** Exam Prep subjects opened, by subject id. */
-export const recentPrep = recentList("prep", 3);
 /** What was searched for, newest first (Search's start screen). */
 export const recentSearches = recentList("searches", 6);
 /** Medicine pages opened, by medicine id. */

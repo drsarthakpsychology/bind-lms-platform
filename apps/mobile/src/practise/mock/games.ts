@@ -1,8 +1,7 @@
 /* The games' server side, for mock builds. Each answers what the website's action answers. */
-import { replay } from "./comorbid-rules";
 import dict from "../data/dictionaries.json";
 import type * as P from "../types";
-import { BLITZ_MS, COMBO_STEPS, ESC_PENALTY_S, multiplier, SORT_MAX_TRIES } from "../types";
+import { BLITZ_MS, COMBO_STEPS, ESC_PENALTY_S, multiplier } from "../types";
 import { CONTENT, FAIL, held, keep, nextSeed, perm, PlayError, rng, shuffled, swap } from "./kit";
 
 type Terms = Record<string, { label: string; domain: string; def: string }>;
@@ -60,105 +59,6 @@ const blitz = {
     const before = blitzBest;
     blitzBest = Math.max(blitzBest, run.state.score);
     return { ok: true, state: run.state, xp: Math.min(30, 5 + run.state.correct), xpSaved: true, newBest: run.state.score > before, bests: { mine: before, cohort: { score: 410, name: "Sana K.", you: false, scope: "batch" }, stored: true } };
-  },
-};
-
-/* ------------------------------------------------------------------- sort */
-type Board = { id: string; title: string; difficulty: number; thresholds: string[] | null; module: string; topic: string; groupNames: string[]; groups: { dx: string; items: { id: string; text: string; why: string }[]; threshold: string | null }[] };
-type SortRun = { board: Board; perm: number[]; tries: number; tier: P.SortTier; mode: "daily" | "practice"; done: P.SortReveal | null };
-const sortRuns = new Map<string, SortRun>();
-const BOARDS = CONTENT.BOARDS as Board[];
-function sortReveal(r: SortRun, solved: boolean, score: number): P.SortReveal {
-  return { solved, score, tiles: r.perm.map((idx) => ({ text: r.board.groups[Math.floor(idx / 4)]!.items[idx % 4]!.text, group: Math.floor(idx / 4), why: r.board.groups[Math.floor(idx / 4)]!.items[idx % 4]!.why })), thresholds: r.board.groups.map((g) => g.threshold), module: r.board.module, topic: r.board.topic };
-}
-const sort = {
-  load(input: { mode?: string; tier?: string; boardId?: string }): P.SortLoad {
-    const mode = input?.mode === "practice" ? "practice" : "daily";
-    const tier: P.SortTier = input?.tier === "advanced" ? "advanced" : "basic";
-    const pool = tier === "advanced" ? BOARDS.filter((b) => b.thresholds) : BOARDS;
-    const board = input?.boardId ? BOARDS.find((b) => b.id === input.boardId) : mode === "daily" ? pool[0] : pool[1 + (nextSeed() % Math.max(1, pool.length - 1))];
-    if (!board) throw new PlayError(400, "bad_request", "That board isn't available.");
-    const key = `${mode}:${tier}:${board.id}`;
-    const run = sortRuns.get(key) ?? { board, perm: perm(16, rng(board.id.length * 31 + (mode === "daily" ? 1 : nextSeed()))), tries: 0, tier, mode, done: null };
-    sortRuns.set(key, run);
-    return { ok: true, view: { mode, tier, boardId: board.id, title: board.title, difficulty: board.difficulty, groups: board.groupNames, tiles: run.perm.map((idx) => board.groups[Math.floor(idx / 4)]!.items[idx % 4]!.text), thresholds: tier === "advanced" ? board.thresholds : null, triesUsed: run.tries, done: run.done, cohort: mode === "daily" ? { played: 14, solvedPct: 64, scope: "batch" } : null, stored: true } };
-  },
-  check(input: { mode?: string; tier?: string; boardId?: string; placement?: unknown; picks?: unknown }): P.SortCheck {
-    const mode = input?.mode === "practice" ? "practice" : "daily";
-    const tier: P.SortTier = input?.tier === "advanced" ? "advanced" : "basic";
-    const run = sortRuns.get(`${mode}:${tier}:${input?.boardId}`);
-    if (!run) throw FAIL();
-    if (run.done) throw new PlayError(400, "bad_request", "You've already finished this board.");
-    const placement = Array.isArray(input.placement) ? (input.placement as unknown[]) : [];
-    if (placement.length !== 16 || placement.some((p) => typeof p !== "number" || p < 0 || p > 3)) throw new PlayError(400, "bad_request", "Place all 16 tiles first.");
-    const picks = Array.isArray(input.picks) ? (input.picks as (string | null)[]) : [];
-    run.tries += 1;
-    const ok = run.perm.map((idx, i) => Math.floor(idx / 4) === placement[i]);
-    const per = [0, 1, 2, 3].map((g) => run.perm.filter((idx, i) => Math.floor(idx / 4) === g && ok[i]).length);
-    const thresholdWrong = tier === "advanced" ? [0, 1, 2, 3].filter((g) => picks[g] !== run.board.groups[g]!.threshold) : [];
-    const groupsDone = per.map((x, g) => x === 4 && !thresholdWrong.includes(g));
-    const solved = groupsDone.every(Boolean);
-    const over = solved || run.tries >= SORT_MAX_TRIES;
-    const score = over ? (solved ? Math.max(25, 100 - (run.tries - 1) * 25) : 0) : 0;
-    if (over) run.done = sortReveal(run, solved, score);
-    return { ok: true, groupsDone, oneAway: per.map((x, g) => (x === 3 ? g : -1)).filter((g) => g >= 0), thresholdWrong, triesUsed: run.tries, done: run.done, xp: over ? Math.round(score / 5) : 0, xpSaved: true, cohort: null };
-  },
-};
-
-/* --------------------------------------------------------------------- rx */
-type RxKey = { pub: P.RxCase; correct: string[]; reveal: P.RxReveal; page: { id: string; name: string } };
-const RX: RxKey[] = [
-  {
-    pub: { title: "Name the chain", kind: "chain", name: "Lithium", brands: ["Licab", "Lithosun"], steps: [["Mood stabiliser", "SSRI", "Antipsychotic", "Benzodiazepine"], ["Calms overactive signalling inside the cell", "Blocks serotonin reuptake", "Blocks D2 receptors", "Opens GABA-A channels"], ["Tremor and toxicity when levels rise", "Weight loss", "Tardive dyskinesia", "Dependence"], ["Blood level, kidneys and thyroid", "Liver only", "Blood count only", "Nothing routine"]] },
-    correct: ["Mood stabiliser", "Calms overactive signalling inside the cell", "Tremor and toxicity when levels rise", "Blood level, kidneys and thyroid"],
-    reveal: { kind: "chain", name: "Lithium", values: ["Mood stabiliser", "Calms overactive signalling inside the cell", "Tremor and toxicity when levels rise", "Blood level, kidneys and thyroid"], dose: "By blood level: usually 0.6 to 0.8 mmol/L", receptor: "Inside the cell (GSK-3, inositol)", line: "A narrow safe window: dehydration, ibuprofen and some blood pressure medicines push the level up." },
-    page: { id: "lithium", name: "Lithium" },
-  },
-  {
-    pub: { title: "Mystery: Aripiprazole", kind: "mystery", who: "Priya, 29", story: "Started a new medicine for schizophrenia two weeks ago. Now restless, can't sit still, paces the ward.", clues: ["A dopamine partial agonist", "Low risk of weight gain"], drug: "Aripiprazole", brand: "Arip MT", options: [{ id: "h1", label: "Histamine H1 block" }, { id: "d2ns", label: "D2 action in the movement pathway" }, { id: "m1", label: "Muscarinic M1 block" }, { id: "gaba", label: "GABA-A boost" }] },
-    correct: ["d2ns"],
-    reveal: { kind: "mystery", label: "D2 action in the movement pathway", why: "Aripiprazole is a partial agonist at D2, with restlessness (akathisia) as its common early side effect.", not: "Histamine block would make her sleepy, not restless.", receptor: "D2 partial agonist", drug: "aripiprazole" },
-    page: { id: "aripiprazole", name: "Aripiprazole" },
-  },
-  {
-    pub: { title: "Risky mix", kind: "puzzle", a: "Sertraline", b: "Tramadol", aBrands: ["Serta"], bBrands: ["Ultracet"], story: "A woman on sertraline is given tramadol for back pain. A day later she is sweating, shaky, with jerking muscles and a fast heart.", options: [{ id: "ss", label: "Serotonin syndrome" }, { id: "nms", label: "Neuroleptic malignant syndrome" }, { id: "withdrawal", label: "Alcohol withdrawal" }, { id: "allergy", label: "An allergic reaction" }] },
-    correct: ["ss"],
-    reveal: { kind: "puzzle", label: "Serotonin syndrome", why: "Tramadol adds serotonin on top of an SSRI. Clonus, sweating and a fast heart within a day point to serotonin toxicity.", not: "NMS builds over days with rigidity, after dopamine blockers.", journey: null, receptor: null, qt: false },
-    page: { id: "sertraline", name: "Sertraline" },
-  },
-  {
-    pub: { title: "Check the prescription", kind: "review", who: "Mr Rao, 70", story: "Low mood after his wife's death. His new prescription is below. What is the main problem?", rx: ["Amitriptyline 75 mg at night", "Tamsulosin 0.4 mg", "Aspirin 75 mg"], options: [{ id: "tca", label: "Amitriptyline: falls, confusion and urine retention at his age" }, { id: "asp", label: "Aspirin should be stopped" }, { id: "dose", label: "The amitriptyline dose is too low" }, { id: "none", label: "Nothing, it is safe" }] },
-    correct: ["tca"],
-    reveal: { kind: "review", answer: "Amitriptyline is a poor choice at 70 with an enlarged prostate", why: "Its anticholinergic effects cause confusion, falls and urine retention; an SSRI such as sertraline is safer.", not: "Low-dose aspirin is fine here." },
-    page: { id: "sertraline", name: "Sertraline" },
-  },
-];
-type RxRun = { order: number[]; i: number; picks: string[]; scores: number[] };
-const rx = {
-  deal(_mode: unknown): P.RxDeal {
-    const order = perm(RX.length, rng(nextSeed()));
-    return { ok: true, token: keep<RxRun>({ order, i: 0, picks: [], scores: [] }), run: "mock", cases: order.map((k) => RX[k]!.pub) };
-  },
-  pick(input: { token?: string; value?: string }): P.RxPick {
-    const run = held<RxRun>(input?.token);
-    const key = RX[run.order[run.i]!];
-    if (!key) throw FAIL();
-    const picks = [...run.picks, String(input.value ?? "")];
-    if (key.pub.kind === "chain" && picks.length < key.correct.length) {
-      const k = picks.length - 1;
-      return { ok: true, token: swap(input.token, { ...run, picks }), step: { right: picks[k] === key.correct[k], correct: key.correct[k]! } };
-    }
-    // As the real server does: `answer` is an option id, the graded parts carry labels.
-    const pub = key.pub;
-    const label = (id: string | undefined) => (pub.kind === "chain" ? id : (pub.options.find((o) => o.id === id)?.label ?? id)) ?? null;
-    const parts = key.correct.map((c, k) => ({ ok: picks[k] === c, chosen: label(picks[k]), correct: label(c) ?? c }));
-    const score = parts.filter((p) => p.ok).length / parts.length;
-    const answered: P.RxAnswered = { graded: { score, parts }, answer: key.correct[key.correct.length - 1]!, reveal: key.reveal, learn: [{ id: key.page.id, name: key.page.name }], pages: [key.page] };
-    return { ok: true, token: swap(input.token, { ...run, i: run.i + 1, picks: [], scores: [...run.scores, score] }), answered };
-  },
-  finish(token: unknown): { ok: true; xp: number } {
-    const run = held<RxRun>(token);
-    return { ok: true, xp: Math.min(40, 5 + Math.round(run.scores.reduce((a, s) => a + s, 0) * 2)) };
   },
 };
 
@@ -481,24 +381,7 @@ const escTeam = {
   },
 };
 
-/* --------------------------------------------------------------- comorbid */
-type CoInput = { seed: string; mode: "bot" | "pass"; level: 1 | 2 | 3; prefer?: string; moves: { uid: string; action: "play" | "swap" }[] };
-const comorbid = {
-  /** The website's rules replayed from the seed and the moves (as comorbidState on the server). */
-  state(input: CoInput) {
-    if (!input || typeof input.seed !== "string" || input.seed.length < 4) return { ok: false, error: "That game can't be read." };
-    const setup = { seed: input.seed, mode: input.mode, level: input.level, names: ["Player 1", "Player 2"] };
-    return { ok: true, game: replay(setup, input.moves ?? []).game };
-  },
-  finish(input: CoInput) {
-    const r = comorbid.state(input) as { ok: boolean; game?: { winner: unknown } };
-    if (!r.game || r.game.winner === null) return { ok: false, xp: 0 };
-    return { ok: true, xp: r.game.winner === 0 ? 20 : 5 };
-  },
-};
-
 export function resetGames() {
-  sortRuns.clear();
   saved.clear();
   escSaved.clear();
   TEAMS.clear();
@@ -509,10 +392,7 @@ export function resetGames() {
 /** game -> action -> handler(args) */
 export const GAMES: Record<string, Record<string, (...args: never[]) => unknown>> = {
   blitz: { start: blitz.start, answer: blitz.answer, finish: blitz.finish },
-  sort: { load: sort.load, check: sort.check },
-  rx: { deal: rx.deal, pick: rx.pick, finish: rx.finish },
   mse: { deal: mse.deal, tag: mse.tag },
   ward: { start: ward.start, resume: ward.resume, pick: ward.pick, ...wardTeam },
   escape: { start: escape.start, resume: escape.resume, answer: escape.answer, ...escTeam },
-  comorbid: { state: comorbid.state, finish: comorbid.finish },
 };

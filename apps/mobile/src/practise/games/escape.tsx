@@ -83,9 +83,9 @@ export function EscapeGame() {
   }
 
   if (!res) {
-    if (rooms.isLoading) return <FrameLoading title="Escape Room" />;
+    if (rooms.isLoading) return <FrameLoading title="Solve a case together" />;
     // Offline or a failed answer: say so (it showed a start screen with no rooms and a Play that did nothing).
-    if (rooms.isError && !rooms.data) return <FrameError title="Escape Room" error={rooms.error} onRetry={() => void rooms.refetch()} />;
+    if (rooms.isError && !rooms.data) return <FrameError title="Solve a case together" error={rooms.error} onRetry={() => void rooms.refetch()} />;
     const teamsOn = !!rooms.data?.data.teamsOn;
     const teams = (rooms.data?.data.teams as TeamListItem[] | undefined) ?? [];
     const createTeam = async () => {
@@ -109,7 +109,7 @@ export function EscapeGame() {
     return (
       <StartScreen
         testID="escape-start"
-        title="Escape Room"
+        title="Solve a case together"
         line="Open every door of one patient's case. Wrong answers cost time."
         howTo={HOW}
         choiceLabel="Room"
@@ -359,7 +359,7 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
 
   if (missing && !view) {
     return (
-      <GameFrame title="Escape Room" testID="escape-team-missing">
+      <GameFrame title="Solve a case together" testID="escape-team-missing">
         <QuietEmpty title="Team not found" body="You may not be in this team, or team play is not open yet." action={{ label: "Back to the rooms", onPress: onExit }} />
       </GameFrame>
     );
@@ -368,11 +368,11 @@ export function EscapeTeam({ teamId, onExit }: { teamId: string; onExit: () => v
     // The team never arrived and the line is down: a way back, not a skeleton for ever.
     if (poll.down)
       return (
-        <GameFrame title="Escape Room" testID="escape-team-offline">
+        <GameFrame title="Solve a case together" testID="escape-team-offline">
           <QuietEmpty title="The team didn't load" body="Check your internet. It keeps trying while this is open." action={{ label: "Back to the rooms", onPress: onExit }} />
         </GameFrame>
       );
-    return <FrameLoading title="Escape Room" />;
+    return <FrameLoading title="Solve a case together" />;
   }
   const room = view.view;
   const st = view.state;

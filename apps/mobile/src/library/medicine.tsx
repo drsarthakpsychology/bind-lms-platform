@@ -241,7 +241,7 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
             items={[
               { testID: "med-compare", title: "Compare with another medicine", meta: "Side by side, fact by fact", icon: <ArrowLeftRight size={20} color={c.ink} />, onPress: () => setComparing(true) },
               page.study ? { testID: "med-study", title: `Learn it in Study: ${page.study.title}`, icon: <BookOpen size={20} color={c.ink} />, onPress: () => openTarget(page.study!.target) } : null,
-              { testID: "med-practise", title: "Rx Detective", meta: "Practise medicines, receptors and risky mixes", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => pushOnce("/game/rx") },
+              { testID: "med-practise", title: "Quiz me on medicines", meta: "How they work, side effects, risky mixes", icon: <Dumbbell size={20} color={c.ink} />, onPress: () => pushOnce("/game/quiz?topic=medicines") },
             ]}
           />
         </View>

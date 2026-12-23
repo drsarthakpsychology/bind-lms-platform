@@ -78,6 +78,8 @@ export function Detective({ serverState, save, progress: serverProgress, first, 
   const [busy, setBusy] = React.useState(false);
   /** The guess on its way to the server: it fills at once. */
   const [sent, setSent] = React.useState<string | null>(null);
+  /** What the last wrong guess is, so it is clear why it does not fit. */
+  const [whyNot, setWhyNot] = React.useState<string | null>(null);
   /** Case files: one full investigation instead of a run of clue cases. */
   const [files, setFiles] = React.useState<Extract<CaseFileDeal, { ok: true }> | null>(null);
   useHistoryPrefetch("detective");
@@ -119,6 +121,7 @@ export function Detective({ serverState, save, progress: serverProgress, first, 
     setR(0);
     setOpened([d.rounds[0].clue]);
     setWrong([]);
+    setWhyNot(null);
     setSolved(null);
     setTips([]);
     setRest(null);
@@ -211,6 +214,7 @@ export function Detective({ serverState, save, progress: serverProgress, first, 
     setSent(null);
     if (!res) return;
     if (!res.ok) return setError(res.error);
+    setWhyNot(res.whyNot ?? null);
     if (res.right && res.answer) {
       // The first hint is free; each later one takes 5 points.
       const gained = Math.max(0, POINTS[clues - 1] - wrong.length * WRONG_PENALTY - hintLoss(tips.length));
@@ -261,6 +265,7 @@ export function Detective({ serverState, save, progress: serverProgress, first, 
       setR(r + 1);
       setOpened([deal.rounds[r + 1].clue]);
       setWrong([]);
+      setWhyNot(null);
       setSolved(null);
       setTips([]);
       setRest(null);
@@ -278,7 +283,7 @@ export function Detective({ serverState, save, progress: serverProgress, first, 
     <div className={cn("flex flex-col gap-5", busy && !sent && "opacity-60 transition-opacity duration-[var(--ds-state)]")}>
       <GuessKeys options={round.options} onGuess={(id) => void guess(id)} enabled={!solved && !busy} />
       {/* Screen readers hear a wrong guess and each newly opened clue. */}
-      <SrStatus>{!solved && lastWrong ? `Not ${lastWrong}.` : ""}</SrStatus>
+      <SrStatus>{!solved && lastWrong && !whyNot ? `Not ${lastWrong}.` : ""}</SrStatus>
       <SrStatus>{!solved && clues > 1 ? `Clue ${clues}: ${opened[clues - 1] ?? ""}` : ""}</SrStatus>
       {deal.recycled && r === 0 && clues === 1 && !solved ? <RecycleNote /> : null}
       <div className="flex min-w-0 items-center gap-3">
@@ -341,6 +346,12 @@ export function Detective({ serverState, save, progress: serverProgress, first, 
               );
             })}
           </div>
+          {lastWrong && whyNot ? (
+            <p role="status" className="ds-reveal rounded-[var(--ds-radius)] bg-[var(--ds-tint)] px-4 py-3 type-small [overflow-wrap:anywhere]">
+              <span className="font-bold">Not {lastWrong}. </span>
+              {whyNot}
+            </p>
+          ) : null}
           {tips.map((t, i) => (
             <p key={i} role="status" className="rounded-[var(--ds-radius)] bg-status-info-bg px-4 py-3 type-small text-status-info-fg">
               <span className="font-bold">Hint {i + 1}. </span>
@@ -370,6 +381,12 @@ export function Detective({ serverState, save, progress: serverProgress, first, 
               <span className="font-semibold">It is {label(solved.answer)}. </span>
               {answer ? (view === "clinician" ? answer.clinician : answer.student) : solved.clinic?.lesson}
             </p>
+            {!solved.correct && lastWrong && whyNot ? (
+              <p>
+                <span className="font-semibold">Why not {lastWrong}? </span>
+                {whyNot}
+              </p>
+            ) : null}
             {solved.clinic ? (
               <>
                 <p>

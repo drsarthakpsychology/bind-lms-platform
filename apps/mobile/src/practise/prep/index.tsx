@@ -1,21 +1,18 @@
 import { useLocalSearchParams } from "expo-router";
-import { BookOpen, Bookmark, RotateCcw, Sparkles, Timer } from "lucide-react-native";
+import { BookOpen, Bookmark, MessagesSquare, Timer } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import { FieldCard, Label, Pebbles, ProgressLine, QuietEmpty, Row, RowList, RowsSkeleton, Screen, StillTrying, Stone, T, type Pebble } from "@/ds";
 import { Enter, ProgressRing, StaggerList } from "@/motion";
 import { loadLine } from "../frame";
-import { recentPrep } from "@/lib/recent";
-import { hrefFor } from "@/nav/targets";
+import { hrefFor, openTarget } from "@/nav/targets";
 import { canGuess, go, prefetchRoute, pushOnce } from "@/api/prefetch";
 import { space, useTheme } from "@/theme";
 import { useRead } from "../api";
-import type { PrepHome as Home, PrepStats, PrepSubjectDetail } from "../contract";
+import type { PractiseHubData, PrepHome as Home, PrepStats, PrepSubjectDetail } from "../contract";
 import { Stagger } from "../fx";
-import { openRow } from "../hub";
 import { Tag } from "../parts";
-import { SmartRows } from "./smart";
 
 const enc = encodeURIComponent;
 /** "Answered 40 · 72% right", or nothing before the first answer. */
@@ -25,31 +22,29 @@ function statLine(s: PrepStats): string | undefined {
 }
 const bar = (s: PrepStats) => (s.answered ? <View style={{ marginTop: space[2] }}><ProgressLine value={(s.answered / Math.max(1, s.total)) * 100} height={3} /></View> : undefined);
 
-/** Exam Prep (GET /prep): where you stopped on the field; quick doors; then every subject with how far you are. */
+/** Exam practice (GET /prep): where you stopped on the field; quick doors; then every subject with how far you are. */
 export function PrepHome() {
   const c = useTheme();
   const q = useRead<Home>("/prep");
   const d = q.data;
   const resume = d?.resume ? hrefFor(d.resume.target) ?? `/prep/set?subject=${enc(d.resume.subject)}&topic=${enc(d.resume.topic)}&set=${d.resume.set}` : null;
-  // Exam prep open: the set you would carry on with, and a Smart set, start loading (first question at once).
+  // Open: the set you would carry on with starts loading (first question at once).
   React.useEffect(() => {
     if (!d || !canGuess()) return;
     prefetchRoute(resume);
-    prefetchRoute("/prep/set?list=smart");
   }, [d, resume]);
   const doors: Pebble[] = d
     ? [
-        { label: "Smart set", icon: Sparkles, onPress: () => go("/prep/set?list=smart"), testID: "prep-smart", live: !d.resume },
-        ...(d.wrong ? [{ label: "Try again", icon: RotateCcw, onPress: () => go("/prep/set?list=wrong"), testID: "prep-wrong" }] : []),
         { label: "Mock tests", icon: Timer, onPress: () => go("/prep/mock"), testID: "prep-more-mock" },
         { label: "Long answers", icon: BookOpen, onPress: () => pushOnce("/prep/long"), testID: "prep-long" },
-      ].slice(0, 4)
+        { label: "Interview", icon: MessagesSquare, onPress: () => pushOnce("/interview"), testID: "prep-interview" },
+      ]
     : [];
   return (
     <Screen
       testID="prep"
       area="practise"
-      title="Exam prep"
+      title="Exam practice"
       lead="Questions by subject and topic, one at a time. Nothing here counts towards your marks."
       field={d?.resume && resume ? <FieldCard title={`Carry on: ${d.resume.topicTitle}`} meta={`${d.resume.subjectTitle} · set ${d.resume.set} of ${d.resume.sets}`} action={{ label: "Carry on", onPress: () => go(resume), testID: "prep-resume" }} /> : undefined}
       gap={space[6]}
@@ -57,7 +52,7 @@ export function PrepHome() {
       refreshing={q.isRefetching}
     >
       {q.isError && q.data === undefined ? (
-        <QuietEmpty testID="load-error" title="Exam prep didn't load" body={loadLine(q.error)} action={{ label: "Try again", onPress: () => void q.refetch() }} />
+        <QuietEmpty testID="load-error" title="Exam practice didn't load" body={loadLine(q.error)} action={{ label: "Try again", onPress: () => void q.refetch() }} />
       ) : !d ? (
         <View style={{ gap: space[3] }}>
           <RowsSkeleton rows={5} />
@@ -75,7 +70,7 @@ export function PrepHome() {
                 const pct = s.stats.total ? Math.round((s.stats.answered / s.stats.total) * 100) : 0;
                 const done = !!s.stats.total && s.stats.answered >= s.stats.total;
                 return (
-                  <Stone key={s.id} testID={`prep-${s.id}`} accessibilityLabel={`${s.title}. ${statLine(s.stats) ?? "Not started"}`} grow={() => { recentPrep.add(s.id); go(`/prep/${enc(s.id)}`); }}>
+                  <Stone key={s.id} testID={`prep-${s.id}`} accessibilityLabel={`${s.title}. ${statLine(s.stats) ?? "Not started"}`} grow={() => go(`/prep/${enc(s.id)}`)}>
                     <View style={{ flexDirection: "row", alignItems: "center", gap: space[4] }}>
                       <ProgressRing pct={pct} size={44} stroke={5} color={c.accent} track={c.hairline} label={`${pct} percent answered`}>
                         {done ? <Tag tag="done" /> : null}
@@ -92,23 +87,34 @@ export function PrepHome() {
               })}
             </StaggerList>
           </Enter>
-          <SmartRows />
-          {(d.canSave && d.saved) || d.more.some((r) => r.id !== "long" && r.id !== "mock") ? (
+          <PracticalRows />
+          {d.canSave && d.saved ? (
             <Enter i={3} style={{ gap: space[2] }}>
               <Label>More</Label>
               <RowList>
-                {d.canSave && d.saved ? <Row testID="prep-saved" title="Saved questions" meta="The ones you bookmarked" icon={<Bookmark size={20} color={c.muted} />} onPress={() => go("/prep/set?list=saved")} /> : null}
-                {d.more
-                  .filter((r) => r.id !== "long" && r.id !== "mock")
-                  .map((r) => (
-                    <Row key={r.id} testID={`prep-more-${r.id}`} title={r.title} meta={r.meta ?? undefined} onPress={() => openRow(r)} />
-                  ))}
+                <Row testID="prep-saved" title="Saved questions" meta="The ones you bookmarked" icon={<Bookmark size={20} color={c.muted} />} onPress={() => go("/prep/set?list=saved")} />
               </RowList>
             </Enter>
           ) : null}
         </>
       )}
     </Screen>
+  );
+}
+
+/** Practical exam tools (a station out loud, psychological tests...): only the ones that are switched on. */
+function PracticalRows() {
+  const rows = useRead<PractiseHubData>("/practise").data?.practical ?? [];
+  if (!rows.length) return null;
+  return (
+    <Enter i={2} style={{ gap: space[2] }} testID="prep-practical">
+      <Label>Practical skills</Label>
+      <RowList>
+        {rows.map((r) => (
+          <Row key={r.id} testID={`prep-practical-${r.id}`} title={r.title} meta={r.line} onPress={() => openTarget(r.target)} />
+        ))}
+      </RowList>
+    </Enter>
   );
 }
 
