@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { MessageCircleQuestion } from "lucide-react";
 
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
@@ -45,8 +44,8 @@ const newId = () => `w${Date.now().toString(36)}${Math.random().toString(36).sli
 const small = "inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-semibold text-link outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring";
 
 export function AskHere({ place: at, className }: { place: Omit<DoubtPlace, "path"> & { path?: string }; className?: string }) {
-  const pathname = usePathname();
-  const place: DoubtPlace = { ...at, path: at.path ?? pathname ?? "/study" };
+  // The path only matters once the page is in the browser (sending, and matching answers).
+  const place: DoubtPlace = { ...at, path: at.path ?? (typeof window === "undefined" ? "/study" : window.location.pathname) };
   const [data, setData] = React.useState<Spots | undefined>(undefined);
   const [open, setOpen] = React.useState(false);
   const [text, setText] = React.useState("");

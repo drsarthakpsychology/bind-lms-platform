@@ -11,7 +11,6 @@ vi.mock("@/app/(dashboard)/doubts/actions", () => ({
     return { error: null, id: "d1" };
   },
 }));
-vi.mock("next/navigation", () => ({ usePathname: () => "/study/m01/s1" }));
 
 import { AskHere, forgetSpots } from "./ask-here";
 import { readKept } from "@/lib/doubts/outbox";
@@ -22,6 +21,7 @@ beforeEach(() => {
   Object.assign(h, { items: [], off: false, fail: false, asked: [] });
   forgetSpots();
   window.localStorage.clear();
+  window.history.pushState({}, "", "/study/m01/s1");
 });
 afterEach(cleanup);
 
