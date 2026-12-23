@@ -4,12 +4,14 @@ import * as React from "react";
 import { Search, X } from "lucide-react";
 
 import { chipCounts, chipFrom, countLine, findIn, findUrl, type FindChip, type FindPerson } from "@/lib/admin/find";
+import { FilterButton } from "@/components/filters/filter-button";
+import { filterLine, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
 import { cn } from "@/lib/utils";
 import { controlV2 } from "./filter-bar";
 
 /**
  * The shared finder for long admin lists: type two letters to find one person,
- * tap a chip to narrow by state, and always see how many are shown. It filters
+ * open Filter to narrow by state, and always see how many are shown. It filters
  * in the browser (no reload), stays pinned while the list scrolls, and keeps
  * its state in the address so Back and a reload do not lose it.
  *
@@ -36,6 +38,10 @@ export type ListFinderProps = {
   chips?: FinderChip[];
   chip?: string;
   onChip?: (id: string) => void;
+  /** The chip that means "no filter" (the first one when left out). */
+  noChip?: string;
+  /** The name above the choices in the Filter panel. */
+  chipsLabel?: string;
   /** Rows on screen and rows in all, for the count line. */
   shown: number;
   total: number;
@@ -55,14 +61,15 @@ export type ListFinderProps = {
   className?: string;
 };
 
-const chipBase =
-  "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 type-small font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring lg:h-8 lg:px-3";
-
-export function ListFinder({ label, query, onQuery, chips, chip, onChip, shown, total, noun, narrowed, onClear, onEnter, sticky = false, note, end, inputRef, className }: ListFinderProps) {
+export function ListFinder({ label, query, onQuery, chips, chip, onChip, noChip, chipsLabel = "Show", shown, total, noun, narrowed, onClear, onEnter, sticky = false, note, end, inputRef, className }: ListFinderProps) {
   const id = React.useId();
   const root = React.useRef<HTMLDivElement>(null);
   const fallback = React.useRef<HTMLInputElement>(null);
   const own = inputRef ?? fallback;
+  const groups: FilterGroup[] = chips?.length ? [{ id: "show", label: chipsLabel, options: chips.map((c) => ({ value: c.id, label: c.label, count: c.count })), none: noChip }] : [];
+  const values = { show: chip ?? "" };
+  const apply = (next: FilterValues) => next.show !== undefined && onChip?.(next.show);
+  const words = filterLine(groups, values);
 
   // "/" jumps to the box, unless the admin is typing somewhere or a sheet is open.
   React.useEffect(() => {
@@ -165,36 +172,16 @@ export function ListFinder({ label, query, onQuery, chips, chip, onChip, shown, 
             </kbd>
           )}
         </div>
+        <FilterButton groups={groups} values={values} onApply={apply} compact={Boolean(end)} />
         {end ? <div className="flex shrink-0 items-center gap-2">{end}</div> : null}
       </div>
-
-      {chips?.length ? (
-        // One row. Phones scroll it sideways so the bar never changes height; wide screens have room for all of it.
-        <div role="group" aria-label="Show" className="-mx-1 flex min-w-0 gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
-          {chips.map((c) => {
-            const on = c.id === chip;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => onChip?.(c.id)}
-                className={cn(chipBase, on ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] bg-background text-foreground hover:border-foreground/60 hover:bg-[var(--ds-tint)]")}
-              >
-                {/* The space is for screen readers ("Missing 32"); the gap draws it on screen. */}
-                {c.label}{" "}
-                {c.count !== undefined ? <span className={cn("type-num font-medium", on ? "opacity-80" : "text-muted-foreground")}>{c.count}</span> : null}
-              </button>
-            );
-          })}
-        </div>
-      ) : null}
 
       <div className="flex min-h-6 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-0.5 type-small text-muted-foreground">
         <span className="flex min-w-0 items-center gap-2">
           <span id={`${id}-n`} role="status" className="type-num font-semibold text-foreground">
             {countLine(shown, total, noun)}
           </span>
+          {words ? <span className="min-w-0 [overflow-wrap:anywhere]">{words}</span> : null}
           {narrowed ? (
             <button type="button" onClick={onClear} className="-my-3 inline-flex h-11 min-w-11 items-center rounded px-1 font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:-my-1 lg:h-8">
               Clear
@@ -286,6 +273,7 @@ export function useListFind<T>({
       chips: chips?.map((c) => ({ id: c.id, label: c.label, count: counts[c.id] })),
       chip,
       onChip: setChip,
+      noChip: none,
       shown: rows.length,
       total: items.length,
       narrowed,
