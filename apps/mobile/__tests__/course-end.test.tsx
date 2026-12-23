@@ -3,6 +3,7 @@
  * printed certificate, my data), and the admin's part with the letter to edit.
  */
 import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { useLocalSearchParams } from "expo-router";
 import * as Sharing from "expo-sharing";
 import * as React from "react";
 
@@ -18,7 +19,9 @@ import { ToastHost } from "@/ds/toast";
 import { pathFromLink } from "@/nav/targets";
 import { render } from "./utils";
 
-jest.mock("expo-router", () => ({ ...jest.requireActual("expo-router"), useLocalSearchParams: () => ({ id: "cr1" }), Stack: Object.assign(() => null, { Screen: () => null }) }));
+jest.mock("expo-sharing", () => ({ shareAsync: jest.fn(async () => undefined) }));
+(useLocalSearchParams as jest.Mock).mockReturnValue({ id: "cr1" });
+afterAll(() => (useLocalSearchParams as jest.Mock).mockReturnValue({}));
 
 const wf = (fn: () => void) => waitFor(fn, { timeout: 8000 });
 const find = (id: string) => screen.findByTestId(id, {}, { timeout: 8000 });
@@ -40,6 +43,7 @@ describe("readers", () => {
   it("a notice's link opens the right screen", () => {
     expect(pathFromLink("https://vibhapsychology.com/me/requests")).toBe("/requests");
     expect(pathFromLink("https://vibhapsychology.com/me/record")).toBe("/record");
+    expect(pathFromLink("https://vibhapsychology.com/admin/credentials/requests")).toBe("/admin/course-requests");
   });
 });
 
@@ -49,11 +53,10 @@ describe("student", () => {
   afterEach(() => jest.restoreAllMocks());
 
   it("the record shows the 8 with the extra beside it, and opens as a PDF", async () => {
-    const share = jest.spyOn(Sharing, "shareAsync").mockResolvedValue(undefined);
     await page(<RecordScreen />);
     await wf(() => expect(screen.getByText("6 of 8 + 2 extra")).toBeTruthy());
     await fireEvent.press(await find("record-pdf"));
-    await wf(() => expect(share).toHaveBeenCalledWith(expect.stringContaining("vibha-record.pdf"), { mimeType: "application/pdf" }));
+    await wf(() => expect(Sharing.shareAsync).toHaveBeenCalledWith(expect.stringContaining("vibha-record.pdf"), { mimeType: "application/pdf" }));
   });
   it("asks for a letter: says what is missing, sends once, then shows it waiting", async () => {
     const post = jest.spyOn(api, "post");

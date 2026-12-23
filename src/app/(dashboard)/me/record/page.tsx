@@ -12,11 +12,13 @@ import { longDate } from "@/lib/certificates/kinds";
 export const metadata: Metadata = { title: "My record" };
 export const dynamic = "force-dynamic";
 
+const recordNow = (userId: string) => loadCourseRecord(clinicDb(), userId, Date.now());
+
 /** My record: what the student did on the course, on one page, and the same page as a PDF to print. */
 export default async function MyRecordPage() {
   const me = await requireSession();
   if (!me) return null;
-  const r = await loadCourseRecord(clinicDb(), me.id, Date.now()).catch(() => null);
+  const r = await recordNow(me.id).catch(() => null);
   if (!r) {
     return (
       <PageFrame title="My record" area="me">
