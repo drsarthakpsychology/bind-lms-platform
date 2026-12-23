@@ -7,10 +7,8 @@ import { View } from "react-native";
 
 import { AdminTodayBlock } from "@/clinic/admin/today";
 import { useAdminClinicToday } from "@/clinic/api";
-import { useOnlineQueue } from "@/clinic/online";
 import type { AdminPapers } from "@/clinic/papers";
 import { useAdminPapers } from "@/clinic/plan-api";
-import { useDayRequests } from "@/clinic/teams";
 import { Block, BlockGrid, Row, Skeleton, SkeletonGroup, SkeletonRow, SkeletonTitle, T } from "@/ds";
 import { config } from "@/lib/config";
 import { useTheme } from "@/theme";
@@ -51,37 +49,47 @@ function openTodo(web: string) {
   else void openLink(`${config.site}${to.web}`);
 }
 
+/** To-dos the server may also send, which have a tile of their own. */
+const TILED = /\b(leave|request|enquir|case pdf|case paper)/i;
+
 type Todo = { key: string; count: number; label: string; detail: string; urgent: boolean; go: () => void };
 
 /**
- * What waits at the clinic and in admissions, each queue once, with its count:
- * case PDFs, leave, online attendance, OPD day changes, new enquiries. A queue
- * the server does not have (or this admin may not open) counts as nothing.
+ * What waits for a yes, each once, with its count: case PDFs, requests (leave,
+ * OPD leave and online are one page) and new enquiries. A queue the server
+ * does not have (or this admin may not open) counts as nothing.
  */
 export function useWaiting(): Todo[] {
-  const clinic = useAdminClinicToday().data;
+  const requests = useAdminClinicToday().data?.pendingLeaves ?? 0;
   const papers = useAdminPapers({ state: "waiting" }).data;
-  const online = useOnlineQueue().data;
-  const days = useDayRequests("pending").data;
   const enquiries = useEnquiries().data?.items;
   const nPapers = papers?.ready ? ((papers as AdminPapers).counts?.waiting ?? 0) : 0;
-  const nOnline = online?.ready ? online.counts.pending : 0;
-  const nDays = days?.ready ? days.requests.filter((r) => r.status === "pending").length : 0;
   const nNew = enquiries?.filter((e) => !e.answered).length ?? 0;
   const list: Todo[] = [
     { key: "papers", count: nPapers, label: "Case PDFs", detail: "to accept", urgent: false, go: () => pushOnce("/admin/clinic/papers") },
-    { key: "leave", count: clinic?.pendingLeaves ?? 0, label: "Leave requests", detail: "to decide", urgent: false, go: () => pushOnce("/admin/clinic/leaves") },
-    { key: "online", count: nOnline, label: "Online attendance", detail: "to decide", urgent: false, go: () => pushOnce("/admin/clinic/online") },
-    { key: "days", count: nDays, label: "OPD day changes", detail: "to decide", urgent: false, go: () => pushOnce("/admin/clinic/teams") },
+    { key: "requests", count: requests, label: "Requests", detail: "to answer", urgent: false, go: () => pushOnce("/admin/clinic/requests") },
     { key: "enquiries", count: nNew, label: "New enquiries", detail: "to answer", urgent: false, go: () => pushOnce("/admin/people?tab=enquiries") },
   ];
   return list.filter((t) => t.count > 0);
 }
 
+/** The tiles at the top of admin Today. Nothing waiting: no tiles. */
+export function WaitingTiles() {
+  const waiting = useWaiting();
+  if (!waiting.length) return null;
+  return (
+    <BlockGrid testID="waiting-tiles">
+      {waiting.map((t, i) => (
+        <Block key={t.key} wide={i === 0 && waiting.length % 2 === 1} tone={i === 0 ? "blue" : "soft"} label={t.label} big={String(t.count)} note={t.detail} onPress={t.go} testID={`todo-${t.key}`} />
+      ))}
+    </BlockGrid>
+  );
+}
+
 /**
- * Admin Today: the queues waiting for a decision as tiles, then everything
- * else to do as a list, then who is on VIBHA. (Today's sessions with Show
- * code sit above this, from the clinic.) Each queue is here once.
+ * Admin Today, top to bottom: what waits for a yes (tiles), today's sessions
+ * with Show code, everything else to do as a list, then who is on VIBHA. Each
+ * thing is here once; this part is the list.
  */
 export function AdminHomeView({ data }: { data: AdminHome }) {
   const clinic = useAdminClinicToday().data;
@@ -101,20 +109,15 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
   if (clinic?.logsDue) todo.push({ key: "logs", count: clinic.logsDue, label: "Cases not written up", detail: "OPD days with no cases logged yet.", urgent: false, go: () => pushOnce("/admin/clinic/trackers?show=logs") });
   if (reports && !todo.some((t) => t.key.includes("wall"))) todo.push({ key: "wall", count: reports, label: "Wall reports", detail: "Posts and doubts students reported. Read and mark handled.", urgent: false, go: () => pushOnce("/admin/wall-reports") });
   if (failed && !todo.some((t) => t.key.includes("email") && t.label.toLowerCase().includes("fail"))) todo.push({ key: "failed-emails", count: failed, label: "Emails that did not arrive", detail: "Send them again, or clear them.", urgent: false, go: () => pushOnce("/admin/failed-emails") });
-  const total = [...todo, ...waiting].reduce((n, t) => n + t.count, 0);
+  // A queue that has its tile is not said again in the list.
+  const rest = todo.filter((t) => !TILED.test(`${t.key} ${t.label}`));
+  const total = rest.reduce((n, t) => n + t.count, 0);
   return (
     <>
-      <Group title="Waiting for you" count={total || undefined} testID="needs-look">
-        {waiting.length ? (
-          <BlockGrid>
-            {waiting.map((t, i) => (
-              <Block key={t.key} wide={i === 0 && waiting.length % 2 === 1} tone={i === 0 ? "blue" : "soft"} label={t.label} big={String(t.count)} note={t.detail} onPress={t.go} testID={`todo-${t.key}`} />
-            ))}
-          </BlockGrid>
-        ) : null}
-        {todo.length ? (
+      <Group title="To do" count={total || undefined} testID="needs-look">
+        {rest.length ? (
           <Panel rows>
-            {todo.map((t) => (
+            {rest.map((t) => (
               <TodoRow key={t.key} testID={`todo-${t.key}`} count={t.count} label={t.label} detail={t.detail} urgent={t.urgent} onPress={t.go} />
             ))}
           </Panel>
@@ -166,6 +169,7 @@ export function AdminHomeScreen() {
       refreshing={q.isRefetching}
       right={canWrite ? <BarAction label="Send a message" icon={PenLine} onPress={() => openCompose()} testID="admin-compose" /> : <BarAction label={`Send a message. ${VIEW_ONLY_LINE}`} icon={Lock} onPress={() => pushOnce("/admin/messages")} testID="admin-compose-locked" />}
     >
+      <WaitingTiles />
       <AdminTodayBlock />
       <Loaded q={q} soon what="today" skeleton={<AdminHomeSkeleton />}>
         {(d) => <AdminHomeView data={d} />}

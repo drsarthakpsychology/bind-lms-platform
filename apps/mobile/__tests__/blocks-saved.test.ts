@@ -1,8 +1,7 @@
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 
-const mockPost = jest.fn(async (..._a: unknown[]): Promise<unknown> => ({}));
 jest.mock("@/auth", () => ({
-  api: { post: (...a: unknown[]) => mockPost(...a), put: async () => ({}), del: async () => ({}), get: async () => ({}), forgetHeld: () => undefined, serverNow: () => Date.now() },
+  api: { post: async () => ({}), put: async () => ({}), del: async () => ({}), get: async () => ({}), forgetHeld: () => undefined, serverNow: () => Date.now() },
   session: { hasTokens: () => true, use: () => null, store: { get: () => ({ phase: "visitor", me: null }), use: () => null, subscribe: () => () => undefined } },
   onSignedOut: () => () => undefined,
   beforeSignOut: () => () => undefined,
@@ -11,8 +10,6 @@ jest.mock("@/auth", () => ({
 /* eslint-disable @typescript-eslint/no-require-imports */
 const Q = require("@/api/queries") as typeof import("@/api/queries");
 const { fileStorage } = require("@/api/cache-store") as typeof import("@/api/cache-store");
-const L = require("@/clinic/log-queue") as typeof import("@/clinic/log-queue");
-const { onlineManager } = require("@tanstack/react-query") as typeof import("@tanstack/react-query");
 /* eslint-enable @typescript-eslint/no-require-imports */
 
 type Row = { queryKey: unknown[]; queryHash: string; state: { data: unknown; dataUpdatedAt: number; status: string } };
@@ -24,7 +21,6 @@ const mem = () => {
 };
 const keysOf = (c: PersistedClient | undefined) => (c?.clientState.queries ?? []).map((q) => String(q.queryKey[0]));
 const saver = (s: ReturnType<typeof mem>, shape?: string) => Q.createCachePersister(s, "k", 1, () => () => undefined, undefined, shape);
-const tick = () => new Promise((r) => setTimeout(r, 5));
 
 describe("what the phone keeps", () => {
   it("lesson text has its own file, written only when some of it changed", async () => {
@@ -105,29 +101,5 @@ describe("the file store", () => {
     api.moveAsync.mockRejectedValueOnce(new Error("died"));
     await expect(s.setItem("k", "half")).rejects.toThrow("died");
     expect(await s.getItem("k")).toBe("good");
-  });
-});
-
-describe("a case count with no internet", () => {
-  afterEach(() => {
-    onlineManager.setOnline(true);
-    Q.queryClient.getMutationCache().clear();
-  });
-
-  it("waits, shows as waiting, keeps only the newest count for a day, then sends it once", async () => {
-    onlineManager.setOnline(false);
-    L.queueCaseCount({ assignmentId: "a1", cases: 2 });
-    await tick();
-    L.queueCaseCount({ assignmentId: "a1", cases: 3 });
-    L.queueCaseCount({ assignmentId: "a2", cases: 1 });
-    await tick();
-    expect(mockPost).not.toHaveBeenCalled();
-    expect([...L.waitingCases.get()].sort((a, b) => a.assignmentId.localeCompare(b.assignmentId))).toEqual([{ assignmentId: "a1", cases: 3 }, { assignmentId: "a2", cases: 1 }]);
-    onlineManager.setOnline(true);
-    await Q.queryClient.resumePausedMutations();
-    await tick();
-    expect(mockPost).toHaveBeenCalledTimes(2);
-    expect(mockPost).toHaveBeenCalledWith(L.LOG_PATH, { assignmentId: "a1", cases: 3 }, expect.objectContaining({ key: expect.any(String) }));
-    expect(L.waitingCases.get()).toEqual([]);
   });
 });

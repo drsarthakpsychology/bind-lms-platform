@@ -77,7 +77,7 @@ export function fixedDocs(open: { practise: boolean; games: boolean; study: bool
     ["s-progress", "Progress", "/progress"],
     ["s-certs", "Certificates", "/certificates"],
     ["s-journey", "My journey, level and badges", "/progress"],
-    ["s-assignments", "Tasks", "/assignments"],
+    ["s-assignments", "Assignments", "/assignments"],
     ["s-settings", "Settings", "/settings"],
     ["s-notifications", "Notifications", "/notifications"],
     ["s-help", "Help", "/help"],

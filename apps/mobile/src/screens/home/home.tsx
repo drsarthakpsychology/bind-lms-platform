@@ -6,7 +6,6 @@ import { useReducedMotion } from "react-native-reanimated";
 import type { QuestCard } from "@/api/contract";
 import { outbox } from "@/api/outbox";
 import { useHome, useMe, type HomeData } from "@/api/queries";
-import { waitingCases } from "@/clinic/log-queue";
 import { PrefPopup } from "@/clinic/pref-popup";
 import { BlockGrid, Jyo, LoadError, QuietEmpty, Row, RowList, Screen, Sheet, Skeleton, SkeletonGroup, StillTrying, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
@@ -16,7 +15,6 @@ import { TabTop } from "@/nav/top";
 import { NumberAsk } from "@/screens/me/number-ask";
 import { layout, space, useAccent, useTheme } from "@/theme";
 import { CantCome, CasesTile, CertificatesTile, ClassTile, DoubtsTile, LessonTile, OpdTile, PrefTile, ScanTile, TeamTile, UpdatesSlot } from "./tiles";
-import { TasksCard } from "./tasks";
 import { useClinicTiles } from "./use-clinic";
 
 /**
@@ -236,30 +234,43 @@ const TodayHead = React.memo(function TodayHead({ data, part }: { data: HomeData
   );
 });
 
-/** A student at the clinic: OPD and class first, then the lesson, then the rest. */
-export function ClinicHome({ data, now }: { data: HomeData; now: number }) {
+/**
+ * Where assignments go on Today: what is due and by when, Submit from there,
+ * marks when ready. The place for `<AssignmentsBlock />`
+ * (screens/home/assignments-block.tsx), which loads and hides itself.
+ */
+export function AssignmentsSlot({ children }: { children?: React.ReactNode }) {
+  return children ?? null;
+}
+
+/** A student at the clinic. What is next first: OPD, class, the lesson to carry on with; then assignments; then the rest. */
+export function ClinicHome({ data }: { data: HomeData }) {
   const k = useClinicTiles();
-  const waiting = waitingCases.use((s) => s.length);
   const showOpd = k.doesOpd || !!k.nextOpd;
   return (
-    <BlockGrid testID="home-tiles">
-      <PrefTile due={k.day?.prefDue} />
-      {k.scan ? <ScanTile s={k.scan} /> : null}
-      {showOpd ? <OpdTile next={k.nextOpd} team={k.team?.name ?? k.day?.nextOpd?.teamName ?? null} today={k.today} /> : null}
-      {k.nextClass && k.nextClass.id !== k.scan?.id ? <ClassTile s={k.nextClass} today={k.today} wide={!showOpd} lead={!showOpd} /> : null}
-      <LessonTile data={data} quiet={!!k.scan} />
-      {showOpd && k.opd ? <CasesTile opd={k.opd} waiting={waiting} /> : null}
-      <TasksCard now={now} />
-      {k.team ? <TeamTile team={k.team} /> : null}
-      {k.none ? null : <CantCome left={k.day?.leavesLeft} />}
-      <UpdatesSlot note={k.day?.note} />
-    </BlockGrid>
+    <>
+      <BlockGrid testID="home-tiles">
+        <PrefTile due={k.day?.prefDue} />
+        {k.scan ? <ScanTile s={k.scan} /> : null}
+        {showOpd ? <OpdTile next={k.nextOpd} team={k.team?.name ?? k.day?.nextOpd?.teamName ?? null} today={k.today} /> : null}
+        {k.nextClass && k.nextClass.id !== k.scan?.id ? <ClassTile s={k.nextClass} today={k.today} wide={!showOpd} lead={!showOpd} /> : null}
+        <LessonTile data={data} quiet={!!k.scan} />
+      </BlockGrid>
+      <AssignmentsSlot />
+      {k.none ? null : (
+        <BlockGrid testID="home-more">
+          <UpdatesSlot note={k.day?.note} />
+          {showOpd && k.opd ? <CasesTile opd={k.opd} /> : null}
+          {k.team ? <TeamTile team={k.team} /> : null}
+          <CantCome left={k.day?.leavesLeft} />
+        </BlockGrid>
+      )}
+    </>
   );
 }
 
 export const HomeView = React.memo(function HomeView({ data }: { data: HomeData }) {
   const me = useMe().data;
-  const [now] = React.useState(() => Date.now());
   const ended = me?.batchEnded === true;
   const lecturesOnly = !!me?.access?.lecturesOnly || me?.scope === "lectures_only";
   const { goal, welcomeBack } = data;
@@ -282,13 +293,17 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
           </BlockGrid>
         </>
       ) : lecturesOnly ? (
-        <BlockGrid testID="home-tiles">
-          <LessonTile data={data} wide />
-          <TasksCard now={now} />
-          <CertificatesTile />
-        </BlockGrid>
+        <>
+          <BlockGrid testID="home-tiles">
+            <LessonTile data={data} wide />
+          </BlockGrid>
+          <AssignmentsSlot />
+          <BlockGrid>
+            <CertificatesTile />
+          </BlockGrid>
+        </>
       ) : (
-        <ClinicHome data={data} now={now} />
+        <ClinicHome data={data} />
       )}
       <SaveLine />
       {goal ? (

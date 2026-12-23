@@ -46,7 +46,7 @@ describe("as the Super Admin", () => {
   it("Home has no blue field, no Jyo and no sticker, and leads with what is waiting", async () => {
     await render(<AdminHomeScreen />);
     expect(await screen.findByText("Fix logins")).toBeTruthy();
-    expect(screen.getByText("Waiting for you")).toBeTruthy();
+    expect(screen.getByText("To do")).toBeTruthy();
     expect(await screen.findByTestId("todo-wall")).toBeTruthy();
     expect(screen.queryByTestId("jyo")).toBeNull();
     expect(screen.queryByTestId("meme")).toBeNull();

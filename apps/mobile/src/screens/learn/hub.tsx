@@ -21,9 +21,9 @@ import { Group, Pill, StateMark, Tile, TilesSkeleton } from "./parts";
 /**
  * Learn, the tab, as tiles:
  *   1. the lecture to carry on with (lime; it grows into the lecture)
- *   2. Medicines (blue), Modules, Notes, Lectures
+ *   2. Medicines (blue), Study, Quick notes, Lectures
  *   3. this week's lectures and what is due
- *   4. Hand-ins, Doubts, Saved
+ *   4. Assignments, Doubts, Saved
  */
 
 /** The next lecture, with how much of the course is watched. */
@@ -118,8 +118,8 @@ export function LearnHub() {
         <BlockGrid testID="learn-tiles">
           {lectures && course?.next ? <Resume course={course} /> : null}
           {meds ? <Block tone="blue" label="Medicines" icon={PillIcon} title="Look one up" onPress={() => go("/medicines")} testID="learn-medicines" /> : null}
-          {studyOn ? <Block label="Modules" icon={BookOpen} big={mods.length ? `${modsDone}/${mods.length}` : undefined} title={mods.length ? undefined : "Read and take the tests"} note={mods.length ? "done" : undefined} onPress={() => pushOnce(STUDY_MODULES)} testID="learn-modules" /> : null}
-          {studyOn ? <Block label="Notes" icon={NotebookText} title="Quick notes and reference" onPress={() => pushOnce(STUDY_NOTES)} testID="learn-notes" /> : null}
+          {studyOn ? <Block label="Study" icon={BookOpen} big={mods.length ? `${modsDone}/${mods.length}` : undefined} title={mods.length ? undefined : "Read a topic"} note={mods.length ? "topics done" : undefined} onPress={() => pushOnce(STUDY_MODULES)} testID="learn-modules" /> : null}
+          {studyOn ? <Block label="Quick notes" icon={NotebookText} title="Look something up" onPress={() => pushOnce(STUDY_NOTES)} testID="learn-notes" /> : null}
           {lectures ? <Block label="Lectures" icon={CirclePlay} big={course ? `${course.completedCount}/${course.totalLessons}` : undefined} title={course ? undefined : "All your lectures"} note={course ? "watched" : undefined} onPress={() => go("/lectures")} testID="learn-lectures" /> : null}
         </BlockGrid>
       ) : null}
@@ -132,7 +132,7 @@ export function LearnHub() {
         <Enter i={4}>
           <Pebbles
             items={[
-              ...(lectures ? [{ label: toHandIn ? `Tasks · ${toHandIn}` : "Tasks", icon: ClipboardList, onPress: () => go("/assignments"), testID: "learn-assignments" }] : []),
+              ...(lectures ? [{ label: toHandIn ? `Assignments, ${toHandIn}` : "Assignments", icon: ClipboardList, onPress: () => go("/assignments"), testID: "learn-assignments" }] : []),
               { label: "Doubts", icon: MessageCircleQuestion, onPress: () => go("/doubts"), testID: "learn-doubts" },
               ...(studyOn ? [{ label: "Saved", icon: Bookmark, onPress: () => pushOnce("/saved"), testID: "learn-saved" }] : []),
             ]}

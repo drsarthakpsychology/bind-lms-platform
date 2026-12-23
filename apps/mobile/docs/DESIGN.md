@@ -191,14 +191,17 @@ Admin: **Today, Students, Clinic, Teaching, More** (More holds Messages,
 Admissions and Settings). Old addresses still work: Today is `/home`, and
 `/library` (`?side=modules` or `?side=notes`) opens Modules and notes from Learn.
 
-- Today: next OPD, next class, Scan while a class is open, the lesson to carry
-  on with, cases, tasks due, my team, "I can't come", updates. A student with
-  no clinic, an ended batch and a lectures-only account see only what is theirs.
-- Learn: lectures, my tasks, Medicines as a top tile, modules, notes, reference.
+- Today says what is next: scan while a class is open, next OPD, next class, the
+  lesson to carry on with; then assignments (`AssignmentsSlot`); then updates, my
+  cases, my team and "I can't come". An ended batch and a lectures-only account
+  see only what is theirs.
+- Learn: Lectures, Study (the topics), Quick notes, Medicines, Assignments, Doubts.
 - Practise: cases, games, exam prep.
-- Clinic: OPD, cases, attendance, leave, team, today's classes, the week.
+- Clinic opens on the month (`screens/clinic/month.tsx`: OPD days blue, a dot for
+  a class, swipe to turn), then "I can't come", attendance, my cases, my team.
 - Me: progress, certificates, settings.
-- Admin Today: today's sessions, then every queue once, with its count.
+- Admin Today: tiles for what waits for a yes (case PDFs, Requests, new
+  enquiries), today's sessions, then a list of the rest. Each thing once.
 
 Search and the bell stay in the top bar on every tab. Add any new route to
 `app/_layout.tsx` with its motion kind, and to `src/nav/targets.ts` if the

@@ -103,7 +103,7 @@ describe("Learn screens", () => {
   it("the Learn hub holds lectures, tasks, doubts, medicines, modules and notes", async () => {
     await render(<LearnHub />);
     // To do plus Do it again in the mock list (a case summary, a LinkedIn post, a quiz, a reflection to redo).
-    expect(await screen.findByText("Tasks · 4")).toBeTruthy();
+    expect(await screen.findByText("Assignments, 4")).toBeTruthy();
     expect(screen.getByTestId("learn-doubts")).toBeTruthy();
     for (const id of ["learn-medicines", "learn-notes", "learn-lectures"]) expect(await screen.findByTestId(id)).toBeTruthy();
     fireEvent.press(await screen.findByTestId("learn-modules"));

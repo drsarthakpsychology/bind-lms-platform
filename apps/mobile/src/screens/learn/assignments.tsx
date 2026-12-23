@@ -75,7 +75,7 @@ export function AssignmentsBody({ items, now }: { items: AssignmentRow[]; now: n
   const { redo, todo, sent, checked } = groupRows(items);
   const words = listWords(hasTaskKinds(items));
   const meta = (a: AssignmentRow) => [`Week ${a.week}`, a.lessonTitle].filter(Boolean).join(" · ");
-  if (!items.length) return <QuietEmpty testID="assignments-empty" art={<Jyo pose="resting" size={64} />} title="No tasks yet" body="When a lecture has one, it shows here with its due date." />;
+  if (!items.length) return <QuietEmpty testID="assignments-empty" art={<Jyo pose="resting" size={64} />} title="No assignments yet" body="When a lecture has one, it shows here with its due date." />;
   const stone = (a: AssignmentRow, again: boolean) => {
     const due = dueWord(a.dueAt, now);
     const late = !!due && due.startsWith("Was");
@@ -167,7 +167,7 @@ export function AssignmentsScreen() {
   const todo = openCount(q.data?.items ?? []);
   const words = listWords(hasTaskKinds(q.data?.items ?? []));
   return (
-    <Screen testID="assignments" title="Tasks" lead={q.data ? (todo ? words.lead(todo) : q.data.items.length ? words.allDone : undefined) : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen testID="assignments" title="Assignments" lead={q.data ? (todo ? words.lead(todo) : q.data.items.length ? words.allDone : undefined) : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Stack.Screen options={{ title: "" }} />
       <Fetched q={q} what="your assignments" skeleton={<TilesSkeleton card rows={3} />}>
         {(d) => <AllAssignments first={d} now={now} />}

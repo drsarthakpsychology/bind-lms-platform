@@ -1,10 +1,9 @@
-import type { AssignmentRow } from "@/api/contract";
 import type { ClinicSession, ClinicToday, OpdPage } from "@/clinic/contract";
 import { neededPct } from "@/clinic/safe";
 import { updatedLine } from "@/clinic/updated";
 import { countOf } from "@/ds/blocks";
 import { bigDay, casesTile, dayName, doesOpd, nextClass, nextOpd, openToScan } from "@/screens/home/today-data";
-import { taskRows } from "@/screens/home/tasks";
+import { mondaysOf, monthMarks, monthPlus } from "@/screens/clinic/month";
 
 const TODAY = "2026-12-23";
 const cls = (o: Partial<ClinicSession>): ClinicSession => ({ id: "s1", kind: "class", title: "Class", date: TODAY, start: "10:00", end: "12:00", status: "scheduled", mine: { state: "upcoming" }, ...o }) as unknown as ClinicSession;
@@ -56,25 +55,18 @@ describe("Today's tiles", () => {
   });
 });
 
-describe("tasks on Today", () => {
-  const now = Date.parse("2026-12-23T10:00:00+05:30");
-  const task = (id: string, o: Partial<AssignmentRow>): AssignmentRow => ({ id, lessonId: `l-${id}`, courseId: "c", title: id, lessonTitle: "L", week: 1, dueAt: null, status: "not_started", score: null, kind: "work" as never, ...o });
-
-  it("shows what to do again, then the soonest due, each with Submit", () => {
-    const rows = taskRows([task("later", { dueAt: "2027-01-05T18:00:00Z" }), task("soon", { dueAt: "2026-12-24T10:00:00+05:30" }), task("again", { state: "redo" as never }), task("none", {})], [], now);
-    expect(rows.map((r) => [r.a.id, r.action])).toEqual([["again", "Submit"], ["soon", "Submit"], ["later", "Submit"]]);
-    expect(rows[1]!.line).toBe("Due tomorrow");
+describe("the clinic month", () => {
+  it("turns months across the year, and knows its weeks", () => {
+    expect([monthPlus("2026-12", 1), monthPlus("2027-01", -1), monthPlus("2026-12", 14)]).toEqual(["2027-01", "2026-12", "2028-02"]);
+    expect(mondaysOf("2026-12")).toEqual(["2026-11-30", "2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28"]);
   });
 
-  it("shows new marks until they have been opened", () => {
-    const marked = task("m", { status: "graded", state: "accepted" as never, score: 8, maxMarks: 10 });
-    const [row] = taskRows([marked], [], now);
-    expect(row).toMatchObject({ kind: "ready", action: "See" });
-    expect(row!.line).toMatch(/8/);
-    expect(taskRows([marked], ["m:accepted:8"], now)).toEqual([]);
-  });
-
-  it("nothing to do and nothing new: no rows", () => {
-    expect(taskRows([], [], now)).toEqual([]);
+  it("marks OPD and classes apart, also for days whose week is not here yet", () => {
+    const week = { from: "2026-12-21", to: "2026-12-27", opdDays: [{ date: "2026-12-24", batch: "morning", start: "11:00", end: "14:00" }], days: [{ date: "2026-12-24", note: null, sessions: [cls({ id: "o", kind: "opd_morning" as never })] }, { date: "2026-12-26", note: "Bring your file", sessions: [cls({ id: "c" })] }] };
+    const m = monthMarks([week as never, undefined], opd({ visits: [visit("2027-01-05")] }));
+    expect(m.get("2026-12-24")).toMatchObject({ opd: { start: "11:00" }, classes: [] });
+    expect(m.get("2026-12-26")).toMatchObject({ opd: null, note: "Bring your file" });
+    expect(m.get("2026-12-26")!.classes).toHaveLength(1);
+    expect(m.get("2027-01-05")!.opd).toEqual({ start: "11:00", end: "14:00" });
   });
 });

@@ -41,13 +41,13 @@ export function ClassTile({ s, today, wide, lead }: { s: NonNullable<ClinicTiles
   return <Block wide={wide} tone={lead ? "blue" : "soft"} label="Next class" side={wide ? when : undefined} big={bigDay(s.date, today)} note={[wide ? null : when, sessionTitle(s)].filter(Boolean).join("\n")} onPress={() => go("/clinic/schedule")} testID="tile-class" />;
 }
 
-/** Cases of the 8, with extra cases beside it. Opens the case papers; a visit still to write up comes first. */
-export function CasesTile({ opd, waiting }: { opd: OpdPage; /** A count saved on this phone, not sent yet. */ waiting?: number }) {
+/** Cases of the 8, with extra cases beside it. Opens My cases. */
+export function CasesTile({ opd }: { opd: OpdPage }) {
   const c = useTheme();
   const t = casesTile(opd);
   const due = opd.visits.filter((v) => v.status === "to_log").length;
   return (
-    <Block label="Cases" icon={waiting ? undefined : FileUp} side={waiting ? "Waiting to send" : undefined} big={t.big} note={due ? (due === 1 ? "1 visit to write up" : `${due} visits to write up`) : t.note} onPress={() => go(due ? "/clinic/opd" : "/clinic/papers")} testID="tile-cases">
+    <Block label="My cases" icon={FileUp} big={t.big} note={due ? (due === 1 ? "1 OPD day to send" : `${due} OPD days to send`) : t.note} onPress={() => go("/clinic/papers")} testID="tile-cases">
       <ProgressFill pct={t.pct} height={6} delay={300} color={c.accent} track={c.hairline} />
     </Block>
   );

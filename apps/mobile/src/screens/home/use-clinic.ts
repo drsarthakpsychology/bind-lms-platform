@@ -36,6 +36,7 @@ export function useClinicTiles() {
     loading: !day.data && !opd.data && (day.isPending || opd.isPending) && (day.fetchStatus === "fetching" || opd.fetchStatus === "fetching"),
     /** When the oldest of what is shown came from the server (0: nothing yet). */
     updatedAt: Math.min(...[day, opd, week].filter((q) => q.data !== undefined).map((q) => q.dataUpdatedAt), Number.MAX_SAFE_INTEGER),
+    refreshing: day.isRefetching || opd.isRefetching,
     refetch: () => void Promise.all([day.refetch(), opd.refetch(), week.refetch(), after.refetch(), team.refetch()]),
   };
 }
