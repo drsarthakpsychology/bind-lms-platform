@@ -126,7 +126,7 @@ export const useEligible = (typeId: string | null) => useQuery({ queryKey: k("el
 export function useCertAttendance(userIds: string[], cohortId: string | null = null) {
   const ids = [...new Set(userIds)].sort().slice(0, 500);
   return useQuery({
-    queryKey: k("cert-attendance", cohortId ?? "", ids.join(",")),
+    queryKey: k("cert-attendance", `${cohortId ?? ""}:${ids.join(",")}`),
     queryFn: async (): Promise<X.CertAttendance> => {
       const r = obj(await api.post<unknown>("/admin/certificates/attendance", { userIds: ids, ...(cohortId ? { cohortId } : {}) }));
       const pct = obj(r.percent);
