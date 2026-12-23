@@ -11,6 +11,8 @@ import { loadPipeline } from "@/lib/crm/people";
 import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { pageAll } from "@/lib/db/counts";
 import { createAdminClient } from "@/lib/supabase/server";
+import { mergeToMark } from "@/lib/clinic/opd-to-mark";
+import type { ClinicOpdToMark } from "@/lib/app-api/contract";
 import { COHORT_COOKIE, pickCohort } from "./cohort-cookie";
 import { waitingRows, type CohortWaiting, type TodayWaiting } from "./today-rows";
 
@@ -29,6 +31,8 @@ export type AdminToday = {
   /** YYYY-MM-DD, India. */
   date: string | null;
   sessions: TodaySession[];
+  /** OPD sessions that are over and not fully marked: first on the page. */
+  toMark?: ClinicOpdToMark[];
   /** The clinic could not be read (not "no sessions"). */
   clinicFailed: boolean;
   waiting: TodayWaiting[];
@@ -69,7 +73,7 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
     // A remembered batch that is gone must not empty the page.
     let first = await orNull(loadOverview(remembered));
     if (remembered && !first?.ok) first = await orNull(loadOverview());
-    if (!first?.ok) return { failed: !first || first.code !== "unavailable", date: null, sessions: [] as TodaySession[], cohorts: [] as CohortWaiting[] };
+    if (!first?.ok) return { failed: !first || first.code !== "unavailable", date: null, sessions: [] as TodaySession[], toMark: [] as ClinicOpdToMark[], cohorts: [] as CohortWaiting[] };
     const running = first.data.cohorts.filter((c) => !("ended" in c && c.ended)).slice(0, MAX_COHORTS);
     const own = first.data;
     const parts = await Promise.all(running.map((c) => Promise.all([c.id === own.cohortId ? { ok: true as const, data: own } : orNull(loadOverview(c.id)), cohortWaiting(c.id, c.name)])));
@@ -86,7 +90,8 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
       }
     });
     sessions.sort((a, b) => a.start.localeCompare(b.start));
-    return { failed, date: own.today, sessions, cohorts: parts.map(([, w]) => w) };
+    const toMark = mergeToMark(parts.map(([ov]) => (ov?.ok ? (ov.data.toMark ?? []) : [])), own.today);
+    return { failed, date: own.today, sessions, toMark, cohorts: parts.map(([, w]) => w) };
   })();
   const [clinic, submissions, doubts, concerns, replies, enquiries, failedEmails] = await Promise.all([
     clinicP,
@@ -100,6 +105,7 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
   return {
     date: clinic.date,
     sessions: clinic.sessions,
+    toMark: clinic.toMark,
     clinicFailed: clinic.failed,
     waiting: waitingRows(clinic.cohorts, { submissions, doubts, concerns, replies, enquiries, failedEmails }, isSuperAdmin(me)),
   };

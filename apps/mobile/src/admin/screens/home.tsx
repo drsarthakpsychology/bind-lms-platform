@@ -7,6 +7,7 @@ import { View } from "react-native";
 
 import { AdminTodayBlock } from "@/clinic/admin/today-block";
 import { useAdminClinicToday } from "@/clinic/api";
+import { openSession } from "@/clinic/admin/today";
 import type { AdminPapers } from "@/clinic/papers";
 import { useAdminPapers } from "@/clinic/plan-api";
 import { Block, BlockGrid, Row, Skeleton, SkeletonGroup, SkeletonRow, SkeletonTitle, T } from "@/ds";
@@ -99,9 +100,23 @@ function NeedHelpBlock() {
   );
 }
 
+/** OPD days that are over and not marked: first on Today until he marks them, so silence never costs a student a leave. */
+export function ToMarkBlock() {
+  const rows = useAdminClinicToday().data?.toMark ?? [];
+  if (!rows.length) return null;
+  return (
+    <BlockGrid testID="opd-to-mark">
+      {rows.map((x, i) => (
+        <Block key={x.sessionId} wide tone={i === 0 ? "blue" : "soft"} title={x.label} note="Say who came. Until then nobody loses a leave" onPress={() => openSession(x.sessionId)} testID={`to-mark-${x.sessionId}`} />
+      ))}
+    </BlockGrid>
+  );
+}
+
 /** The tiles at the top of admin Today. Nothing waiting: no tiles. */
 export function WaitingTiles() {
   const { list: waiting, loading } = useWaiting();
+  const toMark = !!useAdminClinicToday().data?.toMark?.length;
   if (loading)
     return (
       <SkeletonGroup gap={space[2]} testID="waiting-skeleton">
@@ -113,7 +128,7 @@ export function WaitingTiles() {
   return (
     <BlockGrid testID="waiting-tiles">
       {waiting.map((t, i) => (
-        <Block key={t.key} wide={i === 0 && waiting.length % 2 === 1} tone={i === 0 ? "blue" : "soft"} label={t.label} big={String(t.count)} note={t.detail} onPress={t.go} testID={`todo-${t.key}`} />
+        <Block key={t.key} wide={i === 0 && waiting.length % 2 === 1} tone={i === 0 && !toMark ? "blue" : "soft"} label={t.label} big={String(t.count)} note={t.detail} onPress={t.go} testID={`todo-${t.key}`} />
       ))}
     </BlockGrid>
   );
@@ -154,7 +169,7 @@ export function AdminHomeView({ data }: { data: AdminHome }) {
               <TodoRow key={t.key} testID={`todo-${t.key}`} count={t.count} label={t.label} detail={t.detail} urgent={t.urgent} onPress={t.go} />
             ))}
           </Panel>
-        ) : waiting.length ? null : (
+        ) : waiting.length || clinic?.toMark?.length ? null : (
           <Panel>
             <T v="bodyStrong">All clear today</T>
             <T v="small" tone="muted">
@@ -202,6 +217,7 @@ export function AdminHomeScreen() {
       refreshing={q.isRefetching}
       right={canWrite ? <BarAction label="Send a message" icon={PenLine} onPress={() => openCompose()} testID="admin-compose" /> : <BarAction label={`Send a message. ${VIEW_ONLY_LINE}`} icon={Lock} onPress={() => pushOnce("/admin/messages")} testID="admin-compose-locked" />}
     >
+      <ToMarkBlock />
       <WaitingTiles />
       <AdminTodayBlock />
       <NeedHelpSlot>
