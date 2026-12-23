@@ -805,6 +805,17 @@ function revisit(ctx: Ctx, plan: RoundPlan, teams: PlanTeam[], visits: PlanVisit
   return book.visits;
 }
 
+/** Gives one student more days with their team, up to `each` in all; the days they have stay. */
+export function giveDays(plan: RoundPlan, input: RoundInput, userId: string, each: number, byHand: boolean): RoundPlan {
+  const ctx = ctxOf(input);
+  const teams = plan.teams.map((t) => ({ ...t, members: [...t.members], days: [...t.days] }));
+  const team = teams.find((t) => t.members.includes(userId));
+  if (!team) return plan;
+  const book = bookOf(plan.visits);
+  giveVisits(ctx, book, userId, team, each, teamsOnDay(teams));
+  return owedStill(finish(ctx, plan, teams, book.visits, new Set([userId]), new Set(byHand ? [userId] : [])), [userId]);
+}
+
 /** Their days were just given again, so a day still owed is only owed while they are short (else the repair would add one too many). */
 function owedStill(plan: RoundPlan, users: readonly string[]): RoundPlan {
   if (!plan.needsDay?.some((n) => users.includes(n.userId))) return plan;

@@ -172,12 +172,12 @@ function MemberSheet({ pick, p, roundId, live, onClose }: { pick: Pick | null; p
   const { team, m } = pick;
   const name = nameOf(m);
   const today = todayIST();
-  const call = (body: W.ClinicRoundPreviewEdit | W.ClinicRoundLiveEdit, done: string) => once(() => (live ? adminRoundCalls.live(roundId, body as W.ClinicRoundLiveEdit) : adminRoundCalls.edit(roundId, body as W.ClinicRoundPreviewEdit)), done).then((r) => r && onClose());
+  const call = (body: W.ClinicRoundPreviewEdit | W.ClinicRoundLiveEdit, done: string) => once(() => (live ? adminRoundCalls.live(roundId, body as W.ClinicRoundLiveEdit) : adminRoundCalls.edit(roundId, body as W.ClinicRoundPreviewEdit)), (r) => r.told ?? done).then((r) => r && onClose());
   const told = live ? (tell ? ` ${name} is told.` : " Nobody is told.") : " Nothing is live until you publish.";
   if (ask) {
     const line =
       ask.kind === "move"
-        ? `${name} moves to ${ask.to.name} (${ask.to.batch}). ${ask.to.name} would have ${ask.to.members.length + 1}.${m.lead ? ` ${team.name} would have no lead.` : ""}`
+        ? `${name} moves to ${ask.to.name} (${ask.to.batch}). ${ask.to.name} would have ${ask.to.members.length + 1}.${m.lead ? ` ${team.name} would have no lead.` : ""} Travel partners move too.`
         : ask.kind === "visit"
           ? `${name} comes on ${dateLabel(ask.to)} instead of ${dateLabel(ask.from)}.`
           : ask.kind === "lead"
@@ -274,7 +274,7 @@ function SwapSheet({ team, p, roundId, live, onClose }: { team: Team | null; p: 
             <Check on={tell} onPress={() => setTell((x) => !x)} label="Tell the students" testID="pv-swap-tell" />
             <T v="body">Tell the students</T>
           </View>
-          <Button kind="primary" label="Swap lead" busy={busy} needsServer onPress={() => once(() => adminRoundCalls.live(roundId, { action: "swapLead", a: team.teamId!, b: to.teamId!, notify: tell }), "Leads swapped").then((r) => r && onClose())} testID="pv-swap-go" />
+          <Button kind="primary" label="Swap lead" busy={busy} needsServer onPress={() => once(() => adminRoundCalls.live(roundId, { action: "swapLead", a: team.teamId!, b: to.teamId!, notify: tell }), (r) => r.told ?? "Leads swapped").then((r) => r && onClose())} testID="pv-swap-go" />
           <Button kind="text" label="Back" onPress={() => setTo(null)} testID="pv-swap-back" />
         </View>
       </Sheet>
@@ -285,7 +285,7 @@ function SwapSheet({ team, p, roundId, live, onClose }: { team: Team | null; p: 
       <View style={{ gap: space[2] }}>
         {others.length ? null : <Quiet>No other team has a lead.</Quiet>}
         {others.map((t) => (
-          <OptionRow key={t.key} label={t.name} meta={`Lead: ${t.leadName ?? "Student"}`} on={false} onPress={() => (live ? setTo(t) : !busy && void once(() => adminRoundCalls.edit(roundId, { action: "swapLead", a: team.key, b: t.key }), "Leads swapped").then((r) => r && onClose()))} testID={`pv-swap-${t.key}-go`} />
+          <OptionRow key={t.key} label={t.name} meta={`Lead: ${t.leadName ?? "Student"}`} on={false} onPress={() => (live ? setTo(t) : !busy && void once(() => adminRoundCalls.edit(roundId, { action: "swapLead", a: team.key, b: t.key }), (r) => r.told ?? "Leads swapped").then((r) => r && onClose()))} testID={`pv-swap-${t.key}-go`} />
         ))}
       </View>
     </Sheet>
@@ -298,7 +298,7 @@ function AddSheet({ person, p, roundId, onClose }: { person: { userId: string; n
   const [tell, setTell] = React.useState(true);
   if (!person) return null;
   const teams = p.teams.filter((t) => t.teamId).sort((a, b) => a.members.length - b.members.length);
-  const add = (toTeamId?: string) => !busy && void once(() => adminRoundCalls.live(roundId, { action: "add", userId: person.userId, toTeamId, notify: tell }), `${nameOf(person)} added`).then((r) => r && onClose());
+  const add = (toTeamId?: string) => !busy && void once(() => adminRoundCalls.live(roundId, { action: "add", userId: person.userId, toTeamId, notify: tell }), (r) => r.told ?? `${nameOf(person)} added`).then((r) => r && onClose());
   return (
     <Sheet open onClose={onClose} title={`Add ${nameOf(person)}`} testID="pv-add-sheet">
       <View style={{ gap: space[3] }}>

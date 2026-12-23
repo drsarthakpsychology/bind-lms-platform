@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 import { BATCH_LABEL, dayShort } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
@@ -43,10 +44,20 @@ export type PreviewActions = {
 type Team = ClinicRoundPreview["teams"][number];
 type Member = Team["members"][number];
 
+/** A change by hand can say one more thing, such as a travel partner who moved along. The row it came from is gone by then, so it shows over the page. */
+function tellAfter(actions: PreviewActions): PreviewActions {
+  const say = async (call: Promise<Res<ClinicRoundPreview>>) => {
+    const r = await call;
+    if (r.ok && r.data.told) toast(r.data.told, { duration: 12_000 });
+    return r;
+  };
+  return { ...actions, edit: (id, body) => say(actions.edit(id, body)), live: (id, body) => say(actions.live(id, body)) };
+}
+
 export function RoundPreview({
   admin,
   preview,
-  actions,
+  actions: plainActions,
   canWrite,
   publishedHref,
 }: {
@@ -57,6 +68,7 @@ export function RoundPreview({
   publishedHref: string;
 }) {
   const router = useRouter();
+  const actions = React.useMemo(() => tellAfter(plainActions), [plainActions]);
   const [view, setView] = React.useState<"team" | "day">("team");
   const [ask, setAsk] = React.useState<null | "shuffle" | "discard" | "publish">(null);
   const until = React.useRef<string | null>(null);
@@ -506,7 +518,7 @@ function MemberRow({ m, team, preview, actions, canWrite, live }: { m: Member; t
       {ask?.kind === "move" ? (
         <Confirm
           title={`Move ${name} to ${teamWord(ask.to.name)}?`}
-          body={`${teamWord(ask.to.name)} would have ${ask.to.members.length + 1}.${ask.to.batch !== team.batch ? ` ${name} changes to the ${ask.to.batch}.` : ""} Their OPD days change to that team's days.${told}`}
+          body={`${teamWord(ask.to.name)} would have ${ask.to.members.length + 1}.${ask.to.batch !== team.batch ? ` ${name} changes to the ${ask.to.batch}.` : ""} Their OPD days change to that team's days. Travel partners move too.${told}`}
           yes="Move"
           pending={pending !== null}
           onBack={() => setAsk(null)}

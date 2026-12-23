@@ -320,6 +320,7 @@ export function readPreview(v: unknown): W.ClinicRoundPreview {
     handLeads: num(d.handLeads),
     ...(d.regive && typeof d.regive === "object" ? { regive: readRegive(obj(d.regive)) } : {}),
     ...(d.rule && typeof d.rule === "object" ? { rule: readRule(obj(d.rule)) } : {}),
+    ...(str(d.told) ? { told: str(d.told) } : {}),
     notInSchedule: arr<Raw>(d.notInSchedule)
       .filter((p) => str(p.userId))
       .map((p) => ({ userId: str(p.userId), name: strOr(p.name) })),

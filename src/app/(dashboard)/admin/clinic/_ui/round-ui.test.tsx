@@ -26,6 +26,8 @@ import { GiveDaysAgain, RoundPreview } from "./round-preview";
 import { PLANNER_ON_LINE, RoundMake, makeBlockedWhy } from "./round-make";
 import { addDays, localDate } from "@/lib/clinic/time";
 
+const toast = vi.hoisted(() => vi.fn());
+vi.mock("sonner", () => ({ toast }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: () => undefined, refresh: () => undefined }) }));
 
 const TIMES = { morning: { start: "11:00", end: "14:00" }, evening: { start: "17:00", end: "20:00" } };
@@ -540,6 +542,19 @@ describe("OPD schedule: invite list", () => {
     render(<PrefsTab data={admin({ round: null, invite: { on: true, count: 3 } })} actions={{ open: vi.fn(), patch: vi.fn(), remind: vi.fn() }} canWrite />);
     fireEvent.click(screen.getByRole("button", { name: "Open preferences" }));
     expect(screen.getByText("The students on the last invite list are told now.")).toBeTruthy();
+  });
+});
+
+describe("a change by hand that moved a travel partner too", () => {
+  it("says who moved along, over the page", async () => {
+    const told = "Asha and Bela travel together, so both moved to Team Pons, on the same days.";
+    const edit = vi.fn(async () => ({ ok: true as const, data: preview({ told }) }));
+    render(<RoundPreview admin={admin()} preview={preview()} actions={{ ...actions, edit }} canWrite publishedHref="/x" />);
+    fireEvent.change(screen.getByLabelText("Swap the lead of Team Cortex with"), { target: { value: "k2" } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Swap lead" }));
+    });
+    expect(toast).toHaveBeenCalledWith(told, expect.anything());
   });
 });
 

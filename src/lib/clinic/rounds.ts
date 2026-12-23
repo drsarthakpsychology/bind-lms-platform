@@ -46,6 +46,8 @@ import { clockWords, isWeekdayRow, loadTeams, nextDaysLine, roundModeOf, soft, s
 import { parseEmails } from "./invite-emails";
 import { readRanges } from "./engine/away-ranges";
 import { readPairs } from "./engine/pairs";
+import { matesOf, moveStudents } from "./move-together";
+import { namesOfAll, partedFrom, partnersStop } from "./travel-partners";
 import { listPrefs, listTaking, type ListAwayRow, type ListPref, type ListRangeRow, type ListStudentRow } from "./round-list";
 import { addDays, instant, localDate, localTime, weekday } from "./time";
 import { batchOfKind } from "./timetable";
@@ -1380,14 +1382,91 @@ export async function editPreview(db: Db, id: string, edit: ClinicRoundPreviewEd
   }
   const ctx = await ctxFor(db, r, now);
   planEditOf(r.plan, edit, (u, d) => makeupOptions(r.plan!, ctx.input, u, d));
-  const plan = applyEdit(r.plan, ctx.input, edit);
+  const names = (u: string) => ctx.names.get(u);
+  const done_ = edit.action === "move" ? moveIn(r.plan, ctx.input, names, edit.userId, edit.toTeamKey, "", false) : edit.action === "swapLead" ? swapIn(r.plan, ctx.input, names, edit.a, edit.b, "") : edit.action === "visit" ? visitIn(r.plan, ctx.input, names, edit, () => false) : { plan: applyEdit(r.plan, ctx.input, edit), moved: new Map<string, string>(), told: null };
+  const plan = done_.plan;
   if (plan === r.plan) throw new ApiFail("conflict", NOT_POSSIBLE[edit.action] ?? "That change is not possible.");
   // Lead changes by hand are not kept by "Shuffle teams again": counted so the confirm can say so.
   const params = edit.action === "lead" || edit.action === "swapLead" ? { ...(r.params ?? {}), handLeads: (r.params?.handLeads ?? 0) + 1 } : r.params ?? {};
   const locks = { ...(r.locks ?? {}) };
-  if (edit.action === "move") locks[edit.userId] = edit.toTeamKey;
+  if (edit.action === "move") for (const [u, k] of done_.moved) locks[u] = k;
   const done = await claim(db, r, { plan, locks, params, edits: (r.edits ?? 0) + 1, made_by: actor }, now);
-  return previewFrom(db, { ...ctx, round: done });
+  return withTold(await previewFrom(db, { ...ctx, round: done }), done_.told);
+}
+
+/* ------------------------------------- a change by hand, with travel partners */
+
+const withTold = (p: ClinicRoundPreview, told: string | null): ClinicRoundPreview => (told ? { ...p, told } : p);
+/** `moved`: who changes team (student -> team key). `users`: everyone whose days can change. `told`: one line for the admin. */
+type HandChange = { plan: RoundPlan; moved: Map<string, string>; users: string[]; told: string | null };
+type NameOf = (u: string) => string | null | undefined;
+
+/** Travel partners who go along to `key`: everyone in the schedule who is not in that team yet. */
+const along = (plan: RoundPlan, input: RoundInput, userId: string, key: string): string[] => matesOf(input.together, userId).filter((m) => plan.teams.some((t) => t.key !== key && t.members.includes(m)));
+/** A partner who leads another team: `userId` cannot take them along until that team has a new lead. */
+function stopIfLead(plan: RoundPlan, names: NameOf, userId: string, mates: readonly string[]): void {
+  for (const m of mates) {
+    const t = plan.teams.find((x) => x.leadId === m);
+    if (t) throw new ApiFail("conflict", `${names(userId) ?? "This student"} travels with ${names(m) ?? "a student"}, who leads ${t.name}. Pick a new lead for ${t.name} first. Nothing was changed.`);
+  }
+}
+const redoneLine = (names: NameOf, redone: readonly string[]) => (redone.length ? ` The days of ${namesOfAll(redone.map(names))} changed too, so they come together.` : "");
+
+/** Move: the student and every travel partner go to the team, on the same days. Refuses when a partner cannot; the plan as it was when the move is not possible at all. */
+function moveIn(plan: RoundPlan, input: RoundInput, names: NameOf, userId: string, key: string, from: string, live: boolean): HandChange {
+  const team = plan.teams.find((t) => t.key === key);
+  const old = plan.teams.find((t) => t.members.includes(userId));
+  const mates = along(plan, input, userId, key);
+  const placed = matesOf(input.together, userId).filter((m) => plan.teams.some((t) => t.members.includes(m)));
+  const moved = new Map([userId, ...mates].map((u) => [u, key]));
+  if (!placed.length || !team || !old || old === team || (!live && old.leadId === userId)) return { plan: applyEdit(plan, input, { action: "move", userId, toTeamKey: key }, from || undefined), moved: new Map([[userId, key]]), users: [userId], told: null };
+  stopIfLead(plan, names, userId, mates);
+  const r = moveStudents(plan, input, moved, from, true);
+  if (!r.ok) throw new ApiFail("conflict", partnersStop(r, names, team.name));
+  const told = mates.length ? `${namesOfAll([userId, ...mates].map(names))} travel together, so ${mates.length > 1 ? "all" : "both"} moved to ${team.name}, on the same days.` : `${names(userId) ?? "The student"} comes on the same days as ${namesOfAll(placed.map(names))}.`;
+  return { plan: r.plan, moved, users: [...moved.keys(), ...r.redone], told: told + redoneLine(names, r.redone) };
+}
+
+/** Swap lead: each lead takes their travel partners along to the other team. Two leads who travel together keep sharing their days. */
+function swapIn(plan: RoundPlan, input: RoundInput, names: NameOf, a: string, b: string, from: string): HandChange {
+  const ta = plan.teams.find((t) => t.key === a);
+  const tb = plan.teams.find((t) => t.key === b);
+  const la = ta?.leadId;
+  const lb = tb?.leadId;
+  const placed = [la, lb].flatMap((l) => (l ? matesOf(input.together, l).filter((m) => plan.teams.some((t) => t.members.includes(m))) : []));
+  if (!ta || !tb || ta === tb || !la || !lb || !placed.length) return { plan: applyEdit(plan, input, { action: "swapLead", a, b }, from || undefined), moved: new Map([...(la ? [[la, b] as const] : []), ...(lb ? [[lb, a] as const] : [])]), users: [la, lb].filter((u): u is string => Boolean(u)), told: null };
+  const pair = matesOf(input.together, la).includes(lb);
+  const withA = pair ? [] : along(plan, input, la, b);
+  const withB = pair ? [] : along(plan, input, lb, a);
+  stopIfLead(plan, names, la, withA);
+  stopIfLead(plan, names, lb, withB);
+  const moved = new Map([...[la, ...withA].map((u) => [u, b] as const), ...[lb, ...withB].map((u) => [u, a] as const)]);
+  const r = moveStudents(plan, input, moved, from, true);
+  if (!r.ok) throw new ApiFail("conflict", partnersStop(r, names, r.users.some((u) => moved.get(u) === b) ? tb.name : ta.name));
+  const leadOf = new Map([[a, lb], [b, la]]);
+  const teams = r.plan.teams.map((t) => (leadOf.has(t.key) ? { ...t, leadId: leadOf.get(t.key)!, members: [leadOf.get(t.key)!, ...t.members.filter((m) => m !== leadOf.get(t.key))] } : t));
+  const line = (l: string, mates: string[], to: string) => (mates.length ? [`${namesOfAll(mates.map(names))} moved to ${to} with ${names(l) ?? "the lead"}, because they travel together.`] : []);
+  const told = [...line(la, withA, tb.name), ...line(lb, withB, ta.name)].join(" ") + redoneLine(names, r.redone);
+  return { plan: { ...r.plan, teams }, moved, users: [...moved.keys(), ...r.redone], told: told.trim() || null };
+}
+
+/** One visit to another date: the travel partners who come that day move with it. */
+function visitIn(plan: RoundPlan, input: RoundInput, names: NameOf, edit: { userId: string; fromDate: string; toDate: string; toBatch?: ClinicBatch }, logged: (u: string) => boolean): HandChange {
+  const { userId, fromDate, toDate, toBatch } = edit;
+  const mates = partedFrom(plan, input.together, userId, { kind: "date", date: fromDate });
+  const users = [userId, ...mates];
+  const stop = (why: string) => new ApiFail("conflict", `${names(userId) ?? "This student"} travels with ${namesOfAll(mates.map(names))}, and ${why} Nothing was changed.`);
+  for (const m of mates) if (logged(m)) throw stop(`cases of ${names(m) ?? "that student"} are already logged for ${fmtDay(fromDate)}.`);
+  let next = plan;
+  for (const u of users) {
+    const one = applyEdit(next, input, { action: "visit", userId: u, fromDate, toDate, ...(toBatch ? { toBatch } : {}) });
+    if (one === next) {
+      if (u === userId) return { plan, moved: new Map(), users: [], told: null };
+      throw stop(`${fmtDay(toDate)} does not fit all of them. Pick another date.`);
+    }
+    next = one;
+  }
+  return { plan: next, moved: new Map(), users, told: mates.length ? `${namesOfAll(users.map(names))} travel together, so ${mates.length > 1 ? "all" : "both"} now come on ${fmtDay(toDate)} instead of ${fmtDay(fromDate)}.` : null };
 }
 
 /** Makes the live OPD days of some students match a plan (from tomorrow, inside the round's dates). Logged days never change. */
@@ -1767,17 +1846,19 @@ function removeFromPlan(plan: RoundPlan, userId: string, from: string): RoundPla
 }
 
 /** The database writes of a swap: leads cleared, the two moved, each team given its new lead, days rewritten from tomorrow, the plan saved. */
-async function swapWrites(db: Db, r: RoundRow, ctx: MakeCtx, next: RoundPlan, rowByKey: Map<string, string>, x: { ta: TeamRow; tb: TeamRow; la: string; lb: string }, actor: string, now: number): Promise<string[]> {
+async function swapWrites(db: Db, r: RoundRow, ctx: MakeCtx, next: RoundPlan, rowByKey: Map<string, string>, x: { ta: TeamRow; tb: TeamRow; la: string; lb: string; change: HandChange; keyA: string }, actor: string, now: number): Promise<string[]> {
   const { ta, tb, la, lb } = x;
   must(await db.from("clinic_teams").update({ lead_id: null }).in("id", [ta.id, tb.id]), null);
   const stamp = iso(now);
-  for (const [u, to] of [[la, tb], [lb, ta]] as const) {
+  // The two leads, and the travel partners who go along.
+  for (const [u, key] of x.change.moved) {
+    const to = key === x.keyA ? ta : tb;
     must(await db.from("clinic_team_members").upsert({ cohort_id: r.cohort_id, user_id: u, team_id: to.id, added_by: actor, added_at: stamp }, { onConflict: "cohort_id,user_id" }), null);
     must(await db.from("clinic_opd_prefs").upsert({ user_id: u, cohort_id: r.cohort_id, batch: to.batch, set_by: actor, updated_at: stamp }, { onConflict: "user_id,cohort_id" }), null);
   }
   must(await db.from("clinic_teams").update({ lead_id: lb }).eq("id", ta.id), null);
   must(await db.from("clinic_teams").update({ lead_id: la }).eq("id", tb.id), null);
-  const res = await writeDays(db, ctx, next, new Set([la, lb]), rowByKey, actor, now);
+  const res = await writeDays(db, ctx, next, new Set(x.change.users), rowByKey, actor, now);
   await savePlan(db, r, next, now);
   return res.changed;
 }
@@ -1803,12 +1884,13 @@ async function swapLeadLive(db: Db, r: RoundRow, ctx: MakeCtx, edit: Extract<Cli
   if (!keyA || !keyB) throw new ApiFail("conflict", "That team is not in this schedule.");
   // The plan must agree with the live teams before the swap (a lead set by hand is copied in first).
   const base: RoundPlan = { ...plan, teams: plan.teams.map((t) => (t.key === keyA ? { ...t, leadId: la } : t.key === keyB ? { ...t, leadId: lb } : t)) };
-  const next = applyEdit(base, ctx.input, { action: "swapLead", a: keyA, b: keyB }, ctx.window.from);
+  const change = swapIn(base, ctx.input, (u) => ctx.names.get(u), keyA, keyB, ctx.window.from);
+  const next = change.plan;
   if (next === base) throw new ApiFail("conflict", NOT_POSSIBLE.swapLead ?? "That change is not possible.");
   const rowByKey = new Map(plan.teams.filter((t) => t.teamId).map((t) => [t.key, t.teamId!]));
   let changed: string[] = [];
   try {
-    changed = await swapWrites(db, r, ctx, next, rowByKey, { ta, tb, la, lb }, actor, now);
+    changed = await swapWrites(db, r, ctx, next, rowByKey, { ta, tb, la, lb, change, keyA }, actor, now);
   } catch (e) {
     // Some writes may have landed: say so plainly, with what to check.
     console.error("clinic swap lead: stopped part way:", e instanceof Error ? e.message : e);
@@ -1821,9 +1903,9 @@ async function swapLeadLive(db: Db, r: RoundRow, ctx: MakeCtx, edit: Extract<Cli
     await notifyClinic({ userIds: others(tb, lb), title: "Your team has a new lead", text: `${name(la)} is now the lead of ${tb.name}.`, sentBy: actor, link: "/opd" });
     await notifyClinic({ userIds: [la], title: "You lead a new team", text: `You are now the lead of ${tb.name}.`, sentBy: actor, link: "/opd" });
     await notifyClinic({ userIds: [lb], title: "You lead a new team", text: `You are now the lead of ${ta.name}.`, sentBy: actor, link: "/opd" });
-    await tellChanged(db, r.cohort_id, [...new Set([la, lb, ...changed])], timesOf(ctx.b.settings), actor, now);
+    await tellChanged(db, r.cohort_id, [...new Set([...change.moved.keys(), ...changed])], timesOf(ctx.b.settings), actor, now);
   }
-  return previewOf(db, r.id, now);
+  return withTold(await previewOf(db, r.id, now), change.told);
 }
 
 /** PATCH /clinic/admin/opd/round/:id/live: a change to the published schedule; only the students whose team or days change are told. */
@@ -1856,6 +1938,9 @@ async function liveEditIn(db: Db, id: string, edit: ClinicRoundLiveEdit, actor: 
   if (edit.action === "regive") return regiveLive(db, r, edit, actor, now);
   let next: RoundPlan = plan;
   let touched: string[] = [edit.userId];
+  let days: string[] = [edit.userId];
+  let told: string | null = null;
+  const names = (u: string) => ctx.names.get(u);
   if (edit.action === "lead") {
     const team = liveTeam(edit.teamId);
     if (!team) throw new ApiFail("not_found", "That team was not found.");
@@ -1876,7 +1961,12 @@ async function liveEditIn(db: Db, id: string, edit: ClinicRoundLiveEdit, actor: 
   const oldTeam = wasIn ? liveTeam(wasIn.team_id) : undefined;
   if (edit.action === "move" || edit.action === "add") {
     let target: TeamRow | undefined;
-    if (edit.toTeamId) target = liveTeam(edit.toTeamId);
+    // Added to a schedule their travel partner is in: only that team.
+    const mates = edit.action === "add" ? matesOf(ctx.input.together, edit.userId).filter((m) => plan.teams.some((t) => t.members.includes(m))) : [];
+    const mateTeams = ctx.live.teams.filter((t) => plan.teams.some((x) => x.teamId === t.id && x.members.some((m) => mates.includes(m))));
+    if (edit.toTeamId && mateTeams.length && !mateTeams.some((t) => t.id === edit.toTeamId)) throw new ApiFail("conflict", `${names(edit.userId) ?? "This student"} travels with ${namesOfAll(mates.map(names))}, who ${mates.length > 1 ? "are" : "is"} in ${mateTeams[0]!.name}. Travel partners stay together, so pick that team.`);
+    if (!edit.toTeamId && mateTeams.length) target = mateTeams[0];
+    else if (edit.toTeamId) target = liveTeam(edit.toTeamId);
     else {
       // The smallest team of the student's time of day (ties: the first).
       const want = ctx.input.students.find((s) => s.userId === edit.userId)?.timePref;
@@ -1893,15 +1983,30 @@ async function liveEditIn(db: Db, id: string, edit: ClinicRoundLiveEdit, actor: 
     if (edit.action === "move" && plan.people.some((p) => p.userId === edit.userId)) {
       // A lead who moves stops leading the old team (the scheduler moves only non-leads).
       const base = { ...plan, teams: plan.teams.map((t) => (t.leadId === edit.userId ? { ...t, leadId: null } : t)) };
-      next = applyEdit(base, ctx.input, { action: "move", userId: edit.userId, toTeamKey: key }, ctx.window.from);
+      const change = moveIn(base, ctx.input, names, edit.userId, key, ctx.window.from, true);
+      next = change.plan;
+      days = change.users;
+      touched = [...change.moved.keys()];
+      told = change.told;
       if (next === base) throw new ApiFail("conflict", "That move is not possible right now. Reload and try again.");
-    } else next = addToPlan(plan, ctx.input, edit.userId, key, ctx.window.from);
+    } else {
+      next = addToPlan(plan, ctx.input, edit.userId, key, ctx.window.from);
+      if (mates.length) {
+        const r = moveStudents(next, ctx.input, new Map([[edit.userId, key]]), ctx.window.from, false);
+        if (!r.ok) throw new ApiFail("conflict", partnersStop(r, names, target.name));
+        next = r.plan;
+        days = [edit.userId, ...r.redone];
+        told = `${names(edit.userId) ?? "The student"} travels with ${namesOfAll(mates.map(names))}, so they come together.${redoneLine(names, r.redone)}`;
+      }
+    }
     if (oldTeam?.lead_id === edit.userId) {
       must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", oldTeam.id), null);
       next = { ...next, teams: next.teams.map((t) => (t.leadId === edit.userId && t.key !== key ? { ...t, leadId: null } : t)) };
     }
-    must(await db.from("clinic_team_members").upsert({ cohort_id: cohortId, user_id: edit.userId, team_id: target.id, added_by: actor, added_at: iso(now) }, { onConflict: "cohort_id,user_id" }), null);
-    must(await db.from("clinic_opd_prefs").upsert({ user_id: edit.userId, cohort_id: cohortId, batch: target.batch, set_by: actor, updated_at: iso(now) }, { onConflict: "user_id,cohort_id" }), null);
+    for (const u of touched) {
+      must(await db.from("clinic_team_members").upsert({ cohort_id: cohortId, user_id: u, team_id: target.id, added_by: actor, added_at: iso(now) }, { onConflict: "cohort_id,user_id" }), null);
+      must(await db.from("clinic_opd_prefs").upsert({ user_id: u, cohort_id: cohortId, batch: target.batch, set_by: actor, updated_at: iso(now) }, { onConflict: "user_id,cohort_id" }), null);
+    }
   } else if (edit.action === "remove") {
     if (!wasIn) throw new ApiFail("conflict", "That student is not in a team.");
     if (oldTeam?.lead_id === edit.userId) must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", oldTeam.id), null);
@@ -1913,10 +2018,13 @@ async function liveEditIn(db: Db, id: string, edit: ClinicRoundLiveEdit, actor: 
     const logged = (ctx.b.assignments as AssignmentPlus[]).some((a) => a.user_id === edit.userId && a.date === edit.fromDate && ctx.logged.has(a.id));
     if (logged) throw new ApiFail("conflict", "Cases are already logged for that day, so it stays.");
     if (!makeupOptions(plan, ctx.input, edit.userId, edit.fromDate).some((o) => o.date === edit.toDate)) throw new ApiFail("bad_request", "That date has no free seat. Pick another.", { fields: ["toDate"] });
-    next = applyEdit(plan, ctx.input, { action: "visit", userId: edit.userId, fromDate: edit.fromDate, toDate: edit.toDate, ...(edit.toBatch ? { toBatch: edit.toBatch } : {}) });
+    const change = visitIn(plan, ctx.input, names, edit, (u) => (ctx.b.assignments as AssignmentPlus[]).some((a) => a.user_id === u && a.date === edit.fromDate && ctx.logged.has(a.id)));
+    next = change.plan;
     if (next === plan) throw new ApiFail("conflict", NOT_POSSIBLE.visit!);
+    days = touched = change.users;
+    told = change.told;
   }
-  const users = new Set(touched);
+  const users = new Set(days);
   const res = await writeDays(db, ctx, next, users, rowByKey, actor, now);
   await savePlan(db, r, next, now);
   touched = [...new Set([...touched, ...res.changed])];
@@ -1924,7 +2032,7 @@ async function liveEditIn(db: Db, id: string, edit: ClinicRoundLiveEdit, actor: 
     if (edit.action === "remove") await notifyClinic({ userIds: [edit.userId], title: "Your OPD days changed", text: "You are out of the OPD schedule for now. Ask the admin if this is a mistake.", sentBy: actor, link: "/opd" });
     else await tellChanged(db, cohortId, touched, times, actor, now);
   }
-  return previewOf(db, id, now);
+  return withTold(await previewOf(db, id, now), told);
 }
 
 /**
