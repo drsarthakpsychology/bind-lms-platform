@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Filters } from "@/components/filters/filter-button";
 import { DrawnRule } from "@/components/motion/graphics";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Circle, Clock, Flag, Trophy, TriangleAlert, X } from "lucide-react";
@@ -164,26 +165,7 @@ export function MockResult({ view }: { view: MockResultView }) {
         <h2 id="review" className="text-h3">
           Every question
         </h2>
-        <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => {
-            const n = view.rows.filter(f.test).length;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                aria-pressed={filter === f.id}
-                onClick={() => setFilter(f.id)}
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-foreground px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60",
-                  filter === f.id ? "bg-foreground text-background" : "bg-card",
-                )}
-              >
-                {filter === f.id ? <Check className="size-4" aria-hidden /> : null}
-                {f.label} <span className="font-mono text-xs">{n}</span>
-              </button>
-            );
-          })}
-        </div>
+        <Filters groups={[{ id: "show", label: "Show", options: FILTERS.map((f) => ({ value: f.id, label: f.label, count: view.rows.filter(f.test).length })) }]} values={{ show: filter }} onApply={(v) => setFilter(v.show as Filter)} />
         {shown.length ? (
           <ol className="space-y-2">
             {shown.map((r) => (

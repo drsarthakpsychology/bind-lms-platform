@@ -4,10 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Check, ChevronRight, FileText, Lock, Play } from "lucide-react";
 
+import { Filters } from "@/components/filters/filter-button";
+import { useKeptFilter } from "@/lib/filters/kept";
 import { STATE_LABEL, type OverviewLesson, type OverviewModel } from "@/components/course/course-overview-view";
 import type { TaskState } from "@/lib/course/task";
 import { PILL_LABELS, pillState } from "@/lib/course/task-words";
-import { HeroButton, PageFrame, Row, RowList, Section, Choices, BackLink, ProgressLine, ProgressRing, EmptyLine, TabRow } from "@/components/ds";
+import { HeroButton, PageFrame, Row, RowList, Section, BackLink, ProgressLine, ProgressRing, EmptyLine, TabRow } from "@/components/ds";
 import { IdleArt, TabGlide } from "@/components/motion";
 import { cn } from "@/lib/utils";
 
@@ -113,9 +115,9 @@ export function taskStatusLabel(a: { status: "not_started" | "submitted" | "grad
  */
 export function CourseV2({ model }: { model: OverviewModel }) {
   const [tab, setTab] = React.useState<Tab>("lectures");
-  const [filter, setFilter] = React.useState<Filter>("all");
+  const [filter, setFilter] = useKeptFilter<Filter>(`lectures-${model.title}`, "all", ["all", "todo", "watched"]);
   const mine = model.myCohorts ?? [];
-  const [cohort, setCohort] = React.useState<string | null>(null);
+  const [cohort, setCohort] = useKeptFilter<string>(`lectures-batch-${model.title}`, "", ["", ...mine.map((c) => c.id)]);
 
   const materials = model.weeks.flatMap((w) => w.materials.map((m) => ({ ...m, week: w.num })));
   const assignments = model.weeks.flatMap((w) => w.assignments.map((a) => ({ ...a, week: w.num })));
@@ -160,26 +162,17 @@ export function CourseV2({ model }: { model: OverviewModel }) {
           {tab === "lectures" ? (
             <>
               {model.empty ? null : (
-                <div className="-my-2 flex min-w-0 flex-col">
-                  <Choices
-                    label="Show"
-                    value={filter}
-                    onChange={setFilter}
-                    options={[
-                      { id: "all", label: "All" },
-                      { id: "todo", label: "To watch" },
-                      { id: "watched", label: "Watched" },
-                    ]}
-                  />
-                  {mine.length > 1 ? (
-                    <Choices
-                      label="Your cohorts"
-                      value={cohort}
-                      onChange={setCohort}
-                      options={[{ id: null as string | null, label: mine.length > 2 ? "All cohorts" : "Both cohorts" }, ...mine.map((c) => ({ id: c.id as string | null, label: c.name }))]}
-                    />
-                  ) : null}
-                </div>
+                <Filters
+                  groups={[
+                    { id: "show", label: "Show", options: [{ value: "all", label: "All" }, { value: "todo", label: "To watch" }, { value: "watched", label: "Watched" }] },
+                    { id: "batch", label: "Your batches", options: mine.length > 1 ? [{ value: "", label: mine.length > 2 ? "All batches" : "Both batches" }, ...mine.map((c) => ({ value: c.id, label: c.name }))] : [] },
+                  ]}
+                  values={{ show: filter, batch: cohort ?? "" }}
+                  onApply={(v) => {
+                    setFilter(v.show as Filter);
+                    setCohort(v.batch);
+                  }}
+                />
               )}
               {weeks.map((w) => (
                 <Section

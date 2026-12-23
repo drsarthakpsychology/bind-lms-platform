@@ -160,6 +160,7 @@ function FilterPanel({ groups, values, onApply }: FilterProps) {
                   className="relative inline-flex min-h-11 min-w-0 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] border-[var(--ds-card-line)] px-3.5 type-small font-semibold transition-colors duration-[var(--ds-state)] hover:border-foreground has-checked:border-foreground has-checked:bg-foreground has-checked:text-background has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 lg:min-h-9"
                 >
                   <input type="radio" name={`${id}-${g.id}`} value={o.value} checked={valueOf(g, draft) === o.value} onChange={() => pick(g, o.value)} className="sr-only" />
+                  {o.dot ? <span aria-hidden className="size-2.5 shrink-0 rounded-full ring-1 ring-current" style={{ background: o.dot }} /> : null}
                   <span className="min-w-0 [overflow-wrap:anywhere]">{o.label}</span>{" "}
                   {o.count !== undefined ? <span className="type-num font-medium opacity-75">{o.count}</span> : null}
                 </label>

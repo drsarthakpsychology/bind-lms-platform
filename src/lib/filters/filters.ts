@@ -4,7 +4,7 @@
  * a copy with the same names (apps/mobile/src/ds/filter-rules.ts).
  */
 
-export type FilterChoice = { value: string; label: string; count?: number };
+export type FilterChoice = { value: string; label: string; count?: number; /** A small dot in this colour before the name (a medicine family). */ dot?: string };
 
 export type FilterGroup = {
   /** The key of this group in the picked values (and in the address, for UrlFilters). */
