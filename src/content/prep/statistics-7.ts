@@ -97,7 +97,7 @@ const D: Draft[] = [
     exams: [n, m],
     difficulty: 3,
     type: "numerical",
-    stem: "For the 2 × 2 table above (χ² = 16.67, N = 100), what is the phi coefficient?",
+    stem: "A 2 × 2 table gives χ² = 16.67 with N = 100. What is the phi coefficient?",
     options: [".17", ".41", ".67", "1.67"],
     answer: 1,
     explanation:
@@ -431,7 +431,7 @@ const D: Draft[] = [
     exams: [n, m],
     difficulty: 4,
     type: "numerical",
-    stem: "From the Friedman result above (χ²r = 5.00, n = 10 raters, k = 3 videos), what is Kendall's coefficient of concordance, W = χ²r/[n(k − 1)]?",
+    stem: "A Friedman test on 10 raters' rankings of 3 videos gives χ²r = 5.00 (n = 10, k = 3). What is Kendall's coefficient of concordance, W = χ²r/[n(k − 1)]?",
     options: ["W = .10", "W = .25", "W = .50", "W = .83"],
     answer: 1,
     explanation:

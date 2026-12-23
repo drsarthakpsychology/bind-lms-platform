@@ -41,7 +41,7 @@ const D: Draft[] = [
     exams: [c, n, m, s],
     difficulty: 2,
     type: "mcq",
-    stem: "In the study above, the 60-year-olds score lower on a computer-literacy test than the 20-year-olds. The main reason this need not show an effect of ageing is that:",
+    stem: "A researcher tests groups of 20-, 40- and 60-year-olds in the same month. The 60-year-olds score lower on a computer-literacy test than the 20-year-olds. The main reason this need not show an effect of ageing is that:",
     options: [
       "Practice effects from earlier testing inflate the younger group's scores",
       "Age is confounded with cohort, so the groups grew up with different schooling and technology",

@@ -42,7 +42,7 @@ export const QUESTIONS: PrepQuestion[] = [
 
   // ── output and data interpretation ──────────────────────────────────────
   ps("stq2-407", "spss-output", 4,
-    "A forest plot of 9 trials of an app-based intervention shows a pooled random-effects odds ratio of 0.70 (95% CI 0.55 to 0.89). The funnel plot is asymmetric, with small trials showing large benefits missing on the side of no benefit. Egger's test p = .02.",
+    "A forest plot of 9 trials of an app-based intervention shows a pooled random-effects odds ratio of 0.70 (95% CI 0.55 to 0.89). The funnel plot is asymmetric: small trials with large benefits are present, but small trials with little or no benefit are missing. Egger's test p = .02.",
     "What is the most appropriate conclusion?",
     [
       "The intervention clearly works, since the CI excludes 1",

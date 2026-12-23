@@ -228,7 +228,7 @@ const D: Draft[] = [
     exams: [n, m],
     difficulty: 4,
     type: "numerical",
-    stem: "In the repeated-measures design above (df = 3 and 33), Mauchly's test is significant and the Greenhouse-Geisser epsilon is .60. What are the corrected degrees of freedom, and what is the lowest possible epsilon for 4 conditions?",
+    stem: "In a repeated-measures design, 12 people are each tested in 4 conditions (df = 3 and 33). Mauchly's test is significant and the Greenhouse-Geisser epsilon is .60. What are the corrected degrees of freedom, and what is the lowest possible epsilon for 4 conditions?",
     options: [
       "1.80 and 19.80; lower bound .33",
       "3 and 33; lower bound .25",
