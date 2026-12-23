@@ -431,7 +431,7 @@ export const QUESTIONS: PrepQuestion[] = [
     answer: 3,
     explanation:
       "D2, 5-HT1A and α2 receptors couple to Gi/o, lowering cAMP; all three also serve as inhibitory autoreceptors (D2 on dopamine terminals, 5-HT1A on raphe cell bodies, α2 on noradrenergic terminals). D1 (and D5) couple to Gs and raise cAMP. β1-adrenergic receptors also couple to Gs. So options containing B or E are wrong.",
-    ref: "Stahl, ch. 2–5",
+    ref: "Stahl, ch. 2 to 5",
   }),
   b({
     id: "bio-neuron-0022",
@@ -675,7 +675,7 @@ export const QUESTIONS: PrepQuestion[] = [
     answer: 1,
     explanation:
       "Raising [K⁺]out makes E_K less negative, so the K⁺-dominated resting potential depolarises. A small depolarisation brings the cell nearer threshold; a sustained larger one leaves many Na⁺ channels inactivated, so excitability falls (depolarisation block, the reason hyperkalaemia can stop the heart). Hyperpolarisation would follow lowering [K⁺]out. The pump is slow and cannot reset a changed extracellular concentration. Depolarisation promotes rather than prevents Na⁺ channel inactivation.",
-    ref: "Kandel, ch. 9–10",
+    ref: "Kandel, ch. 9 to 10",
   }),
   b({
     id: "bio-neuron-0035",

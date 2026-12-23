@@ -153,7 +153,7 @@ export const PART: PrepQuestion[] = [
     explanation:
       "Gegenhalten (opposition, paratonia) is resistance matching the force applied; it is common in frontal and diffuse brain disease. Mitmachen is cooperation in which the limb can be placed in any posture despite instructions to resist, then returns to resting position (Mitgehen is its extreme). The psychological pillow is holding the head raised above the pillow. Schnauzkrampf is pouting of the lips.",
     module: "psychosis",
-    ref: "Fish's Clinical Psychopathology, disorders of motor behaviour (fish.txt ~4890–4925)",
+    ref: "Fish's Clinical Psychopathology, disorders of motor behaviour (fish.txt ~4890 to 4925)",
   }),
   Q({
     id: "psyp-dp-0060",

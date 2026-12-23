@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 function applyBandEdit(after: Record<string, unknown>, raw: string) {
   const trimmed = raw.trim();
   // Range: "0.5 to 2 mg" or "0.5-2"
-  const range = trimmed.match(/^([\d.]+)\s*[\u2013-]\s*([\d.]+)\s*([a-zA-Z/]+)?/);
+  const range = trimmed.match(/^([\d.]+)\s*(?:[\u2013-]|to)\s*([\d.]+)\s*([a-zA-Z/]+)?/);
   if (range) {
     after.range_low = Number(range[1]);
     after.range_high = Number(range[2]);

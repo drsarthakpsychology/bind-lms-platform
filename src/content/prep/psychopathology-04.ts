@@ -225,7 +225,7 @@ export const PART: PrepQuestion[] = [
     explanation:
       "DSM-5-TR needs at least one intrusion symptom, at least one avoidance symptom (of two), at least two of seven negative cognition and mood symptoms, and at least two of six arousal and reactivity symptoms. DSM-IV needed three avoidance or numbing symptoms, which is the source of the 'C 2' and 'D 3' style errors. Intrusion needs only one.",
     module: "trauma",
-    ref: "DSM-5-TR PTSD Criteria B–E",
+    ref: "DSM-5-TR PTSD Criteria B to E",
   }),
   Q({
     id: "psyp-trauma-0004",
@@ -422,6 +422,6 @@ export const PART: PrepQuestion[] = [
     explanation:
       "She meets prolonged grief disorder: more than 12 months since death, daily yearning, and at least three symptoms (identity disruption, disbelief, avoidance, meaninglessness, social withdrawal), with impairment, and the duration exceeds her cultural norm of 1 year (Criterion E). She lacks the pervasive low mood, neurovegetative change, worthlessness and guilt needed for MDD. Adjustment disorder is not used when another specific disorder (PGD) better accounts for the response. Calling it normal grief ignores the duration and the impairment beyond cultural expectations.",
     module: "trauma",
-    ref: "DSM-5-TR prolonged grief disorder Criteria A–E",
+    ref: "DSM-5-TR prolonged grief disorder Criteria A to E",
   }),
 ];

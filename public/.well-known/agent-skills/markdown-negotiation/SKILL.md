@@ -26,7 +26,7 @@ unaffected.
 
 ## Other machine-readable endpoints
 
-- `/.well-known/api-catalog` — RFC 9727 API catalog
-- `/openapi.json` — OpenAPI 3.0 description
-- `/.well-known/agent-card.json` — A2A agent card
-- `/auth.md` — agent registration/auth document
+- `/.well-known/api-catalog`: RFC 9727 API catalog
+- `/openapi.json`: OpenAPI 3.0 description
+- `/.well-known/agent-card.json`: A2A agent card
+- `/auth.md`: agent registration/auth document

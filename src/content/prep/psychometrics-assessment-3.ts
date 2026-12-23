@@ -312,7 +312,7 @@ export const QUESTIONS_3: PrepQuestion[] = [
     explanation:
       "All four are correct. Basal and ceiling rules save time by skipping items that are almost certainly too easy or too hard; skipped easy items are credited, and testing stops after a set number of consecutive failures. They work only if items are ordered by difficulty, which is why item order is fixed during standardisation.",
     module: M,
-    ref: "Stanford–Binet and Wechsler manuals",
+    ref: "Stanford-Binet and Wechsler manuals",
   },
   {
     id: "pma-int-0118",
@@ -731,7 +731,7 @@ export const QUESTIONS_3: PrepQuestion[] = [
     explanation:
       "Cattell's Culture Fair Intelligence Test (Scales 1, 2 and 3) uses non-verbal tasks such as series, classification, matrices and conditions to tap fluid ability. Army Beta was a non-verbal group test for illiterate US recruits in 1917, not Cattell's. The Draw-a-Man test is Goodenough's. The Peabody test measures receptive vocabulary, a crystallised skill.",
     module: M,
-    ref: "Cattell 1940s–1960s; Anastasi & Urbina ch. 12",
+    ref: "Cattell 1940s to 1960s; Anastasi & Urbina ch. 12",
   },
   {
     id: "pma-int-0141",

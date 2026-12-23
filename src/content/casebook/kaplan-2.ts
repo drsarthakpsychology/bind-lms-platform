@@ -19,7 +19,7 @@ export const KAPLAN_2: CaseActivity[] = [
     "reviewFlags": [
       "Confirm against current DSM-5-TR/ICD-11 criteria wording",
       "Avoid portraying anger as a character flaw",
-      "High sensitivity: religion, gender and family conflict - avoid stereotyping joint families or in-laws",
+      "High sensitivity: religion, gender and family conflict; avoid stereotyping joint families or in-laws",
       "Check alignment with ICD-11 possession trance disorder wording in more-disorders 4.2"
     ],
     "format": "differential",
@@ -517,11 +517,11 @@ export const KAPLAN_2: CaseActivity[] = [
     "categories": [
       {
         "id": "crossing-may-be-acceptable-wit",
-        "label": "Crossing - may be acceptable with thought and documentation"
+        "label": "Crossing: may be acceptable with thought and documentation"
       },
       {
         "id": "violation-exploits-the-client",
-        "label": "Violation - exploits the client"
+        "label": "Violation: exploits the client"
       }
     ],
     "items": [

@@ -127,7 +127,7 @@ export const PART: PrepQuestion[] = [
     answer: 2,
     explanation:
       "Delusional disorder requires that Criterion A for schizophrenia has never been met. A period of disorganised speech plus hallucinations would meet Criterion A. Hallucinations, if present, may occur in delusional disorder when they are not prominent and are related to the delusional theme, so the olfactory experience is allowed. A duration of over 1 month and relatively preserved functioning support, not oppose, the diagnosis.",
-    ref: "DSM-5-TR delusional disorder Criteria A–C",
+    ref: "DSM-5-TR delusional disorder Criteria A to C",
   }),
   Q({
     id: "psyp-scz-0008",
@@ -146,7 +146,7 @@ export const PART: PrepQuestion[] = [
     answer: 2,
     explanation:
       "ICD-11 uses a 1-month duration for schizophrenia and drops a separate schizophreniform diagnosis (1 true). ATPD has onset within 2 weeks and typically remits within about 3 months (2 true). Both ICD-11 and DSM-5 abolished the classical subtypes (3 false). ICD-11 adds dimensional symptom specifiers including the six domains listed (4 true). Hence 1, 2 and 4.",
-    ref: "ICD-11 CDDR 6A20–6A25",
+    ref: "ICD-11 CDDR 6A20 to 6A25",
   }),
   Q({
     id: "psyp-scz-0009",
@@ -226,7 +226,7 @@ export const PART: PrepQuestion[] = [
     answer: 0,
     explanation:
       "Maintaining an imposed posture with plastic, even resistance is waxy flexibility (flexibilitas cerea). Moving the limb in any direction at the slightest touch despite being told to resist is Mitgehen, an extreme form of Mitmachen (cooperation). Gegenhalten is opposition with resistance proportional to the force applied, the reverse of what is seen. Ambitendency is a series of tentative, incomplete movements. Negativism is motiveless resistance, which is not described.",
-    ref: "Fish's Clinical Psychopathology, disorders of motor behaviour (lines ~4890–4960)",
+    ref: "Fish's Clinical Psychopathology, disorders of motor behaviour (lines ~4890 to 4960)",
   }),
   Q({
     id: "psyp-scz-0014",

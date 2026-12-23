@@ -149,7 +149,7 @@ export const PART: PrepQuestion[] = [
     answer: 1,
     explanation:
       "NMHS found substance use disorders, including moderate-to-severe tobacco use disorder, at about 22.4% of adults, far exceeding other groups; alcohol use disorder alone was around 4.6%, mostly in men. Current depression was about 2.7%, neurotic and stress-related disorders about 3.5%, and psychotic disorders well under 1%. Men had higher overall morbidity, driven largely by substance use.",
-    ref: "NMHS 2015–16 summary",
+    ref: "NMHS 2015-16 summary",
   }),
   Q({
     id: "psyp-sud-0010",

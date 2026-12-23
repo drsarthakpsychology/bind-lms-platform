@@ -86,7 +86,7 @@ export const PART: PrepQuestion[] = [
     answer: 2,
     explanation:
       "ICD-11 made personality disorder a single dimensional diagnosis graded by severity, with personality difficulty below threshold (1), plus optional trait domain qualifiers (2) and a borderline pattern qualifier, kept for clinical utility and access to DBT-type treatments (3). The categorical types were removed (4 false). Note the domain differences: ICD-11 has anankastia and no psychoticism, while DSM-5 AMPD has psychoticism and antagonism.",
-    ref: "ICD-11 6D10–6D11",
+    ref: "ICD-11 6D10 to 6D11",
   }),
   Q({
     id: "psyp-pd-0006",

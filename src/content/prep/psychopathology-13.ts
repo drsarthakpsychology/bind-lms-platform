@@ -21,7 +21,7 @@ export const PART: PrepQuestion[] = [
     answer: 0,
     explanation:
       "DSM-5 and DSM-5-TR use 'cultural concepts of distress', which comprise cultural syndromes, cultural idioms of distress and cultural explanations or perceived causes. The change recognises that all distress, including DSM disorders, is culturally shaped, and that cultural differences often lie in explanations and idioms rather than unique symptom clusters. 'Ethnic', 'exotic' and 'culture-specific psychoses' are outdated or stigmatising labels.",
-    ref: "DSM-5-TR Culture and Psychiatric Diagnosis (dsm5tr.txt ~46605–46630)",
+    ref: "DSM-5-TR Culture and Psychiatric Diagnosis (dsm5tr.txt ~46605 to 46630)",
   }),
   Q({
     id: "psyp-cult-0002",
@@ -42,7 +42,7 @@ export const PART: PrepQuestion[] = [
     answer: 3,
     explanation:
       "DSM-5-TR defines cultural syndromes as clusters of symptoms and attributions recognised locally as coherent patterns. Idioms of distress are collective ways of talking about suffering that may not map onto syndromes. Cultural explanations are attributions or explanatory models of cause. A single term (e.g., dhat, kufungisisa) may function in more than one of these ways.",
-    ref: "DSM-5-TR (dsm5tr.txt ~46609–46620)",
+    ref: "DSM-5-TR (dsm5tr.txt ~46609 to 46620)",
   }),
   Q({
     id: "psyp-cult-0003",
@@ -78,7 +78,7 @@ export const PART: PrepQuestion[] = [
     answer: 1,
     explanation:
       "DSM-5-TR links dhat to the Ayurvedic concept of dhatu (1), notes a leucorrhoea-related variant in women (2), and lists koro and shen-k'uei as related concepts (3). It is a cultural explanation and syndrome, not a separate coded disorder; associated DSM conditions include MDD, GAD, SSD, illness anxiety and sexual dysfunctions (4 false). DSM-5-TR cites rates such as 64% of men attending Indian psychiatric clinics for sexual complaints.",
-    ref: "DSM-5-TR dhat syndrome (dsm5tr.txt ~46762–46800)",
+    ref: "DSM-5-TR dhat syndrome (dsm5tr.txt ~46762 to 46800)",
   }),
   Q({
     id: "psyp-cult-0005",
@@ -119,7 +119,7 @@ export const PART: PrepQuestion[] = [
     answer: 0,
     explanation:
       "The core CFI is a 16-question semi-structured interview grouped into these four domains, with an informant version and supplementary modules (e.g., explanatory model, level of functioning, spirituality, older adults, immigrants). It complements diagnosis but does not replace structured diagnostic interviews. It is not an acculturation scale or a projective test.",
-    ref: "DSM-5-TR CFI (dsm5tr.txt ~46266–46270)",
+    ref: "DSM-5-TR CFI (dsm5tr.txt ~46266 to 46270)",
   }),
   Q({
     id: "psyp-cult-0008",
@@ -164,7 +164,7 @@ export const PART: PrepQuestion[] = [
     answer: 0,
     explanation:
       "DSM-5-TR includes hikikomori, a Japanese term for prolonged (typically 6 months or more) social withdrawal and seclusion at home. DSM-5-TR notes such behaviour has been reported in Japan, India, South Korea and the US, and it overlaps with social anxiety, depression, autism and internet gaming problems. Latah, pibloktoq (Arctic hysteria) and windigo are older culture-bound syndromes not in the current glossary.",
-    ref: "DSM-5-TR glossary, hikikomori (dsm5tr.txt ~46803–46820)",
+    ref: "DSM-5-TR glossary, hikikomori (dsm5tr.txt ~46803 to 46820)",
   }),
   Q({
     id: "psyp-epi-0001",
@@ -182,7 +182,7 @@ export const PART: PrepQuestion[] = [
     answer: 0,
     explanation:
       "NMHS 2015 to 2016 was implemented by NIMHANS, Bengaluru, with state partner institutes, commissioned by the Ministry of Health and Family Welfare. It surveyed about 34,800 adults (and adolescents in some states) across 12 states with a uniform methodology (MINI interviews). It was not a WHO-only, hospital-records or private practitioner survey.",
-    ref: "NMHS 2015–16 summary",
+    ref: "NMHS 2015-16 summary",
   }),
   Q({
     id: "psyp-epi-0002",
@@ -201,7 +201,7 @@ export const PART: PrepQuestion[] = [
     answer: 0,
     explanation:
       "NMHS reported current mental morbidity of about 10.6% and lifetime prevalence of about 13.7% (1, 2), with higher rates in urban metros for psychoses, mood and neurotic disorders (3). Treatment gaps were very large, roughly 70 to 92% across disorders and over 80% for any disorder, not below 20% (4 false).",
-    ref: "NMHS 2015–16 summary",
+    ref: "NMHS 2015-16 summary",
   }),
   Q({
     id: "psyp-epi-0003",
@@ -214,7 +214,7 @@ export const PART: PrepQuestion[] = [
     answer: 0,
     explanation:
       "Current depression was about 2.7% (lifetime about 5.2%), with higher rates in older adults, women and urban metros. 0.4% is close to current schizophrenia and other psychoses overall. 10.6% is any current mental morbidity. 22.4% is substance use disorder including tobacco.",
-    ref: "NMHS 2015–16 summary",
+    ref: "NMHS 2015-16 summary",
   }),
   Q({
     id: "psyp-epi-0004",
@@ -299,7 +299,7 @@ export const PART: PrepQuestion[] = [
     answer: 1,
     explanation:
       "NMHS found higher morbidity in men (about 13.9% vs 7.5% in women), largely because of alcohol and other substance use (1), state rates from about 5.8% (Assam) to 14.1% (Manipur) (2), and high suicidal risk in about 0.9 to 1% of adults, higher in urban metros (about 1.7%) and in the 40 to 49 age group (3). Urban metros had higher, not lower, prevalence (4 false).",
-    ref: "NMHS 2015–16 summary (journalsofindia.com)",
+    ref: "NMHS 2015-16 summary (journalsofindia.com)",
   }),
   Q({
     id: "psyp-epi-0009",
