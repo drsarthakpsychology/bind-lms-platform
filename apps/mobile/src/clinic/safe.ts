@@ -84,7 +84,7 @@ export function session(v: unknown): C.ClinicSession {
     slotId: r.slotId === undefined ? (r.origin === "timetable" ? "" : null) : strOr(r.slotId),
     // Round 15: check-in stopped or the session ended (absent from older servers).
     ...(checkInLine(r.checkIn) ? { checkIn: checkInLine(r.checkIn) } : {}),
-    mine: my && state ? { state: cancelled ? "cancelled" : state, inAt, outAt, late: bool(my.late) || my.status === "late", leaveAt: strOr(my.earlyLeaveAt), missedOpd: my.status === "on_leave" && bool(my.missedOpd), ...(my.notMarked === true ? { notMarked: true } : {}), ...(my.online === true ? { online: true } : {}), ...(my.onlineHeld === true ? { onlineHeld: true } : {}) } : null,
+    mine: my && state ? { state: cancelled ? "cancelled" : state, inAt, outAt, late: bool(my.late) || my.status === "late", leaveAt: strOr(my.earlyLeaveAt), missedOpd: my.status === "on_leave" && bool(my.missedOpd), ...(my.notMarked === true ? { notMarked: true } : {}), ...(my.casesSent === true ? { casesSent: true } : {}), ...(my.online === true ? { online: true } : {}), ...(my.onlineHeld === true ? { onlineHeld: true } : {}) } : null,
   };
 }
 
@@ -257,9 +257,9 @@ export function attendance(v: unknown): C.MyAttendance {
   const r = obj(v);
   const s = obj(r.summary);
   const rows = sortT(arr(r.sessions).filter(mineOnly).map(session))
-    .filter((x) => x.mine && (x.mine.state !== "upcoming" || x.mine.notMarked) && x.mine.state !== "open" && x.status !== "cancelled")
+    .filter((x) => x.mine && (x.mine.state !== "upcoming" || x.mine.notMarked || x.mine.casesSent) && x.mine.state !== "open" && x.status !== "cancelled")
     .reverse()
-    .map((x) => ({ sessionId: x.id, date: x.date, start: x.start, end: x.end, title: x.title || "Session", kind: x.kind, state: x.mine!.state, inAt: x.mine!.inAt, outAt: x.mine!.outAt, late: x.mine!.late, missedOpd: x.mine!.missedOpd, ...(x.mine!.notMarked ? { notMarked: true } : {}), ...(x.mine!.online ? { online: true } : {}), ...(x.mine!.onlineHeld ? { onlineHeld: true } : {}) }));
+    .map((x) => ({ sessionId: x.id, date: x.date, start: x.start, end: x.end, title: x.title || "Session", kind: x.kind, state: x.mine!.state, inAt: x.mine!.inAt, outAt: x.mine!.outAt, late: x.mine!.late, missedOpd: x.mine!.missedOpd, ...(x.mine!.notMarked ? { notMarked: true } : {}), ...(x.mine!.casesSent ? { casesSent: true } : {}), ...(x.mine!.online ? { online: true } : {}), ...(x.mine!.onlineHeld ? { onlineHeld: true } : {}) }));
   // Every number comes from the server's one shared count. An older server sends no `counted`: fall back to its own numbers.
   const late = num(s.late);
   const leftEarly = num(s.leftEarly);

@@ -4,7 +4,7 @@ import type { ClinicRequestDecideBody, ClinicRequestDecideResult, ClinicRequestI
 import { ApiFail } from "@/lib/app-api/respond";
 import { decideLeave, takeBackLeave } from "./admin";
 import { takeBackChange } from "./change-requests";
-import { adminCohort, assertSandbox, balanceOf, cohortStudents, loadBundle, must, namesOf, reconcileMissed, todayOf, type Db } from "./data";
+import { adminCohort, assertSandbox, balanceOf, loadBundle, must, namesOf, type Db } from "./data";
 import { decideDayRequest } from "./day-requests";
 import { adminPatchRange, readRanges, shown, type RangeRow } from "./engine/away-ranges";
 import { leaveCost } from "./leave";
@@ -59,7 +59,6 @@ export async function adminRequests(db: Db, cohort: string | null | undefined, c
   const sections = (): ClinicRequests["sections"] => ({ leave: { waiting: [], decided: [] }, opd: { waiting: [], decided: [] }, online: { waiting: [], decided: [] } });
   if (!cohortId) return { v: 1, cohorts, cohortId: null, canWrite, sections: sections() };
   const b = await loadBundle(db, cohortId, undefined, { now });
-  await reconcileMissed(db, b, (await cohortStudents(db, cohortId)).map((p) => p.userId), todayOf(now));
   const raw: Raw[] = [];
 
   for (const l of b.leaves) {

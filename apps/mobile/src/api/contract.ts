@@ -1589,10 +1589,12 @@ export type ClinicMySession = ClinicSession & {
     earlyLeaveAt: string | null;
     /** How it counts (Present, Late, On leave, Absent, Left early (approved)); null when it does not count. */
     mark?: "present" | "late" | "on_leave" | "absent" | "left_early" | null;
-    /** On leave because the assigned OPD day was missed (counted as one leave). */
+    /** Always false since 23 Dec 2026: a day marked Absent is absent, not a leave (older servers: missed, counted as a leave). */
     missedOpd?: boolean;
     /** An OPD day that is over and the admin has not marked: "Not marked yet", in no count. `status` is "upcoming" (older apps). */
     notMarked?: true;
+    /** The day's case PDF is with the admin: waiting for approval, in no count until decided. */
+    casesSent?: true;
     /** Present online (watched the recording): counts as full present. Absent from older servers. */
     online?: boolean;
     /** Online present is given for this class and is added once it is over (an in person scan wins). */
@@ -1689,7 +1691,7 @@ export type ClinicAttendanceSummary = {
   noScanOut: number;
   /**
    * countedPresent / counted, 0 to 100; null when nothing counted yet. Sessions on
-   * approved leave (and missed OPD days counted as a leave) are in neither number.
+   * approved leave are in neither number.
    * Approved early leave counts as came. `attended` also counts sessions joined that were not required.
    */
   percent: number | null;
@@ -1763,7 +1765,7 @@ export type ClinicVisit = {
   start: string | null;
   end: string | null;
   sessionId: string | null;
-  /** done: case log sent; due: past and no log yet; upcoming; missed: the admin marked Absent, no leave (counts as a leave). */
+  /** done: case log sent; due: past and no log yet; upcoming; absent: the admin marked Absent (lowers attendance, uses no leave); missed: older servers only. */
   state: "upcoming" | "today" | "due" | "done" | "absent" | "missed" | "on_leave";
   log: { cases: number; absent: boolean; note: string | null } | null;
   /** The day's case PDF is with the admin: nothing more to send now. */
@@ -1902,7 +1904,7 @@ export type ClinicAttendanceRow = {
   earlyLeaveAt: string | null;
   /** How it counts: Present, Late, On leave, Absent, Left early (approved); null when it does not count. */
   mark?: "present" | "late" | "on_leave" | "absent" | "left_early" | null;
-  /** On leave because the assigned OPD day was missed (counted as one leave). */
+  /** Always false since 23 Dec 2026: a day marked Absent is absent, not a leave (older servers: missed, counted as a leave). */
   missedOpd?: boolean;
   /** The admin counted this IN as on time, who (name) and when. */
   onTime?: boolean;

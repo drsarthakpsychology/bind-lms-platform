@@ -35,7 +35,7 @@ export type AttendState =
   | "left_early"
   /** Required, over, no scan and no approved leave. */
   | "missed"
-  /** Approved leave, or an assigned OPD day missed (counted as a leave): left out of the percent. */
+  /** Approved leave: left out of the percent. */
   | "leave"
   | "cancelled";
 
@@ -63,7 +63,7 @@ export type ClinicSession = {
   /** Scanning is accepted now, for any student of the cohort (also an optional class, or one they are on leave for). */
   open?: boolean;
   /** For a student, when it is theirs (a compulsory class or an OPD day they are assigned to): their state. */
-  mine: { state: AttendState; inAt: string | null; outAt: string | null; late: boolean; leaveAt: string | null; /** On leave because an assigned OPD day was missed. */ missedOpd?: boolean; /** An OPD day the admin has not marked yet: in no count. */ notMarked?: boolean; /** Present online (watched the recording): full present. */ online?: boolean; /** Online present given, added once the class is over (an in person scan wins). */ onlineHeld?: boolean } | null;
+  mine: { state: AttendState; inAt: string | null; outAt: string | null; late: boolean; leaveAt: string | null; /** On leave because an assigned OPD day was missed. */ missedOpd?: boolean; /** An OPD day the admin has not marked yet: in no count. */ notMarked?: boolean; /** Its case PDF is with the admin: waiting for approval. */ casesSent?: boolean; /** Present online (watched the recording): full present. */ online?: boolean; /** Online present given, added once the class is over (an in person scan wins). */ onlineHeld?: boolean } | null;
 };
 
 /* ------------------------------------------------------------ student */
@@ -146,7 +146,7 @@ export type OpdVisitStatus =
   /** The cases and PDF are with the admin. */
   | "sent"
   | "logged"
-  /** "I was absent", or missed with no leave (counts as a leave). */
+  /** Marked Absent by the admin, or "I was absent": lowers the attendance, uses no leave. */
   | "absent"
   | "leave";
 export type OpdVisit = { id: string; date: string; batch: Batch; start: string; end: string; status: OpdVisitStatus; cases: number | null; note: string | null };
@@ -186,7 +186,7 @@ export type MyAttendance = {
   total: number;
   minutes: number;
   /** `start`/`end`: the session's planned times ("08:20"). */
-  rows: { sessionId: string; date: string; title: string; kind: SessionKind; state: AttendState; inAt: string | null; outAt: string | null; late: boolean; missedOpd?: boolean; notMarked?: boolean; start?: string; end?: string; online?: boolean; onlineHeld?: boolean }[];
+  rows: { sessionId: string; date: string; title: string; kind: SessionKind; state: AttendState; inAt: string | null; outAt: string | null; late: boolean; missedOpd?: boolean; notMarked?: boolean; casesSent?: boolean; start?: string; end?: string; online?: boolean; onlineHeld?: boolean }[];
   /** Of the sessions came to, the ones present online (already in `came` and `present`). Absent from older servers. */
   online?: number;
 };
@@ -276,7 +276,7 @@ export type ClinicStudent = {
   extraList?: { id: string | null; count: number; note: string | null }[];
   casesDone: number;
   visits: number;
-  /** OPD days missed or logged absent: each is counted as a leave, never an absence. */
+  /** OPD days marked or logged absent. */
   absences: number;
   attendancePct: number | null;
   /** OPD visits over with no case log. */

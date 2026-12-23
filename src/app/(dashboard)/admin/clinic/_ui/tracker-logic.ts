@@ -32,11 +32,11 @@ export const trackerChips = (min: number): FindChip<ClinicTrackerRow>[] => [
 
 /** The list on screen as a spreadsheet file. Names go through csvCell, which stops spreadsheet formulas. */
 export function trackerCsv(rows: readonly ClinicTrackerRow[]): string {
-  const head = ["Name", "Roll", "Batch", "Attendance %", "Absent", "Leaves left", "Leaves allowed", "Cases done", "Cases total", "OPD visits done", "OPD visits planned", "Case counts due", "Visits missed"];
+  const head = ["Name", "Roll", "Batch", "Attendance %", "Absent", "Leaves left", "Leaves allowed", "Cases done", "Cases total", "OPD visits done", "OPD visits planned", "Case counts due", "OPD days absent"];
   const lines = [head.join(",")];
   for (const r of rows) {
     lines.push(
-      [r.name ?? "", r.roll ?? "", r.batch ? BATCH_LABEL[r.batch] : "", r.attendance.percent ?? "", r.attendance.absent, r.leave.left, r.leave.allowance, r.opd === false ? "Not doing OPD" : r.cases.done, r.opd === false ? "" : r.cases.total, r.visits.done, r.visits.planned, r.visits.due, r.visits.missed]
+      [r.name ?? "", r.roll ?? "", r.batch ? BATCH_LABEL[r.batch] : "", r.attendance.percent ?? "", r.attendance.absent, r.leave.left, r.leave.allowance, r.opd === false ? "Not doing OPD" : r.cases.done, r.opd === false ? "" : r.cases.total, r.visits.done, r.visits.planned, r.visits.due, r.visits.absent + r.visits.missed]
         .map((v) => (typeof v === "number" ? String(v) : csvCell(v)))
         .join(","),
     );
@@ -53,14 +53,13 @@ export function trackerDraft(chip: string, min: number): { who: string; title: s
 
 /** One OPD day in plain words: the case count sent, or what is still open. */
 export function visitWords(v: Pick<ClinicVisit, "state" | "log" | "sent" | "notMarked">): string {
-  if (v.log) return v.log.absent ? "Absent, counted as a leave" : cases(v.log.cases);
+  if (v.log) return v.log.absent ? "Absent" : cases(v.log.cases);
   if (v.state === "upcoming") return "Coming up";
-  if (v.state === "missed") return "Missed, counted as a leave";
+  if (v.state === "missed" || (v.state === "absent" && !v.sent)) return "Absent";
   if (v.sent) return "Sent, waiting for you";
   if (v.notMarked) return "Not marked yet";
   if (v.state === "due") return "Cases not sent";
   if (v.state === "on_leave") return "On leave";
-  if (v.state === "absent") return "Absent";
   return "Today";
 }
 

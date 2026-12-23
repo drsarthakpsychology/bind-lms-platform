@@ -49,7 +49,7 @@ describe("StudentClinic (the Clinic tab of a student's page)", () => {
 
   it("says each OPD day in plain words", () => {
     expect(visitWords({ state: "done", log: { cases: 1, absent: false, note: null } })).toBe("1 case");
-    expect(visitWords({ state: "missed", log: null })).toBe("Missed, counted as a leave");
+    expect(visitWords({ state: "missed", log: null })).toBe("Absent");
     expect(visitWords({ state: "upcoming", log: null })).toBe("Coming up");
   });
 

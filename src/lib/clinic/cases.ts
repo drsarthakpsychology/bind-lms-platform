@@ -6,9 +6,9 @@ import type { AssignmentRow, CaseLogRow, ExtraRow } from "./types";
  *
  * A visit (published OPD day) is, in order:
  *   on_leave  approved leave covers that day's OPD session;
- *   absent    the student logged "I was absent" (counts as a leave);
+ *   absent    the admin marked them Absent, or they logged "I was absent". It stays absent:
+ *             it lowers the attendance and uses no leave. Only an approved leave is on leave;
  *   done      a case log was sent;
- *   missed    the day is over and the admin marked them Absent (counts as a leave);
  *   due       the day is over, came (or sent the case PDF), not accepted yet. Also a day
  *             the admin has not marked yet (`notMarked`): silence never costs the student a leave;
  *   today / upcoming.
@@ -33,11 +33,11 @@ export function visitState(f: VisitFacts): ClinicVisit["state"] {
   if (f.log?.absent) return "absent";
   if (f.log) return "done";
   if (f.assignment.date > f.today) return "upcoming";
+  if (f.markedAbsent && !f.session?.cancelled) return "absent";
   if (f.assignment.date === f.today) return "today";
   if (f.session?.cancelled) return "on_leave";
-  if (f.attended || (f.sent && !f.markedAbsent)) return "due";
-  // Only the admin's own Absent is a missed day. Nobody marked, or only others marked: it waits.
-  return f.session && f.markedAbsent ? "missed" : "due";
+  // Came, sent, or not marked by anyone yet: it waits.
+  return "due";
 }
 
 /** The day is over and the admin has not marked this student: not missed, no leave used, nothing asked for yet. */
@@ -64,11 +64,6 @@ export function toVisit(f: VisitFacts): ClinicVisit {
 /** The student still has to send the cases of this past day (not one that is with the admin, or not marked yet). */
 export function owesCases(v: Pick<ClinicVisit, "state" | "sent" | "notMarked">): boolean {
   return v.state === "due" && !v.sent && !v.notMarked;
-}
-
-/** Visits that count as a used leave (marked Absent or logged absent, never with approved leave). */
-export function countsAsLeave(state: ClinicVisit["state"]): boolean {
-  return state === "missed" || state === "absent";
 }
 
 /**

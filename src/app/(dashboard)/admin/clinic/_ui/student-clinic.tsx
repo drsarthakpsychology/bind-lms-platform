@@ -70,7 +70,7 @@ export function StudentClinic({ d, cohorts }: { d: ClinicStudentDetail; cohorts?
                 { label: "Batch", value: r.batch ? BATCH_LABEL[r.batch] : "None" },
                 { label: "Leaves", value: `${leaves(r.leave.left)} left of ${r.leave.allowance}${r.leave.pending ? `, ${r.leave.pending} waiting` : ""}` },
                 { label: "Cases", value: r.opd === false ? "Not doing OPD" : `${r.cases.done} of ${caseTarget(r.cases.total, added)}` },
-                { label: "OPD visits", value: `${r.visits.done} of ${r.visits.planned}${r.visits.due ? `, ${r.visits.due} count due` : ""}${r.visits.missed ? `, ${r.visits.missed} missed (counted as leave)` : ""}` },
+                { label: "OPD visits", value: `${r.visits.done} of ${r.visits.planned}${r.visits.due ? `, ${r.visits.due} count due` : ""}${r.visits.absent + r.visits.missed ? `, ${r.visits.absent + r.visits.missed} absent` : ""}` },
               ]}
             />
             <p className="flex min-w-0 flex-wrap items-center gap-x-4 type-small">
