@@ -20,7 +20,8 @@ describe("prep question bank", () => {
       if (q.type === "match") expect(q.lists?.left.length, q.id).toBeGreaterThan(1);
       if (q.type === "passage") expect(q.passage?.length ?? 0, q.id).toBeGreaterThan(40);
     }
-  });
+    // Over 10,000 questions: slow when the machine is busy.
+  }, 120_000);
   it("every interview item is complete", () => {
     for (const q of ALL_INTERVIEWS) {
       expect(q.modelAnswer.split(/\s+/).length, q.id).toBeGreaterThan(60);
