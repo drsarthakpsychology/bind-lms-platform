@@ -785,13 +785,14 @@ export type Block =
   | { t: "p"; text: Inline }
   | { t: "ul"; items: ListItem[] }
   | { t: "ol"; items: ListItem[] }
-  | { t: "table"; head: Inline[]; rows: Inline[][] }
+  /** `look`: how a phone draws it. compare = side by side, lists = two separate lists, rows = one block a row. */
+  | { t: "table"; head: Inline[]; rows: Inline[][]; look?: "compare" | "lists" | "rows" }
   | { t: "box"; kind: BoxKind; title?: Inline; blocks: Block[] }
   | { t: "recall"; items: Card[] }
   | { t: "mcq"; items: Mcq[] }
   | { t: "viva"; items: Card[] }
-  /** Shown only in one reading view (the Student / Clinician switch). */
-  | { t: "view"; view: "student" | "clinician"; blocks: Block[] }
+  /** "clinician" is a closed "Go deeper" line, `title` says what is inside; "student" is ordinary text. */
+  | { t: "view"; view: "student" | "clinician"; title?: Inline; blocks: Block[] }
   /** An interactive piece. `v` is the version of this kind's data shape. */
   | WidgetBlock
   /** A question with a fully developed answer. */
@@ -955,7 +956,12 @@ export type ModuleDetail = ModuleSummary & {
 };
 
 /** A short part of a section (the reader shows one at a time). */
-export type SectionChunk = { title: string; words: number; blocks: Block[] };
+/**
+ * One part of a section. `title` is its one heading (not repeated in blocks).
+ * `quiet`: do not print the title as a heading (it is the section's own title,
+ * or the first block prints it). `under`: the earlier heading this part carries on.
+ */
+export type SectionChunk = { title: string; words: number; blocks: Block[]; tag?: "core" | "extra"; under?: string; quiet?: boolean };
 
 /**
  * A question of a server-graded test. No answer is sent. `key` is what the
@@ -971,6 +977,10 @@ export type SectionContent = {
   moduleTitle: string;
   section: SectionToc;
   chunks: SectionChunk[];
+  /** Short meanings of the key words marked in the text (drawn as `word`). */
+  words?: { word: string; means: string }[];
+  /** Links to other sections: the words are drawn as *words* in the text; the app makes them tappable. */
+  links?: { word: string; moduleId: string; sectionId: string }[];
   /** Say-it-out-loud cards, shown after the reading. */
   recall: Card[];
   viva: Card[];
@@ -1648,6 +1658,8 @@ export type ClinicLeaveRequest = {
   createdAt: string;
   /** Admin decision only: the student's bell/push notice could not be written. */
   notifyFailed?: boolean;
+  /** Only on an approval just taken back: OPD days that could not be put back (give the student a day), and new days that stay because they came. */
+  daysBack?: { missing: string[]; kept: string[] };
 };
 export type ClinicLeaveBalance = { allowance: number; used: number; pending: number; left: number };
 
@@ -2197,7 +2209,8 @@ export type ClinicMyTeamRoundFields = { mode?: "rotation" | "round"; chatLink?: 
 /** Rows of GET /clinic/admin/opd/day-requests (`?kinds=all` adds change requests; default fixed weekday rows only). */
 export type ClinicDayRequestRoundFields = { kind?: "weekday" | ClinicChangeKind; fromDate?: string | null; toBatch?: ClinicBatch | null; replacements?: ClinicMakeupOption[] };
 /** POST /clinic/admin/opd/day-requests/:id: for change requests, what to apply on approve. `toDate: null` = no replacement. */
-export type ClinicDayDecisionRoundFields = { apply?: { toDate?: string | null; /** The time of day the admin picked for the replacement date. */ toBatch?: ClinicBatch; toTeamId?: string } };
+export type ClinicPartnerChoice = "together";
+export type ClinicDayDecisionRoundFields = { apply?: { /** Needed when the student travels with someone this would part them from: they move together. */ partners?: ClinicPartnerChoice; toDate?: string | null; /** The time of day the admin picked for the replacement date. */ toBatch?: ClinicBatch; toTeamId?: string } };
 /** GET /clinic/admin/opd/teams and /schedule */
 export type ClinicTeamsModeFields = { mode?: "rotation" | "round" };
 
@@ -3443,6 +3456,8 @@ export type ClinicRequestItem = {
   note: string | null;
   createdAt: string;
   decidedAt: string | null;
+  /** Travels with someone it would part from: Approve then needs `partners` (they all move together). `note`: what the others asked for. */
+  partners?: { names: string; note: string | null };
   /** Leaves it uses and how many the student has left (null: it uses none). */
   leaves: { uses: number; left: number; over: boolean } | null;
 };
@@ -3453,8 +3468,9 @@ export type ClinicRequests = {
   canWrite: boolean;
   sections: Record<ClinicRequestSection, { waiting: ClinicRequestItem[]; decided: ClinicRequestItem[] }>;
 };
-export type ClinicRequestDecideBody = { source: ClinicRequestSource; id: string; decision: "approve" | "decline" | "take_back"; note?: string };
-export type ClinicRequestDecideResult = { ok: true; status: ClinicRequestItem["status"]; message: string };
+export type ClinicRequestDecideBody = { source: ClinicRequestSource; id: string; decision: "approve" | "decline" | "take_back"; note?: string; /** The admin saw that their travel partners move too. */ partners?: ClinicPartnerChoice };
+/** `giveDay`: OPD days the student still needs (they could not be put back, or no other day was given). */
+export type ClinicRequestDecideResult = { ok: true; status: ClinicRequestItem["status"]; message: string; giveDay?: { userId: string; dates: string[] } };
 
 /* ------------------------------------- one case PDF for one OPD day (23 Dec 2026) */
 
@@ -3489,6 +3505,8 @@ export type ClinicAdminVisitCase = ClinicVisitCase & {
   roll: string | null;
   /** The attendance on that day now. */
   attendance: "none" | "present" | "absent";
+  /** Every PDF of that day, newest first (older apps sent one for each case). */
+  files?: { paperId: string; name: string | null }[];
 };
 /** GET /clinic/admin/opd/visits */
 export type ClinicAdminVisitCases = {
@@ -3503,7 +3521,8 @@ export type ClinicAdminVisitCases = {
   notSent: ClinicAdminVisitCase[];
 };
 /** POST /clinic/admin/opd/visits/:paperId */
-export type ClinicVisitDecideBody = { decision: "accept" | "send_back" | "take_back"; note?: string };
+/** `cases`: the number on the admin's screen. Accept needs it, and is refused when the student changed it since. */
+export type ClinicVisitDecideBody = { decision: "accept" | "send_back" | "take_back"; note?: string; cases?: number };
 export type ClinicVisitDecideResult = { state: ClinicVisitCaseState; message: string };
 
 // ---------------------------------------------------------------------------

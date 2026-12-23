@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ListOrdered } from "lucide-react";
 import type { Card, Level, Mcq } from "@/lib/study/types";
 import type { ModuleTestGrade } from "@/lib/study/test-grade";
-import { ViewToggle } from "@/components/learn/view-toggle";
 import { CardDeck, TestRunner } from "./interactive";
 import { openedCheckpoint, type CheckLink } from "@/lib/study/checkpoints";
 import { addStudySeconds, emptyState, finishSection, istToday, studyKey, visitSection, type LearnState } from "@/lib/learn/engine";
@@ -118,33 +117,77 @@ function scrollBehavior(): ScrollBehavior {
  * The part of a section the student was on, kept in this browser so Home's
  * Continue (and coming back to a section) opens on that part, not part 1.
  * A per-device convenience: nothing breaks when storage is blocked.
+ *
+ * Saved as the part's number and its name, so the place survives when a
+ * section is rewritten and its parts move. Places saved before 23 December
+ * 2026 are a bare number under the old parts: `oldParts` (lib/study/chunk.ts)
+ * says which part holds that text now.
  */
-const partKey = (moduleId: string, sectionId: string) => `vibha-study-part:${moduleId}/${sectionId}`;
-function readPart(key: string): number | null {
+const placeKey = (moduleId: string, sectionId: string) => `vibha-study-place:${moduleId}/${sectionId}`;
+const oldPlaceKey = (moduleId: string, sectionId: string) => `vibha-study-part:${moduleId}/${sectionId}`;
+
+/** The part a saved place opens on: its name if a part still has it (the nearest one), else its number. */
+export function placeToPart(saved: { n: number; name: string }, names: readonly string[]): number {
+  if (names[saved.n] === saved.name) return saved.n;
+  let best = -1;
+  names.forEach((t, k) => {
+    if (t === saved.name && (best < 0 || Math.abs(k - saved.n) < Math.abs(best - saved.n))) best = k;
+  });
+  return best >= 0 ? best : Math.max(0, Math.min(saved.n, names.length - 1));
+}
+function readPlace(moduleId: string, sectionId: string, names: readonly string[], oldParts: readonly number[] | undefined): number | null {
   try {
-    const n = Number(window.localStorage.getItem(key));
-    return Number.isInteger(n) && n > 0 ? n : null;
+    const raw = window.localStorage.getItem(placeKey(moduleId, sectionId));
+    if (raw) {
+      const p = JSON.parse(raw) as { n?: unknown; name?: unknown };
+      if (Number.isInteger(p.n) && (p.n as number) > 0) return placeToPart({ n: p.n as number, name: String(p.name ?? "") }, names) || null;
+    }
+    const n = Number(window.localStorage.getItem(oldPlaceKey(moduleId, sectionId)));
+    if (!Number.isInteger(n) || n <= 0) return null;
+    return (oldParts?.length ? oldParts[Math.min(n, oldParts.length - 1)] : Math.min(n, names.length - 1)) || null;
   } catch {
     return null;
   }
 }
-function writePart(key: string, step: number) {
+function writePlace(moduleId: string, sectionId: string, step: number, name: string) {
   try {
-    if (step > 0) window.localStorage.setItem(key, String(step));
-    else window.localStorage.removeItem(key);
+    if (step > 0) window.localStorage.setItem(placeKey(moduleId, sectionId), JSON.stringify({ n: step, name }));
+    else window.localStorage.removeItem(placeKey(moduleId, sectionId));
+    window.localStorage.removeItem(oldPlaceKey(moduleId, sectionId));
   } catch {
     /* storage blocked: the section simply opens on part 1 next time */
   }
 }
 const noSubscribe = () => () => {};
 
-export type ChunkView = { title: string; node: React.ReactNode };
+/** One part, drawn. The heading fields are those of `Chunk` (lib/study/chunk.ts). */
+export type ChunkView = { title: string; tag?: "core" | "extra"; under?: string; quiet?: boolean; node: React.ReactNode };
+
+/**
+ * The one heading of a part. A part that carries on under an earlier heading
+ * says so in one small line; its own name follows when it has one.
+ */
+export function PartHeading({ part }: { part: ChunkView }) {
+  const v2 = useUiV2();
+  // Wide screens stack the parts, so the earlier heading is still in sight.
+  const small = v2 ? "type-small text-muted-foreground" : "text-sm font-semibold text-muted-foreground";
+  if (part.quiet) return part.under ? <p className={cn("mb-4 md:hidden", small)}>{part.under}, continued</p> : null;
+  return (
+    <div className="mb-5">
+      {part.under ? <p className={cn("mb-1 md:hidden", small)}>{part.under}</p> : null}
+      <h2 className={v2 ? "type-h2 [overflow-wrap:anywhere]" : "text-[1.3rem] leading-tight font-bold tracking-tight"}>
+        {part.title}
+        {part.tag === "extra" ? <span className={cn("ml-3", small)}>Extra</span> : null}
+      </h2>
+    </div>
+  );
+}
 
 export type SectionReaderProps = {
   moduleId: string;
   moduleNum: number;
   moduleTitle: string;
-  section: { id: string; num: string; title: string; part?: string; tag?: "core" | "extra"; level?: Level; levelCheck?: Level; isTest: boolean; /** Whether the Student / Clinician switch changes anything here (lib/study/views.ts). The switch shows only then. */ views?: boolean };
+  section: { id: string; num: string; title: string; part?: string; tag?: "core" | "extra"; level?: Level; levelCheck?: Level; isTest: boolean; };
   toc: TocItem[];
   prevHref?: string;
   next: { href: string; label: string };
@@ -156,6 +199,8 @@ export type SectionReaderProps = {
   mcq: Mcq[];
   /** This module's checkpoints, to open the one that becomes ready after this section. */
   checks?: CheckLink[];
+  /** Where each part counted before 23 December 2026 now sits (SplitSection.oldParts). */
+  oldParts?: number[];
   /** Student id: bookmarks and notes are kept per student on this device. */
   owner?: string;
   /** Server action that grades the module test (only its result is kept). */
@@ -178,7 +223,8 @@ export function useReading({
   viva,
   checks = [],
   owner = "",
-}: Pick<SectionReaderProps, "moduleId" | "section" | "toc" | "next" | "serverState" | "save" | "chunks" | "viva" | "checks" | "owner">) {
+  oldParts,
+}: Pick<SectionReaderProps, "moduleId" | "section" | "toc" | "next" | "serverState" | "save" | "chunks" | "viva" | "checks" | "owner" | "oldParts">) {
   initLearnStore(serverState, save, owner || undefined);
   const st = useLearnState(serverState ?? EMPTY);
   const router = useRouter();
@@ -188,8 +234,7 @@ export function useReading({
   // step = index of the current part; chunks.length = the "check yourself / finish" screen.
   // Until the student moves, a finished section opens on its end screen and an
   // unfinished one on the part they were last reading in this browser.
-  const key = partKey(moduleId, section.id);
-  const savedPart = React.useSyncExternalStore(noSubscribe, () => readPart(key), () => null);
+  const savedPart = React.useSyncExternalStore(noSubscribe, () => readPlace(moduleId, section.id, chunks.map((c) => c.title), oldParts), () => null);
   const [picked, setPicked] = React.useState<number | null>(null);
   const step = picked ?? (done ? chunks.length : Math.max(0, Math.min(savedPart ?? 0, chunks.length - 1)));
   const partRefs = React.useRef<(HTMLDivElement | null)[]>([]);
@@ -215,7 +260,7 @@ export function useReading({
 
   function go(to: number) {
     setPicked(to);
-    if (!section.isTest) writePart(key, to < chunks.length ? to : 0);
+    if (!section.isTest) writePlace(moduleId, section.id, to < chunks.length ? to : 0, chunks[to]?.title ?? "");
     const behavior = scrollBehavior();
     requestAnimationFrame(() => {
       if (wide && to < chunks.length) partRefs.current[to]?.scrollIntoView({ behavior, block: "start" });
@@ -264,8 +309,9 @@ export function SectionReader({
   checks = [],
   owner = "",
   gradeTest,
+  oldParts,
 }: SectionReaderProps) {
-  const { st, wide, tocOpen, setTocOpen, done, step, partRefs, topRef, index, readCount, readTotal, atEnd, hasCheck, go, finish, shownParts } = useReading({ moduleId, section, toc, next, serverState, save, chunks, viva, checks, owner });
+  const { st, wide, tocOpen, setTocOpen, done, step, partRefs, topRef, index, readCount, readTotal, atEnd, hasCheck, go, finish, shownParts } = useReading({ moduleId, section, toc, next, serverState, save, chunks, viva, checks, owner, oldParts });
   // Recall questions are not asked straight after reading: they wait for the
   // checkpoint, once the student has moved on (see lib/study/checkpoints.ts).
   void recall;
@@ -344,13 +390,13 @@ export function SectionReader({
               <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">{atEnd ? "All parts read" : `Part ${step + 1} of ${chunks.length}`}</span>
             </div>
           ) : null}
-          {/* One toolbar row: explanation style, bookmark, my note. */}
-          {!section.isTest ? <SectionMarks key={section.id} owner={owner} moduleId={moduleId} sectionId={section.id} sectionLabel={`${section.num} ${section.title}`} lead={section.views ? <ViewToggle className="flex w-full sm:inline-flex sm:w-auto" /> : undefined} /> : section.views ? <div className="mt-3"><ViewToggle /></div> : null}
+          {/* One toolbar row: bookmark, my note. */}
+          {!section.isTest ? <SectionMarks key={section.id} owner={owner} moduleId={moduleId} sectionId={section.id} sectionLabel={`${section.num} ${section.title}`} /> : null}
         </header>
 
         {section.levelCheck ? (
           <div className="max-w-[68ch] space-y-6">
-            {chunks.map((c, k) => <div key={k}>{c.node}</div>)}
+            {chunks.map((c, k) => <div key={k}><PartHeading part={c} />{c.node}</div>)}
             <TestRunner items={mcq} moduleId={`${moduleId}@${section.levelCheck}`} historyTool="study-check" label="Check yourself" intro={[]} />
             {finishButton}
           </div>
@@ -358,6 +404,7 @@ export function SectionReader({
         <div className="max-w-[68ch] space-y-8">
           {shownParts.map((k) => (
             <div key={k} ref={(el) => { partRefs.current[k] = el; }} className={cn("scroll-mt-shell", k > 0 && wide && !section.isTest && "border-t-2 border-foreground/10 pt-8", s.reveal)}>
+              <PartHeading part={chunks[k]} />
               {chunks[k].node}
             </div>
           ))}

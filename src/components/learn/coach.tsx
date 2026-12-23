@@ -14,7 +14,7 @@ import { Chai, ChaiSays } from "./chai";
 import { CheckButton } from "./items";
 import { Summary } from "./player";
 import { moodForScore } from "@/lib/reactions/stickers";
-import { useExplainView, ViewToggle } from "./view-toggle";
+import { BothLines } from "./both-lines";
 import s from "./learn.module.css";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { AnswerStamp, HalftoneCorner, StreakMeter } from "@/components/reactions/graphics";
@@ -47,7 +47,6 @@ function makeAsk(c: Concept, state: LearnState, reason: string, repeat: number, 
 export function Coach({ serverState, save, domain }: { serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; domain: Domain | "all" }) {
   initLearnStore(serverState, save);
   const state = useLearnState(serverState ?? EMPTY);
-  const view = useExplainView();
   const [steps, setSteps] = React.useState<Step[] | null>(null);
   const [i, setI] = React.useState(0);
   const [locked, setLocked] = React.useState(false);
@@ -146,7 +145,7 @@ export function Coach({ serverState, save, domain }: { serverState: LearnState |
     setResult(payout);
   }
 
-  const shownDef = (x: Concept) => (view === "clinician" ? x.clinician : x.student);
+  const shownDef = (x: Concept) => <BothLines plain={x.student} sheet={x.clinician} />;
 
   return (
     <div className={cn("mx-auto flex min-h-[calc(100dvh-var(--top-h)-4.5rem)] max-w-2xl flex-col")}>
@@ -158,7 +157,6 @@ export function Coach({ serverState, save, domain }: { serverState: LearnState |
       </div>
       <div className="mt-3 flex items-center justify-between gap-3">
         <p className="text-eyebrow text-muted-foreground">{step.reason}</p>
-        <ViewToggle />
       </div>
 
       <div key={`${step.kind}-${step.id}-${i}`} className={cn("mt-5 flex-1", s.rise)}>
@@ -322,7 +320,7 @@ export function Coach({ serverState, save, domain }: { serverState: LearnState |
 }
 
 /* --------------------------------------------------------------- teach */
-function TeachCard({ concept, state, def, onNext }: { concept: Concept; state: LearnState; def: string; onNext: () => void }) {
+function TeachCard({ concept, state, def, onNext }: { concept: Concept; state: LearnState; def: React.ReactNode; onNext: () => void }) {
   const confused = (state.coach.concepts[concept.id]?.miss ?? []).map(conceptById).filter(Boolean) as Concept[];
   const near = confused.length ? confused : similarConcepts(concept, 2);
   return (

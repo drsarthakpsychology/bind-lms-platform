@@ -8,8 +8,16 @@ import { orderScore } from "@/lib/casebook/validate";
 import { URGENCY_LABEL, type CaseActivity, type Urgency } from "@/lib/casebook/types";
 import { cn } from "@/lib/utils";
 import { LabButton, Panel, RoundBar } from "@/components/lab/lab-ui";
+import { WhyText } from "@/components/practice/why-text";
+import { splitNext, splitWhy } from "@/lib/prep/why";
 
-type Done = (right: number, total: number, missed: string[]) => void;
+/** A question to look at again: what they chose, what is right and the one reason. */
+export type Missed = { id: string; asked: string; yours: string; right: string; why?: string };
+/** A step of a case path, as taken. */
+export type PathStep = { text: string; yours: string; good: boolean; feedback: string; better?: string };
+type Done = (right: number, total: number, missed: Missed[], path?: PathStep[]) => void;
+/** null = right; otherwise what was missed. */
+type Answer = Omit<Missed, "id"> | null;
 
 /** Short rounds: big banks are sampled, so each play is a few minutes and replays differ. */
 const ROUND = 12;
@@ -60,14 +68,14 @@ function ItemRound<T extends { id: string; difficulty?: number }>({
 }: {
   items: T[];
   tier: Tier;
-  render: (item: T, answer: (ok: boolean) => void, answered: boolean) => React.ReactNode;
+  render: (item: T, answer: (a: Answer) => void, answered: boolean) => React.ReactNode;
   onDone: Done;
 }) {
   const [order, setOrder] = React.useState<T[] | null>(null);
   const [i, setI] = React.useState(0);
   const [answered, setAnswered] = React.useState<boolean | null>(null);
   const [right, setRight] = React.useState(0);
-  const [missed, setMissed] = React.useState<string[]>([]);
+  const [missed, setMissed] = React.useState<Missed[]>([]);
 
   if (!order)
     return (
@@ -85,11 +93,11 @@ function ItemRound<T extends { id: string; difficulty?: number }>({
       <RoundBar at={i + 1} of={order.length} label="Question" />
       {render(
         item,
-        (ok) => {
+        (a) => {
           if (answered !== null) return;
-          setAnswered(ok);
-          if (ok) setRight((n) => n + 1);
-          else setMissed((m) => [...m, item.id]);
+          setAnswered(a === null);
+          if (a === null) setRight((n) => n + 1);
+          else setMissed((m) => [...m, { id: item.id, ...a }]);
         },
         answered !== null,
       )}
@@ -108,8 +116,14 @@ function ItemRound<T extends { id: string; difficulty?: number }>({
   );
 }
 
-function Mcq({ options, answer, explain, onAnswer }: { options: string[]; answer: number; explain: string; onAnswer: (ok: boolean) => void }) {
+/**
+ * After an answer: the clue that decides it, then the option they picked, then
+ * what to do next in real life. The rest of the text waits behind More.
+ */
+function Mcq({ asked, options, answer, explain, onAnswer }: { /** What the end screen calls this question. */ asked: string; options: string[]; answer: number; explain: string; onAnswer: (a: Answer) => void }) {
   const [picked, setPicked] = React.useState<number | null>(null);
+  const { text, next } = splitNext(explain);
+  const why = splitWhy(text, options, answer, picked);
   return (
     <div className="space-y-3">
       <div className="grid gap-2" role="group" aria-label="Answers">
@@ -120,7 +134,7 @@ function Mcq({ options, answer, explain, onAnswer }: { options: string[]; answer
             onClick={() => {
               if (picked !== null) return;
               setPicked(k);
-              onAnswer(k === answer);
+              onAnswer(k === answer ? null : { asked, yours: options[k], right: options[answer], why: why.right });
             }}
           >
             {o}
@@ -128,9 +142,15 @@ function Mcq({ options, answer, explain, onAnswer }: { options: string[]; answer
         ))}
       </div>
       {picked !== null && (
-        <p role="status">
-          <b>{picked === answer ? "Right." : "Not quite."}</b> {explain}
-        </p>
+        <div role="status" className="space-y-3">
+          <p className="font-bold">{picked === answer ? "Right." : "Not quite."}</p>
+          <WhyText why={why} explanation={text} picked={picked === answer ? null : options[picked]} />
+          {next ? (
+            <p>
+              <b>Next step:</b> {next}
+            </p>
+          ) : null}
+        </div>
       )}
     </div>
   );
@@ -152,7 +172,7 @@ export function CasePlayer({ activity: a, tier, onDone }: { activity: CaseActivi
               <div className="space-y-4" key={item.id}>
                 <blockquote className="rounded-xl border-2 border-foreground bg-background p-4 font-serif text-lg italic leading-relaxed">&ldquo;{item.quote}&rdquo;</blockquote>
                 <p className="font-semibold">What is this?</p>
-                <Mcq options={opts.map(label)} answer={opts.indexOf(item.answer)} explain={item.explain} onAnswer={answer} />
+                <Mcq asked={item.quote} options={opts.map(label)} answer={opts.indexOf(item.answer)} explain={item.explain} onAnswer={answer} />
               </div>
             );
           }}
@@ -169,7 +189,7 @@ export function CasePlayer({ activity: a, tier, onDone }: { activity: CaseActivi
             <div className="space-y-4" key={item.id}>
               <p className="rounded-xl border-2 border-foreground bg-background p-4 leading-relaxed">{item.vignette}</p>
               <p className="font-semibold">{item.question ?? "Most likely?"}</p>
-              <Mcq options={item.options} answer={item.answer} explain={item.explain} onAnswer={answer} />
+              <Mcq asked={item.question ? `${item.vignette} ${item.question}` : item.vignette} options={item.options} answer={item.answer} explain={item.explain} onAnswer={answer} />
             </div>
           )}
         />
@@ -185,7 +205,7 @@ export function CasePlayer({ activity: a, tier, onDone }: { activity: CaseActivi
             <div className="space-y-4" key={item.id}>
               <p className="rounded-xl border-2 border-foreground bg-background p-4 leading-relaxed">{item.vignette}</p>
               <p className="font-semibold">What do you do?</p>
-              <Mcq options={levels.map((l) => URGENCY_LABEL[l])} answer={levels.indexOf(item.answer)} explain={item.explain} onAnswer={answer} />
+              <Mcq asked={item.vignette} options={levels.map((l) => URGENCY_LABEL[l])} answer={levels.indexOf(item.answer)} explain={item.explain} onAnswer={answer} />
             </div>
           )}
         />
@@ -211,7 +231,7 @@ export function CasePlayer({ activity: a, tier, onDone }: { activity: CaseActivi
   }
 }
 
-function SkillQuestion({ item, onAnswer }: { item: Extract<CaseActivity, { format: "skill" }>["items"][number]; onAnswer: (ok: boolean) => void }) {
+function SkillQuestion({ item, onAnswer }: { item: Extract<CaseActivity, { format: "skill" }>["items"][number]; onAnswer: (a: Answer) => void }) {
   const [picked, setPicked] = React.useState<number | null>(null);
   const tone = { best: "Best", ok: "Okay", poor: "Avoid" } as const;
   return (
@@ -226,7 +246,8 @@ function SkillQuestion({ item, onAnswer }: { item: Extract<CaseActivity, { forma
               onClick={() => {
                 if (picked !== null) return;
                 setPicked(k);
-                onAnswer(r.grade === "best");
+                const best = item.responses.find((x) => x.grade === "best");
+                onAnswer(r.grade === "best" ? null : { asked: item.prompt, yours: r.text, right: best?.text ?? "", why: best?.why });
               }}
             >
               {r.text}
@@ -243,52 +264,48 @@ function SkillQuestion({ item, onAnswer }: { item: Extract<CaseActivity, { forma
   );
 }
 
+/** One item at a time, checked at once, like every other format. */
 function SortRound({ activity: a, onDone }: { activity: Extract<CaseActivity, { format: "sort" }>; onDone: Done }) {
   const [items, setItems] = React.useState<typeof a.items | null>(null);
-  const [placed, setPlaced] = React.useState<Record<string, string>>({});
-  const [checked, setChecked] = React.useState(false);
+  const [i, setI] = React.useState(0);
+  const [pick, setPick] = React.useState<string | null>(null);
+  const [missed, setMissed] = React.useState<Missed[]>([]);
   if (!items) return <LabButton onClick={() => setItems(shuffle(a.items))}>Start · {a.items.length} items</LabButton>;
-  const allPlaced = items.every((i) => placed[i.id]);
-  const right = items.filter((i) => placed[i.id] === i.category).length;
+  const it = items[i];
+  const label = (id: string) => a.categories.find((c) => c.id === id)?.label ?? id;
+  const last = i + 1 >= items.length;
   return (
     <Panel className="space-y-4">
-      <p className="font-semibold">Put each one in its group.</p>
-      <ul className="space-y-3">
-        {items.map((it) => {
-          const ok = placed[it.id] === it.category;
-          return (
-            <li key={it.id} className={cn("rounded-xl border-2 border-foreground p-3", checked && (ok ? "bg-primary/25" : "bg-foreground/10"))}>
-              <p className="font-semibold">{it.text}</p>
-              <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label={`Group for: ${it.text}`}>
-                {a.categories.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={placed[it.id] === c.id}
-                    disabled={checked}
-                    onClick={() => setPlaced((p) => ({ ...p, [it.id]: c.id }))}
-                    className={cn("min-h-10 rounded-full border-2 border-foreground px-3 py-1 text-sm font-bold", placed[it.id] === c.id ? "bg-foreground text-background" : "bg-card")}
-                  >
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-              {checked && (
-                <p className="mt-2 text-sm">
-                  <b>{ok ? "Right." : `It belongs in: ${a.categories.find((c) => c.id === it.category)?.label}.`}</b> {it.explain}
-                </p>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      {!checked ? (
-        <LabButton disabled={!allPlaced} onClick={() => setChecked(true)}>
-          Check
-        </LabButton>
-      ) : (
-        <LabButton onClick={() => onDone(right, items.length, items.filter((i) => placed[i.id] !== i.category).map((i) => i.id))}>See my score</LabButton>
+      <RoundBar at={i + 1} of={items.length} label="Item" />
+      <p className="rounded-xl border-2 border-foreground bg-background p-4 text-lg leading-relaxed">{it.text}</p>
+      <p className="font-semibold">Which group?</p>
+      <div className="grid gap-2" role="group" aria-label={`Group for: ${it.text}`}>
+        {a.categories.map((c) => (
+          <Choice
+            key={c.id}
+            state={pick === null ? "idle" : c.id === it.category ? "right" : c.id === pick ? "wrong" : "fade"}
+            onClick={() => {
+              if (pick !== null) return;
+              setPick(c.id);
+              if (c.id !== it.category) setMissed((m) => [...m, { id: it.id, asked: it.text, yours: c.label, right: label(it.category), why: it.explain }]);
+            }}
+          >
+            {c.label}
+          </Choice>
+        ))}
+      </div>
+      {pick !== null && (
+        <Feedback
+          ok={pick === it.category}
+          last={last}
+          onNext={() => {
+            if (last) return onDone(items.length - missed.length, items.length, missed);
+            setI(i + 1);
+            setPick(null);
+          }}
+        >
+          {it.explain}
+        </Feedback>
       )}
     </Panel>
   );
@@ -325,7 +342,11 @@ function MatchRound({ activity: a, onDone }: { activity: Extract<CaseActivity, {
                   </option>
                 ))}
               </select>
-              {checked && !ok && <p className="text-sm sm:col-span-2">Answer: {p.right}</p>}
+              {checked && !ok && (
+                <p className="text-sm sm:col-span-2">
+                  <b>{p.right}.</b> {p.why}
+                </p>
+              )}
             </li>
           );
         })}
@@ -335,7 +356,7 @@ function MatchRound({ activity: a, onDone }: { activity: Extract<CaseActivity, {
           Check
         </LabButton>
       ) : (
-        <LabButton onClick={() => onDone(right, a.pairs.length, a.pairs.filter((p) => pick[p.id] !== p.right).map((p) => p.id))}>See my score</LabButton>
+        <LabButton onClick={() => onDone(right, a.pairs.length, a.pairs.filter((p) => pick[p.id] !== p.right).map((p) => ({ id: p.id, asked: p.left, yours: pick[p.id], right: p.right, why: p.why })))}>See my score</LabButton>
       )}
     </Panel>
   );
@@ -344,7 +365,7 @@ function MatchRound({ activity: a, onDone }: { activity: Extract<CaseActivity, {
 function BranchRound({ activity: a, onDone }: { activity: Extract<CaseActivity, { format: "branching" }>; onDone: Done }) {
   const [at, setAt] = React.useState(a.start);
   const [picked, setPicked] = React.useState<number | null>(null);
-  const [path, setPath] = React.useState<{ node: string; good: boolean }[]>([]);
+  const [path, setPath] = React.useState<PathStep[]>([]);
   const node = a.nodes.find((n) => n.id === at)!;
   const choice = picked !== null ? node.choices[picked] : null;
   return (
@@ -359,7 +380,7 @@ function BranchRound({ activity: a, onDone }: { activity: Extract<CaseActivity, 
             onClick={() => {
               if (picked !== null) return;
               setPicked(k);
-              setPath((p) => [...p, { node: node.id, good: c.good }]);
+              setPath((p) => [...p, { text: node.text, yours: c.text, good: c.good, feedback: c.feedback, better: c.good ? undefined : node.choices.find((x) => x.good)?.text }]);
             }}
           >
             {c.text}
@@ -373,7 +394,8 @@ function BranchRound({ activity: a, onDone }: { activity: Extract<CaseActivity, 
           onNext={() => {
             if (choice.next === null) {
               const good = path.filter((s) => s.good).length;
-              return onDone(good, path.length, path.filter((s) => !s.good).map((s) => s.node));
+              // The path itself shows what was missed.
+              return onDone(good, path.length, [], path);
             }
             setAt(choice.next);
             setPicked(null);
@@ -427,10 +449,22 @@ function TimelineRound({ activity: a, onDone }: { activity: Extract<CaseActivity
       {!checked ? (
         <LabButton onClick={() => setChecked(true)}>Check order</LabButton>
       ) : (
-        <div className="space-y-2" role="status">
-          <p>
-            {score} of {order.length - 1} neighbours in the right order.
-          </p>
+        <div className="space-y-3" role="status">
+          {score === order.length - 1 ? (
+            <p className="font-bold">Every one in order.</p>
+          ) : (
+            <>
+              <p className="font-bold">The right order</p>
+              <ol className="list-decimal space-y-1.5 pl-6">
+                {a.events.map((e, k) => (
+                  <li key={e.id}>
+                    <b>{e.when}</b> {e.text}
+                    {order[k].id !== e.id ? <span className="block text-sm text-muted-foreground">You had it at {order.findIndex((x) => x.id === e.id) + 1}. {e.why}</span> : null}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
           <LabButton onClick={() => onDone(score, order.length - 1, [])}>See my score</LabButton>
         </div>
       )}

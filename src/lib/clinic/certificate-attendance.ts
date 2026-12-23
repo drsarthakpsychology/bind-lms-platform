@@ -12,16 +12,20 @@ import { chunk, loadBundle, must, mySessions, myVisits, quotaFor, summaryOf, tod
  * the student's own page and the progress list.
  */
 
-/** Each student's attendance in percent (null: no sessions yet, or no clinic cohort) and what their batch needs. */
-export async function certAttendance(db: Db, userIds: readonly string[], now: number): Promise<CertAttendance> {
-  return (await readStandings(db, userIds, now)).attendance;
+/**
+ * Each student's attendance in percent (null: no sessions yet, or no clinic cohort) and what their
+ * batch needs. `cohortId`: the batch the certificate is for. A student can be in more than one; its
+ * attendance and its number are used, never another batch's. Without it: the batch of their own pages.
+ */
+export async function certAttendance(db: Db, userIds: readonly string[], now: number, cohortId: string | null = null): Promise<CertAttendance> {
+  return (await readStandings(db, userIds, now, cohortId)).attendance;
 }
 
 export async function certStandings(db: Db, userIds: readonly string[], now: number): Promise<Map<string, CertStanding>> {
   return (await readStandings(db, userIds, now)).standings;
 }
 
-async function readStandings(db: Db, userIds: readonly string[], now: number): Promise<{ attendance: CertAttendance; standings: Map<string, CertStanding> }> {
+async function readStandings(db: Db, userIds: readonly string[], now: number, forBatch: string | null = null): Promise<{ attendance: CertAttendance; standings: Map<string, CertStanding> }> {
   const ids = [...new Set(userIds)];
   const out: CertAttendance["percent"] = Object.fromEntries(ids.map((id) => [id, null]));
   const min: CertAttendance["min"] = Object.fromEntries(ids.map((id) => [id, DEFAULT_ATTENDANCE_MIN]));
@@ -34,7 +38,7 @@ async function readStandings(db: Db, userIds: readonly string[], now: number): P
   const byCohort = new Map<string, string[]>();
   for (const id of ids) {
     const mine = currentFirst(members.filter((m) => m.user_id === id), now);
-    const pick = mine.find((m) => set.has(m.cohort_id)) ?? mine[0];
+    const pick = forBatch ? mine.find((m) => m.cohort_id === forBatch) : (mine.find((m) => set.has(m.cohort_id)) ?? mine[0]);
     if (pick) byCohort.set(pick.cohort_id, [...(byCohort.get(pick.cohort_id) ?? []), id]);
   }
   const today = todayOf(now);

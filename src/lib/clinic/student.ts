@@ -50,8 +50,8 @@ import { anyScannable } from "./scannable";
 import { toSession } from "./timetable";
 import { markOpdDirty } from "./engine/guard";
 import { paperDueOn } from "./opd-store";
-import { applyRecordSync, assertCohortOpen, blockedText, loadRecordSync, paperRules, papersStillDue, planRecordSync } from "./papers/records";
-import type { AttendanceRow, DayNoteRow, LeaveRow, SecretRow, SessionRow } from "./types";
+import { assertCohortOpen, loadRecordSync, paperRules, papersStillDue } from "./papers/records";
+import type { AssignmentRow, AttendanceRow, DayNoteRow, LeaveRow, SecretRow, SessionRow } from "./types";
 
 /**
  * The student's side of the clinic. Every function acts for `userId` only
@@ -351,13 +351,14 @@ export async function chooseBatch(db: Db, userId: string, batch: ClinicBatch, co
 }
 
 /**
- * The case log for an assigned OPD day (today or past). Sending it again corrects it.
- * The student states how many cases they took; each gets a case record (slots 1..N, so a repeat
- * makes no duplicates) that needs its paper. Lowering the count is refused when a case beyond the
- * new count already has a paper. Before the papers database step the log works exactly as before.
+ * The number of cases of an OPD day, from app versions that send it apart from the PDF. It only
+ * waits: each case gets a record (slots 1..N, so a repeat makes no duplicates) and the student sends
+ * a PDF; the admin's Accept is what counts it (./visit-cases.ts). A day already accepted is never
+ * changed. "I was absent" is kept as before: it counts no cases. Before the case papers database
+ * step there is nothing to wait on, so the log works exactly as it did.
  */
 export async function submitCaseLog(db: Db, userId: string, body: ClinicCaseLogBody, now: number): Promise<ClinicVisit & ClinicVisitPlanFields> {
-  const a = must(await db.from("clinic_opd_assignments").select("*").eq("id", body.assignmentId).eq("user_id", userId).eq("state", "published").maybeSingle(), null as { id: string; cohort_id: string; date: string } | null);
+  const a = must(await db.from("clinic_opd_assignments").select("*").eq("id", body.assignmentId).eq("user_id", userId).eq("state", "published").maybeSingle(), null as AssignmentRow | null);
   if (!a) throw new ApiFail("not_found", "That OPD day was not found.");
   const today = todayOf(now);
   if (a.date > today) throw new ApiFail("bad_request", "Send the log on or after the day.");
@@ -365,30 +366,35 @@ export async function submitCaseLog(db: Db, userId: string, body: ClinicCaseLogB
   const absent = Boolean(body.absent);
   const cases = absent ? 0 : body.cases;
   const sync = await loadRecordSync(db, a.id);
-  const plan = sync ? planRecordSync(sync.records, sync.papered, cases) : null;
-  if (plan?.blocked.length) throw new ApiFail("conflict", blockedText(plan.blocked.length, "student"));
-  const at = new Date(now).toISOString();
-  const log = must(
-    await db
-      .from("clinic_case_logs")
-      .upsert({ assignment_id: a.id, user_id: userId, cohort_id: a.cohort_id, date: a.date, cases, absent, note: body.note?.trim() || null, updated_at: at }, { onConflict: "assignment_id" })
-      .select("id")
-      .maybeSingle(),
-    null as { id: string } | null,
-  );
   let planned: ClinicVisitPlanFields = {};
-  if (plan) {
-    const rules = await paperRules(db, a.cohort_id);
-    const dueOn = paperDueOn("opd", a.date, { doc_grace_days: rules.graceDays, offline_doc_days: rules.offlineDays });
-    const caseIds = await applyRecordSync(db, plan, { cohortId: a.cohort_id, userId, assignmentId: a.id, logId: log?.id ?? null, date: a.date, dueOn, actor: userId }, now);
-    planned = { caseIds, papersDue: await papersStillDue(db, caseIds) };
+  let counted = false;
+  if (sync) {
+    const { waitWithCount } = await import("./visit-cases");
+    const old = must(await db.from("clinic_case_logs").select("*").eq("assignment_id", a.id).maybeSingle(), null as { id: string; cases: number; absent: boolean; source?: string | null } | null);
+    if (old && !old.absent && (absent || old.cases !== cases)) throw new ApiFail("conflict", `The admin already accepted this day with ${old.cases} ${old.cases === 1 ? "case" : "cases"}. Ask the admin to change it.`);
+    if (old?.absent && old.source === "admin" && !absent) throw new ApiFail("conflict", "The admin marked you absent on this day. Ask the admin to change it.");
+    if (!old || old.absent) {
+      const rules = await paperRules(db, a.cohort_id);
+      const dueOn = paperDueOn("opd", a.date, { doc_grace_days: rules.graceDays, offline_doc_days: rules.offlineDays });
+      const caseIds = (await waitWithCount(db, a, cases, dueOn, now)) ?? [];
+      if (absent) await writeLog(db, a, 0, true, body.note, now);
+      else if (old) must(await db.from("clinic_case_logs").delete().eq("id", old.id).eq("absent", true), null);
+      counted = absent || Boolean(old);
+      planned = { caseIds, papersDue: await papersStillDue(db, caseIds) };
+    }
+  } else {
+    await writeLog(db, a, cases, absent, body.note, now);
+    counted = true;
   }
   const b = await loadBundle(db, a.cohort_id, userId);
   await reconcileMissed(db, b, [userId], today);
   // Ask the planner to look again within minutes: a finished student frees their
   // days at once, and a visit logged after it was counted as missed stops holding
   // an extra day. Quiet (no-op) when the cohort is not planned automatically.
-  await markOpdDirty(db, a.cohort_id, "case_log", now);
+  if (counted) await markOpdDirty(db, a.cohort_id, "case_log", now);
   return { ...myVisits(b, userId, today).find((v) => v.assignmentId === a.id)!, ...planned };
 }
 
+async function writeLog(db: Db, a: AssignmentRow, cases: number, absent: boolean, note: string | undefined, now: number): Promise<void> {
+  must(await db.from("clinic_case_logs").upsert({ assignment_id: a.id, user_id: a.user_id, cohort_id: a.cohort_id, date: a.date, cases, absent, note: note?.trim() || null, updated_at: new Date(now).toISOString() }, { onConflict: "assignment_id" }), null);
+}

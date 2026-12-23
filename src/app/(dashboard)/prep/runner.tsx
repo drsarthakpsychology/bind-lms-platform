@@ -12,6 +12,7 @@ import { KEYS, KeysHint, Options, QuestionBody, useShortcuts } from "./question"
 import { btnPlain, btnPrimary, card } from "./ui";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
 import { PrepVisualView } from "./visual";
+import { LookAgain, WhyText } from "@/components/practice/why-text";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { EndReaction, ScoreDial, StreakMeter } from "@/components/reactions/graphics";
 
@@ -214,6 +215,12 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
           {right} of {questions.length} right
         </p>
         {answered < questions.length ? <p className="text-muted-foreground">{questions.length - answered} not answered yet.</p> : null}
+        <LookAgain
+          missed={questions.flatMap((x) => {
+            const r = results[x.id];
+            return r?.correct === false && r.picked !== null ? [{ id: x.id, stem: x.stem, yours: x.options[r.picked], right: x.options[r.answer], why: r.why, explanation: r.explanation }] : [];
+          })}
+        />
         {preview ? <p className="text-sm text-muted-foreground">Staff preview: answers are not saved.</p> : null}
         <div className="grid gap-2.5 sm:grid-cols-2">
           {next ? (
@@ -328,7 +335,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
           <p className="font-semibold text-foreground">
             Correct answer: {result.answer + 1}. {q.options[result.answer]}
           </p>
-          <p className="whitespace-pre-line text-foreground">{result.explanation}</p>
+          <WhyText why={result.why} explanation={result.explanation} picked={result.picked !== null && result.correct === false ? q.options[result.picked] : null} />
           {result.visual ? <PrepVisualView visual={result.visual} /> : null}
         </div>
       )}

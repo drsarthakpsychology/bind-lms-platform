@@ -67,8 +67,12 @@ export async function startMyPaper(caseId: unknown, body: unknown): Promise<MyPa
   }, true);
 }
 
-export async function finishMyPaper(paperId: unknown): Promise<MyPapersResult<ClinicOpdPaperDone>> {
-  const r = await run((p) => finishUpload(clinicDb(), paperStore(), p.id, id(paperId, "That upload was not found. Upload the paper again."), Date.now()), true);
+/** `detailsRemoved`: the tick that the patient's details are not in the PDF. Nothing is handed in without it. */
+export async function finishMyPaper(paperId: unknown, detailsRemoved: unknown): Promise<MyPapersResult<ClinicOpdPaperDone>> {
+  const r = await run((p) => {
+    if (detailsRemoved !== true) throw new ApiFail("bad_request", "Remove the patient's details from the PDF, then tick the box.");
+    return finishUpload(clinicDb(), paperStore(), p.id, id(paperId, "That upload was not found. Upload the paper again."), Date.now());
+  }, true);
   if (r.ok) fresh();
   return r;
 }

@@ -59,7 +59,7 @@ describe("Trackers", () => {
   it("chips count the students who need a look", () => {
     render(<Trackers data={trackers} />);
     expect(within(screen.getByRole("group", { name: "Show" })).getAllByRole("button").map((b) => b.textContent)).toEqual(["Everyone 4", "Under 80% 1", "Case counts due 2", "No leaves left 1"]);
-    expect(trackerChips(75).find((c) => c.id === "low")!.test!(tr("9", "No sessions yet", { pct: null }))).toBe(false);
+    expect(trackerChips(80).find((c) => c.id === "low")!.test!(tr("9", "No sessions yet", { pct: null }))).toBe(false);
   });
 
   it("the attendance needed comes from the batch's setting, not a fixed 80", () => {
@@ -106,9 +106,9 @@ describe("Trackers", () => {
   });
 
   it("drafts have no dashes; case counts use the existing reminder, so no draft", () => {
-    expect(trackerDraft("logs", 75)).toBeNull();
-    expect(trackerDraft("all", 75)).toBeNull();
-    for (const c of ["low", "noleave"]) expect(JSON.stringify(trackerDraft(c, 75))).not.toMatch(/[\u2013\u2014]/);
+    expect(trackerDraft("logs", 80)).toBeNull();
+    expect(trackerDraft("all", 80)).toBeNull();
+    for (const c of ["low", "noleave"]) expect(JSON.stringify(trackerDraft(c, 80))).not.toMatch(/[\u2013\u2014]/);
   });
 });
 

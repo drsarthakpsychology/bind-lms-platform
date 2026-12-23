@@ -1047,7 +1047,7 @@ export type AdminCertTypes = {
 export type CertTypeBody = { type: "badge" | "certificate"; title: string; description?: string; tone?: string; icon?: string | null; moduleId?: string | null; courseId?: string | null; rule: TypeRule };
 /** POST /admin/certificates/types/:id/enabled { enabled } */
 export type CertTypeEnabledBody = { enabled: boolean };
-/** GET /admin/certificates/types/:id/eligible (super admin) : students who meet a course certificate's rule and have none yet. */
+/** GET /admin/certificates/types/:id/eligible (super admin) : students without this certificate, those who have done everything first, each with what they have done. */
 export type CertEligible = { items: { id: string; name: string; reason: string }[] };
 /** POST /admin/certificates/types/:id/drafts { userIds } (super admin) : drafts to issue from Issued. */
 export type CertDraftsBody = { userIds: string[] };

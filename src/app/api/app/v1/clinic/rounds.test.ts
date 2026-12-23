@@ -1354,6 +1354,48 @@ describe("OPD published schedule: give days again, and the schedule repairs itse
     expect((await liveR({ action: "regive" })).data.regive).toEqual({ changed: false, notified: 0 });
   });
 
+  it("the notice compares with the days students were last told, also when the change was saved earlier without telling", async () => {
+    await published();
+    const plan = round().plan.visits as { userId: string; date: string; batch?: string }[];
+    const first = plan.map((v) => v.date).sort()[0]!;
+    const u = ALL.find((x) => !plan.some((v) => v.userId === x && v.date === first))!;
+    tables().clinic_opd_assignments!.push({ id: crypto.randomUUID(), cohort_id: COHORT, user_id: u, date: first, batch: "morning", state: "published", source: "moved" });
+    expect((await liveR({ action: "regive", notify: false })).status).toBe(200);
+    // The check still says who is off, and that there is something to tell.
+    const c = await liveR({ action: "regive", check: true });
+    expect(c.data.regive.changed).toBe(true);
+    const soon = c.data.regive.soon as { date: string; people: { userId: string; state: string }[] }[];
+    expect(soon.flatMap((d) => (d.date === first ? d.people : [])).find((x) => x.userId === u)!.state).toBe("off");
+    expect((await liveR({ action: "regive" })).data.regive.notified).toBe(ALL.length);
+    const body = () => String((tables().notifications ?? []).filter((n) => n.user_id === u).at(-1)!.body);
+    expect(body()).toMatch(/You do not come on \w+, 21 Dec any more\./);
+    expect(body()).not.toMatch(/stay the same/);
+    // Told: nothing is kept waiting, and the next press has nothing to tell.
+    expect(round().params).not.toHaveProperty("told");
+    expect((await liveR({ action: "regive", check: true })).data.regive.changed).toBe(false);
+  });
+
+  it("the run stops after the days were written: the next press still says which days are off", async () => {
+    await published();
+    const plan = round().plan.visits as { userId: string; date: string; batch?: string }[];
+    const first = plan.map((v) => v.date).sort()[0]!;
+    const u = ALL.find((x) => !plan.some((v) => v.userId === x && v.date === first))!;
+    tables().clinic_opd_assignments!.push({ id: crypto.randomUUID(), cohort_id: COHORT, user_id: u, date: first, batch: "morning", state: "published", source: "moved" });
+    const before = notices();
+    const db = G.db as unknown as { from: (t: string) => unknown };
+    const real = db.from.bind(db);
+    const spy = vi.spyOn(db, "from").mockImplementation((t: string) => {
+      const q = real(t) as Record<string, unknown>;
+      if (t !== "clinic_opd_settings") return q;
+      return new Proxy(q, { get: (o, k) => (k === "upsert" ? async () => ({ data: null, error: { code: "XX000", message: "stopped" } }) : Reflect.get(o, k)) });
+    });
+    expect((await liveR({ action: "regive" })).status).toBeGreaterThanOrEqual(400);
+    spy.mockRestore();
+    expect(notices()).toBe(before);
+    expect((await liveR({ action: "regive" })).data.regive.notified).toBe(ALL.length);
+    expect(String((tables().notifications ?? []).filter((n) => n.user_id === u).at(-1)!.body)).toMatch(/You do not come on \w+, 21 Dec any more\./);
+  });
+
   it("a day moved by the repair has a session, so the admin can mark it", async () => {
     await published();
     const { repairPublished } = await import("@/lib/clinic/rounds");

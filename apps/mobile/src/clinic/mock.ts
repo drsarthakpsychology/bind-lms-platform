@@ -695,6 +695,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
         Object.assign(sent, { state: "waiting", note: null, gave: false });
         return ok<W.ClinicVisitDecideResult>({ state: "waiting", message: "Taken back. The cases and the attendance are undone." });
       }
+      if (body.cases !== sent.cases) return fail(409, "conflict", `The student changed the number of cases to ${sent.cases}. Reload the list, check it, then accept.`);
       s.logs[vk(v.date, p.id)] = { cases: sent.cases, absent: false, note: null };
       const has = v.sessionId ? s.scans[sk(v.sessionId, p.id)] : null;
       if (v.sessionId && !has) s.scans[sk(v.sessionId, p.id)] = { inAt: iso(v.date, v.start ?? "08:00"), outAt: iso(v.date, v.end ?? "10:00"), manual: true, note: null };
@@ -1139,7 +1140,7 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
       return ok({ deleted: n });
     }
     if (is("POST", "/clinic/admin/opd/remind")) return ok<W.ClinicRemindResult>({ notified: people.filter((p) => visits(s, p.id).some((v) => v.state === "due")).length });
-    if (is("GET", "/clinic/admin/trackers")) return ok<W.ClinicTrackers>({ v: 1, cohortId, rows: people.map((p) => trackerRow(s, p)), attendanceMin: s.attendanceMin ?? 75 });
+    if (is("GET", "/clinic/admin/trackers")) return ok<W.ClinicTrackers>({ v: 1, cohortId, rows: people.map((p) => trackerRow(s, p)), attendanceMin: s.attendanceMin ?? 80 });
     // One student's tracker: attendance, leave, OPD visits and the allowance log.
     if ((m = is("GET", "/clinic/admin/students/:id"))) {
       const p = people.find((x) => x.id === m![0]);

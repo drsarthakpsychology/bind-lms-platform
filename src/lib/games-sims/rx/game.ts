@@ -9,7 +9,7 @@
 import type { Attempt } from "@/lib/learn/model/student";
 import { shuffle, type Rng } from "../common";
 import { orderByHistory, type History } from "@/lib/history/order";
-import { DRUGS, EFFECTS, FAMILY, MYSTERIES, OUTCOMES, OVERLAP, PUZZLES, REVIEWS, drugById, effectById, outcomeById, reviewById, type Drug } from "./content";
+import { CHAIN_DRUGS, EFFECTS, FAMILY, MYSTERIES, OUTCOMES, OVERLAP, PUZZLES, REVIEWS, drugById, effectById, outcomeById, reviewById, type Drug } from "./content";
 import { ARGUABLE, chainWrong } from "./chain-wrong";
 import { PROFILE, conceptsOf } from "./drugs";
 import { costsLife, LIVES, nextStreak, pointsFor, RUN_SIZE, rxItem, STEPS, type Graded, type Kind, type Mode, type StepKey } from "./rules";
@@ -44,7 +44,7 @@ export function canDistract(d: Drug, x: Drug, key: "cls" | "mech"): boolean {
  */
 export function chainOptions(d: Drug, key: StepKey, rng: Rng): string[] {
   if (key === "ae" || key === "mon") return shuffle([d[key], ...chainWrong(d.id, key)], rng);
-  const pool = shuffle([...new Set(DRUGS.filter((x) => canDistract(d, x, key)).map((x) => x[key]))].filter((v) => v !== d[key]), rng);
+  const pool = shuffle([...new Set(CHAIN_DRUGS.filter((x) => canDistract(d, x, key)).map((x) => x[key]))].filter((v) => v !== d[key]), rng);
   const picked: string[] = [];
   const seen = new Set<string>();
   for (const v of pool) {
@@ -92,7 +92,7 @@ export function buildRun(mode: Mode, rng: Rng, size = RUN_SIZE, history?: Histor
   const pools: Record<Kind, string[]> = {
     chain: rank(
       "chain",
-      DRUGS.map((d) => d.id),
+      CHAIN_DRUGS.map((d) => d.id),
     ),
     mystery: rank(
       "mystery",

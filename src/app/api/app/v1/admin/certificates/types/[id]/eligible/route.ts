@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 // Checks every student against the rule, as the website's Types page does.
 export const maxDuration = 120;
 
-/** GET /api/app/v1/admin/certificates/types/:id/eligible: students who meet a course certificate's rule and have none yet (listCertificateEligible; super admin, 6 a minute). */
+/** GET /api/app/v1/admin/certificates/types/:id/eligible: students without this certificate, those who have done everything first, each with what they have done (listCertificateEligible; super admin, 6 a minute). */
 export const GET = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ user, params, limitWrite }): Promise<CertEligible> => {
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) throw new ApiFail("not_found");
   await limitWrite(`app:certeligible:${user.profile.id}`, 6);

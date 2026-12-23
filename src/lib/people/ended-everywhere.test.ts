@@ -4,7 +4,8 @@ import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
 /**
  * One walk through every list, count, search, picker, board and export: a
  * batch that has ended, and a student only in it, must be in none of them;
- * reopened, they are back. A new list belongs in WALK.
+ * reopened, they are back. The same walk for one student who was ended while
+ * their batch still runs. A new list belongs in WALK.
  */
 const h = vi.hoisted(() => ({ db: null as unknown as TestDb }));
 
@@ -37,11 +38,12 @@ import { loadActivity } from "@/lib/analytics/activity";
 import { loadIssued } from "@/lib/certificates/issued-load";
 import { loadStudioSetup } from "@/lib/certificates/studio-data";
 import { rangeAttendanceCsv } from "@/lib/clinic/attendance-export";
-import { adminCohort, seenCohorts, type Db } from "@/lib/clinic/data";
+import { adminCohort, cohortStudents, seenCohorts, type Db } from "@/lib/clinic/data";
 import { loadCohortSummaries, loadCourseCohorts } from "@/lib/cohorts/admin-data";
 import { loadPeople, loadPipeline } from "@/lib/crm/people";
 import { loadDoubts } from "@/lib/doubts/data";
 import { loadLearningInsights } from "@/lib/insights/load";
+import { cohortPeers } from "@/lib/games/server";
 import { loadTeacherData } from "@/lib/lab/teacher";
 import { loadBoard, resetBoardCache } from "@/lib/learn/leaderboard";
 import { loadStudents } from "@/lib/leagues/data";
@@ -80,6 +82,8 @@ const WALK: { name: string; run: () => Promise<unknown>; quiet?: true }[] = [
   { name: "Sign offs", run: () => loadSignOffRequests(admin()), quiet: true },
   { name: "Weekly board", run: () => loadBoard() },
   { name: "Standing board", run: () => loadStandingFresh() },
+  { name: "Clinic lists of a running batch", run: () => cohortStudents(db(), "run"), quiet: true },
+  { name: "Quiz best in the batch", run: () => cohortPeers("here"), quiet: true },
   { name: "Leagues", run: () => loadStudents(admin()) },
 ];
 
@@ -89,15 +93,15 @@ beforeEach(() => {
   const p = (id: string, name: string) => ({ id, name, email: `${id}@school.in`, role: "student", status: "active", scope: "full", is_test: false, created_at: "2026-10-01T00:00:00Z", active_session_token: "t", roll_number: null, mobile_number: null });
   h.db = makeTestDb({
     cohorts: [{ ...COHORT, status: "ended", completed_at: "2026-12-20T00:00:00Z", reopened_at: null }, { ...COHORT, id: "run", name: "Running Batch", status: "active", completed_at: null, reopened_at: null }],
-    cohort_members: [{ cohort_id: "gone", user_id: "zzended", added_at: "2026-10-01T00:00:00Z" }, { cohort_id: "run", user_id: "here", added_at: "2026-10-01T00:00:00Z" }],
+    cohort_members: [{ cohort_id: "gone", user_id: "zzended", added_at: "2026-10-01T00:00:00Z" }, { cohort_id: "run", user_id: "here", added_at: "2026-10-01T00:00:00Z" }, { cohort_id: "run", user_id: "zzleft", added_at: "2026-10-01T00:00:00Z" }],
     // An old tick from "Batches I see": it does not bring an ended batch back.
     feature_flags: [{ key: "batch:gone", status: "unlocked" }, { key: "learn", status: "unlocked" }],
-    profiles: [p("zzended", "Zzended Person"), p("here", "Asha Rao"), { ...p("me", "Owner"), role: "admin" }],
-    learn_progress: ["zzended", "here"].map((user_id) => ({ user_id, xp: 90, s_xp: 90, state_xp: 90, state: { xp: 90 } })),
-    credentials: ["zzended", "here"].map((user_id) => ({ id: `cr-${user_id}`, credential_id: `V-${user_id}`, user_id, type: "certificate", status: "issued", student_name: user_id, created_at: "2026-12-01T00:00:00Z" })),
-    credential_invites: ["zzended", "here"].map((u) => ({ id: u, email: `${u}@school.in`, name: u, status: "sent", created_at: "2026-10-01T00:00:00Z" })),
-    doubts: ["zzended", "here"].map((user_id) => ({ id: `d-${user_id}`, user_id, title: `Doubt of ${user_id}`, body: "", kind: "doubt", status: "open", cohort_id: null, created_at: "2026-12-01T00:00:00Z" })),
-    lab_runs: ["zzended", "here"].map((user_id) => ({ id: `l-${user_id}`, user_id, exp_id: "x", cohort_id: null, mode: "solo", variant: null, created_at: "2026-12-01T00:00:00Z", summary: {} })),
+    profiles: [p("zzended", "Zzended Person"), { ...p("zzleft", "Zzleft Person"), status: "blocked", block_reason: "[removed] left the course" }, p("here", "Asha Rao"), { ...p("me", "Owner"), role: "admin" }],
+    learn_progress: ["zzended", "zzleft", "here"].map((user_id) => ({ user_id, xp: 90, s_xp: 90, state_xp: 90, state: { xp: 90 } })),
+    credentials: ["zzended", "zzleft", "here"].map((user_id) => ({ id: `cr-${user_id}`, credential_id: `V-${user_id}`, user_id, type: "certificate", status: "issued", student_name: user_id, created_at: "2026-12-01T00:00:00Z" })),
+    credential_invites: ["zzended", "zzleft", "here"].map((u) => ({ id: u, email: `${u}@school.in`, name: u, status: "sent", created_at: "2026-10-01T00:00:00Z" })),
+    doubts: ["zzended", "zzleft", "here"].map((user_id) => ({ id: `d-${user_id}`, user_id, title: `Doubt of ${user_id}`, body: "", kind: "doubt", status: "open", cohort_id: null, created_at: "2026-12-01T00:00:00Z" })),
+    lab_runs: ["zzended", "zzleft", "here"].map((user_id) => ({ id: `l-${user_id}`, user_id, exp_id: "x", cohort_id: null, mode: "solo", variant: null, created_at: "2026-12-01T00:00:00Z", summary: {} })),
     achievements: [{ id: "ach", type: "certificate", requirements: {}, title: "Course certificate" }],
     lessons: [], courses: [{ id: "course", title: "Course", is_published: true }], lesson_cohorts: [],
   });
@@ -105,6 +109,7 @@ beforeEach(() => {
 
 const text = (v: unknown) => JSON.stringify(v, (_k, x: unknown) => (x instanceof Map ? [...x] : x instanceof Set ? [...x] : x)) ?? "";
 const shows = (t: string) => /zzended|Zz Ended Batch|"gone"/i.test(t);
+const showsLeft = (t: string) => /zzleft/i.test(t);
 
 describe("an ended batch", () => {
   it.each(WALK.map((w) => [w.name, w] as const))("is not in: %s", async (_n, w) => {
@@ -121,5 +126,21 @@ describe("an ended batch", () => {
 
   it("is still named where it can be reopened, and only there", async () => {
     expect((await adminSight()).batches).toContainEqual({ id: "gone", name: "Zz Ended Batch", ended: true, seen: false });
+  });
+});
+
+/** The lists that name batches, not people, or are asked about the other batch. */
+const BATCHES_ONLY = new Set(["Batches", "A course's batches", "Clinic batch picker", "The batch the clinic opens on"]);
+
+describe("a student ended while the batch still runs", () => {
+  it.each(WALK.map((w) => [w.name, w] as const))("is not in: %s", async (_n, w) => {
+    const t = text(await w.run());
+    expect(showsLeft(t), t.slice(0, 600)).toBe(false);
+  });
+
+  it.each(WALK.filter((w) => !BATCHES_ONLY.has(w.name) && (!w.quiet || /running batch|Quiz best/.test(w.name))).map((w) => [w.name, w] as const))("comes back when they are reopened: %s", async (_n, w) => {
+    Object.assign(h.db.tables.profiles!.find((x) => x.id === "zzleft")!, { status: "active", block_reason: null });
+    if (w.name.startsWith("Who does not")) h.db.tables.credentials = [];
+    expect(showsLeft(text(await w.run()))).toBe(true);
   });
 });

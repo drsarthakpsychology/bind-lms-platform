@@ -279,7 +279,22 @@ export function sectionContentView(raw: unknown): C.SectionContent {
     section: tocView(s.section),
     chunks: arr(s.chunks)
       .map(obj)
-      .map((c) => ({ title: str(c.title), words: num(c.words), blocks: arr(c.blocks).filter((b) => b && typeof b === "object") as C.Block[] })),
+      .map((c) => ({
+        title: str(c.title),
+        words: num(c.words),
+        blocks: arr(c.blocks).filter((b) => b && typeof b === "object") as C.Block[],
+        ...(c.tag === "core" || c.tag === "extra" ? { tag: c.tag } : {}),
+        ...(typeof c.under === "string" && c.under ? { under: c.under } : {}),
+        ...(c.quiet === true ? { quiet: true } : {}),
+      })),
+    words: arr(s.words)
+      .map(obj)
+      .filter((w) => w.word && w.means)
+      .map((w) => ({ word: str(w.word), means: str(w.means) })),
+    links: arr(s.links)
+      .map(obj)
+      .filter((l) => l.word && l.moduleId && l.sectionId)
+      .map((l) => ({ word: str(l.word), moduleId: str(l.moduleId), sectionId: str(l.sectionId) })),
     recall: cards(s.recall),
     viva: cards(s.viva),
     mcq: arr(s.mcq)
@@ -320,6 +335,12 @@ function bullet(v: unknown): C.RevisionNoteBullet | null {
 }
 
 /** One line of a note in the chosen reading view. */
+/** A plain line, then the same thing in clinical words: always together, never one hidden. */
+export function bothLines(plain: string, sheet: string): string {
+  const same = plain.trim().toLowerCase() === sheet.trim().toLowerCase();
+  return plain && sheet && !same ? `${plain}\n\nIn a case sheet: ${sheet}` : plain || sheet;
+}
+
 export function bulletText(b: C.RevisionNoteBullet, view: "student" | "clinician"): string {
   return typeof b === "string" ? b : view === "clinician" ? b[1] : b[0];
 }

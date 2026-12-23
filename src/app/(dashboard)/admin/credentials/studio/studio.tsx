@@ -148,7 +148,9 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
 
   const def = KIND_DEFAULTS[kind];
   const byId = React.useMemo(() => new Map(students.map((s) => [s.id, s])), [students]);
-  const attendance = useAttendance(picked);
+  // The batch this certificate is for: the one picked, or the one named on it.
+  const forBatch = cohortId ?? cohorts.find((c) => c.name.trim().toLowerCase() === courseLabel.trim().toLowerCase())?.id ?? null;
+  const attendance = useAttendance(picked, forBatch);
   const low = picked.filter((p) => attendance.under(p.userId)).length;
   const pickedIds = React.useMemo(() => new Set(picked.map((p) => p.userId)), [picked]);
   const locked = Boolean(seed?.replaces);
@@ -636,7 +638,7 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
           </ul>
           {low ? (
             <p role="status" className="type-small font-semibold text-status-pending-fg">
-              {low === 1 ? "1 student has" : `${low} students have`} less attendance than their batch needs. You can still give the {low === 1 && count === 1 ? "certificate" : "certificates"}.
+              {low === 1 ? "1 student has" : `${low} students have`} not done everything their batch needs. You can still give the {low === 1 && count === 1 ? "certificate" : "certificates"}.
             </p>
           ) : null}
           {seed?.replaces ? <p className="type-small text-muted-foreground">The old certificate will show as revoked and point to the new one.</p> : null}

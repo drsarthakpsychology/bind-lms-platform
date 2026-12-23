@@ -19,8 +19,6 @@ export type LocalSettings = {
   reactions: boolean;
   /** Colour-blind friendly colours (the website's switch): right shows blue, wrong shows orange. Kept on this phone. */
   colourBlind: boolean;
-  /** How study text is explained: the website's Student / Clinician switch. */
-  readAs: "student" | "clinician";
   /** Reading text size in the reader, notes and quick reference (Aa sheet and Settings, Text size). */
   textSize: "small" | "normal" | "large" | "larger";
   /** Space between lines in the same places. */
@@ -30,7 +28,7 @@ export type LocalSettings = {
 
 const KEY = "vibha.settings.v1";
 
-export const settingsStore = createStore<LocalSettings>({ theme: "system", haptics: "light", reactions: false, colourBlind: false, readAs: "student", textSize: "normal", lineSpacing: "normal", loaded: false });
+export const settingsStore = createStore<LocalSettings>({ theme: "system", haptics: "light", reactions: false, colourBlind: false, textSize: "normal", lineSpacing: "normal", loaded: false });
 
 export async function loadSettings(): Promise<void> {
   try {

@@ -12,14 +12,13 @@ import { Enter } from "@/motion";
 import { toast } from "@/ds/toast";
 import { config } from "@/lib/config";
 import { space, useTheme } from "@/theme";
-import { adminCalls, useAdminAction, useBadges, useCertAttendance, useCertTypes, useCertificates, useEligible, useRefreshAdmin, useStudents, useStudioSettings } from "../api";
+import { adminCalls, useAdminAction, useBadges, useCertTypes, useCertificates, useEligible, useRefreshAdmin, useStudents, useStudioSettings } from "../api";
 import { KIND_DEFAULTS, type BadgeRow, type CertRow, type CertStatus, type CertType, type CertTypeList, type RuleKind, type StudioSignatory, type TypeRule } from "../extra";
 import { day, plural, type Tone } from "../format";
 import { Block, ConfirmSheet, Facts, FilterChips, Loaded, Meter, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
 import { openStudent } from "../nav";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
 import { pickSignature } from "../signature-pick";
-import { attendanceLine } from "./issue";
 
 export const CERT_STATUS: Record<CertStatus, { label: string; tone: Tone }> = {
   valid: { label: "Valid", tone: "ok" },
@@ -335,28 +334,27 @@ function TypeSheet({ list, editing, onClose }: { list: CertTypeList; editing: Ce
   );
 }
 
-/** A course certificate: who meets its rule now, and drafts for them (issued from Issued). */
+/** A certificate: everyone without it, those who have done everything first, with what each has done. The admin picks at any level; drafts are given from Issued. */
 function EligibleSheet({ t, onClose }: { t: CertType | null; onClose: () => void }) {
   const q = useEligible(t?.id ?? null);
   const { run, busy } = useAdminAction();
   const [pick, setPick] = React.useState<Set<string>>(new Set());
-  const att = useCertAttendance((q.data ?? []).map((p) => p.id)).data;
   if (!t) return null;
   return (
     <Sheet open onClose={onClose} title={t.title} testID="eligible-sheet">
       <View style={{ gap: space[3] }}>
-        <Loaded q={q} what="who qualifies" skeleton={<RowsSkeleton rows={3} />}>
+        <Loaded q={q} what="students" skeleton={<RowsSkeleton rows={3} />}>
           {(items) =>
             items.length ? (
               <View>
                 {items.map((p) => (
                   <SelectRow key={p.id} on={pick.has(p.id)} label={`Pick ${p.name}`} onToggle={() => setPick((x) => { const n = new Set(x); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n; })} testID={`eligible-${p.id}`}>
-                    <Row title={p.name} meta={[p.reason, attendanceLine(att, p.id)?.text].filter(Boolean).join(". ")} />
+                    <Row title={p.name} meta={p.reason} />
                   </SelectRow>
                 ))}
               </View>
             ) : (
-              <EmptyState mood="clear" title="Nobody new qualifies" body="Everyone who meets the rule already has one." />
+              <EmptyState mood="clear" title="Nobody left" body="Every student already has one." />
             )
           }
         </Loaded>

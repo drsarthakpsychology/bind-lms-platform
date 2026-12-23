@@ -99,11 +99,15 @@ export const announcementTemplate: EmailTemplate = {
   hint: "A general note to your students: edit the body freely.",
   build: (params = {}) => {
     const appUrl = params.appUrl ?? "https://vibhapsychology.com";
+    // The first line is the heading, and the rest is the message: never the same line twice.
+    const [first, ...others] = (params.detail ?? "Your message here.").trim().split("\n");
+    const rest = others.join("\n").trim();
+    const heading = rest ? first : "A note from VIBHA";
     const html = emailShell(
       "A note from VIBHA",
       `
-      <h1 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:${BRAND.ink};">${esc(params.detail?.split("\n")[0] ?? "A note from VIBHA")}</h1>
-      <p style="margin:0;font-size:15px;line-height:1.6;color:${BRAND.ink};white-space:pre-line;">${esc(params.detail ?? "Your message here.")}</p>
+      <h1 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:${BRAND.ink};">${esc(heading)}</h1>
+      <p style="margin:0;font-size:15px;line-height:1.6;color:${BRAND.ink};white-space:pre-line;">${esc(rest || first)}</p>
       <p style="margin:20px 0 0;font-size:14px;line-height:1.5;color:${BRAND.ink};"><a href="${appUrl}/login" style="color:${BRAND.link};font-weight:700;text-decoration:underline;">Sign in</a></p>
       ${footerHtml()}
       `,

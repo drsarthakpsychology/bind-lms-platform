@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { segmentGroup, segmentItem } from "@/components/design-system/segment";
 
 /**
- * Student / Clinician reading mode, shared by Learn and the medicines pages.
+ * Student / Clinician reading mode, now only on the old medicine library (admin). The notes have one text for everyone (docs/STUDY_WRITING.md).
  * Student = plain words. Clinician = the clinical, medical framing.
  * Remembered on this device.
  */

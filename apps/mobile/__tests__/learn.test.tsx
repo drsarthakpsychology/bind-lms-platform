@@ -118,15 +118,14 @@ describe("Learn screens", () => {
     expect(router.push).toHaveBeenLastCalledWith("/notes/bipolar");
   });
 
-  it("a note follows the reading view and flips its say-it-clinically cards", async () => {
+  it("a note shows the plain line and the case-sheet line together, and flips its say-it-clinically cards", async () => {
     (useLocalSearchParams as jest.Mock).mockReturnValue({ id: "depression" });
     await render(<NoteScreen />);
-    expect(await screen.findByText("Sad most of the day")).toBeTruthy();
-    fireEvent.press(screen.getByText("Clinician"));
-    expect(await screen.findByText("Depressed mood most of the day, nearly every day")).toBeTruthy();
+    expect(await screen.findByText(/Sad most of the day/)).toBeTruthy();
+    expect(screen.getByText(/In a case sheet: Depressed mood most of the day, nearly every day/)).toBeTruthy();
+    expect(screen.queryByText("Clinician")).toBeNull();
     await fireEvent.press(screen.getByTestId("flip-0"));
     await waitFor(() => expect(screen.getByLabelText("Anhedonia. Tap to see the everyday words.")).toBeTruthy());
-    fireEvent.press(screen.getByText("Student"));
   });
 
   it("the Quick reference searches as you type", async () => {

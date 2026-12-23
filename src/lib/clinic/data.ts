@@ -278,6 +278,12 @@ async function openSubmissions(db: Db, cohortId: string, userId?: string): Promi
       const r = (await db.from("clinic_case_records").select("id, assignment_id").in("id", ids)) as Res<{ id: string; assignment_id: string | null }[]>;
       for (const x of r.data ?? []) if (x.assignment_id && out.get(x.assignment_id) !== "waiting") out.set(x.assignment_id, waiting.has(x.id) ? "waiting" : "back");
     }
+    // An older app sent the number of cases and the PDF still has to come: they came, so not missed, and still asked for.
+    const counts = await softAll<{ assignment_id: string | null }>(() => {
+      const q = db.from("clinic_case_records").select("id, assignment_id").eq("cohort_id", cohortId).eq("source", "opd").neq("completion", "void").not("paper_due_on", "is", null);
+      return (userId ? q.eq("user_id", userId) : q).order("id");
+    });
+    for (const x of counts ?? []) if (x.assignment_id && !out.has(x.assignment_id)) out.set(x.assignment_id, "back");
   } catch {
     // Quiet: the day then reads as before.
   }

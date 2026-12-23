@@ -37,7 +37,7 @@ export type SpotterItem = { id: string; quote: string; answer: string; distracto
 export type Spotter = Base & { format: "spotter"; categories: { id: string; label: string }[]; items: SpotterItem[] };
 
 /** Vignette + single best answer. */
-export type McqItem = { id: string; vignette: string; question?: string; options: string[]; answer: number; explain: string; ref?: string; difficulty?: Difficulty };
+export type McqItem = { id: string; vignette: string; question?: string; options: string[]; answer: number; explain: string; ref?: string; difficulty?: Difficulty; /** Sent to the app only: the explanation in pieces (lib/prep/why.ts). `picked` and `rest` have one entry per option. */ parts?: { right: string; picked: (string | null)[]; rest: (string | null)[]; next?: string } };
 export type Differential = Base & { format: "differential"; items: McqItem[] };
 
 /** How urgent? */
@@ -50,7 +50,7 @@ export type SortItem = { id: string; text: string; category: string; explain?: s
 export type Sort = Base & { format: "sort"; categories: { id: string; label: string }[]; items: SortItem[] };
 
 /** Match left to right (one-to-one). */
-export type Matching = Base & { format: "matching"; pairs: { id: string; left: string; right: string }[] };
+export type Matching = Base & { format: "matching"; pairs: { id: string; left: string; right: string; /** One line: why these two go together. Shown when missed. */ why?: string }[] };
 
 /** Choose the best response; every response is graded with a reason. */
 export type SkillItem = { id: string; prompt: string; responses: { text: string; grade: "best" | "ok" | "poor"; why: string }[]; difficulty?: Difficulty };
@@ -61,7 +61,7 @@ export type BranchNode = { id: string; text: string; choices: { text: string; ne
 export type Branching = Base & { format: "branching"; start: string; nodes: BranchNode[] };
 
 /** Put events in order. */
-export type Timeline = Base & { format: "timeline"; events: { id: string; when: string; text: string }[] };
+export type Timeline = Base & { format: "timeline"; events: { id: string; when: string; text: string; /** One line: why it comes here. Shown when it was out of place. */ why?: string }[] };
 
 export type CaseActivity = Spotter | Differential | Triage | Sort | Matching | Skill | Branching | Timeline;
 export type CaseFormat = CaseActivity["format"];

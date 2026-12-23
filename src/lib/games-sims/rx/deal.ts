@@ -13,7 +13,7 @@
 import { MEDS } from "@/lib/meds";
 import type { History } from "@/lib/history/order";
 import type { Rng } from "../common";
-import { DRUGS, MYSTERIES, PUZZLES, REVIEWS, drugById, effectById, outcomeById, reviewById } from "./content";
+import { CHAIN_DRUGS, DRUGS, MYSTERIES, PUZZLES, REVIEWS, drugById, effectById, outcomeById, reviewById } from "./content";
 import { buildRun, grade, type Answer, type Question } from "./game";
 import { rxItemPages } from "./med-pages";
 import { costsLife, LIVES, nextStreak, pointsFor, STEPS, type Answered, type Kind, type LearnItem, type Mode, type PublicCase, type Reveal } from "./rules";
@@ -24,7 +24,7 @@ export type Mask = (run: string, round: number) => number;
 export type CaseRef = { kind: Kind; id: string };
 
 const ALL: CaseRef[] = [
-  ...DRUGS.map((d) => ({ kind: "chain" as const, id: d.id })),
+  ...CHAIN_DRUGS.map((d) => ({ kind: "chain" as const, id: d.id })),
   ...MYSTERIES.map((m) => ({ kind: "mystery" as const, id: m.id })),
   ...PUZZLES.map((p) => ({ kind: "puzzle" as const, id: p.id })),
   ...REVIEWS.map((r) => ({ kind: "review" as const, id: r.id })),

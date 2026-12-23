@@ -7,8 +7,9 @@ import type { ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicRequestItem, Cl
 import { Requests, leavesLine } from "./requests";
 import { VisitCases } from "./visit-cases";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
-const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined, push }) }));
+const push = vi.hoisted(() => vi.fn());
+const toastMock = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn(), warning: vi.fn() }));
 vi.mock("sonner", () => ({ toast: toastMock }));
 beforeEach(() => vi.clearAllMocks());
 
@@ -53,6 +54,29 @@ describe("Requests page", () => {
   });
 });
 
+describe("Requests page, OPD days", () => {
+  const change = (o: Partial<ClinicRequestItem> = {}) => item({ id: "c1", section: "opd", source: "change", what: "Move to the evening", leaves: null, partners: { names: "Ravi", note: "Ravi asked for the morning." }, ...o });
+
+  it("travel partners: one Approve that moves them together, and it says who", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: { ok: true as const, status: "approved" as const, message: "Approved. The student is told." } }));
+    render(<Requests data={data({ opd: { waiting: [change()], decided: [] } })} decide={decide} />);
+    expect(screen.getByText("Travels with Ravi, so they move together. Ravi asked for the morning.")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /^Approve/ })).toHaveLength(1);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: /^Approve/ })));
+    expect(decide).toHaveBeenCalledWith({ source: "change", id: "c1", decision: "approve", partners: "together" });
+  });
+
+  it("a day that could not be put back: said plainly, with the way to give one", async () => {
+    const decide = vi.fn(async () => ({ ok: true as const, data: { ok: true as const, status: "waiting" as const, message: "It is waiting again. But the OPD day on Mon, 21 Dec could not be put back. Give the student a day.", giveDay: { userId: "u1", dates: ["2026-12-21"] } } }));
+    render(<Requests data={data({ opd: { waiting: [], decided: [change({ status: "approved" })] } })} decide={decide} />);
+    await act(async () => fireEvent.click(screen.getByText("Take back")));
+    expect(toastMock.success.mock.calls.at(-1)![0]).toContain("could not be put back");
+    expect(toastMock.warning).toHaveBeenCalledWith("Asha Rao needs an OPD day.", expect.anything());
+    toastMock.warning.mock.calls.at(-1)![1].action.onClick();
+    expect(push).toHaveBeenCalledWith("/admin/clinic/opd-board?cohort=c1");
+  });
+});
+
 describe("Case PDFs", () => {
   const v: ClinicAdminVisitCase = { assignmentId: "a1", date: "2026-12-21", batch: "morning", start: null, end: null, state: "waiting", cases: 2, paperId: "p1", fileName: null, sentAt: null, note: null, canSend: false, userId: "u1", name: "Asha Rao", roll: null, attendance: "none" };
   const list = (o: Partial<ClinicAdminVisitCases>): ClinicAdminVisitCases => ({ v: 1, ready: true, cohorts: [], cohortId: "c1", waiting: [], sentBack: [], accepted: [], notSent: [], ...o });
@@ -63,7 +87,7 @@ describe("Case PDFs", () => {
     const row = within(screen.getByRole("list", { name: "Case PDFs to accept" }));
     expect(row.getByText("2 cases")).toBeTruthy();
     await act(async () => fireEvent.click(row.getByRole("button", { name: /^Accept/ })));
-    expect(decide).toHaveBeenCalledWith("p1", { decision: "accept" });
+    expect(decide).toHaveBeenCalledWith("p1", { decision: "accept", cases: 2 });
     await act(async () => toastMock.success.mock.calls.at(-1)![1].action.onClick());
     expect(decide).toHaveBeenLastCalledWith("p1", { decision: "take_back" });
     fireEvent.click(row.getByRole("button", { name: "Send back" }));

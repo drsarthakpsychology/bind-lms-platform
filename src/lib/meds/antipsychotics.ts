@@ -108,7 +108,7 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
   {
     id: "paliperidone",
     name: "Paliperidone",
-    brands: ["Invega", "Palido", "Invega Sustenna (injection)"],
+    brands: ["Palido OD", "Invega Sustenna (injection)"],
     group: "Antipsychotics",
     cls: "Second-generation (atypical)",
     forms: "Extended-release tablets 3, 6, 9 mg; monthly and three-monthly injections",
@@ -188,7 +188,7 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
   {
     id: "aripiprazole",
     name: "Aripiprazole",
-    brands: ["Arip MT", "Aripra", "Asprito", "Abilify"],
+    brands: ["Arip MT", "Aripra", "Asprito"],
     group: "Antipsychotics",
     cls: "Second-generation, D2 partial agonist",
     forms: "Tablets 5, 10, 15, 20, 30 mg; monthly injection",
@@ -239,7 +239,7 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
   {
     id: "lurasidone",
     name: "Lurasidone",
-    brands: ["Lurasid", "Latuda", "Lurafic"],
+    brands: ["Lurasid", "Lurafic"],
     group: "Antipsychotics",
     cls: "Second-generation (atypical)",
     forms: "Tablets 20, 40, 80, 120 mg",
@@ -249,14 +249,14 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
     uses: ["Schizophrenia", "Bipolar depression (alone or with lithium or valproate)"],
     doses: [
       { amount: "20 to 40 mg", label: "Bipolar depression start", use: "Bipolar depression", student: "A low start for bipolar depression, with the evening meal.", clinician: "Bipolar depression: 20 to 60 mg/day (some to 120 mg).", watch: ["Nausea", "Akathisia"] },
-      { amount: "40 to 160 mg", label: "Usual schizophrenia dose", use: "Schizophrenia", student: "Starts at 40 mg. The usual dose for psychosis, always taken with a meal of at least a few hundred calories.", clinician: "Schizophrenia: start 40 mg, usual 40 to 160 mg; maximum 160 mg.", watch: ["Akathisia", "Sleepiness"] },
+      { amount: "40 to 160 mg", label: "Usual schizophrenia dose", use: "Schizophrenia", student: "Starts at 40 mg. The usual dose for psychosis, always taken with a meal of at least a few hundred calories.", clinician: "Schizophrenia: start 40 mg, usual 40 to 160 mg; maximum 160 mg. Moderate or severe kidney or liver disease: start 20 mg, maximum 80 mg (40 mg in severe liver disease).", watch: ["Akathisia", "Sleepiness"] },
     ],
     defaultDose: 1,
     common: ["Restlessness", "Nausea", "Sleepiness"],
     serious: ["Stiffness and restlessness at higher doses", "Neuroleptic malignant syndrome (NMS, rare)"],
     checks: ["Weight, blood sugar and blood fats (low risk)"],
     interactions: ["Ketoconazole, clarithromycin (avoid)", "Carbamazepine, rifampicin (avoid)"],
-    groups: [{ label: "Obesity or diabetes", text: "A good choice." }],
+    groups: [{ label: "Kidney or liver disease", text: "Lower start and lower top dose." }, { label: "Obesity or diabetes", text: "A good choice." }],
     related: ["quetiapine", "aripiprazole"],
   },
   {
@@ -279,7 +279,7 @@ export const ANTIPSYCHOTICS: MedFacts[] = [
     defaultDose: 2,
     common: ["Sleepiness", "Drooling at night", "Constipation", "Weight gain", "Fast pulse", "Dizziness"],
     serious: ["Too few white blood cells (agranulocytosis)", "Inflamed or weak heart muscle (myocarditis)", "Seizures", "Bowel obstruction (ileus)", "Diabetes"],
-    checks: ["Blood count weekly for at least the first 18 weeks, then less often; the exact schedule follows the country's rules and the clinic's monitoring service", "Heart blood tests (troponin and CRP) every week for 4 weeks", "Bowels every visit", "Weight, blood sugar and blood fats", "Restart from 12.5 mg after 48 hours missed"],
+    checks: ["Blood count weekly for at least the first 18 weeks, then less often; the exact schedule follows the country's rules and the clinic's monitoring service", "Heart blood tests (troponin and CRP) every week for 4 weeks", "Bowels every visit", "Weight, blood sugar and blood fats", "Restart from 12.5 mg after 2 days or more missed"],
     interactions: ["Smoking lowers levels; stopping raises them sharply", "Fluvoxamine and ciprofloxacin raise levels", "Carbamazepine: avoid (it can also lower the white cells)", "Benzodiazepines such as lorazepam: rarely, sudden collapse or stopped breathing, most likely when the two are first combined"],
     groups: [{ label: "Parkinson's disease", text: "Very low doses for psychosis." }],
     related: ["olanzapine", "risperidone"],
