@@ -11,6 +11,7 @@ import { layout, space, useTheme } from "@/theme";
 import { loadDraft, saveDraft, saveFailed, sendDesign, sendReport, sendStage, sendStep, useClassData, EMPTY_REPORT, type DesignAnswer } from "./api";
 import { ROUGH } from "../rough";
 import type { Chart, DesignPart, DesignReveal, PracticalSpec, ReportGrade, ReportSection, ReportText, RunOut, StepCheck, StepOut, Table } from "./types";
+import { optionOrder } from "@/study/option-order";
 
 /**
  * Stages 2 to 6 of a practical. Every answer goes to the server, which marks
@@ -177,6 +178,7 @@ export function DesignStage({ exp, spec, run, onNext }: { exp: string; spec: Pra
         <T>{q.q}</T>
         <OptionList
           testID={`lab-d-${part}`}
+          mix={q.q}
           options={q.options}
           picked={picked[part] ?? null}
           checked={!!r}
@@ -216,7 +218,8 @@ export function DesignStage({ exp, spec, run, onNext }: { exp: string; spec: Pra
         <Label>Controls</Label>
         <T>{spec.design.controls.q}</T>
         <View accessibilityLabel="Controls" style={{ gap: space[2] }}>
-          {spec.design.controls.options.map((o, i) => {
+          {optionOrder(spec.design.controls.options, "", spec.design.controls.q).map((i) => {
+            const o = spec.design.controls.options[i]!;
             const on = controls.includes(i);
             const res = ctl && ctl.part === "controls" ? ctl.options[i] : null;
             return (
@@ -451,6 +454,7 @@ function CurrentStep({ exp, step }: { exp: string; step: StepOut }) {
           <T v="bodyStrong">{step.prompt}</T>
           <OptionList
             testID="lab-s-options"
+            mix={step.prompt}
             options={step.options ?? []}
             picked={picked}
             onPick={(i) => {

@@ -15,6 +15,8 @@ import { PrepVisualView } from "./visual";
 import { LookAgain, WhyText } from "@/components/practice/why-text";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { EndReaction, ScoreDial, StreakMeter } from "@/components/reactions/graphics";
+import { optionOrder } from "@/lib/study/option-order";
+import { istToday } from "@/lib/practice/streaks";
 
 /** A revealed question: `correct` is null when the student asked to see the answer without answering. */
 type Result = PrepReveal & { correct: boolean | null; picked: number | null };
@@ -56,6 +58,8 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
   const [results, setResults] = React.useState<Record<string, Result>>({});
   const [saved, setSaved] = React.useState<ReadonlySet<string>>(() => new Set(initialSaved));
   const [busy, setBusy] = React.useState(false);
+  // Same order all day (also in the app, also after reopening); another day or another go mixes afresh.
+  const [day] = React.useState(() => istToday());
   const [failed, setFailed] = React.useState(false);
   const [refused, setRefused] = React.useState<string | null>(null);
   const [refreshing, startRefresh] = React.useTransition();
@@ -182,6 +186,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
     }
   }
 
+  const sitting = `${day}:${round}`;
   // The first answer closes the Keys how-to (it folds into its button).
   const pickOne = (i: number) => {
     startHowTo(KEYS);
@@ -189,7 +194,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
   };
 
   useShortcuts({
-    pick: (i) => !done && !result && pickOne(i),
+    pick: (at) => !done && !result && q && pickOne(optionOrder(q.options, sitting, q.id)[at]),
     next: () => (result ? go(idx + 1) : void check()),
   });
 
@@ -287,7 +292,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
       </div>
 
       <QuestionBody key={q.id} q={q} headingRef={heading} v2={v2} />
-      <Options q={q} picked={result ? result.picked : picked} onPick={pickOne} answer={result?.answer} disabled={busy} v2={v2} />
+      <Options q={q} sitting={sitting} picked={result ? result.picked : picked} onPick={pickOne} answer={result?.answer} disabled={busy} v2={v2} />
 
       {refused ? (
         <p role="alert" className="flex items-center gap-2 rounded-md border-2 border-foreground bg-status-alert-bg p-3 text-sm font-semibold text-status-alert-fg">

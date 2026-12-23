@@ -28,6 +28,8 @@ export type Step = {
   why?: string;
   /** What happens for each option (ethics, best response): shown instead of `why` for the one chosen. */
   notes?: string[];
+  /** The options are a scale or a set list: show them as written. */
+  fixed?: boolean;
   /** Read after the result, on the layer ("What the law says"). */
   more?: { label: string; text: string };
 };
@@ -126,7 +128,7 @@ export function QuestionRun({ steps, title, calm, home, onClose, onDone, doneLab
         <T v="h2" accessibilityRole="header">
           {step.prompt}
         </T>
-        <OptionList testID="run-options" options={step.options} picked={picked} onPick={setPicked} checked={checked} answer={right && picked !== null ? picked : step.answer} />
+        <OptionList testID="run-options" mix={step.fixed ? undefined : `${round}:${step.id}`} options={step.options} picked={picked} onPick={setPicked} checked={checked} answer={right && picked !== null ? picked : step.answer} />
         {reading && step.more ? (
           <View style={{ gap: space[2] }}>
             <Label>{step.more.label}</Label>

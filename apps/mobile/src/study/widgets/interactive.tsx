@@ -14,6 +14,7 @@ import { layout, space, useTheme } from "@/theme";
 import { Rich } from "../rich";
 import { WidgetFrame, shuffle } from "./frame";
 import { Moodline } from "./diagrams";
+import { optionOrder } from "@/study/option-order";
 
 /* ------------------------------------------------------------------ guess */
 
@@ -53,8 +54,8 @@ export function DecideWidget({ d }: { d: DecideData }) {
       <Rich text={d.scene} v="reading" />
       <Rich text={d.ask} v="bodyStrong" />
       <View style={{ gap: space[2] }}>
-        {d.choices.map((ch, i) => (
-          <OptionRow key={i} index={i} text={ch.label} testID={`decide-${i}`} disabled={pick !== null} state={pick === null ? "idle" : i === best ? "right" : i === pick ? "wrong" : "dim"} onPress={() => setPick(i)} />
+        {optionOrder(d.choices.map((x) => x.label), "", d.ask).map((i, at) => (
+          <OptionRow key={i} index={at} text={d.choices[i]!.label} testID={`decide-${i}`} disabled={pick !== null} state={pick === null ? "idle" : i === best ? "right" : i === pick ? "wrong" : "dim"} onPress={() => setPick(i)} />
         ))}
       </View>
       {chosen ? <VerdictBand right={chosen.verdict === "best"} title={chosen.verdict === "best" ? "Best choice" : chosen.verdict === "ok" ? "Not wrong, not best" : "This could harm"} why={`${chosen.outcome} ${chosen.why}`} /> : null}
@@ -181,8 +182,8 @@ export function MoodlineWidget({ d }: { d: MoodlineData }) {
       <Rich text={d.prompt} v="bodyStrong" />
       <Moodline series={d.series} labels={d.labels} />
       <View style={{ gap: space[2] }}>
-        {d.options.map((o, i) => (
-          <OptionRow key={i} index={i} text={o} disabled={pick !== null} state={pick === null ? "idle" : i === d.answer ? "right" : i === pick ? "wrong" : "dim"} onPress={() => setPick(i)} />
+        {optionOrder(d.options, "", d.prompt).map((i, at) => (
+          <OptionRow key={i} index={at} text={d.options[i]!} disabled={pick !== null} state={pick === null ? "idle" : i === d.answer ? "right" : i === pick ? "wrong" : "dim"} onPress={() => setPick(i)} />
         ))}
       </View>
       {pick !== null ? <VerdictBand right={pick === d.answer} why={d.why} /> : null}

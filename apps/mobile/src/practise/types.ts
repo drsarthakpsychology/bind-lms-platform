@@ -266,6 +266,8 @@ type Tally = { score: number; max: number; right: number; wrong: number; blank: 
 export type MockReviewRow = { q: PrepQView; section: string; chosen: number | null; answer: number; correct: boolean; ms: number | null; explanation: string; learnHref: string; marked: boolean };
 /** src/lib/prep/results.ts MockResultView (submitMock answers it; GET /prep/mock/result/:id carries it). */
 export type MockResult = Tally & {
+  /** The saved attempt (newer servers): the review keeps the exam's option order. */
+  attemptId?: string | null;
   specId: string;
   title: string;
   marksPerRight: number;

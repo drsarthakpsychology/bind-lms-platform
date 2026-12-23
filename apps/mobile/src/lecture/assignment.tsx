@@ -19,6 +19,7 @@ import { clipboard, FileHandIn, readClipboard, RecordingHandIn, useFooterAction 
 import { checkPostLink } from "./post-link";
 import { indiaWhen, isClosedNow, marksText, mayChange, scoreMax, StatusPill, statusPill, taskKind, taskState, dueText } from "./task-card";
 import { countWords, wordProblem } from "./words";
+import { optionOrder } from "@/study/option-order";
 
 /**
  * One assignment: what to do, when it is due, where your hand-in stands, and
@@ -423,6 +424,12 @@ export function TaskStatus({ a, now, onChange, changeLabel }: { a: Assignment; n
   );
 }
 
+/** The attempt a quiz is on, from the saved one: the same words as the website's task-quiz-form, so both show one order. */
+function quizSitting(a: Assignment): string {
+  const p = a.submission?.quiz;
+  return p ? `${p.right}/${p.total}/${p.picks.join(",")}` : "none";
+}
+
 /**
  * The quiz after sending: each question with the right answer and why. Only
  * when the server sent them and this phone's own rule also says no attempt is
@@ -685,11 +692,11 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
           {(a.quiz ?? []).map((q, i) => (
             <View key={q.id} style={{ gap: space[2] }} accessibilityRole="radiogroup" accessibilityLabel={q.q}>
               <T v="bodyStrong">{`${i + 1}. ${q.q}`}</T>
-              {q.options.map((o, j) => (
+              {optionOrder(q.options, quizSitting(a), q.id).map((j, at) => (
                 <OptionRow
                   key={j}
-                  index={j}
-                  text={o}
+                  index={at}
+                  text={q.options[j]!}
                   disabled={busy}
                   state={picks[i] === j ? "picked" : "idle"}
                   testID={`task-quiz-${i}-${j}`}

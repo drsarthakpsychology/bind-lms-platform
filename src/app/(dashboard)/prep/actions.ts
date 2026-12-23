@@ -172,7 +172,7 @@ export async function submitMock(input: z.input<typeof submitSchema>): Promise<M
   const now = new Date();
 
   const stored = d.attemptId && me.learner ? await loadAttempt(me.id, d.attemptId) : null;
-  if (stored?.submittedAt && stored.result) return resultView(spec, stored.result, stored.standing, { saved: true, late: stored.late, marked: stored.marked });
+  if (stored?.submittedAt && stored.result) return resultView(spec, stored.result, stored.standing, { saved: true, late: stored.late, marked: stored.marked, attemptId: stored.id });
   // The stored paper wins. Without one (tables not set up, or a staff preview),
   // only real questions from this pattern's subjects are scored.
   const paper: Paper = stored?.paper ?? {
@@ -195,8 +195,8 @@ export async function submitMock(input: z.input<typeof submitSchema>): Promise<M
   if (saved === "already") {
     // Counted once: show the result that was stored first, record nothing again.
     const first = await loadAttempt(me.id, stored.id);
-    if (first?.result) return resultView(spec, first.result, first.standing, { saved: true, late: first.late, marked: first.marked });
-    return resultView(spec, score, standing, { saved: true, late, marked });
+    if (first?.result) return resultView(spec, first.result, first.standing, { saved: true, late: first.late, marked: first.marked, attemptId: stored.id });
+    return resultView(spec, score, standing, { saved: true, late, marked, attemptId: stored.id });
   }
   // Answered questions feed the model and the bank's record (blanks are not evidence either way).
   const answeredItems = score.items.filter((i) => i.chosen !== null);
@@ -209,7 +209,7 @@ export async function submitMock(input: z.input<typeof submitSchema>): Promise<M
     saveAnswers(me.id, answeredItems.map((i) => ({ item: i.id, choice: i.chosen as number, ok: i.correct })), now),
   ]);
   revalidatePath("/prep");
-  return resultView(spec, score, standing, { saved, late, marked });
+  return resultView(spec, score, standing, { saved, late, marked, attemptId: stored.id });
 }
 
 const mockProgressSchema = z.object({

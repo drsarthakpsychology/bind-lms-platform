@@ -5,6 +5,7 @@ import { Check, RotateCcw, Trophy, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { trackLearn } from "@/lib/learn/track";
 import { sfx } from "./sfx";
+import { optionOrder } from "@/lib/study/option-order";
 
 /**
  * A short challenge at the foot of a scene: a few questions about what the
@@ -67,7 +68,8 @@ export function QuickChallenge({ title, items, kind, onWin }: { title: string; i
         <div className="mt-2">
           <p className="text-[0.95rem] font-semibold">Question {i + 1}. {it.q}</p>
           <div className="mt-2 grid gap-1.5" role="group" aria-label="Answers">
-            {it.options.map((o, k) => {
+            {optionOrder(it.options, "", it.q).map((k) => {
+              const o = it.options[k];
               const wrong = picked.includes(k) && k !== it.answer;
               const right = solved && k === it.answer;
               return (

@@ -10,6 +10,7 @@ import { haptic } from "@/lib/haptics";
 import { submitQuizAssignment } from "./actions";
 import { marksLine } from "@/lib/course/task-words";
 import { OFFLINE, type SendHooks } from "@/lib/course/task-send";
+import { optionOrder } from "@/lib/study/option-order";
 
 export type QuizResult = { right: number; total: number; marks: number | null };
 
@@ -157,7 +158,8 @@ export function TaskQuizForm({
                 <span className="mr-2 type-num text-muted-foreground">{qi + 1}.</span>
                 {q.q}
               </legend>
-              {q.options.map((opt, oi) => {
+              {optionOrder(q.options, basis, q.id).map((oi) => {
+                const opt = q.options[oi];
                 const on = picks[qi] === oi;
                 const inputId = `${id}-${qi}-${oi}`;
                 return (

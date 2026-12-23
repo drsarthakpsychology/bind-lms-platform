@@ -23,6 +23,7 @@ import { AnswerRow } from "../parts";
 import { reactions } from "../reactions";
 import type { MockMeta, MockPaper, MockResult, MockReviewRow, MockSpec } from "../types";
 import { QuestionBody } from "./set";
+import { optionOrder } from "@/study/option-order";
 
 /**
  * Timed mock papers, as the website's /prep/mock: a fresh paper sampled on the
@@ -468,8 +469,8 @@ export function MockExamScreen() {
           </T>
           <QuestionBody q={q} />
           <View style={{ gap: space[3] }} accessibilityRole="radiogroup">
-            {q.options.map((o, j) => (
-              <AnswerRow key={j} index={j} text={o} testID={`mock-option-${j}`} state={answers[q.id] === j ? "picked" : "idle"} onPick={pickAt} />
+            {optionOrder(q.options, paper.attemptId ?? "", q.id).map((j, place) => (
+              <AnswerRow key={j} index={place} value={j} text={q.options[j]!} testID={`mock-option-${j}`} state={answers[q.id] === j ? "picked" : "idle"} onPick={pickAt} />
             ))}
           </View>
           {answers[q.id] != null ? (
@@ -653,7 +654,7 @@ export function MockResultBody({ r, fresh }: { r: MockResult; fresh?: boolean })
       </Section>
 
       <Sheet open={shown !== null} onClose={() => setOpen(null)} title={open !== null ? `Question ${open + 1}${filter !== "all" && pos >= 0 ? ` · ${pos + 1} of ${rows.length} ${filter}` : ""}` : undefined} testID="mock-review-sheet">
-        {shown ? <ReviewQuestion row={shown} /> : null}
+        {shown ? <ReviewQuestion row={shown} sitting={r.attemptId ?? ""} /> : null}
         {open !== null ? (
           <View style={{ flexDirection: "row", gap: space[2], marginTop: space[4] }}>
             <Button kind="quiet" full={false} label="Previous" disabled={before === null} onPress={() => setOpen(before)} testID="mock-review-prev" />
@@ -695,13 +696,13 @@ function ReviewLine({ n, row, onPress }: { n: number; row: MockReviewRow; onPres
   );
 }
 
-function ReviewQuestion({ row }: { row: MockReviewRow }) {
+function ReviewQuestion({ row, sitting }: { row: MockReviewRow; sitting: string }) {
   return (
     <View style={{ gap: space[4] }}>
       <QuestionBody q={row.q} />
       <View style={{ gap: space[2] }}>
-        {row.q.options.map((o, j) => (
-          <AnswerRow key={j} index={j} text={o} disabled state={j === row.answer ? "right" : j === row.chosen ? "wrong" : "dim"} />
+        {optionOrder(row.q.options, sitting, row.q.id).map((j, place) => (
+          <AnswerRow key={j} index={place} text={row.q.options[j]!} disabled state={j === row.answer ? "right" : j === row.chosen ? "wrong" : "dim"} />
         ))}
       </View>
       {row.chosen === null ? <T v="small" tone="muted">You left this one blank.</T> : null}

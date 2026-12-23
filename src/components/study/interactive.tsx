@@ -4,12 +4,12 @@ import * as React from "react";
 import { HowToButton } from "@/components/help/how-to";
 import { ArrowLeft, ArrowRight, Check, Eye, Layers, RotateCcw, X } from "lucide-react";
 import { istToday, recordTest } from "@/lib/learn/engine";
-import { getLearnState, setLearnState } from "@/lib/learn/store";
+import { getLearnState, learnOwner, setLearnState } from "@/lib/learn/store";
 import type { Card, Mcq } from "@/lib/study/types";
 import { noteAnswers, orderFor, useHistoryPrefetch } from "@/lib/history/client";
 import type { HistoryTool } from "@/lib/history/order";
 import { cn } from "@/lib/utils";
-import { optionOrder } from "@/lib/study/option-order";
+import { optionOrder, testSitting } from "@/lib/study/option-order";
 import { mcqKey, type ModuleTestGrade } from "@/lib/study/test-grade";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
 import { Rich } from "./rich";
@@ -294,11 +294,12 @@ export function TestRunner({
   // Set when "Try again" has nothing left to ask (every question already right).
   const [allRight, setAllRight] = React.useState(false);
   const sent = React.useRef(false);
-  // Options are shown in a new order each sitting; picks stay the original places.
-  const [sitting, setSitting] = React.useState(() => String(Math.random()));
+  // Options are shown in a new order each attempt (the same after reopening, and in the app); picks stay the original places.
+  const sittingNow = () => testSitting(learnOwner(), getLearnState()?.study.tests[moduleId]?.tries);
+  const [sitting, setSitting] = React.useState(sittingNow);
   const orderOf = (m: Mcq) => optionOrder(m.options, sitting, mcqKey(moduleId, m));
   const reorder = () => {
-    setSitting(String(Math.random()));
+    setSitting(sittingNow());
     const next = retry ? retry() : orderFor(historyTool, given, (m) => mcqKey(moduleId, m));
     if (!next.length) return false;
     setItems(next);

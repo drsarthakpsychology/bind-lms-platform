@@ -76,7 +76,7 @@ function Practice({ items }: { items: Mcq[] }) {
         return (
           <View key={i} style={{ gap: space[3] }}>
             <Rich text={m.q} v="bodyStrong" />
-            <OptionList testID={`practice-${i}`} options={m.options.map(plainText)} picked={p ?? null} checked={p !== undefined} answer={m.answer} onPick={(j) => setPicks((s) => ({ ...s, [i]: j }))} />
+            <OptionList testID={`practice-${i}`} mix={m.q} options={m.options.map(plainText)} picked={p ?? null} checked={p !== undefined} answer={m.answer} onPick={(j) => setPicks((s) => ({ ...s, [i]: j }))} />
             {p !== undefined && m.why ? <HintText testID={`practice-why-${i}`}>{plainText(m.why)}</HintText> : null}
           </View>
         );

@@ -48,6 +48,9 @@ function ownerOf(server: LearnState | null, owner?: string): string | null {
   return typeof o === "string" && o ? o : null;
 }
 
+/** The student this copy belongs to, or null when unknown. */
+export const learnOwner = (): string | null => stateOwner;
+
 export function initLearnStore(server: LearnState | null, save: (s: LearnState) => Promise<unknown>, owner?: string) {
   saver = save;
   if (typeof window === "undefined") return;

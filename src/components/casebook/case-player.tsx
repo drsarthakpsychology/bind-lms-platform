@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import { LabButton, Panel, RoundBar } from "@/components/lab/lab-ui";
 import { WhyText } from "@/components/practice/why-text";
 import { splitNext, splitWhy } from "@/lib/prep/why";
+import { optionOrder } from "@/lib/study/option-order";
 
 /** A question to look at again: what they chose, what is right and the one reason. */
 export type Missed = { id: string; asked: string; yours: string; right: string; why?: string };
@@ -120,16 +121,16 @@ function ItemRound<T extends { id: string; difficulty?: number }>({
  * After an answer: the clue that decides it, then the option they picked, then
  * what to do next in real life. The rest of the text waits behind More.
  */
-function Mcq({ asked, options, answer, explain, onAnswer }: { /** What the end screen calls this question. */ asked: string; options: string[]; answer: number; explain: string; onAnswer: (a: Answer) => void }) {
+function Mcq({ fixed = false, asked, options, answer, explain, onAnswer }: { /** A scale (routine, soon, urgent) stays in its own order. */ fixed?: boolean; /** What the end screen calls this question. */ asked: string; options: string[]; answer: number; explain: string; onAnswer: (a: Answer) => void }) {
   const [picked, setPicked] = React.useState<number | null>(null);
   const { text, next } = splitNext(explain);
   const why = splitWhy(text, options, answer, picked);
   return (
     <div className="space-y-3">
       <div className="grid gap-2" role="group" aria-label="Answers">
-        {options.map((o, k) => (
+        {(fixed ? options.map((_, k) => k) : optionOrder(options, "", asked)).map((k) => (
           <Choice
-            key={o}
+            key={options[k]}
             state={picked === null ? "idle" : k === answer ? "right" : k === picked ? "wrong" : "fade"}
             onClick={() => {
               if (picked !== null) return;
@@ -137,7 +138,7 @@ function Mcq({ asked, options, answer, explain, onAnswer }: { /** What the end s
               onAnswer(k === answer ? null : { asked, yours: options[k], right: options[answer], why: why.right });
             }}
           >
-            {o}
+            {options[k]}
           </Choice>
         ))}
       </div>
@@ -205,7 +206,7 @@ export function CasePlayer({ activity: a, tier, onDone }: { activity: CaseActivi
             <div className="space-y-4" key={item.id}>
               <p className="rounded-xl border-2 border-foreground bg-background p-4 leading-relaxed">{item.vignette}</p>
               <p className="font-semibold">What do you do?</p>
-              <Mcq asked={item.vignette} options={levels.map((l) => URGENCY_LABEL[l])} answer={levels.indexOf(item.answer)} explain={item.explain} onAnswer={answer} />
+              <Mcq fixed asked={item.vignette} options={levels.map((l) => URGENCY_LABEL[l])} answer={levels.indexOf(item.answer)} explain={item.explain} onAnswer={answer} />
             </div>
           )}
         />
@@ -239,7 +240,7 @@ function SkillQuestion({ item, onAnswer }: { item: Extract<CaseActivity, { forma
       <blockquote className="rounded-xl border-2 border-foreground bg-background p-4 font-serif text-lg italic leading-relaxed">{item.prompt}</blockquote>
       <p className="font-semibold">Your reply?</p>
       <div className="grid gap-2">
-        {item.responses.map((r, k) => (
+        {optionOrder(item.responses.map((r) => r.text), "", item.id).map((k) => ({ r: item.responses[k], k })).map(({ r, k }) => (
           <div key={r.text} className="space-y-1">
             <Choice
               state={picked === null ? "idle" : r.grade === "best" ? "right" : k === picked ? "wrong" : "fade"}

@@ -20,6 +20,6 @@ export async function prepMockResult(userId: string, id: string): Promise<PrepMo
     id: attempt.id,
     specId: spec.id,
     title: spec.short,
-    result: attempt.result ? (resultView(spec, attempt.result, standing ?? attempt.standing, { saved: true, late: attempt.late, marked: attempt.marked }) as unknown as Record<string, unknown>) : null,
+    result: attempt.result ? (resultView(spec, attempt.result, standing ?? attempt.standing, { saved: true, late: attempt.late, marked: attempt.marked, attemptId: id }) as unknown as Record<string, unknown>) : null,
   };
 }
