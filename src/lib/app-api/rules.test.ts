@@ -130,6 +130,12 @@ describe("website paths become app screens", () => {
     expect(toAppTarget("/games/quiz?topic=medicines")).toEqual({ screen: "game", game: "rx", web: "/games/quiz?topic=medicines" });
     expect(toAppTarget("/games/quiz?topic=words")).toEqual({ screen: "practice", tool: "terms", web: "/games/quiz?topic=words" });
   });
+  it("only Settings and Me themselves are Settings: a letter or certificate notice keeps its own page", () => {
+    expect(toAppTarget("/settings")).toMatchObject({ screen: "settings" });
+    expect(toAppTarget("/me")).toMatchObject({ screen: "settings" });
+    expect(toAppTarget("/me/requests")).toEqual({ screen: "unknown", web: "/me/requests" });
+    expect(toAppTarget("/me/record")).toEqual({ screen: "unknown", web: "/me/record" });
+  });
   it("keeps the path for anything else", () => {
     expect(toAppTarget("/wall")).toEqual({ screen: "unknown", web: "/wall" });
     expect(toAppTarget(null)).toMatchObject({ screen: "home" });
