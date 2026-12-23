@@ -41,6 +41,7 @@ import PrepMock from "./prep/mock/loading";
 import PrepMockRun from "./prep/mock/[spec]/loading";
 import PrepMockResult from "./prep/mock/result/[id]/loading";
 import PrepSaved from "./prep/saved/loading";
+import Revise from "./revise/loading";
 import PrepPlay from "./prep/smart/play/loading";
 import Progress from "./progress/loading";
 import Record from "./record/loading";
@@ -90,6 +91,7 @@ const ROUTES: [string, () => ReactNode, string?][] = [
   ["progress", Progress, "Progress"],
   ["record", Record, "Your record"],
   ["reflect", Reflect, "Journal"],
+  ["revise", Revise],
   ["schedule", Schedule, "Schedule"],
   ["settings", Settings, "Settings"],
   ["study/map", StudyMap, "What you know, and what to fix"],
@@ -119,23 +121,18 @@ describe("route loading files take their page's shape", () => {
 });
 
 describe("play loading picks a shape by address", () => {
-  const html = (path: string) => render(<>{playShape(path, "/practice", "Practice", 1)}</>).container.innerHTML;
+  const show = (path: string) => render(<>{playShape(path)}</>).container;
 
-  it("the hub draws the hub, a game draws the game frame", () => {
-    expect(html("/practice")).toContain("Practice");
-    expect(html("/practice/daily")).not.toContain("Practice");
-  });
-
-  it("list pages under the hub get a list, not three answer blocks", () => {
-    const game = render(<>{playShape("/practice/daily", "/practice", "Practice", 1)}</>).container;
-    const library = render(<>{playShape("/practice/library", "/practice", "Practice", 1)}</>).container;
+  it("a game draws the game frame; list pages get a list, not three answer blocks", () => {
+    expect(show("/practice/daily").querySelectorAll("li")).toHaveLength(0);
+    expect(show("/games/quiz").querySelectorAll("li")).toHaveLength(0);
+    const library = show("/practice/library");
     expect(library.textContent).toContain("Case library");
     expect(library.querySelectorAll("li").length).toBeGreaterThan(3);
-    expect(game.querySelectorAll("li")).toHaveLength(0);
-    expect(render(<>{playShape("/games/lab", "/games", "Games", 2)}</>).container.querySelectorAll("li").length).toBeGreaterThan(3);
+    expect(show("/games/lab").querySelectorAll("li").length).toBeGreaterThan(3);
   });
 
   it("one medicine is a reading page with the way back", () => {
-    expect(render(<>{playShape("/practice/medicines/abc", "/practice", "Practice", 1)}</>).container.textContent).toContain("Medicines");
+    expect(show("/practice/medicines/abc").textContent).toContain("Medicines");
   });
 });

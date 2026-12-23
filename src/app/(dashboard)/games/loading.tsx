@@ -7,12 +7,12 @@ import { PlayLoading } from "@/components/play/play-loading";
  * Games loading state, shaped like the game frame (components/study/activity-frame):
  * the Back row, then the start screen's heading and choice cards. Skeletons,
  * never a spinner, so nothing jumps when the game arrives.
- * New design: the hub's cards on the hub, the game frame under it (PlayLoading).
+ * New design: the shape follows the address (PlayLoading).
  */
 export default function GamesLoading() {
   return (
     <V2Switch
-      next={<PlayLoading hub="/games" title="Games" cards={2} />}
+      next={<PlayLoading />}
       old={
         <LoadingFrame>
       <div className="mx-auto w-full max-w-4xl lg:px-4">
