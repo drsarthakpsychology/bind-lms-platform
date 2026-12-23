@@ -12,6 +12,9 @@ import { ReviewRow } from "./kit";
 
 export type SendResult = { ok: true } | { ok: false; error: string; errors?: Record<string, string> };
 
+/** Milliseconds since `t` (read when a choice is tapped, never while drawing). */
+const since = (t: number) => Date.now() - t;
+
 /** An answer as people say it: "5 January 2027", "9:30 am". */
 export function sayAnswer(f: Pick<FormField, "type">, v: AnswerValue | undefined): string {
   const t = answerText(v);
@@ -91,7 +94,7 @@ export function KitForm({
     if (draftKey) writeDraft(draftKey, draftOf(fields, { ...values, [key]: v }), FORM_DRAFT_MS);
     // Picked with a finger or a mouse, and nothing else to do here: go on. Arrow keys only move the choice.
     const one = page?.fields.length === 1 ? page.fields[0].type : null;
-    if (steps > 1 && (one === "single_choice" || one === "yes_no") && Date.now() - tapped.current < 600) timer.current = setTimeout(() => formRef.current?.requestSubmit(), NEXT_MS);
+    if (steps > 1 && (one === "single_choice" || one === "yes_no") && since(tapped.current) < 600) timer.current = setTimeout(() => formRef.current?.requestSubmit(), NEXT_MS);
   }
 
   /** A box just left: say what is wrong with what was written, but never nag about an empty one. */

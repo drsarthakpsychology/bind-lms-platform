@@ -1,3 +1,4 @@
+import { nowMs } from "@/lib/crm/stages";
 import { loginHref } from "@/lib/auth/return-path";
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
@@ -96,7 +97,7 @@ export default async function DashboardLayout({
   const [h, jarNow] = await Promise.all([headers(), cookies()]);
   // Added ahead: until their first day a student sees "You start on ...", with only their own details and settings beside it.
   const [startsOn, { blocked: switchedOff, blocksReady, details, unread, flags, testScope }, [cookieStore, lecturesHref], photoAsk] = await Promise.all([
-    session.profile.role === "student" ? waitingUntil(createAdminClient(), session.profile.id, Date.now()).catch(() => null) : null,
+    session.profile.role === "student" ? waitingUntil(createAdminClient(), session.profile.id, nowMs()).catch(() => null) : null,
     loadShellData(session.profile),
     cookies().then(async (jar) => {
       const r = session.profile.role;

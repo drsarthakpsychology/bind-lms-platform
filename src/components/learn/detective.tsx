@@ -152,6 +152,7 @@ export function Detective({ serverState, save, progress: serverProgress, first, 
     if (firstFamily === "all" && usable(saved)) resume(saved);
     else if (!first) void start();
   });
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- runs once: the saved round is only known in the browser
   React.useEffect(() => open(), []);
 
   async function openFile() {

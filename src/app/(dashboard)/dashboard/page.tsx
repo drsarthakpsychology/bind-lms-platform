@@ -1,3 +1,4 @@
+import { nowMs } from "@/lib/crm/stages";
 import * as React from "react";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -156,7 +157,7 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
     loadHomeModel(profile, { preview }),
     endedP,
     // Lectures only and ended batches have no clinic to come to: nothing is read for them.
-    endedP.then(async (over): Promise<Pick<ClinicTiles, "clinic" | "changed" | "round">> => (lecturesOnly || over ? { clinic: null, changed: null, round: null } : loadClinicTiles(Date.now()))),
+    endedP.then(async (over): Promise<Pick<ClinicTiles, "clinic" | "changed" | "round">> => (lecturesOnly || over ? { clinic: null, changed: null, round: null } : loadClinicTiles(nowMs()))),
     // My lead's newest message (My team). Nothing shows when there is none, or it did not load.
     endedP.then((over) => (lecturesOnly || over ? null : teamPageAction().catch(() => null))),
   ]);

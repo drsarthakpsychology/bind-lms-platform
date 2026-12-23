@@ -27,6 +27,7 @@ export function sayAnswer(f: Pick<FormField, "type">, v: AnswerValue | undefined
 
 /** Drafts are forgotten after a day, and phone and ID numbers are never kept (as on the website). */
 const DRAFT_MS = 24 * 60 * 60 * 1000;
+const draftUntil = () => Date.now() + DRAFT_MS;
 const NEXT_MS = 240;
 
 /**
@@ -134,7 +135,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
     setProblem(null);
     if (draftKey) {
       const keep = Object.fromEntries(fields.filter((f) => keepable(f) && now[f.key]?.length).map((f) => [f.key, now[f.key]]));
-      void saveDraft(draftKey, { until: Date.now() + DRAFT_MS, values: keep });
+      void saveDraft(draftKey, { until: draftUntil(), values: keep });
     }
     const one = page?.fields.length === 1 ? page.fields[0]!.type : null;
     if (steps > 1 && (one === "single_choice" || one === "yes_no")) timer.current = setTimeout(() => next(now), NEXT_MS);
