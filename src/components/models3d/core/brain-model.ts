@@ -122,6 +122,13 @@ function unpack(meshes: BrainMesh[], light: boolean): BrainData {
   return { pieces, light };
 }
 
+/** Loads any packed shape (the clear body) as ready pieces. */
+export async function loadShape(url: string): Promise<BrainData> {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`model ${r.status}`);
+  return unpack(readBrain(await gunzip(new Uint8Array(await r.arrayBuffer()))), true);
+}
+
 const cache = new Map<string, Promise<BrainData>>();
 /** Loads the brain once per page; `bytes` lets the app hand over its own copy. */
 export function loadBrain(light: boolean, bytes?: () => Promise<ArrayBuffer>): Promise<BrainData> {
@@ -191,7 +198,7 @@ export const TISSUE = { cortex: "#efd3c6", hind: "#ecc9b4", deep: "#e7b9a6", whi
 
 type Glass = THREE.ShaderMaterial;
 /** Clear glass that shows its edges: strong where the surface turns away from the eye. */
-function glass(color: string): Glass {
+export function glass(color: string): Glass {
   return new THREE.ShaderMaterial({
     uniforms: { c: { value: new THREE.Color(color) }, o: { value: 0 } },
     vertexShader: "varying vec3 n; varying vec3 v; attribute vec3 color; varying float s; void main(){ n = normalize(normalMatrix*normal); vec4 p = modelViewMatrix*vec4(position,1.0); v = normalize(-p.xyz); s = color.r; gl_Position = projectionMatrix*p; }",

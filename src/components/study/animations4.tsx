@@ -7,7 +7,7 @@ import { Rich } from "./rich";
 import { trackLearn } from "@/lib/learn/track";
 import { card, choiceCls, label, statusCls } from "./animations3";
 import { StepPicker } from "./pacing";
-import { Arrow, C, E, L, Label, P, R, Sheet } from "@/components/sketch/ink";
+import { C, E, L, Label, P, R, Sheet } from "@/components/sketch/ink";
 
 /**
  * Third wave, part two: transmitter release with a drug picker, a CBT

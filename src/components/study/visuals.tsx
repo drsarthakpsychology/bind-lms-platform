@@ -5,7 +5,7 @@ import { RotateCcw } from "lucide-react";
 import type { CurveData, FlowData, LayersData } from "@/lib/study/types";
 import { cn } from "@/lib/utils";
 import { Rich } from "./rich";
-import { Arrow, C, Callout, Cv, E, HAND, L, Label, P, Pg, R, Sheet, labelWidth, plain, wrap } from "@/components/sketch/ink";
+import { C, Callout, Cv, E, HAND, L, Label, P, Pg, R, Sheet, labelWidth, plain, wrap } from "@/components/sketch/ink";
 import { BOX, SketchFrame, type Link } from "@/components/sketch/frame";
 
 /**

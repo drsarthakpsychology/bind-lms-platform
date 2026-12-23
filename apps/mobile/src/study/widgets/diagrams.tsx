@@ -1,16 +1,13 @@
 import * as React from "react";
 import { View } from "react-native";
-import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
-import { Circle, G, SvgXml } from "react-native-svg";
+import { G, SvgXml } from "react-native-svg";
 
 import { reasonOf } from "@/api/errors";
-import type { CurveData, FigureData, FlowData, LayersData, SynapseData } from "@/api/contract";
+import type { CurveData, FigureData, FlowData, LayersData } from "@/api/contract";
 import { useFigure } from "@/api/queries";
-import { Button } from "@/ds/button";
 import { Row, RowList, Skeleton } from "@/ds/parts";
 import { Slider } from "@/ds/slider";
 import { T } from "@/ds/text";
-import { haptic } from "@/lib/haptics";
 import { finite, safeSvgXml } from "@/lib/svg-safe";
 import { Seen, TraceInk } from "@/motion";
 import { Arrow, C, E, L, Label, P, R, SketchSheet, fit, plain, wrap } from "@/sketch/ink";

@@ -27,8 +27,14 @@ export type WebViewProps = {
   testID?: string;
 };
 
-/** The web view, or null in a build that does not carry it: the drawing is shown then. */
+let found: React.ComponentType<WebViewProps> | null | undefined;
+
+/** The web view, or null in a build that does not carry it: the picture is shown then. Looked up once. */
 export function webView(): React.ComponentType<WebViewProps> | null {
+  if (found === undefined) found = look();
+  return found;
+}
+function look(): React.ComponentType<WebViewProps> | null {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports -- older builds do not have this native part
     return (require("react-native-webview") as { WebView?: React.ComponentType<WebViewProps> }).WebView ?? null;

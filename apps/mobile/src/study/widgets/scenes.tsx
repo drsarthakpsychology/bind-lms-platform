@@ -2,19 +2,17 @@
  * The website's scene widgets, rebuilt natively (the web versions live in
  * src/components/study/animations*.tsx, visuals.tsx and scenes/). Same data
  * shapes, same teaching steps, hand-drawn with the sketch kit. The web's 3D
- * scenes become 2D step-throughs here: the content and the order of ideas
- * are kept, the 3D camera is not.
+ * brain, neuron, synapse and receptor live in their own files (brain-models.tsx,
+ * neuron.tsx, synapse.tsx, receptor.tsx) and use the shared 3D models.
  */
 import * as React from "react";
 import { View } from "react-native";
-import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { Circle } from "react-native-svg";
 
 import type {
   ActionPotentialData,
   AmesRoomData,
   AttentionData,
-  BrainSlicerData,
   ConditioningData,
   ConservationData,
   DissonanceData,
@@ -25,22 +23,16 @@ import type {
   JourneyData,
   MemoryFlowData,
   NervousSystemData,
-  NeuronData,
-  PathwaysData,
-  ReceptorData,
-  ReleaseData,
   StrangeData,
   StressData,
-  Synapse3dData,
 } from "@/api/contract";
 import { Button } from "@/ds/button";
 import { Chips } from "@/ds/parts";
 import { Slider } from "@/ds/slider";
 import { T } from "@/ds/text";
-import { haptic } from "@/lib/haptics";
 import { Arrow, C, Cv, E, L, Label, P, R, SketchSheet, plain } from "@/sketch/ink";
 import { Seen, TraceInk } from "@/motion";
-import { space, useTheme } from "@/theme";
+import { space } from "@/theme";
 import { JourneyArt } from "@/sketch/journey-art";
 import { ChoiceScene, StepPicker, StepScene, StepText, type SceneDef, type Variant } from "./engine";
 import { WidgetFrame } from "./frame";

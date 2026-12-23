@@ -9,7 +9,7 @@ import { useMotionActive, useMotionTier } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { useLive } from "./live";
 import type { BrainLook, NeuronState, ReceptorState, SynapseState } from "./shared/states";
-import { webView, type WebViewHandle } from "./webview";
+import { webView, type WebViewHandle, type WebViewProps } from "./webview";
 
 /**
  * A 3D model in the app: the website's own models, drawn by a small page that
@@ -20,6 +20,12 @@ import { webView, type WebViewHandle } from "./webview";
  */
 type States = { brain: BrainLook; neuron: NeuronState; synapse: SynapseState; receptor: ReceptorState };
 
+/** The web view itself. Only drawn once `has` says this build carries it. */
+function Page(p: WebViewProps) {
+  const View3D = webView();
+  return View3D ? React.createElement(View3D, p) : null;
+}
+
 const START_MS = 12000;
 let broken = false; // the web view failed once: do not try again until the app restarts
 
@@ -28,10 +34,10 @@ export function Model3D<K extends keyof States>({ kind, state, flat, label, heig
   const reduce = useReducedMotion();
   const { low } = useMotionTier();
   const active = useMotionActive();
-  const Web = React.useMemo(() => (Platform.OS === "web" || broken ? null : webView()), []);
+  const [has] = React.useState(() => Platform.OS !== "web" && !broken && webView() !== null);
   const [failed, setFailed] = React.useState(false);
   const [asked, setAsked] = React.useState(false);
-  const can = !!Web && !failed;
+  const can = has && !failed;
   const box = React.useRef<React.ComponentRef<typeof View>>(null);
   // a phone with little memory shows the drawing first and opens 3D only when asked
   const live = useLive(box, can && !low, can && asked);
@@ -99,9 +105,9 @@ export function Model3D<K extends keyof States>({ kind, state, flat, label, heig
   if (!can) return <>{flat}</>;
   return (
     <View ref={box} collapsable={false} style={{ gap: space[2] }}>
-      {live && page && Web ? (
+      {live && page ? (
         <View style={{ height, borderRadius: layout.radius, overflow: "hidden", borderWidth: 1, borderColor: c.cardLine, backgroundColor: c.card }} accessible accessibilityRole="image" accessibilityLabel={label}>
-          <Web
+          <Page
             ref={web}
             testID={`model-${kind}`}
             source={{ html: page.html, baseUrl: "about:blank" }}

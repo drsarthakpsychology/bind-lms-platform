@@ -63,8 +63,9 @@ function Coupled({ receptor, own, channel }: { receptor: string; own?: Own; chan
   const signal = signalOf(id, level);
   const state = React.useMemo<ReceptorState>(() => {
     const body = id === "none";
-    return { build: channel ? "pentamer" : "coupled", ligand: body ? (level === "high" ? "full" : "none") : id, ligandName: body ? names.messenger : (own?.id === id ? own.name : names[id]) ?? id.replace("full", "full agonist").replace("partial", "partial agonist").replace("inverse", "inverse agonist"), signal, crowd: level === "high" ? 1 : 0.25, ion: "sodium" };
-  }, [id, level, channel, signal, names, own]);
+    const words = known(receptor);
+    return { build: channel ? "pentamer" : "coupled", ligand: body ? (level === "high" ? "full" : "none") : id, ligandName: body ? words.messenger : (own?.id === id ? own.name : words[id]) ?? id.replace("full", "full agonist").replace("partial", "partial agonist").replace("inverse", "inverse agonist"), signal, crowd: level === "high" ? 1 : 0.25, ion: "sodium" };
+  }, [id, level, channel, signal, receptor, own]);
   const kind: Record<LigandId, string> = { none: "Only the body's own", full: "Full agonist", partial: "Partial agonist", antagonist: "Antagonist", inverse: "Inverse agonist" };
   const text = ligandText(id, level, names.messenger, drug(id));
   return (

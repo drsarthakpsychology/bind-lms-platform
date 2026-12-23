@@ -140,7 +140,7 @@ export class NeuronModel implements Model<NeuronState> {
     this.g.add(this.sheath);
     /* endings */
     this.endMat = own("endings", CELL);
-    [[0.75, 0.62, 0.1], [0.95, 0.24, 0.42], [1.0, -0.2, -0.34], [0.72, -0.6, 0.18], [0.86, 0.1, -0.5]].forEach((d, i) => {
+    [[0.75, 0.62, 0.1], [0.95, 0.24, 0.42], [1.0, -0.2, -0.34], [0.72, -0.6, 0.18], [0.86, 0.1, -0.5]].forEach((d) => {
       const end = new THREE.Vector3(X1 + d[0], d[1], d[2]);
       add(taper(curve([[X1 - 0.04, 0, 0], [X1 + d[0] * 0.4, d[1] * 0.35, d[2] * 0.3], [end.x, end.y, end.z]]), (t) => 0.072 - 0.034 * t, low ? 10 : 18, 8), this.endMat, "endings");
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.115, 18, 14), this.endMat);

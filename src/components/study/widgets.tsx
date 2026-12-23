@@ -9,7 +9,6 @@ import type {
   MoodlineData,
   RevealData,
   SortData,
-  SynapseData,
   WidgetData,
   WidgetKind,
   WorkedData,
@@ -18,7 +17,6 @@ import { useExplainView } from "@/components/learn/view-toggle";
 import { cn } from "@/lib/utils";
 import { Rich } from "./rich";
 import { HEAVY_WIDGETS } from "./widget-map";
-import { Arrow, C, L, Label, P, R, Sheet } from "@/components/sketch/ink";
 import { trackLearn } from "@/lib/learn/track";
 
 /**
