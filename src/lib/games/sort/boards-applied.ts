@@ -271,7 +271,7 @@ BOARDS_APPLIED.push(
       fg("sc-behav", "Behaviour support", [
         ft("A plan after finding a boy tears worksheets to escape maths", "A behaviour plan based on function is behaviour support."),
         ft("Earned breaks for finishing short work chunks", "Reinforcing a replacement behaviour supports change."),
-        ft("A reward plan that teaches a child to ask for a break instead of screaming", "Teaching a new behaviour to replace a hard one is behaviour support."),
+        ft("A reward plan teaching a child to ask for a break, not scream", "Teaching a new behaviour to replace a hard one is behaviour support."),
         ft("Praise for staying seated, recorded on a chart", "Reinforcing wanted behaviour is behaviour support."),
       ]),
       fg("sc-refer", "Referral out", [
@@ -604,7 +604,7 @@ BOARDS_APPLIED.push(
       fg("he-tpb", "Theory of planned behaviour", [
         ft("She exercises because her friends expect her to", "Subjective norms shape intention."),
         ft("He believes condoms are good and intends to use them", "Attitude shapes intention."),
-        ft("She plans to eat well because she likes it, her family approves and the choice is hers", "Attitude, others' approval and control together shape intention."),
+        ft("She means to eat well: she likes it, family approve, she can choose", "Attitude, others' approval and control together shape intention."),
         ft("Intention best predicts whether he takes his tablets", "Intention leads to behaviour."),
       ]),
       fg("he-efficacy", "Self-efficacy", [
