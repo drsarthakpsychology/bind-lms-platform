@@ -16,6 +16,7 @@ import type { MarkResult, ScanStep } from "../contract";
 import { cleanCode, clockOf, dateLabel, hoursLine, inIndia, isCode, isUnsent, newAttemptId, rangeLabel, scanBody, scanError, scanStateLine } from "../logic";
 import { CodeScanner } from "../scanner";
 import { ChoicePair, dirColors, FloodAction, HoldToMark, MarkFlood, type Dir } from "../ui";
+import { askForNotices } from "@/screens/notice-ask";
 
 type Step = { step: ScanStep; /** When the ticket runs out, on this phone's clock. */ deadline: number; /** When the code was read ("9:54 am"). */ readAt: string };
 type Chosen = Step & { direction: Dir; /** One confirm: sent again unchanged on Try again, so it can never save twice. */ attemptId: string };
@@ -197,6 +198,8 @@ export function ScanScreen() {
       if (r.already) haptic.select();
       else haptic.success();
       setPhase({ k: "done", r, when: sessionWhen(step.session) });
+      // Marked: a good moment to offer notices, once the result has been seen.
+      if (!r.already) setTimeout(() => void askForNotices(), 2500);
       void qc.invalidateQueries({ queryKey: clinicKeys.all });
     } catch (e) {
       if (isUnsent(e)) notSent();

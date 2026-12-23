@@ -23,6 +23,7 @@ import { boardCalls, useBoard, useOpdWeek, weekDays } from "../plan-api";
 import { OpdEmails } from "./emails";
 import { PairSplits } from "./pairs";
 import { ClinicListSkeleton, ClinicLoaded, Pills } from "./kit";
+import { PersonPhoto } from "@/person/photos";
 
 /** The calm state before the OPD planning database update (or on an older server). */
 export const BOARD_OFF = { title: "OPD planning is not set up yet", body: "The board starts working here once the OPD planning database update is run. The other OPD tools work as before." };
@@ -238,7 +239,7 @@ function BoardBody({ b, show }: { b: Board; show: string | null }) {
                   <Row
                     key={r.userId}
                     testID={`board-row-${r.userId}`}
-                    title={r.name ?? "Student"}
+                    icon={<PersonPhoto id={r.userId} name={r.name} size={36} />} title={r.name ?? "Student"}
                     meta={[boardMeta(r), r.note ?? ""].filter(Boolean).join(" · ")}
                     trailing={r.papers.overdue ? <Tag tone="alert">{`${r.papers.overdue} late`}</Tag> : r.papers.due ? <Tag tone="warn">{`${r.papers.due} papers due`}</Tag> : r.papers.toReview ? <Tag>{`${r.papers.toReview} to review`}</Tag> : undefined}
                     onPress={() => openOpdStudent(r.userId)}

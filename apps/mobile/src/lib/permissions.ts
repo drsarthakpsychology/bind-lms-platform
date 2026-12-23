@@ -1,15 +1,15 @@
+import { getRecordingPermissionsAsync, requestRecordingPermissionsAsync } from "expo-audio";
 import { Camera } from "expo-camera";
 import * as Notifications from "expo-notifications";
 import * as React from "react";
 import { AppState, Linking, Platform } from "react-native";
 
-import { prefs } from "./storage";
-
 /**
- * The two system permissions the app asks for: notifications (class and
- * leave updates) and the camera (scanning the attendance code).
+ * The three things the app asks the phone for, each only when it is needed:
+ * notifications (after the first useful thing), the camera (the first scan or
+ * photo) and the microphone (the first spoken answer).
  *
- * One state for both, in the words the screens need:
+ * One state for all, in the words the screens need:
  *  - "unknown": still reading it from the phone
  *  - "ask": never asked; Allow shows the phone's own question
  *  - "retry": said no once, the phone still lets the app ask again
@@ -18,7 +18,7 @@ import { prefs } from "./storage";
  *  - "unavailable": this build or device has no such thing (web, simulator)
  */
 export type PermState = "unknown" | "ask" | "retry" | "blocked" | "granted" | "unavailable";
-export type PermKind = "notifications" | "camera";
+export type PermKind = "notifications" | "camera" | "microphone";
 
 type Response = { granted?: boolean; canAskAgain?: boolean; status?: string } | null | undefined;
 
@@ -33,7 +33,7 @@ export function stateOf(r: Response): PermState {
 async function read(kind: PermKind): Promise<PermState> {
   if (Platform.OS === "web") return "unavailable";
   try {
-    const r = kind === "camera" ? await Camera.getCameraPermissionsAsync() : await Notifications.getPermissionsAsync();
+    const r = kind === "camera" ? await Camera.getCameraPermissionsAsync() : kind === "microphone" ? await getRecordingPermissionsAsync() : await Notifications.getPermissionsAsync();
     return stateOf(r);
   } catch {
     return "unavailable";
@@ -45,6 +45,7 @@ async function request(kind: PermKind): Promise<PermState> {
   if (Platform.OS === "web") return "unavailable";
   try {
     if (kind === "camera") return stateOf(await Camera.requestCameraPermissionsAsync());
+    if (kind === "microphone") return stateOf(await requestRecordingPermissionsAsync());
     // Android 13+ shows the notification question only once a channel exists.
     if (Platform.OS === "android") {
       // eslint-disable-next-line import/namespace -- re-exported with export *
@@ -113,7 +114,7 @@ export function usePermission(kind: PermKind): { state: PermState; ask: () => Pr
 export function stateLabel(s: PermState): string {
   switch (s) {
     case "granted":
-      return "Allowed";
+      return "On";
     case "ask":
       return "Not asked yet";
     case "retry":
@@ -124,28 +125,4 @@ export function stateLabel(s: PermState): string {
     default:
       return "";
   }
-}
-
-/* The first-run step: shown once on this phone, after sign-in. */
-const INTRO_KEY = "vibha.permissions.intro.v1";
-let introDone: boolean | null = null;
-
-export async function introSeen(): Promise<boolean> {
-  if (introDone !== null) return introDone;
-  try {
-    introDone = (await prefs.get(INTRO_KEY)) === "1";
-  } catch {
-    introDone = false;
-  }
-  return introDone;
-}
-
-export function markIntroSeen(): void {
-  introDone = true;
-  void prefs.set(INTRO_KEY, "1").catch(() => undefined);
-}
-
-/** Tests only: forget the in-memory flag. */
-export function resetIntroForTests(): void {
-  introDone = null;
 }

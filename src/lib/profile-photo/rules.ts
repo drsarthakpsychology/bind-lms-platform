@@ -8,7 +8,7 @@ export const PHOTO_BUCKET = "profile-photos";
 export const APP_CAN_HEADER = "x-app-can";
 export const PHOTO_CAN = "photo";
 /** Largest picture the server takes (the website and the app send far less). */
-export const PHOTO_MAX_BYTES = 4 * 1024 * 1024;
+export const PHOTO_MAX_BYTES = 3 * 1024 * 1024;
 
 export type PhotoRow = { path: string | null; version: string | null; ask_again_at: string | null; later_on: string | null; later_count?: number | null };
 /** `known: false`: the table is missing or could not be read. Then nobody is asked: a broken check never locks a student out. */

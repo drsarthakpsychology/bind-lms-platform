@@ -9,6 +9,7 @@ import { AppState, Platform, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import type { Me } from "@/api/contract";
 import { useViewingAsStudent, ViewAsBar } from "@/admin/view-as";
 import { TestModeBar, useTestMode } from "@/admin/test-mode";
 import { installAppLifecycle, onOpened, onRestored } from "@/api/lifecycle";
@@ -30,7 +31,9 @@ import { forgetLink, guardTarget, linkOf, rememberLink, takeLink } from "@/nav/g
 import { usePushRouting } from "@/push";
 import { LockScreen, OtherDeviceScreen, PausedScreen, SetPinScreen, UpdateScreen } from "@/screens/auth/gates";
 import { BootVeil, BootWait, hideSplash, useSplashHandoff } from "@/screens/auth/boot";
-import { FirstRunPermissions } from "@/screens/auth/permissions";
+import { FirstRun } from "@/screens/auth/first-run";
+import { NoticeAsk } from "@/screens/notice-ask";
+import { PhotoStep, usePhotoStep } from "@/screens/photo/step";
 import { ThemeProvider, fixed, fonts, useTheme } from "@/theme";
 
 installCrashHandlers();
@@ -323,6 +326,18 @@ const Navigator = React.memo(function Navigator() {
   );
 });
 
+/** Over the open app, one at a time: the profile photo, then the tab tour. Notices are asked for later, after something useful. */
+function AfterSignIn({ active, me }: { active: boolean; me: Me | null }) {
+  const photo = usePhotoStep(active, me);
+  return (
+    <>
+      {photo.show && me ? <PhotoStep me={me} onLater={photo.later} /> : null}
+      <FirstRun active={active && !photo.show} me={me} />
+      <NoticeAsk active={active && !photo.show} />
+    </>
+  );
+}
+
 function Shell() {
   const c = useTheme();
   const ready = useBoot();
@@ -392,8 +407,7 @@ function Shell() {
       <ViewAsBar visible={viewing && !overlay} />
       {overlay || phase !== "ready" ? null : <TestModeBar side={testSide} lift={viewing ? 56 : 0} />}
       {overlay}
-      {/* After sign-in (and the PIN), once on this phone: notifications and the camera, each with Allow or Not now. */}
-      <FirstRunPermissions active={phase === "ready" && !overlay && !!me} me={me} />
+      <AfterSignIn active={phase === "ready" && !overlay && !!me} me={me} />
       {boot.veil ? <BootVeil /> : null}
       <ToastHost />
     </View>

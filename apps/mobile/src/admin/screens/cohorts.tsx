@@ -19,6 +19,7 @@ import { liveCalls, useBatchesISee } from "../live";
 import { openCompose, openStudent } from "../nav";
 import { useAdminRole } from "../role";
 import { CohortDone, CohortLectures } from "./lecture-share";
+import { PersonPhoto } from "@/person/photos";
 
 export const COHORT_STATUS: Record<CohortStatus, { label: string; tone: Tone }> = {
   upcoming: { label: "Upcoming", tone: "info" },
@@ -166,7 +167,7 @@ function CohortPeople({ people, tab, onTyping }: { people: Member[]; tab: "membe
       {find.rows.length ? (
         <RowList still>
           {find.rows.map((m) => {
-            if (tab === "members") return <Row key={m.id} testID={`member-${m.id}`} title={m.name} meta={`${m.rollNumber ?? "No roll number"} · ${m.presence === "now" ? "on now" : `seen ${ago(m.lastSeen).toLowerCase()}`}`} trailing={<Status tone={accountTone(m.account)}>{accountLabel(m.account)}</Status>} onPress={() => openStudent(m.id)} />;
+            if (tab === "members") return <Row key={m.id} testID={`member-${m.id}`} icon={<PersonPhoto id={m.id} name={m.name} size={36} />} title={m.name} meta={`${m.rollNumber ?? "No roll number"} · ${m.presence === "now" ? "on now" : `seen ${ago(m.lastSeen).toLowerCase()}`}`} trailing={<Status tone={accountTone(m.account)}>{accountLabel(m.account)}</Status>} onPress={() => openStudent(m.id)} />;
             const p = pct(m.done, m.available);
             return <Row key={m.id} testID={`member-${m.id}`} title={m.name} below={<View style={{ paddingTop: space[1] }}><Meter pct={p} tone={p < 34 ? "warn" : "info"} label={`${m.done}/${m.available}`} /></View>} onPress={() => openStudent(m.id, "activity")} />;
           })}

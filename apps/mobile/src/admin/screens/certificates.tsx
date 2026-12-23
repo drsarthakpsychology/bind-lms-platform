@@ -20,6 +20,7 @@ import { openStudent } from "../nav";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
 import { pickSignature } from "../signature-pick";
 import { attendanceLine } from "./issue";
+import { PersonPhoto } from "@/person/photos";
 
 export const CERT_STATUS: Record<CertStatus, { label: string; tone: Tone }> = {
   valid: { label: "Valid", tone: "ok" },
@@ -208,7 +209,7 @@ function Find() {
           d.items.length ? (
             <RowList>
               {d.items.slice(0, 60).map((r) => (
-                <Row key={r.id} testID={`find-${r.id}`} title={r.name} meta={[r.rollNumber, r.cohorts.map((c) => c.name).join(", ")].filter(Boolean).join(" · ")} onPress={() => setWho({ id: r.id, name: r.name })} />
+                <Row key={r.id} testID={`find-${r.id}`} icon={<PersonPhoto id={r.id} name={r.name} size={36} />} title={r.name} meta={[r.rollNumber, r.cohorts.map((c) => c.name).join(", ")].filter(Boolean).join(" · ")} onPress={() => setWho({ id: r.id, name: r.name })} />
               ))}
             </RowList>
           ) : (

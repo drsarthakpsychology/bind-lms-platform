@@ -1,9 +1,9 @@
-import { RecordingPresets, requestRecordingPermissionsAsync, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder, useAudioRecorderState } from "expo-audio";
+import { RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder, useAudioRecorderState } from "expo-audio";
 import { requireOptionalNativeModule } from "expo";
 import { File } from "expo-file-system";
 import { Check, Circle, FileText, Mic, Pause, Play, Square, Upload, X } from "lucide-react-native";
 import * as React from "react";
-import { Linking, View } from "react-native";
+import { View } from "react-native";
 
 import type { Assignment, Submission } from "@/api/contract";
 import { submissionView } from "@/api/adapt-core";
@@ -14,6 +14,8 @@ import { haptic } from "@/lib/haptics";
 import { clock } from "@/lecture/player";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { checkFile, handInFiles, handInRecording, mimeTypesFor, newHandIn, type HandIn, type Picked } from "./handin";
+import { permissions } from "@/lib/permissions";
+import { PermissionAsk } from "@/screens/permission-ask";
 
 /* ------------------------------------------------------------ footer slot */
 
@@ -222,6 +224,7 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
   const [uri, setUri] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [asking, setAsking] = React.useState(false);
   // How much of the recording is sent, once the phone knows (null before the bytes start).
   const [sentPct, setSentPct] = React.useState<number | null>(null);
   const slow = useSlow(busy && sentPct === null, dur.waitHint);
@@ -232,12 +235,8 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
   const job = React.useRef<HandIn>(newHandIn());
   const start = async () => {
     setError(null);
-    const p = await requestRecordingPermissionsAsync().catch(() => ({ granted: false, canAskAgain: false }));
-    if (!p.granted) {
-      setError(p.canAskAgain ? "Allow the microphone to record your answer." : "The microphone is off for this app. Turn it on in the phone's settings.");
-      if (!p.canAskAgain) void Linking.openSettings();
-      return;
-    }
+    // The first time (or while it is off): why it is needed, before the phone asks.
+    if ((await permissions.read("microphone")) !== "granted") return setAsking(true);
     try {
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
@@ -309,6 +308,17 @@ export function RecordingHandIn({ a, onDone }: { a: Assignment; onDone: (s: Subm
       ) : null}
       {busy && sentPct !== null ? <Sending pct={sentPct} testID="record-progress" /> : slow ? <Wait label="Sending your recording" late={false} testID="record-wait" /> : null}
       {inFooter ? null : <Button label="Hand in the recording" disabled={!uri || rec.isRecording} busy={busy} onPress={() => send()} testID="record-send" />}
+      <PermissionAsk
+        kind="microphone"
+        open={asking}
+        onClose={() => setAsking(false)}
+        onAllowed={() => {
+          setAsking(false);
+          void start();
+        }}
+        why="To record your spoken answer. It listens only while you record."
+        ifNo="If you say no, open this lecture on the website and add a recording there."
+      />
     </View>
   );
 }

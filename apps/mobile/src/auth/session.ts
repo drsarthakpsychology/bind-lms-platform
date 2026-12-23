@@ -94,6 +94,12 @@ export function createSession(deps: SessionDeps) {
         // never sign out the account that is about to be loaded.
         if (store.get().phase !== "visitor" && store.get().phase !== "loading") void endSession(null);
         break;
+      case "photo_needed": {
+        // The server wants a profile photo first: the photo step shows (src/screens/photo/step.tsx).
+        const me = store.get().me;
+        if (me && !me.photoAsk) store.set({ me: { ...me, photoAsk: "first" } });
+        break;
+      }
       case "account_blocked":
         store.set({ gate: { kind: "paused", message: e.message } });
         break;

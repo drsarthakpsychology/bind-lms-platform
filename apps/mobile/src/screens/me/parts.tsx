@@ -18,7 +18,6 @@ import { fonts, layout, space, useTheme, type Area } from "@/theme";
  *   IconPatch   an icon on a small area-wash patch
  *   Tile        a stone you tap as a whole, for a two-column shelf
  *   StatStone   one number with its label on a stone
- *   Avatar      initials on a round patch
  *   Rise        a bar that grows up from its base (podium, day bars)
  */
 
@@ -186,19 +185,6 @@ export function initials(name: string | null | undefined): string {
   const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return "";
   return ((parts[0]?.[0] ?? "") + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? "") : "")).toUpperCase();
-}
-
-/** Initials on a round patch. On the field it is a soft see-through disc; on a layer an area wash. */
-export function Avatar({ name, size = 56, onField }: { name: string | null | undefined; size?: number; onField?: boolean }) {
-  const c = useTheme();
-  const a = c.areas.me;
-  return (
-    <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: onField ? c.fieldTint : a.wash, alignItems: "center", justifyContent: "center" }}>
-      <T maxFontSizeMultiplier={1.1} style={{ fontFamily: fonts.display, fontSize: Math.round(size * 0.38), lineHeight: Math.round(size * 0.46), color: onField ? c.onField : a.deep }}>
-        {initials(name) || "V"}
-      </T>
-    </View>
-  );
 }
 
 /** A bar that grows up from its base on arrival (transform only), a little after the one before it. */

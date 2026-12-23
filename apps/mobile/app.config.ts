@@ -12,6 +12,7 @@ const APP_NAME = "Vibha Psychology";
 const PACKAGE = "com.vibhapsychology.app";
 const SITE = "vibhapsychology.com";
 const BLUE = "#1d44d8";
+const CAMERA_WHY = "Vibha Psychology uses the camera to scan the attendance code at your session and to take your profile photo.";
 /**
  * Firebase file for push on Android. The build adds it when the owner has given it
  * (GitHub secret GOOGLE_SERVICES_JSON, written to apps/mobile/google-services.json by the
@@ -123,7 +124,8 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     predictiveBackGestureEnabled: true,
     softwareKeyboardLayoutMode: "resize",
     // USE_BIOMETRIC: the opt-in fingerprint or face unlock (Settings > This phone); a normal permission, no prompt.
-    // CAMERA: only when a student scans the attendance code (expo-camera asks first).
+    // CAMERA: only when a student scans the attendance code or takes their profile photo. RECORD_AUDIO: only for a spoken answer.
+    // Each is asked for at that moment, after a line that says why (src/screens/permission-ask.tsx).
     permissions: ["POST_NOTIFICATIONS", "VIBRATE", "RECORD_AUDIO", "MODIFY_AUDIO_SETTINGS", "USE_BIOMETRIC", "CAMERA"],
     // The microphone is asked for only when a student records an assignment answer.
     // Files are chosen with the system picker, which needs no storage permission. READ_MEDIA_IMAGES
@@ -137,7 +139,16 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
       "android.permission.SYSTEM_ALERT_WINDOW",
       // The attendance code screen brightens only its own window (expo-brightness), never the phone's setting.
       "android.permission.WRITE_SETTINGS",
-      // CAMERA is asked for (above) only for the attendance scanner; the signature picker never uses it.
+      // Not needed: the app never waits for a screenshot (it blocks them), and never plays or records in the background.
+      "android.permission.DETECT_SCREEN_CAPTURE",
+      "android.permission.FOREGROUND_SERVICE",
+      "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+      "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+      // Files, photos, sound and place: never read directly.
+      "android.permission.READ_MEDIA_AUDIO",
+      "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+      "android.permission.ACCESS_FINE_LOCATION",
+      "android.permission.ACCESS_COARSE_LOCATION",
       // No advertising: the advertising id is never read.
       "com.google.android.gms.permission.AD_ID",
     ],
@@ -218,16 +229,16 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     "expo-secure-store",
     ["expo-local-authentication", { faceIDPermission: "Vibha Psychology can use Face ID to unlock the app instead of your PIN." }],
     // Admins pick a signature image for certificates from their photos. The system photo picker
-    // needs no storage permission; the picker never opens the camera (only the attendance scanner does).
+    // needs no storage permission; its camera is used only for the profile photo.
     // Never set cameraPermission: false here: expo-image-picker then strips CAMERA from the whole app
     // (tools:node="remove"), which silently breaks the attendance scanner and hides it in Android settings.
-    ["expo-image-picker", { photosPermission: "Vibha Psychology opens your photos only when you choose a signature image for certificates or a lecture video to upload.", cameraPermission: "Vibha Psychology uses the camera only to scan the attendance code at your session." }],
+    ["expo-image-picker", { photosPermission: "Vibha Psychology opens your photos only when you choose one: your profile photo, or for admins a signature or a lecture video.", cameraPermission: CAMERA_WHY }],
     // Recording and playback happen only while the app is open. Both background options are off: the plugin's
     // default adds a media playback service plus FOREGROUND_SERVICE permissions (a Play declaration) and the iPhone audio mode.
     ["expo-audio", { microphonePermission: "Vibha Psychology uses the microphone only when you record an answer to an assignment.", enableBackgroundPlayback: false, enableBackgroundRecording: false }],
     ["expo-notifications", { icon: "./assets/images/notification.png", color: BLUE, defaultChannel: "default" }],
     // The attendance QR scanner (barcode scanning only; no photos, no video, no microphone).
-    ["expo-camera", { cameraPermission: "Vibha Psychology uses the camera only to scan the attendance code at your session.", microphonePermission: false, recordAudioAndroid: false }],
+    ["expo-camera", { cameraPermission: CAMERA_WHY, microphonePermission: false, recordAudioAndroid: false }],
     ["expo-video", { supportsBackgroundPlayback: false, supportsPictureInPicture: false }],
     ["expo-screen-orientation", { initialOrientation: "DEFAULT" }],
     ["expo-build-properties", { android: { minSdkVersion: 24, targetSdkVersion: TARGET_SDK } }],
