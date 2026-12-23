@@ -1,15 +1,14 @@
 import { countWords } from "./parse";
 import type { Block, Card, Mcq, Section, WidgetKind } from "./types";
-import type { ReadingView } from "./views";
 
 /**
  * Splits a section into short parts so students meet one idea at a time.
  *
  * - A new part starts at every sub-heading, at a second activity, and when a
  *   part would grow past about 200 words.
- * - A part always has something to read in both reading views. Text for one
- *   view only (`:::clinician`, `:::student`) joins the part before it, so no
- *   student ever meets an empty page and part numbers match in both views.
+ * - One text for everyone. `:::deeper` (and an old `:::clinician`) is a closed
+ *   "Go deeper" line on the part before it, never a part by itself and never
+ *   counted in its length. An old `:::student` block is ordinary text.
  * - Every part has one heading. It is lifted out of the blocks, so the screen
  *   prints it once. A part that carries on under an earlier heading is named
  *   after its own box or activity when it has one.
@@ -39,29 +38,21 @@ export type SplitSection = {
 };
 
 const MAX_WORDS = 200;
-/** A clinician part may run a little longer than a student one before it is cut. */
-const MAX_CLINICIAN = 320;
 /** Shorter than this, a run of blocks is only a lead-in and stays with what follows. */
 const LEAD_IN = 60;
-const VIEWS: ReadingView[] = ["student", "clinician"];
 
-/** Whether one view shows anything here. A heading alone does not count. */
-function shows(bs: readonly Block[], view: ReadingView): boolean {
-  return bs.some((b) => {
-    if (b.t === "h3") return false;
-    if (b.t === "view") return b.view === view && shows(b.blocks, view);
-    if (b.t === "box") return shows(b.blocks, view);
-    return true;
-  });
+/** Whether there is something to read without opening a fold. A heading alone does not count. */
+function shows(bs: readonly Block[]): boolean {
+  return bs.some((b) => (b.t === "h3" ? false : b.t === "view" ? b.view === "student" && shows(b.blocks) : b.t === "box" ? shows(b.blocks) : true));
 }
 
-/** Words one view shows. */
-function viewWords(bs: readonly Block[], view: ReadingView): number {
-  return bs.reduce((n, b) => n + (b.t === "view" ? (b.view === view ? viewWords(b.blocks, view) : 0) : countWords([b])), 0);
+/** Words read without opening a fold. */
+function openWords(bs: readonly Block[]): number {
+  return bs.reduce((n, b) => n + (b.t === "view" && b.view === "clinician" ? 0 : countWords([b])), 0);
 }
 
 function hasWidget(bs: readonly Block[]): boolean {
-  return bs.some((b) => b.t === "widget" || ((b.t === "view" || b.t === "box") && hasWidget(b.blocks)));
+  return bs.some((b) => b.t === "widget" || (b.t === "box" && hasWidget(b.blocks)));
 }
 
 const stripTag = (text: string): { text: string; tag?: "core" | "extra" } => {
@@ -74,8 +65,8 @@ const plain = (text: string) => text.replace(/\*\*(.+?)\*\*/g, "$1").replace(/\*
 type Item = { b: Block; from: number };
 
 /**
- * A heading whose text is all for one view belongs to that view: the other
- * view would show a heading with nothing under it.
+ * A heading with nothing under it but folds becomes the title of one fold:
+ * otherwise it would stand over an empty space.
  */
 function tuckHeadings(reading: Item[]): Item[] {
   const out: Item[] = [];
@@ -85,9 +76,8 @@ function tuckHeadings(reading: Item[]): Item[] {
       let j = i + 1;
       while (j < reading.length && reading[j].b.t !== "h3") j++;
       const under = reading.slice(i + 1, j).map((x) => x.b);
-      const first = under[0];
-      if (first?.t === "view" && under.every((u) => u.t === "view" && u.view === first.view)) {
-        out.push({ b: { t: "view", view: first.view, blocks: [b, ...under.flatMap((u) => (u.t === "view" ? u.blocks : []))] }, from });
+      if (under.length && under.every((u) => u.t === "view" && u.view === "clinician")) {
+        out.push({ b: { t: "view", view: "clinician", title: plain(stripTag(b.text).text), blocks: under.flatMap((u) => (u.t === "view" ? u.blocks : [])) }, from });
         i = j - 1;
         continue;
       }
@@ -95,6 +85,22 @@ function tuckHeadings(reading: Item[]): Item[] {
     out.push(reading[i]);
   }
   return out;
+}
+
+/** What a fold says it holds: its own title, else the name of the first thing in it, else its opening words. */
+function foldTitle(blocks: readonly Block[]): string {
+  const b = blocks[0];
+  if (!b) return "";
+  if (b.t === "h3") return plain(stripTag(b.text).text);
+  if (b.t === "box" && b.title) return plain(b.title);
+  if (b.t === "widget" && (b.data as { title?: string }).title) return plain((b.data as { title: string }).title);
+  if (b.t === "table") return plain(b.head.filter((h) => h.trim()).join(", "));
+  const text = plain(b.t === "p" ? b.text : b.t === "ul" || b.t === "ol" ? (b.items[0]?.text ?? "") : b.t === "box" ? foldTitle(b.blocks) : b.t === "qa" ? b.q : "");
+  // "Ego depletion: the report found ..." names itself.
+  const lead = /^([^:.;]{3,60}):\s/.exec(text)?.[1];
+  if (lead) return lead;
+  const words = text.split(/\s+/);
+  return words.length <= 9 ? text.replace(/[.:;,]$/, "") : `${words.slice(0, 8).join(" ").replace(/[.:;,(]+$/, "")} ...`;
 }
 
 /** Cuts the reading into runs of blocks. */
@@ -122,11 +128,10 @@ function cut(items: Item[]): Item[][] {
     if (b.t === "h3") {
       // A short lead-in (a sentence or two) stays with the first sub-heading,
       // so a phone screen is never just one line.
-      if (viewWords(blocks(), "student") >= LEAD_IN) push();
-    } else if (cur.length) {
-      const student = viewWords(blocks(), "student");
-      const clinician = viewWords(blocks(), "clinician");
-      const tooLong = student > LEAD_IN && (student + viewWords([b], "student") > MAX_WORDS || clinician + viewWords([b], "clinician") > MAX_CLINICIAN);
+      if (openWords(blocks()) >= LEAD_IN) push();
+    } else if (cur.length && !(b.t === "view" && b.view === "clinician")) {
+      const have = openWords(blocks());
+      const tooLong = have > LEAD_IN && have + openWords([b]) > MAX_WORDS;
       const secondActivity = b.t === "widget" && hasWidget(blocks());
       if (tooLong || secondActivity) pushKeepingLeadIn();
     }
@@ -136,13 +141,12 @@ function cut(items: Item[]): Item[][] {
   return runs;
 }
 
-/** Joins every run one view would find empty to its neighbour. */
+/** Joins a run with nothing but folds to its neighbour. */
 function joinEmpty(runs: Item[][]): Item[][] {
   const out: Item[][] = [];
   for (const r of runs) {
-    const full = VIEWS.every((v) => shows(r.map((x) => x.b), v));
     const prev = out[out.length - 1];
-    if (prev && (!full || !VIEWS.every((v) => shows(prev.map((x) => x.b), v)))) prev.push(...r);
+    if (prev && !(shows(r.map((x) => x.b)) && shows(prev.map((x) => x.b)))) prev.push(...r);
     else out.push([...r]);
   }
   return out;
@@ -199,7 +203,14 @@ export function splitCriteria(text: string): string[] | null {
 function present(bs: Block[]): Block[] {
   return bs.flatMap((b): Block[] => {
     if (b.t === "p") return splitCriteria(b.text)?.map((text) => ({ t: "p" as const, text })) ?? [b];
-    if (b.t === "box" || b.t === "view" || b.t === "qa") return [{ ...b, blocks: present(b.blocks) }];
+    if (b.t === "view" && b.view === "student") return present(b.blocks);
+    if (b.t === "view") {
+      const title = b.title ?? foldTitle(b.blocks);
+      // The title is on the closed line, so the same words are not a heading inside as well.
+      const inside = b.blocks[0]?.t === "h3" && !b.title ? b.blocks.slice(1) : b.blocks;
+      return [{ ...b, title, blocks: present(inside) }];
+    }
+    if (b.t === "box" || b.t === "qa") return [{ ...b, blocks: present(b.blocks) }];
     return [b];
   });
 }
@@ -240,7 +251,9 @@ export function splitSection(s: Section): SplitSection {
     else reading.push(b);
   }
 
-  const runs = joinEmpty(cut(tuckHeadings(reading.map((b, from) => ({ b, from })))));
+  // An old `:::student` block is ordinary text; its blocks keep the place they came from.
+  const items = reading.flatMap((b, from): Item[] => (b.t === "view" && b.view === "student" ? b.blocks.map((x) => ({ b: x, from })) : [{ b, from }]));
+  const runs = joinEmpty(cut(tuckHeadings(items)));
   let heading = s.title;
   const chunks = runs.map((run, i) => {
     const c = name(run, s.title, i === 0, heading);
@@ -250,7 +263,7 @@ export function splitSection(s: Section): SplitSection {
 
   const partOf = (block: number) => {
     let k = 0;
-    while (k + 1 < runs.length && runs[k + 1][0].from <= block) k++;
+    while (k + 1 < runs.length && runs[k + 1][0].from <= block && !runs[k].some((x) => x.from === block)) k++;
     return k;
   };
   const oldParts = oldPartStarts(reading).map((at) => partOf(reading[at].t === "h3" && at + 1 < reading.length ? at + 1 : at));

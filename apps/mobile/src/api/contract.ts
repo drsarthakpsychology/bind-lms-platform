@@ -789,8 +789,8 @@ export type Block =
   | { t: "recall"; items: Card[] }
   | { t: "mcq"; items: Mcq[] }
   | { t: "viva"; items: Card[] }
-  /** Shown only in one reading view (the Student / Clinician switch). */
-  | { t: "view"; view: "student" | "clinician"; blocks: Block[] }
+  /** "clinician" is a closed "Go deeper" line, `title` says what is inside; "student" is ordinary text. */
+  | { t: "view"; view: "student" | "clinician"; title?: Inline; blocks: Block[] }
   /** An interactive piece. `v` is the version of this kind's data shape. */
   | WidgetBlock
   /** A question with a fully developed answer. */

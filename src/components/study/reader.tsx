@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, ListOrdered } from "lucide-react";
 import type { Card, Level, Mcq } from "@/lib/study/types";
 import type { ModuleTestGrade } from "@/lib/study/test-grade";
-import { ViewToggle } from "@/components/learn/view-toggle";
 import { CardDeck, TestRunner } from "./interactive";
 import { openedCheckpoint, type CheckLink } from "@/lib/study/checkpoints";
 import { addStudySeconds, emptyState, finishSection, istToday, studyKey, visitSection, type LearnState } from "@/lib/learn/engine";
@@ -188,7 +187,7 @@ export type SectionReaderProps = {
   moduleId: string;
   moduleNum: number;
   moduleTitle: string;
-  section: { id: string; num: string; title: string; part?: string; tag?: "core" | "extra"; level?: Level; levelCheck?: Level; isTest: boolean; /** Whether the Student / Clinician switch changes anything here (lib/study/views.ts). The switch shows only then. */ views?: boolean };
+  section: { id: string; num: string; title: string; part?: string; tag?: "core" | "extra"; level?: Level; levelCheck?: Level; isTest: boolean; };
   toc: TocItem[];
   prevHref?: string;
   next: { href: string; label: string };
@@ -391,8 +390,8 @@ export function SectionReader({
               <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">{atEnd ? "All parts read" : `Part ${step + 1} of ${chunks.length}`}</span>
             </div>
           ) : null}
-          {/* One toolbar row: explanation style, bookmark, my note. */}
-          {!section.isTest ? <SectionMarks key={section.id} owner={owner} moduleId={moduleId} sectionId={section.id} sectionLabel={`${section.num} ${section.title}`} lead={section.views ? <ViewToggle className="flex w-full sm:inline-flex sm:w-auto" /> : undefined} /> : section.views ? <div className="mt-3"><ViewToggle /></div> : null}
+          {/* One toolbar row: bookmark, my note. */}
+          {!section.isTest ? <SectionMarks key={section.id} owner={owner} moduleId={moduleId} sectionId={section.id} sectionLabel={`${section.num} ${section.title}`} /> : null}
         </header>
 
         {section.levelCheck ? (

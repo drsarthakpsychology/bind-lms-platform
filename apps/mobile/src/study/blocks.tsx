@@ -1,13 +1,14 @@
-import { ChevronDown } from "lucide-react-native";
+import { ChevronDown, ChevronRight } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import type { Block, BoxKind, ListItem } from "@/api/contract";
 import { T } from "@/ds/text";
+import { haptic } from "@/lib/haptics";
 import { presets } from "@/motion";
 import { layout, space, useTheme, fonts } from "@/theme";
-import { Rich } from "./rich";
+import { plainText, Rich } from "./rich";
 import { WidgetView, type WidgetContext } from "./widgets";
 
 /**
@@ -147,15 +148,35 @@ function Box({ kind, title, blocks, ctx }: { kind: BoxKind; title?: string; bloc
   );
 }
 
-/** Text written for one reading view: a quiet rule and its name, as on the website. */
-function OneView({ view, blocks, ctx }: { view: "student" | "clinician"; blocks: Block[]; ctx: BlockContext }) {
+/** A side road in the notes: one closed line that says what is inside, opened in place. */
+export function GoDeeper({ title, blocks, ctx }: { title?: string; blocks: Block[]; ctx: BlockContext }) {
   const c = useTheme();
+  const reduce = useReducedMotion();
+  const [open, setOpen] = React.useState(false);
   return (
-    <View style={{ borderLeftWidth: 2, borderColor: c.cardLine, paddingLeft: space[4], gap: space[2] }}>
-      <T v="caption" tone="muted">
-        {view === "clinician" ? "Clinician view" : "In plain words"}
-      </T>
-      <Blocks blocks={blocks} ctx={ctx} />
+    <View testID="go-deeper" style={{ borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.hairline }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => {
+          haptic.select();
+          setOpen((o) => !o);
+        }}
+        style={({ pressed }) => ({ minHeight: layout.row, flexDirection: "row", alignItems: "center", gap: space[2], paddingVertical: space[2], opacity: pressed ? 0.6 : 1 })}
+      >
+        <ChevronRight size={20} color={c.link} style={{ transform: [{ rotate: open ? "90deg" : "0deg" }] }} />
+        <T style={{ flex: 1 }}>
+          <T v="bodyStrong" tone="link">
+            {title ? "Go deeper: " : "Go deeper"}
+          </T>
+          {title ? plainText(title) : null}
+        </T>
+      </Pressable>
+      {open ? (
+        <Animated.View entering={reduce ? undefined : presets.fadeState()} style={{ paddingBottom: space[4] }}>
+          <Blocks blocks={blocks} ctx={ctx} />
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
@@ -186,7 +207,7 @@ function Qa({ q, blocks, ctx }: { q: string; blocks: Block[]; ctx: BlockContext 
   );
 }
 
-export type BlockContext = WidgetContext & { view: "student" | "clinician" };
+export type BlockContext = WidgetContext;
 
 /** A list of blocks, with the reading rhythm: 16px between parts, more around widgets. */
 export function Blocks({ blocks, ctx, tone }: { blocks: Block[]; ctx: BlockContext; tone?: "alert" }) {
@@ -224,7 +245,8 @@ function BlockView({ b, ctx, tone, index }: { b: Block; ctx: BlockContext; tone?
     case "box":
       return <Box kind={b.kind} title={b.title} blocks={b.blocks} ctx={ctx} />;
     case "view":
-      return b.view === ctx.view ? <OneView view={b.view} blocks={b.blocks} ctx={ctx} /> : null;
+      // One text for everyone: old student text is ordinary text.
+      return b.view === "clinician" ? <GoDeeper title={b.title} blocks={b.blocks} ctx={ctx} /> : <Blocks blocks={b.blocks} ctx={ctx} tone={tone} />;
     case "qa":
       return <Qa q={b.q} blocks={b.blocks} ctx={ctx} />;
     case "widget":

@@ -112,7 +112,7 @@ export function mapBlockText(blocks: readonly Block[], f: (s: string) => string,
       case "box":
         return { ...b, ...(b.title ? { title: quiet(b.title) } : {}), blocks: mapBlockText(b.blocks, f, quiet) };
       case "view":
-        return { ...b, blocks: mapBlockText(b.blocks, f, quiet) };
+        return { ...b, ...(b.title ? { title: quiet(b.title) } : {}), blocks: mapBlockText(b.blocks, f, quiet) };
       case "qa":
         return { ...b, q: quiet(b.q), blocks: mapBlockText(b.blocks, f, quiet) };
       default:

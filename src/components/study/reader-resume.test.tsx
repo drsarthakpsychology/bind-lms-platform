@@ -12,7 +12,6 @@ import { SectionReader, type TocItem } from "./reader";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
 vi.mock("@/lib/learn/track", () => ({ trackLearn: () => {} }));
 vi.mock("./marks", () => ({ SectionMarks: () => null }));
-vi.mock("@/components/learn/view-toggle", () => ({ ViewToggle: () => null }));
 
 beforeAll(() => {
   // Phone width: one part at a time.

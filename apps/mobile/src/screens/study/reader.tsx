@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Card as RecallCard, Mcq, SectionContent } from "@/api/contract";
 import { useMarks } from "@/api/learn";
 import { keys, useModule, useSection } from "@/api/queries";
-import { Button, Chips, HintText, Label, OfflineLine, OptionList, ProgressLine, QuietEmpty, RoundButton, Sheet, Skeleton, StillTrying, T } from "@/ds";
+import { Button, HintText, OfflineLine, OptionList, ProgressLine, QuietEmpty, RoundButton, Sheet, Skeleton, StillTrying, T } from "@/ds";
 import { reasonOf } from "@/api/errors";
 import { Burst, Enter, Press, StaggerList, Swap } from "@/motion";
 import { Pill, StateMark, Tile } from "@/screens/learn/parts";
@@ -18,7 +18,6 @@ import { Blocks, splitTag, type BlockContext } from "@/study/blocks";
 import { plainText, Rich, TermPress } from "@/study/rich";
 import { useOnce } from "@/lib/once";
 import { ReadingSize, TextSizeSheet } from "@/lib/reading";
-import { settingsStore, updateSettings } from "@/lib/settings";
 import { NoteSheet, saveMark } from "@/screens/learn/saved";
 import { TermSheet } from "@/screens/reference/reference";
 import { saveLearn, withLastRead, withSectionDone } from "@/study/state";
@@ -101,9 +100,9 @@ export function partHeading(s: Pick<SectionContent, "section" | "chunks">, part:
   return { heading, blocks };
 }
 
-export function ReaderBody({ s, view, part, finished }: { s: SectionContent; view: "student" | "clinician"; part: number; finished: boolean }) {
+export function ReaderBody({ s, part, finished }: { s: SectionContent; part: number; finished: boolean }) {
   const c = useTheme();
-  const ctx: BlockContext = { moduleId: s.moduleId, sectionId: s.section.id, view };
+  const ctx: BlockContext = { moduleId: s.moduleId, sectionId: s.section.id };
   const chunk = s.chunks[part];
   if (finished || !chunk) {
     return (
@@ -201,8 +200,6 @@ export function ReaderScreen() {
   const mod = useModule(moduleId);
   const [part, setPart] = React.useState(0);
   const [finished, setFinished] = React.useState(false);
-  const view = settingsStore.use((x) => x.readAs);
-  const setView = (v: "student" | "clinician") => updateSettings({ readAs: v });
   const [toc, setToc] = React.useState(false);
   const [sizeOpen, setSizeOpen] = React.useState(false);
   const closeSize = React.useCallback(() => setSizeOpen(false), []);
@@ -324,7 +321,7 @@ export function ReaderScreen() {
           <ReadingSize>
             {/* One part swaps for the next; the words themselves never move. */}
             <Swap k={finished ? "end" : part} dir={1}>
-              <ReaderBody s={s} view={view} part={part} finished={finished} />
+              <ReaderBody s={s} part={part} finished={finished} />
             </Swap>
           </ReadingSize>
         ) : q.isError ? (
@@ -364,18 +361,6 @@ export function ReaderScreen() {
       ) : null}
       <Sheet open={toc} onClose={closeToc} title={mod.data?.title ?? "Sections"}>
         <View style={{ gap: space[4] }}>
-          <View style={{ gap: space[2] }}>
-            <Label>Read as a</Label>
-            <Chips
-              label="Read as a"
-              options={[
-                { id: "student", name: "Student" },
-                { id: "clinician", name: "Clinician" },
-              ]}
-              value={view}
-              onChange={setView}
-            />
-          </View>
           <StaggerList style={{ gap: space[2] }}>
             {(mod.data?.sections ?? []).map((x) => (
               <Tile

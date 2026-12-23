@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Check, Ellipsis, ListOrdered } from "lucide-react";
-import { ViewToggle } from "@/components/learn/view-toggle";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { BackLink, HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
 import { cn } from "@/lib/utils";
@@ -28,7 +27,7 @@ export function SectionReaderV2(props: SectionReaderProps) {
   const { st, wide, tocOpen, setTocOpen, done, step, partRefs, topRef, index, readCount, readTotal, atEnd, hasCheck, go, finish, shownParts } = useReading(props);
   const reading = !section.isTest && !section.levelCheck;
   // Phones: the full header is for the first part (and the end). In between,
-  // one thin row says where you are, and the switch, bookmark and note wait
+  // one thin row says where you are, and bookmark and note wait
   // under the three dots.
   const thin = !wide && reading && step > 0 && !atEnd;
   const [more, setMore] = React.useState(false);
@@ -44,13 +43,9 @@ export function SectionReaderV2(props: SectionReaderProps) {
         <span className="shrink-0 type-caption text-muted-foreground type-num">{atEnd ? "All parts read" : `Part ${step + 1} of ${chunks.length}`}</span>
       </div>
     ) : null;
-  /* One toolbar row: explanation style, bookmark, my note. */
+  /* One toolbar row: bookmark, my note. */
   const toolbar = !section.isTest ? (
-    <SectionMarks key={section.id} owner={owner} moduleId={moduleId} sectionId={section.id} sectionLabel={`${section.num} ${section.title}`} lead={section.views ? <ViewToggle className="flex w-full border-[1.5px] border-[var(--ds-card-line)] bg-transparent sm:inline-flex sm:w-auto" /> : undefined} />
-  ) : section.views ? (
-    <div>
-      <ViewToggle className="border-[1.5px] border-[var(--ds-card-line)] bg-transparent" />
-    </div>
+    <SectionMarks key={section.id} owner={owner} moduleId={moduleId} sectionId={section.id} sectionLabel={`${section.num} ${section.title}`} />
   ) : null;
 
   const finishButton = (
@@ -99,7 +94,7 @@ export function SectionReaderV2(props: SectionReaderProps) {
               type="button"
               onClick={() => setMore(!more)}
               aria-expanded={more}
-              aria-label="Bookmark, note and reading style"
+              aria-label="Bookmark and note"
               className="-mr-2 grid size-11 shrink-0 place-items-center rounded-lg outline-none transition-colors hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring"
             >
               <Ellipsis className="size-5" aria-hidden />

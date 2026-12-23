@@ -94,7 +94,7 @@ export function LongText({ text }: { text: string }) {
 export function AnswerParts({ blocks, id }: { blocks: Block[]; id: string }) {
   const c = useTheme();
   const [open, setOpen] = React.useState<ReadonlySet<number>>(new Set([1]));
-  const ctx = { moduleId: "prep", sectionId: id, view: "student" as const };
+  const ctx = { moduleId: "prep", sectionId: id };
   // Part 0 holds the lines before any heading.
   const parts: { heading: string; blocks: Block[] }[] = [{ heading: "", blocks: [] }];
   for (const b of blocks) {

@@ -3,7 +3,8 @@ import type { Block, BoxKind, ListItem } from "@/lib/study/types";
 import { cn } from "@/lib/utils";
 import { Rich, splitTag } from "./rich";
 import { StudyTable } from "./table";
-import { ViewOnly, Widget } from "./widgets";
+import { GoDeeper } from "./go-deeper";
+import { Widget } from "./widgets";
 
 /** How each box looks and what its label says. Palette: blue, lime, ink, white; red only for traps and safety. */
 const BOX: Record<BoxKind, { label: string; cls: string; labelCls: string }> = {
@@ -155,10 +156,12 @@ export function Blocks({ blocks, v2 = false, nested = false }: { blocks: Block[]
             );
           }
           case "view":
+            // An old student block is ordinary text.
+            if (b.view === "student") return <Blocks key={i} blocks={b.blocks} v2={v2} nested />;
             return (
-              <ViewOnly key={i} view={b.view} v2={v2}>
+              <GoDeeper key={i} title={b.title} v2={v2}>
                 <Blocks blocks={b.blocks} v2={v2} nested={nested} />
-              </ViewOnly>
+              </GoDeeper>
             );
           case "widget":
             return <Widget key={i} kind={b.kind} data={b.data} />;

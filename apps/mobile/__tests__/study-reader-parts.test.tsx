@@ -19,15 +19,15 @@ describe("the parts of a section", () => {
 
   it("a part that carries on says so in one small line", async () => {
     const s = { ...base, chunks: [base.chunks[0]!, { title: "The signs, continued", under: "The signs", quiet: true, words: 1, blocks: [p("more")] }, { title: "Panic or heart attack?", under: "The signs", words: 1, blocks: [p("x")] }] };
-    const v = await render(<ReaderBody s={s} view="student" part={1} finished={false} />);
+    const v = await render(<ReaderBody s={s} part={1} finished={false} />);
     expect(screen.getAllByText(/The signs/)).toHaveLength(1);
-    await v.rerender(<ReaderBody s={s} view="student" part={2} finished={false} />);
+    await v.rerender(<ReaderBody s={s} part={2} finished={false} />);
     expect(screen.getByText("The signs")).toBeTruthy();
     expect(screen.getByText("Panic or heart attack?")).toBeTruthy();
   });
 
   it("the end of a section leaves the checkpoint's questions to the checkpoint", async () => {
-    await render(<ReaderBody s={base} view="student" part={0} finished />);
+    await render(<ReaderBody s={base} part={0} finished />);
     expect(screen.getByTestId("reader-end")).toBeTruthy();
     expect(screen.queryByTestId("practice-0")).toBeNull();
   });

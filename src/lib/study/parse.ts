@@ -17,6 +17,7 @@ import type { Block, BoxKind, Card, Level, ListItem, Mcq, Section, TableLook, Wi
  *   [[word]] or [[word = short meaning]]   a key word (see keywords.ts)
  *   :::define Optional title   … :::   (define, word, trap, mnemonic, example,
  *                                       sounds, analogy, note, safety)
+ *   :::deeper What is inside … :::   a closed "Go deeper" line (docs/STUDY_WRITING.md)
  *   :::recall   1. Question || optional answer   :::
  *   :::viva     Question :: Answer               :::
  *   :::mcq      Q: …  - option  - *correct  > why   (blank line between) :::
@@ -169,7 +170,8 @@ export function parseBlocks(lines: string[]): Block[] {
         const q = (m?.[1] ?? "").trim();
         if (!q) throw new Error("A :::qa block needs the question on the same line");
         blocks.push({ t: "qa", q, level: m?.[2] as Level | undefined, blocks: parseBlocks(body) });
-      } else if (kind === "student" || kind === "clinician") blocks.push({ t: "view", view: kind, blocks: parseBlocks(body) });
+      } else if (kind === "deeper" || kind === "clinician") blocks.push({ t: "view", view: "clinician", ...(title ? { title } : {}), blocks: parseBlocks(body) });
+      else if (kind === "student") blocks.push({ t: "view", view: "student", blocks: parseBlocks(body) });
       else if (kind === "widget") {
         const wk = (title ?? "") as WidgetKind;
         if (!WIDGETS.has(wk)) throw new Error(`Unknown widget :::widget ${title}`);

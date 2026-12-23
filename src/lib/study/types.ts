@@ -33,8 +33,11 @@ export type Block =
   | { t: "recall"; items: Card[] }
   | { t: "mcq"; items: Mcq[] }
   | { t: "viva"; items: Card[] }
-  /** Shown only in one reading view (the Student / Clinician switch). */
-  | { t: "view"; view: "student" | "clinician"; blocks: Block[] }
+  /**
+   * One text for everyone (owner, 23 Dec 2026): "clinician" (`:::deeper Title`, or an old `:::clinician`) is a closed
+   * "Go deeper" line; "student" is ordinary text. The kind keeps its old name so installed apps still read it.
+   */
+  | { t: "view"; view: "student" | "clinician"; title?: Inline; blocks: Block[] }
   /** An interactive piece (guess, decide, sort, build, moodline, worked, synapse). Data is JSON in the source. */
   | { t: "widget"; kind: WidgetKind; data: WidgetData }
   /** A question with a fully developed answer (Q&A bank). The answer is ordinary blocks. */

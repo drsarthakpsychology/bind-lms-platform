@@ -331,6 +331,12 @@ function bullet(v: unknown): C.RevisionNoteBullet | null {
 }
 
 /** One line of a note in the chosen reading view. */
+/** A plain line, then the same thing in clinical words: always together, never one hidden. */
+export function bothLines(plain: string, sheet: string): string {
+  const same = plain.trim().toLowerCase() === sheet.trim().toLowerCase();
+  return plain && sheet && !same ? `${plain}\n\nIn a case sheet: ${sheet}` : plain || sheet;
+}
+
 export function bulletText(b: C.RevisionNoteBullet, view: "student" | "clinician"): string {
   return typeof b === "string" ? b : view === "clinician" ? b[1] : b[0];
 }

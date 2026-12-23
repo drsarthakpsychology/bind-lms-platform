@@ -118,7 +118,7 @@ describe("Notes with the live server's answers", () => {
   it("the Neuroscience note renders with every figure in place", async () => {
     const n = L.noteView(live.detail);
     expect(n.figures.length).toBeGreaterThan(3);
-    await withData(<NoteBody n={n} view="clinician" neighbours={{ prev: null, next: null }} />, (c) => {
+    await withData(<NoteBody n={n} neighbours={{ prev: null, next: null }} />, (c) => {
       for (const [id, f] of Object.entries(live.figures)) c.setQueryData(keys.figure(id), f);
     });
     expect(screen.getAllByTestId("w-figure").length).toBe(n.figures.length);
@@ -126,7 +126,7 @@ describe("Notes with the live server's answers", () => {
 
   it("a note made of nulls renders", async () => {
     const n = L.noteView({ id: "x", tldr: null, sections: [null, { title: null, points: [null, ["a"]] }], terms: [[null, null], ["a", "b"]], figures: [null, { id: "f" }] });
-    await withData(<NoteBody n={n} view="student" neighbours={{ prev: null, next: null }} />, () => undefined);
+    await withData(<NoteBody n={n} neighbours={{ prev: null, next: null }} />, () => undefined);
     expect(screen.getByText("Practise clinical words")).toBeTruthy();
   });
 });

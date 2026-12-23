@@ -13,7 +13,7 @@ import { Chai, ChaiSays, type ChaiMood } from "./chai";
 import { ItemView, seeded } from "./items";
 import { noteAnswer } from "@/lib/history/client";
 import { setLearnState, useLearnState, initLearnStore } from "@/lib/learn/store";
-import { useExplainView, ViewToggle } from "./view-toggle";
+import { BothLines } from "./both-lines";
 import s from "./learn.module.css";
 import { useReaction, useReactionsOn } from "@/components/reactions/use-reaction";
 import { EndReaction, MemeArt, StreakMeter } from "@/components/reactions/graphics";
@@ -58,7 +58,6 @@ function inOrder(items: Item[], order: string[] | undefined): Item[] {
 /* ================================================================ lesson */
 function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz" }>; state: LearnState; order?: string[] }) {
   const router = useRouter();
-  const view = useExplainView();
   const found = mode.kind === "lesson" ? findLesson(mode.lessonId) : null;
 
   // The question list is fixed when the run starts.
@@ -173,7 +172,6 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
 
       <div className="mt-3 flex items-center justify-between gap-3">
         <p className="text-eyebrow text-muted-foreground">{isRetry ? "One more go at this" : found ? found.lesson.title : `Review · ${Math.min(i + 1, total)} of ${total}`}</p>
-        <ViewToggle />
       </div>
 
       <div key={`${item.id}-${i}`} className={cn("mt-5 flex-1", s.rise)}>
@@ -202,7 +200,9 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
                   Answer: <span className="font-semibold">{last.answer}</span>
                 </p>
               ) : null}
-              <p className="mt-1.5 text-sm leading-relaxed">{view === "clinician" ? item.clinician : item.student}</p>
+              <p className="mt-1.5 text-sm leading-relaxed">
+                <BothLines plain={item.student} sheet={item.clinician} />
+              </p>
             </div>
           </div>
           <button
