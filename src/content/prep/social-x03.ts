@@ -37,7 +37,7 @@ export const QUESTIONS_X03: PrepQuestion[] = [
 
   mcq("socx-108", "conformity-obedience", 3,
     "'Social norms marketing' campaigns tell students that most of their peers drink less than they think. Reviews of such campaigns have found that",
-    ["they always eliminate heavy drinking on campus", "they increase drinking in every case studied", "mixed, with small or no effects in many trials", "they work only for adults over the age of 60"], 2,
+    ["they always eliminate heavy drinking on campus", "they increase drinking in every case studied", "effects are mixed, and small or absent in many trials", "they work only for adults over the age of 60"], 2,
     "The approach builds on pluralistic ignorance, but systematic reviews, including a Cochrane review, found small or no reliable reductions in drinking; effects depend on credibility and delivery. Eliminating heavy drinking overstates the evidence. Increases in every case were not found. The campaigns target students, not older adults.",
     { exams: NM, ref: "Perkins & Berkowitz 1986; Foxcroft et al. 2015" }),
 
@@ -378,8 +378,8 @@ export const QUESTIONS_X03: PrepQuestion[] = [
 
   mcq("socx-150", "conformity-obedience", 2,
     "In Asch-type studies, conformity drops sharply when",
-    ["one other member gives the correct answer first", "the group is made larger than seven members", "the lines are made much easier to tell apart", "the participant must answer aloud in public"], 0,
-    "A single ally who breaks unanimity greatly reduces conformity, even if the ally is not fully correct. Group size beyond about three or four adds little further pressure. Making the task easier tends to reduce conformity somewhat, but less dramatically than an ally does. Public answering increases conformity compared with private responding.",
+    ["one other member gives the correct answer first", "the group is made larger than seven members", "the lines are made harder to tell apart", "the participant must answer aloud in public"], 0,
+    "A single ally who breaks unanimity greatly reduces conformity, even if the ally is not fully correct. Group size beyond about three or four adds little further pressure. Making the lines harder to tell apart raises conformity, because people then lean more on others for information. Public answering increases conformity compared with private responding.",
     { exams: CNS, ref: "Asch 1956" }),
 
   mcq("socx-151", "group-processes", 2,

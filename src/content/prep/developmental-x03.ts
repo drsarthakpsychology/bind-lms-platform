@@ -36,8 +36,8 @@ export const QUESTIONS_X03: PrepQuestion[] = [
     { exams: NMS, ref: "Martin & Halverson 1981; Bradbard, Martin, Endsley & Halverson 1986" }),
 
   mcq("devx-109", "gender-development", 3,
-    "Maccoby and Jacklin observed that, by about 6 years of age, children spent roughly 11 times as much time playing with same-sex as with other-sex peers in free play. Maccoby argued that this gender segregation",
-    ["rules imposed entirely by teachers and parents", "a pattern that disappears completely by age 7", "a pattern found only in Western countries", "children's own preferences and play styles"], 3,
+    "Maccoby and Jacklin observed that, by about 6 years of age, children spent roughly 11 times as much time playing with same-sex as with other-sex peers in free play. Maccoby argued that the main source of this gender segregation is",
+    ["rules imposed entirely by teachers and parents", "a shyness that disappears completely by age 7", "customs found only in Western countries", "children's own preferences and play styles"], 3,
     "Segregation appears even when adults do not encourage it, and Maccoby linked it to children's preferences for partners with compatible play styles, such as boys' rougher play, and to girls finding it hard to influence boys. Adults are not the main source. Segregation peaks in middle childhood rather than disappearing at 7. It has been observed in many cultures.",
     { exams: NM, ref: "Maccoby & Jacklin 1987; Maccoby 1998" }),
 

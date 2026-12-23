@@ -121,7 +121,7 @@ export const QUESTIONS_X02: PrepQuestion[] = [
 
   mcq("socx-070", "persuasion", 3,
     "Petty, Wells and Brock found that mild distraction during a message increased persuasion when the arguments were weak but decreased it when they were strong. The explanation is that distraction",
-    ["it makes the audience like the speaker more", "it increases the speaker's perceived credibility", "it reduces thinking about the message", "it has no effect on how people think about it"], 2,
+    ["makes the audience like the speaker more", "increases the speaker's perceived credibility", "reduces thinking about the message", "has no effect on how people think about it"], 2,
     "Distraction disrupts message-relevant thinking. With weak arguments, people produce fewer counterarguments, so persuasion rises; with strong arguments, they produce fewer favourable thoughts, so persuasion falls. Liking the speaker and credibility were not changed. The opposite effects for weak and strong arguments show that thinking was affected.",
     { exams: NM, ref: "Petty, Wells & Brock 1976; Osterhouse & Brock 1970" }),
 

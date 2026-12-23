@@ -114,8 +114,8 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     { exams: NM, ref: "Snyder & Swann 1978" }),
 
   mcq("socx-019", "social-cognition", 4,
-    "A meta-analysis by Oswald and colleagues examined how well the Implicit Association Test (IAT) predicts discriminatory behaviour. It concluded that",
-    ["near-perfect prediction of discriminatory behaviour", "that the IAT cannot measure anything at all", "weak prediction, about as good as explicit measures", "that explicit measures are completely useless"], 2,
+    "A meta-analysis by Oswald and colleagues examined how well the Implicit Association Test (IAT) predicts discriminatory behaviour. It reported",
+    ["near-perfect prediction of discriminatory behaviour", "no measurable associations on the IAT at all", "weak prediction, about as good as explicit measures", "no predictive value for explicit measures"], 2,
     "Oswald and colleagues found a small average correlation, around 0.15, between IAT scores and criterion behaviours, not better than explicit measures; other analyses report somewhat larger values, and the debate continues. Almost perfect prediction is far from the evidence. The IAT does measure association strength reliably enough for group research. Explicit measures predicted behaviour about as well, so they are not useless.",
     { exams: NM, ref: "Oswald, Mitchell, Blanton, Jaccard & Tetlock 2013; Greenwald et al. 2009" }),
 
