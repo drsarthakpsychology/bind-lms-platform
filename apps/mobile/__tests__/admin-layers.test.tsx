@@ -3,7 +3,7 @@
  * no stickers), the five tabs, the new screens, and view-only admins seeing
  * every write control locked with a reason.
  */
-import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
@@ -83,7 +83,7 @@ describe("as the Super Admin", () => {
     expect(screen.getByText("Delusion or overvalued idea")).toBeTruthy();
   });
 
-  it("Features for students: hiding one saves at once, with Undo (no question first)", async () => {
+  it("What students can open: switching one off saves at once, with Undo (no question first)", async () => {
     await render(
       <>
         <SwitchesScreen />
@@ -91,14 +91,11 @@ describe("as the Super Admin", () => {
       </>,
     );
     await fireEvent.press(await screen.findByTestId("feature-lab"));
-    await fireEvent.press(screen.getByTestId("feature-state-off"));
-    await fireEvent.press(screen.getByTestId("feature-save"));
-    expect(screen.queryByText("Hide Psychology Lab?")).toBeNull();
-    expect(await screen.findByText("Psychology Lab is hidden. Progress is kept.")).toBeTruthy();
-    await waitFor(() => expect(within(screen.getByTestId("feature-lab")).getByText("Hidden")).toBeTruthy());
+    expect(await screen.findByText("Psychology Lab is off. Students no longer see it, and their progress is kept.")).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("feature-lab").props.accessibilityState.checked).toBe(false));
     await fireEvent.press(screen.getByTestId("toast-action"));
-    expect(await screen.findByText(/^Undone\. Psychology Lab: /)).toBeTruthy();
-    await waitFor(() => expect(within(screen.getByTestId("feature-lab")).queryByText("Hidden")).toBeNull());
+    expect(await screen.findByText(/^Undone\. Psychology Lab is on/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("feature-lab").props.accessibilityState.checked).toBe(true));
   });
 
   it("Test mode has the switch", async () => {
@@ -161,11 +158,9 @@ describe("as a view-only admin", () => {
     expect(screen.getAllByText(/view-only access/i).length).toBeGreaterThan(0);
   });
 
-  it("Features for students: the sheet shows the state locked and has no Save", async () => {
+  it("What students can open: the switches show, and cannot be changed", async () => {
     await render(<SwitchesScreen />);
-    await fireEvent.press(await screen.findByTestId("feature-lab"));
-    expect(screen.queryByTestId("feature-save")).toBeNull();
-    expect(screen.getAllByTestId("locked").length).toBeGreaterThan(0);
+    expect((await screen.findByTestId("feature-lab")).props.accessibilityState.disabled).toBe(true);
   });
 });
 

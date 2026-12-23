@@ -44,7 +44,7 @@ const LABELS: Record<string, string> = {
 
 const EXTRA: Record<string, string> = {
   learn: "Learn with Chai: lessons, Coach, games, notes, the quiz leaderboard.",
-  lab: "Experiments in Games. Check the educator review notes before unlocking.",
+  lab: "Experiments in Games. Check the educator review notes before switching it on.",
   ethics: "Dilemmas on MHCA 2017, POCSO and RCI scope (includes Out of Depth).",
   journal: "Private reflective journal.",
   checkin: "Weekly anonymous wellbeing check-in. You see only cohort trends.",
@@ -52,8 +52,8 @@ const EXTRA: Record<string, string> = {
   skills_passport: "Competencies with evidence, as a PDF.",
   weak_spots: "Where each student keeps slipping, from their answers.",
   testing_lab: "Give, score, convert and report on tests. Follows OSCE until you set it.",
-  look_blocks: "Big tiles, blue, and the new places in the menu. Hidden = nobody. Live = admins only (to check it first). Unlock = everyone.",
-  ui_v2: "The new look. Hidden = nobody. Live = admins only (to check it first). Unlock = everyone.",
+  look_blocks: "Big tiles, blue, and the new places in the menu.",
+  ui_v2: "The new look. Off means nobody has it.",
 };
 
 const GROUPS: { title: string; keys: string[] }[] = [
@@ -64,8 +64,7 @@ const GROUPS: { title: string; keys: string[] }[] = [
 ];
 
 /**
- * What students can open (2026-11 redesign): the same three-way switch per tool,
- * Hidden / Live (shown, locked) / Unlock: grouped by kind, each with a line
+ * What students can open (2026-11 redesign): one On or Off switch per tool, grouped by kind, each with a line
  * saying what it is, and a count at the top of what students can open now.
  */
 export default async function AdminFlagsPage() {
@@ -85,7 +84,9 @@ export default async function AdminFlagsPage() {
     );
   }
   const rows = (flags ?? []).filter((f) => !RETIRED.has(String(f.key)));
-  const statusOf = (f: { status?: string | null; enabled?: boolean | null }) => f.status ?? (f.enabled ? "unlocked" : "off");
+  const statusOf = (f: { status?: string | null; enabled?: boolean | null }) => ((f.status ?? (f.enabled ? "unlocked" : "off")) === "unlocked" ? "unlocked" : "off");
+  /** A look can still be on for admins only (no row, or the older "live"): say so, or Off would look wrong to the admin seeing it. */
+  const note = (f: { key: unknown; status?: string | null }) => (f.status === "live" ? " Only admins see it now." : "");
   const counts = { unlocked: 0, live: 0, off: 0 } as Record<string, number>;
   for (const f of rows) counts[statusOf(f)] = (counts[statusOf(f)] ?? 0) + 1;
   const desc = new Map(PRACTICE_TOOLS.map((t) => [t.flag as string, t.description]));
@@ -105,7 +106,7 @@ export default async function AdminFlagsPage() {
             .filter((f): f is NonNullable<typeof f> => Boolean(f))
             .map((f) => {
               const key = String(f.key);
-              return <FlagToggle v2 key={key} flagKey={key} label={LABELS[key] ?? key} description={EXTRA[key] ?? desc.get(key)} status={statusOf(f)} enabled={f.enabled as boolean} disabled={!canWrite} />;
+              return <FlagToggle v2 key={key} flagKey={key} label={LABELS[key] ?? key} description={`${EXTRA[key] ?? desc.get(key) ?? ""}${key === "ui_v2" || key === "look_blocks" ? note(f) : ""}`} status={statusOf(f)} enabled={f.enabled as boolean} disabled={!canWrite} />;
             }),
         }))}
       />
@@ -114,12 +115,11 @@ export default async function AdminFlagsPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="What students can open" description="Choose what students see. Hidden = not shown. Live = shown but locked (“coming soon”). Unlock = open." />
-      <div className="grid grid-cols-3 gap-3">
+      <PageHeader title="What students can open" description="On: students can use it. Off: students do not see it at all." />
+      <div className="grid grid-cols-2 gap-3">
         {[
-          ["unlocked", "open to students", "bg-status-success-bg text-status-success-fg"],
-          ["live", "shown as coming soon", "bg-status-pending-bg text-status-pending-fg"],
-          ["off", "hidden", "bg-status-info-bg text-status-info-fg"],
+          ["unlocked", "on", "bg-status-success-bg text-status-success-fg"],
+          ["off", "off", "bg-status-info-bg text-status-info-fg"],
         ].map(([k, l, tone]) => (
           <div key={k} className={`rounded-2xl border-2 border-foreground p-4 ${tone}`}>
             <p className="text-3xl font-black tabular-nums">{counts[k] ?? 0}</p>
@@ -137,7 +137,7 @@ export default async function AdminFlagsPage() {
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {items.map((f) => {
                 const key = String(f.key);
-                return <FlagToggle key={key} flagKey={key} label={LABELS[key] ?? key} description={EXTRA[key] ?? desc.get(key)} status={statusOf(f)} enabled={f.enabled as boolean} disabled={!canWrite} />;
+                return <FlagToggle key={key} flagKey={key} label={LABELS[key] ?? key} description={`${EXTRA[key] ?? desc.get(key) ?? ""}${key === "ui_v2" || key === "look_blocks" ? note(f) : ""}`} status={statusOf(f)} enabled={f.enabled as boolean} disabled={!canWrite} />;
               })}
             </div>
           </section>

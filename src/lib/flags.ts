@@ -1,12 +1,12 @@
 /**
  * Feature flags (v5.1 A2): per-tool go-live control for the admin.
  *
- * Each feature has a three-state `status`:
- *   - "off"      → hidden entirely. No card on the practice hub, and the
- *                  route shows the "not available" screen.
- *   - "live"     → students SEE the section exists (card on the hub with a
- *                  locked "yet to be live" state) but the content is locked.
- *   - "unlocked" → full content access.
+ * The owner sees two answers, On and Off (23 Dec 2026). Stored `status`:
+ *   - "unlocked" → On: students can use it.
+ *   - "off"      → Off: no trace of it for students.
+ *   - "live"     → an older value ("shown, but locked"). Read as Off, so nothing
+ *                  tells students about a tool that is not open. Only the two
+ *                  look switches keep it: there it means "admins only, to check".
  */
 
 import "server-only";
@@ -53,6 +53,14 @@ export function withDefaults(flags: Record<string, FlagStatus>): Record<string, 
   return flags;
 }
 
+/** The switches where "live" still means something (admins only): src/lib/ui/v2.ts and look.ts. */
+const LOOKS = new Set(["ui_v2", "look_blocks"]);
+
+/** A stored state as it counts: On, Off, or (for a look) admins only. Pure. */
+export function plainState(key: string, status: FlagStatus): FlagStatus {
+  return status === "live" && !LOOKS.has(key) ? "off" : status;
+}
+
 const CACHE_TTL_MS = 30_000;
 /** A failed read may fall back to a last-known-good set only within this bound. */
 const MAX_STALE_MS = 5 * 60_000;
@@ -76,7 +84,7 @@ export async function readFlagsResult(): Promise<FlagsResult> {
       const { data, error } = await admin.from("feature_flags").select("key, status");
       if (error) throw error;
       const flags: Record<string, FlagStatus> = {};
-      for (const f of data ?? []) flags[String(f.key)] = (f.status as FlagStatus) ?? "unlocked";
+      for (const f of data ?? []) flags[String(f.key)] = plainState(String(f.key), (f.status as FlagStatus) ?? "unlocked");
       withDefaults(flags);
       cache = { at: Date.now(), flags };
       return { ready: true, flags };
@@ -103,13 +111,12 @@ export async function isFeatureEnabled(key: FeatureKey): Promise<boolean> {
   return (await readFlags())[key] === "unlocked";
 }
 
-/** Is the section VISIBLE to students at all? (live or unlocked.) */
+/** Is the section visible to students at all? The same as open: nothing is shown locked any more. */
 export async function isFeatureLive(key: FeatureKey): Promise<boolean> {
-  const s = (await readFlags())[key];
-  return s === "live" || s === "unlocked";
+  return isFeatureEnabled(key);
 }
 
-/** The raw three-state value for a feature. */
+/** The state for a feature: On ("unlocked") or Off. */
 export async function getFeatureStatus(key: FeatureKey): Promise<FlagStatus> {
   return (await readFlags())[key] ?? "off";
 }
@@ -117,9 +124,8 @@ export async function getFeatureStatus(key: FeatureKey): Promise<FlagStatus> {
 /**
  * Server-side feature gate for CONTENT routes. Pages call this in their server
  * component:
- *   - unlocked → render.
- *   - live     → redirect to the "yet to be live" locked screen.
- *   - off      → redirect to the "not available" screen.
+ *   - on  → render.
+ *   - off → a plain "nothing here" page that never names the tool.
  * This is the route-level enforcement: the admin toggle is real, not just a
  * hidden card.
  */
@@ -128,8 +134,5 @@ import { redirect } from "next/navigation";
 export async function requireFeature(key: FeatureKey): Promise<boolean> {
   const s = (await readFlags())[key];
   if (s === "unlocked") return true;
-  if (s === "live") {
-    redirect(`/practice/not-available?feature=${encodeURIComponent(key)}&state=live`);
-  }
-  redirect(`/practice/not-available?feature=${encodeURIComponent(key)}`);
+  redirect("/practice/not-available");
 }
