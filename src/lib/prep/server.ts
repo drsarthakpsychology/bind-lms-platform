@@ -413,7 +413,7 @@ export async function abandonMockAttempt(userId: string, attemptId: string, now 
 
 /* -------------------------------------------------------- interviews */
 
-export type InterviewItem = { id: string; answer: string; covered: string[]; flags: string[]; pct: number; feedback?: string | null };
+export type InterviewItem = { id: string; answer: string; covered: string[]; flags: string[]; pct: number; feedback?: string | null; /** Not finished yet: `answer` is what is typed so far. */ open?: boolean };
 
 /** Parse the stored `items` jsonb into typed items, dropping anything malformed. */
 function normalizeItems(v: unknown): InterviewItem[] {
@@ -425,7 +425,7 @@ function normalizeItems(v: unknown): InterviewItem[] {
     const flags = Array.isArray(it.flags) ? (it.flags as unknown[]).filter((x): x is string => typeof x === "string") : [];
     const pct = num(it.pct);
     const feedback = typeof it.feedback === "string" ? it.feedback : null;
-    return id ? [{ id, answer, covered, flags, pct, feedback }] : [];
+    return id ? [{ id, answer, covered, flags, pct, feedback, ...(it.open === true ? { open: true } : {}) }] : [];
   });
 }
 
@@ -436,22 +436,38 @@ export async function saveInterview(userId: string, goal: PrepExam | null, items
   return safe(db.from("prep_interview_sessions").insert({ user_id: userId, goal, created_at: now.toISOString(), updated_at: now.toISOString(), items, score, complete: true }));
 }
 
-/** Save one question's answer into a session. Idempotent per session + question: the same question id is replaced, never duplicated. */
-export async function saveInterviewProgress(userId: string, sessionId: string, item: InterviewItem, now = new Date()): Promise<boolean> {
+/**
+ * Save one question of an interview: a finished answer, or (item.open) the
+ * words typed so far, which never replace a finished answer. `panel` is every
+ * question of the interview in order, so it can be opened whole on another
+ * device. The row is written only if nobody changed it since it was read.
+ */
+export async function saveInterviewProgress(userId: string, sessionId: string, item: InterviewItem, panel: readonly string[] = [], now = new Date()): Promise<boolean> {
   const db = admin();
   if (!db || !userId || !sessionId) return false;
-  const list = await rows(db.from("prep_interview_sessions").select("id, items").eq("user_id", userId).eq("session_id", sessionId).limit(1));
-  const row = list[0];
-  if (!row) {
-    return safe(db.from("prep_interview_sessions").insert({ user_id: userId, session_id: sessionId, goal: null, complete: false, created_at: now.toISOString(), updated_at: now.toISOString(), items: [item], score: null }));
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const list = await rows(db.from("prep_interview_sessions").select("id, items, complete, updated_at").eq("user_id", userId).eq("session_id", sessionId).limit(1));
+    const row = list[0];
+    if (item.open && row?.complete === true) return true;
+    const had = normalizeItems(row?.items);
+    if (item.open && had.some((x) => x.id === item.id && !x.open)) return true;
+    const blank = (id: string): InterviewItem => ({ id, answer: "", covered: [], flags: [], pct: 0, feedback: null, open: true });
+    // In panel order; a finished interview takes no blanks.
+    const ids = row?.complete === true ? had.map((x) => x.id) : [...panel, ...had.map((x) => x.id).filter((id) => !panel.includes(id))];
+    if (!ids.includes(item.id)) ids.push(item.id);
+    const items = ids.map((id) => (id === item.id ? item : (had.find((x) => x.id === id) ?? blank(id))));
+    const stamp = now.toISOString();
+    if (!row) {
+      if (await safe(db.from("prep_interview_sessions").insert({ user_id: userId, session_id: sessionId, goal: null, complete: false, created_at: stamp, updated_at: stamp, items, score: null }))) return true;
+      continue; // Made by another save a moment ago, or a failed write: read again.
+    }
+    const q = db.from("prep_interview_sessions").update({ items, updated_at: stamp }).eq("id", row.id);
+    if ((await rows(q.eq("updated_at", row.updated_at).select("id"))).length) return true;
   }
-  const items = normalizeItems(row.items);
-  const i = items.findIndex((x) => x.id === item.id);
-  const next = i >= 0 ? items.map((x, j) => (j === i ? item : x)) : [...items, item];
-  return safe(db.from("prep_interview_sessions").update({ items: next, updated_at: now.toISOString() }).eq("id", row.id));
+  return false;
 }
 
-/** Mark a session complete and compute its final score once from the saved answers. */
+/** Finish an interview, or end it early: the score comes once from the finished answers. One with no finished answer is removed. */
 export async function completeInterview(userId: string, sessionId: string, now = new Date()): Promise<{ saved: boolean; score: number }> {
   const db = admin();
   if (!db || !userId || !sessionId) return { saved: false, score: 0 };
@@ -459,30 +475,31 @@ export async function completeInterview(userId: string, sessionId: string, now =
   const row = list[0];
   if (!row) return { saved: false, score: 0 };
   if (row.complete === true) return { saved: true, score: num(row.score) };
-  const items = normalizeItems(row.items);
-  const score = items.length ? Math.round(items.reduce((a, x) => a + x.pct, 0) / items.length) : 0;
-  const saved = await safe(db.from("prep_interview_sessions").update({ complete: true, score, updated_at: now.toISOString() }).eq("id", row.id));
+  const items = normalizeItems(row.items).filter((x) => !x.open);
+  if (!items.length) return { saved: await safe(db.from("prep_interview_sessions").delete().eq("id", row.id)), score: 0 };
+  const score = Math.round(items.reduce((a, x) => a + x.pct, 0) / items.length);
+  const saved = await safe(db.from("prep_interview_sessions").update({ complete: true, items, score, updated_at: now.toISOString() }).eq("id", row.id));
   return { saved, score };
 }
 
 /** The most recent panel this student started but never finished, if any. */
-export async function loadUnfinishedInterview(userId: string): Promise<{ sessionId: string; items: InterviewItem[] } | null> {
+export async function loadUnfinishedInterview(userId: string): Promise<{ sessionId: string; items: InterviewItem[]; at: number } | null> {
   const db = admin();
   if (!db || !userId) return null;
-  const list = await rows(db.from("prep_interview_sessions").select("session_id, items").eq("user_id", userId).eq("complete", false).order("updated_at", { ascending: false }).limit(1));
+  const list = await rows(db.from("prep_interview_sessions").select("session_id, items, updated_at").eq("user_id", userId).eq("complete", false).order("updated_at", { ascending: false }).limit(1));
   const row = list[0];
   if (!row || typeof row.session_id !== "string" || !row.session_id) return null;
   const items = normalizeItems(row.items);
   if (!items.length) return null;
-  return { sessionId: row.session_id, items };
+  return { sessionId: row.session_id, items, at: Date.parse(String(row.updated_at)) || 0 };
 }
 
 /** Interview ids this student has already answered (finished panels), and how many. */
-export async function loadInterviewHistory(userId: string): Promise<{ sessions: number; seen: Set<string> }> {
+export async function loadInterviewHistory(userId: string): Promise<{ sessions: number; seen: Set<string>; /** The last finished ones, newest first. */ ended: string[] }> {
   const db = admin();
-  if (!db || !userId) return { sessions: 0, seen: new Set() };
-  const list = await rows(db.from("prep_interview_sessions").select("items").eq("user_id", userId).eq("complete", true).order("created_at", { ascending: false }).limit(50));
+  if (!db || !userId) return { sessions: 0, seen: new Set(), ended: [] };
+  const list = await rows(db.from("prep_interview_sessions").select("items, session_id").eq("user_id", userId).eq("complete", true).order("created_at", { ascending: false }).limit(50));
   const seen = new Set<string>();
   for (const r of list) for (const it of normalizeItems(r.items)) seen.add(it.id);
-  return { sessions: list.length, seen };
+  return { sessions: list.length, seen, ended: list.flatMap((r) => (typeof r.session_id === "string" ? [r.session_id] : [])).slice(0, 20) };
 }

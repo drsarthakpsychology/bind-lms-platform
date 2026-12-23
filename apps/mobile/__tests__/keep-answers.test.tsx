@@ -9,6 +9,7 @@ import type { LearnState } from "@/api/contract";
 import * as fx from "@/api/mock/fixtures";
 import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
+import { InterviewScreen } from "@/interview/screen";
 import { clearAccountKeys } from "@/lib/sign-out-clean";
 import { CheckpointScreen } from "@/screens/study/quiz";
 import { currentTry, withOpen } from "@/study/kept-test";
@@ -122,4 +123,67 @@ describe("which try goes on", () => {
     const s = withOpen(fx.learnState, "t", o({ at: 9, r: 1, p: [-1, -1] }));
     expect(currentTry(null, withOpen(s, "t", o({ at: 99 })), "t")).toBeNull();
   });
+});
+
+describe("a practice interview left halfway", () => {
+  const answerOne = async () => {
+    await fireEvent.changeText(await screen.findByTestId("interview-answer"), "My first answer");
+    await fireEvent.press(screen.getByTestId("interview-next"));
+    const mark = screen.queryByTestId("interview-mark");
+    if (mark) await fireEvent.press(mark);
+    await fireEvent.press(await screen.findByTestId("cover-0"));
+    // A button holds off a double tap for half a second.
+    await act(async () => void (await new Promise((r) => setTimeout(r, 600))));
+    await fireEvent.press(screen.getByTestId("interview-continue"));
+  };
+  const begin = async () => {
+    await render(<InterviewScreen />);
+    await fireEvent.press(await screen.findByTestId("interview-start"));
+  };
+
+  it("comes back to the same question with the words typed, on this phone and on another", async () => {
+    await begin();
+    await answerOne();
+    await fireEvent.changeText(await screen.findByTestId("interview-answer"), "Half a thou");
+    await fireEvent.press(screen.getByTestId("close"));
+    await kill();
+    await render(<InterviewScreen />);
+    await screen.findByTestId("interview-back-again");
+    expect(screen.getByTestId("interview-answer").props.value).toBe("Half a thou");
+    await kill();
+    await clearAccountKeys(); // another phone
+    await render(<InterviewScreen />);
+    await screen.findByTestId("interview-back-again");
+    expect(screen.getByTestId("interview-answer").props.value).toBe("Half a thou");
+  });
+
+  it("carries on with no internet, and Start again begins empty", async () => {
+    await begin();
+    await answerOne();
+    await fireEvent.changeText(await screen.findByTestId("interview-answer"), "Offline words");
+    await kill();
+    const get = jest.spyOn(api, "get").mockImplementation((() => Promise.reject(new Error("offline"))) as never);
+    await render(<InterviewScreen />);
+    await screen.findByTestId("interview-back-again", {}, { timeout: 4000 });
+    expect(screen.getByTestId("interview-answer").props.value).toBe("Offline words");
+    await kill();
+    get.mockRestore();
+    await render(<InterviewScreen />);
+    await fireEvent.press(await screen.findByTestId("interview-restart"));
+    expect((await screen.findByTestId("interview-answer")).props.value).toBe("");
+    expect(screen.queryByTestId("interview-back-again")).toBeNull();
+  });
+
+  it("a finished round is saved and does not come back", async () => {
+    await begin();
+    for (let k = 0; k < 5; k++) {
+      await answerOne();
+      await act(async () => void (await new Promise((r) => setTimeout(r, 600))));
+    }
+    await screen.findByTestId("interview-result");
+    await screen.findByText("Saved to your progress.");
+    await kill();
+    await render(<InterviewScreen />);
+    expect(await screen.findByTestId("interview-start")).toBeTruthy();
+  }, 20_000);
 });

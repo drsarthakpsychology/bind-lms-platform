@@ -420,7 +420,11 @@ export type PrepMockResult = { v: 1; id: string; specId: string; title: string; 
 
 /** GET /prep/long, /prep/long/:subject, /prep/long/:subject/:topic, /prep/long/:subject/:topic/:id : long answers (written answers, read and compared). */
 /** GET /prep/interview: a five-question panel (the website's pickPanel). The rubric and model answer come only after answering (POST /play/prep/interviewReveal). */
-export type PrepInterview = { v: 1; questions: { id: string; category: string; question: string; followUp: string | null }[]; saving: boolean };
+export type PrepInterview = { v: 1; questions: { id: string; category: string; question: string; followUp: string | null }[];
+  /** The interview not finished yet, on any device, and the ids of the last finished ones. Older servers send neither. */
+  resume?: { sessionId: string; at: number; questions: { id: string; category: string; question: string; followUp: string | null }[]; items: { id: string; answer: string; covered: string[]; flags: string[]; feedback: string | null; pct: number; open?: boolean }[] } | null;
+  ended?: string[];
+  saving: boolean };
 export type PrepLong = { v: 1; level: "home" | "subject" | "topic" | "question"; data: Record<string, unknown> };
 
 // ===========================================================================
