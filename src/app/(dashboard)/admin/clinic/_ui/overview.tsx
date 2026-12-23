@@ -149,6 +149,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
                           {c.onLeave ? `, ${c.onLeave} on leave` : ""}
                         </span>
                       )}
+                      {!off && s.date > data.today && !isOpdKind(s.kind) ? <span className="type-small">The QR opens on the day: Start tracking, then Show code.</span> : null}
                       {!off && s.tracking?.ready ? <span className="type-small text-muted-foreground">{s.tracking.line}</span> : null}
                     </span>
                     {!off ? (

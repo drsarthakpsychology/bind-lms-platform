@@ -3,6 +3,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { useAdminAction } from "@/admin/api";
+import { todayIst } from "@/admin/format";
 import { ActionBar, ConfirmSheet, OptionRow, SmallButton, Status } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Panel } from "@/admin/ui";
@@ -74,6 +75,7 @@ export function TrackingPanel({ d, onCode }: { d: AdminSessionDetail; onCode: ()
       </View>
     );
   }
+  const coming = s.date > todayIst();
   const go = (action: "start" | "stop" | "resume" | "end" | "reopen", done: string) => void once(() => run("clinic", () => adminClinicCalls.track(s.id, action), { done, tag: action }));
   const end = () =>
     void once(async () => {
@@ -88,7 +90,7 @@ export function TrackingPanel({ d, onCode }: { d: AdminSessionDetail; onCode: ()
       </Status>
       {t.state === "not_started" ? (
         <T v="small" tone="muted">
-          Students cannot scan until you press Start.
+          {coming ? "The QR opens on the day of the class. On that day press Start tracking here, then Show code." : "Students cannot scan until you press Start."}
         </T>
       ) : null}
       {t.onTimeUntil && (t.state === "tracking" || t.state === "stopped") ? (
