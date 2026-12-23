@@ -8,7 +8,7 @@ import { session } from "@/auth";
 import { AdminSessionScreen, ROSTER_CHIPS } from "@/clinic/admin/session";
 import { cohortStore } from "@/clinic/api";
 import { clinicMock } from "@/clinic/mock";
-import { render } from "./utils";
+import { pickFilter, render } from "./utils";
 
 /**
  * Round 17, admin convenience in the app: finding one student in a long list
@@ -118,7 +118,7 @@ describe("attendance: the finder", () => {
     expect(screen.queryByTestId("tile-all")).toBeNull();
     expect(ROSTER_CHIPS.map((x) => x.label)).toEqual(["Everyone", "In", "Left", "Not here", "Late", "On leave"]);
     clinicMock.state().scans[`${c.id}|u-student`] = { inAt: new Date().toISOString(), outAt: null, manual: false, note: null };
-    await fireEvent.press(screen.getByTestId("roster-find-chips-in"));
+    await pickFilter("roster-find-filter", "roster-find-chips-in");
     await wf(() => expect(screen.queryByTestId("roster-u3")).toBeNull());
   });
 

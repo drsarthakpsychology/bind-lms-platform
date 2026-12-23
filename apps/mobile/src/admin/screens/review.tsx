@@ -4,7 +4,7 @@ import { openLink } from "@/lib/open";
 import { FileText, Mic } from "lucide-react-native";
 import { View } from "react-native";
 
-import { Button, Chips, Field, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
+import { Button, Field, Row, RowList, RowsSkeleton, Sheet, T, Filters, filterGroup } from "@/ds";
 import { EmptyState, Screen, Locked } from "../ui";
 import { messageOf } from "@/api/errors";
 import { pushOnce } from "@/api/prefetch";
@@ -155,16 +155,11 @@ function Submissions() {
   const [open, setOpen] = React.useState<Submission | null>(null);
   return (
     <>
-      <Chips
-        label="Show"
-        value={status}
-        onChange={setStatus}
-        options={[
+      <Filters testID="subs-filter" groups={[filterGroup({ label: "Show", value: status, onChange: setStatus, testID: "subs-show", say: true, options: [
           { id: "pending" as const, name: "Waiting" },
           { id: "graded" as const, name: "Graded" },
           { id: "" as const, name: "All" },
-        ]}
-      />
+        ] })]} />
       <Loaded q={q} soon what="hand-ins" skeleton={<RowsSkeleton rows={4} />}>
         {(d) =>
           d.items.length ? (

@@ -6,7 +6,7 @@ import * as React from "react";
 import { Image, View } from "react-native";
 
 import { messageOf } from "@/api/errors";
-import { Button, Chips, Field, Row, RowList, RowsSkeleton, Sheet, SwitchRow, T } from "@/ds";
+import { Button, Chips, Field, Row, RowList, RowsSkeleton, Sheet, SwitchRow, T, FilterRow, filterGroup } from "@/ds";
 import { EmptyState, Screen, Locked } from "../ui";
 import { Enter } from "@/motion";
 import { toast } from "@/ds/toast";
@@ -15,7 +15,7 @@ import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useBadges, useCertTypes, useCertificates, useEligible, useRefreshAdmin, useStudents, useStudioSettings } from "../api";
 import { KIND_DEFAULTS, type BadgeRow, type CertRow, type CertStatus, type CertType, type CertTypeList, type RuleKind, type StudioSignatory, type TypeRule } from "../extra";
 import { day, plural, type Tone } from "../format";
-import { Block, ConfirmSheet, Facts, FilterChips, Loaded, Meter, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
+import { Block, ConfirmSheet, Facts, Loaded, Meter, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
 import { openStudent } from "../nav";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
 import { pickSignature } from "../signature-pick";
@@ -155,10 +155,14 @@ function Issued({ openId }: { openId?: string }) {
   const [revoking, setRevoking] = React.useState<CertRow | null>(null);
   return (
     <>
-      <View style={{ flexDirection: "row" }}>
+      <FilterRow
+        testID="certs-filter"
+        groups={[
+          filterGroup({ label: "Show", value: show, onChange: setShow, options: SHOW, testID: "certs-show" }),
+        ]}
+      >
         <SearchBox value={search} onChange={setSearch} placeholder="Name, title or number" label="Search certificates" testID="certs-search" />
-      </View>
-      <FilterChips label="Show" value={show} onChange={setShow} options={SHOW} testID="certs-show" />
+      </FilterRow>
       <Loaded q={q} soon what="certificates" skeleton={<RowsSkeleton rows={5} />}>
         {(d) => {
           const opened = d.items.find((x) => x.credentialId === open) ?? null;

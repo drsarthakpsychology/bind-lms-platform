@@ -4,12 +4,12 @@ import { go } from "@/api/prefetch";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Field, Row, RowsSkeleton, Sheet, T } from "@/ds";
+import { Button, Field, Row, RowsSkeleton, Sheet, T, Filters, filterGroup } from "@/ds";
 import { dur } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { useAdminAction } from "../api";
 import type { AdminLessonCourse, AdminLessonRow, CourseCohortChoices, LessonStatus } from "../contract";
-import { ConfirmSheet, FilterChips, Loaded, Notice, OptionRow, Quiet, SmallButton, Status } from "../kit";
+import { ConfirmSheet, Loaded, Notice, OptionRow, Quiet, SmallButton, Status } from "../kit";
 import { LectureUploader } from "../lecture-uploader";
 import { inOrder, orderChanges, placeWords, stepLecture, type Slot } from "../lecture-order";
 import { LESSON_ORDER, LESSON_STATUS, VIDEO_WORDS, courseTitleProblem, lessonTitleProblem, opsCalls, useCourseCohorts, useCourseMaterials, useCoursePeople, useLessons, weekFrom } from "../ops";
@@ -451,7 +451,7 @@ export function AdminLessonsScreen() {
               ) : null}
               {viewOnly ? null : <Button label="New course" icon={<Plus size={18} color={c.ink} />} onPress={() => setMaking(true)} testID="course-new" />}
               {dq.data ? <Button kind="quiet" label="Default task for new lectures" onPress={() => setDefaultOpen(true)} testID="task-default-open" /> : null}
-              {d.courses.length > 1 ? <FilterChips label="Course" value={course} onChange={setCourse} options={[{ id: "", name: "All" }, ...d.courses.map((x) => ({ id: x.id, name: x.title }))]} testID="lessons-course" /> : null}
+              {d.courses.length > 1 ? <Filters testID="lessons-filter" groups={[filterGroup({ label: "Course", value: course, onChange: setCourse, options: [{ id: "", name: "All" }, ...d.courses.map((x) => ({ id: x.id, name: x.title }))], testID: "lessons-course" })]} /> : null}
               {!d.courses.length ? <EmptyState title="No courses yet" body={viewOnly ? "A Super Admin makes the first course." : "Press New course to make the first one."} /> : null}
               {shown.map((x) => (
                 <Group key={x.id} title={x.published ? x.title : `${x.title} (draft)`} count={x.lessons.length || undefined} action={viewOnly ? undefined : { label: "Manage", onPress: () => setManage(x.id), testID: `course-manage-${x.id}` }}>

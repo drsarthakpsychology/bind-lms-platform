@@ -7,9 +7,9 @@ import type * as W from "@/api/contract";
 import { ApiFailure, messageOf } from "@/api/errors";
 import { useRefreshAdmin } from "@/admin/api";
 import { findIn } from "@/admin/find";
-import { FilterChips, Quiet, SearchBox, Tag } from "@/admin/kit";
+import { Quiet, SearchBox, Tag } from "@/admin/kit";
 import { EmptyState, Pinned, Screen, SlotRows } from "@/admin/ui";
-import { Button, Field, Row, Sheet, T, screenList, toast } from "@/ds";
+import { Button, Field, Row, Sheet, T, screenList, toast, FilterRow, filterGroup } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
 import { space } from "@/theme";
@@ -123,10 +123,14 @@ function PapersBody({ d, filter, setFilter }: { d: AdminPapers; filter: W.Clinic
     <View style={{ gap: space[4] }}>
       <Pinned>
         <View style={{ gap: space[2] }}>
-          <View style={{ flexDirection: "row" }}>
+          <FilterRow
+            testID="papers-find"
+            groups={[
+              filterGroup({ label: "Show", value: filter, onChange: setFilter, testID: "papers-filter", options: ORDER.map((f) => ({ id: f, name: FILTER_NAME[f], count: counts?.[f] })), none: "waiting", say: true }),
+            ]}
+          >
             <SearchBox value={query} onChange={setQuery} placeholder="Find a student" label="Find a student's papers by name or roll number" testID="papers-search" />
-          </View>
-          <FilterChips label="Show" value={filter} onChange={setFilter} testID="papers-filter" options={ORDER.map((f) => ({ id: f, name: FILTER_NAME[f], count: counts?.[f] }))} />
+          </FilterRow>
         </View>
       </Pinned>
       <SlotRows

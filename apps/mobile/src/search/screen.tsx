@@ -10,7 +10,7 @@ import { useNotes, useTerms } from "@/api/learn";
 import { useOffline } from "@/api/online";
 import { pushOnce } from "@/api/prefetch";
 import { courseQuery, useCourses, useLibraryMedicines, useMe, useStudyHome } from "@/api/queries";
-import { Chips, Label, OfflineLine, QuietEmpty, RoundButton, Row, RowList, Skeleton, T } from "@/ds";
+import { Label, OfflineLine, QuietEmpty, RoundButton, Row, RowList, Skeleton, T, Filters, filterGroup } from "@/ds";
 import { CALM_TOOLS } from "@/calm/data";
 import { FORMAT_LABEL } from "@/casebook/types";
 import { useCasebook, useLabHome, type Case } from "@/lab/data";
@@ -302,7 +302,7 @@ function SearchPage() {
             </>
           ) : hits.length ? (
             <>
-              {present.length > 1 ? <Chips scroll label="Show" value={filter === "all" || present.some((g) => g.id === filter) ? filter : "all"} onChange={setFilter} options={[{ id: "all" as Filter, name: "All" }, ...present.map((g) => ({ id: g.id as Filter, name: g.name }))]} /> : null}
+              {present.length > 1 ? <Filters testID="search-filter" groups={[filterGroup({ label: "Show", testID: "search-show", value: filter === "all" || present.some((g) => g.id === filter) ? filter : "all", onChange: setFilter, options: [{ id: "all" as Filter, name: "All" }, ...present.map((g) => ({ id: g.id as Filter, name: g.name }))] })]} /> : null}
               {shown.map((g) => {
                 const rows = hits.filter((h) => h.type === g.id);
                 return (

@@ -18,7 +18,7 @@ import { clinicMock } from "@/clinic/mock";
 import { adminOnlineCalls } from "@/clinic/online";
 import * as S from "@/clinic/safe";
 import { AttendanceScreen } from "@/clinic/screens/attendance";
-import { render } from "./utils";
+import { pickFilter, render } from "./utils";
 
 const wf = (fn: () => void) => waitFor(fn, { timeout: 8000 });
 jest.setTimeout(30_000);
@@ -91,11 +91,11 @@ describe("on screen", () => {
     await wf(() => expect(screen.getByTestId("roster-u-student-online")).toBeTruthy());
     expect(within(screen.getByTestId("roster-u-student-online")).getByText("Online")).toBeTruthy();
     // An Online chip, and online rows are not counted under In or Left.
-    await fireEvent.press(screen.getByTestId("roster-find-chips-online"));
+    await pickFilter("roster-find-filter", "roster-find-chips-online");
     await wf(() => expect(screen.getByTestId("roster-u-student")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("roster-find-chips-out"));
+    await pickFilter("roster-find-filter", "roster-find-chips-out");
     await wf(() => expect(screen.queryByTestId("roster-u-student")).toBeNull());
-    await fireEvent.press(screen.getByTestId("roster-find-chips-in"));
+    await pickFilter("roster-find-filter", "roster-find-chips-in");
     await wf(() => expect(screen.queryByTestId("roster-u-student")).toBeNull());
 
     await signInAs("ananya@example.com");

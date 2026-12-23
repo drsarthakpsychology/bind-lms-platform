@@ -4,7 +4,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { go } from "@/api/prefetch";
-import { Chips, Label, QuietEmpty, Row, RowList, RowsSkeleton, T } from "@/ds";
+import { Label, QuietEmpty, Row, RowList, RowsSkeleton, T, Filters, filterGroup } from "@/ds";
 import { Enter } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { KindTag, Loads, LookupScreen, SearchField } from "./kit";
@@ -175,7 +175,7 @@ export function QuickBrowse({ initialType, initialQuery = "", also = true }: { i
               <Mine lib={lib} />
               <View style={{ gap: space[3] }}>
                 <Label>Browse</Label>
-                <Chips scroll label="Show" options={lib.types.map((t) => ({ id: t.id, name: t.label }))} value={lib.types.some((t) => t.id === type) ? type : (lib.types[0]?.id ?? "criteria")} onChange={setType} />
+                <Filters testID="qn-filter" groups={[filterGroup({ label: "Show", options: lib.types.map((t) => ({ id: t.id, name: t.label })), value: lib.types.some((t) => t.id === type) ? type : (lib.types[0]?.id ?? "criteria"), onChange: setType, testID: "qn-type", say: true })]} />
               </View>
               <Shelf lib={lib} type={lib.types.some((t) => t.id === type) ? type : (lib.types[0]?.id ?? "criteria")} />
               {also ? (

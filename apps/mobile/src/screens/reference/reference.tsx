@@ -6,7 +6,7 @@ import { View } from "react-native";
 import type { RefEntry, RefIndexItem, RefKind } from "@/api/adapt-learn";
 import { useTerm, useTerms } from "@/api/learn";
 import { go, pushOnce } from "@/api/prefetch";
-import { Button, Chips, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, screenList, Sheet, Skeleton, SkeletonReading, Stone, T } from "@/ds";
+import { Button, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, screenList, Sheet, Skeleton, SkeletonReading, Stone, T, FilterRow, filterGroup } from "@/ds";
 import { Block, Bullets, FactStrip, LinkCard, Loads, LookupScreen, QuietError, PairTable, PinButton, SearchField, type Fact } from "@/library/kit";
 import { pinnedRefs, recentRefs } from "@/library/pins";
 import { ReadingSize } from "@/lib/reading";
@@ -132,19 +132,19 @@ export function ReferenceScreen() {
   return (
     <Screen area="library" testID="reference" title="Quick reference" lead={n ? `${n} cards, A to Z` : "Disorders, medicines and words"} gap={space[5]} onRefresh={() => void query.refetch()} refreshing={query.isRefetching} list={list}>
       <View style={{ gap: space[3] }}>
-        <SearchField testID="reference-search" value={q} onChange={setQ} placeholder="Search a disorder, medicine or word" label="Search the Quick reference" />
-        <Chips
-          scroll
-          label="Show"
-          options={[
+        <FilterRow
+          testID="reference-filter"
+          groups={[
+            filterGroup({ label: "Show", testID: "reference-show", options: [
             { id: "all", name: "All" },
             { id: "disorder", name: "Disorders" },
             { id: "medicine", name: "Medicines" },
             { id: "term", name: "Words" },
+          ], value: kind, onChange: setKind }),
           ]}
-          value={kind}
-          onChange={setKind}
-        />
+        >
+          <SearchField testID="reference-search" value={q} onChange={setQ} placeholder="Search a disorder, medicine or word" label="Search the Quick reference" />
+        </FilterRow>
       </View>
       <Loads q={query} soon="/study/reference" what="the Quick reference" skeleton={<RowsSkeleton rows={8} />}>
         {(d) => {
