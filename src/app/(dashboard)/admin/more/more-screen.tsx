@@ -18,7 +18,7 @@ const PLACE_ART: Record<string, ArtKind> = { Messages: "mail", Admissions: "join
 /** Blocks: one tile for each place that is not on the bar. Its pages are the tabs at the top of the place, so they are named here, not listed again. */
 function MorePlaces({ viewOnly }: { viewOnly: boolean }) {
   return (
-    <TileGrid label="Places">
+    <TileGrid label="Places" className="lg:grid-cols-2!">
       {blocksMoreGroups(viewOnly).map((g) => (
         <Tile key={g.title} size={2} art={PLACE_ART[g.title]} href={g.rows[0].href} title={g.title} meta={g.rows.filter((r) => r.label !== g.title).slice(0, 3).map((r) => r.label).join(", ")} className="ds-tile-hub" />
       ))}

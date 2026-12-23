@@ -1,3 +1,4 @@
+import type * as React from "react";
 import Link from "next/link";
 import { QrCode } from "lucide-react";
 
@@ -5,7 +6,7 @@ import { KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
 import type { ClinicAdminOverview, ClinicCohortRef, ClinicSession } from "@/lib/clinic/types";
 import { isOpdKind } from "@/lib/clinic/scannable";
 import { cn } from "@/lib/utils";
-import { Block, Empty, Rows, RowItem, Status, btn, nameLink } from "../../_v2/kit";
+import { Block, Empty, Rows, RowItem, Status, btn, nameLink, More } from "../../_v2/kit";
 import { StartButton, type ToolsApi } from "./attendance-tools";
 import { StartBanner } from "./start-banner";
 import { DayControl, SessionActions, type SessionDayActions } from "./session-day";
@@ -126,7 +127,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
       ) : null}
       <Block title={isToday ? "Today" : dayLong(day)}>
         {data.pendingLeave || data.logsDue || late(data.sessions) ? (
-          <p className="mb-3 flex min-w-0 flex-wrap gap-x-4 gap-y-1 type-small type-num">
+          <p className="mb-3 flex min-w-0 flex-wrap gap-x-4 gap-y-1 type-small type-num [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center lg:[&>a]:min-h-0">
             {late(data.sessions) ? <span>{late(data.sessions)} late</span> : null}
             {data.pendingLeave ? (
               <Link href={`/admin/clinic/leave${q}`} className={nameLink}>
@@ -182,10 +183,10 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
                     ) : null}
                   </div>
                   {write ? (
-                    <div className="mt-3 flex min-w-0 flex-col gap-2">
+                    <ChangeSession>
                       {calendar ? <SessionQuickEdit s={s} cohorts={data.cohorts} patch={write.patchSession} dayBase={base} /> : null}
                       <SessionActions s={s} removable={s.removable} removeKeeps={s.removeKeeps ?? null} api={write} hideCancel={Boolean(calendar)} />
-                    </div>
+                    </ChangeSession>
                   ) : null}
                 </RowItem>
               );
@@ -211,6 +212,12 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
     </div>
     </UndoProvider>
   );
+}
+
+/** Edit, cancel and remove. Blocks: behind one line, so today's list shows who came and nothing is removed by a slip. */
+function ChangeSession({ children }: { children: React.ReactNode }) {
+  const body = <div className="flex min-w-0 flex-col gap-2">{children}</div>;
+  return <BlocksSwitch next={<More summary="Change this session" className="border-t-0 pt-0">{body}</More>} old={<div className="mt-3">{body}</div>} />;
 }
 
 /** How many came late across the day's sessions that are on. */

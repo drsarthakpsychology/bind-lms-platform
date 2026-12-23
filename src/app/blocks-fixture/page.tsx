@@ -18,7 +18,7 @@ import { ClinicView } from "@/app/(dashboard)/clinic/clinic-view";
 import ClinicLoading from "@/app/(dashboard)/clinic/loading";
 import PractiseLoading from "@/app/(dashboard)/practise/loading";
 import AdminLoading from "@/app/(dashboard)/admin/loading";
-import { BlocksProvider } from "@/components/ds/v2";
+import { BlocksProvider, UiV2Provider } from "@/components/ds/v2";
 import { addDays } from "@/components/clinic/format";
 import { At } from "./path";
 import { ClinicSample, MessagesSample, ReaderSample, StudentsSample, TeachingSample } from "./samples";
@@ -76,7 +76,7 @@ export default async function Fixture({ searchParams }: { searchParams: Promise<
     <At path={path} dark={dark === "1"}>
       <AppShell role={admin ? "admin" : "student"} mode={admin ? "admin" : "student"} blocks v2 showStudy flags={access.flags} clinic={!ended} scope={lo ? "lectures_only" : "full"} email="anika@example.com">
         {admin ? <AdminSectionTabs v2 blocks /> : null}
-        <BlocksProvider value>{body}</BlocksProvider>
+        <UiV2Provider value><BlocksProvider value>{body}</BlocksProvider></UiV2Provider>
       </AppShell>
     </At>
   );

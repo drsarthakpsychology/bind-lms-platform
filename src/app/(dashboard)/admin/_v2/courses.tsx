@@ -14,7 +14,7 @@ export type CourseRowV2 = { id: string; title: string; published: boolean; lesso
 function CourseTiles({ courses }: { courses: CourseRowV2[] }) {
   const list = [...courses].sort((a, b) => Number(b.published) - Number(a.published));
   return (
-    <TileGrid label="Courses" className="lg:grid-cols-3!">
+    <TileGrid label="Courses" className="ds-tiles-odd lg:grid-cols-3!">
       {list.map((c) => (
         <Tile key={c.id} tone={c.published ? "wash" : "plain"} size={1} href={`/admin/courses/${c.id}`} art="lectures" title={c.title} meta={`${c.lessons} ${c.lessons === 1 ? "lecture" : "lectures"}${c.published ? "" : ", draft"}`} className="ds-tile-hub" />
       ))}

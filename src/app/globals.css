@@ -2015,6 +2015,7 @@ html[data-cvd="on"] .bg-destructive {
   --ds-field-line: #767676;
   --ds-track: #d9dcf9;
   /* Tiles: fill, words, quiet words. */
+  --look-read: #2a37e8;
   --tile-blue: #2a37e8;
   --tile-on-blue: #ffffff;
   --tile-wash: #e8eafd;
@@ -2036,6 +2037,7 @@ html[data-cvd="on"] .bg-destructive {
   --chart-1: #7f8cff;
   --ds-field-line: #8a8a8a;
   --ds-track: #33365c;
+  --look-read: #7f8cff;
   --tile-blue: #3541f0;
   --tile-on-blue: #ffffff;
   --tile-wash: #20244f;
@@ -2088,10 +2090,14 @@ html[data-cvd="on"] .bg-destructive {
 .ds-tile-cell[data-size="2"] { grid-column: span 2; }
 /* A tile left alone takes the row. */
 .ds-tiles-fill > .ds-tile-cell:only-child { grid-column: 1 / -1; }
+/* On a phone the odd one out takes the row, so there is no hole. */
+@media (max-width: 1023px) {
+  .ds-tiles-odd > .ds-tile-cell:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
 /* Numbers side by side stand on one line, however many lines the names above them take. */
 .ds-tiles-line { grid-auto-rows: auto; }
 .ds-tiles-line > .ds-tile-cell { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; }
-.ds-tiles-line > .ds-tile-cell > .ds-tile { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+.ds-tiles-line > .ds-tile-cell > .ds-tile { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
 .ds-tiles-line > .ds-tile-cell .ds-tile-top { padding-bottom: 0.75rem; }
 .ds-tile {
   position: relative;
@@ -2162,7 +2168,7 @@ a.ds-tile:active { scale: 0.985; }
 
 /* ---- Admin pages (admin/_v2/kit.tsx): the same title, one row of tabs that looks like a place, a second that looks like a choice. ---- */
 @media (max-width: 767px) {
-  :root:has([data-look="blocks"]) [data-admin-v2] > header h1 { font-size: 1.75rem; line-height: 2.125rem; font-weight: 800; letter-spacing: -0.025em; }
+  :root:has([data-look="blocks"]) [data-admin-v2] > header :is(h1, p[class*="md:type-h1"]) { font-size: 1.75rem; line-height: 2.125rem; font-weight: 800; letter-spacing: -0.025em; }
 }
 :root:has([data-look="blocks"]) [data-in-tabs] { display: none; }
 :root:has([data-look="blocks"]) [data-view-tabs] { border-bottom: 0; }

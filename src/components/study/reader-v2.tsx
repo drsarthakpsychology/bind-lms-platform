@@ -103,7 +103,7 @@ export function SectionReaderV2(props: SectionReaderProps) {
             <div className="flex items-center gap-3">
               <div className="flex flex-1 gap-1" aria-hidden>
                 {chunks.map((_, k) => (
-                  <span key={k} className={cn("h-1 flex-1 rounded-full transition-colors duration-[var(--ds-state)]", k <= step ? "bg-[var(--area-deep,var(--foreground))]" : "bg-[var(--ds-hairline)]")} />
+                  <span key={k} className={cn("h-1 flex-1 rounded-full transition-colors duration-[var(--ds-state)]", k <= step ? "bg-[var(--look-read,var(--foreground))]" : "bg-[var(--ds-hairline)]")} />
                 ))}
               </div>
               <span className="shrink-0 type-caption text-muted-foreground type-num">{atEnd ? "All parts read" : `Part ${step + 1} of ${chunks.length}`}</span>
