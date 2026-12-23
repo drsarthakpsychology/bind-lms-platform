@@ -203,7 +203,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
     "clinic_online_marks", "clinic_online_requests", "clinic_attendance", "clinic_case_logs", "clinic_case_extras", "clinic_case_quotas", "clinic_day_requests", "clinic_leave_requests",
     "clinic_leave_allowances", "clinic_leave_allowance_log", "clinic_opd_assignments", "clinic_opd_prefs", "clinic_team_members", "clinic_phone_sharing",
     // Their place in batches, courses and the OPD plan: without these a deleted person still counted and showed as a nameless row.
-    "cohort_members", "course_enrollments", "lesson_grants", "access_blocks", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_pairs", "clinic_opd_away", "clinic_opd_away_ranges",
+    "cohort_members", "course_enrollments", "lesson_grants", "access_blocks", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_pairs", "clinic_travel", "clinic_opd_away", "clinic_opd_away_ranges",
     "clinic_opd_round_prefs", "clinic_opd_round_invites", "clinic_opd_extra_interests", "clinic_opd_email_sends", "clinic_opd_events", "clinic_case_papers", "clinic_case_records", "clinic_attendance_removed",
     "cohort_goal_progress", "quest_progress", "practice_chains", "voice_metrics", "voice_sessions", "sct_panel_members",
   ].map((table) => ({ group: "learning" as const, table, col: "user_id" })),

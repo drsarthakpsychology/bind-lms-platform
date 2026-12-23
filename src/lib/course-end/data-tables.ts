@@ -63,6 +63,7 @@ export const DATA_GROUPS: readonly DataGroup[] = [
       t("clinic_opd_away", "Days you cannot come", { order: "date" }),
       t("clinic_opd_away_ranges", "Days off OPD"),
       t("clinic_day_requests", "Requests to change a day"),
+      t("clinic_travel", "Travel for your OPD days", { order: "day" }),
       t("clinic_opd_assignments", "OPD days"),
       t("clinic_opd_extra_interests", "Extra OPD days you asked for", { order: "extra_id" }),
       t("clinic_team_members", "Your OPD team", { order: "cohort_id" }),

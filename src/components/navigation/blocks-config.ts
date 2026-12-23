@@ -117,7 +117,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
       { href: "/admin/clinic/attendance" },
       { href: "/admin/clinic/requests", inside: ["/admin/clinic/leave", "/admin/clinic/online"] },
       { href: "/admin/clinic/allowances", rare: true },
-      { href: "/admin/clinic/opd-board", inside: ["/admin/clinic/opd-board/papers", "/admin/clinic/opd", "/admin/clinic/schedule", "/admin/clinic/teams"] },
+      { href: "/admin/clinic/opd-board", inside: ["/admin/clinic/opd-board/papers", "/admin/clinic/opd", "/admin/clinic/schedule", "/admin/clinic/teams", "/admin/clinic/travel"] },
       { href: "/admin/clinic/trackers", rare: true },
     ],
   },

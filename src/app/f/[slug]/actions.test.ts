@@ -65,7 +65,7 @@ describe("submitLinkForm", () => {
   });
   it("returns per question errors", async () => {
     const res = await submitLinkForm("dd43237dfa", fd({ full_name: "A", email_address: "x" }));
-    expect(res).toMatchObject({ ok: false, errors: { email_address: "Enter a valid email.", mobile_number: "Please fill this in." } });
+    expect(res).toMatchObject({ ok: false, errors: { email_address: "Enter a valid email, like name@gmail.com.", mobile_number: "Please fill this in." } });
     expect(insert).not.toHaveBeenCalled();
   });
   it("blocks when over the limit, but a counter outage still saves", async () => {

@@ -23,6 +23,7 @@ import * as s from "./schemas";
 import * as requests from "./requests";
 import { waitingRequests } from "./requests-count";
 import * as student from "./student";
+import * as travel from "./travel";
 
 export type ClinicActionResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; fields?: string[]; /** Why a scan step was refused (ClinicScanReason). */ reason?: string };
 
@@ -99,6 +100,20 @@ export async function clinicChooseBatch(input: unknown) {
     },
     "clinic",
   );
+}
+
+/* travel to an OPD day or event */
+export async function clinicMyTravel() {
+  return run("self", (p) => travel.getMyTravel(clinicDb(), p.id, null, Date.now()));
+}
+export async function clinicSaveTravel(input: unknown) {
+  return run("self", (p) => travel.saveTravel(clinicDb(), p.id, parse(travel.travelSchema, input), Date.now()), "clinic");
+}
+export async function clinicSaveHeldUp(input: unknown) {
+  return run("self", (p) => travel.saveHeldUp(clinicDb(), p.id, parse(travel.heldSchema, input), Date.now()), "clinic");
+}
+export async function clinicAdminTravel(cohortId?: string | null) {
+  return run("admin", (p) => travel.adminTravel(clinicDb(), cohort(cohortId), isSuperAdmin(p), Date.now()));
 }
 
 /* ------------------------------------------------------------ admin */

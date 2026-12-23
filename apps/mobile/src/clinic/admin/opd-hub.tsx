@@ -68,6 +68,7 @@ export function hubGroups(): HubGroup[] {
       label: "Arrange",
       rows: [
         { id: "hub-partners", title: "Students and travel partners", meta: "Each student's answers. Open one to keep two together", to: "/admin/clinic/board", icon: Users },
+        { id: "hub-travel", title: "Travel and held up", meta: "Who comes with whom, guests, and who is late", to: "/admin/clinic/travel", icon: Users },
         { id: "hub-leads", title: "Team leads", to: sched("leads"), icon: Users },
         { id: "hub-teams", title: "Teams", to: "/admin/clinic/teams", icon: Users },
         { id: "hub-quota", title: "Cases per student", meta: "Set it, or nobody gets OPD days", to: "/admin/clinic/allowances", icon: ListChecks },

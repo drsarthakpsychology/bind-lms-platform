@@ -482,6 +482,9 @@ describe("clinic: OPD for students", () => {
   });
 
   it("case log: absent counts as a leave; a future day is refused; another student's day is not found", async () => {
+    const named = await send(sendLog, "/clinic/opd/logs", T.student, { assignmentId: ASSIGN_PAST, cases: 1, note: "Name: Asha, 9876543210" });
+    expect(named.status).toBe(400);
+    expect(JSON.stringify(named)).not.toContain("9876543210");
     const a = await send(sendLog, "/clinic/opd/logs", T.student, { assignmentId: ASSIGN_PAST, cases: 3, absent: true, note: "Fever" });
     expect(a.data).toMatchObject({ state: "absent", log: { cases: 0, absent: true, note: "Fever" } });
     expect(G.db.tables.clinic_leave_requests!.filter((x) => x.kind === "missed")).toHaveLength(1);
