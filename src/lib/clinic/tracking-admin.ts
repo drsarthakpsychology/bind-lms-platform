@@ -4,6 +4,7 @@ import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicCheckOutAllBody, Cl
 import { ApiFail } from "@/lib/app-api/respond";
 import { liveAttendance, liveRows, onlineToInPerson } from "./admin";
 import { adminCohort, assertSandbox, chunk, cohortStudents, loadBundle, must, todayOf, type Db, type Person } from "./data";
+import { keepOldMarks, type Mark } from "./old-marks";
 import { newSecret } from "./qr";
 import { addDays, daysBetween, isDate, localDate } from "./time";
 import { isOpdKind } from "./scannable";
@@ -163,7 +164,6 @@ export async function reopenSession(db: Db, row: SessionRow, actor: string, now:
 
 /* -------------------------------------------------- marks, many at once */
 
-type Mark = AttendanceRow & { on_time?: boolean | null; on_time_by?: string | null; on_time_at?: string | null; updated_at?: string | null };
 
 /** The time a mark by hand is saved at: the one chosen, else now kept inside the session. */
 function markTime(row: SessionRow, at: string | undefined, now: number): number {
@@ -207,24 +207,6 @@ export async function bulkMark(db: Db, sessionId: string, body: ClinicBulkMarkBo
 export const ABSENT_NOTE = "Marked absent by the admin";
 
 const REPLACED = "OPD mark replaced";
-
-/**
- * Copies of OPD marks about to be replaced or taken back (table clinic_attendance_removed), saved
- * FIRST: when a copy cannot be saved nothing is replaced and the admin is told. `stamp` is the
- * action's own moment; Undo finds what the action replaced by it.
- */
-async function keepOldMarks(db: Db, rows: readonly Mark[], why: string, stamp: string): Promise<void> {
-  if (!rows.length) return;
-  const copies = rows.map((e) => ({
-    id: e.id, session_id: e.session_id, user_id: e.user_id, in_at: e.in_at, out_at: e.out_at, in_method: e.in_method, out_method: e.out_method, note: e.note, marked_by: e.marked_by,
-    updated_at: e.updated_at ?? stamp, in_attempt: e.in_attempt ?? null, out_attempt: e.out_attempt ?? null, on_time: e.on_time ?? false, on_time_by: e.on_time_by ?? null, on_time_at: e.on_time_at ?? null,
-    removed_at: stamp, why,
-  }));
-  const r = await Promise.resolve(db.from("clinic_attendance_removed").insert(copies) as PromiseLike<Write>).catch((e: unknown) => ({ error: { message: e instanceof Error ? e.message : String(e) } }) as Write);
-  if (!r.error) return;
-  console.error("opd mark history not saved:", r.error.code, r.error.message);
-  throw new ApiFail("server_error", "The earlier mark could not be kept, so nothing was changed. Try again.");
-}
 
 /** A write that lands only while the row is still as it was read (another admin's newer mark stays). */
 async function ifSame(db: Db, e: Mark, patch: Record<string, unknown> | null): Promise<boolean> {

@@ -67,6 +67,7 @@ import {
 } from "./data";
 import { approvedLeaveMap, daysOffCovers, earlyLeaveMap, overLimitOnApprove, toLeaveRequest } from "./leave";
 import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
+import { keepOldMarks } from "./old-marks";
 import { newSecret, showCode as codeNow } from "./qr";
 import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
 import { markOpdDirty, refuseInEngineMode } from "./engine/guard";
@@ -725,6 +726,8 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
   const t = sessionTimes(s);
   const existing = must(await db.from("clinic_attendance").select("*").eq("session_id", sessionId).eq("user_id", body.userId).maybeSingle(), null as AttendanceRow | null);
   if (body.direction === "clear") {
+    // An OPD mark is never lost: its copy is saved first, and nothing is removed when that fails.
+    if (existing && isOpdKind(row.kind)) await keepOldMarks(db, [existing], "OPD mark taken back", new Date(now).toISOString());
     if (existing) must(await db.from("clinic_attendance").delete().eq("id", existing.id), null);
     return liveAttendance(db, sessionId, now);
   }
