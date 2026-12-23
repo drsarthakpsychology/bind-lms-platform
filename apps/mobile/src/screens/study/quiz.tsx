@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AskHere } from "@/screens/doubts/ask-here";
 import { router, useLocalSearchParams } from "expo-router";
-import { ArrowLeft, Check, ChevronDown, X } from "lucide-react-native";
+import { ArrowLeft, Check, ChevronDown, RotateCcw, X } from "lucide-react-native";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -17,6 +17,8 @@ import { streakMoment } from "@/moments/host";
 import { beats, ClosingRule, Confetti, Enter, Press, ProgressRing, RollingNumber, StaggerList, StampMark, Swap } from "@/motion";
 import { useHardwareBack } from "@/nav/back";
 import { Pill } from "@/screens/learn/parts";
+import { currentTry, useKeeper, useKeptTest } from "@/study/kept-test";
+import { resumeOn, type OpenTest } from "@/study/open-test";
 import { optionOrder, testSitting } from "@/study/option-order";
 import { plainText, Rich } from "@/study/rich";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
@@ -64,14 +66,37 @@ function ReviewItem({ n, q, r, order, start }: { n: number; q: TestQuestion; r: 
   );
 }
 
-export function QuizRunner({ sitting: given, title, questions, submit, onDone, doneLabel }: { /** The attempt (testSitting): the same order after reopening and on the website. */ sitting: string; title: string; questions: TestQuestion[]; submit: (picks: Record<string, number>) => Promise<Result>; onDone: () => void; doneLabel: string }) {
+/** A try left halfway, laid over the questions: opens on the same question with the same answers. */
+export type Resume = { items: TestQuestion[]; picks: Record<string, number>; i: number; r: number };
+
+export function QuizRunner({ sitting: given, n = 0, resume, onKeep, title, questions: asked, submit, onDone, doneLabel }: { /** The attempt (testSitting): the same order after reopening and on the website. */ sitting: string; /** How many times this test was finished before this try. */ n?: number; resume?: Resume | null; /** Told after every answer and move, to keep the try. */ onKeep?: (open: OpenTest, questions: TestQuestion[]) => void; title: string; questions: TestQuestion[]; submit: (picks: Record<string, number>) => Promise<Result>; onDone: () => void; doneLabel: string }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   useLightStatusBar();
-  const [i, setI] = React.useState(0);
+  // Held from the first look: a refresh behind the screen never changes the questions under the student.
+  const [questions] = React.useState(resume?.items ?? asked);
+  const [i, setI] = React.useState(resume?.i ?? 0);
+  const [resumed, setResumed] = React.useState(!!resume);
+  const run = React.useRef(resume?.r ?? 0);
   // Forward questions come in from the right, Previous from the left.
   const [dir, setDir] = React.useState<1 | -1>(1);
-  const [picks, setPicks] = React.useState<Record<string, number>>({});
+  const [picks, setPicks] = React.useState<Record<string, number>>(resume?.picks ?? {});
+  const keep = (at: number, now: Record<string, number>) => {
+    onKeep?.({ n, r: run.current, at: Date.now(), q: questions.map((x) => x.key), p: questions.map((x) => now[x.key] ?? -1), i: at }, questions);
+  };
+  const choose = (key: string, option: number) => {
+    const now = { ...picks, [key]: option };
+    setPicks(now);
+    keep(i, now);
+  };
+  const restart = () => {
+    run.current += 1;
+    setResumed(false);
+    setPicks({});
+    setDir(-1);
+    setI(0);
+    keep(0, {});
+  };
   const [result, setResult] = React.useState<Result | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [leave, setLeave] = React.useState(false);
@@ -101,6 +126,7 @@ export function QuizRunner({ sitting: given, title, questions, submit, onDone, d
     if (i < questions.length - 1) {
       setDir(1);
       setI(i + 1);
+      keep(i + 1, picks);
       scroll.current?.scrollTo({ y: 0, animated: false });
       return;
     }
@@ -190,10 +216,18 @@ export function QuizRunner({ sitting: given, title, questions, submit, onDone, d
               </StaggerList>
             </>
           ) : q ? (
+            <>
+            {resumed ? (
+              <View testID="quiz-back-again" style={{ backgroundColor: c.card, borderRadius: layout.radius, paddingHorizontal: space[4], paddingTop: space[3], gap: space[1] }}>
+                <T v="small">You are back where you stopped. Your answers are kept.</T>
+                <Button kind="text" label="Start again" icon={<RotateCcw size={18} color={c.link} />} onPress={restart} testID="quiz-restart" />
+              </View>
+            ) : null}
             <Swap k={q.key} dir={dir} style={{ gap: space[4] }} testID={`question-${i}`}>
               <Rich text={q.q} v="h2" accessibilityRole="header" />
-              <OptionList testID="option" options={shownOrder.map((o) => plainText(q.options[o] ?? ""))} picked={picked === undefined ? null : shownOrder.indexOf(picked)} onPick={(j) => setPicks((p) => ({ ...p, [q.key]: shownOrder[j] ?? j }))} />
+              <OptionList testID="option" options={shownOrder.map((o) => plainText(q.options[o] ?? ""))} picked={picked === undefined ? null : shownOrder.indexOf(picked)} onPick={(j) => choose(q.key, shownOrder[j] ?? j)} />
             </Swap>
+            </>
           ) : (
             <QuietEmpty sketch="tick" title="No questions right now" body="Every question here is already right." />
           )}
@@ -206,7 +240,7 @@ export function QuizRunner({ sitting: given, title, questions, submit, onDone, d
               <Button label={i < questions.length - 1 ? "Next" : "Check my answers"} disabled={picked === undefined} busy={busy} needsServer={i >= questions.length - 1} onPress={() => void next()} testID="quiz-next" />
               {/* The row is always there (hidden on the first question) so Next never moves under the thumb. */}
               <View style={{ opacity: i > 0 ? 1 : 0 }} pointerEvents={i > 0 ? "auto" : "none"} accessibilityElementsHidden={i === 0} importantForAccessibility={i > 0 ? "auto" : "no-hide-descendants"}>
-                <Button kind="text" full label="Previous question" icon={<ArrowLeft size={18} color={c.link} />} disabled={i === 0} onPress={() => { setDir(-1); setI(i - 1); }} testID="quiz-prev" />
+                <Button kind="text" full label="Previous question" icon={<ArrowLeft size={18} color={c.link} />} disabled={i === 0} onPress={() => { setDir(-1); setI(i - 1); keep(i - 1, picks); }} testID="quiz-prev" />
               </View>
             </>
           )}
@@ -215,7 +249,7 @@ export function QuizRunner({ sitting: given, title, questions, submit, onDone, d
       {perfect ? <Confetti fire={1} /> : null}
       <Sheet open={leave} onClose={closeLeave} title="Leave the test?">
         <View style={{ gap: space[3] }}>
-          <T tone="muted">Your answers so far are not saved.</T>
+          <T tone="muted">{onKeep ? "Your answers are kept. You can carry on from here later." : "Your answers so far are not saved."}</T>
           <Button kind="ink" label="Keep going" onPress={closeLeave} />
           <Button
             kind="quiet"
@@ -262,6 +296,64 @@ function QuizWait({ what, failed, error, onRetry, onClose }: { what: string; fai
   );
 }
 
+/**
+ * Opens on the student's unfinished try when there is one. While the account's
+ * own record is being read again it waits, so a try already finished on another
+ * device is never opened as if it were still going.
+ */
+function KeptQuiz({ where, testKey, title, questions, kept, whole, onDone, submit, onOpen }: { where: string; testKey: string; title: string; questions: TestQuestion[]; kept: ReturnType<typeof useKeptTest>; /** The test asks every question (a module test), not a picked round. */ whole: boolean; onDone: () => void; submit: (picks: Record<string, number>) => Promise<Result>; /** The test is on screen. */ onOpen: () => void }) {
+  const qc = useQueryClient();
+  const learn = useLearnState();
+  const me = useMe();
+  const keeper = useKeeper(qc, me.data?.id, where);
+  const state = learn.data?.state;
+  React.useEffect(() => onOpen(), [onOpen]);
+  // Decided once, on the first look.
+  const [start] = React.useState(() => {
+    const tries = state?.study.tests[testKey]?.tries ?? 0;
+    const open = currentTry(kept ?? null, state, testKey);
+    const pool = new Map([...(kept?.key === testKey && !whole ? kept.questions : []), ...questions].map((q) => [q.key, q] as const));
+    const back = open ? resumeOn(open, [...pool.values()], (q) => q.key, whole) : null;
+    return { n: open && back ? open.n : tries, resume: open && back ? { ...back, r: open.r } : null };
+  });
+  return (
+    <QuizRunner
+      sitting={testSitting(me.data?.id, start.n)}
+      n={start.n}
+      resume={start.resume}
+      onKeep={(open, asked) => keeper.keep({ key: testKey, title, open, questions: asked })}
+      title={title}
+      questions={questions}
+      doneLabel="Back to the module"
+      onDone={onDone}
+      submit={async (picks) => {
+        const r = await submit(picks);
+        keeper.done();
+        return r;
+      }}
+    />
+  );
+}
+
+/** How long a test waits for the account's newest record before it opens with the phone's copy. */
+const WAIT_MS = 2500;
+
+/** True once the phone's kept try and the account's record are in hand (or the network is too slow to wait for). Stays true, so a later refresh never closes a running test. */
+function useReadyToOpen(kept: ReturnType<typeof useKeptTest>): { ready: boolean; opened: () => void } {
+  const learn = useLearnState();
+  const me = useMe();
+  const [open, setOpen] = React.useState(false);
+  const [waited, setWaited] = React.useState(false);
+  React.useEffect(() => {
+    const id = setTimeout(() => setWaited(true), WAIT_MS);
+    return () => clearTimeout(id);
+  }, []);
+  const opened = React.useCallback(() => setOpen(true), []);
+  const first = learn.isLoading && learn.fetchStatus !== "paused";
+  const reading = learn.fetchStatus === "fetching" && !waited;
+  return { ready: open || (!me.isLoading && !first && !reading && (kept !== undefined || !me.data)), opened };
+}
+
 export function CheckpointScreen() {
   const qc = useQueryClient();
   const p = useLocalSearchParams<{ moduleId: string; n: string }>();
@@ -281,13 +373,29 @@ export function CheckpointScreen() {
   const done = () => router.replace(`/study/${encodeURIComponent(moduleId)}`);
   const close = () => (router.canGoBack() ? router.back() : done());
   // The attempt number comes with the learn state: wait for it, unless it cannot be had.
-  if (!q.data || learn.isLoading || me.isLoading) return <QuizWait what="this checkpoint" failed={q.failureCount > 0} error={q.isError ? q.error : null} onRetry={() => void q.refetch()} onClose={close} />;
+  const kept = useKeptTest(me.data?.id, `${moduleId}/${n}`);
+  // No internet: the questions this phone kept with the answers are enough to go on.
+  const paper = q.data ?? (kept && (q.isError || q.fetchStatus === "paused") ? kept : null);
+  const gate = useReadyToOpen(kept);
+  // Started on another device after this phone loaded its questions: ask once for that same round.
+  const theirs = q.data ? currentTry(kept ?? null, learn.data?.state, q.data.key) : null;
+  const have = new Set([...(q.data?.questions ?? []), ...(kept?.questions ?? [])].map((x) => x.key));
+  const [asked, setAsked] = React.useState(false);
+  const lacking = gate.ready && !asked && !!theirs?.q.some((k) => !have.has(k)) && q.fetchStatus !== "paused";
+  const refetch = q.refetch;
+  React.useEffect(() => {
+    if (lacking) void refetch().finally(() => setAsked(true));
+  }, [lacking, refetch]);
+  if (!paper || !gate.ready || lacking) return <QuizWait what="this checkpoint" failed={q.failureCount > 0} error={q.isError && kept !== undefined ? q.error : null} onRetry={() => void q.refetch()} onClose={close} />;
   return (
-    <QuizRunner
-      sitting={testSitting(me.data?.id, learn.data?.state.study.tests[q.data.key]?.tries)}
-      title={q.data.title}
-      questions={q.data.questions}
-      doneLabel="Back to the module"
+    <KeptQuiz
+      where={`${moduleId}/${n}`}
+      testKey={paper.key}
+      title={paper.title}
+      questions={paper.questions}
+      kept={kept}
+      whole={false}
+      onOpen={gate.opened}
       onDone={done}
       submit={async (picks) => {
         const r = await api.post<CheckpointResult>(`/study/modules/${encodeURIComponent(moduleId)}/checkpoints/${n}/answers`, { picks });
@@ -313,18 +421,23 @@ export function ModuleTestScreen() {
   const q = useQuery({ ...qo.section(moduleId, testId ?? ""), enabled: !!testId });
   const done = () => router.replace(`/study/${encodeURIComponent(moduleId)}`);
   const close = () => (router.canGoBack() ? router.back() : done());
+  const kept = useKeptTest(me.data?.id, moduleId);
+  const gate = useReadyToOpen(kept);
   if (!q.data?.test) {
     const noTest = (q.data && !q.data.test) || (mod.data && !testId);
     const error = q.isError ? q.error : mod.isError && !mod.data ? mod.error : noTest ? new Error("not found") : null;
     return <QuizWait what="the module test" failed={q.failureCount > 0 || mod.failureCount > 0} error={error} onRetry={() => void (testId ? q.refetch() : mod.refetch())} onClose={close} />;
   }
-  if (learn.isLoading || me.isLoading) return <QuizWait what="the module test" failed={false} error={null} onRetry={() => void learn.refetch()} onClose={close} />;
+  if (!gate.ready) return <QuizWait what="the module test" failed={false} error={null} onRetry={() => void learn.refetch()} onClose={close} />;
   return (
-    <QuizRunner
-      sitting={testSitting(me.data?.id, learn.data?.state.study.tests[moduleId]?.tries)}
+    <KeptQuiz
+      where={moduleId}
+      testKey={moduleId}
       title={`Module ${q.data.moduleNum} test`}
       questions={q.data.test.questions}
-      doneLabel="Back to the module"
+      kept={kept}
+      whole
+      onOpen={gate.opened}
       onDone={done}
       submit={async (picks) => {
         const r = await api.post<ModuleTestResult>(`/study/modules/${encodeURIComponent(moduleId)}/test`, { picks });
