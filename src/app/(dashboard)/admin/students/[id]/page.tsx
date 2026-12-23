@@ -174,10 +174,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
           next,
           nextAction,
           actions: (
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <StudentActionRail id={id} email={email} canWrite={canWrite} />
-              {canWrite && email ? <LoginQuick only="copy" email={email} name={name} /> : null}
-            </div>
+            <StudentActionRail id={id} email={email} name={name} canWrite={canWrite} />
           ),
         }}
       >
@@ -222,8 +219,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
         nextAction={nextAction}
         actions={
           <div className="space-y-2">
-            <StudentActionRail id={id} email={email} canWrite={canWrite} />
-            {canWrite && email ? <LoginQuick only="copy" email={email} name={name} /> : null}
+            <StudentActionRail id={id} email={email} name={name} canWrite={canWrite} />
           </div>
         }
       />
@@ -456,7 +452,7 @@ async function AccessTab({ id, email, canWrite, person, r, isTest, v2 }: { id: s
               <StudentActions userId={id} isTest={isTest} status={status} name={r?.name || email} confirmWord={confirmWord({ name: (person.profile.name as string | null) ?? null, email })} removed={removalOf(person.profile as { status?: string | null; block_reason?: string | null }) === "removed"} />
             </div>
           ) : null}
-          <p className="text-caption text-muted-foreground">Lock = can&apos;t sign in until unlocked. A new login link replaces older ones.</p>
+          <p className="text-caption text-muted-foreground">Pause means they cannot sign in until you press Resume. A new login link replaces older ones.</p>
         </section>
         <section className="rounded-2xl border-2 border-foreground bg-card p-4 text-sm">
           <h2 className="text-base font-bold">Switch sections off</h2>

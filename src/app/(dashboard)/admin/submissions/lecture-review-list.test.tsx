@@ -121,7 +121,8 @@ describe("lecture task rows", () => {
     h.reject.mockResolvedValueOnce({ error: "This changed since you opened it. Reload the page." });
     render(<LectureReviewList rows={rows()} canWrite maxMarks={null} notReady={false} />);
     const asha = screen.getByText("Asha Rao").closest("li")!;
-    fireEvent.click(within(asha).getByRole("button", { name: "Not accepted" }));
+    fireEvent.pointerDown(within(asha).getByRole("button", { name: "More answers" }), { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.click(screen.getByRole("menuitem", { name: /Not accepted/ }));
     fireEvent.change(within(asha).getByLabelText("Note for the student"), { target: { value: "Not yours." } });
     await act(async () => {
       fireEvent.click(within(asha).getByRole("button", { name: "Mark not accepted" }));

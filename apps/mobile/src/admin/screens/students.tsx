@@ -256,7 +256,6 @@ export function AdminStudentsScreen() {
               items={[
                 { label: "Change what many can open", meta: "For a whole cohort or the ones you pick", onPress: () => pushOnce("/admin/access"), testID: "students-access" },
                 { label: "Cohorts", meta: "Make or change a cohort", onPress: () => pushOnce("/admin/cohorts"), testID: "students-cohorts" },
-                { label: "End a student or batch", meta: "Keep the records or delete everything, and reopen", danger: true, onPress: () => pushOnce("/admin/remove"), testID: "students-end" },
               ]}
               testID="students-more"
             />

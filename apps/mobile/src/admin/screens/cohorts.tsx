@@ -74,7 +74,8 @@ function CohortSheet({ open, onClose, before }: { open: boolean; onClose: () => 
     <Sheet open={open} onClose={onClose} title={before ? "Change this cohort" : "Make a cohort"} testID="cohort-sheet">
       <View style={{ gap: space[4] }}>
         <Field label="Name" value={d.name} onChangeText={(v) => set({ name: v })} maxLength={80} hint="For example: Cohort Three" testID="cohort-name" />
-        <FilterChips label="State" value={d.status} onChange={(v) => set({ status: v })} options={(Object.keys(COHORT_STATUS) as CohortStatus[]).map((k) => ({ id: k, name: COHORT_STATUS[k].label }))} testID="cohort-status" />
+        {/* Ending and reopening are never here: they sit under the three dots, with their own question. */}
+        {before?.status === "ended" ? null : <FilterChips label="State" value={d.status} onChange={(v) => set({ status: v })} options={(Object.keys(COHORT_STATUS) as CohortStatus[]).filter((k) => k !== "ended").map((k) => ({ id: k, name: COHORT_STATUS[k].label }))} testID="cohort-status" />}
         <DateField label="Starts" value={d.starts} onChange={(v) => set({ starts: v })} optional="No start date yet" testID="cohort-starts" />
         {before ? <DateField label="Ends" value={d.ends} onChange={(v) => set({ ends: v })} optional="No end date" testID="cohort-ends" /> : null}
         {!before && courseList.length ? (

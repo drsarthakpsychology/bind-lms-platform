@@ -14,7 +14,7 @@ import { haptic } from "@/lib/haptics";
 import { space, useTheme } from "@/theme";
 import { useAdminAction } from "../api";
 import type { CourseMaterialRow, CourseMaterialsData } from "../contract";
-import { Loaded, Meter, Notice, Quiet, SmallButton } from "../kit";
+import { Loaded, Meter, MoreRows, Notice, Quiet, SmallButton } from "../kit";
 import type { CancelBox } from "../lecture-upload";
 import { fileProblem, fileSizeWords, linkProblem, pickMaterialFile, replaceMaterial, uploadMaterial, wasCancelled, type PickedFile } from "../material-upload";
 import { opsCalls, useCourseMaterials } from "../ops";
@@ -175,7 +175,7 @@ function ItemView({ courseId, item, data, onBack, onUndo, onRemove }: { courseId
               />
             </>
           ) : null}
-          <Button kind="danger" label="Remove" onPress={() => onRemove(item)} testID="files-item-remove" />
+          <MoreRows items={[{ label: "Remove", meta: "Students stop seeing it. You can undo it right after.", danger: true, onPress: () => onRemove(item), testID: "files-item-remove" }]} testID="files-item-more" />
         </>
       )}
       <Button kind="text" full label="Back to all files" onPress={onBack} testID="files-item-back" />

@@ -130,7 +130,7 @@ function LessonSheet({ lesson, courseId, statusReady, onClose, onNotice, onUndo 
               </View>
             </Locked>
           ) : (
-            <Notice tone="warn">Hiding and locking lessons needs a database step first. Every lesson is open for now.</Notice>
+            <Notice tone="warn">Hiding and locking lessons needs a database update first. Every lesson is open for now.</Notice>
           )}
           {task && !viewOnly ? (
             <View style={{ gap: space[2] }} testID="lesson-task-editor">

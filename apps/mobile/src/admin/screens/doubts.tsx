@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
 import { ShieldAlert, Sparkles } from "lucide-react-native";
 import * as React from "react";
@@ -33,6 +33,12 @@ export function isWaiting(d: Pick<DoubtRow, "status" | "lastReplyBy">): boolean 
   return d.status === "open" && d.lastReplyBy !== "faculty";
 }
 
+/** What waits for an answer, private concerns at the top. */
+export const waitingFirst = (items: readonly DoubtRow[]): DoubtRow[] => {
+  const list = items.filter(isWaiting);
+  return [...list.filter((d) => d.kind === "complaint"), ...list.filter((d) => d.kind !== "complaint")];
+};
+
 const VIEWS = [
   { id: "waiting" as const, name: "Waiting" },
   { id: "all" as const, name: "All" },
@@ -51,7 +57,7 @@ export function AdminDoubtsScreen() {
     <Screen title="Doubts and concerns" lead="Private concerns are seen only by the student and the VIBHA team." testID="admin-doubts" gap={space[5]} onRefresh={refresh} refreshing={refreshing}>
       <ScrollTabs tabs={VIEWS} value={view} onChange={setView} />
       <Loaded q={q} soon what="doubts" skeleton={<RowsSkeleton rows={5} />}>
-        {(d) => <DoubtList items={view === "waiting" ? d.items.filter(isWaiting) : view === "wrong" ? d.items.filter((x) => x.place?.wrong && x.status === "open") : d.items} view={view} />}
+        {(d) => <DoubtList items={view === "waiting" ? waitingFirst(d.items) : view === "wrong" ? d.items.filter((x) => x.place?.wrong && x.status === "open") : d.items} view={view} />}
       </Loaded>
     </Screen>
   );
@@ -91,11 +97,14 @@ export function AdminDoubtScreen() {
   const q = useAdminDoubt(String(id));
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
+  const all = useAdminDoubts("");
+  // The next one still waiting, in the list's own order.
+  const next = waitingFirst(all.data?.items ?? []).find((x) => x.id !== String(id));
   const [text, setText] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [drafting, setDrafting] = React.useState(false);
   const [hiding, setHiding] = React.useState(false);
-  /** The website's AI draft for the reply box. Never posted until the admin presses Post. */
+  /** The website's AI draft for the reply box. Never posted until the admin presses Send. */
   const draft = async () => {
     setDrafting(true);
     try {
@@ -113,11 +122,13 @@ export function AdminDoubtScreen() {
   const answer = async () => {
     if (!text.trim()) return setError("Write an answer first.");
     setError(null);
-    const r = await run("answer-doubt", () => adminCalls.answerDoubt(String(id), text.trim()), { done: "Answer posted. The student gets a notice." });
-    if (r) setText("");
+    const r = await run("answer-doubt", () => adminCalls.answerDoubt(String(id), text.trim()), { done: "Sent. The student gets a notice." });
+    if (!r) return;
+    setText("");
+    if (next) router.replace(`/admin/doubt/${next.id}`);
   };
   return (
-    <Screen title="Doubt" testID="admin-doubt" right={q.data && canWrite ? <MoreMenu title="More for this doubt" testID="doubt-more" items={[q.data.status === "hidden" ? { label: "Show it to students again", onPress: () => run("hide-doubt", () => adminCalls.hideDoubt(q.data!.id, false), { done: "Shown again" }), testID: "doubt-hide" } : { label: "Hide from students", meta: "You can show it again", danger: true, onPress: () => setHiding(true), testID: "doubt-hide" }]} /> : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={q.data && q.data.status !== "hidden" ? <Locked><Button label="Post answer" busy={busy === "answer-doubt"} onPress={() => answer()} testID="doubt-answer" /></Locked> : undefined}>
+    <Screen title="Doubt" testID="admin-doubt" right={q.data && canWrite ? <MoreMenu title="More for this doubt" testID="doubt-more" items={[q.data.status === "hidden" ? { label: "Show it to students again", onPress: () => run("hide-doubt", () => adminCalls.hideDoubt(q.data!.id, false), { done: "Shown again" }), testID: "doubt-hide" } : { label: "Hide from students", meta: "You can show it again", danger: true, onPress: () => setHiding(true), testID: "doubt-hide" }]} /> : undefined} gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={q.data && q.data.status !== "hidden" ? <Locked><Button label={next ? "Send and next" : "Send"} busy={busy === "answer-doubt"} onPress={() => answer()} testID="doubt-answer" /></Locked> : undefined}>
       <Loaded q={q} soon what="this doubt" skeleton={<RowsSkeleton rows={4} />}>
         {(d) => {
           const st = doubtState({ status: d.status, replies: d.replies.length });

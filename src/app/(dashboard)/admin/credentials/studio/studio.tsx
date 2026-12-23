@@ -42,11 +42,13 @@ export type StudioSeed = {
   expiresOn?: string;
   signatories?: StudioSignatory[];
   recipient?: { userId: string; name: string };
+  /** From an approved request: open on the picture, with one button to give it. */
+  quick?: boolean;
 };
 
 type Props = {
   canWrite: boolean;
-  /** The database step has been pasted (provisional, expiry and the email queue need it). */
+  /** The database update has been pasted (provisional, expiry and the email queue need it). */
   ready: boolean;
   today: string;
   siteUrl: string;
@@ -61,6 +63,7 @@ type Props = {
 };
 
 const STEPS = ["Type", "People", "Wording", "Preview", "Send"] as const;
+const PICTURE = STEPS.indexOf("Preview");
 const KIND_HELP: Record<CertKind, string> = {
   completion: "Finished a course or a module.",
   provisional: "Temporary. Runs out on a date you pick.",
@@ -70,7 +73,7 @@ const KIND_HELP: Record<CertKind, string> = {
 
 const DRAFT_KEY = "certificate-studio";
 /** Everything typed in the studio, kept in this browser until the certificates are issued. */
-type StudioDraft = Omit<StudioSeed, "replaces" | "recipient"> & { picked?: Array<{ userId: string; name: string }>; cohortId?: string | null; alsoEmail?: boolean; issueKey?: string | null };
+type StudioDraft = Omit<StudioSeed, "replaces" | "recipient" | "quick"> & { picked?: Array<{ userId: string; name: string }>; cohortId?: string | null; alsoEmail?: boolean; issueKey?: string | null };
 
 /**
  * Opens the studio on the draft left in this browser, if there is one. A
@@ -105,7 +108,9 @@ export function Studio(props: Props) {
  */
 function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, courses, signatures, email, seed, defaultSignatories, draft, keep, onStartAgain }: Props & { draft: StudioDraft | null; keep: boolean; onStartAgain: () => void }) {
   const from: StudioDraft | StudioSeed | null = draft ?? seed;
-  const [step, setStep] = React.useState(0);
+  const quick = Boolean(seed?.quick);
+  // Without a title there is nothing to show yet: start on the words.
+  const [step, setStep] = React.useState(quick ? (seed?.title ? PICTURE : PICTURE - 1) : 0);
   const [kind, setKind] = React.useState<CertKind>(from?.kind ?? "completion");
   const [title, setTitle] = React.useState(from?.title ?? "");
   const [heading, setHeading] = React.useState(from?.heading ?? "");
@@ -189,7 +194,7 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
 
   // What still stops this from being issued, by step.
   const problems: Array<{ step: number; text: string }> = [];
-  if (kind === "provisional" && !ready) problems.push({ step: 0, text: "Provisional certificates need the database step first (2026_11_14_certificate_studio.sql)." });
+  if (kind === "provisional" && !ready) problems.push({ step: 0, text: "Provisional certificates need the database update first (2026_11_14_certificate_studio.sql)." });
   if (!picked.length) problems.push({ step: 1, text: "Pick at least one student." });
   if (picked.some((p) => !p.name.trim())) problems.push({ step: 1, text: "Every certificate needs a name to print." });
   if (!title.trim()) problems.push({ step: 2, text: "Give the certificate a title." });
@@ -320,7 +325,7 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
                     </span>
                     <span className="min-w-0">
                       <span className="block type-body font-semibold">{KIND_DEFAULTS[k].label}</span>
-                      <span className="block type-small text-muted-foreground">{off ? "Needs the database step first." : KIND_HELP[k]}</span>
+                      <span className="block type-small text-muted-foreground">{off ? "Needs the database update first." : KIND_HELP[k]}</span>
                     </span>
                   </button>
                 );
@@ -549,6 +554,16 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
           <div className="overflow-hidden rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] bg-white">
             <StudioPreview doc={deferredDoc} images={images} />
           </div>
+          {quick && problems.length ? (
+            <button type="button" className={cn(link, "mt-3 min-h-11 text-left type-small")} onClick={() => { setStep(problems[0]!.step); setTried(true); }}>
+              {problems[0]!.text}
+            </button>
+          ) : null}
+          {quick && canWrite ? (
+            <button type="button" className={cn(btn.primary, "mt-4 hidden w-full lg:inline-flex lg:h-11")} disabled={problems.length > 0 || busy} onClick={() => setConfirm(true)}>
+              Give the certificate
+            </button>
+          ) : null}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p className="min-w-0 type-small text-muted-foreground [overflow-wrap:anywhere]">
               {shown ? (
@@ -593,15 +608,15 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
             setStep((s) => Math.max(0, s - 1));
           }}
         >
-          <ArrowLeft aria-hidden /> Back
+          <ArrowLeft aria-hidden /> {quick && step === PICTURE ? "Change the words" : "Back"}
         </button>
-        {step < STEPS.length - 1 ? (
+        {step < STEPS.length - 1 && !(quick && step === PICTURE && canWrite) ? (
           <button type="button" className={cn(btn.primary, "h-12 flex-1")} onClick={next}>
             {STEPS[step + 1]} <ArrowRight aria-hidden />
           </button>
         ) : canWrite ? (
           <button type="button" className={cn(btn.primary, "h-12 flex-1")} disabled={problems.length > 0 || busy} onClick={() => setConfirm(true)}>
-            Issue {count ? noun : ""}
+            {quick ? "Give the certificate" : <>Give {count ? noun : ""}</>}
           </button>
         ) : null}
       </div>

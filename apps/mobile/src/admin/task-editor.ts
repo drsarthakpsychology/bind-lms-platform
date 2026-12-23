@@ -59,7 +59,7 @@ export const DEFAULT_TASK_INSTRUCTIONS: Record<LessonTaskKind, string> = {
   custom: "Follow the steps below, then send your work.",
 };
 export const KIND_LOCKED = "Students have already sent work for this task.";
-export const DB_STEP_LINE = "Must do, objectives, prompts, guidelines, word limits, rubric, marks and the resubmission rule save after the database step 2026_12_13_lecture_tasks.sql.";
+export const DB_STEP_LINE = "Must do, objectives, prompts, guidelines, word limits, rubric, marks and the resubmission rule save after the database update 2026_12_13_lecture_tasks.sql.";
 
 export const MIN_OPTIONS = 2;
 export const MAX_OPTIONS = 5;

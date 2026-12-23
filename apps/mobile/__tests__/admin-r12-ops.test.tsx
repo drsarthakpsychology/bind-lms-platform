@@ -11,7 +11,7 @@ import * as React from "react";
 import { AdminCohortScreen, AdminCohortsScreen } from "@/admin/screens/cohorts";
 import { AdminDevicesScreen, devicesFootnote } from "@/admin/screens/devices";
 import { AdminLessonsScreen, statusChangeWords } from "@/admin/screens/lessons";
-import { AdminMoreScreen } from "@/admin/screens/more";
+import { AdminMoreScreen, AdminTechnicalScreen } from "@/admin/screens/more";
 import { AdminSystemScreen } from "@/admin/screens/system";
 import { opsMock } from "@/admin/mock-ops";
 import { closesLesson, cohortChanges, cohortDatesProblem, cohortNameProblem, devicesFrom, lessonsFrom, lessonTitleProblem, stepsFrom, stepsSummary } from "@/admin/ops";
@@ -169,7 +169,9 @@ describe("as the Super Admin", () => {
 
   it("More offers the new screens and the people tools", async () => {
     await render(<AdminMoreScreen />);
-    for (const id of ["more-devices", "more-cohorts", "more-remove", "more-admins"]) expect(await screen.findByTestId(id)).toBeTruthy();
+    for (const id of ["more-cohorts", "more-remove", "more-technical"]) expect(await screen.findByTestId(id)).toBeTruthy();
+    await render(<AdminTechnicalScreen />);
+    for (const id of ["more-devices", "more-system", "more-test-mode", "more-admins"]) expect(await screen.findByTestId(id)).toBeTruthy();
   });
 });
 
@@ -181,8 +183,11 @@ describe("as a view-only admin", () => {
 
   it("More hides Remove people and Admins, and keeps Devices", async () => {
     await render(<AdminMoreScreen />);
+    expect(await screen.findByTestId("more-technical")).toBeTruthy();
+    expect(screen.queryByTestId("more-remove")).toBeNull();
+    await render(<AdminTechnicalScreen />);
     expect(await screen.findByTestId("more-devices")).toBeTruthy();
-    for (const id of ["more-remove", "more-admins"]) expect(screen.queryByTestId(id)).toBeNull();
+    expect(screen.queryByTestId("more-admins")).toBeNull();
   });
 
   it("cannot make or change a cohort, or change a lesson", async () => {

@@ -16,6 +16,9 @@ import { ApiFail } from "@/lib/app-api/respond";
 import type { Db } from "@/lib/clinic/data";
 import { addedAtFor, saveMembers } from "@/lib/cohorts/joining";
 import { rememberStatus, statusBefore } from "@/lib/cohorts/reopen";
+import { isEnded } from "@/lib/cohorts/ended";
+import { clinicDb } from "@/lib/clinic/db";
+import { setOpdList } from "@/lib/clinic/engine/prefs-refill";
 
 type Result = { error: string | null };
 
@@ -72,6 +75,10 @@ export async function updateCohort(id: string, patch: { name?: string; status?: 
     row.status = patch.status;
   }
   // Ended is more than a status: the ended day is kept with it, so every list agrees (src/lib/cohorts/ended.ts).
+  if (row.status !== undefined && row.status !== "ended") {
+    const { data: now } = await createAdminClient().from("cohorts").select("*").eq("id", id).maybeSingle();
+    if (now && isEnded(now)) return { error: "This batch has ended. Reopen it first." };
+  }
   if (row.status === "ended") return { error: "Use End batch to end it: you choose what happens to the records." };
   if (patch.startsOn !== undefined) row.starts_on = patch.startsOn || null;
   if (patch.endsOn !== undefined) row.ends_on = patch.endsOn || null;
@@ -94,8 +101,8 @@ export type AddRow = { email: string; outcome: "created" | "added" | "already" |
 export async function addPeopleToCohort(
   cohortId: string,
   emailsText: string,
-  opts: { sendEmail: boolean; scope: "full" | "lectures_only"; /** Their first day (YYYY-MM-DD), when it is not today: nothing counts before it. */ joinsOn?: string | null },
-): Promise<{ error: string | null; rows: AddRow[]; invalid: string[] }> {
+  opts: { sendEmail: boolean; scope: "full" | "lectures_only"; /** Their first day (YYYY-MM-DD), when it is not today: nothing counts before it. */ joinsOn?: string | null; /** Also put them on the OPD list. */ opd?: boolean },
+): Promise<{ error: string | null; rows: AddRow[]; invalid: string[]; /** Asked for OPD, and whether it worked. */ opd?: "on" | "failed" }> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized.", rows: [], invalid: [] };
   const { valid, invalid } = parseEmails(emailsText);
@@ -187,8 +194,17 @@ export async function addPeopleToCohort(
     const outcome = created.has(email) ? "created" : inCohort.has(id) ? "already" : "added";
     return { email, outcome, mailed: mailed.has(email), reason: failures.get(email) };
   });
+  // 4. The OPD list. Their place in the batch is already saved, so a failure here is said, not thrown.
+  const onOpd = rows.filter((r) => idByEmail.has(r.email)).map((r) => r.email);
+  let opd: "on" | "failed" | undefined;
+  if (opts.opd && onOpd.length) {
+    opd = await setOpdList(clinicDb(), { cohortId, onList: true, emails: onOpd }, { id: me.id, email: me.email ?? null }, Date.now()).then(
+      (r) => (r.changed === onOpd.length ? ("on" as const) : ("failed" as const)),
+      () => "failed" as const,
+    );
+  }
   refresh(cohortId);
-  return { error: null, rows, invalid };
+  return { error: null, rows, invalid, ...(opd ? { opd } : {}) };
 }
 
 /**
@@ -200,8 +216,8 @@ export async function addPeopleToCohort(
 export async function addPeopleFromPaste(
   cohortId: string,
   text: string,
-  opts: { sendEmail: boolean; scope: "full" | "lectures_only"; joinsOn?: string | null },
-): Promise<{ error: string | null; rows: AddRow[]; invalid: string[]; unmatched: NameMatch[] }> {
+  opts: { sendEmail: boolean; scope: "full" | "lectures_only"; joinsOn?: string | null; opd?: boolean },
+): Promise<{ error: string | null; rows: AddRow[]; invalid: string[]; unmatched: NameMatch[]; opd?: "on" | "failed" }> {
   if (!(await requireSuperAdmin())) return { error: "Not authorized.", rows: [], invalid: [], unmatched: [] };
   const { emails, names } = splitPeople(text);
   let matched: NameMatch[] = [];

@@ -14,7 +14,7 @@ import { DoubtAnswer } from "../doubt-answer";
 export const metadata: Metadata = { title: "Doubt" };
 export const dynamic = "force-dynamic";
 
-const VIEW_LABEL = { concerns: "Private concerns", open: "Unanswered doubts", all: "All doubts", wrong: "Answer looks wrong" } as const;
+const VIEW_LABEL = { concerns: "Private concerns", open: "Waiting", all: "All doubts", wrong: "Answer looks wrong" } as const;
 
 /**
  * One doubt or concern, answered inside the admin area. It opens from the

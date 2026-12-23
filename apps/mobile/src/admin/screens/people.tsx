@@ -166,7 +166,7 @@ function Pipeline({ initialView, picked, setPicked, sheet, setSheet }: { initial
             {d.waiting ? <Locked><Notice action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} />}>
                 {`${plural(d.waiting, "email")} waiting.`}
               </Notice></Locked> : null}
-            {d.paymentReady === false ? <Quiet>Mark paid needs a database step first. Ask the owner to paste it.</Quiet> : null}
+            {d.paymentReady === false ? <Quiet>Mark paid needs a database update first. See the System page.</Quiet> : null}
             <FilterChips label="View" value={view} onChange={(v) => { setView(v); setPicked(new Set()); }} options={PEOPLE_VIEWS.map((v) => ({ id: v.id, name: v.label, count: count(v.id) }))} testID="people-view" />
             {shown.length ? (
               <View style={{ gap: space[1] }}>

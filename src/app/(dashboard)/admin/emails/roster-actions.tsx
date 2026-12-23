@@ -86,7 +86,7 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
     setBusy(true);
     setFeedback(null);
     setSendingEmails(new Set(emails));
-    const res = await sendCredentialEmailsAction(emails);
+    const res = await sendCredentialEmailsAction(emails).catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", sent: 0, failed: 0, results: [] as { email: string; ok: boolean; reason?: string | null }[] }));
     setSendingEmails(new Set());
     setBusy(false);
     if (res.error) {
@@ -114,7 +114,7 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
   async function copyLink(email: string) {
     setLinkBusy(email);
     setFeedback(null);
-    const res = await resetCredentialAction(email);
+    const res = await resetCredentialAction(email).catch(() => ({ error: null, setupUrl: null }));
     setLinkBusy(null);
     if (res.error || !res.setupUrl) {
       setFeedback({ ok: false, text: res.error ?? "No setup link was made. Check your internet, then try again." });
@@ -142,25 +142,29 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
     <div className="space-y-5">
       {/* Summary + bulk actions */}
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" onClick={() => runSend(Array.from(selected), "Sent selected")} disabled={busy || selected.size === 0}>
-          {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} Send to selected ({selected.size})
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => runSend(localRows.filter((r) => stageOf(r) === "not-sent").map((r) => r.email), "Sent to everyone not sent yet")}
-          disabled={busy || counts["not-sent"] === 0}
-        >
-          Send to all not sent ({counts["not-sent"]})
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => runSend(localRows.filter((r) => stageOf(r) === "failed").map((r) => r.email), "Retried failed")}
-          disabled={busy || counts.failed === 0}
-        >
-          <RefreshCw aria-hidden /> Retry failed ({counts.failed})
-        </Button>
+        {selected.size ? (
+          <Button type="button" onClick={() => runSend(Array.from(selected), "Sent selected")} disabled={busy}>
+            {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} Send to selected ({selected.size})
+          </Button>
+        ) : counts["not-sent"] ? (
+          <Button
+            type="button"
+            onClick={() => {
+              if (!window.confirm(`Send login emails to ${counts["not-sent"]} ${counts["not-sent"] === 1 ? "person" : "people"} now?`)) return;
+              void runSend(localRows.filter((r) => stageOf(r) === "not-sent").map((r) => r.email), "Sent to everyone not sent yet");
+            }}
+            disabled={busy}
+          >
+            {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} Send to all not sent ({counts["not-sent"]})
+          </Button>
+        ) : (
+          <p className="type-small text-muted-foreground">Everyone has their login email. Tick people below to send it again.</p>
+        )}
+        {counts.failed ? (
+          <Button type="button" variant="outline" onClick={() => runSend(localRows.filter((r) => stageOf(r) === "failed").map((r) => r.email), "Retried failed")} disabled={busy}>
+            <RefreshCw aria-hidden /> Try failed again ({counts.failed})
+          </Button>
+        ) : null}
       </div>
 
       {/* Find someone fast, by name or email */}

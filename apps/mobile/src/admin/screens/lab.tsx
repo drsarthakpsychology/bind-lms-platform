@@ -170,7 +170,7 @@ export function AdminLabScreen() {
       <Loaded q={q} soon what="Lab work" skeleton={<RowsSkeleton rows={6} />}>
         {(data) =>
           data.status === "not_ready" ? (
-            <Notice testID="lab-not-ready">Not ready yet. The Lab runs table is not in the database. Once it is added, student practicals show up here.</Notice>
+            <Notice testID="lab-not-ready">Not ready yet. It needs a database update first: see the System page. After that, student practicals show up here.</Notice>
           ) : (
             <View style={{ gap: space[4] }}>
               <View style={{ flexDirection: "row" }}>

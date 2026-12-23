@@ -13,7 +13,7 @@ import { Button, Field, Row, RowsSkeleton, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { useAdminAction } from "../api";
 import type { CoursePeopleCohort, CoursePeopleData, CoursePersonRow } from "../contract";
-import { FilterChips, Loaded, Notice, OptionRow, Quiet, SearchBox, SmallButton } from "../kit";
+import { FilterChips, Loaded, MoreRows, Notice, OptionRow, Quiet, SearchBox, SmallButton } from "../kit";
 import { cohortNameProblem, opsCalls, useCoursePeople } from "../ops";
 import { useAdminRole } from "../role";
 import { ControlSwitch, EmptyState, Panel } from "../ui";
@@ -128,7 +128,7 @@ function PersonView({ courseId, person, data, onBack, onUndo }: { courseId: stri
               })}
             </View>
           ) : null}
-          {viewOnly ? null : <Button kind="danger" label="Remove from the course" busy={busy === "unenroll"} onPress={() => removeFromCourse()} testID="person-unenroll" />}
+          {viewOnly ? null : <MoreRows items={[{ label: busy === "unenroll" ? "Removing…" : "Remove from the course", meta: "You can undo it right after.", danger: true, onPress: () => (busy ? undefined : removeFromCourse()), testID: "person-unenroll" }]} testID="person-more" />}
         </>
       ) : viewOnly ? (
         <Quiet>Not in this course.</Quiet>
@@ -258,7 +258,7 @@ export function CoursePeopleSheet({ courseId, title, onClose }: { courseId: stri
                       {viewOnly ? null : <NewCohort courseId={courseId} />}
                     </View>
                   ) : (
-                    <Notice tone="warn">Cohorts need a database step first. You can still add and remove people.</Notice>
+                    <Notice tone="warn">Cohorts need a database update first. You can still add and remove people.</Notice>
                   )}
                   <FilterChips
                     label="Who"

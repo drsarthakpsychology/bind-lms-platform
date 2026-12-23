@@ -164,9 +164,9 @@ describe("one student's OPD", () => {
     await fireEvent.press(await screen.findByTestId("opd-day-remove"));
     await fireEvent.press(await screen.findByTestId("opd-remove-go"));
     await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Removed /));
-    expect(post).toHaveBeenCalledWith("/clinic/admin/opd/days", expect.objectContaining({ action: "remove", blockDate: true }));
+    expect(post).toHaveBeenCalledWith("/clinic/admin/opd/days", expect.objectContaining({ action: "remove", blockDate: false }));
     await fireEvent.press(screen.getByTestId("toast-action"));
-    await wf(() => expect(post).toHaveBeenLastCalledWith("/clinic/admin/opd/days", expect.objectContaining({ action: "restore", restore: expect.objectContaining({ userId: "u3", unblock: true }) })));
+    await wf(() => expect(post).toHaveBeenLastCalledWith("/clinic/admin/opd/days", expect.objectContaining({ action: "restore", restore: expect.objectContaining({ userId: "u3", unblock: false }) })));
     await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Undone\. Put back /));
   });
   it("a restore whose follow-up step did not work says what is left to do", async () => {
@@ -174,6 +174,8 @@ describe("one student's OPD", () => {
     await render(withToast(<AdminOpdStudentScreen />));
     await fireEvent.press((await screen.findAllByTestId(/^opd-day-\d{4}-\d{2}-\d{2}-(morning|evening)$/, {}, { timeout: 8000 }))[0]!);
     await fireEvent.press(await screen.findByTestId("opd-day-remove"));
+    // Off until he ticks it.
+    await fireEvent.press(await screen.findByTestId("opd-remove-block"));
     await fireEvent.press(await screen.findByTestId("opd-remove-go"));
     await wf(() => expect(screen.getByTestId("toast-action")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("toast-action"));
@@ -218,6 +220,7 @@ describe("one student's OPD: read only and the staff note", () => {
     await fireEvent.press(screen.getByTestId("opd-note-save"));
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Note saved."));
     await wf(() => expect(screen.getByTestId("opd-note").props.value).toBe("Works weekends"));
+    await fireEvent.press(await screen.findByTestId("opd-details-more"));
     await fireEvent.press(await screen.findByTestId("opd-note-clear"));
     await wf(() => expect(patch).toHaveBeenLastCalledWith("/clinic/admin/opd/students/u3", expect.objectContaining({ note: null })));
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Note cleared."));

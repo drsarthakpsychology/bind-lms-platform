@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { ActionBar, Check, Quiet, SearchBox, SmallButton } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
-import { Button, Field, screenList, Sheet, T } from "@/ds";
+import { Button, Field, screenList, Sheet, T, toast } from "@/ds";
 import { Press } from "@/motion";
 import { Screen, Locked, SlotRows } from "@/admin/ui";
 import { layout, space, useTheme } from "@/theme";
@@ -85,8 +85,10 @@ function EditSheet({ s, cohortId, onClose }: { s: ClinicStudent | null; cohortId
     );
     if (r) onClose();
   };
-  const remove = async (id: string, count: number) => {
-    if ((await run("clinic", () => adminClinicCalls.removeExtra(id), { tag: id, done: `${count} extra removed for ${s.name}` })) !== undefined) onClose();
+  const remove = async (id: string, count: number, why?: string | null) => {
+    if ((await run("clinic", () => adminClinicCalls.removeExtra(id).then(() => true), { tag: id })) === undefined) return;
+    toast.show(`${count} extra removed for ${s.name}`, { action: { label: "Undo", onPress: () => void run("clinic", () => adminClinicCalls.extraCases(cohortId, s.studentId, count, why || undefined).then(() => true), { done: "Put back" }) } });
+    onClose();
   };
   return (
     <Sheet open onClose={onClose} title={s.name} testID="edit-sheet">
@@ -103,7 +105,7 @@ function EditSheet({ s, cohortId, onClose }: { s: ClinicStudent | null; cohortId
           </LineRow>
           {(s.extraList ?? []).map((e, i) => (
             <LineRow key={e.id ?? i} label={`${e.count} extra`} meta={e.note ?? undefined} testID={`edit-extra-${e.id ?? i}`}>
-              {e.id ? <SmallButton label="Remove" danger busy={busy === e.id} onPress={() => remove(e.id!, e.count)} testID={`edit-extra-${e.id}-remove`} /> : null}
+              {e.id ? <SmallButton label="Remove" danger busy={busy === e.id} onPress={() => remove(e.id!, e.count, e.note)} testID={`edit-extra-${e.id}-remove`} /> : null}
             </LineRow>
           ))}
         </View>

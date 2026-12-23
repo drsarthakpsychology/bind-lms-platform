@@ -229,7 +229,7 @@ export function LectureReviewScreen({ lessonId }: { lessonId: string }) {
                   { label: "Marks", value: t.maxMarks !== null ? `Out of ${t.maxMarks}` : "No marks" },
                 ]}
               />
-              {!data.ready ? <Notice tone="warn" testID="task-not-ready">Accept works now. Do it again, Not accepted and Reopen need a database step first.</Notice> : null}
+              {!data.ready ? <Notice tone="warn" testID="task-not-ready">Accept works now. Do it again, Not accepted and Reopen need a database update first.</Notice> : null}
               <View style={{ gap: space[2] }} testID="task-stats">
                 <Tiles
                   items={[

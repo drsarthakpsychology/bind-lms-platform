@@ -7,6 +7,7 @@ import { Loader2, RotateCcw, Search, ToggleLeft, ToggleRight, X } from "lucide-r
 import { resetFor, setFeatureFor, setScopeFor } from "./actions";
 import type { ResetKey } from "@/lib/access/features";
 import { cn } from "@/lib/utils";
+import { btn, control } from "../_v2/kit";
 import { SAVE_FAILED } from "@/components/ds/save";
 import { useRowPatches } from "@/components/admin/optimistic";
 
@@ -21,10 +22,13 @@ export type AccessRow = {
 };
 
 type Opt = { key: string; label: string };
+type Job = "level" | "section" | "reset";
+
+const pick = cn(control, "max-w-full");
 
 /**
- * One table for every student. Tick rows (or "all shown"), then use the bar:
- * Full / Lectures only, switch a section off or on, or start an area again.
+ * One table for every student. Tick rows (or "all shown"), then pick one job
+ * in the bar: Full / Lectures only, a section off or on, or start an area again.
  */
 export function AccessManager({
   rows,
@@ -51,6 +55,7 @@ export function AccessManager({
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
   const [feature, setFeature] = React.useState(features[0]?.key ?? "");
   const [reset, setReset] = React.useState<string>(resets[0]?.key ?? "");
+  const [job, setJob] = React.useState<Job>("level");
   const [busy, setBusy] = React.useState<string | null>(null);
   const [sure, setSure] = React.useState(false);
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
@@ -154,87 +159,89 @@ export function AccessManager({
             {picked.size ? `${picked.size} ticked` : `Tick all ${shown.length}`}
           </label>
           {picked.size ? (
-            <button type="button" onClick={() => setPicked(new Set())} className={v2 ? "min-h-11 px-2 type-small font-semibold underline underline-offset-4" : "text-xs font-semibold underline"}>
+            <button type="button" onClick={() => { setPicked(new Set()); setSure(false); }} className={v2 ? "min-h-11 px-2 type-small font-semibold underline underline-offset-4" : "text-xs font-semibold underline"}>
               Clear
             </button>
           ) : null}
-          <span className="mx-1 hidden h-6 w-0.5 bg-brand-foreground/40 sm:block" aria-hidden />
-          <button
-            type="button"
-            disabled={!picked.size || busy !== null}
-            onClick={() => run("full", () => setScopeFor(ids, "full"), (n) => `${n} now have Full access.`, () => ({ scope: "full" }))}
-            className="h-9 rounded-md border-2 border-foreground bg-primary px-3.5 text-sm font-bold text-primary-foreground disabled:opacity-50"
-          >
-            {busy === "full" ? <Loader2 className="inline size-4 animate-spin" aria-hidden /> : null} Full access
-          </button>
-          <button
-            type="button"
-            disabled={!picked.size || busy !== null}
-            onClick={() => run("lec", () => setScopeFor(ids, "lectures_only"), (n) => `${n} now have Lectures only.`, () => ({ scope: "lectures_only" }))}
-            className="h-9 rounded-md border-2 border-foreground bg-card px-3.5 text-sm font-bold text-foreground disabled:opacity-50"
-          >
-            {busy === "lec" ? <Loader2 className="inline size-4 animate-spin" aria-hidden /> : null} Lectures only
-          </button>
+          {picked.size ? null : <span className="type-small text-muted-foreground">Tick students to change what they can open.</span>}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <select value={feature} onChange={(e) => setFeature(e.target.value)} aria-label="Section" className="h-9 max-w-56 rounded-md border-2 border-foreground bg-card px-2.5 text-sm font-bold text-foreground">
-            {["Sections", "Practice tools"].map((g) => (
-              <optgroup key={g} label={g}>
-                {features
-                  .filter((f) => f.group === g)
-                  .map((f) => (
-                    <option key={f.key} value={f.key}>
-                      {f.label}
+        {/* One job at a time: pick what to change, then only its own buttons show. */}
+        {picked.size ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={job}
+              onChange={(e) => {
+                setJob(e.target.value as Job);
+                setSure(false);
+              }}
+              aria-label="What to change"
+              className={pick}
+            >
+              <option value="level">How much they can open</option>
+              <option value="section">One section, on or off</option>
+              <option value="reset">Start something again</option>
+            </select>
+            {job === "level" ? (
+              <>
+                <button type="button" disabled={busy !== null} onClick={() => run("full", () => setScopeFor(ids, "full"), (n) => `${n} can now open everything.`, () => ({ scope: "full" }))} className={btn.primary}>
+                  {busy === "full" ? <Loader2 className="animate-spin" aria-hidden /> : null} Everything
+                </button>
+                <button type="button" disabled={busy !== null} onClick={() => run("lec", () => setScopeFor(ids, "lectures_only"), (n) => `${n} can now open lectures only.`, () => ({ scope: "lectures_only" }))} className={btn.quiet}>
+                  {busy === "lec" ? <Loader2 className="animate-spin" aria-hidden /> : null} Lectures only
+                </button>
+              </>
+            ) : job === "section" ? (
+              <>
+                <select value={feature} onChange={(e) => setFeature(e.target.value)} aria-label="Section" className={pick}>
+                  {["Sections", "Practice tools"].map((g) => (
+                    <optgroup key={g} label={g}>
+                      {features
+                        .filter((f) => f.group === g)
+                        .map((f) => (
+                          <option key={f.key} value={f.key}>
+                            {f.label}
+                          </option>
+                        ))}
+                    </optgroup>
+                  ))}
+                </select>
+                <button type="button" disabled={busy !== null} onClick={() => run("on", () => setFeatureFor(ids, feature, false), (n) => `${featureName.get(feature)} back on for ${n}.`, (r) => ({ off: r.off.filter((f) => f !== feature) }))} className={btn.quiet}>
+                  <ToggleRight aria-hidden /> Turn on
+                </button>
+                <button type="button" disabled={busy !== null} onClick={() => run("off", () => setFeatureFor(ids, feature, true), (n) => `${featureName.get(feature)} switched off for ${n}.`, (r) => ({ off: r.off.includes(feature) ? r.off : [...r.off, feature] }))} className={btn.quiet}>
+                  <ToggleLeft aria-hidden /> Turn off
+                </button>
+              </>
+            ) : (
+              <>
+                <select
+                  value={reset}
+                  onChange={(e) => {
+                    setReset(e.target.value);
+                    setSure(false);
+                  }}
+                  aria-label="What to start again"
+                  className={pick}
+                >
+                  {resets.map((r) => (
+                    <option key={r.key} value={r.key}>
+                      {r.label}
                     </option>
                   ))}
-              </optgroup>
-            ))}
-          </select>
-          <button
-            type="button"
-            disabled={!picked.size || busy !== null}
-            onClick={() => run("off", () => setFeatureFor(ids, feature, true), (n) => `${featureName.get(feature)} switched off for ${n}.`, (r) => ({ off: r.off.includes(feature) ? r.off : [...r.off, feature] }))}
-            className="inline-flex h-9 items-center gap-1 rounded-md border-2 border-foreground bg-foreground px-3.5 text-sm font-bold text-background disabled:opacity-50"
-          >
-            <ToggleLeft className="size-4" aria-hidden /> Switch off
-          </button>
-          <button
-            type="button"
-            disabled={!picked.size || busy !== null}
-            onClick={() => run("on", () => setFeatureFor(ids, feature, false), (n) => `${featureName.get(feature)} back on for ${n}.`, (r) => ({ off: r.off.filter((f) => f !== feature) }))}
-            className="inline-flex h-9 items-center gap-1 rounded-md border-2 border-foreground bg-card px-3.5 text-sm font-bold text-foreground disabled:opacity-50"
-          >
-            <ToggleRight className="size-4" aria-hidden /> Switch on
-          </button>
-          <span className="mx-1 hidden h-6 w-0.5 bg-brand-foreground/40 sm:block" aria-hidden />
-          <select
-            value={reset}
-            onChange={(e) => {
-              setReset(e.target.value);
-              setSure(false);
-            }}
-            aria-label="What to start again"
-            className="h-9 max-w-60 rounded-md border-2 border-foreground bg-card px-2.5 text-sm font-bold text-foreground"
-          >
-            {resets.map((r) => (
-              <option key={r.key} value={r.key}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            disabled={!picked.size || busy !== null}
-            onClick={() => (sure ? run("reset", () => resetFor(ids, reset as ResetKey), (n) => `Started again for ${n}.`) : setSure(true))}
-            className={cn(
-              "inline-flex h-9 items-center gap-1 rounded-md border-2 px-3.5 text-sm font-bold disabled:opacity-50",
-              sure ? "border-destructive bg-destructive text-white" : "border-foreground bg-card text-foreground",
+                </select>
+                <button type="button" disabled={busy !== null} onClick={() => (sure ? run("reset", () => resetFor(ids, reset as ResetKey), (n) => `Started again for ${n}.`) : setSure(true))} className={sure ? btn.danger : btn.quiet}>
+                  <RotateCcw aria-hidden /> {sure ? `Yes, start again for ${picked.size}` : "Start again"}
+                </button>
+                {sure ? (
+                  <button type="button" className={btn.ghost} disabled={busy !== null} onClick={() => setSure(false)}>
+                    Cancel
+                  </button>
+                ) : null}
+              </>
             )}
-          >
-            <RotateCcw className="size-4" aria-hidden /> {sure ? `Yes, reset ${picked.size}` : "Start again"}
-          </button>
-        </div>
-        {sure ? (
+          </div>
+        ) : null}
+        {sure && picked.size ? (
           <p className="text-xs font-semibold">
             Starting again deletes {resetName.get(reset) ?? "their saved progress"} for {picked.size} {picked.size === 1 ? "student" : "students"}. It can&apos;t be undone.
           </p>

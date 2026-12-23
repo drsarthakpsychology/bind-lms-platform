@@ -21,15 +21,15 @@ export const metadata: Metadata = { title: "Doubts & concerns" };
 export const dynamic = "force-dynamic";
 
 const VIEWS = [
+  { id: "open", label: "Waiting" },
   { id: "concerns", label: "Private concerns" },
-  { id: "open", label: "Unanswered doubts" },
   { id: "all", label: "All doubts" },
   { id: "wrong", label: "Answer looks wrong" },
 ] as const;
 
 /**
  * Review → Doubts & concerns (2026-11 redesign). The admin's job here is to
- * reply, not to ask: private concerns first, then doubts nobody has answered,
+ * reply, not to ask: what waits opens first, private concerns at the top,
  * filterable by cohort. Each opens the thread to reply or mark solved.
  */
 export default async function AdminDoubtsPage({ searchParams }: { searchParams: Promise<{ view?: string; cohort?: string; q?: string; status?: string }> }) {
@@ -38,11 +38,11 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
   const session = await getSession();
   if (session.status !== "ok") redirect("/dashboard");
   const sp = await searchParams;
-  const view = (VIEWS.map((v) => v.id) as string[]).includes(sp.view ?? "") ? sp.view! : "concerns";
+  const view = (VIEWS.map((v) => v.id) as string[]).includes(sp.view ?? "") ? sp.view! : "open";
   const v2 = uiV2For(await readFlags(), me.role);
   if (!(await doubtsReady())) {
     if (v2) return <DoubtsV2 ready={false} view={view} views={[]} list={[]} emptyText="" />;
-    return <p className="rounded-2xl border-2 border-foreground bg-card p-4 text-sm">The doubts board isn&apos;t switched on yet (database step 2026_11_access_doubts.sql).</p>;
+    return <p className="rounded-2xl border-2 border-foreground bg-card p-4 text-sm">The doubts board isn&apos;t switched on yet (database update 2026_11_access_doubts.sql).</p>;
   }
   const [items, { data: cohorts }] = await Promise.all([
     loadDoubts({ userId: session.profile.id, isAdmin: true, cohortIds: [], cohortFilter: sp.cohort ?? null }),

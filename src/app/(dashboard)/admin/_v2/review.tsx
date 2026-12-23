@@ -285,7 +285,7 @@ export function LectureReviewV2({
   /** "LinkedIn post · Due 16 Dec, 6:00 pm · Must do". */
   facts: string;
   hasTask: boolean;
-  /** The database step is not pasted: Do it again and Not accepted wait for it. */
+  /** The database update is not pasted: Do it again and Not accepted wait for it. */
   notReady: boolean;
   stats: TaskStatsV2;
   maxMarks: number | null;
@@ -305,7 +305,7 @@ export function LectureReviewV2({
         <Empty>This lecture has no task. Switch one on from the lecture&apos;s edit form.</Empty>
       ) : (
         <>
-          {notReady ? <Notice>Do it again and Not accepted work once the database step 2026_12_13_lecture_tasks.sql is pasted. Accept works now.</Notice> : null}
+          {notReady ? <Notice>Do it again and Not accepted work once the database update 2026_12_13_lecture_tasks.sql is pasted. Accept works now.</Notice> : null}
           <TaskStatsStrip stats={stats} maxMarks={maxMarks} />
           <div className="flex min-w-0 flex-col gap-3">
             <ViewTabs label="Task status" current={tab} tabs={tabs} />
@@ -416,7 +416,7 @@ export function DoubtsV2({
   return (
     <AdminPage title="Doubts and concerns" lead="Private concerns are seen only by the student and the VIBHA team.">
       {!ready ? (
-        <Notice>The doubts board is not switched on yet (database step 2026_11_access_doubts.sql).</Notice>
+        <Notice>The doubts board is not switched on yet (database update 2026_11_access_doubts.sql).</Notice>
       ) : (
         <>
           <div className="flex min-w-0 flex-col gap-3">

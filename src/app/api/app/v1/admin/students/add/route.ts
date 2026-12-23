@@ -12,6 +12,8 @@ const schema = z.object({
   sendEmail: z.boolean(),
   /** Their first day, when it is not today (nothing counts before it). Older apps leave it out. */
   joinsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish(),
+  /** Also put them on the OPD list. Older apps leave it out: nothing changes for them. */
+  opd: z.boolean().optional(),
 });
 
 /**
@@ -20,10 +22,10 @@ const schema = z.object({
  * existing ones join the cohort, and the login link goes out when asked.
  * Super Admin only.
  */
-export const POST = appRoute({ auth: "superAdmin" }, async ({ user, body, limitWrite }): Promise<{ rows: AddRow[]; invalid: string[] }> => {
+export const POST = appRoute({ auth: "superAdmin" }, async ({ user, body, limitWrite }): Promise<{ rows: AddRow[]; invalid: string[]; opd?: "on" | "failed" }> => {
   const b = await body(schema, 64 * 1024);
   await limitWrite(`app:add-student:${user.profile.id}`, 10);
-  const r = await addPeopleToCohort(b.cohortId, b.emails.join("\n"), { sendEmail: b.sendEmail, scope: b.scope, joinsOn: b.joinsOn ?? null });
+  const r = await addPeopleToCohort(b.cohortId, b.emails.join("\n"), { sendEmail: b.sendEmail, scope: b.scope, joinsOn: b.joinsOn ?? null, opd: b.opd });
   if (r.error) throw new ApiFail(r.error === "Not authorized." ? "forbidden" : "bad_request", r.error);
-  return { rows: r.rows, invalid: r.invalid };
+  return { rows: r.rows, invalid: r.invalid, ...(r.opd ? { opd: r.opd } : {}) };
 });

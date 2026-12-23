@@ -170,8 +170,9 @@ describe("as a Super Admin", () => {
     await fireEvent.press(screen.getByTestId("key-create"));
     expect((await screen.findByTestId("key-plain")).props.children).toMatch(/^vibha_sk_/);
     await fireEvent.press(screen.getByTestId("key-done"));
-    await fireEvent.press(screen.getByTestId("key-revoke-k1"));
-    await fireEvent.press(screen.getByTestId("confirm-go"));
+    await fireEvent.press(screen.getByTestId("key-more-k1"));
+    await fireEvent.press(await screen.findByTestId("key-revoke-k1"));
+    await fireEvent.press(await screen.findByTestId("confirm-go"));
     await waitFor(() => expect(adminMock.state().keys.find((k) => k.id === "k1")?.revokedAt).toBeTruthy());
   });
 
@@ -190,7 +191,7 @@ describe("as a view-only admin", () => {
     await render(<AdminSystemScreen />);
     await screen.findByTestId("key-k1");
     expect(screen.queryByTestId("key-make")).toBeNull();
-    expect(screen.queryByTestId("key-revoke-k1")).toBeNull();
+    expect(screen.queryByTestId("key-more-k1")).toBeNull();
   });
 
   it("the server refuses a view admin's key", async () => {

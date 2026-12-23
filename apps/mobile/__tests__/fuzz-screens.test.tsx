@@ -240,6 +240,7 @@ const ADMIN: Shot[] = [
   { file: "(admin)/admin/certificates/anyone" },
   { file: "(admin)/admin/certificates/index" },
   { file: "(admin)/admin/certificates/new" },
+  { file: "(admin)/admin/technical" },
   { file: "(admin)/admin/cohort/[id]", params: { id: "c2" } },
   { file: "(admin)/admin/cohorts" },
   { file: "(admin)/admin/doubt/[id]", params: { id: "ad1" } },

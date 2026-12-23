@@ -60,7 +60,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
   if (uiV2For(await readFlags(), me.role)) {
     return (
       <AdminPage title="Access for many" lead="Tick one student or many, then change their access, switch a section off or on, or start a section again.">
-        {!blocks.ready ? <Notice>Switching sections off needs the new database step (2026_11_access_doubts.sql). Full and Lectures only work now.</Notice> : null}
+        {!blocks.ready ? <Notice>Switching sections off needs a database update first (2026_11_access_doubts.sql, see the System page). Full and Lectures only work now.</Notice> : null}
         <AccessManager
           v2
           rows={rows}
@@ -70,10 +70,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
           initialQuery={sp.q ?? ""}
           initialCohort={sp.cohort ?? ""}
         />
-        <details className="group min-w-0 border-t border-[var(--ds-hairline)] pt-3">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">Pause or resume sign in for everyone</summary>
-          <div className="mt-2"><BulkLockControls /></div>
-        </details>
+        <div className="border-t border-[var(--ds-hairline)] pt-3"><BulkLockControls /></div>
       </AdminPage>
     );
   }
@@ -87,7 +84,7 @@ export default async function AccessPage({ searchParams }: { searchParams: Promi
       />
       {!blocks.ready ? (
         <p className="rounded-2xl border-2 border-foreground bg-primary p-3 text-sm font-semibold text-primary-foreground">
-          Switching sections off needs the new database step (2026_11_access_doubts.sql). Full / Lectures only works now.
+          Switching sections off needs a database update first (2026_11_access_doubts.sql, see the System page). Full / Lectures only works now.
         </p>
       ) : null}
       <AccessManager

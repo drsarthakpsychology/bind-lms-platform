@@ -4,17 +4,19 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { messageOf } from "@/api/errors";
+import { pushOnce } from "@/api/prefetch";
 import { showNow } from "@/api/optimistic";
 import { keys } from "@/api/queries";
 import { Pills } from "@/clinic/admin/kit";
-import { Button, Field, RowsSkeleton, T } from "@/ds";
+import { addDays, todayIST } from "@/clinic/logic";
+import { Button, Field, Row, RowsSkeleton, T } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { space } from "@/theme";
 import { useCohorts } from "../api";
 import { DateField } from "../date-field";
 import { plural } from "../format";
-import { ConfirmSheet, Loaded, MoreMenu, OptionRow, Quiet } from "../kit";
+import { ConfirmSheet, Loaded, MoreMenu, Notice, OptionRow, Quiet } from "../kit";
 import { liveCalls, useSections, useStudentAccess, type AddRow, type Section, type StudentAccess } from "../live";
 import { guarded, useAdminRole, type AdminAction } from "../role";
 import { ControlSwitch, Group, Locked, Panel, Screen } from "../ui";
@@ -141,13 +143,19 @@ export function AddStudentScreen() {
   const [cohort, setCohort] = React.useState<string | null>(null);
   const [scope, setScope] = React.useState<Scope>("full");
   const [sendLink, setSendLink] = React.useState(true);
-  // Empty: they start today. A later day adds them ahead.
-  const [joinsOn, setJoinsOn] = React.useState("");
+  /** Today and Tomorrow are one press; Pick a day opens the date. */
+  const [first, setFirst] = React.useState<"today" | "tomorrow" | "pick">("today");
+  const [day, setDay] = React.useState("");
+  const joinsOn = first === "today" ? todayIST() : first === "tomorrow" ? addDays(todayIST(), 1) : day;
+  // Follows the access until it is touched: a lectures only student has no OPD.
+  const [opdPick, setOpdPick] = React.useState<boolean | null>(null);
+  const opd = opdPick ?? scope === "full";
   const [err, setErr] = React.useState<string | null>(null);
-  const [result, setResult] = React.useState<{ rows: AddRow[]; invalid: string[] } | null>(null);
+  const [result, setResult] = React.useState<{ rows: AddRow[]; invalid: string[]; opd?: "on" | "failed" } | null>(null);
   const open = (cohorts.data?.items ?? []).filter((c) => c.status !== "ended");
-  const picked = cohort ?? open[0]?.id ?? null;
-  const cohortName = open.find((x) => x.id === picked)?.name ?? "a cohort";
+  // One batch is used as it is. With more, nothing is picked for him: a wrong batch opens the wrong classes.
+  const picked = cohort ?? (open.length === 1 ? open[0]!.id : null);
+  const cohortName = open.find((x) => x.id === picked)?.name ?? "the batch you pick";
   const emails = [...new Set(list.split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean))];
   const good = emails.filter((e) => EMAIL.test(e));
   const bad = emails.length - good.length;
@@ -157,11 +165,15 @@ export function AddStudentScreen() {
       return haptic.warn();
     }
     if (!picked) {
-      setErr("Pick a cohort first.");
+      setErr("Pick the batch first.");
+      return haptic.warn();
+    }
+    if (!joinsOn) {
+      setErr("Pick their first day.");
       return haptic.warn();
     }
     setErr(null);
-    const r = await run("add-student", "add", () => liveCalls.addStudents({ emails: good, cohortId: picked, scope, sendEmail: sendLink, ...(joinsOn ? { joinsOn } : {}) }), (x) => `${plural(x.rows.filter((y) => y.outcome !== "failed").length, "student")} added to ${cohortName}`);
+    const r = await run("add-student", "add", () => liveCalls.addStudents({ emails: good, cohortId: picked, scope, sendEmail: sendLink, joinsOn, opd }), (x) => `${plural(x.rows.filter((y) => y.outcome !== "failed").length, "student")} added to ${cohortName}`);
     if (r) setResult(r);
   };
   if (result) {
@@ -179,6 +191,13 @@ export function AddStudentScreen() {
             </View>
           ))}
         </Panel>
+        {result.opd === "on" ? (
+          <Panel rows>
+            <Row title="Add an OPD day" meta="They are on the OPD list now" onPress={() => pushOnce("/admin/clinic/board")} testID="add-opd-day" />
+          </Panel>
+        ) : result.opd === "failed" ? (
+          <Notice tone="warn">They were added, but not everyone could be put on the OPD list. Do it on the OPD page.</Notice>
+        ) : null}
         {result.invalid.length ? <Quiet>Not an email, left out: {result.invalid.join(", ")}</Quiet> : null}
       </Screen>
     );
@@ -208,12 +227,12 @@ export function AddStudentScreen() {
       <Field label="Email addresses" value={list} onChangeText={setList} area error={err ?? undefined} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" hint={emails.length ? `${plural(good.length, "address", "addresses")} ready${bad ? `, ${bad} not an email and left out` : ""}` : "One email, or many: one on each line"} testID="add-list" />
       <Group title="Cohort">
         <Loaded q={cohorts} what="cohorts" skeleton={<RowsSkeleton rows={2} />}>
-          {() => (open.length ? <Pills label="Cohort" value={picked} onChange={setCohort} options={open.map((x) => ({ id: x.id, name: x.name }))} testID="add-cohort" /> : <Quiet>Make a cohort on the website first.</Quiet>)}
+          {() => (open.length ? <Pills label="Cohort" value={picked} onChange={setCohort} options={open.map((x) => ({ id: x.id, name: x.name }))} testID="add-cohort" /> : <Quiet>Make a batch first, under More, Batches.</Quiet>)}
         </Loaded>
       </Group>
       <Group title="First day">
-        <DateField label="First day" value={joinsOn} onChange={setJoinsOn} optional="Not picked, every class counts" testID="add-joins" />
-        <Quiet>Nothing counts before their first day: no attendance, leave, OPD or reminders.</Quiet>
+        <Pills label="Nothing before this day counts: no attendance, leave, OPD or reminders." value={first} onChange={setFirst} options={[{ id: "today", name: "Today" }, { id: "tomorrow", name: "Tomorrow" }, { id: "pick", name: "Pick a day" }]} testID="add-first" />
+        {first === "pick" ? <DateField label="First day" value={day} onChange={setDay} testID="add-joins" /> : null}
       </Group>
       <Group title="Access">
         <Panel rows>
@@ -223,6 +242,7 @@ export function AddStudentScreen() {
         </Panel>
       </Group>
       <Panel>
+        <ControlSwitch title="Does OPD" meta="They go on the OPD list and are asked for their OPD times" value={opd} onChange={setOpdPick} testID="add-opd" />
         <ControlSwitch title="Email the login link now" meta="They set their own password from the link" value={sendLink} onChange={setSendLink} testID="add-link" />
       </Panel>
     </Screen>

@@ -281,10 +281,10 @@ export const liveCalls = {
   setSection: async (id: string, section: string, open: boolean) => studentAccessFrom(await api.post<unknown>(`/admin/students/${enc(id)}/access`, { section, open })),
   setScope: async (id: string, scope: "full" | "lectures_only") => studentAccessFrom(await api.post<unknown>(`/admin/students/${enc(id)}/access`, { scope })),
   bulkAccess: async (b: BulkAccessBody) => num(obj(await api.post<unknown>("/admin/access", b)).students),
-  addStudents: async (b: { emails: string[]; cohortId: string; scope: "full" | "lectures_only"; sendEmail: boolean; /** Their first day, when it is not today. */ joinsOn?: string }) => {
+  addStudents: async (b: { emails: string[]; cohortId: string; scope: "full" | "lectures_only"; sendEmail: boolean; /** Their first day. */ joinsOn?: string; /** Also put them on the OPD list. */ opd?: boolean }) => {
     const r = obj(await api.post<unknown>("/admin/students/add", b));
     const outcome = (v: unknown): AddRow["outcome"] => (v === "created" || v === "added" || v === "already" ? v : "failed");
-    return { rows: arr(r.rows).map((x): AddRow => ({ email: str(obj(x).email), outcome: outcome(obj(x).outcome), mailed: bool(obj(x).mailed), reason: strOr(obj(x).reason) ?? undefined })), invalid: arr(r.invalid).map((x) => str(x)) };
+    return { rows: arr(r.rows).map((x): AddRow => ({ email: str(obj(x).email), outcome: outcome(obj(x).outcome), mailed: bool(obj(x).mailed), reason: strOr(obj(x).reason) ?? undefined })), invalid: arr(r.invalid).map((x) => str(x)), ...(r.opd === "on" || r.opd === "failed" ? { opd: r.opd as "on" | "failed" } : {}) };
   },
 };
 

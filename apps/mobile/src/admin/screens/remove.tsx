@@ -273,7 +273,7 @@ function RequestLine({ r, canWrite, onDelete }: { r: RemovalRequest; canWrite: b
 
 type View3 = "batches" | "requests" | "everyone" | "removed";
 
-/** More > End a student or batch: batches, students and staff, who has ended, and the app's deletion requests. */
+/** More > Ended, and asked to delete: batches, students and staff, who has ended, and the app's deletion requests. */
 export function RemovePeopleScreen() {
   const q = useRemoval();
   const { canWrite } = useAdminRole();
@@ -283,12 +283,12 @@ export function RemovePeopleScreen() {
   const [lastStep, setLastStep] = React.useState<Step | undefined>(undefined);
   if (pick && pick.step !== lastStep) setLastStep(pick.step);
   return (
-    <Screen title="End a student or batch" lead="Keep certificates and records, or delete everything for good." testID="admin-remove" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen title="Ended, and asked to delete" lead="To end a student or a batch, open them and press the three dots." testID="admin-remove" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Loaded q={q} what="people" skeleton={<RowsSkeleton rows={6} />}>
         {(d) => {
           const open = d.requests.filter((r) => r.status === "open");
           const removed = d.people.filter((p) => p.state === "removed");
-          const v: View3 = view ?? (open.length ? "requests" : d.batches.length ? "batches" : "everyone");
+          const v: View3 = view ?? (open.length ? "requests" : "removed");
           const s = search.trim().toLowerCase();
           const list = (v === "removed" ? removed : d.people).filter((p) => !s || `${p.name} ${p.email ?? ""} ${p.rollNumber ?? ""}`.toLowerCase().includes(s));
           const write = canWrite && d.canWrite;
@@ -296,10 +296,10 @@ export function RemovePeopleScreen() {
             <>
               <ScrollTabs
                 tabs={[
-                  ...(d.batches.length ? [{ id: "batches" as const, name: "Batches" }] : []),
                   { id: "requests" as const, name: `Asked to delete${open.length ? ` (${open.length})` : ""}` },
-                  { id: "everyone" as const, name: "Students and staff" },
                   { id: "removed" as const, name: `Ended${removed.length ? ` (${removed.length})` : ""}` },
+                  ...(d.batches.length ? [{ id: "batches" as const, name: "Batches" }] : []),
+                  { id: "everyone" as const, name: "Students and staff" },
                 ]}
                 value={v}
                 onChange={setView}

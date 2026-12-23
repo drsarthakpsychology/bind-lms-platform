@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { localDate } from "@/lib/clinic/time";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -55,7 +56,7 @@ describe("AddPeoplePanel", () => {
     // Off while the check is still finishing.
     await waitFor(() => expect(screen.getByRole("button", { name: "Add 1 person" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Add 1 person" }));
-    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co\nNobody Here", { sendEmail: true, scope: "full", joinsOn: null }));
+    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co\nNobody Here", { sendEmail: true, scope: "full", joinsOn: localDate(Date.now()), opd: true }));
     expect(await screen.findByText(/no one on VIBHA has this name/)).toBeInTheDocument();
   });
 
@@ -65,8 +66,20 @@ describe("AddPeoplePanel", () => {
     await screen.findByRole("dialog", { name: /Add people/ });
     fireEvent.change(screen.getByLabelText("Names or emails"), { target: { value: "a@b.co" } });
     fireEvent.click(screen.getByRole("button", { name: "Add 1 person" }));
-    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co", { sendEmail: true, scope: "full", joinsOn: null }));
+    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co", { sendEmail: true, scope: "full", joinsOn: localDate(Date.now()), opd: true }));
     expect(preview).not.toHaveBeenCalled();
+  });
+
+  it("never picks a batch by itself when there is more than one", async () => {
+    params.value = new URLSearchParams("add=people");
+    render(<AddPeoplePanel cohorts={cohorts} canWrite />);
+    await screen.findByRole("dialog");
+    fireEvent.change(screen.getByLabelText("Names or emails"), { target: { value: "a@b.co" } });
+    expect(screen.getByLabelText("Cohort")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Add 1 person" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Cohort"), { target: { value: "c2" } });
+    expect(screen.getByRole("button", { name: "Add 1 person" })).toBeEnabled();
+    params.value = new URLSearchParams();
   });
 
   it("opens from the palette link (?add=people)", async () => {

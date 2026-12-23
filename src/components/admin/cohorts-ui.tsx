@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { addDays, localDate } from "@/lib/clinic/time";
 import { formatDateIST } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -128,11 +129,17 @@ export function AddPeopleForm({
   const router = useRouter();
   const [pending, start] = React.useTransition();
   const [text, setText] = React.useState(initialText);
-  const [cohortId, setCohortId] = React.useState(defaultCohortId ?? cohorts[cohorts.length - 1]?.id ?? "");
+  const [cohortId, setCohortId] = React.useState(defaultCohortId ?? (cohorts.length === 1 ? cohorts[0]!.id : ""));
   const [scope, setScope] = React.useState<"full" | "lectures_only">("full");
   const [mail, setMail] = React.useState(true);
-  // Empty: they start today. A later day adds them ahead.
-  const [joins, setJoins] = React.useState("");
+  /** Today and Tomorrow are one press; Pick a day opens the date, any day from the start of the batch on. */
+  const [first, setFirst] = React.useState<"today" | "tomorrow" | "pick">("today");
+  const [day, setDay] = React.useState("");
+  const joins = first === "today" ? localDate(Date.now()) : first === "tomorrow" ? addDays(localDate(Date.now()), 1) : day;
+  // Follows the access until it is touched: a lectures only student has no OPD.
+  const [opdPick, setOpdPick] = React.useState<boolean | null>(null);
+  const opd = opdPick ?? scope === "full";
+  const [opdSaid, setOpdSaid] = React.useState<"on" | "failed" | null>(null);
   const [rows, setRows] = React.useState<AddRow[] | null>(null);
   const [invalid, setInvalid] = React.useState<string[]>([]);
   const [unmatched, setUnmatched] = React.useState<NameMatch[]>([]);
@@ -143,7 +150,8 @@ export function AddPeopleForm({
   if (!cohorts.length) return <p className="text-sm text-muted-foreground">Create a cohort first.</p>;
 
   /** The one write path: run the add and show what happened. */
-  const finish = (r: { error: string | null; rows: AddRow[]; invalid: string[]; unmatched: NameMatch[] }) => {
+  const finish = (r: { error: string | null; rows: AddRow[]; invalid: string[]; unmatched: NameMatch[]; opd?: "on" | "failed" }) => {
+    setOpdSaid(r.opd ?? null);
     setUnmatched(r.unmatched);
     if (r.error) {
       setRows(r.unmatched.length ? [] : null);
@@ -159,7 +167,7 @@ export function AddPeopleForm({
   };
 
   const runAdd = async () => {
-    const r = await addPeopleFromPaste(cohortId, text, { sendEmail: mail, scope, joinsOn: joins || null });
+    const r = await addPeopleFromPaste(cohortId, text, { sendEmail: mail, scope, joinsOn: joins || null, opd });
     finish(r);
   };
 
@@ -267,6 +275,7 @@ export function AddPeopleForm({
             <div className="space-y-1.5">
               <Label htmlFor={`${idPrefix}-cohort`}>Cohort</Label>
               <select id={`${idPrefix}-cohort`} className={field} value={cohortId} onChange={(e) => setCohortId(e.target.value)}>
+                {cohorts.length > 1 ? <option value="">Pick the batch</option> : null}
                 {cohorts.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -275,11 +284,24 @@ export function AddPeopleForm({
               </select>
             </div>
           ) : null}
-          <div className="space-y-1.5">
-            <Label htmlFor={`${idPrefix}-joins`}>First day</Label>
-            <Input id={`${idPrefix}-joins`} type="date" value={joins} onChange={(e) => setJoins(e.target.value)} />
-            <p className="text-caption text-muted-foreground">Pick a day and nothing before it counts: no attendance, leave, OPD or reminders. Leave it empty and they start now, with every class of the batch counted.</p>
-          </div>
+          <fieldset className="space-y-1.5">
+            <legend className="text-sm font-semibold">First day</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  ["today", "Today"],
+                  ["tomorrow", "Tomorrow"],
+                  ["pick", "Pick a day"],
+                ] as const
+              ).map(([v, l]) => (
+                <button key={v} type="button" onClick={() => setFirst(v)} aria-pressed={first === v} className={cn("min-h-11 rounded-md border-2 border-foreground px-1 text-sm font-semibold", first === v ? "bg-foreground text-background" : "bg-card")}>
+                  {l}
+                </button>
+              ))}
+            </div>
+            {first === "pick" ? <Input id={`${idPrefix}-joins`} type="date" aria-label="First day" value={day} onChange={(e) => setDay(e.target.value)} /> : null}
+            <p className="text-caption text-muted-foreground">Nothing before this day counts: no attendance, leave, OPD or reminders.</p>
+          </fieldset>
           <fieldset className="space-y-1.5">
             <legend className="text-sm font-semibold">Access for new accounts</legend>
             <div className="grid grid-cols-2 gap-2">
@@ -305,7 +327,12 @@ export function AddPeopleForm({
             <input type="checkbox" className="size-5 accent-[#1d44d8]" checked={mail} onChange={(e) => setMail(e.target.checked)} />
             Send login email now
           </label>
-          <Button type="submit" disabled={pending || !count}>
+          <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+            <input type="checkbox" className="size-5 accent-[#1d44d8]" checked={opd} onChange={(e) => setOpdPick(e.target.checked)} />
+            Does OPD
+          </label>
+          {!cohortId ? <p className="text-caption font-semibold">Pick the batch first.</p> : first === "pick" && !day ? <p className="text-caption font-semibold">Pick their first day.</p> : null}
+          <Button type="submit" disabled={pending || !count || !cohortId || !joins}>
             {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Plus aria-hidden />}
             {pending ? "Checking…" : count === 1 ? "Add 1 person" : count ? `Review ${count} people` : "Add people"}
           </Button>
@@ -315,6 +342,16 @@ export function AddPeopleForm({
       {rows ? (
         <div className="rounded-2xl border-2 border-foreground bg-card p-3" role="status">
           <p className="text-sm font-bold">{rows.length ? "Done" : "Nothing added"}</p>
+          {opdSaid === "on" ? (
+            <p className="text-sm">
+              They are on the OPD list.{" "}
+              <Link href="/admin/clinic/opd-board" className="font-semibold text-link underline underline-offset-4">
+                Add an OPD day
+              </Link>
+            </p>
+          ) : opdSaid === "failed" ? (
+            <p className="text-sm font-semibold text-destructive">They were added, but not everyone could be put on the OPD list. Do it on the OPD page.</p>
+          ) : null}
           <ul className="mt-2 max-h-72 space-y-1 overflow-y-auto text-sm">
             {rows.map((r) => (
               <li key={r.email} className="flex flex-wrap items-center gap-x-2 border-b border-foreground/10 py-1.5 last:border-0">

@@ -31,10 +31,10 @@ const TABS = [
   { id: "overview" as const, name: "Overview" },
   { id: "record" as const, name: "Learning" },
   { id: "access" as const, name: "Access" },
-  { id: "more" as const, name: "More" },
+  { id: "more" as const, name: "Other" },
 ];
 type Tab = (typeof TABS)[number]["id"];
-/** Older links and notices still name the tabs that are now sections under More. */
+/** Older links and notices still name the tabs that are now sections under Other. */
 export const studentTab = (t: unknown): Tab => (t === "activity" || t === "credentials" || t === "messages" ? "more" : (TABS.find((x) => x.id === t)?.id ?? "overview"));
 
 /** The login link sheet: the link was emailed; it can also go by WhatsApp. */

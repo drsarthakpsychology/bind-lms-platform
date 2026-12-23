@@ -14,9 +14,12 @@ import { cn } from "@/lib/utils";
 export function RecipientPicker({
   selected,
   onChange,
+  onGroup,
 }: {
   selected: Set<string>;
   onChange: (next: Set<string>) => void;
+  /** The name of the batch when exactly one whole batch is ticked, else null. */
+  onGroup?: (name: string | null) => void;
 }) {
   const [data, setData] = React.useState<RecipientData | null>(null);
   const [error, setError] = React.useState<string | null>(null);
@@ -46,6 +49,13 @@ export function RecipientPicker({
     for (const c of data?.cohorts ?? []) out[c.id] = emailOf(data?.membersByCohort[c.id] ?? []);
     return out;
   }, [data, emailOf]);
+
+  // Whether the ticked students are exactly one whole batch, for the question before sending.
+  const wholeBatch = (data?.cohorts ?? []).find((c) => {
+    const all = cohortEmails[c.id] ?? [];
+    return all.length > 0 && all.length === selected.size && all.every((e) => selected.has(e));
+  })?.name ?? null;
+  React.useEffect(() => onGroup?.(wholeBatch), [onGroup, wholeBatch]);
 
   const q = query.trim().toLowerCase();
   const filtered = q ? (data?.students ?? []).filter((s) => s.email.toLowerCase().includes(q)) : (data?.students ?? []);

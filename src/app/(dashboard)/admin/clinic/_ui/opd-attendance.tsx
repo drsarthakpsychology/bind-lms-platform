@@ -9,8 +9,10 @@ import { dayShort } from "@/components/clinic/format";
 import type { ClinicBulkUndoBody } from "@/lib/app-api/contract";
 import type { ClinicAttendanceCsv, ClinicAttendanceRow, ClinicBulkMarkBody, ClinicBulkMarkResult, ClinicLiveAttendance } from "@/lib/clinic/types";
 import { localDate } from "@/lib/clinic/time";
+import { Ask } from "../../_v2/ask";
 import { Empty, Notice, Status, btn } from "../../_v2/kit";
 import { CsvButton, useNowMinute, usePress } from "./attendance-tools";
+import { clock12 } from "./teams-logic";
 
 /**
  * Who came to one OPD session (owner, 23 Dec 2026). The admin marks it; nobody
@@ -41,7 +43,8 @@ const away = (r: ClinicAttendanceRow) => leave(r) && markOfRow(r) === "none";
 export function OpdAttendance({ first, sessionId, canWrite, bulk, csv }: { first: ClinicLiveAttendance; sessionId: string; canWrite: boolean; bulk: (sessionId: string, body: ClinicBulkMarkBody | ClinicBulkUndoBody) => Promise<Res<ClinicBulkMarkResult>>; csv: (sessionId: string) => Promise<Res<ClinicAttendanceCsv>> }) {
   const [d, setD] = React.useState(first);
   const { busy, press } = usePress();
-  const today = localDate(useNowMinute());
+  const clock = useNowMinute();
+  const today = localDate(clock);
   const s = d.session;
   const rows = [...d.rows].sort(byName);
   const cancelled = s.status === "cancelled";
@@ -73,6 +76,15 @@ export function OpdAttendance({ first, sessionId, canWrite, bulk, csv }: { first
       if (id) toast.success(`${said}${leaveLine(r.onLeave?.length ?? 0)}`, { duration: 8000, action: { label: "Undo", onClick: () => undo(id) } });
       else toast(`Nothing changed.${leaveLine(r.onLeave?.length ?? 0)}`);
     });
+  /** Pressing the chosen answer again takes it away: not marked. */
+  const clear = (r: ClinicAttendanceRow) =>
+    void press(`${r.userId}:clear`, async () => {
+      const x = await call({ userIds: [r.userId], action: "clear" });
+      if (x) toast(x.changed ? `${r.name ?? "The student"} is not marked now.` : "Nothing changed. The mark was already different.");
+    });
+  // Before the start time every mark asks once. At normal times nothing asks.
+  const [ask, setAsk] = React.useState<(() => void) | null>(null);
+  const mayAsk = (go: () => void) => (Date.parse(`${s.date}T${s.start.slice(0, 5)}:00+05:30`) > clock ? setAsk(() => go) : go());
   const waiting = rows.filter((r) => !leave(r) && markOfRow(r) !== "present");
 
   return (
@@ -85,8 +97,8 @@ export function OpdAttendance({ first, sessionId, canWrite, bulk, csv }: { first
         </p>
         <span className="flex flex-wrap gap-2">
           {write && rows.length ? (
-            <button type="button" className={btn.primary} disabled={busy !== null || !waiting.length} aria-busy={busy === "all"} onClick={() => mark(waiting, "present", "all", "Everyone is marked present.")}>
-              {busy === "all" ? "Saving" : "Everyone came"}
+            <button type="button" className={btn.primary} disabled={busy !== null || !waiting.length} aria-busy={busy === "all"} onClick={() => mayAsk(() => mark(waiting, "present", "all", "Everyone is marked present."))}>
+              {busy === "all" ? "Saving" : `Everyone came${s.kind === "opd_morning" ? ", morning" : s.kind === "opd_evening" ? ", evening" : ""}`}
             </button>
           ) : null}
           <CsvButton sessionId={sessionId} api={{ csv }} />
@@ -115,7 +127,7 @@ export function OpdAttendance({ first, sessionId, canWrite, bulk, csv }: { first
                 ) : write ? (
                   <span role="group" aria-label={`Mark ${name}`} className="flex gap-2">
                     {(["present", "absent"] as const).map((m) => (
-                      <button key={m} type="button" aria-pressed={now === m} disabled={busy !== null} aria-busy={busy === `${r.userId}:${m}`} className={now === m ? btn.ink : btn.quiet} onClick={() => now !== m && mark([r], m, `${r.userId}:${m}`, `${name} is marked ${m}.`, leave(r))}>
+                      <button key={m} type="button" aria-pressed={now === m} disabled={busy !== null} aria-busy={busy === `${r.userId}:${m}`} className={now === m ? btn.ink : btn.quiet} title={now === m ? "Press again to take it away" : undefined} onClick={() => (now === m ? clear(r) : mayAsk(() => mark([r], m, `${r.userId}:${m}`, `${name} is marked ${m}.`, leave(r))))}>
                         {m === "present" ? "Present" : "Absent"}
                       </button>
                     ))}
@@ -130,6 +142,18 @@ export function OpdAttendance({ first, sessionId, canWrite, bulk, csv }: { first
       ) : (
         <Empty>No students have this OPD day.</Empty>
       )}
+      <Ask
+        open={ask !== null}
+        title={`It starts at ${clock12(s.start)}. Mark now?`}
+        body="This OPD has not started yet. You can also mark it later."
+        confirm="Mark now"
+        onConfirm={() => {
+          const go = ask;
+          setAsk(null);
+          go?.();
+        }}
+        onClose={() => setAsk(null)}
+      />
     </section>
   );
 }

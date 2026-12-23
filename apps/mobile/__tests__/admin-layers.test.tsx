@@ -56,7 +56,10 @@ describe("as the Super Admin", () => {
 
   it("More groups every admin place in plain words and opens them", async () => {
     await render(<AdminMoreScreen />);
-    for (const id of ["more-messages", "more-people", "more-forms", "more-switches", "more-test-mode", "more-wall", "more-failed", "more-admins"]) expect(screen.getByTestId(id)).toBeTruthy();
+    for (const id of ["more-messages", "more-people", "more-forms", "more-switches", "more-technical", "more-remove"]) expect(screen.getByTestId(id)).toBeTruthy();
+    // Shown only while something waits there.
+    for (const id of ["more-wall", "more-failed"]) expect(await screen.findByTestId(id)).toBeTruthy();
+    for (const id of ["more-test-mode", "more-devices", "more-system", "more-admins"]) expect(screen.queryByTestId(id)).toBeNull();
     // What a tab already holds is not repeated here.
     for (const id of ["more-access", "more-leaderboards", "more-lab", "more-lessons", "more-review", "more-add-students"]) expect(screen.queryByTestId(id)).toBeNull();
     expect(screen.getByText("What students can open")).toBeTruthy();
@@ -107,8 +110,14 @@ describe("as the Super Admin", () => {
     await render(<AddStudentScreen />);
     await fireEvent.press(screen.getByTestId("add-student-go"));
     expect(screen.getByText("Write at least one full email address.")).toBeTruthy();
-    await screen.findAllByTestId(/^add-cohort-/);
+    const batches = await screen.findAllByTestId(/^add-cohort-/);
     await fireEvent.changeText(screen.getByTestId("add-list"), "new.person@example.com");
+    if (batches.length > 1) {
+      // More than one batch: none is picked for him.
+      await fireEvent.press(screen.getByTestId("add-student-go"));
+      expect(screen.getByText("Pick the batch first.")).toBeTruthy();
+      await fireEvent.press(batches[0]!);
+    }
     await fireEvent.press(screen.getByTestId("add-student-go"));
     expect(await screen.findByText(/New account made/)).toBeTruthy();
   });

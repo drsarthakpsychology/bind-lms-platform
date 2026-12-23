@@ -8,7 +8,7 @@ import { NEED_HELP_REASONS } from "@/lib/people/need-help";
 import { cn } from "@/lib/utils";
 import { btn } from "../_v2/kit";
 
-const messageHref = (emails: string[]) => `/admin/emails?folder=notify&to=${encodeURIComponent(emails.join(","))}`;
+const messageHref = (emails: string[]) => `/admin/emails?folder=notify&to=${encodeURIComponent(emails.join(","))}&title=${encodeURIComponent("Checking in")}`;
 
 const chip = (on: boolean) =>
   cn(
