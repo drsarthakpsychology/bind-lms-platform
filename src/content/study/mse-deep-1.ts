@@ -102,7 +102,7 @@ Q: Which line is the best MSE entry for appearance?
     { "text": "Takes 15 seconds to answer each question, voice flat, barely moves", "bucket": 0 },
     { "text": "Paces the room, wrings her hands, keeps asking, “What will happen to me?”", "bucket": 1 },
     { "text": "Shifts from foot to foot while standing, says his legs “won't stay still”, started after a new injection", "bucket": 2 },
-    { "text": "Holds his arm raised above his head for minutes after the examiner lifts it", "bucket": 3, "why": "Maintaining an imposed posture is catalepsy or waxy flexibility." },
+    { "text": "Holds his arm raised above his head for minutes after the examiner lifts it", "bucket": 3, "why": "Maintaining an imposed posture is catalepsy." },
     { "text": "Repeats the examiner's gestures exactly", "bucket": 3, "why": "Echopraxia." },
     { "text": "Rocks rapidly, picks at her skin, cannot settle in the chair, says she has not slept for two nights from worry", "bucket": 1 }
   ]
@@ -229,7 +229,7 @@ Mood and affect are not always concordant in illness: in depression with psychot
 
 :::mcq
 Q: A woman says she feels "very low" but laughs and jokes throughout the interview. This is best described as:
-- Inappropriate affect
+- Restricted affect
 - *Affect incongruent with stated mood
 - Flat affect
 - Euthymic mood
@@ -284,7 +284,7 @@ Q: An inner urge to move after starting an antipsychotic is:
 
 Q: A patient keeps an arm raised in an odd position for minutes after the examiner positions it. This is:
 - Echopraxia
-- *Catalepsy or waxy flexibility
+- *Catalepsy
 - Mannerism
 - Akathisia
 > A catatonic sign.

@@ -11,7 +11,7 @@ import { useHome, useMe, type HomeData } from "@/api/queries";
 import { useClinicToday } from "@/clinic/api";
 import { PrefPopup } from "@/clinic/pref-popup";
 import { NumberAsk } from "@/screens/me/number-ask";
-import { isOpdKind, offerScan, opdLine, sessionMeta, sessionTitle } from "@/clinic/logic";
+import { offerScan, opdLine, scanOpen, sessionMeta, sessionTitle } from "@/clinic/logic";
 import { nextOpdCard, prefCard } from "@/clinic/rounds";
 import type { QuestCard } from "@/api/contract";
 import { FieldCard, IconDot, Jyo, Label, LoadError, Pebbles, QuietEmpty, Row, RowList, Screen, Sheet, Skeleton, SkeletonCard, SkeletonGroup, StillTrying, Stone, T } from "@/ds";
@@ -286,7 +286,7 @@ function NowCard() {
   // Every batch of theirs has ended: one calm line, nothing more is asked.
   if (ended) return <FieldCard testID="home-batch-ended" title="Your batch has ended" meta="Lectures, resources and certificates stay open for you." />;
   if (!d) return null;
-  const live = d.sessions.find((s) => s.status !== "cancelled" && !isOpdKind(s.kind) && s.mine && (s.mine.state === "open" || s.mine.state === "in"));
+  const live = d.sessions.find(scanOpen);
   if (live) {
     const out = live.mine?.state === "in";
     return <FieldCard testID="home-now" live title={out ? `You are in: ${sessionTitle(live)}` : `${sessionTitle(live)} is open`} meta={sessionMeta(live)} action={{ label: out ? "Scan out" : "Scan in", onPress: () => go("/clinic/scan"), testID: "home-scan" }} />;
@@ -346,9 +346,9 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
   const study = hasStudy(useMe().data);
   // One lime thing at a time: when the now pill on the field already offers the scan, the Scan pebble steps back.
   const clinic = useClinicToday().data;
-  const scanOnField = !!clinic?.sessions.some((s) => s.status !== "cancelled" && !isOpdKind(s.kind) && s.mine && (s.mine.state === "open" || s.mine.state === "in"));
+  const scanOnField = !!clinic?.sessions.some(scanOpen);
   // Scan only on a day with a class to scan: OPD is marked by the admin.
-  const scan = offerScan(clinic?.sessions);
+  const scan = offerScan(clinic);
   return (
     <>
       <Enter i={0}>

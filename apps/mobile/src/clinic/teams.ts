@@ -218,7 +218,6 @@ const cq = (extra?: Record<string, string | undefined>) => ({ cohort: cohortStor
 export const teamQo = {
   mine: () => ({ queryKey: teamKeys.mine, queryFn: async () => readMyTeam(await softGet("/clinic/opd/team", { mode: "round" })) }),
   teams: () => ({ queryKey: ak("teams"), queryFn: async () => readTeams(await api.get<unknown>("/clinic/admin/opd/teams", { query: cq() })) }),
-  requests: (status: "pending" | "all") => ({ queryKey: ak("day-requests", status), queryFn: async () => readQueue(await api.get<unknown>("/clinic/admin/opd/day-requests", { query: cq({ status }) })) }),
   schedule: () => ({ queryKey: ak("team-schedule"), queryFn: async () => readSchedule(await api.get<unknown>("/clinic/admin/opd/schedule", { query: cq() })) }),
 };
 
@@ -226,10 +225,6 @@ export const useMyTeam = () => useQuery(teamQo.mine());
 export function useTeamsAdmin() {
   cohortStore.use((s) => s.id);
   return useQuery(teamQo.teams());
-}
-export function useDayRequests(status: "pending" | "all") {
-  cohortStore.use((s) => s.id);
-  return useQuery(teamQo.requests(status));
 }
 export function useTeamSchedule() {
   cohortStore.use((s) => s.id);

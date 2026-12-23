@@ -520,8 +520,9 @@ function RevealBody({ v }: { v: Reveal }) {
             </div>
           ))}
         </dl>
-        <DoseBox dose={v.dose} />
-        <Receptor d={{ receptor: v.receptor, title: `What happens at ${v.receptor}`, caption: v.line }} />
+        <DoseBox dose={v.dose} level={v.level} />
+        {/* Lithium and others do not work at a receptor: words, not a receptor picture. */}
+        {v.receptor === "a receptor" ? <p className="text-body">{v.line}</p> : <Receptor d={{ receptor: v.receptor, title: `What happens at ${v.receptor}`, caption: v.line }} />}
       </div>
     );
   }
@@ -556,11 +557,16 @@ function RevealBody({ v }: { v: Reveal }) {
   );
 }
 
-function DoseBox({ dose }: { dose: string }) {
+function DoseBox({ dose, level }: { dose: string; level: string | null }) {
   return (
     <div className="rounded-lg border-2 border-dashed border-foreground/50 bg-card p-3">
       <p className="text-caption font-semibold uppercase">Learning dose only</p>
       <p className="text-body-strong">{dose}</p>
+      {level ? (
+        <p className="text-body">
+          <span className="font-semibold">Blood level:</span> {level}
+        </p>
+      ) : null}
       <p className="text-caption text-muted-foreground">Typical adult range. {DOSE_NOTE}</p>
     </div>
   );

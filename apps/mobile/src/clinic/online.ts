@@ -56,12 +56,6 @@ export function readRequest(v: unknown): W.ClinicOnlineRequest {
   };
 }
 
-/** `over` from the server; an answer without it works it out from the class's planned end (India time). */
-const readRow = (v: unknown): W.ClinicOnlineQueueRow => {
-  const r = readRequest(v);
-  const o = obj(v).over;
-  return { ...r, name: strOr(obj(v).name), roll: strOr(obj(v).roll), over: typeof o === "boolean" ? o : Date.now() > Date.parse(`${r.session.date}T${r.session.end}:00+05:30`) };
-};
 const cohorts = (v: unknown): W.ClinicCohortRef[] => arr(v).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id);
 
 export type MyOnline = W.ClinicMyOnline & { /** Not on this server yet. */ off?: boolean };
@@ -78,22 +72,6 @@ export function readMyOnline(v: unknown): MyOnline {
   };
 }
 export const OFF_MINE: MyOnline = { v: 1, ready: false, cohortId: null, choices: [], requests: [], off: true };
-
-export type Queue = W.ClinicOnlineQueue & { off?: boolean };
-export function readQueue(v: unknown): Queue {
-  const r = obj(v);
-  const c = obj(r.counts);
-  return {
-    v: 1,
-    ready: bool(r.ready),
-    cohorts: cohorts(r.cohorts),
-    cohortId: strOr(r.cohortId),
-    status: oneOf(r.status, ["pending", "approved", "declined", "all"] as const, "all"),
-    counts: { pending: num(c.pending), approved: num(c.approved), declined: num(c.declined) },
-    requests: arr(r.requests).map(readRow).filter((x) => x.id),
-  };
-}
-const OFF_QUEUE: Queue = { v: 1, ready: false, cohorts: [], cohortId: null, status: "all", counts: { pending: 0, approved: 0, declined: 0 }, requests: [], off: true };
 
 export type AssignOptions = W.ClinicOnlineAssignOptions & { off?: boolean };
 export function readBatch(v: unknown): W.ClinicOnlineBatch {
@@ -124,11 +102,6 @@ export function readAssignResult(v: unknown): W.ClinicOnlineAssignResult {
   const k = obj(r.skipped);
   return { batchId: strOr(r.batchId), sessions: arr(r.sessions).map(readSession).filter((s) => s.id), students: num(r.students), marked: num(r.marked), held: num(r.held), skipped: { already: num(k.already), inPerson: num(k.inPerson), onLeave: num(k.onLeave) } };
 }
-export function readDecideResult(v: unknown): W.ClinicOnlineDecideResult {
-  const r = obj(v);
-  return { changed: num(r.changed), skipped: num(r.skipped), batchId: strOr(r.batchId), requests: arr(r.requests).map(readRow).filter((x) => x.id) };
-}
-
 /* ------------------------------------------------------------ reads, hooks */
 
 /** A read that answers "not set up" calmly instead of failing. */
@@ -143,17 +116,11 @@ async function soft<T>(path: string, query: Record<string, string | undefined>, 
 
 export const onlineKeys = {
   mine: ["clinic", "online"] as const,
-  queue: (cohort: string) => ["admin", "clinic", "online-queue", cohort] as const,
   assign: (cohort: string, from: string, to: string) => ["admin", "clinic", "online-assign", cohort, from, to] as const,
 };
 
 export const onlineQo = {
   mine: () => ({ queryKey: onlineKeys.mine, queryFn: () => soft("/clinic/online", {}, readMyOnline, () => OFF_MINE) }),
-  /** Every request of the cohort (withdrawn ones left out); the chips split them on the phone, so their counts are always right. */
-  queue: () => {
-    const cohort = cohortStore.get().id ?? "";
-    return { queryKey: onlineKeys.queue(cohort), queryFn: () => soft("/clinic/admin/online", { cohort: cohort || undefined, status: "all" }, readQueue, () => OFF_QUEUE) };
-  },
   assign: (from: string, to: string) => {
     const cohort = cohortStore.get().id ?? "";
     return { queryKey: onlineKeys.assign(cohort, from, to), queryFn: () => soft("/clinic/admin/online/assign", { cohort: cohort || undefined, from: from || undefined, to: to || undefined }, readAssignOptions, OFF_ASSIGN) };
@@ -161,10 +128,6 @@ export const onlineQo = {
 };
 
 export const useMyOnline = () => useQuery(onlineQo.mine());
-export function useOnlineQueue() {
-  cohortStore.use((s) => s.id);
-  return useQuery(onlineQo.queue());
-}
 export function useOnlineAssign(from: string, to: string) {
   cohortStore.use((s) => s.id);
   return useQuery({ ...onlineQo.assign(from, to), placeholderData: (prev: AssignOptions | undefined) => prev });
@@ -177,7 +140,6 @@ export const onlineCalls = {
   withdraw: (id: string) => api.del<W.ClinicOnlineWithdrawResult>(`/clinic/online/${enc(id)}`),
 };
 export const adminOnlineCalls = {
-  decide: async (body: W.ClinicOnlineDecideBody) => readDecideResult(await api.post<unknown>("/clinic/admin/online/decide", body)),
   assign: async (body: W.ClinicOnlineAssignBody) => readAssignResult(await api.post<unknown>("/clinic/admin/online/assign", body)),
   undo: async (batchId: string) => ({ undone: num(obj(await api.post<unknown>("/clinic/admin/online/undo", { batchId } satisfies W.ClinicOnlineUndoBody)).undone) }),
 };
@@ -189,7 +151,7 @@ export function onlineFormId(): string {
 
 /* ------------------------------------------------------------------- words */
 
-export const ONLINE_WORD: Record<W.ClinicOnlineStatus, string> = { pending: "Waiting", approved: "Approved", declined: "Not approved", withdrawn: "Withdrawn" };
+export const ONLINE_WORD: Record<W.ClinicOnlineStatus, string> = { pending: "Waiting", approved: "Approved", declined: "Declined", withdrawn: "Withdrawn" };
 export const ONLINE_TONE: Record<W.ClinicOnlineStatus, "info" | "ok" | "alert" | "quiet"> = { pending: "info", approved: "ok", declined: "alert", withdrawn: "quiet" };
 
 /** "Today, 10:00 am to 1:00 pm" (India time, labelled on a phone abroad). */
@@ -211,8 +173,6 @@ export function openChoices(d: Pick<W.ClinicMyOnline, "choices" | "requests">): 
   const key = (c: W.ClinicOnlineChoice) => `${c.date} ${c.start}`;
   return { over: free.filter((c) => c.past).sort((a, b) => (key(a) < key(b) ? 1 : -1)), coming: free.filter((c) => !c.past).sort((a, b) => (key(a) < key(b) ? -1 : 1)) };
 }
-
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 const skippedOf = (r: W.ClinicOnlineAssignResult) => r.skipped.already + r.skipped.inPerson + r.skipped.onLeave;
 
@@ -236,12 +196,4 @@ export function assignLine(r: W.ClinicOnlineAssignResult): string {
   const parts = [r.marked ? `${r.marked} now` : "", r.held ? `${r.held} after their class` : ""].filter(Boolean).join(", ");
   const z = skippedOf(r);
   return `Marked online present: ${parts}.${z ? ` ${z} skipped.` : ""}`;
-}
-
-/** What an approve or decline did. */
-export function decideLine(decision: "approve" | "decline", r: Pick<W.ClinicOnlineDecideResult, "changed" | "skipped">): string {
-  const word = decision === "approve" ? "Approved" : "Not approved";
-  const head = r.changed ? `${word}: ${plural(r.changed, "request")}.` : "Nothing changed.";
-  // Approve also skips a class the student has approved leave for (the server counts it as skipped).
-  return r.skipped ? `${head} ${r.skipped} skipped (${decision === "approve" ? "already approved or on leave" : "already not approved"}).` : head;
 }

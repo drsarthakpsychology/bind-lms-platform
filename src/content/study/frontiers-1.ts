@@ -895,7 +895,7 @@ Q: A warning attached to zuranolone concerns:
 - *Driving impairment and sleepiness
 - Agranulocytosis
 - Hair loss
-> Do not drive for several hours after dosing.
+> Do not drive for at least 12 hours after each dose.
 
 Q: In January 2026 the FDA concluded that GLP-1 weight-loss medicines:
 - Clearly increase suicide

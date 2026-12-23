@@ -16,7 +16,7 @@ import type {
   ClinicOpdStudentStatus,
 } from "@/lib/app-api/contract";
 import type { FindChip } from "@/lib/admin/find";
-import { addDays, dayShort, timeRange, weekdayOf } from "@/components/clinic/format";
+import { addDays, dayShort, timeRange, weekdayOf, caseTarget } from "@/components/clinic/format";
 
 /* ------------------------------------------------------------- words */
 
@@ -59,7 +59,7 @@ export function seatText(s: { date: string; batch: ClinicBatch }): string {
 /** "4 of 7" with the cases still to go. */
 export function casesLine(c: ClinicOpdBoardRow["cases"]): string {
   if (!c.required) return c.done ? `${c.done} done, number needed not set` : "Number needed not set";
-  return `${c.done} of ${c.required}`;
+  return `${c.done} of ${caseTarget(c.required, c.extra ?? 0)}`;
 }
 
 /** "6:10 pm" or "Mon 7 Dec, 6:10 pm" for a moment in India time. */

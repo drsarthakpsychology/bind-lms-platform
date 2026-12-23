@@ -9,12 +9,11 @@ import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
 import { AdminAllowancesScreen } from "@/clinic/admin/allowances";
 import { ShowCodeScreen } from "@/clinic/admin/code";
-import { AdminLeavesScreen } from "@/clinic/admin/leaves";
 import { AdminOpdScreen } from "@/clinic/admin/opd";
 import { AdminSessionScreen, filterRoster } from "@/clinic/admin/session";
 import { AdminTimetableScreen, checkTimes } from "@/clinic/admin/timetable";
 import { AdminClinicScreen, countsLine } from "@/clinic/admin/today";
-import { AdminTrackersScreen, sortTrackers, TRACKER_CHIPS } from "@/clinic/admin/trackers";
+import { AdminTrackersScreen, sortTrackers, trackerChips } from "@/clinic/admin/trackers";
 import { adminClinicCalls, clinicCalls, cohortStore } from "@/clinic/api";
 import { weekdayFrom, weekdayNumber, type ClinicStudent, type RosterRow } from "@/clinic/contract";
 import * as L from "@/clinic/logic";
@@ -324,13 +323,7 @@ describe("student clinic calls (mock server, server shapes)", () => {
     expect(ok.cost).toBe(0);
   });
 
-  it("logs cases for a visit that is due; the batch is set once", async () => {
-    const opd = S.opdPage(await api.get("/clinic/opd"));
-    const due = opd.visits.find((v) => v.status === "to_log")!;
-    expect(due).toBeTruthy();
-    const v = await clinicCalls.logCases({ assignmentId: due.id, cases: 3, absent: false });
-    expect(v.status).toBe("logged");
-    expect(v.cases).toBe(3);
+  it("the batch is set once", async () => {
     const again = await fail(clinicCalls.setBatch("morning"));
     expect(again.code).toBe("conflict");
   });
@@ -623,7 +616,7 @@ describe("student clinic screens", () => {
   it("OPD shows cases done of total and a visit to log", async () => {
     await render(<OpdScreen />);
     await wf(() => expect(screen.getByTestId("opd-cases-line")).toBeTruthy());
-    expect(screen.getByText("Log your cases")).toBeTruthy();
+    expect(screen.getByText("Cases to send")).toBeTruthy();
   });
 
   it("OPD in a team leaves out the visits estimate", async () => {
@@ -665,7 +658,7 @@ describe("admin clinic screens", () => {
     expect(screen.queryByTestId(`a-s-${c.id}-code`)).toBeNull();
     await fireEvent.press(screen.getByTestId(`a-s-${c.id}-start`));
     await wf(() => expect(screen.getByTestId(`a-s-${c.id}-code`)).toBeTruthy());
-    expect(screen.getByTestId("clinic-leaves")).toBeTruthy();
+    expect(screen.getByTestId("clinic-requests")).toBeTruthy();
     expect(screen.getByTestId("clinic-cohort-c1")).toBeTruthy();
     // One OPD button in the row (it opens the OPD steps), and a search to find any student.
     expect(screen.getByTestId("clinic-opd-hub")).toBeTruthy();
@@ -683,36 +676,6 @@ describe("admin clinic screens", () => {
     await fireEvent.changeText(screen.getByTestId("mark-note"), "Phone dead");
     await fireEvent.press(screen.getByTestId("mark-save"));
     await wf(() => expect(clinicMock.state().scans[`${c.id}|u-student`]).toMatchObject({ manual: true, note: "Phone dead" }));
-  });
-
-  it("The leave queue approves with the beyond-allowance tag shown", async () => {
-    await render(<AdminLeavesScreen />);
-    await wf(() => expect(screen.getByTestId("aleave-lv4")).toBeTruthy());
-    expect(within(screen.getByTestId("aleave-lv4")).getByText("Beyond allowance")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("aleave-lv1-approve"));
-    await wf(() => expect(screen.getByTestId("decide-go")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("decide-go"));
-    await wf(() => expect(clinicMock.state().leaves.find((l) => l.id === "lv1")?.status).toBe("approved"));
-  });
-
-  it("A decided leave can be changed, only with a note, and sends change", async () => {
-    const decide = spy(adminClinicCalls, "decide").mockImplementation((async () => ({})) as never);
-    const lv = clinicMock.state().leaves.find((l) => l.id === "lv1")!;
-    Object.assign(lv, { status: "approved" });
-    await render(<AdminLeavesScreen />);
-    await fireEvent.press(screen.getByTestId("aleave-filter-all"));
-    await wf(() => expect(screen.getByTestId("aleave-lv1-change")).toBeTruthy());
-    expect(screen.queryByTestId("aleave-lv1-approve")).toBeNull();
-    await fireEvent.press(screen.getByTestId("aleave-lv1-change"));
-    await wf(() => expect(screen.getByTestId("decide-change-line")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("decide-go"));
-    await wf(() => expect(screen.getByTestId("decide-error")).toBeTruthy());
-    expect(decide).not.toHaveBeenCalled();
-    await fireEvent.changeText(screen.getByTestId("decide-note"), "No certificate came");
-    await act(async () => {
-      fireEvent.press(screen.getByTestId("decide-go"));
-    });
-    await wf(() => expect(decide).toHaveBeenCalledWith("lv1", { decision: "reject", note: "No certificate came", change: true }));
   });
 
   it("Allowances lists everyone with leaves and cases", async () => {
@@ -790,7 +753,7 @@ describe("admin clinic screens", () => {
     await wf(() => expect(screen.getByTestId("trk-u-student")).toBeTruthy());
   });
 
-  it("Trackers opened from Case logs due start on those students (?show=logs)", async () => {
+  it("Trackers opened from Case counts due start on those students (?show=logs)", async () => {
     params.mockReturnValue({ show: "logs" });
     const d = S.trackers(await api.get<unknown>("/clinic/admin/trackers"));
     const due = d.items.filter((x) => x.unsubmitted > 0).map((x) => x.studentId);
@@ -800,7 +763,7 @@ describe("admin clinic screens", () => {
     expect(screen.getByTestId("trk-find-count").props.children).toBe(due.length === d.items.length ? `${d.items.length} students` : `${due.length} of ${d.items.length}`);
     if (clear) expect(screen.queryByTestId(`trk-${clear.studentId}`)).toBeNull();
     for (const id of due) expect(screen.getByTestId(`trk-${id}`)).toBeTruthy();
-    expect(TRACKER_CHIPS.map((c) => c.id)).toEqual(["all", "low", "logs", "noleave"]);
+    expect(trackerChips(75).map((c) => c.id)).toEqual(["all", "low", "logs", "noleave"]);
   });
 
   it("Show code shows the 6 letters, the QR and the seconds left", async () => {

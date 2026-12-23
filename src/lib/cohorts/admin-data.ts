@@ -1,6 +1,7 @@
 import "server-only";
+import { isGone, type PersonState } from "@/lib/people/visible";
+import { adminSight } from "@/lib/people/sight";
 import { cache } from "react";
-import { isHiddenAccount } from "@/lib/people/hidden";
 import { createAdminClient } from "@/lib/supabase/server";
 import type { CohortRow } from "./access";
 import type { CourseCohortLite } from "./rules";
@@ -47,9 +48,10 @@ export async function loadCohortSummaries(): Promise<{ cohorts: CohortSummary[];
     allRows(() => admin.from("profiles").select("id, email, is_test").eq("role", "student").order("id")),
   ]);
   if (error) return { cohorts: [], unassigned: 0, tablesMissing: true };
-  const realCohorts = (cohorts ?? []).filter((c) => !isTestCohort(c));
+  const sight = await adminSight();
+  const realCohorts = (cohorts ?? []).filter((c) => !isTestCohort(c) && !sight.hiddenCohorts.has(c.id as string));
   const done = new Set((details ?? []).filter((d) => d.confirmed_at).map((d) => d.user_id as string));
-  const real = new Set((students ?? []).filter((s) => !isHiddenAccount(s)).map((s) => s.id as string));
+  const real = new Set((students ?? []).filter((s) => !sight.hiddenPeople.has(s.id as string)).map((s) => s.id as string));
   const members = (allMembers ?? []).filter((m) => real.has(m.user_id as string));
   const assigned = new Set((members ?? []).map((m) => m.user_id as string));
   return {
@@ -131,7 +133,7 @@ export async function loadCohort(id: string) {
   const [{ data: profiles }, { data: details }] = ids.length
     ? await Promise.all([
         // In batches: a whole cohort's ids do not fit in one request address.
-        allRowsIn(ids, (c) => admin.from("profiles").select("id, email, name, scope, status, active_session_token, is_test").in("id", c).order("id")),
+        allRowsIn(ids, (c) => admin.from("profiles").select("id, email, name, scope, status, block_reason, active_session_token, is_test").in("id", c).order("id")),
         allRowsIn(ids, (c) => admin.from("student_details").select("user_id, confirmed_at").in("user_id", c).order("user_id")),
       ])
     : [emptyRes, emptyRes];
@@ -140,7 +142,7 @@ export async function loadCohort(id: string) {
   const setUp = new Set((invites ?? []).filter((i) => i.setup_completed_at).map((i) => String(i.email)));
   const done = new Set((details ?? []).filter((d) => d.confirmed_at).map((d) => String(d.user_id)));
   const byId = new Map((profiles ?? []).map((p) => [String(p.id), p]));
-  const hiddenIds = new Set((profiles ?? []).filter((p) => isHiddenAccount(p as { email?: string; is_test?: boolean })).map((p) => String(p.id)));
+  const hiddenIds = new Set((profiles ?? []).filter((p) => isGone(p as PersonState)).map((p) => String(p.id)));
   const rows: MemberRow[] = (members ?? [])
     .filter((m) => !hiddenIds.has(m.user_id as string))
     .map((m) => {
@@ -203,7 +205,10 @@ export const loadCourseCohorts = cache(async (courseId: string): Promise<CourseC
   const lessonIds = (lessons ?? []).map((l) => l.id as string);
   const { data: shared } = await allRowsIn(lessonIds, (c) => admin.from("lesson_cohorts").select("lesson_id, cohort_id").in("lesson_id", c).order("lesson_id").order("cohort_id"));
   const sharing = new Set((shared ?? []).map((s) => s.cohort_id as string));
-  const rows = (cohortsRes.data ?? []).filter((c) => !isTestCohort(c) && (c.course_id === courseId || sharing.has(c.id as string)));
+  const sight = await adminSight();
+  // Lectures reach every running batch, so one that is only unticked in "Batches I see" still counts here ("all cohorts" must mean all). Only ended ones stay out.
+  const leftOut = new Set(sight.batches.filter((b) => b.ended && !b.seen).map((b) => b.id));
+  const rows = (cohortsRes.data ?? []).filter((c) => !isTestCohort(c) && !leftOut.has(c.id as string) && (c.course_id === courseId || sharing.has(c.id as string)));
   const ids = new Set(rows.map((c) => c.id as string));
   const links = new Map<string, string[]>();
   for (const l of shared ?? []) {

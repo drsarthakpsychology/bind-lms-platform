@@ -16,7 +16,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOT_ALLOWED: Outcome = { error: "Only a Super Admin can do this." };
 
 function refresh() {
-  for (const p of ["/admin/remove", "/admin/students", "/admin/management", "/admin"]) revalidatePath(p);
+  revalidatePath("/admin", "layout");
+  // Wall, boards and team lists that students see.
+  revalidatePath("/", "layout");
 }
 
 async function guarded(id: string, run: (me: NonNullable<Awaited<ReturnType<typeof requireSuperAdmin>>>) => Promise<Outcome>): Promise<Outcome> {
@@ -47,8 +49,8 @@ export async function restorePersonAccess(userId: string): Promise<Outcome> {
   return guarded(userId, (me) => restoreAccess(db(), me, userId));
 }
 
-export async function deletePersonAccount(userId: string, typedName: string, requestId?: string | null): Promise<Outcome> {
-  return guarded(userId, (me) => deleteAccount(db(), me, userId, String(typedName ?? "").slice(0, 300), { requestId: requestId && UUID.test(requestId) ? requestId : null }));
+export async function deletePersonAccount(userId: string, typedName: string, requestId?: string | null, keepCertificates?: boolean): Promise<Outcome> {
+  return guarded(userId, (me) => deleteAccount(db(), me, userId, String(typedName ?? "").slice(0, 300), { requestId: requestId && UUID.test(requestId) ? requestId : null, keepCertificates: typeof keepCertificates === "boolean" ? keepCertificates : undefined }));
 }
 
 export async function declineDeletion(requestId: string): Promise<Outcome> {

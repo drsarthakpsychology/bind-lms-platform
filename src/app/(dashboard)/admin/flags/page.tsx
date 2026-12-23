@@ -1,3 +1,4 @@
+import { BATCH_KEY } from "@/lib/people/visible";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { requireAdmin, isSuperAdmin } from "@/lib/auth/guards";
@@ -69,7 +70,8 @@ export default async function AdminFlagsPage() {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const admin = createAdminClient();
-  const { data: flags, error: flagsErr } = await admin.from("feature_flags").select("key, status, enabled").order("key");
+  const { data: allFlags, error: flagsErr } = await admin.from("feature_flags").select("key, status, enabled").order("key");
+  const flags = (allFlags ?? []).filter((f) => !String(f.key).startsWith(BATCH_KEY));
   if (flagsErr) {
     return (
       <div className="space-y-6">

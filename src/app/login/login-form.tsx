@@ -24,7 +24,7 @@ type TurnstileApi = {
 };
 const turnstileApi = () => (window as unknown as { turnstile?: TurnstileApi }).turnstile;
 
-export function LoginForm({ defaultEmail }: { defaultEmail?: string } = {}) {
+export function LoginForm({ defaultEmail, next }: { defaultEmail?: string; /** The page to open after signing in. */ next?: string | null } = {}) {
   const [state, formAction, pending] = useActionState(login, initialState);
   const [showPassword, setShowPassword] = useState(false);
   const turnstileRef = useRef<HTMLInputElement>(null);
@@ -79,6 +79,7 @@ export function LoginForm({ defaultEmail }: { defaultEmail?: string } = {}) {
       onSubmit={() => trackEvent("login_attempt")}
       className="space-y-4"
     >
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       {/* Read out by screen readers the moment a sign-in fails; the fields below say which box to check. */}
       {credentialError && (
         <p role="alert" className="rounded-md border-2 border-status-alert-fg bg-status-alert-bg px-3 py-2 text-small font-semibold text-status-alert-fg">

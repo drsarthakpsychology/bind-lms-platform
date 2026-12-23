@@ -1,4 +1,4 @@
-import { loadOverview, loadTrackers, remindLogs } from "../../../_clinic/bridge";
+import { loadOverview, loadTrackers, remindLogs, saveAttendanceMin } from "../../../_clinic/bridge";
 import { AdminPage } from "../../_v2/kit";
 import { CohortSwitch } from "../_ui/overview";
 import { clinicAdmin } from "../_ui/page-bits";
@@ -30,6 +30,7 @@ export default async function TrackersPage({ searchParams }: { searchParams: Pro
           remind={canWrite ? <RemindButton cohortId={res.data.cohortId} remind={remindLogs} due={cohortTotals(res.data.rows).logsDue} /> : null}
           notify={canWrite ? sendNotificationAction : undefined}
           addToOpd={canWrite ? opdSetList : undefined}
+          saveMin={canWrite ? saveAttendanceMin : undefined}
         />
       ) : (
         <ClinicLoadError res={res} what="the trackers" href={`/admin/clinic/trackers${q}`} />

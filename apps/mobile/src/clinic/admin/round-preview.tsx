@@ -4,12 +4,14 @@ import { View } from "react-native";
 import type * as W from "@/api/contract";
 import { DateField } from "@/admin/date-field";
 import { useAdminAction } from "@/admin/api";
+import { callLink } from "@/admin/format";
 import { Check, FilterChips, Notice, OptionRow, Quiet, SmallButton, Tag } from "@/admin/kit";
 import { ListRow, SlotRows } from "@/admin/ui";
 import { Button, screenList, Section, Sheet, T } from "@/ds";
+import { openLink } from "@/lib/open";
 import { space, useTheme } from "@/theme";
 import { addDays, BATCH_NAME, dateLabel, todayIST } from "../logic";
-import { adminRoundCalls, dayMonth, fairnessLines, ONE_TEAM_LINE, REASON_WORD, roomLines, ruleLine, swapLeadLine } from "../rounds";
+import { adminRoundCalls, dayMonth, fairnessLines, ONE_TEAM_LINE, REASON_WORD, roomLines, ruleLine, regiveLine, swapLeadLine } from "../rounds";
 
 /**
  * The made schedule, before and after Publish: the fairness strip, the
@@ -472,9 +474,9 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
       ) : (
         <DayList p={p} />
       )}
-      <MemberSheet key={member ? `${member.team.key}|${member.m.userId}` : "none"} pick={member} p={p} roundId={round.id} live={live} onClose={() => setMember(null)} />
-      <SwapSheet key={swap?.key ?? "none"} team={swap} p={p} roundId={round.id} live={live} onClose={() => setSwap(null)} />
-      <AddSheet key={adding?.userId ?? "none"} person={adding} p={p} roundId={round.id} onClose={() => setAdding(null)} />
+      <MemberSheet key={`member-${member ? `${member.team.key}|${member.m.userId}` : "none"}`} pick={member} p={p} roundId={round.id} live={live} onClose={() => setMember(null)} />
+      <SwapSheet key={`swap-${swap?.key ?? "none"}`} team={swap} p={p} roundId={round.id} live={live} onClose={() => setSwap(null)} />
+      <AddSheet key={`add-${adding?.userId ?? "none"}`} person={adding} p={p} roundId={round.id} onClose={() => setAdding(null)} />
       <PublishSheet open={publishing} round={round} people={people} roundId={round.id} onClose={() => setPublishing(false)} onDone={(u) => onPublished?.(u)} />
       <ShuffleSheet open={shuffling} p={p} roundId={round.id} onClose={() => setShuffling(false)} />
       <RegiveSheet open={regive} p={p} roundId={round.id} onClose={() => setRegive(false)} />
@@ -500,17 +502,31 @@ function RegiveSheet({ open, p, roundId, onClose }: { open: boolean; p: W.Clinic
   const [oneTeam, setOneTeam] = React.useState(true);
   const [seats, setSeats] = React.useState(() => Math.max(1, ...p.days.map((d) => d.seats)));
   const [tell, setTell] = React.useState(true);
+  const [found, setFound] = React.useState<NonNullable<W.ClinicRoundPreview["regive"]> | null>(null);
   if (!open) return null;
   const until = keep > today ? keep : today;
-  const go = () => once(() => adminRoundCalls.live(roundId, { action: "regive", keepUntil: until, oneTeam, ...(oneTeam ? {} : { seats }), notify: tell }), tell ? "Days given again. Each student is told once." : "Days given again. Nobody was told.").then((r) => r && onClose());
+  const body = { action: "regive" as const, keepUntil: until, oneTeam, ...(oneTeam ? {} : { seats }), notify: tell };
+  // First the server works it out and shows who changes on the first days; only then can it be confirmed.
+  const go = () =>
+    found
+      ? once(() => adminRoundCalls.live(roundId, body), (r) => regiveLine(r.regive, tell)).then((r) => {
+          if (!r) return;
+          setFound(null);
+          onClose();
+        })
+      : once(() => adminRoundCalls.live(roundId, { ...body, check: true }), "").then((r) => r && setFound(r.regive ?? { changed: true, notified: 0 }));
+  const change = <V,>(set: (v: V) => void) => (v: V) => {
+    set(v);
+    setFound(null);
+  };
   return (
     <Sheet open onClose={onClose} title="Give the OPD days again?" testID="pv-regive-sheet">
       <View style={{ gap: space[4] }}>
         <T tone="muted" testID="pv-regive-line">{`Teams, leads and members stay as they are. Days up to ${dateLabel(until)} stay and count. Days from ${dateLabel(addDays(until, 1))} are worked out again.`}</T>
-        <DateField label="Keep days up to" value={keep} onChange={setKeep} min={today} testID="pv-regive-keep" />
+        <DateField label="Keep days up to" value={keep} onChange={change(setKeep)} min={today} testID="pv-regive-keep" />
         <View style={{ gap: space[1] }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: space[1] }}>
-            <Check on={oneTeam} onPress={() => setOneTeam((x) => !x)} label="One team per session" testID="pv-regive-oneteam" />
+            <Check on={oneTeam} onPress={() => change(setOneTeam)(!oneTeam)} label="One team per session" testID="pv-regive-oneteam" />
             <T v="body">One team per session</T>
           </View>
           <T v="small" tone="muted">
@@ -520,17 +536,48 @@ function RegiveSheet({ open, p, roundId, onClose }: { open: boolean; p: W.Clinic
         {oneTeam ? null : (
           <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
             <T v="body" style={{ flex: 1 }} num>{`Seats per session: ${seats}`}</T>
-            <SmallButton label="Fewer" onPress={() => setSeats((n) => Math.max(1, n - 1))} testID="pv-regive-less" />
-            <SmallButton label="More" onPress={() => setSeats((n) => Math.min(200, n + 1))} testID="pv-regive-more" />
+            <SmallButton label="Fewer" onPress={() => change(setSeats)(Math.max(1, seats - 1))} testID="pv-regive-less" />
+            <SmallButton label="More" onPress={() => change(setSeats)(Math.min(200, seats + 1))} testID="pv-regive-more" />
           </View>
         )}
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[1] }}>
           <Check on={tell} onPress={() => setTell((x) => !x)} label="Tell students" testID="pv-regive-tell" />
           <T v="body">Tell students (one notice and one email each)</T>
         </View>
-        <Button label="Give days again" busy={busy} needsServer onPress={() => void go()} testID="pv-regive-go" />
+        {found ? <SoonList found={found} /> : null}
+        <Button label={!found ? "See who changes first" : found.changed ? (tell ? "Give these days and tell students" : "Give these days") : "Save, nothing changes"} busy={busy} needsServer onPress={() => void go()} testID="pv-regive-go" />
       </View>
     </Sheet>
+  );
+}
+
+const SOON_WORD = { new: "Comes, new", same: "Comes, as before", off: "Does not come any more" } as const;
+
+/** Before it is confirmed: who comes and who no longer comes on the first days, each with a call button. */
+function SoonList({ found }: { found: NonNullable<W.ClinicRoundPreview["regive"]> }) {
+  const c = useTheme();
+  if (!found.soon) return null;
+  return (
+    <View style={{ gap: space[3], borderTopWidth: 1, borderColor: c.hairline, paddingTop: space[3] }} testID="pv-regive-soon">
+      <T v="bodyStrong">{found.changed ? "The first days. Call these students if you can." : "The days come out the same."}</T>
+      {found.soon.map((d) => (
+        <View key={`${d.date}|${d.batch}`}>
+          <T v="small">{`${dateLabel(d.date)}, ${d.batch}`}</T>
+          {d.people.map((p) => (
+            <View key={p.userId} style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 48, borderTopWidth: 1, borderColor: c.hairline }}>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <T v="body">{nameOf(p)}</T>
+                <T v="small" tone={p.state === "off" ? "alert" : "muted"}>
+                  {SOON_WORD[p.state]}
+                </T>
+              </View>
+              {p.phone ? <SmallButton label="Call" onPress={() => void openLink(callLink(p.phone!))} testID={`pv-soon-call-${p.userId}`} /> : null}
+            </View>
+          ))}
+        </View>
+      ))}
+      {found.short?.length ? <T v="small" tone="alert">{`Fewer visits: ${found.short.map((s) => `${nameOf(s)} (${s.missing} short)`).join(", ")}.`}</T> : null}
+    </View>
   );
 }
 

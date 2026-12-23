@@ -121,14 +121,14 @@ const CLINIC = [
   { id: "me-scan", label: "Scan", say: "Scan attendance", icon: QrCode, href: "/clinic/scan" },
   { id: "me-schedule", label: "Schedule", say: "Schedule", icon: CalendarDays, href: "/clinic/schedule" },
   { id: "me-leave", label: "Leave", say: "Leave", icon: CalendarOff, href: "/clinic/leave" },
-  { id: "me-opd", label: "OPD", say: "OPD cases", icon: ClipboardList, href: "/clinic/opd" },
+  { id: "me-opd", label: "OPD", say: "My OPD", icon: ClipboardList, href: "/clinic/opd" },
   { id: "me-attendance", label: "Attendance", say: "My attendance", icon: CalendarCheck, href: "/clinic/attendance" },
 ] as const;
 
 /** Pebbles in one row: the clinic, one tap away. Scan only on a day with a class to scan (OPD is marked by the admin). */
 function ClinicPebbles() {
   const c = useTheme();
-  const scan = offerScan(useClinicToday().data?.sessions);
+  const scan = offerScan(useClinicToday().data);
   const items = CLINIC.filter((it) => it.id !== "me-scan" || scan);
   return (
     <View style={{ flexDirection: "row" }}>

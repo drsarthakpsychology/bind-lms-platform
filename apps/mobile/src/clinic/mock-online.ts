@@ -49,6 +49,15 @@ export function setOnlineMock(o: { ready?: boolean; missing?: boolean }) {
   wanted = { ...wanted, ...o };
 }
 
+/** Take back one decision: it waits again and its online mark goes. False when it is not decided. */
+export function takeBackOnlineMock(id: string): boolean {
+  const r = s?.reqs.find((x) => x.id === id);
+  if (!s || !r || (r.status !== "approved" && r.status !== "declined")) return false;
+  Object.assign(r, { status: "pending", decidedAt: null, decisionNote: null });
+  s.marks = s.marks.filter((m) => m.requestId !== id);
+  return true;
+}
+
 const ok = <T,>(data: T): RawResponse => ({ status: 200, json: { ok: true, data } });
 const fail = (status: number, code: string, message: string): RawResponse => ({ status, json: { ok: false, error: { code, message } } });
 const at = (date: string, hm: string) => Date.parse(`${date}T${hm}:00+05:30`);

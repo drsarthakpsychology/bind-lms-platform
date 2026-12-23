@@ -21,11 +21,12 @@ Gate: Medicines (`/practice/medicines`), and the reference (`/tools/psychopharm`
 | Status | Method and path | Request | Response | Calls |
 |---|---|---|---|---|
 | built | `GET /library/medicines` | `?q=&group=` (`class` also accepted) | `MedicineList` | `medIndex`, `GROUPS`, `searchMeds` (`src/lib/meds`) |
-| built | `GET /library/medicines/:medId` | none | `MedicinePage` | `medicinePage` (`src/lib/app-api/library.ts`): `medById`, `shownSections`, `splitTell`, `SECTION_NAMES`, `mechanismOf`, `medVisuals`, `halfLifeOf`, `medicineDiagrams`, `medicineStudyLink` |
-| built | `GET /library/reference` | none | `ReferenceHome` | `drugList`, `mechanismIndex` (`src/lib/psychopharm/store.ts`) |
-| built | `GET /library/reference/search` | `?q=` (120 a minute) | `ReferenceSearch` | `searchDrugs` |
-| built | `GET /library/reference/:slug` | none | `ReferenceDrug` | `drugDetail`, `getPublishedMedicationDocument` |
-| built | `GET /library/reference/compare` | `?drugs=a,b[,c,d,e]` | `ReferenceCompare` | `compareDrugs`, `COMPARE_FIELDS` |
+| built | `GET /library/medicines/:medId` | none | `MedicinePage` | `medicinePage` (`src/lib/app-api/library.ts`): the section plan of `src/lib/meds/page.ts`, the same the website draws |
+| built | `GET /library/medicines/classes/:classId` | none | `MedicineClassPage` | `classPage` (`src/lib/meds/classes.ts`) |
+| built | `GET /library/reference` | none | `ReferenceHome` | the medicine pages grouped by what they act on (`MEDS`, `MECHANISMS`) |
+| built | `GET /library/reference/search` | admins only (older library); `?q=` (120 a minute) | `ReferenceSearch` | `searchDrugs` |
+| built | `GET /library/reference/:slug` | admins only (older library); none | `ReferenceDrug` | `drugDetail`, `getPublishedMedicationDocument` |
+| built | `GET /library/reference/compare` | admins only (older library); `?drugs=a,b[,c,d,e]` | `ReferenceCompare` | `compareDrugs`, `COMPARE_FIELDS` |
 
 The medicine page:
 

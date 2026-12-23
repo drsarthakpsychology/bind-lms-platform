@@ -180,7 +180,7 @@ describe("live attendance: marking at the desk", () => {
     const first = live();
     const { tools } = setup(first);
     tools.bulk.mockResolvedValueOnce({ ok: true, data: { changed: 0, skipped: 1, live: first, made: [] } } as never);
-    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: "Mark" })[0]!);
+    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: /^More for / })[0]!);
     const form = screen.getAllByRole("group", { name: "Mark Asha Rao" })[0]!;
     fireEvent.change(form.querySelector("input[type=time]")!, { target: { value: "09:55" } });
     await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Check in" })));
@@ -199,7 +199,7 @@ describe("live attendance: marking at the desk", () => {
     const first = live();
     const { tools, mark } = setup(first);
     mark.mockResolvedValueOnce({ ok: true, data: { ...first, madeMark: true } } as never);
-    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: "Mark" })[0]!);
+    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: /^More for / })[0]!);
     const form = screen.getAllByRole("group", { name: "Mark Asha Rao" })[0]!;
     fireEvent.change(within(form).getByRole("textbox", { name: "Note for Asha Rao" }), { target: { value: "left for a class" } });
     await act(async () => fireEvent.click(within(form).getByRole("button", { name: "Check out" })));
@@ -213,13 +213,13 @@ describe("live attendance: marking at the desk", () => {
     const first = live();
     const { tools, mark } = setup(first);
     mark.mockResolvedValueOnce({ ok: true, data: { ...first, madeMark: true } } as never);
-    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: "Mark" })[0]!);
+    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: /^More for / })[0]!);
     await act(async () => fireEvent.click(within(screen.getAllByRole("group", { name: "Mark Asha Rao" })[0]!).getByRole("button", { name: "Check out" })));
     await act(async () => toast.success.mock.calls.at(-1)![1].action.onClick());
     expect(tools.bulk).toHaveBeenLastCalledWith("s", { userIds: ["2"], action: "clear_out" });
     // Again, and this time the server says a check-out was already there.
     mark.mockResolvedValueOnce({ ok: true, data: { ...first, madeMark: false } } as never);
-    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: "Mark" })[0]!);
+    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: /^More for / })[0]!);
     await act(async () => fireEvent.click(within(screen.getAllByRole("group", { name: "Mark Asha Rao" })[0]!).getByRole("button", { name: "Check out" })));
     expect(toast.success.mock.calls.at(-1)).toEqual(["Asha Rao was already checked out. Their time is kept."]);
   });
@@ -229,7 +229,7 @@ describe("live attendance: marking at the desk", () => {
     try {
       const { load } = setup();
       fireEvent.click(screen.getByRole("button", { name: /Missing/ }));
-      fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: "Mark" })[0]!);
+      fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: /^More for / })[0]!);
       const note = screen.getAllByRole("textbox", { name: "Note for Dev Shah" })[0]!;
       fireEvent.change(note, { target: { value: "phone dead" } });
       // Dev scans in while the admin is typing the note.
@@ -246,7 +246,7 @@ describe("live attendance: marking at the desk", () => {
 
   it("a wrong mark is still corrected from the row: Clear is there for a student who is in", () => {
     setup();
-    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: "Mark" })[0]!);
+    fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: /^More for / })[0]!);
     const form = screen.getAllByRole("group", { name: "Mark Asha Rao" })[0]!;
     expect(within(form).getByRole("button", { name: "Clear" })).not.toBeDisabled();
     expect(within(form).getByRole("button", { name: "Check out" })).not.toBeDisabled();
@@ -271,7 +271,7 @@ describe("live attendance: the session tools are folded into More", () => {
     setup(live(), { canWrite: false });
     expect(screen.queryByRole("button", { name: "More for this session" })).toBeNull();
     expect(screen.getByRole("button", { name: /Download CSV/ })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Mark" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^(More for|Mark) / })).toBeNull();
   });
 
   /** 2026-11-16, clinic time. The session is 8:00 to 10:00. */

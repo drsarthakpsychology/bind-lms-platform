@@ -1,3 +1,4 @@
+import { adminSight } from "@/lib/people/sight";
 import { redirect } from "next/navigation";
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -23,11 +24,13 @@ export default async function AdminModulesPage() {
   if (!me) redirect("/dashboard");
   const admin = createAdminClient();
 
-  const [{ data: modules }, { data: students }, { data: grants }] = await Promise.all([
+  const [{ data: modules }, { data: allStudents }, { data: grants }, sight] = await Promise.all([
     admin.from("modules").select("id, title, order_index, state, release_at, created_at").order("order_index"),
     allRows(() => admin.from("profiles").select("id, email").eq("role", "student").order("email").order("id")),
     allRows(() => admin.from("module_access").select("module_id, student_id, scope").order("module_id").order("scope").order("student_id")),
+    adminSight(),
   ]);
+  const students = (allStudents ?? []).filter((s) => !sight.hiddenPeople.has(s.id as string));
 
   const emailById = new Map((students ?? []).map((s) => [s.id, s.email]));
   const cohortGranted = new Set<string>();

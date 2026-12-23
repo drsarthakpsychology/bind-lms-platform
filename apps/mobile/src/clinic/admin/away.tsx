@@ -1,15 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
-import { View } from "react-native";
 
 import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
-import { Quiet, SmallButton } from "@/admin/kit";
+import { Quiet } from "@/admin/kit";
 import { guarded, useAdminRole } from "@/admin/role";
 import { Group, Panel } from "@/admin/ui";
-import { Row, Sheet, T, toast } from "@/ds";
+import { Row, Sheet, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { space } from "@/theme";
 import { addDays, todayIST } from "../logic";
 import { RANGE_STATE, rangeDays, rangeLine, type Board, type BoardRow } from "../plan";
 import { boardCalls } from "../plan-api";
@@ -91,38 +89,6 @@ export function calendarWindow(editing: Range | "new" | null, today: string): { 
   if (rangeDays(first, last) <= 390) return { first, last };
   const before = addDays(editing.from, -30);
   return { first: before < today && editing.from >= today ? today : before, last };
-}
-
-/** The board's "Days away to approve": stretches longer than a student may set alone, oldest first. */
-export function AwayRequests({ b, canAct }: { b: Board; canAct: boolean }) {
-  const reqs = b.awayRequests ?? [];
-  const act = useRangeActions(b.cohortId);
-  if (!reqs.length) return null;
-  return (
-    <Group title="Days away to approve" count={reqs.length} testID="board-away">
-      <Panel rows>
-        {reqs.map((g) => (
-          <View key={g.id} style={{ paddingVertical: space[3], gap: space[2] }} testID={`board-away-${g.id}`}>
-            <T v="bodyStrong">{g.name ?? "Student"}</T>
-            <T v="small" num>
-              {rangeLine(g)}
-            </T>
-            {g.reason ? (
-              <T v="small" tone="muted">
-                {g.reason}
-              </T>
-            ) : null}
-            {canAct ? (
-              <View style={{ flexDirection: "row", gap: space[2] }}>
-                <SmallButton label="Approve" busy={act.busy === `${g.id}-approved`} onPress={() => act.decide(g, "approved", g.name)} testID={`board-away-${g.id}-approve`} />
-                <SmallButton label="Decline" busy={act.busy === `${g.id}-declined`} onPress={() => act.decide(g, "declined", g.name)} testID={`board-away-${g.id}-decline`} />
-              </View>
-            ) : null}
-          </View>
-        ))}
-      </Panel>
-    </Group>
-  );
 }
 
 /** One student's stretches of days away, to add, change, approve or decline, or remove (each with Undo). */

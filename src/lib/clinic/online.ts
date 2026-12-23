@@ -22,8 +22,6 @@ import type { SessionRow } from "./types";
 
 /** In-person class kinds that take online attendance (OPD and online classes do not). */
 export const ONLINE_KINDS: readonly SessionRow["kind"][] = ["class", "early_class", "other"];
-/** A student may ask until this long after the class ends. */
-export const ASK_AFTER_MS = 2 * 24 * 3_600_000;
 /** The longest date range one weekday rule may cover. */
 export const RULE_MAX_DAYS = 186;
 /** The most student and class pairs one assign may make. */
@@ -88,9 +86,9 @@ export function takesOnline(s: Pick<SessionRow, "kind">): boolean {
   return ONLINE_KINDS.includes(s.kind);
 }
 
-/** The last moment a student may ask for a class. */
-export function askUntil(s: Pick<SessionRow, "date" | "end_time">): number {
-  return sessionTimes({ date: s.date, start: "00:00", end: hhmm(s.end_time) }).endsAt + ASK_AFTER_MS;
+/** The last moment a student may ask for a class: its start (owner, 23 Dec 2026: online is approved beforehand). */
+export function askUntil(s: Pick<SessionRow, "date" | "start_time">): number {
+  return sessionTimes({ date: s.date, start: hhmm(s.start_time), end: "23:59" }).startsAt;
 }
 
 /** A held mark is written once scanning for the class has closed (so a scan in person can still win). Never for a cancelled class. */
@@ -167,7 +165,7 @@ export function checkAsk(input: {
     if (s.status === "cancelled") return { ok: false, message: `${s.title} was cancelled, so there is nothing to ask for.` };
     if (!takesOnline(s)) return { ok: false, message: `${s.title} is not an in-person class. Pick an in-person class.` };
     if (!s.compulsory) return { ok: false, message: `${s.title} is optional, so it does not need online attendance.` };
-    if (input.now > askUntil(s)) return { ok: false, message: `It is more than 2 days since ${s.title} ended. Ask the admin if you still need it.` };
+    if (input.now > askUntil(s)) return { ok: false, message: `${s.title} has started. Ask for online attendance before the class starts.` };
     if (input.attended.has(id)) return { ok: false, message: `You were present in person for ${s.title}.` };
     if (input.onLeave.has(id)) return { ok: false, message: `You have approved leave for ${s.title}.` };
     if (input.marked.has(id)) return { ok: false, message: `You are already marked online for ${s.title}.` };

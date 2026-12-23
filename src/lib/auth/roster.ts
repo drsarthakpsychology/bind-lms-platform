@@ -1,7 +1,7 @@
 import { parse } from "csv-parse/sync";
 import { createHash, randomBytes } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { createPacer } from "@/lib/email/pace";
+import { createPacer, explainFailure } from "@/lib/email/pace";
 import { isSingleAddress, oneLineSubject } from "@/lib/email/headers";
 
 /**
@@ -351,9 +351,20 @@ export type SendDeps = {
   appUrl: string;
   /** Send the invite email via the real provider; returns success + any error/id. */
   sendEmail: SendEmailFn;
+  /** Sending a login email that is already waiting: when today's allowance is used up, that row keeps waiting (no second row). */
+  alreadyWaiting?: boolean;
   /** Who is sending (for the email_sends history log). Defaults to null. */
   sentBy?: string | null;
 };
+
+const LOGIN_SUBJECT = "Set up your VIBHA account";
+/** Shown for a login email that waits because today's allowance is used up. */
+export const LOGIN_WAITING = "Today's emails are used up. It is waiting and goes first when emails are sent again.";
+
+/** The provider said the day's (or month's) allowance is used up: the email waits, it did not fail. */
+function isAllowanceStop(reason: string | null | undefined, code?: string): boolean {
+  return code === "daily_quota_exceeded" || code === "monthly_quota_exceeded" || explainFailure(reason).kind === "quota";
+}
 
 /**
  * SEND step. For each email, issue a fresh one-time setup link, email it, and
@@ -363,11 +374,20 @@ export type SendDeps = {
 export async function sendCredentialEmails(
   emails: string[],
   deps: SendDeps,
-): Promise<{ sent: number; failed: number; results: Array<{ email: string; ok: boolean; reason?: string }> }> {
-  const { admin, appUrl, sendEmail, sentBy = null } = deps;
-  const results: Array<{ email: string; ok: boolean; reason?: string }> = [];
+): Promise<{ sent: number; failed: number; queued: number; results: Array<{ email: string; ok: boolean; reason?: string; queued?: boolean }> }> {
+  const { admin, appUrl, sendEmail, sentBy = null, alreadyWaiting = false } = deps;
+  const results: Array<{ email: string; ok: boolean; reason?: string; queued?: boolean }> = [];
   let sent = 0;
   let failed = 0;
+  let queued = 0;
+  // Once the allowance is used up, the rest wait without a new link (a new link would cancel the one they hold).
+  let stopped = false;
+  const wait = async (email: string, name: string) => {
+    if (!alreadyWaiting) await logEmailSend(admin, { recipient: email, name, subject: LOGIN_SUBJECT, templateId: "credential", status: "pending", errorReason: null, sentAt: null, sentBy });
+    await admin.from("credential_invites").update({ status: "pending", error_reason: null }).eq("email", email);
+    queued++;
+    results.push({ email, ok: false, queued: true, reason: LOGIN_WAITING });
+  };
 
   for (const email of emails) {
     // Preview sites: don't make a new link (it would cancel the student's
@@ -383,6 +403,10 @@ export async function sendCredentialEmails(
       .eq("email", email)
       .maybeSingle();
     const name = (invite?.name as string | undefined) ?? email;
+    if (stopped) {
+      await wait(email, name);
+      continue;
+    }
     const setupUrl = await issueSetupLink(admin, email, appUrl, sentBy);
     if (!setupUrl) {
       failed++;
@@ -396,13 +420,19 @@ export async function sendCredentialEmails(
 
     // The ready-made HTML credential email: the text body is the fallback for
     // clients that can't render HTML.
-    const subject = "Set up your VIBHA account";
+    const subject = LOGIN_SUBJECT;
     const res = await sendEmail(
       email,
       subject,
       credentialsEmailBody(name, email, setupUrl, appUrl),
       credentialsEmailHtml(name, email, setupUrl, appUrl),
     );
+
+    if (!res.ok && isAllowanceStop(res.error, res.code)) {
+      stopped = true;
+      await wait(email, name);
+      continue;
+    }
 
     // Every credential send also logs to email_sends so the control center's
     // "Sent" history is one unified feed (credentials + campaigns).
@@ -436,7 +466,7 @@ export async function sendCredentialEmails(
     }
   }
 
-  return { sent, failed, results };
+  return { sent, failed, queued, results };
 }
 
 type EmailSendLog = {
@@ -444,10 +474,15 @@ type EmailSendLog = {
   name: string | null;
   subject: string;
   templateId: string;
-  status: "sent" | "failed";
+  /** "pending" = waiting for the next day's allowance. */
+  status: "sent" | "failed" | "pending";
   errorReason: string | null;
   sentAt: string | null;
   sentBy: string | null;
+  /** The email carries a file, which is not kept: it cannot wait and be sent later. */
+  hasFile?: boolean;
+  /** The caller tries this email again itself, so it must not wait here too. */
+  ownRetry?: boolean;
   /** Resend's message id: lets delivery/open/bounce webhooks find the row. */
   providerId?: string | null;
   /** Plain-text copy for the Mail reading pane (setup emails: never stored, the link is secret). */
@@ -466,6 +501,11 @@ type EmailSendLog = {
 export async function logEmailSend(admin: SupabaseClient, log: EmailSendLog): Promise<void> {
   // A preview site's skipped send isn't a failure: don't put it in Failed.
   if (log.errorReason === PREVIEW_GATE) return;
+  // The day's allowance ran out: the email waits (Send waiting emails, or the
+  // nightly send) instead of being lost. Login emails keep no text; the sender
+  // makes a fresh link for them. An email whose file cannot be kept stays failed.
+  const waits = log.status === "failed" && !log.hasFile && !log.ownRetry && isAllowanceStop(log.errorReason) && Boolean(log.bodyText || log.html || log.templateId === "credential");
+  if (waits) log = { ...log, status: "pending", errorReason: null };
   const base = {
     recipient: log.recipient,
     name: log.name,

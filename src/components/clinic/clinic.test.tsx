@@ -346,7 +346,7 @@ describe("scan screen: scan, choose, confirm, result", () => {
 
 describe("OPD cases", () => {
   const opd: ClinicMyOpd = { v: 1, cohortId: "c1", batch: "morning", canChooseBatch: false, casesPerVisit: 3, quota: { base: 30, extras: [], total: 30, done: 6, pending: 24 }, visits: [] };
-  const actions = { chooseBatch: async () => ({ ok: true as const, data: null }), log: async () => ({ ok: true as const, data: null }) };
+  const actions = { chooseBatch: async () => ({ ok: true as const, data: null }) };
 
   it("gives the cases a visit estimate only when the student is not in an OPD team", () => {
     const { unmount } = render(<OpdPanel data={opd} actions={actions} />);

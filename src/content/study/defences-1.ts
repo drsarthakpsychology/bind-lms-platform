@@ -1475,7 +1475,7 @@ Animals exposed to shocks they could not escape later failed to escape even when
   "choices": [
     { "label": "Keep sending him to the library to calm down", "verdict": "harm", "outcome": "Tantrums become more frequent.", "why": "The library is a reward that follows the tantrum, so it reinforces the behaviour." },
     { "label": "Stop the library escape after tantrums, give calm minimal attention, and give library time as a reward for periods of good behaviour; teach a calm way to ask for a break", "verdict": "best", "outcome": "Tantrums rise briefly (an extinction burst), then fall steadily over the term.", "why": "Removing the reinforcer for the problem behaviour and reinforcing alternatives is the core of behaviour management. A brief extinction burst is expected." },
-    { "label": "Use harsh scolding each time", "verdict": "ok", "outcome": "Tantrums pause in class but appear at home; Raju becomes anxious.", "why": "Punishment can suppress behaviour short term but teaches no alternative and may harm the relationship." }
+    { "label": "Use harsh scolding each time", "verdict": "harm", "outcome": "Tantrums pause in class but appear at home; Raju becomes anxious.", "why": "Punishment can suppress behaviour short term but teaches no alternative and may harm the relationship." }
   ]
 }
 :::

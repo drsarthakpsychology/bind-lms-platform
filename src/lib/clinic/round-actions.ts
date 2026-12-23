@@ -15,7 +15,6 @@ import { rateLimitWrite } from "@/lib/rate-limit";
 import type { ClinicActionResult } from "./actions";
 import { askChange, withdrawChange } from "./change-requests";
 import { clinicDb } from "./db";
-import { dayRequestQueue, decideDayRequest } from "./day-requests";
 import * as s from "./round-schemas";
 import * as rounds from "./rounds";
 import { idOrNull, isUuid } from "./schemas";
@@ -95,12 +94,4 @@ export async function clinicPublishRound(roundId: string, input: unknown) {
 }
 export async function clinicLiveEdit(roundId: string, input: unknown) {
   return run("super", (p) => rounds.liveEdit(clinicDb(), id(roundId), parse(s.liveEditSchema, input), p.id, Date.now()), "clinic-admin");
-}
-/** The request queue with change requests (`kinds: "all"`). */
-export async function clinicChangeRequests(cohortId?: string | null, status?: string | null) {
-  return run("admin", () => dayRequestQueue(clinicDb(), cohort(cohortId), status ?? null, Date.now(), "all"));
-}
-/** Decide a request; `apply` for change requests (a replacement date, or a team). */
-export async function clinicDecideChange(requestId: string, input: unknown) {
-  return run("super", (p) => decideDayRequest(clinicDb(), id(requestId), parse(s.changeDecisionSchema, input), p.id, Date.now()), "clinic-admin");
 }

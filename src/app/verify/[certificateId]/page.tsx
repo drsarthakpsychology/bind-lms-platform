@@ -1,3 +1,4 @@
+import { DELETED_MARK } from "@/lib/people/removal-rules";
 import type { Metadata } from "next";
 import { createAdminClient } from "@/lib/supabase/server";
 import { SiteFooter } from "@/components/site/site-footer";
@@ -27,7 +28,7 @@ export default async function VerifyCertificatePage({ params }: { params: Promis
   const admin = createAdminClient();
   const found = await loadCredential(admin, normaliseCertificateId(certificateId));
   // A test or robot account's certificate is never confirmed to the public (test mode).
-  const cred = found && !(await loadHiddenIds().catch(() => new Set<string>())).has(String(found.user_id)) ? found : null;
+  const cred = found && !(await loadHiddenIds().catch(() => new Set<string>())).has(String(found.user_id)) && !(found.status === "revoked" && found.revoke_reason === DELETED_MARK) ? found : null;
 
   let body: React.ReactNode = <VerifyNotFound />;
   if (cred) {

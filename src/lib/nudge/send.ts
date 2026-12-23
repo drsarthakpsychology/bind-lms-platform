@@ -2,6 +2,11 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { logEmailSend, sendResendEmail } from "@/lib/auth/roster";
 import { isNudgeable, personalise } from "./select";
+import { dailyEmailLimit } from "@/lib/certificates/email-plan";
+import { emailsSentToday } from "@/lib/certificates/server";
+import { isPreviewSite } from "@/lib/email/drain-gate";
+import { isQuotaStop } from "@/lib/email/pace";
+import { saveWaitingEmail } from "@/lib/email/save-waiting";
 import { queuePush } from "@/lib/app-api/push";
 
 export type NudgeRecipient = { id: string; name: string; email: string };
@@ -9,6 +14,8 @@ export type NudgeReport = {
   sent: number;
   sentIds: string[];
   failed: Array<{ id: string; name: string; reason: string }>;
+  /** Past today's allowance: saved, and sent later from Messages, Waiting. */
+  queued?: number;
   skipped: number;
   notConfigured: boolean;
 };
@@ -47,13 +54,29 @@ export async function sendNudges(
   const sentIds: string[] = [];
   const failed: NudgeReport["failed"] = [];
   let next = 0;
+  let queued = 0;
+  // The daily allowance every VIBHA email shares. Past it, a nudge waits.
+  let left = Math.max(0, dailyEmailLimit() - (await emailsSentToday(admin).catch(() => 0)));
 
   async function worker() {
     while (next < recipients.length) {
       const r = recipients[next++];
       const subject = personalise(draft.subject, r.name);
       const text = personalise(draft.message, r.name);
+      const later = () => saveWaitingEmail(admin, { recipient: r.email, name: r.name, subject, templateId: "nudge", text, sentBy });
+      if (left <= 0 && !isPreviewSite()) {
+        if (await later()) queued++;
+        else failed.push({ id: r.id, name: r.name, reason: "Today's emails are used up and this one could not be saved." });
+        continue;
+      }
+      left--;
       const res = await sendResendEmail(r.email, subject, text);
+      if (!res.ok && isQuotaStop(res)) {
+        left = 0;
+        if (await later()) queued++;
+        else failed.push({ id: r.id, name: r.name, reason: res.error ?? "Send failed." });
+        continue;
+      }
       await logEmailSend(admin, {
         recipient: r.email,
         name: r.name,
@@ -73,7 +96,7 @@ export async function sendNudges(
 
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, recipients.length) }, worker));
   await notifyToo(admin, recipients, draft, sentBy);
-  return { sent: sentIds.length, sentIds, failed, notConfigured: false };
+  return { sent: sentIds.length, sentIds, failed, queued, notConfigured: false };
 }
 
 /**

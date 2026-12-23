@@ -1,7 +1,7 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/db/all-rows";
-import { isHiddenAccount } from "@/lib/people/hidden";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { buildRows, type Person, type RunRecord, type TeacherRow } from "./teacher-core";
 
@@ -29,8 +29,9 @@ async function people(admin: ReturnType<typeof createAdminClient>): Promise<{ st
     admin.from("cohorts").select("id, name, status").order("created_at", { ascending: true }),
   ]);
   if (profiles.error) return null;
+  const sight = await adminSight();
   // No cohort tables yet: everyone is simply "No cohort".
-  const cohortRows = cohorts.error ? [] : ((cohorts.data ?? []) as { id: string; name: string; status?: string | null }[]).filter((c) => !isTestCohort(c));
+  const cohortRows = cohorts.error ? [] : ((cohorts.data ?? []) as { id: string; name: string; status?: string | null }[]).filter((c) => !isTestCohort(c) && !sight.hiddenCohorts.has(c.id));
   const names = new Map(cohortRows.map((c) => [c.id, c.name]));
   const latest = new Map<string, { cohort: string; at: string }>();
   for (const m of members.error ? [] : (members.data ?? [])) {
@@ -40,7 +41,7 @@ async function people(admin: ReturnType<typeof createAdminClient>): Promise<{ st
     if (!cur || at > cur.at) latest.set(m.user_id as string, { cohort: m.cohort_id as string, at });
   }
   const students: Person[] = (profiles.data ?? [])
-    .filter((p) => !isHiddenAccount(p))
+    .filter((p) => !sight.hiddenPeople.has(String(p.id)))
     .map((p) => ({ id: String(p.id), name: (p.name as string | null) || (p.email as string | null) || "Unnamed student", cohortId: latest.get(String(p.id))?.cohort ?? null }));
   return { students, cohorts: cohortRows.map((c) => ({ id: c.id, name: c.name })), names };
 }

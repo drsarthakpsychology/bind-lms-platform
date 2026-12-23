@@ -14,7 +14,9 @@ import type { StudioIssueInput, StudioSignatory } from "@/lib/certificates/issue
 import type { CertificateDoc } from "@/lib/certificates/layout";
 import { btn, link, Notice } from "../../_v2/kit";
 import { area, field, label, RemoveButton, ResultList, Step, StudentFinder, type PickCohort, type PickStudent } from "../_ui/parts";
+import { clearDraft, useFirstDraft, writeDraft } from "@/lib/drafts/store";
 import { issueStudioCertificates } from "./actions";
+import { AttendanceLine, useAttendance } from "./attendance-check";
 
 const StudioPreview = dynamic(() => import("./studio-preview"), {
   ssr: false,
@@ -66,32 +68,62 @@ const KIND_HELP: Record<CertKind, string> = {
   custom: "You write every line.",
 };
 
+const DRAFT_KEY = "certificate-studio";
+/** Everything typed in the studio, kept in this browser until the certificates are issued. */
+type StudioDraft = Omit<StudioSeed, "replaces" | "recipient"> & { picked?: Array<{ userId: string; name: string }>; cohortId?: string | null; alsoEmail?: boolean; issueKey?: string | null };
+
+/**
+ * Opens the studio on the draft left in this browser, if there is one. A
+ * correction, or a certificate started from one student's page, always opens
+ * on its own details instead.
+ */
+export function Studio(props: Props) {
+  const own = Boolean(props.seed);
+  const draft = useFirstDraft<StudioDraft>(own ? null : DRAFT_KEY);
+  const [fresh, setFresh] = React.useState(0);
+  const known = React.useMemo(() => new Set(props.students.map((s) => s.id)), [props.students]);
+  const use = fresh || !draft ? null : { ...draft, picked: (draft.picked ?? []).filter((p) => known.has(p.userId)) };
+  return (
+    <StudioForm
+      key={use ? "draft" : `new-${fresh}`}
+      {...props}
+      draft={use}
+      keep={!own}
+      onStartAgain={() => {
+        clearDraft(DRAFT_KEY);
+        setFresh((n) => n + 1);
+      }}
+    />
+  );
+}
+
 /**
  * The certificate studio: pick a type, the people, the wording; see the
  * certificate exactly as the student will; issue and send. The form is on the
  * left and the live certificate on the right on wide screens; phones go one
  * step at a time with Back and Next in thumb reach.
  */
-export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, courses, signatures, email, seed, defaultSignatories }: Props) {
+function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, courses, signatures, email, seed, defaultSignatories, draft, keep, onStartAgain }: Props & { draft: StudioDraft | null; keep: boolean; onStartAgain: () => void }) {
+  const from: StudioDraft | StudioSeed | null = draft ?? seed;
   const [step, setStep] = React.useState(0);
-  const [kind, setKind] = React.useState<CertKind>(seed?.kind ?? "completion");
-  const [title, setTitle] = React.useState(seed?.title ?? "");
-  const [heading, setHeading] = React.useState(seed?.heading ?? "");
-  const [lead, setLead] = React.useState(seed?.lead ?? "");
-  const [connector, setConnector] = React.useState(seed?.connector ?? "");
+  const [kind, setKind] = React.useState<CertKind>(from?.kind ?? "completion");
+  const [title, setTitle] = React.useState(from?.title ?? "");
+  const [heading, setHeading] = React.useState(from?.heading ?? "");
+  const [lead, setLead] = React.useState(from?.lead ?? "");
+  const [connector, setConnector] = React.useState(from?.connector ?? "");
   const [linesOpen, setLinesOpen] = React.useState(false);
-  const [citation, setCitation] = React.useState(seed?.citation ?? "");
-  const [courseLabel, setCourseLabel] = React.useState(seed?.courseLabel ?? "");
-  const [moduleLabel, setModuleLabel] = React.useState(seed?.moduleLabel ?? "");
-  const [issuedOn, setIssuedOn] = React.useState(seed?.replaces ? (seed.issuedOn ?? today) : today);
-  const [expiresOn, setExpiresOn] = React.useState(seed?.expiresOn ?? "");
-  const [signatories, setSignatories] = React.useState<StudioSignatory[]>(() => (seed?.signatories?.length ? seed.signatories : defaultSignatories.map((s) => ({ ...s }))));
-  const [picked, setPicked] = React.useState<Array<{ userId: string; name: string }>>(() => (seed?.recipient ? [seed.recipient] : []));
-  const [cohortId, setCohortId] = React.useState<string | null>(null);
+  const [citation, setCitation] = React.useState(from?.citation ?? "");
+  const [courseLabel, setCourseLabel] = React.useState(from?.courseLabel ?? "");
+  const [moduleLabel, setModuleLabel] = React.useState(from?.moduleLabel ?? "");
+  const [issuedOn, setIssuedOn] = React.useState(seed?.replaces ? (seed.issuedOn ?? today) : (draft?.issuedOn ?? today));
+  const [expiresOn, setExpiresOn] = React.useState(from?.expiresOn ?? "");
+  const [signatories, setSignatories] = React.useState<StudioSignatory[]>(() => (from?.signatories?.length ? from.signatories : defaultSignatories.map((s) => ({ ...s }))));
+  const [picked, setPicked] = React.useState<Array<{ userId: string; name: string }>>(() => draft?.picked ?? (seed?.recipient ? [seed.recipient] : []));
+  const [cohortId, setCohortId] = React.useState<string | null>(draft?.cohortId ?? null);
   const [showing, setShowing] = React.useState(0);
   // Once-only key: a double tap or a retry after a slow answer issues once.
-  const issueKey = React.useRef<string | null>(null);
-  const [alsoEmail, setAlsoEmail] = React.useState(true);
+  const issueKey = React.useRef<string | null>(draft?.issueKey ?? null);
+  const [alsoEmail, setAlsoEmail] = React.useState(draft?.alsoEmail ?? true);
   const [zoomOpen, setZoomOpen] = React.useState(false);
   const [zoom, setZoom] = React.useState(1.5);
   const [confirm, setConfirm] = React.useState(false);
@@ -99,8 +131,25 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
   const [report, setReport] = React.useState<IssueReport | null>(null);
   const [tried, setTried] = React.useState(false);
 
+  // Kept as it is typed; an untouched studio keeps nothing. The once-only key is kept too, so a try that was cut off never issues twice.
+  const touched = Boolean(title.trim() || citation.trim() || heading || lead || connector || courseLabel || moduleLabel || expiresOn || picked.length);
+  const done = Boolean(report && !report.error);
+  const typed = React.useMemo<StudioDraft>(
+    () => ({ kind, title, heading, lead, connector, citation, courseLabel, moduleLabel, issuedOn, expiresOn, signatories, picked, cohortId, alsoEmail }),
+    [kind, title, heading, lead, connector, citation, courseLabel, moduleLabel, issuedOn, expiresOn, signatories, picked, cohortId, alsoEmail],
+  );
+  React.useEffect(() => {
+    if (!keep) return;
+    if (done) return clearDraft(DRAFT_KEY);
+    if (!touched) return;
+    const t = setTimeout(() => writeDraft(DRAFT_KEY, { ...typed, issueKey: issueKey.current }), 400);
+    return () => clearTimeout(t);
+  }, [keep, done, touched, typed]);
+
   const def = KIND_DEFAULTS[kind];
   const byId = React.useMemo(() => new Map(students.map((s) => [s.id, s])), [students]);
+  const attendance = useAttendance(picked);
+  const low = picked.filter((p) => attendance.under(p.userId)).length;
   const pickedIds = React.useMemo(() => new Set(picked.map((p) => p.userId)), [picked]);
   const locked = Boolean(seed?.replaces);
 
@@ -175,6 +224,7 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
       email: alsoEmail,
       key: (issueKey.current ??= crypto.randomUUID()),
     };
+    if (keep) writeDraft(DRAFT_KEY, { ...typed, issueKey: issueKey.current });
     let r: IssueReport;
     try {
       r = await issueStudioCertificates(input, seed?.replaces ?? null);
@@ -213,6 +263,14 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
       {seed?.replaces ? (
         <p className="mb-6 max-w-[60ch] type-small text-muted-foreground">
           Correcting <span className="font-mono text-foreground">{seed.replaces}</span>. Issuing makes a new certificate and revokes the old one.
+        </p>
+      ) : null}
+      {draft ? (
+        <p className="mb-6 flex flex-wrap items-center gap-x-3 type-small text-muted-foreground">
+          Your draft is back.
+          <button type="button" className={cn(link, "inline-flex min-h-11 items-center")} onClick={onStartAgain}>
+            Start again
+          </button>
         </p>
       ) : null}
       {/* Phone: where you are in the five steps. */}
@@ -311,6 +369,7 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
                             onChange={(e) => setPicked((list) => list.map((x) => (x.userId === p.userId ? { ...x, name: e.target.value } : x)))}
                           />
                           <p className="mt-1 type-caption text-muted-foreground [overflow-wrap:anywhere]">{s?.roll ?? "No roll number"} · {s?.email || "no email on file"}</p>
+                          <AttendanceLine pct={attendance.of(p.userId)} min={attendance.min(p.userId)} />
                         </div>
                         {locked ? null : <RemoveButton name={p.name} onClick={() => setPicked((list) => list.filter((x) => x.userId !== p.userId))} />}
                       </li>
@@ -447,7 +506,7 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
                 <Switch id="st-email" className="origin-right scale-150" checked={alsoEmail && email.configured} disabled={!email.configured} onCheckedChange={setAlsoEmail} />
               </li>
             </ul>
-            {emailWait > 0 ? <p className="mt-3 max-w-[60ch] type-small text-muted-foreground">Waiting emails are kept. Send them later from Issued.</p> : null}
+            {emailWait > 0 ? <p className="mt-3 max-w-[60ch] type-small text-muted-foreground">Waiting emails are kept. They go from Messages, Waiting.</p> : null}
             {count && withEmail < count ? (
               <p className="mt-3 type-small text-muted-foreground">
                 {count - withEmail} of them {count - withEmail === 1 ? "has" : "have"} no email on file.
@@ -575,6 +634,11 @@ export function Studio({ canWrite, ready, today, siteUrl, students, cohorts, cou
               </li>
             ) : null}
           </ul>
+          {low ? (
+            <p role="status" className="type-small font-semibold text-status-pending-fg">
+              {low === 1 ? "1 student has" : `${low} students have`} less attendance than their batch needs. You can still give the {low === 1 && count === 1 ? "certificate" : "certificates"}.
+            </p>
+          ) : null}
           {seed?.replaces ? <p className="type-small text-muted-foreground">The old certificate will show as revoked and point to the new one.</p> : null}
           <DialogFooter>
             <button type="button" className={btn.quiet} disabled={busy} onClick={() => setConfirm(false)}>

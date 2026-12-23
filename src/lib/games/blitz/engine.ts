@@ -9,11 +9,40 @@
  * - The clock is the server's. Answers after the end (plus a small grace for
  *   the network) don't count, and answers faster than MIN_ANSWER_MS after the
  *   last one are refused.
+ * - The clock stops while the answer is shown, and a long question brings a few
+ *   extra seconds: rounds showed fewer right answers the longer the question,
+ *   so the clock was testing reading speed.
  */
 
 export const BLITZ_MS = 60_000;
 /** Network allowance after the clock runs out. */
 export const GRACE_MS = 1_500;
+/** How long an answer stays on screen. The website and the app both use these, and the clock gives them back. */
+export const HOLD_RIGHT_MS = 420;
+export const HOLD_WRONG_MS = 1_100;
+/** A question of this many words (patient picture and options included) needs no extra time. */
+export const FREE_WORDS = 25;
+export const MS_PER_EXTRA_WORD = 200;
+export const MAX_READING_MS = 5_000;
+/** The longest "3, 2, 1" a client may ask the clock to wait for. */
+export const MAX_LEAD_MS = 2_500;
+
+/** Extra time for a long question. */
+export function readingMs(q: { prompt: string; options: readonly string[]; case?: string }): number {
+  const words = [q.case ?? "", q.prompt, ...q.options].join(" ").split(/\s+/).filter(Boolean).length;
+  return Math.min(MAX_READING_MS, Math.max(0, words - FREE_WORDS) * MS_PER_EXTRA_WORD);
+}
+
+/**
+ * Where the round's start moves to after an answer: later by the time the
+ * answer is shown and the next question's reading time. Never past now (so
+ * never more than a full clock), and a round that is over stays over.
+ */
+export function moveStart(start: number, now: number, right: boolean, reading: number): number {
+  if (now >= start + BLITZ_MS) return start;
+  return Math.max(start, Math.min(now, start + (right ? HOLD_RIGHT_MS : HOLD_WRONG_MS) + reading));
+}
+
 /** Faster than this is not a person reading a question. */
 export const MIN_ANSWER_MS = 250;
 export const BASE_POINTS = 10;

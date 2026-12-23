@@ -1,77 +1,22 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import type { ClinicOpdAwayRange } from "@/lib/app-api/contract";
 import { cn } from "@/lib/utils";
-import { Block, Status, btn, control } from "../../_v2/kit";
+import { Status, btn, control } from "../../_v2/kit";
 import { failText, type BoardActions } from "./board-actions";
 import { rangeStatusText, rangeText } from "./board-logic";
 
 /**
  * Stretches of OPD days away on the admin board. Students set up to 31 days
- * themselves; longer ones wait here for Approve or Decline. In the student
- * panel the admin adds, changes or removes any stretch (an override). Every
+ * themselves; what they ask for is answered on the Requests page. In the
+ * student panel the admin adds, changes or removes any stretch (an override). Every
  * change shows in a toast with Undo, which puts the stretch back as it was.
  */
 
 type RangeActions = Pick<BoardActions, "addRange" | "patchRange" | "removeRange">;
-
-/** The board's list of stretches waiting for approval. */
-export function AwayRequests({ requests, cohortId, write, actions }: { requests: (ClinicOpdAwayRange & { userId: string; name: string | null })[]; cohortId: string; write: boolean; actions: RangeActions }) {
-  const router = useRouter();
-  const [busy, setBusy] = React.useState<string | null>(null);
-  if (!requests.length) return null;
-  async function decide(r: ClinicOpdAwayRange & { name: string | null }, status: "approved" | "declined", undo = false) {
-    if (!actions.patchRange) return;
-    setBusy(r.id);
-    const res = await actions.patchRange(r.id, { cohortId, status });
-    setBusy(null);
-    if (!res.ok) return void toast.error(failText(res));
-    const who = r.name ?? "The student";
-    if (undo) toast(`Back to waiting: ${who}, ${rangeText(r)}.`);
-    else
-      toast.success(status === "approved" ? `${who} is away ${rangeText(r)}. The planner keeps those days free.` : `Declined: ${who}, ${rangeText(r)}.`, {
-        duration: 8000,
-        action: { label: "Undo", onClick: () => void back(r) },
-      });
-    router.refresh();
-  }
-  async function back(r: ClinicOpdAwayRange & { name: string | null }) {
-    if (!actions.patchRange) return;
-    const res = await actions.patchRange(r.id, { cohortId, status: "pending" });
-    if (!res.ok) return void toast.error(failText(res));
-    toast(`Back to waiting: ${r.name ?? "the student"}, ${rangeText(r)}.`);
-    router.refresh();
-  }
-  return (
-    <Block title="Days away to approve" count={requests.length}>
-      <p className="type-small text-muted-foreground">Longer than 31 days, or asked to start soon. The planner does not use them until you approve.</p>
-      <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
-        {requests.map((r) => (
-          <li key={r.id} className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
-            <span className="min-w-0 type-small [overflow-wrap:anywhere]">
-              <span className="font-semibold">{r.name ?? "Student"}</span>: {rangeText(r)}
-              {r.reason ? <span className="text-muted-foreground">. {r.reason}</span> : null}
-            </span>
-            {write && actions.patchRange ? (
-              <span className="flex gap-2">
-                <button type="button" className={btn.ink} disabled={busy !== null} onClick={() => void decide(r, "approved")}>
-                  Approve
-                </button>
-                <button type="button" className={btn.quiet} disabled={busy !== null} onClick={() => void decide(r, "declined")}>
-                  Decline
-                </button>
-              </span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-    </Block>
-  );
-}
 
 /** One student's stretches in the student panel: add, change, approve, remove. */
 export function StudentRanges({ ranges, userId, name, cohortId, write, actions, after }: { ranges: ClinicOpdAwayRange[]; userId: string; name: string | null; cohortId: string; write: boolean; actions: RangeActions; after: () => void }) {

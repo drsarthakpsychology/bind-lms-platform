@@ -152,7 +152,7 @@ Running through all three is the **reticular formation**. In 1949 Giuseppe Moruz
  "ask": "Which finding matters most and what should be done?",
  "choices": [
   { "label": "The eye signs (bilateral sixth nerve weakness and nystagmus) plus ataxia and confusion point to Wernicke's encephalopathy; give high-dose parenteral thiamine now", "verdict": "best", "outcome": "His eye movements improve within a day; his memory is tested once he is stable.", "why": "Thiamine deficiency damages brainstem and mammillary structures. The eye signs often recover fast with thiamine; delay risks Korsakoff syndrome." },
-  { "label": "The confusion suggests delirium tremens; give a benzodiazepine and wait", "verdict": "ok", "outcome": "Withdrawal is treated but the eye signs worsen.", "why": "Withdrawal may also be present, but missing the eye signs leaves Wernicke's untreated. Both can be treated together." },
+  { "label": "The confusion suggests delirium tremens; give a benzodiazepine and wait", "verdict": "harm", "outcome": "Withdrawal is treated but the eye signs worsen.", "why": "Withdrawal may also be present, but missing the eye signs leaves Wernicke's untreated. Both can be treated together." },
   { "label": "Refer to an eye doctor next week", "verdict": "harm", "outcome": "He develops lasting memory loss.", "why": "Cranial nerve signs in a confused drinker are an emergency." }
  ]
 }

@@ -1,4 +1,5 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { decideContentAccess } from "@/lib/course/content-rules";
@@ -37,8 +38,12 @@ type Row = Record<string, unknown>;
 
 const str = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
 
-/** The whole roster of one lecture, sorted by name then id. Empty when the lecture or its course is not there or not published. */
-export async function loadTaskRosterAll(lessonId: string): Promise<RosterStudent[]> {
+/**
+ * The whole roster of one lecture, sorted by name then id. Empty when the lecture or its course is not there or not published.
+ * This is every student the task is for, so notices and reminders use it as it is. `seenOnly`
+ * is for admin SCREENS: it leaves out the batches the admin unticked in "Batches I see".
+ */
+export async function loadTaskRosterAll(lessonId: string, opts: { seenOnly?: boolean } = {}): Promise<RosterStudent[]> {
   const admin = createAdminClient();
   const { data: lesson } = await admin.from("lessons").select("id, course_id").eq("id", lessonId).maybeSingle();
   const courseId = str((lesson as Row | null)?.course_id);
@@ -67,7 +72,7 @@ export async function loadTaskRosterAll(lessonId: string): Promise<RosterStudent
   const [theirCohorts, profiles, hidden, removed] = await Promise.all([
     allRowsIn<Row>([...candidates], (c) => admin.from("cohort_members").select("user_id, cohort_id").in("user_id", c).order("user_id").order("cohort_id")),
     allRowsIn<Row>([...candidates], (c) => admin.from("profiles").select("id, name, email, role, scope, status, is_test, roll_number").in("id", c).order("id")),
-    loadHiddenIds().catch(() => new Set<string>()),
+    opts.seenOnly ? adminSight().then((x) => x.hiddenPeople) : loadHiddenIds().catch(() => new Set<string>()),
     loadRemovedIds().catch(() => new Set<string>()),
   ]);
   const cohortsOf = new Map<string, string[]>();
@@ -109,10 +114,10 @@ export async function loadTaskRosterAll(lessonId: string): Promise<RosterStudent
   return out;
 }
 
-/** One page of the roster (page is 1-based; default 50 a page, at most 200). */
+/** One page of the roster for an admin screen (page is 1-based; default 50 a page, at most 200). */
 export async function loadTaskRoster(lessonId: string, opts: { page?: number; pageSize?: number } = {}): Promise<TaskRosterPage> {
   const pageSize = Math.min(200, Math.max(1, Math.floor(opts.pageSize ?? 50)));
-  const all = await loadTaskRosterAll(lessonId);
+  const all = await loadTaskRosterAll(lessonId, { seenOnly: true });
   const pages = Math.max(1, Math.ceil(all.length / pageSize));
   const page = Math.min(pages, Math.max(1, Math.floor(opts.page ?? 1)));
   return { students: all.slice((page - 1) * pageSize, page * pageSize), total: all.length, page, pageSize };

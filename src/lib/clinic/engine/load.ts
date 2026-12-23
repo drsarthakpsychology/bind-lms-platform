@@ -145,8 +145,10 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   const attended = new Set(assignments.filter((a) => came.has(`${a.user_id}|${a.date}|${a.batch}`)).map((a) => a.id));
 
   // Cases done: the case records; a log with no records yet (logged before records were written) counts its stated cases.
+  // An OPD day's records count once the admin accepted its case PDF (that writes the log).
+  const accepted = new Set(logs.map((l) => l.assignment_id));
   const withRecords = new Set(records.map((r) => r.assignment_id).filter((x): x is string => !!x));
-  const allRecords: OpdCaseRecordRow[] = records.filter((r) => students.has(r.user_id)).map((r) => ({ user_id: r.user_id, source: r.source, completion: r.completion, assignment_id: r.assignment_id }));
+  const allRecords: OpdCaseRecordRow[] = records.filter((r) => students.has(r.user_id) && (r.source !== "opd" || !r.assignment_id || accepted.has(r.assignment_id))).map((r) => ({ user_id: r.user_id, source: r.source, completion: r.completion, assignment_id: r.assignment_id }));
   for (const l of logs) {
     if (l.absent || withRecords.has(l.assignment_id) || !students.has(l.user_id)) continue;
     const n = Math.max(0, Math.floor(Number(l.cases) || 0));

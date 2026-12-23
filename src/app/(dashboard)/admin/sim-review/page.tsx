@@ -1,7 +1,7 @@
+import { adminSight } from "@/lib/people/sight";
 import { redirect } from "next/navigation";
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
-import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { AdminPage } from "../_v2/kit";
@@ -27,7 +27,7 @@ export default async function SimReviewPage({ searchParams }: { searchParams: Pr
   const admin = createAdminClient();
 
   // Sessions by test and robot accounts (AI calibration runs) never show.
-  const hidden = await loadHiddenIds();
+  const hidden = (await adminSight()).hiddenPeople;
   const { data: rawScores } = await admin
     .from("sim_scores")
     .select("id, session_id, user_id, overall, rubric, quotes, missed_disclosures, created_at")
@@ -39,10 +39,10 @@ export default async function SimReviewPage({ searchParams }: { searchParams: Pr
   const studentIds = [...new Set((scores ?? []).map((s) => s.user_id))];
   const { data: profiles } = await admin
     .from("profiles")
-    .select("id, email")
+    .select("id, name, email")
     .in("id", studentIds);
 
-  const emailBy = new Map((profiles ?? []).map((p) => [p.id, p.email]));
+  const nameBy = new Map((profiles ?? []).map((p) => [p.id, String(p.name ?? "").trim() || String(p.email ?? "").split("@")[0] || "Student"]));
 
   // Load transcripts for each session (limited to recent).
   const sessionIds = [...new Set((scores ?? []).map((s) => s.session_id))];
@@ -83,7 +83,7 @@ export default async function SimReviewPage({ searchParams }: { searchParams: Pr
   const rows = (scores ?? []).map((s) => ({
     id: s.id,
     sessionId: s.session_id,
-    studentEmail: emailBy.get(s.user_id) ?? "student",
+    studentName: nameBy.get(s.user_id) ?? "Student",
     overall: s.overall,
     rubric: (s.rubric as Record<string, unknown> | null) ?? {},
     transcript: turnsBySession.get(s.session_id) ?? [],

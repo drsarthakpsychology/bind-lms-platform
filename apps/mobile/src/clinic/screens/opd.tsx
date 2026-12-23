@@ -1,17 +1,17 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Minus, Moon, Plus, Sun } from "lucide-react-native";
+import { ChevronRight, Moon, Sun } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import { ConfirmSheet } from "@/admin/kit";
 import { messageOf } from "@/api/errors";
-import { BackBar, OwnHeader, Button, Field, FieldCard, IconButton, Label, pebbleShape, QuietEmpty, Screen, Sheet, Skeleton, SkeletonCard, SkeletonGroup, Stone, T, toast } from "@/ds";
+import { BackBar, OwnHeader, Button, FieldCard, Label, pebbleShape, QuietEmpty, Screen, Skeleton, SkeletonCard, SkeletonGroup, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Burst, LoadSwap, Press, ProgressRing, RollingNumber, useCelebrate } from "@/motion";
+import { LoadSwap, Press, ProgressRing, RollingNumber } from "@/motion";
 import { AreaProvider, space, useTheme } from "@/theme";
-import { clinicCalls, clinicKeys, opdQuery, useOpd } from "../api";
+import { clinicCalls, clinicKeys, useOpd } from "../api";
 import { ClinicLoaded } from "../loaded";
-import type { Batch, OpdPage, OpdVisit } from "../contract";
+import type { Batch, OpdPage } from "../contract";
 import { BATCH_NAME, casesLine, inIndia, pct, rangeLabel, relDay, todayIST, visitsNeeded } from "../logic";
 import { DEFAULT_TIMES, timesLine, useMyTeam } from "../teams";
 import { Line, StoneList, VisitPill } from "../ui";
@@ -63,64 +63,9 @@ function BatchChoice({ onPick, times }: { onPick: (b: Batch) => void; times: Cli
   );
 }
 
-/** The log for one visit: how many cases (0 allowed) or "I was absent", and a one-line note. */
-function LogSheet({ visit, onClose, onDone }: { visit: OpdVisit | null; onClose: () => void; onDone: (papersDue: number) => void }) {
-  const c = useTheme();
-  const [n, setN] = React.useState(2);
-  const [note, setNote] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const [error, setError] = React.useState<string | null>(null);
-  const send = async (absent: boolean) => {
-    if (!visit) return;
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await clinicCalls.logCases({ assignmentId: visit.id, cases: absent ? 0 : n, absent, note: note.trim() || undefined });
-      setNote("");
-      onDone(r.papersDue);
-    } catch (e) {
-      haptic.warn();
-      setError(messageOf(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-  const step = (d: number) => {
-    setN((x) => Math.max(0, Math.min(20, x + d)));
-  };
-  return (
-    <Sheet open={!!visit} onClose={onClose} title={visit ? `Cases on ${relDay(visit.date, todayIST())}` : ""} testID="log-sheet">
-      <View style={{ gap: space[4] }}>
-        <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space[5] }} accessible accessibilityRole="adjustable" accessibilityLabel={`Cases taken: ${n}`} accessibilityActions={[{ name: "increment" }, { name: "decrement" }]} onAccessibilityAction={(e) => step(e.nativeEvent.actionName === "increment" ? 1 : -1)}>
-          <IconButton label="One less" onPress={() => step(-1)} testID="log-minus">
-            <Minus size={24} color={c.ink} />
-          </IconButton>
-          <View style={{ minWidth: 72, alignItems: "center" }}>
-            <RollingNumber v="display" value={n} />
-            <T v="caption" tone="muted">
-              {n === 1 ? "case" : "cases"}
-            </T>
-          </View>
-          <IconButton label="One more" onPress={() => step(1)} testID="log-plus">
-            <Plus size={24} color={c.ink} />
-          </IconButton>
-        </View>
-        <Field label="Note (optional)" value={note} onChangeText={setNote} maxLength={140} placeholder="One line, for example: two follow ups" testID="log-note" />
-        {error ? (
-          <T v="small" tone="alert" accessibilityRole="alert">
-            {error}
-          </T>
-        ) : null}
-        <Button label={`Save ${n} ${n === 1 ? "case" : "cases"}`} busy={busy} needsServer onPress={() => send(false)} testID="log-save" />
-        <Button kind="quiet" label="I was absent" disabled={busy} onPress={() => void send(true)} testID="log-absent" />
-      </View>
-    </Sheet>
-  );
-}
-
-function VisitRow({ v, onLog }: { v: OpdVisitRound; onLog: () => void }) {
+function VisitRow({ v }: { v: OpdVisitRound }) {
   const today = todayIST();
-  const canLog = v.status === "to_log" || v.status === "today";
+  const canSend = v.status === "to_log" || v.status === "today";
   return (
     <Line testID={`visit-${v.id}`}>
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -145,13 +90,10 @@ function VisitRow({ v, onLog }: { v: OpdVisitRound; onLog: () => void }) {
           </T>
         ) : null}
       </View>
-      {canLog ? <Button small={v.status === "to_log"} kind={v.status === "to_log" ? "primary" : "text"} full={false} label="Log cases" onPress={onLog} testID={`visit-${v.id}-log`} /> : <VisitPill s={v.status} />}
+      {canSend ? <Button small={v.status === "to_log"} kind={v.status === "to_log" ? "primary" : "text"} full={false} label="Send my cases" onPress={() => go("/clinic/papers")} testID={`visit-${v.id}-send`} /> : <VisitPill s={v.status} />}
     </Line>
   );
 }
-
-/** "Upload 2 case papers." after a case log. */
-export const papersWord = (n: number): string => (n === 1 ? "Upload 1 case paper." : `Upload ${n} case papers.`);
 
 /** The round's place while its answer is on the way: one card, the shape of the preference form. */
 function RoundSkeleton() {
@@ -172,7 +114,7 @@ function OpdSkeleton() {
   );
 }
 
-/** OPD: my batch (picked once), cases done of total, my visit days and the case log after each one. */
+/** OPD: my batch (picked once), cases done of total, and my OPD days (cases are sent on ./papers.tsx). */
 export function OpdScreen() {
   const q = useOpd();
   const team = useMyTeam();
@@ -192,15 +134,12 @@ export function OpdScreen() {
   const roundKnown = round.data !== undefined;
   const times = team.data?.times ?? DEFAULT_TIMES;
   const qc = useQueryClient();
-  const [logging, setLogging] = React.useState<OpdVisit | null>(null);
   const [batch, setBatch] = React.useState<Batch | null>(null);
   const [busy, setBusy] = React.useState(false);
-  const [fire, setFire] = React.useState(0);
-  const celebrate = useCelebrate();
   const c = useTheme();
   const next = q.data?.visits.find((v) => v.status === "today" || v.status === "upcoming");
   const due = q.data?.visits.filter((v) => v.status === "to_log").length ?? 0;
-  const field = q.data ? (due ? <FieldCard title={due === 1 ? "1 visit to log" : `${due} visits to log`} meta="Log your cases below, the same day if you can." live /> : next ? <FieldCard title={`Next OPD: ${relDay(next.date, todayIST())}`} meta={`${BATCH_NAME[next.batch]}, ${inIndia(rangeLabel(next.start, next.end))}`} /> : null) : null;
+  const field = q.data ? (due ? <FieldCard title={due === 1 ? "1 day to send" : `${due} days to send`} meta="Send your cases and one PDF, the same day if you can." live /> : next ? <FieldCard title={`Next OPD: ${relDay(next.date, todayIST())}`} meta={`${BATCH_NAME[next.batch]}, ${inIndia(rangeLabel(next.start, next.end))}`} /> : null) : null;
   const refresh = () => void qc.invalidateQueries({ queryKey: clinicKeys.all });
   const saveBatch = async (b: Batch) => {
     setBusy(true);
@@ -220,8 +159,8 @@ export function OpdScreen() {
   return (
     <AreaProvider area="home">
       <OwnHeader />
-      <Screen area="home" safeTop top={<BackBar home="/home" />} title="OPD cases" field={field} footer={formBar ? <StepFooter bar={formBar} /> : prefBar ? <PrefSaveFooter bar={prefBar} /> : undefined} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
-        <ClinicLoaded q={q} what="your OPD cases" skeleton={<OpdSkeleton />}>
+      <Screen area="home" safeTop top={<BackBar home="/home" />} title="My OPD" field={field} footer={formBar ? <StepFooter bar={formBar} /> : prefBar ? <PrefSaveFooter bar={prefBar} /> : undefined} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
+        <ClinicLoaded q={q} what="your OPD days" skeleton={<OpdSkeleton />}>
           {(p: OpdPage) => {
             const needed = visitsNeeded(p.total, p.done, p.casesPerVisit);
             // In an OPD team the days follow the team, not the cases left: no visits estimate.
@@ -250,23 +189,17 @@ export function OpdScreen() {
                   </LoadSwap>
                 ) : null}
                 {plan ? <PlanPart plan={plan} /> : null}
-                <Stone pad={space[5]} testID="opd-cases">
+                <Stone pad={space[5]} testID="opd-cases" onPress={() => go("/clinic/papers")} accessibilityLabel={`${casesLine(p.done, p.total, p.extras)}. Opens My cases`}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
                     <View style={{ alignItems: "center", justifyContent: "center" }}>
-                      <ProgressRing pct={pct(p.done, p.total) ?? 0} size={104} stroke={9} color={c.dark ? c.lime : c.brand} track={c.dark ? c.fieldTint : c.hairline} label={casesLine(p.done, p.total)}>
+                      <ProgressRing pct={pct(p.done, p.total) ?? 0} size={104} stroke={9} color={c.dark ? c.lime : c.brand} track={c.dark ? c.fieldTint : c.hairline} label={casesLine(p.done, p.total, p.extras)}>
                         <RollingNumber v="h1" value={p.done} />
                       </ProgressRing>
-                      <Burst fire={fire} reach={64} />
                     </View>
                     <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
                       <T v="h3" num testID="opd-cases-line">
-                        {casesLine(p.done, p.total)}
+                        {casesLine(p.done, p.total, p.extras)}
                       </T>
-                      {p.extras ? (
-                        <T v="small" tone="muted" num>
-                          Includes {p.extras} extra {p.extras === 1 ? "case" : "cases"}
-                        </T>
-                      ) : null}
                       {plan?.cases.offline ? (
                         <T v="small" tone="muted" num testID="opd-offline">
                           {PLAN_WORDS.offline(plan.cases.offline)}
@@ -287,16 +220,17 @@ export function OpdScreen() {
                         </T>
                       ) : null}
                     </View>
+                    <ChevronRight size={18} color={c.muted} />
                   </View>
                 </Stone>
                 {!p.batch && roundKnown && !rd && !plan ? <BatchChoice onPick={setBatch} times={times} /> : null}
                 {roundWait || published ? null : <TeamPart data={team.data} askHere={!oneForm} />}
                 {toLog.length ? (
                   <View style={{ gap: space[2] }}>
-                    <Label>Log your cases</Label>
+                    <Label>Cases to send</Label>
                     <StoneList>
                       {toLog.map((v) => (
-                        <VisitRow key={v.id} v={v} onLog={() => setLogging(v)} />
+                        <VisitRow key={v.id} v={v} />
                       ))}
                     </StoneList>
                   </View>
@@ -308,7 +242,7 @@ export function OpdScreen() {
                   ) : coming.length ? (
                     <StoneList>
                       {coming.map((v) => (
-                        <VisitRow key={v.id} v={v} onLog={() => setLogging(v)} />
+                        <VisitRow key={v.id} v={v} />
                       ))}
                     </StoneList>
                   ) : (
@@ -320,26 +254,11 @@ export function OpdScreen() {
                     <Label>Done</Label>
                     <StoneList>
                       {past.map((v) => (
-                        <VisitRow key={v.id} v={v} onLog={() => setLogging(v)} />
+                        <VisitRow key={v.id} v={v} />
                       ))}
                     </StoneList>
                   </View>
                 ) : null}
-                <LogSheet
-                  visit={logging}
-                  onClose={() => setLogging(null)}
-                  onDone={(papersDue) => {
-                    setLogging(null);
-                    // Cases stated now need their papers: the toast offers the way there.
-                    const say = (line: string) => (papersDue ? toast.show(`${line} ${papersWord(papersDue)}`, { action: { label: "Upload", onPress: () => go("/clinic/papers") } }) : toast.show(line));
-                    // The new count comes from the server's own tally, then the ring fills and sparks.
-                    void qc
-                      .fetchQuery({ ...opdQuery, staleTime: 0 })
-                      .then((next) => celebrate({ win: true, result: () => say(`Saved. ${casesLine(next.done, next.total)}`), particles: () => setFire((x) => x + 1) }))
-                      .catch(() => say("Saved."))
-                      .finally(refresh);
-                  }}
-                />
               </View>
             );
           }}

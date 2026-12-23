@@ -1,3 +1,4 @@
+import { studentsToMainLibrary } from "@/lib/meds/old-library";
 import { PageFrame, Row, RowList } from "@/components/ds";
 import { ListHead } from "@/components/play/parts";
 import { uiV2 } from "@/lib/ui/v2-server";
@@ -27,6 +28,7 @@ import { MobileStickyAction } from "@/components/mobile/mobile-sticky-action";
  */
 export default async function DrugPage({ params }: { params: Promise<{ drug: string }> }) {
   const { drug } = await params;
+  await studentsToMainLibrary(drug);
   const generic = drugFromSlug(drug);
   if (!generic) notFound();
   const detail = drugDetail(generic);

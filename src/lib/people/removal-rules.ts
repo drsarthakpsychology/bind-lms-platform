@@ -7,9 +7,10 @@
  *  - "Remove access" (reversible): the account is blocked on every request,
  *    their sign-in is refused, they are hidden from students' lists, and all
  *    their records and certificates stay. Restore brings them back.
- *  - "Delete account" (permanent, Super Admin only, typed name to confirm):
- *    the sign-in and personal details go. Issued certificates stay checkable
- *    and learning and attendance records stay without a name.
+ *  - "Delete for good" (permanent, Super Admin only, typed name to confirm):
+ *    the sign-in, every personal detail and every record of theirs go, and
+ *    they never show again anywhere. An issued certificate stays checkable
+ *    only when the admin chooses "Keep certificate".
  *
  * The mark lives in profiles.block_reason (a column every database has), so
  * this works before supabase/migrations_pending/2026_11_22_remove.sql runs.
@@ -68,6 +69,7 @@ export const REFUSE = {
   alreadyDeleted: "This account is already deleted.",
   notRemoved: "This person still has access. There is nothing to restore.",
   deletedForGood: "This account was deleted. It cannot be restored. Add them again as a new person.",
+  certificateChoice: "They have a certificate. Choose Keep certificate or Remove certificate first.",
   nameMismatch: "The name you typed does not match. Type it exactly as shown.",
 } as const;
 
@@ -131,17 +133,16 @@ export const REMOVE_WORDS = {
     after: "You can restore them later from the same place.",
   },
   delete: {
-    title: "Delete account",
+    title: "Delete for good",
     short: "Permanent",
     does: [
-      "Removes their sign-in for good.",
-      "Removes their name, email, phone and personal details.",
-      "Removes their private notes and journal.",
+      "Removes their sign-in, name, email, phone and personal details.",
+      "Removes their attendance, OPD days, case papers, leave, team place and team lead role.",
+      "Removes their marks, answers, files, recordings, notes, doubts and wall posts.",
+      "Removes notices and emails kept for them, waiting emails, and their phones.",
+      "They stop showing everywhere, for you and for students.",
     ],
-    keeps: [
-      "Certificates already issued, so anyone can still check them.",
-      "Attendance and learning totals, without their name.",
-    ],
+    keeps: ["Payment records, without their name. The law asks for these."],
     after: "This cannot be undone.",
   },
   restore: {

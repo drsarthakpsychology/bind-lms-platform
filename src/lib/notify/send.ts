@@ -11,6 +11,8 @@ import { sandboxRecipients } from "@/lib/test-mode/server";
 import { allRows } from "@/lib/db/all-rows";
 import { SKIPPED_BOUNCED, isSuppressed, suppressedAddresses } from "@/lib/email/suppress";
 import { dailyEmailLimit } from "@/lib/certificates/email-plan";
+import { isPreviewSite } from "@/lib/email/drain-gate";
+import { saveWaitingEmail } from "@/lib/email/save-waiting";
 import { emailsSentToday } from "@/lib/certificates/server";
 
 export type NotifyInput = {
@@ -43,6 +45,8 @@ export type NotifyReport = {
   created: number;
   emailed: number;
   emailFailed: number;
+  /** Past today's allowance: saved, and sent later from Messages, Waiting. */
+  emailQueued?: number;
   batchId: string | null;
   /** The database step hasn't been run yet. */
   needsDbStep?: boolean;
@@ -108,6 +112,8 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
 
   let emailed = 0;
   let emailFailed = 0;
+  let emailQueued = 0;
+  const templateId = input.type === "nudge" ? "nudge" : "notification";
   if (input.alsoEmail && !process.env.RESEND_API_KEY) {
     // The email copy was requested but the sender isn't configured. Count every
     // emailable target as failed so the admin sees the email did not go out,
@@ -118,7 +124,7 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
     const site = appUrl();
     let stop = false;
     const bounced = await suppressedAddresses(admin, targets.map((p) => String(p.email ?? "")));
-    // The same daily allowance every VIBHA email shares: past it, the in-app notice still arrives, the email copy does not.
+    // The same daily allowance every VIBHA email shares: past it, the in-app notice still arrives and the email copy waits (never lost).
     let left = Math.max(0, dailyEmailLimit() - (await emailsSentToday(admin).catch(() => 0)));
     for (const p of targets) {
       const email = String(p.email ?? "");
@@ -126,23 +132,34 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
       if (!email || p.is_test) continue;
       if (isSuppressed(bounced, email)) {
         emailFailed++;
-        await logEmailSend(admin, { recipient: email, name: (p.name as string | null) ?? null, subject: title, templateId: input.type === "nudge" ? "nudge" : "notification", status: "failed", errorReason: SKIPPED_BOUNCED, sentAt: null, sentBy: input.sentBy, bodyText: text });
+        await logEmailSend(admin, { recipient: email, name: (p.name as string | null) ?? null, subject: title, templateId, status: "failed", errorReason: SKIPPED_BOUNCED, sentAt: null, sentBy: input.sentBy, bodyText: text });
         continue;
       }
-      if (stop || left <= 0) {
-        emailFailed++;
-        continue;
-      }
-      left--;
       const row = rows.find((r) => r.user_id === p.id)!;
       const link = `${site}${row.href}`;
       const html = richToEmailHtml(`<h2>${title.replace(/</g, "&lt;")}</h2>${clean}<p><a href="${link}">Open it on VIBHA</a></p>`, { preheader: text.slice(0, 120) });
-      const res = await sendResendEmail(email, title, `${text}\n\nOpen it on VIBHA: ${link}`, html);
+      const body = `${text}\n\nOpen it on VIBHA: ${link}`;
+      if (stop || left <= 0) {
+        // A preview site may share the live database: it never leaves emails waiting for real people.
+        if (isPreviewSite()) emailFailed++;
+        else if (await saveWaitingEmail(admin, { recipient: email, name: (p.name as string | null) ?? null, subject: title, templateId, text: body, html, sentBy: input.sentBy })) emailQueued++;
+        else emailFailed++;
+        continue;
+      }
+      left--;
+      const res = await sendResendEmail(email, title, body, html);
+      if (!res.ok && isQuotaStop(res)) {
+        // The provider says the day is used up: this one and everyone after it wait.
+        stop = true;
+        if (await saveWaitingEmail(admin, { recipient: email, name: (p.name as string | null) ?? null, subject: title, templateId, text: body, html, sentBy: input.sentBy })) emailQueued++;
+        else emailFailed++;
+        continue;
+      }
       await logEmailSend(admin, {
         recipient: email,
         name: (p.name as string | null) ?? null,
         subject: title,
-        templateId: input.type === "nudge" ? "nudge" : "notification",
+        templateId,
         status: res.ok ? "sent" : "failed",
         errorReason: res.ok ? null : (res.error ?? "Send failed."),
         sentAt: res.ok ? new Date().toISOString() : null,
@@ -152,13 +169,10 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
         html,
       });
       if (res.ok) emailed++;
-      else {
-        emailFailed++;
-        if (isQuotaStop(res)) stop = true;
-      }
+      else emailFailed++;
     }
   }
-  return { error: null, created: rows.length, emailed, emailFailed, batchId };
+  return { error: null, created: rows.length, emailed, emailFailed, emailQueued, batchId };
 }
 
 export type NotifyBatch = { batchId: string; title: string; sentAt: string; total: number; opened: number; type: string };

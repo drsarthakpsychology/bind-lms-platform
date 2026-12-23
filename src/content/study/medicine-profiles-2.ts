@@ -150,19 +150,21 @@ Not every antidepressant works by blocking reuptake. Several act on receptors, w
 :::
 
 :::clinician
-### Dosing and depth (Indian brands as examples)
-| Medicine | Dose | Receptor point | Watch |
-|---|---|---|---|
-| Mirtazapine (Mirtaz, Mirnite) | 7.5 to 15 mg at night, up to 45 mg | Alpha-2 antagonism disinhibits noradrenaline and serotonin release; H1 dominates at low doses, so lower doses can be more sedating | Weight, lipids, rare neutropenia, restless legs |
-| Bupropion SR or XL (Bupron SR) | 150 mg in the morning, up to 300 mg (SR 150 mg twice daily) | NET and DAT inhibition (weak, metabolite hydroxybupropion important); strong CYP2D6 inhibitor | Seizure risk about 0.1% at 300 mg, higher above 450 mg; insomnia; raised blood pressure |
-| Trazodone (Trazonil) | 25 to 100 mg for sleep; 150 to 300 mg (up to 400 mg) for depression | 5-HT2A antagonism at low doses; SERT block at higher doses (SARI) | Orthostasis, priapism (seek help if erection lasts over 4 hours), QT in overdose |
-| Vortioxetine | 10 mg (5 mg over 65), up to 20 mg | SERT block, 5-HT3, 5-HT7 and 5-HT1D antagonism, 5-HT1B partial agonism, 5-HT1A agonism | Nausea; CYP2D6 substrate |
-| Agomelatine | 25 mg at bedtime, up to 50 mg | MT1 and MT2 agonism, 5-HT2C antagonism | Liver tests at baseline, 3, 6, 12 and 24 weeks and after dose rises; avoid with fluvoxamine (CYP1A2) |
-| Amitriptyline (Tryptomer) | 25 mg at night, 75 to 150 mg for depression; 10 to 50 mg for pain | SERT and NET block; H1, M1, alpha-1 antagonism; sodium channel block | ECG if cardiac risk or over 50; overdose of about 10 to 20 times the daily dose can be fatal |
-| Clomipramine (Clonil) | 25 mg, up to 150 to 250 mg | Most serotonergic tricyclic | OCD; seizures at high dose; anticholinergic |
-| Nortriptyline (Sensival) | 25 to 50 mg, up to 150 mg | More noradrenergic; fewer anticholinergic effects | Plasma level window about 50 to 150 ng/mL |
-| Moclobemide (Rimoc) | 150 mg twice daily, up to 600 mg | Reversible MAO-A inhibitor; tyramine is displaced from the enzyme | Fewer dietary restrictions at usual doses |
-| Phenelzine, tranylcypromine | Specialist use | Irreversible; MAO-A and MAO-B | Strict diet and drug lists; 2-week washout after stopping before other antidepressants |
+### Receptors and what to watch
+Doses, brands and tests are on each medicine's own page, under Medicines.
+
+| Medicine | Receptor point | Watch |
+|---|---|---|
+| Mirtazapine | Alpha-2 antagonism disinhibits noradrenaline and serotonin release; H1 dominates at low doses, so lower doses can be more sedating | Weight, lipids, rare neutropenia, restless legs |
+| Bupropion SR or XL | NET and DAT inhibition (weak, metabolite hydroxybupropion important); strong CYP2D6 inhibitor | Seizure risk about 0.1% at 300 mg, higher above 450 mg; insomnia; raised blood pressure |
+| Trazodone | 5-HT2A antagonism at low doses; SERT block at higher doses (SARI) | Orthostasis, priapism (seek help if erection lasts over 4 hours), QT in overdose |
+| Vortioxetine | SERT block, 5-HT3, 5-HT7 and 5-HT1D antagonism, 5-HT1B partial agonism, 5-HT1A agonism | Nausea; CYP2D6 substrate |
+| Agomelatine | MT1 and MT2 agonism, 5-HT2C antagonism | Liver tests at baseline, 3, 6, 12 and 24 weeks and after dose rises; avoid with fluvoxamine (CYP1A2) |
+| Amitriptyline | SERT and NET block; H1, M1, alpha-1 antagonism; sodium channel block | ECG if cardiac risk or over 50; overdose of about 10 to 20 times the daily dose can be fatal |
+| Clomipramine | Most serotonergic tricyclic | OCD; seizures at high dose; anticholinergic |
+| Nortriptyline | More noradrenergic; fewer anticholinergic effects | Plasma level window about 50 to 150 ng/mL |
+| Moclobemide, 150 mg twice daily, up to 600 mg | Reversible MAO-A inhibitor; tyramine is displaced from the enzyme | Fewer dietary restrictions at usual doses |
+| Phenelzine, tranylcypromine | Irreversible; MAO-A and MAO-B | Strict diet and drug lists; 2-week washout after stopping before other antidepressants |
 
 **Tricyclic overdose**: QRS widening above 100 milliseconds predicts seizures and above 160 predicts ventricular arrhythmia; treat with sodium bicarbonate, airway support and seizure control; avoid physostigmine and class Ia antiarrhythmics.
 :::
@@ -252,21 +254,23 @@ The labels hide large differences **within** each group. It is more useful to kn
 :::
 
 :::clinician
-### Profiles and dosing (Indian brands as examples)
-| Medicine | Usual adult dose | Notes |
-|---|---|---|
-| Haloperidol (Serenace) | 2 to 10 mg (first episode often 2 to 5 mg) | D2 occupancy about 75% at 2 to 5 mg; higher doses mostly add EPS |
-| Risperidone (Risdone, Sizodon) | 2 to 6 mg (first episode 2 to 4 mg) | EPS dose-related above about 6 mg; LAI microspheres every 2 weeks |
-| Paliperidone (Invega) | 3 to 12 mg oral; palmitate 150 mg day 1 and 100 mg day 8 (deltoid), then monthly 50 to 150 mg | Renal excretion; 3-monthly and 6-monthly forms |
-| Olanzapine (Oleanz, Oliza) | 5 to 20 mg | Weight gain largest in first months; metformin can attenuate; pamoate LAI has post-injection delirium sedation syndrome (observe 3 hours) |
-| Quetiapine (Qutipin, Seroquel) | 300 to 750 mg (schizophrenia); 300 mg (bipolar depression) | Sedation from H1 at low doses; norquetiapine has NET inhibition |
-| Aripiprazole (Arip MT, Aripra) | 10 to 30 mg; 2.5 to 5 mg add-on for prolactin | Partial agonist (intrinsic activity about 25% to 30% of dopamine); monthly LAI 400 mg |
-| Amisulpride (Sulpitac, Amazeo) | 400 to 800 mg (positive symptoms); 50 to 300 mg (negative) | Low doses block presynaptic D2 and D3 autoreceptors |
-| Lurasidone (Lurasid, Latuda) | 40 to 160 mg with at least 350 kcal of food | CYP3A4 substrate (contraindicated with strong inhibitors and inducers) |
-| Ziprasidone | 40 to 80 mg twice daily with food | QTc prolongation |
-| Cariprazine | 1.5 to 6 mg | D3-preferring partial agonist; long-lived active metabolites (weeks) |
-| Fluphenazine decanoate (Prolinate) | 12.5 to 50 mg every 2 to 4 weeks | Test dose; EPS |
-| Zuclopenthixol decanoate (Clopixol) | 200 to 400 mg every 2 to 4 weeks | Acuphase (acetate) for acute disturbance in specialist settings |
+### Practice notes
+Doses, brands and tests are on each medicine's own page, under Medicines.
+
+| Medicine | Notes |
+|---|---|
+| Haloperidol | D2 occupancy about 75% at 2 to 5 mg; higher doses mostly add EPS |
+| Risperidone | EPS dose-related above about 6 mg; LAI microspheres every 2 weeks |
+| Paliperidone | Renal excretion; 3-monthly and 6-monthly forms |
+| Olanzapine | Weight gain largest in first months; metformin can attenuate; pamoate LAI has post-injection delirium sedation syndrome (observe 3 hours) |
+| Quetiapine | Sedation from H1 at low doses; norquetiapine has NET inhibition |
+| Aripiprazole | Partial agonist (intrinsic activity about 25% to 30% of dopamine); monthly LAI 400 mg |
+| Amisulpride | Low doses block presynaptic D2 and D3 autoreceptors |
+| Lurasidone | CYP3A4 substrate (contraindicated with strong inhibitors and inducers) |
+| Ziprasidone, 40 to 80 mg twice daily with food | QTc prolongation |
+| Cariprazine, 1.5 to 6 mg | D3-preferring partial agonist; long-lived active metabolites (weeks) |
+| Fluphenazine decanoate | Test dose; EPS |
+| Zuclopenthixol decanoate | Acuphase (acetate) for acute disturbance in specialist settings |
 
 **Movement side effects**: acute dystonia (hours to days; anticholinergic IM: promethazine 25 to 50 mg or procyclidine 5 to 10 mg), akathisia (days to weeks; reduce dose, propranolol 10 to 30 mg two or three times daily, mirtazapine 15 mg, benzodiazepine short term), parkinsonism (weeks; reduce dose or switch; trihexyphenidyl 2 to 6 mg, Pacitane, if needed), tardive dyskinesia (months to years; switch to clozapine or quetiapine; valbenazine and deutetrabenazine are approved in the US). Rate with Simpson-Angus, Barnes Akathisia and AIMS scales.
 
@@ -331,7 +335,7 @@ Clozapine is the only antipsychotic proven to work when two others have failed (
 :::clinician
 ### Clozapine pharmacology and practice
 - **Receptor profile**: low D2 occupancy (about 40% to 60%) with fast dissociation, high 5-HT2A, H1, M1 and alpha-1 antagonism, M4 agonism (hypersalivation), 5-HT2C antagonism, and actions of its metabolite norclozapine (M1 agonism). No single receptor explains its superior efficacy.
-- **Dosing** (Sizopin, Skizoril): 12.5 mg on day 1 (once or twice), increasing by 12.5 to 25 mg a day, to about 300 mg by day 14 to 21 in inpatients, slower in outpatients; usual range 300 to 600 mg; maximum 900 mg. Restart from 12.5 mg if more than 48 hours of doses are missed.
+- **Dosing** (Sizopin, Skizoril): 12.5 mg on day 1 (once or twice), increasing by 12.5 to 25 mg a day, to about 300 mg by day 14 to 21 in inpatients, slower in outpatients; usual range 200 to 450 mg; maximum 900 mg. Restart from 12.5 mg if more than 48 hours of doses are missed.
 - **Levels**: target plasma clozapine at least 350 micrograms per litre (some benefit from 250); seizure risk rises above about 600 to 1,000; levels are about 30% to 50% lower in smokers; fluvoxamine, ciprofloxacin and oral contraceptives raise levels; infection and inflammation raise levels (reduce dose during fever).
 - **Haematology**: thresholds and schedules follow the registry (for example in the UK, weekly for 18 weeks, fortnightly to one year, then monthly). **Benign ethnic neutropenia** (common in people of African and some Middle Eastern ancestry, related to the Duffy-null phenotype) needs adjusted thresholds. Agranulocytosis risk about 0.8%, mostly in the first 18 weeks.
 - **Myocarditis**: incidence about 1% or less in most countries (higher in Australia), typically days 14 to 21; monitor troponin and CRP weekly for 4 weeks.
@@ -380,7 +384,7 @@ Q: Clozapine levels are typically lower in:
 - **Toxicity** is pushed up by **dehydration, vomiting and diarrhoea, low-salt diets**, and medicines that reduce lithium excretion: **NSAIDs (ibuprofen, diclofenac), ACE inhibitors, angiotensin receptor blockers and thiazide diuretics**.
 
 :::widget flow
-{"title": "How lithium toxicity builds up", "layout": "chain", "nodes": [{"id": "a", "label": "A trigger", "detail": "Vomiting and diarrhoea, a heatwave or fever, a new NSAID painkiller, an ACE inhibitor or thiazide, or a crash diet."}, {"id": "b", "label": "Less lithium leaves the body", "detail": "The kidney handles lithium like sodium. When the body is short of salt or water, it holds on to both."}, {"id": "c", "label": "Level rises", "detail": "Even on an unchanged dose, the blood level climbs above the safe range."}, {"id": "d", "label": "Early signs", "detail": "Coarse tremor, nausea, vomiting, diarrhoea, unsteadiness, slurred speech."}, {"id": "e", "label": "Severe toxicity", "detail": "Confusion, muscle jerks, seizures, heart rhythm problems, kidney failure."}, {"id": "f", "label": "Act", "detail": "Stop lithium, check the level and kidneys urgently, give fluids, treat in hospital; dialysis for severe cases."}], "caption": "Teach patients the triggers and the early signs, and to stop lithium and seek help if they become unwell."}
+{"title": "How lithium toxicity builds up", "layout": "chain", "nodes": [{"id": "a", "label": "A trigger", "detail": "Vomiting and diarrhoea, a heatwave or fever, a new NSAID painkiller, an ACE inhibitor or thiazide, or a crash diet."}, {"id": "b", "label": "Less lithium leaves the body", "detail": "The kidney handles lithium like sodium. When the body is short of salt or water, it holds on to both."}, {"id": "c", "label": "Level rises", "detail": "Even on an unchanged dose, the blood level climbs above the safe range."}, {"id": "d", "label": "Early signs", "detail": "Coarse tremor, nausea, vomiting, diarrhoea, unsteadiness, slurred speech."}, {"id": "e", "label": "Severe toxicity", "detail": "Confusion, muscle jerks, seizures, heart rhythm problems, kidney failure."}, {"id": "f", "label": "Act", "detail": "Stop lithium, check the level and kidneys urgently, give fluids, treat in hospital; dialysis for severe cases."}], "caption": "Teach patients the triggers and the early signs, and to contact the doctor the same day, and ask before the next dose, if they become unwell."}
 :::
 
 :::widget figure
@@ -435,14 +439,8 @@ Best for **preventing bipolar depression**; little effect on mania. Weight-neutr
 :::
 
 :::clinician
-### Dosing and monitoring (Indian brands as examples)
-| Medicine | Dose | Before | During |
-|---|---|---|---|
-| Lithium carbonate (Licab, Lithosun SR) | 400 mg at night (200 to 400 mg in older adults), adjust by level; usual 600 to 1,200 mg | Kidney function (eGFR), thyroid, calcium, weight, ECG if cardiac risk, pregnancy test | Level 5 to 7 days after each change, then every 3 months in the first year, then 6-monthly; kidney and thyroid 6-monthly; calcium yearly |
-| Valproate (Valparin, Encorate Chrono) | 500 mg, increase to 1,000 to 2,000 mg; loading 20 to 30 mg/kg in acute mania | Liver function, full blood count, weight, pregnancy status | Liver and blood count in the first 6 months; level (50 to 125 mg/L) if needed |
-| Carbamazepine (Tegretol, Mazetol) | 200 mg, increase to 400 to 1,200 mg | Full blood count, liver, sodium; **HLA-B*15:02 test in people of South and Southeast Asian ancestry** | Blood count, sodium, liver; level (4 to 12 mg/L); re-check after auto-induction at 2 to 4 weeks |
-| Oxcarbazepine (Oxetol) | 300 mg, up to 1,200 to 2,400 mg | Sodium | Sodium (hyponatraemia more common than carbamazepine) |
-| Lamotrigine (Lametec, Lamitor) | 25 mg daily for 2 weeks, 50 mg for 2 weeks, 100 mg, then 200 mg (halve the schedule with valproate; double with carbamazepine) | Rash history | Stop at any new rash; restart from scratch if more than 5 half-lives missed |
+### Practice points
+Doses, brands and tests are on each medicine's own page, under Medicines.
 
 **Lithium practice points**: prescribe by brand (bioavailability differs); levels 12 hours post dose; about 0.6 to 0.8 mmol/L maintenance; nephrogenic diabetes insipidus (amiloride can help); hypothyroidism in about 10% to 20% (treat with levothyroxine, continue lithium); hyperparathyroidism; avoid NSAIDs, ACE inhibitors, ARBs and thiazides or monitor closely; toxicity management includes stopping lithium, fluids, and haemodialysis for severe neurotoxicity or levels above about 4.0 (or above 2.5 with renal impairment or severe symptoms). Ebstein's anomaly risk with first-trimester exposure is lower than once thought (absolute risk well under 1 in 100 in recent studies); fetal echocardiography is offered.
 
@@ -533,15 +531,8 @@ They enhance **GABA**, the brain's main calming messenger, by making the GABA-A 
 :::
 
 :::clinician
-### Doses and equivalents (Indian brands as examples)
-| Medicine | Dose | Approximate equivalence to diazepam 10 mg |
-|---|---|---|
-| Alprazolam (Alprax, Restyl) | 0.25 to 0.5 mg up to three times daily | 0.5 to 1 mg |
-| Lorazepam (Ativan, Larpose) | 0.5 to 2 mg; 2 to 4 mg IM for catatonia (lorazepam challenge) | 1 mg |
-| Clonazepam (Rivotril, Lonazep, Clonotril) | 0.25 to 2 mg | 0.5 to 1 mg |
-| Diazepam (Calmpose, Valium) | 2 to 10 mg | 10 mg |
-| Chlordiazepoxide (Librium) | 10 to 25 mg; higher in withdrawal | 25 mg |
-| Zolpidem (Zolfresh) | 5 to 10 mg | 20 mg |
+### Practice points
+Doses, brands and tests are on each medicine's own page, under Medicines.
 
 - **GABA-A pharmacology**: benzodiazepines bind between alpha and gamma subunits; alpha-1 subunits mediate sedation and amnesia, alpha-2 and alpha-3 anxiolysis; Z-drugs prefer alpha-1. Flumazenil reverses benzodiazepine sedation but can precipitate seizures in dependent patients and in mixed tricyclic overdose.
 - **Pregabalin** (Pregeb, Lyrica) 75 mg twice daily, up to 600 mg; binds the alpha-2-delta subunit of voltage-gated calcium channels; controlled in the UK since 2019 because of misuse and opioid co-deaths; renal dose adjustment.

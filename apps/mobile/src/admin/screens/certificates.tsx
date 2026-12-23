@@ -12,13 +12,14 @@ import { Enter } from "@/motion";
 import { toast } from "@/ds/toast";
 import { config } from "@/lib/config";
 import { space, useTheme } from "@/theme";
-import { adminCalls, useAdminAction, useBadges, useCertTypes, useCertificates, useEligible, useRefreshAdmin, useStudents, useStudioSettings } from "../api";
+import { adminCalls, useAdminAction, useBadges, useCertAttendance, useCertTypes, useCertificates, useEligible, useRefreshAdmin, useStudents, useStudioSettings } from "../api";
 import { KIND_DEFAULTS, type BadgeRow, type CertRow, type CertStatus, type CertType, type CertTypeList, type RuleKind, type StudioSignatory, type TypeRule } from "../extra";
 import { day, plural, type Tone } from "../format";
 import { Block, ConfirmSheet, Facts, FilterChips, Loaded, Meter, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
 import { openStudent } from "../nav";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
 import { pickSignature } from "../signature-pick";
+import { attendanceLine } from "./issue";
 
 export const CERT_STATUS: Record<CertStatus, { label: string; tone: Tone }> = {
   valid: { label: "Valid", tone: "ok" },
@@ -163,8 +164,8 @@ function Issued({ openId }: { openId?: string }) {
           const opened = d.items.find((x) => x.credentialId === open) ?? null;
           return (
             <>
-              {d.waiting ? <Locked><Notice testID="certs-waiting" action={<SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => run("send-waiting", () => adminCalls.sendWaitingCertificates(), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} testID="certs-send-waiting" />}>
-                  {`${plural(d.waiting, "certificate email")} waiting for today's allowance.`}
+              {d.waiting ? <Locked><Notice testID="certs-waiting" action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} testID="certs-send-waiting" />}>
+                  {`${plural(d.waiting, "certificate email")} waiting.`}
                 </Notice></Locked> : null}
               {!d.ready ? <Quiet>Certificates are not set up in the database yet.</Quiet> : null}
               {d.items.length ? (
@@ -339,6 +340,7 @@ function EligibleSheet({ t, onClose }: { t: CertType | null; onClose: () => void
   const q = useEligible(t?.id ?? null);
   const { run, busy } = useAdminAction();
   const [pick, setPick] = React.useState<Set<string>>(new Set());
+  const att = useCertAttendance((q.data ?? []).map((p) => p.id)).data;
   if (!t) return null;
   return (
     <Sheet open onClose={onClose} title={t.title} testID="eligible-sheet">
@@ -349,7 +351,7 @@ function EligibleSheet({ t, onClose }: { t: CertType | null; onClose: () => void
               <View>
                 {items.map((p) => (
                   <SelectRow key={p.id} on={pick.has(p.id)} label={`Pick ${p.name}`} onToggle={() => setPick((x) => { const n = new Set(x); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n; })} testID={`eligible-${p.id}`}>
-                    <Row title={p.name} meta={p.reason} />
+                    <Row title={p.name} meta={[p.reason, attendanceLine(att, p.id)?.text].filter(Boolean).join(". ")} />
                   </SelectRow>
                 ))}
               </View>
@@ -507,8 +509,8 @@ function Settings() {
                   <Row title="Sent today" trailing={`${e.sentToday} of ${e.limit}`} />
                   <Meter pct={e.limit ? Math.round((e.sentToday / e.limit) * 100) : 0} tone={e.sentToday >= e.limit ? "warn" : "info"} />
                   {e.waiting ? (
-                    <Notice testID="settings-waiting" action={<Locked><SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => run("send-waiting", () => adminCalls.sendWaitingCertificates(), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} /></Locked>}>
-                      {`${plural(e.waiting, "certificate email")} waiting for today's allowance.`}
+                    <Notice testID="settings-waiting" action={<Locked><SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} /></Locked>}>
+                      {`${plural(e.waiting, "certificate email")} waiting.`}
                     </Notice>
                   ) : null}
                 </View>

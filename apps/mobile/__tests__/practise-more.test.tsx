@@ -230,44 +230,34 @@ describe("XP shop", () => {
 });
 
 describe("Medicine page", () => {
-  it("draws the server's sections in order, How it works last with its pictures, and the synapse switches", async () => {
-    params.mockReturnValue({ id: "sertraline" });
+  it("draws the server's sections, the family's danger signs, and one picture that switches", async () => {
+    params.mockReturnValue({ id: "sertraline", section: "how-it-works" });
     await render(<MedicineScreen />);
     await waitFor(() => expect(screen.getByTestId("med-section-uses")).toBeTruthy(), { timeout: 4000 });
-    for (const id of ["doses", "side-effects", "monitoring", "warnings", "groups", "psychologist", "how-it-works"]) expect(screen.getByTestId(`med-section-${id}`)).toBeTruthy();
-    // For the psychologist: the three lists, with serotonin syndrome named as an emergency.
-    expect(screen.getByText("Raise the same day, or get emergency care where marked")).toBeTruthy();
-    expect(screen.getByText(/possible serotonin syndrome\): emergency/)).toBeTruthy();
-    expect(screen.getByTestId("med-diagrams")).toBeTruthy();
-    // Sertraline binds no serotonin receptor: the page opens on its main target, the pump, and the
-    // receptor picture is serotonin's own, with no medicine name on it.
-    expect(screen.getByTestId("d-main-target")).toBeTruthy();
-    expect(screen.getAllByText("Serotonin pump (SERT)").length).toBeGreaterThan(0);
-    expect(screen.getByText(/What sertraline does there: reuptake inhibition/)).toBeTruthy();
-    expect(screen.getByText("Serotonin, the body's own messenger, at 5-HT1A: full agonist")).toBeTruthy();
-    expect(screen.queryByText(/sertraline.*full agonist|full agonist.*sertraline/i)).toBeNull();
-    expect(screen.getByTestId("d-receptor")).toBeTruthy();
+    for (const id of ["warnings", "notice", "timeline", "tell", "different", "monitoring", "interactions", "groups", "stopping", "how-it-works", "doses"]) expect(screen.getByTestId(`med-section-${id}`)).toBeTruthy();
+    // Serotonin syndrome sits with "go to hospital now".
+    expect(screen.getByText("Go to hospital now, or call 112")).toBeTruthy();
+    expect(screen.getByText(/possible serotonin syndrome\)/)).toBeTruthy();
+    // A link to "How it works" opens that fold: one sentence, one picture.
+    expect(screen.getAllByTestId("med-diagrams")).toHaveLength(1);
     expect(screen.getByTestId("d-synapse-reuptake")).toBeTruthy();
     expect(screen.getByText(/blocks the pump/)).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("Without the medicine"));
     await waitFor(() => expect(screen.getByText(/pump soon pulls the rest back/)).toBeTruthy());
   });
 
-  it("draws lithium's window of blood levels, not an arousal curve, and says to check with the prescriber and lab", async () => {
+  it("lithium: the blood level picture sits with the tests, and a sick day means asking before the next dose", async () => {
     params.mockReturnValue({ id: "lithium" });
     await render(<MedicineScreen />);
-    await waitFor(() => expect(screen.getByTestId("d-dose-window")).toBeTruthy(), { timeout: 4000 });
-    expect(screen.queryByText(/arousal|performance/)).toBeNull();
-    expect(screen.getByTestId("sketch-dose-window")).toBeTruthy();
-    expect(screen.getAllByText(/check with the prescriber and the local lab|Check the target with the prescriber and the local lab/).length).toBeGreaterThan(0);
+    await press("med-section-monitoring-toggle");
+    expect(screen.getByTestId("w-figure")).toBeTruthy();
+    expect(screen.getByText(/ask before taking the next dose/)).toBeTruthy();
   });
 
   it("shows aripiprazole as partly switching D2 on, not as a blocker", async () => {
     params.mockReturnValue({ id: "aripiprazole" });
     await render(<MedicineScreen />);
-    await waitFor(() => expect(screen.getByTestId("w-pathways")).toBeTruthy(), { timeout: 4000 });
-    expect(screen.getByText("Partial agonist (aripiprazole)")).toBeTruthy();
-    expect(screen.getByText(/the partial agonist takes its place/)).toBeTruthy();
+    await press("med-section-how-it-works-toggle");
     expect(screen.getByText("Aripiprazole at D2: partial agonist")).toBeTruthy();
   });
 });

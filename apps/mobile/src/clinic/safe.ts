@@ -9,7 +9,7 @@ import { byName } from "@/admin/find";
 import { arr, bool, num, numOr, obj, str, strOr } from "@/admin/safe";
 import * as C from "./contract";
 import { addDays, isOpdKind, minutesOf, todayIST } from "./logic";
-import { readMyPlan, readRange, readRanges, readTodayPlan } from "./plan";
+import { readMyPlan, readRanges, readTodayPlan } from "./plan";
 
 type Raw = Record<string, unknown>;
 const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
@@ -73,6 +73,7 @@ export function session(v: unknown): C.ClinicSession {
     kind,
     title: str(r.title),
     place: strOr(r.place),
+    ...(r.open === true ? { open: true } : {}),
     link: strOr(r.onlineLink) ?? strOr(r.link),
     compulsory: bool(r.compulsory, !isOpdKind(kind)),
     status: cancelled ? "cancelled" : strOr(r.movedFrom) ? "moved" : "scheduled",
@@ -133,6 +134,7 @@ export function today(v: unknown): C.ClinicToday & TodayRound {
     opd: o ? { batch: oneOf(o.batch, BATCHES, "morning"), start: str(o.start, opdSession?.start ?? ""), end: str(o.end, opdSession?.end ?? ""), place: opdSession?.place ?? null, sessionId: strOr(o.sessionId) } : null,
     logsDue: num(r.logsDue),
     leavesLeft: numOr(r.leavesLeft),
+    ...(typeof r.scan === "boolean" ? { scan: r.scan } : {}),
     ...todayRound(r),
     ...todayPlan(r),
   };
@@ -235,7 +237,7 @@ export function visit(v: unknown): OpdVisitRound {
   const r = obj(v);
   const log = r.log && typeof r.log === "object" ? obj(r.log) : null;
   const batch = oneOf(r.batch, BATCHES, "morning");
-  return { id: str(r.assignmentId) || str(r.id), date: str(r.date), batch, start: str(r.start), end: str(r.end), status: VISIT[str(r.state)] ?? "upcoming", cases: log && !log.absent ? num(log.cases) : null, note: log ? strOr(log.note) : null, ...(r.teamName !== undefined ? { teamName: strOr(r.teamName) } : {}), ...(r.guest !== undefined ? { guest: bool(r.guest) } : {}), ...(r.teamMateNames !== undefined ? { teamMateNames: arr<unknown>(r.teamMateNames).map((n) => str(n)).filter(Boolean) } : {}) };
+  return { id: str(r.assignmentId) || str(r.id), date: str(r.date), batch, start: str(r.start), end: str(r.end), status: r.sent === true && !log ? "sent" : (VISIT[str(r.state)] ?? "upcoming"), cases: log && !log.absent ? num(log.cases) : null, note: log ? strOr(log.note) : null, ...(r.teamName !== undefined ? { teamName: strOr(r.teamName) } : {}), ...(r.guest !== undefined ? { guest: bool(r.guest) } : {}), ...(r.teamMateNames !== undefined ? { teamMateNames: arr<unknown>(r.teamMateNames).map((n) => str(n)).filter(Boolean) } : {}) };
 }
 
 export function opdPage(v: unknown): C.OpdPage & { visits: OpdVisitRound[] } {
@@ -358,9 +360,10 @@ export function handMarkResult(v: unknown): { live: C.AdminSessionDetail; made: 
 }
 
 /** POST .../attendance/bulk and .../attendance/on-time: how many changed, and the list now. `made`: whose check-in or check-out this call created (null when the server does not say). */
-export function bulkResult(v: unknown): { changed: number; skipped: number; live: C.AdminSessionDetail; onTimeSaved: boolean; outLater: boolean; made: string[] | null } {
+export function bulkResult(v: unknown): { changed: number; skipped: number; live: C.AdminSessionDetail; onTimeSaved: boolean; outLater: boolean; made: string[] | null; undoId: string | null; onLeave: string[] } {
   const r = obj(v);
-  return { changed: num(r.changed), skipped: num(r.skipped), live: sessionDetail(r.live), onTimeSaved: r.onTimeSaved !== false, outLater: r.outLater === true, made: Array.isArray(r.made) ? r.made.filter((x): x is string => typeof x === "string") : null };
+  const strings = (x: unknown) => (Array.isArray(x) ? x.filter((y): y is string => typeof y === "string") : []);
+  return { changed: num(r.changed), skipped: num(r.skipped), live: sessionDetail(r.live), onTimeSaved: r.onTimeSaved !== false, outLater: r.outLater === true, made: Array.isArray(r.made) ? r.made.filter((x): x is string => typeof x === "string") : null, undoId: strOr(r.undoId), onLeave: strings(r.onLeave) };
 }
 
 /** GET /clinic/admin/attendance/sessions */
@@ -380,38 +383,12 @@ export function showCode(v: unknown): C.ShowCode {
   return { qr: str(r.qr), code: str(r.code), validUntil: str(r.validUntil), refreshInMs: num(r.refreshInMs, 30_000) };
 }
 
-export function adminLeaves(v: unknown): C.AdminLeave[] {
-  return arr(obj(v).requests).map((x) => {
-    const o = obj(x);
-    const b = balance(o.balance);
-    return { ...leave(x), studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), left: b.left, allowance: b.allowance };
-  });
-}
-
-/** GET /clinic/admin/leave with the days off OPD (newer servers): one queue for the admin. */
-export function adminLeaveQueue(v: unknown): C.AdminLeaveQueue {
-  const r = obj(v);
-  const leaves = adminLeaves(v);
-  if (!Array.isArray(r.daysOff)) return { leaves };
-  const daysOff = r.daysOff.flatMap((x) => {
-    const o = obj(x);
-    const g = readRange(o);
-    return g && str(o.userId) && str(o.cohortId) ? [{ ...g, userId: str(o.userId), cohortId: str(o.cohortId), name: strOr(o.name), roll: strOr(o.roll) }] : [];
-  });
-  return { leaves, daysOff };
-}
-
-/** POST /clinic/admin/leave/bulk: the ones done (as leave rows) and the ones not, with the reason. */
-export function leaveBulkResult(v: unknown): { done: C.LeaveRequest[]; failed: { id: string; message: string }[] } {
-  const r = obj(v);
-  return { done: arr(r.done).map(leave), failed: arr(r.failed).map((x) => ({ id: str(obj(x).id), message: str(obj(x).message, "Not changed.") })) };
-}
-
 /** GET /clinic/admin/trackers: everyone's leaves, cases, visits and attendance. */
 export function trackers(v: unknown): C.ClinicStudents {
   const r = obj(v);
   return {
     cohortId: strOr(r.cohortId),
+    attendanceMin: Math.max(0, Math.min(100, Math.round(num(r.attendanceMin, 75)))),
     items: arr(r.rows)
       .map((x) => {
         const o = obj(x);
@@ -430,6 +407,7 @@ export function trackers(v: unknown): C.ClinicStudents {
           leavesLeft: l.left,
           opdTotal: num(q.total),
           extras,
+          ...(extras ? { extraList: arr(q.extras).map((e) => ({ id: strOr(obj(e).id), count: num(obj(e).count), note: strOr(obj(e).note) })) } : {}),
           casesDone: num(q.done),
           visits: num(vs.done),
           absences: num(vs.absent) + num(vs.missed),

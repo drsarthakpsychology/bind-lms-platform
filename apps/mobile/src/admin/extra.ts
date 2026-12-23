@@ -273,3 +273,8 @@ export type SupportKeyView = { id: string; label: string; last4: string; created
 export type SystemData = { ready: boolean; canWrite: boolean; legacyKeyOn: boolean; maxLive: number; keys: SupportKeyView[]; uses: { email: string; at: string }[]; usage: { label: string; value: string; pct: number | null }[] };
 /** POST /admin/system/support-keys and /:id/rotate answer the full key ONCE. */
 export type NewSupportKey = { plain: string; last4: string };
+
+/* ------------------------------------------------- certificate attendance */
+
+/** Each student's attendance in percent (null: none yet) and what their batch needs, by user id. */
+export type CertAttendance = { min: Record<string, number>; percent: Record<string, number | null> };

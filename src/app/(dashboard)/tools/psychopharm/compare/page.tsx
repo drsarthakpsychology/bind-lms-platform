@@ -1,3 +1,4 @@
+import { studentsToMainLibrary } from "@/lib/meds/old-library";
 import { drugFromSlug, compareDrugs, type CompareRow } from "@/lib/psychopharm/store";
 import { STANDING_NOTICE } from "@/lib/psychopharm/forbidden-phrases";
 import { COMPARE_FIELDS } from "@/lib/psychopharm/compare-fields";
@@ -37,6 +38,7 @@ export default async function ComparePage({
 }: {
   searchParams: Promise<{ a?: string; b?: string; c?: string; d?: string; e?: string; field?: string }>;
 }) {
+  await studentsToMainLibrary();
   const sp = await searchParams;
   const slugs = [sp.a, sp.b, sp.c, sp.d, sp.e].filter(Boolean) as string[];
   const generic = slugs.map((s) => drugFromSlug(s)).filter((g): g is string => Boolean(g));

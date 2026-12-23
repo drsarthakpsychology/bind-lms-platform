@@ -1,4 +1,5 @@
 import "server-only";
+import { BATCH_KEY } from "@/lib/people/visible";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/server";
 import { LEARNING_CATALOG } from "@/lib/insights/load";
@@ -9,7 +10,7 @@ import { explainFailure } from "@/lib/email/pace";
 import { FEATURES } from "@/lib/access/features";
 import { readFlags } from "@/lib/flags";
 import { PRACTICE_TOOLS } from "@/lib/practice/tools";
-import { realRoster } from "./admin";
+import { realRoster, rosterStudent } from "./admin";
 import { learnerRow, learnerStudy, type AdminRole, type LearnerModule, type LearnerRow, type LearnerWeak } from "./admin-r2b-rules";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 
@@ -81,8 +82,7 @@ export type AdminLearner = {
 /** One student's full learning record, or null when they are not a student on the roster. */
 export async function adminLearner(id: string): Promise<AdminLearner | null> {
   const admin = createAdminClient();
-  const [roster, learn] = await Promise.all([realRoster(), learnRows(admin, [id])]);
-  const r = roster.find((x) => x.id === id);
+  const [r, learn] = await Promise.all([rosterStudent(id), learnRows(admin, [id])]);
   if (!r) return null;
   const study = learnerStudy(learn.get(id)?.state ?? null, LEARNING_CATALOG);
   return { v: 1, row: learnerRow({ id: r.id, name: r.name, email: r.email, cohorts: r.cohorts, lecturesDone: r.lecturesDone, lecturesAvailable: r.lecturesAvailable, lastSeen: r.lastSeen, min7: r.min7, account: r.account }, study), modules: study.modules, weak: study.weak, xp: study.xp };
@@ -181,7 +181,7 @@ export type AdminSwitches = { v: 1; groups: { title: string; items: { key: strin
 
 export async function adminSwitches(admin: SupabaseClient): Promise<AdminSwitches> {
   const { data } = await admin.from("feature_flags").select("key, status, enabled").order("key");
-  const rows = (data ?? []).filter((f) => !RETIRED.has(String(f.key)));
+  const rows = (data ?? []).filter((f) => !RETIRED.has(String(f.key)) && !String(f.key).startsWith(BATCH_KEY));
   const state = (f: { status?: unknown; enabled?: unknown }): FlagState => (f.status === "off" || f.status === "live" || f.status === "unlocked" ? f.status : f.enabled ? "unlocked" : "off");
   const desc = new Map(PRACTICE_TOOLS.map((t) => [t.flag as string, t.description]));
   const placed = new Set(GROUPS.flatMap((g) => g.keys));
@@ -201,7 +201,7 @@ export async function adminSwitches(admin: SupabaseClient): Promise<AdminSwitche
 }
 
 export const isFlagKey = async (admin: SupabaseClient, key: string) => {
-  if (RETIRED.has(key)) return false;
+  if (RETIRED.has(key) || key.startsWith(BATCH_KEY)) return false;
   const { data } = await admin.from("feature_flags").select("key").eq("key", key).maybeSingle();
   return Boolean(data);
 };

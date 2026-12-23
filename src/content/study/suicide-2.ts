@@ -109,7 +109,7 @@ Every person who presents after self-harm deserves **respectful, prompt care** a
 ### The sequence
 1. **Medical care first**: treat injuries and poisoning; assess consciousness and capacity.
 2. **Respect and dignity**: staff attitudes matter. People who feel judged or punished are less likely to seek help next time.
-3. **Psychosocial assessment** (by a trained clinician once the person is medically fit and not intoxicated): the episode (intent, planning, expected outcome, circumstances), current suicidal thoughts, mental state, stressors, supports, safety at home, and the person's own goals.
+3. **Psychosocial assessment** (by a trained clinician as soon as the person is awake, safe and able to take part, without waiting for all medical treatment to finish): the episode (intent, planning, expected outcome, circumstances), current suicidal thoughts, mental state, stressors, supports, safety at home, and the person's own goals.
 4. **Plan** with the person: safety plan, treatment, help with problems, follow-up arranged before they leave.
 5. **Inform the GP or community team** and arrange early follow-up (many services aim for contact within about three days).
 
@@ -134,10 +134,10 @@ Every person who presents after self-harm deserves **respectful, prompt care** a
 :::mcq
 Q: When is the best time for psychosocial assessment after self-poisoning?
 - While the person is still intoxicated
-- *Once medically fit, with capacity, and not intoxicated
+- *As soon as the person is awake, safe and able to take part, without waiting for all medical treatment to finish
 - Only after a week
 - Never; medical care is enough
-> Assessment requires a clear mind.
+> Assessment needs a person who is able to take part. It should not be held back until medical treatment is over.
 :::
 
 # Part III · Helping

@@ -4,7 +4,7 @@ import { View } from "react-native";
 import type * as W from "@/api/contract";
 import { go } from "@/api/prefetch";
 import { adminFailLine, useAdminAction, useRefreshAdmin } from "@/admin/api";
-import { Check, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SmallButton, Tag } from "@/admin/kit";
+import { Check, Notice, OptionRow, Quiet, ScrollTabs, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { byName } from "@/admin/find";
 import { ListFinder, useListFind } from "@/admin/finder";
@@ -13,21 +13,19 @@ import { Button, Field, Row, RowList, Section, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { useCohortId } from "../api";
 import { BATCH_NAME } from "../logic";
-import { adminTeamCalls, clock12, dayKeyLabel, moveLine, removeLine, syncLine, timesLine, useDayRequests, useTeamSchedule, useTeamsAdmin, WEEKDAY_LONG, WEEKDAY_SHORT } from "../teams";
-import { changeAsk } from "../rounds";
-import { ClinicLoaded, ClinicRequestsSkeleton, ClinicSectionsSkeleton } from "./kit";
+import { adminTeamCalls, clock12, dayKeyLabel, moveLine, removeLine, syncLine, timesLine, useTeamSchedule, useTeamsAdmin, WEEKDAY_SHORT } from "../teams";
+import { ClinicLoaded, ClinicSectionsSkeleton } from "./kit";
 import { NotDoingOpd } from "./not-doing-opd";
 import { checkTimes } from "./timetable";
 
 /**
  * OPD teams for the admin: pick leads and make teams per time of day, move a
  * student (asks first), take a student out, change a lead, rename, delete an
- * empty team, the morning and evening times; approve fixed day requests and
- * change a decision; the schedule by day (it updates itself; "Update
+ * empty team, the morning and evening times; the schedule by day (it updates itself; "Update
  * schedule" applies anything waiting).
  */
 
-type Tab = "teams" | "requests" | "schedule";
+type Tab = "teams" | "schedule";
 
 /** The admin action runner, with one tap at a time (a second tap while busy is ignored). */
 function useOneAction() {
@@ -404,103 +402,6 @@ function TeamsBody({ v }: { v: W.ClinicTeamsView & W.ClinicTeamsModeFields }) {
   );
 }
 
-/* ----------------------------------------------------------- requests */
-
-const DAY_STATUS: Record<W.ClinicDayRequestStatus, string> = { approved: "Approved", rejected: "Not approved", withdrawn: "Withdrawn", pending: "Waiting" };
-type DayReq = W.ClinicDayRequestQueue["requests"][number];
-
-/** Approve or not (or change a decision already made), with an optional note the student sees. */
-function DayDecideSheet({ item, decision, onClose }: { item: DayReq | null; decision: "approve" | "reject"; onClose: () => void }) {
-  const [note, setNote] = React.useState("");
-  const { once, busy } = useOneAction();
-  const sched = useTeamSchedule();
-  if (!item) return null;
-  const when = sched.data?.ready && sched.data.freezeUntil ? ` from ${dayKeyLabel(sched.data.freezeUntil)} on` : "";
-  const change = item.status !== "pending";
-  const who = item.name ?? "the student";
-  const verb = decision === "approve" ? "Approve" : "Not approve";
-  const submit = async () => {
-    const done = change ? `Changed to ${decision === "approve" ? "approved" : "not approved"} for ${who}` : decision === "approve" ? `Approved for ${who}` : "Not approved";
-    if ((await once(() => adminTeamCalls.decide(item.id, { decision, note: note.trim() || undefined, ...(change ? { change: true } : {}) }), done)) !== undefined) onClose();
-  };
-  return (
-    <Sheet open onClose={onClose} title={change ? `Change to ${decision === "approve" ? "approved" : "not approved"}?` : `${verb}: ${who}`} testID="dayreq-sheet">
-      <View style={{ gap: space[4] }}>
-        <T tone="muted" testID="dayreq-sheet-line">
-          {decision === "approve"
-            ? `${who} comes every ${WEEKDAY_LONG[item.weekday]} instead of with their team${when}. Days before that stay. They get a notice.`
-            : change
-              ? `${who} comes with their team again${when}. Days before that stay. They get a notice.`
-              : `${who} keeps coming with their team. They get a notice.`}
-        </T>
-        <Field label="Note to the student (optional)" value={note} onChangeText={setNote} maxLength={200} testID="dayreq-note" />
-        <Button kind={decision === "approve" ? "primary" : "quiet"} label={change ? "Change it" : verb} busy={busy} needsServer onPress={() => submit()} testID="dayreq-go" />
-      </View>
-    </Sheet>
-  );
-}
-
-function RequestsTab() {
-  const [status, setStatus] = React.useState<"pending" | "all">("pending");
-  const q = useDayRequests(status);
-  const [open, setOpen] = React.useState<{ item: DayReq; d: "approve" | "reject" } | null>(null);
-  const c = useTheme();
-  return (
-    <View style={{ gap: space[3] }}>
-      <FilterChips label="Show" value={status} onChange={setStatus} testID="dayreq-filter" options={[{ id: "pending", name: "Waiting" }, { id: "all", name: "All" }]} />
-      <ClinicLoaded admin q={q} what="same day every week requests" skeleton={<ClinicRequestsSkeleton n={2} />}>
-        {(d) =>
-          !d.ready ? (
-            <NotReady what="Same day every week requests" />
-          ) : d.requests.length ? (
-            <View>
-              {d.requests.map((r) => (
-                <View key={r.id} testID={`dayreq-${r.id}`} style={{ paddingVertical: space[4], gap: space[1], borderTopWidth: 1, borderColor: c.hairline }}>
-                  <T v="bodyStrong">{r.name ?? "Student"}</T>
-                  <T v="small">
-                    {r.kind && r.kind !== "weekday" ? changeAsk({ kind: r.kind, fromDate: null, toBatch: null }) : `Every ${WEEKDAY_LONG[r.weekday]}`}
-                    {r.batch ? `, ${BATCH_NAME[r.batch].toLowerCase()}` : ""}
-                    {r.teamName ? `, ${r.teamName}` : ""}
-                  </T>
-                  {r.reason ? (
-                    <T v="small" tone="muted">
-                      “{r.reason}”
-                    </T>
-                  ) : null}
-                  {r.warning ? <Tag tone="warn">{r.warning}</Tag> : null}
-                  {r.status !== "pending" ? (
-                    <T v="caption" tone="muted">
-                      {DAY_STATUS[r.status]}
-                      {r.decisionNote ? `. Note: ${r.decisionNote}` : ""}
-                    </T>
-                  ) : null}
-                  {r.status === "pending" ? (
-                    <Locked>
-                      <View style={{ flexDirection: "row", gap: space[2], paddingTop: space[1] }}>
-                        <SmallButton label="Approve" onPress={() => setOpen({ item: r, d: "approve" })} testID={`dayreq-${r.id}-approve`} />
-                        <SmallButton label="Not approve" danger onPress={() => setOpen({ item: r, d: "reject" })} testID={`dayreq-${r.id}-reject`} />
-                      </View>
-                    </Locked>
-                  ) : r.status === "approved" || r.status === "rejected" ? (
-                    <Locked>
-                      <View style={{ flexDirection: "row", paddingTop: space[1] }}>
-                        <SmallButton label={r.status === "approved" ? "Change to not approved" : "Change to approved"} onPress={() => setOpen({ item: r, d: r.status === "approved" ? "reject" : "approve" })} testID={`dayreq-${r.id}-change`} />
-                      </View>
-                    </Locked>
-                  ) : null}
-                </View>
-              ))}
-            </View>
-          ) : (
-            <Quiet>{status === "pending" ? "Nothing waiting." : "No requests yet."}</Quiet>
-          )
-        }
-      </ClinicLoaded>
-      <DayDecideSheet key={open ? `${open.item.id}|${open.d}` : "none"} item={open?.item ?? null} decision={open?.d ?? "approve"} onClose={() => setOpen(null)} />
-    </View>
-  );
-}
-
 /* ----------------------------------------------------------- schedule */
 
 function ScheduleTab() {
@@ -573,14 +474,14 @@ function ScheduleTab() {
   );
 }
 
-/** OPD teams: Teams, Day requests and Schedule. */
+/** OPD teams: Teams and Schedule. Requests are on the one Requests page. */
 export function AdminTeamsScreen() {
   const [tab, setTab] = React.useState<Tab>("teams");
   const { refresh, refreshing } = useRefreshAdmin();
   return (
     <Screen testID="admin-teams" title="OPD teams" onRefresh={refresh} refreshing={refreshing}>
-      <ScrollTabs<Tab> tabs={[{ id: "teams", name: "Teams" }, { id: "requests", name: "Same day every week requests" }, { id: "schedule", name: "Schedule" }]} value={tab} onChange={setTab} />
-      {tab === "teams" ? <TeamsTab /> : tab === "requests" ? <RequestsTab /> : <ScheduleTab />}
+      <ScrollTabs<Tab> tabs={[{ id: "teams", name: "Teams" }, { id: "schedule", name: "Schedule" }]} value={tab} onChange={setTab} />
+      {tab === "teams" ? <TeamsTab /> : <ScheduleTab />}
     </Screen>
   );
 }

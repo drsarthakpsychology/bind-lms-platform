@@ -1,5 +1,6 @@
 import { act } from "@/lib/study/activities";
 import type { ModuleMeta } from "@/lib/study/types";
+import { doseTable } from "@/lib/meds/study-table";
 import { advanced } from "./antipsychotics-2";
 import { examZone } from "./antipsychotics-3";
 
@@ -433,34 +434,25 @@ High potency (haloperidol): **H**igh EPS, low sedation. Low potency (chlorpromaz
 ### Typical adult daily doses for schizophrenia (for learning; check current guidelines)
 These ranges help you understand prescriptions. They are not advice for anyone to take or change a medicine.
 
-| Medicine | Typical adult daily range |
-|---|---|
-| Haloperidol | 2 to 10 mg |
-| Risperidone | 2 to 6 mg |
-| Olanzapine | 10 to 20 mg |
-| Quetiapine | 300 to 750 mg |
-| Aripiprazole | 10 to 30 mg |
-| Amisulpride | 400 to 800 mg (lower doses for negative symptoms) |
-| Lurasidone | 37 to 148 mg with food |
-| Clozapine | 200 to 450 mg (up to 900 mg) |
+${doseTable(["haloperidol", "chlorpromazine", "trifluoperazine", "risperidone", "paliperidone", "olanzapine", "quetiapine", "aripiprazole", "amisulpride", "lurasidone", "clozapine"], ["| Cariprazine | 1.5 mg: start; 1.5 to 6 mg: usual dose; 6 mg: maximum |"])}
 :::
 
 :::clinician
-### Oral antipsychotic dosing (for learning; check current guidelines)
-| Medicine | Indian brands | Start | Usual | Maximum | Receptor highlights | Titration and notes |
-|---|---|---|---|---|---|---|
-| Haloperidol | Serenace, Senorm | 1.5 to 2 mg | 2 to 10 mg | 20 mg | D2 antagonist, little else | Minimum effective about 2 mg (first episode), 4 mg (multi-episode); EPS above about 10 mg; ECG with IV use |
-| Chlorpromazine | Largactil, Megatil | 25 to 75 mg | 300 to 600 mg | 1000 mg | D2, H1, M1, alpha-1 | Postural drop, photosensitivity, cholestatic jaundice; raise slowly |
-| Trifluoperazine | Espazine | 5 mg twice | 10 to 20 mg | 20 mg | D2 high potency | Fixed combinations with trihexyphenidyl are common: avoid routine anticholinergics |
-| Risperidone | Risdone, Sizodon, Respidon | 1 to 2 mg | 2 to 6 mg | 16 mg (rarely above 8) | D2 and 5-HT2A, alpha-1 | Raise by 1 mg steps; 2 to 4 mg often enough in a first episode; prolactin dose-related |
-| Paliperidone | Invega, Palido | 3 mg | 3 to 12 mg | 12 mg | As risperidone | Renal dosing; no CYP metabolism of note |
-| Olanzapine | Oleanz, Olace, Olimelt | 5 to 10 mg | 10 to 20 mg | 20 mg | D2, 5-HT2A, H1, M1, 5-HT2C | Night dosing; smokers need more; metabolic monitoring essential |
-| Quetiapine | Qutipin, Seroquin, Qutan | 25 to 50 mg twice | 300 to 750 mg | 750 mg (800 mg bipolar, XR) | Low D2, H1, alpha-1, 5-HT2A; norquetiapine blocks NET | Raise over about four days to 300 mg; XR once at night |
-| Aripiprazole | Arip MT, Aripra | 10 mg (5 mg if anxious) | 10 to 15 mg | 30 mg | D2 and 5-HT1A partial agonist, 5-HT2A antagonist | Halve dose with strong CYP2D6 or 3A4 inhibitors; long half-life |
-| Amisulpride | Amipride, Sulpitac | 100 to 400 mg | 400 to 800 mg | 1200 mg | D2 and D3 selective | 50 to 300 mg for negative symptoms; reduce in renal impairment |
-| Lurasidone | Lurasid, Latuda, Lurafic | 37 mg | 37 to 148 mg | 148 mg | D2, 5-HT2A, 5-HT7 antagonist, 5-HT1A partial | With at least a 350 kcal meal; avoid strong CYP3A4 inhibitors and inducers |
-| Clozapine | Sizopin, Skizoril, Lozapin | 12.5 mg | 200 to 450 mg | 900 mg | Weak D2, strong 5-HT2A, H1, M1, alpha-1 | See 3.4 for titration and monitoring |
-| Cariprazine | | 1.5 mg | 1.5 to 6 mg | 6 mg | D3-preferring D2 and D3 partial agonist | Very long-lived metabolite: effects and side effects change over weeks |
+### Antipsychotics: receptors and practice notes
+| Medicine | Receptor highlights | Titration and notes |
+|---|---|---|
+| Haloperidol | D2 antagonist, little else | Minimum effective about 2 mg (first episode), 4 mg (multi-episode); EPS above about 10 mg; ECG with IV use |
+| Chlorpromazine | D2, H1, M1, alpha-1 | Postural drop, photosensitivity, cholestatic jaundice; raise slowly |
+| Trifluoperazine | D2 high potency | Fixed combinations with trihexyphenidyl are common: avoid routine anticholinergics |
+| Risperidone | D2 and 5-HT2A, alpha-1 | Raise by 1 mg steps; 2 to 4 mg often enough in a first episode; prolactin dose-related |
+| Paliperidone | As risperidone | Renal dosing; no CYP metabolism of note |
+| Olanzapine | D2, 5-HT2A, H1, M1, 5-HT2C | Night dosing; smokers need more; metabolic monitoring essential |
+| Quetiapine | Low D2, H1, alpha-1, 5-HT2A; norquetiapine blocks NET | Raise over about four days to 300 mg; XR once at night |
+| Aripiprazole | D2 and 5-HT1A partial agonist, 5-HT2A antagonist | Halve dose with strong CYP2D6 or 3A4 inhibitors; long half-life |
+| Amisulpride | D2 and D3 selective | 50 to 300 mg for negative symptoms; reduce in renal impairment |
+| Lurasidone | D2, 5-HT2A, 5-HT7 antagonist, 5-HT1A partial | With at least a 350 kcal meal; avoid strong CYP3A4 inhibitors and inducers |
+| Clozapine | Weak D2, strong 5-HT2A, H1, M1, alpha-1 | See 3.4 for titration and monitoring |
+| Cariprazine | D3-preferring D2 and D3 partial agonist | Very long-lived metabolite: effects and side effects change over weeks |
 :::
 
 

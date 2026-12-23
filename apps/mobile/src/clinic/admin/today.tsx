@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarDays, CalendarOff, ChartColumn, ClipboardList, Hospital, MonitorPlay, Play, Plus, QrCode, SlidersHorizontal, StickyNote } from "lucide-react-native";
+import { CalendarClock, CalendarDays, CalendarOff, ChartColumn, ClipboardList, Hospital, Play, Plus, QrCode, SlidersHorizontal, StickyNote } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -10,7 +10,6 @@ import { Button, Field, IconDot, Row, Sheet, T } from "@/ds";
 import { Enter } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { adminClinicCalls, cohortStore, useAdminClinicToday, useSessionMonth } from "../api";
-import { useOnlineQueue } from "../online";
 import { ClinicDaySkeleton, ClinicLoaded, Pills } from "./kit";
 import { SearchBox, SmallButton } from "@/admin/kit";
 import { addDays, dateLabel, isOpdKind, minutesOf, rangeLabel, relDay, sessionTitle, timeLabel } from "../logic";
@@ -239,9 +238,6 @@ export function AdminClinicScreen() {
   const q = useAdminClinicToday(day);
   // Opens on today; the next sessions are under Coming up, and Calendar picks another day.
   const first = q.data;
-  // Online attendance requests waiting (0 while it is not set up, or on an older server).
-  const oq = useOnlineQueue();
-  const onlineWaiting = oq.data?.ready ? oq.data.counts.pending : 0;
   const { refresh, refreshing } = useRefreshAdmin();
   const [note, setNote] = React.useState(false);
   const [adding, setAdding] = React.useState<"new" | "next" | null>(null);
@@ -251,7 +247,6 @@ export function AdminClinicScreen() {
     const t = find.trim();
     go(t ? `/admin/clinic/trackers?q=${encodeURIComponent(t)}` : "/admin/clinic/trackers");
   };
-  const [showEnded, setShowEnded] = React.useState(false);
   const c = useTheme();
   // Coming up: the next two weeks after today (the calendar's own reader).
   const t0 = first?.today ?? "";
@@ -265,15 +260,13 @@ export function AdminClinicScreen() {
           const cur = isToday ? currentSession(d.sessions) : null;
           const curS = d.sessions.find((s) => s.id === cur) ?? null;
           const sum = (k: "expected" | "in" | "out" | "missing" | "late" | "leave") => live.reduce((n, s) => n + s.counts[k], 0);
-          // Ended batches wait behind "Show ended batches" (the open one always shows).
-          const pick = d.cohorts.filter((x) => !x.ended || x.id === d.cohortId || showEnded);
-          const hiddenEnded = d.cohorts.length - pick.length;
+          // Which batches are here: "Batches I see" on the Cohorts screen (the server leaves the rest out).
+          const pick = d.cohorts;
           const next = (soon.data ?? []).filter((s) => s.status !== "cancelled" && s.date > d.today).slice(0, 5);
           return (
             <View style={{ gap: space[5] }}>
               {isToday ? <StartBanner sessions={d.sessions} today={d.today} /> : null}
               {pick.length > 1 ? <Pills label="Cohort" value={d.cohortId} onChange={(id) => cohortStore.set({ id })} options={pick} testID="clinic-cohort" /> : null}
-              {hiddenEnded && !showEnded ? <SmallButton label="Show ended batches" onPress={() => setShowEnded(true)} testID="clinic-show-ended" /> : null}
               {/* Today's session on its own line, then an even two-column grid (360dp and up):
                   same height everywhere, labels never cut off, 44px targets. */}
               <View style={{ gap: space[2] }} testID="clinic-quick">
@@ -297,7 +290,7 @@ export function AdminClinicScreen() {
                     <Button small kind="quiet" style={STRETCH} label="OPD" icon={<Hospital size={18} color={c.ink} />} onPress={() => go("/admin/clinic/opd-hub")} testID="clinic-opd-hub" />
                   </View>
                   <View style={QUICK_CELL}>
-                    <Button small kind="quiet" style={STRETCH} label={d.pendingLeaves ? `Leave · ${d.pendingLeaves}` : "Leave"} icon={<CalendarOff size={18} color={c.ink} />} onPress={() => go("/admin/clinic/leaves")} testID="clinic-leaves" />
+                    <Button small kind="quiet" style={STRETCH} label={d.pendingLeaves ? `Requests (${d.pendingLeaves})` : "Requests"} icon={<CalendarOff size={18} color={c.ink} />} onPress={() => go("/admin/clinic/requests")} testID="clinic-requests" />
                   </View>
                   <View style={{ ...QUICK_CELL, flexBasis: "100%" }}>
                     <Button small kind="quiet" style={STRETCH} label="Attendance" icon={<ClipboardList size={18} color={c.ink} />} onPress={() => go("/admin/clinic/sessions")} testID="clinic-sessions" />
@@ -326,7 +319,7 @@ export function AdminClinicScreen() {
                 items={[
                   { value: sum("in") + sum("out"), label: `of ${sum("expected")} came${isToday ? " today" : ""}` },
                   { value: sum("late"), label: "late", tone: "warn" },
-                  { value: d.pendingLeaves, label: "leave waiting", tone: "warn", onPress: () => go("/admin/clinic/leaves"), testID: "clinic-tile-leaves" },
+                  { value: d.pendingLeaves, label: "requests waiting", tone: "warn", onPress: () => go("/admin/clinic/requests"), testID: "clinic-tile-requests" },
                 ]}
               />
               <Group title={isToday ? "Today" : `Sessions on ${dateLabel(d.date)}`} count={d.sessions.length || undefined}>
@@ -364,7 +357,6 @@ export function AdminClinicScreen() {
               </Group> : null}
               <Group title="More">
                 <Panel rows>
-                  <Row title="Online attendance" meta="Requests to attend online" icon={<IconDot icon={MonitorPlay} />} trailing={onlineWaiting ? `${onlineWaiting} waiting` : undefined} onPress={() => go("/admin/clinic/online")} testID="clinic-online" />
                   <Row title="Sessions" meta="Weekly repeating sessions and the next two weeks" icon={<IconDot icon={CalendarClock} />} onPress={() => go("/admin/clinic/timetable")} testID="clinic-timetable" />
                   <Row title="Leaves allowed" meta="Leaves and OPD cases for each student" icon={<IconDot icon={SlidersHorizontal} />} onPress={() => go("/admin/clinic/allowances")} testID="clinic-allowances" />
                   <Row title="Progress" meta="Attendance and cases for everyone" icon={<IconDot icon={ChartColumn} />} trailing={d.logsDue ? `${d.logsDue} logs due` : undefined} onPress={() => go("/admin/clinic/trackers")} testID="clinic-trackers" />

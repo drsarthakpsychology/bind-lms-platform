@@ -539,7 +539,7 @@ These ranges are for learning. They are not advice for anyone to take or change 
 | Sertraline | 50 mg | 150 to 200 mg | Serta, Daxid | Above 200 mg used by specialists |
 | Paroxetine | 20 mg | 40 to 60 mg | Pexep | Anticholinergic; withdrawal |
 | Escitalopram | 10 mg | 20 mg | Nexito, Stalopam | Higher doses only with ECG monitoring |
-| Clomipramine | 25 mg at night | 100 to 250 mg | Clonil, Anafranil | ECG, anticholinergic burden, lowers seizure threshold, lethal in overdose; plasma levels guide high doses |
+| Clomipramine | 25 mg at night | 100 to 250 mg | Clofranil, Anafranil | ECG, anticholinergic burden, lowers seizure threshold, lethal in overdose; plasma levels guide high doses |
 
 **Titration.** Raise every 2 to 4 weeks towards the target; judge an adequate trial as at least 8 to 12 weeks with at least 6 weeks at the top tolerated dose. Continue at least a year after response; taper slowly.
 :::

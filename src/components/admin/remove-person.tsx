@@ -18,6 +18,7 @@ export type RemoveTarget = {
   state: "active" | "locked" | "removed";
   /** Set when this comes from an app deletion request. */
   requestId?: string | null;
+  certificates?: number;
 };
 
 type Step = "menu" | "remove" | "delete" | "restore";
@@ -53,6 +54,9 @@ export function RemovePersonSheet({ target, open, onOpenChange, start }: { targe
   const [step, setStep] = useState<Step>(first);
   const [note, setNote] = useState("");
   const [typed, setTyped] = useState("");
+  // Asked only when they have a certificate (the server says how many).
+  const [certs, setCerts] = useState(target.certificates ?? 0);
+  const [keep, setKeep] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
   const [warning, setWarning] = useState<string | null>(null);
@@ -63,6 +67,7 @@ export function RemovePersonSheet({ target, open, onOpenChange, start }: { targe
       setStep(first);
       setNote("");
       setTyped("");
+      setKeep(null);
       setError(null);
       setWarning(null);
       setDone(null);
@@ -70,12 +75,13 @@ export function RemovePersonSheet({ target, open, onOpenChange, start }: { targe
     onOpenChange(o);
   }
 
-  function run(call: () => Promise<{ error: string | null; warning?: string }>, ok: string) {
+  function run(call: () => Promise<{ error: string | null; warning?: string; certificates?: number }>, ok: string) {
     setError(null);
     setWarning(null);
     startTransition(async () => {
       try {
         const r = await call();
+        if (r.certificates) setCerts(r.certificates);
         if (r.error) setError(r.error);
         else {
           // Done, but not all of it (a delete whose clean-up did not finish): say so.
@@ -103,13 +109,13 @@ export function RemovePersonSheet({ target, open, onOpenChange, start }: { targe
         type="button"
         variant={step === "restore" ? "default" : "destructive"}
         className="w-full"
-        disabled={pending || (step === "delete" && !canDelete)}
+        disabled={pending || (step === "delete" && (!canDelete || (certs > 0 && keep === null)))}
         data-testid="remove-confirm"
         onClick={() =>
           step === "remove"
             ? run(() => removePersonAccess(target.id, note), `${target.name} no longer has access. You can restore them from Remove people.`)
             : step === "delete"
-              ? run(() => deletePersonAccount(target.id, typed, target.requestId ?? null), `${target.name}'s account is deleted.`)
+              ? run(() => deletePersonAccount(target.id, typed, target.requestId ?? null, keep ?? undefined), `${target.name}'s account is deleted.`)
               : run(() => restorePersonAccess(target.id), `${target.name} can sign in again.`)
         }
       >
@@ -150,7 +156,7 @@ export function RemovePersonSheet({ target, open, onOpenChange, start }: { targe
             <Trash2 className="mt-0.5 size-5 shrink-0" aria-hidden />
             <span className="min-w-0">
               <span className="block type-small font-semibold">{REMOVE_WORDS.delete.title}</span>
-              <span className="block type-caption text-muted-foreground">{REMOVE_WORDS.delete.short}. Removes their sign-in and personal details.</span>
+              <span className="block type-caption text-muted-foreground">{REMOVE_WORDS.delete.short}. Removes them and everything of theirs.</span>
             </span>
           </button>
         </div>
@@ -166,6 +172,20 @@ export function RemovePersonSheet({ target, open, onOpenChange, start }: { targe
               </label>
               <Input id="remove-note" value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} placeholder="For example: left the course" />
             </div>
+          ) : null}
+          {step === "delete" && certs > 0 ? (
+            <fieldset className="space-y-1">
+              <legend className="type-small font-medium">{certs === 1 ? "They have a certificate" : `They have ${certs} certificates`}</legend>
+              {([true, false] as const).map((k) => (
+                <label key={String(k)} className="flex min-h-11 cursor-pointer items-center gap-3 type-small">
+                  <input type="radio" name="keep-certificate" className="size-4 accent-[var(--link)]" checked={keep === k} onChange={() => setKeep(k)} data-testid={k ? "keep-certificate" : "remove-certificate"} />
+                  <span>
+                    <span className="font-semibold">{k ? "Keep certificate" : "Remove certificate"}</span>
+                    <span className="block text-muted-foreground">{k ? "Its check page keeps working, with their name." : "Its check page stops working."}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
           ) : null}
           {step === "delete" ? (
             <div className="space-y-1.5">

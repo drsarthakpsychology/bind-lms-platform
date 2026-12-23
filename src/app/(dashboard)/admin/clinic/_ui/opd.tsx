@@ -4,7 +4,7 @@ import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
-import { BATCH_LABEL, WEEKDAYS, dayShort } from "@/components/clinic/format";
+import { BATCH_LABEL, WEEKDAYS, dayShort, caseTarget, extraCases } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
 import type {
   ClinicAdminBatchBody,
@@ -34,6 +34,8 @@ export type OpdAdminActions = {
   saveSettings: (body: ClinicOpdSettings) => Promise<Res<ClinicOpdSettings>>;
   setQuota: (body: ClinicQuotaBody) => Promise<Res<{ changed: number }>>;
   addExtra: (body: ClinicExtraBody) => Promise<Res<unknown>>;
+  /** Take extra cases away again (one gift, by its id). */
+  removeExtra?: (id: string) => Promise<Res<unknown>>;
   setBatch: (body: ClinicAdminBatchBody) => Promise<Res<unknown>>;
   generate: (cohortId: string) => Promise<Res<ClinicPlan>>;
   move: (body: ClinicMoveBody) => Promise<Res<ClinicPlan>>;
@@ -173,7 +175,7 @@ export function OpdSettingsForm({ s, save, canWrite, datesHref }: { s: ClinicOpd
 /* Cases (quotas) and batch                                            */
 /* ------------------------------------------------------------------ */
 
-export function QuotaTable({ data, actions, canWrite }: { data: ClinicQuotas; actions: Pick<OpdAdminActions, "setQuota" | "addExtra" | "setBatch">; canWrite: boolean }) {
+export function QuotaTable({ data, actions, canWrite }: { data: ClinicQuotas; actions: Pick<OpdAdminActions, "setQuota" | "addExtra" | "removeExtra" | "setBatch">; canWrite: boolean }) {
   const router = useRouter();
   const [picked, setPicked] = React.useState<string[]>([]);
   const [base, setBase] = React.useState("");
@@ -237,7 +239,7 @@ export function QuotaTable({ data, actions, canWrite }: { data: ClinicQuotas; ac
   );
 }
 
-function QuotaTr({ r, cohortId, canWrite, picked, onPick, actions }: { r: ClinicQuotas["rows"][number]; cohortId: string; canWrite: boolean; picked: boolean; onPick: () => void; actions: Pick<OpdAdminActions, "setQuota" | "addExtra" | "setBatch"> }) {
+function QuotaTr({ r, cohortId, canWrite, picked, onPick, actions }: { r: ClinicQuotas["rows"][number]; cohortId: string; canWrite: boolean; picked: boolean; onPick: () => void; actions: Pick<OpdAdminActions, "setQuota" | "addExtra" | "removeExtra" | "setBatch"> }) {
   const router = useRouter();
   const [count, setCount] = React.useState("");
   const [note, setNote] = React.useState("");
@@ -265,9 +267,20 @@ function QuotaTr({ r, cohortId, canWrite, picked, onPick, actions }: { r: Clinic
         {r.roll ? <span className="ml-2 text-muted-foreground">{r.roll}</span> : null}
         <span className="block text-muted-foreground md:hidden">{r.batch ? BATCH_LABEL[r.batch] : "Morning or evening not picked"}</span>
         {q.extras.length ? (
-          <span className="block type-caption text-muted-foreground [overflow-wrap:anywhere]">
-            {q.base} plus {q.extras.map((e) => `${e.count}${e.note ? ` (${e.note})` : ""}`).join(", ")}
-          </span>
+          <ul className="flex min-w-0 flex-col type-caption text-muted-foreground">
+            {q.extras.map((e, i) => (
+              <li key={e.id ?? i} className="flex min-w-0 flex-wrap items-center gap-x-2">
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  {e.count} extra{e.note ? `, ${e.note}` : ""}
+                </span>
+                {canWrite && e.id && actions.removeExtra ? (
+                  <button type="button" disabled={busy} onClick={() => void run(actions.removeExtra!(e.id!))} className={btn.ghost} aria-label={`Remove ${e.count} extra from ${r.name ?? "student"}`}>
+                    Remove
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
         ) : null}
         {canWrite ? (
           <More summary="Change" className="mt-0 border-t-0 pt-0">
@@ -284,14 +297,14 @@ function QuotaTr({ r, cohortId, canWrite, picked, onPick, actions }: { r: Clinic
                   }
                 }}
               >
-                <Field label="Add cases" className="sm:w-28">
+                <Field label="Extra cases" className="sm:w-28">
                   <input inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value.replace(/\D/g, ""))} className={control} />
                 </Field>
                 <Field label="Note" className="sm:w-56">
-                  <input value={note} placeholder="paid 12 Nov" onChange={(e) => setNote(e.target.value)} maxLength={120} className={control} />
+                  <input value={note} placeholder="Optional" onChange={(e) => setNote(e.target.value)} maxLength={120} className={control} />
                 </Field>
                 <button type="submit" disabled={busy} className={btn.quiet}>
-                  Add
+                  Give
                 </button>
               </form>
               <div role="group" aria-label={`Batch for ${r.name ?? "student"}`} className="flex flex-wrap items-center gap-1">
@@ -313,7 +326,7 @@ function QuotaTr({ r, cohortId, canWrite, picked, onPick, actions }: { r: Clinic
       </td>
       <td className={cn(table.td, "hidden align-top md:table-cell")}>{r.batch ? BATCH_LABEL[r.batch] : <Tag tone="warn">Pick morning or evening</Tag>}</td>
       <td className={cn(table.td, table.num, "align-top")}>
-        {q.done} of {q.total}
+        {q.done} of {caseTarget(q.total, extraCases(q))}
       </td>
       <td className={cn(table.td, table.num, "hidden align-top sm:table-cell")}>{r.visitsPlanned}</td>
     </tr>

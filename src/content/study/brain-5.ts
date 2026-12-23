@@ -170,7 +170,7 @@ Not every voltage change is a spike. **Postsynaptic potentials** are small, **gr
  "choices": [
   { "label": "Start weekly therapy for mood and review in a month", "verdict": "harm", "outcome": "She collapses with an irregular heart rhythm a week later.", "why": "Repeated vomiting lowers blood potassium. Low potassium hyperpolarises muscle and nerve and disturbs the heart's rhythm, which can be fatal." },
   { "label": "Arrange same-day medical review with blood potassium and an ECG, then plan eating-disorder treatment", "verdict": "best", "outcome": "Her potassium is 2.6 mM. It is corrected safely, and she begins CBT for bulimia with medical monitoring.", "why": "Purging-related hypokalaemia is common and dangerous; the body comes first, then therapy." },
-  { "label": "Advise bananas and coconut water and continue counselling", "verdict": "ok", "outcome": "Her symptoms ease a little but she remains at risk without monitoring.", "why": "Diet alone is not enough when symptoms suggest significant hypokalaemia; she needs a blood test and medical care." }
+  { "label": "Advise bananas and coconut water and continue counselling", "verdict": "harm", "outcome": "Her symptoms ease a little, but her low potassium is missed and her heart stays at risk.", "why": "Diet alone is not enough when symptoms suggest significant hypokalaemia; she needs a blood test and medical care." }
  ]
 }
 :::

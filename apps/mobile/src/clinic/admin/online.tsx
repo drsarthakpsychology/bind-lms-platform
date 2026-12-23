@@ -5,9 +5,8 @@ import { View } from "react-native";
 import type * as W from "@/api/contract";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { DateField } from "@/admin/date-field";
-import type { FindChip } from "@/admin/find";
 import { FinderLink, ListFinder, useListFind } from "@/admin/finder";
-import { ActionBar, FilterChips, Quiet, ScrollTabs, SelectRow, SmallButton, Status } from "@/admin/kit";
+import { ActionBar, FilterChips, Quiet, SelectRow, SmallButton } from "@/admin/kit";
 import { guarded, useAdminRole } from "@/admin/role";
 import { ApiFailure, messageOf, reasonOf } from "@/api/errors";
 import { EmptyState, Footer, LockLine, Pinned, Screen, SlotRows } from "@/admin/ui";
@@ -18,28 +17,13 @@ import { layout, space, useTheme } from "@/theme";
 import { cohortStore } from "../api";
 import { WEEKDAYS, weekdayNumber, type Weekday } from "../contract";
 import { addDays, clockOf, dateLabel, todayIST } from "../logic";
-import { adminOnlineCalls, assignLine, classWhen, decideLine, ONLINE_TONE, ONLINE_WORD, previewLine, skippedWhy, useOnlineAssign, useOnlineQueue, type AssignOptions } from "../online";
+import { adminOnlineCalls, assignLine, classWhen, previewLine, skippedWhy, useOnlineAssign, type AssignOptions } from "../online";
 import { ClinicRequestsSkeleton, Pills } from "./kit";
 
-type Row = W.ClinicOnlineQueueRow;
 
-/** The queue's chips: what the admin works through, then what is decided. */
-export const QUEUE_CHIPS: FindChip<Row>[] = [
-  { id: "pending", label: "Waiting", test: (r) => r.status === "pending" },
-  { id: "approved", label: "Approved", test: (r) => r.status === "approved" },
-  { id: "declined", label: "Not approved", test: (r) => r.status === "declined" },
-];
-const rowPerson = (r: Row) => ({ name: r.name, roll: r.roll });
 const studentPerson = (p: { name: string | null; roll: string | null }) => ({ name: p.name, roll: p.roll });
 
-/** Waiting ones oldest first (first asked, first answered); decided ones newest first. Withdrawn ones are not shown. */
-export function queueOrder(rows: Row[]): Row[] {
-  const waiting = rows.filter((r) => r.status === "pending").sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
-  const decided = rows.filter((r) => r.status === "approved" || r.status === "declined").sort((a, b) => ((a.decidedAt ?? a.createdAt) < (b.decidedAt ?? b.createdAt) ? 1 : -1));
-  return [...waiting, ...decided];
-}
-
-const NOT_SET_UP = <EmptyState title="Online attendance is not set up yet" body="Requests and Mark online show here once it is switched on." testID="online-off" />;
+const NOT_SET_UP = <EmptyState title="Online attendance is not set up yet" body="Marking students online starts here once it is switched on." testID="online-off" />;
 
 /** "Tue 22 Dec, 5:04 pm" for a moment. */
 const whenAt = (iso: string) => {
@@ -47,7 +31,6 @@ const whenAt = (iso: string) => {
   return Number.isFinite(t) ? `${dateLabel(todayIST(t))}, ${clockOf(iso)}` : "";
 };
 
-/** Undo for one action, from a toast or the Recent list. */
 /** Undo for one action. A failed Undo says why and offers Try again (every Undo step can be repeated); not when it was already undone. */
 function useUndo() {
   const qc = useQueryClient();
@@ -69,133 +52,6 @@ function useUndo() {
       });
     },
     [qc, role],
-  );
-}
-
-/* ---------------------------------------------------------------- requests */
-
-function RequestRow({ r }: { r: Row }) {
-  return (
-    <View style={{ minHeight: layout.row, paddingVertical: space[3], gap: space[1] }}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <T v="bodyStrong">{r.name ?? r.roll ?? "Student"}</T>
-          <T v="small" tone="muted" num>
-            {r.session.title} · {classWhen(r.session)}
-          </T>
-        </View>
-        <Status tone={ONLINE_TONE[r.status]}>{ONLINE_WORD[r.status]}</Status>
-      </View>
-      {r.reason ? (
-        <T v="small" tone="muted">
-          “{r.reason}”
-        </T>
-      ) : null}
-      {r.decisionNote ? (
-        <T v="small" tone="muted">
-          Your note: {r.decisionNote}
-        </T>
-      ) : null}
-    </View>
-  );
-}
-
-/** Not approve: an optional note the students see, then send. */
-function DeclineSheet({ ids, onClose, onDone }: { ids: string[] | null; onClose: () => void; onDone: (r: W.ClinicOnlineDecideResult) => void }) {
-  const [note, setNote] = React.useState("");
-  const { run, busy } = useAdminAction();
-  const go = async () => {
-    if (!ids) return;
-    const r = await run("clinic", () => adminOnlineCalls.decide({ ids, decision: "decline", ...(note.trim() ? { note: note.trim() } : {}) }));
-    if (r !== undefined) {
-      setNote("");
-      onDone(r);
-    }
-  };
-  return (
-    <Sheet open={!!ids} onClose={onClose} title={ids && ids.length > 1 ? `Not approve ${ids.length} requests` : "Not approve"} testID="online-decline-sheet">
-      <View style={{ gap: space[4] }}>
-        <Field label="Note to the student (optional)" value={note} onChangeText={setNote} maxLength={200} placeholder="For example: please come in person" testID="online-decline-note" />
-        <Button kind="quiet" label="Not approve" busy={!!busy} onPress={() => go()} testID="online-decline-go" />
-      </View>
-    </Sheet>
-  );
-}
-
-function RequestsPart({ q }: { q: ReturnType<typeof useOnlineQueue> }) {
-  const { canWrite } = useAdminRole();
-  const rows = React.useMemo(() => queueOrder(q.data?.requests ?? []), [q.data]);
-  const find = useListFind({ items: rows, person: rowPerson, chips: QUEUE_CHIPS });
-  const [picked, setPicked] = React.useState<string[]>([]);
-  const [declining, setDeclining] = React.useState<string[] | null>(null);
-  const { run, busy } = useAdminAction();
-  const undo = useUndo();
-  const shown = find.rows;
-  const typing = !!find.query.trim();
-  const pick = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-  // Only what is still on the list can be acted on (a row decided by someone else moves chips).
-  const live = picked.filter((id) => rows.some((r) => r.id === id));
-  const done = (decision: "approve" | "decline", r: W.ClinicOnlineDecideResult) => {
-    setPicked([]);
-    setDeclining(null);
-    const batch = r.batchId;
-    toast.show(decideLine(decision, r), batch ? { action: { label: "Undo", onPress: () => void undo(batch) } } : undefined);
-  };
-  const approve = async () => {
-    const r = await run("clinic", () => adminOnlineCalls.decide({ ids: live, decision: "approve" }));
-    if (r !== undefined) done("approve", r);
-  };
-  const emptyLine = typing ? "No student matches. Check the spelling, or try the roll number." : find.chip === "pending" ? "Nothing waiting." : find.chip === "approved" ? "Nothing approved yet." : "Nothing turned down.";
-  return (
-    <>
-      <Pinned>
-        <ListFinder
-          find={find}
-          chips={QUEUE_CHIPS}
-          placeholder="Find a student"
-          label="Find a student by name or roll number"
-          noun={{ one: "request", many: "requests" }}
-          right={canWrite && shown.length ? <FinderLink label={`Pick all ${shown.length}`} onPress={() => setPicked(shown.map((r) => r.id))} testID="online-pick-all" /> : null}
-          testID="online-find"
-        />
-      </Pinned>
-      <Footer>
-        {canWrite && live.length ? (
-          <ActionBar count={live.length} onClear={() => setPicked([])} noun="requests" testID="online-bar">
-            <SmallButton label="Approve" busy={busy === "clinic"} onPress={() => approve()} testID="online-approve" />
-            <SmallButton label="Not approve" danger onPress={() => setDeclining(live)} testID="online-decline" />
-          </ActionBar>
-        ) : null}
-      </Footer>
-      <SlotRows
-        list={
-          shown.length
-            ? screenList<Row>({
-                data: shown,
-                keyOf: (r) => r.id,
-                typeOf: () => (canWrite ? "pick" : "read"),
-                render: (r) => (
-                  <RowFrame>
-                    {canWrite ? (
-                      <View testID={`oq-${r.id}`}>
-                        <SelectRow on={picked.includes(r.id)} onToggle={() => pick(r.id)} label={`Pick ${r.name ?? "student"}, ${r.session.title}`} testID={`oq-${r.id}`}>
-                          <RequestRow r={r} />
-                        </SelectRow>
-                      </View>
-                    ) : (
-                      <View testID={`oq-${r.id}`}>
-                        <RequestRow r={r} />
-                      </View>
-                    )}
-                  </RowFrame>
-                ),
-              })
-            : null
-        }
-      />
-      {shown.length ? null : <Quiet>{emptyLine}</Quiet>}
-      <DeclineSheet ids={declining} onClose={() => setDeclining(null)} onDone={(r) => done("decline", r)} />
-    </>
   );
 }
 
@@ -513,50 +369,29 @@ function MarkPart({ o, from, to, setRange }: { o: AssignOptions; from: string; t
 
 /* ------------------------------------------------------------------ screen */
 
-type Tab = "requests" | "mark";
-const TABS: { id: Tab; name: string }[] = [
-  { id: "requests", name: "Requests" },
-  { id: "mark", name: "Mark online" },
-];
-
 /**
- * Online attendance for in-person classes (docs/app/ONLINE_ATTENDANCE.md):
- * the students' requests to approve or not, one or many, with Undo; and Mark
- * online, for students the admin marks directly (pick students, then classes
- * or every chosen weekday between two dates; the count first, then Confirm).
+ * Mark online: for students the admin marks directly (pick students, then
+ * classes or every chosen weekday between two dates; the count first, then
+ * Confirm). What students ask for is on the Requests page.
  */
 export function AdminOnlineScreen() {
-  const [tab, setTab] = React.useState<Tab>("requests");
-  const q = useOnlineQueue();
   const [range, setRangeState] = React.useState(() => ({ from: todayIST(), to: addDays(todayIST(), 30) }));
-  const opts = useOnlineAssign(range.from, range.to);
+  const q = useOnlineAssign(range.from, range.to);
   const { refresh, refreshing } = useRefreshAdmin();
   const d = q.data;
-  const cohorts = d?.cohorts.length ? d.cohorts : (opts.data?.cohorts ?? []);
-  const cohortId = d?.cohortId ?? opts.data?.cohortId ?? null;
-  const off = (d && !d.ready) || (tab === "mark" && opts.data && !opts.data.ready);
-  const waiting = d?.counts.pending ?? 0;
+  const cohortId = d?.cohortId ?? null;
   return (
-    <Screen listSlot testID="admin-online" title="Online attendance" lead={waiting ? `${waiting} waiting` : undefined} onRefresh={refresh} refreshing={refreshing}>
+    <Screen listSlot testID="admin-online" title="Mark online" onRefresh={refresh} refreshing={refreshing}>
       {q.isError && !d ? (
         <EmptyState title="Could not load. Pull to try again." body={reasonOf(q.error)} testID="online-error" />
       ) : !d ? (
         <ClinicRequestsSkeleton />
-      ) : off ? (
+      ) : !d.ready ? (
         NOT_SET_UP
       ) : (
         <View style={{ gap: space[4] }}>
-          {cohorts.length > 1 && cohortId ? <Pills label="Cohort" value={cohortId} onChange={(id) => cohortStore.set({ id })} options={cohorts} testID="online-cohort" /> : null}
-          <ScrollTabs tabs={TABS} value={tab} onChange={setTab} />
-          {tab === "requests" ? (
-            <RequestsPart key={`r-${cohortId}`} q={q} />
-          ) : opts.data ? (
-            <MarkPart key={`m-${cohortId}`} o={opts.data} from={range.from} to={range.to} setRange={(from, to) => setRangeState({ from, to })} />
-          ) : opts.isError ? (
-            <EmptyState title="Could not load. Pull to try again." body={reasonOf(opts.error)} />
-          ) : (
-            <ClinicRequestsSkeleton />
-          )}
+          {d.cohorts.length > 1 && cohortId ? <Pills label="Batch" value={cohortId} onChange={(id) => cohortStore.set({ id })} options={d.cohorts} testID="online-cohort" /> : null}
+          <MarkPart key={`m-${cohortId}`} o={d} from={range.from} to={range.to} setRange={(from, to) => setRangeState({ from, to })} />
         </View>
       )}
     </Screen>

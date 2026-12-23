@@ -14,7 +14,7 @@ import { Button, Field, Row, Sheet, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { space } from "@/theme";
 import { useRefreshAdmin } from "@/admin/api";
-import { todayIST } from "../logic";
+import { caseTarget, todayIST } from "../logic";
 import type { OpdPlan } from "../contract";
 import {
   boardMeta,
@@ -539,7 +539,7 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
         items={[
           {
             label: "Cases",
-            value: `${row.cases.done} of ${row.cases.required}${row.cases.offline ? ` (${row.cases.offline} offline)` : ""}`,
+            value: `${row.cases.done} of ${caseTarget(row.cases.required, row.cases.extra ?? 0)}${row.cases.offline ? ` (${row.cases.offline} offline)` : ""}`,
           },
           { label: "Internship", value: row.duration?.label ?? "Not given" },
           {

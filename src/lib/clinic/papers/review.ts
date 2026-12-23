@@ -191,6 +191,14 @@ export async function reviewPaper(db: Db, who: Staff, paperId: string, body: z.i
   await assertCohortOpen(db, p.cohort_id);
   if (!DECIDABLE.includes(p.status)) throw new ApiFail("conflict", p.status === "superseded" ? "A newer version of this paper was uploaded. Review that one." : "This paper has no file yet.");
   const note = body.note?.trim() || null;
+  const caseRec = needStep((await db.from("clinic_case_records").select("*").eq("id", p.case_id).maybeSingle()) as Res<CaseRecordRow>, null as CaseRecordRow | null);
+  // The one PDF of an OPD day (23 Dec 2026) also counts the cases and the attendance: older app versions decide it here.
+  const visits = await import("../visit-cases");
+  if (await visits.isOpenVisitPaper(db, caseRec)) {
+    if (body.decision === "approve") await visits.acceptVisit(db, who, p.id, now, notify);
+    else await visits.sendVisitBack(db, who, p.id, note ?? undefined, now, notify);
+    return adminPaperView(db, await loadPaper(db, paperId), caseRec);
+  }
   if (body.decision !== "approve" && !note) throw new ApiFail("bad_request", "Write a note for the student: what to change, or why it is not accepted.");
   const status = body.decision === "approve" ? "approved" : body.decision === "changes" ? "changes_requested" : "rejected";
   const was = p.status;
@@ -199,7 +207,7 @@ export async function reviewPaper(db: Db, who: Staff, paperId: string, body: z.i
   const upd = (await db.from("clinic_case_papers").update(patch).eq("id", p.id).in("status", [...DECIDABLE])) as Res<unknown>;
   if (upd.error?.code === "23505") throw new ApiFail("conflict", "A newer version of this paper was uploaded. Review that one.");
   needStep(upd, null);
-  const rec = needStep((await db.from("clinic_case_records").select("*").eq("id", p.case_id).maybeSingle()) as Res<CaseRecordRow>, null as CaseRecordRow | null);
+  const rec = caseRec;
   await logEvent(db, {
     cohort_id: p.cohort_id,
     user_id: p.user_id,

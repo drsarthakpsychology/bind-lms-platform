@@ -21,7 +21,7 @@ import { OnlineAsk, OnlineRow, type OnlineActions } from "./online-panel";
 export type LeaveView = "leave" | "online" | "requests";
 
 const VIEWS: { id: LeaveView; label: string }[] = [
-  { id: "leave", label: "Leave" },
+  { id: "leave", label: "I can't come" },
   { id: "online", label: "Attend online" },
   { id: "requests", label: "My requests" },
 ];

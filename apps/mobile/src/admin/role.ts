@@ -15,6 +15,8 @@ export type AdminRole = "super" | "view";
 /** Every admin action that changes something. */
 export type AdminAction =
   | "lock"
+  | "batches"
+  | "address"
   | "unlock"
   | "login-link"
   | "allow-phone-change"

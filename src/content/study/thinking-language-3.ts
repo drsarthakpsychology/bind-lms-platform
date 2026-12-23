@@ -606,7 +606,7 @@ Q: The finding that losses weigh more heavily than equal gains is part of:
 - Mental models theory
 > Loss aversion is central to prospect theory.
 
-Q: According to Flavell, "I know I remember better when I write things down" is metacognitive knowledge about:
+Q: According to Flavell, "I am better at remembering faces than names" is metacognitive knowledge about:
 - Tasks
 - *Persons
 - Strategies

@@ -1,4 +1,5 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import type { Profile } from "@/lib/auth/session";
 import { decideApiAccess, gatesNeedFlags, type ApiGate, type BlocksInput } from "@/lib/auth/api-gate";
 import { isAdminLike } from "@/lib/auth/guards";
@@ -135,7 +136,7 @@ function buildContent(): Doc[] {
   }
   const medNames = new Set(MEDS.map((m) => m.name.toLowerCase()));
   try {
-    for (const r of referenceIndex({ full: false })) {
+    for (const r of referenceIndex()) {
       // A medicine already has its own page under Medicines.
       if (r.kind === "medicine" && medNames.has(r.label.toLowerCase())) continue;
       // A card that became a typed Quick Note is found as that note.
@@ -222,7 +223,8 @@ async function studentDocs(now: number): Promise<Doc[]> {
   if (studentCache && now - studentCache.at < TTL) return studentCache.docs;
   const admin = createAdminClient();
   const { data } = await allRows(() => admin.from("profiles").select("id, email, name, roll_number, mobile_number").eq("role", "student").order("id"));
-  const docs = (data ?? []).map((p) => {
+  const sight = await adminSight();
+  const docs = (data ?? []).filter((p) => !sight.hiddenPeople.has(String(p.id))).map((p) => {
     const email = String(p.email ?? "");
     const roll = (p.roll_number as string | null) ?? "";
     const id = String(p.id);

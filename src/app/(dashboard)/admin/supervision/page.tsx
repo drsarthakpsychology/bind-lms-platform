@@ -24,7 +24,7 @@ export default async function AdminSupervisionPage() {
   const requested = await loadSignOffRequests(admin);
   const entries = requested.map((e) => ({
     id: e.id,
-    studentEmail: e.studentEmail,
+    studentName: e.studentName?.trim() || e.studentEmail.split("@")[0] || "Student",
     activity: e.activity,
     hours: e.hours,
     date: e.date,

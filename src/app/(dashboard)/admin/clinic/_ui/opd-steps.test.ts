@@ -2,18 +2,16 @@ import { describe, expect, it } from "vitest";
 
 import { comingUp, currentSession } from "./home-logic";
 import { duplicateDestinations, opdSteps, stepOf, stepStatus, type OpdStepFacts } from "./opd-steps-logic";
-import { splitEnded } from "./overview";
 
 const none: OpdStepFacts = { onList: null, filled: null, waiting: null, round: null, requests: null };
 
 describe("OPD steps", () => {
   it("seven steps in the owner's order, every page in exactly one", () => {
     const steps = opdSteps("c1");
-    expect(steps.map((s) => s.label)).toEqual(["OPD list and dates", "Students' answers", "Arrange", "Schedule", "Requests", "Case papers", "Progress"]);
+    expect(steps.map((s) => s.label)).toEqual(["OPD list and dates", "Students' answers", "Arrange", "Schedule", "Requests", "Case PDFs", "Progress"]);
     const places = steps.flatMap((s) => s.places.map((p) => p.id));
     expect(new Set(places).size).toBe(places.length);
     expect(stepOf("leads", steps).id).toBe("arrange");
-    expect(stepOf("fixed", steps).id).toBe("requests");
     expect(steps.every((s) => s.places.every((p) => p.href.includes("cohort=c1")))).toBe(true);
   });
 
@@ -52,10 +50,5 @@ describe("clinic home", () => {
   it("Coming up: after the day, in order, no cancelled", () => {
     const list = [s("c", "2026-12-23", "09:00", "10:00"), s("d", "2026-12-21", "14:00", "15:00"), s("e", "2026-12-21", "09:00", "10:00", "cancelled"), s("f", "2026-12-20", "09:00", "10:00")];
     expect(comingUp(list, "2026-12-20").map((x) => x.id)).toEqual(["d", "c"]);
-  });
-  it("ended batches wait behind Show ended batches, unless open now", () => {
-    const list = [{ id: "a" }, { id: "b", ended: true }, { id: "c", ended: true }];
-    expect(splitEnded(list, "a")).toEqual({ live: [{ id: "a" }], ended: [{ id: "b", ended: true }, { id: "c", ended: true }] });
-    expect(splitEnded(list, "b").live.map((c) => c.id)).toEqual(["a", "b"]);
   });
 });

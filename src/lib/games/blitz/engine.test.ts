@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BLITZ_MS, blitzXp, emptyRun, GRACE_MS, MIN_ANSWER_MS, multiplier, plausible, step, timing } from "./engine";
+import { BLITZ_MS, blitzXp, emptyRun, GRACE_MS, HOLD_RIGHT_MS, HOLD_WRONG_MS, MAX_READING_MS, MIN_ANSWER_MS, moveStart, multiplier, plausible, readingMs, step, timing } from "./engine";
 import { BLITZ_QUESTIONS, blitzDeck, promptOf, questionAt } from "./questions";
 
 describe("blitz scoring", () => {
@@ -29,6 +29,19 @@ describe("blitz scoring", () => {
     expect(timing(0, 900, 900 + MIN_ANSWER_MS - 1)).toEqual({ ok: false, reason: "fast" });
     expect(timing(0, 0, BLITZ_MS + GRACE_MS)).toEqual({ ok: true });
     expect(timing(0, 0, BLITZ_MS + GRACE_MS + 1)).toEqual({ ok: false, reason: "over" });
+  });
+
+  it("gives back the time an answer is shown and the reading time of a long question", () => {
+    expect(readingMs({ prompt: "Lithium can raise calcium.", options: ["True", "False"] })).toBe(0);
+    const long = { case: "word ".repeat(30), prompt: "Which one?", options: ["a", "b", "c", "d"] };
+    expect(readingMs(long)).toBeGreaterThan(1000);
+    expect(readingMs({ ...long, case: "word ".repeat(300) })).toBe(MAX_READING_MS);
+    expect(moveStart(0, 20_000, true, 0)).toBe(HOLD_RIGHT_MS);
+    expect(moveStart(0, 20_000, false, 2000)).toBe(HOLD_WRONG_MS + 2000);
+    // Never more than a full clock, never earlier, and a finished round is not reopened.
+    expect(moveStart(0, 500, false, 5000)).toBe(500);
+    expect(moveStart(2000, 1500, true, 0)).toBe(2000);
+    expect(moveStart(0, BLITZ_MS, true, 5000)).toBe(0);
   });
 
   it("XP: nothing for no right answers, capped at 40", () => {

@@ -23,10 +23,10 @@ describe("reminder switches answer on the tap", () => {
     await act(async () => pending.shift()!({ ok: true, prefs: { ...prefs, opdDay: false }, synced: true }));
     expect(sw("OPD day").getAttribute("aria-checked")).toBe("false");
 
-    await act(async () => fireEvent.click(sw("Log your cases")));
-    expect(sw("Log your cases").getAttribute("aria-checked")).toBe("false");
+    await act(async () => fireEvent.click(sw("Send your cases")));
+    expect(sw("Send your cases").getAttribute("aria-checked")).toBe("false");
     await act(async () => pending.shift()!({ ok: false, error: "Too many changes. Wait a minute." }));
-    expect(sw("Log your cases").getAttribute("aria-checked")).toBe("true");
+    expect(sw("Send your cases").getAttribute("aria-checked")).toBe("true");
     expect(screen.getByRole("alert").textContent).toBe("Too many changes. Wait a minute.");
     // The earlier, saved change is untouched by the failed one.
     expect(sw("OPD day").getAttribute("aria-checked")).toBe("false");

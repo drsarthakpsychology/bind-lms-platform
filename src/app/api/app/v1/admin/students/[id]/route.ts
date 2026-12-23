@@ -1,7 +1,7 @@
 import { isSuperAdmin } from "@/lib/auth/guards";
 import { loadStudentDetail } from "@/lib/analytics/activity";
 import { loadStudentTasks } from "@/lib/admin/submissions-review";
-import { realRoster, studentRow } from "@/lib/app-api/admin";
+import { rosterStudent, studentRow } from "@/lib/app-api/admin";
 import { studentDeviceState } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
 import { appRoute } from "@/lib/app-api/route";
@@ -13,14 +13,13 @@ export const runtime = "nodejs";
 /** GET /api/app/v1/admin/students/:id: the roster row, the app phone, 30 days of activity (the website's loadStudentDetail) and their lecture tasks. */
 export const GET = appRoute<{ id: string }>({ auth: "admin" }, async ({ user, params }): Promise<AdminStudent> => {
   if (!uuid.safeParse(params.id).success) throw new ApiFail("not_found");
-  const [rows, detail, phone, tasks] = await Promise.all([
-    realRoster(),
+  const [row, detail, phone, tasks] = await Promise.all([
+    rosterStudent(params.id),
     loadStudentDetail(params.id),
     studentDeviceState(params.id, "student"),
     // Optional: a failed read leaves the field out, the rest still answers.
     loadStudentTasks(params.id).catch(() => null),
   ]);
-  const row = rows.find((r) => r.id === params.id);
   if (!row) throw new ApiFail("not_found");
   const d = detail as { recent?: { at: string; what: string }[] } | null;
   const base = studentRow(row);

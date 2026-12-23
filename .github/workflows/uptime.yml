@@ -24,21 +24,32 @@ jobs:
       R2_BACKUP_BUCKET: ${{ secrets.R2_BACKUP_BUCKET }}
     steps:
       - name: Check the secrets are set
+        id: secrets
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
         run: |
-          missing=0
-          for n in SITE_URL R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ACCOUNT_ID R2_BACKUP_BUCKET; do
-            if [ -z "${!n:-}" ]; then echo "::error::GitHub secret $n is missing or empty."; missing=1; fi
+          # Only the address is needed to check the site. Without the storage
+          # secrets the check still runs; it just cannot count failures in a row.
+          SITE="${SITE_URL:-${APP_URL:-}}"
+          if [ -z "$SITE" ]; then echo "::error::GitHub secret SITE_URL (or APP_URL) is missing, so there is nothing to check."; exit 1; fi
+          counter=1
+          for n in R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ACCOUNT_ID R2_BACKUP_BUCKET; do
+            if [ -z "${!n:-}" ]; then echo "::warning::GitHub secret $n is not set: failures in a row are not counted."; counter=0; fi
           done
-          exit $missing
+          echo "SITE_URL=$SITE" >> "$GITHUB_ENV"
+          echo "counter=$counter" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v4
+        if: steps.secrets.outputs.counter == '1'
 
       - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.counter == '1'
         with:
           node-version: 22
           cache: npm
 
       - name: Install
+        if: steps.secrets.outputs.counter == '1'
         run: npm ci --no-audit --no-fund
 
       - name: Check /api/health
@@ -46,7 +57,7 @@ jobs:
         run: |
           set -uo pipefail
           # The site being down is what we measure, so a failed request is recorded as 000, not hidden.
-          HOST="${SITE_URL#https://}"
+          HOST="${SITE_URL#http*://}"
           CODE=$(curl -sS -o /tmp/health.json -w "%{http_code}" --retry 2 --retry-delay 15 --max-time 20 "https://${HOST%/}/api/health") || CODE=000
           echo "health answered: $CODE"
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
@@ -54,6 +65,7 @@ jobs:
       # The failure counter lives in R2 so "two failed checks in a row" spans runs.
       - name: Update failure counter (R2 state object)
         id: track
+        if: steps.secrets.outputs.counter == '1'
         env:
           CODE: ${{ steps.health.outputs.code }}
         run: |
@@ -68,7 +80,33 @@ jobs:
           if [ "$CODE" = "200" ]; then NEXT=0; else NEXT=$((CURRENT + 1)); fi
           echo "$NEXT" | npx tsx scripts/s3.ts put "$R2_BACKUP_BUCKET" "$STATE_KEY" -
           echo "consecutive=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "before=$CURRENT" >> "$GITHUB_OUTPUT"
           echo "failed checks in a row: $NEXT"
+
+      # The site answers: it tells the admin (bell and phone) that it was down, or that the alert email is not set up.
+      - name: Tell the admin inside the website
+        if: steps.health.outputs.code == '200'
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          HAS_KEY: ${{ secrets.RESEND_API_KEY != '' }}
+          HAS_EMAIL: ${{ secrets.ALERT_EMAIL != '' }}
+          FAILED: ${{ steps.track.outputs.before }}
+        run: |
+          set -uo pipefail
+          if [ -z "${CRON_SECRET:-}" ]; then echo "::warning::GitHub secret CRON_SECRET is not set: the website cannot be told."; exit 0; fi
+          email=1
+          if [ "$HAS_KEY" != true ] || [ "$HAS_EMAIL" != true ]; then email=0; fi
+          HOST="${SITE_URL#http*://}"
+          curl -fsS --max-time 60 -H "Authorization: Bearer ${CRON_SECRET}" \
+            "https://${HOST%/}/api/internal/cron?task=uptime&failed=${FAILED:-0}&email=${email}" -o /dev/null \
+            || echo "::warning::The website did not take the notice."
+
+      # Without the counter, a check that got no answer is itself the alarm.
+      - name: Fail when the site is down and failures are not counted
+        if: steps.secrets.outputs.counter == '0' && steps.health.outputs.code != '200'
+        run: |
+          echo "::error::The website did not answer (${{ steps.health.outputs.code }})."
+          exit 1
 
   # Site down for two checks in a row (and only on the 2nd, so one outage is one email).
   down:
@@ -86,4 +124,4 @@ jobs:
     uses: ./.github/workflows/_failure-alert.yml
     secrets: inherit
     with:
-      what: The uptime check itself FAILED
+      what: The hourly website check FAILED (the site did not answer, or the check broke)

@@ -87,8 +87,8 @@ Then one open question, and **silence**: “What brings you here today?” Let t
 | 6 | Treatment so far, with doses and adherence | “What has been tried, and did you take it as advised?” |
 | 7 | Family history | “Has anyone in the family had similar problems, or any mental illness?” |
 | 8 | Personal history: birth to now, education, work, marriage | “Tell me a bit about growing up.” |
-| 9 | Substances | “How much do you drink or smoke, and anything else?” |
-| 10 | Premorbid personality | “Before all this began, what kind of person were you?” |
+| 9 | Premorbid personality | “Before all this began, what kind of person were you?” |
+| 10 | Substances | “How much do you drink or smoke, and anything else?” |
 
 :::trap The one step you must never skip
 Ask about suicide directly, in every interview. Asking does not put the idea in someone's head; not asking can miss the most important fact of the day.
@@ -1036,12 +1036,12 @@ Described by his elder brother as sociable and easy-going before the illness: ha
 :::
 
 :::mcq
-Q: A 22-year-old is described by his parents as always shy, with few friends and an interest in reading alone. Now he is suspicious and hears voices. In the history, this description of him belongs under:
+Q: A 22-year-old man now hears voices and is suspicious. His parents say that before he fell ill he was always shy, had few friends and liked reading alone. Under which heading of the history do you write what he was like before the illness?
 - Present illness
 - *Premorbid personality
 - Mental state examination
 - Family history
-> Premorbid personality is how the person was before the illness; it helps judge change and prognosis.
+> Shyness, few friends and reading alone describe him before the illness, so they go under premorbid personality. The voices and suspicion go under present illness.
 :::
 
 ## 1.7 Special situations [core][beginner]

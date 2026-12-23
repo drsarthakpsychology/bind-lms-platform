@@ -1,5 +1,6 @@
 import "server-only";
-import { loadHiddenIds, loadRemovedIds } from "@/lib/people/hidden-ids";
+import { adminSight } from "@/lib/people/sight";
+import { loadRemovedIds } from "@/lib/people/hidden-ids";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { loadTaskRosterAll, type RosterStudent } from "@/lib/admin/task-roster";
@@ -342,7 +343,7 @@ async function buildLecture(
   shared: { links: LinkFacts[]; lectureOfTask: Map<string, string>; excluded: Set<string> },
   rosterRead?: Promise<RosterStudent[]>,
 ): Promise<Built> {
-  const [settings, roster, subs] = await Promise.all([readTaskSettings(admin as never, [t.id]), rosterRead ?? loadTaskRosterAll(lessonId), readSubmissions(admin, [t.id], true)]);
+  const [settings, roster, subs] = await Promise.all([readTaskSettings(admin as never, [t.id]), rosterRead ?? loadTaskRosterAll(lessonId, { seenOnly: true }), readSubmissions(admin, [t.id], true)]);
   const st = settings.get(t.id) ?? DEFAULT_TASK_SETTINGS;
   const task: LectureTask = { id: t.id, title: t.title, kind: t.kind, kindLabel: TASK_KIND_LABELS[t.kind], dueAt: t.dueAt, allowLate: t.allowLate, published: t.published, required: st.required, maxMarks: st.maxMarks };
 
@@ -393,7 +394,7 @@ async function buildLecture(
 }
 
 async function excludedIds(): Promise<Set<string>> {
-  const [hidden, removed] = await Promise.all([loadHiddenIds().catch(() => new Set<string>()), loadRemovedIds().catch(() => new Set<string>())]);
+  const [hidden, removed] = await Promise.all([adminSight().then((x) => x.hiddenPeople), loadRemovedIds().catch(() => new Set<string>())]);
   return new Set([...hidden, ...removed]);
 }
 
@@ -492,7 +493,7 @@ export async function loadCourseTaskStats(courseId: string, opts: { withRows?: b
   const rosterFor = (lessonId: string) => {
     const k = keyOf.get(lessonId) ?? lessonId;
     let p = rosterBy.get(k);
-    if (!p) rosterBy.set(k, (p = loadTaskRosterAll(lessonId)));
+    if (!p) rosterBy.set(k, (p = loadTaskRosterAll(lessonId, { seenOnly: true })));
     return p;
   };
 
@@ -676,7 +677,7 @@ export async function loadSubmissionReview({ courseFilter, assignmentFilter, sta
   }
 
   const needle = (q ?? "").trim().toLowerCase();
-  const hidden = await loadHiddenIds();
+  const hidden = (await adminSight()).hiddenPeople;
   const enriched = ((submissions ?? []) as Row[])
     .filter((s) => !hidden.has(s.user_id as string))
     .map((s) => {

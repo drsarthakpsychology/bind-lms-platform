@@ -79,7 +79,7 @@ describe("against the current server", () => {
     serve(false);
     await render(<TodayBlock />);
     await wf(() => expect(screen.getByTestId("today-opd-plan")).toBeTruthy());
-    expect(screen.getByText("Case papers to upload: 1")).toBeTruthy();
+    expect(screen.getByText("Case PDFs to send: 1")).toBeTruthy();
   });
   it("availability shows the form and the stretches with their state", async () => {
     serve(false);

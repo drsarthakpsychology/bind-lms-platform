@@ -259,8 +259,8 @@ export function TestRunner({
   /** The score to save and report, from this round's (default: this round's). Called after the answers are remembered. */
   scoreOf?: (round: { right: number; total: number }) => { right: number; total: number };
   /**
-   * Module tests: the server grades the picks and keeps the result (the
-   * certificate counts it). The items then come without answers; the score and
+   * Module tests and checkpoints: the server grades the picks (and keeps a
+   * module test's result: the certificate counts it). The items then come without answers; the score and
    * the answers to review come back from the server after Submit.
    */
   grade?: (moduleId: string, picks: Record<string, number>) => Promise<ModuleTestGrade>;
@@ -313,12 +313,14 @@ export function TestRunner({
       return;
     }
     const ok = new Map((r.review ?? []).map((q) => [q.key, q.correct]));
-    noteAnswers(historyTool, items.map((m) => ({ item: mcqKey(moduleId, m), correct: ok.get(mcqKey(moduleId, m)) ?? false })));
+    noteAnswers(historyTool, items.map((m) => ({ item: mcqKey(moduleId, m), correct: ok.get(mcqKey(moduleId, m)) ?? false })), { server: r.kept !== true });
+    const round = { right: r.right, total: r.total };
+    const score = scoreOf ? scoreOf(round) : round;
     const s = getLearnState();
-    if (s) setLearnState(recordTest(s, moduleId, r.right, r.total, istToday()));
+    if (s) setLearnState(recordTest(s, moduleId, score.right, score.total, istToday()));
     setGraded(r);
     setDone(true);
-    onDone?.(r.right, r.total);
+    onDone?.(score.right, score.total);
     toTop();
   }
 

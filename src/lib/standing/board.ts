@@ -31,8 +31,14 @@ export type StandingRow = {
   rank: number;
 };
 
-/** How long one read of the whole board is shared between requests. */
-export const STANDING_TTL_SECONDS = 60;
+/**
+ * How long one read of the whole board is shared between requests. The totals
+ * are quick by themselves (23 Dec 2026: 16 ms, at most 2 s over 1,500 calls);
+ * the 20 to 28 second waits were reads queueing while the database was busy.
+ * So the cure is to ask less often: after five minutes the shared copy is
+ * still shown at once while a new one is read in the background.
+ */
+export const STANDING_TTL_SECONDS = 300;
 
 /** How long the last good board may stand in while the database cannot be read (per server). */
 export const STANDING_LAST_GOOD_MS = 6 * 60 * 60 * 1000;
@@ -42,7 +48,7 @@ type Board = { rows: StandingRow[] };
 /**
  * A read of the board that did not finish. Nothing is built from the part
  * that did arrive: half a board would rank students wrongly, and it would be
- * shared with everyone for a minute.
+ * shared with everyone for minutes.
  */
 export class StandingReadError extends Error {
   readonly standingRead = true;
@@ -115,7 +121,7 @@ const sharedStanding = unstable_cache(() => loadStandingFresh(), ["standing-boar
 const functionMissing = (e: { code?: string; message?: string }) => e.code === "PGRST202" || e.code === "42883";
 
 /**
- * The board read straight from the database (for jobs that settle results and must not use a copy up to a minute old).
+ * The board read straight from the database (for jobs that settle results and must not use a copy up to a few minutes old).
  * Throws StandingReadError when any part of the read fails; it never answers with a part of the board.
  */
 export async function loadStandingFresh(): Promise<Board> {

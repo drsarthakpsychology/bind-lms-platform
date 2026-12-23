@@ -1,3 +1,4 @@
+import { studentsToMainLibrary } from "@/lib/meds/old-library";
 import Link from "next/link";
 import { ChevronDown, Pill } from "lucide-react";
 import { mechanismIndex } from "@/lib/psychopharm/store";
@@ -18,6 +19,7 @@ import { uiV2 } from "@/lib/ui/v2-server";
  * drugs reveal as 48px rows instead of a ~30px pill wall.
  */
 export default async function LearnPage() {
+  await studentsToMainLibrary();
   const groups = mechanismIndex();
   if (await uiV2()) {
     // New design: one fold per receptor group, the drugs as rows inside. Same data.

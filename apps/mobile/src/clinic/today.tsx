@@ -8,7 +8,7 @@ import { Enter, Press } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { useClinicToday } from "./api";
 import type { ClinicToday } from "./contract";
-import { isOpdKind, opdLine, todayIST } from "./logic";
+import { offerScan, opdLine, todayIST } from "./logic";
 import { PLAN_WORDS } from "./plan";
 import { openLink } from "./parts";
 import { SessionLine2, StoneList } from "./ui";
@@ -42,20 +42,20 @@ export function HeadLink({ label, onPress, testID }: { label: string; onPress: (
  */
 export const TodayBlockView = React.memo(function TodayBlockView({ d }: { d: ClinicToday }) {
   const c = useTheme();
-  // Only a class (or another session that is not OPD): the admin marks OPD.
-  const scannable = d.sessions.some((s) => !isOpdKind(s.kind) && s.status !== "cancelled" && s.mine && (s.mine.state === "open" || s.mine.state === "in"));
+  // Hidden only when today is known to be OPD only: the admin marks OPD.
+  const scannable = offerScan(d);
   const empty = !d.sessions.length && !d.opd;
   // Adaptive OPD: the next planned day (when it is not today, which the OPD stone above already shows) and papers to upload. One stone, only when there is something.
   const p = d.opdPlan;
   const planNext = p?.next && !(d.opd && p.next.date === d.date) ? PLAN_WORDS.next(p.next, d.date || todayIST()) : "";
-  const planPapers = p?.papersDue ? `Case papers to upload: ${p.papersDue}` : "";
+  const planPapers = p?.papersDue ? `Case PDFs to send: ${p.papersDue}` : "";
   const plan = !!(planNext || planPapers);
   return (
     <View style={{ gap: space[1] }}>
       <Label action={<HeadLink label="Week" onPress={() => go("/clinic/schedule")} testID="today-week" />}>Your day</Label>
       <View testID="clinic-today" style={{ gap: space[3] }}>
         {d.opd ? (
-          <Stone testID="today-opd" onPress={() => go("/clinic/opd")} accessibilityLabel={`${opdLine(d.opd)}${d.opd.place ? `, ${d.opd.place}` : ""}. Opens OPD cases`}>
+          <Stone testID="today-opd" onPress={() => go("/clinic/opd")} accessibilityLabel={`${opdLine(d.opd)}${d.opd.place ? `, ${d.opd.place}` : ""}. Opens My OPD`}>
             <View style={{ flexDirection: "row", gap: space[3], alignItems: "center" }}>
               <IconDot icon={Hospital} />
               <View style={{ flex: 1, minWidth: 0 }}>
@@ -111,13 +111,13 @@ export const TodayBlockView = React.memo(function TodayBlockView({ d }: { d: Cli
           </Stone>
         ) : null}
         {d.logsDue ? (
-          <Stone testID="today-to-log" onPress={() => go("/clinic/opd")} style={{ borderRadius: 26 }} accessibilityLabel={d.logsDue === 1 ? "Log your cases for your last OPD visit" : `Log your cases for ${d.logsDue} OPD visits`}>
+          <Stone testID="today-to-log" onPress={() => go("/clinic/papers")} style={{ borderRadius: 26 }} accessibilityLabel={d.logsDue === 1 ? "Send your cases for your last OPD day" : `Send your cases for ${d.logsDue} OPD days`}>
             <View style={{ flexDirection: "row", gap: space[3], alignItems: "center" }}>
               <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.warnBg, alignItems: "center", justifyContent: "center" }}>
                 <ClipboardPen size={18} color={c.warnFg} />
               </View>
               <T v="bodyStrong" style={{ flex: 1 }}>
-                {d.logsDue === 1 ? "Log your cases for your last OPD visit" : `Log your cases for ${d.logsDue} OPD visits`}
+                {d.logsDue === 1 ? "Send your cases for your last OPD day" : `Send your cases for ${d.logsDue} OPD days`}
               </T>
               <ChevronRight size={18} color={c.muted} />
             </View>

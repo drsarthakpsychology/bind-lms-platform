@@ -1,0 +1,36 @@
+// @vitest-environment jsdom
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import type { ClinicMyVisitCases, ClinicVisitCase } from "@/lib/app-api/contract";
+import { PATIENT_DETAILS } from "./format";
+import { VisitSend } from "./visit-send";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+
+const day: ClinicVisitCase = { assignmentId: "a1", date: "2026-12-21", batch: "morning", start: null, end: null, state: "to_send", cases: null, paperId: null, fileName: null, sentAt: null, note: null, canSend: true };
+const data: ClinicMyVisitCases = { v: 1, ready: true, cohortId: "c1", maxBytes: 1e7, visits: [day] };
+const pdf = (name: string) => new File(["%PDF-1.7 a page"], name, { type: "application/pdf" });
+
+describe("sending an OPD day", () => {
+  it("nothing is uploaded until the student ticks that the patient's details are removed; a new file needs a new tick", async () => {
+    const start = vi.fn(async () => ({ ok: true as const, data: { paperId: "p1", uploadUrl: "https://r2/x", method: "PUT" as const, headers: {}, expiresAt: "", maxBytes: 1e7 } }));
+    const send = vi.fn(async () => ({ ok: true as const, data: { ...day, state: "waiting" as const, cases: 2, paperId: "p1" } }));
+    const { container } = render(<VisitSend data={data} actions={{ start, send, link: vi.fn() }} put={async () => 200} />);
+    const choose = (f: File) => act(async () => void fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [f] } }));
+    const go = () => act(async () => void fireEvent.submit(container.querySelector("form")!));
+    const tick = () => screen.getByRole<HTMLInputElement>("checkbox", { name: PATIENT_DETAILS.tick });
+
+    expect(screen.getByText(PATIENT_DETAILS.remind)).toBeTruthy();
+    await choose(pdf("a.pdf"));
+    await go();
+    expect(screen.getByRole("alert").textContent).toBe(PATIENT_DETAILS.missing);
+    expect(start).not.toHaveBeenCalled();
+    fireEvent.click(tick());
+    await choose(pdf("b.pdf"));
+    expect(tick().checked).toBe(false);
+    fireEvent.click(tick());
+    await go();
+    expect(send).toHaveBeenCalledWith("a1", { paperId: "p1", cases: 2, detailsRemoved: true });
+  });
+});

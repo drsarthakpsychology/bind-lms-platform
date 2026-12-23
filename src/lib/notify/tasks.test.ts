@@ -118,6 +118,15 @@ describe("ended batches", () => {
   });
 });
 
+describe("a running batch the admin unticked in Batches I see", () => {
+  it("still gets the new task, the due reminder and the admin's reminder", async () => {
+    db.tables.feature_flags = [{ key: "batch:co1", status: "off" }];
+    expect((await notifyTaskLive(A)).sent).toBe(2);
+    expect((await runTaskReminders(at(0))).sent).toBe(2);
+    expect((await remindNotSent(L, "admin", at(0))).sent).toBe(2);
+  });
+});
+
 describe("timed reminders", () => {
   it("sends 'due tomorrow' in the soon window to must-do students who sent nothing, once", async () => {
     db.tables.submissions = [{ id: "s1", assignment_id: A, user_id: "b", status: "pending_review" }];

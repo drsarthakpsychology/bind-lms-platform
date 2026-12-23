@@ -28,9 +28,10 @@ import { ENROL_OPTIONS, isEnrolFilter, isEnrolled, keepEnrol, type EnrolFilter }
 import { cn } from "@/lib/utils";
 import { SaveError } from "@/components/ds/save";
 import { useRowPatches } from "@/components/admin/optimistic";
-import { Empty, Notice, RowItem, Rows, Status, btn, control, nameLink, table, type Tone } from "../_v2/kit";
+import { Empty, RowItem, Rows, Status, btn, control, nameLink, table, type Tone } from "../_v2/kit";
 import { EmailCompose, type Allowance } from "../forms/email-compose";
-import { emailPeople, logActivity, logWhatsApp, markPaid, sendInvite, sendWaitingPeopleEmails, setStage } from "./actions";
+import { WaitingLink } from "@/components/admin/waiting-link";
+import { emailPeople, logActivity, logWhatsApp, markPaid, sendInvite, setStage } from "./actions";
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" }) : "");
 const STAGE_TONE: Partial<Record<StageId, Tone>> = { joined: "ok", new: "info", not_interested: "quiet", no_reply: "quiet" };
@@ -159,8 +160,6 @@ export function PipelineV2({
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set());
   const [compose, setCompose] = React.useState<string[] | null>(null);
   const [wa, setWa] = React.useState<string[] | null>(null);
-  const [draining, setDraining] = React.useState(false);
-  const [drainNote, setDrainNote] = React.useState<string | null>(null);
 
   const set = (patch: Partial<State>) => {
     const next = { ...s, ...patch };
@@ -205,30 +204,7 @@ export function PipelineV2({
   return (
     <div className={cn("flex min-w-0 flex-col gap-4", selected.size > 0 && "pb-24 md:pb-0")}>
       <SaveError message={rowError} />
-      {waiting > 0 ? (
-        <Notice className="flex-wrap items-center justify-between">
-          <span className="min-w-0">
-            <span className="font-semibold type-num">{waiting}</span> pipeline email{waiting === 1 ? " is" : "s are"} waiting for today&apos;s allowance.
-            {drainNote ? <span className="ml-2" role="status">{drainNote}</span> : null}
-          </span>
-          {canWrite ? (
-            <button
-              type="button"
-              className={btn.quiet}
-              disabled={draining || !allowance.configured}
-              onClick={async () => {
-                setDraining(true);
-                const r = await sendWaitingPeopleEmails().catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", sent: 0, failed: 0, left: waiting }));
-                setDraining(false);
-                setDrainNote(r.error ? r.error : r.sent ? `${r.sent} sent${r.left ? `, ${r.left} still waiting` : ""}.` : "Today's allowance is used up. Try tomorrow.");
-                router.refresh();
-              }}
-            >
-              {draining ? <Loader2 className="animate-spin" aria-hidden /> : null} Send waiting emails
-            </button>
-          ) : null}
-        </Notice>
-      ) : null}
+      <WaitingLink waiting={waiting} />
 
       {/* Quick views: each one answers "who do I connect with?" */}
       <nav aria-label="Quick views" className="min-w-0 border-b border-[var(--ds-hairline)]">

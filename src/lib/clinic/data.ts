@@ -1,4 +1,6 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
+import { isRemovedAccount } from "@/lib/people/removal-rules";
 import { allRows } from "@/lib/db/all-rows";
 import type { ClinicBatch, ClinicLeaveBalance, ClinicMySession, ClinicTrackerRow, ClinicVisit } from "@/lib/app-api/contract";
 import { tableMissing } from "@/lib/app-api/devices";
@@ -79,9 +81,9 @@ export type Person = { userId: string; name: string | null; roll: string | null;
 export async function cohortStudents(db: Db, cohortId: string): Promise<Person[]> {
   const members = await fetchAll<{ user_id: string; added_at: string | null }>(() => db.from("cohort_members").select("user_id, added_at").eq("cohort_id", cohortId));
   if (!members.length) return [];
-  const people: { id: string; name: string | null; roll_number: string | null; role: string; email?: string | null; is_test?: boolean | null }[] = [];
+  const people: { id: string; name: string | null; roll_number: string | null; role: string; email?: string | null; is_test?: boolean | null; status?: string | null; block_reason?: string | null }[] = [];
   for (const ids of chunk(members.map((m) => m.user_id))) {
-    people.push(...must(await db.from("profiles").select("id, name, roll_number, role, email, is_test").in("id", ids), []));
+    people.push(...must(await db.from("profiles").select("id, name, roll_number, role, email, is_test, status, block_reason").in("id", ids), []));
   }
   const byId = new Map(people.map((p) => [p.id, p]));
   // Test and robot accounts never count for a real cohort (trackers, OPD plan,
@@ -89,7 +91,7 @@ export async function cohortStudents(db: Db, cohortId: string): Promise<Person[]
   const scope = await currentTestScope();
   const counts = (id: string) => {
     const p = byId.get(id);
-    return Boolean(p) && p!.role === "student" && (!isHiddenAccount(p!) || id === scope?.testUserId);
+    return Boolean(p) && p!.role === "student" && !isRemovedAccount(p) && (!isHiddenAccount(p!) || id === scope?.testUserId);
   };
   return members
     .filter((m) => counts(m.user_id))
@@ -109,6 +111,12 @@ export async function cohortList(db: Db): Promise<{ id: string; name: string; st
   return cohortsFor(rows, await currentTestScope()).map((r) => ({ id: r.id, name: r.name, status: r.status ?? null, completed: Boolean(r.completed_at), ended: isEnded(r) }));
 }
 
+/** The cohorts an admin picker offers: the batches the admin sees, plus the one open now (`keep`). */
+export async function seenCohorts(db: Db, keep: string | null | undefined): Promise<Awaited<ReturnType<typeof cohortList>>> {
+  const [every, sight] = await Promise.all([cohortList(db), adminSight()]);
+  return every.filter((c) => c.id === keep || !sight.hiddenCohorts.has(c.id));
+}
+
 /** Test mode on: a row must belong to the admin's test cohort, or the change is refused. */
 export async function assertSandbox(cohortIds: readonly (string | null | undefined)[]): Promise<void> {
   const scope = await currentTestScope();
@@ -118,7 +126,8 @@ export async function assertSandbox(cohortIds: readonly (string | null | undefin
 
 /** The admin's cohort: the one asked for, else the newest active one that has not ended, else the newest that has not ended, else the newest. */
 export async function adminCohort(db: Db, requested: string | null | undefined): Promise<{ cohorts: { id: string; name: string; ended?: true }[]; cohortId: string | null }> {
-  const list = await cohortList(db);
+  // Batches I see: the rest stay out of the picker, but one opened by its own address still opens.
+  const list = await seenCohorts(db, requested);
   // The answer keeps its older shape ({ id, name } each, plus `ended: true` on an ended batch): older app builds read id and name only.
   const cohorts = list.map((c) => (c.ended ? { id: c.id, name: c.name, ended: true as const } : { id: c.id, name: c.name }));
   if (requested) {
@@ -200,6 +209,8 @@ export type Bundle = {
   online?: OnlineMarkRow[] | null;
   /** Approved stretches of OPD days off: an assigned day inside one is excused (leave.ts daysOffCovers). Empty when unreadable. */
   daysOff?: DaysOffRow[];
+  /** OPD days whose case PDF waits for the admin ("waiting") or was sent back ("back"), by assignment id: not missed meanwhile. */
+  sentVisits?: ReadonlyMap<string, "waiting" | "back">;
 };
 
 export async function loadBundle(db: Db, cohortId: string, userId?: string, opts: { now?: number } = {}): Promise<Bundle> {
@@ -227,7 +238,27 @@ export async function loadBundle(db: Db, cohortId: string, userId?: string, opts
   // Online attendance: held marks whose class is over are written now, so every view counts them.
   const online = await marksForBundle(db, cohortId, userId, sessionById, att, opts.now ?? Date.now());
   const daysOff = await approvedDaysOff(db, cohortId, userId);
-  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff };
+  const sentVisits = await openSubmissions(db, cohortId, userId);
+  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff, sentVisits };
+}
+
+/** OPD days with a case PDF not decided yet. Never fails a read: before the papers step there are none. */
+async function openSubmissions(db: Db, cohortId: string, userId?: string): Promise<Map<string, "waiting" | "back">> {
+  const out = new Map<string, "waiting" | "back">();
+  try {
+    const papers = await softAll<{ case_id: string; status: string }>(() => {
+      const q = db.from("clinic_case_papers").select("id, case_id, status").eq("cohort_id", cohortId).in("status", ["submitted", "under_review", "changes_requested"]);
+      return (userId ? q.eq("user_id", userId) : q).order("id");
+    });
+    const waiting = new Set((papers ?? []).filter((p) => p.status !== "changes_requested").map((p) => p.case_id));
+    for (const ids of chunk([...new Set((papers ?? []).map((p) => p.case_id))])) {
+      const r = (await db.from("clinic_case_records").select("id, assignment_id").in("id", ids)) as Res<{ id: string; assignment_id: string | null }[]>;
+      for (const x of r.data ?? []) if (x.assignment_id && out.get(x.assignment_id) !== "waiting") out.set(x.assignment_id, waiting.has(x.id) ? "waiting" : "back");
+    }
+  } catch {
+    // Quiet: the day then reads as before.
+  }
+  return out;
 }
 
 /** Approved stretches of OPD days off. Never fails a read: no table yet (or any error) is no stretches. */
@@ -334,6 +365,7 @@ export function myVisits(b: Bundle, userId: string, today: string): ClinicVisit[
   const leaveMap = approvedLeaveMap(b.leaves.filter((l) => l.user_id === userId));
   const logs = new Map(b.logs.filter((l) => l.user_id === userId).map((l) => [l.assignment_id, l]));
   const attIn = new Set(b.att.filter((a) => a.user_id === userId && a.in_at).map((a) => a.session_id));
+  const absent = new Set(b.att.filter((a) => a.user_id === userId && !a.in_at).map((a) => a.session_id));
   return b.assignments
     .filter((a) => a.user_id === userId)
     .sort((x, y) => x.date.localeCompare(y.date))
@@ -344,6 +376,8 @@ export function myVisits(b: Bundle, userId: string, today: string): ClinicVisit[
         today,
         log: logs.get(a.id) ?? null,
         attended: s ? attIn.has(s.id) : false,
+        sent: b.sentVisits?.get(a.id),
+        markedAbsent: s ? absent.has(s.id) : false,
         onLeave: (s ? leaveMap.has(s.id) : false) || (!(s && attIn.has(s.id)) && !(logs.get(a.id) && !logs.get(a.id)!.absent) && daysOffCovers(b.daysOff, userId, a.date)),
         session: s ? { id: s.id, start: s.start_time.slice(0, 5), end: s.end_time.slice(0, 5), cancelled: s.status === "cancelled" } : null,
       });

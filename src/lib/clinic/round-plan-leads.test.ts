@@ -129,7 +129,7 @@ describe("teams around leads (Cohort 2, 21 Dec 2026)", () => {
     expect(moreLeadsText({ batch: "morning", students: 43, leads: 6, more: 1, biggest: 8 }, 7)).toBe("Morning: 43 students, 6 leads. Teams of 7 at most need 7 morning leads. Pick 1 more morning lead, or make anyway and some teams get 8.");
   });
 
-  it("a time of day with no lead keeps its students unplaced; Make anyway sends them to the other side", () => {
+  it("a time of day with no lead keeps its students unplaced; Make anyway moves only those who did not ask for that time", () => {
     const students = Array.from({ length: 30 }, (_, i) => person(i, i < 24 ? "morning" : "evening"));
     const input: RoundInput = { seed: 7, students, leadIds: [id(0), id(1), id(2)], days: days(12), caseTarget: 7, casesPerVisit: 2, rule: RULE, usedNames: [] };
     const r = makeSchedule(input);
@@ -139,9 +139,13 @@ describe("teams around leads (Cohort 2, 21 Dec 2026)", () => {
       // The six evening students have no evening lead, so they are not placed (but reported, not lost).
       expect(r.plan.people.filter((p) => p.batch === "evening")).toHaveLength(6);
     }
+    // Evening strictly evening (owner, 23 Dec 2026): Make anyway does not put them in the morning.
     const plan = made({ ...input, allowBig: true });
     expect(plan.teams.map((t) => t.batch)).toEqual(["morning", "morning", "morning"]);
-    expect(plan.teams.reduce((n, t) => n + t.members.length, 0)).toBe(30);
+    expect(plan.teams.reduce((n, t) => n + t.members.length, 0)).toBe(24);
+    expect(plan.visits.every((v) => v.batch === "morning" && Number(v.userId.slice(1)) < 24)).toBe(true);
+    const either = made({ ...input, allowBig: true, students: students.map((s) => (s.timePref === "evening" ? { ...s, timePref: "either" as const } : s)) });
+    expect(either.teams.reduce((n, t) => n + t.members.length, 0)).toBe(30);
   });
 
   it("no lead at all is refused in plain words, also with Make anyway", () => {

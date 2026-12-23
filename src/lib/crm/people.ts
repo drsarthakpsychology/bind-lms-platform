@@ -1,7 +1,9 @@
+import { isGone } from "@/lib/people/visible";
+import { adminSight } from "@/lib/people/sight";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { latest } from "@/lib/people/presence";
 import { emailTotals, pageAll, progressTotals, visitTotals } from "@/lib/db/counts";
-import { isHiddenAccount, isRobotEmail } from "@/lib/people/hidden";
+import { isRobotEmail } from "@/lib/people/hidden";
 
 /** Pipeline stages, in order. Students are "joined" and beyond. */
 export const STAGES = [
@@ -88,7 +90,7 @@ export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Per
   const all = (build: () => unknown) => pageAll<Row>(build as Parameters<typeof pageAll<Row>>[0]).then((r) => r ?? []);
   const [enquiries, students, contactsRes, invites, sendTotals, inbound, acts, visitByUser, progByUser, { data: cohortRows }, members] = await Promise.all([
     all(() => admin.from("enquiries").select("name, email, phone, source, message, created_at").order("created_at", { ascending: false }).order("id")),
-    all(() => admin.from("profiles").select("id, email, mobile_number, active_session_token, status, is_test").eq("role", "student").order("id")),
+    all(() => admin.from("profiles").select("id, email, mobile_number, active_session_token, status, block_reason, is_test, created_at").eq("role", "student").order("id")),
     loadContacts(admin),
     all(() => admin.from("credential_invites").select("email, name, sent_at, setup_completed_at").order("email")),
     emailTotals(admin),
@@ -99,8 +101,9 @@ export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Per
     admin.from("cohorts").select("id, name").order("created_at", { ascending: true }),
     all(() => admin.from("cohort_members").select("cohort_id, user_id").order("cohort_id").order("user_id")),
   ]);
+  const sight = await adminSight();
   const contacts = contactsRes.rows;
-  const cohortName = new Map((cohortRows ?? []).map((c) => [String(c.id), String(c.name)]));
+  const cohortName = new Map((cohortRows ?? []).filter((c) => !sight.hiddenCohorts.has(String(c.id))).map((c) => [String(c.id), String(c.name)]));
   const cohortsOf = new Map<string, Array<{ id: string; name: string }>>();
   for (const m of members) {
     const name = cohortName.get(String(m.cohort_id));
@@ -147,7 +150,7 @@ export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Per
     p.message = p.message ?? ((e.message as string) || null);
   }
   for (const s of students) {
-    if (isHiddenAccount(s)) continue;
+    if (isGone(s) || sight.hiddenPeople.has(String(s.id))) continue;
     const p = get(s.email as string);
     if (!p) continue;
     p.isStudent = true;
@@ -195,11 +198,16 @@ export async function loadPipeline(admin: SupabaseClient): Promise<{ people: Per
   }
   for (const p of map.values()) p.contacted = p.emailsSent > 0 || p.lastContactAt !== null;
   // Test and robot accounts never appear, even if they were once sent mail.
-  const hiddenEmails = new Set(students.filter(isHiddenAccount).map((s) => String(s.email).toLowerCase()));
+  // A student of a batch left out by Batches I see stays when they asked again after they joined.
+  const askedAgain = (s: Row) => {
+    const p = map.get(String(s.email ?? "").trim().toLowerCase());
+    return !isGone(s) && Boolean(p?.enquiredAt && s.created_at && Date.parse(p.enquiredAt) > Date.parse(String(s.created_at)));
+  };
+  const hiddenEmails = new Set(students.filter((s) => sight.hiddenPeople.has(String(s.id)) && !askedAgain(s)).map((s) => String(s.email ?? "").trim().toLowerCase()));
   for (const [email] of map) if (hiddenEmails.has(email) || isRobotEmail(email)) map.delete(email);
 
   const people = [...map.values()].sort((a, b) => (b.lastContactAt ?? b.enquiredAt ?? "").localeCompare(a.lastContactAt ?? a.enquiredAt ?? ""));
-  return { people, paymentReady: contactsRes.paymentReady, cohorts: (cohortRows ?? []).map((c) => ({ id: String(c.id), name: String(c.name) })) };
+  return { people, paymentReady: contactsRes.paymentReady, cohorts: (cohortRows ?? []).filter((c) => !sight.hiddenCohorts.has(String(c.id))).map((c) => ({ id: String(c.id), name: String(c.name) })) };
 }
 
 export type TimelineItem = { at: string; kind: string; title: string; body?: string | null; tone?: "lime" | "blue" | "ink" | "red" };

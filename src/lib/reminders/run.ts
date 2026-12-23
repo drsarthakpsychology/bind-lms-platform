@@ -35,7 +35,7 @@ export type RunDeps = {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 
-const LINK_TEXT: Record<string, string> = { "/opd": "Log your cases", "/leave": "See your leaves" };
+const LINK_TEXT: Record<string, string> = { "/opd": "Send your cases", "/leave": "See your leaves" };
 
 /** Test cohort id to its test student, for admins with test mode on. Empty before the test mode database step. */
 async function activeTestStudents(db: Db): Promise<Map<string, string>> {

@@ -1,6 +1,6 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import { loadRoster, type RosterRow } from "@/lib/people/roster-data";
-import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { FLAG_LABEL, isBehind } from "@/lib/people/attention";
 import { loadLive, type LiveRow } from "@/lib/analytics/live";
 import { loadActivity } from "@/lib/analytics/activity";
@@ -42,8 +42,14 @@ export function studentRow(r: RosterRow): AdminStudentRow {
 }
 
 export async function realRoster(): Promise<RosterRow[]> {
-  const [roster, hidden] = await Promise.all([loadRoster(), loadHiddenIds()]);
+  const [roster, hidden] = await Promise.all([loadRoster(), adminSight().then((x) => x.hiddenPeople)]);
   return roster.rows.filter((r) => !hidden.has(r.id));
+}
+
+/** One student by id, whatever batch they are in (a page opened by its own address, and actions on it). */
+export async function rosterStudent(id: string): Promise<RosterRow | null> {
+  const roster = await loadRoster();
+  return (roster.everyone ?? roster.rows).find((r) => r.id === id) ?? null;
 }
 
 /** "Mon, 16 Nov" in India time. */
@@ -60,7 +66,7 @@ export function attention(rows: RosterRow[], max = 20): AdminAttention[] {
     .map((r) => ({ id: r.id, studentId: r.id, name: r.name, reason: r.flags.map((f) => FLAG_LABEL[f]).join(" · "), since: r.lastSeen, flags: r.flags as AttentionFlag[] }));
 }
 
-function liveRows(overviewLive: { id: string; name: string; meta: string }[], live: LiveRow[], hidden: Set<string>): AdminHomeData["live"] {
+function liveRows(overviewLive: { id: string; name: string; meta: string }[], live: LiveRow[], hidden: ReadonlySet<string>): AdminHomeData["live"] {
   // The website's Home list (on now, from the roster), with where they are from loadLive.
   const where = new Map(live.map((l) => [l.userId, l]));
   return overviewLive
@@ -90,7 +96,7 @@ function cohortCards(rows: RosterRow[], cohorts: { id: string; name: string; sta
 }
 
 export async function adminHome(canWrite: boolean): Promise<AdminHomeData> {
-  const [o, live, hidden] = await Promise.all([loadAdminOverview(), loadLive(), loadHiddenIds()]);
+  const [o, live, hidden] = await Promise.all([loadAdminOverview(), loadLive(), adminSight().then((x) => x.hiddenPeople)]);
   const rows = o.roster.rows.filter((r) => !hidden.has(r.id));
   const needs = attention(rows);
   const doubtsOpen = o.actions.find((a) => a.href === "/admin/inbox")?.count ?? 0;
@@ -135,7 +141,7 @@ export const activityView = (v: string | null): AdminActivity["view"] => ((VIEWS
 
 /** Activity: on now, falling behind, cohorts, and the 30-day rows. */
 export async function adminActivity(view: AdminActivity["view"]): Promise<AdminActivity> {
-  const [roster, hidden, live, activity] = await Promise.all([loadRoster(), loadHiddenIds(), loadLive(), view === "all" ? loadActivity() : Promise.resolve(null)]);
+  const [roster, hidden, live, activity] = await Promise.all([loadRoster(), adminSight().then((x) => x.hiddenPeople), loadLive(), view === "all" ? loadActivity() : Promise.resolve(null)]);
   const rows = roster.rows.filter((r) => !hidden.has(r.id));
   const onNow = rows.filter((r) => r.presence === "now").map((r) => ({ id: r.id, name: r.name, meta: r.cohorts.length ? r.cohorts.map((c) => c.name).join(", ") : (r.roll ?? "") }));
   const liveList = liveRows(onNow, live, hidden);

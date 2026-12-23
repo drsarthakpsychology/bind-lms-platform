@@ -1,7 +1,7 @@
+import { adminSight } from "@/lib/people/sight";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
-import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { PageHeader } from "@/components/design-system/page-header";
 import { priorityScore, needsReview } from "@/lib/review/triage";
 import { QUIZ_BANK } from "@/lib/quiz/quiz-bank";
@@ -30,7 +30,7 @@ export default async function AdminTriagePage() {
   const admin = createAdminClient();
 
   // Sessions by test and robot accounts (AI calibration runs) never show.
-  const hidden = await loadHiddenIds();
+  const hidden = (await adminSight()).hiddenPeople;
   const { data: rawScores } = await admin
     .from("sim_scores")
     .select("id, session_id, user_id, overall, rubric, created_at")

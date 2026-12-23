@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Download, Ellipsis, MessageSquare, Play, QrCode, RotateCcw, Square, SquareCheck } from "lucide-react";
+import { Download, Ellipsis, MessageSquare, Play, QrCode, RotateCcw, Square, SquareCheck, MoreHorizontal } from "lucide-react";
 
 import type { Res } from "@/components/clinic/result";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
@@ -214,6 +214,8 @@ export function BulkBar({ d, sessionId, picked, api, onDone }: { d: ClinicLiveAt
   const [time, setTime] = React.useState("");
   const [onTime, setOnTime] = React.useState(false);
   const [sureClear, setSureClear] = React.useState(false);
+  const [more, setMore] = React.useState(false);
+  const [undo, setUndo] = React.useState<{ made: string[]; outs: string[] } | null>(null);
   const [msg, setMsg] = React.useState<{ ok: boolean; text: string } | null>(null);
   const ready = Boolean(d.tracking?.ready);
   if (!picked.length) return null;
@@ -229,10 +231,44 @@ export function BulkBar({ d, sessionId, picked, api, onDone }: { d: ClinicLiveAt
       setSureClear(false);
       setMsg({ ok: true, text: `Done for ${r.data.changed}.${r.data.skipped ? ` ${r.data.skipped} left as they were.` : ""}` });
     });
+  /** Check-in and check-out get the session's times where they are missing. Undo takes away only what this press added. */
+  const present = () =>
+    press("present", async () => {
+      setMsg(null);
+      setUndo(null);
+      const onlyOut = d.rows.filter((r) => picked.includes(r.userId) && r.inAt && !r.outAt).map((r) => r.userId);
+      const r = await api.bulk(sessionId, { userIds: picked, action: "present" }).catch(() => FAIL);
+      if (!r.ok) return setMsg({ ok: false, text: r.error });
+      onDone(r.data.live);
+      setMsg({ ok: true, text: `Marked present: ${r.data.changed}.${r.data.skipped ? ` ${r.data.skipped} already were.` : ""}` });
+      if (r.data.changed) setUndo({ made: r.data.made ?? [], outs: onlyOut });
+    });
+  const takeBack = () =>
+    press("undo", async () => {
+      if (!undo) return;
+      for (const [ids, action] of [[undo.made, "clear"], [undo.outs, "clear_out"]] as const) {
+        if (!ids.length) continue;
+        const r = await api.bulk(sessionId, { userIds: [...ids], action }).catch(() => FAIL);
+        if (!r.ok) return setMsg({ ok: false, text: r.error });
+        onDone(r.data.live);
+      }
+      setUndo(null);
+      setMsg({ ok: true, text: "Undone." });
+    });
   const label = (key: string, idle: string) => (busy === key ? "Saving..." : idle);
   return (
     <div role="region" aria-label="Mark the students picked" className="sticky bottom-3 z-[3] flex min-w-0 flex-col gap-2 rounded-[10px] border-[1.5px] border-foreground bg-background p-3 md:flex-row md:flex-wrap md:items-center">
-      <span className="type-small font-semibold type-num">{picked.length} picked</span>
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="mr-auto type-small font-semibold type-num md:mr-2">{picked.length} picked</span>
+        <button type="button" disabled={busy !== null} onClick={present} className={btn.primary}>
+          {label("present", "Mark present")}
+        </button>
+        <button type="button" aria-expanded={more} aria-label="More ways to mark" onClick={() => setMore((m) => !m)} className={btn.ghost}>
+          <MoreHorizontal aria-hidden />
+        </button>
+      </div>
+      {more ? (
+      <>
       <label className="flex items-center gap-2 type-small">
         Time
         <input type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Time (leave empty for now)" className={cn(control, "w-32")} />
@@ -244,7 +280,7 @@ export function BulkBar({ d, sessionId, picked, api, onDone }: { d: ClinicLiveAt
         </label>
       ) : null}
       <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={busy !== null} onClick={() => go("in")} className={btn.ink}>
+        <button type="button" disabled={busy !== null} onClick={() => go("in")} className={btn.quiet}>
           {label("in", "Check in")}
         </button>
         <button type="button" disabled={busy !== null} onClick={() => go("out")} className={btn.quiet}>
@@ -279,9 +315,16 @@ export function BulkBar({ d, sessionId, picked, api, onDone }: { d: ClinicLiveAt
         )}
       </div>
       {sureClear ? <p className="type-small text-status-alert-fg">This removes the check-in and check-out of {many}.</p> : null}
+      </>
+      ) : null}
       {msg ? (
-        <p role={msg.ok ? "status" : "alert"} className={cn("type-small", msg.ok ? "text-muted-foreground" : "text-status-alert-fg")}>
+        <p role={msg.ok ? "status" : "alert"} className={cn("flex items-center gap-2 type-small", msg.ok ? "text-muted-foreground" : "text-status-alert-fg")}>
           {msg.text}
+          {msg.ok && undo ? (
+            <button type="button" disabled={busy !== null} onClick={takeBack} className={btn.ghost}>
+              {label("undo", "Undo")}
+            </button>
+          ) : null}
         </p>
       ) : null}
     </div>

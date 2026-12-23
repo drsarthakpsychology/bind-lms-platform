@@ -17,7 +17,7 @@ export function quickButtons(c: QuickCounts): Quick[] {
     { href: "/admin/clinic/opd-board", label: "OPD", icon: Stethoscope, count: c.papers, waiting: "papers to review" },
     { href: "/admin/students", label: "Students", icon: Users },
     { href: "/admin/courses", label: "Courses", icon: BookOpen },
-    { href: "/admin/clinic/leave", label: "Leave requests", icon: CalendarX2, count: c.leave, waiting: "waiting" },
+    { href: "/admin/clinic/requests", label: "Requests", icon: CalendarX2, count: c.leave, waiting: "waiting" },
     { href: "/admin/submissions", label: "Review submissions", icon: ClipboardCheck, count: c.submissions, waiting: "to review" },
     { href: "/admin/credentials/studio", label: "Certificates", icon: Award },
     { href: "/admin/emails", label: "Messages", icon: Mail, count: c.replies, waiting: "replies" },

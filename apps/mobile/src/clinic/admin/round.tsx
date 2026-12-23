@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { Redirect, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -9,9 +9,9 @@ import { Check, FilterChips, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, Sm
 import { useAdminRole } from "@/admin/role";
 import { ListRow, Screen, SlotRows } from "@/admin/ui";
 import { Button, Field, RowsSkeleton, screenList, Section, Sheet, T } from "@/ds";
-import { space, useTheme } from "@/theme";
-import { addDays, BATCH_NAME, dateLabel, parseClock, todayIST } from "../logic";
-import { adminRoundCalls, ADMIN_STATUS_WORD, changeAsk, changeDecisionLine, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadEstimateOf, leadsLiveLines, moreLeadsText, NEXT_PERIOD, ONE_TEAM, ONE_TEAM_LINE, roomLines, suggestLine, timePrefLabel, useChangeQueue, useRoundAdmin, useRoundPreview, type ChangeRow } from "../rounds";
+import { space } from "@/theme";
+import { addDays, BATCH_NAME, parseClock, todayIST } from "../logic";
+import { adminRoundCalls, ADMIN_STATUS_WORD, closeLine, dayMonth, INVITE_WORDS, inviteEveryone, inviteListMode, inviteResultLines, leadEstimateOf, leadsLiveLines, moreLeadsText, NEXT_PERIOD, ONE_TEAM, ONE_TEAM_LINE, roomLines, suggestLine, timePrefLabel, useRoundAdmin, useRoundPreview } from "../rounds";
 import { WEEKDAY_SHORT } from "../teams";
 import { go } from "@/api/prefetch";
 import { boardCalls, useBoard } from "../plan-api";
@@ -21,8 +21,7 @@ import { PreviewBody, UndoBar, useOneAction } from "./round-preview";
 /**
  * OPD schedule for the admin (plan section B): 1 Preferences (open the round,
  * who answered, remind, close, more time, cancel, fill for a student),
- * 2 Leads, 3 Make schedule, 4 Preview, 5 Published, and Requests (change
- * requests after publish). Reads work for every admin; writes are for the
+ * 2 Leads, 3 Make schedule, 4 Preview, 5 Published. Reads work for every admin; writes are for the
  * Super Admin only, and a view-only admin sees no buttons at all. An older
  * server or a missing database step shows one plain line.
  *
@@ -37,14 +36,13 @@ type InviteResult = NonNullable<W.ClinicRoundAdmin["inviteResult"]>;
 type LastInvite = { result: InviteResult; at: number } | null;
 type SetLastInvite = (x: LastInvite) => void;
 
-type Tab = "prefs" | "leads" | "make" | "preview" | "published" | "requests";
+type Tab = "prefs" | "leads" | "make" | "preview" | "published";
 const TABS: { id: Tab; name: string }[] = [
   { id: "prefs", name: "Answers" },
   { id: "leads", name: "Leads" },
   { id: "make", name: "Make" },
   { id: "preview", name: "Review" },
   { id: "published", name: "Published" },
-  { id: "requests", name: "Requests" },
 ];
 
 export const NOT_READY_LINE = "OPD preferences are not switched on yet. They start once the OPD preferences database update is run.";
@@ -758,122 +756,6 @@ export function SeatChanges({ value, onChange, canWrite, min }: { value: W.Clini
   );
 }
 
-/* ----------------------------------------------------------- Requests */
-
-function DecideSheet({ item, decision, preview, onClose }: { item: ChangeRow | null; decision: "approve" | "reject"; preview: W.ClinicRoundPreview | undefined; onClose: () => void }) {
-  const [note, setNote] = React.useState("");
-  const [toDate, setToDate] = React.useState<string | null | undefined>(undefined);
-  const [toTeam, setToTeam] = React.useState<string | undefined>(undefined);
-  const [error, setError] = React.useState<string | null>(null);
-  const { once, busy } = useOneAction();
-  if (!item) return null;
-  const who = item.name ?? "the student";
-  // A decision already made can be turned the other way: a note is needed and the student is told.
-  const change = item.status !== "pending";
-  const word = decision === "approve" ? "approved" : "not approved";
-  const teams = (preview?.teams ?? []).filter((t) => t.teamId && (!item.toBatch || t.batch === item.toBatch)).sort((a, b) => a.members.length - b.members.length);
-  const needsPick = decision === "approve" && ((item.kind === "date" && toDate === undefined) || (item.kind === "batch" && teams.length > 0 && !toTeam));
-  const apply = decision === "approve" ? (item.kind === "date" ? { apply: { toDate: toDate ?? null } } : item.kind === "batch" && toTeam ? { apply: { toTeamId: toTeam } } : {}) : {};
-  const send = () => {
-    if (change && !note.trim()) return setError("Write a short note for the student: why it changed.");
-    setError(null);
-    void once(() => adminRoundCalls.decide(item.id, { decision, note: note.trim() || undefined, ...(change ? { change: true } : {}), ...apply }), change ? `Changed to ${word} for ${who}` : decision === "approve" ? `Approved for ${who}` : "Not approved").then((r) => r !== undefined && onClose());
-  };
-  return (
-    <Sheet open onClose={onClose} title={change ? `Change to ${word}?` : `${decision === "approve" ? "Approve" : "Not approve"}: ${who}`} testID="chg-sheet">
-      <View style={{ gap: space[4] }}>
-        <T v="small" tone="muted">
-          {changeAsk(item)}
-        </T>
-        {change ? (
-          <T v="small" testID="chg-change-line">
-            {changeDecisionLine(item, item.name ?? "The student")}
-          </T>
-        ) : null}
-        {decision === "approve" && item.kind === "date" ? (
-          <View>
-            <T v="small">Replacement day</T>
-            {(item.replacements ?? []).map((o) => (
-              <OptionRow key={`${o.date}|${o.batch}`} label={`${dateLabel(o.date)}, ${o.batch}`} meta={[o.teamName, `${o.freeSeats} free`, o.ticked ? "A day they ticked" : null].filter(Boolean).join(". ")} on={toDate === o.date} onPress={() => setToDate(o.date)} testID={`chg-to-${o.date}`} />
-            ))}
-            <OptionRow label="No replacement" meta="They have one visit fewer" on={toDate === null} onPress={() => setToDate(null)} testID="chg-to-none" />
-          </View>
-        ) : null}
-        {decision === "approve" && item.kind === "batch" && teams.length ? (
-          <View>
-            <T v="small">Which team</T>
-            {teams.map((t, i) => (
-              <OptionRow key={t.key} label={t.name} meta={`${BATCH_NAME[t.batch]}, ${t.members.length} students${i === 0 ? ". Smallest" : ""}`} on={toTeam === t.teamId} onPress={() => setToTeam(t.teamId!)} testID={`chg-team-${t.key}`} />
-            ))}
-          </View>
-        ) : null}
-        <Field label={change ? "Note to the student" : "Note to the student (optional)"} value={note} onChangeText={setNote} maxLength={200} testID="chg-note" />
-        {error ? (
-          <T v="small" tone="alert" accessibilityRole="alert" testID="chg-error">
-            {error}
-          </T>
-        ) : null}
-        <Button kind={decision === "approve" ? "primary" : "quiet"} label={change ? "Change it" : decision === "approve" ? "Approve" : "Not approve"} busy={busy} disabled={needsPick} needsServer onPress={send} testID="chg-go" />
-      </View>
-    </Sheet>
-  );
-}
-
-const STATUS_WORD: Record<W.ClinicDayRequestStatus, string> = { pending: "Waiting", approved: "Approved", rejected: "Not approved", withdrawn: "Withdrawn" };
-
-function RequestsTab({ canWrite, preview }: { canWrite: boolean; preview: W.ClinicRoundPreview | undefined }) {
-  const c = useTheme();
-  const [status, setStatus] = React.useState<"pending" | "all">("pending");
-  const q = useChangeQueue(status);
-  const [open, setOpen] = React.useState<{ item: ChangeRow; d: "approve" | "reject" } | null>(null);
-  return (
-    <View style={{ gap: space[3] }}>
-      <FilterChips label="Show" value={status} onChange={setStatus} testID="chg-filter" options={[{ id: "pending", name: "Waiting" }, { id: "all", name: "All" }]} />
-      <ClinicLoaded admin q={q} what="change requests" skeleton={<RowsSkeleton rows={3} />}>
-        {(d) =>
-          !d.ready ? (
-            <Quiet>{NOT_READY_LINE}</Quiet>
-          ) : d.requests.length ? (
-            <View>
-              {d.requests.map((r) => (
-                <View key={r.id} testID={`chg-${r.id}`} style={{ paddingVertical: space[4], gap: space[1], borderTopWidth: 1, borderColor: c.hairline }}>
-                  <T v="bodyStrong">{r.name ?? "Student"}</T>
-                  <T v="small">{[changeAsk(r), r.teamName].filter(Boolean).join(". ")}</T>
-                  {r.reason ? (
-                    <T v="small" tone="muted">
-                      “{r.reason}”
-                    </T>
-                  ) : null}
-                  {r.status !== "pending" ? (
-                    <T v="caption" tone="muted">
-                      {STATUS_WORD[r.status]}
-                      {r.decisionNote ? `. Note: ${r.decisionNote}` : ""}
-                    </T>
-                  ) : null}
-                  {r.status === "pending" && canWrite && r.kind !== "weekday" ? (
-                    <View style={{ flexDirection: "row", gap: space[2], paddingTop: space[1] }}>
-                      <SmallButton label="Approve" onPress={() => setOpen({ item: r, d: "approve" })} testID={`chg-${r.id}-approve`} />
-                      <SmallButton label="Not approve" danger onPress={() => setOpen({ item: r, d: "reject" })} testID={`chg-${r.id}-reject`} />
-                    </View>
-                  ) : null}
-                  {(r.status === "approved" || r.status === "rejected") && canWrite && r.kind !== "weekday" ? (
-                    <View style={{ flexDirection: "row", paddingTop: space[1] }}>
-                      <SmallButton label={r.status === "approved" ? "Change to not approved" : "Change to approved"} onPress={() => setOpen({ item: r, d: r.status === "approved" ? "reject" : "approve" })} testID={`chg-${r.id}-change`} />
-                    </View>
-                  ) : null}
-                </View>
-              ))}
-            </View>
-          ) : (
-            <Quiet>{status === "pending" ? "Nothing waiting." : "No requests yet."}</Quiet>
-          )
-        }
-      </ClinicLoaded>
-      <DecideSheet key={open ? `${open.item.id}|${open.d}` : "none"} item={open?.item ?? null} decision={open?.d ?? "approve"} preview={preview} onClose={() => setOpen(null)} />
-    </View>
-  );
-}
-
 /* -------------------------------------------------------------- screen */
 
 /** The newest published round: the current one, or the newest in the history (the next period may be collecting answers). */
@@ -919,8 +801,7 @@ function Body({ v, last, setLast, start }: { v: W.ClinicRoundAdmin; last: LastIn
           ) : (
             <Quiet>{r?.status === "published" ? "This schedule is published. See Published." : "No schedule yet. Make it under Make."}</Quiet>
           )
-        ) : tab === "published" ? (
-          pub ? (
+        ) : pub ? (
             <>
             {undo && canWrite && undo.id === pub.id ? <UndoBar roundId={undo.id} until={undo.until} onUndone={() => { setUndo(null); setTab("preview"); }} /> : null}
             <ClinicLoaded admin q={ppq} what="the published schedule" skeleton={<RowsSkeleton rows={6} />}>
@@ -929,9 +810,6 @@ function Body({ v, last, setLast, start }: { v: W.ClinicRoundAdmin; last: LastIn
             </>
           ) : (
             <Quiet>Nothing is published yet.</Quiet>
-          )
-        ) : (
-          <RequestsTab canWrite={canWrite} preview={pub ? ppq.data : undefined} />
         )}
       </TabSwap>
       {r?.status === "published" && tab === "published" && canWrite ? <Button kind="quiet" label={NEXT_PERIOD.label} onPress={() => setTab("prefs")} testID="round-next" /> : null}
@@ -939,13 +817,15 @@ function Body({ v, last, setLast, start }: { v: W.ClinicRoundAdmin; last: LastIn
   );
 }
 
-/** OPD schedule: preferences, leads, make, preview, publish, change requests. */
+/** OPD schedule: preferences, leads, make, preview, publish. Change requests are on the Requests page. */
 export function AdminRoundScreen() {
   const params = useLocalSearchParams<{ tab?: string }>();
   const start = TABS.find((t) => t.id === params.tab)?.id;
   const q = useRoundAdmin();
   const { refresh, refreshing } = useRefreshAdmin();
   const [last, setLast] = React.useState<LastInvite>(null);
+  // Change requests moved to the one Requests page (an old link or a kept tab still finds them).
+  if (params.tab === "requests") return <Redirect href="/admin/clinic/requests" />;
   return (
     <Screen listSlot testID="admin-round" title="OPD" onRefresh={refresh} refreshing={refreshing}>
       <ClinicLoaded admin q={q} what="the OPD schedule" skeleton={<RowsSkeleton rows={6} />}>

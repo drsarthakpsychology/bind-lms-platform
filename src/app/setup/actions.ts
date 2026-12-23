@@ -1,5 +1,7 @@
 "use server";
 
+import { openSession } from "@/lib/auth/open-session";
+import { createClient } from "@/lib/supabase/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { rateLimit } from "@/lib/rate-limit";
@@ -9,12 +11,24 @@ import { checkNewPassword } from "@/lib/auth/password-policy";
 
 export type SetupState = { error: string | null };
 
+async function signInNew(email: string, password: string): Promise<boolean> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error || !data.user) return false;
+    return (await openSession(supabase, data.user.id)) === null;
+  } catch (e) {
+    console.error("setup: sign in after setup failed:", e instanceof Error ? e.message : e);
+    return false;
+  }
+}
+
 /**
  * Finish account setup from a one-time link. The link itself does nothing on
  * open (email scanners that "click" links can't use it up); only this POST
  * consumes it: the token hash must match an unused, unexpired, unrevoked row.
  * The password is set on the auth user, the token is spent, and the student
- * is sent to sign in with their email filled in.
+ * is signed in.
  */
 export async function completeSetup(_prev: SetupState, formData: FormData): Promise<SetupState> {
   const token = String(formData.get("token") ?? "");
@@ -36,5 +50,8 @@ export async function completeSetup(_prev: SetupState, formData: FormData): Prom
   const done = await finishSetup(token, password);
   if (!done.ok) return { error: done.error };
 
+  // Straight in: they just proved the link and chose the password. If that does
+  // not work (busy, no access), the sign-in page takes over with the email filled in.
+  if (await signInNew(done.email, password)) redirect("/dashboard");
   redirect(`/login?setup=done&email=${encodeURIComponent(done.email)}`);
 }

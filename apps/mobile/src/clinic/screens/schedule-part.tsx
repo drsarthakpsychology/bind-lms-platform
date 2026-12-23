@@ -127,7 +127,7 @@ function AskChange({ data }: { data: W.ClinicMyRound }) {
       ) : null}
       {r?.status === "pending" ? <Button kind="text" full={false} label="Withdraw" disabled={busy} onPress={() => setWithdrawing(true)} testID="change-withdraw" /> : null}
       {data.canAskChange ? <Button kind="quiet" label="Ask for a change" onPress={() => setOpen(true)} testID="change-open" /> : null}
-      <ChangeSheet open={open} onClose={() => setOpen(false)} batch={batch} days={s.days} today={todayIST()} />
+      <ChangeSheet open={open} onClose={() => setOpen(false)} batch={batch} />
       <ConfirmStep
         open={withdrawing && !!r}
         onClose={() => setWithdrawing(false)}

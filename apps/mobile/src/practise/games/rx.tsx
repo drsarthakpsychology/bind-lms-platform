@@ -12,11 +12,11 @@ import { Story, AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
 import { RX_LIVES, RX_STEPS, rxPoints, type RxAnswered, type RxCase, type RxDeal, type RxMode, type RxPick } from "../types";
 
-const HOW = ["Each case is one medicine: name the chain, find the medicine from a story, spot a risky mix, or check a prescription.", "A chain has four steps: class, how it works, the side effect to remember, what to check.", "A case that is mostly wrong costs a life. Three lives.", "Every answer card links to the medicine's page, with **How it works** at the end."];
+const HOW = ["Each case is one medicine: name the chain, find what explains a side effect, spot a risky mix, or check a prescription.", "A chain has four steps: class, how it works, a known side effect, what to check.", "A case that is mostly wrong costs a life. Three lives.", "Every answer card links to the medicine's page, with **How it works** at the end."];
 const MODES: { id: RxMode; name: string; line: string }[] = [
   { id: "mixed", name: "Mixed", line: "All four kinds of case" },
   { id: "chain", name: "Chains", line: "Class, mechanism, side effect, check" },
-  { id: "mystery", name: "Which medicine?", line: "Find it from the story" },
+  { id: "mystery", name: "Side effect mysteries", line: "Which action explains it?" },
   { id: "puzzle", name: "Risky mixes", line: "Two medicines together" },
   { id: "review", name: "Check the prescription", line: "Spot what to raise with the psychiatrist" },
 ];
@@ -32,6 +32,7 @@ export function RxGame() {
   const [i, setI] = React.useState(0);
   const [stepMarks, setStepMarks] = React.useState<{ chosen: string; right: boolean; correct: string }[]>([]);
   const [answered, setAnswered] = React.useState<RxAnswered | null>(null);
+  const [chosenId, setChosenId] = React.useState<string | null>(null);
   const [lives, setLives] = React.useState(RX_LIVES);
   const [score, setScore] = React.useState(0);
   const [streak, setStreak] = React.useState(0);
@@ -101,6 +102,7 @@ export function RxGame() {
     const a = r.answered;
     const s = a.graded.score;
     setAnswered(a);
+    setChosenId(value);
     setScore((x) => x + rxPoints(s, streak));
     setStreak((x) => (s >= 0.999 ? x + 1 : 0));
     react.answer(s >= 0.999, { partial: s > 0 && s < 0.999 });
@@ -124,8 +126,8 @@ export function RxGame() {
   const stateOf = (id: string): "idle" | "right" | "wrong" | "dim" => {
     if (cs.kind === "chain") return "idle";
     if (!answered) return "idle";
-    const part = answered.graded.parts[0];
-    return id === part?.correct ? "right" : id === part?.chosen ? "wrong" : "dim";
+    // Option ids, never labels: `answer` is the right option's id, `chosenId` the one sent.
+    return id === answered.answer ? "right" : id === chosenId ? "wrong" : "dim";
   };
   const hud = (
     <View style={{ gap: space[2] }}>
@@ -152,6 +154,10 @@ export function RxGame() {
         ) : cs.kind === "mystery" ? (
           <Story kicker={cs.who}>
             <T v="reading">{cs.story}</T>
+            <T v="bodyStrong">
+              Medicine: {cs.drug}
+              {cs.brand ? ` (${cs.brand})` : ""}
+            </T>
             {cs.clues.map((cl, k) => (
               <T key={k} v="small" tone="muted">
                 · {cl}
@@ -190,7 +196,7 @@ export function RxGame() {
             {!answered ? <T v="h3">{RX_STEPS[Math.min(chainAt, 3)]!.ask}</T> : null}
           </View>
         ) : (
-          <T v="h3">{cs.kind === "mystery" ? "Which medicine is it?" : cs.kind === "puzzle" ? "What is going on?" : "What would you raise with the psychiatrist?"}</T>
+          <T v="h3">{cs.kind === "mystery" ? "Which action explains it?" : cs.kind === "puzzle" ? "What is going on?" : "What would you raise with the psychiatrist?"}</T>
         )}
         {cs.kind !== "chain" || !answered ? (
           <View style={{ gap: space[3] }}>
@@ -219,7 +225,7 @@ function revealLine(a: RxAnswered): string {
   const r = a.reveal;
   switch (r.kind) {
     case "chain":
-      return `${r.line} Dose: ${r.dose}.`;
+      return `${r.line} Dose: ${r.dose}.${r.level ? ` Blood level: ${r.level}.` : ""}`;
     case "mystery":
       return `**${r.label}.** ${r.why}${r.not ? ` ${r.not}` : ""}`;
     case "puzzle":

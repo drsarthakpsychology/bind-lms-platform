@@ -11,7 +11,7 @@ import { IST } from "@/lib/format";
 interface ReviewRow {
   id: string;
   sessionId: string;
-  studentEmail: string;
+  studentName: string;
   overall: number | null;
   rubric: Record<string, unknown>;
   transcript: Array<{ role: string; content: string }>;
@@ -99,7 +99,7 @@ export function SimReviewList({ rows, v2 = false, initialSessionId = null, canWr
                   className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 py-3 text-left outline-none transition-colors hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span className="min-w-0">
-                    <span className="block type-body font-semibold [overflow-wrap:anywhere]">{r.studentEmail}</span>
+                    <span className="block type-body font-semibold [overflow-wrap:anywhere]">{r.studentName}</span>
                     <span className="block type-small text-muted-foreground">
                       {fmt(r.createdAt)} · {r.transcript.length} turns
                     </span>
@@ -207,7 +207,7 @@ export function SimReviewList({ rows, v2 = false, initialSessionId = null, canWr
                 <Sparkles className="size-4" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-small font-medium">{r.studentEmail}</span>
+                <span className="block text-small font-medium">{r.studentName}</span>
                 <span className="block text-caption text-muted-foreground">
                   {new Date(r.createdAt).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: IST })} · {r.transcript.length} turns
                 </span>

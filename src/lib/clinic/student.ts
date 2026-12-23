@@ -1,4 +1,5 @@
 import "server-only";
+import { owesCases } from "./cases";
 import { createHash } from "node:crypto";
 import type {
   ClinicBatch,
@@ -45,6 +46,7 @@ import { normalizeCode, parseQr, verifyCode, verifyToken } from "./qr";
 import { addDays, dateRange, hhmm, instant, isDate, mondayOf } from "./time";
 import { opdRoundFields, prefFromOldPick, todayRoundFields } from "./rounds";
 import { myExtras } from "./extras";
+import { anyScannable } from "./scannable";
 import { toSession } from "./timetable";
 import { markOpdDirty } from "./engine/guard";
 import { paperDueOn } from "./opd-store";
@@ -76,12 +78,14 @@ const sessionMap = (b: Bundle) => new Map(b.sessions.map((s) => [s.id, toSession
 export async function getToday(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicToday & ClinicTodayRoundFields> {
   const today = todayOf(now);
   const ctx = await context(db, userId, cohort, now);
-  if (!ctx) return { v: 1, date: today, cohortId: null, note: null, sessions: [], opd: null, leavesLeft: null, logsDue: 0 };
+  if (!ctx) return { v: 1, date: today, cohortId: null, note: null, sessions: [], opd: null, leavesLeft: null, logsDue: 0, scan: false };
   const { b } = ctx;
   const sessions = mySessions(b, userId, b.sessions.filter((s) => s.date === today), now);
   const notes = await notesIn(db, ctx.cohortId, today, today);
   const visits = myVisits(b, userId, today);
   const v = visits.find((x) => x.date === today);
+  // Classes of every cohort they are in count, not only this one. Unreadable: Scan stays.
+  const scan = anyScannable(sessions) || (ctx.memberOf.length > 1 ? await otherScan(db, ctx.memberOf, today).catch(() => true) : false);
   // OPD preference rounds (round 13): the answer due, or the next OPD day. Never fails the screen.
   const round = await todayRoundFields(db, ctx.cohortId, userId, visits, now).catch(() => ({}));
   return {
@@ -93,8 +97,15 @@ export async function getToday(db: Db, userId: string, cohort: string | null | u
     sessions,
     opd: v ? { batch: v.batch, start: v.start, end: v.end, sessionId: v.sessionId, assignmentId: v.assignmentId } : null,
     leavesLeft: balanceOf(b, userId).left,
-    logsDue: visits.filter((x) => x.state === "due").length,
+    logsDue: visits.filter(owesCases).length,
+    scan,
   };
+}
+
+/** A session today that is not OPD, in any of these cohorts. */
+async function otherScan(db: Db, memberOf: readonly string[], today: string): Promise<boolean> {
+  const rows = must(await db.from("clinic_sessions").select("*").eq("date", today), [] as SessionRow[]);
+  return anyScannable(rows.filter((r) => r.cohort_ids.some((c) => memberOf.includes(c))));
 }
 
 export async function getWeek(db: Db, userId: string, cohort: string | null | undefined, start: string | null, now: number): Promise<ClinicWeek> {
@@ -262,9 +273,24 @@ export async function requestLeave(db: Db, userId: string, body: ClinicLeaveBody
   }
   const check = checkLeaveSessions({ ids: body.sessionIds, sessions: map, cohortId: ctx.cohortId, taken: sessionsTaken(ctx.b.leaves, "leave"), now, endsAt: (s) => instant(s.date, s.end) });
   if (!check.ok) throw new ApiFail("bad_request", check.message);
+  // An OPD leave is only for a day the student is on the schedule for.
+  const myDays = new Set(ctx.b.assignments.map((a) => `${a.date}|${a.batch}`));
+  for (const sid of body.sessionIds) {
+    const s = map.get(sid)!;
+    if (s.batch && !myDays.has(`${s.date}|${s.batch}`)) throw new ApiFail("bad_request", "You have no OPD on that day, so there is no leave to ask for.");
+  }
   const over = overLimit(balanceOf(ctx.b, userId), body.sessionIds.length);
   const row = await insertLeaveOnce(db, userId, { id, user_id: userId, cohort_id: ctx.cohortId, kind: "leave", session_ids: body.sessionIds, reason: body.reason.trim(), status: "pending", over_limit: over });
   return toLeaveRequest(row, map);
+}
+
+/** OPD leave for every OPD day of mine between two dates (app versions that still ask for "days off OPD"). */
+export async function askOpdLeave(db: Db, userId: string, body: { cohortId: string; from: string; to: string; reason: string }, now: number): Promise<ClinicLeaveRequest> {
+  const ctx = await requireCtx(db, userId, body.cohortId, now);
+  const taken = sessionsTaken(ctx.b.leaves, "leave");
+  const sessionIds = myVisits(ctx.b, userId, todayOf(now)).filter((v) => v.date >= body.from && v.date <= body.to && v.sessionId && !taken.has(v.sessionId) && (v.state === "upcoming" || v.state === "today")).map((v) => v.sessionId!);
+  if (!sessionIds.length) throw new ApiFail("conflict", "You have no OPD on those days, so there is no leave to ask for.");
+  return requestLeave(db, userId, { cohortId: ctx.cohortId, sessionIds, reason: body.reason }, now);
 }
 
 export async function requestEarlyLeave(db: Db, userId: string, body: ClinicEarlyLeaveBody & { cohortId?: string }, now: number): Promise<ClinicLeaveRequest> {

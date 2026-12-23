@@ -8,14 +8,43 @@ import { EmptyState, LoadError, Screen } from "../ui";
 import { haptic } from "@/lib/haptics";
 import { Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
-import { adminCalls, useAdminAction, useCertDrawing, useCohorts, useStudents, useStudioOptions } from "../api";
+import { adminCalls, useAdminAction, useCertAttendance, useCertDrawing, useCohorts, useStudents, useStudioOptions } from "../api";
 import { CertPreviewBlock } from "../cert-drawing";
-import { CERT_KINDS, KIND_DEFAULTS, type CertKind, type IssueResult } from "../extra";
+import { CERT_KINDS, KIND_DEFAULTS, type CertAttendance, type CertKind, type IssueResult } from "../extra";
 import { day, plural, todayIst } from "../format";
 import { DateField } from "../date-field";
 import { Facts, Notice, OptionRow, SearchBox, SelectRow } from "../kit";
 import { useAdminRole } from "../role";
 import { draftError, emptyDraft, STEPS, stepError, toIssueInput, withKind, type Draft } from "../studio";
+
+/** "Attendance 62%, needs 75%". It only warns; the admin decides. Null while it is read. */
+export function attendanceLine(a: CertAttendance | undefined, id: string): { text: string; low: boolean } | null {
+  const pct = a?.percent[id];
+  if (!a || pct === undefined) return null;
+  const min = a.min[id] ?? 0;
+  const low = pct !== null && pct < min;
+  return { text: pct === null ? "No attendance yet" : `Attendance ${pct}%${low ? `, needs ${min}%` : ""}`, low };
+}
+
+/** The picked students whose attendance is under what their batch needs, before the certificates go. */
+function LowAttendance({ d }: { d: Draft }) {
+  const a = useCertAttendance(d.recipients.map((r) => r.userId)).data;
+  const low = d.recipients.map((r) => ({ r, line: attendanceLine(a, r.userId) })).filter((x) => x.line?.low);
+  if (!low.length) return null;
+  return (
+    <Notice tone="warn" testID="issue-low-attendance">
+      <View style={{ gap: space[1] }}>
+        <T v="bodyStrong">{low.length === 1 ? "1 student has less attendance than their batch needs." : `${low.length} students have less attendance than their batch needs.`}</T>
+        {low.map((x) => (
+          <T key={x.r.userId} v="small" num>
+            {x.r.name}: {x.line!.text}
+          </T>
+        ))}
+        <T v="small">{`You can still give ${d.recipients.length === 1 ? "the certificate" : "the certificates"}.`}</T>
+      </View>
+    </Notice>
+  );
+}
 
 function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) {
   const [mode, setMode] = React.useState<"students" | "cohort">(d.cohortId ? "cohort" : "students");
@@ -72,6 +101,7 @@ function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) 
       <T v="small" tone="muted" num accessibilityLiveRegion="polite" testID="issue-count">
         {d.recipients.length ? `${plural(d.recipients.length, "certificate")} to issue` : "Nobody picked yet"}
       </T>
+      <LowAttendance d={d} />
     </View>
   );
 }
@@ -252,6 +282,7 @@ export function AdminIssueScreen() {
         <Preview d={d} />
       ) : (
         <View style={{ gap: space[4] }}>
+          <LowAttendance d={d} />
           <Facts
             items={[
               { label: "Type", value: def?.label ?? "" },

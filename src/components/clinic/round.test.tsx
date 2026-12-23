@@ -323,13 +323,14 @@ describe("after publish", () => {
     const { unmount } = render(<AskChange data={published()} actions={{ ask, withdraw: vi.fn() }} />);
     fireEvent.click(screen.getByRole("button", { name: "Ask for a change" }));
     expect(screen.getByRole("radio", { name: "Move me to the evening" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("radio", { name: "I cannot come on one of my dates" }));
-    fireEvent.change(screen.getByLabelText("Which date"), { target: { value: "2027-01-05" } });
+    // A day they cannot come is an OPD leave, asked in Leave.
+    expect(screen.queryByRole("radio", { name: "I cannot come on one of my dates" })).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Move me to the evening" }));
     fireEvent.change(screen.getByLabelText("Why"), { target: { value: "Family wedding" } });
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Send request" }));
     });
-    expect(ask).toHaveBeenCalledWith({ kind: "date", fromDate: "2027-01-05", reason: "Family wedding", cohortId: "c1" });
+    expect(ask).toHaveBeenCalledWith({ kind: "batch", toBatch: "evening", reason: "Family wedding", cohortId: "c1" });
     expect(screen.getByText(CHANGE_SENT)).toBeTruthy();
     unmount();
     const withdraw = vi.fn(async () => ({ ok: true as const, data: published() }));

@@ -1,7 +1,7 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadRoster } from "@/lib/people/roster-data";
-import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { isStudioRecord, LEGACY_COLS, recordKind, recordTitle, STUDIO_COLS, type CredentialRecord } from "./server";
 import type { IssuedRow } from "./issued";
 import { allRows } from "@/lib/db/all-rows";
@@ -26,7 +26,7 @@ export async function loadIssued(admin: SupabaseClient): Promise<{
 
   const people = new Map(roster.rows.map((r) => [r.id, r]));
   // Test and robot accounts are never in the registry.
-  const hidden = await loadHiddenIds().catch(() => new Set<string>());
+  const hidden = (await adminSight()).hiddenPeople;
   const records = ((read.data ?? []) as unknown as CredentialRecord[]).filter((r) => !r.user_id || !hidden.has(r.user_id));
   const rows: IssuedRow[] = records.map((r) => {
     const p = r.user_id ? people.get(r.user_id) : undefined;

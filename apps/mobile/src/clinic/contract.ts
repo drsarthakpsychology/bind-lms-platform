@@ -9,7 +9,7 @@
  * Dates are "YYYY-MM-DD" in India time, clock times "HH:MM" (24 hour),
  * moments ISO 8601.
  */
-import type { ClinicKind, ClinicLeaveQueueDaysOff, ClinicMyLeaveDaysOff, ClinicMyOpdPlan, ClinicTodayOpdPlanFields } from "@/api/contract";
+import type { ClinicKind, ClinicMyLeaveDaysOff, ClinicMyOpdPlan, ClinicTodayOpdPlanFields } from "@/api/contract";
 
 export type SessionKind = ClinicKind;
 export type Batch = "morning" | "evening";
@@ -60,6 +60,8 @@ export type ClinicSession = {
   slotId?: string | null;
   /** Round 15: the admin stopped check-in or ended the session; the plain line to show. Absent from older servers. */
   checkIn?: string | null;
+  /** Scanning is accepted now, for any student of the cohort (also an optional class, or one they are on leave for). */
+  open?: boolean;
   /** For a student, when it is theirs (a compulsory class or an OPD day they are assigned to): their state. */
   mine: { state: AttendState; inAt: string | null; outAt: string | null; late: boolean; leaveAt: string | null; /** On leave because an assigned OPD day was missed. */ missedOpd?: boolean; /** Present online (watched the recording): full present. */ online?: boolean; /** Online present given, added once the class is over (an in person scan wins). */ onlineHeld?: boolean } | null;
 };
@@ -75,6 +77,8 @@ export type ClinicToday = {
   /** Past OPD days still waiting for a case log. */
   logsDue: number;
   leavesLeft: number | null;
+  /** Offer Scan today, over all their cohorts (absent from older servers: worked out from `sessions`). */
+  scan?: boolean;
   /** Adaptive OPD: my next planned day, cases and papers to upload (absent on older servers and before the database update). */
   opdPlan?: ClinicTodayOpdPlanFields["opdPlan"];
 };
@@ -138,6 +142,8 @@ export type OpdVisitStatus =
   | "today"
   /** Over, no log yet. */
   | "to_log"
+  /** The cases and PDF are with the admin. */
+  | "sent"
   | "logged"
   /** "I was absent", or missed with no leave (counts as a leave). */
   | "absent"
@@ -150,7 +156,7 @@ export type OpdPage = {
   batchLocked: boolean;
   /** Cases to do, extras included. */
   total: number;
-  /** Paid extra cases inside `total`. */
+  /** Extra cases the admin gave, inside `total`. */
   extras: number;
   done: number;
   casesPerVisit: number;
@@ -249,8 +255,6 @@ export type MarkState = "in" | "out" | "missing";
 export type ShowCode = { qr: string; code: string; validUntil: string; /** When to ask again, by the server's clock. */ refreshInMs: number };
 
 export type AdminLeave = LeaveRequest & { studentId: string; name: string; left: number; allowance: number; /** For the finder (absent from older servers). */ roll?: string | null };
-/** The leave queue: leave requests, and the days off OPD students asked for (absent from older servers). */
-export type AdminLeaveQueue = { leaves: AdminLeave[]; daysOff?: ClinicLeaveQueueDaysOff[] };
 
 /** One student's clinic numbers: allowances, OPD quota and the trackers. */
 export type ClinicStudent = {
@@ -265,6 +269,8 @@ export type ClinicStudent = {
   /** Cases to do, extras included. */
   opdTotal: number;
   extras: number;
+  /** Each gift of extra cases, to take away again (no id from older servers: then it is only shown). */
+  extraList?: { id: string | null; count: number; note: string | null }[];
   casesDone: number;
   visits: number;
   /** OPD days missed or logged absent: each is counted as a leave, never an absence. */
@@ -275,7 +281,8 @@ export type ClinicStudent = {
   /** False: not on the OPD list, so no cases are asked of them. */
   opd?: false;
 };
-export type ClinicStudents = { cohortId: string | null; items: ClinicStudent[] };
+/** `attendanceMin`: the attendance a certificate needs in this batch, percent (75 from older servers). */
+export type ClinicStudents = { cohortId: string | null; items: ClinicStudent[]; attendanceMin: number };
 
 /** `validFrom`/`validTo`: the first and last day it repeats (null: no limit). Kept as they are when the slot is changed. */
 export type Slot = { id: string; weekday: Weekday; kind: SessionKind; title: string; start: string; end: string; place: string | null; link: string | null; cohortIds: string[]; compulsory: boolean; validFrom?: string | null; validTo?: string | null };

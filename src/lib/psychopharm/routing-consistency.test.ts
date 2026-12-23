@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { PSYCHOLOGIST } from "@/lib/meds/psychologist";
+import { MEDS } from "@/lib/meds";
+import { CLASSES } from "@/lib/meds/classes";
 import { RED_FLAGS } from "./observer-seed";
 import { VIGNETTES } from "./p3-seed";
 
 /**
  * The same danger sign is routed the same way everywhere a psychologist reads
- * about it: the medicine pages ("For the psychologist"), the observer red flags
+ * about it: the medicine pages (danger signs), the observer red flags
  * and the observer vignettes.
  */
 const EMERGENCY = /emergency|112/i;
@@ -18,7 +19,8 @@ const RULES: { sign: string; match: RegExp; route: RegExp }[] = [
 ];
 
 const lines: { where: string; text: string; clozapine: boolean }[] = [
-  ...Object.entries(PSYCHOLOGIST).flatMap(([id, v]) => v.escalate.map((text) => ({ where: `medicine page ${id}`, text, clozapine: id === "clozapine" }))),
+  // "Go to hospital now" is the emergency list; the same-day list must send a worse sign on itself.
+  ...[...MEDS.map((m) => ({ id: m.id, ...m.care })), ...CLASSES].flatMap((c) => [...c.now.map((t) => `Emergency: ${t}`), ...c.sameDay].map((text) => ({ where: `medicine page ${c.id}`, text, clozapine: /clozapine/.test(`${c.id} ${text}`) }))),
   ...RED_FLAGS.flatMap((c) => c.flags.map((f) => ({ where: `red flag ${c.class}`, text: `${f.signal}: ${f.guidance}`, clozapine: /clozapine/i.test(f.signal) }))),
   // A vignette is read as a whole: the sign may be in the story and the routing in what to look for.
   ...VIGNETTES.map((v) => ({ where: `vignette ${v.drug_class}`, text: [v.scenario, ...v.expected, v.explanation].join(" "), clozapine: /clozapine/i.test(v.scenario) })),

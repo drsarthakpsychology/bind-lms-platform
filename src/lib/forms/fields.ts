@@ -3,7 +3,9 @@
  * answer validation. Pure (no server-only) so it is unit-testable and can be
  * shared by the builder, the public form and the server actions.
  *
- * Stored shape (public.link_forms.fields): [{ key, type, label, required, options? }].
+ * Stored shape (public.link_forms.fields): [{ key, type, label, required, options?, section? }].
+ * `section` (optional) starts a new section with that title at this question;
+ * the public form then shows one section per page.
  * Answers (public.link_form_submissions.responses): { [key]: string | string[] }.
  * Keys never change once a field exists, so renaming a field keeps its answers.
  */
@@ -31,6 +33,8 @@ export type FormField = {
   label: string;
   required: boolean;
   options?: string[];
+  /** A new section, with this title, starts at this question. */
+  section?: string;
 };
 
 export type AnswerValue = string | string[];
@@ -40,6 +44,7 @@ export const LIMITS = {
   title: 160,
   description: 2000,
   label: 300,
+  section: 120,
   fields: 60,
   options: 50,
   option: 200,
@@ -114,6 +119,7 @@ export function normalizeFields(raw: unknown): FormField[] {
     if (CHOICE_TYPES.includes(type)) {
       field.options = Array.isArray(r.options) ? r.options.filter((o): o is string => typeof o === "string" && o.trim() !== "").map((o) => o.trim()) : [];
     }
+    if (typeof r.section === "string" && r.section.trim()) field.section = r.section.trim();
     seen.add(key);
     out.push(field);
   }
@@ -152,6 +158,9 @@ export function validateFieldDefs(raw: unknown): { ok: true; fields: FormField[]
       if (new Set(opts.map((o) => o.toLowerCase())).size !== opts.length) return { ok: false, error: `Question ${n} has the same choice twice.` };
       field.options = opts;
     }
+    const section = typeof r.section === "string" ? r.section.trim() : "";
+    if (section.length > LIMITS.section) return { ok: false, error: `The section title at question ${n} is too long.` };
+    if (section) field.section = section;
     keys.add(key);
     fields.push(field);
   }
@@ -300,4 +309,16 @@ export function blankField(type: FieldType, taken: Iterable<string>, label = "")
   const f: FormField = { key: makeKey(label || FIELD_TYPE_LABEL[type], taken), type, label, required: false };
   if (CHOICE_TYPES.includes(type)) f.options = ["Option 1", "Option 2"];
   return f;
+}
+
+export type FormSection = { title: string | null; fields: FormField[] };
+
+/** The form's pages: one per section. Questions before the first section title make an untitled first page; a form with no sections is one page. */
+export function formSections(fields: readonly FormField[]): FormSection[] {
+  const out: FormSection[] = [];
+  for (const f of fields) {
+    if (f.section || !out.length) out.push({ title: f.section ?? null, fields: [] });
+    out[out.length - 1].fields.push(f);
+  }
+  return out;
 }

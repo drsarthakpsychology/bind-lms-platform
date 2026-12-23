@@ -38,8 +38,8 @@ function PersonRow({ p, canWrite }: { p: RemovalPerson; canWrite: boolean }) {
       {canWrite && !blocked ? (
         <div className="flex flex-wrap gap-2">
           {/* An unfinished delete can only be finished, never restored. */}
-          {p.unfinished ? null : <RemovePersonButton target={{ id: p.id, name: p.name, confirmWord: p.confirmWord, state: p.state }} />}
-          {p.state === "removed" ? <RemovePersonButton target={{ id: p.id, name: p.name, confirmWord: p.confirmWord, state: p.state }} start="delete" label="Delete account" /> : null}
+          {p.unfinished ? null : <RemovePersonButton target={{ id: p.id, name: p.name, confirmWord: p.confirmWord, state: p.state, certificates: p.certificates }} />}
+          {p.state === "removed" ? <RemovePersonButton target={{ id: p.id, name: p.name, confirmWord: p.confirmWord, state: p.state, certificates: p.certificates }} start="delete" label="Delete for good" /> : null}
         </div>
       ) : canWrite && p.role === "admin" && !p.isYou ? (
         <p className="type-caption text-muted-foreground">Change to View Admin in Admins first.</p>
@@ -66,7 +66,7 @@ function RequestRow({ r, canWrite }: { r: RemovalRequest; canWrite: boolean }) {
       {error ? <p role="alert" className="type-small text-status-alert-fg">{error}</p> : null}
       {canWrite && r.status === "open" ? (
         <div className="flex flex-wrap gap-2">
-          {r.accountGone ? null : <RemovePersonButton target={{ id: r.userId, name: r.name, confirmWord: r.confirmWord, state: "active", requestId: r.id }} start="delete" label="Approve and delete" />}
+          {r.accountGone ? null : <RemovePersonButton target={{ id: r.userId, name: r.name, confirmWord: r.confirmWord, state: "active", requestId: r.id, certificates: r.certificates }} start="delete" label="Approve and delete" />}
           <button
             type="button"
             className={btn.quiet}

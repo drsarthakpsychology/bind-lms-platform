@@ -7,7 +7,6 @@ import { AddPeopleButton } from "@/components/admin/add-people-panel";
 import { PageHeader } from "@/components/design-system/page-header";
 import { Button } from "@/components/ui/button";
 import { StudentTable } from "./student-table";
-import { BulkLockControls } from "./bulk-lock";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { StudentsTableV2 } from "../_v2/students-table";
@@ -71,12 +70,6 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           initialCohort={sp.cohort ?? ""}
           initialFilter={sp.filter ?? ""}
         />
-        {canWrite ? (
-          <details className="group min-w-0 border-t border-[var(--ds-hairline)] pt-3">
-            <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">Lock or unlock everyone at once</summary>
-            <div className="mt-2"><BulkLockControls /></div>
-          </details>
-        ) : null}
       </AdminPage>
     );
   }
@@ -120,12 +113,6 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
         initialCohort={sp.cohort ?? ""}
         initialFilter={sp.filter ?? ""}
       />
-      {canWrite ? (
-        <details className="rounded-2xl border-2 border-foreground/15 bg-card p-4">
-          <summary className="cursor-pointer text-sm font-bold">Lock or unlock everyone at once</summary>
-          <div className="mt-3"><BulkLockControls /></div>
-        </details>
-      ) : null}
     </div>
   );
 }

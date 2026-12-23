@@ -12,8 +12,6 @@ import { ApiFail, MESSAGE } from "@/lib/app-api/respond";
 import type {
   ClinicChangeRequestBody,
   ClinicChatLinkBody,
-  ClinicDayDecisionBody,
-  ClinicDayDecisionRoundFields,
   ClinicMakeupOption,
   ClinicRoundMakeBody,
   ClinicRoundOpenBody,
@@ -55,8 +53,6 @@ export async function loadRoundPreview(id: string) { return pass(A.clinicRoundPr
 export async function editRoundPreview(id: string, body: ClinicRoundPreviewEdit) { return pass(A.clinicEditPreview(id, body)); }
 export async function publishRound(id: string, body: { notify?: boolean }) { return pass(A.clinicPublishRound(id, body)); }
 export async function editLiveRound(id: string, body: ClinicRoundLiveEdit) { return pass(A.clinicLiveEdit(id, body)); }
-export async function loadChangeRequests(cohort: string, status: string) { return pass(A.clinicChangeRequests(cohort, status)); }
-export async function decideRoundChange(id: string, body: ClinicDayDecisionBody & ClinicDayDecisionRoundFields) { return pass(A.clinicDecideChange(id, body)); }
 
 /** One student's own visit dates from today in a round's schedule (draft or published), each with the dates it could move to (a free seat, not a date they are away). Any admin may read. */
 export type VisitChoices = { dates: { date: string; options: ClinicMakeupOption[] }[] };
