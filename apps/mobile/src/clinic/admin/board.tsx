@@ -33,7 +33,7 @@ const person = (r: W.ClinicOpdBoardRow) => ({ name: r.name, roll: r.roll });
 export const BOARD_CHIPS: FindChip<W.ClinicOpdBoardRow>[] = [{ id: "all", label: "Everyone" }, ...BOARD_LISTS.map((l) => ({ id: l, label: LIST_NAME[l], test: (r: W.ClinicOpdBoardRow) => r.lists.includes(l) }))];
 const MODES: { id: W.ClinicOpdEngineMode; name: string }[] = (["off", "review", "auto"] as const).map((m) => ({ id: m, name: MODE_NAME[m] }));
 
-export const openOpdStudent = (userId: string) => go(`/admin/clinic/board/${encodeURIComponent(userId)}`);
+export const openOpdStudent = (userId: string) => go(`/student/${encodeURIComponent(userId)}?tab=opd`);
 
 /** The week view: each OPD day of a week with its sessions' seats ("4 of 6"). */
 export function weekRows(plan: OpdPlan | undefined, dates: string[]): { date: string; sessions: { batch: W.ClinicBatch; used: number; seats: number; people: { studentId: string; name: string }[] }[] }[] {

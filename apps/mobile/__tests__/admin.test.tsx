@@ -15,7 +15,7 @@ import { AdminHomeScreen } from "@/admin/screens/home";
 import { AdminIssueScreen } from "@/admin/screens/issue";
 import { AdminPersonScreen } from "@/admin/screens/people";
 import { checkGrade } from "@/admin/screens/review";
-import { AdminStudentScreen } from "@/admin/screens/student";
+import { AdminStudentScreen, firstTab, studentTab } from "@/admin/screens/student";
 import { AdminStudentsScreen } from "@/admin/screens/students";
 import { emptyDraft, stepError, toIssueInput, withKind } from "@/admin/studio";
 import { viewAsStore } from "@/admin/view-as";
@@ -233,6 +233,16 @@ describe("admin screens as a Super Admin", () => {
     await fireEvent.press(screen.getByTestId("filters-done"));
     expect(screen.queryByTestId("student-u1")).toBeNull();
     expect(screen.getByTestId("student-u3")).toBeTruthy();
+  });
+
+  it("one student page: OPD first, with attendance, cases and leaves, then Lectures, Login, Other", async () => {
+    expect([studentTab(undefined), studentTab("overview"), studentTab("messages"), studentTab("opd")]).toEqual([null, "record", "more", "opd"]);
+    expect(firstTab({ scope: "lectures", account: "active", cohorts: [{ id: "c2", name: "C" }] } as never)).toBe("record");
+    params.mockReturnValue({ id: "u5" });
+    await render(<AdminStudentScreen />);
+    expect(await screen.findByTestId("student-opd", {}, { timeout: 8000 })).toBeTruthy();
+    expect(await screen.findByText("attendance")).toBeTruthy();
+    for (const t of ["OPD", "Lectures", "Login", "Other"]) expect(screen.getAllByText(t).length).toBeGreaterThan(0);
   });
 
   it("a student's page: next step, then Resume from the three dots", async () => {

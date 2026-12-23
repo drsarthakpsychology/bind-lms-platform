@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { giveDayHref } from "@/lib/admin/today-rows";
 
 import { DownloadText } from "@/components/admin/download-text";
 import { AttendanceFigures, AttendanceList } from "@/components/clinic/attendance-view";
@@ -42,7 +43,7 @@ export function StudentClinic({ d, cohorts }: { d: ClinicStudentDetail; cohorts?
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-6)] lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-[var(--ds-7)]">
         <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
-          <Block title="OPD days" count={d.visits.length || undefined}>
+          <Block title="OPD days" count={d.visits.length || undefined} action={r.opd === false ? undefined : <Link href={giveDayHref(d.cohortId, r.userId)} className={link}>Add or change a day</Link>}>
             {d.visits.length ? (
               <Rows>
                 {d.visits.map((v) => (

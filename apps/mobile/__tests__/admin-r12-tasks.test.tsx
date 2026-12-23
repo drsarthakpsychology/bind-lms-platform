@@ -333,7 +333,7 @@ describe("as the Super Admin", () => {
   });
 
   it("the student page shows Sent x of y must-do tasks", async () => {
-    params.mockReturnValue({ id: "u5" });
+    params.mockReturnValue({ id: "u5", tab: "record" });
     await render(<AdminStudentScreen />);
     expect(await screen.findByTestId("student-tasks")).toBeTruthy();
     expect(screen.getByText("Sent 2 of 2 must-do tasks")).toBeTruthy();

@@ -695,7 +695,17 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
   );
 }
 
-/** One student's OPD: their days (pin, move, remove, add, why), planning details and history. */
+/** One student's OPD: their days (pin, move, remove, add, why), planning details and history. The OPD tab of the student's page. */
+export function StudentOpdDays({ userId }: { userId: string }) {
+  const q = useBoard();
+  return (
+    <ClinicLoaded admin q={q} what="this student's OPD" skeleton={<ClinicSectionsSkeleton sections={3} rows={3} />}>
+      {(d) => (d.ready ? <SheetBody b={d} userId={userId} /> : <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="opd-student-off" />)}
+    </ClinicLoaded>
+  );
+}
+
+/** The same alone. Its old address opens the student's page on OPD (app/(admin)/admin/clinic/board/[id].tsx). */
 export function AdminOpdStudentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const userId = typeof id === "string" ? id : "";
@@ -710,20 +720,7 @@ export function AdminOpdStudentScreen() {
       onRefresh={refresh}
       refreshing={refreshing}
     >
-      <ClinicLoaded
-        admin
-        q={q}
-        what="this student's OPD"
-        skeleton={<ClinicSectionsSkeleton sections={3} rows={3} />}
-      >
-        {(d) =>
-          d.ready ? (
-            <SheetBody b={d} userId={userId} />
-          ) : (
-            <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="opd-student-off" />
-          )
-        }
-      </ClinicLoaded>
+      <StudentOpdDays userId={userId} />
     </Screen>
   );
 }

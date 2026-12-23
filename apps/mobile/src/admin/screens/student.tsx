@@ -25,17 +25,20 @@ import { StudentDetailsBlock } from "./student-details";
 import { EndStudentSheet, RemoveBlock } from "./remove";
 import { openLectureReview } from "./review-lecture";
 import { STATE_WORD } from "./review-tasks";
+import { StudentOpd } from "@/clinic/admin/student-opd";
 import { StudentPhoto } from "./student-photo";
 
 const TABS = [
-  { id: "overview" as const, name: "Overview" },
-  { id: "record" as const, name: "Learning" },
-  { id: "access" as const, name: "Access" },
+  { id: "opd" as const, name: "OPD" },
+  { id: "record" as const, name: "Lectures" },
+  { id: "access" as const, name: "Login" },
   { id: "more" as const, name: "Other" },
 ];
 type Tab = (typeof TABS)[number]["id"];
-/** Older links and notices still name the tabs that are now sections under Other. */
-export const studentTab = (t: unknown): Tab => (t === "activity" || t === "credentials" || t === "messages" ? "more" : (TABS.find((x) => x.id === t)?.id ?? "overview"));
+/** Older links and notices still name tabs that are now sections of these. Nothing asked: null, the page picks (OPD, or Lectures for a student without it). */
+export const studentTab = (t: unknown): Tab | null => (t === "activity" || t === "credentials" || t === "messages" ? "more" : t === "overview" ? "record" : (TABS.find((x) => x.id === t)?.id ?? null));
+/** The first thing to see: OPD, unless they only have lectures or have ended. */
+export const firstTab = (r: Pick<AdminStudentRow, "scope" | "account" | "cohorts">): Tab => (r.scope === "full" && r.account !== "removed" && r.cohorts.length ? "opd" : "record");
 
 /** The login link sheet: the link was emailed; it can also go by WhatsApp. */
 export function LinkSheet({ link, name, mobile, onClose, title = "Login link sent" }: { link: LoginLinkResult | null; name: string; mobile: string | null; onClose: () => void; title?: string }) {
@@ -82,7 +85,7 @@ export function StudentTasks({ tasks }: { tasks: NonNullable<Tasks> }) {
   );
 }
 
-function Overview({ r, d, tasks }: { r: AdminStudentRow; d: StudentDetail | null; tasks?: Tasks }) {
+function Lectures({ r, d, tasks }: { r: AdminStudentRow; d: StudentDetail | null; tasks?: Tasks }) {
   const doubts = useStudentDoubts(r.id);
   return (
     <>
@@ -109,6 +112,13 @@ function Overview({ r, d, tasks }: { r: AdminStudentRow; d: StudentDetail | null
           <Quiet>No doubts asked yet.</Quiet>
         )}
       </Block>
+    </>
+  );
+}
+
+/** Who they are: contact, access and personal details. */
+function Contact({ r, d }: { r: AdminStudentRow; d: StudentDetail | null }) {
+  return (
       <Block title="Their details">
         <Facts
           items={[
@@ -121,7 +131,6 @@ function Overview({ r, d, tasks }: { r: AdminStudentRow; d: StudentDetail | null
         />
         <StudentDetailsBlock id={r.id} />
       </Block>
-    </>
   );
 }
 
@@ -296,8 +305,16 @@ export function AdminStudentView({ r, d, tab, onTab, phone, tasks }: { r: AdminS
       </Notice>}
       <ScrollTabs tabs={TABS} value={tab} onChange={onTab} />
       <TabSwap tabs={TABS} value={tab} gap={space[5]}>
-        {tab === "overview" ? <Overview r={r} d={d} tasks={tasks} /> : tab === "record" ? <StudentLearning id={r.id} /> : tab === "access" ? <Access r={r} phone={phone} /> : (
+        {tab === "opd" ? (
+          <StudentOpd userId={r.id} cohortIds={r.cohorts.map((c) => c.id)} />
+        ) : tab === "record" ? (
           <>
+            <Lectures r={r} d={d} tasks={tasks} />
+            <StudentLearning id={r.id} />
+          </>
+        ) : tab === "access" ? <Access r={r} phone={phone} /> : (
+          <>
+            <Contact r={r} d={d} />
             <Credentials r={r} />
             <Messages r={r} />
             <ActivityTab r={r} d={d} />
@@ -363,12 +380,18 @@ export function AdminStudentScreen() {
   const params = useLocalSearchParams<{ id: string; tab?: string }>();
   const id = String(params.id ?? "");
   const q = useStudentProfile(id);
-  const [tab, setTab] = React.useState<Tab>(studentTab(params.tab));
+  const [tab, setTab] = React.useState<Tab | null>(studentTab(params.tab));
+  // A new address (a notice, a name on the OPD page) picks its tab even when this page is already open.
+  const [seen, setSeen] = React.useState(params.tab);
+  if (params.tab !== seen) {
+    setSeen(params.tab);
+    if (studentTab(params.tab)) setTab(studentTab(params.tab));
+  }
   const { canWrite } = useAdminRole();
   return (
     <Screen title={q.data?.row?.name ?? "Student"} lead={q.data?.row ? `${q.data.row.rollNumber ?? "No roll number"} · ${q.data.row.email}` : undefined} testID="admin-student" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} right={canWrite && q.data?.row ? <StudentMenu r={q.data.row} /> : undefined} footer={canWrite && q.data?.row ? <Button label="Message" icon={<MessageSquare size={20} color={c.onPrimary} />} onPress={() => openCompose({ to: [id] })} testID="student-message" /> : undefined}>
       <Loaded q={q} soon what="this student" skeleton={<AdminStudentSkeleton />}>
-        {(p) => (p.row ? <AdminStudentView r={p.row} d={(p.detail as unknown as StudentDetail) ?? null} tab={tab} onTab={setTab} phone={p.phone} tasks={p.tasks} /> : <Quiet>This student could not be found.</Quiet>)}
+        {(p) => (p.row ? <AdminStudentView r={p.row} d={(p.detail as unknown as StudentDetail) ?? null} tab={tab ?? firstTab(p.row)} onTab={setTab} phone={p.phone} tasks={p.tasks} /> : <Quiet>This student could not be found.</Quiet>)}
       </Loaded>
     </Screen>
   );
