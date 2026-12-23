@@ -209,10 +209,14 @@ export async function startUpload(db: Db, store: PaperStore, userId: string, cas
   throw new ApiFail("conflict", "Another upload of this paper is under way. Try again.");
 }
 
-/** A student's own name on their work is not a patient's. */
+/** A student's own name on their work is not a patient's. Not known: the check is only stricter. */
 async function ownName(db: Db, userId: string): Promise<string | null> {
-  const r = (await db.from("profiles").select("name").eq("id", userId).maybeSingle()) as Res<{ name: string | null }>;
-  return r.error ? null : (r.data?.name ?? null);
+  try {
+    const r = (await db.from("profiles").select("name").eq("id", userId).maybeSingle()) as Res<{ name: string | null }>;
+    return r.data?.name ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** True when the file starts like a PDF ("%PDF-" in the first 1024 bytes, as readers allow). */
