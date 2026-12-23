@@ -49,6 +49,16 @@ export function referenceHome(): ReferenceHome {
 /** Answers a Practise or Library route, or null when the path is not one of them. */
 export function practiseRoute(method: string, path: string, body: unknown, kind: string): RawResponse | null {
   const seg = path.split("?")[0]!.split("/").filter(Boolean);
+  // The teacher's marking list (the app shows it to admins only).
+  if (seg[0] === "admin" && seg[1] === "written" && (kind === "admin" || kind === "viewadmin")) {
+    try {
+      const id = decodeURIComponent(seg[2] ?? "");
+      if (method === "POST") return kind === "admin" ? ok(W.markSent(id, (body ?? {}) as { ticks?: number[]; comment?: string })) : fail(403, "forbidden", "Only a full admin can mark answers.");
+      return ok(id ? W.sentOne(id) : W.sentList(new URLSearchParams(path.split("?")[1] ?? "").get("show") === "marked" ? "marked" : "sent"));
+    } catch {
+      return fail(404, "not_found", "That could not be found.");
+    }
+  }
   if (seg[0] === "library") {
     if (kind === "lecture") return fail(403, "scope", "Your account is for lectures only.");
     if (method === "GET" && seg[1] === "medicines" && seg.length === 2) return ok(medicineList());
@@ -134,6 +144,7 @@ export function practiseRoute(method: string, path: string, body: unknown, kind:
 }
 
 export function resetPractiseMock() {
+  W.resetSent();
   R.resetShop();
   S.resetSmart();
   resetSeeds();

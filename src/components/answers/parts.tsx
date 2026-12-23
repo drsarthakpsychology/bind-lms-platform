@@ -113,8 +113,7 @@ export function Score({ got, of, label, was, live = false }: { got: number; of: 
     <div className="min-w-0 space-y-3">
       <div className="flex min-w-0 flex-wrap items-end justify-between gap-x-4 gap-y-1">
         <p role={live ? "status" : undefined} className="type-body font-semibold text-muted-foreground tabular-nums">
-          <span className="mr-1.5 type-h1 text-foreground">{num(got)}</span>
-          of {markWord(of)}
+          <span className="mr-0.5 type-h1 text-foreground">{num(got)}</span> of {markWord(of)}
         </p>
         <p className="pb-1 type-small text-muted-foreground tabular-nums">{was !== undefined && was !== null ? `Last try ${num(was)}` : label}</p>
       </div>

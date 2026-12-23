@@ -12,7 +12,7 @@ import { haptic } from "@/lib/haptics";
 import { openPhoneSettings, usePermission } from "@/lib/permissions";
 import { Blocks } from "@/study/blocks";
 import { Rich } from "@/study/rich";
-import { layout, scale, space, useTheme } from "@/theme";
+import { layout, space, type as scale, useTheme } from "@/theme";
 import { noteAnswers, useRead } from "../api";
 import { loadLine } from "../frame";
 import { checkPoints, markWords, type PointCheck } from "./key-words";
