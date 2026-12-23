@@ -158,9 +158,16 @@ export type PractiseRow = {
   play: "native" | "web";
 };
 
+/** One of the five games, Revise today or Exam practice. `state`: "Done today", "Half way", "12 due", or null. */
+export type PractisePlace = { id: string; title: string; line: string; state: string | null; target: AppTarget };
+
 /** GET /practise */
 export type PractiseHubData = {
   v: 1;
+  /** What Practise shows now, in order (absent from an older server). The rows below are for older apps. */
+  places?: PractisePlace[];
+  /** Practical exam tools, only those switched on. */
+  practical?: Omit<PractisePlace, "state">[];
   /** Practice tools on real cases (Daily case, MSE, Formulation, Clinic detective...). */
   cases: PractiseRow[];
   games: PractiseRow[];

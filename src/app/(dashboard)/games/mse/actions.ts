@@ -9,6 +9,8 @@ import { DOMAINS, TERMS, type Domain } from "@/lib/games-sims/mse/terms";
 import { loadHistory, record, requestRng } from "@/lib/history/server";
 import { sign } from "@/lib/games/token";
 import { currentUser, gradeAnswers, saveResult } from "@/lib/games-sims/server/results";
+import { pastRounds } from "@/lib/quick/level";
+import { stageFrom } from "@/lib/quick/pick";
 import { oncePerStep } from "@/lib/games-sims/server/run-steps";
 import { hintedItems } from "@/lib/hints/server";
 import { cappedOutcome, itemKey, POINTS_KEPT } from "@/lib/hints/rules";
@@ -19,11 +21,16 @@ const FAIL = "This did not load on our side. Try again in a minute.";
 
 export type MseDeal = { ok: true; token: string; run: string; excerpt: PublicExcerpt } | { ok: false; error: string };
 
-/** A new round at a level: an excerpt not seen yet first, then a missed one (answer history). */
-export async function dealMseRound(level: Level): Promise<MseDeal> {
+/**
+ * A new round: an excerpt not seen yet first, then a missed one (answer
+ * history). Without a level, the student's last rounds decide it: up after
+ * three good ones, down after a poor one.
+ */
+export async function dealMseRound(asked?: Level | null): Promise<MseDeal> {
   const user = await currentUser();
   if (!user) return { ok: false, error: "Please sign in again." };
   const now = Date.now();
+  const level: Level = asked === 1 || asked === 2 || asked === 3 ? asked : stageFrom(await pastRounds(user.id, "mse", "level"));
   const run = `${now.toString(36)}${Math.floor(Math.random() * 1e9).toString(36)}`;
   const history = await loadHistory(user.id, "mse-lab").catch(() => ({ ready: false, map: new Map() }));
   const d = dealMse(user.id, run, level, requestRng(user.id, now), history.map, now, mask);

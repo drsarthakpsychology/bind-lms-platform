@@ -4,8 +4,9 @@ import { readFlags, type FlagStatus } from "@/lib/flags";
 import { blockedList, loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
 import { blockedBy } from "@/lib/access/features";
 import { createClient } from "@/lib/supabase/server";
-import { MAIN_TOOLS, MORE_TOOLS, THINK_TOOLS, shownTools, type ShownTool } from "@/components/practice/practice-hub";
-import { SOLO, WITH_OTHERS } from "@/components/learn/games-list";
+import { OLD_GAMES, OLD_TOOLS, shownTools, type ShownTool } from "@/lib/practise/tools";
+import { openPlaces, openPractical } from "@/lib/practise/places";
+import { placeStates } from "@/lib/practise/states";
 import { BOARDS } from "@/lib/standing/boards";
 import { computePracticeStates, type SurfaceState } from "@/lib/practice/practice-state";
 import { recentPracticeVisits } from "@/lib/practice/resume";
@@ -15,7 +16,8 @@ import { toAppTarget } from "./target";
 import type { PractiseHubData, PractiseRow, PractiseToolId } from "./contract-practise-admin";
 
 /**
- * The app's Practise tab (GET /practise). Kept apart from the tools
+ * The app's Practise tab (GET /practise): `places` for newer apps, and the
+ * older rows for phones that do not know them. Kept apart from the tools
  * (./practise.ts) so this route does not load every tool's content on a cold
  * start. Every read starts at once: the flags and the switched-off sections
  * (already read by the guard), the per-tool states, the last practice page
@@ -57,6 +59,7 @@ function toolRow(t: ShownTool): PractiseRow {
 /** GET /practise: the website's two hubs and Exam Prep, gated the same way. */
 export async function practiseHub(profile: Profile): Promise<PractiseHubData> {
   const supabase = await createClient();
+  const wordsP = placeStates(profile.id);
   const statesP = computePracticeStates(supabase, profile.id).catch(() => ({}) as Record<string, SurfaceState>);
   const visitsP = recentPracticeVisits(profile.id);
   const [flags, blocks] = await Promise.all([readFlags(), profile.role === "student" ? loadMyBlocks(profile.id) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] })]);
@@ -64,20 +67,23 @@ export async function practiseHub(profile: Profile): Promise<PractiseHubData> {
   const isBlocked = (href: string) => Boolean(blockedBy(href, blocked));
   const learn: FlagStatus | undefined = flags.learn;
   const gamesOpen = (learn === "unlocked" || learn === "live") && !isBlocked("/games");
-  const [states, visits, newCases] = await Promise.all([statesP, visitsP, hubNewCasesBoth(profile.id, { games: gamesOpen })]);
-  const tools = [...shownTools(MAIN_TOOLS, flags, states, isBlocked), ...shownTools(THINK_TOOLS, flags, states, isBlocked), ...shownTools(MORE_TOOLS, flags, states, isBlocked)];
-  const open = tools.filter((t) => !t.locked);
-  const game = (g: (typeof SOLO)[number]): PractiseRow => ({ id: TOOL_OF_HREF[g.href] ?? g.href, title: g.title, meta: g.text, kind: "game", target: toAppTarget(g.href), trailing: null, locked: learn !== "unlocked", play: "native" });
+  const [states, visits, newCases, words] = await Promise.all([statesP, visitsP, hubNewCasesBoth(profile.id, { games: gamesOpen }), wordsP]);
+  const open = shownTools(OLD_TOOLS, flags, states, isBlocked);
+  const access = { scope: profile.scope as "full" | "lectures_only", showStudy: learn === "unlocked", blocked, flags: flags as Record<string, string> };
+  const game = (g: (typeof OLD_GAMES)[number]): PractiseRow => ({ id: TOOL_OF_HREF[g.href] ?? g.href, title: g.title, meta: g.text, kind: "game", target: toAppTarget(g.href), trailing: null, locked: learn !== "unlocked", play: "native" });
   const prepOpen = (learn === "unlocked" || learn === "live") && !isBlocked("/prep");
   const resume = open.length ? pickResume(visits, open.map((t) => ({ href: t.href, title: t.title }))) : null;
   const board = (key: keyof typeof BOARDS, open: boolean): PractiseRow[] => (open ? [{ id: key, title: BOARDS[key].label, meta: BOARDS[key].explainer, kind: "board", target: toAppTarget(BOARDS[key].href), trailing: BOARDS[key].period, locked: false, play: "native" }] : []);
   return {
     v: 1,
-    cases: tools.map(toolRow),
-    games: gamesOpen ? [...SOLO, ...WITH_OTHERS].map(game) : [],
-    prep: prepOpen ? [{ id: "prep", title: "Exam Prep", meta: "Questions with answers and explanations", kind: "prep", target: toAppTarget("/prep"), trailing: null, locked: learn !== "unlocked", play: "native" }] : [],
+    cases: open.map(toolRow),
+    games: gamesOpen ? OLD_GAMES.map(game) : [],
+    prep: prepOpen ? [{ id: "prep", title: "Exam practice", meta: "Questions with answers and explanations", kind: "prep", target: toAppTarget("/prep"), trailing: null, locked: learn !== "unlocked", play: "native" }] : [],
     boards: [...board("league", !isBlocked("/leaderboard")), ...board("quiz", gamesOpen), ...board("overall", !isBlocked("/leaderboard"))],
     newCases: { practice: newCases.practice, games: gamesOpen ? newCases.games : null },
+    // The five games, Revise today and Exam practice: what newer apps draw.
+    places: openPlaces(access).map((p) => ({ id: p.id, title: p.title, line: p.skill, state: words[p.id] ?? null, target: toAppTarget(p.href) })),
+    practical: openPractical(access).map((p) => ({ id: p.id, title: p.title, line: p.line, target: toAppTarget(p.href) })),
     resume: resume ? { title: resume.title, target: toAppTarget(resume.href) } : null,
   };
 }

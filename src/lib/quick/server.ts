@@ -13,6 +13,7 @@ import { oncePerStep } from "@/lib/games-sims/server/run-steps";
 import { rxXp } from "@/lib/games-sims/rx/rules";
 import { allCards, shownOptions, type Card } from "./cards";
 import { dueCards, dueList, findCard, saveToLearnState } from "./due";
+import { pastRounds } from "./level";
 import { pickCards, stageFrom, startStage, type Books } from "./pick";
 import { isQuizTopic, ROUND, topicLabel, type QuizAnswer, type QuizDeal, type QuizMode, type QuizReveal, type QuizTopic, type QuizView, type Stage } from "./types";
 
@@ -59,16 +60,6 @@ async function loadState(userId: string): Promise<LearnState | null> {
   }
 }
 
-/** The student's last rounds here, oldest first, for the level. */
-async function pastRounds(userId: string): Promise<{ stage: number; score: number }[]> {
-  try {
-    const { data } = (await adminDb()?.from("games2_results").select("score, meta").eq("user_id", userId).eq("game", "quiz").order("created_at", { ascending: false }).limit(40)) ?? { data: null };
-    return (data ?? []).map((r) => ({ stage: Number((r.meta as { stage?: unknown } | null)?.stage) || 1, score: Number(r.score) || 0 })).reverse();
-  } catch {
-    return [];
-  }
-}
-
 export async function dealRound(user: User, input: { mode?: unknown; topic?: unknown; more?: unknown }): Promise<QuizDeal> {
   const mode: QuizMode = input?.mode === "revise" ? "revise" : "quiz";
   const topic: QuizTopic = mode === "quiz" && isQuizTopic(input?.topic) ? input.topic : "all";
@@ -91,7 +82,7 @@ export async function dealRound(user: User, input: { mode?: unknown; topic?: unk
     }
     if (!cards.length) return input?.more === true ? { ok: false, error: FAIL } : { ok: true, empty: true };
   } else {
-    const [past, ...loaded] = await Promise.all([pastRounds(user.id), ...QUIZ_TOOLS.map((t) => loadHistory(user.id, t).catch(() => ({ ready: false, map: new Map() })))]);
+    const [past, ...loaded] = await Promise.all([pastRounds(user.id, "quiz"), ...QUIZ_TOOLS.map((t) => loadHistory(user.id, t).catch(() => ({ ready: false, map: new Map() })))]);
     const books: Books = new Map(QUIZ_TOOLS.map((t, i) => [t, loaded[i]!.map]));
     stage = past.length ? stageFrom(past) : startStage(allCards(), books);
     cards = pickCards(allCards(), { topic, stage, books, now, rng });

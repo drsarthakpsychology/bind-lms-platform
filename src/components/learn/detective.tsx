@@ -169,7 +169,7 @@ export function Detective({ serverState, save, progress: serverProgress, first, 
     </p>
   ) : null;
 
-  if (result) return <RoundEnd right={answers.filter((a) => a.correct).length} total={answers.length} points={result.xp} missed={answers.filter((a) => !a.correct).map((a) => ({ prompt: "It was", answer: a.name ?? nameOf(a.id) }))} againLabel="New cases" onAgain={() => void start()} busy={busy} error={errorLine} change={change} />;
+  if (result) return <RoundEnd right={answers.filter((a) => a.correct).length} total={answers.length} points={result.xp} missed={answers.flatMap((a, i) => (a.correct ? [] : [{ prompt: game?.rounds[i]?.clue ?? "", answer: a.name ?? nameOf(a.id) }]))} againLabel="New cases" onAgain={() => void start()} busy={busy} error={errorLine} change={change} />;
 
   if (!game) {
     return (
