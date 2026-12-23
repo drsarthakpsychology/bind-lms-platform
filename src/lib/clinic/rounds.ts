@@ -126,6 +126,8 @@ export type RoundParams = {
   oneTeam?: boolean;
   /** Days were given again with "Tell students" off: the next press that tells must tell, also when no day changes. */
   untold?: boolean;
+  /** The OPD days each student was last told (`date|batch`), kept while a change waits to be told, so the notice compares with what they know. */
+  told?: Record<string, string[]>;
   /** Lead changes by hand in the draft (not scheduler input). */
   handLeads?: number;
 };
@@ -1980,7 +1982,13 @@ async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit
   if (hard.length) throw new ApiFail("conflict", `Fix these first: ${hard.slice(0, 3).map(problemText).join(" ")}`, { problems: hard.map(problemText) });
   const times = timesOf(ctx.b.settings);
   const liveDays = (ctx.b.assignments as AssignmentPlus[]).filter((a) => a.kind !== "extra" && known.has(a.user_id) && a.date >= ctx.window.from && a.date <= ctx.window.end);
-  if (edit.check) return { ...(await previewOf(db, r.id, now)), regive: { changed: keysOf(liveDays) !== keysOf(aheadOf(next)), notified: 0, soon: await soonOf(db, ctx, liveDays, next, keepUntil), short: next.short.map((s) => ({ userId: s.userId, name: ctx.names.get(s.userId) ?? null, missing: s.missing })) } };
+  // What the students were last told: the live days, unless an earlier change was never told (Tell was off, or it stopped half way).
+  const waiting = r.params?.told;
+  const toldDays = waiting
+    ? Object.entries(waiting).flatMap(([user_id, days]) => days.map((k) => ({ user_id, date: k.split("|")[0]!, batch: k.split("|")[1] as ClinicBatch }))).filter((a) => known.has(a.user_id) && a.date >= ctx.window.from && a.date <= ctx.window.end)
+    : liveDays;
+  const newToThem = keysOf(toldDays) !== keysOf(aheadOf(next));
+  if (edit.check) return { ...(await previewOf(db, r.id, now)), regive: { changed: keysOf(liveDays) !== keysOf(aheadOf(next)) || newToThem, notified: 0, soon: await soonOf(db, ctx, toldDays, next, keepUntil), short: next.short.map((s) => ({ userId: s.userId, name: ctx.names.get(s.userId) ?? null, missing: s.missing })) } };
   // Claimed first (edits counter): two presses never both write. A held publish Undo ends here (the days changed).
   const quiet = edit.notify === false;
   // Pressed again with the same result: nobody is told twice (unless they were never told at all).
@@ -1989,10 +1997,13 @@ async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit
   const tell = !quiet && (changed || untold);
   if (quiet && (changed || untold)) params.untold = true;
   else delete params.untold;
+  // Kept on the round before any day is written, and taken away only after the notices went out.
+  if (tell || params.untold) params.told = waiting ?? Object.fromEntries([...new Set(liveDays.map((a) => a.user_id))].map((u) => [u, liveDays.filter((a) => a.user_id === u).map((a) => `${a.date}|${a.batch}`)]));
+  const editsNow = (r.edits ?? 0) + 1;
   const rows = must(
     await db
       .from("clinic_opd_rounds")
-      .update({ plan: next, params, edits: (r.edits ?? 0) + 1, updated_at: iso(now), notified_at: tell ? null : (r.notified_at ?? iso(now)), undo: null })
+      .update({ plan: next, params, edits: editsNow, updated_at: iso(now), notified_at: tell ? null : (r.notified_at ?? iso(now)), undo: null })
       .eq("id", r.id)
       .eq("edits", r.edits ?? 0)
       .select("*"),
@@ -2006,8 +2017,14 @@ async function regiveLive(db: Db, r: RoundRow, edit: Extract<ClinicRoundLiveEdit
   must(await db.from("clinic_opd_settings").upsert({ cohort_id: r.cohort_id, start_date: ctx.window.start, end_date: ctx.window.end, seats: seatsFor(params, ctx.b.settings), updated_by: actor, updated_at: iso(now) }, { onConflict: "cohort_id" }), null);
   // Told right away (owner, 21 Dec 2026: no countdown here, so no wait): one notice and email each, claimed once.
   const notified = tell ? await sendPublishNotices(db, rows[0], next, ctx, actor, now, (u, t, lead) =>
-        regiveText({ was: liveDays.filter((a) => a.user_id === u).map((a) => a.date), days: aheadOf(next).filter((a) => a.user_id === u).map((a) => a.date), keepUntil, team: t.name, batch: t.batch, lead, isLead: t.leadId === u, times }),
+        regiveText({ was: toldDays.filter((a) => a.user_id === u).map((a) => a.date), days: aheadOf(next).filter((a) => a.user_id === u).map((a) => a.date), keepUntil, team: t.name, batch: t.batch, lead, isLead: t.leadId === u, times }),
       ) : 0;
+  if (tell) {
+    // Told now. Only while nobody changed the round since; a failure here just repeats the comparison next time.
+    const rest = { ...params };
+    delete rest.told;
+    await db.from("clinic_opd_rounds").update({ params: rest }).eq("id", r.id).eq("edits", editsNow);
+  }
   return { ...(await previewOf(db, r.id, now)), regive: { changed, notified } };
 }
 

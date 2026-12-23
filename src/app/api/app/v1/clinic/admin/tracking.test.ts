@@ -27,7 +27,7 @@ import { POST as onTimeRoute } from "./sessions/[id]/attendance/on-time/route";
 import { GET as csvRoute } from "./sessions/[id]/attendance/csv/route";
 import { POST as checkOutAllRoute } from "./sessions/[id]/attendance/check-out-all/route";
 import { POST as fullRoute } from "./sessions/[id]/attendance/full/route";
-import { GET as liveRoute } from "./sessions/[id]/attendance/route";
+import { GET as liveRoute, POST as manualRoute } from "./sessions/[id]/attendance/route";
 import { GET as codeRoute } from "./sessions/[id]/code/route";
 import { GET as listRoute } from "./attendance/sessions/route";
 import { GET as rangeCsvRoute } from "./attendance/csv/route";
@@ -781,6 +781,20 @@ describe("OPD: marked by the admin, never scanned (23 Dec 2026)", () => {
     expect(mine(PEER)).toMatchObject({ note: "Left early", in_at: expect.any(String) });
     expect(mine(THIRD)).toMatchObject(other);
     expect((await undo(all.data.undoId, T.view)).status).toBe(403);
+  });
+
+  it("clearing one student the old way (installed app) keeps a copy first, and clears nothing when the copy fails", async () => {
+    await bulk([STUDENT_ID], "present");
+    const was = { ...mine(STUDENT_ID)! };
+    const clear = () => post(manualRoute, `/clinic/admin/sessions/${OPD}/attendance`, T.admin, { userId: STUDENT_ID, direction: "clear" }, OPD);
+    const from = G.db.from.bind(G.db);
+    const spy = vi.spyOn(G.db, "from").mockImplementation(((t: string) => (t === "clinic_attendance_removed" ? { insert: async () => ({ data: null, error: { code: "XX000", message: "down" } }) } : from(t))) as never);
+    expect((await clear()).status).toBe(500);
+    spy.mockRestore();
+    expect(mine(STUDENT_ID)).toEqual(was);
+    expect((await clear()).status).toBe(200);
+    expect(mine(STUDENT_ID)).toBeUndefined();
+    expect(G.db.tables.clinic_attendance_removed!.at(-1)).toMatchObject({ user_id: STUDENT_ID, in_at: was.in_at, why: "OPD mark taken back" });
   });
 
   it("when the old mark cannot be kept, nothing is replaced and the admin is told", async () => {
