@@ -7,6 +7,7 @@ import { readPairsOrNull } from "./pairs";
 export const AWAY_READ_FAILED = "The planner could not read the students' days away, so it planned nothing. Try again in a few minutes.";
 import { chunk, cohortStudents, fetchAll, must, namesOf, type Db } from "../data";
 import { buildEngineInput, type OpdAssignmentRow, type OpdAwayRow, type OpdBundle, type OpdCancelledRow, type OpdCaseLogRow, type OpdCaseRecordRow, type OpdEventRow, type OpdMemberRow, type OpdQuotaRow, type OpdSettingsRow, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
+import { casesOnDay } from "../case-count";
 import { addDays, hhmm, localDate, localTime } from "../time";
 import { timesOf } from "../teams";
 import { batchOfKind } from "../timetable";
@@ -146,21 +147,20 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   }
   const attended = new Set(assignments.filter((a) => came.has(`${a.user_id}|${a.date}|${a.batch}`)).map((a) => a.id));
 
-  // Cases done: the case records; a log with no records yet (logged before records were written) counts its stated cases.
-  // An OPD day's records count once the admin accepted its case PDF (that writes the log).
-  const accepted = new Set(logs.map((l) => l.assignment_id));
-  const withRecords = new Set(records.map((r) => r.assignment_id).filter((x): x is string => !!x));
-  const allRecords: OpdCaseRecordRow[] = records.filter((r) => students.has(r.user_id) && (r.source !== "opd" || !r.assignment_id || accepted.has(r.assignment_id))).map((r) => ({ user_id: r.user_id, source: r.source, completion: r.completion, assignment_id: r.assignment_id }));
+  // Cases done as every screen counts them (../case-count.ts): each accepted day's number, plus the cases an admin entered.
+  const allRecords: OpdCaseRecordRow[] = records.filter((r) => students.has(r.user_id) && r.source !== "opd").map((r) => ({ user_id: r.user_id, source: r.source, completion: r.completion, assignment_id: r.assignment_id }));
   for (const l of logs) {
-    if (l.absent || withRecords.has(l.assignment_id) || !students.has(l.user_id)) continue;
-    const n = Math.max(0, Math.floor(Number(l.cases) || 0));
-    for (let i = 0; i < n; i++) allRecords.push({ user_id: l.user_id, source: "opd", completion: "completed", assignment_id: l.assignment_id });
+    if (!students.has(l.user_id)) continue;
+    for (let i = casesOnDay(l); i > 0; i--) allRecords.push({ user_id: l.user_id, source: "opd", completion: "completed", assignment_id: l.assignment_id });
   }
 
   // The requirement: base plus extras. No base row: missing (the planner leaves the student alone and says so).
   const extraBy = new Map<string, number>();
   for (const e of extras) extraBy.set(e.user_id, (extraBy.get(e.user_id) ?? 0) + (Number.isFinite(Number(e.count)) ? Number(e.count) : 0));
   const quotaRows: OpdQuotaRow[] = quotas.map((q) => ({ user_id: q.user_id, base: typeof q.base === "number" && Number.isFinite(q.base) ? q.base : null, extras: extraBy.get(q.user_id) ?? 0 }));
+  // Extra cases with no first number yet: still not planned, but the board shows what the student sees.
+  const hasQuota = new Set(quotas.map((q) => q.user_id));
+  for (const [user_id, n] of extraBy) if (!hasQuota.has(user_id)) quotaRows.push({ user_id, base: null, extras: n });
 
   const teams: Record<string, string> = {};
   for (const t of teamRows) if (students.has(t.user_id)) teams[t.user_id] ??= t.team_id;

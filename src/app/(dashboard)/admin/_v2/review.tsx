@@ -382,7 +382,7 @@ export function CourseTasksV2({ courseId, title, totals, lectures }: { courseId:
 /* Doubts and concerns                                               */
 /* ---------------------------------------------------------------- */
 
-export type DoubtRowV2 = { id: string; title: string; concern: boolean; author: string; cohort: string; when: string; replies: number; solved: boolean; place?: string };
+export type DoubtRowV2 = { id: string; title: string; concern: boolean; author: string; cohort: string; when: string; /** Waits for the team (src/lib/doubts/waiting.ts). */ waiting: boolean; replies: number; solved: boolean; place?: string };
 
 export function DoubtsV2({
   ready,
@@ -391,6 +391,7 @@ export function DoubtsV2({
   filter,
   list,
   emptyText,
+  body,
   hrefFor = (id) => `/admin/doubts/${id}`,
 }: {
   ready: boolean;
@@ -399,10 +400,12 @@ export function DoubtsV2({
   filter?: React.ReactNode;
   list: DoubtRowV2[];
   emptyText: string;
+  /** A view with its own content (Reported) in place of the list and its filters. */
+  body?: React.ReactNode;
   /** Where a row opens: the doubt inside the admin area, with the list's filters kept so Next walks this list. */
   hrefFor?: (id: string) => string;
 }) {
-  const st = (d: DoubtRowV2): { tone: Tone; label: string } => (d.solved ? { tone: "ok", label: "Solved" } : d.replies ? { tone: "quiet", label: "Open" } : { tone: "warn", label: "No answer yet" });
+  const st = (d: DoubtRowV2): { tone: Tone; label: string } => (d.solved ? { tone: "ok", label: "Solved" } : !d.waiting ? { tone: "quiet", label: "Answered" } : d.replies ? { tone: "warn", label: "Wrote back" } : { tone: "warn", label: "No answer yet" });
   return (
     <AdminPage title="Doubts and concerns" lead="Private concerns are seen only by the student and the VIBHA team.">
       {!ready ? (
@@ -411,9 +414,11 @@ export function DoubtsV2({
         <>
           <div className="flex min-w-0 flex-col gap-3">
             <ViewTabs label="Views" current={view} tabs={views} />
-            {filter}
+            {body ? null : filter}
           </div>
-          {list.length ? (
+          {body ? (
+            body
+          ) : list.length ? (
             <>
               <table className={cn(table.root, "hidden md:table")}>
                 <thead>

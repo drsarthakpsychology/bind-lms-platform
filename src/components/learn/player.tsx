@@ -41,7 +41,7 @@ type Mode = { kind: "lesson"; lessonId: string } | { kind: "review" } | { kind: 
  * `order`: the lesson's item ids in answer-history order, picked on the
  * server (src/lib/history): never-seen first, then wrong, right ones last.
  */
-export function Player({ mode, serverState, save, order }: { mode: Mode; serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; order?: string[] }) {
+export function Player({ mode, serverState, save, order, streak }: { mode: Mode; serverState: LearnState | null; save: (s: LearnState) => Promise<unknown>; order?: string[]; /** Days in a row before this quiz (points/data.ts myStreak). */ streak?: { days: number; todayDone: boolean } }) {
   initLearnStore(serverState, save);
   const state = useLearnState(serverState ?? EMPTY);
   if (mode.kind === "blitz") return <Blitz state={state} />;
@@ -155,7 +155,7 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
   }
 
   if (result) {
-    return <Summary result={result} state={state} confetti={confetti} title={found ? found.lesson.title : "Review"} onAgain={() => router.refresh()} />;
+    return <Summary result={streak ? { ...result, streak: { ...result.streak, count: streak.days + (streak.todayDone ? 0 : 1), usedFreeze: 0 } } : result} state={state} confetti={confetti} title={found ? found.lesson.title : "Review"} onAgain={() => router.refresh()} />;
   }
 
   const mood: ChaiMood = !last ? (combo >= 3 ? "happy" : "idle") : last.correct ? (combo >= 3 ? "cheer" : "happy") : "sad";

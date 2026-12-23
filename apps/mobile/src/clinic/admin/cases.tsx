@@ -15,7 +15,7 @@ import { haptic } from "@/lib/haptics";
 import { space } from "@/theme";
 import { dateLabel, todayIST } from "../logic";
 import { caseTitle, KIND_NAME, paperLine } from "../papers";
-import { catchUpLine, COMPLETION_NAME, notSetUp, SOURCE_NAME, type Board } from "../plan";
+import { COMPLETION_NAME, notSetUp, SOURCE_NAME, type Board } from "../plan";
 import { boardCalls, useBoard, useStudentCases } from "../plan-api";
 import { ClinicLoaded, ClinicSectionsSkeleton, LineRow, Stepper } from "./kit";
 import { NO_ACCESS } from "./papers";
@@ -191,43 +191,6 @@ function CaseSheet({ c, all, canAct, onClose }: { c: Case | null; all: readonly 
   );
 }
 
-function CatchUp({ b }: { b: Board }) {
-  const { busy, run } = useChange();
-  const [gone, setGone] = React.useState(false);
-  if (gone) return null;
-  const go = async () => {
-    try {
-      const r = await run("catch", async () => {
-        try {
-          return await boardCalls.catchUp(b.cohortId);
-        } catch (e) {
-          // An older server without this: the section goes away.
-          if (e instanceof ApiFailure && (e.code === "not_found" || e.status === 404)) {
-            setGone(true);
-            return null;
-          }
-          throw e;
-        }
-      });
-      if (r) toast.show(catchUpLine(r));
-    } catch {
-      /* the toast already says what happened */
-    }
-  };
-  return (
-    <Group title="Case records" testID="cases-catch-up">
-      <Panel style={{ gap: space[2] }}>
-        <T v="small" tone="muted">
-          Makes every OPD day's case count match the cases listed, for the whole batch. Safe to repeat. It also runs every hour.
-        </T>
-        <View style={{ alignItems: "flex-start" }}>
-          <SmallButton label="Match cases to case counts" busy={busy === "catch"} onPress={() => go()} testID="cases-catch-up-run" />
-        </View>
-      </Panel>
-    </Group>
-  );
-}
-
 function CasesBody({ b, userId }: { b: Board; userId: string }) {
   const q = useStudentCases(userId);
   const { canWrite: superAdmin } = useAdminRole();
@@ -258,7 +221,6 @@ function CasesBody({ b, userId }: { b: Board; userId: string }) {
           </Group>
         )}
       </ClinicLoaded>
-      {canAct ? <CatchUp b={b} /> : null}
     </View>
   );
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Download, TriangleAlert } from "lucide-react";
+import { Download } from "lucide-react";
 import { SectionEyebrow } from "@/components/landing/landing-primitives";
 import type { LabInsight, LearningInsights, ModuleInsight, ResultStat, StudentSummary } from "@/lib/insights/learning";
 import { cn } from "@/lib/utils";
@@ -113,12 +113,11 @@ export function LearningInsightsView({ data, csvHref, v2 = false }: { data: Lear
 
   return (
     <div className="min-w-0 space-y-8">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           [`${started}/${students}`, "started self-study"],
           [finished, "modules finished"],
           [labRuns, "Lab runs"],
-          [data.inactive.length, "quiet for 7+ days"],
         ].map(([v, l]) => (
           <div key={String(l)} className="rounded-2xl border-2 border-foreground bg-card p-3">
             <p className="text-numeric text-2xl font-black">{v}</p>
@@ -127,19 +126,8 @@ export function LearningInsightsView({ data, csvHref, v2 = false }: { data: Lear
         ))}
       </div>
 
-      {data.inactive.length || data.manyDue.length || notStarted.length ? (
+      {data.manyDue.length || notStarted.length ? (
         <div className="space-y-2">
-          {data.inactive.length ? (
-            <div className="flex items-start gap-3 rounded-2xl border-2 border-foreground bg-foreground p-4 text-background">
-              <TriangleAlert className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
-              <p className="text-sm">
-                <b className="text-primary">Quiet for over a week:</b> {names(data.inactive)}.{" "}
-                <Link href="/admin/people?view=students" className="font-bold underline underline-offset-4">
-                  Message them
-                </Link>
-              </p>
-            </div>
-          ) : null}
           {data.manyDue.length ? (
             <p className={cn(card, "text-sm")}>
               <b>Many reviews waiting:</b> {data.manyDue.slice(0, 8).map((s) => `${s.name} (${s.dueReviews})`).join(", ")}

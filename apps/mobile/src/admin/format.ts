@@ -48,8 +48,8 @@ export const accountTone = (a: string): Tone => ACCOUNT_TONE[a] ?? "quiet";
 export const FLAG_LABEL: Record<AttentionFlag, string> = {
   login: "Login needs a hand",
   "no-mobile": "No mobile",
-  quiet: "Quiet 7+ days",
-  "never-seen": "Never came in",
+  quiet: "Not opened for 7 days",
+  "never-seen": "Never opened",
   behind: "Behind on lectures",
   "email-failing": "Emails failing",
   "no-details": "Details form not filled",
@@ -67,7 +67,7 @@ export const FLAG_DETAIL: Record<AttentionFlag, string> = {
 export const FLAG_ORDER: AttentionFlag[] = ["login", "email-failing", "never-seen", "behind", "quiet", "no-details", "no-mobile"];
 
 export type Presence = AdminStudentRow["presence"];
-export const PRESENCE_LABEL: Record<Presence, string> = { now: "On now", today: "Today", week: "This week", quiet: "Quiet 7+ days", never: "Never" };
+export const PRESENCE_LABEL: Record<Presence, string> = { now: "On now", today: "Today", week: "This week", quiet: "Not opened for 7 days", never: "Never" };
 export const PRESENCE_TONE: Record<Presence, Tone> = { now: "ok", today: "info", week: "info", quiet: "warn", never: "quiet" };
 
 /** "Just now", "12 min ago", "3 h ago", "4 d ago", then "2 Oct". */

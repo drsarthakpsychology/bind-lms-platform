@@ -125,9 +125,8 @@ describe("a student's cases", () => {
     await fireEvent.press(screen.getByTestId("toast-action"));
     await wf(() => expect(patch).toHaveBeenLastCalledWith("/clinic/admin/opd/case-logs/as-o0", { cases: 1, reason: "Undo of a correction made by mistake" }));
   });
-  it("marks a case checked with Undo, and matches the case records", async () => {
+  it("marks a case checked with Undo; there is no button to match records, because every count is one count", async () => {
     const patch = jest.spyOn(api, "patch");
-    const post = jest.spyOn(api, "post");
     await render(withToast(<AdminOpdCasesScreen />));
     await fireEvent.press(await screen.findByTestId("case-row-case-o0", {}, { timeout: 8000 }));
     await fireEvent.press(screen.getByTestId("case-checked"));
@@ -135,9 +134,7 @@ describe("a student's cases", () => {
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Marked as checked by staff."));
     await fireEvent.press(screen.getByTestId("toast-action"));
     await wf(() => expect(patch).toHaveBeenLastCalledWith("/clinic/admin/opd/cases/case-o0", { verified: false }));
-    await fireEvent.press(screen.getByTestId("cases-catch-up-run"));
-    await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/opd/case-logs/catch-up", {}, { query: { cohort: expect.any(String) }, timeoutMs: 60_000 }));
-    await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Case records match the case logs: 1 added."));
+    expect(screen.queryByTestId("cases-catch-up")).toBeNull();
   });
   it("a View Admin sees the cases but nothing to change", async () => {
     await signInAs("viewadmin@example.com");

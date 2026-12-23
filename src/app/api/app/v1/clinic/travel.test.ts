@@ -46,5 +46,8 @@ describe("travel", () => {
     a = await adminTravel(db, COHORT, true, NOW);
     expect(a.items[0].match).toEqual([]);
     expect(a.items[0].linked.map((m) => m.userId)).toEqual([sid(1)]);
+    // The student reads the same partner, so a typed name can never say something else.
+    const mine = await getMyTravel(db, sid(0), null, NOW);
+    expect(mine.linked).toEqual(a.items[0].linked.map((m) => m.name));
   });
 });

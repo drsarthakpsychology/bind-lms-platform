@@ -100,7 +100,7 @@ export async function adminHome(canWrite: boolean): Promise<AdminHomeData> {
   const [o, live, hidden] = await Promise.all([loadAdminOverview(), loadLive(), adminSight().then((x) => x.hiddenPeople)]);
   const rows = o.roster.rows.filter((r) => !hidden.has(r.id));
   const needs = attention(rows);
-  const doubtsOpen = o.actions.find((a) => a.href === "/admin/inbox")?.count ?? 0;
+  const doubtsOpen = o.actions.find((a) => a.href === "/admin/doubts?view=concerns")?.count ?? 0;
   return {
     v: 1,
     dateLine: istDateLine(),

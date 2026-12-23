@@ -36,7 +36,7 @@ import type {
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import { opdNotice } from "./round-notice";
-import { assertSandbox, chunk, cohortStudents, fetchAll, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
+import { assertSandbox, casesSaved, chunk, cohortStudents, fetchAll, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, type GenDay } from "./opd";
 import { ONE_TEAM, sessionStats } from "./one-team";
 import { applyEdit, checkPlan, makeSchedule, makeupOptions, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RepairTrim, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
@@ -2177,11 +2177,10 @@ async function soonOf(db: Db, ctx: MakeCtx, was: readonly { user_id: string; dat
   );
 }
 
-/** Cases each student logged so far (days marked absent count none). */
+/** Cases each student has done so far, offline ones too: the one count (./case-count.ts). */
 function casesDone(ctx: MakeCtx): Map<string, number> {
-  const done = new Map<string, number>();
-  for (const l of ctx.b.logs) if (!l.absent) done.set(l.user_id, (done.get(l.user_id) ?? 0) + (Number(l.cases) || 0));
-  return done;
+  const ids = new Set([...ctx.b.logs, ...(ctx.b.offline ?? [])].map((r) => r.user_id));
+  return new Map([...ids].map((id) => [id, casesSaved(ctx.b, id)]));
 }
 
 /** One line for the admin board per day that found no free later day. */

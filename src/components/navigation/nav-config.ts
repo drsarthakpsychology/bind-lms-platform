@@ -132,7 +132,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     group: "Students",
     tabs: [
       { href: "/admin/people", label: "Pipeline" },
-      { href: "/admin/enquiries", label: "Enquiry forms" },
       { href: "/admin/requests", label: "Where people stop" },
     ],
   },
@@ -158,16 +157,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     ],
   },
   {
-    // Top-bar Inbox (DI §C-6): everything waiting on a reply. On phones it is
-    // in More (the bottom bar keeps 4 tabs + More so labels stay readable at 360px).
-    key: "inbox",
-    label: "Inbox",
-    icon: "inbox",
-    href: "/admin/inbox",
-    group: "Today",
-    tabs: [{ href: "/admin/inbox", label: "Inbox", hidden: true }],
-  },
-  {
     key: "mail",
     label: "Messages",
     icon: "mail",
@@ -186,9 +175,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     tabs: [
       { href: "/admin/courses", label: "Courses & lectures" },
       { href: "/admin/flags", label: "What's live" },
-      { href: "/admin/psychopharm-review", label: "Medicines" },
       { href: "/admin/ai-cases", label: "AI cases" },
-      { href: "/admin/psychopharm", label: "Medicine editor", hidden: true },
 
       // Not an admin job day to day: reachable from What's live → Rounds.
       { href: "/admin/cards", label: "Rounds cards", hidden: true },
@@ -209,7 +196,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { href: "/admin/doubts", label: "Doubts & concerns" },
       { href: "/admin/supervision", label: "Sign-offs" },
       { href: "/admin/sim-review", label: "Practice sessions", hidden: true },
-      { href: "/admin/wall-reports", label: "Reported doubts", hidden: true },
       { href: "/admin/calibration", label: "Calibration", hidden: true },
     ],
   },
@@ -222,7 +208,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     tabs: [
       { href: "/admin/credentials/studio", label: "Issue" },
       { href: "/admin/credentials/issued", label: "Issued" },
-      { href: "/admin/credentials/requests", label: "Requests" },
+      { href: "/admin/credentials/requests", label: "Letters, certificates, data" },
       { href: "/admin/credentials/types", label: "Types" },
       { href: "/admin/credentials/settings", label: "Settings" },
       // Old addresses: they redirect into the tabs above.

@@ -1,3 +1,6 @@
+import type { LastReplyBy } from "@/lib/doubts/last-reply";
+import { isDoubtWaiting } from "@/lib/doubts/waiting";
+
 /**
  * A queue the admin works through one at a time (doubts to answer, hand-ins
  * to check): where one item sits, and the addresses of its neighbours with
@@ -24,20 +27,20 @@ export function keepQuery(params: Record<string, string | null | undefined>): st
 
 /* ------------------------------------------------------------- doubts */
 
-export type DoubtQueueItem = { id: string; kind: "doubt" | "complaint"; status: "open" | "solved" | "hidden"; replies: number; title: string; author: string; topic?: string | null; place?: { wrong?: boolean } };
-export const DOUBT_VIEWS = ["concerns", "open", "all", "wrong"] as const;
+export type DoubtQueueItem = { id: string; kind: "doubt" | "complaint"; status: "open" | "solved" | "hidden"; replies: number; lastReplyBy?: LastReplyBy; title: string; author: string; topic?: string | null; place?: { wrong?: boolean } };
+export const DOUBT_VIEWS = ["open", "concerns", "reported", "wrong", "all"] as const;
 export type DoubtView = (typeof DOUBT_VIEWS)[number];
 export const doubtViewOf = (v: string | null | undefined): DoubtView => ((DOUBT_VIEWS as readonly string[]).includes(v ?? "") ? (v as DoubtView) : "open");
 
 /** The views of Doubts and concerns, and the rows a search and a status leave in the chosen one. */
 export function doubtQueue<T extends DoubtQueueItem>(items: readonly T[], opts: { view: DoubtView; q?: string | null; status?: string | null }) {
   const concerns = items.filter((d) => d.kind === "complaint" && d.status !== "hidden");
-  // Waiting: nobody has answered yet, private concerns at the top.
-  const waiting = items.filter((d) => d.status === "open" && d.replies === 0);
+  // Waiting for the team (src/lib/doubts/waiting.ts), private concerns first.
+  const waiting = items.filter(isDoubtWaiting);
   const open = [...waiting.filter((d) => d.kind === "complaint"), ...waiting.filter((d) => d.kind !== "complaint")];
   // "Answer looks wrong", until it is solved.
   const wrong = items.filter((d) => d.place?.wrong && d.status === "open");
-  const inView = opts.view === "concerns" ? concerns : opts.view === "open" ? open : opts.view === "wrong" ? wrong : items.filter((d) => d.kind === "doubt");
+  const inView = opts.view === "concerns" ? concerns : opts.view === "open" ? open : opts.view === "wrong" ? wrong : opts.view === "reported" ? [] : items.filter((d) => d.kind === "doubt");
   const needle = (opts.q ?? "").trim().toLowerCase().slice(0, 100);
   const status = ["open", "solved", "hidden"].includes(opts.status ?? "") ? opts.status : null;
   const list = inView.filter((d) => (!status || d.status === status) && (!needle || `${d.title} ${d.author} ${d.topic ?? ""}`.toLowerCase().includes(needle)));

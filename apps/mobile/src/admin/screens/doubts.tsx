@@ -18,6 +18,7 @@ import { adminCalls, useAdminAction, useAdminDoubt, useAdminDoubts, useRefreshAd
 import { ago, type Tone } from "../format";
 import { ConfirmSheet, Loaded, MoreMenu, Quiet, ScrollTabs, SmallButton, Status, Tag } from "../kit";
 import { useAdminRole } from "../role";
+import { WallReports } from "./queues";
 
 export function doubtState(d: Pick<DoubtRow, "status" | "replies" | "lastReplyBy">): { tone: Tone; label: string } {
   if (d.status === "hidden") return { tone: "quiet", label: "Hidden" };
@@ -43,6 +44,7 @@ const VIEWS = [
   { id: "waiting" as const, name: "Waiting" },
   { id: "all" as const, name: "All" },
   { id: "complaint" as const, name: "Concerns" },
+  { id: "reported" as const, name: "Reported" },
   { id: "wrong" as const, name: "Answer looks wrong" },
 ];
 type V = (typeof VIEWS)[number]["id"];
@@ -56,9 +58,11 @@ export function AdminDoubtsScreen() {
   return (
     <Screen title="Doubts and concerns" lead="Private concerns are seen only by the student and the VIBHA team." testID="admin-doubts" gap={space[5]} onRefresh={refresh} refreshing={refreshing}>
       <ScrollTabs tabs={VIEWS} value={view} onChange={setView} />
+      {view === "reported" ? <WallReports /> : (
       <Loaded q={q} soon what="doubts" skeleton={<RowsSkeleton rows={5} />}>
         {(d) => <DoubtList items={view === "waiting" ? waitingFirst(d.items) : view === "wrong" ? d.items.filter((x) => x.place?.wrong && x.status === "open") : d.items} view={view} />}
       </Loaded>
+      )}
     </Screen>
   );
 }

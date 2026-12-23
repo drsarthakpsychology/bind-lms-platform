@@ -9,8 +9,9 @@ import type { ComposeInput, PersonalReport } from "@/lib/email/personal";
 import { mergeVars, type PersonalTarget } from "@/lib/email/personal-plan";
 import { richToEmailHtml, textToHtml } from "@/lib/email/rich-html";
 import { isTestCohort } from "@/lib/test-mode/rules";
-import { assertSandbox, chunk, loadBundle, myVisits, quotaFor, type Db } from "../data";
-import { paperState, periodKey } from "../opd-store";
+import { assertSandbox, chunk, loadBundle, myVisits, quotaFor, type Bundle, type Db } from "../data";
+import { owesCases, toSendOf } from "../case-count";
+import { periodKey } from "../opd-store";
 import { addDays, instant, localDate, localTime, TIME_RE } from "../time";
 import { clockWords, timesOf } from "../teams";
 import { fmtSeat } from "../engine/explain";
@@ -19,7 +20,6 @@ import {
   PAPERS_NOT_READY,
   assertCohortOpen,
   needStep,
-  paperRules,
   requireStaff,
   soft,
   softAll,
@@ -299,18 +299,22 @@ export type ReminderRunReport = { ok: boolean; cohorts: number; due: number; cla
 export type ReminderDeps = { db: Db; now: number; send: SendFn };
 
 
+/** A case PDF still not sent after this many days gets an email. */
+const EMAIL_AFTER_DAYS = 2;
+
 /**
- * Papers needing attention per student: for each counting case with a due date and each paper kind
- * the cohort needs, a paper missing after its due date (overdue) or sent back for changes.
+ * PDFs each student still has to send, counted as the student sees it (../case-count.ts): one for
+ * each OPD day still owed, one for each offline case that is late or sent back. `late`: worth an
+ * email, because something waits since two days or more (the app's evening notice comes first).
  */
-export function attentionCounts(records: readonly CaseRecordRow[], papers: readonly CasePaperRow[], kinds: readonly string[], today: string): Map<string, number> {
-  const out = new Map<string, number>();
-  for (const r of records) {
-    if (r.completion === "void" || !r.paper_due_on) continue;
-    for (const k of kinds) {
-      const state = paperState(papers.filter((p) => p.case_id === r.id && p.kind === k), r.paper_due_on, today);
-      if (state === "overdue" || state === "changes_requested") out.set(r.user_id, (out.get(r.user_id) ?? 0) + 1);
-    }
+export function attentionCounts(b: Bundle, records: readonly CaseRecordRow[], papers: readonly CasePaperRow[], userIds: readonly string[], today: string): Map<string, { count: number; late: boolean }> {
+  const out = new Map<string, { count: number; late: boolean }>();
+  const old = addDays(today, -EMAIL_AFTER_DAYS);
+  for (const u of userIds) {
+    const visits = myVisits(b, u, today);
+    const s = toSendOf({ visits, records: records.filter((r) => r.user_id === u), papers: papers.filter((p) => p.user_id === u), today });
+    const n = s.days + s.overdue + s.changes;
+    if (n) out.set(u, { count: n, late: s.overdue + s.changes > 0 || visits.some((v) => owesCases(v) && v.date <= old) });
   }
   return out;
 }
@@ -399,14 +403,13 @@ async function runCohort(db: Db, s: SettingsRow, period: number, today: string, 
   const audience: Audience = s.audience === "all" || s.audience === "papers" ? s.audience : "active";
   const out = new Set(profiles.filter((p) => (audience === "all" ? p.status === "withdrawn" : ["finished_by_admin", "withdrawn", "on_hold"].includes(p.status))).map((p) => p.user_id));
   let eligible = members.filter((u) => !out.has(u));
-  const rules = await paperRules(db, cohortId);
   const records = (await softAll<CaseRecordRow>(() => db.from("clinic_case_records").select("*").eq("cohort_id", cohortId).neq("completion", "void").order("id"))) ?? [];
   const papers = (await softAll<CasePaperRow>(() => db.from("clinic_case_papers").select("*").eq("cohort_id", cohortId).order("id"))) ?? [];
-  const owing = attentionCounts(records, papers, rules.kinds, today);
-  if (audience === "papers") eligible = eligible.filter((u) => (owing.get(u) ?? 0) > 0);
+  const b = await loadBundle(db, cohortId, undefined, { now });
+  const owing = attentionCounts(b, records, papers, eligible, today);
+  if (audience === "papers") eligible = eligible.filter((u) => owing.get(u)?.late);
   // Students whose required cases are all done (OPD and offline) are no longer doing OPD.
   if (audience === "active" && eligible.length) {
-    const b = await loadBundle(db, cohortId);
     eligible = eligible.filter((u) => !casesComplete(quotaFor(b, u, myVisits(b, u, today))));
   }
 
@@ -447,7 +450,7 @@ async function runCohort(db: Db, s: SettingsRow, period: number, today: string, 
   const targets: PersonalTarget[] = claimed.map((u) => ({
     email: people.get(u)!.email,
     name: people.get(u)!.name,
-    vars: { link, papers: papersLine(owing.get(u) ?? 0), days: upcoming.get(u)?.length ? daysLine(upcoming.get(u)!, times) : audience === "active" && !finished.has(u) ? daysLine([], times) : "" },
+    vars: { link, papers: papersLine(owing.get(u)?.count ?? 0), days: upcoming.get(u)?.length ? daysLine(upcoming.get(u)!, times) : audience === "active" && !finished.has(u) ? daysLine([], times) : "" },
   }));
   const compose: ComposeFn = (t) => composeReminder(t, subject, body);
   const res = await send(targets, { subject, body, templateId: `opd-reminder:${cohortId}:${period}`, sentBy: s.updated_by ?? "00000000-0000-0000-0000-000000000000" }, compose);

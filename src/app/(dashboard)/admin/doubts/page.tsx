@@ -15,6 +15,10 @@ import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { DoubtsV2 } from "../_v2/review";
 import { placeLine } from "@/lib/doubts/place";
+import { wallReports } from "@/lib/app-api/admin-r2b";
+import { reportLabel } from "../wall-reports/report-label";
+import { WallReportsList } from "../wall-reports/wall-reports-list";
+import { isDoubtWaiting } from "@/lib/doubts/waiting";
 import { doubtQueue, doubtViewOf, keepQuery } from "@/lib/admin/queue";
 
 export const metadata: Metadata = { title: "Doubts & concerns" };
@@ -23,13 +27,14 @@ export const dynamic = "force-dynamic";
 const VIEWS = [
   { id: "open", label: "Waiting" },
   { id: "concerns", label: "Private concerns" },
-  { id: "all", label: "All doubts" },
+  { id: "reported", label: "Reported" },
   { id: "wrong", label: "Answer looks wrong" },
+  { id: "all", label: "All doubts" },
 ] as const;
 
 /**
  * Review → Doubts & concerns (2026-11 redesign). The admin's job here is to
- * reply, not to ask: what waits opens first, private concerns at the top,
+ * reply, not to ask: what waits for the team opens first, private concerns at the top,
  * filterable by cohort. Each opens the thread to reply or mark solved.
  */
 export default async function AdminDoubtsPage({ searchParams }: { searchParams: Promise<{ view?: string; cohort?: string; q?: string; status?: string }> }) {
@@ -44,9 +49,10 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
     if (v2) return <DoubtsV2 ready={false} view={view} views={[]} list={[]} emptyText="" />;
     return <p className="rounded-2xl border-2 border-foreground bg-card p-4 text-sm">The doubts board isn&apos;t switched on yet (database update 2026_11_access_doubts.sql).</p>;
   }
-  const [items, { data: cohorts }] = await Promise.all([
+  const [items, { data: cohorts }, reports] = await Promise.all([
     loadDoubts({ userId: session.profile.id, isAdmin: true, cohortIds: [], cohortFilter: sp.cohort ?? null }),
     createAdminClient().from("cohorts").select("id, name").order("created_at"),
+    wallReports(createAdminClient()).catch(() => []),
   ]);
   const sight = await adminSight();
   const cohortName = new Map((cohorts ?? []).filter((c) => !sight.hiddenCohorts.has(c.id as string)).map((c) => [c.id as string, c.name as string]));
@@ -55,12 +61,15 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
   const keep = keepQuery({ view, cohort: sp.cohort, q: sp.q, status: sp.status });
   const q = (v: string, c?: string) => `/admin/doubts?view=${v}${c ? `&cohort=${c}` : ""}`;
 
+  const reported = <WallReportsList v2={v2} reports={reports.map((r) => ({ id: r.id, content: r.text, reason: r.reason, createdAt: r.at, label: reportLabel(r) }))} />;
+
   if (v2) {
     return (
       <DoubtsV2
         ready
+        body={view === "reported" ? reported : undefined}
         view={view}
-        views={VIEWS.map((v) => ({ id: v.id, label: v.label, href: q(v.id, sp.cohort), count: v.id === "concerns" ? concerns : v.id === "open" ? open : v.id === "wrong" ? wrong : null }))}
+        views={VIEWS.map((v) => ({ id: v.id, label: v.label, href: q(v.id, sp.cohort), count: v.id === "concerns" ? concerns : v.id === "open" ? open : v.id === "wrong" ? wrong : v.id === "reported" ? reports.length : null }))}
         filter={
           <FilterBar
             v2
@@ -72,7 +81,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
           />
         }
         hrefFor={(doubtId) => `/admin/doubts/${doubtId}${keep}`}
-        list={list.map((d) => ({ id: d.id, title: d.title, concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Batch" : "No batch", when: agoLabel(d.createdAt), replies: d.replies, solved: d.status === "solved", place: d.place ? placeLine(d.place) : undefined }))}
+        list={list.map((d) => ({ id: d.id, title: d.title, concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Batch" : "No batch", when: agoLabel(d.createdAt), replies: d.replies, waiting: isDoubtWaiting(d), solved: d.status === "solved", place: d.place ? placeLine(d.place) : undefined }))}
         emptyText={needle || status ? "Nothing matches these filters." : view === "concerns" ? "No private concerns." : "Nothing here."}
       />
     );
@@ -83,7 +92,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
       <PageHeader title="Doubts & concerns" description="Reply to students. Private concerns are seen only by the student and the VIBHA team." />
       <nav aria-label="Views" className="flex flex-wrap gap-1 rounded-2xl border-2 border-foreground bg-card p-1">
         {VIEWS.map((v) => {
-          const n = v.id === "concerns" ? concerns : v.id === "open" ? open : v.id === "wrong" ? wrong : null;
+          const n = v.id === "concerns" ? concerns : v.id === "open" ? open : v.id === "wrong" ? wrong : v.id === "reported" ? reports.length : null;
           return (
             <Link key={v.id} href={q(v.id, sp.cohort)} aria-current={view === v.id ? "page" : undefined} className={cn("flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-bold", view === v.id ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent")}>
               {v.label}
@@ -92,6 +101,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
           );
         })}
       </nav>
+      {view === "reported" ? reported : null}
       <FilterBar
         search={{ label: "Search doubts", placeholder: "Search by title, student or topic" }}
         selects={[
@@ -99,7 +109,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
           { param: "status", label: "Status", allLabel: "Any status", options: [{ value: "open", label: "Open" }, { value: "solved", label: "Solved" }, { value: "hidden", label: "Hidden" }] },
         ]}
       />
-      {list.length ? (
+      {view === "reported" ? null : list.length ? (
         <ul className="divide-y-2 divide-foreground/10 overflow-hidden rounded-2xl border-2 border-foreground bg-card">
           {list.map((d) => (
             <li key={d.id}>
