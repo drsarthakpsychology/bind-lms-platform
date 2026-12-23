@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, UserPlus } from "lucide-react";
-import { STAGES } from "@/lib/crm/people";
+import { STAGES } from "@/lib/crm/stages";
 import { convertToStudent, logActivity, setFollowUp, setStage } from "../actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
