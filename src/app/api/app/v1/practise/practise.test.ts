@@ -301,6 +301,7 @@ describe("records, duel, moves", () => {
 
 describe("leaderboards and Exam Prep", () => {
   it("the old quiz board answers with this week's points, the one points system", async () => {
+    h.league.mockResolvedValue([{ rank: 1, name: "Asha R.", points: 40, me: true }]);
     const [quiz, week] = await Promise.all(["quiz", "league"].map(async (b) => read(await board(appReq(`/leaderboards/${b}`), params({ board: b })))));
     expect(quiz.data).toMatchObject({ board: "quiz", scope: expect.stringContaining("Cohort Two") });
     expect(quiz.data.rows).toEqual(week.data.rows);
