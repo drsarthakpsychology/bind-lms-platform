@@ -9,6 +9,7 @@ import type { ClinicBatchTimes, ClinicVisitRoundFields } from "@/lib/app-api/con
 import type { ClinicBatch, ClinicBatchBody, ClinicMyOpd, ClinicVisit } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { BATCH_LABEL, caseTarget, cases, clock, dayLong, extraCases, timeRange } from "./format";
+import { travelWords } from "@/lib/clinic/opd-day";
 import type { Res } from "./result";
 import { NOT_IN_SCHEDULE, teamWord } from "./round-format";
 import { namesLine } from "./opd-plan-card";
@@ -28,7 +29,7 @@ const VISIT: Record<ClinicVisit["state"], { text: string; tone: "ok" | "warn" | 
   upcoming: { text: "Coming up", tone: "quiet" },
   today: { text: "Today", tone: "info" },
   due: { text: "Cases to send", tone: "warn" },
-  done: { text: "Accepted", tone: "ok" },
+  done: { text: "Present", tone: "ok" },
   absent: { text: "Absent, counted as a leave", tone: "alert" },
   missed: { text: "Missed, counted as a leave", tone: "alert" },
   on_leave: { text: "On leave", tone: "quiet" },
@@ -60,11 +61,12 @@ export function CaseCount({ data, estimate = false }: { data: Pick<ClinicMyOpd, 
  * `teamMode`: the student is in an OPD team, so days follow the team and the cases-a-visit estimate is left out.
  * `round`: the server sent an OPD preference round, so the one-time morning or evening pick is hidden (the preference form replaces it).
  */
-export function OpdPanel({ data, actions, times, teamMode = false, round = null, count = true, children }: { /** False when the summary above already shows the case count. */ count?: boolean; data: ClinicMyOpd; actions: OpdActions; times?: ClinicBatchTimes; teamMode?: boolean; round?: "waiting" | "published" | "absent" | null; children?: React.ReactNode }) {
+export function OpdPanel({ data, actions, times, teamMode = false, round = null, count = true, shown, children }: { /** The day on the card above: it is not listed twice. */ shown?: string;  /** False when the summary above already shows the case count. */ count?: boolean; data: ClinicMyOpd; actions: OpdActions; times?: ClinicBatchTimes; teamMode?: boolean; round?: "waiting" | "published" | "absent" | null; children?: React.ReactNode }) {
   const router = useRouter();
-  const now = data.visits.filter(needsLog);
-  const later = data.visits.filter((v) => v.state === "upcoming");
-  const past = data.visits.filter((v) => !needsLog(v) && v.state !== "upcoming");
+  const rows = data.visits.filter((v) => v.assignmentId !== shown);
+  const now = rows.filter(needsLog);
+  const later = rows.filter((v) => v.state === "upcoming");
+  const past = rows.filter((v) => !needsLog(v) && v.state !== "upcoming").reverse();
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       {count ? <CaseCount data={data} estimate={!teamMode} /> : null}
@@ -88,7 +90,7 @@ export function OpdPanel({ data, actions, times, teamMode = false, round = null,
 
       <section aria-labelledby="opd-next" className="flex min-w-0 flex-col gap-2">
         <h2 id="opd-next" className="type-h3">
-          My OPD days
+          {shown ? "Coming up" : "My OPD days"}
         </h2>
         {later.length ? (
           <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
@@ -97,7 +99,7 @@ export function OpdPanel({ data, actions, times, teamMode = false, round = null,
             ))}
           </ul>
         ) : (
-          <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">{round === "waiting" ? "Your OPD days show here once the schedule is ready." : round === "absent" ? NOT_IN_SCHEDULE : round || data.batch ? "No OPD days given yet." : "Pick morning or evening first. Your OPD days then show here."}</p>
+          <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">{round === "waiting" ? "Your OPD days show here once the schedule is ready." : round === "absent" ? NOT_IN_SCHEDULE : round || data.batch ? shown ? "No more days planned yet." : "No OPD days given yet." : "Pick morning or evening first. Your OPD days then show here."}</p>
         )}
       </section>
 
@@ -202,13 +204,14 @@ function VisitRow({ v, send = false }: { v: ClinicVisit & ClinicVisitRoundFields
             {v.guest && v.teamName ? `. With ${teamWord(v.teamName)}` : ""}
             {v.teamMateNames && v.teamMateNames.length ? `. With ${namesLine(v.teamMateNames)}` : ""}
           </span>
+          {travelWords(v.travelsWith ?? []) ? <span className="type-small font-semibold">{travelWords(v.travelsWith ?? [])}</span> : null}
         </span>
-        <StatusText tone={st.tone}>{v.log && !v.log.absent ? cases(v.log.cases) : v.sent ? "Sent, with the admin" : st.text}</StatusText>
+        <StatusText tone={st.tone}>{v.log && !v.log.absent ? `Present, ${cases(v.log.cases)}` : v.sent ? "Waiting for approval" : v.back ? "Sent back" : st.text}</StatusText>
       </div>
       {v.log?.note ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{v.log.note}</p> : null}
       {send ? (
-        <Link href="/opd?view=papers" className={cn(quietButton, "self-start")}>
-          Send my cases
+        <Link href={`/opd?view=papers&day=${v.assignmentId}`} className={cn(quietButton, "self-start")}>
+          {v.back ? "Send again" : "Send cases"}
         </Link>
       ) : null}
     </li>

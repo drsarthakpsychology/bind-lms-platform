@@ -1,5 +1,6 @@
 import "server-only";
 
+import { opdDayData } from "@/components/clinic/opd-day-card";
 import { statusLine } from "@/components/clinic/opd-plan-card";
 import { prefCard } from "@/components/clinic/round-format";
 import type { ClinicDay, ClinicToday, ClinicTodayRoundFields } from "@/lib/app-api/contract";
@@ -7,7 +8,7 @@ import { addDays, localDate, mondayOf } from "@/lib/clinic/time";
 import type { HomeBlocksProps } from "../dashboard/home-blocks";
 import { casesTile, classTile, nextClass, opdTile, scanTile, teamTile } from "../dashboard/today-tiles";
 import { myOpdPlan } from "../opd/actions";
-import { loadToday, loadWeek } from "./bridge";
+import { loadMyOpd, loadToday, loadWeek } from "./bridge";
 import { loadMyRound } from "./round-bridge";
 import { loadMyTeam } from "./team-bridge";
 
@@ -31,13 +32,14 @@ const myRoundOrNull = async () => {
 /** What the clinic tiles say, for Today and for the Clinic page: one loader, so the two never disagree. */
 export async function loadClinicTiles(now: number, { twoWeeks = false }: { twoWeeks?: boolean } = {}): Promise<ClinicTiles> {
   const nextMonday = addDays(mondayOf(localDate(now)), 7);
-  const [todayRes, weekRes, nextRes, planRes, teamRes, round] = await Promise.all([
+  const [todayRes, weekRes, nextRes, planRes, teamRes, round, opdRes] = await Promise.all([
     loadToday().catch(() => null),
     loadWeek().catch(() => null),
     twoWeeks ? loadWeek(nextMonday).catch(() => null) : null,
     myOpdPlan().catch(() => null),
     loadMyTeam().catch(() => null),
     myRoundOrNull(),
+    loadMyOpd().catch(() => null),
   ]);
   const today = todayRes?.ok ? todayRes.data : null;
   const plan = planRes?.ok ? planRes.data : null;
@@ -55,10 +57,12 @@ export async function loadClinicTiles(now: number, { twoWeeks = false }: { twoWe
   const opd = opdTile(today, plan, team?.title ?? null, plan ? statusLine(plan.status, { startDate: plan.startDate, required: plan.cases.required }) : null);
   const form = today.prefDue && !today.prefDue.filled ? prefCard(today.prefDue, false) : null;
   // In no batch, or a batch with no sessions, OPD or team: this person has no clinic, so no empty tiles.
-  if (!today.cohortId || !(coming || opd || team || form || today.sessions.length)) return { ...none, clinic: null };
+  const day = opdRes?.ok ? opdDayData(opdRes.data.visits, now) : null;
+  if (!today.cohortId || !(coming || opd || day || team || form || today.sessions.length)) return { ...none, clinic: null };
   return {
     ...none,
     clinic: {
+      day,
       opd,
       nextClass: classTile(coming, today.date),
       scan: scanTile(today.sessions, now),

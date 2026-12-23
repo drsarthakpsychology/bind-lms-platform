@@ -50,6 +50,7 @@ export function toVisit(f: VisitFacts): ClinicVisit {
     state: visitState(f),
     log: f.log ? { cases: f.log.cases, absent: f.log.absent, note: f.log.note } : null,
     ...(f.sent === "waiting" && !f.log ? { sent: true as const } : {}),
+    ...(f.sent === "back" && !f.log ? { back: true as const } : {}),
     extra: f.assignment.kind === "extra" ? true : undefined,
   };
 }

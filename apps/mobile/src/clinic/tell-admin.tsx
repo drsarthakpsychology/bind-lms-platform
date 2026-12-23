@@ -21,7 +21,7 @@ export async function sendOpdProblem(text: string, clientId: string): Promise<vo
  * must-fill pop-up, which cannot be left): one box and Send. It reuses the
  * Doubts system, so the admin answers in Doubts and concerns.
  */
-export function TellAdmin() {
+export function TellAdmin({ words = FORM_WORDS.problem }: { /** The link that opens the box. */ words?: string }) {
   const [open, setOpen] = React.useState(false);
   const [text, setText] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -45,7 +45,7 @@ export function TellAdmin() {
       setBusy(false);
     }
   };
-  if (!open) return <Button kind="text" label={FORM_WORDS.problem} onPress={() => setOpen(true)} testID="opd-tell-admin-open" />;
+  if (!open) return <Button kind="text" label={words} onPress={() => setOpen(true)} testID="opd-tell-admin-open" />;
   return (
     <View style={{ gap: space[2] }} testID="opd-tell-admin">
       <Field label={FORM_WORDS.problemLabel} value={text} onChangeText={setText} multiline maxLength={2000} error={error ?? undefined} testID="opd-tell-admin-text" />

@@ -80,6 +80,12 @@ export function casesTile(plan: ClinicMyOpdPlan | null): { big: string; meta: st
   };
 }
 
+/** What waits to be sent, in the app's words. A day's count and its PDF go together, so an OPD day is one thing. Null when nothing waits. */
+export function toSendLine(days: number, papers: number): string | null {
+  if (days) return `${days} OPD ${days === 1 ? "day" : "days"} to send`;
+  return papers ? `${papers} ${papers === 1 ? "PDF" : "PDFs"} to send` : null;
+}
+
 /** My team in one line: the lead first, then how many. Null with no team. */
 export function teamTile(t: ClinicMyTeam | null): { title: string; meta: string } | null {
   const team = t?.ready ? t.team : null;

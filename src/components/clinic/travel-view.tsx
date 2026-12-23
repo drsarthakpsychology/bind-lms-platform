@@ -19,9 +19,9 @@ export function travelLine(i: Pick<TravelItem, "partner" | "guests" | "returnOn"
 }
 
 /** My days to come: fill in travel for each, and say I am held up on the day itself. */
-export function TravelView({ first, actions }: { first: MyTravel; actions: Actions }) {
+export function TravelView({ first, actions, late = false }: { first: MyTravel; actions: Actions; /** Opened from "Running late": today's form is there at once. */ late?: boolean }) {
   const [data, setData] = React.useState(first);
-  const [open, setOpen] = React.useState<{ date: string; kind: "travel" | "held"; done?: boolean } | null>(null);
+  const [open, setOpen] = React.useState<{ date: string; kind: "travel" | "held"; done?: boolean } | null>(late && first.days.some((d) => d.date === first.today) ? { date: first.today, kind: "held" } : null);
   const item = (date: string) => data.items.find((i) => i.date === date);
 
   async function send(p: Promise<Res>): Promise<SendResult> {
@@ -69,7 +69,7 @@ export function TravelView({ first, actions }: { first: MyTravel; actions: Actio
 
   return (
     <div className="mx-auto w-full max-w-2xl">
-      <BackLink href="/opd">OPD</BackLink>
+      <BackLink href="/opd">My OPD days</BackLink>
       {!data.days.length ? <p className="mt-6 type-body text-muted-foreground">No OPD days or sessions are planned yet.</p> : null}
       <ul className="mt-4 space-y-3">
         {data.days.map((d) => {
@@ -87,7 +87,7 @@ export function TravelView({ first, actions }: { first: MyTravel; actions: Actio
               <div className="mt-4 flex flex-wrap gap-2">
                 {today ? (
                   <button type="button" className={cn(primaryButton, "flex-1 basis-44")} onClick={() => setOpen({ date: d.date, kind: "held" })}>
-                    <Clock aria-hidden /> {i?.held ? "Change my new time" : "I am held up"}
+                    <Clock aria-hidden /> {i?.held ? "Change my new time" : "Running late"}
                   </button>
                 ) : null}
                 <button type="button" className={cn(quietButton, "min-h-[3.25rem] flex-1 basis-44")} onClick={() => setOpen({ date: d.date, kind: "travel" })} aria-label={`${i?.filled ? "Change" : "Add"} travel details, ${dayLong(d.date)}`}>

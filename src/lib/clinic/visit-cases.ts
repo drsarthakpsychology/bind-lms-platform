@@ -106,6 +106,17 @@ function visitView(v: ClinicVisit, sent: Sent | undefined, today: string): Clini
   };
 }
 
+/** Of these OPD days, the ones whose PDF the admin really sent back, with the reason. (A day can also still wait for a PDF an older app never sent.) */
+export async function sentBackNotes(db: Db, userId: string, assignmentIds: readonly string[]): Promise<Map<string, string | null>> {
+  const out = new Map<string, string | null>();
+  const records = must((await db.from("clinic_case_records").select("id, assignment_id").eq("user_id", userId).in("assignment_id", [...assignmentIds])) as Res<{ id: string; assignment_id: string }[]>, []);
+  if (!records.length) return out;
+  const day = new Map(records.map((r) => [r.id, r.assignment_id]));
+  const papers = must((await db.from("clinic_case_papers").select("case_id, review_note, uploaded_at").eq("user_id", userId).in("case_id", [...day.keys()]).in("status", ["changes_requested", "rejected"]).order("uploaded_at")) as Res<{ case_id: string; review_note: string | null }[]>, []);
+  for (const p of papers) out.set(day.get(p.case_id)!, p.review_note);
+  return out;
+}
+
 /** GET /clinic/opd/visits: my OPD days up to today, newest first, with what I sent for each. */
 export async function myVisitCases(db: Db, userId: string, cohort: string | null, now: number): Promise<ClinicMyVisitCases> {
   const c = await studentCohort(db, userId, cohort);

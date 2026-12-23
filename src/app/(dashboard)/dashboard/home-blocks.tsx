@@ -1,19 +1,20 @@
 import * as React from "react";
 import { Award, BookOpen, CalendarDays, CalendarX2, ClipboardCheck, Dumbbell, Megaphone, Play, ScanLine, Sparkles, Stethoscope, Users } from "lucide-react";
 
-import { CANT_COME_HREF, MY_TEAM_HREF } from "@/components/navigation/blocks-config";
+import { CANT_COME_HREF, MY_CASES_HREF, MY_TEAM_HREF } from "@/components/navigation/blocks-config";
 import { BlockMeter, PageFrame, Row, RowList, Section, Tile, TileBones, TileGrid, TileProgress, tileCols } from "@/components/ds";
+import { OpdDayCard, type OpdDayData } from "@/components/clinic/opd-day-card";
 import { ENDED_STUDENT_LINE } from "@/lib/cohorts/ended";
 import { cn } from "@/lib/utils";
 import { HomeSaveLine } from "./home-save-line";
 import { Today, type HomeV2Props } from "./home-v2";
-import type { DateTile, OpdTile } from "./today-tiles";
+import { toSendLine, type DateTile, type OpdTile } from "./today-tiles";
 
 /**
  * Student Today, Blocks. One look answers: when is my next OPD, when is my
  * next class, what do I learn next, how many cases are left. Presentational;
- * page.tsx loads and today-tiles.ts decides. One lime tile at most: Scan while
- * a class is open for it, otherwise Continue.
+ * page.tsx loads and today-tiles.ts decides. One lime action at most: Scan while
+ * a class is open for it, then Send cases on the OPD day card, otherwise Continue.
  *
  * Who sees what: a student with no clinic (lectures only, or not in a clinic
  * batch) sees no clinic tiles at all, not empty ones. An ended batch sees one
@@ -25,6 +26,8 @@ export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" |
     | null
     | "failed"
     | {
+        /** The OPD day card: the day that matters now and its one button. Without a day, `opd` says why in words. */
+        day?: OpdDayData | null;
         opd: OpdTile;
         nextClass: (DateTile & { title: string }) | null;
         scan: { title: string; open: boolean; out: boolean } | null;
@@ -64,22 +67,26 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
 
   // What is next. A day at the OPD or a class that is TODAY is the big tile on
   // its own and the other date steps down; otherwise the two dates stand side by side.
-  const opdToday = c?.opd?.kind === "day" && c.opd.now;
+  // The OPD day card always leads, full width; its Send is the lime button while cases are owed, and Continue steps back.
+  const day = c?.day ?? null;
+  const sendNow = !scanNow && (day?.moment === "send" || day?.moment === "back");
+  const opdTile = day ? null : (c?.opd ?? null);
+  const opdToday = opdTile?.kind === "day" && opdTile.now;
   const classToday = Boolean(c?.nextClass?.now);
   // The class being scanned is not named twice.
   const nextClass = c?.nextClass && !(scanNow && classToday && c.nextClass.title === c.scan?.title) ? c.nextClass : null;
   const hero = scanNow ? null : opdToday ? "opd" : classToday && nextClass ? "class" : null;
-  const both = Boolean(c?.opd) && Boolean(nextClass);
-  const down = scanNow || hero !== null; // the other date goes to the second grid
-  const opdOnTop = Boolean(c?.opd) && (!down || hero === "opd");
+  const both = Boolean(opdTile) && Boolean(nextClass);
+  const down = scanNow || Boolean(day) || hero !== null; // the other date goes to the second grid
+  const opdOnTop = Boolean(opdTile) && (!down || hero === "opd");
   const classOnTop = Boolean(nextClass) && (!down || hero === "class");
   const dateSize = !down && both ? 1 : 2;
-  const opdTileNode = c?.opd ? <DateTileBlock key="opd" tone="blue" art="opd" href="/opd" icon={<Stethoscope />} label="Next OPD" size={opdOnTop ? dateSize : 1} t={c.opd} /> : null;
-  const classTileNode = nextClass ? <DateTileBlock key="class" tone={hero === "class" ? "blue" : "wash"} art="class" href="/schedule" icon={<CalendarDays />} label="Next class" size={classOnTop ? dateSize : 1} t={{ kind: "day", ...nextClass, line: nextClass.title }} /> : null;
-  const topCells = (opdOnTop ? dateSize : 0) + (classOnTop ? dateSize : 0) + (scanNow ? 2 : 0) + 2;
+  const opdTileNode = opdTile ? <DateTileBlock key="opd" tone="blue" art="opd" href="/opd" icon={<Stethoscope />} label="Next OPD" size={opdOnTop ? dateSize : 1} t={opdTile} /> : null;
+  const classTileNode = nextClass ? <DateTileBlock key="class" tone={hero === "class" && !day ? "blue" : "wash"} art="class" href="/schedule" icon={<CalendarDays />} label="Next class" size={classOnTop ? dateSize : 1} t={{ kind: "day", ...nextClass, line: nextClass.title }} /> : null;
+  const topCells = (day ? 2 : 0) + (opdOnTop ? dateSize : 0) + (classOnTop ? dateSize : 0) + (scanNow ? 2 : 0) + 2;
 
   // Half-width tiles on a phone. An odd one out would leave a hole, so the last one takes the full row.
-  const halves = [c?.opd && !opdOnTop, nextClass && !classOnTop, c?.cases, tasks, c?.form, c?.scan && !scanNow, c?.team, c, clinic === "failed", ended || lecturesOnly].filter(Boolean).length;
+  const halves = [opdTile && !opdOnTop, nextClass && !classOnTop, c?.cases, tasks, c?.form, c?.scan && !scanNow, c?.team, c, clinic === "failed", ended || lecturesOnly].filter(Boolean).length;
   const last = halves % 2 ? 2 : 1;
   const restCells = halves + (last - 1) + (updates ? 2 : 0) + (teamUpdate ? 2 : 0);
   // The first row is what is read at a glance (a date that stepped down, my cases, assignments); a message comes under it.
@@ -88,10 +95,10 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
     classOnTop ? null : classTileNode,
     c?.cases ? (
       <Tile key="cases"
-        href={c.cases.papers ? "/opd?view=papers" : "/opd"}
+        href={MY_CASES_HREF}
         label="My cases"
         big={c.cases.big}
-        meta={c.cases.papers ? `${c.cases.papers} ${c.cases.papers === 1 ? "PDF" : "PDFs"} to upload` : c.logsDue ? `${c.logsDue} ${c.logsDue === 1 ? "visit needs" : "visits need"} a count` : c.cases.meta}
+        meta={toSendLine(c.logsDue, c.cases.papers) ?? c.cases.meta}
       >
         <BlockMeter done={c.cases.done} total={c.cases.required} />
       </Tile>
@@ -127,11 +134,12 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
         {c?.note ? <p className="mt-1 rounded-[var(--ds-radius)] bg-[var(--tile-wash)] px-4 py-3 type-small [overflow-wrap:anywhere]">{c.note}</p> : null}
       </header>
 
-      <TileGrid label="Next" className={topCells === 2 ? "lg:grid-cols-2!" : undefined}>
+      <TileGrid label="Next" className={topCells % 4 ? "lg:grid-cols-2!" : undefined}>
         {c?.scan && scanNow ? <Tile tone="lime" size={2} art="scan" href="/attendance/scan" icon={<ScanLine />} label={c.scan.out ? "Scan out" : "Scan in"} title={c.scan.title} meta="Scan the code at the class" /> : null}
+        {day ? <OpdDayCard d={day} href="/opd" /> : null}
         {opdOnTop ? opdTileNode : null}
         {classOnTop ? classTileNode : null}
-        <Tile tone={scanNow ? "wash" : "lime"} size={2} art={allDone ? "done" : "play"} href={main.href} label={main.label} title={main.title} meta={main.meta || pct ? <>{main.meta}{pct ? <span className="block">{pct.label}: {pct.pct}%</span> : null}</> : undefined}>
+        <Tile tone={scanNow || sendNow ? "wash" : "lime"} size={2} art={allDone ? "done" : "play"} href={main.href} label={main.label} title={main.title} meta={main.meta || pct ? <>{main.meta}{pct ? <span className="block">{pct.label}: {pct.pct}%</span> : null}</> : undefined}>
           {pct ? <TileProgress pct={pct.pct} label={pct.label} /> : null}
         </Tile>
       </TileGrid>

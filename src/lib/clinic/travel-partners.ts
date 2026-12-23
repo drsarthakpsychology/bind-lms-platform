@@ -1,6 +1,8 @@
 import "server-only";
 import type { ClinicBatch } from "@/lib/app-api/contract";
+import { must, namesOf, type Db } from "./data";
 import type { MovedTogether } from "./move-together";
+import { readPairs } from "./engine/pairs";
 import type { RoundInput, RoundPlan } from "./round-plan";
 
 /**
@@ -29,4 +31,26 @@ export function namesOfAll(names: readonly (string | null | undefined)[]): strin
 export function partnersStop(x: Extract<MovedTogether, { ok: false }>, name: (u: string) => string | null | undefined, team: string): string {
   if (x.why === "logged") return `${namesOfAll(x.users.map(name))} already logged cases for a coming OPD day, so travel partners cannot move together now. Nothing was changed.`;
   return `${namesOfAll(x.users.map(name))} travel together, and there are not enough days with room for all of them in ${team}. Nothing was changed.`;
+}
+
+/**
+ * Who this student travels with, by "date|batch": the students the admin linked with them who really
+ * come on that same OPD day. A partner planned on another day is never named on this one. Names only.
+ */
+export async function partnersByDay(db: Db, cohortId: string, userId: string, from: string): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  const pairs = await readPairs(db, cohortId);
+  const mine = pairs.get(userId);
+  const others = mine ? [...pairs].flatMap(([u, g]) => (g === mine && u !== userId ? [u] : [])) : [];
+  if (!others.length) return out;
+  const [names, days] = await Promise.all([
+    namesOf(db, others),
+    db.from("clinic_opd_assignments").select("user_id, date, batch").eq("cohort_id", cohortId).eq("state", "published").gte("date", from).in("user_id", others),
+  ]);
+  for (const a of must(days as { data: { user_id: string; date: string; batch: ClinicBatch }[] | null; error: { code?: string; message?: string } | null }, [])) {
+    const name = names.get(a.user_id)?.name;
+    const key = `${a.date}|${a.batch}`;
+    if (name) out.set(key, [...(out.get(key) ?? []), name].sort((x, y) => x.localeCompare(y)));
+  }
+  return out;
 }

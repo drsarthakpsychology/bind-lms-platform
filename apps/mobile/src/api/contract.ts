@@ -1766,6 +1766,10 @@ export type ClinicVisit = {
   log: { cases: number; absent: boolean; note: string | null } | null;
   /** The day's case PDF is with the admin: nothing more to send now. */
   sent?: true;
+  /** The admin sent the day's PDF back: fix it and send again. */
+  back?: true;
+  /** Why it was sent back, in the admin's words. */
+  backNote?: string;
   /** True when this is a voluntary extra day (never part of the required total unless the admin counts it). */
   extra?: boolean;
 };
@@ -2268,7 +2272,7 @@ export type ClinicTodayRoundFields = {
 /** GET /clinic/opd */
 export type ClinicMyOpdRoundFields = { round?: { status: ClinicRoundStatus; filled: boolean; closesAt: string } | null };
 /** Each of ClinicMyOpd.visits */
-export type ClinicVisitRoundFields = { teamName?: string | null; guest?: boolean; /** The names of teammates on the same session (absent on older servers). */ teamMateNames?: string[] };
+export type ClinicVisitRoundFields = { teamName?: string | null; guest?: boolean; /** The names of teammates on the same session (absent on older servers). */ teamMateNames?: string[]; /** Who I travel with that day (the admin links them); absent when nobody. */ travelsWith?: string[] };
 /** GET /clinic/opd/team (`?mode=round` keeps `batch` in round mode; without it `batch` is null in round mode so older apps hide "Same day every week"). */
 export type ClinicMyTeamRoundFields = { mode?: "rotation" | "round"; chatLink?: string | null };
 /** Rows of GET /clinic/admin/opd/day-requests (`?kinds=all` adds change requests; default fixed weekday rows only). */

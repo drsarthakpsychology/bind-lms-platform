@@ -10,12 +10,15 @@ import { cn } from "@/lib/utils";
 import { newId } from "./case-papers";
 import { DetailsTick } from "./details-tick";
 import { BATCH_LABEL, PATIENT_DETAILS, cases, dayLong } from "./format";
+import { SENT_WORDS } from "@/lib/clinic/opd-day";
+import { PdfHowTo } from "./pdf-how-to";
 import { LOST, checkPdf, xhrPutWithHeaders, type PutFn } from "./paper-upload";
 
 /**
  * My OPD day: how many cases I took and ONE PDF, sent together, once. The
- * admin accepts it (the cases count and I am present) or sends it back with
- * what to fix; then the same form opens again.
+ * upload IS the request for attendance: the admin approves it (the cases count
+ * and I am present) or sends it back with what to fix; then the same form
+ * opens again.
  */
 
 type R<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -25,17 +28,37 @@ export type VisitSendActions = {
   link: (paperId: string) => Promise<R<ClinicOpdFileLink>>;
 };
 
-const STATE = { to_send: { text: "To send", tone: "ink" }, waiting: { text: "With the admin", tone: "quiet" }, sent_back: { text: "Sent back", tone: "alert" }, accepted: { text: "Accepted", tone: "good" } } as const;
+const STATE = { to_send: { text: "To send", tone: "ink" }, waiting: { text: "Waiting for approval", tone: "quiet" }, sent_back: { text: "Sent back", tone: "alert" }, accepted: { text: "Present", tone: "good" } } as const;
 
-export function VisitSend({ data, actions, put = xhrPutWithHeaders }: { data: ClinicMyVisitCases; actions: VisitSendActions; put?: PutFn }) {
+export function VisitSend({ data, actions, put = xhrPutWithHeaders, day }: { data: ClinicMyVisitCases; actions: VisitSendActions; put?: PutFn; /** The OPD day this was opened for: its form is the open one. */ day?: string }) {
   const todo = data.visits.filter((v) => v.state === "sent_back" || (v.state === "to_send" && v.canSend));
+  // One day at a time: the day it was opened for, else the newest one owed. The others wait as one line each.
+  const [picked, setPicked] = React.useState(day);
+  const open = todo.find((v) => v.assignmentId === picked) ?? todo[0];
   const rest = data.visits.filter((v) => !todo.includes(v) && v.state !== "to_send");
-  if (!todo.length && !rest.length) return <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">On your OPD day you send your cases here.</p>;
+  if (!todo.length && !rest.length) return <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">On your OPD day you send your cases here and ask for attendance.</p>;
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-      {todo.map((v) => (
-        <SendForm key={`${v.assignmentId}-${v.paperId ?? ""}`} v={v} maxBytes={data.maxBytes} actions={actions} put={put} />
-      ))}
+      {open ? <SendForm key={`${open.assignmentId}-${open.paperId ?? ""}`} v={open} maxBytes={data.maxBytes} actions={actions} put={put} /> : null}
+      {todo.length > 1 ? (
+        <section aria-labelledby="visits-owed" className="flex min-w-0 flex-col gap-2">
+          <h2 id="visits-owed" className="type-h3">
+            Other days to send
+          </h2>
+          <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+            {todo
+              .filter((v) => v !== open)
+              .map((v) => (
+                <li key={v.assignmentId} className="flex min-h-14 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+                  <span className="type-body font-semibold">{dayLine(v)}</span>
+                  <button type="button" className={quietButton} aria-label={`Send cases for ${dayLine(v)}`} onClick={() => setPicked(v.assignmentId)}>
+                    Send
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ) : null}
       {rest.length ? (
         <section aria-labelledby="visits-sent" className="flex min-w-0 flex-col gap-2">
           <h2 id="visits-sent" className="type-h3">
@@ -174,7 +197,7 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
   if (sent) {
     return (
       <p role="status" className="type-body font-semibold">
-        Sent. {cases(n)} for {dayLong(v.date)}. The admin will accept it.
+        {cases(n)}, {dayLong(v.date)}. {SENT_WORDS}
       </p>
     );
   }
@@ -210,6 +233,7 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
           {file ? "Pick another PDF" : "Add PDF"}
         </button>
         <input ref={input} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} aria-label={`PDF for ${dayLong(v.date)}`} onChange={(e) => void pick(e)} />
+        <PdfHowTo />
       </div>
       <DetailsTick on={clean} disabled={busy} onChange={(v) => { setErr(null); setClean(v); }} />
       {err ? (
@@ -219,7 +243,7 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
       ) : null}
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={busy} className={primaryButton}>
-          {busy ? `Sending ${pct}%` : `Send ${cases(n)}`}
+          {busy ? `Sending ${pct}%` : v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"}
         </button>
         {onClose ? (
           <button type="button" disabled={busy} onClick={onClose} className={quietButton}>

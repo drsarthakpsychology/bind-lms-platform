@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { FileText } from "lucide-react-native";
+import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -206,6 +207,8 @@ function CaseCount() {
  * only when there are any.
  */
 export function PapersScreen() {
+  // Opened from an OPD day card: that day's form is the open one.
+  const { day } = useLocalSearchParams<{ day?: string }>();
   const visits = useMyVisits();
   const q = useMyCases();
   const offline = q.data?.ready ? { ...q.data, cases: q.data.cases.filter((c) => c.source !== "opd") } : null;
@@ -226,7 +229,7 @@ export function PapersScreen() {
           {(d) => (
             <View style={{ gap: space[5] }}>
               <CaseCount />
-              {d.ready ? <VisitSend d={d} /> : <EmptyState mood="soon" title={NOT_SET_UP.title} body={NOT_SET_UP.body} testID="papers-off" />}
+              {d.ready ? <VisitSend key={day} d={d} day={day} /> : <EmptyState mood="soon" title={NOT_SET_UP.title} body={NOT_SET_UP.body} testID="papers-off" />}
               {offline?.cases.length ? <Body d={offline} /> : null}
             </View>
           )}

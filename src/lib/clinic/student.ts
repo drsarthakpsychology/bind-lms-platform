@@ -47,6 +47,9 @@ import { normalizeCode, parseQr, verifyCode, verifyToken } from "./qr";
 import { addDays, dateRange, hhmm, instant, isDate, mondayOf } from "./time";
 import { opdRoundFields, prefFromOldPick, todayRoundFields } from "./rounds";
 import { myExtras } from "./extras";
+import { timesOf } from "./teams";
+import { partnersByDay } from "./travel-partners";
+import { sentBackNotes } from "./visit-cases";
 import { anyScannable } from "./scannable";
 import { toSession } from "./timetable";
 import { markOpdDirty } from "./engine/guard";
@@ -329,7 +332,17 @@ export async function getMyOpd(db: Db, userId: string, cohort: string | null | u
   const batch = batchOf(ctx.b, userId);
   // OPD preference rounds (round 13): the round line and each day's team. Never fails the screen.
   const extra = await opdRoundFields(db, ctx.cohortId, userId, ctx.b, plain, now).catch(() => ({ round: undefined, visits: plain }));
-  const visits = extra.visits;
+  // The hours of a day whose session is not made yet, and who I travel with that day. Neither ever fails the screen.
+  const times = timesOf(ctx.b.settings);
+  const partners = plain.length ? await partnersByDay(db, ctx.cohortId, userId, todayOf(now)).catch(() => new Map<string, string[]>()) : new Map<string, string[]>();
+  const backIds = plain.filter((v) => v.back).map((v) => v.assignmentId);
+  const notes = backIds.length ? await sentBackNotes(db, userId, backIds).catch(() => null) : null;
+  const visits = extra.visits.map(({ back, ...v }) => {
+    const note = notes?.get(v.assignmentId);
+    const sentBack = back && (!notes || notes.has(v.assignmentId)) ? { back, ...(note ? { backNote: note } : {}) } : {};
+    const travelsWith = partners.get(`${v.date}|${v.batch}`);
+    return { ...v, start: v.start ?? times[v.batch].start, end: v.end ?? times[v.batch].end, ...sentBack, ...(travelsWith ? { travelsWith } : {}) };
+  });
   // Extra / voluntary days: open opportunities and my interest. Never fails the screen.
   const extras = await myExtras(db, userId, ctx.cohortId, now).catch(() => undefined);
   return { v: 1, cohortId: ctx.cohortId, batch, canChooseBatch: batch === null, casesPerVisit: ctx.b.settings.cases_per_visit, quota: quotaFor(ctx.b, userId, plain), visits, ...(extra.round !== undefined ? { round: extra.round } : {}), ...(extras ? { extras } : {}) };

@@ -2,6 +2,8 @@ import { api } from "@/auth";
 import { useClinicToday, useClinicWeek, useOpd } from "@/clinic/api";
 import { istParts, minutesOf, mondayOf, todayIST } from "@/clinic/logic";
 import { useMyTeam } from "@/clinic/teams";
+import { opdDayData } from "@/clinic/opd-day-card";
+import type { OpdVisitRound } from "@/clinic/safe";
 import { doesOpd, nextClass, nextMonday, nextOpd, openToScan } from "./today-data";
 
 /**
@@ -31,6 +33,8 @@ export function useClinicTiles() {
     week: week.data,
     team: team.data?.ready ? team.data.team : null,
     scan: openToScan(day.data),
+    /** The OPD day card: the day that matters now and its one button. */
+    opdDay: opdDayData((opd.data?.visits ?? []) as OpdVisitRound[], today, minute),
     nextOpd: nextOpd(today, minute, opd.data, day.data),
     nextClass: cls,
     doesOpd: d,
