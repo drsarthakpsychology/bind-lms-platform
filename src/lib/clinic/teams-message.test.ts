@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   notifyClinicResult: vi.fn(async () => ({ notified: 0, failed: 0 })),
-  sendNotifications: vi.fn(async () => ({ error: null, created: 0, emailed: 0, emailFailed: 0, batchId: null })),
+  sendNotifications: vi.fn(async () => ({ error: null as string | null, created: 0, emailed: 0, emailFailed: 0, batchId: null })),
 }));
 
 vi.mock("server-only", () => ({}));
