@@ -1,6 +1,7 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
-import { isHiddenAccount, isRobotEmail } from "@/lib/people/hidden";
+import { isRobotEmail } from "@/lib/people/hidden";
 import { allRows } from "@/lib/db/all-rows";
 
 export type InviteRow = {
@@ -30,7 +31,8 @@ export async function loadLoginRows(): Promise<InviteRow[]> {
     .from("credential_invites")
     .select("id, email, name, status, setup_completed_at, error_reason, sent_at, created_at")
     .order("created_at", { ascending: false });
-  const rows = ((data ?? []) as Omit<InviteRow, "lockStatus" | "lockUserId">[]).filter((r) => !isRobotEmail(r.email));
+  const sight = await adminSight();
+  const rows = ((data ?? []) as Omit<InviteRow, "lockStatus" | "lockUserId">[]).filter((r) => !isRobotEmail(r.email) && !sight.hiddenEmails.has(r.email.toLowerCase()));
   const emails = rows.map((r) => r.email);
   const { data: profs } = emails.length > 0 ? await admin.from("profiles").select("id, email, status").in("email", emails) : { data: [] };
   const lockByEmail = new Map((profs ?? []).map((p) => [p.email as string, { status: p.status as string, id: p.id as string }]));
@@ -43,7 +45,7 @@ export async function loadLoginRows(): Promise<InviteRow[]> {
   const { data: others } = await allRows(() => admin.from("profiles").select("id, email, name, status, is_test, created_at, active_session_token").eq("role", "student").order("id"));
   for (const p of others ?? []) {
     const email = String(p.email ?? "");
-    if (!email || have.has(email.toLowerCase()) || isHiddenAccount(p)) continue;
+    if (!email || have.has(email.toLowerCase()) || sight.hiddenPeople.has(p.id as string)) continue;
     out.push({
       id: `p-${p.id}`,
       email,

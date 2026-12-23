@@ -1,9 +1,10 @@
 import "server-only";
+import { isGone } from "@/lib/people/visible";
+import { adminSight } from "@/lib/people/sight";
 import { cache } from "react";
 import { requestMemo } from "@/lib/app-api/context";
 import { latest, presenceOf } from "@/lib/people/presence";
 import { pageAll, progressTotals, visitShape, visitTotals } from "@/lib/db/counts";
-import { isHiddenAccount } from "@/lib/people/hidden";
 import { createAdminClient } from "@/lib/supabase/server";
 import { domainMastery, topConfusions } from "@/lib/learn/adaptive";
 import { levelFor, liveStreak, normalise, type LearnState } from "@/lib/learn/engine";
@@ -84,8 +85,8 @@ async function readActivity() {
   const since7 = new Date(now - 7 * DAY_MS).toISOString();
   // Totals come from the database (never cut at 1000 rows); see lib/db/counts.
   const [profiles, visitByUser, shape, progByUser, { data: lessons }, learnRes, sims] = await Promise.all([
-    pageAll<{ id: string; name: string | null; email: string | null; status: string | null; is_test: boolean | null; role: string }>(() =>
-      admin.from("profiles").select("id, name, email, status, is_test, role").eq("role", "student").order("id"),
+    pageAll<{ id: string; name: string | null; email: string | null; status: string | null; block_reason: string | null; is_test: boolean | null; role: string }>(() =>
+      admin.from("profiles").select("id, name, email, status, block_reason, is_test, role").eq("role", "student").order("id"),
     ),
     visitTotals(admin, since30, since7),
     visitShape(admin, since30),
@@ -96,7 +97,8 @@ async function readActivity() {
   ]);
   const learn = new Map<string, LearnState>((learnRes.error ? [] : (learnRes.data ?? [])).map((r) => [r.user_id as string, normalise(r.state)]));
   const lessonTitles = new Map((lessons ?? []).map((l) => [l.id as string, l.title as string]));
-  const students = (profiles ?? []).filter((p) => !isHiddenAccount(p));
+  const sight = await adminSight();
+  const students = (profiles ?? []).filter((p) => !isGone(p));
   const today = istToday();
 
   // Cohort heatmap: weekday (Mon=0) × IST hour → minutes.
@@ -109,7 +111,7 @@ async function readActivity() {
   const simsByUser = new Map<string, string[]>();
   for (const x of sims ?? []) simsByUser.set(x.user_id, [...(simsByUser.get(x.user_id) ?? []), x.started_at]);
 
-  const rows: StudentActivity[] = students.map((p) => {
+  const everyone: StudentActivity[] = students.map((p) => {
     const v = visitByUser.get(p.id);
     const pr = progByUser.get(p.id);
     const st = learn.get(p.id);
@@ -140,8 +142,11 @@ async function readActivity() {
     return row;
   });
 
+  // Counts and lists use the batches the admin sees; `everyone` is for a page opened by its own address.
+  const rows = everyone.filter((r) => !sight.hiddenPeople.has(r.id));
   return {
     rows,
+    everyone,
     heat,
     pages: [...pages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([label, min]) => ({ label, min: Math.round(min) })),
     totals: {

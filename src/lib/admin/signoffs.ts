@@ -1,6 +1,6 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { allRows } from "@/lib/db/all-rows";
 
 /**
@@ -31,7 +31,7 @@ export async function loadSignOffRequests(admin: SupabaseClient): Promise<SignOf
       .order("date", { ascending: false })
       .limit(100),
     allRows(() => admin.from("profiles").select("id, email, name").order("id")),
-    loadHiddenIds(),
+    adminSight().then((x) => x.hiddenPeople),
   ]);
   const by = new Map((profiles ?? []).map((p) => [String(p.id), p]));
   return (requested ?? [])

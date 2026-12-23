@@ -118,3 +118,14 @@ describe("answerColumns", () => {
     ]);
   });
 });
+
+describe("sections", () => {
+  it("keeps a section title and splits the form at it", async () => {
+    const { formSections, normalizeFields, validateFieldDefs } = await import("./fields");
+    const raw = [{ key: "a", type: "text", label: "A" }, { key: "b", type: "text", label: "B", section: " About you " }, { key: "c", type: "text", label: "C" }];
+    const v = validateFieldDefs(raw);
+    expect(v.ok && v.fields[1].section).toBe("About you");
+    expect(formSections(normalizeFields(raw)).map((s) => [s.title, s.fields.map((f) => f.key)])).toEqual([[null, ["a"]], ["About you", ["b", "c"]]]);
+    expect(formSections(normalizeFields(raw.slice(0, 1)))).toHaveLength(1);
+  });
+});

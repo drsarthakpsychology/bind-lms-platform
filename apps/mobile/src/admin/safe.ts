@@ -171,6 +171,7 @@ export function todoHref(web: string): { app: string } | { web: string } {
   const q = { get: (k: string) => (params[k] ? encodeURIComponent(params[k]!) : null) };
   if (path === "/admin/inbox") return { app: "/admin/messages" };
   if (path === "/admin/emails" && q.get("folder") === "inbox") return { app: "/admin/messages" };
+  if (path === "/admin/emails" && q.get("folder") === "waiting") return { app: "/admin/messages?tab=waiting" };
   if (path === "/admin/emails" && q.get("folder") === "failed") return { app: "/admin/failed-emails" };
   if (path === "/admin/wall-reports") return { app: "/admin/wall-reports" };
   if (path === "/admin/flags") return { app: "/admin/switches" };

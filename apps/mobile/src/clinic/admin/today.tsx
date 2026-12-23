@@ -251,7 +251,6 @@ export function AdminClinicScreen() {
     const t = find.trim();
     go(t ? `/admin/clinic/trackers?q=${encodeURIComponent(t)}` : "/admin/clinic/trackers");
   };
-  const [showEnded, setShowEnded] = React.useState(false);
   const c = useTheme();
   // Coming up: the next two weeks after today (the calendar's own reader).
   const t0 = first?.today ?? "";
@@ -265,15 +264,13 @@ export function AdminClinicScreen() {
           const cur = isToday ? currentSession(d.sessions) : null;
           const curS = d.sessions.find((s) => s.id === cur) ?? null;
           const sum = (k: "expected" | "in" | "out" | "missing" | "late" | "leave") => live.reduce((n, s) => n + s.counts[k], 0);
-          // Ended batches wait behind "Show ended batches" (the open one always shows).
-          const pick = d.cohorts.filter((x) => !x.ended || x.id === d.cohortId || showEnded);
-          const hiddenEnded = d.cohorts.length - pick.length;
+          // Which batches are here: "Batches I see" on the Cohorts screen (the server leaves the rest out).
+          const pick = d.cohorts;
           const next = (soon.data ?? []).filter((s) => s.status !== "cancelled" && s.date > d.today).slice(0, 5);
           return (
             <View style={{ gap: space[5] }}>
               {isToday ? <StartBanner sessions={d.sessions} today={d.today} /> : null}
               {pick.length > 1 ? <Pills label="Cohort" value={d.cohortId} onChange={(id) => cohortStore.set({ id })} options={pick} testID="clinic-cohort" /> : null}
-              {hiddenEnded && !showEnded ? <SmallButton label="Show ended batches" onPress={() => setShowEnded(true)} testID="clinic-show-ended" /> : null}
               {/* Today's session on its own line, then an even two-column grid (360dp and up):
                   same height everywhere, labels never cut off, 44px targets. */}
               <View style={{ gap: space[2] }} testID="clinic-quick">

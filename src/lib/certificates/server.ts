@@ -355,7 +355,7 @@ export async function deliverEmails(admin: SupabaseClient, targets: EmailTarget[
  * once send it once, and a run that dies half-way leaves it to be picked up
  * again after 10 minutes (same idempotency key, so never delivered twice).
  */
-export async function drainEmailQueue(admin: SupabaseClient, sentBy: string | null, now: () => Date = () => new Date()): Promise<{ sent: number; left: number; error: string | null }> {
+export async function drainEmailQueue(admin: SupabaseClient, sentBy: string | null, now: () => Date = () => new Date(), until?: number): Promise<{ sent: number; left: number; error: string | null }> {
   if (!emailConfigured()) return { sent: 0, left: 0, error: "Email isn't set up on the server." };
   await recoverStuck(admin, "certificate_email_queue", now());
   const { data, error } = await admin.from("certificate_email_queue").select("id, credential_id, user_id, recipient, name, attempts, sent_at").eq("status", "queued").order("created_at").limit(500);
@@ -363,6 +363,7 @@ export async function drainEmailQueue(admin: SupabaseClient, sentBy: string | nu
   const rows = (data ?? []).filter((q) => claimable(q, "certificate_email_queue", now()));
   let sent = 0;
   for (const q of rows) {
+    if (until && Date.now() > until) break;
     // Read the allowance again each time: another run may be sending too.
     if (dailyEmailLimit() - (await emailsSentToday(admin)) <= 0) break;
     const r = await loadCredential(admin, q.credential_id as string);

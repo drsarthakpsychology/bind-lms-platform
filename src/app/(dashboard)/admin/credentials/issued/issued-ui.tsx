@@ -24,9 +24,10 @@ import {
   type IssuedRow,
   type IssuedStatus,
 } from "@/lib/certificates/issued";
-import { btn, control, Empty, nameLink, Notice, RowItem, Rows, Status, table, type Tone } from "../../_v2/kit";
+import { btn, control, Empty, nameLink, RowItem, Rows, Status, table, type Tone } from "../../_v2/kit";
 import { issueCertificate } from "../../achievements/actions";
-import { resendStudioCertificate, revokeStudioCertificate, sendWaitingCertificateEmails } from "../studio/actions";
+import { WaitingLink } from "@/components/admin/waiting-link";
+import { resendStudioCertificate, revokeStudioCertificate } from "../studio/actions";
 import { area } from "../_ui/parts";
 
 const TONE: Record<IssuedStatus, Tone> = { valid: "ok", provisional: "info", expired: "quiet", revoked: "alert", draft: "warn" };
@@ -64,7 +65,6 @@ export function IssuedList({
   cohorts,
   canWrite,
   waiting,
-  emailOn,
   initial,
   person,
 }: {
@@ -72,7 +72,6 @@ export function IssuedList({
   cohorts: { id: string; name: string }[];
   canWrite: boolean;
   waiting: number;
-  emailOn: boolean;
   initial: Initial;
   person: { id: string; name: string } | null;
 }) {
@@ -112,7 +111,7 @@ export function IssuedList({
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <SaveError message={rowError} />
-      {waiting > 0 ? <SendWaiting waiting={waiting} canWrite={canWrite} emailOn={emailOn} /> : null}
+      <WaitingLink waiting={waiting} what="certificate email" />
 
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <label className="relative block min-w-0 flex-1 basis-56">
@@ -422,33 +421,3 @@ function RowActions({ row, status, canWrite, patcher, compact = false }: { row: 
   );
 }
 
-/** Emails that went over the daily limit wait in a queue; this sends what today allows. */
-export function SendWaiting({ waiting, canWrite, emailOn }: { waiting: number; canWrite: boolean; emailOn: boolean }) {
-  const router = useRouter();
-  const [busy, setBusy] = React.useState(false);
-  const [note, setNote] = React.useState<string | null>(null);
-  return (
-    <Notice className="flex-wrap items-center justify-between">
-      <span className="min-w-0">
-        <span className="font-semibold type-num">{waiting}</span> certificate email{waiting === 1 ? " is" : "s are"} waiting.
-        {note ? <span className="ml-2" role="status">{note}</span> : null}
-      </span>
-      {canWrite ? (
-        <button
-          type="button"
-          className={btn.quiet}
-          disabled={busy || !emailOn}
-          onClick={async () => {
-            setBusy(true);
-            const r = await sendWaitingCertificateEmails().catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", sent: 0, left: waiting }));
-            setBusy(false);
-            setNote(r.error ? r.error : r.sent ? `${r.sent} sent${r.left ? `, ${r.left} still waiting` : ""}.` : "Today's email allowance is used up. Try tomorrow.");
-            router.refresh();
-          }}
-        >
-          {busy ? <Loader2 className="animate-spin" aria-hidden /> : null} Send waiting emails
-        </button>
-      ) : null}
-    </Notice>
-  );
-}

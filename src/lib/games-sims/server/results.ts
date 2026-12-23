@@ -4,6 +4,7 @@ import "server-only";
  * quietly: if the games2 tables (supabase/migrations_pending/2026_11_games2.sql)
  * are missing, reads come back empty and writes are dropped.
  */
+import { isGone } from "@/lib/people/visible";
 import { getSession } from "@/lib/auth/session";
 import { gamesAllowed } from "@/lib/auth/scope";
 import { denyUnlessGate, type ApiGate } from "@/lib/auth/api-guard";
@@ -11,7 +12,6 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { displayName } from "@/lib/learn/leaderboard";
 import { loadCohortMapSafe } from "@/lib/standing/cohort-map";
 import { sameGroup } from "@/lib/standing/boards";
-import { isHiddenAccount } from "@/lib/people/hidden";
 import { addDays, istToday } from "@/lib/learn/engine";
 import { recordAttempts } from "@/lib/learn/model/server";
 import type { Attempt } from "@/lib/learn/model/student";
@@ -146,7 +146,7 @@ export async function cohortNames(me: string | null): Promise<Map<string, string
   const cohorts = await loadCohortMapSafe();
   try {
     const [{ data, error }, viewer] = await Promise.all([
-      allRows(() => db.from("profiles").select("id, name, email, role, is_test").in("role", ["student", "alumni"]).order("id")),
+      allRows(() => db.from("profiles").select("id, name, email, role, is_test, status, block_reason").in("role", ["student", "alumni"]).order("id")),
       me ? db.from("profiles").select("role").eq("id", me).maybeSingle() : Promise.resolve({ data: null }),
     ]);
     if (error) return out;
@@ -155,7 +155,7 @@ export async function cohortNames(me: string | null): Promise<Map<string, string
     const everyone = role === "admin" || role === "view_admin";
     const mine = (me && cohorts.get(me)) || [];
     for (const p of data ?? []) {
-      if (isHiddenAccount(p)) continue;
+      if (isGone(p)) continue;
       const id = p.id as string;
       if (!everyone && id !== me && !sameGroup(mine, cohorts.get(id) ?? [])) continue;
       out.set(id, displayName(p.name as string | null, String(p.email ?? "")));

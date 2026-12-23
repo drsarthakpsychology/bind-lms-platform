@@ -1,8 +1,9 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { decideContentAccess } from "@/lib/course/content-rules";
-import { loadHiddenIds, loadRemovedIds } from "@/lib/people/hidden-ids";
+import { loadRemovedIds } from "@/lib/people/hidden-ids";
 import type { StudentAccess } from "@/lib/cohorts/rules";
 
 /**
@@ -67,7 +68,7 @@ export async function loadTaskRosterAll(lessonId: string): Promise<RosterStudent
   const [theirCohorts, profiles, hidden, removed] = await Promise.all([
     allRowsIn<Row>([...candidates], (c) => admin.from("cohort_members").select("user_id, cohort_id").in("user_id", c).order("user_id").order("cohort_id")),
     allRowsIn<Row>([...candidates], (c) => admin.from("profiles").select("id, name, email, role, scope, status, is_test, roll_number").in("id", c).order("id")),
-    loadHiddenIds().catch(() => new Set<string>()),
+    adminSight().then((x) => x.hiddenPeople),
     loadRemovedIds().catch(() => new Set<string>()),
   ]);
   const cohortsOf = new Map<string, string[]>();

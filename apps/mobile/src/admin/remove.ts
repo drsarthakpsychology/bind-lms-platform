@@ -19,6 +19,8 @@ export type RemovalPerson = {
   note: string | null;
   removedAt: string | null;
   confirmWord: string;
+  /** Issued certificates that still check as real: deleting asks whether to keep them. */
+  certificates: number;
   isYou: boolean;
   /** Deleted, but its clean-up did not finish: the sheet opens on Delete (to finish), never Restore. */
   unfinished?: boolean;
@@ -35,6 +37,7 @@ export type RemovalRequest = {
   handledAt: string | null;
   accountGone: boolean;
   confirmWord: string;
+  certificates: number;
 };
 
 export type RemovalData = { people: RemovalPerson[]; requests: RemovalRequest[]; requestsReady: boolean; activeSupers: number; canWrite: boolean };
@@ -49,10 +52,16 @@ export const REMOVE_WORDS = {
     after: "You can restore them later from the same place.",
   },
   delete: {
-    title: "Delete account",
+    title: "Delete for good",
     short: "Permanent",
-    does: ["Removes their sign-in for good.", "Removes their name, email, phone and personal details.", "Removes their private notes and journal."],
-    keeps: ["Certificates already issued, so anyone can still check them.", "Attendance and learning totals, without their name."],
+    does: [
+      "Removes their sign-in, name, email, phone and personal details.",
+      "Removes their attendance, OPD days, case papers, leave, team place and team lead role.",
+      "Removes their marks, answers, files, recordings, notes, doubts and wall posts.",
+      "Removes notices and emails kept for them, waiting emails, and their phones.",
+      "They stop showing everywhere, for you and for students.",
+    ],
+    keeps: ["Payment records, without their name. The law asks for these."],
     after: "This cannot be undone.",
   },
   restore: {
@@ -90,6 +99,7 @@ export function removalFrom(raw: unknown): RemovalData {
         note: sn(p.note),
         removedAt: sn(p.removedAt),
         confirmWord: s(p.confirmWord),
+        certificates: typeof p.certificates === "number" ? p.certificates : 0,
         isYou: p.isYou === true,
         unfinished: p.unfinished === true,
       };
@@ -107,6 +117,7 @@ export function removalFrom(raw: unknown): RemovalData {
         handledAt: sn(q.handledAt),
         accountGone: q.accountGone === true,
         confirmWord: s(q.confirmWord),
+        certificates: typeof q.certificates === "number" ? q.certificates : 0,
       };
     }).filter((q) => q.id),
     requestsReady: r.requestsReady !== false,
@@ -122,6 +133,6 @@ export const useRemoval = () => useQuery({ queryKey: keys.admin("removal"), quer
 export const removalCalls = {
   remove: (id: string, note?: string) => api.post<{ removed: true }>(`/admin/removal/${enc(id)}/remove`, { note: note || undefined }),
   restore: (id: string) => api.post<{ restored: true }>(`/admin/removal/${enc(id)}/restore`, {}),
-  delete: (id: string, confirmName: string, requestId?: string | null) => api.post<{ deleted: true; warning?: string }>(`/admin/removal/${enc(id)}/delete`, { confirmName, requestId: requestId ?? null }),
+  delete: (id: string, confirmName: string, requestId?: string | null, keepCertificates?: boolean) => api.post<{ deleted: true; warning?: string }>(`/admin/removal/${enc(id)}/delete`, { confirmName, requestId: requestId ?? null, ...(keepCertificates === undefined ? {} : { keepCertificates }) }),
   decline: (requestId: string) => api.post<{ declined: true }>(`/admin/removal/requests/${enc(requestId)}/decline`, {}),
 };

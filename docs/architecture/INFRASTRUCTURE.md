@@ -28,5 +28,5 @@ flowchart LR
 | Cron tasks | `keepalive, prune-logs, infra-snapshot, alumni-transition, release-scheduled, send-reminders` (`api/internal/cron/route.ts`). `prune-logs` has no workflow in `.github/workflows` → `UNVERIFIED` whether invoked elsewhere |
 | Backups | nightly + weekly verification (`backup.yml`, `verify-backup.yml`, `scripts/restore.ts`, `docs/RESTORE_RUNBOOK.md`) — required GitHub secrets are `UNVERIFIED` |
 | Media | R2 HLS ladder, AES-128; CORS via `scripts/set-r2-cors.ts`; key rotation `docs/R2_KEY_ROTATION.md` |
-| Voice | LiveKit worker (`livekit-agent/`) deployed separately (`UNVERIFIED` where); Chatterbox TTS on AWS/Azure (`docs/CHATTERBOX_*_DEPLOY.md`) |
+| Voice | LiveKit worker (`livekit-agent/`) deployed separately (`UNVERIFIED` where); Chatterbox TTS on AWS, not in use (`docs/CHATTERBOX_AWS_DEPLOY.md`) |
 | Env vars | ~70 names referenced in code (see `docs/ENVIRONMENT_VARIABLES.md` for the maintained list; **values never documented**) |

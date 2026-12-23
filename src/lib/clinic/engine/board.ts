@@ -9,7 +9,7 @@ import type {
   ClinicOpdRules,
   ClinicOpdShift,
 } from "@/lib/app-api/contract";
-import { adminCohort, chunk, cohortList, type Db } from "../data";
+import { adminCohort, chunk, seenCohorts, type Db } from "../data";
 import { durationDays, missingOpdPrefs, type OpdStartRuleRow } from "../opd-store";
 import { addDays, hhmm } from "../time";
 import { can, type Who } from "../perm";
@@ -198,7 +198,7 @@ export async function opdBoard(db: Db, who: Who, cohort: string | null | undefin
   if (!cohortId) throw new ApiFail("not_found", "Make a cohort first.");
   const loaded = await loadCohort(db, cohortId, now);
   if (!loaded) throw await notReadyFail(db, cohortId);
-  const list = await cohortList(db);
+  const list = await seenCohorts(db, cohortId);
   const me = list.find((c) => c.id === cohortId);
   const readOnly = Boolean(me?.completed);
   const { rows, out } = await boardRows(db, loaded, now);

@@ -14,7 +14,8 @@ import type { CohortDetail, CohortStatus } from "../extra";
 import { byName } from "../find";
 import { ListFinder, useListFind } from "../finder";
 import { accountLabel, accountTone, ago, day, pct, plural, type Tone } from "../format";
-import { FilterChips, Figures, Loaded, Meter, Quiet, ScrollTabs, Status } from "../kit";
+import { Block, FilterChips, Figures, Loaded, Meter, Quiet, ScrollTabs, SelectRow, Status } from "../kit";
+import { liveCalls, useBatchesISee } from "../live";
 import { openCompose, openStudent } from "../nav";
 import { useAdminRole } from "../role";
 import { CohortDone, CohortLectures } from "./lecture-share";
@@ -118,8 +119,28 @@ export function AdminCohortsScreen() {
           )
         }
       </Loaded>
+      <BatchesISee />
       <CohortSheet open={making} onClose={() => setMaking(false)} />
     </Screen>
+  );
+}
+
+/** One setting for the whole admin side: ticked batches and their students show, the rest stay out of every list. */
+function BatchesISee() {
+  const q = useBatchesISee();
+  const { canWrite } = useAdminRole();
+  const { run, busy } = useAdminAction();
+  if (!q.data?.length) return null;
+  return (
+    <Block title="Batches I see" testID="batches-i-see">
+      <T v="small" tone="muted">Only ticked batches and their students show in admin. Students keep their own access.</T>
+      {q.data.map((b) => (
+        <SelectRow key={b.id} label={b.name} on={b.seen} onToggle={() => (canWrite && !busy ? void run("batches", () => liveCalls.setBatchSeen(b.id, !b.seen)) : undefined)} testID={`batch-see-${b.id}`}>
+          <T v="bodyStrong">{b.name}</T>
+          {b.ended ? <T v="small" tone="muted">Ended</T> : null}
+        </SelectRow>
+      ))}
+    </Block>
   );
 }
 

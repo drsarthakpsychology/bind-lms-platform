@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { requireAdmin, isSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
-import { emailConfigured } from "@/lib/certificates/server";
 import { loadIssued } from "@/lib/certificates/issued-load";
 import { AdminPage, LoadError } from "../../_v2/kit";
 import { IssuedList } from "./issued-ui";
@@ -37,7 +36,6 @@ export default async function IssuedPage({ searchParams }: { searchParams: Promi
           cohorts={cohorts}
           canWrite={canWrite}
           waiting={waiting}
-          emailOn={emailConfigured()}
           initial={{ q: sp.q ?? "", type: sp.type ?? sp.kind ?? "", status: sp.status ?? "", cohortId: sp.cohort ?? "", userId: person ? person.id : "" }}
           person={person ? { id: person.id, name: person.name } : null}
         />

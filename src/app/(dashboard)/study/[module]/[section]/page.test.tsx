@@ -32,10 +32,14 @@ describe("/study/[module]/[section] page props", () => {
     }
   });
 
-  it("keep the answers of a reading section's practice questions", async () => {
-    const found = MODULES.flatMap((m) => readingSections(m).map((s) => ({ m, s }))).find(({ s }) => splitSection(s).mcq.length);
+  it("send no questions with a reading section: they are the checkpoint's, marked on the server", async () => {
+    const found = MODULES.flatMap((m) => readingSections(m).map((s) => ({ m, s }))).find(({ s }) => !s.levelCheck && splitSection(s).mcq.length)!;
+    expect(await readerMcq(found.m.id, found.s.id)).toEqual([]);
+  });
+
+  it("keep the answers of a level check, which shows them at once", async () => {
+    const found = MODULES.flatMap((m) => m.sections.map((s) => ({ m, s }))).find(({ s }) => s.levelCheck && splitSection(s).mcq.length);
     if (!found) return;
-    const mcq = await readerMcq(found.m.id, found.s.id);
-    expect(mcq).toEqual(splitSection(found.s).mcq);
+    expect(await readerMcq(found.m.id, found.s.id)).toEqual(splitSection(found.s).mcq);
   });
 });

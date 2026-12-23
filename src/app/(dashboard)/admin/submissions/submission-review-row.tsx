@@ -25,6 +25,7 @@ type ReviewFile = {
  */
 export function SubmissionReviewRow({
   submissionId,
+  studentName,
   studentEmail,
   courseTitle,
   lessonTitle,
@@ -44,6 +45,7 @@ export function SubmissionReviewRow({
   v2 = false,
 }: {
   submissionId: string;
+  studentName: string;
   studentEmail: string;
   courseTitle: string;
   lessonTitle: string;
@@ -130,7 +132,7 @@ export function SubmissionReviewRow({
           <span className="min-w-0">
             <span className="block type-body font-semibold [overflow-wrap:anywhere]">{assignmentTitle}</span>
             <span className="block type-small text-muted-foreground [overflow-wrap:anywhere]">
-              {studentEmail} · {courseTitle} · {lessonTitle}
+              {studentName} · {courseTitle} · {lessonTitle}
             </span>
             <span className="mt-1 flex flex-wrap items-center gap-x-3 type-small text-muted-foreground md:hidden">
               <span className="type-num">{submittedAt}</span>
@@ -149,7 +151,7 @@ export function SubmissionReviewRow({
         className="flex w-full flex-wrap items-center gap-3 px-4 py-3 text-left focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
       >
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-small font-semibold text-foreground">{studentEmail}</span>
+          <span className="block truncate text-small font-semibold text-foreground" title={studentEmail}>{studentName}</span>
           <span className="block truncate text-caption text-muted-foreground">
             {courseTitle} · {lessonTitle} · {assignmentTitle}
           </span>

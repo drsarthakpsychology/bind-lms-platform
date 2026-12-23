@@ -1,9 +1,9 @@
 "use server";
 
+import { adminSight } from "@/lib/people/sight";
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
-import { isHiddenAccount } from "@/lib/people/hidden";
 import { enrollStudents } from "./actions";
 import { loadCourseCohorts } from "@/lib/cohorts/admin-data";
 import { checkMembershipChange } from "@/lib/cohorts/rules";
@@ -32,8 +32,9 @@ export async function loadCoursePeople(courseId: string): Promise<CoursePeople> 
     else inCohorts.set(m.user_id as string, [m.cohort_id as string]);
   }
   const enrolledSet = new Set((enrolled ?? []).map((e) => e.user_id as string));
+  const sight = await adminSight();
   const people = (profiles ?? [])
-    .filter((p) => !isHiddenAccount(p))
+    .filter((p) => !sight.hiddenPeople.has(p.id as string))
     .map((p) => {
       const cohortIds = inCohorts.get(p.id as string) ?? [];
       return { id: p.id as string, email: String(p.email ?? ""), name: (p.name as string | null) ?? null, cohortIds, enrolled: enrolledSet.has(p.id as string) || cohortIds.length > 0 };

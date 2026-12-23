@@ -1,4 +1,5 @@
 import "server-only";
+import { adminSight } from "@/lib/people/sight";
 import { medicinePaletteEntries, modulePaletteEntries, referencePaletteEntries, visibleEntries, type PaletteEntry } from "./palette";
 import { MODULES } from "@/lib/study";
 import { MEDS } from "@/lib/meds";
@@ -57,7 +58,8 @@ async function studentPaletteEntries(): Promise<PaletteEntry[]> {
   try {
     const admin = createAdminClient();
     const { data } = await allRows(() => admin.from("profiles").select("id, email, name, roll_number, mobile_number").eq("role", "student").order("id"));
-    return (data ?? []).map((p) => {
+    const sight = await adminSight();
+    return (data ?? []).filter((p) => !sight.hiddenPeople.has(String(p.id))).map((p) => {
       const email = String(p.email ?? "");
       const roll = (p.roll_number as string | null) ?? null;
       const mobile = (p.mobile_number as string | null) ?? null;
@@ -109,7 +111,8 @@ async function adminRecordEntries(now = Date.now()): Promise<PaletteEntry[]> {
     if (!l.course_id || !l.title) continue;
     out.push({ id: `le-${l.id}`, label: l.title, hint: `Lecture · ${courseName.get(l.course_id) ?? "Course"}`, href: `/admin/courses/${l.course_id}`, group: "Lectures", keywords: ["lecture", "video"] });
   }
-  for (const c of cohorts) out.push({ id: `ch-${c.id}`, label: String(c.name ?? "Cohort"), hint: c.status === "ended" ? "Cohort · ended" : "Cohort · students and settings", href: `/admin/cohorts/${c.id}`, group: "Cohorts", keywords: ["cohort", "batch"] });
+  const sight = await adminSight();
+  for (const c of cohorts) if (!sight.hiddenCohorts.has(c.id)) out.push({ id: `ch-${c.id}`, label: String(c.name ?? "Cohort"), hint: c.status === "ended" ? "Cohort · ended" : "Cohort · students and settings", href: `/admin/cohorts/${c.id}`, group: "Cohorts", keywords: ["cohort", "batch"] });
   for (const x of sessions) {
     const day = dayFmt.format(new Date(`${x.date}T00:00:00Z`));
     const time = x.start_time ? x.start_time.slice(0, 5) : "";

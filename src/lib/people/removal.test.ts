@@ -333,7 +333,8 @@ describe("requests and lists", () => {
     await deleteAccount(client, ME, "s1", "Asha Rao", { now: NOW });
     const after = await loadRemovalData(client, { id: "me" });
     expect(after.people.map((p) => p.id)).not.toContain("s1");
-    expect(after.requests[0]).toMatchObject({ status: "done", accountGone: true, name: DELETED_NAME, email: null });
+    // Gone from the finished requests too.
+    expect(after.requests).toEqual([]);
   });
   it("says when the request table is not there yet", async () => {
     db.missing.add("app_deletion_requests");

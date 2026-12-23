@@ -1,7 +1,7 @@
 "use server";
 
-import { loadHiddenIds } from "@/lib/people/hidden-ids";
-
+import { isGone } from "@/lib/people/visible";
+import { adminSight } from "@/lib/people/sight";
 import { revalidatePath } from "next/cache";
 import { istToday } from "@/lib/practice/streaks";
 import { requireSuperAdmin, requireAdmin } from "@/lib/auth/guards";
@@ -137,7 +137,9 @@ export async function awardAllBadges(): Promise<{ error: string | null; awarded:
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized.", awarded: 0, skipped: 0 };
   const admin = createAdminClient();
-  const { data: students } = await allRows(() => admin.from("profiles").select("id").eq("role", "student").order("id"));
+  const { data: everyone } = await allRows(() => admin.from("profiles").select("id, email, is_test, status, block_reason").eq("role", "student").order("id"));
+  // Deleted, removed and test accounts are never awarded anything.
+  const students = (everyone ?? []).filter((s) => !isGone(s));
   let awarded = 0;
   let skipped = 0;
   for (const s of students ?? []) {
@@ -165,7 +167,7 @@ export async function listCredentials(opts: { status?: string; type?: string; se
   const { data, count, error } = await q.order("created_at", { ascending: false }).range((page - 1) * size, page * size - 1);
   if (error) return { rows: [], total: 0 };
   // Test and robot accounts are never in the registry.
-  const hidden = await loadHiddenIds().catch(() => new Set<string>());
+  const hidden = (await adminSight()).hiddenPeople;
   const rows = (data ?? []).filter((c) => !hidden.has(c.user_id as string)).map((c) => {
     const a = Array.isArray(c.achievements) ? c.achievements[0] : c.achievements;
     return {
@@ -195,7 +197,9 @@ export async function listCertificateEligible(achievementId: string): Promise<Ar
   const { data: ach } = await admin.from("achievements").select("requirements").eq("id", achievementId).eq("type", "certificate").maybeSingle();
   if (!ach) return [];
   const req = (ach.requirements ?? {}) as AchievementRequirement;
-  const { data: students } = await allRows(() => admin.from("profiles").select("id, name, email").eq("role", "student").order("id"));
+  const { data: everyone } = await allRows(() => admin.from("profiles").select("id, name, email").eq("role", "student").order("id"));
+  const sight = await adminSight();
+  const students = (everyone ?? []).filter((s) => !sight.hiddenPeople.has(s.id as string));
   const out: Array<{ id: string; name: string; reason: string }> = [];
   for (const s of students ?? []) {
     const ctx = await loadEvalCtx(admin, s.id as string);

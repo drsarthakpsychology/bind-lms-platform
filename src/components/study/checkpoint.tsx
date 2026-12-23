@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, ListChecks } from "lucide-react";
 import { istToday, recordTest, type LearnState } from "@/lib/learn/engine";
 import { getLearnState, initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
 import type { Card, Mcq } from "@/lib/study/types";
+import type { ModuleTestGrade } from "@/lib/study/test-grade";
 import { CardDeck, TestRunner, mcqKey } from "./interactive";
 import { historyFor, useHistoryPrefetch } from "@/lib/history/client";
 import { checkpointKnown, checkpointRound } from "@/lib/study/checkpoints";
@@ -31,6 +32,7 @@ export function CheckpointView({
   then,
   serverState,
   save,
+  grade,
 }: {
   moduleId: string;
   moduleNum: number;
@@ -43,6 +45,8 @@ export function CheckpointView({
   then: string;
   serverState: LearnState | null;
   save: (s: LearnState) => Promise<unknown>;
+  /** Marks one sitting on the server: `mcq` comes without its answers. */
+  grade: (moduleId: string, n: number, picks: Record<string, number>) => Promise<ModuleTestGrade>;
 }) {
   initLearnStore(serverState, save);
   const v2 = useUiV2();
@@ -75,6 +79,8 @@ export function CheckpointView({
   };
   // The saved score is how many of ALL this checkpoint's questions are right now.
   const scoreOf = () => checkpointKnown(mcq, idOf, historyFor("study-check"));
+
+  const mark = (_key: string, picks: Record<string, number>) => grade(moduleId, n, picks);
 
   const startCards = () => (recall.length ? setStage("cards") : setStage("end"));
   const deckDone = (knew: number, total: number) => {
@@ -127,7 +133,7 @@ export function CheckpointView({
         ) : null}
 
         {stage === "mcq" ? (
-          <TestRunner items={ordered} moduleId={cpKey} historyTool="study-check" label={`Checkpoint ${n}`} intro={[]} autoStart retry={round} scoreOf={scoreOf} onDone={(right, total) => setScore({ right, total })} />
+          <TestRunner items={ordered} moduleId={cpKey} grade={mark} historyTool="study-check" label={`Checkpoint ${n}`} intro={[]} autoStart retry={round} scoreOf={scoreOf} onDone={(right, total) => setScore({ right, total })} />
         ) : null}
         {stage === "mcq" && score ? (
           <button type="button" onClick={startCards} className={lime}>
@@ -206,6 +212,7 @@ export function CheckpointView({
         <TestRunner
           items={ordered}
           moduleId={cpKey}
+          grade={mark}
           historyTool="study-check"
           label={`Checkpoint ${n}`}
           intro={[]}

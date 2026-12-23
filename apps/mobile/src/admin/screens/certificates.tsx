@@ -163,8 +163,8 @@ function Issued({ openId }: { openId?: string }) {
           const opened = d.items.find((x) => x.credentialId === open) ?? null;
           return (
             <>
-              {d.waiting ? <Locked><Notice testID="certs-waiting" action={<SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => run("send-waiting", () => adminCalls.sendWaitingCertificates(), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} testID="certs-send-waiting" />}>
-                  {`${plural(d.waiting, "certificate email")} waiting for today's allowance.`}
+              {d.waiting ? <Locked><Notice testID="certs-waiting" action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} testID="certs-send-waiting" />}>
+                  {`${plural(d.waiting, "certificate email")} waiting.`}
                 </Notice></Locked> : null}
               {!d.ready ? <Quiet>Certificates are not set up in the database yet.</Quiet> : null}
               {d.items.length ? (
@@ -507,8 +507,8 @@ function Settings() {
                   <Row title="Sent today" trailing={`${e.sentToday} of ${e.limit}`} />
                   <Meter pct={e.limit ? Math.round((e.sentToday / e.limit) * 100) : 0} tone={e.sentToday >= e.limit ? "warn" : "info"} />
                   {e.waiting ? (
-                    <Notice testID="settings-waiting" action={<Locked><SmallButton label="Send now" busy={busy === "send-waiting"} onPress={() => run("send-waiting", () => adminCalls.sendWaitingCertificates(), { done: (r) => `Sent ${r.sent}${r.left ? `, ${r.left} still waiting` : ""}` })} /></Locked>}>
-                      {`${plural(e.waiting, "certificate email")} waiting for today's allowance.`}
+                    <Notice testID="settings-waiting" action={<Locked><SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} /></Locked>}>
+                      {`${plural(e.waiting, "certificate email")} waiting.`}
                     </Notice>
                   ) : null}
                 </View>

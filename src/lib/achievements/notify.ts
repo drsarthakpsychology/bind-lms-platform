@@ -157,6 +157,7 @@ ${input.paragraph ? `<p>${esc(input.paragraph)}</p>` : ""}
     sentBy: input.sentBy,
     providerId: res.id ?? null,
     bodyText: text,
+    hasFile: true,
   }).catch(() => {});
   return { sent: res.ok, error: res.ok ? null : (res.error ?? "Email failed.") };
 }
