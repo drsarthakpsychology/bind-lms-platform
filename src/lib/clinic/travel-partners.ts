@@ -1,5 +1,6 @@
 import "server-only";
 import type { ClinicBatch } from "@/lib/app-api/contract";
+import type { MovedTogether } from "./move-together";
 import type { RoundInput, RoundPlan } from "./round-plan";
 
 /**
@@ -22,4 +23,10 @@ export function partedFrom(plan: RoundPlan, together: RoundInput["together"], us
 export function namesOfAll(names: readonly (string | null | undefined)[]): string {
   const n = names.map((x) => x?.trim() || "a student");
   return n.length < 2 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} and ${n.at(-1)}`;
+}
+
+/** Why travel partners could not move together, for the admin. */
+export function partnersStop(x: Extract<MovedTogether, { ok: false }>, name: (u: string) => string | null | undefined, team: string): string {
+  if (x.why === "logged") return `${namesOfAll(x.users.map(name))} already logged cases for a coming OPD day, so travel partners cannot move together now. Nothing was changed.`;
+  return `${namesOfAll(x.users.map(name))} travel together, and there are not enough days with room for all of them in ${team}. Nothing was changed.`;
 }

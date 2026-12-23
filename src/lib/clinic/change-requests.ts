@@ -5,10 +5,11 @@ import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import { loadSettings, must, studentCohort, todayOf, type Db } from "./data";
 import { giveBackAll, rememberAll, teamsBack, type TeamBefore, type UserDays } from "./opd-day-memory";
-import { applyEdit, makeupOptions, planStats, restoreVisit, type RoundInput, type RoundPlan } from "./round-plan";
+import { matesOf, moveStudents } from "./move-together";
+import { applyEdit, makeupOptions, restoreVisit, type RoundPlan } from "./round-plan";
 import { internals, loadRounds, makeupFor, myRound, publishedRound, ROUNDS_NOT_READY } from "./rounds";
 import { withDaysLock } from "./schedule-lock";
-import { namesOfAll, partedFrom } from "./travel-partners";
+import { namesOfAll, partedFrom, partnersStop } from "./travel-partners";
 import { isWeekdayRow, loadTeams, nextDaysLine, soft, timesOf, toDayRequest, type DayRequestRow } from "./teams";
 import type { AssignmentRow } from "./types";
 
@@ -127,37 +128,6 @@ function movers(ctx: Ctx, plan: RoundPlan, row: DayRequestRow, choice: ClinicPar
   throw new ApiFail("conflict", `${name(row.user_id) ?? "This student"} travels with ${namesOfAll(apart.map(name))}. Travel partners stay together, so approve this on the Requests page to move them together.`);
 }
 
-/**
- * The same days for travel partners moved together: only days all of them can come to, with a seat
- * for each. Days before `from` stay and count, so the one with the most days still to come goes
- * first and the others only take days from theirs.
- */
-export function moveTogether(plan: RoundPlan, input: RoundInput, users: readonly string[], toTeamKey: string, from: string): RoundPlan {
-  const mine = input.students.filter((s) => users.includes(s.userId));
-  const away = [...new Set(mine.flatMap((s) => s.unavailable))].sort();
-  const joined = mine.map((s) => s.joinedOn).filter((d): d is string => Boolean(d)).sort().at(-1) ?? null;
-  const weekdays = [...new Set(mine.flatMap((s) => s.weekdays))].sort((a, b) => a - b);
-  const students = input.students.map((s) => (users.includes(s.userId) ? { ...s, unavailable: away, joinedOn: joined, weekdays } : s));
-  let next = plan;
-  const batch = plan.teams.find((t) => t.key === toTeamKey)?.batch;
-  const past = (u: string) => plan.visits.filter((v) => v.userId === u && v.date < from).length;
-  const order = [...users].sort((a, b) => past(a) - past(b));
-  let shared: Set<string> | null = null;
-  order.forEach((userId, i) => {
-    // Seats kept free for the partners still to come.
-    const later = order.length - 1 - i;
-    const theirs = shared;
-    const days = input.days.map((d) => ({ ...d, seats: theirs && d.batch === batch && !theirs.has(d.date) ? 0 : d.seats - later }));
-    // A lead who moves stops leading the old team (the scheduler moves only students who do not lead).
-    const base = { ...next, teams: next.teams.map((t) => (t.leadId === userId ? { ...t, leadId: null } : t)) };
-    const moved = applyEdit(base, { ...input, students, days }, { action: "move", userId, toTeamKey }, from);
-    if (moved === base) throw new ApiFail("conflict", "That move is not possible right now. Reload and try again.");
-    next = moved;
-    shared ??= new Set(moved.visits.filter((v) => v.userId === userId && v.date >= from).map((v) => v.date));
-  });
-  return { ...next, stats: planStats(next, input) };
-}
-
 /** Which team: the one the admin picked, else a travel partner's own team, else the smallest with room. */
 function pickTeam(ctx: Ctx, row: DayRequestRow, users: readonly string[], asked: string | null): { id: string; name: string } {
   const want = row.to_batch!;
@@ -244,14 +214,18 @@ async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBo
   if (!inTeam(row.user_id)) {
     const team = pickTeam(ctx, row, [row.user_id], body.apply?.toTeamId ?? null);
     const teams = await teamsNow(db, ctx, plan, [row.user_id]);
-    const days = await rememberAll(db, row.cohort_id, [row.user_id], () => internals.liveEdit(db, cur.id, { action: "add", userId: row.user_id, toTeamId: team.id, notify: false }, actor, now));
+    // Their travel partners' days can change with it (no free seat on a day they share).
+    const days = await rememberAll(db, row.cohort_id, [row.user_id, ...matesOf(ctx.input.together, row.user_id).filter((u) => inTeam(u))], () => internals.liveEdit(db, cur.id, { action: "add", userId: row.user_id, toTeamId: team.id, notify: false }, actor, now));
     return { toBatch: want, toTeamId: team.id, fromTeamId: null, days, teams, told: `Now in ${team.name}.` };
   }
   const users = movers(ctx, plan, row, body.apply?.partners);
   const team = pickTeam(ctx, row, users, body.apply?.toTeamId ?? null);
   const key = plan.teams.find((t) => t.teamId === team.id)?.key;
   if (!key) throw new ApiFail("conflict", "That team is not in this schedule.");
-  const next = moveTogether(plan, ctx.input, users, key, ctx.window.from);
+  const moved = moveStudents(plan, ctx.input, new Map(users.map((u) => [u, key])), ctx.window.from, false);
+  if (!moved.ok) throw new ApiFail("conflict", partnersStop(moved, (u) => ctx.names.get(u), team.name));
+  const next = moved.plan;
+  const all = [...users, ...moved.redone];
   const teams = await teamsNow(db, ctx, plan, users);
   const stamp = new Date(now).toISOString();
   let days: UserDays[];
@@ -259,14 +233,14 @@ async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBo
     days = await rememberAll(
       db,
       row.cohort_id,
-      users,
+      all,
       async () => {
         for (const b of teams) {
           if (b.lead) must(await db.from("clinic_teams").update({ lead_id: null }).eq("id", b.teamId!).eq("lead_id", b.userId), null);
           must(await db.from("clinic_team_members").upsert({ cohort_id: row.cohort_id, user_id: b.userId, team_id: team.id, added_by: actor, added_at: stamp }, { onConflict: "cohort_id,user_id" }), null);
           must(await db.from("clinic_opd_prefs").upsert({ user_id: b.userId, cohort_id: row.cohort_id, batch: want, set_by: actor, updated_at: stamp }, { onConflict: "user_id,cohort_id" }), null);
         }
-        await internals.writeDays(db, ctx, next, new Set(users), rowByKey, actor, now);
+        await internals.writeDays(db, ctx, next, new Set(all), rowByKey, actor, now);
         await internals.savePlan(db, cur, next, now);
       },
       now,
@@ -277,7 +251,7 @@ async function applyChange(db: Db, row: DayRequestRow, body: ClinicDayDecisionBo
   }
   const noLead = teams.filter((b) => b.lead).map((b) => ctx.live.teams.find((t) => t.id === b.teamId)?.name ?? "Their old team");
   const short = next.people.filter((p) => users.includes(p.userId) && p.visits < next.visitsEach).length > 0;
-  const told = [`Now in ${team.name}${users.length > 1 ? `, together with ${namesOfAll(users.slice(1).map((u) => ctx.names.get(u)))}` : ""}.`, ...noLead.map((n) => `${n} has no lead now. Pick one.`), ...(short ? ["There were not enough free days: give them more in OPD."] : [])].join(" ");
+  const told = [`Now in ${team.name}${users.length > 1 ? `, together with ${namesOfAll(users.slice(1).map((u) => ctx.names.get(u)))}` : ""}.`, ...(moved.redone.length ? [`The days of ${namesOfAll(moved.redone.map((u) => ctx.names.get(u)))} changed too, so they come together.`] : []), ...noLead.map((n) => `${n} has no lead now. Pick one.`), ...(short ? ["There were not enough free days: give them more in OPD."] : [])].join(" ");
   return { toBatch: want, toTeamId: team.id, fromTeamId: teams[0]!.teamId, days, teams, told };
 }
 

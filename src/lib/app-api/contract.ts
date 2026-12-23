@@ -2457,6 +2457,8 @@ export type ClinicRoundPreview = {
   };
   /** How the sessions came out: sessions by how many students come, and how many have more than one team. Absent on older servers. */
   rule?: { oneTeam: boolean; sessions: number; mixed: number; sizes: Record<ClinicBatch, Record<number, number>> };
+  /** After a change by hand: one line for the admin, such as travel partners who moved along. Absent when there is nothing to say. */
+  told?: string;
   /** Published only: cohort students with no team. */
   notInSchedule?: { userId: string; name: string | null }[];
 };
