@@ -66,6 +66,8 @@ describe("answers never reach the phone before the student answers", () => {
 
 describe("Practise hub", () => {
   it("five games, then Revise today and Exam practice, each with what it trains and its state", async () => {
+    // One patient left half way.
+    await play("cases", "mark", "wwyd", "round", { step: 1 });
     await render(<PractiseHub />);
     await waitFor(() => expect(screen.getByTestId("practise-daily")).toBeTruthy());
     const want: Record<string, string> = { daily: "Work out the diagnosis", clues: "Recognise it", decisions: "Choose what to do", quiz: "Test your facts", mse: "Name what you see", revise: "Everything due again", exam: "Questions, mock tests, interview" };
