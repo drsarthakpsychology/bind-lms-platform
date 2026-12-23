@@ -1,6 +1,7 @@
 import { Award, BarChart3, Medal, Bell, BookOpen, ClipboardCheck, Gamepad2, Layers, MessageCircleQuestion, NotebookPen, Pill, Play, Route, Settings, Sparkles, Stethoscope, Sun, Target, Trophy, CalendarDays, CalendarX2, ScanLine, FileUp, Users, type LucideIcon } from "lucide-react";
 import type { HubGroup } from "@/components/navigation/v2-config";
-import { Row, RowList, Section, Tile, TileGrid, tileCols } from "./index";
+import { Row, RowList, Section, Tile, TileBones, TileGrid, tileCols } from "./index";
+import type { ArtKind } from "./tile-art";
 
 /** Icons for hub rows (server side; the client nav has its own map). */
 export const HUB_ICONS: Record<string, LucideIcon> = {
@@ -48,27 +49,58 @@ export function HubGroups({ groups }: { groups: HubGroup[] }) {
   );
 }
 
-/** One tile per page: a big icon and its name. The odd one out takes the full row. */
-export function HubTileGrid({ rows, label, meta = {}, first }: { rows: HubGroup["rows"]; label?: string; /** A quiet line under a tile, by address. */ meta?: Record<string, string | undefined>; /** The first tile in blue: the one to start with. */ first?: boolean }) {
+/** The picture of each page that sits on a hub (Learn, Practise, Clinic). A page without one keeps its icon. */
+const HUB_ART: Record<string, ArtKind> = {
+  "/courses": "lectures",
+  "/assignments": "work",
+  "/study": "study",
+  "/study/notes": "notes",
+  "/practice/daily": "daily",
+  "/practice": "cases",
+  "/games": "games",
+  "/prep": "target",
+  "/prep/smart": "spark",
+  "/prep/mock": "mock",
+  "/schedule": "schedule",
+  "/opd": "folder",
+  "/leave": "away",
+  "/team": "team",
+  "/attendance": "attendance",
+};
+const hubArt = (href: string): ArtKind | undefined => HUB_ART[href] ?? (href.startsWith("/courses/") ? "lectures" : undefined);
+
+/** One tile per page: its picture and its name. `first` puts the one to start with on top, wide and blue. The odd one out takes the full row. */
+export function HubTileGrid({ rows, label, meta = {}, first }: { rows: HubGroup["rows"]; label?: string; /** A quiet line under a tile, by address. */ meta?: Record<string, string | undefined>; first?: boolean }) {
+  const rest = first ? rows.length - 1 : rows.length;
+  const cells = rows.length + (first ? 1 : 0) + (rest % 2);
   return (
-    <TileGrid label={label} className={tileCols(rows.length)}>
+    <TileGrid label={label} className={tileCols(cells)}>
       {rows.map((r, i) => {
         const Icon = HUB_ICONS[r.icon] ?? BookOpen;
-        return <Tile key={r.href} tone={first && i === 0 ? "blue" : "plain"} size={rows.length % 2 && i === rows.length - 1 ? 2 : 1} href={r.href} external={r.external} icon={<Icon />} title={r.label} meta={meta[r.href]} className="ds-tile-hub" />;
+        const art = hubArt(r.href);
+        const lead = Boolean(first) && i === 0;
+        const wide = lead || (rest % 2 === 1 && i === rows.length - 1);
+        return <Tile key={r.href} tone={lead ? "blue" : "plain"} size={wide ? 2 : 1} href={r.href} external={r.external} art={art} icon={art ? undefined : <Icon />} title={r.label} meta={meta[r.href]} className="ds-tile-hub" />;
       })}
     </TileGrid>
   );
 }
 
-/** A hub screen's body in Blocks: each group a heading over tiles. */
-export function HubTiles({ groups, startWithFirst = false }: { groups: HubGroup[]; startWithFirst?: boolean }) {
+/** The shape of a hub while it loads: its title is known, so it is there at once, then one soft tile for each page. */
+export function HubTilesLoading({ title, wide = 0, tiles = 4 }: { title: string; /** Full-width tiles on top. */ wide?: number; tiles?: number }) {
   return (
-    <>
-      {groups.map((g, i) => (
-        <Section key={g.title} id={g.title.toLowerCase().replace(/\W+/g, "-")} title={g.title}>
-          <HubTileGrid rows={g.rows} label={g.title} first={startWithFirst && i === 0} />
-        </Section>
-      ))}
-    </>
+    <div role="status" aria-label="Loading" aria-busy="true" className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-[var(--ds-section)] px-1 sm:px-0">
+      <p aria-hidden className="type-h1">{title}</p>
+      <TileBones sizes={[...Array<2>(wide).fill(2), ...Array<1>(tiles).fill(1)]} />
+    </div>
+  );
+}
+
+/** Learn's first tile: Medicines, looked up more than anything else. */
+export function MedicinesTile() {
+  return (
+    <TileGrid label="Look up" className="lg:grid-cols-2!">
+      <Tile tone="blue" art="medicine" size={2} href="/practice/medicines" title="Medicines" meta="Uses, dose, side effects and warnings" className="ds-tile-hub" />
+    </TileGrid>
   );
 }

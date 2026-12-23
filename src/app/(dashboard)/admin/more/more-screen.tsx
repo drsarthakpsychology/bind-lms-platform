@@ -16,7 +16,7 @@ const ICONS: Record<string, LucideIcon> = {
 export function AdminMoreScreen({ email, viewOnly, blocks = false }: { email: string | null; viewOnly: boolean; /** The Blocks look: only the places that are not on the phone bar. */ blocks?: boolean }) {
   const initial = ((email ?? "A").trim()[0] ?? "A").toUpperCase();
   return (
-    <PageFrame>
+    <PageFrame area={blocks ? "admin" : undefined}>
       <header className="flex min-w-0 items-center gap-4">
         <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-brand type-h2 text-brand-foreground">
           {initial}
