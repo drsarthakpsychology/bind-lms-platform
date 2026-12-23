@@ -14,7 +14,7 @@ import type { ClinicActionResult } from "./actions";
 import { clinicDb } from "./db";
 import { idOrNull, isUuid } from "./schemas";
 import * as O from "./online-store";
-import { onlineAssignSchema, onlineDecideSchema, onlineRequestSchema, onlineUndoSchema } from "./online-schemas";
+import { onlineAssignSchema, onlineRequestSchema, onlineUndoSchema } from "./online-schemas";
 
 type Role = "self" | "admin" | "super";
 
@@ -57,12 +57,6 @@ export async function clinicWithdrawOnline(requestId: string) {
     },
     true,
   );
-}
-export async function clinicOnlineQueue(cohortId?: string | null, status?: string | null) {
-  return run("admin", () => O.onlineQueue(clinicDb(), cohort(cohortId), status ?? null, Date.now()));
-}
-export async function clinicDecideOnline(input: unknown) {
-  return run("super", (u) => O.decideOnline(clinicDb(), parse(onlineDecideSchema, input), u, Date.now()), true);
 }
 export async function clinicOnlineAssignOptions(cohortId?: string | null, from?: string | null, to?: string | null) {
   return run("admin", () => O.assignOptions(clinicDb(), cohort(cohortId), from ?? null, to ?? null, Date.now()));

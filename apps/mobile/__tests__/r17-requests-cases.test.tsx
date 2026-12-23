@@ -227,15 +227,15 @@ describe("extra cases, attendance needed, Mark present", () => {
   it("Mark present fills check-in and check-out for one student; Undo removes only that", async () => {
     // A class that is over: yesterday or before, so the time of day the test runs at never matters.
     const x = clinicMock.state().sessions.filter((s) => s.kind === "class" && s.date < todayIST() && !s.cancelled && s.cohortIds.includes("c2")).at(-1)!;
-    delete clinicMock.state().scans[`${x.id}|u-student`];
+    delete clinicMock.state().scans[`${x.id}|u3`];
     (useLocalSearchParams as jest.Mock).mockReturnValue({ id: x.id });
     const post = jest.spyOn(api, "post");
     await render(withToast(<AdminSessionScreen />));
-    await fireEvent.press(await screen.findByTestId("roster-u-student-present", {}, { timeout: 8000 }));
-    await wf(() => expect(post).toHaveBeenCalledWith(`/clinic/admin/sessions/${x.id}/attendance/bulk`, { userIds: ["u-student"], action: "present" }));
-    await wf(() => expect(clinicMock.state().scans[`${x.id}|u-student`]).toMatchObject({ inAt: expect.any(String), outAt: expect.any(String) }));
+    await fireEvent.press(await screen.findByTestId("roster-u3-present", {}, { timeout: 8000 }));
+    await wf(() => expect(post).toHaveBeenCalledWith(`/clinic/admin/sessions/${x.id}/attendance/bulk`, { userIds: ["u3"], action: "present" }));
+    await wf(() => expect(clinicMock.state().scans[`${x.id}|u3`]).toMatchObject({ inAt: expect.any(String), outAt: expect.any(String) }));
     await toastIs(/ is present\.$/);
     await fireEvent.press(screen.getByTestId("toast-action"));
-    await wf(() => expect(clinicMock.state().scans[`${x.id}|u-student`]).toBeUndefined());
+    await wf(() => expect(clinicMock.state().scans[`${x.id}|u3`]).toBeUndefined());
   });
 });

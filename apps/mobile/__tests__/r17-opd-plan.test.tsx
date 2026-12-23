@@ -279,20 +279,19 @@ describe("the case papers screen", () => {
     await wf(() => expect(screen.getByTestId("papers-todo")).toBeTruthy());
     expect(screen.getByText(/^Done offline at the district hospital, /)).toBeTruthy();
     expect(screen.queryByTestId("case-case-1")).toBeNull();
-    expect(screen.getByTestId("paper-case-2-case-line").props.children).toBe("Late. Upload it as soon as you can.");
-    await fireEvent.press(screen.getByTestId("paper-case-1-case-upload"));
+    await fireEvent.press(screen.getByTestId("paper-case-4-case-upload"));
     await wf(() => expect(screen.getByTestId("toast").props.children).toBe("Uploaded. Waiting for review."));
-    await wf(() => expect(screen.getByTestId("paper-case-1-case-line").props.children).toBe("Uploaded. Waiting for review."));
+    await wf(() => expect(screen.getByTestId("paper-case-4-case-line").props.children).toBe("Uploaded. Waiting for review."));
     await fireEvent.press(screen.getByTestId("toast-action"));
-    await wf(() => expect(screen.getByTestId("paper-case-1-case-upload")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("paper-case-4-case-upload")).toBeTruthy());
   });
   it("a picked file that is not a PDF is refused before anything is sent", async () => {
     (File.pickFileAsync as jest.Mock).mockResolvedValueOnce({ canceled: false, result: { uri: "file:///c.jpg", name: "photo.jpg", size: 2048 } });
     const post = jest.spyOn(api, "post");
     await render(<PapersScreen />);
-    await wf(() => expect(screen.getByTestId("paper-case-1-case-upload")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("paper-case-1-case-upload"));
-    await wf(() => expect(screen.getByTestId("paper-case-1-case-error").props.children).toBe("This is not a PDF. Scan it to PDF and try again."));
+    await wf(() => expect(screen.getByTestId("paper-case-4-case-upload")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("paper-case-4-case-upload"));
+    await wf(() => expect(screen.getByTestId("paper-case-4-case-error").props.children).toBe("This is not a PDF. Scan it to PDF and try again."));
     expect(post).not.toHaveBeenCalled();
   });
   it("before the database update it says so calmly", async () => {

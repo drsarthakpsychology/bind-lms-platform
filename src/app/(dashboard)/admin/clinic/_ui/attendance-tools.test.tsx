@@ -109,6 +109,7 @@ describe("attendance tools", () => {
   it("Remove check-out for the students picked", async () => {
     const { tools } = setup();
     fireEvent.click(screen.getAllByRole("checkbox", { name: "Pick Asha" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "More ways to mark" }));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Remove check-out" })));
     expect(tools.bulk).toHaveBeenCalledWith("s", { userIds: ["1"], action: "clear_out" });
   });

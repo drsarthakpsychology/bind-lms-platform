@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 import type { Res } from "@/components/clinic/result";
 import type { ClinicActionResult } from "@/lib/clinic/actions";
 import * as A from "@/lib/clinic/online-actions";
-import type { ClinicOnlineAssignBody, ClinicOnlineDecideBody, ClinicOnlineRequestBody } from "@/lib/clinic/types";
+import type { ClinicOnlineAssignBody, ClinicOnlineRequestBody } from "@/lib/clinic/types";
 
 async function pass<T>(p: Promise<ClinicActionResult<T>>): Promise<Res<T>> {
   const r = await p;
@@ -26,8 +26,6 @@ async function student<T>(p: Promise<ClinicActionResult<T>>): Promise<Res<T>> {
 
 export async function requestOnline(body: ClinicOnlineRequestBody) { return student(A.clinicRequestOnline(body)); }
 export async function withdrawOnline(id: string) { return student(A.clinicWithdrawOnline(id)); }
-export async function loadOnlineQueue(cohort: string | undefined, status: string) { return pass(A.clinicOnlineQueue(cohort ?? null, status)); }
-export async function decideOnline(body: ClinicOnlineDecideBody) { return pass(A.clinicDecideOnline(body)); }
 export async function loadOnlineAssign(cohort: string | undefined, from?: string, to?: string) { return pass(A.clinicOnlineAssignOptions(cohort ?? null, from ?? null, to ?? null)); }
 export async function assignOnline(body: ClinicOnlineAssignBody) { return pass(A.clinicAssignOnline(body)); }
 export async function undoOnline(batchId: string) { return pass(A.clinicUndoOnline({ batchId })); }

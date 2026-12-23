@@ -225,14 +225,15 @@ describe("one student's OPD: read only and the staff note", () => {
   });
 });
 
-/** The papers of cases done offline: an OPD day has its one PDF on the first list (requests-cases.test.tsx). */
+/** The papers of cases done offline: an OPD day has its one PDF on the first list (r17-requests-cases.test.tsx). */
+const firstGet = api.get.bind(api);
+const offlineGet = async (path: string, o?: unknown): Promise<unknown> => {
+  const r = await firstGet(path, o as never);
+  return path === "/clinic/admin/opd/papers" ? { ...(r as object), papers: (r as { papers: object[] }).papers.map((p) => ({ ...p, caseSource: "offline" })) } : r;
+};
 async function offlinePapers() {
   (useLocalSearchParams as jest.Mock).mockReturnValue({ show: "waiting" });
-  const real = api.get.bind(api);
-  jest.spyOn(api, "get").mockImplementation((async (path: string, o?: unknown) => {
-    const r = await real(path, o as never);
-    return path === "/clinic/admin/opd/papers" ? { ...(r as object), papers: (r as { papers: object[] }).papers.map((p) => ({ ...p, caseSource: "offline" })) } : r;
-  }) as never);
+  jest.spyOn(api, "get").mockImplementation(offlineGet as never);
 }
 
 describe("case papers review", () => {
@@ -259,9 +260,8 @@ describe("case papers review", () => {
   });
   it("staff with the review permission (not a Super Admin) can review in the app", async () => {
     await signInAs("viewadmin@example.com");
-    const real = api.get.bind(api);
     jest.spyOn(api, "get").mockImplementation(((path: string, o?: unknown) =>
-      real(path, o as never).then((r) => (path === "/clinic/admin/opd/papers" ? { ...(r as object), canReview: true } : r))) as never);
+      offlineGet(path, o).then((r) => (path === "/clinic/admin/opd/papers" ? { ...(r as object), canReview: true } : r))) as never);
     const post = jest.spyOn(api, "post").mockResolvedValue({});
     await render(withToast(<AdminOpdPapersScreen />));
     await fireEvent.press((await screen.findAllByTestId(/^papers-row-/, {}, { timeout: 8000 }))[0]!);

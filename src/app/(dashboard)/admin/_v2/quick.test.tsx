@@ -6,7 +6,7 @@ import { crumbsFromBack } from "./kit";
 
 describe("admin Home buttons", () => {
   it("offers the daily jobs, like the phone app", () => {
-    expect(quickButtons({}).map((q) => q.label)).toEqual(["Clinic today", "OPD", "Students", "Courses", "Leave requests", "Review submissions", "Certificates", "Messages", "Doubts"]);
+    expect(quickButtons({}).map((q) => q.label)).toEqual(["Clinic today", "OPD", "Students", "Courses", "Requests", "Review submissions", "Certificates", "Messages", "Doubts"]);
   });
 
   it("shows what waits, and says it to screen readers", () => {

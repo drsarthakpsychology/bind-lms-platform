@@ -20,7 +20,6 @@ import { addDays, clockOf, dateLabel, todayIST } from "../logic";
 import { adminOnlineCalls, assignLine, classWhen, previewLine, skippedWhy, useOnlineAssign, type AssignOptions } from "../online";
 import { ClinicRequestsSkeleton, Pills } from "./kit";
 
-type Row = W.ClinicOnlineQueueRow;
 
 const studentPerson = (p: { name: string | null; roll: string | null }) => ({ name: p.name, roll: p.roll });
 

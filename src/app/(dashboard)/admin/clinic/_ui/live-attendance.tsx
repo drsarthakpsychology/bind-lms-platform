@@ -98,6 +98,8 @@ export function LiveAttendance({
   const pickable = Boolean(canWrite && tools);
   const [marking, setMarking] = React.useState<{ id: string; byKey: boolean } | null>(null);
   const [messaging, setMessaging] = React.useState(false);
+  /** The student "Mark present" is saving now. */
+  const [presenting, setPresenting] = React.useState<string | null>(null);
   const open = res.ok && res.data.open;
   const nowMs = useNowMinute();
 
@@ -200,7 +202,6 @@ export function LiveAttendance({
    * where they are missing (a scanned time stays). Undo puts back exactly what
    * was missing: the whole mark, or only the check-out it added.
    */
-  const [presenting, setPresenting] = React.useState<string | null>(null);
   const present = async (r: ClinicAttendanceRow) => {
     if (!tools || presenting) return;
     setPresenting(r.userId);

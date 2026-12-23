@@ -20,7 +20,6 @@ import { dateLabel, todayIST } from "../logic";
 import type { OpdPlan } from "../contract";
 import { BOARD_LISTS, boardMeta, LIST_NAME, MODE_NAME, offWords, plannerLine, runCounts, runResultLine, seatShort, type Board } from "../plan";
 import { boardCalls, useBoard, useOpdWeek, weekDays } from "../plan-api";
-import { AwayRequests } from "./away";
 import { OpdEmails } from "./emails";
 import { PairSplits } from "./pairs";
 import { ClinicListSkeleton, ClinicLoaded, Pills } from "./kit";
@@ -205,7 +204,7 @@ function BoardBody({ b, show }: { b: Board; show: string | null }) {
   return (
     <View style={{ gap: space[5] }}>
       <Pinned>
-        <ListFinder find={find} chips={BOARD_CHIPS} placeholder="Find a student" label="Find a student by name or roll number" testID="board-find" right={<FinderLink label={toReview ? `Papers to review: ${toReview}` : "Case papers"} onPress={() => go("/admin/clinic/papers")} testID="board-papers" />} />
+        <ListFinder find={find} chips={BOARD_CHIPS} placeholder="Find a student" label="Find a student by name or roll number" testID="board-find" right={<FinderLink label={toReview ? `Case PDFs to accept: ${toReview}` : "Case PDFs"} onPress={() => go("/admin/clinic/papers")} testID="board-papers" />} />
       </Pinned>
       {typing ? null : (
         <>
@@ -214,7 +213,6 @@ function BoardBody({ b, show }: { b: Board; show: string | null }) {
           ) : null}
           {b.readOnly ? <Notice testID="board-readonly">This batch has ended, so it is view only. Reopen the batch to change anything.</Notice> : null}
           <Planner b={b} canAct={canAct} />
-          <AwayRequests b={b} canAct={canAct} />
           {b.needsFix.length ? (
             <Notice tone="warn" testID="board-fix">
               <View style={{ gap: space[2] }}>

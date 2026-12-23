@@ -380,14 +380,6 @@ export function showCode(v: unknown): C.ShowCode {
   return { qr: str(r.qr), code: str(r.code), validUntil: str(r.validUntil), refreshInMs: num(r.refreshInMs, 30_000) };
 }
 
-export function adminLeaves(v: unknown): C.AdminLeave[] {
-  return arr(obj(v).requests).map((x) => {
-    const o = obj(x);
-    const b = balance(o.balance);
-    return { ...leave(x), studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), left: b.left, allowance: b.allowance };
-  });
-}
-
 /** GET /clinic/admin/trackers: everyone's leaves, cases, visits and attendance. */
 export function trackers(v: unknown): C.ClinicStudents {
   const r = obj(v);

@@ -12,7 +12,6 @@ import { cn } from "@/lib/utils";
 import { Block, Empty, Notice, Status, Tag, btn } from "../../_v2/kit";
 import { failText, type BoardActions } from "./board-actions";
 import { BOARD_CHIPS, PRIORITY_LABEL, casesLine, countsLine, papersText, plannerLine, rowState, runLine, seatText } from "./board-logic";
-import { AwayRequests } from "./board-ranges";
 import { StudentSheet, useDayChange } from "./board-student";
 
 /**
@@ -42,7 +41,6 @@ export function BoardView({ board, today, canWrite, actions, initial }: { board:
       <PlannerStrip board={board} today={today} write={write} version={version} actions={actions} />
       {board.proposal ? <Proposal proposal={board.proposal} write={write} actions={actions} /> : null}
       <Refused board={board} onOpen={setOpen} />
-      {board.awayRequests?.length ? <AwayRequests requests={board.awayRequests} cohortId={board.cohortId} write={write} actions={actions} /> : null}
       {board.needsFix.length ? (
         <Block title="Days that can no longer happen" count={board.needsFix.length}>
           <p className="type-small text-muted-foreground">The planner keeps these days. Remove each one or move the student to another day.</p>

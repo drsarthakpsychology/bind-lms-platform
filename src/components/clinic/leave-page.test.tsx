@@ -84,7 +84,7 @@ describe("the Leave page views", () => {
     expect(screen.getByText("leaves left")).toBeInTheDocument();
     expect(screen.getByText(/Allowed 4 · Used 1/)).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "I can't come" }).getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByRole("heading", { name: "Ask for leave" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Which day can't you come?" })).toBeInTheDocument();
   });
 
   it("switches to My requests and shows the history; the leave form stays mounted", () => {
@@ -125,7 +125,7 @@ describe("an ended batch on the Leave page", () => {
   it("shows the ended line, no forms, and keeps the history", () => {
     renderPage({ data: data([request("r1", { createdAt: "2026-12-01T00:00:00Z" })]), ended: "Your batch has ended, so new leave and online attendance requests are closed. Your history stays here." });
     expect(screen.getByText("Your batch has ended, so new leave and online attendance requests are closed. Your history stays here.")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Ask for leave" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Which day can't you come?" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Send request" })).toBeNull();
     fireEvent.click(screen.getByRole("tab", { name: "My requests" }));
     expect(screen.getByText("1 leave")).toBeInTheDocument();

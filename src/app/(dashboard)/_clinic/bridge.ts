@@ -16,13 +16,10 @@ import type {
   ClinicAllowanceBody,
   ClinicApplyBody,
   ClinicBatchBody,
-  ClinicCaseLogBody,
   ClinicDayNoteBody,
   ClinicEarlyLeaveBody,
   ClinicExtraBody,
   ClinicLeaveBody,
-  ClinicLeaveBulkBody,
-  ClinicLeaveDecisionBody,
   ClinicManualMarkBody,
   ClinicMoveBody,
   ClinicOpdSettings,
@@ -58,7 +55,6 @@ export async function requestEarly(body: ClinicEarlyLeaveBody) { return pass(A.c
 export async function cancelLeave(id: string) { return pass(A.clinicCancelLeave(id)); }
 export async function loadMyOpd() { return pass(A.clinicMyOpd()); }
 export async function chooseBatch(body: ClinicBatchBody) { return pass(A.clinicChooseBatch(body)); }
-export async function sendCaseLog(body: ClinicCaseLogBody) { return pass(A.clinicSubmitCaseLog(body)); }
 
 /* admin */
 export async function loadOverview(cohort?: string, date?: string) { return pass(A.clinicAdminOverview(cohort ?? null, date ?? null)); }
@@ -76,9 +72,6 @@ export async function saveDayNote(body: ClinicDayNoteBody) { return pass(A.clini
 export async function loadCode(sessionId: string) { return pass(A.clinicShowCode(sessionId)); }
 export async function loadLiveAttendance(sessionId: string) { return pass(A.clinicLiveAttendance(sessionId)); }
 export async function markAttendance(sessionId: string, body: ClinicManualMarkBody) { return pass(A.clinicManualMark(sessionId, body)); }
-export async function loadLeaveQueue(cohort: string | undefined, status: "pending" | "approved" | "rejected" | "all") { return pass(A.clinicLeaveQueue(cohort ?? null, status)); }
-export async function decideLeave(id: string, body: ClinicLeaveDecisionBody) { return pass(A.clinicDecideLeave(id, body)); }
-export async function decideLeaves(body: ClinicLeaveBulkBody) { return pass(A.clinicDecideLeaves(body)); }
 export async function loadAllowances(cohort?: string) { return pass(A.clinicListAllowances(cohort ?? null)); }
 export async function saveAllowances(body: ClinicAllowanceBody) { return pass(A.clinicSetAllowances(body)); }
 export async function loadOpdSettings(cohort: string) { return pass(A.clinicGetSettings(cohort)); }
@@ -93,6 +86,7 @@ export async function saveAttendanceMin(body: { cohortId: string; min: number })
   return r.ok ? { ok: true, data: r.data } : { ok: false, code: r.code, error: r.error };
 }
 export async function loadRequests(cohort?: string) { return pass(A.clinicRequests(cohort ?? null)); }
+export async function loadWaitingRequests(cohort: string) { return pass(A.clinicWaitingRequests(cohort)); }
 export async function decideRequest(body: ClinicRequestDecideBody) { return pass(A.clinicDecideRequest(body)); }
 export async function setStudentBatch(body: ClinicAdminBatchBody) { return pass(A.clinicSetBatch(body)); }
 export async function generatePlan(cohortId: string) { return pass(A.clinicGenerate({ cohortId })); }

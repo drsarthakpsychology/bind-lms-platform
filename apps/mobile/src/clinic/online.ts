@@ -174,8 +174,6 @@ export function openChoices(d: Pick<W.ClinicMyOnline, "choices" | "requests">): 
   return { over: free.filter((c) => c.past).sort((a, b) => (key(a) < key(b) ? 1 : -1)), coming: free.filter((c) => !c.past).sort((a, b) => (key(a) < key(b) ? -1 : 1)) };
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-
 const skippedOf = (r: W.ClinicOnlineAssignResult) => r.skipped.already + r.skipped.inPerson + r.skipped.onLeave;
 
 /** Why some were skipped: "2 came in person, 1 on leave". */
