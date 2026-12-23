@@ -81,12 +81,12 @@ async function save(db: Db, userId: string, date: string, now: number, part: Par
 
 const clean = (s: string | null) => (s ? stripMarkup(s).trim() || null : null);
 
-export function saveTravel(db: Db, userId: string, b: TravelBody, now: number): Promise<MyTravel> {
+export async function saveTravel(db: Db, userId: string, b: TravelBody, now: number): Promise<MyTravel> {
   if (b.returnOn && b.returnOn < b.date) throw new ApiFail("bad_request", "The day you go back is before the day you come.");
   return save(db, userId, b.date, now, { filled: true, partner_text: clean(b.partner), return_on: b.returnOn, return_time: b.returnTime, guests: b.guests, note: clean(b.note) });
 }
 
-export function saveHeldUp(db: Db, userId: string, b: HeldUpBody, now: number): Promise<MyTravel> {
+export async function saveHeldUp(db: Db, userId: string, b: HeldUpBody, now: number): Promise<MyTravel> {
   if (b.date !== localDate(now)) throw new ApiFail("conflict", "You can say you are held up on the day itself.");
   return save(db, userId, b.date, now, { held_reason: b.reason, held_time: b.newTime, held_note: clean(b.note), held_at: new Date(now).toISOString() });
 }

@@ -27,7 +27,7 @@ export default async function PublicFormPage({ params }: Props) {
 
   return (
     // The public pages have no app shell, so the look is named here (globals.css, Blocks).
-    <div data-look="blocks" className="flex min-h-dvh flex-col bg-background">
+    <div data-look="blocks" className="flex min-h-dvh flex-col bg-background text-foreground">
       <main className="mx-auto flex w-full max-w-xl flex-1 flex-col px-4 py-6 sm:px-6 sm:py-12">
         <p className="type-small font-bold text-muted-foreground">{BRAND.name}</p>
         <h1 className="mt-3 text-3xl leading-tight font-extrabold tracking-tight [overflow-wrap:anywhere] sm:text-4xl">{form.title}</h1>

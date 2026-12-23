@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Camera, Check, FileText, Minus, Plus, Upload, X } from "lucide-react";
+import { Camera, Check, ChevronDown, FileText, Minus, Plus, Upload, X } from "lucide-react";
 import { joinPhone, PHONE_CODES, splitPhone } from "@/lib/forms/phone";
 import { fieldClass, quietButton, textButton } from "@/components/ds/parts";
 import { cn } from "@/lib/utils";
@@ -126,24 +126,29 @@ export function PhoneField({ value, onChange, onBlur, ...p }: Str) {
   return (
     <FieldShell {...p}>
       <div className="flex min-w-0 gap-2">
-        <select
-          aria-label="Country code"
-          value={code}
-          disabled={p.disabled}
-          onChange={(e) => {
-            setPicked(e.target.value);
-            // "Another country" starts the number with a plus, so the choice holds.
-            onChange(e.target.value === "" ? "+" : joinPhone(e.target.value, code === "" ? "" : now.number));
-          }}
-          className={cn(control, "w-[6.25rem] shrink-0 px-3")}
-        >
-          {PHONE_CODES.map((c) => (
-            <option key={c.code} value={c.code}>
-              +{c.code} {c.name}
-            </option>
-          ))}
-          <option value="">Another country</option>
-        </select>
+        {/* The box shows only the code; the phone's own list, on top and unseen, has the country names. */}
+        <span className={cn(control, "relative flex w-[5.75rem] shrink-0 items-center justify-between px-3 type-num has-[:focus-visible]:border-foreground has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/50")}>
+          <span aria-hidden>{code ? `+${code}` : "Other"}</span>
+          <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          <select
+            aria-label="Country code"
+            value={code}
+            disabled={p.disabled}
+            onChange={(e) => {
+              setPicked(e.target.value);
+              // "Another country" starts the number with a plus, so the choice holds.
+              onChange(e.target.value === "" ? "+" : joinPhone(e.target.value, code === "" ? "" : now.number));
+            }}
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
+          >
+            {PHONE_CODES.map((c) => (
+              <option key={c.code} value={c.code}>
+                +{c.code} {c.name}
+              </option>
+            ))}
+            <option value="">Another country</option>
+          </select>
+        </span>
         <input
           id={p.id}
           type="tel"

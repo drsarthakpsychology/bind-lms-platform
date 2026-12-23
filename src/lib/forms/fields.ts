@@ -440,7 +440,9 @@ export function formPages(fields: readonly FormField[]): FormSection[] {
     for (const f of s.fields) {
       const q = QUICK.has(f.type);
       const last = out[out.length - 1];
-      if (last && q && quick && last.fields.length < TOGETHER) last.fields.push(f);
+      // A question asked only sometimes keeps its own screen, so nothing jumps in or out of a group.
+      const same = last && JSON.stringify(last.fields[0].showIf) === JSON.stringify(f.showIf);
+      if (same && q && quick && last.fields.length < TOGETHER) last.fields.push(f);
       else out.push({ title: s.title, fields: [f] });
       quick = q;
     }
