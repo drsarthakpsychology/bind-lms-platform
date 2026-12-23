@@ -14,7 +14,7 @@ import { DoubtAnswer } from "../doubt-answer";
 export const metadata: Metadata = { title: "Doubt" };
 export const dynamic = "force-dynamic";
 
-const VIEW_LABEL = { concerns: "Private concerns", open: "Unanswered doubts", all: "All doubts", wrong: "Answer looks wrong" } as const;
+const VIEW_LABEL = { concerns: "Private concerns", open: "Waiting", all: "All doubts", wrong: "Answer looks wrong" } as const;
 
 /**
  * One doubt or concern, answered inside the admin area. It opens from the
@@ -43,7 +43,7 @@ export default async function AdminDoubtPage({ params, searchParams }: { params:
   const place = placeIn(list.map((d) => d.id), id);
   const keep = keepQuery({ view: sp.view ? view : null, cohort, q: sp.q, status: sp.status });
   const href = (x: string | null) => (x ? `/admin/doubts/${x}${keep}` : null);
-  const cohortName = thread.cohortId ? (((await createAdminClient().from("cohorts").select("name").eq("id", thread.cohortId).maybeSingle()).data?.name as string | undefined) ?? "Cohort") : null;
+  const cohortName = thread.cohortId ? (((await createAdminClient().from("cohorts").select("name").eq("id", thread.cohortId).maybeSingle()).data?.name as string | undefined) ?? "Batch") : null;
   const concern = thread.kind === "complaint";
 
   return (

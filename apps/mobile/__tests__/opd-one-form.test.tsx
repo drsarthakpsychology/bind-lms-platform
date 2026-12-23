@@ -174,7 +174,7 @@ describe("admin OPD home", () => {
   it("no two rows open the same screen; steps in order 1 to 7", () => {
     const g = hubGroups();
     expect(hubDuplicates(g)).toEqual([]);
-    expect(g.map((x) => x.label)).toEqual(["OPD list and dates", "Students' answers", "Arrange", "Schedule", "Requests", "Case PDFs", "Progress"]);
+    expect(g.map((x) => x.label)).toEqual(["OPD list and dates", "Students' answers", "Arrange", "Schedule", "Requests", "Attendance", "Progress"]);
     const ids = g.flatMap((x) => x.rows.map((r) => r.id));
     expect(new Set(ids).size).toBe(ids.length);
     expect(hubDuplicates([{ key: "list", n: 1, label: "x", rows: [{ id: "a", title: "a", to: "/x", icon: (() => null) as never }, { id: "b", title: "b", to: "/x", icon: (() => null) as never }] }])).toEqual(["/x"]);

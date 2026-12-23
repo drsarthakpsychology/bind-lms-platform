@@ -39,7 +39,7 @@ export function CohortsListV2({
 }) {
   return (
     <AdminPage
-      title="Cohorts"
+      title="Batches"
       lead="Batches of students, and which lectures each batch can watch."
       actions={
         !tablesMissing && canAdd ? (
@@ -52,7 +52,7 @@ export function CohortsListV2({
       {tablesMissing ? (
         <Notice>
           <span>
-            The cohort tables are not in the database yet. Run <code className="font-mono">2026_11_cohorts.sql</code> on Supabase, then reload this page.
+            The batch tables are not in the database yet. Run <code className="font-mono">2026_11_cohorts.sql</code> on Supabase, then reload this page.
           </span>
         </Notice>
       ) : (
@@ -60,7 +60,7 @@ export function CohortsListV2({
           {unassigned ? (
             <Notice>
               <span>
-                {unassigned} {unassigned === 1 ? "student is" : "students are"} not in any cohort yet. They keep the old access until you add them to one.
+                {unassigned} {unassigned === 1 ? "student is" : "students are"} not in any batch yet. They keep the old access until you add them to one.
               </span>
             </Notice>
           ) : null}
@@ -69,7 +69,7 @@ export function CohortsListV2({
               <table className={cn(table.root, "hidden md:table")}>
                 <thead>
                   <tr>
-                    <th scope="col" className={table.th}>Cohort</th>
+                    <th scope="col" className={table.th}>Batch</th>
                     <th scope="col" className={table.th}>Status</th>
                     <th scope="col" className={table.th}>Course</th>
                     <th scope="col" className={cn(table.th, "text-right")}>People</th>
@@ -107,10 +107,10 @@ export function CohortsListV2({
               </Rows>
             </>
           ) : (
-            <Empty>No cohorts yet. Create the first one below.</Empty>
+            <Empty>No batches yet. Create the first one below.</Empty>
           )}
           {newForm ? (
-            <More summary="New cohort" className="max-w-xl">
+            <More summary="New batch" className="max-w-xl">
               {newForm}
             </More>
           ) : null}
@@ -159,7 +159,7 @@ export function CohortDetailV2({
   return (
     <AdminPage
       title={name}
-      back={{ href: "/admin/cohorts", label: "Cohorts" }}
+      back={{ href: "/admin/cohorts", label: "Batches" }}
       lead={
         <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
           <Status tone={cohortStatus(status).tone}>{cohortStatus(status).label}</Status>
@@ -168,7 +168,7 @@ export function CohortDetailV2({
       }
       actions={actions}
     >
-      <ViewTabs label="Cohort sections" current={tab} tabs={tabs.map((t) => ({ id: t.id, label: t.label, href: `/admin/cohorts/${id}?tab=${t.id}`, count: t.count }))} />
+      <ViewTabs label="Batch sections" current={tab} tabs={tabs.map((t) => ({ id: t.id, label: t.label, href: `/admin/cohorts/${id}?tab=${t.id}`, count: t.count }))} />
       {children}
     </AdminPage>
   );

@@ -46,7 +46,7 @@ export function InfraV2({
     <AdminPage title="Usage and AI" lead="Storage and AI use. Anything past 70% is flagged before it becomes a problem.">
       {pct >= 70 ? (
         <Notice tone="alert">
-          <span>Storage is at {pct}% of the free limit. Free up space or plan an upgrade before the cohort starts.</span>
+          <span>Storage is at {pct}% of the free limit. Free up space or plan an upgrade before the batch starts.</span>
         </Notice>
       ) : null}
 
@@ -154,7 +154,7 @@ export function CheckinsV2({
   weeks: CheckinWeekV2[];
 }) {
   return (
-    <AdminPage title="Wellbeing check-ins" lead="Once a week students answer three quick questions. You only see the cohort's averages, never who said what.">
+    <AdminPage title="Wellbeing check-ins" lead="Once a week students answer three quick questions. You only see the batch's averages, never who said what.">
       {weeks.length === 0 ? (
         <Empty>No check-ins yet. Trends appear here after the first one.</Empty>
       ) : (

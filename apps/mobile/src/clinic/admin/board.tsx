@@ -33,7 +33,7 @@ const person = (r: W.ClinicOpdBoardRow) => ({ name: r.name, roll: r.roll });
 export const BOARD_CHIPS: FindChip<W.ClinicOpdBoardRow>[] = [{ id: "all", label: "Everyone" }, ...BOARD_LISTS.map((l) => ({ id: l, label: LIST_NAME[l], test: (r: W.ClinicOpdBoardRow) => r.lists.includes(l) }))];
 const MODES: { id: W.ClinicOpdEngineMode; name: string }[] = (["off", "review", "auto"] as const).map((m) => ({ id: m, name: MODE_NAME[m] }));
 
-export const openOpdStudent = (userId: string) => go(`/admin/clinic/board/${encodeURIComponent(userId)}`);
+export const openOpdStudent = (userId: string) => go(`/student/${encodeURIComponent(userId)}?tab=opd`);
 
 /** The week view: each OPD day of a week with its sessions' seats ("4 of 6"). */
 export function weekRows(plan: OpdPlan | undefined, dates: string[]): { date: string; sessions: { batch: W.ClinicBatch; used: number; seats: number; people: { studentId: string; name: string }[] }[] }[] {
@@ -210,7 +210,7 @@ function BoardBody({ b, show }: { b: Board; show: string | null }) {
       {typing ? null : (
         <>
           {b.cohorts.length > 1 ? (
-            <FilterChips label="Cohort" value={b.cohortId} onChange={(id) => cohortStore.set({ id })} testID="board-cohort" options={[...live, ...done].map((c) => ({ id: c.id, name: c.completed ? `${c.name} (completed)` : c.name }))} />
+            <FilterChips label="Batch" value={b.cohortId} onChange={(id) => cohortStore.set({ id })} testID="board-cohort" options={[...live, ...done].map((c) => ({ id: c.id, name: c.completed ? `${c.name} (completed)` : c.name }))} />
           ) : null}
           {b.readOnly ? <Notice testID="board-readonly">This batch has ended, so it is view only. Reopen the batch to change anything.</Notice> : null}
           <Planner b={b} canAct={canAct} />
@@ -249,7 +249,7 @@ function BoardBody({ b, show }: { b: Board; show: string | null }) {
             : null
         }
       />
-      {rows.length ? null : <Quiet>{typing ? "No student matches. Check the spelling, or try the roll number." : find.chip === "all" ? "No students in this cohort yet." : `Nobody in ${LIST_NAME[find.chip as W.ClinicOpdBoardList]?.toLowerCase() ?? "this list"}.`}</Quiet>}
+      {rows.length ? null : <Quiet>{typing ? "No student matches. Check the spelling, or try the roll number." : find.chip === "all" ? "No students in this batch yet." : `Nobody in ${LIST_NAME[find.chip as W.ClinicOpdBoardList]?.toLowerCase() ?? "this list"}.`}</Quiet>}
     </View>
   );
 }

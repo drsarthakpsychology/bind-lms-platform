@@ -149,7 +149,7 @@ export type CertKind = (typeof CERT_KINDS)[number];
 export const KIND_DEFAULTS: Record<CertKind, { label: string; heading: string; lead: string; connector: string; titleHint: string; needsExpiry: boolean; about: string }> = {
   completion: { label: "Completion", heading: "Certificate of Completion", lead: "This is to certify that", connector: "has successfully completed", titleHint: "Foundations of Clinical Psychology", needsExpiry: false, about: "For finishing a course or module." },
   provisional: { label: "Provisional", heading: "Provisional Certificate", lead: "This is to certify that", connector: "has provisionally completed", titleHint: "Foundations of Clinical Psychology", needsExpiry: true, about: "Until the final one is ready. Runs out on a date you pick." },
-  recognition: { label: "Special recognition", heading: "Special Recognition", lead: "This recognises", connector: "for", titleHint: "Outstanding contribution to the cohort", needsExpiry: false, about: "For something a student did well." },
+  recognition: { label: "Special recognition", heading: "Special Recognition", lead: "This recognises", connector: "for", titleHint: "Outstanding contribution to the batch", needsExpiry: false, about: "For something a student did well." },
   custom: { label: "Custom", heading: "Certificate", lead: "This is presented to", connector: "for", titleHint: "Certificate title", needsExpiry: false, about: "Your own wording." },
 };
 

@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { attendanceNeeded, attendanceTag, casesBehind, casesTag, quietTag, sortNeedHelp, type OpdDay } from "./need-help";
+import { attendanceNeeded, attendanceTag, casesBehind, casesTag, draftFor, lastMessaged, messagedLine, NEED_HELP_DRAFTS, quietTag, sortNeedHelp, type OpdDay } from "./need-help";
 
 const NOW = Date.parse("2026-12-23T06:00:00Z");
 const ago = (days: number) => new Date(NOW - days * 86_400_000).toISOString();
 const day = (id: string, date: string, state = "missed", extra?: boolean): OpdDay => ({ assignmentId: id, date, state, extra });
 
 describe("need help rules", () => {
-  it("uses the batch's attendance rule when saved, else 75", () => {
-    expect(attendanceNeeded({})).toBe(75);
+  it("uses the batch's attendance rule when saved, else 80", () => {
+    expect(attendanceNeeded({})).toBe(80);
     expect(attendanceNeeded({ attendance_min: 60 })).toBe(60);
-    expect(attendanceNeeded({ attendance_min: 900 })).toBe(75);
+    expect(attendanceNeeded({ attendance_min: 900 })).toBe(80);
     expect(attendanceTag(74, 75)).toBe("Attendance 74%, needs 75%");
     expect(attendanceTag(75, 75)).toBeNull();
     expect(attendanceTag(null, 75)).toBeNull();
@@ -48,5 +48,29 @@ describe("need help rules", () => {
   it("puts the most reasons first", () => {
     const s = (name: string, n: number) => ({ id: name, name, email: "", rollNumber: null, cohorts: [], reasons: Array.from({ length: n }, () => ({ key: "quiet" as const, label: "x" })) });
     expect(sortNeedHelp([s("B", 1), s("C", 2), s("A", 1)]).map((x) => x.name)).toEqual(["C", "A", "B"]);
+  });
+
+  it("remembers who was written to, for 3 days, and puts them last", () => {
+    expect(messagedLine(ago(0), NOW)).toBe("Messaged today");
+    expect(messagedLine(ago(1), NOW)).toBe("Messaged yesterday");
+    expect(messagedLine(ago(3), NOW)).toBe("Messaged 3 days ago");
+    expect(messagedLine(ago(4), NOW)).toBeUndefined();
+    expect(messagedLine(null, NOW)).toBeUndefined();
+    const s = (name: string, messaged?: string) => ({ id: name, name, email: "", rollNumber: null, cohorts: [], reasons: [{ key: "quiet" as const, label: "x" }], ...(messaged ? { messaged } : {}) });
+    expect(sortNeedHelp([s("A", "Messaged today"), s("B")]).map((x) => x.name)).toEqual(["B", "A"]);
+  });
+
+  it("a message to nearly everyone is news, not a word to one student", () => {
+    const row = (user_id: string, batch_id: string | null, d: number) => ({ user_id, batch_id, created_at: ago(d) });
+    const all = Array.from({ length: 10 }, (_, i) => row(`s${i}`, "news", 0));
+    const got = lastMessaged([...all, row("s1", "m1", 2), row("s1", "m2", 1), row("s2", null, 1)], 12);
+    expect([...got]).toEqual([["s1", ago(1)]]);
+  });
+
+  it("a ready text for the one reason, with their number; neutral when there are more", () => {
+    expect(draftFor([{ key: "attendance", label: "Attendance 72%, needs 80%" }]).text).toBe("Your attendance is 72%. You need 80%. Can we talk?");
+    expect(draftFor([{ key: "cases", label: "1 OPD case behind" }]).text).toContain("1 OPD case behind");
+    expect(draftFor([{ key: "quiet", label: "Never opened" }]).text).toContain("not opened VIBHA yet");
+    expect(draftFor([{ key: "quiet", label: "Not opened for 9 days" }, { key: "cases", label: "2 OPD cases behind" }])).toBe(NEED_HELP_DRAFTS.mixed);
   });
 });

@@ -229,7 +229,7 @@ function StartRules({ cohortId, rules, write, save }: { cohortId: string; rules:
   }
   return (
     <Block title="When OPD starts">
-      <p className="type-small text-muted-foreground">Students get no OPD day before the start date for their internship length. Empty: the cohort&apos;s OPD start date. A date set on one student wins.</p>
+      <p className="type-small text-muted-foreground">Students get no OPD day before the start date for their internship length. Empty: the batch&apos;s OPD start date. A date set on one student wins.</p>
       <form onSubmit={submit} className="flex min-w-0 flex-col gap-4">
         <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {DURATION_OPTIONS.map((o) => (

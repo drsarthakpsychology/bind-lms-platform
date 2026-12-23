@@ -16,7 +16,7 @@ import { clockOf, isOpdKind, parseClock } from "../logic";
 
 /**
  * The admin's attendance controls on one session (the server's Start
- * tracking): Start, Stop check-in, Show code, Mark everyone on time, marks
+ * tracking): Start, Stop check-in, Show code, Count everyone as on time, marks
  * for the students picked, and the CSV. Every button shows it is working at
  * once, and a second tap while it works does nothing.
  */
@@ -114,7 +114,7 @@ export function TrackingPanel({ d, onCode }: { d: AdminSessionDetail; onCode: ()
   );
 }
 
-/** Mark everyone on time: who checked in, or everyone expected. */
+/** Count everyone as on time: who checked in, or everyone expected. */
 export function OnTimeSheet({ open, onClose, d }: { open: boolean; onClose: () => void; d: AdminSessionDetail }) {
   const { run, busy } = useAdminAction();
   const once = useOnce();
@@ -125,12 +125,12 @@ export function OnTimeSheet({ open, onClose, d }: { open: boolean; onClose: () =
       if (r) onClose();
     });
   return (
-    <Sheet open={open} onClose={onClose} title="Mark everyone on time" testID="ontime-sheet">
+    <Sheet open={open} onClose={onClose} title="Count everyone as on time" testID="ontime-sheet">
       <View style={{ gap: space[3] }}>
         <Button label={`Everyone who checked in (${came})`} busy={busy === "checked_in"} disabled={!!busy} onPress={() => go("checked_in")} testID="ontime-checked-in" />
         <Button kind="quiet" label={`Everyone expected (${d.session.counts.expected})`} busy={busy === "expected"} disabled={!!busy} onPress={() => go("expected")} testID="ontime-expected" />
         <T v="small" tone="muted">
-          Everyone expected also gets checked in from the start. Your name and the time are saved. Undo with Use late rule or Clear.
+          Everyone expected also gets checked in from the start. Your name and the time are saved. To undo, pick the students and use the three dots.
         </T>
       </View>
     </Sheet>
@@ -175,7 +175,6 @@ export function PickedBar({ ids, d, onClear, onTime }: { ids: string[]; d: Admin
   const ready = !!d.tracking?.ready;
   const [sureClear, setSureClear] = React.useState(false);
   const go = (action: BulkAction) => once(() => run("clinic", () => adminClinicCalls.bulk(d.session.id, { userIds: ids, action }), { done: (x) => `Done for ${x.changed}${x.skipped ? `, ${x.skipped} left as they were` : ""}`, tag: action }));
-  const [more, setMore] = React.useState(false);
   /** Check-in and check-out get the session's times where they are missing. Undo takes away only what this press added. */
   const present = () =>
     void once(async () => {
@@ -199,27 +198,28 @@ export function PickedBar({ ids, d, onClear, onTime }: { ids: string[]; d: Admin
     <ConfirmSheet
       open={sureClear}
       onClose={() => setSureClear(false)}
-      title={`Clear ${many}?`}
+      title={`Remove attendance of ${many}?`}
       body={`This removes the check-in and check-out of ${many}.`}
-      confirm={`Clear ${many}`}
+      confirm="Remove attendance"
       danger
       busy={busy === "clear"}
       onConfirm={() => void go("clear").then(() => setSureClear(false))}
       testID="picked-clear-sheet"
     />
-    <ActionBar count={ids.length} onClear={onClear} testID="picked-bar">
+    <ActionBar
+      count={ids.length}
+      onClear={onClear}
+      testID="picked-bar"
+      menu={[
+        { label: "Check in at a time", onPress: () => onTime("in"), testID: "picked-in" },
+        { label: "Check out at a time", onPress: () => onTime("out"), testID: "picked-out" },
+        ready && { label: "Count as on time", meta: "Never late, whatever the time", onPress: () => go("on_time"), testID: "picked-ontime" },
+        ready && { label: "Count late again", meta: "Late or not goes by their real time", onPress: () => go("late_rule"), testID: "picked-late" },
+        { label: "Remove check-out", onPress: () => go("clear_out"), testID: "picked-clear-out" },
+        { label: "Remove attendance", meta: "Takes away check-in and check-out", danger: true, onPress: () => setSureClear(true), testID: "picked-clear" },
+      ]}
+    >
       {sessionPhase(d) === "before" ? null : <Button small full={false} label="Mark present" busy={busy === "present"} disabled={!!busy} needsServer onPress={present} testID="picked-present" />}
-      <SmallButton label={more ? "Less" : "More"} onPress={() => setMore(!more)} testID="picked-more" />
-      {more ? (
-        <>
-          <SmallButton label="Check in" onPress={() => onTime("in")} testID="picked-in" />
-          <SmallButton label="Check out" onPress={() => onTime("out")} testID="picked-out" />
-          {ready ? <SmallButton label="On time" busy={busy === "on_time"} onPress={() => go("on_time")} testID="picked-ontime" /> : null}
-          {ready ? <SmallButton label="Use late rule" busy={busy === "late_rule"} onPress={() => go("late_rule")} testID="picked-late" /> : null}
-          <SmallButton label="Remove check-out" busy={busy === "clear_out"} onPress={() => go("clear_out")} testID="picked-clear-out" />
-          <SmallButton label="Clear" danger busy={busy === "clear"} onPress={() => setSureClear(true)} testID="picked-clear" />
-        </>
-      ) : null}
     </ActionBar>
     </>
   );
@@ -239,9 +239,9 @@ export function sessionPhase(d: Pick<AdminSessionDetail, "session">, now = Date.
   return now < start ? "before" : now < end ? "running" : "over";
 }
 
-/** Check everyone out, or Give full attendance: asks first, naming how many students. */
+/** Check everyone out, or Mark everyone present: asks first, naming how many students. */
 export function EndSheet({ kind, d, onClose }: { kind: "out" | "full" | null; d: AdminSessionDetail; onClose: () => void }) {
-  const [scope, setScope] = React.useState<"checked_in" | "expected">("checked_in");
+  const [scope, setScope] = React.useState<"checked_in" | "expected">("expected");
   const [time, setTime] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const { run, busy } = useAdminAction();
@@ -265,14 +265,14 @@ export function EndSheet({ kind, d, onClose }: { kind: "out" | "full" | null; d:
       }
     });
   return (
-    <Sheet open={!!kind} onClose={onClose} title={kind === "out" ? "Check everyone out" : "Give full attendance"} testID="end-sheet">
+    <Sheet open={!!kind} onClose={onClose} title={kind === "out" ? "Check everyone out" : "Mark everyone present"} testID="end-sheet">
       <View style={{ gap: space[4] }}>
         {kind === "out" ? (
           <Field label="Check-out time" hint="Leave empty for the planned end (or now, if it is still on)" value={time} onChangeText={setTime} error={error} maxLength={8} placeholder="9:55 am" testID="end-time" />
         ) : (
           <View accessibilityRole="radiogroup">
-            <OptionRow label={n ? `Everyone who checked in (${n.came})` : "Everyone who checked in"} on={scope === "checked_in"} onPress={() => setScope("checked_in")} testID="end-checked-in" />
             <OptionRow label={n ? `Everyone expected (${n.all})` : "Everyone expected"} meta="Also those who did not scan" on={scope === "expected"} onPress={() => setScope("expected")} testID="end-expected" />
+            <OptionRow label={n ? `Only those who checked in (${n.came})` : "Only those who checked in"} on={scope === "checked_in"} onPress={() => setScope("checked_in")} testID="end-checked-in" />
           </View>
         )}
         <T v="small" tone="muted">
@@ -283,7 +283,7 @@ export function EndSheet({ kind, d, onClose }: { kind: "out" | "full" | null; d:
               : `${who} get a check-in at the start and a check-out at the end where missing, counted on time. Students on leave are left as they are.`}
         </T>
         <Button
-          label={kind === "out" ? (count === null ? "Check everyone out" : `Check out ${students(count)}`) : count === null ? "Give full attendance" : `Give full attendance to ${students(count)}`}
+          label={kind === "out" ? (count === null ? "Check everyone out" : `Check out ${students(count)}`) : count === null ? "Mark everyone present" : `Mark ${students(count)} present`}
           busy={busy === "end"}
           disabled={!!busy || count === 0}
           onPress={save}
@@ -295,8 +295,7 @@ export function EndSheet({ kind, d, onClose }: { kind: "out" | "full" | null; d:
 }
 
 /** Share this session's list as a spreadsheet: a real .csv file (the text where the phone cannot share files). */
-export function ShareCsv({ sessionId }: { sessionId: string }) {
-  const c = useTheme();
+export function useCsv(sessionId: string) {
   const [busy, setBusy] = React.useState(false);
   const once = useOnce();
   const go = () =>
@@ -311,5 +310,12 @@ export function ShareCsv({ sessionId }: { sessionId: string }) {
         setBusy(false);
       }
     });
-  return <SmallButton label="Share CSV" icon={<Share2 size={16} color={c.ink} />} busy={busy} onPress={go} testID="session-csv" />;
+  return { go, busy };
+}
+
+/** The same press as a button, for admins who can only look (nothing else to fold away). */
+export function ShareCsv({ sessionId }: { sessionId: string }) {
+  const c = useTheme();
+  const { go, busy } = useCsv(sessionId);
+  return <SmallButton label="Share the list" icon={<Share2 size={16} color={c.ink} />} busy={busy} onPress={go} testID="session-csv" />;
 }

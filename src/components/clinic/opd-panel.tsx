@@ -29,8 +29,8 @@ const VISIT: Record<ClinicVisit["state"], { text: string; tone: "ok" | "warn" | 
   today: { text: "Today", tone: "info" },
   due: { text: "Cases to send", tone: "warn" },
   done: { text: "Accepted", tone: "ok" },
-  absent: { text: "Absent, counted as a leave", tone: "alert" },
-  missed: { text: "Missed, counted as a leave", tone: "alert" },
+  absent: { text: "Absent", tone: "alert" },
+  missed: { text: "Absent", tone: "alert" },
   on_leave: { text: "On leave", tone: "quiet" },
 };
 

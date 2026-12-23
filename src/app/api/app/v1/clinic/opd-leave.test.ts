@@ -159,7 +159,7 @@ describe("OPD leave", () => {
     expect(days(S)).not.toContain(day);
   });
 
-  it("declined with a reason: nothing moves, no leave used; marked Absent that day counts as missed", async () => {
+  it("declined with a reason: nothing moves, no leave used; marked Absent that day uses no leave either", async () => {
     await published();
     const before = rowsOf(S);
     const day = String(before[0]!.date);
@@ -172,7 +172,7 @@ describe("OPD leave", () => {
     expect(await used()).toMatchObject({ used: 0 }); // nobody marked it yet
     const s = tables().clinic_sessions!.find((x) => x.date === day && x.kind === `opd_${before[0]!.batch}`)!;
     (tables().clinic_attendance ??= []).push({ id: "abs", session_id: s.id, user_id: S, in_at: null, out_at: null });
-    expect(await used()).toMatchObject({ used: 1 });
+    expect(await used()).toMatchObject({ used: 0 });
   });
 
   it("asked on the same day: it still waits; approved, that day is on leave", async () => {

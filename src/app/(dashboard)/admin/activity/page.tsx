@@ -1,19 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Eye, PlayCircle, Users } from "lucide-react";
+import { Eye, PlayCircle } from "lucide-react";
 import { requireAdmin } from "@/lib/auth/guards";
 import { loadRoster, type RosterRow } from "@/lib/people/roster-data";
 import { loadLive, istDayStart } from "@/lib/analytics/live";
-import { isBehind } from "@/lib/people/attention";
 import { createAdminClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/design-system/page-header";
+import { loadThisWeek } from "@/lib/people/this-week";
+import { ThisWeekView } from "../_v2/this-week";
 import { AutoRefresh } from "@/components/admin/auto-refresh";
-import { EveryoneView } from "./everyone-view";
 import { cn } from "@/lib/utils";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
-import { ActivityPageV2, CohortsV2, LiveV2 } from "../_v2/activity";
+import { ActivityPageV2, LiveV2 } from "../_v2/activity";
 import { allRows } from "@/lib/db/all-rows";
 
 export const metadata: Metadata = { title: "Activity" };
@@ -21,37 +21,35 @@ export const dynamic = "force-dynamic";
 
 const VIEWS = [
   { id: "live", label: "Live now" },
-  { id: "cohorts", label: "Cohorts" },
-  { id: "everyone", label: "Everyone (30 days)" },
+  { id: "week", label: "This week" },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
 
-const hm = (min: number) => (min >= 60 ? `${Math.floor(min / 60)}h ${min % 60}m` : `${min}m`);
 const time = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit" });
 
 /**
  * Activity: what STUDENTS are doing (2026-11 redesign). Live now (who is on,
  * who is watching which lecture, from the real heartbeat and player
- * pings, refreshed every 30 s), cohort comparison
- * and the 30-day picture for everyone. Each student opens their timeline.
+ * pings, refreshed every 30 s), and how the week went. Each student opens their timeline.
  */
-export default async function ActivityPage({ searchParams }: { searchParams: Promise<{ view?: string; sort?: string }> }) {
+export default async function ActivityPage({ searchParams }: { searchParams: Promise<{ view?: string; back?: string }> }) {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const v2 = uiV2For(await readFlags(), me.role);
   const sp = await searchParams;
   // Who is behind is now one list, with the reasons.
   if (sp.view === "behind") redirect("/admin/pulse");
+  // The old comparison and the list of every student are now one page about the week.
+  if (sp.view === "cohorts" || sp.view === "everyone") redirect("/admin/activity?view=week");
   const view: View = (VIEWS.map((v) => v.id) as string[]).includes(sp.view ?? "") ? (sp.view as View) : "live";
-  const { rows, cohorts } = await loadRoster();
+  const { rows } = await loadRoster();
   const byId = new Map(rows.map((r) => [r.id, r]));
 
   if (v2) {
     return (
       <ActivityPageV2 views={VIEWS} view={view}>
         {view === "live" ? <LiveView v2 rows={rows} byId={byId} /> : null}
-        {view === "cohorts" ? <CohortsView v2 rows={rows} cohorts={cohorts} /> : null}
-        {view === "everyone" ? <EveryoneView v2 sort={sp.sort} /> : null}
+        {view === "week" ? <ThisWeekView data={await loadThisWeek(Number(sp.back ?? 0))} /> : null}
       </ActivityPageV2>
     );
   }
@@ -76,8 +74,7 @@ export default async function ActivityPage({ searchParams }: { searchParams: Pro
       <PageHeader title="Student activity" description="What students are doing on VIBHA. Only real signals: the page heartbeat and the lecture player." />
       {tabs}
       {view === "live" ? <LiveView rows={rows} byId={byId} /> : null}
-      {view === "cohorts" ? <CohortsView rows={rows} cohorts={cohorts} /> : null}
-      {view === "everyone" ? <EveryoneView sort={sp.sort} /> : null}
+      {view === "week" ? <ThisWeekView data={await loadThisWeek(Number(sp.back ?? 0))} /> : null}
     </div>
   );
 }
@@ -169,65 +166,6 @@ async function LiveView({ rows, byId, v2 }: { rows: RosterRow[]; byId: Map<strin
           <p className="p-5 text-sm text-muted-foreground">Nobody is on right now.</p>
         )}
       </section>
-    </div>
-  );
-}
-
-function CohortsView({ rows, cohorts, v2 }: { rows: RosterRow[]; cohorts: { id: string; name: string; status: string | null }[]; v2?: boolean }) {
-  const groups = [...cohorts.map((c) => ({ id: c.id, name: c.name, status: c.status, members: rows.filter((r) => r.cohorts.some((x) => x.id === c.id)) })), { id: "none", name: "Not in a cohort", status: null, members: rows.filter((r) => !r.cohorts.length) }].filter((g) => g.members.length);
-  if (v2) {
-    return (
-      <CohortsV2
-        groups={groups.map((g) => {
-          const done = g.members.reduce((a, r) => a + r.lecturesDone, 0);
-          const avail = g.members.reduce((a, r) => a + r.lecturesAvailable, 0);
-          return {
-            id: g.id,
-            name: g.name,
-            n: g.members.length,
-            pct: avail ? Math.round((done / avail) * 100) : 0,
-            week: g.members.filter((r) => r.presence === "now" || r.presence === "today" || r.presence === "week").length,
-            time: hm(g.members.reduce((a, r) => a + r.min7, 0)),
-            behind: g.members.filter((r) => r.account === "active" && isBehind(r.lecturesDone, r.lecturesAvailable)).length,
-            never: g.members.filter((r) => r.presence === "never").length,
-          };
-        })}
-      />
-    );
-  }
-  return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-      {groups.map((g) => {
-        const n = g.members.length;
-        const week = g.members.filter((r) => r.presence === "now" || r.presence === "today" || r.presence === "week").length;
-        const never = g.members.filter((r) => r.presence === "never").length;
-        const done = g.members.reduce((a, r) => a + r.lecturesDone, 0);
-        const avail = g.members.reduce((a, r) => a + r.lecturesAvailable, 0);
-        const behind = g.members.filter((r) => r.account === "active" && isBehind(r.lecturesDone, r.lecturesAvailable)).length;
-        const min7 = g.members.reduce((a, r) => a + r.min7, 0);
-        const pct = avail ? Math.round((done / avail) * 100) : 0;
-        return (
-          <section key={g.id} className="space-y-3 rounded-2xl border-2 border-foreground bg-card p-4">
-            <header className="flex items-start justify-between gap-2">
-              <h2 className="flex items-center gap-2 font-bold"><Users className="size-4" aria-hidden /> {g.name}</h2>
-              <span className="text-caption text-muted-foreground">{n} student{n === 1 ? "" : "s"}</span>
-            </header>
-            <div>
-              <div className="flex justify-between text-caption"><span>Lectures finished</span><span className="font-bold">{pct}%</span></div>
-              <span className="mt-1 block h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden><span className="block h-full bg-link" style={{ width: `${pct}%` }} /></span>
-            </div>
-            <dl className="grid grid-cols-2 gap-2 text-sm">
-              <div className="rounded-xl bg-background p-2"><dt className="text-caption text-muted-foreground">Active this week</dt><dd className="text-lg font-black">{week}/{n}</dd></div>
-              <div className="rounded-xl bg-background p-2"><dt className="text-caption text-muted-foreground">Study time this week</dt><dd className="text-lg font-black">{hm(min7)}</dd></div>
-              <div className="rounded-xl bg-background p-2"><dt className="text-caption text-muted-foreground">Falling behind</dt><dd className="text-lg font-black">{behind}</dd></div>
-              <div className="rounded-xl bg-background p-2"><dt className="text-caption text-muted-foreground">Never came in</dt><dd className="text-lg font-black">{never}</dd></div>
-            </dl>
-            <div className="flex flex-wrap gap-2">
-              {g.id !== "none" ? <Link href={`/admin/cohorts/${g.id}`} className="inline-flex h-9 items-center rounded-md border-2 border-foreground px-3 text-sm font-bold">Open cohort</Link> : null}
-            </div>
-          </section>
-        );
-      })}
     </div>
   );
 }

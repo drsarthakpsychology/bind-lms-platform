@@ -82,7 +82,7 @@ export function AdminTodayBlocks({
       {toMark.length ? (
         <TileGrid label="OPD to mark" className="lg:grid-cols-2!">
           {toMark.map((x, i) => (
-            <Tile key={x.sessionId} tone={i === 0 ? "blue" : "plain"} size={2} href={`/admin/clinic/session/${x.sessionId}`} icon={<Stethoscope />} title={x.label} meta="Say who came. Until then nobody loses a leave" />
+            <Tile key={x.sessionId} tone={i === 0 ? "blue" : "plain"} size={2} href={`/admin/clinic/session/${x.sessionId}`} icon={<Stethoscope />} title={x.label} meta={x.waiting ? "Approve makes them present and counts the cases" : "Say who came. Until then the day counts for nothing"} />
           ))}
         </TileGrid>
       ) : null}
@@ -112,6 +112,7 @@ export function AdminTodayBlocks({
 
       <TileGrid label="Your students" className="lg:grid-cols-2!">
         <Tile tone="wash" size={2} art="help" href="/admin/pulse" title="Students who need help" big={needHelp ?? undefined} meta="Quiet, behind, or missing work" />
+        <Tile tone="wash" size={2} href="/admin/activity?view=week" title="This week" meta="Classes, OPD and work, beside the week before" />
       </TileGrid>
 
       {also.length ? (

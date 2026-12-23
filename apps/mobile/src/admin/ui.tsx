@@ -93,7 +93,7 @@ function Bar({ title, lead, tab, back, right }: { title?: string; lead?: string;
         {right}
         {tab ? (
           <>
-            <BarButton label="Search students, people and cohorts" onPress={() => pushOnce("/admin/search")} testID="top-search">
+            <BarButton label="Search students, people and batches" onPress={() => pushOnce("/admin/search")} testID="top-search">
               <Search size={20} color={c.ink} />
             </BarButton>
             <BarButton label={unread ? `Notifications, ${unread} unread` : "Notifications"} onPress={() => pushOnce("/notifications")} dot={unread > 0} testID="top-bell">

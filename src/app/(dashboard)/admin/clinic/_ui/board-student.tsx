@@ -514,7 +514,7 @@ function StaffFields({ d, cohortId, actions, after }: { d: OpdStudentDetail; coh
         <Field label="Internship end date" hint="Empty: worked out from the start and length.">
           <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} className={control} />
         </Field>
-        <Field label="Cases expected in one visit" hint="Empty: the cohort setting.">
+        <Field label="Cases expected in one visit" hint="Empty: the batch setting.">
           <input type="number" min={1} max={10} step="0.5" inputMode="decimal" value={perVisit} onChange={(e) => setPerVisit(e.target.value)} className={control} />
         </Field>
         <Field label="Single dates away" hint="The student's own single dates. Stretches are under Days away. Dates like 2026-12-21, with commas." className="sm:col-span-2">

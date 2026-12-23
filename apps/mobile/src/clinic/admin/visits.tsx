@@ -18,7 +18,8 @@ import { boardCalls } from "../plan-api";
 import { caseCount, PATIENT_DETAILS, visitLine } from "../requests";
 
 /**
- * Case PDFs, one per student per OPD day, as on the website. Accept is one
+ * The PDFs of OPD days that have no session (and all of them from an older
+ * server): a day with a session is decided on its own page (./opd-session.tsx). Accept is one
  * tap on the row: the cases count and the student is present that day (Undo
  * takes both back). Send back asks what to fix. Accepted ones have Take back.
  */
@@ -46,7 +47,7 @@ function Who({ v, today }: { v: Visit; today: string }) {
   );
 }
 
-function SendBackSheet({ v, busy, onClose, onSend }: { v: Visit | null; busy: boolean; onClose: () => void; onSend: (note: string) => void }) {
+export function SendBackSheet({ v, busy, onClose, onSend }: { v: { name: string | null } | null; busy: boolean; onClose: () => void; onSend: (note: string) => void }) {
   const [note, setNote] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const go = () => {

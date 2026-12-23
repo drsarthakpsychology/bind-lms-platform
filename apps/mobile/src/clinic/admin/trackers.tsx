@@ -87,8 +87,8 @@ export function AdminTrackersScreen() {
   const { refresh, refreshing } = useRefreshAdmin();
   const params = useLocalSearchParams<{ show?: string; q?: string }>();
   return (
-    <Screen listSlot testID="admin-trackers" title="Trackers" onRefresh={refresh} refreshing={refreshing}>
-      <ClinicLoaded admin q={q} what="the trackers" skeleton={<ClinicListSkeleton figures={4} chips rows={5} />}>
+    <Screen listSlot testID="admin-trackers" title="Student progress" onRefresh={refresh} refreshing={refreshing}>
+      <ClinicLoaded admin q={q} what="the students" skeleton={<ClinicListSkeleton figures={4} chips rows={5} />}>
         {(d) => <TrackersBody d={d} show={typeof params.show === "string" ? params.show : null} query={typeof params.q === "string" ? params.q : null} />}
       </ClinicLoaded>
     </Screen>
@@ -126,7 +126,7 @@ function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | nu
               { value: avg === null ? "None yet" : `${avg}%`, label: "Attendance" },
               { value: `${done}/${total}`, label: "Cases done" },
               { value: String(due.reduce((n, x) => n + x.unsubmitted, 0)), label: "Case counts due", onPress: () => find.setChip("logs"), testID: "trk-logs" },
-              { value: String(d.items.reduce((n, x) => n + x.absences, 0)), label: "Missed OPD (leave)" },
+              { value: String(d.items.reduce((n, x) => n + x.absences, 0)), label: "OPD days absent" },
             ]}
           />
           {d.cohortId ? <AttendanceMin cohortId={d.cohortId} min={min} /> : null}
@@ -157,7 +157,7 @@ function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | nu
                       key={s.studentId}
                       testID={`trk-${s.studentId}`}
                       title={s.name}
-                      meta={`${s.attendancePct === null ? "No sessions yet" : `${s.attendancePct}% attendance`} · ${s.opd === false ? "Not doing OPD" : `${s.casesDone} of ${caseTarget(s.opdTotal, s.extras)} cases · ${s.visits} visits`}${s.absences ? ` · ${s.absences} OPD missed (leave)` : ""}`}
+                      meta={`${s.attendancePct === null ? "No sessions yet" : `${s.attendancePct}% attendance`} · ${s.opd === false ? "Not doing OPD" : `${s.casesDone} of ${caseTarget(s.opdTotal, s.extras)} cases · ${s.visits} visits`}${s.absences ? ` · ${s.absences} OPD absent` : ""}`}
                       trailing={s.unsubmitted ? <Tag tone="warn">{`${s.unsubmitted} due`}</Tag> : undefined}
                       below={s.opd === false ? undefined : <Meter pct={cp} label={`${cp}%`} />}
                       onPress={() => openStudent(s.studentId)}

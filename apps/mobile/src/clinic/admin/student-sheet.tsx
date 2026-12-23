@@ -7,7 +7,7 @@ import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { go } from "@/api/prefetch";
 import { FinderLink } from "@/admin/finder";
-import { Check, ConfirmSheet, Facts, Notice, Quiet, SmallButton, Tag } from "@/admin/kit";
+import { Check, ConfirmSheet, Facts, MoreRows, Notice, Quiet, SmallButton, Tag } from "@/admin/kit";
 import { guarded, useAdminRole } from "@/admin/role";
 import { EmptyState, Group, Panel, Screen } from "@/admin/ui";
 import { Button, Field, Row, Sheet, T, toast } from "@/ds";
@@ -351,7 +351,8 @@ function RemoveSheet({
   onClose: () => void;
   onRemove: (block: boolean, reason: string) => void;
 }) {
-  const [block, setBlock] = React.useState(true);
+  // Off: closing a date to a student for good is a choice, never a leftover tick.
+  const [block, setBlock] = React.useState(false);
   const [reason, setReason] = React.useState("");
   return (
     <Sheet
@@ -479,25 +480,24 @@ function Details({ b, row, canAct }: { b: Board; row: W.ClinicOpdBoardRow; canAc
               placeholder="Only admins see this"
               testID="opd-note"
             />
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-              <SmallButton
-                label="Save note"
-                busy={busy}
-                onPress={() => note.trim() && note.trim() !== saved && saveNote(note.trim())}
-                testID="opd-note-save"
-              />
-              {saved ? <SmallButton label="Clear note" onPress={() => saveNote(null)} testID="opd-note-clear" /> : null}
-              <SmallButton
-                label="Let them set length and time again"
-                onPress={() =>
-                  patch(
-                    { unlockDetails: true },
-                    "They can set their internship length and time again.",
-                  )
-                }
-                testID="opd-unlock"
-              />
-            </View>
+            {/* Shown only when there is something to save, so a press always does something. */}
+            {note.trim() && note.trim() !== saved ? (
+              <View style={{ flexDirection: "row" }}>
+                <SmallButton label="Save note" busy={busy} onPress={() => saveNote(note.trim())} testID="opd-note-save" />
+              </View>
+            ) : null}
+            <MoreRows
+              items={[
+                {
+                  label: "Let them set length and time again",
+                  meta: "The student can change both once more.",
+                  onPress: () => patch({ unlockDetails: true }, "They can set their internship length and time again."),
+                  testID: "opd-unlock",
+                },
+                saved && { label: "Clear note", meta: "You can undo it right after.", onPress: () => saveNote(null), testID: "opd-note-clear" },
+              ]}
+              testID="opd-details-more"
+            />
           </>
         ) : saved ? (
           <T v="small" testID="opd-note-read">{`Note for staff: ${saved}`}</T>
@@ -525,8 +525,8 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
   if (!row)
     return (
       <EmptyState
-        title="Not in this cohort"
-        body="This student is not on the OPD board of the cohort you are looking at."
+        title="Not in this batch"
+        body="This student is not on the OPD board of the batch you are looking at."
         testID="opd-student-missing"
       />
     );
@@ -695,7 +695,17 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
   );
 }
 
-/** One student's OPD: their days (pin, move, remove, add, why), planning details and history. */
+/** One student's OPD: their days (pin, move, remove, add, why), planning details and history. The OPD tab of the student's page. */
+export function StudentOpdDays({ userId }: { userId: string }) {
+  const q = useBoard();
+  return (
+    <ClinicLoaded admin q={q} what="this student's OPD" skeleton={<ClinicSectionsSkeleton sections={3} rows={3} />}>
+      {(d) => (d.ready ? <SheetBody b={d} userId={userId} /> : <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="opd-student-off" />)}
+    </ClinicLoaded>
+  );
+}
+
+/** The same alone. Its old address opens the student's page on OPD (app/(admin)/admin/clinic/board/[id].tsx). */
 export function AdminOpdStudentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const userId = typeof id === "string" ? id : "";
@@ -710,20 +720,7 @@ export function AdminOpdStudentScreen() {
       onRefresh={refresh}
       refreshing={refreshing}
     >
-      <ClinicLoaded
-        admin
-        q={q}
-        what="this student's OPD"
-        skeleton={<ClinicSectionsSkeleton sections={3} rows={3} />}
-      >
-        {(d) =>
-          d.ready ? (
-            <SheetBody b={d} userId={userId} />
-          ) : (
-            <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="opd-student-off" />
-          )
-        }
-      </ClinicLoaded>
+      <StudentOpdDays userId={userId} />
     </Screen>
   );
 }

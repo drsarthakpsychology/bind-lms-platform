@@ -34,7 +34,7 @@ const FLAGS = ["login", "no-mobile", "quiet", "never-seen", "behind", "email-fai
 export function safeRow(v: unknown): A.AdminStudentRow {
   const r = obj(v);
   const email = str(r.email);
-  const cohorts = arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id);
+  const cohorts = arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Batch") })).filter((c) => c.id);
   const avail = num(r.lecturesAvailable);
   // Finished can never be more than they have now. The old rule raised "have"
   // to "finished", so a student who had 4 lectures taken away still showed
@@ -72,7 +72,7 @@ const rows = (v: unknown) => arr(v).map(safeRow).filter((r) => r.id);
 export function safeStudentList(v: unknown): A.AdminStudentList {
   const r = obj(v);
   const items = rows(r.items);
-  return { items, nextCursor: strOr(r.nextCursor), total: num(r.total, items.length), cohorts: arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id) };
+  return { items, nextCursor: strOr(r.nextCursor), total: num(r.total, items.length), cohorts: arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Batch") })).filter((c) => c.id) };
 }
 
 export function safeStudent(v: unknown): A.AdminStudent {
@@ -128,7 +128,7 @@ export function safeHomeCohorts(v: unknown): A.HomeCohort[] {
   return arr(v)
     .map((x) => {
       const c = obj(x);
-      return { id: str(c.id), name: str(c.name, "Cohort"), members: num(c.members), week: num(c.week), behind: num(c.behind), pct: pct(c.pct) };
+      return { id: str(c.id), name: str(c.name, "Batch"), members: num(c.members), week: num(c.week), behind: num(c.behind), pct: pct(c.pct) };
     })
     .filter((c) => c.id);
 }
@@ -233,7 +233,7 @@ export function safeMessages(v: unknown): A.AdminMessages {
       return { batchId: str(b.batchId), title: str(b.title, "Message"), sentAt: str(b.sentAt), total: num(b.total), opened: num(b.opened), type: str(b.type) };
     }).filter((b) => b.batchId),
     items: arr(r.items),
-    cohorts: arr(r.cohorts).map((x) => ({ id: str(obj(x).id), name: str(obj(x).name, "Cohort"), status: str(obj(x).status), members: num(obj(x).members) })).filter((c) => c.id),
+    cohorts: arr(r.cohorts).map((x) => ({ id: str(obj(x).id), name: str(obj(x).name, "Batch"), status: str(obj(x).status), members: num(obj(x).members) })).filter((c) => c.id),
     courses: arr(r.courses).map((x) => ({ id: str(obj(x).id), title: str(obj(x).title, "Course"), members: num(obj(x).members) })).filter((c) => c.id),
     students: num(r.students),
   };
@@ -521,7 +521,7 @@ export function certListFrom(v: unknown): X.CertificateList {
     emailOn: bool(r.emailOn, true),
     canWrite: bool(r.canWrite, true),
     counts: { certificate: num(counts.certificate), badge: num(counts.badge, items.filter((x) => x.kind === "badge").length) },
-    cohorts: arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id),
+    cohorts: arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Batch") })).filter((c) => c.id),
   };
 }
 
@@ -648,7 +648,7 @@ export function personFrom(v: unknown): X.PersonRow {
     invitedAt: strOr(p.inviteSentAt ?? p.invitedAt),
     paid: p.paidAt !== undefined ? !!p.paidAt : bool(p.paid),
     college: strOr(p.college),
-    cohorts: arr(p.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id),
+    cohorts: arr(p.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Batch") })).filter((c) => c.id),
     message: strOr(p.message),
     whatsappUrl: strOr(p.whatsapp),
     paidAt: strOr(p.paidAt),
@@ -688,7 +688,7 @@ export function personDetailFrom(p: X.PersonRow): X.PersonDetail {
     facts: [
       ...(p.college ? [{ label: "College", value: p.college }] : []),
       { label: "Source", value: p.source ?? "Not known" },
-      ...(p.cohorts?.length ? [{ label: "Cohort", value: p.cohorts.map((c) => c.name).join(", ") }] : []),
+      ...(p.cohorts?.length ? [{ label: "Batch", value: p.cohorts.map((c) => c.name).join(", ") }] : []),
     ],
     timeline,
   };
@@ -731,7 +731,7 @@ export function cohortRowFrom(v: unknown): X.CohortRow {
   const c = obj(v);
   return {
     id: str(c.id),
-    name: str(c.name, "Cohort"),
+    name: str(c.name, "Batch"),
     status: oneOf(c.status, COHORT_STATES, "active"),
     course: strOr(c.course),
     members: num(c.members),
@@ -911,7 +911,7 @@ export function coursePeopleFrom(v: unknown): A.CoursePeopleData {
     cohorts: arr(r.cohorts)
       .map((x) => {
         const c = obj(x);
-        return { id: str(c.id), name: str(c.name, "Cohort"), status: str(c.status, "upcoming"), members: num(c.members) };
+        return { id: str(c.id), name: str(c.name, "Batch"), status: str(c.status, "upcoming"), members: num(c.members) };
       })
       .filter((c) => c.id),
     people: arr(r.people)
@@ -965,6 +965,7 @@ export function studentDetailsFrom(v: unknown): A.AdminStudentDetails {
   return {
     v: 1,
     email: str(r.email),
+    ...("rollNumber" in r ? { rollNumber: str(r.rollNumber) || null } : {}),
     values: Object.fromEntries(DETAIL_KEYS.map((key) => [key, str(values[key])])) as A.AdminDetailsValues,
     hasDetails: bool(r.hasDetails),
     lastChange: change && str(change.at) ? { at: str(change.at), by: str(change.by, "an admin"), fields: list(change.fields) } : null,
@@ -974,9 +975,28 @@ export function studentDetailsFrom(v: unknown): A.AdminStudentDetails {
 }
 
 /** Students who need help: rows without an id or a reason are left out. */
-export function needHelpFrom(v: unknown): A.AdminNeedHelp {
+const WEEK_KEYS = ["class", "opd", "cases", "work", "help", "waiting"] as const;
+export function thisWeekFrom(v: unknown): A.ThisWeek {
   const d = obj(v);
   return {
+    back: num(d.back),
+    from: str(d.from),
+    to: str(d.to),
+    failed: arr(d.failed).map((x) => str(x)).filter(Boolean),
+    lines: arr(d.lines)
+      .map(obj)
+      .filter((l) => (WEEK_KEYS as readonly string[]).includes(str(l.key)) && str(l.label))
+      .map((l) => ({ key: l.key as A.ThisWeekLine["key"], label: str(l.label), value: str(l.value), ...(strOr(l.was) ? { was: str(l.was) } : {}), people: arr(l.people).map(obj).map((p) => ({ userId: str(p.userId), name: str(p.name, "Student"), note: str(p.note) })).filter((p) => p.userId) })),
+  };
+}
+
+const draftOf = (v: unknown): A.NeedHelpDraft | null => (str(obj(v).title) && str(obj(v).text) ? { title: str(obj(v).title), text: str(obj(v).text) } : null);
+export function needHelpFrom(v: unknown): A.AdminNeedHelp {
+  const d = obj(v);
+  const all = obj(d.drafts);
+  const plain: A.NeedHelpDraft = { title: "Checking in", text: "" };
+  return {
+    drafts: { attendance: draftOf(all.attendance) ?? plain, quiet: draftOf(all.quiet) ?? plain, cases: draftOf(all.cases) ?? plain, assignments: draftOf(all.assignments) ?? plain, mixed: draftOf(all.mixed) ?? plain },
     students: arr(d.students)
       .map((x) => {
         const s = obj(x);
@@ -990,6 +1010,8 @@ export function needHelpFrom(v: unknown): A.AdminNeedHelp {
             .map(obj)
             .map((r) => ({ key: str(r.key) as A.NeedHelpReason, label: str(r.label) }))
             .filter((r) => r.key && r.label),
+          ...(strOr(s.messaged) ? { messaged: str(s.messaged) } : {}),
+          ...(draftOf(s.draft) ? { draft: draftOf(s.draft)! } : {}),
         };
       })
       .filter((s) => s.id && s.reasons.length),

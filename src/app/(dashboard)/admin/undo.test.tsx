@@ -123,14 +123,14 @@ describe("Cohort member: remove, then Undo", () => {
   it("removes without asking and Undo puts back the same membership", async () => {
     render(<MemberActions cohortId="c1" userId="u1" email="asha@x.in" setUp />);
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Remove asha@x.in from this cohort" }));
+      fireEvent.click(screen.getByRole("button", { name: "Remove asha@x.in from this batch" }));
     });
     expect(cohorts.removeFromCohort).toHaveBeenCalledWith("c1", "u1");
-    expect(screen.getByText("Removed from this cohort")).toBeTruthy();
+    expect(screen.getByText("Removed from this batch")).toBeTruthy();
     const [, opts] = lastUndo(toastMock.success);
     await act(async () => opts.action.onClick());
     expect(cohorts.restoreToCohort).toHaveBeenCalledWith("c1", "u1", { addedAt: "2026-11-01T10:00:00Z", addedBy: "a1" });
-    await waitFor(() => expect(screen.getByRole("button", { name: "Remove asha@x.in from this cohort" })).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Remove asha@x.in from this batch" })).toBeTruthy());
   });
 });
 

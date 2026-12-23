@@ -87,7 +87,7 @@ describe("task editor rules", () => {
     expect(istParts(at)).toEqual({ day: "2027-01-05", time: "18:00" });
     expect(formatDueIST(at)).toBe("Tue 5 Jan, 6:00 pm");
     expect(fromIst("2027-01-05", "25:00")).toBeNull();
-    expect(dueLine({ dueMoved: false, dueAt: null, dueHours: 48 }, false)).toBe("Due 48 hours after students can watch it. Due date is set when you unlock the lecture.");
+    expect(dueLine({ dueMoved: false, dueAt: null, dueHours: 48 }, false)).toBe("Due 48 hours after students can watch it. Due date is set when you open the lecture.");
     expect(dueLine({ dueMoved: true, dueAt: null, dueHours: 48 }, true)).toBe("No due time.");
     expect(dueLine({ dueMoved: true, dueAt: at, dueHours: null }, true)).toBe("Due Tue 5 Jan, 6:00 pm India time.");
   });
@@ -167,6 +167,7 @@ describe("task editor screen (Super Admin)", () => {
 
   it("saves the default task for new lectures, with Undo", async () => {
     await render(<AdminLessonsScreen />);
+    await fireEvent.press(await screen.findByTestId("lessons-more"));
     await fireEvent.press(await screen.findByTestId("task-default-open"));
     await fireEvent.press(await screen.findByTestId("task-default-kind-text"));
     await fireEvent.changeText(screen.getByTestId("task-default-hours"), "48");
@@ -192,6 +193,7 @@ describe("task editor screen (View Admin)", () => {
 
   it("never shows the editor; the default task reads only", async () => {
     await render(<AdminLessonsScreen />);
+    await fireEvent.press(await screen.findByTestId("lessons-more"));
     await fireEvent.press(await screen.findByTestId("task-default-open"));
     expect(await screen.findByTestId("task-default-read")).toBeTruthy();
     expect(screen.queryByTestId("task-default-save")).toBeNull();

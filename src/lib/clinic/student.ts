@@ -34,7 +34,6 @@ import {
   mySessions,
   quotaFor,
   summaryOf,
-  reconcileMissed,
   studentCohort,
   todayOf,
   type Bundle,
@@ -65,7 +64,6 @@ async function context(db: Db, userId: string, cohort: string | null | undefined
   const c = await studentCohort(db, userId, cohort);
   if (!c) return null;
   const b = await loadBundle(db, c.cohortId, userId, { now });
-  await reconcileMissed(db, b, [userId], todayOf(now));
   return { ...c, b };
 }
 
@@ -393,7 +391,6 @@ export async function submitCaseLog(db: Db, userId: string, body: ClinicCaseLogB
     counted = true;
   }
   const b = await loadBundle(db, a.cohort_id, userId);
-  await reconcileMissed(db, b, [userId], today);
   // Ask the planner to look again within minutes: a finished student frees their
   // days at once, and a visit logged after it was counted as missed stops holding
   // an extra day. Quiet (no-op) when the cohort is not planned automatically.

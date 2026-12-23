@@ -353,7 +353,7 @@ export function PrefsTab({ data, actions, canWrite, opdDates }: { data: ClinicRo
             <Confirm title={INVITE.clearAsk} body={INVITE.clearBody} yes={INVITE.clear} danger pending={pending !== null} onBack={() => setClearAsk(null)} onYes={() => void act("clear", () => actions.patch(r.id, { action: "clearInvites" }), () => "The list is cleared.").then((ok) => ok && setClearAsk(null))} />
           ) : null}
           {clearAsk === "everyone" ? (
-            <Confirm title={INVITE.everyoneAsk} body={INVITE.everyoneBody} yes={INVITE.everyone} danger pending={pending !== null} onBack={() => setClearAsk(null)} onYes={() => void act("everyone", () => actions.patch(r.id, { action: "inviteAll" }), () => "Every student in the cohort can answer now.").then((ok) => ok && setClearAsk(null))} />
+            <Confirm title={INVITE.everyoneAsk} body={INVITE.everyoneBody} yes={INVITE.everyone} danger pending={pending !== null} onBack={() => setClearAsk(null)} onYes={() => void act("everyone", () => actions.patch(r.id, { action: "inviteAll" }), () => "Every student in the batch can answer now.").then((ok) => ok && setClearAsk(null))} />
           ) : null}
         </div>
       ) : inviteResult ? (

@@ -3,12 +3,17 @@
 import * as React from "react";
 import Link from "next/link";
 
-import type { AdminNeedHelp, NeedHelpReason } from "@/lib/app-api/contract-practise-admin";
-import { NEED_HELP_REASONS } from "@/lib/people/need-help";
+import type { AdminNeedHelp, NeedHelpDraft, NeedHelpReason } from "@/lib/app-api/contract-practise-admin";
+import { NEED_HELP_DRAFTS, NEED_HELP_REASONS } from "@/lib/people/need-help";
 import { cn } from "@/lib/utils";
 import { btn } from "../_v2/kit";
 
-const messageHref = (emails: string[]) => `/admin/emails?folder=notify&to=${encodeURIComponent(emails.join(","))}`;
+const messageHref = (emails: string[], draft: NeedHelpDraft = NEED_HELP_DRAFTS.mixed) => `/admin/emails?folder=notify&to=${encodeURIComponent(emails.join(","))}&title=${encodeURIComponent(draft.title)}&text=${encodeURIComponent(draft.text)}`;
+/** Several at once: the reason they all share, else the neutral text. */
+const draftForAll = (list: AdminNeedHelp["students"]): NeedHelpDraft => {
+  const same = NEED_HELP_REASONS.find((r) => list.every((s) => s.reasons.length === 1 && s.reasons[0]!.key === r.key));
+  return NEED_HELP_DRAFTS[same?.key ?? "mixed"];
+};
 
 const chip = (on: boolean) =>
   cn(
@@ -50,10 +55,11 @@ export function NeedHelpList({ data, canMessage }: { data: AdminNeedHelp; canMes
                         {r.label}
                       </span>
                     ))}
+                    {s.messaged ? <span className="px-1 py-0.5 type-caption text-muted-foreground">{s.messaged}</span> : null}
                   </span>
                 </Link>
                 {canMessage ? (
-                  <Link href={messageHref([s.email])} className={btn.quiet} aria-label={`Message ${s.name}`}>
+                  <Link href={messageHref([s.email], s.draft)} className={btn.quiet} aria-label={`Message ${s.name}`}>
                     Message
                   </Link>
                 ) : null}
@@ -61,7 +67,7 @@ export function NeedHelpList({ data, canMessage }: { data: AdminNeedHelp; canMes
             ))}
           </ul>
           {canMessage && shown.length > 1 ? (
-            <Link href={messageHref(shown.map((s) => s.email))} className={cn(btn.primary, "self-start")}>
+            <Link href={messageHref(shown.map((s) => s.email), reason ? NEED_HELP_DRAFTS[reason] : draftForAll(shown))} className={cn(btn.primary, "self-start")}>
               Message all {shown.length}
             </Link>
           ) : null}

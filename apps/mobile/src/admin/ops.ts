@@ -57,9 +57,9 @@ export function lessonsFrom(v: unknown): A.AdminLessons {
 
 /** The website builder's words for each status, and what students see. */
 export const LESSON_STATUS: Record<A.LessonStatus, { label: string; about: string; tone: "quiet" | "info" | "ok" }> = {
-  hidden: { label: "Hidden", about: "Students do not see this lesson.", tone: "quiet" },
-  live: { label: "Yet to be live", about: "Students see it with a lock and cannot play it.", tone: "info" },
-  unlocked: { label: "Unlocked", about: "Students see it and can play it.", tone: "ok" },
+  hidden: { label: "Hidden", about: "Students do not see this lecture.", tone: "quiet" },
+  live: { label: "Coming soon", about: "Students see it with a lock and cannot play it.", tone: "info" },
+  unlocked: { label: "Open", about: "Students see it and can play it.", tone: "ok" },
 };
 export const LESSON_ORDER: readonly A.LessonStatus[] = ["unlocked", "live", "hidden"];
 
@@ -80,7 +80,7 @@ export function lessonTitleProblem(title: string): string | null {
 
 export function cohortNameProblem(name: string): string | null {
   const n = name.trim();
-  if (!n) return "Give the cohort a name.";
+  if (!n) return "Give the batch a name.";
   if (n.length > 80) return "Keep the name under 80 characters.";
   if (n.startsWith("Test mode ")) return "That name is kept for test mode. Pick another.";
   return null;
@@ -163,7 +163,7 @@ export const useLessons = (watch = false) =>
 export function cohortChoicesFrom(v: unknown): A.CourseCohortChoices {
   const r = obj(v);
   const cohorts = arr(r.cohorts)
-    .map((x) => ({ id: str(obj(x).id), name: str(obj(x).name, "Cohort") }))
+    .map((x) => ({ id: str(obj(x).id), name: str(obj(x).name, "Batch") }))
     .filter((c) => c.id);
   const choice = typeof r.choice === "string" && cohorts.some((c) => c.id === r.choice) ? r.choice : null;
   return { cohorts, choice, all: typeof r.all === "string" && r.all ? r.all : null };

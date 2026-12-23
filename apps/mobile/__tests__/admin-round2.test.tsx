@@ -123,12 +123,14 @@ describe("as a Super Admin", () => {
 
   it("issues to someone without an account after a confirm", async () => {
     await render(<AdminAnyoneScreen />);
-    await fireEvent.press(screen.getByTestId("anyone-issue"));
+    await fireEvent.press(screen.getByTestId("anyone-next"));
     expect(screen.getByTestId("anyone-error")).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("anyone-name"), "Dr. Rao");
     await fireEvent.changeText(screen.getByTestId("anyone-email"), "rao@example.com");
+    await fireEvent.press(screen.getByTestId("anyone-next"));
     await fireEvent.changeText(screen.getByTestId("anyone-title"), "Guest lecture");
     await fireEvent.changeText(screen.getByTestId("anyone-paragraph"), "Spoke on child assessment.");
+    await fireEvent.press(screen.getByTestId("anyone-next"));
     await fireEvent.press(screen.getByTestId("anyone-issue"));
     await fireEvent.press(await screen.findByTestId("confirm-go"));
     expect(await screen.findByTestId("anyone-done")).toBeTruthy();

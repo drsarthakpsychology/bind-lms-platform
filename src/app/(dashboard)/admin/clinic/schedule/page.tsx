@@ -48,7 +48,7 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
   const { canWrite, cohort } = await clinicAdmin(Promise.resolve(sp));
   const ov = await loadOverview(cohort);
   if (!ov.ok || !ov.data.cohortId) {
-    return <AdminPage title="OPD schedule">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="the OPD schedule" />}</AdminPage>;
+    return <AdminPage title="OPD schedule">{ov.ok ? <p className="type-small text-muted-foreground">Make a batch first.</p> : <ClinicLoadError res={ov} what="the OPD schedule" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
   // Change requests are answered on the one Requests page.

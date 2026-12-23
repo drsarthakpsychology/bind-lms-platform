@@ -51,13 +51,11 @@ import {
   loadBundle,
   loadSettings,
   must,
-  missedOpdSessions,
   opdToMark,
   myVisits,
   mySessions,
   namesOf,
   quotaFor,
-  reconcileMissed,
   requireCohort,
   todayOf,
   opdTaking,
@@ -123,9 +121,11 @@ export async function overview(db: Db, cohort: string | null | undefined, canWri
   const pendingLeave = b.leaves.filter((l) => l.status === "pending").length + (await waitingElsewhere(db, cohortId));
   const logsDue = people.reduce((n, p) => n + myVisits(b, p.userId, today).filter(owesCases).length, 0);
   const toMark = opdToMark(b, people.map((p) => p.userId), now);
+  const { needsDay } = await import("./needs-day");
+  const owed = await needsDay(db, cohortId, people, today);
   // "Add next session" copies this one (any day, not just the day shown).
   const last = lastSessionOf(b.sessions.map(toSession));
-  return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite, ...(toMark.length ? { toMark } : {}), ...(last ? { lastSession: last } : {}) };
+  return { v: 1, cohorts, cohortId, today, date: day, sessionDays, sessions: bySchedule(sessions), pendingLeave, logsDue, canWrite, ...(toMark.length ? { toMark } : {}), ...(owed.length ? { needsDay: owed } : {}), ...(last ? { lastSession: last } : {}) };
 }
 
 /** Someone has an attendance mark on the session, or a leave request for it that still counts. */
@@ -665,9 +665,8 @@ export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], 
     if (!att && !countsFrom(p.firstDay, s.date)) continue;
     const required = batch ? assigned.has(p.userId) : s.compulsory;
     if (!required && !att && !onLeave.has(p.userId) && batch) continue; // OPD: only the assigned and anyone who came
-    // A past assigned OPD day missed with no approved leave counts as a leave (the same rule as the student's own page).
-    const missedOpd = Boolean(batch && required && !att?.in_at && !onLeave.has(p.userId) && s.date < today && missedOpdSessions(b, p.userId, today).has(s.id));
-    const st = myStatus({ session: s, now, required, att, onLeave: onLeave.has(p.userId), missedOpdLeave: missedOpd, waitsForMark: Boolean(batch) && required && !att, lateMinutes: b.settings.late_minutes, startedAt: trackingOf(row).startedAt });
+    const saidAbsent = Boolean(batch) && b.logs.some((l) => l.user_id === p.userId && l.absent && l.date === s.date);
+    const st = myStatus({ session: s, now, required, att, onLeave: onLeave.has(p.userId), waitsForMark: Boolean(batch) && required && !att && !saidAbsent, markedAbsent: Boolean(batch) && required && (att ? !att.in_at : saidAbsent), lateMinutes: b.settings.late_minutes, startedAt: trackingOf(row).startedAt });
     if (required) counts.expected++;
     if (att?.in_at) counts.in++;
     if (att?.out_at) counts.out++;
@@ -687,7 +686,7 @@ export function liveRows(b: Bundle, row: SessionRow, people: readonly Person[], 
       note: att?.note ?? null,
       earlyLeaveAt: early.get(p.userId) ?? null,
       mark: markOf({ status: st.status, required, minutes: st.minutes, late: st.late, earlyLeaveAt: early.get(p.userId) ?? null }),
-      missedOpd: st.status === "on_leave" && missedOpd,
+      missedOpd: false,
       ...onTimeOf(att),
       ...(att?.mode === "online" && att.in_at ? { online: true } : {}),
       ...(held.has(p.userId) && !att?.in_at && st.status !== "on_leave" ? { onlineHeld: true } : {}),
@@ -710,6 +709,7 @@ export async function liveAttendance(db: Db, sessionId: string, now: number): Pr
       const o = await loadBundle(db, c, undefined, { now });
       b.assignments.push(...o.assignments);
       b.leaves.push(...o.leaves);
+      b.logs.push(...o.logs);
       if (o.online) b.online = [...(b.online ?? []), ...o.online];
     }
   }
@@ -717,6 +717,16 @@ export async function liveAttendance(db: Db, sessionId: string, now: number): Pr
   b.att = must(await db.from("clinic_attendance").select("*").eq("session_id", sessionId), [] as AttendanceRow[]);
   const people = await studentsOfCohorts(db, row.cohort_ids);
   const { rows, counts } = liveRows(b, row, people, now);
+  // OPD: what each student sent for this day, so the admin approves on this one page.
+  const batch = batchOfKind(row.kind);
+  if (batch) {
+    const { sessionVisits } = await import("./visit-cases");
+    const visits = await sessionVisits(db, b, row.date, batch, now).catch(() => null);
+    for (const r of rows) {
+      const v = visits?.get(r.userId);
+      if (v) r.visit = v;
+    }
+  }
   // "Counted on time by": the admin's name, not an id.
   const by = await namesOf(db, rows.map((r) => r.onTimeBy).filter((x): x is string => Boolean(x)));
   for (const r of rows) if (r.onTimeBy) r.onTimeBy = by.get(r.onTimeBy)?.name ?? "Admin";
@@ -793,9 +803,8 @@ export async function leaveQueue(db: Db, cohort: string | null | undefined, stat
   const cohortId = await requireCohort(db, cohort);
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
-  await reconcileMissed(db, b, people.map((p) => p.userId), todayOf(now));
   const want = status === "all" ? null : status && ["pending", "approved", "rejected", "cancelled"].includes(status) ? status : "pending";
-  const list = b.leaves.filter((l) => (want ? l.status === want : true) && (want === "pending" ? l.kind !== "missed" : true));
+  const list = b.leaves.filter((l) => (want ? l.status === want : true));
   // Days off OPD the students asked for (the same place to decide them). Quiet when unreadable.
   const rangeStatus = want === "rejected" ? "declined" : want;
   const ranges = want === "cancelled" ? [] : ((await readRanges(db, cohortId).catch(() => null)) ?? null);
@@ -978,7 +987,6 @@ export async function listAllowances(db: Db, cohort: string | null | undefined, 
   const cohortId = await requireCohort(db, cohort);
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
-  await reconcileMissed(db, b, people.map((p) => p.userId), todayOf(now));
   const log = await fetchAll<AllowanceLogRow>(() => db.from("clinic_leave_allowance_log").select("*").eq("cohort_id", cohortId).order("created_at", { ascending: false }));
   return {
     v: 1,
@@ -1200,7 +1208,6 @@ export async function generate(db: Db, cohort: string, actor: string, now: numbe
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
-  await reconcileMissed(db, b, people.map((p) => p.userId), today);
   if (!b.settings.start_date || !b.settings.end_date) throw new ApiFail("bad_request", "Set the OPD date range first.");
   const closed = closedKeys(b);
   const days = opdDays({ seats: b.settings.seats, startDate: b.settings.start_date, endDate: b.settings.end_date, holidays: b.settings.holidays, cancelled: closed.filter((k) => k.includes("|")), from: today });
@@ -1397,7 +1404,6 @@ export async function trackers(db: Db, cohort: string | null | undefined, now: n
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId, undefined, { now });
   const people = await cohortStudents(db, cohortId);
-  await reconcileMissed(db, b, people.map((p) => p.userId), today);
   const taking = await opdTaking(db, cohortId);
   return { v: 1, cohortId, rows: people.map((p) => withoutOpd(trackerRow(b, p, today, now), taking)), attendanceMin: minOf(b.settings) };
 }
@@ -1409,7 +1415,6 @@ export async function studentDetail(db: Db, userId: string, cohort: string | nul
   if (!p) throw new ApiFail("not_found", "That student is not in this cohort.");
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId, userId, { now });
-  await reconcileMissed(db, b, [userId], today);
   const map = new Map(b.sessions.map((s) => [s.id, toSession(s)]));
   const log = must(await db.from("clinic_leave_allowance_log").select("*").eq("cohort_id", cohortId).eq("user_id", userId).order("created_at", { ascending: false }).limit(50), [] as AllowanceLogRow[]);
   const sessions = mySessions(b, userId, b.sessions.filter((s) => s.date <= today), now).filter((s) => s.required || s.my.inAt || s.my.status === "on_leave").reverse();

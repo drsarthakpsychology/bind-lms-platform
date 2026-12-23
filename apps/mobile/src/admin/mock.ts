@@ -147,6 +147,7 @@ type AdminState = {
   prefs: X.AdminPushPrefs;
   allowed: Set<string>;
   forms: X.FormDetail[];
+  formDrafts: Map<string, A.AdminFormDraft>;
   studio: X.StudioSettings;
   types: X.CertType[];
   keys: X.SupportKeyView[];
@@ -176,6 +177,7 @@ function fresh(): AdminState {
     ],
     prefs: { newDoubt: true, newEnquiry: true, fallingBehind: false },
     allowed: new Set(),
+    formDrafts: new Map(),
     forms: [
       { id: "f1", title: "Cohort Two: your details", responses: 3, open: true, updatedAt: ago(60 * 6), questions: ["College", "Year of study", "Why VIBHA?"], respondents: [
         { id: "fr1", name: "Ananya Mehta", email: "ananya@example.com", at: ago(60 * 24 * 10), answers: [{ q: "College", a: "St. Xavier's, Ahmedabad" }, { q: "Year of study", a: "MA, second year" }, { q: "Why VIBHA?", a: "I want real clinical exposure before my MPhil." }], emailed: false, studentId: "u1" },
@@ -372,8 +374,17 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
       r.name = next.full_name;
       r.mobileNumber = next.phone || null;
     }
-    const data: A.AdminStudentDetails = { v: 1, email: r.email, values, hasDetails: true, lastChange: changed.length ? { at: ago(0), by: "admin@vibha.example", fields: changed } : null, canWrite: role === "admin", choices: { states: ["Gujarat", "Maharashtra", "Outside India"], qualifications: ["Bachelor's degree", "Master's degree"], occupations: ["Student", "Working"] } };
+    const data: A.AdminStudentDetails = { v: 1, email: r.email, rollNumber: r.rollNumber, values, hasDetails: true, lastChange: changed.length ? { at: ago(0), by: "admin@vibha.example", fields: changed } : null, canWrite: role === "admin", choices: { states: ["Gujarat", "Maharashtra", "Outside India"], qualifications: ["Bachelor's degree", "Master's degree"], occupations: ["Student", "Working"] } };
     return ok(write ? { ...data, changed, logged: true } : data);
+  }
+  if ((m = is("POST", "/admin/students/:id/sign-in"))) {
+    const r = s.students.find((x) => x.id === m![0]);
+    if (!r) return notFound();
+    const b = body as { email?: string; rollNumber?: string };
+    if (b.email && s.students.some((x) => x !== r && x.email === b.email)) return fail(400, "bad_request", "Another account already uses that address.");
+    if (b.email) r.email = b.email.trim().toLowerCase();
+    if (b.rollNumber) r.rollNumber = b.rollNumber.trim().toUpperCase();
+    return ok<A.AdminSignInSaved>({ changed: true, logged: true, note: null });
   }
   if ((m = is("GET", "/admin/students/:id/credentials"))) return ok({ items: s.certs.filter((c) => c.recipientId === m![0]) });
   if ((m = is("GET", "/admin/students/:id/messages"))) {
@@ -417,6 +428,11 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
     return ok<A.AdminActivity>({ v: 1, kind: "admin.activity", data, view, live: empty ? [] : live(), behind, cohorts: empty ? [] : cohorts().filter((c) => c.status !== "upcoming").map((c) => ({ id: c.id, name: c.name, members: c.members, week: c.activeWeek, behind: c.behind, pct: c.pct })), rows: [], items: [] });
   }
 
+  if (is("GET", "/admin/this-week")) {
+    const back = Number(query.back ?? 0) || 0;
+    const who = s.students.slice(0, 2).map((r) => ({ userId: r.id, name: r.name, note: "Missed 1 class" }));
+    return ok<A.ThisWeek>({ back, from: "2026-12-21", to: "2026-12-27", failed: [], lines: empty ? [] : [{ key: "class", label: "Came to class", value: "82%", was: "Week before: 78%", people: who }, { key: "opd", label: "Came to OPD", value: "21 of 24", people: [] }, ...(back ? [] : [{ key: "waiting" as const, label: "Still waiting for you", value: "5", people: [] }])] });
+  }
   if (is("GET", "/admin/need-help")) {
     const students = (empty ? [] : s.students)
       .map((r) => {
@@ -760,6 +776,37 @@ export async function adminRoute(req: RawRequest, role: "admin" | "view_admin", 
 
   /* --------------------------------------------------------- forms */
   if (is("GET", "/admin/forms")) return ok<A.AdminForms>({ v: 1, forms: empty ? [] : s.forms.map((f) => ({ id: f.id, title: f.title, open: f.open, answers: f.respondents.length, lastAnswerAt: f.updatedAt, url: `https://vibhapsychology.com/f/${f.id}` })), total: s.forms.length, open: s.forms.filter((f) => f.open).length, canWrite: role === "admin" });
+  if (is("POST", "/admin/forms") || (m = is("PUT", "/admin/forms/:id/edit"))) {
+    const b = body as unknown as A.AdminFormDraft;
+    if (!b.title.trim()) return fail(400, "bad_request", "Give the form a title.");
+    const old = m ? s.forms.find((x) => x.id === m![0]) : undefined;
+    if (m && !old) return notFound();
+    const id = old?.id ?? `f${s.forms.length + 1}`;
+    if (old) Object.assign(old, { title: b.title, open: b.isActive, questions: b.fields.map((f) => f.label) });
+    else s.forms.push({ id, title: b.title, responses: 0, open: b.isActive, updatedAt: "", questions: b.fields.map((f) => f.label), respondents: [] } as unknown as (typeof s.forms)[number]);
+    s.formDrafts.set(id, b);
+    return ok<A.AdminFormSaved>({ id });
+  }
+  if ((m = is("GET", "/admin/forms/:id/edit"))) {
+    const f = s.forms.find((x) => x.id === m![0]);
+    if (!f) return notFound();
+    const d = s.formDrafts.get(f.id) ?? { title: f.title, description: "", isActive: f.open, fields: f.questions.map((label, i) => ({ key: `q${i}`, type: "text", label, required: false })) };
+    return ok<A.AdminFormEdit>({ v: 1, id: f.id, ...d, usedKeys: d.fields.map((x) => x.key), answers: f.respondents.length, url: `https://vibhapsychology.com/f/${f.id}` });
+  }
+  if ((m = is("POST", "/admin/forms/:id/change"))) {
+    const f = s.forms.find((x) => x.id === m![0]);
+    if (!f) return notFound();
+    if (body.action === "copy") {
+      s.forms.push({ ...f, id: `${f.id}-copy`, title: `Copy of ${f.title}`, open: false, responses: 0, respondents: [] });
+      return ok<A.AdminFormChanged>({ id: `${f.id}-copy`, outcome: "copied" });
+    }
+    if (body.action === "remove" && !f.respondents.length) {
+      s.forms.splice(s.forms.indexOf(f), 1);
+      return ok<A.AdminFormChanged>({ id: f.id, outcome: "deleted" });
+    }
+    f.open = body.action === "open";
+    return ok<A.AdminFormChanged>({ id: f.id, outcome: f.open ? "opened" : "closed" });
+  }
   if ((m = is("GET", "/admin/forms/:id"))) {
     const f = s.forms.find((x) => x.id === m![0]);
     if (!f) return notFound();

@@ -85,7 +85,7 @@ export function hubGroups(): HubGroup[] {
       ],
     },
     { key: "requests", n: 5, label: "Requests", rows: [{ id: "hub-changes", title: "Requests", meta: "Leave, OPD leave, online", to: "/admin/clinic/requests", icon: Inbox }] },
-    { key: "papers", n: 6, label: "Case PDFs", rows: [{ id: "hub-papers", title: "Case PDFs", meta: "Accept what students sent", to: "/admin/clinic/papers", icon: FileText }] },
+    { key: "papers", n: 6, label: "Attendance", rows: [{ id: "hub-papers", title: "OPD attendance", meta: "Approve the cases students sent", to: "/admin/clinic/papers", icon: FileText }] },
     {
       key: "progress",
       n: 7,

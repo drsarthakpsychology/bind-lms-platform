@@ -102,7 +102,7 @@ describe("admin Clinic calendar", () => {
   it("stays on today when today has none; the next sessions are under Coming up", async () => {
     for (const x of clinicMock.todaySessions()) x.cancelled = true;
     await render(<AdminClinicScreen />);
-    await wf(() => expect(screen.getByTestId("clinic-today-session")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("home-timetable")).toBeTruthy());
     expect(screen.queryByTestId("clinic-jumped")).toBeNull();
     expect(screen.queryByTestId("clinic-day-label")).toBeNull();
   });

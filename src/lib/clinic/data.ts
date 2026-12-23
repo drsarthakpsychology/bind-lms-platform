@@ -9,10 +9,10 @@ import { currentTestScope } from "@/lib/test-mode/server";
 import { cohortsAllowed, cohortsFor, TEST_MODE_REFUSED } from "@/lib/test-mode/rules";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { isOpen, markOf, myStatus, sessionTimes, summarize } from "./attendance";
-import { quotaOf, toVisit, visitTally, countsAsLeave } from "./cases";
+import { quotaOf, toVisit, visitTally } from "./cases";
 import { approvedLeaveMap, balance, daysOffCovers, earlyLeaveMap, type DaysOffRow } from "./leave";
 import { mergeToMark } from "./opd-to-mark";
-import { localDate, localTime } from "./time";
+import { localDate } from "./time";
 import { isEnded } from "@/lib/cohorts/ended";
 import { countsFrom, currentFirst, pickedDay } from "@/lib/cohorts/joining";
 import { offlineDone, softAll } from "./papers/records";
@@ -245,7 +245,7 @@ export async function loadBundle(db: Db, cohortId: string, userId?: string, opts
   const daysOff = await approvedDaysOff(db, cohortId, userId);
   const sentVisits = await openSubmissions(db, cohortId, userId);
   const joined = await joinDays(db, cohortId, userId);
-  return { cohortId, settings, sessions, sessionById, att, leaves, assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff, sentVisits, joined };
+  return { cohortId, settings, sessions, sessionById, att, leaves: leaves.filter((l) => l.kind !== "missed"), assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff, sentVisits, joined };
 }
 
 /** The picked first days in the batch. Never fails a read: unreadable means every day counts, as before. */
@@ -332,7 +332,9 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
   const early = earlyLeaveMap(mine);
   const assigned = new Set(b.assignments.filter((a) => a.user_id === userId).map((a) => `${a.date}|${a.batch}`));
   const attBy = new Map(b.att.filter((a) => a.user_id === userId).map((a) => [a.session_id, a]));
-  const missed = missedOpdSessions(b, userId, localDate(now));
+  // OPD days whose case PDF is with the admin: that is the request for attendance.
+  const visitOf = new Map(b.assignments.filter((a) => a.user_id === userId).map((a) => [`${a.date}|${a.batch}`, a.id]));
+  const saidAbsent = new Set(b.logs.filter((l) => l.user_id === userId && l.absent).map((l) => l.assignment_id));
   // An assigned OPD day inside approved days off counts as on leave (no penalty), like an approved leave.
   const off = (date: string, assignedDay: boolean) => assignedDay && daysOffCovers(b.daysOff, userId, date);
   const held = new Set((b.online ?? []).filter((m) => m.user_id === userId && !m.applied_at).map((m) => m.session_id));
@@ -344,10 +346,10 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
     const required = (s.batch ? isAssigned : s.compulsory) && (Boolean(att) || countsFrom(b.joined?.get(userId), s.date));
     // Days off excuse only a day not come to: a student who came anyway is present.
     const excused = leaveMap.has(s.id) || (!att?.in_at && off(s.date, isAssigned));
-    const missedOpd = !excused && missed.has(s.id);
     const tracking = trackingOf(row);
-    const waitsForMark = Boolean(s.batch) && isAssigned && !att;
-    const st = myStatus({ session: s, now, required, att, onLeave: excused, missedOpdLeave: missedOpd, waitsForMark, lateMinutes: b.settings.late_minutes, startedAt: tracking.startedAt });
+    const visit = s.batch ? visitOf.get(`${s.date}|${s.batch}`) : undefined;
+    const waitsForMark = Boolean(visit) && !att && !saidAbsent.has(visit!);
+    const st = myStatus({ session: s, now, required, att, onLeave: excused, waitsForMark, markedAbsent: Boolean(visit) && (att ? !att.in_at : saidAbsent.has(visit!)), lateMinutes: b.settings.late_minutes, startedAt: tracking.startedAt });
     const earlyLeaveAt = early.get(s.id) ?? null;
     // Round 15: check-in stopped or the session ended by the admin (absent otherwise, and from older servers).
     const checkIn = s.batch ? null : studentCheckIn(tracking, scanGate(s, tracking, now), { inAt: att?.in_at ?? null, outAt: att?.out_at ?? null });
@@ -368,8 +370,9 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
         leaveId: leaveMap.get(s.id) ?? null,
         earlyLeaveAt,
         mark: markOf({ status: st.status, required, minutes: st.minutes, late: st.late, earlyLeaveAt }),
-        missedOpd: st.status === "on_leave" && missedOpd,
+        missedOpd: false,
         ...(waitsForMark && required && st.status === "upcoming" && now > sessionTimes(s).endsAt ? { notMarked: true as const } : {}),
+        ...(waitsForMark && b.sentVisits?.get(visit!) === "waiting" ? { casesSent: true as const } : {}),
         // Online attendance: full present with a quiet label; a held mark waits for the class to end.
         ...(att?.mode === "online" && att.in_at ? { online: true } : {}),
         ...(held.has(s.id) && !att?.in_at && st.status !== "on_leave" && st.status !== "cancelled" ? { onlineHeld: true } : {}),
@@ -381,16 +384,6 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
 /** The summary for a list of my sessions: the one shared count. */
 export function summaryOf(list: readonly ClinicMySession[]) {
   return summarize(list.map((s) => ({ status: s.my.status, required: s.required, minutes: s.my.minutes, late: s.my.late, earlyLeaveAt: s.my.earlyLeaveAt, online: s.my.online })));
-}
-
-/**
- * OPD session ids of assigned days the admin marked Absent, with no approved leave
- * (or logged "I was absent"): each is counted as one leave, never an absence.
- */
-export function missedOpdSessions(b: Bundle, userId: string, today: string): Set<string> {
-  const out = new Set<string>();
-  for (const v of myVisits(b, userId, today)) if (countsAsLeave(v.state) && v.sessionId) out.add(v.sessionId);
-  return out;
 }
 
 /** One student's published OPD visits, with their state. */
@@ -424,20 +417,18 @@ export function myVisits(b: Bundle, userId: string, today: string): ClinicVisit[
 }
 
 /**
- * OPD sessions that are over and still have students the admin has not marked,
- * oldest first. Left out: anyone on leave, logged, or whose case PDF waits (Accept marks them).
+ * OPD sessions with work for the admin, oldest first: cases sent and not decided
+ * (that is the request for attendance), and days that are over where someone
+ * sent nothing and is not marked. Left out: anyone on leave, logged or marked.
  */
 export function opdToMark(b: Bundle, userIds: readonly string[], now: number): ClinicOpdToMark[] {
   const today = localDate(now);
-  const marks = new Set(b.att.map((a) => `${a.session_id}|${a.user_id}`));
   const out = new Map<string, Omit<ClinicOpdToMark, "label">>();
   for (const u of userIds)
     for (const v of myVisits(b, u, today)) {
-      if (!v.sessionId) continue;
-      const open = v.notMarked || (v.state === "today" && !v.sent && b.sessionById.get(v.sessionId)?.status !== "cancelled" && !marks.has(`${v.sessionId}|${u}`) && Boolean(v.end) && localTime(now) >= v.end!);
-      if (!open) continue;
-      const x = out.get(v.sessionId) ?? { sessionId: v.sessionId, date: v.date, batch: v.batch, count: 0 };
-      out.set(v.sessionId, { ...x, count: x.count + 1 });
+      if (!v.sessionId || v.date > today || v.state === "on_leave" || !(v.sent || v.notMarked)) continue;
+      const x = out.get(v.sessionId) ?? { sessionId: v.sessionId, date: v.date, batch: v.batch, count: 0, waiting: 0, left: 0 };
+      out.set(v.sessionId, { ...x, count: x.count + 1, ...(v.sent ? { waiting: x.waiting + 1 } : { left: x.left + 1 }) });
     }
   return mergeToMark([[...out.values()].map((x) => ({ ...x, label: "" }))], today);
 }
@@ -493,41 +484,6 @@ export async function opdTaking(db: Db, cohortId: string): Promise<Set<string> |
 export function withoutOpd(row: ClinicTrackerRow, taking: ReadonlySet<string> | null): ClinicTrackerRow {
   if (!taking || taking.has(row.userId)) return row;
   return { ...row, opd: false, cases: { ...row.cases, total: 0, pending: 0 } };
-}
-
-/* ------------------------------------------------------- missed days */
-
-/**
- * Keeps the "missed" leave rows in step with the visits: a missed (marked Absent, or logged
- * absent) assigned OPD day is one approved leave, over the limit when none
- * are left; a visit no longer missed (a log came, a manual mark, not marked at all, approved
- * leave) loses its row. Idempotent. Updates `b.leaves` in place.
- */
-export async function reconcileMissed(db: Db, b: Bundle, userIds: readonly string[], today: string): Promise<void> {
-  const add: Omit<LeaveRow, "id" | "created_at">[] = [];
-  const remove: string[] = [];
-  for (const userId of userIds) {
-    const visits = myVisits(b, userId, today);
-    const want = new Set(visits.filter((v) => countsAsLeave(v.state)).map((v) => v.assignmentId));
-    const have = b.leaves.filter((l) => l.user_id === userId && l.kind === "missed");
-    for (const l of have) if (!l.assignment_id || !want.has(l.assignment_id)) remove.push(l.id);
-    const haveIds = new Set(have.map((l) => l.assignment_id));
-    let bal = balanceOf(b, userId);
-    for (const id of want) {
-      if (haveIds.has(id)) continue;
-      const over = bal.used + 1 > bal.allowance;
-      add.push({ user_id: userId, cohort_id: b.cohortId, kind: "missed", session_ids: [], leave_at: null, reason: "Missed an assigned OPD day", status: "approved", over_limit: over, assignment_id: id, decided_by: null, decided_at: null, decision_note: null });
-      bal = { ...bal, used: bal.used + 1 };
-    }
-  }
-  if (remove.length) {
-    for (const ids of chunk(remove)) must(await db.from("clinic_leave_requests").delete().in("id", ids), null);
-    b.leaves = b.leaves.filter((l) => !remove.includes(l.id));
-  }
-  if (add.length) {
-    const r = await db.from("clinic_leave_requests").upsert(add, { onConflict: "assignment_id" }).select("*");
-    b.leaves.push(...(must(r, [] as LeaveRow[]) as LeaveRow[]));
-  }
 }
 
 export const todayOf = (now: number) => localDate(now);

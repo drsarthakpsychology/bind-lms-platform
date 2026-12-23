@@ -101,6 +101,8 @@ describe("Add next session", () => {
     const base = classToday();
     clinicMock.state().sessions.push({ ...base, id: "s-day2", title: "DAY 2", date, start: "06:00", end: "07:00", oneOff: true, slotId: null, cancelled: false, movedFrom: null });
     await render(<AdminClinicScreen />);
+    await wf(() => expect(screen.getByTestId("clinic-new-session")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("clinic-new-session"));
     await wf(() => expect(screen.getByTestId("clinic-next-session")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("clinic-next-session"));
     await wf(() => expect(screen.getByTestId("new-title").props.value).toBe("DAY 3"));

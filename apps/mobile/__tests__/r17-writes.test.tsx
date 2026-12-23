@@ -4,7 +4,7 @@
  * screen back and says why.
  */
 import { QueryClient } from "@tanstack/react-query";
-import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
@@ -78,21 +78,19 @@ describe("admin: a feature switch", () => {
 
   it("shows its new state in the list while the save is still on its way, and goes back if refused", async () => {
     await render(<SwitchesScreen />);
-    // A hidden feature, opened to students (opening never asks first).
-    const rows = await screen.findAllByTestId(/^feature-(?!state-|save|sheet|confirm)/);
-    const row = rows.find((r) => within(r).queryByText("Hidden"))!;
+    // A feature that is off, switched on (nothing is asked first).
+    const rows = await screen.findAllByTestId(/^feature-/);
+    const row = rows.find((r) => !r.props.accessibilityState.checked)!;
     const id = String(row.props.testID);
-    const shows = (label: string) => !!within(screen.getByTestId(id)).queryByText(label);
+    const shows = (on: boolean) => screen.getByTestId(id).props.accessibilityState.checked === on;
     let refuse: () => void = () => undefined;
     const set = jest.spyOn(liveCalls, "setSwitch").mockImplementation(() => new Promise((_r, reject) => (refuse = () => reject(new ApiFailure("server_error", "x", 500)))));
     await fireEvent.press(row);
-    await fireEvent.press(await screen.findByTestId("feature-state-unlocked"));
-    await fireEvent.press(screen.getByTestId("feature-save"));
     await waitFor(() => expect(set).toHaveBeenCalledTimes(1));
     // The save has not answered yet: the list already shows the new state.
-    await waitFor(() => expect(shows("Open")).toBe(true));
+    await waitFor(() => expect(shows(true)).toBe(true));
     await act(async () => refuse());
-    await waitFor(() => expect(shows("Hidden")).toBe(true));
+    await waitFor(() => expect(shows(false)).toBe(true));
   });
 });
 

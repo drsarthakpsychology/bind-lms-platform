@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy, KeyRound, Loader2, Plus, RotateCw, X } from "lucide-react";
+import { Check, Copy, KeyRound, Loader2, Plus, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import type { SupportKeyView } from "@/lib/auth/support-keys";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Notice, Status, btn, control, table } from "../_v2/kit";
+import { MoreMenu } from "../_v2/more-menu";
 import { createSupportKey, revokeLegacyKey, revokeSupportKey, rotateSupportKey } from "./master-actions";
 
 const when = (iso: string | null) =>
@@ -69,7 +70,7 @@ export function SupportKeys({
       if (r.error) setError(r.error);
     } else {
       const r = await rotateSupportKey(ask.key.id);
-      if (r.error || !r.plain) setError(r.error ?? "Could not rotate it.");
+      if (r.error || !r.plain) setError(r.error ?? "Could not change the key. Try again.");
       else {
         setFresh({ plain: r.plain, label: ask.key.label });
         setCopied(false);
@@ -90,7 +91,7 @@ export function SupportKeys({
   }
 
   const status = (k: SupportKeyView) =>
-    k.revokedAt ? <Status tone="quiet">Revoked {when(k.revokedAt)}{k.revokedByEmail ? ` by ${k.revokedByEmail}` : ""}</Status> : <Status tone="ok">Live</Status>;
+    k.revokedAt ? <Status tone="quiet">Stopped {when(k.revokedAt)}{k.revokedByEmail ? ` by ${k.revokedByEmail}` : ""}</Status> : <Status tone="ok">Works</Status>;
   /** Masked: the prefix and the last four characters only. */
   const masked = (k: SupportKeyView) => (
     <span className="font-mono type-small text-muted-foreground whitespace-nowrap" aria-label={`Key ending ${k.last4}`}>
@@ -99,24 +100,23 @@ export function SupportKeys({
   );
   const actions = (k: SupportKeyView) =>
     canWrite && !k.revokedAt ? (
-      <span className="flex flex-wrap justify-end gap-2">
-        <button type="button" className={btn.quiet} onClick={() => setAsk({ kind: "rotate", key: k })} aria-label={`Rotate ${k.label}`}>
-          <RotateCw aria-hidden /> Rotate
-        </button>
-        <button type="button" className={btn.danger} onClick={() => setAsk({ kind: "revoke", key: k })} aria-label={`Revoke ${k.label}`}>
-          <X aria-hidden /> Revoke
-        </button>
-      </span>
+      <MoreMenu
+        label={`More for ${k.label}`}
+        items={[
+          { label: "Change the key", meta: "The old one stops. You get a new one.", onSelect: () => setAsk({ kind: "rotate", key: k }) },
+          { label: "Stop this key", meta: "Nobody can use it again.", danger: true, onSelect: () => setAsk({ kind: "revoke", key: k }) },
+        ]}
+      />
     ) : null;
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
-      {!ready ? <Notice tone="alert">Run the new database step (2026_11_access_doubts.sql) before making keys.</Notice> : null}
+      {!ready ? <Notice tone="alert">Keys need a database update first (2026_11_access_doubts.sql). See the updates on the System page.</Notice> : null}
 
       {fresh ? (
         <section aria-labelledby="new-key" className="flex min-w-0 flex-col gap-3 rounded-[var(--ds-radius)] border-[1.5px] border-foreground p-4" data-keep>
           <h2 id="new-key" className="type-h3">New key for {fresh.label}</h2>
-          <p className="type-small text-muted-foreground">Copy it now and keep it somewhere safe. You will not see it again; if it is lost, rotate it.</p>
+          <p className="type-small text-muted-foreground">Copy it now and keep it somewhere safe. You will not see it again; if it is lost, press the three dots and change the key.</p>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <code className="min-w-0 flex-1 basis-64 rounded-md bg-[var(--ds-tint)] px-3 py-2.5 font-mono type-small [overflow-wrap:anywhere]">{fresh.plain}</code>
             <button type="button" onClick={() => void copy()} className={btn.primary}>
@@ -170,11 +170,11 @@ export function SupportKeys({
                     <td className={table.td}>Student accounts</td>
                     <td className={cn(table.td, "type-num text-muted-foreground")}>Changed {when(legacy.updatedAt)}</td>
                     <td className={cn(table.td, "text-muted-foreground")}>See recent uses</td>
-                    <td className={table.td}><Status tone="warn">Live, replace it</Status></td>
+                    <td className={table.td}><Status tone="warn">Still works, replace it</Status></td>
                     <td className={cn(table.td, "text-right")}>
                       {canWrite ? (
                         <button type="button" className={btn.danger} onClick={() => setAsk({ kind: "legacy" })}>
-                          <X aria-hidden /> Revoke
+                          <X aria-hidden /> Stop it
                         </button>
                       ) : null}
                     </td>
@@ -203,11 +203,11 @@ export function SupportKeys({
                 <li className="flex min-w-0 flex-col gap-1 py-3">
                   <span className="type-body font-semibold">Older single key</span>
                   <span className="type-small text-muted-foreground">Changed {when(legacy.updatedAt)}</span>
-                  <Status tone="warn">Live, replace it</Status>
+                  <Status tone="warn">Still works, replace it</Status>
                   {canWrite ? (
                     <span className="pt-1">
                       <button type="button" className={btn.danger} onClick={() => setAsk({ kind: "legacy" })}>
-                        <X aria-hidden /> Revoke
+                        <X aria-hidden /> Stop it
                       </button>
                     </span>
                   ) : null}
@@ -232,7 +232,7 @@ export function SupportKeys({
           <p className="type-small text-muted-foreground">A key works only for student accounts, on the normal sign-in page with the student&apos;s email. Every use is recorded below.</p>
         </Block>
       ) : (
-        <p className="type-small text-muted-foreground">View Admins can see the keys but not make, rotate or revoke them.</p>
+        <p className="type-small text-muted-foreground">View Admins can see the keys but not make, change or stop them.</p>
       )}
 
       <Block title="Recent uses" count={uses.length || undefined}>
@@ -255,7 +255,7 @@ export function SupportKeys({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <KeyRound className="size-5" aria-hidden />
-              {ask?.kind === "rotate" ? `Rotate ${ask.key.label}?` : ask?.kind === "revoke" ? `Revoke ${ask.key.label}?` : "Revoke the older key?"}
+              {ask?.kind === "rotate" ? `Change the key for ${ask.key.label}?` : ask?.kind === "revoke" ? `Stop ${ask.key.label}?` : "Stop the older key?"}
             </DialogTitle>
             <DialogDescription>
               {ask?.kind === "rotate"
@@ -269,7 +269,7 @@ export function SupportKeys({
             </button>
             <button type="button" className={ask?.kind === "rotate" ? btn.ink : cn(btn.danger, "border-status-alert-fg")} onClick={() => void confirm()} disabled={busy !== null}>
               {busy === "confirm" ? <Loader2 className="animate-spin" aria-hidden /> : null}
-              {ask?.kind === "rotate" ? "Rotate" : "Revoke"}
+              {ask?.kind === "rotate" ? "Change the key" : "Stop it"}
             </button>
           </DialogFooter>
         </DialogContent>

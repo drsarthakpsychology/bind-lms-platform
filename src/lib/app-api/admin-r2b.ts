@@ -8,7 +8,7 @@ import { istToday } from "@/lib/learn/engine";
 import { loadOpenFailures } from "@/lib/email/failed";
 import { explainFailure } from "@/lib/email/pace";
 import { FEATURES } from "@/lib/access/features";
-import { readFlags } from "@/lib/flags";
+import { plainState, readFlags } from "@/lib/flags";
 import { PRACTICE_TOOLS } from "@/lib/practice/tools";
 import { realRoster, rosterStudent } from "./admin";
 import { learnerRow, learnerStudy, type AdminRole, type LearnerModule, type LearnerRow, type LearnerWeak } from "./admin-r2b-rules";
@@ -155,7 +155,7 @@ const RETIRED = new Set(["modules", "rounds", "learning_profile", "personalised_
 const LABELS: Record<string, string> = {
   case_library: "Case library", checkin: "Weekly check-in", consulting_room: "Consulting room", ethics: "Ethics, law and referral", formulation: "Formulation", journal: "Journal",
   learn: "Notes and Games", lab: "Psychology Lab", judgment: "Judgment", landmark: "Landmark cases", mse: "MSE practice", osce: "OSCE stations", testing_lab: "Testing Lab", peer_roleplay: "Role-play",
-  skills_passport: "Skills passport", supervision: "Supervision hours", two_minute_clinic: "Two-minute clinic", weak_spots: "Weak spots", ui_v2: "New website look",
+  skills_passport: "Skills passport", supervision: "Supervision hours", two_minute_clinic: "Two-minute clinic", weak_spots: "Weak spots", ui_v2: "New website look", look_blocks: "Big tiles look",
 };
 const ABOUT: Record<string, string> = {
   learn: "Lessons, Coach, games, notes and the quiz board.",
@@ -167,13 +167,14 @@ const ABOUT: Record<string, string> = {
   skills_passport: "Skills with evidence, as a PDF.",
   weak_spots: "Where each student keeps slipping, from their answers.",
   testing_lab: "Give, score, convert and report on tests. Follows OSCE until you set it.",
-  ui_v2: "The new website look. Hidden: nobody. Shown: admins only. Open: everyone.",
+  ui_v2: "The new website look. Off: nobody has it.",
+  look_blocks: "Big tiles, blue, and the new places in the menu.",
 };
 const GROUPS: { title: string; keys: string[] }[] = [
   { title: "Learning", keys: ["learn", "lab"] },
   { title: "Practice tools", keys: [...PRACTICE_TOOLS.map((t) => t.flag as string), "testing_lab"] },
   { title: "Reflection and records", keys: ["journal", "checkin", "supervision", "skills_passport", "weak_spots"] },
-  { title: "Website", keys: ["ui_v2"] },
+  { title: "Website", keys: ["look_blocks", "ui_v2"] },
 ];
 
 export type FlagState = "off" | "live" | "unlocked";
@@ -182,7 +183,7 @@ export type AdminSwitches = { v: 1; groups: { title: string; items: { key: strin
 export async function adminSwitches(admin: SupabaseClient): Promise<AdminSwitches> {
   const { data } = await admin.from("feature_flags").select("key, status, enabled").order("key");
   const rows = (data ?? []).filter((f) => !RETIRED.has(String(f.key)) && !String(f.key).startsWith(BATCH_KEY));
-  const state = (f: { status?: unknown; enabled?: unknown }): FlagState => (f.status === "off" || f.status === "live" || f.status === "unlocked" ? f.status : f.enabled ? "unlocked" : "off");
+  const state = (f: { key?: unknown; status?: unknown; enabled?: unknown }): FlagState => plainState(String(f.key), f.status === "off" || f.status === "live" || f.status === "unlocked" ? f.status : f.enabled ? "unlocked" : "off");
   const desc = new Map(PRACTICE_TOOLS.map((t) => [t.flag as string, t.description]));
   const placed = new Set(GROUPS.flatMap((g) => g.keys));
   const groups = [...GROUPS, { title: "Other", keys: rows.map((f) => String(f.key)).filter((k) => !placed.has(k)) }];

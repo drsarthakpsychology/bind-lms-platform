@@ -112,11 +112,11 @@ describe("admin (app)", () => {
   it("a cohort with no OPD settings is not called a database problem", async () => {
     const real = api.get.bind(api);
     jest.spyOn(api, "get").mockImplementation((async (path: string, ...rest: unknown[]) => {
-      if (path === "/clinic/admin/opd/board") throw new ApiFailure("unavailable", "OPD is not set up for this cohort yet. Put students on the OPD list in step 1 to start.", 503);
+      if (path === "/clinic/admin/opd/board") throw new ApiFailure("unavailable", "OPD is not set up for this batch yet. Put students on the OPD list in step 1 to start.", 503);
       return (real as (...a: unknown[]) => Promise<unknown>)(path, ...rest);
     }) as typeof api.get);
     await render(<AdminOpdBoardScreen />);
-    await wf(() => expect(screen.getByText("OPD is not set up for this cohort yet. Put students on the OPD list in step 1 to start.")).toBeTruthy());
+    await wf(() => expect(screen.getByText("OPD is not set up for this batch yet. Put students on the OPD list in step 1 to start.")).toBeTruthy());
     expect(screen.queryByText(/database update/)).toBeNull();
   });
 });

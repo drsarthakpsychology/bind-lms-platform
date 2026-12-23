@@ -218,12 +218,16 @@ describe("OPD teams: admin", () => {
     });
     await wf(() => expect(patch).toHaveBeenCalledWith("/clinic/admin/opd/teams", { cohortId: "c2", action: "remove", teamId: "t1", userId: "e1" }));
     // The empty team can be deleted, after a confirm.
-    await fireEvent.press(screen.getByTestId("delete-t2"));
+    await fireEvent.press(screen.getByTestId("team-more-t2"));
+    await fireEvent.press(await screen.findByTestId("delete-t2"));
     await wf(() => expect(screen.getByTestId("delete-confirm")).toBeTruthy());
     await act(async () => {
       fireEvent.press(screen.getByTestId("confirm-go"));
     });
     await wf(() => expect(patch).toHaveBeenCalledWith("/clinic/admin/opd/teams", { cohortId: "c2", action: "delete", teamId: "t2" }));
+    // A team with people in it has no Delete under its dots.
+    await fireEvent.press(screen.getByTestId("team-more-t1"));
+    expect(await screen.findByTestId("rename-t1")).toBeTruthy();
     expect(screen.queryByTestId("delete-t1")).toBeNull();
   });
 
@@ -236,8 +240,9 @@ describe("OPD teams: admin", () => {
     jest.spyOn(api, "get").mockImplementation((async (path: string, opts?: never) => (path === "/clinic/admin/opd/teams" ? two : before(path, opts))) as never);
     jest.spyOn(api, "patch").mockRejectedValue(new ApiFailure("conflict", "Only an empty team can be deleted. Move or take out its students first.", 409));
     await render(<AdminTeamsScreen />);
-    await wf(() => expect(screen.getByTestId("delete-t2")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("delete-t2"));
+    await wf(() => expect(screen.getByTestId("team-more-t2")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("team-more-t2"));
+    await fireEvent.press(await screen.findByTestId("delete-t2"));
     await wf(() => expect(screen.getByTestId("delete-confirm")).toBeTruthy());
     await act(async () => {
       fireEvent.press(screen.getByTestId("confirm-go"));

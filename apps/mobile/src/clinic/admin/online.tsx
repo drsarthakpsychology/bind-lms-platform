@@ -261,7 +261,7 @@ function MarkPart({ o, from, to, setRange }: { o: AssignOptions; from: string; t
               : null
           }
         />
-        {shown.length ? null : <Quiet>{find.query.trim() ? "No student matches. Check the spelling, or try the roll number." : "No students in this cohort yet."}</Quiet>}
+        {shown.length ? null : <Quiet>{find.query.trim() ? "No student matches. Check the spelling, or try the roll number." : "No students in this batch yet."}</Quiet>}
         <RecentSheet open={recent} onClose={() => setRecent(false)} batches={o.batches} />
       </>
     );

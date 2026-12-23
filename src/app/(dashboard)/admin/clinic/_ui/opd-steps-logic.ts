@@ -86,7 +86,7 @@ export function opdSteps(cohortId: string): OpdStep[] {
         { id: "changes", label: "Requests", href: `/admin/clinic/requests?${c}` },
       ],
     },
-    { id: "papers", n: 6, label: "Case PDFs", places: [{ id: "papers", label: "Case PDFs", href: `/admin/clinic/opd-board/papers?${c}` }] },
+    { id: "papers", n: 6, label: "Attendance", places: [{ id: "papers", label: "Attendance", href: `/admin/clinic/opd-board/papers?${c}` }] },
     {
       id: "progress",
       n: 7,

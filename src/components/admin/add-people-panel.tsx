@@ -62,7 +62,7 @@ export function AddPeoplePanel({ cohorts, canWrite }: { cohorts: { id: string; n
             <SheetTitle className="flex items-center gap-2 text-h3">
               <UserPlus className="size-5 text-link" aria-hidden /> Add people
             </SheetTitle>
-            <SheetDescription className="mt-1 text-small">Paste names or emails, pick a cohort, done.</SheetDescription>
+            <SheetDescription className="mt-1 text-small">Paste names or emails, pick a batch, done.</SheetDescription>
           </div>
           <Button type="button" variant="ghost" size="icon" onClick={close} aria-label="Close" className="pointer-coarse:size-11">
             <X aria-hidden />

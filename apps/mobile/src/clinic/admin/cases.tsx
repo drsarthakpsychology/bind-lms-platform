@@ -105,6 +105,8 @@ function CaseSheet({ c, all, canAct, onClose }: { c: Case | null; all: readonly 
   const [error, setError] = React.useState<string | null>(null);
   const was = c && c.assignmentId ? dayCount(all, c.assignmentId) : 0;
   const [n, setN] = React.useState(was);
+  // Cases and attendance are one thing: a count above 0 asks if they were there.
+  const [there, setThere] = React.useState(true);
   const today = todayIST();
   const fix = (tag: string, body: W.ClinicOpdCaseCorrectBody, words: string, undo: W.ClinicOpdCaseCorrectBody | null) => {
     if (!c) return;
@@ -122,7 +124,7 @@ function CaseSheet({ c, all, canAct, onClose }: { c: Case | null; all: readonly 
     }
     const aid = c.assignmentId;
     setError(null);
-    void run("day", () => boardCalls.correctLog(aid, { cases: n, reason: reason.trim() })).then((r) => {
+    void run("day", () => boardCalls.correctLog(aid, { cases: n, reason: reason.trim(), ...(there && n > 0 ? { present: true as const } : {}) })).then((r) => {
       if (!r) return;
       setReason("");
       toast.show(`Saved. ${dateLabel(c.date)}: ${r.cases} ${r.cases === 1 ? "case" : "cases"}.`, { action: { label: "Undo", onPress: () => void run("day", () => boardCalls.correctLog(aid, { cases: was, reason: UNDO_REASON })).then((x) => x && toast.show(`Undone. Back to ${was} ${was === 1 ? "case" : "cases"}.`)) } });
@@ -162,6 +164,7 @@ function CaseSheet({ c, all, canAct, onClose }: { c: Case | null; all: readonly 
                   <LineRow label={`Cases on ${dateLabel(c.date)}`} meta="Every case of this OPD day.">
                     <Stepper value={n} onChange={setN} min={0} max={50} label="Cases that day" testID="case-day-count" />
                   </LineRow>
+                  {n > 0 && n !== was ? <SwitchRow title="Also present that day" meta="Turn it off if they were not there" value={there} onChange={setThere} testID="case-day-present" /> : null}
                 </View>
               ) : (
                 <>
@@ -215,7 +218,7 @@ function CatchUp({ b }: { b: Board }) {
     <Group title="Case records" testID="cases-catch-up">
       <Panel style={{ gap: space[2] }}>
         <T v="small" tone="muted">
-          Makes every OPD day's case count match the cases listed, for the whole cohort. Safe to repeat. It also runs every hour.
+          Makes every OPD day's case count match the cases listed, for the whole batch. Safe to repeat. It also runs every hour.
         </T>
         <View style={{ alignItems: "flex-start" }}>
           <SmallButton label="Match cases to case counts" busy={busy === "catch"} onPress={() => go()} testID="cases-catch-up-run" />

@@ -223,7 +223,7 @@ describe("as the Super Admin", () => {
       expect(screen.getByTestId("task-sheet-state")).toBeTruthy();
       expect(screen.queryByTestId("task-reopen")).toBeNull();
       expect(screen.getByTestId("task-redo").props.accessibilityState).toMatchObject({ disabled: true });
-      expect(screen.getByTestId("task-reject").props.accessibilityState).toMatchObject({ disabled: true });
+      expect(screen.queryByTestId("task-more")).toBeNull();
       expect(screen.getByTestId("task-accept")).toBeTruthy();
       finish({ status: "approved" });
       await waitFor(() => expect(screen.queryByTestId("task-sheet")).toBeNull());
@@ -256,6 +256,7 @@ describe("as the Super Admin", () => {
   it("marks not accepted with a note, and reopens an accepted one", async () => {
     await render(<AdminReviewScreen />);
     await fireEvent.press(await screen.findByTestId("task-row-u5"));
+    await fireEvent.press(screen.getByTestId("task-more"));
     await fireEvent.press(screen.getByTestId("task-reject"));
     await fireEvent.changeText(screen.getByTestId("task-note"), "Not about this lecture.");
     await fireEvent.press(screen.getByTestId("task-note-go"));
@@ -332,7 +333,7 @@ describe("as the Super Admin", () => {
   });
 
   it("the student page shows Sent x of y must-do tasks", async () => {
-    params.mockReturnValue({ id: "u5" });
+    params.mockReturnValue({ id: "u5", tab: "record" });
     await render(<AdminStudentScreen />);
     expect(await screen.findByTestId("student-tasks")).toBeTruthy();
     expect(screen.getByText("Sent 2 of 2 must-do tasks")).toBeTruthy();
@@ -368,6 +369,6 @@ describe("as a view-only admin", () => {
     await fireEvent.press(screen.getByTestId("task-row-u5"));
     expect(screen.getByTestId("task-link")).toBeTruthy();
     expect(screen.getByTestId("task-view-only")).toBeTruthy();
-    for (const id of ["task-accept", "task-redo", "task-reject", "task-marks"]) expect(screen.queryByTestId(id)).toBeNull();
+    for (const id of ["task-accept", "task-redo", "task-more", "task-marks"]) expect(screen.queryByTestId(id)).toBeNull();
   });
 });

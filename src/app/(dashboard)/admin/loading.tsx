@@ -17,7 +17,7 @@ export default function Loading() {
               <RowsShape n={5} sub={false} />
             </BlockShape>
           </div>
-          <BlockShape title="Cohorts">
+          <BlockShape title="Batches">
             <TableShape columns={5} rows={3} />
           </BlockShape>
         </AdminShape>

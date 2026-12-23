@@ -381,7 +381,7 @@ export function RemoveOldPapers({ cohortId, actions }: { cohortId: string; actio
           info.eligible ? (
             <>
               <p>
-                {info.count} {info.count === 1 ? "paper is" : "papers are"} kept ({sizeText(info.bytes) || "0 KB"}). This cohort was completed more than 3 years ago, so they may be removed. The record that each paper existed stays.
+                {info.count} {info.count === 1 ? "paper is" : "papers are"} kept ({sizeText(info.bytes) || "0 KB"}). This batch was completed more than 3 years ago, so they may be removed. The record that each paper existed stays.
               </p>
               {info.count ? (
                 <div>
@@ -392,7 +392,7 @@ export function RemoveOldPapers({ cohortId, actions }: { cohortId: string; actio
               ) : null}
             </>
           ) : (
-            <p className="text-muted-foreground">{info.removableFrom ? `Papers are kept until ${dayShort(info.removableFrom)}. They can be removed from then on.` : "Papers are kept while the cohort runs and for 3 years after it is completed."}</p>
+            <p className="text-muted-foreground">{info.removableFrom ? `Papers are kept until ${dayShort(info.removableFrom)}. They can be removed from then on.` : "Papers are kept while the batch runs and for 3 years after it is completed."}</p>
           )
         ) : null}
       </div>

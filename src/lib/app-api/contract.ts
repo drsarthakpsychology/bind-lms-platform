@@ -1589,10 +1589,12 @@ export type ClinicMySession = ClinicSession & {
     earlyLeaveAt: string | null;
     /** How it counts (Present, Late, On leave, Absent, Left early (approved)); null when it does not count. */
     mark?: "present" | "late" | "on_leave" | "absent" | "left_early" | null;
-    /** On leave because the assigned OPD day was missed (counted as one leave). */
+    /** Always false since 23 Dec 2026: a day marked Absent is absent, not a leave (older servers: missed, counted as a leave). */
     missedOpd?: boolean;
     /** An OPD day that is over and the admin has not marked: "Not marked yet", in no count. `status` is "upcoming" (older apps). */
     notMarked?: true;
+    /** The day's case PDF is with the admin: waiting for approval, in no count until decided. */
+    casesSent?: true;
     /** Present online (watched the recording): counts as full present. Absent from older servers. */
     online?: boolean;
     /** Online present is given for this class and is added once it is over (an in person scan wins). */
@@ -1689,7 +1691,7 @@ export type ClinicAttendanceSummary = {
   noScanOut: number;
   /**
    * countedPresent / counted, 0 to 100; null when nothing counted yet. Sessions on
-   * approved leave (and missed OPD days counted as a leave) are in neither number.
+   * approved leave are in neither number.
    * Approved early leave counts as came. `attended` also counts sessions joined that were not required.
    */
   percent: number | null;
@@ -1763,7 +1765,7 @@ export type ClinicVisit = {
   start: string | null;
   end: string | null;
   sessionId: string | null;
-  /** done: case log sent; due: past and no log yet; upcoming; missed: the admin marked Absent, no leave (counts as a leave). */
+  /** done: case log sent; due: past and no log yet; upcoming; absent: the admin marked Absent (lowers attendance, uses no leave); missed: older servers only. */
   state: "upcoming" | "today" | "due" | "done" | "absent" | "missed" | "on_leave";
   log: { cases: number; absent: boolean; note: string | null } | null;
   /** The day's case PDF is with the admin: nothing more to send now. */
@@ -1796,8 +1798,8 @@ export type ClinicCaseLogBody = { assignmentId: string; cases: number; absent?: 
 export type ClinicCohortRef = { id: string; name: string; ended?: boolean };
 
 /** GET /clinic/admin/overview?cohort=&date= (date: any day, default today, India time) */
-/** `label`: "Mark OPD: Tue evening, 3 students". */
-export type ClinicOpdToMark = { sessionId: string; date: string; batch: ClinicBatch; count: number; label: string };
+/** One OPD session with work for the admin. `waiting`: cases sent, to approve; `left`: the day is over, nothing sent and not marked; `count`: both. `label`: "Approve OPD: Tue evening, 2 students", "Mark OPD: Tue evening, 3 students". */
+export type ClinicOpdToMark = { sessionId: string; date: string; batch: ClinicBatch; count: number; waiting: number; left: number; label: string };
 export type ClinicAdminOverview = {
   v: 1;
   cohorts: ClinicCohortRef[];
@@ -1812,8 +1814,10 @@ export type ClinicAdminOverview = {
   /** Every request waiting (leave, OPD leave, online): the Requests page's one count. */
   pendingLeave: number;
   logsDue: number;
-  /** OPD sessions that are over and not fully marked, oldest first (absent when there are none, and in older answers). */
+  /** OPD sessions with cases to approve or students not marked, oldest first (absent when there are none, and in older answers). */
   toMark?: ClinicOpdToMark[];
+  /** Students who need an OPD day (as on the Requests page). */
+  needsDay?: ClinicNeedsDay[];
   canWrite: boolean;
   /** The cohort's last session that is on (not OPD, one day first): "Add next session" copies it (absent in older answers or when there is none). */
   lastSession?: ClinicSession;
@@ -1902,7 +1906,7 @@ export type ClinicAttendanceRow = {
   earlyLeaveAt: string | null;
   /** How it counts: Present, Late, On leave, Absent, Left early (approved); null when it does not count. */
   mark?: "present" | "late" | "on_leave" | "absent" | "left_early" | null;
-  /** On leave because the assigned OPD day was missed (counted as one leave). */
+  /** Always false since 23 Dec 2026: a day marked Absent is absent, not a leave (older servers: missed, counted as a leave). */
   missedOpd?: boolean;
   /** The admin counted this IN as on time, who (name) and when. */
   onTime?: boolean;
@@ -1914,13 +1918,18 @@ export type ClinicAttendanceRow = {
   onlineHeld?: boolean;
   /** OPD: the admin marked them absent (no mark at all is "not marked yet"). */
   markedAbsent?: boolean;
+  /** OPD: the day's cases. Sending them asks for attendance; Approve (POST /clinic/admin/opd/visits/:paperId) gives it. Absent before the papers database step and from older servers. */
+  visit?: ClinicSessionVisit;
 };
+export type ClinicSessionVisit = Pick<ClinicVisitCase, "state" | "cases" | "paperId" | "sentAt" | "note"> & { files: { paperId: string; name: string | null }[] };
 /** GET /clinic/admin/sessions/:id/attendance */
 export type ClinicLiveAttendance = {
   v: 1;
   session: ClinicSession;
   open: boolean;
   lateMinutes: number;
+  /** OPD: this person may approve cases (staff with that permission too). Only on the first read; absent from older servers. */
+  canApprove?: boolean;
   rows: ClinicAttendanceRow[];
   counts: { expected: number; in: number; out: number; late: number; onLeave: number; missing: number };
   tracking?: ClinicTracking;
@@ -3180,7 +3189,7 @@ export type ClinicOpdOfflineCasesBody = {
 /** PATCH /clinic/admin/opd/cases/:id */
 export type ClinicOpdCaseCorrectBody = { date?: string; label?: string | null; remarks?: string | null; verified?: boolean; void?: boolean; reason?: string };
 /** PATCH /clinic/admin/opd/case-logs/:assignmentId: an admin corrects a stated count. */
-export type ClinicOpdCaseLogCorrectBody = { cases: number; absent?: boolean; reason: string };
+export type ClinicOpdCaseLogCorrectBody = { cases: number; absent?: boolean; /** The student was there: mark them present that day too. */ present?: true; reason: string };
 export type ClinicOpdAdminPaper = ClinicOpdPaper & {
   caseId: string;
   userId: string;
@@ -3545,7 +3554,10 @@ export type ClinicRequests = {
   cohortId: string | null;
   canWrite: boolean;
   sections: Record<ClinicRequestSection, { waiting: ClinicRequestItem[]; decided: ClinicRequestItem[] }>;
+  /** Students whose OPD day was taken off and who have no other yet: they stay until one is given (absent when nobody, and from older servers). */
+  needsDay?: ClinicNeedsDay[];
 };
+export type ClinicNeedsDay = { userId: string; name: string | null; dates: string[] };
 export type ClinicRequestDecideBody = { source: ClinicRequestSource; id: string; decision: "approve" | "decline" | "take_back"; note?: string; /** The admin saw that their travel partners move too. */ partners?: ClinicPartnerChoice };
 /** `giveDay`: OPD days the student still needs (they could not be put back, or no other day was given). */
 export type ClinicRequestDecideResult = { ok: true; status: ClinicRequestItem["status"]; message: string; giveDay?: { userId: string; dates: string[] } };
@@ -3585,7 +3597,11 @@ export type ClinicAdminVisitCase = ClinicVisitCase & {
   attendance: "none" | "present" | "absent";
   /** Every PDF of that day, newest first (older apps sent one for each case). */
   files?: { paperId: string; name: string | null }[];
+  /** The OPD session of that day, where it is approved (null: none was made). */
+  sessionId?: string | null;
 };
+/** One OPD session in the list of sessions. `left`: nothing sent, not marked, not on leave. */
+export type ClinicOpdSessionLine = { sessionId: string; date: string; batch: ClinicBatch; start: string | null; end: string | null; expected: number; present: number; absent: number; waiting: number; left: number };
 /** GET /clinic/admin/opd/visits */
 export type ClinicAdminVisitCases = {
   v: 1;
@@ -3597,10 +3613,13 @@ export type ClinicAdminVisitCases = {
   accepted: ClinicAdminVisitCase[];
   /** Came to OPD, nothing sent yet. */
   notSent: ClinicAdminVisitCase[];
+  /** The OPD sessions up to today, newest first (absent from older servers). */
+  sessions?: ClinicOpdSessionLine[];
 };
 /** POST /clinic/admin/opd/visits/:paperId */
 /** `cases`: the number on the admin's screen. Accept needs it, and is refused when the student changed it since. */
-export type ClinicVisitDecideBody = { decision: "accept" | "send_back" | "take_back"; note?: string; cases?: number };
+/** `present`: the admin marked this student Absent and now approves anyway: the mark becomes Present. `absent`: takes approved cases back and marks the student Absent. */
+export type ClinicVisitDecideBody = { decision: "accept" | "send_back" | "take_back" | "absent"; note?: string; cases?: number; present?: true };
 export type ClinicVisitDecideResult = { state: ClinicVisitCaseState; message: string };
 
 /* ------------------------------------------------------------ OPD team: numbers and lead updates */

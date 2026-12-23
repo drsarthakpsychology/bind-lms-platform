@@ -13,8 +13,8 @@ import { DEFAULT_OPD_SETTINGS, type AssignmentRow, type AttendanceRow, type Leav
  * The one shared count. Owner's rule: a session on APPROVED leave is not
  * counted at all (neither top nor bottom of the percentage), shows "On leave"
  * and adds to the leave count. Approved early leave never lowers the percent
- * and is never an absence. A missed assigned OPD day with no approved leave
- * counts as a leave.
+ * and is never an absence. An OPD day marked Absent is an absence;
+ * one nobody marked is in no count.
  */
 
 const C = "c0c0c0c0-0000-4000-8000-000000000001";
@@ -222,13 +222,13 @@ describe("mySessions + summaryOf: real situations", () => {
     expect(r.by("o1").my).toMatchObject({ status: "upcoming", mark: null, missedOpd: false, notMarked: true });
     expect(r.sum).toMatchObject({ percent: 100, counted: 1, onLeave: 0, absent: 0 });
   });
-  it("assigned OPD day marked Absent with no leave: counted as a leave, not an absence", () => {
+  it("assigned OPD day marked Absent: an absence, in the percent, no leave", () => {
     const opd = sess("o1", d1, { kind: "opd_morning", compulsory: false, title: "OPD" });
     const b = bundle({ sessions: [opd, sess("s2", d2)], att: [att("s2", "08:00", "10:00", d2), { ...att("o1", "08:00", null, d1), in_at: null }], assignments: [assign("as1", d1)] });
     const r = run(b);
-    expect(r.by("o1").my.status).toBe("on_leave");
-    expect(r.by("o1").my.missedOpd).toBe(true);
-    expect(r.sum).toMatchObject({ percent: 100, onLeave: 1, absent: 0 });
+    expect(r.by("o1").my).toMatchObject({ status: "absent", mark: "absent", missedOpd: false });
+    expect(r.sum).toMatchObject({ percent: 50, onLeave: 0, absent: 1 });
+    expect(balanceOf(b, U).used).toBe(0);
   });
   it("OPD day with approved leave: just on leave (not a missed day)", () => {
     const opd = sess("o1", d1, { kind: "opd_morning", compulsory: false, title: "OPD" });

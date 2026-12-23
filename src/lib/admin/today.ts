@@ -63,7 +63,7 @@ async function followUpsDue(now: number): Promise<number> {
 const requestsWaiting = (id: string) => count(loadWaitingRequests(id), (n) => n);
 
 async function cohortWaiting(id: string, name: string): Promise<CohortWaiting> {
-  const [requests, papers] = await Promise.all([requestsWaiting(id), count(opdPapers({ cohort: id, state: "waiting" }), (d) => d.counts?.waiting ?? d.papers.length)]);
+  const [requests, papers] = await Promise.all([requestsWaiting(id), count(opdPapers({ cohort: id, state: "waiting" }), (d) => d.papers.filter((p) => p.caseSource !== "opd").length)]);
   return { id, name, requests, papers };
 }
 
@@ -91,7 +91,7 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
     });
     sessions.sort((a, b) => a.start.localeCompare(b.start));
     const toMark = mergeToMark(parts.map(([ov]) => (ov?.ok ? (ov.data.toMark ?? []) : [])), own.today);
-    return { failed, date: own.today, sessions, toMark, cohorts: parts.map(([, w]) => w) };
+    return { failed, date: own.today, sessions, toMark, cohorts: parts.map(([ov, w]) => ({ ...w, needsDay: ov?.ok ? ov.data.needsDay : undefined })) };
   })();
   const [clinic, submissions, doubts, concerns, replies, enquiries, failedEmails] = await Promise.all([
     clinicP,

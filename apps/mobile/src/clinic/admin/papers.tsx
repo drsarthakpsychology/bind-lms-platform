@@ -7,8 +7,8 @@ import type * as W from "@/api/contract";
 import { ApiFailure, messageOf } from "@/api/errors";
 import { useRefreshAdmin } from "@/admin/api";
 import { findIn } from "@/admin/find";
-import { FilterChips, Quiet, SearchBox, Tag } from "@/admin/kit";
-import { EmptyState, Pinned, Screen, SlotRows } from "@/admin/ui";
+import { FilterChips, MoreRows, Quiet, SearchBox, Status, Tag } from "@/admin/kit";
+import { EmptyState, Group, Panel, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { Button, Field, Row, Sheet, T, screenList, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
@@ -16,6 +16,8 @@ import { space } from "@/theme";
 import { dateLabel } from "../logic";
 import { FILTER_NAME, KIND_NAME, PAPER_FILTERS, type AdminPapers } from "../papers";
 import { useAdminVisits } from "../api";
+import { lineWords } from "../requests";
+import { openSession } from "./today";
 import { boardCalls, useAdminPapers } from "../plan-api";
 import { BOARD_OFF, openOpdStudent } from "./board";
 import { ClinicListSkeleton, ClinicLoaded } from "./kit";
@@ -30,7 +32,7 @@ const ORDER: W.ClinicOpdPaperFilter[] = ["waiting", "missing", "late", "redo", "
 export const NO_ACCESS = "Only the Super Admin and staff who accept case PDFs can open this. Ask a Super Admin for access.";
 
 export const paperMeta = (p: Paper): string => [`Case on ${dateLabel(p.caseDate)}`, p.caseSource === "opd" ? "" : "done offline", p.version > 1 ? `version ${p.version}` : "", p.late ? "late" : "", p.reviewer && p.reviewedAt ? `reviewed by ${p.reviewer}` : ""].filter(Boolean).join(" · ");
-const STATUS_WORD: Partial<Record<Paper["status"], string>> = { submitted: "To review", under_review: "Opened", approved: "Approved", changes_requested: "Changes asked", rejected: "Not accepted" };
+const STATUS_WORD: Partial<Record<Paper["status"], string>> = { submitted: "To check", under_review: "Opened", approved: "Accepted", changes_requested: "Sent back", rejected: "Not accepted" };
 
 /** The papers to go through one by one: those waiting for review, oldest first. */
 export const reviewQueue = (papers: Paper[]): Paper[] => papers.filter((p) => p.status === "submitted" || p.status === "under_review").sort((a, b) => ((a.uploadedAt ?? "") < (b.uploadedAt ?? "") ? -1 : 1));
@@ -65,7 +67,7 @@ function ReviewSheet({ p, canReview, onClose, onDecided }: { p: Paper | null; ca
       try {
         await boardCalls.review(p.id, { decision, ...(note.trim() ? { note: note.trim() } : {}) });
         haptic.success();
-        toast.show(decision === "approve" ? `Approved. ${p.name ?? "The student"} is told.` : decision === "changes" ? `Changes asked. ${p.name ?? "The student"} is told.` : `Not accepted. ${p.name ?? "The student"} is told.`);
+        toast.show(decision === "approve" ? `Accepted. ${p.name ?? "The student"} is told.` : decision === "changes" ? `Sent back. ${p.name ?? "The student"} is told.` : `Not accepted. ${p.name ?? "The student"} is told.`);
         setNote("");
         onDecided(p.id);
       } catch (e) {
@@ -86,20 +88,19 @@ function ReviewSheet({ p, canReview, onClose, onDecided }: { p: Paper | null; ca
           <Button kind="quiet" label={opening ? "Opening" : "Open the PDF"} busy={opening} onPress={() => void open()} testID="paper-open" />
           {canReview ? (
             <>
-              <Field label="Note to the student (needed to ask for changes or not accept)" value={note} onChangeText={setNote} maxLength={1000} error={error} testID="paper-note" />
-              <Button label="Approve" busy={busy === "approve"} disabled={!!busy && busy !== "approve"} onPress={() => void decide("approve")} testID="paper-approve" />
-              <View style={{ flexDirection: "row", gap: space[2] }}>
-                <View style={{ flex: 1 }}>
-                  <Button kind="quiet" label="Ask for changes" busy={busy === "changes"} disabled={!!busy && busy !== "changes"} onPress={() => void decide("changes")} testID="paper-changes" />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Button kind="quiet" label="Not accepted" busy={busy === "reject"} disabled={!!busy && busy !== "reject"} onPress={() => void decide("reject")} testID="paper-reject" />
-                </View>
-              </View>
+              <Field label="Note to the student (needed to send it back)" value={note} onChangeText={setNote} maxLength={1000} error={error} testID="paper-note" />
+              <Button label="Accept" busy={busy === "approve"} disabled={!!busy && busy !== "approve"} onPress={() => void decide("approve")} testID="paper-approve" />
+              <Button kind="quiet" label="Send back" busy={busy === "changes"} disabled={!!busy && busy !== "changes"} onPress={() => void decide("changes")} testID="paper-changes" />
             </>
           ) : null}
           {canReview ? <RelinkPaper p={p} /> : null}
-          <Button kind="text" full label="Student's OPD" onPress={() => openOpdStudent(p.userId)} testID="paper-student" />
+          <MoreRows
+            testID="paper-more"
+            items={[
+              { label: "Open the student's OPD page", onPress: () => openOpdStudent(p.userId), testID: "paper-student" },
+              canReview && { label: "Refuse it", meta: "It does not count. Write the reason above first", danger: true, onPress: () => decide("reject"), testID: "paper-reject" },
+            ]}
+          />
         </View>
       ) : null}
     </Sheet>
@@ -145,7 +146,7 @@ function PapersBody({ d, filter, setFilter }: { d: AdminPapers; filter: W.Clinic
             : null
         }
       />
-      {items.length ? null : <Quiet>{query.trim() ? "No student matches. Check the spelling, or try the roll number." : filter === "waiting" ? "Nothing to review. Every paper is checked." : filter === "missing" ? "No papers are missing." : `No papers in ${FILTER_NAME[filter].toLowerCase()}.`}</Quiet>}
+      {items.length ? null : <Quiet>{query.trim() ? "No student matches. Check the spelling, or try the roll number." : filter === "waiting" ? "Nothing to check. Every paper is done." : filter === "missing" ? "No papers are missing." : `No papers in ${FILTER_NAME[filter].toLowerCase()}.`}</Quiet>}
       <ReviewSheet
         key={openId ?? "none"}
         p={open}
@@ -167,8 +168,35 @@ function PapersBody({ d, filter, setFilter }: { d: AdminPapers; filter: W.Clinic
 /** The papers of cases done offline only: an OPD day has its one PDF in the list before them. */
 const offlineOnly = (d: AdminPapers): AdminPapers => ({ ...d, papers: d.papers.filter((p) => p.caseSource !== "opd"), missing: d.missing?.filter((m) => m.caseSource !== "opd"), counts: undefined });
 
+/** PDFs of days whose session was never made. */
+const looseVisits = (d: W.ClinicAdminVisitCases): W.ClinicAdminVisitCases => ({ ...d, waiting: d.waiting.filter((v) => !v.sessionId), sentBack: d.sentBack.filter((v) => !v.sessionId), accepted: [], notSent: [] });
+
+/** The OPD sessions up to today, as on the website: the ones with work first, each opens its own page. */
+function OpdSessions({ list }: { list: readonly W.ClinicOpdSessionLine[] }) {
+  const [open, setOpen] = React.useState(false);
+  const work = list.filter((s) => s.waiting || s.left).sort((a, b) => Number(!a.waiting) - Number(!b.waiting) || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const done = list.filter((s) => !s.waiting && !s.left);
+  const row = (s: W.ClinicOpdSessionLine) => {
+    const w = lineWords(s);
+    return <Row key={s.sessionId} testID={`opd-line-${s.sessionId}`} title={`${dateLabel(s.date)}, ${s.batch}`} meta={w.tone === "ok" ? undefined : `${s.present} of ${s.expected} present`} trailing={<Status tone={w.tone}>{w.text}</Status>} onPress={() => openSession(s.sessionId)} />;
+  };
+  return (
+    <>
+      <Group title="To do" count={work.length || undefined} testID="opd-lines">
+        {work.length ? <Panel rows>{work.map(row)}</Panel> : <Quiet>Every OPD session is done.</Quiet>}
+      </Group>
+      {done.length ? (
+        <View style={{ gap: space[2] }}>
+          <Button kind="text" label={open ? "Hide done" : `Done (${done.length})`} onPress={() => setOpen(!open)} testID="opd-lines-done" />
+          {open ? <Panel rows>{done.map(row)}</Panel> : null}
+        </View>
+      ) : null}
+    </>
+  );
+}
+
 /**
- * Case PDFs: one per student per OPD day, accepted in one tap (./visits.tsx).
+ * OPD attendance: the sessions, each with its own page where cases are approved.
  * Papers of cases done offline (one for each case) are behind one quiet
  * button. Super Admin, or staff with the review permission. `?show=` (an older
  * link) opens the offline papers.
@@ -183,23 +211,25 @@ export function AdminOpdPapersScreen() {
   const { refresh, refreshing } = useRefreshAdmin();
   const no = (x: { isError: boolean; error: unknown }) => x.isError && x.error instanceof ApiFailure && (x.error.status === 403 || x.error.code === "forbidden");
   return (
-    <Screen listSlot testID="admin-opd-papers" title="Case PDFs" onRefresh={refresh} refreshing={refreshing}>
+    <Screen listSlot testID="admin-opd-papers" title="OPD attendance" onRefresh={refresh} refreshing={refreshing}>
       {no(q) || no(visits) ? (
-        <EmptyState title="No access to case PDFs" body={NO_ACCESS} testID="papers-denied" />
+        <EmptyState title="No access to OPD attendance" body={NO_ACCESS} testID="papers-denied" />
       ) : offline ? (
         <View style={{ gap: space[4] }}>
-          <Button kind="text" label="Back to case PDFs" onPress={() => setOffline(false)} testID="papers-to-visits" />
+          <Button kind="text" label="Back to OPD attendance" onPress={() => setOffline(false)} testID="papers-to-visits" />
           <ClinicLoaded admin q={q} what="the papers" skeleton={<ClinicListSkeleton search chips rows={6} />}>
             {(d) => (d.ready ? <PapersBody d={offlineOnly(d)} filter={filter} setFilter={setFilter} /> : <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="papers-admin-off" />)}
           </ClinicLoaded>
         </View>
       ) : (
-        <ClinicLoaded admin q={visits} what="the case PDFs" skeleton={<ClinicListSkeleton rows={6} />}>
+        <ClinicLoaded admin q={visits} what="the OPD sessions" skeleton={<ClinicListSkeleton rows={6} />}>
           {(d) =>
             d.ready ? (
               <View style={{ gap: space[5] }}>
-                <VisitCases d={d} write={!!(q.data?.ready && q.data.canReview)} />
-                <Button kind="text" label="Papers for cases done offline" onPress={() => setOffline(true)} testID="papers-offline" />
+                {d.sessions ? <OpdSessions list={d.sessions} /> : null}
+                {/* A day with no session (or an older server) has no page of its own: its PDF is decided here. */}
+                {!d.sessions || looseVisits(d).waiting.length + looseVisits(d).sentBack.length ? <VisitCases d={d.sessions ? looseVisits(d) : d} write={!!(q.data?.ready && q.data.canReview)} /> : null}
+                <Button kind="text" label="Papers of cases done offline" onPress={() => setOffline(true)} testID="papers-offline" />
               </View>
             ) : (
               <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="papers-admin-off" />

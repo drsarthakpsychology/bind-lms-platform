@@ -36,7 +36,7 @@ describe("PersonHeader", () => {
 
   it("says when there is no cohort and nothing is needed", () => {
     render(<PersonHeader {...base} cohorts={[]} flags={[]} next={{ label: "Nothing needed", why: "They're on track." }} />);
-    expect(screen.getByText("No cohort")).toBeInTheDocument();
+    expect(screen.getByText("No batch")).toBeInTheDocument();
     expect(screen.getByText("None")).toBeInTheDocument();
     expect(screen.getByText(/Next step: Nothing needed\./)).toBeInTheDocument();
   });
