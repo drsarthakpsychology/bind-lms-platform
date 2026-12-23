@@ -5,7 +5,7 @@ import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { AppState } from "react-native";
 
-import type { LearnState } from "@/api/contract";
+import type { LearnState, TestQuestion } from "@/api/contract";
 import * as fx from "@/api/mock/fixtures";
 import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
@@ -107,8 +107,50 @@ describe("a checkpoint left halfway", () => {
   });
 });
 
+describe("a checkpoint: harder cases", () => {
+  it("Start again, closed, opened, answered, closed: the new answers are there, on this phone and on another", async () => {
+    await answerTwo();
+    await kill();
+    await render(<CheckpointScreen />);
+    await fireEvent.press(await screen.findByTestId("quiz-restart"));
+    await kill();
+    await answerTwo();
+    const was = seen();
+    await kill();
+    await render(<CheckpointScreen />);
+    await screen.findByTestId("quiz-back-again");
+    expect(seen()).toEqual(was);
+    await kill();
+    await clearAccountKeys(); // another phone: only what reached the account
+    await render(<CheckpointScreen />);
+    await screen.findByTestId("quiz-back-again");
+    expect(seen()).toEqual(was);
+  });
+
+  it("online, the server's questions are shown, never this phone's old copy, and a pick on edited options is dropped", async () => {
+    await answerTwo();
+    await kill();
+    const real = api.get.bind(api);
+    const [q1, q2, q3] = fx.testQuestions as [TestQuestion, TestQuestion, TestQuestion];
+    const now = [{ ...q1, options: ["A new option", ...q1.options.slice(1)] }, q2, { ...q3, key: "q9", q: "A new question" }];
+    jest.spyOn(api, "get").mockImplementation(((path: string, o?: never) => (path.includes("/checkpoints/") ? Promise.resolve({ ...fx.checkpoint(1), questions: now }) : real(path, o))) as never);
+    await render(<CheckpointScreen />);
+    await screen.findByTestId("quiz-back-again");
+    // The first question's options changed: its pick is gone and the test opens there.
+    expect(seen()).toMatchObject({ q: "question-0", on: -1 });
+    expect(seen().options).toContain("A new option");
+    // The second kept its answer; the third is no longer in the checkpoint.
+    expect(screen.getByText("Next")).toBeTruthy();
+    await fireEvent.press(screen.getAllByRole("radio")[0]!);
+    await fireEvent.press(screen.getByTestId("quiz-next"));
+    await screen.findByTestId("question-1");
+    expect(seen().on).toBe(1);
+    expect(screen.getByText("Check my answers")).toBeTruthy();
+  });
+});
+
 describe("which try goes on", () => {
-  const o = (x: Partial<OpenTest> = {}): OpenTest => ({ n: 0, r: 0, at: 5, q: ["q1", "q2"], p: [1, -1], i: 0, ...x });
+  const o = (x: Partial<OpenTest> = {}): OpenTest => ({ n: 0, r: 0, at: 5, q: ["q1", "q2"], p: [1, -1], h: ["x", "x"], i: 0, ...x });
   const kept = (open: OpenTest) => ({ key: "t", title: "T", open, questions: [] });
   const done = (tries: number): LearnState => ({ ...fx.learnState, study: { ...fx.learnState.study, tests: { t: { best: 1, total: 2, day: "2026-12-23", tries } } } });
 

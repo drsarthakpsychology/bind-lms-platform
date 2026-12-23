@@ -139,6 +139,49 @@ describe("module test", () => {
     expect(screen.queryByText(/question\?$/)).toBeNull();
   });
 
+  it("Start again, left before answering, then answered and left: the new answers are there, also over the server's copy", async () => {
+    await (await load()).test();
+    click(/Start/);
+    pick("blue");
+    await (await load()).test();
+    click(/Start again/);
+    const c = await load();
+    const cleared = c.store.getLearnState()!.study;
+    await c.test();
+    click(/Start/);
+    pick("pink");
+    click(/Next/);
+    pick("red");
+    const was = { q: question(), order: order(), checked: checked() };
+    await (await load({ study: cleared })).test();
+    expect({ q: question(), order: order(), checked: checked() }).toEqual(was);
+    // Started again once more, it stays cleared against that older copy too.
+    click(/Start again/);
+    await (await load({ study: cleared })).test();
+    expect(screen.queryByText(/question\?$/)).toBeNull();
+  });
+
+  it("options edited since: that pick is gone, the others stay", async () => {
+    await (await load()).test();
+    click(/Start/);
+    pick("blue");
+    click(/Next/);
+    pick("red");
+    const second = question();
+    const m = full.find((x) => x.q === second)!;
+    const old = m.options;
+    m.options = ["green", "red", "blue", "pink"];
+    try {
+      await (await load()).test();
+      expect(question()).toBe(second);
+      expect(checked()).toEqual([]);
+      click(/Back/);
+      expect(checked()[0]).toMatch(/blue/);
+    } finally {
+      m.options = old;
+    }
+  });
+
   it("the next student on the same computer never sees it", async () => {
     await (await load()).test();
     click(/Start/);

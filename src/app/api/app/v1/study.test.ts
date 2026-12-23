@@ -49,6 +49,7 @@ import { GET as modules } from "./study/modules/route";
 import { GET as moduleRoute } from "./study/modules/[moduleId]/route";
 import { GET as section } from "./study/modules/[moduleId]/sections/[sectionId]/route";
 import { GET as getState, PUT as putState } from "./study/state/route";
+import { optionsPrint } from "@/lib/study/open-test";
 import { GET as checkpoint } from "./study/modules/[moduleId]/checkpoints/[n]/route";
 import { POST as answers } from "./study/modules/[moduleId]/checkpoints/[n]/answers/route";
 import { POST as test } from "./study/modules/[moduleId]/test/route";
@@ -165,7 +166,7 @@ describe("checkpoints (graded on the server)", () => {
 
   it("a sitting left halfway, here or on the website, is sent again as the same questions in the same order", async () => {
     const keys = checkpointQuestions(m, cp).mcq.map((q) => mcqKey(cp.key, q)).slice(0, 3).reverse();
-    const open = { n: 0, r: 0, at: 5, q: keys, p: [0, -1, -1], i: 1 };
+    const open = { n: 0, r: 0, at: 5, q: keys, p: [0, -1, -1], h: checkpointQuestions(m, cp).mcq.slice(0, 3).reverse().map((q) => optionsPrint(q.options)), i: 1 };
     const was = h.state as { study: object };
     h.state = { ...was, study: { ...was.study, open: { [cp.key]: open } } };
     const ask = async () => (await read(await checkpoint(appReq(`/study/modules/${m.id}/checkpoints/${cp.n}`), params({ moduleId: m.id, n: String(cp.n) })))).data.questions.map((q: { key: string }) => q.key);

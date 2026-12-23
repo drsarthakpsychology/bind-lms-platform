@@ -467,17 +467,23 @@ export async function saveInterviewProgress(userId: string, sessionId: string, i
   return false;
 }
 
-/** Finish an interview, or end it early: the score comes once from the finished answers. One with no finished answer is removed. */
+/** Finish an interview, or end it early: the score comes once from the finished answers. One with no finished answer is closed empty: it counts nowhere, but no device can open it again. */
 export async function completeInterview(userId: string, sessionId: string, now = new Date()): Promise<{ saved: boolean; score: number }> {
   const db = admin();
   if (!db || !userId || !sessionId) return { saved: false, score: 0 };
   const list = await rows(db.from("prep_interview_sessions").select("id, complete, items, score").eq("user_id", userId).eq("session_id", sessionId).limit(1));
   const row = list[0];
-  if (!row) return { saved: false, score: 0 };
-  if (row.complete === true) return { saved: true, score: num(row.score) };
+  const stamp = now.toISOString();
+  const empty = { complete: true, items: [], score: null, updated_at: stamp };
+  // Words still on their way when "Start again" was pressed find it closed.
+  if (!row) {
+    await safe(db.from("prep_interview_sessions").insert({ user_id: userId, session_id: sessionId, goal: null, created_at: stamp, ...empty }));
+    return { saved: false, score: 0 };
+  }
   const items = normalizeItems(row.items).filter((x) => !x.open);
-  if (!items.length) return { saved: await safe(db.from("prep_interview_sessions").delete().eq("id", row.id)), score: 0 };
+  if (!items.length) return { saved: row.complete === true || (await safe(db.from("prep_interview_sessions").update(empty).eq("id", row.id))), score: 0 };
   const score = Math.round(items.reduce((a, x) => a + x.pct, 0) / items.length);
+  if (row.complete === true && num(row.score) === score) return { saved: true, score };
   const saved = await safe(db.from("prep_interview_sessions").update({ complete: true, items, score, updated_at: now.toISOString() }).eq("id", row.id));
   return { saved, score };
 }
@@ -498,8 +504,8 @@ export async function loadUnfinishedInterview(userId: string): Promise<{ session
 export async function loadInterviewHistory(userId: string): Promise<{ sessions: number; seen: Set<string>; /** The last finished ones, newest first. */ ended: string[] }> {
   const db = admin();
   if (!db || !userId) return { sessions: 0, seen: new Set(), ended: [] };
-  const list = await rows(db.from("prep_interview_sessions").select("items, session_id").eq("user_id", userId).eq("complete", true).order("created_at", { ascending: false }).limit(50));
+  const list = await rows(db.from("prep_interview_sessions").select("items, session_id").eq("user_id", userId).eq("complete", true).order("created_at", { ascending: false }).limit(100));
   const seen = new Set<string>();
   for (const r of list) for (const it of normalizeItems(r.items)) seen.add(it.id);
-  return { sessions: list.length, seen, ended: list.flatMap((r) => (typeof r.session_id === "string" ? [r.session_id] : [])).slice(0, 20) };
+  return { sessions: list.filter((r) => normalizeItems(r.items).length).length, seen, ended: list.flatMap((r) => (typeof r.session_id === "string" ? [r.session_id] : [])) };
 }

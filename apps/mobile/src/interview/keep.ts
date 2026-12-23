@@ -25,7 +25,10 @@ export type KeptInterview = {
   feedback: string | null;
 };
 /** What the account has: `open` items are questions still to be finished, with the words typed so far. */
-export type StoredInterview = { sessionId: string; at: number; questions: KeptQuestion[]; items: (KeptAnswer & { open?: boolean })[] };
+export type StoredInterview = { sessionId: string; at: number; questions: KeptQuestion[]; items: (KeptAnswer & { open?: boolean })[]; /** Left half done before the question list was stored: the questions still to come are new. */ topped?: boolean };
+
+/** What a student reads when an interview opens where it was left. */
+export const backLine = (topped: boolean | undefined) => (topped ? "Your earlier answers are kept. The next questions are new." : "You are back where you stopped. Your answers are kept.");
 
 const FOLLOW = "\n\nFollow-up: ";
 

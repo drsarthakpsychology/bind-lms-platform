@@ -5,7 +5,7 @@ import { AppState } from "react-native";
 import type { LearnState, TestQuestion } from "@/api/contract";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/drafts";
 
-import { begun, cleanOpen, joinOne, type OpenTest, type OpenTests } from "./open-test";
+import { begun, cleanOpen, joinOne, runFrom, type OpenTest, type OpenTests } from "./open-test";
 import { saveLearn } from "./state";
 
 /**
@@ -32,12 +32,20 @@ export function withOpen(s: LearnState, key: string, open: OpenTest): LearnState
   return { ...s, study: { ...s.study, open: cleanOpen(all, s.study.tests) } as LearnState["study"] };
 }
 
-/** The try to go on with: the phone's copy and the account's, joined. Null when it was finished or never begun. */
-export function currentTry(kept: KeptTest | null, s: LearnState | undefined, key: string): OpenTest | null {
+/** The phone's copy and the account's, joined: also a try just cleared with "Start again". */
+function storedTry(kept: KeptTest | null, s: LearnState | undefined, key: string): OpenTest | undefined {
   const mine = kept?.key === key ? cleanOpen({ [key]: kept.open }, s?.study.tests ?? {})?.[key] : undefined;
-  const o = joinOne(mine, openIn(s, key));
+  return joinOne(mine, openIn(s, key));
+}
+
+/** The try to go on with. Null when it was finished or never begun. */
+export function currentTry(kept: KeptTest | null, s: LearnState | undefined, key: string): OpenTest | null {
+  const o = storedTry(kept, s, key);
   return begun(o) ? o : null;
 }
+
+/** The numbers a new start carries, so its answers are never beaten by a cleared copy (see runFrom). */
+export const currentRun = (kept: KeptTest | null, s: LearnState | undefined, key: string) => runFrom(storedTry(kept, s, key), s?.study.tests[key]?.tries);
 
 /** What this phone kept for one test (`where` names it: a module id, or a module id and checkpoint number). undefined while it is read. */
 export function useKeptTest(userId: string | undefined, where: string): KeptTest | null | undefined {

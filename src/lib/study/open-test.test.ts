@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { emptyState, normalise, recordTest, type LearnState } from "@/lib/learn/engine";
 import { aheadOf, mergeCopies } from "@/lib/learn/merge";
-import { begun, cleanOpen, joinOne, resumeOn, type OpenTest } from "./open-test";
+import { begun, cleanOpen, joinOne, optionsPrint, resumeOn, runFrom, type OpenTest } from "./open-test";
 
-const o = (x: Partial<OpenTest> = {}): OpenTest => ({ n: 0, r: 0, at: 1000, q: ["a", "b", "c"], p: [2, -1, -1], i: 1, ...x });
+const o = (x: Partial<OpenTest> = {}): OpenTest => ({ n: 0, r: 0, at: 1000, q: ["a", "b", "c"], p: [2, -1, -1], h: ["x", "x", "x"], i: 1, ...x });
 const withOpen = (t: OpenTest, s: LearnState = emptyState()): LearnState => ({ ...s, study: { ...s.study, open: { mod: t } } });
 
 describe("a started test", () => {
@@ -43,12 +43,32 @@ describe("a started test", () => {
 
   it("comes back in the order asked, without questions that were taken out", () => {
     const pool = ["c", "a", "d"].map((k) => ({ k, options: ["1", "2", "3"] }));
-    const at = (more: boolean) => resumeOn(o({ p: [2, 1, 7], i: 2 }), pool, (x) => x.k, more)!;
+    const h = optionsPrint(["1", "2", "3"]);
+    const at = (more: boolean) => resumeOn(o({ p: [2, 1, 0], h: [h, h, h], i: 2 }), pool, (x) => x.k, more)!;
     expect(at(false).items.map((x) => x.k)).toEqual(["a", "c"]);
     expect(at(true).items.map((x) => x.k)).toEqual(["a", "c", "d"]);
-    expect(at(true).picks).toEqual({ a: 2 });
+    expect(at(true).picks).toEqual({ a: 2, c: 0 });
     expect(at(true).i).toBe(1);
     expect(resumeOn(o(), [], (x: { options: string[] }) => String(x), true)).toBeNull();
+  });
+
+  it("a pick is dropped when that question's options were edited, and the test opens there", () => {
+    const pool = [{ k: "a", options: ["1", "2", "3"] }, { k: "b", options: ["2", "1", "3"] }, { k: "c", options: ["1", "2", "3"] }];
+    const h = optionsPrint(["1", "2", "3"]);
+    const back = resumeOn(o({ p: [2, 1, 0], h: [h, h, h], i: 2 }), pool, (x) => x.k, true)!;
+    expect(back.picks).toEqual({ a: 2, c: 0 });
+    expect(back.i).toBe(1);
+    // Nor does another device's pick on the old options fill the gap.
+    expect(joinOne(o({ at: 9999, p: [-1, -1, -1], h: ["new", "x", "x"] }), o({ p: [2, 1, -1] }))!.p).toEqual([-1, 1, -1]);
+    expect(optionsPrint(["ab", "c"])).not.toBe(optionsPrint(["a", "bc"]));
+  });
+
+  it("answers given after a cleared try carry its number, so the empty copy never beats them", () => {
+    const cleared = o({ r: 1, at: 9999, p: [-1, -1, -1], i: 0 });
+    const next = o({ ...runFrom(cleared, 0), at: 10000 });
+    expect(joinOne(cleared, next)).toEqual(next);
+    expect(runFrom(cleared, 1)).toEqual({ n: 1, r: 0 });
+    expect(runFrom(undefined, undefined)).toEqual({ n: 0, r: 0 });
   });
 
   it("the app's copy is the same code", () => {

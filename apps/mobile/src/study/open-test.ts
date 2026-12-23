@@ -19,6 +19,8 @@ export type OpenTest = {
   q: string[];
   /** The option picked for each (its original place), or -1. */
   p: number[];
+  /** A short print of each question's option texts (optionsPrint): a pick is only a place in the list, so it is dropped when the options were edited. */
+  h: string[];
   /** The question on screen. */
   i: number;
 };
@@ -29,16 +31,26 @@ const MAX_OPEN = 8;
 const MAX_QUESTIONS = 120;
 const whole = (x: unknown, max: number): number | null => (typeof x === "number" && Number.isInteger(x) && x >= 0 && x <= max ? x : null);
 
+/** A short print of the option texts, in their written order. */
+export function optionsPrint(options: readonly string[]): string {
+  let h = 2166136261;
+  const s = options.join("\u0001");
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return (h >>> 0).toString(36);
+}
+
 function cleanOne(raw: unknown): OpenTest | null {
   if (!raw || typeof raw !== "object") return null;
   const o = raw as Record<string, unknown>;
   const n = whole(o.n, 100000);
   const at = whole(o.at, Number.MAX_SAFE_INTEGER);
-  if (n === null || at === null || !Array.isArray(o.q) || !Array.isArray(o.p)) return null;
+  if (n === null || at === null || !Array.isArray(o.q) || !Array.isArray(o.p) || !Array.isArray(o.h)) return null;
   const q = o.q as unknown[];
   const p = o.p as unknown[];
+  const h = o.h as unknown[];
+  if (h.length !== q.length || !h.every((x) => typeof x === "string" && x.length <= 10)) return null;
   if (!q.length || q.length > MAX_QUESTIONS || q.length !== p.length || !q.every((k) => typeof k === "string" && k.length > 0 && k.length <= 200)) return null;
-  return { n, r: whole(o.r, 100000) ?? 0, at, q: q as string[], p: p.map((x) => whole(x, 50) ?? -1), i: Math.min(whole(o.i, MAX_QUESTIONS) ?? 0, q.length - 1) };
+  return { n, r: whole(o.r, 100000) ?? 0, at, q: q as string[], p: p.map((x) => whole(x, 50) ?? -1), h: h as string[], i: Math.min(whole(o.i, MAX_QUESTIONS) ?? 0, q.length - 1) };
 }
 
 /** Anything stored, made safe: broken ones, finished ones and all but the newest few are dropped. */
@@ -61,8 +73,8 @@ export function joinOne(a: OpenTest | undefined, b: OpenTest | undefined): OpenT
   const win = d >= 0 ? a : b;
   const other = win === a ? b : a;
   if (win.n !== other.n || win.r !== other.r) return win;
-  const had = new Map(other.q.map((k, j) => [k, other.p[j]] as const));
-  return { ...win, p: win.p.map((x, j) => (x >= 0 ? x : (had.get(win.q[j] as string) ?? -1))) };
+  const had = new Map(other.q.map((k, j) => [`${k} ${other.h[j]}`, other.p[j]] as const));
+  return { ...win, p: win.p.map((x, j) => (x >= 0 ? x : (had.get(`${win.q[j]} ${win.h[j]}`) ?? -1))) };
 }
 
 export function joinOpen(a: OpenTests | undefined, b: OpenTests | undefined, tests: Tries): OpenTests | undefined {
@@ -79,13 +91,25 @@ export function openAhead(a: OpenTests | undefined, b: OpenTests | undefined): b
   });
 }
 
+/**
+ * Which try a new start is: the count of finished ones, and the "Start again"
+ * number already stored for it. A try cleared on any device leaves its number
+ * behind, and answers given after it must carry that number or the empty copy
+ * would win over them.
+ */
+export function runFrom(stored: OpenTest | null | undefined, tries: number | undefined): { n: number; r: number } {
+  const t = tries ?? 0;
+  return stored && stored.n >= t ? { n: stored.n, r: stored.r } : { n: t, r: 0 };
+}
+
 /** Has anything been answered (or moved)? A test only opened is not worth coming back to. */
 export const begun = (o: OpenTest | null | undefined): o is OpenTest => !!o && o.p.some((x) => x >= 0);
 
 /**
  * The kept order laid over today's questions: `items` in the order asked, with
  * the picks and the place. `more` adds questions the kept order does not have
- * (a module test asks all of them). Null when none of the questions are left.
+ * (a module test asks all of them). A pick whose options have changed since is
+ * dropped, and the test opens at the first question left without one. Null when none of the questions are left.
  */
 export function resumeOn<T extends { options: readonly string[] }>(open: OpenTest, pool: readonly T[], keyOf: (t: T) => string, more: boolean): { items: T[]; picks: Record<string, number>; i: number } | null {
   const byKey = new Map(pool.map((t) => [keyOf(t), t] as const));
@@ -99,9 +123,11 @@ export function resumeOn<T extends { options: readonly string[] }>(open: OpenTes
     items.push(t);
     byKey.delete(k);
     const pick = open.p[j] ?? -1;
-    if (pick >= 0 && pick < t.options.length) picks[k] = pick;
+    if (pick >= 0 && pick < t.options.length && open.h[j] === optionsPrint(t.options)) picks[k] = pick;
   });
   if (!items.length) return null;
+  const unanswered = items.findIndex((t) => picks[keyOf(t)] === undefined);
+  if (unanswered >= 0) i = Math.min(i, unanswered);
   if (more) items.push(...byKey.values());
   return { items, picks, i };
 }

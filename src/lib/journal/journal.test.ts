@@ -61,6 +61,11 @@ describe("the journal on the server", () => {
 });
 
 describe("private to the student", () => {
+  it("an entry can no longer be shared; an old share can still be ended", async () => {
+    const share = await import("@/app/api/practice/journal/share/route");
+    expect(Object.keys(share).sort()).toEqual(["DELETE", "runtime"]);
+  });
+
   const files: string[] = [];
   const walk = (d: string) => {
     for (const e of readdirSync(d, { withFileTypes: true })) {
@@ -73,7 +78,7 @@ describe("private to the student", () => {
 
   it("only the student's own journal code, their data copy and the delete list name the table", () => {
     const named = files.filter((f) => readFileSync(f, "utf8").includes('"journal_entries"')).sort();
-    expect(named).toEqual(["src/app/api/practice/journal/help/route.ts", "src/app/api/practice/journal/share/route.ts", "src/lib/course-end/data-tables.ts", "src/lib/journal/server.ts", "src/lib/people/removal.ts"]);
+    expect(named).toEqual(["src/app/api/practice/journal/help/route.ts", "src/lib/course-end/data-tables.ts", "src/lib/journal/server.ts", "src/lib/people/removal.ts"]);
   });
 
   it("the journal code has no service key, no notices and no logging", () => {

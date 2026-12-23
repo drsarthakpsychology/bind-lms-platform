@@ -17,8 +17,9 @@ import { streakMoment } from "@/moments/host";
 import { beats, ClosingRule, Confetti, Enter, Press, ProgressRing, RollingNumber, StaggerList, StampMark, Swap } from "@/motion";
 import { useHardwareBack } from "@/nav/back";
 import { Pill } from "@/screens/learn/parts";
-import { currentTry, useKeeper, useKeptTest } from "@/study/kept-test";
-import { resumeOn, type OpenTest } from "@/study/open-test";
+import { currentRun, currentTry, useKeeper, useKeptTest, withOpen } from "@/study/kept-test";
+import { saveLearn } from "@/study/state";
+import { optionsPrint, resumeOn, type OpenTest } from "@/study/open-test";
 import { optionOrder, testSitting } from "@/study/option-order";
 import { plainText, Rich } from "@/study/rich";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
@@ -67,9 +68,9 @@ function ReviewItem({ n, q, r, order, start }: { n: number; q: TestQuestion; r: 
 }
 
 /** A try left halfway, laid over the questions: opens on the same question with the same answers. */
-export type Resume = { items: TestQuestion[]; picks: Record<string, number>; i: number; r: number };
+export type Resume = { items: TestQuestion[]; picks: Record<string, number>; i: number };
 
-export function QuizRunner({ sitting: given, n = 0, resume, onKeep, title, questions: asked, submit, onDone, doneLabel }: { /** The attempt (testSitting): the same order after reopening and on the website. */ sitting: string; /** How many times this test was finished before this try. */ n?: number; resume?: Resume | null; /** Told after every answer and move, to keep the try. */ onKeep?: (open: OpenTest, questions: TestQuestion[]) => void; title: string; questions: TestQuestion[]; submit: (picks: Record<string, number>) => Promise<Result>; onDone: () => void; doneLabel: string }) {
+export function QuizRunner({ sitting: given, n = 0, r = 0, resume, onKeep, title, questions: asked, submit, onDone, doneLabel }: { /** The attempt (testSitting): the same order after reopening and on the website. */ sitting: string; /** How many times this test was finished before this try. */ n?: number; /** Which "Start again" of it this is. */ r?: number; resume?: Resume | null; /** Told after every answer and move, to keep the try. */ onKeep?: (open: OpenTest, questions: TestQuestion[]) => void; title: string; questions: TestQuestion[]; submit: (picks: Record<string, number>) => Promise<Result>; onDone: () => void; doneLabel: string }) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   useLightStatusBar();
@@ -77,12 +78,12 @@ export function QuizRunner({ sitting: given, n = 0, resume, onKeep, title, quest
   const [questions] = React.useState(resume?.items ?? asked);
   const [i, setI] = React.useState(resume?.i ?? 0);
   const [resumed, setResumed] = React.useState(!!resume);
-  const run = React.useRef(resume?.r ?? 0);
+  const run = React.useRef(r);
   // Forward questions come in from the right, Previous from the left.
   const [dir, setDir] = React.useState<1 | -1>(1);
   const [picks, setPicks] = React.useState<Record<string, number>>(resume?.picks ?? {});
   const keep = (at: number, now: Record<string, number>) => {
-    onKeep?.({ n, r: run.current, at: Date.now(), q: questions.map((x) => x.key), p: questions.map((x) => now[x.key] ?? -1), i: at }, questions);
+    onKeep?.({ n, r: run.current, at: Date.now(), q: questions.map((x) => x.key), p: questions.map((x) => now[x.key] ?? -1), h: questions.map((x) => optionsPrint(x.options)), i: at }, questions);
   };
   const choose = (key: string, option: number) => {
     const now = { ...picks, [key]: option };
@@ -310,16 +311,15 @@ function KeptQuiz({ where, testKey, title, questions, kept, whole, onDone, submi
   React.useEffect(() => onOpen(), [onOpen]);
   // Decided once, on the first look.
   const [start] = React.useState(() => {
-    const tries = state?.study.tests[testKey]?.tries ?? 0;
     const open = currentTry(kept ?? null, state, testKey);
-    const pool = new Map([...(kept?.key === testKey && !whole ? kept.questions : []), ...questions].map((q) => [q.key, q] as const));
-    const back = open ? resumeOn(open, [...pool.values()], (q) => q.key, whole) : null;
-    return { n: open && back ? open.n : tries, resume: open && back ? { ...back, r: open.r } : null };
+    const back = open ? resumeOn(open, questions, (q) => q.key, whole) : null;
+    return { ...currentRun(kept ?? null, state, testKey), resume: back };
   });
   return (
     <QuizRunner
       sitting={testSitting(me.data?.id, start.n)}
       n={start.n}
+      r={start.r}
       resume={start.resume}
       onKeep={(open, asked) => keeper.keep({ key: testKey, title, open, questions: asked })}
       title={title}
@@ -377,15 +377,24 @@ export function CheckpointScreen() {
   // No internet: the questions this phone kept with the answers are enough to go on.
   const paper = q.data ?? (kept && (q.isError || q.fetchStatus === "paused") ? kept : null);
   const gate = useReadyToOpen(kept);
-  // Started on another device after this phone loaded its questions: ask once for that same round.
+  // The server's round is not this try's (started on another device, or not sent from here yet): tell the
+  // server where the student is and ask once more. Its questions are the ones shown, never the phone's old copy.
   const theirs = q.data ? currentTry(kept ?? null, learn.data?.state, q.data.key) : null;
-  const have = new Set([...(q.data?.questions ?? []), ...(kept?.questions ?? [])].map((x) => x.key));
+  const have = new Set((q.data?.questions ?? []).map((x) => x.key));
   const [asked, setAsked] = React.useState(false);
   const lacking = gate.ready && !asked && !!theirs?.q.some((k) => !have.has(k)) && q.fetchStatus !== "paused";
-  const refetch = q.refetch;
+  const askAgain = React.useEffectEvent(async () => {
+    const key = q.data?.key;
+    try {
+      if (theirs && key) await saveLearn(qc, (s) => withOpen(s, key, theirs));
+      await q.refetch();
+    } finally {
+      setAsked(true);
+    }
+  });
   React.useEffect(() => {
-    if (lacking) void refetch().finally(() => setAsked(true));
-  }, [lacking, refetch]);
+    if (lacking) void askAgain();
+  }, [lacking]);
   if (!paper || !gate.ready || lacking) return <QuizWait what="this checkpoint" failed={q.failureCount > 0} error={q.isError && kept !== undefined ? q.error : null} onRetry={() => void q.refetch()} onClose={close} />;
   return (
     <KeptQuiz

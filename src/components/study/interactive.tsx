@@ -6,7 +6,7 @@ import { HowToButton } from "@/components/help/how-to";
 import { ArrowLeft, ArrowRight, Check, Eye, Layers, RotateCcw, X } from "lucide-react";
 import { istToday, recordTest } from "@/lib/learn/engine";
 import { getLearnState, learnOwner, setLearnState, SLOW_SAVE_MS } from "@/lib/learn/store";
-import { begun, cleanOpen, resumeOn, type OpenTest } from "@/lib/study/open-test";
+import { begun, cleanOpen, optionsPrint, resumeOn, runFrom, type OpenTest } from "@/lib/study/open-test";
 import type { Card, Mcq } from "@/lib/study/types";
 import { noteAnswers, orderFor, useHistoryPrefetch } from "@/lib/history/client";
 import type { HistoryTool } from "@/lib/history/order";
@@ -265,10 +265,16 @@ function YourAnswer({ m, pick, className }: { m: Mcq; pick: number | undefined; 
 /** A stable id for a study question in the answer history (its text, hashed). */
 export { mcqKey };
 
+/** What is stored for this test's current try, also one just cleared with "Start again". */
+function storedTest(testKey: string): OpenTest | undefined {
+  const study = getLearnState()?.study;
+  return study ? cleanOpen(study.open, study.tests)?.[testKey] : undefined;
+}
+const runNow = (testKey: string) => runFrom(storedTest(testKey), getLearnState()?.study.tests[testKey]?.tries);
+
 /** The test the student left unfinished (kept with their study progress), or null. Not during the first paint of a page. */
 export function openTestOf(testKey: string): OpenTest | null {
-  const study = getLearnState()?.study;
-  const o = study ? cleanOpen(study.open, study.tests)?.[testKey] : null;
+  const o = storedTest(testKey);
   return begun(o) ? o : null;
 }
 
@@ -330,13 +336,13 @@ export function TestRunner({
   const [first] = React.useState(() => (autoStart ? readKept() : null));
   const [resumed, setResumed] = React.useState(!!first);
   // Which try this is (n) and which "Start again" inside it (r).
-  const run = React.useRef({ n: first?.n ?? getLearnState()?.study.tests[moduleId]?.tries ?? 0, r: first?.r ?? 0 });
+  const run = React.useRef(first ? { n: first.n, r: first.r } : runNow(moduleId));
   const [items, setItems] = React.useState(first?.items ?? given);
   // Set when "Try again" has nothing left to ask (every question already right).
   const [allRight, setAllRight] = React.useState(false);
   const sent = React.useRef(false);
   // Options are shown in a new order each attempt (the same after reopening, and in the app); picks stay the original places.
-  const sittingNow = () => testSitting(learnOwner(), getLearnState()?.study.tests[moduleId]?.tries);
+  const sittingNow = () => testSitting(learnOwner(), runNow(moduleId).n);
   const [sitting, setSitting] = React.useState(() => (first ? testSitting(learnOwner(), first.n) : sittingNow()));
   const orderOf = (m: Mcq) => optionOrder(m.options, sitting, mcqKey(moduleId, m));
   const reorder = () => {
@@ -344,7 +350,7 @@ export function TestRunner({
     const next = retry ? retry() : orderFor(historyTool, given, (m) => mcqKey(moduleId, m));
     if (!next.length) return false;
     setItems(next);
-    run.current = { n: getLearnState()?.study.tests[moduleId]?.tries ?? 0, r: 0 };
+    run.current = runNow(moduleId);
     setResumed(false);
     return true;
   };
@@ -355,7 +361,7 @@ export function TestRunner({
     const s = getLearnState();
     if (!s || (!now.empty && !Object.keys(now.picks).length)) return;
     const list = now.items ?? items;
-    const o: OpenTest = { ...run.current, at: Date.now(), q: list.map(keyOf), p: list.map((_, k) => now.picks[k] ?? -1), i: Math.max(0, now.i) };
+    const o: OpenTest = { ...run.current, at: Date.now(), q: list.map(keyOf), p: list.map((_, k) => now.picks[k] ?? -1), h: list.map((m) => optionsPrint(m.options)), i: Math.max(0, now.i) };
     setLearnState({ ...s, study: { ...s.study, open: { ...cleanOpen(s.study.open, s.study.tests), [moduleId]: o } } }, { waitMs: SLOW_SAVE_MS });
   };
   const setI = (to: number) => {
@@ -369,7 +375,8 @@ export function TestRunner({
   };
   /** "Start again": the kept answers go, here and on the student's other devices. */
   const restart = () => {
-    const r = run.current.r + 1;
+    const was = runNow(moduleId);
+    const r = Math.max(run.current.r, was.n === run.current.n ? was.r : 0) + 1;
     const next = retry ? retry() : given;
     const list = next.length ? next : items;
     const n = run.current.n;

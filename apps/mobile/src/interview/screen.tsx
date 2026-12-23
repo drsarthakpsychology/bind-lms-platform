@@ -12,7 +12,7 @@ import { useMe } from "@/api/queries";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/drafts";
 import { QuietError } from "@/library/kit";
 import { isSoon, moveError, play } from "@/practise/api";
-import { comeBackTo, joinAnswer, type KeptAnswer, type KeptInterview, type KeptQuestion, type Stage, type StoredInterview } from "./keep";
+import { backLine, comeBackTo, joinAnswer, type KeptAnswer, type KeptInterview, type KeptQuestion, type Stage, type StoredInterview } from "./keep";
 import { toast } from "@/ds/toast";
 
 /** GET /prep/interview: a fresh panel (the website's pickPanel). The rubric and model answer come only after answering. */
@@ -362,7 +362,7 @@ export function InterviewScreen() {
     <PlayShell testID="interview-run" done={idx + (stage === "check" ? 1 : 0)} total={panel.length} onClose={close} footer={footer}>
       {resumed ? (
         <View testID="interview-back-again" style={{ gap: space[1] }}>
-          <T v="small">You are back where you stopped. Your answers are kept.</T>
+          <T v="small">{backLine(q.data?.resume?.topped && q.data.resume.sessionId === sessionId)}</T>
           <Button kind="text" label="Start again" icon={<RotateCcw size={18} color={c.link} />} onPress={startAgain} testID="interview-restart" />
         </View>
       ) : null}

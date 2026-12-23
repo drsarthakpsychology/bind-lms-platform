@@ -19,6 +19,7 @@ import { Pill, StateMark, Tile } from "@/screens/learn/parts";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { Blocks, splitTag, type BlockContext } from "@/study/blocks";
+import { optionsPrint } from "@/study/open-test";
 import { LinkPress, plainText, Rich, TermPress } from "@/study/rich";
 import { useDraft } from "@/lib/drafts";
 import { useOnce } from "@/lib/once";
@@ -76,12 +77,13 @@ function Practice({ items, keyBase, where }: { items: Mcq[]; keyBase: string; wh
   const [picks, setPicks] = React.useState<Record<number, number>>({});
   const [back, setBack] = React.useState(false);
   // Kept on the phone until every question is answered or the student starts again (by question, so a changed set never mixes them up).
-  const byKey = (now: Record<number, number>) => Object.fromEntries(items.flatMap((m, i) => (now[i] === undefined ? [] : [[studyKey(keyBase, m.q), now[i]]])));
+  const byKey = (now: Record<number, number>) => Object.fromEntries(items.flatMap((m, i) => (now[i] === undefined ? [] : [[studyKey(keyBase, m.q), [now[i]!, optionsPrint(m.options)] as [number, string]]])));
   const left = Object.keys(picks).length < items.length;
-  const kept = useDraft<{ picks?: Record<string, number> }>(`check:${keyBase}`, { picks: left && Object.keys(picks).length ? byKey(picks) : undefined }, (d) => {
+  const kept = useDraft<{ picks?: Record<string, [number, string]> }>(`check:${keyBase}`, { picks: left && Object.keys(picks).length ? byKey(picks) : undefined }, (d) => {
     const was = Object.fromEntries(items.flatMap((m, i) => {
       const p = d.picks?.[studyKey(keyBase, m.q)];
-      return typeof p === "number" && m.options[p] !== undefined ? [[i, p]] : [];
+      // A pick is only a place: dropped when the options were edited since.
+      return Array.isArray(p) && m.options[p[0]] !== undefined && p[1] === optionsPrint(m.options) ? [[i, p[0]]] : [];
     }));
     if (!Object.keys(was).length) return;
     setPicks((now) => ({ ...was, ...now }));

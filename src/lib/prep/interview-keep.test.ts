@@ -6,7 +6,9 @@ const h = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => h.db }));
 
-import { comeBackTo, joinAnswer, splitAnswer, type KeptInterview, type StoredInterview } from "./interview-keep";
+import { backLine, comeBackTo, joinAnswer, splitAnswer, type KeptInterview, type StoredInterview } from "./interview-keep";
+import { interviewStart } from "./interview-start";
+import { INTERVIEWS } from "./bank";
 import { completeInterview, loadInterviewHistory, loadUnfinishedInterview, saveInterviewProgress } from "./server";
 
 const qs = ["a", "b", "c"].map((id) => ({ id, category: "x", question: id, followUp: null }));
@@ -68,9 +70,45 @@ describe("the account's copy", () => {
     expect([[...hist.seen], hist.ended]).toEqual([["a"], [S]]);
   });
 
-  it("one left with nothing finished is removed on Start again", async () => {
+  it("one left with nothing finished is closed empty on Start again: no device reopens it, and it counts nowhere", async () => {
     await saveInterviewProgress("u", S, { ...ans("a", "x"), open: true }, ["a", "b"], at(1));
     await completeInterview("u", S);
-    expect(db().tables.prep_interview_sessions).toEqual([]);
+    expect(await loadUnfinishedInterview("u")).toBeNull();
+    // The second device: its kept copy, and words it still sends.
+    await saveInterviewProgress("u", S, { ...ans("a", "late"), open: true }, ["a", "b"], at(2));
+    const hist = await loadInterviewHistory("u");
+    expect(hist).toEqual({ sessions: 0, seen: new Set(), ended: [S] });
+    expect(comeBackTo(kept(), null, hist.ended)).toBeNull();
+    expect(db().tables.prep_interview_sessions).toMatchObject([{ complete: true, items: [], score: null }]);
+  });
+
+  it("words that arrive after Start again find it closed", async () => {
+    await completeInterview("u", S, at(1));
+    await saveInterviewProgress("u", S, { ...ans("a", "late"), open: true }, ["a", "b"], at(2));
+    expect(await loadUnfinishedInterview("u")).toBeNull();
+  });
+
+  it("a second device that finishes one ended elsewhere still gets its score", async () => {
+    await completeInterview("u", S, at(1));
+    await saveInterviewProgress("u", S, ans("a"), ["a", "b"], at(2));
+    expect(await completeInterview("u", S, at(3))).toEqual({ saved: true, score: 50 });
+  });
+
+  it("half done before the question list was kept: opens at the next question with new ones, never as finished", async () => {
+    const [x, y] = [INTERVIEWS.find((q) => q.category === "motivation")!, INTERVIEWS.find((q) => q.category === "academic")!];
+    db().tables.prep_interview_sessions = [{ id: "1", user_id: "u", session_id: S, complete: false, score: null, created_at: at(1).toISOString(), updated_at: at(1).toISOString(), items: [ans(x.id), ans(y.id)] }];
+    const start = await interviewStart("u", null);
+    expect(start.resume!.topped).toBe(true);
+    expect(new Set(start.resume!.questions.map((q) => q.category)).size).toBe(5);
+    const back = comeBackTo(null, start.resume, start.ended)!;
+    expect(back).toMatchObject({ i: 2, stage: "answer", main: "" });
+    expect(back.done.map((d) => d.id)).toEqual([x.id, y.id]);
+    expect(backLine(true)).toMatch(/next questions are new/);
+    // From the next save the list is kept, and stays the same.
+    const ids = back.questions.map((q) => q.id);
+    await saveInterviewProgress("u", S, { ...ans(ids[2]!, "typed"), open: true }, ids, at(2));
+    const again = (await interviewStart("u", null)).resume!;
+    expect(again.questions.map((q) => q.id)).toEqual(ids);
+    expect(again.topped).toBeUndefined();
   });
 });

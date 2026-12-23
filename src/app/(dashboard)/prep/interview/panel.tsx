@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, BadgeCheck, Mic, MicOff, RotateCcw, Sparkles, TriangleAlert, Users } from "lucide-react";
 import { MicNote } from "@/components/permissions/mic";
 import { selfScore, type SelfScore } from "@/lib/prep/interview";
-import { comeBackTo, joinAnswer, splitAnswer, type KeptInterview, type KeptQuestion, type StoredInterview } from "@/lib/prep/interview-keep";
+import { backLine, comeBackTo, joinAnswer, splitAnswer, type KeptInterview, type KeptQuestion, type StoredInterview } from "@/lib/prep/interview-keep";
 import { clearDraft, readDraft, writeDraft } from "@/lib/drafts/store";
 import { cn } from "@/lib/utils";
 import { ToolHeader } from "@/components/help/tool-header";
@@ -441,7 +441,7 @@ function Panel({ questions: initial, saving, resume = null, ended = [], userId =
     <div className="space-y-5">
       {resumed && editTarget === null ? (
         <div role="status" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-[var(--ds-radius)] bg-[var(--ds-tint)] px-4 py-2 text-sm">
-          <span className="min-w-0">You are back where you stopped. Your answers are kept.</span>
+          <span className="min-w-0">{backLine(resume?.topped && resume.sessionId === sessionId)}</span>
           <button type="button" onClick={startAgain} className="inline-flex min-h-11 items-center gap-1.5 font-semibold underline underline-offset-4">
             <RotateCcw className="size-4" aria-hidden /> Start again
           </button>
