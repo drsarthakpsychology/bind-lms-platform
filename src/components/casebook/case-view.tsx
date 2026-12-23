@@ -1,5 +1,6 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
 import * as React from "react";
 import Link from "next/link";
 import { ArrowLeft, BookOpen, RotateCcw } from "lucide-react";
@@ -141,6 +142,8 @@ export function CaseView({ activity: a, moduleTitle, serverState, save, isAdmin 
       ) : (
         <CasePlayer key={round} activity={a} tier={tier} onDone={done} />
       )}
+
+      <AskHere place={{ at: "case", page: a.title }} />
 
       <p className="text-xs text-muted-foreground">Cases are fictional.</p>
     </div>

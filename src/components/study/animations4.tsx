@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { Rich } from "./rich";
 import { trackLearn } from "@/lib/learn/track";
 import { card, choiceCls, label, statusCls } from "./animations3";
-import { StepPicker } from "./pacing";
+import { StepPicker, StickyPicture } from "./pacing";
 import { Arrow, C, E, L, Label, P, R, Sheet } from "@/components/sketch/ink";
 
 /**
@@ -498,7 +498,8 @@ export function Strange({ d }: { d: StrangeData }) {
   return (
     <figure className={card}>
       <p className={label}>{d.title ? <Rich text={d.title} /> : "Ainsworth's Strange Situation"}</p>
-      <Sheet name="strange" w={320} h={176} label={`${SS_STEPS[ep].name}. ${sty.name} infant: ${sty.acts[ep]}`} className="mx-auto mt-3 max-w-[32rem]">
+      <StickyPicture>
+      <Sheet name="strange" w={320} h={176} label={`${SS_STEPS[ep].name}. ${sty.name} infant: ${sty.acts[ep]}`} className="mx-auto max-w-[32rem]">
         <R k="ss-room" x={6} y={22} w={308} h={112} sw={2} fill={C.paper} fillStyle="solid" />
         <R k="ss-door" x={290} y={46} w={24} h={68} sw={2} fill={C.soft} gap={4} />
         <Label x={302} y={40} size={12} anchor="middle" bold={false}>door</Label>
@@ -529,6 +530,7 @@ export function Strange({ d }: { d: StrangeData }) {
         <rect x="168" y="150" width="140" height="8" rx="2" fill={C.red} style={{ transform: `scaleX(${upset})`, transformBox: "fill-box", transformOrigin: "0 50%", transition: "transform 700ms var(--ease-out-expo)" }} />
         <Label x={310} y={172} size={12} anchor="end" bold={false}>{mood}</Label>
       </Sheet>
+      </StickyPicture>
       <div className="mt-3 grid gap-2 sm:grid-cols-4" role="group" aria-label="Attachment style">
         {STYLES.map((x) => (
           <button key={x.id} type="button" aria-pressed={style === x.id} className={choiceCls(style === x.id)} onClick={() => { setStyle(x.id); trackLearn({ type: "widget", kind: "strange", item: x.id }); }}>{x.name}</button>

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { MessageCircle, UsersRound } from "lucide-react";
 
@@ -57,6 +58,9 @@ export function MySchedule({ data, actions }: { data: ClinicMyRound; actions: Sc
               </li>
             ))}
           </ul>
+          <Link href="/team" className={cn(textButton, "self-start")}>
+            Call or message my team
+          </Link>
         </section>
       ) : null}
 
@@ -184,7 +188,7 @@ export function MyOpdTeamRow() {
   if (!meta) return null;
   return (
     <RowList>
-      <Row href="/opd?view=availability" icon={<UsersRound />} title="My OPD team" meta={meta} />
+      <Row href="/team" icon={<UsersRound />} title="My team" meta={meta} />
     </RowList>
   );
 }

@@ -481,6 +481,7 @@ export function AdminTeamsScreen() {
   return (
     <Screen testID="admin-teams" title="OPD teams" onRefresh={refresh} refreshing={refreshing}>
       <ScrollTabs<Tab> tabs={[{ id: "teams", name: "Teams" }, { id: "schedule", name: "Schedule" }]} value={tab} onChange={setTab} />
+      <Button kind="quiet" label="Team updates" onPress={() => go("/admin/clinic/team-updates")} testID="teams-updates-open" />
       {tab === "teams" ? <TeamsTab /> : <ScheduleTab />}
     </Screen>
   );

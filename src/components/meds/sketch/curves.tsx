@@ -1,7 +1,6 @@
 "use client";
 
-import * as React from "react";
-import { Arrow, C, Choice, Cv, Fact, Figure, L, Label, P, R, Say, Sheet } from "@/components/sketch/ink";
+import { C, Cv, Fact, Figure, L, Label, R, Say, Sheet } from "@/components/sketch/ink";
 
 /* -------------------------------------------------------------- shared axes */
 
@@ -17,93 +16,6 @@ function Axes({ k, yTitle }: { k: string; yTitle: string }) {
       <L k={`${k}-y`} x1={X0} y1={Y0 + 4} x2={X0} y2={TOP - 14} sw={2} />
       <Label x={X0 + 8} y={TOP - 18} size={14}>{yTitle}</Label>
     </>
-  );
-}
-
-/* ---------------------------------------------------------------- half-life */
-
-type HalfView = "one" | "regular";
-
-/** Level after a single dose (100 at the start), sampled across six half-lives. */
-function oneDose(): [number, number][] {
-  const pts: [number, number][] = [[X0, Y0], [X0 + 5, Y0 - 150]];
-  for (let t = 0.2; t <= 6.001; t += 0.2) pts.push([X0 + 5 + t * 50, Y0 - 150 * Math.pow(0.5, t)]);
-  return pts;
-}
-
-/** A dose every half-life: each adds half the steady-state peak, then the level halves. */
-function regular(): string {
-  let level = 0;
-  let d = `M${X0} ${Y0}`;
-  for (let n = 0; n < 6; n++) {
-    const x = X0 + n * 50;
-    level += 50;
-    d += ` L${x + 3} ${Y0 - level * 1.5}`;
-    for (let t = 0.2; t <= 1.001; t += 0.2) d += ` L${x + 3 + t * 47} ${Y0 - level * Math.pow(0.5, t) * 1.5}`;
-    level *= 0.5;
-  }
-  return d;
-}
-
-export function HalfLifeSketch({ title, hl, meaning }: { title: string; hl: string; meaning: string }) {
-  const [view, setView] = React.useState<HalfView>("regular");
-  const one = view === "one";
-  return (
-    <Figure title={title}>
-      <Sheet name="half-life" w={380} h={250} label={one ? "One dose halving with each half-life" : "Regular doses building up to a steady level"}>
-        <Axes k="hl" yTitle="level in the blood" />
-        {[0, 1, 2, 3, 4, 5, 6].map((t) => (
-          <Label key={t} x={X0 + t * 50} y={Y0 + 18} size={13} anchor="middle" bold={false}>{String(t)}</Label>
-        ))}
-        {one ? (
-          <>
-            <Cv k="one" pts={oneDose()} stroke={C.blue} sw={2.6} single rough={0.5} />
-            {[1, 2, 3].map((t) => {
-              const x = X0 + 5 + t * 50;
-              const y = Y0 - 150 * Math.pow(0.5, t);
-              return (
-                <g key={t}>
-                  <L k={`drop${t}`} x1={x} y1={y} x2={x} y2={Y0} stroke={C.soft} sw={1} single dash="3 4" />
-                  <Label x={x + 6} y={y - 8} size={14}>{`${Math.round(100 * Math.pow(0.5, t))}%`}</Label>
-                </g>
-              );
-            })}
-            <Label x={X0 + 12} y={TOP + 8} size={14}>100%</Label>
-            <Label x={(X0 + X1) / 2} y={244} size={14} anchor="middle">half-lives after one dose</Label>
-          </>
-        ) : (
-          <>
-            <L k="steady" x1={X0} y1={Y0 - 150} x2={X1} y2={Y0 - 150} stroke={C.ink} sw={1.4} single dash="6 5" />
-            <Label x={X1} y={Y0 - 158} size={14} anchor="end">steady state</Label>
-            <R k="settle" x={X0 + 200} y={TOP} w={50} h={Y0 - TOP} stroke="none" fill={C.lime} gap={6} fw={1.4} />
-            <P k="regular" d={regular()} stroke={C.blue} sw={2.6} single rough={0.4} />
-            {[0, 1, 2, 3, 4, 5].map((n) => (
-              <Arrow key={n} k={`dose${n}`} from={[X0 + n * 50 + 3, Y0 + 2]} to={[X0 + n * 50 + 3, Y0 - 12]} stroke={C.ink} sw={1.2} />
-            ))}
-            <Label x={(X0 + X1) / 2} y={244} size={14} anchor="middle">half-lives, one dose each</Label>
-          </>
-        )}
-      </Sheet>
-      <Choice
-        label="Doses"
-        value={view}
-        onChange={setView}
-        options={[
-          { id: "one", name: "One dose" },
-          { id: "regular", name: "Regular doses" },
-        ]}
-      />
-      <Say live>
-        <p>
-          {one
-            ? "After a dose, the level halves once every half-life: half after one, a quarter after two. After 4 to 5 half-lives almost none is left."
-            : "Each dose adds to what is left of the last. Levels build up and settle (steady state) after about 4 to 5 half-lives: the shaded band."}
-        </p>
-      </Say>
-      <Fact>
-        Half-life: {hl}. {meaning}
-      </Fact>
-    </Figure>
   );
 }
 

@@ -6,6 +6,7 @@ import { lastReplyBy, type LastReplyBy } from "./last-reply";
 import { loadStudentHiddenIds } from "@/lib/people/hidden-ids";
 import { currentTestScope } from "@/lib/test-mode/server";
 import { canSeeAuthor } from "@/lib/test-mode/rules";
+import { publicPlace, readTopic, type DoubtPlace } from "./place";
 
 /** Test mode: a test student's posts show only to itself and its own admin in test mode. */
 async function authorFilter(viewerId: string): Promise<(authorId: string) => boolean> {
@@ -26,6 +27,10 @@ export type DoubtListItem = {
   /** Who answered last: the VIBHA team ("faculty") or a student. Null with no answers. */
   lastReplyBy?: LastReplyBy;
   createdAt: string;
+  /** Where it was asked from. Others see only the page; the asker and admins see the question and pick too. */
+  place?: DoubtPlace;
+  /** The answer, for the asker at the place they asked (loadMySpots only). */
+  answer?: { body: string; by: LastReplyBy };
 };
 
 export type DoubtReply = {
@@ -50,10 +55,51 @@ export type DoubtThread = {
   author: string;
   mine: boolean;
   createdAt: string;
+  place?: DoubtPlace;
   replies: DoubtReply[];
 };
 
 const nameOf = (p: { name?: string | null; email?: string | null } | undefined) => (p ? displayName(p.name ?? null, String(p.email ?? "")) : "A student");
+
+/** The stored topic column as a topic line and, when asked from a page, the place. */
+function topicFields(stored: string | null, full: boolean): { topic: string | null; place?: DoubtPlace } {
+  const { topic, place } = readTopic(stored);
+  return place ? { topic, place: full ? place : publicPlace(place) } : { topic };
+}
+
+/** One student's own doubts asked from a page or a question, newest first, each with its answer. */
+export async function loadMySpots(userId: string): Promise<DoubtListItem[]> {
+  const admin = createAdminClient();
+  const { data: rows, error } = await admin.from("doubts").select("id, title, topic, kind, status, cohort_id, user_id, solved_reply_id, created_at").eq("user_id", userId).like("topic", "at:%").order("created_at", { ascending: false }).limit(100);
+  if (error || !rows?.length) return [];
+  const { data: replies } = await admin.from("doubt_replies").select("id, doubt_id, user_id, body, hidden, created_at").in("doubt_id", rows.map((d) => d.id as string)).order("created_at", { ascending: true });
+  const shown = (replies ?? []).filter((r) => !r.hidden);
+  const ids = [...new Set(shown.map((r) => r.user_id as string))];
+  const { data: roles } = ids.length ? await admin.from("profiles").select("id, role").in("id", ids) : { data: [] as { id: string; role: string | null }[] };
+  const team = new Set((roles ?? []).filter((p) => p.role === "admin").map((p) => p.id as string));
+  return rows
+    .filter((d) => d.status !== "hidden")
+    .map((d) => {
+      const mine = shown.filter((r) => r.doubt_id === d.id && r.user_id !== userId);
+      // The one marked as solving it, else the team's latest, else the latest.
+      const best = mine.find((r) => r.id === d.solved_reply_id) ?? [...mine].reverse().find((r) => team.has(r.user_id as string)) ?? mine.at(-1);
+      const by: LastReplyBy = best ? (team.has(best.user_id as string) ? "faculty" : "student") : null;
+      return {
+        id: d.id as string,
+        title: d.title as string,
+        ...topicFields(d.topic as string | null, true),
+        kind: (d.kind as "doubt" | "complaint") ?? "doubt",
+        status: (d.status as "open" | "solved" | "hidden") ?? "open",
+        cohortId: (d.cohort_id as string | null) ?? null,
+        author: "You",
+        mine: true,
+        replies: mine.length,
+        lastReplyBy: by,
+        createdAt: d.created_at as string,
+        ...(best ? { answer: { body: best.body as string, by } } : {}),
+      };
+    });
+}
 
 /** True when the doubts tables exist yet. */
 export async function doubtsReady(): Promise<boolean> {
@@ -103,7 +149,7 @@ export async function loadDoubts(opts: { userId: string; isAdmin: boolean; cohor
   return rows.map((d) => ({
     id: d.id as string,
     title: d.title as string,
-    topic: (d.topic as string | null) ?? null,
+    ...topicFields(d.topic as string | null, opts.isAdmin || d.user_id === opts.userId),
     kind: (d.kind as "doubt" | "complaint") ?? "doubt",
     status: (d.status as "open" | "solved" | "hidden") ?? "open",
     cohortId: (d.cohort_id as string | null) ?? null,
@@ -146,7 +192,7 @@ export async function loadDoubt(id: string, opts: { userId: string; isAdmin: boo
     id: d.id as string,
     title: d.title as string,
     body: (d.body as string) ?? "",
-    topic: (d.topic as string | null) ?? null,
+    ...topicFields(d.topic as string | null, opts.isAdmin || mine),
     kind: (d.kind as "doubt" | "complaint") ?? "doubt",
     status: (d.status as "open" | "solved" | "hidden") ?? "open",
     cohortId: (d.cohort_id as string | null) ?? null,

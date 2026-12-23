@@ -893,3 +893,20 @@ export type SignOutDeviceBody = { kind: "browser" | "phone"; id: string };
 /** canCheck=false: nothing safe to read shows it (always "unknown"); `note` is a plain line for the owner. */
 export type DatabaseStep = { id: string; title: string; turnsOn: string; state: "applied" | "waiting" | "unknown"; canCheck: boolean; note?: string; file?: string };
 export type DatabaseSteps = { checkedAt: string; steps: DatabaseStep[]; waiting: number };
+
+/** GET /admin/need-help: students of running batches who need help, and why. Admins only. */
+export type NeedHelpReason = "attendance" | "quiet" | "cases" | "assignments";
+export type AdminNeedHelpStudent = {
+  id: string;
+  name: string;
+  email: string;
+  rollNumber: string | null;
+  /** Running batches only. */
+  cohorts: string[];
+  reasons: { key: NeedHelpReason; label: string }[];
+};
+export type AdminNeedHelp = {
+  students: AdminNeedHelpStudent[];
+  /** Reasons that could not be checked just now. */
+  unchecked: NeedHelpReason[];
+};

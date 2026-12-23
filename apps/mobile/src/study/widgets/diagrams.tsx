@@ -1,20 +1,19 @@
 import * as React from "react";
 import { View } from "react-native";
 import Animated, { Easing, useAnimatedProps, useReducedMotion, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
-import { Circle, G, SvgXml } from "react-native-svg";
+import Svg, { Circle, G, Line, SvgXml, Text as SvgText } from "react-native-svg";
 
 import { reasonOf } from "@/api/errors";
-import type { CurveData, FigureData, FlowData, LayersData, SynapseData } from "@/api/contract";
+import type { Figure, FigureData, FlowData, LayersData, SynapseData } from "@/api/contract";
 import { useFigure } from "@/api/queries";
 import { Button } from "@/ds/button";
-import { Row, RowList, Skeleton } from "@/ds/parts";
-import { Slider } from "@/ds/slider";
+import { Skeleton } from "@/ds/parts";
 import { T } from "@/ds/text";
 import { haptic } from "@/lib/haptics";
 import { finite, safeSvgXml } from "@/lib/svg-safe";
-import { Seen, TraceInk } from "@/motion";
+import { Press, Seen, TraceInk } from "@/motion";
 import { Arrow, C, E, L, Label, P, R, SketchSheet, fit, plain, wrap } from "@/sketch/ink";
-import { useTheme } from "@/theme";
+import { fonts, space, useTheme } from "@/theme";
 import { Rich } from "../rich";
 import { WidgetFrame } from "./frame";
 
@@ -28,33 +27,45 @@ const W = 320;
 
 /* --------------------------------------------------------------- moodline */
 
-const ML_LINE = { stroke: C.blue, sw: 2.2 };
+const ML_LINE = { stroke: C.blue, sw: 2.6, single: true, rough: 0.3 };
 
-const ML_H = 150;
-const mlX = (i: number, n: number) => 28 + (i * (W - 48)) / Math.max(1, n - 1);
-function moodPoints(series: number[]): [number, number][] {
-  const max = Math.max(...series, 1);
-  const min = Math.min(...series, 0);
-  return series.map((v, i) => [mlX(i, series.length), 20 + ((max - v) / Math.max(1, max - min)) * (ML_H - 50)]);
-}
+const ML_H = 176;
+const ML_L = 82;
+const mlX = (i: number, n: number) => ML_L + 10 + (i * (W - ML_L - 22)) / Math.max(1, n - 1);
+const mlY = (v: number) => 4 + ((3 - v) / 6) * (ML_H - 28);
+const moodPoints = (series: number[]): [number, number][] => series.map((v, i) => [mlX(i, series.length), mlY(Math.max(-3, Math.min(3, v)))]);
+/** Each zone is named in the margin, so the line never runs through a word. */
+const ZONES: { name: string[]; from: number; to: number; fill?: string }[] = [
+  { name: ["mania"], from: 3, to: 2, fill: C.red },
+  { name: ["hypomania"], from: 2, to: 1 },
+  { name: ["usual self"], from: 1, to: -1 },
+  { name: ["low mood"], from: -1, to: -2 },
+  { name: ["major", "depression"], from: -2, to: -3, fill: C.soft },
+];
 
 export function Moodline({ series, labels }: { series: number[]; labels?: string[] }) {
   const h = ML_H;
-  const x = (i: number) => mlX(i, series.length);
   // Kept while the numbers are the same list, so the line that draws itself is not rebuilt.
-  const line = React.useMemo(() => ({ t: "curve" as const, pts: moodPoints(series) }), [series]);
-  const pts = line.pts;
+  const pts = React.useMemo(() => moodPoints(series), [series]);
+  // Straight from point to point: a smoothed line would show a mood nobody recorded.
+  const line = React.useMemo(() => ({ t: "path" as const, d: pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ") }), [pts]);
   return (
     <Seen>
-    <SketchSheet name="moodline" w={W} h={h} label={`A mood chart over ${series.length} points`}>
-      <L k="ml-axis" x1={20} y1={h - 26} x2={W - 12} y2={h - 26} stroke={C.soft} sw={1.2} />
-      <L k="ml-y" x1={20} y1={14} x2={20} y2={h - 26} stroke={C.soft} sw={1.2} />
+    <SketchSheet name="moodline" w={W} h={h} label={`Mood over time, from minus 3 (very low) to plus 3 (very high): ${series.join(", ")}`}>
+      {ZONES.map((z) => (
+        <React.Fragment key={z.name[0]}>
+          {z.fill ? <R k={`ml-z-${z.name[0]}`} x={ML_L + 2} y={mlY(z.from) + 1} w={W - ML_L - 6} h={mlY(z.to) - mlY(z.from) - 2} stroke="none" fill={z.fill} gap={8} fw={0.8} /> : null}
+          <Label x={ML_L - 6} y={(mlY(z.from) + mlY(z.to)) / 2 + 4 - (z.name.length - 1) * 6.5} size={12} lines={z.name} anchor="end" />
+        </React.Fragment>
+      ))}
+      <L k="ml-y" x1={ML_L} y1={mlY(3)} x2={ML_L} y2={mlY(-3)} sw={1.4} />
+      <L k="ml-axis" x1={ML_L} y1={mlY(0)} x2={W - 6} y2={mlY(0)} stroke={C.soft} sw={1.2} dash="4 4" single />
       {/* The mood line draws itself left to right the first time it is on screen. */}
       <TraceInk k="ml-line" shape={line} o={ML_LINE} />
       {pts.map(([px, py], i) => (
-        <E key={i} k={`ml-p${i}`} cx={px} cy={py} w={6} h={6} fill={C.blue} fillStyle="solid" stroke={C.blue} sw={1} />
+        <E key={i} k={`ml-p${i}`} cx={px} cy={py} w={6} h={6} fill={C.ink} fillStyle="solid" stroke={C.ink} sw={1} />
       ))}
-      {(labels ?? []).map((l, i) => (i < series.length ? <Label key={l + i} x={x(i)} y={h - 8} size={11} anchor="middle" bold={false} color={C.soft}>{l}</Label> : null))}
+      {(labels ?? []).map((l, i, all) => <Label key={l + i} x={ML_L + 10 + (i * (W - ML_L - 22)) / Math.max(1, all.length - 1)} y={h - 7} size={12} anchor={i === 0 ? "start" : i === all.length - 1 ? "end" : "middle"} bold={false} color={C.soft}>{l}</Label>)}
     </SketchSheet>
     </Seen>
   );
@@ -217,78 +228,6 @@ export function LayersWidget({ d }: { d: LayersData }) {
   );
 }
 
-/* ------------------------------------------------------------------ curve */
-
-const gauss = (x: number, m: number, s: number) => Math.exp(-((x - m) ** 2) / (2 * s * s));
-
-export function curvePoints(kind: CurveData["kind"]): { a: [number, number][]; b?: [number, number][]; xLabel: string; yLabel: string } {
-  const N = 40;
-  const xs = Array.from({ length: N + 1 }, (_, i) => i / N);
-  switch (kind) {
-    case "normal":
-      return { a: xs.map((x) => [x, gauss(x, 0.5, 0.15)]), xLabel: "score", yLabel: "how many people" };
-    case "sdt":
-      return { a: xs.map((x) => [x, gauss(x, 0.38, 0.12)]), b: xs.map((x) => [x, gauss(x, 0.62, 0.12)]), xLabel: "signal strength", yLabel: "how often" };
-    case "forgetting":
-      return { a: xs.map((x) => [x, Math.exp(-x * 4) * 0.85 + 0.1]), xLabel: "days since learning", yLabel: "remembered" };
-    case "inverted-u":
-      return { a: xs.map((x) => [x, gauss(x, 0.5, 0.22)]), xLabel: "arousal", yLabel: "performance" };
-    case "dose-response":
-      return { a: xs.map((x) => [x, 1 / (1 + Math.exp(-(x - 0.5) * 12))]), xLabel: "dose", yLabel: "effect" };
-    case "half-life":
-      return { a: xs.map((x) => [x, Math.pow(0.5, x * 4)]), xLabel: "half-lives", yLabel: "left in the body" };
-  }
-}
-
-const CV_H = 200;
-const CV_PAD = { l: 34, r: 12, t: 16, b: 34 };
-const cvX = (x: number) => CV_PAD.l + x * (W - CV_PAD.l - CV_PAD.r);
-const cvY = (y: number) => CV_PAD.t + (1 - y) * (CV_H - CV_PAD.t - CV_PAD.b);
-const CV_A = { stroke: C.blue, sw: 2.4 };
-const CV_B = { stroke: C.red, sw: 2.4 };
-
-export function CurveWidget({ d }: { d: CurveData }) {
-  const h = CV_H;
-  const pad = CV_PAD;
-  const { a, b, xLabel, yLabel } = React.useMemo(() => curvePoints(d.kind), [d.kind]);
-  const [m, setM] = React.useState(50);
-  const sx = cvX;
-  const sy = cvY;
-  // The curves as drawn, steady while the slider moves, so the line that draws itself is not rebuilt.
-  const lineA = React.useMemo(() => ({ t: "curve" as const, pts: a.map(([x, y]) => [cvX(x), cvY(y)] as [number, number]) }), [a]);
-  const lineB = React.useMemo(() => (b ? { t: "curve" as const, pts: b.map(([x, y]) => [cvX(x), cvY(y)] as [number, number]) } : null), [b]);
-  const mx = m / 100;
-  const at = (pts: [number, number][]) => pts.reduce((best, p) => (Math.abs(p[0] - mx) < Math.abs(best[0] - mx) ? p : best), pts[0]!);
-  const here = at(a);
-  const reading =
-    d.kind === "half-life" ? `After ${(mx * 4).toFixed(1)} half-lives, ${Math.round(Math.pow(0.5, mx * 4) * 100)}% is left.` : d.kind === "sdt" ? "Move the line: further right means fewer false alarms but more misses." : d.kind === "forgetting" ? `About ${Math.round(here[1] * 100)}% is remembered at this point without revision.` : `Here: ${Math.round(here[1] * 100)}% of the peak.`;
-  return (
-    <WidgetFrame label="Curve" title={d.title} caption={d.caption} testID="w-curve">
-      <Seen>
-      <SketchSheet name={`curve-${d.kind}`} w={W} h={h} label={`${d.title ? plain(d.title) : d.kind} curve: ${yLabel} against ${xLabel}`}>
-        <L k="cv-x" x1={pad.l} y1={h - pad.b} x2={W - pad.r} y2={h - pad.b} sw={1.4} />
-        <L k="cv-y" x1={pad.l} y1={pad.t} x2={pad.l} y2={h - pad.b} sw={1.4} />
-        {/* The curve draws itself the first time it is on screen; with two, the second follows the first. */}
-        <TraceInk k={`cv-a-${d.kind}`} shape={lineA} o={CV_A} to={lineB ? 0.6 : 1} />
-        {lineB ? <TraceInk k={`cv-b-${d.kind}`} shape={lineB} o={CV_B} from={0.4} /> : null}
-        <L k={`cv-m`} x1={sx(mx)} y1={pad.t} x2={sx(mx)} y2={h - pad.b} stroke={C.ink} sw={1.2} dash="4 4" single />
-        {d.kind !== "sdt" ? <E k="cv-dot" cx={sx(here[0])} cy={sy(here[1])} w={9} h={9} fill={C.lime} fillStyle="solid" sw={1.4} /> : null}
-        <Label x={(pad.l + W - pad.r) / 2} y={h - 10} size={12} anchor="middle" bold={false} color={C.soft}>
-          {xLabel}
-        </Label>
-        <Label x={pad.l + 6} y={pad.t + 10} size={12} bold={false} color={C.soft}>
-          {yLabel}
-        </Label>
-      </SketchSheet>
-      </Seen>
-      <Slider value={m} min={0} max={100} onChange={setM} label={`Move along ${xLabel}`} />
-      <T v="small" tone="muted">
-        {reading}
-      </T>
-    </WidgetFrame>
-  );
-}
-
 /* ---------------------------------------------------------------- synapse */
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -361,10 +300,39 @@ export function highlight(svg: string, id: string | null, color: string): string
   return svg.replace(new RegExp(`data-(part|line)="${id.replace(/[^a-zA-Z0-9_-]/g, "")}"`, "g"), (m) => `${m} stroke="${color}" stroke-width="3.5"`);
 }
 
+/** The numbers beside the drawing, each with a line to its part, laid out by the server exactly as on the website. */
+function Numbers({ m, labels, on, onPick }: { m: NonNullable<Figure["margin"]>; labels: Figure["labels"]; on: string | null; onPick: (id: string) => void }) {
+  const c = useTheme();
+  const r = 12 * m.px;
+  const [vx, , vw] = m.viewBox;
+  return (
+    <Svg width="100%" height="100%" viewBox={m.viewBox.join(" ")} style={{ position: "absolute" }}>
+      {m.at.map((p) => {
+        const l = labels.find((x) => x.id === p.id);
+        if (!l || !Number.isFinite(l.x) || !Number.isFinite(l.y)) return null;
+        const hot = on === p.id;
+        const cx = p.side === "left" ? m.left - r : m.right + r;
+        const line = hot ? c.sk.blue : c.sk.ink;
+        return (
+          <G key={p.id} onPress={() => onPick(p.id)}>
+            <Line x1={p.side === "left" ? cx + r : cx - r} y1={p.y} x2={l.x} y2={l.y} stroke={line} strokeOpacity={hot ? 1 : on ? 0.25 : 0.6} strokeWidth={(hot ? 2.2 : 1.1) * m.px} />
+            <Circle cx={l.x} cy={l.y} r={(hot ? 4 : 2.6) * m.px} fill={line} stroke={c.sk.paper} strokeWidth={m.px} />
+            <Circle cx={p.side === "left" ? (vx + cx) / 2 : (vx + vw + cx) / 2} cy={p.y} r={20 * m.px} fill="transparent" />
+            <Circle cx={cx} cy={p.y} r={r} fill={hot ? c.sk.lime : c.sk.paper} stroke={c.sk.ink} strokeWidth={1.6 * m.px} />
+            <SvgText x={cx} y={p.y + 4 * m.px} textAnchor="middle" fontSize={11 * m.px} fontFamily={fonts.semibold} fill={hot ? c.onLime : c.sk.ink}>
+              {String(p.n)}
+            </SvgText>
+          </G>
+        );
+      })}
+    </Svg>
+  );
+}
+
 export function FigureWidget({ d }: { d: FigureData }) {
   const c = useTheme();
   const q = useFigure(d.id);
-  const [on, setOn] = React.useState<string | null>(d.focus?.[0] ?? null);
+  const [on, setOn] = React.useState<string | null>(d.quiz ? null : (d.focus?.[0] ?? null));
   const [shown, setShown] = React.useState<Set<string>>(new Set());
   const raw = q.data ? (c.dark ? q.data.svg?.dark : q.data.svg?.light) : undefined;
   // safeSvgXml: some valid SVG (marker orient, pointer-events) closes the app on Android.
@@ -377,35 +345,54 @@ export function FigureWidget({ d }: { d: FigureData }) {
     );
   }
   const f = q.data;
-  const [, , vw, vh] = String(f.viewBox ?? "").split(/\s+/).map(Number);
+  const [ax, ay, vw, vh] = String(f.viewBox ?? "").split(/\s+/).map(Number);
   // The server sends each label's website number (n); sort by it so web and app agree. Older answers have no n: keep their order.
   const labels = (Array.isArray(f.labels) ? f.labels.filter((l) => l && typeof l.id === "string") : [])
     .map((l, i) => ({ ...l, num: typeof l.n === "number" && Number.isFinite(l.n) ? l.n : i + 1 }))
     .sort((a, b) => a.num - b.num);
-  const ratio = finite(vw) > 0 && finite(vh) > 0 ? vw! / vh! : 320 / 180;
+  const m = f.margin && f.margin.viewBox.length === 4 && f.margin.viewBox.every(Number.isFinite) && f.margin.viewBox[2] > 0 && f.margin.viewBox[3] > 0 ? f.margin : null;
+  const ratio = m ? m.viewBox[2] / m.viewBox[3] : finite(vw) > 0 && finite(vh) > 0 ? vw! / vh! : 320 / 180;
+  const part = (n: number, of: number) => `${(100 * n) / of}%` as const;
+  const art = m ? { position: "absolute" as const, left: part(finite(ax) - m.viewBox[0], m.viewBox[2]), top: part(finite(ay) - m.viewBox[1], m.viewBox[3]), width: part(finite(vw), m.viewBox[2]), height: part(finite(vh), m.viewBox[3]) } : { width: "100%" as const, height: "100%" as const };
+  const pick = (id: string) => {
+    haptic.select();
+    setOn((o) => (o === id && !d.quiz ? null : id));
+    if (d.quiz) setShown((s) => new Set(s).add(id));
+  };
+  const cur = labels.find((l) => l.id === on);
   return (
     <WidgetFrame label={d.quiz ? "Name the parts" : "Figure"} title={d.title ?? f.title} caption={d.caption ?? f.summary} testID="w-figure">
-      <View accessible accessibilityRole="image" accessibilityLabel={`${f.title}. ${labels.map((l) => l.name).join(", ")}`} style={{ width: "100%", aspectRatio: ratio, backgroundColor: c.sk.paper, borderRadius: 12 }}>
-        {xml ? <SvgXml xml={xml} width="100%" height="100%" /> : null}
+      <View accessible={!m} accessibilityRole="image" accessibilityLabel={`${f.title}. ${d.quiz ? "" : labels.map((l) => l.name).join(", ")}`} style={{ width: "100%", aspectRatio: ratio, backgroundColor: c.sk.paper, borderRadius: 12, overflow: "hidden" }}>
+        <View style={art}>{xml ? <SvgXml xml={xml} width="100%" height="100%" /> : null}</View>
+        {m ? <Numbers m={m} labels={f.labels} on={on} onPick={pick} /> : null}
       </View>
-      <RowList>
+      {cur ? <Rich text={`**${cur.name}.** ${cur.about}`} v="reading" /> : null}
+      {/* Names as chips in two columns, so the picture stays near while a student taps through them. */}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
         {labels.map((l) => {
           const hidden = d.quiz && !shown.has(l.id);
+          const active = on === l.id;
           return (
-            <Row
+            <Press
               key={l.id}
-              title={hidden ? `Part ${l.num}: tap to name it` : `${l.num}. ${l.name}`}
-              meta={hidden ? undefined : l.about}
-              current={on === l.id}
-              chevron={false}
-              onPress={() => {
-                setOn(l.id);
-                if (d.quiz) setShown((s) => new Set(s).add(l.id));
-              }}
-            />
+              style={{ width: "48%", flexGrow: 1 }}
+              accessibilityRole="button"
+              accessibilityLabel={hidden ? `Part ${l.num}: tap to name it` : `${l.num}. ${l.name}`}
+              accessibilityState={{ selected: active }}
+              onPress={() => pick(l.id)}
+              innerStyle={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[2], paddingHorizontal: space[2], paddingVertical: space[1], borderRadius: 10, borderWidth: 1.5, borderColor: active ? c.ink : c.cardLine, backgroundColor: active ? c.sk.lime : c.card }}
+              testID={`part-${l.id}`}
+            >
+              <T v="small" num style={{ fontFamily: fonts.semibold, ...(active ? { color: c.onLime } : {}) }}>
+                {l.num}
+              </T>
+              <T v="small" style={{ flex: 1, ...(active ? { color: c.onLime } : {}) }}>
+                {hidden ? "Tap to name it" : l.name}
+              </T>
+            </Press>
           );
         })}
-      </RowList>
+      </View>
     </WidgetFrame>
   );
 }

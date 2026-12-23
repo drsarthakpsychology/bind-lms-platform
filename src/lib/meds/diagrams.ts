@@ -9,6 +9,8 @@
 import type { Med } from "./types";
 import { mechanismFigure, type Mechanism, type Route } from "./mechanisms";
 import type { MedVisual } from "./visuals";
+import { HALF_HOURS } from "./half-hours";
+import { journeyStops, reachOf } from "@/lib/study/visual-data";
 
 export type SynapseAction = "reuptake" | "gaba" | "calcium" | "enzyme" | "nmda" | "glutamate";
 export type DoseShape = "window" | "targets" | "ceiling";
@@ -24,9 +26,12 @@ export type MedDiagram =
   | { kind: "receptor"; medName: string; receptor: string; pick: ReceptorPick; note: string }
   /** The medicine does not bind this receptor: the body's own messenger (always the full agonist) shown on its own, never with the medicine's name. */
   | { kind: "messenger"; messenger: string; receptor: string; note: string }
-  | { kind: "journey"; medName: string; target: string; routes: Route[]; notes: Record<string, string> | null }
-  | { kind: "synapse"; medName: string; action: SynapseAction; transmitter: string; title: string; caption: string | null }
-  | { kind: "halfLife"; title: string; hl: string; meaning: string }
+  /** `line`: this medicine has nothing special on the way, so the page shows one line and keeps the drawing closed. */
+  | { kind: "journey"; medName: string; target: string; routes: Route[]; notes: Record<string, string> | null; line?: string }
+  /** `also`: a second messenger whose pump the medicine blocks too. */
+  | { kind: "synapse"; medName: string; action: SynapseAction; transmitter: string; title: string; caption: string | null; also?: string }
+  /** `h` and `every`: half-life and dose gap in hours, for a picture in real days. */
+  | { kind: "halfLife"; title: string; hl: string; meaning: string; h?: number; every?: number }
   | { kind: "dose"; title: string; shape: DoseShape; caption: string | null }
   /** `partial`: a D2 partial agonist (aripiprazole): the pathways start partly switched on, never drawn as blocked. */
   | { kind: "pathways"; medName: string; caption: string | null; atypical: boolean; partial: boolean; focus: "nigrostriatal" | null }
@@ -104,7 +109,9 @@ export function visualDiagram(v: MedVisual, med: Pick<Med, "id" | "name">, atypi
       return { kind: "synapse", medName: med.name, action: synapseActionFor(med.id, v.kind, v.data.transmitter), transmitter: v.data.transmitter ?? "messenger", title: str(v.data.title) ?? `What ${med.name} changes at the synapse`, caption: str(v.data.caption) };
     case "curve":
       return v.half
-        ? { kind: "halfLife", title: str(v.data.title) ?? `How long ${med.name} stays in the body`, hl: v.half.hl, meaning: v.half.meaning }
+        ? HALF_HOURS[med.id]
+          ? { kind: "halfLife", title: str(v.data.title) ?? `How long ${med.name} stays in the body`, hl: v.half.hl, meaning: v.half.meaning, ...HALF_HOURS[med.id] }
+          : { kind: "note", text: `Half-life: ${v.half.hl}. ${v.half.meaning}` }
         : { kind: "dose", title: str(v.data.title) ?? med.name, shape: doseShapeFor(med.id), caption: str(v.data.caption) };
     case "pathways":
       return { kind: "pathways", medName: med.name, caption: str(v.data.caption), atypical: atypical && !partial, partial, focus: med.id === "trihexyphenidyl" ? "nigrostriatal" : null };
@@ -121,21 +128,60 @@ export function visualDiagram(v: MedVisual, med: Pick<Med, "id" | "name">, atypi
   }
 }
 
-/** Every picture that exists for one medicine (its page shows one of them, medicinePicture above): its main target, the receptor (or the body's own messenger when the medicine binds no receptor there), the journey through the body, then its own pictures. */
+/** Receptors that are themselves a channel: the lock-and-signal drawing is of another kind of receptor, so it is never used for them. */
+const CHANNEL = /^(GABA-A|NMDA)$/;
+
+/** The second pump a reuptake blocker blocks, when it blocks two in earnest. */
+function secondPump(mech: Mechanism, first: string): string | undefined {
+  for (const t of mech.targets) {
+    const m = /^(Serotonin|Noradrenaline|Dopamine) pump/.exec(t.target);
+    if (m && m[1].toLowerCase() !== first.toLowerCase() && !/weak/i.test(t.action)) return m[1].toLowerCase();
+  }
+  return undefined;
+}
+
+/** What is special about this medicine's way through the body, in one short paragraph. */
+export function journeyLine(name: string, mech: Mechanism): string {
+  const drug = name.toLowerCase();
+  const pct = reachOf(drug, "oral");
+  const start = pct === null ? "Taken by mouth: from the gut to the liver, then the blood, then the brain." : pct >= 95 ? "Taken by mouth. Almost all of the dose reaches the blood." : `Taken by mouth. About ${pct}% of the dose reaches the blood; the rest is not absorbed, or is broken down by the gut wall and the liver first.`;
+  const own = journeyStops({ drug, target: mech.site, notes: mech.notes }, "oral").filter((s) => mech.notes && s.id !== "target" && Object.values(mech.notes).includes(s.text));
+  const iv = mech.routes.includes("iv") ? " It can also be given into a vein, where all of it reaches the blood at once." : "";
+  return `${start}${iv}${own.map((s) => ` **${s.name}:** ${s.text}`).join("")}`;
+}
+
+/**
+ * Every picture that exists for one medicine (its page shows one of them,
+ * medicinePicture above), each fact drawn once: its main target; the receptor (or the body's own messenger), or
+ * the synapse with and without the medicine when it blocks a pump; its study
+ * figure; its own pictures; and the journey through the body, as one line
+ * unless the route is special.
+ */
 export function medicineDiagrams(med: Pick<Med, "id" | "name">, mech: Mechanism | null | undefined, visuals: readonly MedVisual[]): MedDiagram[] {
   const atypical = blocks2A(mech);
   const partial = d2Partial(mech);
+  const own = visuals.map((v) => visualDiagram(v, med, atypical, partial));
+  // A pump blocker has one picture of what it does: the synapse, before and after.
+  const pump = own.find((d) => d.kind === "synapse" && d.action === "reuptake") as Extract<MedDiagram, { kind: "synapse" }> | undefined;
   // Some medicines act on a channel, an enzyme or inside the cell, not at a receptor: no receptor picture for them.
-  const receptor = mech && mech.receptor.name !== "a receptor" ? mech.receptor : null;
+  const receptor = mech && mech.receptor.name !== "a receptor" && !CHANNEL.test(mech.receptor.name) && !pump ? mech.receptor : null;
   const out: MedDiagram[] = [];
   const main = mech?.targets[0];
   if (main) out.push({ kind: "target", medName: med.name, target: main.target, action: main.action, effect: main.effect });
   if (mech && !receptor) out.push({ kind: "note", text: mech.receptor.note });
   if (receptor?.messenger) out.push({ kind: "messenger", messenger: receptor.messenger, receptor: receptor.name, note: receptor.note });
   else if (receptor) out.push({ kind: "receptor", medName: med.name, receptor: receptor.name, pick: receptor.pick, note: receptor.note });
-  const fig = mech ? mechanismFigure(med.id) : undefined;
+  if (pump && mech) {
+    const also = secondPump(mech, pump.transmitter);
+    out.push(also ? { ...pump, also } : pump);
+  }
+  const fig = mech && !pump ? mechanismFigure(med.id) : undefined;
   if (fig) out.push({ kind: "figure", id: fig, title: null });
-  if (mech) out.push({ kind: "journey", medName: med.name, target: mech.site, routes: [...mech.routes], notes: mech.notes ? { ...mech.notes } : null });
-  for (const v of visuals) out.push(visualDiagram(v, med, atypical, partial));
+  if (mech) {
+    const special = mech.routes.some((r) => r === "depot" || r === "nasal" || r === "sublingual");
+    out.push({ kind: "journey", medName: med.name, target: mech.site, routes: [...mech.routes], notes: mech.notes ? { ...mech.notes } : null, ...(special ? {} : { line: journeyLine(med.name, mech) }) });
+  }
+  // The lithium figure already shows the blood level bands: the second drawing of them becomes its words.
+  out.push(...own.filter((d) => d !== pump).map((d): MedDiagram => (fig === "lithium-levels" && d.kind === "dose" && d.caption ? { kind: "note", text: d.caption } : d)));
   return out;
 }

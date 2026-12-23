@@ -56,6 +56,9 @@ export function Figure({ d }: { d: FigureData }) {
   const pick = (id: string) => {
     setOpen((o) => (o === id ? null : id));
     if (d.quiz) setShown((v) => new Set(v).add(id));
+    // The words show under the picture: bring the picture back when the list has pushed it off the screen.
+    const top = figRef.current?.getBoundingClientRect().top ?? 0;
+    if (top < -120 && typeof figRef.current?.scrollIntoView === "function") figRef.current.scrollIntoView({ block: "start", behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     // When zoomed in, bring the part into view.
     const box = boxRef.current;
     const lab = byId.get(id);
@@ -90,7 +93,7 @@ export function Figure({ d }: { d: FigureData }) {
   const [vx, vy, vw, vh] = L.viewBox;
 
   return (
-    <figure ref={figRef} className={`${s.fig} my-4 rounded-2xl border-2 border-foreground bg-card p-3`}>
+    <figure ref={figRef} className={`${s.fig} my-4 scroll-mt-16 rounded-2xl border-2 border-foreground bg-card p-3`}>
       <div className="mb-2 flex items-start justify-between gap-2">
         <figcaption className="pt-2 font-bold">{d.title ?? f.title}</figcaption>
         <div className="flex shrink-0 gap-1" role="group" aria-label="Zoom">
@@ -159,16 +162,17 @@ export function Figure({ d }: { d: FigureData }) {
           </>
         ) : null}
       </p>
-      <ol className="mt-2 grid gap-1 text-sm sm:grid-cols-2">
+      <ol className="mt-2 grid grid-cols-2 gap-1.5 text-[0.8125rem] leading-snug sm:text-sm lg:grid-cols-3">
         {[...f.labels].sort((a, b) => (num.get(a.id) ?? 0) - (num.get(b.id) ?? 0)).map((l) => (
           <li key={l.id}>
             <button
               type="button"
               aria-pressed={open === l.id}
               onClick={() => pick(l.id)}
-              className={`min-h-11 w-full rounded-[10px] px-2 text-left ${open === l.id ? "bg-primary font-semibold text-primary-foreground" : focus.has(l.id) ? "bg-muted" : "hover:bg-accent"}`}
+              className={`flex h-full min-h-11 w-full items-center gap-2 rounded-[10px] border px-2 py-1.5 text-left hyphens-auto [overflow-wrap:anywhere] ${open === l.id ? "border-foreground bg-primary font-semibold text-primary-foreground" : focus.has(l.id) ? "border-foreground/25 bg-muted" : "border-foreground/25 hover:bg-accent"}`}
             >
-              {num.get(l.id)}. {named(l.id) ? l.name : "Hidden"}
+              <span className="shrink-0 font-bold tabular-nums">{num.get(l.id)}</span>
+              <span className="min-w-0">{named(l.id) ? l.name : "Tap to name it"}</span>
             </button>
           </li>
         ))}

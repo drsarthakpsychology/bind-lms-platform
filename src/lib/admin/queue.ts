@@ -24,18 +24,20 @@ export function keepQuery(params: Record<string, string | null | undefined>): st
 
 /* ------------------------------------------------------------- doubts */
 
-export type DoubtQueueItem = { id: string; kind: "doubt" | "complaint"; status: "open" | "solved" | "hidden"; replies: number; title: string; author: string; topic?: string | null };
-export const DOUBT_VIEWS = ["concerns", "open", "all"] as const;
+export type DoubtQueueItem = { id: string; kind: "doubt" | "complaint"; status: "open" | "solved" | "hidden"; replies: number; title: string; author: string; topic?: string | null; place?: { wrong?: boolean } };
+export const DOUBT_VIEWS = ["concerns", "open", "all", "wrong"] as const;
 export type DoubtView = (typeof DOUBT_VIEWS)[number];
 export const doubtViewOf = (v: string | null | undefined): DoubtView => ((DOUBT_VIEWS as readonly string[]).includes(v ?? "") ? (v as DoubtView) : "concerns");
 
-/** The three views of Doubts and concerns, and the rows a search and a status leave in the chosen one. */
+/** The views of Doubts and concerns, and the rows a search and a status leave in the chosen one. */
 export function doubtQueue<T extends DoubtQueueItem>(items: readonly T[], opts: { view: DoubtView; q?: string | null; status?: string | null }) {
   const concerns = items.filter((d) => d.kind === "complaint" && d.status !== "hidden");
   const open = items.filter((d) => d.kind === "doubt" && d.status === "open" && d.replies === 0);
-  const inView = opts.view === "concerns" ? concerns : opts.view === "open" ? open : items.filter((d) => d.kind === "doubt");
+  // "Answer looks wrong", until it is solved.
+  const wrong = items.filter((d) => d.place?.wrong && d.status === "open");
+  const inView = opts.view === "concerns" ? concerns : opts.view === "open" ? open : opts.view === "wrong" ? wrong : items.filter((d) => d.kind === "doubt");
   const needle = (opts.q ?? "").trim().toLowerCase().slice(0, 100);
   const status = ["open", "solved", "hidden"].includes(opts.status ?? "") ? opts.status : null;
   const list = inView.filter((d) => (!status || d.status === status) && (!needle || `${d.title} ${d.author} ${d.topic ?? ""}`.toLowerCase().includes(needle)));
-  return { list, concerns: concerns.length, open: open.length, needle, status };
+  return { list, concerns: concerns.length, open: open.length, wrong: wrong.length, needle, status };
 }

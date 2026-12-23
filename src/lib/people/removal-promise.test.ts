@@ -105,6 +105,8 @@ beforeEach(() => {
   };
 });
 
+/** A table planned twice (by two columns) needs its own pair of rows for each column. */
+const rowId = (p: { table: string; col: string }, who: "s1" | "s2") => (DELETE_PLAN.find((x) => x.table === p.table)!.col === p.col ? `${p.table}-${who}` : `${p.table}-${p.col}-${who}`);
 const of = (t: string, id: string) => db.tables[t]?.find((r) => r.id === id);
 
 describe("the public page and the delete code agree", () => {

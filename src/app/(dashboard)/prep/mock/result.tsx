@@ -8,6 +8,7 @@ import { PREP_ONBOARDING_ENABLED } from "@/lib/prep/catalog";
 import { clock } from "@/lib/prep/exam";
 import type { MockResultView, ReviewRow } from "@/lib/prep/results";
 import { cn } from "@/lib/utils";
+import { AskHere } from "@/components/doubts/ask-here";
 import { Options, QuestionBody } from "../question";
 import { btnPlain, btnPrimary, card } from "../ui";
 import { EndReaction, ScoreDial } from "@/components/reactions/graphics";
@@ -241,6 +242,7 @@ function ReviewItem({ row, n }: { row: ReviewRow; n: number }) {
         <Link href={row.learnHref} className={btnPlain}>
           <BookOpen className="size-4" aria-hidden /> Learn this
         </Link>
+        <AskHere place={{ at: "quiz", page: "Mock test", q: { key: row.q.id, text: row.q.stem, right: row.q.options[row.answer], pick: row.chosen === null ? undefined : row.q.options[row.chosen] } }} />
       </div>
     </details>
   );

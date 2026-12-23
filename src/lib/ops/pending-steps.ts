@@ -125,6 +125,17 @@ export const STEPS: readonly Step[] = [
       { table: "clinic_attendance", columns: "mode, online_mark_id" },
     ],
   },
+  {
+    id: "team-updates",
+    title: "Team updates and numbers",
+    turnsOn: "Team leads post updates to their team, students reply, and each student chooses whether teammates see their number.",
+    file: "2026_12_23_team_updates.sql",
+    probes: [
+      { table: "clinic_phone_sharing", columns: "user_id" },
+      { table: "clinic_team_updates", columns: "id" },
+      { table: "clinic_team_replies", columns: "id" },
+    ],
+  },
 ];
 
 type DbError = { code?: string; message?: string } | null | undefined;

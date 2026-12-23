@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { AskHere } from "@/screens/doubts/ask-here";
 import { RotateCcw, X } from "lucide-react-native";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
@@ -38,6 +39,9 @@ export function seededOrder(n: number, seed: string): number[] {
 }
 
 type Pick = number | boolean | null;
+
+/** An answer in words. */
+const said = (q: MapQuestion, p: Pick): string | undefined => (typeof p === "boolean" ? (p ? "True" : "False") : p === null || q.kind !== "mcq" ? undefined : q.options[p]);
 
 function Question({ q, picked, checked, onPick }: { q: MapQuestion; picked: Pick; checked: boolean; onPick: (p: number | boolean) => void }) {
   const order = React.useMemo(() => (q.kind === "mcq" ? seededOrder(q.options.length, q.id) : []), [q]);
@@ -166,6 +170,7 @@ export function RoundRunner({ round, onAgain, onDone }: { round: MapPractice; on
           ) : q ? (
             <Swap k={q.id} dir={1} testID={`map-q-${i}`}>
               <Question q={q} picked={picked} checked={checked} onPick={(p) => (q.kind === "tf" ? check(p) : setPicked(p))} />
+              {checked ? <AskHere place={{ at: "quiz", page: q.label, path: "/study/map/practice", q: { key: q.id, text: q.text, right: said(q, q.answer), pick: said(q, picked) } }} /> : null}
             </Swap>
           ) : null}
         </ScrollView>

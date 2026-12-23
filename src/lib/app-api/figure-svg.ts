@@ -1,8 +1,9 @@
 import "server-only";
 import { createElement, type ReactNode } from "react";
 import { FIGURES } from "@/components/study/figures/registry";
-import { labelNumbers } from "@/components/study/figures/layout";
+import { labelNumbers, layoutLabels } from "@/components/study/figures/layout";
 import { FZ_RE } from "@/components/study/figures/text-size";
+import type { FigureDef } from "@/components/study/figures/types";
 import type { Figure } from "./contract";
 
 /**
@@ -164,6 +165,13 @@ export function plainFontSizes(svg: string, k: number): string {
 
 const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+/** The same number columns the website shows on a phone (a drawing about 326 px wide). */
+function phoneMargin(f: FigureDef): Figure["margin"] {
+  const L = layoutLabels(f.viewBox, f.labels, 326);
+  const r = (v: number) => Math.round(v * 10) / 10;
+  return { viewBox: [r(L.viewBox[0]), r(L.viewBox[1]), r(L.viewBox[2]), r(L.viewBox[3])], left: r(L.leftEdge), right: r(L.rightEdge), px: Math.round(L.upp * 1000) / 1000, at: L.placed.map((p) => ({ id: p.id, n: p.n, side: p.side, y: r(p.y) })) };
+}
+
 export async function figureData(id: string): Promise<Figure | null> {
   const f = FIGURES[id];
   if (!f) return null;
@@ -176,5 +184,5 @@ export async function figureData(id: string): Promise<Figure | null> {
   return { v: 1, id: f.id, title: f.title, summary: f.summary, viewBox: f.viewBox, labels: (() => {
       const num = labelNumbers(f.viewBox, f.labels);
       return f.labels.map((l) => ({ ...l, n: num.get(l.id) })).sort((a, b) => (a.n ?? 0) - (b.n ?? 0));
-    })(), svg: { light: doc("light"), dark: doc("dark") } };
+    })(), margin: phoneMargin(f), svg: { light: doc("light"), dark: doc("dark") } };
 }

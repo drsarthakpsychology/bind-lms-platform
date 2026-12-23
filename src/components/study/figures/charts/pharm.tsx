@@ -264,7 +264,7 @@ const occC = callouts(
   [
     { id: "resp", name: "Antipsychotic response", at: [OX(56), OY(sig(58, 4)(56))], about: "Most patients improve once about 60 to 65 percent of striatal D2 receptors are blocked, as brain scans show." },
     { id: "win", name: "Window: 65 to 80%", at: [OX(72), 60], about: "The target range: enough block to treat psychosis, not so much that movement and hormone side effects take over." },
-    { id: "prl", name: "Prolactin rises", at: [OX(80), 210 - sig(76, 5)(80) * 140], about: "Blocking D2 in the tuberoinfundibular pathway removes dopamine's brake on prolactin, causing breast changes, missed periods and sexual problems." },
+    { id: "prl", name: "Prolactin rises", at: [OX(80), 210 - sig(76, 5)(80) * 140], about: "Blocking D2 in the tuberoinfundibular pathway removes dopamine's brake on prolactin. The level rises from about 72 percent occupancy, before movement side effects appear, causing breast changes, missed periods and sexual problems." },
     { id: "eps", name: "Movement side effects", at: [OX(86), 210 - sig(86, 3)(86) * 150], about: "Above about 80 percent, blocking the nigrostriatal pathway causes parkinsonism, akathisia and dystonia." },
   ],
 );
@@ -273,7 +273,7 @@ const d2occ: FigureDef = {
   textScale: 1.43,
   title: "D2 occupancy: the therapeutic window",
   viewBox: "0 0 420 256",
-  summary: "Response appears at about 60 to 65 percent D2 occupancy; above about 80 percent, movement side effects and prolactin rise.",
+  summary: "Response appears at about 60 to 65 percent D2 occupancy. Prolactin rises from about 72 percent, inside the window, and movement side effects from about 80 percent.",
   art: (
     <g>
       <rect x={OX(65)} y={40} width={OX(80) - OX(65)} height={170} className={FILL.b} />
@@ -297,7 +297,7 @@ const partC = callouts(
     { id: "high", name: "High dopamine tone", at: [CX(1), RY(80)], about: "In the mesolimbic pathway during psychosis, dopamine drives receptors hard. The partial agonist takes their place and brings the signal down to its own ceiling." },
     { id: "part", name: "Partial agonist", at: [CX(7), RY(hill(35)(7))], about: "Aripiprazole, brexpiprazole and cariprazine at D2, and buspirone at 5-HT1A, switch the receptor only part way on: a brake when transmitter is high and a boost when it is low." },
     { id: "low", name: "Low dopamine tone", at: [CX(1), RY(10)], about: "Where dopamine is low, as in the prefrontal cortex with negative symptoms, the partial agonist raises the signal to its ceiling." },
-    { id: "ant", name: "Antagonist", at: [CX(3), RY(1.5)], about: "A pure blocker such as haloperidol fills the receptor and gives no signal at all, whatever the concentration." },
+    { id: "ant", name: "Antagonist", at: [CX(3), RY(1.5)], about: "A pure blocker such as haloperidol fills the receptor and switches nothing on, whatever the concentration: only the small background signal is left." },
   ],
 );
 const partial: FigureDef = {

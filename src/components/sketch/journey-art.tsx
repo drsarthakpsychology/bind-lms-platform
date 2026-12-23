@@ -3,7 +3,7 @@
 /**
  * The body a medicine travels through, with each organ named outside it and
  * the medicine (a lime pill) at its current stop. Shared by the medicine
- * page and the Study journey widget; stage ids come from ROUTE_STAGES.
+ * page and the Study journey widget; stop ids come from ROUTE_STOPS in lib/study/visual-data.
  */
 import { Body, SPOT, type Organ } from "./body";
 import { C, Callout, E, P, Sheet } from "./ink";

@@ -1,4 +1,4 @@
-/** Every medicine's "how it works" study figure exists, and appears in its picture plan after the receptor picture. */
+/** Every medicine's "how it works" study figure exists, and appears in its picture plan unless the synapse picture already shows the same thing. */
 import { describe, expect, it } from "vitest";
 import { FIGURES } from "@/components/study/figures/registry";
 import { MEDS } from "@/lib/meds";
@@ -26,7 +26,9 @@ describe("medicine mechanism figures", () => {
       if (!fig) continue;
       const plan = medicineDiagrams(med, mechanismOf(med.id), medVisuals(med.id));
       const at = plan.findIndex((d) => d.kind === "figure");
-      expect(plan.filter((d) => d.kind === "figure").length, med.id).toBe(1);
+      const pump = plan.some((d) => d.kind === "synapse" && d.action === "reuptake");
+      expect(plan.filter((d) => d.kind === "figure").length, med.id).toBe(pump ? 0 : 1);
+      if (pump) continue;
       expect(at, med.id).toBeLessThan(plan.findIndex((d) => d.kind === "journey"));
     }
   });

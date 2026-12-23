@@ -5,6 +5,7 @@
  * (./contract.ts) into the shapes the screens were built on (./extra.ts),
  * so a screen never reads raw server JSON.
  */
+import { placeView } from "@/api/adapt-learn";
 import { queryOf } from "@/lib/query";
 import { datesIn, todayLine } from "./format";
 import type { DoubtList, DoubtRow, DoubtThread } from "@/api/contract";
@@ -219,16 +220,6 @@ export function safeActivity(v: unknown): A.AdminActivity & { data: A.ActivityDa
   };
 }
 
-export function behindFrom(a: A.AdminActivity, cohort: string): X.BehindList {
-  const items = a.behind
-    .filter((r) => !cohort || r.cohorts.some((c) => c.id === cohort))
-    .map((r) => ({ id: r.id, name: r.name, cohortId: r.cohorts[0]?.id ?? null, cohortName: r.cohorts[0]?.name ?? null, done: r.lecturesDone, available: r.lecturesAvailable, lastSeen: r.lastSeen, account: r.account }));
-  const seen = new Map<string, string>();
-  for (const c of a.cohorts) seen.set(c.id, c.name);
-  for (const r of a.behind) for (const c of r.cohorts) seen.set(c.id, c.name);
-  return { items, cohorts: [...seen].map(([id, name]) => ({ id, name })) };
-}
-
 /* --------------------------------------------------------------- messages */
 
 export function safeMessages(v: unknown): A.AdminMessages {
@@ -283,7 +274,7 @@ export function inboxFrom(v: unknown): X.InboxList & { emails: X.InboxThread[]; 
 
 export function safeDoubtRow(v: unknown): DoubtRow {
   const d = obj(v);
-  return { id: str(d.id), title: str(d.title, "Doubt"), topic: strOr(d.topic), kind: d.kind === "complaint" ? "complaint" : "doubt", status: oneOf(d.status, ["open", "solved", "hidden"] as const, "open"), cohortId: strOr(d.cohortId), author: str(d.author, "A student"), mine: bool(d.mine), replies: num(d.replies), lastReplyBy: d.lastReplyBy === "faculty" || d.lastReplyBy === "student" ? d.lastReplyBy : d.lastReplyBy === null ? null : undefined, createdAt: str(d.createdAt) };
+  return { id: str(d.id), title: str(d.title, "Doubt"), topic: strOr(d.topic), kind: d.kind === "complaint" ? "complaint" : "doubt", status: oneOf(d.status, ["open", "solved", "hidden"] as const, "open"), cohortId: strOr(d.cohortId), author: str(d.author, "A student"), mine: bool(d.mine), replies: num(d.replies), lastReplyBy: d.lastReplyBy === "faculty" || d.lastReplyBy === "student" ? d.lastReplyBy : d.lastReplyBy === null ? null : undefined, createdAt: str(d.createdAt), ...placeView(d.place) };
 }
 export function safeDoubts(v: unknown): DoubtList {
   const r = obj(v);
@@ -978,5 +969,29 @@ export function studentDetailsFrom(v: unknown): A.AdminStudentDetails {
     lastChange: change && str(change.at) ? { at: str(change.at), by: str(change.by, "an admin"), fields: list(change.fields) } : null,
     canWrite: bool(r.canWrite),
     choices: { states: list(choices.states), qualifications: list(choices.qualifications), occupations: list(choices.occupations) },
+  };
+}
+
+/** Students who need help: rows without an id or a reason are left out. */
+export function needHelpFrom(v: unknown): A.AdminNeedHelp {
+  const d = obj(v);
+  return {
+    students: arr(d.students)
+      .map((x) => {
+        const s = obj(x);
+        return {
+          id: str(s.id),
+          name: str(s.name, "Student"),
+          email: str(s.email),
+          rollNumber: strOr(s.rollNumber),
+          cohorts: arr(s.cohorts).map((c) => str(c)).filter(Boolean),
+          reasons: arr(s.reasons)
+            .map(obj)
+            .map((r) => ({ key: str(r.key) as A.NeedHelpReason, label: str(r.label) }))
+            .filter((r) => r.key && r.label),
+        };
+      })
+      .filter((s) => s.id && s.reasons.length),
+    unchecked: arr(d.unchecked).map((x) => str(x) as A.NeedHelpReason),
   };
 }

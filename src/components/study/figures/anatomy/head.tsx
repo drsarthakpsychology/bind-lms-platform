@@ -41,9 +41,9 @@ const at = (name: string) => {
 const PART: Record<string, string> = { Fp1: "fp", Fp2: "fp", F7: "f", F3: "f3", Fz: "z", F4: "f", F8: "f", T3: "t", T4: "t", C3: "c", Cz: "z", C4: "c", T5: "t", T6: "t", P3: "p", Pz: "z", P4: "p", O1: "o", O2: "o" };
 
 export const eeg1020: FigureDef = {
-  id: "eeg-1020",
+  id: "eeg-10-20",
   textScale: 1.13,
-  title: "EEG electrode positions: the 10-20 system",
+  title: "The 10-20 EEG electrode map",
   viewBox: "20 30 480 480",
   summary: "The head seen from above, nose at the top, with the 19 standard EEG electrodes of the 10-20 system named by brain region and side, and the ear reference points.",
   art: (u) => (
@@ -55,7 +55,7 @@ export const eeg1020: FigureDef = {
       <circle cx={HX} cy={HY} r={R} fill={C.t1} stroke={C.ink} strokeWidth={2.4} />
       <circle cx={HX} cy={HY} r={R} fill={`url(#${u("round")})`} />
       <circle cx={HX} cy={HY} r={R * 0.8} fill="none" stroke={C.ink} strokeOpacity={0.35} strokeDasharray="5 5" />
-      <path d={`M${HX} ${HY - R} V${HY + R} M${HX - R} ${HY} H${HX + R}`} stroke={C.ink} strokeOpacity={0.35} strokeDasharray="5 5" data-line="steps" />
+      <path d={`M${HX} ${HY - R} V${HY + R} M${HX - R} ${HY} H${HX + R}`} stroke={C.ink} strokeOpacity={0.35} strokeDasharray="5 5" data-line="spacing" />
       {E.map(([n, x, y]) => {
         const [cx, cy] = P(x, y);
         return (
@@ -73,13 +73,13 @@ export const eeg1020: FigureDef = {
         </text>
       ))}
       <Note x={HX} y={HY + R + 26} size={14}>Inion (back of the head)</Note>
-      <Note x={70} y={60} anchor="start" size={14}>Left</Note>
-      <Note x={450} y={60} anchor="end" size={14}>Right</Note>
+      <Note x={70} y={44} anchor="start" size={14}>Left</Note>
+      <Note x={450} y={44} anchor="end" size={14}>Right</Note>
     </g>
   ),
   labels: [
     { id: "nasion", name: "Nasion", x: HX, y: HY - R - 12, about: "The dip between the eyes at the top of the nose, the front landmark for measuring." },
-    { id: "steps", name: "10 and 20 per cent steps", x: HX, y: HY - R * 0.2, about: "The nasion to inion and ear to ear distances are split into steps of 10, 20, 20, 20, 20 and 10 per cent, so the electrodes fit any head size." },
+    { id: "spacing", name: "10 and 20 per cent steps", x: HX, y: HY - R * 0.2, about: "The nasion to inion and ear to ear distances are split into steps of 10, 20, 20, 20, 20 and 10 per cent, so the electrodes fit any head size." },
     { id: "fp", name: "Fp: frontopolar", ...at("Fp1"), about: "Over the front of the frontal lobes; eye blinks and eye movements show up strongly here." },
     { id: "f", name: "F: frontal", ...at("F7"), about: "Over the frontal lobes; F7 and F8 sit over the front of the temporal lobes too." },
     { id: "f3", name: "F3: left frontal", ...at("F3"), about: "Over the left dorsolateral prefrontal cortex; used to place the rTMS coil for depression (the Beam F3 method)." },

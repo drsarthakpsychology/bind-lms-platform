@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
@@ -60,6 +61,9 @@ function MyTeam({ data }: { data: ClinicMyTeam }) {
               </li>
             ))}
           </ul>
+          <Link href="/team" className={cn(textButton, "self-start")}>
+            Call or message my team
+          </Link>
         </>
       ) : (
         <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">{data.batch ? "You are not in a team yet." : "Pick morning or evening first."}</p>

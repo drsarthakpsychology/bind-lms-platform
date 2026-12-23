@@ -47,7 +47,7 @@ export type Block =
 export type Level = "starting" | "beginner" | "advanced";
 export const LEVELS: Level[] = ["starting", "beginner", "advanced"];
 
-export type WidgetKind = "guess" | "decide" | "sort" | "build" | "moodline" | "worked" | "synapse" | "reveal" | "flow" | "curve" | "layers" | "brainmap" | "journey" | "neuron" | "pathways" | "receptor" | "conditioning" | "memoryflow" | "stress" | "timeline" | "compare" | "attention" | "dissonance" | "conservation" | "experiment" | "release" | "thoughtrecord" | "hypnogram" | "strange" | "illusion" | "nervoussystem" | "brainexplorer" | "actionpotential" | "synapse3d" | "genogram" | "hpaloop" | "brainslicer" | "amesroom" | "figure";
+export type WidgetKind = "guess" | "decide" | "sort" | "build" | "moodline" | "worked" | "synapse" | "reveal" | "flow" | "curve" | "layers" | "brainmap" | "journey" | "neuron" | "pathways" | "receptor" | "conditioning" | "memoryflow" | "stress" | "timeline" | "compare" | "attention" | "dissonance" | "conservation" | "experiment" | "release" | "thoughtrecord" | "hypnogram" | "strange" | "illusion" | "nervoussystem" | "brainexplorer" | "actionpotential" | "synapse3d" | "genogram" | "hpaloop" | "brainslicer" | "amesroom" | "figure" | "link";
 
 export type GuessData = { prompt: Inline; min: number; max: number; step?: number; unit: string; answer: [number, number]; reveal: Inline; clinician?: Inline };
 export type DecideData = {
@@ -82,13 +82,29 @@ export type CurveData = {
   kind: "normal" | "sdt" | "forgetting" | "inverted-u" | "dose-response" | "half-life";
   title?: Inline;
   caption?: Inline;
+  /** normal: a sample-size slider (the curve of sample means gets narrower). */
+  sample?: boolean;
+  /** normal: a second curve this many standard deviations to the right (an effect size). */
+  second?: number;
+  /** sdt: per cent of people who have the condition; adds a "how common" slider and counts per 1,000. */
+  common?: number;
+  /** sdt: a LOW score means the condition is present (memory tests), so "yes" is on the left. */
+  low?: boolean;
+  /** sdt: names for the two groups, for example "well" and "has dementia". */
+  groups?: [string, string];
+  /** dose-response: what the picture opens on. */
+  show?: "potency" | "partial" | "antagonist" | "harm";
+  /** half-life: hours for the level to halve, hours between doses, and what the picture opens on. */
+  halfLife?: number;
+  every?: number;
+  plan?: "steady" | "miss" | "stop" | "load";
 };
 /** Layered models: pyramid (layers[0] = top), rings (layers[0] = centre), stack (layers[0] = top), iceberg (layers[0] = above water). */
 export type LayersData = { title?: Inline; shape: "pyramid" | "rings" | "stack" | "iceberg"; layers: { label: Inline; detail: Inline }[]; caption?: Inline };
 /** Schematic brain (side view + deep structures). Region ids: frontal, parietal, temporal, occipital, motor, sensory, broca, wernicke, prefrontal, cerebellum, brainstem, thalamus, hypothalamus, amygdala, hippocampus, basal-ganglia, corpus-callosum. */
 export type BrainMapData = { title?: Inline; focus?: string[]; notes?: Record<string, Inline>; caption?: Inline };
 /** A medicine's journey: swallowed (or IV / nasal / depot) → gut → liver first pass → blood → blood-brain barrier → brain target → elimination. Notes override the default text per stage id (mouth, gut, liver, blood, bbb, target, out, vein, nose, muscle, slow). */
-export type JourneyData = { drug: string; target: string; route?: "oral" | "iv" | "nasal" | "depot"; routes?: ("oral" | "iv" | "nasal" | "depot")[]; notes?: Record<string, Inline>; title?: Inline; caption?: Inline };
+export type JourneyData = { drug: string; target: string; route?: "oral" | "iv" | "nasal" | "depot" | "sublingual"; routes?: ("oral" | "iv" | "nasal" | "depot" | "sublingual")[]; notes?: Record<string, Inline>; title?: Inline; caption?: Inline };
 /** Action potential: threshold slider, all-or-none firing, myelin on/off (saltatory conduction), voltage trace. */
 export type NeuronData = { title?: Inline; myelinated?: boolean; caption?: Inline };
 /** The four dopamine pathways, with a D2-blocker toggle and a serotonin 2A (second-generation) toggle. */
@@ -96,7 +112,7 @@ export type PathwaysData = { system: "dopamine"; title?: Inline; caption?: Inlin
 /** Ligand types at one receptor: full agonist, partial agonist, antagonist, inverse agonist, with a live signal bar. */
 export type ReceptorData = { receptor?: string; title?: Inline; caption?: Inline };
 /** Classical (bell, food, drool) or operant (lever, food, press rate) conditioning, played step by step. */
-export type ConditioningData = { kind: "classical" | "operant"; title?: Inline; caption?: Inline };
+export type ConditioningData = { kind: "classical" | "operant" | "relief"; cue?: string; event?: string; response?: string; title?: Inline; caption?: Inline };
 /** Sensory store, working memory and long-term memory with rehearsal, encoding, retrieval and forgetting. */
 export type MemoryFlowData = { title?: Inline; caption?: Inline };
 /** Stress response: amygdala, hypothalamus, pituitary, adrenal; heart rate and cortisol rise and settle. */
@@ -141,7 +157,9 @@ export type BrainSlicerData = { title?: Inline; caption?: Inline; start?: "slice
 export type AmesRoomData = { title?: Inline; caption?: Inline };
 /** A real labelled illustration from the figure library (src/components/study/figures). `id` names the figure; `focus` highlights labels; `quiz` hides labels to test recall. */
 export type FigureData = { id: string; title?: string; caption?: string; focus?: string[]; quiz?: boolean };
-export type WidgetData = FigureData | AmesRoomData | BrainSlicerData | HpaLoopData | GenogramData | Synapse3dData | ActionPotentialData | BrainExplorerData | NervousSystemData | AttentionData | DissonanceData | ConservationData | ExperimentData | ReleaseData | ThoughtRecordData | HypnogramData | StrangeData | IllusionData | ConditioningData | MemoryFlowData | StressData | TimelineData | CompareData | JourneyData | NeuronData | PathwaysData | ReceptorData | GuessData | DecideData | SortData | BuildData | MoodlineData | WorkedData | SynapseData | RevealData | FlowData | CurveData | LayersData | BrainMapData;
+/** The same picture as its home copy, as one closed line that opens in place. Give `figure`, or `home` with `kind`. `pic` is filled in when the course is built. */
+export type LinkData = { figure?: string; home?: string; kind?: WidgetKind; n?: number; title?: string; note?: Inline; with?: Record<string, unknown>; pic?: { kind: WidgetKind; data: unknown } };
+export type WidgetData = LinkData | FigureData | AmesRoomData | BrainSlicerData | HpaLoopData | GenogramData | Synapse3dData | ActionPotentialData | BrainExplorerData | NervousSystemData | AttentionData | DissonanceData | ConservationData | ExperimentData | ReleaseData | ThoughtRecordData | HypnogramData | StrangeData | IllusionData | ConditioningData | MemoryFlowData | StressData | TimelineData | CompareData | JourneyData | NeuronData | PathwaysData | ReceptorData | GuessData | DecideData | SortData | BuildData | MoodlineData | WorkedData | SynapseData | RevealData | FlowData | CurveData | LayersData | BrainMapData;
 
 export type Section = {
   /** Stable id, e.g. "2-3" for "2.3". */

@@ -12,7 +12,7 @@ import { adminCalls } from "@/admin/api";
 import * as adminLive from "@/admin/live";
 import * as clinicApi from "@/clinic/api";
 import { adminMock } from "@/admin/mock";
-import { behindFrom, certFrom, formFrom, inboxFrom, safeActivity, safeDetail, safeHome, safeRow, safeStudent, submissionsFrom, todoHref } from "@/admin/safe";
+import { certFrom, formFrom, inboxFrom, safeActivity, safeDetail, safeHome, safeRow, safeStudent, submissionsFrom, todoHref } from "@/admin/safe";
 import { AdminCertificatesScreen, correctHref } from "@/admin/screens/certificates";
 import { AdminDoubtScreen } from "@/admin/screens/doubts";
 import { AdminFormScreen } from "@/admin/screens/forms";
@@ -85,12 +85,6 @@ describe("never crash on what the server sends", () => {
       ["email", "/admin/thread/e1"],
     ]);
     expect(d.emails[0]).toMatchObject({ subject: "(no subject)", from: "x@example.com" });
-  });
-
-  it("falling behind can be narrowed to a cohort", () => {
-    const a = safeActivity({ behind: [{ id: "u1", name: "A", cohorts: [{ id: "c1", name: "One" }] }, { id: "u2", name: "B", cohorts: [{ id: "c2", name: "Two" }] }] });
-    expect(behindFrom(a, "c2").items.map((r) => r.id)).toEqual(["u2"]);
-    expect(behindFrom(a, "").cohorts).toHaveLength(2);
   });
 });
 

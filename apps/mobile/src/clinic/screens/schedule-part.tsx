@@ -4,7 +4,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
-import { go } from "@/api/prefetch";
+import { go, pushOnce } from "@/api/prefetch";
 import { messageOf } from "@/api/errors";
 import { Button, Field, Label, Row, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
@@ -193,6 +193,7 @@ export function SchedulePart({ data }: { data: W.ClinicMyRound | undefined }) {
               </Line>
             ))}
           </StoneList>
+          <Button kind="quiet" label="Call or message my team" onPress={() => pushOnce("/clinic/team")} testID="schedule-team-open" />
         </Enter>
       ) : null}
       {t?.iAmLead && t.memberDays ? (

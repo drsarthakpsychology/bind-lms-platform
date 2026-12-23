@@ -1,18 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { ROUTE_STAGES } from "@/components/study/animations";
 import type { Route } from "@/lib/meds/mechanisms";
+import { ROUTE_NAME, journeyStops } from "@/lib/study/visual-data";
 import { cn } from "@/lib/utils";
 import { JourneyArt } from "@/components/sketch/journey-art";
 import { Choice, Figure, Say } from "@/components/sketch/ink";
 
-const ROUTE_NAME: Record<Route, string> = { oral: "Tablet", iv: "Into a vein", nasal: "Nasal spray", depot: "Depot injection" };
-
 export function JourneySketch({ medName, target, routes, notes }: { medName: string; target: string; routes: Route[]; notes?: Record<string, string> }) {
   const [route, setRoute] = React.useState<Route>(routes[0] ?? "oral");
   const [i, setI] = React.useState(0);
-  const stages = ROUTE_STAGES[route].map((s) => ({ ...s, text: notes?.[s.id] ?? (s.id === "target" ? `At last it reaches its target: ${target}. There it acts on receptors, and this is where the effect (and many side effects) begins.` : s.text) }));
+  const stages = journeyStops({ drug: medName, target, notes }, route);
   const cur = stages[Math.min(i, stages.length - 1)];
   return (
     <Figure title={`${medName} through the body`}>

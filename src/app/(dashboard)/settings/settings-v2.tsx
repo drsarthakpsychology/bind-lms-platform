@@ -20,6 +20,7 @@ export function SettingsV2({
   whatsappHref,
   reminders,
   devices = null,
+  teamNumber = null,
 }: {
   email: string | null;
   roleLabel: string;
@@ -29,6 +30,8 @@ export function SettingsV2({
   reminders: ReminderPrefs | null;
   /** Admins: the "Devices signed in" section. */
   devices?: React.ReactNode;
+  /** Students: "Show my number to my team?" (draws nothing when it does not apply). */
+  teamNumber?: React.ReactNode;
 }) {
   return (
     <PageFrame title="Settings" width="reading">
@@ -71,6 +74,8 @@ export function SettingsV2({
       ) : null}
 
       {devices}
+
+      {teamNumber}
 
       <Section id="updates" title="Updates and help">
         <RowList>

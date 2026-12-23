@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Rich } from "./rich";
 import { Arrow, C, Callout, Cv, E, HAND, L, Label, P, Pg, R, Sheet, labelWidth, plain, wrap } from "@/components/sketch/ink";
 import { BOX, SketchFrame, type Link } from "@/components/sketch/frame";
+import { DOSE_PLANS, FORGET_SPAN, LEVEL_MEDS, REVIEW_DAYS, forgettingPlot, levelPlot, levelWords, timeTicks, timeWords, type DosePlan } from "@/lib/study/visual-data";
 
 /**
  * Visual teaching pieces: flowcharts and cycles and layered models (shown
@@ -151,18 +152,35 @@ function Slider({ label: l, value, min, max, step, onChange, fmt }: { label: str
   );
 }
 
+function Pick<T extends string>({ label: l, options, value, onChange }: { label: string; options: { id: T; name: string }[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={l}>
+      {options.map((o) => (
+        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)} className={cn("min-h-11 rounded-md border-2 px-3 text-sm font-semibold", value === o.id ? "border-foreground bg-primary text-primary-foreground" : "border-foreground/30 bg-card")}>{o.name}</button>
+      ))}
+    </div>
+  );
+}
+
+const Said = ({ children }: { children: React.ReactNode }) => <p className="mt-3 text-[0.95rem] leading-relaxed" role="status">{children}</p>;
+/** Ready-made words with **numbers** in bold. */
+const SaidText = ({ text }: { text: string }) => <Said><Rich text={text} /></Said>;
+
+const NX = (v: number) => GX0 + ((v + 3.5) / 7) * (GX1 - GX0);
+const NY = (p: number) => GY0 - (p / 0.4) * (GY0 - GTOP - 6);
+const NORMAL_PTS: [number, number][] = Array.from({ length: 141 }, (_, i) => -3.5 + i * 0.05).map((v) => [NX(v), NY(pdf(v))]);
+const zTicks = [-3, -2, -1, 0, 1, 2, 3].map((v) => <Label key={v} x={NX(v)} y={GY0 + 24} size={14} anchor="middle" bold={false}>{String(v)}</Label>);
+
 function NormalCurve() {
   const [z, setZ] = React.useState(1);
   const [tails, setTails] = React.useState(false);
-  const X = (v: number) => GX0 + ((v + 3.5) / 7) * (GX1 - GX0);
-  const Y = (p: number) => GY0 - (p / 0.4) * (GY0 - GTOP - 6);
-  const pts: [number, number][] = Array.from({ length: 141 }, (_, i) => -3.5 + i * 0.05).map((v) => [X(v), Y(pdf(v))]);
-  const fill = (from: number, to: number) => pts.filter(([x]) => x >= X(from) - 0.01 && x <= X(to) + 0.01);
+  const pts = NORMAL_PTS;
+  const fill = (from: number, to: number) => pts.filter(([x]) => x >= NX(from) - 0.01 && x <= NX(to) + 0.01);
   const left = phi(z);
   const twoTail = 2 * (1 - phi(Math.abs(z)));
   return (
     <>
-      <Chart name="normal" label={tails ? `Area beyond ±${Math.abs(z).toFixed(2)}: ${(twoTail * 100).toFixed(1)}%` : `Area below z = ${z.toFixed(2)}: ${(left * 100).toFixed(1)}%`}>
+      <Chart name="normal" label={tails ? `Area beyond plus or minus ${Math.abs(z).toFixed(2)}: ${(twoTail * 100).toFixed(1)}%` : `Area below z = ${z.toFixed(2)}: ${(left * 100).toFixed(1)}%`}>
         {tails ? (
           <>
             <Area k={`nl-${z}`} pts={fill(-3.5, -Math.abs(z))} fill={C.red} />
@@ -172,11 +190,9 @@ function NormalCurve() {
           <Area k={`na-${z}`} pts={fill(-3.5, z)} fill={C.blue} />
         )}
         <Cv k="normal" pts={pts.filter((_, i) => i % 4 === 0)} sw={2.4} single rough={0.4} />
-        <L k={`nz-${z}`} x1={X(z)} x2={X(z)} y1={GTOP - 4} y2={GY0} stroke={C.blue} sw={2.4} single rough={0.3} />
-        <Label x={Math.min(GX1 - 40, Math.max(GX0 + 40, X(z)))} y={GTOP - 12} size={16} anchor="middle" color={C.blue}>{`z = ${z.toFixed(2)}`}</Label>
-        {[-3, -2, -1, 0, 1, 2, 3].map((v) => (
-          <Label key={v} x={X(v)} y={GY0 + 24} size={14} anchor="middle" bold={false}>{String(v)}</Label>
-        ))}
+        <L k={`nz-${z}`} x1={NX(z)} x2={NX(z)} y1={GTOP - 4} y2={GY0} stroke={C.blue} sw={2.4} single rough={0.3} />
+        <Label x={Math.min(GX1 - 40, Math.max(GX0 + 40, NX(z)))} y={GTOP - 12} size={16} anchor="middle" color={C.blue}>{`z = ${z.toFixed(2)}`}</Label>
+        {zTicks}
       </Chart>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Slider label="z-score" value={z} min={-3} max={3} step={0.05} onChange={setZ} fmt={(v) => v.toFixed(2)} />
@@ -184,87 +200,161 @@ function NormalCurve() {
           <input type="checkbox" checked={tails} onChange={(e) => setTails(e.target.checked)} className="size-4 accent-[var(--brand)]" /> Show both tails (two-tailed p)
         </label>
       </div>
-      <p className="mt-2 text-[0.95rem]" role="status">
+      <Said>
         {tails ? (
           <>Area beyond ±{Math.abs(z).toFixed(2)} = <strong className="tabular-nums">{(twoTail * 100).toFixed(2)}%</strong> → two-tailed p ≈ {twoTail.toFixed(3)}{twoTail < 0.05 ? " (below .05)" : ""}.</>
         ) : (
           <>Area below z = {z.toFixed(2)} is <strong className="tabular-nums">{(left * 100).toFixed(1)}%</strong>: a score here beats about {(left * 100).toFixed(0)}% of people. As an IQ (mean 100, SD 15): <strong className="tabular-nums">{Math.round(100 + 15 * z)}</strong>.</>
         )}
-      </p>
+      </Said>
     </>
   );
 }
 
-function SdtCurve() {
+/** Two groups the size of an effect apart: how much they still overlap. */
+function TwoGroups({ start }: { start: number }) {
+  const [e, setE] = React.useState(start);
+  const above = phi(e) * 100;
+  const overlap = 2 * phi(-e / 2) * 100;
+  const top = NORMAL_PTS.map(([x, y]) => [x, y] as [number, number]);
+  const shifted = Array.from({ length: 36 }, (_, i) => -3.5 + i * 0.2).map((v): [number, number] => [NX(v), NY(pdf(v, e))]);
+  const both = Array.from({ length: 71 }, (_, i) => -3.5 + i * 0.1).map((v): [number, number] => [NX(v), NY(Math.min(pdf(v), pdf(v, e)))]);
+  return (
+    <>
+      <Chart name="two-groups" label={`Two groups ${e.toFixed(2)} standard deviations apart; the curves overlap by ${overlap.toFixed(0)}%`}>
+        <Area k={`tg-${e}`} pts={both} fill={C.soft} />
+        <Cv k="tg-a" pts={top.filter((_, i) => i % 4 === 0)} sw={2.4} single rough={0.4} dash="7 5" />
+        <Cv k={`tg-b-${e}`} pts={shifted} stroke={C.blue} sw={2.6} single rough={0.4} />
+        <Label x={NX(0) - 10} y={GTOP - 12} size={16} anchor="end">without</Label>
+        <Label x={NX(e) + 10} y={GTOP - 12} size={16} color={C.blue}>with</Label>
+        {zTicks}
+      </Chart>
+      <div className="mt-3"><Slider label="Effect size (distance between the averages)" value={e} min={0} max={2} step={0.05} onChange={setE} fmt={(v) => v.toFixed(2)} /></div>
+      <Said>
+        The average person in the blue group scores above <strong className="tabular-nums">{above.toFixed(0)}%</strong> of the other group (50% would mean no effect). The curves still overlap by {overlap.toFixed(0)}%. {e < 0.35 ? "A small effect: real on average, hard to see in one person." : e < 0.65 ? "A medium effect." : "A large effect."}
+      </Said>
+    </>
+  );
+}
+
+const SAMPLE_N = [1, 2, 4, 9, 16, 25, 36, 64, 100];
+/** The averages of many samples spread less as each sample gets bigger. */
+function SampleMeans() {
+  const [k, setK] = React.useState(2);
+  const n = SAMPLE_N[k];
+  const se = 1 / Math.sqrt(n);
+  const pts = Array.from({ length: 41 }, (_, i) => Math.max(-3.5, -3.6 * se) + (i / 40) * 2 * Math.min(3.5, 3.6 * se)).map((v): [number, number] => [NX(v), NY(0.4 * Math.exp(-0.5 * (v / se) ** 2))]);
+  return (
+    <>
+      <Chart name="sample-means" label={`Averages of samples of ${n}: standard error ${(15 * se).toFixed(1)} points`}>
+        <Cv k="sm-p" pts={NORMAL_PTS.filter((_, i) => i % 4 === 0)} sw={2} single rough={0.4} dash="7 5" />
+        <Area k={`sm-f-${n}`} pts={pts} fill={C.blue} />
+        <Cv k={`sm-${n}`} pts={pts} stroke={C.blue} sw={2.6} single rough={0.3} />
+        <Label x={GX0} y={GTOP - 12} size={15}>single people</Label>
+        <Label x={GX1} y={GTOP - 12} size={15} anchor="end" color={C.blue}>{`averages of ${n}`}</Label>
+        {[-3, -2, -1, 0, 1, 2, 3].map((v) => <Label key={v} x={NX(v)} y={GY0 + 24} size={14} anchor="middle" bold={false}>{String(100 + 15 * v)}</Label>)}
+      </Chart>
+      <div className="mt-3"><Slider label="People in each sample" value={k} min={0} max={SAMPLE_N.length - 1} step={1} onChange={setK} fmt={(v) => String(SAMPLE_N[v])} /></div>
+      <Said>
+        {n === 1 ? "With one person in each sample, the averages spread just like single scores." : <>95% of samples of {n} give an average IQ between <strong className="tabular-nums">{Math.round(100 - 29.4 * se)}</strong> and <strong className="tabular-nums">{Math.round(100 + 29.4 * se)}</strong>.</>} The spread of averages (standard error) is 15 ÷ √{n} = {(15 * se).toFixed(1)}. Four times as many people halves it.
+      </Said>
+      <p className="mt-1 text-xs text-muted-foreground">Both curves are drawn to the same height, to compare their widths.</p>
+    </>
+  );
+}
+
+function SdtCurve({ d }: { d: CurveData }) {
+  const clinical = d.common !== undefined || !!d.groups || !!d.low;
   const [dp, setDp] = React.useState(1.5);
   const [c, setC] = React.useState(0);
+  const [common, setCommon] = React.useState(d.common ?? 50);
+  const [noise, signal] = d.groups ?? (clinical ? ["do not have it", "have it"] : ["noise only", "signal + noise"]);
   const lo = -3.5;
   const hi = 5.5;
-  const X = (v: number) => GX0 + ((v - lo) / (hi - lo)) * (GX1 - GX0);
+  const low = !!d.low;
+  const X = (v: number) => (low ? GX1 - ((v - lo) / (hi - lo)) * (GX1 - GX0) : GX0 + ((v - lo) / (hi - lo)) * (GX1 - GX0));
   const Y = (p: number) => GY0 - (p / 0.4) * (GY0 - GTOP - 6);
-  const xs = Array.from({ length: 181 }, (_, i) => lo + i * 0.05);
+  const xs = Array.from({ length: 46 }, (_, i) => lo + i * 0.2);
   const xc = dp / 2 + c;
   const hit = 1 - phi(xc - dp);
   const fa = 1 - phi(xc);
+  // With a rare condition its hump really is smaller (never drawn thinner than can be seen).
+  const p = common / 100;
+  const size = d.common === undefined ? 1 : Math.min(1, Math.max(0.05, p / (1 - p)));
+  const ill = Math.round(1000 * p);
+  const right = Math.round(ill * hit);
+  const wrong = Math.round((1000 - ill) * fa);
+  const flagged = right + wrong;
+  const yes = low ? "\u2190 say \u201cyes\u201d" : "say \u201cyes\u201d \u2192";
+  // The noise name sits on the outer side of its hump, the signal name on its own outer side.
+  const outer = low ? "start" : "end";
+  const wS = labelWidth(signal, 15);
+  const sx = low ? Math.max(GX0 + wS, X(dp) - 6) : Math.min(GX1 - wS, X(dp) + 6);
+  const wN = labelWidth(noise, 15);
+  const nx = low ? Math.min(GX1 - wN, X(0) + 6) : Math.max(GX0 + wN, X(0) - 6);
   return (
     <>
       <Chart name="sdt" label={`Hit rate ${(hit * 100).toFixed(0)}%, false alarms ${(fa * 100).toFixed(0)}%`}>
-        <Cv k="noise" pts={xs.filter((_, i) => i % 4 === 0).map((v) => [X(v), Y(pdf(v))])} sw={2.2} single rough={0.4} dash="7 5" />
-        <Cv k={`signal-${dp}`} pts={xs.filter((_, i) => i % 4 === 0).map((v) => [X(v), Y(pdf(v, dp))])} stroke={C.blue} sw={2.6} single rough={0.4} />
+        <Cv k="noise" pts={xs.map((v) => [X(v), Y(pdf(v))])} sw={2.2} single rough={0.4} dash="7 5" />
+        <Cv k={`signal-${dp}-${size}`} pts={xs.map((v) => [X(v), Y(pdf(v, dp) * size)])} stroke={C.blue} sw={2.6} single rough={0.4} />
         <L k={`crit-${xc}`} x1={X(xc)} x2={X(xc)} y1={GTOP - 6} y2={GY0} stroke={C.red} sw={2.4} single rough={0.3} />
-        <Label x={X(0) - 6} y={GTOP - 12} size={16} anchor="end">noise only</Label>
-        <Label x={X(dp) + 6 + labelWidth("signal + noise", 16) > GX1 ? GX1 : X(dp) + 6} y={GTOP - 12} size={16} anchor={X(dp) + 6 + labelWidth("signal + noise", 16) > GX1 ? "end" : "start"} color={C.blue}>signal + noise</Label>
-        <Label x={Math.min(X(xc) + 6, GX1 - labelWidth("say \u201cyes\u201d \u2192", 16))} y={GY0 + 24} size={16} color={C.red}>{"say \u201cyes\u201d \u2192"}</Label>
+        <Label x={nx} y={GTOP - 12} size={15} anchor={outer}>{noise}</Label>
+        <Label x={sx} y={GTOP - 12} size={15} anchor={low ? "end" : "start"} color={C.blue}>{signal}</Label>
+        <Label x={low ? Math.max(X(xc) - 6, GX0 + labelWidth(yes, 16)) : Math.min(X(xc) + 6, GX1 - labelWidth(yes, 16))} y={GY0 + 24} size={16} anchor={low ? "end" : "start"} color={C.red}>{yes}</Label>
+        {clinical ? <Label x={low ? GX1 : GX0} y={GY0 + 39} size={13} bold={false} anchor={low ? "end" : "start"}>{low ? "high score" : "low score"}</Label> : null}
+        {clinical ? <Label x={low ? GX0 : GX1} y={GY0 + 39} size={13} bold={false} anchor={low ? "start" : "end"}>{low ? "low score" : "high score"}</Label> : null}
       </Chart>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <Slider label="Sensitivity d′ (how far apart)" value={dp} min={0} max={3.5} step={0.05} onChange={setDp} fmt={(v) => v.toFixed(2)} />
-        <Slider label="Criterion c (how cautious)" value={c} min={-1.5} max={1.5} step={0.05} onChange={setC} fmt={(v) => (v > 0 ? "+" : "") + v.toFixed(2)} />
+        <Slider label={clinical ? "How well the test separates them (d′)" : "Sensitivity d′ (how far apart)"} value={dp} min={0} max={3.5} step={0.05} onChange={setDp} fmt={(v) => v.toFixed(2)} />
+        <Slider label={clinical ? "Where the line is drawn" : "Criterion c (how cautious)"} value={c} min={-1.5} max={1.5} step={0.05} onChange={setC} fmt={(v) => (clinical ? (v < -0.3 ? "flag more people" : v > 0.3 ? "flag fewer people" : "in the middle") : (v > 0 ? "+" : "") + v.toFixed(2))} />
+        {d.common !== undefined ? <Slider label="How common the condition is" value={common} min={1} max={50} step={1} onChange={setCommon} fmt={(v) => `${v} in 100`} /> : null}
       </div>
-      <p className="mt-2 text-[0.95rem]" role="status">
-        Hits <strong className="tabular-nums">{(hit * 100).toFixed(0)}%</strong> · misses {(100 - hit * 100).toFixed(0)}% · false alarms <strong className="tabular-nums">{(fa * 100).toFixed(0)}%</strong> · correct rejections {(100 - fa * 100).toFixed(0)}%.{" "}
-        {c > 0.3 ? "A cautious observer: fewer false alarms, but more misses." : c < -0.3 ? "A liberal observer: more hits, but more false alarms." : "A neutral criterion."} Moving the criterion trades errors; only a bigger d′ improves both.
-      </p>
+      {d.common !== undefined ? (
+        <Said>
+          Of 1,000 people, {ill} have it. The test flags {right} of them and also <strong className="tabular-nums">{wrong}</strong> who do not. So of everyone flagged, only <strong className="tabular-nums">{flagged ? Math.round((100 * right) / flagged) : 0}%</strong> have it. {ill - right} with the condition are missed. The rarer the condition, the more of the alarms are false.
+        </Said>
+      ) : (
+        <Said>
+          Hits <strong className="tabular-nums">{(hit * 100).toFixed(0)}%</strong> · misses {(100 - hit * 100).toFixed(0)}% · false alarms <strong className="tabular-nums">{(fa * 100).toFixed(0)}%</strong> · correct rejections {(100 - fa * 100).toFixed(0)}%.{" "}
+          {clinical ? null : c > 0.3 ? "A cautious observer: fewer false alarms, but more misses. " : c < -0.3 ? "A liberal observer: more hits, but more false alarms. " : "A neutral criterion. "}
+          Moving the line trades one error for the other; only {clinical ? "a better test" : "a bigger d′"} improves both.
+        </Said>
+      )}
     </>
   );
 }
 
 function ForgettingCurve() {
-  const [reviews, setReviews] = React.useState<number[]>([]);
-  const days = 30;
-  const X = (t: number) => GX0 + (t / days) * (GX1 - GX0);
+  const [n, setN] = React.useState(0);
+  const { pts, end } = forgettingPlot(n);
+  const X = (t: number) => GX0 + (t / FORGET_SPAN) * (GX1 - GX0);
   const Y = (r: number) => GTOP + (1 - r) * (GY0 - GTOP);
-  // Each review resets recall to 100% and makes memory more stable (slower decay).
-  const seg: [number, number][] = [];
-  const stops = [0, ...reviews, days];
-  let S = 1.6;
-  for (let k = 0; k < stops.length - 1; k++) {
-    for (let t = stops[k]; t <= stops[k + 1]; t += 0.25) seg.push([X(t), Y(Math.exp(-(t - stops[k]) / S))]);
-    S *= 2.6;
-  }
-  const lastStart = stops[stops.length - 2];
-  const endRecall = Math.exp(-(days - lastStart) / (S / 2.6));
-  const next = reviews.length ? Math.min(days - 1, reviews.at(-1)! + [2, 5, 10, 18][Math.min(reviews.length, 3)]) : 1;
+  const next = REVIEW_DAYS[n];
   return (
     <>
-      <Chart name="forgetting" label={`Recall after 30 days ≈ ${(endRecall * 100).toFixed(0)}% with ${reviews.length} reviews`}>
+      <Chart name="forgetting" label={`Remembered after ${FORGET_SPAN} days: about ${(end * 100).toFixed(0)}% with ${n} reviews`}>
         <L k="fy" x1={GX0} y1={GY0 + 4} x2={GX0} y2={GTOP - 6} sw={2} />
-        {reviews.map((r) => (
+        {REVIEW_DAYS.slice(0, n).map((r) => (
           <L key={r} k={`rev-${r}`} x1={X(r)} x2={X(r)} y1={GTOP} y2={GY0} stroke={C.soft} sw={1.2} single dash="4 4" />
         ))}
-        <P k={`forget-${reviews.join("-")}`} d={path(seg.filter((_, i) => i % 2 === 0))} stroke={C.blue} sw={2.6} single rough={0.4} />
-        <Label x={GX0 + 8} y={GTOP - 12} size={16}>100% recall</Label>
-        <Label x={GX0} y={GY0 + 24} size={14} bold={false}>day 0</Label>
-        <Label x={GX1} y={GY0 + 24} size={14} anchor="end" bold={false}>{`day ${days}`}</Label>
+        {n ? <P k="forget-0" d={path(forgettingPlot(0).pts.map(([t, r]) => [X(t), Y(r)]))} stroke={C.soft} sw={1.6} dash="5 5" single rough={0.3} /> : null}
+        <P k={`forget-${n}`} d={path(pts.map(([t, r]) => [X(t), Y(r)]))} stroke={C.blue} sw={2.6} single rough={0.3} />
+        <Label x={GX0 + 8} y={GTOP - 12} size={16}>100% remembered</Label>
+        <circle cx={X(FORGET_SPAN)} cy={Y(end)} r={5} fill={C.blue} />
+        <Label x={GX1 - 2} y={Y(end) - 10} size={16} anchor="end" color={C.blue}>{`${(end * 100).toFixed(0)}%`}</Label>
+        {[0, 10, 20, 30].map((t) => <Label key={t} x={X(t)} y={GY0 + 24} size={14} anchor={t === 0 ? "start" : t === 30 ? "end" : "middle"} bold={false}>{`day ${t}`}</Label>)}
       </Chart>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className={cn(btn, "bg-primary text-primary-foreground")} disabled={reviews.length >= 4 || next >= days} onClick={() => setReviews((r) => [...r, next])}>
-          Review on day {next}
+        <button type="button" className={cn(btn, "bg-primary text-primary-foreground disabled:opacity-40")} disabled={next === undefined} onClick={() => setN((v) => v + 1)}>
+          {next === undefined ? "All reviews done" : `Review on day ${next}`}
         </button>
-        <button type="button" className={cn(btn, "bg-card")} onClick={() => setReviews([])}><RotateCcw className="size-4" aria-hidden /> Reset</button>
+        <button type="button" className={cn(btn, "bg-card")} onClick={() => setN(0)}><RotateCcw className="size-4" aria-hidden /> Reset</button>
       </div>
-      <p className="mt-2 text-[0.95rem]" role="status">
-        With {reviews.length} spaced review{reviews.length === 1 ? "" : "s"}, recall on day {days} is about <strong className="tabular-nums">{(endRecall * 100).toFixed(0)}%</strong>. Each well-timed review flattens the curve: the memory gets more stable, so the gaps can grow.
-      </p>
+      <Said>
+        {n === 0
+          ? <>Most is lost in the first day; then the curve flattens. After a month about <strong className="tabular-nums">{(end * 100).toFixed(0)}%</strong> is left. This is what Ebbinghaus measured on himself with nonsense syllables.</>
+          : <>With {n} spaced review{n === 1 ? "" : "s"}, about <strong className="tabular-nums">{(end * 100).toFixed(0)}%</strong> is left on day {FORGET_SPAN}. Each review makes the next fall slower, so the gaps can grow. (The size of this gain is an example; it differs between people and material.)</>}
+      </Said>
     </>
   );
 }
@@ -296,85 +386,135 @@ function InvertedU() {
   );
 }
 
-function DoseResponse() {
-  const [ec, setEc] = React.useState(0);
-  const [partial, setPartial] = React.useState(false);
-  const lo = -3;
-  const hi = 3;
-  const X = (v: number) => GX0 + ((v - lo) / (hi - lo)) * (GX1 - GX0);
-  const Y = (r: number) => GY0 - r * (GY0 - GTOP - 10);
-  const resp = (logd: number, e50: number, emax: number) => emax / (1 + Math.exp(-2.2 * (logd - e50)));
-  const xs = Array.from({ length: 121 }, (_, i) => lo + i * 0.05);
+type DoseShow = NonNullable<CurveData["show"]>;
+const DOSE_SHOW: { id: DoseShow; name: string }[] = [
+  { id: "potency", name: "Stronger or weaker" },
+  { id: "partial", name: "Partial agonist" },
+  { id: "antagonist", name: "Add a blocker" },
+  { id: "harm", name: "Harm as well" },
+];
+const DX = (v: number) => GX0 + ((v + 3) / 6) * (GX1 - GX0);
+const DY = (r: number) => GY0 - r * (GY0 - GTOP - 10);
+const effect = (logd: number, half: number, top = 1) => top / (1 + Math.exp(-2.2 * (logd - half)));
+const dosePts = (half: number, top = 1): [number, number][] => Array.from({ length: 31 }, (_, i) => -3 + i * 0.2).map((v) => [DX(v), DY(effect(v, half, top))]);
+
+function DoseResponse({ start = "potency" }: { start?: DoseShow }) {
+  const [show, setShow] = React.useState<DoseShow>(start);
+  const [ec, setEc] = React.useState(-0.7);
+  const [top, setTop] = React.useState(45);
+  const [block, setBlock] = React.useState(50);
+  const [dose, setDose] = React.useState(50);
+  const [gap, setGap] = React.useState(1.6);
+  const shift = (block / 100) * 2;
+  const at = -3 + (dose / 100) * 6;
+  const good = effect(at, -0.9);
+  const bad = effect(at, -0.9 + gap);
+  const pc = (v: number) => `${Math.round(v * 100)}%`;
   return (
     <>
-      <Chart name="dose-response" label="Dose-response curves">
-        <L k="dy" x1={GX0} y1={GY0 + 4} x2={GX0} y2={GTOP - 6} sw={2} />
-        <L k="full" x1={GX0} x2={GX1} y1={Y(1)} y2={Y(1)} stroke={C.soft} sw={1} single dash="3 5" />
-        <Cv k="ref" pts={xs.filter((_, i) => i % 4 === 0).map((v) => [X(v), Y(resp(v, 0, 1))])} sw={2.2} single rough={0.4} dash="7 5" />
-        <Cv k={`yours-${ec}-${partial}`} pts={xs.filter((_, i) => i % 4 === 0).map((v) => [X(v), Y(resp(v, ec, partial ? 0.45 : 1))])} stroke={C.blue} sw={2.6} single rough={0.4} />
-        <Label x={GX0 + 8} y={Y(1) - 8} size={16}>100% effect</Label>
-        <Label x={GX0} y={GY0 + 24} size={14} bold={false}>{"low dose (log scale) \u2192"}</Label>
-      </Chart>
-      <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <Slider label="Potency (shift the curve)" value={ec} min={-1.5} max={1.5} step={0.05} onChange={setEc} fmt={(v) => (v < -0.1 ? "more potent" : v > 0.1 ? "less potent" : "same")} />
-        <label className="flex min-h-11 items-center gap-2 text-sm font-semibold">
-          <input type="checkbox" checked={partial} onChange={(e) => setPartial(e.target.checked)} className="size-4 accent-[var(--brand)]" /> Make it a partial agonist
-        </label>
+      <Pick label="What to compare" options={DOSE_SHOW} value={show} onChange={setShow} />
+      <div className="mt-3">
+        <Chart name={`dose-${show}`} label={show === "harm" ? `At this dose, benefit ${pc(good)} and harm ${pc(bad)}` : `Dose-response curves: ${DOSE_SHOW.find((x) => x.id === show)!.name}`}>
+          <L k="dy" x1={GX0} y1={GY0 + 4} x2={GX0} y2={GTOP - 6} sw={2} />
+          <L k="full" x1={GX0} x2={GX1} y1={DY(1)} y2={DY(1)} stroke={C.soft} sw={1} single dash="3 5" />
+          {show === "harm" ? (
+            <>
+              <Cv k="good" pts={dosePts(-0.9)} stroke={C.blue} sw={2.6} single rough={0.4} />
+              <Cv k={`bad-${gap}`} pts={dosePts(-0.9 + gap)} stroke={C.red} sw={2.6} single rough={0.4} />
+              <L k={`dose-${dose}`} x1={DX(at)} x2={DX(at)} y1={GTOP + 4} y2={GY0} sw={2} single rough={0.3} dash="6 4" />
+              <circle cx={DX(at)} cy={DY(good)} r={5} fill={C.blue} />
+              <circle cx={DX(at)} cy={DY(bad)} r={5} fill={C.red} />
+              <Label x={GX0 + 8} y={GTOP - 8} size={16} color={C.blue}>benefit</Label>
+              <Label x={GX1} y={GTOP - 8} size={16} anchor="end" color={C.red}>harm</Label>
+            </>
+          ) : (
+            <>
+              <Cv k="ref" pts={dosePts(0)} sw={2.2} single rough={0.4} dash="7 5" />
+              <Cv k={`yours-${show}-${ec}-${top}-${block}`} pts={show === "potency" ? dosePts(ec) : show === "partial" ? dosePts(0, top / 100) : dosePts(shift)} stroke={C.blue} sw={2.6} single rough={0.4} />
+              <Label x={GX0 + 8} y={DY(1) - 8} size={16}>100% effect</Label>
+            </>
+          )}
+          <Label x={GX0} y={GY0 + 24} size={14} bold={false}>low dose</Label>
+          <Label x={GX1} y={GY0 + 24} size={14} anchor="end" bold={false}>{"high dose (log scale) \u2192"}</Label>
+        </Chart>
       </div>
-      <p className="mt-2 text-[0.95rem]" role="status">
-        Dashed = a full agonist reference. {ec < -0.1 ? "Yours reaches the same effect at a lower dose: more potent." : ec > 0.1 ? "Yours needs a higher dose for the same effect: less potent." : "Same potency."}{" "}
-        {partial ? "As a partial agonist its ceiling is lower: no dose reaches the full effect (lower efficacy). Potency and efficacy are different things." : "Full efficacy: enough dose reaches the maximum effect."}
-      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {show === "potency" ? <Slider label="Potency" value={ec} min={-1.5} max={1.5} step={0.05} onChange={setEc} fmt={(v) => (v < -0.1 ? "more potent" : v > 0.1 ? "less potent" : "same")} /> : null}
+        {show === "partial" ? <Slider label="How far it can switch the receptor on" value={top} min={10} max={90} step={5} onChange={setTop} fmt={(v) => `${v}%`} /> : null}
+        {show === "antagonist" ? <Slider label="Amount of blocker" value={block} min={0} max={100} step={5} onChange={setBlock} fmt={(v) => (v === 0 ? "none" : v < 40 ? "a little" : v < 75 ? "more" : "a lot")} /> : null}
+        {show === "harm" ? <Slider label="Dose" value={dose} min={0} max={100} step={1} onChange={setDose} fmt={(v) => (v < 35 ? "low" : v < 65 ? "middle" : "high")} /> : null}
+        {show === "harm" ? <Slider label="Distance between the curves" value={gap} min={0.4} max={2.8} step={0.1} onChange={setGap} fmt={(v) => (v < 1.1 ? "narrow window" : v > 2 ? "wide window" : "medium")} /> : null}
+      </div>
+      <Said>
+        {show === "harm" ? (
+          <>Benefit <strong className="tabular-nums">{pc(good)}</strong>, harm <strong className="tabular-nums">{pc(bad)}</strong>. {good > 0.85 && bad > 0.35 ? "Past here a bigger dose adds little benefit and a lot of harm." : gap < 1.1 ? "The curves sit close together, so there is little room for error: this is why some medicines need blood levels." : "The best dose sits where benefit is high and harm is still low."}</>
+        ) : (
+          <>Dashed: a full agonist alone. {show === "potency" ? (ec < -0.1 ? "Blue reaches the same effect at a lower dose: more potent, not better." : ec > 0.1 ? "Blue needs a higher dose for the same effect: less potent, but it still gets there." : "Same potency.") : show === "partial" ? `Blue levels off at ${top}%: a ceiling. No dose goes past it. That is lower efficacy, which is a different thing from potency.` : block === 0 ? "No blocker yet, so the curves are the same." : "With a blocker on the same receptor (a competitive antagonist) the curve slides right: more agonist is needed for the same effect, but enough of it still wins."}</>
+        )}
+      </Said>
     </>
   );
 }
 
-function HalfLife() {
-  const [h, setH] = React.useState(20);
-  const tau = 24;
-  const hours = 24 * 8;
-  const k = Math.LN2 / h;
-  const X = (t: number) => GX0 + (t / hours) * (GX1 - GX0);
-  const conc = (t: number) => {
-    let c = 0;
-    for (let d = 0; d <= t; d += tau) c += Math.exp(-k * (t - d));
-    return c;
-  };
-  const css = 1 / (1 - Math.exp(-k * tau));
-  const Y = (c: number) => GY0 - (c / (css * 1.15)) * (GY0 - GTOP);
-  const pts: [number, number][] = Array.from({ length: 193 }, (_, i) => i).map((t) => [X(t), Y(conc(t))]);
-  const ssHours = 4.5 * h;
+function HalfLife({ d }: { d: CurveData }) {
+  const own = d.halfLife !== undefined || d.every !== undefined;
+  const [med, setMed] = React.useState(LEVEL_MEDS[0].id);
+  const m = LEVEL_MEDS.find((x) => x.id === med) ?? LEVEL_MEDS[0];
+  const start = own ? (d.halfLife ?? 24) : m.h;
+  const every = own ? (d.every ?? 24) : m.every;
+  const [h, setH] = React.useState(start);
+  const [plan, setPlan] = React.useState<DosePlan>(d.plan ?? "steady");
+  const plot = levelPlot(h, every, plan, start);
+  const { unit, ticks } = timeTicks(plot.span);
+  const X = (t: number) => GX0 + (t / plot.span) * (GX1 - GX0);
+  const Y = (c: number) => GY0 - (c / plot.top) * (GY0 - GTOP);
+  const settle = 5 * h;
+  const step = start >= 96 ? 12 : start >= 12 ? 1 : 0.5;
   return (
     <>
-      <Chart name="half-life" label={`Half-life ${h} hours; steady state after about ${Math.round(ssHours)} hours`}>
-        <L k="hy" x1={GX0} y1={GY0 + 4} x2={GX0} y2={GTOP - 6} sw={2} />
-        <L k="ss" x1={X(0)} x2={X(hours)} y1={Y(css)} y2={Y(css)} stroke={C.soft} sw={1.2} single dash="6 5" />
-        <Label x={GX1} y={Y(css) - 8} size={16} anchor="end">steady-state peak</Label>
-        <P k={`hl-${h}`} d={path(pts.filter((_, i) => i % 2 === 0))} stroke={C.blue} sw={2.4} single rough={0.3} />
-        {ssHours < hours ? <L k={`ssl-${h}`} x1={X(ssHours)} x2={X(ssHours)} y1={GTOP + 30} y2={GY0} stroke={C.red} sw={2} single rough={0.3} /> : null}
-        <Label x={GX0} y={GY0 + 24} size={14} bold={false}>{"one dose every 24 h \u2192"}</Label>
-      </Chart>
-      <div className="mt-3"><Slider label="Half-life" value={h} min={4} max={60} step={1} onChange={setH} fmt={(v) => `${v} h`} /></div>
-      <p className="mt-2 text-[0.95rem]" role="status">
-        Each dose stacks on what&rsquo;s left of the last. Levels settle (steady state) after about 4 to 5 half-lives: here about <strong className="tabular-nums">{Math.round(ssHours)} hours</strong> ({(ssHours / 24).toFixed(1)} days). Longer half-life → smoother levels, but a longer wait to settle and to wash out.
-      </p>
+      {own ? null : <Pick label="Medicine" options={LEVEL_MEDS} value={med} onChange={(id) => { setMed(id); setH(LEVEL_MEDS.find((x) => x.id === id)!.h); }} />}
+      <div className="mt-3">
+        <Chart name="half-life" label={`Half-life ${timeWords(h)}, a dose every ${timeWords(every)}: ${DOSE_PLANS.find((x) => x.id === plan)!.name}`}>
+          <L k="hy" x1={GX0} y1={GY0 + 4} x2={GX0} y2={GTOP - 14} sw={2} />
+          <Label x={GX0 + 8} y={GTOP - 12} size={15}>level in the blood</Label>
+          {(plan === "steady" || plan === "load") && settle < plot.span * 0.94 ? (
+            <>
+              <L k={`ss-${settle}`} x1={X(settle)} x2={X(settle)} y1={GTOP + 18} y2={GY0} stroke={C.red} sw={1.8} single rough={0.3} dash="5 4" />
+              <Label x={Math.min(X(settle) + 6, GX1 - labelWidth("settled", 14))} y={GTOP + 16} size={14} color={C.red}>{plan === "load" ? "settled anyway" : "settled"}</Label>
+            </>
+          ) : null}
+          {plot.at !== null ? (
+            <>
+              <L k={`ev-${plot.at}`} x1={X(plot.at)} x2={X(plot.at)} y1={GTOP + 18} y2={GY0} stroke={C.red} sw={1.8} single rough={0.3} dash="5 4" />
+              <Label x={X(plot.at) + 6} y={GTOP + 16} size={14} color={C.red}>{plan === "miss" ? "missed" : "stopped"}</Label>
+            </>
+          ) : null}
+          <P k={`hl-${h}-${every}-${plan}`} d={path(plot.pts.map(([t, c]) => [X(t), Y(c)]))} stroke={C.blue} sw={plot.doses.length > 40 ? 1.5 : 2.2} single rough={0.2} />
+          {ticks.map((t) => <Label key={t.n} x={X(t.t)} y={GY0 + 20} size={13} anchor="middle" bold={false}>{String(t.n)}</Label>)}
+          <Label x={GX1} y={GY0 + 40} size={14} anchor="end" bold={false}>{`${unit}, one dose ${every === 24 ? "a day" : `every ${timeWords(every)}`}`}</Label>
+        </Chart>
+      </div>
+      {/* A loading dose is offered for one named medicine only where the text is about it. */}
+      <Pick label="Doses" options={own && d.plan !== "load" ? DOSE_PLANS.filter((x) => x.id !== "load") : DOSE_PLANS} value={plan} onChange={setPlan} />
+      <div className="mt-3"><Slider label="Half-life" value={h} min={Math.max(1, Math.round(start / 4))} max={Math.round(start * 2)} step={step} onChange={setH} fmt={timeWords} /></div>
+      <SaidText text={levelWords(h, every, plan)} />
     </>
   );
 }
 
 export function Curve({ d }: { d: CurveData }) {
   const body = {
-    normal: <NormalCurve />,
-    sdt: <SdtCurve />,
+    normal: d.second !== undefined ? <TwoGroups start={d.second} /> : d.sample ? <SampleMeans /> : <NormalCurve />,
+    sdt: <SdtCurve d={d} />,
     forgetting: <ForgettingCurve />,
     "inverted-u": <InvertedU />,
-    "dose-response": <DoseResponse />,
-    "half-life": <HalfLife />,
+    "dose-response": <DoseResponse start={d.show} />,
+    "half-life": <HalfLife d={d} />,
   }[d.kind];
   return (
     <figure className={card}>
       {d.title ? <p className={label}><Rich text={d.title} /></p> : null}
-      <div className={d.title ? "mt-3" : undefined}>{body}</div>
+      <div className={cn("[&>*:first-child]:mt-0", d.title && "mt-3")}>{body}</div>
       {d.caption ? <figcaption className="mt-2 text-sm text-muted-foreground"><Rich text={d.caption} /></figcaption> : null}
     </figure>
   );

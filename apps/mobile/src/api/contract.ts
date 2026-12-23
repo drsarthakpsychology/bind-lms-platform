@@ -734,6 +734,10 @@ export type AssignmentRow = {
   required?: boolean;
   maxMarks?: number | null;
   isLate?: boolean;
+  /** The reviewer's words and when it was checked; closed: nothing can be sent any more. */
+  feedback?: string | null;
+  checkedAt?: string | null;
+  closed?: boolean;
 };
 
 /** POST /assignments/:id/text (for a link task the text is the link: older builds) */
@@ -800,7 +804,7 @@ export type WidgetKind =
   | "guess" | "decide" | "sort" | "build" | "moodline" | "worked" | "synapse" | "reveal" | "flow" | "curve" | "layers" | "brainmap"
   | "journey" | "neuron" | "pathways" | "receptor" | "conditioning" | "memoryflow" | "stress" | "timeline" | "compare" | "attention"
   | "dissonance" | "conservation" | "experiment" | "release" | "thoughtrecord" | "hypnogram" | "strange" | "illusion" | "nervoussystem"
-  | "brainexplorer" | "actionpotential" | "synapse3d" | "genogram" | "hpaloop" | "brainslicer" | "amesroom" | "figure";
+  | "brainexplorer" | "actionpotential" | "synapse3d" | "genogram" | "hpaloop" | "brainslicer" | "amesroom" | "figure" | "link";
 
 export type GuessData = { prompt: Inline; min: number; max: number; step?: number; unit: string; answer: [number, number]; reveal: Inline; clinician?: Inline };
 export type DecideData = { scene: Inline; ask: Inline; choices: { label: Inline; verdict: "best" | "ok" | "harm"; outcome: Inline; why: Inline }[] };
@@ -811,14 +815,34 @@ export type WorkedData = { title: Inline; steps: { q: Inline; a: Inline }[]; you
 export type SynapseData = { drug: "ssri" | "snri" | "maoi" | "none"; caption?: Inline };
 export type RevealData = { prompt: Inline; answer: Inline };
 export type FlowData = { title?: Inline; layout: "chain" | "cycle" | "tree"; nodes: { id: string; label: Inline; detail?: Inline; parent?: string }[]; edgeLabels?: Record<string, Inline>; caption?: Inline };
-export type CurveData = { kind: "normal" | "sdt" | "forgetting" | "inverted-u" | "dose-response" | "half-life"; title?: Inline; caption?: Inline };
+export type CurveData = {
+  kind: "normal" | "sdt" | "forgetting" | "inverted-u" | "dose-response" | "half-life";
+  title?: Inline;
+  caption?: Inline;
+  /** normal: a sample-size slider (the curve of sample means gets narrower). */
+  sample?: boolean;
+  /** normal: a second curve this many standard deviations to the right (an effect size). */
+  second?: number;
+  /** sdt: per cent of people who have the condition; adds a "how common" slider and counts per 1,000. */
+  common?: number;
+  /** sdt: a LOW score means the condition is present (memory tests), so "yes" is on the left. */
+  low?: boolean;
+  /** sdt: names for the two groups, for example "well" and "has dementia". */
+  groups?: [string, string];
+  /** dose-response: what the picture opens on. */
+  show?: "potency" | "partial" | "antagonist" | "harm";
+  /** half-life: hours for the level to halve, hours between doses, and what the picture opens on. */
+  halfLife?: number;
+  every?: number;
+  plan?: "steady" | "miss" | "stop" | "load";
+};
 export type LayersData = { title?: Inline; shape: "pyramid" | "rings" | "stack" | "iceberg"; layers: { label: Inline; detail: Inline }[]; caption?: Inline };
 export type BrainMapData = { title?: Inline; focus?: string[]; notes?: Record<string, Inline>; caption?: Inline };
-export type JourneyData = { drug: string; target: string; route?: "oral" | "iv" | "nasal" | "depot"; routes?: ("oral" | "iv" | "nasal" | "depot")[]; notes?: Record<string, Inline>; title?: Inline; caption?: Inline };
+export type JourneyData = { drug: string; target: string; route?: "oral" | "iv" | "nasal" | "depot" | "sublingual"; routes?: ("oral" | "iv" | "nasal" | "depot" | "sublingual")[]; notes?: Record<string, Inline>; title?: Inline; caption?: Inline };
 export type NeuronData = { title?: Inline; myelinated?: boolean; caption?: Inline };
 export type PathwaysData = { system: "dopamine"; title?: Inline; caption?: Inline; start?: "none" | "d2" | "d2-2a" | "partial" };
 export type ReceptorData = { receptor?: string; title?: Inline; caption?: Inline };
-export type ConditioningData = { kind: "classical" | "operant"; title?: Inline; caption?: Inline };
+export type ConditioningData = { kind: "classical" | "operant" | "relief"; cue?: string; event?: string; response?: string; title?: Inline; caption?: Inline };
 export type MemoryFlowData = { title?: Inline; caption?: Inline };
 export type StressData = { title?: Inline; caption?: Inline };
 export type TimelineData = { prompt: Inline; events: { label: Inline; when?: string }[]; why?: Inline };
@@ -842,6 +866,8 @@ export type BrainSlicerData = { title?: Inline; caption?: Inline; start?: "slice
 export type AmesRoomData = { title?: Inline; caption?: Inline };
 /** `id` names a figure of the figure library: fetch it with GET /study/figures/:id. */
 export type FigureData = { id: string; title?: string; caption?: string; focus?: string[]; quiz?: boolean };
+/** The same picture as its home copy, as one closed line that opens in place. Give `figure`, or `home` with `kind`. `pic` is filled in when the course is built. */
+export type LinkData = { figure?: string; home?: string; kind?: WidgetKind; n?: number; title?: string; note?: Inline; with?: Record<string, unknown>; pic?: { kind: WidgetKind; data: unknown } };
 
 /** Each widget kind with its data type. */
 export type WidgetDataByKind = {
@@ -851,7 +877,7 @@ export type WidgetDataByKind = {
   timeline: TimelineData; compare: CompareData; attention: AttentionData; dissonance: DissonanceData; conservation: ConservationData;
   experiment: ExperimentData; release: ReleaseData; thoughtrecord: ThoughtRecordData; hypnogram: HypnogramData; strange: StrangeData;
   illusion: IllusionData; nervoussystem: NervousSystemData; brainexplorer: BrainExplorerData; actionpotential: ActionPotentialData;
-  synapse3d: Synapse3dData; genogram: GenogramData; hpaloop: HpaLoopData; brainslicer: BrainSlicerData; amesroom: AmesRoomData; figure: FigureData;
+  synapse3d: Synapse3dData; genogram: GenogramData; hpaloop: HpaLoopData; brainslicer: BrainSlicerData; amesroom: AmesRoomData; figure: FigureData; link: LinkData;
 };
 
 export type WidgetBlock = { [K in WidgetKind]: { t: "widget"; kind: K; v: 1; data: WidgetDataByKind[K] } }[WidgetKind];
@@ -869,6 +895,12 @@ export type Figure = {
   /** "minX minY width height". */
   viewBox: string;
   labels: FigureLabel[];
+  /**
+   * Where the numbers go on a phone: the drawing with room beside it for the
+   * numbers (`viewBox`), the inner edge of each margin, the size of one screen
+   * pixel, and each number's height. Its line runs to the label's own x and y.
+   */
+  margin?: { viewBox: [number, number, number, number]; left: number; right: number; px: number; at: { id: string; n: number; side: "left" | "right"; y: number }[] };
   /**
    * The drawing as standalone SVG documents (colours already resolved, no CSS
    * needed), for react-native-svg. Shapes carry data-part="<label id>" and
@@ -1199,6 +1231,10 @@ export type DoubtRow = {
   /** Who answered last: the VIBHA team ("faculty") or a student; null with no answers. Missing on older servers. */
   lastReplyBy?: "student" | "faculty" | null;
   createdAt: string;
+  /** Asked from a page or a question with the Ask button. Missing on older servers. */
+  place?: DoubtPlace;
+  /** With ?spots=1: the answer, to show at the place it was asked. */
+  answer?: { body: string; by: "student" | "faculty" | null };
 };
 
 /**
@@ -1217,8 +1253,20 @@ export type DoubtReply = { id: string; author: string; mine: boolean; body: stri
 /** GET /doubts/:id */
 export type DoubtThread = Omit<DoubtRow, "replies"> & { body: string; replies: DoubtReply[] };
 
+/** Where a doubt was asked from (src/lib/doubts/place.ts). */
+export type DoubtPlace = {
+  at: "notes" | "quiz" | "lecture" | "case" | "medicine";
+  page: string;
+  part?: string;
+  path: string;
+  q?: { key: string; text: string; right?: string; pick?: string };
+  wrong?: boolean;
+};
+
 /** POST /doubts */
 export type AskDoubtBody = {
+  /** Asked from a page or a question. Older servers ignore it. */
+  place?: DoubtPlace;
   title: string;
   body: string;
   topic?: string;
@@ -3523,3 +3571,60 @@ export type ClinicAdminVisitCases = {
 /** `cases`: the number on the admin's screen. Accept needs it, and is refused when the student changed it since. */
 export type ClinicVisitDecideBody = { decision: "accept" | "send_back" | "take_back"; note?: string; cases?: number };
 export type ClinicVisitDecideResult = { state: ClinicVisitCaseState; message: string };
+
+/* ------------------------------------------------------------ OPD team: numbers and lead updates */
+
+/** One teammate. `phone` is sent only when that student said yes to showing it. */
+export type ClinicTeamMate = { userId: string; name: string | null; lead: boolean; me: boolean; phone: string | null };
+export type ClinicTeamReply = {
+  id: string;
+  authorName: string | null;
+  from: "member" | "lead" | "admin";
+  /** Whose conversation this is; null when the admin wrote to the whole team. */
+  memberId: string | null;
+  memberName: string | null;
+  mine: boolean;
+  text: string;
+  at: string;
+  /** Only the admin ever receives removed messages. */
+  removed: boolean;
+};
+export type ClinicTeamUpdate = {
+  id: string;
+  teamId: string | null;
+  teamName: string;
+  authorName: string | null;
+  text: string;
+  at: string;
+  edited: boolean;
+  canEdit: boolean;
+  canDelete: boolean;
+  removed: boolean;
+  replies: ClinicTeamReply[];
+};
+/** GET /clinic/team: my team with names (lead first), shared numbers and my lead's updates. Every team write answers this too. */
+export type ClinicTeamPage = {
+  v: 1;
+  /** False before OPD teams are switched on. */
+  ready: boolean;
+  /** False before the team updates database step: no numbers, no updates. */
+  updatesReady: boolean;
+  cohortId: string | null;
+  team: { id: string; name: string; batch: ClinicBatch; time: string } | null;
+  members: ClinicTeamMate[];
+  /** My answer to "Show my number to my team?"; null until I answer. */
+  share: boolean | null;
+  /** The school has a number for me. */
+  hasNumber: boolean;
+  /** I am the lead of this team. */
+  canPost: boolean;
+  updates: ClinicTeamUpdate[];
+};
+/** PUT /clinic/team/share */
+export type ClinicTeamShareBody = { share: boolean };
+/** POST /clinic/team/updates and PATCH /clinic/team/updates/[id] */
+export type ClinicTeamPostBody = { text: string };
+/** POST /clinic/team/updates/[id]/replies (memberId: the lead or admin answering one student) and the admin's POST /clinic/admin/team-updates/[id]/replies */
+export type ClinicTeamReplyBody = { text: string; memberId?: string };
+/** GET /clinic/admin/team-updates?team=&q=&cohort= */
+export type ClinicTeamUpdatesAdmin = { v: 1; ready: boolean; teams: { id: string; name: string; cohortName: string }[]; updates: ClinicTeamUpdate[] };

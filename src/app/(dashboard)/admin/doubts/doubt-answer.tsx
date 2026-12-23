@@ -6,9 +6,10 @@ import { toast } from "sonner";
 
 import { QueueNav } from "@/components/admin/queue-nav";
 import { SaveError, useSaveState } from "@/components/ds/save";
+import type { DoubtPlace } from "@/lib/doubts/place";
 import { cn } from "@/lib/utils";
 import { draftDoubtAnswer, replyFromInbox } from "../inbox/actions";
-import { Empty, btn, control } from "../_v2/kit";
+import { Empty, btn, control, link } from "../_v2/kit";
 
 /**
  * The thread of one doubt with the reply box, and the queue bar under it.
@@ -24,6 +25,7 @@ export function DoubtAnswer({
   id,
   body,
   topic,
+  place,
   concern,
   replies,
   canWrite,
@@ -36,6 +38,7 @@ export function DoubtAnswer({
   id: string;
   body: string;
   topic: string | null;
+  place?: DoubtPlace;
   concern: boolean;
   replies: AnswerReply[];
   canWrite: boolean;
@@ -85,6 +88,7 @@ export function DoubtAnswer({
         <div className="flex min-w-0 flex-col gap-2">
           {topic ? <p className="type-caption text-muted-foreground">{topic}</p> : null}
           <p className="type-reading whitespace-pre-line [overflow-wrap:anywhere]">{body || "No details written."}</p>
+          {place ? <AskedAt place={place} /> : null}
         </div>
 
         <section aria-label="Answers" className="flex min-w-0 flex-col gap-2">
@@ -162,5 +166,31 @@ export function DoubtAnswer({
         ) : null}
       </QueueNav>
     </>
+  );
+}
+
+/** Where the student was: a link to the page, and the question with its right answer and their pick. */
+function AskedAt({ place }: { place: DoubtPlace }) {
+  return (
+    <section aria-label="Asked from" className="flex min-w-0 flex-col gap-1.5 rounded-[var(--ds-radius)] bg-[var(--ds-tint)] p-3 [overflow-wrap:anywhere]">
+      {place.wrong ? <p className="type-small font-bold">The student thinks the answer is wrong</p> : null}
+      {place.part ? <p className="type-small text-muted-foreground">{place.part}</p> : null}
+      {place.q ? (
+        <>
+          <p className="type-body font-semibold">{place.q.text}</p>
+          {place.q.right ? (
+            <p className="type-small">
+              <span className="font-semibold">Right answer:</span> {place.q.right}
+            </p>
+          ) : null}
+          <p className="type-small">
+            <span className="font-semibold">Student picked:</span> {place.q.pick ?? "Nothing"}
+          </p>
+        </>
+      ) : null}
+      <a href={place.path} className={link}>
+        Open the page
+      </a>
+    </section>
   );
 }

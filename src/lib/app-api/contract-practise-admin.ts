@@ -61,9 +61,9 @@ export type MedDiagram =
   | { kind: "target"; medName: string; target: string; action: string; effect: string }
   | { kind: "receptor"; medName: string; receptor: string; pick: "Full agonist" | "Partial agonist" | "Antagonist" | "Inverse agonist"; note: string }
   | { kind: "messenger"; messenger: string; receptor: string; note: string }
-  | { kind: "journey"; medName: string; target: string; routes: ("oral" | "iv" | "nasal" | "depot")[]; notes: Record<string, string> | null }
-  | { kind: "synapse"; medName: string; action: "reuptake" | "gaba" | "calcium" | "enzyme" | "nmda" | "glutamate"; transmitter: string; title: string; caption: string | null }
-  | { kind: "halfLife"; title: string; hl: string; meaning: string }
+  | { kind: "journey"; medName: string; target: string; routes: ("oral" | "iv" | "nasal" | "depot" | "sublingual")[]; notes: Record<string, string> | null; line?: string }
+  | { kind: "synapse"; medName: string; action: "reuptake" | "gaba" | "calcium" | "enzyme" | "nmda" | "glutamate"; transmitter: string; title: string; caption: string | null; also?: string }
+  | { kind: "halfLife"; title: string; hl: string; meaning: string; h?: number; every?: number }
   | { kind: "dose"; title: string; shape: "window" | "targets" | "ceiling"; caption: string | null }
   | { kind: "pathways"; medName: string; caption: string | null; atypical: boolean; partial?: boolean; focus: "nigrostriatal" | null }
   | { kind: "compare"; title: string; a: { label: string; points: string[]; summary: string }; b: { label: string; points: string[]; summary: string } }
@@ -1115,3 +1115,20 @@ export type AdminPersonDetail = AdminPerson & { v: 1; facts: { label: string; va
 
 /** POST /admin/certificates/attendance { userIds }: attendance in percent (null: none yet) and what each student's batch needs (`min`, set by the admin, 80 by default). It only warns. */
 export type CertAttendance = { min: Record<string, number>; percent: Record<string, number | null> };
+
+/** GET /admin/need-help: students of running batches who need help, and why. Admins only. */
+export type NeedHelpReason = "attendance" | "quiet" | "cases" | "assignments";
+export type AdminNeedHelpStudent = {
+  id: string;
+  name: string;
+  email: string;
+  rollNumber: string | null;
+  /** Running batches only. */
+  cohorts: string[];
+  reasons: { key: NeedHelpReason; label: string }[];
+};
+export type AdminNeedHelp = {
+  students: AdminNeedHelpStudent[];
+  /** Reasons that could not be checked just now. */
+  unchecked: NeedHelpReason[];
+};

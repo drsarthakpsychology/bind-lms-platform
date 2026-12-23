@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { AskHere } from "@/screens/doubts/ask-here";
 import { pushOnce } from "@/api/prefetch";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
 import { ArrowLeft, ArrowRight, ChevronLeft, FileText, NotebookPen, Play } from "lucide-react-native";
@@ -385,6 +386,7 @@ export function LectureScreen() {
               {tab === "about" ? (
                 <>
                   {l.description ? <T v="reading">{l.description}</T> : <T tone="muted">No notes for this lecture.</T>}
+                  <AskHere place={{ at: "lecture", page: l.title, part: l.courseTitle, path: `/courses/${l.courseId}/lessons/${l.id}` }} />
                   {l.assignment && (l.assignment.kind || !l.assignment.submission) ? (
                     <Enter i={1}>
                       <TaskCard a={l.assignment} requires={l.requiresAssignment} now={openedAt} onOpen={() => { setDir(1); setTab("assignment"); scroller.current?.scrollTo({ y: 0, animated: true }); }} />

@@ -3,18 +3,18 @@ import { pushOnce } from "@/api/prefetch";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Row, RowList, RowsSkeleton, screenList } from "@/ds";
-import { EmptyState, ListRow, Screen, SlotRows, Locked } from "../ui";
+import { Row, RowList, RowsSkeleton, screenList } from "@/ds";
+import { EmptyState, ListRow, Screen, SlotRows } from "../ui";
 import { space } from "@/theme";
-import { useActivity, useBehind, useCohorts, useRefreshAdmin } from "../api";
+import { useActivity, useCohorts, useRefreshAdmin } from "../api";
 import { ago, day, pct } from "../format";
-import { Block, Dot, Figures, FilterChips, Loaded, Meter, Quiet, ScrollTabs, SmallButton, Status, TabSwap } from "../kit";
-import { AdminTop, openCompose, openStudent } from "../nav";
-import { useAdminRole } from "../role";
+import { Block, Dot, Figures, FilterChips, Loaded, Meter, Quiet, ScrollTabs, Status, TabSwap } from "../kit";
+import { AdminTop, openStudent } from "../nav";
+import { NeedHelp } from "./need-help";
 
 const VIEWS = [
   { id: "live" as const, name: "Live" },
-  { id: "behind" as const, name: "Falling behind" },
+  { id: "behind" as const, name: "Need help" },
   { id: "students" as const, name: "Each student" },
   { id: "cohorts" as const, name: "Cohorts" },
 ];
@@ -60,50 +60,6 @@ function Live() {
               </View>
             </Block>
           ) : null}
-        </>
-      )}
-    </Loaded>
-  );
-}
-
-function Behind() {
-  const [cohort, setCohort] = React.useState("");
-  const q = useBehind(cohort);
-  const { canWrite } = useAdminRole();
-  return (
-    <Loaded q={q} soon what="who is behind" skeleton={<RowsSkeleton rows={5} />}>
-      {(d) => (
-        <>
-          <FilterChips label="Cohort" value={cohort} onChange={setCohort} options={[{ id: "", name: "All cohorts" }, ...d.cohorts.map((c) => ({ id: c.id, name: c.name }))]} testID="behind-cohort" />
-          {d.items.length ? (
-            <SlotRows
-              list={screenList<(typeof d.items)[number]>({
-                data: d.items,
-                keyOf: (r) => r.id,
-                render: (r, i) => (
-                  <ListRow index={i}>
-                    <Row
-                      testID={`behind-${r.id}`}
-                      title={r.name}
-                      meta={`${r.cohortName ?? "No cohort"} · seen ${ago(r.lastSeen).toLowerCase()}`}
-                      below={
-                        <View style={{ paddingTop: space[1], flexDirection: "row", alignItems: "center", gap: space[3] }}>
-                          <View style={{ flex: 1 }}>
-                            <Meter tone="warn" pct={pct(r.done, r.available)} label={`${r.done}/${r.available}`} />
-                          </View>
-                          <Locked><SmallButton label="Nudge" testID={`nudge-${r.id}`} onPress={() => openCompose({ to: [r.id], title: "Checking in" })} /></Locked>
-                        </View>
-                      }
-                      onPress={() => openStudent(r.id, "activity")}
-                    />
-                  </ListRow>
-                ),
-                after: <Locked><Button kind="quiet" label={`Nudge all ${d.items.length}`} onPress={() => openCompose({ to: d.items.map((r) => r.id), title: "Checking in" })} testID="nudge-all" /></Locked>,
-              })}
-            />
-          ) : (
-            <EmptyState mood="clear" title="Nobody is behind" body="Everyone is keeping up with their cohort." />
-          )}
         </>
       )}
     </Loaded>
@@ -194,7 +150,7 @@ function Cohorts() {
   );
 }
 
-/** Activity: who is on now, who is falling behind, how each cohort is doing. */
+/** Activity: who is on now, who needs help, how each cohort is doing. */
 export function AdminActivityScreen() {
   const params = useLocalSearchParams<{ view?: string }>();
   const asked = VIEWS.some((v) => v.id === params.view) ? (params.view as View_) : null;
@@ -210,7 +166,7 @@ export function AdminActivityScreen() {
     <Screen listSlot title="Activity" testID="admin-activity" gap={space[5]} onRefresh={refresh} refreshing={refreshing}>
       <ScrollTabs tabs={VIEWS} value={view} onChange={setView} />
       <TabSwap tabs={VIEWS} value={view} gap={space[5]}>
-        {view === "live" ? <Live /> : view === "behind" ? <Behind /> : view === "students" ? <Students /> : <Cohorts />}
+        {view === "live" ? <Live /> : view === "behind" ? <NeedHelp /> : view === "students" ? <Students /> : <Cohorts />}
       </TabSwap>
     </Screen>
   );

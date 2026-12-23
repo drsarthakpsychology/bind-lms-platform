@@ -93,7 +93,7 @@ const msC = callouts(
     { id: "input", name: "Input from senses", at: [20, 70], about: "Sights, sounds and touches flood in all the time." },
     { id: "sr", name: "Sensory register", at: [70, 50], about: "Holds a brief, exact copy: under a second for vision (iconic), 2 to 4 seconds for sound (echoic). Unattended information is lost." },
     { id: "att", name: "Attention", at: [116, 62], about: "Only what we attend to passes on to short-term memory." },
-    { id: "stm", name: "Short-term memory", at: [160, 50], about: "Holds about 7 plus or minus 2 chunks for about 20 to 30 seconds unless rehearsed." },
+    { id: "stm", name: "Short-term memory", at: [160, 50], about: "Holds only a few items for about 15 to 30 seconds unless rehearsed. The classic count is 7 plus or minus 2; when repeating and grouping are prevented it is nearer 4." },
     { id: "reh", name: "Rehearsal loop", at: [160, 18], about: "Repeating keeps information in short-term memory; enough rehearsal moves it to long-term memory." },
     { id: "ltm", name: "Long-term memory", at: [230, 50], about: "Very large and lasting. Patient HM, after his hippocampi were removed, could not move new facts into it, which supported separate stores." },
     { id: "ret", name: "Retrieval", at: [194, 100], about: "Stored memories are brought back into short-term memory to be used." },

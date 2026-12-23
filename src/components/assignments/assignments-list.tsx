@@ -1,0 +1,81 @@
+import Link from "next/link";
+import { ChevronDown } from "lucide-react";
+
+import { TaskBlock } from "@/app/(dashboard)/courses/[courseId]/lessons/[lessonId]/task-block";
+import type { DueItem } from "@/lib/course/due";
+import type { StudentTask } from "@/lib/course/student-task";
+import { dueLine, marksLine } from "@/lib/course/task-words";
+import { cn } from "@/lib/utils";
+
+/** Open tasks shown on Today; the rest are on the Assignments page. */
+export const MAX_SHOWN = 5;
+
+const tag = "shrink-0 rounded-full px-2.5 py-0.5 type-caption font-semibold";
+
+function stateTag(item: DueItem): { text: string; warm?: boolean } | null {
+  if (item.group === "todo") {
+    if (item.state === "redo") return { text: "Do it again", warm: true };
+    if (item.closed) return { text: "Closed", warm: true };
+    return item.late ? { text: "Late", warm: true } : null;
+  }
+  if (item.group === "sent") return { text: item.isLate ? "Sent late" : "Sent" };
+  if (item.state === "rejected") return { text: "Not accepted", warm: true };
+  return { text: marksLine(item.score, item.maxMarks ?? null) ?? "Checked" };
+}
+
+/**
+ * The Assignments block: each line says what is due and by when. Opening one
+ * that can still be sent shows the same hand-in form as the lecture page.
+ */
+export function AssignmentsList({ items, tasks, viewerId }: { items: DueItem[]; tasks: Record<string, StudentTask>; viewerId: string }) {
+  if (!items.length) return null;
+  const shown = items.slice(0, MAX_SHOWN);
+  return (
+    <section aria-labelledby="assignments-block-title" className="flex min-w-0 flex-col gap-3">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="assignments-block-title" className="type-h3">
+          Assignments
+        </h2>
+        <Link href="/assignments" className="inline-flex min-h-11 items-center type-small font-semibold text-link underline-offset-4 hover:underline">
+          All assignments
+        </Link>
+      </div>
+      <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+        {shown.map((item) => {
+          const t = stateTag(item);
+          const task = tasks[item.id];
+          const line = (
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="type-body font-semibold [overflow-wrap:anywhere]">{item.title === "Your task" ? item.lessonTitle : item.title}</span>
+              <span className={cn("type-small type-num", item.late ? "font-semibold text-status-alert-fg" : "text-muted-foreground")}>{item.group === "todo" ? (dueLine(item.dueAt) ?? "No due date") : item.lessonTitle}</span>
+              {item.group !== "todo" && item.feedback ? <span className="type-body whitespace-pre-line [overflow-wrap:anywhere]">{item.feedback}</span> : null}
+            </span>
+          );
+          const pill = t ? <span className={cn(tag, t.warm ? "bg-[color-mix(in_oklab,var(--status-warn)_18%,var(--card))]" : "bg-[var(--ds-tint)]")}>{t.text}</span> : null;
+          return (
+            <li key={item.id} className="min-w-0">
+              {task ? (
+                <details className="group/due min-w-0">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                    {line}
+                    {pill}
+                    <span className="inline-flex shrink-0 items-center gap-1 type-small font-semibold text-link">
+                      Submit
+                      <ChevronDown aria-hidden className="size-4 transition-transform group-open/due:rotate-180 motion-reduce:transition-none" />
+                    </span>
+                  </summary>
+                  <TaskBlock task={task} viewerId={viewerId} compact className="pb-5 pt-1" />
+                </details>
+              ) : (
+                <Link href={`/courses/${item.courseId}/lessons/${item.lessonId}`} className="flex min-h-14 items-center gap-3 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  {line}
+                  {pill}
+                </Link>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

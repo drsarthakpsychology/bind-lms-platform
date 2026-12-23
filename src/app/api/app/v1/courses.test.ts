@@ -293,7 +293,7 @@ describe("assignments", () => {
     G.db.tables.submissions = [{ assignment_id: A, user_id: STUDENT_ID, status: "approved", score: "8.5" }];
     h.overview.mockResolvedValue({ ...overview, weeks: overview.weeks.map((w) => ({ ...w, assignments: [] })) });
     const r = await read(await assignments(appReq("/assignments"), noParams));
-    expect(r.data.items).toEqual([{ id: A, lessonId: L, courseId: C, title: "Case write-up", lessonTitle: "Lecture 2", week: 1, dueAt: "2026-12-01T00:00:00Z", status: "graded", score: 8.5, kind: "linkedin", state: "accepted", required: true, maxMarks: null, isLate: false }]);
+    expect(r.data.items).toEqual([{ id: A, lessonId: L, courseId: C, title: "Case write-up", lessonTitle: "Lecture 2", week: 1, dueAt: "2026-12-01T00:00:00Z", status: "graded", score: 8.5, kind: "linkedin", state: "accepted", required: true, maxMarks: null, isLate: false, feedback: null, checkedAt: null, closed: false }]);
     expect(r.data.nextCursor).toBeNull();
   });
 
