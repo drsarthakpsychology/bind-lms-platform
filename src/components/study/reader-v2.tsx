@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { CardDeck, TestRunner } from "./interactive";
 import { SectionMarks } from "./marks";
 import { PrintButton, usePrinting } from "./print";
+import { KeyWord } from "./key-word";
 import { AskHere } from "@/components/doubts/ask-here";
 import { PartHeading, Toc, useReading, type SectionReaderProps } from "./reader";
 import s from "./study.module.css";
@@ -18,6 +19,20 @@ const quietButton =
 const limeButton =
   "inline-flex min-h-[3.25rem] min-w-0 items-center justify-center gap-2 rounded-[var(--ds-radius)] border-2 border-foreground bg-primary px-5 text-center type-body font-bold text-primary-foreground hard-shadow-sm outline-none transition-[transform,translate,scale,box-shadow] duration-[var(--ds-press)] ease-[var(--ds-ease)] focus-visible:ring-[3px] focus-visible:ring-ring/60 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none";
 
+const ROOMY = "(min-width: 1440px)";
+/** Room for a third column, decided in the browser. */
+function useRoomy(): boolean {
+  return React.useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia(ROOMY);
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia(ROOMY).matches,
+    () => false,
+  );
+}
+
 /**
  * The reading screen in the new design: an editorial page. Reading type on a
  * 65 to 68 character line, no boxes around the text, one toolbar row, the
@@ -25,8 +40,9 @@ const limeButton =
  * All state comes from useReading (reader.tsx), the same as the old screen.
  */
 export function SectionReaderV2(props: SectionReaderProps) {
-  const { moduleId, moduleNum, moduleTitle, section, toc, prevHref, next, chunks, viva, mcq, owner = "", gradeTest } = props;
+  const { moduleId, moduleNum, moduleTitle, section, toc, prevHref, next, chunks, viva, mcq, owner = "", gradeTest, words = [] } = props;
   const { st, wide, tocOpen, setTocOpen, done, step, partRefs, topRef, index, readCount, readTotal, atEnd, hasCheck, go, finish, shownParts: opened } = useReading(props);
+  const side = useRoomy() && !section.isTest;
   // On paper: the whole section, not only the parts opened so far.
   const printing = usePrinting();
   const shownParts = printing ? chunks.map((_, k) => k) : opened;
@@ -58,6 +74,8 @@ export function SectionReaderV2(props: SectionReaderProps) {
     </div>
   ) : null;
 
+  const ask = <AskHere place={{ at: "notes", page: moduleTitle, part: `${section.num} ${section.title}` }} />;
+
   const finishButton = (
     <button type="button" onClick={finish} className={cn(limeButton, "w-full justify-between text-left")}>
       <span className="flex min-w-0 flex-col">
@@ -70,7 +88,7 @@ export function SectionReaderV2(props: SectionReaderProps) {
 
   return (
     <PageMotion>
-    <div data-ds="page" className={cn(!HAS_VIEW_TRANSITION && "ds-page", "mx-auto w-full min-w-0 max-w-6xl px-1 sm:px-0 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16")}>
+    <div data-ds="page" className={cn(!HAS_VIEW_TRANSITION && "ds-page", "mx-auto w-full min-w-0 max-w-6xl px-1 sm:px-0 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16", !section.isTest && "min-[1440px]:max-w-[82rem] min-[1440px]:grid-cols-[16rem_minmax(0,1fr)_14rem] min-[1440px]:gap-12")}>
       <aside className="hidden md:block" aria-label="Module contents">
         <div className="sticky top-[calc(var(--top-h)+1.5rem)] flex max-h-[calc(100dvh-var(--top-h)-3rem)] flex-col gap-2">
           <BackLink href={`/study/${moduleId}`}>Module {moduleNum}</BackLink>
@@ -149,7 +167,8 @@ export function SectionReaderV2(props: SectionReaderProps) {
             </p>
           ) : null}
           {progress}
-          {toolbar}
+          {/* From 1440px these wait beside the text (below), next to where you read. */}
+          {side ? null : toolbar ? <div className="min-[1440px]:hidden">{toolbar}</div> : null}
         </header>
         )}
 
@@ -163,7 +182,7 @@ export function SectionReaderV2(props: SectionReaderProps) {
             ))}
             <TestRunner items={mcq} moduleId={`${moduleId}@${section.levelCheck}`} historyTool="study-check" label="Check yourself" intro={[]} />
             {finishButton}
-            <AskHere place={{ at: "notes", page: moduleTitle, part: `${section.num} ${section.title}` }} />
+            {side ? null : ask}
           </div>
         ) : (
           <div className="flex max-w-[68ch] flex-col gap-10">
@@ -180,7 +199,7 @@ export function SectionReaderV2(props: SectionReaderProps) {
               </div>
             ))}
 
-            {section.isTest ? <TestRunner items={mcq} moduleId={moduleId} grade={gradeTest} /> : <AskHere place={{ at: "notes", page: moduleTitle, part: `${section.num} ${section.title}` }} />}
+            {section.isTest ? <TestRunner items={mcq} moduleId={moduleId} grade={gradeTest} /> : side ? null : ask}
 
             {/* Desktop: continue to the next part */}
             {wide && !section.isTest && !atEnd ? (
@@ -246,6 +265,27 @@ export function SectionReaderV2(props: SectionReaderProps) {
           </nav>
         ) : null}
       </article>
+
+      {side ? (
+        <aside aria-label="My tools for this section">
+          <div className="sticky top-[calc(var(--top-h)+1.5rem)] flex max-h-[calc(100dvh-var(--top-h)-3rem)] min-w-0 flex-col gap-5 overflow-y-auto overscroll-contain p-1">
+            {toolbar}
+            {ask}
+            {words.length ? (
+              <section aria-labelledby="side-words" className="min-w-0">
+                <h2 id="side-words" className="mb-2 type-caption text-muted-foreground">Key words here</h2>
+                <ul className="flex min-w-0 flex-col gap-1.5 type-small">
+                  {words.map((w) => (
+                    <li key={w.word} className="min-w-0 [overflow-wrap:anywhere]">
+                      <KeyWord word={w.word} means={w.means} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
+          </div>
+        </aside>
+      ) : null}
     </div>
     </PageMotion>
   );

@@ -68,6 +68,7 @@ export function ReaderSample() {
       serverState={null}
       save={noop}
       chunks={[{ title: "The point first", node: para }, { title: "Range", node: para }, { title: "Fit", node: para }]}
+      words={[{ word: "Affect", means: "The feeling you can see from outside, now." }, { word: "Blunted affect", means: "Much less feeling shown than you would expect." }]}
       recall={[]}
       viva={[]}
       mcq={[]}
