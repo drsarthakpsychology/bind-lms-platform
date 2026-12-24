@@ -372,7 +372,7 @@ function Marked({ text, quotes, play }: { text: string; quotes: string[]; play: 
 
 function Summary({ p, board, busy, error, change, onAgain }: { p: Play; board: AccuracyBoardData; busy: boolean; error: React.ReactNode; change: React.ReactNode; onAgain: () => void }) {
   return (
-    <RoundEnd right={Math.round(p.tagsScore)} total={p.tagsDone} points={Math.round(p.tagsScore * 5) + 10} againLabel="New interview" onAgain={onAgain} busy={busy} error={error} change={change}>
+    <RoundEnd right={Math.round(p.tagsScore)} total={p.tagsDone} againLabel="New interview" onAgain={onAgain} busy={busy} error={error} change={change}>
       <ol className="divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]" aria-label="The people you met">
         {p.seen.map((x, i) => (
           <li key={i} className="flex min-h-12 items-center justify-between gap-2 py-2">

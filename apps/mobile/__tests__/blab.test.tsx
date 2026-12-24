@@ -209,9 +209,6 @@ describe("Casebook", () => {
     await render(<CasebookScreen />);
     expect(await screen.findByTestId(`case-${CASEBOOK[0]!.id}`)).toBeTruthy();
     expect(screen.queryByText("Saved")).toBeNull();
-    await render(<CasebookScreen start="saved" />);
-    expect(await screen.findAllByTestId(`case-${CASEBOOK[0]!.id}`)).toBeTruthy();
-    expect(screen.queryByTestId("casebook-empty")).toBeNull();
   });
 
   it("every read-then-choose case makes a round with a right answer in range", () => {

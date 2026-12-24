@@ -46,7 +46,7 @@ describe("Doubt thread (new design)", () => {
     render(<DoubtThreadView viewerId="u1" thread={thread({ replies: [{ id: "r1", author: "VIBHA team", mine: false, body: "Which month?", votes: 0, youVoted: false, isSolution: false, createdAt: "2026-11-14T06:00:00Z" }] })} cohortId={null} />);
     fireEvent.change(screen.getByLabelText("Add to your message"), { target: { value: "October" } });
     fireEvent.click(screen.getByRole("button", { name: /Send/ }));
-    await waitFor(() => expect(reply).toHaveBeenCalledWith("t1", "October"));
+    await waitFor(() => expect(reply).toHaveBeenCalledWith("t1", "October", undefined));
   });
 
   it("someone else's concern has no reply box", () => {

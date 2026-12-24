@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { ArrowRight, Map as MapIcon } from "lucide-react-native";
+import { ArrowRight, FileCheck, Map as MapIcon } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -26,6 +26,7 @@ import { Group, HubSkeleton, IconPatch, Load, QuietNote, Rise, StatStone } from 
  *   4. The last two weeks, as bars you can tap
  *   5. Topics: what needs work, what is strongest, and the full map
  *   6. Badges, and what is still to earn
+ *   7. My record, the one page to print
  * My journey and Badges used to be screens of their own; their links open here.
  */
 
@@ -189,7 +190,7 @@ export function ProgressScreen() {
   return (
     <Screen
       testID="progress"
-      title="Progress"
+      title="My progress"
       lead="How you are doing, in one place."
       gap={space[5]}
       onRefresh={() => void Promise.all([q.refetch(), showJourney ? j.refetch() : null, showBadges ? a.refetch() : null])}
@@ -277,6 +278,10 @@ export function ProgressScreen() {
                 </Load>
               </View>
             ) : null}
+
+            <Group title="Your record">
+              <Row testID="progress-record" title="My record" meta="OPD cases, attendance and tests on one page" icon={<FileCheck size={20} color={c.ink} />} onPress={() => pushOnce("/record")} />
+            </Group>
 
             {showJourney && j.data ? (
               <T v="caption" tone="muted" style={{ paddingHorizontal: space[1] }}>

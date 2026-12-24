@@ -62,14 +62,11 @@ or every scan says "That code did not work".
 
 | Screen | File | Data it needs | Website code that has it |
 |---|---|---|---|
-| Lecture page, Chapters tab (hidden: `SHOWN.lectureChapters`) | `src/screens/lecture/lecture.tsx` | `chapters: { at, title }[]` on `GET /lectures/:lessonId` | Not on the website yet |
-| Lecture page, My notes tab (hidden: `SHOWN.lectureNotes`) | same file | Per-student notes pinned to a time: `GET` and `PUT /lectures/:lessonId/notes` | Not on the website; copy `src/app/api/app/v1/study/marks/route.ts` |
 
 ## Practise
 
 | Screen | File | Data it needs | Website code that has it |
 |---|---|---|---|
-| Full case player (`/case/full`, hidden: `SHOWN.fullCasePlayer`) | `src/practise/player/rich.tsx`, design sample in `src/practise/player/mock.ts` | Rich cases in `src/practise/player/types.ts`, keys sent only after each answer | Not built yet (`src/lib/practice/rich/*`) |
 | Pick-one practice steps | `src/practise/player/step.tsx` | Live already; hints, per-option reasons and common errors show once the banks carry them | Content work |
 | Hub levels | `src/practise/hub.tsx` (`LEVEL_OF`) | A level per tool from the server | `src/lib/practice/ladder.ts` |
 | Hub numbers, board rank | `src/practise/hub.tsx` `Numbers` | A rank field on the hub's League row | `src/app/(dashboard)/leaderboard/*` |
@@ -83,7 +80,6 @@ or every scan says "That code did not work".
 | Lab reflection | `src/lab/screens.tsx` | The reflection box is not drawn yet; `POST /lab/:id/reflect` is ready for it (the text stays on the phone, as on the website) | `src/components/lab/experiment-view.tsx` |
 | Lab scoring | `src/lab/scoring.ts`, `scoring2.ts` | Nothing; keep the copies in step with the website | `src/lib/lab/scoring.ts`, `scoring2.ts` |
 | Casebook | `src/casebook/screens.tsx` | Done: `GET /casebook`, `POST /casebook/:id/done` (score checked against the case, round level from the server). The phone's rounds do not use the level yet | `src/lib/app-api/lab.ts`, `src/lib/casebook/rounds.ts` |
-| Saved cases (hidden: `SHOWN.savedCases`) | `src/casebook/progress.ts` | A saved list per student | Not on the website |
 | Mock interview | `src/interview/screen.tsx` | Done: `GET /prep/interview`, `POST /play/prep/interviewReveal` and `interviewSave`. AI feedback (`interviewFeedback`) is on the server but its switch is off, so the app does not show it | `src/lib/app-api/prep.ts`, `src/app/(dashboard)/prep/actions.ts` |
 | Ethics | `src/ethics/screens.tsx` | Real data (`GET /practise/tools/ethics`) | done |
 | Self-checks, Calm | `src/selfcheck/*`, `src/calm/*` | Complete on the phone, nothing stored. To open them signed out, add `selfcheck` and `calm` to `PUBLIC` in `src/nav/guard.ts`. Calm bubbles is not built | `src/lib/free/tests.ts`, `src/lib/free/calm.ts` |
@@ -96,7 +92,6 @@ answers that the Lab is switched off or closed for the account.
 | Screen | File | Data it needs | Website code that has it |
 |---|---|---|---|
 | Medicines, by how they work | `src/library/list.tsx` (`useByMechanism`) | Done: `GET /library/reference` `byMechanism`, matched by slug or name | `src/lib/app-api/library.ts` |
-| Pinned and recently opened (hidden: `SHOWN.pins`) | `src/library/pins.ts` | A saved list per student | Not on the website |
 | Quick reference card, extra slots | `src/screens/reference/reference.tsx` | Threshold, onset, settings, impairment, types, lesson link on `GET /library/terms/:slug` | Not on the website yet |
 | Revision notes search | `src/screens/notes/notes.tsx` | Search inside the note text | `src/lib/search/everything.ts` (titles only today) |
 | Revision notes filter chips | `src/screens/notes/notes.tsx` | A topic and a type per note | `src/lib/learn/notes/types.ts` |
@@ -125,18 +120,7 @@ The mock server signs in before it applies `?mock=`, and every tab's data is
 fetched the moment the account opens, so `?mock=error` and `?mock=new` with
 `?as=` show the normal data. Use the jest tests for those states.
 
-## Hidden until the website has it
-
-Built, switched off in `src/lib/shown.ts` (`SHOWN`), because the website has
-no data for them. Set the line to `true` once the server part exists.
-
-| Switch | What it hides | Needs |
-|---|---|---|
-| `lectureChapters` | Lecture page, Chapters tab | Chapters per lecture on the website |
-| `lectureNotes` | Lecture page, My notes tab | Per-lecture notes on the website |
-| `savedCases` | Casebook, Saved tab and the bookmark on a case | Saved cases on the website |
-| `pins` | Pin buttons, Pinned and Recently opened in Notes | Pins on the website |
-| `fullCasePlayer` | `/case/full` and its card on the Practise tab | Rich cases on the website |
+## Design gallery
 
 The design gallery (`/kit`) opens only in the browser build on sample data
 and in development (`designPages`), never in a release build.

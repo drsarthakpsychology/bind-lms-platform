@@ -64,7 +64,7 @@ function Gate({ missing }: { missing: NonNullable<ReturnType<typeof readPrefsChe
   const p = opd.data;
   const hidden = done || !p?.plan || !p.plan.availability.canEditDetails || p.plan.availability.datesSet === false;
   const win = useWindow(!hidden);
-  if (hidden) return null;
+  if (hidden || !p?.plan) return null;
   const need = missingLine(missing);
   return (
     <Modal visible animationType="fade" onRequestClose={() => undefined} testID="opd-must-fill-modal" statusBarTranslucent navigationBarTranslucent>

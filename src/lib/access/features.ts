@@ -14,7 +14,7 @@ const SECTIONS: Feature[] = [
   { key: "medicines", label: "Medicines", paths: ["/practice/medicines", "/tools/psychopharm"], group: "Sections" },
   { key: "rankings", label: "Overall leaderboard", paths: ["/leaderboard", "/practice/leaderboard"], group: "Sections" },
   { key: "doubts", label: "Doubts", paths: ["/doubts"], group: "Sections" },
-  { key: "journey", label: "My journey", paths: ["/journey"], group: "Sections" },
+  { key: "journey", label: "Points and hours in My progress", paths: ["/journey"], group: "Sections" },
   { key: "journal", label: "Journal", paths: ["/reflect"], group: "Sections" },
 ];
 

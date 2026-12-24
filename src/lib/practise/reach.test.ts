@@ -247,10 +247,54 @@ describe("every old address opens the right place in one step", () => {
     ["/prep/smart/quizzes", "/games/quiz"],
     ["/games/daily", "/practice/daily"],
     ["/study/detective", "/practice/detective"],
+    ["/today", "/dashboard"],
+    ["/games/leaderboard", "/leaderboard"],
+    ["/practice/leaderboard", "/leaderboard"],
+    ["/leaderboard/overall", "/leaderboard"],
+    ["/games/progress", "/progress"],
+    ["/journey", "/progress"],
+    ["/study/placement", "/study"],
+    ["/practice/modules", "/courses"],
+    ["/practice/rounds", "/practise"],
+    ["/practice/decode", "/practise"],
+    ["/practice/tutor", "/practise"],
+    ["/practice/role-play", "/practise"],
+    ["/practice/check-in", "/me/record"],
+    ["/practice/supervision", "/me/record"],
+    ["/practice/passport", "/me/record"],
+    ["/passport", "/me/record"],
+    ["/record", "/me/record"],
+    ["/prep/goal", "/prep"],
+    ["/prep/diagnostic", "/prep"],
+    ["/prep/practice/statistics", "/prep/statistics"],
+    ["/prep/statistics/long", "/prep/long?subject=statistics"],
+    ["/prep/statistics/long/anova/q1", "/prep/written/long/q1"],
+    ["/tools/psychopharm", "/practice/medicines"],
+    ["/admin/achievements", "/admin/credentials/types"],
+    ["/admin/activity/u1", "/admin/students/u1?tab=activity"],
+    ["/admin/clinic/trackers/u1", "/admin/students/u1?tab=clinic"],
+    ["/admin/cohorts/student/u1", "/admin/students/u1?tab=access"],
+    ["/admin/clinic/leave", "/admin/clinic/requests#leave"],
+    ["/admin/roster", "/admin/students/logins"],
+    ["/admin/calibration", "/admin/courses"],
+    ["/admin/idioms", "/admin/courses"],
+    ["/admin/corpus/dictate", "/admin/courses"],
+    ["/admin/modules", "/admin/courses"],
+    ["/admin/cards", "/admin/courses"],
+    ["/admin/triage", "/admin/submissions"],
+    ["/admin/supervision", "/admin/submissions"],
+    ["/admin/checkins", "/admin/pulse"],
   ])("%s", (from, to) => {
     expect(go(from)).toBe(to);
     // One hop: the new address is not moved again.
-    expect(go(to.split("?")[0]!)).toBeNull();
+    expect(go(to.split(/[?#]/)[0]!)).toBeNull();
+  });
+
+  it("the old A to Z keeps its kind; a written answer's own page is not moved", async () => {
+    const reference = rules.filter((r) => r.source === "/study/reference");
+    expect(reference.map((r) => r.destination)).toEqual(["/study/notes?type=criteria", "/study/notes?type=pharm", "/study/notes?type=term", "/study/notes"]);
+    expect(go("/prep/written/long/q1")).toBeNull();
+    expect(go("/prep/statistics/long/anova")).toBeNull();
   });
 
   it("no practice page is left that is in no list", () => {
@@ -261,22 +305,11 @@ describe("every old address opens the right place in one step", () => {
     const listed = new Set([...PLACES.map((p) => p.href), ...Object.values(MORE).flatMap((m) => m!.choices.map((c) => c.href)), ...PRACTICAL.map((p) => p.href)]);
     const OTHER: Record<string, string> = {
       "/games/lab": "lab coursework, in Learn",
-      "/games/leaderboard": "points",
-      "/practice/leaderboard": "points",
-      "/games/progress": "moves to Progress",
       "/practice/medicines": "its own place",
-      "/practice/check-in": "in the record",
-      "/practice/supervision": "in the record",
-      "/practice/passport": "in the record",
       "/practice/not-available": "what a closed page shows",
       "/practice/library": "hidden: raw articles",
       "/practice/consulting-room": "hidden: needs a paid computer patient",
-      "/practice/role-play": "hidden: needs two people at once",
       "/practice/weak-spots": "hidden: needs the computer patient",
-      "/practice/decode": "moved",
-      "/practice/modules": "moved",
-      "/practice/rounds": "moved",
-      "/practice/tutor": "moved",
     };
     expect([...pages("games"), ...pages("practice")].filter((p) => !listed.has(p) && !OTHER[p])).toEqual([]);
   });

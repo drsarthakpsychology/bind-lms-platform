@@ -21,8 +21,8 @@ function files(dir: string): string[] {
   });
 }
 
-/** `/courses/${l.courseId}/lessons/${l.id}?tab=x` to `/courses/x1/lessons/x1?tab=x`. */
-const filled = (s: string) => s.replace(/^\$\{(appUrl\(\)|site)\}/, "").replace(/written\/\$\{[^}]*\}/, "written/long").replace(/\$\{(?:[^{}]|\{[^}]*\})*\}/g, "x1");
+/** `/courses/${l.courseId}/lessons/${l.id}?tab=x` to `/courses/x1/lessons/x1?tab=x`. A last part that is only sometimes there (`${c ? ...`) is left out. */
+const filled = (s: string) => s.replace(/^\$\{(appUrl\(\)|site)\}/, "").replace(/written\/\$\{[^}]*\}/, "written/long").replace(/\$\{(?:[^{}]|\{[^}]*\})*\}/g, "x1").replace(/\$\{.*$/, "");
 
 function addresses(): Map<string, string> {
   const out = new Map<string, string>();

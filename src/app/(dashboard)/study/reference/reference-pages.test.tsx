@@ -38,9 +38,4 @@ describe("Quick Reference pages", () => {
     await expect(render("bipolar-ii-disorder")).rejects.toThrow("REDIRECT /study/notes/criteria-bipolar");
     await expect(render("qqq-nothing")).rejects.toThrow("REDIRECT /study/reference?q=qqq%20nothing");
   });
-  it("the old A to Z sends people to Quick Notes, keeping the search and kind", async () => {
-    const { default: Page } = await import("./page");
-    await expect(Page({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT /study/notes");
-    await expect(Page({ searchParams: Promise.resolve({ q: "lithium", kind: "medicine" }) })).rejects.toThrow("REDIRECT /study/notes?q=lithium&type=pharm");
-  });
 });

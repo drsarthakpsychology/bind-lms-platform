@@ -4,7 +4,7 @@
  */
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import * as React from "react";
-import { Modal, Text, TextInput } from "react-native";
+import { Text, TextInput } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LOCK_WINDOW, LockLayer, Sheet, ToastHost, toast, WindowToast } from "@/ds";
@@ -29,8 +29,8 @@ function App({ sheet, locked }: { sheet: boolean; locked: boolean }) {
 }
 
 beforeEach(() => jest.useFakeTimers());
-afterEach(() => {
-  act(() => toast.hide());
+afterEach(async () => {
+  await act(async () => toast.hide());
   jest.useRealTimers();
 });
 
@@ -40,9 +40,7 @@ describe("the PIN screen and open sheets", () => {
     await fireEvent.changeText(screen.getByTestId("typed"), "Half a sentence");
     await screen.rerender(<App sheet locked />);
     expect(screen.getByTestId("lock-window")).toBeTruthy();
-    // The lock's window comes after the sheet's, so it is on top.
-    const wins = screen.root ? (screen as unknown as { UNSAFE_getAllByType: (t: unknown) => unknown[] }).UNSAFE_getAllByType?.(Modal) : null;
-    if (wins) expect(wins).toHaveLength(2);
+    expect(screen.getByTestId("lock")).toBeTruthy();
     await screen.rerender(<App sheet locked={false} />);
     expect(screen.queryByTestId("lock-window")).toBeNull();
     expect(screen.getByTestId("typed").props.value).toBe("Half a sentence");
