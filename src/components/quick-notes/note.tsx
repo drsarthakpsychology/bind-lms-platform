@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, BookOpen, Dumbbell } from "lucide-react";
 import { BackLink, PageFrame, Row, RowList, Section } from "@/components/ds";
 import type { QuickNoteView, QuickSection, QuickTable } from "@/lib/quick-notes/view-types";
+import { PrintButton } from "@/components/study/print";
 import { PinButton, RecordRecent } from "./pins";
 
 function Bullets({ items, steps }: { items: string[]; steps?: boolean }) {
@@ -110,7 +111,10 @@ export function QuickNotePage({ v, owner }: { v: QuickNoteView; owner: string | 
             </p>
             <h1 className="type-h1 [overflow-wrap:anywhere]">{v.title}</h1>
           </div>
-          <PinButton owner={owner} itemKey={v.id} name={v.title} />
+          <div className="flex shrink-0 items-center gap-2">
+            <PrintButton />
+            <PinButton owner={owner} itemKey={v.id} name={v.title} />
+          </div>
         </div>
         <p className="type-body text-muted-foreground">{v.oneLine}</p>
         {v.sections.length > 4 ? (

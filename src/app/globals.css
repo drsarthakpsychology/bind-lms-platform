@@ -1181,8 +1181,10 @@ html[data-cvd="on"] .bg-destructive {
 /* ------------------------------------------------------------------ */
 /* Print — the policies are documents people print. Drop all chrome,  */
 /* force black-on-white, and reveal link URLs after the link text.    */
-/* (Chrome hiding is done per-component with Tailwind's print:hidden; */
-/* this block handles colour, typography, and link-URL disclosure.)   */
+/* (Chrome hiding on public pages is done with Tailwind's print:hidden;*/
+/* this block handles colour, typography, and link addresses, which    */
+/* only policy pages show.) Signed-in pages (main#main): the menu, the  */
+/* bars, contents lists and buttons stay off the paper.                */
 /* ------------------------------------------------------------------ */
 @media print {
   body {
@@ -1200,16 +1202,26 @@ html[data-cvd="on"] .bg-destructive {
     color: #000 !important;
     text-decoration: underline;
   }
-  a[href]::after {
+  .print-links a[href]::after {
     content: " (" attr(href) ") ";
     color: #444;
     font-size: 0.85em;
     font-weight: 400;
   }
   /* Links inside headings are the permalink anchors — don't print their "#". */
-  h2 a::after,
-  h3 a::after {
+  .print-links :is(h2, h3) a[href]::after {
     content: none;
+  }
+  [data-chrome],
+  .app-side,
+  .bottom-tabs,
+  #main :is(nav, aside),
+  #main button:not([aria-expanded]) {
+    display: none !important;
+  }
+  #main,
+  #main * {
+    animation: none !important;
   }
   h1,
   h2,

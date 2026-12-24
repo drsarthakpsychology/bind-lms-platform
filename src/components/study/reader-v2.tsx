@@ -8,6 +8,7 @@ import { BackLink, HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
 import { cn } from "@/lib/utils";
 import { CardDeck, TestRunner } from "./interactive";
 import { SectionMarks } from "./marks";
+import { PrintButton, usePrinting } from "./print";
 import { AskHere } from "@/components/doubts/ask-here";
 import { PartHeading, Toc, useReading, type SectionReaderProps } from "./reader";
 import s from "./study.module.css";
@@ -25,7 +26,10 @@ const limeButton =
  */
 export function SectionReaderV2(props: SectionReaderProps) {
   const { moduleId, moduleNum, moduleTitle, section, toc, prevHref, next, chunks, viva, mcq, owner = "", gradeTest } = props;
-  const { st, wide, tocOpen, setTocOpen, done, step, partRefs, topRef, index, readCount, readTotal, atEnd, hasCheck, go, finish, shownParts } = useReading(props);
+  const { st, wide, tocOpen, setTocOpen, done, step, partRefs, topRef, index, readCount, readTotal, atEnd, hasCheck, go, finish, shownParts: opened } = useReading(props);
+  // On paper: the whole section, not only the parts opened so far.
+  const printing = usePrinting();
+  const shownParts = printing ? chunks.map((_, k) => k) : opened;
   const reading = !section.isTest && !section.levelCheck;
   // Phones: the full header is for the first part (and the end). In between,
   // one thin row says where you are, and bookmark and note wait
@@ -46,7 +50,12 @@ export function SectionReaderV2(props: SectionReaderProps) {
     ) : null;
   /* One toolbar row: bookmark, my note. */
   const toolbar = !section.isTest ? (
-    <SectionMarks key={section.id} owner={owner} moduleId={moduleId} sectionId={section.id} sectionLabel={`${section.num} ${section.title}`} />
+    <div className="flex min-w-0 flex-wrap items-start gap-2">
+      <div className="min-w-0 max-w-full has-[textarea]:w-full">
+        <SectionMarks key={section.id} owner={owner} moduleId={moduleId} sectionId={section.id} sectionLabel={`${section.num} ${section.title}`} />
+      </div>
+      <PrintButton />
+    </div>
   ) : null;
 
   const finishButton = (

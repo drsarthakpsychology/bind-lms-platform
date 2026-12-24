@@ -26,7 +26,7 @@ export function PolicyLayout({
   children: React.ReactNode;
 }) {
   return (
-    <main className="rail min-w-0 w-full flex-1 py-8 sm:py-12">
+    <main className="rail print-links min-w-0 w-full flex-1 py-8 sm:py-12">
       {/* Slim top bar: policy pages are hit directly from links/emails, so a
           visitor always has a way back to the site. */}
       <div className="mb-8 flex min-w-0 items-center justify-between border-b-2 border-border pb-4 print:hidden">
