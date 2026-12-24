@@ -11,6 +11,7 @@ import { ADMIN_ITEMS, ADMIN_SECTIONS, studentItems, withLecturesHref } from "@/c
 import { adminV2SidebarItems, v2SidebarItems } from "@/components/navigation/v2-config";
 import { BLOCKS_ADMIN_ITEMS, blocksStudentItems } from "@/components/navigation/blocks-config";
 import { FeelLayer } from "@/components/ds/feel-layer";
+import { KeysHelp } from "@/components/navigation/keys-help";
 import { PaletteHost } from "@/components/search/palette-host";
 import { InboxBadge } from "@/components/admin/inbox-badge";
 import { InboxLink } from "@/components/navigation/inbox-link";
@@ -99,6 +100,8 @@ export function AppShell({
       <React.Suspense fallback={null}>
         <PaletteHost isAdmin={isAdminView} flags={flags} blocked={blocked} scope={scope} />
       </React.Suspense>
+      {/* "?" shows the keys of the page. */}
+      <KeysHelp />
       {/* Add people panel: one panel, opened from the palette, Home, Students and cohorts. */}
       {isAdminView ? (
         <React.Suspense fallback={null}>

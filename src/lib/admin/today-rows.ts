@@ -25,7 +25,7 @@ export function waitingRows(cohorts: readonly CohortWaiting[], g: GlobalWaiting,
   const rows: TodayWaiting[] = [];
   const many = cohorts.length > 1;
   const per = (key: "heldUp" | "requests" | "papers", label: string, detail: string, icon: string, href: (id: string) => string) => {
-    for (const c of cohorts) rows.push({ key: `${key}-${c.id}`, label: many ? `${label}, ${c.name}` : label, detail, icon, count: c[key], href: href(c.id), ...(key !== "heldUp" && c.who?.[key]?.length ? { who: whoLine(c.who[key]!, c[key]) } : {}) });
+    for (const c of cohorts) rows.push({ key: `${key}-${c.id}`, label: many ? `${label}, ${c.name}` : label, detail, icon, count: c[key], href: href(c.id), who: key === "heldUp" ? undefined : whoLine(c.who?.[key] ?? [], c[key]) });
   };
   // First: it is about the next hour.
   per("heldUp", "Held up today", "See who is late and when they reach", "clock", (id) => `/admin/clinic/travel?cohort=${id}`);
