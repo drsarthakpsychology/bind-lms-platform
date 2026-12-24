@@ -24,14 +24,12 @@ describe("Home", () => {
     await render(<HomeView data={{ ...fx.home("default"), quests: fx.quests }} />);
     expect(screen.getByText("Depression: how it presents in the clinic")).toBeTruthy();
     expect(screen.getByTestId("home-continue")).toBeTruthy();
-    expect(screen.getByText("18 of 30 points today")).toBeTruthy();
+    expect(screen.getByLabelText("60% of today's goal")).toBeTruthy();
   });
 
-  it("opens today's quests in a sheet", async () => {
+  it("shows no old points or quests, even when the server still sends them", async () => {
     await render(<HomeView data={{ ...fx.home("default"), quests: fx.quests }} />);
-    await fireEvent.press(screen.getByTestId("home-today"));
-    expect(screen.getByText("Watch 15 minutes of a lecture")).toBeTruthy();
-    expect(screen.getByText("4 of 10")).toBeTruthy();
+    expect(screen.queryByText(/XP|quest|points today/i)).toBeNull();
   });
 
   it("greets a new student with their first lecture", async () => {
@@ -39,7 +37,7 @@ describe("Home", () => {
     // Today, Layers look: the first lecture is the Keep going card; the greeting sits on the field (TodayField), outside HomeView.
     expect(screen.getByText(/Start your first lecture/)).toBeTruthy();
     expect(screen.queryByText(/0 days in a row/)).toBeNull();
-    expect(screen.getByText("Your first points come from the first lecture")).toBeTruthy();
+    expect(screen.getByText("Your first lecture starts today's goal")).toBeTruthy();
   });
 
   it("does not crash when the server sends no step", async () => {

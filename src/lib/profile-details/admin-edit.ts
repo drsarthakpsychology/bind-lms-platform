@@ -50,7 +50,12 @@ async function loadPerson(db: SupabaseClient, userId: string): Promise<Person | 
 /** What the form starts with. */
 function current(p: Person): Details {
   if (!p.row) return { ...EMPTY_DETAILS, full_name: p.name ?? "", phone: p.mobile ?? "" };
-  return Object.fromEntries(KEYS.map((k) => [k, String(p.row?.[k] ?? "")])) as Details;
+  const v = Object.fromEntries(KEYS.map((k) => [k, String(p.row?.[k] ?? "")])) as Details;
+  // Numbers changed in Settings before both places were written together: the account has the newer one,
+  // the number every list shows. (A number outside India was once kept in the form only, so that one stays.)
+  const account = normalizeMobile(p.mobile ?? "");
+  if (account && !v.phone.trim().startsWith("+") && account !== normalizeMobile(v.phone)) v.phone = account;
+  return v;
 }
 
 export async function lastDetailsChange(db: SupabaseClient, userId: string): Promise<DetailsChange | null> {

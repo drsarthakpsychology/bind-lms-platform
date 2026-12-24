@@ -97,7 +97,7 @@ export function StudyHomeV2({ modules, serverState, save, owner = "" }: { module
       <Section title="More">
         <RowList>
           <Row href="/study/notes" title="One-page summaries" />
-          <Row href="/progress" title="Certificate" />
+          <Row href="/achievements" title="Certificate" />
         </RowList>
       </Section>
     </PageFrame>
@@ -307,7 +307,7 @@ export function ModuleViewV2({
               }}
               className="inline-flex min-h-12 w-full items-center justify-center rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] px-5 type-body font-semibold outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:border-foreground focus-visible:ring-2 focus-visible:ring-ring active:bg-[var(--ds-tint)] md:w-fit"
             >
-              I&apos;ve done this on paper (+20 XP)
+              I&apos;ve done this on paper
             </button>
           )}
         </Section>

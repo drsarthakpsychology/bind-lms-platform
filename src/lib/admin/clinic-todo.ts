@@ -38,7 +38,7 @@ export function clinicTodo(cohorts: readonly ClinicTodoCohort[], unansweredDoubt
     if (c.logsDue > 0) logs.push({ label: `Case counts due${of(c)}`, count: c.logsDue, detail: "OPD visits with no case count yet. Opens the students who owe them.", href: `/admin/clinic/trackers${q}&show=logs`, urgent: true, icon: "clipboardList" });
     if (c.notChosen > 0) opd.push({ label: `OPD days not chosen${of(c)}`, count: c.notChosen, detail: "Students who have not answered the OPD form. Remind them from there.", href: `/admin/clinic/schedule${q}`, urgent: true, icon: "calendarDays" });
   }
-  if (unansweredDoubts > 0) rest.push({ label: "Answer doubts", count: unansweredDoubts, detail: "Doubts with no answer yet.", href: "/admin/doubts?view=open", urgent: true, icon: "messageCircleQuestion" });
+  if (unansweredDoubts > 0) rest.push({ label: "Answer doubts", count: unansweredDoubts, detail: "Doubts waiting for an answer.", href: "/admin/doubts?view=open", urgent: true, icon: "messageCircleQuestion" });
   return { first, rest: [...rest, ...logs, ...opd] };
 }
 

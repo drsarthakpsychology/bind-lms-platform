@@ -1205,6 +1205,8 @@ export async function generate(db: Db, cohort: string, actor: string, now: numbe
   const cohortId = await requireCohort(db, cohort);
   await refuseInTeamMode(db, cohortId);
   await refuseInEngineMode(db, cohortId);
+  // Make, Review, Publish is the one planner: this older one never writes over its days.
+  await refuseInRoundMode(db, cohortId);
   const today = todayOf(now);
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
@@ -1305,6 +1307,7 @@ export async function publishPlan(db: Db, body: { cohortId: string; notify?: boo
   const cohortId = await requireCohort(db, body.cohortId);
   await refuseInTeamMode(db, cohortId);
   await refuseInEngineMode(db, cohortId);
+  await refuseInRoundMode(db, cohortId);
   const today = todayOf(now);
   const drafts = await fetchAll<AssignmentRow>(() => db.from("clinic_opd_assignments").select("*").eq("cohort_id", cohortId).eq("state", "draft"));
   if (!drafts.length) throw new ApiFail("conflict", "Nothing to publish. Generate first.");

@@ -99,6 +99,14 @@ export async function readPublishedApk(): Promise<PublishedApk | null> {
   }
 }
 
+let seen: { at: number; build: number | null } | null = null;
+
+/** The build number on /app, looked up at most every five minutes (every app that opens asks). Null when unknown. Never throws. */
+export async function publishedBuild(now = Date.now()): Promise<number | null> {
+  if (!seen || now - seen.at >= 5 * 60_000) seen = { at: now, build: (await readPublishedApk())?.versionCode ?? seen?.build ?? null };
+  return seen.build;
+}
+
 /** A short-lived link to the APK that downloads as vibha-psychology.apk. */
 export async function signApkUrl(key: string, expiresIn = 300): Promise<string> {
   return getSignedUrl(

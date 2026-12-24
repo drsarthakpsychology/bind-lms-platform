@@ -11,7 +11,7 @@ const state = {
 };
 
 class NotFound extends Error {}
-vi.mock("next/navigation", () => ({
+vi.mock("next/navigation", () => ({ usePathname: () => "/",
   notFound: () => {
     throw new NotFound("not found");
   },

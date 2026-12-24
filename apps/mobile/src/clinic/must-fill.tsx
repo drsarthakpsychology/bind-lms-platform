@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 import { Modal, ScrollView, View } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ApiFailure } from "@/api/errors";
 import { api, session, useSession } from "@/auth";
-import { Button, T } from "@/ds";
+import { Button, T, useWindow, WindowToast } from "@/ds";
 import { layout, space, useTheme } from "@/theme";
 import { clinicKeys, useOpd } from "./api";
 import { MUST_FILL, missingLine, readPrefsCheck } from "./opd-list";
@@ -39,9 +40,14 @@ export async function fetchPrefsCheck() {
 
 export function OpdMustFill() {
   const ready = useSession((s) => s.phase === "ready" && !s.gate);
+  const locked = useSession((s) => s.phase === "locked");
   const check = useQuery({ queryKey: prefsCheckKey, queryFn: fetchPrefsCheck, enabled: ready, staleTime: 60_000 });
-  const must = ready && check.data?.mustFill === true;
-  if (!must) return null;
+  const must = check.data?.mustFill === true;
+  // Open already when the PIN screen came: it stays under it, with the answers so far.
+  const [up, setUp] = React.useState(false);
+  const show = must && (ready || (locked && up));
+  if (show !== up) setUp(show);
+  if (!show) return null;
   return <Gate missing={check.data!.missing} />;
 }
 
@@ -56,10 +62,14 @@ function Gate({ missing }: { missing: NonNullable<ReturnType<typeof readPrefsChe
   // Back and Next are pinned at the bottom of the pop-up, in reach without scrolling past the calendar.
   const [bar, setBar] = React.useState<StepBar | null>(null);
   const p = opd.data;
-  if (done || !p?.plan || !p.plan.availability.canEditDetails || p.plan.availability.datesSet === false) return null;
+  const hidden = done || !p?.plan || !p.plan.availability.canEditDetails || p.plan.availability.datesSet === false;
+  const win = useWindow(!hidden);
+  if (hidden) return null;
   const need = missingLine(missing);
   return (
     <Modal visible animationType="fade" onRequestClose={() => undefined} testID="opd-must-fill-modal" statusBarTranslucent navigationBarTranslucent>
+      {/* Its own window needs its own gesture root on Android, or the month swipe does nothing. */}
+      <GestureHandlerRootView style={{ flex: 1 }}>
       <View style={{ flex: 1, backgroundColor: c.bg }} accessibilityViewIsModal testID="opd-must-fill">
         <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + space[5], paddingBottom: space[6], paddingHorizontal: layout.gutter, gap: space[5], maxWidth: 640, width: "100%", alignSelf: "center" }}>
           <View style={{ gap: space[2] }}>
@@ -90,6 +100,8 @@ function Gate({ missing }: { missing: NonNullable<ReturnType<typeof readPrefsChe
           </View>
         ) : null}
       </View>
+      <WindowToast id={win.id} />
+      </GestureHandlerRootView>
     </Modal>
   );
 }

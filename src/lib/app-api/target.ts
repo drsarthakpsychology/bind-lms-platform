@@ -50,7 +50,9 @@ export function toAppTarget(href: string | null | undefined): AppTarget {
   if (a === "notifications") return b ? { screen: "notification", notificationId: b, web } : { screen: "notifications", web };
   if (a === "achievements") return b ? { screen: "certificate", credentialId: b, web } : { screen: "achievements", web };
   if (a === "progress" || a === "journey") return { screen: "progress", web };
-  if (a === "settings" || a === "me") return { screen: "settings", web };
+  // Only Settings itself and the bare Me page: /me/requests and /me/record have their own
+  // screens, which the app finds by `web` (an older app opens the website's page for them).
+  if (a === "settings" || (a === "me" && !b)) return { screen: "settings", web };
   if (a === "practice" || a === "practise" || a === "prep" || a === "tools") return { screen: "practice", tool: b ?? null, web };
   // Two pages the first app builds have no screen for. The newer app reads `web`; an older one
   // goes by `screen`, so it gets the game it still has on that topic, or its own nearest tab.

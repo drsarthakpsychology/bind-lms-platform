@@ -1,5 +1,7 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
+import { questionKey } from "@/lib/doubts/place";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,6 +13,8 @@ import { ThumbBar } from "@/components/mobile/thumb-bar";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { useHotkeys } from "@/lib/games-sims/ui/kit";
 import { haptic } from "@/lib/haptics";
+import { SochSpot } from "@/components/soch";
+import { aboutOf } from "@/lib/soch/places";
 import { creditServerPlay } from "@/lib/learn/credit-play";
 import { QUIZ_TOPICS, type AnswerQuiz, type DealQuiz, type QuizDeal, type QuizEnd, type QuizMode, type QuizReveal, type QuizTopic, type QuizView } from "@/lib/quick/types";
 import { cn } from "@/lib/utils";
@@ -44,7 +48,9 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
   const inflight = React.useRef(false);
   /** The next round, asked for as soon as this one ends, so "Next round" opens at once. */
   const waiting = React.useRef<Promise<QuizDeal> | null>(null);
-  const reaction = useReaction();
+  const reaction = useReaction("quiz");
+  /** Every question of this round, so a heavy one keeps Soch away from its end too. */
+  const [asked, setAsked] = React.useState("");
   const router = useRouter();
 
   const ask = (topic: QuizTopic, more?: boolean): Promise<QuizDeal> => deal({ mode, topic, ...(more ? { more } : {}) }).catch(() => ({ ok: false as const, error: NO_DEAL }));
@@ -65,6 +71,7 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
     setAhead(null);
     setEnd(null);
     setMarks([]);
+    setAsked("");
     setEmpty("empty" in d);
     setPlay(playOf(d));
   }
@@ -86,8 +93,10 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
     setReveal(r.reveal);
     setAhead({ token: r.token, q: r.next, end: r.end });
     setMarks((m) => [...m, r.reveal.correct]);
+    setAsked((a) => aboutOf(a, play.q));
     haptic(r.reveal.correct ? "success" : "warning");
-    reaction.onAnswer(r.reveal.correct);
+    // A question about a patient or a heavy topic goes by without Soch (lib/soch/places).
+    reaction.onAnswer(r.reveal.correct, { about: aboutOf(play.q) });
     if (r.end) {
       if (r.end.xp > 0) creditServerPlay(r.end.xp);
       waiting.current = ask(play.topic);
@@ -116,7 +125,7 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
 
   if (end)
     return (
-      <RoundEnd right={end.right} total={end.total} points={end.xp} missed={end.missed} againLabel={mode === "revise" ? "Next ones" : "Next round"} onAgain={() => void start(topic, { ready: true })} busy={busy} error={wrongLine} change={change}>
+      <RoundEnd about={aboutOf(topic, asked)} right={end.right} total={end.total} missed={end.missed} againLabel={mode === "revise" ? "Next ones" : "Next round"} onAgain={() => void start(topic, { ready: true })} busy={busy} error={wrongLine} change={change}>
         {after}
       </RoundEnd>
     );
@@ -126,9 +135,12 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
       <div className="flex flex-col gap-5">
         {wrongLine}
         {empty ? (
-          <div className="flex flex-col gap-1">
-            <h2 className="type-h2">Nothing is due today</h2>
-            <p className="type-body text-muted-foreground">Questions you miss come back here when it is time.</p>
+          <div className="flex min-w-0 items-center gap-4">
+            <SochSpot place="clear" className="shrink-0" />
+            <div className="flex min-w-0 flex-col gap-1">
+              <h2 className="type-h2">Nothing is due today</h2>
+              <p className="type-body text-muted-foreground">Questions you miss come back here when it is time.</p>
+            </div>
           </div>
         ) : null}
         <button type="button" disabled={busy} aria-busy={busy} onClick={() => void start(topic, { more: mode === "revise" && empty })} className={cn(primaryButton, "w-full sm:w-fit")}>
@@ -237,6 +249,7 @@ function Feedback({ q, reveal, last, onNext }: { q: QuizView; reveal: QuizReveal
           {reveal.learn.label}
         </Link>
       ) : null}
+      <AskHere place={{ at: "quiz", page: "Quick quiz", part: q.topic, q: { key: questionKey("quiz", `${q.case ?? ""} ${q.prompt}`), text: [q.case, q.prompt].filter(Boolean).join(" "), right: q.options[reveal.answer], pick: q.options[reveal.picked] } }} />
       <ThumbBar label="Next step">
         <button type="button" autoFocus onClick={onNext} className={cn(primaryButton, "w-full")}>
           {last ? "See how you did" : "Next"} <ArrowRight className="size-5" aria-hidden />

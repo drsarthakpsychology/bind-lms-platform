@@ -40,6 +40,11 @@ export const APP_LINK_PATHS = [
   "/attendance",
   "/leave",
   "/opd",
+  "/me/requests",
+  "/me/record",
+  "/team",
+  "/assignments",
+  "/revise",
 ] as const;
 
 const FP = /^[0-9A-F]{64}$/;
@@ -62,7 +67,8 @@ export function assetLinks(raw: string | undefined | null) {
   if (!fps.length) return [];
   return [
     {
-      relation: ["delegate_permission/common.handle_all_urls"],
+      // Links open the app; and a password saved on the website is offered in the app.
+      relation: ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
       target: { namespace: "android_app", package_name: APP_PACKAGE, sha256_cert_fingerprints: fps },
     },
   ];

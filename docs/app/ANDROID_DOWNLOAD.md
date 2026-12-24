@@ -85,3 +85,15 @@ the run number).
 - The website needs these, already set in Vercel for video: `CLOUDFLARE_ACCOUNT_ID`,
   `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`. GitHub needs
   `APP_URL` and `CRON_SECRET` (already used by the other scheduled jobs).
+
+## "New version ready" in the app
+
+From the first build after 304, the app tells the server its build number. When a newer one is on
+/app, Today and Me show one quiet line, "New version ready", which opens /app. Build 304 and older
+show nothing new, but their "Update the app" button now opens /app too.
+
+Two values on Vercel (Settings, Environment Variables), both optional:
+
+- `APP_PLAY_LIVE` = `1` on the day the Play Store page is public. The button then opens Google Play
+  and the quiet line stops, because Play updates the app by itself.
+- `APPLE_APP_ID` = the iPhone app's number in App Store Connect ("Apple ID"), once there is one. See IPHONE_STEPS.md.

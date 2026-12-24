@@ -11,7 +11,7 @@ import { trackLearn } from "@/lib/learn/track";
 import { haptic } from "@/lib/haptics";
 import { FOCUS_BLOCK, SrStatus, useFocusOnMount, useFocusWhen } from "@/components/play/feedback";
 import { cn } from "@/lib/utils";
-import { canAnswer, matchState, ROUND_MS, WIN_XP, type AnswerRec, type MatchRec } from "@/lib/games/duel/engine";
+import { canAnswer, matchState, ROUND_MS, type AnswerRec, type MatchRec } from "@/lib/games/duel/engine";
 import type { DuelItem } from "@/lib/games/duel/items";
 import { pairWindow, tierFor } from "@/lib/games/duel/rating";
 import { buildDuelView, type DuelView } from "@/lib/games/duel/view";
@@ -766,7 +766,6 @@ function Final({ v, onBack, onAgain }: { v: DuelView; onBack: () => void; onAgai
           </span>
         </div>
         {rated ? <RatingChange delta={r.delta!} rating={r.rating!} /> : v.ranked ? <p className="mt-3 text-sm">Rating updating…</p> : null}
-        {v.ranked && !v.bot && r.outcome === "win" && <p className={cn(chip, "mt-3 border-current bg-transparent", anim(fx.pop))}>+{WIN_XP} league XP</p>}
       </div>
       {/* A match left before the first round has nothing to review. */}
       <div className={cn(card, "p-4", !v.closed.length && "hidden")}>

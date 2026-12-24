@@ -76,7 +76,7 @@ export async function bulkImportStudents(
 
   revalidatePath("/admin/students");
   revalidatePath("/admin/emails");
-  revalidatePath("/admin/roster");
+  revalidatePath("/admin/students/logins");
   return {
     error: null,
     success: true,
@@ -125,7 +125,7 @@ export async function confirmBulkImport(rows: RosterRow[], scope: string): Promi
   const report = await importRoster(rows, { admin, scope: scoped });
   revalidatePath("/admin/students");
   revalidatePath("/admin/emails");
-  revalidatePath("/admin/roster");
+  revalidatePath("/admin/students/logins");
   return {
     error: null,
     success: true,
@@ -164,7 +164,7 @@ export async function sendCredentialEmailsAction(emails: string[]): Promise<Send
   const report = await sendCredentialEmails(emails, { admin, appUrl, sendEmail: sendResendEmail, sentBy: profile.id });
 
   revalidatePath("/admin/emails");
-  revalidatePath("/admin/roster");
+  revalidatePath("/admin/students/logins");
   return { error: null, ...report };
 }
 

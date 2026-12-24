@@ -1,3 +1,4 @@
+import { SochSpot } from "@/soch";
 import { Stack } from "expo-router";
 import { Check, Plus } from "lucide-react-native";
 import * as React from "react";
@@ -71,7 +72,7 @@ function useDoubtsBody(): { head: React.ReactNode; list: ScreenList } {
       <Fetched q={q} what="doubts" skeleton={<TilesSkeleton rows={4} />}>
         {(d) => (
           <>
-            {d.items.length ? null : <QuietEmpty testID="doubts-empty" art={<Jyo pose="resting" size={64} />} title={mine === "mine" ? "You have not asked anything yet" : "No doubts yet"} body="Ask about anything from the lectures or the reading. The faculty and your batch answer here." />}
+            {d.items.length ? null : <QuietEmpty testID="doubts-empty" art={<SochSpot place="empty" size={88} fallback={<Jyo pose="resting" size={64} />} />} title={mine === "mine" ? "You have not asked anything yet" : "No doubts yet"} body="Ask about anything from the lectures or the reading. The faculty and your batch answer here." />}
           </>
         )}
       </Fetched>

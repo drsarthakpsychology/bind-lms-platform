@@ -1,6 +1,6 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
-import { ArrowLeft, BookA, CirclePlay, Clock, Dices, HeartPulse, NotebookText, Pill, Search as SearchIcon, Settings, Stethoscope, X } from "lucide-react-native";
+import { BookA, CirclePlay, Clock, Dices, HeartPulse, NotebookText, Pill, Search as SearchIcon, Settings, Stethoscope, X } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,7 +10,7 @@ import { useNotes, useTerms } from "@/api/learn";
 import { useOffline } from "@/api/online";
 import { pushOnce } from "@/api/prefetch";
 import { courseQuery, useCourses, useLibraryMedicines, useMe, useStudyHome } from "@/api/queries";
-import { Label, OfflineLine, QuietEmpty, RoundButton, Row, RowList, Skeleton, T, Filters, filterGroup } from "@/ds";
+import { Label, OfflineLine, QuietEmpty, RoundButton, Row, RowList, Skeleton, T, Filters, filterGroup, BackIcon } from "@/ds";
 import { CALM_TOOLS } from "@/calm/data";
 import { FORMAT_LABEL } from "@/casebook/types";
 import { useCasebook, useLabHome, type Case } from "@/lab/data";
@@ -89,9 +89,9 @@ export function fixedDocs(open: { practise: boolean; games: boolean; study: bool
   out.push(doc("calm", "s-selfcheck", "Self-checks", "/selfcheck", "Short questionnaires, scored on your phone", ["test", "questionnaire", "screening"]));
   for (const x of INSTRUMENTS) out.push(doc("calm", `t-${x.id}`, x.short, `/selfcheck/${x.id}`, `${x.name} · ${x.minutes} min`, [x.name, x.measures]));
   const screens: [string, string, string][] = [
-    ["s-progress", "Progress", "/progress"],
+    ["s-progress", "My progress", "/progress"],
     ["s-certs", "Certificates", "/certificates"],
-    ["s-journey", "My journey, level and badges", "/progress"],
+    ["s-journey", "My record", "/record"],
     ["s-assignments", "Assignments", "/assignments"],
     ["s-settings", "Settings", "/settings"],
     ["s-notifications", "Notifications", "/notifications"],
@@ -234,7 +234,7 @@ function SearchPage() {
       {/* On the field: back, and the one box. */}
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], paddingHorizontal: layout.gutter, paddingTop: space[2], paddingBottom: space[4] }}>
         <RoundButton onField label="Back" testID="back" onPress={() => leave("/home")}>
-          <ArrowLeft size={20} color={c.onField} />
+          <BackIcon color={c.onField} />
         </RoundButton>
         <Pressable accessible={false} onPress={() => input.current?.focus()} style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 52, borderRadius: 10, backgroundColor: c.fieldTint, paddingLeft: space[4], paddingRight: space[1] }}>
           <SearchIcon size={18} color={c.onField} />

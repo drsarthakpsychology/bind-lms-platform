@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/save/client", () => ({ subscribeSaveStatus: () => () => {}, getSaveStatus: () => "retrying", getServerSaveStatus: () => "idle" }));
@@ -14,17 +14,6 @@ const base: HomeV2Props = {
   progress: { pct: 40, label: "Lectures watched" },
   allDone: false,
   goal: { points: 10, goal: 40, streak: 3 },
-  quests: {
-    quests: [
-      { id: "section", label: "Finish one section", href: "/study", done: true, progress: null },
-      { id: "points", label: "Answer ten questions", href: "/prep", done: false, progress: "4/10" },
-      { id: "case", label: "Play the case", href: "/practice/daily", done: false, progress: null },
-    ],
-    done: false,
-    paid: false,
-    spareBonus: 2,
-    xpBonus: 30,
-  } as HomeV2Props["quests"],
   upNext: [
     { kind: "study", title: "Read 0.1", meta: "The interview", href: "/study/m/s" },
     { kind: "weak", title: "Statistics", meta: "Practise a weak topic", href: "/prep/statistics" },
@@ -47,16 +36,14 @@ describe("Home (new design)", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Couldn't save, retrying");
   });
 
-  it("keeps the quests in a sheet behind the Today line", () => {
-    render(<HomeV2 {...base} />);
-    expect(screen.queryByText("Answer ten questions")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Open today's quests/ }));
-    expect(screen.getByText("Answer ten questions")).toBeInTheDocument();
-    expect(screen.getByText(/XP each/)).toBeInTheDocument();
+  it("the day's goal is a share done, with no second kind of points", () => {
+    const { container } = render(<HomeV2 {...base} />);
+    expect(screen.getByText("25% of today's goal")).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/XP|quest|points/i);
   });
 
   it("new student: the hero says to start the first lecture, no empty progress line", () => {
-    render(<HomeV2 {...base} welcomeBack={false} progress={{ pct: 0, label: "Lectures watched" }} step={{ ...base.step, eyebrow: "Start here", cta: "Watch" }} quests={null} upNext={[]} />);
+    render(<HomeV2 {...base} welcomeBack={false} progress={{ pct: 0, label: "Lectures watched" }} step={{ ...base.step, eyebrow: "Start here", cta: "Watch" }} upNext={[]} />);
     expect(screen.getByText("Start your first lecture")).toBeInTheDocument();
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(screen.queryByRole("region", { name: "Up next" })).toBeNull();
@@ -80,7 +67,7 @@ describe("Home (new design)", () => {
   });
 
   it("Study locked: no Today line", () => {
-    render(<HomeV2 {...base} goal={null} quests={null} />);
+    render(<HomeV2 {...base} goal={null} />);
     expect(screen.queryByRole("region", { name: "Today" })).toBeNull();
   });
 

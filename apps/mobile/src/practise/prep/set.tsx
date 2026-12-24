@@ -10,6 +10,7 @@ import { Press, Swap } from "@/motion";
 import { Rich } from "@/study/rich";
 import { layout, space, useTheme } from "@/theme";
 import { haptic } from "@/lib/haptics";
+import { aboutOf } from "@/soch/places";
 import { dropPrepSet, play, prefetchPrepSet, prepSetPath, prepSetQuery, useMove, type PrepSetParams } from "../api";
 import type { PrepSet } from "../contract";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, MoveError, StepStrip } from "../frame";
@@ -77,7 +78,7 @@ export function PrepSetScreen() {
 
 function PrepSetRun({ p, path }: { p: PrepSetParams; path: string }) {
   const mv = useMove();
-  const react = useReactions();
+  const react = useReactions("prep");
   const [i, setI] = React.useState(0);
   const [marks, setMarks] = React.useState<("ok" | "miss" | null)[]>([]);
   const [missed, setMissed] = React.useState<{ q: PrepQView; r: PrepChecked }[]>([]);
@@ -135,7 +136,7 @@ function PrepSetRun({ p, path }: { p: PrepSetParams; path: string }) {
     const right = marks.filter((m) => m === "ok").length;
     return (
       <GameFrame testID="prep-set" title={set.title} thumb={<EndThumb again={again} againLabel={p.list ? "Another set" : nextSet ? "Next set" : "Back to the topics"} extra={p.list || !nextSet ? undefined : { label: "Topics", onPress: () => router.back() }} />}>
-        <EndPanel kicker="Set done" score={`${right}`} scoreOf={`of ${set.questions.length}`} right={right} total={set.questions.length} line={right === set.questions.length ? "Every one right." : "The ones you missed come back first next time."}>
+        <EndPanel soch={{ round: "prep", about: aboutOf(set.title, set.questions), beside: aboutOf(missed.map((m) => m.q)) }} kicker="Set done" score={`${right}`} scoreOf={`of ${set.questions.length}`} right={right} total={set.questions.length} line={right === set.questions.length ? "Every one right." : "The ones you missed come back first next time."}>
           {missed.length ? (
             <View style={{ gap: space[2] }}>
               <Label>Look again</Label>
@@ -162,7 +163,7 @@ function PrepSetRun({ p, path }: { p: PrepSetParams; path: string }) {
         answered.current = true;
         setMarks((m) => [...m, r.correct ? "ok" : "miss"]);
         if (!r.correct) setMissed((x) => [...x, { q, r }]);
-        react.answer(r.correct);
+        react.answer(r.correct, { about: aboutOf(set.title, q) });
       }}
       onNext={() => setI(i + 1)}
       error={mv.error}

@@ -100,7 +100,8 @@ async function LiveView({ rows, byId, v2 }: { rows: RosterRow[]; byId: Map<strin
   const today = rows.filter((r) => r.lastSeen && r.lastSeen >= dayStart).length;
   const admin = createAdminClient();
   const { data: doneToday } = await allRows(() => admin.from("progress").select("user_id").eq("is_completed", true).gte("updated_at", dayStart).order("user_id").order("lesson_id"));
-  const quiet = rows.filter((r) => r.account === "active" && (r.presence === "quiet" || r.presence === "never")).length;
+  // The same rule as Students who need help, which is where the list is.
+  const quiet = rows.filter((r) => r.flags.includes("quiet")).length;
   const neverIn = rows.filter((r) => r.account !== "active" && r.account !== "locked").length;
 
   if (v2) {
@@ -113,7 +114,7 @@ async function LiveView({ rows, byId, v2 }: { rows: RosterRow[]; byId: Map<strin
           { value: watching.length, label: "watching a lecture now" },
           { value: today, label: "came in today" },
           { value: (doneToday ?? []).filter((d) => byId.has(d.user_id as string)).length, label: "lectures finished today" },
-          { value: quiet, label: "quiet 7+ days", href: "/admin/students?filter=attention" },
+          { value: quiet, label: "not opened for 7 days", href: "/admin/pulse" },
         ]}
         people={live.map((l) => {
           const r = byId.get(l.userId)!;
@@ -131,7 +132,7 @@ async function LiveView({ rows, byId, v2 }: { rows: RosterRow[]; byId: Map<strin
         <Num v={watching.length} l="watching a lecture now" />
         <Num v={today} l="came in today" />
         <Num v={(doneToday ?? []).filter((d) => byId.has(d.user_id as string)).length} l="lectures finished today" />
-        <Num v={quiet} l="quiet 7+ days" href="/admin/students?filter=attention" />
+        <Num v={quiet} l="not opened for 7 days" href="/admin/students?filter=attention" />
       </div>
       {neverIn ? (
         <p className="rounded-2xl border-2 border-foreground/15 bg-card p-3 text-sm">

@@ -42,12 +42,13 @@ const TOOLS: PaletteEntry[] = [
   { id: "revise", label: "Revise today", hint: "Everything due again", href: "/revise", group: "Nav", keywords: ["coach", "smart practice", "today", "review", "revise", "due", "wrong answers", "weak"], flag: "learn" },
   { id: "practise", label: "Practise", hint: "Five games and exam practice", href: "/practise", group: "Nav", keywords: ["practice", "games", "game", "play", "clinical", "skills", "cases"], flag: "learn" },
   { id: "quiz", label: "Quick quiz", hint: "Test your facts", href: "/games/quiz", group: "Tools", keywords: ["quiz", "facts", "mcq", "medicine puzzles", "rx", "terms", "words", "criteria", "sort", "quiz path"], flag: "learn" },
-  { id: "progress", label: "Progress", hint: "Strong topics, weak spots, certificate", href: "/progress", group: "Nav", keywords: ["strengths", "weak", "certificate", "mastery", "report"], flag: "learn" },
+  { id: "progress", label: "My progress", hint: "Points, hours, strong and weak topics", href: "/progress", group: "Nav", keywords: ["my journey", "journey", "timeline", "history", "hours", "strengths", "weak", "mastery", "report"] },
+  { id: "my-record", label: "My record", hint: "OPD cases, attendance and tests on one page", href: "/me/record", group: "Nav", keywords: ["record", "attendance", "cases", "pdf", "report"] },
+  { id: "care", label: "Calm and self-checks", hint: "Breathe, slow down, or check how you are doing", href: "/me/care", group: "Nav", keywords: ["calm", "breathing", "grounding", "stress", "anxiety", "mood", "wellbeing", "self check", "sleep"] },
   { id: "doubts", label: "Doubts", hint: "Ask your faculty", href: "/doubts", group: "Nav", keywords: ["question", "ask", "help"] },
   { id: "achievements", label: "Achievements", hint: "Badges and certificates", href: "/achievements", group: "Nav", keywords: ["badge", "certificate"] },
   { id: "leaderboard", label: "Leaderboard", hint: LEADERBOARD.explainer, href: LEADERBOARD.href, group: "Nav", keywords: ["league", "weekly", "ranking", "rankings", "rank", "points", "xp", "level", "teams", "streak"] },
   { id: "reflect", label: "Journal", href: "/reflect", group: "Nav", keywords: ["reflection", "diary"], flag: "journal" },
-  { id: "journey", label: "My journey", hint: "Hours, lectures and level", href: "/journey", group: "Nav", keywords: ["timeline", "history"] },
 
   // Where saved things are found again.
   { id: "marks", label: "Bookmarks and notes", hint: "Sections you saved in Study", href: "/study#marks", group: "Nav", keywords: ["bookmark", "my notes", "saved", "highlight"], flag: "learn" },
@@ -57,7 +58,6 @@ const TOOLS: PaletteEntry[] = [
   { id: "short", label: "Short answers", hint: "Three minutes each", href: "/prep/short", group: "Tools", keywords: ["short answer", "short notes", "one line", "key points"], flag: "learn" },
 
   { id: "daily", label: "Daily case", hint: "One new patient a day", href: "/practice/daily", group: "Tools", keywords: ["case", "diagnose", "daily"], flag: "learn" },
-  { id: "cr", label: "AI patient interview", hint: "Talk to an AI patient", href: "/practice/consulting-room", group: "Tools", keywords: ["sim", "patient", "voice", "interview", "ai patient", "consulting room"], flag: "consulting_room" },
   { id: "mse", label: "Mental state exam", hint: "Name what you see", href: "/games/mse", group: "Tools", keywords: ["mse", "mental status", "mse lab"], flag: "learn" },
   { id: "formulation", label: "Formulation", hint: "5P formulation", href: "/practice/formulation", group: "Tools", keywords: ["5p", "narrative"], flag: "formulation" },
   { id: "detective", label: "Guess from clues", hint: "Recognise it", href: "/practice/detective", group: "Tools", keywords: ["clues", "detective", "case file", "two minute clinic"], flag: "learn" },
@@ -67,13 +67,10 @@ const TOOLS: PaletteEntry[] = [
   { id: "duel", label: "Duel", hint: "Look-alike patients, you against another player", href: "/games/duel", group: "Tools", keywords: ["duel", "1v1", "match"], flag: "learn" },
   { id: "ward", label: "One patient, a whole week", hint: "Your choices change the ending", href: "/games/ward", group: "Tools", keywords: ["ward week", "story"], flag: "learn" },
   { id: "escape", label: "Solve a case together", hint: "With your team, or alone", href: "/games/escape", group: "Tools", keywords: ["escape room", "team"], flag: "learn" },
-  { id: "judgment", label: "Judgment calls", hint: "New facts change the odds", href: "/practice/judgment", group: "Tools", keywords: ["sct", "script concordance"], flag: "judgment" },
   { id: "osce", label: "Practical exam", hint: "One task, out loud", href: "/practice/osce", group: "Tools", keywords: ["exam", "station", "osce"], flag: "osce" },
   { id: "landmark", label: "Famous cases", hint: "The story, and what it taught", href: "/games/quiz?topic=famous", group: "Tools", keywords: ["cases", "history", "gage", "rosenhan", "milgram", "landmark"], flag: "learn" },
   { id: "ethics", label: "Law and ethics", hint: "What to do, then the law behind it", href: "/practice/scenarios?topic=law", group: "Tools", keywords: ["law", "dilemma", "consent", "mha", "pocso", "rci", "referral"], flag: "ethics" },
   { id: "notes", label: "Quick Notes", hint: "Criteria, comparisons, medicines, therapies and words", href: "/study/notes", group: "Tools", keywords: ["notes", "quick reference", "summary", "revision", "glossary", "dictionary", "a-z", "lookup", "criteria", "drug", "medicine", "meaning"], flag: "learn" },
-  { id: "record", label: "Your record", hint: "Supervision hours + weekly check-in", href: "/record", group: "Tools", keywords: ["hours", "signoff", "workload", "energy"], flag: ["supervision", "checkin"] },
-  { id: "passport", label: "Skills Passport", hint: "Competencies, evidenced", href: "/passport", group: "Tools", keywords: ["competency", "evidence"], flag: "skills_passport" },
 ];
 
 const ADMIN: PaletteEntry[] = [
@@ -86,7 +83,7 @@ const ADMIN: PaletteEntry[] = [
   { id: "ad-notify", label: "Send a notification", href: "/admin/emails?folder=notify", group: "Admin", keywords: ["bell", "announce", "message students", "nudge"] },
   { id: "ad-failed", label: "Failed emails (retry)", href: "/admin/emails?folder=failed", group: "Admin", keywords: ["retry", "bounced", "error"] },
   { id: "ad-credentials", label: "Credentials & certificates", href: "/admin/credentials", group: "Admin", keywords: ["certificate", "badge", "achievement", "roll number", "revoke"] },
-  { id: "ad-inbox", label: "Reply to doubts", hint: "Inbox: doubts and replies waiting on you", href: "/admin/inbox", group: "Admin", keywords: ["inbox", "doubts", "answer", "reply", "concerns", "unanswered", "questions"] },
+  { id: "ad-inbox", label: "Reply to doubts", hint: "Doubts and concerns waiting for you", href: "/admin/doubts?view=open", group: "Admin", keywords: ["inbox", "doubts", "answer", "reply", "concerns", "unanswered", "questions"] },
   { id: "ad-message", label: "Message…", hint: "Send a message to students (in-app, email optional)", href: "/admin/emails?folder=notify", group: "Admin", keywords: ["message", "notify", "tell", "announce", "send", "text students", "nudge"] },
   { id: "ad-doubts", label: "Doubts & concerns", href: "/admin/doubts", group: "Admin", keywords: ["questions", "complaints", "reply"] },
   { id: "ad-cohorts", label: "Cohorts", href: "/admin/cohorts", group: "Admin", keywords: ["batch", "cohort 1", "cohort 2"] },
@@ -95,8 +92,6 @@ const ADMIN: PaletteEntry[] = [
   { id: "ad-activity", label: "Student activity", href: "/admin/activity", group: "Admin", keywords: ["hours", "time", "watched", "engagement", "ranking", "analytics", "tracker"] },
   { id: "ad-people", label: "People pipeline", href: "/admin/people", group: "Admin", keywords: ["crm", "leads", "follow up", "enquiry", "contacted", "pipeline"] },
   { id: "ad-flags", label: "What's live", href: "/admin/flags", group: "Admin", keywords: ["flags", "features", "tools"] },
-  { id: "ad-sim", label: "Sim session review", href: "/admin/sim-review", group: "Admin" },
-  { id: "ad-checkins", label: "Wellbeing check-ins (anonymous)", href: "/admin/checkins", group: "Admin", keywords: ["aggregate", "check-in"] },
   { id: "ad-infra", label: "Infrastructure", href: "/admin/infra", group: "Admin" },
 ];
 

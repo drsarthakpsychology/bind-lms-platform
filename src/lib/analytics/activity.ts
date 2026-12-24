@@ -4,11 +4,12 @@ import { adminSight } from "@/lib/people/sight";
 import { cache } from "react";
 import { requestMemo } from "@/lib/app-api/context";
 import { latest, presenceOf } from "@/lib/people/presence";
+import { allRows } from "@/lib/db/all-rows";
 import { pageAll, progressTotals, visitShape, visitTotals } from "@/lib/db/counts";
 import { createAdminClient } from "@/lib/supabase/server";
 import { domainMastery, topConfusions } from "@/lib/learn/adaptive";
-import { levelFor, liveStreak, normalise, type LearnState } from "@/lib/learn/engine";
-import { istToday } from "@/lib/practice/streaks";
+import { pointsOfStudents } from "@/lib/points/data";
+import { levelFor, normalise, type LearnState } from "@/lib/learn/engine";
 import { displayName } from "@/lib/learn/leaderboard";
 
 /** A tab left open isn't study: cap any single visit at 30 minutes. */
@@ -29,7 +30,10 @@ export type StudentActivity = {
   lecturesDone: number;
   lecturesStarted: number;
   watchMin: number;
+  /** All points so far, the student's own total (called `xp` for installed apps). */
   xp: number;
+  /** Points this week, as on the student's board. */
+  week: number;
   level: string;
   streak: number;
   accuracy: number | null;
@@ -68,7 +72,7 @@ export function describePath(path: string, lessonTitles: Map<string, string>): s
     [/^\/games\/leaderboard/, "Quiz leaderboard"],
     [/^\/games/, "Games"],
     [/^\/doubts/, "Doubts"],
-    [/^\/journey|^\/passport|^\/record/, "My journey"],
+    [/^\/journey|^\/passport|^\/record/, "My progress"],
     [/^\/leaderboard/, "Leaderboard"],
     [/^\/today/, "Today"],
   ];
@@ -84,7 +88,7 @@ async function readActivity() {
   const since30 = new Date(now - 30 * DAY_MS).toISOString();
   const since7 = new Date(now - 7 * DAY_MS).toISOString();
   // Totals come from the database (never cut at 1000 rows); see lib/db/counts.
-  const [profiles, visitByUser, shape, progByUser, { data: lessons }, learnRes, sims] = await Promise.all([
+  const [profiles, visitByUser, shape, progByUser, { data: lessons }, learnRes, sims, pointsOf, seenRes] = await Promise.all([
     pageAll<{ id: string; name: string | null; email: string | null; status: string | null; block_reason: string | null; is_test: boolean | null; role: string }>(() =>
       admin.from("profiles").select("id, name, email, status, block_reason, is_test, role").eq("role", "student").order("id"),
     ),
@@ -94,12 +98,15 @@ async function readActivity() {
     admin.from("lessons").select("id, title"),
     admin.from("learn_progress").select("user_id, state"),
     pageAll<{ user_id: string; started_at: string }>(() => admin.from("sim_sessions").select("user_id, started_at").gte("started_at", since30).order("id")),
+    pointsOfStudents(),
+    // Not only pages: a quiz, a case or an app visit counts as opening too.
+    allRows<{ user_id: string; last_active_at: string | null }>(() => admin.from("student_last_activity").select("user_id, last_active_at").order("user_id")),
   ]);
   const learn = new Map<string, LearnState>((learnRes.error ? [] : (learnRes.data ?? [])).map((r) => [r.user_id as string, normalise(r.state)]));
+  const seenBy = new Map((seenRes.data ?? []).map((r) => [r.user_id, r.last_active_at]));
   const lessonTitles = new Map((lessons ?? []).map((l) => [l.id as string, l.title as string]));
   const sight = await adminSight();
   const students = (profiles ?? []).filter((p) => !isGone(p));
-  const today = istToday();
 
   // Cohort heatmap: weekday (Mon=0) × IST hour → minutes.
   const heat = shape.heat.map((row) => row.map((s) => s / 60));
@@ -117,6 +124,7 @@ async function readActivity() {
     const st = learn.get(p.id);
     const mySims = simsByUser.get(p.id) ?? [];
     const practice = mySims.length;
+    const points = pointsOf(p.id, st);
     const row: StudentActivity = {
       id: p.id,
       name: displayName(p.name, String(p.email ?? "")),
@@ -125,19 +133,20 @@ async function readActivity() {
       min7: Math.round((v?.secondsWeek ?? 0) / 60),
       min30: Math.round((v?.seconds ?? 0) / 60),
       activeDays30: v?.activeDays ?? 0,
-      lastSeen: latest(v?.lastVisit ?? null, pr?.lastUpdate ?? null, ...mySims),
+      lastSeen: latest(v?.lastVisit ?? null, pr?.lastUpdate ?? null, seenBy.get(p.id), ...mySims),
       lecturesDone: pr?.lessonsDone ?? 0,
       lecturesStarted: pr?.lessonsStarted ?? 0,
       watchMin: Math.round((pr?.watchedSeconds ?? 0) / 60),
-      xp: st?.xp ?? 0,
+      xp: points.all,
+      week: points.week,
       level: st ? levelFor(st.xp).title : "None",
-      streak: st ? liveStreak(st.streak, today, st.history) : 0,
+      streak: points.streak,
       accuracy: st && st.answered ? Math.round((st.correct / st.answered) * 100) : null,
       mastery: st ? domainMastery(st.coach, "all").pct : 0,
       practice,
       score: 0,
     };
-    // Engagement score: time, finished lectures, Learn XP and practice, weighted.
+    // Engagement score: time, finished lectures, points and practice, weighted.
     row.score = Math.round(row.min30 + row.lecturesDone * 20 + row.xp / 10 + practice * 10 + row.activeDays30 * 5);
     return row;
   });
@@ -162,21 +171,22 @@ async function readActivity() {
 export async function loadStudentDetail(userId: string) {
   const admin = createAdminClient();
   const since30 = new Date(Date.now() - 30 * DAY_MS).toISOString();
-  const [{ data: profile }, { data: visits }, { data: progress }, { data: lessons }, learnRes, { data: sims }] = await Promise.all([
+  const [{ data: profile }, { data: visits }, { data: progress }, { data: lessons }, learnRes, { data: sims }, pointsOf] = await Promise.all([
     admin.from("profiles").select("id, name, email, status, created_at, mobile_number").eq("id", userId).maybeSingle(),
     pageAll<Visit>(() => admin.from("page_visits").select("user_id, path, entered_at, duration_seconds").eq("user_id", userId).gte("entered_at", since30).order("entered_at", { ascending: false }).order("id")).then((data) => ({ data })),
     admin.from("progress").select("lesson_id, watched_seconds, is_completed, updated_at").eq("user_id", userId),
     admin.from("lessons").select("id, title, week, order_index").order("order_index"),
     admin.from("learn_progress").select("state").eq("user_id", userId).maybeSingle(),
     admin.from("sim_sessions").select("id, status, started_at, ended_at").eq("user_id", userId).order("started_at", { ascending: false }).limit(20),
+    pointsOfStudents(),
   ]);
   if (!profile) return null;
   const lessonTitles = new Map((lessons ?? []).map((l) => [l.id as string, l.title as string]));
   const vs = (visits ?? []) as Visit[];
-  const today = istToday();
   const daily = new Map<string, number>();
   for (const v of vs) daily.set(istDay(v.entered_at), (daily.get(istDay(v.entered_at)) ?? 0) + secs(v) / 60);
   const st = learnRes.error || !learnRes.data ? null : normalise(learnRes.data.state);
+  const points = pointsOf(userId, st);
   const prog = new Map((progress ?? []).map((p) => [p.lesson_id as string, p]));
   return {
     profile: { ...profile, display: displayName(profile.name as string | null, String(profile.email ?? "")) },
@@ -189,12 +199,14 @@ export async function loadStudentDetail(userId: string) {
       return { id: l.id as string, title: l.title as string, week: l.week as number | null, watchedMin: Math.round(((p?.watched_seconds as number) ?? 0) / 60), done: Boolean(p?.is_completed), at: (p?.updated_at as string) ?? null };
     }),
     recent: vs.slice(0, 40).map((v) => ({ at: v.entered_at, what: describePath(v.path, lessonTitles), min: Math.round(secs(v) / 60) })),
+    /** The numbers the student sees: points this week, all points, days in a row. */
+    points,
     learn: st
       ? {
-          xp: st.xp,
+          xp: points.all,
           level: levelFor(st.xp),
-          streak: liveStreak(st.streak, today, st.history),
-          best: st.streak.best,
+          streak: points.streak,
+          best: Math.max(st.streak.best, points.streak),
           accuracy: st.answered ? Math.round((st.correct / st.answered) * 100) : null,
           answered: st.answered,
           badges: st.badges.length,

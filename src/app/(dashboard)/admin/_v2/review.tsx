@@ -6,88 +6,6 @@ import { cn } from "@/lib/utils";
 import { AdminPage, Block, Empty, Figures, Notice, RowLink, Rows, Status, Tag, ViewTabs, control, btn, link, nameLink, table, type Tone } from "./kit";
 
 /* ---------------------------------------------------------------- */
-/* Needs a look (triage)                                             */
-/* ---------------------------------------------------------------- */
-
-export type TriageNeed = {
-  id: string;
-  sessionId: string;
-  /** Student's name, or their email's prefix when no name is set. */
-  studentName: string;
-  /** Their cohort's name, empty when they are in none. */
-  cohort: string;
-  /** "16 Dec, 6:00 pm" in India time, pre-formatted. */
-  when: string;
-  /** Plain-language reason this session needs a human, e.g. "Reassured too early". */
-  reason: string;
-  /** "warn" for something flagged (early reassurance, no AI score), "info" for a first session. */
-  tone: "info" | "warn";
-};
-export type WeakItem = { itemId: string; prompt?: string; correctPct: number; attempts: number };
-
-/** Review, needs a look (v2). The queue first; weak quiz questions under it as a table. */
-export function TriageV2({ needs, autoReleased, weakQuizItems }: { needs: TriageNeed[]; autoReleased: number; weakQuizItems: WeakItem[] }) {
-  return (
-    <AdminPage title="Practice scores to check" lead={`${needs.length} practice session${needs.length === 1 ? "" : "s"} to check · ${autoReleased} released without review this week`}>
-      <Block title="Practice sessions" count={needs.length || undefined}>
-        {needs.length ? (
-          <Rows label="Sessions to review">
-            {needs.map((n) => (
-              <RowLink
-                key={n.id}
-                href={`/admin/sim-review?session=${n.sessionId}`}
-                title={n.studentName}
-                meta={
-                  <>
-                    <span className="block">{n.cohort ? `${n.cohort} · ${n.when}` : n.when}</span>
-                    <span className="mt-1 block">
-                      <Status tone={n.tone}>{n.reason}</Status>
-                    </span>
-                  </>
-                }
-                end={<span className="type-small font-semibold text-link">Review session</span>}
-              />
-            ))}
-          </Rows>
-        ) : (
-          <Empty>The queue is clear. New flagged sessions land here.</Empty>
-        )}
-      </Block>
-      {weakQuizItems.length ? (
-        <Block title="Quiz questions most students get wrong" count={weakQuizItems.length}>
-          <table className={cn(table.root, "hidden md:table")}>
-            <thead>
-              <tr>
-                <th scope="col" className={table.th}>Question</th>
-                <th scope="col" className={cn(table.th, "text-right")}>Correct</th>
-                <th scope="col" className={cn(table.th, "text-right")}>Attempts</th>
-              </tr>
-            </thead>
-            <tbody>
-              {weakQuizItems.map((q) => (
-                <tr key={q.itemId} className={table.tr}>
-                  <td className={cn(table.td, "[overflow-wrap:anywhere]")}>{q.prompt ?? q.itemId}</td>
-                  <td className={cn(table.td, table.num)}>{q.correctPct}%</td>
-                  <td className={cn(table.td, table.num)}>{q.attempts}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <Rows className="md:hidden">
-            {weakQuizItems.map((q) => (
-              <li key={q.itemId} className="flex min-w-0 flex-col gap-1 py-3">
-                <span className="type-small font-semibold [overflow-wrap:anywhere]">{q.prompt ?? q.itemId}</span>
-                <span className="type-small text-muted-foreground type-num">{q.correctPct}% correct · {q.attempts} attempts</span>
-              </li>
-            ))}
-          </Rows>
-        </Block>
-      ) : null}
-    </AdminPage>
-  );
-}
-
-/* ---------------------------------------------------------------- */
 /* Submissions                                                       */
 /* ---------------------------------------------------------------- */
 
@@ -382,7 +300,7 @@ export function CourseTasksV2({ courseId, title, totals, lectures }: { courseId:
 /* Doubts and concerns                                               */
 /* ---------------------------------------------------------------- */
 
-export type DoubtRowV2 = { id: string; title: string; concern: boolean; author: string; cohort: string; when: string; replies: number; solved: boolean; place?: string };
+export type DoubtRowV2 = { id: string; title: string; concern: boolean; author: string; cohort: string; when: string; /** Waits for the team (src/lib/doubts/waiting.ts). */ waiting: boolean; replies: number; solved: boolean; place?: string };
 
 export function DoubtsV2({
   ready,
@@ -391,6 +309,7 @@ export function DoubtsV2({
   filter,
   list,
   emptyText,
+  body,
   hrefFor = (id) => `/admin/doubts/${id}`,
 }: {
   ready: boolean;
@@ -399,10 +318,12 @@ export function DoubtsV2({
   filter?: React.ReactNode;
   list: DoubtRowV2[];
   emptyText: string;
+  /** A view with its own content (Reported) in place of the list and its filters. */
+  body?: React.ReactNode;
   /** Where a row opens: the doubt inside the admin area, with the list's filters kept so Next walks this list. */
   hrefFor?: (id: string) => string;
 }) {
-  const st = (d: DoubtRowV2): { tone: Tone; label: string } => (d.solved ? { tone: "ok", label: "Solved" } : d.replies ? { tone: "quiet", label: "Open" } : { tone: "warn", label: "No answer yet" });
+  const st = (d: DoubtRowV2): { tone: Tone; label: string } => (d.solved ? { tone: "ok", label: "Solved" } : !d.waiting ? { tone: "quiet", label: "Answered" } : d.replies ? { tone: "warn", label: "Wrote back" } : { tone: "warn", label: "No answer yet" });
   return (
     <AdminPage title="Doubts and concerns" lead="Private concerns are seen only by the student and the VIBHA team.">
       {!ready ? (
@@ -411,9 +332,11 @@ export function DoubtsV2({
         <>
           <div className="flex min-w-0 flex-col gap-3">
             <ViewTabs label="Views" current={view} tabs={views} />
-            {filter}
+            {body ? null : filter}
           </div>
-          {list.length ? (
+          {body ? (
+            body
+          ) : list.length ? (
             <>
               <table className={cn(table.root, "hidden md:table")}>
                 <thead>

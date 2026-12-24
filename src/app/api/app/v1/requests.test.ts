@@ -29,7 +29,7 @@ beforeEach(() => {
 
 describe("GET /config cohort line", () => {
   it("answers the line, an override, or none", async () => {
-    expect((await read(await config())).data.cohortLine).toBe("Cohort Two · by invitation · starts December 2026");
+    expect((await read(await config(new Request("https://x/config")))).data.cohortLine).toBe("Cohort Two · by invitation · starts December 2026");
     expect(cohortLine({ APP_COHORT_LINE: "Cohort Three · starts March" })).toBe("Cohort Three · starts March");
     expect(buildConfig(new Date(), { APP_COHORT_LINE: "none" }).cohortLine).toBeNull();
   });

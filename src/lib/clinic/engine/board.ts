@@ -9,9 +9,10 @@ import type {
   ClinicOpdRules,
   ClinicOpdShift,
 } from "@/lib/app-api/contract";
-import { adminCohort, chunk, seenCohorts, type Db } from "../data";
-import { durationDays, missingOpdPrefs, type OpdStartRuleRow } from "../opd-store";
-import { addDays, hhmm } from "../time";
+import { casesAskedOf, toSendOf } from "../case-count";
+import { adminCohort, chunk, loadBundle, myVisits, seenCohorts, type Db } from "../data";
+import { durationDays, missingOpdPrefs, shiftShown, type OpdStartRuleRow } from "../opd-store";
+import { addDays, hhmm, localDate } from "../time";
 import { can, type Who } from "../perm";
 import { fmtSeat } from "./explain";
 import { notReadyFail, softOpd } from "./guard";
@@ -73,25 +74,37 @@ export function rulesView(raw: Record<string, unknown>, startRules: readonly Opd
 
 type PaperCount = { due: number; overdue: number; toReview: number };
 
-/** Paper counts per student: a case with no live paper is due by its due date, overdue after it; uploaded papers wait for review. */
-async function paperCounts(db: Db, cohortId: string, today: string): Promise<Map<string, PaperCount>> {
+/**
+ * What each student still has to send, counted as the student sees it (../case-count.ts toSendOf:
+ * one PDF per OPD day, one per offline case), and what waits for the admin's check.
+ */
+async function paperCounts(db: Db, cohortId: string, userIds: readonly string[], now: number): Promise<Map<string, PaperCount>> {
   const out = new Map<string, PaperCount>();
-  const get = (u: string) => out.get(u) ?? out.set(u, { due: 0, overdue: 0, toReview: 0 }).get(u)!;
-  const records = softOpd(await allRows(() => db.from("clinic_case_records").select("id, user_id, completion, paper_due_on").eq("cohort_id", cohortId).neq("completion", "void").order("id")), [] as { id: string; user_id: string; completion: string; paper_due_on: string | null }[]);
-  if (!records?.length) return out;
-  const live = new Set<string>();
-  const papers = softOpd(await allRows(() => db.from("clinic_case_papers").select("id, case_id, user_id, kind, status").eq("cohort_id", cohortId).order("id")), [] as { case_id: string; user_id: string; kind: string; status: string }[]) ?? [];
-  for (const p of papers) {
-    if (p.kind === "case" && ["submitted", "under_review", "approved"].includes(p.status)) live.add(p.case_id);
-    if (p.status === "submitted" || p.status === "under_review") get(p.user_id).toReview++;
-  }
-  for (const r of records) {
-    if (r.completion === "void" || !r.paper_due_on || live.has(r.id)) continue;
-    if (today > r.paper_due_on) get(r.user_id).overdue++;
-    else get(r.user_id).due++;
+  const [b, records, papers] = await Promise.all([
+    loadBundle(db, cohortId, undefined, { now }),
+    allRows(() => db.from("clinic_case_records").select("*").eq("cohort_id", cohortId).neq("completion", "void").order("id")).then((r) => softOpd(r, [] as PaperRecord[]) ?? []),
+    allRows(() => db.from("clinic_case_papers").select("*").eq("cohort_id", cohortId).order("id")).then((r) => softOpd(r, [] as PaperLite[]) ?? []),
+  ]);
+  const dayOf = new Map(records.map((r) => [r.id, r.assignment_id ?? r.id]));
+  const group = <T extends { user_id: string }>(rows: readonly T[]) => {
+    const m = new Map<string, T[]>();
+    for (const r of rows) (m.get(r.user_id) ?? m.set(r.user_id, []).get(r.user_id)!).push(r);
+    return m;
+  };
+  const recBy = group(records);
+  const papBy = group(papers);
+  const today = localDate(now);
+  for (const u of userIds) {
+    const mine = papBy.get(u) ?? [];
+    const { due, overdue, changes } = toSendOf({ visits: myVisits(b, u, today), records: recBy.get(u) ?? [], papers: mine, today });
+    const toReview = new Set(mine.filter((p) => p.status === "submitted" || p.status === "under_review").map((p) => dayOf.get(p.case_id) ?? p.case_id)).size;
+    out.set(u, { due: due + changes, overdue, toReview });
   }
   return out;
 }
+
+type PaperRecord = { id: string; user_id: string; source: string; completion: string; assignment_id: string | null; paper_due_on: string | null };
+type PaperLite = { case_id: string; user_id: string; kind: string; status: string; version: number };
 
 export type BoardQuery = { list?: string | null; q?: string | null; sort?: string | null };
 
@@ -115,7 +128,8 @@ export async function boardRows(db: Db, loaded: Loaded, now: number): Promise<{ 
     done.set(r.user_id, (done.get(r.user_id) ?? 0) + 1);
     if (r.source !== "opd") offline.set(r.user_id, (offline.get(r.user_id) ?? 0) + 1);
   }
-  const papers = await paperCounts(db, bundle.cohortId, today);
+  const extrasOf = new Map(bundle.quotas.map((q) => [q.user_id, q.extras]));
+  const papers = await paperCounts(db, bundle.cohortId, input.students.map((s) => s.userId), now);
   const weekAgo = now - 7 * 86_400_000;
   const changed = new Set(bundle.events.filter((e) => e.user_id && Date.parse(e.created_at) >= weekAgo && ["added", "removed", "moved"].includes(e.action)).map((e) => e.user_id!));
   const waiting = new Map((out?.waiting ?? []).map((w) => [w.userId, w]));
@@ -131,7 +145,7 @@ export async function boardRows(db: Db, loaded: Loaded, now: number): Promise<{ 
   const rows = input.students.map((s): ClinicOpdBoardRow => {
     const p = profiles.get(s.userId);
     const name = loaded.names.get(s.userId);
-    const required = Number.isFinite(s.required) ? s.required : 0;
+    const required = Number.isFinite(s.required) ? s.required : casesAskedOf(null, [{ count: extrasOf.get(s.userId) ?? 0 }]);
     const doneN = done.get(s.userId) ?? 0;
     const remaining = Math.max(0, required - doneN);
     const next = input.current.filter((d) => d.userId === s.userId && d.date >= today && !d.logged).sort((a, b) => `${a.date}|${a.batch}`.localeCompare(`${b.date}|${b.batch}`))[0];
@@ -156,7 +170,7 @@ export async function boardRows(db: Db, loaded: Loaded, now: number): Promise<{ 
       status: s.status,
       priority: staff.get(s.userId)?.priority ?? "normal",
       duration: durationOf(p?.duration_key, p?.duration_weeks),
-      shift: (p?.shift ?? members.get(s.userId)?.batch ?? null) as ClinicOpdShift | null,
+      shift: shiftShown<ClinicOpdShift>({ inTeam: Boolean(bundle.teams[s.userId]), answer: p?.shift, pick: members.get(s.userId)?.batch }),
       startDate: s.startDate,
       endDate: s.endDate,
       cases: { done: doneN, offline: offline.get(s.userId) ?? 0, required, remaining },

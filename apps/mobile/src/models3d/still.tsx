@@ -2,6 +2,7 @@ import * as React from "react";
 import { Image, Pressable, View } from "react-native";
 
 import { T } from "@/ds/text";
+import { fixed } from "@/theme";
 import { BRAIN_SPOTS } from "./shared/brain-spots";
 
 /** Pictures of the 3D models, made by scripts/models/build-stills.mjs: shown while a model loads and where 3D cannot run. */
@@ -44,7 +45,7 @@ export function BrainStill({ focus, pick, inside, onPick, label }: { focus: stri
         if (!at) return null;
         const on = id === pick;
         return (
-          <Pressable key={id} onPress={() => onPick(id)} hitSlop={8} importantForAccessibility="no" style={{ position: "absolute", left: `${at[0]}%`, top: `${at[1]}%`, marginLeft: -12, marginTop: -12, width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: "center", justifyContent: "center", borderColor: on ? "#ffffff" : "#111111", backgroundColor: on ? "#1d44d8" : "#cdf24b", zIndex: on ? 2 : 1 }}>
+          <Pressable key={id} onPress={() => onPick(id)} hitSlop={8} importantForAccessibility="no" style={{ position: "absolute", left: `${at[0]}%`, top: `${at[1]}%`, marginLeft: -12, marginTop: -12, width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: "center", justifyContent: "center", borderColor: on ? "#ffffff" : "#111111", backgroundColor: on ? fixed.blue : "#cdf24b", zIndex: on ? 2 : 1 }}>
             <T v="caption" style={{ color: on ? "#ffffff" : "#111111" }}>
               {String(k + 1)}
             </T>

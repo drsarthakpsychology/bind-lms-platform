@@ -102,7 +102,7 @@ export function WwydRound({ saved, ask }: { saved: WwydSaved | null; ask: WwydAs
   if (result) {
     return (
       <GameFrame testID="wwyd-end" title={TITLE} thumb={<EndThumb again={() => void again()} againLabel="New patients" />}>
-        <EndPanel quiet score={String(result.right)} scoreOf={`of ${result.total}`} line="Steps with full marks" right={result.right} total={Math.max(1, result.total)} stats={result.xp > 0 ? [{ label: "XP", value: `+${result.xp}` }] : undefined} />
+        <EndPanel quiet score={String(result.right)} scoreOf={`of ${result.total}`} line="Steps with full marks" right={result.right} total={Math.max(1, result.total)} />
         <MoveError text={mv.error} />
       </GameFrame>
     );
@@ -167,9 +167,10 @@ function WwydPlay({ deal, start, change, onNew, onFinish, busy, newError }: { de
     onFinish({ right: answers.filter((a) => a.correct).length, total: deck.reduce((n, x) => n + x.beats.length, 0), xp });
   };
 
-  const step: Step = beat ? { id: `${sc!.id}-${bi}`, kind: "single", prompt: beat.says, options: beat.choices.map((c, i) => ({ id: String(i), text: c.text })), hints: beat.hints ?? [] } : NO_STEP;
+  const step: Step = beat ? { id: `wwyd:${sc!.id}-${bi}`, kind: "single", prompt: beat.says, options: beat.choices.map((c, i) => ({ id: String(i), text: c.text })), hints: beat.hints ?? [] } : NO_STEP;
   const player = useStepPlay({
     step,
+    place: { at: "case", page: "Patient decisions", part: sc?.who, path: "/practice/scenarios" },
     resetKey: `${si}-${bi}`,
     retry: false,
     seed: si * 7 + bi,
@@ -225,7 +226,7 @@ function WwydPlay({ deal, start, change, onNew, onFinish, busy, newError }: { de
     </View>
   );
   return (
-    <GameFrame testID="wwyd-play" title={sc.who} howTo={HOW} score={xp > 0 ? `+${xp}` : undefined} scoreLabel="Points" hud={hud} scrollKey={`${si}-${bi}`} peek={blocks.length ? { label: "The case", content: <CaseStone blocks={blocks} foldable={false} testID="peek-case" /> } : null} over={ended ? undefined : player.over} thumb={ended ? <Button label="New patients" onPress={onNew} busy={busy} testID="wwyd-new-patients" /> : player.thumb}>
+    <GameFrame testID="wwyd-play" title={sc.who} howTo={HOW} score={answers.length ? String(answers.filter((a) => a.correct).length) : undefined} scoreLabel="Right" hud={hud} scrollKey={`${si}-${bi}`} peek={blocks.length ? { label: "The case", content: <CaseStone blocks={blocks} foldable={false} testID="peek-case" /> } : null} over={ended ? undefined : player.over} thumb={ended ? <Button label="New patients" onPress={onNew} busy={busy} testID="wwyd-new-patients" /> : player.thumb}>
       {deal.recycled && si === 0 && bi === 0 && !player.answered ? (
         <T v="small" tone="link" testID="wwyd-recycled">
           {RECYCLED}

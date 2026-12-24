@@ -1,3 +1,6 @@
+import type { DoubtPlace } from "@/api/contract";
+import { AskHere } from "@/screens/doubts/ask-here";
+import { useQueryClient } from "@tanstack/react-query";
 import { Check, CircleHelp, FileText, X } from "lucide-react-native";
 import * as React from "react";
 import { type ScrollView, View } from "react-native";
@@ -24,8 +27,7 @@ import { iconOf, type Icon } from "./catalog";
 import { EntryIcon } from "./icons";
 import { Bump } from "./fx";
 import { moodForScore, reactions, StickerLayer } from "./reactions";
-import { SETTLE_MS } from "@/ds/reactions";
-import { QuestMoment } from "./quest";
+import { SETTLE_MS, type SochCtx } from "@/ds/reactions";
 import { say, sayOnIos } from "./say";
 
 export function leave(): void {
@@ -542,7 +544,7 @@ const REACT_WRONG = ["Not quite.", "Close, but no.", "Let's see why."];
  * a warm one when not, the word for it and why. It rises into place; the
  * haptic (success or warn) fires once. An optional "learn this" link follows.
  */
-export function Verdict({ right, title, why, seed = 0, learn, partial }: { right: boolean; title?: string; why?: string | null; seed?: number; learn?: { label: string; onPress: () => void } | null; partial?: boolean }) {
+export function Verdict({ right, title, why, seed = 0, learn, partial, ask }: { /** Where this question is: puts "Ask a doubt" under the answer. Never in a timed round. */ ask?: DoubtPlace; right: boolean; title?: string; why?: string | null; seed?: number; learn?: { label: string; onPress: () => void } | null; partial?: boolean }) {
   const c = useTheme();
   const reduce = useReducedMotion();
   const funny = settingsStore.use((s) => s.reactions);
@@ -572,6 +574,7 @@ export function Verdict({ right, title, why, seed = 0, learn, partial }: { right
         {why ? <Rich text={why} v="small" /> : null}
       </Animated.View>
       {learn ? <Button kind="text" label={learn.label} onPress={learn.onPress} testID="verdict-learn" /> : null}
+      {ask ? <AskHere key={ask.q?.key} place={ask} testID="verdict-ask" /> : null}
     </View>
   );
 }
@@ -593,7 +596,7 @@ export function Verdict({ right, title, why, seed = 0, learn, partial }: { right
  */
 export const END_AT = { land: beats.haptic, sticker: beats.sticker, stats: beats.stats, statStep: 60 } as const;
 
-export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, right, total, outcome, best, quiet, children }: { kicker?: string; /** A clinical case: no sticker and no confetti (docs/DESIGN.md, case player). */ quiet?: boolean; score: string; scoreOf?: string; line?: string; stats?: { label: string; value: string }[]; right?: number; total?: number; outcome?: "won" | "lost" | "mixed"; /** A new personal best: confetti. */ best?: boolean; children?: React.ReactNode }) {
+export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, right, total, outcome, best, quiet, soch, children }: { /** Where Soch may close the round, and what it was about (soch/places). Never for patients or a clock. */ soch?: SochCtx; kicker?: string; /** A clinical case: no sticker and no confetti (docs/DESIGN.md, case player). */ quiet?: boolean; score: string; scoreOf?: string; line?: string; stats?: { label: string; value: string }[]; right?: number; total?: number; outcome?: "won" | "lost" | "mixed"; /** A new personal best: confetti. */ best?: boolean; children?: React.ReactNode }) {
   const c = useTheme();
   const reduce = useReducedMotion();
   const fx = React.useContext(FrameFx);
@@ -617,12 +620,18 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
       ...(won ? [{ at: beats.particles, motion: true, run: () => (setBurst(1), !quiet && (perfect || best) ? fx.confetti() : undefined) }] : []),
       ...(result === "lost" ? [{ at: beats.haptic, motion: true, run: () => dip.set(withSequence(withTiming(2, { duration: dur.micro, easing: curves.out }), withSpring(0, springs.smooth))) }] : []),
       // The shared reaction layer waits SETTLE_MS itself, so ask early enough to land on the beat.
-      ...(quiet ? [] : [{ at: Math.max(0, beats.sticker - SETTLE_MS), run: () => reactions.show(mood) }]),
+      ...(quiet ? [] : [{ at: Math.max(0, beats.sticker - SETTLE_MS), run: () => reactions.show(mood, soch) }]),
     ]);
     // Once per panel: a new round mounts a new panel.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const dipStyle = useAnimatedStyle(() => ({ transform: [{ translateY: dip.value }] }));
+  // The round's save is on its way: Today asks again shortly, and once more for a slow save.
+  const qc = useQueryClient();
+  React.useEffect(() => {
+    const ids = [700, 3500].map((ms) => setTimeout(() => void qc.invalidateQueries({ queryKey: ["home"] }), ms));
+    return () => ids.forEach(clearTimeout);
+  }, [qc]);
   // On a plain screen (a saved mock result) there is no field to hold the number: it sits at the top of the panel, in ink.
   const onLayer = !fx.framed;
   const big = { fontFamily: fonts.big, fontSize: 46, lineHeight: 50, letterSpacing: -1.2, color: onLayer ? c.ink : c.onField };
@@ -675,18 +684,12 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
       {stats?.length ? (
         <View style={{ flexDirection: "row", gap: space[2] }}>
           {stats.map((s, i) => {
-            // Points landing: the XP chip is ink (the lime one is Play again), and its number rolls up.
-            const xp = s.label === "XP" ? /^\+(\d+)$/.exec(s.value) : null;
             return (
-              <Animated.View key={s.label} entering={reduce ? undefined : presets.rise(END_AT.stats + i * END_AT.statStep)} accessible accessibilityLabel={`${s.label}: ${s.value}`} testID={xp ? "end-xp" : undefined} style={{ flex: 1, backgroundColor: xp ? c.ink : c.card, borderRadius: layout.radius, paddingVertical: space[3], paddingHorizontal: space[3], gap: 2 }}>
-                {xp ? (
-                  <RollingNumber value={Number(xp[1])} prefix="+" v="h2" style={{ color: c.bg }} />
-                ) : (
-                  <T v="h2" num numberOfLines={1} adjustsFontSizeToFit>
-                    {s.value}
-                  </T>
-                )}
-                <T v="caption" style={{ color: xp ? c.bg : c.muted }}>
+              <Animated.View key={s.label} entering={reduce ? undefined : presets.rise(END_AT.stats + i * END_AT.statStep)} accessible accessibilityLabel={`${s.label}: ${s.value}`} style={{ flex: 1, backgroundColor: c.card, borderRadius: layout.radius, paddingVertical: space[3], paddingHorizontal: space[3], gap: 2 }}>
+                <T v="h2" num numberOfLines={1} adjustsFontSizeToFit>
+                  {s.value}
+                </T>
+                <T v="caption" style={{ color: c.muted }}>
                   {s.label}
                 </T>
               </Animated.View>
@@ -696,7 +699,6 @@ export function EndPanel({ kicker = "Round over", score, scoreOf, line, stats, r
       ) : null}
       {/* The round is closed: the rule draws itself after the numbers and ends in the lime square. */}
       {stats?.length ? <ClosingRule delay={END_AT.stats + stats.length * END_AT.statStep} testID="end-rule" /> : null}
-      <QuestMoment />
       {children}
     </View>
   );

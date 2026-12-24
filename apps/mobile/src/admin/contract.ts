@@ -798,7 +798,7 @@ export type SignOffBody = { decision: "signed" | "rejected" };
 export type SignOffResult = { id: string; status: "signed" | "rejected" };
 
 /** GET and PUT /admin/push-preferences : this admin's own phone notices. */
-export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean };
+export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean; requests: boolean; casePdfs: boolean };
 
 /** GET /admin/people/:key : one person's record with the whole history, newest first. */
 export type AdminPersonEvent = { at: string; kind: string; title: string; body: string | null; tone: "ok" | "info" | "warn" | "quiet" };
@@ -832,6 +832,8 @@ export type StudentDetail = {
   lectures: { id: string; title: string; week: number | null; watchedMin: number; done: boolean; at: string | null }[];
   recent: { at: string; what: string; min: number }[];
   learn: { xp: number; level: { title: string }; streak: number; best: number; accuracy: number | null; answered: number; badges: number; mastery: number; confusions: string[]; lessons: number } | null;
+  /** Points this week, all points and days in a row, as the student sees them. Not sent by older servers. */
+  points?: { week: number; all: number; streak: number };
   sims: { id: string; status: string; started_at: string; ended_at: string | null }[];
   totals: { min30: number; activeDays: number };
 };

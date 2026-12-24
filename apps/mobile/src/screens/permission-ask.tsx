@@ -1,6 +1,6 @@
 import { Bell, Camera, Mic } from "lucide-react-native";
 import * as React from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { Button, IconDot, Sheet, T } from "@/ds";
 import { openPhoneSettings, usePermission, type PermKind } from "@/lib/permissions";
@@ -49,7 +49,7 @@ export function PermissionAsk({ kind, open, onClose, onAllowed, why, ifNo, other
         <View style={{ flexDirection: "row", gap: space[3], alignItems: "flex-start" }}>
           <IconDot icon={look.icon} size={44} />
           <View style={{ flex: 1, gap: space[1] }} accessibilityLiveRegion="polite">
-            <T>{blocked ? `In the phone's settings, open Permissions and turn on ${look.name}.` : why}</T>
+            <T>{blocked ? Platform.OS === "ios" ? `On the next page, turn on ${look.name}.` : `In the phone's settings, open Permissions and turn on ${look.name}.` : why}</T>
             <T v="small" tone="muted">
               {ifNo}
             </T>

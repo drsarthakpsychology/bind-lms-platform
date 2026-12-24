@@ -1,3 +1,4 @@
+import { AskHere } from "@/components/doubts/ask-here";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, BookOpen, Dumbbell } from "lucide-react";
 import { BackLink, PageFrame, Row, RowList, Section } from "@/components/ds";
@@ -153,6 +154,8 @@ export function QuickNotePage({ v, owner }: { v: QuickNoteView; owner: string | 
           <Bullets items={v.alert.points} />
         </section>
       ) : null}
+
+      <AskHere place={{ at: "notes", page: v.title, part: "Quick note", path: `/study/notes/${v.id}` }} />
 
       {v.deeper.length ? (
         <Section title="Go deeper">

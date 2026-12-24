@@ -1,17 +1,16 @@
 import "server-only";
 import { waitingOf } from "@/lib/cohorts/joining";
-import { loadActivity } from "@/lib/analytics/activity";
 import type { AdminNeedHelp, AdminNeedHelpStudent, NeedHelpReason } from "@/lib/app-api/contract-practise-admin";
-import { loadBundle, mySessions, myVisits, opdTaking, summaryOf, todayOf, type Db } from "@/lib/clinic/data";
-import { offlineDone, softAll } from "@/lib/clinic/papers/records";
+import { loadBundle, mySessions, myVisits, opdTaking, quotaFor, summaryOf, todayOf, type Db } from "@/lib/clinic/data";
+import { softAll } from "@/lib/clinic/papers/records";
 import { endedCohortIds } from "@/lib/cohorts/ended";
 import { taskDb, readTaskSettings } from "@/lib/course/assignment";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { loadHiddenIds } from "@/lib/people/hidden-ids";
-import { latest } from "@/lib/people/presence";
 import { loadRoster, type RosterRow } from "@/lib/people/roster-data";
 import { createAdminClient } from "@/lib/supabase/server";
-import { assignmentsTag, attendanceNeeded, attendanceTag, casesBehind, casesTag, draftFor, lastMessaged, MESSAGED_DAYS, messagedLine, NEED_HELP_DRAFTS, quietTag, sortNeedHelp, type SentRow } from "./need-help";
+import { assignmentsTag, attendanceTag, casesBehind, casesTag, draftFor, lastMessaged, MESSAGED_DAYS, messagedLine, NEED_HELP_DRAFTS, quietTag, sortNeedHelp, type SentRow } from "./need-help";
+import { minOf } from "@/lib/clinic/attendance-min";
 
 /**
  * The list of students who need help. Who is on it: students of batches that
@@ -20,12 +19,7 @@ import { assignmentsTag, attendanceNeeded, attendanceTag, casesBehind, casesTag,
  * reads, plus one clinic read per running batch. Call only after the admin check.
  */
 export async function loadNeedHelp(now: number = Date.now()): Promise<AdminNeedHelp> {
-  const admin = createAdminClient();
-  const [{ students, members, membersFailed, running }, activity, viewRes] = await Promise.all([
-    runningStudents(now),
-    loadActivity(),
-    allRows<{ user_id: string; last_active_at: string | null }>(() => admin.from("student_last_activity").select("user_id, last_active_at").order("user_id")),
-  ]);
+  const { students, members, membersFailed, running } = await runningStudents(now);
 
   const unchecked: NeedHelpReason[] = [];
   if (membersFailed) unchecked.push("attendance", "cases", "assignments");
@@ -44,13 +38,11 @@ export async function loadNeedHelp(now: number = Date.now()): Promise<AdminNeedH
     messages(students, now),
   ]);
 
-  const seen = new Map(activity.rows.map((r) => [r.id, r.lastSeen]));
-  const viewSeen = new Map((viewRes.data ?? []).map((r) => [r.user_id, r.last_active_at]));
   const out: AdminNeedHelpStudent[] = [];
   for (const s of students) {
     const tags: [NeedHelpReason, string | null][] = [
       ["attendance", clinic.get(s.id)?.attendance ?? null],
-      ["quiet", quietTag(latest(s.lastSeen, seen.get(s.id), viewSeen.get(s.id)), s.createdAt, now)],
+      ["quiet", quietTag(s.lastSeen, s.createdAt, now)],
       ["cases", clinic.get(s.id)?.cases ?? null],
       ["assignments", assignmentsTag(unsent.get(s.id) ?? 0)],
     ];
@@ -105,15 +97,14 @@ async function clinicReasons(students: readonly RosterRow[], members: readonly M
     [...byCohort].map(async ([cohortId, userIds]) => {
       const [b, taking, waiting] = await Promise.all([loadBundle(db, cohortId, undefined, { now }), opdTaking(db, cohortId), casesWaiting(db, cohortId)]);
       const past = b.sessions.filter((s) => s.date <= today);
-      const needed = attendanceNeeded(b.settings);
+      const needed = minOf(b.settings);
       for (const id of userIds) {
         const percent = summaryOf(mySessions(b, id, past, now)).percent;
         let cases: string | null = null;
         if (!taking || taking.has(id)) {
-          const quota = b.quotas.find((q) => q.user_id === id);
-          const extra = b.extras.filter((e) => e.user_id === id).reduce((n, e) => n + e.count, 0);
-          const done = b.logs.filter((l) => l.user_id === id && !l.absent).reduce((n, l) => n + l.cases, 0) + offlineDone(b.offline ?? [], id);
-          cases = casesTag(casesBehind({ visits: myVisits(b, id, today), today, perVisit: b.settings.cases_per_visit, total: quota ? Math.max(0, (quota.base ?? 0) + extra) : null, done, waiting }));
+          const visits = myVisits(b, id, today);
+          const { total, done } = quotaFor(b, id, visits);
+          cases = casesTag(casesBehind({ visits, today, perVisit: b.settings.cases_per_visit, total: total || (b.quotas.some((q) => q.user_id === id) ? 0 : null), done, waiting }));
         }
         out.set(id, { attendance: attendanceTag(percent, needed), cases });
       }

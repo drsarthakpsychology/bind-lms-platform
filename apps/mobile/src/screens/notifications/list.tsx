@@ -1,3 +1,4 @@
+import { SochSpot } from "@/soch";
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { Award, Bell, BellRing, Mail, Medal, MessageCircleQuestionMark, SlidersHorizontal } from "lucide-react-native";
@@ -175,7 +176,7 @@ export function NotificationsScreen() {
       <Stack.Screen options={{ title: "", headerRight: undefined }} />
       {has ? null : (
         <Load q={q} what="your notifications" skeleton={<RowsSkeleton rows={5} />}>
-          {() => <QuietEmpty testID="notifications-empty" title="Nothing new" body="Messages from the school and answers to your doubts show up here." art={<Jyo pose="resting" size={56} />} />}
+          {() => <QuietEmpty testID="notifications-empty" title="Nothing new" body="Messages from the school and answers to your doubts show up here." art={<SochSpot place="clear" size={88} fallback={<Jyo pose="resting" size={56} />} />} />}
         </Load>
       )}
     </Screen>

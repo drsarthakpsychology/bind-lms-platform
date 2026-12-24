@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { StudentLink } from "@/components/admin/student-link";
 import { BATCH_LABEL, PATIENT_DETAILS, cases, dayShort } from "@/components/clinic/format";
 import type { ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicOpdFileLink, ClinicVisitDecideBody, ClinicVisitDecideResult } from "@/lib/app-api/contract";
+import { pdfCheckLines } from "@/lib/privacy/patient-details";
 import { Block, Empty, Field, More, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
 
 /**
@@ -168,6 +169,9 @@ function Waiting({ v, write, busy, locked, run, open }: { v: ClinicAdminVisitCas
   return (
     <RowItem>
       <Who v={v} />
+      {pdfCheckLines(v.check).map((l) => (
+        <Status key={l} tone="warn">{l}</Status>
+      ))}
       {back ? (
         <form
           className="flex min-w-0 flex-col gap-2"

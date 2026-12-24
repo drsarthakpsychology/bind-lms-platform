@@ -1,5 +1,8 @@
 import type { ClinicQuota, ClinicVisit } from "@/lib/app-api/contract";
+import { casesAskedOf, owesCases } from "./case-count";
 import type { AssignmentRow, CaseLogRow, ExtraRow } from "./types";
+
+export { owesCases };
 
 /**
  * Case tallies and OPD visit states.
@@ -61,14 +64,9 @@ export function toVisit(f: VisitFacts): ClinicVisit {
   };
 }
 
-/** The student still has to send the cases of this past day (not one that is with the admin, or not marked yet). */
-export function owesCases(v: Pick<ClinicVisit, "state" | "sent" | "notMarked">): boolean {
-  return v.state === "due" && !v.sent && !v.notMarked;
-}
-
 /**
- * The quota. done = cases logged (an accepted case PDF logs them) plus the
- * offline cases an admin entered. pending also leaves out `casesPerVisit` for
+ * The quota. `done` comes from the one count (./case-count.ts casesDoneOf).
+ * pending also leaves out `casesPerVisit` for
  * each attended past visit still waiting for its count (so "Generate again"
  * does not plan it twice), and for each day the admin has not marked yet.
  */
@@ -79,17 +77,16 @@ export function quotaOf(input: {
   casesPerVisit: number;
   /** Assignment ids the student scanned in on. */
   attended: ReadonlySet<string>;
-  /** Cases an admin entered (done offline, or a missing case added): they count at once. */
-  offline?: number;
+  /** Cases done, from casesDoneOf. */
+  done: number;
 }): ClinicQuota {
   const extras = input.extras.map((e) => ({ ...(e.id ? { id: e.id } : {}), count: e.count, note: e.note, at: e.created_at }));
-  const total = Math.max(0, input.base + extras.reduce((n, e) => n + e.count, 0));
-  let done = Math.max(0, Math.floor(input.offline ?? 0));
+  const total = casesAskedOf(input.base, extras);
+  const done = input.done;
   // Came, PDF not accepted yet: not counted as done, only left out of what still has to be planned.
   let expected = 0;
   for (const v of input.visits) {
-    if (v.log && !v.log.absent) done += v.log.cases;
-    else if (!v.log && v.state === "due" && (v.sent || v.notMarked || input.attended.has(v.assignmentId))) expected += input.casesPerVisit;
+    if (!v.log && v.state === "due" && (v.sent || v.notMarked || input.attended.has(v.assignmentId))) expected += input.casesPerVisit;
   }
   return { base: input.base, extras, total, done, pending: Math.max(0, total - done - expected) };
 }

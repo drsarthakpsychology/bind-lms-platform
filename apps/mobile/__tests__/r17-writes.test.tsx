@@ -9,7 +9,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { liveCalls } from "@/admin/live";
-import { WallReportsScreen } from "@/admin/screens/queues";
+import { WallReports } from "@/admin/screens/queues";
 import { SwitchesScreen } from "@/admin/screens/switches";
 import { ApiFailure, reasonOf, retrySoon, STALL_LINE } from "@/api/errors";
 import { shouldRetry, shouldRetryWrite } from "@/api/queries";
@@ -45,7 +45,7 @@ describe("admin: a handled wall report", () => {
   beforeEach(() => signInAs("admin@example.com"));
 
   it("leaves the list at once, before the server has answered", async () => {
-    await render(<WallReportsScreen />);
+    await render(<WallReports />);
     await screen.findByTestId(REPORT);
     let answer: () => void = () => undefined;
     jest.spyOn(liveCalls, "closeWallReport").mockImplementation(() => new Promise((r) => (answer = () => r({ closed: true }))));
@@ -60,7 +60,7 @@ describe("admin: a handled wall report", () => {
   });
 
   it("comes back, with a plain message, when the server refuses", async () => {
-    await render(<WallReportsScreen />);
+    await render(<WallReports />);
     await screen.findByTestId(REPORT);
     let refuse: () => void = () => undefined;
     jest.spyOn(liveCalls, "closeWallReport").mockImplementation(() => new Promise((_r, reject) => (refuse = () => reject(new ApiFailure("forbidden", "This report was already closed by someone else.", 403)))));

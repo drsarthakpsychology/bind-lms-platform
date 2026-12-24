@@ -91,6 +91,7 @@ describe("clinic words and numbers", () => {
     expect(L.casesLine(5, 8)).toBe("5 of 8 cases done");
     expect(L.visitsNeeded(8, 5, 2)).toBe(2);
     expect(L.requestTitle({ kind: "early", sessions: [1], leaveAt: "17:00" })).toBe("Leave early at 5 pm");
+    expect(L.requestTitle({ kind: "leave", sessions: [{ title: "OPD morning" }], leaveAt: null })).toBe("OPD leave");
     expect(L.requestTitle({ kind: "missed", sessions: [1], leaveAt: null })).toBe("Missed OPD day");
   });
 

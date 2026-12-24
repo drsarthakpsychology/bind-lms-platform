@@ -5,10 +5,9 @@
  * ordered like the phone app's admin side: Today, Teaching, Students, Clinic
  * and OPD, Certificates, Settings, then the rare pages under More.
  *
- * One row per page, and the row's label is the page's own title. Addresses
- * that only send you to another page (calibration, idioms, corpus), the retired
- * Rounds cards queue and the old Modules page (it changes nothing students see)
- * keep working but are not listed.
+ * One row per page, and the row's label is the page's own title. Pages of
+ * the AI patient (cases, past sessions) are not listed while that tool is off:
+ * they open by their address.
  * blocks-config.ts sorts the same rows into the seven places of Blocks.
  */
 
@@ -35,10 +34,8 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     title: "Today",
     rows: [
       { href: "/admin", label: "Today", hint: "What needs you today", icon: "home", keywords: ["home", "overview", "today", "dashboard", "to do"], start: true },
-      { href: "/admin/inbox", label: "Inbox", hint: "Doubts and replies waiting on you", icon: "inbox", keywords: ["reply", "unanswered", "concerns"], start: true },
       { href: "/admin/emails", label: "Messages", hint: "Emails, notices and replies", icon: "mail", keywords: ["email", "mail", "notify", "announce", "send", "compose", "whatsapp"], start: true },
-      { href: "/admin/doubts", label: "Doubts and concerns", hint: "Questions and private worries students sent", icon: "doubt", keywords: ["questions", "complaints", "answer"] },
-      { href: "/admin/triage", label: "Practice scores to check", hint: "AI practice sessions that need your eyes", icon: "fileCheck", keywords: ["needs a look", "review", "triage", "queue"] },
+      { href: "/admin/doubts", label: "Doubts and concerns", hint: "Questions and private worries students sent", icon: "doubt", keywords: ["questions", "complaints", "answer", "inbox", "reply", "unanswered", "concerns", "report", "reported"], start: true },
     ],
   },
   {
@@ -46,7 +43,6 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     rows: [
       { href: "/admin/courses", label: "Courses and lectures", hint: "Add, change and order lectures", icon: "bookOpen", keywords: ["course", "lecture", "video", "upload", "lesson", "content"], start: true },
       { href: "/admin/submissions", label: "Submitted work", hint: "Work students handed in", icon: "clipboardCheck", keywords: ["review submissions", "submissions", "grade", "marks", "assignment", "homework", "hand in"], start: true },
-      { href: "/admin/supervision", label: "Sign-offs", hint: "Supervision hours to sign", icon: "shieldCheck", keywords: ["supervision", "hours", "sign off"] },
       { href: "/admin/forms", label: "Forms", hint: "Forms, answers and who answered", icon: "clipboardList", keywords: ["survey", "google form", "answers"] },
       { href: "/admin/flags", label: "What students can open", hint: "Switch parts of VIBHA on or off", icon: "toggle", keywords: ["what's live", "flags", "features", "switches", "unlock", "lock"] },
     ],
@@ -62,7 +58,6 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { href: "/admin/activity", label: "Activity", hint: "Who is on, hours and progress", icon: "activity", keywords: ["live", "hours", "engagement", "tracker"] },
       { href: "/admin/pulse", label: "Students who need help", hint: "Attendance, cases, assignments and who has gone quiet", icon: "heartPulse", keywords: ["who needs a nudge", "quiet", "behind", "nudge", "pulse"] },
       { href: "/admin/people", label: "Enquiries", hint: "People who asked about joining", icon: "radar", keywords: ["people", "pipeline", "leads", "follow up", "crm", "enquiry"] },
-      { href: "/admin/enquiries", label: "Website enquiries", hint: "Only the ones from the website form", icon: "clipboardList", keywords: ["enquiry forms", "enquire", "applications"] },
     ],
   },
   {
@@ -107,12 +102,8 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     rows: [
       { href: "/admin/learning", label: "Learning insights", hint: "What the class finds hard", icon: "chart", keywords: ["insights", "weak topics"] },
       { href: "/admin/lab", label: "Lab work", hint: "Practicals and reports", icon: "sparkles", keywords: ["lab", "practical", "experiment"] },
-      { href: "/admin/checkins", label: "Wellbeing check-ins", hint: "Weekly check-ins, no names", icon: "heartPulse", keywords: ["anonymous", "check-in", "wellbeing"] },
       { href: "/admin/requests", label: "Where people stop", hint: "Pages where people get stuck", icon: "activity", keywords: ["requests", "funnel", "drop off"] },
-      { href: "/admin/psychopharm-review", label: "Medicines", hint: "Check the medicine pages", icon: "pill", keywords: ["psychopharm", "drug", "medicine editor"] },
-      { href: "/admin/ai-cases", label: "AI practice cases", hint: "Cases made with AI", icon: "sparkles", keywords: ["ai cases", "ai", "generated"] },
-      { href: "/admin/sim-review", label: "Practice sessions", hint: "AI patient sessions to review", icon: "mic", keywords: ["sim", "simulated", "consulting room"] },
-      { href: "/admin/wall-reports", label: "Reported doubts", hint: "Doubts and answers students reported", icon: "flag", keywords: ["wall reports", "report", "doubt", "answer", "post"] },
+      { href: "/practice/medicines", label: "Medicines", hint: "The medicine pages students read", icon: "pill", keywords: ["psychopharm", "drug", "dose"] },
     ],
   },
 ];

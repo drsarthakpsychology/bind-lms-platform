@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { pushOnce } from "@/api/prefetch";
 
-import { Activity, Award, BellRing, CircleHelp, ClipboardList, FileCheck, Flag, FlaskConical, Gauge, GraduationCap, LogOut, Mail, MailWarning, MessageCircleQuestion, MonitorSmartphone, Radar, Settings, ShieldCheck, ToggleRight, Users, UserX } from "lucide-react-native";
+import { Activity, Award, BellRing, CircleHelp, ClipboardList, FileCheck, FlaskConical, Gauge, GraduationCap, LogOut, Mail, MailWarning, MessageCircleQuestion, MonitorSmartphone, Radar, Settings, ShieldCheck, ToggleRight, Users, UserX } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -57,8 +57,7 @@ export function AdminMoreScreen() {
       <Group title="Messages">
         <Panel rows>
           <Row title="Messages" meta="Your inbox, and what you sent" icon={<IconDot icon={Mail} />} onPress={() => pushOnce("/admin/messages")} testID="more-messages" />
-          <Row title="Doubts and concerns" meta="Questions and private worries students sent" icon={<IconDot icon={MessageCircleQuestion} />} trailing={n(waiting.data?.items.filter(isWaiting).length)} onPress={() => pushOnce("/admin/doubts")} testID="more-doubts" />
-          {wall.data?.length ? <Row title="Reported doubts" meta="Doubts and answers students reported" icon={<IconDot icon={Flag} />} trailing={n(wall.data?.length)} onPress={() => pushOnce("/admin/wall-reports")} testID="more-wall" /> : null}
+          <Row title="Doubts and concerns" meta="Questions, private worries and reports" icon={<IconDot icon={MessageCircleQuestion} />} trailing={n((waiting.data?.items.filter(isWaiting).length ?? 0) + (wall.data?.length ?? 0))} onPress={() => pushOnce("/admin/doubts")} testID="more-doubts" />
           {failed.data?.items.length ? <Row title="Failed emails" meta="Emails that did not arrive, and why" icon={<IconDot icon={MailWarning} />} trailing={n(failed.data?.items.length)} onPress={() => pushOnce("/admin/failed-emails")} testID="more-failed" /> : null}
         </Panel>
       </Group>
@@ -138,8 +137,7 @@ export function AdminAlertsScreen() {
       <Loaded q={q} soon what="alerts" skeleton={<RowsSkeleton rows={3} />}>
         {(p) => (
           <Panel rows>
-            {/* Falling behind has no sender on the server yet, so it is not offered. */}
-            {(Object.keys(ADMIN_PUSH) as (keyof typeof ADMIN_PUSH)[]).filter((k) => k !== "falling_behind").map((k) => (
+            {(Object.keys(ADMIN_PUSH) as (keyof typeof ADMIN_PUSH)[]).map((k) => (
               <SwitchRow key={k} title={ADMIN_PUSH[k].title} meta={ADMIN_PUSH[k].about} value={p[ADMIN_PUSH[k].pref]} onChange={(v) => void set({ [ADMIN_PUSH[k].pref]: v })} testID={`alert-${k}`} />
             ))}
           </Panel>

@@ -26,6 +26,7 @@ import {
   type CaseRecordRow,
   type Staff,
 } from "./records";
+import { paperChecks } from "./look-inside";
 import type { PaperStore } from "./storage";
 
 /**
@@ -100,8 +101,16 @@ export async function listPapers(db: Db, who: Staff, query: PaperQuery, now: num
   const recById = new Map(records.map((r) => [r.id, r]));
 
   // Papers still needed: per counting case and required kind, no file yet.
+  // An OPD day needs one PDF: nothing is missing once the day is accepted or any of its cases has a file.
+  const accepted = new Set((await softAll<{ assignment_id: string }>(() => db.from("clinic_case_logs").select("id, assignment_id").eq("cohort_id", cohortId).order("id")) ?? []).map((l) => l.assignment_id));
+  const daySent = new Set(papers.filter((p) => LISTED.includes(p.status)).map((p) => recById.get(p.case_id)?.assignment_id).filter(Boolean));
+  const dayListed = new Set<string>();
   const missingAll: Omit<ClinicOpdMissingPaper, "name" | "roll">[] = [];
   for (const r of records) {
+    if (r.source === "opd" && r.assignment_id) {
+      if (accepted.has(r.assignment_id) || daySent.has(r.assignment_id) || dayListed.has(r.assignment_id)) continue;
+      dayListed.add(r.assignment_id);
+    }
     for (const k of rules.kinds) {
       const ofKind = papers.filter((p) => p.case_id === r.id && p.kind === k);
       const state = paperState(ofKind, r.paper_due_on ?? null, today);
@@ -140,6 +149,8 @@ export async function listPapers(db: Db, who: Staff, query: PaperQuery, now: num
         });
   const offset = Math.max(0, Number.parseInt(query.cursor ?? "0", 10) || 0);
   const page = rows.slice(offset, offset + PAGE);
+  const checks = await paperChecks(db, page.map((p) => p.id));
+  for (const p of page) if (checks.has(p.id)) p.check = checks.get(p.id);
   const missing: ClinicOpdMissingPaper[] | undefined =
     filter === null || filter === "missing"
       ? missingAll

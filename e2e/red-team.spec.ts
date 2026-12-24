@@ -50,7 +50,7 @@ test.describe("T84 red-team (mobile)", () => {
     // return to the hub (not a dead end or login).
     await page.goto("/practice", { waitUntil: "networkidle" });
     await expect(page).not.toHaveURL(/\/login/, { timeout: 8000 });
-    await page.goto("/practice/rounds", { waitUntil: "networkidle" });
+    await page.goto("/practise", { waitUntil: "networkidle" });
     await expect(page).not.toHaveURL(/\/login/, { timeout: 8000 });
     await page.goBack();
     await expect(page).toHaveURL(/\/practice(\/|$)/, { timeout: 8000 });

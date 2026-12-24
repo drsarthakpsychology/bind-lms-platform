@@ -84,7 +84,8 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     // iPhone only for now: an iPad listing would need its own screenshots and layouts.
     // iPads can still run the iPhone app.
     supportsTablet: false,
-    associatedDomains: [`applinks:${SITE}`],
+    // Links open the app; webcredentials: a password saved on the website is offered in the app.
+    associatedDomains: [`applinks:${SITE}`, `webcredentials:${SITE}`],
     // Uses only standard HTTPS: answers "No" to the export-compliance question for every upload.
     config: { usesNonExemptEncryption: false },
     infoPlist: {
@@ -199,6 +200,11 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
           { scheme: "https", host: SITE, pathPrefix: "/attendance" },
           { scheme: "https", host: SITE, pathPrefix: "/leave" },
           { scheme: "https", host: SITE, pathPrefix: "/opd" },
+          { scheme: "https", host: SITE, pathPrefix: "/me/requests" },
+          { scheme: "https", host: SITE, pathPrefix: "/me/record" },
+          { scheme: "https", host: SITE, pathPrefix: "/team" },
+          { scheme: "https", host: SITE, pathPrefix: "/assignments" },
+          { scheme: "https", host: SITE, pathPrefix: "/revise" },
         ],
         category: ["BROWSABLE", "DEFAULT"],
       },

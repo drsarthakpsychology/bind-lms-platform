@@ -23,6 +23,9 @@
 .flicker { animation-name: flicker; animation-duration: 760ms; }
 @keyframes flicker { 0% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; } 33% { transform: translate(0px, 0px) rotate(2deg) scale(0.93, 1.07); opacity: 1; } 66% { transform: translate(0px, 0px) rotate(-2deg) scale(1.04, 0.95); opacity: 1; } 100% { transform: translate(0px, 0px) rotate(0deg) scale(1, 1); opacity: 1; } }
 
+/* A few rounds, then he rests in his pose. */
+.soch.brief * { animation-iteration-count: 3; }
+
 .still *, .still { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) {
   .soch * { animation: none !important; transition: none !important; }

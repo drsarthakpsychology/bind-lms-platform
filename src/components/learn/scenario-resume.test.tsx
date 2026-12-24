@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 /** Patient decisions: an ended round offers new patients, a refused resume is forgotten, and XP carries through a resume. */
 
 vi.mock("@/components/reactions/store", () => ({
-  showEndReaction: vi.fn(),
+  showFor: vi.fn(), showEndReaction: vi.fn(),
   showReaction: vi.fn(),
   lastShownAt: () => 0,
   dismissReaction: vi.fn(),

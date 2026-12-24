@@ -1,4 +1,5 @@
 import { Check, MessagesSquare, RotateCcw } from "lucide-react-native";
+import { AskHere } from "@/screens/doubts/ask-here";
 import * as React from "react";
 import { AppState, View } from "react-native";
 
@@ -416,6 +417,7 @@ export function InterviewScreen() {
               <T v="reading" style={{ paddingHorizontal: space[1] }}>
                 {reveal?.modelAnswer}
               </T>
+              <AskHere key={cur.id} place={{ at: "quiz", page: "Mock interview", path: "/prep/interview", q: { key: `interview:${cur.id}`, text: cur.question } }} />
             </View>
           </>
         )}

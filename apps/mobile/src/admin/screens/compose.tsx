@@ -3,7 +3,7 @@ import { X } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Chips, Field, Row, RowList, Sheet, SwitchRow, T } from "@/ds";
+import { Button, Chips, Field, Row, RowList, screenList, Sheet, SwitchRow, T } from "@/ds";
 import { EmptyState, Screen } from "../ui";
 import { Press } from "@/motion";
 import { space, useTheme } from "@/theme";
@@ -29,26 +29,20 @@ function PickStudents({ open, onClose, picked, onChange }: { open: boolean; onCl
   const [search, setSearch] = React.useState("");
   const q = useStudents({ search: search.trim() || undefined });
   const set = new Set(picked);
+  // Only the rows on the screen are drawn, and Done stays in reach under them.
+  const list = screenList({
+    data: q.data?.items ?? [],
+    keyOf: (r) => r.id,
+    render: (r) => (
+      <SelectRow on={set.has(r.id)} label={`Pick ${r.name}`} testID={`pick-${r.id}`} onToggle={() => onChange(set.has(r.id) ? picked.filter((x) => x !== r.id) : [...picked, r.id])}>
+        <Row title={r.name} meta={[r.rollNumber, r.cohorts.map((c) => c.name).join(", ")].filter(Boolean).join(" · ")} />
+      </SelectRow>
+    ),
+  });
   return (
-    <Sheet open={open} onClose={onClose} title="Pick students" testID="pick-students">
-      <View style={{ gap: space[3] }}>
-        <View style={{ flexDirection: "row" }}>
-          <SearchBox value={search} onChange={setSearch} placeholder="Name or roll number" label="Search students" testID="pick-search" />
-        </View>
-        <View>
-          {(q.data?.items ?? []).map((r) => (
-            <SelectRow
-              key={r.id}
-              on={set.has(r.id)}
-              label={`Pick ${r.name}`}
-              testID={`pick-${r.id}`}
-              onToggle={() => onChange(set.has(r.id) ? picked.filter((x) => x !== r.id) : [...picked, r.id])}
-            >
-              <Row title={r.name} meta={[r.rollNumber, r.cohorts.map((c) => c.name).join(", ")].filter(Boolean).join(" · ")} />
-            </SelectRow>
-          ))}
-        </View>
-        <Button label={picked.length ? `Done, ${plural(picked.length, "student")}` : "Done"} onPress={onClose} testID="pick-done" />
+    <Sheet open={open} onClose={onClose} title="Pick students" testID="pick-students" list={list} footer={<Button label={picked.length ? `Done, ${plural(picked.length, "student")}` : "Done"} onPress={onClose} testID="pick-done" />}>
+      <View style={{ flexDirection: "row" }}>
+        <SearchBox value={search} onChange={setSearch} placeholder="Name or roll number" label="Search students" testID="pick-search" />
       </View>
     </Sheet>
   );

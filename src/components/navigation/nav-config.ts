@@ -19,7 +19,7 @@ export const STUDENT_ITEMS: NavItem[] = [
   // Psychology Entrance & Competitive Exam Preparation: short label here; the page title carries the full name.
   { href: "/practise", label: "Practise", icon: "stethoscope" },
   { href: "/prep", label: "Exam practice", icon: "target" },
-  { href: "/progress", label: "Progress", icon: "chart", section: "More" },
+  { href: "/progress", label: "My progress", icon: "chart", section: "More" },
   { href: "/doubts", label: "Doubts", icon: "doubt", section: "More" },
   { href: "/achievements", label: "Achievements", short: "Badges", icon: "award", section: "More" },
   { href: "/leaderboard", label: "Leaderboard", short: "Ranks", icon: "trophy", section: "More" },
@@ -37,7 +37,7 @@ export const LECTURE_ONLY_ITEMS: NavItem[] = [
   { href: "/courses", label: "Lectures", icon: "play" },
   { href: "/assignments", label: "Assignments", icon: "clipboardCheck" },
   { href: "/doubts", label: "Doubts", icon: "doubt" },
-  { href: "/journey", label: "My journey", icon: "route" },
+  { href: "/progress", label: "My progress", icon: "chart" },
 ];
 
 /**
@@ -121,7 +121,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
       { href: "/admin/pulse", label: "Students who need help" },
       { href: "/admin/learning", label: "Learning insights" },
       { href: "/admin/lab", label: "Lab work" },
-      { href: "/admin/checkins", label: "Wellbeing (anonymous)" },
     ],
   },
   {
@@ -132,7 +131,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     group: "Students",
     tabs: [
       { href: "/admin/people", label: "Pipeline" },
-      { href: "/admin/enquiries", label: "Enquiry forms" },
       { href: "/admin/requests", label: "Where people stop" },
     ],
   },
@@ -158,16 +156,6 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     ],
   },
   {
-    // Top-bar Inbox (DI §C-6): everything waiting on a reply. On phones it is
-    // in More (the bottom bar keeps 4 tabs + More so labels stay readable at 360px).
-    key: "inbox",
-    label: "Inbox",
-    icon: "inbox",
-    href: "/admin/inbox",
-    group: "Today",
-    tabs: [{ href: "/admin/inbox", label: "Inbox", hidden: true }],
-  },
-  {
     key: "mail",
     label: "Messages",
     icon: "mail",
@@ -186,31 +174,18 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     tabs: [
       { href: "/admin/courses", label: "Courses & lectures" },
       { href: "/admin/flags", label: "What's live" },
-      { href: "/admin/psychopharm-review", label: "Medicines" },
-      { href: "/admin/ai-cases", label: "AI cases" },
-      { href: "/admin/psychopharm", label: "Medicine editor", hidden: true },
-
-      // Not an admin job day to day: reachable from What's live → Rounds.
-      { href: "/admin/cards", label: "Rounds cards", hidden: true },
-      { href: "/admin/idioms", label: "Idioms", hidden: true },
-      { href: "/admin/corpus", label: "Corpus", hidden: true },
-      { href: "/admin/modules", label: "Modules", hidden: true },
     ],
   },
   {
     key: "review",
     label: "Review",
     icon: "inbox",
-    href: "/admin/triage",
+    href: "/admin/submissions",
     group: "Today",
     tabs: [
-      { href: "/admin/triage", label: "Needs a look" },
       { href: "/admin/submissions", label: "Submissions" },
       { href: "/admin/doubts", label: "Doubts & concerns" },
-      { href: "/admin/supervision", label: "Sign-offs" },
       { href: "/admin/sim-review", label: "Practice sessions", hidden: true },
-      { href: "/admin/wall-reports", label: "Reported doubts", hidden: true },
-      { href: "/admin/calibration", label: "Calibration", hidden: true },
     ],
   },
   {
@@ -222,12 +197,11 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     tabs: [
       { href: "/admin/credentials/studio", label: "Issue" },
       { href: "/admin/credentials/issued", label: "Issued" },
-      { href: "/admin/credentials/requests", label: "Requests" },
+      { href: "/admin/credentials/requests", label: "Letters, certificates, data" },
       { href: "/admin/credentials/types", label: "Types" },
       { href: "/admin/credentials/settings", label: "Settings" },
-      // Old addresses: they redirect into the tabs above.
+      // The old address: it sends you into the tabs above.
       { href: "/admin/credentials", label: "Certificates", hidden: true },
-      { href: "/admin/achievements", label: "Types", hidden: true },
     ],
   },
   {
@@ -269,7 +243,7 @@ export function adminSectionFor(pathname: string): AdminSection | null {
 export const ADMIN_SIDEBAR: NavItem[] = ADMIN_ITEMS;
 
 /** Study-side places that only appear once Study is unlocked (no links to locked screens). */
-const STUDY_ONLY = ["/study", "/practise", "/prep", "/progress"];
+const STUDY_ONLY = ["/study", "/practise", "/prep"];
 
 export function withStudy(items: NavItem[], showStudy: boolean): NavItem[] {
   return showStudy ? items : items.filter((i) => !STUDY_ONLY.includes(i.href));

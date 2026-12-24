@@ -26,7 +26,7 @@ const person = (r: Record<string, unknown>): TravelPerson => ({ userId: str(r.us
 
 export function readMyTravel(v: unknown): MyTravel {
   const r = rec(v);
-  return { ready: r.ready !== false, today: str(r.today) ?? "", days: list(r.days).flatMap((d) => (str(d.date) ? [{ date: str(d.date)!, title: str(d.title) ?? "" }] : [])), items: list(r.items).map(item) };
+  return { ready: r.ready !== false, today: str(r.today) ?? "", days: list(r.days).flatMap((d) => (str(d.date) ? [{ date: str(d.date)!, title: str(d.title) ?? "" }] : [])), items: list(r.items).map(item), linked: Array.isArray(r.linked) ? r.linked.filter((x): x is string => typeof x === "string" && !!x) : [] };
 }
 export function readAdminTravel(v: unknown): AdminTravel {
   const r = rec(v);

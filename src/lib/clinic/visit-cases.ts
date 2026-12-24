@@ -24,6 +24,7 @@ import {
   type CaseRecordRow,
   type Staff,
 } from "./papers/records";
+import { paperChecks } from "./papers/look-inside";
 import type { PaperStore } from "./papers/storage";
 import { withDaysLock } from "./schedule-lock";
 import { timesOf } from "./teams";
@@ -52,7 +53,7 @@ type Notify = (input: { userIds: readonly string[]; title: string; text: string;
 
 export const MAX_CASES = 20;
 export const visitUploadSchema = z.object({ clientId: z.string().uuid(), bytes: z.number().int().min(1).max(20 * 1024 * 1024), name: z.string().trim().max(200).optional() }).strict();
-export const visitSendSchema = z.object({ paperId: z.string().uuid(), cases: z.number().int().min(1).max(MAX_CASES), detailsRemoved: z.literal(true) }).strict();
+export const visitSendSchema = z.object({ paperId: z.string().uuid(), cases: z.number().int().min(1).max(MAX_CASES), detailsRemoved: z.literal(true), falseAlarm: z.literal(true).optional() }).strict();
 export const visitDecideSchema = z.object({ decision: z.enum(["accept", "send_back", "take_back", "absent"]), note: z.string().trim().max(500).optional(), cases: z.number().int().min(0).max(60).optional(), present: z.literal(true).optional() }).strict();
 
 const SENT: readonly CasePaperRow["status"][] = ["submitted", "under_review", "approved", "changes_requested", "rejected"];
@@ -223,7 +224,7 @@ export async function sendVisit(db: Db, store: PaperStore, userId: string, assig
     if (paper.status === "under_review" && body.cases !== now_) throw new ApiFail("conflict", LOOKING);
     const blocked = planRecordSync(sync.records, await stillPapered(db, sync, paper.id), body.cases).blocked;
     if (blocked.length) throw new ApiFail("conflict", blockedText(blocked.length, "student"));
-    await finishUpload(db, store, userId, paper.id, now);
+    await finishUpload(db, store, userId, paper.id, now, body.falseAlarm === true);
     // One PDF for the whole day: it takes the place of every earlier one.
     const older = (await dayPapers(db, sync.records)).filter((x) => x.id !== paper.id && ["submitted", "changes_requested", "rejected"].includes(x.status));
     if (older.length) needStep(await db.from("clinic_case_papers").update({ status: "superseded", updated_at: new Date(now).toISOString() }).in("id", older.map((x) => x.id)), null);
@@ -329,6 +330,13 @@ export async function adminVisitCases(db: Db, who: Staff, cohort: string | null,
       else if (item.state === "sent_back") out.sentBack.push(item);
       else out.accepted.push(item);
     }
+  }
+  // What the check saw, on the ones still to decide.
+  const open = [...out.waiting, ...out.sentBack];
+  const checks = await paperChecks(db, open.flatMap((v) => (v.files ?? []).map((f) => f.paperId)));
+  for (const v of open) {
+    const seen = (v.files ?? []).map((f) => checks.get(f.paperId)).filter((c) => c !== undefined);
+    if (seen.length) v.check = { scan: seen.some((c) => c.scan), found: [...new Set(seen.flatMap((c) => c.found))] };
   }
   out.waiting.sort((x, y) => String(x.sentAt).localeCompare(String(y.sentAt)));
   for (const list of [out.sentBack, out.accepted, out.notSent]) list.sort((x, y) => y.date.localeCompare(x.date) || (x.name ?? "").localeCompare(y.name ?? ""));

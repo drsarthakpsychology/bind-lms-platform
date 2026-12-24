@@ -5,6 +5,7 @@ import type { Profile } from "@/lib/auth/session";
 import { gateFailure, type ApiGate, type BlocksInput } from "@/lib/auth/api-gate";
 import { isLecturesOnly } from "@/lib/auth/scope";
 import { loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
+import { FEATURES } from "@/lib/access/features";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { readFlags, type FlagStatus } from "@/lib/flags";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -48,6 +49,11 @@ export function buildAccess(profile: Pick<Profile, "role" | "scope" | "status">,
       notifications: open({ path: "/notifications" }),
     },
   };
+}
+
+/** Nothing but notices opens before the first day. Pure. */
+export function closedUntilStart(a: Access): Access {
+  return { ...a, blocks: FEATURES.map((f) => f.key), can: { ...(Object.fromEntries(Object.keys(a.can).map((k) => [k, false])) as Access["can"]), notifications: a.can.notifications } };
 }
 
 export async function unreadCount(userId: string): Promise<number> {
@@ -95,7 +101,8 @@ export async function buildMe(profile: Profile, name: string | null): Promise<Me
     askMobileNumber: student && !profile.mobile_number && !profile.mobile_prompt_skipped_at,
     expiresAt: profile.role === "alumni" ? null : (profile.expires_at ?? null),
     cohorts,
-    access: buildAccess(profile, blocks, flags, lessonId),
+    // Added ahead: every section is off until the first day, as on the website, so older builds hide them too.
+    access: startsOn ? closedUntilStart(buildAccess(profile, blocks, flags, lessonId)) : buildAccess(profile, blocks, flags, lessonId),
     watermark: watermarkFor(profile, name),
     unreadNotifications: unread,
     testMode: test ? { as: test.as } : null,

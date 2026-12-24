@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { findPatientDetails as f, patientDetailsMessage } from "./patient-details";
+import { adminDetailsLine, findPatientDetails as f, findPatientDetailsBy, patientDetailsMessage, patientIn, pdfCheckLines } from "./patient-details";
 
 describe("patient details", () => {
   it("finds each kind", () => {
@@ -34,9 +34,29 @@ describe("patient details", () => {
 
   it("says what to take out, never the text", () => {
     const msg = patientDetailsMessage(f("Name: Asha\n9876543210"))!;
-    expect(msg).toBe("Take out a name, on a line that starts with Name: and a phone number. Patients must not be named in your work.");
+    expect(msg).toBe("Take out the name after \"Name:\" and a phone number. Patients must not be named in your work.");
     expect(msg).not.toMatch(/Asha|98765/);
     expect(patientDetailsMessage([])).toBeNull();
+  });
+
+  it("a form's next label is not a name, and a student's own name is fine", () => {
+    expect(f("Name: ____ Age: 24")).toEqual([]);
+    expect(f("Name:   Age: 24  Sex: M")).toEqual([]);
+    expect(f("Name: Asha Patel Age: 24")).toEqual(["name"]);
+    expect(findPatientDetailsBy("Riya  Shah", "Name: riya shah\nCase of low mood")).toEqual([]);
+    expect(findPatientDetailsBy("Riya Shah", "Name: Asha Shah")).toEqual(["name"]);
+    expect(findPatientDetailsBy(null, "Name: Asha")).toEqual(["name"]);
+  });
+
+  it("the admin's marks: the kind, never the words", () => {
+    expect(adminDetailsLine([])).toBeNull();
+    expect(adminDetailsLine(["name", "phone"], "2026-12-01T00:00:00Z")).toBe("Please look: this may hold a patient's name and a phone number.");
+    expect(adminDetailsLine(["phone"], "2027-01-05T00:00:00Z")).toBe("Please look: this may hold a phone number. The student chose false alarm.");
+    expect(pdfCheckLines(undefined)).toEqual([]);
+    expect(pdfCheckLines({ scan: true, found: [] })).toEqual(["Scan, please look"]);
+    expect(pdfCheckLines({ scan: false, found: ["email"] })).toEqual(["Please look: this may hold an email address. The student chose false alarm."]);
+    expect(patientIn({ patientDetails: ["phone", "odd"] })).toEqual({ patient: ["phone"] });
+    expect(patientIn({})).toEqual({});
   });
 
   it("the app uses the same rules, and nothing here writes to a log", () => {

@@ -234,6 +234,18 @@ describe("each status on screen", () => {
     expect(screen.getByTestId("task-word-count")).toHaveTextContent("6 words · aim for 3 to 5");
   });
 
+  it("writing that seems to name a patient: what to take out, and false alarm sends it", async () => {
+    const post = jest.spyOn(api, "post").mockRejectedValueOnce(new ApiFailure("bad_request", "Take out a phone number.", 400, { patientDetails: ["phone"] })).mockResolvedValue({} as never);
+    await render(<AssignmentPart lecture={lectureWith(taskFixture("text", "not_done", { minWords: null, maxWords: null }))} />);
+    await fireEvent.changeText(screen.getByTestId("task-text"), "He said call 98765 43210");
+    await fireEvent.press(screen.getByTestId("task-send"));
+    await waitFor(() => expect(screen.getByText("Take out a phone number. Patients must not be named in your work.")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("task-patient-send"));
+    await waitFor(() => expect(post).toHaveBeenLastCalledWith(expect.stringMatching(/\/text$/), { text: "He said call 98765 43210", falseAlarm: true }));
+    expect(post.mock.calls[0]![1]).toEqual({ text: "He said call 98765 43210" });
+    post.mockRestore();
+  });
+
   it("custom: the allowed ways to send, picked by chips", async () => {
     await render(<AssignmentPart lecture={lectureWith(taskFixture("custom", "not_done"))} />);
     expect(screen.getByTestId("task-text")).toBeTruthy();
