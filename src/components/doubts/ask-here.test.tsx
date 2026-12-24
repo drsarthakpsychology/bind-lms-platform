@@ -48,6 +48,16 @@ describe("Ask here", () => {
     await screen.findByText(/Saved/);
     expect(readKept()).toMatchObject([{ title: "Why not C?", owner: "me" }]);
   });
+  it("keeps the words when the page is left before sending", async () => {
+    await open();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "What is flat affect?" } });
+    cleanup();
+    await open();
+    expect((screen.getByRole("textbox") as HTMLTextAreaElement).value).toBe("What is flat affect?");
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(h.asked).toHaveLength(1));
+    expect(Object.keys(window.localStorage).filter((k) => k.startsWith("draft:ask"))).toEqual([]);
+  });
   it("shows the answer where it was asked", async () => {
     h.items = [{ id: "d1", place: { ...place, path: "/elsewhere" }, answer: { body: "Because B.", by: "faculty" } }];
     render(<AskHere place={place} />);

@@ -4,6 +4,7 @@ import * as React from "react"
 import { XIcon } from "lucide-react"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
+import { BackCloses, useSharedRef } from "@/lib/hooks/use-back-closes"
 import { cn } from "@/lib/utils"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -50,6 +51,7 @@ function SheetContent({
   side = "right",
   showCloseButton = true,
   container,
+  ref,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
@@ -58,10 +60,12 @@ function SheetContent({
    *  itself, because only the fullscreen element's subtree is drawn. */
   container?: HTMLElement | null
 }) {
+  const [content, setContent] = useSharedRef<HTMLDivElement>(ref)
   return (
     <SheetPortal container={container ?? undefined}>
       <SheetOverlay />
       <SheetPrimitive.Content
+        ref={setContent}
         data-slot="sheet-content"
         className={cn(
           "fixed z-50 flex flex-col gap-4 bg-background transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:animate-in data-[state=open]:duration-500",
@@ -77,6 +81,7 @@ function SheetContent({
         )}
         {...props}
       >
+        <BackCloses content={content} />
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close className="absolute top-0.5 right-0.5 grid size-11 place-items-center rounded-md opacity-70 ring-offset-background transition-opacity hover:opacity-100 pointer-coarse:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none data-[state=open]:bg-secondary">
