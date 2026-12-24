@@ -5,7 +5,7 @@ import { clearedFilters, filterLine, type FilterGroup, type FilterValues } from 
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Download, KeyRound, Loader2, MessageSquare, MoreHorizontal, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Download, KeyRound, Loader2, MessageSquare, MoreHorizontal, Search, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PersonPhoto } from "@/components/person/person-photo";
@@ -22,6 +22,7 @@ import { mobileDisplay, waNumber } from "@/lib/crm/views";
 import { Empty, Meter, Status, Tag, btn, control, link, table, toneOf, type Tone } from "./kit";
 import { someFailed, useRowPatches } from "@/components/admin/optimistic";
 import { formatDateIST } from "@/lib/format";
+import { AddToBatch } from "./add-to-batch";
 import { ariaSort, inOrder, isSort, pickRow, type Sort } from "./students-order";
 import { localDate } from "@/lib/clinic/time";
 
@@ -89,6 +90,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
   const [open, setOpen] = React.useState<string | null>(null);
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
   const [busy, setBusy] = React.useState<string | null>(null);
+  const [adding, setAdding] = React.useState(false);
   const lockPatch = useRowPatches<"locked" | "unlocked">(rows);
 
   const needle = q.trim().toLowerCase().replace(/\s+/g, " ");
@@ -394,6 +396,11 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
               <Link className={btn.quiet} href={`/admin/emails?folder=notify&to=${encodeURIComponent(pickedRows.map((r) => r.email).join(","))}`}>
                 <MessageSquare aria-hidden /> Message
               </Link>
+              {cohorts.length ? (
+                <button type="button" className={btn.quiet} disabled={Boolean(busy)} onClick={() => setAdding(true)}>
+                  <UserPlus aria-hidden /> Add to batch
+                </button>
+              ) : null}
             </>
           ) : null}
           <button type="button" className={cn(btn.ghost, "ml-auto")} onClick={() => setPicked(new Set())}>
@@ -418,6 +425,18 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+      ) : null}
+      {adding ? (
+        <AddToBatch
+          open
+          onOpenChange={setAdding}
+          people={pickedRows}
+          cohorts={cohorts}
+          onDone={() => {
+            setPicked(new Set());
+            router.refresh();
+          }}
+        />
       ) : null}
     </div>
   );
