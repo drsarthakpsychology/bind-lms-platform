@@ -96,3 +96,13 @@ export function stripComments(src: string): string {
   }
   return out;
 }
+
+/** Is `d` ("use client", "use server") the file's first statement? Leading comments are skipped one at a time, so a file full of comments is quick too. */
+export function hasDirective(src: string, d: string): boolean {
+  let rest = src.trimStart();
+  for (;;) {
+    const end = rest.startsWith("//") ? rest.indexOf("\n") + 1 : rest.startsWith("/*") ? rest.indexOf("*/", 2) + 2 : 0;
+    if (end < 2) return rest.startsWith(`"${d}"`) || rest.startsWith(`'${d}'`);
+    rest = rest.slice(end).trimStart();
+  }
+}
