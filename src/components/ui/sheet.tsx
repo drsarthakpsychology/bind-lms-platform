@@ -5,6 +5,7 @@ import { XIcon } from "lucide-react"
 import { Dialog as SheetPrimitive } from "radix-ui"
 
 import { BackCloses, useSharedRef } from "@/lib/hooks/use-back-closes"
+import { useFieldInSight, useKeyboardViewport } from "@/lib/hooks/use-visual-viewport"
 import { cn } from "@/lib/utils"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
@@ -52,6 +53,7 @@ function SheetContent({
   showCloseButton = true,
   container,
   ref,
+  style,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
@@ -61,11 +63,18 @@ function SheetContent({
   container?: HTMLElement | null
 }) {
   const [content, setContent] = useSharedRef<HTMLDivElement>(ref)
+  // Above the phone keyboard (iPhone lays it over the page).
+  const kb = useKeyboardViewport()
+  useFieldInSight(content, kb)
   return (
     <SheetPortal container={container ?? undefined}>
       <SheetOverlay />
       <SheetPrimitive.Content
         ref={setContent}
+        style={{
+          ...style,
+          ...(kb && (side === "bottom" ? { bottom: kb.inset, maxHeight: kb.height - 8 } : side === "top" ? { top: kb.top, maxHeight: kb.height } : { top: kb.top, bottom: "auto", height: kb.height })),
+        }}
         data-slot="sheet-content"
         className={cn(
           "fixed z-50 flex flex-col gap-4 bg-background transition ease-in-out data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:animate-in data-[state=open]:duration-500",
