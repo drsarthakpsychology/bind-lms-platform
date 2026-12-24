@@ -73,7 +73,7 @@ const NEXT_MS = 240;
  * answer goes on by itself, everything can be checked, and it is sent once.
  * Put it inside a Screen. The caller shows its own "sent" when `onSend` says ok.
  */
-export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = "Send", sendingLabel, how = {}, startAt = 0, review = true, beforeSend, confirm, onClose, pin, testID = "form" }: { fields: readonly FormField[]; onSend: (a: Answers) => Promise<SendResult>; initial?: Readonly<Values>; draftKey?: string | null; sendLabel?: string; /** Shown while it is sent ("Sending 40%"). */ sendingLabel?: string; how?: Hows; /** Open on this screen: an earlier answer is already given. */ startAt?: number; /** False: no check screen. The lines and the promise stand under the last questions and it is sent from there. */ review?: boolean; /** More lines on the check screen. */ beforeSend?: (values: Readonly<Values>) => React.ReactNode; /** A promise to tick on the check screen. */ confirm?: string; /** Back on the first question. */ onClose?: () => void; /** The screen pins Back and Next itself: always in reach, never below a calendar. */ pin?: (bar: StepBar | null) => void; testID?: string }) {
+export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = "Send", sendingLabel, how = {}, startAt = 0, review = true, apart = false, beforeSend, confirm, onClose, pin, testID = "form" }: { fields: readonly FormField[]; onSend: (a: Answers) => Promise<SendResult>; initial?: Readonly<Values>; draftKey?: string | null; sendLabel?: string; /** Shown while it is sent ("Sending 40%"). */ sendingLabel?: string; how?: Hows; /** Open on this screen: an earlier answer is already given. */ startAt?: number; /** False: no check screen. The lines and the promise stand under the last questions and it is sent from there. */ review?: boolean; /** Every question on its own screen, also in a short form. */ apart?: boolean; /** More lines on the check screen. */ beforeSend?: (values: Readonly<Values>) => React.ReactNode; /** A promise to tick on the check screen. */ confirm?: string; /** Back on the first question. */ onClose?: () => void; /** The screen pins Back and Next itself: always in reach, never below a calendar. */ pin?: (bar: StepBar | null) => void; testID?: string }) {
   const c = useTheme();
   const [typed, setTyped] = React.useState<Values>({});
   const [old, setOld] = React.useState<Values>({});
@@ -98,7 +98,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
     };
   }, [draftKey]);
 
-  const every = React.useMemo(() => formPages(fields), [fields]);
+  const every = React.useMemo(() => formPages(fields, apart), [fields, apart]);
   // Only what is still asked, and only choices that still exist.
   const kept = Object.fromEntries(
     fields.flatMap((f) => {
@@ -207,17 +207,13 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
     if (e) setErrors((cur) => ({ ...cur, [key]: e }));
   }
 
-  // The phone's Back goes one question back; on the first one it leaves, as everywhere.
-  const close = React.useRef(onClose);
-  React.useEffect(() => {
-    close.current = onClose;
-  });
-  useHardwareBack(() => {
-    clearTimeout(timer.current);
-    if (step === 0) return close.current?.();
+  const back = step > 0 || onClose ? () => {
+    if (step === 0) return onClose?.();
     setToCheck(false);
-    setAt(step - 1);
-  }, step > 0 || Boolean(onClose));
+    goTo(step - 1);
+  } : null;
+  // The phone's Back goes one question back; on the first one it closes the form, or leaves, as everywhere.
+  useHardwareBack(() => back?.(), Boolean(back));
   // iPhone has no such button, and a swipe would leave the whole form: off after the first question (Back is on the page).
   const navigation = useNavigation();
   const far = step > 0 || Boolean(onClose);
@@ -228,11 +224,6 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
   }, [navigation, far]);
 
   const word = step === steps - 1 ? sendLabel : toCheck || step === pages.length - 1 ? "Check answers" : "Next";
-  const back = step > 0 || onClose ? () => {
-    if (step === 0) return onClose?.();
-    setToCheck(false);
-    goTo(step - 1);
-  } : null;
   const line = problem ?? page?.fields.map((f) => errors[f.key]).find(Boolean) ?? null;
   // The pinned bar always runs the latest handlers.
   const run = React.useRef({ next: () => {}, back: () => {} });
@@ -269,7 +260,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
   );
 
   return (
-    <View style={{ gap: space[6] }} testID={testID}>
+    <View style={{ gap: space[6] }} testID={pin ? undefined : testID}>
       {steps > 1 ? (
         <View style={{ gap: space[2] }}>
           <T v="small" tone="muted" num accessibilityLiveRegion="polite" testID={`${testID}-step-line`}>

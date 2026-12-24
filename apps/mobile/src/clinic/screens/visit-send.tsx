@@ -6,11 +6,12 @@ import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { Button, Label, QuietEmpty, Stone, T, toast } from "@/ds";
 import type { Answers, FormField } from "@/forms/fields";
+import { DetailsFound, patientOf } from "@/forms/details-found";
+import { clearDraft } from "@/lib/drafts";
+import type { PatientDetail } from "@/lib/patient-details";
 import { PdfPickQ, SentQ } from "@/forms/kit";
 import { KitForm, type Hows, type SendResult } from "@/forms/kit-form";
 import { openLink } from "@/lib/open";
-import { DetailsFound, patientOf } from "@/forms/details-found";
-import type { PatientDetail } from "@/lib/patient-details";
 import type { Picked } from "@/lecture/handin";
 import { space } from "@/theme";
 import { clinicKeys } from "../api";
@@ -44,10 +45,9 @@ const ASK: FormField[] = [
 function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: number; onDone: (v: Visit) => void; onCancel?: () => void }) {
   const [file, setFile] = React.useState<Picked | null>(null);
   const [pct, setPct] = React.useState(0);
-  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
-  const [again, setAgain] = React.useState(false);
-  // The answers as last sent: "false alarm" hands in the same ones.
-  const last = React.useRef<Answers | null>(null);
+  // Patient details the server found in the PDF, with the answers sent: "false alarm" hands in the same file.
+  const [patient, setPatient] = React.useState<{ found: PatientDetail[]; a: Answers } | null>(null);
+  const [again, setAgain] = React.useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
   // Kept for the next try: a finished upload is never sent twice.
   const job = React.useRef<PaperJob | null>(null);
   const id = `send-${v.assignmentId}`;
@@ -87,20 +87,20 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
     if (!file) return { ok: false, error: "Add your PDF first." };
     setPct(0);
     setPatient(null);
-    last.current = a;
     job.current ??= newPaperJob();
+    // A failure is thrown: the form says it in the server's own words.
+    let done: Visit;
     try {
-      const done = await sendVisit(v.assignmentId, Number(a.cases), file, (share) => setPct(Math.round(share * 100)), job.current, falseAlarm);
-      job.current = null;
-      onDone(done);
-      return { ok: true };
+      done = await sendVisit(v.assignmentId, Number(a.cases), file, (share) => setPct(Math.round(share * 100)), job.current, falseAlarm);
     } catch (e) {
       const found = patientOf(e);
-      // Anything else is thrown on: the form says it in the server's own words.
       if (!found) throw e;
-      setPatient(found);
-      return { ok: false, error: "Not sent yet. Read the note under the form." };
+      setPatient({ found, a });
+      return { ok: false, error: "" };
     }
+    job.current = null;
+    onDone(done);
+    return { ok: true };
   };
   return (
     <Stone pad={space[5]} testID={id}>
@@ -118,18 +118,24 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
         <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2) }} draftKey={`visit-${v.assignmentId}`} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={(a) => send(a)} onClose={onCancel} testID={`${id}-form`} />
         {patient ? (
           <DetailsFound
-            found={patient}
-            busy={again}
+            found={patient.found}
+            busy={again.busy}
             onFalseAlarm={() => {
-              const a = last.current;
-              if (!a || again) return;
-              setAgain(true);
-              void send(a, true)
-                .catch((e: unknown) => toast.show(messageOf(e)))
-                .finally(() => setAgain(false));
+              setAgain({ busy: true, error: null });
+              void send(patient.a, true)
+                .then(async (r) => {
+                  if (r.ok) await clearDraft(`visit-${v.assignmentId}`);
+                  setAgain({ busy: false, error: r.ok ? null : r.error });
+                })
+                .catch((e: unknown) => setAgain({ busy: false, error: messageOf(e) }));
             }}
             testID={`${id}-patient`}
           />
+        ) : null}
+        {again.error ? (
+          <T v="small" tone="alert" accessibilityRole="alert">
+            {again.error}
+          </T>
         ) : null}
       </View>
     </Stone>

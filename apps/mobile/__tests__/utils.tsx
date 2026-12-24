@@ -26,13 +26,14 @@ export async function render(ui: React.ReactElement) {
   );
 }
 
-// Half-filled forms wait on the phone: never from one test into the next.
-beforeEach(async () => {
-  for (const k of ["leave", "opd-form", "details", "request-letter", "request-certificate"]) await clearDraft(k);
-});
 /** Open the small Filter button, pick each choice (by testID), and press Apply. */
 export async function pickFilter(button: string, ...choices: string[]) {
   await fireEvent.press(screen.getByTestId(button));
   for (const id of choices) await fireEvent.press(screen.getByTestId(id));
   await fireEvent.press(screen.getByTestId(`${button}-apply`));
 }
+
+// Half-filled forms wait on the phone: never from one test into the next.
+beforeEach(async () => {
+  for (const k of ["leave", "opd-form", "details", "request-letter", "request-certificate"]) await clearDraft(k);
+});

@@ -369,6 +369,8 @@ describe("OPD rounds: the OPD screen", () => {
   it("published: the schedule shows and the old team part does not", async () => {
     setRoundsMock("published");
     await render(<OpdScreen />);
+    // The team and asking for a change wait behind one closed line.
+    await fireEvent.press(await screen.findByTestId("opd-team-more", {}, { timeout: 8000 }));
     await wf(() => expect(screen.getByTestId("schedule-part")).toBeTruthy());
     expect(screen.queryByTestId("opd-team-part")).toBeNull();
     expect(screen.queryByTestId("pref-part")).toBeNull();
@@ -377,6 +379,8 @@ describe("OPD rounds: the OPD screen", () => {
   it("the next period: the published schedule and the new form together", async () => {
     setRoundsMock("next");
     await render(<OpdScreen />);
+    // The team and asking for a change wait behind one closed line.
+    await fireEvent.press(await screen.findByTestId("opd-team-more", {}, { timeout: 8000 }));
     await wf(() => expect(screen.getByTestId("schedule-part")).toBeTruthy());
     expect(screen.getByTestId("opd-form")).toBeTruthy();
     expect(screen.queryByTestId("pref-form")).toBeNull();

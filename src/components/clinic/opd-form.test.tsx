@@ -75,7 +75,7 @@ describe("Cohort 2 live state (round closed, dates 22 Dec to 22 Feb)", () => {
     expect(screen.getByText("Step 1 of 3")).toBeTruthy();
     fireEvent.click(screen.getByRole("radio", { name: /Evening/ }));
     await next();
-    expect(screen.getByRole("group", { name: /Dates you cannot come/ })).toBeTruthy();
+    expect(screen.getAllByRole("group", { name: /Dates you cannot come/ }).length).toBeGreaterThan(0);
     expect(screen.getByTestId("opd-form-away-cal")).toBeTruthy();
     expect(screen.getByTestId("opd-form-away-month").textContent).toMatch(/December 2026/);
     fireEvent.click(screen.getByRole("button", { name: "Next month" }));

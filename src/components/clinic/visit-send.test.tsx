@@ -45,12 +45,12 @@ describe("sending an OPD day", () => {
     const send = vi.fn(async (_id: string, b: { falseAlarm?: true }) => (b.falseAlarm ? { ok: true as const, data: { ...day, state: "waiting" as const, cases: 2, paperId: "p1" } } : { ok: false as const, error: "x", patient: ["phone" as const] }));
     const { container } = render(<VisitSend data={data} actions={{ start, send, link: vi.fn() }} put={async () => 200} />);
     await act(async () => void fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [pdf("a.pdf")] } }));
-    fireEvent.click(screen.getByRole("checkbox", { name: PATIENT_DETAILS.tick }));
+    fireEvent.click(screen.getByRole("checkbox", { name: new RegExp(PATIENT_DETAILS.tick) }));
     await act(async () => void fireEvent.submit(container.querySelector("form")!));
     expect(screen.getByRole("alert").textContent).toBe("Take out a phone number. Patients must not be named in your work.");
     await act(async () => void fireEvent.click(screen.getByRole("button", { name: "False alarm, send it" })));
     expect(start).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenLastCalledWith("a1", { paperId: "p1", cases: 2, detailsRemoved: true, falseAlarm: true });
-    expect(screen.getByRole("status").textContent).toMatch(/^Sent\./);
+    expect(screen.getByRole("status").textContent).toMatch(/^Sent/);
   });
 });

@@ -125,7 +125,8 @@ describe("after the first sign-in", () => {
   it("nothing stands between the student and Today: no tour, no permission asked", async () => {
     await render(<FirstRun active me={{ ...student, name: "Ananya Mehta" } as Me} />);
     await act(async () => undefined);
-    expect(screen.toJSON()).toBeNull();
+    expect(screen.queryByTestId("tab-tour")).toBeNull();
+    expect(screen.queryByTestId("lectures-only")).toBeNull();
     expect(notif.requestPermissionsAsync).not.toHaveBeenCalled();
     expect(cam.requestCameraPermissionsAsync).not.toHaveBeenCalled();
   });

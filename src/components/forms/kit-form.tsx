@@ -53,6 +53,7 @@ export function KitForm({
   sendingLabel = "Sending…",
   how = {},
   startAt = 0,
+  apart = false,
   beforeSend,
   review = true,
   confirm,
@@ -71,6 +72,8 @@ export function KitForm({
   startAt?: number;
   /** False: no check screen. The lines and the promise stand under the last questions and it is sent from there. */
   review?: boolean;
+  /** Every question on its own screen, also in a short form. */
+  apart?: boolean;
   /** More lines on the check screen. */
   beforeSend?: (values: Readonly<Values>) => React.ReactNode;
   /** A promise to tick on the check screen before it can be sent. */
@@ -101,7 +104,7 @@ export function KitForm({
   const topRef = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => () => clearTimeout(timer.current), []);
 
-  const every = React.useMemo(() => formPages(fields), [fields]);
+  const every = React.useMemo(() => formPages(fields, apart), [fields, apart]);
   const lay = (vals: Values) => {
     const asked = new Set(visibleFields(fields, vals).map((f) => f.key));
     const pages = every.map((p) => ({ ...p, fields: p.fields.filter((f) => asked.has(f.key)) })).filter((p) => p.fields.length);
@@ -145,7 +148,7 @@ export function KitForm({
     clearTimeout(timer.current);
     setAt(i);
     requestAnimationFrame(() => {
-      topRef.current?.scrollIntoView({ block: "nearest" });
+      topRef.current?.scrollIntoView?.({ block: "nearest" });
       // With a mouse and keyboard, start in the box. On a phone the keyboard waits for a tap.
       const box = window.matchMedia?.("(pointer: fine)").matches ? formRef.current?.querySelector<HTMLElement>("[data-q] input, [data-q] textarea") : null;
       (box ?? topRef.current)?.focus({ preventScroll: true });

@@ -145,6 +145,7 @@ describe("Attend online on the Leave screen", () => {
     await askOnline();
     await send();
     await wf(() => expect(screen.getByText("Check your internet and try again.")).toBeTruthy());
+    await new Promise((r) => setTimeout(r, 600));
     await fireEvent.press(screen.getByTestId("ask-change-online_reason"));
     await fireEvent.press(screen.getByTestId("ask-online_reason-Exam or college"));
     await fireEvent.press(screen.getByTestId("ask-next"));
@@ -201,14 +202,14 @@ describe("Attend online on the Leave screen", () => {
   it("before the database step nothing new shows, and leave still works", async () => {
     setOnlineMock({ ready: false });
     await render(<LeaveScreen />);
-    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("leave-left-line")).toBeTruthy());
     expect(screen.queryByTestId("online-part")).toBeNull();
   });
 
   it("an older server without these routes: nothing new shows, nothing breaks", async () => {
     setOnlineMock({ missing: true });
     await render(<LeaveScreen />);
-    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("leave-left-line")).toBeTruthy());
     expect(screen.queryByTestId("online-part")).toBeNull();
     expect(screen.getByTestId("ask-what-leave")).toBeTruthy();
   });

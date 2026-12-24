@@ -479,10 +479,12 @@ const TOGETHER = 3;
 /**
  * The screens of a form: one question, or one small group of quick ones, at a
  * time. A new section always starts a new screen. A form of three questions or
- * fewer without sections stays on one page.
+ * fewer without sections stays on one page, unless `apart` is asked for: then
+ * every question has its own screen.
  */
-export function formPages(fields: readonly FormField[]): FormSection[] {
+export function formPages(fields: readonly FormField[], apart = false): FormSection[] {
   const made = formSections(fields);
+  if (apart) return made.flatMap((s) => s.fields.map((f) => ({ title: s.title, fields: [f] })));
   if (made.length === 1 && fields.length <= TOGETHER) return made;
   return made.flatMap((s) => {
     const out: FormSection[] = [];
