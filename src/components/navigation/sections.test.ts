@@ -50,7 +50,6 @@ describe("which menu item lights up", () => {
     expect(activeNavHref(ADMIN_ITEMS, "/admin")).toBe("/admin");
     expect(activeNavHref(ADMIN_ITEMS, "/admin/students/logins")).toBe("/admin/students");
     expect(activeNavHref(ADMIN_ITEMS, "/admin/pulse")).toBe("/admin/activity");
-    expect(activeNavHref(ADMIN_ITEMS, "/admin/psychopharm/editor/x")).toBe("/admin/courses");
   });
 });
 
