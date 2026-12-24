@@ -205,7 +205,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
               value={q}
               onChange={(e) => setQ(e.target.value)}
               type="search"
-              placeholder="Name, email, roll number or mobile"
+              placeholder="Name or roll number"
               className={cn(control, "w-full pl-9 text-base md:text-sm")}
             />
           </label>

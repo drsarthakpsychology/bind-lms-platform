@@ -166,14 +166,15 @@ export function MailV2({
 
       {canCompose && !composing && !reading ? (
         // Room under the last email so the floating button never covers it.
-        <div aria-hidden className="h-16 md:hidden" />
+        <div aria-hidden className="h-20 md:hidden" />
       ) : null}
       {canCompose && !composing && !reading ? (
         <Link
           href="/admin/emails?folder=compose"
-          className="kb-hide fixed right-4 bottom-[calc(var(--nav-h)+1rem)] z-30 inline-flex h-12 items-center gap-2 rounded-[var(--ds-radius)] border-2 border-foreground bg-primary px-4 type-small font-bold text-primary-foreground hard-shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+          className="kb-hide fixed right-4 bottom-[calc(var(--nav-h)+1rem)] z-30 grid size-14 place-items-center rounded-full border-2 border-foreground bg-primary text-primary-foreground hard-shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
         >
-          <PenSquare className="size-5" aria-hidden /> Compose
+          <PenSquare className="size-5" aria-hidden />
+          <span className="sr-only">Compose</span>
         </Link>
       ) : null}
     </AdminPage>

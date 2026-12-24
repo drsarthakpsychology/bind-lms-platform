@@ -27,12 +27,12 @@ export function TwoWeeks({ days, today }: { days: ClinicDay[]; today: string }) 
         Two weeks
       </h2>
       <div className="max-w-xl">
-        <div aria-hidden className="mb-1 grid grid-cols-7 gap-1 text-center min-[380px]:gap-1.5 type-caption text-muted-foreground">
+        <div aria-hidden className="mb-1 grid grid-cols-7 gap-0.5 text-center min-[400px]:gap-1.5 type-caption text-muted-foreground">
           {["M", "T", "W", "T", "F", "S", "S"].map((l, i) => (
             <span key={i}>{l}</span>
           ))}
         </div>
-        <ol className="ds-days grid grid-cols-7 gap-1 min-[380px]:gap-1.5">
+        <ol className="ds-days grid grid-cols-7 gap-0.5 min-[400px]:gap-1.5">
           {list.map((d, i) => {
             const cls = cn("ds-day", d.date < today && "is-past");
             const n = Number(d.date.slice(8));

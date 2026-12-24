@@ -95,7 +95,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
         <label htmlFor="clinic-find" className="sr-only">
           Find a student by name or roll number
         </label>
-        <input id="clinic-find" name="q" type="search" autoComplete="off" placeholder="Find a student: name or roll number" className="min-h-11 min-w-0 flex-1 rounded-md border border-[var(--ds-hairline)] bg-background px-3 type-body outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+        <input id="clinic-find" name="q" type="search" autoComplete="off" placeholder="Name or roll number" className="min-h-11 min-w-0 flex-1 rounded-md border border-[var(--ds-hairline)] bg-background px-3 type-body outline-none focus-visible:ring-2 focus-visible:ring-ring" />
         <button type="submit" className={btn.quiet}>
           Find
         </button>

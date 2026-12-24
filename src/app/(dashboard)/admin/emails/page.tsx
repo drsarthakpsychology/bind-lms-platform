@@ -505,9 +505,9 @@ export default async function MailPage({
         <Link
           href="/admin/emails?folder=compose"
           aria-label="Compose"
-          className="kb-hide fixed right-4 bottom-[calc(var(--nav-h)+1rem)] z-30 flex h-14 items-center gap-2 rounded-2xl border-2 border-foreground bg-primary px-5 font-bold text-primary-foreground hard-shadow-md lg:hidden"
+          className="kb-hide fixed right-4 bottom-[calc(var(--nav-h)+1rem)] z-30 grid size-14 place-items-center rounded-full border-2 border-foreground bg-primary font-bold text-primary-foreground hard-shadow-md lg:hidden"
         >
-          <PenSquare className="size-5" aria-hidden /> Compose
+          <PenSquare className="size-5" aria-hidden />
         </Link>
       ) : null}
     </div>
