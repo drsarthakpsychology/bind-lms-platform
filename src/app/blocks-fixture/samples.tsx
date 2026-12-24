@@ -1,3 +1,6 @@
+import { OpdWeek } from "@/app/(dashboard)/admin/clinic/_ui/opd-week";
+import { OpdWeekWide } from "@/app/(dashboard)/admin/clinic/_ui/opd-week-wide";
+import { OpdSessionSample } from "./opd-session-sample";
 import { ThisWeek } from "@/app/(dashboard)/learn/this-week";
 import { MailV2 } from "@/app/(dashboard)/admin/_v2/mail";
 import { CoursesListV2 } from "@/app/(dashboard)/admin/_v2/courses";
@@ -18,6 +21,25 @@ export function ThisWeekSample() {
   const lessons = ["Attachment across life", "When attachment goes wrong", "Childhood trauma", "Resilience"].map((title, i) => ({ id: `l${i}`, title, number: 7 + i, href: i < 3 ? "#" : null, state: (["done", "started", "open", "later"] as const)[i], hasVideo: true }));
   const sections = ["What is mood", "Describing affect", "Depression", "Mania", "Mixed states", "Suicide risk", "Treatment"].map((title, i) => ({ id: `s${i}`, num: `2.${i + 1}`, title, isTest: false }));
   return <ThisWeek lecturesHref="#" home={{ main: { weeks: [{ num: 3, isCurrent: true, done: 1, total: 4, lessons }], next: null }, studyOpen: true, learn: { study: { done: { "m2/s0": "x" } } }, studyNext: { kind: "read", module: { id: "m2", title: "Mood and affect", sections }, section: sections[1] } } as never} />;
+}
+
+export function OpdWeekSample() {
+  const who = (...n: string[]) => n.map((name, i) => ({ userId: `${name}${i}`, name }));
+  const days = [
+    { date: "2026-12-21", batch: "morning" as const, people: who("Aarav Shah", "Anika Verma") },
+    { date: "2026-12-22", batch: "morning" as const, people: who("Dev Patel") },
+    { date: "2026-12-22", batch: "evening" as const, people: [] },
+    { date: "2026-12-23", batch: "morning" as const, people: who("Diya Mehta", "Isha Rao", "Kabir Singh") },
+    { date: "2026-12-24", batch: "morning" as const, people: who("Meera Nair", "Neel Joshi") },
+    { date: "2026-12-24", batch: "evening" as const, people: [] },
+    { date: "2026-12-26", batch: "morning" as const, people: who("Riya Kapoor", "Zoya Khan", "Venkatasubramanian Krishnamoorthy", "Tara Sen") },
+  ];
+  return (
+    <AdminPage title="OPD">
+      <OpdWeek days={days} today="2026-12-23" sessionHref={() => "#"} dayHref={() => "#"} canWrite />
+      <OpdWeekWide days={days} today="2026-12-23" sessionHref={() => "#"} addHref={() => "#"} weekHref={() => "#"} freeAt={(d, b) => (d < "2026-12-24" ? 0 : 4 - (days.find((x) => x.date === d && x.batch === b)?.people.length ?? 4))} canWrite />
+    </AdminPage>
+  );
 }
 
 const NAMES = ["Aarav Shah", "Anika Verma", "Dev Patel", "Diya Mehta", "Isha Rao", "Kabir Singh", "Meera Nair", "Neel Joshi", "Riya Kapoor", "Zoya Khan"];
@@ -82,3 +104,5 @@ export function ReaderSample() {
     />
   );
 }
+
+export { OpdSessionSample };

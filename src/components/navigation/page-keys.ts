@@ -14,7 +14,7 @@ export function keysFor(path: string, listBox: boolean): KeyRow[] {
   const slash: KeyRow = { keys: "/", does: listBox ? "Go to this list's search box" : "Search everything" };
   const own: KeyRow[] = path.startsWith("/admin/emails")
     ? [{ keys: "C", does: "Write an email" }, { keys: "J", does: "Next email" }, { keys: "K", does: "The email before" }, { keys: "E", does: "Archive" }, { keys: "U", does: "Back to the list" }]
-    : /^\/admin\/(submissions\/review|doubts\/[^/]+)/.test(path)
+    : /^\/admin\/(submissions\/review|doubts\/[^/]+|clinic\/session\/[^/]+$)/.test(path)
       ? QUEUE
       : /^\/courses\/[^/]+\/lessons\//.test(path)
         ? [{ keys: "Space", does: "Play or pause (click the video first)" }, { keys: "Left, Right", does: "Back or forward a little" }, { keys: "Up, Down", does: "Louder or softer" }, { keys: "M", does: "Sound off or on" }, { keys: "F", does: "Full screen" }]
