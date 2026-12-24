@@ -72,7 +72,7 @@ export function describePath(path: string, lessonTitles: Map<string, string>): s
     [/^\/games\/leaderboard/, "Quiz leaderboard"],
     [/^\/games/, "Games"],
     [/^\/doubts/, "Doubts"],
-    [/^\/journey|^\/passport|^\/record/, "My journey"],
+    [/^\/journey|^\/passport|^\/record/, "My progress"],
     [/^\/leaderboard/, "Leaderboard"],
     [/^\/today/, "Today"],
   ];

@@ -9,6 +9,7 @@ import { BATCH_LABEL, PATIENT_DETAILS, cases, dayShort } from "@/components/clin
 import type { ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicOpdFileLink, ClinicVisitDecideBody, ClinicVisitDecideResult } from "@/lib/app-api/contract";
 import { pdfCheckLines } from "@/lib/privacy/patient-details";
 import { Block, Empty, Field, More, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
+import { openFile } from "@/lib/open-file";
 
 /**
  * Case PDFs, one per student per OPD day. Accept is one tap on the row: the
@@ -47,16 +48,12 @@ export function VisitCases({ data, actions, write }: { data: ClinicAdminVisitCas
   const open: Open = async (v, one) => {
     const paperId = one ?? v.paperId;
     if (!paperId) return;
-    // The window opens on the tap itself (a later one is blocked by phones), then gets the private link.
-    const w = window.open("", "_blank");
-    const r = await actions.link(paperId).catch(() => LOST);
-    if (!r.ok) {
-      w?.close();
+    await openFile(async () => {
+      const r = await actions.link(paperId).catch(() => LOST);
+      if (r.ok) return r.data.url;
       toast.error(r.error);
-    } else if (w) {
-      w.opener = null;
-      w.location.href = r.data.url;
-    } else window.location.href = r.data.url;
+      return null;
+    });
   };
 
   return (

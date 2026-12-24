@@ -94,7 +94,7 @@ describe("doubts", () => {
     expect((await read(await ask(appReq("/doubts", { body: { title: "Why?", body: "x" } }), noParams))).data).toEqual({ id: D });
     h.reply.mockResolvedValue({ error: null });
     expect((await read(await reply(appReq(`/doubts/${D}/replies`, { body: { body: "Because" } }), params({ id: D })))).data.thread.replies).toHaveLength(1);
-    expect(h.reply).toHaveBeenCalledWith(D, "Because");
+    expect(h.reply).toHaveBeenCalledWith(D, "Because", undefined);
     h.vote.mockResolvedValue({ error: null });
     await vote(appReq(`/doubts/${D}/replies/${R}/vote`, { body: { on: true } }), params({ id: D, replyId: R }));
     expect(h.vote).toHaveBeenCalledWith(D, R, true);

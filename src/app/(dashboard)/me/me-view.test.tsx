@@ -19,7 +19,7 @@ describe("Me (new design)", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Ananya Krishnamurthy");
     expect(screen.getByText("VSP-0142")).toBeInTheDocument();
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent?.replace(/^\d+/, ""))).toEqual(["Clinic", "Your work", "Help", "Need a hand?", "Display", "Account"]);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent?.replace(/^\d+/, ""))).toEqual(["Clinic", "Your work", "Look after yourself", "Help", "Need a hand?", "Display", "Account"]);
     for (const g of full) for (const r of g.rows) expect(screen.getByRole("link", { name: r.label })).toHaveAttribute("href", r.href);
     expect(screen.getByRole("link", { name: /Message us on WhatsApp/ })).toHaveAttribute("href", "https://wa.me/1");
     expect(screen.getByRole("switch", { name: /Dark mode/ })).toBeInTheDocument();
@@ -35,7 +35,7 @@ describe("Me (new design)", () => {
     expect(grid.className).toMatch(/@3xl:grid-cols-\[/);
     expect(grid.children).toHaveLength(2);
     const [left, right] = Array.from(grid.children) as HTMLElement[];
-    expect(within(left).getAllByRole("heading", { level: 2 })).toHaveLength(3);
+    expect(within(left).getAllByRole("heading", { level: 2 })).toHaveLength(4);
     expect(within(right).getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Need a hand?", "Display", "Account"]);
     // The side column stays in view on wide screens only.
     expect(right.className).toMatch(/@3xl:sticky/);
@@ -45,7 +45,7 @@ describe("Me (new design)", () => {
     const lite = visibleGroups(ME_GROUPS, { scope: "lectures_only", showStudy: false, blocked: [], flags: {} });
     render(<MeView {...base} name={null} rollNumber={null} groups={lite} student />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Me");
-    expect(screen.queryByRole("link", { name: "Progress" })).toBeNull();
+    expect(screen.getByRole("link", { name: "My progress" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Doubts" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });

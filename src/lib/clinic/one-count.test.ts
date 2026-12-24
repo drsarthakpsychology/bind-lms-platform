@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { certificateAttendance } from "./certificate-attendance";
+import { certStandings } from "./certificate-attendance";
 import { loadBundle, myVisits, quotaFor, trackerRow } from "./data";
 import { boardRows } from "./engine/board";
 import { loadCohort } from "./engine/load";
@@ -48,7 +48,7 @@ async function everyScreen(d: ReturnType<typeof db>, u: string) {
   const loaded = (await loadCohort(d, COHORT, NOW))!;
   const board = (await boardRows(d, loaded, NOW)).rows.find((r) => r.userId === u)!;
   const tracker = trackerRow(await loadBundle(d, COHORT, undefined, { now: NOW }), { userId: u, name: null, roll: null }, TODAY, NOW);
-  const cert = (await certificateAttendance(d, [u], COHORT, NOW)).cases[u];
+  const cert = (await certStandings(d, [u], NOW)).get(u)?.cases;
   return { plan, mine, board, tracker, cert, planner: loaded.input.students.find((s) => s.userId === u)! };
 }
 

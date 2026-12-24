@@ -61,7 +61,9 @@ describe("as an admin", () => {
     await waitFor(() => expect(screen.getAllByText("Ananya Iyer").length).toBeGreaterThan(0), { timeout: 4000 });
     expect(screen.getByText("Rohan Mehta")).toBeTruthy();
     expect(screen.getByText("2 of 5")).toBeTruthy();
-    fireEvent.press(screen.getByText("No batch"));
+    await fireEvent.press(screen.getByTestId("lab-work-filter"));
+    await fireEvent.press(await screen.findByText("No batch"));
+    await fireEvent.press(screen.getByTestId("lab-work-filter-apply"));
     await waitFor(() => expect(screen.queryAllByText("Ananya Iyer")).toHaveLength(0));
     expect(screen.getByText("Rohan Mehta")).toBeTruthy();
   });

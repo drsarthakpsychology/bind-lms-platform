@@ -9,12 +9,10 @@ mkdirSync(SHOT, { recursive: true });
 // clipped below the fold without a scroll, primary CTA in the first viewport,
 // and a screenshot per screen for the human comparison pass (T83).
 const SCREENS: Array<{ path: string; cta: RegExp | null }> = [
-  { path: "/today", cta: /resume|decode|continue/i },
   { path: "/practice", cta: /recommended for you/i },
   { path: "/practice/consulting-room", cta: /start session|resume/i },
   { path: "/reflect", cta: /new entry/i },
   { path: "/wall", cta: /new post/i },
-  { path: "/record", cta: null },
 ];
 
 test("visual QA: no overflow, CTA reachable, screenshots captured", async ({ page }) => {

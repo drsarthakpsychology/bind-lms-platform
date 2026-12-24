@@ -67,5 +67,3 @@ export function recentList(name: string, max = 8): Recent {
 
 /** What was searched for, newest first (Search's start screen). */
 export const recentSearches = recentList("searches", 6);
-/** Medicine pages opened, by medicine id. */
-export const recentMedicines = recentList("medicines", 3);

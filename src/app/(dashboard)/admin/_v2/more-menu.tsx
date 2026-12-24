@@ -15,7 +15,7 @@ export type MoreItem = { label: string; meta?: string; onSelect: () => unknown; 
  * in the screen that owns it. Falsy items are left out; with nothing left
  * there are no dots at all.
  */
-export function MoreMenu({ items, label, disabled }: { items: (MoreItem | false | null | undefined)[]; /** For screen readers: "More for Team Amygdala". */ label: string; disabled?: boolean }) {
+export function MoreMenu({ items, label, disabled }: { items: (MoreItem | false | "" | null | undefined)[]; /** For screen readers: "More for Team Amygdala". */ label: string; disabled?: boolean }) {
   const list = items.filter((x): x is MoreItem => !!x);
   if (!list.length) return null;
   return (

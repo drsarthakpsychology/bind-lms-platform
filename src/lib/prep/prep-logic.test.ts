@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { makeRng } from "@/lib/learn/model/picker";
 import { ALL_SPECS, EXAM_SPECS, PRACTICE_SPECS, SUBJECT_GROUPS, specById } from "@/content/prep/specs";
 import { SUBJECTS, type PrepQuestion } from "./types";
-import { EXAM_TRACKS_ENABLED, GOALS, PREP_ONBOARDING_ENABLED, PREP_EXAMS, PREP_TITLE, SUBJECT_MODULE, activeGoal, learnTarget, planWeights, prepSkill, specVisible, studyHref, subjectOfSkill, subjectWeights, topicModules, unifiedWeights } from "./catalog";
+import { EXAM_TRACKS_ENABLED, GOALS, PREP_EXAMS, PREP_TITLE, SUBJECT_MODULE, activeGoal, learnTarget, planWeights, prepSkill, specVisible, studyHref, subjectOfSkill, subjectWeights, topicModules, unifiedWeights } from "./catalog";
 import { allocate, diagnosticSize, mixByDifficulty, pickPractice, reviewQueue, sampleDiagnostic, sampleMock, stepUp } from "./sampling";
 import { bestPerUser, scoreDiagnostic, scoreMock, standing } from "./scoring";
-import { buildPlan, nextActions, statusOf, type PathState, type SkillSnap } from "./plan";
+import { buildPlan, statusOf, type SkillSnap } from "./plan";
 import { pickPanel, selfScore } from "./interview";
 import { toView } from "./view";
 import { SAMPLE_INTERVIEWS, SAMPLE_QUESTIONS } from "./fixtures.test-data";
@@ -323,62 +323,6 @@ describe("plan", () => {
     expect(statusOf(0.9, 8)).toBe("strong");
     expect(statusOf(0.4, 1)).toBe("weak");
     expect(statusOf(null, 0)).toBe("new");
-  });
-  const base = (over: Partial<PathState> = {}): PathState => ({
-    goal: "mcp-entrance",
-    diagnosed: true,
-    plan: buildPlan("mcp-entrance", new Map(), NOW),
-    due: 0,
-    answered: 0,
-    mocks: 0,
-    lastMockAt: null,
-    interviews: 0,
-    learnHref: (s) => `/study/${s}`,
-    now: NOW,
-    tracks: true,
-    onboarding: true,
-    ...over,
-  });
-  it("starting checks and track record are switched off for now", () => {
-    expect(PREP_ONBOARDING_ENABLED).toBe(false);
-  });
-  it("with onboarding off nothing is asked first: no exam picker, no starting check", () => {
-    const off = nextActions(base({ onboarding: false, goal: null, diagnosed: false }));
-    expect(off.some((x) => x.kind === "goal" || x.kind === "diagnostic")).toBe(false);
-    expect(off.length).toBeGreaterThan(0);
-    const dflt = nextActions(base({ onboarding: undefined, tracks: false, goal: null, diagnosed: false, plan: buildPlan(null, new Map(), NOW) }));
-    expect(dflt.some((x) => x.kind === "goal" || x.kind === "diagnostic" || ("href" in x && x.href === "/prep/diagnostic"))).toBe(false);
-  });
-  it("shows only one step before the goal and before the diagnostic (exam tracks)", () => {
-    expect(nextActions(base({ goal: null }))).toEqual([expect.objectContaining({ kind: "goal" })]);
-    expect(nextActions(base({ diagnosed: false }))).toEqual([expect.objectContaining({ kind: "diagnostic" })]);
-  });
-  it("never asks for an exam with tracks off: the starting check covers every subject", () => {
-    const shared = (over: Partial<PathState> = {}) => base({ goal: null, tracks: false, plan: buildPlan(null, new Map(), NOW), ...over });
-    const a = nextActions(shared({ diagnosed: false }));
-    expect(a).toEqual([expect.objectContaining({ kind: "diagnostic" })]);
-    expect(a[0].why).toMatch(/30 questions across every subject/);
-    expect(nextActions(shared()).some((x) => x.kind === "goal")).toBe(false);
-    // A stored goal is ignored while tracks are off.
-    expect(nextActions(shared({ goal: "cuet-pg", diagnosed: false }))[0].kind).toBe("diagnostic");
-    expect(nextActions(shared()).length).toBeLessThanOrEqual(3);
-  });
-  it("offers the interview to everyone in the shared course after a mock", () => {
-    const st = base({ goal: null, tracks: false, plan: buildPlan(null, new Map(), NOW), answered: 200, mocks: 1, lastMockAt: "2026-11-05T00:00:00Z" });
-    expect(nextActions(st).some((x) => x.kind === "interview")).toBe(true);
-  });
-  it("never shows more than three steps, topic first", () => {
-    const a = nextActions(base({ due: 10, answered: 200, mocks: 1, lastMockAt: "2026-10-01T00:00:00Z" }));
-    expect(a).toHaveLength(3);
-    expect(a.map((x) => x.kind)).toEqual(["topic", "review", "mock"]);
-  });
-  it("suggests the interview after a mock for clinical entrances only", () => {
-    const recent = { answered: 200, mocks: 1, lastMockAt: "2026-11-05T00:00:00Z" };
-    expect(nextActions(base(recent)).some((x) => x.kind === "interview")).toBe(true);
-    expect(nextActions(base({ ...recent, goal: "cuet-pg", plan: buildPlan("cuet-pg", new Map(), NOW) })).some((x) => x.kind === "interview")).toBe(false);
-  });
-  it("no mock before enough practice", () => {
-    expect(nextActions(base({ answered: 10 })).some((x) => x.kind === "mock")).toBe(false);
   });
 });
 

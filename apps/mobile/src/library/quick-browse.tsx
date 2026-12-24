@@ -8,7 +8,7 @@ import { Label, QuietEmpty, Row, RowList, RowsSkeleton, T, Filters, filterGroup 
 import { Enter } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { KindTag, Loads, LookupScreen, SearchField } from "./kit";
-import { nameScore, normQuery, pinnedQuick, recentQuick, useQuickLibrary, useQuickSearch } from "./quick-notes";
+import { nameScore, normQuery, recentQuick, useQuickLibrary, useQuickSearch } from "./quick-notes";
 import type { QuickItem, QuickLibrary, QuickType } from "./quick-notes-types";
 
 const TAG: Record<QuickType, string> = { criteria: "Criteria", summary: "Summary", differential: "Differential", distinction: "Compare", theory: "Theory", therapy: "Therapy", pharm: "Medicine", assessment: "Assessment", methods: "Methods", term: "Word", exam: "Exam points" };
@@ -75,24 +75,12 @@ function Results({ lib, text }: { lib: QuickLibrary; text: string }) {
 }
 
 function Mine({ lib }: { lib: QuickLibrary }) {
-  const pins = pinnedQuick.use();
   const recent = recentQuick.use();
   const byKey = React.useMemo(() => new Map(lib.items.map((i) => [i.key, i])), [lib.items]);
-  const pinned = pins.map((k) => byKey.get(k)).filter((i): i is QuickItem => !!i);
-  const opened = recent.filter((k) => !pins.includes(k)).map((k) => byKey.get(k)).filter((i): i is QuickItem => !!i).slice(0, 4);
-  if (!pinned.length && !opened.length) return null;
+  const opened = recent.map((k) => byKey.get(k)).filter((i): i is QuickItem => !!i).slice(0, 4);
+  if (!opened.length) return null;
   return (
     <>
-      {pinned.length ? (
-        <View style={{ gap: space[2] }} testID="qn-pinned">
-          <Label>Pinned</Label>
-          <RowList bare>
-            {pinned.map((i) => (
-              <ItemRow key={i.key} i={i} testID={`qn-pin-${i.key}`} />
-            ))}
-          </RowList>
-        </View>
-      ) : null}
       {opened.length ? (
         <View style={{ gap: space[2] }} testID="qn-recent">
           <Label>Recently opened</Label>
@@ -152,7 +140,7 @@ function Shelf({ lib, type }: { lib: QuickLibrary; type: QuickType }) {
 }
 
 /**
- * Quick Notes, browsed: search inside every note, pinned and recent, one row
+ * Quick Notes, browsed: search inside every note, recent, one row
  * of type chips and that type's notes by topic. The Notes side of the Study
  * tab and the /notes screen both draw this.
  */

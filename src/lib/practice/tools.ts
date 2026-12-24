@@ -21,9 +21,6 @@ export type PracticeTool = {
 };
 
 export const PRACTICE_TOOLS: PracticeTool[] = [
-  // Learn: the gamified path with Chai: short lessons, XP, streaks, review.
-
-
   // Quick, under 5 minutes
   { href: "/practice/judgment", title: "Judgment calls", verb: "SLIDE", description: "New information changes the probability.", icon: "gauge", time: "2 min", flag: "judgment", group: "quick" },
 
@@ -35,7 +32,6 @@ export const PRACTICE_TOOLS: PracticeTool[] = [
 
   // Deep: a proper sitting
   { href: "/practice/consulting-room", title: "Consulting Room", verb: "TALK", description: "Interview a simulated patient; the debrief shows what you missed.", icon: "stethoscope", time: "12 min", flag: "consulting_room", group: "deep" },
-  { href: "/practice/role-play", title: "Peer Role-Play", verb: "PAIR", description: "One of you the patient, one the clinician.", icon: "users", time: "15 min", flag: "peer_roleplay", group: "deep" },
 
   // Browse, whenever
   { href: "/practice/library", title: "Case Library", verb: "ANNOTATE", description: "Highlight + note; peers' notes unlock after yours.", icon: "bookOpen", time: "varies", flag: "case_library", group: "browse" },

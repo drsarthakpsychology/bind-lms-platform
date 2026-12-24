@@ -4,6 +4,7 @@ import { router } from "expo-router";
 import * as fs from "fs";
 import * as path from "path";
 import * as React from "react";
+import { Platform } from "react-native";
 
 import { ApiFailure } from "@/api/errors";
 import { session } from "@/auth";

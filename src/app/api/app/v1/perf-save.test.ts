@@ -122,6 +122,6 @@ describe("app API save round trips", () => {
       results.push({ name: c.name, status: warm.status, q: warm.q, d: warm.d, after: warm.after, ms: warm.ms, waves: warm.waves });
       expect(warm.status, warm.body.slice(0, 300)).toBeLessThan(500);
       expect(warm.d, warm.waves).toBeLessThanOrEqual(c.maxDepth);
-    });
+    }, 90_000);
   }
 });

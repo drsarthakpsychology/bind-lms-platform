@@ -21,7 +21,7 @@ vi.mock("next/headers", () => ({
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidatePath: () => undefined, revalidateTag: () => undefined, updateTag: () => undefined }));
 
 // The points count is shared by everyone, refreshed behind the scenes and never waited for beyond 600 ms: not a round trip of these screens.
-vi.mock("@/lib/points/data", async (real) => ({ ...(await real<object>()), loadPoints: async () => ({ weeks: new Map() }), myStreak: async () => ({ days: 0 }) }));
+vi.mock("@/lib/points/data", async (real) => ({ ...(await real<object>()), loadPoints: async () => ({ weeks: new Map() }), pointsSoon: async () => null, pointsOfStudents: async () => () => ({ week: 0, all: 0, streak: 0 }), myStreak: async () => ({ days: 0 }) }));
 
 import { installFakeSupabase, type Harness } from "@/lib/app-api/perf-harness";
 import { ADMIN_ID, DEVICE, STUDENT_ID, profileRow } from "@/lib/app-api/test-kit";
@@ -38,7 +38,8 @@ type Case = { name: string; path: string; // eslint-disable-next-line @typescrip
 
 /** Serial-depth budgets (round trips one after another), cold and warm. */
 const CASES: Case[] = [
-  { name: "home", path: "/home", mod: () => import("./home/route"), budget: { cold: 4, warm: 4 } },
+  // 5: the last one is the hint count, read after the learn state for every student who has one.
+  { name: "home", path: "/home", mod: () => import("./home/route"), budget: { cold: 5, warm: 5 } },
   { name: "practise", path: "/practise", mod: () => import("./practise/route"), budget: { cold: 3, warm: 2 } },
   { name: "practise/tools/blitz", path: "/practise/tools/blitz", mod: () => import("./practise/tools/[tool]/route"), params: { tool: "blitz" }, budget: { cold: 4, warm: 4 } },
   { name: "practise/tools/wwyd", path: "/practise/tools/wwyd", mod: () => import("./practise/tools/[tool]/route"), params: { tool: "wwyd" }, budget: { cold: 3, warm: 3 } },
@@ -50,7 +51,8 @@ const CASES: Case[] = [
   { name: "library/medicines", path: "/library/medicines", mod: () => import("./library/medicines/route"), budget: { cold: 2, warm: 1 } },
   { name: "me", path: "/me", mod: () => import("./me/route"), budget: { cold: 2, warm: 2 } },
   { name: "notifications", path: "/notifications", mod: () => import("./notifications/route"), budget: { cold: 2, warm: 2 } },
-  { name: "leaderboards/quiz", path: "/leaderboards/quiz", mod: () => import("./leaderboards/[board]/route"), params: { board: "quiz" }, budget: { cold: 3, warm: 3 } },
+  // Installed apps only: the same people as the week's board (names, batches, then who has started).
+  { name: "leaderboards/quiz", path: "/leaderboards/quiz", mod: () => import("./leaderboards/[board]/route"), params: { board: "quiz" }, budget: { cold: 5, warm: 5 } },
   { name: "achievements", path: "/achievements", mod: () => import("./achievements/route"), budget: { cold: 2, warm: 2 } },
   { name: "admin/home", path: "/admin/home", mod: () => import("./admin/home/route"), admin: true, budget: { cold: 3, warm: 3 } },
   { name: "admin/students", path: "/admin/students", mod: () => import("./admin/students/route"), admin: true, budget: { cold: 2, warm: 2 } },
@@ -121,7 +123,8 @@ describe("app API round trips", () => {
       expect(warm.status, warm.body.slice(0, 300)).toBeLessThan(500);
       expect(cold.d).toBeLessThanOrEqual(c.budget.cold);
       expect(warm.d).toBeLessThanOrEqual(c.budget.warm);
-    });
+      // Room for loading the whole route on a busy machine.
+    }, 90_000);
   }
 });
 

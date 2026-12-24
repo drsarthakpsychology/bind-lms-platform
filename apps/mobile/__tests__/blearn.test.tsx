@@ -8,7 +8,7 @@ import { dueLine } from "@/lecture/assignment";
 import { AssignmentScreen } from "@/screens/learn/assignment";
 import { dueWord } from "@/screens/learn/assignments";
 import { LearnHub, weekNow } from "@/screens/learn/hub";
-import { chapterAt, LectureScreen } from "@/screens/lecture/lecture";
+import { LectureScreen } from "@/screens/lecture/lecture";
 import { plainText } from "@/study/rich";
 import { render } from "./utils";
 
@@ -32,14 +32,6 @@ describe("small rules", () => {
     expect(dueWord("2026-11-10T06:00:00Z", now)).toMatch(/^Was due /);
     expect(dueWord(null, now)).toBeNull();
     expect(dueLine({ dueAt: "2026-11-20T06:00:00Z", allowLate: false })).toMatch(/Nothing can be handed in after that/);
-  });
-
-  it("finds the chapter the video is in", () => {
-    const ch = [0, 120, 340, 580, 800, 930].map((at, i) => ({ at, title: `Part ${i + 1}` }));
-    expect(ch[0]!.at).toBe(0);
-    expect(chapterAt(ch, 0)).toBe(0);
-    expect(chapterAt(ch, ch[2]!.at + 1)).toBe(2);
-    expect(chapterAt(ch, 99999)).toBe(ch.length - 1);
   });
 
   it("picks this week, or the first week with lectures left", () => {

@@ -6,7 +6,7 @@ import { go } from "./helpers";
  *
  * Tests the app as a user who has never seen it before: the public front
  * door (unauth) must make the offer legible, and the first authenticated
- * landing (/today) must present exactly ONE dominant next action with
+ * landing (/dashboard) must present exactly ONE dominant next action with
  * understandable terminology — not a wall of options. The principles:
  *
  *   - the product's value is stated, not assumed (public landing);
@@ -22,7 +22,7 @@ test.describe("T78 first-time user (mobile)", () => {
 
   test("unauth visitor can read the public landing", async ({ page, context }) => {
     // The shared session is authenticated; clear cookies so this walks the
-    // true unauth visitor path (an authed session redirects / to /today).
+    // true unauth visitor path (an authed session redirects / to /dashboard).
     await context.clearCookies();
     await page.goto("/", { waitUntil: "networkidle" });
     // Clearing the authed session must land on the public landing, not a
@@ -38,8 +38,8 @@ test.describe("T78 first-time user (mobile)", () => {
   });
 
   test("first authenticated landing leads with one dominant next action", async ({ page }) => {
-    // The authenticated front door is /today (v5.1 Part B).
-    await go(page, "/today");
+    // The authenticated front door is /dashboard (v5.1 Part B).
+    await go(page, "/dashboard");
     await expect(page).not.toHaveURL(/\/login/, { timeout: 8000 });
     // The primary card is a single resume/start target.
     const primary = page.locator('a[href^="/courses/"], a[href^="/practice/consulting-room"]').first();

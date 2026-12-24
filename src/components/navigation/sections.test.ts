@@ -50,7 +50,6 @@ describe("which menu item lights up", () => {
     expect(activeNavHref(ADMIN_ITEMS, "/admin")).toBe("/admin");
     expect(activeNavHref(ADMIN_ITEMS, "/admin/students/logins")).toBe("/admin/students");
     expect(activeNavHref(ADMIN_ITEMS, "/admin/pulse")).toBe("/admin/activity");
-    expect(activeNavHref(ADMIN_ITEMS, "/admin/psychopharm/editor/x")).toBe("/admin/courses");
   });
 });
 
@@ -196,7 +195,7 @@ describe("the approved student menu (Nov 2026)", () => {
     const main = STUDENT_ITEMS.filter((i) => !i.section).map((i) => i.label);
     const more = STUDENT_ITEMS.filter((i) => i.section === "More").map((i) => i.label);
     expect(main).toEqual(["Home", "Study", "Lectures", "Assignments", "Medicines", "Practise", "Exam practice"]);
-    expect(more).toEqual(["Progress", "Doubts", "Achievements", "Leaderboard", "Journal"]);
+    expect(more).toEqual(["My progress", "Doubts", "Achievements", "Leaderboard", "Journal"]);
   });
 
   it("each place appears once", () => {
@@ -207,15 +206,15 @@ describe("the approved student menu (Nov 2026)", () => {
   it("pages opened from a More place light it and go back to it", () => {
     expect(lit("/study/map")).toBe("/progress");
     expect(lit("/study/map/practice")).toBe("/progress");
-    expect(lit("/journey")).toBe("/progress");
-    expect(backTarget("/study/map/practice", null)).toEqual({ href: "/progress", label: "Back to Progress" });
-    expect(backTarget("/journey", null)).toEqual({ href: "/progress", label: "Back to Progress" });
+    expect(lit("/me/record")).toBe("/progress");
+    expect(backTarget("/study/map/practice", null)).toEqual({ href: "/progress", label: "Back to My progress" });
+    expect(backTarget("/me/record", null)).toEqual({ href: "/progress", label: "Back to My progress" });
   });
 
-  it("lecture-only accounts keep My journey in their own menu", () => {
+  it("lecture-only accounts keep My progress in their own menu", () => {
     const items = studentItems({ scope: "lectures_only" });
-    expect(items.map((i) => i.href)).toContain("/journey");
-    expect(activeNavHref(items, "/journey")).toBe("/journey");
+    expect(items.map((i) => i.href)).toContain("/progress");
+    expect(activeNavHref(items, "/progress")).toBe("/progress");
   });
 });
 

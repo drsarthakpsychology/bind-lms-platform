@@ -20,7 +20,7 @@ const base: StudentMap = {
   placement: null,
 } as unknown as StudentMap;
 
-const props = { titles: {}, isLearner: true, fresh: false, left: 0, placed: new Map<string, string>() };
+const props = { titles: {}, isLearner: true, left: 0 };
 
 describe("Study map (v2)", () => {
   it("has one main action and no thin zero counts or empty boxes", () => {

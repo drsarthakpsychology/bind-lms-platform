@@ -869,3 +869,15 @@ a.card:active {
     display: none;
   }
 }
+
+/* A tool inside the signed-in site (/me/care): the same colours on a light
+   card, without the public page around it. */
+.inside {
+  composes: root;
+  min-height: 0;
+  min-width: 0;
+  gap: 24px;
+  padding: clamp(16px, 4vw, 28px);
+  border: var(--line) solid var(--ink);
+  border-radius: var(--r);
+}

@@ -11,7 +11,6 @@ import { LibraryScreen } from "@/library/list";
 import { MedicinePageView, MedicineScreen, splitLine } from "@/library/medicine";
 import { MedicineFamilyScreen } from "@/library/medicine-family";
 import type { MedicinePage } from "@/practise/contract";
-import { pinnedMeds } from "@/library/pins";
 import { mechanismGroups } from "@/library/list";
 import { medicineList, medicinePage, referenceHome } from "@/practise/mock";
 import { NotesScreen, searchNotes } from "@/screens/notes/notes";
@@ -165,10 +164,6 @@ describe("medicines", () => {
     expect(screen.getByTestId("med-doses")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("med-related-sertraline"));
     expect(router.push).toHaveBeenLastCalledWith("/medicine/sertraline");
-    // Pins are hidden while the website keeps none.
-    expect(screen.queryByTestId("pin")).toBeNull();
-    pinnedMeds.add("escitalopram");
-    expect(pinnedMeds.use).toBeDefined();
   });
 
   it("a page saved by an older version still draws, from its plain lines", async () => {

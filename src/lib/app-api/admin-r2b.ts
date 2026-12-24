@@ -151,7 +151,7 @@ export async function clearFailedEmails(admin: SupabaseClient, ids: string[] | n
 /* ---------------------------------------------------- feature switches */
 
 /** Retired tools: merged elsewhere, not shown (as on the website's What's live page). */
-const RETIRED = new Set(["modules", "rounds", "learning_profile", "personalised_patients", "decoder", "knowledge_tutor"]);
+const RETIRED = new Set(["modules", "rounds", "learning_profile", "personalised_patients", "decoder", "knowledge_tutor", "peer_roleplay", "supervision", "skills_passport", "checkin"]);
 const LABELS: Record<string, string> = {
   case_library: "Case library", checkin: "Weekly check-in", consulting_room: "Consulting room", ethics: "Ethics, law and referral", formulation: "Formulation", journal: "Journal",
   learn: "Notes and Games", lab: "Psychology Lab", judgment: "Judgment", landmark: "Landmark cases", mse: "MSE practice", osce: "OSCE stations", testing_lab: "Testing Lab", peer_roleplay: "Role-play",

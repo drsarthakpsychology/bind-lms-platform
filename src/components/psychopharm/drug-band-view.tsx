@@ -9,7 +9,6 @@ import { ObserverNotes } from "./observer-notes";
 import { OnsetTimeline } from "./onset-timeline";
 import type { BandView } from "@/lib/psychopharm/store";
 import { Points } from "./points";
-import { useExplainView, ViewToggle } from "@/components/learn/view-toggle";
 import { useUiV2 } from "@/components/ds/v2";
 import { cn } from "@/lib/utils";
 
@@ -18,8 +17,8 @@ import { cn } from "@/lib/utils";
  * actually switches the page to that band's specific content (D3). Wrapped in
  * Suspense by the server page because useSearchParams requires it.
  *
- * Student view = plain words and what to notice; Clinician view = mechanism,
- * dosing logic, monitoring, interactions. Content is shown as short bullet
+ * One text, the full one: mechanism, dosing logic, monitoring, interactions.
+ * Content is shown as short bullet
  * points, never with book or page references.
  */
 export function DrugBandView({
@@ -71,38 +70,29 @@ export function DrugBandView({
   const fold = v2 ? "group min-w-0 border-b border-[var(--ds-hairline)]" : "group rounded-2xl border-2 border-foreground bg-card";
   const foldSummary = v2 ? "flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden" : "flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3";
   const foldBody = v2 ? "pb-4" : "border-t-2 border-foreground/10 px-4 py-3";
-  const view = useExplainView();
-  const clinician = view === "clinician";
+  // The full text: this old page is a staff reference only.
+  const view = "clinician";
   const activeBand = Number(searchParams?.get("band") ?? (bands.length ? 1 : 0));
   const current = bands[activeBand - 1];
   void sourceTitle;
   void onsetKbPage;
   void halfLifePage;
 
-  const labelSections = clinician
-    ? [
-        { label: "Contraindications", value: contraindications },
-        { label: "Interactions", value: interactions },
-        { label: "Monitoring", value: monitoring },
-        { label: "Overdose", value: overdose },
-        { label: "Special populations", value: special_populations },
-        { label: "Counselling the patient", value: patient_counseling },
-      ]
-    : [
-        { label: "What to tell the client", value: patient_counseling },
-        { label: "Who needs extra care", value: special_populations },
-      ];
+  const labelSections = [
+    { label: "Contraindications", value: contraindications },
+    { label: "Interactions", value: interactions },
+    { label: "Monitoring", value: monitoring },
+    { label: "Overdose", value: overdose },
+    { label: "Special populations", value: special_populations },
+    { label: "Counselling the patient", value: patient_counseling },
+  ];
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-end">
-        <ViewToggle />
-      </div>
-
       {/* The selected band, first below the ladder. */}
       <BandDetail band={current} register={view} />
 
-      <RegisterView plain={plain} mechanism={mechanism} clinician={clinician} />
+      <RegisterView plain={plain} mechanism={mechanism} clinician />
 
       <OnsetTimeline
         onsetTime={onsetTime}
@@ -125,11 +115,11 @@ export function DrugBandView({
 
       {side_effects_common ? (
         <section className="space-y-3">
-          <h2 className="text-h2">{clinician ? "Adverse effects" : "What to watch for"}</h2>
+          <h2 className="text-h2">Adverse effects</h2>
           <Points text={side_effects_common} />
           {side_effects_serious ? (
             <div className={cn("bg-status-alert-bg text-status-alert-fg", v2 ? "rounded-[var(--ds-radius)] p-4" : "rounded-2xl border-2 border-destructive p-3")}>
-              <p className="text-caption font-bold uppercase">{clinician ? "Serious / rare" : "Rare but serious: tell the psychiatrist the same day"}</p>
+              <p className="text-caption font-bold uppercase">Serious / rare</p>
               <Points text={side_effects_serious} className="mt-1" />
             </div>
           ) : null}
