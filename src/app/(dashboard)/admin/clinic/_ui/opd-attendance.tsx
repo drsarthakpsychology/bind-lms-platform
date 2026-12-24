@@ -86,6 +86,11 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
   const today = localDate(clock);
   const s = d.session;
   const rows = [...d.rows].sort((a, b) => Number(waits(b)) - Number(waits(a)) || byName(a, b));
+  // The list as it stands now, for a decision that comes back after others were saved.
+  const latest = React.useRef(rows);
+  React.useEffect(() => {
+    latest.current = rows;
+  });
   const cancelled = s.status === "cancelled";
   const early = s.date > today;
   const write = canWrite && !cancelled && !early;
@@ -126,7 +131,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
       if (!x.ok) return void toast.error(wide ? `${r.name ?? "Student"}: ${x.error}` : x.error);
       setBack((b) => (b === r.userId || !wide ? null : b));
       // The next one opens by itself, unless the admin has moved on already.
-      if (body.decision === "accept" || body.decision === "send_back") setChosen((c) => ((c ?? currentId) === r.userId ? nextWaiting(rows, r.userId, now) : c));
+      if (body.decision === "accept" || body.decision === "send_back") setChosen((c) => ((c ?? currentId) === r.userId ? nextWaiting(latest.current, r.userId, now) : c));
       await reload();
       toast.success(`${r.name ?? "Student"}: ${x.data.message}`, undo ? { duration: 8000, action: { label: "Undo", onClick: () => act(r, { decision: "take_back" }, false) } } : undefined);
     } finally {

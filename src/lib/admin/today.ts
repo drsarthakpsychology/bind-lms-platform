@@ -72,7 +72,7 @@ async function cohortWaiting(id: string, name: string, now: number): Promise<Coh
     requestsWaiting(id),
     count(offline, (d) => d.papers.filter((p) => p.caseSource !== "opd").length),
     orNull(waitingRequestPeople(clinicDb(), id)),
-    offline.then((r) => (r.ok ? r.data.papers.filter((p) => p.caseSource !== "opd").sort((a, b) => a.uploadedAt.localeCompare(b.uploadedAt)).map((p) => ({ userId: p.userId, name: p.name })) : [])).catch(() => []),
+    offline.then((r) => (r.ok ? r.data.papers.filter((p) => p.caseSource !== "opd").sort((a, b) => (a.uploadedAt ?? "").localeCompare(b.uploadedAt ?? "")).map((p) => ({ userId: p.userId, name: p.name })) : [])).catch(() => []),
   ]);
   return { id, name, requests, papers, heldUp, who: { requests: asked ?? [], papers: sent } };
 }
