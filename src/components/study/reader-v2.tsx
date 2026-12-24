@@ -19,7 +19,7 @@ const quietButton =
 const limeButton =
   "inline-flex min-h-[3.25rem] min-w-0 items-center justify-center gap-2 rounded-[var(--ds-radius)] border-2 border-foreground bg-primary px-5 text-center type-body font-bold text-primary-foreground hard-shadow-sm outline-none transition-[transform,translate,scale,box-shadow] duration-[var(--ds-press)] ease-[var(--ds-ease)] focus-visible:ring-[3px] focus-visible:ring-ring/60 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none";
 
-const ROOMY = "(min-width: 1440px)";
+const ROOMY = "(min-width: 90rem)";
 /** Room for a third column, decided in the browser. */
 function useRoomy(): boolean {
   return React.useSyncExternalStore(
@@ -88,7 +88,7 @@ export function SectionReaderV2(props: SectionReaderProps) {
 
   return (
     <PageMotion>
-    <div data-ds="page" className={cn(!HAS_VIEW_TRANSITION && "ds-page", "mx-auto w-full min-w-0 max-w-6xl px-1 sm:px-0 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16", !section.isTest && "min-[1440px]:max-w-[82rem] min-[1440px]:grid-cols-[16rem_minmax(0,1fr)_14rem] min-[1440px]:gap-12")}>
+    <div data-ds="page" className={cn(!HAS_VIEW_TRANSITION && "ds-page", "mx-auto w-full min-w-0 max-w-6xl px-1 sm:px-0 md:grid md:grid-cols-[13rem_minmax(0,1fr)] md:gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-16", !section.isTest && "min-[90rem]:max-w-[82rem] min-[90rem]:grid-cols-[16rem_minmax(0,1fr)_14rem] min-[90rem]:gap-12")}>
       <aside className="hidden md:block" aria-label="Module contents">
         <div className="sticky top-[calc(var(--top-h)+1.5rem)] flex max-h-[calc(100dvh-var(--top-h)-3rem)] flex-col gap-2">
           <BackLink href={`/study/${moduleId}`}>Module {moduleNum}</BackLink>
@@ -168,7 +168,7 @@ export function SectionReaderV2(props: SectionReaderProps) {
           ) : null}
           {progress}
           {/* From 1440px these wait beside the text (below), next to where you read. */}
-          {side ? null : toolbar ? <div className="min-[1440px]:hidden">{toolbar}</div> : null}
+          {side ? null : toolbar ? <div className="min-[90rem]:hidden">{toolbar}</div> : null}
         </header>
         )}
 
