@@ -40,36 +40,26 @@ export function MapV2({
   data,
   titles,
   isLearner,
-  fresh,
   left,
-  placed,
 }: {
   data: StudentMap;
   titles: Record<string, string>;
   isLearner: boolean;
-  fresh: boolean;
   left: number;
-  placed: Map<string, string>;
 }) {
   const hasWork = data.weak.length > 0 || data.confusions.length > 0;
   return (
     <PageFrame width="default">
       <header className="flex min-w-0 flex-col gap-1">
-        <BackLink href="/progress">Progress</BackLink>
+        <BackLink href="/progress">My progress</BackLink>
         <h1 className="type-h1 ds-stroke [overflow-wrap:anywhere]">What you know, and what to fix</h1>
         {!isLearner ? <p className="type-small text-muted-foreground">Preview: staff accounts have no map of their own.</p> : null}
       </header>
 
       <section aria-label="Practise" className="flex min-w-0 flex-col gap-2">
-        {fresh ? (
-          <HeroButton href="/study/placement" icon={<ArrowRight />}>
-            Start the placement quiz
-          </HeroButton>
-        ) : (
-          <HeroButton href="/study/map/practice" icon={<ArrowRight />}>
+        <HeroButton href="/study/map/practice" icon={<ArrowRight />}>
             Mixed practice, picked for you
           </HeroButton>
-        )}
         {data.due > 0 ? (
           <p className="type-small text-muted-foreground">
             {data.due === 1 ? "1 review is due." : `${data.due} reviews are due.`} They are mixed into your next round.
@@ -149,14 +139,12 @@ export function MapV2({
           {data.topics.map((t) => {
             const cells = t.cells.filter((c) => c.hasItems);
             const untouched = cells.every((c) => c.state === "new");
-            const level = placed.get(t.id);
             return (
               <li key={t.id} className={cn("flex min-w-0 gap-2 py-3 lg:flex-row lg:items-baseline lg:gap-6", untouched ? "flex-row items-center justify-between lg:justify-start" : "flex-col")}>
                 <div className="flex min-w-0 flex-col lg:w-56 lg:shrink-0">
                   <Link href={t.href} className="inline-flex min-h-11 w-fit items-center type-body font-semibold underline-offset-4 hover:underline lg:min-h-0">
                     {t.title}
                   </Link>
-                  {level ? <span className="type-caption text-muted-foreground">Placement: {level}</span> : null}
                 </div>
                 {untouched ? (
                   <State state="new" className="shrink-0" />

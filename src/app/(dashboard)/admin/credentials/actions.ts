@@ -125,7 +125,7 @@ export async function issueCustomCertificate(input: CustomCertInput): Promise<{ 
     credentialId,
   }).catch(() => {});
   revalidatePath("/admin/credentials");
-  revalidatePath("/admin/achievements");
+  revalidatePath("/admin/credentials/types");
   revalidatePath(`/admin/students/${input.userId}`);
   return { error: null, credentialId };
 }

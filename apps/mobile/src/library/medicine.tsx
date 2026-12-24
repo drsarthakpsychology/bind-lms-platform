@@ -10,13 +10,12 @@ import { Button, Label, QuietEmpty, Row, RowList, RowsSkeleton, Sheet, StillTryi
 import { openTarget } from "@/nav/targets";
 import type { MedDose, MedicinePage, MedSection } from "@/practise/contract";
 import { layout, space, useTheme } from "@/theme";
-import { Block, Bullets, FoldBlock, JumpChips, LinkCard, LookupScreen, PairTable, PinButton, QuietError, useJump } from "./kit";
+import { Block, Bullets, FoldBlock, JumpChips, LinkCard, LookupScreen, PairTable, QuietError, useJump } from "./kit";
 import { useMedicineList, useMedicinePage } from "./list";
 import { ClassMark } from "./marks";
 import { MedicineDiagrams } from "./med-diagrams";
 import { DangerSigns, Steps } from "./med-parts";
 import { searchMeds } from "./meds";
-import { pinnedMeds, recentMeds } from "./pins";
 
 /** "Serotonergic drugs: tramadol, triptans" reads as a label and its detail; a line with no colon is just the label. */
 export function splitLine(line: string): { label: string; value: string } {
@@ -36,10 +35,6 @@ export function splitLine(line: string): { label: string; value: string } {
 export function MedicineScreen() {
   const { id = "", section } = useLocalSearchParams<{ id: string; section?: string }>();
   const q = useMedicinePage(String(id));
-  const openedId = q.data?.id;
-  React.useEffect(() => {
-    if (openedId) recentMeds.add(openedId);
-  }, [openedId]);
   if (q.isError && q.data === undefined) {
     const soon = q.error instanceof ApiFailure && q.error.code === "not_found";
     return (
@@ -174,7 +169,6 @@ export function MedicinePageView({ page, jump }: { page: MedicinePage; jump?: st
         }
         title={page.name}
         sub={page.brands.length ? `Brands in India: ${page.brands.join(", ")}` : undefined}
-        pin={<PinButton list={pinnedMeds} id={page.id} name={page.name} />}
       >
         <View style={{ gap: space[4] }}>
           {uses ? (

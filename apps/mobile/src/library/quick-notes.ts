@@ -70,7 +70,6 @@ export const useQuickNote = (id: string) => useQuery(quickQo.note(id));
 export const useQuickSearch = (q: string) => useQuery({ ...quickQo.search(q), placeholderData: keepPreviousData });
 
 /** Pinned and recently opened, kept on this phone (keys from the library). */
-export const pinnedQuick = recentList("pin.quick", 30);
 export const recentQuick = recentList("quick", 6);
 
 /** Name match on the phone, shown at once while the full search is on its way. */

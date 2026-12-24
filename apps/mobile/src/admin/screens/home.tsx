@@ -132,7 +132,7 @@ export function ToMarkBlock() {
   return (
     <BlockGrid testID="opd-to-mark">
       {rows.map((x, i) => (
-        <Block key={x.sessionId} wide tone={i === 0 ? "blue" : "soft"} title={x.label} note={x.waiting ? "Approve makes them present and counts the cases" : "Say who came. Until then the day counts for nothing"} onPress={() => openSession(x.sessionId)} testID={`to-mark-${x.sessionId}`} />
+        <Block key={x.sessionId} wide tone={i === 0 ? "blue" : "soft"} label="OPD" title={x.label} note={x.waiting ? "Approve makes them present and counts the cases" : "Say who came. Until then the day counts for nothing"} onPress={() => openSession(x.sessionId)} testID={`to-mark-${x.sessionId}`} />
       ))}
     </BlockGrid>
   );

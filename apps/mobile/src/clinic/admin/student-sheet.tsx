@@ -501,7 +501,7 @@ function Details({ b, row, canAct }: { b: Board; row: W.ClinicOpdBoardRow; canAc
                   onPress: () => patch({ unlockDetails: true }, "They can set their internship length and time again."),
                   testID: "opd-unlock",
                 },
-                saved && { label: "Clear note", meta: "You can undo it right after.", onPress: () => saveNote(null), testID: "opd-note-clear" },
+                !!saved && { label: "Clear note", meta: "You can undo it right after.", onPress: () => saveNote(null), testID: "opd-note-clear" },
               ]}
               testID="opd-details-more"
             />

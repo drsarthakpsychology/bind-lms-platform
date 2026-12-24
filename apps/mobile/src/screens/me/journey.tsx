@@ -2,11 +2,9 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type { Journey, JourneyStat } from "@/api/contract";
-import { useJourney } from "@/api/learn";
-import { Block, BlockGrid, RowsSkeleton, Screen, T } from "@/ds";
-import { Enter } from "@/motion";
+import { Block, BlockGrid } from "@/ds";
 import { space } from "@/theme";
-import { Load, StatStone } from "./parts";
+import { StatStone } from "./parts";
 
 /**
  * Your numbers (the website's /journey): points this week and all time as
@@ -41,32 +39,5 @@ export function JourneyStats({ stats }: { stats: JourneyStat[] }) {
         return <StatStone key={s.key} testID={`journey-${s.key}`} value={statValue(s)} label={s.label} sub={sub} />;
       })}
     </View>
-  );
-}
-
-export function JourneyBody({ j, onPoints }: { j: Journey; onPoints?: () => void }) {
-  return (
-    <View style={{ gap: space[3] }}>
-      <Enter i={0}>
-        <PointsTiles j={j} onPress={onPoints} />
-      </Enter>
-      <Enter i={1}>
-        <JourneyStats stats={j.stats} />
-      </Enter>
-      <T v="caption" tone="muted" style={{ paddingHorizontal: space[1] }}>
-        Your numbers are private to you and your faculty.
-      </T>
-    </View>
-  );
-}
-
-export function JourneyScreen() {
-  const q = useJourney();
-  return (
-    <Screen testID="journey" title="My journey" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
-      <Load q={q} what="your journey" skeleton={<RowsSkeleton rows={4} />}>
-        {(j) => <JourneyBody j={j} />}
-      </Load>
-    </Screen>
   );
 }

@@ -20,20 +20,17 @@ import Courses from "./courses/loading";
 import Material from "./courses/[courseId]/materials/[materialId]/loading";
 import Doubts from "./doubts/loading";
 import Doubt from "./doubts/[id]/loading";
-import Journey from "./journey/loading";
 import League from "./leaderboard/loading";
 import Leave from "./leave/loading";
 import Me from "./me/loading";
 import Notifications from "./notifications/loading";
 import Opd from "./opd/loading";
 import Notification from "./notifications/[id]/loading";
-import Passport from "./passport/loading";
 import Practise from "./practise/loading";
 import Testing from "./practice/testing/loading";
 import PrepSubject from "./prep/[subject]/loading";
 import PrepTopic from "./prep/[subject]/[topic]/loading";
 import PrepLongTopic from "./prep/[subject]/long/[topic]/loading";
-import PrepLongOne from "./prep/[subject]/long/[topic]/[id]/loading";
 import PrepInterview from "./prep/interview/loading";
 import PrepLong from "./prep/long/loading";
 import PrepMock from "./prep/mock/loading";
@@ -43,7 +40,6 @@ import PrepSaved from "./prep/saved/loading";
 import Revise from "./revise/loading";
 import PrepPlay from "./prep/smart/play/loading";
 import Progress from "./progress/loading";
-import Record from "./record/loading";
 import Reflect from "./reflect/loading";
 import Schedule from "./schedule/loading";
 import Settings from "./settings/loading";
@@ -65,20 +61,17 @@ const ROUTES: [string, () => ReactNode, string?][] = [
   ["materials/[materialId]", Material, "Opening the file"],
   ["doubts", Doubts, "Doubts"],
   ["doubts/[id]", Doubt, "Doubts"],
-  ["journey", Journey, "My journey"],
   ["leaderboard", League],
   ["leave", Leave, "Leave"],
   ["me", Me],
   ["notifications", Notifications, "Notifications"],
   ["notifications/[id]", Notification, "Notifications"],
   ["opd", Opd, "My OPD days"],
-  ["passport", Passport, "Skills passport"],
   ["practise", Practise, "Practise"],
   ["practice/testing", Testing, "Testing Lab"],
   ["prep/[subject]", PrepSubject, "Exam practice"],
   ["prep/[subject]/[topic]", PrepTopic],
   ["prep/[subject]/long/[topic]", PrepLongTopic],
-  ["prep/[subject]/long/[topic]/[id]", PrepLongOne],
   ["prep/interview", PrepInterview],
   ["prep/long", PrepLong, "Back to Exam practice"],
   ["prep/mock", PrepMock, "Back to Exam practice"],
@@ -87,7 +80,6 @@ const ROUTES: [string, () => ReactNode, string?][] = [
   ["prep/saved", PrepSaved, "Back to Exam practice"],
   ["prep/smart/play", PrepPlay],
   ["progress", Progress, "Progress"],
-  ["record", Record, "Your record"],
   ["reflect", Reflect, "Journal"],
   ["revise", Revise],
   ["schedule", Schedule, "Schedule"],

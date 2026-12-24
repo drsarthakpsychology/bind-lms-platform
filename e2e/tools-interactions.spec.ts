@@ -55,12 +55,6 @@ test.describe("practice tool interactions", () => {
     console.log("✓ OSCE reachable");
   });
 
-  test("rounds shows the deck", async ({ page }) => {
-    await go(page, "/practice/rounds");
-    await expect(page.locator("h1").first()).toContainText(/cards|rounds/i);
-    console.log("✓ rounds reachable");
-  });
-
   test("reflect journal saves an entry", async ({ page }) => {
     await go(page, "/reflect");
     await expect(page.locator("h1")).toContainText(/journal/i);

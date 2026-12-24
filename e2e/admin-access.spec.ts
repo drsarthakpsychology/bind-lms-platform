@@ -9,7 +9,6 @@ test.describe("admin access boundary", () => {
   test("student is redirected away from admin routes", async ({ page }) => {
     for (const path of [
       "/admin",
-      "/admin/checkins",
       "/admin/sim-review",
       "/admin/infra",
       "/admin/students",
