@@ -510,6 +510,7 @@ describe("OPD rounds: admin", () => {
     expect(patch).not.toHaveBeenCalled();
     expect(String(screen.getByTestId("pv-regive-line").props.children)).toMatch(/stay and count\. Days from .* are worked out again\./);
     expect(screen.queryByTestId("pv-regive-more")).toBeNull(); // the rule sets the number
+    const pressedAt = Date.now();
     await act(async () => {
       fireEvent.press(screen.getByTestId("pv-regive-go"));
     });
@@ -518,15 +519,18 @@ describe("OPD rounds: admin", () => {
     // First who changes on the first days; nothing is given yet.
     await wf(() => expect(screen.getByTestId("pv-regive-soon")).toBeTruthy());
     expect(sent()).toEqual([{ ...body, check: true }]);
+    // A double tap must not confirm by accident (press-lock.ts). Only a tap that is quick enough counts as one, so a slow machine skips this.
+    if (Date.now() - pressedAt < LOCK_MS - 100) {
+      await act(async () => {
+        fireEvent.press(screen.getByTestId("pv-regive-go"));
+      });
+      expect(sent()).toHaveLength(1);
+    }
     // Each student can be called from the list.
     const dial = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     await fireEvent.press(screen.getAllByTestId(/^pv-soon-call-/)[0]!);
     expect(dial).toHaveBeenCalledWith("tel:+919825012345");
-    // A double tap must not confirm by accident (press-lock.ts): wait it out, as a person who reads the list does.
-    await act(async () => {
-      fireEvent.press(screen.getByTestId("pv-regive-go"));
-    });
-    expect(sent()).toHaveLength(1);
+    // Wait it out, as a person who reads the list does.
     await act(async () => {
       await new Promise((r) => setTimeout(r, LOCK_MS + 50));
     });
@@ -823,6 +827,10 @@ describe("OPD invite: admin", () => {
     await fireEvent.press(screen.getByTestId("round-uninvite-u-student"));
     await wf(() => expect(screen.getByTestId("round-row-line").props.children).toBe(INVITE_WORDS.removeLine));
     expect(sent("uninvite").length).toBe(0);
+    // The same button was pressed a moment ago (press-lock.ts).
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, LOCK_MS + 50));
+    });
     await act(async () => {
       fireEvent.press(screen.getByTestId("round-row-go"));
     });

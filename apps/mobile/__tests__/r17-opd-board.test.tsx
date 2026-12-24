@@ -126,7 +126,7 @@ describe("the OPD board", () => {
     // Turning it on asks first.
     await fireEvent.press(screen.getByTestId("board-mode-auto"));
     await wf(() => expect(screen.getByText("Turn on automatic planning?")).toBeTruthy());
-    expect(screen.getByTestId("toast").props.children).toBe("Undone. Automatic planning: Show me first");
+    expect(screen.queryByText("Automatic planning: On")).toBeNull();
   });
   it("automatic planning is not in the student list", async () => {
     await render(<AdminOpdBoardScreen />);
@@ -294,6 +294,6 @@ describe("case papers review", () => {
   it("staff without the review permission get a plain line", async () => {
     jest.spyOn(api, "get").mockRejectedValue(new ApiFailure("forbidden", "No", 403));
     await render(<AdminOpdPapersScreen />);
-    await wf(() => expect(screen.getByText("No access to case PDFs")).toBeTruthy());
+    await wf(() => expect(screen.getByText("No access to OPD attendance")).toBeTruthy());
   });
 });

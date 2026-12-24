@@ -64,7 +64,7 @@ describe("iPhone build settings", () => {
       expect(fs.readdirSync(path.join(dir, "ios")).some((f) => f.endsWith(".podspec"))).toBe(true);
       for (const m of cfg.apple?.modules ?? []) expect(fs.existsSync(path.join(dir, "ios", `${m}.swift`))).toBe(true);
     }
-    // Instagram Story straight from the app, and the Android bars and tilt sensor. A new name here needs a safe answer on iPhone.
-    expect(androidOnly.sort()).toEqual(["story-share", "system-bars"]);
+    // Instagram Story straight from the app. A new name here needs a safe answer on iPhone.
+    expect(androidOnly.sort()).toEqual(["story-share"]);
   });
 });

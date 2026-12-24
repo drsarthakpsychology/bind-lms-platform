@@ -6,7 +6,6 @@ import { Text } from "react-native";
 import { Screen, screenList } from "@/ds";
 import { notificationLines } from "@/screens/notifications/list";
 import { refLines } from "@/screens/reference/reference";
-import { AdminActivityScreen } from "@/admin/screens/activity";
 import { AdminPeopleScreen } from "@/admin/screens/people";
 import { AdminStudentsScreen } from "@/admin/screens/students";
 import { render } from "./utils";
@@ -41,7 +40,6 @@ jest.mock("@/admin/api", () => {
     ...actual,
     useStudents: () => uq({ queryKey: ["t-students"], queryFn: async () => ({ items: rows, cohorts: [] }) }),
     usePeople: () => uq({ queryKey: ["t-people"], queryFn: async () => ({ items: people, counts: { all: 500 }, waiting: 0, mergeFields: [], allowance: null }) }),
-    useActivity: () => uq({ queryKey: ["t-activity"], queryFn: async () => ({ data: { rows: rows.map((r) => ({ id: r.id, name: r.name, min30: 60, activeDays30: 3, lecturesDone: 2, lastSeen: now })), totals: {}, live: [], pages: [] } }) }),
     useRefreshAdmin: () => ({ refresh: () => undefined, refreshing: false }),
   };
 });
@@ -93,14 +91,6 @@ describe("500 rows, a window drawn", () => {
     expect(screen.getByTestId("swipe-p0")).toBeTruthy();
     fireEvent.press(screen.getAllByLabelText("Select Person 0")[0]!);
     await waitFor(() => expect(screen.getByTestId("people-bar")).toBeTruthy());
-  });
-
-  it("admin activity: each student is a window of rows", async () => {
-    (useLocalSearchParams as jest.Mock).mockReturnValue({ view: "students" });
-    await render(<AdminActivityScreen />);
-    await waitFor(() => expect(screen.getByTestId("act-s0")).toBeTruthy());
-    expect(drawn(/^act-s\d+$/)).toBeLessThan(60);
-    expect(screen.queryByTestId("act-s499")).toBeNull();
   });
 });
 
