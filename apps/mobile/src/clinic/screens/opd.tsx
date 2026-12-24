@@ -158,7 +158,7 @@ export function OpdScreen() {
   };
   return (
     <AreaProvider area="home">
-      <OwnHeader />
+      <OwnHeader drags />
       <Screen area="home" safeTop top={<BackBar home="/home" />} title="My OPD" field={field} footer={formBar ? <StepFooter bar={formBar} /> : prefBar ? <PrefSaveFooter bar={prefBar} /> : undefined} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
         <ClinicLoaded q={q} what="your OPD days" skeleton={<OpdSkeleton />}>
           {(p: OpdPage) => {

@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null }));
 
 import { makeTestDb } from "@/lib/app-api/test-db";
-import { quotaOf } from "../cases";
+import { casesDoneOf } from "../case-count";
 import { addOfflineCases, catchUpRecords, correctCase, correctCaseLog, LOG_VOID, planRecordSync, staffCan, stepMissing } from "./records";
 import { submitCaseLog } from "../student";
 
@@ -102,7 +102,7 @@ describe("offline cases and corrections (admins only)", () => {
     expect(r.ids).toHaveLength(2);
     expect(d.tables.clinic_case_records[0]).toMatchObject({ source: "offline", completion: "verified", paper_due_on: "2026-11-30", case_date: "2026-11-16" });
     expect(d.tables.clinic_opd_events).toHaveLength(1);
-    expect(quotaOf({ base: 7, extras: [], visits: [], casesPerVisit: 2, attended: new Set(), offline: 2 }).done).toBe(2);
+    expect(casesDoneOf([], d.tables.clinic_case_records as never)).toBe(2);
   });
 
   it("a View Admin needs the opd.cases permission; a student never", async () => {

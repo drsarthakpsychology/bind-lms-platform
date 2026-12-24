@@ -7,7 +7,7 @@ import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { useDraft } from "@/lib/hooks/use-draft";
 import { btnPrimary, btnSecondary, card, chip } from "@/lib/games/ui/styles";
-import { MSE_DOMAINS, RISK_LEVELS, type CheckItem, type InterviewGrade, type MseDomain, type RiskLevel, type Submission, type Verdict } from "@/lib/interview-grade/types";
+import { MSE_DOMAINS, RISK_LEVELS, type CheckItem, type InterviewGrade, type MseDomain, type RiskLevel, type Submission, type Verdict } from "@/lib/interview-grade/rubric";
 
 const EMPTY: Submission = {
   mse: Object.fromEntries(MSE_DOMAINS.map((d) => [d.id, ""])) as Record<MseDomain, string>,

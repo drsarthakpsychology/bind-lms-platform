@@ -3,9 +3,21 @@ import { makeTestDb, type TestDb } from "@/lib/app-api/test-db";
 
 vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({ db: null as unknown }));
+// The shared cache as Next runs it: a stale copy is given at once and refreshed behind; a failed refresh keeps it.
+const shop = vi.hoisted(() => ({ kept: new Map<string, unknown>(), stale: false, work: [] as Promise<unknown>[], errors: 0 }));
+vi.mock("next/cache", () => ({
+  unstable_cache: (fn: (...a: string[]) => Promise<unknown>, key: string[]) => async (...a: string[]) => {
+    const k = [...key, ...a].join();
+    const run = () => fn(...a).then((v) => (shop.kept.set(k, v), v));
+    if (!shop.kept.has(k)) return run();
+    const old = shop.kept.get(k);
+    if (shop.stale) shop.work.push(run().catch(() => void shop.errors++));
+    return old;
+  },
+}));
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => h.db }));
 
-import { readPoints } from "./data";
+import { joinPoints, readClosed, readPoints, readRecent, steady } from "./data";
 import { keepWeeklyPoints } from "./keep";
 
 const NOW = new Date("2026-12-23T12:00:00+05:30"); // Wednesday
@@ -120,5 +132,66 @@ describe("kept weeks", () => {
     const db = makeTestDb(t);
     const broken = { from: (x: string) => (x === "prep_answers" ? new Proxy({}, { get: (_t, k, me) => (k === "then" ? (ok: (v: unknown) => unknown) => Promise.resolve({ data: null, error: { message: "TypeError: fetch failed" } }).then(ok) : () => me) }) : db.from(x)) };
     await expect(readPoints(broken as unknown as Admin, NOW)).rejects.toMatchObject({ name: "PointsReadError" });
+  });
+});
+
+describe("the shared count in two parts", () => {
+  const mixed = () => {
+    t.item_stats.push({ item: "blitz:mid", b: 0, n: 9 }, { item: "blitz:new", b: 0, n: 0 }, { item: "blitz:few", b: 2, n: 3 });
+    t.answer_history = [
+      answer({ item: "hard1", last_seen_at: at("2026-11-10") }),
+      answer({ item: "mid", last_seen_at: at("2026-12-21", "23:59") }),
+      answer({ item: "new", last_seen_at: at("2026-12-22", "00:00") }),
+      answer({ item: "few", last_seen_at: at("2026-12-23") }),
+      answer({ item: "again", last_seen_at: at("2026-12-23"), seen_count: 3 }),
+    ];
+    t.prep_answers = [{ user_id: "b", item: "p1", last_at: at("2026-12-15"), right_n: 1, wrong_n: 0 }];
+    t.daily_case_results = [{ id: 1, user_id: "a", mode: "daily", day: "2026-12-21", status: "solved" }, { id: 2, user_id: "b", mode: "daily", day: "2026-12-23", status: "lost" }];
+    t.learn_progress = [{ user_id: "b", history: { "2026-12-14": 20 } }];
+    t.clinic_sessions = [{ id: "s1", date: "2026-12-16", status: "scheduled" }];
+    t.clinic_attendance = [{ id: "x", session_id: "s1", user_id: "a", in_at: at("2026-12-16") }];
+  };
+  const parts = async (db: TestDb, closedAt = NOW) => {
+    const closed = JSON.parse(JSON.stringify(await readClosed(db as unknown as Admin, closedAt)));
+    return joinPoints(closed, JSON.parse(JSON.stringify(await readRecent(closed.from, closed.to, db as unknown as Admin, NOW))), NOW);
+  };
+
+  it("gives the same points as one full count, with an older closed part too, and with kept weeks", async () => {
+    mixed();
+    const db = makeTestDb(t, ["weekly_points"]);
+    const whole = await readPoints(db as unknown as Admin, NOW);
+    expect(of(whole)).toMatchObject({ questions: 4 + 2 + 1 + 1, days: 15 });
+    const flat = (p: typeof whole) => [...p.weeks].map(([w, m]) => [w, [...m].sort()]).sort();
+    expect(flat(await parts(db))).toEqual(flat(whole));
+    expect(flat(await parts(db, new Date("2026-12-20T12:00:00+05:30")))).toEqual(flat(whole));
+    t.weekly_points = [{ week: "2026-12-07", user_id: "a", questions: 7, days: 0, cases: 0, attendance: 0, total: 7, day_mask: 0 }];
+    const kept = makeTestDb(t);
+    expect(flat(await parts(kept))).toEqual(flat(await readPoints(kept as unknown as Admin, NOW)));
+  });
+
+  it("a refresh that fails keeps the old numbers with one warning, and with none to show it rests before asking again", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    let fail = false;
+    let asked = 0;
+    const boom = Object.assign(new Error("points: the answers read failed"), { name: "PointsReadError" });
+    const read = async () => {
+      asked++;
+      await new Promise((r) => setTimeout(r, 1));
+      if (fail) throw boom;
+      return asked;
+    };
+    const get = steady("t1", 1, read);
+    expect(await get()).toBe(1);
+    fail = shop.stale = true;
+    expect(await get()).toBe(1);
+    await Promise.all(shop.work);
+    shop.stale = false;
+    expect(await get()).toBe(1);
+    expect([asked, shop.errors, warn.mock.calls.length]).toEqual([2, 0, 1]);
+
+    const empty = steady("t2", 1, read);
+    for (let i = 0; i < 5; i++) await expect(empty()).rejects.toBe(boom);
+    expect(asked).toBe(3);
+    warn.mockRestore();
   });
 });

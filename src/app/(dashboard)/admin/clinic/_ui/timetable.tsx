@@ -10,6 +10,7 @@ import type { ClinicApplyBody, ClinicApplyResult, ClinicDayNoteBody, ClinicKind,
 import { CLINIC_KINDS } from "@/lib/clinic/types";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, More, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
+import { MoreMenu } from "../../_v2/more-menu";
 import { NewSession, SessionActions, StopRepeat, repeatLine, repeatTag, type SessionDayActions } from "./session-day";
 
 /**
@@ -220,18 +221,25 @@ export function WeeklyTimetable({ cohortId, slots, actions, canWrite, today }: {
                               {actions.stopRepeating ? <StopRepeat slotId={s.id} title={s.title} stop={actions.stopRepeating} /> : null}
                             </>
                           ) : null}
-                          <button
-                            type="button"
-                            className={cn(btn.ghost, "text-status-alert-fg")}
-                            onClick={async () => {
-                              if (!window.confirm(`Take ${WEEKDAYS[s.weekday]} ${timeRange(s.start, s.end)} off this list? It stops repeating. Sessions already made and every mark stay.`)) return;
-                              const x = await actions.deleteSlot(s.id).catch(fail);
-                              if (!x.ok) setMsg({ ok: false, text: x.error });
-                              else router.refresh();
-                            }}
-                          >
-                            Take off the list
-                          </button>
+                          <MoreMenu
+                            label={`More for ${WEEKDAYS[s.weekday]} ${timeRange(s.start, s.end)}`}
+                            items={[
+                              {
+                                label: "Take off the list",
+                                meta: "Past sessions and every mark stay.",
+                                danger: true,
+                                onSelect: async () => {
+                                  if (!window.confirm(`Take ${WEEKDAYS[s.weekday]} ${timeRange(s.start, s.end)} off this list? It stops repeating. Sessions already made and every mark stay.`)) return;
+                                  const x = await actions.deleteSlot(s.id).catch(fail);
+                                  if (!x.ok) setMsg({ ok: false, text: x.error });
+                                  else {
+                                    setMsg({ ok: true, text: "Taken off the list." });
+                                    router.refresh();
+                                  }
+                                },
+                              },
+                            ]}
+                          />
                         </span>
                       ) : null}
                     </div>

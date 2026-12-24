@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { useReducedMotion } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 /**
  * A single chat bubble in the patient conversation. Patient = left, quiet

@@ -53,6 +53,7 @@ export function KitForm({
   sendingLabel = "Sending…",
   how = {},
   startAt = 0,
+  apart = false,
   beforeSend,
   confirm,
   onClose,
@@ -68,6 +69,8 @@ export function KitForm({
   how?: Hows;
   /** Open on this screen: an earlier answer is already given (a link that says what is needed). */
   startAt?: number;
+  /** Every question on its own screen, also in a short form. */
+  apart?: boolean;
   /** More lines on the check screen. */
   beforeSend?: (values: Readonly<Values>) => React.ReactNode;
   /** A promise to tick on the check screen before it can be sent. */
@@ -98,7 +101,7 @@ export function KitForm({
   const topRef = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => () => clearTimeout(timer.current), []);
 
-  const every = React.useMemo(() => formPages(fields), [fields]);
+  const every = React.useMemo(() => formPages(fields, apart), [fields, apart]);
   const lay = (vals: Values) => {
     const asked = new Set(visibleFields(fields, vals).map((f) => f.key));
     const pages = every.map((p) => ({ ...p, fields: p.fields.filter((f) => asked.has(f.key)) })).filter((p) => p.fields.length);

@@ -14,7 +14,7 @@ import { Fetched } from "@/screens/learn/parts";
 import { config } from "@/lib/config";
 import { OnceHint } from "@/lib/once";
 import { openLink } from "@/lib/open";
-import { useVideoCaptureBlock } from "@/lib/screenshots";
+import { keepVideoOnPhone, useScreenCaptured, useVideoCaptureBlock } from "@/lib/screenshots";
 import { fixed, layout, space, useTheme } from "@/theme";
 
 /**
@@ -197,7 +197,22 @@ function MediaPlayer({ m, headers }: { m: Material; headers: Record<string, stri
   useVideoCaptureBlock();
   const player = useVideoPlayer({ uri: fileUrl(m), headers }, (p) => {
     p.staysActiveInBackground = false;
+    keepVideoOnPhone(p);
   });
+  // iPhone: paused and hidden while the screen is recorded or mirrored, like the lecture.
+  const captured = useScreenCaptured();
+  React.useEffect(() => {
+    if (captured) player.pause();
+  }, [captured, player]);
+  if (captured) {
+    return (
+      <View testID="material-captured" style={{ width: "100%", minHeight: 120, backgroundColor: fixed.black, borderRadius: 8, alignItems: "center", justifyContent: "center", padding: space[5] }}>
+        <T center style={{ color: fixed.onVideo }}>
+          Screen recording or mirroring is on, so this is hidden. Turn it off to carry on.
+        </T>
+      </View>
+    );
+  }
   return <VideoView player={player} nativeControls contentFit="contain" allowsPictureInPicture={false} style={{ width: "100%", aspectRatio: m.kind === "audio" ? 3 : 16 / 9, backgroundColor: fixed.black, borderRadius: 8 }} />;
 }
 

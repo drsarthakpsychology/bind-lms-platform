@@ -64,7 +64,7 @@ const D: Draft[] = [
     options: ["12", "20", "24", "120"],
     answer: 1,
     explanation:
-      "Step 1: the sampling interval is k = N/n. Step 2: k = 2400/120 = 20. Step 3: choose a random start between 1 and 20 (say 7), then take every 20th name: 7, 27, 47 and so on, which gives exactly 120 names. 12 and 24 come from dividing the wrong numbers. 120 is the sample size, not the interval.",
+      "Step 1: the sampling interval is k = N/n. Step 2: k = 2400/120 = 20. Step 3: choose a random start between 1 and 20 (say 7), then take every 20th name: 7, 27, 47 and so on, which gives exactly 120 names. 24 divides 2,400 by 100 instead of 120. 12 is half of that and would give 200 names. 120 is the sample size, not the interval.",
     module: "exam-prep",
     ref: "standard sampling",
   },
@@ -116,7 +116,7 @@ const D: Draft[] = [
     options: ["60", "100", "120", "150"],
     answer: 1,
     explanation:
-      "Proportionate allocation gives n_h = n × N_h/N = 300 × 2000/6000 = 100. 150 would be the Hindi stratum (300 × 3000/6000). 60 or 120 come from wrong proportions. Equal allocation, 100 per stratum, happens to give the same figure here only because 300/3 = 100, but the proportionate logic is what the question asks.",
+      "Proportionate allocation gives n_h = n × N_h/N = 300 × 2000/6000 = 100. 150 would be the Hindi stratum (300 × 3000/6000). 60 and 120 are one fifth and two fifths of the sample, but Gujarati speakers are one third of the population. Equal allocation, 100 per stratum, happens to give the same figure here only because 300/3 = 100, but the proportionate logic is what the question asks.",
     module: "exam-prep",
     ref: "standard sampling",
   },
@@ -283,8 +283,8 @@ const D: Draft[] = [
     stem: "What is the main lesson of this episode?",
     options: [
       "Mail surveys are always less accurate than face-to-face interviews",
-      "Quota sampling is superior to probability sampling",
-      "A very large sample cannot correct bias from an unrepresentative sampling frame and self-selected non-response",
+      "Quota sampling gives better results than probability sampling in any survey",
+      "A very large sample cannot correct for a biased frame and self-selected replies",
       "Telephone surveys over-represent poorer voters",
     ],
     answer: 2,
@@ -394,10 +394,10 @@ const D: Draft[] = [
     difficulty: 3,
     type: "numerical",
     stem: "A sample of 100 is drawn without replacement from a population of 500 with σ = 10. Using the finite population correction, the standard error of the mean is approximately:",
-    options: ["0.45", "0.80", "0.89", "1.00"],
+    options: ["0.45", "0.80", "0.90", "1.00"],
     answer: 2,
     explanation:
-      "SE = (σ/√n) × √[(N − n)/(N − 1)] = (10/10) × √(400/499) = 1 × √0.8016 ≈ 0.895, or about 0.89. 1.00 ignores the correction, which matters when n/N is above about 5% (here 20%). 0.80 uses (N − n)/N without the square root. 0.45 is a miscalculation.",
+      "SE = (σ/√n) × √[(N − n)/(N − 1)] = (10/10) × √(400/499) = 1 × √0.8016 ≈ 0.895, or about 0.90. 1.00 ignores the correction, which matters when n/N is above about 5% (here 20%). 0.80 uses (N − n)/N without the square root. 0.45 is √(100/500), the square root of the sampling fraction, not a standard error.",
     module: "exam-prep",
     ref: "Cochran, Sampling Techniques",
   },
@@ -494,8 +494,8 @@ const D: Draft[] = [
     options: [
       "Doubling the number of questionnaires mailed next time",
       "Replacing non-respondents with volunteers from another college",
-      "Reporting the results without comment, because 38% is typical",
-      "Comparing respondents with the full staff list on known characteristics, and comparing early with late respondents on burnout",
+      "Reporting the results without comment, because a 38% response is typical",
+      "Comparing respondents with the staff list, and early with late replies",
     ],
     answer: 3,
     explanation:
@@ -665,7 +665,7 @@ const D: Draft[] = [
     options: ["0.84; not acceptable", "0.92; acceptable", "0.92; not acceptable", "0.98; acceptable"],
     answer: 1,
     explanation:
-      "CR = 1 − errors/total responses = 1 − 16/(20 × 10) = 1 − 16/200 = 0.92. Guttman's criterion is CR ≥ 0.90, so the scale is acceptable. 0.84 divides 16 by 100 instead of 200. 0.98 is a miscalculation. The 'not acceptable' option applies the wrong threshold.",
+      "CR = 1 − errors/total responses = 1 − 16/(20 × 10) = 1 − 16/200 = 0.92. Guttman's criterion is CR ≥ 0.90, so the scale is acceptable. 0.84 divides 16 by 100 instead of 200. 0.98 would need only 4 errors. The 'not acceptable' option applies the wrong threshold.",
     module: "exam-prep",
     ref: "Guttman 1944",
   },

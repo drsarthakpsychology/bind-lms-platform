@@ -163,10 +163,10 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "Groups of six people judge the colour of slides that are all clearly blue but vary in brightness. Two confederates are planted in each group. In one condition, the confederates call every slide 'green'. In another, they call two-thirds of the slides 'green' and one-third 'blue'. In a control condition there are no confederates. Real participants call the slides green on about 8% of trials in the first condition, about 1% in the second and about 0.25% in the control. Later, when tested privately on blue-green colours, participants in the first condition draw the blue-green boundary further towards blue.",
     options: [
-      "Minority influence works only through public compliance",
+      "Minority influence works only through people's public compliance",
       "Minorities have no influence on majorities",
       "Inconsistent minorities are the most influential",
-      "A consistent minority can influence the majority, and the influence can show up in later private judgements (conversion)",
+      "A consistent minority can change even private judgements",
     ],
     answer: 3,
     explanation:
@@ -449,7 +449,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "The results prove that the participants knew the shocks were fake",
       "The results show that people always obey direct orders",
       "The prods had no effect",
-      "Participants continued mainly when the request appealed to the shared goal of the research, not when given a direct order, which fits an engaged-followership account better than blind obedience",
+      "People went on for the shared goal, not because of a direct order",
     ],
     answer: 3,
     explanation:
@@ -571,7 +571,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "In a televised prison study, men were assigned to be guards or prisoners. Unlike the Stanford study, the researchers did not tell the guards how to behave. The guards did not form a strong shared identity and were reluctant to use their power. The prisoners developed a strong group identity and challenged the guards, and the system broke down. Later, some participants tried to set up a strict, authoritarian regime.",
     options: [
-      "Tyranny is not an automatic result of taking on a role; it depends on whether people identify with a group and its leaders' norms",
+      "Tyranny depends on identifying with a group and its leaders' norms",
       "Guards always become brutal when given power",
       "Group identity has no effect on behaviour in prisons",
       "The study shows the original Stanford results were exactly replicated",

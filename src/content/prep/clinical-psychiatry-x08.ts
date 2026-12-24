@@ -135,7 +135,7 @@ export const PART: PrepQuestion[] = [
     "Which approach is most appropriate and best supported for this setting?",
     [
       "Start risperidone to improve communication",
-      "A parent-mediated intervention delivered by trained non-specialist workers, with coaching on communication",
+      "Parent-mediated therapy coached by trained local workers",
       "Wait until school age for formal therapy",
       "A gluten-free, casein-free diet as the main treatment",
     ],
@@ -412,7 +412,7 @@ export const PART: PrepQuestion[] = [
     "During an assessment, a 14-year-old girl discloses that her tuition teacher has been sexually abusing her for months. She begs the psychiatrist not to tell anyone. Her mother is waiting outside.",
     "Under the Protection of Children from Sexual Offences Act 2012, what must the psychiatrist do?",
     [
-      "Report the information to the Special Juvenile Police Unit or local police; failure to report is itself an offence",
+      "Report it to the Special Juvenile Police Unit or local police",
       "Keep the disclosure confidential because she is a patient",
       "Inform only the mother and leave the decision to her",
       "Wait until she turns 18 and can consent to disclosure",
@@ -490,7 +490,7 @@ export const PART: PrepQuestion[] = [
     "What is the most appropriate interpretation?",
     [
       "ADHD, combined presentation; start methylphenidate",
-      "Trauma-related symptoms that can mimic ADHD; assess safety and trauma before diagnosing ADHD",
+      "Possible trauma; assess safety before diagnosing ADHD",
       "Oppositional defiant disorder",
       "Autism spectrum disorder with late presentation",
     ],
@@ -609,7 +609,7 @@ export const PART: PrepQuestion[] = [
       "Start risperidone for challenging behaviour",
       "Diagnose a new psychotic disorder",
       "Use physical restraint to stop head hitting",
-      "Look for physical causes of pain or discomfort, such as dental abscess, before attributing it to behaviour",
+      "Check for pain or illness, such as a dental abscess",
     ],
     3,
     "In people with severe intellectual disability who cannot report symptoms, new challenging behaviour often signals pain or illness; grimacing, holding the jaw and refusing food suggest dental pain, so a physical assessment comes first. Starting an antipsychotic without assessment is poor practice and is discouraged by guidance on overmedication. Restraint does not address the cause. There is no evidence of psychosis.",

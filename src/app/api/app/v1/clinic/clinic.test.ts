@@ -190,6 +190,9 @@ describe("clinic: student schedule", () => {
   });
 });
 
+/** The admin's own Absent on an OPD session: the only thing that makes a day count against them. */
+const markAbsent = (session: string, user = STUDENT_ID) => void G.db.tables.clinic_attendance!.push({ id: `abs-${session}-${user}`, session_id: session, user_id: user, in_at: null, out_at: null, in_method: "manual", out_method: null, note: null, marked_by: ADMIN_ID });
+
 describe("clinic: QR attendance", () => {
   it("a View Admin cannot open the code first; the owner can, then both see it", async () => {
     at(Date.parse("2026-11-16T05:15:00Z")); // 10:45, the class is open
@@ -299,8 +302,12 @@ describe("clinic: QR attendance", () => {
     at(Date.parse("2026-11-16T09:00:00Z")); // 14:30, everything today is over
     G.db.tables.clinic_attendance!.push({ id: "x", session_id: CLASS, user_id: STUDENT_ID, in_at: "2026-11-16T05:00:00Z", out_at: "2026-11-16T07:30:00Z", in_method: "qr", out_method: "qr", note: null, marked_by: null });
     const r = await get(myAttendance, "/clinic/attendance", T.student);
-    // The missed assigned OPD day counts as a leave (not an absence) and is left out of the percent.
-    expect(r.data.summary).toMatchObject({ required: 3, attended: 1, absent: 1, onLeave: 1, counted: 2, countedPresent: 1, percent: 50, minutes: 150 });
+    // Two OPD days are over and nobody marked them: in no count, and they say so.
+    expect(r.data.summary).toMatchObject({ required: 1, attended: 1, absent: 0, onLeave: 0, counted: 1, countedPresent: 1, percent: 100, minutes: 150 });
+    expect(r.data.sessions.filter((x: { my: { notMarked?: boolean } }) => x.my.notMarked).map((x: { id: string; my: { status: string } }) => [x.id, x.my.status])).toEqual([[OPD, "upcoming"], [PAST_OPD, "upcoming"]]);
+    // Marked Absent: the past day is an absence, in the percent, and no leave.
+    markAbsent(PAST_OPD);
+    expect((await get(myAttendance, "/clinic/attendance", T.student)).data.summary).toMatchObject({ required: 2, absent: 1, onLeave: 0, percent: 50 });
   });
 });
 
@@ -350,11 +357,13 @@ describe("clinic: leave", () => {
     expect(String(bell[0]!.body)).toContain("Take care");
 
     // The session shows "on leave"; the balance counts it.
+    markAbsent(PAST_OPD);
+    markAbsent(OPD);
     at(Date.parse("2026-11-17T09:00:00Z"));
     const w = await get(week, "/clinic/week", T.student);
     expect(w.data.days[1].sessions[0].my.status).toBe("on_leave");
     const mine = await get(myLeave, "/clinic/leave", T.student);
-    expect(mine.data.balance).toMatchObject({ allowance: 3, used: 3, left: 0 }); // the approved leave + two missed OPD days (13th and 16th)
+    expect(mine.data.balance).toMatchObject({ allowance: 3, used: 1, left: 2 }); // the approved leave only: Absent days are no leaves
 
     // Round 12: a decision can be changed, with a note, and the student is told.
     const id = asked.data.id as string;
@@ -368,10 +377,10 @@ describe("clinic: leave", () => {
     const told = G.db.tables.notifications!.filter((n) => n.user_id === STUDENT_ID);
     expect(told.at(-1)).toMatchObject({ title: "Leave decision changed" });
     expect(String(told.at(-1)!.body)).toContain("changed to not approved. No certificate came");
-    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 2, left: 1 });
+    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 0, left: 3 });
     const back = await change({ decision: "approve", change: true, note: "Certificate came" });
     expect(back.data.status).toBe("approved");
-    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 3, left: 0 });
+    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 1, left: 2 });
   });
 
   it("beyond allowance: approved is excused like any leave; bulk approve and reject; Undo puts it back to waiting", async () => {
@@ -420,9 +429,12 @@ describe("clinic: leave", () => {
     expect(opd.my).toMatchObject({ status: "on_leave", missedOpd: false });
     const roster = await get(live, `/clinic/admin/sessions/${OPD}/attendance`, T.admin, { id: OPD });
     expect(roster.data.rows.find((r: { userId: string }) => r.userId === STUDENT_ID).status).toBe("on_leave");
-    // A stretch still waiting excuses nothing: the missed days count as leaves.
+    // A stretch still waiting excuses nothing: days marked Absent are absences, never leaves.
+    markAbsent(PAST_OPD);
+    markAbsent(OPD);
     G.db.tables.clinic_opd_away_ranges![0]!.status = "pending";
-    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 2 });
+    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 0 });
+    expect((await get(myAttendance, "/clinic/attendance", T.student)).data.sessions.find((x: { id: string }) => x.id === OPD).my).toMatchObject({ status: "absent", mark: "absent" });
   });
 
   it("early leave: free, inside the session's time, once", async () => {
@@ -454,20 +466,44 @@ describe("clinic: leave", () => {
     expect((await cancelLeave(appReq(`/clinic/leave/${id}`, { token: T.student, method: "DELETE" }), params({ id })).then(read)).status).toBe(409);
   });
 
-  it("a missed assigned OPD day becomes a used leave, and a late case log takes it back", async () => {
-    const r = await get(myLeave, "/clinic/leave", T.student);
-    const missed = r.data.requests.filter((x: { kind: string }) => x.kind === "missed");
-    expect(missed).toHaveLength(1);
-    expect(missed[0]).toMatchObject({ status: "approved", overLimit: true, cost: 1 });
-    expect(r.data.balance.used).toBe(1);
-    // Reading again adds nothing.
-    await get(myLeave, "/clinic/leave", T.student);
-    expect(G.db.tables.clinic_leave_requests!.filter((x) => x.kind === "missed")).toHaveLength(1);
-    // The student sends the number of cases: it waits for the admin (nothing counts yet), and the day is no longer missed.
-    const log = await send(sendLog, "/clinic/opd/logs", T.student, { assignmentId: ASSIGN_PAST, cases: 2 });
-    expect(log.data.log).toBeFalsy();
-    expect(G.db.tables.clinic_case_logs).toHaveLength(0);
-    expect(G.db.tables.clinic_leave_requests!.filter((x) => x.kind === "missed")).toHaveLength(0);
+  it("an OPD day nobody marked counts for nothing; the admin sees it to mark, and one marked student changes nothing for the others", async () => {
+    // A leave row an older version made for that day stays in the database but costs nothing and is not listed.
+    G.db.tables.clinic_leave_requests!.push({ id: "old", user_id: STUDENT_ID, cohort_id: COHORT, kind: "missed", session_ids: [], leave_at: null, reason: "Missed an assigned OPD day", status: "approved", over_limit: true, assignment_id: ASSIGN_PAST, decided_by: null, decided_at: null, decision_note: null, created_at: "2026-11-14T00:00:00Z" });
+    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 0 });
+    expect((await get(myLeave, "/clinic/leave", T.student)).data.requests).toEqual([]);
+    G.db.tables.clinic_opd_assignments!.push({ id: "a5a5a5a5-0000-4000-8000-000000000077", cohort_id: COHORT, user_id: PEER, date: "2026-11-13", batch: "morning", state: "published", source: "new", published_at: null });
+    const seen = async () => (await get(overview, "/clinic/admin/overview", T.view)).data;
+    expect((await seen()).toMark).toEqual([{ sessionId: PAST_OPD, date: "2026-11-13", batch: "morning", count: 2, waiting: 0, left: 2, label: "Mark OPD: Fri morning, 2 students" }]);
+    expect((await seen()).logsDue).toBe(0);
+    markAbsent(PAST_OPD, PEER);
+    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 0 });
+    expect((await get(myAttendance, "/clinic/attendance", T.peer)).data.summary.absent).toBe(1);
+    expect((await seen()).toMark).toMatchObject([{ count: 1, label: "Mark OPD: Fri morning, 1 student" }]);
+    markAbsent(PAST_OPD);
+    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance).toMatchObject({ used: 0 });
+    expect((await seen()).toMark).toBeUndefined();
+    // Today's session joins the next day (they can still send), or at once when someone sent.
+    at(Date.parse("2026-11-16T09:00:00Z"));
+    expect((await seen()).toMark).toBeUndefined();
+    at(Date.parse("2026-11-17T03:00:00Z"));
+    expect((await seen()).toMark).toMatchObject([{ sessionId: OPD, count: 1 }]);
+  });
+
+  it("an OPD day marked Absent stays Absent the next day too: in the percent, no leave used, taken back when the mark goes", async () => {
+    at(Date.parse("2026-11-16T09:00:00Z"));
+    markAbsent(OPD);
+    for (const when of ["2026-11-16T09:00:00Z", "2026-11-17T01:00:00Z", "2026-11-20T09:00:00Z"]) {
+      at(Date.parse(when));
+      const a = await get(myAttendance, "/clinic/attendance", T.student);
+      expect(a.data.sessions.find((x: { id: string }) => x.id === OPD).my).toMatchObject({ status: "absent", mark: "absent" });
+      expect((await get(myOpd, "/clinic/opd", T.student)).data.visits.find((v: { sessionId: string }) => v.sessionId === OPD).state).toBe("absent");
+      const roster = await get(live, `/clinic/admin/sessions/${OPD}/attendance`, T.admin, { id: OPD });
+      expect(roster.data.rows.find((r: { userId: string }) => r.userId === STUDENT_ID)).toMatchObject({ status: "absent", markedAbsent: true });
+    }
+    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance.used).toBe(0);
+    expect(G.db.tables.clinic_leave_requests!).toHaveLength(0);
+    G.db.tables.clinic_attendance = [];
+    expect((await get(myAttendance, "/clinic/attendance", T.student)).data.sessions.find((x: { id: string }) => x.id === OPD).my).toMatchObject({ notMarked: true });
   });
 });
 
@@ -481,13 +517,13 @@ describe("clinic: OPD for students", () => {
     expect(o.data.batch).toBe("morning");
   });
 
-  it("case log: absent counts as a leave; a future day is refused; another student's day is not found", async () => {
+  it("case log: absent is an absence; a future day is refused; another student's day is not found", async () => {
     const named = await send(sendLog, "/clinic/opd/logs", T.student, { assignmentId: ASSIGN_PAST, cases: 1, note: "Name: Asha, 9876543210" });
     expect(named.status).toBe(400);
     expect(JSON.stringify(named)).not.toContain("9876543210");
     const a = await send(sendLog, "/clinic/opd/logs", T.student, { assignmentId: ASSIGN_PAST, cases: 3, absent: true, note: "Fever" });
     expect(a.data).toMatchObject({ state: "absent", log: { cases: 0, absent: true, note: "Fever" } });
-    expect(G.db.tables.clinic_leave_requests!.filter((x) => x.kind === "missed")).toHaveLength(1);
+    expect((await get(myLeave, "/clinic/leave", T.student)).data.balance.used).toBe(0);
     expect((await send(sendLog, "/clinic/opd/logs", T.peer, { assignmentId: ASSIGN_PAST, cases: 1 })).status).toBe(404);
     G.db.tables.clinic_opd_assignments!.push({ id: "a5a5a5a5-0000-4000-8000-000000000009", cohort_id: COHORT, user_id: STUDENT_ID, date: "2026-11-20", batch: "morning", state: "published", source: "new", published_at: null });
     expect((await send(sendLog, "/clinic/opd/logs", T.student, { assignmentId: "a5a5a5a5-0000-4000-8000-000000000009", cases: 1 })).status).toBe(400);
@@ -497,8 +533,9 @@ describe("clinic: OPD for students", () => {
     await send(setQuotas, "/clinic/admin/opd/quotas", T.admin, { cohortId: COHORT, base: 7 }, "PUT");
     await send(addExtra, "/clinic/admin/opd/extras", T.admin, { cohortId: COHORT, userId: STUDENT_ID, count: 2, note: "paid 12 Nov" });
     const r = await get(myOpd, "/clinic/opd", T.student);
-    expect(r.data.quota).toMatchObject({ base: 7, total: 9, done: 0, pending: 9 });
-    expect(r.data.visits.map((v: { state: string }) => v.state)).toEqual(["missed", "today"]);
+    expect(r.data.quota).toMatchObject({ base: 7, total: 9, done: 0, pending: 7 }); // the unmarked day may have been done
+    expect(r.data.visits.map((v: { state: string }) => v.state)).toEqual(["due", "today"]);
+    expect(r.data.visits[0].notMarked).toBe(true);
     expect(r.data.casesPerVisit).toBe(2);
   });
 });
@@ -588,6 +625,7 @@ describe("clinic: the OPD generator end to end", () => {
   });
 
   it("generate a draft, see who has no batch, publish, generate again keeps days", async () => {
+    markAbsent(PAST_OPD);
     const draft = await send(generate, "/clinic/admin/opd/generate", T.admin, { cohortId: COHORT });
     expect(draft.status).toBe(200);
     expect(draft.data.state).toBe("draft");
@@ -634,17 +672,18 @@ describe("clinic: the OPD generator end to end", () => {
 
   it("quotas list, trackers, one student's page, reminders", async () => {
     at(Date.parse("2026-11-16T09:00:00Z")); // 14:30
+    markAbsent(PAST_OPD);
     G.db.tables.clinic_attendance!.push({ id: "x", session_id: OPD, user_id: STUDENT_ID, in_at: "2026-11-16T02:30:00Z", out_at: "2026-11-16T04:30:00Z", in_method: "qr", out_method: "qr", note: null, marked_by: null });
     const q = await get(quotas, `/clinic/admin/opd/quotas?cohort=${COHORT}`, T.view);
     expect(q.data.rows.find((r: { userId: string }) => r.userId === STUDENT_ID)).toMatchObject({ batch: "morning", quota: { total: 8, done: 0, pending: 8 }, visitsPlanned: 1 });
     const t = await get(trackers, `/clinic/admin/trackers?cohort=${COHORT}`, T.view);
     const row = t.data.rows.find((r: { userId: string }) => r.userId === STUDENT_ID);
-    expect(row.visits).toMatchObject({ planned: 2, missed: 1 });
-    expect(row.leave.used).toBe(1);
+    expect(row.visits).toMatchObject({ planned: 2, absent: 1, missed: 0 });
+    expect(row.leave.used).toBe(0);
     expect(row.attendance.attended).toBe(1);
     const d = await get(student, `/clinic/admin/students/${STUDENT_ID}?cohort=${COHORT}`, T.view, { id: STUDENT_ID });
     expect(d.data.visits).toHaveLength(2);
-    expect(d.data.leave.map((l: { kind: string }) => l.kind)).toEqual(["missed"]);
+    expect(d.data.leave.map((l: { kind: string }) => l.kind)).toEqual([]);
     expect((await get(student, `/clinic/admin/students/${OUTSIDER}?cohort=${COHORT}`, T.view, { id: OUTSIDER })).status).toBe(404);
     const rem = await send(remind, "/clinic/admin/opd/remind", T.admin, { cohortId: COHORT });
     expect(rem.data.notified).toBe(1);

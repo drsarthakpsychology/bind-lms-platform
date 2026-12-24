@@ -62,7 +62,7 @@ const VIDEO: Record<EditorLecture["video"], { label: string; tone: Tone } | null
 export const LECTURE_CHIPS: FindChip<EditorLecture>[] = [
   { id: "all", label: "All" },
   { id: "hidden", label: "Hidden", test: (l) => l.status === "hidden" },
-  { id: "soon", label: "Yet to be live", test: (l) => l.status === "live" },
+  { id: "soon", label: "Coming soon", test: (l) => l.status === "live" },
   { id: "novideo", label: "No video", test: (l) => l.video !== "ready" },
   { id: "task", label: "Task to set up", test: (l) => l.needsTask && !l.task },
 ];
@@ -236,7 +236,7 @@ export function LectureList({
   const find = useListFind({ items: inCohort, person: asPerson, chips: LECTURE_CHIPS, defaultChip: "all", initial: findFirst });
   const rows = find.rows;
   const unshared = React.useMemo(() => lectures.filter((l) => !l.sharedWith.length).length, [lectures]);
-  const cohortName = cohort === "none" ? "no cohort" : cohorts.find((c) => c.id === cohort)?.name;
+  const cohortName = cohort === "none" ? "no batch" : cohorts.find((c) => c.id === cohort)?.name;
 
   const weeks = React.useMemo(() => {
     const m = new Map<number, EditorLecture[]>();
@@ -306,7 +306,7 @@ export function LectureList({
             <>
               {cohorts.length ? (
                 <select aria-label="Show lectures for" value={cohort} onChange={(e) => pickCohort(e.target.value)} className={cn(control, "max-w-[7.5rem] sm:max-w-none")}>
-                  <option value="">All cohorts</option>
+                  <option value="">All batches</option>
                   {cohorts.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.status === "ended" ? `${c.name} (ended)` : c.name}
@@ -362,7 +362,7 @@ export function LectureList({
         )
       ) : rows.length === 0 ? (
         <Empty>
-          {find.query.trim() || find.chip !== "all" ? "No lecture matches." : cohort === "none" ? "Every lecture is shared with at least one cohort." : `No lectures for ${cohortName ?? "this cohort"} yet.`}{" "}
+          {find.query.trim() || find.chip !== "all" ? "No lecture matches." : cohort === "none" ? "Every lecture is shared with at least one batch." : `No lectures for ${cohortName ?? "this batch"} yet.`}{" "}
           <button
             type="button"
             onClick={() => {
@@ -569,7 +569,7 @@ function LectureRow({
           </div>
         ) : (
           <div className="col-span-2 lg:col-span-1 lg:col-start-3 lg:row-start-1">
-            <Status tone={l.status === "unlocked" ? "ok" : l.status === "live" ? "warn" : "quiet"}>{l.status === "unlocked" ? "Unlocked" : l.status === "live" ? "Yet to be live" : "Hidden"}</Status>
+            <Status tone={l.status === "unlocked" ? "ok" : l.status === "live" ? "warn" : "quiet"}>{l.status === "unlocked" ? "Open" : l.status === "live" ? "Coming soon" : "Hidden"}</Status>
           </div>
         )}
       </div>

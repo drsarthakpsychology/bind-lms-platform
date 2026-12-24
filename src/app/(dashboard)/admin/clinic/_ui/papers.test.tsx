@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { filterButton, filterChoices, pickFilter } from "@/components/filters/testing";
 import type { ClinicOpdAdminPaper, ClinicOpdAdminPapers } from "@/lib/app-api/contract";
 import type { PapersActions } from "./board-actions";
 import { filterFrom, missingState, papersHref, sizeText } from "./papers-logic";
@@ -74,11 +75,21 @@ describe("papers words", () => {
 describe("PapersList", () => {
   it("quick filters carry their counts; search finds one student; missing papers show on Missing", async () => {
     render(<PapersList data={data()} filters={filters} today="2026-12-20" />);
-    expect(screen.getByRole("link", { name: /To review\s*2/ }).getAttribute("aria-current")).toBe("page");
+    expect(filterChoices("Show")[0]).toBe("To review 2");
+    // The list opens on papers to review, so the line says so though no filter is on.
+    expect(screen.getByText("To review")).toBeTruthy();
+    expect(filterButton().getAttribute("aria-label")).toBe("Filter");
     fireEvent.change(screen.getByPlaceholderText("Find a student"), { target: { value: "me" } });
     await waitFor(() => expect(screen.queryByText("Asha Rao")).toBeNull());
     expect(screen.getByText("Meera Shah")).toBeTruthy();
     expect(screen.queryByText("Ravi Kumar")).toBeNull();
+  });
+
+  it("Filter goes to the address of that choice, and dates are in the same panel", () => {
+    render(<PapersList data={data()} filters={{ ...filters, from: "2026-12-01" }} today="2026-12-20" />);
+    expect(screen.getByText("To review, From 1 Dec 2026")).toBeTruthy();
+    pickFilter(/^Late/);
+    expect(push).toHaveBeenCalledWith(papersHref({ cohort: C, show: "late", from: "2026-12-01" }));
   });
 
   it("Missing lists cases with no paper and the late date", () => {

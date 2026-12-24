@@ -1,3 +1,5 @@
+import type { DoubtPlace } from "@/api/contract";
+import { AskHere } from "@/screens/doubts/ask-here";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -29,7 +31,7 @@ const RIGHT = ["Yes, that fits", "That's it", "Spot on", "Exactly"];
  * hears `onDone` once, when the step is settled. Returns the three pieces the
  * shell needs: the body for the layer, the pinned button, and the sheet.
  */
-export function useStepPlay({ step, check, onDone, onNext, nextLabel = "Next", retry = true, win, kicker, seed = 0, resetKey, ids: tid = {} }: { step: Step; /** Grade the pick. Null means it did not go through (no connection): nothing is counted. */ check: (picked: string[]) => Promise<StepKey | null> | StepKey | null; onDone?: (r: StepResult) => void; onNext: () => void; nextLabel?: string; /** Allow one more try after a wrong pick (never when fewer than four options are left). */ retry?: boolean; /** Sparks on the verdict when right: only for a real win (the last step of a case). */ win?: boolean; kicker?: string; seed?: number; /** A new value starts the step afresh (the next question in the same screen). */ resetKey?: string | number; /** testIDs the screen has always used: options are `${option}-0`..., the next button `next`. */ ids?: { option?: string; next?: string } }) {
+export function useStepPlay({ step, check, onDone, onNext, nextLabel = "Next", retry = true, win, kicker, seed = 0, resetKey, ids: tid = {}, place }: { /** Where this step is: puts "Ask a doubt" under the answer, carrying the question, the pick and the right answer. */ place?: Omit<DoubtPlace, "q">; step: Step; /** Grade the pick. Null means it did not go through (no connection): nothing is counted. */ check: (picked: string[]) => Promise<StepKey | null> | StepKey | null; onDone?: (r: StepResult) => void; onNext: () => void; nextLabel?: string; /** Allow one more try after a wrong pick (never when fewer than four options are left). */ retry?: boolean; /** Sparks on the verdict when right: only for a real win (the last step of a case). */ win?: boolean; kicker?: string; seed?: number; /** A new value starts the step afresh (the next question in the same screen). */ resetKey?: string | number; /** testIDs the screen has always used: options are `${option}-0`..., the next button `next`. */ ids?: { option?: string; next?: string } }) {
   const [picked, setPicked] = React.useState<string[]>([]);
   const [tried, setTried] = React.useState<string[]>([]);
   const [hints, setHints] = React.useState(0);
@@ -65,6 +67,7 @@ export function useStepPlay({ step, check, onDone, onNext, nextLabel = "Next", r
     [locked, multi],
   );
 
+  const textOf = (ids: readonly string[]) => step.options.filter((o) => ids.includes(o.id)).map((o) => o.text).join(", ") || undefined;
   const settle = (k: StepKey, mine: string[], n: number, outcome: StepResult["outcome"]) => {
     setKey(k);
     onDone?.({ picked: mine, key: k, score: scoreStep(k, mine, optIds, hints, n), firstRight: outcome === "right" && n === 1, tries: n, hints, outcome });
@@ -127,6 +130,7 @@ export function useStepPlay({ step, check, onDone, onNext, nextLabel = "Next", r
         </T>
       ) : null}
       {key ? <Feedback answerKey={key} /> : null}
+      {key && place ? <AskHere key={step.id} place={{ ...place, q: { key: step.id, text: step.prompt, right: textOf(bestOf(key)), pick: textOf(picked) } }} /> : null}
     </View>
   );
   const thumb = key ? open ? null : <Button label={nextLabel} onPress={onNext} testID={tid.next ?? "player-next"} /> : <Button label={multi ? "Check my ticks" : "Check"} disabled={!picked.length} busy={busy} onPress={() => runCheck()} testID="player-check" />;

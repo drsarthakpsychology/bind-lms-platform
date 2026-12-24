@@ -6,7 +6,6 @@ import { cancelLeave, loadMyLeave, requestEarly, requestLeave } from "../_clinic
 import { ClinicNotReady } from "../_clinic/not-ready";
 import { loadMyOnline, requestOnline, withdrawOnline } from "../_clinic/online-bridge";
 import { removeMyAwayStretch, saveMyAwayStretch } from "../opd/actions";
-import { blocksOn } from "@/lib/ui/v2-server";
 import { getSession } from "@/lib/auth/session";
 import { myBatchEnded } from "@/lib/cohorts/ended-server";
 
@@ -19,12 +18,10 @@ const VIEWS: LeaveView[] = ["leave", "online", "requests"];
 
 /** Leaves left, ask for leave (sessions or days off OPD) or to leave early, my requests, and attend a class online (watch the recording). */
 export default async function LeavePageRoute({ searchParams }: { searchParams: Promise<{ view?: string; day?: string }> }) {
-  const [leave, online, ended, sp, blocks, session] = await Promise.all([loadMyLeave(), loadMyOnline(), myBatchEnded(), searchParams, blocksOn(), getSession()]);
-  // The title is the name of the row or tile that opened the page.
-  const title = blocks ? "I can't come" : "Leave";
+  const [leave, online, ended, sp, session] = await Promise.all([loadMyLeave(), loadMyOnline(), myBatchEnded(), searchParams, getSession()]);
   if (!leave.ok) {
     return (
-      <PageFrame title={title}>
+      <PageFrame title="Leave">
         <ClinicNotReady error={leave.error} />
       </PageFrame>
     );
@@ -33,7 +30,7 @@ export default async function LeavePageRoute({ searchParams }: { searchParams: P
   // Online attendance: quiet (nothing shown) until it is switched on, and closed once the batch has ended.
   const onlineData = !ended && online.ok && online.data.ready && online.data.cohortId ? online.data : undefined;
   return (
-    <PageFrame title={title}>
+    <PageFrame title="Leave">
       <LeavePage
         data={leave.data}
         upcoming={leave.data.upcoming ?? []}

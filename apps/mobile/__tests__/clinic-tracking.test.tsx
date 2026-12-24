@@ -110,7 +110,7 @@ describe("the session screen", () => {
     await fireEvent.press(screen.getByTestId("session-pick"));
     await wf(() => expect(screen.getByTestId("roster-u-student-check")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("roster-u-student-check"));
-    await fireEvent.press(await screen.findByTestId("picked-more"));
+    await fireEvent.press(await screen.findByTestId("action-more"));
     await wf(() => expect(screen.getByTestId("picked-in")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("picked-in"));
     await wf(() => expect(screen.getByTestId("bulk-time")).toBeTruthy());
@@ -163,14 +163,12 @@ describe("end of session presses", () => {
     }
   });
 
-  it("Give full attendance to everyone expected: in at the start, out at the end, on time", async () => {
+  it("Mark everyone present: everyone expected: in at the start, out at the end, on time", async () => {
     // A session that is over (yesterday), so the result does not depend on the clock.
     const c = classToday();
     Object.assign(c, { date: L.addDays(L.todayIST(), -1), start: "08:00", end: "09:00" });
     params.mockReturnValue({ id: c.id });
     await render(<AdminSessionScreen />);
-    await wf(() => expect(screen.getByTestId("session-more")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("session-more"));
     await wf(() => expect(screen.getByTestId("session-full")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("session-full"));
     await wf(() => expect(screen.getByTestId("end-expected")).toBeTruthy());

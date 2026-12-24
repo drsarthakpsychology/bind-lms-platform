@@ -427,10 +427,10 @@ export const QUESTIONS_5: PrepQuestion[] = [
     passage:
       "After a logical reasoning test, students estimated their percentile rank. Students who actually scored in the bottom quarter (average actual percentile 12) estimated they were at about the 60th percentile. Students in the top quarter (average actual percentile 86) estimated they were at about the 70th percentile.",
     options: [
-      "The weakest performers greatly overestimated themselves, while the strongest slightly underestimated themselves",
+      "The weakest performers overestimated themselves the most",
       "All students were accurate",
       "All students underestimated themselves",
-      "The strongest students overestimated themselves most",
+      "The strongest students overestimated themselves the most",
     ],
     answer: 0,
     explanation:
@@ -945,10 +945,10 @@ export const QUESTIONS_5: PrepQuestion[] = [
     passage:
       "After carbon monoxide poisoning damaged her lateral occipital cortex, patient DF could not say whether a slot in front of her was horizontal or vertical, and she could not match its orientation by turning a card. Yet when asked to post the card through the slot, she rotated her hand accurately and posted it smoothly.",
     options: [
-      "Vision for action (dorsal stream) can work even when conscious recognition of form (ventral stream) is badly impaired",
+      "Vision for action can work even when recognising form is impaired",
       "DF was blind",
       "DF had damage only to motor cortex",
-      "Perception and action always depend on the same visual system",
+      "Perception and action always depend on one and the same visual system",
     ],
     answer: 0,
     explanation:
@@ -1007,9 +1007,9 @@ export const QUESTIONS_5: PrepQuestion[] = [
     passage:
       "In the Iowa Gambling Task, players choose cards from four decks. Two decks give large rewards but larger occasional losses; two give small rewards and small losses and are better in the long run. Healthy players gradually shift to the safe decks and show skin-conductance responses before picking a risky card, even before they can say which decks are bad. Patients with ventromedial prefrontal damage keep choosing the risky decks and show no such anticipatory responses, although they can later describe which decks are risky.",
     options: [
-      "The patients had poor long-term memory for the rules",
+      "The patients had poor long-term memory for the task's rules",
       "The patients were not motivated by money",
-      "Bodily emotional signals ('somatic markers') normally guide decisions before conscious knowledge, and ventromedial prefrontal damage removes this guidance",
+      "Bodily emotional signals normally guide risky choices",
       "Healthy players were simply lucky",
     ],
     answer: 2,

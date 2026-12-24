@@ -766,7 +766,7 @@ export const PART: PrepQuestion[] = [
       "A 24-year-old woman with bipolar I disorder has been stable on valproate 1000 mg/day for 3 years, prescribed before current restrictions. She has just married and plans a pregnancy within a year. Two previous trials of lithium failed due to severe tremor and nausea at low levels. She has had one psychotic manic episode requiring admission.",
     stem: "What is the most appropriate plan?",
     options: [
-      "Specialist review to switch gradually to an alternative such as an antipsychotic or lamotrigine before conception, with contraception until then",
+      "Specialist review to switch before conception, with contraception",
       "Continue valproate and add high-dose folic acid",
       "Stop valproate abruptly today",
       "Continue valproate and advise her that risk only applies above 1500 mg",
@@ -810,7 +810,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Lithium toxicity",
       "Carbamazepine toxicity, since the level is high",
-      "Carbamazepine-induced hyponatraemia, worsened by the diuretic and age",
+      "Low sodium from carbamazepine, worsened by furosemide",
       "Hypercalcaemia from hyperparathyroidism",
     ],
     answer: 2,
@@ -832,7 +832,7 @@ export const PART: PrepQuestion[] = [
       "Gabapentin as monotherapy",
       "Lamotrigine titrated over 6 weeks",
       "Sertraline to treat underlying depression",
-      "An antipsychotic such as olanzapine or haloperidol, with a short-term benzodiazepine if needed",
+      "An antipsychotic, with a short-term benzodiazepine",
     ],
     answer: 3,
     explanation:

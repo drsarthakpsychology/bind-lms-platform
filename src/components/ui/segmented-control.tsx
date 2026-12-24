@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion } from "@/lib/motion";
+import { SlideMark } from "@/components/ui/slide-mark";
 
 import { cn } from "@/lib/utils";
 import { segmentGroup, segmentItem } from "@/components/design-system/segment";
@@ -12,7 +12,7 @@ import { segmentGroup, segmentItem } from "@/components/design-system/segment";
  * either-or switch in the app (segmentGroup / segmentItem in
  * design-system/segment.ts).
  *
- * The active fill slides between segments via a layout-animated indicator.
+ * The active fill slides between segments (SlideMark).
  * Accessible as a group of toggle buttons (role="group" + aria-pressed per
  * segment) rather than tabs.
  */
@@ -31,8 +31,6 @@ export function SegmentedControl<T extends string>({
   className?: string;
   disabled?: boolean;
 }) {
-  const reduce = useReducedMotion();
-
   return (
     <div
       role="group"
@@ -50,18 +48,9 @@ export function SegmentedControl<T extends string>({
             aria-pressed={isActive}
             className={segmentItem(false, isActive ? "text-background hover:bg-transparent" : undefined)}
           >
-            {/* Sliding active fill: same layoutId across the group, so it
-                animates to whichever segment is active. */}
-            {isActive && (
-              <motion.span
-                layoutId={`segmented-${label}`}
-                aria-hidden
-                className="absolute inset-0 rounded-sm bg-foreground"
-                transition={
-                  reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }
-                }
-              />
-            )}
+            {/* Sliding active fill: one per group, it slides to whichever
+                segment is active. */}
+            {isActive && <SlideMark group={`segmented-${label}`} className="absolute inset-0 rounded-sm bg-foreground" />}
             <span className="relative z-10 inline-flex items-center gap-1.5">{option.label}</span>
           </button>
         );

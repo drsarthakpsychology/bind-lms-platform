@@ -1,9 +1,11 @@
 import "server-only";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import { allRows } from "@/lib/db/all-rows";
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import type { ClinicMyLeaveDaysOff, ClinicOpdAdminAwayRangeResult, ClinicOpdAwayRange, ClinicOpdAwayRangeResult, ClinicOpdAwayRangeStatus } from "@/lib/app-api/contract";
 import { cohortStudents, type Db } from "../data";
+import { leaveFollowsStretch } from "../away-leave";
 import { addDays, daysBetween, isDate, localDate, weekday } from "../time";
 import { fmtDay } from "./explain";
 import { cohortCompleted, completedText, markOpdDirty, OPD_NOT_READY } from "./guard";
@@ -272,6 +274,7 @@ export async function addMyRange(db: Db, userId: string, body: { cohortId?: stri
   } else range = res.data?.[0] && shown(res.data[0]) ? rangeView(res.data[0]) : null;
   await recordEvent(db, { cohort_id: m.cohortId, user_id: userId, entity: "student", action: "availability", actor: userId, after: { awayFrom: from, awayTo: to, status }, reason });
   if (blocks(status)) await markOpdDirty(db, m.cohortId, "availability", now);
+  if (range && status === "pending") tellAdminsWaiting(db, { kind: "requests_waiting", cohortId: m.cohortId, userId, what: "OPD leave" });
   const plan = await myOpdPlan(db, userId, m.cohortId, now);
   if (!plan) throw new ApiFail("unavailable", OPD_NOT_READY);
   return { range, plan };
@@ -335,6 +338,7 @@ export async function adminAddRange(db: Db, actor: string, body: { cohortId: str
       .select("*"),
   );
   if (!row || !shown(row)) throw new Error("the stretch was not saved");
+  await leaveFollowsStretch(db, row, actor, now);
   await recordEvent(db, { cohort_id: body.cohortId, user_id: body.userId, entity: "student", action: "availability", actor, after: { awayFrom: from, awayTo: to, status }, reason: body.reason ?? null });
   if (blocks(status)) await markOpdDirty(db, body.cohortId, "availability", now);
   return adminView(row);
@@ -355,17 +359,18 @@ export async function adminPatchRange(db: Db, actor: string, id: string, body: {
   if (body.reason !== undefined) patch.reason = body.reason?.trim().slice(0, 300) || null;
   const row = await write(db, db.from("clinic_opd_away_ranges").update(patch).eq("id", id).select("*"));
   if (!row || !shown(row)) throw new ApiFail("not_found", "That stretch of days away was not found. Reload and try again.");
+  const uses = await leaveFollowsStretch(db, row, actor, now);
   await recordEvent(db, { cohort_id: r.cohort_id, user_id: r.user_id, entity: "student", action: "availability", actor, before: { awayFrom: r.from_date, awayTo: r.to_date, status: r.status }, after: { awayFrom: from, awayTo: to, status: row.status } });
   if (blocks(r.status) || blocks(row.status) || r.from_date !== from || r.to_date !== to) await markOpdDirty(db, r.cohort_id, "availability", now);
-  // A stretch the student asked for: tell them the decision (approved days off are excused, no penalty).
+  // A stretch the student asked for: tell them the decision (approved days off are excused; after publishing each OPD day uses one leave).
   if (r.created_by === r.user_id && body.status && body.status !== r.status) {
     const days = from === to ? fmtDay(from) : `${fmtDay(from)} to ${fmtDay(to)}`;
     const said =
       body.status === "approved"
-        ? { title: "Days off OPD approved", text: `Your days off OPD (${days}) are approved. You are on leave those days, with no penalty.` }
+        ? { title: "OPD leave approved", text: `Your OPD leave (${days}) is approved. You are on leave those days. ${uses ? `This uses ${uses} ${uses === 1 ? "leave" : "leaves"}.` : "No leave is used."}` }
         : body.status === "declined"
-          ? { title: "Days off OPD not approved", text: `Your days off OPD (${days}) are not approved. Come on your OPD days as planned, or talk to the admin.` }
-          : { title: "Days off OPD waiting again", text: `The admin took back the decision on your days off OPD (${days}). It is waiting again.` };
+          ? { title: "OPD leave not approved", text: `Your OPD leave (${days}) is not approved. Come on your OPD days as planned, or talk to the admin.` }
+          : { title: "OPD leave waiting again", text: `The admin took back the decision on your OPD leave (${days}). It is waiting again.` };
     await notifyClinic({ userIds: [r.user_id], ...said, sentBy: actor, link: "/leave" });
   }
   return adminView(row);
@@ -380,6 +385,7 @@ export async function adminRemoveRange(db: Db, actor: string, id: string, cohort
   if (r.cohort_id !== cohortId || !shown(r)) throw new ApiFail("not_found", "That stretch of days away was not found. Reload and try again.");
   await openCohort(db, r.cohort_id);
   await write(db, db.from("clinic_opd_away_ranges").update({ status: "removed", updated_at: new Date(now).toISOString() }).eq("id", id).select("*"));
+  await leaveFollowsStretch(db, { ...r, status: "removed" }, actor, now);
   await recordEvent(db, { cohort_id: r.cohort_id, user_id: r.user_id, entity: "student", action: "availability", actor, before: { awayFrom: r.from_date, awayTo: r.to_date, status: r.status } });
   if (blocks(r.status)) await markOpdDirty(db, r.cohort_id, "availability", now);
   return adminView(r);

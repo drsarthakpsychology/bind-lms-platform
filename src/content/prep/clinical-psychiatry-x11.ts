@@ -265,7 +265,7 @@ export const PART: PrepQuestion[] = [
     [
       "Post-concussion syndrome; reassurance that it will pass in weeks",
       "Mania; start lithium",
-      "Orbitofrontal personality change; structured behavioural management, family support and environmental adaptation",
+      "Orbitofrontal personality change; structure and family support",
       "Malingering for compensation; confront him",
     ],
     2,
@@ -352,7 +352,7 @@ export const PART: PrepQuestion[] = [
     "A 19-year-old college student has 6 months of mood swings, disinhibition and falling grades, a new tremor of the outstretched hands and slurred speech. His liver enzymes are mildly raised.",
     "Which pair of investigations is most useful next?",
     [
-      "Serum caeruloplasmin and slit-lamp examination for Kayser-Fleischer rings",
+      "Caeruloplasmin and slit-lamp examination",
       "Urine drug screen alone",
       "EEG and lumbar puncture",
       "Thyroid function and vitamin B12",
@@ -410,7 +410,7 @@ export const PART: PrepQuestion[] = [
     "What is the most likely diagnosis and the most important next steps?",
     [
       "First-episode schizophrenia with NMS; switch to clozapine",
-      "Anti-NMDA receptor encephalitis; test CSF and serum antibodies, look for an ovarian teratoma and start immunotherapy",
+      "Anti-NMDA receptor encephalitis; test antibodies, start immunotherapy",
       "Herpes simplex encephalitis only; give acyclovir and discharge when afebrile",
       "Functional neurological disorder; offer psychotherapy",
     ],
@@ -494,7 +494,7 @@ export const PART: PrepQuestion[] = [
     [
       "Increase aripiprazole for agitation",
       "Add procyclidine as first choice",
-      "Reduce the dose or switch, and consider propranolol, mirtazapine or a benzodiazepine, while assessing suicide risk",
+      "Lower or switch the drug and assess suicide risk",
       "Reassure him that it is anxiety and continue",
     ],
     2,
@@ -582,7 +582,7 @@ export const PART: PrepQuestion[] = [
     "What should the team consider first?",
     [
       "Start an antipsychotic for agitation",
-      "Non-motor 'off' fluctuations related to levodopa timing, alongside assessment for depression",
+      "Non-motor 'off' periods linked to levodopa timing",
       "Stop levodopa entirely",
       "Diagnose a primary personality disorder",
     ],
@@ -641,7 +641,7 @@ export const PART: PrepQuestion[] = [
       "Continue zolpidem and add a sedating antihistamine",
       "Switch abruptly to clonazepam",
       "Stop zolpidem today",
-      "Discuss risks, taper zolpidem gradually with CBT-I support, and address fall risk",
+      "Taper zolpidem slowly with CBT-I and reduce fall risk",
     ],
     3,
     "Long-term Z-drug use in older people raises the risks of falls, fractures and confusion, so a shared plan to taper gradually, supported by CBT-I, which improves success rates, is best. Adding a sedating antihistamine increases anticholinergic and falls risk. Switching to clonazepam swaps one hazard for a longer-acting one. Stopping abruptly risks rebound insomnia and withdrawal and is likely to fail.",

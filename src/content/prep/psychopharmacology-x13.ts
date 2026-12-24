@@ -83,7 +83,7 @@ export const PART: PrepQuestion[] = [
     options: ["Olanzapine", "Paliperidone", "Quetiapine", "Clozapine"],
     answer: 1,
     explanation:
-      "Paliperidone is excreted mainly unchanged in urine, so doses are reduced in mild to moderate impairment and avoided in severe impairment; amisulpride and sulpiride are similar. Olanzapine, quetiapine and clozapine are hepatically metabolised.",
+      "Paliperidone is excreted mainly unchanged in urine, so the dose is lowered step by step as kidney function falls, and the tablets are not recommended when creatinine clearance is below 10 mL/min; amisulpride and sulpiride are similar. Olanzapine, quetiapine and clozapine are hepatically metabolised.",
     module: "antipsychotics",
     ref: "Paliperidone prescribing information",
   }),
@@ -494,7 +494,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 3,
     explanation:
-      "A is false: bupropion is contraindicated in seizure disorders. R is true: seizure risk rises with dose (about 0.4 percent at 450 mg/day for the sustained-release form), which is why it is avoided in epilepsy.",
+      "A is false: bupropion is contraindicated in seizure disorders. R is true: seizure risk rises with dose (about 0.1 percent up to 300 mg/day of the sustained-release form, about 0.4 percent at 300 to 450 mg/day of the immediate-release form, and much higher above that), which is why it is avoided in epilepsy.",
     module: "antidepressants",
     ref: "Bupropion prescribing information",
   }),
@@ -726,7 +726,7 @@ export const PART: PrepQuestion[] = [
       "A 55-year-old man with alcohol-related cirrhosis (Child-Pugh C), ascites and a past episode of hepatic encephalopathy is admitted with severe agitation and paranoid ideas 4 days after his last drink. Renal function is normal.",
     stem: "Which approach is most appropriate?",
     options: [
-      "Treat as alcohol withdrawal with small, symptom-triggered lorazepam doses and parenteral thiamine, avoiding constipation",
+      "Small, symptom-triggered lorazepam doses and thiamine",
       "High-dose chlordiazepoxide on a fixed schedule",
       "Chlorpromazine 100 mg four times daily",
       "Diazepam 20 mg every 2 hours until asleep",
@@ -748,7 +748,7 @@ export const PART: PrepQuestion[] = [
     stem: "What is the best plan?",
     options: [
       "Switch to valproate, which is the best drug for her epilepsy",
-      "Review with neurology about switching levetiracetam (for example to lamotrigine) and treat depression with an SSRI",
+      "Review the levetiracetam with neurology and treat depression",
       "Add bupropion for depression",
       "Stop all antiseizure drugs immediately",
     ],
@@ -770,7 +770,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Fluvoxamine is the safest SSRI with warfarin",
       "SSRIs have no effect on bleeding",
-      "SSRIs add bleeding risk with anticoagulants and aspirin; review aspirin and monitor INR closely or consider mirtazapine",
+      "SSRIs add bleeding risk; review aspirin and monitor INR",
       "Stop warfarin before starting any antidepressant",
     ],
     answer: 2,
@@ -792,7 +792,7 @@ export const PART: PrepQuestion[] = [
       "Dementia; start donepezil",
       "Normal side effects that will settle; increase the dose",
       "Hypoglycaemia; give oral glucose and continue",
-      "Pregabalin accumulation from renal impairment; reduce the dose markedly according to creatinine clearance",
+      "Pregabalin has built up; cut the dose for her kidneys",
     ],
     answer: 3,
     explanation:

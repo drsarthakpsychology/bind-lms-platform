@@ -1,17 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import { comingUp, currentSession } from "./home-logic";
-import { duplicateDestinations, opdSteps, stepOf, stepStatus, type OpdStepFacts } from "./opd-steps-logic";
+import { SETUP, duplicateDestinations, opdSteps, stepOf, stepStatus, type OpdStepFacts } from "./opd-steps-logic";
 
 const none: OpdStepFacts = { onList: null, filled: null, waiting: null, round: null, requests: null };
 
 describe("OPD steps", () => {
   it("seven steps in the owner's order, every page in exactly one", () => {
     const steps = opdSteps("c1");
-    expect(steps.map((s) => s.label)).toEqual(["OPD list and dates", "Students' answers", "Arrange", "Schedule", "Requests", "Case PDFs", "Progress"]);
+    expect(steps.map((s) => s.label)).toEqual(["OPD list and dates", "Students' answers", "Arrange", "Schedule", "Requests", "Attendance", "Progress"]);
     const places = steps.flatMap((s) => s.places.map((p) => p.id));
     expect(new Set(places).size).toBe(places.length);
     expect(stepOf("leads", steps).id).toBe("arrange");
+    // Steps 1 to 4 sit inside "Set up OPD", in the same order.
+    expect(steps.filter((s) => SETUP.includes(s.id)).map((s) => s.n)).toEqual([1, 2, 3, 4]);
     expect(steps.every((s) => s.places.every((p) => p.href.includes("cohort=c1")))).toBe(true);
   });
 

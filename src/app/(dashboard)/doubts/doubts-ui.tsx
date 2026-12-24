@@ -11,6 +11,8 @@ import { useConductGate } from "./conduct-gate";
 import { ReportControl } from "./report-control";
 import { COMPLAINT_NOTICE, looksLikeComplaint } from "@/lib/doubts/classify";
 import type { DoubtListItem, DoubtThread } from "@/lib/doubts/data";
+import { DetailsFound } from "@/components/forms/details-found";
+import type { PatientDetail } from "@/lib/privacy/patient-details";
 import { cn } from "@/lib/utils";
 import { formatDateIST } from "@/lib/format";
 
@@ -45,6 +47,8 @@ export function DoubtsBoard({ items, canAskCohort, canAsk = true, conduct, viewe
   const setBody = bodyDraft.setValue;
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
+  // What seems to name a patient, and how it was being posted.
+  const [patient, setPatient] = React.useState<{ found: PatientDetail[]; markAs?: "doubt" | "complaint" } | null>(null);
   const [filter, setFilter] = React.useState<"all" | "open" | "mine" | "complaint">("all");
 
   const complaintish = looksLikeComplaint(title, body);
@@ -56,17 +60,19 @@ export function DoubtsBoard({ items, canAskCohort, canAsk = true, conduct, viewe
     return d.kind === "doubt" || d.mine;
   });
 
-  const post = async (markAs?: "doubt" | "complaint") => {
+  const post = async (markAs?: "doubt" | "complaint", falseAlarm?: boolean) => {
     setBusy(true);
     setErr(null);
+    setPatient(null);
     let res: Awaited<ReturnType<typeof askDoubt>>;
     try {
-      res = await askDoubt({ title, body, cohortId: canAskCohort, markAs });
+      res = await askDoubt({ title, body, cohortId: canAskCohort, markAs, falseAlarm });
     } catch {
       res = { error: "Your doubt was not sent. Check your connection and try again." };
     }
     setBusy(false);
-    if (res.error) setErr(res.error);
+    if (res.patient) setPatient({ found: res.patient, markAs });
+    else if (res.error) setErr(res.error);
     else {
       titleDraft.clear();
       bodyDraft.clear();
@@ -88,7 +94,7 @@ export function DoubtsBoard({ items, canAskCohort, canAsk = true, conduct, viewe
           <input
             id="doubt-title"
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => { setPatient(null); setTitle(e.target.value); }}
             placeholder="In one line, e.g. Difference between mood and affect?"
             className="-mt-1 h-11 w-full rounded-xl border-2 border-foreground bg-background px-3 text-base font-semibold outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
           />
@@ -96,7 +102,7 @@ export function DoubtsBoard({ items, canAskCohort, canAsk = true, conduct, viewe
           <textarea
             id="doubt-body"
             value={body}
-            onChange={(e) => setBody(e.target.value)}
+            onChange={(e) => { setPatient(null); setBody(e.target.value); }}
             rows={3}
             placeholder="Add any detail. What have you tried or where did you get stuck?"
             className="-mt-1 w-full rounded-xl border-2 border-foreground bg-background px-3 py-2 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60"
@@ -117,6 +123,7 @@ export function DoubtsBoard({ items, canAskCohort, canAsk = true, conduct, viewe
               </div>
             </div>
           ) : null}
+          {patient ? <DetailsFound found={patient.found} busy={busy} onFalseAlarm={() => void post(patient.markAs, true)} /> : null}
           {err ? <p className="text-sm font-semibold text-status-alert-fg">{err}</p> : null}
           <div className="flex gap-2">
             {!complaintish || !title ? (
@@ -189,16 +196,19 @@ export function DoubtThreadView({ thread, cohortId, viewerId }: { thread: DoubtT
   const setBody = bodyDraft.setValue;
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
+  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
   const [acting, startAct] = React.useTransition();
   // The writer of a private concern can answer the VIBHA team back in the same thread.
   const canReply = thread.kind === "doubt" || thread.mine;
 
-  const send = async () => {
+  const send = async (falseAlarm?: boolean) => {
     setBusy(true);
     setErr(null);
+    setPatient(null);
     try {
-      const res = await replyToDoubt(thread.id, body);
-      if (res.error) setErr(res.error);
+      const res = await replyToDoubt(thread.id, body, falseAlarm);
+      if (res.patient) setPatient(res.patient);
+      else if (res.error) setErr(res.error);
       else {
         bodyDraft.clear();
         router.refresh();
@@ -273,8 +283,9 @@ export function DoubtThreadView({ thread, cohortId, viewerId }: { thread: DoubtT
       {canReply ? (
         <section aria-label="Your answer" className="space-y-2 rounded-2xl border-2 border-foreground bg-card p-4">
           <h2 id="doubt-answer" className="text-sm font-bold">{thread.kind === "doubt" ? "Help out: add your answer" : "Add to your message"}</h2>
-          <textarea aria-labelledby="doubt-answer" value={body} onChange={(e) => setBody(e.target.value)} rows={3} placeholder={thread.kind === "doubt" ? "Explain it in your own words, or share how you remember it." : "Anything more for the VIBHA team."} className="w-full rounded-xl border-2 border-foreground bg-background px-3 py-2 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60" />
-          <button type="button" onClick={send} disabled={busy || body.trim().length < 1} className="inline-flex h-10 items-center gap-1.5 rounded-md border-2 border-foreground bg-primary px-4 text-sm font-bold text-primary-foreground pointer-coarse:h-11 disabled:opacity-50">
+          <textarea aria-labelledby="doubt-answer" value={body} onChange={(e) => { setPatient(null); setBody(e.target.value); }} rows={3} placeholder={thread.kind === "doubt" ? "Explain it in your own words, or share how you remember it." : "Anything more for the VIBHA team."} className="w-full rounded-xl border-2 border-foreground bg-background px-3 py-2 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60" />
+          {patient ? <DetailsFound found={patient} busy={busy} onFalseAlarm={() => void send(true)} /> : null}
+          <button type="button" onClick={() => void send()} disabled={busy || body.trim().length < 1} className="inline-flex h-10 items-center gap-1.5 rounded-md border-2 border-foreground bg-primary px-4 text-sm font-bold text-primary-foreground pointer-coarse:h-11 disabled:opacity-50">
             {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />} {thread.kind === "doubt" ? "Post answer" : "Send"}
           </button>
         </section>

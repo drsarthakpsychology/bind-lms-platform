@@ -37,7 +37,7 @@ describe("rules", () => {
     expect(cohortPick(person({ cohortIds: ["c1", "c3"] }), "c2")).toEqual({ action: "add" });
     expect(cohortPick(person({ cohortIds: ["c2"] }), "c2")).toBeNull();
     expect(cohortLine(person({ cohortIds: ["c1"] }), [{ id: "c1", name: "Cohort One", status: "active", members: 1 }])).toBe("p@x.org · Cohort One");
-    expect(cohortLine(person(), [])).toBe("p@x.org · No cohort");
+    expect(cohortLine(person(), [])).toBe("p@x.org · No batch");
   });
   it("the website's file rules, links and order", () => {
     const accept = ["pdf", "png"];
@@ -151,6 +151,7 @@ describe("people and files screens (Super Admin)", () => {
   it("removes a student from the course without asking, and Undo puts them back in their cohort", async () => {
     await openPeople();
     await fireEvent.press(await screen.findByTestId("people-st1"));
+    await fireEvent.press(await screen.findByTestId("person-more"));
     await fireEvent.press(await screen.findByTestId("person-unenroll"));
     await waitFor(() => expect(opsMock.state().people[0]).toMatchObject({ enrolled: false, cohortIds: [] }));
     await fireEvent.press(await screen.findByTestId("people-undo-go"));
@@ -186,6 +187,7 @@ describe("people and files screens (Super Admin)", () => {
     try {
       await openFiles();
       await fireEvent.press(await screen.findByTestId("files-m1"));
+      await fireEvent.press(await screen.findByTestId("files-item-more"));
       await fireEvent.press(await screen.findByTestId("files-item-remove"));
       expect(screen.queryByTestId("files-m1")).toBeNull();
       await fireEvent.press(await screen.findByTestId("files-undo-go"));
@@ -196,6 +198,7 @@ describe("people and files screens (Super Admin)", () => {
       expect(await screen.findByTestId("files-m1")).toBeTruthy();
       // Without Undo it goes once the time is up.
       await fireEvent.press(screen.getByTestId("files-m2"));
+      await fireEvent.press(await screen.findByTestId("files-item-more"));
       await fireEvent.press(await screen.findByTestId("files-item-remove"));
       await act(async () => {
         jest.advanceTimersByTime(REMOVE_AFTER_MS + 100);

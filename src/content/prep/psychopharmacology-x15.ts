@@ -796,7 +796,7 @@ export const PART: PrepQuestion[] = [
       "A 68-year-old man with bipolar disorder takes lithium 600 mg, quetiapine 200 mg and escitalopram 10 mg. His cardiologist adds bendroflumethiazide and ramipril for hypertension, and his GP adds diclofenac for knee pain. Ten days later he is confused and unsteady, with a coarse tremor and vomiting.",
     stem: "What is the most likely cause, and the most important immediate step?",
     options: [
-      "Lithium toxicity from three interacting drugs; stop lithium and the culprits, check level and renal function, give fluids",
+      "Lithium toxicity; stop lithium and the culprits, give fluids",
       "Serotonin syndrome from escitalopram; give cyproheptadine",
       "Quetiapine-induced NMS; give dantrolene",
       "Stroke; arrange a CT scan and continue all drugs",
@@ -818,9 +818,9 @@ export const PART: PrepQuestion[] = [
     stem: "What is the best plan?",
     options: [
       "Stop the combination abruptly",
-      "Separate the components, then taper clonazepam slowly and later decide on escitalopram",
+      "Separate the two drugs and taper clonazepam slowly",
       "Double the dose, then stop",
-      "Switch to alprazolam permanently",
+      "Switch to alprazolam and continue it permanently",
     ],
     answer: 1,
     explanation:
@@ -840,7 +840,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Clozapine levels have no relation to seizure risk",
       "Ciprofloxacin is a strong CYP1A2 inducer that lowered clozapine",
-      "CYP1A2 inhibition by ciprofloxacin, loss of smoking induction and infection all raised clozapine levels",
+      "Ciprofloxacin, quitting smoking and infection raised clozapine",
       "The seizure was caused by urinary infection alone",
     ],
     answer: 2,

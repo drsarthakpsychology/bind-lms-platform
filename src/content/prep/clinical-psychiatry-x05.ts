@@ -262,7 +262,7 @@ export const PART: PrepQuestion[] = [
       "A normal prolactin excludes epilepsy, so no further work-up is needed",
       "Confront her that the events are under voluntary control",
       "Start levetiracetam because long events are dangerous",
-      "These features suggest functional seizures; explain the diagnosis positively and offer psychological therapy, while watching for coexisting epilepsy",
+      "Explain functional seizures positively, offer therapy, watch for epilepsy",
     ],
     3,
     "Long duration, eyes closed, side-to-side head movement, asynchronous movement, crying and recall, with a captured typical event and no EEG change, establish functional (dissociative) seizures. Management is a clear, positive explanation and psychological treatment such as CBT, remembering that 10 to 20% also have epilepsy. A normal prolactin does not exclude epilepsy, since it is often normal after focal seizures. Antiepileptic drugs do not help and expose her to side effects. Functional seizures are not voluntary, and confrontation damages engagement.",
@@ -400,7 +400,7 @@ export const PART: PrepQuestion[] = [
     [
       "Admit her for a long stay until the self-harm stops",
       "Add an antipsychotic depot to stabilise her mood",
-      "Assess risk, agree a crisis plan, and refer to a structured psychological therapy while rationalising medication",
+      "Assess risk, agree a crisis plan and refer for structured therapy",
       "Increase clonazepam to reduce emotional distress",
     ],
     2,

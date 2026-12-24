@@ -1,10 +1,12 @@
+import { useNavigation } from "expo-router";
 import * as React from "react";
-import { BackHandler, View, type TextInputProps } from "react-native";
+import { Platform, View, type TextInputProps } from "react-native";
 
 import { messageOf } from "@/api/errors";
 import { Button, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/drafts";
+import { useHardwareBack } from "@/nav/back";
 import { space, useTheme } from "@/theme";
 import { answerText, checkAnswers, formPages, keepable, STEPPER_MAX, stillOpen, visibleFields, YES_NO, type AnswerValue, type Answers, type FormField, type HowBase } from "./fields";
 import { ChoiceQ, DateQ, ListQ, PhoneQ, StepperQ, TextQ, TimeQ } from "./kit";
@@ -71,7 +73,7 @@ const NEXT_MS = 240;
  * answer goes on by itself, everything can be checked, and it is sent once.
  * Put it inside a Screen. The caller shows its own "sent" when `onSend` says ok.
  */
-export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = "Send", sendingLabel, how = {}, startAt = 0, beforeSend, confirm, onClose, pin, testID = "form" }: { fields: readonly FormField[]; onSend: (a: Answers) => Promise<SendResult>; initial?: Readonly<Values>; draftKey?: string | null; sendLabel?: string; /** Shown while it is sent ("Sending 40%"). */ sendingLabel?: string; how?: Hows; /** Open on this screen: an earlier answer is already given. */ startAt?: number; /** More lines on the check screen. */ beforeSend?: (values: Readonly<Values>) => React.ReactNode; /** A promise to tick on the check screen. */ confirm?: string; /** Back on the first question. */ onClose?: () => void; /** The screen pins Back and Next itself: always in reach, never below a calendar. */ pin?: (bar: StepBar | null) => void; testID?: string }) {
+export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = "Send", sendingLabel, how = {}, startAt = 0, apart = false, beforeSend, confirm, onClose, pin, testID = "form" }: { fields: readonly FormField[]; onSend: (a: Answers) => Promise<SendResult>; initial?: Readonly<Values>; draftKey?: string | null; sendLabel?: string; /** Shown while it is sent ("Sending 40%"). */ sendingLabel?: string; how?: Hows; /** Open on this screen: an earlier answer is already given. */ startAt?: number; /** Every question on its own screen, also in a short form. */ apart?: boolean; /** More lines on the check screen. */ beforeSend?: (values: Readonly<Values>) => React.ReactNode; /** A promise to tick on the check screen. */ confirm?: string; /** Back on the first question. */ onClose?: () => void; /** The screen pins Back and Next itself: always in reach, never below a calendar. */ pin?: (bar: StepBar | null) => void; testID?: string }) {
   const c = useTheme();
   const [typed, setTyped] = React.useState<Values>({});
   const [old, setOld] = React.useState<Values>({});
@@ -96,7 +98,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
     };
   }, [draftKey]);
 
-  const every = React.useMemo(() => formPages(fields), [fields]);
+  const every = React.useMemo(() => formPages(fields, apart), [fields, apart]);
   // Only what is still asked, and only choices that still exist.
   const kept = Object.fromEntries(
     fields.flatMap((f) => {
@@ -205,33 +207,23 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
     if (e) setErrors((cur) => ({ ...cur, [key]: e }));
   }
 
-  // The phone's Back goes one question back; on the first one it leaves, as everywhere.
-  const close = React.useRef(onClose);
-  React.useEffect(() => {
-    close.current = onClose;
-  });
-  const closes = Boolean(onClose);
-  React.useEffect(() => {
-    if (step === 0 && !closes) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      clearTimeout(timer.current);
-      if (step === 0) {
-        close.current?.();
-        return true;
-      }
-      setToCheck(false);
-      setAt(step - 1);
-      return true;
-    });
-    return () => sub.remove();
-  }, [step, closes]);
-
-  const word = step === steps - 1 ? sendLabel : toCheck || step === pages.length - 1 ? "Check answers" : "Next";
   const back = step > 0 || onClose ? () => {
     if (step === 0) return onClose?.();
     setToCheck(false);
     goTo(step - 1);
   } : null;
+  // The phone's Back goes one question back; on the first one it closes the form, or leaves, as everywhere.
+  useHardwareBack(() => back?.(), Boolean(back));
+  // iPhone has no such button, and a swipe would leave the whole form: off after the first question (Back is on the page).
+  const navigation = useNavigation();
+  const far = step > 0;
+  React.useEffect(() => {
+    if (Platform.OS !== "ios" || !far) return;
+    navigation.setOptions({ gestureEnabled: false });
+    return () => navigation.setOptions({ gestureEnabled: true });
+  }, [navigation, far]);
+
+  const word = step === steps - 1 ? sendLabel : toCheck || step === pages.length - 1 ? "Check answers" : "Next";
   const line = problem ?? page?.fields.map((f) => errors[f.key]).find(Boolean) ?? null;
   // The pinned bar always runs the latest handlers.
   const run = React.useRef({ next: () => {}, back: () => {} });

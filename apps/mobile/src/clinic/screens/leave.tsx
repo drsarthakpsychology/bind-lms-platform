@@ -97,7 +97,7 @@ function DaysOffRow({ r, editableFrom, busy, onTakeBack }: { r: W.ClinicOpdAwayR
     <View testID={`days-${r.id}`} style={{ paddingVertical: space[3], paddingHorizontal: space[4], gap: space[1] }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
         <T v="bodyStrong" style={{ flex: 1 }}>
-          Days off OPD
+          OPD leave
         </T>
         <LeavePill s={RANGE_PILL[r.status]} testID={`days-${r.id}-status`} />
       </View>
@@ -220,7 +220,7 @@ export function LeaveScreen() {
   const field = p0 ? <FieldCard title={p0.pending ? `${p0.pending} ${p0.pending === 1 ? "request is" : "requests are"} waiting` : "Nothing waiting"} meta={p0.pending ? "You get a notification when the admin decides." : "Ask below when you need a day off."} live={p0.pending > 0} /> : null;
   return (
     <AreaProvider area="home">
-      <OwnHeader />
+      <OwnHeader drags />
       <Screen area="home" safeTop top={<BackBar home="/home" />} title={ask ? undefined : "Leave"} field={ask ? null : field} testID="clinic-leave" onRefresh={() => {
           void q.refetch();
           void qc.invalidateQueries({ queryKey: onlineKeys.mine });

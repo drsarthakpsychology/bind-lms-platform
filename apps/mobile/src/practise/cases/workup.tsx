@@ -45,13 +45,13 @@ export function WorkupCase({ first, mode, caseId, another }: { first: DailyMove 
     else haptic.select();
     setRes({ ...r, workup: r.workup });
   };
-  return <WorkupBoard w={w} title={mode === "daily" ? `Daily case #${res.meta.number}` : "Practice case"} pending={mv.pending} error={mv.error} act={(a) => void act(a)} another={another} xp={res.xp} streak={mode === "daily" ? res.meta.streak : null} />;
+  return <WorkupBoard w={w} title={mode === "daily" ? `Daily case #${res.meta.number}` : "Practice case"} pending={mv.pending} error={mv.error} act={(a) => void act(a)} another={another} streak={mode === "daily" ? res.meta.streak : null} />;
 }
 
 type Act = (a: WorkupAction) => void;
 
 /** The board itself, separate from the server calls so it can be tested with any view. */
-export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, streak = null, batch = null, replay }: { w: WorkupView; title: string; pending: boolean; error: string | null; act: Act; another: () => void; xp?: number; streak?: number | null; /** How the batch did today (the server's own numbers). */ batch?: unknown; /** Investigate any case: kept on this phone only, never saved or paid. */ replay?: { restart: () => void } }) {
+export function WorkupBoard({ w, title, pending, error, act, another, streak = null, batch = null, replay }: { w: WorkupView; title: string; pending: boolean; error: string | null; act: Act; another: () => void; streak?: number | null; /** How the batch did today (the server's own numbers). */ batch?: unknown; /** Investigate any case: kept on this phone only, never saved or paid. */ replay?: { restart: () => void } }) {
   const [draft, setDraft] = React.useState<Draft>(EMPTY);
   const [draftStage, setDraftStage] = React.useState(w.stage);
   if (draftStage !== w.stage) {
@@ -83,7 +83,7 @@ export function WorkupBoard({ w, title, pending, error, act, another, xp = 0, st
           )
         }
       >
-        <EndPanel quiet kicker="Debrief" score={String(w.score.total)} scoreOf="100" line={w.ddx?.answer?.name} outcome={w.status === "solved" ? (w.score.total >= 70 ? "won" : "mixed") : "lost"} stats={[...(w.score.reasoning ? [{ label: "Reasoning", value: `${w.score.reasoning.got}/${w.score.reasoning.max}` }] : []), ...(xp ? [{ label: "XP", value: `+${xp}` }] : []), ...(streak !== null ? [{ label: "Days in a row", value: String(streak) }] : [])]}>
+        <EndPanel quiet kicker="Debrief" score={String(w.score.total)} scoreOf="100" line={w.ddx?.answer?.name} outcome={w.status === "solved" ? (w.score.total >= 70 ? "won" : "mixed") : "lost"} stats={[...(w.score.reasoning ? [{ label: "Reasoning", value: `${w.score.reasoning.got}/${w.score.reasoning.max}` }] : []), ...(streak !== null ? [{ label: "Days in a row", value: String(streak) }] : [])]}>
           {batch ? <BatchResult stats={batch} /> : null}
           <Debrief w={w} name={name} />
         </EndPanel>

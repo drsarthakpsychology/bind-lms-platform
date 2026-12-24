@@ -16,7 +16,7 @@ describe("app links", () => {
   it("assetlinks.json names the app and its fingerprints, and is empty until set", () => {
     expect(assetLinks("")).toEqual([]);
     const [entry] = assetLinks(FP) as { relation: string[]; target: { package_name: string; sha256_cert_fingerprints: string[] } }[];
-    expect(entry!.relation).toEqual(["delegate_permission/common.handle_all_urls"]);
+    expect(entry!.relation).toEqual(["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"]);
     expect(entry!.target.package_name).toBe(APP_PACKAGE);
     expect(entry!.target.sha256_cert_fingerprints).toEqual([FP]);
   });

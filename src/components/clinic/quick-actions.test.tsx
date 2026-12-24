@@ -5,18 +5,18 @@ import { describe, expect, it } from "vitest";
 import { OpdQuickActions, QUICK } from "./quick-actions";
 
 describe("OPD quick actions (student website)", () => {
-  it("scan, my cases and I can't come are one tap each", () => {
+  it("scan, my cases and Leave are one tap each", () => {
     render(<OpdQuickActions papers scan />);
     const nav = screen.getByRole("navigation", { name: "Quick actions" });
     expect(nav.querySelectorAll("a")).toHaveLength(4);
     expect(screen.getByRole("link", { name: "Scan attendance" }).getAttribute("href")).toBe("/attendance/scan");
     expect(screen.getByRole("link", { name: "Send my cases" }).getAttribute("href")).toBe("/opd?view=papers");
-    expect(screen.getByRole("link", { name: "I can't come" }).getAttribute("href")).toBe("/leave");
+    expect(screen.getByRole("link", { name: "Leave" }).getAttribute("href")).toBe("/leave");
   });
   it("hides what the page cannot show", () => {
     render(<OpdQuickActions papers={false} />);
     expect(screen.queryByRole("link", { name: "Send my cases" })).toBeNull();
-    expect(screen.getByRole("link", { name: "I can't come" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Leave" })).toBeTruthy();
   });
   it("no Scan unless there is a class to scan: OPD is marked by the admin", () => {
     render(<OpdQuickActions papers />);

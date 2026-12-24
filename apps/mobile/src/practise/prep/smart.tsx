@@ -5,10 +5,11 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type { SmartPayout, SmartPlay } from "@/api/contract";
-import { Button, Label, QuietEmpty, Row, RowList, Stone, T } from "@/ds";
+import { Button, Label, QuietEmpty, Row, Stone, T } from "@/ds";
 import { Swap } from "@/motion";
 import { Rich } from "@/study/rich";
 import { space } from "@/theme";
+import { aboutOf } from "@/soch/places";
 import { useMove } from "../api";
 import { EndPanel, EndThumb, FrameError, FrameLoading, GameFrame, HudLine, MoveError, StepStrip } from "../frame";
 import { VerdictSheet } from "../player/parts";
@@ -25,9 +26,10 @@ import { smartCalls, smartKeys, useSmartPlay, withRetry } from "./smart-api";
 
 const stars = (n: number) => `${"★".repeat(n)}${"☆".repeat(Math.max(0, 3 - n))}`;
 
-function PayoutPanel({ p, title, right, total, children }: { p: SmartPayout; title: string; right: number; total: number; children?: React.ReactNode }) {
+function PayoutPanel({ p, title, right, total, about, children }: { /** What the round was about: Soch may close it. */ about?: string; p: SmartPayout; title: string; right: number; total: number; children?: React.ReactNode }) {
   return (
     <EndPanel
+      soch={{ round: "lesson", about }}
       kicker={`${title} done`}
       score={`${p.stars}`}
       scoreOf="of 3 stars"
@@ -35,28 +37,13 @@ function PayoutPanel({ p, title, right, total, children }: { p: SmartPayout; tit
       total={total}
       line={p.goalHit ? "Daily goal done. Well done." : undefined}
       stats={[
-        { label: "XP", value: `+${p.xp}` },
-        { label: "Streak", value: `${p.streak.count} ${p.streak.count === 1 ? "day" : "days"}` },
-        { label: "Level", value: String(p.level.level) },
+        { label: "Days in a row", value: String(p.streak.count) },
       ]}
     >
       <View style={{ gap: space[3] }} testID="smart-payout">
         <T v="h2" accessibilityLabel={`${p.stars} of 3 stars`}>
           {stars(p.stars)}
         </T>
-        <RowList>
-          {p.lines.map((l) => (
-            <Row key={l.label} title={l.label} trailing={`+${l.xp}`} chevron={false} />
-          ))}
-        </RowList>
-        {p.levelUp ? (
-          <Stone>
-            <T v="label" tone="muted">
-              Level up
-            </T>
-            <T v="h3">{`Level ${p.levelUp.to}: ${p.levelUp.title}`}</T>
-          </Stone>
-        ) : null}
         {p.newBadges.length ? (
           <View style={{ gap: space[2] }}>
             <Label>{p.newBadges.length > 1 ? "New badges" : "New badge"}</Label>
@@ -65,9 +52,6 @@ function PayoutPanel({ p, title, right, total, children }: { p: SmartPayout; tit
             ))}
           </View>
         ) : null}
-        <T v="small" tone="muted">
-          {`Level ${p.level.level}, ${p.level.title}${p.level.nextTitle && p.level.toNext ? `. ${p.level.toNext} XP to ${p.level.nextTitle}` : ""}${p.streak.usedFreeze ? ". A streak freeze was used." : ""}`}
-        </T>
         {children}
       </View>
     </EndPanel>
@@ -92,7 +76,7 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
   const q = useSmartPlay(id, run);
   const qc = useQueryClient();
   const mv = useMove();
-  const react = useReactions();
+  const react = useReactions("lesson");
   const [queue, setQueue] = React.useState<SmartPlay["items"] | null>(null);
   const [total, setTotal] = React.useState(0);
   const [retried, setRetried] = React.useState<string[]>([]);
@@ -125,7 +109,7 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
     const firstMarks = marks.slice(0, total);
     return (
       <GameFrame testID="smart-play" title={title} thumb={<EndThumb again={again} againLabel="Practise again" />}>
-        <PayoutPanel p={result.payout} title={title} right={firstMarks.filter((m) => m === "ok").length} total={total} />
+        <PayoutPanel p={result.payout} title={title} right={firstMarks.filter((m) => m === "ok").length} total={total} about={aboutOf(title, queue)} />
       </GameFrame>
     );
   }
@@ -140,7 +124,7 @@ function PlayRun({ id, run, again }: { id: string; run: number; again: () => voi
     const r = await mv.run(() => smartCalls.check(id, d.run, item.id, ans));
     if (!r) return;
     receipts.current.push(r.receipt);
-    react.answer(r.correct);
+    react.answer(r.correct, { about: aboutOf(id, item) });
     setCombo((c) => (r.correct ? c + 1 : 0));
     if (!isRetry) setMarks((m) => [...m, r.correct ? "ok" : "miss"]);
     if (!r.correct && !isRetry) {

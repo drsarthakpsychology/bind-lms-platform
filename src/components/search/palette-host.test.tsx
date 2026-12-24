@@ -5,8 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 // next/dynamic loads the search code later in the browser; here it is in at once.
 vi.mock("next/dynamic", async () => {
-  const m = await import("./command-palette");
-  return { default: () => m.CommandPalette };
+  const m = await import("./palette-with-places");
+  return { default: () => m.PaletteWithPlaces };
 });
 
 import { PaletteHost } from "./palette-host";

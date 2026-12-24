@@ -525,7 +525,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "Researchers compare three groups: combat veterans with PTSD, veterans without PTSD, and civilians with major depression. On average, the PTSD group shows lower 24-hour urinary cortisol than the other groups, more glucocorticoid receptors on lymphocytes, and greater cortisol suppression after low-dose (0.5 mg) dexamethasone. The depression group shows higher cortisol and reduced suppression.",
     options: [
-      "PTSD is associated with enhanced negative feedback sensitivity of the HPA axis, whereas depression is associated with reduced feedback",
+      "HPA negative feedback is enhanced in PTSD but reduced in depression",
       "PTSD shows the same HPA pattern as depression",
       "The PTSD group must have adrenal insufficiency (Addison's disease)",
       "Dexamethasone does not act on the HPA axis",
@@ -782,7 +782,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Q's pattern indicates adrenal failure",
       "Cortisol has no circadian rhythm, so both curves reflect measurement error",
       "P's morning rise indicates an acute anxiety disorder",
-      "P shows the normal cortisol awakening response and diurnal decline; Q shows circadian misalignment, with a blunted and shifted rhythm that has not fully adapted to the new schedule",
+      "P shows a normal daily rhythm; Q's rhythm is blunted and shifted by night work",
     ],
     answer: 3,
     explanation:

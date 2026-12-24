@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Download, Ellipsis, MessageSquare, Play, QrCode, RotateCcw, Square, SquareCheck, MoreHorizontal } from "lucide-react";
 
+import { dayLong } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicBulkMarkResult, ClinicCheckOutAllBody, ClinicLiveAttendance, ClinicOnTimeAllBody, ClinicTracking, ClinicTrackingBody } from "@/lib/clinic/types";
 import { checkOutTargets, fullTargets } from "@/lib/clinic/tracking-view";
+import { localDate } from "@/lib/clinic/time";
 import { cn } from "@/lib/utils";
 import { Status, btn, control } from "../../_v2/kit";
 
@@ -86,6 +88,7 @@ export function TrackingBar({ d, sessionId, canWrite, codeHref, api, onLive }: {
   const { busy, press } = usePress();
   const [err, setErr] = React.useState<string | null>(null);
   const [askEnd, setAskEnd] = React.useState(false);
+  const [now] = React.useState(() => Date.now());
   if (!t || d.session.status === "cancelled") return null;
   const go = (action: ClinicTrackingBody["action"]) =>
     press(action, async () => {
@@ -96,7 +99,13 @@ export function TrackingBar({ d, sessionId, canWrite, codeHref, api, onLive }: {
         onLive(r.data);
       } else setErr(r.error);
     });
-  const showCode = d.open && t.state !== "ended" && d.session.kind !== "opd_morning" && d.session.kind !== "opd_evening" ? (
+  // A class on a later day: the button stands where it will be, and the line says when it works.
+  const coming = d.session.date > localDate(now) && t.state !== "ended";
+  const showCode = coming ? (
+    <button type="button" className={btn.quiet} disabled>
+      <QrCode aria-hidden /> Show code
+    </button>
+  ) : d.open && t.state !== "ended" && d.session.kind !== "opd_morning" && d.session.kind !== "opd_evening" ? (
     <Link href={codeHref} className={btn.primary}>
       <QrCode aria-hidden /> Show code
     </Link>
@@ -106,7 +115,8 @@ export function TrackingBar({ d, sessionId, canWrite, codeHref, api, onLive }: {
       <div className="flex min-w-0 flex-col gap-1">
         <Status tone={TONE[t.state]}>{t.line}</Status>
         {!t.ready ? <span className="type-small text-muted-foreground">Start tracking is not ready yet. It turns on once the database update is run.</span> : null}
-        {t.ready && t.state === "not_started" ? <span className="type-small text-muted-foreground">Students cannot scan until you press Start.</span> : null}
+        {coming ? <span className="type-body">The QR opens on {dayLong(d.session.date)}. On that day press Start tracking here, then Show code.</span> : null}
+        {!coming && t.ready && t.state === "not_started" ? <span className="type-small text-muted-foreground">Students cannot scan until you press Start.</span> : null}
         {t.onTimeUntil && (t.state === "tracking" || t.state === "stopped") ? <span className="type-small text-muted-foreground type-num">On time until {clock(t.onTimeUntil)}</span> : null}
         {t.state === "ended" ? <span className="type-small text-muted-foreground">Students can no longer scan.{canWrite && t.canReopen ? " Reopen to take scans again today." : ""}</span> : null}
         {askEnd ? (

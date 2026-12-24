@@ -745,7 +745,7 @@ export const QUESTIONS_3: PrepQuestion[] = [
       "A 34-year-old engineer is assessed 8 months after a moderate traumatic brain injury. WAIS-IV: VCI 118, PRI 112, WMI 84, PSI 80; FSIQ 101. Pre-injury academic and job records indicate high ability.",
     options: [
       "FSIQ 101 shows average intelligence, so no cognitive decline has occurred",
-      "Because the indices differ widely, the FSIQ is a poor summary; reasoning (VCI, PRI, and the GAI) is well preserved, while working memory and processing speed are relative weaknesses consistent with the injury",
+      "The indices differ too widely for the FSIQ to summarise him well",
       "PSI 80 shows intellectual disability",
       "The test is invalid because the index scores differ",
     ],
@@ -769,7 +769,7 @@ export const QUESTIONS_3: PrepQuestion[] = [
       "Mild intellectual disability, because the IQ is below 70",
       "Moderate intellectual disability, because the confidence interval reaches 63",
       "Intellectual disability cannot be diagnosed in children",
-      "Intellectual disability is not supported, because adaptive functioning is not impaired; the low IQ needs further assessment (for example, of language, schooling and possible learning disorder)",
+      "Intellectual disability is not supported, as adaptive functioning is sound",
     ],
     answer: 3,
     explanation:

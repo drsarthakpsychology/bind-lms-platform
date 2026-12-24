@@ -60,12 +60,12 @@ export const PART: PrepQuestion[] = [
     difficulty: 2,
     type: "passage",
     passage:
-      "A 19-year-old college student is brought by friends after taking 20 paracetamol tablets 6 hours ago following a break-up. She is medically stable so far and says she 'just wanted to sleep'. Her mother is on the way.",
+      "A 19-year-old college student is brought by friends after a paracetamol overdose following a break-up. She is medically stable so far and says she 'just wanted to sleep'. Her mother is on the way.",
     stem: "What is the immediate priority?",
     options: ["Urgent medical assessment, including timed paracetamol levels and acetylcysteine if indicated, followed by a full psychosocial assessment once she is medically fit", "Begin a brief course of CBT for low self-esteem today, since the overdose followed a break-up and she says she only wanted to sleep", "Send her home with her mother once she arrives, with a follow-up appointment in the outpatient clinic next week", "Ask her to sign a no-suicide contract, then arrange routine outpatient counselling, since she is medically stable at present"],
     answer: 0,
     explanation:
-      "Paracetamol overdose can cause delayed, fatal liver damage even when the person looks well, so medical management (levels at 4 hours or later, acetylcysteine) comes first. Then a full psychosocial assessment of risk, needs and supports should follow, as NICE recommends for everyone who self-harms. Therapy can come later. Sending her home now is unsafe. No-suicide contracts have no evidence of preventing suicide and can give false reassurance.",
+      "Paracetamol overdose can cause delayed, fatal liver damage even when the person looks well, so medical management (a timed level, and acetylcysteine if needed) comes first. Then a full psychosocial assessment of risk, needs and supports should follow, as NICE recommends for everyone who self-harms. Therapy can come later. Sending her home now is unsafe. No-suicide contracts have no evidence of preventing suicide and can give false reassurance.",
     module: "suicide",
     ref: "NICE NG225; UK paracetamol overdose guidance",
   }),

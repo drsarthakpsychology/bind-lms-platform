@@ -26,6 +26,12 @@ import { useMotionTier } from "./tier";
  */
 export type RouteKind = "push" | "sheet" | "overlay" | "play";
 
+/**
+ * For a screen where the finger drags sideways (the lecture's time line, a slider, a calendar's
+ * month swipe): iPhone's swipe back starts only at the left edge there, not anywhere on the page.
+ */
+export const edgeSwipe = { fullScreenGestureEnabled: false } as const;
+
 export type StackMotion = {
   animation: "default" | "fade" | "fade_from_bottom" | "slide_from_bottom" | "ios_from_right" | "none";
   animationDuration?: number;

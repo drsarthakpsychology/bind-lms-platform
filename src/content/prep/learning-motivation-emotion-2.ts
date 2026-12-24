@@ -481,7 +481,7 @@ export const QUESTIONS_2: PrepQuestion[] = [
     passage:
       "Phase 1: Group E can end each shock by pressing a panel. Group Y is wired to Group E, so each Y dog receives exactly the same shocks, but its own panel does nothing. Group N gets no shock. Phase 2 (escape test, mean latency to escape, max 60 s): E 25 s, N 27 s, Y 50 s.",
     options: [
-      "It equates the amount and timing of shock in groups E and Y, so their difference must be due to control over the shock",
+      "It equates shock, so only control differs",
       "It shows that shock always causes helplessness",
       "It shows group N was fearful",
       "It ensures all groups had control",
@@ -696,9 +696,9 @@ export const QUESTIONS_2: PrepQuestion[] = [
     passage:
       "Children watched a film in which a model attacked a Bobo doll. In one version the model was rewarded, in another punished, and in a third there were no consequences. In Phase 1, children left alone with the doll imitated least after seeing the model punished. In Phase 2, the experimenter offered children treats for every aggressive act of the model they could show. Now children in all three conditions reproduced the model's actions about equally well.",
     options: [
-      "Punishment of the model prevented learning",
+      "Punishing the model stopped the children from learning the acts",
       "Rewards create new learning instantly",
-      "Observational learning (acquisition) occurred in all groups; consequences to the model mainly affected whether children chose to perform what they had learnt",
+      "All groups learnt; consequences mainly affected performance",
       "Children in the punished condition were less intelligent",
     ],
     answer: 2,
@@ -815,7 +815,7 @@ export const QUESTIONS_2: PrepQuestion[] = [
       "Rats learn only chains of reinforced muscle movements",
       "The detour was a random choice",
       "The rats were guided only by smell",
-      "Rats form a cognitive map, an internal representation of the spatial layout, and use it flexibly",
+      "Rats form a cognitive map and use it flexibly",
     ],
     answer: 3,
     explanation:

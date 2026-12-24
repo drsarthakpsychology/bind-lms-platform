@@ -372,7 +372,7 @@ export const PART: PrepQuestion[] = [
     exams: MD,
     difficulty: 4,
     type: "mcq",
-    stem: "A lithium-naive man takes 40 lithium carbonate 400 mg sustained-release tablets. Four hours later he is alert with a level of 2.8 mmol/L and normal renal function. What is the best plan?",
+    stem: "A man who has never taken lithium is brought in after an overdose of sustained-release lithium. He is alert, with a level of 2.8 mmol/L and normal renal function. What is the best plan?",
     options: [
       "Immediate discharge, because he is alert and talking",
       "Activated charcoal only, then discharge with advice",
@@ -381,7 +381,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 2,
     explanation:
-      "In acute overdose of sustained-release lithium, absorption continues for hours, so serial levels are needed; whole bowel irrigation may reduce absorption, fluids support excretion, and dialysis is indicated for high or rising levels, impaired kidneys or neurological signs. Charcoal does not bind lithium. Alertness at 4 hours is not reassuring because brain levels lag. He was not taking lithium before, and restarting it would be wrong.",
+      "In acute overdose of sustained-release lithium, absorption continues for hours, so serial levels are needed; whole bowel irrigation may reduce absorption, fluids support excretion, and dialysis is indicated for high or rising levels, impaired kidneys or neurological signs. Charcoal does not bind lithium. Being alert now is not reassuring because brain levels lag. He was not taking lithium before, and restarting it would be wrong.",
     module: "stabilisers",
     ref: "EXTRIP lithium; toxicology",
   }),
@@ -759,11 +759,11 @@ export const PART: PrepQuestion[] = [
     exams: MD,
     difficulty: 2,
     type: "numerical",
-    stem: "Paracetamol co-ingestion is common in overdose. If a 60 kg patient takes 30 paracetamol 500 mg tablets, what is the dose in mg/kg?",
-    options: ["150 mg/kg", "100 mg/kg", "200 mg/kg", "250 mg/kg"],
+    stem: "A 60 kg patient needs acetylcysteine after a paracetamol overdose. The first infusion of the hospital protocol is 150 mg per kg. What dose is given?",
+    options: ["0.9 g", "2.5 g", "4.5 g", "9 g"],
     answer: 3,
     explanation:
-      "30 times 500 is 15,000 mg; 15,000 divided by 60 is 250 mg/kg, well above the 150 mg/kg level often used to define potentially toxic ingestion, so a timed level and acetylcysteine treatment are needed. 150, 100 and 200 mg/kg come from miscounting tablets or weight. Paracetamol should be checked in every psychiatric overdose.",
+      "150 mg per kg times 60 kg is 9,000 mg, which is 9 g. A dose of 0.9 g is a decimal error. A dose of 2.5 g divides 150 by 60 instead of multiplying. A dose of 4.5 g is half the correct amount. Some hospitals use other protocols, so staff follow the local one. A paracetamol level is checked in every person who has taken an overdose, because serious liver damage can follow a period of feeling well.",
     module: "antidepressants",
     ref: "Paracetamol overdose assessment",
   }),
@@ -791,7 +791,7 @@ export const PART: PrepQuestion[] = [
       "A 24-year-old man is brought to casualty agitated and confused, picking at the air. Temperature 38.9 degrees, heart rate 136, pupils 8 mm and unreactive, skin hot, dry and flushed, bladder palpable, bowel sounds absent. ECG shows sinus tachycardia with QRS 88 ms. He had eaten sweets given by a stranger on a train.",
     stem: "What is the most likely diagnosis and management?",
     options: [
-      "Anticholinergic toxicity, possibly Datura; supportive care, cooling, catheterisation, benzodiazepines, and physostigmine considered with monitoring",
+      "Anticholinergic toxicity; cooling and benzodiazepines",
       "Serotonin syndrome; give cyproheptadine",
       "Opioid overdose; give naloxone",
       "Alcohol withdrawal; start chlordiazepoxide",
@@ -813,7 +813,7 @@ export const PART: PrepQuestion[] = [
     stem: "Which is the most appropriate intramuscular option?",
     options: [
       "Intravenous diazepam without monitoring",
-      "Haloperidol with promethazine, with monitoring of vital signs and for dystonia",
+      "Haloperidol with promethazine, with monitoring",
       "Depot haloperidol decanoate",
       "Zuclopenthixol acetate for rapid calming",
     ],
@@ -835,7 +835,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Anticholinergic toxicity",
       "Serotonin toxicity from sertraline",
-      "NMS from haloperidol, given slow onset, rigidity, reduced reflexes and high CK",
+      "Neuroleptic malignant syndrome from haloperidol",
       "Malignant hyperthermia",
     ],
     answer: 2,
@@ -851,13 +851,13 @@ export const PART: PrepQuestion[] = [
     difficulty: 2,
     type: "passage",
     passage:
-      "A 22-year-old woman on lithium for bipolar disorder takes an overdose of her sertraline and some paracetamol after an argument. She is alert and says she took 'about 20 tablets' 2 hours ago. Observations are normal.",
+      "A 22-year-old woman on lithium for bipolar disorder takes an overdose of her sertraline and some paracetamol after an argument. She is alert and cannot say how much she took. Observations are normal.",
     stem: "Which immediate investigations are most important?",
     options: [
-      "Thyroid function and lipid profile",
-      "Only a lithium level",
-      "No tests, because she is alert",
-      "Paracetamol level at 4 hours, lithium level, ECG, electrolytes and renal function",
+      "Thyroid function, lipid profile and vitamin levels",
+      "Only a lithium level, because she takes lithium",
+      "No tests, because she is alert and looks well",
+      "Timed paracetamol level, lithium level, ECG and kidney tests",
     ],
     answer: 3,
     explanation:

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { accountProblem, authFailureCode, bearerToken, isExpired, jwtExpired, signInFailure } from "./guard-rules";
 import { countRecentChanges, DEVICE_ID_RE, isExempt, nextChangeAt } from "./device-rules";
-import { buildConfig, compareVersions, latestVersion, minSupportedVersion, tooOld } from "./config";
+import { buildConfig, compareVersions, latestVersion, minSupportedVersion, storeUrls, tooOld, updateFor } from "./config";
 import { toAppTarget } from "./target";
 import { STATUS, MESSAGE, fail, ok } from "./respond";
 
@@ -103,9 +103,31 @@ describe("app versions", () => {
     expect(c.notice).toBe("Back at 6");
     expect(c.security.pinLength).toBe(4);
     expect(c.device).toEqual({ onePhoneAtATime: true, changesPerMonth: 2 });
-    expect(c.storeUrl.android).toContain("com.vibhapsychology.app");
+    expect(c.storeUrl.android).toMatch(/\/app$/);
+    // The iPhone address appears once the App Store number is set on Vercel.
+    expect(c.storeUrl.ios).toBeNull();
+    expect(buildConfig(new Date(), { APPLE_APP_ID: "id6740000000" }).storeUrl.ios).toBe("https://apps.apple.com/app/id6740000000");
+    expect(buildConfig(new Date(), { APPLE_APP_ID: "com.vibhapsychology.app" }).storeUrl.ios).toBeNull();
     expect(c.support.whatsapp).toMatch(/^https:\/\/wa\.me\/\d+$/);
     expect(c.now).toBe(new Date(NOW).toISOString());
+  });
+});
+
+describe("a newer version of the app", () => {
+  const on = (build: string | null, platform = "android") => ({ build, platform });
+  it("is offered only when a newer build can be downloaded now", () => {
+    expect(updateFor(on("305"), 306, {})).toEqual({ build: 306, url: expect.stringMatching(/\/app$/) });
+    expect(updateFor(on("306"), 306, {})).toBeNull();
+    expect(updateFor(on("400"), 306, {})).toBeNull();
+    expect(updateFor(on("305"), null, {})).toBeNull();
+  });
+  it("build 304 and older send no number: nothing changes for them", () => expect(updateFor(on(null), 306, {})).toBeNull());
+  it("never on iPhone, and not once Play updates the app itself", () => {
+    expect(updateFor(on("1", "ios"), 306, {})).toBeNull();
+    expect(updateFor(on("1"), 306, { APP_PLAY_LIVE: "1" })).toBeNull();
+  });
+  it("the store addresses: our page until Play is live, and only a real App Store address", () => {
+    expect(storeUrls({ APP_PLAY_LIVE: "1" }).android).toContain("play.google.com");
   });
 });
 
@@ -129,6 +151,12 @@ describe("website paths become app screens", () => {
     expect(toAppTarget("/games/quiz")).toEqual({ screen: "practice", tool: null, web: "/games/quiz" });
     expect(toAppTarget("/games/quiz?topic=medicines")).toEqual({ screen: "game", game: "rx", web: "/games/quiz?topic=medicines" });
     expect(toAppTarget("/games/quiz?topic=words")).toEqual({ screen: "practice", tool: "terms", web: "/games/quiz?topic=words" });
+  });
+  it("only Settings and Me themselves are Settings: a letter or certificate notice keeps its own page", () => {
+    expect(toAppTarget("/settings")).toMatchObject({ screen: "settings" });
+    expect(toAppTarget("/me")).toMatchObject({ screen: "settings" });
+    expect(toAppTarget("/me/requests")).toEqual({ screen: "unknown", web: "/me/requests" });
+    expect(toAppTarget("/me/record")).toEqual({ screen: "unknown", web: "/me/record" });
   });
   it("keeps the path for anything else", () => {
     expect(toAppTarget("/wall")).toEqual({ screen: "unknown", web: "/wall" });

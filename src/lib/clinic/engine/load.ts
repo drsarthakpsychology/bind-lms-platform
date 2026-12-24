@@ -7,6 +7,7 @@ import { readPairsOrNull } from "./pairs";
 export const AWAY_READ_FAILED = "The planner could not read the students' days away, so it planned nothing. Try again in a few minutes.";
 import { chunk, cohortStudents, fetchAll, must, namesOf, type Db } from "../data";
 import { buildEngineInput, type OpdAssignmentRow, type OpdAwayRow, type OpdBundle, type OpdCancelledRow, type OpdCaseLogRow, type OpdCaseRecordRow, type OpdEventRow, type OpdMemberRow, type OpdQuotaRow, type OpdSettingsRow, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
+import { casesOnDay } from "../case-count";
 import { addDays, hhmm, localDate, localTime } from "../time";
 import { timesOf } from "../teams";
 import { batchOfKind } from "../timetable";
@@ -138,27 +139,28 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   const att: AttendanceRow[] = [];
   for (const ids of chunk(opdSessions.map((s) => s.id))) att.push(...(await fetchAll<AttendanceRow>(() => db.from("clinic_attendance").select("*").in("session_id", ids))));
   const came = new Set<string>();
+  const marked = new Set<string>();
   for (const a of att) {
     const s = byId.get(a.session_id);
+    if (s) marked.add(`${a.user_id}|${s.date}|${batchOfKind(s.kind)}`);
     if (a.in_at && s) came.add(`${a.user_id}|${s.date}|${batchOfKind(s.kind)}`);
   }
   const attended = new Set(assignments.filter((a) => came.has(`${a.user_id}|${a.date}|${a.batch}`)).map((a) => a.id));
 
-  // Cases done: the case records; a log with no records yet (logged before records were written) counts its stated cases.
-  // An OPD day's records count once the admin accepted its case PDF (that writes the log).
-  const accepted = new Set(logs.map((l) => l.assignment_id));
-  const withRecords = new Set(records.map((r) => r.assignment_id).filter((x): x is string => !!x));
-  const allRecords: OpdCaseRecordRow[] = records.filter((r) => students.has(r.user_id) && (r.source !== "opd" || !r.assignment_id || accepted.has(r.assignment_id))).map((r) => ({ user_id: r.user_id, source: r.source, completion: r.completion, assignment_id: r.assignment_id }));
+  // Cases done as every screen counts them (../case-count.ts): each accepted day's number, plus the cases an admin entered.
+  const allRecords: OpdCaseRecordRow[] = records.filter((r) => students.has(r.user_id) && r.source !== "opd").map((r) => ({ user_id: r.user_id, source: r.source, completion: r.completion, assignment_id: r.assignment_id }));
   for (const l of logs) {
-    if (l.absent || withRecords.has(l.assignment_id) || !students.has(l.user_id)) continue;
-    const n = Math.max(0, Math.floor(Number(l.cases) || 0));
-    for (let i = 0; i < n; i++) allRecords.push({ user_id: l.user_id, source: "opd", completion: "completed", assignment_id: l.assignment_id });
+    if (!students.has(l.user_id)) continue;
+    for (let i = casesOnDay(l); i > 0; i--) allRecords.push({ user_id: l.user_id, source: "opd", completion: "completed", assignment_id: l.assignment_id });
   }
 
   // The requirement: base plus extras. No base row: missing (the planner leaves the student alone and says so).
   const extraBy = new Map<string, number>();
   for (const e of extras) extraBy.set(e.user_id, (extraBy.get(e.user_id) ?? 0) + (Number.isFinite(Number(e.count)) ? Number(e.count) : 0));
   const quotaRows: OpdQuotaRow[] = quotas.map((q) => ({ user_id: q.user_id, base: typeof q.base === "number" && Number.isFinite(q.base) ? q.base : null, extras: extraBy.get(q.user_id) ?? 0 }));
+  // Extra cases with no first number yet: still not planned, but the board shows what the student sees.
+  const hasQuota = new Set(quotas.map((q) => q.user_id));
+  for (const [user_id, n] of extraBy) if (!hasQuota.has(user_id)) quotaRows.push({ user_id, base: null, extras: n });
 
   const teams: Record<string, string> = {};
   for (const t of teamRows) if (students.has(t.user_id)) teams[t.user_id] ??= t.team_id;
@@ -183,6 +185,19 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   if (stretches.size) {
     const have = new Set(away.map((a) => `${a.user_id}|${a.date}`));
     for (const [user, dates] of stretches) for (const date of dates) if (!have.has(`${user}|${date}`)) awayAll.push({ user_id: user, date, kind: "away", range: true });
+  }
+
+  // A day that is over and the admin has not marked: they may have come, so it counts as used until he says Absent
+  // (no other day is given for it, and it stays). Not days on leave or away.
+  const clock = localTime(now);
+  const off = new Set(awayAll.map((a) => `${a.user_id}|${a.date}`));
+  const isLogged = new Set(logs.map((l) => l.assignment_id));
+  for (const a of assignments) {
+    const k = `${a.date}|${a.batch}`;
+    if (a.date > today || isLogged.has(a.id) || marked.has(`${a.user_id}|${k}`) || off.has(`${a.user_id}|${a.date}`) || leave[a.user_id]?.includes(a.date)) continue;
+    if (a.date === today && clock < opdEndTime(sessions, raw, today, a.batch)) continue;
+    const day = keyRows.get(k);
+    if (!day || day.some((s) => s.status !== "cancelled")) attended.add(a.id);
   }
 
   const bundle: OpdBundle = {
@@ -217,10 +232,9 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   // out of the planner's current days. loadCohort.assignments still returns every published row.
   const extraIds = new Set(assignments.filter((a) => a.kind === "extra").map((a) => a.id));
   for (const a of assignments) if (a.kind === "extra" && a.date >= today) taken.set(`${a.date}|${a.batch}`, (taken.get(`${a.date}|${a.batch}`) ?? 0) + 1);
-  // A visit today whose session has ended with no scan and no log was missed: it no longer counts as a
+  // A visit today whose session has ended and that the admin marked Absent was missed: it no longer counts as a
   // planned visit, so the planner can replace it now instead of tomorrow. The row stays (history, seat),
   // and that student gets no other day today.
-  const clock = localTime(now);
   const missed = built.current.filter((d) => d.date === today && !d.logged && !d.attended && clock >= opdEndTime(sessions, raw, today, d.batch));
   for (const d of missed) taken.set(`${d.date}|${d.batch}`, (taken.get(`${d.date}|${d.batch}`) ?? 0) + 1);
   const missedIds = new Set(missed.map((d) => d.id));

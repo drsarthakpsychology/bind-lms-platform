@@ -503,7 +503,7 @@ export const PART: PrepQuestion[] = [
     "A 68-year-old man with fluctuating cognition, visual hallucinations and parkinsonism insists that his wife has been replaced by a woman who looks exactly like her. When she phones him from the next room, he accepts her voice as hers. He recognises photographs of film stars normally.",
     "Which explanation of the misidentification is best supported by these observations?",
     [
-      "A failure of the covert affective response to a familiar face, with overt recognition intact",
+      "Intact face recognition, but no emotional response to her face",
       "A global loss of face recognition from bilateral fusiform damage",
       "A primary delusion with no identifiable neurocognitive basis",
       "Auditory agnosia that prevents recognition of familiar voices",

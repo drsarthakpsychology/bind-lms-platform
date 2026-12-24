@@ -1,6 +1,6 @@
 /**
- * The shared finder for long admin lists: a search box, one row of chips with
- * their counts, and one count line ("32 of 150" with Clear once the list is
+ * The shared finder for long admin lists: a search box, a small Filter
+ * button for the states with their counts, and one count line ("32 of 150" with Clear once the list is
  * narrowed). The rules are in ./find.ts (the same as the website's finder).
  *
  * Put it in the screen's pinned place so it never scrolls away:
@@ -11,17 +11,19 @@
 import * as React from "react";
 import { View } from "react-native";
 
-import { T } from "@/ds";
+import { clearFilters, FilterButton, filterGroup, filterLine, filtersOn, T, type FilterGroup } from "@/ds";
 import { Press } from "@/motion";
 import { space } from "@/theme";
 import { chipCounts, chipFrom, countLine, findIn, fold, type FindChip, type FindPerson } from "./find";
-import { FilterChips, SearchBox } from "./kit";
+import { SearchBox } from "./kit";
 
 export type ListFind<T> = {
   query: string;
   setQuery: (q: string) => void;
   chip: string;
   setChip: (id: string) => void;
+  /** The chip that means "no filter". */
+  none: string;
   /** The rows to draw, in the order given. */
   rows: T[];
   /** How many rows each chip holds, over the whole list. */
@@ -49,12 +51,14 @@ export function useListFind<T>({ items, person, chips, defaultChip, initial }: {
     setQuery("");
     setChip(first);
   }, [first]);
-  return { query, setQuery, chip, setChip, rows, counts, total: items.length, narrowed: !!fold(query) || chip !== first, clear };
+  return { query, setQuery, chip, setChip, none: first, rows, counts, total: items.length, narrowed: !!fold(query) || chip !== first, clear };
 }
 
-export function ListFinder<T>({ find, chips, placeholder, label, noun, line, right, onSubmit, testID = "finder" }: {
+export function ListFinder<T>({ find, chips, more = [], placeholder, label, noun, line, right, onSubmit, testID = "finder" }: {
   find: ListFind<T>;
   chips?: readonly FindChip<T>[];
+  /** More groups for the same Filter panel (an order). */
+  more?: FilterGroup[];
   placeholder: string;
   /** For screen readers; the placeholder when left out. */
   label?: string;
@@ -67,19 +71,29 @@ export function ListFinder<T>({ find, chips, placeholder, label, noun, line, rig
   onSubmit?: () => void;
   testID?: string;
 }) {
+  const groups = [...(chips?.length ? [filterGroup({ label: "Show", value: find.chip, onChange: find.setChip, none: find.none, testID: `${testID}-chips`, options: chips.map((c) => ({ id: c.id, name: c.label, count: find.counts[c.id] })) })] : []), ...more];
+  const words = filterLine(groups);
   return (
     <View style={{ gap: space[2] }}>
-      <View style={{ flexDirection: "row" }}>
+      <View style={{ flexDirection: "row", gap: space[2] }}>
         <SearchBox value={find.query} onChange={find.setQuery} placeholder={placeholder} label={label ?? placeholder} onSubmit={onSubmit} testID={`${testID}-search`} />
+        <FilterButton groups={groups} testID={`${testID}-filter`} />
       </View>
-      {chips?.length ? <FilterChips label="Show" value={find.chip} onChange={find.setChip} testID={`${testID}-chips`} options={chips.map((c) => ({ id: c.id, name: c.label, count: find.counts[c.id] }))} /> : null}
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: 24 }}>
         <T v="caption" tone="muted" num accessibilityLiveRegion="polite" testID={`${testID}-count`} style={{ flex: 1 }}>
           {find.narrowed ? countLine(find.rows.length, find.total, noun) : (line ?? countLine(find.total, find.total, noun))}
         </T>
+        {words ? (
+          <T v="small" testID={`${testID}-line`} style={{ flexShrink: 1 }}>
+            {words}
+          </T>
+        ) : null}
         {right}
-        {find.narrowed ? (
-          <Press testID={`${testID}-clear`} accessibilityRole="button" accessibilityLabel="Clear the search and filters" onPress={find.clear} hitSlop={12} style={{ minHeight: 24, justifyContent: "center" }}>
+        {find.narrowed || filtersOn(groups) ? (
+          <Press testID={`${testID}-clear`} accessibilityRole="button" accessibilityLabel="Clear the search and filters" onPress={() => {
+              find.clear();
+              clearFilters(more);
+            }} hitSlop={12} style={{ minHeight: 24, justifyContent: "center" }}>
             <T v="small" tone="link">
               Clear
             </T>

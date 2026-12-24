@@ -627,7 +627,7 @@ export const PART: PrepQuestion[] = [
       "Start clozapine because of the long duration of untreated psychosis",
       "Start olanzapine 20 mg, as higher doses work faster in first episodes",
       "Withhold medication and offer only family therapy for 6 months",
-      "Start a low dose of an antipsychotic with less weight gain, offer CBT for psychosis and family intervention, and address cannabis",
+      "Low-dose antipsychotic with less weight gain, CBT, family work and cannabis help",
     ],
     3,
     "First-episode patients respond to lower doses and are more sensitive to side effects, so an antipsychotic with lower metabolic risk at a low dose, chosen with the patient, is preferred, together with CBTp, family intervention, physical health monitoring and help to stop cannabis. Clozapine is reserved for treatment resistance after two adequate trials. Withholding medication for 6 months prolongs untreated psychosis. High-dose olanzapine adds metabolic burden without faster response and ignores his stated concern.",

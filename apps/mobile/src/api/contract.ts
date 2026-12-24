@@ -23,6 +23,8 @@ export const APP_HEADERS = {
   deviceId: "X-App-Device-Id",
   /** App version, e.g. "1.0.3". Used for the minimum-version check. */
   appVersion: "X-App-Version",
+  /** The build number (Android versionCode, iPhone buildNumber), which goes up on every upload. Builds up to 304 do not send it. */
+  appBuild: "X-App-Build",
   /** "android" | "ios". */
   platform: "X-App-Platform",
   /** What this build can show, comma separated ("photo": the profile photo step). Older builds send nothing. */
@@ -136,6 +138,8 @@ export type AppConfig = {
   /** Newest released version, for a soft "update available" line. */
   latestVersion: string;
   storeUrl: { android: string; ios: string | null };
+  /** A newer build this phone can download now, or null. Sent only to builds that send X-App-Build; absent from older servers. */
+  update?: { build: number; url: string } | null;
   /** One-line notice for every user (maintenance and the like), or null. */
   notice: string | null;
   /** Rules the app enforces on the device. Kept here so they change without a release. */
@@ -758,7 +762,7 @@ export type AssignmentRow = {
 };
 
 /** POST /assignments/:id/text (for a link task the text is the link: older builds) */
-export type SubmitTextBody = { text: string };
+export type SubmitTextBody = { text: string; falseAlarm?: true };
 /** POST /assignments/:id/link */
 export type SubmitLinkBody = { link: string };
 /** POST /assignments/:id/quiz: one pick per question, in order (option index, or null for blank). */
@@ -1233,8 +1237,8 @@ export type PushData = {
   admin?: AdminPushKind | AdminAlertKind;
   id?: string | null;
 };
-/** The three admin phone notices (GET/PUT /admin/push-preferences turns each on or off). */
-export type AdminPushKind = "new_doubt" | "new_enquiry" | "falling_behind";
+/** The admin phone notices (GET/PUT /admin/push-preferences turns each on or off). The last two are grouped ("3 requests waiting"); their `id` is the batch. */
+export type AdminPushKind = "new_doubt" | "new_enquiry" | "falling_behind" | "requests_waiting" | "case_pdfs";
 /** Admin phone notices with no switch of their own (a safety net, always sent): a session started and nobody pressed Start tracking; `id` is the session. */
 export type AdminAlertKind = "session_not_tracked";
 
@@ -1300,8 +1304,16 @@ export type AskDoubtBody = {
   clientId?: string;
   /** The student pressed I agree on the posting rules just now. */
   acceptConduct?: boolean;
+  /** Seen the patient details warning and says it is wrong. */
+  falseAlarm?: true;
 };
 export type AskDoubtResult = { id: string };
+/**
+ * Doubts, answers, typed assignments and case PDFs that seem to name a patient are refused
+ * (bad_request) with `details.patientDetails`: what was found, never the words. Sent again with
+ * `falseAlarm: true` they go through, and the admin sees a mark.
+ */
+export type PatientDetailKind = "phone" | "email" | "id" | "name";
 /** POST /doubts/:id/replies */
 export type ReplyBody = { body: string };
 /** POST /doubts/:id/replies/:replyId/vote */
@@ -1594,8 +1606,12 @@ export type ClinicMySession = ClinicSession & {
     earlyLeaveAt: string | null;
     /** How it counts (Present, Late, On leave, Absent, Left early (approved)); null when it does not count. */
     mark?: "present" | "late" | "on_leave" | "absent" | "left_early" | null;
-    /** On leave because the assigned OPD day was missed (counted as one leave). */
+    /** Always false since 23 Dec 2026: a day marked Absent is absent, not a leave (older servers: missed, counted as a leave). */
     missedOpd?: boolean;
+    /** An OPD day that is over and the admin has not marked: "Not marked yet", in no count. `status` is "upcoming" (older apps). */
+    notMarked?: true;
+    /** The day's case PDF is with the admin: waiting for approval, in no count until decided. */
+    casesSent?: true;
     /** Present online (watched the recording): counts as full present. Absent from older servers. */
     online?: boolean;
     /** Online present is given for this class and is added once it is over (an in person scan wins). */
@@ -1692,7 +1708,7 @@ export type ClinicAttendanceSummary = {
   noScanOut: number;
   /**
    * countedPresent / counted, 0 to 100; null when nothing counted yet. Sessions on
-   * approved leave (and missed OPD days counted as a leave) are in neither number.
+   * approved leave are in neither number.
    * Approved early leave counts as came. `attended` also counts sessions joined that were not required.
    */
   percent: number | null;
@@ -1773,11 +1789,13 @@ export type ClinicVisit = {
   start: string | null;
   end: string | null;
   sessionId: string | null;
-  /** done: case log sent; due: past and no log yet; upcoming; missed: no scan and no leave (counts as a leave). */
+  /** done: case log sent; due: past and no log yet; upcoming; absent: the admin marked Absent (lowers attendance, uses no leave); missed: older servers only. */
   state: "upcoming" | "today" | "due" | "done" | "absent" | "missed" | "on_leave";
   log: { cases: number; absent: boolean; note: string | null } | null;
   /** The day's case PDF is with the admin: nothing more to send now. */
   sent?: true;
+  /** The day is over and the admin has not marked it: never missed, no leave used. `state` is "due" (older apps). */
+  notMarked?: true;
   /** True when this is a voluntary extra day (never part of the required total unless the admin counts it). */
   extra?: boolean;
 };
@@ -1804,6 +1822,8 @@ export type ClinicCaseLogBody = { assignmentId: string; cases: number; absent?: 
 export type ClinicCohortRef = { id: string; name: string; ended?: boolean };
 
 /** GET /clinic/admin/overview?cohort=&date= (date: any day, default today, India time) */
+/** One OPD session with work for the admin. `waiting`: cases sent, to approve; `left`: the day is over, nothing sent and not marked; `count`: both. `label`: "Approve OPD: Tue evening, 2 students", "Mark OPD: Tue evening, 3 students". */
+export type ClinicOpdToMark = { sessionId: string; date: string; batch: ClinicBatch; count: number; waiting: number; left: number; label: string };
 export type ClinicAdminOverview = {
   v: 1;
   cohorts: ClinicCohortRef[];
@@ -1818,6 +1838,10 @@ export type ClinicAdminOverview = {
   /** Every request waiting (leave, OPD leave, online): the Requests page's one count. */
   pendingLeave: number;
   logsDue: number;
+  /** OPD sessions with cases to approve or students not marked, oldest first (absent when there are none, and in older answers). */
+  toMark?: ClinicOpdToMark[];
+  /** Students who need an OPD day (as on the Requests page). */
+  needsDay?: ClinicNeedsDay[];
   canWrite: boolean;
   /** The cohort's last session that is on (not OPD, one day first): "Add next session" copies it (absent in older answers or when there is none). */
   lastSession?: ClinicSession;
@@ -1906,7 +1930,7 @@ export type ClinicAttendanceRow = {
   earlyLeaveAt: string | null;
   /** How it counts: Present, Late, On leave, Absent, Left early (approved); null when it does not count. */
   mark?: "present" | "late" | "on_leave" | "absent" | "left_early" | null;
-  /** On leave because the assigned OPD day was missed (counted as one leave). */
+  /** Always false since 23 Dec 2026: a day marked Absent is absent, not a leave (older servers: missed, counted as a leave). */
   missedOpd?: boolean;
   /** The admin counted this IN as on time, who (name) and when. */
   onTime?: boolean;
@@ -1918,13 +1942,18 @@ export type ClinicAttendanceRow = {
   onlineHeld?: boolean;
   /** OPD: the admin marked them absent (no mark at all is "not marked yet"). */
   markedAbsent?: boolean;
+  /** OPD: the day's cases. Sending them asks for attendance; Approve (POST /clinic/admin/opd/visits/:paperId) gives it. Absent before the papers database step and from older servers. */
+  visit?: ClinicSessionVisit;
 };
+export type ClinicSessionVisit = Pick<ClinicVisitCase, "state" | "cases" | "paperId" | "sentAt" | "note"> & { files: { paperId: string; name: string | null }[] };
 /** GET /clinic/admin/sessions/:id/attendance */
 export type ClinicLiveAttendance = {
   v: 1;
   session: ClinicSession;
   open: boolean;
   lateMinutes: number;
+  /** OPD: this person may approve cases (staff with that permission too). Only on the first read; absent from older servers. */
+  canApprove?: boolean;
   rows: ClinicAttendanceRow[];
   counts: { expected: number; in: number; out: number; late: number; onLeave: number; missing: number };
   tracking?: ClinicTracking;
@@ -2581,6 +2610,40 @@ export type ClinicRoundLiveEdit =
   /** The team's group chat link (https:// only, 300 characters), or null to clear it. Nobody is told. */
   | { action: "chatLink"; teamId: string; link: string | null };
 
+// Put a student on an open OPD day by hand (owner, 23 Dec 2026). New: an older server answers 404 and the app hides it.
+/** One open OPD session that has not started, up to the last day of the published schedule, also with nobody in it. */
+export type ClinicPlaceSession = { date: string; batch: ClinicBatch; seats: number; people: { userId: string; name: string | null; /** An extra visit given by hand, which can be taken off here. */ off?: true }[] };
+export type ClinicPlacePerson = {
+  userId: string;
+  name: string | null;
+  roll: string | null;
+  /** What the student asked for; null: never answered. */
+  timePref: ClinicTimePref | null;
+  joinedOn: string | null;
+  /** False: not on the OPD list of this schedule. */
+  onList: boolean;
+  /** Every published OPD day in this schedule's period, earliest first. */
+  days: { date: string; batch: ClinicBatch }[];
+  /** Coming days of the schedule that another day can replace. */
+  movable: string[];
+  /** Dates away or on leave. */
+  away: string[];
+  /** Travel partners. */
+  partners: string[];
+  /** With the days planned now they do not reach the cases they need. */
+  behind: boolean;
+};
+/** GET /clinic/admin/opd/round/:id/place */
+export type ClinicPlaceBoard = { v: 1; roundId: string; /** Today. */ from: string; sessions: ClinicPlaceSession[]; people: ClinicPlacePerson[] };
+/** `fourth`: more than the 3 students a session aims for (4 is the most). */
+export type ClinicPlaceWarning = "time" | "partner" | "list" | "fourth";
+/** POST /clinic/admin/opd/round/:id/place. `instead`: the day of a student it takes the place of; a student not in it gets an extra visit. */
+export type ClinicPlaceBody =
+  | { action: "add"; userIds: string[]; date: string; batch: ClinicBatch; instead?: Record<string, string>; /** The warnings the admin said yes to. */ ok?: ClinicPlaceWarning[] }
+  | { action: "off"; userIds: string[]; date: string };
+/** `undo`: send these one after another to put everything back. */
+export type ClinicPlaceResult = { board: ClinicPlaceBoard; told: string; undo: ClinicPlaceBody[] };
+
 // ===========================================================================
 // Round 15: admin Lab work and Smart practice parts. Every type below is new
 // and optional for the app: an older server answers 404 and the app hides the part.
@@ -3184,8 +3247,10 @@ export type ClinicOpdOfflineCasesBody = {
 /** PATCH /clinic/admin/opd/cases/:id */
 export type ClinicOpdCaseCorrectBody = { date?: string; label?: string | null; remarks?: string | null; verified?: boolean; void?: boolean; reason?: string };
 /** PATCH /clinic/admin/opd/case-logs/:assignmentId: an admin corrects a stated count. */
-export type ClinicOpdCaseLogCorrectBody = { cases: number; absent?: boolean; reason: string };
+export type ClinicOpdCaseLogCorrectBody = { cases: number; absent?: boolean; /** The student was there: mark them present that day too. */ present?: true; reason: string };
 export type ClinicOpdAdminPaper = ClinicOpdPaper & {
+  /** Missing for PDFs from before the check. */
+  check?: ClinicPaperCheck;
   caseId: string;
   userId: string;
   name: string | null;
@@ -3549,7 +3614,10 @@ export type ClinicRequests = {
   cohortId: string | null;
   canWrite: boolean;
   sections: Record<ClinicRequestSection, { waiting: ClinicRequestItem[]; decided: ClinicRequestItem[] }>;
+  /** Students whose OPD day was taken off and who have no other yet: they stay until one is given (absent when nobody, and from older servers). */
+  needsDay?: ClinicNeedsDay[];
 };
+export type ClinicNeedsDay = { userId: string; name: string | null; dates: string[] };
 export type ClinicRequestDecideBody = { source: ClinicRequestSource; id: string; decision: "approve" | "decline" | "take_back"; note?: string; /** The admin saw that their travel partners move too. */ partners?: ClinicPartnerChoice };
 /** `giveDay`: OPD days the student still needs (they could not be put back, or no other day was given). */
 export type ClinicRequestDecideResult = { ok: true; status: ClinicRequestItem["status"]; message: string; giveDay?: { userId: string; dates: string[] } };
@@ -3580,7 +3648,9 @@ export type ClinicMyVisitCases = { v: 1; ready: boolean; cohortId: string | null
 export type ClinicVisitUploadBody = { clientId: string; bytes: number; name?: string };
 /** POST /clinic/opd/visits/:assignmentId/send: the count and the PDF together. */
 /** `detailsRemoved`: the student ticked that the patient's name, phone and address are not in the PDF. Refused without it. */
-export type ClinicVisitSendBody = { paperId: string; cases: number; detailsRemoved: true };
+export type ClinicVisitSendBody = { paperId: string; cases: number; detailsRemoved: true; falseAlarm?: true };
+/** What the server saw inside a case PDF. `scan`: some pages are pictures, so a person has to look. `found`: sent on as a false alarm. */
+export type ClinicPaperCheck = { scan: boolean; found: PatientDetailKind[] };
 export type ClinicAdminVisitCase = ClinicVisitCase & {
   userId: string;
   name: string | null;
@@ -3589,7 +3659,13 @@ export type ClinicAdminVisitCase = ClinicVisitCase & {
   attendance: "none" | "present" | "absent";
   /** Every PDF of that day, newest first (older apps sent one for each case). */
   files?: { paperId: string; name: string | null }[];
+  /** The OPD session of that day, where it is approved (null: none was made). */
+  sessionId?: string | null;
+  /** Missing for PDFs from before the check. */
+  check?: ClinicPaperCheck;
 };
+/** One OPD session in the list of sessions. `left`: nothing sent, not marked, not on leave. */
+export type ClinicOpdSessionLine = { sessionId: string; date: string; batch: ClinicBatch; start: string | null; end: string | null; expected: number; present: number; absent: number; waiting: number; left: number };
 /** GET /clinic/admin/opd/visits */
 export type ClinicAdminVisitCases = {
   v: 1;
@@ -3601,10 +3677,13 @@ export type ClinicAdminVisitCases = {
   accepted: ClinicAdminVisitCase[];
   /** Came to OPD, nothing sent yet. */
   notSent: ClinicAdminVisitCase[];
+  /** The OPD sessions up to today, newest first (absent from older servers). */
+  sessions?: ClinicOpdSessionLine[];
 };
 /** POST /clinic/admin/opd/visits/:paperId */
 /** `cases`: the number on the admin's screen. Accept needs it, and is refused when the student changed it since. */
-export type ClinicVisitDecideBody = { decision: "accept" | "send_back" | "take_back"; note?: string; cases?: number };
+/** `present`: the admin marked this student Absent and now approves anyway: the mark becomes Present. `absent`: takes approved cases back and marks the student Absent. */
+export type ClinicVisitDecideBody = { decision: "accept" | "send_back" | "take_back" | "absent"; note?: string; cases?: number; present?: true };
 export type ClinicVisitDecideResult = { state: ClinicVisitCaseState; message: string };
 
 /* ------------------------------------------------------------ OPD team: numbers and lead updates */

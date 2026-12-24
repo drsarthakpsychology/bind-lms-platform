@@ -10,7 +10,7 @@ import { useVoiceMetrics } from "@/lib/voice/use-voice-metrics";
 import { affectToVoice, type Affect } from "@/lib/voice/affect-to-voice";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { useDraft } from "@/lib/hooks/use-draft";
-import { useReducedMotion } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { SimulationHeader } from "@/components/sim/simulation-header";
 import { ChatComposer } from "@/components/sim/chat-composer";
 import { ChatList } from "@/components/sim/chat-list";

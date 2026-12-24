@@ -15,7 +15,7 @@ import { CohortsListV2 } from "../_v2/cohorts";
 import { formatDateIST } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Cohorts" };
+export const metadata = { title: "Batches" };
 
 const STATUS: Record<string, { label: string; cls: string }> = {
   upcoming: { label: "Upcoming", cls: "bg-card" },
@@ -65,9 +65,9 @@ export default async function CohortsPage() {
   if (tablesMissing) {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow="People" title="Cohorts" description="Group students into batches and choose which lectures each batch can watch." />
+        <PageHeader eyebrow="People" title="Batches" description="Group students into batches and choose which lectures each batch can watch." />
         <p className="rounded-2xl border-2 border-foreground bg-card p-5 text-sm">
-          The cohort tables aren&apos;t in the database yet. Run <code className="font-mono">2026_11_cohorts.sql</code> on Supabase, then reload this page.
+          The batch tables aren&apos;t in the database yet. Run <code className="font-mono">2026_11_cohorts.sql</code> on Supabase, then reload this page.
         </p>
       </div>
     );
@@ -77,18 +77,18 @@ export default async function CohortsPage() {
     <div className="space-y-6">
       <PageHeader
         eyebrow="People"
-        title="Cohorts"
+        title="Batches"
         description="Group students into batches and choose which lectures each batch can watch. Everyone keeps the rest of the platform."
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <section aria-labelledby="all-cohorts" className="min-w-0 space-y-3">
           <h2 id="all-cohorts" className="flex items-center gap-2 text-h2">
-            <Users className="size-5" aria-hidden /> All cohorts
+            <Users className="size-5" aria-hidden /> All batches
           </h2>
           {unassigned ? (
             <p className="rounded-xl border-2 border-dashed border-foreground px-4 py-3 text-sm">
-              <span className="font-bold">{unassigned}</span> {unassigned === 1 ? "student isn't" : "students aren't"} in any cohort yet. They keep the old access until you add them to one.
+              <span className="font-bold">{unassigned}</span> {unassigned === 1 ? "student isn't" : "students aren't"} in any batch yet. They keep the old access until you add them to one.
             </p>
           ) : null}
           <ul className="grid gap-3 sm:grid-cols-2">
@@ -124,16 +124,16 @@ export default async function CohortsPage() {
                 </li>
               );
             })}
-            {!cohorts.length ? <li className="text-sm text-muted-foreground">No cohorts yet. Create the first one.</li> : null}
+            {!cohorts.length ? <li className="text-sm text-muted-foreground">No batches yet. Create the first one.</li> : null}
           </ul>
         </section>
 
         <aside className="space-y-4 lg:sticky lg:top-20">
           <Link href="/admin/students/add" className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-primary p-4 font-bold text-primary-foreground hard-shadow-sm">
-            <UserPlus className="size-5" aria-hidden /> Add people to a cohort
+            <UserPlus className="size-5" aria-hidden /> Add people to a batch
           </Link>
           <section className="rounded-2xl border-2 border-foreground bg-card p-4">
-            <h2 className="text-base font-bold">New cohort</h2>
+            <h2 className="text-base font-bold">New batch</h2>
             <div className="mt-3">
               <NewCohortForm courses={(courses ?? []).map((c) => ({ id: c.id as string, title: c.title as string }))} />
             </div>

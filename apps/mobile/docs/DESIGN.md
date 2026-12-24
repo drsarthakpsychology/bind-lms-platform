@@ -5,7 +5,7 @@ This is the spec every builder follows (owner, 23 Dec 2026). Tokens live in
 (`docs/MOTION.md`). Every part in its real states: the route `/kit`. The
 reference screens are Today (`src/screens/home/home.tsx`) and admin Today
 (`src/admin/screens/home.tsx`). The same colours, font and corners are used on
-the website.
+the website (`docs/design/BLOCKS.md` at the top of the repo).
 
 **Who owns what.** The kit, the theme, the motion kit, the tab bar and
 `app/_layout.tsx` have one owner. If a part is missing, write it up as a "Kit
@@ -74,7 +74,7 @@ Import from `@/ds` and `@/motion`.
 | `Stone quiet` | Outlined, for the second thing | `<Stone quiet onPress={open}>` |
 | `Pebbles` | Two to four quick-action circles | `<Pebbles items={[{ label: "Scan", icon: QrCode, live: true, onPress }]} />` |
 | `ChoicePebbles` | Two big choices (IN, OUT) | `<ChoicePebbles label="Arriving or leaving" value={way} onChange={setWay} options={[...]} />` |
-| `Button` | Pills: `primary` lime, `quiet` stone, `ink`, `text`, `danger`; `small` | `<Button label="Check" disabled={picked === null} onPress={check} />` |
+| `Button` | 10px corners: `primary` lime, `quiet` stone, `ink`, `text`, `danger`; `small` | `<Button label="Check" disabled={picked === null} onPress={check} />` |
 | `HoldButton` | Press and hold one second to confirm | `<HoldButton label="Hold to mark IN" tapLabel="Mark IN" onConfirm={save} />` |
 | `Flood` | The colour floods the area when a mark is confirmed | `<Flood on={done} tone="lime" title="You are IN" meta="9:54 am" />` |
 | `Row`, `RowList` | Lists, menus, settings | `<RowList><Row title="Leave" meta="2 pending" chevron onPress={open} /></RowList>` |
@@ -127,7 +127,7 @@ parts so it stays one voice. Rules that never bend:
 3. Low-end Android (`useMotionTier().low`) gets fades. The parts below already do this.
 4. Nothing delays a task. Taps work while things are still arriving.
 5. No motion inside reading text, case notes, medicine and dose tables, or admin numbers.
-6. Haptics: none on plain navigation or opening things. `haptic.select()` when a choice is picked, `haptic.success()` or `haptic.warn()` when a result lands. The parts already do this.
+6. Haptics: none on plain navigation or opening things. `haptic.select()` when a choice is picked, `haptic.success()` or `haptic.warn()` when a result lands. The parts already do this. Sounds come from the same calls, off until the person turns them on (`MOTION.md`, Vibration and sound).
 
 | Moment | Ready part | One-line use |
 |---|---|---|

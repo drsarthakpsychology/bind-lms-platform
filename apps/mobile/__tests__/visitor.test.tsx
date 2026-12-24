@@ -242,6 +242,13 @@ describe("The gates", () => {
     expect(screen.getByText("Time for an update")).toBeTruthy();
     expect(screen.getByTestId("update-button")).toBeTruthy();
     await v2.unmount();
+    // iPhone with no App Store page yet: a way to reach us, never Android's address.
+    const os = jest.replaceProperty(Platform, "OS", "ios");
+    const v3 = await render(<UpdateScreen storeUrl={null} />);
+    expect(screen.queryByTestId("update-button")).toBeNull();
+    expect(screen.getByTestId("update-whatsapp")).toBeTruthy();
+    await v3.unmount();
+    os.restore();
     await render(<PausedScreen message="The fee for this month is due" />);
     expect(screen.getByText("Your account is paused")).toBeTruthy();
     expect(screen.getByText(/fee for this month is due\. Message us/)).toBeTruthy();

@@ -183,7 +183,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "In a simulated driving game, 14-year-olds, 19-year-olds and adults played alone or with two same-age friends watching. Alone, the age groups took similar numbers of risks at yellow lights. With friends watching, the 14-year-olds took almost twice as many risks, the 19-year-olds somewhat more, and adults no more. In an fMRI follow-up, adolescents playing while believing peers were watching showed greater activity in the ventral striatum and orbitofrontal cortex, without corresponding increases in lateral prefrontal activity.",
     options: [
       "Adolescents cannot perceive risk at all",
-      "Peer presence heightens reward sensitivity in adolescents more than in adults, while cognitive control does not increase to match",
+      "Peers heighten reward sensitivity more in adolescents than adults",
       "The presence of peers reduces adolescents' risk-taking",
       "Adults are more susceptible to peer influence than adolescents",
     ],
@@ -444,7 +444,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "Activity theory: older adults seek as many new contacts as possible",
       "Disengagement theory: older adults withdraw from all relationships",
-      "Socioemotional selectivity theory: perceived time horizons, not age itself, drive the preference for emotionally close partners",
+      "Socioemotional selectivity theory: time horizons shape the choice",
       "Psychoanalytic theory: older adults regress to the oral stage",
     ],
     answer: 2,
@@ -768,7 +768,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "In a large survey across many countries, life satisfaction is plotted against age, controlling for income, marital status and health. The curve dips to its lowest point between about 45 and 55 and rises again into the 60s and 70s. When health is not controlled, satisfaction among the over-80s falls again. Longitudinal panel data in some countries show a weaker U-shape than cross-sectional data.",
     options: [
-      "There is evidence for a U-shaped pattern of wellbeing with a midlife low, though its size depends on controls and design, and declining health can lower wellbeing in very old age",
+      "Wellbeing often dips in midlife, with size depending on design",
       "Wellbeing declines steadily from youth to old age in all analyses",
       "Age has no relation to wellbeing under any analysis",
       "Wellbeing is highest in middle age",

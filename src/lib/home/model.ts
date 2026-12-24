@@ -41,11 +41,12 @@ export async function loadHomeModel(profile: Profile, opts: { preview: boolean }
   // Class and OPD days for the streak: started now, read when the rest is in (never waited for long).
   if (studyOpen) void loadPoints().catch(() => undefined);
   const questsOn = studyOpen && (profile.role === "student" || profile.role === "alumni");
+  const learnRead = studyOpen ? loadLearnState() : Promise.resolve(null);
   const [models, learn, strengths, quests] = await Promise.all([
     Promise.all(myCourses.map((c) => loadCourseOverview(c.id, profile))).then((list) => list.filter((m): m is NonNullable<typeof m> => m !== null)),
-    studyOpen ? loadLearnState() : Promise.resolve(null),
-    studyOpen ? getStrengthsWeaknesses(profile.id) : Promise.resolve(EMPTY_STRENGTHS),
-    questsOn ? loadQuests(profile.id).catch(() => null) : Promise.resolve(null),
+    learnRead,
+    studyOpen ? getStrengthsWeaknesses(profile.id, undefined, learnRead) : Promise.resolve(EMPTY_STRENGTHS),
+    questsOn ? loadQuests(profile.id, undefined, learnRead).catch(() => null) : Promise.resolve(null),
   ]);
 
   // The course in progress, else the first with lectures left, else the first.

@@ -1,5 +1,6 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
 import * as React from "react";
 import { ArrowDown, Check, FileText, FolderOpen, LoaderCircle, X } from "lucide-react";
 import type { LearnState } from "@/lib/learn/engine";
@@ -77,7 +78,6 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
   const [picks, setPicks] = React.useState<string[]>([]);
   const [dx, setDx] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<CaseFileResult | null>(null);
-  const [xp, setXp] = React.useState<number | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const inflight = React.useRef(false);
@@ -193,7 +193,6 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
     noteAnswer("detective", f.id, good, { server: false });
     // XP is paid on the server, once per case; this only moves today's goal and streak on.
     creditServerPlay(r.xp);
-    setXp(r.xp);
   }
 
   const head = (
@@ -241,7 +240,6 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
           <p className="font-bold">{optionLabel(result.answer)}</p>
           <p className="mt-2 font-pix text-sm">
             {result.score} of {total}
-            {xp ? ` · +${xp} XP` : ""}
           </p>
           <ul className="mt-2 text-sm">
             <li>Diagnosis: {result.parts.diagnosis}</li>
@@ -249,6 +247,8 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
             <li>Key files read: {result.parts.files}</li>
           </ul>
         </div>
+
+        <AskHere place={{ at: "case", page: "Case files", part: f.title, q: { key: `casefile:${f.id}`, text: f.title, right: optionLabel(result.answer) } }} />
 
         <Box label="The evidence chain">
           <Eyebrow>The evidence chain</Eyebrow>

@@ -114,7 +114,7 @@ export const QUESTIONS_3: PrepQuestion[] = [
     [
       "Free association in classical psychoanalysis",
       "Electroconvulsive therapy",
-      "Cognitive therapy, which helps clients notice, examine and replace unhelpful thoughts using reasoning and attention",
+      "Cognitive therapy, replacing unhelpful thoughts",
       "Token economy in a ward",
     ], 2,
     "Sattvavajaya uses knowledge, reasoning, memory and focused attention to redirect the mind from harmful objects, which is close to cognitive restructuring and attentional training. ECT is physical, free association avoids directing thought, and a token economy relies on external reinforcement.",
@@ -126,7 +126,7 @@ export const QUESTIONS_3: PrepQuestion[] = [
       "The definition of asana (YS 2.46)",
       "The five kleshas (YS 2.3)",
       "The powers gained through samyama (Vibhuti Pada)",
-      "Abhyasa and vairagya, practice and non-attachment, as the means of stilling the mind (YS 1.12)",
+      "Abhyasa and vairagya, or practice and non-attachment",
     ], 3,
     "Krishna names abhyasa and vairagya, the same pair Patanjali gives in 1.12 for stilling the vrittis. The kleshas are afflictions, the vibhutis are powers, and the asana sutra concerns posture.",
     { ...NET, ref: "Gita 6.35; YS 1.12" }),
@@ -134,7 +134,7 @@ export const QUESTIONS_3: PrepQuestion[] = [
     "A 24-year-old man from a joint family comes for therapy for anxiety. He expects the therapist to tell him clearly what to do, refers to the therapist as 'sir', and seems uncomfortable when asked open questions about his own goals.",
     "Drawing on J.S. Neki's ideas, which therapist stance is most suitable at the start?",
     [
-      "A warm, somewhat directive stance that offers clear guidance and structure, while gradually building his own decision-making and independence",
+      "A warm, guiding stance that gradually builds his own decision-making",
       "Strict neutrality with no guidance, so he learns to be independent at once",
       "Ending therapy because his expectations are inappropriate",
       "Telling him that dependence on authority is pathological",
@@ -146,7 +146,7 @@ export const QUESTIONS_3: PrepQuestion[] = [
     "Which conclusion is BEST supported?",
     [
       "Mindfulness permanently cures exam stress",
-      "Mindfulness gave a short-term benefit over an active comparison, but the benefit was not shown to last, and high drop-out limits confidence",
+      "Mindfulness gave a benefit that was not shown to last",
       "Study skills training is harmful",
       "Because stress fell in both groups, the trial shows nothing",
     ], 1,

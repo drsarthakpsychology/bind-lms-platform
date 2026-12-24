@@ -126,7 +126,7 @@ export const PART: PrepQuestion[] = [
     difficulty: 4,
     type: "passage",
     passage:
-      "A 24-year-old woman reports 6 years of intense, unstable relationships, fear of abandonment, chronic emptiness, impulsive spending and repeated wrist-cutting when distressed. For the last 10 days she has had elevated mood, needing 3 hours of sleep without fatigue, pressured speech, grandiose plans to start an NGO, and spending ₹2 lakh. Her friends say she 'is not her usual self'.",
+      "A 24-year-old woman reports 6 years of intense, unstable relationships, fear of abandonment, chronic emptiness, impulsive spending and repeated self-harm when distressed. For the last 10 days she has had elevated mood, needing 3 hours of sleep without fatigue, pressured speech, grandiose plans to start an NGO, and spending ₹2 lakh. Her friends say she 'is not her usual self'.",
     stem: "Which is the most appropriate diagnostic conclusion?",
     options: [
       "Borderline PD only; the current mood change reflects affective instability",

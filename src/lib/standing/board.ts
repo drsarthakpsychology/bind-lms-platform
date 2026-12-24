@@ -4,6 +4,7 @@ import { loadBoardHiddenIds } from "@/lib/people/hidden-ids";
 import { isRemovedAccount } from "@/lib/people/removal-rules";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
+import { keepAlive, tracked } from "@/lib/db/keep-alive";
 import { createAdminClient } from "@/lib/supabase/server";
 import { pageAllResult } from "@/lib/db/counts";
 import { isDbUnreachable } from "@/lib/db/unreachable";
@@ -106,6 +107,7 @@ export const loadStanding = cache(async (): Promise<Board> => {
 });
 
 async function readStanding(): Promise<Board> {
+  keepAlive();
   try {
     return await sharedStanding();
   } catch (e) {
@@ -116,7 +118,7 @@ async function readStanding(): Promise<Board> {
   }
 }
 
-const sharedStanding = unstable_cache(() => loadStandingFresh(), ["standing-board-v1"], { revalidate: STANDING_TTL_SECONDS, tags: ["standing-board"] });
+const sharedStanding = unstable_cache(() => tracked(loadStandingFresh()), ["standing-board-v1"], { revalidate: STANDING_TTL_SECONDS, tags: ["standing-board"] });
 
 /** A database function that has not been created yet (the totals then count as zero, as before). */
 const functionMissing = (e: { code?: string; message?: string }) => e.code === "PGRST202" || e.code === "42883";

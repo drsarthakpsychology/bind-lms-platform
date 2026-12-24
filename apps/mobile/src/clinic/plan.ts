@@ -48,7 +48,7 @@ export const ENGINE_OFF_LINE = "Automatic planning is off. You make the schedule
 /** The words for "not set up": the database update only when that is really the reason (the server says so), else the server's own reason. */
 export function offWords(why: string | undefined, fallback: { title: string; body: string }): { title: string; body: string } {
   if (!why || /database update/i.test(why)) return fallback;
-  return { title: "OPD is not set up for this cohort yet", body: why };
+  return { title: "OPD is not set up for this batch yet", body: why };
 }
 
 export function notSetUp(e: unknown): boolean {
@@ -431,7 +431,7 @@ export function readBoard(v: unknown): Board {
     cohortId: str(r.cohortId),
     cohorts: arr<Raw>(r.cohorts)
       .filter((x) => str(x.id))
-      .map((x) => ({ id: str(x.id), name: str(x.name, "Cohort"), completed: bool(x.completed) })),
+      .map((x) => ({ id: str(x.id), name: str(x.name, "Batch"), completed: bool(x.completed) })),
     readOnly: bool(r.readOnly),
     canWrite: bool(r.canWrite),
     counts: Object.fromEntries(BOARD_LISTS.map((k) => [k, Math.max(0, num(counts[k]))])) as Record<W.ClinicOpdBoardList, number>,
@@ -670,7 +670,7 @@ export const SOURCE_NAME: Record<W.ClinicOpdCaseSource, string> = { opd: "OPD da
 /* ------------------------------------------------------- email words */
 
 export const EMAIL_FIELDS = ["first_name", "link"] as const;
-export const AUDIENCE_NAME: Record<W.ClinicOpdEmailReminders["audience"], string> = { active: "Students still doing OPD", papers: "Only students with papers late or sent back", all: "Every student in the cohort" };
+export const AUDIENCE_NAME: Record<W.ClinicOpdEmailReminders["audience"], string> = { active: "Students still doing OPD", papers: "Only students with papers late or sent back", all: "Every student in the batch" };
 /** Fields in curly brackets that the email cannot fill. */
 export function badFields(text: string): string[] {
   return [...new Set([...text.matchAll(/\{\s*([a-zA-Z_]+)\s*\}/g)].map((m) => m[1]!.toLowerCase()).filter((k) => !(EMAIL_FIELDS as readonly string[]).includes(k)))];

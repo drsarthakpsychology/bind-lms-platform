@@ -93,7 +93,7 @@ export function AttendOnlinePart() {
   if (!live.length) return null;
   return (
     <View style={{ gap: space[2] }} testID="online-part">
-      <Label>Attend online</Label>
+      <Label>Online</Label>
       <StoneList testID="online-requests">
         {live.map((r) => (
           <RequestLine key={r.id} r={r} busy={withdrawing === r.id} onWithdraw={() => withdraw(r)} />

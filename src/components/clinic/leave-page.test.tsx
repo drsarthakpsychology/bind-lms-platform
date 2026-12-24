@@ -193,7 +193,7 @@ describe("withdraw from My requests", () => {
     const a = leaveActions();
     a.daysOff = { add: vi.fn(), remove };
     renderPage({ data: { ...data(), daysOff }, actions: a, initialView: "requests" });
-    expect(screen.getByText("Days off OPD", { selector: "span" })).toBeInTheDocument();
+    expect(screen.getByText("OPD leave", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Exams at college")).toBeInTheDocument();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Take back" })));
     expect(remove).toHaveBeenCalledWith("g1");

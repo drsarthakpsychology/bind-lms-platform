@@ -174,6 +174,7 @@ function Steps({ a, round, team, actions, timeLabel, onCancel, onDone, draftKey 
     <div className="flex w-full max-w-xl min-w-0 flex-col gap-5" data-testid="opd-form-steps">
       <KitForm
         fields={opdFields(ctx)}
+        apart
         how={how}
         initial={first}
         draftKey={draftKey}

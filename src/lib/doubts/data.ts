@@ -1,8 +1,11 @@
 import "server-only";
+import { cache } from "react";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
 import { displayName } from "@/lib/learn/leaderboard";
 import { lastReplyBy, type LastReplyBy } from "./last-reply";
+import { isDoubtWaiting } from "./waiting";
 import { loadStudentHiddenIds } from "@/lib/people/hidden-ids";
 import { currentTestScope } from "@/lib/test-mode/server";
 import { canSeeAuthor } from "@/lib/test-mode/rules";
@@ -214,26 +217,28 @@ export async function loadDoubt(id: string, opts: { userId: string; isAdmin: boo
   };
 }
 
-/** How many complaints are waiting for the admin. */
-export async function openComplaintCount(): Promise<number> {
-  const { count, error } = await createAdminClient().from("doubts").select("id", { count: "exact", head: true }).eq("kind", "complaint").eq("status", "open");
-  return error ? 0 : count ?? 0;
-}
-
 /**
- * How many doubts (not private concerns) are open with no answer at all: the
- * same doubts the admin Doubts screen lists under "open". Test and hidden
- * accounts are left out. 0 when the board is not switched on.
+ * How many doubts and private concerns wait for the team (./waiting.ts), counted once for every
+ * place that shows the number. Test and hidden accounts are left out. 0 when the board is not switched on.
  */
-export async function unansweredDoubtCount(): Promise<number> {
+export const waitingDoubtCounts = cache(async (): Promise<{ doubts: number; concerns: number }> => {
   const admin = createAdminClient();
-  const { data: open, error } = await admin.from("doubts").select("id, user_id").eq("kind", "doubt").eq("status", "open").order("created_at", { ascending: false }).limit(300);
-  if (error || !open?.length) return 0;
+  const { data: open, error } = await allRows<{ id: string; user_id: string; kind: string }>(() => admin.from("doubts").select("id, user_id, kind").eq("status", "open").order("id"));
+  if (error || !open?.length) return { doubts: 0, concerns: 0 };
   const hidden = await loadStudentHiddenIds();
-  const ids = open.filter((d) => !hidden.has(d.user_id as string)).map((d) => d.id as string);
-  if (!ids.length) return 0;
-  const { data: replies, error: replyErr } = await admin.from("doubt_replies").select("doubt_id").in("doubt_id", ids);
-  if (replyErr) return 0;
-  const answered = new Set((replies ?? []).map((r) => r.doubt_id as string));
-  return ids.filter((id) => !answered.has(id)).length;
-}
+  const rows = open.filter((d) => !hidden.has(d.user_id));
+  const { data: replies, error: replyErr } = await allRowsIn(rows.map((d) => d.id), (c) => admin.from("doubt_replies").select("doubt_id, user_id, created_at, hidden").in("doubt_id", c).order("id"));
+  if (replyErr) return { doubts: 0, concerns: 0 };
+  const said = (replies ?? []) as { doubt_id: string; user_id: string; created_at: string; hidden?: boolean | null }[];
+  const { data: people } = await allRowsIn([...new Set(said.map((r) => r.user_id))], (c) => admin.from("profiles").select("id, role").in("id", c).order("id"));
+  const role = new Map(((people ?? []) as { id: string; role: string }[]).map((p) => [p.id, p.role]));
+  const last = lastReplyBy(said, (id) => role.get(id));
+  const waiting = rows.filter((d) => isDoubtWaiting({ status: "open", lastReplyBy: last.get(d.id) ?? null }));
+  const concerns = waiting.filter((d) => d.kind === "complaint").length;
+  return { doubts: waiting.length - concerns, concerns };
+});
+
+/** Private concerns waiting for the team. */
+export const openComplaintCount = async (): Promise<number> => (await waitingDoubtCounts()).concerns;
+/** Doubts (not private concerns) waiting for the team. */
+export const unansweredDoubtCount = async (): Promise<number> => (await waitingDoubtCounts()).doubts;

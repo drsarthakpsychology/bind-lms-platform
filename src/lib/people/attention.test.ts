@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { attentionFlags, isBehind, type AttentionInput, hasDetailsToFix } from "./attention";
 
 const base: AttentionInput = {
-  account: "active", needsAction: false, mobile: "9876543210", presence: "today",
+  account: "active", needsAction: false, mobile: "9876543210", presence: "today", notOpened: false,
   lecturesDone: 5, lecturesAvailable: 6, emailFailing: false, detailsDone: true,
 };
 
@@ -14,13 +14,13 @@ describe("attention flags", () => {
     expect(isBehind(0, 1)).toBe(false);
   });
   it("quiet, behind, no mobile, no details", () => {
-    expect(attentionFlags({ ...base, presence: "quiet", lecturesDone: 0, mobile: null, detailsDone: false })).toEqual(["quiet", "behind", "no-details", "no-mobile"]);
+    expect(attentionFlags({ ...base, presence: "quiet", notOpened: true, lecturesDone: 0, mobile: null, detailsDone: false })).toEqual(["quiet", "behind", "no-details", "no-mobile"]);
   });
   it("login problems and failing email come first", () => {
     expect(attentionFlags({ ...base, account: "link-expired", needsAction: true, presence: "never", emailFailing: true })).toEqual(["login", "email-failing"]);
   });
   it("locked accounts aren't nagged about learning", () => {
-    expect(attentionFlags({ ...base, account: "locked", presence: "quiet", lecturesDone: 0 })).toEqual([]);
+    expect(attentionFlags({ ...base, account: "locked", presence: "quiet", notOpened: true, lecturesDone: 0 })).toEqual([]);
   });
 });
 

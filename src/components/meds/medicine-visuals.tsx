@@ -7,8 +7,6 @@
  */
 import * as React from "react";
 import { ChevronRight } from "lucide-react";
-import type { Med } from "@/lib/meds/types";
-import type { MedVisual } from "@/lib/meds/visuals";
 import { CompareSketch } from "./sketch/compare";
 import { DoseSketch } from "./sketch/curves";
 import { JourneySketch } from "./sketch/journey";
@@ -17,12 +15,13 @@ import { PathwaysSketch } from "./sketch/pathways";
 import { BrainMapSketch, HypnogramSketch, NervousSketch } from "./sketch/places";
 import { MainTarget, ReceptorSketch } from "./sketch/receptor";
 import { SynapseSketch } from "./sketch/synapse";
-import { Figure } from "@/components/study/figures/figure";
+import { lazyFigure } from "@/components/study/figures/lazy-figure";
+import { Bone } from "@/components/ds/loading";
 import { Rich } from "@/components/study/rich";
 import { Curve } from "@/components/study/visuals";
-import { visualDiagram, type MedDiagram } from "@/lib/meds/diagrams";
+import type { MedDiagram } from "@/lib/meds/diagrams";
 
-export { blocks2A, doseShapeFor, synapseActionFor } from "@/lib/meds/diagrams";
+const Figure = lazyFigure(() => <Bone className="my-4 h-64 rounded-2xl" />);
 
 /** Nothing special on the way: the facts in a line, and the drawing only for those who want it. */
 function ClosedJourney({ d, line }: { d: Extract<MedDiagram, { kind: "journey" }>; line: string }) {
@@ -79,9 +78,4 @@ export function MedicineDiagram({ d }: { d: MedDiagram }) {
         </div>
       );
   }
-}
-
-/** One extra picture for a medicine (see src/lib/meds/visuals.ts). */
-export function MedicineVisual({ v, med, atypical = false }: { v: MedVisual; med: Pick<Med, "id" | "name">; atypical?: boolean }) {
-  return <MedicineDiagram d={visualDiagram(v, med, atypical)} />;
 }

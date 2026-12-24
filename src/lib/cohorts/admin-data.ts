@@ -108,7 +108,7 @@ export async function loadPersonLectures(userId: string): Promise<{ held: HeldLe
   const ids = [...new Set((members ?? []).map((m) => m.cohort_id as string))];
   const { data: rows, error: cErr } = ids.length ? await admin.from("cohorts").select("id, name").in("id", ids) : { data: [], error: null };
   if (cErr) throw new Error("Could not read this person's lectures.");
-  const names = new Map((rows ?? []).map((c) => [c.id as string, String(c.name ?? "Cohort")]));
+  const names = new Map((rows ?? []).map((c) => [c.id as string, String(c.name ?? "Batch")]));
   const cohorts = ids.filter((id) => names.has(id)).map((id) => ({ id, name: names.get(id)! }));
   const links = new Map<string, string[]>();
   if (cohorts.length) {

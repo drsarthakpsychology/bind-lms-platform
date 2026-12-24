@@ -8,7 +8,7 @@ import { AppState, Pressable, View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 
 import { day } from "@/admin/format";
-import { Button, Chips, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Section, Sheet, T, StillTrying } from "@/ds";
+import { Button, QuietEmpty, Row, RowList, RowsSkeleton, Screen, Section, Sheet, T, StillTrying, Filters, filterGroup } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Burst, presets, ProgressFill, Swap } from "@/motion";
 import { PixelLoader, useSlow } from "@/moments/parts";
@@ -634,18 +634,12 @@ export function MockResultBody({ r, fresh }: { r: MockResult; fresh?: boolean })
       ) : null}
 
       <Section title="Every question">
-        <Chips
-          scroll
-          label="Show"
-          value={filter}
-          onChange={setFilter}
-          options={[
+        <Filters testID="mock-filter" groups={[filterGroup({ label: "Show", testID: "mock-show", value: filter, onChange: setFilter, options: [
             { id: "all", name: `All ${r.rows.length}` },
             { id: "wrong", name: `Wrong ${r.wrong}` },
             { id: "blank", name: `Blank ${r.blank}` },
             { id: "marked", name: `Marked ${r.rows.filter((x) => x.marked).length}` },
-          ]}
-        />
+          ] })]} />
         {rows.length ? (
           <RowList still>
             {rows.map(({ row, i }) => (

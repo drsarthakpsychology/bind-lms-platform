@@ -596,7 +596,7 @@ export const PART: PrepQuestion[] = [
     "Restricting access to lethal means reduces suicide rates at population level.",
     "Most people who survive a suicide attempt go on to die by suicide later.",
     2,
-    "A is true and R is false. Means restriction (for example bans on highly hazardous pesticides, barriers at jumping sites, smaller pack sizes of paracetamol) reduces suicides, partly because suicidal crises are often brief and substitution is incomplete. Follow-up studies show that about 90% of attempt survivors do not later die by suicide, which is why delaying access during a crisis saves lives; R contradicts this evidence.",
+    "A is true and R is false. Means restriction (for example bans on highly hazardous pesticides and safer storage at home) reduces suicides, partly because suicidal crises are often brief and substitution is incomplete. Follow-up studies show that about 90% of attempt survivors do not later die by suicide, which is why delaying access during a crisis saves lives; R contradicts this evidence.",
     { ...SUI, ref: "Means restriction literature; Owens follow-up review" },
   ),
 

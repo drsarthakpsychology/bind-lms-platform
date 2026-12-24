@@ -2,7 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { loadMyBoard } from "@/lib/standing/board";
 import { normalise, levelFor } from "@/lib/learn/engine";
-import { loadPoints, myStreak } from "@/lib/points/data";
+import { myStreak, pointsSoon } from "@/lib/points/data";
 import { allTime } from "@/lib/points/rules";
 import { hoursOf } from "@/lib/standing/score";
 import { allRows } from "@/lib/db/all-rows";
@@ -35,7 +35,8 @@ export async function loadJourney(userId: string): Promise<JourneyModel> {
   const admin = createAdminClient();
   const [board, pts, { data: learnRow }, { data: lessons }, practice] = await Promise.all([
     loadMyBoard(userId).catch(() => ({ rows: [], me: null })),
-    loadPoints().catch(() => null),
+    // The page never waits long for them: without them the two numbers are left out.
+    pointsSoon(1500),
     admin.from("learn_progress").select("state").eq("user_id", userId).maybeSingle(),
     allRows(() => admin.from("progress").select("watched_seconds, is_completed").eq("user_id", userId).order("lesson_id")),
     Promise.all([

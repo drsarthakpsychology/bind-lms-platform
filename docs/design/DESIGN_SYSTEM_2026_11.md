@@ -1,5 +1,10 @@
 # Design system v2 (November 2026)
 
+> **Old look (marked 23 December 2026).** Colours, shapes, shadows, fonts, tabs and
+> navigation here are replaced by the Blocks look: [BLOCKS.md](BLOCKS.md). Where they
+> differ, Blocks wins. Page patterns, type classes and shared parts still
+> help; the website shows this older style only while `look_blocks` is off.
+
 Branch `agent/dsys`. Phase 1 of the approved redesign plan: the foundation, the
 `ui_v2` switch, the five-place navigation, and the new Home. For every design
 agent that follows (Learn screens, Practise and Library, Admin).

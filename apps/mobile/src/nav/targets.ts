@@ -124,16 +124,48 @@ export function nativeFor(web: string | undefined): string | null {
   if (a === "leaderboard") return "/game/leaderboard";
   if (a === "journey") return "/journey";
   // The website's own clinic pages (the app keeps them under /clinic).
+  if (a === "opd" && q.get("view") === "papers") return "/clinic/papers";
   if (a === "leave" || a === "opd") return `/clinic/${a}`;
   if (a === "schedule") return "/clinic/schedule";
   if (a === "team") return "/clinic/team";
   if (a === "attendance") return b === "scan" ? "/clinic/scan" : "/clinic/attendance";
+  if (a === "me" && b === "requests") return "/requests";
+  if (a === "me" && b === "record") return "/record";
+  if (a === "admin") return adminFor(seg.slice(1));
+  return null;
+}
+
+/** Website admin pages under another name in the app. Those with the same name are in SAME_ADMIN. */
+const ADMIN_PAGE: Record<string, string> = {
+  "credentials/requests": "/admin/course-requests",
+  "clinic/leave": "/admin/clinic/requests",
+  "clinic/online": "/admin/clinic/requests",
+  "clinic/opd-board": "/admin/clinic/board",
+  "clinic/opd-board/papers": "/admin/clinic/papers",
+  "submissions": "/admin/review",
+  "submissions/written": "/admin/written",
+};
+const SAME_ADMIN = new Set(["clinic", "clinic/requests", "clinic/schedule", "clinic/travel", "clinic/teams", "clinic/team-updates", "clinic/timetable", "clinic/trackers", "students", "people", "doubts", "inbox", "activity"]);
+
+/** The app screen for a website admin page (the words after /admin); null when the app has none, and the website opens. */
+function adminFor(seg: string[]): string | null {
+  const page = seg.join("/");
+  if (ADMIN_PAGE[page]) return ADMIN_PAGE[page]!;
+  if (SAME_ADMIN.has(page)) return `/admin/${page}`;
+  const [a, b, c, d] = seg;
+  if (a === "clinic" && b === "session" && c) return d === "code" ? `/admin/clinic/code/${enc(c)}` : `/admin/clinic/session/${enc(c)}`;
+  if (a === "submissions" && b === "written" && c) return `/admin/written?id=${enc(c)}`;
+  if (seg.length !== 2 || !b) return null;
+  if (a === "people") return `/admin/person/${enc(b)}`;
+  if (a === "students" && b !== "add" && b !== "logins") return `/student/${enc(b)}`;
+  if (a === "doubts") return `/admin/doubt/${enc(b)}`;
   return null;
 }
 
 /** The app screen for a server target; null when this version has no screen for it. */
 export function hrefFor(t: AppTarget): string | null {
-  if (t.screen === "practice" || t.screen === "game" || t.screen === "progress" || t.screen === "unknown") {
+  // "settings" too: servers before 24 Dec 2026 sent /me/requests and /me/record as Settings.
+  if (t.screen === "practice" || t.screen === "game" || t.screen === "progress" || t.screen === "settings" || t.screen === "unknown") {
     const own = nativeFor(t.web);
     if (own) return own;
   }
@@ -262,9 +294,7 @@ export function pathFromLink(input: string): string {
   if ((m = /^\/notifications\/([^/]+)$/.exec(p))) return `/notification/${m[1]}`;
   if ((m = /^\/verify\/([^/]+)$/.exec(p))) return `/verify/${m[1]}`;
   if (p === "/achievements") return "/certificates";
-  if (p === "/me/record") return "/record";
-  if (p === "/me/requests") return "/requests";
-  if (p === "/admin/credentials/requests") return "/admin/course-requests";
+  if (p === "/reflect") return "/journal";
   // The certificate email's "View" link and a certificate notice open the certificate itself.
   if ((m = /^\/achievements\/([^/]+)$/.exec(p))) return `/certificate/${m[1]}`;
   if (p === "/practise" || p === "/practice") return "/practise";

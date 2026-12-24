@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { FileText, Paperclip } from "lucide-react";
-import { motion, useReducedMotion } from "@/lib/motion";
+import { SlideMark } from "@/components/ui/slide-mark";
 import { cn } from "@/lib/utils";
 
 /**
@@ -31,7 +31,6 @@ export function LessonTabs({
 }) {
   const searchParams = useSearchParams();
   const base = `/courses/${courseId}/lessons/${lessonId}`;
-  const reduce = useReducedMotion();
 
   const tabs: { id: "watch" | "materials" | "assignment"; label: React.ReactNode }[] = [
     { id: "watch", label: "Watch" },
@@ -73,16 +72,7 @@ export function LessonTabs({
               isActive ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground"
             )}
           >
-            {isActive && (
-              <motion.span
-                layoutId="lesson-tabs-active"
-                aria-hidden
-                className="absolute inset-0 rounded-full bg-primary"
-                transition={
-                  reduce ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 34 }
-                }
-              />
-            )}
+            {isActive && <SlideMark group="lesson-tabs" className="absolute inset-0 rounded-full bg-primary" />}
             <span className="relative z-10 inline-flex items-center gap-1.5">{t.label}</span>
           </Link>
         );

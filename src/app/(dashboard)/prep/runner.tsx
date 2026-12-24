@@ -14,6 +14,7 @@ import { btnPlain, btnPrimary, card } from "./ui";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
 import { PrepVisualView } from "./visual";
 import { LookAgain, WhyText } from "@/components/practice/why-text";
+import { aboutOf } from "@/lib/soch/places";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { EndReaction, ScoreDial, StreakMeter } from "@/components/reactions/graphics";
 import { optionOrder } from "@/lib/study/option-order";
@@ -66,7 +67,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
   const [refreshing, startRefresh] = React.useTransition();
   const [streak, setStreak] = React.useState(0);
   const [round, setRound] = React.useState(0);
-  const reaction = useReaction();
+  const reaction = useReaction("prep");
   const startedAt = React.useRef(0);
   const heading = React.useRef<HTMLHeadingElement>(null);
   const feedback = React.useRef<HTMLDivElement>(null);
@@ -103,7 +104,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
       }
       setResults((m) => ({ ...m, [q.id]: { ...r, picked } }));
       setStreak((n) => (r.correct ? n + 1 : 0));
-      reaction.onAnswer(r.correct);
+      reaction.onAnswer(r.correct, { about: aboutOf(label, q) });
     } catch {
       setFailed(true);
     } finally {
@@ -215,7 +216,7 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
         <p className={v2 ? "type-h2" : "text-eyebrow text-link"}>Set done</p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <ScoreDial right={right} total={questions.length} />
-          <EndReaction right={right} total={questions.length} seed={round} className="min-w-0 flex-1 basis-56" />
+          <EndReaction right={right} total={questions.length} seed={round} round="prep" about={aboutOf(label, questions)} beside={aboutOf(questions.filter((x) => results[x.id]?.correct === false))} className="min-w-0 flex-1 basis-56" />
         </div>
         <p className="sr-only">
           {right} of {questions.length} right

@@ -224,7 +224,7 @@ Lessons:
 - Lithium (levels 0.4 to 0.8), with the best long standing evidence and anti suicide benefit.
 - Second generation antipsychotics: aripiprazole, quetiapine, brexpiprazole and cariprazine have approvals or strong evidence.
 - Liothyronine (T3).
-- Esketamine nasal spray (approved in the USA in 2019) with an oral antidepressant; intravenous ketamine used off label. Both act rapidly through NMDA receptor blockade but need monitoring for dissociation, blood pressure and misuse.
+- Esketamine nasal spray (approved in the USA in 2019 with an oral antidepressant, and on its own since 2025); intravenous ketamine used off label. Both act rapidly through NMDA receptor blockade but need monitoring for dissociation, blood pressure and misuse.
 
 ## Neuromodulation
 - ECT: the most effective treatment for severe and resistant depression, with remission rates of about 60 to 80 percent in many studies, especially with psychotic features, catatonia, food refusal or high suicide risk. Under the MHCA 2017 it must be given with anaesthesia and muscle relaxants.

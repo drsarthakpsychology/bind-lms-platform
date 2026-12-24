@@ -1,7 +1,7 @@
 import type * as W from "@/api/contract";
 import { arr, bool, num, obj, str, strOr } from "@/admin/safe";
 import { dateLabel, rangeLabel, relDay } from "./logic";
-import { DEFAULT_MAX_BYTES } from "./papers";
+import { DEFAULT_MAX_BYTES, readCheck } from "./papers";
 
 /**
  * Readers and words for the admin's one Requests page (leave, OPD leave,
@@ -55,6 +55,7 @@ export function readRequests(v: unknown): W.ClinicRequests {
     cohortId: strOr(r.cohortId),
     canWrite: bool(r.canWrite),
     sections: { leave: part("leave"), opd: part("opd"), online: part("online") },
+    ...(readNeedsDay(r.needsDay).length ? { needsDay: readNeedsDay(r.needsDay) } : {}),
   };
 }
 
@@ -102,6 +103,23 @@ export function readMyVisits(v: unknown): W.ClinicMyVisitCases {
 }
 export const NO_VISITS: W.ClinicMyVisitCases = { v: 1, ready: false, cohortId: null, maxBytes: DEFAULT_MAX_BYTES, visits: [] };
 
+function readLine(v: unknown): W.ClinicOpdSessionLine {
+  const r = obj(v);
+  return { sessionId: str(r.sessionId), date: str(r.date), batch: oneOf(r.batch, ["morning", "evening"] as const, "morning"), start: strOr(r.start), end: strOr(r.end), expected: num(r.expected), present: num(r.present), absent: num(r.absent), waiting: num(r.waiting), left: num(r.left) };
+}
+
+/** "2 to approve", "1 not sent yet", or how many came (the website's words). */
+export function lineWords(s: W.ClinicOpdSessionLine): { text: string; tone: "info" | "quiet" | "ok" } {
+  if (s.waiting) return { text: `${s.waiting} to approve`, tone: "info" };
+  if (s.left) return { text: `${s.left} not sent yet`, tone: "quiet" };
+  return { text: `${s.present} of ${s.expected} present`, tone: "ok" };
+}
+
+/** Students who need an OPD day: the row stays until the server says one was given. */
+export const readNeedsDay = (v: unknown): W.ClinicNeedsDay[] => arr(v).map(obj).map((o) => ({ userId: str(o.userId), name: strOr(o.name), dates: arr(o.dates).map(String) })).filter((o) => o.userId);
+/** The day picker, open with this student already picked. */
+export const giveDayHref = (userId: string): string => `/admin/clinic/opd-day?student=${encodeURIComponent(userId)}`;
+
 export function readAdminVisits(v: unknown): W.ClinicAdminVisitCases {
   const r = obj(v);
   const list = (x: unknown) =>
@@ -109,10 +127,10 @@ export function readAdminVisits(v: unknown): W.ClinicAdminVisitCases {
       .map((i): W.ClinicAdminVisitCase | null => {
         const c = readVisitCase(i);
         const o = obj(i);
-        return c && str(o.userId) ? { ...c, userId: str(o.userId), name: strOr(o.name), roll: strOr(o.roll), attendance: oneOf(o.attendance, ["none", "present", "absent"] as const, "none"), files: arr(o.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name) })).filter((f) => f.paperId) } : null;
+        return c && str(o.userId) ? { ...c, userId: str(o.userId), name: strOr(o.name), roll: strOr(o.roll), attendance: oneOf(o.attendance, ["none", "present", "absent"] as const, "none"), files: arr(o.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name) })).filter((f) => f.paperId), sessionId: strOr(o.sessionId), ...readCheck(o.check) } : null;
       })
       .filter((i): i is W.ClinicAdminVisitCase => !!i);
-  return { v: 1, ready: bool(r.ready), cohorts: arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id), cohortId: strOr(r.cohortId), waiting: list(r.waiting), sentBack: list(r.sentBack), accepted: list(r.accepted), notSent: list(r.notSent) };
+  return { v: 1, ready: bool(r.ready), cohorts: arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id), cohortId: strOr(r.cohortId), waiting: list(r.waiting), sentBack: list(r.sentBack), accepted: list(r.accepted), notSent: list(r.notSent), ...(Array.isArray(r.sessions) ? { sessions: arr(r.sessions).map(readLine).filter((x) => x.sessionId) } : {}) };
 }
 
 export const readVisitDecided = (v: unknown): W.ClinicVisitDecideResult => ({ state: oneOf(obj(v).state, ["to_send", "waiting", "sent_back", "accepted"] as const, "waiting"), message: str(obj(v).message, "Saved.") });

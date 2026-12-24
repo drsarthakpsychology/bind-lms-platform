@@ -4,6 +4,7 @@ import { askDoubt } from "@/app/(dashboard)/doubts/actions";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { doubtsReady, loadDoubts, loadMySpots } from "@/lib/doubts/data";
 import { doubtError } from "@/lib/app-api/doubts";
+import { patientFail } from "@/lib/app-api/patient";
 import { PLACE_KINDS } from "@/lib/doubts/place";
 import { loadConduct } from "@/lib/wall/conduct";
 import { appRoute, GATES } from "@/lib/app-api/route";
@@ -32,6 +33,7 @@ const askSchema = z.object({
   markAs: z.enum(["doubt", "complaint"]).optional(),
   clientId: z.string().regex(/^[A-Za-z0-9_.:-]{8,100}$/).optional(),
   acceptConduct: z.boolean().optional(),
+  falseAlarm: z.boolean().optional(),
   // Checked and trimmed by askDoubt (cleanPlace).
   place: z
     .object({ at: z.enum(PLACE_KINDS), page: z.string().max(400), part: z.string().max(400).optional(), path: z.string().max(200), q: z.object({ key: z.string().max(200), text: z.string().max(4000), right: z.string().max(2000).optional(), pick: z.string().max(2000).optional() }).optional(), wrong: z.boolean().optional() })
@@ -43,6 +45,7 @@ export const POST = appRoute({ auth: "bearer", gates: GATES.doubts }, async ({ r
   const input = await body(askSchema, 32_000);
   // An `Idempotency-Key` header counts as the clientId (askDoubt answers a resent doubt with the first one).
   const r = await askDoubt({ ...input, clientId: input.clientId ?? idempotencyKey(req) ?? undefined });
+  if (r.patient) throw patientFail(r.patient);
   if (r.error || !r.id) throw doubtError(r.error ?? "Couldn't post it. Try again.");
   return { id: r.id };
 });

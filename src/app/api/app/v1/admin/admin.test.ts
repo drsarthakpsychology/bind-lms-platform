@@ -116,8 +116,8 @@ beforeEach(() => {
   h.roster.mockResolvedValue(ROSTER());
   h.overview.mockResolvedValue({
     students: 2, activeThisWeek: 2, quietCount: 0, notStarted: 0, neverIn: 0, onNow: 1, dbPct: 12, complaints: 2, pendingSubmissions: 3,
-    actions: [{ label: "Student concerns", count: 2, detail: "d", href: "/admin/inbox", urgent: true, icon: "shieldAlert" }],
-    todo: [{ label: "Student concerns", count: 2, detail: "d", href: "/admin/inbox", urgent: true, icon: "shieldAlert" }],
+    actions: [{ label: "Student concerns", count: 2, detail: "d", href: "/admin/doubts?view=concerns", urgent: true, icon: "shieldAlert" }],
+    todo: [{ label: "Student concerns", count: 2, detail: "d", href: "/admin/doubts?view=concerns", urgent: true, icon: "shieldAlert" }],
     totalToDo: 2,
     cohortCards: [{ id: "c1", name: "Cohort 2", members: 2, week: 2, behind: 1, pct: 17 }],
     live: [{ id: "s1", name: "Name s1", meta: "Cohort 2" }, { id: "robot", name: "Robot", meta: "" }],
@@ -170,7 +170,7 @@ describe("home, students, profile", () => {
   it("home: the website's to-do list, needs a look first, on now without test accounts", async () => {
     const r = await read(await home(appReq("/admin/home", asAdmin), noParams));
     expect(r.data).toMatchObject({ dateLine: istDateLine(), totalToDo: 2, canWrite: true, today: { doubtsOpen: 2, submissionsToGrade: 3, total: 2 } });
-    expect(r.data.todo[0]).toMatchObject({ label: "Student concerns", count: 2, target: { web: "/admin/inbox" } });
+    expect(r.data.todo[0]).toMatchObject({ label: "Student concerns", count: 2, target: { web: "/admin/doubts?view=concerns" } });
     expect(r.data.needsLook[0]).toMatchObject({ id: "s1", flags: ["behind", "quiet"] });
     expect(r.data.attention[0]).toMatchObject({ studentId: "s1", flags: ["behind", "quiet"] });
     expect(r.data.attention[0].reason).toContain(" · ");

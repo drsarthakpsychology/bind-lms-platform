@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { sanitizeRich } from "@/lib/email/rich-html";
 import type { NotifyBatch } from "@/lib/notify/send";
 import { cn } from "@/lib/utils";
+import { Ask } from "../_v2/ask";
 import { Empty, Notice, table } from "../_v2/kit";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -21,27 +22,45 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: 
  * it" to send the same message by email. Below: what was sent and how many
  * opened it.
  */
-export function NotifyTab({ batches, ready, canWrite, initialTo = [], v2 = false }: { batches: NotifyBatch[]; ready: boolean; canWrite: boolean; initialTo?: string[]; /** Admin v2: no own title, hairlines instead of boxes, sent list as a table. */ v2?: boolean }) {
-  const [title, setTitle] = React.useState("");
-  const [html, setHtml] = React.useState("");
+export function NotifyTab({ batches, ready, canWrite, initialTo = [], initialTitle = "", initialText = "", v2 = false }: { batches: NotifyBatch[]; ready: boolean; canWrite: boolean; initialTo?: string[]; /** A title to start with, from the page that opened this. */ initialTitle?: string; /** A first draft of the message, plain text. */ initialText?: string; /** Admin v2: no own title, hairlines instead of boxes, sent list as a table. */ v2?: boolean }) {
+  const [title, setTitle] = React.useState(initialTitle);
+  // Plain text from the address: escaped, so it can never bring its own tags.
+  const [draft, setDraft] = React.useState(() => (initialText.trim() ? `<p>${initialText.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>` : ""));
+  const [html, setHtml] = React.useState(draft);
   const [key, setKey] = React.useState(0);
   const [alsoEmail, setAlsoEmail] = React.useState(false);
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set(initialTo));
   const [busy, setBusy] = React.useState(false);
+  const [asking, setAsking] = React.useState(false);
+  /** "Batch 2", when the ticked students are exactly one whole batch. */
+  const [group, setGroup] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<{ ok: boolean; text: string } | null>(null);
   const hasText = html.replace(/<[^>]*>/g, "").trim().length > 0;
   const preview = React.useDeferredValue(sanitizeRich(html));
 
+  /** More than one student: say who and what first. A sent message cannot be taken back. */
+  function press() {
+    if (busy) return;
+    if (selected.size > 1) setAsking(true);
+    else void send();
+  }
+
   async function send() {
     if (busy) return;
+    setAsking(false);
     setBusy(true);
     setResult(null);
-    const r = await sendNotificationAction({ recipientEmails: [...selected], title, html, alsoEmail });
+    const r = await sendNotificationAction({ recipientEmails: [...selected], title, html, alsoEmail }).catch(() => null);
+    if (!r) {
+      setBusy(false);
+      return setResult({ ok: false, text: "No answer from the server. Look under Sent below before you send it again." });
+    }
     setBusy(false);
     if (r.error) setResult({ ok: false, text: r.error });
     else {
       setResult({ ok: true, text: `Sent to ${r.created} student${r.created === 1 ? "" : "s"}.${alsoEmail ? ` Emailed ${r.emailed}${r.emailQueued ? `, ${r.emailQueued} waiting for tomorrow` : ""}${r.emailFailed ? `, ${r.emailFailed} emails failed (see Failed)` : ""}.` : ""}` });
       setTitle("");
+      setDraft("");
       setHtml("");
       setKey((k) => k + 1);
       setSelected(new Set());
@@ -60,10 +79,10 @@ export function NotifyTab({ batches, ready, canWrite, initialTo = [], v2 = false
       )}
       {!ready ? (
         v2 ? (
-          <Notice tone="alert">One database step is needed before students can receive these: run 2026_11_admin_redesign.sql in Supabase, SQL Editor.</Notice>
+          <Notice tone="alert">One database update is needed before students can receive these: run 2026_11_admin_redesign.sql in Supabase, SQL Editor.</Notice>
         ) : (
           <p role="alert" className="rounded-xl border-2 border-destructive bg-status-alert-bg p-3 text-sm font-semibold text-status-alert-fg">
-            One database step is needed before students can receive these: run <code>2026_11_admin_redesign.sql</code> in Supabase → SQL Editor.
+            One database update is needed before students can receive these: run <code>2026_11_admin_redesign.sql</code> in Supabase → SQL Editor.
           </p>
         )
       ) : null}
@@ -76,7 +95,7 @@ export function NotifyTab({ batches, ready, canWrite, initialTo = [], v2 = false
           </div>
           <div className="space-y-1.5">
             <span className="text-sm font-semibold">Message</span>
-            <RichEditor key={key} onChange={setHtml} minHeight="9rem" placeholder="Type it like a chat. Use the buttons for bold, lists or links." ariaLabel="Notification message" />
+            <RichEditor key={key} initialHtml={draft} onChange={setHtml} minHeight="9rem" placeholder="Type it like a chat. Use the buttons for bold, lists or links." ariaLabel="Notification message" />
           </div>
           <label className={v2 ? "flex min-h-11 items-start gap-3 py-1 type-small" : "flex items-start gap-2 rounded-xl border-2 border-foreground/15 bg-card p-3 text-sm"}>
             <input type="checkbox" className="mt-0.5 size-4 accent-primary" checked={alsoEmail} onChange={(e) => setAlsoEmail(e.target.checked)} />
@@ -87,16 +106,25 @@ export function NotifyTab({ batches, ready, canWrite, initialTo = [], v2 = false
           </label>
           <div className={v2 ? "border-t border-[var(--ds-hairline)] pt-4" : "rounded-xl border-2 border-foreground/15 bg-card p-4"}>
             <h2 className={v2 ? "mb-3 type-h3" : "mb-3 text-small font-bold"}>Who gets it</h2>
-            <RecipientPicker selected={selected} onChange={setSelected} />
+            <RecipientPicker selected={selected} onChange={setSelected} onGroup={setGroup} />
           </div>
           {canWrite ? (
-            <Button onClick={send} disabled={busy || !title.trim() || !hasText || selected.size === 0}>
+            <Button onClick={press} disabled={busy || !title.trim() || !hasText || selected.size === 0}>
               {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Send className="size-4" aria-hidden />}
-              Send to {selected.size}
+              {selected.size ? `Send to ${selected.size} ${selected.size === 1 ? "student" : "students"}` : "Send"}
             </Button>
           ) : (
             <p className={v2 ? "type-small text-muted-foreground" : "text-caption text-muted-foreground"}>View Admins can read but not send.</p>
           )}
+          <Ask
+            open={asking}
+            title={`Send to ${selected.size} students?`}
+            body={`"${title.trim()}" goes to ${group ? `everyone in ${group}` : `the ${selected.size} students you ticked`}${alsoEmail ? ", by email too" : ""}. It starts: "${html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim().slice(0, 90)}". It cannot be taken back.`}
+            confirm={`Send to ${selected.size}`}
+            busy={busy}
+            onConfirm={() => void send()}
+            onClose={() => setAsking(false)}
+          />
           {result ? (
             <p role="status" className={cn("rounded-xl border-2 p-3 text-sm font-semibold", result.ok ? "border-foreground bg-status-success-bg" : "border-destructive bg-status-alert-bg text-status-alert-fg")}>{result.text}</p>
           ) : null}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, BookOpen, Check, FlaskConical, RotateCcw, ShieldAlert } from "lucide-react";
 import { BackLink, Fold, PageFrame, primaryButton, quietButton } from "@/components/ds";
 import { MobileChoiceList } from "@/components/mobile/mobile-choice-list";
-import { motion, useReducedMotion } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { emptyState, istToday, recordLabCheck, recordLabPractical, recordLabReflection, recordLabRun, type LearnState } from "@/lib/learn/engine";
 import { getLearnState, initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
 import type { LabExperiment, LabSources } from "@/lib/lab/experiments";
@@ -248,7 +248,7 @@ function PracticalFlow({ exp, moduleTitles, serverState, recheck, practical }: P
       <StageNav stages={STAGES} current={stage === "check" || stage === "done" ? null : stage} reached={reached} onGo={go} />
 
       <div ref={topRef} tabIndex={-1} className="scroll-mt-shell outline-none">
-        <motion.div key={stage} initial={moved && reduce === false ? { opacity: 0, y: 8 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+        <div key={stage} className={moved && reduce === false ? "duration-200 animate-in fade-in slide-in-from-bottom-2" : undefined}>
           {stage === "participant" && <TrialStage practical={practical} last={summary} today={istToday()} onDone={ran} />}
 
           {stage === "design" && summary && (
@@ -352,7 +352,7 @@ function PracticalFlow({ exp, moduleTitles, serverState, recheck, practical }: P
           )}
 
           {stage === "done" && <DonePanel exp={exp} moduleTitles={moduleTitles} title="Practical done" />}
-        </motion.div>
+        </div>
       </div>
     </>
   );
@@ -412,7 +412,7 @@ function ClassicFlow({ exp, moduleTitles, serverState, recheck }: Props) {
       <StageNav stages={CLASSIC_STAGES} current={stage === "done" ? null : stage} reached={stage === "done" || record ? CLASSIC_STAGES.length - 1 : stageIndex} onGo={go} />
 
       <div ref={topRef} tabIndex={-1} className="scroll-mt-shell max-w-3xl outline-none">
-        <motion.div key={stage + runKey} initial={moved && reduce === false ? { opacity: 0, y: 8 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+        <div key={stage + runKey} className={moved && reduce === false ? "duration-200 animate-in fade-in slide-in-from-bottom-2" : undefined}>
           {stage === "run" && (
             <div className="space-y-4">
               <ol className="grid gap-x-6 gap-y-2 sm:grid-cols-3">
@@ -496,7 +496,7 @@ function ClassicFlow({ exp, moduleTitles, serverState, recheck }: Props) {
           )}
 
           {stage === "done" && <DonePanel exp={exp} moduleTitles={moduleTitles} title={labKind(exp.id) === "exercise" ? "Exercise done" : "Experiment done"} />}
-        </motion.div>
+        </div>
       </div>
     </>
   );

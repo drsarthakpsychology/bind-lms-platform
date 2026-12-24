@@ -107,9 +107,9 @@ export function StudentFinder({
       ) : null}
       {cohorts.length ? (
         <div>
-          <label htmlFor={`${idPrefix}-cohort`} className={label}>Or add a whole cohort</label>
+          <label htmlFor={`${idPrefix}-cohort`} className={label}>Or add a whole batch</label>
           <select id={`${idPrefix}-cohort`} className={field} value="" onChange={(e) => e.target.value && onAddCohort(e.target.value, students.filter((s) => s.cohortIds.includes(e.target.value)))}>
-            <option value="">Choose a cohort</option>
+            <option value="">Choose a batch</option>
             {cohorts.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name} ({c.count})

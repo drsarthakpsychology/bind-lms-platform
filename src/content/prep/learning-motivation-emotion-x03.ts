@@ -360,7 +360,7 @@ export const QUESTIONS_X03: PrepQuestion[] = [
       "Payment increased later interest in the puzzles",
       "Both groups lost interest equally",
       "The controls lost interest because they were not paid",
-      "After payment ended, paid students showed less voluntary interest than before",
+      "Paid students lost some voluntary interest later",
     ], 3,
     "Free-period time fell in the paid group after payment, while it rose a little in the control group, which is the undermining effect of expected tangible rewards on intrinsic motivation. Interest fell in the paid group, so payment did not increase it. The groups changed in opposite directions, not equally. The control group's interest rose, not fell.",
     { exams: CNS, ref: "Deci 1971" }),
@@ -370,7 +370,7 @@ export const QUESTIONS_X03: PrepQuestion[] = [
     "What do these results show?",
     [
       "Both groups regulated their intake in the same way",
-      "Unrestrained eaters compensated for the preload, while restrained eaters ate more after breaking their diet",
+      "Only unrestrained eaters compensated for the milkshakes",
       "Restrained eaters always eat less than unrestrained eaters",
       "Milkshakes reduce appetite for everyone",
     ], 1,

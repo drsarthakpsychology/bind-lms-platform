@@ -140,7 +140,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "All children adopted after 6 months were severely impaired",
       "Deprivation has no lasting effect if the child is later adopted",
-      "Early profound deprivation can have lasting effects, with a sensitive period around the first six months, but outcomes vary widely and are not fully determined",
+      "Early deprivation can last, but outcomes vary widely",
       "Outcomes depended only on the adoptive family's income",
     ],
     answer: 2,
@@ -458,7 +458,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "The intervention made infants less irritable, which alone explains the result",
       "Temperament alone determines attachment classification",
-      "Caregiver sensitivity has a causal effect on attachment security, even for temperamentally difficult infants",
+      "Caregiver sensitivity has a causal effect on attachment security",
       "Attachment cannot be changed after birth",
     ],
     answer: 2,

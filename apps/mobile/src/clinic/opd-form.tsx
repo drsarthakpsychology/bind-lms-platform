@@ -196,6 +196,7 @@ function Steps({ a, round, team, deps, timeLabel, pin, testID, onCancel, onDone 
     <View style={{ gap: space[5] }} testID={`${testID}-steps`}>
       <KitForm
         fields={opdFields(ctx)}
+        apart
         how={how}
         initial={first}
         // Only a first answer waits on the phone: a change starts from what is saved, never from old marks.

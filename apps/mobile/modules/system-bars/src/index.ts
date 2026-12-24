@@ -1,20 +1,19 @@
 import { requireOptionalNativeModule, type EventSubscription } from "expo";
 
 type Native = {
-  setNavigationBarDark(dark: boolean): Promise<void>;
+  setNavigationBarDark?(dark: boolean): Promise<void>;
   setImmersive?(on: boolean): Promise<void>;
   startTilt?(): Promise<boolean>;
   stopTilt?(): Promise<void>;
   addListener?(name: "onTilt", fn: (e: { landscape: boolean }) => void): EventSubscription;
 };
 
-/** Android only (android/ in this folder). Missing on iPhone, the web build and tests, where it does nothing. */
+/** Android has all of it; iPhone only the tilt (there are no navigation bars to hide). Missing on the web build and in tests, where it does nothing. */
 const native = requireOptionalNativeModule<Native>("SystemBars");
 
 /** Light buttons on a dark app, dark buttons on a light app. Never throws. */
 export function setNavigationBarDark(dark: boolean): void {
-  if (!native) return;
-  native.setNavigationBarDark(dark).catch(() => undefined);
+  native?.setNavigationBarDark?.(dark).catch(() => undefined);
 }
 
 /** Full screen: hides the status and navigation bars (a swipe from the edge shows them for a moment). Never throws. */

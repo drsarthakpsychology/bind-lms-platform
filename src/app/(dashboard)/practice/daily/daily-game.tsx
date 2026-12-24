@@ -45,7 +45,7 @@ import { copyText, readLocal, useLocalJson, writeLocal, writeLocalShared } from 
 import { btnInk, btnPrimary, btnSecondary, card, chip } from "@/lib/games/ui/styles";
 import fx from "@/lib/games/ui/fx.module.css";
 import { AI_CASE_LABEL, AI_CASE_NOTE } from "@/lib/ai-cases/types";
-import { AI_TOPICS } from "@/lib/ai-cases/criteria";
+import { AI_TOPICS } from "@/lib/ai-cases/topics";
 import { RecycleNote } from "@/components/cases/case-mark";
 import { dailyMove, dailyRest, flagAiCaseAction, nextAiCase, nextPractice, type AnyAction, type DailyMeta, type MoveResult } from "./actions";
 import type { WorkupView } from "@/lib/games/daily/workup/view";
@@ -53,7 +53,7 @@ import { WorkupBoard } from "./workup-board";
 import { InvestigatePicker } from "./investigate-picker";
 import { creditServerPlay } from "@/lib/learn/credit-play";
 import { type HintUse } from "@/components/hints/hint-chip";
-import { outOfHints } from "@/lib/hints/rules";
+import { OUT_OF_HINTS } from "@/lib/hints/rules";
 import type { HintStatus } from "@/lib/hints/engine";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { EndReaction } from "@/components/reactions/graphics";
@@ -103,7 +103,6 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
   const [error, setErrorRaw] = React.useState<{ tab: Tab; text: string } | null>(initial.ok ? null : { tab: "daily", text: initial.error });
   const [pending, startTransition] = React.useTransition();
   const [shake, setShake] = React.useState(0);
-  const [gain, setGain] = React.useState<{ xp: number; key: number } | null>(null);
   const localDays = useLocalJson<string[]>(LOCAL_DAYS, NO_DAYS);
   const reaction = useReaction();
 
@@ -169,7 +168,6 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
         // Practice XP is paid on the server only (once per case); only an unsaved daily result is kept in this browser.
         if (res.xpSaved) creditServerPlay(res.xp);
         else if (mode === "daily") awardXp(res.xp, state);
-        setGain((g) => ({ xp: res.xp, key: (g?.key ?? 0) + 1 }));
       }
       if (mode === "daily") {
         const days = [...new Set([...readLocal<string[]>(LOCAL_DAYS, []), res.meta.day])].slice(-400);
@@ -350,7 +348,7 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
               tab === "any" ? (
                 <ReplayEnd onAgain={() => openAny(game.view.caseId, true)} onOther={() => setAnyGame(null)} pending={pending} />
               ) : (
-                <WorkupEnd game={game} gain={gain} onNextPractice={tab === "ai" ? () => newAi() : newPractice} pending={pending} />
+                <WorkupEnd game={game} onNextPractice={tab === "ai" ? () => newAi() : newPractice} pending={pending} />
               )
             }
           />
@@ -361,7 +359,7 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
           game={game}
           pending={pending}
           shake={shake}
-          gain={gain}
+         
           onMove={move}
           onHint={takeHint}
           onHints={setHints}
@@ -380,7 +378,6 @@ function CaseBoard({
   game,
   pending,
   shake,
-  gain,
   onMove,
   onHint,
   onHints,
@@ -391,7 +388,6 @@ function CaseBoard({
   game: Game;
   pending: boolean;
   shake: number;
-  gain: { xp: number; key: number } | null;
   onMove: (a?: Action) => void;
   onHint: () => Promise<HintUse>;
   onHints: (h: HintStatus) => void;
@@ -542,7 +538,7 @@ function CaseBoard({
           )}
         </section>
       ) : (
-        <Result game={game} gain={gain} streak={streak} onNextPractice={onNextPractice} pending={pending} />
+        <Result game={game} streak={streak} onNextPractice={onNextPractice} pending={pending} />
       )}
 
       {v.ai && <AiFlag caseId={v.caseId} />}
@@ -744,7 +740,7 @@ function GuessBox({ disabled, guessed, onGuess }: { disabled: boolean; guessed: 
   );
 }
 
-function Result({ game, gain, streak, onNextPractice, pending }: { game: Game; gain: { xp: number; key: number } | null; streak: number; onNextPractice: () => void; pending: boolean }) {
+function Result({ game, streak, onNextPractice, pending }: { game: Game; streak: number; onNextPractice: () => void; pending: boolean }) {
   const { view: v, meta } = game;
   const r = v.reveal!;
   const solved = v.status === "solved";
@@ -794,11 +790,6 @@ function Result({ game, gain, streak, onNextPractice, pending }: { game: Game; g
             <CountUp value={v.score} duration={1} delay={0.3} className="font-pix text-5xl tabular-nums" />
             <span className="ml-1 text-sm font-bold">points</span>
           </p>
-          {gain && gain.xp > 0 && (
-            <span key={gain.key} className={cn(chip, "bg-primary text-primary-foreground", anim(fx.pop))}>
-              +{gain.xp} XP
-            </span>
-          )}
         </div>
         {v.mode === "daily" && meta.cohort ? <BatchResult stats={meta.cohort} className="mx-auto mt-5 w-full max-w-md" /> : null}
       </div>
@@ -1090,7 +1081,7 @@ function GuidedHints({ view: v, status, onStatus, onUse, disabled }: { view: { h
         </button>
       ) : null}
       {next?.usesHint && status && status.mode !== "off" ? (
-        <p className="text-sm text-muted-foreground">{none ? outOfHints(status, status.mode === "full") : `You have ${status.left} hints left today.`}</p>
+        <p className="text-sm text-muted-foreground">{none ? OUT_OF_HINTS : `You have ${status.left} ${status.left === 1 ? "hint" : "hints"} left.`}</p>
       ) : null}
       {note ? (
         <p role="status" className="text-sm text-muted-foreground">
@@ -1134,16 +1125,11 @@ function ReplayEnd({ onAgain, onOther, pending }: { onAgain: () => void; onOther
   );
 }
 
-function WorkupEnd({ game, gain, onNextPractice, pending }: { game: Game; gain: { xp: number; key: number } | null; onNextPractice: () => void; pending: boolean }) {
+function WorkupEnd({ game, onNextPractice, pending }: { game: Game; onNextPractice: () => void; pending: boolean }) {
   const { view: v, meta } = game;
   const cohort = meta.cohort;
   return (
     <div className="space-y-3 border-t-2 border-foreground pt-4">
-      {gain ? (
-        <p key={gain.key} className="font-bold" role="status">
-          +{gain.xp} XP
-        </p>
-      ) : null}
       {v.mode === "daily" && cohort ? <BatchResult stats={cohort} className="max-w-md py-2" /> : null}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={btnPrimary} disabled={pending} onClick={onNextPractice}>

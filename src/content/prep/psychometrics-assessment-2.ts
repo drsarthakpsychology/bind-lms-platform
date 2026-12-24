@@ -470,9 +470,9 @@ export const QUESTIONS_2: PrepQuestion[] = [
     passage:
       "Anxiety and depression were each measured by self-report and by clinician rating. Reliabilities (monotrait-monomethod) = .85 to .88. Same trait, different method (validity diagonal): anxiety .45, depression .48. Different traits, same method: self-report anxiety with self-report depression .72; clinician anxiety with clinician depression .70. Different traits, different methods: .20 to .24.",
     options: [
-      "Strong convergent and discriminant validity",
+      "Strong evidence of convergent and discriminant validity",
       "Poor reliability of both measures",
-      "Strong method variance: different traits measured by the same method correlate more than the same trait measured by different methods",
+      "Strong method variance and weak discriminant validity",
       "Excellent criterion validity",
     ],
     answer: 2,

@@ -1,5 +1,9 @@
 # Design Decisions
 
+> **Old look (marked 23 December 2026).** Colours, shapes, shadows, fonts, tabs and
+> navigation here are replaced by the Blocks look: [BLOCKS.md](design/BLOCKS.md). Where they
+> differ, Blocks wins. Kept as history.
+
 Rationale behind the UI/UX changes in this hardening pass.
 
 ## 1. Neo-Brutalist Pastel palette (replacing signal orange)

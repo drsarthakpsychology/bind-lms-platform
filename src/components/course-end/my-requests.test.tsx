@@ -54,12 +54,9 @@ describe("asking for a letter, the certificate, my data", () => {
     const send = open();
     await press(/certificate/i);
     fireEvent.click(screen.getByRole("radio", { name: "Send by post" }));
-    await press("Next");
     put(/Full address/, "12 Hill Road, Pune 411001");
     expect(JSON.stringify({ ...window.localStorage })).not.toContain("Hill Road");
-    await press("Next");
     put(/Phone number/, "9876543210");
-    await press("Check answers");
     await press("Send request");
     expect(send).toHaveBeenCalledWith({ kind: "certificate", delivery: "post", address: "12 Hill Road, Pune 411001", phone: "+91 9876543210", clientId: id });
   });

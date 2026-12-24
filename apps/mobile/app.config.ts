@@ -84,7 +84,8 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     // iPhone only for now: an iPad listing would need its own screenshots and layouts.
     // iPads can still run the iPhone app.
     supportsTablet: false,
-    associatedDomains: [`applinks:${SITE}`],
+    // Links open the app; webcredentials: a password saved on the website is offered in the app.
+    associatedDomains: [`applinks:${SITE}`, `webcredentials:${SITE}`],
     // Uses only standard HTTPS: answers "No" to the export-compliance question for every upload.
     config: { usesNonExemptEncryption: false },
     infoPlist: {
@@ -96,9 +97,14 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
       // Screen recording and mirroring are detected by modules/capture-guard, which hides and
       // pauses video; it needs no permission string.
       // NSFaceIDUsageDescription comes from the expo-local-authentication plugin below.
+      // "Save Image" in the iPhone share sheet (badge and certificate pictures): without this text iPhone closes the app.
+      NSPhotoLibraryAddUsageDescription: "Vibha Psychology saves a picture to your photos only when you choose Save Image for your badge or certificate.",
     },
     privacyManifests: {
-      // What the app collects, as Apple's privacy manifest needs it. Matches docs/release/DATA_SAFETY.md.
+      // What the app collects, as Apple's privacy manifest needs it. The same list as the Google Play answers
+      // (docs/play/DATA_SAFETY_ANSWERS.md) in Apple's words: in-app messages are "emails or text messages",
+      // files, doubts and written answers are "other user content". The App Store page says the same
+      // (docs/release/APP_STORE_LISTING.md). A test keeps the list (__tests__/iphone-ready.test.tsx).
       NSPrivacyTracking: false,
       NSPrivacyTrackingDomains: [],
       NSPrivacyCollectedDataTypes: [
@@ -109,13 +115,14 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
         { NSPrivacyCollectedDataType: "NSPrivacyCollectedDataTypeUserID", NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality"] },
         { NSPrivacyCollectedDataType: "NSPrivacyCollectedDataTypeDeviceID", NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality"] },
         { NSPrivacyCollectedDataType: "NSPrivacyCollectedDataTypeAudioData", NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality"] },
+        { NSPrivacyCollectedDataType: "NSPrivacyCollectedDataTypeEmailsOrTextMessages", NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality"] },
         { NSPrivacyCollectedDataType: "NSPrivacyCollectedDataTypeOtherUserContent", NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality"] },
         { NSPrivacyCollectedDataType: "NSPrivacyCollectedDataTypeProductInteraction", NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ["NSPrivacyCollectedDataTypePurposeAppFunctionality"] },
       ],
       NSPrivacyAccessedAPITypes: [
         // AsyncStorage and the saved settings use UserDefaults for the app's own data only.
         { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryUserDefaults", NSPrivacyAccessedAPITypeReasons: ["CA92.1"] },
-        { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryFileTimestamp", NSPrivacyAccessedAPITypeReasons: ["C617.1"] },
+        { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryFileTimestamp", NSPrivacyAccessedAPITypeReasons: ["C617.1", "3B52.1"] },
         { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategorySystemBootTime", NSPrivacyAccessedAPITypeReasons: ["35F9.1"] },
         { NSPrivacyAccessedAPIType: "NSPrivacyAccessedAPICategoryDiskSpace", NSPrivacyAccessedAPITypeReasons: ["E174.1"] },
       ],
@@ -193,6 +200,11 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
           { scheme: "https", host: SITE, pathPrefix: "/attendance" },
           { scheme: "https", host: SITE, pathPrefix: "/leave" },
           { scheme: "https", host: SITE, pathPrefix: "/opd" },
+          { scheme: "https", host: SITE, pathPrefix: "/me/requests" },
+          { scheme: "https", host: SITE, pathPrefix: "/me/record" },
+          { scheme: "https", host: SITE, pathPrefix: "/team" },
+          { scheme: "https", host: SITE, pathPrefix: "/assignments" },
+          { scheme: "https", host: SITE, pathPrefix: "/revise" },
         ],
         category: ["BROWSABLE", "DEFAULT"],
       },
@@ -241,7 +253,9 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
     // Recording and playback happen only while the app is open. Both background options are off: the plugin's
     // default adds a media playback service plus FOREGROUND_SERVICE permissions (a Play declaration) and the iPhone audio mode.
     ["expo-audio", { microphonePermission: "Vibha Psychology uses the microphone only when you record an answer to an assignment.", enableBackgroundPlayback: false, enableBackgroundRecording: false }],
-    ["expo-notifications", { icon: "./assets/images/notification.png", color: BLUE, defaultChannel: "default" }],
+    // mode "production": TestFlight and App Store builds use Apple's real push service. The default ("development")
+    // does not match an App Store signing profile, so the signed build would fail or get no messages.
+    ["expo-notifications", { icon: "./assets/images/notification.png", color: BLUE, defaultChannel: "default", mode: "production" }],
     // The attendance QR scanner (barcode scanning only; no photos, no video, no microphone).
     ["expo-camera", { cameraPermission: CAMERA_WHY, microphonePermission: false, recordAudioAndroid: false }],
     ["expo-video", { supportsBackgroundPlayback: false, supportsPictureInPicture: false }],

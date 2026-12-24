@@ -1,3 +1,4 @@
+import { questionKey } from "@/screens/doubts/place";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
@@ -234,7 +235,7 @@ export function DetectiveCase() {
       {owed && !mv.pending ? <Button kind="text" label="Open the next clue" onPress={() => void moreClue()} testID="detective-clue" /> : null}
       {canHint ? <Button kind="text" label={tips.length ? `Another hint: minus ${DET_HINT_COST[tips.length]}` : "Show a hint"} onPress={() => void takeHint()} disabled={mv.pending} testID="detective-hint" /> : null}
       <MoveError text={mv.error} />
-      {solved ? <Verdict right={solved.correct} title={solved.correct ? `Right, +${solved.gained}` : `Not this time. It is ${name(solved.answer)}`} why={why} seed={r} /> : null}
+      {solved ? <Verdict right={solved.correct} title={solved.correct ? `Right, +${solved.gained}` : `Not this time. It is ${name(solved.answer)}`} why={why} seed={r} ask={{ at: "case", page: "Guess from clues", path: "/practice/detective", q: { key: questionKey("detective", round.clue), text: opened.join(" "), right: name(solved.answer), pick: solved.correct ? name(solved.answer) : wrong.length ? name(wrong[wrong.length - 1]!) : undefined } }} /> : null}
       {solved && !all && opened.length < DET_CLUES ? <Button kind="text" label="Show the other clues" onPress={() => void showAll()} testID="detective-all" /> : null}
     </GameFrame>
   );

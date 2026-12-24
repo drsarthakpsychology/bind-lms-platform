@@ -1,4 +1,4 @@
-import { OpdMustFill } from "@/components/clinic/opd-must-fill";
+import { OpdMustFill } from "@/components/navigation/shell-lazy";
 import type { ClinicOpdAvailability, ClinicOpdPrefField } from "@/lib/app-api/contract";
 import { clinicDb } from "@/lib/clinic/db";
 import { opdPrefsCheck } from "@/lib/clinic/engine/prefs-refill";

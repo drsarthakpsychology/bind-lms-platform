@@ -4,7 +4,8 @@ import type { ClinicRequestDecideBody, ClinicRequestDecideResult, ClinicRequestI
 import { ApiFail } from "@/lib/app-api/respond";
 import { decideLeave, takeBackLeave } from "./admin";
 import { takeBackChange } from "./change-requests";
-import { adminCohort, assertSandbox, balanceOf, cohortStudents, loadBundle, must, namesOf, reconcileMissed, todayOf, type Db } from "./data";
+import { adminCohort, assertSandbox, balanceOf, cohortStudents, loadBundle, must, namesOf, todayOf, type Db } from "./data";
+import { needsDay } from "./needs-day";
 import { decideDayRequest } from "./day-requests";
 import { adminPatchRange, readRanges, shown, type RangeRow } from "./engine/away-ranges";
 import { leaveCost } from "./leave";
@@ -50,7 +51,7 @@ function changeWhat(r: DayRequestRow): string {
 }
 
 function rangeWhat(r: Pick<RangeRow, "from_date" | "to_date">): string {
-  return r.from_date === r.to_date ? `Day off OPD, ${fmtDay(r.from_date)}` : `Days off OPD, ${fmtDay(r.from_date)} to ${fmtDay(r.to_date)}`;
+  return r.from_date === r.to_date ? `OPD leave, ${fmtDay(r.from_date)}` : `OPD leave, ${fmtDay(r.from_date)} to ${fmtDay(r.to_date)}`;
 }
 
 /** GET /clinic/admin/requests */
@@ -58,8 +59,8 @@ export async function adminRequests(db: Db, cohort: string | null | undefined, c
   const { cohorts, cohortId } = await adminCohort(db, cohort);
   const sections = (): ClinicRequests["sections"] => ({ leave: { waiting: [], decided: [] }, opd: { waiting: [], decided: [] }, online: { waiting: [], decided: [] } });
   if (!cohortId) return { v: 1, cohorts, cohortId: null, canWrite, sections: sections() };
-  const b = await loadBundle(db, cohortId, undefined, { now });
-  await reconcileMissed(db, b, (await cohortStudents(db, cohortId)).map((p) => p.userId), todayOf(now));
+  const [b, people] = await Promise.all([loadBundle(db, cohortId, undefined, { now }), cohortStudents(db, cohortId)]);
+  const owed = await needsDay(db, cohortId, people, todayOf(now));
   const raw: Raw[] = [];
 
   for (const l of b.leaves) {
@@ -94,7 +95,7 @@ export async function adminRequests(db: Db, cohort: string | null | undefined, c
     out[k].waiting.sort((x, y) => x.createdAt.localeCompare(y.createdAt));
     out[k].decided = out[k].decided.sort((x, y) => (y.decidedAt ?? y.createdAt).localeCompare(x.decidedAt ?? x.createdAt)).slice(0, DECIDED_MAX);
   }
-  return { v: 1, cohorts, cohortId, canWrite, sections: out };
+  return { v: 1, cohorts, cohortId, canWrite, sections: out, ...(owed.length ? { needsDay: owed } : {}) };
 }
 
 /** Waiting change requests that would part travel partners: who, and what the others asked for. */

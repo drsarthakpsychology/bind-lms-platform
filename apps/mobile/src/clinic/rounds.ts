@@ -695,13 +695,13 @@ export const INVITE_WORDS = {
   openHint: "Only these students will see the form. Leave it empty to use the last round's list.",
   add: "Add these students",
   count: (n: number) => `Invited ${n}`,
-  everyone: "Everyone in the cohort can see this form.",
+  everyone: "Everyone in the batch can see this form.",
   noListTitle: "Open for everyone?",
-  noList: "No invite list. Every student in this cohort, including online-only students, will see the form. Open anyway?",
+  noList: "No invite list. Every student in this batch, including online-only students, will see the form. Open anyway?",
   noListYes: "Open anyway",
   noListNo: "Add emails first",
   filterInvited: "Invited",
-  filterAll: "Everyone in cohort",
+  filterAll: "Everyone in batch",
   notInvited: "Not invited",
   remove: "Remove from list",
   removeTitle: (name: string) => `Remove ${name} from the list?`,
@@ -711,12 +711,12 @@ export const INVITE_WORDS = {
   unlockLine: "They can save their preference once more. Then it locks again.",
   clear: "Clear the list",
   clearTitle: "Clear the list?",
-  clearLine: "Everyone in the cohort will see the form again.",
+  clearLine: "Everyone in the batch will see the form again.",
   /** List mode: an empty list means nobody sees the form. */
   nobodyLine: "Nobody will see the form until you invite students.",
-  all: "Let every student in the cohort answer",
+  all: "Let every student in the batch answer",
   allTitle: "Let every student answer?",
-  allLine: "Every student in this cohort, including online-only students, will see the form.",
+  allLine: "Every student in this batch, including online-only students, will see the form.",
   backToList: "Adding students switches this round back to invite only.",
   copied: (n: number) => `Invite list copied from the last round: ${plural(n, "student", "students")}.`,
 } as const;
@@ -726,7 +726,7 @@ export function inviteResultLines(r: NonNullable<W.ClinicRoundAdmin["inviteResul
   const out: { id: string; text: string; emails?: string[] }[] = [{ id: "added", text: `Added ${plural(r.added, "student", "students")}.` }];
   if (r.already) out.push({ id: "already", text: `Already on the list: ${r.already}.` });
   if (r.notFound.length) out.push({ id: "notFound", text: `Not found: ${r.notFound.length}. No account has these emails.`, emails: r.notFound });
-  if (r.notInCohort.length) out.push({ id: "notInCohort", text: `Not in this cohort: ${r.notInCohort.length}.`, emails: r.notInCohort });
+  if (r.notInCohort.length) out.push({ id: "notInCohort", text: `Not in this batch: ${r.notInCohort.length}.`, emails: r.notInCohort });
   return out;
 }
 
@@ -800,6 +800,36 @@ export function useRoundPreview(id: string | null) {
   cohortStore.use((s) => s.id);
   return useQuery({ ...roundQo.preview(id ?? ""), enabled: !!id });
 }
+const batchIn = (v: unknown): v is W.ClinicBatch => v === "morning" || v === "evening";
+/** The board for putting a student on a day by hand; odd rows are left out. */
+export function readPlaceBoard(v: unknown): W.ClinicPlaceBoard {
+  const d = obj(v);
+  return {
+    v: 1,
+    roundId: str(d.roundId),
+    from: str(d.from),
+    sessions: arr<Raw>(d.sessions).flatMap((s) => (batchIn(s.batch) && DATE.test(str(s.date)) ? [{ date: str(s.date), batch: s.batch, seats: num(s.seats), people: arr<Raw>(s.people).filter((p) => str(p.userId)).map((p) => ({ userId: str(p.userId), name: strOr(p.name), ...(p.off === true ? { off: true as const } : {}) })) }] : [])),
+    people: arr<Raw>(d.people)
+      .filter((p) => str(p.userId))
+      .map((p) => ({
+        userId: str(p.userId),
+        name: strOr(p.name),
+        roll: strOr(p.roll),
+        timePref: batchIn(p.timePref) || p.timePref === "either" ? (p.timePref as W.ClinicTimePref) : null,
+        joinedOn: strOr(p.joinedOn),
+        onList: bool(p.onList, true),
+        days: arr<Raw>(p.days).flatMap((x) => (batchIn(x.batch) ? [{ date: str(x.date), batch: x.batch }] : [])),
+        movable: dates(p.movable),
+        away: dates(p.away),
+        partners: strs(p.partners),
+        behind: bool(p.behind),
+      })),
+  };
+}
+export function usePlaceBoard(id: string | null) {
+  cohortStore.use((s) => s.id);
+  return useQuery({ queryKey: ak("place", id ?? ""), queryFn: async () => readPlaceBoard(await api.get<unknown>(rp(id ?? "", "/place"))), enabled: !!id });
+}
 /* ------------------------------------------------------------ calls */
 
 export const roundCalls = {
@@ -817,6 +847,10 @@ export const adminRoundCalls = {
   make: async (id: string, body: W.ClinicRoundMakeBody) => readPreview(await api.post<unknown>(rp(id, "/make"), body)),
   edit: async (id: string, body: W.ClinicRoundPreviewEdit) => readPreview(await api.patch<unknown>(rp(id, "/preview"), body)),
   publish: async (id: string, body: W.ClinicRoundPublishBody) => readPublish(await api.post<unknown>(rp(id, "/publish"), body)),
+  place: async (id: string, body: W.ClinicPlaceBody): Promise<W.ClinicPlaceResult> => {
+    const r = obj(await api.post<unknown>(rp(id, "/place"), body));
+    return { board: readPlaceBoard(r.board), told: str(r.told, "Saved."), undo: arr<W.ClinicPlaceBody>(r.undo) };
+  },
   live: async (id: string, body: W.ClinicRoundLiveEdit) => readPreview(await api.patch<unknown>(rp(id, "/live"), body)),
   decide: (id: string, body: W.ClinicDayDecisionBody & W.ClinicDayDecisionRoundFields) => api.post<unknown>(`/clinic/admin/opd/day-requests/${enc(id)}`, body),
 };

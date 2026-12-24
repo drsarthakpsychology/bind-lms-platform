@@ -8,7 +8,8 @@ import { makeTestDb } from "@/lib/app-api/test-db";
 import { addExtra, removeExtra } from "./admin";
 import { getMyLeave, getMyOpd } from "./student";
 import type { PaperStore } from "./papers/storage";
-import { acceptVisit, adminVisitCases, myVisitCases, sendVisit, sendVisitBack, startVisitUpload, takeVisitBack, visitSendSchema } from "./visit-cases";
+import { liveAttendance } from "./admin";
+import { acceptVisit, adminVisitCases, decideVisit, myVisitCases, sendVisit, sendVisitBack, startVisitUpload, takeVisitBack, visitSendSchema } from "./visit-cases";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const S = "11111111-1111-4111-8111-111111111111";
@@ -138,6 +139,29 @@ describe("one count and one PDF for an OPD day", () => {
     expect((await acceptVisit(x.db, ADMIN, sent.up.paperId, NOW)).message).toContain("You marked them absent");
     expect(x.att()).toMatchObject(absent);
     expect(await x.done()).toBe(2);
+
+    // The admin saw "Absent", was asked, and approves anyway: present, and Take back brings the Absent back.
+    const y = world({ clinic_attendance: [{ ...absent }] });
+    const again = await y.send(2);
+    await expect(decideVisit(y.db, { ...ADMIN, role: "view_admin" }, again.up.paperId, { decision: "accept", cases: 2, present: true }, NOW)).rejects.toThrow("Only the Super Admin");
+    expect((await decideVisit(y.db, ADMIN, again.up.paperId, { decision: "accept", cases: 2, present: true }, NOW)).message).toContain("Marked present");
+    expect(y.att()).toMatchObject({ in_at: IN, out_at: OUT });
+    await takeVisitBack(y.db, ADMIN, again.up.paperId, NOW);
+    expect(y.att()).toMatchObject({ in_at: null, note: "Marked absent by the admin" });
+  });
+
+  it("the session page: what each student sent, and Absent after Approve takes the cases back when asked", async () => {
+    const w = world();
+    const row = async () => (await liveAttendance(w.db, OPD, NOW)).rows.find((r) => r.userId === S)!;
+    expect((await row()).visit).toMatchObject({ state: "to_send", paperId: null });
+    const { up } = await w.send(3);
+    expect((await row()).visit).toMatchObject({ state: "waiting", cases: 3, paperId: up.paperId });
+    expect((await adminVisitCases(w.db, ADMIN, COHORT, NOW)).sessions).toMatchObject([{ sessionId: OPD, waiting: 1, left: 0, present: 0 }]);
+    await acceptVisit(w.db, ADMIN, up.paperId, NOW);
+    expect(await row()).toMatchObject({ inAt: IN, visit: { state: "accepted", cases: 3 } });
+    await decideVisit(w.db, ADMIN, up.paperId, { decision: "absent" }, NOW + 60_000, async () => 1);
+    expect(await w.done()).toBe(0);
+    expect(await row()).toMatchObject({ inAt: null, markedAbsent: true, visit: { state: "sent_back" } });
   });
 
   it("changed by hand after Accept: Take back undoes the cases and leaves that attendance", async () => {

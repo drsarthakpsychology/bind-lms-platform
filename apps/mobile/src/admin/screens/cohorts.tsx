@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
-import { PenLine, Plus, SlidersHorizontal } from "lucide-react-native";
+import { PenLine, Plus } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -14,7 +14,7 @@ import type { CohortDetail, CohortStatus } from "../extra";
 import { byName } from "../find";
 import { ListFinder, useListFind } from "../finder";
 import { accountLabel, accountTone, ago, day, pct, plural, type Tone } from "../format";
-import { Block, FilterChips, Figures, Loaded, Meter, Quiet, ScrollTabs, SelectRow, SmallButton, Status } from "../kit";
+import { Block, FilterChips, Figures, Loaded, Meter, MoreMenu, Quiet, ScrollTabs, SelectRow, SmallButton, Status } from "../kit";
 import { liveCalls, useBatchesISee } from "../live";
 import { openCompose, openStudent } from "../nav";
 import { useAdminRole } from "../role";
@@ -59,7 +59,7 @@ function CohortSheet({ open, onClose, before }: { open: boolean; onClose: () => 
     if (before) {
       const body = cohortChanges(before, d);
       if (!Object.keys(body).length) return onClose();
-      const r = await run("access", () => opsCalls.editCohort(before.id, body), { done: "Cohort saved", tag: "cohort" });
+      const r = await run("access", () => opsCalls.editCohort(before.id, body), { done: "Batch saved", tag: "cohort" });
       if (r) onClose();
     } else {
       const r = await run("access", () => opsCalls.createCohort({ name: d.name.trim(), status: d.status, startsOn: d.starts || null, courseId: d.courseId || null }), { done: `${d.name.trim()} made`, tag: "cohort" });
@@ -71,10 +71,11 @@ function CohortSheet({ open, onClose, before }: { open: boolean; onClose: () => 
   };
   const courseList = courses.data?.courses ?? [];
   return (
-    <Sheet open={open} onClose={onClose} title={before ? "Change this cohort" : "Make a cohort"} testID="cohort-sheet">
+    <Sheet open={open} onClose={onClose} title={before ? "Change this batch" : "Make a batch"} testID="cohort-sheet">
       <View style={{ gap: space[4] }}>
         <Field label="Name" value={d.name} onChangeText={(v) => set({ name: v })} maxLength={80} hint="For example: Cohort Three" testID="cohort-name" />
-        <FilterChips label="State" value={d.status} onChange={(v) => set({ status: v })} options={(Object.keys(COHORT_STATUS) as CohortStatus[]).map((k) => ({ id: k, name: COHORT_STATUS[k].label }))} testID="cohort-status" />
+        {/* Ending and reopening are never here: they sit under the three dots, with their own question. */}
+        {before?.status === "ended" ? null : <FilterChips label="State" value={d.status} onChange={(v) => set({ status: v })} options={(Object.keys(COHORT_STATUS) as CohortStatus[]).filter((k) => k !== "ended").map((k) => ({ id: k, name: COHORT_STATUS[k].label }))} testID="cohort-status" />}
         <DateField label="Starts" value={d.starts} onChange={(v) => set({ starts: v })} optional="No start date yet" testID="cohort-starts" />
         {before ? <DateField label="Ends" value={d.ends} onChange={(v) => set({ ends: v })} optional="No end date" testID="cohort-ends" /> : null}
         {!before && courseList.length ? (
@@ -85,7 +86,7 @@ function CohortSheet({ open, onClose, before }: { open: boolean; onClose: () => 
             {error}
           </T>
         ) : null}
-        <Button label={before ? "Save" : "Make the cohort"} icon={before ? undefined : <Plus size={20} />} busy={busy === "cohort"} onPress={() => save()} testID="cohort-save" />
+        <Button label={before ? "Save" : "Make the batch"} icon={before ? undefined : <Plus size={20} />} busy={busy === "cohort"} onPress={() => save()} testID="cohort-save" />
         <Button kind="text" full label="Cancel" onPress={onClose} />
       </View>
     </Sheet>
@@ -99,8 +100,8 @@ export function AdminCohortsScreen() {
   const { canWrite } = useAdminRole();
   const [making, setMaking] = React.useState(false);
   return (
-    <Screen title="Cohorts" testID="admin-cohorts" onRefresh={refresh} refreshing={refreshing} right={canWrite ? <BarAction label="Make a cohort" icon={Plus} onPress={() => setMaking(true)} testID="cohort-make" /> : undefined}>
-      <Loaded q={q} soon what="cohorts" skeleton={<RowsSkeleton rows={3} />}>
+    <Screen title="Batches" testID="admin-cohorts" onRefresh={refresh} refreshing={refreshing} right={canWrite ? <BarAction label="Make a batch" icon={Plus} onPress={() => setMaking(true)} testID="cohort-make" /> : undefined}>
+      <Loaded q={q} soon what="batches" skeleton={<RowsSkeleton rows={3} />}>
         {(d) =>
           d.items.length ? (
             <RowList>
@@ -117,7 +118,7 @@ export function AdminCohortsScreen() {
               ))}
             </RowList>
           ) : (
-            <EmptyState mood="empty" title="No cohorts yet" body={canWrite ? undefined : "A Super Admin can make one."} action={canWrite ? { label: "Make a cohort", onPress: () => setMaking(true), primary: true } : undefined} />
+            <EmptyState mood="empty" title="No batches yet" body={canWrite ? undefined : "A Super Admin can make one."} action={canWrite ? { label: "Make a batch", onPress: () => setMaking(true), primary: true } : undefined} />
           )
         }
       </Loaded>
@@ -127,15 +128,23 @@ export function AdminCohortsScreen() {
   );
 }
 
-/** Ending a batch (two choices) or reopening it, on the batch's own screen. */
-function EndBatch({ id, name, ended }: { id: string; name: string; ended: boolean }) {
+/** The three dots on a batch: change it, end it (two choices), or reopen or delete an ended one. */
+function CohortMenu({ id, name, ended, onEdit }: { id: string; name: string; ended: boolean; onEdit: () => void }) {
   const [open, setOpen] = React.useState<"menu" | "restore" | "delete" | null>(null);
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }} testID="cohort-done">
-      <SmallButton label={ended ? "Reopen" : "End batch"} onPress={() => setOpen(ended ? "restore" : "menu")} testID={ended ? "cohort-reopen" : "cohort-complete"} />
-      {ended ? <SmallButton label="Delete for good" danger onPress={() => setOpen("delete")} testID="cohort-delete" /> : null}
+    <>
+      <MoreMenu
+        title={name}
+        label={`More for ${name}`}
+        testID="cohort-more"
+        items={[
+          { label: "Change name and dates", onPress: onEdit, testID: "cohort-edit" },
+          ended ? { label: "Reopen this batch", onPress: () => setOpen("restore"), testID: "cohort-reopen" } : { label: "End this batch", meta: "Keep the records, or delete everything", danger: true, onPress: () => setOpen("menu"), testID: "cohort-complete" },
+          ended && { label: "Delete for good", danger: true, onPress: () => setOpen("delete"), testID: "cohort-delete" },
+        ]}
+      />
       <RemoveSheet target={{ kind: "batch", id, name, confirmWord: name, state: ended ? "removed" : "active" }} open={open !== null} start={open ?? undefined} onClose={() => setOpen(null)} />
-    </View>
+    </>
   );
 }
 
@@ -189,7 +198,7 @@ function CohortPeople({ people, tab, onTyping }: { people: Member[]; tab: "membe
     onTyping(typing);
     return () => onTyping(false);
   }, [typing, onTyping]);
-  if (!people.length) return <Quiet>No students in this cohort yet.</Quiet>;
+  if (!people.length) return <Quiet>No students in this batch yet.</Quiet>;
   return (
     <>
       <Pinned>
@@ -227,8 +236,8 @@ export function AdminCohortScreen() {
   const [editing, setEditing] = React.useState(false);
   const [finding, setFinding] = React.useState(false);
   return (
-    <Screen title={q.data?.name ?? "Cohort"} testID="admin-cohort" gap={space[5]} right={canWrite && q.data ? <BarAction label="Change this cohort" icon={SlidersHorizontal} onPress={() => setEditing(true)} testID="cohort-edit" /> : undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={canWrite && q.data?.people.length ? <Button label="Message this cohort" icon={<PenLine size={20} color={c.onPrimary} />} onPress={() => openCompose({ cohort: String(id) })} testID="cohort-message" /> : undefined}>
-      <Loaded q={q} soon what="this cohort" skeleton={<RowsSkeleton rows={6} />}>
+    <Screen title={q.data?.name ?? "Batch"} testID="admin-cohort" gap={space[5]} right={canWrite && q.data ? <CohortMenu id={String(id)} name={q.data.name} ended={Boolean(q.data.completedAt) || q.data.status === "ended"} onEdit={() => setEditing(true)} /> : undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={canWrite && q.data?.people.length ? <Button label="Message this batch" icon={<PenLine size={20} color={c.onPrimary} />} onPress={() => openCompose({ cohort: String(id) })} testID="cohort-message" /> : undefined}>
+      <Loaded q={q} soon what="this batch" skeleton={<RowsSkeleton rows={6} />}>
         {(d) => (
           <>
             {/* While a name is typed the list comes straight under the finder. */}
@@ -250,7 +259,6 @@ export function AdminCohortScreen() {
                 { value: String(d.behind), label: "behind" },
               ]}
             />
-            {canWrite ? <EndBatch id={String(id)} name={d.name} ended={Boolean(d.completedAt) || d.status === "ended"} /> : null}
             {d.status === "ended" || d.completedAt ? <Quiet>This batch has ended. Automatic messages are off; what you send yourself still goes.</Quiet> : null}
             {d.sessions.length ? (
               <Quiet>
@@ -271,7 +279,7 @@ export function AdminCohortScreen() {
                 ))}
               </RowList>
             ) : (
-              <Quiet>Nothing sent to this cohort yet.</Quiet>
+              <Quiet>Nothing sent to this batch yet.</Quiet>
             )}
           </>
         )}

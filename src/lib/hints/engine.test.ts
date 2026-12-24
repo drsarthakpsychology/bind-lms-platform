@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buy, getStatus, hintedItems, settleEarnings, spend, type HintDb } from "./engine";
-import { BUY_COST, SPARE_CAP, type HintRow, type Pool } from "./rules";
+import { getStatus, hintedItems, settleEarnings, spend, type HintDb } from "./engine";
+import { FREE_PER_DAY, SPARE_CAP, type HintRow, type Pool } from "./rules";
 
 type Tables = { hints: boolean; ledger: boolean; failRead?: boolean };
 
 /** In-memory stand-in for Supabase with the same unique rules as the SQL. */
-function fakeDb(t: Tables, xp = 100) {
+function fakeDb(t: Tables) {
   const hints: (HintRow & { slot: string; userId: string })[] = [];
   const ledger: { userId: string; source: string; amount: number; ref: string; day: string }[] = [];
   let session: string[] = [];
@@ -40,10 +40,6 @@ function fakeDb(t: Tables, xp = 100) {
     async boughtToday(u, day) {
       return ledger.some((r) => r.userId === u && r.source === "shop:hints_3" && r.ref === day);
     },
-    async xp(u) {
-      if (!t.ledger) return null;
-      return Math.max(0, xp + ledger.filter((r) => r.userId === u).reduce((a, r) => a + r.amount, 0));
-    },
     async readSession() {
       return session;
     },
@@ -61,16 +57,14 @@ const DAY = "2026-11-07";
 const ask = (n: number, game = "rx") => ({ game, item: `${game}:run:${n}`, step: 1 });
 
 describe("spending with the hint table", () => {
-  it("free first, then spare, then nothing; a buy adds 3 for today", async () => {
-    const f = fakeDb({ hints: true, ledger: true }, 100);
-    for (let i = 0; i < 3; i++) expect(await spend(f.db, U, DAY, ask(i))).toMatchObject({ ok: true, charged: "free" });
-    for (let i = 3; i < 8; i++) expect(await spend(f.db, U, DAY, ask(i))).toMatchObject({ ok: true, charged: "spare" });
-    const out = await spend(f.db, U, DAY, ask(9));
+  it("free first, then spare, then nothing, and there is nothing to buy", async () => {
+    const f = fakeDb({ hints: true, ledger: true });
+    for (let i = 0; i < FREE_PER_DAY; i++) expect(await spend(f.db, U, DAY, ask(i))).toMatchObject({ ok: true, charged: "free" });
+    for (let i = FREE_PER_DAY; i < FREE_PER_DAY + 5; i++) expect(await spend(f.db, U, DAY, ask(i))).toMatchObject({ ok: true, charged: "spare" });
+    const out = await spend(f.db, U, DAY, ask(90));
     expect(out.ok).toBe(false);
     expect(out.status.left).toBe(0);
-    expect(out.status.canBuy).toBe(true);
-    expect((await buy(f.db, U, DAY)).ok).toBe(true);
-    expect(await spend(f.db, U, DAY, ask(10))).toMatchObject({ ok: true, charged: "bought" });
+    expect(out.status.canBuy).toBe(false);
   });
 
   it("asking again for the same hint never charges twice", async () => {
@@ -79,7 +73,7 @@ describe("spending with the hint table", () => {
     const again = await spend(f.db, U, DAY, ask(1));
     expect(again).toMatchObject({ ok: true, charged: null });
     expect(f.hints).toHaveLength(1);
-    expect((await getStatus(f.db, U, DAY)).free).toBe(2);
+    expect((await getStatus(f.db, U, DAY)).free).toBe(FREE_PER_DAY - 1);
   });
 
   it("caps hints per item and keeps them in order", async () => {
@@ -103,48 +97,27 @@ describe("spending with the hint table", () => {
 
   it("the next day's free hints are back", async () => {
     const f = fakeDb({ hints: true, ledger: true });
-    for (let i = 0; i < 3; i++) await spend(f.db, U, DAY, ask(i));
+    for (let i = 0; i < FREE_PER_DAY; i++) await spend(f.db, U, DAY, ask(i));
     expect((await getStatus(f.db, U, DAY)).free).toBe(0);
-    expect((await getStatus(f.db, U, "2026-11-08")).free).toBe(3);
-  });
-});
-
-describe("one XP wallet", () => {
-  it("buying writes one negative xp_ledger row, once a day, only if the balance allows", async () => {
-    const f = fakeDb({ hints: true, ledger: true }, BUY_COST);
-    expect((await buy(f.db, U, DAY)).ok).toBe(true);
-    expect(f.ledger.filter((r) => r.source === "shop:hints_3")).toEqual([expect.objectContaining({ amount: -BUY_COST, ref: DAY })]);
-    expect(await f.db.xp(U)).toBe(0);
-    expect((await buy(f.db, U, DAY)).ok).toBe(false);
-    // Next day: allowed again, but the same XP can't be spent twice.
-    const r = await buy(f.db, U, "2026-11-08");
-    expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.error).toMatch(/more XP/);
-  });
-
-  it("using hints never moves XP", async () => {
-    const f = fakeDb({ hints: true, ledger: true }, 50);
-    for (let i = 0; i < 6; i++) await spend(f.db, U, DAY, ask(i));
-    expect(await f.db.xp(U)).toBe(50);
+    expect((await getStatus(f.db, U, "2026-11-08")).free).toBe(FREE_PER_DAY);
   });
 });
 
 describe("fail closed", () => {
-  it("without the hint table: 3 free a day in the ledger at 0 XP, then nothing", async () => {
-    const f = fakeDb({ hints: false, ledger: true }, 500);
-    for (let i = 0; i < 3; i++) expect((await spend(f.db, U, DAY, ask(i))).ok).toBe(true);
-    const r = await spend(f.db, U, DAY, ask(4));
+  it("without the hint table: the free ones in the ledger at no cost, then nothing", async () => {
+    const f = fakeDb({ hints: false, ledger: true });
+    for (let i = 0; i < FREE_PER_DAY; i++) expect((await spend(f.db, U, DAY, ask(i))).ok).toBe(true);
+    const r = await spend(f.db, U, DAY, ask(90));
     expect(r.ok).toBe(false);
     expect(r.status).toMatchObject({ mode: "ledger", left: 0, spare: 0, canBuy: false });
     expect(f.ledger.every((x) => x.amount === 0)).toBe(true);
-    expect((await buy(f.db, U, DAY)).ok).toBe(false);
-    expect((await hintedItems(f.db, U, DAY, "rx:run:")).size).toBe(3);
+    expect((await hintedItems(f.db, U, DAY, "rx:run:")).size).toBe(FREE_PER_DAY);
   });
 
-  it("without any table: 3 free a day in the signed session, then nothing", async () => {
+  it("without any table: the free ones in the signed session, then nothing", async () => {
     const f = fakeDb({ hints: false, ledger: false });
-    for (let i = 0; i < 3; i++) expect((await spend(f.db, U, DAY, ask(i))).ok).toBe(true);
-    expect((await spend(f.db, U, DAY, ask(4))).ok).toBe(false);
+    for (let i = 0; i < FREE_PER_DAY; i++) expect((await spend(f.db, U, DAY, ask(i))).ok).toBe(true);
+    expect((await spend(f.db, U, DAY, ask(90))).ok).toBe(false);
     expect((await getStatus(f.db, U, DAY)).mode).toBe("session");
   });
 

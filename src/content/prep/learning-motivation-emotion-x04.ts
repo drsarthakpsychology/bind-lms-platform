@@ -49,8 +49,8 @@ export const QUESTIONS_X04: PrepQuestion[] = [
 
   num("lmex-158", "emotion-theories", 3,
     "Over nine months, about 50% of people with schizophrenia living with high expressed-emotion families relapse. A family intervention lowers this to 20%. What is the number needed to treat (NNT) to prevent one relapse?",
-    ["About 2", "About 3", "About 5", "About 30"], 1,
-    "The absolute risk reduction is 50% - 20% = 30%, so NNT = 1 / 0.30 ≈ 3.3, about 3 families treated to prevent one relapse. About 2 would need a 50% absolute reduction. About 5 corresponds to a 20% reduction. 30 confuses the percentage-point reduction with the NNT.",
+    ["2", "3.3", "5", "30"], 1,
+    "The absolute risk reduction is 50% - 20% = 30%, so NNT = 1 / 0.30 ≈ 3.3. In practice this is rounded up, so about 4 families are treated to prevent one relapse. 2 would need a 50% absolute reduction. 5 corresponds to a 20% reduction. 30 confuses the percentage-point reduction with the NNT.",
     { exams: MCP, ref: "Pharoah et al. 2010; Pitschel-Walz et al. 2001" }),
 
   mcq("lmex-159", "emotional-expression", 2,
@@ -353,7 +353,7 @@ export const QUESTIONS_X04: PrepQuestion[] = [
     [
       "Infants of this age cannot perceive depth",
       "Infants ignored their mothers and relied only on the drop",
-      "Infants used their mothers' emotional expressions to decide whether to cross",
+      "Infants used their mothers' expressions to decide",
       "Infants crossed equally often whatever their mothers did",
     ], 2,
     "Crossing rates ranged from 74% with a happy face to 0% with a fearful face, so infants used their mothers' emotional signals to resolve the uncertain situation: social referencing. When the drop was made very deep in a related condition, few crossed regardless of expression, which shows depth was perceived. The large effect of expression shows that the infants did not ignore their mothers. Rates were clearly not equal.",
@@ -377,7 +377,7 @@ export const QUESTIONS_X04: PrepQuestion[] = [
     [
       "Medication has no effect on relapse",
       "High EE alone fully determines relapse, whatever else happens",
-      "In high-EE families, both medication and less contact were associated with lower relapse",
+      "Medication and less contact were linked with lower relapse",
       "Contact time matters only in low-EE families",
     ], 2,
     "Within high-EE families, relapse was lowest with medication and limited contact and highest with neither, so both factors seemed protective. With high contact, medication cut relapse from 92% to 53%. Medication clearly made a difference. High EE did not fully determine relapse, since rates ranged from 15% to 92%. The data break contact time down only for high-EE families, so the claim about low-EE families cannot be drawn from them.",

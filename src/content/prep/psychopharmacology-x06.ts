@@ -771,7 +771,7 @@ export const PART: PrepQuestion[] = [
       "A 66-year-old man on lithium 800 mg/day for 20 years, with a recent level of 0.7 mmol/L, was started on ramipril and naproxen 2 weeks ago. He has had diarrhoea for 3 days. He now has a coarse tremor, slurred speech, unsteadiness and confusion. Lithium level is 2.6 mmol/L, creatinine has risen from 1.1 to 2.3 mg/dL, and he is drowsy but rousable.",
     stem: "What is the most appropriate management?",
     options: [
-      "Stop lithium, ramipril and naproxen, give IV fluids, and arrange haemodialysis given impaired consciousness and renal function",
+      "Stop all three drugs, give IV fluids and arrange haemodialysis",
       "Give activated charcoal and discharge with oral fluids",
       "Reduce lithium to 400 mg/day and recheck in a week",
       "Continue lithium and add amiloride for the polyuria",
@@ -793,7 +793,7 @@ export const PART: PrepQuestion[] = [
     stem: "Which statement best guides the choice of maintenance treatment?",
     options: [
       "Valproate is preferred because she plans pregnancy",
-      "Lithium is a strong choice given her response predictors, with pre-conception planning",
+      "Lithium is a strong choice, with planning before conception",
       "Antidepressant monotherapy is the best maintenance for her",
       "No maintenance is needed after three episodes",
     ],
@@ -815,7 +815,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Increase the lithium level to 1.0 to protect against relapse",
       "Stop lithium immediately because eGFR is below 60",
-      "Joint review with nephrology, lowest effective level, once-daily dosing and closer monitoring, weighing renal and relapse risks with him",
+      "Joint kidney review, lowest effective level and closer monitoring",
       "Add an NSAID to slow the renal decline",
     ],
     answer: 2,
@@ -837,7 +837,7 @@ export const PART: PrepQuestion[] = [
       "The level is normal and no action is needed ever again",
       "He is toxic and must stop lithium permanently",
       "The level is low and the dose should be increased",
-      "It is unreliable because it was not a 12-hour sample; repeat a properly timed level",
+      "It was not a 12-hour sample; repeat a properly timed level",
     ],
     answer: 3,
     explanation:

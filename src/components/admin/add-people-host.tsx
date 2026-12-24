@@ -1,7 +1,7 @@
 import { adminSight } from "@/lib/people/sight";
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
-import { AddPeoplePanel } from "./add-people-panel";
+import { AddPeoplePanel } from "@/components/navigation/shell-lazy";
 import { isTestCohort } from "@/lib/test-mode/rules";
 
 /** Server half of the Add people panel: one small read (cohort names), streamed behind Suspense. */

@@ -16,6 +16,7 @@ import { uiV2For } from "@/lib/ui/v2";
 import { CourseTasksV2, LectureReviewV2, Pager, SubmissionsV2 } from "../_v2/review";
 import { RowLink, Rows, btn } from "../_v2/kit";
 import { reviewsWaiting } from "@/lib/prep/written-server";
+import { adminDetailsLine, findPatientDetailsBy } from "@/lib/privacy/patient-details";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const PAGE_SIZE = 50;
@@ -87,6 +88,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
       submittedAt={ist(s.submitted_at) ?? ""}
       isLate={s.is_late}
       status={s.status}
+      details={adminDetailsLine(findPatientDetailsBy(s.studentName, s.linkUrl ? null : s.text_content), s.submitted_at)}
       textContent={s.linkUrl && (s.kind === "linkedin" || s.kind === "link") ? null : s.text_content}
       linkUrl={s.linkUrl}
       audioStoragePath={s.audio_storage_path}

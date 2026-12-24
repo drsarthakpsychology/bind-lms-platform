@@ -350,7 +350,7 @@ export const QUESTIONS_X02: PrepQuestion[] = [
     "Children aged 4 to 6 were shown two equal rows of counters and agreed they had the same number. In one condition, the experimenter spread out one row and asked again. In another, a 'naughty teddy' puppet appeared and 'accidentally' spread out the row, after which the same question was asked. Correct conservation answers: experimenter condition 16%; naughty teddy condition 62%.",
     "Which interpretation is best supported?",
     [
-      "Children's failures in the standard task partly reflect how they interpret the experimenter's deliberate action and question",
+      "Many failures reflect how children read the adult's action",
       "The puppet made children better at counting",
       "Children of this age cannot conserve under any conditions",
       "The naughty teddy condition was harder",
@@ -362,9 +362,9 @@ export const QUESTIONS_X02: PrepQuestion[] = [
     "Preschoolers were assigned to four conditions before and after a visit from 'Sam Stone'. Stereotype: told several stories about Sam being clumsy before the visit. Suggestion: interviewed four times after the visit with questions implying Sam had ripped a book and soiled a teddy bear. A fifth interview, by a new interviewer, asked what happened. Among 3- and 4-year-olds:\nControl (neither): about 10% said Sam did a misdeed.\nStereotype only: about 42%.\nSuggestion only: about 52%.\nStereotype plus suggestion: about 72%, and many said they saw it happen.",
     "What is the most important practical implication?",
     [
-      "Prior expectations and suggestive questioning combine to produce false reports, so interview methods matter greatly",
+      "Expectations and suggestive questions together create false reports",
       "Preschoolers should never be asked anything about events",
-      "Stereotypes alone have no effect on children's reports",
+      "Stereotypes alone have no effect on what children go on to report",
       "Only 3-year-olds are affected by suggestion",
     ], 0,
     "False reports rose with each factor and were highest when both were present, so the way children are prepared and questioned strongly shapes their reports. The finding argues for careful, non-leading interviews, not for never questioning children; the control group reported accurately. Stereotype alone raised false reports from about 10% to 42%. Older preschoolers were also affected, though less.",
@@ -374,9 +374,9 @@ export const QUESTIONS_X02: PrepQuestion[] = [
     "Six-month-olds were habituated to displays of dots and then shown a new number. With large sets, they looked longer at 16 dots after habituating to 8, but did not look longer at 12 dots after habituating to 8. Ten-month-olds did discriminate 8 from 12. Dot size and total area were controlled.",
     "What do these results suggest?",
     [
-      "Infants have an approximate number system whose precision depends on the ratio and improves with age",
+      "Infants have an approximate number sense that sharpens",
       "Infants count dots exactly",
-      "Infants respond only to the total area of the dots",
+      "Infants respond only to the total area covered by dots",
       "Infants cannot tell any large sets apart",
     ], 0,
     "Discrimination succeeded at a 1:2 ratio but not 2:3 at 6 months, and at 2:3 by 10 months, the ratio signature of the approximate number system, with acuity sharpening during development. Exact counting would allow 8 to be told from 12 easily. Area was controlled, so area alone cannot explain the results. They did tell 8 from 16, so 'cannot tell any large sets apart' is wrong.",
@@ -386,8 +386,8 @@ export const QUESTIONS_X02: PrepQuestion[] = [
     "Children aged about 8 to 13 were given a standard false-belief task. Results:\nDeaf children of hearing parents, who learnt sign language late: about 35% passed.\nChildren with autism of similar age: about 35% passed.\nDeaf children of deaf, natively signing parents: passed at rates similar to typically developing 4- to 5-year-olds.\nThe late-signing children's nonverbal intelligence was in the normal range.",
     "Which explanation fits these data best?",
     [
-      "Early access to conversation, including talk about mental states, supports theory-of-mind development",
-      "Deafness itself prevents theory of mind",
+      "Early access to conversation supports theory of mind",
+      "Deafness in itself prevents theory of mind from forming",
       "Low intelligence explains the poor performance",
       "All children with communication difficulties have autism",
     ], 0,

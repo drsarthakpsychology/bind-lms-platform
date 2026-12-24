@@ -420,7 +420,11 @@ export type PrepMockResult = { v: 1; id: string; specId: string; title: string; 
 
 /** GET /prep/long, /prep/long/:subject, /prep/long/:subject/:topic, /prep/long/:subject/:topic/:id : long answers (written answers, read and compared). */
 /** GET /prep/interview: a five-question panel (the website's pickPanel). The rubric and model answer come only after answering (POST /play/prep/interviewReveal). */
-export type PrepInterview = { v: 1; questions: { id: string; category: string; question: string; followUp: string | null }[]; saving: boolean };
+export type PrepInterview = { v: 1; questions: { id: string; category: string; question: string; followUp: string | null }[];
+  /** The interview not finished yet, on any device, and the ids of the last finished ones. Older servers send neither. */
+  resume?: { sessionId: string; at: number; questions: { id: string; category: string; question: string; followUp: string | null }[]; items: { id: string; answer: string; covered: string[]; flags: string[]; feedback: string | null; pct: number; open?: boolean }[]; topped?: boolean } | null;
+  ended?: string[];
+  saving: boolean };
 export type PrepLong = { v: 1; level: "home" | "subject" | "topic" | "question"; data: Record<string, unknown> };
 
 // ===========================================================================
@@ -508,8 +512,10 @@ export type AdminStudent = AdminStudentRow & {
 export type AdminDetailsValues = { full_name: string; phone: string; city: string; state: string; country: string; qualification: string; institution: string; occupation: string };
 export type AdminStudentDetails = {
   v: 1;
-  /** The sign-in email: shown, never changed here. */
+  /** The sign-in email. It changes through /sign-in, not here. */
   email: string;
+  /** Missing on an older server: then neither can be changed from the app. */
+  rollNumber?: string | null;
   values: AdminDetailsValues;
   hasDetails: boolean;
   lastChange: { at: string; by: string; fields: string[] } | null;
@@ -518,6 +524,10 @@ export type AdminStudentDetails = {
 };
 /** POST /admin/students/:id/details (body: AdminDetailsValues). */
 export type AdminStudentDetailsSaved = AdminStudentDetails & { changed: string[]; logged: boolean };
+
+/** POST /admin/students/:id/sign-in : one change at a time. `note`: changed, but something needs doing (a login link did not go out). */
+export type AdminSignInBody = { email: string } | { rollNumber: string };
+export type AdminSignInSaved = { changed: boolean; logged: boolean; note: string | null };
 
 /** POST /admin/students/:id/lock, /unlock */
 export type LockBody = { reason?: string };
@@ -838,6 +848,15 @@ export type AwardAllResult = { awarded: number; skipped: number };
 /** GET /admin/forms */
 export type AdminFormRow = { id: string; title: string; open: boolean; answers: number; lastAnswerAt: string | null; url: string };
 export type AdminForms = { v: 1; forms: AdminFormRow[]; total: number; open: number; canWrite: boolean };
+/** One question of a form, as it is built. `showIf`: ask it only after one of these answers to an earlier question. */
+export type AdminFormField = { key: string; type: string; label: string; required: boolean; options?: string[]; section?: string; help?: string; showIf?: { key: string; is: string[] } };
+/** POST /admin/forms (make one) and PUT /admin/forms/:id/edit. */
+export type AdminFormDraft = { title: string; description: string; isActive: boolean; fields: AdminFormField[] };
+export type AdminFormSaved = { id: string };
+/** GET /admin/forms/:id/edit. `usedKeys`: keys already used by answers; a new question must not take one. */
+export type AdminFormEdit = AdminFormDraft & { v: 1; id: string; usedKeys: string[]; answers: number; url: string };
+/** POST /admin/forms/:id/change { action: open | close | copy | remove }. A form with answers is closed, never deleted. */
+export type AdminFormChanged = { id: string; outcome: "opened" | "closed" | "copied" | "deleted" };
 /** What every email screen needs: today's allowance and the merge fields. */
 export type EmailAllowance = { configured: boolean; limit: number; left: number };
 export type MergeField = { key: string; label: string };
@@ -1150,7 +1169,7 @@ export type SignOffBody = { decision: "signed" | "rejected" };
 export type SignOffResult = { id: string; status: "signed" | "rejected" };
 
 /** GET and PUT /admin/push-preferences : this admin's own phone notices. */
-export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean };
+export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean; requests: boolean; casePdfs: boolean };
 
 /** GET /admin/people/:key : one person's record with the whole history, newest first. */
 export type AdminPersonEvent = { at: string; kind: string; title: string; body: string | null; tone: "ok" | "info" | "warn" | "quiet" };
@@ -1169,9 +1188,37 @@ export type AdminNeedHelpStudent = {
   /** Running batches only. */
   cohorts: string[];
   reasons: { key: NeedHelpReason; label: string }[];
+  /** An admin wrote to them in the last days: "Messaged yesterday". They come last until then (absent: nobody did, or an older server). */
+  messaged?: string;
+  /** A first draft of the message, which the admin can change (absent from older servers). */
+  draft?: NeedHelpDraft;
 };
+export type NeedHelpDraft = { title: string; text: string };
 export type AdminNeedHelp = {
   students: AdminNeedHelpStudent[];
+  /** Drafts for several students at once: one for each reason, and `mixed` for different reasons (absent from older servers). */
+  drafts?: Record<NeedHelpReason | "mixed", NeedHelpDraft>;
   /** Reasons that could not be checked just now. */
   unchecked: NeedHelpReason[];
+};
+
+/** GET /admin/this-week?back=0 : how the week went, for the running batches this admin sees. Six lines, each with the names behind it. `back`: 1 is last week. */
+export type ThisWeekPerson = { userId: string; name: string; note: string };
+export type ThisWeekLine = {
+  key: "class" | "opd" | "cases" | "work" | "help" | "waiting";
+  label: string;
+  /** "82%", "21 of 24", "38". "None" when nothing of the kind was due. */
+  value: string;
+  /** The week before, in words: "Last week 78%" (absent when it had nothing). */
+  was?: string;
+  people: ThisWeekPerson[];
+};
+export type ThisWeek = {
+  back: number;
+  /** Monday and Sunday, YYYY-MM-DD, India. */
+  from: string;
+  to: string;
+  lines: ThisWeekLine[];
+  /** Lines that could not be counted just now. */
+  failed: string[];
 };

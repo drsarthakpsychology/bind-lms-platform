@@ -1,4 +1,5 @@
 import "server-only";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import { owesCases } from "./cases";
 import { createHash } from "node:crypto";
 import type {
@@ -34,7 +35,6 @@ import {
   mySessions,
   quotaFor,
   summaryOf,
-  reconcileMissed,
   studentCohort,
   todayOf,
   type Bundle,
@@ -65,7 +65,6 @@ async function context(db: Db, userId: string, cohort: string | null | undefined
   const c = await studentCohort(db, userId, cohort);
   if (!c) return null;
   const b = await loadBundle(db, c.cohortId, userId, { now });
-  await reconcileMissed(db, b, [userId], todayOf(now));
   return { ...c, b };
 }
 
@@ -259,10 +258,14 @@ export function leaveRequestId(userId: string, kind: "leave" | "early", sessionI
  */
 async function insertLeaveOnce(db: Db, userId: string, row: Record<string, unknown> & { id: string }): Promise<LeaveRow> {
   const r = await db.from("clinic_leave_requests").insert(row).select("*").single();
-  if (r.error?.code !== "23505") return must(r, null as LeaveRow | null)!;
+  const told = (saved: LeaveRow) => {
+    tellAdminsWaiting(db, { kind: "requests_waiting", cohortId: saved.cohort_id, userId, what: saved.kind === "early" ? "leave early" : "leave" });
+    return saved;
+  };
+  if (r.error?.code !== "23505") return told(must(r, null as LeaveRow | null)!);
   const have = must(await db.from("clinic_leave_requests").select("*").eq("id", row.id).maybeSingle(), null as LeaveRow | null);
   if (have && have.user_id === userId && (have.status === "pending" || have.status === "approved")) return have;
-  return must(await db.from("clinic_leave_requests").insert({ ...row, id: crypto.randomUUID() }).select("*").single(), null as LeaveRow | null)!;
+  return told(must(await db.from("clinic_leave_requests").insert({ ...row, id: crypto.randomUUID() }).select("*").single(), null as LeaveRow | null)!);
 }
 
 export async function requestLeave(db: Db, userId: string, body: ClinicLeaveBody & { cohortId?: string }, now: number): Promise<ClinicLeaveRequest> {
@@ -395,7 +398,6 @@ export async function submitCaseLog(db: Db, userId: string, body: ClinicCaseLogB
     counted = true;
   }
   const b = await loadBundle(db, a.cohort_id, userId);
-  await reconcileMissed(db, b, [userId], today);
   // Ask the planner to look again within minutes: a finished student frees their
   // days at once, and a visit logged after it was counted as missed stops holding
   // an extra day. Quiet (no-op) when the cohort is not planned automatically.

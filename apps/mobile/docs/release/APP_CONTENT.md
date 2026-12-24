@@ -1,6 +1,6 @@
 # Google Play "App content" answers
 
-Play Console > your app > **Policy and programs** (left menu) > **App content**. Each card below is one box on that page. Click **Start** (or **Manage**) on it and pick what is written here. Data safety has its own page: DATA_SAFETY.md.
+Play Console > your app > **Policy and programs** (left menu) > **App content**. Each card below is one box on that page. Click **Start** (or **Manage**) on it and pick what is written here. Data safety has its own page: docs/play/DATA_SAFETY_ANSWERS.md.
 
 ## Privacy policy
 
@@ -20,7 +20,6 @@ Sign in with the email and password above. The app then asks you to choose a 4-d
 
 About Clinic and Lab: the Clinic tab shows a student's clinic days. The attendance scanner needs the code shown at a real session, so it cannot be tried in review; the camera is used only for that scan, for the student's own profile photo, and for photos of answers the student wrote on paper. The Lab runs short psychology experiments on the student and shows their own results.
 
-About the Shop: it is a small shop inside the Practise tab where students spend study points they earn by studying. Study points are not money and cannot be bought. Nothing in the app is sold for money and there are no payments.
 ```
 
 ## Ads
@@ -87,7 +86,7 @@ Tick **My app doesn't provide any financial features**.
 
 ## Data safety
 
-Follow DATA_SAFETY.md.
+Follow docs/play/DATA_SAFETY_ANSWERS.md.
 
 ## Data deletion (if shown as its own card, or inside Data safety)
 

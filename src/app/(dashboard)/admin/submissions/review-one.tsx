@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { QueueNav } from "@/components/admin/queue-nav";
 import { cn } from "@/lib/utils";
 import { Empty, Field, Status, btn, control, link } from "../_v2/kit";
+import { MoreMenu } from "../_v2/more-menu";
 import { acceptSubmission, askRedo, getSubmissionAudioUrl, getSubmissionFileUrl, rejectSubmission } from "./actions";
 import { REDO_NOTES } from "./review-words";
 
@@ -33,6 +34,7 @@ export function ReviewOne({
   id,
   status,
   text,
+  details = null,
   linkUrl,
   note,
   audioPath,
@@ -51,6 +53,8 @@ export function ReviewOne({
   id: string;
   status: St;
   text: string | null;
+  /** The mark when the text may name a patient. */
+  details?: string | null;
   linkUrl: string | null;
   note: string | null;
   audioPath: string | null;
@@ -145,6 +149,7 @@ export function ReviewOne({
             {linkUrl}
           </a>
         ) : null}
+        {details ? <p className="type-small font-semibold text-status-alert-fg">{details}</p> : null}
         {text ? <p className="type-reading whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p> : null}
         {note ? (
           <p className="border-l-2 border-[var(--ds-card-line)] pl-3 type-small [overflow-wrap:anywhere]">
@@ -242,9 +247,7 @@ export function ReviewOne({
             <button type="button" className={btn.quiet} disabled={busy !== null} onClick={() => void decide("redo")}>
               Do it again
             </button>
-            <button type="button" className={btn.danger} disabled={busy !== null} onClick={() => void decide("reject")}>
-              Not accepted
-            </button>
+            <MoreMenu label="More answers" disabled={busy !== null} items={[{ label: "Not accepted", meta: "Final. Write why in the note first.", danger: true, onSelect: () => decide("reject") }]} />
           </>
         ) : null}
       </QueueNav>

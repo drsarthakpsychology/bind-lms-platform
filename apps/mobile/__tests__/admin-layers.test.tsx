@@ -3,7 +3,7 @@
  * no stickers), the five tabs, the new screens, and view-only admins seeing
  * every write control locked with a reason.
  */
-import { fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
@@ -11,7 +11,7 @@ import { AddStudentScreen, BulkAccessScreen } from "@/admin/screens/access";
 import { AdminHomeScreen } from "@/admin/screens/home";
 import { AdminLeaderboardScreen } from "@/admin/screens/leaderboard";
 import { AdminMoreScreen } from "@/admin/screens/more";
-import { FailedEmailsScreen, WallReportsScreen } from "@/admin/screens/queues";
+import { FailedEmailsScreen, WallReports } from "@/admin/screens/queues";
 import { SwitchesScreen, TestModeScreen } from "@/admin/screens/switches";
 import { LearningScreen } from "@/admin/screens/learning";
 import { currentSession } from "@/clinic/admin/today";
@@ -56,7 +56,10 @@ describe("as the Super Admin", () => {
 
   it("More groups every admin place in plain words and opens them", async () => {
     await render(<AdminMoreScreen />);
-    for (const id of ["more-messages", "more-people", "more-forms", "more-switches", "more-test-mode", "more-wall", "more-failed", "more-admins"]) expect(screen.getByTestId(id)).toBeTruthy();
+    for (const id of ["more-messages", "more-people", "more-forms", "more-switches", "more-technical", "more-remove"]) expect(screen.getByTestId(id)).toBeTruthy();
+    // Shown only while something waits there.
+    expect(await screen.findByTestId("more-failed")).toBeTruthy();
+    for (const id of ["more-test-mode", "more-devices", "more-system", "more-admins"]) expect(screen.queryByTestId(id)).toBeNull();
     // What a tab already holds is not repeated here.
     for (const id of ["more-access", "more-leaderboards", "more-lab", "more-lessons", "more-review", "more-add-students"]) expect(screen.queryByTestId(id)).toBeNull();
     expect(screen.getByText("What students can open")).toBeTruthy();
@@ -83,7 +86,7 @@ describe("as the Super Admin", () => {
     expect(screen.getByText("Delusion or overvalued idea")).toBeTruthy();
   });
 
-  it("Features for students: hiding one saves at once, with Undo (no question first)", async () => {
+  it("What students can open: switching one off saves at once, with Undo (no question first)", async () => {
     await render(
       <>
         <SwitchesScreen />
@@ -91,14 +94,11 @@ describe("as the Super Admin", () => {
       </>,
     );
     await fireEvent.press(await screen.findByTestId("feature-lab"));
-    await fireEvent.press(screen.getByTestId("feature-state-off"));
-    await fireEvent.press(screen.getByTestId("feature-save"));
-    expect(screen.queryByText("Hide Psychology Lab?")).toBeNull();
-    expect(await screen.findByText("Psychology Lab is hidden. Progress is kept.")).toBeTruthy();
-    await waitFor(() => expect(within(screen.getByTestId("feature-lab")).getByText("Hidden")).toBeTruthy());
+    expect(await screen.findByText("Psychology Lab is off. Students no longer see it, and their progress is kept.")).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("feature-lab").props.accessibilityState.checked).toBe(false));
     await fireEvent.press(screen.getByTestId("toast-action"));
-    expect(await screen.findByText(/^Undone\. Psychology Lab: /)).toBeTruthy();
-    await waitFor(() => expect(within(screen.getByTestId("feature-lab")).queryByText("Hidden")).toBeNull());
+    expect(await screen.findByText(/^Undone\. Psychology Lab is on/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByTestId("feature-lab").props.accessibilityState.checked).toBe(true));
   });
 
   it("Test mode has the switch", async () => {
@@ -110,8 +110,14 @@ describe("as the Super Admin", () => {
     await render(<AddStudentScreen />);
     await fireEvent.press(screen.getByTestId("add-student-go"));
     expect(screen.getByText("Write at least one full email address.")).toBeTruthy();
-    await screen.findAllByTestId(/^add-cohort-/);
+    const batches = await screen.findAllByTestId(/^add-cohort-/);
     await fireEvent.changeText(screen.getByTestId("add-list"), "new.person@example.com");
+    if (batches.length > 1) {
+      // More than one batch: none is picked for him.
+      await fireEvent.press(screen.getByTestId("add-student-go"));
+      expect(screen.getByText("Pick the batch first.")).toBeTruthy();
+      await fireEvent.press(batches[0]!);
+    }
     await fireEvent.press(screen.getByTestId("add-student-go"));
     expect(await screen.findByText(/New account made/)).toBeTruthy();
   });
@@ -125,7 +131,7 @@ describe("as the Super Admin", () => {
   });
 
   it("wall reports and failed emails read real answers and act on them", async () => {
-    await render(<WallReportsScreen />);
+    await render(<WallReports />);
     expect(await screen.findByTestId("wall-33333333-3333-4333-8333-333333333333")).toBeTruthy();
     await render(<FailedEmailsScreen />);
     expect(await screen.findByTestId("failed-11111111-1111-4111-8111-111111111111")).toBeTruthy();
@@ -161,11 +167,9 @@ describe("as a view-only admin", () => {
     expect(screen.getAllByText(/view-only access/i).length).toBeGreaterThan(0);
   });
 
-  it("Features for students: the sheet shows the state locked and has no Save", async () => {
+  it("What students can open: the switches show, and cannot be changed", async () => {
     await render(<SwitchesScreen />);
-    await fireEvent.press(await screen.findByTestId("feature-lab"));
-    expect(screen.queryByTestId("feature-save")).toBeNull();
-    expect(screen.getAllByTestId("locked").length).toBeGreaterThan(0);
+    expect((await screen.findByTestId("feature-lab")).props.accessibilityState.disabled).toBe(true);
   });
 });
 

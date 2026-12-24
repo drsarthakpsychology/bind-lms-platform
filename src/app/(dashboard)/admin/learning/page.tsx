@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * /admin/learning, how the cohort is doing with self-study: modules,
- * hard spots, Psychology Lab class results, and who has gone quiet.
+ * hard spots, Psychology Lab class results.
  */
 export default async function LearningInsightsPage() {
   // The admin layout already gates this; check again because this page reads
@@ -25,7 +25,7 @@ export default async function LearningInsightsPage() {
 
   if (uiV2For(await readFlags(), me.role)) {
     return (
-      <AdminPage title="Learning insights" lead="Each student's self-study: modules finished, test scores, what they mix up, and who has gone quiet.">
+      <AdminPage title="Learning insights" lead="Each student's self-study: modules finished, test scores and what they mix up.">
         {!res.ok ? (
           <LoadError what="learning data" href="/admin/learning" />
         ) : res.insights.started === 0 ? (
@@ -39,7 +39,7 @@ export default async function LearningInsightsPage() {
 
   return (
     <div className="min-w-0">
-      <PageHeader title="Learning insights" description="Each student's self-study: which Notes modules they finished, test scores, what they mix up, and who has gone quiet." />
+      <PageHeader title="Learning insights" description="Each student's self-study: which Notes modules they finished, test scores and what they mix up." />
       {!res.ok ? (
         <p className="rounded-2xl border-2 border-foreground bg-card p-4 text-sm">
           Learning data did not load. Reload the page in a few minutes.

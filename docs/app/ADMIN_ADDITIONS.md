@@ -120,7 +120,7 @@ the person's row).
 | `GET /admin/students/:id/messages` | admin | | `{ items: StudentMessage[] }` (title, at, opened, from) | the student page's Messages panel |
 | `GET /admin/doubts?student=:id` | admin | | `DoubtList` | add a `student` filter to the built route |
 | `GET /admin/review/signoffs`, `POST /admin/review/signoffs/:id` | admin / super admin | `SignOffBody { decision, note? }` | `SignOffList`, `SignOff` | supervision sign-off loader and action |
-| `GET /admin/push-preferences`, `PUT` | admin (each admin's own) | `Partial<AdminPushPrefs>` | `AdminPushPrefs { newDoubt, newEnquiry, fallingBehind }` | new, one row per admin in `admin_settings` |
+| `GET /admin/push-preferences`, `PUT` | admin (each admin's own) | `Partial<AdminPushPrefs>` | `AdminPushPrefs { newDoubt, newEnquiry, fallingBehind, requests, casePdfs }` | new, one row per admin in `admin_settings` |
 | push | | | `PushData` gains `admin: "new_doubt" \| "new_enquiry" \| "falling_behind"` and `id` | the app opens the doubt, the person, or the student (`apps/mobile/src/admin/push.ts`) |
 
 Small asks on built routes:

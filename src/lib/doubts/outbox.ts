@@ -4,7 +4,7 @@
  */
 import type { DoubtPlace } from "./place";
 
-export type KeptDoubt = { clientId: string; owner: string; title: string; body: string; place: DoubtPlace; acceptConduct?: boolean };
+export type KeptDoubt = { clientId: string; owner: string; title: string; body: string; place: DoubtPlace; acceptConduct?: boolean; falseAlarm?: boolean };
 export type SendDoubt = (d: KeptDoubt) => Promise<{ error: string | null }>;
 
 const KEY = "vibha.ask.outbox";

@@ -4,7 +4,7 @@ import * as React from "react";
 import { Keyboard, Square } from "lucide-react";
 import { createWebStt, sttStatus, type SttEngine } from "@/lib/voice/stt";
 import { createTts, ttsSupported, type TtsEngine, type TtsVoicePrefs } from "@/lib/voice/tts";
-import { useReducedMotion } from "@/lib/motion";
+import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
