@@ -160,6 +160,7 @@ export const DATA_GROUPS: readonly DataGroup[] = [
     title: "Your phone, visits and settings",
     tables: [
       t("app_devices", "Phones", { only: ["name", "platform", "app_version", "os_version", "active", "activated_at", "last_seen_at", "signed_out_at", "created_at"] }),
+      t("web_push_browsers", "Browsers with notices on", { only: ["created_at", "updated_at"] }),
       t("app_device_changes", "Phone changes", { only: ["kind", "created_at"] }),
       t("app_notification_prefs", "Notification settings", { order: "user_id" }),
       t("app_reminder_prefs", "Reminder settings", { order: "user_id" }),

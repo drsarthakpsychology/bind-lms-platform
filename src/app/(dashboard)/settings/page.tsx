@@ -23,6 +23,7 @@ import { loadLearnState, saveLearnState } from "../study/actions";
 import { SettingsV2 } from "./settings-v2";
 import { ReminderSwitches } from "@/components/settings/reminder-switches";
 import { activePushTargets } from "@/lib/app-api/devices";
+import { webNoticeKey, webTargets } from "@/lib/web-push/server";
 import { loadPrefs } from "@/lib/app-api/prefs";
 import { loadMyDevices } from "@/lib/auth/my-devices";
 import { DevicesSection } from "./devices-section";
@@ -52,10 +53,17 @@ export default async function SettingsPage() {
 
   const { email, role } = session.profile;
   const roleLabel = ROLE_LABEL[role] ?? role;
-  const [prefs, phones] = role === "student" ? await Promise.all([loadPrefs(session.profile.id), activePushTargets([session.profile.id]).catch(() => [])]) : [null, []];
+  const mine = [session.profile.id];
+  const [prefs, phones, webKey, browsers] =
+    role === "student"
+      ? await Promise.all([loadPrefs(session.profile.id), activePushTargets(mine).catch(() => []), webNoticeKey().catch(() => null), webTargets(mine).catch(() => [])])
+      : [null, [], null, []];
   const reminders = prefs?.reminders ?? null;
   // Shown once the server can send it (studyReminderBy is there); until then the phone makes its own.
-  const study = prefs?.studyReminderBy ? { on: prefs.studyReminder && prefs.studyReminderBy === "server", time: prefs.studyReminderTime, phone: prefs.push && phones.length > 0 } : null;
+  const arrives = Boolean(prefs?.push) && phones.length + browsers.length > 0;
+  const studyOn = Boolean(prefs?.studyReminder) && prefs?.studyReminderBy === "server";
+  // Not offered where it could never arrive: no phone with the app, and no notices in the browser here.
+  const study = prefs?.studyReminderBy && (arrives || webKey || studyOn) ? { on: studyOn, time: prefs.studyReminderTime, phone: arrives, web: Boolean(webKey) } : null;
   // Admins only: their browsers and phones (students never see this).
   const myDevices = await loadMyDevices(session.profile).catch(() => null);
   const devices = myDevices ? <DevicesSection lines={myDevices.lines} browsersReady={myDevices.browsersReady} /> : null;
@@ -73,6 +81,7 @@ export default async function SettingsPage() {
         whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`}
         reminders={reminders}
         study={study}
+        webKey={webKey}
         goal={learning ? <DailyGoal serverState={await loadLearnState()} save={saveLearnState} /> : null}
         devices={devices}
         teamNumber={role === "student" ? <TeamNumberSetting /> : null}

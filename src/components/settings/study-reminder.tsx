@@ -17,9 +17,9 @@ export const timeWords = (t: string): string => {
 /**
  * One study reminder a day at the time the student picks, on their phone.
  * Nothing comes on a day they have already studied. `phone`: a phone with
- * notices on is signed in; without one the reminder has nowhere to arrive.
+ * notices on is signed in; without one the reminder has nowhere to arrive. `web`: browser notices exist here.
  */
-export function StudyReminder({ on, time, phone }: { on: boolean; time: string; phone: boolean }) {
+export function StudyReminder({ on, time, phone, web = false }: { on: boolean; time: string; phone: boolean; /** Notices can be switched on in this browser too. */ web?: boolean }) {
   const [saved, setSaved] = React.useState({ on, time });
   const [shown, show] = React.useOptimistic(saved, (_: typeof saved, next: typeof saved) => next);
   const [, start] = React.useTransition();
@@ -53,7 +53,7 @@ export function StudyReminder({ on, time, phone }: { on: boolean; time: string; 
           </select>
         </div>
       ) : null}
-      {shown.on && !phone ? <p className="type-small">Turn on notifications in the Android app first (Me, Settings). The reminder comes to your phone.</p> : null}
+      {shown.on && !phone ? <p className="type-small">{web ? "Turn on Notices under Permissions on this page first, so the reminder can reach you." : "Turn on notifications in the Android app first (Me, Settings). The reminder comes to your phone."}</p> : null}
       {error ? (
         <p role="alert" className="type-small text-destructive">
           {error}

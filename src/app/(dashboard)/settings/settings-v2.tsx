@@ -25,6 +25,7 @@ export function SettingsV2({
   whatsappHref,
   reminders,
   study = null,
+  webKey = null,
   goal = null,
   devices = null,
   teamNumber = null,
@@ -38,7 +39,9 @@ export function SettingsV2({
   whatsappHref: string;
   reminders: ReminderPrefs | null;
   /** The daily study reminder. Null: the server cannot send it yet (the phone makes its own). */
-  study?: { on: boolean; time: string; phone: boolean } | null;
+  study?: { on: boolean; time: string; phone: boolean; web: boolean } | null;
+  /** The key for notices in this browser; null while the server cannot send them. */
+  webKey?: string | null;
   /** Students with Study: the daily goal. */
   goal?: React.ReactNode;
   /** Admins: the "Devices signed in" section. */
@@ -76,7 +79,7 @@ export function SettingsV2({
       ) : null}
 
       <Section id="permissions" title="Permissions">
-        <PermissionList />
+        <PermissionList webKey={webKey} />
       </Section>
 
       <Section id="display" title="Display">

@@ -16,6 +16,7 @@ import { InboxBadge } from "@/components/admin/inbox-badge";
 import { InboxLink } from "@/components/navigation/inbox-link";
 import { AddPeopleHost } from "@/components/admin/add-people-host";
 import { ReactionLayer } from "@/components/reactions/reaction-layer";
+import { WebNoticesKeep } from "@/components/permissions/web-notices";
 
 /**
  * Application shell: the layout people already know from YouTube:
@@ -142,6 +143,7 @@ export function AppShell({
 
       {/* Funny reactions on quiz answers (students; one pop-up app wide). */}
       {isAdminView ? null : <ReactionLayer />}
+      {isAdminView ? null : <WebNoticesKeep />}
 
       {blocks ? <FeelLayer /> : null}
       <BottomTabBar mode={mode} scope={scope} showStudy={showStudy} blocked={blocked} v2={v2Student || v2Admin} blocks={blocks} clinic={clinic} lecturesHref={isAdminView ? undefined : lecturesHref} />

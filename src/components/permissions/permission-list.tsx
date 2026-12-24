@@ -6,6 +6,7 @@ import { quietButton } from "@/components/ds/parts";
 import { askWeb, useWebPermission, type WebPermission } from "./use-permission";
 import { useDevice } from "@/lib/device";
 import { TurnOn } from "./turn-on";
+import { WebNotices } from "./web-notices";
 
 const ROWS: { kind: WebPermission; icon: typeof Camera; name: string; use: string }[] = [
   { kind: "camera", icon: Camera, name: "Camera", use: "To scan the attendance code, and take your profile photo and photos of your written answers." },
@@ -13,20 +14,20 @@ const ROWS: { kind: WebPermission; icon: typeof Camera; name: string; use: strin
 ];
 
 /** Settings: what this browser lets VIBHA use, each on or off. */
-export function PermissionList() {
+export function PermissionList({ webKey = null }: { /** Notices in this browser can be sent (server key). */ webKey?: string | null }) {
   const android = useDevice()?.kind === "android";
   return (
     <ul className="flex min-w-0 list-none flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
       {ROWS.map((r) => (
         <PermissionRow key={r.kind} {...r} />
       ))}
-      <li className="flex min-h-16 min-w-0 items-center gap-3 py-3">
+      {webKey ? <WebNotices serverKey={webKey} /> : <li className="flex min-h-16 min-w-0 items-center gap-3 py-3">
         <Bell className="size-5 shrink-0" aria-hidden />
         <span className="flex min-w-0 flex-col">
           <span className="type-body font-semibold">Notices</span>
           <span className="type-small text-muted-foreground">Here they wait under the bell.{android ? " The Android app can also show them on your lock screen." : ""}</span>
         </span>
-      </li>
+      </li>}
     </ul>
   );
 }
