@@ -38,7 +38,7 @@ function db(missing: string[] = [], over: Record<string, Record<string, unknown>
 const live = (d: ReturnType<typeof db>) => (d.tables.clinic_case_records as { completion: string }[]).filter((r) => r.completion !== "void");
 
 describe("planRecordSync", () => {
-  it("adds missing slots, voids higher ones, keeps papered ones and admin voids", () => {
+  it("adds missing slots, voids the last ones beyond the count, keeps papered ones and admin voids", () => {
     const recs = [
       { id: "r1", slot: 1, completion: "completed" as const, void_reason: null },
       { id: "r2", slot: 2, completion: "void" as const, void_reason: LOG_VOID },
@@ -47,7 +47,11 @@ describe("planRecordSync", () => {
       { id: "r5", slot: 5, completion: "completed" as const, void_reason: null },
     ];
     const p = planRecordSync(recs, new Set(["r5"]), 3);
-    expect(p).toEqual({ insert: [], restore: ["r2"], void: ["r4"], blocked: ["r5"] });
+    expect(p).toEqual({ insert: [], restore: ["r2"], void: [], blocked: ["r5"] });
+    // r1, r2 and one more make 3; asked for 2, the last ones go.
+    expect(planRecordSync(recs, new Set(), 2)).toEqual({ insert: [], restore: ["r2"], void: ["r4", "r5"], blocked: [] });
+    // One of two marked not done and the count lowered to 1: the other stays.
+    expect(planRecordSync([{ id: "a", slot: 1, completion: "void", void_reason: "Not seen" }, { id: "b", slot: 2, completion: "completed", void_reason: null }], new Set(), 1)).toEqual({ insert: [], restore: [], void: [], blocked: [] });
     expect(planRecordSync([], new Set(), 2).insert).toEqual([1, 2]);
   });
 });

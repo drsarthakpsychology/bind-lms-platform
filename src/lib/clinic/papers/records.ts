@@ -305,7 +305,7 @@ export function planRecordSync(records: readonly Pick<CaseRecordRow, "id" | "slo
   }
   // Too many count: the last ones go. (One an admin marked not done leaves a gap, so slots are counted, not compared.)
   const live = records.filter((r) => r.completion !== "void").sort((a, b) => (a.slot ?? Infinity) - (b.slot ?? Infinity));
-  for (const r of live.slice(n)) {
+  for (const r of live.slice(Math.max(0, n - plan.insert.length - plan.restore.length))) {
     if (papered.has(r.id)) plan.blocked.push(r.id);
     else plan.void.push(r.id);
   }
