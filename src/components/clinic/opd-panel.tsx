@@ -110,7 +110,7 @@ export function OpdPanel({ data, actions, times, teamMode = false, round = null,
           </h2>
           <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
             {past.map((v) => (
-              <VisitRow key={v.assignmentId} v={v} />
+              <VisitRow key={v.assignmentId} v={v} send={v.notMarked} />
             ))}
           </ul>
         </section>

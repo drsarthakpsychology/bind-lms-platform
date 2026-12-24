@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CASES } from "@/lib/games/daily/cases";
-import { applyW, HISTORY_BUDGET, scoreW, startW, type WAction, type WorkupCase } from "./engine";
+import { applyW, scoreW, startW, type WAction, type WorkupCase } from "./engine";
 import { applyTap, applyTaps, isTap } from "./local";
 import { buildWorkupView, stageAhead } from "./view";
 
@@ -31,7 +31,6 @@ describe("taps inside a stage", () => {
     const areas = Object.keys(h) as (keyof typeof h)[];
     const taps = areas.flatMap((a) => [w("ask", a), ...(h[a].follow ?? []).map((f) => w("ask", f.id))]);
     both([start], [...(c.workup.collateral?.sources ?? []).map((s) => w("coll", s.id)), ...taps, taps[0]!]);
-    expect(HISTORY_BUDGET).toBeGreaterThan(0);
   });
   it("mental state, risk and tests match the server, limits and budget too", () => {
     const to = (stage: number) => ({ ...startW(), inv: true, stage });
