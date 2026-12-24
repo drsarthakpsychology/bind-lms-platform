@@ -367,6 +367,27 @@
     --free-inset: env(safe-area-inset-bottom);
   }
 }
+/* The top bar on phones: gone on the way down, back on the way up
+   (components/navigation/sliding-bar.ts sets the state). It keeps its place at
+   the top of the page, so nothing below it ever moves. */
+@media (max-width: 767px) {
+  [data-top-bar]:is([data-top-bar="away"], [data-top-bar="leaving"], [data-top-bar="back"]) {
+    position: sticky;
+    top: 0;
+  }
+  [data-top-bar]:is([data-top-bar="away"], [data-top-bar="leaving"]):not(:focus-within) {
+    translate: 0 -101%;
+  }
+  [data-top-bar]:is([data-top-bar="back"], [data-top-bar="leaving"]) {
+    transition: translate 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  [data-top-bar] {
+    transition: none !important;
+  }
+}
+
 /* Typing on a phone: the keyboard already takes half the screen (the layout
    viewport shrinks, interactiveWidget: resizes-content), so the bottom tab bar
    and any thumb bar step aside while a text field has focus. iPhone Safari

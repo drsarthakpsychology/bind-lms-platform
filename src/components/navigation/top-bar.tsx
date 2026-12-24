@@ -11,6 +11,7 @@ import { toggleSidebar } from "@/components/navigation/sidebar-state";
 import { isImmersiveSessionPath, isInnerStudentPath } from "@/components/navigation/sidebar-gate";
 import { isFocusPath } from "@/components/navigation/sections";
 import { cn } from "@/lib/utils";
+import { useSlidingBar } from "./sliding-bar";
 import { TOP_BAR_COUNT, TOP_BAR_ICON_BTN } from "./icon-button";
 
 function openSearch() {
@@ -23,7 +24,8 @@ const iconBtn = TOP_BAR_ICON_BTN;
  * The masthead: the layout people already know from YouTube, Gmail and
  * Drive: ☰ + logo on the left, a big search box in the middle, the inbox (admins), the bell and
  * your avatar on the right. Sticky on tablets and laptops; on phones it
- * scrolls away so the page gets the room (and on lesson pages the page's own
+ * scrolls away so the page gets the room and slides back on the way up
+ * (sliding-bar.ts; and on lesson pages the page's own
  * back bar takes over). 56px tall, 64px on laptops tall enough to spare it.
  */
 export function TopBar({
@@ -55,13 +57,15 @@ export function TopBar({
   isAdminView: boolean;
 }) {
   const pathname = usePathname() ?? "";
+  const bar = React.useRef<HTMLElement>(null);
+  useSlidingBar(bar, pathname);
   if (isImmersiveSessionPath(pathname)) return null;
   const innerPage = isInnerStudentPath(pathname, gateRole);
   // Focus pages (questions, reading, a game): ☰ opens or folds the icon sidebar.
   const focusPage = !isAdminView && isFocusPath(pathname);
 
   return (
-    <header data-chrome
+    <header ref={bar} data-chrome data-top-bar="flow"
       className={cn(
         "z-40 bg-card md:sticky md:top-0",
         v2 ? "border-b border-[var(--ds-hairline)]" : "border-b-2 border-foreground",
