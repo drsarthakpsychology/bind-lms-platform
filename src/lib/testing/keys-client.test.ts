@@ -7,6 +7,7 @@
  * (tools/*), the scorer, the rubric or the split, which hold or build the
  * answer keys, the reasons and the model paragraphs.
  */
+import { hasDirective } from "@/lib/strip-comments";
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -27,7 +28,7 @@ function resolve(from: string, spec: string): string | null {
   return null;
 }
 
-const directive = (src: string, d: string) => new RegExp(`^(\\s*(//[^\\n]*\\n|/\\*[\\s\\S]*?\\*/))*\\s*["']${d}["']`).test(src);
+const directive = hasDirective;
 
 function valueImports(src: string): string[] {
   const out: string[] = [];
