@@ -28,6 +28,7 @@ import {
 import Link from "next/link";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { tapClientX, tapAction, TOUCH_CONTROLS_HIDE_MS } from "./player-touch";
+import { useBackCloses } from "@/lib/hooks/use-back-closes";
 import { Watermark } from "./watermark";
 import { PendingRing } from "@/components/ds/save";
 import { AttentionCheckCard, useAttentionCheck } from "./attention-check";
@@ -635,7 +636,8 @@ export function VideoPlayer({
     }
   }, [isPseudoFullscreen]);
 
-  // ---- Allow Escape / hardware Back to clear pseudo-fullscreen ----
+  // ---- Back (key or swipe) and Escape close pseudo-fullscreen, not the lecture ----
+  useBackCloses(isPseudoFullscreen, () => setPseudoFullscreen(false));
   useEffect(() => {
     if (!isPseudoFullscreen) return;
     const onKey = (e: KeyboardEvent) => {
