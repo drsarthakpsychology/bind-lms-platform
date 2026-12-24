@@ -13,10 +13,10 @@ import { ApiFailure } from "@/api/errors";
 import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
 import { AdminOpdBoardScreen } from "@/clinic/admin/board";
+import { hubGroups } from "@/clinic/admin/opd-hub";
 import { AdminOpdCasesScreen, caseMeta, dayCount } from "@/clinic/admin/cases";
 import { AdminOpdRulesScreen } from "@/clinic/admin/rules";
 import { AdminOpdPapersScreen } from "@/clinic/admin/papers";
-import { go } from "@/api/prefetch";
 import { AdminOpdStudentScreen } from "@/clinic/admin/student-sheet";
 import { badFields, catchUpLine, emailWordsChange, previewText, readCatchUp, readRules, readVisitLog, rulesChange, rulesDraft, startDates, startLabel, startRulesBody } from "@/clinic/plan";
 import { ToastHost } from "@/ds/toast";
@@ -120,7 +120,7 @@ describe("a student's cases", () => {
     expect(screen.getByText("Write why the count changes. The student and the history show it.")).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("case-reason"), "Took two cases, logged one");
     await fireEvent.press(screen.getByTestId("case-day-save"));
-    await wf(() => expect(patch).toHaveBeenCalledWith("/clinic/admin/opd/case-logs/as-o0", { cases: 2, reason: "Took two cases, logged one" }));
+    await wf(() => expect(patch).toHaveBeenCalledWith("/clinic/admin/opd/case-logs/as-o0", { cases: 2, reason: "Took two cases, logged one", present: true }));
     await wf(() => expect(screen.getByTestId("toast").props.children).toMatch(/^Saved\. .+: 2 cases\.$/));
     await fireEvent.press(screen.getByTestId("toast-action"));
     await wf(() => expect(patch).toHaveBeenLastCalledWith("/clinic/admin/opd/case-logs/as-o0", { cases: 1, reason: "Undo of a correction made by mistake" }));
@@ -155,10 +155,8 @@ describe("planner rules", () => {
     await signInAs("admin@example.com");
   });
 
-  it("the board opens the rules", async () => {
-    await render(<AdminOpdBoardScreen />);
-    await fireEvent.press(await screen.findByTestId("board-rules", {}, { timeout: 8000 }));
-    expect(go).toHaveBeenCalledWith("/admin/clinic/rules");
+  it("the OPD steps open the rules", () => {
+    expect(hubGroups()[0]!.rows.map((r) => r.to)).toEqual(["/admin/clinic/rules"]);
   });
   it("saves only the changed rules with Undo", async () => {
     const patch = jest.spyOn(api, "patch");
