@@ -5,6 +5,7 @@ import { isSuperAdmin } from "@/lib/auth/guards";
 import { loadOverview, loadWaitingRequests } from "@/app/(dashboard)/_clinic/bridge";
 import { opdPapers } from "@/app/(dashboard)/admin/clinic/opd-board/actions";
 import { clinicDb } from "@/lib/clinic/db";
+import { waitingRequestPeople } from "@/lib/clinic/requests-count";
 import { heldUpToday } from "@/lib/clinic/travel";
 import type { ClinicAdminOverview } from "@/lib/clinic/types";
 import { openComplaintCount, unansweredDoubtCount } from "@/lib/doubts/data";
@@ -65,8 +66,15 @@ async function followUpsDue(now: number): Promise<number> {
 const requestsWaiting = (id: string) => count(loadWaitingRequests(id), (n) => n);
 
 async function cohortWaiting(id: string, name: string, now: number): Promise<CohortWaiting> {
-  const [heldUp, requests, papers] = await Promise.all([orNull(heldUpToday(clinicDb(), id, now)), requestsWaiting(id), count(opdPapers({ cohort: id, state: "waiting" }), (d) => d.papers.filter((p) => p.caseSource !== "opd").length)]);
-  return { id, name, requests, papers, heldUp };
+  const offline = opdPapers({ cohort: id, state: "waiting" });
+  const [heldUp, requests, papers, asked, sent] = await Promise.all([
+    orNull(heldUpToday(clinicDb(), id, now)),
+    requestsWaiting(id),
+    count(offline, (d) => d.papers.filter((p) => p.caseSource !== "opd").length),
+    orNull(waitingRequestPeople(clinicDb(), id)),
+    offline.then((r) => (r.ok ? r.data.papers.filter((p) => p.caseSource !== "opd").sort((a, b) => a.uploadedAt.localeCompare(b.uploadedAt)).map((p) => ({ userId: p.userId, name: p.name })) : [])).catch(() => []),
+  ]);
+  return { id, name, requests, papers, heldUp, who: { requests: asked ?? [], papers: sent } };
 }
 
 export async function loadAdminToday(me: Profile, now: number): Promise<AdminToday> {

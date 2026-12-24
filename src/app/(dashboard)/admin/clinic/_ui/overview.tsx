@@ -185,7 +185,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
           <Empty>{isToday ? "No sessions today." : "No sessions on this day."}{write ? " Press Add session to add one." : ""}</Empty>
         )}
       </Block>
-      <div className={cn("flex min-w-0 flex-col gap-[var(--ds-section)]", !next.length && "hidden xl:flex")}>
+      <div className={cn("flex min-w-0 flex-col gap-[var(--ds-section)]", !next.length && (month ? "hidden xl:flex" : "hidden"))}>
       {month ? <CalendarOnPage {...month} /> : null}
       {next.length ? (
         <Block title="Coming up">
