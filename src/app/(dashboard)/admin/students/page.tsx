@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
  * no sideways scrolling. Each student opens a profile with tabs for access,
  * activity, credentials and messages.
  */
-export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ cohort?: string; filter?: string; q?: string; account?: string; activity?: string; sort?: string }> }) {
+export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ cohort?: string; filter?: string; q?: string; account?: string; activity?: string; sort?: string; turn?: string }> }) {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const sp = await searchParams;
@@ -74,7 +74,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           canWrite={canWrite}
           initialCohort={sp.cohort ?? ""}
           initialFilter={sp.filter ?? ""}
-          initial={{ q: sp.q, account: sp.account, activity: sp.activity, sort: sp.sort }}
+          initial={{ q: sp.q, account: sp.account, activity: sp.activity, sort: sp.sort, turn: sp.turn }}
         />
       </AdminPage>
     );
