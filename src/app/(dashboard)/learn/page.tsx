@@ -34,7 +34,7 @@ export default async function LearnPage() {
   if (nav.blocks) {
     const home = loadHomeModel(nav.profile, { preview: nav.preview }).catch(() => null);
     return (
-      <PageFrame title="Learn" area="learn" className="gap-6 md:gap-8">
+      <PageFrame title="Learn" area="learn" width="hub" className="gap-6 md:gap-8">
         <TileGrid label="Start here" className="ds-tiles-fill">
           <React.Suspense fallback={<TileWait />}>
             <CarryOn from={home} />

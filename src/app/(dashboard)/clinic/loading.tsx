@@ -7,7 +7,7 @@ export default function Loading() {
   return (
     <BlocksSwitch
       next={
-        <div role="status" aria-label="Loading" aria-busy="true" className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-8 px-1 sm:px-0">
+        <div role="status" aria-label="Loading" aria-busy="true" className="mx-auto flex w-full min-w-0 max-w-5xl min-[100rem]:max-w-[75rem] flex-col gap-8 px-1 sm:px-0">
           <p aria-hidden className="type-h1">
             Clinic
           </p>

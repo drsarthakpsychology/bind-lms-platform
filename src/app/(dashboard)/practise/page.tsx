@@ -23,7 +23,7 @@ export default async function PractisePage() {
   const places = openPlaces(nav.access);
   if (!places.length) {
     return (
-      <PageFrame title="Practise" area="practise">
+      <PageFrame title="Practise" area="practise" width="hub">
         <p className="type-body text-muted-foreground">Nothing to practise yet. Your games open here when your course starts.</p>
       </PageFrame>
     );

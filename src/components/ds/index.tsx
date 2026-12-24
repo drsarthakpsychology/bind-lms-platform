@@ -34,6 +34,8 @@ const WIDTH = {
   reading: "max-w-[44rem]",
   /** Most screens: a list or a home. */
   default: "max-w-5xl",
+  /** The four student places (Today, Learn, Practise, Clinic): one step wider on screens of 1600px and up. */
+  hub: "max-w-5xl min-[100rem]:max-w-[75rem]",
   /** Tables and wide tools. */
   wide: "max-w-7xl",
 } as const;

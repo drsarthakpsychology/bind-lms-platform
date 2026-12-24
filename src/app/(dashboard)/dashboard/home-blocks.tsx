@@ -106,7 +106,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
     ended || lecturesOnly ? <Tile key="certs" size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null,
   ]);
   return (
-    <PageFrame area="home" className="gap-6 md:gap-8">
+    <PageFrame area="home" width="hub" className="gap-6 md:gap-8">
       <header className="flex min-w-0 flex-col gap-1">
         {adminPreview ? (
           <p className="flex items-center gap-2 type-small text-muted-foreground">
@@ -204,7 +204,7 @@ export function UpdateTile({ href, text, label = "Updates" }: { href: string; te
 /** Today while its data comes: the title is known, and the tiles keep their places, so nothing jumps. */
 export function HomeBlocksSkeleton() {
   return (
-    <div role="status" aria-label="Loading" aria-busy="true" className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-6 px-1 sm:px-0 md:gap-8">
+    <div role="status" aria-label="Loading" aria-busy="true" className="mx-auto flex w-full min-w-0 max-w-5xl min-[100rem]:max-w-[75rem] flex-col gap-6 px-1 sm:px-0 md:gap-8">
       <div aria-hidden className="flex flex-col gap-1">
         <p className="type-h1">Today</p>
         <span className="ds-tile-bone my-1 w-28" />
