@@ -191,14 +191,23 @@ async function finishedGameToday(userId: string, day: string, ledger: { source: 
 export async function loadQuests(userId: string, now = new Date(), learn?: Promise<LearnState | null>): Promise<QuestCard> {
   const day = istToday(now);
   const ids = questsFor(userId, day);
-  const [state, ledger] = await Promise.all([learn ? learn.then((s) => s ?? learnState(userId)) : learnState(userId), todaysLedger(userId, day)]);
-  const s = state;
+  const ledgerRead = todaysLedger(userId, day);
+  // The case and game checks need only the ledger, so they do not wait for the learn state as well.
+  const [state, ledger, caseToday, gameToday] = await Promise.all([
+    learn ? learn.then((x) => x ?? learnState(userId)) : learnState(userId),
+    ledgerRead,
+    ids.includes("case") ? ledgerRead.then((l) => playedTodaysCase(userId, day, l.rows)) : false,
+    ids.includes("game") ? ledgerRead.then((l) => finishedGameToday(userId, day, l.rows)) : false,
+  ]);
+  // The page hands over an empty state for a student who has not started: nothing to settle, as when there is no row.
+  const started = (x: LearnState) => x.xp > 0 || Boolean(x.streak.lastDay) || Object.keys(x.study.done).length > 0 || Object.keys(x.notesRead).length > 0;
+  const s = state && (!learn || started(state)) ? state : null;
   const quests = questProgress(ids, {
     sectionToday: s ? Object.values(s.study.done).includes(day) : false,
     noteToday: s ? Object.values(s.notesRead).includes(day) : false,
     pointsToday: s && s.daily.day === day ? s.daily.xp : 0,
-    caseToday: ids.includes("case") ? await playedTodaysCase(userId, day, ledger.rows) : false,
-    gameToday: ids.includes("game") ? await finishedGameToday(userId, day, ledger.rows) : false,
+    caseToday,
+    gameToday,
   });
   const done = allDone(quests);
   let paid = false;
