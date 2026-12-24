@@ -19,7 +19,7 @@ describe("Me (new design)", () => {
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Ananya Krishnamurthy");
     expect(screen.getByText("VSP-0142")).toBeInTheDocument();
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent?.replace(/^\d+/, ""))).toEqual(["Clinic", "Your work", "Help", "Need a hand?", "Display", "Account"]);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent?.replace(/^\d+/, ""))).toEqual(["Clinic", "Your work", "Look after yourself", "Help", "Need a hand?", "Display", "Account"]);
     for (const g of full) for (const r of g.rows) expect(screen.getByRole("link", { name: r.label })).toHaveAttribute("href", r.href);
     expect(screen.getByRole("link", { name: /Message us on WhatsApp/ })).toHaveAttribute("href", "https://wa.me/1");
     expect(screen.getByRole("switch", { name: /Dark mode/ })).toBeInTheDocument();

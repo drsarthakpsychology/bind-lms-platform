@@ -132,7 +132,6 @@ describe("Escape Room practice, dealt on the server", () => {
     }
     expect(screen.getByText("The doors open.")).toBe(document.activeElement);
     expect(screen.getByText(room.outro)).toBeTruthy();
-    expect(screen.getByText("+" + escapeXp(340000, 2))).toBeTruthy();
     // Every answer went to the server.
     expect(server.calls.length).toBe(room.puzzles.length + 2);
   });

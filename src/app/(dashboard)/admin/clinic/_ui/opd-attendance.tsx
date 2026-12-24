@@ -152,7 +152,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
     } else if (w) {
       w.opener = null;
       w.location.href = r.data.url;
-    } else window.location.href = r.data.url;
+    } else window.location.assign(r.data.url);
   };
 
   /* --------------------------------------------- by hand, the backup */

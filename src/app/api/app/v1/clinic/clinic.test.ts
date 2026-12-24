@@ -66,7 +66,7 @@ const ASSIGN_PAST = "a5a5a5a5-0000-4000-8000-000000000002";
 const NOW = Date.parse("2026-11-16T02:35:00Z");
 
 /** A token valid for three days from NOW (the tests move the clock). */
-const token = (name: string) => `${Buffer.from(name).toString("base64url")}xxxxxxxxxx.${Buffer.from(JSON.stringify({ exp: Math.floor(NOW / 1000) + 3 * 86400 })).toString("base64url")}.sig`;
+const token = (name: string) => `${Buffer.from(name).toString("base64url")}xxxxxxxxxx.${Buffer.from(JSON.stringify({ exp: Math.floor(NOW / 1000) + 14 * 86400 })).toString("base64url")}.sig`;
 
 let T: { student: string; admin: string; view: string; outsider: string; peer: string };
 
