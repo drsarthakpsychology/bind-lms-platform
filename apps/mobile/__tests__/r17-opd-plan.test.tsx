@@ -124,9 +124,9 @@ describe("the OPD screen with a plan", () => {
   beforeAll(signInStudent);
   beforeEach(() => mock.reset());
 
-  it("draws the plan card above the cases, with offline cases counted", async () => {
+  it("the day that matters leads (or why there is none), with offline cases counted", async () => {
     await render(<OpdScreen />);
-    await wf(() => expect(screen.getByTestId("opd-plan")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId(/^opd-(day|plan)$/)).toBeTruthy());
     expect(screen.getByTestId("opd-offline").props.children).toBe("Includes 1 done offline.");
     // The planner gives the days: no visits estimate and no one-time pick.
     expect(screen.queryByTestId("opd-visits-left")).toBeNull();
