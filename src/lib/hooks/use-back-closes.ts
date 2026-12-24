@@ -123,14 +123,18 @@ export function BackCloses({ content }: { content: React.RefObject<HTMLElement |
   return null;
 }
 
+function put<T>(ref: React.Ref<T> | undefined, el: T | null): void {
+  if (typeof ref === "function") ref(el);
+  else if (ref) ref.current = el;
+}
+
 /** One ref for the shared part and one for the caller, on the same element. */
 export function useSharedRef<T extends HTMLElement>(outer: React.Ref<T> | undefined): [React.RefObject<T | null>, React.RefCallback<T>] {
   const inner = React.useRef<T | null>(null);
   const set = React.useCallback(
     (el: T | null) => {
-      inner.current = el;
-      if (typeof outer === "function") outer(el);
-      else if (outer) (outer as React.RefObject<T | null>).current = el;
+      put(inner, el);
+      put(outer, el);
     },
     [outer],
   );
