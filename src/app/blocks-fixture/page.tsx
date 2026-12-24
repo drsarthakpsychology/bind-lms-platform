@@ -28,7 +28,7 @@ const base: HomeBlocksProps = {
   adminPreview: false, welcomeBack: true, dateLine: "Wed, 23 Dec",
   step: { kind: "lecture", eyebrow: "Continue watching", title: "Attachment across life, and when it goes wrong", meta: "Week 3 · Lecture 7", href: "/courses", cta: "Resume" },
   progress: { pct: 42, label: "Lectures watched" }, allDone: false, goal: { points: 25, goal: 40, streak: 6 },
-  quests: null, upNext: [{ kind: "study", title: "Mind, development and defences", meta: "Module 2", href: "/study" }, { kind: "daily", title: "Case of the day", meta: "One new patient today", href: "/practice/daily" }],
+  upNext: [{ kind: "study", title: "Mind, development and defences", meta: "Module 2", href: "/study" }, { kind: "daily", title: "Case of the day", meta: "One new patient today", href: "/practice/daily" }],
   tasksRow: { kind: "tasks", title: "Tasks", meta: "Next due 27 Dec, 9 pm", href: "/assignments" }, sectionOff: false,
   clinic: { opd: { kind: "day", big: "5 Jan", day: "Tuesday, in 13 days", time: "11 am to 2 pm", line: "Team Hippocampus", now: false }, nextClass: { big: "27 Dec", day: "Sunday", time: "10 am to 1 pm", title: "Class 9, interviewing", line: "College", now: false }, scan: null, cases: { big: "2/8", meta: "6 to go", done: 2, required: 8, papers: 0 }, team: { title: "Team Hippocampus", meta: "Meera leads, 4 people" }, leavesLeft: 2, note: null, form: null, logsDue: 0 },
 };
@@ -65,7 +65,7 @@ export default async function Fixture({ searchParams }: { searchParams: Promise<
   if (s === "reader") { path = "/study/m2/s1"; body = <ReaderSample />; }
   if (admin) {
     path = { "admin-today": "/admin", "admin-empty": "/admin", "admin-students": "/admin/students", "admin-clinic": "/admin/clinic", "admin-teaching": "/admin/courses", "admin-messages": "/admin/emails", "admin-more": "/admin/more" }[s] ?? "/admin";
-    const waiting = waitingRows([{ id: "c", name: "Cohort 2", requests: 7, papers: 4 }], { submissions: 17, doubts: 2, concerns: 0, replies: null, enquiries: 5, failedEmails: 1 }, true);
+    const waiting = waitingRows([{ id: "c", name: "Cohort 2", requests: 7, papers: 4, heldUp: 1 }], { submissions: 17, doubts: 2, concerns: 0, replies: null, enquiries: 5, failedEmails: 1 }, true);
     const t = { needHelp: 4, dbPct: 74, actions: <button className={btn.quiet}>Message</button> };
     body = s === "admin-loading" ? body : s === "admin-today" ? <AdminTodayBlocks {...t} today={{ date: "2026-12-23", clinicFailed: false, waiting, sessions: [sess("1", "opd_morning", "morning", "OPD", "11:00", "14:00", 3, 1), sess("2", "opd_evening", "evening", "OPD", "17:00", "20:00", 2, 0, 1), sess("3", "class", null, "Class 9, interviewing", "10:00", "13:00", 48, 48)] }} also={[{ label: "Fix logins", count: 4, detail: "Link expired or never invited.", href: "/admin/students/logins" }]} />
       : s === "admin-empty" ? <AdminTodayBlocks {...t} dbPct={20} today={{ date: "2026-12-23", clinicFailed: false, waiting: [], sessions: [] }} also={[]} />

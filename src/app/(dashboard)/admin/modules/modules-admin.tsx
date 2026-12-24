@@ -169,7 +169,7 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false, canWri
               const isExpanded = single?.id === m.id;
               const st = STATE[m.state] ?? { tone: "quiet" as Tone, label: m.state };
               const meta = [
-                m.cohortGranted ? "Whole cohort" : "No cohort access",
+                m.cohortGranted ? "Whole batch" : "No batch access",
                 m.grantedStudents.length > 0 ? `${m.grantedStudents.length} ${m.grantedStudents.length === 1 ? "student" : "students"} added by hand` : null,
                 m.releaseAt ? `opens ${new Date(m.releaseAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })}` : null,
               ].filter(Boolean).join(" · ");
@@ -210,8 +210,8 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false, canWri
                 <button type="button" onClick={() => bulk("publish")} disabled={busy} className={btn.ink}>Publish</button>
                 <button type="button" onClick={() => bulk("schedule")} disabled={busy} className={btn.quiet}>Schedule</button>
                 <button type="button" onClick={() => bulk("unpublish")} disabled={busy} className={btn.quiet}>Unpublish</button>
-                <button type="button" onClick={() => bulk("grant_cohort")} disabled={busy} className={btn.quiet}>Give the cohort access</button>
-                <button type="button" onClick={() => bulk("revoke_cohort")} disabled={busy} className={btn.danger}>Take cohort access away</button>
+                <button type="button" onClick={() => bulk("grant_cohort")} disabled={busy} className={btn.quiet}>Give the batch access</button>
+                <button type="button" onClick={() => bulk("revoke_cohort")} disabled={busy} className={btn.danger}>Take batch access away</button>
               </div>
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 {pick("grant-student", grantTargetId, setGrantTargetId, "Give one student the selected modules", busy)}
@@ -228,7 +228,7 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false, canWri
         {canWrite ? (
           <section className="flex min-w-0 max-w-[65ch] flex-col gap-2">
             <h2 className="type-h3">Give one student every module</h2>
-            <p className="type-small text-muted-foreground">For fee waivers or catching up. It adds the student to every module and leaves cohort access as it is.</p>
+            <p className="type-small text-muted-foreground">For fee waivers or catching up. It adds the student to every module and leaves batch access as it is.</p>
             <div className="flex min-w-0 flex-wrap items-center gap-2">
               {pick("override-student", overrideTargetId, setOverrideTargetId, "Student to give every module")}
               <button type="button" onClick={overrideAll} disabled={busy || !overrideTargetId} className={btn.quiet}>
@@ -255,8 +255,8 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false, canWri
             <BulkBtn onClick={() => bulk("publish")} label="Publish" busy={busy} />
             <BulkBtn onClick={() => bulk("schedule")} label="Schedule" busy={busy} />
             <BulkBtn onClick={() => bulk("unpublish")} label="Unpublish" busy={busy} />
-            <BulkBtn onClick={() => bulk("grant_cohort")} label="Grant to cohort" busy={busy} />
-            <BulkBtn onClick={() => bulk("revoke_cohort")} label="Revoke cohort access" busy={busy} />
+            <BulkBtn onClick={() => bulk("grant_cohort")} label="Grant to batch" busy={busy} />
+            <BulkBtn onClick={() => bulk("revoke_cohort")} label="Revoke batch access" busy={busy} />
           </div>
 
           {/* grant to one student: select, not free-text email */}
@@ -312,7 +312,7 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false, canWri
                   <p className="truncate text-small font-medium">{m.title}</p>
                   <p className="text-caption text-muted-foreground">
                     order {m.order}
-                    {m.cohortGranted ? " · cohort access" : ""}
+                    {m.cohortGranted ? " · batch access" : ""}
                     {m.grantedStudents.length > 0 ? ` · ${m.grantedStudents.length} student${m.grantedStudents.length === 1 ? "" : "s"}` : ""}
                     {m.releaseAt ? ` · opens ${m.releaseAt.slice(0, 10)}` : ""}
                   </p>
@@ -351,7 +351,7 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false, canWri
           </div>
           <p className="mt-1 text-caption text-muted-foreground">
             For fee waivers or catch-up only. Adds an individual grant to every module; it does not
-            touch cohort-wide access.
+            touch batch-wide access.
           </p>
           <select aria-label="Student to give every module"
             value={overrideTargetId}
@@ -399,7 +399,7 @@ function AccessPanel({
         <span className="flex min-w-0 items-center gap-2 text-small">
           <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className={cn(module.cohortGranted ? "text-body-strong" : "text-muted-foreground")}>
-            {module.cohortGranted ? "Whole cohort has access" : "No cohort-wide access"}
+            {module.cohortGranted ? "Whole batch has access" : "No batch-wide access"}
           </span>
         </span>
         {canWrite && module.cohortGranted ? (
@@ -409,7 +409,7 @@ function AccessPanel({
             disabled={busy}
             className="flex shrink-0 items-center gap-1 rounded-md border-2 border-border px-2 py-1 text-caption font-medium text-destructive transition-colors hover:bg-destructive hover:text-destructive-foreground disabled:opacity-50"
           >
-            <UserX className="size-3.5" aria-hidden /> Revoke cohort
+            <UserX className="size-3.5" aria-hidden /> Revoke batch
           </button>
         ) : null}
       </div>
@@ -463,11 +463,11 @@ function AccessPanelV2({ module, busy, canWrite, onRevokeStudent, onRevokeCohort
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
         <span className="flex min-w-0 items-center gap-2 type-small">
           <Users className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-          {module.cohortGranted ? "The whole cohort has access" : "No cohort access"}
+          {module.cohortGranted ? "The whole batch has access" : "No batch access"}
         </span>
         {canWrite && module.cohortGranted ? (
           <button type="button" onClick={onRevokeCohort} disabled={busy} className={btn.danger}>
-            <UserX aria-hidden /> Take cohort access away
+            <UserX aria-hidden /> Take batch access away
           </button>
         ) : null}
       </div>

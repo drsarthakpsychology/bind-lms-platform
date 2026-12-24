@@ -73,7 +73,12 @@ describe("Requests page, OPD days", () => {
     expect(toastMock.success.mock.calls.at(-1)![0]).toContain("could not be put back");
     expect(toastMock.warning).toHaveBeenCalledWith("Asha Rao needs an OPD day.", expect.anything());
     toastMock.warning.mock.calls.at(-1)![1].action.onClick();
-    expect(push).toHaveBeenCalledWith("/admin/clinic/opd-board?cohort=c1");
+    expect(push).toHaveBeenCalledWith("/admin/clinic/opd-day?cohort=c1&student=u1");
+  });
+
+  it("a student who needs a day stays as a row, and it opens the picker with them picked", () => {
+    render(<Requests data={{ ...data({}), needsDay: [{ userId: "u1", name: "Asha Rao", dates: ["2026-12-21"] }] }} decide={vi.fn()} />);
+    expect(screen.getByRole("link", { name: "Give Asha Rao a day" }).getAttribute("href")).toBe("/admin/clinic/opd-day?cohort=c1&student=u1");
   });
 });
 

@@ -23,7 +23,7 @@ export function AdminSearchBar({ className }: { className?: string }) {
       type="button"
       onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SEARCH_EVENT))}
       aria-keyshortcuts="Control+K Meta+K"
-      aria-label="Search students, courses, cohorts, sessions and admin pages"
+      aria-label="Search students, courses, batches, sessions and admin pages"
       className={cn(
         "flex h-11 w-full min-w-0 items-center gap-3 rounded-md border border-[var(--ds-card-line)] bg-background px-3 text-left type-small text-muted-foreground outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:border-foreground/60 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring",
         className,

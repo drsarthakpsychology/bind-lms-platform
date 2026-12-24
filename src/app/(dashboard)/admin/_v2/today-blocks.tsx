@@ -1,6 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
-import { CalendarDays, CalendarX2, ClipboardCheck, FileCheck, Mail, MessageCircleQuestion, Play, Radar, ShieldCheck, Stethoscope, type LucideIcon } from "lucide-react";
+import { CalendarDays, Clock, CalendarX2, ClipboardCheck, FileCheck, Mail, MessageCircleQuestion, Play, Radar, ShieldCheck, Stethoscope, type LucideIcon } from "lucide-react";
 
 import { BATCH_LABEL, KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
 import { BlockMeter, EmptyLine, Fold, PageFrame, Row, RowList, Section, Tile, TileGrid } from "@/components/ds";
@@ -15,7 +15,7 @@ import type { HomeTodo } from "./home";
  * number its page shows. Slower things sit in a fold at the end.
  */
 
-const ICON: Record<string, LucideIcon> = { calendarOff: CalendarX2, calendar: CalendarDays, play: Play, fileCheck: FileCheck, clipboardCheck: ClipboardCheck, doubt: MessageCircleQuestion, shieldCheck: ShieldCheck, radar: Radar, mail: Mail };
+const ICON: Record<string, LucideIcon> = { calendarOff: CalendarX2, clock: Clock, calendar: CalendarDays, play: Play, fileCheck: FileCheck, clipboardCheck: ClipboardCheck, doubt: MessageCircleQuestion, shieldCheck: ShieldCheck, radar: Radar, mail: Mail };
 
 function SessionTile({ s, first, size }: { s: TodaySession; first: boolean; size: 1 | 2 }) {
   const opd = isOpdKind(s.kind);
@@ -64,6 +64,7 @@ export function AdminTodayBlocks({
   actions?: React.ReactNode;
 }) {
   const total = waitingTotal(today.waiting);
+  const toMark = today.toMark ?? [];
   // The big tile is the first session of the day that still has people to mark.
   const sorted = [...today.sessions].sort((a, b) => a.start.localeCompare(b.start));
   const lead = sorted.find((s) => s.counts.expected - s.counts.onLeave > s.counts.in) ?? sorted[0];
@@ -78,12 +79,20 @@ export function AdminTodayBlocks({
         {actions ? <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div> : null}
       </header>
 
+      {toMark.length ? (
+        <TileGrid label="OPD to mark" className="lg:grid-cols-2!">
+          {toMark.map((x, i) => (
+            <Tile key={x.sessionId} tone={i === 0 ? "blue" : "plain"} size={2} href={`/admin/clinic/session/${x.sessionId}`} icon={<Stethoscope />} title={x.label} meta={x.waiting ? "Approve makes them present and counts the cases" : "Say who came. Until then the day counts for nothing"} />
+          ))}
+        </TileGrid>
+      ) : null}
+
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] xl:items-start xl:gap-12">
         <Section id="sessions" title="Sessions today" action={<Link href="/admin/clinic" className="-my-2 inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 hover:underline">All sessions</Link>}>
           {today.sessions.length ? (
             <TileGrid label="Sessions today" className="ds-tiles-line lg:grid-cols-2!">
               {sessions.map((s, i) => (
-                <SessionTile key={s.id} s={s} first={i === 0} size={i === 0 || (sessions.length % 2 === 0 && i === sessions.length - 1) ? 2 : 1} />
+                <SessionTile key={s.id} s={s} first={i === 0 && !toMark.length} size={i === 0 || (sessions.length % 2 === 0 && i === sessions.length - 1) ? 2 : 1} />
               ))}
             </TileGrid>
           ) : today.clinicFailed ? null : (
@@ -97,12 +106,13 @@ export function AdminTodayBlocks({
         </Section>
 
         <Section id="waiting" title={<>Waiting for you {total ? <WaitingCount n={total} /> : null}</>}>
-          {today.waiting.length ? <WaitingTiles rows={today.waiting} lead={!sessions.length} /> : <TileGrid className="lg:grid-cols-2!"><Tile tone="wash" size={2} art="done" title="All done" meta="Nothing is waiting for you" className="ds-tile-hub" /></TileGrid>}
+          {today.waiting.length ? <WaitingTiles rows={today.waiting} lead={!sessions.length && !toMark.length} /> : <TileGrid className="lg:grid-cols-2!"><Tile tone="wash" size={2} art="done" title="All done" meta="Nothing is waiting for you" className="ds-tile-hub" /></TileGrid>}
         </Section>
       </div>
 
       <TileGrid label="Your students" className="lg:grid-cols-2!">
         <Tile tone="wash" size={2} art="help" href="/admin/pulse" title="Students who need help" big={needHelp ?? undefined} meta="Quiet, behind, or missing work" />
+        <Tile tone="wash" size={2} href="/admin/activity?view=week" title="This week" meta="Classes, OPD and work, beside the week before" />
       </TileGrid>
 
       {also.length ? (

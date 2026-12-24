@@ -1,5 +1,7 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
+import { questionKey } from "@/lib/doubts/place";
 import * as React from "react";
 import { ArrowRight } from "lucide-react";
 import { CaseFilePlayer, seenCaseFiles } from "./casefile";
@@ -172,7 +174,7 @@ export function Detective({ serverState, save, progress: serverProgress, first, 
     </p>
   ) : null;
 
-  if (result) return <RoundEnd right={answers.filter((a) => a.correct).length} total={answers.length} points={result.xp} missed={answers.flatMap((a, i) => (a.correct ? [] : [{ prompt: game?.rounds[i]?.clue ?? "", answer: a.name ?? nameOf(a.id) }]))} againLabel="New cases" onAgain={() => void start()} busy={busy} error={errorLine} change={change} />;
+  if (result) return <RoundEnd right={answers.filter((a) => a.correct).length} total={answers.length} missed={answers.flatMap((a, i) => (a.correct ? [] : [{ prompt: game?.rounds[i]?.clue ?? "", answer: a.name ?? nameOf(a.id) }]))} againLabel="New cases" onAgain={() => void start()} busy={busy} error={errorLine} change={change} />;
 
   if (!game) {
     return (
@@ -408,6 +410,7 @@ export function Detective({ serverState, save, progress: serverProgress, first, 
               </button>
             ) : null}
           </div>
+          <AskHere key={r} place={{ at: "case", page: "Guess from clues", q: { key: questionKey("detective", round.clue), text: opened.join(" "), right: label(solved.answer), pick: solved.correct ? label(solved.answer) : (lastWrong ?? undefined) } }} />
           <ThumbBar label="Next step">
             <button type="button" autoFocus onClick={nextRound} className={cn(primaryButton, "w-full")}>
               {r + 1 < deal.rounds.length ? "Next case" : "See how you did"} <ArrowRight className="size-5" aria-hidden />

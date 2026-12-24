@@ -38,7 +38,7 @@ export default async function RequestsFunnelPage() {
     <AdminPage
       title="Where people stop"
       lead="Last 30 days on the public website, from the first page to a sent request. Private counts only: no names, no cookies."
-      back={{ href: "/admin/enquiries", label: "Enquiries" }}
+      back={{ href: "/admin/people", label: "People" }}
       width="default"
     >
       {!ready ? (

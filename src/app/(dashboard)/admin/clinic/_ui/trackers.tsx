@@ -50,7 +50,7 @@ export function Trackers({
   const sorted = React.useMemo(() => [...data.rows].sort(byName), [data.rows]);
   const find = useListFind({ items: sorted, person, chips, defaultChip: "all", initial: findFirst });
   const [messaging, setMessaging] = React.useState(false);
-  if (!data.rows.length) return <Empty>No students in this cohort yet.</Empty>;
+  if (!data.rows.length) return <Empty>No students in this batch yet.</Empty>;
   const t = cohortTotals(data.rows);
   // Everyone else keeps their place; those not doing OPD wait in one quiet group below (under a chip or a search they show in the list).
   const plain = find.chip === "all" && !find.query.trim();
@@ -111,7 +111,8 @@ export function Trackers({
             <tbody>
               {rows.map((r) => {
                 const a = r.attendance;
-                const flag = r.visits.due ? `${r.visits.due} due` : r.visits.missed ? `${r.visits.missed} missed, counted as leave` : null;
+                const away = r.visits.absent + r.visits.missed;
+                const flag = r.visits.due ? `${r.visits.due} due` : away ? `${away} absent` : null;
                 return (
                   <tr key={r.userId} className={table.tr}>
                     <td className={table.td}>
@@ -140,7 +141,7 @@ export function Trackers({
                     </td>
                     <td className={cn(table.td, "text-right")}>
                       <span className="type-num whitespace-nowrap">{r.opd === false && !r.visits.planned ? "" : `${r.visits.done} of ${r.visits.planned}`}</span>
-                      {flag ? <Status tone={r.visits.missed ? "alert" : "warn"} className="justify-end">{flag}</Status> : null}
+                      {flag ? <Status tone={away ? "alert" : "warn"} className="justify-end">{flag}</Status> : null}
                     </td>
                   </tr>
                 );

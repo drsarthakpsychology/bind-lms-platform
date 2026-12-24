@@ -127,7 +127,7 @@ function sentStatus(r: SentRow): { label: string; cls: string } {
 export default async function MailPage({
   searchParams,
 }: {
-  searchParams: Promise<{ folder?: string; tab?: string; id?: string; to?: string; q?: string; status?: string; kind?: string; read?: string }>;
+  searchParams: Promise<{ folder?: string; tab?: string; id?: string; to?: string; title?: string; text?: string; q?: string; status?: string; kind?: string; read?: string }>;
 }) {
   // Defence in depth: layouts don't re-render on every navigation, so the page
   // re-checks admin itself before reading data.
@@ -247,7 +247,7 @@ export default async function MailPage({
           templates={EMAIL_TEMPLATES.map((t) => ({ id: t.id, label: t.label, defaultSubject: t.defaultSubject, hint: t.hint }))}
         />
       ) : folder === "notify" ? (
-        <NotifyTab v2 batches={notify?.batches ?? []} ready={notify?.ready ?? false} canWrite={canWrite} initialTo={sp.to ? sp.to.split(",").filter(Boolean) : []} />
+        <NotifyTab v2 batches={notify?.batches ?? []} ready={notify?.ready ?? false} canWrite={canWrite} initialTo={sp.to ? sp.to.split(",").filter(Boolean) : []} initialTitle={sp.title?.slice(0, 140) ?? ""} initialText={sp.text?.slice(0, 1000) ?? ""} />
       ) : folder === "waiting" ? (
         <WaitingPanel data={waiting} canWrite={canWrite} />
       ) : folder === "failed" && !openSent ? (
@@ -365,7 +365,7 @@ export default async function MailPage({
               />
             </div>
           ) : folder === "notify" ? (
-            <NotifyTab batches={notify?.batches ?? []} ready={notify?.ready ?? false} canWrite={canWrite} initialTo={sp.to ? sp.to.split(",").filter(Boolean) : []} />
+            <NotifyTab batches={notify?.batches ?? []} ready={notify?.ready ?? false} canWrite={canWrite} initialTo={sp.to ? sp.to.split(",").filter(Boolean) : []} initialTitle={sp.title?.slice(0, 140) ?? ""} initialText={sp.text?.slice(0, 1000) ?? ""} />
           ) : folder === "waiting" ? (
             <div className="p-4 sm:p-6"><WaitingPanel data={waiting} canWrite={canWrite} /></div>
           ) : folder === "failed" && !openSent ? (

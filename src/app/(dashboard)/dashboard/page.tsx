@@ -77,7 +77,7 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
   const preview = profile.role === "admin" && viewingAsStudent;
   // The same model the mobile app's Home is built from (src/lib/home/model.ts).
   // Today's clinic schedule loads beside the Home model; a clinic that is not set up shows nothing.
-  const [{ step, goal, quests, strengths, studyOpen, progress, dateLine, welcomeBack, allDone, upNext, tasksRow }, today, myRound, opd, ended] = await Promise.all([
+  const [{ step, goal, strengths, studyOpen, progress, dateLine, welcomeBack, allDone, upNext, tasksRow }, today, myRound, opd, ended] = await Promise.all([
     loadHomeModel(profile, { preview }),
     loadToday().catch(() => null),
     // The OPD preference popup (invited students with an open, unsaved preference).
@@ -115,7 +115,6 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
           progress={progress}
           allDone={allDone}
           goal={goal}
-          quests={quests}
           upNext={upNext}
           tasksRow={tasksRow}
           sectionOff={sectionOff}
@@ -136,7 +135,6 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
       welcomeBack={welcomeBack}
       step={step}
       goal={goal}
-      quests={quests}
       strengths={studyOpen ? strengths : null}
       whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`}
     />
@@ -176,7 +174,6 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
         progress={home.progress}
         allDone={home.allDone}
         goal={home.goal}
-        quests={home.quests}
         upNext={home.upNext}
         tasksRow={home.tasksRow}
         sectionOff={sectionOff}

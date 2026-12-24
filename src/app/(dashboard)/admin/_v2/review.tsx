@@ -1,6 +1,7 @@
 import * as React from "react";
 import Link from "next/link";
 
+import { UrlFilters } from "@/components/filters/filter-button";
 import { cn } from "@/lib/utils";
 import { AdminPage, Block, Empty, Figures, Notice, RowLink, Rows, Status, Tag, ViewTabs, control, btn, link, nameLink, table, type Tone } from "./kit";
 
@@ -157,32 +158,21 @@ export function SubmissionsV2({
             { id: "graded", label: "Graded", href: keep("graded") },
           ]}
         />
-        <form action="/admin/submissions" method="get" className="flex min-w-0 flex-wrap items-center gap-2">
-          {cur !== "all" ? <input type="hidden" name="status" value={cur} /> : null}
-          <label className="min-w-0 flex-1 basis-48 sm:flex-none">
-            <span className="sr-only">Student name or email</span>
-            <input type="search" name="q" defaultValue={q} placeholder="Student name or email" className={cn(control, "w-full sm:w-56")} />
-          </label>
-          <label className="min-w-0 flex-1 basis-48 sm:flex-none">
-            <span className="sr-only">Course</span>
-            <select name="course" defaultValue={course} className={cn(control, "w-full sm:max-w-64")}>
-              <option value="">All courses</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>{c.title}</option>
-              ))}
-            </select>
-          </label>
-          <label className="min-w-0 flex-1 basis-48 sm:flex-none">
-            <span className="sr-only">Assignment</span>
-            <select name="assignment" defaultValue={assignment} className={cn(control, "w-full sm:max-w-64")}>
-              <option value="">All assignments</option>
-              {assignments.map((a) => (
-                <option key={a.id} value={a.id}>{a.title}</option>
-              ))}
-            </select>
-          </label>
-          <button type="submit" className={btn.quiet}>Filter</button>
-        </form>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <form action="/admin/submissions" method="get" role="search" className="min-w-0 flex-1 basis-40 sm:max-w-sm">
+            {cur !== "all" ? <input type="hidden" name="status" value={cur} /> : null}
+            {course ? <input type="hidden" name="course" value={course} /> : null}
+            {assignment ? <input type="hidden" name="assignment" value={assignment} /> : null}
+            <input type="search" name="q" defaultValue={q} aria-label="Student name or email" placeholder="Student name or email" className={cn(control, "w-full")} />
+          </form>
+          <UrlFilters
+            reset={["page"]}
+            groups={[
+              { id: "course", label: "Course", options: [{ value: "", label: "All courses" }, ...courses.map((c) => ({ value: c.id, label: c.title }))] },
+              { id: "assignment", label: "Assignment", options: [{ value: "", label: "All assignments" }, ...assignments.map((a) => ({ value: a.id, label: a.title }))] },
+            ]}
+          />
+        </div>
       </div>
       {count ? (
         <div className="flex min-w-0 flex-col">
@@ -285,7 +275,7 @@ export function LectureReviewV2({
   /** "LinkedIn post · Due 16 Dec, 6:00 pm · Must do". */
   facts: string;
   hasTask: boolean;
-  /** The database step is not pasted: Do it again and Not accepted wait for it. */
+  /** The database update is not pasted: Do it again and Not accepted wait for it. */
   notReady: boolean;
   stats: TaskStatsV2;
   maxMarks: number | null;
@@ -305,7 +295,7 @@ export function LectureReviewV2({
         <Empty>This lecture has no task. Switch one on from the lecture&apos;s edit form.</Empty>
       ) : (
         <>
-          {notReady ? <Notice>Do it again and Not accepted work once the database step 2026_12_13_lecture_tasks.sql is pasted. Accept works now.</Notice> : null}
+          {notReady ? <Notice>Do it again and Not accepted work once the database update 2026_12_13_lecture_tasks.sql is pasted. Accept works now.</Notice> : null}
           <TaskStatsStrip stats={stats} maxMarks={maxMarks} />
           <div className="flex min-w-0 flex-col gap-3">
             <ViewTabs label="Task status" current={tab} tabs={tabs} />
@@ -318,9 +308,9 @@ export function LectureReviewV2({
               </label>
               {cohorts.length > 1 ? (
                 <label className="min-w-0 flex-1 basis-40 sm:flex-none">
-                  <span className="sr-only">Cohort</span>
+                  <span className="sr-only">Batch</span>
                   <select name="cohort" defaultValue={cohort} className={cn(control, "w-full sm:max-w-56")}>
-                    <option value="">All cohorts</option>
+                    <option value="">All batches</option>
                     {cohorts.map((c) => (
                       <option key={c} value={c}>{c}</option>
                     ))}
@@ -392,7 +382,7 @@ export function CourseTasksV2({ courseId, title, totals, lectures }: { courseId:
 /* Doubts and concerns                                               */
 /* ---------------------------------------------------------------- */
 
-export type DoubtRowV2 = { id: string; title: string; concern: boolean; author: string; cohort: string; when: string; replies: number; solved: boolean; place?: string };
+export type DoubtRowV2 = { id: string; title: string; concern: boolean; author: string; cohort: string; when: string; /** Waits for the team (src/lib/doubts/waiting.ts). */ waiting: boolean; replies: number; solved: boolean; place?: string };
 
 export function DoubtsV2({
   ready,
@@ -401,6 +391,7 @@ export function DoubtsV2({
   filter,
   list,
   emptyText,
+  body,
   hrefFor = (id) => `/admin/doubts/${id}`,
 }: {
   ready: boolean;
@@ -409,21 +400,25 @@ export function DoubtsV2({
   filter?: React.ReactNode;
   list: DoubtRowV2[];
   emptyText: string;
+  /** A view with its own content (Reported) in place of the list and its filters. */
+  body?: React.ReactNode;
   /** Where a row opens: the doubt inside the admin area, with the list's filters kept so Next walks this list. */
   hrefFor?: (id: string) => string;
 }) {
-  const st = (d: DoubtRowV2): { tone: Tone; label: string } => (d.solved ? { tone: "ok", label: "Solved" } : d.replies ? { tone: "quiet", label: "Open" } : { tone: "warn", label: "No answer yet" });
+  const st = (d: DoubtRowV2): { tone: Tone; label: string } => (d.solved ? { tone: "ok", label: "Solved" } : !d.waiting ? { tone: "quiet", label: "Answered" } : d.replies ? { tone: "warn", label: "Wrote back" } : { tone: "warn", label: "No answer yet" });
   return (
     <AdminPage title="Doubts and concerns" lead="Private concerns are seen only by the student and the VIBHA team.">
       {!ready ? (
-        <Notice>The doubts board is not switched on yet (database step 2026_11_access_doubts.sql).</Notice>
+        <Notice>The doubts board is not switched on yet (database update 2026_11_access_doubts.sql).</Notice>
       ) : (
         <>
           <div className="flex min-w-0 flex-col gap-3">
             <ViewTabs label="Views" current={view} tabs={views} />
-            {filter}
+            {body ? null : filter}
           </div>
-          {list.length ? (
+          {body ? (
+            body
+          ) : list.length ? (
             <>
               <table className={cn(table.root, "hidden md:table")}>
                 <thead>

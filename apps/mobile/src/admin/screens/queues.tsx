@@ -1,5 +1,4 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { pushOnce } from "@/api/prefetch";
 
 import * as React from "react";
 import { View } from "react-native";
@@ -13,7 +12,7 @@ import { haptic } from "@/lib/haptics";
 import { Enter } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { ago, plural } from "../format";
-import { ConfirmSheet, Loaded, SmallButton, Status } from "../kit";
+import { ConfirmSheet, Loaded, MoreMenu, SmallButton, Status } from "../kit";
 import { liveCalls, useFailedEmails, useWallReports, type FailedEmail, type WallReport } from "../live";
 import { openStudent } from "../nav";
 import { guarded, useAdminRole } from "../role";
@@ -63,7 +62,8 @@ export function reportLine(r: WallReport): string {
   return r.about === "person" ? `The person who wrote this ${thing}: ${by}` : `A ${thing} by ${by}`;
 }
 
-export function WallReportsScreen() {
+/** Reported doubts and answers: a view of Doubts and concerns. */
+export function WallReports() {
   const c = useTheme();
   const q = useWallReports();
   const { run, busy, qc } = useWrite();
@@ -75,9 +75,8 @@ export function WallReportsScreen() {
       () => "Report closed. The writing stays where it is.",
       () => showNow<WallReport[]>(qc, keys.admin("wall-reports"), (rows) => rows.filter((r) => r.id !== id)),
     );
-  const n = q.data?.length ?? 0;
   return (
-    <Screen title="Reported doubts" lead={q.data ? (n ? `${plural(n, "report")} waiting` : "Nothing waiting") : undefined} testID="admin-wall-reports" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <View testID="admin-wall-reports">
       <Loaded q={q} what="reports" skeleton={<RowsSkeleton rows={4} />}>
         {(rows) =>
           rows.length ? (
@@ -110,11 +109,11 @@ export function WallReportsScreen() {
               ))}
             </View>
           ) : (
-            <EmptyState title="No reports waiting" body="When a student reports a doubt or an answer, it shows here." action={{ label: "Open Doubts", onPress: () => pushOnce("/admin/doubts") }} />
+            <EmptyState title="No reports waiting" body="When a student reports a doubt or an answer, it shows here." />
           )
         }
       </Loaded>
-    </Screen>
+    </View>
   );
 }
 
@@ -146,7 +145,7 @@ function FailedCard({ r, i, busy, onAgain, onClear }: { r: FailedEmail; i: numbe
           <Locked row>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
               {r.canResend ? <SmallButton label="Send again" busy={busy === `again:${r.id}`} onPress={onAgain} testID={`failed-${r.id}-again`} /> : null}
-              <SmallButton label="Clear" busy={busy === `clear:${r.id}`} onPress={onClear} testID={`failed-${r.id}-clear`} />
+              <SmallButton label="Take off the list" busy={busy === `clear:${r.id}`} onPress={onClear} testID={`failed-${r.id}-clear`} />
             </View>
           </Locked>
           {r.studentId ? <SmallButton label="Open student" onPress={() => openStudent(r.studentId!)} testID={`failed-${r.id}-student`} /> : null}
@@ -163,6 +162,7 @@ function FailedCard({ r, i, busy, onAgain, onClear }: { r: FailedEmail; i: numbe
  */
 export function FailedEmailsScreen() {
   const q = useFailedEmails();
+  const { canWrite } = useAdminRole();
   const { run, busy, qc } = useWrite();
   const [ask, setAsk] = React.useState<"again" | "clear" | null>(null);
   const rows = q.data?.items ?? [];
@@ -184,19 +184,13 @@ export function FailedEmailsScreen() {
       title="Failed emails"
       lead={q.data ? (rows.length ? `${plural(rows.length, "email")} did not arrive` : "Everything arrived") : undefined}
       testID="admin-failed-emails"
+      right={rows.length > 1 && canWrite ? <MoreMenu title="More for failed emails" testID="failed-more" items={[{ label: "Clear the whole list", meta: "The send history keeps every email", danger: true, onPress: () => setAsk("clear"), testID: "failed-clear-all" }]} /> : undefined}
       onRefresh={() => void q.refetch()}
       refreshing={q.isRefetching}
       footer={
         rows.length > 1 ? (
           <Locked>
-            <View style={{ flexDirection: "row", gap: space[2] }}>
-              <View style={{ flex: 1 }}>
-                <Button label="Send all again" busy={busy === "again:all"} onPress={() => setAsk("again")} testID="failed-all" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Button kind="quiet" label="Clear all" busy={busy === "clear:all"} onPress={() => setAsk("clear")} testID="failed-clear-all" />
-              </View>
-            </View>
+            <Button label="Send all again" busy={busy === "again:all"} onPress={() => setAsk("again")} testID="failed-all" />
           </Locked>
         ) : undefined
       }

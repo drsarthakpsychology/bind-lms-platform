@@ -153,7 +153,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "Adults with severe snake phobia are assigned to one of four groups: watching a film of models handling snakes, symbolic desensitisation, live modelling with guided participation (the therapist handles a snake and then helps the client do so step by step), or no treatment. Live modelling with guided participation eliminates the phobia in about 90% of clients and produces the largest gains in self-efficacy. Across all groups, post-treatment self-efficacy predicts how closely clients will approach a snake on a later test better than the type of treatment does.",
     options: [
-      "Treatments work largely by raising self-efficacy, and direct mastery experiences raise it most",
+      "Raising self-efficacy is central to change",
       "Watching a film is the most effective treatment",
       "Self-efficacy is unrelated to behaviour change",
       "No treatment works as well as therapy",
@@ -634,7 +634,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "A rural school counsellor notices that many girls from a particular block drop science after Class 10, saying 'Science isn't for girls like us.' Their test scores are similar to those of the boys who continue. The counsellor wants to change this.",
     options: [
-      "Arrange talks and lab sessions with young women scientists from similar backgrounds, set graded science tasks the girls can succeed at, and coach them to interpret nervousness as normal",
+      "Offer similar role models, graded successes and coaching",
       "Tell the girls their beliefs come from unresolved childhood conflicts",
       "Assume their decision reflects fixed traits and accept it",
       "Give a single lecture on the importance of science",
@@ -789,7 +789,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Positive regard in Rogers' sense",
       "Hostility in Kelly's sense",
       "Anxiety in Freud's sense of moral anxiety only",
-      "Guilt in Kelly's sense: perceiving that one has been dislodged from one's core role",
+      "Guilt in Kelly's sense: leaving one's core role",
     ],
     answer: 3,
     explanation:

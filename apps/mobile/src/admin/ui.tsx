@@ -14,14 +14,14 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { pushOnce } from "@/api/prefetch";
 import { router, Stack } from "expo-router";
-import { ArrowLeft, Bell, FlaskConical, Inbox, Lock, Search } from "lucide-react-native";
+import { Bell, FlaskConical, Inbox, Lock, Search } from "lucide-react-native";
 import * as React from "react";
 import { Switch, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ApiFailure, isClosed, reasonOf } from "@/api/errors";
 import { useMe } from "@/api/queries";
-import { Button, ComingSoon, RowList, RowsSkeleton, Screen as DsScreen, screenList, StillTrying, T, WaitingForInternet, type ScreenList, type ScreenProps } from "@/ds";
+import { BackIcon, Button, ComingSoon, RowList, RowsSkeleton, Screen as DsScreen, screenList, StillTrying, T, WaitingForInternet, type ScreenList, type ScreenProps } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { LoadSwap, Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
@@ -71,7 +71,7 @@ function Bar({ title, lead, tab, back, right }: { title?: string; lead?: string;
       <View style={{ minHeight: 56, paddingLeft: Math.max(tab || !back ? layout.gutter : space[3], insets.left), paddingRight: Math.max(space[3], insets.right), paddingTop: space[1], flexDirection: "row", alignItems: "center", gap: space[2] }}>
         {!tab && back ? (
           <BarButton label="Back" onPress={adminBack} testID="admin-back">
-            <ArrowLeft size={20} color={c.ink} />
+            <BackIcon color={c.ink} />
           </BarButton>
         ) : null}
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
@@ -93,7 +93,7 @@ function Bar({ title, lead, tab, back, right }: { title?: string; lead?: string;
         {right}
         {tab ? (
           <>
-            <BarButton label="Search students, people and cohorts" onPress={() => pushOnce("/admin/search")} testID="top-search">
+            <BarButton label="Search students, people and batches" onPress={() => pushOnce("/admin/search")} testID="top-search">
               <Search size={20} color={c.ink} />
             </BarButton>
             <BarButton label={unread ? `Notifications, ${unread} unread` : "Notifications"} onPress={() => pushOnce("/notifications")} dot={unread > 0} testID="top-bell">

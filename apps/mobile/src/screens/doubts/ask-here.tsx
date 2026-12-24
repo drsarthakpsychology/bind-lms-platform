@@ -10,7 +10,9 @@ import { newWriteKey, queueWrite } from "@/api/queued";
 import { useMe } from "@/api/queries";
 import { api } from "@/auth";
 import { Button, Chips, Field, Sheet, T } from "@/ds";
+import { DetailsFound } from "@/forms/details-found";
 import { haptic } from "@/lib/haptics";
+import { findPatientDetails, type PatientDetail } from "@/lib/patient-details";
 import { pushOnce } from "@/api/prefetch";
 import { layout, space, useTheme } from "@/theme";
 import { askWords, placeLine, samePlace, WRONG_TEXT } from "./place";
@@ -40,6 +42,7 @@ export function AskHere({ place, testID = "ask-here" }: { place: DoubtPlace; tes
   const [wrong, setWrong] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [note, setNote] = React.useState<string | null>(null);
+  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
   const clientId = React.useRef<string | null>(null);
 
   const closed = q.error instanceof ApiFailure && ["scope", "access_block", "feature_off", "feature_locked"].includes(q.error.code);
@@ -50,13 +53,17 @@ export function AskHere({ place, testID = "ask-here" }: { place: DoubtPlace; tes
   const asked = answered ?? mine[0];
   const rules = q.data?.conduct && !q.data.conduct.accepted ? q.data.conduct : null;
 
-  const send = async () => {
+  const send = async (falseAlarm = false) => {
     const words = askWords(text, wrong);
     if (!words) return setNote("Write your question first.");
-    setBusy(true);
     setNote(null);
+    // Checked here first: words kept for later must not be refused when nobody is looking.
+    const found = falseAlarm ? [] : findPatientDetails(words.title, words.body);
+    setPatient(found.length ? found : null);
+    if (found.length) return haptic.warn();
+    setBusy(true);
     clientId.current ??= newWriteKey();
-    const body: AskDoubtBody = { ...words, place: { ...place, ...(wrong && place.q ? { wrong: true } : {}) }, clientId: clientId.current, acceptConduct: rules ? true : undefined };
+    const body: AskDoubtBody = { ...words, place: { ...place, ...(wrong && place.q ? { wrong: true } : {}) }, clientId: clientId.current, acceptConduct: rules ? true : undefined, ...(falseAlarm ? { falseAlarm: true } : {}) };
     const write = queueWrite({ method: "POST", path: "/doubts", body, key: clientId.current });
     // Offline, or slow: the write is kept on the phone and goes by itself.
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -105,7 +112,7 @@ export function AskHere({ place, testID = "ask-here" }: { place: DoubtPlace; tes
               {placeLine(place)}
             </T>
             {place.q ? <Chips label="Quick reason" options={[{ id: "wrong", name: WRONG_TEXT }]} value={wrong ? "wrong" : ""} onChange={() => setWrong((w) => !w)} /> : null}
-            <Field label="Your question" value={text} onChangeText={setText} area maxLength={4000} placeholder={wrong ? "Why? (optional)" : "What is not clear?"} testID={`${testID}-text`} />
+            <Field label="Your question" value={text} onChangeText={(v) => { setPatient(null); setText(v); }} area maxLength={4000} placeholder={wrong ? "Why? (optional)" : "What is not clear?"} testID={`${testID}-text`} />
             {rules ? (
               <View style={{ gap: space[1] }}>
                 {rules.rules.map((r) => (
@@ -115,6 +122,7 @@ export function AskHere({ place, testID = "ask-here" }: { place: DoubtPlace; tes
                 ))}
               </View>
             ) : null}
+            {patient ? <DetailsFound found={patient} busy={busy} onFalseAlarm={() => void send(true)} testID={`${testID}-patient`} /> : null}
             {note ? (
               <T v="small" accessibilityLiveRegion="polite">
                 {note}

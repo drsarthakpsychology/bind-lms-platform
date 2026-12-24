@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { chipClass, chipRow } from "@/components/ds";
+import { buttonVariants } from "@/components/ui/button";
+import { UrlFilters } from "@/components/filters/filter-button";
+import { TabRow } from "@/components/ds";
 import { BOARDS } from "@/lib/standing/boards";
 import { adminQueryString, type AdminBoardKey, type AdminPage, type AdminSort } from "@/lib/standing/admin-board";
 import { cn } from "@/lib/utils";
-
-const control = "h-11 rounded-md border-2 border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/60 md:text-sm";
 
 /** All time is ?board=all; this week needs nothing. */
 const withBoard = (board: AdminBoardKey, qs: string) => (board === "overall" ? `${qs ? `${qs}&` : "?"}board=all` : qs);
@@ -36,47 +35,34 @@ export function AdminBoard({ board, data }: { board: AdminBoardKey; data: AdminP
     <div className="mx-auto w-full max-w-5xl min-w-0 space-y-6 px-1 sm:px-0">
       <header className="min-w-0">
         <h1 className="text-h1 [overflow-wrap:anywhere]">Leaderboard</h1>
-        <nav aria-label="Points" className={cn(chipRow, "my-3")}>
-          {(["league", "overall"] as const).map((k) => (
-            <Link key={k} href={`${b.href}${withBoard(k, adminQueryString(q, { page: 1 }))}`} aria-current={k === board ? "page" : undefined} className={chipClass(k === board)}>
-              {BOARDS[k].label}
-            </Link>
-          ))}
-        </nav>
+        <TabRow
+          label="Points"
+          className="my-3"
+          current={board}
+          tabs={(["league", "overall"] as const).map((k) => ({ id: k, label: BOARDS[k].label, href: `${b.href}${withBoard(k, adminQueryString(q, { page: 1 }))}` }))}
+        />
         <p className="text-sm">{b.explainer}</p>
         <p className="text-caption text-muted-foreground">
           {cohortName ?? "All cohorts"}. Every student, full names. {data.total} {data.total === 1 ? "student" : "students"}.
         </p>
       </header>
 
-      <form method="get" action={b.href} role="search" className="flex flex-wrap items-end gap-3">
-        {board === "overall" ? <input type="hidden" name="board" value="all" /> : null}
-        <label className="flex min-w-0 flex-1 basis-56 flex-col gap-1 text-sm font-semibold">
-          Name
-          <Input type="search" name="q" defaultValue={q.q} placeholder="Search a name" autoComplete="off" />
-        </label>
-        <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
-          Cohort
-          <select name="cohort" defaultValue={q.cohort ?? ""} className={control}>
-            <option value="">All cohorts</option>
-            {data.cohorts.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex min-w-0 flex-col gap-1 text-sm font-semibold">
-          Sort
-          <select name="sort" defaultValue={q.sort} className={control}>
-            <option value="rank">Rank</option>
-            <option value="name">Name</option>
-            <option value="cohort">Cohort</option>
-          </select>
-        </label>
-        {q.dir !== "asc" ? <input type="hidden" name="dir" value={q.dir} /> : null}
-        <Button type="submit" variant="outline">Show</Button>
-      </form>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <form method="get" action={b.href} role="search" className="min-w-0 flex-1 basis-40 sm:max-w-sm">
+          {board === "overall" ? <input type="hidden" name="board" value="all" /> : null}
+          {q.cohort ? <input type="hidden" name="cohort" value={q.cohort} /> : null}
+          {q.sort !== "rank" ? <input type="hidden" name="sort" value={q.sort} /> : null}
+          {q.dir !== "asc" ? <input type="hidden" name="dir" value={q.dir} /> : null}
+          <Input type="search" name="q" defaultValue={q.q} placeholder="Search a name" aria-label="Search a name" autoComplete="off" />
+        </form>
+        <UrlFilters
+          reset={["page", "dir"]}
+          groups={[
+            { id: "cohort", label: "Batch", options: [{ value: "", label: "All batches" }, ...data.cohorts.map((c) => ({ value: c.id, label: c.name }))] },
+            { id: "sort", label: "Order", options: [{ value: "rank", label: "By rank" }, { value: "name", label: "By name" }, { value: "cohort", label: "By batch" }] },
+          ]}
+        />
+      </div>
 
       <section aria-label={b.label} className="min-w-0">
         <div className="overflow-hidden rounded-2xl border-2 border-foreground bg-card">

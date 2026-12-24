@@ -30,14 +30,14 @@ const VISIT: Record<ClinicVisit["state"], { text: string; tone: "ok" | "warn" | 
   today: { text: "Today", tone: "info" },
   due: { text: "Cases to send", tone: "warn" },
   done: { text: "Present", tone: "ok" },
-  absent: { text: "Absent, counted as a leave", tone: "alert" },
-  missed: { text: "Missed, counted as a leave", tone: "alert" },
+  absent: { text: "Absent", tone: "alert" },
+  missed: { text: "Absent", tone: "alert" },
   on_leave: { text: "On leave", tone: "quiet" },
 };
 
-/** Days to send cases for now: today's, and past ones not accepted yet. */
+/** Days to send cases for now: today's, and past ones not accepted yet (one the admin has not marked waits below). */
 export function needsLog(v: ClinicVisit): boolean {
-  return (v.state === "today" || v.state === "due") && !v.sent;
+  return (v.state === "today" || v.state === "due") && !v.sent && !v.notMarked;
 }
 
 /** Cases done of the ones asked, with the extra ones apart: "3 of 8 + 2 extra cases". On My cases (and My days when the summary above does not show it). */
@@ -206,7 +206,7 @@ function VisitRow({ v, send = false }: { v: ClinicVisit & ClinicVisitRoundFields
           </span>
           {travelWords(v.travelsWith ?? []) ? <span className="type-small font-semibold">{travelWords(v.travelsWith ?? [])}</span> : null}
         </span>
-        <StatusText tone={st.tone}>{v.log && !v.log.absent ? `Present, ${cases(v.log.cases)}` : v.sent ? "Waiting for approval" : v.back ? "Sent back" : st.text}</StatusText>
+        <StatusText tone={v.notMarked ? "quiet" : st.tone}>{v.log && !v.log.absent ? `Present, ${cases(v.log.cases)}` : v.sent ? "Waiting for approval" : v.back ? "Sent back" : v.notMarked ? "Not marked yet" : st.text}</StatusText>
       </div>
       {v.log?.note ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{v.log.note}</p> : null}
       {send ? (

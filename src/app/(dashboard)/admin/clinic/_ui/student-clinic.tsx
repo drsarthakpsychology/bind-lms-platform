@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { giveDayHref } from "@/lib/admin/today-rows";
 
 import { DownloadText } from "@/components/admin/download-text";
 import { AttendanceFigures, AttendanceList } from "@/components/clinic/attendance-view";
@@ -24,7 +25,7 @@ export function StudentClinic({ d, cohorts }: { d: ClinicStudentDetail; cohorts?
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
       {cohorts && cohorts.length > 1 ? (
-        <nav aria-label="Cohort" className="flex min-w-0 flex-wrap gap-1.5">
+        <nav aria-label="Batch" className="flex min-w-0 flex-wrap gap-1.5">
           {cohorts.map((c) => (
             <Link
               key={c.id}
@@ -42,7 +43,7 @@ export function StudentClinic({ d, cohorts }: { d: ClinicStudentDetail; cohorts?
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-6)] lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-[var(--ds-7)]">
         <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
-          <Block title="OPD days" count={d.visits.length || undefined}>
+          <Block title="OPD days" count={d.visits.length || undefined} action={r.opd === false ? undefined : <Link href={giveDayHref(d.cohortId, r.userId)} className={link}>Add or change a day</Link>}>
             {d.visits.length ? (
               <Rows>
                 {d.visits.map((v) => (
@@ -70,7 +71,7 @@ export function StudentClinic({ d, cohorts }: { d: ClinicStudentDetail; cohorts?
                 { label: "Batch", value: r.batch ? BATCH_LABEL[r.batch] : "None" },
                 { label: "Leaves", value: `${leaves(r.leave.left)} left of ${r.leave.allowance}${r.leave.pending ? `, ${r.leave.pending} waiting` : ""}` },
                 { label: "Cases", value: r.opd === false ? "Not doing OPD" : `${r.cases.done} of ${caseTarget(r.cases.total, added)}` },
-                { label: "OPD visits", value: `${r.visits.done} of ${r.visits.planned}${r.visits.due ? `, ${r.visits.due} count due` : ""}${r.visits.missed ? `, ${r.visits.missed} missed (counted as leave)` : ""}` },
+                { label: "OPD visits", value: `${r.visits.done} of ${r.visits.planned}${r.visits.due ? `, ${r.visits.due} count due` : ""}${r.visits.absent + r.visits.missed ? `, ${r.visits.absent + r.visits.missed} absent` : ""}` },
               ]}
             />
             <p className="flex min-w-0 flex-wrap items-center gap-x-4 type-small">

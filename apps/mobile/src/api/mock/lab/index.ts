@@ -27,9 +27,14 @@ const today = () => new Date().toISOString().slice(0, 10);
 
 let records: Record<string, LabRecord> = {};
 let turn = 0;
+type Held = { id: string; answer: string; covered: string[]; flags: string[]; feedback: null; pct: number; open?: boolean };
+let interview: { sessionId: string; at: number; items: Held[] } | null = null;
+let ended: string[] = [];
 export function resetLabMock() {
   records = {};
   turn = 0;
+  interview = null;
+  ended = [];
   resetPracticalMock();
 }
 
@@ -48,14 +53,35 @@ function panel() {
     if (q && out.length < 5) out.push(q);
   }
   turn++;
-  return out.map((q) => ({ id: q.id, category: LABEL[q.category] ?? q.category, question: q.question, followUp: q.followUps[0] ?? null }));
+  return out.map(iq);
 }
+const iq = (q: IQ) => ({ id: q.id, category: LABEL[q.category] ?? q.category, question: q.question, followUp: q.followUps[0] ?? null });
+const pctOf = (it: { id: string; covered: string[]; flags: string[] }) => {
+  const q = IVS.find((x) => x.id === it.id);
+  if (!q) return 0;
+  const base = q.mustCover.length ? (it.covered.filter((c) => q.mustCover.includes(c)).length / q.mustCover.length) * 100 : 0;
+  return Math.max(0, Math.min(100, Math.round(base - 15 * it.flags.filter((f) => q.redFlags.includes(f)).length)));
+};
 
 /** Answers one of these routes, or null. `kind` is the signed-in account's kind. */
 export function labRoute(method: string, path: string, body: unknown, kind: string): RawResponse | null {
   const seg = path.split("?")[0]!.split("/").filter(Boolean);
   const b = (body ?? {}) as Record<string, unknown>;
-  if (seg[0] === "prep" && seg[1] === "interview" && method === "GET") return ok({ v: 1, questions: panel(), saving: kind === "student" });
+  if (seg[0] === "prep" && seg[1] === "interview" && method === "GET") return ok({ v: 1, questions: panel(), saving: kind === "student", ended, resume: interview ? { ...interview, questions: interview.items.flatMap((x) => IVS.find((q) => q.id === x.id) ?? []).map(iq) } : null });
+  // One answer kept at a time, then the interview closed (the website's saveInterviewProgress and completeInterview).
+  if (seg[0] === "play" && seg[1] === "prep" && seg[2] === "interviewKeep") {
+    const a = ((b.args as unknown[]) ?? [])[0] as { sessionId: string; questionId: string; answer: string; covered: string[]; flags: string[]; panel: string[]; open?: boolean };
+    if (interview?.sessionId !== a.sessionId) interview = { sessionId: a.sessionId, at: 0, items: a.panel.map((id) => ({ id, answer: "", covered: [], flags: [], feedback: null, pct: 0, open: true })) };
+    interview.at = Date.now();
+    interview.items = interview.items.map((x) => (x.id !== a.questionId || (a.open && !x.open) ? x : { id: x.id, answer: a.answer, covered: a.covered, flags: a.flags, feedback: null, pct: pctOf({ id: x.id, covered: a.covered, flags: a.flags }), ...(a.open ? { open: true } : {}) }));
+    return ok({ kind: "prep.interviewKeep", v: 1, data: { saved: true } });
+  }
+  if (seg[0] === "play" && seg[1] === "prep" && seg[2] === "interviewFinish") {
+    const got = interview?.items.filter((x) => !x.open) ?? [];
+    if (interview) ended = [interview.sessionId, ...ended];
+    interview = null;
+    return ok({ kind: "prep.interviewFinish", v: 1, data: { saved: got.length > 0, score: got.length ? Math.round(got.reduce((t, x) => t + x.pct, 0) / got.length) : 0 } });
+  }
   if (seg[0] === "play" && seg[1] === "prep" && (seg[2] === "interviewReveal" || seg[2] === "interviewSave")) {
     const args = (b.args as unknown[]) ?? [];
     if (seg[2] === "interviewReveal") {

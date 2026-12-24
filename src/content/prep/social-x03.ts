@@ -37,7 +37,7 @@ export const QUESTIONS_X03: PrepQuestion[] = [
 
   mcq("socx-108", "conformity-obedience", 3,
     "'Social norms marketing' campaigns tell students that most of their peers drink less than they think. Reviews of such campaigns have found that",
-    ["they always eliminate heavy drinking on campus", "they increase drinking in every case studied", "mixed, with small or no effects in many trials", "they work only for adults over the age of 60"], 2,
+    ["they always eliminate heavy drinking on campus", "they increase drinking in every case studied", "effects are mixed, and small or absent in many trials", "they work only for adults over the age of 60"], 2,
     "The approach builds on pluralistic ignorance, but systematic reviews, including a Cochrane review, found small or no reliable reductions in drinking; effects depend on credibility and delivery. Eliminating heavy drinking overstates the evidence. Increases in every case were not found. The campaigns target students, not older adults.",
     { exams: NM, ref: "Perkins & Berkowitz 1986; Foxcroft et al. 2015" }),
 
@@ -333,7 +333,7 @@ export const QUESTIONS_X03: PrepQuestion[] = [
     [
       "Groups always pool their information perfectly",
       "Candidate A was not really the best choice",
-      "Discussion tends to focus on shared information, so hidden best options are missed",
+      "Discussion tends to focus on information all share",
       "Groups ignore all information and choose at random",
     ], 2,
     "Members mainly discussed the information they all had, which favoured B, and rarely raised their unique facts about A, so groups failed to reconstruct the full picture. Perfect pooling would have led to A. Candidate A was best on the full information. Group choices were systematic, reflecting the shared information, not random.",
@@ -345,7 +345,7 @@ export const QUESTIONS_X03: PrepQuestion[] = [
     [
       "Participants were openly prejudiced in every condition",
       "Participants showed no bias of any kind",
-      "Bias appeared when the presence of others gave a non-racial reason for not helping",
+      "Bias appeared when there was an excuse not to help",
       "Black victims were always helped more",
     ], 2,
     "When participants were the only witness, failing to help a Black victim would clearly look racist, so they helped readily; when others were present, diffusion of responsibility offered a non-racial excuse, and helping of the Black victim dropped sharply. Open prejudice would show bias even when alone. A large gap with others present shows bias. Black victims were helped more only when participants were alone.",
@@ -355,8 +355,8 @@ export const QUESTIONS_X03: PrepQuestion[] = [
     "Women delivered electric shocks to another participant while wearing either a robe and hood resembling a Ku Klux Klan outfit or a nurse's uniform. Half in each costume wore name tags; half were anonymous. Women in nurse uniforms gave weaker shocks than baseline, especially when anonymous, while those in the hooded robes gave slightly stronger shocks.",
     "What do these results suggest about deindividuation?",
     [
-      "Anonymity always increases aggression",
-      "Anonymity strengthens whatever norms the situational cues suggest",
+      "Anonymity always increases aggression in people",
+      "Anonymity strengthens the norms of the setting",
       "Costumes have no effect on behaviour",
       "Name tags always increase aggression",
     ],
@@ -369,7 +369,7 @@ export const QUESTIONS_X03: PrepQuestion[] = [
     "Which conclusion is best supported?",
     [
       "Any contact between castes reduces prejudice equally",
-      "Cooperative contact towards a shared goal reduced caste favouritism, but adversarial contact did not",
+      "Teamwork reduced caste favouritism, but playing as rivals did not",
       "Cricket increases caste prejudice in all cases",
       "Friendship choices are fixed by caste and cannot change",
     ], 1,
@@ -378,8 +378,8 @@ export const QUESTIONS_X03: PrepQuestion[] = [
 
   mcq("socx-150", "conformity-obedience", 2,
     "In Asch-type studies, conformity drops sharply when",
-    ["one other member gives the correct answer first", "the group is made larger than seven members", "the lines are made much easier to tell apart", "the participant must answer aloud in public"], 0,
-    "A single ally who breaks unanimity greatly reduces conformity, even if the ally is not fully correct. Group size beyond about three or four adds little further pressure. Making the task easier tends to reduce conformity somewhat, but less dramatically than an ally does. Public answering increases conformity compared with private responding.",
+    ["one other member gives the correct answer first", "the group is made larger than seven members", "the lines are made harder to tell apart", "the participant must answer aloud in public"], 0,
+    "A single ally who breaks unanimity greatly reduces conformity, even if the ally is not fully correct. Group size beyond about three or four adds little further pressure. Making the lines harder to tell apart raises conformity, because people then lean more on others for information. Public answering increases conformity compared with private responding.",
     { exams: CNS, ref: "Asch 1956" }),
 
   mcq("socx-151", "group-processes", 2,

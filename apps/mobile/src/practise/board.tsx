@@ -1,3 +1,5 @@
+import { SochSpot, useSochHere } from "@/soch";
+import { sochLines, sochStreakPlace } from "@/soch/places";
 import { useQueryClient } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { Check, Crown, Moon, TrendingUp, Users } from "lucide-react-native";
@@ -231,6 +233,8 @@ export function PointsView({ d, onHide }: { d: PointsBoard; onHide: (hide: boole
   const c = useTheme();
   const [tab, setTab] = React.useState<PointsBoard["boards"][number]["id"]>("week");
   const [how, setHow] = React.useState(false);
+  const streakPlace = sochStreakPlace(d.streak);
+  const soch = useSochHere() ? streakPlace : null;
   const board = d.boards.find((b) => b.id === tab) ?? d.boards[0];
   const myPlace = d.boards.find((b) => b.id === "week")?.rows.find((r) => r.me)?.rank ?? null;
   // Climbed since the last look, this week: said once. The Monday of the week keeps last week's place out of it.
@@ -242,8 +246,17 @@ export function PointsView({ d, onHide }: { d: PointsBoard; onHide: (hide: boole
           <ProgressFill pct={(d.me.week / d.me.weekMax) * 100} height={6} delay={300} color={c.onBrand} track="rgba(255,255,255,0.28)" />
         </Block>
         <Block label="All time" big={String(d.me.allTime)} note="every week added up" testID="points-all" />
-        <Block wide label="Days in a row" big={String(d.streak.days)} note={streakWords(d.streak)} testID="points-streak">
-          <WeekStrip s={d.streak} />
+        <Block wide label="Days in a row" big={String(d.streak.days)} note={soch === "rest" ? sochLines("rest")[0] : streakWords(d.streak)} testID="points-streak">
+          {soch ? (
+            <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+              <SochSpot place={soch} size={72} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <WeekStrip s={d.streak} />
+              </View>
+            </View>
+          ) : (
+            <WeekStrip s={d.streak} />
+          )}
         </Block>
         <BlockLink label="How points work" onPress={() => setHow(true)} testID="points-how" />
       </BlockGrid>

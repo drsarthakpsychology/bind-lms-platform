@@ -3,7 +3,7 @@ import { X } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Chips, Field, Row, RowList, Sheet, SwitchRow, T } from "@/ds";
+import { Button, Chips, Field, Row, RowList, screenList, Sheet, SwitchRow, T } from "@/ds";
 import { EmptyState, Screen } from "../ui";
 import { Press } from "@/motion";
 import { space, useTheme } from "@/theme";
@@ -29,26 +29,20 @@ function PickStudents({ open, onClose, picked, onChange }: { open: boolean; onCl
   const [search, setSearch] = React.useState("");
   const q = useStudents({ search: search.trim() || undefined });
   const set = new Set(picked);
+  // Only the rows on the screen are drawn, and Done stays in reach under them.
+  const list = screenList({
+    data: q.data?.items ?? [],
+    keyOf: (r) => r.id,
+    render: (r) => (
+      <SelectRow on={set.has(r.id)} label={`Pick ${r.name}`} testID={`pick-${r.id}`} onToggle={() => onChange(set.has(r.id) ? picked.filter((x) => x !== r.id) : [...picked, r.id])}>
+        <Row title={r.name} meta={[r.rollNumber, r.cohorts.map((c) => c.name).join(", ")].filter(Boolean).join(" · ")} />
+      </SelectRow>
+    ),
+  });
   return (
-    <Sheet open={open} onClose={onClose} title="Pick students" testID="pick-students">
-      <View style={{ gap: space[3] }}>
-        <View style={{ flexDirection: "row" }}>
-          <SearchBox value={search} onChange={setSearch} placeholder="Name or roll number" label="Search students" testID="pick-search" />
-        </View>
-        <View>
-          {(q.data?.items ?? []).map((r) => (
-            <SelectRow
-              key={r.id}
-              on={set.has(r.id)}
-              label={`Pick ${r.name}`}
-              testID={`pick-${r.id}`}
-              onToggle={() => onChange(set.has(r.id) ? picked.filter((x) => x !== r.id) : [...picked, r.id])}
-            >
-              <Row title={r.name} meta={[r.rollNumber, r.cohorts.map((c) => c.name).join(", ")].filter(Boolean).join(" · ")} />
-            </SelectRow>
-          ))}
-        </View>
-        <Button label={picked.length ? `Done, ${plural(picked.length, "student")}` : "Done"} onPress={onClose} testID="pick-done" />
+    <Sheet open={open} onClose={onClose} title="Pick students" testID="pick-students" list={list} footer={<Button label={picked.length ? `Done, ${plural(picked.length, "student")}` : "Done"} onPress={onClose} testID="pick-done" />}>
+      <View style={{ flexDirection: "row" }}>
+        <SearchBox value={search} onChange={setSearch} placeholder="Name or roll number" label="Search students" testID="pick-search" />
       </View>
     </Sheet>
   );
@@ -57,14 +51,14 @@ function PickStudents({ open, onClose, picked, onChange }: { open: boolean; onCl
 /** New message: to some students or a whole cohort. It lands in their bell and as a push, and by email if you want. */
 export function AdminComposeScreen() {
   const c = useTheme();
-  const params = useLocalSearchParams<{ to?: string; cohort?: string; title?: string }>();
+  const params = useLocalSearchParams<{ to?: string; cohort?: string; title?: string; text?: string }>();
   const { canWrite } = useAdminRole();
   const { run, busy } = useAdminAction();
   const [to, setTo] = React.useState<To>(params.cohort ? "cohort" : "students");
   const [ids, setIds] = React.useState<string[]>(params.to ? String(params.to).split(",").filter(Boolean) : []);
   const [cohort, setCohort] = React.useState(params.cohort ?? "");
   const [title, setTitle] = React.useState(params.title ?? "");
-  const [text, setText] = React.useState("");
+  const [text, setText] = React.useState(params.text ?? "");
   const [email, setEmail] = React.useState(false);
   const [picking, setPicking] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -103,7 +97,7 @@ export function AdminComposeScreen() {
     setConfirming(false);
     if (r) router.back();
   };
-  const whom = to === "everyone" ? "every student" : (cohortOptions.find((x) => x.id === cohort)?.name ?? "this cohort");
+  const whom = to === "everyone" ? "every student" : (cohortOptions.find((x) => x.id === cohort)?.name ?? "this batch");
 
   return (
     <Screen title="New message" testID="compose" gap={space[5]} footer={<Button label={reach ? `Send to ${plural(reach, "student")}` : "Send"} busy={busy === "message"} onPress={check} testID="compose-send" />}>
@@ -113,7 +107,7 @@ export function AdminComposeScreen() {
           label="To"
           options={[
             { id: "students" as const, name: "Students" },
-            { id: "cohort" as const, name: "A cohort" },
+            { id: "cohort" as const, name: "A batch" },
             { id: "everyone" as const, name: "Everyone" },
           ]}
           value={to}
@@ -150,7 +144,7 @@ export function AdminComposeScreen() {
             </RowList>
           ) : (
             <T v="small" tone="muted">
-              No cohorts with students yet.
+              No batches with students yet.
             </T>
           )}
         </View>

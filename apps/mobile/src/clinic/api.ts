@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
 import type * as W from "@/api/contract";
@@ -152,6 +152,34 @@ export function useAdminClinicToday(day?: string) {
   cohortStore.use((s) => s.id);
   return useQuery({ ...clinicAdminQo.today(day), placeholderData: day ? (prev) => prev : undefined });
 }
+/**
+ * Admin Today counts every running batch this admin sees, not only the one picked in Clinic: each with
+ * its name, which rows show when there are two or more. The picked one is the overview already loaded.
+ */
+export type BatchToday = { id: string; name: string; d: C.AdminClinicToday; /** Papers of offline cases to accept; null for the picked batch (its own query says). */ papers: number | null };
+const MAX_BATCHES = 4;
+export function useBatchesToday(): { list: BatchToday[]; many: boolean; loading: boolean } {
+  const own = useAdminClinicToday();
+  const running = (own.data?.cohorts ?? []).filter((c) => !c.ended).slice(0, MAX_BATCHES);
+  const others = running.filter((c) => c.id !== own.data?.cohortId);
+  const rest = useQueries({
+    queries: others.map((c) => ({ queryKey: ["admin", "clinic", "overview-of", c.id], queryFn: async () => {
+        const [o, p] = await Promise.all([get("/clinic/admin/overview", { cohort: c.id }), get("/clinic/admin/opd/papers", { cohort: c.id, state: "waiting" }).catch(() => null)]);
+        const papers = (p as { papers?: { caseSource?: string }[] } | null)?.papers;
+        return { d: S.adminToday(o), papers: Array.isArray(papers) ? papers.filter((x) => x.caseSource !== "opd").length : 0 };
+      },
+    })),
+  });
+  if (!own.data) return { list: [], many: false, loading: own.isPending && own.fetchStatus === "fetching" };
+  const mine = running.find((c) => c.id === own.data.cohortId) ?? own.data.cohorts.find((c) => c.id === own.data!.cohortId);
+  const list: BatchToday[] = own.data.cohortId ? [{ id: own.data.cohortId, name: mine?.name ?? "", d: own.data, papers: null }] : [];
+  others.forEach((c, i) => {
+    const x = rest[i]?.data;
+    if (x) list.push({ id: c.id, name: c.name, ...x });
+  });
+  return { list, many: running.length > 1, loading: rest.some((q) => q.isPending && q.fetchStatus === "fetching") };
+}
+
 /** The cohort id every admin write names: the one picked, or the overview's. */
 export function useCohortId(): string | null {
   const picked = cohortStore.use((s) => s.id);

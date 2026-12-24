@@ -63,7 +63,7 @@ export function AvailabilityScreen() {
   const [bar, setBar] = React.useState<StepBar | null>(null);
   return (
     <AreaProvider area="home">
-      <OwnHeader />
+      <OwnHeader drags />
       <Screen area="home" safeTop plain top={<BackBar home="/clinic/opd" />} title={AVAIL_WORDS.title} testID="clinic-availability" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching} footer={bar ? <StepFooter bar={bar} /> : undefined}>
         <ClinicLoaded q={q} what="your OPD form" skeleton={<Skeleton h={320} r={12} />}>
           {(p: OpdPage) =>

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type * as W from "@/api/contract";
 import { ApiFailure } from "@/api/errors";
 import { api } from "@/auth";
+import { patientOf } from "@/forms/details-found";
 import { put, withTries, type Picked } from "@/lecture/handin";
 import { clinicKeys } from "./api";
 import { notSetUp } from "./loaded";
@@ -34,7 +35,7 @@ export const visitQo = {
 export const useMyVisits = () => useQuery(visitQo.mine());
 
 /** Only called once the student ticked that the patient's details are removed (the server refuses it otherwise). */
-export async function sendVisit(assignmentId: string, cases: number, f: Picked, onShare: (share: number) => void, job: PaperJob): Promise<W.ClinicVisitCase> {
+export async function sendVisit(assignmentId: string, cases: number, f: Picked, onShare: (share: number) => void, job: PaperJob, falseAlarm = false): Promise<W.ClinicVisitCase> {
   const bytes = f.size;
   if (bytes === null) throw new ApiFailure("bad_request", UNREADABLE, 0);
   const key = `${assignmentId}|${f.uri}|${f.name}|${bytes}`;
@@ -57,8 +58,10 @@ export async function sendVisit(assignmentId: string, cases: number, f: Picked, 
   tell(0.95);
   let done: W.ClinicVisitCase | null;
   try {
-    done = readVisitCase(await withTries(() => api.post<unknown>(`${base}/send`, { paperId: job.paperId!, cases, detailsRemoved: true } satisfies W.ClinicVisitSendBody)));
+    done = readVisitCase(await withTries(() => api.post<unknown>(`${base}/send`, { paperId: job.paperId!, cases, detailsRemoved: true, ...(falseAlarm ? { falseAlarm: true as const } : {}) } satisfies W.ClinicVisitSendBody)));
   } catch (e) {
+    // Patient details in it: the file stays, for "false alarm". Another PDF starts a new job by itself.
+    if (patientOf(e)) throw e;
     // The server read the file and said no (not a PDF, too big): the next try sends a file again.
     if (e instanceof ApiFailure && e.code !== "network" && e.status < 500) Object.assign(job, newPaperJob());
     throw e;

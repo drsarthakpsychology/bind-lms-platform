@@ -4,9 +4,9 @@ import * as React from "react";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { formatRelativeTime } from "@/lib/format";
-import { Share2, Ban, MoreHorizontal, NotebookPen, Plus } from "lucide-react";
+import { MoreHorizontal, NotebookPen, Plus } from "lucide-react";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
-import { MobileInput, MobileTextarea } from "@/components/mobile/mobile-input";
+import { MobileTextarea } from "@/components/mobile/mobile-input";
 import { MobileErrorLine } from "@/components/mobile/mobile-error-line";
 import { StatusPill } from "@/components/mobile/status-pill";
 import { useOffline } from "@/lib/hooks/use-offline";
@@ -37,29 +37,26 @@ interface JournalEntry {
 /**
  * Journal: owner-only. Write, see history, optional "help me think" via a
  * no-train provider (journal_support workload; honest message if none).
- * Per-entry sharing: share a specific entry with a named person by email,
- * revocable at any time (journal_shares, owner-only RLS).
+ * No sharing: nobody but the student reads an entry. The app has the same
+ * entries (src/lib/journal/server.ts).
  *
  * Mobile (T35/T21): history-first, the compose surface lives in a bottom
  * sheet behind a "New entry" action, and each entry's secondary actions
  * collapse into a single "…" sheet. Desktop keeps the inline composer.
  */
-export function JournalView({ initialEntries, userId, initialShares = {}, v2 = false }: { initialEntries: JournalEntry[]; userId: string; initialShares?: Record<string, string>; /** New design: same journal, plain rows instead of boxes. */ v2?: boolean }) {
+export function JournalView({ initialEntries, userId, v2 = false }: { initialEntries: JournalEntry[]; userId: string; /** New design: same journal, plain rows instead of boxes. */ v2?: boolean }) {
   const DRAFT_KEY = draftKey(userId);
   const [entries, setEntries] = React.useState<JournalEntry[]>(initialEntries);
   const [content, setContent] = React.useState("");
   const [mood, setMood] = React.useState("");
+  // The entry being written has its id from the start, kept with its draft: saving it again after a lost answer never makes two.
+  const entryId = React.useRef<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [composerOpen, setComposerOpen] = React.useState(false);
   const [menuEntry, setMenuEntry] = React.useState<JournalEntry | null>(null);
-  const [emailOpen, setEmailOpen] = React.useState(false);
   const [helping, setHelping] = React.useState<string | null>(null);
   const [helpReply, setHelpReply] = React.useState<string | null>(null);
-  const [sharing, setSharing] = React.useState<string | null>(null); // in-flight
-  const [shareEmail, setShareEmail] = React.useState("");
-  const [shareMsg, setShareMsg] = React.useState<Record<string, string>>({});
-  const [shareIds, setShareIds] = React.useState<Record<string, string>>(initialShares);
   const [draftSaved, setDraftSaved] = React.useState(false);
   const { offline, justReturned } = useOffline();
 
@@ -77,10 +74,11 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
       try {
         const raw = window.localStorage.getItem(DRAFT_KEY);
         if (!raw) return;
-        const parsed = JSON.parse(raw) as { content?: string; mood?: string };
+        const parsed = JSON.parse(raw) as { content?: string; mood?: string; id?: string };
         if (parsed && typeof parsed === "object") {
           if (parsed.content) setContent(parsed.content);
           if (parsed.mood) setMood(parsed.mood);
+          if (parsed.id) entryId.current ??= parsed.id;
         } else {
           setContent(String(raw));
         }
@@ -99,13 +97,15 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
 
   // Debounced autosave: a reflection is exactly the thing you don't want to lose.
   React.useEffect(() => {
+    if (busy) return; // Being sent: its kept copy stays until the answer is in.
     const t = setTimeout(() => {
       try {
         if (content.trim()) {
-          window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ content, mood }));
+          window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ content, mood, id: (entryId.current ??= crypto.randomUUID()) }));
           setDraftSaved(true);
         } else {
           window.localStorage.removeItem(DRAFT_KEY);
+          entryId.current = null; // The box was emptied: what comes next is another entry.
           setDraftSaved(false);
         }
       } catch {
@@ -113,7 +113,7 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
       }
     }, 800);
     return () => clearTimeout(t);
-  }, [content, mood, DRAFT_KEY]);
+  }, [content, mood, busy, DRAFT_KEY]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -123,12 +123,18 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
     haptic("tap");
     const text = content.trim();
     const moodTag = mood || undefined;
-    const tempId = crypto.randomUUID();
+    const tempId = (entryId.current ??= crypto.randomUUID());
+    // Kept before it is sent, so a page closed now still has it, with its id.
+    try {
+      window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ content: text, mood, id: tempId }));
+    } catch {
+      /* ignore */
+    }
 
     // Optimistic: show the entry immediately, reconcile with the server.
     setEntries((prev) => [
       { id: tempId, content: text, moodTag, createdAt: new Date().toISOString() },
-      ...prev,
+      ...prev.filter((entry) => entry.id !== tempId),
     ]);
     setContent("");
     setMood("");
@@ -139,15 +145,13 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
       const res = await fetch("/api/practice/journal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: text, moodTag }),
+        body: JSON.stringify({ id: tempId, content: text, moodTag }),
       });
       if (!res.ok) {
         const j = (await res.json().catch(() => null)) as { error?: string } | null;
         setError(saveError(res.status, j?.error));
       } else {
-        const j = (await res.json()) as { id: string };
-        // Entry is already visible, just swap the temp id for the real one.
-        setEntries((prev) => prev.map((entry) => (entry.id === tempId ? { ...entry, id: j.id } : entry)));
+        entryId.current = null;
         haptic("success");
         ok = true;
       }
@@ -170,70 +174,6 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
       setDraftSaved(false);
     }
     setBusy(false);
-  }
-
-  async function shareEntry(entry: JournalEntry, toFaculty = false) {
-    const email = toFaculty ? "" : shareEmail.trim().toLowerCase();
-    if (!toFaculty && !email) return;
-    if (sharing) return;
-    setSharing(entry.id);
-    haptic("tap");
-    try {
-      const res = await fetch("/api/practice/journal/share", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          toFaculty
-            ? { entryId: entry.id, sharedToRole: "faculty" }
-            : { entryId: entry.id, sharedToEmail: email },
-        ),
-      });
-      if (!res.ok) {
-        const why =
-          res.status === 404 && toFaculty ? "No faculty account is set up yet." : res.status === 404 ? "No one on VIBHA has that email." : res.status === 401 ? "You were signed out. Sign in again and try." : "Could not share. Try again.";
-        setShareMsg((m) => ({ ...m, [entry.id]: why }));
-        return;
-      }
-      const j = (await res.json()) as { shareId: string };
-      setShareIds((s) => ({ ...s, [entry.id]: j.shareId }));
-      setShareMsg((m) => ({ ...m, [entry.id]: toFaculty ? "Shared with your faculty." : `Shared with ${email}.` }));
-      setShareEmail("");
-      setEmailOpen(false);
-      haptic("success");
-    } catch {
-      setShareMsg((m) => ({ ...m, [entry.id]: "Network error." }));
-    } finally {
-      setSharing(null);
-    }
-  }
-
-  async function revokeShare(entry: JournalEntry) {
-    const shareId = shareIds[entry.id];
-    if (!shareId || sharing) return;
-    setSharing(entry.id);
-    haptic("tap");
-    try {
-      const res = await fetch("/api/practice/journal/share", {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ shareId }),
-      });
-      if (!res.ok) {
-        setShareMsg((m) => ({ ...m, [entry.id]: "Could not revoke." }));
-        return;
-      }
-      setShareIds((s) => {
-        const next = { ...s };
-        delete next[entry.id];
-        return next;
-      });
-      setShareMsg((m) => ({ ...m, [entry.id]: "Share revoked." }));
-      haptic("warning");
-    } catch {
-      setShareMsg((m) => ({ ...m, [entry.id]: "Network error." }));
-    } finally {
-      setSharing(null);
-    }
   }
 
   async function helpMeThink(entry: JournalEntry) {
@@ -266,7 +206,6 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
 
   function openEntryMenu(entry: JournalEntry) {
     setMenuEntry(entry);
-    setEmailOpen(false);
     setHelpReply(null);
     haptic("tap");
   }
@@ -318,7 +257,7 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
   return (
     <div className={v2 ? "flex min-w-0 flex-col gap-8" : "space-y-6"}>
       {offline ? (
-        <StatusPill tone="warning" label="Offline: your entry saves locally" />
+        <StatusPill tone="warning" label="No internet: what you write is kept here" />
       ) : justReturned ? (
         <StatusPill tone="neutral" label="Back online" />
       ) : null}
@@ -375,7 +314,6 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
                   <span className="text-caption text-muted-foreground">
                     {formatRelativeTime(e.createdAt)}
                     {e.moodTag ? ` · ${e.moodTag}` : ""}
-                    {shareIds[e.id] ? " · shared" : ""}
                   </span>
                   <button
                     type="button"
@@ -426,7 +364,6 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
         onOpenChange={(open) => {
           if (!open) {
             setMenuEntry(null);
-            setEmailOpen(false);
           }
         }}
         title="Entry options"
@@ -455,73 +392,6 @@ export function JournalView({ initialEntries, userId, initialShares = {}, v2 = f
                 <span className="font-semibold text-muted-foreground">Reflective prompt: </span>
                 {helpReply}
               </div>
-            ) : null}
-
-            <button
-              type="button"
-              onClick={() => void shareEntry(menuEntry, true)}
-              disabled={sharing === menuEntry.id}
-              className="flex min-h-11 w-full items-center justify-between rounded-md border border-border px-3 text-small text-foreground transition-transform active:translate-y-px disabled:opacity-50"
-            >
-              <span className="inline-flex items-center gap-2">
-                <Share2 className="size-4" aria-hidden />
-                Share with faculty
-              </span>
-            </button>
-
-            {shareIds[menuEntry.id] ? (
-              <button
-                type="button"
-                onClick={() => void revokeShare(menuEntry)}
-                disabled={sharing === menuEntry.id}
-                className="flex min-h-11 w-full items-center justify-between rounded-md border border-border px-3 text-small text-foreground transition-transform active:translate-y-px disabled:opacity-50"
-              >
-                <span className="inline-flex items-center gap-2">
-                  <Ban className="size-4" aria-hidden />
-                  Revoke share
-                </span>
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setEmailOpen((v) => !v)}
-                  aria-expanded={emailOpen}
-                  className="flex min-h-11 w-full items-center justify-between rounded-md border border-border px-3 text-small text-foreground transition-transform active:translate-y-px"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Share2 className="size-4" aria-hidden />
-                    Share by email…
-                  </span>
-                </button>
-                {emailOpen ? (
-                  <div className="flex items-center gap-2">
-                    <MobileInput
-                      type="email"
-                      inputMode="email"
-                      enterKeyHint="done"
-                      autoFocus
-                      value={shareEmail}
-                      onChange={(ev) => setShareEmail(ev.target.value)}
-                      placeholder="share with (email)"
-                      aria-label="Email to share this entry with"
-                      className="flex-1"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => void shareEntry(menuEntry)}
-                      disabled={sharing === menuEntry.id || !shareEmail.trim()}
-                      className="shrink-0 rounded-md border-2 border-border bg-primary px-4 py-2.5 text-caption font-semibold text-primary-foreground hard-shadow-sm transition-transform active:translate-y-px disabled:opacity-50"
-                    >
-                      {sharing === menuEntry.id ? "Sharing…" : "Share"}
-                    </button>
-                  </div>
-                ) : null}
-              </>
-            )}
-
-            {shareMsg[menuEntry.id] ? (
-              <p className="text-caption text-muted-foreground">{shareMsg[menuEntry.id]}</p>
             ) : null}
           </div>
         ) : null}

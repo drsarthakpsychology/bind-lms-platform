@@ -22,7 +22,6 @@ const base: HomeBlocksProps = {
   progress: { pct: 40, label: "Lectures watched" },
   allDone: false,
   goal: null,
-  quests: null,
   upNext: [],
   tasksRow: null,
   sectionOff: false,
@@ -38,7 +37,7 @@ describe("Today, Blocks", () => {
     render(<HomeBlocks {...base} updates={<UpdateTile href="/opd" text="Your day moved." />} />);
     expect(screen.getByRole("link", { name: /Next OPD/ })).toHaveAttribute("href", "/opd");
     expect(screen.getByRole("link", { name: /Next class/ })).toHaveAttribute("href", "/clinic");
-    expect(screen.getByRole("link", { name: /I can't come/ })).toHaveAttribute("href", "/leave");
+    expect(screen.getByRole("link", { name: /^Leave/ })).toHaveAttribute("href", "/leave");
     expect(cells("lime").map((c) => c.textContent)).toEqual([expect.stringContaining("Mood and affect")]);
     expect(halves() % 2).toBe(0);
   });

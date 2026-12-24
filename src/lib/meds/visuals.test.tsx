@@ -2,7 +2,8 @@
 /** Every medicine shows at least one extra "how it works" picture, and each one renders. */
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { MedicineVisual } from "@/components/meds/medicine-visuals";
+import { visualDiagram } from "@/lib/meds/diagrams";
+import { MedicineDiagram } from "@/components/meds/medicine-visuals";
 import { MEDS } from "./index";
 import { MED_VISUALS } from "./visuals";
 
@@ -24,7 +25,7 @@ describe("medicine pictures", () => {
     for (const [id, list] of Object.entries(MED_VISUALS)) {
       for (const v of list) {
         try {
-          render(<MedicineVisual v={v} med={MEDS.find((m) => m.id === id)!} />).unmount();
+          render(<MedicineDiagram d={visualDiagram(v, MEDS.find((m) => m.id === id)!)} />).unmount();
         } catch (e) {
           broken.push(`${id} ${v.kind}: ${(e as Error).message.slice(0, 120)}`);
         }

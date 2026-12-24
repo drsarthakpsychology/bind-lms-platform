@@ -61,18 +61,17 @@ export type MyStatusInput = {
   startedAt?: string | null;
   /** An APPROVED leave covers this session (pending or rejected ones do not). */
   onLeave: boolean;
-  /**
-   * An assigned OPD day that was missed with no approved leave (or logged
-   * "I was absent"): it is counted as one leave, so here it is "on leave", not absent.
-   */
-  missedOpdLeave?: boolean;
+  /** An assigned OPD day with no mark: only the admin marks OPD, so it waits for them and is never absent. */
+  waitsForMark?: boolean;
+  /** OPD: the admin marked Absent (or they logged it). It is absent from that moment on, on the day and after it. */
+  markedAbsent?: boolean;
   lateMinutes: number;
 };
 
 /**
  * One student's place in one session. In order: cancelled; approved leave
  * (always "on leave", even with a scan, so it is never counted); scanned;
- * a missed OPD day counted as a leave; not required; absent or still to come.
+ * not required; absent or still to come.
  */
 export function myStatus(i: MyStatusInput): { status: ClinicMyStatus; late: boolean; minutes: number | null } {
   if (i.session.status === "cancelled") return { status: "cancelled", late: false, minutes: null };
@@ -85,9 +84,8 @@ export function myStatus(i: MyStatusInput): { status: ClinicMyStatus; late: bool
     // No scan out: flagged once scanning has closed (never an invented out time).
     return { status: i.now > closesAt ? "no_scan_out" : "in", late, minutes: null };
   }
-  if (i.missedOpdLeave && i.required) return { status: "on_leave", late: false, minutes: null };
   if (!i.required) return { status: "not_required", late: false, minutes: null };
-  return { status: i.now > endsAt ? "absent" : "upcoming", late: false, minutes: null };
+  return { status: i.markedAbsent || (i.now > endsAt && !i.waitsForMark) ? "absent" : "upcoming", late: false, minutes: null };
 }
 
 /* ------------------------------------------------- one way of counting */
@@ -129,7 +127,7 @@ const CAME: readonly ClinicMyStatus[] = ["present", "late", "in", "no_scan_out"]
 /**
  * THE rule for one session, used by every screen and route:
  *   - not counted at all: cancelled, still to come, not this student's day (null);
- *   - On leave (approved, or a missed OPD day counted as a leave): left out of the
+ *   - On leave (approved): left out of the
  *     percentage completely, adds to the leave count, never an absence;
  *   - Present / Late / Left early (approved): came, in the percentage when required;
  *     approved early leave never lowers the percentage and is never an absence;

@@ -469,7 +469,7 @@ export const QUESTIONS_X03: PrepQuestion[] = [
     "Which conclusion is best supported?",
     [
       "Length of residence, not age of arrival, explains grammar scores",
-      "The ability to acquire grammar declines through childhood and levels off at a low plateau after puberty",
+      "Grammar learning declines through childhood, then levels off low",
       "Adults learn grammar as well as children if they are motivated",
       "Second-language grammar can never be learnt after age 7",
     ], 1,

@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { tooOld, minSupportedVersion, storeUrls } from "./config";
 import { type AppRequestContext } from "./context";
 import { checkDevice, DEVICE_ID_RE } from "./devices";
+import { beforeStartLine, firstDayAhead, openBeforeStart } from "./first-day";
 import { ApiFail } from "./respond";
 import { createStatelessAuthClient } from "./supabase";
 import { loadMyBlocks, type BlocksRead } from "@/lib/access/blocks";
@@ -96,6 +97,8 @@ export async function assertAccountAndDevice(profile: Profile, deviceId: string,
  *  4. The gates: lectures-only scope, sections switched off for this student
  *     and feature flags, decided by the website's own decideApiAccess.
  *  5. The profile photo is in (403 photo_needed; only builds with the photo step).
+ *  6. Their first day has come (403 access_block, "This opens on ..."): a
+ *     student added ahead reaches only what `openBeforeStart` names.
  *
  * Throws ApiFail; the route wrapper turns it into the JSON error.
  */
@@ -123,6 +126,8 @@ export async function requireAppUser(req: Request, gates: ApiGate | readonly Api
   const sub = jwtSubject(token);
   const userP = verifyClaims(createStatelessAuthClient().auth, token);
   const profileP = sub ? loadProfileRow(sub) : null;
+  const path = new URL(req.url).pathname.replace(/^\/api\/app\/v1/, "");
+  const firstDayP = sub && !openBeforeStart(path) ? firstDayAhead(sub, Date.now()) : null;
   const blocksP = sub && list.length ? loadMyBlocks(sub) : (null as Promise<BlocksRead> | null);
   if (list.length && gatesNeedFlags(list)) void readFlags().catch(() => undefined);
 
@@ -160,13 +165,18 @@ export async function requireAppUser(req: Request, gates: ApiGate | readonly Api
       await assertAccountAndDevice(profile, deviceId, platform);
     }
 
+    if (profile.role === "student") {
+      const day = await firstDayP;
+      if (day) throw new ApiFail("access_block", beforeStartLine(day), { startsOn: day });
+    }
+
     const blocks = sameId && blocksP ? blocksP : null;
     const decision = await evaluate(profile, list, blocks ? { blocks: () => blocks } : {});
     if (!decision.ok) throw new ApiFail(decision.reason === "account_blocked" ? "account_blocked" : decision.reason);
 
     // The profile photo comes first, but only in builds that have the photo step, and never in the way of sending work,
     // marking attendance or an exam (src/lib/profile-photo/rules.ts).
-    if (appCanPhoto(req.headers.get(APP_CAN_HEADER)) && !freeAppRequest(req.method, new URL(req.url).pathname.replace(/^\/api\/app\/v1/, "")) && (await photoAskFor(profile))) throw new ApiFail("photo_needed");
+    if (appCanPhoto(req.headers.get(APP_CAN_HEADER)) && !freeAppRequest(req.method, path) && (await photoAskFor(profile))) throw new ApiFail("photo_needed");
 
     const context: AppRequestContext = {
       accessToken: token,

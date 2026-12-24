@@ -122,14 +122,15 @@ describe("Requests, one page", () => {
   it("travel partners: one Approve moves them together; days still missing stay on the page", async () => {
     const real = api.get.bind(api);
     const x = { id: "ch1", section: "opd", source: "change", userId: "u1", name: "Asha Rao", roll: null, what: "Move to the evening", reason: null, status: "waiting", note: null, createdAt: "x", decidedAt: null, leaves: null, partners: { names: "Ravi", note: null } };
-    jest.spyOn(api, "get").mockImplementation((async (path: string, o?: unknown) => (path === "/clinic/admin/requests" ? { v: 1, cohorts: [], cohortId: "c2", canWrite: true, sections: { leave: {}, opd: { waiting: [x], decided: [] }, online: {} } } : real(path, o as never))) as never);
     const post = jest.spyOn(api, "post").mockResolvedValue({ ok: true, status: "approved", message: "Approved. The student is told.", giveDay: { userId: "u1", dates: ["2026-12-28"] } } as never);
+    jest.spyOn(api, "get").mockImplementation((async (path: string, o?: unknown) => (path === "/clinic/admin/requests" ? { v: 1, cohorts: [], cohortId: "c2", canWrite: true, needsDay: post.mock.calls.length ? [{ userId: "u1", name: "Asha Rao", dates: ["2026-12-28"] }] : [], sections: { leave: {}, opd: { waiting: [x], decided: [] }, online: {} } } : real(path, o as never))) as never);
     await render(withToast(<AdminRequestsScreen />));
     await wf(() => expect(screen.getByText("Travels with Ravi, so they move together.")).toBeTruthy());
     expect(screen.queryByTestId("req-ch1-alone")).toBeNull();
     await fireEvent.press(screen.getByTestId("req-ch1-approve"));
     await wf(() => expect(post).toHaveBeenCalledWith("/clinic/admin/requests/decide", { source: "change", id: "ch1", decision: "approve", partners: "together" }));
-    await wf(() => expect(screen.getByTestId("req-give-day")).toBeTruthy());
+    // The server keeps saying so until a day is given; the row opens the picker with her picked.
+    await wf(() => expect(screen.getByTestId("req-needs-u1")).toBeTruthy());
   });
 
   it("a View Admin reads and cannot decide", async () => {
@@ -186,6 +187,14 @@ describe("one PDF for an OPD day", () => {
     await toastIs(/^Riya Shah: Accepted\. 2 cases counted\. Marked present\.$/);
     await fireEvent.press(screen.getByTestId("toast-action"));
     await wf(() => expect(post).toHaveBeenLastCalledWith("/clinic/admin/opd/visits/p1", { decision: "take_back" }));
+  });
+
+  it("admin: a scan and a false alarm carry a mark", async () => {
+    await signInAs("admin@example.com");
+    serve(visits({ waiting: [{ ...V, check: { scan: true, found: ["phone"] } }] }));
+    await render(withToast(<AdminOpdPapersScreen />));
+    expect(await screen.findByText("Scan, please look", {}, { timeout: 8000 })).toBeTruthy();
+    expect(screen.getByText("Please look: this may hold a phone number. The student chose false alarm.")).toBeTruthy();
   });
 
   it("admin: Send back needs what to fix; an accepted one can be taken back", async () => {

@@ -3,11 +3,13 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
-import { StatusWord, textButton } from "@/components/ds/parts";
+import { DetailsFound } from "@/components/forms/details-found";
+import { StatusWord, quietButton, textButton } from "@/components/ds/parts";
 import { KitForm, type Hows, type SendResult } from "@/components/forms/kit-form";
 import { PdfPickField, SentScreen } from "@/components/forms/kit";
 import type { Answers, FormField } from "@/lib/forms/fields";
 import type { ClinicMyVisitCases, ClinicOpdFileLink, ClinicOpdPaperUpload, ClinicVisitCase, ClinicVisitSendBody, ClinicVisitUploadBody } from "@/lib/app-api/contract";
+import type { PatientDetail } from "@/lib/privacy/patient-details";
 import { cn } from "@/lib/utils";
 import { newId } from "./case-papers";
 import { BATCH_LABEL, PATIENT_DETAILS, cases, dayLong } from "./format";
@@ -22,7 +24,7 @@ import { LOST, checkPdf, xhrPutWithHeaders, type PutFn } from "./paper-upload";
  * opens again.
  */
 
-type R<T> = { ok: true; data: T } | { ok: false; error: string };
+type R<T> = { ok: true; data: T } | { ok: false; error: string; patient?: PatientDetail[] };
 export type VisitSendActions = {
   start: (assignmentId: string, body: ClinicVisitUploadBody) => Promise<R<ClinicOpdPaperUpload>>;
   send: (assignmentId: string, body: ClinicVisitSendBody) => Promise<R<ClinicVisitCase>>;
@@ -143,6 +145,11 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
   const [file, setFile] = React.useState<File | null>(null);
   const [pct, setPct] = React.useState(0);
   const [sent, setSent] = React.useState<number | null>(null);
+  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
+  const [again, setAgain] = React.useState(false);
+  const [againError, setAgainError] = React.useState<string | null>(null);
+  // The answers as last sent: "false alarm" hands in the same ones.
+  const last = React.useRef<Answers | null>(null);
   // One id per picked file, and the finished upload, so Send again never uploads twice.
   const job = React.useRef<{ clientId: string; paperId: string | null } | null>(null);
 
@@ -166,6 +173,7 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
           check={(f) => checkPdf(f, maxBytes)}
           onFile={(f) => {
             job.current = { clientId: newId(), paperId: null };
+            setPatient(null);
             setFile(f);
             q.onChange(f?.name ?? "");
           }}
@@ -177,13 +185,15 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
     clean: { keep: false, missing: PATIENT_DETAILS.missing },
   };
 
-  async function send(a: Answers): Promise<SendResult> {
+  async function send(a: Answers, falseAlarm = false): Promise<SendResult> {
     const j = job.current;
     if (!file || !j) return { ok: false, error: "Add your PDF first." };
     const n = Number(a.cases);
     const no = (error: string) => ({ ok: false as const, error });
-    const lost = no(LOST);
+    const lost: { ok: false; error: string; patient?: PatientDetail[] } = no(LOST);
     setPct(0);
+    setPatient(null);
+    last.current = a;
     if (!j.paperId) {
       const name = /\.pdf$/i.test(file.name) ? file.name.slice(-200) : "cases.pdf";
       const place = await actions.start(v.assignmentId, { clientId: j.clientId, bytes: file.size, name }).catch(() => lost);
@@ -196,7 +206,12 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
       }
       j.paperId = place.data.paperId;
     }
-    const done = await actions.send(v.assignmentId, { paperId: j.paperId, cases: n, detailsRemoved: true }).catch(() => lost);
+    const done = await actions.send(v.assignmentId, { paperId: j.paperId, cases: n, detailsRemoved: true, ...(falseAlarm ? { falseAlarm: true as const } : {}) }).catch(() => lost);
+    if (!done.ok && done.patient) {
+      // The file is up already: "false alarm" hands in the same one, and another PDF starts over.
+      setPatient(done.patient);
+      return no("Not sent yet. Read the note under the form.");
+    }
     if (!done.ok) {
       // A file the server refused needs a new pick; a dropped line keeps it.
       if (/PDF|too big|arrive|expired/i.test(done.error) && done.error !== LOST) {
@@ -225,7 +240,27 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
           <p className="type-body font-semibold text-status-alert-fg [overflow-wrap:anywhere]">Sent back{v.note ? `: ${v.note}` : ". Fix it and send again."}</p>
         ) : null}
       </div>
-      <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2) }} draftKey={`visit:${v.assignmentId}`} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={send} onClose={onClose} />
+      <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2) }} draftKey={`visit:${v.assignmentId}`} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={(a) => send(a)} onClose={onClose} />
+      {patient ? (
+        <DetailsFound
+          found={patient}
+          busy={again}
+          onFalseAlarm={() => {
+            const a = last.current;
+            if (!a || again) return;
+            setAgain(true);
+            setAgainError(null);
+            void send(a, true)
+              .then((r) => (r.ok ? undefined : setAgainError(r.error)))
+              .finally(() => setAgain(false));
+          }}
+        />
+      ) : null}
+      {againError ? (
+        <p role="alert" className="type-small font-semibold text-status-alert-fg">
+          {againError}
+        </p>
+      ) : null}
     </section>
   );
 }

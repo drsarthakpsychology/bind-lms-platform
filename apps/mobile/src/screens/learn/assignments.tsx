@@ -1,3 +1,4 @@
+import { SochSpot } from "@/soch";
 import { Stack } from "expo-router";
 import { pushOnce } from "@/api/prefetch";
 import { Ban, Check, Clock, NotebookPen, RotateCcw } from "lucide-react-native";
@@ -75,7 +76,7 @@ export function AssignmentsBody({ items, now }: { items: AssignmentRow[]; now: n
   const { redo, todo, sent, checked } = groupRows(items);
   const words = listWords(hasTaskKinds(items));
   const meta = (a: AssignmentRow) => [`Week ${a.week}`, a.lessonTitle].filter(Boolean).join(" · ");
-  if (!items.length) return <QuietEmpty testID="assignments-empty" art={<Jyo pose="resting" size={64} />} title="No assignments yet" body="When a lecture has one, it shows here with its due date." />;
+  if (!items.length) return <QuietEmpty testID="assignments-empty" art={<SochSpot place="clear" size={88} fallback={<Jyo pose="resting" size={64} />} />} title="No assignments yet" body="When a lecture has one, it shows here with its due date." />;
   const stone = (a: AssignmentRow, again: boolean) => {
     const due = dueWord(a.dueAt, now);
     const late = !!due && due.startsWith("Was");

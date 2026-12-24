@@ -6,7 +6,7 @@ import { AlertTriangle, ArrowDown, ArrowRight, ArrowUp, Check, DoorOpen, FileTex
 import { cn } from "@/lib/utils";
 import { LearnLink } from "@/lib/games/ui/learn-link";
 import { clock } from "@/lib/games-sims/common";
-import { escapeXp, HINT_AFTER, PENALTY_S, teamTime, type EscState, type RaceRow } from "@/lib/games-sims/escape/engine";
+import { HINT_AFTER, PENALTY_S, teamTime, type EscState, type RaceRow } from "@/lib/games-sims/escape/engine";
 import { STAGE_LABEL, type OpenedDoor, type PublicDoor, type RoomCard, type RoomView } from "@/lib/games-sims/escape/types";
 import { TEAM_LIMITS } from "@/lib/games-sims/teams";
 import { Btn, buzz, Kbd, motionCss as m, Panel, Pill, Stat, useHotkeys } from "@/lib/games-sims/ui/kit";
@@ -511,7 +511,6 @@ function Practice({ room: roomId, start, startedAt, actions, onExit, onAgain, on
   const [opened, setOpened] = React.useState<number | null>(null);
   const [finishedAt, setFinishedAt] = React.useState<number | null>(null);
   const [serverMs, setServerMs] = React.useState<number | null>(null);
-  const [xp, setXp] = React.useState<number | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [lost, setLost] = React.useState<string | null>(null);
   /** One answer in flight at a time, so a double tap counts once. */
@@ -553,13 +552,12 @@ function Practice({ room: roomId, start, startedAt, actions, onExit, onAgain, on
       if (r.state.done) {
         setFinishedAt(Date.now());
         setServerMs(r.ms ?? null);
-        setXp(r.xp ?? 0);
         if (r.xp) creditServerPlay(r.xp);
       }
     }
   }
 
-  if (st.done && opened === null) return <Escaped room={room} ms={ms} wrong={st.wrong} xp={xp} onExit={onExit} onAgain={onAgain} onNext={onNext} />;
+  if (st.done && opened === null) return <Escaped room={room} ms={ms} wrong={st.wrong} onExit={onExit} onAgain={onAgain} onNext={onNext} />;
 
   const shown = opened !== null ? room.opened[opened] : null;
   const door = room.door;
@@ -668,7 +666,7 @@ function TeamRun({ teamId, actions, onExit }: { teamId: string; actions: Actions
   }
 
   const showOpened = feedback?.ok && feedback.stage < (st.done ? room.doors : st.stage);
-  if (st.done && !showOpened) return <Escaped room={room} ms={ms} wrong={st.wrong} xp={view.xp} onExit={onExit} race={view.race} teamLine={`${view.name}: ${view.members.map((x) => x.name).join(", ")}`} />;
+  if (st.done && !showOpened) return <Escaped room={room} ms={ms} wrong={st.wrong} onExit={onExit} race={view.race} teamLine={`${view.name}: ${view.members.map((x) => x.name).join(", ")}`} />;
 
   const stage = showOpened ? feedback!.stage : st.stage;
   const shown = showOpened ? room.opened[stage] : null;
@@ -772,7 +770,7 @@ function RaceBoard({ rows }: { rows: RaceRow[] }) {
   );
 }
 
-function Escaped({ room, ms, wrong, xp, onExit, onAgain, onNext, race, teamLine }: { room: RoomView; ms: number; wrong: number; xp: number | null; onExit: () => void; onAgain?: () => void; onNext?: () => void; race?: RaceRow[]; teamLine?: string }) {
+function Escaped({ room, ms, wrong, onExit, onAgain, onNext, race, teamLine }: { room: RoomView; ms: number; wrong: number; onExit: () => void; onAgain?: () => void; onNext?: () => void; race?: RaceRow[]; teamLine?: string }) {
   const primary = onNext ?? onAgain;
   useHotkeys(primary ? { Enter: primary } : {});
   const n = room.doors;
@@ -792,9 +790,7 @@ function Escaped({ room, ms, wrong, xp, onExit, onAgain, onNext, race, teamLine 
         <Stat label="Time" value={clock(ms)} />
         <Stat label="Doors" value={n} />
         <Stat label="Wrong tries" value={wrong} />
-        <Stat label="XP earned" value={xp === null ? "…" : `+${xp}`} />
       </div>
-      {xp === 0 ? <p className="text-caption text-muted-foreground">XP couldn&apos;t be saved this time (it would have been {escapeXp(ms, wrong)}).</p> : null}
       <section className="space-y-2">
         <h2 className="text-body-strong">The case, door by door</h2>
         <ol className={cn("space-y-2", m.stagger)}>

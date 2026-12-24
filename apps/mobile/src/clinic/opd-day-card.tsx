@@ -12,12 +12,12 @@ import { alsoWords, OPD_BUTTON, opdDay, opdSteps, PDF_HOW, travelWords, whoWords
 import type { OpdVisitRound } from "./safe";
 import type { OpdVisitStatus } from "./contract";
 
-const STATE: Record<OpdVisitStatus, OpdDayVisit["state"]> = { upcoming: "upcoming", today: "today", to_log: "due", sent: "due", logged: "done", absent: "missed", leave: "on_leave" };
+const STATE: Record<OpdVisitStatus, OpdDayVisit["state"]> = { upcoming: "upcoming", today: "today", to_log: "due", unmarked: "due", sent: "due", logged: "done", absent: "missed", leave: "on_leave" };
 
 /** The card's data from my OPD days. `note`: why the day was sent back. */
 export type OpdDayData = OpdDay & { today: string; note: string | null };
 export function opdDayData(visits: readonly OpdVisitRound[], today: string, minute: number): OpdDayData | null {
-  const days = visits.map((v): OpdDayVisit => ({ id: v.id, date: v.date, start: v.start || null, end: v.end || null, state: v.state ?? STATE[v.status], sent: v.status === "sent", back: v.back, who: v.teamMateNames, travel: v.travelsWith }));
+  const days = visits.map((v): OpdDayVisit => ({ id: v.id, date: v.date, start: v.start || null, end: v.end || null, state: v.state ?? STATE[v.status], sent: v.status === "sent", back: v.back, notMarked: v.status === "unmarked", who: v.teamMateNames, travel: v.travelsWith }));
   const day = opdDay(days, today, minute);
   return day && { ...day, today, note: visits.find((v) => v.id === day.id)?.backNote ?? null };
 }

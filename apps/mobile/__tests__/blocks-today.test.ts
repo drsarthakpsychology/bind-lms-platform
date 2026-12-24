@@ -55,7 +55,7 @@ describe("Today's tiles", () => {
   });
 
   it("the certificate percent is the batch's own, 75 until one is set", () => {
-    expect([neededPct(undefined), neededPct(80), neededPct(0), neededPct("90"), neededPct(400)]).toEqual([75, 80, 0, 75, 75]);
+    expect([neededPct(undefined), neededPct(80), neededPct(0), neededPct("90"), neededPct(400)]).toEqual([80, 80, 0, 80, 80]);
   });
 
   it("a saved page says when it came from the server", () => {

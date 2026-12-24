@@ -22,7 +22,7 @@ import { AdminReviewScreen } from "@/admin/screens/review";
 import { AdminSystemScreen, keyLabelProblem } from "@/admin/screens/system";
 import { mock } from "@/api/mock/server";
 import { session } from "@/auth";
-import { render } from "./utils";
+import { pickFilter, render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
 
@@ -59,7 +59,7 @@ describe("never crash on what the server sends", () => {
 
   it("a row with only an id still draws", () => {
     const r = safeRow({ id: "u1", email: "riya@example.com", flags: ["login", "made-up"], cohorts: [{ id: "c2" }, null] });
-    expect(r).toMatchObject({ name: "riya", flags: ["login"], cohorts: [{ id: "c2", name: "Cohort" }], presence: "never" });
+    expect(r).toMatchObject({ name: "riya", flags: ["login"], cohorts: [{ id: "c2", name: "Batch" }], presence: "never" });
   });
 
   it("Home draws from an almost empty answer", async () => {
@@ -68,7 +68,7 @@ describe("never crash on what the server sends", () => {
     // result does not depend on whether the mock server answered them yet.
     const empty = (data: unknown) => ({ data }) as never;
     const spies = [
-      jest.spyOn(clinicApi, "useAdminClinicToday").mockReturnValue(empty({ pendingLeaves: 0, logsDue: 0 })),
+      jest.spyOn(clinicApi, "useBatchesToday").mockReturnValue({ list: [], many: false, loading: false }),
       jest.spyOn(adminLive, "useFailedEmails").mockReturnValue(empty({ items: [] })),
       jest.spyOn(adminLive, "useWallReports").mockReturnValue(empty([])),
     ];
@@ -90,7 +90,8 @@ describe("never crash on what the server sends", () => {
 
 describe("Home to-do links", () => {
   it("open the app's own screen, or the website when the app has none", () => {
-    expect(todoHref("/admin/inbox")).toEqual({ app: "/admin/messages" });
+    expect(todoHref("/admin/inbox")).toEqual({ app: "/admin/doubts" });
+    expect(todoHref("/admin/doubts?view=concerns")).toEqual({ app: "/admin/doubts?view=complaint" });
     expect(todoHref("/admin/submissions")).toEqual({ app: "/admin/review" });
     expect(todoHref("/admin/students/logins")).toEqual({ app: "/admin/students?flag=login" });
     expect(todoHref("/admin/activity?view=behind")).toEqual({ app: "/admin/activity?view=behind" });
@@ -128,8 +129,7 @@ describe("as a Super Admin", () => {
     await fireEvent.press(screen.getByTestId("grade-approve"));
     await waitFor(() => expect(adminMock.state().submissions.find((x) => x.id === "s1")?.reviewed).toBe("approved"));
     await fireEvent.press(await screen.findByTestId("sub-s2"));
-    await fireEvent.press(screen.getByTestId("grade-save"));
-    expect(screen.getByText("Write feedback, or approve it as it is.")).toBeTruthy();
+    expect(screen.queryByTestId("grade-save")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("grade-feedback"), "Good notes. Add the mood rating.");
     await fireEvent.press(screen.getByTestId("grade-save"));
     await waitFor(() => expect(adminMock.state().submissions.find((x) => x.id === "s2")).toMatchObject({ reviewed: "returned", grade: null }));
@@ -139,7 +139,7 @@ describe("as a Super Admin", () => {
     params.mockReturnValue({ id: "f1" });
     await render(<AdminFormScreen />);
     await screen.findByTestId("resp-fr1");
-    await fireEvent.press(screen.getByTestId("form-show-no"));
+    await pickFilter("form-filter", "form-show-no");
     await waitFor(() => expect(screen.queryByTestId("resp-fr2")).toBeNull());
     await fireEvent.press(screen.getByTestId("form-email-all"));
     await fireEvent.changeText(screen.getByTestId("contact-subject"), "Your place in Cohort Two");
@@ -154,7 +154,7 @@ describe("as a Super Admin", () => {
   it("Certificates: filter to badges, and a correction opens the studio filled in", async () => {
     await render(<AdminCertificatesScreen />);
     await screen.findByTestId("cert-VIBHA-C2-0142-SR");
-    await fireEvent.press(screen.getByTestId("certs-show-badge"));
+    await pickFilter("certs-filter", "certs-show-badge");
     await waitFor(() => expect(screen.queryByTestId("cert-VIBHA-C2-0142-SR")).toBeNull());
     expect(screen.getByTestId("cert-VIBHA-C2-0123-BD")).toBeTruthy();
     expect(correctHref(certFrom({ credentialId: "A-1", userId: "u1", kind: "completion", title: "Foundations" }))).toBe("/admin/certificates/new?replaces=A-1&to=u1&title=Foundations&kind=completion");
@@ -171,8 +171,9 @@ describe("as a Super Admin", () => {
     await fireEvent.press(screen.getByTestId("key-create"));
     expect((await screen.findByTestId("key-plain")).props.children).toMatch(/^vibha_sk_/);
     await fireEvent.press(screen.getByTestId("key-done"));
-    await fireEvent.press(screen.getByTestId("key-revoke-k1"));
-    await fireEvent.press(screen.getByTestId("confirm-go"));
+    await fireEvent.press(screen.getByTestId("key-more-k1"));
+    await fireEvent.press(await screen.findByTestId("key-revoke-k1"));
+    await fireEvent.press(await screen.findByTestId("confirm-go"));
     await waitFor(() => expect(adminMock.state().keys.find((k) => k.id === "k1")?.revokedAt).toBeTruthy());
   });
 
@@ -191,7 +192,7 @@ describe("as a view-only admin", () => {
     await render(<AdminSystemScreen />);
     await screen.findByTestId("key-k1");
     expect(screen.queryByTestId("key-make")).toBeNull();
-    expect(screen.queryByTestId("key-revoke-k1")).toBeNull();
+    expect(screen.queryByTestId("key-more-k1")).toBeNull();
   });
 
   it("the server refuses a view admin's key", async () => {

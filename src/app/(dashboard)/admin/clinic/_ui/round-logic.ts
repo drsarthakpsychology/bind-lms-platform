@@ -5,6 +5,12 @@ import { ONE_TEAM } from "@/lib/clinic/one-team";
 import { TEAM_RULE } from "@/lib/clinic/team-plan";
 import { addDays, weekday } from "@/lib/clinic/time";
 
+/** The newest published round: the current one, or the last one while the next period takes answers. */
+export function publishedId(a: ClinicRoundAdmin): string | null {
+  if (a.round?.status === "published") return a.round.id;
+  return a.history[0]?.id ?? null;
+}
+
 /**
  * Plain words and small sums for the OPD schedule screens (admin). No React,
  * so tests read them directly. No dashes.
@@ -229,23 +235,23 @@ export const INVITE = {
   add: "Add these students",
   adding: "Adding",
   openBoxLabel: "Invite students by email (optional)",
-  noListWarn: "Everyone in the cohort can see this form.",
-  noListAsk: "No invite list. Every student in this cohort, including online-only students, will see the form. Open anyway?",
+  noListWarn: "Everyone in the batch can see this form.",
+  noListAsk: "No invite list. Every student in this batch, including online-only students, will see the form. Open anyway?",
   openAnyway: "Open anyway",
   addFirst: "Add emails first",
   clear: "Clear the list",
   clearAsk: "Clear the list?",
   clearBody: "Nobody will see the form until you invite students.",
   emptyList: "Nobody can see this form until you invite students.",
-  everyone: "Let every student in the cohort answer",
-  everyoneAsk: "Let every student in the cohort answer?",
-  everyoneBody: "Every student in this cohort, including online-only students, will see the form.",
+  everyone: "Let every student in the batch answer",
+  everyoneAsk: "Let every student in the batch answer?",
+  everyoneBody: "Every student in this batch, including online-only students, will see the form.",
   remove: "Remove from list",
   unlock: "Let them change it",
   notFound: "Not found",
-  notInCohort: "Not in this cohort",
+  notInCohort: "Not in this batch",
   filterInvited: "Invited",
-  filterAll: "Everyone in cohort",
+  filterAll: "Everyone in batch",
 } as const;
 
 /** Everyone mode with a kept list: what adding students does. */
@@ -268,7 +274,7 @@ export function inviteLines(r: NonNullable<ClinicRoundAdmin["inviteResult"]>): s
   const out = [`Added ${plural(r.added, "student", "students")}.`];
   if (r.already) out.push(`${plural(r.already, "student was", "students were")} already on the list.`);
   if (r.notFound.length) out.push(`${plural(r.notFound.length, "email was", "emails were")} not found.`);
-  if (r.notInCohort.length) out.push(`${plural(r.notInCohort.length, "email belongs", "emails belong")} to someone not in this cohort.`);
+  if (r.notInCohort.length) out.push(`${plural(r.notInCohort.length, "email belongs", "emails belong")} to someone not in this batch.`);
   return out;
 }
 

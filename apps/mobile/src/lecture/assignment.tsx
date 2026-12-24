@@ -10,6 +10,8 @@ import { keys } from "@/api/queries";
 import { api } from "@/auth";
 import { Button, Chips, Field, OptionRow, Stone, T, useDoneFlash } from "@/ds";
 import { toast } from "@/ds/toast";
+import { DetailsFound, patientOf } from "@/forms/details-found";
+import type { PatientDetail } from "@/lib/patient-details";
 import { useDraft } from "@/lib/drafts";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
@@ -110,6 +112,7 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
   const [text, setText] = React.useState(a?.submission?.text ?? "");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
   const [openedAt] = React.useState(() => Date.now());
   // The typed answer stays on the phone until it is handed in (Back or the app closing keeps it).
   const draft = useDraft(a && a.submissionType === "text" ? `task:${a.id}` : null, { text: text !== (a?.submission?.text ?? "") ? text : "" }, (d) => {
@@ -149,19 +152,22 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
       setBusy(false);
     }
   };
-  async function submit() {
+  async function submit(falseAlarm = false) {
     if (!a) return;
     if (text.trim().length < 20) return setError("Write at least a few sentences.");
     setBusy(true);
     setError(null);
+    setPatient(null);
     try {
-      const r = await api.post<SubmitResult>(`/assignments/${encodeURIComponent(a.id)}/text`, { text: text.trim() });
+      const r = await api.post<SubmitResult>(`/assignments/${encodeURIComponent(a.id)}/text`, { text: text.trim(), ...(falseAlarm ? { falseAlarm: true } : {}) });
       draft.clear();
       haptic.success();
       handedIn(submissionView(r?.submission));
     } catch (e) {
       haptic.warn();
-      setError(messageOf(e));
+      const found = patientOf(e);
+      if (found) setPatient(found);
+      else setError(messageOf(e));
     } finally {
       setBusy(false);
     }
@@ -194,7 +200,8 @@ function LegacyAssignment({ lecture, bare }: { lecture: LectureDetail; bare?: bo
       ) : null}
       {a.submissionType === "text" && (!sub || sub.editable) ? (
         <>
-          <Field label="Your answer" value={text} onChangeText={setText} area error={error} maxLength={50000} testID="assignment-text" />
+          <Field label="Your answer" value={text} onChangeText={(v) => { setPatient(null); setText(v); }} area error={error} maxLength={50000} testID="assignment-text" />
+          {patient ? <DetailsFound found={patient} busy={busy} onFalseAlarm={() => void submit(true)} testID="assignment-patient" /> : null}
           {inFooter ? null : <Button label={sub ? "Hand in again" : "Hand in"} busy={busy} needsServer onPress={() => submit()} testID="assignment-submit" />}
         </>
       ) : closed && !sub ? (
@@ -478,6 +485,7 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
   const [editing, setEditing] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
   const [tried, setTried] = React.useState(false);
   const [link, setLink] = React.useState(() => (state === "redo" ? "" : (sentLink(a.submission) ?? "")));
   const [text, setText] = React.useState(() => (a.kind === "quiz" || sentLink(a.submission) ? "" : (a.submission?.text ?? "")));
@@ -547,13 +555,16 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
     const before = a.submission ?? null;
     setBusy(true);
     setError(null);
+    setPatient(null);
     if (guess) setSubmission(guess);
     try {
       done(await call(), guess);
     } catch (e) {
       if (guess) setSubmission(before);
       haptic.warn();
-      setError(reasonOf(e));
+      const found = patientOf(e);
+      if (found) setPatient(found);
+      else setError(reasonOf(e));
     } finally {
       setBusy(false);
     }
@@ -578,7 +589,7 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
       }
     });
   };
-  const sendText = () => {
+  const sendText = (falseAlarm = false) => {
     setTried(true);
     const t = text.trim();
     if (!t) {
@@ -591,7 +602,7 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
       return setError(problem);
     }
     void run(optimistic({ text: t }), async () => {
-      const r = (await api.post<{ submission?: unknown }>(`/assignments/${id}/text`, { text: t }))?.submission;
+      const r = (await api.post<{ submission?: unknown }>(`/assignments/${id}/text`, { text: t, ...(falseAlarm ? { falseAlarm: true } : {}) }))?.submission;
       draft.clear();
       return r;
     });
@@ -608,7 +619,7 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
       return r?.submission;
     });
   };
-  const send = mode === "link" ? sendLink : mode === "text" ? sendText : sendQuiz;
+  const send = mode === "link" ? sendLink : mode === "text" ? () => sendText() : sendQuiz;
   const label = mode === "quiz" ? "Send answers" : state === "redo" ? "Send again" : editing ? (mode === "link" ? "Send new link" : "Send the change") : "Send";
   const footerOn = (open && mode !== "file") || sent;
   const inFooter = useFooterAction(footerOn ? { label, busy, done: sent, doneLabel: "Sent", needsServer: true, onPress: send, testID: "task-send" } : null);
@@ -675,6 +686,7 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
             onChangeText={(v) => {
               setText(v);
               setError(null);
+              setPatient(null);
             }}
             area
             maxLength={50000}
@@ -684,6 +696,7 @@ export function TaskPart({ lecture, a, bare }: { lecture: LectureDetail; a: Assi
           <T v="small" tone={a.maxWords && words > a.maxWords ? "danger" : "muted"} num accessibilityLiveRegion="polite" testID="task-word-count">
             {wordLine(words, a.minWords, a.maxWords)}
           </T>
+          {patient ? <DetailsFound found={patient} busy={busy} onFalseAlarm={() => sendText(true)} testID="task-patient" /> : null}
         </View>
       );
     if (mode === "quiz")

@@ -5,7 +5,7 @@ import { Bus, Clock } from "lucide-react";
 import { BackLink, primaryButton, quietButton } from "@/components/ds/parts";
 import { KitForm, sayAnswer, type SendResult } from "@/components/forms/kit-form";
 import { SentScreen } from "@/components/forms/kit";
-import { HELD_FIELDS, heldBody, sameAsLast, TRAVEL_FIELDS, travelAnswers, travelBody, travelErrors, type HeldUpBody, type MyTravel, type TravelBody, type TravelItem } from "@/lib/forms/travel";
+import { HELD_FIELDS, heldBody, linkedLine, namesTogether, sameAsLast, travelAnswers, travelBody, travelErrors, travelFields, type HeldUpBody, type MyTravel, type TravelBody, type TravelItem } from "@/lib/forms/travel";
 import { travelWords } from "@/lib/clinic/opd-day";
 import { cn } from "@/lib/utils";
 import { dayLong } from "./format";
@@ -14,9 +14,9 @@ type Res = { ok: true; data: MyTravel } | { ok: false; error: string };
 type Actions = { travel: (b: TravelBody) => Promise<Res>; heldUp: (b: HeldUpBody) => Promise<Res> };
 
 /** Travel details in one short line: "With Asha K. 2 guests. Back 5 January 2027, 6:30 pm." */
-export function travelLine(i: Pick<TravelItem, "partner" | "guests" | "returnOn" | "returnTime">): string {
+export function travelLine(i: Pick<TravelItem, "partner" | "guests" | "returnOn" | "returnTime">, linked?: readonly string[]): string {
   const back = [i.returnOn ? sayAnswer({ type: "date" }, i.returnOn) : "", i.returnTime ? sayAnswer({ type: "time" }, i.returnTime) : ""].filter(Boolean).join(", ");
-  return [i.partner ? `With ${i.partner}` : "Coming alone", i.guests ? `${i.guests} ${i.guests === 1 ? "guest" : "guests"}` : "", back ? `Back ${back}` : ""].filter(Boolean).join(". ") + ".";
+  return [linked?.length ? `With ${namesTogether(linked)}` : i.partner ? `With ${i.partner}` : "Coming alone", i.guests ? `${i.guests} ${i.guests === 1 ? "guest" : "guests"}` : "", back ? `Back ${back}` : ""].filter(Boolean).join(". ") + ".";
 }
 
 /** My days to come: fill in travel for each, and say I am held up on the day itself. */
@@ -40,7 +40,7 @@ export function TravelView({ first, actions, late = false }: { first: MyTravel; 
     if (!data.last) return;
     setBusy(date);
     setErr(null);
-    const r = await actions.travel(sameAsLast(data.last, date, data.partners?.[date])).catch(() => ({ ok: false as const, error: "Could not reach the server. Try again." }));
+    const r = await actions.travel(sameAsLast(data.last, date, data.linked)).catch(() => ({ ok: false as const, error: "Could not reach the server. Try again." }));
     setBusy(null);
     if (r.ok) setData(r.data);
     else setErr({ date, text: r.error });
@@ -63,15 +63,16 @@ export function TravelView({ first, actions, late = false }: { first: MyTravel; 
           {dayLong(open.date)}
           {day ? `, ${day.title}` : ""}
         </p>
+        {open.kind === "travel" && data.linked?.length ? <p className="mb-6 rounded-[var(--ds-radius)] bg-[var(--tile-wash)] px-4 py-3 type-body [overflow-wrap:anywhere]">{linkedLine(data.linked)}</p> : null}
         {open.kind === "travel" ? (
           <KitForm
-            fields={TRAVEL_FIELDS}
-            initial={travelAnswers(item(open.date), data.partners?.[open.date])}
+            fields={travelFields(data.linked)}
+            initial={travelAnswers(item(open.date))}
             draftKey={`travel:${open.date}`}
             onSend={async (a) => {
               const errors = travelErrors(open.date, a);
               if (Object.keys(errors).length) return { ok: false, error: "Please check the answers marked below.", errors };
-              return send(actions.travel(travelBody(open.date, a)));
+              return send(actions.travel(travelBody(open.date, a, data.linked?.length ? { partner: item(open.date)?.partner ?? null } : undefined)));
             }}
           />
         ) : (
@@ -99,8 +100,8 @@ export function TravelView({ first, actions, late = false }: { first: MyTravel; 
               <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{d.title}</p>
               {travel ? <p className="mt-1 type-small font-semibold [overflow-wrap:anywhere]">{travel}</p> : null}
               {i?.held ? <p className="mt-3 type-small font-semibold">Held up: {i.held.reason}. Reaching at {sayAnswer({ type: "time" }, i.held.newTime)}.</p> : null}
-              {i?.filled ? <p className="mt-3 type-small [overflow-wrap:anywhere]">{travelLine(i)}</p> : null}
-              {!i?.filled && data.last ? <p className="mt-3 type-small text-muted-foreground [overflow-wrap:anywhere]">Last time: {travelLine(data.last)}</p> : null}
+              {i?.filled ? <p className="mt-3 type-small [overflow-wrap:anywhere]">{travelLine(i, data.linked)}</p> : null}
+              {!i?.filled && data.last ? <p className="mt-3 type-small text-muted-foreground [overflow-wrap:anywhere]">Last time: {travelLine(data.last, data.linked)}</p> : null}
               {err?.date === d.date ? (
                 <p role="alert" className="mt-3 type-small text-status-alert-fg">
                   {err.text}

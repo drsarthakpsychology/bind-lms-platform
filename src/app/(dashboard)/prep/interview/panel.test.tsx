@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const reveal = vi.fn(async () => ({ modelAnswer: "A strong model answer.", mustCover: ["Point one", "Point two"], redFlags: ["Red flag one"] }));
@@ -16,8 +16,12 @@ vi.mock("../actions", () => ({
 }));
 
 import { InterviewPanel } from "./panel";
+import { clearDraft as dropDraft } from "@/lib/drafts/store";
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  window.localStorage.clear();
+});
 
 describe("InterviewPanel", () => {
   it("asks, follows up, saves the answer per question, then completes after the last", async () => {
@@ -61,15 +65,14 @@ describe("InterviewPanel", () => {
     const q2 = { id: "q2", category: "Subject knowledge", question: "What is neuroplasticity?", followUp: null };
     render(
       <InterviewPanel
-        questions={[q1, q2]}
+        questions={[]}
         saving
-        resume={{ sessionId: "sess-12345", items: [{ id: "q1", answer: "Because I care", covered: ["Point one"], flags: [], feedback: null, pct: 50 }] }}
+        resume={{ sessionId: "sess-12345", at: 1, questions: [q1, q2], items: [{ id: "q1", answer: "Because I care", covered: ["Point one"], flags: [], feedback: null, pct: 50 }] }}
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Resume/ }));
-    // Lands on the first question without a saved answer.
-    expect(screen.getByText("Question 2 of 2")).toBeInTheDocument();
+    // Opens by itself on the first question without a finished answer.
+    await screen.findByText("Question 2 of 2");
 
     fireEvent.change(screen.getByLabelText("Your answer"), { target: { value: "The brain rewires itself" } });
     fireEvent.click(screen.getByRole("button", { name: /I've answered/ }));
@@ -93,5 +96,56 @@ describe("InterviewPanel", () => {
     expect(q1Calls[0][0]).toMatchObject({ answer: "Because I care deeply", covered: ["Point one"] });
     expect(screen.getAllByText("Why clinical psychology?")).toHaveLength(1);
     expect(screen.getAllByText("What is neuroplasticity?")).toHaveLength(1);
+  });
+
+  const q1 = { id: "q1", category: "About you", question: "Why clinical psychology?", followUp: "Why now?" };
+  const q2 = { id: "q2", category: "Subject knowledge", question: "What is neuroplasticity?", followUp: null };
+  const panel = (over: object = {}) => <InterviewPanel questions={[q1, q2]} saving userId="u1" {...over} />;
+  const type = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+  it("the page closed in the middle: the same question, stage and words, even with new questions from the server", async () => {
+    render(panel());
+    fireEvent.click(screen.getByRole("button", { name: /Start/ }));
+    type("Your answer", "Because I want to help");
+    fireEvent.click(screen.getByRole("button", { name: /I've answered/ }));
+    type("Your answer to the follow-up", "Now is the ti");
+    cleanup();
+    render(panel({ questions: [{ ...q2, id: "q9" }] }));
+    expect(await screen.findByLabelText("Your answer to the follow-up")).toHaveValue("Now is the ti");
+    expect(screen.getByText("Question 1 of 2")).toBeInTheDocument();
+    cleanup();
+    // Another student on this computer, or an interview already finished on the phone.
+    render(panel({ userId: "u2" }));
+    await act(async () => void (await new Promise((r) => setTimeout(r, 5))));
+    expect(screen.getByRole("button", { name: /Start/ })).toBeInTheDocument();
+  });
+
+  it("words typed go to the account when the page is hidden, with the whole panel, and another device opens on them", async () => {
+    render(panel());
+    fireEvent.click(screen.getByRole("button", { name: /Start/ }));
+    type("Your answer", "Half a thou");
+    Object.defineProperty(document, "visibilityState", { value: "hidden", configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
+    expect(saveQ).toHaveBeenCalledTimes(1);
+    const sent = saveQ.mock.calls[0][0] as { sessionId: string; answer: string };
+    expect(sent).toMatchObject({ questionId: "q1", answer: "Half a thou", panel: ["q1", "q2"], open: true });
+    cleanup();
+    dropDraft("interview:u1");
+    const blank = { covered: [], flags: [], feedback: null, pct: 0, open: true };
+    render(panel({ resume: { sessionId: sent.sessionId, at: 1, questions: [q1, q2], items: [{ id: "q1", answer: sent.answer, ...blank }, { id: "q2", answer: "", ...blank }] } }));
+    expect(await screen.findByLabelText("Your answer")).toHaveValue("Half a thou");
+  });
+
+  it("Start again closes the old one and begins empty", async () => {
+    render(panel());
+    fireEvent.click(screen.getByRole("button", { name: /Start/ }));
+    type("Your answer", "Because I want to help");
+    cleanup();
+    render(panel());
+    fireEvent.click(await screen.findByRole("button", { name: /Start again/ }));
+    expect(screen.getByLabelText("Your answer")).toHaveValue("");
+    expect(complete).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/back where you stopped/)).toBeNull();
   });
 });

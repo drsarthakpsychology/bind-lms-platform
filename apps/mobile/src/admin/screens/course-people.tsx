@@ -9,14 +9,14 @@ import { Check, Plus } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Field, Row, RowsSkeleton, Sheet, T } from "@/ds";
+import { Button, Field, Row, RowsSkeleton, screenList, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { useAdminAction } from "../api";
 import type { CoursePeopleCohort, CoursePeopleData, CoursePersonRow } from "../contract";
-import { FilterChips, Loaded, Notice, OptionRow, Quiet, SearchBox, SmallButton } from "../kit";
+import { FilterChips, Loaded, MoreRows, Notice, OptionRow, Quiet, SearchBox, SmallButton } from "../kit";
 import { cohortNameProblem, opsCalls, useCoursePeople } from "../ops";
 import { useAdminRole } from "../role";
-import { ControlSwitch, EmptyState, Panel } from "../ui";
+import { ControlSwitch, EmptyState, ListRow, Panel } from "../ui";
 
 type Undo = { line: string; undo: () => Promise<unknown> };
 type Tab = "in" | "out";
@@ -27,7 +27,7 @@ const label = (p: CoursePersonRow) => p.name?.trim() || p.email || "Student";
 export function cohortLine(p: CoursePersonRow, cohorts: readonly CoursePeopleCohort[]): string {
   const names = p.cohortIds.map((id) => cohorts.find((c) => c.id === id)?.name).filter(Boolean);
   if (!p.enrolled) return p.email;
-  return [p.email, names.length ? names.join(", ") : "No cohort"].filter(Boolean).join(" · ");
+  return [p.email, names.length ? names.join(", ") : "No batch"].filter(Boolean).join(" · ");
 }
 
 /** People on one tab, matching the search (name or email). Pure. */
@@ -51,9 +51,9 @@ const running = (cohorts: readonly CoursePeopleCohort[]) => cohorts.filter((c) =
 function CohortChoice({ cohorts, value, onChange, testID }: { cohorts: readonly CoursePeopleCohort[]; value: string; onChange: (v: string) => void; testID: string }) {
   if (!running(cohorts).length) return null;
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel="Cohort" style={{ gap: space[1] }} testID={testID}>
-      <T v="bodyStrong">Cohort</T>
-      <OptionRow label="No cohort" on={!value} onPress={() => onChange("")} testID={`${testID}-none`} />
+    <View accessibilityRole="radiogroup" accessibilityLabel="Batch" style={{ gap: space[1] }} testID={testID}>
+      <T v="bodyStrong">Batch</T>
+      <OptionRow label="No batch" on={!value} onPress={() => onChange("")} testID={`${testID}-none`} />
       {running(cohorts).map((c) => (
         <OptionRow key={c.id} label={c.name} meta={c.status === "active" ? "Running" : "Starting soon"} on={value === c.id} onPress={() => onChange(c.id)} testID={`${testID}-${c.id}`} />
       ))}
@@ -68,7 +68,7 @@ function PersonView({ courseId, person, data, onBack, onUndo }: { courseId: stri
   const { run, busy } = useAdminAction();
   const [target, setTarget] = React.useState("");
   const name = label(person);
-  const nameOf = (id: string) => data.cohorts.find((c) => c.id === id)?.name ?? "the cohort";
+  const nameOf = (id: string) => data.cohorts.find((c) => c.id === id)?.name ?? "the batch";
 
   const pickCohort = async (to: string) => {
     const how = cohortPick(person, to);
@@ -113,7 +113,7 @@ function PersonView({ courseId, person, data, onBack, onUndo }: { courseId: stri
         <>
           {data.cohortsReady && data.cohorts.length ? (
             <View accessibilityRole="radiogroup" accessibilityLabel={`${name}: cohort`} style={{ gap: space[1] }}>
-              <T v="bodyStrong">Cohort</T>
+              <T v="bodyStrong">Batch</T>
               {data.cohorts.map((c) => {
                 const on = person.cohortIds.includes(c.id);
                 const ended = c.status === "ended";
@@ -128,7 +128,7 @@ function PersonView({ courseId, person, data, onBack, onUndo }: { courseId: stri
               })}
             </View>
           ) : null}
-          {viewOnly ? null : <Button kind="danger" label="Remove from the course" busy={busy === "unenroll"} onPress={() => removeFromCourse()} testID="person-unenroll" />}
+          {viewOnly ? null : <MoreRows items={[{ label: busy === "unenroll" ? "Removing…" : "Remove from the course", meta: "You can undo it right after.", danger: true, onPress: () => (busy ? undefined : removeFromCourse()), testID: "person-unenroll" }]} testID="person-more" />}
         </>
       ) : viewOnly ? (
         <Quiet>Not in this course.</Quiet>
@@ -152,7 +152,7 @@ function NewCohort({ courseId }: { courseId: string }) {
   const [name, setName] = React.useState("");
   const [share, setShare] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  if (!open) return <Button kind="quiet" label="New cohort" icon={<Plus size={18} color={c.ink} />} onPress={() => setOpen(true)} testID="people-cohort-new" />;
+  if (!open) return <Button kind="quiet" label="New batch" icon={<Plus size={18} color={c.ink} />} onPress={() => setOpen(true)} testID="people-cohort-new" />;
   const make = async () => {
     const p = cohortNameProblem(name);
     if (p) return setError(p);
@@ -166,9 +166,9 @@ function NewCohort({ courseId }: { courseId: string }) {
   };
   return (
     <View style={{ gap: space[3] }} testID="people-cohort-form">
-      <Field label="Cohort name" value={name} onChangeText={setName} error={error} maxLength={80} testID="people-cohort-name" />
-      <ControlSwitch title="Share the lectures already in the course" meta="Off: this cohort sees only lectures you share with it later." value={share} onChange={setShare} testID="people-cohort-share" />
-      <Button label="Make the cohort" busy={busy === "cohort-new"} onPress={() => make()} testID="people-cohort-save" />
+      <Field label="Batch name" value={name} onChangeText={setName} error={error} maxLength={80} testID="people-cohort-name" />
+      <ControlSwitch title="Share the lectures already in the course" meta="Off: this batch sees only lectures you share with it later." value={share} onChange={setShare} testID="people-cohort-share" />
+      <Button label="Make the batch" busy={busy === "cohort-new"} onPress={() => make()} testID="people-cohort-save" />
       <Button kind="text" label="Close" onPress={() => setOpen(false)} />
     </View>
   );
@@ -224,13 +224,38 @@ export function CoursePeopleSheet({ courseId, title, onClose }: { courseId: stri
       },
     });
   };
+  const d = q.data ?? null;
+  const shown = d && !d.people.some((p) => p.id === personId) ? peopleShown(d.people, tab, search) : [];
+  const adding = tab === "out" && !viewOnly;
+  // Everyone in the course, but only the rows on the screen are drawn; what is picked is added from the foot of the sheet.
+  const list = screenList({
+    data: shown,
+    keyOf: (p) => p.id,
+    render: (p, i) => (
+      <ListRow index={i}>
+      {adding ? (
+        <Row title={label(p)} meta={p.name ? p.email : undefined} current={picked.has(p.id)} trailing={picked.has(p.id) ? <Check size={20} color={c.link} /> : undefined} onPress={() => toggle(p.id)} accessibilityLabel={`${label(p)}${picked.has(p.id) ? ", ticked" : ""}`} testID={`people-pick-${p.id}`} />
+      ) : (
+        <Row title={label(p)} meta={cohortLine(p, d?.cohorts ?? [])} chevron onPress={() => setPersonId(p.id)} testID={`people-${p.id}`} />
+      )}
+      </ListRow>
+    ),
+  });
+  const footer =
+    d && adding && picked.size ? (
+      <View style={{ gap: space[3] }} testID="people-add-many">
+        {d.cohortsReady ? <CohortChoice cohorts={d.cohorts} value={target} onChange={setTarget} testID="people-add-cohort" /> : null}
+        <Button label={picked.size === 1 ? "Add 1 student" : `Add ${picked.size} students`} busy={busy === "enroll-many"} onPress={() => addPicked()} testID="people-add-go" />
+      </View>
+    ) : (
+      <Button kind="text" full label="Close" onPress={onClose} />
+    );
   return (
-    <Sheet open onClose={onClose} title={`People in ${title}`} testID="people-sheet">
+    <Sheet open onClose={onClose} title={`People in ${title}`} testID="people-sheet" list={list} footer={footer}>
       <Loaded q={q} what="people" skeleton={<RowsSkeleton rows={5} />}>
         {(d) => {
           if (!d) return <Notice testID="people-old-server">Update the website to manage people from the app.</Notice>;
           const person = d.people.find((p) => p.id === personId) ?? null;
-          const shown = peopleShown(d.people, tab, search);
           const inCount = d.people.filter((p) => p.enrolled).length;
           return (
             <View style={{ gap: space[4] }}>
@@ -245,7 +270,7 @@ export function CoursePeopleSheet({ courseId, title, onClose }: { courseId: stri
                 <>
                   {d.cohortsReady ? (
                     <View style={{ gap: space[2] }}>
-                      <T v="bodyStrong">Cohorts</T>
+                      <T v="bodyStrong">Batches</T>
                       {d.cohorts.length ? (
                         <Panel rows>
                           {d.cohorts.map((co) => (
@@ -253,12 +278,12 @@ export function CoursePeopleSheet({ courseId, title, onClose }: { courseId: stri
                           ))}
                         </Panel>
                       ) : (
-                        <Quiet>No cohorts in this course yet.</Quiet>
+                        <Quiet>No batches in this course yet.</Quiet>
                       )}
                       {viewOnly ? null : <NewCohort courseId={courseId} />}
                     </View>
                   ) : (
-                    <Notice tone="warn">Cohorts need a database step first. You can still add and remove people.</Notice>
+                    <Notice tone="warn">Batches need a database update first. You can still add and remove people.</Notice>
                   )}
                   <FilterChips
                     label="Who"
@@ -274,29 +299,11 @@ export function CoursePeopleSheet({ courseId, title, onClose }: { courseId: stri
                     testID="people-tab"
                   />
                   <SearchBox value={search} onChange={setSearch} placeholder="Name or email" label="Find a student" testID="people-search" />
-                  {shown.length ? (
-                    <Panel rows>
-                      {shown.slice(0, 200).map((p) =>
-                        tab === "out" && !viewOnly ? (
-                          <Row key={p.id} title={label(p)} meta={p.name ? p.email : undefined} current={picked.has(p.id)} trailing={picked.has(p.id) ? <Check size={20} color={c.link} /> : undefined} onPress={() => toggle(p.id)} accessibilityLabel={`${label(p)}${picked.has(p.id) ? ", ticked" : ""}`} testID={`people-pick-${p.id}`} />
-                        ) : (
-                          <Row key={p.id} title={label(p)} meta={cohortLine(p, d.cohorts)} chevron onPress={() => setPersonId(p.id)} testID={`people-${p.id}`} />
-                        ),
-                      )}
-                    </Panel>
-                  ) : (
+                  {shown.length ? null : (
                     <EmptyState title={search ? "Nobody matches" : tab === "in" ? "Nobody in this course yet" : "Everyone is in this course"} body={search ? "Try part of the name or email." : tab === "in" ? "Open Not in it to add students." : "There is nobody left to add."} />
                   )}
-                  {shown.length > 200 ? <T v="small" tone="muted">Showing the first 200. Search to find someone else.</T> : null}
-                  {tab === "out" && picked.size && !viewOnly ? (
-                    <View style={{ gap: space[3] }} testID="people-add-many">
-                      {d.cohortsReady ? <CohortChoice cohorts={d.cohorts} value={target} onChange={setTarget} testID="people-add-cohort" /> : null}
-                      <Button label={picked.size === 1 ? "Add 1 student" : `Add ${picked.size} students`} busy={busy === "enroll-many"} onPress={() => addPicked()} testID="people-add-go" />
-                    </View>
-                  ) : null}
                 </>
               )}
-              <Button kind="text" full label="Close" onPress={onClose} />
             </View>
           );
         }}

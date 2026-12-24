@@ -244,7 +244,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
     options: ["0.60", "1.34", "1.90", "4.24"],
     answer: 1,
     explanation:
-      "SE(diff) = SD × √(2 − r₁ − r₂) = 3 × √(2 − .89 − .91) = 3 × √.20 = 3 × .447 = 1.34. The value 0.60 is 3 × .20, forgetting the square root. The value 1.90 is roughly √(SEM₁² + SEM₂²) computed with a wrong SEM. The value 4.24 is 3 × √2, the standard error of a difference if both reliabilities were zero.",
+      "SE(diff) = SD × √(2 − r₁ − r₂) = 3 × √(2 − .89 − .91) = 3 × √.20 = 3 × .447 = 1.34. The value 0.60 is 3 × .20, forgetting the square root. The value 1.90 is 1.34 × √2, which counts the errors of the two tests twice. The value 4.24 is 3 × √2, the standard error of a difference if both reliabilities were zero.",
     module: M,
     ref: "Anastasi & Urbina ch. 4",
   },
@@ -495,7 +495,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
     passage:
       "A new memory test was studied in one sample. Results: test-retest after 3 weeks, r = .82; split-half corrected by Spearman-Brown, r = .88; alternate forms given 3 weeks apart, r = .70; inter-scorer agreement on the recall protocols, r = .95.",
     options: [
-      "The alternate-form delayed coefficient is lowest because it includes error from both time sampling and content sampling",
+      "Delayed alternate forms is lowest because it carries two sources of error",
       "The test is invalid, because its coefficients disagree",
       "Inter-scorer agreement is highest, so scorer error is the main source of unreliability",
       "Split-half is highest because it includes time-sampling error",
@@ -724,7 +724,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
       "A verbal-learning test was given to 60 healthy older adults twice. With a 2-day interval the retest correlation was .92 and mean recall rose by 4 words. With a 6-month interval (different sample of 60) the retest correlation was .71 and mean recall rose by 1 word. The manual uses the 2-day coefficient as evidence of reliability.",
     options: [
       "The 2-day coefficient is the better estimate, because a shorter interval removes all error",
-      "The 2-day coefficient is probably inflated by memory and practice carry-over, while the 6-month coefficient also contains real change; the manual should report both and use alternate forms for repeated testing",
+      "Practice inflates the 2-day figure, so the manual should report both intervals",
       "The test is unreliable because the coefficients differ",
       "The rise in mean recall shows that the test has low internal consistency",
     ],
@@ -805,7 +805,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
     options: ["121.2 to 138.8", "118.2 to 135.8", "124.0 to 136.0", "127.0 to 133.0"],
     answer: 1,
     explanation:
-      "Estimated true score = M + r(X − M) = 100 + .9 × 30 = 127. SE(estimation) = 15 × √(.9 × .1) = 15 × .3 = 4.5. 95% CI = 127 ± 1.96 × 4.5 = 127 ± 8.8, so 118.2 to 135.8. The interval 121.2 to 138.8 centres on 130 with SEM 4.74, ignoring regression to the mean. 124 to 136 is 130 ± 6 and uses no standard formula. 127 to 133 mixes the estimated true score with the obtained score and is far too narrow.",
+      "Estimated true score = M + r(X − M) = 100 + .9 × 30 = 127. SE(estimation) = 15 × √(.9 × .1) = 15 × .3 = 4.5. 95% CI = 127 ± 1.96 × 4.5 = 127 ± 8.8, so 118.2 to 135.8. The interval 121.2 to 138.8 is centred on 130 instead of 127, ignoring regression to the mean. 124 to 136 is 130 ± 6 and uses no standard formula. 127 to 133 mixes the estimated true score with the obtained score and is far too narrow.",
     module: M,
     ref: "Sattler 2008; Nunnally & Bernstein",
   },

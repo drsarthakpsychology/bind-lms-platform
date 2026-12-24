@@ -7,19 +7,19 @@ import type { AdminPushKind } from "./contract";
 
 /**
  * Each admin's phone notices: a new doubt or concern, a new enquiry, a
- * student falling behind. One row per admin in admin_settings (key below),
+ * student falling behind, student requests and case PDFs waiting. One row per admin in admin_settings (key below),
  * written only by the server. Missing row: the defaults.
  */
-export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean };
-export const ADMIN_PUSH_DEFAULTS: AdminPushPrefs = { newDoubt: true, newEnquiry: true, fallingBehind: false };
-export const ADMIN_PUSH_PREF: Record<AdminPushKind, keyof AdminPushPrefs> = { new_doubt: "newDoubt", new_enquiry: "newEnquiry", falling_behind: "fallingBehind" };
+export type AdminPushPrefs = { newDoubt: boolean; newEnquiry: boolean; fallingBehind: boolean; requests: boolean; casePdfs: boolean };
+export const ADMIN_PUSH_DEFAULTS: AdminPushPrefs = { newDoubt: true, newEnquiry: true, fallingBehind: false, requests: true, casePdfs: true };
+export const ADMIN_PUSH_PREF: Record<AdminPushKind, keyof AdminPushPrefs> = { new_doubt: "newDoubt", new_enquiry: "newEnquiry", falling_behind: "fallingBehind", requests_waiting: "requests", case_pdfs: "casePdfs" };
 
 export const adminPushKey = (userId: string) => `admin_push_prefs:${userId}`;
 
 export function cleanAdminPushPrefs(raw: unknown): AdminPushPrefs {
   const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const b = (k: keyof AdminPushPrefs) => (typeof o[k] === "boolean" ? (o[k] as boolean) : ADMIN_PUSH_DEFAULTS[k]);
-  return { newDoubt: b("newDoubt"), newEnquiry: b("newEnquiry"), fallingBehind: b("fallingBehind") };
+  return { newDoubt: b("newDoubt"), newEnquiry: b("newEnquiry"), fallingBehind: b("fallingBehind"), requests: b("requests"), casePdfs: b("casePdfs") };
 }
 
 export async function loadAdminPushPrefs(admin: SupabaseClient, userId: string): Promise<AdminPushPrefs> {

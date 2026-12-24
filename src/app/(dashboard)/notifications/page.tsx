@@ -54,7 +54,7 @@ async function NotesListData({ userId, role }: { userId: string; role: string })
       })),
       ...reports.map((r) => ({
         key: `w${r.id}`,
-        href: "/admin/wall-reports",
+        href: "/admin/doubts?view=reported",
         from: "Report to review",
         title: reportTitle(r),
         body: (r.reason as string | null) ?? "No reason given",
@@ -186,7 +186,7 @@ export default async function NotificationsPage() {
                 {reports!.map((r) => (
                   <MobileListItem
                     key={r.id}
-                    href="/admin/wall-reports"
+                    href="/admin/doubts?view=reported"
                     leading={<ShieldAlert className={cn("size-4 text-foreground")} aria-hidden />}
                     title={reportTitle(r)}
                     subtitle={r.reason ?? "No reason given"}

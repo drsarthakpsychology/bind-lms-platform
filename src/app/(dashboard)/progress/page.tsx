@@ -32,7 +32,8 @@ function progressModel(state: Awaited<ReturnType<typeof loadLearnState>>, cert: 
 
 /** The slow part of the new design, streamed under the title. */
 async function ProgressV2Data({ userId }: { userId: string }) {
-  const [state, cert, strengths] = await Promise.all([loadLearnState(), certificateStatus(userId), getStrengthsWeaknesses(userId)]);
+  const learn = loadLearnState();
+  const [state, cert, strengths] = await Promise.all([learn, certificateStatus(userId), getStrengthsWeaknesses(userId, undefined, learn)]);
   const { course, pctOf, results, next } = progressModel(state, cert);
   return (
     <ProgressV2Body

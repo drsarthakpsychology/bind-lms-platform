@@ -42,7 +42,6 @@ vi.mock("./actions", () => ({
   opdSaveEmails: vi.fn(),
   opdStudentDetail: vi.fn(),
   opdWeek: vi.fn(),
-  opdFreeSlots: vi.fn(),
   opdPapers: async () => h.papers,
   opdVisitCases: async () => h.papers,
   opdDecideVisit: vi.fn(),
@@ -69,30 +68,35 @@ beforeEach(() => {
 describe("OPD planner page", () => {
   it("before the OPD planning update: one calm line, nothing else", async () => {
     h.board = { ok: false, code: "unavailable", error: "Automatic OPD planning is not switched on yet. It starts once the OPD planning database update is run." };
-    render(await OpdBoardPage({ searchParams: Promise.resolve({}) }));
+    render(await OpdBoardPage({ searchParams: Promise.resolve({ view: "students" }) }));
     expect(screen.getByText("OPD planning is not set up yet.")).toBeTruthy();
     expect(screen.queryByText("Students")).toBeNull();
   });
 
   it("a cohort with no OPD settings yet is not called a database problem", async () => {
-    h.board = { ok: false, code: "unavailable", error: "OPD is not set up for this cohort yet. Put students on the OPD list in step 1 to start." };
-    render(await OpdBoardPage({ searchParams: Promise.resolve({}) }));
-    expect(screen.getByText("OPD is not set up for this cohort yet. Put students on the OPD list in step 1 to start.")).toBeTruthy();
+    h.board = { ok: false, code: "unavailable", error: "OPD is not set up for this batch yet. Put students on the OPD list in step 1 to start." };
+    render(await OpdBoardPage({ searchParams: Promise.resolve({ view: "students" }) }));
+    expect(screen.getByText("OPD is not set up for this batch yet. Put students on the OPD list in step 1 to start.")).toBeTruthy();
     expect(screen.queryByText(/database update/)).toBeNull();
   });
 
   it("opens on the cohort remembered from last time when the address names none", async () => {
     h.cookie = "c0c0c0c0-0000-4000-8000-000000000002";
     h.board = { ok: false, code: "unavailable", error: "x" };
-    await OpdBoardPage({ searchParams: Promise.resolve({}) });
+    await OpdBoardPage({ searchParams: Promise.resolve({ view: "students" }) });
     expect(h.asked).toEqual(["c0c0c0c0-0000-4000-8000-000000000002"]);
-    await OpdBoardPage({ searchParams: Promise.resolve({ cohort: "c0c0c0c0-0000-4000-8000-000000000003" }) });
+    await OpdBoardPage({ searchParams: Promise.resolve({ view: "students", cohort: "c0c0c0c0-0000-4000-8000-000000000003" }) });
     expect(h.asked[1]).toBe("c0c0c0c0-0000-4000-8000-000000000003");
+  });
+
+  it("OPD opens on its days: no view, and the old Free seats page, go there", async () => {
+    await expect(OpdBoardPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("redirect /admin/clinic/opd-day");
+    await expect(OpdBoardPage({ searchParams: Promise.resolve({ view: "free" }) })).rejects.toThrow("redirect /admin/clinic/opd-day");
   });
 
   it("students who are not admins are sent away", async () => {
     h.me = null;
-    await expect(OpdBoardPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("redirect /dashboard");
+    await expect(OpdBoardPage({ searchParams: Promise.resolve({ view: "students" }) })).rejects.toThrow("redirect /dashboard");
   });
 });
 

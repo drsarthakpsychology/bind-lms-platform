@@ -157,7 +157,7 @@ function CaseBoard({ first, mode, caseId, another }: { first: DailyMove; mode: "
     const r = v.reveal;
     return (
       <GameFrame testID="case-daily" title={title} thumb={<><Button label="Play a practice case" onPress={another} testID="daily-another" /><Button kind="text" label="Back to Practise" onPress={leave} /></>}>
-        <EndPanel kicker={v.status === "solved" ? "Solved" : "The answer"} score={String(v.score)} line={r.answer} outcome={v.status === "solved" ? (v.points <= 1 ? "won" : "mixed") : "lost"} stats={[{ label: "Clue points", value: String(v.points) }, ...(res.xp ? [{ label: "XP", value: `+${res.xp}` }] : []), ...(mode === "daily" ? [{ label: "Days in a row", value: String(res.meta.streak) }] : [])]}>
+        <EndPanel kicker={v.status === "solved" ? "Solved" : "The answer"} score={String(v.score)} line={r.answer} outcome={v.status === "solved" ? (v.points <= 1 ? "won" : "mixed") : "lost"} stats={[{ label: "Clue points", value: String(v.points) }, ...(mode === "daily" ? [{ label: "Days in a row", value: String(res.meta.streak) }] : [])]}>
           {mode === "daily" ? <BatchResult stats={res.meta.cohort} /> : null}
           <AskHere place={{ at: "case", page: mode === "daily" ? "Daily case" : "Practice case", part: r.answer, path: "/practice/daily", q: { key: `daily:${v.caseId}`, text: `${mode === "daily" ? "Daily case" : "Practice case"}: ${v.clues[0] ?? r.topic}`, right: r.answer, pick: v.guesses[v.guesses.length - 1]?.name } }} />
           <T v="h1" accessibilityLabel={`Your round: ${v.grid}`}>

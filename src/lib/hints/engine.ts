@@ -5,17 +5,15 @@
  * Storage, best first:
  *  - "full":    hint_ledger (supabase/migrations_pending/2026_11_hints.sql).
  *               Free, bought and spare hints all work.
- *  - "ledger":  hint_ledger missing, xp_ledger present. Only the 3 free hints,
+ *  - "ledger":  hint_ledger missing, xp_ledger present. Only the free hints,
  *               kept as zero-amount xp_ledger rows ("hint:slot" holds the
  *               daily slot, "hint:item" the item), so XP never moves.
- *  - "session": both tables missing. Only the 3 free hints, kept in a signed
+ *  - "session": both tables missing. Only the free hints, kept in a signed
  *               cookie for today.
  *  - "off":     a read failed for another reason. No hints (fail closed).
  * Spending is never open-ended: every path has a hard daily cap.
  */
 import {
-  BUY_COST,
-  BUY_COUNT,
   earnDelta,
   earningsFor,
   FREE_PER_DAY,
@@ -23,7 +21,7 @@ import {
   MAX_PER_ITEM,
   nextPool,
   NO_HINTS_HERE,
-  outOfHints,
+  OUT_OF_HINTS,
   slotFor,
   spareOf,
   stepsByItem,
@@ -50,14 +48,12 @@ export type HintDb = {
   deleteLedger(userId: string, source: string, ref: string): Promise<void>;
   /** Has the student bought today's 3 hints (a "shop:hints_3" row with ref = day)? */
   boughtToday(userId: string, day: string): Promise<boolean>;
-  /** Spendable XP from the one wallet, or null when the ledger is missing. */
-  xp(userId: string): Promise<number | null>;
   /** The signed cookie fallback: today's used items ("item#step"). */
   readSession(userId: string, day: string): Promise<string[]>;
   writeSession(userId: string, day: string, items: string[]): Promise<boolean>;
 };
 
-type Loaded = { mode: Mode; rows: HintRow[]; slots: Set<string>; boughtToday: boolean; xp: number | null };
+type Loaded = { mode: Mode; rows: HintRow[]; slots: Set<string>; boughtToday: boolean };
 
 function parseItemRef(ref: string): { item: string; step: number } | null {
   const i = ref.lastIndexOf("#");
@@ -69,10 +65,10 @@ function parseItemRef(ref: string): { item: string; step: number } | null {
 async function load(db: HintDb, userId: string, today: string): Promise<Loaded> {
   const hints = await db.readHints(userId);
   if (hints !== "missing" && hints !== "error") {
-    const [boughtToday, xp] = await Promise.all([db.boughtToday(userId, today), db.xp(userId)]);
-    return { mode: "full", rows: hints.rows, slots: new Set(hints.rows.map((r) => r.slot)), boughtToday, xp };
+    const boughtToday = await db.boughtToday(userId, today);
+    return { mode: "full", rows: hints.rows, slots: new Set(hints.rows.map((r) => r.slot)), boughtToday };
   }
-  if (hints === "error") return { mode: "off", rows: [], slots: new Set(), boughtToday: false, xp: null };
+  if (hints === "error") return { mode: "off", rows: [], slots: new Set(), boughtToday: false };
   const led = await db.readLedgerHints(userId);
   if (led !== "missing" && led !== "error") {
     const rows: HintRow[] = [];
@@ -84,20 +80,20 @@ async function load(db: HintDb, userId: string, today: string): Promise<Loaded> 
         if (p) rows.push({ pool: "earn", delta: 0, day: r.day, item: p.item, step: p.step });
       }
     }
-    return { mode: "ledger", rows, slots: new Set(), boughtToday: false, xp: null };
+    return { mode: "ledger", rows, slots: new Set(), boughtToday: false };
   }
-  if (led === "error") return { mode: "off", rows: [], slots: new Set(), boughtToday: false, xp: null };
+  if (led === "error") return { mode: "off", rows: [], slots: new Set(), boughtToday: false };
   const items = await db.readSession(userId, today);
   const rows: HintRow[] = items.map((s) => {
     const p = parseItemRef(s);
     return { pool: "free", delta: 0, day: today, item: p?.item ?? null, step: p?.step ?? null };
   });
-  return { mode: "session", rows, slots: new Set(), boughtToday: false, xp: null };
+  return { mode: "session", rows, slots: new Set(), boughtToday: false };
 }
 
 function statusOf(l: Loaded, today: string): HintStatus {
   if (l.mode === "off") return { day: today, free: 0, bought: 0, spare: 0, left: 0, boughtToday: false, canBuy: false, mode: "off" };
-  return { ...walletOf(l.rows, today, { boughtToday: l.boughtToday, full: l.mode === "full", xp: l.xp }), mode: l.mode };
+  return { ...walletOf(l.rows, today, { boughtToday: l.boughtToday, full: l.mode === "full" }), mode: l.mode };
 }
 
 export async function getStatus(db: HintDb, userId: string, today: string): Promise<HintStatus> {
@@ -136,7 +132,7 @@ export async function spend(db: HintDb, userId: string, today: string, req: { ga
 
     const w = statusOf(l, today);
     const pool = nextPool(w);
-    if (!pool) return fail(outOfHints(w, l.mode === "full"));
+    if (!pool) return fail(OUT_OF_HINTS);
 
     const res = await take(db, l, userId, today, pool, req.game, req.item, step);
     if (res === "ok" || res === "dup-item") {
@@ -174,22 +170,6 @@ async function take(db: HintDb, l: Loaded, userId: string, today: string, pool: 
     return (await db.writeSession(userId, today, [...items, `${item}#${step}`])) ? "ok" : "error";
   }
   return "error";
-}
-
-export type BuyResult = { ok: true; status: HintStatus } | { ok: false; error: string; status: HintStatus };
-
-/** Buy 3 hints for 30 XP, once a day, from the one XP wallet. Only when the hint table exists. */
-export async function buy(db: HintDb, userId: string, today: string): Promise<BuyResult> {
-  const l = await load(db, userId, today);
-  const status = statusOf(l, today);
-  if (l.mode !== "full") return { ok: false, error: "Buying hints isn't switched on yet.", status };
-  if (l.boughtToday) return { ok: false, error: `You've bought today's ${BUY_COUNT} hints. More tomorrow.`, status };
-  if (l.xp === null) return { ok: false, error: "The XP wallet isn't switched on yet.", status };
-  if (l.xp < BUY_COST) return { ok: false, error: `You need ${BUY_COST - l.xp} more XP.`, status };
-  const r = await db.insertLedger(userId, "shop:hints_3", -BUY_COST, today);
-  if (r === "dup") return { ok: false, error: `You've bought today's ${BUY_COUNT} hints. More tomorrow.`, status };
-  if (r !== "ok") return { ok: false, error: "Couldn't buy. Try again.", status };
-  return { ok: true, status: await getStatus(db, userId, today) };
 }
 
 /** Pay today's spare-hint earnings (streak, goal, quests), each once. Only with the hint table. */

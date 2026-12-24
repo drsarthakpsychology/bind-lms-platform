@@ -138,8 +138,8 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     { exams: NM, ref: "Kakar 1978" }),
 
   mcq("perx-023", "psychoanalytic", 4,
-    "Silverman reported that subliminal presentation of the message 'Mommy and I are one' reduced symptoms in some patient groups. Later reviews of this 'subliminal psychodynamic activation' research concluded that",
-    ["confirmed in every independent laboratory", "that subliminal messages always worsen symptoms", "that no such studies had been carried out", "controversial, with replication failures"], 3,
+    "Silverman reported that subliminal presentation of the message 'Mommy and I are one' reduced symptoms in some patient groups. Later reviews describe this 'subliminal psychodynamic activation' effect as",
+    ["confirmed in every independent laboratory", "harmful, because subliminal messages always worsen symptoms", "untested, because no such studies had been carried out", "controversial, with replication failures"], 3,
     "A meta-analysis by Hardaway found a small effect, but independent replications were inconsistent, and critics pointed to experimenter expectancy and methodological problems, so the findings remain contested. Confirmation in every lab is not supported. A consistent worsening was not reported. Many studies were conducted.",
     { exams: NM, ref: "Silverman 1983; Hardaway 1990; Balay & Shevrin 1988" }),
 
@@ -352,7 +352,7 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     "Which conclusion fits these data best?",
     [
       "Repressors were genuinely the least stressed",
-      "Repressors' low self-reported anxiety masked high physiological arousal, consistent with avoiding awareness of distress",
+      "Repressors' calm reports masked high bodily arousal",
       "Physiological measures cannot detect stress",
       "The anxiety questionnaire measured physiological arousal directly",
     ], 1,
@@ -363,7 +363,7 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     "Interview material from young adult men was rated for defensive style. Decades later, men who had mainly used mature defences, such as humour, altruism and suppression, were more likely to have stable marriages, good incomes and good mental health than men who mainly used immature defences, such as projection and acting out. The pattern held after controlling for parental social class.",
     "Which conclusion is best supported?",
     [
-      "Defensive maturity predicts later adjustment beyond childhood social advantage",
+      "Mature defences predict better later adjustment",
       "Social class alone explains later adjustment",
       "Defences cannot be reliably rated",
       "Immature defences predict better health",
@@ -387,9 +387,9 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     "In a series of studies, a message such as 'Mommy and I are one' was flashed too briefly to be consciously seen, and some patient groups reported reduced symptoms compared with a control message. A meta-analysis found a small average effect. However, several independent laboratories could not reproduce the effect, and effects were larger in studies run by researchers who supported the hypothesis.",
     "What is the most defensible conclusion?",
     [
-      "The effect is firmly established and should be used in therapy",
+      "The effect is firmly established and should now be used in therapy",
       "Subliminal messages always worsen symptoms",
-      "The evidence is controversial, and experimenter effects and replication failures limit confidence",
+      "The evidence is mixed, and failed replications limit confidence",
       "Unconscious processes do not exist",
     ], 2,
     "A small meta-analytic effect with inconsistent independent replication and a link to the researchers' allegiance calls for caution; the findings neither establish the clinical use nor disprove unconscious influence. Firm establishment overstates the evidence. Worsening was not found. Many other lines of research show unconscious processes, so their existence is not in question.",

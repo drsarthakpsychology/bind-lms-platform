@@ -546,6 +546,14 @@ export function paperDueOn(source: "opd" | "offline" | "admin", caseOrEntryDate:
 
 export type PaperStatus = "uploading" | "submitted" | "under_review" | "approved" | "changes_requested" | "rejected" | "superseded" | "abandoned";
 
+/**
+ * Morning or evening, for every screen: in a team it is the team's time (publishing and every move
+ * write it as the pick); the student's own answer is only a wish then. Without a team, the answer.
+ */
+export function shiftShown<T extends string>(i: { inTeam: boolean; answer: T | null | undefined; pick: T | null | undefined }): T | null {
+  return (i.inTeam ? (i.pick ?? i.answer) : (i.answer ?? i.pick)) ?? null;
+}
+
 /** The state of one paper kind on one case: the newest live version, else pending or overdue by the due date. */
 export function paperState(papers: readonly { status: PaperStatus; version: number }[], dueOn: string | null, today: string) {
   const live = [...papers].filter((p) => p.status !== "uploading" && p.status !== "superseded" && p.status !== "abandoned").sort((a, b) => b.version - a.version)[0];

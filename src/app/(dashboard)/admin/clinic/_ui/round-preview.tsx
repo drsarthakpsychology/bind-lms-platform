@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -117,6 +118,11 @@ export function RoundPreview({
         </Notice>
       ) : null}
 
+      {live && canWrite ? (
+        <Link href={`/admin/clinic/opd-day?cohort=${admin.cohortId}`} className={cn(btn.primary, "self-start")}>
+          Put a student on a day
+        </Link>
+      ) : null}
       {live && canWrite ? <GiveDaysAgain preview={preview} live={actions.live} /> : null}
 
       {lines.length ? (

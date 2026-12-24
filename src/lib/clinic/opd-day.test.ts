@@ -27,9 +27,11 @@ describe("the OPD day", () => {
     expect(opdDay([v("2027-01-04", "due", { sent: true }), next], T, 0)).toMatchObject({ date: "2027-01-08", also: { date: "2027-01-04", moment: "waiting" } });
     expect(opdDay([v("2027-01-04", "due", { sent: true })], T, 0)).toMatchObject({ moment: "waiting", also: null });
   });
-  it("a day with no mark asks for its cases for two days, then is left alone; leave and absent never ask", () => {
-    expect(opdDay([v("2027-01-03", "missed")], T, 0)?.moment).toBe("send");
-    expect(opdDay([v("2027-01-02", "missed")], T, 0)).toBeNull();
+  it("a day nobody marked asks for its cases for a week, then is left alone; leave and absent never ask", () => {
+    expect(opdDay([v("2026-12-29", "due", { notMarked: true })], T, 0)?.moment).toBe("send");
+    expect(opdDay([v("2026-12-28", "due", { notMarked: true })], T, 0)).toBeNull();
+    expect(opdDay([v("2026-12-20", "due")], T, 0)?.moment).toBe("send");
+    expect(opdDay([v("2027-01-04", "missed")], T, 0)).toBeNull();
     expect(opdDay([v(T, "on_leave"), v("2027-01-04", "absent")], T, 0)).toBeNull();
   });
   it("the steps, and the words", () => {

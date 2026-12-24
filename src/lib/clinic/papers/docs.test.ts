@@ -226,3 +226,34 @@ describe("Remove old papers (Super Admin, 3 years after completion)", () => {
     expect((await oldPapers(d, ADMIN, COHORT, NOW)).count).toBe(0);
   });
 });
+
+describe("patient details inside the PDF", () => {
+  async function typed(...lines: string[]) {
+    const { PDFDocument, StandardFonts } = await import("pdf-lib");
+    const d = await PDFDocument.create();
+    const font = await d.embedFont(StandardFonts.Helvetica);
+    const p = d.addPage();
+    lines.forEach((l, i) => p.drawText(l, { x: 50, y: 700 - i * 20, size: 12, font }));
+    return new Uint8Array(await d.save());
+  }
+  const facts = (d: ReturnType<typeof db>) => (d.tables.clinic_opd_events as { action: string; facts?: unknown }[]).filter((e) => e.action === "paper_uploaded").map((e) => e.facts);
+
+  it("refuses with the kind, keeps the upload, and false alarm hands the same file in with a mark", async () => {
+    const d = db();
+    const s = fakeStore();
+    const up = await upload(d, s, await typed("A long enough line about the case.", "Call 98765 43210"));
+    await expect(finishUpload(d, s.store, STUDENT, up.paperId, NOW)).rejects.toMatchObject({ code: "bad_request", message: "Take out a phone number. Patients must not be named in your work.", details: { patientDetails: ["phone"] } });
+    expect(d.tables.clinic_case_papers[0]).toMatchObject({ status: "uploading" });
+    expect(s.files.size).toBe(1);
+    expect((await finishUpload(d, s.store, STUDENT, up.paperId, NOW, true)).paper.status).toBe("submitted");
+    expect(facts(d)).toEqual([{ check: { found: ["phone"], scan: false } }]);
+  });
+
+  it("a scan goes in and is marked for the admin", async () => {
+    const d = db();
+    const s = fakeStore();
+    const up = await upload(d, s, await typed());
+    expect((await finishUpload(d, s.store, STUDENT, up.paperId, NOW)).paper.status).toBe("submitted");
+    expect(facts(d)).toEqual([{ check: { found: [], scan: true } }]);
+  });
+});

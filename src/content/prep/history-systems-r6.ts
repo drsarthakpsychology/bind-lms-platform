@@ -29,7 +29,7 @@ export const QUESTIONS_R6: PrepQuestion[] = [
     { exams: ALL, ref: "May 1958; Frankl 1946" }),
   mcq("hs-r6-05", "chronology", 2,
     "The first department of psychology in India was set up at the University of Calcutta in",
-    ["1905", "1915", "1947", "1962"], 1,
-    "N. N. Sengupta began the department in 1915, with experimental work in the Wundtian tradition, and Girindrasekhar Bose later headed it. 1905 is the year of the Binet and Simon scale, 1947 is Independence, and 1962 is too late for the first department.",
+    ["1905", "1916", "1947", "1962"], 1,
+    "N. N. Sengupta headed the department from its start in 1916, with experimental work in the Wundtian tradition, and Girindrasekhar Bose later headed it. 1905 is the year of the Binet and Simon scale, 1947 is Independence, and 1962 is too late for the first department.",
     { exams: ALL, ref: "Dalal 2002; Sinha 1986" }),
 ];

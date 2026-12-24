@@ -92,6 +92,7 @@ export async function decideRequest(body: ClinicRequestDecideBody) { return pass
 export async function setStudentBatch(body: ClinicAdminBatchBody) { return pass(A.clinicSetBatch(body)); }
 export async function generatePlan(cohortId: string) { return pass(A.clinicGenerate({ cohortId })); }
 export async function loadPlan(cohort: string) { return pass(A.clinicGetPlan(cohort)); }
+export async function loadPublishedPlan(cohort: string) { return pass(A.clinicGetPlan(cohort, "published")); }
 export async function movePlan(body: ClinicMoveBody) { return pass(A.clinicMove(body)); }
 export async function publishPlan(body: ClinicPublishBody) { return pass(A.clinicPublish(body)); }
 export async function discardPlan(cohortId: string) { return pass(A.clinicDiscardDraft(cohortId)); }

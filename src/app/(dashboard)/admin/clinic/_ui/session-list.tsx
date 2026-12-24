@@ -1,13 +1,15 @@
 import { CLINIC_KINDS } from "@/lib/clinic/types";
 import type { ClinicSessionAttendanceList } from "@/lib/clinic/types";
 import { KIND_LABEL, dayShort, timeRange } from "@/components/clinic/format";
+import { FilterBar } from "@/components/admin/filter-bar";
+import { UrlFilters } from "@/components/filters/filter-button";
 import { cn } from "@/lib/utils";
-import { Block, Empty, Field, RowLink, Rows, Status, btn, control } from "../../_v2/kit";
+import { Block, Empty, RowLink, Rows, Status } from "../../_v2/kit";
 import { RangeDownload } from "./range-download";
 
 /**
  * Attendance by session: every session by the title the owner gave it, found
- * by name, date and kind (a plain GET form, so the address keeps the search).
+ * by name, date and kind (all kept in the address).
  */
 /** The file of every session between the dates shown (Super Admin only; the page passes `canExport`). */
 export function rangeCsvHref(data: Pick<ClinicSessionAttendanceList, "cohortId" | "from" | "to">): string {
@@ -15,34 +17,19 @@ export function rangeCsvHref(data: Pick<ClinicSessionAttendanceList, "cohortId" 
   return `/api/admin/clinic/attendance-csv?${p.toString()}`;
 }
 
-export function SessionAttendanceList({ data, q, kind, hrefFor, canExport = false }: { data: ClinicSessionAttendanceList; q: string; kind: string; hrefFor: (id: string) => string; canExport?: boolean }) {
+export function SessionAttendanceList({ data, hrefFor, canExport = false }: { data: ClinicSessionAttendanceList; hrefFor: (id: string) => string; canExport?: boolean }) {
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-      <form method="get" role="search" aria-label="Find a session" className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))_auto] md:items-end">
-        {data.cohortId ? <input type="hidden" name="cohort" value={data.cohortId} /> : null}
-        <Field label="Session name">
-          <input name="q" defaultValue={q} placeholder="Case formulation" maxLength={120} className={control} />
-        </Field>
-        <Field label="From">
-          <input type="date" name="from" defaultValue={data.from} className={control} />
-        </Field>
-        <Field label="To">
-          <input type="date" name="to" defaultValue={data.to} className={control} />
-        </Field>
-        <Field label="Kind">
-          <select name="kind" defaultValue={kind} className={control}>
-            <option value="">All</option>
-            {CLINIC_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {KIND_LABEL[k]}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <button type="submit" className={cn(btn.ink, "md:self-end")}>
-          Find
-        </button>
-      </form>
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+        <FilterBar v2 search={{ label: "Session name" }} className="min-w-0 flex-1 basis-40 sm:max-w-sm" />
+        <UrlFilters
+          groups={[
+            { id: "kind", label: "Kind", options: [{ value: "", label: "All" }, ...CLINIC_KINDS.map((k) => ({ value: k, label: KIND_LABEL[k] }))] },
+            { id: "from", label: "From", kind: "day", options: [] },
+            { id: "to", label: "To", kind: "day", options: [] },
+          ]}
+        />
+      </div>
       {canExport && data.cohortId ? (
         data.to < data.from ? null : (Date.parse(data.to) - Date.parse(data.from)) / 86_400_000 > 186 ? (
           <p className="type-small text-muted-foreground">To download every session as one file, pick six months or fewer.</p>

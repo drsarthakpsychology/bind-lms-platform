@@ -23,6 +23,8 @@ export type OpdDayVisit = {
   sent?: boolean;
   /** The admin sent it back. */
   back?: boolean;
+  /** Over, and the admin has not marked it: never missed. */
+  notMarked?: boolean;
   /** My teammates on that day. */
   who?: readonly string[];
   /** The ones among them I travel with (the admin links them). */
@@ -49,8 +51,8 @@ export type OpdDay = {
 export const GOING_BEFORE = 120;
 /** Minutes after the start when the button turns to sending the cases. */
 export const SEND_AFTER = 30;
-/** A past day with no mark at all still asks for its cases this many days. */
-const MISSED_DAYS = 2;
+/** A past day nobody marked still asks for its cases this many days; after that it stays on My OPD only. */
+const ASK_DAYS = 7;
 /** How long an approved day is worth a line. */
 const NEWS_DAYS = 7;
 
@@ -59,7 +61,7 @@ const daysFrom = (a: string, b: string) => Math.round((Date.parse(b) - Date.pars
 
 /** Where one day stands. Null: nothing to show for it (leave, absent, long past without a mark). */
 export function opdMoment(v: OpdDayVisit, today: string, minute: number): OpdMoment | null {
-  if (v.state === "on_leave" || v.state === "absent") return null;
+  if (v.state === "on_leave" || v.state === "absent" || v.state === "missed") return null;
   if (v.state === "done") return "present";
   if (v.back) return "back";
   if (v.sent) return "waiting";
@@ -69,8 +71,7 @@ export function opdMoment(v: OpdDayVisit, today: string, minute: number): OpdMom
     const start = minutes(v.start);
     return minute < start - GOING_BEFORE ? "before" : minute < start + SEND_AFTER ? "going" : "send";
   }
-  if (v.state === "due") return "send";
-  return v.state === "missed" && daysFrom(v.date, today) <= MISSED_DAYS ? "send" : null;
+  return v.notMarked && daysFrom(v.date, today) > ASK_DAYS ? null : "send";
 }
 
 /** The day to show: today's; else a past one still to send; else the next one; else the last one with the admin. */

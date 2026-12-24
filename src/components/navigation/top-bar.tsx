@@ -114,7 +114,7 @@ export function TopBar({
           {/* Tablets: the short word fits beside the account buttons; laptops get the full hint. */}
           <span className="flex-1 truncate">
             <span className="lg:hidden">Search</span>
-            <span className="hidden lg:inline">{isAdminView ? "Search students, courses, cohorts, pages…" : "Search lectures, topics, medicines…"}</span>
+            <span className="hidden lg:inline">{isAdminView ? "Search students, courses, batches, pages…" : "Search lectures, topics, medicines…"}</span>
           </span>
           <kbd aria-hidden className={cn("hidden rounded-md bg-card px-1.5 font-mono text-foreground lg:inline", v2 ? "border border-[var(--ds-card-line)] text-xs" : cn("border-2 border-foreground", v2Chrome ? "text-xs" : "text-[0.7rem]"))}>
             /

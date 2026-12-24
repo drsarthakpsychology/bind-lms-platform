@@ -121,7 +121,8 @@ describe("lecture task rows", () => {
     h.reject.mockResolvedValueOnce({ error: "This changed since you opened it. Reload the page." });
     render(<LectureReviewList rows={rows()} canWrite maxMarks={null} notReady={false} />);
     const asha = screen.getByText("Asha Rao").closest("li")!;
-    fireEvent.click(within(asha).getByRole("button", { name: "Not accepted" }));
+    fireEvent.pointerDown(within(asha).getByRole("button", { name: "More answers" }), { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.click(screen.getByRole("menuitem", { name: /Not accepted/ }));
     fireEvent.change(within(asha).getByLabelText("Note for the student"), { target: { value: "Not yours." } });
     await act(async () => {
       fireEvent.click(within(asha).getByRole("button", { name: "Mark not accepted" }));
@@ -165,8 +166,8 @@ describe("lecture header", () => {
     expect(screen.getByText("8 / 10")).toBeInTheDocument();
     expect(screen.getByText("on time / late")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /To check/ })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("combobox", { name: "Cohort" })).toBeInTheDocument();
-    expect(screen.getByText(/database step 2026_12_13_lecture_tasks.sql/)).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Batch" })).toBeInTheDocument();
+    expect(screen.getByText(/database update 2026_12_13_lecture_tasks.sql/)).toBeInTheDocument();
     expect(screen.getByText("Nothing is waiting for a check.")).toBeInTheDocument();
   });
   it("a lecture with no task says so", () => {

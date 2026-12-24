@@ -1,9 +1,12 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { dayShort } from "@/components/clinic/format";
+import { giveDayHref } from "@/lib/admin/today-rows";
 import { StudentLink } from "@/components/admin/student-link";
 import type { Res } from "@/components/clinic/result";
 import type { ClinicRequestDecideBody, ClinicRequestDecideResult, ClinicRequestItem, ClinicRequests, ClinicRequestSection } from "@/lib/app-api/contract";
@@ -50,14 +53,33 @@ export function Requests({ data, decide, onlineLink }: { data: ClinicRequests; d
     const who = item.name ?? "Student";
     if (decision === "take_back") toast.success(`${who}: ${r.data.message}`);
     else toast.success(`${who}: ${r.data.message}`, { duration: 10_000, action: { label: "Undo", onClick: () => void run({ ...item, status: r.data.status }, "take_back") } });
-    // Days that are still missing: said on their own, with the way to give one.
-    if (r.data.giveDay) toast.warning(`${who} needs an OPD day.`, { duration: 20_000, action: { label: "Give a day", onClick: () => router.push(`/admin/clinic/opd-board${data.cohortId ? `?cohort=${data.cohortId}` : ""}`) } });
+    // Days that are still missing: they also stay as a row on this page until one is given.
+    if (r.data.giveDay) toast.warning(`${who} needs an OPD day.`, { duration: 20_000, action: { label: "Give a day", onClick: () => router.push(giveDayHref(data.cohortId, r.data.giveDay!.userId)) } });
     router.refresh();
     return true;
   };
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-6)]">
+      {data.needsDay?.length ? (
+        <Block title="Needs an OPD day" count={data.needsDay.length}>
+          <Rows label="Students who need an OPD day">
+            {data.needsDay.map((n) => (
+              <RowItem key={n.userId} className="flex-row flex-wrap items-center justify-between gap-x-4">
+                <span className="flex min-w-0 flex-col">
+                  <StudentLink userId={n.userId}>{n.name ?? "Student"}</StudentLink>
+                  <span className="type-small text-muted-foreground">In place of {n.dates.map(dayShort).join(", ")}</span>
+                </span>
+                {data.canWrite ? (
+                  <Link href={giveDayHref(data.cohortId, n.userId)} className={btn.ink} aria-label={`Give ${n.name ?? "this student"} a day`}>
+                    Give a day
+                  </Link>
+                ) : null}
+              </RowItem>
+            ))}
+          </Rows>
+        </Block>
+      ) : null}
       {SECTIONS.map((s) => {
         const part = data.sections[s.id];
         return (

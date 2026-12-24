@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { ChevronRight } from "lucide-react";
@@ -37,8 +38,8 @@ export function BoardView({ board, today, canWrite, actions, initial }: { board:
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-      {board.readOnly ? <Notice>This batch has ended. It is view only. Reopen the batch from Cohorts to change anything.</Notice> : null}
-      <PlannerStrip board={board} today={today} write={write} version={version} actions={actions} />
+      {board.readOnly ? <Notice>This batch has ended. It is view only. Reopen the batch from Batches to change anything.</Notice> : null}
+      {board.rules.mode === "off" ? null : <PlannerStrip board={board} today={today} write={write} version={version} actions={actions} />}
       {board.proposal ? <Proposal proposal={board.proposal} write={write} actions={actions} /> : null}
       <Refused board={board} onOpen={setOpen} />
       {board.needsFix.length ? (
@@ -73,7 +74,7 @@ export function BoardView({ board, today, canWrite, actions, initial }: { board:
             ))}
           </ul>
         ) : (
-          <Empty>{board.rows.length ? "No student matches. Clear the search or pick another filter." : "No students in this cohort yet. Add them from Cohorts."}</Empty>
+          <Empty>{board.rows.length ? "No student matches. Clear the search or pick another filter." : "No students in this batch yet. Add them from Batches."}</Empty>
         )}
       </Block>
 
@@ -86,7 +87,9 @@ export function BoardView({ board, today, canWrite, actions, initial }: { board:
               </li>
             ))}
           </ul>
-          <p className="pb-2 type-caption text-muted-foreground">To fill one, open a student and add that day.</p>
+          <Link href={`/admin/clinic/opd-day?cohort=${board.cohortId}`} className={cn(btn.quiet, "mb-2")}>
+            Put a student on a day
+          </Link>
         </Fold>
       ) : null}
 
@@ -173,7 +176,6 @@ function PlannerStrip({ board, today, write, version, actions }: { board: Clinic
   const [busy, setBusy] = React.useState(false);
   // A refused plan with its broken rules is shown in full below, so the line here stays quiet.
   const last = board.lastRun?.status === "refused" && board.lastRun.violations.length ? null : runLine(board.lastRun);
-  const off = board.rules.mode === "off";
   async function planNow() {
     setBusy(true);
     const r = await actions.planNow({ cohortId: board.cohortId, version });
@@ -194,15 +196,9 @@ function PlannerStrip({ board, today, write, version, actions }: { board: Clinic
         {last ? <Status tone={last.tone}>{last.text}</Status> : null}
       </div>
       {write ? (
-        off ? (
-          <a href={`/admin/clinic/opd-board?cohort=${board.cohortId}&view=rules`} className={btn.quiet}>
-            Turn on the planner
-          </a>
-        ) : (
-          <button type="button" className={btn.ink} disabled={busy} aria-busy={busy || undefined} onClick={planNow}>
-            {busy ? "Planning" : "Plan now"}
-          </button>
-        )
+        <button type="button" className={btn.ink} disabled={busy} aria-busy={busy || undefined} onClick={planNow}>
+          {busy ? "Planning" : "Plan now"}
+        </button>
       ) : null}
     </div>
   );

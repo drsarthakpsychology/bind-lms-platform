@@ -36,7 +36,6 @@ describe("as the Super Admin", () => {
   it("opens the form, shows a field error, then saves", async () => {
     await render(<StudentDetailsBlock id="u1" />);
     await fireEvent.press(await screen.findByTestId("edit-details"));
-    expect(await screen.findByText(/It cannot be changed here/)).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("edit-full_name"), "A");
     await fireEvent.press(screen.getByTestId("edit-details-save"));
     expect(await screen.findByText("Write their first and last name.")).toBeTruthy();
@@ -46,6 +45,26 @@ describe("as the Super Admin", () => {
     await waitFor(() => expect(screen.getByTestId("edit-details-save").props.accessibilityState.disabled).toBeFalsy());
     await fireEvent.press(screen.getByTestId("edit-details-save"));
     await waitFor(() => expect(screen.queryByTestId("edit-details-save")).toBeNull(), { timeout: 4000 });
+  });
+});
+
+describe("sign-in email and roll number", () => {
+  beforeAll(() => signInAs("admin@example.com"));
+
+  it("changes one at a time, each with its own Save", async () => {
+    await render(<StudentDetailsBlock id="u1" />);
+    await fireEvent.press(await screen.findByTestId("edit-details"));
+    await fireEvent.press(await screen.findByTestId("edit-email"));
+    await fireEvent.changeText(await screen.findByTestId("change-email"), "not an email");
+    await fireEvent.press(screen.getByTestId("change-save"));
+    expect(await screen.findByText("Type a full email address.")).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId("change-email"), "aanya.new@example.com");
+    await fireEvent.press(screen.getByTestId("change-save"));
+    await fireEvent.press(await screen.findByTestId("edit-roll"));
+    await fireEvent.changeText(await screen.findByTestId("change-rollNumber"), "VIBHA-000999");
+    await fireEvent.press(screen.getByTestId("change-save"));
+    expect(await screen.findByText("VIBHA-000999")).toBeTruthy();
+    expect(screen.getByText("aanya.new@example.com")).toBeTruthy();
   });
 });
 

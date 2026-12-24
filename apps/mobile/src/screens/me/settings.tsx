@@ -222,6 +222,7 @@ export function SettingsScreen() {
   const haptics = settingsStore.use((s) => s.haptics);
   const sounds = settingsStore.use((s) => s.sounds);
   const reactions = settingsStore.use((s) => s.reactions);
+  const soch = settingsStore.use((s) => s.soch !== false);
   const colourBlind = settingsStore.use((s) => s.colourBlind ?? false);
   const [editing, setEditing] = React.useState(false);
   const s = q.data;
@@ -277,6 +278,7 @@ export function SettingsScreen() {
               if (v) sound.success();
             }}
           />
+          <SwitchRow testID="pref-soch" title="Show Soch" meta="The little brain that cheers you on, now and then." value={soch} onChange={(v) => updateSettings({ soch: v })} />
           <SwitchRow testID="pref-reactions" title="Funny stickers" meta="A meme and a cheeky line after some answers." value={reactions} onChange={(v) => updateSettings({ reactions: v })} />
         </Group>
       </View>

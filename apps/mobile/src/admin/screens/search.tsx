@@ -61,9 +61,9 @@ export function AdminSearchScreen() {
             autoFocus
             value={q}
             onChangeText={setQ}
-            placeholder="Students, people, cohorts"
+            placeholder="Students, people, batches"
             placeholderTextColor={c.muted}
-            accessibilityLabel="Search students, people and cohorts"
+            accessibilityLabel="Search students, people and batches"
             returnKeyType="search"
             autoCorrect={false}
             autoCapitalize="none"
@@ -79,7 +79,7 @@ export function AdminSearchScreen() {
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerStyle={{ padding: layout.gutter, gap: layout.section, paddingBottom: insets.bottom + space[6] }}>
         {term.length < 2 ? (
-          <T tone="muted">Name, email, mobile, roll number or cohort.</T>
+          <T tone="muted">Name, email, mobile, roll number or batch.</T>
         ) : any ? (
           <>
             {hits.students.length ? (
@@ -101,7 +101,7 @@ export function AdminSearchScreen() {
               </Section>
             ) : null}
             {hits.cohorts.length ? (
-              <Section title="Cohorts" quiet>
+              <Section title="Batches" quiet>
                 <RowList still>
                   {hits.cohorts.map((x) => (
                     <Row key={x.id} testID={`hit-cohort-${x.id}`} title={x.name} meta={[x.course, plural(x.members, "student")].filter(Boolean).join(" · ")} onPress={() => pushOnce(`/admin/cohort/${encodeURIComponent(x.id)}`)} />
@@ -113,7 +113,7 @@ export function AdminSearchScreen() {
         ) : loading ? (
           <RowsSkeleton rows={4} />
         ) : (
-          <EmptyState mood="puzzled" title="Nothing found" body={`No student, person or cohort matches "${term}".`} testID="admin-search-empty" />
+          <EmptyState mood="puzzled" title="Nothing found" body={`No student, person or batch matches "${term}".`} testID="admin-search-empty" />
         )}
       </ScrollView>
     </View>

@@ -137,8 +137,8 @@ export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | 
     if (!c) return fail(404, "not_found", "That course is not there any more. Pull down to refresh.");
     const live = s.running[c.id] ?? [];
     const share = typeof body.shareWith === "string" ? body.shareWith : "";
-    if (live.length && !share) return fail(400, "bad_request", "Pick which cohort this recording is for.");
-    if (live.length && share !== "all" && !live.some((x) => x.id === share)) return fail(400, "bad_request", "That cohort isn't running in this course. Pick again.");
+    if (live.length && !share) return fail(400, "bad_request", "Pick which batch this recording is for.");
+    if (live.length && share !== "all" && !live.some((x) => x.id === share)) return fail(400, "bad_request", "That batch isn't running in this course. Pick again.");
     s.lastShare = share || null;
     const title = typeof body.title === "string" ? body.title.trim() : "";
     if (!title) return fail(400, "bad_request", "Give the lecture a title.");
@@ -239,7 +239,7 @@ export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | 
     if (body.action === "enroll") {
       const ids = Array.isArray(body.userIds) ? (body.userIds as string[]) : [];
       const co = body.cohortId ? cohort(body.cohortId) : null;
-      if (body.cohortId && (!co || co.status === "ended")) return fail(400, "bad_request", "Pick a running cohort.");
+      if (body.cohortId && (!co || co.status === "ended")) return fail(400, "bad_request", "Pick a running batch.");
       for (const id of ids) {
         const p = who(id);
         if (!p) return fail(404, "not_found", "That person is not a student any more. Pull down to refresh.");
@@ -259,10 +259,10 @@ export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | 
       const p = who(body.userId);
       if (!p) return fail(404, "not_found", "That person is not a student any more. Pull down to refresh.");
       const to = cohort(body.action === "move" ? body.to : body.cohortId);
-      if (!to) return fail(404, "not_found", "That cohort isn't in this course. Pull down to refresh.");
+      if (!to) return fail(404, "not_found", "That batch isn't in this course. Pull down to refresh.");
       if (body.action === "cohort" && body.op === "remove") p.cohortIds = p.cohortIds.filter((x) => x !== to.id);
       else {
-        if (to.status === "ended") return fail(400, "bad_request", `${to.name} has ended. Pick a running cohort.`);
+        if (to.status === "ended") return fail(400, "bad_request", `${to.name} has ended. Pick a running batch.`);
         if (body.action === "move") p.cohortIds = p.cohortIds.filter((x) => x !== body.from);
         if (!p.cohortIds.includes(to.id)) p.cohortIds.push(to.id);
         p.enrolled = true;

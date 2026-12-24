@@ -47,6 +47,7 @@ describe("Quick quiz", () => {
     await press(`quiz-option-${wrong}`);
     await waitFor(() => expect(screen.getByTestId("quiz-next")).toBeTruthy());
     expect(label(wrong)).toContain("Your answer");
+    expect(screen.getByTestId("ask-here-open")).toBeTruthy();
     expect(label(wrong)).toContain("this pair is one to avoid");
     const right = [0, 1, 2, 3].find((k) => label(k).includes("build up"))!;
     expect(label(right)).toContain("Right answer");

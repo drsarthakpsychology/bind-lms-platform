@@ -9,6 +9,8 @@ import { messageOf } from "@/api/errors";
 import { BackBar, Button, EmptyState, Label, OwnHeader, ProgressLine, Screen, SkeletonCard, SkeletonGroup, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
+import { DetailsFound, patientOf } from "@/forms/details-found";
+import type { PatientDetail } from "@/lib/patient-details";
 import type { Picked } from "@/lecture/handin";
 import { AreaProvider, space, useTheme } from "@/theme";
 import { clinicKeys, useOpd } from "../api";
@@ -35,28 +37,33 @@ function PaperLine({ c, slot, maxBytes, clean, jobs, onDone }: { c: W.ClinicOpdC
   const [share, setShare] = React.useState<number | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [file, setFile] = React.useState<Picked | null>(null);
+  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
   const again = slot.state === "changes_requested" || slot.state === "rejected";
-  const send = async (f: Picked) => {
+  const send = async (f: Picked, falseAlarm = false) => {
     setError(null);
+    setPatient(null);
     setShare(0);
     try {
       // The upload's job is made on the first send and kept for Try again (never during drawing).
       const k = slotKey(c.id, slot.kind);
       const job = jobs.get(k) ?? newPaperJob();
       jobs.set(k, job);
-      const r = await uploadPaper(c.id, slot.kind, f, setShare, job);
+      const r = await uploadPaper(c.id, slot.kind, f, setShare, job, falseAlarm);
       haptic.success();
       setFile(null);
       onDone(r, async () => void (await planCalls.takeBack(r.paper.id)));
     } catch (e) {
       haptic.warn();
-      setError(messageOf(e));
+      const found = patientOf(e);
+      if (found) setPatient(found);
+      else setError(messageOf(e));
     } finally {
       setShare(null);
     }
   };
   const pick = async () => {
     setError(null);
+    setPatient(null);
     if (!clean) {
       haptic.warn();
       return setError(PATIENT_DETAILS.missing);
@@ -107,6 +114,7 @@ function PaperLine({ c, slot, maxBytes, clean, jobs, onDone }: { c: W.ClinicOpdC
           </T>
         </View>
       ) : null}
+      {patient && file ? <DetailsFound found={patient} busy={share !== null} onFalseAlarm={() => void send(file, true)} testID={`paper-${c.id}-${slot.kind}-patient`} /> : null}
       {error ? (
         <T v="small" tone="alert" accessibilityRole="alert" testID={`paper-${c.id}-${slot.kind}-error`}>
           {error}

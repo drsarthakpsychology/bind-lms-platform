@@ -356,7 +356,7 @@ export const QUESTIONS_X02: PrepQuestion[] = [
     "In the Ebbinghaus illusion, a central disc surrounded by small circles looks larger than an identical disc surrounded by large circles. Aglioti and colleagues made two discs that looked equal by making the one surrounded by large circles slightly bigger. Participants reaching to pick up a disc judged them as equal in size, yet their maximum grip aperture, measured during the reach, matched the discs' real, slightly different sizes. Later studies that carefully matched the perceptual and grasping tasks often found that grip aperture was also affected by the illusion.",
     "What is the most defensible conclusion?",
     [
-      "The original result was taken as support for separate perception and action systems, but the evidence is now contested",
+      "The first result suggested two separate systems, but it is now contested",
       "The illusion is caused by the hand, not the eye",
       "Grasping is always fully immune to visual illusions",
       "Perception and action share one system, so the original result was impossible",
@@ -368,8 +368,8 @@ export const QUESTIONS_X02: PrepQuestion[] = [
     "After a bilateral occipitotemporal stroke, Mr L cannot recognise his wife or children by their faces, although he knows them at once by their voices. Shown a series of faces while his skin conductance is recorded, he says each is a stranger, but his skin conductance responses are larger to the faces of his family than to unfamiliar faces. When asked to pick the right name for each face from five options, he chooses at chance, but his skin conductance rises most when the correct name is read out.",
     "What do these findings most clearly show?",
     [
-      "He has a general memory loss for his family",
-      "Some face recognition occurs without awareness (covert recognition)",
+      "He has a general loss of memory for his whole family",
+      "Some face recognition occurs without awareness",
       "He is faking his deficit",
       "His problem lies in hearing, not vision",
     ], 1,
@@ -382,7 +382,7 @@ export const QUESTIONS_X02: PrepQuestion[] = [
     [
       "Visual input alone is enough for visually guided behaviour",
       "The passive kittens were blind",
-      "Normal visually guided behaviour needs visual feedback from self-produced movement",
+      "Vision must be linked with self-produced movement",
       "Visual development is complete at birth in cats",
     ], 2,
     "Both kittens saw the same changes, so the difference lay in whether the movement was self-produced; linking motor commands with their visual consequences was needed. Visual input alone was not enough, as the passive kittens showed. The passive kittens blinked at approaching objects and later recovered, so they were not blind. If development were complete at birth, darkness rearing and passive transport would not have mattered.",

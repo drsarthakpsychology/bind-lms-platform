@@ -48,7 +48,9 @@ export const TodayBlockView = React.memo(function TodayBlockView({ d }: { d: Cli
   // Adaptive OPD: the next planned day (when it is not today, which the OPD stone above already shows) and papers to upload. One stone, only when there is something.
   const p = d.opdPlan;
   const planNext = p?.next && !(d.opd && p.next.date === d.date) ? PLAN_WORDS.next(p.next, d.date || todayIST()) : "";
-  const planPapers = p?.papersDue ? `Case PDFs to send: ${p.papersDue}` : "";
+  // OPD days to send have their own card below; here only what is on top of them (cases done offline).
+  const more = Math.max(0, (p?.papersDue ?? 0) - (d.logsDue ?? 0));
+  const planPapers = more ? `Case PDFs to send: ${more}` : "";
   const plan = !!(planNext || planPapers);
   return (
     <View style={{ gap: space[1] }}>

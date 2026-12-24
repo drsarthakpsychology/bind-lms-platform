@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { ClinicAttendanceRow, ClinicLiveAttendance } from "@/lib/clinic/types";
-import { clinicMoment } from "./attendance-tools";
+import { TrackingBar, clinicMoment } from "./attendance-tools";
 import { LiveAttendance } from "./live-attendance";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined }) }));
@@ -38,6 +38,15 @@ function setup(first = live()) {
 }
 
 describe("attendance tools", () => {
+  it("a class on a later day says when the QR opens, and the button waits", () => {
+    const base = live();
+    const d = live({ open: false, session: { ...base.session, date: "2999-12-26" }, tracking: { ...base.tracking!, state: "not_started", canStart: false, startedAt: null } });
+    render(<TrackingBar d={d} sessionId="s1" canWrite codeHref="/code" api={{} as never} onLive={() => {}} />);
+    expect(screen.getByText(/The QR opens on .*press Start tracking here, then Show code/)).toBeTruthy();
+    expect((screen.getByRole("button", { name: /Show code/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByText(/cannot scan until/)).toBeNull();
+  });
+
   it("Start tracking shows it is working at once and a second tap does nothing", async () => {
     const { tools, release } = setup();
     const start = screen.getByRole("button", { name: /Start tracking/ });

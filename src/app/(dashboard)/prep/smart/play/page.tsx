@@ -6,6 +6,8 @@ import { HowToStart } from "@/components/help/how-to";
 import { redirect } from "next/navigation";
 import { requireFeature } from "@/lib/flags";
 import { findLesson } from "@/lib/learn/content";
+import { myStreak } from "@/lib/points/data";
+import { getSession } from "@/lib/auth/session";
 import { Player } from "@/components/learn/player";
 import { orderForViewer } from "@/lib/history/viewer";
 import { loadLearnState, saveLearnState } from "@/app/(dashboard)/study/actions";
@@ -30,5 +32,7 @@ export default async function PlayPage({ searchParams }: { searchParams: Promise
   if (!lesson || !l) redirect("/revise");
   // Never-seen questions first, then wrong ones, right ones last (src/lib/history).
   const order = await orderForViewer("learn", l.lesson.items.map((it) => it.id));
-  return frame(`Quiz: ${l.lesson.title}`, <Player key={lesson} mode={{ kind: "lesson", lessonId: lesson }} serverState={serverState} save={saveLearnState} order={order} />, { id: "topic-quiz", steps: ["Missed ones repeat at the end."] });
+  const me = await getSession();
+  const streak = me.status === "ok" ? await myStreak(me.profile.id, serverState).then((x) => ({ days: x.days, todayDone: x.todayDone })) : undefined;
+  return frame(`Quiz: ${l.lesson.title}`, <Player key={lesson} mode={{ kind: "lesson", lessonId: lesson }} serverState={serverState} save={saveLearnState} order={order} streak={streak} />, { id: "topic-quiz", steps: ["Missed ones repeat at the end."] });
 }

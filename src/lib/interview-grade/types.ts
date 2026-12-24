@@ -1,26 +1,14 @@
 /**
  * Graded AI patient interview: what the student hands in after talking to
- * the simulated patient, and the rubric they get back. Shapes only (safe for
- * the browser and the server).
+ * the simulated patient, and the rubric they get back. The checks on what
+ * comes in, for the server; the browser uses ./rubric.ts.
  */
 import { z } from "zod";
+import { MSE_DOMAINS, RISK_LEVELS, type MseDomain } from "./rubric";
+
+export * from "./rubric";
 
 const field = (max: number) => z.string().trim().max(max).default("");
-
-export const MSE_DOMAINS = [
-  { id: "appearance", label: "Appearance and behaviour", hint: "How they look, eye contact, how they sit or move" },
-  { id: "speech", label: "Speech", hint: "Rate, volume, amount" },
-  { id: "mood", label: "Mood", hint: "In their own words" },
-  { id: "affect", label: "Affect", hint: "What you saw: range, fit with the words" },
-  { id: "thought", label: "Thought", hint: "Form and content, worries, beliefs" },
-  { id: "perception", label: "Perception", hint: "Voices, visions, or none found" },
-  { id: "cognition", label: "Cognition", hint: "Alert, oriented, attention" },
-  { id: "insight", label: "Insight", hint: "What they think is wrong, and if they want help" },
-] as const;
-export type MseDomain = (typeof MSE_DOMAINS)[number]["id"];
-
-export const RISK_LEVELS = ["low", "moderate", "high", "unsure"] as const;
-export type RiskLevel = (typeof RISK_LEVELS)[number];
 
 /** The student's write-up. Untrusted input: length-capped, never put in a system prompt. */
 export const submissionSchema = z
@@ -30,12 +18,6 @@ export const submissionSchema = z
     formulation: field(1500),
   })
   .strict();
-export type Submission = z.infer<typeof submissionSchema>;
-
-/** One checklist item: did the student ask it, and where. */
-export type CheckItem = { id: string; label: string; asked: boolean; quote: string | null; why: string };
-
-export type Verdict = "accurate" | "partly" | "inaccurate" | "missing" | "not_checked";
 
 /** What the grader model must return. Parsed strictly. */
 export const modelGradeSchema = z
@@ -65,21 +47,3 @@ export const modelGradeSchema = z
   })
   .strict();
 export type ModelGrade = z.infer<typeof modelGradeSchema>;
-
-/** The rubric the student sees, and what is stored in sim_interview_grades.grade. */
-export type InterviewGrade = {
-  /** 0 to 100. */
-  overall: number;
-  parts: {
-    history: { score: number; asked: CheckItem[]; missed: CheckItem[]; feedback: string };
-    rapport: { score: number; reflections: number; openQuestions: number; questions: number; reassurance: string[]; feedback: string };
-    risk: { score: number; asked: CheckItem[]; missed: CheckItem[]; yourLevel: RiskLevel; expectedLevel: RiskLevel | null; levelOk: boolean | null; feedback: string };
-    mse: { score: number | null; domains: { domain: MseDomain; label: string; verdict: Verdict; feedback: string }[] };
-    formulation: { score: number | null; feedback: string };
-  };
-  betterQuestions: string[];
-  summary: string;
-  /** False when the AI part couldn't run: the checklist parts are still scored. */
-  aiChecked: boolean;
-  provider: string;
-};

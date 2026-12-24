@@ -838,7 +838,7 @@ describe("OPD invite: admin", () => {
     await wf(() => expect(screen.getByTestId("round-invited").props.children).toBe("Invited 0"));
     expect(screen.queryByTestId("round-no-list")).toBeNull();
     await fireEvent.press(screen.getByTestId("round-invite-all"));
-    await wf(() => expect(screen.getByTestId("round-all-line").props.children).toBe("Every student in this cohort, including online-only students, will see the form."));
+    await wf(() => expect(screen.getByTestId("round-all-line").props.children).toBe("Every student in this batch, including online-only students, will see the form."));
     expect(sent("inviteAll").length).toBe(0);
     await act(async () => {
       fireEvent.press(screen.getByTestId("round-all-go"));
@@ -875,7 +875,7 @@ describe("OPD invite: admin", () => {
     await render(<AdminRoundScreen />);
     await wf(() => expect(screen.getByTestId("round-open")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("round-open"));
-    await wf(() => expect(screen.getByTestId("round-nolist-line").props.children).toBe("No invite list. Every student in this cohort, including online-only students, will see the form. Open anyway?"));
+    await wf(() => expect(screen.getByTestId("round-nolist-line").props.children).toBe("No invite list. Every student in this batch, including online-only students, will see the form. Open anyway?"));
     await fireEvent.press(screen.getByTestId("round-nolist-back"));
     expect(opens().length).toBe(0);
     await fireEvent.changeText(screen.getByTestId("round-open-emails"), "meera@example.com\nnobody@example.com");

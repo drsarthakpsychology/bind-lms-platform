@@ -214,7 +214,8 @@ export function LectureScreen() {
   const navigation = useNavigation();
   React.useEffect(() => {
     // No swipe-back out of the lecture while the video fills the screen (Back leaves full screen first).
-    navigation.setOptions({ gestureEnabled: !fs.full });
+    // iPhone also puts its home line away over the video.
+    navigation.setOptions({ gestureEnabled: !fs.full, autoHideHomeIndicator: fs.full });
   }, [navigation, fs.full]);
 
   const save = React.useCallback(

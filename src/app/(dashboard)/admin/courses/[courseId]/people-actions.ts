@@ -66,7 +66,7 @@ export async function addToCourse(courseId: string, userIds: string[], cohortId:
     const { error } = await createAdminClient()
       .from("cohort_members")
       .upsert(ids.map((user_id) => ({ cohort_id: cohortId, user_id })), { onConflict: "cohort_id,user_id", ignoreDuplicates: true });
-    if (error) return { error: "Enrolled, but couldn't add them to the cohort.", added: ids.length };
+    if (error) return { error: "Enrolled, but couldn't add them to the batch.", added: ids.length };
   }
   refresh(courseId);
   return { error: null, added: ids.length };
@@ -92,10 +92,10 @@ export async function changeCohortMembership(courseId: string, userId: string, c
   if (!me) return { error: "Not authorized." };
   if (op !== "add" && op !== "remove") return { error: "Unknown change." };
   const course = await loadCourseCohorts(courseId);
-  if (!course.ready) return { error: "Run the cohorts database step first." };
+  if (!course.ready) return { error: "Run the batches database step first." };
   const admin = createAdminClient();
   const { data: cur, error: readErr } = await admin.from("cohort_members").select("cohort_id").eq("user_id", userId);
-  if (readErr) return { error: "Could not read their cohorts." };
+  if (readErr) return { error: "Could not read their batches." };
   const check = checkMembershipChange(op, cohortId, (cur ?? []).map((c) => c.cohort_id as string), course.cohorts);
   if (!check.ok) return { error: check.error };
   if (op === "add") {
@@ -116,10 +116,10 @@ export async function changeCohortMembership(courseId: string, userId: string, c
 export async function newCohortForCourse(courseId: string, name: string, shareExisting: boolean): Promise<{ error: string | null; id?: string }> {
   if (!(await requireSuperAdmin())) return { error: "Not authorized." };
   const n = name.trim();
-  if (!n) return { error: "Give the cohort a name." };
+  if (!n) return { error: "Give the batch a name." };
   const admin = createAdminClient();
   const { data, error } = await admin.from("cohorts").insert({ name: n, course_id: courseId, status: "upcoming" }).select("id").single();
-  if (error || !data) return { error: error?.code === "23505" ? "That name is taken. Try another." : error?.code === "42P01" ? "Run the cohorts database step first." : "Could not make the cohort." };
+  if (error || !data) return { error: error?.code === "23505" ? "That name is taken. Try another." : error?.code === "42P01" ? "Run the batches database step first." : "Could not make the batch." };
   if (shareExisting) {
     const { data: lessons } = await allRows(() => admin.from("lessons").select("id").eq("course_id", courseId).order("id"));
     if (lessons?.length) await admin.from("lesson_cohorts").upsert(lessons.map((l) => ({ lesson_id: l.id, cohort_id: data.id })), { onConflict: "lesson_id,cohort_id", ignoreDuplicates: true });

@@ -2,6 +2,7 @@ import { focusManager, type Query, type QueryKey } from "@tanstack/react-query";
 import { AppState, Platform, type AppStateStatus } from "react-native";
 
 import { adminQo } from "@/admin/api";
+import { flushJournal } from "@/journal/store";
 import { crumb } from "@/lib/breadcrumb";
 import { LANE } from "./lanes";
 import { setForeground } from "./online";
@@ -35,6 +36,7 @@ export function onAppState(status: AppStateStatus, signedIn: boolean): void {
   // Saved offline writes go first, and a refresh that fails must never stop them being sent.
   if (active && signedIn) {
     void outbox.flush().catch(() => undefined);
+    void flushJournal();
     void resumeWrites();
   }
   if (active) {

@@ -1,10 +1,12 @@
 import "server-only";
+import type { AssignmentRow } from "../types";
 import { z } from "zod";
 import { tableMissing } from "@/lib/app-api/devices";
 import { isHiddenAccount } from "@/lib/people/hidden";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { ApiFail } from "@/lib/app-api/respond";
 import { assertSandbox, must, type Db } from "../data";
+import { casesOnDay } from "../case-count";
 import { paperDueOn, type PaperStatus } from "../opd-store";
 import { isDate, localDate } from "../time";
 
@@ -163,6 +165,12 @@ export async function staffCan(db: Db, who: Staff, perm: StaffPermission, cohort
   return (r.data ?? []).some((g) => g.permission === perm && (g.cohort_id === null || g.cohort_id === undefined || g.cohort_id === cohortId));
 }
 
+/** May this person approve the cases of a session shared by these cohorts? */
+export async function mayApprove(db: Db, who: Staff, cohortIds: readonly string[]): Promise<boolean> {
+  for (const c of cohortIds) if (!(await staffCan(db, who, "opd.papers.review", c))) return false;
+  return cohortIds.length > 0;
+}
+
 export async function requireStaff(db: Db, who: Staff, perm: StaffPermission, cohortId: string): Promise<void> {
   if (!(await staffCan(db, who, perm, cohortId))) throw new ApiFail("forbidden", NO_PERMISSION);
 }
@@ -295,9 +303,9 @@ export function planRecordSync(records: readonly Pick<CaseRecordRow, "id" | "slo
     if (!r) plan.insert.push(slot);
     else if (r.completion === "void" && r.void_reason === LOG_VOID) plan.restore.push(r.id);
   }
-  for (const r of records) {
-    if (r.completion === "void") continue;
-    if (typeof r.slot === "number" && r.slot <= n) continue;
+  // Too many count: the last ones go. (One an admin marked not done leaves a gap, so slots are counted, not compared.)
+  const live = records.filter((r) => r.completion !== "void").sort((a, b) => (a.slot ?? Infinity) - (b.slot ?? Infinity));
+  for (const r of live.slice(n)) {
     if (papered.has(r.id)) plan.blocked.push(r.id);
     else plan.void.push(r.id);
   }
@@ -400,7 +408,7 @@ export const caseCorrectSchema = z
   })
   .strict();
 
-export const caseLogCorrectSchema = z.object({ cases: z.number().int().min(0).max(50), absent: z.boolean().optional(), reason: z.string().trim().min(1).max(300) }).strict();
+export const caseLogCorrectSchema = z.object({ cases: z.number().int().min(0).max(50), absent: z.boolean().optional(), present: z.literal(true).optional(), reason: z.string().trim().min(1).max(300) }).strict();
 
 const OFFLINE_NOTE = "Done offline";
 
@@ -497,8 +505,21 @@ export async function correctCase(db: Db, who: Staff, caseId: string, body: z.in
     after: pick(after, Object.keys(patch)),
     reason: body.reason ?? null,
   });
-  if ("completion" in patch) await markDirty(db, rec.cohort_id, "case_corrected", now);
+  if ("completion" in patch) {
+    if ((rec.completion === "void") !== (after.completion === "void")) await countFollows(db, rec, after.completion === "void" ? -1 : 1, who.id, body.reason ?? null, at);
+    await markDirty(db, rec.cohort_id, "case_corrected", now);
+  }
   return after;
+}
+
+/** One case of an accepted OPD day marked not done (or back): the day's number, which every screen counts, follows. */
+async function countFollows(db: Db, rec: CaseRecordRow, by: 1 | -1, actor: string, reason: string | null, at: string): Promise<void> {
+  if (rec.source !== "opd" || !rec.assignment_id) return;
+  const log = must(await db.from("clinic_case_logs").select("*").eq("assignment_id", rec.assignment_id).maybeSingle(), null as LogLite | null);
+  if (!log || log.absent) return;
+  const cases = Math.max(0, casesOnDay(log) + by);
+  must(await db.from("clinic_case_logs").update({ cases, updated_at: at }).eq("assignment_id", rec.assignment_id), null);
+  await logEvent(db, { cohort_id: rec.cohort_id, user_id: rec.user_id, entity: "case", entity_id: log.id ?? null, assignment_id: rec.assignment_id, action: "case_count", actor, before: { cases: log.cases }, after: { cases }, reason });
 }
 
 function pick(row: Record<string, unknown>, keys: readonly string[]): Record<string, unknown> {
@@ -547,6 +568,11 @@ export async function correctCaseLog(db: Db, who: Staff, assignmentId: string, b
     after: { cases: n, absent },
     reason: body.reason,
   });
+  // Cases and attendance are one thing: the admin was asked, and said the student was there.
+  if (body.present && n > 0 && who.role === "admin") {
+    const { presentWithCount } = await import("../visit-cases");
+    await presentWithCount(db, a as unknown as AssignmentRow, who.id, now);
+  }
   await markDirty(db, a.cohort_id, "case_count", now);
   return { cohortId: a.cohort_id, userId: a.user_id };
 }
@@ -593,9 +619,4 @@ export async function catchUpRecords(db: Db, cohortId: string | null, now: numbe
     report.voided += plan.void.length;
   }
   return report;
-}
-
-/** Offline and admin-added cases that count, per student (OPD cases are counted from the logs). */
-export function offlineDone(records: readonly Pick<CaseRecordRow, "user_id" | "source" | "completion">[], userId: string): number {
-  return records.filter((r) => r.user_id === userId && r.source !== "opd" && r.completion !== "void").length;
 }

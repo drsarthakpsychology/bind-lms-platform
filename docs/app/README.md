@@ -77,7 +77,7 @@ Each step says who does it. "Claude" means you ask Claude in a new message.
    - Create a Google Play developer account (one-time USD 25) at play.google.com/console.
    - Ask Claude: "make the app's upload key". It makes the key file and tells you which four values to add as GitHub secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Keep a copy of the key file somewhere safe (Google Drive): without it you can never update the app.
    - The store listing name is **Vibha Psychology**. Claude can write the store text, the privacy answers ("Data safety") and make the screenshots.
-7. **iPhone** (later). Needs an Apple developer account (USD 99 a year) and a Mac or a paid cloud build. The code is ready for it; the iPhone recording check is written but has never been built.
+7. **iPhone**. Everything is ready except your Apple Developer account (USD 99 a year). Follow `docs/app/IPHONE_STEPS.md`. No Mac needed.
 
 ---
 

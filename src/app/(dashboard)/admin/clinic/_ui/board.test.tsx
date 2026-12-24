@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { pickFilter } from "@/components/filters/testing";
 import type { ClinicOpdBoard, ClinicOpdBoardRow, ClinicOpdRules } from "@/lib/app-api/contract";
 import type { BoardActions } from "./board-actions";
 import { BoardEmails, badFields, onLine, previewText } from "./board-emails";
@@ -175,7 +176,7 @@ describe("BoardView", () => {
     await waitFor(() => expect(screen.queryByText("Asha Rao")).toBeNull());
     expect(screen.getByText("Meera Shah")).toBeTruthy();
     fireEvent.change(screen.getByPlaceholderText("Find a student"), { target: { value: "" } });
-    fireEvent.click(within(screen.getByRole("search")).getByRole("button", { name: /On hold/ }));
+    pickFilter(/On hold/);
     await waitFor(() => expect(screen.queryByText("Meera Shah")).toBeNull());
     expect(screen.getByText("Ravi Kumar")).toBeTruthy();
   });
@@ -191,6 +192,11 @@ describe("BoardView", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Apply" })));
     expect(a.applyRun).toHaveBeenCalledWith("r9");
     expect(toast.success).toHaveBeenCalledWith("Applied: 3 added, 1 moved. Students were told.");
+  });
+
+  it("planner off: nothing about it in the student list", () => {
+    render(<BoardView board={board({ rules: { ...RULES, mode: "off" } })} today="2026-12-20" canWrite actions={actions()} />);
+    expect(screen.queryByText(/planning is off|Turn on/i)).toBeNull();
   });
 
   it("read only (View Admin, or a completed cohort): no Plan now, Apply or Remove", () => {
@@ -266,14 +272,19 @@ describe("BoardView", () => {
     expect(a.detail).toHaveBeenCalled();
     expect(await screen.findByText("Coming days")).toBeTruthy();
     expect(await screen.findByText("Tue 22 Dec, morning")).toBeTruthy();
+    // Adding a day has one place, opened with this student picked.
+    expect(screen.getByRole("link", { name: "Add OPD day" }).getAttribute("href")).toBe("/admin/clinic/opd-day?cohort=c0c0c0c0-0000-4000-8000-000000000001&student=u1");
   });
 });
 
 describe("planner settings and emails", () => {
-  it("the mode saves on the tap with Undo; a read-only admin sees but cannot change", async () => {
+  it("turning automatic planning on asks first, then saves with Undo; a read-only admin sees but cannot change", async () => {
     const saveRules = vi.fn(async () => ok(RULES));
     render(<BoardSettings cohortId="c1" rules={RULES} write actions={{ saveRules, saveStartRules: vi.fn() }} />);
     await act(async () => fireEvent.click(screen.getByRole("radio", { name: /Automatic/ })));
+    // It changes how every OPD day is made: it asks first.
+    expect(saveRules).not.toHaveBeenCalled();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Turn on" })));
     expect(saveRules).toHaveBeenCalledWith({ cohortId: "c1", mode: "auto" });
     expect(toast.success.mock.calls[0][1]).toMatchObject({ action: { label: "Undo" } });
   });

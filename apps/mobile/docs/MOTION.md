@@ -1,5 +1,9 @@
 # Motion and touch kit
 
+The look is Blocks (`DESIGN.md`): tiles rise in 40ms apart on first appearance
+(`Rise` in `src/ds/blocks.tsx`), counts roll up, a pressed tile shrinks to 0.97.
+Sound and vibration are at the end of this page.
+
 Everything that moves in the app takes its numbers and parts from `src/motion`.
 Import from `@/motion`. One voice: quick to react, calm to settle, bold only when
 the student wins something.
@@ -527,5 +531,6 @@ marking attendance: such a screen calls `useQuietFeel()` (`@/lib/quiet`).
 
 Sound (`src/lib/sound.ts`) has the same shape and is fed by `haptic`, so no
 screen calls it. Off until switched on in Settings (Sounds); follows the phone's
-silent mode; quiet at the clinic, in lectures, in calm and self check pages.
+silent mode and mixes with music; quiet at the clinic, in lectures, assignments,
+interview, calm, self check, lab and journal pages.
 The files come from `scripts/make-sounds.py`.

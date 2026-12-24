@@ -71,7 +71,7 @@ function BatchChoice({ onPick, times }: { onPick: (b: Batch) => void; times: Cli
 
 function VisitRow({ v }: { v: OpdVisitRound }) {
   const today = todayIST();
-  const canSend = v.status === "to_log" || v.status === "today";
+  const canSend = v.status === "to_log" || v.status === "today" || v.status === "unmarked";
   return (
     <Line testID={`visit-${v.id}`}>
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -162,7 +162,7 @@ export function OpdScreen() {
   };
   return (
     <AreaProvider area="home">
-      <OwnHeader />
+      <OwnHeader drags />
       <Screen area="home" safeTop top={<BackBar home="/home" />} title="My OPD days" footer={formBar ? <StepFooter bar={formBar} /> : prefBar ? <PrefSaveFooter bar={prefBar} /> : undefined} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
         <ClinicLoaded q={q} what="your OPD days" skeleton={<OpdSkeleton />}>
           {(p: OpdPage) => {

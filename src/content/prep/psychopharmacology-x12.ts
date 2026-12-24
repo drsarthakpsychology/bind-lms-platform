@@ -313,7 +313,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 0,
     explanation:
-      "At delivery, fluid shifts and the abrupt fall in GFR can cause lithium toxicity, so lithium is usually stopped or reduced at the start of labour (or 24 to 48 hours before planned delivery), with hydration and a level within 12 hours of the last dose; it is restarted after birth at the pre-pregnancy dose given high postpartum relapse risk. Doubling the dose or continuing unmonitored risks toxicity. There is no intravenous lithium.",
+      "At delivery, fluid shifts and the abrupt fall in GFR can cause lithium toxicity, so lithium is usually stopped or reduced at the start of labour (or 24 to 48 hours before planned delivery), with hydration and a level 12 hours after the last dose; it is restarted after birth at the pre-pregnancy dose given high postpartum relapse risk. Doubling the dose or continuing unmonitored risks toxicity. There is no intravenous lithium.",
     module: "stabilisers",
     ref: "NICE antenatal and postnatal mental health; Maudsley",
   }),

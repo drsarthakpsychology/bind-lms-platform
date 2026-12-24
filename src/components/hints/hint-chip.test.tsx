@@ -7,8 +7,7 @@ vi.mock("@/lib/tips/store", () => ({
   useTip: (id: string) => ({ seen: seen.has(id), dismiss: () => {} }),
   dismissTip: (id: string) => void seen.add(id),
 }));
-const buyHintsAction = vi.fn();
-vi.mock("@/lib/hints/actions", () => ({ askHint: vi.fn(), getHintStatus: vi.fn(async () => null), buyHintsAction: (...a: unknown[]) => buyHintsAction(...a) }));
+vi.mock("@/lib/hints/actions", () => ({ askHint: vi.fn(), getHintStatus: vi.fn(async () => null) }));
 
 import { HintBar, HintButton, HINT_COST_LINE } from "./hint-chip";
 import type { HintStatus } from "@/lib/hints/engine";
@@ -18,7 +17,6 @@ const status = (o: Partial<HintStatus> = {}): HintStatus => ({ day: "2026-11-14"
 afterEach(() => {
   cleanup();
   seen.clear();
-  buyHintsAction.mockReset();
 });
 
 const flush = () =>
@@ -74,20 +72,10 @@ describe("HintButton", () => {
     expect(screen.getByRole("status")).toHaveTextContent("That's all the hints for this one.");
   });
 
-  it("when none are left, the way to get more is on screen (no menu)", async () => {
-    buyHintsAction.mockResolvedValue({ ok: true, error: null, status: status({ free: 0, spare: 0, bought: 3, left: 3, boughtToday: true }) });
-    const onStatus = vi.fn();
-    render(<HintButton status={status({ free: 0, spare: 0, left: 0, canBuy: true })} onStatus={onStatus} onUse={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Get 3 hints for 30 XP" }));
-    await flush();
-    expect(buyHintsAction).toHaveBeenCalledTimes(1);
-    expect(onStatus).toHaveBeenCalledWith(expect.objectContaining({ left: 3 }));
-  });
-
-  it("when none are left and none can be bought, it says when they come back", () => {
+  it("when none are left, it says when they come back", () => {
     render(<HintButton status={status({ free: 0, spare: 0, left: 0, boughtToday: true })} onUse={vi.fn()} />);
     expect(screen.getByRole("button", { name: /no hints left/i })).toBeDisabled();
-    expect(screen.getByText(/come back at midnight/)).toBeInTheDocument();
+    expect(screen.getByText(/New ones come at midnight/)).toBeInTheDocument();
   });
 
   it("is a big enough target for a thumb and full width on phones", () => {

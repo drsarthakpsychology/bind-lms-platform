@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { BookA, Check, Pill, Search, Stethoscope, X } from "lucide-react";
+import { BookA, Pill, Search, Stethoscope, X } from "lucide-react";
+import { FilterButton, FilterLine } from "@/components/filters/filter-button";
 import { cn } from "@/lib/utils";
 
 export type RefKind = "disorder" | "medicine" | "term";
@@ -101,17 +102,24 @@ export function ReferenceLibrary({ items, initialQuery = "", initialKind = "all"
     }
   };
 
+  const applyKind = (v: { kind?: string }) => {
+    const next = (v.kind ?? "all") as RefKind | "all";
+    setKind(next);
+    syncUrl(query, next);
+  };
   const filters: { id: RefKind | "all"; label: string }[] = [
     { id: "all", label: "All" },
     { id: "disorder", label: KIND_META.disorder.plural },
     { id: "medicine", label: KIND_META.medicine.plural },
     { id: "term", label: KIND_META.term.plural },
   ];
+  const filterGroups = [{ id: "kind", label: "Show", options: filters.map((f) => ({ value: f.id, label: f.label, count: counts[f.id] })) }];
 
   return (
     <div className="space-y-4">
       <div className="space-y-3">
-        <div className="relative">
+        <div className="flex min-w-0 items-center gap-2">
+        <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <label htmlFor="ref-q" className="sr-only">Search the Quick Reference</label>
           <input
@@ -141,30 +149,9 @@ export function ReferenceLibrary({ items, initialQuery = "", initialKind = "all"
             </button>
           ) : null}
         </div>
-        <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
-          {filters.map((f) => {
-            const on = kind === f.id;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => {
-                  setKind(f.id);
-                  syncUrl(query, f.id);
-                }}
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-foreground px-4 text-sm font-bold transition-colors duration-fast",
-                  on ? "bg-primary text-primary-foreground hard-shadow-sm" : "bg-card hover:bg-accent",
-                )}
-              >
-                {on ? <Check className="size-4" aria-hidden /> : null}
-                {f.label}
-                <span className="font-mono text-caption opacity-80">{counts[f.id]}</span>
-              </button>
-            );
-          })}
+        <FilterButton groups={filterGroups} values={{ kind }} onApply={applyKind} className="min-h-12 lg:min-h-12" />
         </div>
+        <FilterLine groups={filterGroups} values={{ kind }} onApply={applyKind} />
       </div>
 
       {!q ? (

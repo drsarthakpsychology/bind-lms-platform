@@ -1,8 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { currentUser } from "@/lib/games-sims/server/results";
-import { buyHints, hintStatus, spendHint, type HintStatus } from "./server";
+import { hintStatus, spendHint, type HintStatus } from "./server";
 import { resolveHint, type HintAsk, type HintGive } from "./resolve";
 import { detectiveCase } from "@/lib/learn/detective-server";
 import { rxCurrent } from "@/lib/games-sims/rx/server";
@@ -17,15 +16,6 @@ export async function getHintStatus(): Promise<HintStatus | null> {
   const me = await currentUser(HINT_GATES);
   if (!me) return null;
   return hintStatus(me.id);
-}
-
-/** Buy 3 hints for 30 XP (once a day). */
-export async function buyHintsAction(): Promise<{ ok: boolean; error: string | null; status: HintStatus | null }> {
-  const me = await currentUser(HINT_GATES);
-  if (!me) return { ok: false, error: "Please sign in again.", status: null };
-  const r = await buyHints(me.id);
-  if (r.ok) revalidatePath("/leaderboard");
-  return { ok: r.ok, error: r.ok ? null : r.error, status: r.status };
 }
 
 export type HintAnswer = { ok: true; give: HintGive; status: HintStatus } | { ok: false; error: string; status: HintStatus | null };

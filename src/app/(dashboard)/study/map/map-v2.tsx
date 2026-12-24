@@ -7,6 +7,7 @@ import { topicById } from "@/lib/learn/model/topics";
 import { CALIBRATION_ANSWERS } from "@/lib/learn/model/elo";
 import { HeroButton, PageFrame, Row, RowList, Section } from "@/components/ds";
 import { BackLink, EmptyLine, textButton } from "@/components/ds/parts";
+import { SochSpot } from "@/components/soch";
 import { cn } from "@/lib/utils";
 import { STATE_ICON } from "./ui";
 
@@ -125,7 +126,7 @@ export function MapV2({
           ) : null}
         </div>
       ) : isLearner && data.graded > 0 ? (
-        <EmptyLine title="Nothing to fix right now." />
+        <EmptyLine art={<SochSpot place="clear" />} title="Nothing to fix right now." />
       ) : null}
 
       <Section title="Topic by skill" id="grid">

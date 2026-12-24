@@ -1,10 +1,12 @@
+import { useNavigation } from "expo-router";
 import * as React from "react";
-import { BackHandler, View, type TextInputProps } from "react-native";
+import { Platform, View, type TextInputProps } from "react-native";
 
 import { messageOf } from "@/api/errors";
 import { Button, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/drafts";
+import { useHardwareBack } from "@/nav/back";
 import { space, useTheme } from "@/theme";
 import { answerText, checkAnswers, formPages, keepable, STEPPER_MAX, stillOpen, visibleFields, YES_NO, type AnswerValue, type Answers, type FormField, type HowBase } from "./fields";
 import { ChoiceQ, DateQ, ListQ, PhoneQ, StepperQ, TextQ, TimeQ } from "./kit";
@@ -210,21 +212,20 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
   React.useEffect(() => {
     close.current = onClose;
   });
-  const closes = Boolean(onClose);
+  useHardwareBack(() => {
+    clearTimeout(timer.current);
+    if (step === 0) return close.current?.();
+    setToCheck(false);
+    setAt(step - 1);
+  }, step > 0 || Boolean(onClose));
+  // iPhone has no such button, and a swipe would leave the whole form: off after the first question (Back is on the page).
+  const navigation = useNavigation();
+  const far = step > 0 || Boolean(onClose);
   React.useEffect(() => {
-    if (step === 0 && !closes) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      clearTimeout(timer.current);
-      if (step === 0) {
-        close.current?.();
-        return true;
-      }
-      setToCheck(false);
-      setAt(step - 1);
-      return true;
-    });
-    return () => sub.remove();
-  }, [step, closes]);
+    if (Platform.OS !== "ios" || !far) return;
+    navigation.setOptions({ gestureEnabled: false });
+    return () => navigation.setOptions({ gestureEnabled: true });
+  }, [navigation, far]);
 
   const word = step === steps - 1 ? sendLabel : toCheck || step === pages.length - 1 ? "Check answers" : "Next";
   const back = step > 0 || onClose ? () => {

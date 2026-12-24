@@ -11,7 +11,7 @@ import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useRefreshAdmin, useSystem } from "../api";
 import type { NewSupportKey, SupportKeyView } from "../extra";
 import { ago, day } from "../format";
-import { announce, Block, ConfirmSheet, Loaded, Meter, Notice, Quiet, SmallButton, Status, SwipeRow } from "../kit";
+import { announce, Block, ConfirmSheet, Loaded, Meter, MoreMenu, Notice, Quiet, SmallButton, Status, SwipeRow } from "../kit";
 import { useAdminRole, VIEW_ONLY_LINE } from "../role";
 import { ApiFailure } from "@/api/errors";
 import { STEP_WORD, stepsSummary, useDatabaseSteps } from "../ops";
@@ -79,23 +79,38 @@ function ShowOnce({ k, onClose }: { k: NewSupportKey | null; onClose: () => void
   );
 }
 
-function KeyLine({ k }: { k: SupportKeyView }) {
+function KeyLine({ k, onAsk }: { k: SupportKeyView; /** Not given to view-only admins. */ onAsk?: (what: "rotate" | "revoke") => void }) {
   const c = useTheme();
   const live = !k.revokedAt;
   return (
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+    <View style={{ flex: 1, minWidth: 0 }}>
     <Row
       testID={`key-${k.id}`}
       icon={<KeyRound size={20} color={live ? c.ink : c.muted} />}
       title={`${k.label} · ending ${k.last4}`}
-      meta={live ? [`Made ${day(k.createdAt, true)}${k.createdByEmail ? ` by ${k.createdByEmail}` : ""}`, k.lastUsedAt ? `used ${ago(k.lastUsedAt).toLowerCase()}` : "never used"].join(" · ") : `Revoked ${day(k.revokedAt, true)}${k.revokedByEmail ? ` by ${k.revokedByEmail}` : ""}`}
-      trailing={<Status tone={live ? "ok" : "quiet"}>{live ? "Live" : "Revoked"}</Status>}
+      meta={live ? [`Made ${day(k.createdAt, true)}${k.createdByEmail ? ` by ${k.createdByEmail}` : ""}`, k.lastUsedAt ? `used ${ago(k.lastUsedAt).toLowerCase()}` : "never used"].join(" · ") : `Stopped ${day(k.revokedAt, true)}${k.revokedByEmail ? ` by ${k.revokedByEmail}` : ""}`}
+      trailing={<Status tone={live ? "ok" : "quiet"}>{live ? "Works" : "Stopped"}</Status>}
     />
+    </View>
+    {live && onAsk ? (
+      <MoreMenu
+        title={k.label}
+        label={`More for ${k.label}`}
+        testID={`key-more-${k.id}`}
+        items={[
+          { label: "Change the key", meta: "The old one stops. You get a new one to share.", onPress: () => onAsk("rotate"), testID: `key-rotate-${k.id}` },
+          { label: "Stop this key", meta: "Nobody can use it again.", danger: true, onPress: () => onAsk("revoke"), testID: `key-revoke-${k.id}` },
+        ]}
+      />
+    ) : null}
+    </View>
   );
 }
 
 /**
  * System: support keys (sign in to a student's account to help them), and how
- * full things are. Keys can be made, rotated and revoked by a Super Admin.
+ * full things are. Keys can be made, changed and stopped by a Super Admin.
  */
 export function AdminSystemScreen() {
   const q = useSystem();
@@ -128,7 +143,7 @@ export function AdminSystemScreen() {
           const liveKeys = d.keys.filter((k) => !k.revokedAt);
           return (
             <>
-              {!d.ready ? <Notice tone="warn">Support keys need a database step first. Ask the owner to paste it.</Notice> : null}
+              {!d.ready ? <Notice tone="warn">Support keys need a database update first. See the updates further down this page.</Notice> : null}
               <Block title="Support keys" count={liveKeys.length || undefined} action={canWrite && liveKeys.length < d.maxLive ? { label: "Make a key", onPress: () => setNaming(true), testID: "key-make" } : undefined}>
                 <T v="small" tone="muted">
                   A key lets a helper sign in to a student's account to sort out a problem. Give each helper their own.
@@ -136,14 +151,8 @@ export function AdminSystemScreen() {
                 {d.keys.length ? (
                   <RowList>
                     {d.keys.map((k) => (
-                      <SwipeRow key={k.id} enabled={canWrite && !k.revokedAt} action={{ label: "Revoke", danger: true, onPress: () => setAsk({ k, what: "revoke" }) }} testID={`swipe-key-${k.id}`}>
-                        <View>
-                          <KeyLine k={k} />
-                          {!k.revokedAt ? <Locked><View style={{ flexDirection: "row", gap: space[2], paddingBottom: space[3] }}>
-                              <SmallButton label="Rotate" onPress={() => setAsk({ k, what: "rotate" })} testID={`key-rotate-${k.id}`} />
-                              <SmallButton label="Revoke" danger onPress={() => setAsk({ k, what: "revoke" })} testID={`key-revoke-${k.id}`} />
-                            </View></Locked> : null}
-                        </View>
+                      <SwipeRow key={k.id} enabled={canWrite && !k.revokedAt} action={{ label: "Stop", danger: true, onPress: () => setAsk({ k, what: "revoke" }) }} testID={`swipe-key-${k.id}`}>
+                        <KeyLine k={k} onAsk={canWrite ? (what) => setAsk({ k, what }) : undefined} />
                       </SwipeRow>
                     ))}
                   </RowList>
@@ -201,15 +210,15 @@ export function AdminSystemScreen() {
       <ConfirmSheet
         open={!!ask}
         onClose={() => setAsk(null)}
-        title={ask?.what === "rotate" ? `Rotate ${ask.k.label}?` : `Revoke ${ask?.k.label ?? "this key"}?`}
+        title={ask?.what === "rotate" ? `Change the key for ${ask.k.label}?` : `Stop ${ask?.k.label ?? "this key"}?`}
         body={ask?.what === "rotate" ? "The old key stops working now and a new one with the same name is shown once." : "It stops working at once. It stays in the list, greyed out, for the record."}
-        confirm={ask?.what === "rotate" ? "Rotate" : "Revoke"}
+        confirm={ask?.what === "rotate" ? "Change the key" : "Stop this key"}
         danger
         busy={busy === "support-key"}
         onConfirm={() => {
           const a = ask;
           if (!a) return;
-          void run("support-key", () => (a.what === "rotate" ? adminCalls.rotateKey(a.k.id) : adminCalls.revokeKey(a.k.id).then(() => null)), { done: a.what === "revoke" ? "Revoked" : undefined }).then((r) => {
+          void run("support-key", () => (a.what === "rotate" ? adminCalls.rotateKey(a.k.id) : adminCalls.revokeKey(a.k.id).then(() => null)), { done: a.what === "revoke" ? "Stopped" : undefined }).then((r) => {
             setAsk(null);
             if (r && "plain" in r && r.plain) setOnce(r);
           });

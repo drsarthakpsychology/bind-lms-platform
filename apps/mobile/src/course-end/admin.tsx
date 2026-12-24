@@ -107,7 +107,7 @@ function Body({ d, title }: { d: W.AdminCourseRequests; title: string }) {
           </View>
         ) : null}
         {x.kind === "certificate" && x.status === "preparing" && x.credentialId ? quiet(x, "certificate", "Open certificate", () => void openCertificate(x.credentialId!)) : null}
-        {canWrite && x.kind === "certificate" && x.status === "preparing" && !x.credentialId ? quiet(x, "give", "Give the certificate", () => pushOnce(`/admin/certificates/new?to=${encodeURIComponent(x.userId)}&name=${encodeURIComponent(x.name ?? "Student")}`)) : null}
+        {canWrite && x.kind === "certificate" && x.status === "preparing" && !x.credentialId ? quiet(x, "give", "Give the certificate", () => pushOnce(`/admin/certificates/new?to=${encodeURIComponent(x.userId)}&name=${encodeURIComponent(x.name ?? "Student")}&quick=1`)) : null}
         {canWrite && x.kind === "certificate" && x.status === "preparing" ? main(x, "printed", "Mark printed") : null}
         {canWrite && x.step === "printed" ? (x.delivery === "post" ? main(x, "posted", "Mark posted") : main(x, "collected", "Mark collected")) : null}
         {canWrite && x.status !== "waiting" ? <SmallButton label="Take back" busy={busy === `${x.id}:take_back`} onPress={() => decide(x, "take_back")} testID={`cr-${x.id}-back`} /> : null}

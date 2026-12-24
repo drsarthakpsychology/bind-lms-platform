@@ -109,14 +109,14 @@ export type RecordingShare =
  */
 export function resolveRecordingShare(choice: string | null | undefined, cohorts: CourseCohortLite[]): RecordingShare {
   const live = liveCohorts(cohorts);
-  if (!live.length) return { ok: true, cohortIds: [], notice: "Uploaded. This course has no running cohort yet." };
+  if (!live.length) return { ok: true, cohortIds: [], notice: "Uploaded. This course has no running batch yet." };
   const pick = (choice ?? "").trim();
-  if (!pick) return { ok: false, error: "Pick which cohort this recording is for." };
+  if (!pick) return { ok: false, error: "Pick which batch this recording is for." };
   if (pick === ALL_COHORTS) {
-    return { ok: true, cohortIds: live.map((c) => c.id), notice: live.length === 1 ? `Uploaded for ${live[0].name}.` : "Uploaded for all cohorts." };
+    return { ok: true, cohortIds: live.map((c) => c.id), notice: live.length === 1 ? `Uploaded for ${live[0].name}.` : "Uploaded for all batches." };
   }
   const c = live.find((x) => x.id === pick);
-  if (!c) return { ok: false, error: "That cohort isn't running in this course. Pick again." };
+  if (!c) return { ok: false, error: "That batch isn't running in this course. Pick again." };
   return { ok: true, cohortIds: [c.id], notice: live.length === 1 ? `Uploaded for ${c.name}.` : `Uploaded for ${c.name} only.` };
 }
 
@@ -167,10 +167,10 @@ export function checkMembershipChange(
   cohorts: CourseCohortLite[],
 ): { ok: true; cohort: CourseCohortLite } | { ok: false; error: string } {
   const cohort = cohorts.find((c) => c.id === cohortId);
-  if (!cohort) return { ok: false, error: "That cohort isn't in this course." };
+  if (!cohort) return { ok: false, error: "That batch isn't in this course." };
   const isIn = current.includes(cohortId);
   if (op === "add") {
-    if (cohort.status === "ended") return { ok: false, error: `${cohort.name} has ended. Pick a running cohort.` };
+    if (cohort.status === "ended") return { ok: false, error: `${cohort.name} has ended. Pick a running batch.` };
     if (isIn) return { ok: false, error: `Already in ${cohort.name}.` };
   } else if (!isIn) {
     return { ok: false, error: `Not in ${cohort.name}.` };

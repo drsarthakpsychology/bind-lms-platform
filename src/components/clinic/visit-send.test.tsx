@@ -39,4 +39,18 @@ describe("sending an OPD day", () => {
     expect(start).toHaveBeenCalledWith("a1", { clientId: expect.any(String), bytes: 15, name: "b.pdf" });
     expect(screen.getByRole("status").textContent).toContain("Sent");
   });
+
+  it("patient details inside the PDF: says what, and false alarm sends the same upload", async () => {
+    const start = vi.fn(async () => ({ ok: true as const, data: { paperId: "p1", uploadUrl: "https://r2/x", method: "PUT" as const, headers: {}, expiresAt: "", maxBytes: 1e7 } }));
+    const send = vi.fn(async (_id: string, b: { falseAlarm?: true }) => (b.falseAlarm ? { ok: true as const, data: { ...day, state: "waiting" as const, cases: 2, paperId: "p1" } } : { ok: false as const, error: "x", patient: ["phone" as const] }));
+    const { container } = render(<VisitSend data={data} actions={{ start, send, link: vi.fn() }} put={async () => 200} />);
+    await act(async () => void fireEvent.change(container.querySelector('input[type="file"]')!, { target: { files: [pdf("a.pdf")] } }));
+    fireEvent.click(screen.getByRole("checkbox", { name: PATIENT_DETAILS.tick }));
+    await act(async () => void fireEvent.submit(container.querySelector("form")!));
+    expect(screen.getByRole("alert").textContent).toBe("Take out a phone number. Patients must not be named in your work.");
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "False alarm, send it" })));
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenLastCalledWith("a1", { paperId: "p1", cases: 2, detailsRemoved: true, falseAlarm: true });
+    expect(screen.getByRole("status").textContent).toMatch(/^Sent\./);
+  });
 });

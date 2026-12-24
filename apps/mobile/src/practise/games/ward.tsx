@@ -1,3 +1,5 @@
+import type { DoubtPlace } from "@/api/contract";
+import { questionKey } from "@/screens/doubts/place";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
@@ -70,6 +72,7 @@ function Papers({ papers }: { papers?: WardPaper[] }) {
   );
 }
 
+const askOf = (title: string, r: WardReveal): DoubtPlace => ({ at: "case", page: title, part: r.chapterTitle, path: "/games/ward", q: { key: questionKey("ward", `${title} ${r.best?.text ?? r.text}`), text: r.beats[r.beats.length - 1] ?? r.text, right: r.best?.text ?? r.text, pick: r.text } });
 const verdictOf = (r: WardReveal) => ({ right: r.q === "best", partial: r.q === "ok", title: WARD_QUALITY[r.q] });
 
 /** Ward Week: one patient, your choices change the ending. Dealt and scored on the server. */
@@ -168,7 +171,7 @@ export function WardGame() {
     const strong = e.log.filter((l) => l.q === "best").length;
     return (
       <GameFrame testID="game-ward" title={s.title} thumb={<EndThumb again={() => setSolo(null)} againLabel="Choose another patient" />}>
-        <EndPanel kicker="The ending" score={String(e.score)} scoreOf="/100" line={e.title} right={strong} total={Math.max(1, e.log.length)} stats={[{ label: "Strong calls", value: `${strong}/${e.log.length}` }, ...(solo.xp ? [{ label: "XP", value: `+${solo.xp}` }] : [])]}>
+        <EndPanel kicker="The ending" score={String(e.score)} scoreOf="/100" line={e.title} right={strong} total={Math.max(1, e.log.length)} stats={[{ label: "Strong calls", value: `${strong}/${e.log.length}` }]}>
           <T v="reading">{e.text}</T>
           <Dials vars={e.vars} />
           <Section title="Every call">
@@ -236,7 +239,7 @@ export function WardGame() {
               </T>
               <T v="bodyStrong">{reveal.text}</T>
             </View>
-            <Verdict {...verdictOf(reveal)} why={`${reveal.why}${reveal.best ? `\n\nStrongest call: ${reveal.best.text} ${reveal.best.why}` : ""}`} seed={s.step} />
+            <Verdict {...verdictOf(reveal)} why={`${reveal.why}${reveal.best ? `\n\nStrongest call: ${reveal.best.text} ${reveal.best.why}` : ""}`} seed={s.step} ask={askOf(s.title, reveal)} />
             <Dials vars={reveal.after} before={reveal.before} />
           </View>
         ) : s.decision ? (
@@ -263,11 +266,11 @@ export function WardGame() {
 const SEEN = new Map<string, number>();
 
 /** The end of a story: the same for solo and team. */
-function WardEnding({ title, end, xp, teamLine, again, againLabel }: { title: string; end: WardEnd; xp: number | null; teamLine?: string; again: () => void; againLabel: string }) {
+function WardEnding({ title, end, teamLine, again, againLabel }: { title: string; end: WardEnd; teamLine?: string; again: () => void; againLabel: string }) {
   const strong = end.log.filter((l) => l.q === "best").length;
   return (
     <GameFrame testID="game-ward" title={title} thumb={<EndThumb again={again} againLabel={againLabel} />}>
-      <EndPanel kicker="The ending" score={String(end.score)} scoreOf="/100" line={end.title} right={strong} total={Math.max(1, end.log.length)} stats={[{ label: "Strong calls", value: `${strong}/${end.log.length}` }, ...(xp ? [{ label: "XP", value: `+${xp}` }] : [])]}>
+      <EndPanel kicker="The ending" score={String(end.score)} scoreOf="/100" line={end.title} right={strong} total={Math.max(1, end.log.length)} stats={[{ label: "Strong calls", value: `${strong}/${end.log.length}` }]}>
         {teamLine ? <T v="bodyStrong">{teamLine}</T> : null}
         <T v="reading">{end.text}</T>
         <Dials vars={end.vars} />
@@ -333,7 +336,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
     SEEN.set(teamId, n);
   };
   const teamLine = `${view.name}: ${view.members.map((x) => x.name).join(", ")}`;
-  if (scene.done && !pending && view.end) return <WardEnding title={scene.title} end={view.end} xp={view.xp} teamLine={teamLine} again={onExit} againLabel="Back to the patients" />;
+  if (scene.done && !pending && view.end) return <WardEnding title={scene.title} end={view.end} teamLine={teamLine} again={onExit} againLabel="Back to the patients" />;
 
   const need = Math.floor(Math.max(TEAM_LIMITS.ward.min, view.members.length) / 2) + 1;
   const nextLabel = seen + 1 < view.reveals.length ? "Next result" : scene.done ? "See the ending" : pending && scene.chapter !== pending.chapter ? "Next session" : "Next call";
@@ -389,7 +392,7 @@ export function WardTeam({ teamId, onExit }: { teamId: string; onExit: () => voi
                 {`The team chose ${pending.letter}${pending.voters ? ` (${pending.voters} vote${pending.voters === 1 ? "" : "s"} in)` : ""}.`}
               </T>
             </View>
-            <Verdict {...verdictOf(pending)} why={`${pending.why}${pending.best ? `\n\nStrongest call: ${pending.best.text} ${pending.best.why}` : ""}`} seed={seen} />
+            <Verdict {...verdictOf(pending)} why={`${pending.why}${pending.best ? `\n\nStrongest call: ${pending.best.text} ${pending.best.why}` : ""}`} seed={seen} ask={askOf(scene.title, pending)} />
             <Dials vars={pending.after} before={pending.before} />
           </View>
         ) : scene.decision ? (

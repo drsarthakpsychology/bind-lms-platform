@@ -3,8 +3,9 @@ import { z } from "zod";
 import { tableMissing } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
 import { stripMarkup } from "@/lib/sanitize";
+import { notifyClinic } from "@/lib/notify/clinic";
 import { HELD_REASONS, matchPartners, MAX_GUESTS, TRAVEL_NOTE, type AdminTravel, type HeldUpBody, type MyTravel, type TravelBody, type TravelDay, type TravelItem } from "@/lib/forms/travel";
-import { adminCohort, cohortStudents, must, studentCohort, type Db } from "./data";
+import { adminCohort, cohortStudents, must, namesOf, studentCohort, type Db } from "./data";
 import { readPairs, travelsWith } from "./engine/pairs";
 import { partnersByDay } from "./travel-partners";
 import { addDays, DATE_RE, hhmm, isDate, localDate } from "./time";
@@ -59,6 +60,16 @@ async function myDays(db: Db, userId: string, cohortId: string, today: string): 
   return [...days].sort(([a], [b]) => a.localeCompare(b)).map(([date, titles]) => ({ date, title: titles.join(", ") }));
 }
 
+/** Who the admin linked this student with, by name. Quiet: none when the links cannot be read. */
+async function linkedNames(db: Db, userId: string, cohortId: string): Promise<string[]> {
+  const pairs = await readPairs(db, cohortId).catch(() => new Map<string, string>());
+  const group = pairs.get(userId);
+  if (!group) return [];
+  const others = [...pairs].filter(([u, g]) => g === group && u !== userId).map(([u]) => u);
+  const names = await namesOf(db, others).catch(() => new Map<string, { name: string | null }>());
+  return others.map((u) => names.get(u)?.name ?? "").filter(Boolean).sort();
+}
+
 export async function getMyTravel(db: Db, userId: string, cohort: string | null, now: number): Promise<MyTravel> {
   const today = localDate(now);
   const c = await studentCohort(db, userId, cohort);
@@ -66,15 +77,16 @@ export async function getMyTravel(db: Db, userId: string, cohort: string | null,
   const rows = soft(await db.from("clinic_travel").select("*").eq("cohort_id", c.cohortId).eq("user_id", userId).gte("day", today).order("day"));
   if (!rows) return { ready: false, today, days: [], items: [] };
   // Neither of these two ever fails the page: they only save typing.
-  const [days, last, together] = await Promise.all([
+  const [days, linked, last, together] = await Promise.all([
     myDays(db, userId, c.cohortId, today),
+    linkedNames(db, userId, c.cohortId),
     db.from("clinic_travel").select("*").eq("cohort_id", c.cohortId).eq("user_id", userId).eq("filled", true).order("updated_at", { ascending: false }).limit(1).then((r: Res<Row[]>) => r.data?.[0] ?? null, () => null),
     partnersByDay(db, c.cohortId, userId, today).catch(() => new Map<string, string[]>()),
   ]);
   const own = new Set(days.filter((d) => d.title.split(", ").includes("OPD")).map((d) => d.date));
   const partners: Record<string, string[]> = {};
   for (const [key, names] of together) if (own.has(key.slice(0, 10))) partners[key.slice(0, 10)] = names;
-  return { ready: true, today, days, items: rows.map(toItem), last: last ? toItem(last) : null, partners };
+  return { ready: true, today, days, items: rows.map(toItem), ...(linked.length ? { linked } : {}), last: last ? toItem(last) : null, partners };
 }
 
 async function save(db: Db, userId: string, date: string, now: number, part: Partial<Row>): Promise<MyTravel> {
@@ -98,7 +110,42 @@ export async function saveTravel(db: Db, userId: string, b: TravelBody, now: num
 
 export async function saveHeldUp(db: Db, userId: string, b: HeldUpBody, now: number): Promise<MyTravel> {
   if (b.date !== localDate(now)) throw new ApiFail("conflict", "You can say you are held up on the day itself.");
-  return save(db, userId, b.date, now, { held_reason: b.reason, held_time: b.newTime, held_note: clean(b.note), held_at: new Date(now).toISOString() });
+  const before = soft(await db.from("clinic_travel").select("*").eq("user_id", userId).eq("day", b.date))?.[0];
+  const text = clean(b.note);
+  const mine = await save(db, userId, b.date, now, { held_reason: b.reason, held_time: b.newTime, held_note: text, held_at: new Date(now).toISOString() });
+  // A second tap with the same answer is not news.
+  if (!before?.held_at || before.held_reason !== b.reason || hhmm(before.held_time ?? "") !== b.newTime || before.held_note !== text) await tellAdminsHeldUp(db, userId, { ...b, note: text });
+  return mine;
+}
+
+/** A notice (and phone notice) to every admin, with the Travel page to open. Saving never fails because of it. */
+async function tellAdminsHeldUp(db: Db, userId: string, b: HeldUpBody): Promise<void> {
+  try {
+    const [admins, me, c] = await Promise.all([
+      db.from("profiles").select("id").in("role", ["admin", "view_admin"]).neq("status", "blocked"),
+      db.from("profiles").select("name").eq("id", userId).maybeSingle(),
+      studentCohort(db, userId, null),
+    ]);
+    const who = String((me.data as { name?: string | null } | null)?.name ?? "").trim() || "A student";
+    await notifyClinic({
+      userIds: ((admins.data ?? []) as { id: string }[]).map((a) => a.id).filter((id) => id !== userId),
+      title: `${who} is held up`,
+      text: `${who} will reach at ${b.newTime}. Reason: ${b.reason}.${b.note ? ` ${b.note}` : ""}`,
+      sentBy: userId,
+      link: `/admin/clinic/travel${c ? `?cohort=${c.cohortId}` : ""}`,
+      linkLabel: "See who is held up",
+    });
+  } catch {
+    // The report is saved and shows on admin Today; a missed notice must not undo it.
+  }
+}
+
+/** How many of the batch say they are held up today: the row on admin Today, same people as the Travel page. */
+export async function heldUpToday(db: Db, cohortId: string, now: number): Promise<number> {
+  const rows = soft(await db.from("clinic_travel").select("*").eq("cohort_id", cohortId).eq("day", localDate(now)).not("held_at", "is", null));
+  if (!rows?.length) return 0;
+  const people = new Set((await cohortStudents(db, cohortId)).map((p) => p.userId));
+  return rows.filter((r) => people.has(r.user_id)).length;
 }
 
 /** Everyone's travel from today on, held up today first. Read by every admin. */

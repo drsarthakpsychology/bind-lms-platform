@@ -63,7 +63,7 @@ export function pathsLook(pick: PathId, drug: DopamineDrug, at: Record<PathId, V
     tracts: DA_PATHS.map((p) => {
       const flow = dopamineFlow(p.id, drug);
       const on = p.id === pick;
-      return { id: p.id, pts: at[p.id], on, color: on ? "#1d44d8" : "#55618f", flow, bar: flow < 0.3 ? "#c4271b" : flow < 0.9 ? "#e39a2f" : undefined, name: on ? PATH_END[p.id] : undefined, start: on ? PATH_START[p.id] : undefined };
+      return { id: p.id, pts: at[p.id], on, color: on ? "#2a37e8" : "#55618f", flow, bar: flow < 0.3 ? "#c4271b" : flow < 0.9 ? "#e39a2f" : undefined, name: on ? PATH_END[p.id] : undefined, start: on ? PATH_START[p.id] : undefined };
     }),
   };
 }

@@ -1,3 +1,4 @@
+import { AskHere } from "@/screens/doubts/ask-here";
 import * as ImagePicker from "expo-image-picker";
 import { router, useLocalSearchParams } from "expo-router";
 import { Camera, Check, ChevronDown, Clock, ImagePlus, Keyboard, X } from "lucide-react-native";
@@ -403,6 +404,7 @@ function Desk({ q, filter }: { q: Question; filter: string }) {
           <Section title="Our full answer">
             <Parts key={done ? "after" : "before"} sections={q.sections} missed={missed} id={item.id} />
           </Section>
+          <AskHere place={{ at: "quiz", page: item.kind === "long" ? "Long answers" : "Short answers", part: item.subjectTitle, path: "/prep", q: { key: `${item.kind}:${item.id}`, text: item.question } }} />
           {item.pitfalls.length ? (
             <Section title="Common mistakes">
               <Dots list={item.pitfalls} />

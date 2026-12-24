@@ -1,6 +1,5 @@
 import "server-only";
 import { isEnded } from "@/lib/cohorts/ended";
-import { rememberStatus } from "@/lib/cohorts/reopen";
 import { allRows } from "@/lib/db/all-rows";
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
@@ -44,7 +43,7 @@ export const cohortEditSchema = z
 
 /** The test cohort's name prefix is kept for test mode (the website's createCohort rule). */
 export function cohortNameProblem(name: string): string | null {
-  if (!name.trim()) return "Give the cohort a name.";
+  if (!name.trim()) return "Give the batch a name.";
   if (isTestCohort({ name: name.trim() })) return "That name is kept for test mode. Pick another.";
   return null;
 }
@@ -73,8 +72,8 @@ export async function createCohortRow(db: Db, b: z.infer<typeof cohortCreateSche
     .select("id")
     .single();
   if (error || !data) {
-    if (error && (error.code === "23505" || /duplicate|unique/i.test(error.message ?? ""))) throw new ApiFail("conflict", "A cohort with that name already exists.");
-    throw new ApiFail("server_error", "Could not make the cohort. Try again.");
+    if (error && (error.code === "23505" || /duplicate|unique/i.test(error.message ?? ""))) throw new ApiFail("conflict", "A batch with that name already exists.");
+    throw new ApiFail("server_error", "Could not make the batch. Try again.");
   }
   refreshCohorts();
   return { id: String((data as { id: string }).id) };
@@ -82,10 +81,9 @@ export async function createCohortRow(db: Db, b: z.infer<typeof cohortCreateSche
 
 export async function editCohortRow(db: Db, id: string, b: z.infer<typeof cohortEditSchema>): Promise<{ id: string }> {
   const { data: cur, error: readErr } = await db.from("cohorts").select("*").eq("id", id).maybeSingle();
-  if (readErr) throw new ApiFail("server_error", "Could not read the cohort. Try again.");
+  if (readErr) throw new ApiFail("server_error", "Could not read the batch. Try again.");
   const row = cur as { id: string; name?: string | null; is_test?: boolean | null; status?: string | null; completed_at?: string | null; reopened_at?: string | null; starts_on?: string | null; ends_on?: string | null } | null;
-  if (!row || isTestCohort(row)) throw new ApiFail("not_found", "That cohort is not there any more.");
-  const [wasStatus, wasEnded] = [row.status, isEnded(row)];
+  if (!row || isTestCohort(row)) throw new ApiFail("not_found", "That batch is not there any more.");
   const patch: Record<string, unknown> = {};
   if (b.name !== undefined) {
     const p = cohortNameProblem(b.name);
@@ -93,12 +91,11 @@ export async function editCohortRow(db: Db, id: string, b: z.infer<typeof cohort
     patch.name = b.name.trim();
   }
   if (b.status !== undefined) {
-    patch.status = b.status;
-    // Ended keeps its day, and reopening clears it, so every list agrees (src/lib/cohorts/ended.ts).
+    // Ending and reopening are never a quiet part of Save: each has its own question, as on the website.
     const was = isEnded(row);
-    const stamp = new Date().toISOString();
-    if ("completed_at" in row && b.status === "ended" && !was) patch.completed_at = stamp;
-    if ("completed_at" in row && b.status !== "ended" && was) Object.assign(patch, { completed_at: null, reopened_at: stamp });
+    if (b.status === "ended" && !was) throw new ApiFail("bad_request", "Use End this batch, under the three dots: you choose what happens to the records.");
+    if (b.status !== "ended" && was) throw new ApiFail("bad_request", "This batch has ended. Use Reopen this batch, under the three dots.");
+    if (!was) patch.status = b.status;
   }
   if (b.startsOn !== undefined) patch.starts_on = b.startsOn || null;
   if (b.endsOn !== undefined) patch.ends_on = b.endsOn || null;
@@ -108,12 +105,10 @@ export async function editCohortRow(db: Db, id: string, b: z.infer<typeof cohort
   if (d) throw new ApiFail("bad_request", d);
   const { data, error } = await db.from("cohorts").update(patch).eq("id", id).select("id");
   if (error) {
-    if (error.code === "23505" || /duplicate|unique/i.test(error.message ?? "")) throw new ApiFail("conflict", "A cohort with that name already exists.");
-    throw new ApiFail("server_error", "Could not save the cohort. Try again.");
+    if (error.code === "23505" || /duplicate|unique/i.test(error.message ?? "")) throw new ApiFail("conflict", "A batch with that name already exists.");
+    throw new ApiFail("server_error", "Could not save the batch. Try again.");
   }
-  if (!((data ?? []) as unknown[]).length) throw new ApiFail("not_found", "That cohort is not there any more.");
-  // What it was before it ended, so Reopen gives exactly that back.
-  if (b.status === "ended" && !wasEnded) await rememberStatus(db, id, wasStatus, null);
+  if (!((data ?? []) as unknown[]).length) throw new ApiFail("not_found", "That batch is not there any more.");
   refreshCohorts(id);
   return { id };
 }

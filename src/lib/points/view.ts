@@ -3,6 +3,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/server";
 import { allRows } from "@/lib/db/all-rows";
+import { keepAlive, tracked } from "@/lib/db/keep-alive";
 import { isEnded } from "@/lib/cohorts/ended";
 import { isTestCohort } from "@/lib/test-mode/rules";
 import { loadStudents, type Student } from "@/lib/leagues/data";
@@ -25,7 +26,7 @@ export type BoardPeople = { students: Who[]; /** Running batches only: not ended
 
 const HIDDEN_NAME = "A classmate";
 
-/** Students, running batches, OPD teams and hidden names, shared for two minutes (nothing in it depends on who looks). */
+/** Students, running batches, OPD teams and hidden names, shared for five minutes; hiding a name clears it at once (nothing in it depends on who looks). */
 export async function readPeople(): Promise<BoardPeople> {
   const admin = createAdminClient();
   const [students, cohorts, teams, members, prefs] = await Promise.all([
@@ -53,8 +54,9 @@ export async function readPeople(): Promise<BoardPeople> {
 }
 
 let sharedRead: typeof readPeople | null = null;
-const sharedPeople = () => (sharedRead ??= unstable_cache(readPeople, ["points-people-v1"], { revalidate: 120, tags: ["points", "points-people"] }))();
+const sharedPeople = () => (sharedRead ??= unstable_cache(() => tracked(readPeople()), ["points-people-v1"], { revalidate: 300, tags: ["points", "points-people"] }))();
 export const loadPeople = cache(async (): Promise<BoardPeople> => {
+  keepAlive();
   try {
     return await sharedPeople();
   } catch {

@@ -220,7 +220,7 @@ export const PART: PrepQuestion[] = [
     options: ["About 24 hours only", "1 week", "2 weeks", "At least 5 weeks"],
     answer: 3,
     explanation:
-      "Norfluoxetine's half-life of up to about 2 weeks means at least 5 weeks (longer after high doses) must pass before an MAOI. 24 hours is the gap after moclobemide. One week is the usual wait after most other SSRIs before an MAOI. Two weeks is the gap after stopping an irreversible MAOI.",
+      "Norfluoxetine's half-life of up to about 2 weeks means at least 5 weeks (longer after high doses) must pass before an MAOI. 24 hours is the gap after moclobemide. One to two weeks is the wait after most other SSRIs, and US labels advise two. Two weeks is also the gap after stopping an irreversible MAOI.",
     module: "antidepressants",
     ref: "Maudsley, Table 3.7",
   }),

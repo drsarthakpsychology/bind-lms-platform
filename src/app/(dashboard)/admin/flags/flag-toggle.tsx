@@ -6,23 +6,21 @@ import { haptic } from "@/lib/haptics";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { cn } from "@/lib/utils";
 
-type Status = "off" | "live" | "unlocked";
+/** What the owner picks. The stored words stay "off" and "unlocked"; an older "live" counts as Off. */
+type Status = "off" | "unlocked";
 
 const OPTIONS: readonly { value: Status; label: string }[] = [
-  { value: "off", label: "Hidden" },
-  { value: "live", label: "Live" },
-  { value: "unlocked", label: "Unlock" },
+  { value: "off", label: "Off" },
+  { value: "unlocked", label: "On" },
 ];
 
 const STATUS_TEXT: Record<Status, string> = {
-  off: "Hidden",
-  live: "Yet to be live",
-  unlocked: "Unlocked",
+  off: "Off",
+  unlocked: "On",
 };
 
 const STATUS_TONE: Record<Status, string> = {
   off: "bg-status-info-bg text-status-info-fg",
-  live: "bg-status-pending-bg text-status-pending-fg",
   unlocked: "bg-status-success-bg text-status-success-fg",
 };
 
@@ -32,7 +30,7 @@ const ERROR_LINE = {
 } as const;
 
 /**
- * The new page passes `status: "off" | "live" | "unlocked"`. The old page still
+ * The new page passes `status`. The old page still
  * passes `enabled` + `liveForCohortOne` booleans: keep a fallback so either
  * shape works until the page is migrated.
  */
@@ -41,14 +39,12 @@ function normalizeStatus(
   enabled: boolean | undefined,
   liveForCohortOne: boolean | undefined,
 ): Status {
-  if (status === "off" || status === "live" || status === "unlocked") return status;
-  if (enabled === true) return liveForCohortOne ? "unlocked" : "live";
-  return "off";
+  if (status) return status === "unlocked" ? "unlocked" : "off";
+  return enabled && liveForCohortOne ? "unlocked" : "off";
 }
 
 /**
- * A single feature-flag row: label + three-state segmented control
- * (Hidden / Live / Unlock) that persists to the DB.
+ * A single feature-flag row: label + On or Off switch that persists to the DB.
  */
 export function FlagToggle({
   flagKey,
@@ -88,7 +84,7 @@ export function FlagToggle({
    * Every pick saves at once. Hiding takes a feature away from students, so it
    * says so with Undo (back to what it was) instead of asking first.
    */
-  async function handleChange(next: Status, undo = true) {
+  async function handleChange(next: Status, undo = true, stored: string = next) {
     if (now.current.busy || next === now.current.value) return;
     const prev = now.current.value;
     now.current = { value: next, busy: true };
@@ -100,12 +96,13 @@ export function FlagToggle({
       const res = await fetch("/api/admin/flags", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ key: flagKey, status: next }),
+        body: JSON.stringify({ key: flagKey, status: stored }),
       }).catch(() => null);
       if (!res) throw new Error("offline");
       if (!res.ok) throw new Error("server");
       haptic("success");
-      if (next === "off" && undo) toast.success(`${label} is hidden from students.`, { duration: 8000, action: { label: "Undo", onClick: () => void handleChange(prev, false) } });
+      if (next === "unlocked" && undo) toast.success(`${label} is on for students.`, { duration: 8000, action: { label: "Undo", onClick: () => void handleChange(prev, false, status === "live" ? "live" : prev) } });
+      if (next === "off" && undo) toast.success(`${label} is off. Students no longer see it, and their progress is kept.`, { duration: 8000, action: { label: "Undo", onClick: () => void handleChange(prev, false) } });
     } catch (e) {
       setValue(prev);
       setError((e as Error).message === "offline" ? "offline" : "server");
@@ -133,7 +130,7 @@ export function FlagToggle({
           ) : null}
         </div>
         <div className="flex w-full min-w-0 shrink-0 flex-col md:w-72">
-          <SegmentedControl<Status> value={value} onValueChange={pick} options={OPTIONS} label={`${label} status`} disabled={disabled} className="w-full [&>button]:flex-1" />
+          <SegmentedControl<Status> value={value} onValueChange={pick} options={OPTIONS} label={`${label}: on or off`} disabled={disabled} className="w-full [&>button]:flex-1" />
         </div>
       </li>
     );

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render as rtlRender } from "@testing-library/react-native";
+import { fireEvent, render as rtlRender, screen } from "@testing-library/react-native";
 import * as React from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -30,3 +30,9 @@ export async function render(ui: React.ReactElement) {
 beforeEach(async () => {
   for (const k of ["leave", "opd-form", "details", "request-letter", "request-certificate"]) await clearDraft(k);
 });
+/** Open the small Filter button, pick each choice (by testID), and press Apply. */
+export async function pickFilter(button: string, ...choices: string[]) {
+  await fireEvent.press(screen.getByTestId(button));
+  for (const id of choices) await fireEvent.press(screen.getByTestId(id));
+  await fireEvent.press(screen.getByTestId(`${button}-apply`));
+}

@@ -64,7 +64,7 @@ export function CoursePeoplePanel({ courseId, lectureCount, data }: { courseId: 
     <section aria-labelledby="course-people" className="space-y-5 rounded-3xl border-2 border-foreground bg-card p-4 hard-shadow-sm sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 id="course-people" className="flex items-center gap-2 text-h3 font-bold">
-          <Users className="size-5 text-link" aria-hidden /> Students and cohorts
+          <Users className="size-5 text-link" aria-hidden /> Students and batches
         </h2>
         <p className="text-sm text-muted-foreground">
           {inside.length} in this course · {outside.length} not yet
@@ -137,7 +137,7 @@ export function CoursePeoplePanel({ courseId, lectureCount, data }: { courseId: 
                       {c.name}
                     </option>
                   ))}
-                  <option value="">No cohort</option>
+                  <option value="">No batch</option>
                 </select>
               </label>
             ) : null}
@@ -195,7 +195,7 @@ export function CoursePeoplePanel({ courseId, lectureCount, data }: { courseId: 
                         data={data}
                         busy={busy}
                         onChange={(cohortId, op) => {
-                          const name = nameOf.get(cohortId) ?? "the cohort";
+                          const name = nameOf.get(cohortId) ?? "the batch";
                           return run(`${p.id}:${cohortId}`, () => changeCohortMembership(courseId, p.id, cohortId, op), op === "add" ? `Added ${p.email} to ${name}.` : `Took ${p.email} out of ${name}.`, [p.id], (x) => ({ cohortIds: op === "add" ? withCohort(x.cohortIds, cohortId) : x.cohortIds.filter((c) => c !== cohortId) }));
                         }}
                       />
@@ -228,7 +228,7 @@ export function CoursePeoplePanel({ courseId, lectureCount, data }: { courseId: 
           </ul>
         )}
         <p className="text-caption text-muted-foreground">
-          New people? <Link href="/admin/cohorts" className="font-semibold text-link underline">Paste their emails into a cohort</Link> to make their accounts and send their login.
+          New people? <Link href="/admin/cohorts" className="font-semibold text-link underline">Paste their emails into a batch</Link> to make their accounts and send their login.
         </p>
       </div>
     </section>
@@ -257,13 +257,13 @@ function Memberships({
   const mine = data.cohorts.filter((c) => person.cohortIds.includes(c.id));
   const canAdd = data.cohorts.filter((c) => c.status !== "ended" && !person.cohortIds.includes(c.id));
   const who = person.name || person.email.split("@")[0];
-  const pendingName = pending ? (data.cohorts.find((c) => c.id === pending.cohortId)?.name ?? "the cohort") : "";
+  const pendingName = pending ? (data.cohorts.find((c) => c.id === pending.cohortId)?.name ?? "the batch") : "";
   const working = pending ? busy === `${person.id}:${pending.cohortId}` : false;
 
   return (
     <>
       <div className="flex flex-wrap items-center gap-1.5">
-        {mine.length === 0 ? <span className="text-caption font-semibold text-muted-foreground">No cohort</span> : null}
+        {mine.length === 0 ? <span className="text-caption font-semibold text-muted-foreground">No batch</span> : null}
         {mine.map((c) => (
           <span key={c.id} className="inline-flex h-8 items-center gap-1 rounded-full border-2 border-foreground bg-brand pr-1 pl-3 text-xs font-bold text-brand-foreground">
             {c.name}
@@ -280,13 +280,13 @@ function Memberships({
         ))}
         {canAdd.length ? (
           <select
-            aria-label={`Add ${person.email} to a cohort`}
+            aria-label={`Add ${person.email} to a batch`}
             value=""
             disabled={busy !== null}
             onChange={(e) => e.target.value && setPending({ cohortId: e.target.value, op: "add" })}
             className="h-8 max-w-40 rounded-md border-2 border-dashed border-foreground bg-card px-2 text-xs font-bold"
           >
-            <option value="">+ Add to cohort</option>
+            <option value="">+ Add to batch</option>
             {canAdd.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -296,11 +296,11 @@ function Memberships({
         ) : null}
       </div>
       {pending ? (
-        <div role="group" aria-label="Confirm cohort change" className="order-last flex basis-full flex-wrap items-center gap-2 rounded-xl border-2 border-foreground bg-muted px-3 py-2">
+        <div role="group" aria-label="Confirm batch change" className="order-last flex basis-full flex-wrap items-center gap-2 rounded-xl border-2 border-foreground bg-muted px-3 py-2">
           <p className="min-w-0 flex-1 basis-56 text-sm font-semibold">
             {pending.op === "add"
-              ? `Add ${who} to ${pendingName}? Their other cohorts stay.`
-              : `Take ${who} out of ${pendingName}? They stop seeing ${pendingName}'s lectures. Their other cohorts stay.`}
+              ? `Add ${who} to ${pendingName}? Their other batches stay.`
+              : `Take ${who} out of ${pendingName}? They stop seeing ${pendingName}'s lectures. Their other batches stay.`}
           </p>
           <button
             type="button"
@@ -329,7 +329,7 @@ function Memberships({
 function Cohorts({ courseId, data, lectureCount }: { courseId: string; data: CoursePeople; lectureCount: number }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
-  const [name, setName] = React.useState(`Cohort ${data.cohorts.length + 1}`);
+  const [name, setName] = React.useState(`Batch ${data.cohorts.length + 1}`);
   const [share, setShare] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
@@ -347,7 +347,7 @@ function Cohorts({ courseId, data, lectureCount }: { courseId: string; data: Cou
   };
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Cohorts in this course</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Batches in this course</p>
       <div className="flex flex-wrap gap-2">
         {data.cohorts.map((c) => (
           <Link
@@ -367,13 +367,13 @@ function Cohorts({ courseId, data, lectureCount }: { courseId: string; data: Cou
         <button
           type="button"
           onClick={() => {
-            setName(`Cohort ${data.cohorts.length + 1}`);
+            setName(`Batch ${data.cohorts.length + 1}`);
             setOpen((o) => !o);
           }}
           aria-expanded={open}
           className="inline-flex h-10 items-center gap-1.5 rounded-md border-2 border-dashed border-foreground bg-card px-4 text-sm font-bold"
         >
-          <Plus className="size-4" aria-hidden /> New cohort
+          <Plus className="size-4" aria-hidden /> New batch
         </button>
       </div>
       {open ? (

@@ -75,9 +75,12 @@ export type Fact =
 
 export type Weeks = Map<string, Map<string, WeekPoints>>;
 
-/** Facts to points: week (its Monday) to student to points. Days after `today` are ignored. */
-export function tally(facts: Iterable<Fact>, today: string): Weeks {
-  const raw = new Map<string, Map<string, WeekFacts>>();
+/** Counts, not points yet: week (its Monday) to student. Counts from separate reads can be added together. */
+export type Counts = Map<string, Map<string, WeekFacts>>;
+
+/** Facts to counts. Days after `today` are ignored. */
+export function count(facts: Iterable<Fact>, today: string): Counts {
+  const raw: Counts = new Map();
   for (const f of facts) {
     if (!f.user || !/^\d{4}-\d{2}-\d{2}$/.test(f.day) || f.day > today) continue;
     const week = weekOf(f.day);
@@ -91,8 +94,26 @@ export function tally(facts: Iterable<Fact>, today: string): Weeks {
     // Accepting is the admin's day, not the student's: it never makes a study day.
     if (f.kind !== "cases") w.days |= 1 << weekdayIndex(f.day);
   }
-  return new Map([...raw].map(([week, people]) => [week, new Map([...people].map(([u, f]) => [u, weekPoints(f)]))]));
+  return raw;
 }
+
+/** Counts added together, as points. No record may be in two of the parts (a study day may). */
+export function settle(...parts: readonly Counts[]): Weeks {
+  const sum: Counts = new Map();
+  for (const part of parts)
+    for (const [week, people] of part) {
+      let into = sum.get(week);
+      if (!into) sum.set(week, (into = new Map()));
+      for (const [user, f] of people) {
+        const w = into.get(user);
+        into.set(user, w ? { hard: w.hard + f.hard, medium: w.medium + f.medium, easy: w.easy + f.easy, days: w.days | f.days, cases: w.cases + f.cases, attended: w.attended + f.attended } : f);
+      }
+    }
+  return new Map([...sum].map(([week, people]) => [week, new Map([...people].map(([u, f]) => [u, weekPoints(f)]))]));
+}
+
+/** Facts to points: week (its Monday) to student to points. Days after `today` are ignored. */
+export const tally = (facts: Iterable<Fact>, today: string): Weeks => settle(count(facts, today));
 
 /** Every week added up, for one student. */
 export function allTime(weeks: Weeks, user: string): number {

@@ -19,6 +19,7 @@ import { checkPostLink, looksLikeOnlyLink } from "@/lib/course/post-link";
 import { linkFollowingOn, resolvePostLink } from "@/lib/course/post-link-resolve";
 import { rateLimit } from "@/lib/rate-limit";
 import { wordProblem } from "@/lib/course/words";
+import { findPatientDetailsBy, patientDetailsMessage, type PatientDetail } from "@/lib/privacy/patient-details";
 import { checkPicks, markQuiz } from "@/lib/course/quiz";
 
 export type PlaybackResult =
@@ -221,7 +222,7 @@ export async function completeAndAdvance(
   redirect(next);
 }
 
-export type SubmissionResult = { error: string | null };
+export type SubmissionResult = { error: string | null; /** What seems to name a patient: refused until the student says it is a false alarm. */ patient?: PatientDetail[] };
 
 /**
  * Said when the submission changed between reading it and writing it (graded
@@ -488,6 +489,9 @@ export async function submitTextAssignment(
     const problem = wordProblem(textContent, task.settings);
     if (problem) return { error: problem };
   }
+  // A patient is never named in an assignment. The words themselves are not logged.
+  const patient = formData.get("falseAlarm") ? [] : findPatientDetailsBy(gate.profile.name, textContent);
+  if (patient.length) return { error: patientDetailsMessage(patient), patient };
   const r = await sendOwn(gate, { text_content: textContent });
   return { error: r.error };
 }

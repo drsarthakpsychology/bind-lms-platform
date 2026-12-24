@@ -332,7 +332,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Students write an essay against their own view under high choice or low choice. All take a pill described as a harmless placebo. One group is told the pill will make them feel tense, another that it will make them relaxed, and a third is told nothing. In the high-choice condition, attitude change towards the essay's position is large when students are told nothing, almost absent when they are told the pill makes them tense, and even larger when they are told the pill relaxes them.",
     options: [
       "Choice has no role in dissonance",
-      "Dissonance involves real arousal that people try to explain; if they can blame the arousal on the pill, they no longer need to change their attitude",
+      "Dissonance is real arousal, so blaming the pill removes the need to change",
       "The pill directly changed students' attitudes",
       "Dissonance involves no arousal at all, as self-perception theory proposes",
     ],
@@ -508,7 +508,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Students hear a message arguing that final-year students should pass a tough comprehensive exam before graduating. Half are told the policy would start next year (high relevance); half are told it would start in ten years (low relevance). The arguments are either strong or weak, and the source is either a Princeton education professor or a local high-school class.",
     options: [
       "Source expertise matters most under high relevance, and argument strength under low relevance",
-      "With high relevance, argument strength mainly decides persuasion; with low relevance, the expertise of the source mainly decides it",
+      "Argument strength matters most under high relevance, and the source under low relevance",
       "Neither argument strength nor source matters",
       "Strong arguments persuade equally under both levels of relevance",
     ],
@@ -917,7 +917,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "Peripheral-route persuasion by the professor's attractiveness",
       "The sleeper effect",
-      "Dissonance from freely chosen counter-attitudinal behaviour with insufficient external justification",
+      "Dissonance from free choice with little outside justification",
       "Social facilitation",
     ],
     answer: 2,

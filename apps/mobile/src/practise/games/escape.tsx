@@ -130,7 +130,7 @@ export function EscapeGame() {
   if (st.done && opened === null) {
     return (
       <GameFrame testID="game-escape" title={v.title} thumb={<EndThumb again={() => setRes(null)} againLabel="Choose another room" />}>
-        <EndPanel kicker="You escaped" score={mmss(res.ms ?? doneNow - startAt)} line={st.wrong ? `${st.wrong} wrong ${st.wrong === 1 ? "try" : "tries"}, ${st.wrong * ESC_PENALTY_S} seconds added.` : "No wrong tries."} outcome={st.wrong <= 1 ? "won" : "mixed"} stats={[{ label: "Doors", value: String(v.doors) }, ...(res.xp ? [{ label: "XP", value: `+${res.xp}` }] : [])]}>
+        <EndPanel kicker="You escaped" score={mmss(res.ms ?? doneNow - startAt)} line={st.wrong ? `${st.wrong} wrong ${st.wrong === 1 ? "try" : "tries"}, ${st.wrong * ESC_PENALTY_S} seconds added.` : "No wrong tries."} outcome={st.wrong <= 1 ? "won" : "mixed"} stats={[{ label: "Doors", value: String(v.doors) }]}>
           {v.outro ? <T v="reading">{v.outro}</T> : null}
           <Section title="What each door taught">
             <RowList>

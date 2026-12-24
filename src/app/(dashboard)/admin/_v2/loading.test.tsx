@@ -91,7 +91,7 @@ describe("admin loading (new design)", () => {
     );
     expect(container.querySelectorAll("[data-admin-shape]")).toHaveLength(2);
     expect(container.innerHTML).not.toMatch(/animate-pulse/);
-    for (const words of ["Today", "Needs a look", "On VIBHA now", "Cohorts", "Submissions", "To check", "Graded"]) expect(container.textContent).toContain(words);
+    for (const words of ["Today", "Needs a look", "On VIBHA now", "Batches", "Submissions", "To check", "Graded"]) expect(container.textContent).toContain(words);
     expect(container.textContent).not.toMatch(/[\u2013\u2014]/);
   });
 });

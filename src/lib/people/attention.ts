@@ -11,8 +11,8 @@ export type AttentionFlag = "login" | "no-mobile" | "quiet" | "never-seen" | "be
 export const FLAG_LABEL: Record<AttentionFlag, string> = {
   login: "Login needs a hand",
   "no-mobile": "No mobile",
-  quiet: "Quiet 7+ days",
-  "never-seen": "Never came in",
+  quiet: "Not opened for 7 days",
+  "never-seen": "Never opened",
   behind: "Behind on lectures",
   "email-failing": "Emails failing",
   "no-details": "Details form not filled",
@@ -30,7 +30,10 @@ export type AttentionInput = {
   account: AccountStatus;
   needsAction: boolean;
   mobile: string | null;
+  /** Never opened the app at all. */
   presence: Presence;
+  /** Not opened for 7 days by the one rule (need-help.ts quietTag): a new account has a week first. */
+  notOpened: boolean;
   lecturesDone: number;
   lecturesAvailable: number;
   emailFailing: boolean;
@@ -50,11 +53,11 @@ export function attentionFlags(i: AttentionInput): AttentionFlag[] {
   if (i.needsAction) out.push("login");
   if (i.emailFailing) out.push("email-failing");
   if (!locked && !i.joinsOn && i.account === "active") {
-    if (i.presence === "quiet") out.push("quiet");
+    if (i.notOpened) out.push("quiet");
     if (isBehind(i.lecturesDone, i.lecturesAvailable)) out.push("behind");
     if (!i.detailsDone) out.push("no-details");
   }
-  if (!locked && !i.joinsOn && i.account !== "active" && i.presence === "never" && !i.needsAction) out.push("never-seen");
+  if (!locked && !i.joinsOn && i.account !== "active" && i.presence === "never" && i.notOpened && !i.needsAction) out.push("never-seen");
   if (!i.mobile) out.push("no-mobile");
   return out;
 }

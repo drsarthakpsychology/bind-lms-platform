@@ -25,6 +25,9 @@ export async function saveMobileNumber(raw: string): Promise<{ error: string | n
     .eq("id", profile.id);
 
   if (error) return { error: "Your number was not saved on our side. Try again in a minute." };
+  // The details form holds the number too: one number, wherever it is changed. No form yet: nothing to change there.
+  const { error: detailsError } = await supabase.from("student_details").update({ phone: number, updated_at: new Date().toISOString() }).eq("user_id", profile.id);
+  if (detailsError) console.error("mobile number: details form not updated:", detailsError.message);
   revalidatePath("/dashboard");
   return { error: null };
 }

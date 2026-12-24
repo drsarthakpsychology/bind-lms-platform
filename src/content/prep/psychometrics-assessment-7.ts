@@ -764,10 +764,10 @@ export const QUESTIONS_7: PrepQuestion[] = [
     difficulty: 2,
     type: "mcq",
     stem: "In India, the statutory body that maintains the register of clinical psychologists (and other rehabilitation professionals) is the",
-    options: ["Medical Council of India", "Rehabilitation Council of India", "University Grants Commission", "Indian Council of Medical Research"],
+    options: ["National Medical Commission", "Rehabilitation Council of India", "University Grants Commission", "Indian Council of Medical Research"],
     answer: 1,
     explanation:
-      "Under the RCI Act 1992, the Rehabilitation Council of India regulates training and maintains the Central Rehabilitation Register, which includes clinical psychologists; practising without registration is an offence. The MCI (now the National Medical Commission) regulates doctors. The UGC regulates universities. The ICMR funds medical research.",
+      "Under the RCI Act 1992, the Rehabilitation Council of India regulates training and maintains the Central Rehabilitation Register, which includes clinical psychologists; practising without registration is an offence. The National Medical Commission regulates doctors. The UGC regulates universities. The ICMR funds medical research.",
     module: M,
     ref: "RCI Act 1992",
   },
@@ -839,7 +839,7 @@ export const QUESTIONS_7: PrepQuestion[] = [
       "Send everything requested, since the employer paid for the evaluation",
       "Refuse to send anything, including the agreed summary",
       "Send the booklet only, because it contains no personal data",
-      "Send the agreed summary relevant to fitness for duty; do not release the protected test materials, and release raw test data only as allowed by the employee's consent and law, preferably to a qualified professional",
+      "Send only the agreed summary and protect the test materials",
     ],
     answer: 3,
     explanation:
@@ -1039,9 +1039,9 @@ export const QUESTIONS_7: PrepQuestion[] = [
     passage:
       "A board must pick a short test to identify gifted children (top 2%). Both candidate tests are calibrated on the same IRT scale (θ, mean 0, SD 1). Test A's information function peaks at θ = −1.5 and is low above θ = 1. Test B's information function peaks at θ = +2.0 and is low below θ = 0. Both have 30 items and similar overall reliability.",
     options: [
-      "Test A, because it is more informative for most children",
+      "Test A, because it is more informative for the majority of children",
       "Either, since both have similar overall reliability",
-      "Test B, because it measures most precisely near θ = 2, where the selection decision lies",
+      "Test B, because it is most precise near the cut-off",
       "Neither, because IRT tests cannot be used for selection",
     ],
     answer: 2,

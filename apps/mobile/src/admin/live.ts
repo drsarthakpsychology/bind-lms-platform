@@ -53,7 +53,7 @@ export type Learning = { today: string; students: LearnerRow[]; cohorts: { id: s
 export type LearnerModule = { id: string; title: string; sectionsDone: number; sections: number; testPct: number | null };
 export type Learner = { row: LearnerRow; modules: LearnerModule[]; weak: { label: string; why: string }[]; xp: number };
 
-const cohortsOf = (v: unknown) => arr(v).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id);
+const cohortsOf = (v: unknown) => arr(v).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Batch") })).filter((c) => c.id);
 
 export function learnerRowFrom(v: unknown): LearnerRow {
   const r = obj(v);
@@ -281,10 +281,10 @@ export const liveCalls = {
   setSection: async (id: string, section: string, open: boolean) => studentAccessFrom(await api.post<unknown>(`/admin/students/${enc(id)}/access`, { section, open })),
   setScope: async (id: string, scope: "full" | "lectures_only") => studentAccessFrom(await api.post<unknown>(`/admin/students/${enc(id)}/access`, { scope })),
   bulkAccess: async (b: BulkAccessBody) => num(obj(await api.post<unknown>("/admin/access", b)).students),
-  addStudents: async (b: { emails: string[]; cohortId: string; scope: "full" | "lectures_only"; sendEmail: boolean; /** Their first day, when it is not today. */ joinsOn?: string }) => {
+  addStudents: async (b: { emails: string[]; cohortId: string; scope: "full" | "lectures_only"; sendEmail: boolean; /** Their first day. */ joinsOn?: string; /** Also put them on the OPD list. */ opd?: boolean }) => {
     const r = obj(await api.post<unknown>("/admin/students/add", b));
     const outcome = (v: unknown): AddRow["outcome"] => (v === "created" || v === "added" || v === "already" ? v : "failed");
-    return { rows: arr(r.rows).map((x): AddRow => ({ email: str(obj(x).email), outcome: outcome(obj(x).outcome), mailed: bool(obj(x).mailed), reason: strOr(obj(x).reason) ?? undefined })), invalid: arr(r.invalid).map((x) => str(x)) };
+    return { rows: arr(r.rows).map((x): AddRow => ({ email: str(obj(x).email), outcome: outcome(obj(x).outcome), mailed: bool(obj(x).mailed), reason: strOr(obj(x).reason) ?? undefined })), invalid: arr(r.invalid).map((x) => str(x)), ...(r.opd === "on" || r.opd === "failed" ? { opd: r.opd as "on" | "failed" } : {}) };
   },
 };
 
@@ -297,12 +297,12 @@ function lectureItemFrom(v: unknown): AdminLectureItem {
   const state = STATES.includes(l.state as AdminLectureState) ? (l.state as AdminLectureState) : "open";
   return { id: str(l.id), title: str(l.title, "Lecture"), courseId: str(l.courseId), courseTitle: str(l.courseTitle, "Course"), week: numOr(l.week), state };
 }
-const pairs = (v: unknown) => arr(v).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id);
+const pairs = (v: unknown) => arr(v).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Batch") })).filter((c) => c.id);
 
 export function cohortLecturesFrom(v: unknown, id: string): AdminCohortLectures {
   const d = obj(v);
   const items = arr(d.items).map((x) => ({ ...lectureItemFrom(x), shared: obj(x).shared === true })).filter((x) => x.id);
-  return { v: 1, cohortId: str(d.cohortId, id), cohortName: str(d.cohortName, "Cohort"), canWrite: d.canWrite === true, sharedCount: num(d.sharedCount, items.filter((i) => i.shared).length), items };
+  return { v: 1, cohortId: str(d.cohortId, id), cohortName: str(d.cohortName, "Batch"), canWrite: d.canWrite === true, sharedCount: num(d.sharedCount, items.filter((i) => i.shared).length), items };
 }
 
 export function personLecturesFrom(v: unknown, id: string): AdminPersonLectures {

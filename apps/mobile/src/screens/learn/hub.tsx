@@ -1,4 +1,5 @@
 
+import { SochSpot } from "@/soch";
 import { Bookmark, BookOpen, CirclePlay, ClipboardList, MessageCircleQuestion, NotebookText, Pill as PillIcon } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
@@ -115,7 +116,7 @@ export function LearnHub() {
         </View>
       ) : null}
       {failed ? <QuietEmpty testID="load-error" title="Could not load your lectures" body="Check the internet and try again. What you opened before is still on this phone." action={{ label: "Try again", onPress: () => void courses.refetch() }} /> : null}
-      {nothing ? <QuietEmpty testID="learn-empty" art={<Jyo pose="resting" size={64} />} title="Nothing to learn yet" body="Your lectures appear here as soon as your course starts." /> : null}
+      {nothing ? <QuietEmpty testID="learn-empty" art={<SochSpot place="empty" size={88} fallback={<Jyo pose="resting" size={64} />} />} title="Nothing to learn yet" body="Your lectures appear here as soon as your course starts." /> : null}
       {!loading && !nothing ? (
         <BlockGrid testID="learn-tiles">
           {lectures && course?.next ? <Resume course={course} /> : null}

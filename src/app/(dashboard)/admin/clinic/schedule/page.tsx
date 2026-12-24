@@ -25,7 +25,7 @@ import { CohortSwitch } from "../_ui/overview";
 import { clinicAdmin } from "../_ui/page-bits";
 import { FromListStart, PrefsTab, RoundNotReady } from "../_ui/round";
 import { RoundLeads } from "../_ui/round-leads";
-import { ROUND_TABS, defaultTab, opdDatesOf, periodWords, type RoundTab } from "../_ui/round-logic";
+import { ROUND_TABS, defaultTab, opdDatesOf, periodWords, publishedId, type RoundTab } from "../_ui/round-logic";
 import { RoundMake } from "../_ui/round-make";
 import { RoundPreview, type PreviewActions } from "../_ui/round-preview";
 
@@ -48,7 +48,7 @@ export default async function OpdSchedulePage({ searchParams }: { searchParams: 
   const { canWrite, cohort } = await clinicAdmin(Promise.resolve(sp));
   const ov = await loadOverview(cohort);
   if (!ov.ok || !ov.data.cohortId) {
-    return <AdminPage title="OPD schedule">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="the OPD schedule" />}</AdminPage>;
+    return <AdminPage title="OPD schedule">{ov.ok ? <p className="type-small text-muted-foreground">Make a batch first.</p> : <ClinicLoadError res={ov} what="the OPD schedule" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
   // Change requests are answered on the one Requests page.
@@ -93,12 +93,6 @@ function statusWords(a: ClinicRoundAdmin): string {
   if (r.status === "collecting" || r.status === "closed") return "Answers are closed.";
   if (r.status === "draft" || r.status === "publishing") return "A preview is ready. Nothing is published yet.";
   return "Published.";
-}
-
-/** The newest published round: the current one, or the last one while the next period takes answers. */
-function publishedId(a: ClinicRoundAdmin): string | null {
-  if (a.round?.status === "published") return a.round.id;
-  return a.history[0]?.id ?? null;
 }
 
 async function PreviewBody({ a, canWrite, publishedHref }: { a: ClinicRoundAdmin; canWrite: boolean; publishedHref: string }) {

@@ -10,7 +10,7 @@ import { timeRange } from "./format";
 /** The OPD day card of a student: the day that matters now, and why it was sent back when it was. */
 export type OpdDayData = OpdDay & { today: string; note: string | null };
 
-const asDay = (v: ClinicVisit & ClinicVisitRoundFields): OpdDayVisit => ({ id: v.assignmentId, date: v.date, start: v.start, end: v.end, state: v.state, sent: v.sent, back: v.back, who: v.teamMateNames, travel: v.travelsWith });
+const asDay = (v: ClinicVisit & ClinicVisitRoundFields): OpdDayVisit => ({ id: v.assignmentId, date: v.date, start: v.start, end: v.end, state: v.state, sent: v.sent, back: v.back, notMarked: v.notMarked, who: v.teamMateNames, travel: v.travelsWith });
 
 /** The card's data from my OPD days, at this moment in India. Null when there is no day to show. */
 export function opdDayData(visits: readonly (ClinicVisit & ClinicVisitRoundFields)[], now: number): OpdDayData | null {

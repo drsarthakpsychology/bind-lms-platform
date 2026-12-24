@@ -9,6 +9,8 @@ import type { Answers, FormField } from "@/forms/fields";
 import { PdfPickQ, SentQ } from "@/forms/kit";
 import { KitForm, type Hows, type SendResult } from "@/forms/kit-form";
 import { openLink } from "@/lib/open";
+import { DetailsFound, patientOf } from "@/forms/details-found";
+import type { PatientDetail } from "@/lib/patient-details";
 import type { Picked } from "@/lecture/handin";
 import { space } from "@/theme";
 import { clinicKeys } from "../api";
@@ -42,6 +44,10 @@ const ASK: FormField[] = [
 function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: number; onDone: (v: Visit) => void; onCancel?: () => void }) {
   const [file, setFile] = React.useState<Picked | null>(null);
   const [pct, setPct] = React.useState(0);
+  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
+  const [again, setAgain] = React.useState(false);
+  // The answers as last sent: "false alarm" hands in the same ones.
+  const last = React.useRef<Answers | null>(null);
   // Kept for the next try: a finished upload is never sent twice.
   const job = React.useRef<PaperJob | null>(null);
   const id = `send-${v.assignmentId}`;
@@ -65,6 +71,8 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
           pick={pickPdf}
           check={(f) => checkPdf(f, maxBytes)}
           onFile={(f) => {
+            job.current = null;
+            setPatient(null);
             setFile(f);
             q.onChange(f.name);
           }}
@@ -75,15 +83,24 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
     },
     clean: { keep: false, missing: PATIENT_DETAILS.missing },
   };
-  const send = async (a: Answers): Promise<SendResult> => {
+  const send = async (a: Answers, falseAlarm = false): Promise<SendResult> => {
     if (!file) return { ok: false, error: "Add your PDF first." };
     setPct(0);
+    setPatient(null);
+    last.current = a;
     job.current ??= newPaperJob();
-    // A failure is thrown: the form says it in the server's own words.
-    const done = await sendVisit(v.assignmentId, Number(a.cases), file, (share) => setPct(Math.round(share * 100)), job.current);
-    job.current = null;
-    onDone(done);
-    return { ok: true };
+    try {
+      const done = await sendVisit(v.assignmentId, Number(a.cases), file, (share) => setPct(Math.round(share * 100)), job.current, falseAlarm);
+      job.current = null;
+      onDone(done);
+      return { ok: true };
+    } catch (e) {
+      const found = patientOf(e);
+      // Anything else is thrown on: the form says it in the server's own words.
+      if (!found) throw e;
+      setPatient(found);
+      return { ok: false, error: "Not sent yet. Read the note under the form." };
+    }
   };
   return (
     <Stone pad={space[5]} testID={id}>
@@ -98,7 +115,22 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
             </T>
           ) : null}
         </View>
-        <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2) }} draftKey={`visit-${v.assignmentId}`} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={send} onClose={onCancel} testID={`${id}-form`} />
+        <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2) }} draftKey={`visit-${v.assignmentId}`} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={(a) => send(a)} onClose={onCancel} testID={`${id}-form`} />
+        {patient ? (
+          <DetailsFound
+            found={patient}
+            busy={again}
+            onFalseAlarm={() => {
+              const a = last.current;
+              if (!a || again) return;
+              setAgain(true);
+              void send(a, true)
+                .catch((e: unknown) => toast.show(messageOf(e)))
+                .finally(() => setAgain(false));
+            }}
+            testID={`${id}-patient`}
+          />
+        ) : null}
       </View>
     </Stone>
   );

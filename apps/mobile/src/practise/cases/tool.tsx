@@ -185,6 +185,7 @@ function ToolRun({ tool, def, howTo, records, browse, again }: { tool: ToolId; d
     step: isPick ? { ...stepFromPick(`${def.id}-${at}`, step.ask, step.options), hints: key?.hints ?? [] } : NO_STEP,
     resetKey: `${def.id}-${at}`,
     ids: { option: "tool-option", next: "tool-next" },
+    place: { at: "case", page: def.title, path: "/practise" },
     seed: at,
     nextLabel,
     win: at + 1 >= total && !later.pending,
