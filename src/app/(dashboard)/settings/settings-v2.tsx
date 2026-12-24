@@ -118,7 +118,7 @@ export function SettingsV2({
         <RowList>
           <Row href="/notifications" icon={<Bell />} title="Notifications" />
           <Row href={whatsappHref} external icon={<MessageCircle />} title="Message us on WhatsApp" meta="Login, video or payment trouble" />
-          <Row href="/app" icon={<Smartphone />} title="Get the Android app" />
+          <Row href="/app" icon={<Smartphone />} title="VIBHA on your phone" meta="The Android app, or your iPhone Home Screen" />
         </RowList>
       </Section>
 
