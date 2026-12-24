@@ -84,16 +84,14 @@ describe("the text of the saved copy", () => {
     const rows = Array.from({ length: 300 }, (_, i) => row(["section", "m", `s${i}`], { items: Array.from({ length: 20 }, (_, j) => ({ id: `${i}-${j}`, title: "Some section title text", body: "w".repeat(180), done: j % 2 === 0 })) }, i));
     const c = client(rows);
     const memo = Q.createTextMemo();
-    const t0 = performance.now();
-    for (let k = 0; k < 5; k++) Q.serializeCache(c);
-    const full = (performance.now() - t0) / 5;
+    // The fastest of several runs on each side: one pause of a busy machine must not decide it.
+    const fastest = (n: number, work: (k: number) => void) => Math.min(...Array.from({ length: n }, (_, k) => { const t = performance.now(); work(k); return performance.now() - t; }));
+    const full = fastest(12, () => Q.serializeCache(c));
     Q.serializeCache(c, Q.PERSIST_MAX_CHARS, memo);
-    const t1 = performance.now();
-    for (let k = 0; k < 5; k++) {
+    const incremental = fastest(12, (k) => {
       rows[0] = row(["section", "m", "s0"], { items: [{ k }] }, 1000 + k);
       Q.serializeCache(client(rows), Q.PERSIST_MAX_CHARS, memo);
-    }
-    const incremental = (performance.now() - t1) / 5;
+    });
     const size = Q.serializeCache(c).length;
     // Printed for the report (before: every answer written each save; after: only the changed one).
     console.log(`[r12 F3] copy ${Math.round(size / 1024)} KB, before ${full.toFixed(1)} ms per save, after ${incremental.toFixed(1)} ms per save`);
