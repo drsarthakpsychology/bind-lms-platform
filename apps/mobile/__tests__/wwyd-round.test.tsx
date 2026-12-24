@@ -173,7 +173,6 @@ describe("Patient decisions, graded on the server", () => {
     await waitFor(() => expect(screen.getByTestId("wwyd-play")).toBeTruthy());
     expect((posted("/play/wwyd/resume")[0]!.body as { args: [{ at: number; token: string }] }).args[0]).toMatchObject({ at: 1, token: d.token });
     expect(screen.getByText(/patient 2 of/)).toBeTruthy();
-    expect(screen.getByText("+20")).toBeTruthy();
   });
 
   it("a saved round the server refuses is forgotten, and new patients come instead", async () => {

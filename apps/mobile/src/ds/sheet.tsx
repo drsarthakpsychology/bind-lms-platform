@@ -119,7 +119,7 @@ export function Sheet({ open, onClose, title, children, list, footer, testID }: 
   };
 
   if (!shown) return null;
-  const scrolling = { bounces: false, keyboardShouldPersistTaps: "handled", onScroll, scrollEventThrottle: 32 } as const;
+  const scrolling = { bounces: false, onScroll, scrollEventThrottle: 32 } as const;
   const foot = footer ? space[4] : insets.bottom + space[5];
   const head = (
     <>
@@ -152,10 +152,11 @@ export function Sheet({ open, onClose, title, children, list, footer, testID }: 
                 initialNumToRender={12}
                 windowSize={7}
                 {...scrolling}
+                keyboardShouldPersistTaps="handled"
                 contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: foot }}
               />
             ) : (
-              <ScrollView {...scrolling} contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: foot, gap: space[3] }}>
+              <ScrollView {...scrolling} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: layout.gutter, paddingBottom: foot, gap: space[3] }}>
                 {head}
               </ScrollView>
             )}
