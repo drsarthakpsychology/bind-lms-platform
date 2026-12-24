@@ -4,6 +4,7 @@ import * as React from "react";
 import { Check, Copy, KeyRound, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useHandOver } from "@/components/admin/hand-over-text";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { resetCredentialAction } from "./bulk-import";
@@ -32,6 +33,7 @@ export function LoginQuick({
   const router = useRouter();
   const [busy, setBusy] = React.useState<"copy" | "send" | null>(null);
   const [copied, setCopied] = React.useState(false);
+  const { give, sheet } = useHandOver();
 
   async function copy() {
     if (busy) return;
@@ -43,13 +45,9 @@ export function LoginQuick({
       return;
     }
     const text = loginDetailsText(name, email, res.setupUrl, window.location.origin);
-    try {
-      await navigator.clipboard.writeText(text);
+    if (await give({ title: `Login details for ${name}`, text }, `Login details for ${name} copied. Paste them into WhatsApp.`)) {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
-      toast.success(`Login details for ${name} copied. Paste them into WhatsApp.`);
-    } catch {
-      toast.message(`Login link for ${name}`, { description: res.setupUrl, duration: 20000 });
     }
   }
 
@@ -71,6 +69,7 @@ export function LoginQuick({
       aria-label={`Login details for ${name}`}
       className={cn("flex items-center gap-1.5", className)}
     >
+      {sheet}
       {only === "send" ? null : (
         <Button
           type="button"

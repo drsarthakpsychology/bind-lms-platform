@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, UserPlus } from "lucide-react";
 import { STAGES } from "@/lib/crm/stages";
 import { convertToStudent, logActivity, setFollowUp, setStage } from "../actions";
+import { useHandOver } from "@/components/admin/hand-over-text";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,7 @@ const KINDS = [
 export function PersonActions({ email, name, stage, followUp, isStudent, v2 = false }: { email: string; name: string; stage: string; followUp: string; isStudent: boolean; v2?: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = React.useState(false);
+  const { give, sheet } = useHandOver();
   const [msg, setMsg] = React.useState<string | null>(null);
   const [kind, setKind] = React.useState<(typeof KINDS)[number]["id"]>("call");
   const [body, setBody] = React.useState("");
@@ -40,6 +42,7 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
 
   return (
     <div className={v2 ? "flex min-w-0 flex-col gap-4" : "space-y-4 rounded-2xl border-2 border-foreground bg-card p-5"}>
+      {sheet}
       <div className="space-y-1.5">
         <label htmlFor="stage" className={v2 ? "type-small font-semibold" : "text-eyebrow text-muted-foreground"}>Stage</label>
         <select id="stage" value={stageSave.shown} aria-busy={stageSave.busy || undefined} onChange={(e) => { const v = e.target.value; stageSave.commit(v, () => setStage(email, v)); }} className="h-11 w-full rounded-xl border-2 border-foreground bg-card px-3 text-sm font-bold">
@@ -89,12 +92,8 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
             setBusy(false);
             if (r.error) return setMsg(r.error);
             if (r.setupUrl) {
-              try {
-                await navigator.clipboard.writeText(r.setupUrl);
-                setMsg("Student account made. Setup link copied: paste it into WhatsApp.");
-              } catch {
-                setMsg(`Student account made. Setup link: ${r.setupUrl}`);
-              }
+              setMsg("Student account made.");
+              await give({ title: `Setup link for ${name || email}`, text: r.setupUrl }, "Setup link copied. Paste it into WhatsApp.");
             }
             router.refresh();
           }}

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHandOver } from "@/components/admin/hand-over-text";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, Users } from "lucide-react";
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
 export function StudentActionRail({ id, email, name, canWrite, className }: { id: string; email: string; name?: string; canWrite: boolean; className?: string }) {
   const router = useRouter();
   const [busy, setBusy] = React.useState(false);
+  const { give, sheet } = useHandOver();
   const sendLink = async () => {
     setBusy(true);
     const r = await sendLoginLink(email).catch(() => ({ error: "Could not reach the server. Try again." }));
@@ -37,12 +39,11 @@ export function StudentActionRail({ id, email, name, canWrite, className }: { id
     setBusy(false);
     if (!r?.setupUrl) return void toast.error(r?.error ?? "No login link was made. Check your internet, then try again.");
     const text = loginDetailsText(name ?? "", email, r.setupUrl, window.location.origin);
-    const copied = await navigator.clipboard.writeText(text).then(() => true, () => false);
-    if (copied) toast.success("Login details copied. Paste them into WhatsApp.");
-    else toast(text, { duration: 60_000 });
+    await give({ title: `Login details for ${name || email}`, text }, "Login details copied. Paste them into WhatsApp.");
   };
   return (
     <div role="group" aria-label="Actions for this student" className={cn("flex items-center gap-2", className)}>
+      {sheet}
       <Link href={`/admin/emails?folder=notify&to=${encodeURIComponent(email)}`} className={cn(btn.primary, "flex-1 sm:flex-none")}>
         <Bell aria-hidden /> Message
       </Link>

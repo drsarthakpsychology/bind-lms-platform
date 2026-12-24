@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useHandOver } from "@/components/admin/hand-over-text";
 import { Check, Copy, Link2, Loader2, RefreshCw, Search, Send, X } from "lucide-react";
 import { sendCredentialEmailsAction, sendTestEmailAction, resetCredentialAction } from "../students/bulk-import";
 import type { InviteRow } from "@/lib/people/logins-data";
@@ -46,6 +47,7 @@ const STAGE_CLASS: Record<Stage, string> = {
 export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Admin v2: hairline list, 44px tick targets, names wrap. Class names only. */ v2?: boolean }) {
   const [selected, setSelected] = React.useState<Set<string>>(new Set());
   const [busy, setBusy] = React.useState(false);
+  const { give, sheet } = useHandOver();
   const [feedback, setFeedback] = React.useState<{ ok: boolean; text: string } | null>(null);
   const [linkBusy, setLinkBusy] = React.useState<string | null>(null);
   const [copied, setCopied] = React.useState<string | null>(null);
@@ -121,13 +123,9 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
       setFeedback({ ok: false, text: res.error ?? "No setup link was made. Check your internet, then try again." });
       return;
     }
-    try {
-      await navigator.clipboard.writeText(res.setupUrl);
+    if (await give({ title: `Setup link for ${email}`, text: res.setupUrl }, "Copied. Paste it into WhatsApp. It works once, for 3 days.")) {
       setCopied(email);
       window.setTimeout(() => setCopied(null), 2000);
-      setFeedback({ ok: true, text: `Setup link for ${email} copied. Paste it into WhatsApp. It works once, for 3 days.` });
-    } catch {
-      setFeedback({ ok: true, text: `Setup link for ${email}: ${res.setupUrl}` });
     }
   }
 
@@ -141,6 +139,7 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
 
   return (
     <div className="space-y-5">
+      {sheet}
       {/* Summary + bulk actions */}
       <div className="flex flex-wrap items-center gap-2">
         {selected.size ? (
