@@ -5,7 +5,7 @@
  * drawing. Label boxes are measured with the Kalam font's own widths
  * (src/components/sketch/check.ts); the screenshot check measures the same in a browser.
  */
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { MEDS } from "@/lib/meds";
 import { medicineDiagrams, medicinePicture } from "@/lib/meds/diagrams";
@@ -23,13 +23,16 @@ const PICTURES = MEDS.flatMap((med) => {
 });
 
 describe("medicine pictures", () => {
-  it("each page's picture renders, hand-drawn, in 3D or as a labelled study figure", () => {
+  it("each page's picture renders, hand-drawn, in 3D or as a labelled study figure", async () => {
     for (const { id, d } of PICTURES) {
       const { container, unmount } = render(<MedicineDiagram d={d} />);
-      expect(container.querySelector(d.kind === "figure" ? "svg[data-fig]" : "svg[data-sketch], [data-model]"), `${id} ${d.kind}`).toBeTruthy();
+      const there = () => expect(container.querySelector(d.kind === "figure" ? "svg[data-fig]" : "svg[data-sketch], [data-model]"), `${id} ${d.kind}`).toBeTruthy();
+      // A study figure loads its own file first.
+      if (d.kind === "figure") await waitFor(there, { timeout: 10_000 });
+      else there();
       unmount();
     }
-  });
+  }, 30_000);
 
   it("opens the ordinary journey on demand", () => {
     const med = MEDS.find((m) => m.id === "sertraline")!;
