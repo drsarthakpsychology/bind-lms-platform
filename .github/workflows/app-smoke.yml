@@ -1,0 +1,27 @@
+name: App smoke test
+on:
+  push:
+    branches: [agent/app-smoke]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get the APK
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download "$(cat .smoke-tag)" -R ${{ github.repository }} -p '*.apk' -O app.apk
+          unzip -l app.apk | grep -oE 'lib/[^/]+' | sort | uniq -c
+      - name: Allow the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          script: bash scripts/app-smoke.sh
