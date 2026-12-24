@@ -103,7 +103,6 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { href: "/admin/learning", label: "Learning insights", hint: "What the class finds hard", icon: "chart", keywords: ["insights", "weak topics"] },
       { href: "/admin/lab", label: "Lab work", hint: "Practicals and reports", icon: "sparkles", keywords: ["lab", "practical", "experiment"] },
       { href: "/admin/requests", label: "Where people stop", hint: "Pages where people get stuck", icon: "activity", keywords: ["requests", "funnel", "drop off"] },
-      { href: "/practice/medicines", label: "Medicines", hint: "The medicine pages students read", icon: "pill", keywords: ["psychopharm", "drug", "dose"] },
     ],
   },
 ];

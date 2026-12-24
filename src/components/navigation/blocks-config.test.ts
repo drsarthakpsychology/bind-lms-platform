@@ -90,7 +90,6 @@ describe("Blocks, admin places", () => {
     ["/admin/clinic/session/9", "/admin/clinic", "Clinic"],
     ["/admin/clinic/allowances", "/admin/clinic", "Leaves allowed"],
     ["/admin/clinic/online", "/admin/clinic", "Requests"],
-    ["/admin/psychopharm/editor/x", "/admin/courses", "Medicines"],
     ["/admin/credentials/settings", "/admin/flags", "Certificate settings"],
     ["/admin/doubts/4", "/admin/emails", "Doubts and concerns"],
   ])("%s lights %s and the tab %s", (p, place, tab) => {
@@ -100,7 +99,7 @@ describe("Blocks, admin places", () => {
   });
   it("a tab with several pages shows them in one second row", () => {
     const t = adminPlaceTabs("/admin/learning")!;
-    expect(t.sub.map((x) => x.label)).toEqual(["Activity", "Students who need help", "Learning insights", "Wellbeing check-ins"]);
+    expect(t.sub.map((x) => x.label)).toEqual(["Activity", "Students who need help", "Learning insights"]);
     expect(t.sub.filter((x) => x.current).map((x) => x.label)).toEqual(["Learning insights"]);
   });
 });

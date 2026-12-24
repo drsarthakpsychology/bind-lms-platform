@@ -461,7 +461,9 @@ export async function addOfflineCases(db: Db, who: Staff, body: z.infer<typeof o
 
 /** Correct one case: date, label, remarks, checked, or mark it not done (a reason is needed) and back. */
 export async function correctCase(db: Db, who: Staff, caseId: string, body: z.infer<typeof caseCorrectSchema>, now: number): Promise<CaseRecordRow> {
-  const rec = needStep((await db.from("clinic_case_records").select("*").eq("id", caseId).maybeSingle()) as Res<CaseRecordRow>, null as CaseRecordRow | null);
+  const found = needStep((await db.from("clinic_case_records").select("*").eq("id", caseId).maybeSingle()) as Res<CaseRecordRow>, null as CaseRecordRow | null);
+  // A copy: the write below must not change what was read.
+  const rec = found ? { ...found } : null;
   if (!rec) throw new ApiFail("not_found", "That case was not found.");
   await requireStaff(db, who, "opd.cases", rec.cohort_id);
   await assertSandbox([rec.cohort_id]);

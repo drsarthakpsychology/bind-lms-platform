@@ -3,7 +3,7 @@ import * as React from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-/** Patient decisions: an ended round offers new patients, a refused resume is forgotten, and XP carries through a resume. */
+/** Patient decisions: an ended round offers new patients, a refused resume is forgotten, and earlier answers count after a resume. */
 
 vi.mock("@/components/reactions/store", () => ({
   showFor: vi.fn(), showEndReaction: vi.fn(),
@@ -52,7 +52,7 @@ afterEach(() => {
   setProgressTransport();
 });
 
-describe("Patient decisions: rounds that end, resume and carry XP", () => {
+describe("Patient decisions: rounds that end, resume and carry answers", () => {
   it("an ended round shows New patients right there and forgets the saved round", async () => {
     const fake = fakeScenarioActions(() => ROUND);
     const deal = vi.fn(fake.deal);
@@ -82,7 +82,7 @@ describe("Patient decisions: rounds that end, resume and carry XP", () => {
     expect(savedRound()).toBeNull();
   });
 
-  it("XP earned before a resume counts in the round's summary", async () => {
+  it("answers given before a resume count in the round's summary", async () => {
     const first = fakeScenarioActions(() => ROUND);
     const view = render(<ScenarioGame serverState={null} save={save} {...first} />);
     await act(async () => {});
@@ -97,7 +97,7 @@ describe("Patient decisions: rounds that end, resume and carry XP", () => {
     await act(async () => {});
     await playCase(ROUND[1]!);
     await playCase(ROUND[2]!);
-    const total = ROUND.reduce((a, sc) => a + 10 * sc.beats.length, 0);
-    expect(screen.getByText(new RegExp(`\\+${total} points`))).toBeTruthy();
+    const total = ROUND.reduce((a, sc) => a + sc.beats.length, 0);
+    expect(document.body.textContent).toContain(`${total} of ${total} right`);
   });
 });

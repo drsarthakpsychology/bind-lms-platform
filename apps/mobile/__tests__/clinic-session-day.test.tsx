@@ -115,7 +115,8 @@ describe("admin Clinic: pick a day", () => {
     expect(screen.queryByTestId(`a-s-${other.id}-start`)).toBeNull();
     expect(screen.getByTestId(`a-s-${other.id}-list`)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("clinic-show-today"));
-    await wf(() => expect(screen.getByTestId(`a-s-${c.id}-start`)).toBeTruthy());
+    // While the class is on, Start stands in the banner above the card.
+    await wf(() => expect(screen.queryByTestId(`a-s-${c.id}-start`) ?? screen.queryByTestId(`clinic-banner-${c.id}-start`)).toBeTruthy());
   });
 });
 

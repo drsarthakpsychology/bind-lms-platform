@@ -9,6 +9,7 @@ import { TabGlide } from "./glide";
 import { IdleArt } from "./idle-art";
 import { useLive } from "./live";
 import { WaitMoment } from "./wait-moment";
+import { writeSochOn } from "@/lib/soch/prefs";
 import { SlowState } from "@/components/design-system/slow-state";
 import { ScoreDial, StreakMeter } from "@/components/reactions/graphics";
 import { Figure } from "@/components/study/figures/figure";
@@ -300,9 +301,17 @@ describe("WaitMoment", () => {
     expect(still(kitCss).replace(/@keyframes[^{]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "")).not.toMatch(/\.wait[^{]*\{[^}]*(translate|scale):/);
   });
 
-  it("a parent that announces can keep it quiet; SlowState shows it with its words after 3 s", () => {
+  it("a parent that announces can keep it quiet; SlowState shows it with its words after 3 s, or Soch while he is on", () => {
     vi.useFakeTimers();
     try {
+      // Soch waits with the student.
+      const first = render(<SlowState />);
+      act(() => vi.advanceTimersByTime(3000));
+      expect(document.querySelector("[data-wait-moment]")).toBeNull();
+      expect(screen.getByRole("status")).toHaveTextContent("Still loading: this is slower than usual");
+      first.unmount();
+      // Switched off in Settings: the quiet moment.
+      act(() => writeSochOn(false));
       render(<SlowState />);
       expect(document.querySelector("[data-wait-moment]")).toBeNull();
       act(() => vi.advanceTimersByTime(3000));
@@ -311,6 +320,7 @@ describe("WaitMoment", () => {
       expect(moment).toHaveTextContent("Still loading: this is slower than usual");
       expect(screen.getAllByRole("status")).toHaveLength(1);
     } finally {
+      writeSochOn(true);
       vi.useRealTimers();
     }
   });

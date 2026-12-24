@@ -11,7 +11,7 @@ vi.mock("@/lib/auth/audit", () => ({ auditQuietly: async () => true }));
 import { saveMobileNumber } from "@/app/(dashboard)/dashboard/actions";
 import { loadEditableDetails, saveStudentDetails } from "./admin-edit";
 
-const form = { full_name: "Asha Rao", phone: "9876543210", city: "Surat", state: "Gujarat", qualification: "MA", institution: "VNSGU", occupation: "Student", country: "" };
+const form = { full_name: "Asha Rao", phone: "9876543210", city: "Surat", state: "Gujarat", qualification: "Master's degree", institution: "VNSGU", occupation: "Student", country: "" };
 const seed = (mobile: string | null, phone = "9876543210") =>
   makeTestDb({
     profiles: [{ id: "asha", email: "a@x.in", name: "Asha Rao", role: "student", status: "active", mobile_number: mobile }],
