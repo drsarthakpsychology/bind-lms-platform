@@ -513,18 +513,30 @@
 }
 
 /* Mouse and trackpad: a folded sidebar opens while the cursor rests on it and
-   folds back when the cursor leaves. It pushes the page aside rather than
-   covering it, so nothing on the page is ever hidden underneath. A short delay
+   folds back when the cursor leaves. It opens over the page, with a shadow, so
+   the page underneath stays still and nothing moves away from the cursor
+   (the minus margin gives back exactly the width it grows by). A short delay
    stops it opening when the cursor only passes by. Keyboard users get the same
    while focus is inside it. Touch screens keep the tap control. */
 @media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
   .app-side:hover,
   .app-side:has(:focus-visible) {
     width: 15.5rem;
+    margin-right: calc(var(--side-w) - 15.5rem);
     transition-delay: 180ms;
   }
   .app-side:not(:hover):not(:has(:focus-visible)) {
     transition-delay: 0ms;
+  }
+  /* The shadow is only for a menu that opened from slim, never for one that is always open. */
+  :root[data-sidebar="mini"] .app-side:not([data-focus]):is(:hover, :has(:focus-visible)),
+  :root:not([data-sidebar-focus="full"]) .app-side[data-focus]:is(:hover, :has(:focus-visible)) {
+    box-shadow: 8px 0 24px -8px rgb(0 0 0 / 0.35);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) and (max-width: 1279px) {
+  :root:not([data-sidebar="full"]) .app-side:not([data-focus]):is(:hover, :has(:focus-visible)) {
+    box-shadow: 8px 0 24px -8px rgb(0 0 0 / 0.35);
   }
 }
 
