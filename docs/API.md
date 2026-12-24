@@ -33,21 +33,15 @@ All bodies are JSON unless noted. Inputs are checked with `zod`; a bad body retu
 | `/api/media/stream/:lessonId/...` | GET | stream token `?st=` plus session cookie, enrolment (cached per token), RL | Path: `master.m3u8`, variant playlists, `*.ts` chunks, `__key__`, or the MP4 itself (Range supported) | Rewritten playlist, AES-128 encrypted chunk, 16 byte key, or MP4 bytes |
 | `/api/media/materials/:materialId` | GET, HEAD | session, same origin, RL, enrolment | none | The file, streamed |
 | `/api/media/submissions/:fileId` | GET | session, same origin, owner only | none | The student's own file |
-| `/api/practice/passport/pdf` | GET | student API (`skills_passport`) | none | PDF of the student's Skills Passport |
 
 ### Admin
 
 | Route | Method | Auth | Input | Output |
 |---|---|---|---|---|
 | `/api/admin/flags` | POST | super admin | `{ key, status: off\|live\|unlocked }` | `{ ok }` |
-| `/api/admin/modules` | POST | super admin | `{ action: publish\|schedule\|unpublish\|grant_cohort\|revoke, ... }` (module ids, cohort or student scope, release time) | `{ ok, ... }` |
 | `/api/admin/nudge` | POST | super admin | `{ email, message? }` | `{ ok }` or `email-not-configured` |
 | `/api/admin/nudge/bulk` | POST | super admin, 5 per 10 min | `{ userIds, subject, message }` | Counts sent and failed |
-| `/api/admin/cards` | GET, POST, PATCH, DELETE | GET admin (read), others super admin | Card fields; PATCH can move a card up or down | Cards list or `{ ok }` |
-| `/api/admin/idioms` | GET, PATCH, DELETE | GET admin, others super admin | PATCH `{ id, approved?, ... }`, DELETE `?id=` | Idiom list or `{ ok }` |
-| `/api/admin/calibration` | POST | super admin | `{ dimension, ... }` calibration pair | `{ ok }` |
 | `/api/admin/sim-corrections` | POST | super admin | `{ sessionId, comment, scoreChange? }` | `{ ok }` |
-| `/api/admin/supervision-signoff` | POST | super admin | `{ entryId, decision }` | `{ ok }` |
 | `/api/admin/wall-reports` | POST | super admin | `{ reportId, status }` | `{ ok }` |
 | `/api/practice/wall/pin` | POST | super admin | `{ postId, pinned }` | `{ ok }` |
 | `/api/admin/forms/:id/csv` | GET | admin (read) | none | CSV of every answer to one form |
@@ -55,7 +49,6 @@ All bodies are JSON unless noted. Inputs are checked with `zod`; a bad body retu
 | `/api/cohort-calendar` | GET | admin (read) | `?startDate&startTime&weekdays&weeks&title` | `.ics` file |
 | `/api/emails/seed` | POST | super admin | `{ templateId, ... }` | `{ subject, html }` for the compose editor |
 | `/api/sim/health` | GET | admin (read) | none | One probe per configured AI provider with a fix hint |
-| `/api/practice/corpus/dictate`, `/dictate/turn`, `/dictate/complete` | POST | session, then `role = 'admin'` check | Dictation text or session id | Next interviewer question, or a draft `sim_cases` row |
 
 ### Medicines (psychopharm)
 
@@ -86,15 +79,10 @@ All are student API with a feature flag and RL unless noted. Each one saves or r
 | `/api/practice/mse/attempt`, `/mse/stimuli`, `/mse/transcripts` | POST, GET, GET | `mse` | MSE practice |
 | `/api/practice/sct/attempt` | POST | `judgment` | Judgment call attempt |
 | `/api/practice/osce/attempt` | POST | `osce` | OSCE self-assessment |
-| `/api/practice/formulation/attempt`, `/formulation/wall` | POST, POST and GET | `formulation` | Formulation practice and peer wall |
-| `/api/practice/rounds/review` | POST | `rounds` | Flashcard rating (FSRS on the server) |
-| `/api/practice/idioms` | GET | `decoder` | Approved idioms |
+| `/api/practice/formulation/attempt` | POST | `formulation` | Formulation practice |
 | `/api/practice/journal`, `/journal/help`, `/journal/share` | POST; POST; POST, DELETE | `journal` | Journal, AI help (no-train only), share with faculty |
-| `/api/practice/checkin` | POST | `checkin` | Weekly check-in |
 | `/api/practice/clinic/complete` | POST | `two_minute_clinic` | Daily streak mark |
 | `/api/practice/competency` | POST | `skills_passport` | Competency event |
-| `/api/practice/supervision`, `/supervision/signoff` | POST | `supervision` | Log hours, ask for sign-off |
-| `/api/practice/roleplay/session`, `/message`, `/messages` | POST, POST, GET | `peer_roleplay` | Peer role-play |
 | `/api/practice/library/note` | POST, GET | `case_library` | Notes on corpus documents |
 | `/api/practice/wall`, `/wall/reply`, `/wall/reaction`, `/wall/report` | POST | none (student API) | Case wall |
 | `/api/knowledge/ask`, `/knowledge/search`, `/knowledge/concepts` | POST, GET, GET | `knowledge_tutor` | Knowledge tutor (AI, 30 asks a minute) |

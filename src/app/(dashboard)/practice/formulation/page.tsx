@@ -1,12 +1,10 @@
 import { GameFrame } from "@/components/play/game-frame";
 import { uiV2 } from "@/lib/ui/v2-server";
 import { PlayStack } from "@/components/play/parts";
-import { Section } from "@/components/ds";
 import { ToolHeader } from "@/components/help/tool-header";
 import { HowToStart } from "@/components/help/how-to";
 import Link from "next/link";
 import { FormulationForge } from "./forge";
-import { PeerWall } from "./peer-wall";
 import { requireFeature } from "@/lib/flags";
 import { loadFormulationCases } from "@/lib/practice/formulation-load";
 import { CaseMarkTag, RecycleNote } from "@/components/cases/case-mark";
@@ -63,9 +61,6 @@ export default async function FormulationPage({ searchParams }: { searchParams: 
               <FormulationForge key={seed.id} seed={seed} progress={ctx.progress} nextHref={next ? `/practice/formulation?case=${next.id}` : null} />
             </HowToStart>
           </div>
-          <Section title="Shared by classmates, without names">
-            <PeerWall />
-          </Section>
         </PlayStack>
       </GameFrame>
     );
@@ -102,12 +97,6 @@ export default async function FormulationPage({ searchParams }: { searchParams: 
         </HowToStart>
       </div>
 
-      <div className="mt-10">
-        <h2 className="text-base font-semibold">Shared by classmates, without names</h2>
-        <div className="mt-3">
-          <PeerWall />
-        </div>
-      </div>
     </div>
   );
 }

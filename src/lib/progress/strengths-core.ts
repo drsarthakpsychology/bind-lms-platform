@@ -115,7 +115,7 @@ export function scoreTopics(
       const subject = a.id.slice(5);
       const title = look.subjectTitle(subject);
       if (!title) continue;
-      out.push({ id: a.id, title, kind: a.kind, p, n: a.n, studyHref: look.subjectStudyHref(subject), practiceHref: `/prep/practice/${subject}` });
+      out.push({ id: a.id, title, kind: a.kind, p, n: a.n, studyHref: look.subjectStudyHref(subject), practiceHref: `/prep/${subject}` });
     } else if (a.kind === "skill") {
       out.push({ id: a.id, title: dimLabel.get(a.id) ?? a.id, kind: a.kind, p, n: a.n, studyHref: null, practiceHref: "/practice/consulting-room" });
     } else {

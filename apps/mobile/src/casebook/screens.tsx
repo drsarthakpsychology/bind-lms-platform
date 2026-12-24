@@ -1,21 +1,19 @@
-import { Redirect, router, useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { AskHere } from "@/screens/doubts/ask-here";
 import { pushOnce } from "@/api/prefetch";
-import { ArrowRight, Bookmark, BookmarkCheck, Check, X } from "lucide-react-native";
+import { ArrowRight, Check, X } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 
-import { Button, HintText, Jyo, Label, OptionList, QuietEmpty, ResultSheet, RoundButton, RowsSkeleton, Stone, T, TabRow, toast, Filters, filterGroup } from "@/ds";
+import { Button, HintText, Label, OptionList, QuietEmpty, ResultSheet, RowsSkeleton, Stone, T, Filters, filterGroup } from "@/ds";
 import { QuestionRun, type RunResult } from "@/lab/run";
 import { seeded, shuffle } from "@/lab/scoring";
 import { Page, PlayShell, Tag } from "@/lab/shell";
 import { Enter, presets, Press, ProgressRing, RollingNumber, StaggerList, Swap, useMotionTier } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 import { QuietError } from "@/library/kit";
-import { SHOWN } from "@/lib/shown";
 import { moduleName, saveCase, useCasebook, type Case, type CasebookHome } from "@/lab/data";
-import { savedCases } from "./progress";
 import { caseSteps, FORMAT_HOW, itemCount, orderRight } from "./steps";
 import { FORMAT_LABEL, LEVEL_ORDER, type CaseFormat } from "./types";
 
@@ -28,12 +26,6 @@ function bestOf(home: CasebookHome | undefined): Best {
   for (const [id, r] of Object.entries(home?.records ?? {})) if (r.check) out[id] = r.check;
   return out;
 }
-/** Saved cases are hidden while the website keeps none (SHOWN.savedCases). */
-const useSaved = (): string[] => {
-  const list = savedCases.use();
-  return SHOWN.savedCases ? list : NO_SAVED;
-};
-const NO_SAVED: string[] = [];
 
 function CaseLoading({ q, testID }: { q: ReturnType<typeof useCasebook>; testID: string }) {
   return (
@@ -43,16 +35,15 @@ function CaseLoading({ q, testID }: { q: ReturnType<typeof useCasebook>; testID:
   );
 }
 
-function CaseCard({ c, best, saved }: { c: Case; best?: { right: number; total: number }; saved: boolean }) {
+function CaseCard({ c, best }: { c: Case; best?: { right: number; total: number } }) {
   const t = useTheme();
   return (
-    <Stone testID={`case-${c.id}`} accessibilityLabel={`${c.title}. ${FORMAT_LABEL[c.format]}, ${c.level}${saved ? ", saved" : ""}`} grow={() => pushOnce(`/casebook/${encodeURIComponent(c.id)}`)}>
+    <Stone testID={`case-${c.id}`} accessibilityLabel={`${c.title}. ${FORMAT_LABEL[c.format]}, ${c.level}`} grow={() => pushOnce(`/casebook/${encodeURIComponent(c.id)}`)}>
       <View style={{ gap: space[2] }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space[2] }}>
           <Tag>{FORMAT_LABEL[c.format]}</Tag>
           <Tag>{c.level}</Tag>
           <View style={{ flex: 1 }} />
-          {saved ? <BookmarkCheck size={18} color={t.ink} /> : null}
           {best ? (
             <T v="caption" tone="muted" num>{`Last ${best.right} of ${best.total}`}</T>
           ) : (
@@ -68,41 +59,27 @@ function CaseCard({ c, best, saved }: { c: Case; best?: { right: number; total: 
   );
 }
 
-/** The Casebook: short clinical cases to read and reason through. Browse all of them, or only the ones you saved. */
-export function CasebookScreen({ start }: { start?: "browse" | "saved" }) {
-  const params = useLocalSearchParams<{ tab?: string }>();
-  const [tab, setTab] = React.useState<"browse" | "saved">(start ?? (params.tab === "saved" ? "saved" : "browse"));
+/** The Casebook: short clinical cases to read and reason through. */
+export function CasebookScreen() {
   const [filter, setFilter] = React.useState<Filter>("all");
   const q = useCasebook();
-  const saved = useSaved();
   const best = React.useMemo(() => bestOf(q.data), [q.data]);
   const CASEBOOK = React.useMemo(() => q.data?.cases ?? [], [q.data]);
   const formats = React.useMemo(() => [...new Set(CASEBOOK.map((c) => c.format))], [CASEBOOK]);
   const sorted = React.useMemo(() => [...CASEBOOK].sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]), [CASEBOOK]);
   if (!q.data) return <CaseLoading q={q} testID="casebook" />;
-  const list = tab === "saved" && SHOWN.savedCases ? saved.map((id) => CASEBOOK.find((c) => c.id === id)).filter((c): c is Case => !!c) : sorted.filter((c) => filter === "all" || c.format === filter);
+  const list = sorted.filter((c) => filter === "all" || c.format === filter);
   const done = Object.keys(best).length;
   return (
     <Page testID="casebook" home="/practise" title="Casebook" lead={done ? `${done} of ${CASEBOOK.length} tried. Read, reason, decide.` : "Short clinical cases. Read, reason, decide."} area="practise">
-      {SHOWN.savedCases ? <TabRow<"browse" | "saved"> scroll={false} tabs={[{ id: "browse", name: "All cases" }, { id: "saved", name: saved.length ? `Saved (${saved.length})` : "Saved" }]} value={tab} onChange={setTab} /> : null}
-      {tab === "browse" || !SHOWN.savedCases ? <Filters testID="casebook-filter" groups={[filterGroup({ label: "Kind of case", testID: "casebook-kind", value: filter, onChange: setFilter, options: [{ id: "all" as Filter, name: "All" }, ...formats.map((f) => ({ id: f as Filter, name: FORMAT_LABEL[f] }))] })]} /> : null}
-      {list.length ? (
-        <StaggerList key={`${tab}-${filter}`} style={{ gap: space[3] }}>
-          {list.map((c) => (
-            <CaseCard key={c.id} c={c} best={best[c.id]} saved={saved.includes(c.id)} />
-          ))}
-        </StaggerList>
-      ) : (
-        <QuietEmpty testID="casebook-empty" title="No saved cases yet" body="Open a case and tap the bookmark to keep it here." art={<Jyo pose="resting" size={56} />} action={{ label: "See all cases", onPress: () => setTab("browse") }} />
-      )}
+      <Filters testID="casebook-filter" groups={[filterGroup({ label: "Kind of case", testID: "casebook-kind", value: filter, onChange: setFilter, options: [{ id: "all" as Filter, name: "All" }, ...formats.map((f) => ({ id: f as Filter, name: FORMAT_LABEL[f] }))] })]} />
+      <StaggerList key={filter} style={{ gap: space[3] }}>
+        {list.map((c) => (
+          <CaseCard key={c.id} c={c} best={best[c.id]} />
+        ))}
+      </StaggerList>
     </Page>
   );
-}
-
-/** /casebook/saved : the same screen, opened on your saved cases. */
-export function SavedCasesScreen() {
-  if (!SHOWN.savedCases) return <Redirect href="/casebook" />;
-  return <CasebookScreen start="saved" />;
 }
 
 /** /casebook/:id : the case page (what it is, what you will practise), and its player. */
@@ -111,7 +88,6 @@ export function CaseScreen() {
   const q = useCasebook();
   const c = q.data?.cases.find((x) => x.id === String(id ?? ""));
   const [playing, setPlaying] = React.useState(0);
-  const saved = useSaved();
   const best = React.useMemo(() => bestOf(q.data), [q.data]);
   const t = useTheme();
   if (!q.data) return <CaseLoading q={q} testID="case-page" />;
@@ -123,7 +99,6 @@ export function CaseScreen() {
       </Page>
     );
   if (playing) return <CasePlayer key={playing} c={c} seed={playing} onClose={() => setPlaying(0)} />;
-  const isSaved = saved.includes(c.id);
   const mine = best[c.id];
   const n = itemCount(c);
   const more = CASEBOOK.filter((x) => x.id !== c.id && (x.module === c.module || x.format === c.format)).slice(0, 2);
@@ -134,20 +109,6 @@ export function CaseScreen() {
       title={c.title}
       lead={c.hook}
       area="practise"
-      right={
-        SHOWN.savedCases ? <RoundButton
-          onField
-          testID="case-save"
-          label={isSaved ? "Remove from saved cases" : "Save this case"}
-          onPress={() => {
-            if (isSaved) savedCases.remove(c.id);
-            else savedCases.add(c.id);
-            toast.show(isSaved ? "Removed from saved" : "Saved to your cases");
-          }}
-        >
-          {isSaved ? <BookmarkCheck size={20} color={t.lime} /> : <Bookmark size={20} color={t.onField} />}
-        </RoundButton> : undefined
-      }
       footer={<Button label={mine ? "Play again" : "Start the case"} testID="case-start" onPress={() => setPlaying((mine?.total ?? 0) + Date.now() % 1000 + 1)} />}
     >
       <Enter i={0}>
@@ -198,7 +159,7 @@ export function CaseScreen() {
             <Label>More like this</Label>
             <View style={{ gap: space[3] }}>
               {more.map((x) => (
-                <CaseCard key={x.id} c={x} best={best[x.id]} saved={saved.includes(x.id)} />
+                <CaseCard key={x.id} c={x} best={best[x.id]} />
               ))}
             </View>
           </View>

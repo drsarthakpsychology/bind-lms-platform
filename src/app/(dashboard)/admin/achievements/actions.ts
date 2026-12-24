@@ -119,7 +119,7 @@ export async function saveAchievement(input: {
     id = data.id as string;
   }
   await audit(admin, { action: "achievement.saved", targetType: "achievement", targetId: id ?? null, details: { title, type: input.type }, actor: me });
-  revalidatePath("/admin/achievements");
+  revalidatePath("/admin/credentials/types");
   revalidatePath("/achievements");
   return { error: null, id: id ?? undefined };
 }
@@ -130,7 +130,7 @@ export async function setAchievementEnabled(id: string, enabled: boolean): Promi
   const admin = createAdminClient();
   const { error } = await admin.from("achievements").update({ enabled, updated_at: new Date().toISOString() }).eq("id", id);
   if (error) return { error: error.message };
-  revalidatePath("/admin/achievements");
+  revalidatePath("/admin/credentials/types");
   return { error: null };
 }
 
@@ -150,7 +150,7 @@ export async function awardAllBadges(): Promise<{ error: string | null; awarded:
     skipped += r.skipped;
   }
   revalidatePath("/achievements");
-  revalidatePath("/admin/achievements");
+  revalidatePath("/admin/credentials/types");
   return { error: null, awarded, skipped };
 }
 
@@ -242,7 +242,7 @@ export async function createCertificateDraft(userId: string, achievementId: stri
   });
   if (error) return { error: error.message };
   await audit(admin, { action: "certificate.draft_created", targetType: "credential", targetId: credentialId, details: { user_id: userId, achievement_id: achievementId }, actor: me });
-  revalidatePath("/admin/achievements");
+  revalidatePath("/admin/credentials/types");
   return { error: null, credentialId };
 }
 
@@ -308,7 +308,7 @@ export async function issueCertificate(credentialId: string): Promise<{ error: s
     credentialId,
   }).catch(() => {});
 
-  revalidatePath("/admin/achievements");
+  revalidatePath("/admin/credentials/types");
   revalidatePath("/achievements");
   revalidatePath("/notifications");
   return { error: null };
@@ -327,7 +327,7 @@ export async function revokeCredential(credentialId: string, reason: string): Pr
     .eq("credential_id", credentialId);
   if (error) return { error: error.message };
   await audit(admin, { action: "credential.revoked", targetType: "credential", targetId: credentialId, details: { reason: text }, actor: me });
-  revalidatePath("/admin/achievements");
+  revalidatePath("/admin/credentials/types");
   revalidatePath("/achievements");
   revalidatePath(`/verify/${credentialId}`);
   return { error: null };
@@ -350,7 +350,7 @@ export async function saveSignatureAsset(achievementId: string, base64DataUrl: s
     .eq("id", achievementId);
   if (error) return { error: error.message };
   await audit(admin, { action: "signature.saved", targetType: "achievement", targetId: achievementId, details: { label: label.trim() || null }, actor: me });
-  revalidatePath("/admin/achievements");
+  revalidatePath("/admin/credentials/types");
   return { error: null };
 }
 

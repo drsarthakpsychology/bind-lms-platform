@@ -2,7 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 
 import { cn } from "@/lib/utils";
-import { AdminPage, Block, Empty, Figures, Notice, RowItem, RowLink, Rows, Status, link, nameLink, table, type Tone } from "./kit";
+import { AdminPage, Block, Empty, Figures, Notice, RowItem, RowLink, Rows, Status, nameLink, table, type Tone } from "./kit";
 
 /* ---------------------------------------------------------------- */
 /* What's live                                                       */
@@ -30,13 +30,6 @@ export function FlagsV2({ counts, canWrite, groups }: { counts: Record<string, n
           </Block>
         ) : null,
       )}
-      <p className="type-small text-muted-foreground">
-        Rounds (flash cards) is retired. Its card review queue is still at{" "}
-        <Link href="/admin/cards" className={link}>
-          Rounds cards
-        </Link>
-        .
-      </p>
     </AdminPage>
   );
 }
