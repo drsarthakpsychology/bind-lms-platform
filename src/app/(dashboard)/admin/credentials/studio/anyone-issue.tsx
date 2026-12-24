@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { openFile } from "@/lib/open-file";
 import Link from "next/link";
 import { ExternalLink, Eye, Loader2 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -39,14 +40,21 @@ export function AnyoneIssue({ canWrite, today, signatures }: { canWrite: boolean
   }, [preview]);
 
   async function makePreview(open: boolean) {
+    if (open) await openFile(preparePreview);
+    else await preparePreview();
+  }
+  async function preparePreview(): Promise<string | null> {
     setBusy("preview");
     const r = await previewCertificateToAnyone(input).catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", dataUrl: undefined }));
     setBusy(null);
-    if (r.error || !r.dataUrl) return setMsg({ tone: "alert", text: r.error ?? "No preview." });
+    if (r.error || !r.dataUrl) {
+      setMsg({ tone: "alert", text: r.error ?? "No preview." });
+      return null;
+    }
     const bytes = Uint8Array.from(atob(r.dataUrl.split(",")[1] ?? ""), (c) => c.charCodeAt(0));
     const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
     setPreview(url);
-    if (open) window.open(url, "_blank", "noopener");
+    return url;
   }
 
   async function issue() {

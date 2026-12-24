@@ -16,6 +16,7 @@ import { Empty, Field, Notice, Status, btn, control, link as linkClass } from ".
 import { MoreMenu } from "../../_v2/more-menu";
 import { useNowMinute, usePress } from "./attendance-tools";
 import { clock12 } from "./teams-logic";
+import { openFile } from "@/lib/open-file";
 
 /**
  * One OPD session, one place (owner, 23 Dec 2026). A student sends the day's
@@ -143,16 +144,12 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
     });
   const open = async (paperId: string | null | undefined) => {
     if (!paperId || !link) return;
-    // The window opens on the tap itself (a later one is blocked by phones), then gets the private link.
-    const w = window.open("", "_blank");
-    const r = await link(paperId).catch(() => LOST);
-    if (!r.ok) {
-      w?.close();
+    await openFile(async () => {
+      const r = await link(paperId).catch(() => LOST);
+      if (r.ok) return r.data.url;
       toast.error(r.error);
-    } else if (w) {
-      w.opener = null;
-      w.location.href = r.data.url;
-    } else window.location.href = r.data.url;
+      return null;
+    });
   };
 
   /* --------------------------------------------- by hand, the backup */

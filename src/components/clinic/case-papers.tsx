@@ -7,6 +7,7 @@ import { DetailsFound } from "@/components/forms/details-found";
 import { quietButton, textButton } from "@/components/ds/parts";
 import type { ClinicMyOpdCases, ClinicOpdCase, ClinicOpdFileLink, ClinicOpdPaperDone, ClinicOpdPaperKind, ClinicOpdPaperUpload } from "@/lib/app-api/contract";
 import type { PatientDetail } from "@/lib/privacy/patient-details";
+import { openFile } from "@/lib/open-file";
 import { cn } from "@/lib/utils";
 import { DetailsTick } from "./details-tick";
 import { PATIENT_DETAILS, dayShort } from "./format";
@@ -154,10 +155,16 @@ function PaperSlot({ c, p, many, maxBytes, actions, put, clean, onSent }: { c: C
   async function view() {
     if (!p.current) return;
     setBusy(true);
-    const r = await actions.link(p.current.id);
+    const id = p.current.id;
+    let error = LOST;
+    const opened = await openFile(async () => {
+      const r = await actions.link(id);
+      if (r.ok) return r.data.url;
+      error = r.error;
+      return null;
+    }).catch(() => false);
     setBusy(false);
-    if (r.ok) window.open(r.data.url, "_blank", "noopener,noreferrer");
-    else setPhase({ at: "failed", error: r.error, retry: false });
+    if (!opened) setPhase({ at: "failed", error, retry: false });
   }
 
   async function takeBack() {
