@@ -314,18 +314,22 @@ export const loadPoints = cache(async (): Promise<PointsNow> => {
 });
 
 /** For a page where points are one small part: the count, or null when it is not there in time. */
-export function pointsSoon(ms = STREAK_WAIT_MS): Promise<PointsNow | null> {
-  return Promise.race([loadPoints().catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+export function pointsSoon(ms: number): Promise<PointsNow | null> {
+  return inTime(loadPoints().catch(() => null), ms);
+}
+
+function inTime<T>(work: Promise<T | null>, ms: number): Promise<T | null> {
+  return Promise.race([work, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
 }
 
 /**
- * Days in a row, from the shared count and the learn state (so today counts at once). Every screen,
+ * Days in a row, from the days counted for points and the learn state (so today counts at once). Every screen,
  * the student's and the admin's, asks here. A streak repaired in the old shop is kept. Pure.
  */
-export function streakFrom(weeks: Weeks | null, user: string, state: Pick<LearnState, "history" | "streak"> | null | undefined, today: string): Streak {
+export function streakFrom(days: Iterable<string> | null, state: Pick<LearnState, "history" | "streak"> | null | undefined, today: string): Streak {
   const history = state?.history ?? {};
   const done = new Set(Object.keys(history).filter((d) => history[d] > 0 && d <= today));
-  if (weeks) for (const d of daysOf(weeks, user)) if (d <= today) done.add(d);
+  for (const d of days ?? []) if (d <= today) done.add(d);
   const s = streakOf(done, today);
   return state ? { ...s, days: Math.max(s.days, liveStreak(state.streak, today, history)) } : s;
 }
@@ -339,18 +343,73 @@ export async function pointsOfStudents(): Promise<(user: string, state?: Pick<Le
   return (user, state) => ({
     week: p?.weeks.get(p.week)?.get(user)?.total ?? 0,
     all: p ? allTime(p.weeks, user) : 0,
-    streak: streakFrom(p?.weeks ?? null, user, state, today).days,
+    streak: streakFrom(p ? daysOf(p.weeks, user) : null, state, today).days,
   });
+}
+
+/**
+ * One student's own days with real work: the days the shared count would give
+ * them (day facts in readAnswerFacts and readDayFacts), read for them alone. A
+ * few rows of their own, so Today, the daily case and Study never start the
+ * count of everyone. A part that cannot be read is left out. Never throws.
+ */
+export async function myDays(user: string, admin: Admin = createAdminClient()): Promise<Set<string>> {
+  const out = new Set<string>();
+  const add = (at: string | null | undefined) => {
+    const t = at ? Date.parse(at) : NaN;
+    if (Number.isFinite(t)) out.add(localDate(t));
+  };
+  const part = async <T>(read: () => Promise<Rows<T>>, each: (row: T) => void) => void (await read().catch(() => null))?.data?.forEach(each);
+  const both = async <T>(read: (cols: string) => Promise<Rows<T>>, cols: string): Promise<Rows<T>> => {
+    const r = await read(`${cols}, first_at`);
+    return r.error && missing(r.error) ? read(cols) : r;
+  };
+  type Came = { session_id: string };
+  await Promise.all([
+    part<Pick<Answer, "tool" | "last_seen_at" | "first_at">>(
+      () => both((cols) => allRows(() => admin.from("answer_history").select(cols).eq("user_id", user).order("tool").order("item")), "tool, last_seen_at"),
+      (r) => {
+        if (r.tool.startsWith("p:")) return;
+        add(r.last_seen_at);
+        if (!NOT_QUESTIONS.has(r.tool)) add(r.first_at);
+      },
+    ),
+    part<Pick<Prep, "last_at" | "right_n" | "wrong_n" | "first_at">>(
+      () => both((cols) => allRows(() => admin.from("prep_answers").select(cols).eq("user_id", user).order("item")), "last_at, right_n, wrong_n"),
+      (r) => {
+        if (!((r.right_n ?? 0) + (r.wrong_n ?? 0))) return;
+        add(r.last_at);
+        add(r.first_at);
+      },
+    ),
+    part<{ day: string; status: string }>(
+      () => allRows(() => admin.from("daily_case_results").select("day, status").eq("user_id", user).eq("mode", "daily").order("id")),
+      (r) => void ((r.status === "solved" || r.status === "lost") && out.add(r.day)),
+    ),
+    part<{ week: string; day_mask: number }>(
+      () => allRows(() => admin.from("weekly_points").select("week, day_mask").eq("user_id", user).order("week")),
+      (r) => {
+        for (let i = 0; i < 7; i++) if (r.day_mask & (1 << i)) out.add(addDays(r.week, i));
+      },
+    ),
+    (async () => {
+      const came = await allRows<Came>(() => admin.from("clinic_attendance").select("session_id").eq("user_id", user).not("in_at", "is", null).order("id"));
+      await part<{ date: string; status: string }>(
+        () => allRowsIn((came.data ?? []).map((r) => r.session_id), (c) => admin.from("clinic_sessions").select("date, status").in("id", c).order("id")),
+        (r) => void (r.status !== "cancelled" && out.add(r.date)),
+      );
+    })().catch(() => undefined),
+  ]);
+  return out;
 }
 
 /** The longest a page waits for class and OPD days before it shows the streak from the study days it already has. */
 const STREAK_WAIT_MS = 600;
 
 /**
- * A student's days in a row, for their own pages. Class, OPD and practice days
- * come from the shared count. Never throws and never holds a page up.
+ * A student's days in a row, for their own pages. `days`: their own days, when
+ * the page started reading them earlier. Never throws and never holds a page up.
  */
-export async function myStreak(user: string, state?: Pick<LearnState, "history" | "streak"> | null): Promise<Streak> {
-  const all = await pointsSoon();
-  return streakFrom(all?.weeks ?? null, user, state, istToday());
+export async function myStreak(user: string, state?: Pick<LearnState, "history" | "streak"> | null, days: Promise<Set<string>> = myDays(user)): Promise<Streak> {
+  return streakFrom(await inTime(days.catch(() => null), STREAK_WAIT_MS), state, istToday());
 }

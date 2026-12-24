@@ -13,7 +13,7 @@ vi.mock("@/lib/access/blocks", async () => (await import("@/lib/app-api/test-gua
 vi.mock("@/lib/rate-limit", async () => (await import("@/lib/app-api/test-guard")).rateMock());
 vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-guard")).fastRateMock());
 vi.mock("@/lib/standing/board", () => ({ loadMyBoard: h.board }));
-vi.mock("@/lib/points/data", () => ({ pointsSoon: () => h.points().catch(() => null), myStreak: async () => ({ days: 0 }) }));
+vi.mock("@/lib/points/data", () => ({ pointsSoon: () => h.points().catch(() => null), streakFrom: () => ({ days: 0 }), myStreak: async () => ({ days: 0 }) }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
 import { GET as journey } from "./journey/route";

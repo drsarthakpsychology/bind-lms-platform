@@ -29,7 +29,7 @@ import { refusalW } from "@/lib/games/daily/workup/refusal";
 import { admin, cohortPeers, currentPlayer, isMissing } from "@/lib/games/server";
 import { hintedItems, hintStatus, spendHint, type HintStatus } from "@/lib/hints/server";
 import { itemKey } from "@/lib/hints/rules";
-import { myStreak } from "@/lib/points/data";
+import { myDays, myStreak } from "@/lib/points/data";
 import { awardXp, XP_SOURCES } from "@/lib/leagues/xp";
 import type { DailyCase } from "@/lib/games/daily/types";
 import { flagAiCase, getAiPracticeCase, loadAiCase } from "@/lib/ai-cases";
@@ -109,6 +109,7 @@ async function meta(userId: string, day: string, stored: boolean, withCohort: bo
   if (!stored) return { ...base, hints: await hintsP };
   try {
     const db = admin();
+    const myDaysRead = myDays(userId);
     const [{ data: days }, hints] = await Promise.all([
       db.from(TABLE).select("day").eq("user_id", userId).eq("mode", "daily").neq("status", "playing").order("day", { ascending: false }).limit(400),
       hintsP,
@@ -118,7 +119,7 @@ async function meta(userId: string, day: string, stored: boolean, withCohort: bo
       ...base,
       playedDays,
       // The one streak of the whole platform, rest day included; a case finished a moment ago counts at once.
-      streak: (await myStreak(userId, { history: Object.fromEntries(playedDays.map((d) => [d, 1])), streak: { count: 0, best: 0, lastDay: null, freezes: 0 } })).days,
+      streak: (await myStreak(userId, { history: Object.fromEntries(playedDays.map((d) => [d, 1])), streak: { count: 0, best: 0, lastDay: null, freezes: 0 } }, myDaysRead)).days,
       hints,
     };
     if (withCohort) {

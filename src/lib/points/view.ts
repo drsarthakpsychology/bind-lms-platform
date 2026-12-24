@@ -9,9 +9,9 @@ import { isTestCohort } from "@/lib/test-mode/rules";
 import { loadStudents, type Student } from "@/lib/leagues/data";
 import { daysLeftInWeek, previousWeek } from "@/lib/leagues/week";
 import type { PointsBoard } from "@/lib/app-api/contract-practise-admin";
-import { allTime, POINTS_NOTES, POINTS_TABLE, WEEK_MAX, type Weeks } from "./rules";
+import { allTime, daysOf, POINTS_NOTES, POINTS_TABLE, WEEK_MAX, type Weeks } from "./rules";
 import { boardRows, improvedScores, improvement, MIN_GAIN, MIN_GROUP, rank, teamScores, weekScores, type Shown, type Team } from "./board";
-import { loadPoints, myStreak } from "./data";
+import { loadPoints, streakFrom } from "./data";
 import { loadLearnState } from "@/app/(dashboard)/study/actions";
 
 /**
@@ -166,7 +166,7 @@ export function buildBoard(input: { userId: string; today: string; week: string;
 
 export async function loadMyPoints(userId: string): Promise<PointsBoard> {
   const [points, people, state] = await Promise.all([loadPoints(), loadPeople(), loadLearnState().catch(() => null)]);
-  return buildBoard({ userId, today: points.today, week: points.week, weeks: points.weeks, people, streak: await myStreak(userId, state) });
+  return buildBoard({ userId, today: points.today, week: points.week, weeks: points.weeks, people, streak: streakFrom(daysOf(points.weeks, userId), state, points.today) });
 }
 
 /** The same points as one plain list, for phones with an older app: the first three, me and my neighbours, of my batch. */

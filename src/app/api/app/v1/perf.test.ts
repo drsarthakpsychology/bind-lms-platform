@@ -21,7 +21,7 @@ vi.mock("next/headers", () => ({
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidatePath: () => undefined, revalidateTag: () => undefined, updateTag: () => undefined }));
 
 // The points count is shared by everyone, refreshed behind the scenes and never waited for beyond 600 ms: not a round trip of these screens.
-vi.mock("@/lib/points/data", async (real) => ({ ...(await real<object>()), loadPoints: async () => ({ weeks: new Map() }), myStreak: async () => ({ days: 0 }) }));
+vi.mock("@/lib/points/data", async (real) => ({ ...(await real<object>()), loadPoints: async () => ({ weeks: new Map() }), myDays: async () => new Set(), myStreak: async () => ({ days: 0 }) }));
 
 import { installFakeSupabase, type Harness } from "@/lib/app-api/perf-harness";
 import { ADMIN_ID, DEVICE, STUDENT_ID, profileRow } from "@/lib/app-api/test-kit";

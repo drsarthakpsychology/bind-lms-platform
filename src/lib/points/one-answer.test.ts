@@ -14,8 +14,8 @@ vi.mock("@/lib/learn/store", () => ({ loadLearnState: async () => h.state }));
 import { emptyState } from "@/lib/learn/engine";
 import { parseAdminQuery } from "@/lib/standing/admin-board";
 import { loadAdminBoard } from "@/lib/standing/admin-board-data";
-import { loadPoints, myStreak, pointsOfStudents } from "./data";
-import { allTime } from "./rules";
+import { loadPoints, myDays, myStreak, pointsOfStudents } from "./data";
+import { allTime, daysOf } from "./rules";
 
 const at = (day: string) => new Date(`${day}T10:00:00+05:30`).toISOString();
 beforeEach(() => {
@@ -49,5 +49,25 @@ describe("points and days in a row: the admin sees what the student sees", () =>
     const p = await loadPoints();
     const mine = p.weeks.get(p.week)!.get("a")!.total;
     for (const b of ["league", "quiz"] as const) expect((await loadAdminBoard(b, parseAdminQuery({}))).rows[0]).toMatchObject({ key: expect.any(String), points: mine });
+  });
+
+  it("the student's own days are the days of the count of everyone, and reading them starts no such count", async () => {
+    const db = h.db as ReturnType<typeof makeTestDb>;
+    const user = "a";
+    const add = (t: string, ...rows: Record<string, unknown>[]) => db.tables[t].push(...rows);
+    add("answer_history", { user_id: user, tool: "testing", item: "x", seen_count: 1, last_correct: null, last_seen_at: at("2026-12-10"), first_at: at("2026-12-09") }, { user_id: user, tool: "p:ward", item: "run", seen_count: 1, last_seen_at: at("2026-12-11") }, { user_id: "b", tool: "blitz", item: "q", seen_count: 1, last_correct: true, last_seen_at: at("2026-12-12") });
+    add("prep_answers", { user_id: user, item: "p", right_n: 0, wrong_n: 2, last_at: at("2026-12-14") }, { user_id: user, item: "saved", right_n: 0, wrong_n: 0, last_at: at("2026-12-15") });
+    add("daily_case_results", { id: 1, user_id: user, mode: "daily", day: "2026-12-16", status: "lost" }, { id: 2, user_id: user, mode: "daily", day: "2026-12-17", status: "playing" });
+    add("clinic_sessions", { id: "off", date: "2026-12-18", status: "cancelled" });
+    add("clinic_attendance", { id: "y", session_id: "off", user_id: user, in_at: at("2026-12-18") });
+    const read = vi.spyOn(db, "from");
+    const mine = await myDays(user);
+    expect(read.mock.calls.map((c) => c[0])).not.toContain("item_stats");
+    read.mockRestore();
+    // The count of everyone also has the study days, which each page takes from its own learn state.
+    const all = daysOf((await loadPoints()).weeks, user);
+    all.delete("2026-12-22");
+    expect([...mine].sort()).toEqual([...all].sort());
+    expect([...mine].sort()).toEqual(["2026-12-10", "2026-12-14", "2026-12-16", "2026-12-21", "2026-12-23"]);
   });
 });
