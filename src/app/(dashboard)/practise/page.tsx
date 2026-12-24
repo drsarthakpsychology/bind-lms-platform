@@ -32,7 +32,7 @@ export default async function PractisePage() {
   const games = places.filter((p) => p.kind === "game");
   const rest = places.filter((p) => p.kind !== "game");
   return (
-    <PageFrame title="Practise" area="practise">
+    <PageFrame title="Practise" area="practise" width="hub">
       <div className="flex flex-col gap-6">
         <TileGrid label="Games">
           {games.map((p, i) => (
