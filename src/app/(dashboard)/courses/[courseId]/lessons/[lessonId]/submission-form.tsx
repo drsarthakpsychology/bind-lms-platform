@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Loader2,
+  Plus,
   UploadCloud,
   X,
 } from "lucide-react";
@@ -132,7 +133,9 @@ export function SubmissionForm({
 
   // Focus management for keyboard users
   React.useEffect(() => {
-    if (noteRef.current && !submitting) {
+    // Not on a phone: it would open the keyboard over the page.
+    const touch = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+    if (noteRef.current && !submitting && !touch) {
       noteRef.current.focus();
     }
   }, [submitting, isSubmitted, canSubmit]);
@@ -336,8 +339,28 @@ export function SubmissionForm({
         </p>
       )}
 
-      {/* Drop zone, only when submissions are still open */}
+      {/* Only when submissions are still open. A phone has nothing to drag: one button. */}
       {(!pastDue || allowLate) && (
+        <>
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          accept=".pdf,.docx"
+          className="hidden"
+          onChange={(e) => {
+            if (e.target.files?.length) addFiles(e.target.files);
+            e.target.value = "";
+          }}
+        />
+        <div className="hidden flex-col gap-1.5 pointer-coarse:flex">
+          <Button type="button" variant="outline" size="lg" className="w-full" onClick={() => inputRef.current?.click()}>
+            <Plus className="size-4" aria-hidden /> {picked.length ? "Add more files" : "Add files"}
+          </Button>
+          <p className="text-caption text-muted-foreground">
+            PDF or Word. Up to {maxFiles} files, {maxFileMb} MB each
+          </p>
+        </div>
         <div
           role="button"
           tabIndex={0}
@@ -356,6 +379,7 @@ export function SubmissionForm({
           onDragLeave={() => setDragOver(false)}
           onDrop={onDrop}
           className={
+            "pointer-coarse:hidden " +
             (v2 ? "rounded-[var(--ds-radius)] border-[1.5px] border-[var(--ds-card-line)] bg-transparent px-4 py-8 " : "rounded-md border-2 border-border bg-muted/40 px-6 py-10 ") +
             "flex cursor-pointer flex-col items-center justify-center gap-2 border-dashed text-center transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 " +
             (dragOver ? "border-primary bg-accent" : "")
@@ -366,20 +390,10 @@ export function SubmissionForm({
             Drag files here or <span className="text-link">browse</span>
           </p>
           <p className="text-caption text-muted-foreground">
-            Up to {maxFiles} files, {maxFileMb} MB each
+            PDF or Word. Up to {maxFiles} files, {maxFileMb} MB each
           </p>
-          <input
-            ref={inputRef}
-            type="file"
-            multiple
-            accept=".pdf,.docx"
-            className="hidden"
-            onChange={(e) => {
-              if (e.target.files?.length) addFiles(e.target.files);
-              e.target.value = "";
-            }}
-          />
         </div>
+        </>
       )}
 
       {/* Selected files list */}
