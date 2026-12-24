@@ -455,6 +455,7 @@ export function MaterialUploader({
           open={linkOpen}
           onOpenChange={setLinkOpen}
           title="Add a link"
+          desktop="box"
           description="A link students open in a new tab."
           footer={
             <div className="flex flex-col gap-2">
@@ -651,6 +652,7 @@ export function MaterialUploader({
         open={menuTarget !== null}
         onOpenChange={(next) => !next && setMenuTarget(null)}
         title={menuMode === "delete" ? "Delete this material?" : menuTarget?.title}
+        desktop="box"
         description={
           menuMode === "delete"
             ? "This removes the file from the lesson. This can't be undone."
