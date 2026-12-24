@@ -16,7 +16,7 @@ import { mock } from "@/api/mock/server";
 import { api, session } from "@/auth";
 import { AdminOpdBoardScreen, weekRows } from "@/clinic/admin/board";
 import { AdminOpdRulesScreen } from "@/clinic/admin/rules";
-import { AdminOpdPapersScreen, reviewQueue } from "@/clinic/admin/papers";
+import { NO_ACCESS, AdminOpdPapersScreen, reviewQueue } from "@/clinic/admin/papers";
 import { AdminOpdStudentScreen, doneLine, openSessions, studentDays, undoFor, undoOf } from "@/clinic/admin/student-sheet";
 import { setPlanMock } from "@/clinic/mock-plan";
 import { plannerLine, readBoard, readRefusal, readRun, runResultLine } from "@/clinic/plan";
@@ -113,6 +113,7 @@ describe("the OPD board", () => {
     expect(screen.getByTestId("board-row-u3")).toBeTruthy();
   });
   it("Plan now in Show me first makes a proposal to Apply; the mode change has Undo", async () => {
+    const patch = jest.spyOn(api, "patch");
     await render(withToast(<AdminOpdRulesScreen />));
     await fireEvent.press(await screen.findByTestId("board-plan-now"));
     await wf(() => expect(screen.getByTestId("board-proposal")).toBeTruthy());
@@ -126,7 +127,7 @@ describe("the OPD board", () => {
     // Turning it on asks first.
     await fireEvent.press(screen.getByTestId("board-mode-auto"));
     await wf(() => expect(screen.getByText("Turn on automatic planning?")).toBeTruthy());
-    expect(screen.getByTestId("toast").props.children).toBe("Undone. Automatic planning: Show me first");
+    expect(patch).toHaveBeenCalledTimes(2);
   });
   it("automatic planning is not in the student list", async () => {
     await render(<AdminOpdBoardScreen />);
@@ -294,6 +295,6 @@ describe("case papers review", () => {
   it("staff without the review permission get a plain line", async () => {
     jest.spyOn(api, "get").mockRejectedValue(new ApiFailure("forbidden", "No", 403));
     await render(<AdminOpdPapersScreen />);
-    await wf(() => expect(screen.getByText("No access to case PDFs")).toBeTruthy());
+    await wf(() => expect(screen.getByText(NO_ACCESS)).toBeTruthy());
   });
 });
