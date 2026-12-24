@@ -96,7 +96,7 @@ export function WaitlistForm() {
       >
         <span
           aria-hidden
-          className="mx-auto flex size-14 items-center justify-center rounded-full border-2 border-foreground bg-primary text-primary-foreground hard-shadow-sm"
+          className="mx-auto flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground"
         >
           <Check className="size-7" strokeWidth={3} />
         </span>
@@ -185,9 +185,9 @@ export function WaitlistForm() {
               />
               <span
                 className={cn(
-                  "flex min-h-12 cursor-pointer items-center rounded-md border-2 border-foreground/25 bg-card px-3 py-2 text-small font-semibold leading-snug text-foreground transition-[background-color,border-color,box-shadow] duration-150",
+                  "flex min-h-12 cursor-pointer items-center rounded-[10px] border-[1.5px] border-[var(--ds-field-line)] bg-card px-3 py-2 text-small font-semibold leading-snug text-foreground transition-[background-color,border-color] duration-150",
                   "hover:border-foreground",
-                  "peer-checked:border-foreground peer-checked:bg-primary peer-checked:text-primary-foreground peer-checked:hard-shadow-xs",
+                  "peer-checked:border-foreground peer-checked:bg-foreground peer-checked:text-background",
                   "peer-focus-visible:ring-[3px] peer-focus-visible:ring-ring/60"
                 )}
               >
@@ -214,7 +214,7 @@ export function WaitlistForm() {
       {/* Terms acceptance: required and unticked. The browser blocks submit
           until it's checked, and the server action re-validates before saving
           the acceptance time and policy version with the request. */}
-      <div className="rounded-md border-2 border-foreground/15 bg-background has-[:checked]:border-foreground">
+      <div className="rounded-[10px] border-[1.5px] border-[var(--ds-field-line)] bg-background has-[:checked]:border-foreground">
         <label className="flex min-h-11 cursor-pointer items-start gap-3 p-3 pb-1 text-small leading-relaxed text-foreground">
           <input
             type="checkbox"

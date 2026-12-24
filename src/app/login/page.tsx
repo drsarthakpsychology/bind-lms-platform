@@ -33,7 +33,7 @@ export default async function LoginPage({
       subtitle="Use the email you were invited with."
     >
       {setup === "done" ? (
-        <p className="mb-4 flex items-center gap-2 rounded-xl border-2 border-foreground bg-primary px-3 py-2 text-sm font-bold text-primary-foreground">
+        <p className="mb-4 flex items-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-primary-foreground">
           <CheckCircle2 className="size-4 shrink-0" aria-hidden />
           Password set. Sign in to start.
         </p>
@@ -43,7 +43,7 @@ export default async function LoginPage({
         </p>
       ) : null}
       <LoginForm defaultEmail={defaultEmail} next={next} />
-      <p className="mt-5 border-t-2 border-foreground/10 pt-4 text-small text-muted-foreground">
+      <p className="mt-5 border-t border-[var(--ds-hairline)] pt-4 text-small text-muted-foreground">
         Forgot your password?{" "}
         <a href={CONTACT.whatsappHref} className="font-semibold text-link underline underline-offset-4 hover:text-foreground">
           Message us on WhatsApp

@@ -5,12 +5,13 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 /**
  * Sign-in / set-up layout (the Linear / Notion pattern): a brand panel on the
- * left on laptops, one focused card on the right. On phones it's just the card.
+ * left on laptops, one focused card on the right. On phones it's just the form. Same Blocks look as
+ * the inside (data-look), so nothing changes style at the door.
  */
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) {
   return (
-    <div className="grid min-h-svh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <aside className="relative hidden overflow-hidden border-r-2 border-foreground bg-brand p-10 text-brand-foreground lg:flex lg:flex-col lg:justify-between">
+    <div data-look="blocks" className="grid min-h-svh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <aside className="relative hidden overflow-hidden bg-brand p-10 text-brand-foreground lg:flex lg:flex-col lg:justify-between">
         <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(255,255,255,0.12)_1.3px,transparent_1.4px)] [background-size:22px_22px]" aria-hidden />
         <Link href="/go/home" className="relative flex w-fit items-center rounded-md">
           <VibhaWordmark size={40} tone="lime" />
@@ -46,7 +47,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
               <h1 className="text-h1">{title}</h1>
               <p className="text-body text-muted-foreground">{subtitle}</p>
             </div>
-            <div className="rounded-2xl border-2 border-foreground bg-card p-6 hard-shadow-md sm:p-7">{children}</div>
+            <div className="sm:rounded-xl sm:border-[1.5px] sm:border-[var(--ds-card-line)] sm:bg-card sm:p-7">{children}</div>
           </div>
         </div>
       </main>

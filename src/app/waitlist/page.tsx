@@ -25,9 +25,9 @@ export const metadata: Metadata = {
 export default function WaitlistPage() {
   const starts = COHORT.starts.charAt(0).toLowerCase() + COHORT.starts.slice(1);
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div data-look="blocks" className="flex min-h-dvh flex-col bg-background">
       <FunnelCounter path="/waitlist" fallback="waitlist" />
-      <SiteHeader>
+      <SiteHeader className="border-b border-[var(--ds-hairline)]">
         <SiteHeaderLink href="/login">Sign in</SiteHeaderLink>
       </SiteHeader>
 
@@ -44,16 +44,16 @@ export default function WaitlistPage() {
             </p>
 
             {/* The joining steps: under the form on phones, beside it on laptops. */}
-            <ol className="mt-8 hidden space-y-0 border-y-2 border-foreground lg:block" aria-label="How joining works">
+            <ol className="mt-8 hidden space-y-0 border-y border-[var(--ds-hairline)] lg:block" aria-label="How joining works">
               <Steps />
             </ol>
           </div>
 
           <div>
-            <div className="rounded-xl border-2 border-foreground bg-card p-5 hard-shadow-md sm:p-8">
+            <div className="sm:rounded-xl sm:border-[1.5px] sm:border-[var(--ds-card-line)] sm:bg-card sm:p-8">
               <WaitlistForm />
             </div>
-            <ol className="mt-8 border-y-2 border-foreground lg:hidden" aria-label="How joining works">
+            <ol className="mt-8 border-y border-[var(--ds-hairline)] lg:hidden" aria-label="How joining works">
               <Steps />
             </ol>
             <p className="mt-6 text-small text-muted-foreground">
@@ -75,7 +75,7 @@ function Steps() {
   return (
     <>
       {JOIN_STEPS.map((s, i) => (
-        <li key={s.title} className="flex gap-4 border-b-2 border-foreground/15 py-4 last:border-b-0">
+        <li key={s.title} className="flex gap-4 border-b border-[var(--ds-hairline)] py-4 last:border-b-0">
           <span aria-hidden className="pt-0.5 font-mono text-sm font-bold text-link">
             {String(i + 1).padStart(2, "0")}
           </span>
