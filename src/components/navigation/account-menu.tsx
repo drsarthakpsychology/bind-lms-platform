@@ -46,12 +46,15 @@ export function AccountMenu({
   role,
   showSettings,
   phone = true,
+  extra,
 }: {
   email: string | null;
   role: string;
   showSettings: boolean;
   /** False in the new design: on phones the account lives on the Me tab. */
   phone?: boolean;
+  /** Rare rows of this account (an admin's Student view and Test mode), above Log out. */
+  extra?: React.ReactNode;
 }) {
   const { resolvedTheme, setTheme } = useTheme();
   const isDark = resolvedTheme === "dark";
@@ -163,6 +166,12 @@ export function AccountMenu({
               <span className="flex-1">Funny reactions</span>
               <span className="font-mono text-xs font-bold uppercase text-muted-foreground">{funny ? "On" : "Off"}</span>
             </DropdownMenuItem>
+          ) : null}
+          {extra ? (
+            <>
+              <DropdownMenuSeparator />
+              {extra}
+            </>
           ) : null}
           <DropdownMenuSeparator />
           <DropdownMenuItem

@@ -39,7 +39,7 @@ export function NowTile({ s, href, now }: { s: ClinicAdminOverview["sessions"][n
         meta={
           <>
             {!due ? "Nobody is due" : left ? `${left} not in yet` : "Everyone is in"}
-            <span className="block">{opd ? "Tap to mark who came" : code ? "Tap to show the code" : "Tap to open"}</span>
+            <span className="block">{opd ? "Mark who came" : code ? "Show the code" : "Open"}</span>
           </>
         }
       >

@@ -41,9 +41,8 @@ import { loadQuotas } from "../../../_clinic/bridge";
 import { DB_MISSING, NOT_SET_UP, NOT_SET_UP_LINE } from "../_ui/board-logic";
 import { BoardSettings } from "../_ui/board-settings";
 import { BoardView } from "../_ui/board-view";
-import { BoardWeek } from "../_ui/board-week";
 import { BoardExtras } from "../_ui/board-extras";
-import { opdAddOfflineCases, opdEmailStudents, opdEmails, opdSaveEmails, opdStudentDetail, opdWeek } from "./actions";
+import { opdAddOfflineCases, opdEmailStudents, opdEmails, opdSaveEmails, opdStudentDetail } from "./actions";
 import { extrasAllocate, extrasCreate, extrasDecide, extrasList, extrasPatch, extrasRelease } from "./extras-actions";
 import type { ExtrasActions } from "../_ui/board-actions";
 
@@ -52,10 +51,10 @@ export const dynamic = "force-dynamic";
 const todayInIndia = () => localDate(Date.now());
 export const metadata = { title: "OPD" };
 
-type View = "list" | "students" | "week" | "rules" | "emails" | "extras";
-const VIEWS: View[] = ["list", "students", "week", "rules", "emails", "extras"];
+type View = "list" | "students" | "rules" | "emails" | "extras";
+const VIEWS: View[] = ["list", "students", "rules", "emails", "extras"];
 /** Where each view sits in the OPD steps (src/app/(dashboard)/admin/clinic/_ui/opd-steps-logic.ts). */
-const PLACE: Record<View, OpdPlace> = { list: "list", students: "students", week: "week", rules: "numbers", emails: "emails", extras: "extras" };
+const PLACE: Record<View, OpdPlace> = { list: "list", students: "students", rules: "numbers", emails: "emails", extras: "extras" };
 
 /** The server actions of the Extra days tab (src/app/(dashboard)/admin/clinic/opd-board/extras-actions.ts). */
 const EXTRAS: ExtrasActions = { list: extrasList, create: extrasCreate, patch: extrasPatch, allocate: extrasAllocate, release: extrasRelease, decide: extrasDecide };
@@ -63,8 +62,8 @@ const EXTRAS: ExtrasActions = { list: extrasList, create: extrasCreate, patch: e
 /**
  * OPD, one cohort at a time, inside the OPD steps: the OPD list, its dates and
  * the last day to change answers (step 1), the numbers and start days (step 1),
- * the reminder emails (step 2), the students and travel partners (step 3) and
- * a calm week of sessions and seats (step 4). Any admin reads; the Super Admin changes. Before the
+ * the reminder emails (step 2), the students and travel partners (step 3).
+ * The week is on the OPD page. Any admin reads; the Super Admin changes. Before the
  * OPD planning database update it says so calmly and nothing else.
  */
 export default async function OpdBoardPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -77,6 +76,8 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
   // The old Free seats page: putting a student on a day has one place now.
   // And OPD opens on its days; the student list is a page of "Set up OPD".
   if (one("view") === "free" || (!one("view") && !one("q") && !one("show"))) redirect(`/admin/clinic/opd-day${cohort ? `?cohort=${cohort}` : ""}`);
+  // The old Seats by week page: the OPD page has the one week.
+  if (one("view") === "week") redirect(`/admin/clinic/opd-day?${cohort ? `cohort=${cohort}&` : ""}${one("week") ? `week=${encodeURIComponent(one("week")!)}` : ""}`.replace(/[?&]$/, ""));
   const view: View = VIEWS.includes(one("view") as View) ? (one("view") as View) : "students";
 
   const board = await opdBoard(cohort ?? null);
@@ -146,7 +147,6 @@ export default async function OpdBoardPage({ searchParams }: { searchParams: Pro
           }}
         />
       ) : null}
-      {view === "week" ? <WeekPart cohortId={b.cohortId} week={one("week")} /> : null}
       {view === "rules" ? <BoardSettings cohortId={b.cohortId} rules={b.rules} write={write} actions={{ saveRules: opdSaveRules, saveStartRules: opdSaveStartRules }} /> : null}
       {view === "emails" ? <EmailsPart cohortId={b.cohortId} readOnly={b.readOnly} /> : null}
       {view === "extras" ? <ExtrasPart cohortId={b.cohortId} canWrite={!b.readOnly} /> : null}
@@ -158,12 +158,6 @@ async function ExtrasPart({ cohortId, canWrite }: { cohortId: string; canWrite: 
   const r = await extrasList(cohortId);
   if (!r.ok) return <LoadError what="the extra days" />;
   return <BoardExtras cohortId={cohortId} data={r.data} canWrite={canWrite} actions={EXTRAS} />;
-}
-
-async function WeekPart({ cohortId, week }: { cohortId: string; week: string | null }) {
-  const w = await opdWeek(cohortId, week);
-  if (!w.ok) return w.code === "unavailable" ? <NotSetUp error={w.error} /> : <LoadError what="the week" />;
-  return <BoardWeek week={w.data} hrefFor={(monday) => `/admin/clinic/opd-board?cohort=${cohortId}&view=week${monday ? `&week=${monday}` : ""}`} />;
 }
 
 async function EmailsPart({ cohortId, readOnly }: { cohortId: string; readOnly: boolean }) {

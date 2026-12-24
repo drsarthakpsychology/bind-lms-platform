@@ -10,16 +10,16 @@ import { cn } from "@/lib/utils";
  * This week on the OPD page (owner, 23 Dec 2026): each day with the names, and
  * "Nobody yet, add someone" where a coming session is empty. A past or running
  * session opens its own page (who came, case PDFs); a coming one opens the day
- * under the calendar.
+ * under the calendar. From 1280px the week is OpdWeekWide.
  */
 export function OpdWeek({ days, today, sessionHref, dayHref, canWrite }: { days: readonly SeatDay[]; today: string; sessionHref: (date: string, batch: ClinicBatch) => string | null; dayHref: (date: string, batch: ClinicBatch) => string; canWrite: boolean }) {
   const week = weekDates(today);
   return (
-    <section aria-labelledby="opd-week" className="flex min-w-0 flex-col gap-2">
+    <section aria-labelledby="opd-week" className="flex min-w-0 flex-col gap-2 xl:hidden">
       <h2 id="opd-week" className="type-h3">
         {week[0]! > today ? "Next week" : "This week"}
       </h2>
-      <ol className="grid min-w-0 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+      <ol className="grid min-w-0 gap-2 sm:grid-cols-2">
         {week.map((d) => {
           const here = days.filter((s) => s.date === d);
           return (

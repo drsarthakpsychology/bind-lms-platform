@@ -161,6 +161,14 @@ export default async function DashboardLayout({
       email={session.profile.email}
       showStudy={flags.learn === "unlocked"}
       blocked={blocked}
+      viewModeMenu={
+        mode === "admin" ? (
+          <>
+            <ViewModeToggle menu currentMode="admin" />
+            {testScope ? null : <TestModeSwitch menu />}
+          </>
+        ) : undefined
+      }
       viewModeSwitch={
         role === "admin" || role === "view_admin" ? (
           <>

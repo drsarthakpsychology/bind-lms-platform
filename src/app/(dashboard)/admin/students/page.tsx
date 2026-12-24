@@ -11,7 +11,7 @@ import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { StudentsTableV2 } from "../_v2/students-table";
 import { hasDetailsToFix } from "@/lib/people/attention";
-import { StudentNumbers } from "../_v2/student-numbers";
+import { StudentNumbers, StudentNumbersLine } from "../_v2/student-numbers";
 import { AdminPage, btn } from "../_v2/kit";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,7 @@ export const dynamic = "force-dynamic";
  * no sideways scrolling. Each student opens a profile with tabs for access,
  * activity, credentials and messages.
  */
-export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ cohort?: string; filter?: string; q?: string; account?: string; activity?: string; sort?: string }> }) {
+export default async function StudentsPage({ searchParams }: { searchParams: Promise<{ cohort?: string; filter?: string; q?: string; account?: string; activity?: string; sort?: string; turn?: string }> }) {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const sp = await searchParams;
@@ -34,10 +34,11 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   const attention = rows.filter((r) => r.flags.length).length;
 
   if (uiV2For(await readFlags(), me.role)) {
+    const numbers = { details: rows.filter((r) => hasDetailsToFix(r.flags)).length, neverIn: rows.filter((r) => r.account !== "active" && r.account !== "locked").length, filtered: sp.filter === "details" };
     return (
       <AdminPage
         title="Students"
-        lead={`${active} have signed in, ${onNow} on VIBHA now`}
+        lead={<>{`${active} have signed in, ${onNow} on VIBHA now`}<StudentNumbersLine {...numbers} /></>}
         actions={
           canWrite ? (
             <>
@@ -49,7 +50,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           ) : undefined
         }
       >
-        <StudentNumbers details={rows.filter((r) => hasDetailsToFix(r.flags)).length} neverIn={rows.filter((r) => r.account !== "active" && r.account !== "locked").length} filtered={sp.filter === "details"} />
+        <StudentNumbers {...numbers} />
         <StudentsTableV2
           key={sp.filter ?? "all"}
           rows={rows.map((r) => ({
@@ -74,7 +75,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
           canWrite={canWrite}
           initialCohort={sp.cohort ?? ""}
           initialFilter={sp.filter ?? ""}
-          initial={{ q: sp.q, account: sp.account, activity: sp.activity, sort: sp.sort }}
+          initial={{ q: sp.q, account: sp.account, activity: sp.activity, sort: sp.sort, turn: sp.turn }}
         />
       </AdminPage>
     );

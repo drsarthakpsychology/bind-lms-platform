@@ -49,7 +49,7 @@ export function openingBatch(b: ClinicPlaceBoard, date: string, p: ClinicPlacePe
 /** A session that is over or running: who was on it, and its own page (who came, case PDFs). */
 export type OverDay = SeatDay & { href: string | null };
 
-export function OpdDay({ initial, actions, canWrite, student = null, date: startDate = null, batch: startBatch = null, over = [] }: { initial: ClinicPlaceBoard; actions: OpdDayActions; canWrite: boolean; /** Opened from a student: already picked. */ student?: string | null; date?: string | null; batch?: ClinicBatch | null; over?: readonly OverDay[] }) {
+export function OpdDay({ initial, actions, canWrite, student = null, date: startDate = null, batch: startBatch = null, adding = false, over = [] }: { initial: ClinicPlaceBoard; actions: OpdDayActions; canWrite: boolean; /** Opened from a student: already picked. */ student?: string | null; date?: string | null; batch?: ClinicBatch | null; /** Opened from a free place: Add student is open. */ adding?: boolean; over?: readonly OverDay[] }) {
   const [board, setBoard] = React.useState(initial);
   const days = React.useMemo(() => [...new Set(board.sessions.map((s) => s.date))], [board]);
   const seats = React.useMemo(() => allDays(over, board, board.from), [over, board]);
@@ -57,7 +57,7 @@ export function OpdDay({ initial, actions, canWrite, student = null, date: start
   const [date, setDate] = React.useState(() => (startDate && seats.some((x) => x.date === startDate) ? startDate : days.find((d) => !lone || !dayStop(lone, d)) ?? days[0] ?? null));
   const [batch, setBatch] = React.useState<ClinicBatch>(() => (startBatch && date === startDate ? startBatch : date ? openingBatch(board, date, lone) : "morning"));
   const [picked, setPicked] = React.useState<string[]>(lone && canWrite ? [lone.userId] : []);
-  const [picking, setPicking] = React.useState(false);
+  const [picking, setPicking] = React.useState(adding && canWrite);
   const [chosen, setChosen] = React.useState<Record<string, string>>({});
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);

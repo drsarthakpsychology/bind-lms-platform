@@ -124,7 +124,7 @@ export default async function NotificationsPage() {
         ) : (
           <>
             {messages.length ? (
-              <MobileSection title="From the VIBHA team" description={newMessages ? `${newMessages} new` : "Tap to open"}>
+              <MobileSection title="From the VIBHA team" description={newMessages ? `${newMessages} new` : "Open"}>
                 {messages.map((n) => (
                   <MobileListItem
                     key={n.id}

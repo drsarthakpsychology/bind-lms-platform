@@ -1,7 +1,11 @@
+import { OpdWeek } from "@/app/(dashboard)/admin/clinic/_ui/opd-week";
+import { OpdWeekWide } from "@/app/(dashboard)/admin/clinic/_ui/opd-week-wide";
+import { OpdSessionSample } from "./opd-session-sample";
+import { ThisWeek } from "@/app/(dashboard)/learn/this-week";
 import { MailV2 } from "@/app/(dashboard)/admin/_v2/mail";
 import { CoursesListV2 } from "@/app/(dashboard)/admin/_v2/courses";
 import { StudentsTableV2 } from "@/app/(dashboard)/admin/_v2/students-table";
-import { StudentNumbers } from "@/app/(dashboard)/admin/_v2/student-numbers";
+import { StudentNumbers, StudentNumbersLine } from "@/app/(dashboard)/admin/_v2/student-numbers";
 import { AdminPage, btn } from "@/app/(dashboard)/admin/_v2/kit";
 import { ClinicToday } from "@/app/(dashboard)/admin/clinic/_ui/overview";
 import { SectionReaderV2 } from "@/components/study/reader-v2";
@@ -13,12 +17,37 @@ async function noop() {
   return { ok: false, error: "Sample page" } as never;
 }
 
+export function ThisWeekSample() {
+  const lessons = ["Attachment across life", "When attachment goes wrong", "Childhood trauma", "Resilience"].map((title, i) => ({ id: `l${i}`, title, number: 7 + i, href: i < 3 ? "#" : null, state: (["done", "started", "open", "later"] as const)[i], hasVideo: true }));
+  const sections = ["What is mood", "Describing affect", "Depression", "Mania", "Mixed states", "Suicide risk", "Treatment"].map((title, i) => ({ id: `s${i}`, num: `2.${i + 1}`, title, isTest: false }));
+  return <ThisWeek lecturesHref="#" home={{ main: { weeks: [{ num: 3, isCurrent: true, done: 1, total: 4, lessons }], next: null }, studyOpen: true, learn: { study: { done: { "m2/s0": "x" } } }, studyNext: { kind: "read", module: { id: "m2", title: "Mood and affect", sections }, section: sections[1] } } as never} />;
+}
+
+export function OpdWeekSample() {
+  const who = (...n: string[]) => n.map((name, i) => ({ userId: `${name}${i}`, name }));
+  const days = [
+    { date: "2026-12-21", batch: "morning" as const, people: who("Aarav Shah", "Anika Verma") },
+    { date: "2026-12-22", batch: "morning" as const, people: who("Dev Patel") },
+    { date: "2026-12-22", batch: "evening" as const, people: [] },
+    { date: "2026-12-23", batch: "morning" as const, people: who("Diya Mehta", "Isha Rao", "Kabir Singh") },
+    { date: "2026-12-24", batch: "morning" as const, people: who("Meera Nair", "Neel Joshi") },
+    { date: "2026-12-24", batch: "evening" as const, people: [] },
+    { date: "2026-12-26", batch: "morning" as const, people: who("Riya Kapoor", "Zoya Khan", "Venkatasubramanian Krishnamoorthy", "Tara Sen") },
+  ];
+  return (
+    <AdminPage title="OPD">
+      <OpdWeek days={days} today="2026-12-23" sessionHref={() => "#"} dayHref={() => "#"} canWrite />
+      <OpdWeekWide days={days} today="2026-12-23" sessionHref={() => "#"} addHref={() => "#"} weekHref={() => "#"} freeAt={(d, b) => (d < "2026-12-24" ? 0 : 4 - (days.find((x) => x.date === d && x.batch === b)?.people.length ?? 4))} canWrite />
+    </AdminPage>
+  );
+}
+
 const NAMES = ["Aarav Shah", "Anika Verma", "Dev Patel", "Diya Mehta", "Isha Rao", "Kabir Singh", "Meera Nair", "Neel Joshi", "Riya Kapoor", "Zoya Khan"];
 
 export function StudentsSample() {
   const rows = NAMES.map((name, i) => ({ id: `s${i}`, name, email: `${name.split(" ")[0].toLowerCase()}@example.com`, roll: `VSP-0${40 + i}`, mobile: null, account: i === 4 ? "invited" : "active", presence: (["now", "today", "week", "quiet", "never"] as const)[i % 5], lastSeen: i % 5 === 4 ? null : "2026-12-20T08:00:00Z", cohorts: [{ id: "c", name: "Cohort 2" }], min7: 40 * i, lecturesDone: i * 2, lecturesAvailable: 24, scope: "full", expiresAt: null, flags: i % 5 === 3 ? ["quiet"] : [] }));
   return (
-    <AdminPage title="Students" lead="9 have signed in, 2 on VIBHA now" actions={<button type="button" className={btn.primary}>Add students</button>}>
+    <AdminPage title="Students" lead={<>9 have signed in, 2 on VIBHA now<StudentNumbersLine details={2} neverIn={1} filtered={false} /></>} actions={<button type="button" className={btn.primary}>Add students</button>}>
       <StudentNumbers details={2} neverIn={1} filtered={false} />
       <StudentsTableV2 rows={rows as never} cohorts={[{ id: "c", name: "Cohort 2" }]} canWrite />
     </AdminPage>
@@ -68,9 +97,12 @@ export function ReaderSample() {
       serverState={null}
       save={noop}
       chunks={[{ title: "The point first", node: para }, { title: "Range", node: para }, { title: "Fit", node: para }]}
+      words={[{ word: "Affect", means: "The feeling you can see from outside, now." }, { word: "Blunted affect", means: "Much less feeling shown than you would expect." }]}
       recall={[]}
       viva={[]}
       mcq={[]}
     />
   );
 }
+
+export { OpdSessionSample };

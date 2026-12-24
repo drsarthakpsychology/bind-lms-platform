@@ -156,65 +156,6 @@ export function papersText(p: ClinicOpdBoardRow["papers"]): string {
   return bits.join(", ") || "None due";
 }
 
-/* --------------------------------------------------------------- week */
-
-export type OpdWeekSession = {
-  date: string;
-  batch: ClinicBatch;
-  /** Seats in all; null for a past day or a day outside the planning range. */
-  seats: number | null;
-  open: boolean;
-  closed: "holiday" | "cancelled" | null;
-  people: { userId: string; name: string | null; pinned: boolean }[];
-};
-export type OpdWeek = { start: string; today: string; days: { date: string; sessions: OpdWeekSession[] }[] };
-
-/** Monday to Saturday of the week starting `start`, both times of day, with seats and names. */
-export function weekGrid(input: {
-  start: string;
-  today: string;
-  sessions: readonly { date: string; batch: ClinicBatch; seats: number; open: boolean; closedReason?: "holiday" | "cancelled" }[];
-  days: readonly { userId: string; date: string; batch: ClinicBatch; pinned: boolean }[];
-  names: ReadonlyMap<string, { name: string | null }>;
-  holidays: readonly string[];
-  cancelled: readonly { date: string; batch: ClinicBatch }[];
-}): OpdWeek {
-  const out: OpdWeek["days"] = [];
-  for (let i = 0; i < 6; i++) {
-    const date = addDays(input.start, i);
-    const sessions = (["morning", "evening"] as const).map((batch): OpdWeekSession => {
-      const s = input.sessions.find((x) => x.date === date && x.batch === batch);
-      const holiday = input.holidays.includes(date);
-      const cancelled = input.cancelled.some((c) => c.date === date && c.batch === batch);
-      const people = input.days
-        .filter((d) => d.date === date && d.batch === batch)
-        .map((d) => ({ userId: d.userId, name: input.names.get(d.userId)?.name ?? null, pinned: d.pinned }))
-        .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
-      return {
-        date,
-        batch,
-        seats: s ? s.seats : null,
-        open: s ? s.open && !holiday && !cancelled : false,
-        closed: holiday ? "holiday" : cancelled ? "cancelled" : (s?.closedReason ?? null),
-        people,
-      };
-    });
-    out.push({ date, sessions: sessions.filter((s) => s.seats !== null || s.people.length || s.closed) });
-  }
-  return { start: input.start, today: input.today, days: out };
-}
-
-/** "4 of 6 seats", "Full", "2 over" or "No OPD". */
-export function seatsText(s: OpdWeekSession): string {
-  if (s.closed === "holiday") return "Holiday";
-  if (s.closed === "cancelled") return "Cancelled";
-  if (s.seats === null) return s.people.length ? `${s.people.length} came` : "No OPD";
-  if (!s.open && !s.people.length) return "No OPD";
-  const used = s.people.length;
-  if (used > s.seats) return `${used} of ${s.seats} seats, ${used - s.seats} over`;
-  return `${used} of ${s.seats} seats`;
-}
-
 /** The Monday of the week holding `date` (Sunday belongs to the week before). */
 export function mondayOfDate(date: string): string {
   const wd = weekdayOf(date);

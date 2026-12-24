@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ClinicAttendanceRow, ClinicBulkMarkBody, ClinicBulkUndoBody, ClinicLiveAttendance, ClinicTeamsView, ClinicTrackerRow, ClinicVisitDecideBody } from "@/lib/app-api/contract";
 import { addDays, localDate } from "@/lib/clinic/time";
@@ -89,6 +89,44 @@ describe("OPD attendance (admin): one session, one place", () => {
     expect(d.decide).toHaveBeenCalledTimes(2);
     await press(within(screen.getByRole("dialog")).getByRole("button", { name: "Approve" }));
     expect(d.decide).toHaveBeenLastCalledWith("p4", { decision: "accept", cases: 4, present: true });
+  });
+
+  describe("on a computer (1280 and up)", () => {
+    beforeEach(() => void vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("80rem"), addEventListener: () => undefined, removeEventListener: () => undefined })));
+    afterEach(() => vi.unstubAllGlobals());
+    const three = () => [r("a", "Asha", sent(1)), r("b", "Bela", sent(2)), r("c", "Chitra", sent(3))];
+    const shown = () => screen.queryByRole("region", { name: /^Cases of/ })?.getAttribute("aria-label") ?? null;
+
+    it("shows the PDF beside the names through the private link; J and K move; the next one opens after Approve", async () => {
+      const rows = three();
+      const d = desk(rows);
+      const link = vi.fn(async (id: string) => ({ ok: true as const, data: { url: `https://files.test/${id}`, expiresAt: "x" } }));
+      await act(async () => void render(<OpdAttendance first={live(rows)} sessionId="s" canWrite bulk={server(rows)} csv={csv} {...d} link={link} />));
+      expect(shown()).toBe("Cases of Asha");
+      expect(screen.getByTitle("The PDF of Asha").getAttribute("src")).toBe("https://files.test/p1");
+      await act(async () => void fireEvent.keyDown(document.body, { key: "j" }));
+      expect(shown()).toBe("Cases of Bela");
+      await act(async () => void fireEvent.keyDown(document.body, { key: "k" }));
+      expect(shown()).toBe("Cases of Asha");
+      await press(within(screen.getByRole("region", { name: "Cases of Asha" })).getByRole("button", { name: "Approve" }));
+      expect(shown()).toBe("Cases of Bela");
+      expect(link.mock.calls.map((c) => c[0])).toEqual(["p1", "p2", "p1", "p2"]);
+    });
+    it("locks only the row being saved", async () => {
+      const rows = three();
+      const d = desk(rows);
+      let finish = () => undefined as void;
+      const slow = vi.fn((id: string, b: ClinicVisitDecideBody) => (id === "p1" ? new Promise<Awaited<ReturnType<typeof d.decide>>>((ok) => void (finish = () => void d.decide(id, b).then(ok))) : d.decide(id, b)));
+      const link = vi.fn(async (id: string) => ({ ok: true as const, data: { url: `https://files.test/${id}`, expiresAt: "x" } }));
+      await act(async () => void render(<OpdAttendance first={live(rows)} sessionId="s" canWrite bulk={server(rows)} csv={csv} {...d} decide={slow} link={link} />));
+      await press(screen.getByRole("button", { name: "Approve Asha" }));
+      expect((screen.getByRole("button", { name: "Approve Asha" }) as HTMLButtonElement).disabled).toBe(true);
+      await press(screen.getByRole("button", { name: "Approve Bela" }));
+      expect(slow).toHaveBeenCalledTimes(2);
+      await act(async () => finish());
+      expect(shown()).toBe("Cases of Chitra");
+      expect(screen.queryByRole("button", { name: "Approve Asha" })).toBeNull();
+    });
   });
 
   it("Send back needs a reason", async () => {

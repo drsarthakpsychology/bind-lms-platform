@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { waitingRows, waitingTotal } from "./today-rows";
+import { waitingRows, waitingTotal, whoLine } from "./today-rows";
 
 const none = { submissions: 0, doubts: 0, concerns: 0, replies: 0, enquiries: 0, failedEmails: 0 };
 const c = (id: string, o = {}) => ({ id, name: `Cohort ${id}`, requests: 0, papers: 0, heldUp: 0, ...o });
@@ -9,6 +9,13 @@ describe("admin Today, waiting list", () => {
     const rows = waitingRows([c("2", { requests: 3, papers: null })], { ...none, doubts: 4 }, true);
     expect(rows.map((r) => [r.label, r.count])).toEqual([["Requests", 3], ["Papers of offline cases", null], ["Doubts", 4]]);
     expect(waitingTotal(rows)).toBe(7);
+  });
+  it("says who is waiting: three names, then how many more things", () => {
+    const [a, b, d, e] = ["Asha", "Dev", "Diya", "Esha"].map((name, i) => ({ userId: `u${i}`, name }));
+    expect(whoLine([a, a, b, d, e], 5)).toBe("Asha, Dev, Diya and 1 more");
+    expect(whoLine([a, b], 2)).toBe("Asha, Dev");
+    expect(whoLine([{ userId: "x", name: null }], 1)).toBeUndefined();
+    expect(waitingRows([c("2", { requests: 2, who: { requests: [a, b] } })], none, true)[0]).toMatchObject({ who: "Asha, Dev" });
   });
   it("held up today comes first and opens the Travel page", () => {
     expect(waitingRows([c("2", { requests: 1, heldUp: 2 })], none, true)[0]).toMatchObject({ label: "Held up today", count: 2, href: "/admin/clinic/travel?cohort=2" });

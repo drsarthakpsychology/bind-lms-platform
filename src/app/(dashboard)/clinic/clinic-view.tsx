@@ -23,7 +23,7 @@ export function ClinicView({ clinic, today, days, error }: { clinic: HomeBlocksP
     "/team": c?.team?.title,
   };
   return (
-    <PageFrame title="Clinic" className="gap-8">
+    <PageFrame title="Clinic" width="hub" className="gap-8">
       {c ? (
         <>
           {c.note ? <p className="rounded-[var(--ds-radius)] bg-[var(--tile-wash)] px-4 py-3 type-small [overflow-wrap:anywhere]">{c.note}</p> : null}

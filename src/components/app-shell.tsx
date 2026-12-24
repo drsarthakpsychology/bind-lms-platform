@@ -11,6 +11,7 @@ import { ADMIN_ITEMS, ADMIN_SECTIONS, studentItems, withLecturesHref } from "@/c
 import { adminV2SidebarItems, v2SidebarItems } from "@/components/navigation/v2-config";
 import { BLOCKS_ADMIN_ITEMS, blocksStudentItems } from "@/components/navigation/blocks-config";
 import { FeelLayer } from "@/components/ds/feel-layer";
+import { KeysHelp } from "@/components/navigation/keys-help";
 import { PaletteHost } from "@/components/search/palette-host";
 import { InboxBadge } from "@/components/admin/inbox-badge";
 import { InboxLink } from "@/components/navigation/inbox-link";
@@ -36,6 +37,7 @@ export function AppShell({
   showStudy = false,
   blocked = [],
   viewModeSwitch,
+  viewModeMenu,
   unread = 0,
   flags = {},
   v2 = false,
@@ -65,6 +67,8 @@ export function AppShell({
   /** Sections switched off for this student (People → Access). */
   blocked?: string[];
   viewModeSwitch?: React.ReactNode;
+  /** The same switches as rows of the account menu (tablets and computers, admin side). */
+  viewModeMenu?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const isAdminView = role === "admin" && mode === "admin";
@@ -96,6 +100,8 @@ export function AppShell({
       <React.Suspense fallback={null}>
         <PaletteHost isAdmin={isAdminView} flags={flags} blocked={blocked} scope={scope} />
       </React.Suspense>
+      {/* "?" shows the keys of the page. */}
+      <KeysHelp />
       {/* Add people panel: one panel, opened from the palette, Home, Students and cohorts. */}
       {isAdminView ? (
         <React.Suspense fallback={null}>
@@ -110,6 +116,7 @@ export function AppShell({
         email={email}
         showSettings={showSettings}
         viewModeSwitch={viewModeSwitch}
+        viewModeMenu={viewModeMenu}
         isAdminView={isAdminView}
         unread={unread}
         v2={v2Student || v2Admin}

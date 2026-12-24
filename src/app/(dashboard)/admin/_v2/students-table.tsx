@@ -5,7 +5,7 @@ import { clearedFilters, filterLine, type FilterGroup, type FilterValues } from 
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronRight, Download, KeyRound, Loader2, MessageSquare, MoreHorizontal, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Download, KeyRound, Loader2, MessageSquare, MoreHorizontal, Search, UserPlus, X } from "lucide-react";
 import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PersonPhoto } from "@/components/person/person-photo";
@@ -22,6 +22,8 @@ import { mobileDisplay, waNumber } from "@/lib/crm/views";
 import { Empty, Meter, Status, Tag, btn, control, link, table, toneOf, type Tone } from "./kit";
 import { someFailed, useRowPatches } from "@/components/admin/optimistic";
 import { formatDateIST } from "@/lib/format";
+import { AddToBatch } from "./add-to-batch";
+import { ariaSort, inOrder, isSort, pickRow, type Sort } from "./students-order";
 import { localDate } from "@/lib/clinic/time";
 
 /** The account words for a row, with a lock or unlock that is still saving shown at once. */
@@ -64,8 +66,6 @@ export function csv(rows: StudentRowLite[]): string {
     .join("\n");
 }
 
-type Sort = "name" | "active" | "lectures" | "roll";
-
 /**
  * Students list (v2). Same filters, sorting, bulk actions and download as the
  * old list (students/student-table.tsx); only the composition is new:
@@ -75,7 +75,7 @@ type Sort = "name" | "active" | "lectures" | "roll";
  *            student's page
  * One action bar appears at the bottom only while students are ticked.
  */
-export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", initialFilter = "", initial = {} }: { rows: StudentRowLite[]; cohorts: { id: string; name: string }[]; canWrite: boolean; initialCohort?: string; initialFilter?: string; /** The rest of what the address held. */ initial?: { q?: string; account?: string; activity?: string; sort?: string } }) {
+export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", initialFilter = "", initial = {} }: { rows: StudentRowLite[]; cohorts: { id: string; name: string }[]; canWrite: boolean; initialCohort?: string; initialFilter?: string; /** The rest of what the address held. */ initial?: { q?: string; account?: string; activity?: string; sort?: string; turn?: string } }) {
   const router = useRouter();
   const [q, setQ] = React.useState((initial.q ?? "").slice(0, 80));
   const [cohort, setCohort] = React.useState(initialCohort);
@@ -84,10 +84,13 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
   const [attention, setAttention] = React.useState(initialFilter === "attention" || initialFilter === "details");
   // Opened from the "Details to fix" number: only logins, emails, mobiles and details forms.
   const detailsOnly = initialFilter === "details";
-  const [sort, setSort] = React.useState<Sort>(initial.sort === "roll" || initial.sort === "active" || initial.sort === "lectures" ? initial.sort : "name");
+  const [sort, setSort] = React.useState<Sort>(isSort(initial.sort) ? initial.sort : "name");
+  /** The order turned round, by pressing the same table heading again. */
+  const [flip, setFlip] = React.useState(initial.turn === "1");
   const [open, setOpen] = React.useState<string | null>(null);
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
   const [busy, setBusy] = React.useState<string | null>(null);
+  const [adding, setAdding] = React.useState(false);
   const lockPatch = useRowPatches<"locked" | "unlocked">(rows);
 
   const needle = q.trim().toLowerCase().replace(/\s+/g, " ");
@@ -100,14 +103,8 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
       if (!needle) return true;
       return `${r.name} ${r.email} ${r.roll ?? ""} ${r.mobile ?? ""}`.toLowerCase().includes(needle);
     });
-    const by: Record<Sort, (a: StudentRowLite, b: StudentRowLite) => number> = {
-      name: (a, b) => a.name.localeCompare(b.name),
-      roll: (a, b) => (a.roll ?? "~").localeCompare(b.roll ?? "~"),
-      active: (a, b) => (b.lastSeen ?? "").localeCompare(a.lastSeen ?? ""),
-      lectures: (a, b) => b.lecturesDone - a.lecturesDone,
-    };
-    return [...list].sort(by[sort]);
-  }, [rows, cohort, account, activity, attention, detailsOnly, needle, sort]);
+    return inOrder(list, sort, flip);
+  }, [rows, cohort, account, activity, attention, detailsOnly, needle, sort, flip]);
 
   const pickedRows = rows.filter((r) => picked.has(r.id));
   const allShownPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));
@@ -124,7 +121,12 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
     setAccount(v.account as "" | AccountStatus);
     setActivity(v.activity as "" | Presence);
     setAttention(v.help === "1");
+    if (v.sort !== sort) setFlip(false);
     setSort(v.sort as Sort);
+  }
+  function pressHeading(col: Sort) {
+    setFlip(col === sort ? !flip : false);
+    setSort(col);
   }
   // The filters live in the address too, so opening a student and coming back finds the same list.
   React.useEffect(() => {
@@ -136,22 +138,23 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
       put("account", account);
       put("activity", activity);
       put("sort", sort === "name" ? "" : sort);
+      put("turn", flip ? "1" : "");
       if (!detailsOnly) put("filter", attention ? "attention" : "");
       const s = p.toString();
       const next = s ? `${window.location.pathname}?${s}` : window.location.pathname;
       if (next !== window.location.pathname + window.location.search) window.history.replaceState(null, "", next);
     }, 250);
     return () => window.clearTimeout(t);
-  }, [q, cohort, account, activity, attention, detailsOnly, sort]);
+  }, [q, cohort, account, activity, attention, detailsOnly, sort, flip]);
   const words = filterLine(groups, values);
   const filtersOn = Boolean(q || words);
-  const togglePick = (id: string) =>
-    setPicked((p) => {
-      const n = new Set(p);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
+  // Shift and click ticks every row between the last tick and this one.
+  const lastPick = React.useRef<string | null>(null);
+  function togglePick(id: string, shift = false) {
+    const last = lastPick.current;
+    lastPick.current = id;
+    setPicked((p) => pickRow(p, shown.map((r) => r.id), id, last, shift));
+  }
   const toggleAll = () => setPicked(allShownPicked ? new Set() : new Set(shown.map((r) => r.id)));
 
   async function bulk(kind: "lock" | "unlock" | "links") {
@@ -188,7 +191,19 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
     URL.revokeObjectURL(a.href);
   }
 
-  const cols = canWrite ? 7 : 6;
+  const heading = (col: Sort, label: string, className?: string) => {
+    const dir = ariaSort(col, sort, flip);
+    const Arrow = dir === "ascending" ? ArrowUp : ArrowDown;
+    return (
+      <th scope="col" aria-sort={dir} className={cn(table.th, className)}>
+        <button type="button" onClick={() => pressHeading(col)} className="group/th -mx-1 inline-flex min-h-11 items-center gap-1 rounded px-1 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-7">
+          {label}
+          <Arrow aria-hidden className={cn("size-3.5", dir ? "text-foreground" : "opacity-0 group-hover/th:opacity-60")} />
+        </button>
+      </th>
+    );
+  };
+  const cols = canWrite ? 8 : 7;
   const check = "size-4 accent-[var(--link)]";
   /** A 44px tap area around a small checkbox. */
   const checkWrap = "grid size-11 shrink-0 cursor-pointer place-items-center lg:size-8";
@@ -248,11 +263,12 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                     <input type="checkbox" className={check} checked={allShownPicked} onChange={toggleAll} aria-label="Select everyone shown" />
                   </label>
                 </th>
-                <th scope="col" className={table.th}>Student</th>
+                {heading("name", "Student")}
+                <th scope="col" className={cn(table.th, "hidden 2xl:table-cell")}>Email</th>
                 <th scope="col" className={cn(table.th, "hidden xl:table-cell")}>Batch</th>
                 <th scope="col" className={table.th}>Account</th>
-                <th scope="col" className={table.th}>Last active</th>
-                <th scope="col" className={cn(table.th, "w-36")}>Lectures</th>
+                {heading("active", "Last active")}
+                {heading("lectures", "Lectures", "w-36")}
                 {canWrite ? <th scope="col" className={cn(table.th, "hidden lg:table-cell")}>Login</th> : null}
                 <th scope="col" className={cn(table.th, "w-10")}><span className="sr-only">Details</span></th>
               </tr>
@@ -262,19 +278,19 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                 const isOpen = open === r.id;
                 const pct = r.lecturesAvailable ? Math.round((r.lecturesDone / r.lecturesAvailable) * 100) : 0;
                 const sel = picked.has(r.id);
-                const cell = cn(table.td, isOpen && "border-b-transparent");
+                const cell = cn(table.td, "xl:py-1.5", isOpen && "border-b-transparent");
                 return (
                   <React.Fragment key={r.id}>
                     <tr className={table.tr} aria-selected={sel}>
                       <td className={cell}>
-                        <label className={checkWrap}>
-                          <input type="checkbox" className={check} checked={sel} onChange={() => togglePick(r.id)} aria-label={`Select ${r.name}`} />
+                        <label className={checkWrap} onMouseDown={(e) => e.shiftKey && e.preventDefault()}>
+                          <input type="checkbox" className={check} checked={sel} onChange={(e) => togglePick(r.id, (e.nativeEvent as MouseEvent).shiftKey)} aria-label={`Select ${r.name}`} />
                         </label>
                       </td>
-                      <td className={cn(cell, "max-w-0 w-[34%]")}>
+                      <td className={cn(cell, "max-w-0 w-[34%] 2xl:w-[24%]")}>
                         <Link href={`/admin/students/${r.id}`} className="font-semibold underline-offset-4 outline-none hover:underline focus-visible:underline [overflow-wrap:anywhere]"><PersonPhoto id={r.id} name={r.name} className="mr-2 size-8 align-middle" />{r.name}</Link>
                         <span className="block type-caption font-medium text-muted-foreground [overflow-wrap:anywhere]">
-                          {r.roll ? <span className="type-num text-foreground">{r.roll}</span> : "No roll no."} · {r.email}
+                          {r.roll ? <span className="type-num text-foreground">{r.roll}</span> : "No roll no."}<span className="2xl:hidden"> · {r.email}</span>
                         </span>
                         {r.flags.length || r.cohorts.length ? (
                           <span className="mt-1 flex flex-wrap gap-1">
@@ -283,6 +299,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                           </span>
                         ) : null}
                       </td>
+                      <td className={cn(cell, "hidden 2xl:table-cell [overflow-wrap:anywhere]")}>{r.email}</td>
                       <td className={cn(cell, "hidden xl:table-cell [overflow-wrap:anywhere]")}>
                         {r.cohorts.length ? r.cohorts.map((c) => c.name).join(", ") : <span className="text-muted-foreground">None</span>}
                       </td>
@@ -379,6 +396,11 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
               <Link className={btn.quiet} href={`/admin/emails?folder=notify&to=${encodeURIComponent(pickedRows.map((r) => r.email).join(","))}`}>
                 <MessageSquare aria-hidden /> Message
               </Link>
+              {cohorts.length ? (
+                <button type="button" className={btn.quiet} disabled={Boolean(busy)} onClick={() => setAdding(true)}>
+                  <UserPlus aria-hidden /> Add to batch
+                </button>
+              ) : null}
             </>
           ) : null}
           <button type="button" className={cn(btn.ghost, "ml-auto")} onClick={() => setPicked(new Set())}>
@@ -403,6 +425,18 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+      ) : null}
+      {adding ? (
+        <AddToBatch
+          open
+          onOpenChange={setAdding}
+          people={pickedRows}
+          cohorts={cohorts}
+          onDone={() => {
+            setPicked(new Set());
+            router.refresh();
+          }}
+        />
       ) : null}
     </div>
   );

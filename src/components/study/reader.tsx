@@ -204,6 +204,8 @@ export type SectionReaderProps = {
   oldParts?: number[];
   /** Student id: bookmarks and notes are kept per student on this device. */
   owner?: string;
+  /** The key words of this section with their meanings (the third column on wide screens). */
+  words?: { word: string; means: string }[];
   /** Server action that grades the module test (only its result is kept). */
   gradeTest?: (moduleId: string, picks: Record<string, number>) => Promise<ModuleTestGrade>;
 };

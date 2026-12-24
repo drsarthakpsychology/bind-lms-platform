@@ -428,7 +428,7 @@ export function SimSessionView({
       )}
 
       {/* "More" menu: hint reveal, notes, finish. Secondary actions live here. */}
-      <MobileBottomSheet open={menuOpen} onOpenChange={setMenuOpen} title="Session">
+      <MobileBottomSheet open={menuOpen} onOpenChange={setMenuOpen} title="Session" desktop="box">
         <div className="space-y-2">
             {/* Hint: opt-in, flagged for the debrief. */}
             <button

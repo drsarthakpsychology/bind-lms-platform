@@ -37,10 +37,9 @@ import { listPapers, relinkPaper, relinkSchema, reviewPaper, reviewSchema, revie
 import { paperStore } from "@/lib/clinic/papers/storage";
 import { idOrNull, isUuid } from "@/lib/clinic/schemas";
 import { adminVisitCases, decideVisit, visitDecideSchema } from "@/lib/clinic/visit-cases";
-import { isDate, localDate, mondayOf } from "@/lib/clinic/time";
 import { rateLimitWrite } from "@/lib/rate-limit";
 
-import { weekGrid, type OpdStudentDetail, type OpdWeek } from "../_ui/board-logic";
+import type { OpdStudentDetail } from "../_ui/board-logic";
 
 export type OpdPageResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; fields?: string[] };
 
@@ -80,26 +79,6 @@ const uuid = (v: unknown, what = "That was not found. Reload the page."): string
 const who = (p: Profile) => ({ id: p.id, role: p.role });
 
 /* ------------------------------------------------------------ planner */
-
-/** The week view: each Monday to Saturday session of one week, its seats and who is on it. */
-export async function opdWeek(cohortId: unknown, weekOf?: unknown): Promise<OpdPageResult<OpdWeek>> {
-  return run(async () => {
-    const id = uuid(cohortId);
-    const now = Date.now();
-    const loaded = await loadCohort(clinicDb(), id, now);
-    if (!loaded) throw new ApiFail("unavailable", OPD_NOT_READY);
-    const start = mondayOf(typeof weekOf === "string" && isDate(weekOf) ? weekOf : localDate(now));
-    return weekGrid({
-      start,
-      today: loaded.input.today,
-      sessions: loaded.input.sessions,
-      days: loaded.assignments.map((a) => ({ userId: a.user_id, date: a.date, batch: a.batch, pinned: Boolean(a.pinned) || a.origin === "admin" })),
-      names: loaded.names,
-      holidays: loaded.input.holidays ?? [],
-      cancelled: loaded.input.cancelled ?? [],
-    });
-  });
-}
 
 /** One student's days (past and coming), dates away and blocked, and the staff-only fields. */
 export async function opdStudentDetail(cohortId: unknown, userId: unknown): Promise<OpdPageResult<OpdStudentDetail>> {

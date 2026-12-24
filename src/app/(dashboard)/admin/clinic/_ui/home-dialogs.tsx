@@ -10,6 +10,19 @@ import { btn } from "../../_v2/kit";
 import { NewSession, type SessionDayActions } from "./session-day";
 import { SessionCalendar } from "./session-calendar";
 
+/** 1280px and up: the calendar is on the page. null until the browser has said. */
+function useCalendarOnPage(): boolean | null {
+  return React.useSyncExternalStore(
+    (cb) => {
+      const m = window.matchMedia("(min-width: 1280px)");
+      m.addEventListener("change", cb);
+      return () => m.removeEventListener("change", cb);
+    },
+    () => window.matchMedia("(min-width: 1280px)").matches,
+    () => null,
+  );
+}
+
 type CalendarProps = React.ComponentProps<typeof SessionCalendar>;
 
 /**
@@ -24,10 +37,12 @@ export function CalendarButton({ open: startOpen = false, ...props }: CalendarPr
     setShownFor(props.date);
     setOpen(false);
   }
+  const onPage = useCalendarOnPage();
+  if (onPage) return null;
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open && onPage === false} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button type="button" className={btn.quiet} data-testid="clinic-calendar-open">
+        <button type="button" className={cn(btn.quiet, "xl:hidden")} data-testid="clinic-calendar-open">
           <CalendarDays aria-hidden /> Calendar
         </button>
       </DialogTrigger>
@@ -36,6 +51,16 @@ export function CalendarButton({ open: startOpen = false, ...props }: CalendarPr
         <SessionCalendar {...props} />
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The same calendar, open on the page beside today's list, where there is room for it. */
+export function CalendarOnPage(props: CalendarProps) {
+  const onPage = useCalendarOnPage();
+  return (
+    <section aria-label="Calendar" className="hidden min-h-96 min-w-0 xl:block">
+      {onPage ? <SessionCalendar {...props} /> : null}
+    </section>
   );
 }
 

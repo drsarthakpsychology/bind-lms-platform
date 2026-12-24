@@ -13,8 +13,14 @@ export function isTypingTarget(target: EventTarget | null): boolean {
   return Boolean(el.isContentEditable) || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName ?? "");
 }
 
+/** A list on this page has its own search box, and "/" goes there (list-finder.tsx). ⌘K still opens the big search. */
+function listTakesSlash(): boolean {
+  if (typeof document === "undefined") return false;
+  return [...document.querySelectorAll<HTMLInputElement>("[data-list-finder] input")].some((el) => !el.disabled && !el.closest("[hidden], [inert]"));
+}
+
 export function searchKey(e: Pick<KeyboardEvent, "key" | "metaKey" | "ctrlKey" | "altKey" | "target">): "toggle" | "open" | null {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") return "toggle";
-  if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !isTypingTarget(e.target)) return "open";
+  if (e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey && !isTypingTarget(e.target) && !listTakesSlash()) return "open";
   return null;
 }

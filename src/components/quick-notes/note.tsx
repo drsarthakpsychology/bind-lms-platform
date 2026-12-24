@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, BookOpen, Dumbbell } from "lucide-react";
 import { BackLink, PageFrame, Row, RowList, Section } from "@/components/ds";
 import type { QuickNoteView, QuickSection, QuickTable } from "@/lib/quick-notes/view-types";
+import { PrintButton } from "@/components/study/print";
 import { PinButton, RecordRecent } from "./pins";
 
 function Bullets({ items, steps }: { items: string[]; steps?: boolean }) {
@@ -99,7 +100,8 @@ function Body({ s }: { s: QuickSection }) {
 
 /** One Quick Note, any type: tag, title and one line; facts strip; sections; one warm block; where to go next; source line. */
 export function QuickNotePage({ v, owner }: { v: QuickNoteView; owner: string | null }) {
-  return (
+  const list = v.sections.length > 4;
+  const page = (
     <PageFrame width="reading">
       <RecordRecent owner={owner} itemKey={v.id} />
       <header className="flex min-w-0 flex-col gap-2">
@@ -111,11 +113,14 @@ export function QuickNotePage({ v, owner }: { v: QuickNoteView; owner: string | 
             </p>
             <h1 className="type-h1 [overflow-wrap:anywhere]">{v.title}</h1>
           </div>
-          <PinButton owner={owner} itemKey={v.id} name={v.title} />
+          <div className="flex shrink-0 items-center gap-2">
+            <PrintButton />
+            <PinButton owner={owner} itemKey={v.id} name={v.title} />
+          </div>
         </div>
         <p className="type-body text-muted-foreground">{v.oneLine}</p>
-        {v.sections.length > 4 ? (
-          <nav aria-label="On this page" className="flex min-w-0 flex-wrap gap-x-4 pt-1 type-small">
+        {list ? (
+          <nav aria-label="On this page" className="flex min-w-0 flex-wrap gap-x-4 pt-1 type-small lg:hidden">
             {v.sections.map((s) => (
               <a key={s.id} href={`#${s.id}`} className="inline-flex min-h-11 min-w-11 items-center font-semibold underline decoration-[var(--ds-card-line)] underline-offset-4 hover:decoration-foreground">
                 {s.title}
@@ -180,5 +185,22 @@ export function QuickNotePage({ v, owner }: { v: QuickNoteView; owner: string | 
         </Link>
       </footer>
     </PageFrame>
+  );
+  if (!list) return page;
+  // From 1024px the section list stays in view on the right, the same as on a medicine's page.
+  return (
+    <div className="min-w-0 lg:mx-auto lg:grid lg:w-fit lg:max-w-full lg:grid-cols-[minmax(0,44rem)_12rem] lg:gap-12">
+      <div className="min-w-0">{page}</div>
+      <nav aria-label="On this page" className="hidden lg:block">
+        <div className="sticky top-24 flex max-h-[calc(100dvh-8rem)] flex-col gap-1 overflow-y-auto px-2">
+          <p className="mb-1 type-caption text-muted-foreground">On this page</p>
+          {v.sections.map((s) => (
+            <a key={s.id} href={`#${s.id}`} className="-mx-2 rounded-lg px-2 py-1.5 type-small text-muted-foreground outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+              {s.title}
+            </a>
+          ))}
+        </div>
+      </nav>
+    </div>
   );
 }

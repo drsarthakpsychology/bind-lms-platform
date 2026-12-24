@@ -15,7 +15,9 @@ import { Ask } from "../../_v2/ask";
 import { Empty, Field, Notice, Status, btn, control, link as linkClass } from "../../_v2/kit";
 import { MoreMenu } from "../../_v2/more-menu";
 import { useNowMinute, usePress } from "./attendance-tools";
+import { PdfDesk, filesOf, nextWaiting, stepFrom, useDeskKeys, useDeskWide } from "./opd-pdf-desk";
 import { clock12 } from "./teams-logic";
+import { cn } from "@/lib/utils";
 import { openFile } from "@/lib/open-file";
 
 /**
@@ -92,23 +94,46 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
   /** An approved student is marked Absent: what happens to the cases. */
   const [cut, setCut] = React.useState<ClinicAttendanceRow | null>(null);
   const [back, setBack] = React.useState<string | null>(null);
+  // 1280px and up: the chosen student's PDF sits beside the names.
+  const wide = useDeskWide() && Boolean(link);
+  const [chosen, setChosen] = React.useState<string | null>(null);
+  /** Students whose decision is being saved. On a computer only those rows lock. */
+  const [saving, setSaving] = React.useState<ReadonlyMap<string, ClinicVisitDecideBody["decision"]>>(new Map());
+  const savingNow = React.useRef(new Map<string, ClinicVisitDecideBody["decision"]>());
+  const locked = busy !== null || (!wide && saving.size > 0);
+  const rowLocked = (id: string) => locked || saving.has(id);
+  const sessionLocked = busy !== null || saving.size > 0;
 
   /* ------------------------------------------------ approve, send back */
 
+  // Two rows can be saved at once: an older answer never lands over a newer one.
+  const turn = React.useRef(0);
   const reload = async () => {
+    const mine = ++turn.current;
     const r = load ? await load(sessionId).catch(() => LOST) : LOST;
-    if (r.ok) setD(r.data);
+    if (r.ok && mine === turn.current) setD(r.data);
   };
   const one = (r: ClinicAttendanceRow, body: ClinicVisitDecideBody) => (decide && r.visit?.paperId ? decide(r.visit.paperId, body).catch(() => LOST) : Promise.resolve(LOST));
   const approveBody = (r: ClinicAttendanceRow): ClinicVisitDecideBody => ({ decision: "accept", ...(r.visit?.cases == null ? {} : { cases: r.visit.cases }), ...(canWrite && markOfRow(r) === "absent" ? { present: true as const } : {}) });
-  const act = (r: ClinicAttendanceRow, body: ClinicVisitDecideBody, undo = true) =>
-    void press(`${r.userId}:${body.decision}`, async () => {
+  const act = (r: ClinicAttendanceRow, body: ClinicVisitDecideBody, undo = true) => void decideOne(r, body, undo);
+  async function decideOne(r: ClinicAttendanceRow, body: ClinicVisitDecideBody, undo: boolean) {
+    const now = savingNow.current;
+    if (busy !== null || now.has(r.userId) || (!wide && now.size)) return;
+    now.set(r.userId, body.decision);
+    setSaving(new Map(now));
+    try {
       const x = await one(r, body);
-      if (!x.ok) return void toast.error(x.error);
-      setBack(null);
+      if (!x.ok) return void toast.error(wide ? `${r.name ?? "Student"}: ${x.error}` : x.error);
+      setBack((b) => (b === r.userId || !wide ? null : b));
+      // The next one opens by itself, unless the admin has moved on already.
+      if (body.decision === "accept" || body.decision === "send_back") setChosen((c) => ((c ?? currentId) === r.userId ? nextWaiting(rows, r.userId, now) : c));
       await reload();
       toast.success(`${r.name ?? "Student"}: ${x.data.message}`, undo ? { duration: 8000, action: { label: "Undo", onClick: () => act(r, { decision: "take_back" }, false) } } : undefined);
-    });
+    } finally {
+      now.delete(r.userId);
+      setSaving(new Map(now));
+    }
+  }
   const approve = (r: ClinicAttendanceRow) =>
     markOfRow(r) === "absent"
       ? setAsk({ title: `You marked ${r.name ?? "this student"} absent`, body: canWrite ? "Approve makes them present and counts the cases." : "Approve counts the cases. The Absent stays: only the Super Admin changes it.", confirm: "Approve", go: () => act(r, approveBody(r)) })
@@ -142,6 +167,13 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
         });
       if (failed.length) toast.error(failed.join(" "));
     });
+  /** The student on the right: the one chosen, else the first who waits. */
+  const current = wide ? (rows.find((r) => r.userId === chosen && filesOf(r).length) ?? rows.find(waits) ?? null) : null;
+  const currentId = current?.userId ?? null;
+  useDeskKeys(wide, (dir) => {
+    const to = stepFrom(rows, currentId, dir);
+    if (to) setChosen(to);
+  });
   const open = async (paperId: string | null | undefined) => {
     if (!paperId || !link) return;
     await openFile(async () => {
@@ -160,6 +192,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
       toast.error(r.error);
       return null;
     }
+    turn.current++;
     setD(r.data.live);
     return r.data;
   };
@@ -212,13 +245,13 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
         </p>
         <span className="flex flex-wrap items-center gap-2">
           {canApprove && toApprove.length > 1 ? (
-            <button type="button" className={btn.primary} disabled={busy !== null} aria-busy={busy === "approve-all"} onClick={approveAll}>
+            <button type="button" className={btn.primary} disabled={sessionLocked} aria-busy={busy === "approve-all"} onClick={approveAll}>
               {busy === "approve-all" ? "Approving" : `Approve all ${toApprove.length}`}
             </button>
           ) : null}
           <MoreMenu
             label="More for this session"
-            disabled={busy !== null}
+            disabled={sessionLocked}
             items={[
               write && unmarked.length > 0 && {
                 label: `Everyone came${s.kind === "opd_morning" ? ", morning" : s.kind === "opd_evening" ? ", evening" : ""}`,
@@ -231,6 +264,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
         </span>
       </div>
       {rows.some(waits) ? <p className="type-small text-muted-foreground">{PATIENT_DETAILS.check}</p> : null}
+      <div className={cn("min-w-0", current && "xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] xl:items-start xl:gap-8")}>
       {rows.length ? (
         <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
           {rows.map((r) => {
@@ -238,11 +272,13 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
             const name = r.name ?? "Student";
             const v = r.visit;
             const stand = standOf(r);
-            const files = v && v.files.length > 1 ? v.files : v?.paperId ? [{ paperId: v.paperId, name: null }] : [];
+            const files = filesOf(r);
+            const lock = rowLocked(r.userId);
+            const here = r.userId === currentId;
             const canCut = write && now !== "absent";
             const quietRow = !waits(r) && now === "none" && !approved(r);
             return (
-              <li key={r.userId} className="flex min-w-0 flex-col gap-3 py-3">
+              <li key={r.userId} aria-current={here ? "true" : undefined} className={cn("flex min-w-0 flex-col gap-3 py-3", wide && "px-3", here && "bg-[var(--ds-tint)] shadow-[inset_3px_0_0_var(--link)]")}>
                 <div className="flex min-h-11 min-w-0 items-center justify-between gap-3">
                   <span className="flex min-w-0 flex-col">
                     <span className="type-body font-semibold [overflow-wrap:anywhere]">{name}</span>
@@ -255,9 +291,9 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
                     </span>
                     <MoreMenu
                       label={`More for ${name}`}
-                      disabled={busy !== null}
+                      disabled={lock}
                       items={[
-                        ...(waits(r) ? [] : files.map((f, i) => ({ label: files.length > 1 ? `Open PDF ${i + 1} of ${files.length}` : "Open PDF", onSelect: () => open(f.paperId) }))),
+                        ...(waits(r) ? [] : files.map((f, i) => ({ label: files.length > 1 ? `Open PDF ${i + 1} of ${files.length}` : "Open PDF", onSelect: () => (wide ? setChosen(r.userId) : open(f.paperId)) })).slice(0, wide ? 1 : files.length)),
                         canApprove && v?.paperId && approved(r) && { label: "Take back the approval", meta: "It waits for you again", onSelect: () => act(r, { decision: "take_back" }, false) },
                         canApprove && v?.paperId && v.state === "sent_back" && { label: "Take back", meta: "It waits for you again", onSelect: () => act(r, { decision: "take_back" }, false) },
                         write && now !== "present" && { label: "Present without a PDF", onSelect: () => byHand(r, "present") },
@@ -268,32 +304,38 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
                   </span>
                 </div>
                 {v?.state === "sent_back" && v.note ? <p className="type-small [overflow-wrap:anywhere]">To fix: {v.note}</p> : null}
-                {waits(r) && back === r.userId ? (
-                  <SendBack busy={busy !== null} onCancel={() => setBack(null)} onSend={(note) => act(r, { decision: "send_back", note })} />
+                {waits(r) && back === r.userId && !wide ? (
+                  <SendBack busy={lock} onCancel={() => setBack(null)} onSend={(note) => act(r, { decision: "send_back", note })} />
                 ) : waits(r) ? (
                   <span className="flex flex-wrap gap-2">
                     {canApprove ? (
-                      <button type="button" className={btn.ink} disabled={busy !== null} aria-busy={busy === `${r.userId}:accept`} aria-label={`Approve ${name}`} onClick={() => approve(r)}>
-                        {busy === `${r.userId}:accept` ? "Approving" : "Approve"}
+                      <button type="button" className={btn.ink} disabled={lock} aria-busy={saving.get(r.userId) === "accept"} aria-label={`Approve ${name}`} onClick={() => approve(r)}>
+                        {saving.get(r.userId) === "accept" ? "Approving" : "Approve"}
                       </button>
                     ) : null}
-                    {files.map((f, i) => (
+                    {wide ? (
+                      here ? null : (
+                        <button type="button" className={btn.quiet} aria-label={`Show the PDF of ${name}`} onClick={() => setChosen(r.userId)}>
+                          Show PDF
+                        </button>
+                      )
+                    ) : files.map((f, i) => (
                       <button key={f.paperId} type="button" className={btn.quiet} title={f.name ?? undefined} aria-label={`Open the PDF of ${name}`} onClick={() => void open(f.paperId)}>
                         {files.length > 1 ? `Open PDF ${i + 1} of ${files.length}` : "Open PDF"}
                       </button>
                     ))}
-                    {canApprove ? (
-                      <button type="button" className={btn.ghost} disabled={busy !== null} aria-label={`Send back to ${name}`} onClick={() => setBack(r.userId)}>
+                    {canApprove && !here ? (
+                      <button type="button" className={btn.ghost} disabled={lock} aria-label={`Send back to ${name}`} onClick={() => { setChosen(r.userId); setBack(r.userId); }}>
                         Send back
                       </button>
                     ) : null}
                   </span>
                 ) : write && over && quietRow && !away(r) ? (
                   <span role="group" aria-label={`Mark ${name}`} className="flex flex-wrap gap-2">
-                    <button type="button" className={btn.quiet} disabled={busy !== null} onClick={() => byHand(r, "present")}>
+                    <button type="button" className={btn.quiet} disabled={sessionLocked} onClick={() => byHand(r, "present")}>
                       Present without a PDF
                     </button>
-                    <button type="button" className={btn.quiet} disabled={busy !== null} onClick={() => byHand(r, "absent")}>
+                    <button type="button" className={btn.quiet} disabled={sessionLocked} onClick={() => byHand(r, "absent")}>
                       Absent
                     </button>
                   </span>
@@ -305,6 +347,30 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
       ) : (
         <Empty>No students have this OPD day.</Empty>
       )}
+      {current && link ? (
+        <PdfDesk
+          key={current.userId}
+          name={current.name ?? "Student"}
+          detail={[current.roll, current.visit?.cases ? cases(current.visit.cases) : null, standOf(current).text].filter(Boolean).join(", ")}
+          files={filesOf(current)}
+          link={link}
+          onNewTab={(id) => void open(id)}
+        >
+          {!canApprove || !waits(current) ? null : back === current.userId ? (
+            <SendBack busy={rowLocked(current.userId)} onCancel={() => setBack(null)} onSend={(note) => act(current, { decision: "send_back", note })} />
+          ) : (
+            <span className="flex flex-wrap gap-2">
+              <button type="button" className={btn.primary} disabled={rowLocked(current.userId)} aria-busy={saving.get(current.userId) === "accept"} onClick={() => approve(current)}>
+                {saving.get(current.userId) === "accept" ? "Approving" : "Approve"}
+              </button>
+              <button type="button" className={btn.quiet} disabled={rowLocked(current.userId)} onClick={() => setBack(current.userId)}>
+                Send back
+              </button>
+            </span>
+          )}
+        </PdfDesk>
+      ) : null}
+      </div>
       {otherHref ? (
         <Link href={otherHref} className={`${linkClass} inline-flex min-h-11 items-center self-start type-small`}>
           Other OPD sessions

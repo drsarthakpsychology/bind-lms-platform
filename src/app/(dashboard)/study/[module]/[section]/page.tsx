@@ -6,6 +6,7 @@ import { readingSections, sectionHref, sectionTitle } from "@/lib/study/plan";
 import { Blocks } from "@/components/study/blocks";
 import { SectionReader, type TocItem } from "@/components/study/reader";
 import { splitSection } from "@/lib/study/chunk";
+import { keywordsForApp } from "@/lib/study/keywords";
 import { checkpointHref, checkpoints, laterSectionIds } from "@/lib/study/checkpoints";
 import { loadLearnState, saveLearnState, submitModuleTest } from "../../actions";
 import { studyOwner } from "../../owner";
@@ -55,6 +56,7 @@ export default async function SectionPage({ params }: { params: Promise<{ module
       save={saveLearnState}
       owner={owner}
       oldParts={parts.oldParts}
+      words={v2 ? keywordsForApp(parts.chunks.flatMap((c) => c.blocks)).words : undefined}
       chunks={parts.chunks.map((c) => ({ title: c.title, tag: c.tag, under: c.under, quiet: c.quiet, node: <Blocks blocks={c.blocks} v2={v2} /> }))}
       recall={parts.recall}
       viva={parts.viva}

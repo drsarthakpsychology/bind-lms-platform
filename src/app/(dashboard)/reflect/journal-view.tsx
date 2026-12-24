@@ -367,6 +367,7 @@ export function JournalView({ initialEntries, userId, v2 = false }: { initialEnt
           }
         }}
         title="Entry options"
+        desktop="box"
         description={
           menuEntry
             ? `${formatRelativeTime(menuEntry.createdAt)}${menuEntry.moodTag ? ` · ${menuEntry.moodTag}` : ""}`

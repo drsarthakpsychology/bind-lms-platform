@@ -6,11 +6,10 @@ import { pickFilter } from "@/components/filters/testing";
 import type { ClinicOpdBoard, ClinicOpdBoardRow, ClinicOpdRules } from "@/lib/app-api/contract";
 import type { BoardActions } from "./board-actions";
 import { BoardEmails, badFields, onLine, previewText } from "./board-emails";
-import { BOARD_CHIPS, cannotFinish, mondayOfDate, needsAttention, parseDates, plannerLine, rowState, seatsText, weekGrid } from "./board-logic";
+import { BOARD_CHIPS, cannotFinish, mondayOfDate, needsAttention, parseDates, plannerLine, rowState } from "./board-logic";
 import { BoardSettings } from "./board-settings";
 import { changedFields } from "./board-student";
 import { BoardView } from "./board-view";
-import { BoardWeek } from "./board-week";
 import { StudentRanges } from "./board-ranges";
 
 const push = vi.fn();
@@ -135,31 +134,8 @@ describe("planner words and rules", () => {
     expect(plannerLine({ rules: { ...RULES, mode: "off" }, lastRun: null, dirty: { since: "", reasons: [] } }, "2026-12-20")).toBe("Automatic planning is off. You make the schedule in step 4.");
   });
 
-  it("the week has Monday to Saturday, seats used of seats and who comes", () => {
-    const w = weekGrid({
-      start: "2026-12-21",
-      today: "2026-12-20",
-      sessions: [
-        { date: "2026-12-21", batch: "morning", seats: 2, open: true },
-        { date: "2026-12-22", batch: "morning", seats: 6, open: true },
-      ],
-      days: [
-        { userId: "u1", date: "2026-12-21", batch: "morning", pinned: true },
-        { userId: "u2", date: "2026-12-21", batch: "morning", pinned: false },
-        { userId: "u3", date: "2026-12-21", batch: "morning", pinned: false },
-      ],
-      names: new Map([["u1", { name: "Asha" }], ["u2", { name: "Meera" }], ["u3", { name: "Ravi" }]]),
-      holidays: ["2026-12-25"],
-      cancelled: [],
-    });
-    expect(w.days.map((d) => d.date)).toEqual(["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26"]);
-    expect(seatsText(w.days[0].sessions[0])).toBe("3 of 2 seats, 1 over");
-    expect(seatsText(w.days[1].sessions[0])).toBe("0 of 6 seats");
-    expect(w.days[4].sessions.map(seatsText)).toEqual(["Holiday", "Holiday"]);
+  it("finds the Monday", () => {
     expect(mondayOfDate("2026-12-27")).toBe("2026-12-21");
-    render(<BoardWeek week={w} hrefFor={(m) => `/w?${m}`} />);
-    expect(screen.getByText("Asha (fixed)")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Next week" }).getAttribute("href")).toBe("/w?2026-12-28");
   });
 
   it("dates typed by staff and only the changed fields are sent", () => {

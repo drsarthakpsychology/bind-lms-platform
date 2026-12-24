@@ -21,7 +21,7 @@ import AdminLoading from "@/app/(dashboard)/admin/loading";
 import { BlocksProvider, UiV2Provider } from "@/components/ds/v2";
 import { addDays } from "@/components/clinic/format";
 import { At } from "./path";
-import { ClinicSample, MessagesSample, ReaderSample, StudentsSample, TeachingSample } from "./samples";
+import { OpdSessionSample, OpdWeekSample, ThisWeekSample, ClinicSample, MessagesSample, ReaderSample, StudentsSample, TeachingSample } from "./samples";
 
 const access = { scope: "full" as const, showStudy: true, blocked: [], flags: { journal: "unlocked" } };
 const base: HomeBlocksProps = {
@@ -53,7 +53,7 @@ export default async function Fixture({ searchParams }: { searchParams: Promise<
   if (s === "lectures") body = <HomeBlocks {...base} clinic={null} lecturesOnly goal={null} upNext={[]} />;
   if (s === "failed") body = <HomeBlocks {...base} clinic="failed" />;
   if (s === "loading") body = <HomeBlocksSkeleton />;
-  if (s === "learn") { path = "/learn"; body = <PageFrame title="Learn" area="learn" className="gap-6 md:gap-8"><TileGrid label="Start here" className="ds-tiles-fill"><ContinueTile step={base.step} progress={base.progress} />{medicinesOpen(access) ? <MedicinesTile /> : null}</TileGrid><HubTileGrid label="Learn" rows={visibleGroups(LEARN_GROUPS, access).flatMap((g) => g.rows)} /></PageFrame>; }
+  if (s === "learn") { path = "/learn"; body = <PageFrame title="Learn" area="learn" width="hub" className="gap-6 md:gap-8"><TileGrid label="Start here" className="ds-tiles-fill"><ContinueTile step={base.step} progress={base.progress} />{medicinesOpen(access) ? <MedicinesTile /> : null}</TileGrid><HubTileGrid label="Learn" rows={visibleGroups(LEARN_GROUPS, access).flatMap((g) => g.rows)} /><ThisWeekSample /></PageFrame>; }
   if (s === "practise") { path = "/practise"; body = <PageFrame title="Practise" area="practise"><HubTileGrid label="Practise" first meta={{ "/practice/daily": "One new patient every day" }} rows={visibleGroups(PRACTISE_GROUPS, access).flatMap((g) => g.rows)} /></PageFrame>; }
   if (s === "clinic") { path = "/clinic"; body = <ClinicView clinic={full} days={days} today={{ v: 1, date: "2026-12-23", cohortId: "a", note: null, sessions: [], opd: null, leavesLeft: 2, logsDue: 0 }} error={null} />; }
   if (s === "opd-today") body = <HomeBlocks {...base} clinic={{ ...full, opd: { kind: "day", big: "Today", day: "Wednesday", time: "11 am to 2 pm", line: "Team Hippocampus", now: true }, nextClass: { ...full.nextClass!, big: "Tomorrow" } }} />;
@@ -64,13 +64,13 @@ export default async function Fixture({ searchParams }: { searchParams: Promise<
   if (s === "parts") { path = "/practise"; body = <PageFrame title="Parts"><TabRow label="View" current="a" tabs={[{ id: "a", label: "Plan", href: "#" }, { id: "b", label: "Papers", href: "#b" }]} /><NextStep label="Up next" title="Mood and affect" pct={40} pctText="40%" href="#" action="Resume" /><Section title="Buttons"><div className="flex flex-wrap gap-3"><Button>Save</Button><Button variant="brand">Confirm</Button><Button variant="outline">Cancel</Button><Button variant="danger">Remove</Button><button className={primaryButton}>Send</button><button className={quietButton}>Later</button><button className={btn.primary}>Admin main</button><button className={btn.quiet}>Admin quiet</button></div></Section><Section title="Fields"><label className={labelClass} htmlFor="x">Name</label><input id="x" className={fieldClass} placeholder="Your name" /><Input aria-label="Old" placeholder="Older field" /></Section><Section title="Progress"><ProgressLine pct={60} label="Done" /><StatRow><StatItem value={12} label="Lectures" /><StatItem value="75%" label="Attendance" /></StatRow><div className={chipRow}><button className={chipClass(true)}>All</button><button className={chipClass(false)}>Open</button></div><SuccessMark /></Section><Section title="Answer"><Options sitting="fixture" q={{ options: ["Delusion", "Compulsion", "Phobia"] } as never} picked={0} answer={1} onPick={undefined as never} v2 /></Section><div className="rounded-2xl border-2 border-foreground bg-card p-4 hard-shadow-md">An older box</div></PageFrame>; }
   if (s === "reader") { path = "/study/m2/s1"; body = <ReaderSample />; }
   if (admin) {
-    path = { "admin-today": "/admin", "admin-empty": "/admin", "admin-students": "/admin/students", "admin-clinic": "/admin/clinic", "admin-teaching": "/admin/courses", "admin-messages": "/admin/emails", "admin-more": "/admin/more" }[s] ?? "/admin";
+    path = { "admin-today": "/admin", "admin-empty": "/admin", "admin-students": "/admin/students", "admin-clinic": "/admin/clinic", "admin-opd": "/admin/clinic/opd-day", "admin-opd-session": "/admin/clinic/session/s", "admin-teaching": "/admin/courses", "admin-messages": "/admin/emails", "admin-more": "/admin/more" }[s] ?? "/admin";
     const waiting = waitingRows([{ id: "c", name: "Cohort 2", requests: 7, papers: 4, heldUp: 1 }], { submissions: 17, doubts: 2, concerns: 0, replies: null, enquiries: 5, failedEmails: 1 }, true);
     const t = { needHelp: 4, dbPct: 74, actions: <button className={btn.quiet}>Message</button> };
     body = s === "admin-loading" ? body : s === "admin-today" ? <AdminTodayBlocks {...t} today={{ date: "2026-12-23", clinicFailed: false, waiting, sessions: [sess("1", "opd_morning", "morning", "OPD", "11:00", "14:00", 3, 1), sess("2", "opd_evening", "evening", "OPD", "17:00", "20:00", 2, 0, 1), sess("3", "class", null, "Class 9, interviewing", "10:00", "13:00", 48, 48)] }} also={[{ label: "Fix logins", count: 4, detail: "Link expired or never invited.", href: "/admin/students/logins" }]} />
       : s === "admin-empty" ? <AdminTodayBlocks {...t} dbPct={20} today={{ date: "2026-12-23", clinicFailed: false, waiting: [], sessions: [] }} also={[]} />
       : s === "admin-more" ? <AdminMoreScreen email="admin@example.com" viewOnly={false} blocks />
-      : s === "admin-students" ? <StudentsSample /> : s === "admin-clinic" ? <ClinicSample /> : s === "admin-teaching" ? <TeachingSample /> : <MessagesSample />;
+      : s === "admin-students" ? <StudentsSample /> : s === "admin-clinic" ? <ClinicSample /> : s === "admin-opd" ? <OpdWeekSample /> : s === "admin-opd-session" ? <OpdSessionSample /> : s === "admin-teaching" ? <TeachingSample /> : <MessagesSample />;
   }
   return (
     <At path={path} dark={dark === "1"}>

@@ -102,11 +102,11 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
     c?.scan && !scanNow ? <Tile key="scan" href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null,
     c?.team ? <Tile key="team" href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null,
     c ? <Tile key="cant" size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} icon={<CalendarX2 />} title="Leave" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null,
-    clinic === "failed" ? <Tile key="failed" size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Tap to try again" /> : null,
+    clinic === "failed" ? <Tile key="failed" size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Try again" /> : null,
     ended || lecturesOnly ? <Tile key="certs" size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null,
   ]);
   return (
-    <PageFrame area="home" className="gap-6 md:gap-8">
+    <PageFrame area="home" width="hub" className="gap-6 md:gap-8">
       <header className="flex min-w-0 flex-col gap-1">
         {adminPreview ? (
           <p className="flex items-center gap-2 type-small text-muted-foreground">
@@ -204,7 +204,7 @@ export function UpdateTile({ href, text, label = "Updates" }: { href: string; te
 /** Today while its data comes: the title is known, and the tiles keep their places, so nothing jumps. */
 export function HomeBlocksSkeleton() {
   return (
-    <div role="status" aria-label="Loading" aria-busy="true" className="mx-auto flex w-full min-w-0 max-w-5xl flex-col gap-6 px-1 sm:px-0 md:gap-8">
+    <div role="status" aria-label="Loading" aria-busy="true" className="mx-auto flex w-full min-w-0 max-w-5xl min-[100rem]:max-w-[75rem] flex-col gap-6 px-1 sm:px-0 md:gap-8">
       <div aria-hidden className="flex flex-col gap-1">
         <p className="type-h1">Today</p>
         <span className="ds-tile-bone my-1 w-28" />

@@ -19,7 +19,7 @@ export const HintSheet = React.memo(function HintSheet({
   hint: string;
 }) {
   return (
-    <MobileBottomSheet open={open} onOpenChange={onOpenChange} title="A hint">
+    <MobileBottomSheet open={open} onOpenChange={onOpenChange} title="A hint" desktop="box">
       <div className="flex items-start gap-3 rounded-lg bg-accent px-4 py-3">
         <Lightbulb className="mt-0.5 size-5 shrink-0 text-link" aria-hidden />
         <p className="text-small text-foreground">{hint}</p>
