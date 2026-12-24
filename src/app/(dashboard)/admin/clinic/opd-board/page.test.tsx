@@ -41,7 +41,6 @@ vi.mock("./actions", () => ({
   opdEmails: vi.fn(),
   opdSaveEmails: vi.fn(),
   opdStudentDetail: vi.fn(),
-  opdWeek: vi.fn(),
   opdPapers: async () => h.papers,
   opdVisitCases: async () => h.papers,
   opdDecideVisit: vi.fn(),
@@ -92,6 +91,10 @@ describe("OPD planner page", () => {
   it("OPD opens on its days: no view, and the old Free seats page, go there", async () => {
     await expect(OpdBoardPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("redirect /admin/clinic/opd-day");
     await expect(OpdBoardPage({ searchParams: Promise.resolve({ view: "free" }) })).rejects.toThrow("redirect /admin/clinic/opd-day");
+  });
+
+  it("the old Seats by week page leads to the one week, the same week", async () => {
+    await expect(OpdBoardPage({ searchParams: Promise.resolve({ view: "week", cohort: "c0c0c0c0-0000-4000-8000-000000000003", week: "2026-12-28" }) })).rejects.toThrow("redirect /admin/clinic/opd-day?cohort=c0c0c0c0-0000-4000-8000-000000000003&week=2026-12-28");
   });
 
   it("students who are not admins are sent away", async () => {

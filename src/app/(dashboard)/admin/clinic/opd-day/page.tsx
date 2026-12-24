@@ -3,12 +3,14 @@ import Link from "next/link";
 import { loadOverview, loadPublishedPlan, loadSessions } from "../../../_clinic/bridge";
 import { loadPlaceBoard, loadRoundAdmin, placeStudents } from "../../../_clinic/round-bridge";
 import type { ClinicBatch, ClinicPlan } from "@/lib/app-api/contract";
-import { allDays, type SeatDay } from "@/lib/clinic/place";
+import { allDays, freeSeats, sessionAt, type SeatDay } from "@/lib/clinic/place";
+import { isDate } from "@/lib/clinic/time";
 import { AdminPage, Empty, link } from "../../_v2/kit";
 import { ClinicLoadError } from "../_ui/load-error";
 import { OpdDay } from "../_ui/opd-day";
 import { OpdSteps } from "../_ui/opd-steps";
 import { OpdWeek } from "../_ui/opd-week";
+import { OpdWeekWide } from "../_ui/opd-week-wide";
 import { CohortSwitch } from "../_ui/overview";
 import { clinicAdmin } from "../_ui/page-bits";
 import { publishedId } from "../_ui/round-logic";
@@ -23,9 +25,10 @@ const seatDays = (p: ClinicPlan): SeatDay[] =>
  * The OPD page (owner, 23 Dec 2026): this week's days with the names, then a
  * month calendar where any day opens, and a student can be put on any open one
  * by hand. ?student= opens with that student picked, ?date= and ?batch= on that
- * session. Setting OPD up (steps 1 to 4) is one row underneath.
+ * session, ?add=1 has Add student open there, and ?week= is another week in the
+ * wide view. Setting OPD up (steps 1 to 4) is one row underneath.
  */
-export default async function OpdPage({ searchParams }: { searchParams: Promise<{ cohort?: string; student?: string; date?: string; batch?: string }> }) {
+export default async function OpdPage({ searchParams }: { searchParams: Promise<{ cohort?: string; student?: string; date?: string; batch?: string; week?: string; add?: string }> }) {
   const sp = await searchParams;
   const { canWrite, cohort } = await clinicAdmin(Promise.resolve(sp));
   const ov = await loadOverview(cohort);
@@ -46,18 +49,33 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
   const write = canWrite && round.ok && round.data.canWrite;
   const batch = sp.batch === "morning" || sp.batch === "evening" ? sp.batch : null;
   const base = `/admin/clinic/opd-day?cohort=${cohortId}`;
+  const week = typeof sp.week === "string" && isDate(sp.week) ? sp.week : null;
+  const inWeek = week ? `${base}&week=${week}` : base;
   return (
     <AdminPage title="OPD" actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(c) => `/admin/clinic/opd-day?cohort=${c}`} />}>
       {days.length && !sp.student ? <OpdWeek days={days} today={today} sessionHref={sessionHref} dayHref={(d, b) => `${base}&date=${d}&batch=${b}#opd-day-title`} canWrite={write} /> : null}
+      {days.length && !sp.student ? (
+        <OpdWeekWide
+          days={days}
+          today={today}
+          start={week}
+          sessionHref={sessionHref}
+          addHref={(d, b) => `${inWeek}&date=${d}&batch=${b}&add=1#opd-day-title`}
+          weekHref={(monday) => (monday ? `${base}&week=${monday}` : base)}
+          freeAt={(d, b) => (open ? freeSeats(sessionAt(open, d, b)) : 0)}
+          canWrite={write}
+        />
+      ) : null}
       {open ? (
         <OpdDay
-          key={`${id}|${sp.student ?? ""}|${sp.date ?? ""}|${batch ?? ""}`}
+          key={`${id}|${sp.student ?? ""}|${sp.date ?? ""}|${batch ?? ""}|${sp.add ?? ""}`}
           initial={open}
           actions={{ place: placeStudents, reload: loadPlaceBoard }}
           canWrite={write}
           student={sp.student ?? null}
           date={sp.date ?? null}
           batch={batch}
+          adding={sp.add === "1"}
           over={past.map((s) => ({ ...s, href: sessionHref(s.date, s.batch) }))}
         />
       ) : !round.ok && round.code !== "unavailable" ? (
