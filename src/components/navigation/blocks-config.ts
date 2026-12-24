@@ -129,8 +129,6 @@ export const ADMIN_PLACES: AdminPlace[] = [
       { href: "/admin/courses" },
       { href: "/admin/submissions" },
       { href: "/admin/lab" },
-      // The pages students read.
-      { href: "/practice/medicines", rare: true },
     ],
   },
   { key: "messages", label: "Messages", icon: "mail", tabs: [{ href: "/admin/emails" }, { href: "/admin/doubts" }] },
