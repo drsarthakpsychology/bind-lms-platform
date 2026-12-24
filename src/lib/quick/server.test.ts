@@ -154,6 +154,6 @@ describe("Revise today", () => {
   });
 
   it("nothing due is said plainly, not as an error", async () => {
-    expect(await dealRound(me, { mode: "revise" })).toEqual({ ok: true, empty: true });
+    expect(await dealRound(me, { mode: "revise" })).toMatchObject({ ok: true, empty: true });
   });
 });

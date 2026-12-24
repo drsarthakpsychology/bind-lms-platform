@@ -128,7 +128,8 @@ export async function readAnswerFacts(admin: Admin, from: string, to?: string): 
 
 /** The short lists: daily cases, study days, classes, OPD days and accepted cases, from the day `from` on. */
 export async function readDayFacts(admin: Admin, from: string): Promise<Fact[]> {
-  const [daily, learn, sessions, papers, handLogs] = await Promise.all([
+  const [half, daily, learn, sessions, papers, handLogs] = await Promise.all([
+    halfDoneSince(admin, from),
     allRows<{ user_id: string; day: string; status: string }>(() => admin.from("daily_case_results").select("user_id, day, status").eq("mode", "daily").gte("day", from).order("id")).then((r) => rowsOf("daily case", r)),
     allRows<{ user_id: string; history: unknown }>(() => admin.from("learn_progress").select("user_id, history:state->history").order("user_id")).then((r) => rowsOf("study days", r)),
     allRows<{ id: string; date: string; status: string }>(() => admin.from("clinic_sessions").select("id, date, status").gte("date", from).order("id")).then((r) => rowsOf("sessions", r)),
@@ -138,7 +139,7 @@ export async function readDayFacts(admin: Admin, from: string): Promise<Fact[]> 
   ]);
   const { out, dayIn } = collector(from);
   // Risk and a first diagnosis done is a day done, even while the rest of the work-up waits.
-  for (const r of await halfDoneSince(admin, from)) out.push({ kind: "day", user: r.user_id, day: r.day });
+  for (const r of half) out.push({ kind: "day", user: r.user_id, day: r.day });
   for (const r of daily) {
     if (r.status !== "solved" && r.status !== "lost") continue;
     out.push(r.status === "solved" ? { kind: "right", user: r.user_id, day: r.day, level: 3 } : { kind: "day", user: r.user_id, day: r.day });

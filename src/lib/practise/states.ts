@@ -11,15 +11,23 @@ export type PlaceStates = Partial<Record<PlaceId, string>>;
 export const HALF_WAY = "Half way";
 export const DONE_TODAY = "Done today";
 
+/** Finished, or its first half done (risk and a first diagnosis): that is today's case. */
 async function dailyDone(userId: string): Promise<boolean> {
-  try {
-    const { data } = (await adminDb()?.from("daily_case_results").select("day").eq("user_id", userId).eq("mode", "daily").eq("day", istToday()).neq("status", "playing").limit(1)) ?? { data: null };
-    if ((data ?? []).length > 0) return true;
-    const db = adminDb();
-    return db ? (await halfDoneDays(db, userId)).includes(istToday()) : false;
-  } catch {
-    return false;
-  }
+  const db = adminDb();
+  if (!db) return false;
+  const day = istToday();
+  const [over, half] = await Promise.all([
+    (async () => {
+      try {
+        const { data } = await db.from("daily_case_results").select("day").eq("user_id", userId).eq("mode", "daily").eq("day", day).neq("status", "playing").limit(1);
+        return (data ?? []).length > 0;
+      } catch {
+        return false;
+      }
+    })(),
+    halfDoneDays(db, userId),
+  ]);
+  return over || half.includes(day);
 }
 
 const halfWay = async (userId: string, tool: "wwyd" | "detective") => (await progressSnapshot(userId, tool).catch(() => ({ rows: [] }))).rows.length > 0;

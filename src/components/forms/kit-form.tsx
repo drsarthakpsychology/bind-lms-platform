@@ -164,7 +164,7 @@ export function KitForm({
     const first = pages[i].fields.find((f) => bad[f.key])!.key;
     requestAnimationFrame(() => {
       const box = Array.from(formRef.current?.querySelectorAll<HTMLElement>("[data-q]") ?? []).find((el) => el.dataset.q === first);
-      box?.scrollIntoView({ block: "center" });
+      box?.scrollIntoView?.({ block: "center" });
       box?.querySelector<HTMLElement>("input, textarea, select:not([aria-label])")?.focus({ preventScroll: true });
     });
   }
