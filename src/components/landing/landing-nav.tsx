@@ -7,6 +7,7 @@ import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { BRAND, cohortDeadlineText } from "@/lib/brand";
 import { VibhaWordmark } from "@/components/brand/vibha-logo";
 import { buttonVariants } from "@/components/ui/button";
+import { useBackCloses } from "@/lib/hooks/use-back-closes";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [{ href: "#about", label: "About" }];
@@ -52,6 +53,7 @@ export function LandingNav() {
     // resume where they left off.
     triggerRef.current?.focus();
   }, []);
+  useBackCloses(open, closeMenu);
 
   React.useEffect(() => {
     if (!open) return;

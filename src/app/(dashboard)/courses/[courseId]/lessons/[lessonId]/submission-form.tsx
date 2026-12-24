@@ -18,6 +18,7 @@ import { useUiV2 } from "@/components/ds/v2";
 import { SuccessMark } from "@/components/ds/motion";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
+import { openFile } from "@/lib/open-file";
 import { useDraft } from "@/lib/hooks/use-draft";
 
 type SubmissionState = {
@@ -43,14 +44,11 @@ function OwnFileLink({ fileId, name }: { fileId: string; name: string }) {
     setLoading(true);
     setErr(null);
     try {
-      const res = await fetch(`/api/media/submissions/${fileId}`);
-      if (!res.ok) {
-        setErr("Couldn't open this file.");
-        return;
-      }
-      const data = (await res.json()) as { url: string };
-      // Open the signed URL in a new tab so the student can view/download.
-      window.open(data.url, "_blank", "noopener");
+      const opened = await openFile(async () => {
+        const res = await fetch(`/api/media/submissions/${fileId}`);
+        return res.ok ? ((await res.json()) as { url: string }).url : null;
+      });
+      if (!opened) setErr("Couldn't open this file.");
     } catch {
       setErr("Couldn't open this file.");
     } finally {

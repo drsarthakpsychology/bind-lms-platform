@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { groupEntries, mergeResults, searchPalette, serverEntries, startEntries, type PaletteEntry, type PaletteGroup, type ServerHit } from "@/lib/search/palette";
 import { addRecent } from "@/lib/search/engine";
 import { OPEN_SEARCH_EVENT, searchKey } from "@/lib/search/triggers";
+import { useBackCloses } from "@/lib/hooks/use-back-closes";
 import { useBodyScrollLock, useKeyboardViewport } from "@/lib/hooks/use-visual-viewport";
 
 const GROUP_LABEL: Record<PaletteGroup, string> = {
@@ -84,6 +85,7 @@ export function CommandPalette({
   const inflight = React.useRef<AbortController | null>(null);
   // Phones: the page behind stays still, and the search fits above the keyboard.
   useBodyScrollLock(open);
+  useBackCloses(open, () => setOpen(false));
   const kb = useKeyboardViewport();
 
   // Ask the server a moment after typing stops (never per key), cancelling an older question.

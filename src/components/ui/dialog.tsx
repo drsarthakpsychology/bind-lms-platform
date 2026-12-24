@@ -4,6 +4,8 @@ import * as React from "react"
 import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
+import { BackCloses, useSharedRef } from "@/lib/hooks/use-back-closes"
+import { useFieldInSight, useKeyboardViewport } from "@/lib/hooks/use-visual-viewport"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
@@ -51,14 +53,22 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  ref,
+  style,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const [content, setContent] = useSharedRef<HTMLDivElement>(ref)
+  // In the middle of what the phone keyboard leaves free (iPhone lays it over the page).
+  const kb = useKeyboardViewport()
+  useFieldInSight(content, kb)
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
+        ref={setContent}
+        style={kb ? { ...style, top: kb.top + kb.height / 2, maxHeight: kb.height - 16 } : style}
         data-slot="dialog-content"
         className={cn(
           "fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 overflow-y-auto overscroll-contain rounded-lg border-2 border-foreground bg-background p-6 hard-shadow-lg duration-200 outline-none data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-98 data-[state=closed]:duration-150 data-[state=closed]:ease-[cubic-bezier(0.4,0,1,1)] data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-96 data-[state=open]:ease-[cubic-bezier(0.23,1,0.32,1)] sm:max-w-lg",
@@ -66,6 +76,7 @@ function DialogContent({
         )}
         {...props}
       >
+        <BackCloses content={content} />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
