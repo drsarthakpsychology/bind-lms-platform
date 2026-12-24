@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { resetCredentialAction } from "./bulk-import";
 import { sendLoginLink } from "../cohorts/actions";
 import { loginDetailsText } from "./login-text";
+import { CopySheet, tryCopy } from "../_v2/copy-sheet";
 
 /**
  * One tap each: copy a student's login details (to paste into WhatsApp), or
@@ -32,6 +33,7 @@ export function LoginQuick({
   const router = useRouter();
   const [busy, setBusy] = React.useState<"copy" | "send" | null>(null);
   const [copied, setCopied] = React.useState(false);
+  const [show, setShow] = React.useState<string | null>(null);
 
   async function copy() {
     if (busy) return;
@@ -43,14 +45,10 @@ export function LoginQuick({
       return;
     }
     const text = loginDetailsText(name, email, res.setupUrl, window.location.origin);
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-      toast.success(`Login details for ${name} copied. Paste them into WhatsApp.`);
-    } catch {
-      toast.message(`Login link for ${name}`, { description: res.setupUrl, duration: 20000 });
-    }
+    if (!(await tryCopy(text))) return setShow(text);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+    toast.success(`Login details for ${name} copied. Paste them into WhatsApp.`);
   }
 
   async function send() {
@@ -71,6 +69,7 @@ export function LoginQuick({
       aria-label={`Login details for ${name}`}
       className={cn("flex items-center gap-1.5", className)}
     >
+      <CopySheet text={show} title={`Login details for ${name}`} onClose={() => setShow(null)} />
       {only === "send" ? null : (
         <Button
           type="button"

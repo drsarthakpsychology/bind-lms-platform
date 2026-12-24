@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { SendLinkButton } from "@/app/(dashboard)/admin/students/[id]/send-link-button";
 import { sendLoginLink } from "@/app/(dashboard)/admin/cohorts/actions";
 import { btn } from "@/app/(dashboard)/admin/_v2/kit";
+import { CopySheet, tryCopy } from "@/app/(dashboard)/admin/_v2/copy-sheet";
 import { MoreMenu } from "@/app/(dashboard)/admin/_v2/more-menu";
 import { resetCredentialAction } from "@/app/(dashboard)/admin/students/bulk-import";
 import { loginDetailsText } from "@/app/(dashboard)/admin/students/login-text";
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
 export function StudentActionRail({ id, email, name, canWrite, className }: { id: string; email: string; name?: string; canWrite: boolean; className?: string }) {
   const router = useRouter();
   const [busy, setBusy] = React.useState(false);
+  const [show, setShow] = React.useState<string | null>(null);
   const sendLink = async () => {
     setBusy(true);
     const r = await sendLoginLink(email).catch(() => ({ error: "Could not reach the server. Try again." }));
@@ -37,9 +39,8 @@ export function StudentActionRail({ id, email, name, canWrite, className }: { id
     setBusy(false);
     if (!r?.setupUrl) return void toast.error(r?.error ?? "No login link was made. Check your internet, then try again.");
     const text = loginDetailsText(name ?? "", email, r.setupUrl, window.location.origin);
-    const copied = await navigator.clipboard.writeText(text).then(() => true, () => false);
-    if (copied) toast.success("Login details copied. Paste them into WhatsApp.");
-    else toast(text, { duration: 60_000 });
+    if (await tryCopy(text)) toast.success("Login details copied. Paste them into WhatsApp.");
+    else setShow(text);
   };
   return (
     <div role="group" aria-label="Actions for this student" className={cn("flex items-center gap-2", className)}>
@@ -56,6 +57,7 @@ export function StudentActionRail({ id, email, name, canWrite, className }: { id
           canWrite && { label: "Add to another batch", onSelect: () => openAddPeople(undefined, email) },
         ]}
       />
+      <CopySheet text={show} title="Login details" onClose={() => setShow(null)} />
     </div>
   );
 }

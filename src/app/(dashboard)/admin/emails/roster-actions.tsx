@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Filters } from "@/components/filters/filter-button";
 import { cn } from "@/lib/utils";
+import { CopySheet, tryCopy } from "../_v2/copy-sheet";
 
 function fmtDate(iso: string | null): string {
   if (!iso) return "Never";
@@ -112,6 +113,7 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
     }
   }
 
+  const [show, setShow] = React.useState<{ email: string; url: string } | null>(null);
   async function copyLink(email: string) {
     setLinkBusy(email);
     setFeedback(null);
@@ -121,14 +123,10 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
       setFeedback({ ok: false, text: res.error ?? "No setup link was made. Check your internet, then try again." });
       return;
     }
-    try {
-      await navigator.clipboard.writeText(res.setupUrl);
-      setCopied(email);
-      window.setTimeout(() => setCopied(null), 2000);
-      setFeedback({ ok: true, text: `Setup link for ${email} copied. Paste it into WhatsApp. It works once, for 3 days.` });
-    } catch {
-      setFeedback({ ok: true, text: `Setup link for ${email}: ${res.setupUrl}` });
-    }
+    if (!(await tryCopy(res.setupUrl))) return setShow({ email, url: res.setupUrl });
+    setCopied(email);
+    window.setTimeout(() => setCopied(null), 2000);
+    setFeedback({ ok: true, text: `Setup link for ${email} copied. Paste it into WhatsApp. It works once, for 3 days.` });
   }
 
   async function runTest() {
@@ -141,6 +139,7 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
 
   return (
     <div className="space-y-5">
+      <CopySheet text={show?.url ?? null} title={`Setup link for ${show?.email ?? ""}`} onClose={() => setShow(null)} />
       {/* Summary + bulk actions */}
       <div className="flex flex-wrap items-center gap-2">
         {selected.size ? (
