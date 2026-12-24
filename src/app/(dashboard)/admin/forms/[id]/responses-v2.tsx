@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Download, Mail, Search, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FilterButton, FilterLine } from "@/components/filters/filter-button";
-import { valueOf, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
+import { valueOf as pickedOf, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
 import { cn } from "@/lib/utils";
 import type { EmailedMark } from "@/lib/forms/emailed";
 import { AdminPage, btn, control, Empty, Facts, Status, table } from "../../_v2/kit";
@@ -105,7 +105,7 @@ export function ResponsesV2({
     setEmailed(v.emailed as EmailedFilter);
     setEnrol(v.enrol as EnrolFilter);
     // A column header can sort in ways the panel does not list: leave those unless an order was picked here.
-    if (v.sort !== valueOf(groups[2], values)) {
+    if (v.sort !== pickedOf(groups[2], values)) {
       const [key, dir] = v.sort.split("|");
       setSort({ key: key as SortKey, dir: Number(dir) as 1 | -1 });
     }

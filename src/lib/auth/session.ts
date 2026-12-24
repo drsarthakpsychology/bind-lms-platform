@@ -34,6 +34,8 @@ export const LOCAL_SIGN_OUT = { scope: "local" } as const;
 
 export type Profile = {
   id: string;
+  /** Left out by older callers and tests. */
+  name?: string | null;
   email: string | null;
   role: "admin" | "view_admin" | "student" | "alumni";
   /** Access scope. "lectures_only" locks the account to the lecture list +
@@ -99,7 +101,7 @@ export const getSession = cache(async (): Promise<SessionResult> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, email, role, scope, status, block_reason, active_session_token, expires_at, mobile_number, mobile_prompt_skipped_at, roll_number")
+    .select("id, name, email, role, scope, status, block_reason, active_session_token, expires_at, mobile_number, mobile_prompt_skipped_at, roll_number")
     .eq("id", claims.sub)
     .single();
 

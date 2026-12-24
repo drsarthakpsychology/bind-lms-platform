@@ -48,7 +48,7 @@ export function Player({ mode, serverState, save, order, streak }: { mode: Mode;
   initLearnStore(serverState, save);
   const state = useLearnState(serverState ?? EMPTY);
   if (mode.kind === "blitz") return <Blitz state={state} />;
-  return <LessonRun mode={mode} state={state} order={order} />;
+  return <LessonRun mode={mode} state={state} order={order} streak={streak} />;
 }
 
 /** Lesson items in the given id order; ids not listed keep their place at the end. */
@@ -59,7 +59,7 @@ function inOrder(items: Item[], order: string[] | undefined): Item[] {
 }
 
 /* ================================================================ lesson */
-function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz" }>; state: LearnState; order?: string[] }) {
+function LessonRun({ mode, state, order, streak }: { mode: Exclude<Mode, { kind: "blitz" }>; state: LearnState; order?: string[]; streak?: Parameters<typeof Player>[0]["streak"] }) {
   const router = useRouter();
   const found = mode.kind === "lesson" ? findLesson(mode.lessonId) : null;
 
