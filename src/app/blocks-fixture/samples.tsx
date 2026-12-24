@@ -1,3 +1,4 @@
+import { ThisWeek } from "@/app/(dashboard)/learn/this-week";
 import { MailV2 } from "@/app/(dashboard)/admin/_v2/mail";
 import { CoursesListV2 } from "@/app/(dashboard)/admin/_v2/courses";
 import { StudentsTableV2 } from "@/app/(dashboard)/admin/_v2/students-table";
@@ -11,6 +12,12 @@ import { SectionReaderV2 } from "@/components/study/reader-v2";
 async function noop() {
   "use server";
   return { ok: false, error: "Sample page" } as never;
+}
+
+export function ThisWeekSample() {
+  const lessons = ["Attachment across life", "When attachment goes wrong", "Childhood trauma", "Resilience"].map((title, i) => ({ id: `l${i}`, title, number: 7 + i, href: i < 3 ? "#" : null, state: (["done", "started", "open", "later"] as const)[i], hasVideo: true }));
+  const sections = ["What is mood", "Describing affect", "Depression", "Mania", "Mixed states", "Suicide risk", "Treatment"].map((title, i) => ({ id: `s${i}`, num: `2.${i + 1}`, title, isTest: false }));
+  return <ThisWeek lecturesHref="#" home={{ main: { weeks: [{ num: 3, isCurrent: true, done: 1, total: 4, lessons }], next: null }, studyOpen: true, learn: { study: { done: { "m2/s0": "x" } } }, studyNext: { kind: "read", module: { id: "m2", title: "Mood and affect", sections }, section: sections[1] } } as never} />;
 }
 
 const NAMES = ["Aarav Shah", "Anika Verma", "Dev Patel", "Diya Mehta", "Isha Rao", "Kabir Singh", "Meera Nair", "Neel Joshi", "Riya Kapoor", "Zoya Khan"];

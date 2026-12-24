@@ -21,7 +21,7 @@ import AdminLoading from "@/app/(dashboard)/admin/loading";
 import { BlocksProvider, UiV2Provider } from "@/components/ds/v2";
 import { addDays } from "@/components/clinic/format";
 import { At } from "./path";
-import { ClinicSample, MessagesSample, ReaderSample, StudentsSample, TeachingSample } from "./samples";
+import { ThisWeekSample, ClinicSample, MessagesSample, ReaderSample, StudentsSample, TeachingSample } from "./samples";
 
 const access = { scope: "full" as const, showStudy: true, blocked: [], flags: { journal: "unlocked" } };
 const base: HomeBlocksProps = {
@@ -53,7 +53,7 @@ export default async function Fixture({ searchParams }: { searchParams: Promise<
   if (s === "lectures") body = <HomeBlocks {...base} clinic={null} lecturesOnly goal={null} upNext={[]} />;
   if (s === "failed") body = <HomeBlocks {...base} clinic="failed" />;
   if (s === "loading") body = <HomeBlocksSkeleton />;
-  if (s === "learn") { path = "/learn"; body = <PageFrame title="Learn" area="learn" className="gap-6 md:gap-8"><TileGrid label="Start here" className="ds-tiles-fill"><ContinueTile step={base.step} progress={base.progress} />{medicinesOpen(access) ? <MedicinesTile /> : null}</TileGrid><HubTileGrid label="Learn" rows={visibleGroups(LEARN_GROUPS, access).flatMap((g) => g.rows)} /></PageFrame>; }
+  if (s === "learn") { path = "/learn"; body = <PageFrame title="Learn" area="learn" className="gap-6 md:gap-8"><TileGrid label="Start here" className="ds-tiles-fill"><ContinueTile step={base.step} progress={base.progress} />{medicinesOpen(access) ? <MedicinesTile /> : null}</TileGrid><HubTileGrid label="Learn" rows={visibleGroups(LEARN_GROUPS, access).flatMap((g) => g.rows)} /><ThisWeekSample /></PageFrame>; }
   if (s === "practise") { path = "/practise"; body = <PageFrame title="Practise" area="practise"><HubTileGrid label="Practise" first meta={{ "/practice/daily": "One new patient every day" }} rows={visibleGroups(PRACTISE_GROUPS, access).flatMap((g) => g.rows)} /></PageFrame>; }
   if (s === "clinic") { path = "/clinic"; body = <ClinicView clinic={full} days={days} today={{ v: 1, date: "2026-12-23", cohortId: "a", note: null, sessions: [], opd: null, leavesLeft: 2, logsDue: 0 }} error={null} />; }
   if (s === "opd-today") body = <HomeBlocks {...base} clinic={{ ...full, opd: { kind: "day", big: "Today", day: "Wednesday", time: "11 am to 2 pm", line: "Team Hippocampus", now: true }, nextClass: { ...full.nextClass!, big: "Tomorrow" } }} />;
