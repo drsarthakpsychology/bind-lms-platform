@@ -8,6 +8,7 @@ import { DetailsFound } from "@/components/forms/details-found";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { flush, keep, keepFor, type KeptDoubt } from "@/lib/doubts/outbox";
 import { askWords, placeLine, samePlace, WRONG_TEXT, type DoubtPlace } from "@/lib/doubts/place";
+import { useDraft } from "@/lib/hooks/use-draft";
 import { findPatientDetails, type PatientDetail } from "@/lib/privacy/patient-details";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +51,9 @@ export function AskHere({ place: at, className }: { place: Omit<DoubtPlace, "pat
   const place: DoubtPlace = { ...at, path: at.path ?? (typeof window === "undefined" ? "/study" : window.location.pathname) };
   const [data, setData] = React.useState<Spots | undefined>(undefined);
   const [open, setOpen] = React.useState(false);
-  const [text, setText] = React.useState("");
+  // Kept on this device as it is typed, for this student and this place, until it is sent.
+  const spot = `${place.path}:${place.q?.key ?? ""}`;
+  const { value: text, setValue: setText } = useDraft(`ask:${data?.owner ?? ""}:${spot}`, "", { adoptFrom: `ask::${spot}` });
   const [wrong, setWrong] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [note, setNote] = React.useState<string | null>(null);

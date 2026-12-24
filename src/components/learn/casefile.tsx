@@ -121,7 +121,6 @@ export function CaseFilePlayer({ serverState, save, onBack, first }: { serverSta
     setPicks([]);
     setDx(null);
     setResult(null);
-    setXp(null);
   }
 
   if (!file || !token) {

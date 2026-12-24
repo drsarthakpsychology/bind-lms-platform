@@ -147,7 +147,7 @@ describe("one count and one PDF for an OPD day", () => {
     expect((await decideVisit(y.db, ADMIN, again.up.paperId, { decision: "accept", cases: 2, present: true }, NOW)).message).toContain("Marked present");
     expect(y.att()).toMatchObject({ in_at: IN, out_at: OUT });
     await takeVisitBack(y.db, ADMIN, again.up.paperId, NOW);
-    expect(y.att()).toMatchObject({ in_at: null, note: "Marked absent by the admin" });
+    expect(y.att()).toMatchObject({ in_at: null, out_at: null, note: "Marked absent by the admin", marked_by: ADMIN.id });
   });
 
   it("the session page: what each student sent, and Absent after Approve takes the cases back when asked", async () => {

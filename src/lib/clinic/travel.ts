@@ -100,7 +100,8 @@ export async function saveTravel(db: Db, userId: string, b: TravelBody, now: num
 
 export async function saveHeldUp(db: Db, userId: string, b: HeldUpBody, now: number): Promise<MyTravel> {
   if (b.date !== localDate(now)) throw new ApiFail("conflict", "You can say you are held up on the day itself.");
-  const before = soft(await db.from("clinic_travel").select("*").eq("user_id", userId).eq("day", b.date))?.[0];
+  const was = soft(await db.from("clinic_travel").select("*").eq("user_id", userId).eq("day", b.date))?.[0];
+  const before = was ? { ...was } : null;
   const text = clean(b.note);
   const mine = await save(db, userId, b.date, now, { held_reason: b.reason, held_time: b.newTime, held_note: text, held_at: new Date(now).toISOString() });
   // A second tap with the same answer is not news.

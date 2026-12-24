@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { keyboardViewport, useBodyScrollLock } from "./use-visual-viewport";
 
 describe("keyboardViewport", () => {
@@ -8,6 +10,7 @@ describe("keyboardViewport", () => {
     expect(keyboardViewport(844, { height: 844, offsetTop: 0 }, true)).toBeNull();
     expect(keyboardViewport(844, { height: 500, offsetTop: 0 }, false)).toBeNull();
     expect(keyboardViewport(844, null, true)).toBeNull();
+    expect(keyboardViewport(844, { height: 422, offsetTop: 0, scale: 2 }, true)).toBeNull();
     // A small toolbar change is not a keyboard.
     expect(keyboardViewport(844, { height: 800, offsetTop: 0 }, true)).toBeNull();
   });
@@ -32,5 +35,42 @@ describe("useBodyScrollLock", () => {
     expect(document.body.style.overflow).toBe("auto");
     expect(document.documentElement.style.overflow).toBe("");
     unmount();
+  });
+});
+
+describe("sheets and pop-ups above the iPhone keyboard", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+  it("move up with the keyboard and back down", () => {
+    const vv = Object.assign(new EventTarget(), { height: 664, offsetTop: 0, scale: 1 });
+    vi.stubGlobal("innerHeight", 664);
+    vi.stubGlobal("visualViewport", vv);
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("coarse"), addEventListener() {}, removeEventListener() {} }));
+    render(
+      <>
+        <MobileBottomSheet open onOpenChange={() => {}} title="Ask">
+          <textarea />
+        </MobileBottomSheet>
+        <Dialog open>
+          <DialogContent aria-describedby={undefined}>
+            <DialogTitle>Pop-up</DialogTitle>
+          </DialogContent>
+        </Dialog>
+      </>,
+    );
+    const sheet = document.querySelector<HTMLElement>("[data-slot=sheet-content]")!;
+    const pop = screen.getByText("Pop-up").closest<HTMLElement>("[data-slot=dialog-content]")!;
+    expect(sheet.style.bottom).toBe("");
+    vv.height = 330;
+    vv.offsetTop = 30;
+    act(() => void vv.dispatchEvent(new Event("resize")));
+    expect([sheet.style.bottom, sheet.style.maxHeight]).toEqual(["304px", "322px"]);
+    expect([pop.style.top, pop.style.maxHeight]).toEqual(["195px", "314px"]);
+    vv.height = 664;
+    vv.offsetTop = 0;
+    act(() => void vv.dispatchEvent(new Event("resize")));
+    expect(sheet.style.bottom).toBe("");
   });
 });

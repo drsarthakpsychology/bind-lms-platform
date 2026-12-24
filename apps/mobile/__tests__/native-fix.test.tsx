@@ -33,8 +33,9 @@ it("a long list in a sheet draws only what is in view, and Done stays under it",
 
 it("each phone's own way back", async () => {
   const { BackIcon } = jest.requireActual("@/ds/nav") as typeof import("@/ds/nav");
+  const os = jest.replaceProperty(Platform, "OS", "android");
   const android = JSON.stringify((await render(<BackIcon color="#111111" />)).toJSON());
-  const os = jest.replaceProperty(Platform, "OS", "ios");
+  os.replaceValue("ios");
   const ios = JSON.stringify((await render(<BackIcon color="#111111" />)).toJSON());
   os.restore();
   expect(ios).not.toBe(android);

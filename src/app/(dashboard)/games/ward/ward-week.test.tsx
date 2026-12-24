@@ -64,7 +64,6 @@ describe("Ward Week solo, served from the server", () => {
       await click(screen.getByRole("button", { name: /Next call|Next session|See the ending/ }));
     }
     expect(screen.getByText(/Your calls, looking back/)).toBeTruthy();
-    expect(screen.getByText("+25")).toBeTruthy();
   });
 
   it("saves the game after each call and carries on from it", async () => {

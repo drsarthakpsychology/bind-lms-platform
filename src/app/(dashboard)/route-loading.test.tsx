@@ -79,7 +79,7 @@ const ROUTES: [string, () => ReactNode, string?][] = [
   ["prep/mock/result/[id]", PrepMockResult, "Back to Mock tests"],
   ["prep/saved", PrepSaved, "Back to Exam practice"],
   ["prep/smart/play", PrepPlay],
-  ["progress", Progress, "Progress"],
+  ["progress", Progress, "My progress"],
   ["reflect", Reflect, "Journal"],
   ["revise", Revise],
   ["schedule", Schedule, "Schedule"],

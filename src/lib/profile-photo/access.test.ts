@@ -36,7 +36,7 @@ import { ApiFail } from "@/lib/app-api/respond";
 import { GET as picture, PUT as put } from "@/app/api/app/v1/people/[id]/photo/route";
 import { GET as index } from "@/app/api/app/v1/people/photos/route";
 import { POST as later } from "@/app/api/app/v1/me/photo/later/route";
-import { POST as again } from "@/app/api/app/v1/admin/people/[id]/photo-again/route";
+import { POST as again } from "@/app/api/app/v1/admin/people/[key]/photo-again/route";
 import { forgetPhotoCheck, photoForPage } from "./store";
 
 const MATE = "33333333-3333-4333-8333-333333333333";
@@ -127,13 +127,13 @@ describe("who sees and changes a picture", () => {
   });
   it("a student cannot change someone else's photo or ask for a clearer one", async () => {
     expect((await put(appReq(`/people/${MATE}/photo`, { method: "PUT", token: STUDENT_TOKEN, body: { image } }), params({ id: MATE }))).status).toBe(403);
-    expect((await again(appReq(`/admin/people/${MATE}/photo-again`, { method: "POST", token: STUDENT_TOKEN, body: {} }), params({ id: MATE }))).status).toBe(403);
+    expect((await again(appReq(`/admin/people/${MATE}/photo-again`, { method: "POST", token: STUDENT_TOKEN, body: {} }), params({ key: MATE }))).status).toBe(403);
   });
   it("an admin adds one, then asks for a clearer one: the old stays until the new is in, then goes", async () => {
     const admin = (id: string) => put(appReq(`/people/${id}/photo`, { method: "PUT", token: ADMIN_TOKEN, body: { image } }), params({ id }));
     expect((await admin(STUDENT_ID)).status).toBe(200);
     expect(await open("/home")).toBe("ok");
-    expect((await again(appReq(`/admin/people/${STUDENT_ID}/photo-again`, { method: "POST", token: ADMIN_TOKEN, body: {} }), params({ id: STUDENT_ID }))).status).toBe(200);
+    expect((await again(appReq(`/admin/people/${STUDENT_ID}/photo-again`, { method: "POST", token: ADMIN_TOKEN, body: {} }), params({ key: STUDENT_ID }))).status).toBe(200);
     expect(await open("/home")).toBe("photo_needed");
     const mine = () => [...h.files.keys()].filter((k) => k.startsWith(STUDENT_ID));
     const old = mine();

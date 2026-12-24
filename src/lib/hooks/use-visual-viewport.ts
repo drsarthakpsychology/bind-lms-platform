@@ -32,10 +32,11 @@ function subscribe(onChange: () => void): () => void {
 /** Pure: what the keyboard covers, or null when under ~80px (a toolbar, rounding). */
 export function keyboardViewport(
   innerHeight: number,
-  vv: { height: number; offsetTop: number } | null | undefined,
+  vv: { height: number; offsetTop: number; scale?: number } | null | undefined,
   coarse: boolean,
 ): KeyboardViewport | null {
-  if (!vv || !coarse) return null;
+  // Zoomed in with two fingers also shrinks it; that is not a keyboard.
+  if (!vv || !coarse || (vv.scale ?? 1) > 1.1) return null;
   const inset = Math.max(0, Math.round(innerHeight - vv.height - vv.offsetTop));
   if (inset < 80) return null;
   return { top: Math.round(vv.offsetTop), height: Math.round(vv.height), inset };
@@ -54,6 +55,16 @@ export function useKeyboardViewport(): KeyboardViewport | null {
   if (!s) return null;
   const [top, height, inset] = s.split(":").map(Number);
   return { top, height, inset };
+}
+
+/** Sheets and pop-ups: the field being typed in stays in sight when the keyboard takes its room. */
+export function useFieldInSight(content: React.RefObject<HTMLElement | null>, kb: KeyboardViewport | null): void {
+  const height = kb?.height ?? 0;
+  React.useEffect(() => {
+    if (!height) return;
+    const field = document.activeElement;
+    if (field && content.current?.contains(field)) field.scrollIntoView?.({ block: "nearest" });
+  }, [content, height]);
 }
 
 /**

@@ -148,7 +148,7 @@ export function Sheet({ open, onClose, title, children, list, footer, testID }: 
                 keyExtractor={list.keyOf}
                 renderItem={({ item, index }) => list.render(item, index)}
                 ListHeaderComponent={<View style={{ gap: space[3], paddingBottom: space[3] }}>{head}</View>}
-                ListFooterComponent={list.after ? <>{list.after}</> : null}
+                ListFooterComponent={list.after ? <>{list.after}</> : undefined}
                 initialNumToRender={12}
                 windowSize={7}
                 {...scrolling}

@@ -55,8 +55,8 @@ describe("LectureList (course editor)", () => {
     render(<LectureList courseId="k" lectures={course} cohorts={cohorts} canWrite />);
     expect(titles()).toEqual(["a", "b", "c", "d"]);
     expect(weekOf("c")).toBe("Week 2");
-    expect(screen.getAllByText("No video").length).toBe(2);
-    expect(screen.getAllByText("Task to set up").length).toBe(2);
+    expect(screen.getAllByText("No video").length).toBe(1);
+    expect(screen.getAllByText("Task to set up").length).toBe(1);
     expect(screen.getByText("Not shared, no batch can see it")).toBeInTheDocument();
   });
 

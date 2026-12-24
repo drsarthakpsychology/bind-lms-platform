@@ -3,8 +3,7 @@ import { router } from "expo-router";
 import * as React from "react";
 
 import { AdminHomeScreen } from "@/admin/screens/home";
-import { api } from "@/api/client";
-import { session } from "@/auth";
+import { api, session } from "@/auth";
 import { cohortStore } from "@/clinic/api";
 import { render } from "./utils";
 
