@@ -166,7 +166,7 @@ export async function requireAppUser(req: Request, gates: ApiGate | readonly Api
     }
 
     if (profile.role === "student") {
-      const day = await firstDayP;
+      const day = await (sameId || openBeforeStart(path) ? firstDayP : firstDayAhead(user.id, Date.now()));
       if (day) throw new ApiFail("access_block", beforeStartLine(day), { startsOn: day });
     }
 
