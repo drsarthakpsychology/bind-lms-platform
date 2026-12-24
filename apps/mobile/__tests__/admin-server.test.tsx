@@ -8,7 +8,9 @@ import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
+import * as adminApi from "@/admin/api";
 import { adminCalls } from "@/admin/api";
+import * as travel from "@/clinic/travel";
 import * as adminLive from "@/admin/live";
 import * as clinicApi from "@/clinic/api";
 import { adminMock } from "@/admin/mock";
@@ -71,6 +73,8 @@ describe("never crash on what the server sends", () => {
       jest.spyOn(clinicApi, "useBatchesToday").mockReturnValue({ list: [], many: false, loading: false }),
       jest.spyOn(adminLive, "useFailedEmails").mockReturnValue(empty({ items: [] })),
       jest.spyOn(adminLive, "useWallReports").mockReturnValue(empty([])),
+      jest.spyOn(adminApi, "useEnquiries").mockReturnValue(empty({ items: [] })),
+      jest.spyOn(travel, "useAdminTravel").mockReturnValue(empty({ items: [], today: "2026-12-24" })),
     ];
     await render(<AdminHomeView data={safeHome({ counts: {} })} />);
     spies.forEach((sp) => sp.mockRestore());
