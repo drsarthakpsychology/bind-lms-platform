@@ -201,7 +201,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
       </th>
     );
   };
-  const cols = canWrite ? 7 : 6;
+  const cols = canWrite ? 8 : 7;
   const check = "size-4 accent-[var(--link)]";
   /** A 44px tap area around a small checkbox. */
   const checkWrap = "grid size-11 shrink-0 cursor-pointer place-items-center lg:size-8";
@@ -262,6 +262,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                   </label>
                 </th>
                 {heading("name", "Student")}
+                <th scope="col" className={cn(table.th, "hidden 2xl:table-cell")}>Email</th>
                 <th scope="col" className={cn(table.th, "hidden xl:table-cell")}>Batch</th>
                 <th scope="col" className={table.th}>Account</th>
                 {heading("active", "Last active")}
@@ -275,7 +276,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                 const isOpen = open === r.id;
                 const pct = r.lecturesAvailable ? Math.round((r.lecturesDone / r.lecturesAvailable) * 100) : 0;
                 const sel = picked.has(r.id);
-                const cell = cn(table.td, isOpen && "border-b-transparent");
+                const cell = cn(table.td, "xl:py-1.5", isOpen && "border-b-transparent");
                 return (
                   <React.Fragment key={r.id}>
                     <tr className={table.tr} aria-selected={sel}>
@@ -284,10 +285,10 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                           <input type="checkbox" className={check} checked={sel} onChange={(e) => togglePick(r.id, (e.nativeEvent as MouseEvent).shiftKey)} aria-label={`Select ${r.name}`} />
                         </label>
                       </td>
-                      <td className={cn(cell, "max-w-0 w-[34%]")}>
+                      <td className={cn(cell, "max-w-0 w-[34%] 2xl:w-[24%]")}>
                         <Link href={`/admin/students/${r.id}`} className="font-semibold underline-offset-4 outline-none hover:underline focus-visible:underline [overflow-wrap:anywhere]"><PersonPhoto id={r.id} name={r.name} className="mr-2 size-8 align-middle" />{r.name}</Link>
                         <span className="block type-caption font-medium text-muted-foreground [overflow-wrap:anywhere]">
-                          {r.roll ? <span className="type-num text-foreground">{r.roll}</span> : "No roll no."} · {r.email}
+                          {r.roll ? <span className="type-num text-foreground">{r.roll}</span> : "No roll no."}<span className="2xl:hidden"> · {r.email}</span>
                         </span>
                         {r.flags.length || r.cohorts.length ? (
                           <span className="mt-1 flex flex-wrap gap-1">
@@ -296,6 +297,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                           </span>
                         ) : null}
                       </td>
+                      <td className={cn(cell, "hidden 2xl:table-cell [overflow-wrap:anywhere]")}>{r.email}</td>
                       <td className={cn(cell, "hidden xl:table-cell [overflow-wrap:anywhere]")}>
                         {r.cohorts.length ? r.cohorts.map((c) => c.name).join(", ") : <span className="text-muted-foreground">None</span>}
                       </td>
