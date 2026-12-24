@@ -26,7 +26,7 @@ describe("app-android.yml", () => {
   it("publishes only from a live build run by hand", () => {
     const publish = job("publish");
     expect(publish).toContain(`    ${LIVE_BY_HAND}`);
-    expect(publish).toContain("needs: build");
+    expect(publish).toContain("needs: [build, opens]");
     expect(publish).toMatch(/gh release (create|upload) "\$tag"/);
     expect(publish).toContain('apk="out/vibha-psychology-live-${GITHUB_RUN_NUMBER}.apk"');
     expect(publish).toContain("android-latest.json");
