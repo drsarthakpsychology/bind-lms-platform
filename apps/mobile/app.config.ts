@@ -158,8 +158,9 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
       "android.permission.SYSTEM_ALERT_WINDOW",
       // The attendance code screen brightens only its own window (expo-brightness), never the phone's setting.
       "android.permission.WRITE_SETTINGS",
-      // Not needed: the app never waits for a screenshot (it blocks them), and never plays or records in the background.
-      "android.permission.DETECT_SCREEN_CAPTURE",
+      // DETECT_SCREEN_CAPTURE must stay allowed: expo-screen-capture asks for it as it starts, and Android 14 and newer
+      // close the app at once without it (build 327).
+      // Not needed: the app never plays or records in the background.
       "android.permission.FOREGROUND_SERVICE",
       "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
       "android.permission.FOREGROUND_SERVICE_MICROPHONE",

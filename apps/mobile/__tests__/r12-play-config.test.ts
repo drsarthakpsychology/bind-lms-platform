@@ -25,6 +25,10 @@ describe("play build settings", () => {
     const asked = (config.android?.permissions ?? []).map(String);
     expect(asked.filter((p) => p.includes("FOREGROUND_SERVICE"))).toEqual([]);
   });
+  it("keeps what the screenshot blocker needs to start (Android 14 closes the app without it)", () => {
+    const blocked = (config.android?.blockedPermissions ?? []).map(String);
+    expect(blocked).not.toContain("android.permission.DETECT_SCREEN_CAPTURE");
+  });
   it("video stays without background playback", () => {
     expect(pluginOptions("expo-video").supportsBackgroundPlayback).toBe(false);
   });
