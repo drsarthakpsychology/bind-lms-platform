@@ -3,7 +3,8 @@
 import * as React from "react";
 import { quietButton } from "@/components/ds/parts";
 import { cn } from "@/lib/utils";
-import { AskPermission, TURN_ON } from "./ask-permission";
+import { AskPermission } from "./ask-permission";
+import { TurnOn } from "./turn-on";
 import { useWebPermission } from "./use-permission";
 
 /** A voice screen opens only once the microphone is allowed; typing is always one press away. */
@@ -25,5 +26,5 @@ export function MicFirst({ onType, children }: { onType: () => void; children: R
 export function MicNote() {
   const [state] = useWebPermission("microphone");
   if (state !== "ask" && state !== "off") return null;
-  return <p className="type-caption text-muted-foreground">{state === "off" ? `The microphone is off for VIBHA. ${TURN_ON.microphone} Or type your answer.` : "The microphone listens only while you speak. If you say no, type your answer."}</p>;
+  return <p className="type-caption text-muted-foreground">{state === "off" ? <>The microphone is off for VIBHA. <TurnOn kind="microphone" /> Or type your answer.</> : "The microphone listens only while you speak. If you say no, type your answer."}</p>;
 }

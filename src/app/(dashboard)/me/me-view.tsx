@@ -4,6 +4,7 @@ import { MessageCircleQuestion, Settings } from "lucide-react";
 import { PageFrame, Row, RowList, Section } from "@/components/ds";
 import { HubGroups, HubTileGrid } from "@/components/ds/hub";
 import { MyOpdTeamRow } from "@/components/clinic/my-schedule";
+import { AddToHomeRow } from "@/components/permissions/add-to-home";
 import { MeAccountRows, MeDisplayRows } from "./me-controls";
 
 /**
@@ -82,6 +83,7 @@ export function MeView({
               <RowList>
                 {doubts ? <Row href={doubts.href} icon={<MessageCircleQuestion />} title={doubts.label} /> : null}
                 <Row href={whatsappHref} external icon={<MessageCircle />} title="Message us on WhatsApp" meta="Login, video or payment trouble" />
+                <AddToHomeRow />
               </RowList>
             </Section>
 

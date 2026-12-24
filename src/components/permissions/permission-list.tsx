@@ -4,7 +4,8 @@ import * as React from "react";
 import { Bell, Camera, Mic } from "lucide-react";
 import { quietButton } from "@/components/ds/parts";
 import { askWeb, useWebPermission, type WebPermission } from "./use-permission";
-import { TURN_ON } from "./ask-permission";
+import { useDevice } from "@/lib/device";
+import { TurnOn } from "./turn-on";
 
 const ROWS: { kind: WebPermission; icon: typeof Camera; name: string; use: string }[] = [
   { kind: "camera", icon: Camera, name: "Camera", use: "To scan the attendance code, and take your profile photo and photos of your written answers." },
@@ -13,6 +14,7 @@ const ROWS: { kind: WebPermission; icon: typeof Camera; name: string; use: strin
 
 /** Settings: what this browser lets VIBHA use, each on or off. */
 export function PermissionList() {
+  const android = useDevice()?.kind === "android";
   return (
     <ul className="flex min-w-0 list-none flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
       {ROWS.map((r) => (
@@ -22,7 +24,7 @@ export function PermissionList() {
         <Bell className="size-5 shrink-0" aria-hidden />
         <span className="flex min-w-0 flex-col">
           <span className="type-body font-semibold">Notices</span>
-          <span className="type-small text-muted-foreground">Here they wait under the bell. The phone app can also show them on your lock screen.</span>
+          <span className="type-small text-muted-foreground">Here they wait under the bell.{android ? " The Android app can also show them on your lock screen." : ""}</span>
         </span>
       </li>
     </ul>
@@ -43,7 +45,7 @@ function PermissionRow({ kind, icon: Icon, name, use }: (typeof ROWS)[number]) {
       <Icon className="size-5 shrink-0" aria-hidden />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="type-body font-semibold">{name}</span>
-        <span className="type-small text-muted-foreground">{state === "off" ? TURN_ON[kind] : use}</span>
+        <span className="type-small text-muted-foreground">{state === "off" ? <TurnOn kind={kind} /> : use}</span>
       </span>
       {state === "ask" || state === "unknown" ? (
         <button type="button" className={quietButton} onClick={() => void allow()} aria-label={`Allow ${name.toLowerCase()}`}>

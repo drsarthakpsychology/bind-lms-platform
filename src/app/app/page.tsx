@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Download, Smartphone } from "lucide-react";
+import { HomeSteps } from "@/components/permissions/add-to-home";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,8 +13,8 @@ import { cn } from "@/lib/utils";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Get the VIBHA app on Android",
-  description: "Download the VIBHA School of Psychology app for Android phones.",
+  title: "VIBHA on your phone",
+  description: "Get the VIBHA School of Psychology app on Android, or put VIBHA on your iPhone Home Screen.",
   robots: { index: false, follow: false },
   alternates: { canonical: "/app" },
 };
@@ -35,7 +36,7 @@ export default async function AppPage() {
             <span aria-hidden className="size-2 rounded-full border border-foreground bg-primary" />
             The app
           </p>
-          <h1 className="mt-3 text-display text-foreground">Get the VIBHA app on Android</h1>
+          <h1 className="mt-3 text-display text-foreground">VIBHA on your phone</h1>
         </header>
 
         <section aria-label="Download" className="mt-8 max-w-2xl rounded-xl border-2 border-foreground bg-card p-5 hard-shadow-sm sm:p-6">
@@ -95,7 +96,10 @@ export default async function AppPage() {
                   Get it on the App Store
                 </a>
               ) : (
-                <p className="mt-2 text-body text-muted-foreground">Coming soon on the App Store.</p>
+                <>
+                  <p className="mt-2 mb-3 text-body text-muted-foreground">Everything works in Safari now. Put VIBHA on your Home Screen and it opens like an app:</p>
+                  <HomeSteps phone="iphone" />
+                </>
               )}
             </div>
           </section>

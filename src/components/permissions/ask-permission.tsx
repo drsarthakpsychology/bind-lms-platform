@@ -4,15 +4,11 @@ import * as React from "react";
 import { Camera, Loader2, Mic } from "lucide-react";
 import { primaryButton } from "@/components/ds/parts";
 import { cn } from "@/lib/utils";
+import { useDevice } from "@/lib/device";
+import { TurnOn } from "./turn-on";
 import { askWeb, useWebPermission, type WebPermission } from "./use-permission";
 
 const NAME: Record<WebPermission, string> = { camera: "camera", microphone: "microphone" };
-
-/** Where a browser keeps the switch, in words that fit all of them. */
-export const TURN_ON: Record<WebPermission, string> = {
-  camera: "Press the small icon beside the web address, allow Camera, then reload this page.",
-  microphone: "Press the small icon beside the web address, allow Microphone, then reload this page.",
-};
 
 /**
  * Before the browser's own question: one line on why, and what still works
@@ -48,6 +44,8 @@ export function AskPermission({ kind, why, instead, onStream, onAllowed }: { kin
     onAllowed?.();
   };
   const off = state === "off" || state === "none";
+  // Inside another app "no camera" usually means that app keeps it: say how to get out.
+  const inApp = useDevice()?.inApp && off;
   return (
     <div className="flex min-w-0 flex-col gap-4" data-testid={`ask-${kind}`}>
       <div className="flex min-w-0 items-start gap-3">
@@ -55,9 +53,9 @@ export function AskPermission({ kind, why, instead, onStream, onAllowed }: { kin
           <Icon className="size-5" />
         </span>
         <div className="flex min-w-0 flex-col gap-1" aria-live="polite">
-          <p className="type-body font-semibold">{state === "none" ? `No ${NAME[kind]} found` : off ? `The ${NAME[kind]} is off for VIBHA` : `Allow the ${NAME[kind]}`}</p>
-          <p className="type-small text-muted-foreground">{state === "off" ? TURN_ON[kind] : state === "none" ? instead : why}</p>
-          {state === "none" ? null : <p className="type-small text-muted-foreground">{off ? instead : `If you say no: ${instead.charAt(0).toLowerCase()}${instead.slice(1)}`}</p>}
+          <p className="type-body font-semibold">{state === "none" && !inApp ? `No ${NAME[kind]} found` : off ? `The ${NAME[kind]} is off for VIBHA` : `Allow the ${NAME[kind]}`}</p>
+          <p className="type-small text-muted-foreground">{state === "off" || inApp ? <TurnOn kind={kind} /> : state === "none" ? instead : why}</p>
+          {state === "none" && !inApp ? null : <p className="type-small text-muted-foreground">{off ? instead : `If you say no: ${instead.charAt(0).toLowerCase()}${instead.slice(1)}`}</p>}
         </div>
       </div>
       {off ? null : (

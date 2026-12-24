@@ -3,7 +3,8 @@
 import * as React from "react";
 
 import { primaryButton, quietButton } from "@/components/ds/parts";
-import { TURN_ON } from "@/components/permissions/ask-permission";
+import { TurnOn } from "@/components/permissions/turn-on";
+import { useDevice } from "@/lib/device";
 import { cn } from "@/lib/utils";
 
 /**
@@ -163,6 +164,7 @@ export function QrScanner({ onRead, busy = false, className }: { onRead: (raw: s
     setState("off");
   }
 
+  const inApp = useDevice()?.inApp;
   const on = state === "on" || state === "starting";
   return (
     <div className={cn("flex min-w-0 flex-col gap-3", className)}>
@@ -185,12 +187,12 @@ export function QrScanner({ onRead, busy = false, className }: { onRead: (raw: s
       )}
       {state === "denied" ? (
         <p role="alert" className="type-small text-status-alert-fg">
-          The camera is off for VIBHA. {TURN_ON.camera} Or type the code below.
+          The camera is off for VIBHA. <TurnOn kind="camera" /> Or type the code below.
         </p>
       ) : null}
       {state === "none" ? (
         <p role="alert" className="type-small text-status-alert-fg">
-          No camera found. Type the code below.
+          {inApp ? <><TurnOn kind="camera" /> Or type</> : "No camera found. Type"} the code below.
         </p>
       ) : null}
     </div>
