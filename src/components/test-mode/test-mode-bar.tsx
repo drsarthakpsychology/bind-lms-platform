@@ -2,7 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { FlaskConical } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { backToAdmin, openAsTestStudent, resetTestDataAction, setTestModeAction } from "@/app/(dashboard)/test-mode-actions";
 
 /**
@@ -68,10 +70,27 @@ export function TestModeBar({ as }: { as: "admin" | "student" }) {
   );
 }
 
-/** The switch in the admin sidebar footer, while test mode is off. */
-export function TestModeSwitch() {
+/** Turns test mode on, while it is off: a button in the phone menu, a row in the account menu on a computer. */
+export function TestModeSwitch({ menu = false }: { menu?: boolean }) {
   const [pending, start] = useTransition();
   const [note, setNote] = useState<string | null>(null);
+  if (menu) {
+    return (
+      <DropdownMenuItem
+        className="min-h-10 cursor-pointer rounded-lg font-semibold"
+        disabled={pending}
+        // The menu closes at once, so a failure is said in a toast.
+        onSelect={() =>
+          start(async () => {
+            const r = await setTestModeAction(true);
+            if (r.error) toast.error(r.error);
+          })
+        }
+      >
+        <FlaskConical className="size-4" aria-hidden /> Test mode
+      </DropdownMenuItem>
+    );
+  }
   return (
     <>
       <Button

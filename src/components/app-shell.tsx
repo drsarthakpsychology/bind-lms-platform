@@ -36,6 +36,7 @@ export function AppShell({
   showStudy = false,
   blocked = [],
   viewModeSwitch,
+  viewModeMenu,
   unread = 0,
   flags = {},
   v2 = false,
@@ -65,6 +66,8 @@ export function AppShell({
   /** Sections switched off for this student (People → Access). */
   blocked?: string[];
   viewModeSwitch?: React.ReactNode;
+  /** The same switches as rows of the account menu (tablets and computers, admin side). */
+  viewModeMenu?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const isAdminView = role === "admin" && mode === "admin";
@@ -110,6 +113,7 @@ export function AppShell({
         email={email}
         showSettings={showSettings}
         viewModeSwitch={viewModeSwitch}
+        viewModeMenu={viewModeMenu}
         isAdminView={isAdminView}
         unread={unread}
         v2={v2Student || v2Admin}

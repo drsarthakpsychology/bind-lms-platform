@@ -33,6 +33,7 @@ export function TopBar({
   email,
   showSettings,
   viewModeSwitch,
+  viewModeMenu,
   isAdminView,
   unread = 0,
   inboxSlot,
@@ -52,6 +53,8 @@ export function TopBar({
   email: string | null;
   showSettings: boolean;
   viewModeSwitch?: React.ReactNode;
+  /** The same switches as rows of the account menu. */
+  viewModeMenu?: React.ReactNode;
   isAdminView: boolean;
 }) {
   const pathname = usePathname() ?? "";
@@ -125,7 +128,7 @@ export function TopBar({
           <button type="button" onClick={openSearch} aria-label="Search" className={cn(iconBtn, "md:hidden")}>
             <Search className="size-5" aria-hidden />
           </button>
-          {viewModeSwitch ? <div className="hidden sm:block">{viewModeSwitch}</div> : null}
+          {viewModeSwitch ? <div className={cn("hidden items-center gap-2 sm:flex", isAdminView && viewModeMenu && "md:hidden")}>{viewModeSwitch}</div> : null}
           {inboxSlot}
           <Link href="/notifications" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} className={cn(iconBtn, "relative")}>
             <Bell className="size-5" aria-hidden />
@@ -135,7 +138,7 @@ export function TopBar({
               </span>
             ) : null}
           </Link>
-          <AccountMenu email={email} role={role} showSettings={showSettings} phone={!(v2)} />
+          <AccountMenu email={email} role={role} showSettings={showSettings} phone={!(v2)} extra={isAdminView ? viewModeMenu : undefined} />
         </div>
       </div>
     </header>

@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { GraduationCap, ShieldCheck } from "lucide-react";
 import { setViewMode } from "./view-mode-actions";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 /**
  * Admin/student switch: a single compact icon button in the sidebar footer,
@@ -15,7 +16,7 @@ import { Button } from "@/components/ui/button";
  * embedded preview). From any student screen a small persistent control returns
  * to admin in one click (see ReturnToAdmin).
  */
-export function ViewModeToggle({ currentMode }: { currentMode: "admin" | "student" }) {
+export function ViewModeToggle({ currentMode, menu = false }: { currentMode: "admin" | "student"; /** A row of the account menu instead of a button. */ menu?: boolean }) {
   const [isPending, startTransition] = useTransition();
 
   function switchTo(mode: "admin" | "student") {
@@ -28,6 +29,15 @@ export function ViewModeToggle({ currentMode }: { currentMode: "admin" | "studen
   }
 
   const isAdmin = currentMode === "admin";
+
+  if (menu) {
+    return (
+      <DropdownMenuItem className="min-h-10 cursor-pointer rounded-lg font-semibold" disabled={isPending} onSelect={() => switchTo(isAdmin ? "student" : "admin")}>
+        {isAdmin ? <GraduationCap className="size-4" aria-hidden /> : <ShieldCheck className="size-4" aria-hidden />}
+        {isAdmin ? "Student view" : "Back to admin"}
+      </DropdownMenuItem>
+    );
+  }
 
   return (
     <Button
