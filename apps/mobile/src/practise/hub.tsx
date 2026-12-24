@@ -7,7 +7,6 @@ import { useMe } from "@/api/queries";
 import { Block, BlockGrid, BlockLink, QuietEmpty, Screen, Skeleton, StillTrying } from "@/ds";
 import { hrefFor, openTarget } from "@/nav/targets";
 import { TabTop } from "@/nav/top";
-import { SHOWN } from "@/lib/shown";
 import { layout, space } from "@/theme";
 import { useRead } from "./api";
 import { PLACES } from "./catalog";
@@ -86,7 +85,6 @@ export function PractiseHub() {
             );
           })}
           {board ? <BlockLink label="Leaderboard" meta="This week in your batch" icon={Trophy} onPress={() => pushOnce("/game/leaderboard")} testID="practise-board" /> : null}
-          {SHOWN.fullCasePlayer ? <BlockLink label="Full case player" meta="A sample case in the new format" onPress={() => pushOnce("/case/full")} testID="hub-full-case" /> : null}
         </BlockGrid>
       )}
       <View style={{ height: layout.gutter - space[4] }} />

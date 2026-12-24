@@ -18,9 +18,9 @@ test.describe("T79 returning user (mobile)", () => {
   test.use({ viewport: MOBILE });
 
   test("front door leads with a single continuation target", async ({ page }) => {
-    await go(page, "/today");
+    await go(page, "/dashboard");
     await expect(page).not.toHaveURL(/\/login/, { timeout: 8000 });
-    // /today always presents ONE dominant next action (resume or daily).
+    // /dashboard always presents ONE dominant next action (resume or daily).
     await expect(page.locator("h1").first()).toBeVisible();
     // The primary action is a real destination.
     const primary = page.locator('a[href^="/practice/consulting-room/session/"], a[href^="/practice/decode"], a[href^="/courses/"]').first();
