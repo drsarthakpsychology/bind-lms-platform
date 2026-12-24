@@ -145,7 +145,7 @@ export default async function AdminOverviewPage() {
         <section aria-label="Programme snapshot" className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <StatCard label="Students" value={students} href="/admin/students" icon={<Users className="size-5" />} accent />
           <StatCard label="On VIBHA now" value={onNow} href="/admin/activity" icon={<GraduationCap className="size-5" />} />
-          <StatCard label="Active this week" value={activeThisWeek} href="/admin/activity?view=cohorts" icon={<BookOpen className="size-5" />} />
+          <StatCard label="Active this week" value={activeThisWeek} href="/admin/activity?view=week" icon={<BookOpen className="size-5" />} />
           <StatCard label="Never signed in" value={neverIn} href="/admin/students/logins" icon={<UserPlus className="size-5" />} />
         </section>
       </Reveal>
@@ -196,10 +196,10 @@ export default async function AdminOverviewPage() {
 
         {/* Cohorts at a glance + the most-used places. */}
         <Reveal delay={0.2}>
-          <section aria-label="Cohorts" className="space-y-3">
+          <section aria-label="Batches" className="space-y-3">
             <h2 className="flex items-center justify-between gap-2 text-h2">
-              Cohorts
-              <Link href="/admin/activity?view=cohorts" className="text-sm font-bold text-link underline-offset-4 hover:underline">Compare</Link>
+              Batches
+              <Link href="/admin/activity?view=week" className="text-sm font-bold text-link underline-offset-4 hover:underline">This week</Link>
             </h2>
             {cohortCards.length ? (
               <ul className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2 lg:grid-cols-1">
@@ -221,7 +221,7 @@ export default async function AdminOverviewPage() {
                 ))}
               </ul>
             ) : (
-              <p className="rounded-2xl border-2 border-dashed border-foreground/30 p-4 text-sm text-muted-foreground">No running cohorts. <Link href="/admin/cohorts" className="font-bold underline">Make one</Link>.</p>
+              <p className="rounded-2xl border-2 border-dashed border-foreground/30 p-4 text-sm text-muted-foreground">No running batches. <Link href="/admin/cohorts" className="font-bold underline">Make one</Link>.</p>
             )}
             <ul className="grid grid-cols-2 gap-2 pt-2">
               {shortcuts.map((sc) => (
@@ -259,7 +259,7 @@ async function papersToReview(): Promise<number | undefined> {
 }
 
 /** Rows of the older list that Blocks shows in "Waiting for you" already (by page), so nothing is counted twice. */
-const SHOWN = ["/admin/inbox", "/admin/emails", "/admin/people", "/admin/submissions", "/admin/doubts", "/admin/clinic/leave", "/admin/clinic/requests"];
+const SHOWN = ["/admin/emails", "/admin/people", "/admin/submissions", "/admin/doubts", "/admin/clinic/requests"];
 
 async function TodayPage({ me }: { me: NonNullable<Awaited<ReturnType<typeof requireAdmin>>> }) {
   const [today, o, needHelp] = await Promise.all([loadAdminToday(me, new Date().getTime()), loadAdminOverview({ clinic: true }), needHelpCount()]);

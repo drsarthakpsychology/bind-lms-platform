@@ -10,8 +10,8 @@ import { createAdminClient } from "@/lib/supabase/server";
 
 describe("admin push preferences", () => {
   it("fills defaults and ignores junk", () => {
-    expect(cleanAdminPushPrefs(null)).toEqual({ newDoubt: true, newEnquiry: true, fallingBehind: false });
-    expect(cleanAdminPushPrefs({ newDoubt: false, newEnquiry: "no" })).toEqual({ newDoubt: false, newEnquiry: true, fallingBehind: false });
+    expect(cleanAdminPushPrefs(null)).toEqual({ newDoubt: true, newEnquiry: true, fallingBehind: false, requests: true, casePdfs: true });
+    expect(cleanAdminPushPrefs({ newDoubt: false, newEnquiry: "no" })).toEqual({ newDoubt: false, newEnquiry: true, fallingBehind: false, requests: true, casePdfs: true });
   });
 
   it("only admins who want a notice get it", async () => {

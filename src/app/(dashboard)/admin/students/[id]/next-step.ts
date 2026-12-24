@@ -36,7 +36,7 @@ export function suggestNextStep(i: NextStepInput): NextStep {
       why: i.account === "email-failed" ? "The last login email didn't go out." : i.account === "link-expired" ? "Their last link expired." : "They haven't been invited yet.",
       action: "login-link",
     };
-  if (i.cohorts === 0) return { label: "Add them to a cohort", why: "They aren't in any cohort, so no lectures open for them.", action: "add-cohort" };
+  if (i.cohorts === 0) return { label: "Add them to a batch", why: "They aren't in any batch, so no lectures open for them.", action: "add-cohort" };
   if (i.account === "set-up" || i.account === "invited" || i.flags.includes("never-seen"))
     return { label: "Send a nudge", why: "They haven't come in yet.", action: "message" };
   if (i.flags.includes("behind") || i.flags.includes("quiet"))

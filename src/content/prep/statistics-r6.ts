@@ -22,7 +22,7 @@ export const QUESTIONS: PrepQuestion[] = [
   num("st-r6-003", "normal-curve", 2,
     "On a normal curve, about what percentage of scores fall below a z score of 1.5?",
     ["93 percent", "84 percent", "98 percent", "87 percent"], 0,
-    "The area below z = 1.5 is .9332, so about 93 percent. 84 percent is the area below z = 1. 98 percent is the area below z = 2 (97.7). 87 percent is 50 plus 37, a guess between the table values with no basis.",
+    "The area below z = 1.5 is .9332, so about 93 percent. 84 percent is the area below z = 1. 98 percent is the area below z = 2 (97.7). 87 percent is the area between z = −1.5 and z = 1.5.",
     { ref: R }),
   num("st-r6-004", "t-test", 3,
     "Five clients' worry scores before therapy are 18, 22, 15, 20, 25 and after are 12, 17, 13, 14, 19. The differences have mean 5 and SD 1.73. What is the paired t?",

@@ -59,7 +59,7 @@ export const DEFAULT_TASK_INSTRUCTIONS: Record<LessonTaskKind, string> = {
   custom: "Follow the steps below, then send your work.",
 };
 export const KIND_LOCKED = "Students have already sent work for this task.";
-export const DB_STEP_LINE = "Must do, objectives, prompts, guidelines, word limits, rubric, marks and the resubmission rule save after the database step 2026_12_13_lecture_tasks.sql.";
+export const DB_STEP_LINE = "Must do, objectives, prompts, guidelines, word limits, rubric, marks and the resubmission rule save after the database update 2026_12_13_lecture_tasks.sql.";
 
 export const MIN_OPTIONS = 2;
 export const MAX_OPTIONS = 5;
@@ -270,7 +270,7 @@ export function dueLine(v: Pick<LessonTaskSetup, "dueMoved" | "dueAt" | "dueHour
   if (preview) return `Due ${formatDueIST(preview)} India time.`;
   if (v.dueMoved || v.dueHours === null) return "No due time.";
   const afterWatch = `Due ${v.dueHours} hours after students can watch it.`;
-  return lectureOpen === false ? `${afterWatch} Due date is set when you unlock the lecture.` : afterWatch;
+  return lectureOpen === false ? `${afterWatch} Due date is set when you open the lecture.` : afterWatch;
 }
 
 /** One line for the lecture sheet: what the task is now. */

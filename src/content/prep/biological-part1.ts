@@ -764,7 +764,7 @@ export const QUESTIONS: PrepQuestion[] = [
     ],
     answer: 1,
     explanation:
-      "Benzodiazepines bind between the α and γ2 subunits and make GABA more effective, raising the frequency of Cl⁻ channel opening; they need GABA present, which gives a ceiling effect and relative safety. Barbiturates bind a different site, prolong opening and at high concentrations open the channel directly, which is why overdose is far more dangerous. Neither binds the GABA (orthosteric) site, and neither acts on GABA-B; the option giving barbiturates the frequency effect and benzodiazepines the duration effect has them reversed.",
+      "Benzodiazepines bind between the α and γ2 subunits and make GABA more effective, raising the frequency of Cl⁻ channel opening; they need GABA present, which gives a ceiling effect and relative safety. Barbiturates bind a different site, prolong opening and at high concentrations open the channel directly, so their effect has no such ceiling. Neither binds the GABA (orthosteric) site, and neither acts on GABA-B; the option giving barbiturates the frequency effect and benzodiazepines the duration effect has them reversed.",
     ref: "Stahl, ch. 9; Katzung, sedative-hypnotics",
   }),
   b({
@@ -949,7 +949,7 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "A 30-year-old man starts haloperidol for schizophrenia. Over two months his hallucinations improve, but he develops a slow shuffling gait, reduced arm swing and tremor at rest. Blood tests show a raised prolactin level. His apathy and poor concentration have not improved.",
     options: [
-      "D2 blockade in the nigrostriatal pathway caused the motor signs, tuberoinfundibular blockade raised prolactin, and mesolimbic blockade helped hallucinations",
+      "Nigrostriatal D2 blockade caused the motor signs; tuberoinfundibular blockade raised prolactin",
       "D2 blockade in the mesolimbic pathway caused the motor signs; mesocortical blockade raised prolactin",
       "Serotonin 5-HT2A blockade caused all three effects",
       "Excess dopamine in the nigrostriatal pathway caused the tremor",

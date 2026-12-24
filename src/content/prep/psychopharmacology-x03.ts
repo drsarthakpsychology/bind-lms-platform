@@ -220,7 +220,7 @@ export const PART: PrepQuestion[] = [
     options: ["About 24 hours only", "1 week", "2 weeks", "At least 5 weeks"],
     answer: 3,
     explanation:
-      "Norfluoxetine's half-life of up to about 2 weeks means at least 5 weeks (longer after high doses) must pass before an MAOI. 24 hours is the gap after moclobemide. One week is the usual wait after most other SSRIs before an MAOI. Two weeks is the gap after stopping an irreversible MAOI.",
+      "Norfluoxetine's half-life of up to about 2 weeks means at least 5 weeks (longer after high doses) must pass before an MAOI. 24 hours is the gap after moclobemide. One to two weeks is the wait after most other SSRIs, and US labels advise two. Two weeks is also the gap after stopping an irreversible MAOI.",
     module: "antidepressants",
     ref: "Maudsley, Table 3.7",
   }),
@@ -693,7 +693,7 @@ export const PART: PrepQuestion[] = [
     options: ["1 and 4 only", "1, 2 and 4 only", "2 and 3 only", "1, 2, 3 and 4"],
     answer: 3,
     explanation:
-      "All four are correct. Monitoring is most important early and after changes (1). Several ecological studies linked reduced prescribing after the warnings to more suicide attempts, though causation is debated (2). The pooled paediatric trials found increased suicidal ideation and behaviour but no completed suicides (3). Limiting supplies of toxic drugs reduces overdose lethality (4).",
+      "All four are correct. Monitoring is most important early and after changes (1). Several ecological studies linked reduced prescribing after the warnings to more suicide attempts, though causation is debated (2). The pooled paediatric trials found increased suicidal ideation and behaviour but no completed suicides (3). Limiting supplies makes the home safer during a crisis (4).",
     module: "antidepressants",
     ref: "FDA paediatric antidepressant analysis; ecological studies",
   }),
@@ -763,7 +763,7 @@ export const PART: PrepQuestion[] = [
       "A 25-year-old woman on sertraline 100 mg attends a party and takes 'ecstasy'. Three hours later she is agitated and confused, temperature 39.4 degrees, heart rate 140, sweating heavily, with dilated pupils, tremor, lower limb hyperreflexia and sustained ankle clonus. CK is 1,800 U/L.",
     stem: "Which is the best diagnosis and management?",
     options: [
-      "Serotonin toxicity from MDMA plus SSRI; stop serotonergic drugs, benzodiazepines, cooling and cyproheptadine, with ICU if worsening",
+      "Serotonin toxicity; benzodiazepines, cooling and cyproheptadine",
       "NMS; give dantrolene and bromocriptine",
       "Anticholinergic toxicity; give physostigmine",
       "Alcohol withdrawal; give a chlordiazepoxide reducing regimen",
@@ -829,7 +829,7 @@ export const PART: PrepQuestion[] = [
       "Mirtazapine must be started at 45 mg on day 1",
       "It is dangerous because mirtazapine and citalopram cannot be combined",
       "He should stop citalopram and wait 5 weeks before mirtazapine",
-      "It is a standard cross-taper; cross-tapering an SSRI with mirtazapine is accepted with monitoring",
+      "It is a standard cross-taper and is accepted with monitoring",
     ],
     answer: 3,
     explanation:

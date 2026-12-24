@@ -308,7 +308,7 @@ export const PART: PrepQuestion[] = [
       "Lay counsellors cannot deliver effective psychological treatment",
       "Task-sharing increases suicide rates",
       "Only psychiatrists should treat depression in primary care",
-      "Lay counsellors delivering structured interventions such as the Healthy Activity Programme improved recovery from depression",
+      "Trained lay counsellors can improve recovery from depression",
     ],
     3,
     "The MANAS and PREMIUM trials in Goa showed that lay health counsellors, trained and supervised, could deliver collaborative stepped care and the Healthy Activity Programme (a behavioural activation therapy), improving recovery from common mental disorders and depression cost-effectively. This contradicts the claims that lay counsellors are ineffective and that only psychiatrists should treat depression. There is no evidence that task-sharing raises suicide.",
@@ -615,7 +615,7 @@ export const PART: PrepQuestion[] = [
     "Which approach is most consistent with the Mental Healthcare Act 2017?",
     [
       "Continue indefinite admission because she has no family willing to take her",
-      "Plan discharge to a community residential facility such as a halfway or group home with support, recognising her right to community living",
+      "Plan discharge to supported community living, such as a halfway home",
       "Discharge her to the street, since she no longer needs hospital care",
       "Transfer her to a prison for safekeeping",
     ],

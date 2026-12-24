@@ -36,7 +36,7 @@ import type {
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import { opdNotice } from "./round-notice";
-import { assertSandbox, chunk, cohortStudents, fetchAll, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
+import { assertSandbox, casesSaved, chunk, cohortStudents, fetchAll, loadBundle, loadSettings, must, namesOf, opdSessionOf, requireCohort, studentCohort, todayOf, type Bundle, type Db, type Person } from "./data";
 import { opdDays, type GenDay } from "./opd";
 import { ONE_TEAM, sessionStats } from "./one-team";
 import { applyEdit, checkPlan, makeSchedule, makeupOptions, planStats, regiveDays, repairPlan, roomCheck, suggestLeads, type PlanProblem, type RepairMove, type RepairTrim, type RoundInput, type RoundPlan, type RoundStudent } from "./round-plan";
@@ -1076,6 +1076,15 @@ type MakeCtx = {
   window: { start: string; end: string; from: string };
   logged: Set<string>;
   names: Map<string, string | null>;
+  /** Every student of the cohort, also those not on the OPD list. */
+  everyone: Person[];
+  /** Approved leave dates of each student. */
+  leaveDates: Map<string, string[]>;
+  prefOf: Map<string, RoundPrefRow>;
+  /** Extra visits by session ("date|batch"): they take seats, so the scheduler never gives those away. */
+  extraAt: Map<string, string[]>;
+  /** The open sessions from a date on (the scheduler itself starts tomorrow). */
+  daysFrom: (first: string) => GenDay[];
 };
 
 /** Every number and list the scheduler gets, from the database as it is now. */
@@ -1087,7 +1096,8 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
   const prefs = await prefsWithList(db, round);
   const prefOf = new Map(prefs.map((p) => [p.user_id, p]));
   // With a list (OPD list or invites), only students who filled the form are in OPD (owner, 21 Dec 2026).
-  const people = (await cohortStudents(db, cohortId)).filter((p) => takesPart(list, p.userId) && (!list || prefOf.has(p.userId)));
+  const everyone = await cohortStudents(db, cohortId);
+  const people = everyone.filter((p) => takesPart(list, p.userId) && (!list || prefOf.has(p.userId)));
   const oldBatch = new Map(b.prefs.map((p) => [p.user_id, p.batch]));
   const reqs = (soft(await db.from("clinic_day_requests").select("*").eq("cohort_id", cohortId), [] as DayRequestRow[]) ?? []).filter(isWeekdayRow);
   const fixedDay = new Map(reqs.filter((r) => r.status === "approved").map((r) => [r.user_id, r.weekday]));
@@ -1101,7 +1111,12 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
   }
   // Extra days the admin gave (kind "extra") are not part of the schedule: never counted, never moved, and no second visit that date.
   const extraDates = new Map<string, string[]>();
-  for (const a of b.assignments) if (a.kind === "extra") extraDates.set(a.user_id, [...(extraDates.get(a.user_id) ?? []), a.date]);
+  const extraAt = new Map<string, string[]>();
+  for (const a of b.assignments) {
+    if (a.kind !== "extra") continue;
+    extraDates.set(a.user_id, [...(extraDates.get(a.user_id) ?? []), a.date]);
+    if (a.state === "published") extraAt.set(`${a.date}|${a.batch}`, [...(extraAt.get(`${a.date}|${a.batch}`) ?? []), a.user_id]);
+  }
   const rounds = (await loadRounds(db, cohortId)) ?? [];
   const lost = new Map<string, number>();
   for (const r of rounds) {
@@ -1112,7 +1127,11 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
   const end = params.endDate ?? round.end_date;
   const tomorrow = addDays(todayOf(now), 1);
   const from = start > tomorrow ? start : tomorrow;
-  const days: GenDay[] = applySeatChanges(opdDays({ seats: seatsFor(params, b.settings), startDate: start, endDate: end, holidays: params.holidays ?? b.settings.holidays, cancelled: cancelledKeys(b.sessions), from }), params.seatChanges);
+  const daysFrom = (first: string): GenDay[] => applySeatChanges(opdDays({ seats: seatsFor(params, b.settings), startDate: start, endDate: end, holidays: params.holidays ?? b.settings.holidays, cancelled: cancelledKeys(b.sessions), from: first }), params.seatChanges).map((d) => {
+    const n = extraAt.get(`${d.date}|${d.batch}`)?.length ?? 0;
+    return n ? { ...d, seats: Math.max(0, d.seats - n) } : d;
+  });
+  const days = daysFrom(from);
   const students: RoundStudent[] = people.map((p) => {
     const pr = prefOf.get(p.userId);
     const away = [...new Set([...(pr?.unavailable ?? []), ...(leaveDates.get(p.userId) ?? []), ...(extraDates.get(p.userId) ?? [])])].sort();
@@ -1162,7 +1181,7 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
     .update(JSON.stringify({ students: input.students.map((s) => ({ ...s, name: null })), leadIds: [...input.leadIds].sort(), days: input.days, caseTarget: input.caseTarget, casesPerVisit: input.casesPerVisit, keep: Boolean(keepTeams), ...(together.length ? { together } : {}), ...(params.oneTeam ? { oneTeam: true } : {}) }))
     .digest("hex")
     .slice(0, 32);
-  return { round, b, people, params, input, hash, live: loaded, allTeams, window: { start, end, from }, logged, names: new Map(people.map((p) => [p.userId, p.name])) };
+  return { round, b, people, params, input, hash, live: loaded, allTeams, window: { start, end, from }, logged, names: new Map(people.map((p) => [p.userId, p.name])), everyone, leaveDates, prefOf, extraAt, daysFrom };
 }
 
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]!;
@@ -1289,7 +1308,7 @@ async function previewFrom(db: Db, ctx: MakeCtx): Promise<ClinicRoundPreview> {
   const personOf = new Map(plan.people.map((p) => [p.userId, p]));
   const locks = r.locks ?? {};
   const teamName = new Map(plan.teams.map((t) => [t.key, t.name]));
-  const seatsAt = new Map(ctx.input.days.map((d) => [`${d.date}|${d.batch}`, d.seats]));
+  const seatsAt = new Map(ctx.input.days.map((d) => [`${d.date}|${d.batch}`, d.seats + (ctx.extraAt.get(`${d.date}|${d.batch}`)?.length ?? 0)]));
   const byDay = new Map<string, { date: string; batch: ClinicBatch; teams: Set<string>; guests: string[]; used: number }>();
   for (const v of plan.visits) {
     const k = `${v.date}|${v.batch}`;
@@ -1297,6 +1316,16 @@ async function previewFrom(db: Db, ctx: MakeCtx): Promise<ClinicRoundPreview> {
     d.used++;
     if (v.guest) d.guests.push(names.get(v.userId) ?? "A student");
     else d.teams.add(teamName.get(v.teamKey) ?? v.teamKey);
+    byDay.set(k, d);
+  }
+  // Extra visits sit in the seats too.
+  const nameOfAny = new Map(ctx.everyone.map((p) => [p.userId, p.name]));
+  for (const [k, users] of ctx.extraAt) {
+    if (!seatsAt.has(k)) continue;
+    const [date, batch] = k.split("|") as [string, ClinicBatch];
+    const d = byDay.get(k) ?? { date, batch, teams: new Set<string>(), guests: [], used: 0 };
+    d.used += users.length;
+    d.guests.push(...users.map((u) => nameOfAny.get(u) ?? "A student"));
     byDay.set(k, d);
   }
   const sizes: Record<ClinicBatch, { count: number; students: number }> = { morning: { count: 0, students: 0 }, evening: { count: 0, students: 0 } };
@@ -2148,11 +2177,10 @@ async function soonOf(db: Db, ctx: MakeCtx, was: readonly { user_id: string; dat
   );
 }
 
-/** Cases each student logged so far (days marked absent count none). */
+/** Cases each student has done so far, offline ones too: the one count (./case-count.ts). */
 function casesDone(ctx: MakeCtx): Map<string, number> {
-  const done = new Map<string, number>();
-  for (const l of ctx.b.logs) if (!l.absent) done.set(l.user_id, (done.get(l.user_id) ?? 0) + (Number(l.cases) || 0));
-  return done;
+  const ids = new Set([...ctx.b.logs, ...(ctx.b.offline ?? [])].map((r) => r.user_id));
+  return new Map([...ids].map((id) => [id, casesSaved(ctx.b, id)]));
 }
 
 /** One line for the admin board per day that found no free later day. */
@@ -2266,5 +2294,6 @@ export async function makeupFor(db: Db, cohortId: string, userId: string, date: 
   return makeupOptions(cur.plan, ctx.input, userId, date).map((o) => ({ ...o, teamName: names.get(o.teamKey) ?? null }));
 }
 
-/** For ./change-requests.ts: the round, its context and the live-edit path, without a second load. */
-export const internals = { loadRound, ctxFor, writeDays, savePlan, tellChanged, liveEdit };
+/** For ./change-requests.ts and ./place-by-hand.ts: the round, its context and the live-edit path, without a second load. */
+export const internals = { loadRound, ctxFor, writeDays, savePlan, tellChanged, syncOpdSessions, casesDone, liveEdit };
+export type { AssignmentPlus, MakeCtx };

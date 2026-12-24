@@ -173,7 +173,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 2,
     explanation:
-      "Zuranolone, an oral neuroactive steroid GABA-A modulator, is taken once daily in the evening with fat-containing food for 14 days. The 60-hour infusion is brexanolone, the earlier intravenous neurosteroid. A weekly nasal spray describes esketamine maintenance. It is not an injection.",
+      "Zuranolone, an oral neuroactive steroid GABA-A modulator, is taken once daily in the evening with fat-containing food for 14 days. The 60-hour infusion was brexanolone, the earlier intravenous neurosteroid, which is no longer sold. A weekly nasal spray describes esketamine maintenance. It is not an injection.",
     module: "frontiers",
     ref: "Zuranolone prescribing information, 2023",
   }),
@@ -616,7 +616,7 @@ export const PART: PrepQuestion[] = [
     options: ["A-II, B-III, C-IV, D-I", "A-III, B-II, C-I, D-IV", "A-II, B-I, C-III, D-IV", "A-II, B-III, C-I, D-IV"],
     answer: 3,
     explanation:
-      "IV ketamine is commonly given off-label at 0.5 mg/kg over 40 minutes (A-II); esketamine requires a certified setting and 2-hour observation (B-III); brexanolone is a 60-hour infusion with pulse oximetry because of sedation and loss of consciousness (C-I); zuranolone is an oral 14-day evening course (D-IV). Swapping ketamine and esketamine confuses the off-label and approved products. Giving esketamine the infusion is wrong. Swapping brexanolone and zuranolone confuses the IV and oral neurosteroids.",
+      "IV ketamine is commonly given off-label at 0.5 mg/kg over 40 minutes (A-II); esketamine requires a certified setting and 2-hour observation (B-III); brexanolone is a 60-hour infusion with pulse oximetry because of sedation and loss of consciousness, and it was taken off the US market in 2025 (C-I); zuranolone is an oral 14-day evening course (D-IV). Swapping ketamine and esketamine confuses the off-label and approved products. Giving esketamine the infusion is wrong. Swapping brexanolone and zuranolone confuses the IV and oral neurosteroids.",
     module: "frontiers",
     ref: "Prescribing information; ketamine trial protocols",
   }),
@@ -781,7 +781,7 @@ export const PART: PrepQuestion[] = [
       "A 68-year-old woman with recurrent depression has stopped eating and drinking for 4 days, is mute and believes she is already dead. She has acute kidney injury from dehydration. She lacks capacity to consent to ECT and has no advance directive. Her nominated representative supports treatment. She is admitted as a supported admission under the Mental Healthcare Act 2017.",
     stem: "Which is the most appropriate course?",
     options: [
-      "Medical stabilisation and modified ECT with anaesthesia, following MHCA procedures for treatment without capacity",
+      "Medical stabilisation, then modified ECT under MHCA rules",
       "Emergency unmodified ECT under section 94 today",
       "Wait 6 weeks for an SSRI to work",
       "Discharge because she cannot consent",
@@ -803,7 +803,7 @@ export const PART: PrepQuestion[] = [
     stem: "What is the best judgement?",
     options: [
       "Proceed today at 84 mg because his depression is severe",
-      "Esketamine is not appropriate given his history of intracranial haemorrhage and uncontrolled BP",
+      "Esketamine is not suitable, given his past brain bleed",
       "Proceed if he promises not to drink on treatment days",
       "Proceed, because esketamine lowers blood pressure",
     ],

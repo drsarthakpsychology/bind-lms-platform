@@ -33,7 +33,7 @@ export default async function AttendanceBySessionPage({ searchParams }: { search
       {res.ok ? (
         <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
         <DayControl date={day || today} today={today} days={[...new Set(res.data.sessions.map((x) => x.date))]} base={`/admin/clinic/attendance?${res.data.cohortId ? `cohort=${res.data.cohortId}&` : ""}day=`} label="One day" />
-        <SessionAttendanceList data={res.data} q={find.q} kind={find.kind} canExport={canWrite} hrefFor={(id) => `/admin/clinic/session/${id}${res.data.cohortId ? `?cohort=${res.data.cohortId}` : q}`} />
+        <SessionAttendanceList data={res.data} canExport={canWrite} hrefFor={(id) => `/admin/clinic/session/${id}${res.data.cohortId ? `?cohort=${res.data.cohortId}` : q}`} />
         </div>
       ) : (
         <ClinicLoadError res={res} what="the sessions" href={`/admin/clinic/attendance${q}`} />

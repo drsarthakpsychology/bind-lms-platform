@@ -124,12 +124,12 @@ export const PART: PrepQuestion[] = [
     difficulty: 3,
     type: "passage",
     passage:
-      "A 45-year-old man sits slumped, with little spontaneous movement and long response latencies. He speaks in a low monotone. He says, 'Nothing will ever get better. I am a burden; my family would be better off without me.' He wakes at 3 a.m. and feels worst in the morning. He has thought of hanging himself from the fan and has bought a rope.",
+      "A 45-year-old man sits slumped, with little spontaneous movement and long response latencies. He speaks in a low monotone. He says, 'Nothing will ever get better. I am a burden; my family would be better off without me.' He wakes at 3 a.m. and feels worst in the morning. He has thought about how he would end his life and has bought something to use.",
     stem: "What is the most urgent element to record and act on?",
-    options: ["Diurnal variation, with mood worst in the morning", "Psychomotor retardation and slowed speech", "Suicidal ideation with a plan and a bought rope", "Early-morning awakening at about 3 a.m."],
+    options: ["Diurnal variation, with mood worst in the morning", "Psychomotor retardation and slowed speech", "Suicidal ideation with a plan and preparations", "Early-morning awakening at about 3 a.m."],
     answer: 2,
     explanation:
-      "All the findings are melancholic features, but suicidal ideation with a specific method and preparatory acts (buying a rope), plus hopelessness and perceived burdensomeness, indicates high risk and calls for an immediate risk assessment, means restriction, supervision and possibly admission. Diurnal variation, retardation and early waking matter for diagnosis but are not the priority.",
+      "All the findings are melancholic features, but suicidal ideation with a specific plan and preparation, plus hopelessness and perceived burdensomeness, indicates high risk and calls for an immediate risk assessment, means restriction, supervision and possibly admission. Diurnal variation, retardation and early waking matter for diagnosis but are not the priority.",
     module: "suicide",
     ref: "Interview and MSE notes, risk; Joiner interpersonal theory",
   }),

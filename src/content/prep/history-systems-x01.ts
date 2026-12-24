@@ -103,7 +103,7 @@ export const QUESTIONS_X01: PrepQuestion[] = [
 
   mcq("hisx-017", "historiography", 4,
     "Arthur Blumenthal and other historians argued that standard textbooks misrepresented Wundt because they",
-    ["they overstated his interest in physiology", "they claimed he founded a laboratory, which he never did", "they read him through Titchener's elementism", "they confused his work with that of Ebbinghaus"], 2,
+    ["overstated his interest in physiology", "claimed he founded a laboratory, which he never did", "read him through Titchener's elementism", "confused his work with that of Ebbinghaus"], 2,
     "Blumenthal showed that Wundt's system, which he called voluntarism, stressed active, creative synthesis by the will, but Titchener's translations and his own structuralism shaped the English-speaking image of Wundt as an elementist. Physiology was a real interest of Wundt's. He did found the Leipzig laboratory. There was no confusion with Ebbinghaus.",
     { exams: NM, ref: "Blumenthal 1975" }),
 
@@ -114,8 +114,8 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     { exams: NM, ref: "Furumoto 1988" }),
 
   mcq("hisx-019", "early-figures", 2,
-    "Oskar Pfungst showed that 'Clever Hans', a horse in Berlin that seemed to do arithmetic, was really",
-    ["unintended movements of the questioner", "solving the problems by sudden insight", "signals his owner deliberately gave", "a counting sense located in the hoof"], 0,
+    "Oskar Pfungst showed that 'Clever Hans', a horse in Berlin that seemed to do arithmetic, was really responding to",
+    ["unintended movements of the questioner", "a sudden insight into each sum", "signals his owner deliberately gave", "a counting sense located in the hoof"], 0,
     "Hans stopped tapping when the questioner relaxed slightly as the right number approached; when the questioner did not know the answer or was hidden, Hans failed. The owner, von Osten, sincerely believed in Hans's ability, so it was not deliberate fraud. No insight or special organ was involved. The case is a classic warning about experimenter cues.",
     { exams: NMS, ref: "Pfungst 1907" }),
 
@@ -144,7 +144,7 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     { exams: NMS, ref: "Hall 1904" }),
 
   mcq("hisx-024", "early-figures", 4,
-    "Clark Wissler analysed James McKeen Cattell's mental tests given to Columbia University students. He found that",
+    "Clark Wissler analysed James McKeen Cattell's mental tests given to Columbia University students. He found that the tests",
     ["strongly predicted the students' college grades", "measured nothing except the students' physical strength", "were far too difficult for most of the students", "correlated weakly with each other and with grades"], 3,
     "Wissler, using Pearson correlations, showed that reaction time, sensory acuity and similar measures barely correlated with one another or with grades, which undermined the Galtonian approach and helped the more complex Binet method win out. Strong prediction reverses the finding. The tests included sensory and memory tasks, not only strength. Difficulty was not the issue.",
     { exams: NM, ref: "Wissler 1901" }),

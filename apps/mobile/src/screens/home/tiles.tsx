@@ -140,7 +140,7 @@ export function PrefTile({ due }: { due: Parameters<typeof prefCard>[0] }) {
   return card ? <BlockLink tone="ink" label={card.title} meta={card.meta} onPress={() => go("/clinic/opd")} testID="home-opd-round" /> : null;
 }
 
-export const CantCome = ({ left }: { left?: number | null }) => <BlockLink icon={CalendarOff} label="I can't come" meta={typeof left === "number" ? (left === 1 ? "1 leave left" : `${left} leaves left`) : undefined} onPress={() => go("/clinic/leave")} testID="tile-cant-come" />;
+export const CantCome = ({ left }: { left?: number | null }) => <BlockLink icon={CalendarOff} label="Leave" meta={typeof left === "number" ? (left === 1 ? "1 leave left" : `${left} leaves left`) : undefined} onPress={() => go("/clinic/leave")} testID="tile-cant-come" />;
 
 export const CertificatesTile = () => <BlockLink icon={Award} label="Certificates" onPress={() => go("/certificates")} testID="tile-certificates" />;
 export const DoubtsTile = () => <BlockLink icon={MessageCircleQuestionMark} label="Doubts" onPress={() => go("/doubts")} testID="tile-doubts" />;

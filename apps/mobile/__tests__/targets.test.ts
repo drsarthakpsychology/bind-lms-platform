@@ -126,6 +126,10 @@ describe("every website page the app opens from a link lands on a real screen", 
     ["https://vibhapsychology.com/wall", "/doubts"],
     ["https://vibhapsychology.com/assignments", "/assignments"],
     ["https://vibhapsychology.com/journey", "/journey"],
+    ["https://vibhapsychology.com/me/care", "/calm"],
+    ["https://vibhapsychology.com/me/care/breathing", "/calm/breathing"],
+    ["https://vibhapsychology.com/me/care/bubbles", "/calm"],
+    ["https://vibhapsychology.com/me/care/phq-9", "/selfcheck/phq-9"],
   ])("%s", (link, screen) => {
     expect(pathFromLink(link)).toBe(screen);
   });

@@ -4,6 +4,8 @@ import type { Profile } from "@/lib/auth/session";
 import { isSuperAdmin } from "@/lib/auth/guards";
 import { loadOverview, loadWaitingRequests } from "@/app/(dashboard)/_clinic/bridge";
 import { opdPapers } from "@/app/(dashboard)/admin/clinic/opd-board/actions";
+import { clinicDb } from "@/lib/clinic/db";
+import { heldUpToday } from "@/lib/clinic/travel";
 import type { ClinicAdminOverview } from "@/lib/clinic/types";
 import { openComplaintCount, unansweredDoubtCount } from "@/lib/doubts/data";
 import { loadOpenFailures } from "@/lib/email/failed";
@@ -11,6 +13,8 @@ import { loadPipeline } from "@/lib/crm/people";
 import { loadHiddenIds } from "@/lib/people/hidden-ids";
 import { pageAll } from "@/lib/db/counts";
 import { createAdminClient } from "@/lib/supabase/server";
+import { mergeToMark } from "@/lib/clinic/opd-to-mark";
+import type { ClinicOpdToMark } from "@/lib/app-api/contract";
 import { COHORT_COOKIE, pickCohort } from "./cohort-cookie";
 import { waitingRows, type CohortWaiting, type TodayWaiting } from "./today-rows";
 
@@ -29,6 +33,8 @@ export type AdminToday = {
   /** YYYY-MM-DD, India. */
   date: string | null;
   sessions: TodaySession[];
+  /** OPD sessions that are over and not fully marked: first on the page. */
+  toMark?: ClinicOpdToMark[];
   /** The clinic could not be read (not "no sessions"). */
   clinicFailed: boolean;
   waiting: TodayWaiting[];
@@ -58,9 +64,9 @@ async function followUpsDue(now: number): Promise<number> {
 /** Everything waiting on the Requests page of one batch: its own count. */
 const requestsWaiting = (id: string) => count(loadWaitingRequests(id), (n) => n);
 
-async function cohortWaiting(id: string, name: string): Promise<CohortWaiting> {
-  const [requests, papers] = await Promise.all([requestsWaiting(id), count(opdPapers({ cohort: id, state: "waiting" }), (d) => d.counts?.waiting ?? d.papers.length)]);
-  return { id, name, requests, papers };
+async function cohortWaiting(id: string, name: string, now: number): Promise<CohortWaiting> {
+  const [heldUp, requests, papers] = await Promise.all([orNull(heldUpToday(clinicDb(), id, now)), requestsWaiting(id), count(opdPapers({ cohort: id, state: "waiting" }), (d) => d.papers.filter((p) => p.caseSource !== "opd").length)]);
+  return { id, name, requests, papers, heldUp };
 }
 
 export async function loadAdminToday(me: Profile, now: number): Promise<AdminToday> {
@@ -69,10 +75,10 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
     // A remembered batch that is gone must not empty the page.
     let first = await orNull(loadOverview(remembered));
     if (remembered && !first?.ok) first = await orNull(loadOverview());
-    if (!first?.ok) return { failed: !first || first.code !== "unavailable", date: null, sessions: [] as TodaySession[], cohorts: [] as CohortWaiting[] };
+    if (!first?.ok) return { failed: !first || first.code !== "unavailable", date: null, sessions: [] as TodaySession[], toMark: [] as ClinicOpdToMark[], cohorts: [] as CohortWaiting[] };
     const running = first.data.cohorts.filter((c) => !("ended" in c && c.ended)).slice(0, MAX_COHORTS);
     const own = first.data;
-    const parts = await Promise.all(running.map((c) => Promise.all([c.id === own.cohortId ? { ok: true as const, data: own } : orNull(loadOverview(c.id)), cohortWaiting(c.id, c.name)])));
+    const parts = await Promise.all(running.map((c) => Promise.all([c.id === own.cohortId ? { ok: true as const, data: own } : orNull(loadOverview(c.id)), cohortWaiting(c.id, c.name, now)])));
     const seen = new Set<string>();
     const sessions: TodaySession[] = [];
     let failed = false;
@@ -86,7 +92,8 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
       }
     });
     sessions.sort((a, b) => a.start.localeCompare(b.start));
-    return { failed, date: own.today, sessions, cohorts: parts.map(([, w]) => w) };
+    const toMark = mergeToMark(parts.map(([ov]) => (ov?.ok ? (ov.data.toMark ?? []) : [])), own.today);
+    return { failed, date: own.today, sessions, toMark, cohorts: parts.map(([ov, w]) => ({ ...w, needsDay: ov?.ok ? ov.data.needsDay : undefined })) };
   })();
   const [clinic, submissions, doubts, concerns, replies, enquiries, failedEmails] = await Promise.all([
     clinicP,
@@ -100,6 +107,7 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
   return {
     date: clinic.date,
     sessions: clinic.sessions,
+    toMark: clinic.toMark,
     clinicFailed: clinic.failed,
     waiting: waitingRows(clinic.cohorts, { submissions, doubts, concerns, replies, enquiries, failedEmails }, isSuperAdmin(me)),
   };

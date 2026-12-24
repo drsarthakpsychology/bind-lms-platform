@@ -79,13 +79,13 @@ export function Allowances({
     router.refresh();
   }
 
-  if (!data.rows.length) return <Empty>No students in this cohort yet.</Empty>;
+  if (!data.rows.length) return <Empty>No students in this batch yet.</Empty>;
 
   return (
     <div className="flex min-w-0 flex-col gap-6">
       {canWrite ? (
         <form onSubmit={bulk} className="flex min-w-0 flex-col gap-3 border-y border-[var(--ds-hairline)] py-4">
-          <p className="type-small font-semibold">{picked.length ? `For the ${picked.length} ticked` : "For the whole cohort"}</p>
+          <p className="type-small font-semibold">{picked.length ? `For the ${picked.length} ticked` : "For the whole batch"}</p>
           <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-end">
             <div role="group" aria-label="Change" className="flex gap-1">
               {(["set", "add"] as const).map((m) => (

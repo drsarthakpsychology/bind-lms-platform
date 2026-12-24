@@ -70,12 +70,12 @@ export function blocksMeGroups(access: StudentAccess): HubGroup[] {
 export const CLINIC_ROWS: (HubRow & { key: "days" | "cases" | "cant" | "team" | "attendance" })[] = [
   { key: "days", href: "/schedule", label: "Schedule", icon: "calendar" },
   { key: "cases", href: "/opd", label: "My cases", icon: "fileUp" },
-  { key: "cant", href: "/leave", label: "I can't come", icon: "calendarOff" },
+  { key: "cant", href: "/leave", label: "Leave", icon: "calendarOff" },
   { key: "team", href: "/team", label: "My team", icon: "users" },
   { key: "attendance", href: "/attendance", label: "My attendance", icon: "clipboardCheck" },
 ];
 
-/** Where "I can't come" and "My team" open, for Today's tiles too: one address each. */
+/** Where Leave and "My team" open, for Today's tiles too: one address each. */
 export const CANT_COME_HREF = "/leave";
 export const MY_TEAM_HREF = "/team";
 
@@ -100,8 +100,8 @@ export const ADMIN_PLACES: AdminPlace[] = [
     tabs: [
       { href: "/admin/students", inside: ["/admin/students/add"] },
       { href: "/admin/cohorts" },
-      { href: "/admin/activity", sub: ["/admin/pulse", "/admin/learning", "/admin/checkins"] },
-      { href: "/admin/credentials/studio", sub: ["/admin/credentials/issued", "/admin/credentials/requests", "/admin/credentials/types"], inside: ["/admin/credentials", "/admin/achievements"] },
+      { href: "/admin/activity", sub: ["/admin/pulse", "/admin/learning"] },
+      { href: "/admin/credentials/studio", sub: ["/admin/credentials/issued", "/admin/credentials/requests", "/admin/credentials/types"], inside: ["/admin/credentials"] },
       { href: "/admin/students/logins", rare: true },
       { href: "/admin/access", rare: true },
       { href: "/admin/remove", rare: true },
@@ -115,9 +115,9 @@ export const ADMIN_PLACES: AdminPlace[] = [
       { href: "/admin/clinic" },
       { href: "/admin/clinic/timetable", rare: true },
       { href: "/admin/clinic/attendance" },
-      { href: "/admin/clinic/requests", inside: ["/admin/clinic/leave", "/admin/clinic/online"] },
+      { href: "/admin/clinic/requests", inside: ["/admin/clinic/online"] },
       { href: "/admin/clinic/allowances", rare: true },
-      { href: "/admin/clinic/opd-board", inside: ["/admin/clinic/opd-board/papers", "/admin/clinic/opd", "/admin/clinic/schedule", "/admin/clinic/teams", "/admin/clinic/travel"] },
+      { href: "/admin/clinic/opd-board", inside: ["/admin/clinic/opd-board/papers", "/admin/clinic/opd-day", "/admin/clinic/opd", "/admin/clinic/schedule", "/admin/clinic/teams", "/admin/clinic/travel"] },
       { href: "/admin/clinic/trackers", rare: true },
     ],
   },
@@ -126,15 +126,13 @@ export const ADMIN_PLACES: AdminPlace[] = [
     label: "Teaching",
     icon: "bookOpen",
     tabs: [
-      { href: "/admin/courses", inside: ["/admin/calibration", "/admin/idioms", "/admin/corpus", "/admin/cards", "/admin/modules"] },
-      { href: "/admin/submissions", sub: ["/admin/supervision", "/admin/triage", "/admin/sim-review"] },
+      { href: "/admin/courses" },
+      { href: "/admin/submissions" },
       { href: "/admin/lab" },
-      { href: "/admin/psychopharm-review", inside: ["/admin/psychopharm"] },
-      { href: "/admin/ai-cases", rare: true },
     ],
   },
-  { key: "messages", label: "Messages", icon: "mail", tabs: [{ href: "/admin/emails" }, { href: "/admin/doubts" }, { href: "/admin/inbox", inside: ["/admin/wall-reports"], rare: true }] },
-  { key: "admissions", label: "Admissions", icon: "radar", tabs: [{ href: "/admin/people" }, { href: "/admin/enquiries" }, { href: "/admin/forms" }, { href: "/admin/requests" }] },
+  { key: "messages", label: "Messages", icon: "mail", tabs: [{ href: "/admin/emails" }, { href: "/admin/doubts" }] },
+  { key: "admissions", label: "Admissions", icon: "radar", tabs: [{ href: "/admin/people" }, { href: "/admin/forms" }, { href: "/admin/requests" }] },
   {
     key: "settings",
     label: "Settings",

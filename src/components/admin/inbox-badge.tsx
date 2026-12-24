@@ -1,8 +1,8 @@
-import { loadInboxCounts } from "@/app/(dashboard)/admin/inbox/data";
+import { waitingDoubtCounts } from "@/lib/doubts/data";
 import { InboxLink } from "@/components/navigation/inbox-link";
 
-/** Server island for the top bar: reads the Inbox count (streams in behind a Suspense fallback). */
+/** Server island for the top bar: doubts and concerns waiting (streams in behind a Suspense fallback). */
 export async function InboxBadge() {
-  const c = await loadInboxCounts();
-  return <InboxLink count={c.total} doubts={c.doubts} emails={c.emails} />;
+  const c = await waitingDoubtCounts().catch(() => ({ doubts: 0, concerns: 0 }));
+  return <InboxLink count={c.doubts + c.concerns} />;
 }

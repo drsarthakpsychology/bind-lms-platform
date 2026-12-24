@@ -409,7 +409,7 @@ export const PART: PrepQuestion[] = [
     options: ["Explore how his childhood may have affected his marriage", "Assess risk directly, get the pesticide away, link emergency help", "Book him an appointment for next week at the clinic", "Explain gently that his feelings are not rational"],
     answer: 1,
     explanation:
-      "With a lethal means at hand, safety comes first: ask directly about intent and plan, try to separate him from the pesticide, and arrange immediate support (emergency services, a trusted person nearby), while staying calm and connected. Exploring childhood, arguing with his feelings or delaying help are inappropriate in an acute crisis. Pesticide poisoning is a major cause of suicide in rural India.",
+      "With a lethal means at hand, safety comes first: ask directly about intent and plan, try to separate him from the pesticide, and arrange immediate support (emergency services, a trusted person nearby), while staying calm and connected. Exploring childhood, arguing with his feelings or delaying help are inappropriate in an acute crisis. Tele-MANAS (14416) can support him once he is safe.",
     ref: "Roberts 2005; WHO suicide prevention guidance",
   }),
   Q({

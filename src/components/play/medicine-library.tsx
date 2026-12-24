@@ -9,11 +9,13 @@ import type { MedGroup } from "@/lib/meds/types";
 import { GROUP_COLOR } from "@/lib/meds/colors";
 import { classHref } from "@/lib/meds/class-href";
 import { MemeArt } from "@/components/reactions/graphics";
+import { FilterButton, FilterLine } from "@/components/filters/filter-button";
+import { useKeptFilter } from "@/lib/filters/kept";
 import { cn } from "@/lib/utils";
 
 /**
- * The medicine library (new design). Search first; the groups are one row of
- * chips that scrolls sideways; then the family pages, then every medicine as a
+ * The medicine library (new design). Search first; the groups sit
+ * behind the small Filter button; then the family pages, then every medicine as a
  * list: a table (name, what it is for, class) on wide screens, compact rows on
  * phones. Doses are not shown here: they are on the medicine's page. The whole list
  * is in the page, so it filters on every key press. Enter opens the top hit.
@@ -22,7 +24,7 @@ import { cn } from "@/lib/utils";
 export function MedicineLibrary({ rows, groups, families }: { rows: MedIndexRow[]; groups: MedGroup[]; /** The family pages (src/lib/meds/classes.ts). */ families: { id: string; name: string; line: string; group: MedGroup }[] }) {
   const router = useRouter();
   const [q, setQ] = React.useState("");
-  const [group, setGroup] = React.useState<MedGroup | "All">("All");
+  const [group, setGroup] = useKeptFilter<MedGroup | "All">("medicines", "All", ["All", ...groups]);
   const input = React.useRef<HTMLInputElement>(null);
   // With a keyboard the box is ready to type in; on a phone the keyboard stays down until asked for.
   React.useEffect(() => {
@@ -37,6 +39,8 @@ export function MedicineLibrary({ rows, groups, families }: { rows: MedIndexRow[
   // The family pages stay out of the way of a search.
   const shown = q.trim() ? [] : families.filter((f) => group === "All" || f.group === group || (group === "Side-effect medicines" && f.id === "adhd-dementia-addiction"));
 
+  const filterGroups = [{ id: "group", label: "Group", options: [{ value: "All", label: "All" }, ...groups.map((g) => ({ value: g, label: g, dot: GROUP_COLOR[g] }))] }];
+
   const cols = "md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_minmax(0,1fr)] md:gap-x-6";
 
   return (
@@ -47,8 +51,9 @@ export function MedicineLibrary({ rows, groups, families }: { rows: MedIndexRow[
           e.preventDefault();
           if (found[0]) router.push(`/practice/medicines/${found[0].id}`);
         }}
-        className="relative"
+        className="flex min-w-0 items-center gap-2"
       >
+        <div className="relative min-w-0 flex-1">
         <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
         <input
           ref={input}
@@ -66,29 +71,11 @@ export function MedicineLibrary({ rows, groups, families }: { rows: MedIndexRow[
             <X className="size-5" aria-hidden />
           </button>
         ) : null}
+        </div>
+        <FilterButton groups={filterGroups} values={{ group }} onApply={(v) => setGroup(v.group as MedGroup | "All")} className="min-h-14 rounded-[var(--ds-radius)] lg:min-h-14" />
       </form>
 
-      {/* One row at every width; it scrolls sideways when the chips do not fit. */}
-      <div className="chip-scroller -mx-1 gap-2 px-1 py-1" role="group" aria-label="Filter by group">
-        {(["All", ...groups] as const).map((g) => (
-          <button
-            key={g}
-            type="button"
-            onClick={() => setGroup(g)}
-            aria-pressed={group === g}
-            // Each family chip carries a faint wash of its own colour (the spine's); the chosen one fills with the Library colour.
-            style={g !== "All" && group !== g ? ({ "--chip": GROUP_COLOR[g] } as React.CSSProperties) : undefined}
-            className={cn(
-              "inline-flex h-11 items-center gap-2 rounded-full border-[1.5px] px-4 type-small font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring",
-              group === g ? "ds-chip-on border-foreground bg-foreground text-background" : g !== "All" ? "ds-chip-family hover:border-foreground" : "border-[var(--ds-card-line)] hover:border-foreground",
-            )}
-          >
-            {/* The family's colour: the same one as the spine on its rows below. */}
-            {g !== "All" ? <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", group === g && "ring-2 ring-current")} style={{ background: GROUP_COLOR[g] }} /> : null}
-            {g}
-          </button>
-        ))}
-      </div>
+      <FilterLine groups={filterGroups} values={{ group }} onApply={(v) => setGroup(v.group as MedGroup | "All")} className="-my-2" />
 
       {shown.length ? (
         <section aria-labelledby="families-h" className="flex min-w-0 flex-col gap-3">

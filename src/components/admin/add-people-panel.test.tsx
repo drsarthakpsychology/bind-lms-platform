@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { localDate } from "@/lib/clinic/time";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -44,7 +45,7 @@ describe("AddPeoplePanel", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     act(() => openAddPeople("c1"));
     expect(await screen.findByRole("dialog", { name: /Add people/ })).toBeInTheDocument();
-    expect(screen.getByLabelText("Cohort")).toHaveValue("c1");
+    expect(screen.getByLabelText("Batch")).toHaveValue("c1");
     expect(screen.getByLabelText("Send login email now")).toBeChecked();
     fireEvent.change(screen.getByLabelText("Names or emails"), { target: { value: "a@b.co\nNobody Here" } });
     fireEvent.click(screen.getByRole("button", { name: "Review 2 people" }));
@@ -55,7 +56,7 @@ describe("AddPeoplePanel", () => {
     // Off while the check is still finishing.
     await waitFor(() => expect(screen.getByRole("button", { name: "Add 1 person" })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: "Add 1 person" }));
-    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co\nNobody Here", { sendEmail: true, scope: "full", joinsOn: null }));
+    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co\nNobody Here", { sendEmail: true, scope: "full", joinsOn: localDate(Date.now()), opd: true }));
     expect(await screen.findByText(/no one on VIBHA has this name/)).toBeInTheDocument();
   });
 
@@ -65,15 +66,27 @@ describe("AddPeoplePanel", () => {
     await screen.findByRole("dialog", { name: /Add people/ });
     fireEvent.change(screen.getByLabelText("Names or emails"), { target: { value: "a@b.co" } });
     fireEvent.click(screen.getByRole("button", { name: "Add 1 person" }));
-    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co", { sendEmail: true, scope: "full", joinsOn: null }));
+    await waitFor(() => expect(add).toHaveBeenCalledWith("c1", "a@b.co", { sendEmail: true, scope: "full", joinsOn: localDate(Date.now()), opd: true }));
     expect(preview).not.toHaveBeenCalled();
+  });
+
+  it("never picks a batch by itself when there is more than one", async () => {
+    params.value = new URLSearchParams("add=people");
+    render(<AddPeoplePanel cohorts={cohorts} canWrite />);
+    await screen.findByRole("dialog");
+    fireEvent.change(screen.getByLabelText("Names or emails"), { target: { value: "a@b.co" } });
+    expect(screen.getByLabelText("Batch")).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Add 1 person" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Batch"), { target: { value: "c2" } });
+    expect(screen.getByRole("button", { name: "Add 1 person" })).toBeEnabled();
+    params.value = new URLSearchParams();
   });
 
   it("opens from the palette link (?add=people)", async () => {
     params.value = new URLSearchParams("add=people&addCohort=c2");
     render(<AddPeoplePanel cohorts={cohorts} canWrite />);
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByLabelText("Cohort")).toHaveValue("c2");
+    expect(screen.getByLabelText("Batch")).toHaveValue("c2");
     params.value = new URLSearchParams();
   });
 

@@ -308,16 +308,23 @@ describe("triggers (cron)", () => {
     expect(T().clinic_opd_settings![0]!.dirty_at).toBeNull();
   });
 
-  it("a missed visit is replaced on the first tick after its session ends, not the next day", async () => {
+  it("a visit marked Absent is replaced on the first tick after its session ends, not the next day; one nobody marked is not", async () => {
     setup({ students: 1, settings: { last_weekly_on: "2026-12-13" } }, instant("2026-12-14", "13:50"));
     T().clinic_opd_assignments!.push(
       { id: "today-1", cohort_id: COHORT, user_id: sid(0), date: TODAY, batch: "morning", state: "published", origin: "legacy", pinned: false },
       { id: "later-1", cohort_id: COHORT, user_id: sid(0), date: "2026-12-16", batch: "morning", state: "published", origin: "legacy", pinned: false },
     );
+    T().clinic_sessions!.push({ id: "ses-t", cohort_ids: [COHORT], date: TODAY, start_time: "11:00:00", end_time: "14:00:00", kind: "opd_morning", title: "OPD", status: "scheduled" });
     // Before the morning session ends (2 pm): no missed-day plan.
     const early = await runOpdCron(deps);
     expect(early.runs.some((r) => r.trigger === "missed" && runs().some((x) => (x.reasons as string[])?.includes("missed:2026-12-14:morning")))).toBe(false);
     deps.now = instant("2026-12-14", "14:10");
+    const had = days().length;
+    const saved = structuredClone(T().clinic_opd_runs!);
+    await runOpdCron(deps);
+    expect(days()).toHaveLength(had); // not marked yet: they may have come
+    T().clinic_opd_runs = saved;
+    (T().clinic_attendance ??= []).push({ id: "abs", session_id: "ses-t", user_id: sid(0), in_at: null, out_at: null });
     const after = await runOpdCron(deps);
     expect(after.runs).toEqual([{ cohortId: COHORT, trigger: "missed", status: "applied" }]);
     const mine = days().filter((d) => d.user_id === sid(0));

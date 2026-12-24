@@ -47,9 +47,10 @@ describe("Quick quiz", () => {
     await press(`quiz-option-${wrong}`);
     await waitFor(() => expect(screen.getByTestId("quiz-next")).toBeTruthy());
     expect(label(wrong)).toContain("Your answer");
+    expect(screen.getByTestId("ask-here-open")).toBeTruthy();
     expect(label(wrong)).toContain("this pair is one to avoid");
     const right = [0, 1, 2, 3].find((k) => label(k).includes("build up"))!;
-    expect(label(right)).toContain("Correct answer");
+    expect(label(right)).toContain("Right answer");
     expect(label(right)).toContain("clear less lithium");
     // One question in this topic: the round ends with what to look at again, and the next round is one tap away.
     await press("quiz-next");

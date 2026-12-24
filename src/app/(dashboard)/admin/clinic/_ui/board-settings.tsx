@@ -52,7 +52,10 @@ function ModePick({ cohortId, mode, write, save }: { cohortId: string; mode: Cli
     setShown(mode);
   }
   const [busy, setBusy] = React.useState(false);
+  // Turning it on changes how every OPD day is made, so it asks first. Off and Undo do not.
+  const [ask, setAsk] = React.useState<ClinicOpdEngineMode | null>(null);
   async function pick(next: ClinicOpdEngineMode, undo = false) {
+    setAsk(null);
     if (busy || next === shown) return;
     const was = shown;
     setShown(next);
@@ -68,7 +71,7 @@ function ModePick({ cohortId, mode, write, save }: { cohortId: string; mode: Cli
     router.refresh();
   }
   return (
-    <Block title="Planner">
+    <Block title="Automatic planning">
       <div role="radiogroup" aria-label="Planner" className="grid min-w-0 gap-2 sm:grid-cols-3">
         {(["off", "review", "auto"] as const).map((m) => (
           <button
@@ -77,7 +80,7 @@ function ModePick({ cohortId, mode, write, save }: { cohortId: string; mode: Cli
             role="radio"
             aria-checked={shown === m}
             disabled={!write || busy}
-            onClick={() => void pick(m)}
+            onClick={() => (m === shown ? undefined : m === "off" ? void pick(m) : setAsk(m))}
             className={cn(
               "flex min-h-20 min-w-0 flex-col items-start gap-1 rounded-[var(--ds-radius)] border-[1.5px] px-4 py-3 text-left outline-none transition-colors duration-[var(--ds-state)] focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default",
               shown === m ? "border-foreground bg-[var(--ds-tint)]" : "border-[var(--ds-card-line)] hover:border-foreground/60",
@@ -88,6 +91,20 @@ function ModePick({ cohortId, mode, write, save }: { cohortId: string; mode: Cli
           </button>
         ))}
       </div>
+      {ask ? (
+        <div role="alertdialog" aria-label="Turn on automatic planning?" className="flex min-w-0 flex-col gap-2 border-y border-[var(--ds-hairline)] py-3">
+          <p className="type-small font-semibold">Turn on automatic planning?</p>
+          <p className="type-small text-muted-foreground">{ask === "auto" ? "It changes OPD days by itself and tells the students." : "It suggests changes to OPD days. Nothing is saved until you press Apply."} While it is on you cannot make a schedule in step 4 or put students on a day by hand.</p>
+          <span className="flex flex-wrap gap-2">
+            <button type="button" className={btn.ink} onClick={() => void pick(ask)}>
+              Turn on
+            </button>
+            <button type="button" className={btn.ghost} onClick={() => setAsk(null)}>
+              Keep it as it is
+            </button>
+          </span>
+        </div>
+      ) : null}
     </Block>
   );
 }
@@ -229,7 +246,7 @@ function StartRules({ cohortId, rules, write, save }: { cohortId: string; rules:
   }
   return (
     <Block title="When OPD starts">
-      <p className="type-small text-muted-foreground">Students get no OPD day before the start date for their internship length. Empty: the cohort&apos;s OPD start date. A date set on one student wins.</p>
+      <p className="type-small text-muted-foreground">Students get no OPD day before the start date for their internship length. Empty: the batch&apos;s OPD start date. A date set on one student wins.</p>
       <form onSubmit={submit} className="flex min-w-0 flex-col gap-4">
         <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {DURATION_OPTIONS.map((o) => (

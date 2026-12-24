@@ -342,6 +342,10 @@ const questionSchema = z.object({
   covered: z.array(z.string().max(400)).max(20),
   flags: z.array(z.string().max(400)).max(20),
   feedback: z.string().max(3000).nullable().optional(),
+  /** Every question of this interview, in order. */
+  panel: z.array(id).max(12).optional(),
+  /** Still being answered: the words typed so far. */
+  open: z.boolean().optional(),
 });
 
 /** Save one question's answer into the in-progress session. Idempotent per session + question. */
@@ -353,8 +357,8 @@ export async function saveInterviewQuestion(input: z.input<typeof questionSchema
   if (!q) return { saved: false };
   const covered = parsed.data.covered.filter((c) => q.mustCover.includes(c));
   const flags = parsed.data.flags.filter((f) => q.redFlags.includes(f));
-  const item: InterviewItem = { id: q.id, answer: parsed.data.answer, covered, flags, pct: selfScore(q.mustCover.length, covered.length, flags.length).pct, feedback: parsed.data.feedback ?? null };
-  const saved = me.learner ? await saveInterviewProgress(me.id, parsed.data.sessionId, item) : false;
+  const item: InterviewItem = { id: q.id, answer: parsed.data.answer, covered, flags, pct: selfScore(q.mustCover.length, covered.length, flags.length).pct, feedback: parsed.data.feedback ?? null, ...(parsed.data.open ? { open: true } : {}) };
+  const saved = me.learner ? await saveInterviewProgress(me.id, parsed.data.sessionId, item, (parsed.data.panel ?? []).filter((x) => INTERVIEW_KEY.has(x))) : false;
   return { saved };
 }
 

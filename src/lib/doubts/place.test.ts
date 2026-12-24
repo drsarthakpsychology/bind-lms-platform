@@ -1,7 +1,21 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { askWords, cleanPlace, encodePlace, plainTopic, publicPlace, readTopic, samePlace, safePath, WRONG_TEXT, type DoubtPlace } from "./place";
+import { askWords, cleanPlace, encodePlace, plainTopic, publicPlace, questionKey, readTopic, samePlace, safePath, WRONG_TEXT, type DoubtPlace } from "./place";
 
 const quiz: DoubtPlace = { at: "quiz", page: "Mood disorders", path: "/prep/psych", q: { key: "q1", text: "Which one?", right: "B", pick: "C" }, wrong: true };
+
+describe("a dealt question's key", () => {
+  it("is steady, ignores spacing, and is the app's own (apps/mobile/src/screens/doubts/place.ts)", () => {
+    expect(questionKey("quiz", " Which  one? ")).toBe(questionKey("quiz", "Which one?"));
+    expect(questionKey("quiz", "Which one?")).not.toBe(questionKey("quiz", "Which two?"));
+    const body = (f: string) => readFileSync(f, "utf8").split("export function questionKey")[1].split("\n}\n")[0];
+    expect(body("apps/mobile/src/screens/doubts/place.ts")).toBe(body("src/lib/doubts/place.ts"));
+  });
+  it("Revise today and the Practise page are places too", () => {
+    expect(safePath("/revise")).toBe("/revise");
+    expect(safePath("/practise")).toBe("/practise");
+  });
+});
 
 describe("where a doubt was asked", () => {
   it("survives the topic column and shows a plain topic line", () => {

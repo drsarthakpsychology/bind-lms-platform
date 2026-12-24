@@ -92,7 +92,7 @@ function Picker({ onPick }: { onPick: (id: string) => void }) {
       <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
         <Route size={18} color={c.link} />
         <T v="body" style={{ flex: 1 }}>
-          Play any case again from the start. Replays are not saved and earn no XP.
+          Play any case again from the start. Replays are not saved and earn no points.
         </T>
       </View>
       <Field label="Search by name or place" value={term} onChangeText={setTerm} autoCorrect={false} returnKeyType="search" testID="investigate-search" />

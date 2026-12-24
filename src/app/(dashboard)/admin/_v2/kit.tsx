@@ -394,9 +394,9 @@ export function Field({ label, hint, className, children }: { label: React.React
 }
 
 /** A closed-by-default group for rarely used controls. One hairline, no box. */
-export function More({ summary, className, children }: { summary: React.ReactNode; className?: string; children: React.ReactNode }) {
+export function More({ summary, open, className, children }: { summary: React.ReactNode; /** Open at first (the address asked for what is inside). */ open?: boolean; className?: string; children: React.ReactNode }) {
   return (
-    <details className={cn("group min-w-0 border-t border-[var(--ds-hairline)] pt-1", className)}>
+    <details open={open} className={cn("group min-w-0 border-t border-[var(--ds-hairline)] pt-1", className)}>
       <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">{summary}</summary>
       <div className="mt-2 min-w-0">{children}</div>
     </details>

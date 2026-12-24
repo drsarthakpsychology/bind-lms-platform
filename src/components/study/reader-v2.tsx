@@ -126,9 +126,8 @@ export function SectionReaderV2(props: SectionReaderProps) {
             {section.isTest ? null : <span className="mr-2 text-muted-foreground type-num">{section.num}</span>}
             {section.title}
           </h1>
-          {section.tag || done ? (
+          {section.tag === "extra" || done ? (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 type-small text-muted-foreground">
-              {section.tag === "core" ? <span className="font-semibold text-foreground">Core, must know</span> : null}
               {section.tag === "extra" ? <span>Extra, read once</span> : null}
               {done ? (
                 <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">

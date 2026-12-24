@@ -19,7 +19,9 @@ import { Pill, StateMark, Tile } from "@/screens/learn/parts";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { Blocks, splitTag, type BlockContext } from "@/study/blocks";
+import { optionsPrint } from "@/study/open-test";
 import { LinkPress, plainText, Rich, TermPress } from "@/study/rich";
+import { useDraft } from "@/lib/drafts";
 import { useOnce } from "@/lib/once";
 import { ReadingSize, TextSizeSheet } from "@/lib/reading";
 import { NoteSheet, saveMark } from "@/screens/learn/saved";
@@ -73,8 +75,33 @@ function RecallCards({ cards }: { cards: RecallCard[] }) {
 /** Self-check questions at the end of a section: tap an answer and it is checked at once, with why. Nothing is sent or scored. */
 function Practice({ items, keyBase, where }: { items: Mcq[]; keyBase: string; where: { page: string; part: string; path: string } }) {
   const [picks, setPicks] = React.useState<Record<number, number>>({});
+  const [back, setBack] = React.useState(false);
+  // Kept on the phone until every question is answered or the student starts again (by question, so a changed set never mixes them up).
+  const byKey = (now: Record<number, number>) => Object.fromEntries(items.flatMap((m, i) => (now[i] === undefined ? [] : [[studyKey(keyBase, m.q), [now[i]!, optionsPrint(m.options)] as [number, string]]])));
+  const left = Object.keys(picks).length < items.length;
+  const kept = useDraft<{ picks?: Record<string, [number, string]> }>(`check:${keyBase}`, { picks: left && Object.keys(picks).length ? byKey(picks) : undefined }, (d) => {
+    const was = Object.fromEntries(items.flatMap((m, i) => {
+      const p = d.picks?.[studyKey(keyBase, m.q)];
+      // A pick is only a place: dropped when the options were edited since.
+      return Array.isArray(p) && m.options[p[0]] !== undefined && p[1] === optionsPrint(m.options) ? [[i, p[0]]] : [];
+    }));
+    if (!Object.keys(was).length) return;
+    setPicks((now) => ({ ...was, ...now }));
+    setBack(true);
+  }, 0);
+  const restart = () => {
+    kept.clear();
+    setPicks({});
+    setBack(false);
+  };
   return (
     <View style={{ gap: space[5] }}>
+      {back ? (
+        <View testID="practice-back-again" style={{ gap: space[1] }}>
+          <T v="small">You are back where you stopped. Your answers are kept.</T>
+          <Button kind="text" label="Start again" onPress={restart} testID="practice-restart" />
+        </View>
+      ) : null}
       {items.map((m, i) => {
         const p = picks[i];
         return (

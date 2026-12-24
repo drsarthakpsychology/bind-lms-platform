@@ -17,7 +17,7 @@ import { api, session } from "@/auth";
 import { Button, T } from "@/ds";
 import { BRAND } from "@/lib/brand";
 import { openLink } from "@/lib/open";
-import { useVideoCaptureBlock } from "@/lib/screenshots";
+import { keepVideoOnPhone, useVideoCaptureBlock } from "@/lib/screenshots";
 import { Press, Wait, dur, presets, usePressScale } from "@/motion";
 import { ThemeProvider, fixed, fonts, layout, space } from "@/theme";
 import { LectureIntro, type IntroInfo } from "./intro";
@@ -137,6 +137,7 @@ function RealSurface({ access, children }: { access: StreamAccess; children: (p:
   const player = useVideoPlayer({ uri: access.url, headers: access.headers, contentType: access.mediaType === "hls" ? "hls" : "progressive" }, (p) => {
     p.timeUpdateEventInterval = 1;
     p.staysActiveInBackground = false;
+    keepVideoOnPhone(p);
     const from = resumeFrom(access.resumeSeconds, access.durationSeconds);
     if (from) p.currentTime = from;
   });
@@ -504,6 +505,16 @@ export type PlayerControl = { seek: (seconds: number) => void; play: () => void 
 
 type Phase = { kind: "loading" } | { kind: "ready"; access: StreamAccess } | { kind: "refused"; message: string } | { kind: "error"; message: string };
 
+/** Rooted Android or jailbroken iPhone. False when the phone cannot say. Never throws. */
+async function isTampered(): Promise<boolean> {
+  if (Platform.OS === "web") return false;
+  try {
+    return (await Device.isRootedExperimentalAsync()) === true;
+  } catch {
+    return false;
+  }
+}
+
 export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = false, onFull, control }: PlayerProps) {
   useVideoCaptureBlock();
   // Per lecture: Next and Previous replace the lecture in the same player.
@@ -535,7 +546,8 @@ export function ProtectedPlayer({ lessonId, onTime, compromised, intro, full = f
   React.useEffect(() => {
     let live = true;
     void (async () => {
-      const rooted = compromised ?? (Platform.OS === "android" ? await Device.isRootedExperimentalAsync().catch(() => false) : false);
+      // A rooted Android or a jailbroken iPhone can switch the screenshot block off, so the server refuses the video there.
+      const rooted = compromised ?? (await isTampered());
       try {
         const access = streamView(await api.post<unknown>(`/lectures/${encodeURIComponent(lessonId)}/stream`, { deviceCompromised: rooted }), session.store.get().me?.watermark.text);
         if (!live) return;

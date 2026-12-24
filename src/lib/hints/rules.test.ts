@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { istToday } from "@/lib/practice/streaks";
 import {
-  BUY_COST,
   cappedOutcome,
   clueOpens,
   earnDelta,
@@ -23,16 +22,18 @@ import {
 import { allDone, isGameSource, POINTS_QUEST, questProgress, questsFor } from "./quests";
 
 const free = (day: string, item = "rx:a:b", step = 1): HintRow => ({ pool: "free", delta: 0, day, item, step });
+const used = (day: string) => Array.from({ length: FREE_PER_DAY }, () => free(day));
 const spare = (day: string): HintRow => ({ pool: "spare", delta: -1, day, item: "rx:a:c", step: 1 });
 const earn = (day: string, n: number): HintRow => ({ pool: "earn", delta: n, day, item: null, step: null });
-const full = { boughtToday: false, full: true, xp: 100 };
+const full = { boughtToday: false, full: true };
 
 describe("daily free hints", () => {
-  it("gives 3 free a day", () => {
+  it("gives 6 free a day, and nothing is ever bought with points", () => {
     const w = walletOf([], "2026-11-07", full);
     expect(w.free).toBe(FREE_PER_DAY);
     expect(w.spare).toBe(SPARE_START);
     expect(w.left).toBe(FREE_PER_DAY + SPARE_START);
+    expect(w.canBuy).toBe(false);
   });
 
   it("refills across IST midnight, not UTC midnight", () => {
@@ -41,14 +42,14 @@ describe("daily free hints", () => {
     const after = istToday(new Date("2026-11-07T18:31:00Z"));
     expect(before).toBe("2026-11-07");
     expect(after).toBe("2026-11-08");
-    const rows = [free(before), free(before), free(before)];
+    const rows = Array.from({ length: FREE_PER_DAY }, () => free(before));
     expect(walletOf(rows, before, full).free).toBe(0);
-    expect(walletOf(rows, after, full).free).toBe(3);
+    expect(walletOf(rows, after, full).free).toBe(FREE_PER_DAY);
   });
 
   it("does not carry unused free hints over", () => {
-    expect(walletOf([free("2026-11-06")], "2026-11-07", full).free).toBe(3);
-    expect(walletOf([], "2026-11-07", full).free).toBe(3);
+    expect(walletOf([free("2026-11-06")], "2026-11-07", full).free).toBe(FREE_PER_DAY);
+    expect(walletOf([], "2026-11-07", full).free).toBe(FREE_PER_DAY);
   });
 });
 
@@ -65,16 +66,16 @@ describe("spare hints", () => {
     const today = "2026-11-07";
     let w = walletOf([], today, full);
     expect(nextPool(w)).toBe("free");
-    w = walletOf([free(today), free(today), free(today)], today, full);
+    w = walletOf(used(today), today, full);
     expect(nextPool(w)).toBe("spare");
-    w = walletOf([free(today), free(today), free(today), ...Array.from({ length: 5 }, () => spare(today))], today, full);
+    w = walletOf([...used(today), ...Array.from({ length: 5 }, () => spare(today))], today, full);
     expect(w.spare).toBe(0);
     expect(nextPool(w)).toBeNull();
   });
 
   it("bought hints are used before spares and expire at midnight", () => {
     const today = "2026-11-07";
-    const rows = [free(today), free(today), free(today)];
+    const rows = used(today);
     const w = walletOf(rows, today, { ...full, boughtToday: true });
     expect(w.bought).toBe(3);
     expect(nextPool(w)).toBe("bought");
@@ -89,24 +90,14 @@ describe("spare hints", () => {
   });
 });
 
-describe("buying hints", () => {
-  it("is allowed once a day and only if the XP balance allows", () => {
-    const today = "2026-11-07";
-    expect(walletOf([], today, { ...full, xp: BUY_COST }).canBuy).toBe(true);
-    expect(walletOf([], today, { ...full, xp: BUY_COST - 1 }).canBuy).toBe(false);
-    expect(walletOf([], today, { ...full, boughtToday: true }).canBuy).toBe(false);
-    expect(walletOf([], today, { ...full, xp: null }).canBuy).toBe(false);
-  });
-});
-
 describe("fail closed", () => {
-  it("without the hint table only the 3 free hints work: no spares, no buying", () => {
-    const w = walletOf([], "2026-11-07", { boughtToday: true, full: false, xp: 1000 });
-    expect(w.free).toBe(3);
+  it("without the hint table only the free hints work: no spares, no buying", () => {
+    const w = walletOf([], "2026-11-07", { boughtToday: true, full: false });
+    expect(w.free).toBe(FREE_PER_DAY);
     expect(w.spare).toBe(0);
     expect(w.bought).toBe(0);
     expect(w.canBuy).toBe(false);
-    expect(w.left).toBe(3);
+    expect(w.left).toBe(FREE_PER_DAY);
   });
 
   it("slots are unique per day so a double tap can't take two of the same", () => {

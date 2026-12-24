@@ -2,11 +2,13 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { MessageCircleOff } from "lucide-react";
+import { MessageCircleOff, X } from "lucide-react";
+import { Soch } from "@/components/soch";
 import { writeReactionsOn } from "@/lib/reactions/prefs";
 import { GOOD_MOODS, stickerSrc } from "@/lib/reactions/stickers";
+import { sochMood } from "@/lib/soch/places";
 import { cn } from "@/lib/utils";
-import { dismissReaction, getShown, getShownServer, subscribeShown, type Shown } from "./store";
+import { dismissReaction, getShown, getShownServer, stayMs, subscribeShown, type Shown } from "./store";
 
 /** How long a reaction stays (entrance included). Hover or focus holds it. */
 /** A sticker stays 10 seconds; a tap (or Escape) removes it straight away. */
@@ -70,7 +72,7 @@ export function ReactionLayer() {
     <>
       {/* Announced politely: the sticker's description and the line. */}
       <div aria-live="polite" aria-atomic="true" className="sr-only">
-        {shown ? `${shown.sticker.alt}. ${shown.line}` : ""}
+        {shown ? ("soch" in shown ? `Soch says: ${shown.line}` : `${shown.sticker.alt}. ${shown.line}`) : ""}
       </div>
       {shown ? <Popup key={shown.key} r={shown} /> : null}
     </>
@@ -83,6 +85,7 @@ function Popup({ r }: { r: Shown }) {
   const bubble = React.useRef<HTMLButtonElement>(null);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const leaving = React.useRef(false);
+  const soch = "soch" in r ? r.soch : null;
   const good = GOOD_MOODS.has(r.mood);
 
   const leave = React.useCallback(() => {
@@ -111,10 +114,12 @@ function Popup({ r }: { r: Shown }) {
       } else {
         // Tilt in, then stamp down flat onto the page. No overshoot.
         art.current?.animate(
-          [
-            { opacity: 0, transform: "translateY(-10px) rotate(-18deg) scale(1.28)" },
-            { opacity: 1, transform: "rotate(-4deg) scale(1)" },
-          ],
+          soch
+            ? [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }]
+            : [
+                { opacity: 0, transform: "translateY(-10px) rotate(-18deg) scale(1.28)" },
+                { opacity: 1, transform: "rotate(-4deg) scale(1)" },
+              ],
           { duration: 380, easing: OUT_EXPO },
         );
         bubble.current?.animate(
@@ -126,7 +131,7 @@ function Popup({ r }: { r: Shown }) {
         );
       }
     }
-    timer.current = setTimeout(leave, SHOW_MS);
+    timer.current = setTimeout(leave, stayMs(r, SHOW_MS));
     let raf = 0;
     const again = () => {
       cancelAnimationFrame(raf);
@@ -145,7 +150,7 @@ function Popup({ r }: { r: Shown }) {
       window.removeEventListener("resize", again);
       window.removeEventListener("keydown", onKey);
     };
-  }, [leave]);
+  }, [leave, r, soch]);
 
   return (
     <div
@@ -175,19 +180,20 @@ function Popup({ r }: { r: Shown }) {
         <button
           type="button"
           onClick={() => {
-            writeReactionsOn(false);
+            // Soch: X only closes him. The switch in Settings hides him.
+            if (!soch) writeReactionsOn(false);
             leave();
           }}
-          aria-label="Turn off funny reactions"
-          title="Turn off funny reactions"
+          aria-label={soch ? "Close" : "Turn off funny reactions"}
+          title={soch ? "Close" : "Turn off funny reactions"}
           className="absolute -top-3.5 -left-3.5 grid size-7 place-items-center rounded-full border-2 border-foreground bg-card text-foreground hard-shadow-xs before:absolute before:-inset-2 before:content-[''] transition-transform duration-fast hover:-translate-y-0.5 active:translate-y-px focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 pointer-coarse:size-8"
         >
-          <MessageCircleOff className="size-3.5" aria-hidden />
+          {soch ? <X className="size-3.5" aria-hidden /> : <MessageCircleOff className="size-3.5" aria-hidden />}
         </button>
       </div>
       {/* Tapping the sticker closes it too (the bubble is the keyboard way). */}
-      <div ref={art} onClick={leave} className="ml-1 shrink-0 cursor-pointer" style={{ transform: "rotate(-4deg)" }}>
-        <Image
+      <div ref={art} onClick={leave} className="ml-1 shrink-0 cursor-pointer" style={{ transform: soch ? "none" : "rotate(-4deg)" }}>
+        {"soch" in r ? <Soch state={sochMood(r.soch)} size={104} brief /> : <Image
           src={stickerSrc(r.sticker.id)}
           alt={r.sticker.alt}
           width={r.sticker.w}
@@ -196,7 +202,7 @@ function Popup({ r }: { r: Shown }) {
           loading="lazy"
           draggable={false}
           className="h-[5.5rem] w-auto select-none md:h-[7.5rem]"
-        />
+        />}
       </div>
     </div>
   );

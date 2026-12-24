@@ -1,49 +1,27 @@
 // @vitest-environment jsdom
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { InboxV2 } from "./inbox";
+vi.mock("next/navigation", async (real) => ({ ...(await real<typeof import("next/navigation")>()), useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => "/admin/submissions", useSearchParams: () => new URLSearchParams() }));
+
 import { CohortsListV2, CohortMembersV2 } from "./cohorts";
 import { EnquiriesV2, PersonV2 } from "./person";
-import { DoubtsV2, SubmissionsV2, TriageV2 } from "./review";
+import { DoubtsV2, SubmissionsV2 } from "./review";
 import { CoursesListV2, CourseShellV2, TaskCountsLink, taskCountsText } from "./courses";
 import { FlagsV2, MedicinesV2 } from "./content";
 import { FormsListV2, FormAnswersV2 } from "./forms";
-import { CheckinsV2, InfraV2 } from "./system";
+import { InfraV2 } from "./system";
 import { uiV2For } from "@/lib/ui/v2";
 
 describe("admin v2, second batch", () => {
-  it("Inbox: doubts first, then emails, empty states in words", () => {
-    render(<InboxV2 ready threads={[]} emails={[]} />);
-    const heads = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(heads[0]).toContain("Doubts and concerns");
-    expect(heads[1]).toContain("Email replies");
-    expect(screen.getByText(/No doubts waiting/)).toBeInTheDocument();
-    expect(screen.getByText("Nothing is waiting for a reply.")).toBeInTheDocument();
-  });
-
-  it("Inbox: a concern is tagged in words and keeps its reply slot", () => {
-    render(
-      <InboxV2
-        ready={false}
-        emails={[]}
-        threads={[{ id: "d1", title: "Fees", body: "Body", concern: true, reason: "Private concern", author: "Asha", authorHref: "/admin/students/1", where: "Only you and the student see this", when: "2 days ago", followUp: null, reply: <button>Reply to Asha</button> }]}
-      />,
-    );
-    expect(screen.getByText("Private concern")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Fees" })).toHaveAttribute("href", "/doubts/d1");
-    expect(screen.getByRole("button", { name: "Reply to Asha" })).toBeInTheDocument();
-    expect(screen.getByText(/not switched on yet/)).toBeInTheDocument();
-  });
-
   it("Cohorts: a table with the cohort as a link, and the missing-tables notice", () => {
     const { rerender } = render(<CohortsListV2 unassigned={2} cohorts={[{ id: "c1", name: "Cohort 2", status: "active", course: null, members: 3, lectures: 4, detailsPct: 50, starts: null }]} newForm={<form aria-label="new" />} />);
     const table = screen.getByRole("table");
     expect(within(table).getByRole("link", { name: "Cohort 2" })).toHaveAttribute("href", "/admin/cohorts/c1");
     expect(within(table).getByText("Running")).toBeInTheDocument();
-    expect(screen.getByText(/2 students are not in any cohort yet/)).toBeInTheDocument();
+    expect(screen.getByText(/2 students are not in any batch yet/)).toBeInTheDocument();
     rerender(<CohortsListV2 unassigned={0} cohorts={[]} tablesMissing />);
-    expect(screen.getByText(/cohort tables are not in the database yet/)).toBeInTheDocument();
+    expect(screen.getByText(/batch tables are not in the database yet/)).toBeInTheDocument();
     expect(screen.queryByRole("table")).toBeNull();
   });
 
@@ -71,35 +49,13 @@ describe("admin v2, second batch", () => {
     expect(screen.getAllByText(/Now a student/).length).toBeGreaterThan(0);
   });
 
-  it("Review: triage, submissions and doubts show their empty states", () => {
-    const { unmount } = render(<TriageV2 needs={[]} autoReleased={0} weakQuizItems={[]} />);
-    expect(screen.getByText(/queue is clear/)).toBeInTheDocument();
-    unmount();
+  it("Review: submissions and doubts show their empty states", () => {
     const s = render(<SubmissionsV2 pending={0} status="graded" course="" assignment="" courses={[]} assignments={[]} count={0}>{null}</SubmissionsV2>);
     expect(screen.getByText(/all caught up/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Graded" })).toHaveAttribute("aria-current", "page");
     s.unmount();
     render(<DoubtsV2 ready={false} view="concerns" views={[]} list={[]} emptyText="" />);
     expect(screen.getByText(/not switched on yet/)).toBeInTheDocument();
-  });
-
-  it("Review: a triage row names the student and cohort, says why in plain words, and opens that exact session", () => {
-    render(
-      <TriageV2
-        needs={[
-          { id: "s1", sessionId: "ses-abc-123", studentName: "Asha", cohort: "Cohort 1", when: "16 Dec, 6:00 pm", reason: "Reassured too early", tone: "warn" },
-          { id: "s2", sessionId: "ses-def-456", studentName: "Bela", cohort: "", when: "17 Dec, 9:30 am", reason: "First session", tone: "info" },
-        ]}
-        autoReleased={3}
-        weakQuizItems={[]}
-      />,
-    );
-    expect(screen.getByRole("link", { name: /Asha/ })).toHaveAttribute("href", "/admin/sim-review?session=ses-abc-123");
-    expect(screen.getByRole("link", { name: /Bela/ })).toHaveAttribute("href", "/admin/sim-review?session=ses-def-456");
-    expect(screen.getByText(/Cohort 1 · 16 Dec/)).toBeInTheDocument();
-    expect(screen.getByText("Reassured too early")).toBeInTheDocument();
-    expect(screen.getByText("First session")).toBeInTheDocument();
-    expect(screen.getAllByText("Review session")).toHaveLength(2);
   });
 
   it("Courses: the list links to each course; a course opens on its tabs, Lectures first", () => {
@@ -134,7 +90,7 @@ describe("admin v2, second batch", () => {
 
   it("What's live and Medicines: numbers in words, the view-only notice, an empty filter result", () => {
     const { unmount } = render(<FlagsV2 counts={{ unlocked: 2, live: 1, off: 0 }} canWrite={false} groups={[{ title: "Learning", items: [<li key="a">Notes</li>] }, { title: "Other", items: [] }]} />);
-    expect(screen.getByText("open to students")).toBeInTheDocument();
+    expect(screen.getByText("on")).toBeInTheDocument();
     expect(screen.getByText(/View Admins can see these switches/)).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Other" })).toBeNull();
     unmount();
@@ -155,15 +111,12 @@ describe("admin v2, second batch", () => {
     expect(screen.getByText("No answers yet.")).toBeInTheDocument();
   });
 
-  it("Infra and check-ins: the storage warning from 70%, and the empty check-in state", () => {
-    const { rerender, unmount } = render(<InfraV2 dbBytes={100 * 1024 * 1024} tables={[]} aiOn providers={[]} />);
+  it("Infra: the storage warning from 70%", () => {
+    const { rerender } = render(<InfraV2 dbBytes={100 * 1024 * 1024} tables={[]} aiOn providers={[]} />);
     expect(screen.queryByRole("alert")).toBeNull();
     rerender(<InfraV2 dbBytes={360 * 1024 * 1024} tables={[]} aiOn={false} providers={[]} />);
     expect(screen.getByRole("alert")).toHaveTextContent("72%");
     expect(screen.getByText(/switched off/)).toBeInTheDocument();
-    unmount();
-    render(<CheckinsV2 figures={[]} chart={null} weeks={[]} />);
-    expect(screen.getByText(/No check-ins yet/)).toBeInTheDocument();
   });
 
   it("the switch: on for admins by default, off for everyone when set to off", () => {

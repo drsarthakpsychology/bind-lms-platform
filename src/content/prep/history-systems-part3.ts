@@ -371,13 +371,13 @@ export const QUESTIONS: PrepQuestion[] = [
     stem: "Which conclusion is best supported by the passage?",
     options: [
       "The movement failed because it had no influence outside psychology",
-      "The movement had a large applied impact but limited academic influence, partly because of measurement problems and a culture-bound view of the self, and some of its themes later reappeared in other frameworks",
+      "The movement had a large applied impact but limited influence in universities",
       "The movement was popular in universities but was rejected by counsellors and teachers",
       "The movement disappeared completely, and none of its themes have been studied since",
     ],
     answer: 1,
     explanation:
-      "The passage makes four points: there was a warm reception in applied settings, influence within the universities was limited, there were two criticisms (concepts that were hard to measure and an individualistic, culture-bound ideal), and its concerns returned later under other names, which fits the rise of positive psychology and research on well-being. Only the option about large applied impact with limited academic influence captures all four. Saying it had no influence outside psychology contradicts the applied influence the passage describes. Saying it was popular in universities but rejected by counsellors reverses the pattern, since academia was the weak point. Saying it disappeared completely contradicts the final sentence about its themes returning.",
+      "The passage makes four points: there was a warm reception in applied settings, influence within the universities was limited, there were two criticisms (concepts that were hard to measure and an individualistic, culture-bound ideal), and its concerns returned later under other names, which fits the rise of positive psychology and research on well-being. Only the option about large applied impact with limited academic influence fits the passage as a whole. Saying it had no influence outside psychology contradicts the applied influence the passage describes. Saying it was popular in universities but rejected by counsellors reverses the pattern, since academia was the weak point. Saying it disappeared completely contradicts the final sentence about its themes returning.",
     ref: "Adapted from Grogan 2013; Smith 1990",
   }),
 
@@ -605,7 +605,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "That reaction times are the same in every participant",
       "That introspective reports are needed to confirm each stage",
-      "That a mental stage can be added to a task without changing how long the other stages take, often called pure insertion",
+      "That a stage can be added without changing the other stages' times",
       "That reaction time measures only the speed of nerve conduction in the arm",
     ],
     answer: 2,
@@ -1129,7 +1129,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Reviewing the first fifty years of academic psychology in India, a scholar observed that most departments had been set up by people trained abroad, that their syllabi followed British and American textbooks, and that much research repeated Western studies with Indian samples. He called this a 'transplanted' science: competent in method, but often disconnected from the questions that mattered to Indian society. He did not want Western methods thrown out. He wanted Indian psychologists to start from local problems and concepts, and then to test whether those concepts held more widely.",
     stem: "Which position is closest to the scholar's view?",
     options: [
-      "Indian psychology should keep rigorous methods but root its questions and concepts in Indian realities, with the hope of contributing to a more universal psychology",
+      "Indian psychology should keep rigorous methods but start from Indian questions",
       "Indian psychology should reject experimental and quantitative methods because they are foreign",
       "Indian psychology was successful because it closely replicated Western findings",
       "Indian psychology should study only ancient texts and avoid empirical work",

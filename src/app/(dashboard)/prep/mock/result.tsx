@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { Filters } from "@/components/filters/filter-button";
 import { DrawnRule } from "@/components/motion/graphics";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, BookOpen, Check, Circle, Clock, Flag, Trophy, TriangleAlert, X } from "lucide-react";
-import { PREP_ONBOARDING_ENABLED } from "@/lib/prep/catalog";
 import { clock } from "@/lib/prep/exam";
 import type { MockResultView, ReviewRow } from "@/lib/prep/results";
 import { cn } from "@/lib/utils";
@@ -37,7 +37,6 @@ export function MockResult({ view }: { view: MockResultView }) {
   const [filter, setFilter] = React.useState<Filter>("all");
   const answered = view.right + view.wrong;
   const shown = view.rows.filter(FILTERS.find((f) => f.id === filter)!.test);
-  const st = view.standing;
 
   return (
     <div className="space-y-6">
@@ -75,21 +74,8 @@ export function MockResult({ view }: { view: MockResultView }) {
 
       <section aria-labelledby="standing" className={cn(card, "space-y-2")}>
         <h2 id="standing" className="text-h3">
-          {PREP_ONBOARDING_ENABLED ? "Among VIBHA students" : "Time"}
+          Time
         </h2>
-        {/* Rank among students is the track record: shown only with PREP_ONBOARDING_ENABLED. */}
-        {!PREP_ONBOARDING_ENABLED ? null : !view.saved ? (
-          <p className="text-muted-foreground">This attempt wasn&apos;t saved, so it has no rank.</p>
-        ) : !st || st.percentile === null ? (
-          <p>You&apos;re the first VIBHA student to finish this mock. Your rank appears as others take it.</p>
-        ) : (
-          <p>
-            <strong className="font-semibold">
-              Rank {st.rank} of {st.of}.
-            </strong>{" "}
-            You scored higher than {st.percentile}% of the others who took this mock (their best attempts).
-          </p>
-        )}
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
           <Clock className="size-4" aria-hidden /> {clock(view.totalMs)} on the paper{answered ? `, about ${clock(view.totalMs / Math.max(1, view.rows.length))} a question` : ""}.
         </p>
@@ -164,26 +150,7 @@ export function MockResult({ view }: { view: MockResultView }) {
         <h2 id="review" className="text-h3">
           Every question
         </h2>
-        <div role="group" aria-label="Show" className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => {
-            const n = view.rows.filter(f.test).length;
-            return (
-              <button
-                key={f.id}
-                type="button"
-                aria-pressed={filter === f.id}
-                onClick={() => setFilter(f.id)}
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-foreground px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60",
-                  filter === f.id ? "bg-foreground text-background" : "bg-card",
-                )}
-              >
-                {filter === f.id ? <Check className="size-4" aria-hidden /> : null}
-                {f.label} <span className="font-mono text-xs">{n}</span>
-              </button>
-            );
-          })}
-        </div>
+        <Filters groups={[{ id: "show", label: "Show", options: FILTERS.map((f) => ({ value: f.id, label: f.label, count: view.rows.filter(f.test).length })) }]} values={{ show: filter }} onApply={(v) => setFilter(v.show as Filter)} />
         {shown.length ? (
           <ol className="space-y-2">
             {shown.map((r) => (

@@ -6,144 +6,84 @@ import { View } from "react-native";
 import { messageOf } from "@/api/errors";
 import { showNow } from "@/api/optimistic";
 import { keys } from "@/api/queries";
-import { Button, Row, RowsSkeleton, Sheet, T } from "@/ds";
+import { Row, RowsSkeleton, T, Filters, filterGroup } from "@/ds";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { space, useTheme } from "@/theme";
-import { ConfirmSheet, FilterChips, Loaded, OptionRow, Status } from "../kit";
-import type { Tone } from "../format";
+import { ConfirmSheet, Loaded } from "../kit";
 import { liveCalls, useSwitches, type Switch, type SwitchGroup, type SwitchState } from "../live";
 import { openAsTestStudent, setTestMode, testModeCalls, useTestMode } from "../test-mode";
-import { ControlSwitch, Group, Locked, LockLine, Panel, Screen, Tiles } from "../ui";
+import { ControlSwitch, Group, LockLine, Panel, Screen } from "../ui";
 import { guarded, useAdminRole } from "../role";
 
-const TONE: Record<SwitchState, Tone> = { unlocked: "ok", live: "info", off: "quiet" };
-const ORDER: SwitchState[] = ["unlocked", "live", "off"];
-/** How open a state is, to tell "closing" (asks first) from "opening". */
-const OPENNESS: Record<SwitchState, number> = { off: 0, live: 1, unlocked: 2 };
-export const SWITCH_LABEL: Record<SwitchState, string> = { unlocked: "Open", live: "Shown, locked", off: "Hidden" };
-export const SWITCH_ABOUT: Record<SwitchState, string> = { unlocked: "Students see it and can use it.", live: "Students see it with a lock and cannot open it yet.", off: "Students do not see it at all." };
+/** On or Off is all there is. An older "live" (shown, but locked) counts as Off. */
+export const isOn = (s: SwitchState): boolean => s === "unlocked";
 
-/**
- * One feature: who can see it. Every change saves at once; one that takes
- * something away from students (hide, lock) comes with Undo on the toast
- * instead of a question first (the same as the website).
- */
-function FeatureSheet({ f, onClose, onSave, busy }: { f: Switch | null; onClose: () => void; onSave: (key: string, state: SwitchState) => Promise<void>; busy: boolean }) {
-  const { viewOnly } = useAdminRole();
-  const [state, setState] = React.useState<SwitchState>(f?.state ?? "off");
-  const [key, setKey] = React.useState<string | null>(null);
-  if (f && f.key !== key) {
-    setKey(f.key);
-    setState(f.state);
-  }
-  if (!f) return <Sheet open={false} onClose={onClose} />;
-  const changed = state !== f.state;
-  const save = async () => {
-    onClose();
-    await onSave(f.key, state);
-  };
-  return (
-    <Sheet open onClose={onClose} title={f.name} testID="feature-sheet">
-      <View style={{ gap: space[4] }}>
-        {f.about ? (
-          <T v="small" tone="muted">
-            {f.about}
-          </T>
-        ) : null}
-        <Locked>
-          <View accessibilityRole="radiogroup" accessibilityLabel={`${f.name}: who can see it`}>
-            {ORDER.map((s) => (
-              <OptionRow key={s} label={SWITCH_LABEL[s]} meta={SWITCH_ABOUT[s]} on={state === s} onPress={() => setState(s)} testID={`feature-state-${s}`} />
-            ))}
-          </View>
-        </Locked>
-        {viewOnly ? null : <Button label={changed ? "Save" : "No changes"} disabled={!changed} busy={busy} onPress={() => void save()} testID="feature-save" />}
-        <Button kind="text" full label="Close" onPress={onClose} />
-      </View>
-    </Sheet>
-  );
-}
-
-/** The toast line after a change; a change that takes something away says students keep their progress. */
-export function switchDoneLine(name: string, from: SwitchState, to: SwitchState): string {
-  const closing = OPENNESS[to] < OPENNESS[from];
-  if (!closing) return `${name}: ${SWITCH_LABEL[to].toLowerCase()}`;
-  return to === "off" ? `${name} is hidden. Progress is kept.` : `${name} is locked. Progress is kept.`;
+/** The toast line after a change. Off says students keep their progress. */
+export function switchDoneLine(name: string, on: boolean): string {
+  return on ? `${name} is on for students.` : `${name} is off. Students no longer see it, and their progress is kept.`;
 }
 
 /**
- * Features for students: every feature students can reach, grouped by kind,
- * read from the website. One tap shows its three-way switch.
+ * What students can open: one On or Off switch per feature, grouped by kind.
+ * A press saves at once, with Undo on the toast (the same as the website).
+ * Off means students see no trace of it.
  */
 export function SwitchesScreen() {
   const q = useSwitches();
   const qc = useQueryClient();
   const { role } = useAdminRole();
-  const [show, setShow] = React.useState<"" | SwitchState>("");
-  const [openKey, setOpenKey] = React.useState<string | null>(null);
-  const [busy, setBusy] = React.useState(false);
+  const [show, setShow] = React.useState<"" | "on" | "off">("");
+  const saving = React.useRef(new Set<string>());
   const all = (q.data ?? []).flatMap((g) => g.items);
-  const count = (s: SwitchState) => all.filter((f) => f.state === s).length;
-  const open = all.find((f) => f.key === openKey) ?? null;
-  const onSave = async (key: string, state: SwitchState, undoing = false) => {
+  const n = all.filter((f) => isOn(f.state)).length;
+  const save = async (f: Switch, state: SwitchState, undoing = false) => {
+    // One change at a time for each switch: a quick second press waits for the first answer.
+    if (saving.current.has(f.key)) return;
     await guarded(role, "switch", async () => {
-      const f = all.find((x) => x.key === key);
-      const from = f?.state ?? state;
-      const name = f?.name ?? "Feature";
-      setBusy(true);
-      // The list shows the new state at once; it goes back, with the reason, if the server says no.
-      const undo = showNow<SwitchGroup[]>(qc, keys.admin("switches"), (groups) => groups.map((g) => ({ ...g, items: g.items.map((x) => (x.key === key ? { ...x, state } : x)) })));
+      saving.current.add(f.key);
+      const on = isOn(state);
+      // The switch moves at once; it goes back, with the reason, if the server says no.
+      const undo = showNow<SwitchGroup[]>(qc, keys.admin("switches"), (groups) => groups.map((g) => ({ ...g, items: g.items.map((x) => (x.key === f.key ? { ...x, state } : x)) })));
       try {
-        await liveCalls.setSwitch(key, state);
+        await liveCalls.setSwitch(f.key, state);
         haptic.success();
-        // Hiding or locking happens at once; Undo puts it back as it was.
-        const closing = OPENNESS[state] < OPENNESS[from];
-        if (undoing) toast.show(`Undone. ${name}: ${SWITCH_LABEL[state].toLowerCase()}`);
-        else toast.show(switchDoneLine(name, from, state), closing ? { action: { label: "Undo", onPress: () => void onSave(key, from, true) } } : undefined);
+        toast.show(undoing ? `Undone. ${switchDoneLine(f.name, on)}` : switchDoneLine(f.name, on), undoing ? undefined : { action: { label: "Undo", onPress: () => void save(f, f.state, true) } });
         void qc.invalidateQueries({ queryKey: ["admin"] });
       } catch (e) {
         undo();
         haptic.warn();
         toast.show(messageOf(e));
       } finally {
-        setBusy(false);
+        saving.current.delete(f.key);
       }
     });
   };
   return (
-    <Screen title="Features for students" lead="Choose what students can see and open" testID="admin-switches" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen title="What students can open" lead={q.data ? `${n} on, ${all.length - n} off` : undefined} testID="admin-switches" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Loaded q={q} what="features" skeleton={<RowsSkeleton rows={6} />}>
         {(groups) => (
           <View style={{ gap: space[5] }}>
-            <Tiles
-              items={[
-                { value: count("unlocked"), label: "open to students", onPress: () => setShow("unlocked") },
-                { value: count("live"), label: "shown, locked", onPress: () => setShow("live") },
-                { value: count("off"), label: "hidden", onPress: () => setShow("off") },
-              ]}
-            />
-            <FilterChips label="Show" value={show} onChange={setShow} testID="switch-filter" options={[{ id: "", name: "All" }, { id: "unlocked", name: "Open" }, { id: "live", name: "Shown, locked" }, { id: "off", name: "Hidden" }]} />
+            <Filters testID="switches-filter" groups={[filterGroup({ label: "Show", value: show, onChange: setShow, testID: "switch-filter", options: [{ id: "", name: "All" }, { id: "on", name: "On", count: n }, { id: "off", name: "Off", count: all.length - n }] })]} />
             {groups.map((g) => {
-              const items = g.items.filter((f) => !show || f.state === show);
+              const items = g.items.filter((f) => !show || isOn(f.state) === (show === "on"));
               if (!items.length) return null;
               return (
-                <Group key={g.title} title={g.title} count={items.length}>
+                <Group key={g.title} title={g.title}>
                   <Panel rows>
                     {items.map((f) => (
-                      <Row key={f.key} testID={`feature-${f.key}`} title={f.name} meta={f.about || undefined} trailing={<Status tone={TONE[f.state]}>{SWITCH_LABEL[f.state]}</Status>} onPress={() => setOpenKey(f.key)} />
+                      <ControlSwitch key={f.key} testID={`feature-${f.key}`} title={f.name} meta={[f.about, f.state === "live" ? "Only admins see it now." : ""].filter(Boolean).join(" ") || undefined} value={isOn(f.state)} onChange={(v) => void save(f, v ? "unlocked" : "off")} />
                     ))}
                   </Panel>
                 </Group>
               );
             })}
             <T v="caption" tone="muted" style={{ paddingHorizontal: space[1] }}>
-              Admins can always open everything, whatever is set here.
+              Off means students do not see it at all. Admins can always open everything.
             </T>
           </View>
         )}
       </Loaded>
-      <FeatureSheet f={open} busy={busy} onClose={() => setOpenKey(null)} onSave={onSave} />
     </Screen>
   );
 }

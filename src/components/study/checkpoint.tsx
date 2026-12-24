@@ -1,13 +1,16 @@
 "use client";
 
 import * as React from "react";
+import { aboutOf } from "@/lib/soch/places";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ListChecks } from "lucide-react";
 import { istToday, recordTest, type LearnState } from "@/lib/learn/engine";
-import { getLearnState, initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
+import { getLearnState, initLearnStore, learnOwner, setLearnState, useLearnState } from "@/lib/learn/store";
 import type { Card, Mcq } from "@/lib/study/types";
 import type { ModuleTestGrade } from "@/lib/study/test-grade";
-import { CardDeck, TestRunner, mcqKey } from "./interactive";
+import { CardDeck, TestRunner, mcqKey, openTestOf } from "./interactive";
+import { resumeOn } from "@/lib/study/open-test";
+import { clearDraft, readDraft, writeDraft } from "@/lib/drafts/store";
 import { historyFor, useHistoryPrefetch } from "@/lib/history/client";
 import { checkpointKnown, checkpointRound } from "@/lib/study/checkpoints";
 import { backLinkClass } from "@/components/design-system/back-link";
@@ -62,6 +65,34 @@ export function CheckpointView({
   const [score, setScore] = React.useState<{ right: number; total: number } | null>(null);
   // Every case question is already right: straight to the cards, the score stays.
   const [allKnown, setAllKnown] = React.useState(false);
+  // The page was closed in the middle: back to the same question, or the same card.
+  const cardsKey = () => `cards:${learnOwner() ?? ""}:${cpKey}`;
+  const [deck, setDeck] = React.useState<{ i: number; missed: number[] } | undefined>(undefined);
+  const comeBack = React.useEffectEvent(() => {
+    if (stage !== "intro") return;
+    const open = openTestOf(cpKey);
+    const back = open ? resumeOn(open, mcq, idOf, false) : null;
+    if (back) {
+      setOrdered(back.items);
+      setStage("mcq");
+      return;
+    }
+    const cards = readDraft<{ i: number; missed: number[]; score: { right: number; total: number } | null }>(cardsKey());
+    if (!cards || !Number.isInteger(cards.i) || cards.i < 0 || cards.i > recall.length || !Array.isArray(cards.missed)) return;
+    setDeck({ i: cards.i, missed: cards.missed });
+    setScore(cards.score ?? null);
+    setStage("cards");
+  });
+  React.useEffect(() => {
+    const id = window.setTimeout(() => comeBack(), 0);
+    return () => window.clearTimeout(id);
+  }, []);
+  // The case questions are marked: from here a closed page comes back to the cards.
+  const mcqDone = (right: number, total: number) => {
+    setScore({ right, total });
+    if (recall.length) writeDraft(cardsKey(), { i: 0, missed: [], score: { right, total } });
+  };
+  const keepCards = (i: number, missed: number[]) => writeDraft(cardsKey(), { i, missed, score });
   const startMcq = () => {
     const next = round();
     if (!next.length) {
@@ -82,8 +113,14 @@ export function CheckpointView({
 
   const mark = (_key: string, picks: Record<string, number>) => grade(moduleId, n, picks);
 
-  const startCards = () => (recall.length ? setStage("cards") : setStage("end"));
+  const startCards = () => {
+    if (!recall.length) return setStage("end");
+    setDeck(undefined);
+    keepCards(0, []);
+    setStage("cards");
+  };
   const deckDone = (knew: number, total: number) => {
+    clearDraft(cardsKey());
     // A checkpoint with no case questions is scored on the cards.
     if (!mcq.length) {
       const s = getLearnState();
@@ -133,7 +170,7 @@ export function CheckpointView({
         ) : null}
 
         {stage === "mcq" ? (
-          <TestRunner items={ordered} moduleId={cpKey} grade={mark} historyTool="study-check" label={`Checkpoint ${n}`} intro={[]} autoStart retry={round} scoreOf={scoreOf} onDone={(right, total) => setScore({ right, total })} />
+          <TestRunner items={ordered} moduleId={cpKey} grade={mark} historyTool="study-check" label={`Checkpoint ${n}`} intro={[]} autoStart retry={round} scoreOf={scoreOf} onDone={mcqDone} />
         ) : null}
         {stage === "mcq" && score ? (
           <button type="button" onClick={startCards} className={lime}>
@@ -142,7 +179,7 @@ export function CheckpointView({
         ) : null}
 
         {stage === "cards" && allKnown ? <p className="type-small font-semibold">Every case question here is right. Say these out loud.</p> : null}
-        {stage === "cards" ? <CardDeck items={recall} kind="recall" title="Say it out loud" autoStart onDone={deckDone} /> : null}
+        {stage === "cards" ? <CardDeck items={recall} kind="recall" title="Say it out loud" autoStart start={deck} onMove={keepCards} onDone={deckDone} /> : null}
 
         {stage === "end" ? (
           <section className="ds-success -mx-5 bg-foreground px-5 py-6 text-background sm:mx-0 sm:rounded-[var(--ds-radius)] sm:px-6" role="status">
@@ -156,7 +193,7 @@ export function CheckpointView({
                 <div className="text-foreground">
                   <ScoreDial right={score.right} total={score.total} />
                 </div>
-                <EndReaction right={score.right} total={score.total} tone="dark" className="min-w-0 flex-1 basis-56" />
+                <EndReaction round="recall" about={aboutOf(moduleTitle, covers, ordered, recall)} right={score.right} total={score.total} tone="dark" className="min-w-0 flex-1 basis-56" />
                 <p className="sr-only">
                   {score.right} / {score.total}
                 </p>
@@ -219,7 +256,7 @@ export function CheckpointView({
           autoStart
           retry={round}
           scoreOf={scoreOf}
-          onDone={(right, total) => setScore({ right, total })}
+          onDone={mcqDone}
         />
       ) : null}
       {stage === "mcq" && score ? (
@@ -229,7 +266,7 @@ export function CheckpointView({
       ) : null}
 
       {stage === "cards" && allKnown ? <p className="text-sm font-semibold">Every case question here is right. Say these out loud.</p> : null}
-      {stage === "cards" ? <CardDeck items={recall} kind="recall" title="Say it out loud" autoStart onDone={deckDone} /> : null}
+      {stage === "cards" ? <CardDeck items={recall} kind="recall" title="Say it out loud" autoStart start={deck} onMove={keepCards} onDone={deckDone} /> : null}
 
       {stage === "end" ? (
         <section className="rounded-3xl border-2 border-foreground bg-foreground p-5 text-background" role="status">
@@ -239,7 +276,7 @@ export function CheckpointView({
               <div className="text-foreground">
                 <ScoreDial right={score.right} total={score.total} />
               </div>
-              <EndReaction right={score.right} total={score.total} tone="dark" className="min-w-0 flex-1 basis-56" />
+              <EndReaction round="recall" about={aboutOf(moduleTitle, covers, ordered, recall)} right={score.right} total={score.total} tone="dark" className="min-w-0 flex-1 basis-56" />
               <p className="sr-only">
                 {score.right} / {score.total}
               </p>

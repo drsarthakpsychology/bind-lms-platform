@@ -1,36 +1,32 @@
 "use client";
 
-import * as React from "react";
 import Link from "next/link";
 
-import type { AdminNeedHelp, NeedHelpReason } from "@/lib/app-api/contract-practise-admin";
-import { NEED_HELP_REASONS } from "@/lib/people/need-help";
-import { cn } from "@/lib/utils";
+import type { AdminNeedHelp, NeedHelpDraft, NeedHelpReason } from "@/lib/app-api/contract-practise-admin";
+import { NEED_HELP_DRAFTS, NEED_HELP_REASONS } from "@/lib/people/need-help";
+import { Filters } from "@/components/filters/filter-button";
+import type { FilterGroup } from "@/lib/filters/filters";
+import { useKeptFilter } from "@/lib/filters/kept";
 import { btn } from "../_v2/kit";
 
-const messageHref = (emails: string[]) => `/admin/emails?folder=notify&to=${encodeURIComponent(emails.join(","))}`;
-
-const chip = (on: boolean) =>
-  cn(
-    "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 type-small font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9",
-    on ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] text-muted-foreground hover:text-foreground",
-  );
+const messageHref = (emails: string[], draft: NeedHelpDraft = NEED_HELP_DRAFTS.mixed) => `/admin/emails?folder=notify&to=${encodeURIComponent(emails.join(","))}&title=${encodeURIComponent(draft.title)}&text=${encodeURIComponent(draft.text)}`;
+/** Several at once: the reason they all share, else the neutral text. */
+const draftForAll = (list: AdminNeedHelp["students"]): NeedHelpDraft => {
+  const same = NEED_HELP_REASONS.find((r) => list.every((s) => s.reasons.length === 1 && s.reasons[0]!.key === r.key));
+  return NEED_HELP_DRAFTS[same?.key ?? "mixed"];
+};
 
 /** The names, filtered by reason. One action on each: Message. */
 export function NeedHelpList({ data, canMessage }: { data: AdminNeedHelp; canMessage: boolean }) {
-  const [reason, setReason] = React.useState<NeedHelpReason | null>(null);
+  const [reason, setReason] = useKeptFilter<NeedHelpReason | "">("need-help", "", ["", ...NEED_HELP_REASONS.map((r) => r.key)]);
   const shown = reason ? data.students.filter((s) => s.reasons.some((r) => r.key === reason)) : data.students;
   const unchecked = NEED_HELP_REASONS.filter((r) => data.unchecked.includes(r.key)).map((r) => r.name);
-  const filters = [{ key: null, name: "All", count: data.students.length }, ...NEED_HELP_REASONS.map((r) => ({ ...r, count: data.students.filter((s) => s.reasons.some((x) => x.key === r.key)).length }))];
+  const groups: FilterGroup[] = [
+    { id: "reason", label: "Reason", options: [{ value: "", label: "All", count: data.students.length }, ...NEED_HELP_REASONS.map((r) => ({ value: r.key, label: r.name, count: data.students.filter((s) => s.reasons.some((x) => x.key === r.key)).length }))] },
+  ];
   return (
     <div className="flex min-w-0 flex-col gap-4">
-      <div role="group" aria-label="Reason" className="flex min-w-0 flex-wrap gap-2">
-        {filters.map((f) => (
-          <button key={f.key ?? "all"} type="button" aria-pressed={reason === f.key} className={chip(reason === f.key)} onClick={() => setReason(f.key)}>
-            {f.name} <span className="type-num">{f.count}</span>
-          </button>
-        ))}
-      </div>
+      <Filters groups={groups} values={{ reason }} onApply={(v) => setReason(v.reason as NeedHelpReason | "")} />
       {unchecked.length ? (
         <p role="status" className="type-small text-status-alert-fg">
           Could not check just now: {unchecked.join(", ")}. Reload to try again.
@@ -50,10 +46,11 @@ export function NeedHelpList({ data, canMessage }: { data: AdminNeedHelp; canMes
                         {r.label}
                       </span>
                     ))}
+                    {s.messaged ? <span className="px-1 py-0.5 type-caption text-muted-foreground">{s.messaged}</span> : null}
                   </span>
                 </Link>
                 {canMessage ? (
-                  <Link href={messageHref([s.email])} className={btn.quiet} aria-label={`Message ${s.name}`}>
+                  <Link href={messageHref([s.email], s.draft)} className={btn.quiet} aria-label={`Message ${s.name}`}>
                     Message
                   </Link>
                 ) : null}
@@ -61,7 +58,7 @@ export function NeedHelpList({ data, canMessage }: { data: AdminNeedHelp; canMes
             ))}
           </ul>
           {canMessage && shown.length > 1 ? (
-            <Link href={messageHref(shown.map((s) => s.email))} className={cn(btn.primary, "self-start")}>
+            <Link href={messageHref(shown.map((s) => s.email), reason ? NEED_HELP_DRAFTS[reason] : draftForAll(shown))} className={cn(btn.primary, "self-start")}>
               Message all {shown.length}
             </Link>
           ) : null}

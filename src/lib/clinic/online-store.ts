@@ -1,4 +1,5 @@
 import "server-only";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import type {
   ClinicMyOnline,
   ClinicOnlineAssignBody,
@@ -187,7 +188,9 @@ export async function requestOnline(db: Db, userId: string, body: ClinicOnlineRe
     if (got.every(Boolean)) return view(got as OnlineRequestRow[]);
     throw new ApiFail("conflict", "You already asked for one of those classes. Refresh to see your requests.");
   }
-  return view(need(r as Res<OnlineRequestRow[]>, []));
+  const saved = need(r as Res<OnlineRequestRow[]>, []);
+  if (saved.length) tellAdminsWaiting(db, { kind: "requests_waiting", cohortId: m.cohortId, userId, what: "online" });
+  return view(saved);
 }
 
 export async function withdrawOnline(db: Db, userId: string, id: string): Promise<ClinicOnlineWithdrawResult> {

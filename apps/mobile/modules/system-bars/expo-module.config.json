@@ -1,4 +1,5 @@
 {
-  "platforms": ["android"],
-  "android": { "modules": ["expo.modules.systembars.SystemBarsModule"] }
+  "platforms": ["android", "apple"],
+  "android": { "modules": ["expo.modules.systembars.SystemBarsModule"] },
+  "apple": { "modules": ["SystemBarsModule"] }
 }

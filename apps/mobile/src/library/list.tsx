@@ -1,21 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
 import { pushOnce } from "@/api/prefetch";
 
-import { GitCompareArrows, Layers, Pin } from "lucide-react-native";
+import { GitCompareArrows, Layers } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import { ApiFailure } from "@/api/errors";
 import { api } from "@/auth";
-import { Chips, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, screenList, StillTrying, T, TabRow } from "@/ds";
-import { Enter } from "@/motion";
+import { Label, QuietEmpty, Row, RowsSkeleton, Screen, screenList, StillTrying, T, TabRow, Filters, filterGroup } from "@/ds";
 import { SoonState } from "@/practise/soon";
 import type { MedicineClassPage, MedicineList, MedicinePage, ReferenceHome } from "@/practise/contract";
 import { layout, space, useTheme } from "@/theme";
 import { LinkCard, QuietError, SearchField } from "./kit";
 import { ClassMark } from "./marks";
 import { searchMeds } from "./meds";
-import { pinnedMeds, recentMeds } from "./pins";
 
 /** The website page that lists the medicines (there is no /library page). */
 export const MEDICINES_WEB = "/practice/medicines";
@@ -91,8 +89,6 @@ export function LibraryScreen() {
   const [text, setText] = React.useState("");
   const [by, setBy] = React.useState<By>("class");
   const [group, setGroup] = React.useState("All");
-  const pinned = pinnedMeds.use();
-  const recentIds = recentMeds.use();
   const all = React.useMemo(() => q.data?.rows ?? [], [q.data]);
   const found = React.useMemo(() => searchMeds(all, text), [all, text]);
   const soon = q.error instanceof ApiFailure && q.error.code === "not_found";
@@ -107,17 +103,11 @@ export function LibraryScreen() {
       icon={<ClassMark group={m.group} spine />}
       title={m.name}
       meta={qualifier ? `${m.cls} · ${qualifier}` : [m.line, m.brands.slice(0, 2).join(", ")].filter(Boolean).join(" · ")}
-      accessibilityLabel={`${m.name}. ${qualifier ? `${m.cls}, ${qualifier}` : `${m.cls}. For ${m.line}`}${pinned.includes(m.id) ? ". Pinned" : ""}`}
-      trailing={pinned.includes(m.id) ? <Pin size={16} color={c.muted} fill={c.muted} accessibilityLabel="Pinned" /> : undefined}
+      accessibilityLabel={`${m.name}. ${qualifier ? `${m.cls}, ${qualifier}` : `${m.cls}. For ${m.line}`}`}
       chevron={false}
       onPress={() => pushOnce(`/medicine/${encodeURIComponent(m.id)}`)}
     />
   );
-  const byId = (ids: string[]) => ids.map((id) => all.find((r) => r.id === id)).filter((r): r is MedRow => !!r);
-  const pins = byId(pinned);
-  const recent = byId(recentIds)
-    .filter((r) => !pinned.includes(r.id))
-    .slice(0, 3);
   const n = q.data?.rows.length;
   const howReady = by === "how" && !how.isLoading && !(how.isError && !how.data) && howGroups.length > 0;
 
@@ -198,20 +188,8 @@ export function LibraryScreen() {
         )
       ) : (
         <>
-          {pins.length ? (
-            <Enter i={0} style={{ gap: space[2] }}>
-              <Label>Pinned</Label>
-              <RowList bare>{pins.map((m) => row(m, "pinned"))}</RowList>
-            </Enter>
-          ) : null}
-          {recent.length ? (
-            <Enter i={1} style={{ gap: space[2] }}>
-              <Label>Recently opened</Label>
-              <RowList bare>{recent.map((m) => row(m, "recent"))}</RowList>
-            </Enter>
-          ) : null}
           {by === "class" ? (
-            <Chips scroll label="Class" options={[{ id: "All", name: "All" }, ...q.data.groups.map((g) => ({ id: g, name: g, mark: <ClassMark group={g} size={10} /> }))]} value={group} onChange={setGroup} />
+            <Filters testID="library-filter" groups={[filterGroup({ label: "Class", testID: "library-class", options: [{ id: "All", name: "All" }, ...q.data.groups.map((g) => ({ id: g, name: g, mark: <ClassMark group={g} size={10} /> }))], value: group, onChange: setGroup })]} />
           ) : how.isLoading ? (
             <RowsSkeleton />
           ) : how.isError && !how.data ? (

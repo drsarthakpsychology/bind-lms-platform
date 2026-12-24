@@ -5,7 +5,6 @@ import { CERTIFICATE_PASS_PCT, certificateFromStudy } from "@/lib/achievements/c
 import { allRows } from "@/lib/db/all-rows";
 import { normalise } from "@/lib/learn/engine";
 import { loadBundle, mySessions, myVisits, quotaFor, studentCohort, summaryOf, todayOf, type Db } from "@/lib/clinic/data";
-import { casesSaved } from "@/lib/clinic/certificate-attendance";
 import { localDate } from "@/lib/clinic/time";
 import { currentFirst } from "@/lib/cohorts/joining";
 
@@ -74,7 +73,7 @@ export async function loadCourseRecord(db: Db, userId: string, now: number): Pro
   if (clinic) {
     const { b } = clinic;
     const q = quotaFor(b, userId, myVisits(b, userId, today));
-    const done = casesSaved(b, userId);
+    const { done } = q;
     if (q.total > 0 || done > 0) cases = { done, base: q.base, extra: Math.max(0, q.total - q.base) };
     const s = summaryOf(mySessions(b, userId, b.sessions.filter((x) => x.date <= today), now));
     if (s.percent !== null) attendance = { percent: s.percent, came: s.countedPresent, counted: s.counted };

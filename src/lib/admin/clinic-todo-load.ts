@@ -29,7 +29,7 @@ export async function loadClinicTodo() {
           // The same sessions the Clinic screen's Start banner shows: started by the clock, nobody pressed Start.
           const notStarted = ov.data.sessions.filter((s) => s.date === ov.data.today && s.tracking && notTrackedByClock(s, s.tracking, now)).length;
           const notChosen = round.ok && round.data.ready && round.data.round?.open ? Math.max(0, round.data.answered.total - round.data.answered.count) : 0;
-          return { id, name: nameOf.get(id) ?? "Cohort", pendingLeave: ov.data.pendingLeave, notStarted, logsDue: ov.data.logsDue, notChosen } satisfies ClinicTodoCohort;
+          return { id, name: nameOf.get(id) ?? "Batch", pendingLeave: ov.data.pendingLeave, notStarted, logsDue: ov.data.logsDue, notChosen } satisfies ClinicTodoCohort;
         }),
       );
       for (const r of rows) if (r) cohorts.push(r);

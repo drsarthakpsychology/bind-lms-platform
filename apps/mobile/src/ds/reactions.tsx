@@ -2,7 +2,7 @@ import * as React from "react";
 import { AccessibilityInfo, Image, Pressable, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { MessageCircleOff } from "lucide-react-native";
+import { MessageCircleOff, X } from "lucide-react-native";
 
 import { haptic } from "@/lib/haptics";
 import { pickReaction, type Reaction } from "@/lib/reactions/pick";
@@ -11,6 +11,8 @@ import { decide, newRun, type AnswerCtx, type Run } from "@/lib/reactions/trigge
 import { settingsStore, updateSettings } from "@/lib/settings";
 import { createStore } from "@/lib/store";
 import { curves, dur } from "@/motion";
+import { Soch } from "@/soch";
+import { SOCH_SHOW_MS, sochLine, sochMood, sochPlaceFor, whoShows, type SochPlace, type SochRound } from "@/soch/places";
 import { useTheme } from "@/theme";
 import { T } from "./text";
 
@@ -30,7 +32,11 @@ import { T } from "./text";
 export type { AnswerCtx, Mood };
 export { moodForScore };
 
-type Shown = Reaction & { key: number };
+/** A cat or dog sticker with its line, or Soch (`soch` is his place) with his. */
+type Shown = (Reaction | { mood: Mood; line: string; soch: SochPlace }) & { key: number };
+/** The kind of round, and what the question (or finished round) is about. Soch only joins when both are given. */
+export type SochCtx = { round?: SochRound; about?: string; /** The questions shown on the finished round's own screen. */ beside?: string };
+let lastSoch = 0;
 const store = createStore<{ shown: Shown | null }>({ shown: null });
 let lastAt = 0;
 let seq = 0;
@@ -45,6 +51,7 @@ export const SHOW_MS = 10_000;
 export const SETTLE_MS = 320;
 
 const on = () => settingsStore.get().reactions;
+const sochOn = () => settingsStore.get().soch !== false;
 
 function show(mood: Mood) {
   if (!on()) return;
@@ -58,11 +65,28 @@ function show(mood: Mood) {
   }, SETTLE_MS);
 }
 
+/** Soch, or a sticker, or nobody (soch/places decides, as on the website). */
+function showFor(mood: Mood, why: Parameters<typeof whoShows>[0]["why"], ctx: SochCtx = {}) {
+  const now = Date.now();
+  const who = whoShows({ why, ...ctx, sochOn: sochOn(), funnyOn: on(), lastSochAt: lastSoch, now, rand: Math.random });
+  if (who === "sticker") return show(mood);
+  if (who !== "soch") return;
+  lastAt = lastSoch = now;
+  const place = sochPlaceFor(mood, why === "end");
+  const mine = gen;
+  setTimeout(() => {
+    if (mine !== gen || !sochOn()) return;
+    const line = sochLine(place, Math.random);
+    store.set({ shown: { mood, line, soch: place, key: ++seq } });
+    AccessibilityInfo.announceForAccessibility(`Soch says: ${line}`);
+  }, SETTLE_MS);
+}
+
 export const reactions = {
   /** Show one now (no throttle), e.g. a round's end. */
-  show(mood: Mood) {
+  show(mood: Mood, ctx?: SochCtx) {
     lastAt = 0;
-    show(mood);
+    showFor(mood, "end", ctx);
   },
   /** Close the one on screen. With no key, also cancel one still waiting. */
   dismiss(key?: number) {
@@ -83,7 +107,7 @@ export const reactions = {
   /** Tests only. */
   reset() {
     gen++;
-    lastAt = 0;
+    lastAt = lastSoch = 0;
     store.set({ shown: null });
   },
 };
@@ -93,18 +117,19 @@ export const reactions = {
  * marked answer: it plays the right/wrong haptic and may show a sticker; it
  * never changes the score. Pass `{ timed: true }` while a clock runs and
  * `{ partial: true }` for a near miss. `finish` at the end always shows one.
+ * Name the `round` where Soch may join (soch/places); without it he never does.
  */
-export function useReactions() {
+export function useReactions(round?: SochRound) {
   const run = React.useRef<Run>(newRun());
   return React.useMemo(
     () => ({
       /** `feel: false` where the screen already buzzes for the answer (VerdictBand does). */
-      answer(right: boolean, ctx: AnswerCtx = {}, feel = true) {
+      answer(right: boolean, ctx: AnswerCtx & { about?: string } = {}, feel = true) {
         if (feel && right) haptic.success();
         else if (feel) haptic.wrong();
-        const d = decide(run.current, right, ctx, { now: Date.now(), lastShownAt: lastAt, rand: Math.random, enabled: on() });
+        const d = decide(run.current, right, ctx, { now: Date.now(), lastShownAt: lastAt, rand: Math.random, enabled: on() || sochOn() });
         run.current = d.run;
-        if (d.mood) show(d.mood);
+        if (d.mood && d.why) showFor(d.mood, d.why, { round, about: ctx.about });
       },
       finish(outcome: "won" | "lost" | "mixed") {
         reactions.show(outcome === "won" ? "streak" : outcome === "lost" ? "wrong" : "near");
@@ -113,7 +138,7 @@ export function useReactions() {
         run.current = newRun();
       },
     }),
-    [],
+    [round],
   );
 }
 
@@ -121,15 +146,15 @@ export function useReactions() {
  * The end of a round outside the games (study checks, map practice): shows
  * the end sticker once per `seed`. Renders nothing itself.
  */
-export function EndReaction({ right, total, mood, seed = "" }: { right?: number; total?: number; mood?: Mood; seed?: string | number }) {
+export function EndReaction({ right, total, mood, seed = "", round, about, beside }: SochCtx & { right?: number; total?: number; mood?: Mood; seed?: string | number }) {
   const m = mood ?? moodForScore(right ?? 0, total ?? 0);
   const key = `${m}|${seed}`;
   const done = React.useRef<string | null>(null);
   React.useEffect(() => {
     if (done.current === key) return;
     done.current = key;
-    reactions.show(m);
-  }, [key, m]);
+    reactions.show(m, { round, about, beside });
+  }, [key, m, round, about, beside]);
   return null;
 }
 
@@ -167,6 +192,7 @@ const EXIT_MS = dur.exit;
 function Popup({ r, bottom }: { r: Shown; bottom: number }) {
   const c = useTheme();
   const reduce = useReducedMotion();
+  const soch = "soch" in r ? r.soch : null;
   const good = GOOD_MOODS.has(r.mood);
   // Sticker: tilts in and stamps down flat (no overshoot). Bubble: slides in a moment later.
   const art = useSharedValue(0);
@@ -190,13 +216,15 @@ function Popup({ r, bottom }: { r: Shown; bottom: number }) {
   React.useEffect(() => {
     art.set(withTiming(1, { duration: reduce ? dur.state : dur.reflow, easing: curves.out }));
     bub.set(reduce ? withTiming(1, { duration: dur.state }) : withDelay(150, withTiming(1, { duration: dur.enter, easing: curves.out })));
-    const t = setTimeout(leave, SHOW_MS);
+    const t = setTimeout(leave, soch ? SOCH_SHOW_MS : SHOW_MS);
     return () => clearTimeout(t);
-  }, [art, bub, reduce, leave]);
+  }, [art, bub, reduce, leave, soch]);
 
   const boxStyle = useAnimatedStyle(() => ({ opacity: 1 - out.value, transform: reduce ? [] : [{ translateY: out.value * 6 }] }));
   const artStyle = useAnimatedStyle(() => {
     const p = art.value;
+    // Soch comes up softly; a sticker tilts in and stamps down.
+    if (soch) return { opacity: p, transform: [{ translateY: reduce ? 0 : 16 * (1 - p) }] };
     if (reduce) return { opacity: p, transform: [{ rotate: "-4deg" }] };
     return { opacity: p, transform: [{ translateY: -10 * (1 - p) }, { rotate: `${-18 + 14 * p}deg` }, { scale: 1.28 - 0.28 * p }] };
   });
@@ -206,7 +234,6 @@ function Popup({ r, bottom }: { r: Shown; bottom: number }) {
     return { opacity: p, transform: [{ translateX: 10 * (1 - p) }, { scale: 0.96 + 0.04 * p }] };
   });
 
-  const w = Math.round((r.sticker.w / r.sticker.h) * STICKER_H);
   const bg = good ? c.successBg : c.card;
   return (
     <Animated.View testID="reaction" style={[{ position: "absolute", right: 12, bottom, left: 12, flexDirection: "row", alignItems: "flex-end", justifyContent: "flex-end" }, boxStyle]} pointerEvents="box-none">
@@ -228,22 +255,23 @@ function Popup({ r, bottom }: { r: Shown; bottom: number }) {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Turn off funny reactions"
+          accessibilityLabel={soch ? "Close" : "Turn off funny reactions"}
           hitSlop={8}
           onPress={() => {
-            updateSettings({ reactions: false });
+            // Soch: X only closes him. The switch in Settings hides him.
+            if (!soch) updateSettings({ reactions: false });
             leave();
           }}
           testID="reaction-off"
           style={{ position: "absolute", top: -14, left: -14, width: 30, height: 30, borderRadius: 15, borderWidth: 2, borderColor: c.ink, backgroundColor: c.card, alignItems: "center", justifyContent: "center" }}
         >
-          <MessageCircleOff size={14} color={c.ink} />
+          {soch ? <X size={14} color={c.ink} /> : <MessageCircleOff size={14} color={c.ink} />}
         </Pressable>
       </Animated.View>
       {/* Tapping the sticker closes it too. */}
       <Animated.View testID="reaction-art" pointerEvents="none" style={[{ marginLeft: 4 }, artStyle]}>
         <Pressable accessible={false} importantForAccessibility="no" onPress={leave} testID="sticker">
-          <Image source={r.sticker.src} style={{ width: w, height: STICKER_H }} resizeMode="contain" accessibilityIgnoresInvertColors />
+          {"soch" in r ? <Soch state={sochMood(r.soch)} size={104} testID="reaction-soch" /> : <Image source={r.sticker.src} style={{ width: Math.round((r.sticker.w / r.sticker.h) * STICKER_H), height: STICKER_H }} resizeMode="contain" accessibilityIgnoresInvertColors />}
         </Pressable>
       </Animated.View>
     </Animated.View>

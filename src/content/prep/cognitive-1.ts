@@ -490,9 +490,9 @@ export const QUESTIONS_1: PrepQuestion[] = [
     passage:
       "Participants performed either a verbal task (remembering a sequence of sentences) or a spatial task (Brooks' matrix task: imagining a path through a grid). Each was performed alone, with articulatory suppression, or with a spatial tapping task. Suppression impaired the verbal task but not the spatial task; tapping impaired the spatial task but not the verbal task.",
     options: [
-      "A single general-purpose short-term store",
+      "One general-purpose short-term memory store",
       "Decay as the cause of forgetting",
-      "Separate verbal and visuospatial subsystems of working memory",
+      "Separate verbal and visuospatial stores",
       "Levels-of-processing theory",
     ],
     answer: 2,
@@ -969,7 +969,7 @@ export const QUESTIONS_1: PrepQuestion[] = [
       "The data show that visual lists are held in the visuospatial sketchpad only",
       "The results show decay in iconic memory",
       "Irrelevant speech disrupts the central executive only",
-      "Visual items are normally recoded into the phonological loop; suppression blocks recoding and rehearsal (removing the word-length effect), and irrelevant speech disrupts the phonological store",
+      "Visual words are normally recoded into the phonological loop",
     ],
     answer: 3,
     explanation:

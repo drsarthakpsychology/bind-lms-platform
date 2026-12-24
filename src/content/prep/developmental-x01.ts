@@ -371,7 +371,7 @@ export const QUESTIONS_X01: PrepQuestion[] = [
       "Infants have adult-like arithmetic using number words",
       "Infants of this age cannot represent hidden objects",
       "Infants simply prefer to look at one doll in all conditions",
-      "Infants expected a particular number of objects after a small addition or subtraction",
+      "Infants expected a certain number of dolls",
     ], 3,
     "Longer looking at the outcome that violated the arithmetic suggests the infants formed an expectation of the correct small number, consistent with tracking up to about three objects. Number words are not involved at 5 months. Representing the hidden doll is needed to show this pattern. The subtraction condition, in which two dolls was the impossible outcome, rules out a general preference for one doll.",
     { exams: NMS, ref: "Wynn 1992" }),
@@ -393,7 +393,7 @@ export const QUESTIONS_X01: PrepQuestion[] = [
     "Which response best corrects the researcher?",
     [
       "The conclusion is correct as stated",
-      "Heritability here is 0.40, but it describes variance in the population, not causes within one child, and does not limit what environments can achieve",
+      "Heritability is about variation in a group, not causes in one child",
       "Heritability here is 0.80, so genes explain almost everything",
       "Heritability cannot be estimated from twin data",
     ], 1,

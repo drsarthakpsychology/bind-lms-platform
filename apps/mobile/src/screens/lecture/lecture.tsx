@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AskHere } from "@/screens/doubts/ask-here";
 import { pushOnce } from "@/api/prefetch";
 import { router, useLocalSearchParams, useNavigation } from "expo-router";
-import { ArrowLeft, ArrowRight, ChevronLeft, FileText, NotebookPen, Play } from "lucide-react-native";
+import { ArrowLeft, ArrowRight, ChevronLeft, FileText, Play } from "lucide-react-native";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -14,7 +14,7 @@ import { messageOf } from "@/api/errors";
 import { outbox } from "@/api/outbox";
 import { keys, useLecture } from "@/api/queries";
 import { api } from "@/auth";
-import { Button, Field, Label, OfflineLine, QuietEmpty, Sheet, Skeleton, StillTrying, Stone, T, TabRow } from "@/ds";
+import { Button, Label, OfflineLine, QuietEmpty, Skeleton, StillTrying, Stone, T, TabRow } from "@/ds";
 import { layerShadow } from "@/ds/layers";
 import { toast } from "@/ds/toast";
 import { streakMoment } from "@/moments/host";
@@ -22,24 +22,17 @@ import { AssignmentPart } from "@/lecture/assignment";
 import { TaskCard } from "@/lecture/task-card";
 import { HandInSlot, type FooterAction } from "@/lecture/handin-ui";
 import { useFullScreen } from "@/lecture/fullscreen";
-import { ProtectedPlayer, clock, type PlayerControl } from "@/lecture/player";
+import { ProtectedPlayer, clock } from "@/lecture/player";
 import { countWatched } from "@/lecture/watched";
 import { config } from "@/lib/config";
 import { createStore } from "@/lib/store";
 import { haptic } from "@/lib/haptics";
 import { beats, DrawInk, Enter, Press, Reveal, StaggerList, StampMark, Swap, useFromRow, useLoadGate } from "@/motion";
 import { askForNotices } from "@/screens/notice-ask";
-import { Group, Pill, Tile } from "@/screens/learn/parts";
+import { Group, Tile } from "@/screens/learn/parts";
 import { fixed, layout, space, useLightStatusBar, useTheme } from "@/theme";
-import { SHOWN } from "@/lib/shown";
 
-/** A part of the lecture and where it starts (seconds). Lectures have no chapters on the website yet, so the tab is hidden (SHOWN.lectureChapters). */
-export type LectureChapter = { at: number; title: string };
-/** A note on the lecture pinned to a time. Hidden until the website keeps them (SHOWN.lectureNotes). */
-export type LectureNote = { id: string; at: number; text: string };
-const NO_CHAPTERS: LectureChapter[] = [];
-
-type Tab = "about" | "chapters" | "notes" | "materials" | "assignment";
+type Tab = "about" | "materials" | "assignment";
 
 const TICK = { t: "path", d: "M5,12.5 L10,17.5 L19,7" } as const;
 
@@ -74,65 +67,6 @@ function MaterialRows({ items, courseId }: { items: Material[]; courseId: string
         <Tile key={m.id} testID={`lecture-material-${m.id}`} icon={FileText} title={m.title} meta={[m.format?.toUpperCase(), sizeLabel(m.sizeBytes)].filter(Boolean).join(" · ") || undefined} onPress={() => pushOnce(`/material/${encodeURIComponent(m.id)}${courseId ? `?course=${encodeURIComponent(courseId)}` : ""}`)} />
       ))}
     </StaggerList>
-  );
-}
-
-/** A time you can tap to jump the video there. */
-function TimeChip({ at, on }: { at: number; on?: boolean }) {
-  const c = useTheme();
-  return (
-    <View style={{ minWidth: 52, height: 30, borderRadius: 12, paddingHorizontal: space[2], backgroundColor: on ? c.ink : c.bg, alignItems: "center", justifyContent: "center" }}>
-      <T v="caption" num maxFontSizeMultiplier={1.2} style={{ color: on ? c.bg : c.ink }}>
-        {clock(at)}
-      </T>
-    </View>
-  );
-}
-
-/** Which chapter the video is in. */
-export function chapterAt(chapters: LectureChapter[], time: number): number {
-  let i = 0;
-  for (let k = 0; k < chapters.length; k++) if (time >= chapters[k]!.at) i = k;
-  return i;
-}
-
-/** The lecture in parts: tap one and the video jumps there. Sample data for now (./mock). */
-function Chapters({ chapters, current, onSeek }: { chapters: LectureChapter[]; current: number; onSeek: (at: number) => void }) {
-  return (
-    <Group>
-      <Label>Jump to a part</Label>
-      <StaggerList style={{ gap: space[2] }}>
-        {chapters.map((ch, i) => (
-          <Tile key={ch.at} testID={`chapter-${i}`} title={ch.title} lead={<TimeChip at={ch.at} on={i === current} />} trailing={i === current ? <Pill tone="ink">Playing</Pill> : undefined} plain accessibilityLabel={`${ch.title}, at ${clock(ch.at)}. Jump there`} onPress={() => onSeek(ch.at)} />
-        ))}
-      </StaggerList>
-    </Group>
-  );
-}
-
-/** Your own notes on this lecture, each pinned to the moment it was written. Hidden until the website keeps them. */
-function Notes({ notes, onSeek, onWrite }: { notes: LectureNote[]; onSeek: (at: number) => void; onWrite: () => void }) {
-  const c = useTheme();
-  return (
-    <Group>
-      <Label>My notes on this lecture</Label>
-      <StaggerList style={{ gap: space[2] }}>
-        {notes.map((n) => (
-          <Stone key={n.id} testID={`lecture-note-${n.id}`} pad={space[3] + 2}>
-            <View style={{ gap: space[2] }}>
-              <T v="reading">{n.text}</T>
-              <Press accessibilityRole="button" accessibilityLabel={`Jump to ${clock(n.at)}`} onPress={() => onSeek(n.at)} hitSlop={10} innerStyle={{ flexDirection: "row", alignItems: "center", gap: space[2], alignSelf: "flex-start" }}>
-                <TimeChip at={n.at} />
-                <T v="small" tone="link">
-                  Watch this part
-                </T>
-              </Press>
-            </View>
-          </Stone>
-        ))}
-      </StaggerList>
-      <Button kind="quiet" label="Write a note here" icon={<NotebookPen size={18} color={c.ink} />} onPress={onWrite} testID="lecture-note-add" />
-    </Group>
   );
 }
 
@@ -193,14 +127,6 @@ export function LectureScreen() {
   );
   const lastSent = React.useRef(0);
   const last = React.useRef({ t: 0, d: 0 });
-  // Chapters and notes (hidden until the website has them): jump the video, and know which part is playing.
-  const control = React.useRef<PlayerControl | null>(null);
-  const [chapter, setChapter] = React.useState(0);
-  const [notes, setNotes] = React.useState<LectureNote[]>([]);
-  // The time a new note is pinned to, taken when the note sheet opens (null: closed).
-  const [writing, setWriting] = React.useState<number | null>(null);
-  const [draft, setDraft] = React.useState("");
-  const chapters = NO_CHAPTERS;
   const scroller = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   // The Assignment tab's hand-in button lives in the pinned footer.
   const [footer] = React.useState(() => createStore<{ action: FooterAction | null; owner: object | null }>({ action: null, owner: null }));
@@ -214,7 +140,8 @@ export function LectureScreen() {
   const navigation = useNavigation();
   React.useEffect(() => {
     // No swipe-back out of the lecture while the video fills the screen (Back leaves full screen first).
-    navigation.setOptions({ gestureEnabled: !fs.full });
+    // iPhone also puts its home line away over the video.
+    navigation.setOptions({ gestureEnabled: !fs.full, autoHideHomeIndicator: fs.full });
   }, [navigation, fs.full]);
 
   const save = React.useCallback(
@@ -228,12 +155,10 @@ export function LectureScreen() {
   const onTime = React.useCallback(
     (t: number, d: number, playing: boolean) => {
       last.current = { t, d };
-      const now = chapterAt(chapters, t);
-      setChapter((was) => (was === now ? was : now));
       if (playing && Math.abs(t - lastSent.current) >= config.progressPingMs / 1000) save(t, d);
       if (!playing && t !== lastSent.current) save(t, d);
     },
-    [save, chapters],
+    [save],
   );
   // Save where they stopped when leaving the screen.
   React.useEffect(
@@ -245,24 +170,6 @@ export function LectureScreen() {
     [save, qc],
   );
 
-  const seek = (at: number) => {
-    haptic.select();
-    if (control.current) {
-      control.current.seek(at);
-      control.current.play();
-      setChapter(chapterAt(chapters, at));
-    } else toast.show("Press play first, then pick a part.");
-  };
-  const saveNote = () => {
-    const text = draft.trim();
-    if (!text) return;
-    const at = writing ?? 0;
-    setNotes((n) => [...n, { id: `mine-${n.length}`, at, text }]);
-    setDraft("");
-    setWriting(null);
-    haptic.success();
-    toast.show("Note added");
-  };
   const back = () => (router.canGoBack() ? router.back() : router.replace("/"));
   const go = (id: string) => router.replace(`/lecture/${encodeURIComponent(id)}`);
 
@@ -299,7 +206,7 @@ export function LectureScreen() {
   // The skeleton only after 120ms, then at least 380ms (no grey flash).
   const gate = useLoadGate(!!l || q.isError);
   const tabs: { id: Tab; name: string }[] = l
-    ? [{ id: "about", name: "About" }, ...(l.hasVideo && SHOWN.lectureChapters && chapters.length ? [{ id: "chapters" as Tab, name: "Chapters" }] : []), ...(l.hasVideo && SHOWN.lectureNotes ? [{ id: "notes" as Tab, name: "Notes" }] : []), ...(l.materials.length && !l.hasVideo ? [{ id: "materials" as Tab, name: "Materials" }] : []), ...(l.assignment ? [{ id: "assignment" as Tab, name: l.assignment.kind ? "Your task" : "Assignment" }] : [])]
+    ? [{ id: "about", name: "About" }, ...(l.materials.length && !l.hasVideo ? [{ id: "materials" as Tab, name: "Materials" }] : []), ...(l.assignment ? [{ id: "assignment" as Tab, name: l.assignment.kind ? "Your task" : "Assignment" }] : [])]
     : [];
   const watched = l ? l.progress.completed || done : false;
   const blockedByAssignment = !!l?.requiresAssignment && !l.assignment?.submission;
@@ -318,7 +225,7 @@ export function LectureScreen() {
           </T>
         </View>
         {l?.hasVideo ? (
-          <ProtectedPlayer lessonId={lessonId} onTime={onTime} intro={{ number: l.number, week: l.week }} full={fs.full} onFull={fs.toggle} control={control} />
+          <ProtectedPlayer lessonId={lessonId} onTime={onTime} intro={{ number: l.number, week: l.week }} full={fs.full} onFull={fs.toggle} />
         ) : l ? (
           <View style={{ aspectRatio: 16 / 9, alignItems: "center", justifyContent: "center", padding: space[5] }}>
             <T center style={{ color: fixed.onVideo }}>
@@ -385,8 +292,6 @@ export function LectureScreen() {
                   ) : null}
                 </>
               ) : null}
-              {tab === "chapters" ? <Chapters chapters={chapters} current={chapter} onSeek={seek} /> : null}
-              {tab === "notes" ? <Notes notes={notes} onSeek={seek} onWrite={() => setWriting(Math.floor(last.current.t))} /> : null}
               {tab === "materials" ? <MaterialRows items={l.materials} courseId={l.courseId} /> : null}
               {tab === "assignment" ? (
                 <HandInSlot.Provider value={setHandIn}>
@@ -411,15 +316,6 @@ export function LectureScreen() {
               {l.next && (done || !(watched && tab !== "assignment")) ? <Button kind="text" label="Next" icon={<ArrowRight size={18} color={c.link} />} onPress={() => go(l.next!.id)} testID="lecture-next" /> : null}
             </View>
           </View>
-          <Sheet open={writing !== null} onClose={() => setWriting(null)} title="A note on this lecture" testID="lecture-note-sheet">
-            <View style={{ gap: space[4] }}>
-              <T v="small" tone="muted" num>
-                Pinned at {clock(writing ?? 0)}.
-              </T>
-              <Field label="Your note" area value={draft} onChangeText={setDraft} placeholder="What to remember from this part" maxLength={2000} testID="lecture-note-text" />
-              <Button label="Add note" disabled={!draft.trim()} onPress={saveNote} testID="lecture-note-save" />
-            </View>
-          </Sheet>
         </Reveal>
       ) : q.isError ? (
         <View style={{ padding: layout.gutter }}>

@@ -17,12 +17,12 @@ import type {
   ClinicOpdStudentPatch,
   ClinicOpdUpdate,
 } from "@/lib/app-api/contract";
-import { cohortStudents, fetchAll, must, namesOf, studentCohort, type Db } from "../data";
-import { missingOpdPrefs, startDateFor, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
+import { isOfflineCase, toSendOf } from "../case-count";
+import { cohortStudents, fetchAll, loadBundle, must, myVisits, namesOf, quotaFor, studentCohort, type Db } from "../data";
+import { missingOpdPrefs, shiftShown, startDateFor, type OpdStartRuleRow, type OpdStudentRow, type OpdStudentStaffRow } from "../opd-store";
 import { addDays, daysBetween, hhmm, instant, isDate, localDate, weekday } from "../time";
 import { batchOfKind } from "../timetable";
 import { timesOf } from "../teams";
-import type { SessionRow } from "../types";
 import { boardRowOf, durationOf, rulesView } from "./board";
 import { cohortCompleted, completedText, markOpdDirty, notReadyFail, opdSettingsRaw, OPD_NOT_READY, readyOpd, softOpd, type DirtyReason } from "./guard";
 import { MAX_SELF_DAYS, rangeView, readRanges, shown } from "./away-ranges";
@@ -56,6 +56,9 @@ async function notCompleted(db: Db, cohortId: string): Promise<void> {
 /** Keeps the older time-of-day pick in step (older app builds read it): morning or evening only. */
 async function syncOldBatch(db: Db, cohortId: string, userId: string, shift: ClinicOpdShift | null | undefined, actor: string): Promise<void> {
   if (shift !== "morning" && shift !== "evening") return;
+  // In a team the time is the team's: a student's changed answer is a wish for the next schedule. An admin's change counts.
+  const team = actor !== userId ? null : softOpd(await db.from("clinic_team_members").select("team_id").eq("cohort_id", cohortId).eq("user_id", userId).maybeSingle(), null as { team_id: string } | null);
+  if (team) return;
   await db.from("clinic_opd_prefs").upsert({ user_id: userId, cohort_id: cohortId, batch: shift, set_by: actor, updated_at: new Date().toISOString() }, { onConflict: "user_id,cohort_id" });
 }
 
@@ -321,45 +324,28 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
   const { cohortId, raw, profile } = m;
   const today = localDate(now);
   const own = (t: string) => db.from(t).select("*").eq("cohort_id", cohortId).eq("user_id", userId);
-  const [starts, pref, quota, extras, days, logs, sessions] = await Promise.all([
+  const [starts, pref, days, b] = await Promise.all([
     softOpd(await db.from("clinic_opd_start_rules").select("*").eq("cohort_id", cohortId), [] as OpdStartRuleRow[]),
     must(await own("clinic_opd_prefs").maybeSingle(), null as { batch: ClinicBatch } | null),
-    must(await own("clinic_case_quotas").maybeSingle(), null as { base: number | null } | null),
-    fetchAll<{ count: number }>(() => own("clinic_case_extras")),
     fetchAll<{ id: string; date: string; batch: ClinicBatch; pinned?: boolean | null }>(() => own("clinic_opd_assignments").eq("state", "published").gte("date", today).order("date")),
-    fetchAll<{ assignment_id: string; cases: number; absent: boolean }>(() => own("clinic_case_logs")),
-    fetchAll<SessionRow>(() => db.from("clinic_sessions").select("*").contains("cohort_ids", [cohortId]).gte("date", today).order("date")),
+    loadBundle(db, cohortId, userId, { now }),
   ]);
   const [records, awayRows, events, teamRow] = await Promise.all([
-    (async () => softOpd(await allRows(() => own("clinic_case_records").order("id")), [] as { id: string; source: string; completion: string; assignment_id: string | null; paper_due_on: string | null }[]) ?? [])(),
+    (async () => softOpd(await allRows(() => own("clinic_case_records").order("id")), [] as { id: string; source: string; completion: string; paper_due_on: string | null }[]) ?? [])(),
     (async () => softOpd(await own("clinic_opd_away"), [] as { date: string; kind: "away" | "blocked" }[]) ?? [])(),
     (async () => softOpd(await own("clinic_opd_events").eq("entity", "assignment").order("created_at", { ascending: false }).limit(10), [] as EventRow[]) ?? [])(),
     (async () => softOpd(await own("clinic_team_members").maybeSingle(), null as { team_id: string } | null))(),
   ]);
 
-  // Cases: records, plus logs that have none yet.
-  const withRec = new Set(records.map((r) => r.assignment_id).filter(Boolean));
-  // An OPD day's cases count once the admin accepted its case PDF (that writes the log).
-  const accepted = new Set(logs.map((l) => l.assignment_id));
-  const live = records.filter((r) => r.completion !== "void" && (r.source !== "opd" || !r.assignment_id || accepted.has(r.assignment_id)));
-  let done = live.length;
-  for (const l of logs) if (!l.absent && !withRec.has(l.assignment_id)) done += Math.max(0, Math.floor(Number(l.cases) || 0));
-  const offline = live.filter((r) => r.source !== "opd").length;
-  const required = typeof quota?.base === "number" ? Math.max(0, quota.base + extras.reduce((a, e) => a + (Number(e.count) || 0), 0)) : 0;
+  // Cases and what is still to send: the same count as My cases, the admin's lists and the certificate (../case-count.ts).
+  const { logs, sessions } = b;
+  const visits = myVisits(b, userId, today);
+  const { total: required, done, extras } = quotaFor(b, userId, visits);
+  const offline = (b.offline ?? []).filter(isOfflineCase).length;
   const remaining = Math.max(0, required - done);
-  const extraN = required ? extras.reduce((a, e) => a + (Number(e.count) || 0), 0) : 0;
-
-  // Papers (a case with no paper uploaded yet is due by its date; changes asked).
-  const papers = softOpd(await allRows(() => own("clinic_case_papers").order("id")), [] as { case_id: string; kind: string; status: string }[]) ?? [];
-  const uploaded = new Set(papers.filter((p) => p.kind === "case" && ["submitted", "under_review", "approved"].includes(p.status)).map((p) => p.case_id));
-  let due = 0;
-  let overdue = 0;
-  for (const r of live) {
-    if (!r.paper_due_on || uploaded.has(r.id)) continue;
-    if (today > r.paper_due_on) overdue++;
-    else due++;
-  }
-  const changes = papers.filter((p) => p.status === "changes_requested").length;
+  const extraN = extras.reduce((n, x) => n + x.count, 0);
+  const papers = softOpd(await allRows(() => own("clinic_case_papers").order("id")), [] as { case_id: string; kind: string; status: string; version: number }[]) ?? [];
+  const { due, overdue, changes } = toSendOf({ visits, records, papers, today });
 
   const loggedIds = new Set(logs.map((l) => l.assignment_id));
   const times = timesOf(raw);
@@ -389,7 +375,7 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
     .filter((d) => !loggedIds.has(d.id))
     .map((d) => ({ assignmentId: d.id, date: d.date, batch: d.batch, ...sessionTime(d.date, d.batch), pinned: Boolean(d.pinned), teamMates: mates.get(`${d.date}|${d.batch}`) ?? 0, teamMateNames: mateNames.get(`${d.date}|${d.batch}`) ?? [] }));
 
-  const shift = (profile.shift ?? pref?.batch ?? null) as ClinicOpdShift | null;
+  const shift = shiftShown<ClinicOpdShift>({ inTeam: Boolean(teamRow?.team_id), answer: profile.shift, pick: pref?.batch });
   // The OPD dates the admin set (one source: the settings, else the newest round's).
   const win = await opdWindow(db, cohortId, raw);
   const datesSet = windowSet(win);
@@ -447,7 +433,8 @@ export async function myOpdPlan(db: Db, userId: string, cohort: string | null | 
     papers: { due, overdue, changes },
     updates,
     availability: {
-      shift,
+      // Their own answer, for the form.
+      shift: (profile.shift ?? pref?.batch ?? null) as ClinicOpdShift | null,
       durationKey: profile.duration_key,
       durationWeeks: profile.duration_weeks,
       away: awayRows.filter((a) => a.kind === "away" && a.date >= today).map((a) => a.date).sort(),

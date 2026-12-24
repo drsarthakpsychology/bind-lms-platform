@@ -18,13 +18,14 @@ import { BOARD_OFF } from "./board";
 import { TimeField } from "./session-day";
 import { ClinicLoaded, ClinicSectionsSkeleton, LineRow, Pills, Stepper } from "./kit";
 import { OpdListGroup } from "./opd-prefs";
+import { Planner } from "./planner";
 
 /**
  * The planner's rules of one cohort, as on the website's board settings: when
  * it plans by itself, the limits that keep days steady, case papers, and the
  * OPD start date for each internship length. Saving sends only what changed
- * and offers Undo. A View Admin sees the values only. The mode (Off, Show me
- * first, On) stays on the board.
+ * and offers Undo. A View Admin sees the values only. Automatic planning
+ * (Off, Show me first, On) is last, and asks before it is turned on.
  */
 
 const DAYS = WEEKDAY_NAMES.map((d, i) => ({ id: String(i), name: d.slice(0, 3) }));
@@ -144,13 +145,13 @@ function StartRules({ b, canAct }: { b: Board; canAct: boolean }) {
     <Group title="When OPD starts" testID="rules-start">
       <Panel style={{ gap: space[3] }}>
         <T v="small" tone="muted">
-          {"No OPD day before the start date for the internship length. Empty: the cohort's OPD start date. A date set on one student wins."}
+          {"No OPD day before the start date for the internship length. Empty: the batch's OPD start date. A date set on one student wins."}
         </T>
         {START_KEYS.map((k) =>
           canAct ? (
-            <DateField key={k} label={startLabel(k)} value={dates[k]} onChange={(v) => setDates((x) => ({ ...x, [k]: v }))} optional="The cohort's OPD start date" testID={`rules-start-${k}`} />
+            <DateField key={k} label={startLabel(k)} value={dates[k]} onChange={(v) => setDates((x) => ({ ...x, [k]: v }))} optional="The batch's OPD start date" testID={`rules-start-${k}`} />
           ) : (
-            <Row key={k} title={startLabel(k)} trailing={was[k] ? dateLabel(was[k]) : "Cohort start"} testID={`rules-start-${k}`} />
+            <Row key={k} title={startLabel(k)} trailing={was[k] ? dateLabel(was[k]) : "Batch start"} testID={`rules-start-${k}`} />
           ),
         )}
         {canAct && changed ? (
@@ -222,17 +223,18 @@ function RulesBody({ b }: { b: Board }) {
       <StartRules key={JSON.stringify(b.rules.startRules)} b={b} canAct={canAct} />
       <ChoicesLock key={`${b.rules.choicesLockOn ?? "none"}|${b.rules.choicesLockAt ?? ""}`} b={b} canAct={canAct} />
       {canAct ? <OpdListGroup b={b} /> : null}
+      <Planner b={b} canAct={canAct} />
     </View>
   );
 }
 
-/** Planner rules: reached from the OPD board's automatic planning. */
+/** Step 1 of OPD: the list, the dates, the numbers and, last, automatic planning. */
 export function AdminOpdRulesScreen() {
   const q = useBoard();
   const { refresh, refreshing } = useRefreshAdmin();
   return (
-    <Screen testID="admin-opd-rules" title="Planner rules" onRefresh={refresh} refreshing={refreshing}>
-      <ClinicLoaded admin q={q} what="the planner rules" skeleton={<ClinicSectionsSkeleton sections={3} rows={3} button />}>
+    <Screen testID="admin-opd-rules" title="OPD list and dates" onRefresh={refresh} refreshing={refreshing}>
+      <ClinicLoaded admin q={q} what="the OPD list and dates" skeleton={<ClinicSectionsSkeleton sections={3} rows={3} button />}>
         {(d) => (d.ready ? <RulesBody b={d} /> : <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="rules-off" />)}
       </ClinicLoaded>
     </Screen>

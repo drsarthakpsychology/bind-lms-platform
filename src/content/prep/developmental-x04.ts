@@ -145,7 +145,7 @@ export const QUESTIONS_X04: PrepQuestion[] = [
 
   mcq("devx-177", "research-designs", 2,
     "The Avon Longitudinal Study of Parents and Children (ALSPAC) is notable because it",
-    ["it studied only twins born in the same hospital", "it enrolled about 14,000 pregnant women in Avon", "it is a cross-sectional survey of Indian adolescents", "it followed gifted children chosen by their teachers"], 1,
+    ["studied only twins born in the same hospital", "enrolled about 14,000 pregnant women in Avon", "is a cross-sectional survey of Indian adolescents", "followed gifted children chosen by their teachers"], 1,
     "ALSPAC, the 'Children of the 90s' study, enrolled pregnant women in the Avon area and has followed the children, parents and now grandchildren with repeated measures and biological samples. It is not a twin study. It is longitudinal and British, not a cross-sectional Indian survey. Following gifted children describes Terman's study.",
     { exams: NM, ref: "Boyd et al. 2013; Fraser et al. 2013" }),
 
@@ -358,7 +358,7 @@ export const QUESTIONS_X04: PrepQuestion[] = [
       "Hippocampal shrinkage in later life cannot be changed",
       "Stretching is more effective than walking",
       "The groups differed before the study began",
-      "Aerobic exercise can reverse typical age-related hippocampal loss over a year",
+      "Aerobic exercise can reverse some hippocampal loss",
     ], 3,
     "Random assignment and opposite changes in the two groups indicate that aerobic exercise caused hippocampal growth, roughly offsetting one to two years of typical age-related loss, with links to memory and growth factors. 'Cannot be changed' is contradicted. The stretching group lost volume. Random assignment makes large pre-existing differences unlikely.",
     { exams: NM, ref: "Erickson et al. 2011" }),
@@ -368,7 +368,7 @@ export const QUESTIONS_X04: PrepQuestion[] = [
     "Which statement is correct under the Act?",
     [
       "The directive becomes void as soon as she lacks capacity",
-      "The treating team should generally follow the directive, and the nominated representative supports her in decisions",
+      "The team generally follows the directive, with the niece's support",
       "Her son automatically overrides both the directive and the niece",
       "Advance directives are not recognised in Indian mental health law",
     ], 1,

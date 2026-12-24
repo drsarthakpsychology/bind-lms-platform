@@ -489,7 +489,7 @@ export const PART: PrepQuestion[] = [
     [
       "Nothing can be recorded until he agrees to speak",
       "Only his orientation, by asking yes-or-no questions",
-      "Appearance, behaviour, motor signs, response to commands and any written replies",
+      "Appearance, behaviour, motor signs and response to commands",
       "Thought content, inferred from the reason for police referral",
     ],
     2,

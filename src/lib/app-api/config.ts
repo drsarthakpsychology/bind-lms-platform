@@ -67,8 +67,28 @@ export function tooOld(appVersion: string | null | undefined, env: Record<string
   return compareVersions(v, minSupportedVersion(env)) < 0;
 }
 
-export function storeUrls() {
-  return { android: `https://play.google.com/store/apps/details?id=${APP_RULES.androidPackage}`, ios: null as string | null };
+/** Set APP_PLAY_LIVE=1 on Vercel the day the Play Store page is public. Until then students get the app from our own /app page. */
+const playLive = (env: Record<string, string | undefined>) => (env.APP_PLAY_LIVE ?? "").trim() === "1";
+
+/** Where an app gets its newer version. iPhone: the App Store page, null until
+ * APPLE_APP_ID is set on Vercel: the number App Store Connect shows as "Apple ID" for the app. */
+export function storeUrls(env: Record<string, string | undefined> = process.env): { android: string; ios: string | null } {
+  const ios = (env.APPLE_APP_ID ?? "").trim().replace(/^id/i, "");
+  return {
+    android: playLive(env) ? `https://play.google.com/store/apps/details?id=${APP_RULES.androidPackage}` : `${appUrl()}/app`,
+    ios: /^\d{6,12}$/.test(ios) ? `https://apps.apple.com/app/id${ios}` : null,
+  };
+}
+
+/**
+ * "New version ready", for the build that asks: only when a newer APK can be downloaded right now
+ * (`published` is the build number on /app). A build from before 24 Dec 2026 sends no number and
+ * gets null, and so does iPhone. Once the Play page is live, Play updates the app by itself.
+ */
+export function updateFor(req: { build: string | null; platform: string | null }, published: number | null, env: Record<string, string | undefined> = process.env): { build: number; url: string } | null {
+  const mine = (req.build ?? "").trim();
+  if (!/^\d{1,9}$/.test(mine) || (req.platform ?? "").trim().toLowerCase() !== "android" || playLive(env)) return null;
+  return published !== null && published > Number(mine) ? { build: published, url: storeUrls(env).android } : null;
 }
 
 export function supportContacts() {
@@ -89,7 +109,7 @@ export function buildConfig(now = new Date(), env: Record<string, string | undef
     apiVersion: "v1",
     minSupportedVersion: minSupportedVersion(env),
     latestVersion: latestVersion(env),
-    storeUrl: storeUrls(),
+    storeUrl: storeUrls(env),
     notice: notice || null,
     security: {
       pinLength: APP_RULES.pinLength,

@@ -75,7 +75,7 @@ describe("Patient decisions, graded on the server", () => {
     expect(mock.log().some((l) => l.path.startsWith("/save") && JSON.stringify(l.body).includes("wwyd"))).toBe(false);
   });
 
-  it("XP shows as the server paid it", async () => {
+  it("the old XP is never shown, only how many were right", async () => {
     const real = PA.play;
     jest.spyOn(PA, "play").mockImplementation(async (game: string, action: string, ...args: unknown[]) => {
       const out = (await real(game, action, ...args)) as { reveal?: WwydReveal };
@@ -88,7 +88,8 @@ describe("Patient decisions, graded on the server", () => {
     await press("player-check");
     await waitFor(() => expect(screen.getByTestId("verdict")).toBeTruthy());
     // The HUD sits behind the open verdict sheet.
-    expect(screen.getByText("+30", { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId("ask-here-open", { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByText(/\+30/, { includeHiddenElements: true })).toBeNull();
   });
 
   it("an earlier first answer kept on the server is marked as the pick, not the one tapped now", async () => {

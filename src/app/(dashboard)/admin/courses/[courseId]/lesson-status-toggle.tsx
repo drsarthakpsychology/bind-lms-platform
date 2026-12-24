@@ -10,8 +10,8 @@ export type LessonStatus = "hidden" | "live" | "unlocked";
 
 const OPTIONS: { value: LessonStatus; label: string }[] = [
   { value: "hidden", label: "Hidden" },
-  { value: "live", label: "Yet to be live" },
-  { value: "unlocked", label: "Unlocked" },
+  { value: "live", label: "Coming soon" },
+  { value: "unlocked", label: "Open" },
 ];
 
 /**

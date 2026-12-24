@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { filterButton, filterChoices, pickFilter } from "@/components/filters/testing";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -91,11 +92,10 @@ describe("live attendance: finding a student", () => {
 
   it("the state chips carry the counts and narrow the list; one count line replaces the figures", () => {
     setup();
-    const chips = within(screen.getByRole("group", { name: "Show" }));
-    expect(chips.getAllByRole("button").map((b) => b.textContent)).toEqual(["Everyone 5", "Missing 2", "In now 2", "Late 1", "Left 0", "On leave 1"]);
-    fireEvent.click(chips.getByRole("button", { name: /Missing/ }));
+    expect(filterChoices("Show")).toEqual(["Everyone 5", "Missing 2", "In now 2", "Late 1", "Left 0", "On leave 1"]);
+    pickFilter(/Missing/);
     expect(names()).toEqual(["Dev Shah", "Zoya Khan"]);
-    expect(chips.getByRole("button", { name: /Missing/ }).getAttribute("aria-pressed")).toBe("true");
+    expect(filterButton().getAttribute("aria-label")).toBe("Filter, 1 on: Missing");
     // The line says what it counts: came (ever checked in), in now, left.
     expect(screen.getByText("2 of 4 came")).toBeTruthy();
     expect(screen.getByText(/2 in now, 0 left\./)).toBeTruthy();
@@ -117,7 +117,7 @@ describe("live attendance: finding a student", () => {
     try {
       setup();
       type("as");
-      fireEvent.click(screen.getByRole("button", { name: /Missing/ }));
+      pickFilter(/Missing/);
       await act(async () => {
         await vi.advanceTimersByTimeAsync(300);
       });
@@ -228,7 +228,7 @@ describe("live attendance: marking at the desk", () => {
     vi.useFakeTimers();
     try {
       const { load } = setup();
-      fireEvent.click(screen.getByRole("button", { name: /Missing/ }));
+      pickFilter(/Missing/);
       fireEvent.click(within(screen.getByRole("table")).getAllByRole("button", { name: /^More for / })[0]!);
       const note = screen.getAllByRole("textbox", { name: "Note for Dev Shah" })[0]!;
       fireEvent.change(note, { target: { value: "phone dead" } });

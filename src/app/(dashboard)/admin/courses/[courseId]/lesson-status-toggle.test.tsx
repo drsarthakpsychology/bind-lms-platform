@@ -13,10 +13,10 @@ const pressed = () => screen.getAllByRole("button").find((b) => b.getAttribute("
 describe("lesson status answers on the tap", () => {
   it("the chosen status lights at once and stays with Saved", async () => {
     render(<LessonStatusToggle lessonId="l" courseId="c" status="hidden" />);
-    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Unlocked" })));
-    expect(pressed()).toBe("Unlocked");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Open" })));
+    expect(pressed()).toBe("Open");
     await act(async () => answers.shift()!({}));
-    expect(pressed()).toBe("Unlocked");
+    expect(pressed()).toBe("Open");
     expect(screen.getByText("Saved")).toBeInTheDocument();
   });
 
@@ -25,7 +25,7 @@ describe("lesson status answers on the tap", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Hidden" })));
     expect(pressed()).toBe("Hidden");
     await act(async () => answers.shift()!({ error: "Only a Super Admin can do this." }));
-    expect(pressed()).toBe("Yet to be live");
+    expect(pressed()).toBe("Coming soon");
     expect(screen.getByRole("alert").textContent).toBe("Only a Super Admin can do this.");
   });
 });

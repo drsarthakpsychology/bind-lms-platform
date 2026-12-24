@@ -364,7 +364,7 @@ export function SessionEditor({ id, s, cohorts, patch, dayBase, onDone }: { id?:
     const r = await patch(s.id, { ...(p as ClinicSessionPatch), notify }).catch(() => unreachable);
     setBusy(false);
     if (!r.ok) return setErr(r.error);
-    if (p.cohortIds && [...r.data.cohortIds].sort().join() !== [...p.cohortIds].sort().join()) setErr("Saved, but this server cannot change cohorts yet. The cohorts stay as they were.");
+    if (p.cohortIds && [...r.data.cohortIds].sort().join() !== [...p.cohortIds].sort().join()) setErr("Saved, but this server cannot change batches yet. The batches stay as they were.");
     const moved = Boolean(p.date && p.date !== s.date);
     undo.show({
       text: `${editedLine(p, r.data)}${notify ? " Students got a notice." : ""}`,
@@ -418,7 +418,7 @@ export function SessionEditor({ id, s, cohorts, patch, dayBase, onDone }: { id?:
       </div>
       {cohorts.length > 1 ? (
         <fieldset className="flex min-w-0 flex-col gap-1">
-          <legend className="type-small font-semibold">Cohorts</legend>
+          <legend className="type-small font-semibold">Batches</legend>
           <div className="flex flex-wrap gap-x-4">
             {/* Ended batches only while this session still has them. */}
             {cohorts.filter((c) => !(c as { ended?: boolean }).ended || d.cohortIds.includes(c.id)).map((c) => (

@@ -40,7 +40,7 @@ export type StudentRowLite = {
   flags: AttentionFlag[];
 };
 
-const PRESENCE_LABEL: Record<Presence, string> = { now: "On now", today: "Today", week: "This week", quiet: "Quiet 7+ days", never: "Never" };
+const PRESENCE_LABEL: Record<Presence, string> = { now: "On now", today: "Today", week: "This week", quiet: "Not opened for 7 days", never: "Never" };
 const PRESENCE_DOT: Record<Presence, string> = { now: "bg-status-success-fg", today: "bg-link", week: "bg-foreground/50", quiet: "bg-status-pending-fg", never: "bg-foreground/20" };
 
 /**
@@ -66,7 +66,7 @@ function ago(iso: string | null): string {
 
 /** The download. Cells go through the shared safe cell (a name starting with = runs as no formula; +91 numbers stay as they are). */
 export function csv(rows: StudentRowLite[]): string {
-  const head = ["Name", "Roll number", "Email", "Mobile", "Cohorts", "Account", "Last active", "Minutes (7 days)", "Lectures finished", "Lectures available", "Access", "Needs attention"];
+  const head = ["Name", "Roll number", "Email", "Mobile", "Batches", "Account", "Last active", "Minutes (7 days)", "Lectures finished", "Lectures available", "Access", "Needs attention"];
   return [head, ...rows.map((r) => [r.name, r.roll ?? "", r.email, r.mobile ?? "", r.cohorts.map((c) => c.name).join("; "), ACCOUNT_LABEL[r.account], r.lastSeen ?? "", r.min7, r.lecturesDone, r.lecturesAvailable, r.scope === "full" ? "Full" : "Lectures only", r.flags.map((f) => FLAG_LABEL[f]).join("; ")])]
     .map((line) => line.map(csvCell).join(","))
     .join("\n");
@@ -184,12 +184,12 @@ export function StudentTable({ rows, cohorts, canWrite, initialCohort = "", init
           />
         </label>
         <div className="flex flex-wrap items-center gap-2">
-          <select aria-label="Cohort" value={cohort} onChange={(e) => setCohort(e.target.value)} className={select}>
-            <option value="">All cohorts</option>
+          <select aria-label="Batch" value={cohort} onChange={(e) => setCohort(e.target.value)} className={select}>
+            <option value="">All batches</option>
             {cohorts.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
-            <option value="none">Not in a cohort</option>
+            <option value="none">Not in a batch</option>
           </select>
           <select aria-label="Account" value={account} onChange={(e) => setAccount(e.target.value as AccountStatus | "")} className={select}>
             <option value="">Any account state</option>
@@ -277,7 +277,7 @@ export function StudentTable({ rows, cohorts, canWrite, initialCohort = "", init
           <div className="hidden grid-cols-[2rem_minmax(0,2.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-3 border-b-2 border-foreground bg-muted px-4 py-2 text-eyebrow text-muted-foreground lg:grid">
             <span />
             <span>Student</span>
-            <span>Cohort</span>
+            <span>Batch</span>
             <span>Account</span>
             <span>Last active</span>
             <span>Lectures</span>

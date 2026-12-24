@@ -1,5 +1,6 @@
 import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { myStreak } from "@/lib/points/data";
 import { addUsed, BADGES, DAILY_GOALS, dueItems, finishLesson, istToday, isUsed, levelFor, USED_RUNS_MAX, USED_TICKETS_MAX, type LearnState, type Payout } from "@/lib/learn/engine";
 import { findItem, findLesson, UNITS } from "@/lib/learn/content";
 import type { Item } from "@/lib/learn/types";
@@ -124,7 +125,8 @@ export function gradeItem(it: Item, a: SmartAnswer): { correct: boolean; answer:
 
 /* ------------------------------------------------------------ payout */
 
-function payoutView(p: Payout, after: LearnState): SmartPayout {
+/** `days`: days in a row as every other screen counts them (points/data.ts myStreak). */
+function payoutView(p: Payout, after: LearnState, days: number): SmartPayout {
   const lvl = levelFor(after.xp);
   return {
     stars: p.stars,
@@ -133,7 +135,7 @@ function payoutView(p: Payout, after: LearnState): SmartPayout {
     chest: !!p.chest,
     levelUp: p.levelUp ? { to: p.levelUp.to, title: p.levelUp.title } : null,
     newBadges: p.newBadges.filter((b) => BADGES[b]).map((b) => ({ id: b, title: BADGES[b]!.title, icon: BADGES[b]!.icon })),
-    streak: { count: p.streak.count, usedFreeze: p.streak.usedFreeze > 0 },
+    streak: { count: days, usedFreeze: false },
     goalHit: p.goalHit,
     level: { level: lvl.level, title: lvl.title, toNext: lvl.nextTitle ? lvl.toNext : null, nextTitle: lvl.nextTitle },
   };
@@ -320,7 +322,7 @@ export async function smartFinish(p: Profile, lessonId: string, runToken: string
     reviewRight: found ? undefined : answers.filter((a) => a.correct).length,
   };
   const paid = await payOnce(run.n, run.t, (s, today, roll) => finishLesson(s, result, today, roll));
-  return { payout: payoutView(paid.payout, paid.state) };
+  return { payout: payoutView(paid.payout, paid.state, (await myStreak(p.id, paid.state)).days) };
 }
 
 /**
@@ -530,7 +532,7 @@ export async function smartCoachFinish(p: Profile, domainRaw: string, runToken: 
   const maxCombo = maxComboOf(list);
   const { state: after, payout } = await payOnce(run.n, run.t, (s, today, roll) => finishLesson(s, { lessonId: `coach-${domain}`, kind: "coach", answers, maxCombo }, today, roll));
   return {
-    payout: payoutView(payout, after),
+    payout: payoutView(payout, after, (await myStreak(p.id, after)).days),
     changed: answers.map((a) => ({ term: conceptById(a.id)?.term ?? a.id, before: before.get(a.id) ?? 0, after: after.coach.concepts[a.id]?.lvl ?? 0 })),
   };
 }

@@ -339,7 +339,7 @@ const D: Draft[] = [
       "A meta-analysis of 14 RCTs of a mindfulness programme for depressive symptoms reports a pooled standardised mean difference of −0.45 (95% CI −0.62 to −0.28; negative values favour mindfulness), with I² = 12%. The funnel plot looks symmetrical.",
     stem: "Which interpretation is most accurate?",
     options: [
-      "A small-to-moderate effect favouring mindfulness, significant, with low heterogeneity and no clear sign of publication bias",
+      "A small to moderate effect favouring mindfulness, with low heterogeneity",
       "A large effect favouring the control groups",
       "The effect is non-significant, because the interval includes negative values",
       "The heterogeneity is too high to pool the studies",
@@ -450,7 +450,7 @@ const D: Draft[] = [
     options: ["10%", "80%", "85%", "90%"],
     answer: 3,
     explanation:
-      "Percentage agreement = agreements/(agreements + disagreements) × 100 = 45/50 × 100 = 90%. 10% is the disagreement rate, not the agreement rate. 80% and 85% come from subtracting the disagreements twice or similar errors. Percentage agreement is easy to calculate but does not correct for chance agreement.",
+      "Percentage agreement = agreements/(agreements + disagreements) × 100 = 45/50 × 100 = 90%. 10% is the disagreement rate, not the agreement rate. 80% takes the 5 disagreements away twice (40/50). 85% does not follow from these counts. Percentage agreement is easy to calculate but does not correct for chance agreement.",
     module: "assessment",
     ref: "Cooper, Heron & Heward ch.5",
   },

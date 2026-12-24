@@ -8,10 +8,10 @@ import { routeReads } from "@/api/prefetch";
 import { session } from "@/auth";
 import { QuickBrowse, QuickNotesScreen } from "@/library/quick-browse";
 import { QuickNoteScreen } from "@/library/quick-note";
-import { isQuickId, libraryView, noteViewOf, pinnedQuick } from "@/library/quick-notes";
+import { isQuickId, libraryView, noteViewOf } from "@/library/quick-notes";
 import { hrefFor } from "@/nav/targets";
 import NoteRoute from "../app/notes/[id]";
-import { render } from "./utils";
+import { pickFilter, render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
 
@@ -50,11 +50,11 @@ describe("Quick Notes data on the phone", () => {
 });
 
 describe("Quick Notes library", () => {
-  it("opens on Criteria, by topic, and a chip changes the shelf", async () => {
+  it("opens on Criteria, by topic, and Filter changes the shelf", async () => {
     await render(<QuickBrowse />);
     expect(await screen.findByTestId("qn-shelf-criteria")).toBeTruthy();
     expect(screen.getByTestId("qn-row-criteria-adhd")).toBeTruthy();
-    await fireEvent.press(screen.getByText("Medicines"));
+    await pickFilter("qn-filter", "qn-type-pharm");
     expect(await screen.findByTestId("qn-shelf-pharm")).toBeTruthy();
     expect(screen.getByTestId("qn-row-pharm-lithium")).toBeTruthy();
   });
@@ -66,13 +66,6 @@ describe("Quick Notes library", () => {
     await waitFor(() => expect(screen.getByTestId("qn-row-criteria-adhd")).toBeTruthy());
     await fireEvent.changeText(screen.getByTestId("qn-search"), "zzzqqq");
     expect(await screen.findByTestId("qn-none")).toBeTruthy();
-  });
-
-  it("pinned notes come first", async () => {
-    pinnedQuick.add("pharm-lithium");
-    await render(<QuickBrowse />);
-    expect(await screen.findByTestId("qn-pin-pharm-lithium")).toBeTruthy();
-    pinnedQuick.remove("pharm-lithium");
   });
 
   it("the /notes screen takes a type from the address", async () => {

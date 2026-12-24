@@ -20,7 +20,7 @@ export default async function ClinicRequestsPage({ searchParams }: { searchParam
       {!res.ok ? (
         <ClinicLoadError res={res} what="the requests" href="/admin/clinic/requests" />
       ) : !id ? (
-        <Empty>Make a cohort first.</Empty>
+        <Empty>Make a batch first.</Empty>
       ) : (
         <Requests
           key={id}

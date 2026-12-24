@@ -1,6 +1,6 @@
 import { Box, RotateCcw } from "lucide-react-native";
 import * as React from "react";
-import { Platform, View } from "react-native";
+import { AppState, Platform, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { Button } from "@/ds/button";
@@ -27,7 +27,14 @@ function Page(p: WebViewProps) {
 }
 
 const START_MS = 12000;
-let broken = false; // the web view failed once: do not try again until the app restarts
+let broken = false; // it cannot draw here: do not try again until the app restarts
+let strikes = 0; // times in a row the phone closed the model while the student was looking at it
+let backAt = 0; // when the app last came back to the front
+AppState.addEventListener("change", (s) => {
+  if (s === "active") backAt = Date.now();
+});
+/** iPhone tells about a page it closed in the background only once the app is back: this soon after is still that. */
+const BACK_MS = 3000;
 
 export function Model3D<K extends keyof States>({ kind, state, flat, label, height = 300, onPick }: { kind: K; state: States[K]; flat: React.ReactNode; label: string; height?: number; onPick?: (id: string) => void }) {
   const c = useTheme();
@@ -40,7 +47,16 @@ export function Model3D<K extends keyof States>({ kind, state, flat, label, heig
   const can = has && !failed;
   const box = React.useRef<React.ComponentRef<typeof View>>(null);
   // a phone with little memory shows the drawing first and opens 3D only when asked
-  const live = useLive(box, can && !low, can && asked);
+  const seen = useLive(box, can && !low, can && asked);
+  // The phone closed the page to save memory: the drawing shows, and the model loads again when it is next looked at.
+  const [gone, setGone] = React.useState<false | "back" | "seen">(false);
+  if (gone === "seen" && !seen) setGone(false);
+  React.useEffect(() => {
+    if (gone !== "back" || !active) return;
+    const t = setTimeout(() => setGone(false), 300);
+    return () => clearTimeout(t);
+  }, [gone, active]);
+  const live = seen && !gone;
   const [ready, setReady] = React.useState(false);
   const [turned, setTurned] = React.useState(false);
   const web = React.useRef<WebViewHandle>(null);
@@ -66,7 +82,7 @@ export function Model3D<K extends keyof States>({ kind, state, flat, label, heig
   const json = JSON.stringify(state);
   const run = (js: string) => web.current?.injectJavaScript(`${js};true;`);
   const begin = () => {
-    const colors = { fg: c.ink, bg: c.card, card: c.card, brand: "#1d44d8", primary: c.sk.lime, danger: "#c4271b" };
+    const colors = { fg: c.ink, bg: c.card, card: c.card, brand: c.sk.blue, primary: c.sk.lime, danger: "#c4271b" };
     run(`window.__vibha&&window.__vibha.start(${JSON.stringify(kind)},${json},${JSON.stringify(colors)},${low},${!!reduce},${page?.brain ? JSON.stringify(page.brain) : "undefined"})`);
   };
   React.useEffect(() => {
@@ -86,6 +102,12 @@ export function Model3D<K extends keyof States>({ kind, state, flat, label, heig
     broken = true;
     setFailed(true);
   };
+  /** Closed for memory. In the background that is normal; in front of the student, twice in a row means this phone cannot hold it. */
+  const lost = () => {
+    const away = AppState.currentState !== "active" || Date.now() - backAt < BACK_MS;
+    if (!away && ++strikes >= 2) return fail();
+    setGone(away ? "back" : "seen");
+  };
   const heard = (data: string) => {
     let m: { t?: string; id?: string | null };
     try {
@@ -95,7 +117,10 @@ export function Model3D<K extends keyof States>({ kind, state, flat, label, heig
     }
     if (m.t === "ready") setReady(true);
     else if (m.t === "fail") setFailed(true);
-    else if (m.t === "turn") setTurned(true);
+    else if (m.t === "turn") {
+      strikes = 0; // it draws and answers the finger
+      setTurned(true);
+    }
     else if (m.t === "pick" && m.id && onPick) {
       haptic.select();
       onPick(m.id);
@@ -116,8 +141,8 @@ export function Model3D<K extends keyof States>({ kind, state, flat, label, heig
             onLoadEnd={begin}
             onMessage={(e) => heard(e.nativeEvent.data)}
             onError={fail}
-            onRenderProcessGone={fail}
-            onContentProcessDidTerminate={fail}
+            onRenderProcessGone={lost}
+            onContentProcessDidTerminate={lost}
             javaScriptEnabled
             domStorageEnabled={false}
             allowFileAccess={false}

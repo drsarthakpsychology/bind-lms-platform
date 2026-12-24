@@ -1,10 +1,11 @@
 import * as React from "react";
+import { adminDetailsLine, findPatientDetailsBy } from "@/lib/patient-details";
 import { useLocalSearchParams } from "expo-router";
 import { openLink } from "@/lib/open";
 import { FileText, Mic } from "lucide-react-native";
 import { View } from "react-native";
 
-import { Button, Chips, Field, Row, RowList, RowsSkeleton, Sheet, T } from "@/ds";
+import { Button, Field, Row, RowList, RowsSkeleton, Sheet, T, Filters, filterGroup } from "@/ds";
 import { EmptyState, Screen, Locked } from "../ui";
 import { messageOf } from "@/api/errors";
 import { pushOnce } from "@/api/prefetch";
@@ -50,18 +51,21 @@ function GradeSheet({ s, onClose }: { s: Submission | null; onClose: () => void 
   const [feedback, setFeedback] = React.useState(s?.feedback ?? "");
   const [error, setError] = React.useState<string | null>(null);
   if (!s) return null;
+  // One button: nothing written yet accepts it as it is; anything written is sent as feedback.
+  const typed = !!feedback.trim() || !!grade.trim();
   const save = async () => {
     const g = checkGrade(grade, s.maxGrade, true);
     if ("error" in g) return setError(g.error);
-    if (g.grade === null && !feedback.trim()) return setError("Write feedback, or approve it as it is.");
+    if (g.grade === null && !feedback.trim()) return setError("Write feedback or a score first.");
     setError(null);
-    const r = await run("grade", () => adminCalls.grade(s.id, { score: g.grade, feedback: feedback.trim() }), { done: `Feedback sent. ${s.studentName} sees it as graded.` });
+    const r = await run("grade", () => adminCalls.grade(s.id, { score: g.grade, feedback: feedback.trim() }), { done: `Feedback sent. ${s.studentName} sees it now.` });
     if (r) onClose();
   };
   const approve = async () => {
-    const r = await run("grade", () => adminCalls.approve(s.id), { done: `Approved. ${s.studentName} gets a notice.` });
+    const r = await run("grade", () => adminCalls.approve(s.id), { done: `Accepted. ${s.studentName} gets a notice.` });
     if (r) onClose();
   };
+  const details = s.link ? null : adminDetailsLine(findPatientDetailsBy(s.studentName, s.answer), s.submittedAt);
   return (
     <Sheet open onClose={onClose} title={s.assignment} testID="grade-sheet">
       <View style={{ gap: space[4] }}>
@@ -88,13 +92,13 @@ function GradeSheet({ s, onClose }: { s: Submission | null; onClose: () => void 
         ) : null}
         {s.hasAudio ? <Row icon={<Mic size={20} color={c.muted} />} title="Voice answer" meta="Opens in your player" onPress={() => void openFile(() => adminCalls.submissionAudio(s.id))} /> : null}
         {s.late ? <Status tone="warn">Sent late</Status> : null}
+        {details ? <Status tone="alert">{details}</Status> : null}
         {s.answer ? <T>{s.answer}</T> : null}
         {canWrite ? (
           <>
-            <Field label="Feedback for the student" value={feedback} onChangeText={setFeedback} area maxLength={4000} testID="grade-feedback" />
+            <Field label="Feedback for the student (if you want)" value={feedback} onChangeText={setFeedback} area maxLength={4000} testID="grade-feedback" />
             <Field label={`Score out of ${s.maxGrade} (if you give one)`} value={grade} onChangeText={setGrade} keyboardType="decimal-pad" error={error} maxLength={5} testID="grade-value" />
-            <Button label={s.status === "graded" ? "Send new feedback" : "Send feedback"} busy={busy === "grade"} onPress={() => save()} testID="grade-save" />
-            {s.status === "pending" ? <Button kind="quiet" label="Approve as it is" busy={busy === "grade"} onPress={() => approve()} testID="grade-approve" /> : null}
+            {typed || s.status !== "pending" ? <Button label={s.status === "graded" ? "Send new feedback" : "Send feedback"} busy={busy === "grade"} onPress={() => save()} testID="grade-save" /> : <Button label="Accept" busy={busy === "grade"} onPress={() => approve()} testID="grade-approve" />}
           </>
         ) : (
           <>
@@ -109,11 +113,11 @@ function GradeSheet({ s, onClose }: { s: Submission | null; onClose: () => void 
 
 /** A hand-in's word in the list: waiting, a grade, or the task decision (Do it again and Not accepted are decided, not waiting). */
 export function subWord(s: Submission): string {
-  if (s.status === "pending") return "To grade";
+  if (s.status === "pending") return "To check";
   if (s.reviewed === "redo") return "Do it again";
   if (s.reviewed === "rejected") return "Not accepted";
   if (s.grade !== null) return `${s.grade}/${s.maxGrade}`;
-  return s.reviewed === "approved" ? "Approved" : "Returned";
+  return s.reviewed === "approved" ? "Accepted" : "Feedback sent";
 }
 const subTone = (s: Submission) => (s.status === "pending" ? "warn" : s.reviewed === "redo" ? "info" : s.reviewed === "rejected" ? "alert" : "ok");
 
@@ -155,16 +159,11 @@ function Submissions() {
   const [open, setOpen] = React.useState<Submission | null>(null);
   return (
     <>
-      <Chips
-        label="Show"
-        value={status}
-        onChange={setStatus}
-        options={[
+      <Filters testID="subs-filter" groups={[filterGroup({ label: "Show", value: status, onChange: setStatus, testID: "subs-show", say: true, options: [
           { id: "pending" as const, name: "Waiting" },
-          { id: "graded" as const, name: "Graded" },
+          { id: "graded" as const, name: "Done" },
           { id: "" as const, name: "All" },
-        ]}
-      />
+        ] })]} />
       <Loaded q={q} soon what="hand-ins" skeleton={<RowsSkeleton rows={4} />}>
         {(d) =>
           d.items.length ? (
@@ -174,7 +173,7 @@ function Submissions() {
               ))}
             </RowList>
           ) : (
-            <EmptyState mood={status === "pending" ? "clear" : "empty"} title={status === "pending" ? "Nothing to grade" : "Nothing here"} body={status === "pending" ? "New hand-ins land here." : undefined} />
+            <EmptyState mood={status === "pending" ? "clear" : "empty"} title={status === "pending" ? "Nothing to check" : "Nothing here"} body={status === "pending" ? "New hand-ins land here." : undefined} />
           )
         }
       </Loaded>
@@ -226,14 +225,11 @@ function HandInsScreen() {
   const n = subs.data?.pending ?? 0;
   return (
     <Screen title="Tasks to check" lead={subs.data ? (n ? `${n} waiting for you` : "Nothing waiting") : "Work students handed in"} testID="admin-review" gap={space[5]} onRefresh={refresh} refreshing={refreshing}>
-      <T v="small" tone="muted">
-        Give a mark and feedback, or approve it as it is. The student gets a notice.
-      </T>
+      <Submissions />
+      <TaskLectureRows title="By lecture" testID="review-lectures" />
       <RowList>
         <Row testID="review-written" title="Written answers" meta="Long and short answers students sent for marking" onPress={() => pushOnce("/admin/written")} />
       </RowList>
-      <TaskLectureRows title="By lecture" testID="review-lectures" />
-      <Submissions />
     </Screen>
   );
 }

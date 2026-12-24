@@ -1,10 +1,9 @@
+import { isDoubtWaiting } from "@/lib/doubts/waiting";
+
 /**
- * Admin Inbox rules (pure, unit-tested). A doubt thread "needs a reply" when:
- *  - nobody has answered it yet, or
- *  - the student who asked wrote last (a follow-up after an answer), or
- *  - it is a private concern and no admin has answered it yet.
- * Solved and hidden threads never need a reply. A doubt that other students
- * answered (and the asker hasn't come back) is not counted.
+ * Which threads wait for the team, for the student page and installed apps' inbox. The rule is the
+ * one every page uses (src/lib/doubts/waiting.ts); this adds why: nobody answered yet, the student
+ * who asked wrote last, or it is a private concern no admin has answered.
  */
 
 export type ThreadRow = { id: string; user_id: string; kind: string | null; status: string | null; created_at: string };
@@ -13,13 +12,12 @@ export type ReplyRow = { doubt_id: string; user_id: string; hidden?: boolean | n
 export type NeedsReply = { reason: "unanswered" | "student-replied" | "concern"; lastAt: string };
 
 export function threadNeedsReply(thread: ThreadRow, replies: ReplyRow[], adminIds: Set<string>): NeedsReply | null {
-  if ((thread.status ?? "open") !== "open") return null;
   const shown = replies.filter((r) => !r.hidden).sort((a, b) => a.created_at.localeCompare(b.created_at));
-  if (!shown.length) return { reason: "unanswered", lastAt: thread.created_at };
-  const last = shown[shown.length - 1];
+  const last = shown.at(-1);
+  if (!isDoubtWaiting({ status: thread.status, lastReplyBy: last ? (adminIds.has(last.user_id) ? "faculty" : "student") : null })) return null;
+  if (!last) return { reason: "unanswered", lastAt: thread.created_at };
   if (last.user_id === thread.user_id) return { reason: "student-replied", lastAt: last.created_at };
-  if (thread.kind === "complaint" && !shown.some((r) => adminIds.has(r.user_id))) return { reason: "concern", lastAt: last.created_at };
-  return null;
+  return { reason: thread.kind === "complaint" ? "concern" : "unanswered", lastAt: last.created_at };
 }
 
 /** Group replies by doubt id once, so each thread check is cheap. */

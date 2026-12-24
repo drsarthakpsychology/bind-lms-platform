@@ -931,9 +931,9 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "Meera, 8, used to love drawing but has stopped since a teacher compared her work unfavourably with classmates' in front of the class. She now avoids projects, says 'I'm just bad at everything', and compares herself constantly with other children. Her parents notice she has stopped trying new hobbies.",
     options: [
-      "Industry versus inferiority; a sense of inferiority instead of competence",
+      "Industry versus inferiority; a sense of inferiority",
       "Initiative versus guilt; excessive guilt",
-      "Identity versus role confusion; identity diffusion",
+      "Identity versus role confusion; diffusion of identity",
       "Trust versus mistrust; basic mistrust",
     ],
     answer: 0,

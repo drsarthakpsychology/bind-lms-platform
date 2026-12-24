@@ -26,7 +26,7 @@ import { adjustCounts, applyOverrides, CATCH_ALL_SENTENCE, checkMarks, checkNote
 import { AdminStudentScreen } from "@/admin/screens/student";
 import { opsMock } from "@/admin/mock-ops";
 import { api, session } from "@/auth";
-import { render } from "./utils";
+import { pickFilter, render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
 
@@ -171,11 +171,11 @@ describe("as the Super Admin", () => {
     expect(screen.getByTestId("task-row-u5")).toBeTruthy();
     expect(screen.getByText("Sent late")).toBeTruthy();
     expect(screen.queryByTestId("task-row-u8")).toBeNull();
-    await fireEvent.press(screen.getByTestId("task-tab-accepted"));
+    await pickFilter("task-filter", "task-tab-accepted");
     expect(screen.getByTestId("task-row-u8")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("task-tab-notsent"));
+    await pickFilter("task-filter", "task-tab-notsent");
     expect(screen.getByTestId("task-row-u6")).toBeTruthy();
-    await fireEvent.press(screen.getByTestId("task-tab-all"));
+    await pickFilter("task-filter", "task-tab-all");
     await fireEvent.changeText(screen.getByTestId("task-search"), "meera");
     expect(screen.getByTestId("task-row-u3")).toBeTruthy();
     expect(screen.queryByTestId("task-row-u5")).toBeNull();
@@ -207,7 +207,8 @@ describe("as the Super Admin", () => {
 
   it("a decided row shows the reviewer's note from feedback", async () => {
     await render(<AdminReviewScreen />);
-    await fireEvent.press(await screen.findByTestId("task-tab-redo"));
+    await screen.findByTestId("task-filter");
+    await pickFilter("task-filter", "task-tab-redo");
     await fireEvent.press(await screen.findByTestId("task-row-u2"));
     expect(screen.getByText("Your note to them")).toBeTruthy();
     expect(screen.getByText("I could not open this post. Make it public and send the link again.")).toBeTruthy();
@@ -223,7 +224,7 @@ describe("as the Super Admin", () => {
       expect(screen.getByTestId("task-sheet-state")).toBeTruthy();
       expect(screen.queryByTestId("task-reopen")).toBeNull();
       expect(screen.getByTestId("task-redo").props.accessibilityState).toMatchObject({ disabled: true });
-      expect(screen.getByTestId("task-reject").props.accessibilityState).toMatchObject({ disabled: true });
+      expect(screen.queryByTestId("task-more")).toBeNull();
       expect(screen.getByTestId("task-accept")).toBeTruthy();
       finish({ status: "approved" });
       await waitFor(() => expect(screen.queryByTestId("task-sheet")).toBeNull());
@@ -256,12 +257,13 @@ describe("as the Super Admin", () => {
   it("marks not accepted with a note, and reopens an accepted one", async () => {
     await render(<AdminReviewScreen />);
     await fireEvent.press(await screen.findByTestId("task-row-u5"));
+    await fireEvent.press(screen.getByTestId("task-more"));
     await fireEvent.press(screen.getByTestId("task-reject"));
     await fireEvent.changeText(screen.getByTestId("task-note"), "Not about this lecture.");
     await fireEvent.press(screen.getByTestId("task-note-go"));
     await waitFor(() => expect(row("ts1")).toMatchObject({ state: "rejected", feedback: "Not about this lecture.", note: "I made the post public this morning." }));
 
-    await fireEvent.press(screen.getByTestId("task-tab-accepted"));
+    await pickFilter("task-filter", "task-tab-accepted");
     await fireEvent.press(await screen.findByTestId("task-row-u8"));
     await fireEvent.press(screen.getByTestId("task-reopen"));
     await fireEvent.press(screen.getByTestId("task-note-0"));
@@ -276,7 +278,7 @@ describe("as the Super Admin", () => {
     await fireEvent.press(screen.getByTestId("task-accept"));
     await waitFor(() => expect(screen.queryByTestId("task-sheet")).toBeNull());
     expect(row("ts1").state).toBe("redo");
-    await fireEvent.press(screen.getByTestId("task-tab-redo"));
+    await pickFilter("task-filter", "task-tab-redo");
     expect(await screen.findByTestId("task-row-u5")).toBeTruthy();
   });
 
@@ -332,7 +334,7 @@ describe("as the Super Admin", () => {
   });
 
   it("the student page shows Sent x of y must-do tasks", async () => {
-    params.mockReturnValue({ id: "u5" });
+    params.mockReturnValue({ id: "u5", tab: "record" });
     await render(<AdminStudentScreen />);
     expect(await screen.findByTestId("student-tasks")).toBeTruthy();
     expect(screen.getByText("Sent 2 of 2 must-do tasks")).toBeTruthy();
@@ -368,6 +370,6 @@ describe("as a view-only admin", () => {
     await fireEvent.press(screen.getByTestId("task-row-u5"));
     expect(screen.getByTestId("task-link")).toBeTruthy();
     expect(screen.getByTestId("task-view-only")).toBeTruthy();
-    for (const id of ["task-accept", "task-redo", "task-reject", "task-marks"]) expect(screen.queryByTestId(id)).toBeNull();
+    for (const id of ["task-accept", "task-redo", "task-more", "task-marks"]) expect(screen.queryByTestId(id)).toBeNull();
   });
 });

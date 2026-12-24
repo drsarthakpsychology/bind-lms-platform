@@ -1,14 +1,13 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { BookOpen, Dumbbell, NotebookText, Pill, Pin } from "lucide-react-native";
+import { BookOpen, Dumbbell, NotebookText, Pill } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
 import type { RefEntry, RefIndexItem, RefKind } from "@/api/adapt-learn";
 import { useTerm, useTerms } from "@/api/learn";
 import { go, pushOnce } from "@/api/prefetch";
-import { Button, Chips, Label, QuietEmpty, Row, RowList, RowsSkeleton, Screen, screenList, Sheet, Skeleton, SkeletonReading, Stone, T } from "@/ds";
-import { Block, Bullets, FactStrip, LinkCard, Loads, LookupScreen, QuietError, PairTable, PinButton, SearchField, type Fact } from "@/library/kit";
-import { pinnedRefs, recentRefs } from "@/library/pins";
+import { Button, Label, QuietEmpty, Row, RowsSkeleton, Screen, screenList, Sheet, Skeleton, SkeletonReading, Stone, T, FilterRow, filterGroup } from "@/ds";
+import { Block, Bullets, FactStrip, LinkCard, Loads, LookupScreen, QuietError, PairTable, SearchField, type Fact } from "@/library/kit";
 import { ReadingSize } from "@/lib/reading";
 import { Enter, Press, Reveal } from "@/motion";
 import { Rich } from "@/study/rich";
@@ -95,8 +94,6 @@ export function ReferenceScreen() {
   const [q, setQ] = React.useState(typeof params.q === "string" ? params.q : "");
   const [kind, setKind] = React.useState<RefKind | "all">("all");
   const query = useTerms();
-  const pinned = pinnedRefs.use();
-  const recent = recentRefs.use();
   const n = query.data?.items.length;
   const open = (r: RefIndexItem) => go(`/reference/${encodeURIComponent(r.slug)}`);
   const row = (r: RefIndexItem, prefix = "ref", showKind = true) => (
@@ -106,7 +103,6 @@ export function ReferenceScreen() {
       icon={<KindMark kind={r.kind} />}
       title={r.label}
       meta={showKind ? `${KIND_WORD[r.kind]} · ${r.summary}` : r.summary}
-      trailing={pinned.includes(r.slug) ? <Pin size={16} color={c.muted} fill={c.muted} accessibilityLabel="Pinned" /> : undefined}
       chevron={false}
       onPress={() => open(r)}
     />
@@ -132,47 +128,25 @@ export function ReferenceScreen() {
   return (
     <Screen area="library" testID="reference" title="Quick reference" lead={n ? `${n} cards, A to Z` : "Disorders, medicines and words"} gap={space[5]} onRefresh={() => void query.refetch()} refreshing={query.isRefetching} list={list}>
       <View style={{ gap: space[3] }}>
-        <SearchField testID="reference-search" value={q} onChange={setQ} placeholder="Search a disorder, medicine or word" label="Search the Quick reference" />
-        <Chips
-          scroll
-          label="Show"
-          options={[
+        <FilterRow
+          testID="reference-filter"
+          groups={[
+            filterGroup({ label: "Show", testID: "reference-show", options: [
             { id: "all", name: "All" },
             { id: "disorder", name: "Disorders" },
             { id: "medicine", name: "Medicines" },
             { id: "term", name: "Words" },
+          ], value: kind, onChange: setKind }),
           ]}
-          value={kind}
-          onChange={setKind}
-        />
+        >
+          <SearchField testID="reference-search" value={q} onChange={setQ} placeholder="Search a disorder, medicine or word" label="Search the Quick reference" />
+        </FilterRow>
       </View>
       <Loads q={query} soon="/study/reference" what="the Quick reference" skeleton={<RowsSkeleton rows={8} />}>
         {(d) => {
           if (!d.items.length) return <QuietEmpty sketch="book" title="The Quick reference opens soon" body="Disorder cards, medicines and words show up here." testID="reference-none" />;
           if (!found.length) return <QuietEmpty sketch="search" title="Nothing by that name" body="Try a shorter word, or the everyday word for it." action={{ label: "Clear the search", onPress: () => setQ("") }} testID="reference-empty" />;
-          if (searching) return null;
-          const byId = (ids: string[]) => ids.map((id) => d.items.find((r) => r.slug === id)).filter((r): r is RefIndexItem => !!r && (kind === "all" || r.kind === kind));
-          const pins = byId(pinned);
-          const recents = byId(recent)
-            .filter((r) => !pinned.includes(r.slug))
-            .slice(0, 3);
-          if (!pins.length && !recents.length) return null;
-          return (
-            <View style={{ gap: space[5] }}>
-              {pins.length ? (
-                <Enter i={0} style={{ gap: space[2] }}>
-                  <Label>Pinned</Label>
-                  <RowList bare>{pins.map((r) => row(r, "pinned"))}</RowList>
-                </Enter>
-              ) : null}
-              {recents.length ? (
-                <Enter i={1} style={{ gap: space[2] }}>
-                  <Label>Recently opened</Label>
-                  <RowList bare>{recents.map((r) => row(r, "recent"))}</RowList>
-                </Enter>
-              ) : null}
-            </View>
-          );
+          return null;
         }}
       </Loads>
     </Screen>
@@ -384,13 +358,9 @@ export function ReferenceEntryScreen() {
   const index = useTerms();
   const labelOf = React.useCallback((s: string) => index.data?.items.find((r) => r.slug === s)?.label ?? null, [index.data]);
   const e = q.data;
-  const found = !!e;
-  React.useEffect(() => {
-    if (found) recentRefs.add(id);
-  }, [found, id]);
   const sub = e ? (e.kind === "disorder" ? [e.chapter, ...e.aka].filter(Boolean).join(" · ") : e.kind === "medicine" ? e.cls : (e.area ?? "")) : "";
   return (
-    <LookupScreen testID="reference-entry" tag={e ? KIND_WORD[e.kind] : undefined} title={e?.label} sub={sub || undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} pin={e ? <PinButton list={pinnedRefs} id={id} name={e.label} /> : undefined}>
+    <LookupScreen testID="reference-entry" tag={e ? KIND_WORD[e.kind] : undefined} title={e?.label} sub={sub || undefined} onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Stack.Screen options={{ title: "" }} />
       <Loads q={q} what="this entry" skeleton={<SkeletonReading />} missing={<QuietEmpty title="Not in the Quick reference" body="Search for it by another name." action={{ label: "Search", onPress: () => router.replace(`/reference?q=${encodeURIComponent(id.replace(/-/g, " "))}`) }} testID="reference-missing" />}>
         {(entry) =>

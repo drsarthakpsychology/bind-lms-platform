@@ -94,12 +94,12 @@ export const QUESTIONS: PrepQuestion[] = [
     "Low cerebrospinal fluid levels of 5-HIAA have been most consistently linked with:",
     [
       "Parkinson's disease in older adults",
-      "Impulsive aggression and violent suicide",
+      "Impulsive aggression and suicidal behaviour",
       "Narcolepsy with cataplexy",
       "Excess noradrenaline release in panic",
     ],
     1,
-    "5-HIAA is the main metabolite of serotonin. Asberg and colleagues found low CSF 5-HIAA in depressed patients who made violent suicide attempts, and later studies linked it with impulsive aggression and violent suicide across diagnoses, supporting a role for low serotonergic function in impulse control. Parkinson's disease is linked to low homovanillic acid, the dopamine metabolite. Narcolepsy is linked to low orexin. MHPG, not 5-HIAA, indexes noradrenaline turnover.",
+    "5-HIAA is the main metabolite of serotonin. Asberg and colleagues found low CSF 5-HIAA in some depressed patients who had attempted suicide, and later studies linked it with impulsive aggression across diagnoses, supporting a role for low serotonergic function in impulse control. Parkinson's disease is linked to low homovanillic acid, the dopamine metabolite. Narcolepsy is linked to low orexin. MHPG, not 5-HIAA, indexes noradrenaline turnover.",
     { ref: "Kaplan, neurobiology of suicide" },
   ),
   q.mcq(
@@ -131,7 +131,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Inhibitors of GABA reuptake into terminals",
     ],
     1,
-    "Benzodiazepines bind at the interface between alpha and gamma subunits of the GABA-A receptor, a site distinct from the GABA site, and increase the receptor's response to GABA (more frequent channel opening); without GABA they do little, which is why they are positive allosteric modulators and safer alone in overdose than barbiturates. They are not direct GABA-site agonists like muscimol, do not act on GABA-B receptors, and do not block reuptake like tiagabine.",
+    "Benzodiazepines bind at the interface between alpha and gamma subunits of the GABA-A receptor, a site distinct from the GABA site, and increase the receptor's response to GABA (more frequent channel opening); without GABA they do little, which is why they are positive allosteric modulators and why their effect has a ceiling that barbiturates lack. They are not direct GABA-site agonists like muscimol, do not act on GABA-B receptors, and do not block reuptake like tiagabine.",
     { ref: "Stahl, GABA-A receptors" },
   ),
   q.mcq(

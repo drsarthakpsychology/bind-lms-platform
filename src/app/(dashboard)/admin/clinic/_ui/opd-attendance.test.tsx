@@ -2,10 +2,10 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ClinicAttendanceRow, ClinicBulkMarkBody, ClinicBulkUndoBody, ClinicLiveAttendance, ClinicTeamsView, ClinicTrackerRow } from "@/lib/app-api/contract";
+import type { ClinicAttendanceRow, ClinicBulkMarkBody, ClinicBulkUndoBody, ClinicLiveAttendance, ClinicTeamsView, ClinicTrackerRow, ClinicVisitDecideBody } from "@/lib/app-api/contract";
 import { addDays, localDate } from "@/lib/clinic/time";
 import { NotDoingOpd } from "./not-doing-opd";
-import { OpdAttendance, cameLine } from "./opd-attendance";
+import { OpdAttendance } from "./opd-attendance";
 import { TeamsAdmin } from "./teams";
 import { cohortTotals } from "./tracker-logic";
 import { Trackers } from "./trackers";
@@ -22,7 +22,7 @@ beforeEach(() => {
 
 const today = localDate(Date.now());
 const r = (userId: string, name: string, over: Partial<ClinicAttendanceRow> = {}) => ({ userId, name, roll: null, status: "upcoming", inAt: null, outAt: null, late: false, minutes: null, manual: false, note: null, earlyLeaveAt: null, ...over }) as ClinicAttendanceRow;
-const live = (rows: ClinicAttendanceRow[], date = today) => ({ v: 1, session: { id: "s", date, start: "11:00", end: "14:00", kind: "opd_morning", title: "OPD Morning", status: "scheduled" }, open: false, lateMinutes: 10, rows, counts: {}, tracking: { ready: true, state: "closed", canStart: false } }) as unknown as ClinicLiveAttendance;
+const live = (rows: ClinicAttendanceRow[], date = today, start = "00:00") => ({ v: 1, session: { id: "s", date, start, end: "23:59", kind: "opd_morning", title: "OPD Morning", status: "scheduled" }, open: false, lateMinutes: 10, rows, counts: {}, tracking: { ready: true, state: "closed", canStart: false } }) as unknown as ClinicLiveAttendance;
 
 /** A small server: keeps the marks, skips approved leave, and undoes its last press. */
 function server(first: ClinicAttendanceRow[]) {
@@ -43,58 +43,110 @@ function server(first: ClinicAttendanceRow[]) {
 }
 const csv = async () => ({ ok: true as const, data: { filename: "a.csv", csv: "" } });
 const press = async (el: HTMLElement) => act(async () => void fireEvent.click(el));
-const group = (name: string) => within(screen.getByRole("group", { name: `Mark ${name}` }));
+const menu = async (label: string, item: string) => {
+  await act(async () => void fireEvent.keyDown(screen.getByRole("button", { name: label }), { key: "Enter" }));
+  await act(async () => void fireEvent.click(await screen.findByRole("menuitem", { name: new RegExp(`^${item}`) })));
+};
+const sent = (n = 2, over: object = {}) => ({ visit: { state: "waiting", cases: n, paperId: `p${n}`, sentAt: "x", note: null, files: [], ...over } }) as Partial<ClinicAttendanceRow>;
 
-describe("OPD attendance (admin)", () => {
-  it("shows the list at once with Present and Absent, and nothing to start or scan", async () => {
-    const bulk = server([r("1", "Asha"), r("2", "Dev")]);
-    const { container } = render(<OpdAttendance first={live([r("1", "Asha"), r("2", "Dev")])} sessionId="s" canWrite bulk={bulk} csv={csv} />);
+/** The papers side: approve, send back, take back, over the same rows. */
+function desk(first: ClinicAttendanceRow[]) {
+  let rows = first;
+  const set = (paperId: string, over: Partial<ClinicAttendanceRow>, state: string) => void (rows = rows.map((x) => (x.visit?.paperId === paperId ? { ...x, ...over, visit: { ...x.visit!, state } as ClinicAttendanceRow["visit"] } : x)));
+  const decide = vi.fn(async (paperId: string, b: ClinicVisitDecideBody) => {
+    if (b.decision === "accept") set(paperId, { inAt: "a", outAt: "b", status: "present", markedAbsent: undefined }, "accepted");
+    else if (b.decision === "take_back") set(paperId, { inAt: null, outAt: null, status: "upcoming" }, "waiting");
+    else set(paperId, b.decision === "absent" ? { inAt: null, outAt: null, status: "absent", markedAbsent: true } : {}, "sent_back");
+    return { ok: true as const, data: { state: "accepted" as const, message: "Done." } };
+  });
+  return { decide, load: vi.fn(async () => ({ ok: true as const, data: live(rows) })), link: vi.fn(async () => ({ ok: true as const, data: { url: "https://x" } as never })) };
+}
+
+describe("OPD attendance (admin): one session, one place", () => {
+  it("says where each student stands; Approve makes them present in one tap, with Undo", async () => {
+    const rows = [r("1", "Asha", sent(3)), r("2", "Dev"), r("3", "Zoya", { inAt: "x", outAt: "y", status: "present" }), r("4", "Mira", { status: "on_leave" })];
+    const d = desk(rows);
+    const { container } = render(<OpdAttendance first={live(rows)} sessionId="s" canWrite bulk={server(rows)} csv={csv} {...d} />);
     expect(container.textContent).not.toMatch(/scan|Start tracking/i);
-    expect(screen.getByRole("status").textContent).toBe("0 of 2 came. 2 not marked.");
-    await press(group("Asha").getByRole("button", { name: "Absent" }));
-    expect(bulk).toHaveBeenLastCalledWith("s", { userIds: ["1"], action: "absent" });
-    expect(group("Asha").getByRole("button", { name: "Absent" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByRole("status").textContent).toBe("0 of 2 came. 1 not marked.");
-  });
-
-  it("Everyone came marks the rest, and Undo puts each one back as they were", async () => {
-    const first = [r("1", "Asha", { markedAbsent: true }), r("2", "Dev"), r("3", "Zoya", { inAt: "x", outAt: "y", status: "present" }), r("4", "Mira", { status: "on_leave" })];
-    const bulk = server(first);
-    render(<OpdAttendance first={live(first)} sessionId="s" canWrite bulk={bulk} csv={csv} />);
-    await press(screen.getByRole("button", { name: "Everyone came" }));
-    expect(bulk).toHaveBeenLastCalledWith("s", { userIds: ["1", "2"], action: "present" });
-    expect(screen.getByRole("status").textContent).toBe("3 of 3 came.");
-    expect(screen.getByText("On leave")).toBeTruthy();
+    expect(screen.getByRole("status").textContent).toBe("1 of 3 present. 1 to approve. 1 not sent yet.");
+    for (const w of ["Cases sent", "3 cases", "Not sent yet", "Present", "On leave"]) expect(screen.getByText(w)).toBeTruthy();
+    // One waiting: no "Approve all"; the backup is out of sight.
+    expect(screen.queryByRole("button", { name: /Approve all|Everyone came/ })).toBeNull();
+    await press(screen.getByRole("button", { name: "Approve Asha" }));
+    expect(d.decide).toHaveBeenLastCalledWith("p3", { decision: "accept", cases: 3 });
+    expect(screen.getByRole("status").textContent).toBe("2 of 3 present. 1 not sent yet.");
     await act(async () => T.calls.at(-1)!.undo!());
-    // The server is asked to undo that press; the screen never guesses what was there.
-    expect(bulk.mock.calls.slice(1).map((c) => c[1])).toEqual([{ action: "undo", undoId: "2026-12-28T06:00:00.000Z" }]);
-    expect(screen.getByRole("status").textContent).toBe("1 of 3 came. 1 not marked.");
+    expect(d.decide).toHaveBeenLastCalledWith("p3", { decision: "take_back" });
   });
 
-  it("a student on approved leave is marked only after Mark anyway", async () => {
-    const first = [r("4", "Mira", { status: "on_leave" })];
+  it("Approve all takes the ones who sent, never one marked Absent; that one asks first", async () => {
+    const rows = [r("1", "Asha", sent(1)), r("2", "Dev", sent(2)), r("3", "Zoya", { ...sent(4), markedAbsent: true, status: "absent" })];
+    const d = desk(rows);
+    render(<OpdAttendance first={live(rows)} sessionId="s" canWrite bulk={server(rows)} csv={csv} {...d} />);
+    await press(screen.getByRole("button", { name: "Approve all 2" }));
+    expect(d.decide.mock.calls.map((c) => c[0])).toEqual(["p1", "p2"]);
+    await press(screen.getByRole("button", { name: "Approve Zoya" }));
+    expect(d.decide).toHaveBeenCalledTimes(2);
+    await press(within(screen.getByRole("dialog")).getByRole("button", { name: "Approve" }));
+    expect(d.decide).toHaveBeenLastCalledWith("p4", { decision: "accept", cases: 4, present: true });
+  });
+
+  it("Send back needs a reason", async () => {
+    const rows = [r("1", "Asha", sent(2))];
+    const d = desk(rows);
+    render(<OpdAttendance first={live(rows)} sessionId="s" canWrite bulk={server(rows)} csv={csv} {...d} />);
+    await press(screen.getByRole("button", { name: "Send back to Asha" }));
+    await press(screen.getByRole("button", { name: "Send back" }));
+    expect(screen.getByRole("alert").textContent).toMatch(/what the student has to fix/);
+    fireEvent.change(screen.getByLabelText("What to fix"), { target: { value: "Page 2 is cut" } });
+    await press(screen.getByRole("button", { name: "Send back" }));
+    expect(d.decide).toHaveBeenLastCalledWith("p2", { decision: "send_back", note: "Page 2 is cut" });
+  });
+
+  it("Absent on an approved student asks what happens to the cases", async () => {
+    const rows = [r("1", "Asha", { inAt: "x", outAt: "y", status: "present", ...sent(2, { state: "accepted" }) })];
+    const d = desk(rows);
+    const bulk = server(rows);
+    render(<OpdAttendance first={live(rows)} sessionId="s" canWrite bulk={bulk} csv={csv} {...d} />);
+    await menu("More for Asha", "Absent");
+    expect(bulk).not.toHaveBeenCalled();
+    await press(screen.getByRole("button", { name: "Absent, take the cases back" }));
+    expect(d.decide).toHaveBeenLastCalledWith("p2", { decision: "absent" });
+    expect(screen.getByText("Absent")).toBeTruthy();
+  });
+
+  it("by hand: the next day the two buttons are in sight, Everyone came is under the dots and undone as it was", async () => {
+    const yesterday = addDays(today, -1);
+    const first = [r("1", "Asha", { markedAbsent: true }), r("2", "Dev"), r("4", "Mira", { status: "on_leave" })];
     const bulk = server(first);
-    render(<OpdAttendance first={live(first)} sessionId="s" canWrite bulk={bulk} csv={csv} />);
-    expect(screen.queryByRole("button", { name: "Present" })).toBeNull();
-    expect((screen.getByRole("button", { name: "Everyone came" }) as HTMLButtonElement).disabled).toBe(true);
-    await press(screen.getByRole("button", { name: "Mark Mira anyway" }));
-    await press(group("Mira").getByRole("button", { name: "Present" }));
-    expect(bulk).toHaveBeenLastCalledWith("s", { userIds: ["4"], action: "present", overrideLeave: true });
+    render(<OpdAttendance first={live(first, yesterday)} sessionId="s" canWrite bulk={bulk} csv={csv} />);
+    const dev = within(screen.getByRole("group", { name: "Mark Dev" }));
+    await press(dev.getByRole("button", { name: "Present without a PDF" }));
+    expect(bulk).toHaveBeenLastCalledWith("s", { userIds: ["2"], action: "present" });
+    await act(async () => T.calls.at(-1)!.undo!());
+    expect(bulk.mock.calls.at(-1)![1]).toEqual({ action: "undo", undoId: "2026-12-28T06:00:00.000Z" });
+    await menu("More for this session", "Everyone came, morning");
+    expect(bulk).toHaveBeenLastCalledWith("s", { userIds: ["1", "2"], action: "present" });
   });
 
-  it("no buttons before the day, or for a view-only admin", () => {
+  it("before the start time a mark by hand asks once; before the day there are no buttons, nor for a view-only admin", async () => {
     const rows = [r("1", "Asha")];
-    const { unmount } = render(<OpdAttendance first={live(rows, addDays(today, 3))} sessionId="s" canWrite bulk={server(rows)} csv={csv} />);
+    const bulk = server(rows);
+    const l = live(rows);
+    l.session.start = "23:59";
+    const a = render(<OpdAttendance first={l} sessionId="s" canWrite bulk={bulk} csv={csv} />);
+    await menu("More for Asha", "Present without a PDF");
+    expect(bulk).not.toHaveBeenCalled();
+    await press(screen.getByRole("button", { name: "Mark now" }));
+    expect(bulk).toHaveBeenCalledTimes(1);
+    a.unmount();
+    const b = render(<OpdAttendance first={live(rows, addDays(today, 3))} sessionId="s" canWrite bulk={server(rows)} csv={csv} />);
     expect(screen.getByText(/You can mark this OPD on/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Everyone came" })).toBeNull();
-    unmount();
+    expect(screen.queryByRole("button", { name: "More for Asha" })).toBeNull();
+    b.unmount();
     render(<OpdAttendance first={live(rows)} sessionId="s" canWrite={false} bulk={server(rows)} csv={csv} />);
-    expect(screen.queryByRole("button", { name: "Present" })).toBeNull();
-    expect(screen.getByText("Not marked")).toBeTruthy();
-  });
-
-  it("a missed day counted as leave still counts as due", () => {
-    expect(cameLine([r("1", "A", { status: "on_leave", missedOpd: true }), r("2", "B", { status: "on_leave" })])).toBe("0 of 1 came. 1 not marked.");
+    expect(screen.getByText("Not sent yet")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "More for Asha" })).toBeNull();
   });
 });
 

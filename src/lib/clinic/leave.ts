@@ -3,13 +3,12 @@ import { hhmm } from "./time";
 import type { LeaveRow } from "./types";
 
 /**
- * Leave accounting: one session missed = one leave. Early leave is free. A
- * missed assigned OPD day counts as one leave. Asking with no leaves left
+ * Leave accounting: one session missed = one leave. Early leave is free. An
+ * OPD day marked Absent is an absence, never a leave (old "missed" rows cost nothing). Asking with no leaves left
  * still works; the request is marked over the limit and the admin decides.
  */
 export function leaveCost(r: Pick<LeaveRow, "kind" | "session_ids">): number {
-  if (r.kind === "early") return 0;
-  if (r.kind === "missed") return 1;
+  if (r.kind === "early" || r.kind === "missed") return 0;
   return r.session_ids.length;
 }
 
@@ -46,7 +45,7 @@ export type DaysOffRow = { user_id: string; from_date: string; to_date: string }
 
 /**
  * Approved OPD days off excuse an assigned OPD day inside them, exactly like an approved leave:
- * no missed day, no leave used, not an absence. This covers a stretch approved after the
+ * not a missed day, not an absence. What they cost is a leave row of their own (./away-leave.ts). This covers a stretch approved after the
  * schedule was made (the planner had not moved the student yet). Beyond the allowance too.
  */
 export function daysOffCovers(rows: readonly DaysOffRow[] | undefined, userId: string, date: string): boolean {

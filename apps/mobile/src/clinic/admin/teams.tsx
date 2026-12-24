@@ -4,7 +4,7 @@ import { View } from "react-native";
 import type * as W from "@/api/contract";
 import { go } from "@/api/prefetch";
 import { adminFailLine, useAdminAction, useRefreshAdmin } from "@/admin/api";
-import { Check, Notice, OptionRow, Quiet, ScrollTabs, SmallButton, Tag } from "@/admin/kit";
+import { Check, MoreMenu, Notice, OptionRow, Quiet, ScrollTabs, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { byName } from "@/admin/find";
 import { ListFinder, useListFind } from "@/admin/finder";
@@ -45,7 +45,7 @@ function useOneAction() {
 }
 
 /** The cohort's schedule is made from preferences: the old team tools only rename and change leads. */
-export const ROUND_MODE_LINE = "This cohort's OPD schedule is made from preferences. Open OPD schedule to change it.";
+export const ROUND_MODE_LINE = "This batch's OPD schedule is made from preferences. Open OPD schedule to change it.";
 function RoundMode() {
   return (
     <Notice testID="teams-round-mode" action={<Button kind="quiet" full={false} label="Open OPD schedule" onPress={() => go("/admin/clinic/schedule")} testID="teams-round-open" />}>
@@ -228,6 +228,18 @@ function TeamCard({ t, onMember, onRename, onDelete, canWrite }: { t: W.ClinicTe
         {!t.leadId ? <Tag tone="warn">Pick a lead</Tag> : null}
         {t.small ? <Tag>Small</Tag> : null}
         {t.big ? <Tag tone="warn">Over 7</Tag> : null}
+        <View style={{ flex: 1 }} />
+        {canWrite ? (
+          <MoreMenu
+            title={t.name}
+            label={`More for ${t.name}`}
+            testID={`team-more-${t.id}`}
+            items={[
+              { label: "Rename", onPress: onRename, testID: `rename-${t.id}` },
+              !t.members.length && { label: "Delete team", meta: "Nobody is in it.", danger: true, onPress: onDelete, testID: `delete-${t.id}` },
+            ]}
+          />
+        ) : null}
       </View>
       <T v="small" tone="muted" num>
         {t.members.length} students, {t.days} OPD days ahead
@@ -253,12 +265,6 @@ function TeamCard({ t, onMember, onRename, onDelete, canWrite }: { t: W.ClinicTe
         <T v="small" tone="muted">
           Nobody in this team.
         </T>
-      ) : null}
-      {canWrite ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2], alignItems: "center" }}>
-          <Button kind="text" full={false} label="Rename" onPress={onRename} testID={`rename-${t.id}`} />
-          {!t.members.length ? <SmallButton label="Delete team" danger onPress={onDelete} testID={`delete-${t.id}`} /> : null}
-        </View>
       ) : null}
     </View>
   );

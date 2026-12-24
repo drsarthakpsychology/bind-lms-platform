@@ -258,7 +258,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 3,
     explanation:
-      "Benzodiazepines are positive allosteric modulators at the alpha and gamma2 interface that increase opening frequency and need GABA present, which caps their effect. Barbiturates prolong opening duration and at high doses open the channel directly, which is why they are more lethal in overdose. The reversed version swaps the two mechanisms. Barbiturates bind a different site from benzodiazepines. The claim that barbiturates always need GABA while benzodiazepines open the channel directly inverts the truth.",
+      "Benzodiazepines are positive allosteric modulators at the alpha and gamma2 interface that increase opening frequency and need GABA present, which caps their effect. Barbiturates prolong opening duration and at high doses open the channel directly, so their effect has no such cap. The reversed version swaps the two mechanisms. Barbiturates bind a different site from benzodiazepines. The claim that barbiturates always need GABA while benzodiazepines open the channel directly inverts the truth.",
     module: "stabilisers",
     ref: "Stahl Essential, GABA-A receptors",
   }),
@@ -452,7 +452,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 2,
     explanation:
-      "Dialysis removes drugs that are small, water soluble, not protein bound and have a small volume of distribution; lithium fits all four (about 0.7 to 0.9 L/kg). Lithium is not lipophilic or protein bound, so that description is backwards. Amitriptyline is hepatically metabolised rather than renally excreted. It is highly protein bound and lipophilic with a very large volume of distribution, which is precisely why dialysis is useless in tricyclic overdose.",
+      "Dialysis removes drugs that are small, water soluble, not protein bound and have a small volume of distribution; lithium fits all four (about 0.7 to 0.9 L/kg). Lithium is not lipophilic or protein bound, so that description is backwards. Amitriptyline is hepatically metabolised rather than renally excreted. It is highly protein bound and lipophilic with a very large volume of distribution, which is precisely why dialysis does not clear it.",
     module: "stabilisers",
     ref: "Maudsley, lithium toxicity; EXTRIP lithium",
   }),
@@ -522,7 +522,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 3,
     explanation:
-      "A is false: routine SSRI plasma levels are not recommended because levels correlate poorly with response; they are reserved for suspected non-adherence, toxicity or unusual metabolism. R is true: most patients respond at standard doses with little gain from escalation, and overdose is relatively safe. Drugs with established monitoring, such as lithium, clozapine, valproate and carbamazepine, are the exceptions.",
+      "A is false: routine SSRI plasma levels are not recommended because levels correlate poorly with response; they are reserved for suspected non-adherence, toxicity or unusual metabolism. R is true: most patients respond at standard doses with little gain from escalation, and the gap between helpful and harmful levels is wide. Drugs with established monitoring, such as lithium, clozapine, valproate and carbamazepine, are the exceptions.",
     module: "pharmacokinetics",
     ref: "Maudsley, plasma level monitoring",
   }),
@@ -789,7 +789,7 @@ export const PART: PrepQuestion[] = [
     stem: "What is the most likely explanation and the immediate step?",
     options: [
       "Neuroleptic malignant syndrome; stop clozapine permanently and give dantrolene",
-      "Raised clozapine level from CYP1A2 inhibition plus reduced smoking; check the level and reduce or withhold the dose",
+      "Raised clozapine level; check it and reduce or withhold the dose",
       "Clozapine-induced agranulocytosis; start granulocyte colony-stimulating factor",
       "Infection lowering the seizure threshold; add valproate and continue the same dose",
     ],
@@ -809,7 +809,7 @@ export const PART: PrepQuestion[] = [
       "A 30-year-old man of Gujarati origin with epilepsy and bipolar disorder was started on carbamazepine by a general practitioner. Two weeks later he presents with fever, painful dusky skin lesions on the trunk, oral ulcers and conjunctivitis, with epidermal detachment over about 8 percent of body surface area.",
     stem: "Which statement is most accurate?",
     options: [
-      "This is SJS; carbamazepine should be stopped, and HLA-B*1502 screening before starting could have reduced the risk",
+      "This is SJS; carbamazepine must be stopped and never restarted",
       "This is TEN, defined by detachment of more than 30 percent of body surface area",
       "This is a benign rash and carbamazepine can be continued with antihistamines",
       "This is a lithium-type rash and switching to oxcarbazepine is the safest option",
@@ -832,7 +832,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Absorption has become saturated, so further increases will raise levels less",
       "The drug is being induced, so half-life should shorten further",
-      "Elimination has become saturated (Michaelis-Menten kinetics), so small dose increments can cause toxicity",
+      "Elimination is saturated, so small dose rises can cause toxicity",
       "The patient has become non-adherent at the lower dose",
     ],
     answer: 2,
@@ -854,7 +854,7 @@ export const PART: PrepQuestion[] = [
       "No change is expected because quetiapine is mainly glucuronidated",
       "Escitalopram falls because ketoconazole induces CYP2C19",
       "Quetiapine falls because St John's wort was inhibiting its clearance",
-      "Quetiapine exposure rises markedly as CYP3A4 inhibition is added and induction is withdrawn",
+      "Quetiapine rises as CYP3A4 is inhibited and induction is withdrawn",
     ],
     answer: 3,
     explanation:

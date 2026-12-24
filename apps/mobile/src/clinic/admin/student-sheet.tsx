@@ -7,7 +7,7 @@ import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { go } from "@/api/prefetch";
 import { FinderLink } from "@/admin/finder";
-import { Check, ConfirmSheet, Facts, Notice, Quiet, SmallButton, Tag } from "@/admin/kit";
+import { Check, ConfirmSheet, Facts, MoreRows, Notice, Quiet, SmallButton, Tag } from "@/admin/kit";
 import { guarded, useAdminRole } from "@/admin/role";
 import { EmptyState, Group, Panel, Screen } from "@/admin/ui";
 import { Button, Field, Row, Sheet, T, toast } from "@/ds";
@@ -32,6 +32,7 @@ import { StudentStretches } from "./away";
 import { TravelPartners } from "./pairs";
 import { StudentPrefs } from "./opd-prefs";
 import { ClinicLoaded, ClinicSectionsSkeleton, Pills } from "./kit";
+import { SeatCalendar } from "./seat-calendar";
 
 type Seat = W.ClinicOpdSeat;
 type DayAction = Omit<W.ClinicOpdDayActionBody, "cohortId" | "version">;
@@ -304,25 +305,30 @@ function DaySheet({
   );
 }
 
-/** Pick a session (to add or to move to): from today on, seats used of seats. */
+/** Pick a session to move to: a month calendar from today on, then morning or evening of that day. */
 function SessionPick({
   open,
   title,
   sessions,
+  today,
   onPick,
   onClose,
 }: {
   open: boolean;
   title: string;
+  today: string;
   sessions: (Seat & { used: number; seats: number })[];
   onPick: (s: Seat) => void;
   onClose: () => void;
 }) {
+  const [date, setDate] = React.useState<string | null>(null);
   return (
     <Sheet open={open} onClose={onClose} title={title} testID="opd-session-pick">
       {sessions.length ? (
+        <View style={{ gap: space[4] }}>
+        <SeatCalendar sessions={sessions.map((s) => ({ date: s.date, batch: s.batch, count: s.used }))} date={date} today={today} onPick={setDate} testID="opd-move-cal" />
         <Panel rows>
-          {sessions.slice(0, 40).map((s) => (
+          {sessions.filter((s) => s.date === date).map((s) => (
             <Row
               key={`${s.date}-${s.batch}`}
               title={seatShort(s)}
@@ -333,6 +339,7 @@ function SessionPick({
             />
           ))}
         </Panel>
+        </View>
       ) : (
         <Quiet>
           No OPD sessions are planned in the coming weeks. Add sessions in the OPD timetable first.
@@ -351,7 +358,8 @@ function RemoveSheet({
   onClose: () => void;
   onRemove: (block: boolean, reason: string) => void;
 }) {
-  const [block, setBlock] = React.useState(true);
+  // Off: closing a date to a student for good is a choice, never a leftover tick.
+  const [block, setBlock] = React.useState(false);
   const [reason, setReason] = React.useState("");
   return (
     <Sheet
@@ -479,25 +487,24 @@ function Details({ b, row, canAct }: { b: Board; row: W.ClinicOpdBoardRow; canAc
               placeholder="Only admins see this"
               testID="opd-note"
             />
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
-              <SmallButton
-                label="Save note"
-                busy={busy}
-                onPress={() => note.trim() && note.trim() !== saved && saveNote(note.trim())}
-                testID="opd-note-save"
-              />
-              {saved ? <SmallButton label="Clear note" onPress={() => saveNote(null)} testID="opd-note-clear" /> : null}
-              <SmallButton
-                label="Let them set length and time again"
-                onPress={() =>
-                  patch(
-                    { unlockDetails: true },
-                    "They can set their internship length and time again.",
-                  )
-                }
-                testID="opd-unlock"
-              />
-            </View>
+            {/* Shown only when there is something to save, so a press always does something. */}
+            {note.trim() && note.trim() !== saved ? (
+              <View style={{ flexDirection: "row" }}>
+                <SmallButton label="Save note" busy={busy} onPress={() => saveNote(note.trim())} testID="opd-note-save" />
+              </View>
+            ) : null}
+            <MoreRows
+              items={[
+                {
+                  label: "Let them set length and time again",
+                  meta: "The student can change both once more.",
+                  onPress: () => patch({ unlockDetails: true }, "They can set their internship length and time again."),
+                  testID: "opd-unlock",
+                },
+                saved && { label: "Clear note", meta: "You can undo it right after.", onPress: () => saveNote(null), testID: "opd-note-clear" },
+              ]}
+              testID="opd-details-more"
+            />
           </>
         ) : saved ? (
           <T v="small" testID="opd-note-read">{`Note for staff: ${saved}`}</T>
@@ -519,14 +526,12 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
   const [day, setDay] = React.useState<(Seat & { pinned: boolean }) | null>(null);
   const [why, setWhy] = React.useState<Seat | null>(null);
   const [removing, setRemoving] = React.useState<Seat | null>(null);
-  const [picking, setPicking] = React.useState<
-    { kind: "add" } | { kind: "move"; from: Seat } | null
-  >(null);
+  const [moving, setMoving] = React.useState<Seat | null>(null);
   if (!row)
     return (
       <EmptyState
-        title="Not in this cohort"
-        body="This student is not on the OPD board of the cohort you are looking at."
+        title="Not in this batch"
+        body="This student is not on the OPD board of the batch you are looking at."
         testID="opd-student-missing"
       />
     );
@@ -568,7 +573,7 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
           canAct
             ? {
                 label: "Add OPD day",
-                onPress: () => setPicking({ kind: "add" }),
+                onPress: () => go(`/admin/clinic/opd-day?student=${encodeURIComponent(userId)}`),
                 testID: "opd-add-day",
               }
             : undefined
@@ -634,7 +639,7 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
           setDay(null);
         }}
         onMove={() => {
-          setPicking({ kind: "move", from: day! });
+          setMoving(day!);
           setDay(null);
         }}
       />
@@ -657,25 +662,16 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
         }}
       />
       <SessionPick
-        open={!!picking}
-        title={picking?.kind === "move" ? `Move ${seatShort(picking.from)} to` : "Add an OPD day"}
+        key={moving ? `${moving.date}-${moving.batch}` : "none"}
+        open={!!moving}
+        title={moving ? `Move ${seatShort(moving)} to` : ""}
+        today={today}
         sessions={sessions}
-        onClose={() => setPicking(null)}
+        onClose={() => setMoving(null)}
         onPick={(s) => {
-          const p = picking!;
-          setPicking(null);
-          void send(
-            p.kind === "add"
-              ? { action: "add", userId, date: s.date, batch: s.batch }
-              : {
-                  action: "move",
-                  userId,
-                  date: p.from.date,
-                  batch: p.from.batch,
-                  toDate: s.date,
-                  toBatch: s.batch,
-                },
-          );
+          const from = moving!;
+          setMoving(null);
+          void send({ action: "move", userId, date: from.date, batch: from.batch, toDate: s.date, toBatch: s.batch });
         }}
       />
       <ConfirmSheet
@@ -695,7 +691,17 @@ function SheetBody({ b, userId }: { b: Board; userId: string }) {
   );
 }
 
-/** One student's OPD: their days (pin, move, remove, add, why), planning details and history. */
+/** One student's OPD: their days (pin, move, remove, add, why), planning details and history. The OPD tab of the student's page. */
+export function StudentOpdDays({ userId }: { userId: string }) {
+  const q = useBoard();
+  return (
+    <ClinicLoaded admin q={q} what="this student's OPD" skeleton={<ClinicSectionsSkeleton sections={3} rows={3} />}>
+      {(d) => (d.ready ? <SheetBody b={d} userId={userId} /> : <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="opd-student-off" />)}
+    </ClinicLoaded>
+  );
+}
+
+/** The same alone. Its old address opens the student's page on OPD (app/(admin)/admin/clinic/board/[id].tsx). */
 export function AdminOpdStudentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const userId = typeof id === "string" ? id : "";
@@ -710,20 +716,7 @@ export function AdminOpdStudentScreen() {
       onRefresh={refresh}
       refreshing={refreshing}
     >
-      <ClinicLoaded
-        admin
-        q={q}
-        what="this student's OPD"
-        skeleton={<ClinicSectionsSkeleton sections={3} rows={3} />}
-      >
-        {(d) =>
-          d.ready ? (
-            <SheetBody b={d} userId={userId} />
-          ) : (
-            <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="opd-student-off" />
-          )
-        }
-      </ClinicLoaded>
+      <StudentOpdDays userId={userId} />
     </Screen>
   );
 }

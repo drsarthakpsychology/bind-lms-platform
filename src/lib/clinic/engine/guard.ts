@@ -16,12 +16,12 @@ import { isEnded } from "@/lib/cohorts/ended";
  */
 
 /** Old tools refused in a cohort the planner runs. */
-export const ENGINE_MODE = "This cohort is planned automatically. Open OPD to change it.";
+export const ENGINE_MODE = "This batch is planned automatically. Open OPD to change it.";
 /** New OPD screens and writes before the database update. */
 export const OPD_NOT_READY = "Automatic OPD planning is not switched on yet. It starts once the OPD planning database update is run.";
 
 /** The cohort has no OPD settings yet, though the database is ready: not a database problem (owner, 21 Dec 2026). */
-export const OPD_NO_SETTINGS = "OPD is not set up for this cohort yet. Put students on the OPD list in step 1 to start.";
+export const OPD_NO_SETTINGS = "OPD is not set up for this batch yet. Put students on the OPD list in step 1 to start.";
 /** The planner is off: a calm fact, never "not switched on" (the admin makes the schedule by hand). */
 export const ENGINE_OFF_LINE = "Automatic planning is off. You make the schedule in step 4.";
 

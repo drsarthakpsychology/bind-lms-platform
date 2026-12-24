@@ -1,5 +1,4 @@
 import "server-only";
-import { loadQuizBoard } from "@/lib/learn/leaderboard";
 import { loadPlainBoard } from "@/lib/points/view";
 import { loadMyCohorts } from "@/lib/cohorts/access";
 import { BOARDS, scopeLine } from "@/lib/standing/boards";
@@ -56,11 +55,8 @@ export async function adminLeaderboard(board: "league" | "quiz" | "overall", que
 export async function leaderboard(board: "league" | "quiz" | "overall", userId: string): Promise<Leaderboard> {
   const b = BOARDS[board];
   const head = { v: 1 as const, board, label: b.label, period: b.period, explainer: b.explainer };
-  if (board === "quiz") {
-    const [{ rows, myRank, total }, line] = await Promise.all([loadQuizBoard(userId, { strict: true }), scope(userId)]);
-    return { ...head, scope: line, rows: rows.map((r) => ({ rank: r.rank, name: r.name, points: r.weekXp, me: r.me, title: null, extra: { xp: r.xp, streak: r.streak } })), me: { rank: myRank, total }, raw: {} };
-  }
-  const [rows, line] = await Promise.all([loadPlainBoard(userId, board === "league" ? "week" : "all"), scope(userId)]);
+  // "quiz" is asked by installed apps (their Games board): one points system, so the week answers it.
+  const [rows, line] = await Promise.all([loadPlainBoard(userId, board === "overall" ? "all" : "week"), scope(userId)]);
   // No "number 60 of 69": older apps only write that line when they get a place.
   return { ...head, scope: line, rows: rows.map((r) => ({ ...r, title: null, extra: null })), me: { rank: null, total: rows.length }, raw: {} };
 }

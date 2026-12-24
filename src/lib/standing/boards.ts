@@ -5,7 +5,7 @@
  */
 export const BOARDS = {
   league: { key: "league", label: "This week", short: "This week", href: "/leaderboard", explainer: "Points since Monday, out of 100.", period: "This week" },
-  quiz: { key: "quiz", label: "Games", short: "Games", href: "/leaderboard", explainer: "Points from quizzes and games.", period: "This week" },
+  quiz: { key: "quiz", label: "Games", short: "Games", href: "/leaderboard", explainer: "Points this week.", period: "This week" },
   overall: { key: "overall", label: "All time", short: "All time", href: "/leaderboard", explainer: "Every week's points added up.", period: "All time" },
 } as const;
 

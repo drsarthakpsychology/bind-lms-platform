@@ -215,7 +215,7 @@ export const QUESTIONS_4: PrepQuestion[] = [
     passage:
       "In Gick and Holyoak's studies, participants first read a story about a general who divided his army into small groups that converged on a fortress. They then attempted Duncker's radiation problem (destroying a tumour without harming healthy tissue). About 10% of controls solved it. About 30% of those who read the story solved it without a hint, and about 75% solved it after being told the story might help.",
     options: [
-      "People often fail to retrieve a relevant analogy spontaneously, but can apply it well once its relevance is pointed out",
+      "People often miss a useful analogy until its relevance is pointed out",
       "Analogies never help problem solving",
       "Surface similarity is necessary for applying an analogy once it is noticed",
       "The radiation problem is unsolvable without a hint",
@@ -507,8 +507,8 @@ export const QUESTIONS_4: PrepQuestion[] = [
     options: [
       "Only logic affects judgements",
       "Only belief affects judgements",
-      "Both logic and belief affect judgements, and belief has a much larger effect for invalid arguments (an interaction)",
-      "Participants accepted all believable conclusions equally",
+      "Logic and belief both matter, belief more for invalid ones",
+      "Participants accepted all of the believable conclusions equally",
     ],
     answer: 2,
     explanation:
@@ -723,8 +723,8 @@ export const QUESTIONS_4: PrepQuestion[] = [
     passage:
       "In Tversky and Kahneman's study, the median estimate for 8 × 7 × 6 × 5 × 4 × 3 × 2 × 1 was 2,250; for 1 × 2 × 3 × 4 × 5 × 6 × 7 × 8 it was 512. The correct answer is 40,320.",
     options: [
-      "Both groups anchored on the result of the first few multiplications and adjusted too little, so both underestimated, the ascending group more",
-      "The descending group calculated the answer correctly",
+      "Both groups anchored on early products and adjusted too little",
+      "The descending group worked out the correct answer in the time allowed",
       "Order had no effect",
       "The ascending group overestimated",
     ],

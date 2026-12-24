@@ -123,10 +123,11 @@ export function dueWords(s: LearnState, today: string): string[] {
     .map(([id]) => id);
 }
 
-/** What is due now, as (tool, item) in the order to ask it: missed first, then the reviews of right ones. */
-export async function dueList(userId: string, state: LearnState | null, now: number): Promise<{ tool: string; item: string }[]> {
+/** What is due now, as (tool, item) in the order to ask it: missed first, then the reviews of right ones. `state` may still be loading: nothing here waits for it before reading the rest. */
+export async function dueList(userId: string, saved: LearnState | null | Promise<LearnState | null>, now: number): Promise<{ tool: string; item: string }[]> {
   const today = istToday(new Date(now));
-  const [rows, lately, exam] = await Promise.all([
+  const [state, rows, lately, exam] = await Promise.all([
+    saved,
     dueRows(userId, now),
     answeredLately(userId, now),
     import("@/lib/prep/answers")

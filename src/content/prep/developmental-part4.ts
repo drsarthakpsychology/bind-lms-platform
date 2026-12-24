@@ -197,7 +197,7 @@ export const QUESTIONS: PrepQuestion[] = [
     options: [
       "Infants cannot discriminate any syllable sequences before 12 months",
       "Infants rely only on pauses between words to segment speech",
-      "Infants can use statistical regularities (transitional probabilities between syllables) to segment words from fluent speech",
+      "Infants can use syllable statistics to segment fluent speech",
       "The infants had already learned the nonsense words as real vocabulary",
     ],
     answer: 2,
@@ -634,7 +634,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "A 30-year longitudinal study began with 1,000 adults aged 50. At age 80, the 320 remaining participants show average vocabulary scores almost identical to their scores at 50. The authors conclude: 'Vocabulary does not decline from 50 to 80.' Records show that those who dropped out had lower education and poorer health at the start than those who remained.",
     options: [
       "Cohort effects between different age groups",
-      "Selective attrition: the remaining sample is healthier and more educated, which may mask decline in the population",
+      "Selective attrition may be hiding decline",
       "The study was too short",
       "Vocabulary cannot be measured in older adults",
     ],
@@ -776,7 +776,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "A case study design",
       "A pure cross-sectional design, which isolates age effects",
       "A pure longitudinal design with one cohort",
-      "A cohort-sequential design, which can separate age-related change from cohort differences",
+      "A cohort-sequential design, separating age from cohort",
     ],
     answer: 3,
     explanation:

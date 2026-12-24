@@ -4,6 +4,7 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { buttonVariants } from "@/components/ui/button";
 import { sizeText } from "@/lib/app-download/android";
+import { storeUrls } from "@/lib/app-api/config";
 import { readPublishedApk } from "@/lib/app-download/r2-store";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,8 @@ export const metadata: Metadata = {
  */
 export default async function AppPage() {
   const apk = await readPublishedApk();
+  // Set once the iPhone app is live (APPLE_APP_ID on Vercel).
+  const iphone = storeUrls().ios;
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <SiteHeader />
@@ -87,7 +90,13 @@ export default async function AppPage() {
               <h2 id="iphone" className="text-h3 text-foreground">
                 iPhone
               </h2>
-              <p className="mt-2 text-body text-muted-foreground">Coming soon on the App Store.</p>
+              {iphone ? (
+                <a href={iphone} className={cn(buttonVariants({ variant: "outline" }), "mt-3")}>
+                  Get it on the App Store
+                </a>
+              ) : (
+                <p className="mt-2 text-body text-muted-foreground">Coming soon on the App Store.</p>
+              )}
             </div>
           </section>
         </div>

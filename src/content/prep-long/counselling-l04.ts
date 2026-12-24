@@ -217,6 +217,7 @@ Affirmative counselling treats lesbian, gay, bisexual, transgender, queer and ot
 - In NALSA versus Union of India in 2014, the Supreme Court recognised transgender persons' right to self identify their gender, including as a third gender.
 - In Navtej Singh Johar versus Union of India in 2018, the Court read down section 377 of the Indian Penal Code, decriminalising consensual same sex relations between adults.
 - The Transgender Persons (Protection of Rights) Act 2019 prohibits discrimination against transgender persons and provides for certificates of identity.
+- A 2026 amendment, in force from 25 May 2026, removed the right to a self-perceived identity, narrowed who the Act covers and added a medical board's recommendation before the District Magistrate gives a certificate. It is being challenged in the Supreme Court.
 - In 2021 the Madras High Court, in S. Sushma versus Commissioner of Police, issued guidelines for protecting LGBTQ+ persons, including against attempts to cure sexual orientation.
 - In 2023 the Supreme Court declined to legalise same sex marriage, leaving it to Parliament.
 - The Mental Healthcare Act 2017 prohibits discrimination in mental health care on grounds including sexual orientation.
@@ -243,10 +244,10 @@ Attempts to change sexual orientation or gender identity have no evidence of suc
 
 ## Conclusion
 Affirmative counselling recognises diverse identities as healthy, addresses minority stress and supports clients in a legal setting that has changed rapidly since 2014. Conversion practices are unethical and, for doctors, professional misconduct.`,
-    keyPoints: ["Affirmative stance defined", "Minority stress model", "NALSA 2014, Navtej Johar 2018, Transgender Persons Act 2019", "Madras High Court 2021 and NMC 2022 on conversion therapy", "Indian Psychiatric Society 2018 position", "Common issues including family pressure to marry", "Practice guidelines including pronouns and confidentiality"],
+    keyPoints: ["Affirmative stance defined", "Minority stress model", "NALSA 2014, Navtej Johar 2018, Transgender Persons Act 2019 and its 2026 amendment", "Madras High Court 2021 and NMC 2022 on conversion therapy", "Indian Psychiatric Society 2018 position", "Common issues including family pressure to marry", "Practice guidelines including pronouns and confidentiality"],
     pitfalls: ["Getting the court case years wrong", "Treating identity itself as the problem"],
     module: "therapies/3-5",
-    visuals: [timeline("Put the Indian legal milestones in order", [["NALSA judgment on gender identity", "2014"], ["Navtej Singh Johar reads down section 377", "2018"], ["Transgender Persons Act", "2019"], ["Madras High Court guidelines in S. Sushma", "2021"], ["NMC calls conversion therapy misconduct", "2022"]], "Rights expanded quickly after 2014, though marriage equality was not granted in 2023.")],
+    visuals: [timeline("Put the Indian legal milestones in order", [["NALSA judgment on gender identity", "2014"], ["Navtej Singh Johar reads down section 377", "2018"], ["Transgender Persons Act", "2019"], ["Madras High Court guidelines in S. Sushma", "2021"], ["NMC calls conversion therapy misconduct", "2022"], ["Amendment removes the right to self-perceived identity", "2026"]], "Rights expanded quickly after 2014, but marriage equality was not granted in 2023 and the 2026 amendment narrowed the transgender Act.")],
     ref: "NALSA v UoI (2014) 5 SCC 438; Navtej Singh Johar v UoI (2018) 10 SCC 1; Transgender Persons (Protection of Rights) Act 2019; S. Sushma v Commissioner of Police, Madras HC 2021; NMC letter 2022; IPS statement 2018; Supriyo Chakraborty v UoI 2023; MHCA s 18(2); Meyer 2003",
   },
   {

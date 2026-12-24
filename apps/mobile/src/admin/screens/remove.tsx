@@ -189,7 +189,21 @@ export function RemoveSheet({ target: given, open, onClose, start }: { target: R
   );
 }
 
-/** On a student's page (Access tab): the way off VIBHA, or back on. Reads the same list as the End screen, so the word to type and the state are the server's. */
+/** "End student" from the three dots on a student's page: the same sheet, opened from outside. */
+export function EndStudentSheet({ id, name, open, onClose }: { id: string; name: string; open: boolean; onClose: () => void }) {
+  const q = useRemoval();
+  const p = q.data?.people.find((x) => x.id === id);
+  // Never a silent press: the list may still be loading, or may have failed.
+  if (open && !p)
+    return (
+      <Sheet open onClose={onClose} title={`End ${name}`} testID="end-student-wait">
+        <Loaded q={q} what="this student">{() => <Quiet>This student is not in the list. Pull down on the page and try again.</Quiet>}</Loaded>
+      </Sheet>
+    );
+  return <RemoveSheet target={p ? { id, name: p.name || name, confirmWord: p.confirmWord, state: p.state, unfinished: p.unfinished } : null} open={open} onClose={onClose} />;
+}
+
+/** On an ended student's page: the way back on, or delete for good. Reads the same list as the End screen, so the word to type and the state are the server's. */
 export function RemoveBlock({ id, name }: { id: string; name: string }) {
   const q = useRemoval();
   const [open, setOpen] = React.useState<Step | null>(null);
@@ -259,7 +273,7 @@ function RequestLine({ r, canWrite, onDelete }: { r: RemovalRequest; canWrite: b
 
 type View3 = "batches" | "requests" | "everyone" | "removed";
 
-/** More > End a student or batch: batches, students and staff, who has ended, and the app's deletion requests. */
+/** More > Ended, and asked to delete: batches, students and staff, who has ended, and the app's deletion requests. */
 export function RemovePeopleScreen() {
   const q = useRemoval();
   const { canWrite } = useAdminRole();
@@ -269,12 +283,12 @@ export function RemovePeopleScreen() {
   const [lastStep, setLastStep] = React.useState<Step | undefined>(undefined);
   if (pick && pick.step !== lastStep) setLastStep(pick.step);
   return (
-    <Screen title="End a student or batch" lead="Keep certificates and records, or delete everything for good." testID="admin-remove" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
+    <Screen title="Ended, and asked to delete" lead="To end a student or a batch, open them and press the three dots." testID="admin-remove" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
       <Loaded q={q} what="people" skeleton={<RowsSkeleton rows={6} />}>
         {(d) => {
           const open = d.requests.filter((r) => r.status === "open");
           const removed = d.people.filter((p) => p.state === "removed");
-          const v: View3 = view ?? (open.length ? "requests" : d.batches.length ? "batches" : "everyone");
+          const v: View3 = view ?? (open.length ? "requests" : "removed");
           const s = search.trim().toLowerCase();
           const list = (v === "removed" ? removed : d.people).filter((p) => !s || `${p.name} ${p.email ?? ""} ${p.rollNumber ?? ""}`.toLowerCase().includes(s));
           const write = canWrite && d.canWrite;
@@ -282,10 +296,10 @@ export function RemovePeopleScreen() {
             <>
               <ScrollTabs
                 tabs={[
-                  ...(d.batches.length ? [{ id: "batches" as const, name: "Batches" }] : []),
                   { id: "requests" as const, name: `Asked to delete${open.length ? ` (${open.length})` : ""}` },
-                  { id: "everyone" as const, name: "Students and staff" },
                   { id: "removed" as const, name: `Ended${removed.length ? ` (${removed.length})` : ""}` },
+                  ...(d.batches.length ? [{ id: "batches" as const, name: "Batches" }] : []),
+                  { id: "everyone" as const, name: "Students and staff" },
                 ]}
                 value={v}
                 onChange={setView}

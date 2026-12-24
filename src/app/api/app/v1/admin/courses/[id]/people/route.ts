@@ -34,8 +34,8 @@ async function courseCohort(courseId: string, cohortId: string, toAdd: boolean):
   const r = await loadCourseCohorts(courseId);
   if (!r.ready) throw new ApiFail("bad_request", "Run the cohorts database step first.");
   const c = r.cohorts.find((x) => x.id === cohortId);
-  if (!c) throw new ApiFail("not_found", "That cohort isn't in this course. Pull down to refresh.");
-  if (toAdd && c.status === "ended") throw new ApiFail("bad_request", `${c.name} has ended. Pick a running cohort.`);
+  if (!c) throw new ApiFail("not_found", "That batch isn't in this course. Pull down to refresh.");
+  if (toAdd && c.status === "ended") throw new ApiFail("bad_request", `${c.name} has ended. Pick a running batch.`);
 }
 
 /** The cohorts of this course the student is in now (read here, never taken from the phone). */

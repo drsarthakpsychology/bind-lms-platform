@@ -122,10 +122,10 @@ const D: Draft[] = [
     difficulty: 3,
     type: "numerical",
     stem: "A regression with 5 predictors on 51 participants gives R² = .30. What is the adjusted R²? Use 1 − (1 − R²)(n − 1)/(n − k − 1).",
-    options: [".22", ".24", ".28", ".30"],
+    options: [".22", ".24", ".29", ".30"],
     answer: 0,
     explanation:
-      "Adjusted R² = 1 − (.70 × 50/45) = 1 − .778 = .222. The adjustment penalises predictors that inflate R² by chance, which matters most when n is small relative to k. .30 is unadjusted. .28 and .24 come from using the wrong df, such as 50/49.",
+      "Adjusted R² = 1 − (.70 × 50/45) = 1 − .778 = .222. The adjustment penalises predictors that inflate R² by chance, which matters most when n is small relative to k. .30 is unadjusted. .24 divides by n − k (46) instead of n − k − 1 (45). .29 adjusts for only one predictor (50/49).",
     module: "exam-prep",
     ref: "Field 2018 ch.9",
   },
@@ -172,7 +172,7 @@ const D: Draft[] = [
     options: ["F(3, 100) ≈ 1.43", "F(3, 100) ≈ 3.33", "F(3, 100) ≈ 4.76", "F(5, 100) ≈ 14.29"],
     answer: 2,
     explanation:
-      "ΔR² = .10, with m = 3 added predictors. Numerator = .10/3 = .0333. Denominator = .70/(106 − 5 − 1) = .70/100 = .007. F = .0333/.007 = 4.76 on (3, 100) df, which is significant at .01, since F crit ≈ 3.98. 14.29 forgets to divide ΔR² by the 3 added predictors (.10/.007), and its df are wrong. 1.43 and 3.33 do not follow from the formula; they come from dividing by the wrong quantities.",
+      "ΔR² = .10, with m = 3 added predictors. Numerator = .10/3 = .0333. Denominator = .70/(106 − 5 − 1) = .70/100 = .007. F = .0333/.007 = 4.76 on (3, 100) df, which is significant at .01, since F crit ≈ 3.98. 14.29 forgets to divide ΔR² by the 3 added predictors (.10/.007), and its df are wrong. 1.43 divides .10 by .07, a slip with the decimal point and no division by 3. 3.33 divides .0333 by .01, leaving out 1 − R².",
     module: "exam-prep",
     ref: "Cohen et al. 2003 ch.5",
   },
@@ -263,16 +263,16 @@ const D: Draft[] = [
     lists: {
       left: ["A. Cook's distance", "B. Leverage (hat values)", "C. Mahalanobis distance", "D. Standardised residual beyond ±3"],
       right: [
-        "I. A case with an unusual combination of predictor values, far from their centroid",
+        "I. How far a case's whole set of predictor values is from the centre, allowing for their correlations",
         "II. A case whose Y is poorly predicted, an outlier on the criterion",
         "III. The overall influence of a case on the fitted model, combining leverage and residual size",
-        "IV. How far a case's predictor values are from the predictor means, measured by its potential to pull the line",
+        "IV. How strongly a case's own Y value can pull its own predicted value",
       ],
     },
     options: ["A-III, B-IV, C-I, D-II", "A-IV, B-III, C-I, D-II", "A-III, B-I, C-IV, D-II", "A-III, B-IV, C-II, D-I"],
     answer: 0,
     explanation:
-      "Cook's distance measures how much all fitted values change when a case is deleted (III); values above 1 are worrying. Leverage measures a case's potential to pull the line, given how far out its predictor values are (IV). Mahalanobis distance flags multivariate outliers in predictor space (I), and it is closely related to leverage. Large standardised residuals flag poorly predicted Y values (II).",
+      "Cook's distance measures how much all fitted values change when a case is deleted (III); values above 1 are worrying. A hat value is the weight of a case's own Y in its own predicted value, so it shows how strongly that case can pull the line towards itself (IV). Mahalanobis distance measures how far a set of predictor values is from the centre, taking account of the correlations among predictors (I). The two are closely related, but only leverage is defined by the pull on the predicted value. Large standardised residuals flag poorly predicted Y values (II).",
     module: "exam-prep",
     ref: "Field 2018 ch.9; Cook 1977",
   },
@@ -437,7 +437,7 @@ const D: Draft[] = [
       "The constant shows that rumination explains 8.2% of the variance",
       "Social support is the strongest predictor, because its B is the most negative",
       "Age is significant, because its t is positive",
-      "Rumination has the strongest unique association with depression; higher support predicts lower depression; age is not a significant predictor",
+      "Rumination has the strongest unique association with depression",
     ],
     answer: 3,
     explanation:
@@ -642,9 +642,9 @@ const D: Draft[] = [
       "Hierarchical regression predicting job performance (N = 250).\nStep 1: cognitive ability. R² = .16, F change(1, 248) = 47.2, p < .001.\nStep 2: adds conscientiousness. R² = .21, ΔR² = .05, F change(1, 247) = 15.6, p < .001.\nStep 3: adds emotional intelligence (EI). R² = .215, ΔR² = .005, F change(1, 246) = 1.57, p = .21.",
     stem: "Which conclusion is best supported?",
     options: [
-      "Conscientiousness has incremental validity over cognitive ability, but EI adds no significant prediction beyond the first two",
+      "Conscientiousness adds prediction beyond ability, but EI does not",
       "EI is the best predictor, because it was entered last",
-      "Cognitive ability is not significant once the other predictors are entered",
+      "Cognitive ability is no longer significant once the others are entered",
       "The total model explains 50% of the variance",
     ],
     answer: 0,
@@ -702,7 +702,7 @@ const D: Draft[] = [
     options: ["0.07", "0.33", "3.00", "6.75"],
     answer: 2,
     explanation:
-      "Step 1: the t statistic for a regression coefficient tests H0: β = 0 and is the estimate divided by its standard error: t = B/SE. Step 2: t = 0.45/0.15 = 3.00, with n − k − 1 df. With large df, |t| = 3.00 corresponds to p ≈ .003. 0.33 is SE/B, upside down. 0.07 is B × SE. 6.75 is an arithmetic slip.",
+      "Step 1: the t statistic for a regression coefficient tests H0: β = 0 and is the estimate divided by its standard error: t = B/SE. Step 2: t = 0.45/0.15 = 3.00, with n − k − 1 df. With large df, |t| = 3.00 corresponds to p ≈ .003. 0.33 is SE/B, upside down. 0.07 is B × SE. 6.75 is B × SE with the decimal point in the wrong place.",
     module: "exam-prep",
     ref: "Field 2018 ch.9",
   },

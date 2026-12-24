@@ -124,14 +124,15 @@ describe("New session", () => {
     await render(<AdminClinicScreen />);
     await wf(() => expect(screen.getByTestId("clinic-new-session")).toBeTruthy());
     await fireEvent.press(screen.getByTestId("clinic-new-session"));
-    await wf(() => expect(screen.getByTestId("new-save")).toBeTruthy());
-    await fireEvent.press(screen.getByTestId("new-save"));
+    await wf(() => expect(screen.getByTestId("new-next")).toBeTruthy());
+    await fireEvent.press(screen.getByTestId("new-next"));
     await wf(() => expect(screen.getByTestId("new-error")).toBeTruthy());
     await fireEvent.changeText(screen.getByTestId("new-title"), "DAY 3");
     // Times are picked: 6 am to 7 am, before anything else that day.
     await pickTime("new-start", 6);
     await pickTime("new-end", 7);
     const slots = clinicMock.state().slots.length;
+    await fireEvent.press(screen.getByTestId("new-next"));
     await fireEvent.press(screen.getByTestId("new-save"));
     await wf(() => expect(clinicMock.state().sessions.filter((x) => x.title === "DAY 3")).toHaveLength(1));
     const made = clinicMock.state().sessions.find((x) => x.title === "DAY 3")!;
@@ -149,6 +150,7 @@ describe("New session", () => {
     const h = Number(c.start.slice(0, 2));
     await pickTime("new-start", h);
     await pickTime("new-end", h + 1);
+    await fireEvent.press(screen.getByTestId("new-next"));
     await fireEvent.press(screen.getByTestId("new-save"));
     await wf(() => expect(screen.getByTestId("overlap-warning")).toBeTruthy());
     expect(screen.getByText(/is already on this day\. Add anyway\?/)).toBeTruthy();
@@ -165,6 +167,7 @@ describe("New session", () => {
     await fireEvent.changeText(screen.getByTestId("new-title"), "Seminar");
     await pickTime("new-start", 6);
     await pickTime("new-end", 7);
+    await fireEvent.press(screen.getByTestId("new-next"));
     await fireEvent.press(screen.getByTestId("new-repeat"));
     await fireEvent.press(screen.getByTestId("new-save"));
     await wf(() => expect(screen.getByTestId("new-error").props.children).toBe("Pick the last day it repeats."));

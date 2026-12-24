@@ -211,6 +211,7 @@ export function createClient(deps: { transport: Transport; tokens: TokenSource; 
     const h: Record<string, string> = {
       Accept: "application/json",
       [APP_HEADERS.appVersion]: deps.version ?? config.appVersion,
+      [APP_HEADERS.appBuild]: config.appBuild,
       [APP_HEADERS.platform]: deps.platform ?? (Platform.OS === "ios" ? "ios" : "android"),
       // This build has the profile photo step; older ones never say so and are never asked.
       [APP_HEADERS.can]: "photo",

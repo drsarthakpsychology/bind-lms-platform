@@ -26,7 +26,14 @@ export type TravelItem = {
   held: { reason: string; newTime: string; note: string | null; at: string } | null;
 };
 
-export type MyTravel = { ready: boolean; today: string; days: TravelDay[]; items: TravelItem[] };
+export type MyTravel = {
+  ready: boolean;
+  today: string;
+  days: TravelDay[];
+  items: TravelItem[];
+  /** Names of who the admin linked them with: the one answer to "who do I travel with". Not sent by older servers. */
+  linked?: string[];
+};
 
 export type TravelBody = { date: string; partner: string | null; returnOn: string | null; returnTime: string | null; guests: number; note: string | null };
 export type HeldUpBody = { date: string; reason: string; newTime: string; note: string | null };
@@ -54,6 +61,13 @@ export const TRAVEL_FIELDS: FormField[] = [
   { key: "note", type: "long_text", label: "Anything we should know?", required: false },
 ];
 
+/** Linked by the admin: who they travel with is not asked again. */
+export const travelFields = (linked: readonly string[] | undefined): FormField[] => (linked?.length ? TRAVEL_FIELDS.filter((f) => f.key !== "with" && f.key !== "partner") : TRAVEL_FIELDS);
+/** "Asha K and Ravi M". */
+export const namesTogether = (names: readonly string[]): string => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
+/** What the form says in place of the question. */
+export const linkedLine = (linked: readonly string[]): string => `You travel with ${namesTogether(linked)}. Not right? Write it under "Anything we should know?" and the admin will change it.`;
+
 export const HELD_FIELDS: FormField[] = [
   { key: "reason", type: "single_choice", label: "What is holding you up?", required: true, options: HELD_REASONS },
   { key: "new_time", type: "time", label: "What time will you reach?", required: true },
@@ -74,9 +88,9 @@ export function travelErrors(date: string, a: Answers): Record<string, string> {
   return e;
 }
 
-export const travelBody = (date: string, a: Answers): TravelBody => ({
+export const travelBody = (date: string, a: Answers, /** Linked: what they wrote before is kept, not wiped by a form that no longer asks. */ kept?: { partner: string | null }): TravelBody => ({
   date,
-  partner: a.with === "Yes" ? text(a.partner) : null,
+  partner: kept ? kept.partner : a.with === "Yes" ? text(a.partner) : null,
   returnOn: text(a.return_on),
   returnTime: text(a.return_time),
   guests: Number(a.guests ?? 0) || 0,

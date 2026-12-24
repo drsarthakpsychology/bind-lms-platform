@@ -54,7 +54,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Yes: an 8-point drop always counts",
       "No: RCI ≈ 0.57",
     ], 1,
-    "SEM = 10 × √(1 − .90) = 3.16; S_diff = √2 × 3.16 = 4.47; RCI = (24 − 32)/4.47 = −1.79. Its absolute value is below 1.96, so the change could be measurement error at the .05 level. Saying 1.79 is above 1.96 misreads the values. A fixed point drop is not a reliable-change rule. 0.57 divides 8 by 14 (the SD plus SEM), a misuse of the formula.",
+    "SEM = 10 × √(1 − .90) = 3.16; S_diff = √2 × 3.16 = 4.47; RCI = (24 − 32)/4.47 = −1.79. Its absolute value is below 1.96, so the change could be measurement error at the .05 level. Saying 1.79 is above 1.96 misreads the values. A fixed point drop is not a reliable-change rule. 0.57 divides 8 by 14.1, using √2 × SD instead of √2 × SEM.",
     { ...MD, ref: "Jacobson and Truax" }),
   ps("paq2-307", "intelligence-tests", 4,
     "A 9-year-old boy is referred for inattention. His WISC-V shows VCI 112, VSI 110, FRI 108, WMI 86 and PSI 84. Parent and teacher rating scales both show high inattention and hyperactivity since age 5, in home and school.",

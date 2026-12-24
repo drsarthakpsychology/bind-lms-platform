@@ -3,12 +3,14 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
+import { DetailsFound } from "@/components/forms/details-found";
 import { quietButton, textButton } from "@/components/ds/parts";
 import type { ClinicMyOpdCases, ClinicOpdCase, ClinicOpdFileLink, ClinicOpdPaperDone, ClinicOpdPaperKind, ClinicOpdPaperUpload } from "@/lib/app-api/contract";
+import type { PatientDetail } from "@/lib/privacy/patient-details";
 import { cn } from "@/lib/utils";
 import { DetailsTick } from "./details-tick";
 import { PATIENT_DETAILS, dayShort } from "./format";
-import { uploadPaper, xhrPutWithHeaders, type PutFn } from "./paper-upload";
+import { LOST, uploadPaper, xhrPutWithHeaders, type PutFn } from "./paper-upload";
 
 /**
  * My case papers: one row per case (from a visit, or done offline), and for
@@ -17,11 +19,11 @@ import { uploadPaper, xhrPutWithHeaders, type PutFn } from "./paper-upload";
  * storage with a progress line. India dates. No dashes in any line.
  */
 
-type R<T> = { ok: true; data: T } | { ok: false; error: string; code?: string };
+type R<T> = { ok: true; data: T } | { ok: false; error: string; code?: string; patient?: PatientDetail[] };
 export type PaperActions = {
   start: (caseId: string, body: { kind: ClinicOpdPaperKind; clientId: string; bytes: number; name?: string }) => Promise<R<ClinicOpdPaperUpload>>;
   /** `detailsRemoved`: the student's tick; the server refuses without it. */
-  finish: (paperId: string, detailsRemoved: boolean) => Promise<R<ClinicOpdPaperDone>>;
+  finish: (paperId: string, detailsRemoved: boolean, falseAlarm?: boolean) => Promise<R<ClinicOpdPaperDone>>;
   link: (paperId: string) => Promise<R<ClinicOpdFileLink>>;
   takeBack: (paperId: string) => Promise<R<ClinicOpdCase>>;
 };
@@ -96,12 +98,12 @@ export function CasePapers({ data, actions, put = xhrPutWithHeaders }: { data: C
   );
 }
 
-type Phase = { at: "idle" } | { at: "sending"; pct: number } | { at: "failed"; error: string; retry: boolean } | { at: "done" };
+type Phase = { at: "idle" } | { at: "sending"; pct: number } | { at: "failed"; error: string; retry: boolean } | { at: "patient"; found: PatientDetail[] } | { at: "done" };
 
 function PaperSlot({ c, p, many, maxBytes, actions, put, clean, onSent }: { c: ClinicOpdCase; p: Slot; many: boolean; maxBytes: number; actions: PaperActions; put: PutFn; /** The tick that the patient's details are removed. */ clean: boolean; onSent: () => void }) {
   const router = useRouter();
   const input = React.useRef<HTMLInputElement>(null);
-  const job = React.useRef<{ file: File; clientId: string } | null>(null);
+  const job = React.useRef<{ file: File; clientId: string; /** Uploaded, and waiting on "false alarm". */ paperId?: string } | null>(null);
   const ctl = React.useRef<AbortController | null>(null);
   const [phase, setPhase] = React.useState<Phase>({ at: "idle" });
   const [busy, setBusy] = React.useState(false);
@@ -112,7 +114,7 @@ function PaperSlot({ c, p, many, maxBytes, actions, put, clean, onSent }: { c: C
     if (!j) return;
     ctl.current = new AbortController();
     setPhase({ at: "sending", pct: 0 });
-    const r = await uploadPaper({ file: j.file, caseId: c.id, kind: p.kind, clientId: j.clientId, maxBytes, start: actions.start, finish: (paperId) => actions.finish(paperId, true), put, onProgress: (pct) => setPhase({ at: "sending", pct }), signal: ctl.current.signal });
+    const r = await uploadPaper({ file: j.file, caseId: c.id, kind: p.kind, clientId: j.clientId, maxBytes, start: actions.start, finish: (paperId) => { j.paperId = paperId; return actions.finish(paperId, true); }, put, onProgress: (pct) => setPhase({ at: "sending", pct }), signal: ctl.current.signal });
     if (r.ok) {
       job.current = null;
       setPhase({ at: "done" });
@@ -120,10 +122,25 @@ function PaperSlot({ c, p, many, maxBytes, actions, put, clean, onSent }: { c: C
       router.refresh();
       return;
     }
+    if (r.patient) return setPhase({ at: "patient", found: r.patient });
     // A bad file starts over with a new pick; a dropped line keeps the same upload for Try again.
     const retry = !r.cancelled && r.error !== undefined && !/not a PDF|too big/.test(r.error);
     if (!retry) job.current = null;
     setPhase(r.cancelled ? { at: "idle" } : { at: "failed", error: r.error, retry });
+  }
+
+  /** The file is up already: hand the same one in. */
+  async function falseAlarm() {
+    const id = job.current?.paperId;
+    if (!id) return;
+    setBusy(true);
+    const r = await actions.finish(id, true, true).catch(() => ({ ok: false as const, error: LOST }));
+    setBusy(false);
+    if (!r.ok) return setPhase({ at: "failed", error: r.error, retry: false });
+    job.current = null;
+    setPhase({ at: "done" });
+    onSent();
+    router.refresh();
   }
 
   function picked(e: React.ChangeEvent<HTMLInputElement>) {
@@ -191,6 +208,7 @@ function PaperSlot({ c, p, many, maxBytes, actions, put, clean, onSent }: { c: C
           <span className="block h-full origin-left bg-[var(--link)] transition-transform duration-200 motion-reduce:transition-none" style={{ transform: `scaleX(${phase.pct / 100})` }} />
         </span>
       ) : null}
+      {phase.at === "patient" ? <DetailsFound found={phase.found} busy={busy} onFalseAlarm={() => void falseAlarm()} /> : null}
       {phase.at === "failed" && !(clean && phase.error === PATIENT_DETAILS.missing) ? (
         <p role="alert" className="type-small text-status-alert-fg">
           {phase.error}

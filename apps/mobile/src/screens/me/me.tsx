@@ -1,6 +1,6 @@
 
 import { WellbeingExtras } from "@/lab/entries";
-import { ArrowRight, Award, Bell, CircleHelp, FileCheck, FileText, MessageCircleQuestionMark, Settings, Trophy } from "lucide-react-native";
+import { ArrowRight, Award, Bell, CircleHelp, FileText, MessageCircleQuestionMark, NotebookPen, Settings, Trophy } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -14,6 +14,8 @@ import { TabTop } from "@/nav/top";
 import { space, useTheme } from "@/theme";
 import { Group, Tile } from "./parts";
 import { MyPhoto } from "@/screens/photo/mine";
+import { journalOpen } from "@/journal/store";
+import { UpdateLine } from "@/screens/update-line";
 
 /**
  * Me.
@@ -136,6 +138,8 @@ export function MeScreen() {
   const level = showJourney ? pointsCard(j.data) : null;
   const certs = a.data?.earned.filter((x) => x.type === "certificate" && x.status !== "draft").length ?? 0;
   const board = !lecturesOnly && can?.leaderboard !== false;
+  // Added ahead: only their details, notices, settings and help until the first day.
+  const waiting = !!me?.startsOn;
   const refresh = () => void Promise.all([q.refetch(), p.refetch(), a.refetch(), showJourney ? j.refetch() : null]);
   return (
     <Screen
@@ -165,7 +169,8 @@ export function MeScreen() {
         </View>
       }
     >
-      {p.data ? (
+      <UpdateLine />
+      {waiting ? null : p.data ? (
         <Enter i={0}>
           <Doing p={p.data} lecturesOnly={lecturesOnly} />
         </Enter>
@@ -182,15 +187,15 @@ export function MeScreen() {
           <Tile testID="me-notifications" title="Notifications" meta={me?.unreadNotifications ? `${me.unreadNotifications} new` : "Nothing new"} badge={me?.unreadNotifications || undefined} icon={Bell} area="me" open={() => go("/notifications")} />
         </View>
       </Enter>
-      <Enter i={3}>
+      {waiting ? null : <Enter i={3}>
         <Group title="My course">
-          <Row testID="me-record" title="My record" meta="OPD cases, attendance, tests and skills on one page" icon={<FileCheck size={20} color={c.ink} />} onPress={() => pushOnce("/record")} />
+          {journalOpen(me?.access) ? <Row testID="me-journal" title="Journal" meta="Private. Only you can read it" icon={<NotebookPen size={20} color={c.ink} />} onPress={() => pushOnce("/journal")} /> : null}
           <Row testID="me-requests" title="My requests" meta="A letter, a printed certificate, or your data" icon={<FileText size={20} color={c.ink} />} onPress={() => pushOnce("/requests")} />
         </Group>
-      </Enter>
-      <Enter i={4}>
+      </Enter>}
+      {waiting ? null : <Enter i={4}>
         <WellbeingExtras />
-      </Enter>
+      </Enter>}
       <Enter i={4}>
         <Group title="Account">
           <Row testID="me-settings" title="Settings" meta="Look, text size, PIN, notifications" icon={<Settings size={20} color={c.ink} />} onPress={() => go("/settings")} />

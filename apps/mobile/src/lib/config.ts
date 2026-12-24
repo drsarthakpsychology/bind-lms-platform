@@ -14,7 +14,7 @@ export const config = {
   /** Instagram asks for a Facebook app id to open its Story editor straight away. Without one, "Add to Instagram" lets Instagram ask Story, Feed or Chats. */
   facebookAppId: (extra.facebookAppId ?? "").trim() || null,
   appVersion: Constants.expoConfig?.version ?? "1.0.0",
-  /** The build number (Android versionCode), which goes up on every upload even when the version stays. */
+  /** The build number, which goes up on every upload even when the version stays. Sent with every call (X-App-Build). */
   appBuild: String(Constants.expoConfig?.android?.versionCode ?? Constants.expoConfig?.ios?.buildNumber ?? "1"),
   /** Changes only when the shape of the saved server answers does (app.config.ts). Without it, every build counts as a new shape. */
   cacheShape: extra.cacheShape ?? `b${String(Constants.expoConfig?.android?.versionCode ?? Constants.expoConfig?.ios?.buildNumber ?? "1")}`,

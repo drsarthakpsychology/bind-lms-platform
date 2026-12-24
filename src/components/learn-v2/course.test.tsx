@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, beforeEach } from "vitest";
+
+import { pickFilter } from "@/components/filters/testing";
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { OverviewModel } from "@/components/course/course-overview-view";
 import { CourseV2, LecturesListV2 } from "./course";
@@ -43,6 +45,9 @@ const model: OverviewModel = {
   ],
 };
 
+// The filter is kept for the tab: each test starts without one.
+beforeEach(() => window.sessionStorage.clear());
+
 describe("CourseV2", () => {
   it("shows one Continue, the lectures by week, and locked lectures as plain rows", () => {
     render(<CourseV2 model={model} />);
@@ -57,7 +62,7 @@ describe("CourseV2", () => {
 
   it("filters to what is left and switches to materials", () => {
     render(<CourseV2 model={model} />);
-    fireEvent.click(screen.getByRole("button", { name: "To watch" }));
+    pickFilter("To watch");
     expect(screen.queryByRole("link", { name: /Lecture 01 / })).toBeNull();
     expect(screen.getByRole("link", { name: /Lecture 02 / })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("tab", { name: "Materials" }));

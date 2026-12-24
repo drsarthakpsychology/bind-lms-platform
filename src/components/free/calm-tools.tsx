@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useReducedMotion } from "motion/react";
 import s from "./free.module.css";
+import { useFreeHref } from "./links";
 
 /* ------------------------------------------------------------- breathing */
 const PATTERNS = {
@@ -144,6 +145,7 @@ const SENSES = [
 ] as const;
 
 export function Grounding() {
+  const at = useFreeHref();
   const [step, setStep] = React.useState(0);
   const done = step >= SENSES.length;
   const sense = SENSES[Math.min(step, SENSES.length - 1)];
@@ -183,7 +185,7 @@ export function Grounding() {
               <button type="button" className={`${s.btn} ${s.btnLime}`} onClick={() => setStep(0)}>
                 Do it again
               </button>
-              <Link href="/free/calm/breathing" className={`${s.btn} ${s.btnWhite}`}>
+              <Link href={at("/free/calm/breathing")} className={`${s.btn} ${s.btnWhite}`}>
                 Now try breathing
               </Link>
             </>
@@ -312,6 +314,7 @@ export function Muscles() {
 
 /* ------------------------------------------------------------ worry sorter */
 export function WorrySorter() {
+  const at = useFreeHref();
   const [worry, setWorry] = React.useState("");
   const [stage, setStage] = React.useState<"write" | "sort" | "act" | "plan" | "release">("write");
   const [step, setStep] = React.useState("");
@@ -407,7 +410,7 @@ export function WorrySorter() {
             <button type="button" className={`${s.btn} ${s.btnLime}`} onClick={reset}>
               Sort another worry
             </button>
-            <Link href="/free/calm/grounding" className={`${s.btn} ${s.btnWhite}`}>
+            <Link href={at("/free/calm/grounding")} className={`${s.btn} ${s.btnWhite}`}>
               Ground yourself
             </Link>
           </div>

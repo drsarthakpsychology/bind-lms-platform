@@ -1,22 +1,22 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { pushOnce } from "@/api/prefetch";
 import { useLocalSearchParams } from "expo-router";
-import { ChevronRight, KeyRound, ListFilter, Lock, MessageSquare, Share2, SlidersHorizontal, Unlock, UserPlus, X } from "lucide-react-native";
+import { ChevronRight, KeyRound, MessageSquare, UserPlus } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, Share, View } from "react-native";
 import Animated from "react-native-reanimated";
 
-import { Button, Chips, RowsSkeleton, screenList, Sheet, SwitchRow, T } from "@/ds";
+import { Button, RowsSkeleton, screenList, T, FilterRow, filterGroup } from "@/ds";
 import { BarAction, EmptyState, Locked, Screen } from "../ui";
 import { toast } from "@/ds/toast";
 import { haptic } from "@/lib/haptics";
 import { Press, usePressScale, PressFeel } from "@/motion";
-import { layout, space, useTheme, fonts } from "@/theme";
+import { layout, space, useTheme } from "@/theme";
 import { adminCalls, useStudents } from "../api";
 import type { AdminStudentRow, AttentionFlag } from "../contract";
-import { ACCOUNT_LABEL, accountLabel, accountTone, ago, day, filterCount, filterStudents, FLAG_LABEL, NO_FILTERS, PRESENCE_LABEL, studentsCsv, type Presence, type StudentFilters } from "../format";
-import { ActionBar, Check, ConfirmSheet, Loaded, SearchBox, SelectRow, SmallButton, Status, SwipeRow, Tag, Tags } from "../kit";
-import { AdminTop, openCompose, openStudent } from "../nav";
+import { ACCOUNT_LABEL, accountLabel, accountTone, ago, day, filterStudents, FLAG_LABEL, NO_FILTERS, PRESENCE_LABEL, studentsCsv, type Presence, type StudentFilters } from "../format";
+import { ActionBar, Check, ConfirmSheet, Loaded, MoreMenu, SearchBox, SelectRow, SmallButton, Status, SwipeRow, Tag, Tags } from "../kit";
+import { openCompose, openStudent } from "../nav";
 import { guarded, useAdminRole } from "../role";
 import { PersonPhoto } from "@/person/photos";
 
@@ -73,52 +73,36 @@ export function StudentLine({ r, onPress, onLongPress, selecting }: { r: AdminSt
   );
 }
 
-/** The Filters sheet: cohort, account, last active, sort, needs attention. */
-function FiltersSheet({ open, onClose, value, onChange, cohorts, shown }: { open: boolean; onClose: () => void; value: StudentFilters; onChange: (f: StudentFilters) => void; cohorts: { id: string; name: string }[]; shown: number }) {
-  const set = (p: Partial<StudentFilters>) => onChange({ ...value, ...p });
-  return (
-    <Sheet open={open} onClose={onClose} title="Filters" testID="filters-sheet">
-      <View style={{ gap: space[5] }}>
-        <View style={{ gap: space[1] }}>
-          <T v="small" tone="muted">
-            Cohort
-          </T>
-          <Chips label="Cohort" value={value.cohort} onChange={(v) => set({ cohort: v })} options={[{ id: "", name: "All" }, ...cohorts.map((c) => ({ id: c.id, name: c.name })), { id: "none", name: "Not in a cohort" }]} />
-        </View>
-        <View style={{ gap: space[1] }}>
-          <T v="small" tone="muted">
-            Account
-          </T>
-          <Chips label="Account" value={value.account} onChange={(v) => set({ account: v })} options={[{ id: "", name: "Any" }, ...Object.entries(ACCOUNT_LABEL).map(([id, name]) => ({ id, name }))]} />
-        </View>
-        <View style={{ gap: space[1] }}>
-          <T v="small" tone="muted">
-            Last active
-          </T>
-          <Chips label="Last active" value={value.presence} onChange={(v) => set({ presence: v as "" | Presence })} options={[{ id: "", name: "Any" }, ...(Object.keys(PRESENCE_LABEL) as Presence[]).map((id) => ({ id, name: PRESENCE_LABEL[id] }))]} />
-        </View>
-        <View style={{ gap: space[1] }}>
-          <T v="small" tone="muted">
-            Sort by
-          </T>
-          <Chips
-            label="Sort by"
-            value={value.sort}
-            onChange={(v) => set({ sort: v })}
-            options={[
-              { id: "name" as const, name: "Name" },
-              { id: "roll" as const, name: "Roll number" },
-              { id: "active" as const, name: "Last active" },
-              { id: "lectures" as const, name: "Lectures finished" },
-            ]}
-          />
-        </View>
-        <SwitchRow title="Students who need help" meta="Only students with something to fix" value={value.attention} onChange={(v) => set({ attention: v })} testID="filter-attention" />
-        <Button label={`Show ${shown} student${shown === 1 ? "" : "s"}`} onPress={onClose} testID="filters-done" />
-        {filterCount(value) ? <Button kind="text" full label="Clear filters" onPress={() => onChange({ ...NO_FILTERS, search: value.search })} /> : null}
-      </View>
-    </Sheet>
-  );
+/** The groups behind the Filter button. "Needs" holds both the need help switch and one reason at a time. */
+function studentGroups(f: StudentFilters, set: (p: Partial<StudentFilters>) => void, flag: AttentionFlag | undefined, setFlag: (x: AttentionFlag | undefined) => void, cohorts: { id: string; name: string }[]) {
+  return [
+    filterGroup({ label: "Batch", value: f.cohort, onChange: (v) => set({ cohort: v }), testID: "students-batch", options: [{ id: "", name: "All" }, ...cohorts.map((c) => ({ id: c.id, name: c.name })), { id: "none", name: "Not in a batch" }] }),
+    filterGroup({ label: "Account", value: f.account, onChange: (v) => set({ account: v }), testID: "students-account", options: [{ id: "", name: "Any" }, ...Object.entries(ACCOUNT_LABEL).map(([id, name]) => ({ id, name }))] }),
+    filterGroup({ label: "Last active", value: f.presence, onChange: (v) => set({ presence: v as "" | Presence }), testID: "students-presence", options: [{ id: "", name: "Any" }, ...(Object.keys(PRESENCE_LABEL) as Presence[]).map((id) => ({ id, name: PRESENCE_LABEL[id] }))] }),
+    filterGroup({
+      label: "Needs",
+      value: flag ?? (f.attention ? "any" : ""),
+      onChange: (v) => {
+        setFlag(v && v !== "any" ? (v as AttentionFlag) : undefined);
+        set({ attention: v === "any" });
+      },
+      testID: "students-needs",
+      options: [{ id: "", name: "Everyone" }, { id: "any", name: "Students who need help" }, ...(Object.keys(FLAG_LABEL) as AttentionFlag[]).map((id) => ({ id: id as string, name: FLAG_LABEL[id] }))],
+    }),
+    filterGroup({
+      label: "Order",
+      value: f.sort,
+      onChange: (v) => set({ sort: v }),
+      testID: "students-sort",
+      none: NO_FILTERS.sort,
+      options: [
+        { id: "name" as const, name: "Name" },
+        { id: "roll" as const, name: "Roll number" },
+        { id: "active" as const, name: "Last active" },
+        { id: "lectures" as const, name: "Lectures finished" },
+      ],
+    }),
+  ];
 }
 
 /**
@@ -142,7 +126,6 @@ export function AdminStudentsScreen() {
     setF({ ...NO_FILTERS, account: params.account ?? "", cohort: params.cohort ?? "" });
     setFlag(params.flag as AttentionFlag | undefined);
   }
-  const [sheet, setSheet] = React.useState(false);
   const [picked, setPicked] = React.useState<Set<string>>(new Set());
   const [selecting, setSelecting] = React.useState(false);
   const stopSelecting = () => {
@@ -160,7 +143,7 @@ export function AdminStudentsScreen() {
   const shown = React.useMemo(() => filterStudents(rows, f).filter((r) => !flag || r.flags.includes(flag)), [rows, f, flag]);
   const pickedRows = rows.filter((r) => picked.has(r.id));
   const allPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));
-  const nFilters = filterCount(f) + (flag ? 1 : 0);
+  const groups = studentGroups(f, (p) => setF((x) => ({ ...x, ...p })), flag, setFlag, q.data?.cohorts ?? []);
   const toggle = (id: string) =>
     setPicked((p) => {
       const n = new Set(p);
@@ -178,7 +161,7 @@ export function AdminStudentsScreen() {
       for (const r of pickedRows) {
         try {
           if (kind === "links") await adminCalls.loginLink(r.id);
-          else if (kind === "lock") await adminCalls.lock(r.id, "Locked from the app (several at once)");
+          else if (kind === "lock") await adminCalls.lock(r.id, "Paused from the app (several at once)");
           else await adminCalls.unlock(r.id);
           good++;
         } catch {
@@ -187,7 +170,7 @@ export function AdminStudentsScreen() {
       }
       setBusy(null);
       setConfirmLock(false);
-      const what = kind === "links" ? "Login links sent" : kind === "lock" ? "Locked" : "Unlocked";
+      const what = kind === "links" ? "Login links sent" : kind === "lock" ? "Paused" : "Can sign in again";
       if (bad) haptic.warn();
       else haptic.success();
       toast.show(bad ? `${what}: ${good}. ${bad} did not work.` : `${what}: ${good}.`);
@@ -203,17 +186,23 @@ export function AdminStudentsScreen() {
 
   const icon = { size: 18, color: c.ink };
   const bar = picked.size ? (
-    <ActionBar count={picked.size} onClear={stopSelecting} testID="action-bar">
+    <ActionBar
+      count={picked.size}
+      onClear={stopSelecting}
+      testID="action-bar"
+      menu={[
+        canWrite && { label: "Change what they can open", meta: "Sections, lectures only or everything", onPress: () => pushOnce(`/admin/access?ids=${pickedRows.map((r) => r.id).join(",")}`), testID: "bulk-access" },
+        { label: "Share the list", meta: "Names and details, as a list you can send", onPress: share, testID: "bulk-share" },
+        canWrite && { label: "Resume sign in", meta: "Paused students can come back in", onPress: () => bulk("unlock"), testID: "bulk-unlock" },
+        canWrite && { label: "Pause sign in", meta: "They cannot come in until you press Resume", danger: true, onPress: () => setConfirmLock(true), testID: "bulk-lock" },
+      ]}
+    >
       <Locked row>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
           <SmallButton label="Send login link" icon={<KeyRound {...icon} />} busy={busy === "links"} onPress={() => bulk("links")} testID="bulk-links" />
-          <SmallButton label="Pause" icon={<Lock {...icon} />} onPress={() => setConfirmLock(true)} testID="bulk-lock" />
-          <SmallButton label="Resume" icon={<Unlock {...icon} />} busy={busy === "unlock"} onPress={() => bulk("unlock")} testID="bulk-unlock" />
-          <SmallButton label="Access" icon={<SlidersHorizontal {...icon} />} onPress={() => pushOnce(`/admin/access?ids=${pickedRows.map((r) => r.id).join(",")}`)} testID="bulk-access" />
           <SmallButton label="Message" icon={<MessageSquare {...icon} />} onPress={() => openCompose({ to: pickedRows.map((r) => r.id) })} testID="bulk-message" />
         </View>
       </Locked>
-      <SmallButton label="Share list" icon={<Share2 {...icon} />} onPress={share} testID="bulk-share" />
     </ActionBar>
   ) : undefined;
 
@@ -241,58 +230,41 @@ export function AdminStudentsScreen() {
   });
 
   return (
-    <Screen tab title="Students" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={<><BarAction label="Access for many students" icon={SlidersHorizontal} onPress={() => pushOnce("/admin/access")} testID="students-access" /><BarAction label="Add a student" icon={UserPlus} onPress={() => pushOnce("/admin/students/new")} testID="students-add" /></>} testID="admin-students" gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={bar} list={list}>
-      <View style={{ flexDirection: "row", gap: space[2], alignItems: "center" }}>
+    <Screen tab title="Students" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={
+        canWrite ? (
+          <>
+            <BarAction label="Add a student" icon={UserPlus} onPress={() => pushOnce("/admin/students/new")} testID="students-add" />
+            <MoreMenu
+              title="More for students"
+              items={[
+                { label: "Change what many can open", meta: "For a whole batch or the ones you pick", onPress: () => pushOnce("/admin/access"), testID: "students-access" },
+                { label: "Batches", meta: "Make or change a batch", onPress: () => pushOnce("/admin/cohorts"), testID: "students-cohorts" },
+              ]}
+              testID="students-more"
+            />
+          </>
+        ) : undefined
+      } testID="admin-students" gap={space[4]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={bar} list={list}>
+      <FilterRow testID="students-filters" groups={groups}>
         <SearchBox value={f.search} onChange={(search) => setF((x) => ({ ...x, search }))} placeholder="Name, email, roll, mobile" label="Search students" testID="students-search" />
-        <Pressable
-          testID="students-filters"
-          accessibilityRole="button"
-          accessibilityLabel={nFilters ? `Filters, ${nFilters} on` : "Filters"}
-          onPress={() => {
-            setSheet(true);
-          }}
-          style={({ pressed }) => ({ minHeight: layout.target, paddingHorizontal: space[3], borderRadius: layout.radius, borderWidth: 1.5, borderColor: nFilters ? c.ink : c.cardLine, flexDirection: "row", alignItems: "center", gap: space[2], backgroundColor: pressed ? c.tint : c.card })}
-        >
-          <ListFilter size={18} color={c.ink} />
-          <T v="small" style={{ fontFamily: fonts.semibold }}>
-            {nFilters ? `Filters ${nFilters}` : "Filters"}
-          </T>
-        </Pressable>
-      </View>
+      </FilterRow>
       <Loaded q={q} soon what="students" skeleton={<RowsSkeleton rows={8} />}>
         {() => (
           <View style={{ gap: space[2] }}>
-            {flag ? (
-              <Press scale={0.97} testID="flag-chip" accessibilityRole="button" accessibilityLabel={`Showing ${FLAG_LABEL[flag]}. Remove`} onPress={() => setFlag(undefined)} style={{ alignSelf: "flex-start" }} innerStyle={{ minHeight: layout.target, flexDirection: "row", alignItems: "center", gap: space[1], borderRadius: 10, paddingHorizontal: space[3], backgroundColor: c.tint }}>
-                <T v="small">{FLAG_LABEL[flag]}</T>
-                <X size={16} color={c.muted} />
-              </Press>
-            ) : null}
             <View style={{ flexDirection: "row", alignItems: "center", marginLeft: selecting ? -space[2] : 0, gap: space[1], minHeight: layout.target }}>
               {selecting ? <Check on={allPicked} onPress={() => setPicked(allPicked ? new Set() : new Set(shown.map((r) => r.id)))} label="Select everyone shown" testID="students-all" /> : null}
               <T v="small" tone="muted" num style={{ flex: 1 }} accessibilityLiveRegion="polite" testID="students-count">
                 {shown.length === rows.length ? `${rows.length} students` : `${shown.length} of ${rows.length}`}
               </T>
-              {nFilters || f.search ? (
-                <Button
-                  kind="text"
-                  label="Clear filters"
-                  onPress={() => {
-                    setF(NO_FILTERS);
-                    setFlag(undefined);
-                  }}
-                />
-              ) : null}
               {shown.length ? <Button kind="text" label={selecting ? "Done" : "Select"} onPress={() => (selecting ? stopSelecting() : setSelecting(true))} testID="students-select" /> : null}
             </View>
             {shown.length === 0 ? (
-              <EmptyState mood={rows.length ? "missing" : "empty"} title={rows.length ? "No one matches" : "No students yet"} body={rows.length ? "Try fewer filters." : "Students appear here once they are added on the website."} />
+              <EmptyState mood={rows.length ? "missing" : "empty"} title={rows.length ? "No one matches" : "No students yet"} body={rows.length ? "Try fewer filters." : "Press the person with a plus at the top to add one."} />
             ) : null}
           </View>
         )}
       </Loaded>
-      <FiltersSheet open={sheet} onClose={() => setSheet(false)} value={f} onChange={setF} cohorts={q.data?.cohorts ?? []} shown={shown.length} />
-      <ConfirmSheet open={confirmLock} onClose={() => setConfirmLock(false)} title={`Lock ${pickedRows.length} account${pickedRows.length === 1 ? "" : "s"}?`} body="They cannot sign in until you unlock them." confirm="Lock" danger busy={busy === "lock"} onConfirm={() => void bulk("lock")} testID="confirm-lock" />
+      <ConfirmSheet open={confirmLock} onClose={() => setConfirmLock(false)} title={`Pause ${pickedRows.length} student${pickedRows.length === 1 ? "" : "s"}?`} body="They cannot sign in until you press Resume." confirm="Pause" danger busy={busy === "lock"} onConfirm={() => void bulk("lock")} testID="confirm-lock" />
     </Screen>
   );
 }

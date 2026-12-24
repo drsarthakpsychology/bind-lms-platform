@@ -108,7 +108,7 @@ export function StudentActions({
         open={open}
         onOpenChange={(next) => !next && close()}
         title={
-          mode === "delete" ? "Delete this test account?" : mode === "block" ? "Block access" : "Student actions"
+          mode === "delete" ? "Delete this test account?" : mode === "block" ? "Pause sign in" : "Student actions"
         }
         description={
           mode === "delete"
@@ -132,7 +132,7 @@ export function StudentActions({
             <div className="flex flex-col gap-2">
               <Button type="button" onClick={handleBlock} disabled={isPending || lock.busy} className="w-full">
                 {isPending && <Loader2 className="size-4 animate-spin" aria-hidden />}
-                Block access
+                Pause sign in
               </Button>
               <Button type="button" variant="outline" onClick={() => setMode("menu")} className="w-full">
                 Cancel
@@ -181,7 +181,7 @@ export function StudentActions({
                 className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-small font-medium transition-colors hover:bg-accent disabled:opacity-50"
               >
                 <Unlock className="size-4 text-muted-foreground" aria-hidden />
-                Unblock access
+                Resume sign in
               </button>
             ) : (
               <button
@@ -190,7 +190,7 @@ export function StudentActions({
                 className="flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-small font-medium text-status-alert-fg transition-colors hover:bg-accent"
               >
                 <Lock className="size-4" aria-hidden />
-                Block access
+                Pause sign in
               </button>
             )}
             <button

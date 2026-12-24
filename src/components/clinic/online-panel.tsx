@@ -33,7 +33,7 @@ const STATUS: Record<ClinicOnlineStatus, { text: string; tone: StatusTone }> = {
 const formId = () => `on-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const UNREACHABLE = "Could not reach the server. Check your connection and send again.";
 
-/** The "Attend online" view: pick classes, an optional reason, send. */
+/** The "Online" view: pick classes, an optional reason, send. */
 export function OnlineAsk({ choices, request, onSubmitted }: { choices: ClinicOnlineChoice[]; request: OnlineActions["request"]; onSubmitted: (created: ClinicOnlineRequest[]) => void }) {
   const [picked, setPicked] = React.useState<string[]>([]);
   const [reason, setReason] = React.useState("");
@@ -65,7 +65,7 @@ export function OnlineAsk({ choices, request, onSubmitted }: { choices: ClinicOn
   return (
     <section aria-labelledby="online-att" className="flex min-w-0 flex-col gap-4">
       <h2 id="online-att" className="type-h3">
-        Attend online
+        Online
       </h2>
       <p className="max-w-[60ch] type-small text-muted-foreground">Cannot come to a class? Watch the recording and ask to be marked present online.</p>
       {choices.length ? (

@@ -8,6 +8,8 @@ import type { PrepQuestion } from "@/lib/prep/types";
  * An mcq item is flagged when the correct option is more than 1.3 times as long
  * as the longest distractor AND more than 15 characters longer.
  * A subject fails if more than 5 percent of its mcq items are flagged.
+ * Passage items are held to the same rule, counted on their own so that the
+ * larger mcq count cannot hide them.
  * Add subjects to LENGTH_CHECKED_SUBJECTS as their banks are fixed.
  *
  * Rank cue: even a small margin is a tell if the key is usually the longest
@@ -68,7 +70,7 @@ const MIN_GAP = 15;
 const MAX_FLAGGED_SHARE = 0.05;
 
 function hasLengthCue(q: PrepQuestion): boolean {
-  if (q.type !== "mcq") return false;
+  if (q.type !== "mcq" && q.type !== "passage") return false;
   const correct = q.options[q.answer].length;
   const longestDistractor = Math.max(...q.options.filter((_, i) => i !== q.answer).map((o) => o.length));
   return correct > RATIO * longestDistractor && correct - longestDistractor > MIN_GAP;
@@ -81,6 +83,12 @@ describe("length cue in single-best-answer items", () => {
       expect(mcqs.length, subject).toBeGreaterThan(0);
       const flagged = mcqs.filter(hasLengthCue).map((q) => q.id);
       expect(flagged.length / mcqs.length, `${subject} flagged: ${flagged.join(", ")}`).toBeLessThanOrEqual(MAX_FLAGGED_SHARE);
+    });
+
+    it(`${subject}: no more than 5% of passage items have a clearly longest correct option`, () => {
+      const passages = ALL_QUESTIONS.filter((q) => q.subject === subject && q.type === "passage");
+      const flagged = passages.filter(hasLengthCue).map((q) => q.id);
+      expect(flagged.length / Math.max(1, passages.length), `${subject} flagged: ${flagged.join(", ")}`).toBeLessThanOrEqual(MAX_FLAGGED_SHARE);
     });
   }
 });

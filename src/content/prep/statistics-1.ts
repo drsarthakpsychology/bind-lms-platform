@@ -162,7 +162,7 @@ const D: Draft[] = [
     options: ["4.00", "5.00", "6.40", "7.07"],
     answer: 2,
     explanation:
-      "Combined mean = 25. Each group's deviation from it is d = ±5. Combined variance = Σnᵢ(σᵢ² + dᵢ²)/N = [10(16 + 25) + 10(16 + 25)]/20 = 41, so SD = √41 = 6.40. 4.00 ignores the gap between the group means, which adds variability. 5.00 counts only the between-group part. 7.07 (√50) adds the variances wrongly.",
+      "Combined mean = 25. Each group's deviation from it is d = ±5. Combined variance = Σnᵢ(σᵢ² + dᵢ²)/N = [10(16 + 25) + 10(16 + 25)]/20 = 41, so SD = √41 = 6.40. 4.00 ignores the gap between the group means, which adds variability. 5.00 counts only the between-group part. 7.07 is √50, which counts the between-group part twice and leaves out the spread within groups.",
     module: "exam-prep",
     ref: "Garrett ch.5",
   },
@@ -178,7 +178,7 @@ const D: Draft[] = [
     options: ["33.67", "34.50", "35.33", "36.17"],
     answer: 2,
     explanation:
-      "N/2 = 20. The cumulative frequencies are 5, 13, 25…, so the median class is 30 to 39 (exact lower limit L = 29.5), with F = 13 below it and f = 12 in it. Median = L + [(N/2 − F)/f] × i = 29.5 + (7/12)(10) = 29.5 + 5.83 = 35.33. 34.50 is the class midpoint. 36.17 is the grouped mode. 33.67 uses the wrong cumulative frequency.",
+      "N/2 = 20. The cumulative frequencies are 5, 13, 25…, so the median class is 30 to 39 (exact lower limit L = 29.5), with F = 13 below it and f = 12 in it. Median = L + [(N/2 − F)/f] × i = 29.5 + (7/12)(10) = 29.5 + 5.83 = 35.33. 34.50 is the class midpoint. 36.17 is the grouped mode. 33.67 works with 25, the cumulative frequency that already includes the median class, instead of 13.",
     module: "exam-prep",
     ref: "Garrett ch.2",
   },
@@ -372,8 +372,8 @@ const D: Draft[] = [
       "Monthly salaries (in thousands of rupees) of nine staff at a small NGO: 18, 20, 21, 22, 22, 24, 25, 26, 250. The last figure is the founder's salary.",
     stem: "Which statement best describes the effect of the founder's salary?",
     options: [
-      "It raises the median far more than the mean",
-      "It raises the mean to about 47.6 thousand, far above most salaries, while the median stays at 22 thousand; the median better represents a typical salary",
+      "It raises the median of the salaries far more than the mean",
+      "It pulls the mean far above the median of 22 thousand",
       "It has no effect on the mean, because outliers are ignored",
       "It makes the mode the best measure of variability",
     ],
@@ -393,7 +393,7 @@ const D: Draft[] = [
     options: ["37.50", "40.00", "43.75", "50.00"],
     answer: 2,
     explanation:
-      "PR = [(30 + 0.5 × 10)/80] × 100 = (35/80) × 100 = 43.75. 37.50 counts only the scores below (30/80). 50.00 counts all the scores at 62 as below (40/80). 40.00 is a miscalculation. Counting half of the tied scores places the score at the midpoint of its interval.",
+      "PR = [(30 + 0.5 × 10)/80] × 100 = (35/80) × 100 = 43.75. 37.50 counts only the scores below (30/80). 50.00 counts all the scores at 62 as below (40/80). 40.00 adds only 2 of the 10 tied scores instead of half of them. Counting half of the tied scores places the score at the midpoint of its interval.",
     module: "exam-prep",
     ref: "Garrett ch.3",
   },
@@ -666,10 +666,10 @@ const D: Draft[] = [
     difficulty: 2,
     type: "numerical",
     stem: "Scores of 500 students are normally distributed with mean 60 and SD 10. About how many students score above 80? (Area beyond z = 2 is .0228.)",
-    options: ["11", "16", "23", "34"],
+    options: ["11", "16", "23", "33"],
     answer: 0,
     explanation:
-      "z = (80 − 60)/10 = 2. The proportion above is .0228, and 500 × .0228 = 11.4, about 11 students. 23 doubles the area (the two-tailed .0456). 16 uses .0322, and 34 uses .0668 (the area beyond z = 1.5), both misreadings of the table.",
+      "z = (80 − 60)/10 = 2. The proportion above is .0228, and 500 × .0228 = 11.4, about 11 students. 23 doubles the area (the two-tailed .0456). 16 uses .0322 (the area beyond z = 1.85), and 33 uses .0668 (the area beyond z = 1.5), both misreadings of the table.",
     module: "assessment",
     ref: "normal table",
   },

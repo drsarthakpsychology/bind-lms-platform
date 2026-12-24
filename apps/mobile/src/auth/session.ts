@@ -4,6 +4,7 @@ import { meView } from "@/api/adapt";
 import { ApiFailure } from "@/api/errors";
 import { createStore } from "@/lib/store";
 import type { KeyValue } from "@/lib/storage";
+import { storeUrlOf } from "@/lib/store-url";
 import { createPinVault, shouldLock, type Hasher } from "./pin";
 
 /**
@@ -26,7 +27,7 @@ export type Gate = null | { kind: "update"; minVersion: string | null; storeUrl:
 
 export type SessionState = { phase: Phase; me: Me | null; notice: Notice; gate: Gate; triesLeft: number };
 
-const K = { tokens: "vibha.tokens.v1", device: "vibha.device.v1", me: "vibha.me.v1", adminReturn: "vibha.test-return.v1" } as const;
+const K = { tokens: "vibha.tokens.v1", device: "vibha.device.v1", me: "vibha.me.v1", adminReturn: "vibha.test-return.v1", installed: "vibha.installed.v1" } as const;
 
 /** Test mode: the admin's own sign-in, kept while the phone is the test student. */
 type AdminReturn = { tokens: AuthTokens; me: Me | null };
@@ -43,6 +44,8 @@ export type SessionDeps = {
   device?: () => Omit<DeviceInfo, "id">;
   pinMaxTries: number;
   lockAfterMs: number;
+  /** iPhone: the keychain outlives the app, so a phone that deleted it (or was passed on) must not open on the old account. */
+  secureOutlivesApp?: boolean;
   /** Called after any sign-out so caches can be cleared. */
   onSignedOut?: () => void;
   /** Called before a sign-out the person chose, while the tokens still work: send what is waiting. */
@@ -67,6 +70,22 @@ export function createSession(deps: SessionDeps) {
     adminReturn = null;
     await Promise.all([deps.secure.remove(K.tokens), deps.secure.remove(K.adminReturn), deps.prefs.remove(K.me), pin.clear()]).catch(() => undefined);
     deps.onSignedOut?.();
+  }
+
+  /**
+   * First run after an install, on a phone whose keychain outlives the app. The mark sits in the
+   * app's own storage, which goes with the app. The saved profile counts as a mark too, and a
+   * storage that cannot be read is never taken for a new install: nobody is signed out by mistake.
+   */
+  async function freshInstall(): Promise<boolean> {
+    if (!deps.secureOutlivesApp) return false;
+    try {
+      const [mark, me] = await Promise.all([deps.prefs.get(K.installed), deps.prefs.get(K.me)]);
+      if (!mark) await deps.prefs.set(K.installed, "1");
+      return !mark && !me;
+    } catch {
+      return false;
+    }
   }
 
   async function endSession(notice: Notice): Promise<void> {
@@ -104,7 +123,7 @@ export function createSession(deps: SessionDeps) {
         store.set({ gate: { kind: "paused", message: e.message } });
         break;
       case "upgrade_required":
-        store.set({ gate: { kind: "update", minVersion: typeof e.details.minVersion === "string" ? e.details.minVersion : null, storeUrl: typeof e.details.storeUrl === "string" ? e.details.storeUrl : null } });
+        store.set({ gate: { kind: "update", minVersion: typeof e.details.minVersion === "string" ? e.details.minVersion : null, storeUrl: storeUrlOf(e.details.storeUrl) } });
         break;
     }
   }
@@ -170,7 +189,10 @@ export function createSession(deps: SessionDeps) {
     /** Read the keystore and decide the first screen. */
     async boot(): Promise<void> {
       // The keystore reads run side by side, not one after another: the splash lifts sooner.
-      const [storedId, raw] = await Promise.all([deps.secure.get(K.device).catch(() => null), deps.secure.get(K.tokens).catch(() => null)]);
+      const [storedId, found, fresh] = await Promise.all([deps.secure.get(K.device).catch(() => null), deps.secure.get(K.tokens).catch(() => null), freshInstall()]);
+      // The phone's id stays: it is the same phone, and must not use up a phone change.
+      if (fresh) await clearLocal();
+      const raw = fresh ? null : found;
       let id = storedId;
       if (!id || !/^[A-Za-z0-9._-]{16,80}$/.test(id)) {
         id = deps.randomId();

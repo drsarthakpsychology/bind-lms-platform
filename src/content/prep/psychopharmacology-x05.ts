@@ -399,7 +399,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 0,
     explanation:
-      "Hypokalaemia and hypomagnesaemia increase torsade risk, so electrolytes are corrected first; a QTc of 470 to 500 in men or 480 to 500 in women warrants dose reduction or switch, and above 500 ms needs urgent action. Waiting for 600 ms is unsafe. Citalopram would add QTc prolongation. Intravenous haloperidol prolongs QTc and is not an anti-arrhythmic.",
+      "Hypokalaemia and hypomagnesaemia increase torsade risk, so electrolytes are corrected first; a QTc above about 440 ms in men or 470 ms in women, but below 500 ms, calls for a lower dose or a switch and a repeat ECG, and above 500 ms needs urgent action. Waiting for 600 ms is unsafe. Citalopram would add QTc prolongation. Intravenous haloperidol prolongs QTc and is not an anti-arrhythmic.",
     module: "antipsychotics",
     ref: "Maudsley, QT prolongation management",
   }),
@@ -626,7 +626,7 @@ export const PART: PrepQuestion[] = [
     options: ["1 and 4 only", "1, 2 and 3 only", "2, 3 and 4 only", "1, 2, 3 and 4"],
     answer: 1,
     explanation:
-      "Statements 1, 2 and 3 are correct: the UK schedule is weekly for 18 weeks, then fortnightly to 1 year, then 4-weekly; weekly CRP and troponin in the first month support myocarditis detection; and a level of about 350 micrograms/L is the usual response threshold. Statement 4 is false: monitoring continues for as long as clozapine is taken (monthly in both UK and US practice after the first year).",
+      "Statements 1, 2 and 3 are correct: the UK schedule is weekly for 18 weeks, then fortnightly to 1 year, then 4-weekly; weekly CRP and troponin in the first month support myocarditis detection; and a level of about 350 micrograms/L is the usual response threshold. Statement 4 is false: monitoring continues for as long as clozapine is taken (about every 4 weeks after the first year in UK and US practice; European Union advice since 2025 allows longer gaps, down to once a year after two years without neutropenia, but never none).",
     module: "antipsychotics",
     ref: "Maudsley, clozapine monitoring",
   }),
@@ -805,7 +805,7 @@ export const PART: PrepQuestion[] = [
     options: [
       "Add mirtazapine to improve sleep and appetite control",
       "Stop olanzapine abruptly and observe",
-      "Lifestyle support plus metformin, with cardiometabolic monitoring and shared discussion about a switch",
+      "Lifestyle support, metformin and talk about a possible switch",
       "No action is needed until he develops diabetes",
     ],
     answer: 2,
@@ -827,7 +827,7 @@ export const PART: PrepQuestion[] = [
       "Add a second antipsychotic to improve control",
       "Add trihexyphenidyl long term",
       "Start levodopa for Parkinson's disease",
-      "Reduce the risperidone dose or switch to a lower-EPS antipsychotic such as quetiapine",
+      "Reduce risperidone or switch to a lower-risk drug",
     ],
     answer: 3,
     explanation:

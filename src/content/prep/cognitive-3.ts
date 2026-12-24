@@ -312,7 +312,7 @@ export const QUESTIONS_3: PrepQuestion[] = [
       "Broca's aphasia; left inferior frontal gyrus",
       "Wernicke's aphasia; left superior temporal gyrus",
       "Global aphasia; large left perisylvian lesion",
-      "Conduction aphasia; left arcuate fasciculus and supramarginal region",
+      "Conduction aphasia; left arcuate fasciculus",
     ],
     answer: 3,
     explanation:
@@ -602,7 +602,7 @@ export const QUESTIONS_3: PrepQuestion[] = [
       "After a left temporal lesion, a patient reads aloud 'mint', 'hint' and the non-word 'blint' correctly, but reads 'yacht' as 'yatched' and 'pint' to rhyme with 'mint'. When shown 'pane', he says it means 'something that hurts'.",
     options: [
       "Phonological dyslexia; damage to the sublexical route",
-      "Surface dyslexia; damage to the lexical (whole-word) route, so he relies on spelling-to-sound rules",
+      "Surface dyslexia; damage to the lexical (whole-word) route",
       "Deep dyslexia; damage to both routes with semantic errors",
       "Pure alexia; disconnection of visual input from language areas",
     ],
@@ -969,8 +969,8 @@ export const QUESTIONS_3: PrepQuestion[] = [
     options: [
       "Steady improvement through imitation",
       "A temporary hearing loss at age 3",
-      "Reinforcement of incorrect forms by parents",
-      "U-shaped development: early forms were memorised as wholes, then a general rule was extracted and overapplied, and finally exceptions were stored alongside the rule",
+      "His parents rewarded the incorrect forms",
+      "A rule was learnt, overapplied, then limited",
     ],
     answer: 3,
     explanation:

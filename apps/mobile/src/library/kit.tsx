@@ -1,19 +1,15 @@
-import { Stack } from "expo-router";
-import { ChevronDown, ChevronRight, Pin, Search, X } from "lucide-react-native";
+import { ChevronDown, ChevronRight, Search, X } from "lucide-react-native";
 import * as React from "react";
 import { RefreshControl, ScrollView, TextInput, useWindowDimensions, View, type ScrollViewInstance, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { haptic } from "@/lib/haptics";
-import type { Recent } from "@/lib/recent";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { ApiFailure, isClosed, reasonOf } from "@/api/errors";
-import { ComingSoon, OfflineLine, QuietEmpty, RowsSkeleton, StillTrying, T, toast, useWordFit, WaitingForInternet } from "@/ds";
+import { ComingSoon, OfflineLine, QuietEmpty, RowsSkeleton, StillTrying, T, useWordFit, WaitingForInternet } from "@/ds";
 import { LoadSwap, Press, presets, useFromRow, useGrowIn, useMotionTier } from "@/motion";
-import { layout, space, type as scale, PageField, useTheme } from "@/theme";
-import { pinsShown } from "./pins";
+import { layout, space, PageField, useTheme, type as scale } from "@/theme";
 
 /**
  * Parts shared by everything the Notes tab opens (revision notes, the quick
@@ -28,7 +24,6 @@ import { pinsShown } from "./pins";
  *   Block          a heading and its content, the unit a page is scanned by
  *   JumpChips      one row of section names that scroll the page
  *   LinkCard       "Go deeper" and "Practise this" rows on one stone
- *   PinButton      pin or unpin, in the header
  *   QuietError     "could not load" on a quiet stone, never a sticker (errors get no mascot)
  *   Loads          the kit's Loaded, with QuietError and an optional "not found" state
  */
@@ -67,7 +62,7 @@ export function useJump(): Jump {
   );
 }
 
-type LookupProps = { testID?: string; /** The small kind line over the title ("Disorder", "Antidepressants · SSRI"). */ tag?: React.ReactNode; title?: string; sub?: string; /** One short thing on the field under the title. */ field?: React.ReactNode; children?: React.ReactNode; onRefresh?: () => void; refreshing?: boolean; jump?: Jump; gap?: number; /** Shown at the right of the header. */ pin?: React.ReactNode };
+type LookupProps = { testID?: string; /** The small kind line over the title ("Disorder", "Antidepressants · SSRI"). */ tag?: React.ReactNode; title?: string; sub?: string; /** One short thing on the field under the title. */ field?: React.ReactNode; children?: React.ReactNode; onRefresh?: () => void; refreshing?: boolean; jump?: Jump; gap?: number; };
 
 /**
  * A look-up page: what it is and its name on top, the facts under it. Same look as `Screen`, but it hands out its scroll
@@ -81,7 +76,7 @@ export function LookupScreen(props: LookupProps) {
   );
 }
 
-function LookupPage({ testID, tag, title, sub, field, children, onRefresh, refreshing = false, jump, gap = space[5], pin }: LookupProps) {
+function LookupPage({ testID, tag, title, sub, field, children, onRefresh, refreshing = false, jump, gap = space[5] }: LookupProps) {
   const c = useTheme();
   const insets = useSafeAreaInsets();
   const reduce = useReducedMotion();
@@ -91,7 +86,7 @@ function LookupPage({ testID, tag, title, sub, field, children, onRefresh, refre
   const fromRow = useFromRow(title, head);
   // A long one-word name (Escitalopram, Trihexyphenidyl) steps down a size at large text instead of breaking inside the word.
   const { width: screenW } = useWindowDimensions();
-  const titleRoom = Math.min(screenW, layout.readingWidth) - layout.gutter * 2 - (pin ? 48 : 0);
+  const titleRoom = Math.min(screenW, layout.readingWidth) - layout.gutter * 2;
   const titleV = useWordFit(title ?? "", titleRoom, (title ?? "").length > 22 ? ["h1", "h2"] : ["display", "h1", "h2"]);
   const [pulled, setPulled] = React.useState(false);
   if (pulled && !refreshing) setPulled(false);
@@ -100,7 +95,6 @@ function LookupPage({ testID, tag, title, sub, field, children, onRefresh, refre
   const padR = Math.max(layout.gutter, insets.right);
   return (
     <Animated.View testID={testID} style={[{ flex: 1, backgroundColor: c.field }, grow]}>
-      {pin ? <Stack.Screen options={{ headerRight: () => pin }} /> : null}
       <OfflineLine />
       <View style={{ flex: 1 }}>
         <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "45%", backgroundColor: c.bg }} />
@@ -363,38 +357,6 @@ export function KindTag({ children, style }: { children: string; style?: StylePr
         {children}
       </T>
     </View>
-  );
-}
-
-/* ------------------------------------------------------------------ pin */
-
-/** Pin or unpin this page. Sits in the header, on the field. The pin fills when on. */
-export function PinButton(p: { list: Recent; id: string; name: string }) {
-  // Hidden while the website keeps no pins (SHOWN.pins in src/lib/shown.ts).
-  return pinsShown ? <PinToggle {...p} /> : null;
-}
-function PinToggle({ list, id, name }: { list: Recent; id: string; name: string }) {
-  const c = useTheme();
-  const on = list.use().includes(id);
-  return (
-    <Press
-      testID="pin"
-      accessibilityRole="button"
-      accessibilityState={{ selected: on }}
-      accessibilityLabel={on ? `Unpin ${name}` : `Pin ${name}`}
-      hitSlop={6}
-      squish
-      scale={0.9}
-      onPress={() => {
-        haptic.select();
-        if (on) list.remove(id);
-        else list.add(id);
-        toast.show(on ? "Unpinned" : "Pinned to the top of the list");
-      }}
-      innerStyle={{ width: 44, height: 44, borderRadius: layout.radius, alignItems: "center", justifyContent: "center", backgroundColor: on ? c.lime : c.card }}
-    >
-      <Pin size={19} color={on ? c.onLime : c.ink} fill={on ? c.onLime : "transparent"} strokeWidth={2} />
-    </Press>
   );
 }
 

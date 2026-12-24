@@ -24,7 +24,7 @@ export function InfraMetrics({ metrics }: { metrics: InfraMetricsData }) {
           <div>
             <p className="font-semibold text-status-alert-fg">At {dbPct}% of the free DB limit</p>
             <p className="text-small text-status-alert-fg">
-              Below 70% is green. You&apos;re past the line: free up space or plan an upgrade before the cohort starts.
+              Below 70% is green. You&apos;re past the line: free up space or plan an upgrade before the batch starts.
             </p>
           </div>
         </div>

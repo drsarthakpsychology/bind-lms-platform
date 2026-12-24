@@ -343,7 +343,7 @@ export const QUESTIONS_X03: PrepQuestion[] = [
     "Two long rectangles were shown side by side. One end of one rectangle was briefly brightened as a cue. The target then appeared at the cued end (valid), at the other end of the same rectangle (invalid, same object), or at the end of the other rectangle that was the same distance from the cue (invalid, different object). Mean reaction times were: valid 324 ms; invalid same object 358 ms; invalid different object 374 ms.",
     "What does the difference between the two invalid conditions show?",
     [
-      "Attention spreads more readily within a cued object than to an equally distant location in another object",
+      "Attention spreads more readily within a cued object",
       "Space-based attention explains all of the results",
       "The cue had no effect on performance",
       "Targets in the other rectangle were harder to see",
@@ -368,7 +368,7 @@ export const QUESTIONS_X03: PrepQuestion[] = [
     "Which conclusion is best supported?",
     [
       "Phone use impairs driving mainly because one hand is off the wheel",
-      "The impairment comes from the attentional demands of conversation, not from holding the phone",
+      "The impairment comes from conversation, not from holding the phone",
       "Any auditory input harms driving equally",
       "Hands-free phones are safe while driving",
     ], 1,
