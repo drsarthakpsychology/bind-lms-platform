@@ -119,7 +119,10 @@ describe("OPD papers routes", () => {
     expect(list.data.papers.map((p: { id: string }) => p.id)).toEqual([id]);
     const r = await send(review, `/clinic/admin/opd/papers/${id}/review`, T.admin, { decision: "changes", note: "Add the date" }, "POST", { id });
     expect(r.data.status).toBe("changes_requested");
-    expect(G.db.tables.notifications.length).toBe(1);
+    // One to the student for the decision; the Super Admin had one when the PDF came in.
+    const to = (u: string) => G.db.tables.notifications.filter((n) => n.user_id === u);
+    expect(to(STUDENT_ID).length).toBe(1);
+    expect(to(ADMIN_ID).map((n) => n.title)).toEqual([expect.stringMatching(/sent a case PDF$/)]);
   });
 
   it("offline cases: the Super Admin adds them, a student cannot", async () => {

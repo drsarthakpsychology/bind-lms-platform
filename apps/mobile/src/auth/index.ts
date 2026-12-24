@@ -44,6 +44,7 @@ export const session = createSession({
   }),
   pinMaxTries: config.pin.maxTries,
   lockAfterMs: config.pin.lockAfterMs,
+  secureOutlivesApp: Platform.OS === "ios",
   onSignedOut: () => {
     // Fingerprint or face unlock belongs to this sign-in: the next person chooses again.
     void setBiometricEnabled(false);

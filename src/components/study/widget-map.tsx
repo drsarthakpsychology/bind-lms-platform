@@ -3,6 +3,7 @@
 import * as React from "react";
 import dynamic from "next/dynamic";
 import type { WidgetKind } from "@/lib/study/types";
+import { lazyFigure } from "./figures/lazy-figure";
 
 /**
  * The heavy widgets (diagrams, animations, 3D scenes, figures), one on-demand
@@ -108,5 +109,5 @@ export const HEAVY_WIDGETS: Partial<Record<WidgetKind, Loose>> = {
   hpaloop: dynamic(() => import("./scenes/hpa-loop").then((m) => m.HpaLoop), { loading: loadingFor("hpaloop") }) as unknown as Loose,
   brainslicer: dynamic(() => import("./scenes/brain-slicer").then((m) => m.BrainSlicer), { loading: loadingFor("brainslicer") }) as unknown as Loose,
   amesroom: dynamic(() => import("./scenes/ames-room").then((m) => m.AmesRoom), { loading: loadingFor("amesroom") }) as unknown as Loose,
-  figure: dynamic(() => import("./figures/figure").then((m) => m.Figure), { loading: loadingFor("figure") }) as unknown as Loose,
+  figure: lazyFigure(loadingFor("figure")) as unknown as Loose,
 };

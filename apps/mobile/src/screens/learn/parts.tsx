@@ -6,6 +6,7 @@ import { View, type StyleProp, type ViewStyle } from "react-native";
 import { isClosed, reasonOf } from "@/api/errors";
 import { useOffline } from "@/api/online";
 import { IconDot, QuietEmpty, Skeleton, StillTrying, Stone, T } from "@/ds";
+import { SochSpot } from "@/soch";
 import { continuity, LoadSwap, SkeletonIn } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 
@@ -29,7 +30,7 @@ export function Fetched<T>({ q, skeleton, what = "this", children }: { q: UseQue
   let body: React.ReactNode = null;
   const waiting = q.data === undefined && !q.isError && q.fetchStatus === "paused";
   if (q.data !== undefined) body = children(q.data);
-  else if (waiting || (q.isError && offline)) body = <QuietEmpty testID="waiting-online" title="This opens when you are back online" body="Everything you opened before is saved on this phone." action={{ label: "Try now", onPress: () => void q.refetch() }} />;
+  else if (waiting || (q.isError && offline)) body = <QuietEmpty testID="waiting-online" art={<SochSpot place="offline" size={88} />} title="This opens when you are back online" body="Everything you opened before is saved on this phone." action={{ label: "Try now", onPress: () => void q.refetch() }} />;
   else if (q.isError) body = isClosed(q.error) ? <QuietEmpty testID="closed" title="Not open for your account" body="This part of VIBHA is not switched on for you yet." /> : <QuietEmpty testID="load-error" title={`Could not load ${what}`} body={reasonOf(q.error)} action={{ label: "Try again", onPress: () => void q.refetch() }} />;
   return (
     <LoadSwap

@@ -1,18 +1,14 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { requireStudentApi } from "@/lib/auth/api-guard";
 import { createClient } from "@/lib/supabase/server";
 import { rateLimitWrite } from "@/lib/rate-limit";
+import { journalEntrySchema, saveJournalEntry } from "@/lib/journal/server";
 
 export const runtime = "nodejs";
 
-const journalSchema = z.object({
-  content: z.string().min(1).max(8000),
-  moodTag: z.string().max(30).optional(),
-});
-
 /**
- * POST /api/practice/journal: save a journal entry. Owner-only RLS.
+ * POST /api/practice/journal: save a journal entry. Owner-only RLS. Sent twice
+ * with the same id, it is one entry.
  */
 export async function POST(req: Request) {
   const supabase = await createClient();
@@ -25,15 +21,10 @@ export async function POST(req: Request) {
   if (!allowed) return NextResponse.json({ error: "slow down" }, { status: 429 });
 
   const body = await req.json().catch(() => null);
-  const parsed = journalSchema.safeParse(body);
+  const parsed = journalEntrySchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "invalid body" }, { status: 400 });
 
-  const { data, error } = await supabase
-    .from("journal_entries")
-    .insert({ user_id: user.id, content: parsed.data.content, mood_tag: parsed.data.moodTag })
-    .select("id")
-    .single();
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-
-  return NextResponse.json({ id: data.id });
+  const id = await saveJournalEntry(supabase, user.id, parsed.data);
+  if (!id) return NextResponse.json({ error: "not saved" }, { status: 500 });
+  return NextResponse.json({ id });
 }

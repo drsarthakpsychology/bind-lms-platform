@@ -30,7 +30,7 @@ const TITLES: Record<What, string> = { certificate: "Give a certificate", badge:
  * the form), a badge, or a certificate for someone without an account. Any
  * admin can open it; only the Super Admin gets the Issue buttons.
  */
-export default async function IssuePage({ searchParams }: { searchParams: Promise<{ what?: string; reissue?: string; student?: string; badge?: string }> }) {
+export default async function IssuePage({ searchParams }: { searchParams: Promise<{ what?: string; reissue?: string; student?: string; badge?: string; /** From an approved request: open on the finished picture. */ quick?: string }> }) {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const sp = await searchParams;
@@ -108,8 +108,13 @@ export default async function IssuePage({ searchParams }: { searchParams: Promis
         };
       }
     } else if (sp.student) {
-      const s = roster.rows.find((r) => r.id === sp.student);
-      if (s) seed = { recipient: { userId: s.id, name: s.name } };
+      const s = roster.rows.find((r) => r.id === sp.student) ?? asked[0];
+      if (s) {
+        // From a request: the title is the course of their batch, or the batch itself.
+        const batch = sp.quick === "1" ? roster.cohorts.find((c) => s.cohorts.some((x) => x.id === c.id)) : undefined;
+        const course = batch ? (courses.data ?? []).find((c) => c.id === batch.course_id)?.title : undefined;
+        seed = { recipient: { userId: s.id, name: s.name }, ...(sp.quick === "1" ? { quick: true, title: String(course ?? batch?.name ?? "") } : {}) };
+      }
     }
     const limit = dailyEmailLimit();
     body = (

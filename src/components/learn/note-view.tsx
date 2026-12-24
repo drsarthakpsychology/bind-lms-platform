@@ -3,9 +3,9 @@
 import { topicOfDomain } from "@/lib/quick/types";
 import * as React from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { ArrowLeft, ArrowRight, Sparkles, Zap } from "lucide-react";
 import { pick, WEEK_BLOCKS, type Bullet, type Note } from "@/lib/learn/notes/types";
+import { lazyFigure } from "@/components/study/figures/lazy-figure";
 import { NOTE_FIGURES } from "@/lib/learn/notes/figures";
 import { emptyState, istToday, markNoteRead, type LearnState } from "@/lib/learn/engine";
 import { getLearnState, initLearnStore, setLearnState, useLearnState } from "@/lib/learn/store";
@@ -28,11 +28,8 @@ const TONE: Record<string, string> = {
 const TILTS = ["-2deg", "1.5deg", "-1deg", "2deg", "-1.5deg", "1deg"];
 const EMPTY = emptyState();
 // The figure library is large, so it loads only on notes that show a diagram.
-const Figure = dynamic(() => import("@/components/study/figures/figure").then((m) => m.Figure), {
-  ssr: false,
-  // A still box of the figure's height (no pulse), so the text below never jumps.
-  loading: () => <Bone className="my-4 h-64 rounded-2xl" />,
-});
+// A still box of the figure's height (no pulse) holds its place, so the text below never jumps.
+const Figure = lazyFigure(() => <Bone className="my-4 h-64 rounded-2xl" />);
 
 /** The summary once more, as it reads in a case sheet. */
 function SheetLine({ tldr }: { tldr: Bullet }) {

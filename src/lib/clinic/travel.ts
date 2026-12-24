@@ -3,6 +3,7 @@ import { z } from "zod";
 import { tableMissing } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
 import { stripMarkup } from "@/lib/sanitize";
+import { notifyClinic } from "@/lib/notify/clinic";
 import { HELD_REASONS, matchPartners, MAX_GUESTS, TRAVEL_NOTE, type AdminTravel, type HeldUpBody, type MyTravel, type TravelBody, type TravelDay, type TravelItem } from "@/lib/forms/travel";
 import { adminCohort, cohortStudents, must, namesOf, studentCohort, type Db } from "./data";
 import { readPairs, travelsWith } from "./engine/pairs";
@@ -99,7 +100,42 @@ export async function saveTravel(db: Db, userId: string, b: TravelBody, now: num
 
 export async function saveHeldUp(db: Db, userId: string, b: HeldUpBody, now: number): Promise<MyTravel> {
   if (b.date !== localDate(now)) throw new ApiFail("conflict", "You can say you are held up on the day itself.");
-  return save(db, userId, b.date, now, { held_reason: b.reason, held_time: b.newTime, held_note: clean(b.note), held_at: new Date(now).toISOString() });
+  const before = soft(await db.from("clinic_travel").select("*").eq("user_id", userId).eq("day", b.date))?.[0];
+  const text = clean(b.note);
+  const mine = await save(db, userId, b.date, now, { held_reason: b.reason, held_time: b.newTime, held_note: text, held_at: new Date(now).toISOString() });
+  // A second tap with the same answer is not news.
+  if (!before?.held_at || before.held_reason !== b.reason || hhmm(before.held_time ?? "") !== b.newTime || before.held_note !== text) await tellAdminsHeldUp(db, userId, { ...b, note: text });
+  return mine;
+}
+
+/** A notice (and phone notice) to every admin, with the Travel page to open. Saving never fails because of it. */
+async function tellAdminsHeldUp(db: Db, userId: string, b: HeldUpBody): Promise<void> {
+  try {
+    const [admins, me, c] = await Promise.all([
+      db.from("profiles").select("id").in("role", ["admin", "view_admin"]).neq("status", "blocked"),
+      db.from("profiles").select("name").eq("id", userId).maybeSingle(),
+      studentCohort(db, userId, null),
+    ]);
+    const who = String((me.data as { name?: string | null } | null)?.name ?? "").trim() || "A student";
+    await notifyClinic({
+      userIds: ((admins.data ?? []) as { id: string }[]).map((a) => a.id).filter((id) => id !== userId),
+      title: `${who} is held up`,
+      text: `${who} will reach at ${b.newTime}. Reason: ${b.reason}.${b.note ? ` ${b.note}` : ""}`,
+      sentBy: userId,
+      link: `/admin/clinic/travel${c ? `?cohort=${c.cohortId}` : ""}`,
+      linkLabel: "See who is held up",
+    });
+  } catch {
+    // The report is saved and shows on admin Today; a missed notice must not undo it.
+  }
+}
+
+/** How many of the batch say they are held up today: the row on admin Today, same people as the Travel page. */
+export async function heldUpToday(db: Db, cohortId: string, now: number): Promise<number> {
+  const rows = soft(await db.from("clinic_travel").select("*").eq("cohort_id", cohortId).eq("day", localDate(now)).not("held_at", "is", null));
+  if (!rows?.length) return 0;
+  const people = new Set((await cohortStudents(db, cohortId)).map((p) => p.userId));
+  return rows.filter((r) => people.has(r.user_id)).length;
 }
 
 /** Everyone's travel from today on, held up today first. Read by every admin. */

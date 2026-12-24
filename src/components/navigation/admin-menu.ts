@@ -54,10 +54,10 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     title: "Students",
     rows: [
       { href: "/admin/students", label: "Students", hint: "Find a student, their record and access", icon: "users", keywords: ["all students", "student", "roster", "people", "roll number"], start: true },
-      { href: "/admin/cohorts", label: "Cohorts", hint: "Batches and who is in them", icon: "layers", keywords: ["batch", "cohort", "group"] },
+      { href: "/admin/cohorts", label: "Batches", hint: "Batches and who is in them", icon: "layers", keywords: ["batch", "cohort", "group"] },
       { href: "/admin/students/add", label: "Add students", hint: "New accounts, by name or from a file", icon: "user", keywords: ["add", "new student", "invite", "enrol", "import", "csv"] },
       { href: "/admin/students/logins", label: "Logins", hint: "Setup links and who never signed in", icon: "key", keywords: ["password", "login", "setup link", "invite"] },
-      { href: "/admin/access", label: "Access for many", hint: "Open or close parts for a whole cohort", icon: "key", keywords: ["block", "unblock", "access"] },
+      { href: "/admin/access", label: "Access for many", hint: "Open or close parts for a whole batch", icon: "key", keywords: ["block", "unblock", "access"] },
       { href: "/admin/activity", label: "Activity", hint: "Who is on, hours and progress", icon: "activity", keywords: ["live", "hours", "engagement", "tracker"] },
       { href: "/admin/pulse", label: "Students who need help", hint: "Attendance, cases, assignments and who has gone quiet", icon: "heartPulse", keywords: ["who needs a nudge", "quiet", "behind", "nudge", "pulse"] },
       { href: "/admin/people", label: "Enquiries", hint: "People who asked about joining", icon: "radar", keywords: ["people", "pipeline", "leads", "follow up", "crm", "enquiry"] },
@@ -68,7 +68,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     rows: [
       { href: "/admin/clinic", label: "Clinic", hint: "Today's sessions, codes and who came", icon: "calendar", keywords: ["clinic today", "clinic", "today", "qr", "code", "start session"], start: true },
       { href: "/admin/clinic/opd-board", label: "OPD", hint: "OPD steps: teams, numbers, schedule, publish", icon: "stethoscope", keywords: ["opd", "rota", "roster", "morning", "evening"], start: true },
-      { href: "/admin/clinic/opd-board/papers", label: "Case PDFs", hint: "Accept what students sent", icon: "fileCheck", keywords: ["opd case papers", "papers", "pdf", "case paper", "upload", "review"] },
+      { href: "/admin/clinic/opd-board/papers", label: "OPD attendance", hint: "Approve the cases students sent", icon: "fileCheck", keywords: ["opd case papers", "papers", "pdf", "case paper", "upload", "review"] },
       { href: "/admin/clinic/schedule", label: "OPD schedule", hint: "Who goes on which day", icon: "calendar", keywords: ["schedule", "days", "dates away", "time of day"] },
       { href: "/admin/clinic/teams", label: "OPD teams", hint: "Teams, team leads and travel partners", icon: "users", keywords: ["team", "lead", "travel partner"] },
       { href: "/admin/clinic/opd", label: "OPD days", hint: "Seats and settings for OPD days", icon: "clipboardList", keywords: ["opd cases", "cases", "case count", "log"] },
@@ -96,7 +96,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { href: "/admin/infra", label: "Usage and AI", hint: "How full storage is, and AI providers", icon: "gauge", keywords: ["infra", "system", "storage", "database", "usage", "limits"] },
       { href: "/admin/management", label: "Admins", hint: "Who can use the admin side", icon: "shieldCheck", keywords: ["staff", "permissions", "view admin"], superOnly: true },
       { href: "/admin/tools", label: "Support key", hint: "A key for support", icon: "wrench", keywords: ["tools", "support"] },
-      { href: "/admin/remove", label: "End a student or batch", hint: "Keep the records or delete everything, and reopen", icon: "user", keywords: ["delete", "remove", "restore", "end", "reopen", "batch"] },
+      { href: "/admin/remove", label: "Ended, and asked to delete", hint: "Reopen someone, or answer a request to delete an account", icon: "user", keywords: ["delete", "remove", "restore", "end", "reopen", "batch"] },
       { href: "/settings", label: "My settings", hint: "Your own account and display", icon: "settings", keywords: ["account", "password", "dark mode"] },
     ],
   },
@@ -115,7 +115,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
 ];
 
 /** Every row, in menu order. */
-export const ADMIN_MENU_ROWS: AdminMenuRow[] = ADMIN_MENU.flatMap((g) => g.rows);
+export const ADMIN_MENU_ROWS: AdminMenuRow[] = /* @__PURE__ */ ADMIN_MENU.flatMap((g) => g.rows);
 
 /** The rows this admin may open (a View Admin does not get Super Admin pages). */
 export function adminMenuFor(viewOnly: boolean): AdminMenuGroup[] {

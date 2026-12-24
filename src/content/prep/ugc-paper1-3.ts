@@ -323,9 +323,9 @@ export const QUESTIONS_3: PrepQuestion[] = [
     "A district finds that its groundwater table has fallen by 1 metre per year for a decade. Farmers grow water-intensive sugarcane with free electricity for pumps. A new programme offers drip irrigation subsidies, village water budgeting and support to shift some land to millets.",
     "Which combination of ideas best explains why this programme might succeed?",
     [
-      "It relies only on engineering",
-      "It changes incentives (water-saving technology, crop choice) and builds collective rules (village budgets), addressing a commons problem",
-      "It increases free electricity",
+      "It relies only on engineering to raise the water table",
+      "It changes incentives and sets shared rules",
+      "It increases the supply of free electricity",
       "It bans all farming",
     ], 1,
     "Groundwater depletion is a commons problem made worse by distorted incentives. Combining technology, incentives for less thirsty crops and community governance (in Ostrom's sense) addresses both causes. Engineering alone, more free power, or a ban are not credible solutions.", { ref: "Commons governance" }),

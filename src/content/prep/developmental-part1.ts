@@ -325,7 +325,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Training cannot affect performance, so the findings must be due to chance",
       "Ravi's failure at 10 reflects lack of object permanence",
       "The change shows that cognitive development is purely the result of language",
-      "Development reflects growth in processing capacity (for example Case's or Pascual-Leone's 'M-capacity'), which limits how many dimensions can be coordinated, and efficiency gains free capacity",
+      "Growth in processing capacity limits how many dimensions can be combined",
     ],
     answer: 3,
     explanation:
@@ -918,7 +918,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Seven-year-olds are taught to sort pictures by category before a memory test. They do sort them, spending extra time doing so, but their recall is no better than that of children who did not sort. A year later, children who sort spontaneously do recall more.",
     options: [
       "A production deficiency: the strategy is not produced",
-      "A utilisation deficiency: the strategy is produced but does not yet improve recall",
+      "A utilisation deficiency: it is used but does not help yet",
       "A ceiling effect on recall",
       "Proactive interference",
     ],
@@ -1078,7 +1078,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Mischel's preschoolers were offered one marshmallow now or two if they waited alone. In follow-ups, longer waiting at age 4 correlated with higher adolescent SAT scores. Watts, Duncan and Quan repeated the study with a larger, more diverse sample and controlled for family background, early cognitive ability and home environment. The association with age-15 achievement became small and largely disappeared.",
     options: [
       "Delay ability strongly and causally determines later achievement in all children",
-      "Much of the original association may reflect shared links with family background and early cognitive skills rather than a unique effect of delay ability",
+      "Much of the original link may reflect family background and early ability",
       "Delay of gratification cannot be measured in preschool children",
       "The original study proved that waiting causes higher SAT scores",
     ],

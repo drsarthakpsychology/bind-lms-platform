@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /** Doubts writes honour the per-student "Doubts off" switch, and test mode keeps the admin to the test student. */
 const h = vi.hoisted(() => ({
-  me: null as null | { id: string; role: string },
+  me: null as null | { id: string; role: string; name?: string },
   gatedPaths: [] as string[],
   blocked: false,
   scope: null as null | { as: string; testUserId: string },
@@ -145,5 +145,25 @@ describe("asked from a page or a question", () => {
   it("refuses words kept by another account", async () => {
     expect((await askDoubt({ title: "Why?", body: "", place, expectUser: "someone" })).error).toBeTruthy();
     expect(h.writes).toEqual([]);
+  });
+});
+
+describe("patient details in a doubt", () => {
+  it("a student is refused with the kind only, and false alarm posts it with its lines kept", async () => {
+    const ask = { title: "Is this mania?", body: "Seen today.\nName: Asha Patel" };
+    expect(await askDoubt(ask)).toEqual({ error: "Take out the name after \"Name:\". Patients must not be named in your work.", patient: ["name"] });
+    expect(h.writes).toEqual([]);
+    expect((await askDoubt({ ...ask, falseAlarm: true })).error).toBeNull();
+    expect(h.inserted[0]).toMatchObject({ body: ask.body });
+  });
+
+  it("answers are checked too; the student's own name, private concerns and the VIBHA team are fine", async () => {
+    expect((await replyToDoubt(D, "Call 98765 43210")).patient).toEqual(["phone"]);
+    expect((await replyToDoubt(D, "Call 98765 43210", true)).error).toBeNull();
+    h.me = { id: "asker", role: "student", name: "Riya Shah" };
+    expect((await askDoubt({ title: "A real doubt", body: "Name: Riya Shah" })).error).toBeNull();
+    expect((await askDoubt({ title: "Fees", body: "My number is 98765 43210", markAs: "complaint" })).error).toBeNull();
+    h.me = { id: "boss", role: "admin" };
+    expect((await replyToDoubt(D, "Write to help@vibha.in")).error).toBeNull();
   });
 });

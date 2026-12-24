@@ -25,7 +25,7 @@ export default async function TimetablePage({ searchParams }: { searchParams: Pr
   if (!ov.ok || !ov.data.cohortId) {
     return (
       <AdminPage title="Sessions">
-        {ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="the timetable" href="/admin/clinic/timetable" />}
+        {ov.ok ? <p className="type-small text-muted-foreground">Make a batch first.</p> : <ClinicLoadError res={ov} what="the timetable" href="/admin/clinic/timetable" />}
       </AdminPage>
     );
   }

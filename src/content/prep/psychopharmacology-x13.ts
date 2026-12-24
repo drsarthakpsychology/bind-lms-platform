@@ -494,7 +494,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 3,
     explanation:
-      "A is false: bupropion is contraindicated in seizure disorders. R is true: seizure risk rises with dose (about 0.4 percent at 450 mg/day for the sustained-release form), which is why it is avoided in epilepsy.",
+      "A is false: bupropion is contraindicated in seizure disorders. R is true: seizure risk rises with dose (about 0.1 percent up to 300 mg/day of the sustained-release form, about 0.4 percent at 300 to 450 mg/day of the immediate-release form, and much higher above that), which is why it is avoided in epilepsy.",
     module: "antidepressants",
     ref: "Bupropion prescribing information",
   }),

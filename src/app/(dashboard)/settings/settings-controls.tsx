@@ -3,9 +3,10 @@
 import * as React from "react";
 import { useTheme } from "next-themes";
 import { useFormStatus } from "react-dom";
-import { Eye, LogOut, Moon, Smartphone, Smile, Volume2 } from "lucide-react";
+import { Brain, Eye, LogOut, Moon, Smartphone, Smile, Volume2 } from "lucide-react";
 import { readCvd, writeCvd } from "@/lib/a11y/colour-blind";
 import { useReactionsOn } from "@/components/reactions/use-reaction";
+import { useSochOn } from "@/components/soch";
 import { readFeel, subscribeFeel, writeFeel } from "@/lib/feel/prefs";
 import { haptic } from "@/lib/haptics";
 import { SwitchRow } from "@/components/v2me/switch-row";
@@ -47,11 +48,13 @@ export function DisplaySwitches() {
   );
 }
 
-/** Funny reactions after answers. */
+/** Soch, and funny reactions after answers. */
 export function LearningSwitches() {
   const [funny, setFunny] = useReactionsOn();
+  const [soch, setSoch] = useSochOn();
   return (
     <ul className={list}>
+      <SwitchRow icon={<Brain />} title="Show Soch" meta="The little brain that cheers you on, now and then" checked={soch} onChange={setSoch} />
       <SwitchRow icon={<Smile />} title="Funny reactions" meta="A meme and a cheeky line after some answers" checked={funny} onChange={setFunny} />
     </ul>
   );

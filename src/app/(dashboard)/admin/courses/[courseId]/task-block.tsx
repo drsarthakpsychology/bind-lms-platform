@@ -248,7 +248,7 @@ function DueField({
     : v.dueMoved || v.dueHours === null
       ? "No due time."
       : lectureOpen === false
-        ? `${afterWatch} Due date is set when you unlock the lecture.`
+        ? `${afterWatch} Due date is set when you open the lecture.`
         : afterWatch;
   return (
     <div className="min-w-0 space-y-1.5">

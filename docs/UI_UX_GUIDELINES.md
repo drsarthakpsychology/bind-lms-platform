@@ -1,5 +1,9 @@
 # UI / UX Guidelines — Neo-Brutalist Pastel Design System
 
+> **Old look (marked 23 December 2026).** Colours, shapes, shadows, fonts, tabs and
+> navigation here are replaced by the Blocks look: [BLOCKS.md](design/BLOCKS.md). Where they
+> differ, Blocks wins. Do not use this page for the look.
+
 Single source of truth for visual consistency across VIBHA.
 
 ## Philosophy

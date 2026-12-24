@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import { Progress as ProgressPrimitive } from "radix-ui"
-import { motion } from "@/lib/motion"
 
 import { cn } from "@/lib/utils"
 
@@ -20,17 +19,11 @@ function Progress({
       )}
       {...props}
     >
-      <motion.div
+      <div
         data-slot="progress-indicator"
-        className="h-full w-full flex-1 bg-primary"
-        // Render AT the target value (`initial={false}`) on server + first
-        // client render: previously `initial` branched on useReducedMotion()
-        // (null on the server), shipping `scaleX:0` in SSR and a hydration
-        // mismatch. Visible immediately, no fill-from-zero flash.
-        initial={false}
-        animate={{ scaleX: (value || 0) / 100 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        style={{ transformOrigin: "left" }}
+        // Drawn at its value at once (server included); only a later change slides.
+        className="h-full w-full flex-1 origin-left bg-primary transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{ transform: `scaleX(${(value || 0) / 100})` }}
       />
     </ProgressPrimitive.Root>
   )

@@ -15,6 +15,7 @@ import { rateLimitWrite } from "@/lib/rate-limit";
 import type { ClinicActionResult } from "./actions";
 import { askChange, withdrawChange } from "./change-requests";
 import { clinicDb } from "./db";
+import { placeBoard, placeByHand } from "./place-by-hand";
 import * as s from "./round-schemas";
 import * as rounds from "./rounds";
 import { idOrNull, isUuid } from "./schemas";
@@ -94,4 +95,10 @@ export async function clinicPublishRound(roundId: string, input: unknown) {
 }
 export async function clinicLiveEdit(roundId: string, input: unknown) {
   return run("super", (p) => rounds.liveEdit(clinicDb(), id(roundId), parse(s.liveEditSchema, input), p.id, Date.now()), "clinic-admin");
+}
+export async function clinicPlaceBoard(roundId: string) {
+  return run("admin", () => placeBoard(clinicDb(), id(roundId), Date.now()));
+}
+export async function clinicPlace(roundId: string, input: unknown) {
+  return run("super", (p) => placeByHand(clinicDb(), id(roundId), parse(s.placeSchema, input), p.id, Date.now()), "clinic-admin");
 }

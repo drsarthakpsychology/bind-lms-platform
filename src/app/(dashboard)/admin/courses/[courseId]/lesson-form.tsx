@@ -93,9 +93,9 @@ export function LessonForm({
   }
 
   const canSubmit = uploadStatus === "done" && !pending && (!needsCohort || Boolean(shareWith));
-  const shareName = shareWith === ALL_COHORTS ? "all cohorts" : cohorts.find((c) => c.id === shareWith)?.name;
+  const shareName = shareWith === ALL_COHORTS ? "all batches" : cohorts.find((c) => c.id === shareWith)?.name;
 
-  const choices = [...cohorts.map((c) => ({ value: c.id, label: c.name, hint: `Only ${c.name} can watch it.` })), ...(cohorts.length > 1 ? [{ value: ALL_COHORTS, label: "All cohorts", hint: "Every running cohort can watch it." }] : [])];
+  const choices = [...cohorts.map((c) => ({ value: c.id, label: c.name, hint: `Only ${c.name} can watch it.` })), ...(cohorts.length > 1 ? [{ value: ALL_COHORTS, label: "All batches", hint: "Every running batch can watch it." }] : [])];
   const missing = uploadStatus !== "done" ? "Choose the video first. The button wakes up when it has uploaded." : needsCohort && !shareWith ? "Pick who this recording is for." : null;
 
   return (
@@ -204,7 +204,7 @@ export function LessonForm({
 /** Plain answer to "can students watch it now?" after Add lesson. */
 export function visibilityLine(status: CreateLessonState["lessonStatus"]): string {
   if (status === "unlocked") return "Students can watch it now.";
-  if (status === "live") return "Students see it as Yet to be live. They cannot watch it yet.";
+  if (status === "live") return "Students see it as Coming soon. They cannot watch it yet.";
   if (status === "hidden") return "It is hidden. Students cannot see it yet.";
   return "Check its status in the list before telling students.";
 }
@@ -257,7 +257,7 @@ function AddedLessonNotice({ courseId, state }: { courseId: string; state: Creat
       ) : null}
       {canUnlock ? (
         <button type="button" className={btn.ink} onClick={unlock} disabled={isPending}>
-          {isPending ? "Unlocking" : "Unlock it for students now"}
+          {isPending ? "Opening" : "Open it for students now"}
         </button>
       ) : null}
       {error ? <p role="alert" className="text-caption font-semibold text-status-alert-fg">{error}</p> : null}

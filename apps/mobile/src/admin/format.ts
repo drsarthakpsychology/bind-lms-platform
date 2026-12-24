@@ -9,7 +9,7 @@ export type Tone = "ok" | "info" | "warn" | "alert" | "quiet";
 /** The website's ACCOUNT_LABEL (src/lib/people/account-status.ts). */
 export const ACCOUNT_LABEL: Record<string, string> = {
   removed: "Removed from VIBHA",
-  locked: "Locked",
+  locked: "Paused",
   expired: "Access ended",
   active: "Active",
   "set-up": "Password set, not signed in",
@@ -32,7 +32,7 @@ export const ACCOUNT_TONE: Record<string, Tone> = {
 /** The website's ACCOUNT_NEXT: what to do next, in plain words. */
 export const ACCOUNT_NEXT: Record<string, string | null> = {
   removed: "Reopen them from End a student or batch if they should come back.",
-  locked: "Unlock when they should get back in.",
+  locked: "Press Resume when they should get back in.",
   expired: "Extend access if they should continue.",
   active: null,
   "set-up": "They set a password but never came in. Send a nudge.",
@@ -60,7 +60,7 @@ export const FLAG_DETAIL: Record<AttentionFlag, string> = {
   "no-mobile": "No WhatsApp number on file.",
   quiet: "Not on VIBHA for a week or more.",
   "never-seen": "Invited but never came in.",
-  behind: "Fewer lectures finished than their cohort.",
+  behind: "Fewer lectures finished than their batch.",
   "email-failing": "Emails to them bounce.",
   "no-details": "They have not filled the details form.",
 };
@@ -224,11 +224,10 @@ export function filterStudents(rows: AdminStudentRow[], f: StudentFilters): Admi
   };
   return [...list].sort(by[f.sort]);
 }
-export const filterCount = (f: StudentFilters) => [f.cohort, f.account, f.presence, f.attention ? "1" : ""].filter(Boolean).length;
 
 /** The list as CSV, for the share sheet (the website's Download list). */
 export function studentsCsv(rows: AdminStudentRow[]): string {
-  const head = ["Name", "Roll number", "Email", "Mobile", "Cohorts", "Account", "Last active", "Minutes (7 days)", "Lectures finished", "Lectures available", "Access", "Needs attention"];
+  const head = ["Name", "Roll number", "Email", "Mobile", "Batches", "Account", "Last active", "Minutes (7 days)", "Lectures finished", "Lectures available", "Access", "Needs attention"];
   const esc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
   return [head, ...rows.map((r) => [r.name, r.rollNumber ?? "", r.email, r.mobileNumber ?? "", r.cohorts.map((c) => c.name).join("; "), accountLabel(r.account), r.lastSeen ?? "", r.minutes7, r.lecturesDone, r.lecturesAvailable, r.scope === "full" ? "Full" : "Lectures only", r.flags.map((x) => FLAG_LABEL[x]).join("; ")])]
     .map((line) => line.map(esc).join(","))
@@ -239,7 +238,7 @@ export function studentsCsv(rows: AdminStudentRow[]): string {
 export function nextStep(r: AdminStudentRow): { label: string; why: string; action: "unlock" | "login-link" | "message" | "phone" | null } {
   // Removed people come back only through Reopen (it also turns their sign-in back on).
   if (r.account === "removed") return { label: "Ended", why: ACCOUNT_NEXT.removed!, action: null };
-  if (r.blocked || r.account === "locked") return { label: "Unlock", why: ACCOUNT_NEXT.locked!, action: "unlock" };
+  if (r.blocked || r.account === "locked") return { label: "Resume", why: ACCOUNT_NEXT.locked!, action: "unlock" };
   if (r.account === "link-expired" || r.account === "email-failed" || r.account === "not-invited" || r.flags.includes("login")) return { label: "Send a login link", why: ACCOUNT_NEXT[r.account] ?? "Their login is stuck.", action: "login-link" };
   if (r.account === "set-up" || r.flags.includes("never-seen")) return { label: "Send a nudge", why: "They have not come in yet.", action: "message" };
   if (r.flags.includes("behind") || r.flags.includes("quiet")) return { label: "Check in", why: r.flags.includes("behind") ? "They are behind on lectures." : "Quiet for a week or more.", action: "message" };

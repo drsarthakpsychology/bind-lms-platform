@@ -255,7 +255,7 @@ describe("the bearer guard (requireAppUser) on GET /me", () => {
       const r = await read(await me(appReq("/me", { version: "1.4.0" }), noParams));
       expect(r).toMatchObject({ status: 426, error: { code: "upgrade_required", details: { minVersion: "2.0.0" } } });
       // /config still answers, so an old app can learn that it is old.
-      expect((await read(await config())).data.minSupportedVersion).toBe("2.0.0");
+      expect((await read(await config(new Request("https://x/config")))).data.minSupportedVersion).toBe("2.0.0");
     } finally {
       delete process.env.APP_MIN_VERSION;
     }

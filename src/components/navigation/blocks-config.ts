@@ -70,12 +70,12 @@ export function blocksMeGroups(access: StudentAccess): HubGroup[] {
 export const CLINIC_ROWS: (HubRow & { key: "days" | "cases" | "cant" | "team" | "attendance" })[] = [
   { key: "days", href: "/schedule", label: "Schedule", icon: "calendar" },
   { key: "cases", href: "/opd", label: "My cases", icon: "fileUp" },
-  { key: "cant", href: "/leave", label: "I can't come", icon: "calendarOff" },
+  { key: "cant", href: "/leave", label: "Leave", icon: "calendarOff" },
   { key: "team", href: "/team", label: "My team", icon: "users" },
   { key: "attendance", href: "/attendance", label: "My attendance", icon: "clipboardCheck" },
 ];
 
-/** Where "I can't come" and "My team" open, for Today's tiles too: one address each. */
+/** Where Leave and "My team" open, for Today's tiles too: one address each. */
 export const CANT_COME_HREF = "/leave";
 export const MY_TEAM_HREF = "/team";
 
@@ -117,7 +117,7 @@ export const ADMIN_PLACES: AdminPlace[] = [
       { href: "/admin/clinic/attendance" },
       { href: "/admin/clinic/requests", inside: ["/admin/clinic/leave", "/admin/clinic/online"] },
       { href: "/admin/clinic/allowances", rare: true },
-      { href: "/admin/clinic/opd-board", inside: ["/admin/clinic/opd-board/papers", "/admin/clinic/opd", "/admin/clinic/schedule", "/admin/clinic/teams", "/admin/clinic/travel"] },
+      { href: "/admin/clinic/opd-board", inside: ["/admin/clinic/opd-board/papers", "/admin/clinic/opd-day", "/admin/clinic/opd", "/admin/clinic/schedule", "/admin/clinic/teams", "/admin/clinic/travel"] },
       { href: "/admin/clinic/trackers", rare: true },
     ],
   },
@@ -142,7 +142,8 @@ export const ADMIN_PLACES: AdminPlace[] = [
   },
 ];
 
-const ROW = new Map<string, AdminMenuRow>(ADMIN_MENU_ROWS.map((r) => [r.href, r]));
+// Marked pure so a student's page, which never asks for it, leaves the admin menu out.
+const ROW = /* @__PURE__ */ new Map<string, AdminMenuRow>(/* @__PURE__ */ ADMIN_MENU_ROWS.map((r) => [r.href, r]));
 const own = (t: PlaceTab): string[] => [t.href, ...(t.sub ?? []), ...(t.inside ?? [])];
 const under = (path: string, p: string) => path === p || (p !== "/admin" && path.startsWith(`${p}/`));
 

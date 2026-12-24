@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Filters } from "@/components/filters/filter-button";
 import { cn } from "@/lib/utils";
 
 function fmtDate(iso: string | null): string {
@@ -86,7 +87,7 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
     setBusy(true);
     setFeedback(null);
     setSendingEmails(new Set(emails));
-    const res = await sendCredentialEmailsAction(emails);
+    const res = await sendCredentialEmailsAction(emails).catch(() => ({ error: "Could not reach the server. Check your internet, then try again.", sent: 0, failed: 0, results: [] as { email: string; ok: boolean; reason?: string | null }[] }));
     setSendingEmails(new Set());
     setBusy(false);
     if (res.error) {
@@ -114,7 +115,7 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
   async function copyLink(email: string) {
     setLinkBusy(email);
     setFeedback(null);
-    const res = await resetCredentialAction(email);
+    const res = await resetCredentialAction(email).catch(() => ({ error: null, setupUrl: null }));
     setLinkBusy(null);
     if (res.error || !res.setupUrl) {
       setFeedback({ ok: false, text: res.error ?? "No setup link was made. Check your internet, then try again." });
@@ -142,25 +143,29 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
     <div className="space-y-5">
       {/* Summary + bulk actions */}
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" onClick={() => runSend(Array.from(selected), "Sent selected")} disabled={busy || selected.size === 0}>
-          {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} Send to selected ({selected.size})
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => runSend(localRows.filter((r) => stageOf(r) === "not-sent").map((r) => r.email), "Sent to everyone not sent yet")}
-          disabled={busy || counts["not-sent"] === 0}
-        >
-          Send to all not sent ({counts["not-sent"]})
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => runSend(localRows.filter((r) => stageOf(r) === "failed").map((r) => r.email), "Retried failed")}
-          disabled={busy || counts.failed === 0}
-        >
-          <RefreshCw aria-hidden /> Retry failed ({counts.failed})
-        </Button>
+        {selected.size ? (
+          <Button type="button" onClick={() => runSend(Array.from(selected), "Sent selected")} disabled={busy}>
+            {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} Send to selected ({selected.size})
+          </Button>
+        ) : counts["not-sent"] ? (
+          <Button
+            type="button"
+            onClick={() => {
+              if (!window.confirm(`Send login emails to ${counts["not-sent"]} ${counts["not-sent"] === 1 ? "person" : "people"} now?`)) return;
+              void runSend(localRows.filter((r) => stageOf(r) === "not-sent").map((r) => r.email), "Sent to everyone not sent yet");
+            }}
+            disabled={busy}
+          >
+            {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} Send to all not sent ({counts["not-sent"]})
+          </Button>
+        ) : (
+          <p className="type-small text-muted-foreground">Everyone has their login email. Tick people below to send it again.</p>
+        )}
+        {counts.failed ? (
+          <Button type="button" variant="outline" onClick={() => runSend(localRows.filter((r) => stageOf(r) === "failed").map((r) => r.email), "Retried failed")} disabled={busy}>
+            <RefreshCw aria-hidden /> Try failed again ({counts.failed})
+          </Button>
+        ) : null}
       </div>
 
       {/* Find someone fast, by name or email */}
@@ -182,23 +187,11 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
         ) : null}
       </div>
 
-      <div role="group" aria-label="Show" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-        {(["all", "not-sent", "sent", "set-up", "failed"] as const).map((f) => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-            className={cn(
-              "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-2 border-foreground px-3.5 text-sm font-bold transition-[transform,translate,scale,box-shadow] duration-fast hover:-translate-y-px hover:hard-shadow-xs",
-              filter === f ? "bg-brand text-brand-foreground" : "bg-card",
-            )}
-          >
-            {f === "all" ? "All" : STAGE_LABEL[f]}
-            <span className="font-pix text-[0.65rem] opacity-80">{counts[f]}</span>
-          </button>
-        ))}
-      </div>
+      <Filters
+        groups={[{ id: "show", label: "Show", options: (["all", "not-sent", "sent", "set-up", "failed"] as const).map((f) => ({ value: f, label: f === "all" ? "All" : STAGE_LABEL[f], count: counts[f] })) }]}
+        values={{ show: filter }}
+        onApply={(v) => setFilter(v.show as "all" | Stage)}
+      />
 
       {feedback ? (
         <Alert variant={feedback.ok ? "default" : "destructive"}>
@@ -232,7 +225,7 @@ export function RosterActions({ rows, v2 = false }: { rows: InviteRow[]; /** Adm
             <span className="text-caption font-semibold text-muted-foreground">{shown.length} shown</span>
           </div>
           {shown.length === 0 && needle ? (
-            <p className="p-5 text-sm font-semibold text-muted-foreground">Nobody matches &quot;{q}&quot;. Add them on People → Cohorts.</p>
+            <p className="p-5 text-sm font-semibold text-muted-foreground">Nobody matches &quot;{q}&quot;. Add them on People → Batches.</p>
           ) : null}
           <ul className={v2 ? "flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-b border-[var(--ds-hairline)]" : "divide-y-2 divide-foreground/10"}>
             {shown.map((r) => {

@@ -1,3 +1,4 @@
+import { SochSpot } from "@/soch";
 import { Stack } from "expo-router";
 import { Check, Plus } from "lucide-react-native";
 import * as React from "react";
@@ -8,7 +9,7 @@ import type { DoubtList, DoubtRow } from "@/api/contract";
 import { go, pushOnce } from "@/api/prefetch";
 import { useDoubts } from "@/api/queries";
 import { api } from "@/auth";
-import { Button, Chips, Jyo, QuietEmpty, Screen, screenList, Stone, T, type ScreenList } from "@/ds";
+import { Button, Jyo, QuietEmpty, Screen, screenList, Stone, T, type ScreenList, TabRow } from "@/ds";
 import { MoreButton, useMorePages } from "@/ds/more";
 import { TabTop } from "@/nav/top";
 import { Fetched, Pill, TilesSkeleton } from "@/screens/learn/parts";
@@ -60,9 +61,8 @@ function useDoubtsBody(): { head: React.ReactNode; list: ScreenList } {
   const has = !!q.data?.items.length;
   const head = (
     <>
-      <Chips
-        label="Show"
-        options={[
+      <TabRow
+        tabs={[
           { id: "all", name: "Everyone's" },
           { id: "mine", name: "Mine" },
         ]}
@@ -72,7 +72,7 @@ function useDoubtsBody(): { head: React.ReactNode; list: ScreenList } {
       <Fetched q={q} what="doubts" skeleton={<TilesSkeleton rows={4} />}>
         {(d) => (
           <>
-            {d.items.length ? null : <QuietEmpty testID="doubts-empty" art={<Jyo pose="resting" size={64} />} title={mine === "mine" ? "You have not asked anything yet" : "No doubts yet"} body="Ask about anything from the lectures or the reading. The faculty and your batch answer here." />}
+            {d.items.length ? null : <QuietEmpty testID="doubts-empty" art={<SochSpot place="empty" size={88} fallback={<Jyo pose="resting" size={64} />} />} title={mine === "mine" ? "You have not asked anything yet" : "No doubts yet"} body="Ask about anything from the lectures or the reading. The faculty and your batch answer here." />}
           </>
         )}
       </Fetched>

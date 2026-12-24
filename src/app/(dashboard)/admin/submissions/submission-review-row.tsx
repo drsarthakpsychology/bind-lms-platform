@@ -21,7 +21,7 @@ type ReviewFile = {
 /**
  * A submission row in the admin review queue. Clicking expands the detail:
  * the student's files (inline preview for PDF/images), their note, a Feedback
- * box, an optional Score, and Return feedback as the primary action.
+ * box, an optional Score, and one button: Accept, or Send feedback once something is written.
  */
 export function SubmissionReviewRow({
   submissionId,
@@ -36,6 +36,7 @@ export function SubmissionReviewRow({
   isLate,
   status,
   textContent,
+  details = null,
   linkUrl = null,
   audioStoragePath,
   note,
@@ -58,6 +59,8 @@ export function SubmissionReviewRow({
   isLate: boolean;
   status: "pending_review" | "approved" | "returned" | "redo" | "rejected";
   textContent: string | null;
+  /** The mark when the text may name a patient. */
+  details?: string | null;
   /** The checked post link of a link task (opens in a new tab). */
   linkUrl?: string | null;
   audioStoragePath: string | null;
@@ -189,6 +192,7 @@ export function SubmissionReviewRow({
             </a>
           ) : null}
           {/* Student's submission */}
+          {details ? <p className="text-small font-semibold text-status-alert-fg">{details}</p> : null}
           {textContent && (
             <div className="whitespace-pre-wrap rounded-md border-2 border-border bg-secondary/60 p-3 text-small text-foreground">
               {textContent}
@@ -285,12 +289,10 @@ export function SubmissionReviewRow({
           <div className="flex flex-wrap items-center gap-2">
             {review.shown === "pending_review" ? (
               <>
-                <Button type="button" size="sm" onClick={handleReturn} disabled={isPending}>
+                {/* One button: nothing written yet accepts it as it is; anything written goes with it. */}
+                <Button type="button" size="sm" className="min-h-11" onClick={feedbackDraft.trim() || scoreDraft.trim() ? handleReturn : handleApprove} disabled={isPending}>
                   {isPending && <Loader2 className="size-3.5 animate-spin" aria-hidden />}
-                  Return feedback
-                </Button>
-                <Button type="button" variant="outline" size="sm" onClick={handleApprove} disabled={isPending}>
-                  Accept
+                  {feedbackDraft.trim() || scoreDraft.trim() ? "Send feedback" : "Accept"}
                 </Button>
               </>
             ) : (

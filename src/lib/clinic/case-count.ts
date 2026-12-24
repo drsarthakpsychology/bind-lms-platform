@@ -36,13 +36,13 @@ export function casesAskedOf(base: number | null | undefined, extras: readonly {
 type SendRecord = CountedRecord & { id: string; paper_due_on?: string | null };
 type SendPaper = { case_id: string; kind: string; status: string; version?: number | null };
 
-/** The student still has to send the cases of this past day (not one that is with the admin). */
-export function owesCases(v: Pick<ClinicVisit, "state" | "sent">): boolean {
-  return v.state === "due" && !v.sent;
+/** The student still has to send the cases of this past day (not one that is with the admin, or not marked yet). */
+export function owesCases(v: Pick<ClinicVisit, "state" | "sent" | "notMarked">): boolean {
+  return v.state === "due" && !v.sent && !v.notMarked;
 }
 
 /** PDFs one student still has to send. An OPD day is one PDF however many cases it had. */
-export function toSendOf(i: { visits: readonly Pick<ClinicVisit, "state" | "sent">[]; records: readonly SendRecord[]; papers: readonly SendPaper[]; today: string }): { days: number; due: number; overdue: number; changes: number; total: number } {
+export function toSendOf(i: { visits: readonly Pick<ClinicVisit, "state" | "sent" | "notMarked">[]; records: readonly SendRecord[]; papers: readonly SendPaper[]; today: string }): { days: number; due: number; overdue: number; changes: number; total: number } {
   const days = i.visits.filter(owesCases).length;
   const out = { days, due: days, overdue: 0, changes: 0 };
   for (const r of i.records) {

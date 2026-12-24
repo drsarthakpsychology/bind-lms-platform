@@ -1,10 +1,12 @@
+import { useNavigation } from "expo-router";
 import * as React from "react";
-import { BackHandler, View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { messageOf } from "@/api/errors";
 import { Button, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/drafts";
+import { useHardwareBack } from "@/nav/back";
 import { space, useTheme } from "@/theme";
 import { answerText, formPages, keepable, STEPPER_MAX, validateAnswers, visibleFields, YES_NO, type AnswerValue, type Answers, type FormField } from "./fields";
 import { ChoiceQ, DateQ, ListQ, PhoneQ, StepperQ, TextQ, TimeQ } from "./kit";
@@ -148,16 +150,19 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
   }
 
   // The phone's Back goes one question back; on the first one it leaves, as everywhere.
+  useHardwareBack(() => {
+    clearTimeout(timer.current);
+    setToCheck(false);
+    setAt(step - 1);
+  }, step > 0);
+  // iPhone has no such button, and a swipe would leave the whole form: off after the first question (Back is on the page).
+  const navigation = useNavigation();
+  const far = step > 0;
   React.useEffect(() => {
-    if (step === 0) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      clearTimeout(timer.current);
-      setToCheck(false);
-      setAt(step - 1);
-      return true;
-    });
-    return () => sub.remove();
-  }, [step]);
+    if (Platform.OS !== "ios" || !far) return;
+    navigation.setOptions({ gestureEnabled: false });
+    return () => navigation.setOptions({ gestureEnabled: true });
+  }, [navigation, far]);
 
   const word = step === steps - 1 ? sendLabel : toCheck || step === pages.length - 1 ? "Check answers" : "Next";
   return (

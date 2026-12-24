@@ -140,7 +140,7 @@ function Item({ x, canWrite, busy, locked, run, actions }: { x: AdminCourseReque
             </a>
           ) : null}
           {canWrite && x.kind === "certificate" && !x.credentialId && x.status === "preparing" ? (
-            <Link href={`/admin/credentials/studio?student=${x.userId}`} className={btn.ink}>
+            <Link href={`/admin/credentials/studio?student=${x.userId}&quick=1`} className={btn.ink}>
               Give the certificate
             </Link>
           ) : null}

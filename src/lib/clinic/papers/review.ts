@@ -26,6 +26,7 @@ import {
   type CaseRecordRow,
   type Staff,
 } from "./records";
+import { paperChecks } from "./look-inside";
 import type { PaperStore } from "./storage";
 
 /**
@@ -148,6 +149,8 @@ export async function listPapers(db: Db, who: Staff, query: PaperQuery, now: num
         });
   const offset = Math.max(0, Number.parseInt(query.cursor ?? "0", 10) || 0);
   const page = rows.slice(offset, offset + PAGE);
+  const checks = await paperChecks(db, page.map((p) => p.id));
+  for (const p of page) if (checks.has(p.id)) p.check = checks.get(p.id);
   const missing: ClinicOpdMissingPaper[] | undefined =
     filter === null || filter === "missing"
       ? missingAll

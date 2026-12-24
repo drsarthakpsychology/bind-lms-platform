@@ -84,7 +84,7 @@ export function session(v: unknown): C.ClinicSession {
     slotId: r.slotId === undefined ? (r.origin === "timetable" ? "" : null) : strOr(r.slotId),
     // Round 15: check-in stopped or the session ended (absent from older servers).
     ...(checkInLine(r.checkIn) ? { checkIn: checkInLine(r.checkIn) } : {}),
-    mine: my && state ? { state: cancelled ? "cancelled" : state, inAt, outAt, late: bool(my.late) || my.status === "late", leaveAt: strOr(my.earlyLeaveAt), missedOpd: my.status === "on_leave" && bool(my.missedOpd), ...(my.online === true ? { online: true } : {}), ...(my.onlineHeld === true ? { onlineHeld: true } : {}) } : null,
+    mine: my && state ? { state: cancelled ? "cancelled" : state, inAt, outAt, late: bool(my.late) || my.status === "late", leaveAt: strOr(my.earlyLeaveAt), missedOpd: my.status === "on_leave" && bool(my.missedOpd), ...(my.notMarked === true ? { notMarked: true } : {}), ...(my.casesSent === true ? { casesSent: true } : {}), ...(my.online === true ? { online: true } : {}), ...(my.onlineHeld === true ? { onlineHeld: true } : {}) } : null,
   };
 }
 
@@ -237,7 +237,7 @@ export function visit(v: unknown): OpdVisitRound {
   const r = obj(v);
   const log = r.log && typeof r.log === "object" ? obj(r.log) : null;
   const batch = oneOf(r.batch, BATCHES, "morning");
-  return { id: str(r.assignmentId) || str(r.id), date: str(r.date), batch, start: str(r.start), end: str(r.end), status: r.sent === true && !log ? "sent" : (VISIT[str(r.state)] ?? "upcoming"), cases: log && !log.absent ? num(log.cases) : null, note: log ? strOr(log.note) : null, ...(r.teamName !== undefined ? { teamName: strOr(r.teamName) } : {}), ...(r.guest !== undefined ? { guest: bool(r.guest) } : {}), ...(r.teamMateNames !== undefined ? { teamMateNames: arr<unknown>(r.teamMateNames).map((n) => str(n)).filter(Boolean) } : {}) };
+  return { id: str(r.assignmentId) || str(r.id), date: str(r.date), batch, start: str(r.start), end: str(r.end), status: r.sent === true && !log ? "sent" : r.notMarked === true ? "unmarked" : (VISIT[str(r.state)] ?? "upcoming"), cases: log && !log.absent ? num(log.cases) : null, note: log ? strOr(log.note) : null, ...(r.teamName !== undefined ? { teamName: strOr(r.teamName) } : {}), ...(r.guest !== undefined ? { guest: bool(r.guest) } : {}), ...(r.teamMateNames !== undefined ? { teamMateNames: arr<unknown>(r.teamMateNames).map((n) => str(n)).filter(Boolean) } : {}) };
 }
 
 export function opdPage(v: unknown): C.OpdPage & { visits: OpdVisitRound[] } {
@@ -250,16 +250,16 @@ export function opdPage(v: unknown): C.OpdPage & { visits: OpdVisitRound[] } {
   return { batch: oneOrNull(r.batch, BATCHES), batchLocked: !bool(r.canChooseBatch), total: num(q.total, num(q.base) + extras), extras, done: num(q.done), casesPerVisit: num(r.casesPerVisit, 2), visits, ...(plan ? { plan } : {}) };
 }
 
-/** What a certificate needs, in percent: the batch's own setting, 75 until the server sends one. */
-export const neededPct = (v: unknown): number => (typeof v === "number" && v >= 0 && v <= 100 ? Math.round(v) : 75);
+/** What a certificate needs, in percent: the batch's own setting, 80 until the server sends one. */
+export const neededPct = (v: unknown): number => (typeof v === "number" && v >= 0 && v <= 100 ? Math.round(v) : 80);
 
 export function attendance(v: unknown): C.MyAttendance {
   const r = obj(v);
   const s = obj(r.summary);
   const rows = sortT(arr(r.sessions).filter(mineOnly).map(session))
-    .filter((x) => x.mine && x.mine.state !== "upcoming" && x.mine.state !== "open" && x.status !== "cancelled")
+    .filter((x) => x.mine && (x.mine.state !== "upcoming" || x.mine.notMarked || x.mine.casesSent) && x.mine.state !== "open" && x.status !== "cancelled")
     .reverse()
-    .map((x) => ({ sessionId: x.id, date: x.date, start: x.start, end: x.end, title: x.title || "Session", kind: x.kind, state: x.mine!.state, inAt: x.mine!.inAt, outAt: x.mine!.outAt, late: x.mine!.late, missedOpd: x.mine!.missedOpd, ...(x.mine!.online ? { online: true } : {}), ...(x.mine!.onlineHeld ? { onlineHeld: true } : {}) }));
+    .map((x) => ({ sessionId: x.id, date: x.date, start: x.start, end: x.end, title: x.title || "Session", kind: x.kind, state: x.mine!.state, inAt: x.mine!.inAt, outAt: x.mine!.outAt, late: x.mine!.late, missedOpd: x.mine!.missedOpd, ...(x.mine!.notMarked ? { notMarked: true } : {}), ...(x.mine!.casesSent ? { casesSent: true } : {}), ...(x.mine!.online ? { online: true } : {}), ...(x.mine!.onlineHeld ? { onlineHeld: true } : {}) }));
   // Every number comes from the server's one shared count. An older server sends no `counted`: fall back to its own numbers.
   const late = num(s.late);
   const leftEarly = num(s.leftEarly);
@@ -303,7 +303,7 @@ export function adminToday(v: unknown, sessions?: unknown): C.AdminClinicToday {
   const date = str(r.date, today);
   const note = arr(obj(sessions).notes).map(obj).find((n) => n.date === date);
   return {
-    cohorts: arr(r.cohorts).map(ref).filter((c) => c.id),
+    cohorts: arr(r.cohorts).map((c) => ({ ...ref(c), ...(obj(c).ended ? { ended: true } : {}) })).filter((c) => c.id),
     cohortId: strOr(r.cohortId),
     date,
     today,
@@ -312,6 +312,8 @@ export function adminToday(v: unknown, sessions?: unknown): C.AdminClinicToday {
     sessions: sortT(arr(r.sessions).map(adminSession)),
     pendingLeaves: num(r.pendingLeave),
     logsDue: num(r.logsDue),
+    toMark: arr(r.toMark).map(obj).filter((x) => x.sessionId && x.label).map((x) => ({ sessionId: str(x.sessionId), label: str(x.label), waiting: num(x.waiting) })),
+    needsDay: arr(r.needsDay).map(obj).filter((x) => x.userId).map((x) => ({ userId: str(x.userId), name: strOr(x.name), dates: arr(x.dates).map(String) })),
     canWrite: bool(r.canWrite),
     lastSession: r.lastSession && typeof r.lastSession === "object" && str(obj(r.lastSession).date) ? session(r.lastSession) : null,
   };
@@ -344,12 +346,19 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
     .map((o) => {
       const inAt = strOr(o.inAt);
       const outAt = strOr(o.outAt);
-      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt), ...(o.online === true ? { online: true } : {}), ...(o.onlineHeld === true ? { onlineHeld: true } : {}), ...(o.markedAbsent === true ? { markedAbsent: true } : {}), ...(o.missedOpd === true ? { missedOpd: true } : {}) };
+      return { studentId: str(o.userId), name: str(o.name, str(o.roll, "Student")), roll: strOr(o.roll), state: rosterState(o.status, outAt, inAt, o.mark), inAt, outAt, late: bool(o.late) || o.status === "late", manual: bool(o.manual), note: strOr(o.note), leaveAt: strOr(o.earlyLeaveAt), onTime: bool(o.onTime), onTimeBy: strOr(o.onTimeBy), onTimeAt: strOr(o.onTimeAt), ...(o.online === true ? { online: true } : {}), ...(o.onlineHeld === true ? { onlineHeld: true } : {}), ...(o.markedAbsent === true ? { markedAbsent: true } : {}), ...(o.missedOpd === true ? { missedOpd: true } : {}), ...(sessionVisit(o.visit) ? { visit: sessionVisit(o.visit)! } : {}) };
     })
     .sort(byName);
   const t = tracking(r.tracking);
   const ec = r.endCounts && typeof r.endCounts === "object" ? obj(r.endCounts) : null;
-  return { session: { ...session(r.session), counts: counts(r.counts), tracking: t }, roster, open: bool(r.open), lateMinutes: num(r.lateMinutes, 10), tracking: t, endCounts: ec ? { checkOut: num(ec.checkOut), checkedIn: num(ec.checkedIn), expected: num(ec.expected) } : null };
+  return { session: { ...session(r.session), counts: counts(r.counts), tracking: t }, roster, open: bool(r.open), lateMinutes: num(r.lateMinutes, 10), tracking: t, endCounts: ec ? { checkOut: num(ec.checkOut), checkedIn: num(ec.checkedIn), expected: num(ec.expected) } : null, canApprove: typeof r.canApprove === "boolean" ? r.canApprove : null };
+}
+
+/** What a student sent for that OPD day. */
+function sessionVisit(v: unknown): C.SessionVisit | null {
+  if (!v || typeof v !== "object") return null;
+  const r = obj(v);
+  return { state: oneOf(r.state, ["to_send", "waiting", "sent_back", "accepted"] as const, "to_send"), cases: numOr(r.cases), paperId: strOr(r.paperId), note: strOr(r.note), files: arr(r.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name) })).filter((f) => f.paperId) };
 }
 
 /**

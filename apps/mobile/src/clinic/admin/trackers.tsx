@@ -5,10 +5,10 @@ import { View } from "react-native";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { byName, type FindChip } from "@/admin/find";
 import { ListFinder, useListFind } from "@/admin/finder";
-import { Figures, FilterChips, Meter, Quiet, SmallButton, Tag } from "@/admin/kit";
+import { Figures, Meter, Quiet, SmallButton, Tag } from "@/admin/kit";
 import { openStudent } from "@/admin/nav";
 import { useAdminRole } from "@/admin/role";
-import { Button, Field, Row, screenList, Sheet } from "@/ds";
+import { Button, Field, Row, screenList, Sheet, filterGroup } from "@/ds";
 import { Locked, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { space } from "@/theme";
 import { adminClinicCalls, useClinicStudents } from "../api";
@@ -87,8 +87,8 @@ export function AdminTrackersScreen() {
   const { refresh, refreshing } = useRefreshAdmin();
   const params = useLocalSearchParams<{ show?: string; q?: string }>();
   return (
-    <Screen listSlot testID="admin-trackers" title="Trackers" onRefresh={refresh} refreshing={refreshing}>
-      <ClinicLoaded admin q={q} what="the trackers" skeleton={<ClinicListSkeleton figures={4} chips rows={5} />}>
+    <Screen listSlot testID="admin-trackers" title="Student progress" onRefresh={refresh} refreshing={refreshing}>
+      <ClinicLoaded admin q={q} what="the students" skeleton={<ClinicListSkeleton figures={4} chips rows={5} />}>
         {(d) => <TrackersBody d={d} show={typeof params.show === "string" ? params.show : null} query={typeof params.q === "string" ? params.q : null} />}
       </ClinicLoaded>
     </Screen>
@@ -116,7 +116,7 @@ function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | nu
   return (
     <View style={{ gap: space[5] }}>
       <Pinned>
-        <ListFinder find={find} chips={chips} placeholder="Find a student" label="Find a student by name or roll number" testID="trk-find" />
+        <ListFinder find={find} chips={chips} placeholder="Find a student" more={[filterGroup({ label: "Order", value: by, onChange: setBy, testID: "trk-sort", options: ORDERS })]} label="Find a student by name or roll number" testID="trk-find" />
       </Pinned>
       {/* While a name is typed the list comes straight under the finder. */}
       {typing ? null : (
@@ -126,7 +126,7 @@ function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | nu
               { value: avg === null ? "None yet" : `${avg}%`, label: "Attendance" },
               { value: `${done}/${total}`, label: "Cases done" },
               { value: String(due.reduce((n, x) => n + x.unsubmitted, 0)), label: "Case counts due", onPress: () => find.setChip("logs"), testID: "trk-logs" },
-              { value: String(d.items.reduce((n, x) => n + x.absences, 0)), label: "Missed OPD (leave)" },
+              { value: String(d.items.reduce((n, x) => n + x.absences, 0)), label: "OPD days absent" },
             ]}
           />
           {d.cohortId ? <AttendanceMin cohortId={d.cohortId} min={min} /> : null}
@@ -138,9 +138,7 @@ function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | nu
                 </View>
               </Locked>
             ) : null
-          ) : (
-            <FilterChips label="Order" value={by} onChange={setBy} testID="trk-sort" options={ORDERS} />
-          )}
+          ) : null}
         </>
       )}
       {/* Every student in the cohort: drawn by the screen's virtual list, a window at a time. */}
@@ -157,7 +155,7 @@ function TrackersBody({ d, show, query }: { d: ClinicStudents; show: string | nu
                       key={s.studentId}
                       testID={`trk-${s.studentId}`}
                       title={s.name}
-                      meta={`${s.attendancePct === null ? "No sessions yet" : `${s.attendancePct}% attendance`} · ${s.opd === false ? "Not doing OPD" : `${s.casesDone} of ${caseTarget(s.opdTotal, s.extras)} cases · ${s.visits} visits`}${s.absences ? ` · ${s.absences} OPD missed (leave)` : ""}`}
+                      meta={`${s.attendancePct === null ? "No sessions yet" : `${s.attendancePct}% attendance`} · ${s.opd === false ? "Not doing OPD" : `${s.casesDone} of ${caseTarget(s.opdTotal, s.extras)} cases · ${s.visits} visits`}${s.absences ? ` · ${s.absences} OPD absent` : ""}`}
                       trailing={s.unsubmitted ? <Tag tone="warn">{`${s.unsubmitted} due`}</Tag> : undefined}
                       below={s.opd === false ? undefined : <Meter pct={cp} label={`${cp}%`} />}
                       onPress={() => openStudent(s.studentId)}

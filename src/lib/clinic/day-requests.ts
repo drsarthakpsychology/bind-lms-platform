@@ -1,4 +1,5 @@
 import "server-only";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import { refuseInEngineMode } from "./engine/guard";
 import type { ClinicBatch, ClinicDayDecisionBody, ClinicDayDecisionRoundFields, ClinicDayRequest, ClinicDayRequestBody, ClinicDayRequestQueue, ClinicDayRequestRoundFields, ClinicMyTeam } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
@@ -29,6 +30,7 @@ export async function requestDay(db: Db, userId: string, body: ClinicDayRequestB
   const r = await db.from("clinic_day_requests").insert({ id: crypto.randomUUID(), cohort_id: c.cohortId, user_id: userId, weekday: body.weekday, reason: body.reason.trim() || null, status: "pending", created_at: new Date(now).toISOString() });
   if (r.error?.code === "23505") throw new ApiFail("conflict", "You already have a request. Withdraw it first to ask for another day.");
   must(r, null);
+  tellAdminsWaiting(db, { kind: "requests_waiting", cohortId: c.cohortId, userId, what: "another OPD day" });
   return myTeam(db, userId, c.cohortId);
 }
 

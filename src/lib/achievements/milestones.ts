@@ -60,16 +60,16 @@ export const MILESTONES: Milestone[] = [
   { slug: "ms-streak-30", group: "consistency", title: "A full month", description: "Studied 30 days in a row.", icon: "★", tone: "blue", requirements: { kind: "streak_days", min: 30 } },
   { slug: "ms-streak-60", group: "consistency", title: "Sixty days", description: "Studied 60 days in a row.", icon: "★", tone: "ink", requirements: { kind: "streak_days", min: 60 } },
   { slug: "ms-streak-100", group: "consistency", title: "Hundred days", description: "Studied 100 days in a row.", icon: "★", tone: "gold", requirements: { kind: "streak_days", min: 100 } },
-  { slug: "ms-xp-2500", group: "consistency", title: "Steady hands", description: "Earned 2,500 XP.", icon: "✚", tone: "lime", requirements: { kind: "xp_total", min: 2500 } },
-  { slug: "ms-xp-10000", group: "consistency", title: "Ten thousand", description: "Earned 10,000 XP.", icon: "✚", tone: "blue", requirements: { kind: "xp_total", min: 10000 } },
-  { slug: "ms-xp-25000", group: "consistency", title: "Deep reserves", description: "Earned 25,000 XP.", icon: "✚", tone: "ink", requirements: { kind: "xp_total", min: 25000 } },
+  { slug: "ms-xp-2500", group: "consistency", title: "Steady hands", description: "Kept studying for weeks.", icon: "✚", tone: "lime", requirements: { kind: "xp_total", min: 2500 } },
+  { slug: "ms-xp-10000", group: "consistency", title: "Ten thousand", description: "Kept studying for months.", icon: "✚", tone: "blue", requirements: { kind: "xp_total", min: 10000 } },
+  { slug: "ms-xp-25000", group: "consistency", title: "Deep reserves", description: "Went deep, again and again.", icon: "✚", tone: "ink", requirements: { kind: "xp_total", min: 25000 } },
 
   // Rare (secret) ----------------------------------------------------------
   { slug: "ms-rare-streak-200", group: "rare", title: "Unbroken", description: "Studied 200 days in a row.", icon: "∞", tone: "rose", requirements: { kind: "streak_days", min: 200, secret: true } },
   { slug: "ms-rare-streak-365", group: "rare", title: "Every day for a year", description: "Studied 365 days in a row.", icon: "∞", tone: "gold", requirements: { kind: "streak_days", min: 365, secret: true } },
   { slug: "ms-rare-duel-300", group: "rare", title: "Duel legend", description: "Won 300 ranked duels.", icon: "⚔", tone: "rose", requirements: { kind: "duels_won", min: 300, secret: true } },
   { slug: "ms-rare-case-300", group: "rare", title: "Case hunter", description: "Solved 300 daily cases.", icon: "⌕", tone: "rose", requirements: { kind: "daily_cases_solved", min: 300, secret: true } },
-  { slug: "ms-rare-xp-75000", group: "rare", title: "Living library", description: "Earned 75,000 XP.", icon: "❖", tone: "rose", requirements: { kind: "xp_total", min: 75000, secret: true } },
+  { slug: "ms-rare-xp-75000", group: "rare", title: "Living library", description: "Studied more than almost anyone.", icon: "❖", tone: "rose", requirements: { kind: "xp_total", min: 75000, secret: true } },
 ];
 
 /** What a locked secret milestone shows instead of its real description. */

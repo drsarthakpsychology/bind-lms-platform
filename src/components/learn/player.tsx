@@ -1,12 +1,14 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
 import * as React from "react";
 import { BackLink } from "@/components/study/back";
 import { useRouter } from "next/navigation";
-import { Flame, Zap } from "lucide-react";
-import { BADGES, answerXp, dueItems, emptyState, finishLesson, istToday, levelFor, type LearnState, type Payout } from "@/lib/learn/engine";
+import { Flame } from "lucide-react";
+import { BADGES, dueItems, emptyState, finishLesson, istToday, type LearnState, type Payout } from "@/lib/learn/engine";
 import { BLITZ_ITEMS, findItem, findLesson } from "@/lib/learn/content";
 import type { Item } from "@/lib/learn/types";
+import { aboutOf } from "@/lib/soch/places";
 import { haptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import { Chai, ChaiSays, type ChaiMood } from "./chai";
@@ -16,6 +18,7 @@ import { setLearnState, useLearnState, initLearnStore } from "@/lib/learn/store"
 import { BothLines } from "./both-lines";
 import s from "./learn.module.css";
 import { useReaction, useReactionsOn } from "@/components/reactions/use-reaction";
+import { SochSpot, useSochOn } from "@/components/soch";
 import { EndReaction, MemeArt, StreakMeter } from "@/components/reactions/graphics";
 import { Burst } from "@/components/motion/graphics";
 import { momentStyle } from "@/components/ds/motion";
@@ -71,19 +74,19 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
   const [total] = React.useState(() => queue.length);
   const [i, setI] = React.useState(0);
   const [locked, setLocked] = React.useState(false);
-  const [last, setLast] = React.useState<{ correct: boolean; answer: string; line: string; gain: number } | null>(null);
+  const [last, setLast] = React.useState<{ correct: boolean; answer: string; line: string } | null>(null);
   const [combo, setCombo] = React.useState(0);
   const [maxCombo, setMaxCombo] = React.useState(0);
   const [answers, setAnswers] = React.useState<{ id: string; correct: boolean }[]>([]);
   const [retried, setRetried] = React.useState<string[]>([]);
   const [result, setResult] = React.useState<Payout | null>(null);
   const [confetti, setConfetti] = React.useState<{ x: number; d: number; c: string }[]>([]);
-  const reaction = useReaction();
+  const reaction = useReaction("lesson");
 
   if (!queue.length) {
     return (
       <div className="mx-auto max-w-xl space-y-6 py-10 text-center">
-        <MemeArt sticker={mode.kind === "review" ? "sunlit-dog" : "screaming-point-cat"} size={120} className="mx-auto" />
+        {mode.kind === "review" ? <SochSpot place="clear" size={120} className="mx-auto" fallback={<MemeArt sticker="sunlit-dog" size={120} className="mx-auto" />} /> : <MemeArt sticker="screaming-point-cat" size={120} className="mx-auto" />}
         <h1 className="text-h1">{mode.kind === "review" ? "Nothing to review right now." : "Lesson not found."}</h1>
         <p className="text-muted-foreground">
           {mode.kind === "review" ? "Questions you miss come back here on the right day. Do a lesson and check back tomorrow." : ""}
@@ -101,7 +104,7 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
 
   function onDone(correct: boolean, answer: string) {
     setLocked(true);
-    reaction.onAnswer(correct);
+    reaction.onAnswer(correct, { about: aboutOf(found?.lesson.title ?? "", item) });
     if (!isRetry) {
       setAnswers((a) => [...a, { id: item.id, correct }]);
       noteAnswer("learn", item.id, correct);
@@ -111,11 +114,11 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
       setCombo(c);
       setMaxCombo((m) => Math.max(m, c));
       haptic("success");
-      setLast({ correct, answer, line: c >= 3 && c % 3 === 0 ? pick(COMBO) : pick(RIGHT), gain: isRetry ? 0 : answerXp(c) });
+      setLast({ correct, answer, line: c >= 3 && c % 3 === 0 ? pick(COMBO) : pick(RIGHT) });
     } else {
       setCombo(0);
       haptic("warning");
-      setLast({ correct, answer, line: pick(WRONG), gain: 0 });
+      setLast({ correct, answer, line: pick(WRONG) });
       // Learn it now: a missed question comes back once at the end.
       if (!retried.includes(item.id)) {
         setRetried((r) => [...r, item.id]);
@@ -155,7 +158,7 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
   }
 
   if (result) {
-    return <Summary result={streak ? { ...result, streak: { ...result.streak, count: streak.days + (streak.todayDone ? 0 : 1), usedFreeze: 0 } } : result} state={state} confetti={confetti} title={found ? found.lesson.title : "Review"} onAgain={() => router.refresh()} />;
+    return <Summary result={streak ? { ...result, streak: { ...result.streak, count: streak.days + (streak.todayDone ? 0 : 1), usedFreeze: 0 } } : result} state={state} confetti={confetti} title={found ? found.lesson.title : "Review"} about={aboutOf(found?.lesson.title ?? "Review", queue)} onAgain={() => router.refresh()} />;
   }
 
   const mood: ChaiMood = !last ? (combo >= 3 ? "happy" : "idle") : last.correct ? (combo >= 3 ? "cheer" : "happy") : "sad";
@@ -178,6 +181,8 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
         <ItemView item={item} locked={locked} onDone={onDone} />
       </div>
 
+      {last ? <AskHere key={`ask-${item.id}`} className="mt-4" place={{ at: "quiz", page: found ? found.lesson.title : "Review", q: { key: item.id, text: item.kind === "tf" ? item.statement : item.prompt, right: last.answer } }} /> : null}
+
       {/* Feedback sheet */}
       {last ? (
         <div
@@ -193,7 +198,6 @@ function LessonRun({ mode, state, order }: { mode: Exclude<Mode, { kind: "blitz"
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-2 text-lg font-bold">
                 {last.line}
-                {last.gain ? <span className={cn("rounded-full bg-foreground px-2 py-0.5 text-xs text-primary", s.pulse)}>+{last.gain} XP</span> : null}
               </p>
               {!last.correct ? (
                 <p className="mt-1 text-sm font-bold">
@@ -230,6 +234,7 @@ export function Summary({
   title,
   onAgain,
   mood,
+  about,
 }: {
   result: Payout;
   state: LearnState;
@@ -238,13 +243,12 @@ export function Summary({
   onAgain: () => void;
   /** The sticker for this round, when stars do not tell (games with no stars pass their score). */
   mood?: Mood;
+  /** What the round was about: Soch may close it. */
+  about?: string;
 }) {
-  const [chestOpen, setChestOpen] = React.useState(!result.chest);
   const [funny] = useReactionsOn();
+  const [soch] = useSochOn();
   const endMood = mood ?? (result.stars >= 3 ? "streak" : result.stars === 2 ? "right" : result.stars === 1 ? "near" : "wrong");
-  const lvl = levelFor(state.xp);
-  const shown = chestOpen ? result.lines : result.lines.filter((l) => !l.label.toLowerCase().includes("chest"));
-  const sum = shown.reduce((a, l) => a + l.xp, 0);
   return (
     <div className="mx-auto max-w-xl space-y-6 py-8 text-center">
       {confetti.length ? (
@@ -254,10 +258,10 @@ export function Summary({
           ))}
         </div>
       ) : null}
-      {funny ? (
-        <EndReaction mood={endMood} seed={title} className="mx-auto w-fit max-w-full justify-center" />
+      {funny || (soch && about) ? (
+        <EndReaction mood={endMood} seed={title} round="lesson" about={about} className="mx-auto w-fit max-w-full justify-center" />
       ) : (
-        <Chai mood={result.stars >= 2 || result.levelUp ? "cheer" : result.stars === 0 ? "sad" : "happy"} size={150} />
+        <Chai mood={result.stars >= 2 ? "cheer" : result.stars === 0 ? "sad" : "happy"} size={150} />
       )}
       <div>
         <p className="text-eyebrow text-link">{title} complete</p>
@@ -269,47 +273,6 @@ export function Summary({
           ))}
         </p>
       </div>
-
-      {result.chest && !chestOpen ? (
-        <button
-          type="button"
-          onClick={() => {
-            haptic("success");
-            setChestOpen(true);
-          }}
-          className="mx-auto flex flex-col items-center gap-2 rounded-3xl border-2 border-foreground bg-brand px-8 py-5 text-brand-foreground hard-shadow-md"
-        >
-          <span className={cn("text-5xl", s.chest)} aria-hidden>
-            🎁
-          </span>
-          <span className="font-bold">Tap to open your chest</span>
-        </button>
-      ) : null}
-
-      <ul className="space-y-2 text-left">
-        {shown.map((l, k) => (
-          <li key={l.label} className={cn("flex items-center justify-between rounded-2xl border-2 border-foreground bg-card px-4 py-2.5 font-bold", s.rise)} style={{ animationDelay: `${k * 0.12}s` }}>
-            <span>{l.label}</span>
-            <span className={cn("font-pix", l.label.includes("Jackpot") && "rounded-full bg-primary px-2 text-primary-foreground")}>+{l.xp}</span>
-          </li>
-        ))}
-        <li className="flex items-center justify-between rounded-2xl border-2 border-foreground bg-foreground px-4 py-3 text-lg font-bold text-primary">
-          <span className="flex items-center gap-2">
-            <Zap className="size-5" aria-hidden /> Total
-          </span>
-          <span className="font-pix">+{sum} XP</span>
-        </li>
-      </ul>
-
-      {result.levelUp ? (
-        <div className={cn("relative rounded-3xl border-2 border-foreground bg-primary p-5 text-primary-foreground hard-shadow-md", s.pulse)}>
-          <Burst k={result.levelUp.to} seed={result.levelUp.to} count={14} spread={120} />
-          <p className="text-eyebrow">Level up!</p>
-          <p className="text-3xl font-black">
-            Level {result.levelUp.to}: {result.levelUp.title}
-          </p>
-        </div>
-      ) : null}
 
       {result.newBadges.filter((b) => BADGES[b]).length ? (
         <div className="rounded-3xl border-2 border-foreground bg-card p-4">
@@ -331,15 +294,11 @@ export function Summary({
 
       <div className="flex items-center justify-center gap-4 text-sm font-bold">
         <span className="flex items-center gap-1">
-          <Flame className={cn("size-5", s.flame)} aria-hidden /> {result.streak.count}-day streak
-          {result.streak.usedFreeze ? " (freeze used)" : ""}
-        </span>
-        <span>
-          Level {lvl.level} · {lvl.toNext ? `${lvl.toNext} XP to ${lvl.nextTitle}` : "Max level"}
+          <Flame className={cn("size-5", s.flame)} aria-hidden /> {result.streak.count} {result.streak.count === 1 ? "day" : "days"} in a row
         </span>
       </div>
 
-      {result.goalHit ? <ChaiSays mood="cheer">Daily goal done! Come back tomorrow to keep your streak.</ChaiSays> : null}
+      {result.goalHit ? <ChaiSays mood="cheer">Daily goal done! Come back tomorrow to keep your days in a row.</ChaiSays> : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
         <BackLink className="flex h-14 items-center justify-center rounded-2xl border-2 border-foreground bg-primary text-lg font-bold text-primary-foreground hard-shadow-md">
@@ -450,7 +409,6 @@ function Blitz({ state }: { state: LearnState }) {
         <EndReaction mood={right >= 15 ? "streak" : right >= 8 ? "right" : right >= 4 ? "near" : "wrong"} seed={answers.length} className="mx-auto w-fit max-w-full justify-center" />
         <p className="font-pix text-6xl">{right}</p>
         <p className="text-lg font-bold">correct in 60 seconds{right > bestBefore ? " · New best!" : ""}</p>
-        {payout ? <p className="font-pix">+{payout.xp} XP</p> : null}
         {missed.length ? (
           <div className="space-y-2 text-left">
             <p className="text-eyebrow text-link">Worth another look (added to your review)</p>

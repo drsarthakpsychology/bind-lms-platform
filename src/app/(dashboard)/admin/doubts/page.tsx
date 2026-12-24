@@ -47,7 +47,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
   const v2 = uiV2For(await readFlags(), me.role);
   if (!(await doubtsReady())) {
     if (v2) return <DoubtsV2 ready={false} view={view} views={[]} list={[]} emptyText="" />;
-    return <p className="rounded-2xl border-2 border-foreground bg-card p-4 text-sm">The doubts board isn&apos;t switched on yet (database step 2026_11_access_doubts.sql).</p>;
+    return <p className="rounded-2xl border-2 border-foreground bg-card p-4 text-sm">The doubts board isn&apos;t switched on yet (database update 2026_11_access_doubts.sql).</p>;
   }
   const [items, { data: cohorts }, reports] = await Promise.all([
     loadDoubts({ userId: session.profile.id, isAdmin: true, cohortIds: [], cohortFilter: sp.cohort ?? null }),
@@ -75,13 +75,13 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
             v2
             search={{ label: "Search doubts", placeholder: "Search by title, student or topic" }}
             selects={[
-              { param: "cohort", label: "Cohort", allLabel: "All cohorts", options: (cohorts ?? []).map((c) => ({ value: c.id as string, label: String(c.name) })) },
+              { param: "cohort", label: "Batch", allLabel: "All batches", options: (cohorts ?? []).map((c) => ({ value: c.id as string, label: String(c.name) })) },
               { param: "status", label: "Status", allLabel: "Any status", options: [{ value: "open", label: "Open" }, { value: "solved", label: "Solved" }, { value: "hidden", label: "Hidden" }] },
             ]}
           />
         }
         hrefFor={(doubtId) => `/admin/doubts/${doubtId}${keep}`}
-        list={list.map((d) => ({ id: d.id, title: d.title, concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Cohort" : "No cohort", when: agoLabel(d.createdAt), replies: d.replies, waiting: isDoubtWaiting(d), solved: d.status === "solved", place: d.place ? placeLine(d.place) : undefined }))}
+        list={list.map((d) => ({ id: d.id, title: d.title, concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Batch" : "No batch", when: agoLabel(d.createdAt), replies: d.replies, waiting: isDoubtWaiting(d), solved: d.status === "solved", place: d.place ? placeLine(d.place) : undefined }))}
         emptyText={needle || status ? "Nothing matches these filters." : view === "concerns" ? "No private concerns." : "Nothing here."}
       />
     );
@@ -105,7 +105,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
       <FilterBar
         search={{ label: "Search doubts", placeholder: "Search by title, student or topic" }}
         selects={[
-          { param: "cohort", label: "Cohort", allLabel: "All cohorts", options: (cohorts ?? []).map((c) => ({ value: c.id as string, label: String(c.name) })) },
+          { param: "cohort", label: "Batch", allLabel: "All batches", options: (cohorts ?? []).map((c) => ({ value: c.id as string, label: String(c.name) })) },
           { param: "status", label: "Status", allLabel: "Any status", options: [{ value: "open", label: "Open" }, { value: "solved", label: "Solved" }, { value: "hidden", label: "Hidden" }] },
         ]}
       />
@@ -118,7 +118,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold break-words">{d.title}</span>
                   <span className="block text-caption text-muted-foreground">
-                    {d.author} · {d.cohortId ? cohortName.get(d.cohortId) ?? "Cohort" : "No cohort"} · {agoLabel(d.createdAt)} · {d.replies} repl{d.replies === 1 ? "y" : "ies"}
+                    {d.author} · {d.cohortId ? cohortName.get(d.cohortId) ?? "Batch" : "No batch"} · {agoLabel(d.createdAt)} · {d.replies} repl{d.replies === 1 ? "y" : "ies"}
                   </span>
                   {d.place ? <span className="block text-caption text-muted-foreground break-words">{placeLine(d.place)}</span> : null}
                 </span>

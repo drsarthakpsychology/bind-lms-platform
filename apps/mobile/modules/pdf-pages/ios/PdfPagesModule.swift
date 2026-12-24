@@ -25,6 +25,7 @@ public class PdfPagesModule: Module {
   }
 
   private static func url(_ path: String) -> URL {
-    return URL(string: path) ?? URL(fileURLWithPath: path)
+    // A plain path ("/var/...") also makes a URL, but one PDFKit cannot open.
+    return path.hasPrefix("file:") ? (URL(string: path) ?? URL(fileURLWithPath: path)) : URL(fileURLWithPath: path)
   }
 }

@@ -283,9 +283,9 @@ describe("sign-offs", () => {
 
 describe("admin push preferences", () => {
   it("each admin reads and saves their own, view admins included", async () => {
-    expect((await read(await pushGet(appReq("/admin/push-preferences", asView), noParams))).data).toEqual({ newDoubt: true, newEnquiry: true, fallingBehind: false });
-    expect((await read(await pushPut(put("/admin/push-preferences", { newEnquiry: false }, asView), noParams))).data).toEqual({ newDoubt: true, newEnquiry: false, fallingBehind: false });
-    expect(G.db.tables.admin_settings).toEqual([expect.objectContaining({ key: `admin_push_prefs:${VIEW_ID}`, value: { newDoubt: true, newEnquiry: false, fallingBehind: false } })]);
+    expect((await read(await pushGet(appReq("/admin/push-preferences", asView), noParams))).data).toEqual({ newDoubt: true, newEnquiry: true, fallingBehind: false, requests: true, casePdfs: true });
+    expect((await read(await pushPut(put("/admin/push-preferences", { newEnquiry: false }, asView), noParams))).data).toEqual({ newDoubt: true, newEnquiry: false, fallingBehind: false, requests: true, casePdfs: true });
+    expect(G.db.tables.admin_settings).toEqual([expect.objectContaining({ key: `admin_push_prefs:${VIEW_ID}`, value: { newDoubt: true, newEnquiry: false, fallingBehind: false, requests: true, casePdfs: true } })]);
     expect((await read(await pushGet(appReq("/admin/push-preferences", asAdmin), noParams))).data.newEnquiry).toBe(true);
     expect((await read(await pushPut(put("/admin/push-preferences", { other: true }), noParams))).error?.code).toBe("bad_request");
     expect((await read(await pushGet(appReq("/admin/push-preferences"), noParams))).error?.code).toBe("forbidden");

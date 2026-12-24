@@ -31,6 +31,7 @@ let stateOwner: string | null = null;
 let key = LEGACY_KEY;
 const listeners = new Set<() => void>();
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
+let saveDue = 0;
 let saver: ((s: LearnState) => Promise<unknown>) | null = null;
 
 function readLocal(k: string): LearnState | null {
@@ -117,15 +118,24 @@ function send(next: LearnState, k: string) {
   );
 }
 
-function scheduleSave(next: LearnState, k: string) {
+function scheduleSave(next: LearnState, k: string, waitMs = 600) {
+  // A slow save (answers being picked) never holds back a quick one already waiting.
+  const due = saveTimer && waitMs > 600 ? Math.min(saveDue, Date.now() + waitMs) : Date.now() + waitMs;
   if (saveTimer) clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    saveTimer = null;
-    send(next, k);
-  }, 600);
+  saveDue = due;
+  saveTimer = setTimeout(
+    () => {
+      saveTimer = null;
+      send(next, k);
+    },
+    Math.max(0, due - Date.now()),
+  );
 }
 
-export function setLearnState(next: LearnState) {
+/** Answers picked in a test are kept in the browser at once and sent to the server at most this often, and when the page is left. */
+export const SLOW_SAVE_MS = 10_000;
+
+export function setLearnState(next: LearnState, opts: { waitMs?: number } = {}) {
   state = next;
   const k = key;
   try {
@@ -134,7 +144,7 @@ export function setLearnState(next: LearnState) {
     /* private mode */
   }
   listeners.forEach((l) => l());
-  scheduleSave(next, k);
+  scheduleSave(next, k, opts.waitMs);
 }
 
 export function useLearnState(serverCopy: LearnState): LearnState {
@@ -175,10 +185,15 @@ if (typeof window !== "undefined") {
 // Closing the tab inside the 600 ms wait: queue the save now so it is not lost
 // (the outbox sends it on the way out, or on the next page load).
 if (typeof window !== "undefined") {
-  window.addEventListener("pagehide", () => {
+  const sendWaiting = () => {
     if (!saveTimer || !state) return;
     clearTimeout(saveTimer);
     saveTimer = null;
     send(state, key);
+  };
+  window.addEventListener("pagehide", sendWaiting);
+  // A phone often closes a hidden page without a pagehide.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") sendWaiting();
   });
 }

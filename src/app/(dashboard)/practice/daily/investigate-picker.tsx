@@ -38,7 +38,7 @@ export function InvestigatePicker({ onPick, busy }: { onPick: (id: string) => vo
       <h2 id="any-case-h" className="text-lg font-bold">
         Investigate any case
       </h2>
-      <p className="text-sm text-muted-foreground">Play any case again from the start. Replays are not saved and earn no XP.</p>
+      <p className="text-sm text-muted-foreground">Play any case again from the start. Replays are not saved and earn no points.</p>
       <div className="flex flex-wrap items-center gap-2">
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">Search by name or place</span>

@@ -1,7 +1,7 @@
 import { setStatusBarStyle } from "expo-status-bar";
 import { CloudDownload, CirclePause, Fingerprint, MessageCircle, ScanFace, Smartphone } from "lucide-react-native";
 import * as React from "react";
-import { ScrollView, View } from "react-native";
+import { Platform, ScrollView, View } from "react-native";
 import Animated, { Easing, useReducedMotion, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -13,8 +13,10 @@ import { isWeakPin } from "@/auth/pin";
 import { PinPad, type PinTone } from "@/auth/PinPad";
 import { Button, LAYER_OVERLAP, layerShadow, T, Wordmark } from "@/ds";
 import { BRAND } from "@/lib/brand";
+import { config } from "@/lib/config";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
+import { storeUrlOf } from "@/lib/store-url";
 import { dur, Enter, presets, Swap, useMotionTier, Wait } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
 
@@ -271,9 +273,15 @@ export function LockScreen() {
 /** The app is too old for the server: nothing works until it is updated. */
 export function UpdateScreen({ storeUrl }: { storeUrl: string | null }) {
   const cfg = useConfig();
-  const url = storeUrl ?? cfg.data?.storeUrl?.android ?? "https://play.google.com/store/apps/details?id=com.vibhapsychology.app";
+  // Android: our own download page unless the server names another. iPhone: only a real App Store address, never Android's.
+  const url = storeUrl ?? storeUrlOf(cfg.data?.storeUrl) ?? (Platform.OS === "ios" ? null : `${config.site}/app`);
   return (
-    <Gate testID="update" title="Time for an update" lead="It takes about a minute" footer={<Button label="Update the app" onPress={() => void openLink(url)} testID="update-button" />}>
+    <Gate
+      testID="update"
+      title="Time for an update"
+      lead="It takes about a minute"
+      footer={url ? <Button label="Update the app" onPress={() => void openLink(url)} testID="update-button" /> : <Button label="Message us on WhatsApp" onPress={() => void openLink(BRAND.whatsapp)} testID="update-whatsapp" />}
+    >
       <GateNote icon={CloudDownload} more="Your progress, notes and attendance are safe. Nothing is lost.">
         This version of the app is too old to carry on. Update it, then open VIBHA again.
       </GateNote>

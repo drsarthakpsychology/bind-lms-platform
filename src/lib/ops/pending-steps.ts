@@ -115,6 +115,13 @@ export const STEPS: readonly Step[] = [
     probes: [],
   },
   {
+    id: "roll-number-edit",
+    title: "Change a roll number",
+    turnsOn: "You can correct a student's roll number from their page.",
+    file: "2026_12_23_roll_number_admin_edit.sql",
+    probes: [],
+  },
+  {
     id: "online-attendance",
     title: "Online attendance",
     turnsOn: "Students ask to attend an in-person class online (they watch the recording) and the admin approves; the admin can also mark students online present for past or future classes.",

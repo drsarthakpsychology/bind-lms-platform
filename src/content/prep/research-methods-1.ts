@@ -189,7 +189,7 @@ const D: Draft[] = [
       "Increasing the sample to 90 so that each group has 30 participants",
       "Adding a pretest of vigilance before the drinks are given",
       "Recruiting participants from the general public instead of volunteers",
-      "Using identical decaffeinated coffee for the 0 mg group, keeping participants and the timer blind to dose, and timing responses by computer",
+      "Giving the 0 mg group matched decaf, blinding everyone and timing by computer",
     ],
     answer: 3,
     explanation:
@@ -380,7 +380,7 @@ const D: Draft[] = [
       "A 2 × 3 completely within-subjects design with two manipulated independent variables",
       "A single-factor repeated-measures design, because age is only a control variable",
       "A 3 × 2 completely between-subjects true experiment",
-      "A 2 × 3 mixed design in which age is a between-subjects, non-manipulated (quasi-independent) variable, so causal claims about age are limited",
+      "A 2 × 3 mixed design with age as a between-subjects, quasi-independent variable",
     ],
     answer: 3,
     explanation:

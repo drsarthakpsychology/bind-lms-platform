@@ -2,6 +2,7 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
+import { go } from "@/api/prefetch";
 import { DateField } from "@/admin/date-field";
 import { useAdminAction } from "@/admin/api";
 import { callLink } from "@/admin/format";
@@ -427,7 +428,8 @@ export function PreviewBody({ p, round, canWrite, casesPerVisit, live, onPublish
         </T>
       ) : null}
       {live && canWrite ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
+        <View style={{ gap: space[2], alignItems: "flex-start" }}>
+          <Button label="Put a student on a day" onPress={() => go("/admin/clinic/opd-day")} testID="pv-day" />
           <SmallButton label="Give days again, same teams" onPress={() => setRegive(true)} testID="pv-regive" />
         </View>
       ) : null}

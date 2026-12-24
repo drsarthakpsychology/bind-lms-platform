@@ -91,19 +91,22 @@ describe("POST /admin/cohorts/create", () => {
 
 describe("PATCH /admin/cohorts/:id/settings", () => {
   it("renames and changes state and dates", async () => {
-    const r = await read(await editCohort(appReq(`/admin/cohorts/${COHORT}/settings`, { ...asAdmin, method: "PATCH", body: { name: "Cohort 2", status: "ended", endsOn: "2027-04-30" } }), id(COHORT)));
+    const r = await read(await editCohort(appReq(`/admin/cohorts/${COHORT}/settings`, { ...asAdmin, method: "PATCH", body: { name: "Cohort 2", status: "active", endsOn: "2027-04-30" } }), id(COHORT)));
     expect(r.status).toBe(200);
-    expect(cohort()).toMatchObject({ name: "Cohort 2", status: "ended", ends_on: "2027-04-30", starts_on: "2026-11-02" });
+    expect(cohort()).toMatchObject({ name: "Cohort 2", status: "active", ends_on: "2027-04-30", starts_on: "2026-11-02" });
   });
-  it("ending keeps its day and what the batch was; opening it clears the day", async () => {
+  it("never ends or reopens a batch as a quiet part of Save", async () => {
     Object.assign(cohort(), { status: "upcoming", completed_at: null });
-    const set = (status: string) => editCohort(appReq(`/admin/cohorts/${COHORT}/settings`, { ...asAdmin, method: "PATCH", body: { status } }), id(COHORT));
-    await set("ended");
-    expect(cohort().status).toBe("ended");
-    expect(cohort().completed_at).toBeTruthy();
-    expect(G.db.tables.clinic_opd_events!.at(-1)).toMatchObject({ action: "completed", before: { status: "upcoming" } });
-    await set("active");
-    expect(cohort()).toMatchObject({ status: "active", completed_at: null });
+    const set = async (status: string) => read(await editCohort(appReq(`/admin/cohorts/${COHORT}/settings`, { ...asAdmin, method: "PATCH", body: { status } }), id(COHORT)));
+    const end = await set("ended");
+    expect(end.status).toBe(400);
+    expect(end.error?.message).toMatch(/End this batch/);
+    expect(cohort()).toMatchObject({ status: "upcoming", completed_at: null });
+    Object.assign(cohort(), { status: "ended", completed_at: "2026-12-01T00:00:00Z" });
+    const back = await set("active");
+    expect(back.status).toBe(400);
+    expect(back.error?.message).toMatch(/Reopen this batch/);
+    expect(cohort()).toMatchObject({ status: "ended", completed_at: "2026-12-01T00:00:00Z" });
   });
   it("refuses an end before the start, an empty body, the test cohort and a view admin", async () => {
     const bad = await read(await editCohort(appReq(`/admin/cohorts/${COHORT}/settings`, { ...asAdmin, method: "PATCH", body: { endsOn: "2026-01-01" } }), id(COHORT)));

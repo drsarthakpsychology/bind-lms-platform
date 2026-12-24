@@ -34,7 +34,7 @@ beforeEach(() => {
 
 describe("round two answers read safely", () => {
   it("fills what is missing and drops what it cannot draw", () => {
-    expect(cohortFrom({ people: [{ id: "u1", email: "a@x.org" }] }, "c9")).toMatchObject({ id: "c9", name: "Cohort", status: "active", people: [{ id: "u1", name: "a", presence: "never", account: "active" }], messages: [], sessions: [] });
+    expect(cohortFrom({ people: [{ id: "u1", email: "a@x.org" }] }, "c9")).toMatchObject({ id: "c9", name: "Batch", status: "active", people: [{ id: "u1", name: "a", presence: "never", account: "active" }], messages: [], sessions: [] });
     expect(studentMessagesFrom({ items: [{ id: "a", from: "odd", opened: true }] }).items[0]).toMatchObject({ from: "bell", state: "Opened", failed: false });
     expect(signOffsFrom({ items: [{ id: "s", studentEmail: "neha@x.org" }] }).items[0]).toMatchObject({ studentName: "neha", supervisor: null, status: "requested" });
     expect(studioSettingsFrom({ signatories: [{ name: "A" }, { name: "" }, { name: "B" }, { name: "C" }, { name: "D" }] }).signatories.map((s) => s.name)).toEqual(["A", "B", "C"]);
@@ -123,12 +123,14 @@ describe("as a Super Admin", () => {
 
   it("issues to someone without an account after a confirm", async () => {
     await render(<AdminAnyoneScreen />);
-    await fireEvent.press(screen.getByTestId("anyone-issue"));
+    await fireEvent.press(screen.getByTestId("anyone-next"));
     expect(screen.getByTestId("anyone-error")).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("anyone-name"), "Dr. Rao");
     await fireEvent.changeText(screen.getByTestId("anyone-email"), "rao@example.com");
+    await fireEvent.press(screen.getByTestId("anyone-next"));
     await fireEvent.changeText(screen.getByTestId("anyone-title"), "Guest lecture");
     await fireEvent.changeText(screen.getByTestId("anyone-paragraph"), "Spoke on child assessment.");
+    await fireEvent.press(screen.getByTestId("anyone-next"));
     await fireEvent.press(screen.getByTestId("anyone-issue"));
     await fireEvent.press(await screen.findByTestId("confirm-go"));
     expect(await screen.findByTestId("anyone-done")).toBeTruthy();

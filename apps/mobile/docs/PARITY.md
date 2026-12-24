@@ -55,7 +55,7 @@ Website pages are under `src/app/(dashboard)`. Server routes are under
 | `/achievements/[id]` one certificate, download, share | `/certificate/[id]` | `GET /achievements/:id/pdf` | done |
 | `/verify/[id]` | `/verify/[certificateId]` | `GET /public/certificates/:id` | done |
 | `/leaderboard` | Practise agent's board screen | `GET /leaderboards/:board` | Practise agent |
-| `/reflect` journal | none | none | off: flag `journal` is not unlocked on the website |
+| `/reflect` journal | `/journal`, opened from Me when the flag `journal` is unlocked | `GET /journal`, `POST /journal` (shared `src/lib/journal/server.ts`) | done; works offline |
 | `/doubts` | `/doubts` (lecture-only: Doubts tab) | `GET /doubts` | done |
 | `/doubts/[id]` replies, votes, mark solved | `/doubt/[id]` | `GET /doubts/:id`, `POST .../replies`, `.../vote`, `.../solved` | done (the website has no attachments) |
 | Ask a doubt | `/doubts/ask` | `POST /doubts` | done |

@@ -169,7 +169,7 @@ const D: Draft[] = [
     stem: "Which conclusion is best supported?",
     options: [
       "Most original findings were fraudulent",
-      "Published effects were often overestimated, consistent with publication bias, low power and flexible analysis, so single significant studies should be treated cautiously",
+      "Published effects were often overestimated, so single significant studies need caution",
       "Psychology cannot produce replicable findings",
       "The replication studies must have been badly conducted, because the original authors were experts",
     ],
@@ -693,7 +693,7 @@ const D: Draft[] = [
     stem: "The design is best described as:",
     options: [
       "Exploratory sequential, because interviews explore burnout",
-      "Explanatory sequential, with participants for the qualitative phase selected from the quantitative results",
+      "Explanatory sequential, because interviews explain the survey",
       "Convergent parallel, because both kinds of data concern burnout",
       "Embedded experimental design",
     ],

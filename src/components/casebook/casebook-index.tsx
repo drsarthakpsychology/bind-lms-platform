@@ -7,21 +7,14 @@ import { emptyState, istToday, type LearnState } from "@/lib/learn/engine";
 import { initLearnStore, useLearnState } from "@/lib/learn/store";
 import { caseKey } from "@/lib/casebook/key";
 import { FORMAT_LABEL, LEVEL_ORDER, type CaseFormat, type CaseSummary } from "@/lib/casebook/types";
-import { cn } from "@/lib/utils";
+import { FilterButton, FilterLine } from "@/components/filters/filter-button";
+import { useKeptFilter } from "@/lib/filters/kept";
 import { CaseCard } from "./casebook-shelf";
 import { backLinkClass } from "@/components/design-system/back-link";
 
 const EMPTY = emptyState();
 const PAGE = 12;
 type Show = "all" | "new" | "due" | "done";
-
-function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={cn("min-h-10 shrink-0 rounded-full border-2 border-foreground px-3 py-1 text-sm font-bold", on ? "bg-foreground text-background" : "bg-card")}>
-      {children}
-    </button>
-  );
-}
 
 /**
  * /games/lab/cases: the whole Casebook, filterable by topic, format and
@@ -34,9 +27,9 @@ export function CasebookIndex({ cases, moduleTitles, serverState, save }: { case
   const today = istToday();
   const CASEBOOK = cases;
   const [q, setQ] = React.useState("");
-  const [mod, setMod] = React.useState<string>("all");
-  const [fmt, setFmt] = React.useState<CaseFormat | "all">("all");
-  const [show, setShow] = React.useState<Show>("all");
+  const [mod, setMod] = useKeptFilter<string>("casebook-topic", "all");
+  const [fmt, setFmt] = useKeptFilter<CaseFormat | "all">("casebook-type", "all");
+  const [show, setShow] = useKeptFilter<Show>("casebook-show", "all", ["all", "new", "due", "done"]);
   const [n, setN] = React.useState(PAGE);
 
   const modules = [...new Set(CASEBOOK.map((c) => c.module))].sort((a, b) => (moduleTitles[a] ?? a).localeCompare(moduleTitles[b] ?? b));
@@ -54,6 +47,18 @@ export function CasebookIndex({ cases, moduleTitles, serverState, save }: { case
   }).sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.title.localeCompare(b.title));
   const startHereId = CASEBOOK.filter((c) => c.level === "Foundation" && !st.lab[caseKey(c.id)]).sort((a, b) => a.title.localeCompare(b.title))[0]?.id;
   const reset = () => setN(PAGE);
+  const groups = [
+    { id: "show", label: "Show", options: [{ value: "all", label: "All" }, { value: "new", label: "Not played" }, { value: "due", label: "Due again" }, { value: "done", label: "Played" }] },
+    { id: "topic", label: "Topic", options: [{ value: "all", label: "All topics" }, ...modules.map((m) => ({ value: m, label: moduleTitles[m] ?? m }))] },
+    { id: "type", label: "Game type", options: [{ value: "all", label: "All types" }, ...formats.map((f) => ({ value: f, label: FORMAT_LABEL[f] }))] },
+  ];
+  const values = { show, topic: mod, type: fmt };
+  const apply = (v: Record<string, string>) => {
+    setShow(v.show as Show);
+    setMod(v.topic);
+    setFmt(v.type as CaseFormat | "all");
+    reset();
+  };
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-4xl space-y-6">
@@ -67,7 +72,8 @@ export function CasebookIndex({ cases, moduleTitles, serverState, save }: { case
       </header>
 
       <div className="space-y-3">
-        <label className="flex items-center gap-2 rounded-md border-2 border-foreground bg-background px-3">
+        <div className="flex min-w-0 items-center gap-2">
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-md border-2 border-foreground bg-background px-3">
           <Search className="size-4 shrink-0" aria-hidden />
           <span className="sr-only">Search the Casebook</span>
           <input
@@ -81,37 +87,9 @@ export function CasebookIndex({ cases, moduleTitles, serverState, save }: { case
             className="min-h-11 w-full bg-transparent outline-none"
           />
         </label>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="group" aria-label="Show">
-          {(["all", "new", "due", "done"] as const).map((s) => (
-            <Chip key={s} on={show === s} onClick={() => (setShow(s), reset())}>
-              {{ all: "All", new: "Not played", due: "Due again", done: "Played" }[s]}
-            </Chip>
-          ))}
+        <FilterButton groups={groups} values={values} onApply={apply} className="min-h-12 lg:min-h-12" />
         </div>
-        <div className="grid gap-2 sm:grid-cols-2">
-          <label className="block text-sm font-semibold">
-            Topic
-            <select value={mod} onChange={(e) => (setMod(e.target.value), reset())} className="mt-1 min-h-11 w-full rounded-md border-2 border-foreground bg-background px-2">
-              <option value="all">All topics</option>
-              {modules.map((m) => (
-                <option key={m} value={m}>
-                  {moduleTitles[m] ?? m}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="block text-sm font-semibold">
-            Game type
-            <select value={fmt} onChange={(e) => (setFmt(e.target.value as CaseFormat | "all"), reset())} className="mt-1 min-h-11 w-full rounded-md border-2 border-foreground bg-background px-2">
-              <option value="all">All types</option>
-              {formats.map((f) => (
-                <option key={f} value={f}>
-                  {FORMAT_LABEL[f]}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <FilterLine groups={groups} values={values} onApply={apply} />
       </div>
 
       <p className="text-sm font-semibold" aria-live="polite">

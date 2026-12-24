@@ -41,7 +41,7 @@ export type AccountFacts = {
 
 export const ACCOUNT_LABEL: Record<AccountStatus, string> = {
   removed: "Removed from VIBHA",
-  locked: "Locked",
+  locked: "Paused",
   expired: "Access ended",
   active: "Active",
   "set-up": "Password set, not signed in",
@@ -54,7 +54,7 @@ export const ACCOUNT_LABEL: Record<AccountStatus, string> = {
 /** What the admin should do next, in plain words (null = nothing). */
 export const ACCOUNT_NEXT: Record<AccountStatus, string | null> = {
   removed: "Restore them from Remove people if they should come back.",
-  locked: "Unlock when they should get back in.",
+  locked: "Press Resume when they should get back in.",
   expired: "Extend access if they should continue.",
   active: null,
   "set-up": "They set a password but never came in. Send a nudge.",

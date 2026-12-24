@@ -15,11 +15,11 @@ export function LessonCohortChips({ sharedWith, cohorts }: { sharedWith: string[
   if (label.kind === "none") {
     return (
       <span className="inline-flex items-center rounded bg-status-alert-bg px-1.5 py-0.5 type-caption font-semibold text-status-alert-fg">
-        Not shared, no cohort can see it
+        Not shared, no batch can see it
       </span>
     );
   }
-  const names = label.kind === "all" ? ["All cohorts"] : label.names;
+  const names = label.kind === "all" ? ["All batches"] : label.names;
   return (
     <>
       {names.map((n) => (

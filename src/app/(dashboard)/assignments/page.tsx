@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ClipboardCheck } from "lucide-react";
 
@@ -7,7 +8,8 @@ import { leaveWithoutSession } from "@/lib/auth/session-redirect";
 import { loadMyCourses } from "@/lib/course/mine";
 import { loadCourseOverview } from "@/components/course/course-overview";
 import { assignmentRows } from "@/lib/app-api/assignments";
-import { EmptyLine, PageFrame, Row, RowList, Section } from "@/components/ds";
+import { SochSpot } from "@/components/soch";
+import { EmptyLine, PageFrame, quietButton, Row, RowList, Section } from "@/components/ds";
 import { UiV2 } from "@/components/ds/v2";
 import { VIEW_MODE_COOKIE } from "../view-mode-constants";
 import { dueLine, GROUP_TITLES, groupTasks, PILL_LABELS, pillState } from "@/lib/course/task-words";
@@ -38,7 +40,7 @@ export default async function MyTasksPage() {
     <UiV2 on>
       <PageFrame title="Assignments" width="reading" area="learn">
         {groups.length === 0 ? (
-          <EmptyLine title="No assignments yet">Work from your lectures show up here.</EmptyLine>
+          <EmptyLine art={<SochSpot place="clear" />} title="No assignments yet" action={<Link href="/courses" className={quietButton}>Open my lectures</Link>}>Work from your lectures shows up here.</EmptyLine>
         ) : (
           groups.map(({ group, rows: list }) => (
             <Section key={group} id={`tasks-${group}`} title={GROUP_TITLES[group]}>

@@ -12,7 +12,7 @@ import { adminCalls } from "../api";
 import type { AdminLectureTask } from "../contract";
 import type { TaskRow } from "../extra";
 import { ago } from "../format";
-import { Facts, Notice, Status, Tag, Tags } from "../kit";
+import { Facts, MoreRows, Notice, Status, Tag, Tags } from "../kit";
 import { openStudent } from "../nav";
 import { VIEW_ONLY_LINE } from "../role";
 import { checkMarks, checkNote, linkPlace, STATE_WORD, type DecisionFail, type TaskState } from "./review-tasks";
@@ -88,7 +88,7 @@ export function TaskSheet({ row, task, canWrite, ready, redoNotes, onDecide, onC
     setFrom(null);
     if (!r) return;
     if (r.ok || r.fail.changed) return onClose();
-    // Before the database step: keep the sheet and the server's own sentence.
+    // Before the database update: keep the sheet and the server's own sentence.
     if (r.fail.missingStep) setBlocked(r.fail.line);
   };
   const accept = () => {
@@ -117,7 +117,7 @@ export function TaskSheet({ row, task, canWrite, ready, redoNotes, onDecide, onC
           <>
             <View style={{ gap: space[2] }}>
               <T v="small" tone="muted">
-                {[row.cohorts.join(", ") || "No cohort", sentLine].join(" · ")}
+                {[row.cohorts.join(", ") || "No batch", sentLine].join(" · ")}
               </T>
               <Tags>
                 <Status tone={word.tone} testID="task-sheet-state">
@@ -178,7 +178,7 @@ export function TaskSheet({ row, task, canWrite, ready, redoNotes, onDecide, onC
                 <Button label="Accept" busy={busy} onPress={accept} testID="task-accept" />
                 {/* One decision at a time: while one is in flight the others wait. */}
                 <Button kind="quiet" label="Ask to redo" disabled={busy} onPress={() => toMode("redo")} testID="task-redo" />
-                <Button kind="danger" full label="Not accepted" disabled={busy} onPress={() => toMode("reject")} testID="task-reject" />
+                {busy ? null : <MoreRows items={[{ label: "Not accepted", meta: "You write them the reason next.", danger: true, onPress: () => toMode("reject"), testID: "task-reject" }]} testID="task-more" />}
               </>
             ) : state === "accepted" && row.submissionId && !busy ? (
               <Button kind="quiet" label="Reopen" onPress={() => toMode("reopen")} testID="task-reopen" />
@@ -189,7 +189,7 @@ export function TaskSheet({ row, task, canWrite, ready, redoNotes, onDecide, onC
             <T tone="muted">{NOTE_LEAD[mode]}</T>
             {blocked || !ready ? (
               <Notice tone="warn" testID="task-blocked">
-                {blocked ?? "This needs a database step first. Accept works now."}
+                {blocked ?? "This needs a database update first. Accept works now."}
               </Notice>
             ) : null}
             {mode !== "reject" ? (

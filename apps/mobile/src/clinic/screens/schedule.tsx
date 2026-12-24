@@ -181,7 +181,7 @@ export function ScheduleScreen() {
   );
   return (
     <AreaProvider area="home">
-      <OwnHeader />
+      <OwnHeader drags />
       <Screen area="home" safeTop top={<BackBar home="/home" />} title="Schedule" field={field} testID="clinic-schedule" onRefresh={() => void q.refetch()} refreshing={q.isRefetching}>
         {/* The things students do most, one tap each (owner, 20 Dec 2026): scan (only with a class to scan today), case paper, OPD days, leave. */}
         <Pebbles
@@ -189,7 +189,7 @@ export function ScheduleScreen() {
             ...(scan ? [{ label: "Scan", icon: QrCode, onPress: () => go("/clinic/scan"), testID: "clinic-quick-scan" }] : []),
             { label: "My cases", icon: FileUp, onPress: () => go("/clinic/papers"), testID: "clinic-quick-papers" },
             { label: "My OPD", icon: Hospital, onPress: () => go("/clinic/opd"), testID: "clinic-quick-opd" },
-            { label: "I can't come", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "clinic-quick-leave" },
+            { label: "Leave", icon: CalendarOff, onPress: () => go("/clinic/leave"), testID: "clinic-quick-leave" },
             { label: "Travel", icon: Bus, onPress: () => go("/clinic/travel"), testID: "clinic-quick-travel" },
           ]}
         />

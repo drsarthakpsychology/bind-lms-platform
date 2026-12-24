@@ -9,10 +9,11 @@ export { owesCases };
  *
  * A visit (published OPD day) is, in order:
  *   on_leave  approved leave covers that day's OPD session;
- *   absent    the student logged "I was absent" (counts as a leave);
+ *   absent    the admin marked them Absent, or they logged "I was absent". It stays absent:
+ *             it lowers the attendance and uses no leave. Only an approved leave is on leave;
  *   done      a case log was sent;
- *   missed    the day is over, not marked present, no log and no case PDF sent (counts as a leave);
- *   due       the day is over, came (or sent the case PDF), not accepted yet;
+ *   due       the day is over, came (or sent the case PDF), not accepted yet. Also a day
+ *             the admin has not marked yet (`notMarked`): silence never costs the student a leave;
  *   today / upcoming.
  */
 export type VisitFacts = {
@@ -35,11 +36,16 @@ export function visitState(f: VisitFacts): ClinicVisit["state"] {
   if (f.log?.absent) return "absent";
   if (f.log) return "done";
   if (f.assignment.date > f.today) return "upcoming";
+  if (f.markedAbsent && !f.session?.cancelled) return "absent";
   if (f.assignment.date === f.today) return "today";
   if (f.session?.cancelled) return "on_leave";
-  if (f.attended || (f.sent && !f.markedAbsent)) return "due";
-  // No session made for that day: nothing to scan, so the visit waits for its log.
-  return f.session ? "missed" : "due";
+  // Came, sent, or not marked by anyone yet: it waits.
+  return "due";
+}
+
+/** The day is over and the admin has not marked this student: not missed, no leave used, nothing asked for yet. */
+export function waitsForMark(f: VisitFacts): boolean {
+  return visitState(f) === "due" && Boolean(f.session) && !f.attended && !f.sent;
 }
 
 export function toVisit(f: VisitFacts): ClinicVisit {
@@ -53,20 +59,16 @@ export function toVisit(f: VisitFacts): ClinicVisit {
     state: visitState(f),
     log: f.log ? { cases: f.log.cases, absent: f.log.absent, note: f.log.note } : null,
     ...(f.sent === "waiting" && !f.log ? { sent: true as const } : {}),
+    ...(waitsForMark(f) ? { notMarked: true as const } : {}),
     extra: f.assignment.kind === "extra" ? true : undefined,
   };
-}
-
-/** Visits that count as a used leave (missed or logged absent, never with approved leave). */
-export function countsAsLeave(state: ClinicVisit["state"]): boolean {
-  return state === "missed" || state === "absent";
 }
 
 /**
  * The quota. `done` comes from the one count (./case-count.ts casesDoneOf).
  * pending also leaves out `casesPerVisit` for
  * each attended past visit still waiting for its count (so "Generate again"
- * does not plan it twice).
+ * does not plan it twice), and for each day the admin has not marked yet.
  */
 export function quotaOf(input: {
   base: number;
@@ -84,7 +86,7 @@ export function quotaOf(input: {
   // Came, PDF not accepted yet: not counted as done, only left out of what still has to be planned.
   let expected = 0;
   for (const v of input.visits) {
-    if (!v.log && v.state === "due" && (v.sent || input.attended.has(v.assignmentId))) expected += input.casesPerVisit;
+    if (!v.log && v.state === "due" && (v.sent || v.notMarked || input.attended.has(v.assignmentId))) expected += input.casesPerVisit;
   }
   return { base: input.base, extras, total, done, pending: Math.max(0, total - done - expected) };
 }

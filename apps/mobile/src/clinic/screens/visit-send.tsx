@@ -8,6 +8,8 @@ import { messageOf } from "@/api/errors";
 import { Button, IconButton, Label, QuietEmpty, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { openLink } from "@/lib/open";
+import { DetailsFound, patientOf } from "@/forms/details-found";
+import type { PatientDetail } from "@/lib/patient-details";
 import type { Picked } from "@/lecture/handin";
 import { RollingNumber } from "@/motion";
 import { space, useTheme } from "@/theme";
@@ -37,6 +39,7 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
   const [clean, setClean] = React.useState(false);
   const [share, setShare] = React.useState<number | null>(null);
   const [error, setError] = React.useState<string | null>(null);
+  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
   // Kept for Try again: a finished upload is never sent twice.
   const job = React.useRef<PaperJob | null>(null);
   const id = `send-${v.assignmentId}`;
@@ -52,6 +55,7 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
       const f = await pickPdf();
       if (!f) return;
       const no = checkPdf(f, maxBytes);
+      setPatient(null);
       if (no) return bad(no);
       setFile(f);
       // Another file: its details have to be checked again.
@@ -60,20 +64,25 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
       setError("The file picker did not open. Try again.");
     }
   };
-  const send = async () => {
+  const send = async (falseAlarm = false) => {
     if (busy) return;
     if (!file) return bad("Add your PDF first.");
     if (!clean) return bad(PATIENT_DETAILS.missing);
     setError(null);
+    setPatient(null);
     setShare(0);
     try {
       job.current ??= newPaperJob();
-      const done = await sendVisit(v.assignmentId, n, file, setShare, job.current);
+      const done = await sendVisit(v.assignmentId, n, file, setShare, job.current, falseAlarm);
       haptic.success();
       job.current = null;
       onDone(done);
     } catch (e) {
-      bad(messageOf(e));
+      const found = patientOf(e);
+      if (found) {
+        haptic.warn();
+        setPatient(found);
+      } else bad(messageOf(e));
     } finally {
       setShare(null);
     }
@@ -126,6 +135,7 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
             <View style={{ width: `${Math.round(share * 100)}%`, height: 6, backgroundColor: c.dark ? c.lime : c.brand }} />
           </View>
         ) : null}
+        {patient ? <DetailsFound found={patient} busy={busy} onFalseAlarm={() => void send(true)} testID={`${id}-patient`} /> : null}
         {error ? (
           <T v="small" tone="alert" accessibilityRole="alert" testID={`${id}-error`}>
             {error}

@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { curves, dur, PixelBurst, RollingNumber } from "@/motion";
+import { SochSpot } from "@/soch";
 import { fixed, fonts, layout, space } from "@/theme";
 import { PixelFlame } from "./parts";
 
@@ -70,7 +71,7 @@ export function StreakPanel({ days, onClose }: { days: number; onClose: () => vo
       </Animated.View>
       <Animated.View accessibilityViewIsModal style={[{ backgroundColor: LIME, borderTopLeftRadius: 12, borderTopRightRadius: 12, borderWidth: 2, borderBottomWidth: 0, borderColor: INK, paddingHorizontal: layout.gutter, paddingTop: space[5], paddingBottom: insets.bottom + space[4], gap: space[4] }, panelStyle]}>
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: space[4] }} accessible accessibilityLabel={`${days} day streak`}>
-          <PixelFlame size={72} delay={STREAK_AT.flame} />
+          {days >= 3 ? <SochSpot place="streak" size={104} fallback={<PixelFlame size={72} delay={STREAK_AT.flame} />} /> : <PixelFlame size={72} delay={STREAK_AT.flame} />}
           <View>
             <RollingNumber value={shown} from={first} style={{ fontFamily: fonts.pixelDigits, fontSize: 56, lineHeight: 62, color: INK }} testID="streak-count" />
             <T v="caption" style={{ color: INK, fontFamily: fonts.pixel, letterSpacing: 1 }}>

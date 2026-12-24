@@ -149,7 +149,7 @@ export const PART: PrepQuestion[] = [
     options: ["Donepezil", "Rivastigmine", "Galantamine XL", "Memantine"],
     answer: 1,
     explanation:
-      "Rivastigmine inhibits both acetylcholinesterase and butyrylcholinesterase, comes as a patch (4.6, 9.5 and 13.3 mg/24 h) that reduces GI side effects, and is licensed for mild to moderate Parkinson's disease dementia. Donepezil and galantamine are oral (donepezil also as orodispersible tablets). Memantine is not a cholinesterase inhibitor.",
+      "Rivastigmine inhibits both acetylcholinesterase and butyrylcholinesterase, comes as a patch (4.6, 9.5 and 13.3 mg/24 h) that reduces GI side effects, and is licensed for mild to moderate Parkinson's disease dementia. Donepezil and galantamine are usually taken by mouth; the USA also has a weekly donepezil patch, but it is approved only for Alzheimer's disease. Memantine is not a cholinesterase inhibitor.",
     module: "neurocognitive",
     ref: "Stahl Prescriber's Guide rivastigmine",
   }),
@@ -432,7 +432,7 @@ export const PART: PrepQuestion[] = [
     options: ["Regular paracetamol", "Lithium carbonate", "Combined oral contraceptives", "Amoxicillin for an infection"],
     answer: 2,
     explanation:
-      "Modafinil induces CYP3A4 and lowers ethinyloestradiol levels, so contraception can fail during and for about a month after use; it is also linked to possible teratogenic risk. Lithium, paracetamol and amoxicillin are not meaningfully affected by modafinil.",
+      "Modafinil induces CYP3A4 and lowers ethinyloestradiol levels, so contraception can fail during use and for one to two months after stopping (US labels say one month, UK labels two); it is also linked to possible teratogenic risk. Lithium, paracetamol and amoxicillin are not meaningfully affected by modafinil.",
     module: "child",
     ref: "Modafinil prescribing information",
   }),
@@ -570,7 +570,7 @@ export const PART: PrepQuestion[] = [
     options: ["A-IV, B-II, C-I, D-III", "A-II, B-IV, C-I, D-III", "A-II, B-I, C-IV, D-III", "A-III, B-IV, C-I, D-II"],
     answer: 1,
     explanation:
-      "Donepezil has a long half-life suiting once-daily dosing (A-II); rivastigmine comes as a patch and inhibits butyrylcholinesterase (B-IV); memantine needs renal adjustment (C-I); lecanemab is given intravenously every 2 weeks with MRI monitoring for ARIA (D-III). Swapping donepezil and rivastigmine features misplaces the patch. Giving rivastigmine renal NMDA features confuses it with memantine. Giving donepezil the infusion schedule confuses it with lecanemab.",
+      "Donepezil has a long half-life suiting once-daily dosing (A-II); rivastigmine comes as a patch and inhibits butyrylcholinesterase (B-IV); memantine needs renal adjustment (C-I); lecanemab is started as an intravenous infusion every 2 weeks with MRI monitoring for ARIA, and some labels allow less frequent maintenance doses later (D-III). Swapping donepezil and rivastigmine features misplaces the patch. Giving rivastigmine renal NMDA features confuses it with memantine. Giving donepezil the infusion schedule confuses it with lecanemab.",
     module: "neurocognitive",
     ref: "Prescribing information for dementia medicines",
   }),

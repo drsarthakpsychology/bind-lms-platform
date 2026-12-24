@@ -1,11 +1,11 @@
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Row, RowsSkeleton, screenList, T } from "@/ds";
+import { Button, Row, RowsSkeleton, screenList, T, Filters, filterGroup } from "@/ds";
 import { space } from "@/theme";
 import { useNeedHelp } from "../api";
 import type { NeedHelpReason } from "../contract";
-import { FilterChips, Loaded, SmallButton, Tag } from "../kit";
+import { Loaded, SmallButton, Tag } from "../kit";
 import { openCompose, openStudent } from "../nav";
 import { EmptyState, ListRow, Locked, SlotRows } from "../ui";
 
@@ -28,7 +28,7 @@ export function NeedHelp() {
         const unchecked = NEED_HELP_REASONS.filter((r) => d.unchecked.includes(r.id)).map((r) => r.name);
         return (
           <>
-            <FilterChips label="Reason" value={reason} onChange={setReason} options={[{ id: "" as const, name: "All", count: d.students.length }, ...NEED_HELP_REASONS.map((r) => ({ ...r, count: has(r.id).length }))]} testID="help-reason" />
+            <Filters testID="help-filter" groups={[filterGroup({ label: "Reason", value: reason, onChange: setReason, options: [{ id: "" as const, name: "All", count: d.students.length }, ...NEED_HELP_REASONS.map((r) => ({ ...r, count: has(r.id).length }))], testID: "help-reason" })]} />
             {unchecked.length ? (
               <T v="small" tone="danger" testID="help-unchecked">
                 {`Could not check just now: ${unchecked.join(", ")}. Pull down to try again.`}
@@ -54,9 +54,14 @@ export function NeedHelp() {
                                 </Tag>
                               ))}
                             </View>
+                            {s.messaged ? (
+                              <T v="small" tone="muted" testID={`help-${s.id}-messaged`}>
+                                {s.messaged}
+                              </T>
+                            ) : null}
                             <Locked>
                               <View style={{ alignSelf: "flex-start" }}>
-                                <SmallButton label="Message" testID={`help-message-${s.id}`} onPress={() => openCompose({ to: [s.id], title: "Checking in" })} />
+                                <SmallButton label="Message" testID={`help-message-${s.id}`} onPress={() => openCompose({ to: [s.id], ...(s.draft ?? d.drafts?.mixed ?? { title: "Checking in" }) })} />
                               </View>
                             </Locked>
                           </View>
@@ -68,7 +73,7 @@ export function NeedHelp() {
                   after:
                     shown.length > 1 ? (
                       <Locked>
-                        <Button kind="quiet" label={`Message all ${shown.length}`} onPress={() => openCompose({ to: shown.map((s) => s.id), title: "Checking in" })} testID="help-message-all" />
+                        <Button kind="quiet" label={`Message all ${shown.length}`} onPress={() => openCompose({ to: shown.map((s) => s.id), ...(d.drafts?.[reason || (NEED_HELP_REASONS.find((r) => shown.every((s) => s.reasons.length === 1 && s.reasons[0]!.key === r.id))?.id ?? "mixed")] ?? { title: "Checking in" }) })} testID="help-message-all" />
                       </Locked>
                     ) : null,
                 })}

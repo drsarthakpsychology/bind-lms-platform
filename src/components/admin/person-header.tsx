@@ -64,7 +64,7 @@ export function PersonHeader(p: PersonHeaderProps) {
                 </Link>
               ))
             ) : (
-              <span className="rounded-full border-2 border-dashed border-foreground/40 px-2 py-0.5 text-caption font-semibold">No cohort</span>
+              <span className="rounded-full border-2 border-dashed border-foreground/40 px-2 py-0.5 text-caption font-semibold">No batch</span>
             )}
             {p.isTest ? <Badge variant="pending">Test account</Badge> : null}
           </div>

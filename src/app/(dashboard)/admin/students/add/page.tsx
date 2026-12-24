@@ -78,13 +78,13 @@ export default async function AddStudentsPage({ searchParams }: { searchParams: 
             ) : opts.length ? (
               <>
                 <h2 className="mb-1 type-h3">Type or paste emails</h2>
-                <p className="mb-4 type-small text-muted-foreground">One per line, or separated by commas. People who already have an account are just added to the cohort.</p>
+                <p className="mb-4 type-small text-muted-foreground">One per line, or separated by commas. People who already have an account are just added to the batch.</p>
                 <AddPeopleForm cohorts={opts} defaultCohortId={sp.cohort} initialText={sp.email ?? ""} />
               </>
             ) : (
               <>
                 <p className="mb-4 type-small">
-                  There&apos;s no cohort yet. <Link href="/admin/cohorts" className="font-bold text-link underline">Make one</Link> to add people in bulk, or add one student here.
+                  There&apos;s no batch yet. <Link href="/admin/cohorts" className="font-bold text-link underline">Make one</Link> to add people in bulk, or add one student here.
                 </p>
                 <CreateStudentForm />
               </>
@@ -127,13 +127,13 @@ export default async function AddStudentsPage({ searchParams }: { searchParams: 
             ) : opts.length ? (
               <>
                 <h2 className="mb-1 flex items-center gap-2 text-h3 font-bold"><UserPlus className="size-5 text-link" aria-hidden /> Type or paste emails</h2>
-                <p className="mb-4 text-small text-muted-foreground">One per line, or separated by commas. People who already have an account are just added to the cohort.</p>
+                <p className="mb-4 text-small text-muted-foreground">One per line, or separated by commas. People who already have an account are just added to the batch.</p>
                 <AddPeopleForm cohorts={opts} defaultCohortId={sp.cohort} initialText={sp.email ?? ""} />
               </>
             ) : (
               <>
                 <p className="mb-4 rounded-xl border-2 border-foreground/20 p-3 text-sm">
-                  There&apos;s no cohort yet. <Link href="/admin/cohorts" className="font-bold text-link underline">Make one</Link> to add people in bulk, or add one student here.
+                  There&apos;s no batch yet. <Link href="/admin/cohorts" className="font-bold text-link underline">Make one</Link> to add people in bulk, or add one student here.
                 </p>
                 <CreateStudentForm />
               </>

@@ -124,7 +124,7 @@ export function previewFrom(raw: unknown): EndPreview {
 export type EndBatch = { id: string; name: string; ended: boolean; people: number };
 
 export const ROLE_LABEL: Record<RemovalPerson["role"], string> = { admin: "Super Admin", view_admin: "View Admin", student: "Student", alumni: "Alumni" };
-export const STATE_LABEL: Record<RemovalPerson["state"], string> = { active: "Has access", locked: "Locked", removed: "Ended" };
+export const STATE_LABEL: Record<RemovalPerson["state"], string> = { active: "Has access", locked: "Paused", removed: "Ended" };
 
 const norm = (s: string) => s.normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
 /** The same check as the server: capitals and extra spaces do not matter, an empty word never matches. */

@@ -1,9 +1,11 @@
 import "server-only";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import type { ClinicOpdOldPapers, ClinicOpdRemoveOldPapersResult } from "@/lib/app-api/contract";
 import type { ClinicMyOpdCases, ClinicOpdCase, ClinicOpdFileLink, ClinicOpdPaper, ClinicOpdPaperDone, ClinicOpdPaperKind, ClinicOpdPaperUpload } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
+import { patientDetailsMessage } from "@/lib/privacy/patient-details";
 import { must, studentCohort, type Db } from "../data";
 import { paperKey, paperState } from "../opd-store";
 import { localDate } from "../time";
@@ -24,6 +26,7 @@ import {
   type PaperRules,
   type Staff,
 } from "./records";
+import { lookInside, type PaperCheck } from "./look-inside";
 import { PAPER_CONTENT_TYPE, type PaperStore } from "./storage";
 
 /**
@@ -34,7 +37,8 @@ import { PAPER_CONTENT_TYPE, type PaperStore } from "./storage";
  *                    gets the same row and a fresh link.
  *   2. the app or web sends the file straight to storage.
  *   3. finishUpload  the server checks the file is there, not over the size cap, starts like a PDF
- *                    and has the PDF content type; stores its sha256; marks it submitted and the
+ *                    and has the PDF content type; looks for patient details in its typed text;
+ *                    stores its sha256; marks it submitted and the
  *                    older version superseded (kept, never deleted). Sending it again is safe.
  *   4. reading       always through the server: the owner of the paper (here) or a reviewer
  *                    (review.ts), a 5 minute signed link, and a history row.
@@ -206,6 +210,12 @@ export async function startUpload(db: Db, store: PaperStore, userId: string, cas
   throw new ApiFail("conflict", "Another upload of this paper is under way. Try again.");
 }
 
+/** A student's own name on their work is not a patient's. */
+async function ownName(db: Db, userId: string): Promise<string | null> {
+  const r = (await db.from("profiles").select("name").eq("id", userId).maybeSingle()) as Res<{ name: string | null }>;
+  return r.error ? null : (r.data?.name ?? null);
+}
+
 /** True when the file starts like a PDF ("%PDF-" in the first 1024 bytes, as readers allow). */
 export function looksLikePdf(bytes: Uint8Array): boolean {
   const head = Buffer.from(bytes.subarray(0, 1024)).toString("latin1");
@@ -223,8 +233,12 @@ export async function abandon(db: Db, store: PaperStore, p: Pick<CasePaperRow, "
   return true;
 }
 
-/** POST /clinic/opd/papers/:id/done: check the file and hand the paper in. Repeat-safe. */
-export async function finishUpload(db: Db, store: PaperStore, userId: string, paperId: string, now: number): Promise<ClinicOpdPaperDone> {
+/**
+ * POST /clinic/opd/papers/:id/done: check the file and hand the paper in. Repeat-safe.
+ * Typed text that seems to name a patient is refused with what was found; the upload stays, so
+ * `falseAlarm` hands the same file in, and the admin sees the mark (paperChecks).
+ */
+export async function finishUpload(db: Db, store: PaperStore, userId: string, paperId: string, now: number, falseAlarm = false): Promise<ClinicOpdPaperDone> {
   const load = async () => needStep((await db.from("clinic_case_papers").select("*").eq("id", paperId).eq("user_id", userId).maybeSingle()) as Res<CasePaperRow>, null as CasePaperRow | null);
   const p = await load();
   if (!p) throw new ApiFail("not_found", "That paper was not found.");
@@ -261,6 +275,9 @@ export async function finishUpload(db: Db, store: PaperStore, userId: string, pa
     await abandon(db, store, p, now);
     throw new ApiFail("bad_request", NOT_PDF);
   }
+  const check: PaperCheck = await lookInside(bytes, await ownName(db, userId));
+  const patient = patientDetailsMessage(check.found);
+  if (patient && !falseAlarm) throw new ApiFail("bad_request", patient, { patientDetails: check.found });
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   const at = new Date(now).toISOString();
   const rec = await ownCase(db, userId, p.case_id);
@@ -283,6 +300,7 @@ export async function finishUpload(db: Db, store: PaperStore, userId: string, pa
   needStep(upd, null);
   const after = await load();
   if (!after) throw new ApiFail("not_found", "That paper was not found.");
+  if (p.kind === "case") tellAdminsWaiting(db, { kind: "case_pdfs", cohortId: p.cohort_id, userId, what: "case PDF" });
   await logEvent(db, {
     cohort_id: p.cohort_id,
     user_id: userId,
@@ -291,6 +309,7 @@ export async function finishUpload(db: Db, store: PaperStore, userId: string, pa
     action: "paper_uploaded",
     actor: userId,
     after: { caseId: p.case_id, kind: p.kind, version: p.version, bytes: bytes.length, sha256, late },
+    facts: { check },
   });
   return done(after);
 }

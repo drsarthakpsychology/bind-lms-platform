@@ -88,7 +88,7 @@ const D: Draft[] = [
     options: ["F = 4.00, η² = .23", "F = 4.00, η² = .30", "F = 3.00, η² = .23", "F = 0.30, η² = .77"],
     answer: 0,
     explanation:
-      "Step 1: df_between = k − 1 = 3; df_within = N − k = 40. Step 2: SS_within = 520 − 120 = 400. Step 3: MS_between = 120/3 = 40; MS_within = 400/40 = 10. Step 4: F = 40/10 = 4.00. Step 5: η² = SS_between/SS_total = 120/520 = .23. η² = .30 divides 120 by 400 (SS_within) instead of SS_total. F = 3.00 uses the wrong df. 'F = 0.30, η² = .77' inverts the ratios.",
+      "Step 1: df_between = k − 1 = 3; df_within = N − k = 40. Step 2: SS_within = 520 − 120 = 400. Step 3: MS_between = 120/3 = 40; MS_within = 400/40 = 10. Step 4: F = 40/10 = 4.00. Step 5: η² = SS_between/SS_total = 120/520 = .23. η² = .30 divides 120 by 400 (SS_within) instead of SS_total. F = 3.00 uses the wrong df. 'F = 0.30, η² = .77' divides the two SS without using df, and gives the unexplained share as η².",
     module: "exam-prep",
     ref: "standard stats",
   },
@@ -200,7 +200,7 @@ const D: Draft[] = [
       "The interaction shows that severity causes improvement",
       "CBT is better than supportive therapy by the same amount at both levels of severity",
       "Severity has no effect at all, so it can be ignored in the interpretation",
-      "The advantage of CBT depends on severity: CBT and supportive therapy are similar for mild cases (12 vs 11), but CBT is much better for severe cases (20 vs 9), so the main effect of therapy should be interpreted through the interaction",
+      "The advantage of CBT depends on severity, being much larger in severe cases",
     ],
     answer: 3,
     explanation:
@@ -228,7 +228,7 @@ const D: Draft[] = [
     exams: [n, m],
     difficulty: 4,
     type: "numerical",
-    stem: "In the repeated-measures design above (df = 3 and 33), Mauchly's test is significant and the Greenhouse-Geisser epsilon is .60. What are the corrected degrees of freedom, and what is the lowest possible epsilon for 4 conditions?",
+    stem: "In a repeated-measures design, 12 people are each tested in 4 conditions (df = 3 and 33). Mauchly's test is significant and the Greenhouse-Geisser epsilon is .60. What are the corrected degrees of freedom, and what is the lowest possible epsilon for 4 conditions?",
     options: [
       "1.80 and 19.80; lower bound .33",
       "3 and 33; lower bound .25",
@@ -295,10 +295,10 @@ const D: Draft[] = [
     difficulty: 3,
     type: "numerical",
     stem: "After a one-way ANOVA with 9 participants per group, MS_within = 16 and the critical studentised range value is q = 3.53. Using HSD = q√(MS_within/n), what is Tukey's honestly significant difference?",
-    options: ["1.33", "4.71", "6.27", "18.83"],
+    options: ["1.33", "4.71", "6.28", "18.83"],
     answer: 1,
     explanation:
-      "Step 1: MS_within/n = 16/9 = 1.778. Step 2: √1.778 = 1.333. Step 3: HSD = 3.53 × 1.333 = 4.71. Any two group means that differ by more than 4.71 points are significantly different. 1.33 is the square-root term alone. 6.27 multiplies q by √(16/5). 18.83 forgets the square root (3.53 × 16/3).",
+      "Step 1: MS_within/n = 16/9 = 1.778. Step 2: √1.778 = 1.333. Step 3: HSD = 3.53 × 1.333 = 4.71. Any two group means that differ by more than 4.71 points are significantly different. 1.33 is the square-root term alone. 6.28 leaves out the square root (3.53 × 16/9). 18.83 takes the square root of n only (3.53 × 16/3).",
     module: "exam-prep",
     ref: "standard stats",
   },
@@ -616,7 +616,7 @@ const D: Draft[] = [
       "Tests of Between-Subjects Effects (DV: recall score)\nGender: F(1, 56) = 0.84, p = .363, partial η² = .015\nCondition (three mnemonic strategies): F(2, 56) = 11.30, p < .001, partial η² = .288\nGender × Condition: F(2, 56) = 1.12, p = .334, partial η² = .038\nR Squared = .315",
     stem: "Which interpretation is correct?",
     options: [
-      "Recall differs across mnemonic strategies, a large effect, and this effect is similar for men and women; gender has no significant effect",
+      "Recall differs across the strategies, and similarly for men and women",
       "Men and women differ significantly in recall",
       "The interaction is significant, so the condition effect cannot be interpreted",
       "The model explains 28.8% of the variance, so condition explains all of it",
@@ -729,7 +729,7 @@ const D: Draft[] = [
     options: [
       "A significant F always guarantees at least one significant pairwise difference",
       "The ANOVA must have been calculated wrongly",
-      "This can happen: the omnibus F can detect a pattern spread across the groups, such as one group differing from the average of the other two, that no single pairwise comparison captures once it is corrected for multiple testing",
+      "The F can reflect a pattern that no single corrected pair captures",
       "Bonferroni tests are invalid after ANOVA",
     ],
     answer: 2,
@@ -799,7 +799,7 @@ const D: Draft[] = [
     options: ["F = 5.00, SS_between = 135", "F = 5.00, SS_between = 15", "F = 0.20, SS_between = 135", "F = 4.05, SS_between = 360"],
     answer: 0,
     explanation:
-      "Step 1: F = MS_between/MS_within = 45/9 = 5.00. Step 2: SS_between = MS_between × df_between = 45 × 3 = 135. SS_between = 15 divides MS by df instead of multiplying. F = 0.20 inverts F. 'F = 4.05, SS_between = 360' has no basis in the formulas.",
+      "Step 1: F = MS_between/MS_within = 45/9 = 5.00. Step 2: SS_between = MS_between × df_between = 45 × 3 = 135. SS_between = 15 divides MS by df instead of multiplying. F = 0.20 inverts F. SS = 360 is SS_within (9 × 40), and F = 4.05 has no basis in the formulas.",
     module: "exam-prep",
     ref: "standard stats",
   },

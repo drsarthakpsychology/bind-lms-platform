@@ -41,7 +41,7 @@ const D: Draft[] = [
     exams: [c, n, m, s],
     difficulty: 2,
     type: "mcq",
-    stem: "In the study above, the 60-year-olds score lower on a computer-literacy test than the 20-year-olds. The main reason this need not show an effect of ageing is that:",
+    stem: "A researcher tests groups of 20-, 40- and 60-year-olds in the same month. The 60-year-olds score lower on a computer-literacy test than the 20-year-olds. The main reason this need not show an effect of ageing is that:",
     options: [
       "Practice effects from earlier testing inflate the younger group's scores",
       "Age is confounded with cohort, so the groups grew up with different schooling and technology",
@@ -216,8 +216,8 @@ const D: Draft[] = [
       "In a 10-year panel study, preference for violent television at age 8 correlated r = .31 with peer-rated aggression at age 18. Aggression at age 8 correlated r = .01 with preference for violent television at age 18. The two variables also correlated with each other at each age.",
     stem: "The logic used to suggest that early television violence leads to later aggression, rather than the reverse, is that of:",
     options: [
-      "A cross-lagged panel correlation, comparing the two lagged correlations",
-      "A partial correlation controlling for intelligence",
+      "A cross-lagged panel correlation",
+      "A partial correlation controlling for a third variable",
       "A regression-discontinuity analysis",
       "A Solomon four-group comparison",
     ],
@@ -256,7 +256,7 @@ const D: Draft[] = [
     options: ["2.00", "0.38", "1.50", "2.67"],
     answer: 3,
     explanation:
-      "OR = (a × d)/(b × c) = (40 × 80)/(60 × 20) = 3200/1200 = 2.67. Odds of exposure in cases are 40/60 = 0.667, and in controls 20/80 = 0.25; 0.667/0.25 = 2.67. The value 2.00 is the ratio of the proportions exposed (0.40/0.20), which is not the right measure for case-control data. 1.50 confuses odds with a difference. 0.38 is the inverted ratio (1/2.67).",
+      "OR = (a × d)/(b × c) = (40 × 80)/(60 × 20) = 3200/1200 = 2.67. Odds of exposure in cases are 40/60 = 0.667, and in controls 20/80 = 0.25; 0.667/0.25 = 2.67. The value 2.00 is the ratio of the proportions exposed (0.40/0.20), which is not the right measure for case-control data. 1.50 is 60/40, the odds that a case does not report trauma. 0.38 is the inverted ratio (1/2.67).",
     module: "exam-prep",
     ref: "standard epidemiology",
   },
@@ -416,7 +416,7 @@ const D: Draft[] = [
     options: [
       "History; adding a wait-list control",
       "Regression to the mean; selecting less extreme patients",
-      "Differential attrition; an intention-to-treat analysis with appropriate handling of missing data",
+      "Differential attrition; an intention-to-treat analysis",
       "Diffusion of treatment; separating the groups physically",
     ],
     answer: 2,
@@ -830,8 +830,8 @@ const D: Draft[] = [
     options: [
       "Restriction of range and low power",
       "History and maturation",
-      "Mono-operation bias, and hypothesis guessing (expectancy) affecting performance",
-      "Regression to the mean and attrition",
+      "Mono-operation bias and hypothesis guessing",
+      "Regression to the mean and selective attrition",
     ],
     answer: 2,
     explanation:

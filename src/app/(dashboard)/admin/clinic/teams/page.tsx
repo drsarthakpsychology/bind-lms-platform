@@ -31,7 +31,7 @@ export default async function OpdTeamsPage({ searchParams }: { searchParams: Pro
   const view: View = VIEWS.some((v) => v.id === sp.view) ? (sp.view as View) : "teams";
   const ov = await loadOverview(cohort);
   if (!ov.ok || !ov.data.cohortId) {
-    return <AdminPage title="OPD teams">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="OPD teams" />}</AdminPage>;
+    return <AdminPage title="OPD teams">{ov.ok ? <p className="type-small text-muted-foreground">Make a batch first.</p> : <ClinicLoadError res={ov} what="OPD teams" />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
   // Same day every week requests are answered on the one Requests page.

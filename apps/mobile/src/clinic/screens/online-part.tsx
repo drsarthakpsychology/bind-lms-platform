@@ -54,7 +54,7 @@ function OnlineSheet({ open, onClose, d, onSent }: { open: boolean; onClose: () 
   };
   const row = (x: W.ClinicOnlineChoice) => <PickRow key={x.id} on={picked.includes(x.id)} onPress={() => toggle(x.id)} title={x.title} meta={x.past ? `${classWhen(x, today)}. ${askByLine(x.askUntil)}` : classWhen(x, today)} testID={`online-pick-${x.id}`} />;
   return (
-    <Sheet open={open} onClose={onClose} title="Attend online" testID="online-sheet">
+    <Sheet open={open} onClose={onClose} title="Online" testID="online-sheet">
       <View style={{ gap: space[4] }}>
         {over.length ? (
           <View style={{ gap: space[2] }}>
@@ -180,7 +180,7 @@ export function AttendOnlinePart() {
   const canAsk = over.length + coming.length > 0;
   return (
     <View style={{ gap: space[2] }} testID="online-part">
-      <Label>Attend online</Label>
+      <Label>Online</Label>
       <T v="small" tone="muted">
         Cannot come to a class? Watch the recording and ask here. Approved counts as present.
       </T>

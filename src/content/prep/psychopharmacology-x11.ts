@@ -173,7 +173,7 @@ export const PART: PrepQuestion[] = [
     ],
     answer: 2,
     explanation:
-      "Zuranolone, an oral neuroactive steroid GABA-A modulator, is taken once daily in the evening with fat-containing food for 14 days. The 60-hour infusion is brexanolone, the earlier intravenous neurosteroid. A weekly nasal spray describes esketamine maintenance. It is not an injection.",
+      "Zuranolone, an oral neuroactive steroid GABA-A modulator, is taken once daily in the evening with fat-containing food for 14 days. The 60-hour infusion was brexanolone, the earlier intravenous neurosteroid, which is no longer sold. A weekly nasal spray describes esketamine maintenance. It is not an injection.",
     module: "frontiers",
     ref: "Zuranolone prescribing information, 2023",
   }),
@@ -616,7 +616,7 @@ export const PART: PrepQuestion[] = [
     options: ["A-II, B-III, C-IV, D-I", "A-III, B-II, C-I, D-IV", "A-II, B-I, C-III, D-IV", "A-II, B-III, C-I, D-IV"],
     answer: 3,
     explanation:
-      "IV ketamine is commonly given off-label at 0.5 mg/kg over 40 minutes (A-II); esketamine requires a certified setting and 2-hour observation (B-III); brexanolone is a 60-hour infusion with pulse oximetry because of sedation and loss of consciousness (C-I); zuranolone is an oral 14-day evening course (D-IV). Swapping ketamine and esketamine confuses the off-label and approved products. Giving esketamine the infusion is wrong. Swapping brexanolone and zuranolone confuses the IV and oral neurosteroids.",
+      "IV ketamine is commonly given off-label at 0.5 mg/kg over 40 minutes (A-II); esketamine requires a certified setting and 2-hour observation (B-III); brexanolone is a 60-hour infusion with pulse oximetry because of sedation and loss of consciousness, and it was taken off the US market in 2025 (C-I); zuranolone is an oral 14-day evening course (D-IV). Swapping ketamine and esketamine confuses the off-label and approved products. Giving esketamine the infusion is wrong. Swapping brexanolone and zuranolone confuses the IV and oral neurosteroids.",
     module: "frontiers",
     ref: "Prescribing information; ketamine trial protocols",
   }),

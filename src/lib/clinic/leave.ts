@@ -3,13 +3,12 @@ import { hhmm } from "./time";
 import type { LeaveRow } from "./types";
 
 /**
- * Leave accounting: one session missed = one leave. Early leave is free. A
- * missed assigned OPD day counts as one leave. Asking with no leaves left
+ * Leave accounting: one session missed = one leave. Early leave is free. An
+ * OPD day marked Absent is an absence, never a leave (old "missed" rows cost nothing). Asking with no leaves left
  * still works; the request is marked over the limit and the admin decides.
  */
 export function leaveCost(r: Pick<LeaveRow, "kind" | "session_ids">): number {
-  if (r.kind === "early") return 0;
-  if (r.kind === "missed") return 1;
+  if (r.kind === "early" || r.kind === "missed") return 0;
   return r.session_ids.length;
 }
 

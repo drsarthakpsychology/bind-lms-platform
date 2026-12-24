@@ -21,7 +21,8 @@
 import type { RawResponse } from "@/api/client";
 import type * as W from "@/api/contract";
 import type { TeamsCtx } from "./mock-teams";
-import { addDays } from "./logic";
+import { addDays, dateLabel } from "./logic";
+import { placeStop, placeWarnings } from "./place";
 
 type B = W.ClinicBatch;
 type Pref = { timePref: W.ClinicTimePref; weekdays: number[]; unavailable: string[]; submittedAt: string; updatedAt: string; byAdmin: boolean };
@@ -47,6 +48,9 @@ type Round = {
   mode: "list" | "everyone";
   /** Saved answers the admin opened for one more save. */
   unlocked: string[];
+  /** Put there by hand: extra visits, and days that took the place of another. */
+  extra?: { userId: string; date: string; batch: B }[];
+  swap?: { userId: string; from: string; date: string; batch: B }[];
 };
 type S = { rounds: Round[]; changes: Change[]; seq: number; ready: boolean; weekdays: number[]; caseTarget: number; casesPerVisit: number; seats: number; seatChanges?: W.ClinicSeatChange[] };
 
@@ -317,6 +321,26 @@ function preview(st: S, r: Round, c: TeamsCtx): W.ClinicRoundPreview {
   };
 }
 
+/** Every open session of the published schedule, and every student (the sample of GET round/:id/place). */
+function placeBoard(st: S, r: Round, c: TeamsCtx): W.ClinicPlaceBoard {
+  const daysOf = (id: string): { date: string; batch: B; off?: true }[] => {
+    const t = teamOf(r, id);
+    const swaps = (r.swap ?? []).filter((x) => x.userId === id);
+    return [...(t?.days ?? []).filter((d) => !swaps.some((x) => x.from === d)).map((date) => ({ date, batch: t!.batch })), ...swaps.filter((x) => x.date !== x.from).map((x) => ({ date: x.date, batch: x.batch })), ...(r.extra ?? []).filter((x) => x.userId === id).map((x) => ({ date: x.date, batch: x.batch, off: true as const }))].sort((a, b) => (a.date < b.date ? -1 : 1));
+  };
+  const from = openDates(st, r)[0] ?? r.startDate;
+  return {
+    v: 1,
+    roundId: r.id,
+    from,
+    sessions: openDates(st, r).flatMap((date) => (["morning", "evening"] as const).map((batch) => ({ date, batch, seats: st.seats, people: c.people.flatMap((p) => daysOf(p.id).filter((d) => d.date === date && d.batch === batch).map((d) => ({ userId: p.id, name: p.name, ...(d.off ? { off: true as const } : {}) }))) }))),
+    people: c.people.map((p) => {
+      const days = daysOf(p.id);
+      return { userId: p.id, name: p.name, roll: null, timePref: r.prefs[p.id]?.timePref ?? null, joinedOn: null, onList: listed(r, p.id), days: days.map(({ date, batch }) => ({ date, batch })), movable: days.filter((d) => !d.off).map((d) => d.date), away: r.prefs[p.id]?.unavailable ?? [], partners: [], behind: days.length * st.casesPerVisit < st.caseTarget };
+    }),
+  };
+}
+
 const changeRow = (c: TeamsCtx, pub: Round | null, x: Change) => {
   const t = teamOf(pub, x.userId);
   return { id: x.id, weekday: 0, reason: x.reason, status: x.status, decisionNote: x.decisionNote, createdAt: x.createdAt, decidedAt: x.decidedAt, userId: x.userId, name: nameOf(c, x.userId), roll: c.people.find((p) => p.id === x.userId)?.roll ?? null, batch: t?.batch ?? null, teamName: t?.name ?? null, warning: null, kind: x.kind, fromDate: x.fromDate, toBatch: x.toBatch, replacements: x.kind === "date" && t ? pub!.teams!.filter((o) => o.batch === t.batch && o.key !== t.key).flatMap((o) => o.days.filter((d) => !t.days.includes(d)).slice(0, 2).map((d) => ({ date: d, batch: o.batch, teamKey: o.key, teamName: o.name, freeSeats: 1, ticked: false }))) : [] };
@@ -509,6 +533,28 @@ export function roundsRoute(c: TeamsCtx): RawResponse | null {
     r.status = "draft";
     r.madeAt = nowIso();
     return ok(preview(st, r, c));
+  }
+  if (tail === "place") {
+    if (r.status !== "published" || !r.teams) return fail(409, "conflict", "Only the newest published schedule can be changed here.");
+    const b0 = placeBoard(st, r, c);
+    if (method === "GET") return ok(b0);
+    const x = b as unknown as W.ClinicPlaceBody;
+    if (x.action === "off") {
+      const was = (r.extra ?? []).find((e) => e.date === x.date && x.userIds.includes(e.userId));
+      r.extra = (r.extra ?? []).filter((e) => !(e.date === x.date && x.userIds.includes(e.userId)));
+      return ok({ board: placeBoard(st, r, c), told: `Taken off ${dateLabel(x.date)}.`, undo: was ? [{ action: "add", userIds: x.userIds, date: x.date, batch: was.batch }] : [] } satisfies W.ClinicPlaceResult);
+    }
+    const stop = placeStop(b0, x.userIds, x.date, x.batch);
+    if (stop) return fail(409, "conflict", stop);
+    const warn = placeWarnings(b0, x.userIds, x.date, x.batch).filter((w) => !x.ok?.includes(w.code));
+    if (warn.length) return fail(409, "conflict", warn.map((w) => w.text).join(" "));
+    for (const u of x.userIds) {
+      const from = x.instead?.[u];
+      if (!from) r.extra = [...(r.extra ?? []), { userId: u, date: x.date, batch: x.batch }];
+      else r.swap = [...(r.swap ?? []).filter((w) => !(w.userId === u && w.date === from)), { userId: u, from: (r.swap ?? []).find((w) => w.userId === u && w.date === from)?.from ?? from, date: x.date, batch: x.batch }];
+    }
+    const extra = x.userIds.filter((u) => !x.instead?.[u]);
+    return ok({ board: placeBoard(st, r, c), told: `${x.userIds.map((u) => nameOf(c, u)).join(" and ")} ${x.userIds.length === 1 ? "comes" : "come"} on ${dateLabel(x.date)}, ${x.batch}.`, undo: extra.length ? [{ action: "off", userIds: extra, date: x.date }] : [] } satisfies W.ClinicPlaceResult);
   }
   if (tail === "preview" && method === "GET") return ok(preview(st, r, c));
   if (tail === "preview" && method === "PATCH") {

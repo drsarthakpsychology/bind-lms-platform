@@ -139,8 +139,10 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   const att: AttendanceRow[] = [];
   for (const ids of chunk(opdSessions.map((s) => s.id))) att.push(...(await fetchAll<AttendanceRow>(() => db.from("clinic_attendance").select("*").in("session_id", ids))));
   const came = new Set<string>();
+  const marked = new Set<string>();
   for (const a of att) {
     const s = byId.get(a.session_id);
+    if (s) marked.add(`${a.user_id}|${s.date}|${batchOfKind(s.kind)}`);
     if (a.in_at && s) came.add(`${a.user_id}|${s.date}|${batchOfKind(s.kind)}`);
   }
   const attended = new Set(assignments.filter((a) => came.has(`${a.user_id}|${a.date}|${a.batch}`)).map((a) => a.id));
@@ -185,6 +187,19 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
     for (const [user, dates] of stretches) for (const date of dates) if (!have.has(`${user}|${date}`)) awayAll.push({ user_id: user, date, kind: "away", range: true });
   }
 
+  // A day that is over and the admin has not marked: they may have come, so it counts as used until he says Absent
+  // (no other day is given for it, and it stays). Not days on leave or away.
+  const clock = localTime(now);
+  const off = new Set(awayAll.map((a) => `${a.user_id}|${a.date}`));
+  const isLogged = new Set(logs.map((l) => l.assignment_id));
+  for (const a of assignments) {
+    const k = `${a.date}|${a.batch}`;
+    if (a.date > today || isLogged.has(a.id) || marked.has(`${a.user_id}|${k}`) || off.has(`${a.user_id}|${a.date}`) || leave[a.user_id]?.includes(a.date)) continue;
+    if (a.date === today && clock < opdEndTime(sessions, raw, today, a.batch)) continue;
+    const day = keyRows.get(k);
+    if (!day || day.some((s) => s.status !== "cancelled")) attended.add(a.id);
+  }
+
   const bundle: OpdBundle = {
     cohortId,
     settings,
@@ -217,10 +232,9 @@ export async function loadCohort(db: Db, cohortId: string, now: number): Promise
   // out of the planner's current days. loadCohort.assignments still returns every published row.
   const extraIds = new Set(assignments.filter((a) => a.kind === "extra").map((a) => a.id));
   for (const a of assignments) if (a.kind === "extra" && a.date >= today) taken.set(`${a.date}|${a.batch}`, (taken.get(`${a.date}|${a.batch}`) ?? 0) + 1);
-  // A visit today whose session has ended with no scan and no log was missed: it no longer counts as a
+  // A visit today whose session has ended and that the admin marked Absent was missed: it no longer counts as a
   // planned visit, so the planner can replace it now instead of tomorrow. The row stays (history, seat),
   // and that student gets no other day today.
-  const clock = localTime(now);
   const missed = built.current.filter((d) => d.date === today && !d.logged && !d.attended && clock >= opdEndTime(sessions, raw, today, d.batch));
   for (const d of missed) taken.set(`${d.date}|${d.batch}`, (taken.get(`${d.date}|${d.batch}`) ?? 0) + 1);
   const missedIds = new Set(missed.map((d) => d.id));

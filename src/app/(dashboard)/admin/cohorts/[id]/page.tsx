@@ -117,7 +117,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
         actions={
           canWrite ? (
             <>
-              <Link href={notifyHref} className={btn.quiet}>Message cohort</Link>
+              <Link href={notifyHref} className={btn.quiet}>Message batch</Link>
               <AddPeopleButton cohortId={id} size="default" />
               <EndButton target={{ kind: "batch", id, name: cohort.name, confirmWord: cohort.name, ended: cohort.status === "ended" }} />
             </>
@@ -137,7 +137,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
               ...courses.map((c) => ({ href: `/admin/courses/${c.id}?cohort=${id}`, label: cohort.status === "ended" ? `Course: ${c.title}` : `Upload lectures for ${cohort.name} in ${c.title}` })),
               { href: `/admin/cohorts/${id}?tab=progress`, label: "See who is behind" },
               { href: `/doubts?cohort=${id}`, label: "Their doubts" },
-              { href: `/admin/access?cohort=${id}`, label: "Switch sections on or off for this cohort" },
+              { href: `/admin/access?cohort=${id}`, label: "Switch sections on or off for this batch" },
             ]}
           />
         ) : null}
@@ -159,7 +159,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
             }))}
           />
         ) : null}
-        {tab === "lectures" ? (canWrite ? <LessonSharing cohortId={id} cohortName={cohort.name} lessons={lessons} sharedIds={[...lessonIds]} /> : <Empty>{lessonIds.size} lectures are shared with this cohort.</Empty>) : null}
+        {tab === "lectures" ? (canWrite ? <LessonSharing cohortId={id} cohortName={cohort.name} lessons={lessons} sharedIds={[...lessonIds]} /> : <Empty>{lessonIds.size} lectures are shared with this batch.</Empty>) : null}
         {tab === "progress" ? (
           <CohortProgressListV2
             people={byProgress(people)
@@ -177,13 +177,13 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
           <CohortMessagesV2
             items={[
               ...(cohort.status === "ended" ? [{ href: notifyHref, title: "This batch has ended", meta: ENDED_SEND_NOTE }] : []),
-              { href: notifyHref, title: "Notification to this cohort", meta: "On their bell inside VIBHA. Nobody in another cohort gets it." },
-              { href: `/admin/emails?folder=compose&to=${encodeURIComponent(emails)}`, title: "Email this cohort", meta: "Formatted, plain text or HTML." },
-              { href: `/doubts?cohort=${id}`, title: "Their doubts board", meta: "Answer questions from this cohort." },
+              { href: notifyHref, title: "Notification to this batch", meta: "On their bell inside VIBHA. Nobody in another batch gets it." },
+              { href: `/admin/emails?folder=compose&to=${encodeURIComponent(emails)}`, title: "Email this batch", meta: "Formatted, plain text or HTML." },
+              { href: `/doubts?cohort=${id}`, title: "Their doubts board", meta: "Answer questions from this batch." },
             ]}
           />
         ) : null}
-        {tab === "settings" ? (canWrite ? <CohortSettingsV2 settings={<CohortSettings cohort={cohort} />} calendar={<CohortCalendarForm />} /> : <Empty>Only the Super Admin can change cohort settings.</Empty>) : null}
+        {tab === "settings" ? (canWrite ? <CohortSettingsV2 settings={<CohortSettings cohort={cohort} />} calendar={<CohortCalendarForm />} /> : <Empty>Only the Super Admin can change batch settings.</Empty>) : null}
       </CohortDetailV2>
     );
   }
@@ -193,11 +193,11 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
   return (
     <div className="space-y-6">
       <Link href="/admin/cohorts" className="inline-flex min-h-10 items-center gap-1.5 rounded-md border-2 border-foreground bg-card px-4 text-sm font-bold">
-        <ChevronLeft className="size-4" aria-hidden /> All cohorts
+        <ChevronLeft className="size-4" aria-hidden /> All batches
       </Link>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-eyebrow text-link">Cohort{cohort.status === "ended" ? " · Ended" : cohort.status ? ` · ${cohort.status}` : ""}</p>
+          <p className="text-eyebrow text-link">Batch{cohort.status === "ended" ? " · Ended" : cohort.status ? ` · ${cohort.status}` : ""}</p>
           <h1 className="text-h1">{cohort.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {n} {n === 1 ? "person" : "people"} · {lessonIds.size} lectures shared
@@ -207,13 +207,13 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
         {canWrite ? (
           <div className="flex flex-wrap gap-2">
             <AddPeopleButton cohortId={id} size="default" />
-            <Link href={`/admin/emails?folder=notify&to=${encodeURIComponent(emails)}`} className={cn(pill, "bg-card")}><Bell className="size-4" aria-hidden /> Message cohort</Link>
+            <Link href={`/admin/emails?folder=notify&to=${encodeURIComponent(emails)}`} className={cn(pill, "bg-card")}><Bell className="size-4" aria-hidden /> Message batch</Link>
             <EndButton target={{ kind: "batch", id, name: cohort.name, confirmWord: cohort.name, ended: cohort.status === "ended" }} />
           </div>
         ) : null}
       </header>
 
-      <nav aria-label="Cohort sections" className="-mx-4 border-b-2 border-foreground/10 px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
+      <nav aria-label="Batch sections" className="-mx-4 border-b-2 border-foreground/10 px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:px-10">
         <ul className="-mb-0.5 flex gap-1 overflow-x-auto [scrollbar-width:none]">
           {TABS.map((t) => (
             <li key={t.id} className="shrink-0">
@@ -253,7 +253,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
             ))}
             <Link href={`/admin/cohorts/${id}?tab=progress`} className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-4 font-bold">See who is behind</Link>
             <Link href={`/doubts?cohort=${id}`} className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-4 font-bold"><MessageCircleQuestion className="size-5" aria-hidden /> Their doubts</Link>
-            <Link href={`/admin/access?cohort=${id}`} className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-4 font-bold">Switch sections on/off for this cohort</Link>
+            <Link href={`/admin/access?cohort=${id}`} className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-4 font-bold">Switch sections on/off for this batch</Link>
           </section>
         </div>
       ) : null}
@@ -292,7 +292,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
         </div>
       ) : null}
 
-      {tab === "lectures" ? (canWrite ? <LessonSharing cohortId={id} cohortName={cohort.name} lessons={lessons} sharedIds={[...lessonIds]} /> : <p className="text-sm">{lessonIds.size} lectures are shared with this cohort.</p>) : null}
+      {tab === "lectures" ? (canWrite ? <LessonSharing cohortId={id} cohortName={cohort.name} lessons={lessons} sharedIds={[...lessonIds]} /> : <p className="text-sm">{lessonIds.size} lectures are shared with this batch.</p>) : null}
 
       {tab === "progress" ? (
         <ul className="divide-y-2 divide-foreground/10 overflow-hidden rounded-2xl border-2 border-foreground bg-card">
@@ -318,13 +318,13 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
       {tab === "messages" ? (
         <div className="grid gap-3 sm:grid-cols-3">
           <Link href={`/admin/emails?folder=notify&to=${encodeURIComponent(emails)}`} className="space-y-1 rounded-2xl border-2 border-foreground bg-card p-4 hover:bg-accent">
-            <Bell className="size-5 text-link" aria-hidden /><p className="font-bold">Notification to this cohort</p><p className="text-caption text-muted-foreground">On their bell inside VIBHA. Nobody in another cohort gets it.</p>
+            <Bell className="size-5 text-link" aria-hidden /><p className="font-bold">Notification to this batch</p><p className="text-caption text-muted-foreground">On their bell inside VIBHA. Nobody in another batch gets it.</p>
           </Link>
           <Link href={`/admin/emails?folder=compose&to=${encodeURIComponent(emails)}`} className="space-y-1 rounded-2xl border-2 border-foreground bg-card p-4 hover:bg-accent">
-            <Mail className="size-5 text-link" aria-hidden /><p className="font-bold">Email this cohort</p><p className="text-caption text-muted-foreground">Formatted, plain text or HTML.</p>
+            <Mail className="size-5 text-link" aria-hidden /><p className="font-bold">Email this batch</p><p className="text-caption text-muted-foreground">Formatted, plain text or HTML.</p>
           </Link>
           <Link href={`/doubts?cohort=${id}`} className="space-y-1 rounded-2xl border-2 border-foreground bg-card p-4 hover:bg-accent">
-            <MessageCircleQuestion className="size-5 text-link" aria-hidden /><p className="font-bold">Their doubts board</p><p className="text-caption text-muted-foreground">Answer questions from this cohort.</p>
+            <MessageCircleQuestion className="size-5 text-link" aria-hidden /><p className="font-bold">Their doubts board</p><p className="text-caption text-muted-foreground">Answer questions from this batch.</p>
           </Link>
         </div>
       ) : null}
@@ -343,7 +343,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
             </section>
           </div>
         ) : (
-          <p className="text-sm">Only the Super Admin can change cohort settings.</p>
+          <p className="text-sm">Only the Super Admin can change batch settings.</p>
         )
       ) : null}
     </div>

@@ -327,10 +327,10 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "A clinic compares two methods of assessing personality for treatment planning. Method X uses inkblot responses scored by trained clinicians; inter-rater agreement for some indices is good, but norms for many scores were found to over-identify pathology in community samples, and validity is strong for only some indices, such as those related to thought disorder. Method Y uses a structured self-report inventory with validity scales, large normative samples and extensive evidence linking scales to outcomes.",
     options: [
-      "Method Y has broader evidence of reliability and validity, while Method X may be useful for specific purposes if validated indices and updated norms are used",
+      "Method Y has broader support; Method X suits some narrower uses",
       "Method X is clearly superior for all purposes",
       "Neither method has any evidence of validity",
-      "Self-report inventories are always invalid because people lie",
+      "Self-report inventories are always invalid because people tend to lie",
     ],
     answer: 0,
     explanation:
@@ -517,8 +517,8 @@ export const QUESTIONS: PrepQuestion[] = [
     passage:
       "In a longitudinal study, infants classified as highly reactive at 4 months are followed. At age 18, as a group, they show greater amygdala responses to unfamiliar faces and are more likely to describe themselves as cautious. Among high-reactive infants whose parents gently encouraged them to approach new situations, rather than overprotecting them, inhibition declined more by school age.",
     options: [
-      "Temperament provides a biological starting point, but parenting and experience shape how it develops into personality",
-      "Temperament is fixed and parenting has no effect",
+      "Temperament is a starting point that parenting can shape",
+      "Temperament is fixed at birth, and parenting has no effect",
       "Parenting alone creates temperament",
       "Amygdala responses are unrelated to temperament",
     ],

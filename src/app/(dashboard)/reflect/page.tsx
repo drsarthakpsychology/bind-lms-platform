@@ -1,3 +1,4 @@
+import { listJournal } from "@/lib/journal/server";
 import { createClient } from "@/lib/supabase/server";
 import { Reveal } from "@/components/motion/reveal";
 import { JournalView } from "./journal-view";
@@ -11,7 +12,8 @@ export const dynamic = "force-dynamic";
 
 /**
  * /reflect: Reflective Journal (Part 6.10).
- * OWNER-ONLY RLS. No admin read path. Per-entry sharing, revocable.
+ * OWNER-ONLY RLS. No admin read path, and no sharing. The same
+ * entries are in the app.
  * The weekly Check-in now lives at /record.
  */
 export default async function ReflectPage() {
@@ -21,32 +23,15 @@ export default async function ReflectPage() {
   const user = await requireSession();
   if (!user) return null;
 
-  const [{ data: entries }, { data: shares }] = await Promise.all([
-    supabase
-      .from("journal_entries")
-      .select("id, content, mood_tag, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(50),
-    // Live shares, so a share made before a reload can still be revoked.
-    supabase.from("journal_shares").select("id, entry_id").eq("shared_by", user.id).is("revoked_at", null),
-  ]);
-  const initialShares: Record<string, string> = {};
-  for (const sh of shares ?? []) initialShares[String(sh.entry_id)] = String(sh.id);
+  const entries = ((await listJournal(supabase, user.id)) ?? []).map((e) => ({ ...e, moodTag: e.moodTag ?? undefined }));
 
   if (await uiV2Role((await requireSession())?.role)) {
     return (
-      <PageFrame title="Journal" lead="Private to you unless you share an entry.">
+      <PageFrame title="Journal" lead="Private to you. No teacher or admin sees it.">
         <JournalView
           v2
           userId={user.id}
-          initialShares={initialShares}
-          initialEntries={(entries ?? []).map((e) => ({
-            id: e.id,
-            content: String(e.content),
-            moodTag: (e.mood_tag as string | null) ?? undefined,
-            createdAt: e.created_at,
-          }))}
+          initialEntries={entries}
         />
       </PageFrame>
     );
@@ -55,19 +40,13 @@ export default async function ReflectPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <Reveal delay={0.05}>
-        <PageHeader title="Your journal" description="Private to you unless you share an entry." className="pb-0" />
+        <PageHeader title="Your journal" description="Private to you. No teacher or admin sees it." className="pb-0" />
       </Reveal>
 
       <Reveal delay={0.15} className="mt-6">
         <JournalView
           userId={user.id}
-          initialShares={initialShares}
-          initialEntries={(entries ?? []).map((e) => ({
-            id: e.id,
-            content: String(e.content),
-            moodTag: (e.mood_tag as string | null) ?? undefined,
-            createdAt: e.created_at,
-          }))}
+          initialEntries={entries}
         />
       </Reveal>
     </div>

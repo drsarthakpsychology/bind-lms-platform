@@ -1,5 +1,6 @@
 "use client";
 
+import { AskHere } from "@/components/doubts/ask-here";
 import * as React from "react";
 import Link from "next/link";
 import { ArrowRight, Camera, Keyboard, Send } from "lucide-react";
@@ -449,6 +450,7 @@ function FullAnswer({ item, sections, missed }: { item: WrittenItem; sections: S
           <PlainList items={item.pitfalls} />
         </Section>
       ) : null}
+      <AskHere place={{ at: "quiz", page: item.kind === "long" ? "Long answers" : "Short answers", part: item.topicTitle, q: { key: `${item.kind}:${item.id}`, text: item.question } }} />
       {item.study ? (
         <Link href={item.study.href} className={cn(textButton, "self-start")}>
           {item.study.label}

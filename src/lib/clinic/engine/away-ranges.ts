@@ -1,4 +1,5 @@
 import "server-only";
+import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import { allRows } from "@/lib/db/all-rows";
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
@@ -273,6 +274,7 @@ export async function addMyRange(db: Db, userId: string, body: { cohortId?: stri
   } else range = res.data?.[0] && shown(res.data[0]) ? rangeView(res.data[0]) : null;
   await recordEvent(db, { cohort_id: m.cohortId, user_id: userId, entity: "student", action: "availability", actor: userId, after: { awayFrom: from, awayTo: to, status }, reason });
   if (blocks(status)) await markOpdDirty(db, m.cohortId, "availability", now);
+  if (range && status === "pending") tellAdminsWaiting(db, { kind: "requests_waiting", cohortId: m.cohortId, userId, what: "OPD leave" });
   const plan = await myOpdPlan(db, userId, m.cohortId, now);
   if (!plan) throw new ApiFail("unavailable", OPD_NOT_READY);
   return { range, plan };
@@ -365,10 +367,10 @@ export async function adminPatchRange(db: Db, actor: string, id: string, body: {
     const days = from === to ? fmtDay(from) : `${fmtDay(from)} to ${fmtDay(to)}`;
     const said =
       body.status === "approved"
-        ? { title: "Days off OPD approved", text: `Your days off OPD (${days}) are approved. You are on leave those days. ${uses ? `This uses ${uses} ${uses === 1 ? "leave" : "leaves"}.` : "No leave is used."}` }
+        ? { title: "OPD leave approved", text: `Your OPD leave (${days}) is approved. You are on leave those days. ${uses ? `This uses ${uses} ${uses === 1 ? "leave" : "leaves"}.` : "No leave is used."}` }
         : body.status === "declined"
-          ? { title: "Days off OPD not approved", text: `Your days off OPD (${days}) are not approved. Come on your OPD days as planned, or talk to the admin.` }
-          : { title: "Days off OPD waiting again", text: `The admin took back the decision on your days off OPD (${days}). It is waiting again.` };
+          ? { title: "OPD leave not approved", text: `Your OPD leave (${days}) is not approved. Come on your OPD days as planned, or talk to the admin.` }
+          : { title: "OPD leave waiting again", text: `The admin took back the decision on your OPD leave (${days}). It is waiting again.` };
     await notifyClinic({ userIds: [r.user_id], ...said, sentBy: actor, link: "/leave" });
   }
   return adminView(row);

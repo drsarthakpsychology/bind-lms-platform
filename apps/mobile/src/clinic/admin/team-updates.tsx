@@ -3,10 +3,10 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
-import { FilterChips, Quiet, SearchBox, SmallButton, Tag } from "@/admin/kit";
+import { Quiet, SearchBox, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { Screen } from "@/admin/ui";
-import { Button, Field, IconButton, Sheet, Stone, T } from "@/ds";
+import { Button, Field, IconButton, Sheet, Stone, T, Filters, filterGroup } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { adminUpdateCalls, useAdminTeamUpdates, useTeamAction, whenLine } from "../team-page";
 import { ClinicLoaded } from "./kit";
@@ -37,7 +37,7 @@ export function AdminTeamUpdatesScreen() {
             <Quiet>Team updates are not switched on yet. They start once the database update is run.</Quiet>
           ) : (
             <View style={{ gap: space[4] }}>
-              <FilterChips label="Team" value={team} onChange={setTeam} options={[{ id: "", name: "All teams" }, ...d.teams.map((t) => ({ id: t.id, name: t.name }))]} testID="updates-team" />
+              <Filters testID="updates-filter" groups={[filterGroup({ label: "Team", value: team, onChange: setTeam, options: [{ id: "", name: "All teams" }, ...d.teams.map((t) => ({ id: t.id, name: t.name }))], testID: "updates-team" })]} />
               {d.updates.length ? d.updates.map((u) => <One key={u.id} u={u} canWrite={canWrite} />) : <Quiet>No updates to show.</Quiet>}
             </View>
           )

@@ -4,7 +4,7 @@ import { ArrowRight, BookOpenText, Check, FlaskConical } from "lucide-react-nati
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Chips, Label, Loaded, QuietEmpty, SkeletonCard, SkeletonChips, SkeletonGroup, Stone, T } from "@/ds";
+import { Button, Label, Loaded, QuietEmpty, SkeletonCard, SkeletonChips, SkeletonGroup, Stone, T, Filters, filterGroup } from "@/ds";
 import { Enter, ProgressFill, StaggerList } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { useLabHome } from "./data";
@@ -104,7 +104,7 @@ function LabHome({ experiments: EXPERIMENTS, done }: { experiments: LabExperimen
         </Enter>
       ) : null}
       <View style={{ gap: space[3] }}>
-        <Chips scroll label="Area of psychology" value={filter} onChange={setFilter} options={[{ id: "all" as Filter, name: "All" }, ...areas.map((a) => ({ id: a as Filter, name: a }))]} />
+        <Filters testID="lab-filter" groups={[filterGroup({ label: "Area of psychology", testID: "lab-area", value: filter, onChange: setFilter, options: [{ id: "all" as Filter, name: "All" }, ...areas.map((a) => ({ id: a as Filter, name: a }))] })]} />
         <StaggerList key={filter} style={{ gap: space[3] }}>
           {list.map((e) => (
             <ExperimentCard key={e.id} e={e} done={!!done[e.id]} />

@@ -4,6 +4,8 @@ import { withSentryConfig } from "@sentry/nextjs";
 const nextConfig: NextConfig = {
   // Don't advertise the framework (audit finding #8 — minor fingerprint leak).
   poweredByHeader: false,
+  // The case PDF check (src/lib/clinic/papers/look-inside.ts) reads text with pdf.js: loaded as it is, not bundled.
+  serverExternalPackages: ["pdfjs-dist"],
   // One id per deployment. A tab opened before a deploy then reloads on its
   // next page change instead of calling Server Actions that no longer exist
   // ("Failed to find Server Action", hundreds a week in the Vercel logs, most

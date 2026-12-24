@@ -19,7 +19,7 @@ export default async function OpdAdminPage({ searchParams }: { searchParams: Pro
   const { canWrite, cohort, q } = await clinicAdmin(Promise.resolve(sp));
   const ov = await loadOverview(cohort);
   if (!ov.ok || !ov.data.cohortId) {
-    return <AdminPage title="OPD days">{ov.ok ? <p className="type-small text-muted-foreground">Make a cohort first.</p> : <ClinicLoadError res={ov} what="OPD" href={`/admin/clinic/opd${q}`} />}</AdminPage>;
+    return <AdminPage title="OPD days">{ov.ok ? <p className="type-small text-muted-foreground">Make a batch first.</p> : <ClinicLoadError res={ov} what="OPD" href={`/admin/clinic/opd${q}`} />}</AdminPage>;
   }
   const cohortId = ov.data.cohortId;
   const [settings, quotas, plan] = await Promise.all([loadOpdSettings(cohortId), loadQuotas(cohortId), loadPlan(cohortId)]);

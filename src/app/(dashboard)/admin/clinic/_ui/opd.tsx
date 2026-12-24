@@ -197,12 +197,12 @@ export function QuotaTable({ data, actions, canWrite }: { data: ClinicQuotas; ac
     router.refresh();
   }
 
-  if (!data.rows.length) return <Empty>No students in this cohort yet.</Empty>;
+  if (!data.rows.length) return <Empty>No students in this batch yet.</Empty>;
   return (
     <div className="flex min-w-0 flex-col gap-4">
       {canWrite ? (
         <form onSubmit={bulk} className="flex min-w-0 flex-col gap-2 md:flex-row md:items-end">
-          <Field label={picked.length ? `Cases to do, for the ${picked.length} ticked` : "Cases to do, for the whole cohort"} className="md:w-72">
+          <Field label={picked.length ? `Cases to do, for the ${picked.length} ticked` : "Cases to do, for the whole batch"} className="md:w-72">
             <input inputMode="numeric" value={base} onChange={(e) => setBase(e.target.value.replace(/\D/g, ""))} className={control} />
           </Field>
           <button type="submit" disabled={busy} className={btn.ink}>
@@ -345,7 +345,7 @@ export function OpdPlan(props: { plan: ClinicPlan; actions: Pick<OpdAdminActions
   if (props.plan.byTeams) {
     return (
       <div className="flex min-w-0 flex-col items-start gap-3">
-        <p className="type-small [overflow-wrap:anywhere]">This cohort plans OPD by teams. OPD days follow each team, on the OPD teams page.</p>
+        <p className="type-small [overflow-wrap:anywhere]">This batch plans OPD by teams. OPD days follow each team, on the OPD teams page.</p>
         <Link href={`/admin/clinic/teams?cohort=${encodeURIComponent(props.plan.cohortId)}`} className={btn.ink}>
           Open OPD teams
         </Link>

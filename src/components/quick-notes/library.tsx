@@ -3,7 +3,8 @@
 import Link from "next/link";
 import * as React from "react";
 import { Pin, Search, X } from "lucide-react";
-import { chipClass, chipRow, EmptyLine, Row, RowList, Section } from "@/components/ds";
+import { FilterButton, FilterLine } from "@/components/filters/filter-button";
+import { EmptyLine, Row, RowList, Section } from "@/components/ds";
 import { IdleArt } from "@/components/motion/idle-art";
 import type { QuickItem, QuickLibrary, QuickSearch, QuickType } from "@/lib/quick-notes/view-types";
 import { useQuickPins } from "./pins";
@@ -119,13 +120,20 @@ export function QuickNotesLibrary({ lib, owner, initialQuery = "", initialType =
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lib, type]);
 
+  const filterGroups = [{ id: "type", label: "Show", options: [{ value: "all", label: "All" }, ...lib.types.map((t) => ({ value: t.id, label: t.label }))] }];
+  const applyType = (v: { type?: string }) => {
+    const next = (v.type ?? "all") as QuickType | "all";
+    setType(next);
+    syncUrl(query, next);
+  };
   const pinItems = pinned.map((k) => byKey.get(k)).filter((i): i is QuickItem => !!i);
   const recentItems = recent.filter((k) => !pinned.includes(k)).map((k) => byKey.get(k)).filter((i): i is QuickItem => !!i).slice(0, 5);
 
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       <div className="flex min-w-0 flex-col gap-3">
-        <div className="relative">
+        <div className="flex min-w-0 items-center gap-2">
+        <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <label htmlFor="qn-q" className="sr-only">
             Search every Quick Note
@@ -157,22 +165,9 @@ export function QuickNotesLibrary({ lib, owner, initialQuery = "", initialType =
             </button>
           ) : null}
         </div>
-        <div role="group" aria-label="Show" className={chipRow}>
-          {[{ id: "all" as const, label: "All" }, ...lib.types].map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              aria-pressed={type === t.id}
-              className={chipClass(type === t.id)}
-              onClick={() => {
-                setType(t.id);
-                syncUrl(query, t.id);
-              }}
-            >
-              {t.label}
-            </button>
-          ))}
+        <FilterButton groups={filterGroups} values={{ type }} onApply={applyType} className="min-h-12 lg:min-h-12" />
         </div>
+        <FilterLine groups={filterGroups} values={{ type }} onApply={applyType} className="-my-2" />
       </div>
 
       {results ? (

@@ -12,7 +12,7 @@ import { haptic } from "@/lib/haptics";
 import { Enter } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { ago, plural } from "../format";
-import { ConfirmSheet, Loaded, SmallButton, Status } from "../kit";
+import { ConfirmSheet, Loaded, MoreMenu, SmallButton, Status } from "../kit";
 import { liveCalls, useFailedEmails, useWallReports, type FailedEmail, type WallReport } from "../live";
 import { openStudent } from "../nav";
 import { guarded, useAdminRole } from "../role";
@@ -145,7 +145,7 @@ function FailedCard({ r, i, busy, onAgain, onClear }: { r: FailedEmail; i: numbe
           <Locked row>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
               {r.canResend ? <SmallButton label="Send again" busy={busy === `again:${r.id}`} onPress={onAgain} testID={`failed-${r.id}-again`} /> : null}
-              <SmallButton label="Clear" busy={busy === `clear:${r.id}`} onPress={onClear} testID={`failed-${r.id}-clear`} />
+              <SmallButton label="Take off the list" busy={busy === `clear:${r.id}`} onPress={onClear} testID={`failed-${r.id}-clear`} />
             </View>
           </Locked>
           {r.studentId ? <SmallButton label="Open student" onPress={() => openStudent(r.studentId!)} testID={`failed-${r.id}-student`} /> : null}
@@ -162,6 +162,7 @@ function FailedCard({ r, i, busy, onAgain, onClear }: { r: FailedEmail; i: numbe
  */
 export function FailedEmailsScreen() {
   const q = useFailedEmails();
+  const { canWrite } = useAdminRole();
   const { run, busy, qc } = useWrite();
   const [ask, setAsk] = React.useState<"again" | "clear" | null>(null);
   const rows = q.data?.items ?? [];
@@ -183,19 +184,13 @@ export function FailedEmailsScreen() {
       title="Failed emails"
       lead={q.data ? (rows.length ? `${plural(rows.length, "email")} did not arrive` : "Everything arrived") : undefined}
       testID="admin-failed-emails"
+      right={rows.length > 1 && canWrite ? <MoreMenu title="More for failed emails" testID="failed-more" items={[{ label: "Clear the whole list", meta: "The send history keeps every email", danger: true, onPress: () => setAsk("clear"), testID: "failed-clear-all" }]} /> : undefined}
       onRefresh={() => void q.refetch()}
       refreshing={q.isRefetching}
       footer={
         rows.length > 1 ? (
           <Locked>
-            <View style={{ flexDirection: "row", gap: space[2] }}>
-              <View style={{ flex: 1 }}>
-                <Button label="Send all again" busy={busy === "again:all"} onPress={() => setAsk("again")} testID="failed-all" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Button kind="quiet" label="Clear all" busy={busy === "clear:all"} onPress={() => setAsk("clear")} testID="failed-clear-all" />
-              </View>
-            </View>
+            <Button label="Send all again" busy={busy === "again:all"} onPress={() => setAsk("again")} testID="failed-all" />
           </Locked>
         ) : undefined
       }

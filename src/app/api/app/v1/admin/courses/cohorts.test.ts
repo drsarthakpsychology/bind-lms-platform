@@ -78,7 +78,7 @@ describe("POST /admin/courses/:id/lessons with a running cohort", () => {
   it("refuses a lecture with no cohort choice, in the website's words, and saves nothing", async () => {
     const r = await read(await newLesson(appReq(`/admin/courses/${COURSE}/lessons`, { ...asAdmin, body: { title: "Week 1", week: 1, videoKey: KEY } }), id));
     expect(r.status).toBe(400);
-    expect(r.error?.message).toBe("Pick which cohort this recording is for.");
+    expect(r.error?.message).toBe("Pick which batch this recording is for.");
     expect(G.db.tables.lessons).toHaveLength(0);
   });
   it("refuses an ended cohort", async () => {

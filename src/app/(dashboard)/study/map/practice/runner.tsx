@@ -11,6 +11,7 @@ import { answerPractice } from "../actions";
 import { QuestionView, type Pick, type QView } from "../question";
 import { btnPlain, btnPrimary } from "../ui";
 import { ThumbBar } from "@/components/mobile/thumb-bar";
+import { aboutOf } from "@/lib/soch/places";
 import { useReaction } from "@/components/reactions/use-reaction";
 import { EmptySticker, EndReaction, ScoreDial, StreakMeter } from "@/components/reactions/graphics";
 import { queueSave, trySave } from "@/lib/save/client";
@@ -29,7 +30,7 @@ export function PracticeRunner({ questions, title, saving }: { questions: Practi
   const [right, setRight] = React.useState(0);
   const [refreshing, startRefresh] = React.useTransition();
   const [streak, setStreak] = React.useState(0);
-  const reaction = useReaction();
+  const reaction = useReaction("map");
   const startedAt = React.useRef(0);
   const heading = React.useRef<HTMLHeadingElement>(null);
   const feedback = React.useRef<HTMLDivElement>(null);
@@ -51,7 +52,7 @@ export function PracticeRunner({ questions, title, saving }: { questions: Practi
   if (!questions.length) {
     return (
       <div className="rounded-lg border-2 border-foreground bg-card p-5">
-        <EmptySticker sticker="praying-dog" title="No questions for this yet." />
+        <EmptySticker soch="empty" sticker="praying-dog" title="No questions for this yet." />
         <Link href="/study/map" className={cn(btnPlain, "mt-4")}>
           <ArrowLeft className="size-4" aria-hidden /> Back to your map
         </Link>
@@ -66,7 +67,7 @@ export function PracticeRunner({ questions, title, saving }: { questions: Practi
         <p className="text-eyebrow text-link">Round done</p>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
           <ScoreDial right={right} total={questions.length} />
-          <EndReaction right={right} total={questions.length} className="min-w-0 flex-1 basis-56" />
+          <EndReaction right={right} total={questions.length} round="map" about={aboutOf(title, questions)} className="min-w-0 flex-1 basis-56" />
         </div>
         <p className="sr-only">
           {right} of {questions.length} right
@@ -96,7 +97,7 @@ export function PracticeRunner({ questions, title, saving }: { questions: Practi
     setChecked(true);
     if (isRight) setRight((r) => r + 1);
     setStreak((n) => (isRight ? n + 1 : 0));
-    reaction.onAnswer(isRight);
+    reaction.onAnswer(isRight, { about: aboutOf(title, q) });
     const ms = Math.max(0, Math.min(3_600_000, Date.now() - startedAt.current));
     // Saved through the outbox (a plain fetch), not a Server Action: Next runs
     // Server Actions one at a time, so a save still on its way would hold up

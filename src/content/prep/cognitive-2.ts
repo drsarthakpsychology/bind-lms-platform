@@ -664,7 +664,7 @@ export const QUESTIONS_2: PrepQuestion[] = [
       "Loftus and Palmer showed students a film of a car accident. One group was asked 'How fast were the cars going when they smashed into each other?', another 'when they hit each other?', and a control group was not asked about speed. One week later, all were asked 'Did you see any broken glass?' (there was none). 'Yes' answers: smashed 32%, hit 14%, control 12%.",
     options: [
       "The verb only changed how people answered the speed question",
-      "The leading question appears to have changed the stored memory of the event, not merely the immediate speed estimate",
+      "The leading question seems to have changed the stored memory",
       "The control group had the poorest memory",
       "Broken glass was present in the film",
     ],

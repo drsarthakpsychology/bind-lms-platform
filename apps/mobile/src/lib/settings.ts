@@ -13,6 +13,8 @@ export type LocalSettings = {
   sounds: boolean;
   /** Reaction pictures after answers (the web's reactions switch). Off unless the student turns it on. */
   reactions: boolean;
+  /** Soch, the brain in headphones (the website's Show Soch switch). On unless switched off. */
+  soch: boolean;
   /** Colour-blind friendly colours (the website's switch): right shows blue, wrong shows orange. Kept on this phone. */
   colourBlind: boolean;
   /** Reading text size in the reader, notes and quick reference (Aa sheet and Settings, Text size). */
@@ -24,7 +26,7 @@ export type LocalSettings = {
 
 const KEY = "vibha.settings.v1";
 
-export const settingsStore = createStore<LocalSettings>({ theme: "system", haptics: true, sounds: false, reactions: false, colourBlind: false, textSize: "normal", lineSpacing: "normal", loaded: false });
+export const settingsStore = createStore<LocalSettings>({ theme: "system", haptics: true, sounds: false, reactions: false, soch: true, colourBlind: false, textSize: "normal", lineSpacing: "normal", loaded: false });
 
 export async function loadSettings(): Promise<void> {
   try {

@@ -36,7 +36,7 @@ export function CohortSwitcher({ cohorts, current, href, className }: { cohorts:
   return (
     <span className={cn("inline-flex min-w-0 items-center gap-2", className)}>
       <label htmlFor={id} className="sr-only">
-        Cohort
+        Batch
       </label>
       <select
         id={id}

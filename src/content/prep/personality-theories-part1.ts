@@ -755,7 +755,7 @@ export const QUESTIONS: PrepQuestion[] = [
       "Ravi stammered badly as a child and was mocked at school. He now works extremely hard to become a famous public speaker. He also constantly needs to win arguments, belittles colleagues, and becomes furious if anyone questions him. He has few close friends and rarely helps others.",
     options: [
       "An Oedipus complex resolved through identification",
-      "Compensation for felt inferiority that has become striving for personal superiority with low social interest",
+      "Overcompensation, with low social interest",
       "A collective unconscious dominated by the shadow",
       "Conditions of worth imposed by his parents",
     ],

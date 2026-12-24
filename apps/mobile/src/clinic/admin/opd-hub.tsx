@@ -1,21 +1,30 @@
-import { CalendarCheck, ChartColumn, ClipboardList, FileText, Inbox, ListChecks, Users } from "lucide-react-native";
+import { CalendarCheck, ChartColumn, ChevronDown, ChevronRight, ClipboardList, FileText, Inbox, ListChecks, Users } from "lucide-react-native";
 import * as React from "react";
+import { View } from "react-native";
 
 import { go } from "@/api/prefetch";
 import { useRefreshAdmin } from "@/admin/api";
 import { Group, Panel, Screen } from "@/admin/ui";
-import { IconDot, Row } from "@/ds";
+import { IconDot, Row, T } from "@/ds";
+import { Press } from "@/motion";
+import { space, type, useTheme } from "@/theme";
 import { Notice } from "@/admin/kit";
-import { dateLabel } from "../logic";
+import { BATCH_NAME, dateLabel, todayIST } from "../logic";
 import { DATES_WORDS } from "../opd-list";
-import { useBoard } from "../plan-api";
-import { useAdminRequests } from "../api";
+import { allDays, opensSession, weekDates, type SeatDay } from "../place";
+import { useBoard, useOpdWeek } from "../plan-api";
+import { useAdminRequests, useSessionMonth } from "../api";
 import { REQUEST_SECTIONS } from "../requests";
-import { useRoundAdmin } from "../rounds";
+import { usePlaceBoard, useRoundAdmin } from "../rounds";
+import { ClinicSectionsSkeleton } from "./kit";
+import { publishedRound } from "./round";
+import { SeatCalendar } from "./seat-calendar";
 
 /**
- * OPD in the app, one place in the owner's order (21 Dec 2026): 1 OPD list and
- * dates, 2 Students' answers, 3 Arrange, 4 Schedule, 5 Requests, 6 Case PDFs, 7 Progress.
+ * OPD in the app (owner, 23 Dec 2026): this week's days with the names, a month
+ * calendar where any day opens, then Requests, Case PDFs and Progress, and one row
+ * "Set up OPD" that holds steps 1 to 4 in his order of 21 Dec 2026: 1 OPD list and
+ * dates, 2 Students' answers, 3 Arrange, 4 Schedule.
  * Each step says where it stands in one line and opens the screens it holds
  * (the OPD board, OPD schedule, OPD teams and OPD timetable, moved under one
  * roof). Older servers: the lines fall back to what each step is for.
@@ -85,7 +94,7 @@ export function hubGroups(): HubGroup[] {
       ],
     },
     { key: "requests", n: 5, label: "Requests", rows: [{ id: "hub-changes", title: "Requests", meta: "Leave, OPD leave, online", to: "/admin/clinic/requests", icon: Inbox }] },
-    { key: "papers", n: 6, label: "Case PDFs", rows: [{ id: "hub-papers", title: "Case PDFs", meta: "Accept what students sent", to: "/admin/clinic/papers", icon: FileText }] },
+    { key: "papers", n: 6, label: "Attendance", rows: [{ id: "hub-papers", title: "OPD attendance", meta: "Approve the cases students sent", to: "/admin/clinic/papers", icon: FileText }] },
     {
       key: "progress",
       n: 7,
@@ -105,6 +114,103 @@ export function hubDuplicates(groups: readonly HubGroup[]): string[] {
   return [...n].filter(([, k]) => k > 1).map(([to]) => to);
 }
 
+/** Steps 1 to 4: done once, so they sit inside "Set up OPD". */
+const SETUP: readonly HubGroup["key"][] = ["list", "choices", "arrange", "schedule"];
+
+function Steps({ g, title, listTitle }: { g: HubGroup; title: string; listTitle?: string }) {
+  return (
+    <Group title={title}>
+      <Panel rows>
+        {g.rows.map((r) => (
+          <Row key={r.id} title={r.id === "hub-list" && listTitle ? listTitle : r.title} meta={r.meta} icon={<IconDot icon={r.icon} />} onPress={() => go(r.to)} testID={r.id} />
+        ))}
+      </Panel>
+    </Group>
+  );
+}
+
+/** One session of a day: the names, or "Nobody yet, add someone". Past or running opens its own page (who came, case PDFs); a coming one opens the add screen. */
+function SessionRow({ s, today, sessionId }: { s: SeatDay; today: string; sessionId: string | null }) {
+  const c = useTheme();
+  const over = s.date < today;
+  const names = s.people.map((p) => p.name ?? "A student").join(", ");
+  const to = opensSession(s, today) ? (sessionId ? `/admin/clinic/session/${encodeURIComponent(sessionId)}` : null) : `/admin/clinic/opd-day?date=${s.date}&batch=${s.batch}`;
+  const tap = !!to && (!!names || !over);
+  const text = names || (over ? "Nobody" : "Nobody yet, add someone");
+  return (
+    <Press disabled={!tap} accessibilityRole={tap ? "button" : "text"} accessibilityLabel={`${dateLabel(s.date, true)}, ${s.batch}: ${text}`} onPress={() => to && go(to)} scale={0.98} innerStyle={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: space[2] }} testID={`hub-s-${s.date}-${s.batch}`}>
+      <T v="small" tone="muted" style={{ width: 68 }}>
+        {BATCH_NAME[s.batch]}
+      </T>
+      <T v="bodyStrong" style={{ flex: 1, color: names ? c.ink : over ? c.muted : c.link }}>
+        {text}
+      </T>
+      {tap ? <ChevronRight size={18} color={c.muted} /> : null}
+    </Press>
+  );
+}
+
+/** This week with the names, then a month calendar: a coming day opens the add screen, a past one shows its sessions under the calendar. */
+function OpdDays({ roundId }: { roundId: string | null }) {
+  const today = todayIST();
+  const plan = useOpdWeek();
+  const board = usePlaceBoard(roundId);
+  const live = React.useMemo<SeatDay[]>(() => (plan.data?.days ?? []).flatMap((d) => (["morning", "evening"] as const).filter((b) => d.seats[b] > 0 || d[b].length).map((b) => ({ date: d.date, batch: b, people: d[b].map((p) => ({ userId: p.studentId, name: p.name })) }))), [plan.data]);
+  const days = allDays(live, board.data ?? null, today);
+  const week = weekDates(today);
+  const [picked, setPicked] = React.useState<string | null>(null);
+  const first = days[0]?.date ?? week[0]!;
+  const sessions = useSessionMonth(first < week[0]! ? first : week[0]!, week[5]!, days.length > 0);
+  const idOf = (s: SeatDay) => sessions.data?.find((x) => x.date === s.date && x.kind === `opd_${s.batch}`)?.id ?? null;
+  if (!days.length) return plan.isPending && plan.fetchStatus === "fetching" ? <ClinicSectionsSkeleton sections={1} rows={5} /> : null;
+  const rows = (d: string) => days.filter((s) => s.date === d).map((s) => <SessionRow key={s.batch} s={s} today={today} sessionId={idOf(s)} />);
+  return (
+    <>
+      <Group title={week[0]! > today ? "Next week" : "This week"} testID="hub-week">
+        <Panel rows>
+          {week.map((d) => {
+            const here = rows(d);
+            return (
+              <View key={d} style={{ paddingVertical: space[2] }} testID={`hub-day-${d}`}>
+                <T v="small" tone={d === today ? "link" : "ink"} style={{ fontFamily: type.bodyStrong.fontFamily }}>
+                  {`${d === today ? "Today, " : ""}${dateLabel(d, true)}`}
+                </T>
+                {here.length ? (
+                  here
+                ) : (
+                  <T v="small" tone="muted">
+                    No OPD
+                  </T>
+                )}
+              </View>
+            );
+          })}
+        </Panel>
+      </Group>
+      <Group title="Any day" testID="hub-calendar">
+        <Panel style={{ gap: space[3] }}>
+          <SeatCalendar
+            sessions={days.map((s) => ({ date: s.date, batch: s.batch, count: s.people.length }))}
+            date={picked ?? today}
+            today={today}
+            onPick={(d) => {
+              if (d > today) return go(`/admin/clinic/opd-day?date=${d}`);
+              setPicked(d);
+            }}
+            testID="hub-cal"
+          />
+          {picked ? (
+            <View testID="hub-picked">
+              <T v="bodyStrong">{dateLabel(picked, true)}</T>
+              {rows(picked)}
+            </View>
+          ) : null}
+        </Panel>
+      </Group>
+    </>
+  );
+}
+
 export function AdminOpdHubScreen() {
   const board = useBoard();
   const round = useRoundAdmin();
@@ -122,6 +228,10 @@ export function AdminOpdHubScreen() {
     requests: asked.data ? REQUEST_SECTIONS.reduce((n, s) => n + asked.data.sections[s.id].waiting.length, 0) : null,
     datesMissing: noDates,
   });
+  // Open by itself only while the OPD dates are missing: that is the next thing to do.
+  const [open, setOpen] = React.useState<boolean | null>(null);
+  const setup = open ?? noDates;
+  const c = useTheme();
   const lineOf = (k: HubGroup["key"]): string | null => (k in lines ? lines[k as keyof typeof lines] : null);
   return (
     <Screen title="OPD" testID="admin-opd-hub" onRefresh={refresh} refreshing={refreshing}>
@@ -130,18 +240,25 @@ export function AdminOpdHubScreen() {
           {DATES_WORDS.missing}
         </Notice>
       ) : null}
-      {hubGroups().map((g) => {
-        const line = lineOf(g.key);
-        return (
-          <Group key={g.key} title={line ? `${g.n} ${g.label} · ${line}` : `${g.n} ${g.label}`}>
-            <Panel rows>
-              {g.rows.map((r) => (
-                <Row key={r.id} title={r.id === "hub-list" && noDates ? DATES_WORDS.set : r.title} meta={r.meta} icon={<IconDot icon={r.icon} />} onPress={() => go(r.to)} testID={r.id} />
-              ))}
-            </Panel>
-          </Group>
-        );
-      })}
+      <OpdDays roundId={round.data?.ready ? (publishedRound(round.data)?.id ?? null) : null} />
+      {hubGroups()
+        .filter((g) => !SETUP.includes(g.key))
+        .map((g) => (
+          <Steps key={g.key} g={g} title={lineOf(g.key) ? `${g.label} · ${lineOf(g.key)}` : g.label} />
+        ))}
+      <Group title="Setting up" testID="hub-setup">
+        <Panel rows>
+          <Row title="Set up OPD" meta={setup ? "Steps 1 to 4" : `List, answers, teams, schedule. ${lines.schedule}`} icon={<IconDot icon={ListChecks} />} trailing={<ChevronDown size={18} color={c.muted} style={{ transform: [{ rotate: setup ? "180deg" : "0deg" }] }} />} onPress={() => setOpen(!setup)} testID="hub-setup-row" />
+        </Panel>
+      </Group>
+      {setup
+        ? hubGroups()
+            .filter((g) => SETUP.includes(g.key))
+            .map((g) => {
+              const line = lineOf(g.key);
+              return <Steps key={g.key} g={g} title={line ? `${g.n} ${g.label} · ${line}` : `${g.n} ${g.label}`} listTitle={noDates ? DATES_WORDS.set : undefined} />;
+            })
+        : null}
     </Screen>
   );
 }

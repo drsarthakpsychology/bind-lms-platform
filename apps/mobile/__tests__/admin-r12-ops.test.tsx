@@ -11,7 +11,7 @@ import * as React from "react";
 import { AdminCohortScreen, AdminCohortsScreen } from "@/admin/screens/cohorts";
 import { AdminDevicesScreen, devicesFootnote } from "@/admin/screens/devices";
 import { AdminLessonsScreen, statusChangeWords } from "@/admin/screens/lessons";
-import { AdminMoreScreen } from "@/admin/screens/more";
+import { AdminMoreScreen, AdminTechnicalScreen } from "@/admin/screens/more";
 import { AdminSystemScreen } from "@/admin/screens/system";
 import { opsMock } from "@/admin/mock-ops";
 import { closesLesson, cohortChanges, cohortDatesProblem, cohortNameProblem, devicesFrom, lessonsFrom, lessonTitleProblem, stepsFrom, stepsSummary } from "@/admin/ops";
@@ -42,14 +42,14 @@ describe("round 12 rules", () => {
   it("lesson words and rules", () => {
     expect(closesLesson("unlocked", "hidden")).toBe(true);
     expect(closesLesson("hidden", "live")).toBe(false);
-    expect(statusChangeWords("Lecture 3", "live", "unlocked")).toMatchObject({ confirm: "Unlock", danger: false });
+    expect(statusChangeWords("Lecture 3", "live", "unlocked")).toMatchObject({ confirm: "Open it", danger: false });
     expect(statusChangeWords("Lecture 3", "unlocked", "hidden").body).toMatch(/progress is kept/);
-    // Hidden to Yet to be live shows the lecture (with a lock): not a warning, and not called "Lock".
+    // Hidden to Coming soon shows the lecture (with a lock): not a warning, and not called "Lock".
     const show = statusChangeWords("Lecture 3", "hidden", "live");
     expect(show.danger).toBe(false);
     expect(`${show.title} ${show.confirm}`).not.toMatch(/\bLock\b/);
     expect(show.body).toMatch(/with a lock/);
-    expect(statusChangeWords("Lecture 3", "unlocked", "live")).toMatchObject({ confirm: "Lock it", danger: true });
+    expect(statusChangeWords("Lecture 3", "unlocked", "live")).toMatchObject({ confirm: "Close it", danger: true });
     expect(lessonTitleProblem(" ")).toMatch(/title/);
     for (const f of ["unlocked", "live", "hidden"] as const) for (const w of ["unlocked", "live", "hidden"] as const) expect(JSON.stringify(statusChangeWords("L", f, w))).not.toMatch(/[\u2013\u2014]/);
   });
@@ -84,11 +84,12 @@ describe("as the Super Admin", () => {
   it("changes a cohort from its page", async () => {
     params.mockReturnValue({ id: "c2" });
     await render(<AdminCohortScreen />);
+    await fireEvent.press(await screen.findByTestId("cohort-more"));
     await fireEvent.press(await screen.findByTestId("cohort-edit"));
-    expect(screen.getByTestId("cohort-ends")).toBeTruthy();
+    expect(await screen.findByTestId("cohort-ends")).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("cohort-name"), "");
     await fireEvent.press(screen.getByTestId("cohort-save"));
-    expect(await screen.findByText("Give the cohort a name.")).toBeTruthy();
+    expect(await screen.findByText("Give the batch a name.")).toBeTruthy();
   });
 
   it("signs out other devices after a confirm, and this phone stays", async () => {
@@ -112,16 +113,17 @@ describe("as the Super Admin", () => {
 
   it("unlocks a lesson with one tap and a confirm, and renames one", async () => {
     await render(<AdminLessonsScreen />);
-    expect(await screen.findByTestId("course-new")).toBeTruthy();
+    expect(await screen.findByTestId("lessons-more")).toBeTruthy();
     await fireEvent.press(screen.getByTestId("lesson-l3"));
     await fireEvent.press(screen.getByTestId("lesson-state-unlocked"));
-    expect(screen.getByText(/Unlock Lecture 3/)).toBeTruthy();
+    expect(screen.getByText(/Open Lecture 3/)).toBeTruthy();
     await fireEvent.press(screen.getByTestId("confirm-go"));
     await waitFor(() => expect(opsMock.state().lessons[0]!.lessons[2]!.status).toBe("unlocked"));
 
     await fireEvent.press(await screen.findByTestId("lesson-l4"));
+    await fireEvent.press(screen.getByTestId("lesson-edit"));
     await fireEvent.changeText(screen.getByTestId("lesson-title"), "Lecture 4: Anxiety");
-    await fireEvent.press(screen.getByTestId("lesson-title-save"));
+    await fireEvent.press(screen.getByTestId("lesson-save"));
     await waitFor(() => expect(opsMock.state().lessons[0]!.lessons[3]!.title).toBe("Lecture 4: Anxiety"));
   });
 
@@ -167,7 +169,9 @@ describe("as the Super Admin", () => {
 
   it("More offers the new screens and the people tools", async () => {
     await render(<AdminMoreScreen />);
-    for (const id of ["more-devices", "more-cohorts", "more-remove", "more-admins"]) expect(await screen.findByTestId(id)).toBeTruthy();
+    for (const id of ["more-cohorts", "more-remove", "more-technical"]) expect(await screen.findByTestId(id)).toBeTruthy();
+    await render(<AdminTechnicalScreen />);
+    for (const id of ["more-devices", "more-system", "more-test-mode", "more-admins"]) expect(await screen.findByTestId(id)).toBeTruthy();
   });
 });
 
@@ -179,8 +183,11 @@ describe("as a view-only admin", () => {
 
   it("More hides Remove people and Admins, and keeps Devices", async () => {
     await render(<AdminMoreScreen />);
+    expect(await screen.findByTestId("more-technical")).toBeTruthy();
+    expect(screen.queryByTestId("more-remove")).toBeNull();
+    await render(<AdminTechnicalScreen />);
     expect(await screen.findByTestId("more-devices")).toBeTruthy();
-    for (const id of ["more-remove", "more-admins"]) expect(screen.queryByTestId(id)).toBeNull();
+    expect(screen.queryByTestId("more-admins")).toBeNull();
   });
 
   it("cannot make or change a cohort, or change a lesson", async () => {

@@ -4,7 +4,7 @@ import { batchOfKind, expandTimetable, timetableConflicts, toSession } from "./t
 import { CODE_RE, codeFor, newSecret, parseQr, showCode, tokenFor, verifyCode, verifyToken, WINDOW_MS, windowOf } from "./qr";
 import { decideScan, isLate, isOpen, minutesPresent, myStatus, sessionTimes, summarize } from "./attendance";
 import { approvedLeaveMap, balance, checkLeaveSessions, earlyLeaveMap, leaveCost, overLimit, overLimitOnApprove, sessionsTaken, toLeaveRequest } from "./leave";
-import { quotaOf, toVisit, visitState, visitTally } from "./cases";
+import { owesCases, quotaOf, toVisit, visitState, visitTally } from "./cases";
 import type { LeaveRow, SessionRow, SlotRow } from "./types";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
@@ -160,14 +160,14 @@ const leave = (over: Partial<LeaveRow>): LeaveRow => ({
 });
 
 describe("leave accounting", () => {
-  it("one session is one leave, early leave is free, a missed OPD day is one", () => {
+  it("one session is one leave, early leave is free, an old missed row costs nothing", () => {
     expect(leaveCost(leave({ session_ids: ["a", "b"] }))).toBe(2);
     expect(leaveCost(leave({ kind: "early", leave_at: "17:00" }))).toBe(0);
-    expect(leaveCost(leave({ kind: "missed", session_ids: [] }))).toBe(1);
+    expect(leaveCost(leave({ kind: "missed", session_ids: [] }))).toBe(0);
   });
   it("counts used, pending and left", () => {
     const b = balance(3, [leave({ status: "approved", session_ids: ["a", "b"] }), leave({ status: "pending" }), leave({ status: "rejected" }), leave({ kind: "missed", status: "approved", session_ids: [] }), leave({ kind: "early", status: "approved" })]);
-    expect(b).toEqual({ allowance: 3, used: 3, pending: 1, left: 0 });
+    expect(b).toEqual({ allowance: 3, used: 2, pending: 1, left: 1 });
     expect(balance(1, [leave({ status: "approved", session_ids: ["a", "b"] })]).left).toBe(0);
   });
   it("flags over the limit (never blocks)", () => {
@@ -212,7 +212,17 @@ describe("visits and case tallies", () => {
   const s = { id: "s", start: "08:00", end: "10:00", cancelled: false };
   const base = { assignment: a, today: "2026-11-16", log: null, attended: false, onLeave: false, session: s };
   it("works out each visit's state", () => {
-    expect(visitState(base)).toBe("missed");
+    // Nobody marked them: it waits. Only the admin's Absent (or a logged one) counts against them.
+    expect(visitState(base)).toBe("due");
+    expect(toVisit(base).notMarked).toBe(true);
+    expect(owesCases(toVisit(base))).toBe(false);
+    expect(visitState({ ...base, markedAbsent: true })).toBe("absent");
+    expect(visitState({ ...base, markedAbsent: true, today: a.date })).toBe("absent");
+    expect(visitState({ ...base, markedAbsent: true, sent: "waiting" })).toBe("absent");
+    expect(visitState({ ...base, markedAbsent: true, onLeave: true })).toBe("on_leave");
+    expect(toVisit({ ...base, markedAbsent: true }).notMarked).toBeUndefined();
+    expect(toVisit({ ...base, attended: true }).notMarked).toBeUndefined();
+    expect(toVisit({ ...base, sent: "waiting" }).notMarked).toBeUndefined();
     expect(visitState({ ...base, attended: true })).toBe("due");
     expect(visitState({ ...base, log: { cases: 2, absent: false, note: null } })).toBe("done");
     expect(visitState({ ...base, log: { cases: 0, absent: true, note: null } })).toBe("absent");
@@ -226,12 +236,12 @@ describe("visits and case tallies", () => {
     const visits = [
       toVisit({ ...base, log: { cases: 3, absent: false, note: null } }),
       toVisit({ ...base, assignment: { ...a, id: "a2" }, attended: true }), // attended, log not sent: counts cases per visit
-      toVisit({ ...base, assignment: { ...a, id: "a3" } }), // missed: nothing
+      toVisit({ ...base, markedAbsent: true, assignment: { ...a, id: "a3" } }), // absent: nothing
       toVisit({ ...base, assignment: { ...a, id: "a4" }, session: null }), // due but never attended: nothing
     ];
     const q = quotaOf({ base: 7, extras: [{ count: 2, note: "paid 12 Nov", created_at: "2026-11-12T00:00:00Z" }], visits, casesPerVisit: 2, attended: new Set(["a2"]), done: 3 });
     expect(q).toMatchObject({ base: 7, total: 9, done: 3, pending: 4 });
     expect(q.extras).toEqual([{ count: 2, note: "paid 12 Nov", at: "2026-11-12T00:00:00Z" }]);
-    expect(visitTally(visits)).toEqual({ planned: 4, done: 1, absent: 0, missed: 1, due: 2 });
+    expect(visitTally(visits)).toEqual({ planned: 4, done: 1, absent: 1, missed: 0, due: 2 });
   });
 });

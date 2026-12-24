@@ -28,7 +28,7 @@ export function leave(home = "/practise"): void {
 export function Page({ home, right, children, ...rest }: Omit<ScreenProps, "top" | "safeTop"> & { home?: string; right?: React.ReactNode }) {
   return (
     <>
-      <OwnHeader />
+      <OwnHeader drags />
       <Screen safeTop top={<BackBar home={home} right={right} />} gap={space[5]} {...rest}>
         {children}
       </Screen>

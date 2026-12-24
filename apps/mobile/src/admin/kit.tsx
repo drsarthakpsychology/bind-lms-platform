@@ -5,7 +5,7 @@
  * ActionBar, ConfirmSheet, OptionRow, Facts, Notice, Avatar, DayBars.
  * Nothing in src/ds is changed.
  */
-import { Check as CheckIcon, Search, X } from "lucide-react-native";
+import { Check as CheckIcon, MoreVertical, Search, X } from "lucide-react-native";
 import * as React from "react";
 import { AccessibilityInfo, Pressable, ScrollView, TextInput, View, type StyleProp, type ViewStyle } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
@@ -16,9 +16,9 @@ import type { UseQueryResult } from "@tanstack/react-query";
 
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
-import { Button, Field, Sheet, TabRow, T } from "@/ds";
+import { Button, Field, IconButton, Row, RowList, Sheet, TabRow, T } from "@/ds";
 import { PlainLoaded as DsLoaded } from "./ui";
-import { Press, PressFeel, presets, springs, Swap, usePressScale } from "@/motion";
+import { dur, Press, PressFeel, presets, springs, Swap, usePressScale } from "@/motion";
 import { usePressLock } from "@/ds/press-lock";
 import { haptic } from "@/lib/haptics";
 import { layout, space, type as scale, useTheme, type Palette } from "@/theme";
@@ -220,14 +220,17 @@ export function Check({ on, onPress, label, testID }: { on: boolean; onPress: ()
  * the thumb is (the screen's pinned footer): the count, then the actions,
  * then Clear.
  */
-export function ActionBar({ count, onClear, children, testID, noun = "students" }: { count: number; onClear: () => void; children?: React.ReactNode; testID?: string; /** What is picked, for screen readers: "students", "people", "answers". */ noun?: string }) {
+export function ActionBar({ count, onClear, children, testID, noun = "students", menu }: { count: number; onClear: () => void; children?: React.ReactNode; /** The rarer actions, under three dots beside Clear. */ menu?: (MenuItem | false | null | undefined)[]; testID?: string; /** What is picked, for screen readers: "students", "people", "answers". */ noun?: string }) {
   return (
     <View testID={testID} accessibilityLabel={`Actions for the ${count} selected ${noun}`} style={{ gap: space[2] }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <T v="bodyStrong" num>
           {count} selected
         </T>
-        <Button kind="text" label="Clear" onPress={onClear} testID="action-clear" />
+        <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <Button kind="text" label="Clear" onPress={onClear} testID="action-clear" />
+          {menu ? <MoreMenu items={menu} title={`More for ${count} selected`} testID="action-more" /> : null}
+        </View>
       </View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>{children}</View>
     </View>
@@ -263,6 +266,55 @@ export function SmallButton({ label, onPress, icon, busy, danger, testID }: { la
       )}
     </Pressable>
     </PressFeel>
+  );
+}
+
+/** One line of a three dots menu. A dangerous one is red and must ask first (open a ConfirmSheet). */
+export type MenuItem = { label: string; meta?: string; onPress: () => unknown; danger?: boolean; testID?: string };
+
+/**
+ * The three dots: rare and dangerous actions, out of the way, in one sheet of
+ * plain rows. The menu closes on a press and the action runs. Falsy items are
+ * left out; with nothing left there are no dots at all.
+ */
+export function MoreMenu({ items, title = "More", label, testID = "more-menu" }: { items: (MenuItem | false | null | undefined)[]; title?: string; /** For screen readers, when there is more than one on a screen. */ label?: string; testID?: string }) {
+  const c = useTheme();
+  const [open, setOpen] = React.useState(false);
+  const list = items.filter((x): x is MenuItem => !!x);
+  if (!list.length) return null;
+  const pick = (x: MenuItem) => {
+    setOpen(false);
+    // Wait until this sheet is gone, the action may open the next: iOS shows one at a time, and two at once flicker on Android.
+    setTimeout(() => void x.onPress(), dur.sheetOut + 100);
+  };
+  return (
+    <>
+      <IconButton label={label ?? title} onPress={() => setOpen(true)} testID={testID}>
+        <MoreVertical size={20} color={c.ink} />
+      </IconButton>
+      <Sheet open={open} onClose={() => setOpen(false)} title={title} testID={`${testID}-sheet`}>
+        <RowList>
+          {list.map((x) => (
+            <Row key={x.label} title={x.label} meta={x.meta} danger={x.danger} chevron={false} onPress={() => pick(x)} testID={x.testID} />
+          ))}
+        </RowList>
+      </Sheet>
+    </>
+  );
+}
+
+/** The same idea inside a sheet that is already open: "More" unfolds the rarer actions in place, so no second sheet lands on the first. */
+export function MoreRows({ items, testID = "more-rows" }: { items: (MenuItem | false | null | undefined)[]; testID?: string }) {
+  const [open, setOpen] = React.useState(false);
+  const list = items.filter((x): x is MenuItem => !!x);
+  if (!list.length) return null;
+  if (!open) return <Button kind="text" full label="More" onPress={() => setOpen(true)} testID={testID} />;
+  return (
+    <RowList>
+      {list.map((x) => (
+        <Row key={x.label} title={x.label} meta={x.meta} danger={x.danger} chevron={false} onPress={() => void x.onPress()} testID={x.testID} />
+      ))}
+    </RowList>
   );
 }
 

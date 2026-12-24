@@ -157,7 +157,7 @@ export function StudentLectures({ id, name }: { id: string; name: string }) {
       void qc.invalidateQueries({ queryKey: ["admin"] });
       const still =
         !give && after.held.some((h) => ids.includes(h.id))
-          ? " It stays open through their cohort."
+          ? " It stays open through their batch."
           : "";
       setSaid({
         line: `${isUndo ? "Undone" : give ? `Given: ${title}` : `Taken away: ${title}`}. Saved. ${first} now has ${plural(after.openCount)}.${still}`,
@@ -210,7 +210,7 @@ export function StudentLectures({ id, name }: { id: string; name: string }) {
               <Locked>
                 <Button
                   kind="quiet"
-                  label="Give a lecture their cohort doesn't have"
+                  label="Give a lecture their batch doesn't have"
                   onPress={() => setGiving(true)}
                   testID="give-open"
                 />
@@ -311,7 +311,7 @@ export function CohortLectures({ id }: { id: string }) {
   }
 
   return (
-    <Loaded q={q} what="this cohort's lectures" skeleton={<RowsSkeleton rows={5} />}>
+    <Loaded q={q} what="this batch's lectures" skeleton={<RowsSkeleton rows={5} />}>
       {(d) => (
         <View style={{ gap: space[4] }} testID="cohort-lectures">
           <T v="bodyStrong" testID="cohort-lectures-count">

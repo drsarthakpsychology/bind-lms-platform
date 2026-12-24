@@ -18,10 +18,11 @@ import { strengthsOut } from "./views/courses";
 export async function loadProgress(profile: Profile): Promise<Progress> {
   const [mine, flags, blocks] = await Promise.all([loadMyCourses(profile, profile.scope), readFlags(), profile.role === "student" ? loadMyBlocks(profile.id) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] })]);
   const studyOpen = profile.role === "admin" || gateFailure(profile, { path: "/study", flag: "learn" }, blocks, flags) === null;
+  const learn = studyOpen ? myLearnState() : Promise.resolve(null);
   const [models, state, strengths] = await Promise.all([
     Promise.all(mine.map((c) => loadCourseOverview(c.id, profile))),
-    studyOpen ? myLearnState() : Promise.resolve(null),
-    studyOpen ? getStrengthsWeaknesses(profile.id) : Promise.resolve(EMPTY_STRENGTHS),
+    learn,
+    studyOpen ? getStrengthsWeaknesses(profile.id, undefined, learn) : Promise.resolve(EMPTY_STRENGTHS),
   ]);
   const today = istToday();
   const days = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13)).map((day) => ({ day, xp: state?.history[day] ?? 0 }));

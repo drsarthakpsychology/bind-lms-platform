@@ -12,6 +12,7 @@ import type { ClinicBatch, ClinicBatchTimes, ClinicBuildTeamsBody, ClinicTeam, C
 import type { TeamMessageBody, TeamMessageResult } from "@/lib/clinic/teams";
 import { cn } from "@/lib/utils";
 import { Block, Empty, Field, More, Notice, Rows, RowItem, Tag, btn, control } from "../../_v2/kit";
+import { MoreMenu } from "../../_v2/more-menu";
 import { NotDoingOpd, type AddToOpd } from "./not-doing-opd";
 import { WEEKDAY_SHORT, clock12, messageLine, scheduleSyncLine } from "./teams-logic";
 
@@ -255,11 +256,6 @@ function TeamRow({ team, teams, times, cohortId, change, message, canWrite, hit,
           {!team.leadId ? <Tag tone="warn">Pick a lead</Tag> : null}
           {team.small ? <Tag>Small</Tag> : null}
           {team.big ? <Tag tone="warn">Over 7</Tag> : null}
-          {canWrite && !renaming ? (
-            <button type="button" className={btn.ghost} onClick={() => setRenaming(true)}>
-              Rename
-            </button>
-          ) : null}
           {canWrite && !renaming && team.members.length ? (
             <button type="button" className={btn.ghost} onClick={() => setMessaging((m) => !m)}>
               Message team
@@ -270,10 +266,12 @@ function TeamRow({ team, teams, times, cohortId, change, message, canWrite, hit,
               Add student
             </button>
           ) : null}
-          {canWrite && !team.members.length ? (
-            <button type="button" disabled={pending !== null} className={btn.ghost} onClick={() => setAsk({ kind: "delete" })}>
-              Delete team
-            </button>
+          {canWrite && !renaming ? (
+            <MoreMenu
+              label={`More for ${team.name}`}
+              disabled={pending !== null}
+              items={[{ label: "Rename", onSelect: () => setRenaming(true) }, !team.members.length && { label: "Delete team", meta: "Nobody is in it.", danger: true, onSelect: () => setAsk({ kind: "delete" }) }]}
+            />
           ) : null}
         </span>
       </div>

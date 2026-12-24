@@ -1,10 +1,12 @@
 import { usePathname } from "expo-router";
 import * as React from "react";
 import { Modal } from "react-native";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import type { Home } from "@/api/contract";
 import { keys, queryClient, useAchievements, useMe } from "@/api/queries";
 import { api } from "@/auth";
+import { useWindow, WindowToast } from "@/ds";
 import { prefs } from "@/lib/storage";
 import { pushOnce } from "@/api/prefetch";
 import { ThemeProvider } from "@/theme";
@@ -84,10 +86,13 @@ export function MomentHost() {
     return () => clearTimeout(id);
   }, [path]);
   const close = React.useCallback(() => closeMoment(), []);
+  // Not over the PIN screen: it waits, and shows after the PIN.
+  const win = useWindow(!!now);
   return (
     <>
       {me.data?.access?.can.achievements ? <CertificateWatch /> : null}
-      <Modal visible={!!now} transparent animationType="none" statusBarTranslucent onRequestClose={close}>
+      <Modal visible={!!now && !win.hold} transparent animationType="none" statusBarTranslucent onRequestClose={close}>
+        <GestureHandlerRootView style={{ flex: 1 }}>
         {now?.kind === "cert" ? (
           <ThemeProvider force="dark">
             <CertificateMoment key={now.cert.credentialId} cert={now.cert} onClose={close} onShare={(c) => {
@@ -100,6 +105,8 @@ export function MomentHost() {
         ) : now?.kind === "streak" ? (
           <StreakPanel days={now.days} onClose={close} />
         ) : null}
+        <WindowToast id={win.id} />
+        </GestureHandlerRootView>
       </Modal>
     </>
   );

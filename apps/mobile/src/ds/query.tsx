@@ -73,7 +73,7 @@ export function StillTrying({ failed }: { failed: boolean }) {
  * error. It opens by itself when the internet is back (the read is waiting).
  */
 export function WaitingForInternet({ onRetry }: { onRetry: () => void }) {
-  return <EmptyState mood="wait" title="This opens when you are back online" body="Everything you opened before is saved on this phone." action={{ label: "Try now", onPress: onRetry }} testID="waiting-online" />;
+  return <EmptyState soch="offline" mood="wait" title="This opens when you are back online" body="Everything you opened before is saved on this phone." action={{ label: "Try now", onPress: onRetry }} testID="waiting-online" />;
 }
 
 /**
