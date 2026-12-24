@@ -266,7 +266,9 @@ describe("the last skimmed screens", () => {
     await waitFor(() => expect(screen.getByTestId("mock-saved")).toBeTruthy());
     await waitFor(() => expect(screen.getByTestId("end-score")).toBeTruthy());
     // Reviewing "Blank" steps through the blank ones only.
-    await fireEvent.press(screen.getByText(/^Blank \d+/));
+    await fireEvent.press(screen.getByTestId("mock-filter"));
+    await fireEvent.press(await screen.findByText(/^Blank \d+/));
+    await fireEvent.press(screen.getByTestId("mock-filter-apply"));
     await press("mock-review-1");
     await waitFor(() => expect(screen.getByTestId("mock-review-prev").props.accessibilityState).toMatchObject({ disabled: true }));
   });

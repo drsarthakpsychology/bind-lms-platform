@@ -222,7 +222,8 @@ const ARTICLE = new Set(["a", "an", "the", "any"]);
 function read(text: string): { raw: string[]; stems: string[]; neg: boolean[] } {
   const raw: string[] = [];
   const neg: boolean[] = [];
-  for (const clause of text.split(/(?<=[.?!;:,])\s+|\n+/)) {
+  // No lookbehind here: some phones cannot read it and the app would not open.
+  for (const clause of text.replace(/([.?!;:,])\s+/g, "$1\n").split(/\n+/)) {
     const w = wordsOf(clause);
     w.forEach((x, i) => {
       raw.push(x);

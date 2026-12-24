@@ -45,7 +45,7 @@ export async function changeSignIn(db: SupabaseClient, actor: { id: string; emai
   }
 
   const roll = rollFrom(change.rollNumber);
-  if (!roll) return { ok: false, code: "invalid", message: "Use letters, numbers and - only, for example VIBHA-000131." };
+  if (!roll) return { ok: false, code: "invalid", message: "Use only letters, numbers and the hyphen, for example VIBHA-000131." };
   if (p.roll_number === roll) return { ok: true, changed: false, logged: true, note: null };
   const taken = await db.from("profiles").select("id").eq("roll_number", roll).limit(1);
   if (taken.error) return { ok: false, code: "failed", message: NOT_SAVED };

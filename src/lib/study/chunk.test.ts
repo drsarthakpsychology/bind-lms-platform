@@ -27,11 +27,13 @@ describe("parts of a section", () => {
       for (const w of t.replace(/\[(core|extra)\]/g, "").replace(/\*/g, "").split(/\s+/)) if (w) m.set(w, (m.get(w) ?? 0) + 1);
       return m;
     };
+    const lost: string[] = [];
     for (const { at, s, out } of all) {
       const before = bag(flat(s.blocks.filter((b) => !["recall", "viva", "mcq"].includes(b.t))));
       const after = bag(out.chunks.map((c) => `${c.quiet ? "" : c.title} ${flat(c.blocks)}`).join(" "));
-      for (const [w, n] of before) expect(after.get(w) ?? 0, `${at}: "${w}"`).toBeGreaterThanOrEqual(n);
+      for (const [w, n] of before) if ((after.get(w) ?? 0) < n) lost.push(`${at}: "${w}"`);
     }
+    expect(lost).toEqual([]);
   });
 
   it("each part has one heading, printed once, and at most one activity of its own", () => {

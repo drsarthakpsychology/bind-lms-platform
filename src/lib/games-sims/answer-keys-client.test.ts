@@ -6,6 +6,7 @@
  * reference in the browser, so the walk stops at both). If any chain reaches
  * one of the modules below, the answers would ship in the page's JavaScript.
  */
+import { hasDirective } from "@/lib/strip-comments";
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -35,7 +36,7 @@ function resolve(from: string, spec: string): string | null {
   return null;
 }
 
-const directive = (src: string, d: string) => new RegExp(`^(\\s*(//[^\\n]*\\n|/\\*[\\s\\S]*?\\*/))*\\s*["']${d}["']`).test(src);
+const directive = hasDirective;
 
 /** Value imports of a file (type-only imports and re-exports are left out). */
 function valueImports(src: string): string[] {

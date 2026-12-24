@@ -38,7 +38,8 @@ it("both batches show, OPD to approve first, sessions before what waits", async 
   expect(screen.getByText("Dev needs an OPD day, Batch 2")).toBeTruthy();
   expect(screen.queryByText(/Old/)).toBeNull();
   await wf(() => expect(screen.getAllByText(/Class 9/).length).toBeGreaterThan(0));
-  const order = JSON.stringify(screen.toJSON());
+  // The words in the order they stand on the page.
+  const order = screen.getAllByText(/Approve OPD|Class 9|Requests, Batch 1/).map((n) => [n.props.children].flat().join("")).join("|");
   expect(order.indexOf("Approve OPD")).toBeLessThan(order.indexOf("Class 9"));
   expect(order.indexOf("Class 9")).toBeLessThan(order.indexOf("Requests, Batch 1"));
   await fireEvent.press(screen.getByTestId("todo-needs-day-b"));
