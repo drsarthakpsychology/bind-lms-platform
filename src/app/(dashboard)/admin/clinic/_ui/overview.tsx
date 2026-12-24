@@ -11,7 +11,7 @@ import { StartButton, type ToolsApi } from "./attendance-tools";
 import { StartBanner } from "./start-banner";
 import { DayControl, SessionActions, type SessionDayActions } from "./session-day";
 import { SessionQuickEdit, UndoProvider } from "./session-calendar";
-import { AddSessionButton, CalendarButton } from "./home-dialogs";
+import { AddSessionButton, CalendarButton, CalendarOnPage } from "./home-dialogs";
 import { comingUp, currentSession } from "./home-logic";
 import { NowTile } from "./now-tile";
 import { BlocksSwitch } from "@/components/ds/v2";
@@ -60,11 +60,13 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
   // OPD has no code: its page is the list to mark.
   const curHref = cur ? (isOpdKind(cur.kind) || (cur.tracking?.ready && cur.tracking.state === "not_started") ? `/admin/clinic/session/${cur.id}${q}` : `/admin/clinic/session/${cur.id}/code${q}`) : null;
   const next = calendar?.sessions ? comingUp(calendar.sessions, day) : [];
+  const month = calendar ? { month: calendar.month, date: day, today: data.today, sessions: calendar.sessions, days: data.sessionDays ?? [], base: `/admin/clinic?${cohortPart}`, view: calendar.view, cohorts: data.cohorts } : null;
   return (
     <UndoProvider>
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
       {isToday ? <StartBanner sessions={data.sessions} today={data.today} canWrite={data.canWrite} track={track} q={q} /> : null}
-      {isToday ? <BlocksSwitch next={<NowTile s={cur} href={curHref} now={now ?? 0} />} old={null} /> : null}
+      {/* From 1280px today's list is right there with the same count and Show code, so the tile would say it twice. */}
+      {isToday ? <BlocksSwitch next={<div className="xl:hidden"><NowTile s={cur} href={curHref} now={now ?? 0} /></div>} old={null} /> : null}
       <nav aria-label="Clinic" className="flex min-w-0 flex-wrap gap-2" data-testid="clinic-quick">
         <BlocksSwitch next={null} old={curHref ? (
           <Link href={curHref} className={btn.ink}>
@@ -75,7 +77,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
             No session today
           </span>
         )} />
-        {calendar ? <CalendarButton month={calendar.month} date={day} today={data.today} sessions={calendar.sessions} days={data.sessionDays ?? []} base={`/admin/clinic?${cohortPart}`} view={calendar.view} cohorts={data.cohorts} open={calendar.open} /> : null}
+        {month ? <CalendarButton {...month} open={calendar?.open} /> : null}
         {data.canWrite && actions && data.cohortId ? <AddSessionButton cohortId={data.cohortId} date={day >= data.today ? day : data.today} today={data.today} last={data.lastSession ?? null} add={actions.addSession} /> : null}
         {/* Blocks: OPD, requests and attendance are the tabs right above. */}
         <Link href={`/admin/clinic/opd-board${q}`} data-in-tabs className={btn.quiet}>
@@ -109,6 +111,8 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
           </Link>
         </p>
       ) : null}
+      {/* 1280px and up: the day on the left, the month and what comes next on the right. */}
+      <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-section)]", (month || next.length) && "xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:items-start xl:gap-12")}>
       <Block title={isToday ? "Today" : dayLong(day)}>
         {data.pendingLeave || data.logsDue || late(data.sessions) ? (
           <p className="mb-3 flex min-w-0 flex-wrap gap-x-4 gap-y-1 type-small type-num [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center lg:[&>a]:min-h-0">
@@ -181,6 +185,8 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
           <Empty>{isToday ? "No sessions today." : "No sessions on this day."}{write ? " Press Add session to add one." : ""}</Empty>
         )}
       </Block>
+      <div className={cn("flex min-w-0 flex-col gap-[var(--ds-section)]", !next.length && "hidden xl:flex")}>
+      {month ? <CalendarOnPage {...month} /> : null}
       {next.length ? (
         <Block title="Coming up">
           <Rows label="Coming up">
@@ -194,6 +200,8 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
           </Rows>
         </Block>
       ) : null}
+      </div>
+      </div>
     </div>
     </UndoProvider>
   );
