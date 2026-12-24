@@ -145,7 +145,7 @@ export function KitForm({
     clearTimeout(timer.current);
     setAt(i);
     requestAnimationFrame(() => {
-      topRef.current?.scrollIntoView({ block: "nearest" });
+      topRef.current?.scrollIntoView?.({ block: "nearest" });
       // With a mouse and keyboard, start in the box. On a phone the keyboard waits for a tap.
       const box = window.matchMedia?.("(pointer: fine)").matches ? formRef.current?.querySelector<HTMLElement>("[data-q] input, [data-q] textarea") : null;
       (box ?? topRef.current)?.focus({ preventScroll: true });

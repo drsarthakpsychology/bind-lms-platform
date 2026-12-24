@@ -238,7 +238,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
   React.useEffect(() => (pin ? () => pin(null) : undefined), [pin]);
 
   return (
-    <View style={{ gap: space[6] }} testID={testID}>
+    <View style={{ gap: space[6] }} testID={pin ? undefined : testID}>
       {steps > 1 ? (
         <View style={{ gap: space[2] }}>
           <T v="small" tone="muted" num accessibilityLiveRegion="polite" testID={`${testID}-step-line`}>
