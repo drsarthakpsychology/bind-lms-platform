@@ -135,7 +135,8 @@ export function AddPeopleForm({
   /** Today and Tomorrow are one press; Pick a day opens the date, any day from the start of the batch on. */
   const [first, setFirst] = React.useState<"today" | "tomorrow" | "pick">("today");
   const [day, setDay] = React.useState("");
-  const joins = first === "today" ? localDate(Date.now()) : first === "tomorrow" ? addDays(localDate(Date.now()), 1) : day;
+  const [today] = React.useState(() => localDate(Date.now()));
+  const joins = first === "today" ? today : first === "tomorrow" ? addDays(today, 1) : day;
   // Follows the access until it is touched: a lectures only student has no OPD.
   const [opdPick, setOpdPick] = React.useState<boolean | null>(null);
   const opd = opdPick ?? scope === "full";

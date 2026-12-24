@@ -1,3 +1,4 @@
+import { fireEvent, screen } from "@testing-library/react-native";
 import * as React from "react";
 
 import { go } from "@/api/prefetch";
@@ -5,7 +6,7 @@ import { readMyTravel } from "@/clinic/travel";
 import { OpdDayCard, opdDayData, PdfHowTo } from "@/clinic/opd-day-card";
 import { opdPage } from "@/clinic/safe";
 import { todayItems, type DueItem } from "@/screens/home/assignments-block";
-import { fireEvent, render, screen } from "./utils";
+import { render } from "./utils";
 
 /** The OPD day card: one day, one button for the moment, the steps to Present (the website's rules, src/lib/clinic/opd-day.ts). */
 jest.mock("@/api/prefetch", () => ({ ...jest.requireActual("@/api/prefetch"), go: jest.fn() }));

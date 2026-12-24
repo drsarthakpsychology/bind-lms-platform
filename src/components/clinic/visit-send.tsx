@@ -11,6 +11,7 @@ import type { PatientDetail } from "@/lib/privacy/patient-details";
 import { PdfPickField, SentScreen } from "@/components/forms/kit";
 import type { Answers, FormField } from "@/lib/forms/fields";
 import type { ClinicMyVisitCases, ClinicOpdFileLink, ClinicOpdPaperUpload, ClinicVisitCase, ClinicVisitSendBody, ClinicVisitUploadBody } from "@/lib/app-api/contract";
+import { openFile } from "@/lib/open-file";
 import { cn } from "@/lib/utils";
 import { newId } from "./case-papers";
 import { BATCH_LABEL, PATIENT_DETAILS, cases, dayLong } from "./format";
@@ -105,15 +106,12 @@ function SentRow({ v, maxBytes, actions, put }: { v: ClinicVisitCase; maxBytes: 
             type="button"
             className={cn(textButton, "min-h-11")}
             onClick={async () => {
-              const w = window.open("", "_blank");
-              const r = await actions.link(v.paperId!).catch(() => ({ ok: false as const, error: LOST }));
-              if (r.ok && w) {
-                w.opener = null;
-                w.location.href = r.data.url;
-              } else {
-                w?.close();
-                setErr(r.ok ? "Allow pop-ups to open the PDF." : r.error);
-              }
+              await openFile(async () => {
+                const r = await actions.link(v.paperId!).catch(() => ({ ok: false as const, error: LOST }));
+                if (r.ok) return r.data.url;
+                setErr(r.error);
+                return null;
+              });
             }}
           >
             Open PDF

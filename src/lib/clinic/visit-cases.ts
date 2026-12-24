@@ -368,12 +368,13 @@ function addToLine(lines: Map<string, ClinicOpdSessionLine>, v: ClinicVisit, ite
   else if (!waits) line.left++;
 }
 
+type LateRule = { on_time: boolean; on_time_by: string | null; on_time_at: string | null };
 type AttMemory =
   /** A new row. */
   | { did: "made"; id: string; stamp: string }
   | { did: "out"; id: string; stamp: string }
   /** The admin's Absent, turned into present because they approved it anyway. */
-  | { did: "turned"; id: string; stamp: string; note: string | null; by: string | null }
+  | { did: "turned"; id: string; stamp: string; note: string | null; by: string | null; /** The late rule's columns as they were, when the table has them. */ late?: LateRule }
   | { did: "kept"; why: "present" | "absent" | "no_session" };
 type LogLite = { id: string; cases: number; absent: boolean; note: string | null; updated_at?: string };
 type Before = { id: string } & ReturnType<typeof asBefore>;
@@ -403,8 +404,11 @@ async function givePresent(db: Db, a: AssignmentRow, s: SessionRow | null, actor
   const e = must(await db.from("clinic_attendance").select("*").eq("session_id", s.id).eq("user_id", a.user_id).maybeSingle(), null as AttendanceRow | null);
   if (e && !e.in_at) {
     if (!turn) return { did: "kept", why: "absent" };
+    // Remembered before the change, so Take back can put exactly this back.
+    const { on_time, on_time_by, on_time_at } = e as AttendanceRow & Partial<LateRule>;
+    const was = { note: e.note, by: e.marked_by, ...(trackingOf(s).ready ? { late: { on_time: on_time ?? false, on_time_by: on_time_by ?? null, on_time_at: on_time_at ?? null } } : {}) };
     const done = must(await db.from("clinic_attendance").update({ in_at: new Date(t.startsAt).toISOString(), in_method: "manual", out_at: new Date(t.endsAt).toISOString(), out_method: "manual", note: "Case PDF accepted", marked_by: actor, updated_at: stamp, ...(trackingOf(s).ready ? { on_time: true, on_time_by: actor, on_time_at: stamp } : {}) }).eq("id", e.id).is("in_at", null).select("id"), [] as { id: string }[]);
-    return done.length ? { did: "turned", id: e.id, stamp, note: e.note, by: e.marked_by } : { did: "kept", why: "present" };
+    return done.length ? { did: "turned", id: e.id, stamp, ...was } : { did: "kept", why: "present" };
   }
   if (e?.out_at) return { did: "kept", why: "present" };
   if (e) {
@@ -438,7 +442,7 @@ async function takePresentBack(db: Db, m: AttMemory, now: number): Promise<boole
   const e = must(await db.from("clinic_attendance").select("*").eq("id", m.id).maybeSingle(), null as (AttendanceRow & { updated_at?: string | null }) | null);
   if (!e) return true;
   if (Date.parse(e.updated_at ?? "") !== Date.parse(m.stamp)) return false;
-  if (m.did === "turned") must(await db.from("clinic_attendance").update({ in_at: null, in_method: null, out_at: null, out_method: null, note: m.note, marked_by: m.by, updated_at: new Date(now).toISOString() }).eq("id", m.id), null);
+  if (m.did === "turned") must(await db.from("clinic_attendance").update({ in_at: null, in_method: null, out_at: null, out_method: null, note: m.note, marked_by: m.by, ...(m.late ?? {}), updated_at: new Date(now).toISOString() }).eq("id", m.id), null);
   else if (m.did === "made") must(await db.from("clinic_attendance").delete().eq("id", m.id), null);
   else must(await db.from("clinic_attendance").update({ out_at: null, out_method: null, updated_at: new Date(now).toISOString() }).eq("id", m.id), null);
   return true;

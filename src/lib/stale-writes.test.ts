@@ -113,6 +113,8 @@ const KNOWN: string[] = [
   // The answer of every save is the whole new page (team updates) or the new row (requests), and the screen shows it at once.
   "action lib/clinic/team-update-actions.ts",
   "action lib/clinic/tracking-actions.ts",
+  // Asking for a hint: the hint button reads its own number each time it shows, so no kept page is wrong.
+  "action lib/hints/actions.ts",
   "action lib/history/actions.ts",
   "action lib/prep/written-actions.ts",
   "action lib/study/marks-actions.ts",

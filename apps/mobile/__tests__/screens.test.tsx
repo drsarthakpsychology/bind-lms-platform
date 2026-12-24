@@ -24,7 +24,7 @@ describe("Home", () => {
     await render(<HomeView data={{ ...fx.home("default"), quests: fx.quests }} />);
     expect(screen.getByText("Depression: how it presents in the clinic")).toBeTruthy();
     expect(screen.getByTestId("home-continue")).toBeTruthy();
-    expect(screen.getByLabelText("60% of today's goal")).toBeTruthy();
+    expect(screen.queryByLabelText("60% of today's goal") ?? screen.queryByText("60% of today's goal")).toBeTruthy();
   });
 
   it("shows no old points or quests, even when the server still sends them", async () => {

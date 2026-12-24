@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useBackCloses } from "@/lib/hooks/use-back-closes";
 import { LINKS, NAV } from "./content";
 import s from "./home.module.css";
 
@@ -14,6 +15,7 @@ export function HomeNav() {
   const [open, setOpen] = React.useState(false);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const buttonRef = React.useRef<HTMLButtonElement>(null);
+  useBackCloses(open, () => setOpen(false));
 
   // Close the menu first (unlocks page scroll), then jump to the section.
   const go = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {

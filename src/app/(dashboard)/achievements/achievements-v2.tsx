@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { Check, ChevronRight, Copy, Download, ExternalLink, Share2 } from "lucide-react";
+import { openFile } from "@/lib/open-file";
 import { cn } from "@/lib/utils";
 import { formatDateIST } from "@/lib/format";
 import { MemeArt } from "@/components/reactions/graphics";
@@ -122,11 +123,11 @@ export function AchievementsV2({ earned, progress, rollNumber, siteUrl, ask = nu
     setDownloading(id);
     setMsg(null);
     try {
-      const r = await downloadMyCertificate(id);
-      if (r.url) {
-        // A new tab opened after a wait is often blocked on phones: open it here instead.
-        if (!window.open(r.url, "_blank")) window.location.assign(r.url);
-      } else setMsg(r.error ?? "The download was not made on our side. Try again in a minute.");
+      await openFile(async () => {
+        const r = await downloadMyCertificate(id);
+        if (!r.url) setMsg(r.error ?? "The download was not made on our side. Try again in a minute.");
+        return r.url ?? null;
+      });
     } catch {
       setMsg("The download did not start. Check your internet and try again.");
     } finally {

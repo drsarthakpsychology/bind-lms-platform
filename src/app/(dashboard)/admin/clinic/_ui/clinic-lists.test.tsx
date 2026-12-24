@@ -87,7 +87,7 @@ describe("Trackers", () => {
     const notify = vi.fn(async () => ({ error: null, created: 1, emailed: 0, emailFailed: 0 }));
     render(<Trackers data={trackers} notify={notify} />);
     expect(screen.queryByRole("button", { name: /Message these/ })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Under 80% 1" }));
+    pickFilter("Under 80% 1");
     fireEvent.click(screen.getByRole("button", { name: "Message these 1" }));
     const sheet = within(screen.getByRole("dialog", { name: "Send a message" }));
     expect(sheet.getByText("To students who have attendance under 80%.")).toBeTruthy();
@@ -131,7 +131,7 @@ describe("Leaves allowed", () => {
   it("Tick everyone shown ticks only the students on screen, and the change goes to them", async () => {
     const save = vi.fn(async () => ({ ok: true as const, data: { changed: 1 } }));
     render(<Allowances data={allowances} save={save} canWrite />);
-    fireEvent.click(screen.getByRole("button", { name: "No leaves left 1" }));
+    pickFilter("No leaves left 1");
     fireEvent.click(screen.getByRole("checkbox", { name: "Tick everyone shown" }));
     expect(screen.getByText("For the 1 ticked")).toBeTruthy();
     fireEvent.change(screen.getByRole("textbox", { name: "Leaves" }), { target: { value: "6" } });

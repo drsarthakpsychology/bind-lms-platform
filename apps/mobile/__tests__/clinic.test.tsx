@@ -656,9 +656,11 @@ describe("admin clinic screens", () => {
   it("Today lists the sessions with Start tracking, then Show code, and the clinic places", async () => {
     await render(<AdminClinicScreen />);
     const c = classToday();
-    await wf(() => expect(screen.getByTestId(`a-s-${c.id}-start`)).toBeTruthy());
+    // While the class is on, Start stands in the banner above the card.
+    const startButton = () => (screen.queryByTestId(`a-s-${c.id}-start`) ?? screen.queryByTestId(`clinic-banner-${c.id}-start`))!;
+    await wf(() => expect(startButton()).toBeTruthy());
     expect(screen.queryByTestId(`a-s-${c.id}-code`)).toBeNull();
-    await fireEvent.press(screen.getByTestId(`a-s-${c.id}-start`));
+    await fireEvent.press(startButton());
     await wf(() => expect(screen.getByTestId(`a-s-${c.id}-code`)).toBeTruthy());
     expect(screen.getByTestId("clinic-requests")).toBeTruthy();
     expect(screen.getByTestId("clinic-cohort-c1")).toBeTruthy();

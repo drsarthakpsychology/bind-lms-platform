@@ -44,7 +44,7 @@ describe("KitForm", () => {
   });
 
   it("a wrong or empty server answer never breaks the lists", () => {
-    expect(readMyTravel(null)).toEqual({ ready: true, today: "", days: [], items: [], linked: [], last: null, partners: {} });
+    expect(readMyTravel(null)).toEqual({ ready: true, today: "", days: [], items: [] });
     expect(readAdminTravel({ items: [{ person: null }] }).items[0]!.match).toEqual([]);
   });
 });
