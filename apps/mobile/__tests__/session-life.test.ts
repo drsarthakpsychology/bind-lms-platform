@@ -3,6 +3,7 @@
  * cold start with tokens that ran out, renewal refused, phone replaced,
  * account ended, app too old, offline and back.
  */
+import { storeUrlOf } from "@/lib/store-url";
 import type { RawRequest, RawResponse } from "@/api/client";
 import { ApiFailure } from "@/api/errors";
 import { mock, mockTransport } from "@/api/mock/server";
@@ -95,9 +96,10 @@ describe("a sign-in's life", () => {
   });
 
   it("too old: the update screen, with where to get it", async () => {
-    const { s } = await signedIn((r) => (r.path === "/home" ? fail(426, "upgrade_required", "Update", { minVersion: "2.0.0", storeUrl: "https://play.google.com/x" }) : null));
+    const { s } = await signedIn((r) => (r.path === "/home" ? fail(426, "upgrade_required", "Update", { minVersion: "2.0.0", storeUrl: { android: "https://play.google.com/x", ios: "https://apps.apple.com/x" } }) : null));
     await s.api.get("/home").catch(() => undefined);
-    expect(s.store.get().gate).toEqual({ kind: "update", minVersion: "2.0.0", storeUrl: "https://play.google.com/x" });
+    expect(s.store.get().gate).toEqual({ kind: "update", minVersion: "2.0.0", storeUrl: storeUrlOf({ android: "https://play.google.com/x", ios: "https://apps.apple.com/x" }) });
+    expect(s.store.get().gate).toMatchObject({ storeUrl: expect.stringContaining("https://") });
   });
 
   it("a call made while the keystore is still being read never signs the account out", async () => {

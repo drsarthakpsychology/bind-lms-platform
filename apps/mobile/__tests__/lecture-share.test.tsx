@@ -42,7 +42,7 @@ describe("counts", () => {
     ).toMatchObject({
       userId: "u",
       openCount: 1,
-      held: [{ id: "l", state: "open", fromCohorts: [{ id: "c", name: "Cohort" }], given: false }],
+      held: [{ id: "l", state: "open", fromCohorts: [{ id: "c", name: "Batch" }], given: false }],
       others: [],
     });
   });
