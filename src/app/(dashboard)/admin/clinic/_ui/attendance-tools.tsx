@@ -267,7 +267,7 @@ export function BulkBar({ d, sessionId, picked, api, onDone }: { d: ClinicLiveAt
     });
   const label = (key: string, idle: string) => (busy === key ? "Saving..." : idle);
   return (
-    <div role="region" aria-label="Mark the students picked" className="sticky bottom-3 z-[3] flex min-w-0 flex-col gap-2 rounded-[10px] border-[1.5px] border-foreground bg-background p-3 md:flex-row md:flex-wrap md:items-center">
+    <div role="region" aria-label="Mark the students picked" className="sticky bottom-[calc(var(--nav-h,0px)+0.75rem)] z-20 flex min-w-0 flex-col gap-2 rounded-[10px] border-[1.5px] border-foreground bg-background p-3 md:flex-row md:flex-wrap md:items-center">
       <div className="flex min-w-0 items-center gap-2">
         <span className="mr-auto type-small font-semibold type-num md:mr-2">{picked.length} picked</span>
         <button type="button" disabled={busy !== null} onClick={present} className={btn.primary}>

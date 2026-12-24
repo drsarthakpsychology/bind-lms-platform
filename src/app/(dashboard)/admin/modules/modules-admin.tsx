@@ -204,7 +204,7 @@ export function ModulesAdmin({ modules: fromServer, students, v2 = false, canWri
 
         {canWrite ? (
           selected.size > 0 ? (
-            <section aria-label="Change the selected modules" className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-[3] -mx-4 flex min-w-0 flex-col gap-3 border-t border-[var(--ds-card-line)] bg-background px-4 py-3 md:bottom-0 md:mx-0 md:px-0">
+            <section aria-label="Change the selected modules" className="sticky bottom-[var(--nav-h,0px)] z-[3] -mx-4 flex min-w-0 flex-col gap-3 border-t border-[var(--ds-card-line)] bg-background px-4 py-3 md:bottom-0 md:mx-0 md:px-0">
               <p className="type-small font-semibold type-num">{selected.size} selected</p>
               <div className="flex min-w-0 flex-wrap gap-2">
                 <button type="button" onClick={() => bulk("publish")} disabled={busy} className={btn.ink}>Publish</button>
