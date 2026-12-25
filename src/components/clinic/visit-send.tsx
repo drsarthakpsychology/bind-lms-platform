@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
-import { StatusWord, textButton } from "@/components/ds/parts";
+import { StatusWord, quietButton, textButton } from "@/components/ds/parts";
 import { KitForm, type Hows, type SendResult } from "@/components/forms/kit-form";
 import { DetailsFound } from "@/components/forms/details-found";
 import { clearDraft } from "@/lib/drafts/store";

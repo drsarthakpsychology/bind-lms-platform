@@ -44,8 +44,7 @@ describe("same as last time", () => {
     expect(sameAsLast(last, "2027-01-30")).toEqual({ date: "2027-01-30", partner: "Asha", returnOn: "2027-01-31", returnTime: "18:30", guests: 1, note: null });
     expect(sameAsLast({ ...last, returnOn: null }, "2027-01-30", ["Ravi"])).toMatchObject({ partner: "Ravi", returnOn: null });
   });
-  it("a new form starts with the partner filled in", () => {
-    expect(travelAnswers(undefined, ["Ravi", "Mira"])).toEqual({ with: "Yes", partner: "Ravi, Mira", guests: "0" });
+  it("a new form starts empty: partners the admin linked are shown above it, not asked", () => {
     expect(travelAnswers(undefined)).toEqual({ guests: "0" });
   });
 });
