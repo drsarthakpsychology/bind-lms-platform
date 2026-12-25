@@ -31,6 +31,7 @@ export const DATA_GROUPS: readonly DataGroup[] = [
       t("link_form_submissions", "Forms you filled in", { col: "email" }),
       t("course_requests", "Your requests"),
       t("course_request_addresses", "The postal address you gave", { order: "request_id" }),
+      t("call_bookings", "Calls you booked", { not: ["reminded_at", "client_id"] }),
       t("app_deletion_requests", "Requests to delete your account"),
     ],
   },
@@ -182,7 +183,7 @@ export const LEFT_OUT: readonly string[] = [
 
 /** Tables with a student's rows that are left out, each covered by a line above. The test keeps this list honest. */
 export const LEFT_OUT_TABLES: readonly string[] = [
-  "credential_invites", "account_setup_tokens", "course_request_letters", // sign-in keys, letter drafts
+  "credential_invites", "account_setup_tokens", "course_request_letters", "call_notes", // sign-in keys, letter drafts, the admin's own notes
   "app_push_tickets", "app_reminder_log", "doubt_followups", "ai_case_flags", // technical logs
   "journal_shares", "clinic_teams", "clinic_opd_pairs", // other people
   "clinic_opd_student_staff", "app_roles", "staff_permissions", "sct_panel_members", "master_login_events", // staff notes and staff rights

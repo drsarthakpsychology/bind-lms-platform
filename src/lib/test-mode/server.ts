@@ -297,6 +297,7 @@ const USER_TABLES: readonly [string, string][] = [
   ["clinic_case_logs", "user_id"],
   ["clinic_opd_assignments", "user_id"],
   ["course_requests", "user_id"],
+  ["call_bookings", "user_id"],
 ];
 
 /** Rows the admin made in test mode that live on the test cohort. */

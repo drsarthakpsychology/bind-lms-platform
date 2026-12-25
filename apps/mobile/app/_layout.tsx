@@ -256,6 +256,7 @@ const Navigator = React.memo(function Navigator() {
       <Stack.Screen name="certificates" options={({ route }) => ({ title: "Certificates", ...growOr(route.key ?? route.name, m.push, reduce) })} />
       <Stack.Screen name="record" options={{ title: "My record" }} />
       <Stack.Screen name="requests" options={{ title: "My requests" }} />
+      <Stack.Screen name="calls" options={{ title: "Get help" }} />
       <Stack.Screen name="certificate/[id]" options={{ title: "" }} />
       <Stack.Screen name="verify/[certificateId]" options={{ title: "Verify a certificate" }} />
       <Stack.Screen name="search" options={{ headerShown: false, ...m.overlay }} />

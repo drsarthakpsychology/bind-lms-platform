@@ -43,6 +43,7 @@ const practiseMock: typeof import("@/practise/mock") | null = process.env.EXPO_P
 const labMock: typeof import("./lab") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("./lab") : null;
 // The one page record and the requests on samples (src/course-end/mock.ts), mock builds only.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
+const callsMock: typeof import("@/calls/mock") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("@/calls/mock") : null;
 const courseEndMock: typeof import("@/course-end/mock") | null = process.env.EXPO_PUBLIC_API_MODE === "mock" ? require("@/course-end/mock") : null;
 // The Testing Lab on a sample (./testing), mock builds only.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -285,6 +286,8 @@ async function route(req: RawRequest): Promise<RawResponse> {
   // The one page record, and letter, certificate and data requests (src/course-end/mock.ts).
   const courseEnd = courseEndMock?.courseEndRoute(req, kind);
   if (courseEnd) return courseEnd;
+  const calls = callsMock?.callsRoute(req, kind);
+  if (calls) return calls;
   const journal = journalRoute(req.method, req.path, req.body);
   if (journal) return journal;
 

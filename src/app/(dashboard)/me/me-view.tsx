@@ -1,6 +1,6 @@
 import { MessageCircle } from "lucide-react";
 import type { HubGroup } from "@/components/navigation/v2-config";
-import { MessageCircleQuestion, Settings } from "lucide-react";
+import { MessageCircleQuestion, PhoneCall, Settings } from "lucide-react";
 import { PageFrame, Row, RowList, Section } from "@/components/ds";
 import { HubGroups, HubTileGrid } from "@/components/ds/hub";
 import { MyOpdTeamRow } from "@/components/clinic/my-schedule";
@@ -42,9 +42,10 @@ export function MeView({
   // Blocks: the two things people come for are tiles, help is one list, settings sit with the account.
   const pick = (href: string) => (blocks ? groups.flatMap((g) => g.rows).find((r) => r.href === href) : undefined);
   const tiles = ["/progress", "/achievements"].map(pick).filter((r) => r !== undefined);
+  const calls = pick("/calls");
   const doubts = pick("/doubts");
   const settings = pick("/settings");
-  const moved = new Set([...tiles, doubts, settings].map((r) => r?.href));
+  const moved = new Set([...tiles, calls, doubts, settings].map((r) => r?.href));
   const places = blocks ? groups.map((g) => ({ ...g, rows: g.rows.filter((r) => !moved.has(r.href)) })).filter((g) => g.rows.length) : groups;
   return (
     <PageFrame area="me">
@@ -80,6 +81,7 @@ export function MeView({
           <div className="flex min-w-0 flex-col gap-[var(--ds-section)] @3xl:sticky @3xl:top-[calc(var(--top-h)+var(--ds-5))]">
             <Section id="contact" title={blocks ? "Help" : "Need a hand?"}>
               <RowList>
+                {calls ? <Row href={calls.href} icon={<PhoneCall />} title={calls.label} meta="Book a call, or report a problem" /> : null}
                 {doubts ? <Row href={doubts.href} icon={<MessageCircleQuestion />} title={doubts.label} /> : null}
                 <Row href={whatsappHref} external icon={<MessageCircle />} title="Message us on WhatsApp" meta="Login, video or payment trouble" />
               </RowList>

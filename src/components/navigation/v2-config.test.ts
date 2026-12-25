@@ -56,7 +56,7 @@ describe("v2 hubs", () => {
   });
   it("lecture-only Me has no full-access rows", () => {
     const me = visibleGroups(ME_GROUPS, { scope: "lectures_only" }).flatMap((g) => g.rows.map((r) => r.href));
-    expect(me).toEqual(["/progress", "/achievements", "/achievements#badges", "/me/requests", "/me/care", "/doubts", "/notifications"]);
+    expect(me).toEqual(["/progress", "/achievements", "/achievements#badges", "/me/requests", "/me/care", "/calls", "/doubts", "/notifications"]);
   });
 });
 

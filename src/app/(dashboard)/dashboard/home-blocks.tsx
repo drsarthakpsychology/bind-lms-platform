@@ -1,11 +1,12 @@
 import { SochHello } from "@/components/soch";
 import * as React from "react";
-import { Award, BookOpen, CalendarDays, CalendarX2, ClipboardCheck, Dumbbell, Megaphone, Play, ScanLine, Sparkles, Stethoscope, Users } from "lucide-react";
+import { Award, BookOpen, CalendarDays, CalendarX2, ClipboardCheck, Dumbbell, Megaphone, MessageSquareWarning, PhoneCall, Play, ScanLine, Sparkles, Stethoscope, Users } from "lucide-react";
 
 import { CANT_COME_HREF, MY_CASES_HREF, MY_TEAM_HREF } from "@/components/navigation/blocks-config";
 import { BlockMeter, PageFrame, Row, RowList, Section, Tile, TileBones, TileGrid, TileProgress, tileCols } from "@/components/ds";
 import { OpdDayCard, type OpdDayData } from "@/components/clinic/opd-day-card";
 import { ENDED_STUDENT_LINE } from "@/lib/cohorts/ended";
+import { HELP_WORDS } from "@/lib/calls/words";
 import { cn } from "@/lib/utils";
 import { HomeSaveLine } from "./home-save-line";
 import { Today, type HomeV2Props } from "./home-v2";
@@ -50,6 +51,8 @@ export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" |
   updates?: React.ReactNode;
   /** My lead's newest message: a Tile (UpdateTile), or nothing. */
   teamUpdate?: React.ReactNode;
+  /** Book a call and Report a problem. `call`: when my call is, in words, or null. `open`: calls are taken now. Left out before calls are switched on. */
+  help?: { open: boolean; call: string | null } | null;
   ended?: boolean;
   lecturesOnly?: boolean;
 };
@@ -57,7 +60,7 @@ export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" |
 const UP_ICON = { lecture: Play, study: BookOpen, weak: Dumbbell, daily: Stethoscope } as const;
 const line = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(". ") || undefined;
 
-export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, upNext, tasksRow, sectionOff, clinic, assignments, updates, teamUpdate, ended = false, lecturesOnly = false }: HomeBlocksProps) {
+export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress, allDone, goal, upNext, tasksRow, sectionOff, clinic, assignments, updates, teamUpdate, help, ended = false, lecturesOnly = false }: HomeBlocksProps) {
   const c = clinic && clinic !== "failed" ? clinic : null;
   const scanNow = Boolean(c?.scan?.open);
   const main = allDone
@@ -89,7 +92,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
   // Half-width tiles on a phone. An odd one out would leave a hole, so the last one takes the full row.
   const halves = [opdTile && !opdOnTop, nextClass && !classOnTop, c?.cases, tasks, c?.form, c?.scan && !scanNow, c?.team, c, clinic === "failed", ended || lecturesOnly].filter(Boolean).length;
   const last = halves % 2 ? 2 : 1;
-  const restCells = halves + (last - 1) + (updates ? 2 : 0) + (teamUpdate ? 2 : 0);
+  const restCells = halves + (last - 1) + (updates ? 2 : 0) + (teamUpdate ? 2 : 0) + (help ? 2 : 0);
   // The first row is what is read at a glance (a date that stepped down, my cases, assignments); a message comes under it.
   const more = React.Children.toArray([
     opdOnTop ? null : opdTileNode,
@@ -111,6 +114,8 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
     c ? <Tile key="cant" size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} icon={<CalendarX2 />} title="Leave" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null,
     clinic === "failed" ? <Tile key="failed" size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Try again" /> : null,
     ended || lecturesOnly ? <Tile key="certs" size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null,
+    help && (help.open || help.call) ? <Tile key="call" href={help.call ? "/calls" : "/calls?open=call"} icon={<PhoneCall />} label={help.call ? "Your call" : undefined} title={help.call ?? HELP_WORDS.book} meta={help.call ? undefined : HELP_WORDS.bookMeta} /> : null,
+    help ? <Tile key="problem" size={help.open || help.call ? 1 : 2} href="/calls?open=problem" icon={<MessageSquareWarning />} title={HELP_WORDS.problem} meta={HELP_WORDS.problemMeta} /> : null,
   ]);
   return (
     <PageFrame area="home" width="hub" className="gap-6 md:gap-8">

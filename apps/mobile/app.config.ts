@@ -201,6 +201,7 @@ const base = ({ config }: ConfigContext): ExpoConfig => ({
           { scheme: "https", host: SITE, pathPrefix: "/attendance" },
           { scheme: "https", host: SITE, pathPrefix: "/leave" },
           { scheme: "https", host: SITE, pathPrefix: "/opd" },
+          { scheme: "https", host: SITE, pathPrefix: "/calls" },
           { scheme: "https", host: SITE, pathPrefix: "/me/requests" },
           { scheme: "https", host: SITE, pathPrefix: "/me/record" },
           { scheme: "https", host: SITE, pathPrefix: "/team" },

@@ -29,6 +29,10 @@ import { OpdHomeCard, homeCardOf } from "@/components/clinic/opd-plan-card";
 import { myOpdPlan } from "../opd/actions";
 import { myBatchEnded } from "@/lib/cohorts/ended-server";
 import { ENDED_STUDENT_LINE } from "@/lib/cohorts/ended";
+import { myNextCall } from "@/lib/calls/store";
+import { whenWords } from "@/lib/calls/words";
+import { clinicDb } from "@/lib/clinic/db";
+import { localDate } from "@/lib/clinic/time";
 
 /**
  * Home (plan section 8): one Continue card, today's goal, and the three
@@ -152,13 +156,15 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
   const preview = profile.role === "admin" && viewingAsStudent;
   const lecturesOnly = !preview && profile.scope === "lectures_only";
   const endedP = myBatchEnded();
-  const [home, ended, { clinic, changed, round, keep }, team] = await Promise.all([
+  const [home, ended, { clinic, changed, round, keep }, team, call] = await Promise.all([
     loadHomeModel(profile, { preview }),
     endedP,
     // Lectures only and ended batches have no clinic to come to: nothing is read for them.
     endedP.then(async (over): Promise<Pick<ClinicTiles, "clinic" | "changed" | "round" | "keep">> => (lecturesOnly || over ? { clinic: null, changed: null, round: null, keep: [] } : loadClinicTiles(nowMs()))),
     // My lead's newest message (My team). Nothing shows when there is none, or it did not load.
     endedP.then((over) => (lecturesOnly || over ? null : teamPageAction().catch(() => null))),
+    // The call I booked with the admin (Get help). Not switched on yet: no tiles.
+    myNextCall(clinicDb(), profile.id, nowMs()),
   ]);
   const message = team?.ok ? team.data.updates[0] : undefined;
   return (
@@ -185,6 +191,7 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
             <AssignmentsBlock profile={profile} />
           </React.Suspense>
         }
+        help={call.ready ? { open: call.open, call: call.startsAt ? whenWords(call.startsAt, localDate(nowMs())) : null } : null}
         ended={ended}
         lecturesOnly={lecturesOnly}
       />

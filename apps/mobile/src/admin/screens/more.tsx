@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { pushOnce } from "@/api/prefetch";
 
-import { Activity, Award, BellRing, CircleHelp, ClipboardList, FileCheck, FlaskConical, Gauge, GraduationCap, LogOut, Mail, MailWarning, MessageCircleQuestion, MonitorSmartphone, Radar, Settings, ShieldCheck, ToggleRight, Users, UserX } from "lucide-react-native";
+import { PhoneCall, Activity, Award, BellRing, CircleHelp, ClipboardList, FileCheck, FlaskConical, Gauge, GraduationCap, LogOut, Mail, MailWarning, MessageCircleQuestion, MonitorSmartphone, Radar, Settings, ShieldCheck, ToggleRight, Users, UserX } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -14,6 +14,7 @@ import { adminCalls, useAdminDoubts, usePushPrefs } from "../api";
 import type { AdminPushPrefs } from "../extra";
 import { Avatar, ConfirmSheet, Loaded } from "../kit";
 import { ADMIN_PUSH } from "../push";
+import { useAdminCalls } from "@/calls/api";
 import { isWaiting } from "./doubts";
 import { useAdminRole } from "../role";
 import { startViewAs } from "../view-as";
@@ -34,6 +35,7 @@ export function AdminMoreScreen() {
   const wall = useWallReports();
   const switches = useSwitches();
   const waiting = useAdminDoubts("");
+  const calls = useAdminCalls();
   const test = useTestMode() === "admin";
   const [out, setOut] = React.useState(false);
   const n = (x: number | undefined) => (x ? String(x) : undefined);
@@ -57,6 +59,7 @@ export function AdminMoreScreen() {
       <Group title="Messages">
         <Panel rows>
           <Row title="Messages" meta="Your inbox, and what you sent" icon={<IconDot icon={Mail} />} onPress={() => pushOnce("/admin/messages")} testID="more-messages" />
+          <Row title="Calls" meta="Calls students booked, and your hours" icon={<IconDot icon={PhoneCall} />} trailing={n((calls.data?.toMark.length ?? 0) + (calls.data?.upcoming.length ?? 0))} onPress={() => pushOnce("/admin/calls")} testID="more-calls" />
           <Row title="Doubts and concerns" meta="Questions, private worries and reports" icon={<IconDot icon={MessageCircleQuestion} />} trailing={n((waiting.data?.items.filter(isWaiting).length ?? 0) + (wall.data?.length ?? 0))} onPress={() => pushOnce("/admin/doubts")} testID="more-doubts" />
           {failed.data?.items.length ? <Row title="Failed emails" meta="Emails that did not arrive, and why" icon={<IconDot icon={MailWarning} />} trailing={n(failed.data?.items.length)} onPress={() => pushOnce("/admin/failed-emails")} testID="more-failed" /> : null}
         </Panel>

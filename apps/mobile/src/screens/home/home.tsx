@@ -20,6 +20,7 @@ import { CantCome, CasesTile, CertificatesTile, ClassTile, DoubtsTile, LessonTil
 import { AssignmentsBlock } from "./assignments-block";
 import { useTeamPage } from "@/clinic/team-page";
 import { UpdatesBlock } from "@/clinic/team-updates-block";
+import { HelpTiles } from "@/calls/tiles";
 import { useClinicTiles } from "./use-clinic";
 
 /**
@@ -230,6 +231,7 @@ export function ClinicHome({ data }: { data: HomeData }) {
           <CantCome left={k.day?.leavesLeft} />
         </BlockGrid>
       )}
+      <HelpTiles />
     </>
   );
 }
@@ -257,6 +259,7 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
             <CertificatesTile />
             <DoubtsTile />
           </BlockGrid>
+          <HelpTiles />
         </>
       ) : lecturesOnly ? (
         <>
@@ -269,6 +272,7 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
           <BlockGrid>
             <CertificatesTile />
           </BlockGrid>
+          <HelpTiles />
         </>
       ) : (
         <ClinicHome data={data} />

@@ -184,6 +184,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
     group: "Today",
     tabs: [
       { href: "/admin/submissions", label: "Submissions" },
+      { href: "/admin/calls", label: "Calls" },
       { href: "/admin/doubts", label: "Doubts & concerns" },
       { href: "/admin/sim-review", label: "Practice sessions", hidden: true },
     ],

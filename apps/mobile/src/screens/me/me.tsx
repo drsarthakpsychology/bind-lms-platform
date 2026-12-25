@@ -1,6 +1,6 @@
 
 import { WellbeingExtras } from "@/lab/entries";
-import { ArrowRight, Award, Bell, CircleHelp, FileText, MessageCircleQuestionMark, NotebookPen, Settings, Trophy } from "lucide-react-native";
+import { PhoneCall, ArrowRight, Award, Bell, CircleHelp, FileText, MessageCircleQuestionMark, NotebookPen, Settings, Trophy } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
@@ -199,6 +199,7 @@ export function MeScreen() {
       <Enter i={4}>
         <Group title="Account">
           <Row testID="me-settings" title="Settings" meta="Look, text size, PIN, notifications" icon={<Settings size={20} color={c.ink} />} onPress={() => go("/settings")} />
+          <Row testID="me-calls" title="Get help" meta="Book a call, or report a problem" icon={<PhoneCall size={20} color={c.ink} />} onPress={() => pushOnce("/calls")} />
           <Row testID="me-help" title="Help and about" meta="Message us on WhatsApp" icon={<CircleHelp size={20} color={c.ink} />} onPress={() => pushOnce("/help")} />
         </Group>
       </Enter>

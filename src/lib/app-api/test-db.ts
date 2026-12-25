@@ -90,6 +90,10 @@ class Query implements PromiseLike<Result> {
     this.filters.push((r) => (r[col] ?? null) !== v);
     return this;
   }
+  gt(col: string, v: string) {
+    this.filters.push((r) => String(r[col] ?? "") > v);
+    return this;
+  }
   gte(col: string, v: string) {
     this.filters.push((r) => String(r[col] ?? "") >= v);
     return this;

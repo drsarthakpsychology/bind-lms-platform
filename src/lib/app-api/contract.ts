@@ -3833,3 +3833,25 @@ export type CourseRequestDecideBody = { id: string; decision: CourseRequestDecis
 export type CourseRequestDecideResult = { status: CourseRequestStatus; step: CourseRequestStep | null; message: string };
 /** GET and PUT /admin/course-requests/:id/letter. `saved` false: the draft made from the student's record, not saved yet. */
 export type CourseLetter = { id: string; name: string; purpose: string; addressedTo: string; neededBy: string | null; about: string; body: string; saved: boolean };
+
+/* ------------------------------------------------- calls with the admin (25 Dec 2026) */
+
+export type CallTopic = "study" | "opd" | "attendance" | "app" | "personal" | "other";
+/** booked: coming up. over: its time passed and nobody wrote how it went. */
+export type CallStatus = "booked" | "over" | "done" | "missed" | "cancelled";
+export type MyCall = { id: string; startsAt: string; minutes: number; topic: CallTopic; reason: string; phone: string; status: CallStatus; cancelledBy: "student" | "admin" | null; cancelReason: string | null; canCancel: boolean };
+/** The free times of one day (a day without any is left out). */
+export type CallDay = { date: string; times: { startsAt: string; time: string }[] };
+/** GET /me/calls. `ready` false: not switched on yet. `open` false: the admin takes no calls now. */
+export type MyCalls = { v: 1; ready: boolean; open: boolean; minutes: number; noticeHours: number; phone: string | null; days: CallDay[]; next: MyCall | null; past: MyCall[] };
+/** POST /me/calls. `clientId`: the same one on a second try, so a call is never booked twice. DELETE /me/calls/:id cancels. */
+export type CallBookBody = { startsAt: string; topic: CallTopic; reason: string; phone: string; clientId: string };
+export type AdminCall = MyCall & { userId: string; name: string | null; roll: string | null; /** Only for admins, never for the student. */ note: string | null };
+/** 0 is Sunday. Times are "16:00". */
+export type CallHours = { weekday: number; start: string; end: string };
+export type CallSetup = { minutes: number; noticeHours: number; daysAhead: number; paused: boolean; hours: CallHours[]; daysOff: string[] };
+/** GET /admin/calls. toMark: over, and not written down yet. */
+export type AdminCalls = { v: 1; ready: boolean; canWrite: boolean; today: string; setup: CallSetup; upcoming: AdminCall[]; toMark: AdminCall[]; past: AdminCall[] };
+/** PUT /admin/calls takes a CallSetup. POST /admin/calls/decide takes this; `text` is the reason of a cancel (the student sees it) or the private note. */
+export type CallDecideBody = { id: string; action: "done" | "missed" | "undo" | "cancel" | "note"; text?: string };
+export type CallResult = { message: string };

@@ -40,6 +40,7 @@ export const APP_LINK_PATHS = [
   "/attendance",
   "/leave",
   "/opd",
+  "/calls",
   "/me/requests",
   "/me/record",
   "/team",

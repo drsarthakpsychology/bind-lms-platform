@@ -132,6 +132,7 @@ export function nativeFor(web: string | undefined): string | null {
   if (a === "schedule") return "/clinic/schedule";
   if (a === "team") return "/clinic/team";
   if (a === "attendance") return b === "scan" ? "/clinic/scan" : "/clinic/attendance";
+  if (a === "calls") return q.get("open") === "problem" || q.get("open") === "call" ? `/calls?open=${q.get("open")}` : "/calls";
   if (a === "me" && b === "requests") return "/requests";
   if (a === "me" && b === "record") return "/record";
   if (a === "admin") return adminFor(seg.slice(1));
@@ -148,7 +149,7 @@ const ADMIN_PAGE: Record<string, string> = {
   "submissions": "/admin/review",
   "submissions/written": "/admin/written",
 };
-const SAME_ADMIN = new Set(["clinic", "clinic/requests", "clinic/schedule", "clinic/travel", "clinic/teams", "clinic/team-updates", "clinic/timetable", "clinic/trackers", "students", "people", "doubts", "inbox", "activity"]);
+const SAME_ADMIN = new Set(["clinic", "clinic/requests", "clinic/schedule", "clinic/travel", "clinic/teams", "clinic/team-updates", "clinic/timetable", "clinic/trackers", "students", "people", "calls", "doubts", "inbox", "activity"]);
 
 /** The app screen for a website admin page (the words after /admin); null when the app has none, and the website opens. */
 function adminFor(seg: string[]): string | null {

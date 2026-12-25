@@ -39,6 +39,8 @@ export function lectureOnlyAllowed(pathname: string): boolean {
   if (pathname === "/me") return true;
   // Their own record and their own requests (letter, printed certificate, data).
   if (pathname === "/me/record" || pathname === "/me/requests") return true;
+  // Get help: book a call, report a problem.
+  if (pathname === "/calls") return true;
   // Calm exercises and self-checks.
   if (pathname === "/me/care" || pathname.startsWith("/me/care/")) return true;
   return false;
