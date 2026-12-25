@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { PageFrame } from "@/components/ds";
 import { quietButton } from "@/components/ds/parts";
 import { addDays, dayShort } from "@/components/clinic/format";
 import { DayBlock } from "@/components/clinic/sessions";
+import { blocksOn } from "@/lib/ui/v2-server";
 import { loadToday, loadWeek } from "../_clinic/bridge";
 import { ClinicNotReady } from "../_clinic/not-ready";
 
@@ -15,6 +17,8 @@ export const dynamic = "force-dynamic";
 export default async function SchedulePage({ searchParams }: { searchParams: Promise<{ start?: string }> }) {
   const { start } = await searchParams;
   const valid = start && /^\d{4}-\d{2}-\d{2}$/.test(start) ? start : undefined;
+  // The month on the Clinic page took its place; old links open there on their day.
+  if (await blocksOn()) redirect(valid ? `/clinic?day=${valid}` : "/clinic");
   const [week, today] = await Promise.all([loadWeek(valid), loadToday()]);
   if (!week.ok) {
     return (

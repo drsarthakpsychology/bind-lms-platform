@@ -7,6 +7,7 @@
  * on this page; each stage is marked once it is sent.
  */
 import * as React from "react";
+import Link from "next/link";
 import { ArrowRight, Check, ChevronDown, Clock, LoaderCircle, ShieldAlert, Stethoscope, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -27,9 +28,12 @@ const PLAN_WORD = { core: "Core step", ok: "Fine, not essential", avoid: "Leave 
 const PLAN_TONE = { core: "bg-status-success-bg text-status-success-fg", ok: "bg-status-pending-bg", avoid: "bg-status-alert-bg text-status-alert-fg" } as const;
 const NEED_WORD = { 2: "Needed", 1: "Reasonable", 0: "Not needed now" } as const;
 
-export function WorkupBoard({ w, pending, error, onMove, hints, header, end }: { w: WorkupView; pending: boolean; error: string | null; onMove: Move; hints: React.ReactNode; header: React.ReactNode; end: React.ReactNode }) {
+export function WorkupBoard({ w, pending, error, onMove, hints, header, end, half = null }: { /** Days in a row, on today's case: after the first half the day is done and the rest waits for a tap. Null: straight on. */ half?: number | null; w: WorkupView; pending: boolean; error: string | null; onMove: Move; hints: React.ReactNode; header: React.ReactNode; end: React.ReactNode }) {
   const over = w.stage >= 8;
   const name = (w.opening?.who ?? "The patient").split(",")[0];
+  // Risk and a first diagnosis are in: today counts. Formulation and plan come when the student wants them.
+  const [goOn, setGoOn] = React.useState(false);
+  const rest = half !== null && w.stage === 6 && !goOn;
   const top = React.useRef<HTMLDivElement>(null);
   const last = React.useRef(w.stage);
   React.useEffect(() => {
@@ -46,7 +50,6 @@ export function WorkupBoard({ w, pending, error, onMove, hints, header, end }: {
     <div ref={top} className="space-y-4">
       <header className={cn(card, "space-y-3 p-4 hard-shadow-sm")}>
         {header}
-        <Stepper w={w} />
       </header>
 
       {/* A long case: who it is, the stage and the points stay in view while the page scrolls. */}
@@ -103,7 +106,24 @@ export function WorkupBoard({ w, pending, error, onMove, hints, header, end }: {
         </Stage>
       ) : null}
 
-      {w.formulation ? (
+      {rest ? (
+        <section data-current-stage="" data-half-done className={cn(card, "space-y-3 p-4 hard-shadow-sm")}>
+          <h2 tabIndex={-1} className="text-lg font-bold leading-tight outline-none">
+            Done for today
+          </h2>
+          <p>{half && half > 0 ? `${half} ${half === 1 ? "day" : "days"} in a row.` : "Today counts for your streak."} The formulation and the plan are left. Do them now or any time today, for the full points.</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={btnPrimary} onClick={() => setGoOn(true)}>
+              Finish the full work-up <ArrowRight className="size-4" aria-hidden />
+            </button>
+            <Link href="/practise" className={btnSecondary}>
+              Later
+            </Link>
+          </div>
+        </section>
+      ) : null}
+
+      {w.formulation && !rest ? (
         <Stage n={6} w={w} title="Formulation: the 5 Ps">
           <Formulation w={w} onMove={onMove} pending={pending} />
         </Stage>
@@ -131,23 +151,6 @@ export function WorkupBoard({ w, pending, error, onMove, hints, header, end }: {
 
       {over && w.debrief ? <Debrief w={w} name={name} end={end} /> : null}
     </div>
-  );
-}
-
-function Stepper({ w }: { w: WorkupView }) {
-  return (
-    <ol className="flex flex-wrap gap-1.5" aria-label="Stages">
-      {w.stages.map((s, i) => {
-        const now = i === w.stage;
-        return (
-          <li key={s.id} aria-current={now ? "step" : undefined} className={cn("inline-flex min-h-7 items-center gap-1 rounded-full border-2 px-2 text-xs font-bold", now ? "border-foreground bg-primary text-primary-foreground" : s.done ? "border-foreground bg-card" : "border-dashed border-muted-foreground/60 text-muted-foreground")}>
-            {s.done ? <Check className="size-3" aria-hidden /> : <span className="tabular-nums">{i + 1}</span>}
-            {s.label}
-            <span className="sr-only">{s.done ? ", done" : now ? ", now" : ", to come"}</span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 

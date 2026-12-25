@@ -1,9 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
-import { BackBar, Button, Card, EmptyState, OwnHeader, RowsSkeleton, Screen, T } from "@/ds";
-import { HELD_FIELDS, heldBody, linkedLine, namesTogether, travelAnswers, travelBody, travelErrors, travelFields, type MyTravel, type TravelItem } from "@/forms/travel";
+import { BackBar, Button, Card, EmptyState, OwnHeader, RowsSkeleton, Screen, T, toast } from "@/ds";
+import { messageOf } from "@/api/errors";
+import { haptic } from "@/lib/haptics";
+import { travelWords } from "../opd-day";
+import { HELD_FIELDS, heldBody, linkedLine, namesTogether, sameAsLast, travelAnswers, travelBody, travelErrors, travelFields, type MyTravel, type TravelItem } from "@/forms/travel";
 import { KitForm, sayAnswer, type SendResult } from "@/forms/kit-form";
 import { space } from "@/theme";
 import { ClinicLoaded } from "../loaded";
@@ -16,15 +20,26 @@ export function travelLine(i: Pick<TravelItem, "partner" | "guests" | "returnOn"
   return `${[linked?.length ? `With ${namesTogether(linked)}` : i.partner ? `With ${i.partner}` : "Coming alone", i.guests ? `${i.guests} ${i.guests === 1 ? "guest" : "guests"}` : "", back ? `Back ${back}` : ""].filter(Boolean).join(". ")}.`;
 }
 
+type Open = { date: string; kind: "travel" | "held"; done?: boolean } | null;
+
 /** Travel for each of my days to come, and "I am held up" on the day itself. */
 export function TravelScreen() {
   const q = useMyTravel();
   const qc = useQueryClient();
-  const [open, setOpen] = React.useState<{ date: string; kind: "travel" | "held"; done?: boolean } | null>(null);
+  // From "Running late" on the OPD day card: today's form is there at once.
+  const { late } = useLocalSearchParams<{ late?: string }>();
+  const lateToday = late === "1" && q.data?.days.some((d) => d.date === q.data.today) ? q.data.today : null;
+  const [went, setWent] = React.useState(false);
+  const [picked, setPicked] = React.useState<Open>(null);
+  const open: Open = picked ?? (lateToday && !went ? { date: lateToday, kind: "held" } : null);
+  const setOpen = (o: Open) => {
+    setWent(true);
+    setPicked(o);
+  };
 
   async function send(p: Promise<MyTravel>): Promise<SendResult> {
     qc.setQueryData(travelKey, await p);
-    setOpen((o) => (o ? { ...o, done: true } : o));
+    setOpen(open && { ...open, done: true });
     return { ok: true };
   }
 
@@ -82,9 +97,30 @@ export function TravelScreen() {
                             {x.title}
                           </T>
                         </View>
+                        {travelWords(d.partners?.[x.date] ?? []) ? <T v="bodyStrong">{travelWords(d.partners?.[x.date] ?? [])}</T> : null}
                         {i?.held ? <T v="bodyStrong">{`Held up: ${i.held.reason}. Reaching at ${sayAnswer({ type: "time" }, i.held.newTime)}.`}</T> : null}
                         {i?.filled ? <T>{travelLine(i, d.linked)}</T> : null}
-                        {today ? <Button label={i?.held ? "Change my new time" : "I am held up"} onPress={() => setOpen({ date: x.date, kind: "held" })} testID="travel-held" /> : null}
+                        {today ? <Button label={i?.held ? "Change my new time" : "Running late"} onPress={() => setOpen({ date: x.date, kind: "held" })} testID="travel-held" /> : null}
+                        {!i?.filled && d.last ? (
+                          <>
+                            <T v="small" tone="muted">{`Last time: ${travelLine(d.last, d.linked)}`}</T>
+                            <Button
+                              kind="quiet"
+                              label="Same as last time"
+                              needsServer
+                              onPress={async () => {
+                                try {
+                                  qc.setQueryData(travelKey, await travelCalls.save(sameAsLast(d.last!, x.date, d.linked)));
+                                  haptic.success();
+                                  toast.show("Travel saved.");
+                                } catch (e) {
+                                  toast.show(messageOf(e));
+                                }
+                              }}
+                              testID={`travel-same-${x.date}`}
+                            />
+                          </>
+                        ) : null}
                         <Button kind="quiet" label={i?.filled ? "Change travel details" : "Add travel details"} onPress={() => setOpen({ date: x.date, kind: "travel" })} testID={`travel-add-${x.date}`} />
                       </View>
                     </Card>

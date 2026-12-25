@@ -5,20 +5,26 @@ import { View } from "react-native";
 
 import { ConfirmSheet } from "@/admin/kit";
 import { messageOf } from "@/api/errors";
-import { BackBar, OwnHeader, Button, FieldCard, Label, pebbleShape, QuietEmpty, Screen, Skeleton, SkeletonCard, SkeletonGroup, Stone, T, toast } from "@/ds";
+import { BackBar, BlockLink, OwnHeader, Button, Label, pebbleShape, QuietEmpty, Screen, Skeleton, SkeletonCard, SkeletonGroup, Stone, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { LoadSwap, Press, ProgressRing, RollingNumber } from "@/motion";
 import { AreaProvider, space, useTheme } from "@/theme";
 import { clinicCalls, clinicKeys, useOpd } from "../api";
 import { ClinicLoaded } from "../loaded";
 import type { Batch, OpdPage } from "../contract";
-import { BATCH_NAME, casesLine, inIndia, pct, rangeLabel, relDay, todayIST, visitsNeeded } from "../logic";
+import { api } from "@/auth";
+import { BATCH_NAME, casesLine, inIndia, istParts, minutesOf, pct, rangeLabel, relDay, todayIST, visitsNeeded } from "../logic";
 import { DEFAULT_TIMES, timesLine, useMyTeam } from "../teams";
 import { Line, StoneList, VisitPill } from "../ui";
 import { useMyRound } from "../rounds";
 import type { OpdVisitRound } from "../safe";
 import { go } from "@/api/prefetch";
 import { namesLine, PLAN_WORDS } from "../plan";
+import { travelWords } from "../opd-day";
+import { Closed, OpdDayCard, opdDayData } from "../opd-day-card";
+import { formView } from "../opd-form-logic";
+import { TellAdmin } from "../tell-admin";
+import { WholeSchedule } from "../whole-schedule";
 import { OpdForm, StepFooter, type StepBar } from "../opd-form";
 import { PlanPart } from "./plan-part";
 import { PrefPart, PrefSaveFooter, type PrefSaveBar } from "./pref-part";
@@ -65,7 +71,7 @@ function BatchChoice({ onPick, times }: { onPick: (b: Batch) => void; times: Cli
 
 function VisitRow({ v }: { v: OpdVisitRound }) {
   const today = todayIST();
-  const canSend = v.status === "to_log" || v.status === "today";
+  const canSend = v.status === "to_log" || v.status === "today" || v.status === "unmarked";
   return (
     <Line testID={`visit-${v.id}`}>
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -84,13 +90,14 @@ function VisitRow({ v }: { v: OpdVisitRound }) {
             With {namesLine(v.teamMateNames)}
           </T>
         ) : null}
+        {travelWords(v.travelsWith ?? []) ? <T v="small">{travelWords(v.travelsWith ?? [])}</T> : null}
         {v.note ? (
           <T v="small" tone="muted">
             {v.note}
           </T>
         ) : null}
       </View>
-      {canSend ? <Button small={v.status === "to_log"} kind={v.status === "to_log" ? "primary" : "text"} full={false} label="Send my cases" onPress={() => go("/clinic/papers")} testID={`visit-${v.id}-send`} /> : <VisitPill s={v.status} />}
+      {canSend ? <Button small kind="quiet" full={false} label={v.back ? "Send again" : "Send cases"} onPress={() => go(`/clinic/papers?day=${encodeURIComponent(v.id)}`)} testID={`visit-${v.id}-send`} /> : <VisitPill s={v.status} />}
     </Line>
   );
 }
@@ -137,9 +144,6 @@ export function OpdScreen() {
   const [batch, setBatch] = React.useState<Batch | null>(null);
   const [busy, setBusy] = React.useState(false);
   const c = useTheme();
-  const next = q.data?.visits.find((v) => v.status === "today" || v.status === "upcoming");
-  const due = q.data?.visits.filter((v) => v.status === "to_log").length ?? 0;
-  const field = q.data ? (due ? <FieldCard title={due === 1 ? "1 day to send" : `${due} days to send`} meta="Send your cases and one PDF, the same day if you can." live /> : next ? <FieldCard title={`Next OPD: ${relDay(next.date, todayIST())}`} meta={`${BATCH_NAME[next.batch]}, ${inIndia(rangeLabel(next.start, next.end))}`} /> : null) : null;
   const refresh = () => void qc.invalidateQueries({ queryKey: clinicKeys.all });
   const saveBatch = async (b: Batch) => {
     setBusy(true);
@@ -159,7 +163,7 @@ export function OpdScreen() {
   return (
     <AreaProvider area="home">
       <OwnHeader drags />
-      <Screen area="home" safeTop top={<BackBar home="/home" />} title="My OPD" field={field} footer={formBar ? <StepFooter bar={formBar} /> : prefBar ? <PrefSaveFooter bar={prefBar} /> : undefined} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
+      <Screen area="home" safeTop top={<BackBar home="/home" />} title="My OPD days" footer={formBar ? <StepFooter bar={formBar} /> : prefBar ? <PrefSaveFooter bar={prefBar} /> : undefined} testID="clinic-opd" onRefresh={() => void Promise.all([q.refetch(), round.refetch(), team.refetch()])} refreshing={q.isRefetching}>
         <ClinicLoaded q={q} what="your OPD days" skeleton={<OpdSkeleton />}>
           {(p: OpdPage) => {
             const needed = visitsNeeded(p.total, p.done, p.casesPerVisit);
@@ -170,25 +174,69 @@ export function OpdScreen() {
             // The ONE OPD form (time, dates, more questions, review) replaces the separate round form whenever the server sends the plan.
             const oneForm = Boolean(av && (av.datesSet === false || av.canEdit || av.canEditDetails || av.locked));
             const inTeam = Boolean(team.data?.ready && team.data.team) || published || !!plan;
-            const toLog = p.visits.filter((v) => v.status === "to_log");
-            const coming = p.visits.filter((v) => v.status === "upcoming" || v.status === "today");
-            const past = p.visits.filter((v) => !["upcoming", "today", "to_log"].includes(v.status)).reverse();
+            // The day that matters now is the card on top; the lists hold the others.
+            const now = istParts(api.serverNow());
+            const day = opdDayData(p.visits as OpdVisitRound[], todayIST(api.serverNow()), minutesOf(now.time));
+            const rows = p.visits.filter((v) => v.id !== day?.id);
+            const mustFill = Boolean(oneForm && av && formView(av, round.data) === "fill");
+            const toLog = rows.filter((v) => v.status === "to_log");
+            const coming = rows.filter((v) => v.status === "upcoming" || v.status === "today");
+            const past = rows.filter((v) => !["upcoming", "today", "to_log"].includes(v.status)).reverse();
             return (
               <View style={{ gap: space[5] }}>
-                {oneForm && av ? (
+                {mustFill && av ? (
                   <LoadSwap ready={!roundWait && !team.isPending} skeleton={<RoundSkeleton />}>
                     <OpdForm key={av.editableFrom} a={av} round={round.data ?? null} team={team.data?.ready ? team.data : null} pin={setFormBar} />
                   </LoadSwap>
                 ) : null}
-                {roundWait || (asking && !oneForm) || published ? (
+                {asking && !oneForm ? (
                   <LoadSwap ready={!roundWait} skeleton={<RoundSkeleton />}>
-                    <View style={{ gap: space[5] }}>
-                      {asking && !oneForm ? <PrefPart key={rd!.id} data={round.data} pin={setPrefBar} /> : null}
-                      {published ? <SchedulePart data={round.data} /> : null}
-                    </View>
+                    <PrefPart key={rd!.id} data={round.data} pin={setPrefBar} />
                   </LoadSwap>
                 ) : null}
-                {plan ? <PlanPart plan={plan} /> : null}
+                {day ? (
+                  <View style={{ gap: space[1] }}>
+                    <OpdDayCard d={day} />
+                    {day.travel.length ? <TellAdmin words="Not right? Tell the admin" /> : null}
+                  </View>
+                ) : plan ? (
+                  <PlanPart plan={{ ...plan, schedule: [], updates: [] }} />
+                ) : null}
+                {!p.batch && roundKnown && !rd && !plan ? <BatchChoice onPick={setBatch} times={times} /> : null}
+                {toLog.length ? (
+                  <View style={{ gap: space[2] }}>
+                    <Label>Cases to send</Label>
+                    <StoneList>
+                      {toLog.map((v) => (
+                        <VisitRow key={v.id} v={v} />
+                      ))}
+                    </StoneList>
+                  </View>
+                ) : null}
+                <View style={{ gap: space[2] }}>
+                  <Label>{day ? "Coming up" : "My OPD days"}</Label>
+                  {!p.visits.length ? (
+                    <QuietEmpty sketch="calendar" title="No OPD days yet" body="Your OPD days show here once the admin publishes the timetable." />
+                  ) : coming.length ? (
+                    <StoneList>
+                      {coming.map((v) => (
+                        <VisitRow key={v.id} v={v} />
+                      ))}
+                    </StoneList>
+                  ) : (
+                    <QuietEmpty sketch="calendar" title="No more OPD days for now" body="New days show here when the admin adds them." />
+                  )}
+                </View>
+                {past.length ? (
+                  <View style={{ gap: space[2] }}>
+                    <Label>Done</Label>
+                    <StoneList>
+                      {past.map((v) => (
+                        <VisitRow key={v.id} v={v} />
+                      ))}
+                    </StoneList>
+                  </View>
+                ) : null}
                 <Stone pad={space[5]} testID="opd-cases" onPress={() => go("/clinic/papers")} accessibilityLabel={`${casesLine(p.done, p.total, p.extras)}. Opens My cases`}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: space[5] }}>
                     <View style={{ alignItems: "center", justifyContent: "center" }}>
@@ -223,42 +271,35 @@ export function OpdScreen() {
                     <ChevronRight size={18} color={c.muted} />
                   </View>
                 </Stone>
-                {!p.batch && roundKnown && !rd && !plan ? <BatchChoice onPick={setBatch} times={times} /> : null}
-                {roundWait || published ? null : <TeamPart data={team.data} askHere={!oneForm} />}
-                {toLog.length ? (
-                  <View style={{ gap: space[2] }}>
-                    <Label>Cases to send</Label>
-                    <StoneList>
-                      {toLog.map((v) => (
-                        <VisitRow key={v.id} v={v} />
-                      ))}
-                    </StoneList>
-                  </View>
-                ) : null}
                 <View style={{ gap: space[2] }}>
-                  <Label>My OPD days</Label>
-                  {!p.visits.length ? (
-                    <QuietEmpty sketch="calendar" title="No OPD days yet" body="Your OPD days show here once the admin publishes the timetable." />
-                  ) : coming.length ? (
-                    <StoneList>
-                      {coming.map((v) => (
-                        <VisitRow key={v.id} v={v} />
-                      ))}
-                    </StoneList>
-                  ) : (
-                    <QuietEmpty sketch="calendar" title="No more OPD days for now" body="New days show here when the admin adds them." />
+                  {oneForm && !mustFill ? <BlockLink label="My OPD answers" onPress={() => go("/clinic/availability")} testID="opd-answers" /> : null}
+                  <BlockLink label="Travel" onPress={() => go("/clinic/travel")} testID="opd-travel" />
+                  {published ? (
+                    <Closed title="My team and asking for a change" testID="opd-team-more">
+                      <SchedulePart data={round.data} />
+                    </Closed>
+                  ) : roundWait ? null : (
+                    <TeamPart data={team.data} askHere={!oneForm} />
                   )}
+                  {plan?.updates.length ? (
+                    <Closed title="Changes to my days" testID="opd-changes">
+                      <StoneList testID="opd-plan-changes">
+                        {plan.updates.slice(0, 5).map((u) => (
+                          <Line key={u.id || u.at + u.text}>
+                            <T v="small" style={{ flex: 1 }}>
+                              {u.text}
+                            </T>
+                          </Line>
+                        ))}
+                      </StoneList>
+                    </Closed>
+                  ) : null}
+                  {plan?.schedule?.length ? (
+                    <Closed title="See my days in a calendar" testID="opd-calendar">
+                      <WholeSchedule days={plan.schedule} today={todayIST()} testID="opd-plan-whole" />
+                    </Closed>
+                  ) : null}
                 </View>
-                {past.length ? (
-                  <View style={{ gap: space[2] }}>
-                    <Label>Done</Label>
-                    <StoneList>
-                      {past.map((v) => (
-                        <VisitRow key={v.id} v={v} />
-                      ))}
-                    </StoneList>
-                  </View>
-                ) : null}
               </View>
             );
           }}

@@ -5,12 +5,15 @@ import { useRouter } from "next/navigation";
 import { Award, Download, FileText, FolderDown } from "lucide-react";
 
 import type { Res } from "@/components/clinic/result";
-import { Choices, Row, RowList, Section, StatusWord, SuccessMark } from "@/components/ds";
-import { fieldClass, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
+import { Row, RowList, Section, StatusWord } from "@/components/ds";
+import { SentScreen } from "@/components/forms/kit";
+import { KitForm } from "@/components/forms/kit-form";
+import { labelClass, quietButton, textButton } from "@/components/ds/parts";
 import type { CourseRequest, CourseRequestBody, CourseRequestKind, MyCourseRequests } from "@/lib/app-api/contract";
 import { istDay, longDate } from "@/lib/certificates/kinds";
 import { askedLine, KIND_TITLE, standingLines, stateWords } from "@/lib/course-end/words";
 import { cn } from "@/lib/utils";
+import { DATA_LINE, REQUEST_FIELDS, requestBody, requestHow } from "./request-form";
 
 /**
  * My requests. What was asked for comes first, with where it stands. Under it,
@@ -25,10 +28,10 @@ const TONE = { waiting: "ink", preparing: "ink", ready: "good", declined: "alert
 const formId = () => `cr-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const isOpen = (r: CourseRequest) => r.status === "waiting" || r.status === "preparing";
 
-export function MyRequests({ data, send, cancel }: { data: MyCourseRequests; send: Send; cancel: Cancel }) {
+export function MyRequests({ data, send, cancel, draftFor = null, ask = null }: { /** Open straight on this form (from the Certificates page). */ ask?: CourseRequestKind | null;  data: MyCourseRequests; send: Send; cancel: Cancel; /** Whose unsent answers wait in this browser. */ draftFor?: string | null }) {
   const router = useRouter();
-  const [asking, setAsking] = React.useState<CourseRequestKind | null>(null);
-  const [sent, setSent] = React.useState<string | null>(null);
+  const [asking, setAsking] = React.useState<CourseRequestKind | null>(() => (ask && !data.items.some((r) => r.kind === ask && isOpen(r)) ? ask : null));
+  const [sent, setSent] = React.useState(false);
   const has = (k: CourseRequestKind) => data.items.some((r) => r.kind === k && isOpen(r));
 
   const options: { kind: CourseRequestKind; icon: React.ReactNode; meta: string; open: boolean }[] = [
@@ -37,9 +40,19 @@ export function MyRequests({ data, send, cancel }: { data: MyCourseRequests; sen
     { kind: "data", icon: <FolderDown />, meta: has("data") ? "You have asked for this" : "Everything kept about you, in one file", open: !has("data") },
   ];
 
+  if (sent) {
+    return (
+      <SentScreen title="Sent">
+        <p>You will get a notice when it moves.</p>
+        <button type="button" className={cn(quietButton, "mt-6")} onClick={() => setSent(false)}>
+          See my requests
+        </button>
+      </SentScreen>
+    );
+  }
   return (
     <>
-      {data.items.length ? (
+      {data.items.length && !asking ? (
         <Section title="Asked for">
           <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
             {data.items.map((r) => (
@@ -49,23 +62,18 @@ export function MyRequests({ data, send, cancel }: { data: MyCourseRequests; sen
         </Section>
       ) : null}
 
-      {sent ? (
-        <div role="status" className="ds-success flex min-w-0 items-center gap-3">
-          <SuccessMark size={32} />
-          <p className="type-body font-semibold">{sent}</p>
-        </div>
-      ) : null}
-
       <Section title={asking ? KIND_TITLE[asking] : "Ask for"}>
         {asking ? (
           <AskForm
             key={asking}
             kind={asking}
             standing={data.standing}
+            phone={data.phone ?? null}
             send={send}
+            draftKey={draftFor ? `request:${draftFor}:${asking}` : null}
             onClose={() => setAsking(null)}
             onSent={() => {
-              setSent("Sent. You will get a notice when it moves.");
+              setSent(true);
               setAsking(null);
               router.refresh();
             }}
@@ -77,10 +85,7 @@ export function MyRequests({ data, send, cancel }: { data: MyCourseRequests; sen
                 <li key={o.kind} className="min-w-0">
                   <button
                     type="button"
-                    onClick={() => {
-                      setSent(null);
-                      setAsking(o.kind);
-                    }}
+                    onClick={() => setAsking(o.kind)}
                     className="ds-press -mx-2 flex min-h-16 w-[calc(100%+1rem)] min-w-0 cursor-pointer items-center gap-3 rounded-lg px-2 py-2.5 text-left outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-5 [&_svg]:shrink-0"
                   >
                     {o.icon}
@@ -151,90 +156,29 @@ function Mine({ r, cancel, onChange }: { r: CourseRequest; cancel: Cancel; onCha
   );
 }
 
-function AskForm({ kind, standing, send, onClose, onSent }: { kind: CourseRequestKind; standing?: MyCourseRequests["standing"]; send: Send; onClose: () => void; onSent: () => void }) {
-  const [purpose, setPurpose] = React.useState("");
-  const [addressedTo, setAddressedTo] = React.useState("");
-  const [neededBy, setNeededBy] = React.useState("");
-  const [about, setAbout] = React.useState("");
-  const [delivery, setDelivery] = React.useState<"post" | "collect">("post");
-  const [address, setAddress] = React.useState("");
-  const [phone, setPhone] = React.useState("");
-  const [busy, setBusy] = React.useState(false);
-  const [err, setErr] = React.useState<string | null>(null);
+function AskForm({ kind, standing, phone, send, draftKey, onClose, onSent }: { kind: CourseRequestKind; standing?: MyCourseRequests["standing"]; phone: string | null; send: Send; draftKey: string | null; onClose: () => void; onSent: () => void }) {
   // The same id on a second try, so a form that did arrive is not stored twice.
-  const id = React.useRef<string | null>(null);
-  const today = istDay(new Date());
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (busy) return;
-    const clientId = (id.current ??= formId());
-    const body: CourseRequestBody =
-      kind === "letter"
-        ? { kind, purpose: purpose.trim(), addressedTo: addressedTo.trim(), neededBy: neededBy || null, about: about.trim(), clientId }
-        : kind === "data"
-          ? { kind, clientId }
-          : delivery === "post"
-            ? { kind, delivery, address: address.trim(), phone: phone.trim(), clientId }
-            : { kind, delivery, clientId };
-    setBusy(true);
-    setErr(null);
-    const r = await send(body).catch(() => ({ ok: false as const, error: UNREACHABLE }));
-    setBusy(false);
-    if (!r.ok) return setErr(`Not sent. ${r.error}`);
-    onSent();
-  }
-
+  const [clientId] = React.useState(formId);
+  const [today] = React.useState(() => istDay(new Date()));
   return (
-    <form onSubmit={submit} className="flex min-w-0 flex-col gap-5">
-      {kind === "letter" ? (
-        <>
-          <Box label="What is it for?">
-            <input required maxLength={200} value={purpose} onChange={(e) => setPurpose(e.target.value)} placeholder="Master's in clinical psychology" className={fieldClass} />
-          </Box>
-          <Box label="Who is it written to?">
-            <input required maxLength={200} value={addressedTo} onChange={(e) => setAddressedTo(e.target.value)} placeholder="The admissions office, name of the college" className={fieldClass} />
-          </Box>
-          <Box label="When do you need it? (optional)">
-            <input type="date" min={today} value={neededBy} onChange={(e) => setNeededBy(e.target.value)} className={fieldClass} />
-          </Box>
-          <Box label="A few lines about you">
-            <textarea required rows={5} maxLength={1500} value={about} onChange={(e) => setAbout(e.target.value)} placeholder="What you did here, and what you want to do next" className={cn(fieldClass, "min-h-32 resize-y")} />
-          </Box>
-        </>
-      ) : null}
-      {kind === "certificate" ? (
-        <>
-          <Standing standing={standing} />
-          <Choices label="How do you want it?" options={[{ id: "post", label: "Send by post" }, { id: "collect", label: "I will collect it" }]} value={delivery} onChange={setDelivery} />
-          {delivery === "post" ? (
-            <>
-              <Box label="Full address with PIN code">
-                <textarea required rows={4} maxLength={500} autoComplete="street-address" value={address} onChange={(e) => setAddress(e.target.value)} className={cn(fieldClass, "min-h-28 resize-y")} />
-              </Box>
-              <Box label="Phone number for the delivery">
-                <input required type="tel" minLength={8} maxLength={25} autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} className={fieldClass} />
-              </Box>
-              <p className="type-small text-muted-foreground">Only the admin sees your address.</p>
-            </>
-          ) : null}
-        </>
-      ) : null}
-      {kind === "data" ? <p className="type-body">You get one file with everything VIBHA keeps about you. It opens here for 7 days once the admin approves it.</p> : null}
-      {err ? (
-        <p role="alert" className="type-small text-status-alert-fg [overflow-wrap:anywhere]">
-          {err}
-        </p>
-      ) : null}
-      <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <button type="submit" disabled={busy} aria-busy={busy} className={primaryButton}>
-          {busy ? "Sending" : "Send request"}
-        </button>
-        <button type="button" disabled={busy} onClick={onClose} className={textButton}>
-          Back
-        </button>
-      </div>
-    </form>
+    <div className="flex w-full max-w-xl min-w-0 flex-col gap-6">
+      {kind === "certificate" ? <Standing standing={standing} /> : null}
+      <KitForm
+        fields={REQUEST_FIELDS[kind]}
+        initial={kind === "certificate" && phone ? { phone } : undefined}
+        how={{ ...requestHow(today), address: { ...requestHow(today).address, area: { autoComplete: "street-address" } } }}
+        draftKey={kind === "data" ? null : draftKey}
+        sendLabel="Send request"
+        beforeSend={kind === "data" ? () => <p className="type-body">{DATA_LINE}</p> : undefined}
+        onClose={onClose}
+        onSend={async (a) => {
+          const r = await send(requestBody(kind, a, clientId)).catch(() => ({ ok: false as const, error: UNREACHABLE }));
+          if (!r.ok) return { ok: false, error: `Not sent. ${r.error}` };
+          onSent();
+          return { ok: true };
+        }}
+      />
+    </div>
   );
 }
 
@@ -257,14 +201,5 @@ function Standing({ standing }: { standing?: MyCourseRequests["standing"] }) {
       </dl>
       <p className="type-small text-muted-foreground">You can ask now either way. The admin decides.</p>
     </div>
-  );
-}
-
-function Box({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <label className="flex min-w-0 flex-col gap-1.5">
-      <span className={labelClass}>{label}</span>
-      {children}
-    </label>
   );
 }

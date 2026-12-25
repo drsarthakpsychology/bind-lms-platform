@@ -10,7 +10,8 @@ import { api, session } from "@/auth";
 import { cohortStore } from "@/clinic/api";
 import { addDays, todayIST } from "@/clinic/logic";
 import * as S from "@/clinic/safe";
-import { LeaveScreen, leaveSplit, requestsAndDaysOff } from "@/clinic/screens/leave";
+import { leaveSplit } from "@/clinic/screens/ask";
+import { LeaveScreen, requestsAndDaysOff } from "@/clinic/screens/leave";
 import { ToastHost } from "@/ds/toast";
 import { render } from "./utils";
 

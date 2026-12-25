@@ -10,6 +10,8 @@ import { MemeArt } from "@/components/reactions/graphics";
 import { PageFrame, Section, EmptyLine, quietButton, StatusWord, textButton } from "@/components/ds";
 import { IdleArt } from "@/components/motion/idle-art";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
+import type { MyCourseRequests } from "@/lib/app-api/contract";
+import { standingLines } from "@/lib/course-end/words";
 import { downloadMyCertificate, type MyCredential, type MyProgress } from "./actions";
 
 /** Soft tile colours for a badge's icon. No border: the tile is the only colour on the row. */
@@ -27,6 +29,34 @@ const STATUS_LABEL: Record<MyCredential["status"], string> = {
   issued: "Issued",
   revoked: "Revoked",
 };
+
+/** Ask for my certificate, with what is done so far beside it. Never held back: the admin decides. */
+function AskForCertificate({ mine }: { mine: MyCourseRequests }) {
+  const open = mine.items.find((r) => r.kind === "certificate" && (r.status === "waiting" || r.status === "preparing"));
+  const lines = standingLines(mine.standing);
+  return (
+    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      <div className="min-w-0">
+        {lines.map((l) => (
+          <p key={l.label} className="type-small type-num">
+            <span className="text-muted-foreground">{l.label}: </span>
+            <span className="font-semibold">{l.value}</span>
+          </p>
+        ))}
+        {open ? <p className="type-small font-semibold">You have asked for your certificate.</p> : null}
+      </div>
+      {open ? (
+        <Link href="/me/requests" className={quietButton}>
+          See where it stands
+        </Link>
+      ) : (
+        <Link href="/me/requests?ask=certificate" className={cn(quietButton, "min-h-12")}>
+          Ask for my certificate
+        </Link>
+      )}
+    </div>
+  );
+}
 
 function statusLine(c: MyCredential) {
   if (c.status === "issued") return c.issued_at ? `Issued ${formatDateIST(c.issued_at)}` : "Issued";
@@ -80,7 +110,7 @@ function ShareActions({ credentialId, title, siteUrl }: { credentialId: string; 
  * sheet with its details and share. What is still to earn is a list of rows.
  * Same data and the same download action as before.
  */
-export function AchievementsV2({ earned, progress, rollNumber, siteUrl }: { earned: MyCredential[]; progress: MyProgress[]; rollNumber: string | null; siteUrl: string }) {
+export function AchievementsV2({ earned, progress, rollNumber, siteUrl, ask = null }: { earned: MyCredential[]; progress: MyProgress[]; rollNumber: string | null; siteUrl: string; /** Asking for my certificate, right here. Left out before requests are switched on. */ ask?: MyCourseRequests | null }) {
   const [msg, setMsg] = React.useState<string | null>(null);
   const [downloading, setDownloading] = React.useState<string | null>(null);
   const [openBadge, setOpenBadge] = React.useState<MyCredential | null>(null);
@@ -122,6 +152,7 @@ export function AchievementsV2({ earned, progress, rollNumber, siteUrl }: { earn
             {msg}
           </p>
         ) : null}
+        {ask?.ready && ask.certificate ? <AskForCertificate mine={ask} /> : null}
         {certificates.length ? (
           <ul data-ds-list className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
             {certificates.map((c) => (
@@ -150,7 +181,7 @@ export function AchievementsV2({ earned, progress, rollNumber, siteUrl }: { earn
             ))}
           </ul>
         ) : (
-          <EmptyLine art={<MemeArt sticker="flower-cat" size={72} />} title="No certificates yet">Your certificate shows here once it is given, ready to download and share. You can ask for it any time in My requests.</EmptyLine>
+          <EmptyLine art={<MemeArt sticker="flower-cat" size={72} />} title="No certificates yet">Your certificate shows here once it is given, ready to download and share.</EmptyLine>
         )}
       </Section>
 

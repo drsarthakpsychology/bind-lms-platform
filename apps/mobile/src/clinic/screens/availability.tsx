@@ -17,7 +17,7 @@ export const AVAIL_WORDS = {
   locked: "Choices are locked. Ask the admin to change.",
   long: (max: number) => `More than ${max} days in a row waits for the admin's OK.`,
   waits: (max: number) => `Saved. More than ${max} days in a row waits for the admin's OK.`,
-  title: "Your OPD form",
+  title: "My OPD answers",
   time: "Morning or evening?",
   away: "Dates you cannot come",
   once: "You can change this until the last day the admin set.",

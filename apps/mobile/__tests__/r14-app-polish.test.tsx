@@ -158,15 +158,18 @@ describe("clinic polish", () => {
 
   it("a sent leave request lands in My requests (the new row drops in; Reduce Motion in tests draws it in place)", async () => {
     await render(<LeaveScreen />);
-    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("leave-left-line")).toBeTruthy());
     const rowsBefore = screen.queryAllByTestId(/^req-[^-]+$/).length;
-    await fireEvent.press(screen.getByTestId("leave-ask"));
+    await fireEvent.press(screen.getByTestId("ask-what-leave"));
     await wf(() => expect(screen.getAllByTestId(/^leave-cal-\d{4}-\d{2}-\d{2}$/).length).toBeGreaterThan(0));
     await fireEvent.press(screen.getAllByTestId(/^leave-cal-\d{4}-\d{2}-\d{2}$/)[0]!);
-    await fireEvent.changeText(screen.getByTestId("leave-reason"), "Family function");
+    await fireEvent.press(screen.getByTestId("ask-next"));
+    await fireEvent.press(screen.getByTestId("ask-reason-Family"));
+    await fireEvent.press(screen.getByTestId("ask-next"));
     await act(async () => {
-      fireEvent.press(screen.getByTestId("leave-send"));
+      fireEvent.press(screen.getByTestId("ask-next"));
     });
+    await fireEvent.press(await screen.findByTestId("ask-done-go", {}, { timeout: 8000 }));
     await wf(() => expect(screen.queryAllByTestId(/^req-[^-]+$/).length).toBe(rowsBefore + 1));
   });
 });

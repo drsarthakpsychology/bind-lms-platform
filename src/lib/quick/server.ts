@@ -15,11 +15,12 @@ import { allCards, shownOptions, whyNotOf, type Card } from "./cards";
 import { dueCards, dueList, findCard, saveToLearnState } from "./due";
 import { pastRounds } from "./level";
 import { pickCards, stageFrom, startStage, type Books } from "./pick";
-import { isQuizTopic, ROUND, topicLabel, type QuizAnswer, type QuizDeal, type QuizMode, type QuizReveal, type QuizTopic, type QuizView, type Stage } from "./types";
+import { studyChoices, studyRound } from "./study-topic";
+import { isQuizTopic, isStudyTopic, ROUND, topicLabel, type QuizAnswer, type QuizDeal, type QuizMode, type QuizReveal, type QuizTopic, type QuizView, type Stage, type StudyTopicId } from "./types";
 
 type User = { id: string; role: string };
 /** `q`: "tool|item" of each question. `g`: which were missed before. `a`: one mark per answered question. */
-type Round = { v: 1; u: string; r: string; m: QuizMode; t: QuizTopic; l: Stage; q: string[]; g: number[]; s: number; a: string; at: number };
+type Round = { v: 1; u: string; r: string; m: QuizMode; t: QuizTopic | StudyTopicId; l: Stage; q: string[]; g: number[]; s: number; a: string; at: number };
 
 const LIFE_MS = 6 * 3600_000;
 const FAIL = "This did not load on our side. Try again in a minute.";
@@ -65,11 +66,18 @@ export async function dealRound(user: User, input: { mode?: unknown; topic?: unk
   const topic: QuizTopic = mode === "quiz" && isQuizTopic(input?.topic) ? input.topic : "all";
   const now = Date.now();
   const rng = requestRng(user.id, now);
+  const one = mode === "revise" && isStudyTopic(input?.topic) ? input.topic : null;
+  // The topics a student can ask for instead of what is due. A failed list only hides the button.
+  const study = mode === "revise" ? await studyChoices().catch(() => []) : [];
   let cards: Card[];
   let again: (c: Card) => boolean;
   let stage: Stage = 1;
 
-  if (mode === "revise") {
+  if (one && study.some((c) => c.id === one)) {
+    const r = await studyRound(user.id, one, ROUND, rng);
+    cards = r.cards;
+    again = r.missed;
+  } else if (mode === "revise") {
     const state = await loadState(user.id);
     cards = await dueCards(await dueList(user.id, state, now), ROUND, rng);
     again = () => true;
@@ -80,7 +88,7 @@ export async function dealRound(user: User, input: { mode?: unknown; topic?: unk
       cards = (await Promise.all(ids.slice(0, ROUND).map((id) => findCard("prep", id)))).filter((c): c is Card => !!c);
       again = () => false;
     }
-    if (!cards.length) return input?.more === true ? { ok: false, error: FAIL } : { ok: true, empty: true };
+    if (!cards.length) return input?.more === true ? { ok: false, error: FAIL } : { ok: true, empty: true, study };
   } else {
     const [past, ...loaded] = await Promise.all([pastRounds(user.id, "quiz"), ...QUIZ_TOOLS.map((t) => loadHistory(user.id, t).catch(() => ({ ready: false, map: new Map() })))]);
     const books: Books = new Map(QUIZ_TOOLS.map((t, i) => [t, loaded[i]!.map]));
@@ -90,8 +98,8 @@ export async function dealRound(user: User, input: { mode?: unknown; topic?: unk
   }
   if (!cards.length) return { ok: false, error: FAIL };
   const run = `${now.toString(36)}${Math.floor(Math.random() * 1e9).toString(36)}`;
-  const round: Round = { v: 1, u: user.id, r: run, m: mode, t: topic, l: stage, q: cards.map((c) => `${c.tool}|${c.item}`), g: cards.flatMap((c, i) => (again(c) ? [i] : [])), s: Math.floor(rng() * 2 ** 31), a: "", at: now };
-  return { ok: true, token: sign(round), total: cards.length, topic, question: view(cards[0]!, round, 0) };
+  const round: Round = { v: 1, u: user.id, r: run, m: mode, t: one ?? topic, l: stage, q: cards.map((c) => `${c.tool}|${c.item}`), g: cards.flatMap((c, i) => (again(c) ? [i] : [])), s: Math.floor(rng() * 2 ** 31), a: "", at: now };
+  return { ok: true, token: sign(round), total: cards.length, topic: one ?? topic, question: view(cards[0]!, round, 0), ...(study.length ? { study } : {}) };
 }
 
 /** Save one marked answer where that question's own record is kept. */

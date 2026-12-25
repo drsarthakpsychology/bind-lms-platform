@@ -16,7 +16,7 @@ import { haptic } from "@/lib/haptics";
 import { SochSpot } from "@/components/soch";
 import { aboutOf } from "@/lib/soch/places";
 import { creditServerPlay } from "@/lib/learn/credit-play";
-import { QUIZ_TOPICS, type AnswerQuiz, type DealQuiz, type QuizDeal, type QuizEnd, type QuizMode, type QuizReveal, type QuizTopic, type QuizView } from "@/lib/quick/types";
+import { QUIZ_TOPICS, type AnswerQuiz, type DealQuiz, type QuizDeal, type QuizEnd, type QuizMode, type QuizReveal, type QuizTopic, type QuizView, type StudyChoice, type StudyTopicId } from "@/lib/quick/types";
 import { cn } from "@/lib/utils";
 import { ChangeTopic, type TopicGroup } from "./change-topic";
 import { FOCUS_BLOCK, useFocusOnStep } from "./feedback";
@@ -28,7 +28,8 @@ import { RoundEnd } from "./round-end";
  * server's mark lands on it, and the next question is already here.
  */
 
-type Play = { token: string; total: number; topic: QuizTopic; q: QuizView };
+type Play = { token: string; total: number; topic: Topic; q: QuizView };
+type Topic = QuizTopic | StudyTopicId;
 const LOST = "That did not go through. Tap your answer again.";
 const NO_DEAL = "The next round did not load. Try again.";
 
@@ -45,6 +46,8 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
   const [end, setEnd] = React.useState<QuizEnd | null>(null);
   const [marks, setMarks] = React.useState<boolean[]>([]);
   const [busy, setBusy] = React.useState(false);
+  /** Revise: the Study topics to pick from, as the first answer listed them. */
+  const [study] = React.useState<StudyChoice[]>(() => (first.ok && first.study) || []);
   const inflight = React.useRef(false);
   /** The next round, asked for as soon as this one ends, so "Next round" opens at once. */
   const waiting = React.useRef<Promise<QuizDeal> | null>(null);
@@ -53,9 +56,9 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
   const [asked, setAsked] = React.useState("");
   const router = useRouter();
 
-  const ask = (topic: QuizTopic, more?: boolean): Promise<QuizDeal> => deal({ mode, topic, ...(more ? { more } : {}) }).catch(() => ({ ok: false as const, error: NO_DEAL }));
+  const ask = (topic: Topic, more?: boolean): Promise<QuizDeal> => deal({ mode, topic, ...(more ? { more } : {}) }).catch(() => ({ ok: false as const, error: NO_DEAL }));
 
-  async function start(topic: QuizTopic, opts: { more?: boolean; ready?: boolean } = {}) {
+  async function start(topic: Topic, opts: { more?: boolean; ready?: boolean } = {}) {
     if (inflight.current) return;
     inflight.current = true;
     setBusy(true);
@@ -116,7 +119,14 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
 
   const topic = play?.topic ?? "all";
   const groups: TopicGroup[] = [{ choices: QUIZ_TOPICS.map((t) => ({ id: t.id, label: t.label, line: t.line, on: t.id === topic })) }, ...others];
-  const change = mode === "quiz" ? <ChangeTopic now={QUIZ_TOPICS.find((t) => t.id === topic)?.label} groups={groups} onPick={(id) => void start(id as QuizTopic)} /> : null;
+  const one = study.find((c) => c.id === topic);
+  // Revise opens on what is due. This is for the night before a test: ten on one topic, missed ones first.
+  const change =
+    mode === "quiz" ? (
+      <ChangeTopic now={QUIZ_TOPICS.find((t) => t.id === topic)?.label} groups={groups} onPick={(id) => void start(id as QuizTopic)} />
+    ) : (
+      <ChangeTopic title="One topic" find now={one?.label ?? "What is due"} groups={study.length ? [{ choices: [{ id: "all", label: "What is due", on: !one }, ...study.map((c) => ({ id: c.id, label: c.label, on: c.id === topic }))] }] : []} onPick={(id) => void start(id as Topic)} />
+    );
   const wrongLine = error ? (
     <p role="alert" className="rounded-[var(--ds-radius)] bg-status-alert-bg px-4 py-3 type-small font-semibold text-status-alert-fg">
       {error}
@@ -147,12 +157,28 @@ export function QuickRound({ mode, first, deal, answer, others = [], after }: { 
           {mode === "revise" && empty ? "Practise my weak topics" : "New round"}
           {busy ? <PendingRing delayMs={0} /> : <ArrowRight className="size-5" aria-hidden />}
         </button>
+        {empty ? <div className="w-fit">{change}</div> : null}
         {empty ? after : null}
       </div>
     );
   }
 
-  return <Question key={play.q.n + play.token.slice(-6)} q={play.q} total={play.total} marks={marks} picked={picked} reveal={reveal} last={!!ahead && !ahead.q} change={change} error={wrongLine} dealing={busy} onPick={(k) => void choose(k)} onNext={next} />;
+  const summary = one?.note ? (
+    <Link href={`/study/notes/${one.note}`} className={textButton}>
+      Open the one page summary <ArrowRight aria-hidden />
+    </Link>
+  ) : null;
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      {one ? (
+        <p className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 type-body font-semibold">
+          {one.label}
+          {summary}
+        </p>
+      ) : null}
+      <Question key={play.q.n + play.token.slice(-6)} q={play.q} total={play.total} marks={marks} picked={picked} reveal={reveal} last={!!ahead && !ahead.q} change={change} error={wrongLine} dealing={busy} onPick={(k) => void choose(k)} onNext={next} />
+    </div>
+  );
 }
 
 function playOf(d: QuizDeal): Play | null {

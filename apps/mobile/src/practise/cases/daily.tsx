@@ -29,7 +29,7 @@ export function DailyCase() {
   const params = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = React.useState<"daily" | "practice">(params.mode === "practice" ? "practice" : "daily");
   const [caseId, setCaseId] = React.useState<string | undefined>(undefined);
-  const q = useLoad(() => play<DailyMove>("daily", "move", { mode, caseId, format: "workup" }), `${mode}:${caseId ?? ""}`);
+  const q = useLoad(() => play<DailyMove>("daily", "move", { mode, caseId, format: "workup", ahead: true }), `${mode}:${caseId ?? ""}`);
   const [nextErr, setNextErr] = React.useState<unknown>(null);
   const another = async () => {
     try {

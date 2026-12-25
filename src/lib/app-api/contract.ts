@@ -402,9 +402,14 @@ export type Me = {
   batchEnded?: boolean;
   /** The student must add a profile photo now ("first"), or the admin asked for a clearer one. Null or absent: nothing to do. */
   photoAsk?: "first" | "clearer" | null;
+  /** The student has not given their first details yet (GET /me/details). Missing on older servers: nobody is asked. */
+  detailsAsk?: boolean;
   /** Added ahead: the student's first day, while it is still to come. Nothing counts before it. Null or missing: they have started. */
   startsOn?: string | null;
 };
+
+/** GET /me/details: the first details after joining. POST the same values with `confirmed: true`; a refused one answers bad_request with `details.errors` per field. */
+export type MyDetails = { v: 1; needed: boolean; values: { full_name: string; phone: string; city: string; state: string; country: string; qualification: string; institution: string; occupation: string } | null };
 
 /** GET /people/photos: every profile photo this account may see, person id to version (part of the picture's address). */
 export type PeoplePhotos = { photos: Record<string, string> };
@@ -1745,7 +1750,14 @@ export type ClinicLeaveRequest = {
 export type ClinicLeaveBalance = { allowance: number; used: number; pending: number; left: number };
 
 /** GET /clinic/leave */
-export type ClinicMyLeave = { v: 1; cohortId: string | null; balance: ClinicLeaveBalance; requests: ClinicLeaveRequest[] };
+export type ClinicMyLeave = {
+  v: 1;
+  cohortId: string | null;
+  balance: ClinicLeaveBalance;
+  requests: ClinicLeaveRequest[];
+  /** Since 23 Dec 2026: every class and OPD day from today until the batch ends, to ask leave for. Absent on older servers (read the weeks instead). */
+  upcoming?: ClinicMySession[];
+};
 /**
  * GET /clinic/leave, optional (absent on older servers, and for a student with no OPD yet): days off OPD
  * asked from the Leave screen. `ranges` are my stretches (newest first), the same ones as on the OPD page.
@@ -1782,6 +1794,10 @@ export type ClinicVisit = {
   log: { cases: number; absent: boolean; note: string | null } | null;
   /** The day's case PDF is with the admin: nothing more to send now. */
   sent?: true;
+  /** The admin sent the day's PDF back: fix it and send again. */
+  back?: true;
+  /** Why it was sent back, in the admin's words. */
+  backNote?: string;
   /** The day is over and the admin has not marked it: never missed, no leave used. `state` is "due" (older apps). */
   notMarked?: true;
   /** True when this is a voluntary extra day (never part of the required total unless the admin counts it). */
@@ -2297,7 +2313,7 @@ export type ClinicTodayRoundFields = {
 /** GET /clinic/opd */
 export type ClinicMyOpdRoundFields = { round?: { status: ClinicRoundStatus; filled: boolean; closesAt: string } | null };
 /** Each of ClinicMyOpd.visits */
-export type ClinicVisitRoundFields = { teamName?: string | null; guest?: boolean; /** The names of teammates on the same session (absent on older servers). */ teamMateNames?: string[] };
+export type ClinicVisitRoundFields = { teamName?: string | null; guest?: boolean; /** The names of teammates on the same session (absent on older servers). */ teamMateNames?: string[]; /** Who I travel with that day (the admin links them); absent when nobody. */ travelsWith?: string[] };
 /** GET /clinic/opd/team (`?mode=round` keeps `batch` in round mode; without it `batch` is null in round mode so older apps hide "Same day every week"). */
 export type ClinicMyTeamRoundFields = { mode?: "rotation" | "round"; chatLink?: string | null };
 /** Rows of GET /clinic/admin/opd/day-requests (`?kinds=all` adds change requests; default fixed weekday rows only). */
@@ -3786,7 +3802,7 @@ export type CourseRequest = {
 /** What is done towards the certificate: cases of any category, and attendance against what the batch needs. It decides nothing: a student may ask at any time, only the admin gives it. */
 export type CertStanding = { cases: { done: number; needed: number } | null; attendance: { percent: number; needed: number } | null; ready: boolean };
 /** `certificate`: the student may ask (always true now; older servers: only once it was given). `given`: it has been given already. */
-export type MyCourseRequests = { v: 1; ready: boolean; certificate: boolean; given?: boolean; standing?: CertStanding | null; items: CourseRequest[] };
+export type MyCourseRequests = { v: 1; ready: boolean; certificate: boolean; given?: boolean; standing?: CertStanding | null; /** My own number from my details, so it is not typed again. */ phone?: string | null; items: CourseRequest[] };
 /** POST /me/requests. `clientId`: the same one on a second try, so a form is never stored twice. */
 export type CourseRequestBody =
   | { kind: "letter"; purpose: string; addressedTo: string; neededBy?: string | null; about: string; clientId: string }

@@ -340,6 +340,56 @@ export function validateAnswers(
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, answers };
 }
 
+/**
+ * What a question of our own forms may add to its definition (public forms have
+ * none of this): names for its answers, one more rule, and "How" in the kit adds
+ * a part drawn by the form itself.
+ */
+export type HowBase = {
+  /** The answers are ids; these are the words shown for them. */
+  names?: Readonly<Record<string, string>>;
+  /** A small line under an answer. */
+  notes?: Readonly<Record<string, string>>;
+  /** The most letters, or the biggest number. */
+  max?: number;
+  min?: number;
+  /** The first day that can be picked. */
+  minDate?: string;
+  placeholder?: string;
+  /** What to say when it was left empty. */
+  missing?: string;
+  /** One more rule: what is wrong, or null. Runs after the usual checks. */
+  check?: (value: AnswerValue, all: Readonly<Record<string, AnswerValue | undefined>>) => string | null;
+  /** The answer as people say it, on the check screen. */
+  say?: (value: AnswerValue, all: Readonly<Record<string, AnswerValue | undefined>>) => string;
+  /** False: never kept when the page closes (a picked file, a promise about it, an address). */
+  keep?: boolean;
+  /** Changing this answer empties these. */
+  clears?: readonly string[];
+};
+
+/** The usual checks, then each question's own rule. */
+export function checkAnswers(fields: readonly FormField[], input: Record<string, AnswerValue | undefined>, how: Readonly<Record<string, HowBase>> = {}): { answers: Answers | null; bad: Record<string, string> } {
+  const r = validateAnswers(fields as FormField[], input);
+  const bad: Record<string, string> = r.ok ? {} : { ...r.errors };
+  for (const f of visibleFields(fields, input)) {
+    const h = how[f.key];
+    const v = input[f.key] ?? "";
+    if (h?.missing && bad[f.key] && !v.length) bad[f.key] = h.missing;
+    if (!h || bad[f.key] || !v.length) continue;
+    const n = typeof v === "string" ? v.trim().length : 0;
+    const say = (h.max && f.type !== "stepper" && n > h.max ? "That is too long." : null) ?? h.check?.(v, input) ?? null;
+    if (say) bad[f.key] = say;
+  }
+  return { answers: r.ok && !Object.keys(bad).length ? r.answers : null, bad };
+}
+
+/** A question still waiting for an answer that decides what else is asked: how many steps are left is not known yet. */
+export function stillOpen(fields: readonly FormField[], input: Readonly<Record<string, AnswerValue | undefined>>): boolean {
+  const asked = new Set(visibleFields(fields, input).map((f) => f.key));
+  return fields.some((f) => f.showIf && !asked.has(f.key) && asked.has(f.showIf.key) && !input[f.showIf.key]?.length);
+}
+
 const NOT_A_PERSON = /(course|college|school|institute|university|parent|father|mother|guardian|company|organi[sz]ation|department|class)/i;
 
 /**
@@ -429,10 +479,12 @@ const TOGETHER = 3;
 /**
  * The screens of a form: one question, or one small group of quick ones, at a
  * time. A new section always starts a new screen. A form of three questions or
- * fewer without sections stays on one page.
+ * fewer without sections stays on one page, unless `apart` is asked for: then
+ * every question has its own screen.
  */
-export function formPages(fields: readonly FormField[]): FormSection[] {
+export function formPages(fields: readonly FormField[], apart = false): FormSection[] {
   const made = formSections(fields);
+  if (apart) return made.flatMap((s) => s.fields.map((f) => ({ title: s.title, fields: [f] })));
   if (made.length === 1 && fields.length <= TOGETHER) return made;
   return made.flatMap((s) => {
     const out: FormSection[] = [];

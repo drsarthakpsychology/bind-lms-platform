@@ -6,6 +6,7 @@ import { CheckCircle2 } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
 import { CONTACT } from "@/components/home/content";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { WipeToday } from "@/components/offline/keep-today";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -42,6 +43,7 @@ export default async function LoginPage({
           You were signed out here because your account was opened on another device. Sign in again to carry on.
         </p>
       ) : null}
+      <WipeToday />
       <LoginForm defaultEmail={defaultEmail} next={next} />
       <p className="mt-5 border-t-2 border-foreground/10 pt-4 text-small text-muted-foreground">
         Forgot your password?{" "}

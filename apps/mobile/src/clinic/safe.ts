@@ -7,6 +7,7 @@
  */
 import { byName } from "@/admin/find";
 import { arr, bool, num, numOr, obj, str, strOr } from "@/admin/safe";
+import type * as W from "@/api/contract";
 import * as C from "./contract";
 import { addDays, isOpdKind, minutesOf, todayIST } from "./logic";
 import { readMyPlan, readRanges, readTodayPlan } from "./plan";
@@ -214,13 +215,13 @@ const balance = (v: unknown) => {
   return { allowance: num(b.allowance), used: num(b.used), pending: num(b.pending), left: num(b.left) };
 };
 
-/** GET /clinic/leave, with the student's sessions from today on (from the week answers) to pick from. */
+/** GET /clinic/leave, with the student's sessions from today on to pick from (from the week answers on an older server). */
 export function leavePage(v: unknown, weeks: unknown[]): C.LeavePage {
   const r = obj(v);
   const t = todayIST();
   const seen = new Set<string>();
-  const upcoming = weeks
-    .flatMap((w) => week(w).days.flatMap((d) => d.sessions))
+  const mine = Array.isArray(r.upcoming) ? arr(r.upcoming).filter(mineOnly).map(session) : weeks.flatMap((w) => week(w).days.flatMap((d) => d.sessions));
+  const upcoming = mine
     .filter((s) => s.date >= t && s.status !== "cancelled" && s.mine && s.mine.state !== "leave" && s.mine.state !== "done" && !seen.has(s.id) && !!seen.add(s.id));
   const d = r.daysOff && typeof r.daysOff === "object" ? obj(r.daysOff) : null;
   const today = d ? str(d.today, t) : t;
@@ -231,13 +232,13 @@ export function leavePage(v: unknown, weeks: unknown[]): C.LeavePage {
 const VISIT: Record<string, C.OpdVisitStatus> = { upcoming: "upcoming", today: "today", due: "to_log", done: "logged", absent: "absent", missed: "absent", on_leave: "leave" };
 
 /** OPD rounds (optional; absent on older servers): the team of that day, and whether it is a day with another team. */
-export type OpdVisitRound = C.OpdVisit & { teamName?: string | null; guest?: boolean; teamMateNames?: string[] };
+export type OpdVisitRound = C.OpdVisit & { teamName?: string | null; guest?: boolean; teamMateNames?: string[]; travelsWith?: string[]; back?: boolean; backNote?: string | null; /** As the server says it (`status` joins absent and missed). */ state?: W.ClinicVisit["state"] };
 
 export function visit(v: unknown): OpdVisitRound {
   const r = obj(v);
   const log = r.log && typeof r.log === "object" ? obj(r.log) : null;
   const batch = oneOf(r.batch, BATCHES, "morning");
-  return { id: str(r.assignmentId) || str(r.id), date: str(r.date), batch, start: str(r.start), end: str(r.end), status: r.sent === true && !log ? "sent" : r.notMarked === true ? "unmarked" : (VISIT[str(r.state)] ?? "upcoming"), cases: log && !log.absent ? num(log.cases) : null, note: log ? strOr(log.note) : null, ...(r.teamName !== undefined ? { teamName: strOr(r.teamName) } : {}), ...(r.guest !== undefined ? { guest: bool(r.guest) } : {}), ...(r.teamMateNames !== undefined ? { teamMateNames: arr<unknown>(r.teamMateNames).map((n) => str(n)).filter(Boolean) } : {}) };
+  return { id: str(r.assignmentId) || str(r.id), date: str(r.date), batch, start: str(r.start), end: str(r.end), status: r.sent === true && !log ? "sent" : r.notMarked === true ? "unmarked" : (VISIT[str(r.state)] ?? "upcoming"), cases: log && !log.absent ? num(log.cases) : null, note: log ? strOr(log.note) : null, ...(r.teamName !== undefined ? { teamName: strOr(r.teamName) } : {}), ...(r.guest !== undefined ? { guest: bool(r.guest) } : {}), ...(r.teamMateNames !== undefined ? { teamMateNames: arr<unknown>(r.teamMateNames).map((n) => str(n)).filter(Boolean) } : {}), ...(Array.isArray(r.travelsWith) ? { travelsWith: arr<unknown>(r.travelsWith).map((n) => str(n)).filter(Boolean) } : {}), ...(r.back === true ? { back: true, backNote: strOr(r.backNote) } : {}), ...(str(r.state) in VISIT ? { state: str(r.state) as W.ClinicVisit["state"] } : {}) };
 }
 
 export function opdPage(v: unknown): C.OpdPage & { visits: OpdVisitRound[] } {

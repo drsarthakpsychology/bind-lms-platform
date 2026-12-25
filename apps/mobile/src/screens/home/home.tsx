@@ -6,13 +6,14 @@ import { useReducedMotion } from "react-native-reanimated";
 
 import { outbox } from "@/api/outbox";
 import { useHome, useMe, type HomeData } from "@/api/queries";
+import { OpdDayCard, opdSendsNow } from "@/clinic/opd-day-card";
 import { PrefPopup } from "@/clinic/pref-popup";
 import { longDate } from "@/course-end/words";
 import { BlockGrid, FieldCard, Jyo, LoadError, QuietEmpty, Screen, Skeleton, SkeletonGroup, StillTrying, Stone, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
+import { OnceHint } from "@/lib/once";
 import { Enter, PixelBurst, ProgressRing, RollingNumber, Stamp } from "@/motion";
 import { TabTop } from "@/nav/top";
-import { NumberAsk } from "@/screens/me/number-ask";
 import { UpdateLine } from "@/screens/update-line";
 import { layout, space, useAccent, useTheme } from "@/theme";
 import { CantCome, CasesTile, CertificatesTile, ClassTile, DoubtsTile, LessonTile, OpdTile, PrefTile, ScanTile, TeamTile, UpdatesSlot } from "./tiles";
@@ -213,9 +214,10 @@ export function ClinicHome({ data }: { data: HomeData }) {
       <BlockGrid testID="home-tiles">
         <PrefTile due={k.day?.prefDue} />
         {k.scan ? <ScanTile s={k.scan} /> : null}
-        {showOpd ? <OpdTile next={k.nextOpd} team={k.team?.name ?? k.day?.nextOpd?.teamName ?? null} today={k.today} minute={k.minute} /> : null}
-        {k.nextClass && k.nextClass.id !== k.scan?.id ? <ClassTile s={k.nextClass} today={k.today} wide={!showOpd} lead={!showOpd} /> : null}
-        <LessonTile data={data} quiet={!!k.scan} />
+        {k.opdDay ? <OpdDayCard d={k.opdDay} href="/clinic/opd" /> : showOpd ? <OpdTile next={k.nextOpd} team={k.team?.name ?? k.day?.nextOpd?.teamName ?? null} today={k.today} minute={k.minute} /> : null}
+        {k.nextClass && k.nextClass.id !== k.scan?.id ? <ClassTile s={k.nextClass} today={k.today} wide={!showOpd} lead={!showOpd && !k.opdDay} /> : null}
+        {/* One lime action: Scan, then Send cases on the OPD day, then the lesson. */}
+        <LessonTile data={data} quiet={!!k.scan || opdSendsNow(k.opdDay)} />
       </BlockGrid>
       <AssignmentsSlot>
         <AssignmentsBlock />
@@ -271,6 +273,11 @@ export const HomeView = React.memo(function HomeView({ data }: { data: HomeData 
       ) : (
         <ClinicHome data={data} />
       )}
+      {ended || lecturesOnly ? null : (
+        <OnceHint id="home-first" testID="home-first">
+          Your day is here. OPD and leave are in Clinic.
+        </OnceHint>
+      )}
       <SaveLine />
       {goal ? (
         <Enter i={6}>
@@ -314,7 +321,6 @@ function HomeNow() {
       )}
       {empty ? <QuietEmpty testID="home-empty" art={<SochSpot place="empty" size={88} fallback={<Jyo pose="resting" size={64} />} />} title="Nothing here yet" body="Your first lecture appears here as soon as it opens." /> : null}
       <PrefPopup />
-      <NumberAsk />
     </Screen>
   );
 }

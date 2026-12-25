@@ -11,8 +11,10 @@ import * as React from "react";
 import { session } from "@/auth";
 import { clinicCalls } from "@/clinic/api";
 import type { ClinicSession, LeavePage } from "@/clinic/contract";
-import { AskSheet, askable, LeaveScreen } from "@/clinic/screens/leave";
+import { LeaveScreen } from "@/clinic/screens/leave";
+import { askable, AskForm, askParts } from "@/clinic/screens/ask";
 import { AvailabilityScreen } from "@/clinic/screens/availability";
+import { askForDay } from "@/clinic/leave-form";
 import { mock } from "@/api/mock/server";
 import { cohortStore } from "@/clinic/api";
 import { render } from "./utils";
@@ -27,8 +29,17 @@ const JAN = [sess("s13", "2027-01-13"), sess("s14", "2027-01-14"), sess("s15", "
 const page = (over: Partial<LeavePage> = {}): LeavePage => ({ allowance: 4, used: 1, pending: 0, left: 3, requests: [], upcoming: JAN, ...over });
 
 const tap = (d: string) => fireEvent.press(screen.getByTestId(`leave-cal-${d}`));
-const count = () => screen.getByTestId("leave-count").props.children as string;
-const sheet = (p = page(), onDone = jest.fn()) => render(<AskSheet open onClose={() => {}} page={p} onDone={onDone} />);
+const count = () => screen.queryByTestId("leave-count")?.props.children as string | undefined;
+const press = (id: string) => fireEvent.press(screen.getByTestId(id));
+/** On from the days: why, in the student's own words, check, send. */
+const sendWith = async (why: string) => {
+  await press("ask-next");
+  await press("ask-reason-Other");
+  await fireEvent.changeText(screen.getByTestId("ask-reason-more"), why);
+  await press("ask-next");
+  await press("ask-next");
+};
+const sheet = (p = page(), onDone = jest.fn()) => render(<AskForm start="leave" parts={askParts(p, undefined)} left={p.left} onClose={() => {}} onDone={onDone} />);
 
 describe("Ask for leave: the calendar", () => {
   afterEach(() => jest.restoreAllMocks());
@@ -40,7 +51,7 @@ describe("Ask for leave: the calendar", () => {
     expect(screen.queryByTestId("leave-cal-2027-01-16")).toBeNull();
     expect(screen.getByTestId("leave-cal-off-2027-01-16", { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByTestId("leave-cal-off-2027-01-21", { includeHiddenElements: true })).toBeTruthy();
-    expect(count()).toBe("No days picked yet.");
+    expect(count()).toBeUndefined();
     expect(screen.getByTestId("leave-cal-help").props.children).toBe("Tap the days you will miss. Tap again to undo.");
   });
 
@@ -77,8 +88,7 @@ describe("Ask for leave: the calendar", () => {
     await tap("2027-01-15");
     expect(count()).toBe("This uses 3 leaves. You have 1 left.");
     expect(screen.getByTestId("leave-over").props.children).toBe("You have 1 leave left. You can still ask. If the admin approves, your attendance is not cut.");
-    await fireEvent.changeText(screen.getByTestId("leave-reason"), "Family wedding");
-    await fireEvent.press(screen.getByTestId("leave-send"));
+    await sendWith("Family wedding");
     await wf(() => expect(ask).toHaveBeenCalledWith(expect.objectContaining({ sessionIds: ["s13", "s14", "s15"], reason: "Family wedding" })));
   });
 
@@ -95,8 +105,7 @@ describe("Ask for leave: the calendar", () => {
     expect(count()).toBe("This uses 6 leaves. You have 3 left.");
     await fireEvent.press(screen.getByTestId("leave-cal-remove-day:2027-01-20"));
     expect(count()).toBe("This uses 4 leaves. You have 3 left.");
-    await fireEvent.changeText(screen.getByTestId("leave-reason"), "Exams");
-    await fireEvent.press(screen.getByTestId("leave-send"));
+    await sendWith("Exams");
     await wf(() => expect(ask).toHaveBeenCalledTimes(1));
     expect(ask.mock.calls[0]![0]).toEqual({ sessionIds: ["s13", "s14", "s15", "s22"], reason: "Exams", clientId: expect.stringMatching(/^lv-/) });
     await wf(() => expect(done).toHaveBeenCalled());
@@ -105,9 +114,8 @@ describe("Ask for leave: the calendar", () => {
   it("no day picked: asks for one and sends nothing", async () => {
     const ask = jest.spyOn(clinicCalls, "askLeave");
     await sheet();
-    await fireEvent.changeText(screen.getByTestId("leave-reason"), "Exams");
-    await fireEvent.press(screen.getByTestId("leave-send"));
-    await wf(() => expect(screen.getByTestId("leave-error").props.children).toBe("Pick at least one day."));
+    await press("ask-next");
+    await wf(() => expect(screen.getByText("Pick at least one day.")).toBeTruthy());
     expect(ask).not.toHaveBeenCalled();
   });
 
@@ -115,6 +123,17 @@ describe("Ask for leave: the calendar", () => {
     const req = (status: "pending" | "approved" | "rejected", id: string) => ({ id: `r-${id}`, kind: "leave" as const, sessions: [{ id, title: "", date: "", start: "" }], reason: "", leaveAt: null, status, overLimit: false, cost: 1, adminNote: null, createdAt: "", decidedAt: null });
     const p = page({ requests: [req("pending", "s13"), req("approved", "s14"), req("rejected", "s15")] as LeavePage["requests"] });
     expect(askable(p).map((s) => s.id)).toEqual(["s15", "s20", "s20b", "s22"]);
+  });
+
+  it("a day already picked: the reason first, one tap, then send", async () => {
+    const ask = jest.spyOn(clinicCalls, "askLeave").mockResolvedValue({} as never);
+    const from = askForDay(JAN, "2027-01-20")!;
+    const p = page();
+    await render(<AskForm start={from.what} days={from.days} parts={askParts(p, undefined)} left={p.left} onClose={() => {}} onDone={() => {}} />);
+    await press("ask-reason-Exam or college");
+    await press("ask-next");
+    await press("ask-next");
+    await wf(() => expect(ask).toHaveBeenCalledWith(expect.objectContaining({ sessionIds: ["s20", "s20b"], reason: "Exam or college" })));
   });
 
   it("one month at a time, arrows to move", async () => {
@@ -152,15 +171,14 @@ describe("the main action is in reach without scrolling", () => {
     cohortStore.set({ id: null });
   });
 
-  it("Leave: Ask for leave and the other asks come first, above the leaves left and My requests", async () => {
+  it("Leave: Ask for leave and the other asks come first, above My requests", async () => {
     await render(<LeaveScreen />);
-    await wf(() => expect(screen.getByText("Leaves left")).toBeTruthy());
-    const [actions, ask, early, ring, mine] = order("leave-actions", "leave-ask", "leave-early", "leave-left-ring", "leave-mine");
+    await wf(() => expect(screen.getByTestId("leave-left-line")).toBeTruthy());
+    const [actions, ask, early, mine] = order("leave-actions", "ask-what-leave", "ask-what-early", "leave-mine");
     expect(actions).toBeGreaterThan(-1);
     expect(ask).toBeGreaterThan(actions!);
     expect(early).toBeGreaterThan(ask!);
-    expect(ring).toBeGreaterThan(early!);
-    expect(mine).toBeGreaterThan(ring!);
+    expect(mine).toBeGreaterThan(early!);
   });
 
   it("OPD form: Back and Next are pinned at the bottom of the screen, not under the calendar", async () => {

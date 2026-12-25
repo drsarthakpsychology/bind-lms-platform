@@ -33,6 +33,10 @@ export type MyTravel = {
   items: TravelItem[];
   /** Names of who the admin linked them with: the one answer to "who do I travel with". Not sent by older servers. */
   linked?: string[];
+  /** The newest travel I filled in, for "Same as last time". */
+  last?: TravelItem | null;
+  /** On which days they really come together, by date. */
+  partners?: Record<string, string[]>;
 };
 
 export type TravelBody = { date: string; partner: string | null; returnOn: string | null; returnTime: string | null; guests: number; note: string | null };
@@ -98,6 +102,19 @@ export const travelBody = (date: string, a: Answers, /** Linked: what they wrote
 });
 
 export const heldBody = (date: string, a: Answers): HeldUpBody => ({ date, reason: text(a.reason) ?? "", newTime: text(a.new_time) ?? "", note: text(a.note) });
+
+/** Last time's answers for another day, sent in one tap: the way back keeps its distance from the day, a note is about its own day and stays behind. */
+export function sameAsLast(last: TravelItem, date: string, linked: readonly string[] = []): TravelBody {
+  const away = last.returnOn ? Math.round((Date.parse(last.returnOn) - Date.parse(last.date)) / 86_400_000) : null;
+  return {
+    date,
+    partner: linked.length ? null : last.partner,
+    returnOn: away === null ? null : new Date(Date.parse(date) + Math.max(0, away) * 86_400_000).toISOString().slice(0, 10),
+    returnTime: last.returnTime,
+    guests: last.guests,
+    note: null,
+  };
+}
 
 /** Saved details back into the form. */
 export function travelAnswers(i: TravelItem | undefined): Record<string, AnswerValue> {

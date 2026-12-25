@@ -1,5 +1,6 @@
 "use client";
 
+import { FirstSteps } from "@/components/first-steps/first-steps";
 import * as React from "react";
 
 import { quietButton } from "@/components/ds";
@@ -36,7 +37,7 @@ export function missingLine(missing: readonly ClinicOpdPrefField[]): string | nu
   return `Still needed: ${list}.`;
 }
 
-export function OpdMustFill({ a, missing, actions, round, team }: { a: ClinicOpdAvailability; missing: readonly ClinicOpdPrefField[]; actions: OpdFormActions; round?: ClinicMyRound | null; team?: (ClinicMyTeam & { mode?: "rotation" | "round" }) | null }) {
+export function OpdMustFill({ draftKey = null, a, missing, actions, round, team }: { draftKey?: string | null; a: ClinicOpdAvailability; missing: readonly ClinicOpdPrefField[]; actions: OpdFormActions; round?: ClinicMyRound | null; team?: (ClinicMyTeam & { mode?: "rotation" | "round" }) | null }) {
   const [done, setDone] = React.useState(false);
   const box = React.useRef<HTMLDivElement>(null);
   useBodyScrollLock(!done);
@@ -65,6 +66,7 @@ export function OpdMustFill({ a, missing, actions, round, team }: { a: ClinicOpd
   return (
     <div className="fixed inset-0 z-[90] flex items-stretch justify-center bg-background md:items-center md:bg-foreground/50 md:p-6" role="dialog" aria-modal="true" aria-labelledby="opd-must-fill-title" aria-describedby="opd-must-fill-line" onKeyDown={keepTabInside} data-testid="opd-must-fill">
       <div ref={box} className="flex max-h-[100dvh] w-full min-w-0 flex-col gap-5 overflow-y-auto bg-background px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-5 md:max-h-[90vh] md:max-w-xl md:rounded-[var(--ds-radius)] md:border-[1.5px] md:border-[var(--ds-card-line)] md:px-8 md:pt-8">
+        <FirstSteps now={3} />
         <header className="flex min-w-0 flex-col gap-2">
           <h2 id="opd-must-fill-title" tabIndex={-1} className="type-h1 outline-none">
             {MUST_FILL.title}
@@ -74,7 +76,7 @@ export function OpdMustFill({ a, missing, actions, round, team }: { a: ClinicOpd
             {need ? ` ${need}` : ""}
           </p>
         </header>
-        <OpdForm a={a} round={round} team={team} actions={actions} onSaved={() => setDone(true)} />
+        <OpdForm draftKey={draftKey} a={a} round={round} team={team} actions={actions} onSaved={() => setDone(true)} />
         <form action={logout} className="border-t border-[var(--ds-hairline)] pt-4">
           <button type="submit" className={cn(quietButton, "w-full justify-center")}>
             {MUST_FILL.signOut}

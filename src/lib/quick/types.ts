@@ -21,6 +21,10 @@ export const QUIZ_TOPICS = [
   { id: "famous", label: "Famous cases", line: "The story, and what it taught." },
 ] as const;
 export type QuizTopic = (typeof QUIZ_TOPICS)[number]["id"];
+/** One Study topic, for the night before a test (Revise today). `note`: its one-page summary. */
+export type StudyTopicId = `study:${string}`;
+export type StudyChoice = { id: StudyTopicId; label: string; note?: string };
+export const isStudyTopic = (x: unknown): x is StudyTopicId => typeof x === "string" && /^study:[a-z0-9-]{2,60}$/.test(x);
 export type CardTopic = Exclude<QuizTopic, "all">;
 export const isQuizTopic = (x: unknown): x is QuizTopic => QUIZ_TOPICS.some((t) => t.id === x);
 export const topicLabel = (id: string): string => QUIZ_TOPICS.find((t) => t.id === id)?.label ?? "";
@@ -63,9 +67,9 @@ export type QuizEnd = { right: number; total: number; xp: number; /** The questi
 
 export type QuizMode = "quiz" | "revise";
 export type QuizDeal =
-  | { ok: true; token: string; total: number; topic: QuizTopic; question: QuizView }
+  | { ok: true; token: string; total: number; topic: QuizTopic | StudyTopicId; question: QuizView; /** Revise today: the Study topics it can ask instead. */ study?: StudyChoice[] }
   /** Revise today: nothing is due. */
-  | { ok: true; empty: true }
+  | { ok: true; empty: true; study?: StudyChoice[] }
   | { ok: false; error: string };
 export type QuizAnswer =
   | { ok: true; token: string; reveal: QuizReveal; next: QuizView | null; end?: QuizEnd }

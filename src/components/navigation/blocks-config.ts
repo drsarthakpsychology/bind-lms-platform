@@ -67,9 +67,8 @@ export function blocksMeGroups(access: StudentAccess): HubGroup[] {
 }
 
 /** The Clinic place: one row per job. Scan is not here: it shows as a tile on a day with a class to scan. */
-export const CLINIC_ROWS: (HubRow & { key: "days" | "cases" | "cant" | "team" | "attendance" })[] = [
-  { key: "days", href: "/schedule", label: "Schedule", icon: "calendar" },
-  { key: "cases", href: "/opd", label: "My cases", icon: "fileUp" },
+export const CLINIC_ROWS: (HubRow & { key: "cases" | "cant" | "team" | "attendance" })[] = [
+  { key: "cases", href: "/opd?view=papers", label: "My cases", icon: "fileUp" },
   { key: "cant", href: "/leave", label: "Leave", icon: "calendarOff" },
   { key: "team", href: "/team", label: "My team", icon: "users" },
   { key: "attendance", href: "/attendance", label: "My attendance", icon: "clipboardCheck" },
@@ -78,6 +77,8 @@ export const CLINIC_ROWS: (HubRow & { key: "days" | "cases" | "cant" | "team" | 
 /** Where Leave and "My team" open, for Today's tiles too: one address each. */
 export const CANT_COME_HREF = "/leave";
 export const MY_TEAM_HREF = "/team";
+/** My cases: straight to Send my cases, never to the days first. */
+export const MY_CASES_HREF = "/opd?view=papers";
 
 /* ---------------------------------------------------------------- */
 /* Admin                                                             */

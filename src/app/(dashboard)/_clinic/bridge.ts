@@ -44,6 +44,7 @@ async function pass<T>(p: Promise<A.ClinicActionResult<T>>): Promise<Res<T>> {
 
 /* student */
 export async function loadToday() { return pass(A.clinicToday()); }
+export async function loadMonth(month: string) { return pass(A.clinicMonth(month)); }
 export async function loadWeek(start?: string) { return pass(A.clinicWeek(start ?? null)); }
 export async function scan(body: ClinicScanBody) { return pass(A.clinicScan(body)); }
 export async function scanIdentify(body: ClinicScanIdentifyBody) { return pass(A.clinicScanIdentify(body)); }

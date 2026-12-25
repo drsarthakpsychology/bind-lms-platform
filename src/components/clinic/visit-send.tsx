@@ -2,23 +2,28 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { Minus, Plus } from "lucide-react";
 
+import { StatusWord, textButton } from "@/components/ds/parts";
+import { KitForm, type Hows, type SendResult } from "@/components/forms/kit-form";
 import { DetailsFound } from "@/components/forms/details-found";
-import { StatusWord, labelClass, primaryButton, quietButton, textButton } from "@/components/ds/parts";
-import type { ClinicMyVisitCases, ClinicOpdFileLink, ClinicOpdPaperUpload, ClinicVisitCase, ClinicVisitSendBody, ClinicVisitUploadBody } from "@/lib/app-api/contract";
+import { clearDraft } from "@/lib/drafts/store";
 import type { PatientDetail } from "@/lib/privacy/patient-details";
+import { PdfPickField, SentScreen } from "@/components/forms/kit";
+import type { Answers, FormField } from "@/lib/forms/fields";
+import type { ClinicMyVisitCases, ClinicOpdFileLink, ClinicOpdPaperUpload, ClinicVisitCase, ClinicVisitSendBody, ClinicVisitUploadBody } from "@/lib/app-api/contract";
 import { openFile } from "@/lib/open-file";
 import { cn } from "@/lib/utils";
 import { newId } from "./case-papers";
-import { DetailsTick } from "./details-tick";
 import { BATCH_LABEL, PATIENT_DETAILS, cases, dayLong } from "./format";
+import { SENT_WORDS } from "@/lib/clinic/opd-day";
+import { PdfHowTo } from "./pdf-how-to";
 import { LOST, checkPdf, xhrPutWithHeaders, type PutFn } from "./paper-upload";
 
 /**
  * My OPD day: how many cases I took and ONE PDF, sent together, once. The
- * admin accepts it (the cases count and I am present) or sends it back with
- * what to fix; then the same form opens again.
+ * upload IS the request for attendance: the admin approves it (the cases count
+ * and I am present) or sends it back with what to fix; then the same form
+ * opens again.
  */
 
 type R<T> = { ok: true; data: T } | { ok: false; error: string; patient?: PatientDetail[] };
@@ -28,17 +33,37 @@ export type VisitSendActions = {
   link: (paperId: string) => Promise<R<ClinicOpdFileLink>>;
 };
 
-const STATE = { to_send: { text: "To send", tone: "ink" }, waiting: { text: "With the admin", tone: "quiet" }, sent_back: { text: "Sent back", tone: "alert" }, accepted: { text: "Accepted", tone: "good" } } as const;
+const STATE = { to_send: { text: "To send", tone: "ink" }, waiting: { text: "Waiting for approval", tone: "quiet" }, sent_back: { text: "Sent back", tone: "alert" }, accepted: { text: "Present", tone: "good" } } as const;
 
-export function VisitSend({ data, actions, put = xhrPutWithHeaders }: { data: ClinicMyVisitCases; actions: VisitSendActions; put?: PutFn }) {
+export function VisitSend({ data, actions, put = xhrPutWithHeaders, day }: { data: ClinicMyVisitCases; actions: VisitSendActions; put?: PutFn; /** The OPD day this was opened for: its form is the open one. */ day?: string }) {
   const todo = data.visits.filter((v) => v.state === "sent_back" || (v.state === "to_send" && v.canSend));
+  // One day at a time: the day it was opened for, else the newest one owed. The others wait as one line each.
+  const [picked, setPicked] = React.useState(day);
+  const open = todo.find((v) => v.assignmentId === picked) ?? todo[0];
   const rest = data.visits.filter((v) => !todo.includes(v) && v.state !== "to_send");
-  if (!todo.length && !rest.length) return <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">On your OPD day you send your cases here.</p>;
+  if (!todo.length && !rest.length) return <p className="border-y border-[var(--ds-hairline)] py-6 type-small text-muted-foreground">On your OPD day you send your cases here and ask for attendance.</p>;
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-      {todo.map((v) => (
-        <SendForm key={`${v.assignmentId}-${v.paperId ?? ""}`} v={v} maxBytes={data.maxBytes} actions={actions} put={put} />
-      ))}
+      {open ? <SendForm key={`${open.assignmentId}-${open.paperId ?? ""}`} v={open} maxBytes={data.maxBytes} actions={actions} put={put} /> : null}
+      {todo.length > 1 ? (
+        <section aria-labelledby="visits-owed" className="flex min-w-0 flex-col gap-2">
+          <h2 id="visits-owed" className="type-h3">
+            Other days to send
+          </h2>
+          <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+            {todo
+              .filter((v) => v !== open)
+              .map((v) => (
+                <li key={v.assignmentId} className="flex min-h-14 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
+                  <span className="type-body font-semibold">{dayLine(v)}</span>
+                  <button type="button" className={quietButton} aria-label={`Send cases for ${dayLine(v)}`} onClick={() => setPicked(v.assignmentId)}>
+                    Send
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ) : null}
       {rest.length ? (
         <section aria-labelledby="visits-sent" className="flex min-w-0 flex-col gap-2">
           <h2 id="visits-sent" className="type-h3">
@@ -107,63 +132,81 @@ function SentRow({ v, maxBytes, actions, put }: { v: ClinicVisitCase; maxBytes: 
   );
 }
 
+const ASK: FormField[] = [
+  { key: "cases", type: "stepper", label: "How many cases did you take?", required: true },
+  { key: "pdf", type: "long_text", label: "One PDF with all your cases", required: true, help: PATIENT_DETAILS.remind },
+  { key: "clean", type: "checkbox", label: PATIENT_DETAILS.tick, required: true },
+];
+
+/** Three quick things on one screen. Nothing leaves the phone before the tick. */
 function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; maxBytes: number; actions: VisitSendActions; put: PutFn; onClose?: () => void }) {
   const router = useRouter();
-  const input = React.useRef<HTMLInputElement>(null);
-  const [n, setN] = React.useState(v.cases ?? 2);
   const [file, setFile] = React.useState<File | null>(null);
-  const [clean, setClean] = React.useState(false);
-  const [pct, setPct] = React.useState<number | null>(null);
-  const [err, setErr] = React.useState<string | null>(null);
-  const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
-  const [sent, setSent] = React.useState(false);
+  const [pct, setPct] = React.useState(0);
+  const [sent, setSent] = React.useState<number | null>(null);
+  // Patient details the server found in the PDF, with the answers sent: "false alarm" hands in the same file.
+  const [patient, setPatient] = React.useState<{ found: PatientDetail[]; a: Answers } | null>(null);
+  const [again, setAgain] = React.useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
+  const draftKey = `visit:${v.assignmentId}`;
   // One id per picked file, and the finished upload, so Send again never uploads twice.
   const job = React.useRef<{ clientId: string; paperId: string | null } | null>(null);
 
-  async function pick(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    e.target.value = "";
-    if (!f) return;
-    const bad = await checkPdf(f, maxBytes);
-    setPatient(null);
-    setErr(bad);
-    if (bad) return;
-    job.current = { clientId: newId(), paperId: null };
-    setFile(f);
-    // Another file: its details have to be checked again.
-    setClean(false);
-  }
+  const how: Hows = {
+    cases: { min: 1, max: 20, check: (x) => (Number(x) >= 1 && Number(x) <= 20 ? null : "Pick 1 to 20.") },
+    pdf: {
+      // Another file: its details have to be checked again. A picked file cannot wait in a draft.
+      clears: ["clean"],
+      keep: false,
+      check: () => (file ? null : "Add your PDF first."),
+      missing: "Add your PDF first.",
+      draw: (q) => (
+        <div className="flex min-w-0 flex-col gap-1">
+        <PdfPickField
+          id={q.id}
+          label={q.label}
+          required={q.required}
+          help={q.help}
+          error={q.error}
+          file={file}
+          check={(f) => checkPdf(f, maxBytes)}
+          onFile={(f) => {
+            job.current = { clientId: newId(), paperId: null };
+            setPatient(null);
+            setFile(f);
+            q.onChange(f?.name ?? "");
+          }}
+        />
+        <PdfHowTo />
+        </div>
+      ),
+    },
+    clean: { keep: false, missing: PATIENT_DETAILS.missing },
+  };
 
-  async function submit(falseAlarm = false) {
-    if (pct !== null) return;
-    if (!file || !job.current) return setErr("Add your PDF first.");
-    if (!clean) return setErr(PATIENT_DETAILS.missing);
-    setErr(null);
-    setPatient(null);
-    setPct(0);
-    const stop = (text: string) => {
-      setPct(null);
-      setErr(text);
-    };
-    const lost: { ok: false; error: string; patient?: PatientDetail[] } = { ok: false, error: LOST };
+  async function send(a: Answers, falseAlarm = false): Promise<SendResult> {
     const j = job.current;
+    if (!file || !j) return { ok: false, error: "Add your PDF first." };
+    const n = Number(a.cases);
+    const no = (error: string) => ({ ok: false as const, error });
+    const lost: { ok: false; error: string; patient?: PatientDetail[] } = no(LOST);
+    setPct(0);
+    setPatient(null);
     if (!j.paperId) {
       const name = /\.pdf$/i.test(file.name) ? file.name.slice(-200) : "cases.pdf";
       const place = await actions.start(v.assignmentId, { clientId: j.clientId, bytes: file.size, name }).catch(() => lost);
-      if (!place.ok) return stop(place.error);
+      if (!place.ok) return no(place.error);
       try {
         const status = await put(place.data.uploadUrl, file, place.data.headers, (loaded) => setPct(Math.min(99, Math.round((loaded / file.size) * 100))), new AbortController().signal);
-        if (status < 200 || status >= 300) return stop(LOST);
+        if (status < 200 || status >= 300) return lost;
       } catch {
-        return stop(LOST);
+        return lost;
       }
       j.paperId = place.data.paperId;
     }
     const done = await actions.send(v.assignmentId, { paperId: j.paperId, cases: n, detailsRemoved: true, ...(falseAlarm ? { falseAlarm: true as const } : {}) }).catch(() => lost);
     if (!done.ok && done.patient) {
-      // The file is up already: "false alarm" hands in the same one, and another PDF starts over.
-      setPct(null);
-      return setPatient(done.patient);
+      setPatient({ found: done.patient, a });
+      return no("");
     }
     if (!done.ok) {
       // A file the server refused needs a new pick; a dropped line keeps it.
@@ -171,70 +214,46 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
         job.current = null;
         setFile(null);
       }
-      return stop(done.error);
+      return no(done.error);
     }
-    setPct(null);
-    setSent(true);
+    setSent(n);
     router.refresh();
+    return { ok: true };
   }
 
-  if (sent) {
+  if (sent !== null) {
     return (
-      <p role="status" className="type-body font-semibold">
-        Sent. {cases(n)} for {dayLong(v.date)}. The admin will accept it.
-      </p>
+      <SentScreen title="Sent">
+        {cases(sent)} for {dayLong(v.date)}. {SENT_WORDS}
+      </SentScreen>
     );
   }
-  const busy = pct !== null;
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void submit(); }} className="flex min-w-0 flex-col gap-4" aria-label={`Cases for ${dayLong(v.date)}`}>
+    <section aria-label={`Cases for ${dayLong(v.date)}`} className="flex w-full max-w-xl min-w-0 flex-col gap-5">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="type-h3">{dayLine(v)}</h2>
         {v.state === "sent_back" ? (
           <p className="type-body font-semibold text-status-alert-fg [overflow-wrap:anywhere]">Sent back{v.note ? `: ${v.note}` : ". Fix it and send again."}</p>
         ) : null}
       </div>
-      <div className="flex min-w-0 flex-col gap-2">
-        <span id={`n-${v.assignmentId}`} className={labelClass}>
-          How many cases did you take?
-        </span>
-        <div role="group" aria-labelledby={`n-${v.assignmentId}`} className="flex items-center gap-2">
-          <button type="button" aria-label="One less" disabled={busy || n <= 1} onClick={() => setN((x) => Math.max(1, x - 1))} className={cn(quietButton, "size-12 px-0")}>
-            <Minus aria-hidden className="size-5" />
-          </button>
-          <output aria-live="polite" className="w-14 text-center type-h1 type-num">
-            {n}
-          </output>
-          <button type="button" aria-label="One more" disabled={busy || n >= 20} onClick={() => setN((x) => Math.min(20, x + 1))} className={cn(quietButton, "size-12 px-0")}>
-            <Plus aria-hidden className="size-5" />
-          </button>
-        </div>
-      </div>
-      <div className="flex min-w-0 flex-col items-start gap-2">
-        <span className={labelClass}>One PDF with all your cases</span>
-        {file ? <span className="type-small [overflow-wrap:anywhere]">{file.name}</span> : null}
-        <button type="button" disabled={busy} className={quietButton} onClick={() => input.current?.click()}>
-          {file ? "Pick another PDF" : "Add PDF"}
-        </button>
-        <input ref={input} type="file" accept="application/pdf,.pdf" className="sr-only" tabIndex={-1} aria-label={`PDF for ${dayLong(v.date)}`} onChange={(e) => void pick(e)} />
-      </div>
-      <DetailsTick on={clean} disabled={busy} onChange={(v) => { setErr(null); setClean(v); }} />
-      {patient ? <DetailsFound found={patient} busy={busy} onFalseAlarm={() => void submit(true)} /> : null}
-      {err ? (
+      <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2) }} draftKey={draftKey} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={(a) => send(a)} onClose={onClose} />
+      {patient ? (
+        <DetailsFound
+          found={patient.found}
+          busy={again.busy}
+          onFalseAlarm={async () => {
+            setAgain({ busy: true, error: null });
+            const r = await send(patient.a, true);
+            setAgain({ busy: false, error: r.ok ? null : r.error });
+            if (r.ok) clearDraft(draftKey);
+          }}
+        />
+      ) : null}
+      {again.error ? (
         <p role="alert" className="type-small text-status-alert-fg">
-          {err}
+          {again.error}
         </p>
       ) : null}
-      <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={busy} className={primaryButton}>
-          {busy ? `Sending ${pct}%` : `Send ${cases(n)}`}
-        </button>
-        {onClose ? (
-          <button type="button" disabled={busy} onClick={onClose} className={quietButton}>
-            Cancel
-          </button>
-        ) : null}
-      </div>
-    </form>
+    </section>
   );
 }

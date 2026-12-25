@@ -4,6 +4,7 @@
  * and the marking of a stage not yet submitted, never leave the server.
  */
 
+import type { StageAhead } from "./local";
 import { CHAPTERS, diagnosisById } from "../../diagnoses";
 import { guideOf } from "../view";
 import type { Opening } from "../types";
@@ -387,4 +388,26 @@ function missedFrom(c: WorkupCase, p: WProgress, s: WScore): string[] {
   for (const t of w.tests) if (t.need === 2 && !p.tests.includes(t.id)) out.push(`${t.label} was worth ordering. ${t.why}`);
   for (const x of w.plan) if (x.grade === "core" && p.plan && !p.plan.includes(x.id)) out.push(`Left out of your plan: ${x.text}`);
   return out;
+}
+
+/** The answers of the open stage, sent with it so its taps show at once (local.ts). Null where a stage has no taps. */
+export function stageAhead(c: WorkupCase, p: WProgress): StageAhead | null {
+  const w = c.workup;
+  if (p.status !== "playing") return null;
+  if (p.stage === 1) {
+    const answers: Record<string, string> = {};
+    const follow: NonNullable<StageAhead["follow"]> = {};
+    for (const id of HISTORY_AREAS) {
+      const a = w.history[id];
+      answers[id] = a.text;
+      follow[id] = (a.follow ?? []).map((f) => ({ id: f.id, ask: f.ask, cost: FOLLOW_COST }));
+      for (const f of a.follow ?? []) answers[f.id] = f.text;
+    }
+    if (p.inv) for (const s of w.collateral?.sources ?? []) answers[s.id] = s.text;
+    return { stage: 1, answers, follow };
+  }
+  if (p.stage === 2) return { stage: 2, answers: Object.fromEntries(MSE_DOMAINS.map((id) => [id, w.mse[id].text])) };
+  if (p.stage === 3) return { stage: 3, answers: Object.fromEntries(RISK_AREAS.map((id) => [id, w.risk.ask[id]])) };
+  if (p.stage === 4) return { stage: 4, answers: Object.fromEntries(w.tests.map((t) => [t.id, t.result])) };
+  return null;
 }

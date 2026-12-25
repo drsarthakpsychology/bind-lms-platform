@@ -40,9 +40,11 @@ export function clinicDay(): string {
 }
 
 const leaveRead = async () => {
+  const leave = await get("/clinic/leave");
+  if (Array.isArray((leave as Partial<W.ClinicMyLeave> | null)?.upcoming)) return S.leavePage(leave, []);
+  // An older server sends no sessions with it: this week and the next two.
   const m = mondayOf(todayIST());
-  const [leave, ...weeks] = await Promise.all([get("/clinic/leave"), get("/clinic/week", { start: m }), get("/clinic/week", { start: addDays(m, 7) }), get("/clinic/week", { start: addDays(m, 14) })]);
-  return S.leavePage(leave, weeks);
+  return S.leavePage(leave, await Promise.all([0, 7, 14].map((n) => get("/clinic/week", { start: addDays(m, n) }))));
 };
 
 /**
@@ -52,7 +54,7 @@ const leaveRead = async () => {
 export const clinicQo = {
   today: (day: string = clinicDay()) => ({ queryKey: clinicKeys.today(day), queryFn: async () => S.today(await get("/clinic/today")), staleTime: 60_000 }),
   week: (from: string) => ({ queryKey: clinicKeys.week(from), queryFn: async () => S.week(await get("/clinic/week", { start: from })) }),
-  /** My leave, with my sessions for this week and the next two to ask for. */
+  /** My leave, with every class and OPD day of mine until the batch ends to ask for. */
   leave: () => ({ queryKey: clinicKeys.leave, queryFn: leaveRead }),
   opd: () => ({ queryKey: clinicKeys.opd, queryFn: async () => S.opdPage(await get("/clinic/opd")) }),
   attendance: () => ({ queryKey: clinicKeys.attendance, queryFn: async () => S.attendance(await get("/clinic/attendance")) }),

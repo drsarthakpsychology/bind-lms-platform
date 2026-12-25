@@ -124,6 +124,17 @@ function visitView(v: ClinicVisit, sent: Sent | undefined, today: string): Clini
   };
 }
 
+/** Of these OPD days, the ones whose PDF the admin really sent back, with the reason. (A day can also still wait for a PDF an older app never sent.) */
+export async function sentBackNotes(db: Db, userId: string, assignmentIds: readonly string[]): Promise<Map<string, string | null>> {
+  const out = new Map<string, string | null>();
+  const records = must((await db.from("clinic_case_records").select("id, assignment_id").eq("user_id", userId).in("assignment_id", [...assignmentIds])) as Res<{ id: string; assignment_id: string }[]>, []);
+  if (!records.length) return out;
+  const day = new Map(records.map((r) => [r.id, r.assignment_id]));
+  const papers = must((await db.from("clinic_case_papers").select("case_id, review_note, uploaded_at").eq("user_id", userId).in("case_id", [...day.keys()]).in("status", ["changes_requested", "rejected"]).order("uploaded_at")) as Res<{ case_id: string; review_note: string | null }[]>, []);
+  for (const p of papers) out.set(day.get(p.case_id)!, p.review_note);
+  return out;
+}
+
 const filesOf = (s: Sent | undefined) => (s?.files ?? []).map((f) => ({ paperId: f.id, name: f.original_name ?? null }));
 
 /** What each student of one OPD session sent for it, by user id. Null before the papers step. `b` holds the session's students, days and logs. */

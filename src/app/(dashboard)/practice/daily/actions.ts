@@ -23,8 +23,10 @@ import {
 } from "@/lib/games/daily/engine";
 import { nextVersion, STALE_MOVE } from "@/lib/games/daily/save";
 import { buildView, restOf, type CaseRest, type CaseView } from "@/lib/games/daily/view";
+import { halfDoneDays } from "@/lib/games/daily/half-server";
 import { classicColumns, cleanWLog, hasWorkup, isWorkupLog, playsAsWorkup, replayW, type WAction, type WorkupCase, type WProgress } from "@/lib/games/daily/workup/engine";
-import { buildWorkupView, type WorkupView } from "@/lib/games/daily/workup/view";
+import { buildWorkupView, stageAhead, type WorkupView } from "@/lib/games/daily/workup/view";
+import type { StageAhead } from "@/lib/games/daily/workup/local";
 import { refusalW } from "@/lib/games/daily/workup/refusal";
 import { admin, cohortPeers, currentPlayer, isMissing } from "@/lib/games/server";
 import { hintedItems, hintStatus, spendHint, type HintStatus } from "@/lib/hints/server";
@@ -61,6 +63,8 @@ export type MoveResult =
       view: CaseView;
       /** The full work-up, when this case is played as one (newer screens ask with `format: "workup"`). */
       workup?: WorkupView;
+      /** The answers of the open stage, when the screen asked for them (`ahead`): its taps then show at once and are sent together at its end. */
+      ahead?: StageAhead | null;
       meta: DailyMeta;
       log: AnyAction[];
       justFinished: boolean;
@@ -71,6 +75,8 @@ export type MoveResult =
   | { ok: false; error: string; /** Another move on this case was saved first: reload the case, then try again. */ stale?: true };
 
 
+/** More than any stage has taps. */
+const MAX_BATCH = 40;
 const LAUNCH = "2026-11-01";
 const TABLE = "daily_case_results";
 
@@ -109,11 +115,13 @@ async function meta(userId: string, day: string, stored: boolean, withCohort: bo
   if (!stored) return { ...base, hints: await hintsP };
   try {
     const db = admin();
-    const [{ data: days }, hints] = await Promise.all([
+    const [{ data: days }, half, hints] = await Promise.all([
       db.from(TABLE).select("day").eq("user_id", userId).eq("mode", "daily").neq("status", "playing").order("day", { ascending: false }).limit(400),
+      halfDoneDays(db, userId),
       hintsP,
     ]);
-    const playedDays = (days ?? []).map((r) => String(r.day));
+    // The first half (risk and a first diagnosis) is the day done; the rest of the work-up any time.
+    const playedDays = [...new Set([...(days ?? []).map((r) => String(r.day)), ...half])].sort().reverse();
     const out: DailyMeta = {
       ...base,
       playedDays,
@@ -182,7 +190,7 @@ const OLD_APP = "This case is open as a full work-up. Update the app or open it 
  * `format: "workup"` (newer screens) plays a case that has a work-up as the
  * staged work-up; older app builds keep the clue game on the same row.
  */
-export async function dailyMove(input: { mode: "daily" | "practice" | "replay"; caseId?: string; log?: unknown; action?: AnyAction; format?: "workup" }): Promise<MoveResult> {
+export async function dailyMove(input: { mode: "daily" | "practice" | "replay"; caseId?: string; log?: unknown; action?: AnyAction; /** The taps of a stage and the move that ends it, in order. All count, or none. */ actions?: AnyAction[]; format?: "workup"; ahead?: boolean }): Promise<MoveResult> {
   const me = await currentPlayer({ path: "/practice" });
   if (!me) return { ok: false, error: "Please sign in again." };
   const day = istToday();
@@ -196,10 +204,11 @@ export async function dailyMove(input: { mode: "daily" | "practice" | "replay"; 
   const hintItem = itemKey("daily", mode, rowDay, c.id);
   const rawLog: unknown = stored ? (row?.log ?? []) : input.log;
   const wantsWorkup = input.format === "workup" || (input.action as { t?: string } | undefined)?.t === "w";
+  const actions = wantsWorkup && Array.isArray(input.actions) ? input.actions.slice(0, MAX_BATCH) : undefined;
   // A clue game with any move on this row (started on an older screen) stays a clue game, finished or not.
   if (hasWorkup(c) && playsAsWorkup(c, rawLog, wantsWorkup)) {
     if (!wantsWorkup && input.action) return { ok: false, error: OLD_APP };
-    return workupMove(me, { c, mode, isAi, day, rowDay, stored, row, hintItem, rawLog, action: wantsWorkup ? input.action : undefined });
+    return workupMove(me, { c, mode, isAi, day, rowDay, stored, row, hintItem, rawLog, action: wantsWorkup ? input.action : undefined, actions, ahead: input.ahead === true });
   }
   if ((input.action as { t?: string } | undefined)?.t === "w") return { ok: false, error: "That move isn't allowed." };
 
@@ -319,17 +328,20 @@ async function payXp(userId: string, r: { justFinished: boolean; mode: string; s
  * coming fortnight are held back too, and replays have no hints (they would
  * spend the student's real hints for nothing).
  */
-async function replayMove(me: { id: string; admin: boolean }, day: string, input: { caseId?: string; log?: unknown; action?: AnyAction }): Promise<MoveResult> {
+async function replayMove(me: { id: string; admin: boolean }, day: string, input: { caseId?: string; log?: unknown; action?: AnyAction; actions?: AnyAction[]; ahead?: boolean }): Promise<MoveResult> {
   const c = typeof input.caseId === "string" ? caseById(input.caseId) : undefined;
   if (!c || !hasWorkup(c) || upcomingDaily(day).has(c.id)) return { ok: false, error: "That case isn't available." };
   if (c.id === todaysCase(day).id) {
     const { row } = await loadRow(me.id, "daily", day, c.id);
     if (!row || row.status === "playing") return { ok: false, error: "That's today's case. Finish it as today's case first, then you can investigate it again." };
   }
-  const t = (input.action as { t?: string } | undefined)?.t;
-  if (t === "hint") return { ok: false, error: "Hints are not used when you investigate a case again." };
-  if (input.action && t !== "w" && t !== "giveup") return { ok: false, error: "That move isn't allowed." };
-  return workupMove(me, { c, mode: "practice", isAi: false, day, rowDay: day, stored: false, row: null, hintItem: itemKey("daily", "replay", day, c.id), rawLog: input.log, action: input.action, replay: true });
+  const actions = Array.isArray(input.actions) ? input.actions.slice(0, MAX_BATCH) : undefined;
+  for (const x of actions ?? (input.action ? [input.action] : [])) {
+    const t = (x as { t?: string } | undefined)?.t;
+    if (t === "hint") return { ok: false, error: "Hints are not used when you investigate a case again." };
+    if (t !== "w" && t !== "giveup") return { ok: false, error: "That move isn't allowed." };
+  }
+  return workupMove(me, { c, mode: "practice", isAi: false, day, rowDay: day, stored: false, row: null, hintItem: itemKey("daily", "replay", day, c.id), rawLog: input.log, action: input.action, actions, ahead: input.ahead === true, replay: true });
 }
 
 /** The work-ups a student may investigate again: who and where only, never the diagnosis. */
@@ -356,7 +368,7 @@ export type InvestigateItem = { id: string; who: string; setting: string; diffic
 /** One move of the staged work-up, scored on the server from the replayed log. */
 async function workupMove(
   me: { id: string; admin: boolean },
-  x: { c: WorkupCase; mode: "daily" | "practice"; isAi: boolean; day: string; rowDay: string; stored: boolean; row: Row | null; hintItem: string; rawLog: unknown; action?: AnyAction; replay?: boolean },
+  x: { c: WorkupCase; mode: "daily" | "practice"; isAi: boolean; day: string; rowDay: string; stored: boolean; row: Row | null; hintItem: string; rawLog: unknown; action?: AnyAction; actions?: AnyAction[]; ahead?: boolean; replay?: boolean },
 ): Promise<MoveResult> {
   const { c, mode, stored, hintItem } = x;
   let baseLog = cleanWLog(x.rawLog);
@@ -370,8 +382,9 @@ async function workupMove(
   let progress = before.progress;
   let log = before.log;
 
-  if (x.action) {
-    const action = cleanWLog([x.action])[0];
+  const moves = x.actions?.length ? x.actions : x.action ? [x.action] : [];
+  for (const raw of moves) {
+    const action = cleanWLog([raw])[0];
     if (!action) return { ok: false, error: "That move isn't allowed." };
     if (action.t === "hint") {
       if (progress.status !== "playing" || progress.hints >= MAX_HINTS || progress.stage > 5) return { ok: false, error: "No more hints for this case." };
@@ -383,7 +396,7 @@ async function workupMove(
     }
     const next = replayW(c, [...log, action]);
     // Over the family's test budget in an investigation is its own message, not "no picks left".
-    if (next.log.length === log.length) return { ok: false, error: refusalW(c, progress, action) };
+    if (next.log.length === log.length) return { ok: false, error: refusalW(c, progress, action), ...(moves.length > 1 ? { stale: true as const } : {}) };
     progress = next.progress;
     log = next.log;
   }
@@ -394,17 +407,17 @@ async function workupMove(
     // A replay is never saved and never pays.
     const m = await meta(me.id, x.day, false, false);
     const wv = buildWorkupView(c, progress);
-    return { ok: true, view: classicOfWorkup(c, progress, mode, me.admin, false), workup: { ...wv, hints: { ...wv.hints, next: null } }, meta: m, log, justFinished, xp: 0, xpSaved: false };
+    return { ok: true, view: classicOfWorkup(c, progress, mode, me.admin, false), workup: { ...wv, hints: { ...wv.hints, next: null } }, ...(x.ahead ? { ahead: stageAhead(c, progress) } : {}), meta: m, log, justFinished, xp: 0, xpSaved: false };
   }
   const xp = justFinished ? xpFor(mode, cols.score) : 0;
   // Nothing is saved until the first work-up move, so loading alone leaves an older clue game untouched.
-  if (stored && x.action) {
+  if (stored && moves.length) {
     const saved = await saveRow({ userId: me.id, mode, day: x.rowDay, caseId: c.id, prev: x.row, log, ...cols, justFinished, xp });
     if (saved === "stale") return { ok: false, error: STALE_MOVE, stale: true };
   }
   const paid = await payXp(me.id, { justFinished, mode, solved: progress.status === "solved", xp, day: x.day, caseId: c.id });
   const m = await meta(me.id, x.day, stored, mode === "daily" && progress.status !== "playing");
-  return { ok: true, view: classicOfWorkup(c, progress, mode, me.admin, x.isAi), workup: buildWorkupView(c, progress), meta: m, log, justFinished, xp: paid.xp, xpSaved: paid.saved };
+  return { ok: true, view: classicOfWorkup(c, progress, mode, me.admin, x.isAi), workup: buildWorkupView(c, progress), ...(x.ahead ? { ahead: stageAhead(c, progress) } : {}), meta: m, log, justFinished, xp: paid.xp, xpSaved: paid.saved };
 }
 
 /**

@@ -32,9 +32,9 @@ export function SessionSheet({ s, onClose, today }: { s: ClinicSession | null; o
   const [last, setLast] = React.useState<ClinicSession | null>(s);
   if (s && s !== last) setLast(s);
   const x = s ?? last;
-  const leave = (path: "/clinic/scan" | "/clinic/leave") => {
+  const leave = (path: "/clinic/scan" | "/clinic/leave", day?: string) => {
     onClose();
-    go(path);
+    go(day ? `${path}?day=${day}` : path);
   };
   const cancelled = x?.status === "cancelled";
   const canScan = !!x && scanOpen(x);
@@ -77,7 +77,7 @@ export function SessionSheet({ s, onClose, today }: { s: ClinicSession | null; o
           </View>
           {canScan ? <Button label={x.mine?.state === "in" ? "Scan to mark OUT" : "Scan to mark IN"} onPress={() => leave("/clinic/scan")} testID="session-scan" /> : null}
           {x.link && !cancelled ? <Button kind={canScan ? "quiet" : "primary"} label="Join online" onPress={() => openLink(x.link!)} testID="session-join" /> : null}
-          {canAsk ? <Button kind="quiet" label="Ask for leave" onPress={() => leave("/clinic/leave")} testID="session-leave" /> : null}
+          {canAsk ? <Button kind="quiet" label="Ask for leave" onPress={() => leave("/clinic/leave", x.date)} testID="session-leave" /> : null}
         </View>
       ) : null}
     </Sheet>

@@ -6,11 +6,12 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { ApiFailure } from "@/api/errors";
+import { pushOnce } from "@/api/prefetch";
 import { Button, Label, QuietEmpty, Row, RowList, Stone, T } from "@/ds";
 import { Swap } from "@/motion";
 import { openTarget } from "@/nav/targets";
 import { Rich } from "@/study/rich";
-import { space } from "@/theme";
+import { layout, space, useTheme } from "@/theme";
 import type { AppTarget } from "@/api/contract";
 import { SochSpot } from "@/soch";
 import { aboutOf } from "@/soch/places";
@@ -21,8 +22,8 @@ import { AnswerRow, Story } from "../parts";
 import { QuestionBody } from "../prep/set";
 import { useReactions } from "../reactions";
 import { sayOnIos } from "../say";
-import { ChangeTopic, usePlace } from "../topics";
-import type { QuizAnswer, QuizDeal, QuizEnd, QuizReveal, QuizView } from "../types";
+import { ChangeTopic, OneTopic, usePlace } from "../topics";
+import type { QuizAnswer, QuizDeal, QuizEnd, QuizReveal, QuizView, StudyChoice } from "../types";
 
 /** What is due but is more than one question: a module re-test, a patient to try again. */
 type Also = { title: string; why: string; target: AppTarget };
@@ -47,6 +48,7 @@ export function ReviseGame() {
  * question is already here. Nothing is graded on the phone.
  */
 function QuickRound({ mode, from }: { mode: Mode; from: string }) {
+  const c = useTheme();
   const mv = useMove();
   const { run } = mv;
   const react = useReactions("quiz");
@@ -57,6 +59,7 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
   const [round, setRound] = React.useState<Round | null>(null);
   const [empty, setEmpty] = React.useState(false);
   const [failed, setFailed] = React.useState<unknown>(null);
+  const [study, setStudy] = React.useState<StudyChoice[]>([]);
   const [topic, setTopic] = React.useState(from);
   const [picked, setPicked] = React.useState<number | null>(null);
   const [reveal, setReveal] = React.useState<QuizReveal | null>(null);
@@ -78,6 +81,7 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
     setAsked("");
     setEmpty("empty" in d);
     setRound(roundOf(d));
+    if (d.study) setStudy(d.study);
   }, []);
   const start = async (t: string, opts: { more?: boolean; ready?: boolean } = {}) => {
     react.reset();
@@ -134,7 +138,8 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
 
   const title = TITLE[mode];
   const testID = mode === "quiz" ? "game-quiz" : "game-revise";
-  const change = mode === "quiz" ? <ChangeTopic place={place} at={topic} onPick={(t) => void start(t)} extraTitle="Other ways to play" /> : null;
+  const change = mode === "quiz" ? <ChangeTopic place={place} at={topic} onPick={(t) => void start(t)} extraTitle="Other ways to play" /> : <OneTopic choices={study} at={topic} onPick={(t) => void start(t)} />;
+  const note = study.find((x) => x.id === topic)?.note;
   const rest = also.length ? (
     <View style={{ gap: space[2] }}>
       <Label>Also due</Label>
@@ -175,6 +180,8 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
     return (
       <GameFrame testID={testID} title={title} thumb={<Button label={empty ? "Practise my weak topics" : "New round"} busy={mv.pending} onPress={() => void start(topic, { more: empty })} testID="quiz-more" />}>
         {empty ? <QuietEmpty art={<SochSpot place="clear" size={88} />} title="Nothing is due today" body="Questions you miss come back here when it is time." testID="quiz-empty" /> : null}
+        {/* The button is made for the blue header; here it stands on its own blue strip. */}
+        {empty && mode === "revise" ? <View style={{ alignSelf: "flex-start", borderRadius: layout.radius, backgroundColor: c.field }}>{change}</View> : null}
         {rest}
         <MoveError text={mv.error} />
       </GameFrame>
@@ -191,6 +198,7 @@ function QuickRound({ mode, from }: { mode: Mode; from: string }) {
   );
   return (
     <GameFrame testID={testID} title={title} hud={hud} scrollKey={`${topic}-${q.n}`} thumb={reveal ? <Button label={last ? "See how you did" : "Next"} onPress={next} testID="quiz-next" /> : undefined}>
+      {note ? <Button kind="text" full={false} label="Open the one page summary" onPress={() => pushOnce(`/notes/${encodeURIComponent(note)}`)} testID="quiz-summary" /> : null}
       <Swap k={q.n} style={{ gap: space[4] }}>
         {q.exam ? (
           <QuestionBody q={q.exam} />

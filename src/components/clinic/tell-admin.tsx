@@ -14,7 +14,7 @@ export type TellAdminSend = (text: string) => Promise<{ error: string | null }>;
  * opens one box; Send files a private concern for the admin (the existing
  * Doubts system), so it works even inside the must-fill pop-up.
  */
-export function TellAdmin({ send }: { send: TellAdminSend }) {
+export function TellAdmin({ send, words = FORM_WORDS.problem }: { send: TellAdminSend; /** The link that opens the box. */ words?: string }) {
   const id = React.useId();
   const [open, setOpen] = React.useState(false);
   const [text, setText] = React.useState("");
@@ -35,7 +35,7 @@ export function TellAdmin({ send }: { send: TellAdminSend }) {
     <div className="flex min-w-0 flex-col gap-2" data-testid="opd-tell-admin">
       {!open ? (
         <button type="button" className="w-fit text-left type-small font-semibold text-link underline-offset-4 hover:underline" onClick={() => setOpen(true)} data-testid="opd-tell-admin-open">
-          {FORM_WORDS.problem}
+          {words}
         </button>
       ) : (
         <div className="flex min-w-0 flex-col gap-2">

@@ -50,10 +50,8 @@ export function SetupForm({ token, email }: { token: string; email: string }) {
           {long ? "✓ Long enough" : `At least ${MIN_PASSWORD_LENGTH} characters. Three random words work well.`}
         </p>
       </div>
-      <div className="space-y-1.5">
-        <Label htmlFor="confirm">Type it again</Label>
-        <Input id="confirm" name="confirm" type={show ? "text" : "password"} autoComplete="new-password" required />
-      </div>
+      {/* One box: Show lets the student read it. */}
+      <input type="hidden" name="confirm" value={pw} />
       {state.error ? (
         <Alert variant="destructive" role="alert">
           <AlertDescription>{state.error}</AlertDescription>

@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { FirstSteps } from "@/screens/auth/first-steps";
 import * as React from "react";
 import { Modal, ScrollView, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -72,6 +73,7 @@ function Gate({ missing }: { missing: NonNullable<ReturnType<typeof readPrefsChe
       <GestureHandlerRootView style={{ flex: 1 }}>
       <View style={{ flex: 1, backgroundColor: c.bg }} accessibilityViewIsModal testID="opd-must-fill">
         <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingTop: insets.top + space[5], paddingBottom: space[6], paddingHorizontal: layout.gutter, gap: space[5], maxWidth: 640, width: "100%", alignSelf: "center" }}>
+          <FirstSteps now={3} />
           <View style={{ gap: space[2] }}>
             <T v="h1" accessibilityRole="header">
               {MUST_FILL.title}

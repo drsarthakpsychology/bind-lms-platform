@@ -11,6 +11,8 @@
 
 /* ------------------------------------------------------------------ blitz */
 /** src/lib/games/blitz/questions.ts, engine.ts, server.ts */
+import type { StageAhead } from "./cases/workup-local";
+
 export type BlitzPrompt = { n: number; kind: "tf" | "pick"; prompt: string; options: string[]; /** Newer servers: a short patient picture above the question. */ case?: string };
 export type BlitzRun = { answered: number; correct: number; score: number; combo: number; best: number };
 export type BlitzBests = { mine: number; cohort: { score: number; name: string; you: boolean; scope: "batch" | "everyone" } | null; stored: boolean };
@@ -94,7 +96,9 @@ export type DetGuess = { ok: true; right: boolean; answer: string | null; item?:
 export type QuizView = { n: number; topic: string; case?: string; lines?: string[]; prompt: string; options: string[]; exam?: PrepQView; again?: true };
 export type QuizReveal = { picked: number; correct: boolean; answer: number; why: string; whyNot?: string; learn?: { label: string; href: string } };
 export type QuizEnd = { right: number; total: number; xp: number; missed: { prompt: string; answer: string }[] };
-export type QuizDeal = { ok: true; token: string; total: number; topic: string; question: QuizView } | { ok: true; empty: true };
+/** One Study topic to revise; `note`: its one-page summary. */
+export type StudyChoice = { id: string; label: string; note?: string };
+export type QuizDeal = { ok: true; token: string; total: number; topic: string; question: QuizView; /** Revise today, newer servers: the Study topics it can ask instead. */ study?: StudyChoice[] } | { ok: true; empty: true; study?: StudyChoice[] };
 export type QuizAnswer = { ok: true; token: string; reveal: QuizReveal; next: QuizView | null; end?: QuizEnd };
 
 /* ------------------------------------------------------------------ daily */
@@ -124,7 +128,7 @@ export type DailyView = {
   reveal: null | { answer: string; chapter: string; topic: string; overview: string; lookAlikes: { name: string; whyNot: string }[]; module: string; refs: string[] | null };
 };
 export type DailyMeta = { day: string; number: number; streak: number; playedDays: string[]; hints: unknown; cohort: unknown; stored: boolean };
-export type DailyMove = { ok: true; view: DailyView; meta: DailyMeta; log: DailyAction[]; justFinished: boolean; xp: number; xpSaved: boolean; /** The staged work-up (newer servers, asked for with format "workup"). */ workup?: WorkupView };
+export type DailyMove = { ok: true; view: DailyView; meta: DailyMeta; log: DailyAction[]; justFinished: boolean; xp: number; xpSaved: boolean; /** The staged work-up (newer servers, asked for with format "workup"). */ workup?: WorkupView; /** The answers of the open stage, when asked for (newer servers): its taps show at once and go together. */ ahead?: StageAhead | null };
 
 /** src/lib/games/daily/workup/engine.ts: moves of the staged work-up. */
 export type WorkupAction =

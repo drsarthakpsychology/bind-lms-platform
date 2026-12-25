@@ -238,3 +238,11 @@ describe("what still has to be sent", () => {
     expect((await day()).sent).toBeUndefined();
   });
 });
+
+describe("what can be asked leave for", () => {
+  it("every class and OPD day until the batch ends, not only the next weeks, and never one that is over or cancelled", async () => {
+    const row = (id: string, date: string, over = {}) => ({ id, cohort_ids: [COHORT], slot_id: null, date, start_time: "10:00:00", end_time: "12:00:00", kind: "class", title: "Class", place: null, online_link: null, compulsory: true, status: "scheduled", origin: "one_off", note: null, moved_from: null, tracking_started_at: null, ...over });
+    const w = world({ clinic_sessions: [row("c-old", "2026-11-01"), row("c-near", "2026-11-16"), row("c-off", "2026-11-17", { status: "cancelled" }), row("c-far", "2027-02-20")] });
+    expect((await getMyLeave(w.db, S, COHORT, NOW)).upcoming!.map((x) => x.id)).toEqual(["c-near", "c-far"]);
+  });
+});

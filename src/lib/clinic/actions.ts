@@ -23,6 +23,7 @@ import * as s from "./schemas";
 import * as requests from "./requests";
 import { waitingRequests } from "./requests-count";
 import * as student from "./student";
+import { addDays, mondayOf } from "./time";
 import * as travel from "./travel";
 
 export type ClinicActionResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; fields?: string[]; /** Why a scan step was refused (ClinicScanReason). */ reason?: string };
@@ -61,6 +62,16 @@ export async function clinicToday(cohortId?: string | null) {
 }
 export async function clinicWeek(start?: string | null, cohortId?: string | null) {
   return run("self", (p) => student.getWeek(clinicDb(), p.id, cohort(cohortId), typeof start === "string" ? start : null, Date.now()));
+}
+/** Every week a month touches, in one answer (the website's Clinic calendar). */
+export async function clinicMonth(month: unknown) {
+  return run("self", async (p) => {
+    if (typeof month !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new ApiFail("bad_request");
+    const first = mondayOf(`${month}-01`);
+    const starts = Array.from({ length: 6 }, (_, i) => addDays(first, i * 7)).filter((d, i) => i === 0 || d.slice(0, 7) === month);
+    const weeks = await Promise.all(starts.map((d) => student.getWeek(clinicDb(), p.id, null, d, Date.now())));
+    return weeks.flatMap((w) => w.days);
+  });
 }
 export async function clinicScan(input: unknown) {
   return run("self", (p) => student.scan(clinicDb(), p.id, parse(s.scanSchema, input), Date.now()), "clinic-scan");

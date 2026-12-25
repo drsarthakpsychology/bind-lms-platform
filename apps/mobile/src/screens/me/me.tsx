@@ -190,7 +190,7 @@ export function MeScreen() {
       {waiting ? null : <Enter i={3}>
         <Group title="My course">
           {journalOpen(me?.access) ? <Row testID="me-journal" title="Journal" meta="Private. Only you can read it" icon={<NotebookPen size={20} color={c.ink} />} onPress={() => pushOnce("/journal")} /> : null}
-          <Row testID="me-requests" title="My requests" meta="A letter, a printed certificate, or your data" icon={<FileText size={20} color={c.ink} />} onPress={() => pushOnce("/requests")} />
+          <Row testID="me-requests" title="Letters and certificates" meta="Ask for a letter, your certificate or your data" icon={<FileText size={20} color={c.ink} />} onPress={() => pushOnce("/requests")} />
         </Group>
       </Enter>}
       {waiting ? null : <Enter i={4}>

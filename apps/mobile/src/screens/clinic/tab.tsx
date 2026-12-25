@@ -4,6 +4,7 @@ import * as React from "react";
 import { go } from "@/api/prefetch";
 import { useMe } from "@/api/queries";
 import { useMyAttendance } from "@/clinic/api";
+import { OpdDayCard } from "@/clinic/opd-day-card";
 import { Updated } from "@/clinic/updated";
 import { Block, BlockGrid, QuietEmpty, Screen, Skeleton, SkeletonGroup } from "@/ds";
 import { TabTop } from "@/nav/top";
@@ -58,6 +59,7 @@ export function ClinicTab() {
           <BlockGrid>
             <PrefTile due={k.day?.prefDue} />
             {k.scan ? <ScanTile s={k.scan} /> : null}
+            {k.opdDay ? <OpdDayCard d={k.opdDay} href="/clinic/opd" /> : null}
           </BlockGrid>
           <MonthCard today={k.today} opd={k.opd} />
           <BlockGrid testID="clinic-tiles">

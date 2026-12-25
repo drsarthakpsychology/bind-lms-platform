@@ -8,22 +8,21 @@ import type { ClinicOpdAwayRange } from "@/lib/app-api/contract";
 import type { ClinicLeaveRequest, ClinicMyLeave, ClinicMyLeaveDaysOff, ClinicMyLeaveDaysOffFields, ClinicMyOnline, ClinicMySession, ClinicOnlineRequest } from "@/lib/clinic/types";
 import type { Res } from "./result";
 import { DaysOffRow, LeaveAsk, LeaveBalance, RequestRow, applyLeaveChange, type LeaveActions, type LeaveChange } from "./leave-panel";
-import { OnlineAsk, OnlineRow, type OnlineActions } from "./online-panel";
+import { OnlineRow, type OnlineActions } from "./online-panel";
 
 /**
- * The student Leave page, split into three views (Leave, Attend online, My
- * requests) with the leave balance kept as one compact line above them. The
- * `view` query param (`leave|online|requests`, default `leave`) opens the right
- * view from a notification deep link; switching tabs keeps every form mounted
- * (the `hidden` attribute, not unmounting), so drafts survive.
+ * The student Leave page: one place to ask (LeaveAsk: leave, OPD leave,
+ * online, leave early) and My requests, with the leave balance above them.
+ * While asking, the number of leaves shows once a day is picked. The `view` query param (`leave|online|requests`, default
+ * `leave`) opens the right view from a notification; `online` opens the ask
+ * with Online already picked. The form stays mounted while My requests shows.
  */
 
 export type LeaveView = "leave" | "online" | "requests";
 
-const VIEWS: { id: LeaveView; label: string }[] = [
-  { id: "leave", label: "Leave" },
-  { id: "online", label: "Online" },
-  { id: "requests", label: "My requests" },
+const VIEWS: { id: "leave" | "requests"; label: string }[] = [
+  { id: "leave", label: "Ask" },
+  { id: "requests", label: "What I asked for" },
 ];
 
 const UNREACHABLE = "Could not reach the server.";
@@ -53,6 +52,8 @@ export function LeavePage({
   ended,
   online,
   initialView,
+  day,
+  draftKey = null,
 }: {
   data: ClinicMyLeave & ClinicMyLeaveDaysOffFields;
   upcoming: ClinicMySession[];
@@ -63,9 +64,13 @@ export function LeavePage({
   /** Present only when online attendance is switched on and the batch has not ended. */
   online?: ClinicMyOnline;
   initialView: LeaveView;
+  /** "I can't come" was pressed on this day: it is already picked. */
+  day?: string;
+  /** Unsent answers wait under this name (one per student). */
+  draftKey?: string | null;
 }) {
   const router = useRouter();
-  const [view, setView] = React.useState<LeaveView>(VIEWS.some((v) => v.id === initialView) ? initialView : "leave");
+  const [view, setView] = React.useState<"leave" | "requests">(initialView === "requests" ? "requests" : "leave");
 
   // Leave requests on the screen: sent at once, kept when the server says yes.
   const [confirmed, setConfirmed] = React.useState<LeaveChange[]>([]);
@@ -96,7 +101,8 @@ export function LeavePage({
     [change, router],
   );
 
-  const asked = new Set(shown.filter((r) => r.status === "pending" && r.kind === "leave").flatMap((r) => r.sessions.map((s) => s.id)));
+  // From what the server has taken, not from what is being sent: the days stay in the form until it has gone.
+  const asked = new Set(base.filter((r) => r.status === "pending" && r.kind === "leave").flatMap((r) => r.sessions.map((s) => s.id)));
   const waiting = Math.max(data.balance.pending, shown.filter((r) => r.status === "pending" && r.kind === "leave").length);
 
   // Online requests on the screen, the same way.
@@ -144,7 +150,7 @@ export function LeavePage({
 
   const daysOff = actions.daysOff && data.daysOff ? { info: data.daysOff, remove: actions.daysOff.remove } : null;
 
-  const choose = (v: LeaveView) => {
+  const choose = (v: "leave" | "requests") => {
     setView(v);
     if (typeof window !== "undefined") {
       window.history.replaceState(null, "", v === "leave" ? "/leave" : `/leave?view=${v}`);
@@ -158,21 +164,25 @@ export function LeavePage({
           {ended}
         </p>
       ) : null}
-      <LeaveBalance balance={data.balance} waiting={waiting} />
       <TabRow label="Leave" tabs={VIEWS} current={view} onSelect={choose} />
       <div hidden={view !== "leave"}>
-        {!ended ? <LeaveAsk data={data} upcoming={upcoming} actions={actions} send={send} asked={asked} /> : null}
-      </div>
-      <div hidden={view !== "online"}>
         {!ended ? (
-          online ? (
-            <OnlineAsk choices={onlineChoices} request={onlineActions.request} onSubmitted={submitOnline} />
-          ) : (
-            <p className="type-small text-muted-foreground">Online attendance is not switched on yet.</p>
-          )
+          <LeaveAsk
+            data={data}
+            upcoming={upcoming}
+            actions={actions}
+            send={send}
+            asked={asked}
+            online={online ? { choices: onlineChoices, request: onlineActions.request, onSubmitted: submitOnline } : undefined}
+            start={initialView === "online" ? "online" : undefined}
+            day={day}
+            draftKey={draftKey}
+            onSeeRequests={() => choose("requests")}
+          />
         ) : null}
       </div>
-      <div hidden={view !== "requests"}>
+      <div hidden={view !== "requests"} className={view === "requests" ? "flex min-w-0 flex-col gap-[var(--ds-section)]" : undefined}>
+        <LeaveBalance balance={data.balance} waiting={waiting} />
         <MyRequests
           requests={shown}
           daysOff={daysOff}
@@ -202,7 +212,7 @@ function MyRequests({
   return (
     <section aria-labelledby="my-requests" className="flex min-w-0 flex-col gap-2">
       <h2 id="my-requests" className="type-h3">
-        My requests
+        What I asked for
       </h2>
       {items.length ? (
         <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">

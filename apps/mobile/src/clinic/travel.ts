@@ -27,7 +27,8 @@ const person = (r: Record<string, unknown>): TravelPerson => ({ userId: str(r.us
 export function readMyTravel(v: unknown): MyTravel {
   const r = rec(v);
   const linked = Array.isArray(r.linked) ? r.linked.filter((x): x is string => typeof x === "string" && !!x) : [];
-  return { ready: r.ready !== false, today: str(r.today) ?? "", days: list(r.days).flatMap((d) => (str(d.date) ? [{ date: str(d.date)!, title: str(d.title) ?? "" }] : [])), items: list(r.items).map(item), ...(linked.length ? { linked } : {}) };
+  const partners = Object.entries(rec(r.partners)).map(([d, n]) => [d, Array.isArray(n) ? n.filter((x): x is string => typeof x === "string") : []] as const);
+  return { ready: r.ready !== false, today: str(r.today) ?? "", days: list(r.days).flatMap((d) => (str(d.date) ? [{ date: str(d.date)!, title: str(d.title) ?? "" }] : [])), items: list(r.items).map(item), ...(linked.length ? { linked } : {}), ...(r.last ? { last: item(rec(r.last)) } : {}), ...(partners.length ? { partners: Object.fromEntries(partners) } : {}) };
 }
 export function readAdminTravel(v: unknown): AdminTravel {
   const r = rec(v);

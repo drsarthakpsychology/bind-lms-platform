@@ -27,7 +27,7 @@ describe("Leave screen in an ended batch", () => {
 
   it("a running batch still shows Ask for leave", async () => {
     await render(<LeaveScreen />);
-    await wf(() => expect(screen.getByTestId("leave-ask")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId("ask-what-leave")).toBeTruthy());
     expect(screen.queryByTestId("leave-batch-ended")).toBeNull();
   });
 
@@ -39,8 +39,8 @@ describe("Leave screen in an ended batch", () => {
     }) as typeof api.get);
     await render(<LeaveScreen />);
     await wf(() => expect(screen.getByTestId("leave-batch-ended")).toBeTruthy());
-    expect(screen.queryByTestId("leave-ask")).toBeNull();
-    expect(screen.queryByTestId("leave-early")).toBeNull();
-    expect(screen.getByText("My requests")).toBeTruthy();
+    expect(screen.queryByTestId("ask-what-leave")).toBeNull();
+    expect(screen.queryByTestId("ask-what-early")).toBeNull();
+    expect(screen.getByText("What I asked for")).toBeTruthy();
   });
 });

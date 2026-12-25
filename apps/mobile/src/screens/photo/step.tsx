@@ -11,6 +11,7 @@ import { Button, T } from "@/ds";
 import { BRAND } from "@/lib/brand";
 import { openLink } from "@/lib/open";
 import { prefs } from "@/lib/storage";
+import { FirstSteps } from "@/screens/auth/first-steps";
 import { Gate } from "@/screens/auth/gates";
 import { space, useTheme } from "@/theme";
 import { PhotoEditor } from "./editor";
@@ -82,6 +83,7 @@ export function PhotoStep({ me, onLater }: { me: Me; onLater: () => Promise<void
       }
     >
       <View style={{ gap: space[5] }}>
+        {again ? null : <FirstSteps now={2} opd={me.scope !== "lectures_only"} />}
         <T>So your teachers and your OPD team know who you are. Nobody else can see it.</T>
         <PhotoEditor
           userId={me.id}

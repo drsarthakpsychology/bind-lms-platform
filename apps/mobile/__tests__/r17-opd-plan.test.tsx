@@ -124,9 +124,9 @@ describe("the OPD screen with a plan", () => {
   beforeAll(signInStudent);
   beforeEach(() => mock.reset());
 
-  it("draws the plan card above the cases, with offline cases counted", async () => {
+  it("the day that matters leads (or why there is none), with offline cases counted", async () => {
     await render(<OpdScreen />);
-    await wf(() => expect(screen.getByTestId("opd-plan")).toBeTruthy());
+    await wf(() => expect(screen.getByTestId(/^opd-(day|plan)$/)).toBeTruthy());
     expect(screen.getByTestId("opd-offline").props.children).toBe("Includes 1 done offline.");
     // The planner gives the days: no visits estimate and no one-time pick.
     expect(screen.queryByTestId("opd-visits-left")).toBeNull();
@@ -163,7 +163,7 @@ describe("availability", () => {
     const cell = (await screen.findAllByTestId(/^opd-form-away-\d{4}/, {}, { timeout: 8000 }))[0]!;
     await fireEvent.press(cell);
     for (let i = 0; i < 3 && !screen.queryByTestId("opd-form-submit"); i++) {
-      for (const t of screen.queryAllByTestId(/^opd-form-day-\d$/).slice(0, 2)) await fireEvent.press(t);
+      for (const t of screen.queryAllByTestId(/^opd-form-weekdays-\d$/).slice(0, 2)) await fireEvent.press(t);
       await fireEvent.press(screen.getByTestId("opd-form-next"));
     }
     await fireEvent.press(screen.getByTestId("opd-form-submit"));

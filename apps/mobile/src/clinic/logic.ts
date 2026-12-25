@@ -281,7 +281,7 @@ export function stateWord(s: AttendState, late = false, o?: OnlineMark): string 
 
 export const ROSTER_WORD: Record<RosterState, string> = { in: "In", out: "Left", missing: "Not here", leave: "On leave", no_out: "No scan out", left_early: "Left early (approved)" };
 export const LEAVE_WORD: Record<LeaveStatus, string> = { pending: "Waiting", approved: "Approved", rejected: "Declined", cancelled: "Cancelled" };
-export const VISIT_WORD: Record<OpdVisitStatus, string> = { upcoming: "Coming up", today: "Today", to_log: "Cases to send", unmarked: "Not marked yet", sent: "With the admin", logged: "Accepted", absent: "Absent", leave: "On leave" };
+export const VISIT_WORD: Record<OpdVisitStatus, string> = { upcoming: "Coming up", today: "Today", to_log: "Cases to send", unmarked: "Not marked yet", sent: "Waiting for approval", logged: "Present", absent: "Absent", leave: "On leave" };
 
 /* ------------------------------------------------------------ the code */
 

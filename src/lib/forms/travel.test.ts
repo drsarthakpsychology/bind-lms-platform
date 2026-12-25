@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { validateFieldDefs } from "./fields";
-import { HELD_FIELDS, matchPartners, travelAnswers, travelBody, travelErrors, TRAVEL_FIELDS } from "./travel";
+import { HELD_FIELDS, matchPartners, sameAsLast, travelAnswers, travelBody, travelErrors, TRAVEL_FIELDS } from "./travel";
 
 const P = [
   { userId: "1", name: "Asha Kumari", roll: "VSP 12" },
@@ -35,5 +35,17 @@ describe("travel", () => {
 
   it("the app has the same files", () => {
     for (const f of ["fields", "phone", "travel"]) expect(readFileSync(`apps/mobile/src/forms/${f}.ts`, "utf8"), f).toBe(readFileSync(`src/lib/forms/${f}.ts`, "utf8"));
+  });
+});
+
+describe("same as last time", () => {
+  const last = { date: "2027-01-05", partner: "Asha", returnOn: "2027-01-06", returnTime: "18:30", guests: 1, note: "Bringing a chair", filled: true, held: null };
+  it("moves the way back with the day, drops the note, and trusts the admin's partner first", () => {
+    expect(sameAsLast(last, "2027-01-30")).toEqual({ date: "2027-01-30", partner: "Asha", returnOn: "2027-01-31", returnTime: "18:30", guests: 1, note: null });
+    expect(sameAsLast({ ...last, returnOn: null }, "2027-01-30", ["Ravi"])).toMatchObject({ partner: "Ravi", returnOn: null });
+  });
+  it("a new form starts with the partner filled in", () => {
+    expect(travelAnswers(undefined, ["Ravi", "Mira"])).toEqual({ with: "Yes", partner: "Ravi, Mira", guests: "0" });
+    expect(travelAnswers(undefined)).toEqual({ guests: "0" });
   });
 });

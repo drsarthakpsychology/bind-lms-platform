@@ -63,6 +63,7 @@ const HUB_ART: Record<string, ArtKind> = {
   "/prep/mock": "mock",
   "/schedule": "schedule",
   "/opd": "folder",
+  "/opd?view=papers": "folder",
   "/leave": "away",
   "/team": "team",
   "/attendance": "attendance",

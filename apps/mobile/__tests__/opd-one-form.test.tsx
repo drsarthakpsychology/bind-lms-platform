@@ -13,7 +13,7 @@ import type * as W from "@/api/contract";
 import { hubDuplicates, hubGroups } from "@/clinic/admin/opd-hub";
 import { draftFrom } from "@/clinic/away-cal";
 import { OpdForm } from "@/clinic/opd-form";
-import { formView, moreAsk, roundAway, stepsFor, submitAll, type SubmitDeps } from "@/clinic/opd-form-logic";
+import { formView, moreAsk, opdFields, roundAway, submitAll, type SubmitDeps } from "@/clinic/opd-form-logic";
 import { render } from "./utils";
 
 const wf = (fn: () => void) => waitFor(fn, { timeout: 8000 });
@@ -71,7 +71,7 @@ describe("the cause: only the time choice and no calendar", () => {
 
 describe("Cohort 2 live state", () => {
   it("round closed: steps are time, dates, review; step 2 shows December to February, a month at a time", async () => {
-    expect(stepsFor(moreAsk(ROUND_CLOSED, null))).toEqual(["time", "dates", "review"]);
+    expect(opdFields({ askTime: true, askAway: true, more: moreAsk(ROUND_CLOSED, null) }).map((f) => f.key)).toEqual(["time", "dates"]);
     await render(<OpdForm a={A} round={ROUND_CLOSED} deps={deps()} />);
     expect(step()).toBe("Step 1 of 3");
     await fireEvent.press(screen.getByTestId("pref-time-evening"));
@@ -86,39 +86,41 @@ describe("Cohort 2 live state", () => {
   });
 });
 
-describe("the 4 step flow", () => {
+describe("one question a screen", () => {
   it("time, dates, more questions, review with Change, then one Submit saves everything", async () => {
     const d = deps();
     await render(<OpdForm a={A} round={ROUND_OPEN} team={TEAM} deps={d} />);
-    expect(step()).toBe("Step 1 of 4");
+    expect(step()).toBe("Step 1 of 5");
     expect(screen.getByTestId("opd-tell-admin-open")).toBeTruthy();
     await next();
     expect(screen.getByTestId("opd-form-gap").props.children).toBe("Choose morning or evening.");
     await fireEvent.press(screen.getByTestId("pref-time-either"));
     await next();
-    expect(step()).toBe("Step 2 of 4");
+    expect(step()).toBe("Step 2 of 5");
     expect(screen.getByTestId("opd-tell-admin-open")).toBeTruthy();
     await fireEvent.press(await screen.findByTestId("opd-form-away-2026-12-23"));
     await next();
-    expect(step()).toBe("Step 3 of 4");
+    expect(step()).toBe("Step 3 of 5");
     expect(screen.getByTestId("opd-tell-admin-open")).toBeTruthy();
     await next();
     expect(screen.getByTestId("opd-form-gap").props.children).toBe("Tick at least two days.");
-    await fireEvent.press(screen.getByTestId("opd-form-day-1"));
-    await fireEvent.press(screen.getByTestId("opd-form-day-5"));
+    await fireEvent.press(screen.getByTestId("opd-form-weekdays-1"));
+    await fireEvent.press(screen.getByTestId("opd-form-weekdays-5"));
+    await next();
+    expect(step()).toBe("Step 4 of 5");
     await fireEvent.press(screen.getByTestId("opd-form-fixed-3"));
     await next();
+    await next();
     expect(screen.getByTestId("opd-form-gap").props.children).toBe("Write a few words about why.");
-    await fireEvent.changeText(screen.getByTestId("opd-form-fixed-why"), "College on other days");
+    await fireEvent.changeText(screen.getByTestId("opd-form-why"), "College on other days");
     await next();
-    expect(step()).toBe("Step 4 of 4");
+    expect(step()).toBe("Step 6 of 6");
     expect(screen.getByText("Monday, Friday")).toBeTruthy();
-    expect(screen.getByText("Every Wednesday. College on other days")).toBeTruthy();
-    // Change goes back to that step.
-    await fireEvent.press(screen.getByTestId("opd-form-change-time-x"));
-    expect(step()).toBe("Step 1 of 4");
-    await next();
-    await next();
+    expect(screen.getByText("Wednesday")).toBeTruthy();
+    expect(screen.getByText("College on other days")).toBeTruthy();
+    // Change goes back to that step, and Next straight back to the check.
+    await fireEvent.press(screen.getByTestId("opd-form-change-time"));
+    expect(step()).toBe("Step 1 of 6");
     await next();
     await fireEvent.press(screen.getByTestId("opd-form-submit"));
     await wf(() => expect(d.askFixedDay).toHaveBeenCalled());

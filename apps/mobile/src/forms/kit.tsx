@@ -5,7 +5,7 @@ import { Pressable, TextInput, View, type TextInputProps } from "react-native";
 import { DateField } from "@/admin/date-field";
 import { Button, Sheet, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
-import { Press } from "@/motion";
+import { Enter, Press } from "@/motion";
 import { layout, space, type as scale, useTheme } from "@/theme";
 import { joinPhone, PHONE_CODES, splitPhone } from "./phone";
 
@@ -82,9 +82,9 @@ export function TextQ({ value, onChange, onBlur, input, area, ...p }: Str & { in
 }
 
 /** Choices as whole rows; `many` for tick boxes. Two short answers sit side by side. */
-export function ChoiceQ({ value, onPick, options, many, ...p }: Common & { value: readonly string[]; onPick: (o: string) => void; options: readonly string[]; many?: boolean }) {
+export function ChoiceQ({ value, onPick, options, many, names, notes, ...p }: Common & { /** Words for answers that are ids. */ names?: Readonly<Record<string, string>>; /** A small line under an answer. */ notes?: Readonly<Record<string, string>>; value: readonly string[]; onPick: (o: string) => void; options: readonly string[]; many?: boolean }) {
   const c = useTheme();
-  const pair = options.length === 2 && options.every((o) => o.length <= 8);
+  const pair = options.length === 2 && !notes && options.every((o) => (names?.[o] ?? o).length <= 8);
   return (
     <Shell {...p} help={p.help ?? (many ? "Pick all that apply." : undefined)}>
       <View accessibilityRole={many ? undefined : "radiogroup"} style={{ gap: space[2], flexDirection: pair ? "row" : "column" }}>
@@ -96,7 +96,7 @@ export function ChoiceQ({ value, onPick, options, many, ...p }: Common & { value
               testID={p.testID ? `${p.testID}-${o}` : undefined}
               accessibilityRole={many ? "checkbox" : "radio"}
               accessibilityState={many ? { checked: on } : { selected: on }}
-              accessibilityLabel={o}
+              accessibilityLabel={[names?.[o] ?? o, notes?.[o]].filter(Boolean).join(", ")}
               onPress={() => {
                 haptic.select();
                 onPick(o);
@@ -106,9 +106,14 @@ export function ChoiceQ({ value, onPick, options, many, ...p }: Common & { value
               innerStyle={{ minHeight: 56, flexDirection: "row", alignItems: "center", gap: space[3], paddingHorizontal: space[4], paddingVertical: space[3], borderRadius: layout.radius, borderWidth: on ? 2 : 1.5, borderColor: on ? c.link : c.fieldLine, backgroundColor: c.card }}
             >
               <View style={{ width: 24, height: 24, borderRadius: many ? 6 : 12, borderWidth: on ? 0 : 2, borderColor: c.fieldLine, backgroundColor: on ? c.link : "transparent", alignItems: "center", justifyContent: "center" }}>{on ? <CheckIcon size={16} strokeWidth={3} color={c.card} /> : null}</View>
-              <T v={on ? "bodyStrong" : "body"} style={{ flex: 1 }}>
-                {o}
-              </T>
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <T v={on ? "bodyStrong" : "body"}>{names?.[o] ?? o}</T>
+                {notes?.[o] ? (
+                  <T v="small" tone="muted" num>
+                    {notes[o]}
+                  </T>
+                ) : null}
+              </View>
             </Press>
           );
         })}
@@ -263,8 +268,39 @@ export function TimeQ({ value, onChange, onBlur, ...p }: Str) {
   );
 }
 
-export function DateQ({ value, onChange, ...p }: Str) {
-  return <DateField label={p.required ? p.label : `${p.label} (optional)`} value={value} onChange={onChange} hint={p.help} error={p.error} optional={p.required ? undefined : "No date"} testID={p.testID} />;
+export function DateQ({ value, onChange, min, ...p }: Str & { min?: string }) {
+  return <DateField label={p.required ? p.label : `${p.label} (optional)`} value={value} onChange={onChange} min={min} hint={p.help} error={p.error} optional={p.required ? undefined : "No date"} testID={p.testID} />;
+}
+
+/** One PDF, only picked here: the form sends it after its last check (the website's PdfPickField). */
+export function PdfPickQ<F extends { name: string }>({ file, onFile, pick, check, ...p }: Common & { file: F | null; onFile: (f: F) => void; pick: () => Promise<F | null>; check: (f: F) => string | null }) {
+  const c = useTheme();
+  const [problem, setProblem] = React.useState<string | null>(null);
+  const choose = async () => {
+    try {
+      const f = await pick();
+      if (!f) return;
+      const bad = check(f);
+      setProblem(bad);
+      if (bad) haptic.warn();
+      else onFile(f);
+    } catch {
+      setProblem("The file picker did not open. Try again.");
+    }
+  };
+  return (
+    <Shell {...p} error={problem ?? p.error}>
+      {file ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: space[3], padding: space[4], borderRadius: layout.radius, borderWidth: 1.5, borderColor: c.fieldLine, backgroundColor: c.card }}>
+          <FileText size={24} color={c.ink} />
+          <T v="bodyStrong" numberOfLines={1} style={{ flex: 1 }} testID={p.testID ? `${p.testID}-file` : undefined}>
+            {file.name}
+          </T>
+        </View>
+      ) : null}
+      <Button kind="quiet" label={file ? "Choose another PDF" : "Choose a PDF"} onPress={() => void choose()} testID={p.testID} />
+    </Shell>
+  );
 }
 
 export type Picked = { uri: string; name: string };
@@ -331,5 +367,28 @@ export function FileQ({ pick, send, sentName, onSent, pickLabel = "Choose a PDF"
       {state === "failed" && file ? <Button label="Try again" onPress={() => void go(file)} testID={p.testID ? `${p.testID}-again` : undefined} /> : null}
       {state === "sending" ? null : <Button kind="quiet" label={name ? "Choose another" : pickLabel} onPress={() => void choose()} testID={p.testID} />}
     </Shell>
+  );
+}
+
+/** "Sent": what happened, what comes next, and the way on (the website's SentScreen). */
+export function SentQ({ title = "Sent", line, label, onPress, testID = "form-sent" }: { title?: string; line: string; label: string; onPress: () => void; testID?: string }) {
+  const c = useTheme();
+  return (
+    <Enter>
+      <View style={{ gap: space[5], paddingVertical: space[6], alignItems: "center" }} testID={testID}>
+        <View style={{ width: 80, height: 80, borderRadius: 20, backgroundColor: c.lime, alignItems: "center", justifyContent: "center" }}>
+          <CheckIcon size={40} strokeWidth={3} color={c.onLime} />
+        </View>
+        <View style={{ gap: space[2], alignItems: "center" }} accessible accessibilityLiveRegion="polite">
+          <T v="h1" style={{ textAlign: "center" }}>
+            {title}
+          </T>
+          <T tone="muted" style={{ textAlign: "center" }}>
+            {line}
+          </T>
+        </View>
+        <Button kind="quiet" label={label} onPress={onPress} testID={`${testID}-go`} />
+      </View>
+    </Enter>
   );
 }
