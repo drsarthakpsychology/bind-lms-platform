@@ -285,7 +285,7 @@ async function openTask(lessonId: string) {
 describe("sending", () => {
   it("a link: checked while typing, sent at once, shown as a row, changeable", async () => {
     await openTask("l7");
-    await fireEvent.changeText(screen.getByTestId("task-link-field"), "https://www.linkedin.com/in/ananya");
+    await fireEvent.changeText(screen.getByTestId("task-link-field"), "https://www.linkedin.com/");
     await thumb();
     await fireEvent.press(screen.getByTestId("task-send"));
     expect(screen.getByText("This is not a post. Open the post itself and copy its link.")).toBeTruthy();

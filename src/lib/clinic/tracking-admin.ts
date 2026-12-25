@@ -261,6 +261,8 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
   const opd = isOpdKind(row.kind);
   const planned = sessionTimes(toSession(row));
   let assigned: Set<string> | null = null;
+  // Five students were marked in for a class four days early, and one could not ask for leave (25 Dec 2026).
+  if ((body.action === "in" || body.action === "out") && row.date > todayOf(now)) throw new ApiFail("conflict", opd ? "You can mark this OPD on its day." : "You can mark this class on its day.");
   if (body.action === "present" || body.action === "absent") {
     if (!opd && body.action === "absent") throw new ApiFail("bad_request", "Absent is for OPD. In a class, a student with no check-in is absent.");
     if (row.status === "cancelled") throw new ApiFail("conflict", "This session was cancelled.");

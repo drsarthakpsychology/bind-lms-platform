@@ -452,7 +452,23 @@ export function readPostLink(raw: unknown, kind: PostLinkKind, schoolHosts: stri
     const r = joined ? readOne(joined, kind, schoolHosts) : null;
     if (r && r.verdict === "post") return r;
   }
-  return best ?? invalid("not_link", LINK_MESSAGES.notLink);
+  return best ? takeAnyLinkedIn(best) : invalid("not_link", LINK_MESSAGES.notLink);
+}
+
+/**
+ * Every LinkedIn link is taken (owner, 25 Dec 2026): a profile, a group or a
+ * page is kept as pasted and the reviewer sees it was not checked. Only links
+ * to other sites are still refused.
+ */
+function takeAnyLinkedIn(r: PostLinkReading): PostLinkReading {
+  const parts = r.verdict === "not_post" && r.why !== "short_no_code" && r.original ? parseLink(r.original) : null;
+  // "linkedin.com" alone, or a short link with no code, leads nowhere: still asked again.
+  if (!parts || (r.why === "home" && !/[^/]/.test(parts.pathname))) return r;
+  const kept = `${parts.pathname.replace(/\/+$/, "")}${cleanQuery(parts.search)}`;
+  const host = linkedInHostClass(parts.hostname) === "post_host" ? "www.linkedin.com" : parts.hostname.toLowerCase().replace(/\.$/, "");
+  const url = `https://${host}${kept || "/"}`;
+  if (url.length > POST_LINK_MAX) return invalid("too_long", LINK_MESSAGES.tooLong);
+  return { ...r, verdict: "cannot_tell", message: null, url, key: `li:path:${kept.toLowerCase()}` };
 }
 
 /**

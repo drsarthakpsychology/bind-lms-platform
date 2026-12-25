@@ -186,7 +186,7 @@ function DaysQuestion({ sessions, left, today, value, values, onChange, ...p }: 
         summary={<LeaveCount sessions={sessions} ids={pickedIds(sessions, values.what, value)} left={left} />}
         testID="leave-cal"
       />
-      {shown.length < sessions.length ? <Button kind="text" full={false} label={values.what === "opd" ? "Show my classes too" : "Show my OPD days too"} onPress={() => onChange(writeDays({ ...days, both: true }))} testID="leave-both" /> : null}
+      {shown.length < sessions.length ? <Button kind="text" full={false} label={values.what === "opd" ? "Add my classes on the same day" : "Add my OPD on the same day"} onPress={() => onChange(writeDays({ ...days, both: true }))} testID="leave-both" /> : null}
     </Shell>
   );
 }

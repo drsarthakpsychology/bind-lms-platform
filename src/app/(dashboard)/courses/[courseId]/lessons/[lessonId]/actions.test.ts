@@ -236,7 +236,7 @@ describe("lecture tasks (r12)", () => {
   });
   it("a bad link comes back as the plain sentence, nothing written", async () => {
     setTask({ submission_type: "linkedin" });
-    expect((await submitLinkAssignment(A, "https://www.linkedin.com/in/asha-rao")).error).toMatch(/not a post/);
+    expect((await submitLinkAssignment(A, "https://www.linkedin.com/")).error).toMatch(/not a post/);
     expect((await submitLinkAssignment(A, "https://example.org/my-post")).error).toMatch(/not a LinkedIn link/);
     expect(subs()).toEqual([]);
     // Refused by its address alone: the network is never used.
@@ -267,11 +267,11 @@ describe("lecture tasks (r12)", () => {
       expect(subs()[0], why).toMatchObject({ status: "pending_review", text_content: "https://lnkd.in/dAbC123", link_url: "https://lnkd.in/dAbC123", link_key: "li:short:dAbC123", link_handle: null });
     }
   });
-  it("a short link that clearly leads somewhere else is refused with the sentence, nothing written", async () => {
+  it("a LinkedIn short link is taken even when it leads somewhere else: the reviewer opens it", async () => {
     setTask({ submission_type: "linkedin" });
     h.resolve.mockResolvedValue({ outcome: "refuse", message: "This short link does not lead to a LinkedIn post. Open your post, tap the three dots, choose Copy link to post, and paste that.", why: "left_linkedin" });
-    expect((await submitLinkAssignment(A, "https://lnkd.in/abc")).error).toMatch(/does not lead to a LinkedIn post.*Copy link to post/);
-    expect(subs()).toEqual([]);
+    expect(await submitLinkAssignment(A, "https://lnkd.in/abc")).toEqual({ error: null });
+    expect(subs()[0]).toMatchObject({ link_url: "https://lnkd.in/abc" });
   });
   it("switch off (the default): short and unknown LinkedIn links are accepted as pasted and nothing is looked up", async () => {
     setTask({ submission_type: "linkedin" });
@@ -293,7 +293,10 @@ describe("lecture tasks (r12)", () => {
     h.db.tables.submissions.length = 0;
     expect(await submitLinkAssignment(A, POST)).toEqual({ error: null });
     expect(subs()[0]).toMatchObject({ link_url: CLEAN });
-    expect((await submitLinkAssignment(A, "https://www.linkedin.com/in/asha-rao")).error).toMatch(/not a post/);
+    // Every LinkedIn link is taken (owner, 25 Dec 2026).
+    h.db.tables.submissions.length = 0;
+    expect(await submitLinkAssignment(A, "https://www.linkedin.com/in/asha-rao")).toEqual({ error: null });
+    expect(subs()[0]).toMatchObject({ link_url: "https://www.linkedin.com/in/asha-rao" });
   });
   it("a student who may no longer send is told so before any lookup", async () => {
     setTask({ submission_type: "linkedin" });

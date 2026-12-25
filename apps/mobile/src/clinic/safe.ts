@@ -222,7 +222,7 @@ export function leavePage(v: unknown, weeks: unknown[]): C.LeavePage {
   const seen = new Set<string>();
   const mine = Array.isArray(r.upcoming) ? arr(r.upcoming).filter(mineOnly).map(session) : weeks.flatMap((w) => week(w).days.flatMap((d) => d.sessions));
   const upcoming = mine
-    .filter((s) => s.date >= t && s.status !== "cancelled" && s.mine && s.mine.state !== "leave" && s.mine.state !== "done" && !seen.has(s.id) && !!seen.add(s.id));
+    .filter((s) => s.date >= t && s.status !== "cancelled" && s.mine && s.mine.state !== "leave" && (s.mine.state !== "done" || s.date > t) && !seen.has(s.id) && !!seen.add(s.id));
   const d = r.daysOff && typeof r.daysOff === "object" ? obj(r.daysOff) : null;
   const today = d ? str(d.today, t) : t;
   const daysOff = d && Array.isArray(d.ranges) ? { ranges: readRanges(d.ranges), editableFrom: str(d.editableFrom, addDays(today, 2)), today, maxDays: Math.max(1, Math.round(num(d.maxDays, 31))), reasonMax: Math.max(20, Math.round(num(d.reasonMax, 300))) } : undefined;

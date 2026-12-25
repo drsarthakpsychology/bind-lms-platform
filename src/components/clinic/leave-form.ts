@@ -60,9 +60,16 @@ export function readDays(value: unknown): AskDays {
 /** Nothing marked reads as not answered. */
 export const writeDays = (d: AskDays): string => (d.days.length || d.spans.length || d.both ? JSON.stringify(d) : "");
 
-/** The sessions the calendar shows: classes for a leave, OPD days for an OPD leave, all when both were asked for. */
+/**
+ * The sessions the calendar shows. Every day with a class or OPD can be tapped, whichever leave was picked
+ * (a class day was grey under "OPD leave", 25 Dec 2026). On a day with both, only the kind asked for is
+ * taken, unless both were asked for.
+ */
 export function shownSessions<S extends AskSession>(sessions: readonly S[], what: unknown, days: AskDays): S[] {
-  return days.both ? [...sessions] : sessions.filter((s) => isOpd(s) === (what === "opd"));
+  if (days.both) return [...sessions];
+  const asked = (s: S) => isOpd(s) === (what === "opd");
+  const has = new Set(sessions.filter(asked).map((s) => s.date));
+  return sessions.filter((s) => asked(s) || !has.has(s.date));
 }
 
 /** The session ids on the marked days, earliest first: what is sent. */

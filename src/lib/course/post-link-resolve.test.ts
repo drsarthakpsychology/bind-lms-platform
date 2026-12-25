@@ -124,14 +124,14 @@ describe("resolvePostLink: refuses only for a clear reason", () => {
     }
   });
 
-  it("a short link that leads to a profile is not a post", async () => {
+  it("a short link that leads to a profile is kept for the reviewer", async () => {
     const n = net({ [SHORT]: { status: 301, location: "https://www.linkedin.com/in/asha-rao" } });
-    expect(await resolvePostLink(SHORT, n.deps)).toEqual({ outcome: "refuse", message: M.shortLinkAway, why: "leads_to_section" });
+    expect(await resolvePostLink(SHORT, n.deps)).toEqual({ outcome: "undecided", why: "leads_to_section" });
   });
 
-  it("a short link that leads to another LinkedIn site is not a post", async () => {
+  it("a short link that leads to another LinkedIn site is kept for the reviewer", async () => {
     const n = net({ [SHORT]: { status: 301, location: "https://business.linkedin.com/marketing-solutions" } });
-    expect(await resolvePostLink(SHORT, n.deps)).toMatchObject({ outcome: "refuse", message: M.shortLinkAway });
+    expect(await resolvePostLink(SHORT, n.deps)).toMatchObject({ outcome: "undecided" });
     expect(n.fetched.length).toBe(1);
   });
 
@@ -143,12 +143,12 @@ describe("resolvePostLink: refuses only for a clear reason", () => {
     expect(await resolvePostLink(slink, n2.deps)).toMatchObject({ outcome: "refuse", message: M.notFound });
   });
 
-  it("a short link that reaches 'no such page' or a profile after a hop on LinkedIn is still refused", async () => {
+  it("a short link that reaches 'no such page' after a hop on LinkedIn says so, and a profile is kept", async () => {
     const slink = "https://www.linkedin.com/slink?code=dAbC123";
     const n = net({ [SHORT]: { status: 302, location: slink }, [slink]: { status: 404 } });
     expect(await resolvePostLink(SHORT, n.deps)).toMatchObject({ outcome: "refuse", why: "not_found" });
     const n2 = net({ [SHORT]: { status: 302, location: slink }, [slink]: { status: 302, location: "/in/asha-rao" } });
-    expect(await resolvePostLink(SHORT, n2.deps)).toMatchObject({ outcome: "refuse", message: M.shortLinkAway });
+    expect(await resolvePostLink(SHORT, n2.deps)).toMatchObject({ outcome: "undecided" });
   });
 
   it("an unknown LinkedIn address that leaves LinkedIn is refused with the plain not-a-post sentence", async () => {

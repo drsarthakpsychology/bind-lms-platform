@@ -165,15 +165,13 @@ describe("no leaves left, and one place for every day", () => {
     expect(actions.request).toHaveBeenCalledWith(expect.objectContaining({ sessionIds: ["s1"], reason: "Fever" }));
   });
 
-  it("a leave shows classes, an OPD leave shows OPD days, and one press shows both, sent as one request", async () => {
+  it("every day with a class or OPD can be tapped whichever leave was picked, also one marked present too early, sent as one request", async () => {
     const opd = { ...session("o1", "2026-12-22"), kind: "opd_morning" } as ClinicMySession;
     const actions: LeaveActions = { request: vi.fn(async () => ({ ok: true as const, data: request("x") })), early: vi.fn(), cancel: vi.fn(), daysOff: { add: vi.fn(), remove: vi.fn() } };
-    render(<LeaveAsk data={{ ...none(), daysOff }} upcoming={[session("s1"), opd]} actions={actions} send={send} asked={new Set()} />);
+    render(<LeaveAsk data={{ ...none(), daysOff }} upcoming={[{ ...session("s1", "2099-12-20"), my: { status: "present", leaveId: null } } as unknown as ClinicMySession, { ...opd, date: "2099-12-22" }]} actions={actions} send={send} asked={new Set()} />);
     await need(/^OPD leave/);
-    expect(day("2026-12-20")).toBeNull();
-    fireEvent.click(day("2026-12-22")!);
-    fireEvent.click(screen.getByRole("button", { name: "Show my classes too" }));
-    fireEvent.click(day("2026-12-20")!);
+    fireEvent.click(day("2099-12-22")!);
+    fireEvent.click(day("2099-12-20")!);
     await press("Next");
     write("Fever");
     await press("Check answers");

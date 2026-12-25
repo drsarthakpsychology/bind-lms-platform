@@ -43,7 +43,9 @@ export const LEAVE_REASON_MAX = 500;
 
 /** Sessions a student can ask leave for: upcoming, required, not cancelled, not already on leave. */
 export function leaveable(sessions: ClinicMySession[]): ClinicMySession[] {
-  return sessions.filter((s) => s.required && s.status !== "cancelled" && s.my.status === "upcoming" && !s.my.leaveId);
+  // A mark given before the class day never blocks a leave.
+  const today = localDate(Date.now());
+  return sessions.filter((s) => s.required && s.status !== "cancelled" && (s.my.status === "upcoming" || (s.date > today && s.my.status !== "on_leave")) && !s.my.leaveId);
 }
 
 const STATUS_TONE = { pending: "warn", approved: "ok", rejected: "alert", cancelled: "quiet" } as const;
@@ -293,7 +295,7 @@ function LeaveCount({ uses, left }: { uses: number; left: number }) {
 function DaysQuestion({ id, label, required, help, error, value, onChange, values, sessions, left, today }: Parameters<NonNullable<How["draw"]>>[0] & { sessions: ClinicMySession[]; left: number; today: string }) {
   const days = readDays(value);
   const shown = shownSessions(sessions, values.what, days);
-  const other = values.what === "opd" ? "classes" : "OPD days";
+  const other = values.what === "opd" ? "classes" : "OPD";
   return (
     <GroupShell role="group" id={id} label={label} required={required} help={help} error={error}>
       <AwayCalendar
@@ -309,7 +311,7 @@ function DaysQuestion({ id, label, required, help, error, value, onChange, value
       />
       {shown.length < sessions.length ? (
         <button type="button" className={cn(textButton, "mt-2 self-start")} onClick={() => onChange(writeDays({ ...days, both: true }))}>
-          Show my {other} too
+          Add my {other} on the same day
         </button>
       ) : null}
     </GroupShell>

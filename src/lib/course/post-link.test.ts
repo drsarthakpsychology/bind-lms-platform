@@ -22,7 +22,7 @@ function expectCase(c: LinkCase, kind: "linkedin" | "link") {
     if (c.url) expect(checked.url).toBe(c.url);
     if (c.key) expect(checked.key).toBe(c.key);
     if (c.handle !== undefined) expect(checked.handle).toBe(c.handle);
-    if (kind === "linkedin") expect(/^https:\/\/(www\.linkedin\.com|lnkd\.in)\//.test(checked.url)).toBe(true);
+    if (kind === "linkedin") expect(/^https:\/\/([a-z]+\.linkedin\.com|lnkd\.in)\//.test(checked.url)).toBe(true);
     // Tracking never reaches a stored LinkedIn post link.
     if (kind === "linkedin" && c.verdict === "post") expect(checked.url).not.toMatch(/[?#]/);
     // The clean link reads the same way again (the review screens read the stored link with this same rule).

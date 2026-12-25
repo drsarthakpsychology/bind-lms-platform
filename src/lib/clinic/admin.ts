@@ -756,6 +756,7 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
     if (existing) must(await db.from("clinic_attendance").delete().eq("id", existing.id), null);
     return liveAttendance(db, sessionId, now);
   }
+  if (row.date > todayOf(now)) throw new ApiFail("conflict", isOpdKind(row.kind) ? "You can mark this OPD on its day." : "You can mark this class on its day.");
   // OPD attendance is only for students assigned to that day and time of day (cohort membership is not enough).
   if (row.kind === "opd_morning" || row.kind === "opd_evening") {
     const batch = batchOfKind(row.kind);

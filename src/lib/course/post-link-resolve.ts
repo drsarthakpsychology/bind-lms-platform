@@ -266,10 +266,9 @@ async function hopOnce(d: ResolveDeps, url: URL, signal: AbortSignal, startedSho
     const r = readPostLink(next.href, "linkedin");
     if (r.verdict === "post" && r.url && r.key) return { outcome: "post", url: r.url, key: r.key, handle: r.handle };
     // A sign-in page, the home page or the feed is where LinkedIn sends every signed-out reader: it says nothing.
-    if (r.verdict === "not_post" && (r.why === "wall" || r.why === "home")) return undecided("sign_in_page");
-    // Only a short link is refused for where it leads. A LinkedIn address the reader did not know may be a
-    // real post that LinkedIn bounces a signed-out server away from, so it is kept for the reviewer.
-    if (r.verdict === "not_post") return startedShort ? { outcome: "refuse", message: notAPost, why: `leads_to_${r.why}` } : undecided(`leads_to_${r.why}`);
+    if (r.verdict !== "post" && (r.why === "wall" || r.why === "home")) return undecided("sign_in_page");
+    // A page that is plainly not a post (a profile, a group) is taken too, and kept for the reviewer.
+    if (["section", "other_linkedin_site", "pulse_index", "short_no_code", "cut_short"].includes(r.why)) return undecided(`leads_to_${r.why}`);
     if (r.verdict !== "cannot_tell" || !r.url) return undecided("redirect_unreadable");
     // A sign-in page that only carries the link we came from says nothing new.
     const carried = SIGN_IN_PATH.test(next.pathname);

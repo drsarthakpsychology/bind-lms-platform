@@ -450,7 +450,6 @@ async function sendLink(gate: Extract<Gate, { task: GateTask }>, raw: string): P
     // simply kept as pasted: the limit never refuses a hand-in, it only stops the server being used to send requests.
     if (await rateLimit(`task-link-lookup:${profile.id}`, LINK_LOOKUPS_PER_MINUTE)) {
       const found = await resolvePostLink(checked.url);
-      if (found.outcome === "refuse") return { error: found.message };
       if (found.outcome === "post") link = { url: found.url, key: found.key, handle: found.handle };
     }
   }

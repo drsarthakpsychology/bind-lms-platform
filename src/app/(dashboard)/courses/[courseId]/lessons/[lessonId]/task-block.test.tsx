@@ -166,7 +166,7 @@ describe("TaskBlock: post link", () => {
     expect(screen.queryByRole("alert")).toBeNull();
     fireEvent.change(input, { target: { value: "https://example.org/my-post" } });
     expect(screen.getByRole("alert")).toHaveTextContent(LINK_MESSAGES.notLinkedIn);
-    fireEvent.change(input, { target: { value: "https://www.linkedin.com/in/asha-rao" } });
+    fireEvent.change(input, { target: { value: "https://www.linkedin.com/" } });
     expect(screen.getByRole("alert")).toHaveTextContent(LINK_MESSAGES.notPost);
     fireEvent.change(input, { target: { value: POST } });
     expect(screen.queryByRole("alert")).toBeNull();

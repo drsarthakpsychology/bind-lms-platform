@@ -32,7 +32,7 @@ function expectCase(c: LinkCase, kind: Kind) {
     if (c.url) expect(checked.url).toBe(c.url);
     if (c.key) expect(checked.key).toBe(c.key);
     if (c.handle !== undefined) expect(checked.handle).toBe(c.handle);
-    if (kind === "linkedin") expect(/^https:\/\/(www\.linkedin\.com|lnkd\.in)\//.test(checked.url)).toBe(true);
+    if (kind === "linkedin") expect(/^https:\/\/([a-z]+\.linkedin\.com|lnkd\.in)\//.test(checked.url)).toBe(true);
     return;
   }
   expect(checked).toEqual({ ok: false, message: messages[c.message ?? ""] });
