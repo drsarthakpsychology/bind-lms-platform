@@ -359,7 +359,7 @@ export function sessionDetail(v: unknown): C.AdminSessionDetail {
 function sessionVisit(v: unknown): C.SessionVisit | null {
   if (!v || typeof v !== "object") return null;
   const r = obj(v);
-  return { state: oneOf(r.state, ["to_send", "waiting", "sent_back", "accepted"] as const, "to_send"), cases: numOr(r.cases), paperId: strOr(r.paperId), note: strOr(r.note), files: arr(r.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name) })).filter((f) => f.paperId) };
+  return { state: oneOf(r.state, ["to_send", "waiting", "sent_back", "accepted"] as const, "to_send"), cases: numOr(r.cases), paperId: strOr(r.paperId), note: strOr(r.note), files: arr(r.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name), caseNo: numOr(obj(f).caseNo) })).filter((f) => f.paperId) };
 }
 
 /**

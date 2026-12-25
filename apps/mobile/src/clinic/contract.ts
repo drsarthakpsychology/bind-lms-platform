@@ -211,7 +211,7 @@ export type AdminSession = ClinicSession & { counts: SessionCounts; tracking: Tr
 export type AdminClinicToday = { cohorts: Ref[]; cohortId: string | null; date: string; today: string; sessionDays: string[]; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; /** OPD sessions that are over and not fully marked, oldest first. */ toMark?: { sessionId: string; label: string; waiting: number }[]; /** Students whose OPD day was taken off and who have no other yet. */ needsDay?: { userId: string; name: string | null; dates: string[] }[]; canWrite: boolean; lastSession: ClinicSession | null };
 
 export type RosterState = "in" | "out" | "missing" | "leave" | "no_out" | "left_early";
-export type SessionVisit = { state: "to_send" | "waiting" | "sent_back" | "accepted"; cases: number | null; paperId: string | null; note: string | null; files: { paperId: string; name: string | null }[] };
+export type SessionVisit = { state: "to_send" | "waiting" | "sent_back" | "accepted"; cases: number | null; paperId: string | null; note: string | null; files: { paperId: string; name: string | null; caseNo?: number | null }[] };
 export type RosterRow = {
   studentId: string;
   name: string;

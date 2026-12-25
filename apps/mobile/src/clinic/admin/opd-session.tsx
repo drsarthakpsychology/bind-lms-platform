@@ -17,7 +17,7 @@ import { adminClinicCalls } from "../api";
 import type { AdminSessionDetail, RosterRow } from "../contract";
 import { dateLabel, sessionMeta, timeLabel, todayIST } from "../logic";
 import { boardCalls } from "../plan-api";
-import { caseCount, PATIENT_DETAILS } from "../requests";
+import { caseCount, caseName, PATIENT_DETAILS, sentWords } from "../requests";
 import { useCsv, useOnce } from "./tracking";
 import { SendBackSheet } from "./visits";
 
@@ -212,10 +212,10 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
             const now = markOfRow(r);
             const v = r.visit;
             const stand = standOf(r);
-            const files = v && v.files.length > 1 ? v.files : v?.paperId ? [{ paperId: v.paperId, name: null }] : [];
-            const fileLabel = (i: number) => (files.length > 1 ? `Open PDF ${i + 1} of ${files.length}` : "Open PDF");
+            const files = v && v.files.length > 1 ? v.files : v?.paperId ? [{ paperId: v.paperId, name: null, caseNo: null }] : [];
+            const fileLabel = (i: number) => (files.length > 1 ? caseName(files[i]!, i) : "Open PDF");
             const bare = !waits(r) && now === "none" && !approved(r) && !away(r);
-            const under = [r.roll, v?.cases ? caseCount(v.cases) : now === "present" && v?.state === "to_send" ? "Cases not sent" : null].filter(Boolean).join(", ");
+            const under = [r.roll, v?.cases ? sentWords(v.cases, files.length) : now === "present" && v?.state === "to_send" ? "Cases not sent" : null].filter(Boolean).join(", ");
             return (
               <View key={id} testID={`opd-row-${id}`} style={{ gap: space[2], paddingVertical: space[3], borderTopWidth: 1, borderColor: c.hairline }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: space[2], minHeight: 44 }}>

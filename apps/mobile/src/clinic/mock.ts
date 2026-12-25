@@ -58,7 +58,7 @@ type State = {
   secrets: Record<string, string>;
   settings: Settings;
   /** What a student sent for an OPD day, by assignment id. `gave`: Accept made the attendance (Take back removes it). */
-  sent?: Record<string, { cases: number; paperId: string; name: string | null; state: "uploading" | "waiting" | "sent_back" | "accepted"; note: string | null; at: string; gave?: boolean }>;
+  sent?: Record<string, { files?: W.ClinicCaseFile[]; cases: number; paperId: string; name: string | null; state: "uploading" | "waiting" | "sent_back" | "accepted"; note: string | null; at: string; gave?: boolean }>;
   attendanceMin?: number;
   draft: Plan | null;
   published: Plan;
@@ -422,7 +422,7 @@ function visitCases(s: State, id: string): W.ClinicVisitCase[] {
       const x = s.sent?.[v.assignmentId];
       const sent = x && x.state !== "uploading" ? x : null;
       const state: W.ClinicVisitCaseState = sent ? (sent.state as W.ClinicVisitCaseState) : v.log && !v.log.absent ? "accepted" : "to_send";
-      return { assignmentId: v.assignmentId, date: v.date, batch: v.batch, start: v.start, end: v.end, state, cases: sent?.cases ?? (v.log && !v.log.absent ? v.log.cases : null), paperId: sent?.paperId ?? null, fileName: sent?.name ?? null, sentAt: sent?.at ?? null, note: state === "sent_back" ? (sent?.note ?? null) : null, canSend: state !== "accepted" };
+      return { assignmentId: v.assignmentId, date: v.date, batch: v.batch, start: v.start, end: v.end, state, cases: sent?.cases ?? (v.log && !v.log.absent ? v.log.cases : null), paperId: sent?.paperId ?? null, files: sent?.files ?? [], fileName: sent?.name ?? null, sentAt: sent?.at ?? null, note: state === "sent_back" ? (sent?.note ?? null) : null, canSend: state !== "accepted" };
     })
     .reverse();
 }
@@ -1344,14 +1344,19 @@ export function clinicRoute(method: string, fullPath: string, rawBody: unknown, 
   if ((m = is("POST", "/clinic/opd/visits/:id/upload"))) {
     if (!visitCases(s, id).some((v) => v.assignmentId === m![0])) return fail(404, "not_found", "That OPD day was not found. Reload the page.");
     const paperId = `vp-${String(body.clientId)}`;
-    (s.sent ??= {})[m[0]!] = { cases: 0, paperId, name: typeof body.name === "string" ? body.name : null, state: "uploading", note: null, at: nowIso() };
+    const file = { paperId, name: typeof body.name === "string" ? body.name : null, caseNo: Number(body.caseNo ?? 1) };
+    const was = s.sent?.[m[0]!];
+    const files = [...(was?.files ?? []).filter((f) => f.caseNo !== file.caseNo), file].sort((x, y) => (x.caseNo ?? 0) - (y.caseNo ?? 0));
+    (s.sent ??= {})[m[0]!] = { cases: 0, paperId: files[0]!.paperId, name: files[0]!.name, files, state: "uploading", note: null, at: nowIso() };
     return ok<W.ClinicOpdPaperUpload>({ paperId, uploadUrl: `mock://papers/${paperId}`, method: "PUT", headers: { "Content-Type": "application/pdf" }, expiresAt: new Date(now() + 600_000).toISOString(), maxBytes: 15 * 1024 * 1024 });
   }
   if ((m = is("POST", "/clinic/opd/visits/:id/send"))) {
     const x = s.sent?.[m[0]!];
-    if (!x || x.paperId !== body.paperId) return fail(404, "not_found", "That upload was not found. Pick the PDF again.");
+    const ids = Array.isArray(body.paperIds) ? body.paperIds : [body.paperId];
+    if (x && ids.length !== Number(body.cases)) return fail(400, "bad_request", "Add one PDF for each case.");
+    if (!x || !ids.every((p) => x.files?.some((f) => f.paperId === p))) return fail(404, "not_found", "That upload was not found. Pick the PDF again.");
     if (body.detailsRemoved !== true) return fail(400, "bad_request", "Remove the patient's details from the PDF, then tick the box.");
-    Object.assign(x, { state: "waiting", cases: Number(body.cases), note: null, at: nowIso() });
+    Object.assign(x, { files: x.files!.filter((f) => ids.includes(f.paperId)), state: "waiting", cases: Number(body.cases), note: null, at: nowIso() });
     return ok(visitCases(s, id).find((v) => v.assignmentId === m![0])!);
   }
   const planned = planMock?.planRoute(myCtx(), path, myOpd);

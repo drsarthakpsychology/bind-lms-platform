@@ -5,7 +5,8 @@ import { newWriteKey } from "@/api/client";
 import { ApiFailure } from "@/api/errors";
 import { api } from "@/auth";
 import { arr, bool, num, obj, str, strOr } from "@/admin/safe";
-import { put, withTries, type Picked } from "@/lecture/handin";
+import { withTries, type Picked } from "@/lecture/handin";
+import { putPaper } from "./paper-road";
 import { dateLabel } from "./logic";
 import { noDash } from "./plan";
 
@@ -102,11 +103,16 @@ export function readAdminCases(v: unknown): W.ClinicOpdCase[] {
 export const readCaseList = (v: unknown): W.ClinicOpdCase[] => arr(v).map(readCase).filter((x): x is W.ClinicOpdCase => !!x);
 export const noCases = (ready: boolean): MyCases => ({ ready, v: 1, cohortId: null, maxBytes: DEFAULT_MAX_BYTES, kinds: [], cases: [] });
 
+function readBackup(v: unknown): Pick<W.ClinicOpdPaperUpload, "backup"> {
+  const b = obj(v);
+  return str(b.path).startsWith("/api/") && num(b.partBytes) > 0 ? { backup: { path: str(b.path), partBytes: num(b.partBytes) } } : {};
+}
+
 export function readUpload(v: unknown): W.ClinicOpdPaperUpload {
   const r = obj(v);
   const headers = Object.fromEntries(Object.entries(obj(r.headers)).filter(([, x]) => typeof x === "string")) as Record<string, string>;
   if (!str(r.paperId) || !str(r.uploadUrl)) throw new ApiFailure("server_error", "The upload could not start. Try again in a minute.", 0);
-  return { paperId: str(r.paperId), uploadUrl: str(r.uploadUrl), method: "PUT", headers, expiresAt: str(r.expiresAt), maxBytes: num(r.maxBytes, DEFAULT_MAX_BYTES) };
+  return { paperId: str(r.paperId), uploadUrl: str(r.uploadUrl), method: "PUT", headers, expiresAt: str(r.expiresAt), maxBytes: num(r.maxBytes, DEFAULT_MAX_BYTES), ...readBackup(r.backup) };
 }
 
 export function readDone(v: unknown): W.ClinicOpdPaperDone {
@@ -263,7 +269,7 @@ export async function uploadPaper(caseId: string, kind: W.ClinicOpdPaperKind, f:
     await withTries(async () => {
       const prep = readUpload(await api.post<unknown>(`/clinic/opd/cases/${encodeURIComponent(caseId)}/papers/upload`, { kind, clientId: job.clientId, bytes, name: f.name.slice(0, 200) } satisfies W.ClinicOpdPaperUploadBody));
       job.paperId = prep.paperId;
-      await put(f.uri, prep, (s) => tell(s * 0.95));
+      await putPaper(f.uri, prep, (s) => tell(s * 0.95));
     });
     job.sent = true;
   }

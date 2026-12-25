@@ -90,12 +90,14 @@ export async function withTries<T>(step: () => Promise<T>): Promise<T> {
  * is sent (0 to 1). Stopped only when it stalls: no more bytes sent for `handInTiming.stallMs`.
  * A slow upload that keeps moving is never cut off.
  */
-export async function put(uri: string, prep: Pick<PrepareUploadResult, "uploadUrl" | "headers">, onShare?: (share: number) => void): Promise<void> {
+export async function put(uri: string, prep: Pick<PrepareUploadResult, "uploadUrl" | "headers">, onShare?: (share: number) => void, stallMs = handInTiming.stallMs): Promise<void> {
   if (prep.uploadUrl.startsWith("mock://")) return; // the app's mock server: nothing to send
   let timer: ReturnType<typeof setTimeout> | null = null;
   let stall: (e: ApiFailure) => void = () => undefined;
   const stalled = new Promise<never>((_r, reject) => (stall = reject));
   let most = -1;
+  // Once everything is out, the storage gets longer to answer.
+  let whole = Infinity;
   const task = new UploadTask(new File(uri), prep.uploadUrl, {
     httpMethod: "PUT",
     uploadType: UploadType.BINARY_CONTENT,
@@ -104,6 +106,7 @@ export async function put(uri: string, prep: Pick<PrepareUploadResult, "uploadUr
       // Only bytes that really moved count: the same number reported again is not progress.
       if (p.bytesSent > most) {
         most = p.bytesSent;
+        if (p.totalBytes > 0) whole = p.totalBytes;
         watch();
       }
       if (onShare && p.totalBytes > 0) onShare(Math.min(1, p.bytesSent / p.totalBytes));
@@ -118,7 +121,7 @@ export async function put(uri: string, prep: Pick<PrepareUploadResult, "uploadUr
         /* the task is over either way */
       }
       stall(new ApiFailure("network", "The upload stopped moving. Check your internet and try again.", 0, { timeout: true }));
-    }, handInTiming.stallMs);
+    }, most >= whole ? Math.max(stallMs, 45_000) : stallMs);
   }
   try {
     watch();

@@ -149,20 +149,24 @@ describe("one PDF for an OPD day", () => {
     jest.spyOn(api, "get").mockImplementation((async (path: string, o?: unknown) => (path === "/clinic/admin/opd/visits" ? d : path === "/clinic/admin/opd/papers" ? { ...((await real(path, o as never)) as object), canReview } : real(path, o as never))) as never);
   };
 
-  it("student: the number of cases and one PDF go together, once", async () => {
+  it("student: the number of cases and one PDF for each go together, once", async () => {
     await signInAs("ananya@example.com");
     (UploadTask as unknown as jest.Mock).mockImplementation(() => ({ cancel: jest.fn(), uploadAsync: async () => ({ status: 200, body: "" }) }));
-    (File.pickFileAsync as jest.Mock).mockResolvedValueOnce({ canceled: false, result: { uri: "file:///day.pdf", name: "day.pdf", size: 2048 } });
+    (File.pickFileAsync as jest.Mock).mockResolvedValueOnce({ canceled: false, result: { uri: "file:///day.pdf", name: "day.pdf", size: 2048 } }).mockResolvedValueOnce({ canceled: false, result: { uri: "file:///two.pdf", name: "two.pdf", size: 3000 } }).mockResolvedValueOnce({ canceled: false, result: { uri: "file:///three.pdf", name: "three.pdf", size: 4000 } });
     const day = ((await api.get("/clinic/opd/visits")) as W.ClinicMyVisitCases).visits.find((v) => v.state === "to_send")!;
     const id = `send-${day.assignmentId}`;
     const post = jest.spyOn(api, "post");
     await render(withToast(<PapersScreen />));
     await fireEvent.press(await screen.findByTestId(`${id}-form-next`, {}, { timeout: 8000 }));
-    await wf(() => expect(screen.getByText("Add your PDF first.")).toBeTruthy());
+    await wf(() => expect(screen.getByText(/Add your PDF first|Add the PDF of case 1/)).toBeTruthy());
     expect(post).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByTestId(`${id}-form-cases-more`));
     await fireEvent.press(screen.getByTestId(`${id}-form-pdf`));
     await wf(() => expect(screen.getByTestId(`${id}-form-pdf-file`).props.children).toBe("day.pdf"));
+    for (const n of [2, 3]) {
+      await fireEvent.press(screen.getByTestId(`${id}-form-pdf-${n}`));
+      await wf(() => expect(screen.getByTestId(`${id}-form-pdf-${n}-file`)).toBeTruthy());
+    }
     const sends = () => post.mock.calls.filter((c) => String(c[0]).endsWith("/send"));
     // The patient's details first: without the tick nothing leaves the phone.
     await fireEvent.press(screen.getByTestId(`${id}-form-next`));
@@ -172,7 +176,7 @@ describe("one PDF for an OPD day", () => {
     await fireEvent.press(screen.getByTestId(`${id}-form-next`));
     expect(await screen.findByText(/The admin approves it, then you are present and the cases count/, {}, { timeout: 8000 })).toBeTruthy();
     await fireEvent.press(screen.getByTestId("visit-sent-go"));
-    expect(sends()).toEqual([[expect.any(String), { paperId: expect.any(String), cases: 3, detailsRemoved: true }]]);
+    expect(sends()).toEqual([[expect.any(String), { paperIds: [expect.any(String), expect.any(String), expect.any(String)], cases: 3, detailsRemoved: true }]]);
     await wf(() => expect(within(screen.getByTestId(`sent-${day.assignmentId}`)).getByText("Waiting for approval")).toBeTruthy());
     (UploadTask as unknown as jest.Mock).mockReset();
   });

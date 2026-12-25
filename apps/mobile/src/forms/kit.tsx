@@ -273,7 +273,7 @@ export function DateQ({ value, onChange, min, ...p }: Str & { min?: string }) {
 }
 
 /** One PDF, only picked here: the form sends it after its last check (the website's PdfPickField). */
-export function PdfPickQ<F extends { name: string }>({ file, onFile, pick, check, ...p }: Common & { file: F | null; onFile: (f: F) => void; pick: () => Promise<F | null>; check: (f: F) => string | null }) {
+export function PdfPickQ<F extends { name: string }>({ file, sentName, onFile, pick, check, ...p }: Common & { file: F | null; /** The PDF already on the server, kept unless another is picked. */ sentName?: string | null; onFile: (f: F) => void; pick: () => Promise<F | null>; check: (f: F) => string | null }) {
   const c = useTheme();
   const [problem, setProblem] = React.useState<string | null>(null);
   const choose = async () => {
@@ -297,8 +297,12 @@ export function PdfPickQ<F extends { name: string }>({ file, onFile, pick, check
             {file.name}
           </T>
         </View>
+      ) : sentName ? (
+        <T v="small" tone="muted" numberOfLines={1} testID={p.testID ? `${p.testID}-sent` : undefined}>
+          Already sent: {sentName}
+        </T>
       ) : null}
-      <Button kind="quiet" label={file ? "Choose another PDF" : "Choose a PDF"} onPress={() => void choose()} testID={p.testID} />
+      <Button kind="quiet" label={file || sentName ? "Choose another PDF" : "Choose a PDF"} accessibilityHint={p.label} onPress={() => void choose()} testID={p.testID} />
     </Shell>
   );
 }

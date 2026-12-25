@@ -16,7 +16,7 @@ import { layout, space } from "@/theme";
 import { adminClinicCalls } from "../api";
 import { todayIST } from "../logic";
 import { boardCalls } from "../plan-api";
-import { caseCount, PATIENT_DETAILS, visitLine } from "../requests";
+import { caseCount, caseName, PATIENT_DETAILS, sentWords, visitLine } from "../requests";
 
 /**
  * The PDFs of OPD days that have no session (and all of them from an older
@@ -39,7 +39,7 @@ function Who({ v, today }: { v: Visit; today: string }) {
       <View style={{ alignItems: "flex-end" }}>
         {v.cases !== null ? (
           <T v="h3" num>
-            {caseCount(v.cases)}
+            {sentWords(v.cases, v.files?.length ?? 0)}
           </T>
         ) : null}
         {v.attendance === "none" ? null : <Status tone={v.attendance === "present" ? "ok" : "alert"}>{v.attendance === "present" ? "Present" : "Marked absent"}</Status>}
@@ -128,10 +128,10 @@ export function VisitCases({ d, write }: { d: W.ClinicAdminVisitCases; write: bo
     }
   };
   const takeBack = (v: Visit) => (write ? <SmallButton label="Take back" busy={busy === `${v.paperId}:take_back`} onPress={() => decide(v, { decision: "take_back" })} testID={`visit-${v.assignmentId}-undo`} /> : null);
-  // One button for each PDF when an older app sent several for the day.
+  // One button for each case.
   const openPdf = (v: Visit) =>
     v.files && v.files.length > 1 ? (
-      v.files.map((f, i) => <SmallButton key={f.paperId} label={`Open PDF ${i + 1} of ${v.files!.length}`} busy={opening === f.paperId} onPress={() => pdf(f.paperId)} testID={`visit-${v.assignmentId}-pdf-${i + 1}`} />)
+      v.files.map((f, i) => <SmallButton key={f.paperId} label={caseName(f, i)} busy={opening === f.paperId} onPress={() => pdf(f.paperId)} testID={`visit-${v.assignmentId}-pdf-${i + 1}`} />)
     ) : (
       <SmallButton label="Open PDF" busy={opening === v.paperId} onPress={() => pdf(v.paperId)} testID={`visit-${v.assignmentId}-pdf`} />
     );

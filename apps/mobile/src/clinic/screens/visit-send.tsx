@@ -21,13 +21,13 @@ import { pickPdf } from "../pick-pdf";
 import { planCalls } from "../plan-api";
 import { SENT_WORDS } from "../opd-day";
 import { PdfHowTo } from "../opd-day-card";
-import { caseCount, PATIENT_DETAILS, splitVisits, visitLine } from "../requests";
-import { sendVisit, visitKeys } from "../visit-upload";
+import { caseCount, caseName, PATIENT_DETAILS, splitVisits, visitLine } from "../requests";
+import { caseNoOf, sendVisit, visitKeys } from "../visit-upload";
 import { Pill, StoneList } from "../ui";
 
 /**
- * My OPD day: how many cases I took and ONE PDF, sent together, once, as on
- * the website. The upload IS the request for attendance: the admin approves it
+ * My OPD day: how many cases I took and one PDF FOR EACH, sent together, once,
+ * as on the website. The upload IS the request for attendance: the admin approves it
  * (the cases count and I am present) or
  * sends it back with what to fix; then the same form opens again.
  */
@@ -37,20 +37,27 @@ const PILL = { to_send: { text: "To send", tone: "warn" }, waiting: { text: "Wai
 
 const ASK: FormField[] = [
   { key: "cases", type: "stepper", label: "How many cases did you take?", required: true },
-  { key: "pdf", type: "long_text", label: "One PDF with all your cases", required: true, help: PATIENT_DETAILS.remind },
+  { key: "pdf", type: "long_text", label: "One PDF for each case", required: true, help: PATIENT_DETAILS.remind },
   { key: "clean", type: "checkbox", label: PATIENT_DETAILS.tick, required: true },
 ];
 
-/** Three quick things on one screen, as on the website. Nothing leaves the phone before the tick. */
+type Job = { file: Picked; job: PaperJob };
+const countOf = (x: unknown) => Math.max(1, Math.min(MAX_CASES, Math.floor(Number(x)) || 1));
+const caseNos = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
+/** The PDFs of a day, case 1 first. */
+const pdfsOf = (v: Visit): W.ClinicCaseFile[] => (v.files?.length ? v.files : v.paperId ? [{ paperId: v.paperId, name: v.fileName, caseNo: 1 }] : []);
+
+/** The count, a PDF for each case and the tick, on one screen, as on the website. Nothing leaves the phone before the tick. */
 function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: number; onDone: (v: Visit) => void; onCancel?: () => void }) {
-  const [file, setFile] = React.useState<Picked | null>(null);
+  // By case number. Each job is kept for the next try: a finished upload is never sent twice.
+  const [jobs, setJobs] = React.useState<Readonly<Record<number, Job>>>({});
   const [pct, setPct] = React.useState(0);
-  // Patient details the server found in the PDF, with the answers sent: "false alarm" hands in the same file.
-  const [patient, setPatient] = React.useState<{ found: PatientDetail[]; a: Answers } | null>(null);
+  // Patient details the server found in a PDF, with the answers sent: "false alarm" hands in the same files.
+  const [patient, setPatient] = React.useState<{ found: PatientDetail[]; caseNo: number | null; a: Answers } | null>(null);
   const [again, setAgain] = React.useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
-  // Kept for the next try: a finished upload is never sent twice.
-  const job = React.useRef<PaperJob | null>(null);
   const id = `send-${v.assignmentId}`;
+  // Sent before and still there: stays unless another PDF is picked for that case.
+  const kept = new Map(pdfsOf(v).map((f, i) => [f.caseNo ?? i + 1, f]));
   const how: Hows = {
     cases: { min: 1, max: MAX_CASES, check: (x) => (Number(x) >= 1 && Number(x) <= MAX_CASES ? null : `Pick 1 to ${MAX_CASES}.`) },
     pdf: {
@@ -58,47 +65,71 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
       clears: ["clean"],
       keep: false,
       missing: "Add your PDF first.",
-      check: () => (file ? null : "Add your PDF first."),
-      draw: (q) => (
-        <>
-           <PdfPickQ
-          label={q.label}
-          required={q.required}
-          help={q.help}
-          error={q.error}
-          testID={q.testID}
-          file={file}
-          pick={pickPdf}
-          check={(f) => checkPdf(f, maxBytes)}
-          onFile={(f) => {
-            job.current = null;
-            setPatient(null);
-            setFile(f);
-            q.onChange(f.name);
-          }}
-        />
-           <PdfHowTo ios={Platform.OS === "ios"} testID={`${id}-how`} />
-         </>
-      ),
+      check: (_x, all) => {
+        const nos = caseNos(countOf(all.cases));
+        const none = nos.find((n) => !jobs[n] && !kept.has(n));
+        if (none) return nos.length === 1 ? "Add your PDF first." : `Add the PDF of case ${none}.`;
+        for (const n of nos) {
+          const twin = nos.find((m) => m < n && jobs[m] && jobs[n] && jobs[m].file.name === jobs[n].file.name && jobs[m].file.size === jobs[n].file.size);
+          if (twin) return `Case ${twin} and case ${n} are the same PDF. Add one PDF for each case.`;
+        }
+        return null;
+      },
+      draw: (q) => {
+        const nos = caseNos(countOf(q.values.cases));
+        return (
+          <View style={{ gap: space[4] }}>
+            <View style={{ gap: space[1] }}>
+              <T v="bodyStrong">{q.label}</T>
+              <T v="small" tone="muted">
+                {`${nos.length > 1 ? "Do not put two cases in one PDF. " : ""}${q.help ?? ""}`}
+              </T>
+            </View>
+            {nos.map((n) => (
+              <PdfPickQ
+                key={n}
+                label={`Case ${n}`}
+                required={q.required}
+                testID={n === 1 ? q.testID : `${q.testID}-${n}`}
+                file={jobs[n]?.file ?? null}
+                sentName={jobs[n] ? null : (kept.get(n)?.name ?? (kept.has(n) ? "your PDF" : null))}
+                pick={pickPdf}
+                check={(f) => checkPdf(f, maxBytes)}
+                onFile={(f) => {
+                  setPatient(null);
+                  setJobs((old) => ({ ...old, [n]: { file: f, job: newPaperJob() } }));
+                  q.onChange(`${n}:${f.name}`);
+                }}
+              />
+            ))}
+            {q.error ? (
+              <T v="small" tone="alert" accessibilityRole="alert">
+                {q.error}
+              </T>
+            ) : null}
+            <PdfHowTo ios={Platform.OS === "ios"} testID={`${id}-how`} />
+          </View>
+        );
+      },
     },
     clean: { keep: false, missing: PATIENT_DETAILS.missing },
   };
   const send = async (a: Answers, falseAlarm = false): Promise<SendResult> => {
-    if (!file) return { ok: false, error: "Add your PDF first." };
+    const pdfs = caseNos(countOf(a.cases)).map((n) => jobs[n] ?? (kept.has(n) ? { paperId: kept.get(n)!.paperId } : null));
+    const none = pdfs.indexOf(null);
+    if (none >= 0) return { ok: false, error: `Add the PDF of case ${none + 1}.` };
     setPct(0);
     setPatient(null);
-    job.current ??= newPaperJob();
     // A failure is thrown: the form says it in the server's own words.
     let done: Visit;
     try {
-      done = await sendVisit(v.assignmentId, Number(a.cases), file, (share) => setPct(Math.round(share * 100)), job.current, falseAlarm);
+      done = await sendVisit(v.assignmentId, pdfs.filter((p) => p !== null), (share) => setPct(Math.round(share * 100)), falseAlarm);
     } catch (e) {
       const found = patientOf(e);
       if (!found) throw e;
-      setPatient({ found, a });
+      setPatient({ found, caseNo: caseNoOf(e), a });
       return { ok: false, error: "" };
     }
-    job.current = null;
     onDone(done);
     return { ok: true };
   };
@@ -115,10 +146,11 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
             </T>
           ) : null}
         </View>
-        <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2) }} draftKey={`visit-${v.assignmentId}`} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={(a) => send(a)} onClose={onCancel} testID={`${id}-form`} />
+        <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2), pdf: kept.size ? "sent" : "" }} draftKey={`visit-${v.assignmentId}`} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={(a) => send(a)} onClose={onCancel} testID={`${id}-form`} />
         {patient ? (
           <DetailsFound
             found={patient.found}
+            caseNo={patient.caseNo}
             busy={again.busy}
             onFalseAlarm={() => {
               setAgain({ busy: true, error: null });
@@ -143,9 +175,10 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
 }
 
 function SentRow({ v, onChange }: { v: Visit; onChange: () => void }) {
-  const open = async () => {
+  const files = pdfsOf(v);
+  const open = async (paperId: string) => {
     try {
-      await openLink((await planCalls.myFile(v.paperId!)).url);
+      await openLink((await planCalls.myFile(paperId)).url);
     } catch (e) {
       toast.show(messageOf(e));
     }
@@ -165,9 +198,11 @@ function SentRow({ v, onChange }: { v: Visit; onChange: () => void }) {
         </View>
         <Pill tone={PILL[v.state].tone}>{PILL[v.state].text}</Pill>
       </View>
-      {v.paperId ? (
-        <View style={{ flexDirection: "row", gap: space[4] }}>
-          <Button small kind="text" full={false} label="Open PDF" onPress={() => void open()} testID={`sent-${v.assignmentId}-open`} />
+      {files.length ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[4] }}>
+          {files.map((f, i) => (
+            <Button key={f.paperId} small kind="text" full={false} label={files.length > 1 ? `Open ${caseName(f, i).toLowerCase()}` : "Open PDF"} onPress={() => void open(f.paperId)} testID={`sent-${v.assignmentId}-open${i ? `-${i + 1}` : ""}`} />
+          ))}
           {v.state === "waiting" && v.canSend ? <Button small kind="text" full={false} label="Change" onPress={onChange} testID={`sent-${v.assignmentId}-change`} /> : null}
         </View>
       ) : null}

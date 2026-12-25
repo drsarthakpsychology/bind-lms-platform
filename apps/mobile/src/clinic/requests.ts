@@ -72,6 +72,13 @@ export function requestCost(l: W.ClinicRequestItem["leaves"]): string | null {
 
 /* ----------------------------------------------------- one OPD day's cases */
 
+/** One PDF for each case, case 1 first. */
+export const readFiles = (v: unknown): W.ClinicCaseFile[] => arr(v).map(obj).map((f) => ({ paperId: str(f.paperId), name: strOr(f.name), caseNo: typeof f.caseNo === "number" ? f.caseNo : null })).filter((f) => f.paperId);
+/** "Case 2". */
+export const caseName = (f: Pick<W.ClinicCaseFile, "caseNo">, i: number): string => `Case ${f.caseNo ?? i + 1}`;
+/** "3 cases"; says so when there are fewer PDFs than cases (the website's words). */
+export const sentWords = (n: number, files: number): string => `${caseCount(n)}${files && files < n ? `, only ${files} ${files === 1 ? "PDF" : "PDFs"}` : ""}`;
+
 export function readVisitCase(v: unknown): W.ClinicVisitCase | null {
   const r = obj(v);
   if (!str(r.assignmentId) || !/^\d{4}-\d{2}-\d{2}$/.test(str(r.date))) return null;
@@ -88,6 +95,7 @@ export function readVisitCase(v: unknown): W.ClinicVisitCase | null {
     sentAt: strOr(r.sentAt),
     note: strOr(r.note),
     canSend: bool(r.canSend),
+    files: readFiles(r.files),
   };
 }
 
@@ -127,7 +135,7 @@ export function readAdminVisits(v: unknown): W.ClinicAdminVisitCases {
       .map((i): W.ClinicAdminVisitCase | null => {
         const c = readVisitCase(i);
         const o = obj(i);
-        return c && str(o.userId) ? { ...c, userId: str(o.userId), name: strOr(o.name), roll: strOr(o.roll), attendance: oneOf(o.attendance, ["none", "present", "absent"] as const, "none"), files: arr(o.files).map((f) => ({ paperId: str(obj(f).paperId), name: strOr(obj(f).name) })).filter((f) => f.paperId), sessionId: strOr(o.sessionId), ...readCheck(o.check) } : null;
+        return c && str(o.userId) ? { ...c, userId: str(o.userId), name: strOr(o.name), roll: strOr(o.roll), attendance: oneOf(o.attendance, ["none", "present", "absent"] as const, "none"), files: readFiles(o.files), sessionId: strOr(o.sessionId), ...readCheck(o.check) } : null;
       })
       .filter((i): i is W.ClinicAdminVisitCase => !!i);
   return { v: 1, ready: bool(r.ready), cohorts: arr(r.cohorts).map((c) => ({ id: str(obj(c).id), name: str(obj(c).name, "Cohort") })).filter((c) => c.id), cohortId: strOr(r.cohortId), waiting: list(r.waiting), sentBack: list(r.sentBack), accepted: list(r.accepted), notSent: list(r.notSent), ...(Array.isArray(r.sessions) ? { sessions: arr(r.sessions).map(readLine).filter((x) => x.sessionId) } : {}) };
