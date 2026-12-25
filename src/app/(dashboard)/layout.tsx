@@ -17,6 +17,7 @@ import { uiV2For } from "@/lib/ui/v2";
 import { ViewModeToggle } from "./view-mode-toggle";
 import { DetailsGate, PhotoAfterThis, PhotoGate } from "@/components/navigation/shell-lazy";
 import { BlocksProvider, UiV2Provider } from "@/components/ds/v2";
+import { FreshDay } from "@/components/navigation/fresh-day";
 import { VisitTracker } from "@/components/analytics/visit-tracker";
 import { SaveStatus } from "@/components/save/save-status";
 import { ownerTag } from "@/lib/save/owner";
@@ -190,6 +191,7 @@ export default async function DashboardLayout({
           </Suspense>
         ) : null}
         {role === "student" ? <VisitTracker /> : null}
+        <FreshDay at={nowMs()} />
         {/* Sends queued work to the server and says so when a save keeps failing. */}
         <SaveStatus owner={ownerTag(session.profile.id)} />
         {photo?.wait ? <PhotoAfterThis /> : null}
