@@ -40,9 +40,9 @@ describe("travel", () => {
 
 describe("same as last time", () => {
   const last = { date: "2027-01-05", partner: "Asha", returnOn: "2027-01-06", returnTime: "18:30", guests: 1, note: "Bringing a chair", filled: true, held: null };
-  it("moves the way back with the day, drops the note, and trusts the admin's partner first", () => {
+  it("moves the way back with the day, drops the note, and leaves partners the admin linked to the admin", () => {
     expect(sameAsLast(last, "2027-01-30")).toEqual({ date: "2027-01-30", partner: "Asha", returnOn: "2027-01-31", returnTime: "18:30", guests: 1, note: null });
-    expect(sameAsLast({ ...last, returnOn: null }, "2027-01-30", ["Ravi"])).toMatchObject({ partner: "Ravi", returnOn: null });
+    expect(sameAsLast({ ...last, returnOn: null }, "2027-01-30", ["Ravi"])).toMatchObject({ partner: null, returnOn: null });
   });
   it("a new form starts empty: partners the admin linked are shown above it, not asked", () => {
     expect(travelAnswers(undefined)).toEqual({ guests: "0" });
