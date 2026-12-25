@@ -207,16 +207,17 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
     if (e) setErrors((cur) => ({ ...cur, [key]: e }));
   }
 
-  const back = step > 0 || onClose ? () => {
+  // Whether there is a way back inside the form, and that way.
+  const far = step > 0 || Boolean(onClose);
+  function goBack() {
     if (step === 0) return onClose?.();
     setToCheck(false);
     goTo(step - 1);
-  } : null;
+  }
   // The phone's Back goes one question back; on the first one it closes the form, or leaves, as everywhere.
-  useHardwareBack(() => back?.(), Boolean(back));
+  useHardwareBack(goBack, far);
   // iPhone has no such button, and a swipe would leave the whole form: off after the first question (Back is on the page).
   const navigation = useNavigation();
-  const far = step > 0 || Boolean(onClose);
   React.useEffect(() => {
     if (Platform.OS !== "ios" || !far) return;
     navigation.setOptions({ gestureEnabled: false });
@@ -228,13 +229,12 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
   // The pinned bar always runs the latest handlers.
   const run = React.useRef({ next: () => {}, back: () => {} });
   React.useLayoutEffect(() => {
-    run.current = { next: () => next(values), back: () => back?.() };
+    run.current = { next: () => next(values), back: () => goBack() };
   });
-  const hasBack = Boolean(back);
   const last = step === steps - 1;
   React.useEffect(() => {
-    pin?.({ line: line ? { text: line, alert: true } : null, back: hasBack ? () => run.current.back() : null, backLabel: step === 0 ? "Cancel" : "Back", primary: { label: sending && sendingLabel ? sendingLabel : word, busy: sending, onPress: () => run.current.next(), testID: `${testID}-${last ? "submit" : "next"}` } });
-  }, [pin, line, hasBack, step, sending, sendingLabel, word, last, testID]);
+    pin?.({ line: line ? { text: line, alert: true } : null, back: far ? () => run.current.back() : null, backLabel: step === 0 ? "Cancel" : "Back", primary: { label: sending && sendingLabel ? sendingLabel : word, busy: sending, onPress: () => run.current.next(), testID: `${testID}-${last ? "submit" : "next"}` } });
+  }, [pin, line, far, step, sending, sendingLabel, word, last, testID]);
   React.useEffect(() => (pin ? () => pin(null) : undefined), [pin]);
 
   /** The last lines and the promise to tick, right above Send. */
@@ -321,7 +321,7 @@ export function KitForm({ fields, onSend, initial, draftKey = null, sendLabel = 
 
       {pin ? null : <View style={{ gap: space[2] }}>
         <Button label={sending && sendingLabel ? sendingLabel : word} busy={sending && !sendingLabel} disabled={sending} needsServer={step === steps - 1} onPress={() => next(values)} testID={`${testID}-next`} />
-        {back ? <Button kind="quiet" label="Back" disabled={sending} onPress={back} testID={`${testID}-back`} /> : null}
+        {far ? <Button kind="quiet" label="Back" disabled={sending} onPress={goBack} testID={`${testID}-back`} /> : null}
       </View>}
     </View>
   );
