@@ -108,6 +108,9 @@ export const LINKEDIN_CASES: LinkCase[] = [
   follow("short link no scheme", "lnkd.in/dAbC123", { url: "https://lnkd.in/dAbC123", why: "short", before: true }),
   follow("short link with a dash and tracking", "https://lnkd.in/g-Ab_3x?trk=x", { url: "https://lnkd.in/g-Ab_3x", why: "short", before: true }),
   follow("short link over http with www", "http://www.lnkd.in/dAbC123/", { url: "https://lnkd.in/dAbC123", before: true }),
+  follow("the new short link (/p/)", "https://lnkd.in/p/dBrtgGEq", { url: "https://lnkd.in/p/dBrtgGEq", key: "li:short:p/dBrtgGEq", why: "short" }),
+  follow("the new short link, no scheme, tracking", "lnkd.in/p/dBrtgGEq/?utm_source=share", { url: "https://lnkd.in/p/dBrtgGEq", why: "short" }),
+  follow("the new short link with words", "Check out my post https://lnkd.in/p/dBrtgGEq", { url: "https://lnkd.in/p/dBrtgGEq", why: "short" }),
   follow("LinkedIn's own short link (slink)", `${WWW}/slink?code=dAbC123`, { url: `${WWW}/slink?code=dAbC123`, key: "li:short:dAbC123", why: "short" }),
   follow("posts with no id", `${WWW}/posts/asha-rao_my-post`, { why: "no_post_id" }),
   follow("posts with a short number", `${WWW}/posts/asha-rao_x-activity-123-AbCd`, { why: "no_post_id" }),
@@ -142,6 +145,7 @@ export const LINKEDIN_CASES: LinkCase[] = [
   notPost("LinkedIn Learning's own site", "https://learning.linkedin.com/"),
   { label: "posts with nothing after it", raw: `${WWW}/posts/`, verdict: "not_post", message: "noPostId" },
   { label: "feed update with nothing after it", raw: `${WWW}/feed/update/`, verdict: "not_post", message: "noPostId" },
+  { label: "new short link with no code", raw: "https://lnkd.in/p/", verdict: "not_post", message: "shortLink" },
   { label: "short link with no code", raw: "https://lnkd.in/", verdict: "not_post", message: "shortLink" },
 
   // ---------------------------------------- a post carried inside another link

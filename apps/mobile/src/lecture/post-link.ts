@@ -322,8 +322,9 @@ function readLinkedIn(url: LinkParts, depth = 0): PostLinkReading {
 
   const path = url.pathname.replace(/\/+$/, "");
   if (host === "short") {
-    const code = path.split("/").filter(Boolean)[0] ?? "";
-    if (!/^[A-Za-z0-9_-]{2,40}$/.test(code)) return reading("not_post", "short_no_code", LINK_MESSAGES.shortLink);
+    // "lnkd.in/dAbC123", and since December 2026 "lnkd.in/p/dAbC123": every part is kept, the last one is the code.
+    const code = path.split("/").filter(Boolean).join("/");
+    if (!/^(?:[A-Za-z0-9_-]{1,40}\/){0,3}[A-Za-z0-9_-]{2,80}$/.test(code)) return reading("not_post", "short_no_code", LINK_MESSAGES.shortLink);
     return reading("cannot_tell", "short", null, { url: `https://lnkd.in/${code}`, key: `li:short:${code}` });
   }
   if (host === "linkedin_other") return reading("not_post", "other_linkedin_site", LINK_MESSAGES.notPost);

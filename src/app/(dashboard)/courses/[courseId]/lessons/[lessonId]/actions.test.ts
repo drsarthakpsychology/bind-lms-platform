@@ -279,6 +279,7 @@ describe("lecture tasks (r12)", () => {
     h.resolve.mockResolvedValue({ outcome: "refuse", message: "must not be asked", why: "x" });
     for (const [link, url, key] of [
       ["My post: https://lnkd.in/dAbC123", "https://lnkd.in/dAbC123", "li:short:dAbC123"],
+      ["https://lnkd.in/p/dBrtgGEq", "https://lnkd.in/p/dBrtgGEq", "li:short:p/dBrtgGEq"],
       ["https://www.linkedin.com/shorts/abc123?utm_source=share", "https://www.linkedin.com/shorts/abc123", "li:path:/shorts/abc123"],
       ["https://www.linkedin.com/posts/asha-rao_my-post", "https://www.linkedin.com/posts/asha-rao_my-post", "li:path:/posts/asha-rao_my-post"],
     ]) {
