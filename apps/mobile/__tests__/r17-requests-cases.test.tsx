@@ -170,10 +170,10 @@ describe("one PDF for an OPD day", () => {
     expect(post).not.toHaveBeenCalled();
     await fireEvent.press(screen.getByTestId(`${id}-form-clean-Yes, I agree`));
     await fireEvent.press(screen.getByTestId(`${id}-form-next`));
-    expect(await screen.findByText("3 cases. The admin will accept it.", {}, { timeout: 8000 })).toBeTruthy();
+    expect(await screen.findByText(/The admin approves it, then you are present and the cases count/, {}, { timeout: 8000 })).toBeTruthy();
     await fireEvent.press(screen.getByTestId("visit-sent-go"));
     expect(sends()).toEqual([[expect.any(String), { paperId: expect.any(String), cases: 3, detailsRemoved: true }]]);
-    await wf(() => expect(within(screen.getByTestId(`sent-${day.assignmentId}`)).getByText("With the admin")).toBeTruthy());
+    await wf(() => expect(within(screen.getByTestId(`sent-${day.assignmentId}`)).getByText("Waiting for approval")).toBeTruthy());
     (UploadTask as unknown as jest.Mock).mockReset();
   });
 
