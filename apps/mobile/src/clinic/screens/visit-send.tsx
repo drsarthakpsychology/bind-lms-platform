@@ -15,7 +15,7 @@ import { openLink } from "@/lib/open";
 import type { Picked } from "@/lecture/handin";
 import { space } from "@/theme";
 import { clinicKeys } from "../api";
-import { todayIST } from "../logic";
+import { dateLabel, todayIST } from "../logic";
 import { checkPdf, newPaperJob, type PaperJob } from "../papers";
 import { pickPdf } from "../pick-pdf";
 import { planCalls } from "../plan-api";
@@ -140,6 +140,11 @@ function SendForm({ v, maxBytes, onDone, onCancel }: { v: Visit; maxBytes: numbe
           <T v="h3" num>
             {visitLine({ ...v, start: null, end: null }, todayIST())}
           </T>
+          {v.lastDate ? (
+            <T v="small" tone="muted">
+              Last date to send: {dateLabel(v.lastDate)}
+            </T>
+          ) : null}
           {v.state === "sent_back" ? (
             <T v="bodyStrong" tone="alert" testID={`${id}-back`}>
               {v.note ? `Sent back: ${v.note}` : "Sent back. Fix it and send again."}

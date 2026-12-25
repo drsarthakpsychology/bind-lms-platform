@@ -28,6 +28,7 @@ import { paperChecks } from "./papers/look-inside";
 import type { PaperStore } from "./papers/storage";
 import { withDaysLock } from "./schedule-lock";
 import { timesOf } from "./teams";
+import { addDays } from "./time";
 import { sessionTimes, trackingOf } from "./tracking";
 import { toSession } from "./timetable";
 import type { AssignmentRow, AttendanceRow, SessionRow } from "./types";
@@ -56,7 +57,7 @@ export const MAX_CASES = 20;
 export const visitUploadSchema = z.object({ clientId: z.string().uuid(), bytes: z.number().int().min(1).max(20 * 1024 * 1024), name: z.string().trim().max(200).optional(), caseNo: z.number().int().min(1).max(MAX_CASES).optional() }).strict();
 /** `paperIds`: the PDF of case 1, case 2 and so on. `paperId` alone comes from app versions made for one PDF a day: fine for one case. */
 export const visitSendSchema = z.object({ paperId: z.string().uuid().optional(), paperIds: z.array(z.string().uuid()).min(1).max(MAX_CASES).optional(), cases: z.number().int().min(1).max(MAX_CASES), detailsRemoved: z.literal(true), falseAlarm: z.literal(true).optional() }).strict();
-export const visitDecideSchema = z.object({ decision: z.enum(["accept", "send_back", "take_back", "absent"]), note: z.string().trim().max(500).optional(), cases: z.number().int().min(0).max(60).optional(), present: z.literal(true).optional() }).strict();
+export const visitDecideSchema = z.object({ decision: z.enum(["accept", "send_back", "take_back", "absent", "ask_again"]), note: z.string().trim().max(500).optional(), cases: z.number().int().min(0).max(60).optional(), present: z.literal(true).optional() }).strict();
 
 const SENT: readonly CasePaperRow["status"][] = ["submitted", "under_review", "approved", "changes_requested", "rejected"];
 const ACCEPTED = "visit_accepted";
@@ -108,7 +109,7 @@ function byDay(records: readonly CaseRecordRow[], papers: readonly CasePaperRow[
   return out;
 }
 
-function visitView(v: ClinicVisit, sent: Sent | undefined, today: string): ClinicVisitCase {
+function visitView(v: ClinicVisit, sent: Sent | undefined, today: string, graceDays?: number): ClinicVisitCase {
   const p = sent?.paper ?? null;
   const counted = Boolean(v.log && !v.log.absent);
   const state: ClinicVisitCase["state"] = counted && (!p || p.status === "approved") ? "accepted" : !p ? "to_send" : p.status === "approved" ? "accepted" : p.status === "changes_requested" || p.status === "rejected" ? "sent_back" : "waiting";
@@ -125,6 +126,7 @@ function visitView(v: ClinicVisit, sent: Sent | undefined, today: string): Clini
     sentAt: p?.uploaded_at ?? null,
     note: state === "sent_back" ? (p?.review_note ?? null) : null,
     files: filesOf(sent),
+    ...(graceDays === undefined ? {} : { lastDate: addDays(v.date, graceDays) }),
     canSend: v.date <= today && v.state !== "on_leave" && (state === "to_send" || state === "sent_back" || (state === "waiting" && p?.status === "submitted")),
   };
 }
@@ -172,7 +174,7 @@ export async function myVisitCases(db: Db, userId: string, cohort: string | null
   const b = await loadBundle(db, c.cohortId, userId, { now });
   const visits = myVisits(b, userId, today)
     .filter((v) => v.date <= today && (v.state !== "on_leave" || sent.get(v.assignmentId)?.paper))
-    .map((v) => visitView(v, sent.get(v.assignmentId), today))
+    .map((v) => visitView(v, sent.get(v.assignmentId), today, rules.graceDays))
     .reverse();
   return { v: 1, ready: true, cohortId: c.cohortId, maxBytes: rules.maxBytes, visits };
 }
@@ -704,6 +706,33 @@ async function takeBackIn(db: Db, who: Staff, paperId: string, now: number, noti
   return { state: "waiting", message: `${takenBackLine(byHand ? staying : null, clean)}${keptLine(kept)}` };
 }
 
+type Tell = (n: { userIds: string[]; title: string; html: string; type: "message"; sentBy: string; alsoEmail: true }) => Promise<unknown>;
+const tellAndEmail: Tell = async (n) => (await import("@/lib/notify/send")).sendNotifications(n);
+const plain = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] as string);
+
+/**
+ * "Remove and ask again": the day's PDFs leave every list and the student sends the day afresh, told
+ * why in the app and by email. An approved day is taken back first (its cases and the attendance it
+ * gave). The files themselves stay in private storage, with a history row.
+ */
+export async function askAgain(db: Db, who: Staff, paperId: string, noteIn: string | undefined, now: number, tell: Tell = tellAndEmail): Promise<ClinicVisitDecideResult> {
+  const note = noteIn?.trim() ?? "";
+  if (!note) throw new ApiFail("bad_request", "Write why, for the student.", { fields: ["note"] });
+  const a = await lockedPaper(db, paperId, async () => {
+    const { p, a } = await loadDecision(db, who, paperId);
+    if (!SENT.includes(p.status)) throw new ApiFail("conflict", p.status === "superseded" ? NEWER : "This PDF is not here any more. Reload the list.");
+    if (p.status === "approved") await takeBackIn(db, who, paperId, now, async () => 0);
+    const ids = (await dayPapers(db, (await syncOf(db, a.id)).records)).map((x) => x.id);
+    if (ids.length) needStep(await db.from("clinic_case_papers").update({ status: "abandoned", reviewer_id: who.id, updated_at: new Date(now).toISOString() }).in("id", ids), null);
+    await keepMemory(db, { cohortId: a.cohort_id, userId: a.user_id, entity: "paper", entityId: p.id, action: "visit_asked_again", actor: who.id, facts: { note, papers: ids } }, now).catch(() => undefined);
+    return a;
+  });
+  const last = addDays(a.date, (await paperRules(db, a.cohort_id)).graceDays);
+  const by = last > todayOf(now) ? `Last date: ${fmtDay(last)}.` : "Please send it today.";
+  await tell({ userIds: [a.user_id], title: "Send your OPD PDFs again", html: `<p>We removed the PDFs you sent for ${fmtDay(a.date)}. ${plain(note)}</p><p>Please send them again, one PDF for each case. ${by}</p><p><a href="https://vibhapsychology.com/opd?view=papers">Send my cases</a></p>`, type: "message", sentBy: who.id, alsoEmail: true }).catch(() => undefined);
+  return { state: "to_send", message: "Removed. The student is asked to send again, in the app and by email." };
+}
+
 const NOT_THERE = "The admin marked you absent for this day. If you came, tell the admin.";
 
 /** "Absent" after Approve, when the admin says the cases go too: the approval is taken back, the PDF goes back with the reason, and the student is absent. */
@@ -734,6 +763,7 @@ export async function decideVisit(db: Db, who: Staff, paperId: string, body: z.i
     return acceptVisit(db, who, paperId, now, notify, body.cases, body.present);
   }
   if (body.decision === "absent") return absentWithCases(db, who, paperId, now, notify);
+  if (body.decision === "ask_again") return askAgain(db, who, paperId, body.note, now);
   if (body.decision === "send_back") return sendVisitBack(db, who, paperId, body.note, now, notify);
   return takeVisitBack(db, who, paperId, now, notify);
 }

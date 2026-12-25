@@ -99,6 +99,8 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
   /** An approved student is marked Absent: what happens to the cases. */
   const [cut, setCut] = React.useState<ClinicAttendanceRow | null>(null);
   const [back, setBack] = React.useState<string | null>(null);
+  /** Remove and ask again: whose PDFs. */
+  const [again, setAgain] = React.useState<ClinicAttendanceRow | null>(null);
   // 1280px and up: the chosen student's PDF sits beside the names.
   const wide = useDeskWide() && Boolean(link);
   const [chosen, setChosen] = React.useState<string | null>(null);
@@ -301,6 +303,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
                         ...(waits(r) ? [] : files.map((f, i) => ({ label: files.length > 1 ? `Case ${f.caseNo ?? i + 1}` : "Open PDF", onSelect: () => (wide ? setChosen(r.userId) : open(f.paperId)) })).slice(0, wide ? 1 : files.length)),
                         canApprove && v?.paperId && approved(r) && { label: "Take back the approval", meta: "It waits for you again", onSelect: () => act(r, { decision: "take_back" }, false) },
                         canApprove && v?.paperId && v.state === "sent_back" && { label: "Take back", meta: "It waits for you again", onSelect: () => act(r, { decision: "take_back" }, false) },
+                        canApprove && Boolean(v?.paperId) && { label: "Remove PDFs, ask again", meta: "The student is told, also by email", onSelect: () => setAgain(r) },
                         write && now !== "present" && { label: "Present without a PDF", onSelect: () => byHand(r, "present") },
                         write && now !== "none" && !approved(r) && { label: "Take the mark away", onSelect: () => clear(r) },
                         canCut && { label: "Absent", danger: true, onSelect: () => byHand(r, "absent") },
@@ -418,12 +421,32 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
           </DialogContent>
         ) : null}
       </Dialog>
+      <Dialog open={again !== null} onOpenChange={(o) => !o && setAgain(null)}>
+        {again ? (
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Remove the PDFs of {again.name ?? "this student"}?</DialogTitle>
+            </DialogHeader>
+            {approved(again) ? <p className="type-small">This day is approved. Its cases and the attendance it gave are taken back too.</p> : null}
+            <SendBack
+              again
+              busy={rowLocked(again.userId)}
+              onCancel={() => setAgain(null)}
+              onSend={(note) => {
+                act(again, { decision: "ask_again", note }, false);
+                setAgain(null);
+              }}
+            />
+          </DialogContent>
+        ) : null}
+      </Dialog>
     </section>
   );
 }
 
-function SendBack({ busy, onCancel, onSend }: { busy: boolean; onCancel: () => void; onSend: (note: string) => void }) {
-  const [note, setNote] = React.useState("");
+const ASK_AGAIN = "Please send one clear PDF for each case.";
+function SendBack({ again = false, busy, onCancel, onSend }: { /** Remove and ask again, instead of Send back. */ again?: boolean; busy: boolean; onCancel: () => void; onSend: (note: string) => void }) {
+  const [note, setNote] = React.useState(again ? ASK_AGAIN : "");
   const [err, setErr] = React.useState<string | null>(null);
   return (
     <form
@@ -437,7 +460,7 @@ function SendBack({ busy, onCancel, onSend }: { busy: boolean; onCancel: () => v
       <button type="button" disabled={busy} className={`${btn.quiet} self-start`} onClick={() => { setErr(null); setNote(PATIENT_DETAILS.note); }}>
         {PATIENT_DETAILS.reason}
       </button>
-      <Field label="What to fix">
+      <Field label={again ? "Why? The student sees this" : "What to fix"}>
         <input autoFocus value={note} maxLength={500} onChange={(e) => { setErr(null); setNote(e.target.value); }} className={control} />
       </Field>
       {err ? (
@@ -447,7 +470,7 @@ function SendBack({ busy, onCancel, onSend }: { busy: boolean; onCancel: () => v
       ) : null}
       <span className="flex gap-2">
         <button type="submit" disabled={busy} className={btn.ink}>
-          Send back
+          {again ? "Remove and ask again" : "Send back"}
         </button>
         <button type="button" disabled={busy} className={btn.ghost} onClick={onCancel}>
           Cancel

@@ -7,7 +7,7 @@ set local lock_timeout = '5s';
 create table if not exists public.call_settings (
   id boolean primary key default true check (id),
   minutes smallint not null default 15 check (minutes in (10, 15, 20, 30)),
-  notice_hours smallint not null default 3 check (notice_hours between 0 and 72),
+  notice_hours smallint not null default 1 check (notice_hours between 0 and 72),
   days_ahead smallint not null default 14 check (days_ahead between 1 and 60),
   paused boolean not null default false,
   updated_by uuid references auth.users (id) on delete set null,

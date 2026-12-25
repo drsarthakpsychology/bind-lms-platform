@@ -16,7 +16,7 @@ import { dayWords, whenWords } from "./words";
 const NOW = Date.parse("2026-12-25T08:30:00Z");
 const H = 3_600_000;
 const [A, B, ADMIN] = [1, 2, 9].map((n) => `aaaaaaaa-0000-4000-8000-00000000000${n}`) as [string, string, string];
-const setup: CallSetup = { ...DEFAULT_SETUP, hours: [{ weekday: 5, start: "16:00", end: "18:00" }, { weekday: 6, start: "10:00", end: "10:50" }] };
+const setup: CallSetup = { ...DEFAULT_SETUP, noticeHours: 3, hours: [{ weekday: 5, start: "16:00", end: "18:00" }, { weekday: 6, start: "10:00", end: "10:50" }] };
 const at = (iso: string) => new Date(iso).toISOString();
 const SAT = at("2026-12-26T10:15:00+05:30");
 

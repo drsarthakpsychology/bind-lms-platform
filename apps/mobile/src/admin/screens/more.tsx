@@ -59,6 +59,7 @@ export function AdminMoreScreen() {
       <Group title="Messages">
         <Panel rows>
           <Row title="Messages" meta="Your inbox, and what you sent" icon={<IconDot icon={Mail} />} onPress={() => pushOnce("/admin/messages")} testID="more-messages" />
+          <Row title="Nudge students" meta="PDFs, assignments, attendance or anything" icon={<IconDot icon={PhoneCall} />} onPress={() => pushOnce("/admin/nudge")} testID="more-nudge" />
           <Row title="Calls" meta="Calls students booked, and your hours" icon={<IconDot icon={PhoneCall} />} trailing={n((calls.data?.toMark.length ?? 0) + (calls.data?.upcoming.length ?? 0))} onPress={() => pushOnce("/admin/calls")} testID="more-calls" />
           <Row title="Doubts and concerns" meta="Questions, private worries and reports" icon={<IconDot icon={MessageCircleQuestion} />} trailing={n((waiting.data?.items.filter(isWaiting).length ?? 0) + (wall.data?.length ?? 0))} onPress={() => pushOnce("/admin/doubts")} testID="more-doubts" />
           {failed.data?.items.length ? <Row title="Failed emails" meta="Emails that did not arrive, and why" icon={<IconDot icon={MailWarning} />} trailing={n(failed.data?.items.length)} onPress={() => pushOnce("/admin/failed-emails")} testID="more-failed" /> : null}

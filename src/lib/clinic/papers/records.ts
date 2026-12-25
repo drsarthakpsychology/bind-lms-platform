@@ -121,7 +121,7 @@ export const KEPT_PAPER: readonly PaperStatus[] = ["submitted", "under_review", 
 /* ------------------------------------------------------- settings */
 
 export type PaperRules = { graceDays: number; offlineDays: number; maxBytes: number; kinds: ("case" | "mmcq")[] };
-export const DEFAULT_PAPER_RULES: PaperRules = { graceDays: 2, offlineDays: 14, maxBytes: 15 * 1024 * 1024, kinds: ["case"] };
+export const DEFAULT_PAPER_RULES: PaperRules = { graceDays: 3, offlineDays: 14, maxBytes: 15 * 1024 * 1024, kinds: ["case"] };
 
 /** The cohort's paper rules (due days, size cap, kinds). Defaults before the SQL is pasted. */
 export async function paperRules(db: Db, cohortId: string): Promise<PaperRules> {

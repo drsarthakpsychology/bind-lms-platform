@@ -149,7 +149,7 @@ const ADMIN_PAGE: Record<string, string> = {
   "submissions": "/admin/review",
   "submissions/written": "/admin/written",
 };
-const SAME_ADMIN = new Set(["clinic", "clinic/requests", "clinic/schedule", "clinic/travel", "clinic/teams", "clinic/team-updates", "clinic/timetable", "clinic/trackers", "students", "people", "calls", "doubts", "inbox", "activity"]);
+const SAME_ADMIN = new Set(["clinic", "clinic/requests", "clinic/schedule", "clinic/travel", "clinic/teams", "clinic/team-updates", "clinic/timetable", "clinic/trackers", "students", "people", "nudge", "calls", "doubts", "inbox", "activity"]);
 
 /** The app screen for a website admin page (the words after /admin); null when the app has none, and the website opens. */
 function adminFor(seg: string[]): string | null {

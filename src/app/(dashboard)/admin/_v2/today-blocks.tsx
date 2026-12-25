@@ -1,5 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
+import { btn } from "./kit";
 import { CalendarDays, Clock, CalendarX2, ClipboardCheck, FileCheck, Mail, MessageCircleQuestion, Play, Radar, ShieldCheck, Stethoscope, type LucideIcon } from "lucide-react";
 
 import { BATCH_LABEL, KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
@@ -76,7 +77,12 @@ export function AdminTodayBlocks({
           <h1 className="type-h1">Today</h1>
           {today.date ? <p className="type-body text-muted-foreground type-num">{dayLong(today.date)}</p> : null}
         </div>
-        {actions ? <div className="flex min-w-0 flex-wrap items-center gap-2">{actions}</div> : null}
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <Link href="/admin/nudge" className={btn.quiet}>
+            Nudge students
+          </Link>
+          {actions}
+        </div>
       </header>
 
       {toMark.length ? (

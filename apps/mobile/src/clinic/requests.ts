@@ -96,6 +96,7 @@ export function readVisitCase(v: unknown): W.ClinicVisitCase | null {
     note: strOr(r.note),
     canSend: bool(r.canSend),
     files: readFiles(r.files),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(str(r.lastDate)) ? { lastDate: str(r.lastDate) } : {}),
   };
 }
 

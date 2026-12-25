@@ -9,7 +9,7 @@ import { addExtra, removeExtra } from "./admin";
 import { getMyLeave, getMyOpd } from "./student";
 import type { PaperStore } from "./papers/storage";
 import { liveAttendance } from "./admin";
-import { acceptVisit, adminVisitCases, decideVisit, myVisitCases, sendVisit, sendVisitBack, startVisitUpload, takeVisitBack, visitSendSchema } from "./visit-cases";
+import { acceptVisit, adminVisitCases, askAgain, decideVisit, myVisitCases, sendVisit, sendVisitBack, startVisitUpload, takeVisitBack, visitSendSchema } from "./visit-cases";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const S = "11111111-1111-4111-8111-111111111111";
@@ -125,6 +125,25 @@ describe("one count and one PDF for an OPD day", () => {
     await acceptVisit(w.db, ADMIN, visit.paperId!, NOW + 2000);
     expect(await w.done()).toBe(3);
     expect(w.t().clinic_case_papers!.map((p) => p.status).sort()).toEqual(["approved", "approved", "approved", "superseded"]);
+  });
+
+  it("Remove and ask again: also after Approve; the PDFs leave every list, the student is told the last date and can send afresh", async () => {
+    const w = world();
+    const { up } = await w.send(2);
+    await acceptVisit(w.db, ADMIN, up.paperId, NOW);
+    const told: string[] = [];
+    await expect(askAgain(w.db, ADMIN, up.paperId, " ", NOW)).rejects.toThrow("Write why");
+    const r = await askAgain(w.db, ADMIN, up.paperId, "Case 2 <is blank>", NOW, async (n) => told.push(`${n.alsoEmail} ${n.html}`));
+    expect(r.state).toBe("to_send");
+    expect(told).toHaveLength(1);
+    expect(told[0]).toContain("true <p>We removed the PDFs");
+    expect(told[0]).toContain("Case 2 &lt;is blank&gt;");
+    // 3 days after the OPD of 13 November.
+    expect(told[0]).toContain("Last date: Mon, 16 Nov");
+    expect([await w.done(), w.t().clinic_attendance!.length]).toEqual([0, 0]);
+    expect((await adminVisitCases(w.db, ADMIN, COHORT, NOW)).waiting).toEqual([]);
+    expect((await myVisitCases(w.db, S, COHORT, NOW)).visits[0]).toMatchObject({ state: "to_send", canSend: true, files: [], lastDate: "2026-11-16" });
+    expect((await w.send(2, 5, NOW + 1000)).visit.state).toBe("waiting");
   });
 
   it("only my own day, on or after it", async () => {

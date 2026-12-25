@@ -48,8 +48,8 @@ function Who({ v, today }: { v: Visit; today: string }) {
   );
 }
 
-export function SendBackSheet({ v, busy, onClose, onSend }: { v: { name: string | null } | null; busy: boolean; onClose: () => void; onSend: (note: string) => void }) {
-  const [note, setNote] = React.useState("");
+export function SendBackSheet({ v, again = false, busy, onClose, onSend }: { v: { name: string | null } | null; /** Remove the PDFs and ask again, instead of Send back. */ again?: boolean; busy: boolean; onClose: () => void; onSend: (note: string) => void }) {
+  const [note, setNote] = React.useState(again ? "Please send one clear PDF for each case." : "");
   const [error, setError] = React.useState<string | null>(null);
   const go = () => {
     if (!note.trim()) {
@@ -59,7 +59,7 @@ export function SendBackSheet({ v, busy, onClose, onSend }: { v: { name: string 
     onSend(note.trim());
   };
   return (
-    <Sheet open={!!v} onClose={onClose} title={v ? `Send back to ${v.name ?? "the student"}` : ""} testID="visit-back-sheet">
+    <Sheet open={!!v} onClose={onClose} title={v ? (again ? `Remove the PDFs of ${v.name ?? "the student"}?` : `Send back to ${v.name ?? "the student"}`) : ""} testID="visit-back-sheet">
       <View style={{ gap: space[4] }}>
         <View style={{ flexDirection: "row" }}>
           <SmallButton
@@ -72,7 +72,7 @@ export function SendBackSheet({ v, busy, onClose, onSend }: { v: { name: string 
           />
         </View>
         <Field
-          label="What to fix"
+          label={again ? "Why? The student sees this" : "What to fix"}
           value={note}
           onChangeText={(x) => {
             setError(null);
@@ -82,7 +82,7 @@ export function SendBackSheet({ v, busy, onClose, onSend }: { v: { name: string 
           maxLength={500}
           testID="visit-back-note"
         />
-        <Button label="Send back" busy={busy} needsServer onPress={go} testID="visit-back-go" />
+        <Button label={again ? "Remove and ask again" : "Send back"} busy={busy} needsServer onPress={go} testID="visit-back-go" />
       </View>
     </Sheet>
   );

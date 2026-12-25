@@ -7,7 +7,7 @@ import { addDays, instant, localDate, weekday } from "@/lib/clinic/time";
  * hours, is not on a day off, is far enough away, and nothing is booked in it.
  */
 export type Taken = { from: number; to: number };
-export const DEFAULT_SETUP: CallSetup = { minutes: 15, noticeHours: 3, daysAhead: 14, paused: false, hours: [], daysOff: [] };
+export const DEFAULT_SETUP: CallSetup = { minutes: 15, noticeHours: 1, daysAhead: 14, paused: false, hours: [], daysOff: [] };
 const MIN = 60_000;
 
 const clock = (at: number) => {

@@ -112,6 +112,7 @@ function NeedHelpBlock() {
   if (!n) return null;
   return (
     <BlockGrid testID="need-help-block">
+      <Block wide tone="lime" label="Nudge students" title="PDFs, assignments, attendance" onPress={() => pushOnce("/admin/nudge")} testID="home-nudge" />
       <Block wide label="Students who need help" big={String(n)} note="Low attendance, away, or work not sent" onPress={() => pushOnce("/admin/activity?view=behind")} testID="home-need-help" />
     </BlockGrid>
   );

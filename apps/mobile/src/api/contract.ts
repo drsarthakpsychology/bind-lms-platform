@@ -3645,6 +3645,8 @@ export type ClinicVisitCase = {
   /** Why it was sent back. */
   note: string | null;
   canSend: boolean;
+  /** The last date to send this day's cases. After it they can still be sent. */
+  lastDate?: string;
   /** One PDF for each case, case 1 first (absent from older servers). */
   files?: ClinicCaseFile[];
 };
@@ -3690,7 +3692,7 @@ export type ClinicAdminVisitCases = {
 /** POST /clinic/admin/opd/visits/:paperId */
 /** `cases`: the number on the admin's screen. Accept needs it, and is refused when the student changed it since. */
 /** `present`: the admin marked this student Absent and now approves anyway: the mark becomes Present. `absent`: takes approved cases back and marks the student Absent. */
-export type ClinicVisitDecideBody = { decision: "accept" | "send_back" | "take_back" | "absent"; note?: string; cases?: number; present?: true };
+export type ClinicVisitDecideBody = { /** ask_again: the PDFs go and the student sends the day again (also after an approval). */ decision: "accept" | "send_back" | "take_back" | "absent" | "ask_again"; note?: string; cases?: number; present?: true };
 export type ClinicVisitDecideResult = { state: ClinicVisitCaseState; message: string };
 
 /* ------------------------------------------------------------ OPD team: numbers and lead updates */
@@ -3855,3 +3857,11 @@ export type AdminCalls = { v: 1; ready: boolean; canWrite: boolean; today: strin
 /** PUT /admin/calls takes a CallSetup. POST /admin/calls/decide takes this; `text` is the reason of a cancel (the student sees it) or the private note. */
 export type CallDecideBody = { id: string; action: "done" | "missed" | "undo" | "cancel" | "note"; text?: string };
 export type CallResult = { message: string };
+
+/* ------------------------------------------------- one nudge page (25 Dec 2026) */
+
+export type NudgeKind = "pdf" | "assignments" | "attendance" | "quiet" | "any";
+/** GET /admin/nudge: every running student, with what they owe in plain words. */
+export type AdminNudge = { v: 1; canSend: boolean; students: { id: string; name: string; roll: string | null; owes: { key: Exclude<NudgeKind, "any">; label: string }[] }[]; texts: Record<NudgeKind, { title: string; text: string }> };
+/** POST /admin/nudge. For "pdf" each student's own OPD days and last dates are added to the text. */
+export type NudgeBody = { kind: NudgeKind; userIds: string[]; title: string; text: string; alsoEmail: boolean };

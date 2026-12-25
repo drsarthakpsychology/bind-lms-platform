@@ -85,6 +85,8 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
   const [ask, setAsk] = React.useState<Asking | null>(null);
   const [cut, setCut] = React.useState<RosterRow | null>(null);
   const [back, setBack] = React.useState<RosterRow | null>(null);
+  /** Remove the PDFs and ask again: whose. */
+  const [again, setAgain] = React.useState<RosterRow | null>(null);
   const [deciding, setDeciding] = React.useState<string | null>(null);
   const busy = deciding ?? acting;
 
@@ -239,6 +241,7 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
                       ...(waits(r) ? [] : files.map((f, i) => ({ label: fileLabel(i), onPress: () => pdf(f.paperId), testID: `opd-${id}-pdf-${i + 1}` }))),
                       review && !!v?.paperId && approved(r) && { label: "Take back the approval", meta: "It waits for you again", onPress: () => act(r, { decision: "take_back" }, false), testID: `opd-${id}-undo` },
                       review && !!v?.paperId && v.state === "sent_back" && { label: "Take back", meta: "It waits for you again", onPress: () => act(r, { decision: "take_back" }, false), testID: `opd-${id}-undo` },
+                      review && !!v?.paperId && { label: "Remove PDFs, ask again", meta: approved(r) ? "The approval is taken back too" : "The student is told, also by email", onPress: () => setAgain(r), testID: `opd-${id}-again` },
                       write && now !== "present" && { label: "Present without a PDF", onPress: () => byHand(r, "present"), testID: `opd-${id}-menu-present` },
                       write && now !== "none" && !approved(r) && { label: "Take the mark away", onPress: () => clear(r), testID: `opd-${id}-clear` },
                       write && now !== "absent" && { label: "Absent", danger: true, onPress: () => byHand(r, "absent"), testID: `opd-${id}-menu-absent` },
@@ -308,6 +311,7 @@ export function OpdSessionBody({ d }: { d: AdminSessionDetail }) {
           </View>
         ) : null}
       </Sheet>
+      <SendBackSheet key={`again-${again?.studentId ?? "none"}`} again v={again} busy={!!busy} onClose={() => setAgain(null)} onSend={(note) => { if (again) act(again, { decision: "ask_again", note }, false); setAgain(null); }} />
       <SendBackSheet key={back?.studentId ?? "none"} v={back} busy={!!busy} onClose={() => setBack(null)} onSend={(note) => back && act(back, { decision: "send_back", note })} />
     </View>
   );

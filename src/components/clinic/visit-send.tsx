@@ -278,6 +278,7 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
     <section aria-label={`Cases for ${dayLong(v.date)}`} className="flex w-full max-w-xl min-w-0 flex-col gap-5">
       <div className="flex min-w-0 flex-col gap-1">
         <h2 className="type-h3">{dayLine(v)}</h2>
+        {v.lastDate ? <p className="type-small text-muted-foreground">Last date to send: {dayLong(v.lastDate)}</p> : null}
         {v.state === "sent_back" ? (
           <p className="type-body font-semibold text-status-alert-fg [overflow-wrap:anywhere]">Sent back{v.note ? `: ${v.note}` : ". Fix it and send again."}</p>
         ) : null}
