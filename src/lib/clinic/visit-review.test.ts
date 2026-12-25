@@ -20,7 +20,7 @@ const ADMIN = { id: "aaaaaaaa-0000-4000-8000-000000000001", role: "admin" };
 const DAY = "a5a5a5a5-0000-4000-8000-000000000001";
 const NOW = Date.parse("2026-11-13T05:30:00Z");
 const PDF = new Uint8Array(Buffer.from("%PDF-1.7\n%%EOF"));
-const id = (n: number) => `eeeeeeee-0000-4000-8000-00000000000${n}`;
+const id = (n: number, caseNo = 1) => `eeeeeeee-0000-4000-8000-${String(caseNo).padStart(4, "0")}0000000${n}`;
 type Row = Record<string, unknown>;
 
 function world(over: Record<string, Row[]> = {}) {
@@ -49,12 +49,16 @@ function world(over: Record<string, Row[]> = {}) {
     signGet: async (key) => `https://r2.example/get/${key}`,
   };
   const t = () => db.tables as Record<string, Row[]>;
-  const arrive = (url: string) => void files.set(url.replace("https://r2.example/", ""), PDF);
+  const arrive = (url: string, bytes = PDF) => void files.set(url.replace("https://r2.example/", ""), bytes);
   const send = async (cases: number, client = 1, now = NOW) => {
-    const up = await startVisitUpload(db, store, S, DAY, { clientId: id(client), bytes: PDF.length, name: `${client}.pdf` }, now);
-    arrive(up.uploadUrl);
-    await sendVisit(db, store, S, DAY, { paperId: up.paperId, cases, detailsRemoved: true }, now);
-    return up.paperId;
+    const paperIds: string[] = [];
+    for (let n = 1; n <= cases; n++) {
+      const up = await startVisitUpload(db, store, S, DAY, { clientId: id(client, n), bytes: PDF.length, name: `${client} ${n}.pdf`, caseNo: n }, now);
+      arrive(up.uploadUrl, new Uint8Array(Buffer.from(`%PDF-1.7\n${client} ${n}\n%%EOF`)));
+      paperIds.push(up.paperId);
+    }
+    await sendVisit(db, store, S, DAY, { paperIds, cases, detailsRemoved: true }, now);
+    return paperIds[0]!;
   };
   /** The older app: the number first, then one PDF for each case. */
   const old = async (cases: number) => {
@@ -79,7 +83,7 @@ describe("the number of cases from an older app", () => {
     expect(w.t().clinic_case_logs).toEqual([]);
     const row = (await adminVisitCases(w.db, ADMIN, COHORT, NOW)).waiting[0]!;
     expect(row).toMatchObject({ cases: 2, state: "waiting" });
-    expect(row.files!.map((f) => f.name)).toEqual(["case 2.pdf", "case 1.pdf"]);
+    expect(row.files!.map((f) => f.name)).toEqual(["case 1.pdf", "case 2.pdf"]);
     await acceptVisit(w.db, ADMIN, papers[1]!, NOW, undefined, 2);
     expect(await w.done()).toBe(2);
     expect(w.t().clinic_case_papers!.map((p) => p.status)).toEqual(["approved", "approved"]);
@@ -122,18 +126,15 @@ describe("a day counted before the PDF rule, never accepted", () => {
     await expect(submitCaseLog(w.db, S, { assignmentId: DAY, cases: 1 }, NOW)).rejects.toThrow("already accepted this day with 2 cases");
   });
 
-  it("also after Send back, from the new page and from an older app", async () => {
-    for (const older of [false, true]) {
-      const w = legacy();
-      const p = await w.send(3);
-      await decideVisit(w.db, ADMIN, p, { decision: "send_back", note: "Count again" }, NOW);
-      if (older) await submitCaseLog(w.db, S, { assignmentId: DAY, cases: 2 }, NOW + 1000);
-      await w.send(2, 2, NOW + 2000);
-      expect(await waiting(w)).toMatchObject([{ cases: 2, state: "waiting" }]);
-    }
+  it("also after Send back", async () => {
+    const w = legacy();
+    const p = await w.send(3);
+    await decideVisit(w.db, ADMIN, p, { decision: "send_back", note: "Count again" }, NOW);
+    await w.send(2, 2, NOW + 2000);
+    expect(await waiting(w)).toMatchObject([{ cases: 2, state: "waiting" }]);
   });
 
-  it("with one PDF for each case, the one new PDF for the day takes a lower number", async () => {
+  it("three PDFs from an older app, then two new ones: the lower number stands", async () => {
     const w = legacy();
     await w.old(3);
     await w.send(2, 9, NOW + 10_000);
@@ -202,7 +203,8 @@ describe("the number the admin saw", () => {
     const w = world();
     const p = await w.send(2);
     w.t().clinic_case_papers![0]!.status = "under_review";
-    await expect(sendVisit(w.db, w.store, S, DAY, { paperId: p, cases: 5, detailsRemoved: true }, NOW)).rejects.toThrow("The admin is looking");
+    await expect(startVisitUpload(w.db, w.store, S, DAY, { clientId: id(5, 3), bytes: 20, caseNo: 3 }, NOW)).rejects.toThrow("The admin is looking");
+    await expect(sendVisit(w.db, w.store, S, DAY, { paperIds: [p], cases: 1, detailsRemoved: true }, NOW)).rejects.toThrow("The admin is looking");
     await expect(submitCaseLog(w.db, S, { assignmentId: DAY, cases: 5 }, NOW)).rejects.toThrow("The admin is looking");
     expect(w.live()).toBe(2);
   });

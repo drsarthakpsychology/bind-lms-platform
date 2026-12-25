@@ -1949,7 +1949,7 @@ export type ClinicAttendanceRow = {
   /** OPD: the day's cases. Sending them asks for attendance; Approve (POST /clinic/admin/opd/visits/:paperId) gives it. Absent before the papers database step and from older servers. */
   visit?: ClinicSessionVisit;
 };
-export type ClinicSessionVisit = Pick<ClinicVisitCase, "state" | "cases" | "paperId" | "sentAt" | "note"> & { files: { paperId: string; name: string | null }[] };
+export type ClinicSessionVisit = Pick<ClinicVisitCase, "state" | "cases" | "paperId" | "sentAt" | "note"> & { files: ClinicCaseFile[] };
 /** GET /clinic/admin/sessions/:id/attendance */
 export type ClinicLiveAttendance = {
   v: 1;
@@ -3026,7 +3026,7 @@ export type ClinicMyOpdCases = { v: 1; cohortId: string | null; maxBytes: number
 /** POST /clinic/opd/cases/:id/papers/upload. The same clientId on a retry gives the same paper. */
 export type ClinicOpdPaperUploadBody = { kind: ClinicOpdPaperKind; clientId: string; bytes: number; name?: string };
 /** A short-lived private upload place (send the file with this method and these headers). */
-export type ClinicOpdPaperUpload = { paperId: string; uploadUrl: string; method: "PUT"; headers: Record<string, string>; expiresAt: string; maxBytes: number };
+export type ClinicOpdPaperUpload = { paperId: string; uploadUrl: string; method: "PUT"; headers: Record<string, string>; expiresAt: string; maxBytes: number; /** When uploadUrl cannot be reached: PUT the file to this path of the website in pieces of `partBytes`, with &part=0&of=n added. */ backup?: { path: string; partBytes: number } };
 /** POST /clinic/opd/papers/:id/done: the server checks the file (PDF, size) and answers the case. */
 export type ClinicOpdPaperDone = { paper: ClinicOpdPaper; case: ClinicOpdCase };
 /** GET /clinic/opd/papers/:id/file and the admin one: a short-lived private address. */
@@ -3645,14 +3645,19 @@ export type ClinicVisitCase = {
   /** Why it was sent back. */
   note: string | null;
   canSend: boolean;
+  /** One PDF for each case, case 1 first (absent from older servers). */
+  files?: ClinicCaseFile[];
 };
+/** One case's PDF. `caseNo`: which case of the day it is. */
+export type ClinicCaseFile = { paperId: string; name: string | null; caseNo?: number | null };
 /** GET /clinic/opd/visits */
 export type ClinicMyVisitCases = { v: 1; ready: boolean; cohortId: string | null; maxBytes: number; visits: ClinicVisitCase[] };
 /** POST /clinic/opd/visits/:assignmentId/upload: a place for the PDF (then PUT the file, then send). */
-export type ClinicVisitUploadBody = { clientId: string; bytes: number; name?: string };
-/** POST /clinic/opd/visits/:assignmentId/send: the count and the PDF together. */
+/** `caseNo`: the case this PDF is of (1 when missing). */
+export type ClinicVisitUploadBody = { clientId: string; bytes: number; name?: string; caseNo?: number };
+/** POST /clinic/opd/visits/:assignmentId/send: the count and one PDF for each case, together. */
 /** `detailsRemoved`: the student ticked that the patient's name, phone and address are not in the PDF. Refused without it. */
-export type ClinicVisitSendBody = { paperId: string; cases: number; detailsRemoved: true; falseAlarm?: true };
+export type ClinicVisitSendBody = { /** The PDF of case 1, case 2 and so on. */ paperIds?: string[]; /** Older apps: one PDF, for one case only. */ paperId?: string; cases: number; detailsRemoved: true; falseAlarm?: true };
 /** What the server saw inside a case PDF. `scan`: some pages are pictures, so a person has to look. `found`: sent on as a false alarm. */
 export type ClinicPaperCheck = { scan: boolean; found: PatientDetailKind[] };
 export type ClinicAdminVisitCase = ClinicVisitCase & {
@@ -3661,8 +3666,6 @@ export type ClinicAdminVisitCase = ClinicVisitCase & {
   roll: string | null;
   /** The attendance on that day now. */
   attendance: "none" | "present" | "absent";
-  /** Every PDF of that day, newest first (older apps sent one for each case). */
-  files?: { paperId: string; name: string | null }[];
   /** The OPD session of that day, where it is approved (null: none was made). */
   sessionId?: string | null;
   /** Missing for PDFs from before the check. */

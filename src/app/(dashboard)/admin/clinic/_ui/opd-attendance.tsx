@@ -15,7 +15,7 @@ import { Ask } from "../../_v2/ask";
 import { Empty, Field, Notice, Status, btn, control, link as linkClass } from "../../_v2/kit";
 import { MoreMenu } from "../../_v2/more-menu";
 import { useNowMinute, usePress } from "./attendance-tools";
-import { PdfDesk, filesOf, nextWaiting, stepFrom, useDeskKeys, useDeskWide } from "./opd-pdf-desk";
+import { PdfDesk, filesOf, nextWaiting, sentWords, stepFrom, useDeskKeys, useDeskWide } from "./opd-pdf-desk";
 import { clock12 } from "./teams-logic";
 import { cn } from "@/lib/utils";
 import { openFile } from "@/lib/open-file";
@@ -287,7 +287,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
                 <div className="flex min-h-11 min-w-0 items-center justify-between gap-3">
                   <span className="flex min-w-0 flex-col">
                     <span className="type-body font-semibold [overflow-wrap:anywhere]">{name}</span>
-                    <span className="type-small text-muted-foreground type-num">{[r.roll, v?.cases ? cases(v.cases) : now === "present" && v?.state === "to_send" ? "Cases not sent" : null].filter(Boolean).join(", ")}</span>
+                    <span className="type-small text-muted-foreground type-num">{[r.roll, v?.cases ? sentWords(v.cases, files.length) : now === "present" && v?.state === "to_send" ? "Cases not sent" : null].filter(Boolean).join(", ")}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
                     <span className="flex flex-col items-end">
@@ -298,7 +298,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
                       label={`More for ${name}`}
                       disabled={lock}
                       items={[
-                        ...(waits(r) ? [] : files.map((f, i) => ({ label: files.length > 1 ? `Open PDF ${i + 1} of ${files.length}` : "Open PDF", onSelect: () => (wide ? setChosen(r.userId) : open(f.paperId)) })).slice(0, wide ? 1 : files.length)),
+                        ...(waits(r) ? [] : files.map((f, i) => ({ label: files.length > 1 ? `Case ${f.caseNo ?? i + 1}` : "Open PDF", onSelect: () => (wide ? setChosen(r.userId) : open(f.paperId)) })).slice(0, wide ? 1 : files.length)),
                         canApprove && v?.paperId && approved(r) && { label: "Take back the approval", meta: "It waits for you again", onSelect: () => act(r, { decision: "take_back" }, false) },
                         canApprove && v?.paperId && v.state === "sent_back" && { label: "Take back", meta: "It waits for you again", onSelect: () => act(r, { decision: "take_back" }, false) },
                         write && now !== "present" && { label: "Present without a PDF", onSelect: () => byHand(r, "present") },
@@ -326,7 +326,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
                       )
                     ) : files.map((f, i) => (
                       <button key={f.paperId} type="button" className={btn.quiet} title={f.name ?? undefined} aria-label={`Open the PDF of ${name}`} onClick={() => void open(f.paperId)}>
-                        {files.length > 1 ? `Open PDF ${i + 1} of ${files.length}` : "Open PDF"}
+                        {files.length > 1 ? `Case ${f.caseNo ?? i + 1}` : "Open PDF"}
                       </button>
                     ))}
                     {canApprove && !here ? (
@@ -356,7 +356,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
         <PdfDesk
           key={current.userId}
           name={current.name ?? "Student"}
-          detail={[current.roll, current.visit?.cases ? cases(current.visit.cases) : null, standOf(current).text].filter(Boolean).join(", ")}
+          detail={[current.roll, current.visit?.cases ? sentWords(current.visit.cases, filesOf(current).length) : null, standOf(current).text].filter(Boolean).join(", ")}
           files={filesOf(current)}
           link={link}
           onNewTab={(id) => void open(id)}

@@ -72,7 +72,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
   ]);
   const plan = planRes?.ok ? planRes.data : null;
   const visits = visitsRes?.ok && visitsRes.data.ready ? visitsRes.data : null;
-  // Papers are asked one by one only for cases done offline; an OPD day has one PDF (VisitSend).
+  // Papers are asked one by one only for cases done offline; an OPD day sends its PDFs together (VisitSend).
   const offline = casesRes?.ok ? { ...casesRes.data, cases: casesRes.data.cases.filter((c) => c.source !== "opd") } : null;
   // The team and round parts never block the page: before they are switched on (or on any error) they are left out.
   const t = team.ok && team.data.ready ? team.data : null;

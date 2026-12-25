@@ -3,6 +3,7 @@
 import * as React from "react";
 import { ExternalLink } from "lucide-react";
 
+import { cases } from "@/components/clinic/format";
 import type { Res } from "@/components/clinic/result";
 import { queueKey, typingIn } from "@/components/admin/queue-nav";
 import type { ClinicOpdFileLink } from "@/lib/app-api/contract";
@@ -25,12 +26,14 @@ export function useDeskWide(): boolean {
 }
 
 type Row = Pick<ClinicAttendanceRow, "userId" | "visit">;
-export type DeskFile = { paperId: string; name: string | null };
-/** The PDFs a student sent for this day, newest set first as the server gives it. */
+export type DeskFile = { paperId: string; name: string | null; caseNo?: number | null };
+/** The PDFs a student sent for this day, case 1 first as the server gives them. */
 export const filesOf = (r: Row): DeskFile[] => {
   const v = r.visit;
-  return v && v.files.length > 1 ? v.files.map((f) => ({ paperId: f.paperId, name: f.name })) : v?.paperId ? [{ paperId: v.paperId, name: null }] : [];
+  return v && v.files.length > 1 ? v.files.map((f) => ({ paperId: f.paperId, name: f.name, caseNo: f.caseNo })) : v?.paperId ? [{ paperId: v.paperId, name: null }] : [];
 };
+/** "3 cases"; says so when there are fewer PDFs than cases, because each case has its own. */
+export const sentWords = (n: number, files: number): string => `${cases(n)}${files && files < n ? `, only ${files} ${files === 1 ? "PDF" : "PDFs"}` : ""}`;
 const waiting = (r: Row) => r.visit?.state === "waiting" && Boolean(r.visit.paperId);
 
 /** The one to look at after this one is decided: the next that waits, going round once. Null when none waits. */
@@ -128,10 +131,10 @@ export function PdfDesk({ name, detail, files, link, onNewTab, children }: { nam
         </button>
       </div>
       {files.length > 1 ? (
-        <span role="group" aria-label="PDFs" className="flex flex-wrap gap-2">
+        <span role="group" aria-label="Cases" className="flex flex-wrap gap-2">
           {files.map((f, i) => (
             <button key={f.paperId} type="button" aria-pressed={f === file} title={f.name ?? undefined} className={cn(btn.ghost, f === file && "bg-[var(--ds-tint)] text-foreground")} onClick={() => setAt(i)}>
-              PDF {i + 1} of {files.length}
+              Case {f.caseNo ?? i + 1}
             </button>
           ))}
         </span>

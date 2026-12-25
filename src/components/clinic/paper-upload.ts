@@ -38,6 +38,57 @@ export async function checkPdf(file: Blob & { name?: string; type?: string }, ma
   return null;
 }
 
+/** The direct road is given up when no byte moves for this long (ms). */
+export const roads = { stallMs: 12_000, answerMs: 45_000 };
+/** The storage could not be reached from here: the next files go through the website at once. */
+let blocked = false;
+export const forgetRoad = () => void (blocked = false);
+
+/**
+ * Sends a PDF to the place the server gave. When the storage cannot be reached
+ * from this network, the same file goes through our own website in pieces.
+ * Resolves true when it arrived.
+ */
+export async function sendBytes(place: Pick<ClinicOpdPaperUpload, "uploadUrl" | "headers" | "backup">, file: Blob, put: PutFn, onProgress: (loaded: number) => void, signal: AbortSignal): Promise<boolean> {
+  const good = (s: number) => s >= 200 && s < 300;
+  if (!blocked || !place.backup) {
+    const ctl = new AbortController();
+    const stop = () => ctl.abort();
+    signal.addEventListener("abort", stop, { once: true });
+    let timer = setTimeout(stop, roads.stallMs);
+    try {
+      const status = await put(place.uploadUrl, file, place.headers, (loaded) => {
+        clearTimeout(timer);
+        // Everything is out: the storage gets longer to answer.
+        timer = setTimeout(stop, loaded >= file.size ? roads.answerMs : roads.stallMs);
+        onProgress(loaded);
+      }, ctl.signal);
+      if (good(status)) return true;
+    } catch (e) {
+      if (signal.aborted) throw e;
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort", stop);
+    }
+    if (!place.backup) return false;
+  }
+  const { path, partBytes } = place.backup;
+  const of = Math.max(1, Math.ceil(file.size / partBytes));
+  for (let part = 0; part < of; part++) {
+    const piece = file.slice(part * partBytes, (part + 1) * partBytes);
+    let ok = false;
+    for (let n = 0; n < 3 && !ok; n++) {
+      ok = await put(`${path}&part=${part}&of=${of}`, piece, { "Content-Type": "application/octet-stream" }, (loaded) => onProgress(part * partBytes + loaded), signal).then(good, (e) => {
+        if (signal.aborted) throw e;
+        return false;
+      });
+    }
+    if (!ok) return false;
+  }
+  blocked = true;
+  return true;
+}
+
 export async function uploadPaper(input: {
   file: Blob & { name?: string };
   caseId: string;
@@ -56,8 +107,7 @@ export async function uploadPaper(input: {
   const place = await input.start(input.caseId, { kind: input.kind, clientId: input.clientId, bytes: input.file.size, name });
   if (!place.ok) return { ok: false, error: place.error };
   try {
-    const status = await input.put(place.data.uploadUrl, input.file, place.data.headers, (loaded) => input.onProgress(Math.min(99, Math.round((loaded / input.file.size) * 100))), input.signal);
-    if (status < 200 || status >= 300) return { ok: false, error: LOST };
+    if (!(await sendBytes(place.data, input.file, input.put, (loaded) => input.onProgress(Math.min(99, Math.round((loaded / input.file.size) * 100))), input.signal))) return { ok: false, error: LOST };
   } catch (e) {
     if (input.signal.aborted || (e as { name?: string })?.name === "AbortError") return { ok: false, error: "Upload stopped.", cancelled: true };
     return { ok: false, error: LOST };

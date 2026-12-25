@@ -1,13 +1,13 @@
 import "server-only";
 import { z } from "zod";
-import type { ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicMyVisitCases, ClinicOpdPaperUpload, ClinicOpdSessionLine, ClinicBatch, ClinicSessionVisit, ClinicVisit, ClinicVisitCase, ClinicVisitDecideResult } from "@/lib/app-api/contract";
+import type { ClinicCaseFile, ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicMyVisitCases, ClinicOpdPaperUpload, ClinicOpdSessionLine, ClinicBatch, ClinicSessionVisit, ClinicVisit, ClinicVisitCase, ClinicVisitDecideResult } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import { adminCohort, assertSandbox, chunk, cohortStudents, loadBundle, loadSettings, must, myVisits, studentCohort, todayOf, type Bundle, type Db } from "./data";
 import { markOpdDirty } from "./engine/guard";
 import { giveBackDays, keepMemory, keptLine, readMemory, rememberDays, type DayMemory, type KeptDay } from "./opd-day-memory";
 import { dropUnusedSession, ensureOpdSession } from "./opd-sessions";
-import { finishUpload, startUpload } from "./papers/docs";
+import { finishUpload, seeFile, startUpload, type SeenFile } from "./papers/docs";
 import {
   DEFAULT_PAPER_RULES,
   PAPERS_NOT_READY,
@@ -33,18 +33,19 @@ import { toSession } from "./timetable";
 import type { AssignmentRow, AttendanceRow, SessionRow } from "./types";
 
 /**
- * One OPD day, one count, one PDF (owner, 23 Dec 2026).
+ * One OPD day, one count, one PDF FOR EACH CASE (owner, 25 Dec 2026: several cases in one PDF
+ * cannot be followed). They are still sent together, once, and decided together.
  *
- *   student  writes how many cases they took and sends one PDF (startVisitUpload, the file goes
- *            straight to storage, sendVisit). Nothing counts yet.
+ *   student  writes how many cases they took and adds one PDF for each (startVisitUpload with the
+ *            case's number, the file goes to storage, then sendVisit with all of them). Nothing counts yet.
  *   admin    Accept, in one tap: the cases count (the day's case log) AND the student is present
  *            that day with check-in and check-out (the planned times where no real ones exist).
  *            Send back, with a reason: the student fixes it and sends again.
  *            Take back: both are undone.
  *
- * No new tables: the count is the day's case records (clinic_case_records, slots 1..n), the PDF is
- * the paper of slot 1 (clinic_case_papers), "accepted" is that paper approved with the case log
- * written. What Accept changed is kept on a history row, so Take back undoes exactly that.
+ * No new tables: the count is the day's case records (clinic_case_records, slots 1..n), the PDF of
+ * case n is the paper of slot n (clinic_case_papers), "accepted" is those papers approved with the
+ * case log written. What Accept changed is kept on a history row, so Take back undoes exactly that.
  * Attendance an admin set by hand is never overwritten, and a check-in already there stays.
  */
 
@@ -52,8 +53,9 @@ type Res<T> = { data: T | null; error: { code?: string; message?: string } | nul
 type Notify = (input: { userIds: readonly string[]; title: string; text: string; sentBy: string | null; link?: string }) => Promise<number>;
 
 export const MAX_CASES = 20;
-export const visitUploadSchema = z.object({ clientId: z.string().uuid(), bytes: z.number().int().min(1).max(20 * 1024 * 1024), name: z.string().trim().max(200).optional() }).strict();
-export const visitSendSchema = z.object({ paperId: z.string().uuid(), cases: z.number().int().min(1).max(MAX_CASES), detailsRemoved: z.literal(true), falseAlarm: z.literal(true).optional() }).strict();
+export const visitUploadSchema = z.object({ clientId: z.string().uuid(), bytes: z.number().int().min(1).max(20 * 1024 * 1024), name: z.string().trim().max(200).optional(), caseNo: z.number().int().min(1).max(MAX_CASES).optional() }).strict();
+/** `paperIds`: the PDF of case 1, case 2 and so on. `paperId` alone comes from app versions made for one PDF a day: fine for one case. */
+export const visitSendSchema = z.object({ paperId: z.string().uuid().optional(), paperIds: z.array(z.string().uuid()).min(1).max(MAX_CASES).optional(), cases: z.number().int().min(1).max(MAX_CASES), detailsRemoved: z.literal(true), falseAlarm: z.literal(true).optional() }).strict();
 export const visitDecideSchema = z.object({ decision: z.enum(["accept", "send_back", "take_back", "absent"]), note: z.string().trim().max(500).optional(), cases: z.number().int().min(0).max(60).optional(), present: z.literal(true).optional() }).strict();
 
 const SENT: readonly CasePaperRow["status"][] = ["submitted", "under_review", "approved", "changes_requested", "rejected"];
@@ -65,7 +67,7 @@ const casesWord = (n: number) => `${n} ${n === 1 ? "case" : "cases"}`;
 
 /* ------------------------------------------------------------ views */
 
-type Sent = { records: CaseRecordRow[]; paper: CasePaperRow | null; /** Every PDF of the day, newest first (older apps send one for each case). */ files: CasePaperRow[] };
+type Sent = { records: CaseRecordRow[]; paper: CasePaperRow | null; /** The PDFs of the day, case 1 first. */ files: CasePaperRow[] };
 
 /** The case records of OPD days and the newest PDF of each day, by assignment id. Null before the papers step. */
 async function sentByDay(db: Db, cohortId: string, userId?: string): Promise<Map<string, Sent> | null> {
@@ -98,8 +100,10 @@ function byDay(records: readonly CaseRecordRow[], papers: readonly CasePaperRow[
     if (day && SENT.includes(p.status)) day.files.push(p);
   }
   for (const day of out.values()) {
-    day.files.sort((x, y) => String(y.uploaded_at ?? "").localeCompare(String(x.uploaded_at ?? "")));
-    day.paper = day.files.find((p) => p.kind === "case") ?? null;
+    const no = new Map(day.records.map((r) => [r.id, r.slot ?? 99]));
+    day.files.sort((x, y) => (no.get(x.case_id) ?? 99) - (no.get(y.case_id) ?? 99));
+    // The newest leads the day; sent together, that is case 1.
+    day.paper = [...day.files].filter((p) => p.kind === "case").sort((x, y) => String(y.uploaded_at ?? "").localeCompare(String(x.uploaded_at ?? "")))[0] ?? null;
   }
   return out;
 }
@@ -120,6 +124,7 @@ function visitView(v: ClinicVisit, sent: Sent | undefined, today: string): Clini
     fileName: p?.original_name ?? null,
     sentAt: p?.uploaded_at ?? null,
     note: state === "sent_back" ? (p?.review_note ?? null) : null,
+    files: filesOf(sent),
     canSend: v.date <= today && v.state !== "on_leave" && (state === "to_send" || state === "sent_back" || (state === "waiting" && p?.status === "submitted")),
   };
 }
@@ -135,7 +140,10 @@ export async function sentBackNotes(db: Db, userId: string, assignmentIds: reado
   return out;
 }
 
-const filesOf = (s: Sent | undefined) => (s?.files ?? []).map((f) => ({ paperId: f.id, name: f.original_name ?? null }));
+function filesOf(s: Sent | undefined): ClinicCaseFile[] {
+  const no = new Map((s?.records ?? []).map((r) => [r.id, r.slot]));
+  return (s?.files ?? []).map((f) => ({ paperId: f.id, name: f.original_name ?? null, caseNo: no.get(f.case_id) ?? null }));
+}
 
 /** What each student of one OPD session sent for it, by user id. Null before the papers step. `b` holds the session's students, days and logs. */
 export async function sessionVisits(db: Db, b: Bundle, date: string, batch: ClinicBatch, now: number): Promise<Map<string, ClinicSessionVisit> | null> {
@@ -185,8 +193,8 @@ async function syncOf(db: Db, assignmentId: string) {
   return sync;
 }
 
-/** The day's records match the count. No separate paper is due for each case: the day has one PDF. */
-async function setCount(db: Db, a: AssignmentRow, n: number, actor: string, now: number, keep?: string): Promise<void> {
+/** The day's records match the count. The papers come with the count, so none is due on its own. */
+async function setCount(db: Db, a: AssignmentRow, n: number, actor: string, now: number, keep?: readonly string[]): Promise<void> {
   const sync = await syncOf(db, a.id);
   if (keep) sync.papered = await stillPapered(db, sync, keep);
   const plan = planRecordSync(sync.records, sync.papered, n);
@@ -195,51 +203,100 @@ async function setCount(db: Db, a: AssignmentRow, n: number, actor: string, now:
 }
 
 /**
- * The cases whose paper still holds them when one PDF for the whole day (`keep`) comes in: that one
- * takes the place of earlier PDFs nobody accepted, so those no longer stop a lower number.
+ * The cases whose paper still holds them when the day is sent again with these PDFs (`keep`):
+ * they take the place of earlier ones nobody accepted, so those no longer stop a lower number.
  */
-async function stillPapered(db: Db, sync: { records: CaseRecordRow[]; papered: ReadonlySet<string> }, keep: string): Promise<Set<string>> {
+async function stillPapered(db: Db, sync: { records: CaseRecordRow[]; papered: ReadonlySet<string> }, keep: readonly string[]): Promise<Set<string>> {
   if (!sync.papered.size) return new Set();
   const all = needStep((await db.from("clinic_case_papers").select("*").in("case_id", [...sync.papered])) as Res<CasePaperRow[]>, []);
   const replaced = ["submitted", "changes_requested", "rejected", "superseded", "uploading"];
-  return new Set(all.filter((p) => p.id === keep || p.kind !== "case" || !replaced.includes(p.status)).map((p) => p.case_id));
+  return new Set(all.filter((p) => keep.includes(p.id) || p.kind !== "case" || !replaced.includes(p.status)).map((p) => p.case_id));
 }
 
-/** POST /clinic/opd/visits/:assignmentId/upload: a private place for the day's PDF. The same clientId again gives the same place. */
+const ACCEPTED_DAY = "The admin already accepted this day.";
+const ONE_EACH = "Send one PDF for each case. Open vibhapsychology.com, or update the app.";
+
+/** POST /clinic/opd/visits/:assignmentId/upload: a private place for the PDF of one case (`caseNo`, else the first). The same clientId again gives the same place. */
 export async function startVisitUpload(db: Db, store: PaperStore, userId: string, assignmentId: string, body: z.infer<typeof visitUploadSchema>, now: number): Promise<ClinicOpdPaperUpload> {
   const a = await myDay(db, userId, assignmentId, now);
-  let slot = (await syncOf(db, a.id)).records.find((r) => r.slot === 1);
-  if (!slot || slot.completion === "void") {
-    await setCount(db, a, 1, userId, now);
-    slot = (await syncOf(db, a.id)).records.find((r) => r.slot === 1 && r.completion !== "void");
+  const { caseNo = 1, ...file } = body;
+  const find = async () => {
+    const { records } = await syncOf(db, a.id);
+    return { records, slot: records.find((r) => r.slot === caseNo && r.completion !== "void") };
+  };
+  let { records, slot } = await find();
+  if (!slot) {
+    // A case more than before: never on a day that is decided or open on the admin's screen.
+    const sent = await dayPapers(db, records);
+    if (sent.some((p) => p.status === "approved")) throw new ApiFail("conflict", ACCEPTED_DAY);
+    if (sent.some((p) => p.status === "under_review")) throw new ApiFail("conflict", LOOKING);
+    const log = must(await db.from("clinic_case_logs").select("*").eq("assignment_id", a.id).maybeSingle(), null as { cases: number; absent: boolean; source?: string | null } | null);
+    const fixed = log && !log.absent && caseNo > log.cases ? await fixedCount(db, log, records) : null;
+    if (fixed) throw new ApiFail("conflict", fixed);
+    await setCount(db, a, Math.max(caseNo, records.filter((r) => r.completion !== "void").length), userId, now);
+    ({ records, slot } = await find());
   }
   if (!slot) throw new ApiFail("conflict", "The admin closed this day's cases. Ask the admin.");
   try {
-    return await startUpload(db, store, userId, slot.id, { kind: "case", ...body }, now);
+    return await startUpload(db, store, userId, slot.id, { kind: "case", ...file }, now);
   } catch (e) {
-    if (e instanceof ApiFail && e.message === "This paper is already approved.") throw new ApiFail("conflict", "The admin already accepted this day.");
+    if (e instanceof ApiFail && e.message === "This paper is already approved.") throw new ApiFail("conflict", ACCEPTED_DAY);
     if (e instanceof ApiFail && e.message.startsWith("This paper is being reviewed")) throw new ApiFail("conflict", "The admin is looking at your PDF now. Wait for the result.");
     throw e;
   }
 }
 
-/** POST /clinic/opd/visits/:assignmentId/send: the count and the uploaded PDF, together. Sending the same again is safe. */
+/** POST /clinic/opd/visits/:assignmentId/send: the count and one uploaded PDF for each case, together. All or none: every file is looked at before the first is handed in. Sending the same again is safe. */
 export async function sendVisit(db: Db, store: PaperStore, userId: string, assignmentId: string, body: z.infer<typeof visitSendSchema>, now: number): Promise<ClinicVisitCase> {
   const a = await myDay(db, userId, assignmentId, now);
+  const ids = body.paperIds ?? (body.paperId ? [body.paperId] : []);
+  if (ids.length !== body.cases || new Set(ids).size !== ids.length) throw new ApiFail("bad_request", body.paperIds ? "Add one PDF for each case." : ONE_EACH);
   const sync = await syncOf(db, a.id);
-  const paper = needStep((await db.from("clinic_case_papers").select("*").eq("id", body.paperId).eq("user_id", userId).maybeSingle()) as Res<CasePaperRow>, null as CasePaperRow | null);
-  if (!paper || !sync.records.some((r) => r.id === paper.case_id)) throw new ApiFail("not_found", "That upload was not found. Pick the PDF again.");
-  if (paper.status !== "approved") {
+  const found = needStep((await db.from("clinic_case_papers").select("*").eq("user_id", userId).in("id", ids)) as Res<CasePaperRow[]>, []);
+  const slotOf = new Map(sync.records.map((r) => [r.id, r.slot]));
+  const papers = ids.map((id, i) => {
+    const p = found.find((x) => x.id === id);
+    if (!p || slotOf.get(p.case_id) !== i + 1) throw new ApiFail("not_found", "That upload was not found. Pick the PDF again.");
+    if (p.status === "superseded" || p.status === "abandoned") throw new ApiFail("conflict", "This day changed. Reload the page, then send again.");
+    return { ...p };
+  });
+  const sent = await dayPapers(db, sync.records);
+  if (!papers.every((p) => p.status === "approved")) {
+    if (sent.some((p) => p.status === "approved")) throw new ApiFail("conflict", ACCEPTED_DAY);
     // The admin has it open: the number on their screen must stay the number that is sent.
     const now_ = sync.records.filter((r) => r.completion !== "void").length;
-    if (paper.status === "under_review" && body.cases !== now_) throw new ApiFail("conflict", LOOKING);
-    const blocked = planRecordSync(sync.records, await stillPapered(db, sync, paper.id), body.cases).blocked;
+    if (sent.some((p) => p.status === "under_review") && body.cases !== now_) throw new ApiFail("conflict", LOOKING);
+    const wasBack = sent.some((p) => p.status === "changes_requested" || p.status === "rejected");
+    const fresh = papers.filter((p) => p.status === "uploading");
+    if (wasBack && !fresh.length && body.cases === now_) throw new ApiFail("bad_request", "The admin sent this back. Change the PDF that needs fixing, then send again.");
+    const blocked = planRecordSync(sync.records, await stillPapered(db, sync, ids), body.cases).blocked;
     if (blocked.length) throw new ApiFail("conflict", blockedText(blocked.length, "student"));
-    await finishUpload(db, store, userId, paper.id, now, body.falseAlarm === true);
-    // One PDF for the whole day: it takes the place of every earlier one.
-    const older = (await dayPapers(db, sync.records)).filter((x) => x.id !== paper.id && ["submitted", "changes_requested", "rejected"].includes(x.status));
-    if (older.length) needStep(await db.from("clinic_case_papers").update({ status: "superseded", updated_at: new Date(now).toISOString() }).in("id", older.map((x) => x.id)), null);
-    await setCount(db, a, body.cases, userId, now, paper.id);
+
+    const seen = new Map<string, SeenFile>();
+    const same = new Map<string, number>();
+    for (const [i, p] of papers.entries()) {
+      if (p.status === "uploading") {
+        try {
+          seen.set(p.id, await seeFile(db, store, userId, p, now, body.falseAlarm === true));
+        } catch (e) {
+          if (e instanceof ApiFail && papers.length > 1) throw new ApiFail(e.code, `Case ${i + 1}: ${e.message}`, { ...e.details, caseNo: i + 1 });
+          throw e;
+        }
+      }
+      const sum = seen.get(p.id)?.sha256 ?? p.sha256;
+      if (!sum) continue;
+      const twin = same.get(sum);
+      if (twin) throw new ApiFail("bad_request", `Case ${twin} and case ${i + 1} are the same PDF. Add one PDF for each case.`, { caseNo: i + 1 });
+      same.set(sum, i + 1);
+    }
+    for (const p of fresh) await finishUpload(db, store, userId, p.id, now, body.falseAlarm === true, seen.get(p.id));
+    const at = new Date(now).toISOString();
+    // The ones that were fine wait again with the fixed one.
+    const kept = papers.filter((p) => p.status === "changes_requested" || p.status === "rejected").map((p) => p.id);
+    if (kept.length) needStep(await db.from("clinic_case_papers").update({ status: "submitted", reviewer_id: null, reviewed_at: null, review_note: null, updated_at: at }).in("id", kept), null);
+    const older = (await dayPapers(db, sync.records)).filter((x) => !ids.includes(x.id) && ["submitted", "changes_requested", "rejected"].includes(x.status));
+    if (older.length) needStep(await db.from("clinic_case_papers").update({ status: "superseded", updated_at: at }).in("id", older.map((x) => x.id)), null);
+    await setCount(db, a, body.cases, userId, now, ids);
     await keepAccepted(db, a, userId, now);
   }
   const mine = await myVisitCases(db, userId, a.cohort_id, now);

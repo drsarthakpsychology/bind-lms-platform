@@ -6,10 +6,11 @@ import { ApiFail } from "./respond";
 const OLDER_APPS = " If this is a false alarm, send it from the website.";
 
 /** Work that seems to name a patient, refused for the app. */
-export const patientFail = (found: readonly PatientDetail[]) => new ApiFail("bad_request", `${patientDetailsMessage(found)}${OLDER_APPS}`, { patientDetails: found });
+export const patientFail = (found: readonly PatientDetail[], caseNo?: number) => new ApiFail("bad_request", `${caseNo ? `Case ${caseNo}: ` : ""}${patientDetailsMessage(found)}${OLDER_APPS}`, { patientDetails: found, ...(caseNo ? { caseNo } : {}) });
 
 /** The same for a refusal that comes from deeper down. Everything else passes as it is. */
 export function refusedInApp(e: unknown): never {
-  const found = e instanceof ApiFail ? patientIn(e.details).patient : undefined;
-  throw found ? patientFail(found) : e;
+  const details = e instanceof ApiFail ? e.details : undefined;
+  const found = patientIn(details).patient;
+  throw found ? patientFail(found, typeof details?.caseNo === "number" ? details.caseNo : undefined) : e;
 }

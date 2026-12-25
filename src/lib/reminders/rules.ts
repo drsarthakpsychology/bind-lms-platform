@@ -154,7 +154,7 @@ export function dueFor(f: StudentFacts, now: number): Reminder[] {
       kind: "caseLog",
       ref: v.assignmentId,
       title: "Send your cases",
-      text: "How many cases did you take at OPD today? Send the number and one PDF.",
+      text: "How many cases did you take at OPD today? Send the number and one PDF for each case.",
       link: OPD_LINK,
     });
   }

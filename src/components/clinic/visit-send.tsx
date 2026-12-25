@@ -17,16 +17,16 @@ import { newId } from "./case-papers";
 import { BATCH_LABEL, PATIENT_DETAILS, cases, dayLong } from "./format";
 import { SENT_WORDS } from "@/lib/clinic/opd-day";
 import { PdfHowTo } from "./pdf-how-to";
-import { LOST, checkPdf, xhrPutWithHeaders, type PutFn } from "./paper-upload";
+import { LOST, checkPdf, sendBytes, xhrPutWithHeaders, type PutFn } from "./paper-upload";
 
 /**
- * My OPD day: how many cases I took and ONE PDF, sent together, once. The
- * upload IS the request for attendance: the admin approves it (the cases count
+ * My OPD day: how many cases I took and one PDF FOR EACH CASE, sent together,
+ * once, so the admin can follow every case. The upload IS the request for attendance: the admin approves it (the cases count
  * and I am present) or sends it back with what to fix; then the same form
  * opens again.
  */
 
-type R<T> = { ok: true; data: T } | { ok: false; error: string; patient?: PatientDetail[] };
+type R<T> = { ok: true; data: T } | { ok: false; error: string; patient?: PatientDetail[]; caseNo?: number };
 export type VisitSendActions = {
   start: (assignmentId: string, body: ClinicVisitUploadBody) => Promise<R<ClinicOpdPaperUpload>>;
   send: (assignmentId: string, body: ClinicVisitSendBody) => Promise<R<ClinicVisitCase>>;
@@ -101,22 +101,23 @@ function SentRow({ v, maxBytes, actions, put }: { v: ClinicVisitCase; maxBytes: 
       </span>
       <span className="flex min-w-0 flex-wrap items-center gap-x-4 type-small text-muted-foreground">
         {v.cases !== null ? <span className="type-num">{cases(v.cases)}</span> : null}
-        {v.paperId ? (
+        {pdfs(v).map((f, i, all) => (
           <button
+            key={f.paperId}
             type="button"
             className={cn(textButton, "min-h-11")}
             onClick={async () => {
               await openFile(async () => {
-                const r = await actions.link(v.paperId!).catch(() => ({ ok: false as const, error: LOST }));
+                const r = await actions.link(f.paperId).catch(() => ({ ok: false as const, error: LOST }));
                 if (r.ok) return r.data.url;
                 setErr(r.error);
                 return null;
               });
             }}
           >
-            Open PDF
+            {all.length > 1 ? `Open case ${f.caseNo ?? i + 1}` : "Open PDF"}
           </button>
-        ) : null}
+        ))}
         {v.state === "waiting" && v.canSend ? (
           <button type="button" className={cn(textButton, "min-h-11")} onClick={() => setChange(true)}>
             Change
@@ -132,88 +133,133 @@ function SentRow({ v, maxBytes, actions, put }: { v: ClinicVisitCase; maxBytes: 
   );
 }
 
+/** The PDFs of a day, case 1 first. */
+const pdfs = (v: ClinicVisitCase) => (v.files?.length ? v.files : v.paperId ? [{ paperId: v.paperId, name: v.fileName, caseNo: 1 }] : []);
+
+const MOST_CASES = 20;
 const ASK: FormField[] = [
   { key: "cases", type: "stepper", label: "How many cases did you take?", required: true },
-  { key: "pdf", type: "long_text", label: "One PDF with all your cases", required: true, help: PATIENT_DETAILS.remind },
+  { key: "pdf", type: "long_text", label: "One PDF for each case", required: true, help: PATIENT_DETAILS.remind },
   { key: "clean", type: "checkbox", label: PATIENT_DETAILS.tick, required: true },
 ];
 
-/** Three quick things on one screen. Nothing leaves the phone before the tick. */
+type Job = { file: File; clientId: string; paperId: string | null };
+const sameFile = (x: File, y: File) => x.name === y.name && x.size === y.size && x.lastModified === y.lastModified;
+const countOf = (x: unknown) => Math.max(1, Math.min(MOST_CASES, Math.floor(Number(x)) || 1));
+const caseNos = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
+
+/** The count, a PDF for each case and the tick, on one screen. Nothing leaves the phone before the tick. */
 function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; maxBytes: number; actions: VisitSendActions; put: PutFn; onClose?: () => void }) {
   const router = useRouter();
-  const [file, setFile] = React.useState<File | null>(null);
+  // By case number: one id per picked file, and the finished upload, so Send again never uploads twice.
+  const [jobs, setJobs] = React.useState<Readonly<Record<number, Job>>>({});
   const [pct, setPct] = React.useState(0);
   const [sent, setSent] = React.useState<number | null>(null);
-  // Patient details the server found in the PDF, with the answers sent: "false alarm" hands in the same file.
-  const [patient, setPatient] = React.useState<{ found: PatientDetail[]; a: Answers } | null>(null);
+  // Patient details the server found in a PDF, with the answers sent: "false alarm" hands in the same files.
+  const [patient, setPatient] = React.useState<{ found: PatientDetail[]; caseNo?: number; a: Answers } | null>(null);
   const [again, setAgain] = React.useState<{ busy: boolean; error: string | null }>({ busy: false, error: null });
   const draftKey = `visit:${v.assignmentId}`;
-  // One id per picked file, and the finished upload, so Send again never uploads twice.
-  const job = React.useRef<{ clientId: string; paperId: string | null } | null>(null);
+  // Sent before and still there: stays unless another PDF is picked for that case.
+  const kept = new Map(pdfs(v).map((f, i) => [f.caseNo ?? i + 1, f]));
 
   const how: Hows = {
-    cases: { min: 1, max: 20, check: (x) => (Number(x) >= 1 && Number(x) <= 20 ? null : "Pick 1 to 20.") },
+    cases: { min: 1, max: MOST_CASES, check: (x) => (Number(x) >= 1 && Number(x) <= MOST_CASES ? null : `Pick 1 to ${MOST_CASES}.`) },
     pdf: {
       // Another file: its details have to be checked again. A picked file cannot wait in a draft.
       clears: ["clean"],
       keep: false,
-      check: () => (file ? null : "Add your PDF first."),
+      check: (_x, all) => {
+        const nos = caseNos(countOf(all.cases));
+        const none = nos.find((n) => !jobs[n] && !kept.has(n));
+        if (none) return nos.length === 1 ? "Add your PDF first." : `Add the PDF of case ${none}.`;
+        for (const n of nos) {
+          const twin = nos.find((m) => m < n && jobs[m] && jobs[n] && sameFile(jobs[m].file, jobs[n].file));
+          if (twin) return `Case ${twin} and case ${n} are the same PDF. Add one PDF for each case.`;
+        }
+        return null;
+      },
       missing: "Add your PDF first.",
-      draw: (q) => (
-        <div className="flex min-w-0 flex-col gap-1">
-        <PdfPickField
-          id={q.id}
-          label={q.label}
-          required={q.required}
-          help={q.help}
-          error={q.error}
-          file={file}
-          check={(f) => checkPdf(f, maxBytes)}
-          onFile={(f) => {
-            job.current = { clientId: newId(), paperId: null };
-            setPatient(null);
-            setFile(f);
-            q.onChange(f?.name ?? "");
-          }}
-        />
-        <PdfHowTo />
-        </div>
-      ),
+      draw: (q) => {
+        const nos = caseNos(countOf(q.values.cases));
+        return (
+          <fieldset className="flex min-w-0 flex-col gap-4" aria-describedby={`${q.id}-help`}>
+            <legend className="type-body font-semibold">{q.label}</legend>
+            <p id={`${q.id}-help`} className="type-small text-muted-foreground">
+              {nos.length > 1 ? "Do not put two cases in one PDF. " : ""}
+              {q.help}
+            </p>
+            {nos.map((n) => (
+              <PdfPickField
+                key={n}
+                id={n === 1 ? q.id : `${q.id}-${n}`}
+                label={`Case ${n}`}
+                required
+                file={jobs[n]?.file ?? null}
+                sentName={jobs[n] ? null : (kept.get(n)?.name ?? (kept.has(n) ? "your PDF" : null))}
+                check={(f) => checkPdf(f, maxBytes)}
+                onFile={(f) => {
+                  if (!f) return;
+                  setPatient(null);
+                  setJobs((old) => ({ ...old, [n]: { file: f, clientId: newId(), paperId: null } }));
+                  q.onChange(`${n}:${f.name}`);
+                }}
+              />
+            ))}
+            {q.error ? (
+              <p role="alert" className="type-small font-semibold text-status-alert-fg">
+                {q.error}
+              </p>
+            ) : null}
+            <PdfHowTo />
+          </fieldset>
+        );
+      },
     },
     clean: { keep: false, missing: PATIENT_DETAILS.missing },
   };
 
   async function send(a: Answers, falseAlarm = false): Promise<SendResult> {
-    const j = job.current;
-    if (!file || !j) return { ok: false, error: "Add your PDF first." };
-    const n = Number(a.cases);
+    const n = countOf(a.cases);
+    const nos = caseNos(n);
     const no = (error: string) => ({ ok: false as const, error });
-    const lost: { ok: false; error: string; patient?: PatientDetail[] } = no(LOST);
+    const lost: { ok: false; error: string; patient?: PatientDetail[]; caseNo?: number } = no(LOST);
     setPct(0);
     setPatient(null);
-    if (!j.paperId) {
-      const name = /\.pdf$/i.test(file.name) ? file.name.slice(-200) : "cases.pdf";
-      const place = await actions.start(v.assignmentId, { clientId: j.clientId, bytes: file.size, name }).catch(() => lost);
-      if (!place.ok) return no(place.error);
-      try {
-        const status = await put(place.data.uploadUrl, file, place.data.headers, (loaded) => setPct(Math.min(99, Math.round((loaded / file.size) * 100))), new AbortController().signal);
-        if (status < 200 || status >= 300) return lost;
-      } catch {
-        return lost;
+    const total = nos.reduce((sum, c) => sum + (jobs[c]?.file.size ?? 0), 0) || 1;
+    let before = 0;
+    const ids: string[] = [];
+    for (const c of nos) {
+      const j = jobs[c];
+      if (!j) {
+        const old = kept.get(c);
+        if (!old) return no(`Add the PDF of case ${c}.`);
+        ids.push(old.paperId);
+        continue;
       }
-      j.paperId = place.data.paperId;
+      let paperId = j.paperId;
+      if (!paperId) {
+        const name = /\.pdf$/i.test(j.file.name) ? j.file.name.slice(-200) : `case-${c}.pdf`;
+        const place = await actions.start(v.assignmentId, { clientId: j.clientId, bytes: j.file.size, name, caseNo: c }).catch(() => lost);
+        if (!place.ok) return no(place.error);
+        const start = before;
+        const arrived = await sendBytes(place.data, j.file, put, (loaded) => setPct(Math.min(99, Math.round(((start + loaded) / total) * 100))), new AbortController().signal).catch(() => false);
+        if (!arrived) return lost;
+        paperId = place.data.paperId;
+        const got = paperId;
+        setJobs((old) => (old[c]?.clientId === j.clientId ? { ...old, [c]: { ...old[c], paperId: got } } : old));
+      }
+      before += j.file.size;
+      ids.push(paperId);
     }
-    const done = await actions.send(v.assignmentId, { paperId: j.paperId, cases: n, detailsRemoved: true, ...(falseAlarm ? { falseAlarm: true as const } : {}) }).catch(() => lost);
+    const done = await actions.send(v.assignmentId, { paperIds: ids, cases: n, detailsRemoved: true, ...(falseAlarm ? { falseAlarm: true as const } : {}) }).catch(() => lost);
     if (!done.ok && done.patient) {
-      setPatient({ found: done.patient, a });
+      setPatient({ found: done.patient, caseNo: done.caseNo, a });
       return no("");
     }
     if (!done.ok) {
       // A file the server refused needs a new pick; a dropped line keeps it.
-      if (/PDF|too big|arrive|expired/i.test(done.error) && done.error !== LOST) {
-        job.current = null;
-        setFile(null);
-      }
+      const bad = done.caseNo ?? (n === 1 ? 1 : null);
+      if (bad && /PDF|too big|arrive|expired/i.test(done.error) && done.error !== LOST) setJobs((old) => Object.fromEntries(Object.entries(old).filter(([k]) => Number(k) !== bad)));
       return no(done.error);
     }
     setSent(n);
@@ -236,10 +282,11 @@ function SendForm({ v, maxBytes, actions, put, onClose }: { v: ClinicVisitCase; 
           <p className="type-body font-semibold text-status-alert-fg [overflow-wrap:anywhere]">Sent back{v.note ? `: ${v.note}` : ". Fix it and send again."}</p>
         ) : null}
       </div>
-      <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2) }} draftKey={draftKey} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={(a) => send(a)} onClose={onClose} />
+      <KitForm fields={ASK} how={how} initial={{ cases: String(v.cases ?? 2), pdf: kept.size ? "sent" : "" }} draftKey={draftKey} sendLabel={v.state === "sent_back" ? "Send again" : "Send cases and ask for attendance"} sendingLabel={`Sending ${pct}%`} onSend={(a) => send(a)} onClose={onClose} />
       {patient ? (
         <DetailsFound
           found={patient.found}
+          caseNo={patient.caseNo}
           busy={again.busy}
           onFalseAlarm={async () => {
             setAgain({ busy: true, error: null });

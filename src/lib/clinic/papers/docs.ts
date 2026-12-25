@@ -27,6 +27,7 @@ import {
   type Staff,
 } from "./records";
 import { lookInside, type PaperCheck } from "./look-inside";
+import { backupFor } from "./relay-sign";
 import { PAPER_CONTENT_TYPE, type PaperStore } from "./storage";
 
 /**
@@ -165,6 +166,7 @@ export async function startUpload(db: Db, store: PaperStore, userId: string, cas
     headers: { "Content-Type": PAPER_CONTENT_TYPE },
     expiresAt: new Date(now + UPLOAD_SECONDS * 1000).toISOString(),
     maxBytes: rules.maxBytes,
+    ...withBackup(row.id, now),
   });
   const byClient = async () => needStep((await db.from("clinic_case_papers").select("*").eq("user_id", userId).eq("client_id", body.clientId).maybeSingle()) as Res<CasePaperRow>, null as CasePaperRow | null);
 
@@ -220,6 +222,12 @@ async function ownName(db: Db, userId: string): Promise<string | null> {
   }
 }
 
+/** The second road, through this website, for phones that cannot reach the storage. */
+function withBackup(paperId: string, now: number): Pick<ClinicOpdPaperUpload, "backup"> {
+  const backup = backupFor(paperId, now);
+  return backup ? { backup } : {};
+}
+
 /** True when the file starts like a PDF ("%PDF-" in the first 1024 bytes, as readers allow). */
 export function looksLikePdf(bytes: Uint8Array): boolean {
   const head = Buffer.from(bytes.subarray(0, 1024)).toString("latin1");
@@ -237,27 +245,11 @@ export async function abandon(db: Db, store: PaperStore, p: Pick<CasePaperRow, "
   return true;
 }
 
-/**
- * POST /clinic/opd/papers/:id/done: check the file and hand the paper in. Repeat-safe.
- * Typed text that seems to name a patient is refused with what was found; the upload stays, so
- * `falseAlarm` hands the same file in, and the admin sees the mark (paperChecks).
- */
-export async function finishUpload(db: Db, store: PaperStore, userId: string, paperId: string, now: number, falseAlarm = false): Promise<ClinicOpdPaperDone> {
-  const load = async () => needStep((await db.from("clinic_case_papers").select("*").eq("id", paperId).eq("user_id", userId).maybeSingle()) as Res<CasePaperRow>, null as CasePaperRow | null);
-  const p = await load();
-  if (!p) throw new ApiFail("not_found", "That paper was not found.");
-  const today = localDate(now);
-  const done = async (row: CasePaperRow): Promise<ClinicOpdPaperDone> => {
-    const rec = await ownCase(db, userId, row.case_id);
-    const papers = needStep((await db.from("clinic_case_papers").select("*").eq("case_id", rec.id)) as Res<CasePaperRow[]>, []);
-    const rules = await paperRules(db, rec.cohort_id);
-    return { paper: toPaper(row), case: caseView(rec, papers, rules.kinds, today) };
-  };
-  // Sent again after it was handed in: the same answer, nothing written.
-  if (UPLOADED.includes(p.status)) return done(p);
-  if (p.status !== "uploading") throw new ApiFail("conflict", UPLOAD_EXPIRED);
-  await assertCohortOpen(db, p.cohort_id, true);
+/** What the server saw in an uploaded file. */
+export type SeenFile = { size: number; sha256: string; check: PaperCheck };
 
+/** Reads an uploaded file and says no when it did not arrive, is not a PDF, is too big or seems to name a patient. Hands nothing in. */
+export async function seeFile(db: Db, store: PaperStore, userId: string, p: CasePaperRow, now: number, falseAlarm = false): Promise<SeenFile> {
   const rules = await paperRules(db, p.cohort_id);
   const head = await store.head(p.r2_key);
   if (!head || !head.size) throw new ApiFail("bad_request", NOT_ARRIVED);
@@ -282,7 +274,31 @@ export async function finishUpload(db: Db, store: PaperStore, userId: string, pa
   const check: PaperCheck = await lookInside(bytes, await ownName(db, userId));
   const patient = patientDetailsMessage(check.found);
   if (patient && !falseAlarm) throw new ApiFail("bad_request", patient, { patientDetails: check.found });
-  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  return { size: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex"), check };
+}
+
+/**
+ * POST /clinic/opd/papers/:id/done: check the file and hand the paper in. Repeat-safe.
+ * Typed text that seems to name a patient is refused with what was found; the upload stays, so
+ * `falseAlarm` hands the same file in, and the admin sees the mark (paperChecks).
+ */
+export async function finishUpload(db: Db, store: PaperStore, userId: string, paperId: string, now: number, falseAlarm = false, seen?: SeenFile): Promise<ClinicOpdPaperDone> {
+  const load = async () => needStep((await db.from("clinic_case_papers").select("*").eq("id", paperId).eq("user_id", userId).maybeSingle()) as Res<CasePaperRow>, null as CasePaperRow | null);
+  const p = await load();
+  if (!p) throw new ApiFail("not_found", "That paper was not found.");
+  const today = localDate(now);
+  const done = async (row: CasePaperRow): Promise<ClinicOpdPaperDone> => {
+    const rec = await ownCase(db, userId, row.case_id);
+    const papers = needStep((await db.from("clinic_case_papers").select("*").eq("case_id", rec.id)) as Res<CasePaperRow[]>, []);
+    const rules = await paperRules(db, rec.cohort_id);
+    return { paper: toPaper(row), case: caseView(rec, papers, rules.kinds, today) };
+  };
+  // Sent again after it was handed in: the same answer, nothing written.
+  if (UPLOADED.includes(p.status)) return done(p);
+  if (p.status !== "uploading") throw new ApiFail("conflict", UPLOAD_EXPIRED);
+  await assertCohortOpen(db, p.cohort_id, true);
+
+  const { size, sha256, check } = seen ?? (await seeFile(db, store, userId, p, now, falseAlarm));
   const at = new Date(now).toISOString();
   const rec = await ownCase(db, userId, p.case_id);
   const late = Boolean(rec.paper_due_on && today > rec.paper_due_on);
@@ -297,7 +313,7 @@ export async function finishUpload(db: Db, store: PaperStore, userId: string, pa
   if (toSupersede.length) needStep(await db.from("clinic_case_papers").update({ status: "superseded", updated_at: at }).in("id", toSupersede), null);
   const upd = (await db
     .from("clinic_case_papers")
-    .update({ status: "submitted", bytes: bytes.length, sha256, uploaded_at: at, late, due_on: rec.paper_due_on ?? null, updated_at: at })
+    .update({ status: "submitted", bytes: size, sha256, uploaded_at: at, late, due_on: rec.paper_due_on ?? null, updated_at: at })
     .eq("id", p.id)
     .eq("status", "uploading")) as Res<unknown>;
   if (upd.error?.code === "23505") throw new ApiFail("conflict", "Another upload of this paper just finished. Refresh to see it.");
@@ -312,7 +328,7 @@ export async function finishUpload(db: Db, store: PaperStore, userId: string, pa
     entity_id: p.id,
     action: "paper_uploaded",
     actor: userId,
-    after: { caseId: p.case_id, kind: p.kind, version: p.version, bytes: bytes.length, sha256, late },
+    after: { caseId: p.case_id, kind: p.kind, version: p.version, bytes: size, sha256, late },
     facts: { check },
   });
   return done(after);

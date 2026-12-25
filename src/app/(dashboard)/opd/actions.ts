@@ -23,7 +23,7 @@ import { patientIn, type PatientDetail } from "@/lib/privacy/patient-details";
 import { rateLimitWrite } from "@/lib/rate-limit";
 import { askDoubt } from "../doubts/actions";
 
-export type MyPapersResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; /** What in the file seems to name a patient: the student may say it is a false alarm. */ patient?: PatientDetail[] };
+export type MyPapersResult<T> = { ok: true; data: T } | { ok: false; code: ApiErrorCode; error: string; /** What in the file seems to name a patient: the student may say it is a false alarm. */ patient?: PatientDetail[]; /** Which case of the day the answer is about. */ caseNo?: number };
 
 const PLAIN: Partial<Record<ApiErrorCode, string>> = {
   unauthenticated: "Please sign in again, then upload.",
@@ -39,7 +39,7 @@ async function run<T>(fn: (p: Profile) => Promise<T>, limit = false): Promise<My
     if (limit && !(await rateLimitWrite(`web:clinic-papers:${p.id}`, 30))) throw new ApiFail("rate_limited");
     return { ok: true, data: await fn(p) };
   } catch (e) {
-    if (e instanceof ApiFail) return { ok: false, code: e.code, error: e.message && e.message !== MESSAGE[e.code] ? e.message : (PLAIN[e.code] ?? e.message), ...patientIn(e.details) };
+    if (e instanceof ApiFail) return { ok: false, code: e.code, error: e.message && e.message !== MESSAGE[e.code] ? e.message : (PLAIN[e.code] ?? e.message), ...patientIn(e.details), ...(typeof e.details?.caseNo === "number" ? { caseNo: e.details.caseNo } : {}) };
     console.error("my opd papers failed:", e instanceof Error ? (e.stack ?? e.message) : e);
     return { ok: false, code: "server_error", error: PLAIN.server_error! };
   }
@@ -93,7 +93,7 @@ export async function myVisits(cohortId?: string | null): Promise<MyPapersResult
   return run((p) => myVisitCases(clinicDb(), p.id, typeof cohortId === "string" ? idOrNull(cohortId) : null, Date.now()));
 }
 
-/** A private place for the one PDF of an OPD day. */
+/** A private place for the PDF of one case of an OPD day. */
 export async function startMyVisit(assignmentId: unknown, body: unknown): Promise<MyPapersResult<ClinicOpdPaperUpload>> {
   return run((p) => {
     const b = visitUploadSchema.safeParse(body);
@@ -102,11 +102,11 @@ export async function startMyVisit(assignmentId: unknown, body: unknown): Promis
   }, true);
 }
 
-/** The number of cases and the uploaded PDF of an OPD day, together. */
+/** The number of cases and the uploaded PDF of each, together. */
 export async function sendMyVisit(assignmentId: unknown, body: unknown): Promise<MyPapersResult<ClinicVisitCase>> {
   const r = await run((p) => {
     const b = visitSendSchema.safeParse(body);
-    if (!b.success) throw new ApiFail("bad_request", (body as { detailsRemoved?: unknown } | null)?.detailsRemoved === true ? "Write how many cases you took, from 1 to 20." : "Remove the patient's details from the PDF, then tick the box.");
+    if (!b.success) throw new ApiFail("bad_request", (body as { detailsRemoved?: unknown } | null)?.detailsRemoved === true ? "Write how many cases you took, from 1 to 20, and add one PDF for each." : "Remove the patient's details from the PDF, then tick the box.");
     return sendVisit(clinicDb(), paperStore(), p.id, id(assignmentId, "That OPD day was not found. Reload the page."), b.data, Date.now());
   }, true);
   if (r.ok) fresh();

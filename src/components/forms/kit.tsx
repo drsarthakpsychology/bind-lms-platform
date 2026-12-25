@@ -297,7 +297,7 @@ const size = (b: number) => (b >= 1024 * 1024 ? `${(b / (1024 * 1024)).toFixed(1
  * One PDF, only picked here: the form sends it after its last check (a case PDF
  * may not leave the phone before the student has said what is taken out of it).
  */
-export function PdfPickField({ file, onFile, check, ...p }: Common & { file: File | null; onFile: (f: File | null) => void; /** What is wrong with this file, or null. */ check: (f: File) => Promise<string | null> | string | null }) {
+export function PdfPickField({ file, sentName, onFile, check, ...p }: Common & { file: File | null; /** The PDF already on the server, kept unless another is picked. */ sentName?: string | null; onFile: (f: File | null) => void; /** What is wrong with this file, or null. */ check: (f: File) => Promise<string | null> | string | null }) {
   const ref = React.useRef<HTMLInputElement>(null);
   const [problem, setProblem] = React.useState<string | null>(null);
   async function take(f: File | undefined) {
@@ -330,9 +330,11 @@ export function PdfPickField({ file, onFile, check, ...p }: Common & { file: Fil
             <p className="type-caption text-muted-foreground type-num">{size(file.size)}</p>
           </div>
         </div>
+      ) : sentName ? (
+        <p className="mb-2 min-w-0 truncate type-small text-muted-foreground">Already sent: {sentName}</p>
       ) : null}
-      <button type="button" disabled={p.disabled} className={cn(quietButton, "min-h-14 w-full bg-card")} onClick={() => ref.current?.click()}>
-        <Upload aria-hidden /> {file ? "Choose another PDF" : "Choose a PDF"}
+      <button type="button" disabled={p.disabled} aria-label={p.label ? `${file || sentName ? "Choose another PDF" : "Choose a PDF"} for ${p.label.toLowerCase()}` : undefined} className={cn(quietButton, "min-h-14 w-full bg-card")} onClick={() => ref.current?.click()}>
+        <Upload aria-hidden /> {file || sentName ? "Choose another PDF" : "Choose a PDF"}
       </button>
     </GroupShell>
   );

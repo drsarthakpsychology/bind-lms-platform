@@ -5,14 +5,15 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { StudentLink } from "@/components/admin/student-link";
-import { BATCH_LABEL, PATIENT_DETAILS, cases, dayShort } from "@/components/clinic/format";
+import { BATCH_LABEL, PATIENT_DETAILS, dayShort } from "@/components/clinic/format";
 import type { ClinicAdminVisitCase, ClinicAdminVisitCases, ClinicOpdFileLink, ClinicVisitDecideBody, ClinicVisitDecideResult } from "@/lib/app-api/contract";
 import { pdfCheckLines } from "@/lib/privacy/patient-details";
+import { sentWords } from "./opd-pdf-desk";
 import { Block, Empty, Field, More, Rows, RowItem, Status, btn, control } from "../../_v2/kit";
 import { openFile } from "@/lib/open-file";
 
 /**
- * Case PDFs, one per student per OPD day. Accept is one tap on the row: the
+ * Case PDFs of an OPD day, one for each case. Accept is one tap on the row: the
  * cases count and the student is present that day (Undo takes both back).
  * Send back asks what to fix. Accepted ones have Take back.
  */
@@ -136,14 +137,14 @@ function Who({ v }: { v: ClinicAdminVisitCase }) {
         </span>
       </span>
       <span className="flex flex-col items-end">
-        {v.cases !== null ? <span className="type-body font-semibold type-num">{cases(v.cases)}</span> : null}
+        {v.cases !== null ? <span className="type-body font-semibold type-num">{sentWords(v.cases, v.files?.length ?? 0)}</span> : null}
         {v.attendance === "absent" ? <Status tone="alert">Marked absent</Status> : v.attendance === "present" ? <Status tone="ok">Present</Status> : null}
       </span>
     </span>
   );
 }
 
-/** Open PDF; one button for each when an older app sent several for the day. */
+/** One button for each case. */
 function Pdfs({ v, open }: { v: ClinicAdminVisitCase; open: Open }) {
   const files = v.files && v.files.length > 1 ? v.files : null;
   if (!files)
@@ -154,7 +155,7 @@ function Pdfs({ v, open }: { v: ClinicAdminVisitCase; open: Open }) {
     );
   return files.map((f, i) => (
     <button key={f.paperId} type="button" className={btn.quiet} title={f.name ?? undefined} onClick={() => void open(v, f.paperId)}>
-      Open PDF {i + 1} of {files.length}
+      Case {f.caseNo ?? i + 1}
     </button>
   ));
 }

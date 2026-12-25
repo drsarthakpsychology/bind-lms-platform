@@ -12,9 +12,9 @@ import { DeleteObjectCommand, GetObjectCommand, HeadObjectCommand, PutObjectComm
  */
 
 export const PAPER_CONTENT_TYPE = "application/pdf";
-const KEY_RE = /^opd-papers\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf$/;
+const KEY_RE = /^opd-papers\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.pdf(\.part[0-6])?$/;
 
-/** Refuses any key outside opd-papers/<cohort>/<user>/<case>/<paper>.pdf. */
+/** Refuses any key outside opd-papers/<cohort>/<user>/<case>/<paper>.pdf (and its pieces while it comes in through the website). */
 export function assertPaperKey(key: string): string {
   if (!KEY_RE.test(key) || key.includes("..")) throw new Error("Not a case paper key.");
   return key;
@@ -33,6 +33,9 @@ export type PaperStore = {
   signGet(key: string, fileName: string, download: boolean, expiresIn: number): Promise<string>;
 };
 
+/** The store that can also take a file the website received itself (relay.ts). */
+export type RelayStore = PaperStore & { write(key: string, bytes: Uint8Array, contentType: string): Promise<void> };
+
 function bucket(): string {
   const b = process.env.R2_BUCKET_NAME;
   if (!b) throw new Error("R2_BUCKET_NAME is not set.");
@@ -47,7 +50,7 @@ function missing(e: unknown): boolean {
 
 const safeName = (n: string) => n.replace(/[^A-Za-z0-9 ._-]/g, "").slice(0, 80) || "case-paper.pdf";
 
-export const r2PaperStore: PaperStore = {
+export const r2PaperStore: RelayStore = {
   async signPut(key, contentType, expiresIn) {
     return getSignedUrl(makeR2Client(), new PutObjectCommand({ Bucket: bucket(), Key: assertPaperKey(key), ContentType: contentType, CacheControl: "private, no-store" }), {
       expiresIn,
@@ -73,6 +76,9 @@ export const r2PaperStore: PaperStore = {
       throw e;
     }
   },
+  async write(key, bytes, contentType) {
+    await makeR2Client().send(new PutObjectCommand({ Bucket: bucket(), Key: assertPaperKey(key), Body: bytes, ContentType: contentType, CacheControl: "private, no-store" }));
+  },
   async remove(key) {
     await makeR2Client().send(new DeleteObjectCommand({ Bucket: bucket(), Key: assertPaperKey(key) }));
   },
@@ -92,7 +98,7 @@ export const r2PaperStore: PaperStore = {
 };
 
 /** The R2 store, or 503 with plain words when storage is not set up on this site. */
-export function paperStore(): PaperStore {
+export function paperStore(): RelayStore {
   if (!process.env.R2_BUCKET_NAME || !process.env.CLOUDFLARE_ACCOUNT_ID) throw new ApiFail("unavailable", "Paper uploads are not set up on this site yet.");
   return r2PaperStore;
 }

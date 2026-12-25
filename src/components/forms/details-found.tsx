@@ -6,12 +6,13 @@ import { cn } from "@/lib/utils";
  * take out, and one quiet button to send it anyway as a false alarm (the
  * admin then sees a mark on it).
  */
-export function DetailsFound({ found, busy = false, onFalseAlarm, className }: { found: readonly PatientDetail[]; busy?: boolean; onFalseAlarm: () => void; className?: string }) {
+export function DetailsFound({ found, caseNo, busy = false, onFalseAlarm, className }: { found: readonly PatientDetail[]; /** Which case's PDF, when several were sent. */ caseNo?: number; busy?: boolean; onFalseAlarm: () => void; className?: string }) {
   const say = patientDetailsMessage(found);
   if (!say) return null;
   return (
     <div className={cn("flex min-w-0 flex-col items-start gap-2 rounded-[var(--ds-radius,10px)] bg-status-alert-bg p-3 text-left text-status-alert-fg", className)}>
       <p role="alert" className="type-small font-semibold [overflow-wrap:anywhere]">
+        {caseNo ? `Case ${caseNo}: ` : ""}
         {say}
       </p>
       <button

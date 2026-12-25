@@ -69,7 +69,7 @@ describe("OPD attendance (admin): one session, one place", () => {
     const { container } = render(<OpdAttendance first={live(rows)} sessionId="s" canWrite bulk={server(rows)} csv={csv} {...d} />);
     expect(container.textContent).not.toMatch(/scan|Start tracking/i);
     expect(screen.getByRole("status").textContent).toBe("1 of 3 present. 1 to approve. 1 not sent yet.");
-    for (const w of ["Cases sent", "3 cases", "Not sent yet", "Present", "On leave"]) expect(screen.getByText(w)).toBeTruthy();
+    for (const w of ["Cases sent", "3 cases, only 1 PDF", "Not sent yet", "Present", "On leave"]) expect(screen.getByText(w)).toBeTruthy();
     // One waiting: no "Approve all"; the backup is out of sight.
     expect(screen.queryByRole("button", { name: /Approve all|Everyone came/ })).toBeNull();
     await press(screen.getByRole("button", { name: "Approve Asha" }));

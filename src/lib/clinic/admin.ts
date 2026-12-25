@@ -1396,7 +1396,7 @@ export async function remindLogs(db: Db, cohort: string, actor: string, now: num
   const b = await loadBundle(db, cohortId);
   const people = await cohortStudents(db, cohortId);
   const due = people.filter((p) => myVisits(b, p.userId, today).some((v) => owesCases(v) || (v.state === "today" && !v.sent && !v.log && localTime(now) >= (v.end ?? "23:59"))));
-  const notified = await notifyClinic({ userIds: due.map((p) => p.userId), title: "Send your OPD cases", text: "Send how many cases you took on your OPD day, with one PDF.", sentBy: actor, link: "/opd?view=papers" });
+  const notified = await notifyClinic({ userIds: due.map((p) => p.userId), title: "Send your OPD cases", text: "Send how many cases you took on your OPD day, with one PDF for each case.", sentBy: actor, link: "/opd?view=papers" });
   return { notified };
 }
 

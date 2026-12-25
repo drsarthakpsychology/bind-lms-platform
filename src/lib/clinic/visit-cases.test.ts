@@ -24,7 +24,8 @@ const NEXT_DAY = NOW + 24 * 3_600_000;
 const PDF = new Uint8Array(Buffer.from("%PDF-1.7\n%%EOF"));
 const IN = "2026-11-13T02:30:00.000Z";
 const OUT = "2026-11-13T04:30:00.000Z";
-const id = (n: number) => `eeeeeeee-0000-4000-8000-00000000000${n}`;
+const id = (n: number, caseNo = 1) => `eeeeeeee-0000-4000-8000-${String(caseNo).padStart(4, "0")}0000000${n}`;
+const pdfOf = (client: number, n: number) => new Uint8Array(Buffer.from(`%PDF-1.7\n${client} ${n}\n%%EOF`));
 
 function world(over: Record<string, Record<string, unknown>[]> = {}) {
   const db = makeTestDb(
@@ -56,29 +57,74 @@ function world(over: Record<string, Record<string, unknown>[]> = {}) {
     signGet: async (key) => `https://r2.example/get/${key}`,
   };
   const t = () => db.tables as Record<string, Record<string, unknown>[]>;
-  /** The student sends `cases` and a PDF, as the app does: a place, the file, then both together. */
+  /** The student sends the count and a PDF for each case: a place and the file for each, then all together. */
   const send = async (cases: number, client = 1, now = NOW) => {
-    const up = await startVisitUpload(db, store, S, DAY, { clientId: id(client), bytes: PDF.length, name: "cases.pdf" }, now);
-    files.set(up.uploadUrl.replace("https://r2.example/", ""), PDF);
-    return { up, visit: await sendVisit(db, store, S, DAY, { paperId: up.paperId, cases, detailsRemoved: true }, now) };
+    const ups = [];
+    for (let n = 1; n <= cases; n++) {
+      const one = await startVisitUpload(db, store, S, DAY, { clientId: id(client, n), bytes: PDF.length, name: `case ${n}.pdf`, caseNo: n }, now);
+      files.set(one.uploadUrl.replace("https://r2.example/", ""), pdfOf(client, n));
+      ups.push(one);
+    }
+    const paperIds = ups.map((u) => u.paperId);
+    return { up: ups[0]!, paperIds, visit: await sendVisit(db, store, S, DAY, { paperIds, cases, detailsRemoved: true }, now) };
   };
   const done = async (now = NOW) => (await getMyOpd(db, S, COHORT, now)).quota.done;
   const att = () => t().clinic_attendance![0];
-  return { db, store, t, send, done, att };
+  return { db, store, files, t, send, done, att };
 }
 
 describe("one count and one PDF for an OPD day", () => {
   it("sent together once: waits, and nothing counts yet; sending again is safe", async () => {
     const w = world();
-    const { up, visit } = await w.send(3);
-    expect(visit).toMatchObject({ state: "waiting", cases: 3, fileName: "cases.pdf" });
-    await sendVisit(w.db, w.store, S, DAY, { paperId: up.paperId, cases: 3, detailsRemoved: true }, NOW);
-    expect(w.t().clinic_case_papers).toHaveLength(1);
+    const { paperIds, visit } = await w.send(3);
+    expect(visit).toMatchObject({ state: "waiting", cases: 3, files: [{ caseNo: 1, name: "case 1.pdf" }, { caseNo: 2 }, { caseNo: 3 }] });
+    await sendVisit(w.db, w.store, S, DAY, { paperIds, cases: 3, detailsRemoved: true }, NOW);
+    expect(w.t().clinic_case_papers).toHaveLength(3);
     expect(w.t().clinic_case_records!.filter((r) => r.completion !== "void")).toHaveLength(3);
     expect(await w.done()).toBe(0);
     expect(w.att()).toBeUndefined();
     // Waiting for the admin the next day: not missed, no leave used.
     expect((await getMyLeave(w.db, S, COHORT, NEXT_DAY)).balance.used).toBe(0);
+  });
+
+  it("one PDF for each case: several cases in one PDF, a missing one and the same file twice are refused, and nothing is handed in", async () => {
+    const w = world();
+    const up = await startVisitUpload(w.db, w.store, S, DAY, { clientId: id(1), bytes: 20, name: "all.pdf" }, NOW);
+    w.files.set(up.uploadUrl.replace("https://r2.example/", ""), PDF);
+    // An app version made for one PDF a day: refused for three cases, fine for one.
+    await expect(sendVisit(w.db, w.store, S, DAY, { paperId: up.paperId, cases: 3, detailsRemoved: true }, NOW)).rejects.toThrow("Send one PDF for each case");
+    await expect(sendVisit(w.db, w.store, S, DAY, { paperIds: [up.paperId], cases: 2, detailsRemoved: true }, NOW)).rejects.toThrow("Add one PDF for each case");
+    const two = await startVisitUpload(w.db, w.store, S, DAY, { clientId: id(1, 2), bytes: 20, name: "again.pdf", caseNo: 2 }, NOW);
+    w.files.set(two.uploadUrl.replace("https://r2.example/", ""), PDF);
+    await expect(sendVisit(w.db, w.store, S, DAY, { paperIds: [up.paperId, two.paperId], cases: 2, detailsRemoved: true }, NOW)).rejects.toThrow("Case 1 and case 2 are the same PDF");
+    expect(w.t().clinic_case_papers!.map((p) => p.status)).toEqual(["uploading", "uploading"]);
+    expect((await sendVisit(w.db, w.store, S, DAY, { paperId: up.paperId, cases: 1, detailsRemoved: true }, NOW))).toMatchObject({ state: "waiting", cases: 1 });
+  });
+
+  it("one bad file of three: it says which case, and the admin sees nothing yet", async () => {
+    const w = world();
+    const ids: string[] = [];
+    for (const n of [1, 2, 3]) {
+      const up = await startVisitUpload(w.db, w.store, S, DAY, { clientId: id(1, n), bytes: 20, name: `${n}.pdf`, caseNo: n }, NOW);
+      w.files.set(up.uploadUrl.replace("https://r2.example/", ""), n === 2 ? new Uint8Array(Buffer.from("a photo")) : pdfOf(1, n));
+      ids.push(up.paperId);
+    }
+    await expect(sendVisit(w.db, w.store, S, DAY, { paperIds: ids, cases: 3, detailsRemoved: true }, NOW)).rejects.toMatchObject({ message: expect.stringContaining("Case 2: This is not a PDF"), details: { caseNo: 2 } });
+    expect((await adminVisitCases(w.db, ADMIN, COHORT, NOW)).waiting).toEqual([]);
+  });
+
+  it("sent back: only the PDF that was wrong is sent again, the others stay", async () => {
+    const w = world();
+    const { up, paperIds } = await w.send(3);
+    await sendVisitBack(w.db, ADMIN, up.paperId, "Case 2 is not clear", NOW);
+    await expect(sendVisit(w.db, w.store, S, DAY, { paperIds, cases: 3, detailsRemoved: true }, NOW)).rejects.toThrow("Change the PDF that needs fixing");
+    const fixed = await startVisitUpload(w.db, w.store, S, DAY, { clientId: id(2, 2), bytes: 20, name: "clear.pdf", caseNo: 2 }, NOW + 1000);
+    w.files.set(fixed.uploadUrl.replace("https://r2.example/", ""), pdfOf(2, 2));
+    const visit = await sendVisit(w.db, w.store, S, DAY, { paperIds: [paperIds[0]!, fixed.paperId, paperIds[2]!], cases: 3, detailsRemoved: true }, NOW + 1000);
+    expect(visit).toMatchObject({ state: "waiting", cases: 3, note: null, files: [{ paperId: paperIds[0] }, { paperId: fixed.paperId, name: "clear.pdf", caseNo: 2 }, { paperId: paperIds[2] }] });
+    await acceptVisit(w.db, ADMIN, visit.paperId!, NOW + 2000);
+    expect(await w.done()).toBe(3);
+    expect(w.t().clinic_case_papers!.map((p) => p.status).sort()).toEqual(["approved", "approved", "approved", "superseded"]);
   });
 
   it("only my own day, on or after it", async () => {
