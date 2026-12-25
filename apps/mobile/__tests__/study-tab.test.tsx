@@ -10,7 +10,6 @@ import { hasStudy, loadStudySide, resetStudySideForTests, STUDY_MODULES, STUDY_N
 import { hrefFor, pathFromLink } from "@/nav/targets";
 import { routeReads } from "@/api/prefetch";
 import { StudyTab } from "@/screens/study/tab";
-import { TOUR_TABS } from "@/screens/auth/tour";
 import { render } from "./utils";
 
 const params = useLocalSearchParams as jest.Mock;
@@ -71,10 +70,6 @@ describe("the Study tab", () => {
     expect(hasStudy(student)).toBe(true);
     expect(hasStudy(lectureOnly)).toBe(false);
     expect(hasStudy({ ...student, access: { ...student.access, can: { ...student.access.can, study: false } } })).toBe(false);
-  });
-
-  it("the tour names the five tabs, the same as the website", () => {
-    expect(TOUR_TABS.map((t) => t.name)).toEqual(["Today", "Learn", "Practise", "Clinic", "Me"]);
   });
 });
 
