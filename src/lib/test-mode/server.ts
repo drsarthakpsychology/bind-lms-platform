@@ -81,11 +81,27 @@ export async function adminInTestMode(profile: Pick<Profile, "id" | "role"> | nu
   return (await scopeForProfile(profile))?.as === "admin";
 }
 
+/** Which of these are admins. On any error nobody: the filter then stays as strict as before. */
+async function staffOf(ids: readonly string[]): Promise<Set<string>> {
+  try {
+    const { data } = await createAdminClient().from("profiles").select("id").in("role", ["admin", "view_admin"]).in("id", ids.slice(0, 500));
+    return new Set(((data ?? []) as { id: string }[]).map((x) => String(x.id)));
+  } catch {
+    return new Set();
+  }
+}
+
 /** The recipients a notice may reach from this request (rules.recipientsFor). */
 export async function sandboxRecipients(ids: readonly string[]): Promise<string[]> {
   if (!ids.length) return [];
   const scope = await currentTestScope();
-  const hidden = scope ? new Set<string>() : await loadHiddenIds().catch(() => new Set<string>());
+  let hidden = scope ? new Set<string>() : await loadHiddenIds().catch(() => new Set<string>());
+  const mine = ids.filter((id) => hidden.has(id));
+  if (mine.length) {
+    // An admin's own account may be marked as a test account (it is, on the live site): notices to them still arrive.
+    const staff = await staffOf(mine);
+    if (staff.size) hidden = new Set([...hidden].filter((id) => !staff.has(id)));
+  }
   return recipientsFor(ids, scope, hidden);
 }
 
