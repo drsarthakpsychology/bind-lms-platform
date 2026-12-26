@@ -54,3 +54,13 @@ export async function partnersByDay(db: Db, cohortId: string, userId: string, fr
   }
   return out;
 }
+
+/** The students linked with this one who come on the same OPD. Ids only. */
+export async function partnersOn(db: Db, cohortId: string, userId: string, date: string, batch: ClinicBatch): Promise<string[]> {
+  const pairs = await readPairs(db, cohortId);
+  const mine = pairs.get(userId);
+  const others = mine ? [...pairs].flatMap(([u, g]) => (g === mine && u !== userId ? [u] : [])) : [];
+  if (!others.length) return [];
+  const r = (await db.from("clinic_opd_assignments").select("user_id").eq("cohort_id", cohortId).eq("date", date).eq("batch", batch).eq("state", "published").in("user_id", others)) as { data: { user_id: string }[] | null; error: { code?: string; message?: string } | null };
+  return must(r, []).map((x) => x.user_id);
+}

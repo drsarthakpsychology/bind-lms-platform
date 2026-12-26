@@ -78,6 +78,7 @@ import { rangeView, readRanges, shown as shownRange } from "./engine/away-ranges
 import { addDays, dateRange, daysBetween, hhmm, instant, isDate, localTime, mondayOf, weekday } from "./time";
 import { minOf } from "./attendance-min";
 import { waitingElsewhere } from "./requests-count";
+import { closePartnerAsks } from "./partner-asks";
 import { isOpdKind } from "./scannable";
 import { batchOfKind, bySchedule, expandTimetable, timetableConflicts, toSession, toSlot } from "./timetable";
 import { lastSessionOf } from "./next-session";
@@ -917,6 +918,7 @@ async function unapproveDays(db: Db, before: LeaveRow, done: LeaveRow, opd: bool
   }
   await markOpdDirty(db, before.cohort_id, "leave", now);
   if (!opd) return null;
+  await closePartnerAsks(db, before.cohort_id, before.user_id, now);
   // Their own OPD days on this leave, still to come: each must be back, or have been swapped for a day they came to.
   const want = [...new Set(before.session_ids.map((id) => b.sessionById.get(id)).filter((s) => s && isOpdKind(s.kind) && s.date > todayOf(now)).map((s) => s!.date))].sort();
   const have = new Set(must(await db.from("clinic_opd_assignments").select("date").eq("cohort_id", before.cohort_id).eq("user_id", before.user_id).eq("state", "published"), [] as { date: string }[]).map((r) => r.date));
