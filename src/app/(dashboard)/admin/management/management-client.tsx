@@ -17,22 +17,26 @@ export function ManagementClient({ admins, me }: { admins: AdminRow[]; me: { id:
   const [message, setMessage] = React.useState<string | null>(null);
   const [setupUrl, setSetupUrl] = React.useState<string | null>(null);
 
-  async function submit(e: React.FormEvent) {
+  /** A student's email: we ask here with their name before anything changes. */
+  const [ask, setAsk] = React.useState<NonNullable<Awaited<ReturnType<typeof addAdmin>>["confirm"]> | null>(null);
+
+  function submit(e: React.FormEvent) {
     e.preventDefault();
+    void save();
+  }
+
+  /** `yes`: he answered yes for this person; their id goes with it. */
+  async function save(yes?: NonNullable<typeof ask>) {
     setBusy(true);
+    setAsk(null);
     setMessage(null);
     setSetupUrl(null);
-    let res = await addAdmin(email, role);
-    // A student's email: ask with their name, and send his yes with their id.
-    const who = res.confirm;
-    if (who) {
-      if (window.confirm(`${who.name} is a ${who.was}. Make them ${ROLE_LABEL[role]}? They stop being a ${who.was}.`)) res = await addAdmin(email, role, who.userId);
-      else res = { error: "Nothing was changed." };
-    }
+    const res = await addAdmin(email, role, yes?.userId);
     setBusy(false);
-    if (res.error) setMessage(res.error);
-    else if (who) {
-      setMessage(`${who.name} is now ${ROLE_LABEL[role]}.`);
+    if (res.confirm && !yes) setAsk(res.confirm);
+    else if (res.error) setMessage(res.error);
+    else if (yes) {
+      setMessage(`${yes.name} is now ${ROLE_LABEL[role]}.`);
       setEmail("");
     }
     else {
@@ -52,7 +56,7 @@ export function ManagementClient({ admins, me }: { admins: AdminRow[]; me: { id:
             <input
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => { setEmail(e.target.value); setAsk(null); }}
               required
               className="mt-1 min-h-11 w-full rounded-md border-2 border-foreground bg-background px-2"
               placeholder="name@example.com"
@@ -60,7 +64,7 @@ export function ManagementClient({ admins, me }: { admins: AdminRow[]; me: { id:
           </label>
           <label className="block text-sm font-semibold">
             Administrator type
-            <select value={role} onChange={(e) => setRole(e.target.value as Role)} className="mt-1 min-h-11 w-full rounded-md border-2 border-foreground bg-background px-2">
+            <select value={role} onChange={(e) => { setRole(e.target.value as Role); setAsk(null); }} className="mt-1 min-h-11 w-full rounded-md border-2 border-foreground bg-background px-2">
               <option value="view_admin">View Admin (read only)</option>
               <option value="admin">Super Admin (full access)</option>
             </select>
@@ -69,6 +73,19 @@ export function ManagementClient({ admins, me }: { admins: AdminRow[]; me: { id:
             {busy ? "Adding…" : "Add administrator"}
           </button>
         </form>
+        {ask && (
+          <div role="alertdialog" aria-label="Make them an admin?" className="mt-3 rounded-md border-2 border-foreground bg-background p-3">
+            <p className="text-sm font-semibold">{`${ask.name} is a ${ask.was}. Make them ${ROLE_LABEL[role]}? They stop being a ${ask.was}.`}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" disabled={busy} onClick={() => void save(ask)} className="min-h-11 rounded-md border-2 border-foreground bg-foreground px-4 text-sm font-bold text-background">
+                Yes, make them an admin
+              </button>
+              <button type="button" onClick={() => { setAsk(null); setMessage("Nothing was changed."); }} className="min-h-11 rounded-md border-2 border-foreground bg-card px-4 text-sm font-semibold">
+                No
+              </button>
+            </div>
+          </div>
+        )}
         {message && <p className="mt-3 text-sm font-semibold">{message}</p>}
         {setupUrl && (
           <p className="mt-2 break-all rounded-md border-2 border-dashed border-foreground bg-background p-2 text-xs">
