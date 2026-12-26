@@ -22,9 +22,19 @@ export function ManagementClient({ admins, me }: { admins: AdminRow[]; me: { id:
     setBusy(true);
     setMessage(null);
     setSetupUrl(null);
-    const res = await addAdmin(email, role);
+    let res = await addAdmin(email, role);
+    // A student's email: ask with their name, and send his yes with their id.
+    const who = res.confirm;
+    if (who) {
+      if (window.confirm(`${who.name} is a ${who.was}. Make them ${ROLE_LABEL[role]}? They stop being a ${who.was}.`)) res = await addAdmin(email, role, who.userId);
+      else res = { error: "Nothing was changed." };
+    }
     setBusy(false);
     if (res.error) setMessage(res.error);
+    else if (who) {
+      setMessage(`${who.name} is now ${ROLE_LABEL[role]}.`);
+      setEmail("");
+    }
     else {
       setMessage("Added. Share the setup link below (it works once).");
       setSetupUrl(res.setupUrl ?? null);

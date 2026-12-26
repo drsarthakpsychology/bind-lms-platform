@@ -7,18 +7,20 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { cn } from "@/lib/utils";
 import { Block, Notice, Status, btn, control, table } from "../_v2/kit";
 import { useRowPatches } from "@/components/admin/optimistic";
-import { addAdmin, removeAdmin, resendAdminInvite, setAdminRole, type AdminRow } from "./actions";
+import { addAdmin, removeAdmin, resendAdminInvite, setAdminRole, type AdminConfirm, type AdminRow } from "./actions";
 
 type Role = AdminRow["role"];
 const ROLE: Record<Role, string> = { admin: "Super Admin", view_admin: "View Admin" };
 const ROLE_NOTE: Record<Role, string> = { admin: "Full access: can change anything", view_admin: "Read only: can see, cannot change" };
 
-type Ask = { kind: "role"; row: AdminRow; to: Role } | { kind: "remove"; row: AdminRow } | null;
+const OFFLINE = "Could not reach the server. Check your internet, then try again.";
+
+type Ask = { kind: "role"; row: AdminRow; to: Role } | { kind: "remove"; row: AdminRow } | { kind: "student"; email: string; role: Role; who: AdminConfirm } | null;
 
 /**
  * Admins (new design). The list first: who, what they can do, and their
- * account state. Giving someone full access (Super Admin) and removing someone
- * ask first; making someone read only happens on the pick, with Undo. Adding
+ * account state. Giving someone full access (Super Admin), removing someone and
+ * adding a person who is a student ask first; making someone read only happens on the pick, with Undo. Adding
  * someone gives a one-time setup link, shown once with Copy.
  */
 export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: { id: string; email: string | null } }) {
@@ -45,8 +47,9 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
     setBusy("add");
     setNote(null);
     setSetup(null);
-    const res = await addAdmin(email, role);
+    const res = await addAdmin(email, role).catch(() => ({ error: OFFLINE, confirm: undefined, setupUrl: undefined }));
     setBusy(null);
+    if (res.confirm) return setAsk({ kind: "student", email: email.trim(), role, who: res.confirm });
     if (res.error) return setNote({ ok: false, text: res.error });
     if (res.setupUrl) setSetup({ email: email.trim(), url: res.setupUrl });
     setNote({ ok: true, text: `${email.trim()} added as ${ROLE[role]}.` });
@@ -62,7 +65,7 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
     setBusy("confirm");
     setNote(null);
     patch.set([row.id], { role: to });
-    const res = await setAdminRole(row.id, to).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
+    const res = await setAdminRole(row.id, to).catch(() => ({ error: OFFLINE }));
     setBusy(null);
     if (res.error) {
       patch.drop([row.id]);
@@ -74,9 +77,23 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
     router.refresh();
   }
 
+  /** His yes for a student: the same call again, with that student's id. */
+  async function makeStudentAdmin(now: Extract<NonNullable<Ask>, { kind: "student" }>) {
+    setBusy("confirm");
+    setNote(null);
+    const res = await addAdmin(now.email, now.role, now.who.userId).catch(() => ({ error: OFFLINE }));
+    setBusy(null);
+    setAsk(null);
+    if (res.error) return setNote({ ok: false, text: res.error });
+    setNote({ ok: true, text: `${now.who.name} is now ${ROLE[now.role]}.` });
+    setEmail("");
+    router.refresh();
+  }
+
   async function confirm() {
     if (!ask || busy) return;
     const now = ask;
+    if (now.kind === "student") return makeStudentAdmin(now);
     setBusy("confirm");
     setNote(null);
     // A role change shows on the row at once. Removing deletes the whole account, so it waits for the server with the dialog open and busy.
@@ -85,7 +102,7 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
       setAsk(null);
       patch.set([now.row.id], { role: now.to });
     }
-    const res = await (now.kind === "role" ? setAdminRole(now.row.id, now.to) : removeAdmin(now.row.id)).catch(() => ({ error: "Could not reach the server. Check your internet, then try again." }));
+    const res = await (now.kind === "role" ? setAdminRole(now.row.id, now.to) : removeAdmin(now.row.id)).catch(() => ({ error: OFFLINE }));
     setBusy(null);
     if (!role) setAsk(null);
     if (res.error) {
@@ -245,9 +262,9 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
       <Dialog open={ask !== null} onOpenChange={(o) => !busy && !o && setAsk(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="[overflow-wrap:anywhere]">{ask?.kind === "role" ? `Make ${ask.row.email} a ${ROLE[ask.to]}?` : ask ? `Remove ${ask.row.email}?` : ""}</DialogTitle>
+            <DialogTitle className="[overflow-wrap:anywhere]">{ask?.kind === "student" ? `Make ${ask.who.name} an admin?` : ask?.kind === "role" ? `Make ${ask.row.email} a ${ROLE[ask.to]}?` : ask ? `Remove ${ask.row.email}?` : ""}</DialogTitle>
             <DialogDescription>
-              {ask?.kind === "role" ? ROLE_NOTE[ask.to] + "." : "This deletes their account. They lose access at once. It cannot be undone."}
+              {ask?.kind === "student" ? `${ask.who.name} is a ${ask.who.was} (${ask.email}). As ${ROLE[ask.role]} they stop being a ${ask.who.was} and open the admin side. ${ROLE_NOTE[ask.role]}. Nothing changes until you say yes.` : ask?.kind === "role" ? ROLE_NOTE[ask.to] + "." : "This deletes their account. They lose access at once. It cannot be undone."}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -256,7 +273,7 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
             </button>
             <button type="button" className={ask?.kind === "remove" ? cn(btn.danger, "border-status-alert-fg") : btn.ink} onClick={() => void confirm()} disabled={busy !== null}>
               {busy === "confirm" ? <Loader2 className="animate-spin" aria-hidden /> : null}
-              {ask?.kind === "remove" ? "Remove" : "Change"}
+              {ask?.kind === "student" ? "Yes, make them an admin" : ask?.kind === "remove" ? "Remove" : "Change"}
             </button>
           </DialogFooter>
         </DialogContent>
