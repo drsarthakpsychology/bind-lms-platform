@@ -108,4 +108,10 @@ describe("a student's own days, read for them alone", () => {
     await loadPoints();
     expect((await myStreak("a", h.state as never, new Promise(() => undefined))).days).toBe(3);
   });
+
+  it("when they are late and this server has counted nothing yet, the count of everyone is asked before giving up", async () => {
+    vi.resetModules();
+    const fresh = await import("./data");
+    expect((await fresh.myStreak("a", h.state as never, new Promise(() => undefined))).days).toBe(3);
+  });
 });

@@ -418,15 +418,22 @@ export const myDays = (user: string): Promise<Set<string> | null> => readMyDays(
 
 /** The longest a page waits for class and OPD days before it shows the streak from the study days it already has. */
 const STREAK_WAIT_MS = 600;
+/** The extra wait when they are late and this server has no last good count: a streak shown too low is worse than a short wait. */
+const STREAK_LAST_WAIT_MS = 1200;
 
 /**
  * A student's days in a row, for their own pages. `days`: their own days, when
  * the page started reading them earlier. When they cannot be read, the shared
  * count stands in, and when they are late, this server's last good count.
- * Never throws and never holds a page up.
+ * Never throws, and holds a page up for under two seconds at the very worst.
  */
 export async function myStreak(user: string, state?: Pick<LearnState, "history" | "streak"> | null, days: Promise<Set<string> | null> = myDays(user)): Promise<Streak> {
   const read = days.then(async (own) => own ?? daysOf((await loadPoints()).weeks, user)).catch(() => null);
   const old = () => (lastGood && Date.now() - lastGood.at < LAST_GOOD_MS ? daysOf(lastGood.points.weeks, user) : null);
-  return streakFrom((await inTime(read, STREAK_WAIT_MS)) ?? old(), state, istToday());
+  const first = (await inTime(read, STREAK_WAIT_MS)) ?? old();
+  if (first) return streakFrom(first, state, istToday());
+  // Late, and nothing to stand in: the own days or the shared count, whichever answers first.
+  const shared = loadPoints().then((p) => daysOf(p.weeks, user));
+  const either = Promise.any([read.then((d) => d ?? Promise.reject(new Error("no own days"))), shared]).catch(() => null);
+  return streakFrom(await inTime(either, STREAK_LAST_WAIT_MS), state, istToday());
 }
