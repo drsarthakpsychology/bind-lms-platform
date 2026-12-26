@@ -15,6 +15,7 @@ import { readFlags } from "@/lib/flags";
 import { blocksFor } from "@/lib/ui/look";
 import { uiV2For } from "@/lib/ui/v2";
 import { loadAdminToday } from "@/lib/admin/today";
+import { loadClock } from "@/lib/ops/clock";
 import { AdminTodayBlocks } from "./_v2/today-blocks";
 import { cookies } from "next/headers";
 import { COHORT_COOKIE, pickCohort } from "@/lib/admin/cohort-cookie";
@@ -262,13 +263,14 @@ async function papersToReview(): Promise<number | undefined> {
 const SHOWN = ["/admin/emails", "/admin/people", "/admin/submissions", "/admin/doubts", "/admin/clinic/requests"];
 
 async function TodayPage({ me }: { me: NonNullable<Awaited<ReturnType<typeof requireAdmin>>> }) {
-  const [today, o, needHelp] = await Promise.all([loadAdminToday(me, new Date().getTime()), loadAdminOverview({ clinic: true }), needHelpCount()]);
+  const [today, o, needHelp, clock] = await Promise.all([loadAdminToday(me, new Date().getTime()), loadAdminOverview({ clinic: true }), needHelpCount(), loadClock()]);
   const also = o.todoWeb.filter((a) => !SHOWN.some((h) => a.href === h || a.href.startsWith(`${h}?`)));
   return (
     <AdminTodayBlocks
       today={today}
       also={also.map((a) => ({ label: a.label, count: a.count, detail: a.detail, href: a.href }))}
       dbPct={o.dbPct}
+      clockStopped={clock.state === "late"}
       needHelp={needHelp ?? undefined}
       actions={
         // Messaging and adding people are Super Admin only.
