@@ -3,7 +3,7 @@
  * missing papers, the question after a session, and ending a batch (26 Dec 2026).
  *
  * The same rules as contract.ts: plain file, types only. The app's copy is
- * apps/mobile/src/api/contract-day.ts, word for word (reflections.test.ts compares them).
+ * apps/mobile/src/api/contract-day.ts, word for word (src/lib/clinic/server-day.test.ts compares them).
  * Example answers: docs/plans-next/api-server-day.md.
  */
 import type { ClinicBatch } from "./contract";

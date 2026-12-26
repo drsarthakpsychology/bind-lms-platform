@@ -154,6 +154,19 @@ export const STEPS: readonly Step[] = [
       { table: "clinic_opd_settings", columns: "opd_papers_first" },
     ],
   },
+  {
+    id: "server-day",
+    title: "Reflections, OPD info and the question after a session",
+    turnsOn: "Three answers for each case, what to bring and the way to the room, asking the travel partner, missing papers by themselves, and one question after a session. Every switch starts off.",
+    file: "2026_12_26_server_day.sql",
+    probes: [
+      { table: "clinic_reflections", columns: "id" },
+      { table: "clinic_opd_info", columns: "id" },
+      { table: "clinic_partner_asks", columns: "id" },
+      { table: "clinic_session_questions", columns: "session_id" },
+      { table: "clinic_opd_settings", columns: "reflections_on" },
+    ],
+  },
 ];
 
 type DbError = { code?: string; message?: string } | null | undefined;
