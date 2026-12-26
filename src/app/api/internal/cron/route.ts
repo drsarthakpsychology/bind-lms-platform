@@ -158,9 +158,11 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       const calls = await own(async () => (await import("@/lib/calls/store")).remindCalls((await import("@/lib/clinic/db")).clinicDb(), Date.now()));
       // Decisions of admin Today whose server stopped before the student was told.
       const held = await own(async () => (await import("@/lib/notify/hold")).sendDueHeld((await import("@/lib/clinic/db")).clinicDb(), Date.now(), undefined, { clean: true }));
+      // Papers missing, the last day of a reflection, a paused student's coming OPD: each once.
+      const opdDay = await own(async () => (await import("@/lib/clinic/day-clock")).runDayClock((await import("@/lib/clinic/db")).clinicDb(), Date.now()));
       // A missing database step is reported in the note, not as a failure
       // (this runs every 10 minutes; a crash still answers 500).
-      return cronResponse(task, { ...report, receipts, pushRetry, rounds, points, study, calls, held, errors: [] });
+      return cronResponse(task, { ...report, receipts, pushRetry, rounds, points, study, calls, held, opdDay, errors: [] });
     }
     case "task-reminders": {
       // Lecture tasks (every 30 minutes): "due tomorrow" and "due now" to must-do
@@ -177,7 +179,9 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       // opens it. Each notice is sent once, so a repeat run sends nothing new.
       const { runStartRemindersNow } = await import("@/lib/clinic/start-reminder-run");
       const report = await runStartRemindersNow();
-      return cronResponse(task, { ...report });
+      // The one question after a session that is over, to who was in (once each).
+      const questions = await (async () => (await import("@/lib/clinic/session-question")).sendDueQuestions((await import("@/lib/clinic/db")).clinicDb(), Date.now()))().catch((e: unknown) => ({ ok: false, error: e instanceof Error ? e.message : String(e) }));
+      return cronResponse(task, { ...report, questions });
     }
     case "push-receipts": {
       const [{ checkReceipts }, { retryFailedPushes }] = await Promise.all([import("@/lib/app-api/push-receipts"), import("@/lib/app-api/push-retry")]);

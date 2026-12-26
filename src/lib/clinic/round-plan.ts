@@ -75,6 +75,8 @@ export type RoundInput = {
   allowBig?: boolean;
   /** One team per session, 3 of its students each time (./one-team.ts). Off or absent: students mix across teams. */
   oneTeam?: boolean;
+  /** When one of a travel pair loses a day the other keeps theirs and is asked (./partner-asks.ts). Absent: both move. Only `repairPlan` reads it. */
+  askPartners?: boolean;
 };
 
 export type PlanTeam = { key: string; teamId: string | null; name: string; batch: ClinicBatch; leadId: string | null; members: string[]; days: string[] };
@@ -1320,7 +1322,7 @@ export function repairPlan(plan: RoundPlan, input: RoundInput, from: string, kep
   const stayed = new Map<Lost, PlanVisit>();
   for (const l of [...lost]) {
     const g = groupOf.get(l.userId);
-    if (g === undefined || l.again) continue;
+    if (g === undefined || l.again || input.askPartners) continue;
     for (const u of groups[g]!) {
       if (u === l.userId || lost.some((x) => x.userId === u && x.date === l.date)) continue;
       const v = book.visits.find((x) => x.userId === u && x.date === l.date && x.batch === l.batch);

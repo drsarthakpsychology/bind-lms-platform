@@ -131,8 +131,19 @@ export async function removeAccess(db: RemovalDb, actor: Actor & { email?: strin
   const ban = await db.auth.admin.updateUserById(targetId, { ban_duration: BAN_FOREVER });
   if (ban.error) console.error("removal: sign-in ban failed (the block still stops them):", ban.error.message);
   await signOutPhones(db, targetId, at);
+  if (target!.role === "student") await freeOpdDays(db, targetId, actor.id, now);
   await audit(db as never, { action: "person.access_removed", targetType: "profile", targetId, details: { email: target!.email ?? null, role: target!.role, note: removalNote(removedReason(note)) }, actor: who(actor) });
   return { error: null };
+}
+
+/** Their coming OPD days are free, the travel partners are told, and the seats show as freed. Never stops the removal. */
+async function freeOpdDays(db: RemovalDb, id: string, actor: string, now: Date): Promise<void> {
+  try {
+    const { daysAhead, studentLeft } = await import("@/lib/clinic/student-left");
+    await studentLeft(db as never, await daysAhead(db as never, id, now.getTime()), actor, now.getTime());
+  } catch (e) {
+    console.warn("removal: OPD days not freed:", e instanceof Error ? e.message : e);
+  }
 }
 
 /** Restore access after a removal. A deleted account can never be restored. */
@@ -211,7 +222,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
     "clinic_online_marks", "clinic_online_requests", "clinic_attendance", "clinic_case_logs", "clinic_case_extras", "clinic_case_quotas", "clinic_day_requests", "clinic_leave_requests",
     "clinic_leave_allowances", "clinic_leave_allowance_log", "clinic_opd_assignments", "clinic_opd_prefs", "clinic_team_members", "clinic_phone_sharing",
     // Their place in batches, courses and the OPD plan: without these a deleted person still counted and showed as a nameless row.
-    "cohort_members", "course_enrollments", "lesson_grants", "access_blocks", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_pairs", "clinic_travel", "clinic_day_taps", "clinic_session_leaves", "clinic_opd_away", "clinic_opd_away_ranges",
+    "cohort_members", "course_enrollments", "lesson_grants", "access_blocks", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_pairs", "clinic_travel", "clinic_day_taps", "clinic_session_leaves", "clinic_reflections", "clinic_partner_asks", "clinic_paper_waits", "clinic_session_answers", "clinic_opd_first_seen", "clinic_opd_away", "clinic_opd_away_ranges",
     "clinic_opd_round_prefs", "clinic_opd_round_invites", "clinic_opd_extra_interests", "clinic_opd_email_sends", "clinic_opd_events", "clinic_case_papers", "clinic_case_records", "clinic_attendance_removed",
     "cohort_goal_progress", "quest_progress", "practice_chains", "voice_metrics", "voice_sessions", "sct_panel_members",
   ].map((table) => ({ group: "learning" as const, table, col: "user_id" })),
@@ -590,6 +601,9 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
 
   // Batches whose OPD plan loses a person are worked out again by the planner.
   const batches = (await readRows<{ cohort_id: string }>(db.from("cohort_members").select("cohort_id").eq("user_id", targetId), "cohort_members", failed)) ?? [];
+
+  // Their coming OPD days first, while the rows are still there to say which. A whole batch that goes has nobody to tell.
+  if (!opts.placeLast) await freeOpdDays(db, targetId, actor.id, opts.now ?? new Date());
 
   // 3. Case paper files first (their rows hold the only address of the file), then their rows (the plan above), assignment files, practice conversations.
   const papersGone = await deleteCasePapers(db, targetId, failed, opts.deletePaperFile);

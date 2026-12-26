@@ -64,7 +64,7 @@ const KNOWN: Drift[] = [
 const read = (file: string) => readFileSync(join(process.cwd(), file), "utf8");
 
 describe("the app's copy of the API contract matches the server's", () => {
-  it.each(["contract-today.ts"])("%s is the same file on both sides", (file) => {
+  it.each(["contract-today.ts", "contract-day.ts"])("%s is the same file on both sides", (file) => {
     expect(drift(read(`src/lib/app-api/${file}`), read(`apps/mobile/src/api/${file}`))).toEqual([]);
   });
 

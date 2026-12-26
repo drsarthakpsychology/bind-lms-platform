@@ -10,7 +10,7 @@ Types: `src/lib/app-api/contract-today.ts`. The app copies that file as it is.
 | `POST /admin/today/undo` | Takes it back before the student is told | The admin who decided |
 | `POST /admin/today/later` | Put off, or bring back now | Super Admin |
 
-Database step: `supabase/migrations_pending/2026_12_26_admin_today.sql` (two small tables, safe to run twice).
+Database step: `supabase/migrations_pending/2026_12_26_admin_today.sql` (two small tables, safe to run twice). Leaving early and the taps also need `2026_12_26_day_life.sql`, more days and the papers switch `2026_12_26_server_day.sql`.
 Before it is run everything works. Only Later is off (`laterReady` false), and students are told at once, as now (`undo` null).
 
 ## The queue
@@ -22,12 +22,21 @@ Before it is run everything works. Only Later is off (`laterReady` false), and s
 - `readFirst`: files to open once before the main yes. The phone keeps which were opened.
 - `actions`: send `body` to `path`, with what `asks` names added. An admin who only looks gets only the ones that open something.
 - `swipe`: false for papers, letters, deletion, a concern, and a leave over the limit.
-- `closed`: kinds this admin may not see. `notYet`: `freeSeat`, `opdDay`, `leftEarly`. Their types are ready, the data is not.
+- `closed`: kinds this admin may not see. `notYet` is empty: every kind of the plan is built.
 - `missing`: a part that could not be read, with the batch when it is about one. Say so, never show a zero. After 9 seconds a part is given up (`slow` true).
-- `endedHidden`: waiting things of students whose batches have all ended, only counted.
+- Ended batches: their OPD, sessions and leave are hidden. Calls, letters and deletion requests of those students show, with `batch` null. Unread papers of an ended batch show too, with `batch.ended` true. `endedHidden` counts what else was left out.
 - `notRead`: four running batches are read at once. Ask for the others with `?cohort=`.
 
 A concern has no name and no words. They come from `GET /doubts/:id` when he opens it.
+
+The kinds that came last:
+
+- `opdDay`: an OPD that is over with students who sent nothing and are not marked. `about.people[]` has what they tapped and `actions` for that one student: `remind`, `moreDays` (with the papers switch on), `absent`, `noPatient` (0 cases, present). The main button reminds all. With the papers switch of the batch on, a student is there only from the card day. Switch off: as soon as the OPD is over.
+- `freeSeat`: only a seat somebody left, until 9 pm of the evening before. `about.suggest` is best first and he chooses: send the second `give` with `userId`. `leaveEmpty`: not asked again.
+- `cancelledOpd`: one yes gives everybody in `picks` the suggested day. He may change `picks` first, from `others` of each student.
+- `leftEarly`: a class left before its last 15 minutes, with the reason. `fine`, or `refuse` (counts as missed, only once the class is over). After 7 days without an answer it stays fine and goes.
+
+Live card: `people[].reachedAt` and `leftAt` are what they tapped. Write "reached", never "present".
 
 Example, shortened:
 
@@ -131,18 +140,27 @@ What the phone does:
 - Hide a reported doubt: send `hide`, then `leaveIt`, which closes the report.
 - Give an OPD day may answer 409 with `details.warnings`. Send it again with `ok` naming those he agreed to.
 
-## Not under the ten seconds
+## More decisions with ten seconds
 
-These doors tell the student at once, as today, because no exact way back exists yet: cancel a call, task accepted or redo, written answer marked, offline case papers, papers asked for again, emails, keeping or deleting an account.
+Tasks, written marks, offline papers, papers asked for again, keeping an account (his reason goes to the student, in the app and by email), Absent on an OPD, more days, reminders, a free seat, new days after a cancelled OPD, leaving early. Undo puts the old values back only while nothing else changed them. If the student changed something in between, Undo answers 409, the decision stands and the student is told.
+
+No Undo, because there is no exact way back:
+- cancelling a call
+- asking again for papers of a day that was already accepted (its cases and attendance went with it)
+- 0 cases with present
+- sending, clearing or correcting emails
+- deleting an account
+
+"Not accepted" on a task tells the student nothing today. That is unchanged.
 
 ## What it costs
 
 Measured with the project's stand-in database, every read 15 ms (`src/app/api/app/v1/perf-today.test.ts` keeps the limits):
 
-| Running batches | Reads | One after another | Without sharing reads |
+| Running batches | Reads | One after another | Without sharing reads (before the last kinds) |
 |---|---|---|---|
-| 1 | 94 | 14 | 271 reads, 26 after another |
-| 2 | 121 | 14 | 472 reads, 32 after another |
-| 4 | 173 | 14 | 874 reads, 46 after another |
+| 1 | 104 | at most 15 | 271 reads, 26 after another |
+| 2 | 135 | at most 15 | 472 reads, 32 after another |
+| 4 | 195 | at most 15 | 874 reads, 46 after another |
 
 Not measured on the live server. Do not ask for the whole answer every 10 seconds: use the "has anything changed" number of connections.md first.

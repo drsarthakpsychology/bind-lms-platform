@@ -14,8 +14,8 @@ export const sessionAt = (b: Pick<ClinicPlaceBoard, "sessions">, date: string, b
 /** Students a session aims for, and the most that ever come (owner, 23 Dec 2026). */
 export const AIM = 3;
 export const MOST = 4;
-/** Places left: never past the seats, and never past 4 students. */
-export const freeSeats = (s: Pick<ClinicPlaceSession, "seats" | "people"> | null) => (s ? Math.max(0, Math.min(s.seats, MOST) - s.people.length) : 0);
+/** Places left: never past the seats, and never past 4 students (`most`: he set another number for that session). */
+export const freeSeats = (s: Pick<ClinicPlaceSession, "seats" | "people"> | null, most = MOST) => (s ? Math.max(0, Math.min(s.seats, most) - s.people.length) : 0);
 
 /** Why this student cannot come that day at all, or null. */
 export function dayStop(p: ClinicPlacePerson, date: string): string | null {
@@ -27,10 +27,10 @@ export function dayStop(p: ClinicPlacePerson, date: string): string | null {
 }
 
 /** Why these students cannot be put in that session, or null. */
-export function placeStop(b: ClinicPlaceBoard, userIds: readonly string[], date: string, batch: ClinicBatch): string | null {
+export function placeStop(b: ClinicPlaceBoard, userIds: readonly string[], date: string, batch: ClinicBatch, most = MOST): string | null {
   const s = sessionAt(b, date, batch);
   if (!s) return `There is no OPD in the ${batch} that day.`;
-  const free = freeSeats(s);
+  const free = freeSeats(s, most);
   if (userIds.length > free) return free ? `Only ${free} ${free === 1 ? "place is" : "places are"} free. You picked ${userIds.length}.` : "This session is full.";
   for (const u of userIds) {
     const p = b.people.find((x) => x.userId === u);

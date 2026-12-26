@@ -4,6 +4,7 @@ import { ApiFail } from "@/lib/app-api/respond";
 import { isUuid } from "@/lib/clinic/schemas";
 import { trackingSchema } from "@/lib/clinic/tracking-schemas";
 import { setTracking } from "@/lib/clinic/tracking-admin";
+import { sendQuestion } from "@/lib/clinic/session-question";
 import type { ClinicLiveAttendance } from "@/lib/app-api/contract";
 
 export const runtime = "nodejs";
@@ -13,5 +14,8 @@ export const POST = appRoute<{ id: string }>({ auth: "superAdmin", sandbox: true
   if (!isUuid(params.id)) throw new ApiFail("not_found");
   const b = await body(trackingSchema, 512);
   await limitWrite(`app:clinic-admin:${user.profile.id}`, 120);
-  return setTracking(clinicDb(), params.id, b, user.profile.id, Date.now());
+  const live = await setTracking(clinicDb(), params.id, b, user.profile.id, Date.now());
+  // Ended: the students who were in get the one question, when he wrote one.
+  if (b.action === "end") await sendQuestion(clinicDb(), params.id, Date.now());
+  return live;
 });

@@ -107,7 +107,7 @@ function world(over: Record<string, Row[]> = {}, missing: string[] = []) {
   h.db = { from };
   const load = (o: { me?: Profile; cohort?: string; now?: number; partMs?: number } = {}) => loadToday(o.me ?? who(KAVYA), o.cohort ?? null, o.now ?? NOW, { db: h.db as unknown as Db, partMs: o.partMs });
   const t = () => db.tables as Record<string, Row[]>;
-  return { db: h.db as unknown as Db, t, broken, stuck, load };
+  return { db: h.db as unknown as Db, t, broken, stuck, load, missing: db.missing };
 }
 const kinds = (l: TodayCard[]) => l.map((c) => c.kind);
 const of = <K extends TodayKind>(l: TodayCard[], k: K) => l.find((c) => c.kind === k) as Extract<TodayCard, { kind: K }>;
@@ -407,5 +407,85 @@ describe("ten seconds for what only writes its own rows", () => {
     expect(w.t().submissions![0]!.status).toBe("approved");
     w.t().submissions![0]!.status = "pending_review";
     await expect(undoToday(w.db, who(KAVYA), r.undo!.id, NOW, send)).rejects.toMatchObject({ code: "conflict" });
+  });
+});
+
+describe("free seats, cancelled OPDs and the papers switch", () => {
+  const ROUND = id("0d0d0d0d");
+  const TEAM = id("7ea00000");
+  const days = ["2027-01-04", "2027-01-08", "2027-01-15"];
+  /** A published evening schedule: Riya, Kabir and Sana come on 8 January; that OPD can be cancelled, and on 4 January somebody left a seat. */
+  function planned(o: { cancelled?: boolean } = {}) {
+    const all = [RIYA, KABIR, SANA];
+    const visits = all.map((userId) => ({ userId, date: "2027-01-08", batch: "evening", teamKey: "e", guest: false }));
+    const plan = { v: 1, seed: 1, visitsEach: 4, teams: [{ key: "e", teamId: TEAM, name: "Evening One", batch: "evening", leadId: RIYA, members: all, days }], visits, people: all.map((userId) => ({ userId, batch: "evening", teamKey: "e", gotTime: null, visits: 1, onTickedDay: 0, cases: 2, reasons: [] })), short: [], stats: {} };
+    const w = world({ clinic_day_requests: [], clinic_leave_requests: [], clinic_opd_pairs: [] });
+    const seats = Object.fromEntries([1, 2, 3, 4, 5, 6].map((d) => [String(d), { morning: 0, evening: 4 }]));
+    Object.assign(w.t(), {
+      clinic_opd_rounds: [{ id: ROUND, cohort_id: ONE, name: "Round", status: "published", start_date: "2026-12-28", end_date: "2027-01-31", params: { seats: { morning: 0, evening: 4 }, caseTarget: 8, casesPerVisit: 2, oneTeam: true }, plan, seed: 1, lead_ids: [RIYA], locks: {}, edits: 0, created_at: "2026-12-01T00:00:00Z", published_at: "2026-12-20T00:00:00Z", notified_at: "2026-12-20T00:00:00Z" }],
+      clinic_teams: [{ id: TEAM, cohort_id: ONE, name: "Evening One", batch: "evening", lead_id: RIYA, position: 0, status: "active", chat_link: null }],
+      clinic_team_members: all.map((user_id) => ({ cohort_id: ONE, user_id, team_id: TEAM })),
+      clinic_opd_students: all.map((user_id) => ({ cohort_id: ONE, user_id, shift: "evening", on_list: true, status: "active", updated_at: "2026-12-01T00:00:00Z" })),
+      clinic_opd_away: [],
+      clinic_opd_settings: [{ ...w.t().clinic_opd_settings![0]!, seats }],
+      clinic_opd_assignments: [...w.t().clinic_opd_assignments!.filter((a) => a.id === DAY), ...visits.map((v, i) => ({ id: id("a5a5a5a5", 20 + i), cohort_id: ONE, user_id: v.userId, date: v.date, batch: "evening", state: "published", source: "new", kind: "regular", published_at: null, round_id: ROUND, team_id: TEAM }))],
+      clinic_opd_events: [{ id: id("e7e70000"), cohort_id: ONE, user_id: DEV, entity: "assignment", action: "moved", from_date: "2027-01-04", from_batch: "evening", facts: {}, created_at: ago(1) }],
+      clinic_opd_day_info: [],
+      clinic_paper_waits: [],
+    });
+    w.missing.delete("clinic_opd_rounds");
+    w.t().clinic_sessions!.push(session(id("5e5e5e5e", 20), "2027-01-08", "17:00:00", "20:00:00", "opd_evening", { status: o.cancelled ? "cancelled" : "scheduled" }));
+    return w;
+  }
+  const sent: string[] = [];
+  const send = async (n: HeldNotice) => void sent.push(n.input.title);
+  const deps = { send, schedule: () => undefined };
+  const live = (w: ReturnType<typeof world>) => w.t().clinic_opd_assignments!.filter((a) => String(a.date) > "2026-12-31").map((a) => `${a.user_id}|${a.date}`).sort();
+  beforeEach(() => void sent.splice(0));
+
+  it("a seat somebody left is one card with names; he gives it, and Undo frees it again", async () => {
+    const w = planned();
+    const r = await w.load();
+    expect(r.missing).toEqual([]);
+    const c = of(r.cards, "freeSeat");
+    expect(c).toMatchObject({ key: `freeSeat:${ONE}:2027-01-04:evening`, about: { day: { date: "2027-01-04", batch: "evening" }, free: 4 } });
+    expect(c.about.suggest.length).toBeGreaterThan(0);
+    const before = live(w);
+    const did = await decideToday(w.db, who(KAVYA), todayDecideSchema.parse(c.actions[0]!.body), NOW, deps);
+    expect(did.newDays).toEqual([{ date: "2027-01-04", batch: "evening" }]);
+    await undoToday(w.db, who(KAVYA), did.undo!.id, NOW, send);
+    expect([live(w), sent]).toEqual([before, []]);
+  });
+  it("left empty: not asked again, and not counted as later", async () => {
+    const w = planned();
+    const key = `freeSeat:${ONE}:2027-01-04:evening`;
+    await putOff(w.db, KAVYA, { key, choice: "leave" }, NOW);
+    const r = await w.load();
+    expect([kinds(r.cards).includes("freeSeat"), r.later, r.counts.laterTomorrow]).toEqual([false, [], 0]);
+  });
+  it("a cancelled OPD: new days for all with one yes, and Undo gives the old ones back", async () => {
+    const w = planned({ cancelled: true });
+    const c = of((await w.load()).cards, "cancelledOpd");
+    expect(c.about.people).toHaveLength(3);
+    expect(c.about.people.every((p) => p.suggest)).toBe(true);
+    const before = live(w);
+    const did = await decideToday(w.db, who(KAVYA), todayDecideSchema.parse(c.actions[0]!.body), NOW, deps);
+    expect(live(w).some((x) => x.endsWith("2027-01-08"))).toBe(false);
+    expect(kinds((await w.load()).cards)).not.toContain("cancelledOpd");
+    await undoToday(w.db, who(KAVYA), did.undo!.id, NOW, send);
+    expect([live(w), sent]).toEqual([before, []]);
+  });
+  it("with the papers switch on, a day without papers waits for the card day; more days take it away again", async () => {
+    const w = planned();
+    Object.assign(w.t(), { clinic_case_papers: [], clinic_case_records: [] });
+    Object.assign(w.t().clinic_opd_settings![0]!, { reflections_on: false, papers_auto: true, papers_auto_from: "2026-12-20", papers_card_day: 9, papers_message_day: 2 });
+    expect(kinds((await w.load()).cards)).not.toContain("opdDay");
+    w.t().clinic_opd_settings![0]!.papers_card_day = 4;
+    const c = of((await w.load()).cards, "opdDay");
+    expect(c.about.people[0]!.actions.map((a) => a.key)).toEqual(["remind", "moreDays", "absent", "noPatient"]);
+    const did = await decideToday(w.db, who(KAVYA), { door: "moreDays", assignmentId: DAY, days: 2 }, NOW, deps);
+    expect(kinds((await w.load()).cards)).not.toContain("opdDay");
+    await undoToday(w.db, who(KAVYA), did.undo!.id, NOW, send);
+    expect([kinds((await w.load()).cards).includes("opdDay"), sent]).toEqual([true, []]);
   });
 });

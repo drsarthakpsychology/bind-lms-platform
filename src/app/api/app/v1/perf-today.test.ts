@@ -19,10 +19,11 @@ import { addDays, localDate } from "@/lib/clinic/time";
 const URL_ = "http://sb.perf-today.test";
 const DELAY = 15;
 const CASES = [
-  // Measured: 94, 121 and 173 reads, 14 one after another. Without the shared client (src/lib/db/read-once.ts): 271, 472 and 874, up to 46 one after another.
-  { batches: 1, reads: 98, depth: 15 },
-  { batches: 2, reads: 126, depth: 15 },
-  { batches: 4, reads: 182, depth: 15 },
+  // Measured with free seats, cancelled OPDs, days over and leavings: 104, 135 and 195 reads. Before those kinds and without the shared client
+  // (src/lib/db/read-once.ts) it was 271, 472 and 874, up to 46 one after another.
+  { batches: 1, reads: 108, depth: 15 },
+  { batches: 2, reads: 140, depth: 15 },
+  { batches: 4, reads: 202, depth: 15 },
 ];
 
 let h: Harness;
