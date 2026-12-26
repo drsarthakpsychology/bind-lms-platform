@@ -1,9 +1,12 @@
 ---
 name: vibha-design
-description: The VIBHA School of Psychology design system, the Blocks look. Use for any UI work in this repo: designing, polishing, reviewing, or extending surfaces (public front door, dashboard, tools, phone app). Encodes the colours, tiles, tabs, motion, sound and vibration, plain-language rules and the process. Load before editing UI so the work lands in-system.
+description: The present look (Blocks) of the VIBHA website and app. Use ONLY to repair a screen students use today. New screens follow docs/VIBHA_BRIEF.md instead.
 ---
 
-# VIBHA design: Blocks
+# VIBHA design: Blocks (repairs only)
+
+This look is being replaced. Use it to repair today's screens, never to design a new
+one. New work: `docs/VIBHA_BRIEF.md`.
 
 The full spec is `docs/design/BLOCKS.md` (website and app). Read it first. The
 app's kit is in `apps/mobile/docs/DESIGN.md` and `MOTION.md`. The code is the
@@ -40,9 +43,8 @@ mono rules are retired; do not bring them back.
 
 ## Process
 
-1. Run the change through `docs/design/DECISION_FRAMEWORK.md`; the reasons are
-   in `docs/design/DESIGN_INTELLIGENCE.md` (their older colours and shapes are
-   replaced by Blocks).
+1. Ask the eight questions in `docs/VIBHA_BRIEF.md`, "Questions before placing
+   anything".
 2. Read the tokens and one finished screen before editing: Today on the website
    (`/dashboard`) and `apps/mobile/src/screens/home/home.tsx`.
 3. Phone first: the owner does admin work on his phone.

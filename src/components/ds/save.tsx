@@ -8,7 +8,7 @@ import { SuccessMark } from "./motion";
 import { primaryButton } from "./parts";
 
 /**
- * Save feedback (docs/design/MOTION_2026_11.md, section 9): the tap answers at
+ * Save feedback: the tap answers at
  * once, the wait is quiet, the end is clear, a failure is said in words.
  *
  *   useSaveState  runs one save and tracks it: idle, pending, slow (still

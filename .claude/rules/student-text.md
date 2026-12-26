@@ -14,4 +14,4 @@ paths:
 - How-to lines show once per section: `src/components/help/once-hint.tsx`.
   Instructions close when Play is pressed: `src/components/help/how-to.tsx`.
 - Clinical facts (drugs, doses, diagnoses) must be right. When unsure, ask the
-  `clinical-checker` agent to review instead of guessing.
+  `patient-safety` agent to review instead of guessing.

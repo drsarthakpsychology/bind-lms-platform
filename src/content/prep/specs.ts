@@ -1,7 +1,7 @@
 import type { ExamSpec, Subject } from "@/lib/prep/types";
 
 /**
- * Mock exam patterns. Every number comes from docs/plans/PG_PREP_RESEARCH.md
+ * Mock exam patterns. Every number comes from PG_PREP_RESEARCH.md (git history before 26 Dec 2026)
  * (6 Nov 2026), with its source tag:
  * - `verified: true` only where the research read the conducting body's own
  *   document (OFFICIAL).

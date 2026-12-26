@@ -116,9 +116,4 @@ wrong one:
   writing them — the tools that share their names run entirely on static
   TS content instead. Not a bug in the running app (nothing depends on
   these tables), but real schema debt: either wire them into a real
-  admin-authoring flow for those three tools, or drop them. Flagged, not
-  decided — see NEEDS_KAVYA.md.
-
-## The queue / build discipline
-
-`QUEUE.md` is the fuel; the Stop hook blocks while unchecked items exist. Work it top to bottom; tick only committed-and-green. `AUDIT.md` is the gap report; `RESUME.md` the checkpoint; `NIGHT_LOG.md` the decisions.
+  admin-authoring flow for those three tools, or drop them. Not decided.

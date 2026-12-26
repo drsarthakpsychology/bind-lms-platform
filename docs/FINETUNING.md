@@ -2,7 +2,7 @@
 
 This is the **base**: a deterministic, $0 fine-tuning dataset built from the
 authorized books + the book-grounded eval set. The fine-tune job itself needs a
-provider key (not currently set — see NEEDS_KAVYA). When a key exists, follow
+provider key (not currently set). When a key exists, follow
 this runbook.
 
 > **Decision (2026-08-14):** The user explicitly requested fine-tuning
@@ -74,7 +74,7 @@ re-investigate (§25 regression testing).
 
 ## Wiring the fine-tuned model into the app
 
-1. Set the provider key (see NEEDS_KAVYA: `DEEPSEEK_API_KEY` or the chosen
+1. Set the provider key (`DEEPSEEK_API_KEY` or the chosen
    provider's key).
 2. Add the fine-tuned model id to `src/lib/ai/router.ts` as the `smart` model
    for the `knowledge_tutor` workload (or swap it in as the primary).
