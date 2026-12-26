@@ -186,6 +186,25 @@ A quiet line after heavy cases, a warm up before OPD, a case taking helper, spok
 - **Everything is connected.** An action on one screen changes every other place it belongs to, for the student and for Kavya. What a person needs next stands on Today itself: after I have reached comes I have left, and after entering a session comes Leave, on the same button.
 - **Large text** must never push things over each other. Words grow fully, titles and huge numbers only a little, and things go one below another.
 
+## Round five: how things connect
+
+Kavya, 26 December 2026. These win over anything else in this file.
+
+- **Front card on Today:** the one running or next. The next three things can be swiped, each with its day. A finished card slides behind.
+- **Button words:** Get ready (OPD), See details (session, before), Scan code or Join (session open), Leave (inside). A free day shows a two minute case.
+- **I have reached** is information only. Attendance for an OPD needs the case papers uploaded. It can be taken back for 30 minutes, then they write to him. Leaving early is allowed and he sees the time. If they forget I have left, the app asks once in the evening.
+- **The partner** sees reached and running late, and has contact details.
+- **Running late** is one line on his OPD card, with a sound.
+- **Leaving a session** is one tap. In the middle: choose a reason and go, he can refuse later. The server asks for a second scan today, so it must change.
+- **He starts a session:** a sound on phones, a reminder after 10 minutes, one message after 20, and the names at the end. Today looks the same during it. After it: one question about what was taught.
+- **By themselves:** papers accepted fills the block and opens the next case, a moved student changes both days and both partners, an ended batch closes everything open. Our reading, still to confirm: approved leave, a cancelled OPD, papers sent back and a written reflection also change every place they belong to.
+- **A free seat:** the app suggests one student who is behind, he taps yes.
+- **Papers missing:** a message on day 2, his queue on day 4. **Accepted:** a sound notice.
+- **Phone and website** show the same at once.
+- **You can miss 2 more** means sessions only: discussions and classes. OPD is counted in cases. Never one number.
+- **His Today:** Read the papers first, then Accept. One waiting thing below.
+- **Approval:** he wants to see every single screen. His whole side comes first.
+
 ## Round four: where things live
 
 These win over anything earlier in this file. Answered by Kavya on 26 December 2026.
@@ -642,3 +661,4 @@ Also allowed: Apple and Google design guides, published research, real screens o
 | 26 December 2026 | First version | 382 answers from Kavya in three rounds |
 | 26 December 2026 | Round four added: homes, reflections, points, notices | 56 more answers |
 | 26 December 2026 | The look was chosen: mix 1, with parts of mix 2 and 3 | Kavya tried them all |
+| 26 December 2026 | Round five: how things connect | 33 more answers |
