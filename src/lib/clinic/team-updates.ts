@@ -65,6 +65,12 @@ async function sharedNumbers(db: Db, ids: readonly string[]): Promise<Map<string
   return out;
 }
 
+/** The numbers this student may see among `ids`: people of their own team who said yes. The one rule, also for the OPD day. */
+export async function numbersFor(db: Db, userId: string, cohortId: string, ids: readonly string[]): Promise<Map<string, string>> {
+  const place = await myPlace(db, userId, cohortId);
+  return (await sharedNumbers(db, ids.filter((id) => id !== userId && place?.ids.includes(id)))) ?? new Map();
+}
+
 async function repliesOf(db: Db, updateIds: readonly string[]): Promise<ReplyRow[]> {
   const out: ReplyRow[] = [];
   for (const part of chunk(updateIds)) out.push(...(await fetchAll<ReplyRow>(() => db.from("clinic_team_replies").select("*").in("update_id", part).order("created_at").order("id"))));
