@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { useLastAnswer } from "@/api/choice";
 import { pushOnce } from "@/api/prefetch";
 import { Mail } from "lucide-react-native";
 import * as React from "react";
@@ -54,10 +55,12 @@ export function AdminFormScreen() {
   const [deleting, setDeleting] = React.useState(false);
   const [reading, setReading] = React.useState<FormResponse | null>(null);
   const [emailTo, setEmailTo] = React.useState<string[] | "all" | null>(email === "all" ? "all" : null);
-  const total = q.data?.responses ?? q.data?.respondents.length ?? 0;
+  // The form itself (title, link, how many answered) stays while the filter loads; the answers never do.
+  const form = useLastAnswer(q.data);
+  const total = form?.responses ?? form?.respondents.length ?? 0;
   const shownCount = q.data?.respondents.length ?? 0;
   const change = async (action: "open" | "close" | "copy" | "remove") => {
-    const f = q.data;
+    const f = form;
     if (!f) return;
     const r = await run("form-edit", () => adminCalls.changeForm(f.id, action), { tag: action });
     if (!r) return;
@@ -76,42 +79,44 @@ export function AdminFormScreen() {
       <SmallButton label={`Email ${picked.size}`} icon={<Mail size={18} color={c.ink} />} onPress={() => setEmailTo([...picked])} testID="form-email-some" />
     </ActionBar>
   ) : (
-    <Button label={emailed ? `Email these ${shownCount}` : `Email all ${total}`} onPress={() => setEmailTo(emailed ? (q.data?.respondents.map((r) => r.id) ?? []) : "all")} testID="form-email-all" />
+    <Button label={!emailed ? `Email all ${total}` : q.data ? `Email these ${shownCount}` : "Email these"} disabled={!q.data} onPress={() => setEmailTo(emailed ? (q.data?.respondents.map((r) => r.id) ?? []) : "all")} testID="form-email-all" />
   );
   return (
-    <Screen title={q.data?.title ?? "Form"} right={q.data && canWrite ? <MoreMenu title={q.data.title} label="More for this form" testID="form-more" items={[
-        { label: "Change the questions", onPress: () => pushOnce(`/admin/form-edit?id=${q.data!.id}` as never), testID: "form-edit" },
-        q.data.open ? { label: "Stop taking answers", meta: "The link stays, and so do the answers", onPress: () => change("close"), testID: "form-close" } : { label: "Take answers again", onPress: () => change("open"), testID: "form-reopen" },
-        !!q.data.url && { label: "Open the form", meta: "See it the way people do", onPress: () => openForm(q.data!.url!), testID: "form-view" },
+    <Screen title={form?.title ?? "Form"} right={form && canWrite ? <MoreMenu title={form.title} label="More for this form" testID="form-more" items={[
+        { label: "Change the questions", onPress: () => pushOnce(`/admin/form-edit?id=${form.id}` as never), testID: "form-edit" },
+        form.open ? { label: "Stop taking answers", meta: "The link stays, and so do the answers", onPress: () => change("close"), testID: "form-close" } : { label: "Take answers again", onPress: () => change("open"), testID: "form-reopen" },
+        !!form.url && { label: "Open the form", meta: "See it the way people do", onPress: () => openForm(form.url!), testID: "form-view" },
         { label: "Make a copy", meta: "The questions, without the answers", onPress: () => change("copy"), testID: "form-copy" },
         { label: "Delete", danger: true, meta: "A form with answers is closed instead", onPress: () => setDeleting(true), testID: "form-delete" },
       ]} /> : undefined} testID="admin-form" gap={space[5]} onRefresh={() => void q.refetch()} refreshing={q.isRefetching} footer={footer}>
+      {form ? (
+        <>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
+            <Status tone={form.open ? "ok" : "quiet"}>{form.open ? "Open" : "Closed"}</Status>
+            <T v="small" tone="muted">
+              {plural(form.responses, "answer")}
+            </T>
+            <View style={{ flex: 1 }} />
+            {form.url ? <SmallButton label="Share the link" onPress={() => shareForm(form.title, form.url!)} testID="form-share" /> : null}
+          </View>
+          <Filters testID="form-filter" groups={[filterGroup({ label: "Show", value: emailed, onChange: (v) => {
+              setEmailed(v);
+              setPicked(new Set());
+            }, options: [
+              { id: "" as const, name: "Everyone" },
+              { id: "no" as const, name: "Not emailed" },
+              { id: "yes" as const, name: "Emailed" },
+            ], testID: "form-show" })]} />
+          {form.waiting ? <Locked><Notice testID="form-waiting" action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} />}>
+              {`${plural(form.waiting, "email")} from this form waiting.`}
+            </Notice></Locked> : null}
+        </>
+      ) : null}
       <Loaded q={q} soon what="this form" skeleton={<RowsSkeleton rows={5} />}>
         {(f) => {
           const all = f.respondents.length > 0 && f.respondents.every((r) => picked.has(r.id));
           return (
             <>
-              <View style={{ gap: space[2] }}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: space[3] }}>
-                  <Status tone={f.open ? "ok" : "quiet"}>{f.open ? "Open" : "Closed"}</Status>
-                  <T v="small" tone="muted">
-                    {plural(f.responses, "answer")}
-                  </T>
-                  <View style={{ flex: 1 }} />
-                  {f.url ? <SmallButton label="Share the link" onPress={() => shareForm(f.title, f.url!)} testID="form-share" /> : null}
-                </View>
-              </View>
-              <Filters testID="form-filter" groups={[filterGroup({ label: "Show", value: emailed, onChange: (v) => {
-                  setEmailed(v);
-                  setPicked(new Set());
-                }, options: [
-                  { id: "" as const, name: "Everyone" },
-                  { id: "no" as const, name: "Not emailed" },
-                  { id: "yes" as const, name: "Emailed" },
-                ], testID: "form-show" })]} />
-              {f.waiting ? <Locked><Notice testID="form-waiting" action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} />}>
-                  {`${plural(f.waiting, "email")} from this form waiting.`}
-                </Notice></Locked> : null}
               {f.respondents.length ? (
                 <View style={{ gap: space[1] }}>
                   <Locked><View style={{ flexDirection: "row", alignItems: "center", marginLeft: -space[2] }}>

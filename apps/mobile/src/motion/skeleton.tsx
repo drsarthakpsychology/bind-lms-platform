@@ -106,11 +106,11 @@ export type LoadPhase = "wait" | "skeleton" | "content";
  * then the content. `revealed` is true when the content followed a wait, so
  * it should settle in with `Reveal`; saved data shows at once, still.
  */
-export function useLoadGate(ready: boolean): { phase: LoadPhase; revealed: boolean } {
-  const [st, setSt] = React.useState<{ phase: LoadPhase; at: number; revealed: boolean }>({ phase: ready ? "content" : "wait", at: 0, revealed: false });
+export function useLoadGate(ready: boolean): { phase: LoadPhase; revealed: boolean; /** Content was here a moment ago (another filter, batch or week was picked): hold its place while waiting. */ again: boolean } {
+  const [st, setSt] = React.useState<{ phase: LoadPhase; at: number; revealed: boolean; again?: boolean }>({ phase: ready ? "content" : "wait", at: 0, revealed: false });
   // Ready before the skeleton was due: straight to content (adjusted while rendering).
   if (ready && st.phase === "wait") setSt({ phase: "content", at: 0, revealed: true });
-  if (!ready && st.phase === "content") setSt({ phase: "wait", at: 0, revealed: false });
+  if (!ready && st.phase === "content") setSt({ phase: "wait", at: 0, revealed: false, again: true });
   React.useEffect(() => {
     if (st.phase === "wait" && !ready) {
       const t = setTimeout(() => setSt({ phase: "skeleton", at: Date.now(), revealed: false }), dur.skeletonDelay);
@@ -121,18 +121,26 @@ export function useLoadGate(ready: boolean): { phase: LoadPhase; revealed: boole
       return () => clearTimeout(t);
     }
   }, [ready, st]);
-  return { phase: st.phase, revealed: st.revealed };
+  return { phase: st.phase, revealed: st.revealed, again: !!st.again };
 }
 
 /**
  * Loading to content in one part: nothing for 120ms, then the skeleton for
  * at least 380ms, then the content rises 6px into place. `Loaded` uses it.
+ * When content gives way to loading again (a filter changed), the skeleton takes
+ * its place at once, still unseen for the 120ms, so the page never folds up and jumps.
  *
  *   <LoadSwap ready={!!q.data} skeleton={<LectureSkeleton />}>{q.data ? <Lecture d={q.data} /> : null}</LoadSwap>
  */
 export function LoadSwap({ ready, skeleton, children }: { ready: boolean; skeleton: React.ReactNode; children?: React.ReactNode }) {
-  const { phase, revealed } = useLoadGate(ready);
-  if (phase === "wait") return null;
+  const { phase, revealed, again } = useLoadGate(ready);
+  if (phase === "wait") {
+    return again ? (
+      <View style={{ opacity: 0 }} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden testID="hold-place">
+        <Gated.Provider value>{skeleton}</Gated.Provider>
+      </View>
+    ) : null;
+  }
   if (phase === "skeleton") return <Gated.Provider value>{skeleton}</Gated.Provider>;
   return revealed ? <Reveal>{children}</Reveal> : <>{children}</>;
 }

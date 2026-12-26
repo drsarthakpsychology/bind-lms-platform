@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useLastAnswer } from "@/api/choice";
 import { pushOnce } from "@/api/prefetch";
 import { useLocalSearchParams } from "expo-router";
 import { ChevronRight, KeyRound, MessageSquare, UserPlus } from "lucide-react-native";
@@ -115,6 +116,8 @@ export function AdminStudentsScreen() {
   const qc = useQueryClient();
   const params = useLocalSearchParams<{ flag?: string; account?: string; cohort?: string }>();
   const q = useStudents({ flag: params.flag });
+  // The batches in the filter stay while another list loads; the rows never do.
+  const last = useLastAnswer(q.data);
   const { role, canWrite } = useAdminRole();
   const [f, setF] = React.useState<StudentFilters>({ ...NO_FILTERS, account: params.account ?? "", cohort: params.cohort ?? "" });
   const [flag, setFlag] = React.useState<AttentionFlag | undefined>(params.flag as AttentionFlag | undefined);
@@ -143,7 +146,7 @@ export function AdminStudentsScreen() {
   const shown = React.useMemo(() => filterStudents(rows, f).filter((r) => !flag || r.flags.includes(flag)), [rows, f, flag]);
   const pickedRows = rows.filter((r) => picked.has(r.id));
   const allPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));
-  const groups = studentGroups(f, (p) => setF((x) => ({ ...x, ...p })), flag, setFlag, q.data?.cohorts ?? []);
+  const groups = studentGroups(f, (p) => setF((x) => ({ ...x, ...p })), flag, setFlag, last?.cohorts ?? []);
   const toggle = (id: string) =>
     setPicked((p) => {
       const n = new Set(p);
@@ -185,7 +188,8 @@ export function AdminStudentsScreen() {
   };
 
   const icon = { size: 18, color: c.ink };
-  const bar = picked.size ? (
+  // Nothing to act on until the rows are here: the picked rows are read from them.
+  const bar = picked.size && q.data ? (
     <ActionBar
       count={picked.size}
       onClear={stopSelecting}
@@ -230,7 +234,7 @@ export function AdminStudentsScreen() {
   });
 
   return (
-    <Screen tab title="Students" lead={q.data ? `${shown.length} of ${rows.length} students` : undefined} right={
+    <Screen tab title="Students" lead={q.data ? `${shown.length} of ${rows.length} students` : last ? " " : undefined} right={
         canWrite ? (
           <>
             <BarAction label="Add a student" icon={UserPlus} onPress={() => pushOnce("/admin/students/new")} testID="students-add" />

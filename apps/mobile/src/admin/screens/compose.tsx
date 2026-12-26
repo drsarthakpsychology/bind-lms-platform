@@ -3,8 +3,8 @@ import { X } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Chips, Field, Row, RowList, screenList, Sheet, SwitchRow, T } from "@/ds";
-import { EmptyState, Screen } from "../ui";
+import { Button, Chips, Field, Row, RowList, RowsSkeleton, screenList, Sheet, SwitchRow, T } from "@/ds";
+import { EmptyState, NotLoaded, Screen } from "../ui";
 import { Press } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useBatches, useCohorts, useStudents } from "../api";
@@ -44,6 +44,7 @@ function PickStudents({ open, onClose, picked, onChange }: { open: boolean; onCl
       <View style={{ flexDirection: "row" }}>
         <SearchBox value={search} onChange={setSearch} placeholder="Name or roll number" label="Search students" testID="pick-search" />
       </View>
+      <NotLoaded q={q} what="the students" loading={<RowsSkeleton rows={4} />} />
     </Sheet>
   );
 }

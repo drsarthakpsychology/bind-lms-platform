@@ -20,6 +20,7 @@ import { Switch, View, type StyleProp, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ApiFailure, isClosed, reasonOf } from "@/api/errors";
+import { waitsForInternet } from "@/api/online";
 import { useMe } from "@/api/queries";
 import { BackIcon, Button, ComingSoon, RowList, RowsSkeleton, Screen as DsScreen, screenList, StillTrying, T, WaitingForInternet, type ScreenList, type ScreenProps } from "@/ds";
 import { haptic } from "@/lib/haptics";
@@ -447,10 +448,21 @@ export function LoadError({ onRetry, what = "this", error }: { onRetry: () => vo
   return <EmptyState title={`Could not load ${what}`} body={reasonOf(error)} action={{ label: "Try again", onPress: onRetry }} testID="load-error" />;
 }
 
+/**
+ * For a part that draws its own rows (no `Loaded` around it): what to say while they are not here.
+ * Without internet the usual offline line, a failure with Try again, else `loading`. Nothing once loaded.
+ */
+export function NotLoaded({ q, what, loading = null }: { q: Pick<UseQueryResult<unknown>, "data" | "isError" | "error" | "fetchStatus" | "refetch">; what?: string; loading?: React.ReactNode }) {
+  if (q.data !== undefined) return null;
+  if (waitsForInternet(q)) return <WaitingForInternet onRetry={() => void q.refetch()} />;
+  if (q.isError) return <LoadError what={what} error={q.error} onRetry={() => void q.refetch()} />;
+  return <>{loading}</>;
+}
+
 /** The kit's Loaded, with the admin's plain empty and error states. */
 export function PlainLoaded<D>({ q, skeleton, what, soon, children }: { q: UseQueryResult<D>; skeleton?: React.ReactNode; what?: string; soon?: boolean | string; children: (data: D) => React.ReactNode }) {
   let body: React.ReactNode = null;
-  const waiting = q.data === undefined && !q.isError && q.fetchStatus === "paused";
+  const waiting = waitsForInternet(q);
   if (q.data !== undefined) body = children(q.data);
   else if (waiting) body = <WaitingForInternet onRetry={() => void q.refetch()} />;
   else if (q.isError) {

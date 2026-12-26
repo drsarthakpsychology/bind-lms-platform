@@ -48,6 +48,9 @@ export const netStore = createStore({ offline: false, slow: false, /** Offline f
 
 export const useOffline = (): boolean => netStore.use((s) => s.offline);
 
+/** Asked for without internet and never loaded before (React Query "paused"): it is neither loading nor failed, so the screen says it opens when the internet is back. */
+export const waitsForInternet = (q: { data: unknown; isError: boolean; fetchStatus: string }): boolean => q.data === undefined && !q.isError && q.fetchStatus === "paused";
+
 let probe: (() => Promise<unknown>) | null = null;
 let onBack: (() => void) | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -145,6 +148,12 @@ export async function recheckNow(): Promise<boolean> {
   await check(true);
   if (netStore.get().offline) schedule();
   return !netStore.get().offline;
+}
+
+/** "Try now" on the offline line: check the connection at once (a waiting read goes on only when the phone counts as online again), and ask again. */
+export function tryNow(refetch: () => unknown): void {
+  void recheckNow();
+  void refetch();
 }
 
 /**

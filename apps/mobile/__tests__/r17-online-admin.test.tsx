@@ -84,11 +84,12 @@ describe("the screen", () => {
     await wf(() => expect(screen.getByText("Online attendance is not set up yet")).toBeTruthy());
   });
 
-  it("a server that is down (503 without its own code) is an error to pull again, not 'not set up'", async () => {
+  it("a server that is down (503 without its own code) is an error with Try again, not 'not set up'", async () => {
     const real = api.get.bind(api);
     jest.spyOn(api, "get").mockImplementation(((path: string, opts?: unknown) => (path.startsWith("/clinic/admin/online") ? Promise.reject(new ApiFailure("server_error", "Something went wrong on our side. Try again in a minute.", 503)) : real(path, opts as never))) as typeof api.get);
     await render(<AdminOnlineScreen />);
-    await wf(() => expect(screen.getByText("Could not load. Pull to try again.")).toBeTruthy());
+    await wf(() => expect(screen.getByText("Could not load the classes")).toBeTruthy());
+    expect(screen.getByText("Try again")).toBeTruthy();
     expect(screen.queryByText("Online attendance is not set up yet")).toBeNull();
     expect(onlineOff(new ApiFailure("server_error", "x", 503))).toBe(false);
     expect(onlineOff(new ApiFailure("unavailable", "x", 503))).toBe(true);

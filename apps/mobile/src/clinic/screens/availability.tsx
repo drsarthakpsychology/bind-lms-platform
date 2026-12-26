@@ -2,12 +2,11 @@ import * as React from "react";
 
 import type * as W from "@/api/contract";
 import { BackBar, EmptyState, OwnHeader, Screen, Skeleton } from "@/ds";
-import { LoadSwap } from "@/motion";
 import { AreaProvider } from "@/theme";
 import { useOpd } from "../api";
 import { ClinicLoaded } from "../loaded";
 import { addDays, daysBetween } from "../logic";
-import { OpdForm, StepFooter, type StepBar } from "../opd-form";
+import { OpdForm, OpdFormGate, StepFooter, type StepBar } from "../opd-form";
 import { useMyRound } from "../rounds";
 import { useMyTeam } from "../teams";
 import type { OpdPage } from "../contract";
@@ -68,9 +67,9 @@ export function AvailabilityScreen() {
         <ClinicLoaded q={q} what="your OPD form" skeleton={<Skeleton h={320} r={12} />}>
           {(p: OpdPage) =>
             p.plan ? (
-              <LoadSwap ready={!round.isPending && !team.isPending} skeleton={<Skeleton h={320} r={12} />}>
+              <OpdFormGate round={round} team={team} skeleton={<Skeleton h={320} r={12} />}>
                 <OpdForm key={p.plan.availability.editableFrom} a={p.plan.availability} round={round.data ?? null} team={team.data?.ready ? team.data : null} pin={setBar} />
-              </LoadSwap>
+              </OpdFormGate>
             ) : (
               <EmptyState mood="soon" title={NOT_SET_UP.title} body={NOT_SET_UP.body} testID="avail-off" />
             )
