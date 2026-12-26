@@ -167,6 +167,13 @@ describe("the reminder run", () => {
     expect(bell()).toHaveLength(2);
   });
 
+  it("clearing the old log keeps the leave reminder, so it does not come back every two months", async () => {
+    const sent_at = "2026-08-01T00:00:00Z";
+    db.tables.app_reminder_log.push({ user_id: RAVI, kind: "leave_low", ref: `${C1}:3`, sent_at }, { user_id: RAVI, kind: "session_soon", ref: "old", sent_at });
+    await run("09:30");
+    expect((db.tables.app_reminder_log as { kind: string; sent_at: string }[]).filter((r) => r.sent_at === sent_at).map((r) => r.kind)).toEqual(["leave_low"]);
+  });
+
   it("without the reminders database step nothing is sent", async () => {
     db.missing.add("app_reminder_log");
     const r = await run("09:30");

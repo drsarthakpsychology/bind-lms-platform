@@ -30,16 +30,18 @@ const HOUR = 3600_000;
 
 // ------------------------------------------------------------ the windows ---
 
-/** How long after its moment a timed notice may still go out (a late or missed run). */
+/** How long after its moment "due tomorrow" may still go out (a late or missed run). */
 export const SEND_GRACE_MS = 3 * HOUR;
+/** "Due now" is only true for a short while: later than this it is not sent at all. */
+export const DUE_GRACE_MS = HOUR;
 
 export type TaskWindow = "soon" | "due" | null;
 
 /**
  * Which timed notice is due for a task right now (pure).
  *  - "soon": from 24 hours before the due time, for 3 hours (a run that comes
- *    later than that skips it rather than say "tomorrow" at the wrong time);
- *  - "due": from the due time, for 3 hours.
+ *    later than that skips it), and only while the due day really is tomorrow in India;
+ *  - "due": from the due time, for 1 hour.
  * No due time: nothing.
  */
 export function taskWindow(now: Date | number, dueAt: string | Date | null | undefined): TaskWindow {
@@ -47,8 +49,8 @@ export function taskWindow(now: Date | number, dueAt: string | Date | null | und
   const due = new Date(dueAt).getTime();
   const t = typeof now === "number" ? now : now.getTime();
   if (!Number.isFinite(due)) return null;
-  if (t >= due && t < due + SEND_GRACE_MS) return "due";
-  if (t >= due - 24 * HOUR && t < due - 24 * HOUR + SEND_GRACE_MS) return "soon";
+  if (t >= due && t < due + DUE_GRACE_MS) return "due";
+  if (t >= due - 24 * HOUR && t < due - 24 * HOUR + SEND_GRACE_MS && istDay(t) < istDay(due)) return "soon";
   return null;
 }
 
@@ -215,14 +217,14 @@ export type TaskReminderReport = { errors: string[]; scanned: number; soon: numb
 export async function runTaskReminders(now: Date = new Date()): Promise<TaskReminderReport> {
   const report: TaskReminderReport = { errors: [], scanned: 0, soon: 0, due: 0, sent: 0 };
   try {
-    const from = new Date(now.getTime() - SEND_GRACE_MS).toISOString();
+    const from = new Date(now.getTime() - DUE_GRACE_MS).toISOString();
     const to = new Date(now.getTime() + 24 * HOUR).toISOString();
     const { tasks, error } = await readTasks((q) => q.eq("is_published", true).gte("due_at", from).lte("due_at", to));
     if (error) {
       report.errors.push(error);
       return report;
     }
-    // Soon window starts 24 h before due, so due_at up to now + 24 h; due window up to 3 h after.
+    // Soon window starts 24 h before due, so due_at up to now + 24 h; due window up to 1 h after.
     const live = tasks.filter((t) => t.published && t.required && taskWindow(now, t.dueAt));
     report.scanned = tasks.length;
     const lectures = await readLectures([...new Set(live.map((t) => t.lessonId))]);

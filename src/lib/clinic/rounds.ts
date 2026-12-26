@@ -1756,7 +1756,9 @@ export async function sendHeldNotices(db: Db, now: number): Promise<number> {
     if (!r.undo?.held || !r.plan || !r.published_at || now - Date.parse(r.published_at) < UNDO_MS) continue;
     // A schedule where nobody has a day is never announced: it stays held until the days are given again.
     if (!r.undo.quiet && r.plan.people.length && !r.plan.visits.length) continue;
-    if (r.undo.quiet) must(await db.from("clinic_opd_rounds").update({ notified_at: iso(now) }).eq("id", r.id).is("notified_at", null), null);
+    // Every day of it is over (the clock stood still for long): old news, so nobody is told.
+    const over = r.plan.visits.length > 0 && r.plan.visits.every((v) => v.date < localDate(now));
+    if (r.undo.quiet || over) must(await db.from("clinic_opd_rounds").update({ notified_at: iso(now) }).eq("id", r.id).is("notified_at", null), null);
     else sent += await sendPublishNotices(db, r, r.plan, await ctxFor(db, r, now), r.published_by, now);
     must(await db.from("clinic_opd_rounds").update({ undo: null }).eq("id", r.id), null);
   }

@@ -40,6 +40,9 @@ export function batchIdFor(key: string): string {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-${((parseInt(h.slice(16, 18), 16) & 0x3f) | 0x80).toString(16)}${h.slice(18, 20)}-${h.slice(20, 32)}`;
 }
 
+/** The one row a person can have in a once-only batch: the same batch and person always give the same id. */
+export const onceId = (batchId: string, userId: string) => batchIdFor(`${batchId}:${userId}`);
+
 export type NotifyReport = {
   error: string | null;
   created: number;
@@ -85,8 +88,8 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
     targets = targets.filter((p) => !done.has(p.id as string));
     if (!targets.length) return { error: null, created: 0, emailed: 0, emailFailed: 0, batchId, alreadySent: true };
   }
-  const rows = targets.map((p) => {
-    const id = crypto.randomUUID();
+  let rows = targets.map((p) => {
+    const id = input.batchId ? onceId(batchId, p.id as string) : crypto.randomUUID();
     return {
       id,
       user_id: p.id as string,
@@ -100,12 +103,24 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
       batch_id: batchId,
     };
   });
+  // In a once-only batch the row's id is fixed, so of two runs at the same moment the database takes only one
+  // of the two rows. Only the rows this run wrote get a phone notice or an email.
+  const wrote = new Set<string>();
   for (let i = 0; i < rows.length; i += 500) {
-    const { error } = await admin.from("notifications").insert(rows.slice(i, i + 500));
+    const part = rows.slice(i, i + 500);
+    const res = input.batchId ? await admin.from("notifications").upsert(part, { onConflict: "id", ignoreDuplicates: true }).select("id") : await admin.from("notifications").insert(part);
+    const { error } = res;
+    if (!error && input.batchId) for (const r of (res.data ?? []) as { id: string }[]) wrote.add(r.id);
     if (error) {
       const dbStep = /violates check constraint|null value in column "credential_id"|column .* does not exist|body_html|batch_id|sent_by/i.test(error.message);
       return { error: dbStep ? NOTIFY_DB_STEP : error.message, created: i, emailed: 0, emailFailed: 0, batchId, needsDbStep: dbStep };
     }
+  }
+  if (input.batchId) {
+    rows = rows.filter((r) => wrote.has(r.id));
+    if (!rows.length) return { error: null, created: 0, emailed: 0, emailFailed: 0, batchId, alreadySent: true };
+    const mine = new Set(rows.map((r) => r.user_id));
+    targets = targets.filter((p) => mine.has(p.id as string));
   }
   // The same notice on the student's phone (Vibha Psychology app). Never blocks or fails this send.
   queuePush(rows, "messages", input.pushExtra);

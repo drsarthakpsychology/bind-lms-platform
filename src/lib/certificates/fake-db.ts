@@ -28,6 +28,8 @@ class Query implements PromiseLike<Result> {
   private from = 0;
   private sort: { col: string; asc: boolean } | null = null;
   private returning = false;
+  /** upsert with ignoreDuplicates: rows whose key is already there are left out, as the real one does. */
+  private skipOn: string[] | null = null;
 
   constructor(private db: FakeDb, private table: string) {}
 
@@ -46,6 +48,12 @@ class Query implements PromiseLike<Result> {
     this.op = "insert";
     this.payload = payload;
     return this;
+  }
+  /** Only "on conflict do nothing" (ignoreDuplicates), the one form the code under test uses. */
+  upsert(payload: Row | Row[], opts: { onConflict?: string; ignoreDuplicates?: boolean } = {}) {
+    if (!opts.ignoreDuplicates) throw new Error("fake-db: upsert is only there with ignoreDuplicates");
+    this.skipOn = (opts.onConflict ?? "id").split(",").map((c) => c.trim());
+    return this.insert(payload);
   }
   update(payload: Row) {
     this.op = "update";
@@ -154,7 +162,7 @@ class Query implements PromiseLike<Result> {
     if (this.db.missingTables.includes(this.table)) return { data: null, error: { message: `relation "public.${this.table}" does not exist` } };
     const rows = (this.db.tables[this.table] ??= []);
     if (this.op === "insert") {
-      const list = (Array.isArray(this.payload) ? this.payload : [this.payload!]).map((r) => ({ ...r }));
+      const list = (Array.isArray(this.payload) ? this.payload : [this.payload!]).map((r) => ({ ...r })).filter((r: Row) => !this.skipOn || !rows.some((x) => this.skipOn!.every((c) => x[c] === r[c])));
       for (const r of list) {
         const bad = this.missing(Object.keys(r));
         if (bad) return { data: null, error: { message: `column "${bad}" of relation "${this.table}" does not exist`, code: "42703" } };
