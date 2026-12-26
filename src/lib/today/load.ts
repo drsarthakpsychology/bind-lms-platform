@@ -12,7 +12,7 @@ import type { Profile } from "@/lib/auth/session";
 import { adminCalls } from "@/lib/calls/store";
 import { liveAttendance } from "@/lib/clinic/admin";
 import { changeReplacements } from "@/lib/clinic/change-requests";
-import { balanceOf, cohortStudents, loadBundle, myVisits, opdSessionOf, opdToMark, quotaFor, seenCohorts, type Bundle, type Db, type Person } from "@/lib/clinic/data";
+import { balanceOf, cohortList, cohortStudents, loadBundle, myVisits, opdSessionOf, opdToMark, quotaFor, seenCohorts, type Bundle, type Db, type Person } from "@/lib/clinic/data";
 import { opdPeople } from "@/lib/clinic/day-life";
 import { listPapers } from "@/lib/clinic/papers/review";
 import { requestsWithDays, type RequestWithDay } from "@/lib/clinic/requests";
@@ -104,8 +104,10 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
   const peopleOf = new Map<string, Person[]>();
   // A batch cannot be ended while papers wait. One that was ended before that rule still shows its unread papers.
   const withPapers = async (): Promise<TodayBatch[]> => {
-    const ended = every.filter((c) => c.ended || c.completed);
-    if (cohort || !ended.length) return [];
+    if (cohort) return [];
+    // The picker leaves ended batches out, so they are asked for here.
+    const ended = (await cohortList(db)).filter((c) => c.ended || c.completed);
+    if (!ended.length) return [];
     const r = (await db.from("clinic_case_papers").select("id, cohort_id").in("cohort_id", ended.map((c) => c.id)).in("status", ["submitted", "under_review"]).limit(1000)) as { data: { cohort_id: string }[] | null; error: { code?: string; message?: string } | null };
     if (r.error) {
       if (tableMissing(r.error)) return [];

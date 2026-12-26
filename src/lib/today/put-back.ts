@@ -34,10 +34,11 @@ export async function withWayBack<T>(db: Db, table: string, by: Record<string, s
   const result = await work();
   const after = new Map((await read(db, table, by)).map((r) => [r.id, r]));
   const cols = COLS[table]!;
-  const pick = (r: Row, list: readonly string[]) => Object.fromEntries(list.filter((c) => c in r).map((c) => [c, r[c] ?? null]));
+  /** Only the columns this database has: a row after the decision shows them all. */
+  const pick = (r: Row, has: Row) => Object.fromEntries(cols.filter((c) => c in has).map((c) => [c, r[c] ?? null]));
   const rows = before.flatMap((r) => {
     const now = after.get(r.id);
-    return now && cols.some((c) => JSON.stringify(now[c] ?? null) !== JSON.stringify(r[c] ?? null)) ? [{ id: r.id, was: pick(r, cols), is: pick(now, cols) }] : [];
+    return now && cols.some((c) => JSON.stringify(now[c] ?? null) !== JSON.stringify(r[c] ?? null)) ? [{ id: r.id, was: pick(r, now), is: pick(now, now) }] : [];
   });
   return { result, before, back: { table, rows } };
 }

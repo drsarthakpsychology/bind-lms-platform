@@ -68,6 +68,10 @@ class Query implements PromiseLike<Result> {
     this.filters.push((r) => r[col] === v);
     return this;
   }
+  match(want: Row) {
+    this.filters.push((r) => Object.entries(want).every(([k, v]) => r[k] === v));
+    return this;
+  }
   neq(col: string, v: unknown) {
     this.filters.push((r) => r[col] !== v);
     return this;
