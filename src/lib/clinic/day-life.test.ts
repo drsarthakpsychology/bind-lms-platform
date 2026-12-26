@@ -119,15 +119,19 @@ describe("running late", () => {
     expect(r.day!.late).toMatchObject({ minutes: 20, newTime: "17:20" });
     await tapDay(db, A, late(1), at("16:41"));
     await tapDay(db, A, late(2), at("16:41"));
-    expect(notice.sent).toHaveBeenCalledTimes(1);
-    expect(notice.sent.mock.calls[0]![0]).toMatchObject({ userIds: [ADMIN], text: "Student 0 is late for OPD and will reach at 5:20 pm.", link: `/admin/clinic/session/${SES}` });
+    // Who travels with them that day hears it too, also once.
+    const to = (u: string) => notice.sent.mock.calls.map((c) => c[0]).filter((n) => n.userIds.includes(u));
+    expect(to(B)).toHaveLength(1);
+    expect(to(C)).toHaveLength(0);
+    expect(to(ADMIN)).toHaveLength(1);
+    expect(to(ADMIN)[0]).toMatchObject({ userIds: [ADMIN], text: "Student 0 is late for OPD and will reach at 5:20 pm.", link: `/admin/clinic/session/${SES}` });
     // After the start the minutes count from now.
     expect((await tapDay(db, A, late(3, 10), at("17:15"))).day!.late!.newTime).toBe("17:25");
-    expect(notice.sent).toHaveBeenCalledTimes(2);
+    expect(to(ADMIN)).toHaveLength(2);
     expect((await tapDay(db, A, reached(4), at("17:24"))).day!.late).toBeNull();
     expect((await tapDay(db, A, undo(5, "reached"), at("17:25"))).day!.late!.newTime).toBe("17:25");
     await tapDay(db, A, undo(6, "late"), at("17:26"));
-    expect(notice.sent.mock.calls[2]![0].title).toBe("Student 0 is on time after all");
+    expect(to(ADMIN)[2]!.title).toBe("Student 0 is on time after all");
   });
 
   it("an old message helps nobody: refused, and nobody is told", async () => {
@@ -269,8 +273,8 @@ describe("never attendance", () => {
     };
     walk(root);
     const has = (re: RegExp) => files.filter((f) => re.test(readFileSync(f, "utf8"))).map((f) => f.slice(root.length + 1)).sort();
-    // The copy of my data, deleting a person, and the list of database steps name the table; none of them counts anything.
-    expect(has(/clinic_day_taps/)).toEqual(["lib/clinic/day-life.ts", "lib/course-end/data-tables.ts", "lib/ops/pending-steps.ts", "lib/people/removal.ts"]);
+    // The copy of my data, deleting a person, and the list of database steps name the table; none of them counts anything. The missing papers card shows the two times next to the name.
+    expect(has(/clinic_day_taps/)).toEqual(["lib/clinic/day-life.ts", "lib/clinic/papers-missing.ts", "lib/course-end/data-tables.ts", "lib/ops/pending-steps.ts", "lib/people/removal.ts"]);
     expect(has(/from "(@\/lib\/clinic|\.|\.\.)\/day-life"/)).toEqual(["app/api/app/v1/clinic/admin/opd/day/undo/route.ts", "app/api/app/v1/clinic/opd/day/left-when/route.ts", "app/api/app/v1/clinic/opd/day/route.ts", "lib/clinic/session-leave.ts"]);
     const me = readFileSync(join(root, "lib/clinic/day-life.ts"), "utf8");
     expect(me).not.toMatch(/clinic_attendance|clinic_case_logs|clinic_case_records|clinic_case_papers/);
