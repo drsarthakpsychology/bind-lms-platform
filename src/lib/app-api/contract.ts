@@ -142,6 +142,10 @@ export type AppConfig = {
   update?: { build: number; url: string } | null;
   /** One-line notice for every user (maintenance and the like), or null. */
   notice: string | null;
+  /** Closed for repairs: what students read. Null or absent: open. */
+  closed?: AppClosed | null;
+  /** The line under something a student wrote to us: "Kavya replies between 11 and 5", or when he is back. */
+  replyLine?: string;
   /** Rules the app enforces on the device. Kept here so they change without a release. */
   security: {
     pinLength: number;
@@ -1179,6 +1183,8 @@ export type NotificationDetail = NotificationRow & {
   content: MessageBlock[];
   /** Links found in the message, in order. */
   links: { label: string; target: AppTarget | null; url: string | null }[];
+  /** "I have read it": asked for, and when it was tapped (POST /notifications/:id/have-read). Absent: not asked. */
+  haveRead?: { asked: true; at: string | null };
 };
 
 export type MessageBlock =
@@ -1584,6 +1590,7 @@ export type ClinicSession = {
   tracking?: ClinicTracking;
   /** The weekly slot that made it: null for a one day session (absent in older answers). */
   slotId?: string | null;
+  sort?: ClinicSort;
 };
 
 /** A session as one student sees it. */
@@ -1893,6 +1900,7 @@ export type ClinicSessionBody = {
   start: string;
   end: string;
   kind: ClinicKind;
+  sort?: ClinicSort;
   title: string;
   place?: string | null;
   onlineLink?: string | null;
@@ -1960,6 +1968,8 @@ export type ClinicLiveAttendance = {
   canApprove?: boolean;
   /** Only on the first read: what each student tapped. Absent from older servers. */
   life?: ClinicLiveDayFields;
+  /** Notices of a started session, and the names. Absent for an OPD and from older servers. */
+  steps?: ClinicSessionSteps;
   rows: ClinicAttendanceRow[];
   counts: { expected: number; in: number; out: number; late: number; onLeave: number; missing: number };
   tracking?: ClinicTracking;
@@ -2100,7 +2110,7 @@ export type ClinicTracking = {
  * end: End session (stop tracking and sign out everyone still signed in, now, by hand).
  * reopen: undo End the same day (tracking resumes; the sign-outs End made are cleared).
  */
-export type ClinicTrackingBody = { action: "start" | "stop" | "resume" | "end" | "reopen"; /** end only: the time it really ended (not later than now). Send end again with another time to correct it. */ at?: string };
+export type ClinicTrackingBody = { action: "start" | "stop" | "resume" | "end" | "reopen" | "undo_start"; /** end only: the time it really ended (not later than now). Send end again with another time to correct it. */ at?: string };
 /**
  * POST /clinic/admin/sessions/:id/attendance/bulk: one action for the students picked.
  * in/out: mark by hand at `at` (default now); onTime true counts IN as on time, false uses the late rule.
@@ -3847,7 +3857,7 @@ export type MyCall = { id: string; startsAt: string; minutes: number; topic: Cal
 /** The free times of one day (a day without any is left out). */
 export type CallDay = { date: string; times: { startsAt: string; time: string }[] };
 /** GET /me/calls. `ready` false: not switched on yet. `open` false: the admin takes no calls now. */
-export type MyCalls = { v: 1; ready: boolean; open: boolean; minutes: number; noticeHours: number; phone: string | null; days: CallDay[]; next: MyCall | null; past: MyCall[] };
+export type MyCalls = { v: 1; ready: boolean; open: boolean; minutes: number; noticeHours: number; phone: string | null; days: CallDay[]; next: MyCall | null; past: MyCall[]; replyLine?: string };
 /** POST /me/calls. `clientId`: the same one on a second try, so a call is never booked twice. DELETE /me/calls/:id cancels. */
 export type CallBookBody = { startsAt: string; topic: CallTopic; reason: string; phone: string; clientId: string };
 export type AdminCall = MyCall & { userId: string; name: string | null; roll: string | null; /** Only for admins, never for the student. */ note: string | null };
@@ -3921,3 +3931,52 @@ export type ClinicLeavingDecisionResult = { leaving: ClinicLeaving; message: str
 export type ClinicLiveDayFields = { dayReady: boolean; papersFirst: boolean; people: Record<string, { assignmentId?: string; day?: ClinicAdminDayTaps; leaving?: ClinicLeaving }> };
 /** GET ?cohort= and PUT /clinic/admin/opd/papers-first. Off until turned on. `ready` false: not switched on yet. */
 export type ClinicPapersFirst = { cohortId: string; ready: boolean; on: boolean };
+
+/* ------------------------------------------------- at once, sessions, messages, settings (27 Dec 2026) */
+
+/** GET /live (website: /api/live). `n` is only compared: when it moved, fetch what the screen shows. `every`: seconds until the next question. */
+export type LiveNumber = { v: 1; ready: boolean; n: string; every: number; closed: boolean };
+
+/** What a session is called. Absent: not chosen (`kind` stays for older apps). */
+export type ClinicSort = "discussion" | "class" | "role_play";
+/** On the answers of POST /clinic/admin/sessions/:id/tracking and GET .../attendance. `undoUntil`: until then nobody was told, so Start can be taken back. `notIn`: not in yet, and after End who did not come. */
+export type ClinicSessionSteps = { on: boolean; undoUntil: string | null; told: number; reminded: number; asked: number; notIn: { userId: string; name: string | null }[] };
+/** GET /clinic/sessions/:id/online, and the answer of its POST. `joinedAt`: opened the link, never attendance. `open`: the code is taken now. */
+export type ClinicOnlineInfo = { v: 1; ready: boolean; sessionId: string; title: string; link: string | null; joinedAt: string | null; inAt: string | null; outAt: string | null; open: boolean };
+/** POST /clinic/sessions/:id/online. Join without a code only keeps when the link was opened. Leave needs the code here; without one use .../leave. */
+export type ClinicOnlineBody = { action: "join" | "leave"; attemptId: string; code?: string; token?: string };
+
+/** GET /admin/messages/scheduled. DELETE /admin/messages/scheduled/:id takes one back. */
+export type AdminScheduledMessage = { id: string; title: string; text: string; to: string; at: string; alsoEmail: boolean; askRead: boolean; error: string | null };
+export type AdminScheduledMessages = { v: 1; ready: boolean; items: AdminScheduledMessage[] };
+/** GET /admin/messages/:batchId: who opened it, not opened first. `quiet`: two days old and someone has not opened it. */
+export type AdminSentPerson = { userId: string; name: string | null; openedAt: string | null; readAt: string | null; email: "sent" | "arrived" | "opened" | "came_back" | "failed" | "waiting" | null };
+export type AdminSentMessage = { v: 1; batchId: string; title: string; text: string; sentAt: string; askRead: boolean; total: number; opened: number; read: number; quiet: boolean; people: AdminSentPerson[] };
+/** POST /admin/doubts/reply-many. */
+export type AdminReplyManyResult = { sent: string[]; failed: { id: string; message: string }[] };
+/** One ready part of a designed email. {{name}} and {{first_name}} are filled for each person. */
+export type EmailPart = { kind: "heading"; text: string } | { kind: "text"; text: string } | { kind: "picture"; url: string; alt?: string } | { kind: "button"; label: string; url: string };
+/** POST /admin/emails/designed: check, test and send. */
+export type DesignedCheck = { html: string; problems: string[]; people: number; leftToday: number };
+export type DesignedTest = { sent: boolean; message: string };
+export type DesignedSent = { sent: number; waiting: number; failed: number; alreadySent: number };
+/** GET /admin/lessons/:id/delete and /admin/courses/:id/delete. POST { confirm: the title, handIns: the number shown }. */
+export type AdminDeleteWarning = { title: string; watched: number; handIns: number; tasks: number; lectures: number; allowed: boolean; instead: "hide" | "draft"; lines: string[] };
+/** POST /admin/admins. */
+export type AdminAddBody = { email: string; role: "admin" | "view_admin"; studentToo?: boolean };
+export type AdminAddResult = { added: boolean; setupUrl?: string };
+
+/** What students read while the app is closed for repairs. */
+export type AppClosed = { message: string; backAt: string | null };
+/** GET and PUT /admin/closed. */
+export type AdminClosed = { v: 1; closed: boolean; message: string; backAt: string | null; since: string | null; students: number; usingNow: number; warnings: string[] };
+export type AdminClosedBody = { closed: false } | { closed: true; message: string; backAt?: string | null; anyway?: boolean };
+/** GET /admin/changes?before=: what admins changed, newest first. */
+export type AdminChange = { id: string; at: string; who: string; me: boolean; line: string };
+export type AdminChanges = { v: 1; items: AdminChange[]; next: string | null };
+/** GET and PUT /admin/app-switches. All off at first. */
+export type AppSwitchKey = "session_notices" | "attendance_sessions_only" | "points_v2";
+export type AppSwitches = { v: 1; switches: { key: AppSwitchKey; on: boolean; name: string; ready: boolean }[] };
+/** GET /admin/compare?what=points|attendance&cohort=: old and new side by side. `value` of attendance is percent, null when nothing counted. */
+export type AdminCompareSide = { value: number | null; place: number | null; below?: boolean };
+export type AdminCompare = { v: 1; what: "points" | "attendance"; week: string | null; needed: number | null; exact: boolean; note: string | null; rows: { userId: string; name: string | null; before: AdminCompareSide; after: AdminCompareSide }[] };

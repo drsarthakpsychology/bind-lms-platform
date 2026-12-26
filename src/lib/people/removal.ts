@@ -203,7 +203,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
   ...[
     "progress", "learn_progress", "learn_events", "answer_history", "answer_reviews", "written_answers", "review_cards", "card_reviews", "skill_state", "learn_saves", "study_marks",
     "library_notes", "confusions", "hint_ledger", "xp_ledger", "placement", "streaks", "streak_repairs",
-    "league_weeks", "standing_snapshots", "weekly_points", "leaderboard_prefs", "ratings", "tip_dismissals", "attention_checks", "checkins", "competency_events",
+    "league_weeks", "standing_snapshots", "weekly_points", "weekly_points_v2", "answer_weeks", "leaderboard_prefs", "ratings", "tip_dismissals", "attention_checks", "checkins", "competency_events",
     "supervision_entries", "corpus_dictations", "page_visits", "psych_user_acknowledgements", "ai_case_flags",
     "prep_answers", "prep_mock_attempts", "prep_interview_sessions", "prep_seen", "prep_profile",
     "quiz_attempts", "sct_attempts", "osce_attempts", "mse_attempts", "formulation_attempts", "sim_interview_grades", "sim_scores",
@@ -211,7 +211,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
     "clinic_online_marks", "clinic_online_requests", "clinic_attendance", "clinic_case_logs", "clinic_case_extras", "clinic_case_quotas", "clinic_day_requests", "clinic_leave_requests",
     "clinic_leave_allowances", "clinic_leave_allowance_log", "clinic_opd_assignments", "clinic_opd_prefs", "clinic_team_members", "clinic_phone_sharing",
     // Their place in batches, courses and the OPD plan: without these a deleted person still counted and showed as a nameless row.
-    "cohort_members", "course_enrollments", "lesson_grants", "access_blocks", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_pairs", "clinic_travel", "clinic_day_taps", "clinic_session_leaves", "clinic_opd_away", "clinic_opd_away_ranges",
+    "cohort_members", "course_enrollments", "lesson_grants", "access_blocks", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_pairs", "clinic_travel", "clinic_day_taps", "clinic_session_leaves", "clinic_session_joins", "clinic_opd_away", "clinic_opd_away_ranges",
     "clinic_opd_round_prefs", "clinic_opd_round_invites", "clinic_opd_extra_interests", "clinic_opd_email_sends", "clinic_opd_events", "clinic_case_papers", "clinic_case_records", "clinic_attendance_removed",
     "cohort_goal_progress", "quest_progress", "practice_chains", "voice_metrics", "voice_sessions", "sct_panel_members",
   ].map((table) => ({ group: "learning" as const, table, col: "user_id" })),
@@ -672,7 +672,7 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
 }
 
 /** Say no to an app deletion request (the account stays as it is). */
-export async function declineDeletionRequest(db: RemovalDb, actor: Actor & { email?: string | null }, requestId: string, now = new Date()): Promise<Outcome> {
+export async function declineDeletionRequest(db: RemovalDb, actor: Actor & { email?: string | null }, requestId: string, now = new Date(), /** What the student reads. Empty: nothing is sent. */ reason: string | null = null): Promise<Outcome> {
   if (actor.role !== "admin") return { error: "Only a Super Admin can do this." };
   const r: Res<{ id: string; user_id: string; status: string } | null> = await db.from("app_deletion_requests").select("id, user_id, status").eq("id", requestId).maybeSingle();
   if (r.error && tableMissing(r.error)) return { error: "Deletion requests are not set up yet." };
@@ -680,7 +680,13 @@ export async function declineDeletionRequest(db: RemovalDb, actor: Actor & { ema
   if (r.data.status !== "open") return { error: "That request was already handled." };
   const u: Res = await db.from("app_deletion_requests").update({ status: "declined", handled_at: now.toISOString(), handled_by: actor.id }).eq("id", requestId);
   if (u.error) return { error: "Could not update the request." };
-  await audit(db as never, { action: "person.deletion_declined", targetType: "app_deletion_request", targetId: requestId, details: { userId: r.data.user_id }, actor: who(actor) });
+  await audit(db as never, { action: "person.deletion_declined", targetType: "app_deletion_request", targetId: requestId, details: { userId: r.data.user_id, ...(reason ? { reason } : {}) }, actor: who(actor) });
+  if (reason) {
+    const { sendNotifications } = await import("@/lib/notify/send");
+    const { textToHtml } = await import("@/lib/email/rich-html");
+    const sent = await sendNotifications({ userIds: [r.data.user_id], title: "Your account stays", html: textToHtml(`You asked us to delete your account. We are keeping it for now.\n\n${reason}`), sentBy: actor.id, alsoEmail: true }).catch(() => null);
+    if (!sent || sent.error) return { error: null, warning: "The account stays, but the student could not be told. Write to them yourself." };
+  }
   return { error: null };
 }
 

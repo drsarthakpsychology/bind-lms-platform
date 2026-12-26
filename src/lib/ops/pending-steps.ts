@@ -154,6 +154,18 @@ export const STEPS: readonly Step[] = [
       { table: "clinic_opd_settings", columns: "opd_papers_first" },
     ],
   },
+  {
+    id: "live",
+    title: "Changes at once, messages for tomorrow and new points",
+    turnsOn: "Phones and the website see a change within about 10 seconds. A message can go tomorrow at 9 or ask for \"I have read it\". Sessions get a kind, and joining online works. The new points are counted beside the old ones.",
+    file: "2026_12_27_live.sql",
+    probes: [
+      { table: "live_marks", columns: "scope" },
+      { table: "message_schedule", columns: "id" },
+      { table: "weekly_points_v2", columns: "week" },
+      { table: "clinic_sessions", columns: "sort" },
+    ],
+  },
 ];
 
 type DbError = { code?: string; message?: string } | null | undefined;
