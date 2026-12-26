@@ -7,6 +7,7 @@ import { Platform } from "react-native";
 import { adminHrefFromPush } from "@/admin/push";
 import type { DeviceState, PushData } from "@/api/contract";
 import { api, session } from "@/auth";
+import { noticeArrived } from "@/lib/live";
 import { onRealSignOut } from "@/lib/real-sign-out";
 import { hrefFor } from "@/nav/targets";
 import { router } from "expo-router";
@@ -23,7 +24,8 @@ import { router } from "expo-router";
 if (Platform.OS !== "web") {
   try {
     Notifications.setNotificationHandler({
-      handleNotification: async () => ({ shouldPlaySound: false, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
+      // Every notice keeps its sound, also while the app is open (26 Dec 2026).
+      handleNotification: async () => ({ shouldPlaySound: true, shouldSetBadge: false, shouldShowBanner: true, shouldShowList: true }),
     });
   } catch {
     /* Push is optional: if the native part is missing, notifications are simply off. */
@@ -232,7 +234,12 @@ export function usePushRouting(): void {
       }
     };
     let sub: { remove: () => void } | null = null;
+    let arrived: { remove: () => void } | null = null;
     try {
+      // It came while the app is open: the place it is about shows the new state at once.
+      arrived = Notifications.addNotificationReceivedListener((n) => {
+        if (session.store.get().phase === "ready") noticeArrived(hrefFromPush(n?.request?.content?.data));
+      });
       void Notifications.getLastNotificationResponseAsync()
         .then((r) => open(r))
         .catch(() => undefined);
@@ -243,6 +250,7 @@ export function usePushRouting(): void {
     return () => {
       try {
         sub?.remove();
+        arrived?.remove();
       } catch {
         /* ignore */
       }
