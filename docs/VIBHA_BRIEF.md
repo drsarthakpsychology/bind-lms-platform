@@ -186,6 +186,31 @@ A quiet line after heavy cases, a warm up before OPD, a case taking helper, spok
 - **Everything is connected.** An action on one screen changes every other place it belongs to, for the student and for Kavya. What a person needs next stands on Today itself: after I have reached comes I have left, and after entering a session comes Leave, on the same button.
 - **Large text** must never push things over each other. Words grow fully, titles and huge numbers only a little, and things go one below another.
 
+## Round six: Kavya's side
+
+26 December 2026, 51 answers. These win over everything else in this file.
+
+- **Bottom bar:** Today, Students, OPD, Teaching, Messages. More opens from his photo.
+- **Clock:** the app gets its own exact timer. Students get one message the day before reminders start.
+- **OPD day counts** when he accepts the papers. No patient that day: he chooses 0 cases and they are present. Reflection missing: the case counts, is marked, and the certificate waits.
+- **Cancelled OPD:** the app shows a new day for each student, he confirms once.
+- **Leave for one of a travel pair:** the other is asked: come alone, or move too.
+- **Approve all is removed.** Did not come: they are told and come first when a seat is free. Free seat: he chooses, the app also suggests, until the evening before.
+- **Seats in a session:** he sets the number, 4 to begin with.
+- **The second planner is removed.** One planner only, the present flow with automatic filling built into it.
+- **Papers missing after day 4:** the card stays until he decides.
+- **Sessions:** kinds are Discussion, Class, Role play. Leave is free in the last 15 minutes, before that it asks for a reason. He can mark left early or make it absent. Online: Join, Leave, with a QR scan or code. Only he ends a session, and he can set an earlier end time afterwards. After 20 minutes: The session started at 11. Are you coming? One question after a session, only to show him what was understood; if none was written he is asked once.
+- **Quiet:** the app was not opened since the OPD day was given. One email, then he sees the name.
+- **Ending a student** frees the day, tells the partner and suggests someone. **Ending a batch** is not possible while papers wait unread.
+- **Changing batch:** cases and first day move, sessions start new. **Paused:** OPD days stay, he is warned 3 days before.
+- **Letter:** one OPD day is a fixed number of hours he sets.
+- **On his phone without internet:** names, cases, next OPD, mobile number and email, behind his PIN.
+- **Messages:** 10 seconds of Undo. Asks again for a batch or everyone. Locked phone shows only: a private concern. Team email only when switched on. Many papers: one sound, the number grows. A hidden doubt: the writer is told kindly with the reason. Not opened for 2 days: show the names. Designed emails are built from ready parts.
+- **Today:** this evening is 6 pm. The student hears of a yes after the 10 seconds. Online now and week numbers go to Students.
+- **Deleting a lecture** deletes everything, after a warning. **Refusing an account deletion** sends his reason. **Adding an admin** who is a student asks clearly first.
+- **Closed for repairs:** students see their next OPD, papers wait and send later. He is warned if an OPD or session is running. **Days off** show: back on Monday.
+- **Extras, yes:** the evening before "tomorrow 6 come, all have read it", public holidays, a small mark for often late (only he sees it), one answer for three who asked the same, write now and send tomorrow at 9, I have read it, a list of what other admins changed, one line every Monday.
+
 ## Round five: how things connect
 
 Kavya, 26 December 2026. These win over anything else in this file.
@@ -662,3 +687,4 @@ Also allowed: Apple and Google design guides, published research, real screens o
 | 26 December 2026 | Round four added: homes, reflections, points, notices | 56 more answers |
 | 26 December 2026 | The look was chosen: mix 1, with parts of mix 2 and 3 | Kavya tried them all |
 | 26 December 2026 | Round five: how things connect | 33 more answers |
+| 26 December 2026 | Round six: his side | 51 more answers |
