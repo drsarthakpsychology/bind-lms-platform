@@ -23,12 +23,15 @@ export function startsLikePdf(head: Uint8Array): boolean {
   return s.includes("%PDF-");
 }
 
-/** Check a picked file before sending: a PDF by name or type and by its first bytes, and not too big. */
+export const EMPTY_FILE = "This file came through empty. Save it to your phone first, then pick it again.";
+
+/**
+ * Check a picked file before sending: not empty, not too big, and a PDF by its first bytes. The bytes
+ * decide, never the name: some phones hand over a real PDF with no ".pdf" and no type (26 Dec 2026).
+ */
 export async function checkPdf(file: Blob & { name?: string; type?: string }, maxBytes: number): Promise<string | null> {
-  if (!file.size) return NOT_PDF;
+  if (!file.size) return EMPTY_FILE;
   if (file.size > maxBytes) return tooBig(maxBytes);
-  const named = (file.name ?? "").toLowerCase().endsWith(".pdf") || file.type === "application/pdf";
-  if (!named) return NOT_PDF;
   try {
     const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
     if (!startsLikePdf(head)) return NOT_PDF;

@@ -223,14 +223,20 @@ export function sizeOf(f: Picked): number | null {
   }
 }
 
+/** Endings and types that are plainly something else. */
+const OTHER_NAME = /\.(jpe?g|png|heic|heif|webp|gif|bmp|tiff?|docx?|pptx?|xlsx?|txt|zip|rar|mp[34]|mov|m4a)$/i;
+const OTHER_TYPE = /^(image|video|audio|text)\/|word|excel|powerpoint|officedocument|zip/i;
+
 /**
  * A picked file that cannot be a paper: the line to show, or null when fine.
- * A name without ".pdf" is accepted when the picker says it is a PDF (some
- * scanner apps leave the ending off); the server checks the file itself.
+ * Only a file that is plainly something else is refused here. Some phones hand
+ * over a real PDF with no ".pdf" and no type (26 Dec 2026); the server looks
+ * inside every file and has the last word.
  */
 export function checkPdf(f: PickedPdf, maxBytes: number): string | null {
-  const pdf = /\.pdf$/i.test(f.name.trim()) || (f.mimeType ?? "").toLowerCase() === "application/pdf";
-  if (!pdf) return "This is not a PDF. Scan it to PDF and try again.";
+  const type = (f.mimeType ?? "").trim();
+  const pdf = /\.pdf$/i.test(f.name.trim()) || /pdf/i.test(type);
+  if (!pdf && (OTHER_NAME.test(f.name.trim()) || OTHER_TYPE.test(type))) return "This is not a PDF. Scan it to PDF and try again.";
   if (f.size === null) return UNREADABLE;
   if (f.size !== null && f.size > maxBytes) return `This file is too big. The most is ${mbOf(maxBytes)} MB.`;
   if (f.size === 0) return "This file is empty. Pick the PDF again.";

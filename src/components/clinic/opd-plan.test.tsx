@@ -154,6 +154,9 @@ describe("case paper upload", () => {
     expect(startsLikePdf(new TextEncoder().encode("%PDF-1.4"))).toBe(true);
     expect(await checkPdf(pdf(), 15 * 1024 * 1024)).toBeNull();
     expect(await checkPdf(new File([new Uint8Array(10)], "scan.jpg", { type: "image/jpeg" }), 1e7)).toBe(NOT_PDF);
+    // A real PDF with no ".pdf" and no type, or a wrong one, as some phones hand it over.
+    for (const [name, type] of [["1000012345", ""], ["case_01", "application/octet-stream"], ["case_01.bin", "text/plain"]] as const) expect(await checkPdf(new File([new TextEncoder().encode("%PDF-1.5 x")], name, { type }), 1e7)).toBeNull();
+    expect(await checkPdf(new File([], "case_01.pdf", { type: "application/pdf" }), 1e7)).toMatch(/came through empty/);
     expect(await checkPdf(new File([new TextEncoder().encode("hello")], "fake.pdf", { type: "application/pdf" }), 1e7)).toBe(NOT_PDF);
     expect(await checkPdf(pdf(3 * 1024 * 1024), 1024 * 1024)).toBe("This file is too big. The most is 1 MB.");
   });

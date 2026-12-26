@@ -387,7 +387,7 @@ export function FileField({
 
   function take(f: File | undefined) {
     if (!f) return;
-    const right = kind === "photo" ? f.type.startsWith("image/") : f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+    const right = kind === "photo" ? f.type.startsWith("image/") : !/^(image|video|audio|text)\//.test(f.type) || /\.pdf$/i.test(f.name);
     if (!right) return setProblem(kind === "photo" ? "Pick a photo." : "Pick a PDF file.");
     if (f.size > maxMB * 1024 * 1024) return setProblem(`This file is ${size(f.size)}. The most is ${maxMB} MB.`);
     setFile(f);

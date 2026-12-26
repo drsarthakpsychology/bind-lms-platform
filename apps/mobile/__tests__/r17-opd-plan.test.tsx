@@ -186,6 +186,7 @@ describe("case papers: rules and words", () => {
   });
   it("a PDF the picker names without .pdf is taken; a file whose size cannot be read is not", () => {
     expect(checkPdf({ uri: "x", name: "Scan 12 Dec", size: 1000, mimeType: "application/pdf" }, 15e6)).toBeNull();
+    for (const [name, mimeType] of [["1000012345", null], ["document:1234", ""], ["case_01", "application/octet-stream"], ["case_01.pdf", "application/octet-stream"]] as const) expect(checkPdf({ uri: "x", name, size: 1000, mimeType }, 15e6)).toBeNull();
     expect(checkPdf({ uri: "x", name: "Scan 12 Dec", size: 1000, mimeType: "image/jpeg" }, 15e6)).toBe("This is not a PDF. Scan it to PDF and try again.");
     expect(checkPdf({ uri: "x", name: "case.pdf", size: null }, 15e6)).toBe(UNREADABLE);
     expect(UNREADABLE).toBe("This file could not be read. Pick it again from Files.");
