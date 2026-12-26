@@ -57,8 +57,12 @@ describe("as the Super Admin", () => {
   it("opens on the deletion requests, then declines one", async () => {
     await render(<RemovePeopleScreen />);
     expect(await screen.findByText("Asked to delete (1)")).toBeTruthy();
-    fireEvent.press(screen.getByTestId("request-decline-r1"));
+    await fireEvent.press(screen.getByTestId("request-decline-r1"));
+    await fireEvent.changeText(await screen.findByTestId("request-decline-reason"), "Your certificate is on its way");
+    expect(removeMock.state().requests[0]!.status).toBe("open");
+    await fireEvent.press(screen.getByTestId("request-decline-go"));
     await waitFor(() => expect(removeMock.state().requests[0]!.status).toBe("declined"));
+    expect(removeMock.state().declineReason).toBe("Your certificate is on its way");
   });
 
   it("you and Super Admins cannot be picked", async () => {
