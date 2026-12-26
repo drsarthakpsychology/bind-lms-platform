@@ -7,7 +7,8 @@ import { instant, localDate } from "@/lib/clinic/time";
  * Times are clinic local time (India, UTC+05:30).
  *
  *   opd_day       07:00 on an assigned OPD day (earlier if the OPD starts
- *                 before 08:00: one hour before start), until it starts.
+ *                 before 08:00: one hour before start), until the 30 minute
+ *                 reminder takes over (never two at once about one OPD).
  *   session_soon  30 minutes before a session the student must attend
  *                 (compulsory classes, their own OPD days), until it starts.
  *                 Not when on leave or already scanned in.
@@ -93,7 +94,8 @@ export function dueFor(f: StudentFacts, now: number): Reminder[] {
     if (v.sessionId && !s) continue; // cancelled, or someone else's practice session
     const start = v.start ? instant(today, v.start) : null;
     const at = Math.min(instant(today, OPD_DAY_AT), start !== null ? start - 60 * MIN : Infinity);
-    const until = start ?? instant(today, "12:00");
+    // Without a session there is no 30 minute reminder, so this one stays until the start.
+    const until = start === null ? instant(today, "12:00") : s ? start - SOON_MIN * MIN : start;
     if (within(now, at, until)) {
       const times = v.start && v.end ? ` ${clock(v.start)} to ${clock(v.end)}` : "";
       out.push({
