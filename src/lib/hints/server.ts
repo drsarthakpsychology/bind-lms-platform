@@ -191,14 +191,22 @@ async function finishedGameToday(userId: string, day: string, ledger: { source: 
 export async function loadQuests(userId: string, now = new Date(), learn?: Promise<LearnState | null>): Promise<QuestCard> {
   const day = istToday(now);
   const ids = questsFor(userId, day);
-  const [state, ledger] = await Promise.all([learn ? learn.then((s) => s ?? learnState(userId)) : learnState(userId), todaysLedger(userId, day)]);
-  const s = state;
+  const stateRead = learn ? learn.then((x) => x ?? learnState(userId)) : learnState(userId);
+  const ledgerRead = todaysLedger(userId, day);
+  // Side by side: the case and game checks need only the ledger, the hint rows only a learn state to settle.
+  const [s, ledger, caseToday, gameToday, hintRows] = await Promise.all([
+    stateRead,
+    ledgerRead,
+    ids.includes("case") ? ledgerRead.then((l) => playedTodaysCase(userId, day, l.rows)) : false,
+    ids.includes("game") ? ledgerRead.then((l) => finishedGameToday(userId, day, l.rows)) : false,
+    stateRead.then((x) => (x ? supabaseDb.readHints(userId) : null)),
+  ]);
   const quests = questProgress(ids, {
     sectionToday: s ? Object.values(s.study.done).includes(day) : false,
     noteToday: s ? Object.values(s.notesRead).includes(day) : false,
     pointsToday: s && s.daily.day === day ? s.daily.xp : 0,
-    caseToday: ids.includes("case") ? await playedTodaysCase(userId, day, ledger.rows) : false,
-    gameToday: ids.includes("game") ? await finishedGameToday(userId, day, ledger.rows) : false,
+    caseToday,
+    gameToday,
   });
   const done = allDone(quests);
   let paid = false;
@@ -209,14 +217,14 @@ export async function loadQuests(userId: string, now = new Date(), learn?: Promi
     const res = await Promise.all(pays);
     paid = res.every((r) => r.ok);
   }
-  if (s) {
+  if (s && hintRows) {
     await core.settleEarnings(supabaseDb, userId, {
       today: day,
       streak: liveStreak(s.streak, day, s.history),
       streakKeptToday: s.streak.lastDay === day,
       goalHit: s.daily.day === day && s.daily.goalHit,
       questsDone: done,
-    });
+    }, Promise.resolve(hintRows));
   }
   return { quests, done, paid, spareBonus: 2, xpBonus: ALL_QUESTS_XP };
 }
