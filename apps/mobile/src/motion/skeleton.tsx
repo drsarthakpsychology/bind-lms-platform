@@ -134,7 +134,13 @@ export function useLoadGate(ready: boolean): { phase: LoadPhase; revealed: boole
  */
 export function LoadSwap({ ready, skeleton, children }: { ready: boolean; skeleton: React.ReactNode; children?: React.ReactNode }) {
   const { phase, revealed, again } = useLoadGate(ready);
-  if (phase === "wait") return again ? <Gated.Provider value={false}>{skeleton}</Gated.Provider> : null;
+  if (phase === "wait") {
+    return again ? (
+      <View style={{ opacity: 0 }} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden testID="hold-place">
+        <Gated.Provider value>{skeleton}</Gated.Provider>
+      </View>
+    ) : null;
+  }
   if (phase === "skeleton") return <Gated.Provider value>{skeleton}</Gated.Provider>;
   return revealed ? <Reveal>{children}</Reveal> : <>{children}</>;
 }

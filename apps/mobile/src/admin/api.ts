@@ -149,10 +149,15 @@ export function useCertAttendance(userIds: string[], cohortId: string | null = n
     retry: false,
   });
 }
+/** Whose certificate a drawing key is for: the person, not their place in the list. */
+const drawnPerson = (key: readonly unknown[]) => {
+  const [body, showing] = JSON.parse(String(key[2])) as [X.StudioIssueInput | null, number];
+  return body?.recipients[showing]?.userId ?? null;
+};
 /** The certificate as the student will get it: the server's own drawing, fetched once the wording settles. The last drawing stays while the wording changes, never under another person's name. */
 export const useCertDrawing = (body: X.StudioIssueInput | null, showing: number) => {
   const queryKey = k("cert-drawing", JSON.stringify([body, showing]));
-  return useQuery({ queryKey, queryFn: async () => drawingFrom(await api.post<unknown>("/admin/certificates/preview", { ...body, showing })), enabled: !!body, placeholderData: keepWhileTyping(queryKey, (key) => (JSON.parse(String(key[2])) as unknown[])[1]), staleTime: 5 * 60_000 });
+  return useQuery({ queryKey, queryFn: async () => drawingFrom(await api.post<unknown>("/admin/certificates/preview", { ...body, showing })), enabled: !!body, placeholderData: keepWhileTyping(queryKey, drawnPerson), staleTime: 5 * 60_000 });
 };
 export const useForms = () => useQuery({ queryKey: k("forms3"), queryFn: async () => formsFrom(await get("/admin/forms")) });
 export const useFormEdit = (id: string, enabled = true) => useQuery({ queryKey: k("form-edit", id), queryFn: async () => formEditFrom(await get(`/admin/forms/${enc(id)}/edit`)), enabled, staleTime: 0 });

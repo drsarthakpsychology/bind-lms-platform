@@ -3,10 +3,11 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { useLastAnswer } from "@/api/choice";
+import { waitsForInternet } from "@/api/online";
 import { go } from "@/api/prefetch";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { useAdminRole } from "@/admin/role";
-import { EmptyState, Group, Locked, Panel, Screen, Tiles } from "@/admin/ui";
+import { EmptyState, Group, Locked, NotLoaded, Panel, Screen, Tiles } from "@/admin/ui";
 import { Button, Field, IconDot, Row, Sheet, T } from "@/ds";
 import { Enter } from "@/motion";
 import { space, useTheme } from "@/theme";
@@ -268,7 +269,6 @@ export function AdminClinicScreen() {
   const soon = useSessionMonth(t0 ? addDays(t0, 1) : "", t0 ? addDays(t0, 14) : "", !!t0);
   return (
     <Screen tab title="Clinic" lead={first ? dateLabel(first.today, true) : undefined} testID="admin-clinic" onRefresh={refresh} refreshing={refreshing}>
-      {q.data && q.data.date === q.data.today ? <StartBanner sessions={q.data.sessions} today={q.data.today} /> : null}
       {/* Which batches are here: "Batches I see" on the Cohorts screen (the server leaves the rest out). */}
       {first && first.cohorts.length > 1 ? <Pills label="Batch" value={batch} onChange={(id) => cohortStore.set({ id })} options={first.cohorts} testID="clinic-cohort" /> : null}
       {first && other ? (
@@ -288,6 +288,8 @@ export function AdminClinicScreen() {
           const next = (soon.data ?? []).filter((s) => s.status !== "cancelled" && s.date > d.today).slice(0, 5);
           return (
             <View style={{ gap: space[5] }}>
+              {/* Under the batches: they never move when the banner goes with its batch. */}
+              {isToday ? <StartBanner sessions={d.sessions} today={d.today} /> : null}
               <Group title={isToday ? "Today" : `Sessions on ${dateLabel(d.date)}`} count={d.sessions.length || undefined}>
                 {d.sessions.length ? (
                   d.sessions.map((s, i) => (
@@ -336,6 +338,10 @@ export function AdminClinicScreen() {
                       <Row key={s.id} title={sessionTitle(s)} meta={`${dateLabel(s.date)}, ${rangeLabel(s.start, s.end)}`} onPress={() => openSession(s.id)} testID={`clinic-soon-${s.id}`} />
                     ))}
                   </Panel>
+                </Group>
+              ) : isToday && (waitsForInternet(soon) || soon.isError) ? (
+                <Group title="Coming up">
+                  <NotLoaded q={soon} what="the next sessions" />
                 </Group>
               ) : null}
               {isToday ? <Group title="Note to students">

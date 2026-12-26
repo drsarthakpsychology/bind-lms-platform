@@ -12,7 +12,8 @@ import { Pressable, View } from "react-native";
 import { useAdminAction } from "@/admin/api";
 import { DateField } from "@/admin/date-field";
 import { SmallButton } from "@/admin/kit";
-import { Locked } from "@/admin/ui";
+import { waitsForInternet } from "@/api/online";
+import { Locked, NotLoaded } from "@/admin/ui";
 import { Button, Field, Sheet, Skeleton, SwitchRow, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Press } from "@/motion";
@@ -53,8 +54,9 @@ export function SessionCalendar({ date, today, days, onPick }: { date: string; t
   const from = own.from < grid.from ? own.from : grid.from;
   const to = own.to > grid.to ? own.to : grid.to;
   const q = useSessionMonth(from, to);
-  // Not here yet: never say "No sessions" for a moment.
-  const waiting = !q.data && !q.isError;
+  // Not here (loading, offline or failed): never say "No sessions".
+  const waiting = !q.data;
+  const loading = waiting && !q.isError && !waitsForInternet(q);
   const byDay = React.useMemo(() => summarise(q.data ?? []), [q.data]);
   const dotted = React.useMemo(() => new Set(days), [days]);
   const pick = (d: string) => {
@@ -165,9 +167,9 @@ export function SessionCalendar({ date, today, days, onPick }: { date: string; t
                       {`${rangeLabel(s.start, s.end)} · ${sessionTitle(s)} · ${whereWord(s)}${s.status === "cancelled" ? " · Cancelled" : ""}`}
                     </T>
                   ))
-                ) : waiting ? (
+                ) : loading ? (
                   <Skeleton h={20} w="60%" />
-                ) : (
+                ) : waiting ? null : (
                   <T v="small" tone="muted">
                     No sessions
                   </T>
@@ -177,6 +179,7 @@ export function SessionCalendar({ date, today, days, onPick }: { date: string; t
           })}
         </View>
       )}
+      <NotLoaded q={q} what="the sessions" />
       <T v="caption" tone="muted">
         Filled dot: a session. Ring: cancelled. Times are India time.
       </T>

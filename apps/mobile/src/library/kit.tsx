@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { UseQueryResult } from "@tanstack/react-query";
 
 import { ApiFailure, isClosed, reasonOf } from "@/api/errors";
+import { waitsForInternet } from "@/api/online";
 import { ComingSoon, OfflineLine, QuietEmpty, RowsSkeleton, StillTrying, T, useWordFit, WaitingForInternet } from "@/ds";
 import { LoadSwap, Press, presets, useFromRow, useGrowIn, useMotionTier } from "@/motion";
 import { layout, space, PageField, useTheme, type as scale } from "@/theme";
@@ -373,7 +374,7 @@ export function QuietError({ what = "this", error, onRetry, testID = "load-error
  * `missing` for a page that is not there (404), and QuietError otherwise.
  */
 export function Loads<D>({ q, skeleton, what, soon, missing, children }: { q: UseQueryResult<D>; skeleton?: React.ReactNode; what?: string; soon?: string; /** Shown when the server answers "not found" (and `soon` is not set). */ missing?: React.ReactNode; children: (data: D) => React.ReactNode }) {
-  const waiting = q.data === undefined && !q.isError && q.fetchStatus === "paused";
+  const waiting = waitsForInternet(q);
   let body: React.ReactNode = null;
   const notFound = q.error instanceof ApiFailure && q.error.code === "not_found";
   if (q.data !== undefined) body = children(q.data);

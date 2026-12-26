@@ -3,8 +3,8 @@ import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
-import { Button, Chips, Field, ProgressLine, Row, RowList, screenList, SwitchRow, T } from "@/ds";
-import { EmptyState, LoadError, Screen, useListSlot } from "../ui";
+import { Button, Chips, Field, ProgressLine, Row, RowList, RowsSkeleton, screenList, SwitchRow, T } from "@/ds";
+import { EmptyState, NotLoaded, Screen, useListSlot } from "../ui";
 import { haptic } from "@/lib/haptics";
 import { Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
@@ -54,8 +54,8 @@ function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) 
   const students = useStudents();
   const cohorts = useCohorts();
   const members = useStudents({ cohort: d.cohortId ?? "__none__" });
-  /** A batch was picked and its students are not here yet: no count, and nobody from the batch before. */
-  const joining = mode === "cohort" && !!d.cohortId && members.data === undefined && !members.isError;
+  /** The list this step reads: the picked batch's students, or everyone. Not here yet: no count, and nobody from the batch before. */
+  const from = mode === "students" ? students : d.cohortId ? members : cohorts;
   const picked = new Set(d.recipients.map((r) => r.userId));
   const n = search.trim().toLowerCase();
   const list = (students.data?.items ?? []).filter((r) => !n || `${r.name} ${r.rollNumber ?? ""}`.toLowerCase().includes(n));
@@ -68,9 +68,10 @@ function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) 
   }, [mode, d.cohortId, memberIds]);
   const after = (
     <View style={{ gap: space[4], paddingTop: space[4] }}>
-      <T v="small" tone="muted" num accessibilityLiveRegion="polite" testID="issue-count">
-        {joining ? "Loading the students of this batch" : d.recipients.length ? `${plural(d.recipients.length, "certificate")} to issue` : "Nobody picked yet"}
-      </T>
+      <NotLoaded q={from} what={from === cohorts ? "the batches" : from === members ? "the students of this batch" : "the students"} loading={from === members ? <T v="small" tone="muted">Loading the students of this batch</T> : <RowsSkeleton rows={4} />} />
+      {from.data === undefined && !d.recipients.length ? null : <T v="small" tone="muted" num accessibilityLiveRegion="polite" testID="issue-count">
+        {d.recipients.length ? `${plural(d.recipients.length, "certificate")} to issue` : "Nobody picked yet"}
+      </T>}
       <LowAttendance d={d} />
     </View>
   );
@@ -158,8 +159,8 @@ function Preview({ d }: { d: Draft }) {
   };
   return (
     <View style={{ gap: space[3] }}>
-      {q.error && !q.data ? (
-        <LoadError what="the preview" error={q.error} onRetry={() => void q.refetch()} />
+      {!q.data && !q.isFetching ? (
+        <NotLoaded q={q} what="the preview" />
       ) : (
         <CertPreviewBlock drawing={q.data} loading={q.isFetching} label={`Certificate for ${who?.name ?? "the student"}: ${d.title || "no title yet"}`} />
       )}

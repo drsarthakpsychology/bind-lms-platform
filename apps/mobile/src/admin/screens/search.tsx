@@ -6,7 +6,7 @@ import { Pressable, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Row, RowList, RowsSkeleton, Section, T } from "@/ds";
-import { EmptyState } from "../ui";
+import { EmptyState, NotLoaded } from "../ui";
 import { Press } from "@/motion";
 import { layout, space, type as scale, useTheme } from "@/theme";
 import { useCohorts, usePeople, useStudents } from "../api";
@@ -46,7 +46,8 @@ export function AdminSearchScreen() {
   const cohorts = useCohorts();
   const term = q.trim();
   const hits = React.useMemo(() => adminHits(term, students.data?.items ?? [], people.data?.items ?? [], cohorts.data?.items ?? []), [term, students.data, people.data, cohorts.data]);
-  const loading = students.isLoading || people.isLoading || cohorts.isLoading;
+  // A list that is not here (loading, offline, failed) must not read as "Nothing found".
+  const missing = [students, people, cohorts].find((x) => x.data === undefined);
   const any = hits.students.length + hits.people.length + hits.cohorts.length > 0;
   return (
     <View testID="admin-search" style={{ flex: 1, backgroundColor: c.bg, paddingTop: insets.top }}>
@@ -110,8 +111,8 @@ export function AdminSearchScreen() {
               </Section>
             ) : null}
           </>
-        ) : loading ? (
-          <RowsSkeleton rows={4} />
+        ) : missing ? (
+          <NotLoaded q={missing} what="the lists" loading={<RowsSkeleton rows={4} />} />
         ) : (
           <EmptyState mood="puzzled" title="Nothing found" body={`No student, person or batch matches "${term}".`} testID="admin-search-empty" />
         )}

@@ -6,7 +6,7 @@ import { openLink } from "@/lib/open";
 import { View } from "react-native";
 
 import { ApiFailure, isClosed } from "@/api/errors";
-import { useOffline } from "@/api/online";
+import { recheckNow, useOffline, waitsForInternet } from "@/api/online";
 import { config } from "@/lib/config";
 import { dur, LoadSwap, OFFLINE_LINE, STILL_TRYING } from "@/motion";
 import { space, useTheme } from "@/theme";
@@ -71,9 +71,10 @@ export function StillTrying({ failed }: { failed: boolean }) {
 /**
  * Opened offline on something never loaded before: one calm line, never an
  * error. It opens by itself when the internet is back (the read is waiting).
+ * Try now checks the connection at once: a waiting read goes on only when the phone counts as online again.
  */
 export function WaitingForInternet({ onRetry }: { onRetry: () => void }) {
-  return <EmptyState soch="offline" mood="wait" title="This opens when you are back online" body="Everything you opened before is saved on this phone." action={{ label: "Try now", onPress: onRetry }} testID="waiting-online" />;
+  return <EmptyState soch="offline" mood="wait" title="This opens when you are back online" body="Everything you opened before is saved on this phone." action={{ label: "Try now", onPress: () => void (recheckNow(), onRetry()) }} testID="waiting-online" />;
 }
 
 /**
@@ -85,7 +86,7 @@ export function WaitingForInternet({ onRetry }: { onRetry: () => void }) {
 export function Loaded<T>({ q, skeleton, what, soon, children }: { q: UseQueryResult<T>; skeleton?: React.ReactNode; what?: string; /** The server may not have this route yet: a 404 means "coming soon", not an error. A string is the website page that has it. */ soon?: boolean | string; children: (data: T) => React.ReactNode }) {
   let body: React.ReactNode = null;
   // Offline with nothing saved: the read waits for the internet (React Query "paused").
-  const waiting = q.data === undefined && !q.isError && q.fetchStatus === "paused";
+  const waiting = waitsForInternet(q);
   if (q.data !== undefined) body = children(q.data);
   else if (waiting) body = <WaitingForInternet onRetry={() => void q.refetch()} />;
   else if (q.isError) {

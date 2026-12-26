@@ -9,8 +9,8 @@ import { DateField } from "@/admin/date-field";
 import { FinderLink, ListFinder, useListFind } from "@/admin/finder";
 import { ActionBar, FilterChips, Quiet, SelectRow, SmallButton } from "@/admin/kit";
 import { guarded, useAdminRole } from "@/admin/role";
-import { ApiFailure, messageOf, reasonOf } from "@/api/errors";
-import { EmptyState, Footer, LockLine, Pinned, Screen, SlotRows } from "@/admin/ui";
+import { ApiFailure, messageOf } from "@/api/errors";
+import { EmptyState, Footer, LockLine, NotLoaded, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { Button, Field, Label, RowsSkeleton, screenList, Sheet, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Press } from "@/motion";
@@ -153,7 +153,7 @@ export function assignMissing(o: { userIds: string[]; mode: Mode; sessionIds: st
   return null;
 }
 
-function MarkPart({ o, loading, from, to, setRange }: { o: AssignOptions; /** Other dates are loading: the students stay, the classes wait. */ loading: boolean; from: string; to: string; setRange: (from: string, to: string) => void }) {
+function MarkPart({ o, wait, from, to, setRange }: { o: AssignOptions; /** Other dates are not here yet: the students stay, and this stands where the classes go. */ wait: React.ReactNode | null; from: string; to: string; setRange: (from: string, to: string) => void }) {
   const { canWrite } = useAdminRole();
   const [step, setStep] = React.useState<"students" | "classes">("students");
   const [users, setUsers] = React.useState<string[]>([]);
@@ -342,10 +342,10 @@ function MarkPart({ o, loading, from, to, setRange }: { o: AssignOptions; /** Ot
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <Label>Classes</Label>
             <View style={{ flex: 1 }} />
-            {sessions.length && !loading ? <FinderLink label={`Pick all ${sessions.length}`} onPress={() => setSessionIds(sessions.map((s) => s.id))} testID="online-classes-all" /> : null}
+            {sessions.length && !wait ? <FinderLink label={`Pick all ${sessions.length}`} onPress={() => setSessionIds(sessions.map((s) => s.id))} testID="online-classes-all" /> : null}
           </View>
-          {loading ? (
-            <RowsSkeleton rows={4} />
+          {wait ? (
+            wait
           ) : sessions.length ? (
             <View>
               {sessions.map((s) => (
@@ -386,16 +386,14 @@ export function AdminOnlineScreen() {
   const cohortId = useBatchShown(q.data);
   return (
     <Screen listSlot testID="admin-online" title="Mark online" onRefresh={refresh} refreshing={refreshing}>
-      {q.isError && !q.data ? (
-        <EmptyState title="Could not load. Pull to try again." body={reasonOf(q.error)} testID="online-error" />
-      ) : !d ? (
-        <ClinicRequestsSkeleton />
+      {!d ? (
+        <NotLoaded q={q} what="the classes" loading={<ClinicRequestsSkeleton />} />
       ) : !d.ready ? (
         NOT_SET_UP
       ) : (
         <View style={{ gap: space[4] }}>
           {d.cohorts.length > 1 && cohortId ? <Pills label="Batch" value={cohortId} onChange={(id) => cohortStore.set({ id })} options={d.cohorts} testID="online-cohort" /> : null}
-          {d.cohortId === cohortId ? <MarkPart key={`m-${cohortId}`} o={d} loading={!q.data} from={range.from} to={range.to} setRange={(from, to) => setRangeState({ from, to })} /> : <ClinicRequestsSkeleton />}
+          {d.cohortId === cohortId ? <MarkPart key={`m-${cohortId}`} o={d} wait={q.data ? null : <NotLoaded q={q} what="the classes" loading={<RowsSkeleton rows={4} />} />} from={range.from} to={range.to} setRange={(from, to) => setRangeState({ from, to })} /> : <NotLoaded q={q} what="the classes" loading={<ClinicRequestsSkeleton />} />}
         </View>
       )}
     </Screen>

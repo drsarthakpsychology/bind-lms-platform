@@ -4,6 +4,7 @@ import { View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 
 import { isClosed, reasonOf } from "@/api/errors";
+import { waitsForInternet } from "@/api/online";
 import { Button, Label, RowList, RowsSkeleton, StillTrying, Stone, T, useBigText } from "@/ds";
 import { LoadSwap, RollingNumber, useFill } from "@/motion";
 import { fonts, layout, space, useTheme, type Area } from "@/theme";
@@ -59,7 +60,7 @@ export function QuietNote({ title, body, action, testID }: { title: string; body
  * rises in), but a failure is a quiet stone, never a sticker.
  */
 export function Load<D>({ q, skeleton, what, children }: { q: UseQueryResult<D>; skeleton?: React.ReactNode; what?: string; children: (data: D) => React.ReactNode }) {
-  const waiting = q.data === undefined && !q.isError && q.fetchStatus === "paused";
+  const waiting = waitsForInternet(q);
   let body: React.ReactNode = null;
   if (q.data !== undefined) body = children(q.data);
   else if (waiting) body = <QuietNote testID="waiting-online" title="This opens when you are back online" body="Everything you opened before is saved on this phone." action={{ label: "Try now", onPress: () => void q.refetch() }} />;

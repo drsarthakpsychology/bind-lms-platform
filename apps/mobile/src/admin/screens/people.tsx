@@ -153,7 +153,11 @@ function Pipeline({ initialView, picked, setPicked, sheet, setSheet }: { initial
   // The filter, its counts and the notices stay while another view loads; the rows never do.
   const last = useLastAnswer(q.data);
   const isServer = (d: PeopleList) => !!d.counts && Object.keys(d.counts).length > 0;
-  const count = (v: PeopleView) => (!last ? 0 : isServer(last) ? (last.counts?.[v] ?? 0) : last.items.filter((p) => inPeopleView(p, v)).length);
+  // The server counts every view. An older one does not: then only the rows here are counted, and only for the views they cover.
+  const count = (v: PeopleView) => {
+    if (last && isServer(last)) return last.counts?.[v] ?? 0;
+    return q.data && (view === "all" || view === v) ? q.data.items.filter((p) => inPeopleView(p, v)).length : undefined;
+  };
   return (
     <>
     {last ? (
