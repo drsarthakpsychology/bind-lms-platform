@@ -170,6 +170,22 @@ Any day, everyone together, problems fixed live, one message. AI checks and Kavy
 
 A quiet line after heavy cases, a warm up before OPD, a case taking helper, spoken notes, a study timer, a first day poster, making a PDF from photos.
 
+## The look he chose
+
+26 December 2026, after using three combined versions. The working model is being made; this part says what was picked.
+
+| Screen | Chosen |
+| --- | --- |
+| Skin, Today, Kavya’s Today | Mix 1, "One clear card": warm page, white cards on a soft shadow, one blue card for now |
+| OPD day | Mix 2: the path, running late, can’t come, steps to the room, send papers, I have reached, then I have left |
+| Medicine | Mix 2 |
+| Practise | Mix 3, with the answers one below another as in an exam |
+| When in doubt | Look 2 "Card on top" before look 4 "Blocks" |
+
+- The first thing on Today is always the next OPD or session with its time. More than one: swipe sideways.
+- **Everything is connected.** An action on one screen changes every other place it belongs to, for the student and for Kavya. What a person needs next stands on Today itself: after I have reached comes I have left, and after entering a session comes Leave, on the same button.
+- **Large text** must never push things over each other. Words grow fully, titles and huge numbers only a little, and things go one below another.
+
 ## Round four: where things live
 
 These win over anything earlier in this file. Answered by Kavya on 26 December 2026.
@@ -616,7 +632,7 @@ Also allowed: Apple and Google design guides, published research, real screens o
 
 ## Still open
 
-- [ ] Which look wins, after he taps through all four
+- [ ] His yes to the one combined look
 - [ ] Making the project code private. Kavya will say when, near the end
 
 ## Changes
@@ -625,3 +641,4 @@ Also allowed: Apple and Google design guides, published research, real screens o
 | --- | --- | --- |
 | 26 December 2026 | First version | 382 answers from Kavya in three rounds |
 | 26 December 2026 | Round four added: homes, reflections, points, notices | 56 more answers |
+| 26 December 2026 | The look was chosen: mix 1, with parts of mix 2 and 3 | Kavya tried them all |
