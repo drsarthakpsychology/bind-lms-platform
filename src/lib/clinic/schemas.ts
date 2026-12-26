@@ -7,6 +7,7 @@ const uuid = z.string().uuid();
 const date = z.string().refine(isDate, "date");
 const time = z.string().regex(TIME_RE);
 const kind = z.enum(["opd_morning", "opd_evening", "class", "online_class", "early_class", "other"]);
+const sort = z.enum(["discussion", "class", "role_play"]);
 const batch = z.enum(["morning", "evening"]);
 const text = (max: number) => z.string().trim().max(max);
 const link = z
@@ -68,6 +69,7 @@ export const sessionSchema = z.object({
   start: time,
   end: time,
   kind,
+  sort: sort.optional(),
   title: text(120).min(1),
   place: text(200).nullable().optional(),
   onlineLink: link.nullable().optional(),
@@ -85,6 +87,7 @@ export const sessionPatchSchema = z.object({
   start: time.optional(),
   end: time.optional(),
   kind: kind.optional(),
+  sort: sort.optional(),
   title: text(120).min(1).optional(),
   place: text(200).nullable().optional(),
   onlineLink: link.nullable().optional(),

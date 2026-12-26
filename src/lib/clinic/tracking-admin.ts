@@ -4,6 +4,7 @@ import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicCheckOutAllBody, Cl
 import { ApiFail } from "@/lib/app-api/respond";
 import { liveAttendance, liveRows, onlineToInPerson } from "./admin";
 import { adminCohort, assertSandbox, chunk, cohortStudents, loadBundle, must, todayOf, type Db, type Person } from "./data";
+import { tellAfterStart, undoStart } from "./session-steps";
 import { backTo, keepOldMarks, type Mark } from "./old-marks";
 import { assertPapersFirst } from "./papers-first";
 import { newSecret } from "./qr";
@@ -63,6 +64,10 @@ export async function setTracking(db: Db, sessionId: string, body: ClinicTrackin
   const stamp = new Date(now).toISOString();
   if (body.action === "end") return endSession(db, row, actor, now, body.at);
   if (body.action === "reopen") return reopenSession(db, row, actor, now);
+  if (body.action === "undo_start") {
+    await undoStart(db, row);
+    return liveAttendance(db, sessionId, now);
+  }
   // Ended: only Reopen takes scans again (so End's sign-outs are cleared the same way every time).
   if (t.endedAt && body.action !== "stop") throw new ApiFail("conflict", "This session has ended. Press Reopen first.", { reason: "ended" });
   if (body.action === "start") {
@@ -82,6 +87,8 @@ export async function setTracking(db: Db, sessionId: string, body: ClinicTrackin
       const r = await db.from("clinic_session_secrets").insert({ session_id: sessionId, secret: newSecret(), opened_by: actor });
       if (r.error && r.error.code !== "23505") must(r, null);
     }
+    // Students hear it after 10 seconds, when it still runs (off until switched on).
+    tellAfterStart(db, sessionId);
   } else if (body.action === "stop") {
     if (!t.startedAt) throw new ApiFail("conflict", "Tracking has not started.");
     if (!t.stoppedAt) wrote(await db.from("clinic_sessions").update({ tracking_stopped_at: stamp, tracking_stopped_by: actor }).eq("id", sessionId).is("tracking_stopped_at", null), null);

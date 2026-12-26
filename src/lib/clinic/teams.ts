@@ -426,7 +426,7 @@ export const MAX_TEAM_MESSAGE = 1000;
 export const MAX_TEAM_SUBJECT = 140;
 
 /** Web-only: the admin writes one message to every member of a team. */
-export type TeamMessageBody = { cohortId: string; teamId: string; subject?: string; text: string };
+export type TeamMessageBody = { cohortId: string; teamId: string; subject?: string; text: string; /** An email too, only when the admin switched it on. */ alsoEmail?: boolean };
 /** How the send went, in students: `notified` have the notice, `failed` do not, `total` the team's size. */
 export type TeamMessageResult = { notified: number; failed: number; total: number };
 
@@ -451,11 +451,9 @@ export async function messageTeam(db: Db, body: TeamMessageBody, actor: string):
   const members = must(await db.from("clinic_team_members").select("user_id").eq("cohort_id", cohortId).eq("team_id", team.id), [] as { user_id: string }[]);
   if (!members.length) throw new ApiFail("conflict", "This team has no students to message.");
   const title = subject || `Your OPD team: ${team.name}`;
-  // In-app bell + phone push + email in one send, so a team message reaches
-  // every member in the app and in their inbox (notifyClinicResult alone would
-  // skip the email).
+  // In-app bell and phone push, and an email only when it was switched on (Kavya, 26 Dec 2026).
   const html = `${textToHtml(text)}<p><a href="${appUrl()}/opd">Open your schedule</a></p>`;
-  const result = await sendNotifications({ userIds: members.map((m) => m.user_id), title, html, type: "message", sentBy: actor, alsoEmail: true });
+  const result = await sendNotifications({ userIds: members.map((m) => m.user_id), title, html, type: "message", sentBy: actor, alsoEmail: body.alsoEmail === true });
   // Nobody got it: say why, never "sent to 0". A stop part way still counts who it reached.
   if (result.error && !result.created) throw new ApiFail(result.needsDbStep ? "unavailable" : "server_error", result.error);
   if (result.error) console.error("messageTeam: stopped part way:", result.error);

@@ -5,6 +5,7 @@ import { isUuid, manualMarkSchema } from "@/lib/clinic/schemas";
 import { isOpdKind } from "@/lib/clinic/scannable";
 import { mayApprove } from "@/lib/clinic/papers/records";
 import { liveAttendance, manualMark } from "@/lib/clinic/admin";
+import { withSteps } from "@/lib/clinic/session-steps";
 import { liveDay } from "@/lib/clinic/session-leave";
 import type { ClinicLiveAttendance } from "@/lib/app-api/contract";
 
@@ -13,7 +14,8 @@ export const runtime = "nodejs";
 /** GET /api/app/v1/clinic/admin/sessions/:id/attendance: who is in, out, late, missing, on leave. */
 export const GET = appRoute<{ id: string }>({ auth: "admin" }, async ({ user, params }): Promise<ClinicLiveAttendance> => {
   if (!isUuid(params.id)) throw new ApiFail("not_found");
-  const live = await liveAttendance(clinicDb(), params.id, Date.now());
+  const now = Date.now();
+  const live = await withSteps(clinicDb(), await liveAttendance(clinicDb(), params.id, now), now);
   // What students tapped stands beside the marks, never inside them. The list never fails because of it.
   const life = await liveDay(clinicDb(), live).catch(() => undefined);
   const answer = life ? { ...live, life } : live;

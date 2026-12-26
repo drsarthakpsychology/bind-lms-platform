@@ -63,7 +63,7 @@ async function freeFrom(db: Db, userId: string, row: SessionRow): Promise<number
 }
 
 /** The class, for a student of its batch. OPD and cancelled classes are refused in words. */
-async function classFor(db: Db, userId: string, sessionId: string): Promise<SessionRow> {
+export async function classFor(db: Db, userId: string, sessionId: string): Promise<SessionRow> {
   const [row, member] = await Promise.all([sessionOf(db, sessionId), db.from("cohort_members").select("cohort_id").eq("user_id", userId)]);
   const mine = must(member as Res<{ cohort_id: string }[]>, []).map((m) => m.cohort_id);
   if (!row || !row.cohort_ids.some((c) => mine.includes(c))) throw new ApiFail("not_found", "That class was not found.");

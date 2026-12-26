@@ -131,7 +131,7 @@ export async function getMyAttendance(db: Db, userId: string, cohort: string | n
   const list = mySessions(ctx.b, userId, ctx.b.sessions.filter((s) => s.date <= today), now)
     .filter((s) => s.required || s.my.inAt || s.my.status === "on_leave")
     .reverse();
-  return { v: 1, cohortId: ctx.cohortId, summary: summaryOf(list), sessions: list };
+  return { v: 1, cohortId: ctx.cohortId, summary: summaryOf(list, ctx.b.sessionsOnly), sessions: list };
 }
 
 /* -------------------------------------------------------------- scan */

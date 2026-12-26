@@ -170,7 +170,7 @@ export type {
   ClinicRoundLiveEdit,
 } from "@/lib/app-api/contract";
 
-import type { ClinicBatch, ClinicKind, ClinicSeats } from "@/lib/app-api/contract";
+import type { ClinicBatch, ClinicKind, ClinicSort, ClinicSeats } from "@/lib/app-api/contract";
 
 export const CLINIC_KINDS: readonly ClinicKind[] = ["opd_morning", "opd_evening", "class", "online_class", "early_class", "other"];
 export const CLINIC_BATCHES: readonly ClinicBatch[] = ["morning", "evening"];
@@ -191,6 +191,8 @@ export type SlotRow = {
   valid_from: string | null;
   valid_to: string | null;
   active: boolean;
+  /** Discussion, Class or Role play, once chosen. Absent before 2026_12_27_live.sql. */
+  sort?: ClinicSort | null;
   /** Days this slot never makes again (removed sessions). Absent before the 2026_12_13 clinic_skip_dates step. */
   skip_dates?: string[];
 };
@@ -211,6 +213,7 @@ export type SessionRow = {
   origin: "timetable" | "one_off";
   note: string | null;
   moved_from: string | null;
+  sort?: ClinicSort | null;
 };
 
 export type DayNoteRow = { id: string; cohort_id: string; date: string; note: string };

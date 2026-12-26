@@ -11,6 +11,7 @@ import { isHiddenAccount } from "@/lib/people/hidden";
 import { isOpen, markOf, myStatus, sessionTimes, summarize } from "./attendance";
 import { quotaOf, toVisit, visitTally } from "./cases";
 import { approvedLeaveMap, balance, daysOffCovers, earlyLeaveMap, type DaysOffRow } from "./leave";
+import { switchOn } from "@/lib/ops/app-settings";
 import { mergeToMark } from "./opd-to-mark";
 import { localDate } from "./time";
 import { isEnded } from "@/lib/cohorts/ended";
@@ -217,6 +218,8 @@ export type Bundle = {
   sentVisits?: ReadonlyMap<string, "waiting" | "back">;
   /** The first day an admin picked for a student (src/lib/cohorts/joining.ts): nothing before it counts as missed. Someone with none picked is not in it. Empty when unreadable. */
   joined?: ReadonlyMap<string, string>;
+  /** The switch "Attendance counts sessions only" is on: OPD days are left out of the percentage (they are counted in cases). */
+  sessionsOnly?: boolean;
 };
 
 export async function loadBundle(db: Db, cohortId: string, userId?: string, opts: { now?: number } = {}): Promise<Bundle> {
@@ -245,8 +248,8 @@ export async function loadBundle(db: Db, cohortId: string, userId?: string, opts
   const online = await marksForBundle(db, cohortId, userId, sessionById, att, opts.now ?? Date.now());
   const daysOff = await approvedDaysOff(db, cohortId, userId);
   const sentVisits = await openSubmissions(db, cohortId, userId);
-  const joined = await joinDays(db, cohortId, userId);
-  return { cohortId, settings, sessions, sessionById, att, leaves: leaves.filter((l) => l.kind !== "missed"), assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff, sentVisits, joined };
+  const [joined, sessionsOnly] = await Promise.all([joinDays(db, cohortId, userId), switchOn("attendance_sessions_only")]);
+  return { cohortId, settings, sessions, sessionById, att, leaves: leaves.filter((l) => l.kind !== "missed"), assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff, sentVisits, joined, ...(sessionsOnly ? { sessionsOnly } : {}) };
 }
 
 /** The picked first days in the batch. Never fails a read: unreadable means every day counts, as before. */
@@ -382,9 +385,9 @@ export function mySessions(b: Bundle, userId: string, sessions: readonly Session
   });
 }
 
-/** The summary for a list of my sessions: the one shared count. */
-export function summaryOf(list: readonly ClinicMySession[]) {
-  return summarize(list.map((s) => ({ status: s.my.status, required: s.required, minutes: s.my.minutes, late: s.my.late, earlyLeaveAt: s.my.earlyLeaveAt, online: s.my.online })));
+/** The summary for a list of my sessions: the one shared count. `sessionsOnly` (Bundle.sessionsOnly): discussions and classes count, an OPD day does not. */
+export function summaryOf(list: readonly ClinicMySession[], sessionsOnly = false) {
+  return summarize((sessionsOnly ? list.filter((s) => !s.batch) : list).map((s) => ({ status: s.my.status, required: s.required, minutes: s.my.minutes, late: s.my.late, earlyLeaveAt: s.my.earlyLeaveAt, online: s.my.online })));
 }
 
 /** One student's published OPD visits, with their state. */
@@ -470,7 +473,7 @@ export function trackerRow(b: Bundle, p: { userId: string; name: string | null; 
     name: p.name,
     roll: p.roll,
     batch: batchOf(b, p.userId),
-    attendance: summaryOf(mySessions(b, p.userId, past, now)),
+    attendance: summaryOf(mySessions(b, p.userId, past, now), b.sessionsOnly),
     leave: balanceOf(b, p.userId),
     cases: quotaFor(b, p.userId, visits),
     visits: visitTally(visits),
