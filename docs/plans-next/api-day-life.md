@@ -51,7 +51,7 @@ Answers the same as GET. `clientId` is one for each tap, the same on every try. 
 
 ```json
 { "sessionId": "5e5e...", "title": "Case discussion", "at": "2026-12-16T06:30:00.000Z", "already": false, "early": true, "reason": "Travel", "minutes": 58,
-  "message": "You left at 12 pm. The admin sees your reason." }
+  "message": "You left at 12:00 pm. The admin sees your reason." }
 ```
 
 Refusals in `details.reason`: `reason_needed` (with `freeFrom`), `not_in`, `closed` (an hour after the end), `not_ready`. Scanning out works as before.
