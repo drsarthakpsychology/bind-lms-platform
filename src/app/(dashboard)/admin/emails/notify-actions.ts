@@ -12,6 +12,7 @@ export async function sendNotificationAction(input: {
   title: string;
   html: string;
   alsoEmail: boolean;
+  askRead?: boolean;
 }): Promise<NotifyReport> {
   // Sandbox-aware: in test mode sendNotifications reaches only the test student.
   const me = await requireSuperAdminSandbox();
@@ -25,7 +26,7 @@ export async function sendNotificationAction(input: {
       ids = ids.concat((data ?? []).map((d) => d.id as string));
     }
   }
-  const res = await sendNotifications({ userIds: ids, title: input.title, html: input.html, sentBy: me.id, alsoEmail: input.alsoEmail });
+  const res = await sendNotifications({ userIds: ids, title: input.title, html: input.html, sentBy: me.id, alsoEmail: input.alsoEmail, askRead: input.askRead });
   revalidatePath("/admin/emails");
   return res;
 }

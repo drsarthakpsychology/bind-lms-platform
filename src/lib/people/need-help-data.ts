@@ -99,7 +99,7 @@ async function clinicReasons(students: readonly RosterRow[], members: readonly M
       const past = b.sessions.filter((s) => s.date <= today);
       const needed = minOf(b.settings);
       for (const id of userIds) {
-        const percent = summaryOf(mySessions(b, id, past, now)).percent;
+        const percent = summaryOf(mySessions(b, id, past, now), b.sessionsOnly).percent;
         let cases: string | null = null;
         if (!taking || taking.has(id)) {
           const visits = myVisits(b, id, today);

@@ -3,8 +3,12 @@ import { loadNotifyBatches } from "@/lib/notify/send";
 import { textToHtml } from "@/lib/email/rich-html";
 import { loadRecipientData } from "@/app/(dashboard)/admin/emails/actions";
 import { sendNotificationAction } from "@/app/(dashboard)/admin/emails/notify-actions";
+import { audienceOf, targetOf, targetOk, targetShape } from "@/lib/notify/audience";
+import { schedule } from "@/lib/notify/scheduled";
 import { ApiFail } from "@/lib/app-api/respond";
 import { appRoute } from "@/lib/app-api/route";
+import { scopeForProfile } from "@/lib/test-mode/server";
+import { TEST_MODE_REFUSED } from "@/lib/test-mode/rules";
 import { uuid } from "@/lib/app-api/schemas";
 import { once } from "@/lib/idempotency";
 import type { AdminMessages, AdminSendResult } from "@/lib/app-api/contract-practise-admin";
@@ -30,38 +34,41 @@ const legacy = z.object({ userIds: z.array(uuid).min(1).max(5000), title: z.stri
 
 const current = z
   .object({
-    to: z.enum(["everyone", "cohort", "course", "student", "students"]),
-    toId: uuid.optional(),
-    userIds: z.array(uuid).max(5000).optional(),
+    ...targetShape,
     title: z.string().trim().min(1).max(140),
     body: z.string().trim().min(1).max(10_000),
     alsoEmail: z.boolean().optional(),
+    /** Goes tomorrow at 9 instead of now. */
+    when: z.enum(["now", "tomorrow_9"]).optional(),
+    /** Ask for "I have read it". */
+    askRead: z.boolean().optional(),
   })
-  .refine((b) => (b.to === "students" ? Boolean(b.userIds?.length) : b.to === "everyone" || Boolean(b.toId)), { path: ["toId"] });
+  .refine(targetOk, { path: ["toId"] });
 
-const schema = z.union([current, legacy.transform((b) => ({ to: "students" as const, toId: undefined, userIds: b.userIds, title: b.title, body: b.text, alsoEmail: b.alsoEmail }))]);
+const schema = z.union([current, legacy.transform((b) => ({ to: "students" as const, toId: undefined, date: undefined, batch: undefined, when: undefined, askRead: undefined, userIds: b.userIds, title: b.title, body: b.text, alsoEmail: b.alsoEmail }))]);
 
 /**
  * POST /api/app/v1/admin/messages: a bell notice (and phone push, optional
- * email) to one student, picked students, a cohort, a course, or everyone.
- * The recipients are worked out the website's way (loadRecipientData, as the
- * compose tab) and sent with the website's sendNotificationAction (super admin only).
+ * email) to one student, picked students, a cohort, a course, an OPD team, an OPD day, or everyone.
+ * With `when: "tomorrow_9"` it waits for the clock. The recipients are worked out in
+ * one place (src/lib/notify/audience.ts) and sent with the website's sendNotificationAction (super admin only).
  */
 export const POST = appRoute({ auth: "superAdmin", sandbox: true }, async ({ req, user, body, limitWrite }): Promise<AdminSendResult> => {
   const input = await body(schema, 256_000);
   await limitWrite(`app:message:${user.profile.id}`, 10);
   // Header only: `Idempotency-Key`. A double tap on Send must never notify (or email) everyone twice.
   return once({ req, userId: user.profile.id, scope: "admin-message", input }, async (): Promise<AdminSendResult> => {
-    let ids: string[] = [];
-    if (input.to === "student") ids = [input.toId!];
-    else if (input.to === "students") ids = input.userIds ?? [];
-    else {
-      const rec = await loadRecipientData();
-      ids = input.to === "everyone" ? rec.students.map((s) => s.id) : input.to === "cohort" ? (rec.membersByCohort[input.toId!] ?? []) : (rec.enrolledByCourse[input.toId!] ?? []);
-    }
+    const target = targetOf(input);
+    const { ids, label } = await audienceOf(target);
     if (!ids.length) throw new ApiFail("bad_request", "Nobody to send this to.");
-    const r = await sendNotificationAction({ userIds: ids, title: input.title, html: textToHtml(input.body), alsoEmail: Boolean(input.alsoEmail) });
+    if (input.when === "tomorrow_9") {
+      // In test mode only today's sends keep to the test student, so nothing is kept for tomorrow.
+      if ((await scopeForProfile(user.profile))?.as === "admin") throw new ApiFail("forbidden", TEST_MODE_REFUSED);
+      const kept = await schedule({ target, label, title: input.title, body: input.body, alsoEmail: Boolean(input.alsoEmail), askRead: Boolean(input.askRead), by: user.profile.id }, Date.now());
+      return { sent: 0, created: 0, emailed: 0, emailFailed: 0, emailQueued: 0, batchId: null, scheduled: kept };
+    }
+    const r = await sendNotificationAction({ userIds: ids, title: input.title, html: textToHtml(input.body), alsoEmail: Boolean(input.alsoEmail), askRead: Boolean(input.askRead) });
     if (r.error) throw new ApiFail(/Super Admin/.test(r.error) ? "forbidden" : (r as { needsDbStep?: boolean }).needsDbStep ? "unavailable" : "bad_request", r.error);
-    return { sent: r.created, created: r.created, emailed: r.emailed, emailFailed: r.emailFailed, batchId: r.batchId };
+    return { sent: r.created, created: r.created, emailed: r.emailed, emailFailed: r.emailFailed, emailQueued: r.emailQueued ?? 0, batchId: r.batchId, scheduled: null };
   });
 });
