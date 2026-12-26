@@ -119,7 +119,8 @@ describe("the screen", () => {
     post.mockRestore();
     await act(async () => void (await flushJournal()));
     await waitFor(() => expect(screen.queryByText("Kept on this phone, not sent yet")).toBeNull());
-    expect(screen.getAllByText("Secret words from the ward")).toHaveLength(1);
+    // The list is read again from the server after the sending: on a busy machine that takes a moment.
+    expect(await screen.findAllByText("Secret words from the ward")).toHaveLength(1);
     expect((await AsyncStorage.getAllKeys()).filter((k) => k.startsWith("vibha.journal."))).toEqual([]);
   });
 
