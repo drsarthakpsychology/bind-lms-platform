@@ -644,25 +644,32 @@ export type ReviewFilters = { courseFilter?: string | null; assignmentFilter?: s
  * lecture, course, student and files, test accounts left out, then the
  * filters. status: pending | redo | accepted (approved) | rejected | graded
  * (approved or the old returned). Call it only after the admin check.
+ *
+ * `onlyWaiting`: reads only the hand-ins to check and their files (admin Today), and a read that fails is an error, not an empty list.
  */
-export async function loadSubmissionReview({ courseFilter, assignmentFilter, statusFilter, q }: ReviewFilters = {}) {
+export async function loadSubmissionReview({ courseFilter, assignmentFilter, statusFilter, q }: ReviewFilters = {}, opts: { onlyWaiting?: true } = {}) {
   const supabase = await createClient();
   const cols = "id, assignment_id, user_id, text_content, audio_storage_path, status, note, submitted_at, is_late, score, feedback";
   const subsRead = async () => {
-    const run = (c: string) => allRows<Row>(() => supabase.from("submissions").select(c).order("submitted_at", { ascending: false }).order("id"));
+    const run = (c: string) => allRows<Row>(() => (opts.onlyWaiting ? supabase.from("submissions").select(c).eq("status", "pending_review") : supabase.from("submissions").select(c)).order("submitted_at", { ascending: false }).order("id"));
     const full = await run(`${cols}, link_url, link_handle, redo_count, reviewed_at`);
     if (!full.error || !isMissingColumn(full.error)) return full;
     return run(cols);
   };
 
-  const [{ data: submissions }, { data: assignments }, { data: lessons }, { data: courses }, { data: profiles }, { data: files }] = await Promise.all([
-    subsRead(),
+  const subsP = subsRead();
+  const FILE_COLS = "id, submission_id, original_name, storage_path, format";
+  const [{ data: submissions, error: subsError }, { data: assignments }, { data: lessons }, { data: courses }, { data: profiles }, { data: files }] = await Promise.all([
+    subsP,
     supabase.from("assignments").select("id, lesson_id, title, prompt_text, submission_type"),
     supabase.from("lessons").select("id, title, course_id"),
     supabase.from("courses").select("id, title"),
     supabase.from("profiles").select("id, email, name").eq("role", "student"),
-    allRows(() => supabase.from("submission_files").select("id, submission_id, original_name, storage_path, format").order("id")),
+    opts.onlyWaiting
+      ? subsP.then((r) => allRowsIn((r.data ?? []).map((s) => String(s.id)), (c) => supabase.from("submission_files").select(FILE_COLS).in("submission_id", c).order("id")))
+      : allRows(() => supabase.from("submission_files").select(FILE_COLS).order("id")),
   ]);
+  if (opts.onlyWaiting && subsError) throw new Error(subsError.message ?? "Could not read hand-ins.");
 
   const assignmentsById = new Map((assignments ?? []).map((a) => [a.id, a]));
   const lessonsById = new Map((lessons ?? []).map((l) => [l.id, l]));

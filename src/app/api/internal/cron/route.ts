@@ -164,11 +164,13 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       const study = closed ? undefined : await own(async () => (await import("@/lib/reminders/study-run")).runStudyReminders());
       // Calls that start within half an hour: the student and the admin, once.
       const calls = await own(async () => (await import("@/lib/calls/store")).remindCalls((await import("@/lib/clinic/db")).clinicDb(), Date.now()));
+      // Decisions of admin Today whose server stopped before the student was told.
+      const held = await own(async () => (await import("@/lib/notify/hold")).sendDueHeld((await import("@/lib/clinic/db")).clinicDb(), Date.now(), undefined, { clean: true }));
       // Papers missing, the last day of a reflection, a paused student's coming OPD: each once.
       const opdDay = await own(async () => (await import("@/lib/clinic/day-clock")).runDayClock((await import("@/lib/clinic/db")).clinicDb(), Date.now()));
       // A missing database step is reported in the note, not as a failure
       // (this runs every 10 minutes; a crash still answers 500).
-      return cronResponse(task, { ...report, receipts, pushRetry, rounds, points, ...(newPoints ? { newPoints } : {}), study, calls, opdDay, errors: [] });
+      return cronResponse(task, { ...report, receipts, pushRetry, rounds, points, ...(newPoints ? { newPoints } : {}), study, calls, held, opdDay, errors: [] });
     }
     case "task-reminders": {
       // Lecture tasks (every 30 minutes): "due tomorrow" and "due now" to must-do

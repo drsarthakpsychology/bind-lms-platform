@@ -6,6 +6,7 @@ import { loadActivity } from "@/lib/analytics/activity";
 import { latest } from "@/lib/people/presence";
 import { loadOpenFailures } from "@/lib/email/failed";
 import { openComplaintCount } from "@/lib/doubts/data";
+import { followUpsDueNow } from "@/lib/crm/due";
 import { needsReview } from "@/lib/review/triage";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { mergeTodo } from "./clinic-todo";
@@ -38,7 +39,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
   // Query builders only run once awaited: Promise.resolve starts this one now.
   const infraP = Promise.resolve(adminClient.rpc("infra_metrics"));
   const mailP = Promise.all([
-    adminClient.from("crm_contacts").select("email", { count: "exact", head: true }).lte("next_follow_up_at", nowIso),
+    followUpsDueNow(adminClient, nowIso),
     adminClient.from("email_inbound").select("id", { count: "exact", head: true }).is("read_at", null).is("archived_at", null),
     loadOpenFailures(adminClient).then((rows) => ({ count: rows.length })),
   ]);

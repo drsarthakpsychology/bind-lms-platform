@@ -101,9 +101,9 @@ export async function listAdminPeople(admin: SupabaseClient): Promise<AdminPerso
 
 export type AdminFailedEmail = { id: string; to: string; name: string | null; studentId: string | null; subject: string; kind: string; why: string; retryNow: boolean; canResend: boolean; tries: number; at: string };
 
-export async function failedEmails(admin: SupabaseClient): Promise<AdminFailedEmail[]> {
+export async function failedEmails(admin: SupabaseClient, opts: { strict?: true } = {}): Promise<AdminFailedEmail[]> {
   type Row = { id: string; recipient: string; name: string | null; subject: string; template_id: string | null; error_reason: string | null; created_at: string; body_text: string | null };
-  const open = await loadOpenFailures<Row & { status: string }>(admin, 300);
+  const open = await loadOpenFailures<Row & { status: string }>(admin, 300, opts);
   if (!open.length) return [];
   const recips = [...new Set(open.map((f) => f.recipient))].slice(0, 500);
   const [{ data: hist }, { data: copies, error: noHtml }, { data: people }] = await Promise.all([
@@ -224,14 +224,20 @@ export type AdminWallReport = {
   about?: "content" | "person";
   /** The doubt's title, for a report from Doubts. */
   where?: string | null;
+  /** The doubt itself, and the answer when an answer was reported. Missing on older servers. */
+  doubtId?: string;
+  replyId?: string | null;
 };
 
 type ReportRow = { id: string; post_id: string | null; reply_id: string | null; doubt_id?: string | null; doubt_reply_id?: string | null; reported_user_id?: string | null; about?: string | null; reason: string | null; created_at: string };
 
-export async function wallReports(admin: SupabaseClient): Promise<AdminWallReport[]> {
+/** `strict`: a read that fails is an error, not an empty list (admin Today names what it could not read). */
+export async function wallReports(admin: SupabaseClient, opts: { strict?: true } = {}): Promise<AdminWallReport[]> {
   // Before the doubts step is run the new columns do not exist: read the old ones.
   const wide = await admin.from("wall_reports").select("id, post_id, reply_id, doubt_id, doubt_reply_id, reported_user_id, about, reason, status, created_at").eq("status", "open").order("created_at", { ascending: true }).limit(100);
-  const all = ((wide.error ? (await admin.from("wall_reports").select("id, post_id, reply_id, reason, status, created_at").eq("status", "open").order("created_at", { ascending: true }).limit(100)).data : wide.data) ?? []) as ReportRow[];
+  const read = wide.error ? await admin.from("wall_reports").select("id, post_id, reply_id, reason, status, created_at").eq("status", "open").order("created_at", { ascending: true }).limit(100) : wide;
+  if (opts.strict && read.error) throw new Error(read.error.message);
+  const all = (read.data ?? []) as ReportRow[];
   // The class wall is gone (23 Dec 2026): an old report on a wall post has nowhere to lead, so only Doubts ones are listed.
   const list = all.filter((r) => r.doubt_id);
   const ids = (k: "doubt_id" | "doubt_reply_id") => [...new Set(list.map((r) => r[k]).filter(Boolean))] as string[];
@@ -259,7 +265,7 @@ export async function wallReports(admin: SupabaseClient): Promise<AdminWallRepor
     const dr = r.doubt_reply_id ? byDoubtReply.get(String(r.doubt_reply_id)) : null;
     const writer = String((dr ? dr.user_id : d?.user_id) ?? r.reported_user_id ?? "");
     const text = r.doubt_reply_id ? (dr ? dr.body : "(the answer was deleted)") : d ? [d.title, d.body].filter(Boolean).join("\n") : "(the doubt was deleted)";
-    return { ...base, kind: r.doubt_reply_id ? "reply" : "post", text, author: writer ? (nameOf.get(writer) ?? null) : null, authorId: writer || null, source: "doubts", about: r.about === "person" ? "person" : "content", where: d?.title ?? null };
+    return { ...base, kind: r.doubt_reply_id ? "reply" : "post", text, author: writer ? (nameOf.get(writer) ?? null) : null, authorId: writer || null, source: "doubts", about: r.about === "person" ? "person" : "content", where: d?.title ?? null, doubtId: String(r.doubt_id), replyId: r.doubt_reply_id ?? null };
   });
 }
 

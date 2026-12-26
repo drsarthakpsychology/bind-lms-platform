@@ -1,0 +1,76 @@
+import "server-only";
+import type { TodayDone, TodayKind } from "@/lib/app-api/contract-today";
+import { tableMissing } from "@/lib/app-api/devices";
+import { namesOf, type Db } from "@/lib/clinic/data";
+import { instant, localDate } from "@/lib/clinic/time";
+import { DECIDE } from "./cards";
+
+/**
+ * What this admin decided today (India), read from the decisions themselves: whether it was done on
+ * the phone or the website it counts once, and one taken back is not in it. Nothing is stored for it.
+ */
+type Row = Record<string, unknown> & { id: string; user_id: string };
+type Res = { data: Row[] | null; error: { code?: string; message?: string } | null };
+type Source = { kind: TodayKind; table: string; cols: string; by: string | null; at: string; no: readonly string[]; only: readonly string[]; key: (r: Row) => string; back: (r: Row) => TodayDone["takeBack"] };
+
+const request = (source: string) => (r: Row): TodayDone["takeBack"] => ({ path: DECIDE, body: { door: "request", source, id: r.id, decision: "take_back" }, tells: true });
+const none = () => null;
+
+const SOURCES: Source[] = [
+  { kind: "leave", table: "clinic_leave_requests", cols: "id, user_id, kind, status, decided_at", by: "decided_by", at: "decided_at", only: ["approved", "rejected"], no: ["rejected"], key: (r) => `leave:${r.id}`, back: request("leave") },
+  { kind: "leave", table: "clinic_opd_away_ranges", cols: "id, user_id, status, decided_at", by: "decided_by", at: "decided_at", only: ["approved", "declined"], no: ["declined"], key: (r) => `range:${r.id}`, back: request("range") },
+  { kind: "dayChange", table: "clinic_day_requests", cols: "id, user_id, status, decided_at", by: "decided_by", at: "decided_at", only: ["approved", "rejected"], no: ["rejected"], key: (r) => `change:${r.id}`, back: request("change") },
+  { kind: "online", table: "clinic_online_requests", cols: "id, user_id, status, decided_at", by: "decided_by", at: "decided_at", only: ["approved", "declined"], no: ["declined"], key: (r) => `online:${r.id}`, back: request("online") },
+  { kind: "paper", table: "clinic_case_papers", cols: "id, user_id, case_id, status, reviewed_at", by: "reviewer_id", at: "reviewed_at", only: ["approved", "changes_requested", "rejected"], no: ["changes_requested", "rejected"], key: (r) => `paper:${r.id}`, back: none },
+  { kind: "letter", table: "course_requests", cols: "id, user_id, status, decided_at", by: "decided_by", at: "decided_at", only: ["preparing", "ready", "declined"], no: ["declined"], key: (r) => `course:${r.id}`, back: (r) => ({ path: DECIDE, body: { door: "course", id: r.id, decision: "take_back" }, tells: false }) },
+  // A call keeps no name of who wrote it down.
+  { kind: "callAfter", table: "call_bookings", cols: "id, user_id, status, updated_at", by: null, at: "updated_at", only: ["done", "missed"], no: ["missed"], key: (r) => `call:${r.id}`, back: (r) => ({ path: "/admin/calls/decide", body: { id: r.id, action: "undo" }, tells: false }) },
+  { kind: "task", table: "submissions", cols: "id, user_id, status, reviewed_at", by: "reviewed_by", at: "reviewed_at", only: ["approved", "redo", "rejected", "returned"], no: ["redo", "rejected"], key: (r) => `task:${r.id}`, back: none },
+  { kind: "written", table: "answer_reviews", cols: "id, user_id, status, marked_at", by: "marked_by", at: "marked_at", only: ["marked"], no: [], key: (r) => `written:${r.id}`, back: none },
+  { kind: "deletion", table: "app_deletion_requests", cols: "id, user_id, status, handled_at", by: "handled_by", at: "handled_at", only: ["done", "declined"], no: ["declined"], key: (r) => `deletion:${r.id}`, back: none },
+];
+const SHOWN = 100;
+
+/** `failed`: the kinds that could not be read, so the closing line never says too few without saying so. */
+export async function doneToday(db: Db, adminId: string, now: number, keep: (userId: string) => boolean): Promise<{ count: number; items: TodayDone[]; failed: TodayKind[] }> {
+  const from = new Date(instant(localDate(now), "00:00")).toISOString();
+  const failed = new Set<TodayKind>();
+  const all = await Promise.all(
+    SOURCES.map(async (s) => {
+      try {
+        const q = db.from(s.table).select(s.cols);
+        const r = (await (s.by ? q.eq(s.by, adminId) : q).gte(s.at, from).in("status", [...s.only]).order(s.at, { ascending: false }).limit(500)) as Res;
+        if (r.error) throw r.error;
+        return (r.data ?? []).filter((x) => x.kind !== "missed" && keep(x.user_id)).map((r) => ({ s, r }));
+      } catch (e) {
+        // Not in the database yet: nobody can have decided it.
+        if (!tableMissing(e as never)) failed.add(s.kind);
+        return [];
+      }
+    }),
+  );
+  // Several PDFs of one OPD day are decided in one tap.
+  const seen = new Set<string>();
+  const rows = all.flat().filter(({ s, r }) => {
+    if (s.kind !== "paper") return true;
+    const k = `${r.user_id}|${String(r.reviewed_at)}`;
+    return !seen.has(k) && Boolean(seen.add(k));
+  });
+  rows.sort((a, b) => Date.parse(String(b.r[b.s.at])) - Date.parse(String(a.r[a.s.at])));
+  const shown = rows.slice(0, SHOWN);
+  const cases = shown.filter((x) => x.s.kind === "paper").map((x) => String(x.r.case_id));
+  const [names, visits] = await Promise.all([
+    namesOf(db, shown.map((x) => x.r.user_id)).catch(() => new Map<string, { name: string | null; roll: string | null }>()),
+    cases.length ? (db.from("clinic_case_records").select("id, source").in("id", cases) as Promise<{ data: { id: string; source: string }[] | null }>).then((r) => new Set((r.data ?? []).filter((x) => x.source === "opd").map((x) => x.id)), () => new Set<string>()) : new Set<string>(),
+  ]);
+  const items = shown.map(({ s, r }): TodayDone => ({
+    key: s.key(r),
+    kind: s.kind,
+    who: { userId: r.user_id, name: names.get(r.user_id)?.name ?? null, roll: names.get(r.user_id)?.roll ?? null },
+    at: String(r[s.at]),
+    yes: !s.no.includes(String(r.status)),
+    // Only the papers of an OPD day can be taken back; an offline case is decided again on its page.
+    takeBack: s.kind === "paper" ? (visits.has(String(r.case_id)) ? { path: DECIDE, body: { door: "paper", paperId: r.id, decision: "take_back" }, tells: true } : null) : s.back(r),
+  }));
+  return { count: rows.length, items, failed: [...failed] };
+}

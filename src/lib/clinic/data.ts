@@ -245,10 +245,14 @@ export async function loadBundle(db: Db, cohortId: string, userId?: string, opts
     for (const ids of chunk(sessions.map((s) => s.id))) att.push(...(await fetchAll<AttendanceRow>(() => db.from("clinic_attendance").select("*").in("session_id", ids))));
   }
   // Online attendance: held marks whose class is over are written now, so every view counts them.
-  const online = await marksForBundle(db, cohortId, userId, sessionById, att, opts.now ?? Date.now());
-  const daysOff = await approvedDaysOff(db, cohortId, userId);
-  const sentVisits = await openSubmissions(db, cohortId, userId);
-  const [joined, sessionsOnly] = await Promise.all([joinDays(db, cohortId, userId), switchOn("attendance_sessions_only")]);
+  // The others do not wait for it, or for each other.
+  const [online, daysOff, sentVisits, joined, sessionsOnly] = await Promise.all([
+    marksForBundle(db, cohortId, userId, sessionById, att, opts.now ?? Date.now()),
+    approvedDaysOff(db, cohortId, userId),
+    openSubmissions(db, cohortId, userId),
+    joinDays(db, cohortId, userId),
+    switchOn("attendance_sessions_only"),
+  ]);
   return { cohortId, settings, sessions, sessionById, att, leaves: leaves.filter((l) => l.kind !== "missed"), assignments, logs, allowances, quotas, extras, prefs, offline, online, daysOff, sentVisits, joined, ...(sessionsOnly ? { sessionsOnly } : {}) };
 }
 
