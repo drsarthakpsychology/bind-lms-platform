@@ -197,7 +197,8 @@ describe("the shared count in two parts", () => {
       expect(seen.filter((x) => x === "weekly_points")).toHaveLength(1);
       seen.length = 0;
       expect(flat(await loadPoints())).toEqual(whole);
-      expect(seen).toEqual([]);
+      // Only the switch is looked at (kept for a few seconds outside tests).
+      expect(seen.filter((x) => x !== "admin_settings")).toEqual([]);
     } finally {
       vi.useRealTimers();
       shop.kept.clear();

@@ -43,7 +43,7 @@ export type WeekFacts = { hard: number; medium: number; easy: number; /** Days w
 export const NO_FACTS: Readonly<WeekFacts> = { hard: 0, medium: 0, easy: 0, days: 0, cases: 0, attended: 0 };
 
 export type WeekParts = Record<PartKey, number>;
-export type WeekPoints = WeekParts & { total: number; /** The days bits again: the streak reads them. */ mask: number };
+export type WeekPoints = WeekParts & { /** Only with the new rule (v2-rules.ts). */ right?: number; fixed?: number; helping?: number; total: number; /** The days bits again: the streak reads them. */ mask: number };
 
 export const countDays = (mask: number): number => {
   let n = 0;
