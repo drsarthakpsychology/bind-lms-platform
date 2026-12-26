@@ -15,7 +15,7 @@ vi.mock("./prefs", () => ({ loadPrefsMany: async () => h.prefs }));
 
 import { sendPush } from "./push";
 import { postBatch, type ExpoMessage } from "./push-expo";
-import { MAX_AGE_MS, MAX_TRIES, PUSH_RETRY_TABLE, RETRY_GAP_MS, loadPushRetryCounts, retryFailedPushes } from "./push-retry";
+import { MAX_AGE_MS, MAX_TRIES, PUSH_RETRY_TABLE, REMINDER_MAX_AGE_MS, RETRY_GAP_MS, loadPushRetryCounts, retryFailedPushes } from "./push-retry";
 
 const T0 = Date.parse("2026-12-19T10:00:00Z");
 const rows = () => h.db.tables[PUSH_RETRY_TABLE];
@@ -142,6 +142,13 @@ describe("retryFailedPushes (the cron)", () => {
     expect(await retryFailedPushes({ fetchImpl: f as never, now: LATER })).toMatchObject({ gaveUp: 2, tried: 0 });
     expect(f).not.toHaveBeenCalled();
     expect(rows().map((r) => r.reason)).toEqual(["too old to send", "no active phone"]);
+  });
+  it("a reminder is about one moment: after 15 minutes it is not sent late, an ordinary message still is", async () => {
+    const created_at = new Date(LATER - REMINDER_MAX_AGE_MS - 1000).toISOString();
+    rows().push(waiting({ id: "rem", kind: "reminders", created_at }), waiting({ id: "msg", kind: "messages", created_at }));
+    const f = vi.fn(async () => taken());
+    expect(await retryFailedPushes({ fetchImpl: f as never, now: LATER })).toMatchObject({ gaveUp: 1, tried: 1, sent: 1 });
+    expect(rows().map((r) => r.status)).toEqual(["gave_up", "sent"]);
   });
   it("a phone that moved to another recipient on the same row never gets the first student's notice", async () => {
     // tokA was u1's phone when the notice failed; it is now u2's active phone. u2's own message goes to tokB.

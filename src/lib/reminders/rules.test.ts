@@ -81,9 +81,10 @@ describe("OPD today (morning of an OPD day)", () => {
     expect(new Date(at("07:00")).toISOString()).toBe("2026-11-18T01:30:00.000Z");
   });
 
-  it("stays due until the OPD starts, then stops", () => {
-    expect(kinds(f, at("16:59"))).toContain("opdDay");
-    expect(kinds(f, at("17:00"))).not.toContain("opdDay");
+  it("stays due until the 30 minute reminder takes over: a late run never sends both at once", () => {
+    expect(kinds(f, at("16:29"))).toEqual(["opdDay"]);
+    expect(kinds(f, at("16:30"))).toEqual(["sessionSoon"]);
+    expect(kinds(f, at("17:00"))).toEqual([]);
   });
 
   it("an early morning OPD is reminded one hour before it starts", () => {
@@ -125,7 +126,7 @@ describe("30 minutes before a session they must attend", () => {
   });
 
   it("OPD sessions only for the students assigned that day", () => {
-    expect(kinds(facts({ sessions: [opdSession()] , visits: [visit()] }), at("16:35"))).toEqual(["opdDay", "sessionSoon"]);
+    expect(kinds(facts({ sessions: [opdSession()] , visits: [visit()] }), at("16:35"))).toEqual(["sessionSoon"]);
     expect(kinds(facts({ sessions: [opdSession({ required: false, assigned: false, my: { status: "not_required" } })] }), at("16:35"))).toEqual([]);
   });
 
