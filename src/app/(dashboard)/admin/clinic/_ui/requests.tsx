@@ -9,7 +9,7 @@ import { dayShort } from "@/components/clinic/format";
 import { giveDayHref } from "@/lib/admin/today-rows";
 import { StudentLink } from "@/components/admin/student-link";
 import type { Res } from "@/components/clinic/result";
-import type { ClinicRequestDecideBody, ClinicRequestDecideResult, ClinicRequestItem, ClinicRequests, ClinicRequestSection } from "@/lib/app-api/contract";
+import type { ClinicNeedsDay, ClinicRequestDecideBody, ClinicRequestDecideResult, ClinicRequestItem, ClinicRequests, ClinicRequestSection } from "@/lib/app-api/contract";
 import { Block, Empty, Field, More, Rows, RowItem, Status, Tag, btn, control } from "../../_v2/kit";
 
 /**
@@ -31,6 +31,14 @@ const WORD = { waiting: "Waiting", approved: "Approved", declined: "Declined" } 
 export function leavesLine(l: ClinicRequestItem["leaves"]): string | null {
   if (!l) return null;
   return `Uses ${l.uses} ${l.uses === 1 ? "leave" : "leaves"}, ${l.left > 0 ? `${l.left} left` : "none left"}`;
+}
+
+/** Why a student needs a day, and the free day to offer: "OPD cancelled on Mon, 21 Dec. Suggested: Thu, 24 Dec, morning". */
+export function needsDayLine(n: ClinicNeedsDay, day: (d: string) => string): string {
+  const off = n.cancelled ?? [];
+  const other = n.dates.filter((d) => !off.includes(d));
+  const parts = [off.length ? `OPD cancelled on ${off.map(day).join(", ")}` : "", other.length ? `In place of ${other.map(day).join(", ")}` : "", n.suggested ? `Suggested: ${day(n.suggested.date)}, ${n.suggested.batch}` : ""];
+  return parts.filter(Boolean).join(". ");
 }
 
 type Partners = NonNullable<ClinicRequestDecideBody["partners"]>;
@@ -68,10 +76,10 @@ export function Requests({ data, decide, onlineLink }: { data: ClinicRequests; d
               <RowItem key={n.userId} className="flex-row flex-wrap items-center justify-between gap-x-4">
                 <span className="flex min-w-0 flex-col">
                   <StudentLink userId={n.userId}>{n.name ?? "Student"}</StudentLink>
-                  <span className="type-small text-muted-foreground">In place of {n.dates.map(dayShort).join(", ")}</span>
+                  <span className="type-small text-muted-foreground">{needsDayLine(n, dayShort)}</span>
                 </span>
                 {data.canWrite ? (
-                  <Link href={giveDayHref(data.cohortId, n.userId)} className={btn.ink} aria-label={`Give ${n.name ?? "this student"} a day`}>
+                  <Link href={giveDayHref(data.cohortId, n.userId, n.suggested)} className={btn.ink} aria-label={`Give ${n.name ?? "this student"} a day`}>
                     Give a day
                   </Link>
                 ) : null}

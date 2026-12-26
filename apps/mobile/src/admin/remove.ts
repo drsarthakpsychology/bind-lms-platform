@@ -197,5 +197,6 @@ export const removalCalls = {
       onLeft(r.left);
     }
   },
-  decline: (requestId: string) => api.post<{ declined: true }>(`/admin/removal/requests/${enc(requestId)}/decline`, {}),
+  /** The student is told, with the reason when there is one. `warning`: declined, but they were not told. */
+  decline: (requestId: string, reason?: string) => api.post<{ declined: true; warning?: string }>(`/admin/removal/requests/${enc(requestId)}/decline`, reason ? { reason } : {}),
 };

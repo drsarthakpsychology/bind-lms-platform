@@ -466,11 +466,18 @@ export function removeKeeps(row: SessionRow, slot: SlotRow | null, now: number):
   return null;
 }
 
+/** Students are given to this OPD (their live day is on it). */
+async function studentsOnOpd(db: Db, row: SessionRow): Promise<boolean> {
+  const batch = batchOfKind(row.kind);
+  if (!batch) return false;
+  return must(await db.from("clinic_opd_assignments").select("id").in("cohort_id", row.cohort_ids).eq("date", row.date).eq("batch", batch).eq("state", "published").limit(1), [] as { id: string }[]).length > 0;
+}
+
 /**
  * "Remove this session": a mistaken session nobody has a mark on goes for
  * good (students stop seeing it; nobody can be marked absent for it), and its
  * weekly slot never makes that day again. Kept as Cancelled instead when it is
- * open for scans now, or when its slot would make it again and the database step for
+ * open for scans now, when it is an OPD students are given to, or when its slot would make it again and the database step for
  * removed days is not in yet. With a mark or a leave request: refused (cancel
  * it instead). Students are told only when it was still to come and on.
  */
@@ -485,10 +492,11 @@ export async function removeSession(db: Db, id: string, actor: string, now: numb
   // Recorded whenever the step is in, even if the slot would not make that day now (its dates may be stretched later).
   if (!keep && slot && !(await addSkipDates(db, slot, [row.date], now)) && slotRemakes(slot, row.date)) keep = "repeats";
   const upcoming = row.status === "scheduled" && instant(row.date, row.end_time) > now;
-  if (keep) {
+  // An OPD students are given to is cancelled, never deleted: they stay listed until they have another day (./needs-day.ts).
+  if (keep || (await studentsOnOpd(db, row))) {
     if (row.status !== "cancelled") must(await db.from("clinic_sessions").update({ status: "cancelled", updated_at: new Date(now).toISOString() }).eq("id", id), null);
     const notified = upcoming ? await notifySession(db, row, `Cancelled: ${row.title}`, `${row.title} on ${when(row)} is cancelled.`, actor) : 0;
-    return { removed: false, cancelled: true, keptBecause: keep, notified };
+    return { removed: false, cancelled: true, ...(keep ? { keptBecause: keep } : {}), notified };
   }
   if (!(await deleteIfUnmarked(db, id))) throw refused();
   const notified = upcoming ? await notifySession(db, row, `Cancelled: ${row.title}`, `${row.title} on ${when(row)} is cancelled.`, actor) : 0;

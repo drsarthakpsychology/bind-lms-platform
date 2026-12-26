@@ -80,6 +80,12 @@ describe("Requests page, OPD days", () => {
     render(<Requests data={{ ...data({}), needsDay: [{ userId: "u1", name: "Asha Rao", dates: ["2026-12-21"] }] }} decide={vi.fn()} />);
     expect(screen.getByRole("link", { name: "Give Asha Rao a day" }).getAttribute("href")).toBe("/admin/clinic/opd-day?cohort=c1&student=u1");
   });
+
+  it("a cancelled OPD: says so, with the suggested day, and opens the picker on it", () => {
+    render(<Requests data={{ ...data({}), needsDay: [{ userId: "u1", name: "Asha Rao", dates: ["2026-12-21"], cancelled: ["2026-12-21"], suggested: { date: "2026-12-24", batch: "morning" } }] }} decide={vi.fn()} />);
+    expect(screen.getByText(/^OPD cancelled on .*21 Dec.*Suggested: .*24 Dec.*, morning$/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Give Asha Rao a day" }).getAttribute("href")).toBe("/admin/clinic/opd-day?cohort=c1&student=u1&date=2026-12-24&batch=morning");
+  });
 });
 
 describe("Case PDFs", () => {
