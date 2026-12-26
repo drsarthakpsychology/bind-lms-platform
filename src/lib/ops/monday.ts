@@ -19,6 +19,16 @@ export function mondayWords(x: { dbPercent: number | null; badEmails: number | n
   return { title: line.charAt(0).toUpperCase() + line.slice(1), text: `${used} Open Settings to look.`.trim() };
 }
 
+/** How full the database is, in percent. Null when it cannot be read. */
+async function dbFill(db: ReturnType<typeof createAdminClient>): Promise<number | null> {
+  try {
+    const n = ((await db.rpc("infra_metrics")).data as { db_size_bytes?: unknown } | null)?.db_size_bytes;
+    return typeof n === "number" ? pct(n, SUPABASE_DB_LIMIT_BYTES) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function mondayLine(now: number, deps: { db?: ReturnType<typeof createAdminClient>; notify?: (i: NotifyInput) => Promise<NotifyReport> } = {}): Promise<{ sent: number; errors: string[] } | null> {
   const today = localDate(now);
   if (weekday(today) !== 1 || now < instant(today, "09:00") || now > instant(today, "21:00")) return null;
@@ -28,7 +38,7 @@ export async function mondayLine(now: number, deps: { db?: ReturnType<typeof cre
   const had = await db.from("notifications").select("id").eq("batch_id", batchId).limit(1);
   if (had.error || (had.data ?? []).length) return { sent: 0, errors: [] };
   const [dbPercent, bad, clock, people] = await Promise.all([
-    db.rpc("infra_metrics").then((r: { data: unknown; error: unknown }) => { const n = (r.data as { db_size_bytes?: unknown } | null)?.db_size_bytes; return typeof n === "number" ? pct(n, SUPABASE_DB_LIMIT_BYTES) : null; }, () => null),
+    dbFill(db),
     db.from("email_sends").select("id", { count: "exact", head: true }).eq("status", "failed").gte("created_at", new Date(instant(addDays(today, -7), "00:00")).toISOString()),
     loadClock(db, now),
     db.from("profiles").select("id, is_test").eq("role", "admin").neq("status", "blocked"),

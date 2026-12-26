@@ -17,8 +17,9 @@ export const POST = appRoute({ auth: "superAdmin", sandbox: true }, async ({ req
   return once({ req, userId: user.profile.id, scope: "admin-doubt-reply-many", input: b }, async () => {
     const out: AdminReplyManyResult = { sent: [], failed: [] };
     // One after the other: the reply action has its own limit for each minute.
+    const key = req.headers.get("idempotency-key");
     for (const id of ids) {
-      const r = await once({ key: `${req.headers.get("idempotency-key") ?? ""}:${id}`.slice(0, 100), userId: user.profile.id, scope: `admin-doubt-reply:${id}`, input: { text: b.text } }, () => replyFromInbox(id, b.text)).catch((e: unknown) => ({ error: e instanceof Error ? e.message : "Not sent." }));
+      const r = await once({ key: key ? `${id}:${key}`.slice(0, 100) : null, userId: user.profile.id, scope: `admin-doubt-reply:${id}`, input: { text: b.text } }, () => replyFromInbox(id, b.text)).catch((e: unknown) => ({ error: e instanceof Error ? e.message : "Not sent." }));
       if (r.error) out.failed.push({ id, message: r.error });
       else out.sent.push(id);
     }

@@ -191,7 +191,9 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       const reopen = await own(async () => (await import("@/lib/ops/closed-admin")).remindToOpen(Date.now()));
       const monday = await own(async () => (await import("@/lib/ops/monday")).mondayLine(Date.now()));
       const more = [steps, messages, reopen, monday].flatMap((r) => (r && typeof r === "object" && "errors" in r && Array.isArray(r.errors) ? (r.errors as string[]) : []));
-      return cronResponse(task, { ...report, ok: report.ok && !more.length, errors: [...report.errors, ...more], steps, messages, reopen, monday });
+      // They never fail the reminder itself: a message that could not go says why in his list, and stays for the next run.
+      if (more.length) console.warn("start-reminders, beside it:", more.join(" | "));
+      return cronResponse(task, { ...report, steps, messages, reopen, monday });
     }
     case "push-receipts": {
       const [{ checkReceipts }, { retryFailedPushes }] = await Promise.all([import("@/lib/app-api/push-receipts"), import("@/lib/app-api/push-retry")]);

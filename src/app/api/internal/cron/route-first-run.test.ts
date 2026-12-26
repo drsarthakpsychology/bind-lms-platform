@@ -105,9 +105,11 @@ afterEach(() => {
 
 describe("the first exact run after a long silence", () => {
   it("sends no old message to anybody: no bell, no phone notice, no email", async () => {
+    // This day is a Monday: the admin's one line of the week is not old, and comes once however often the clock calls.
+    const weekly = ["boss: Everything is fine"];
     for (const t of TIMERS) await call(t);
-    expect(bell()).toEqual([]);
-    expect(h.pushed).toEqual([]);
+    expect(bell()).toEqual(weekly);
+    expect(h.pushed.map((p) => p.user_id)).toEqual(["boss"]);
     expect(h.posted).toEqual([]);
     expect(h.emails).toBe(0);
     // The old things are put away, so a later run does not bring them back either.
@@ -115,7 +117,7 @@ describe("the first exact run after a long silence", () => {
     expect((db.tables.push_retry as { status: string }[]).map((r) => r.status)).toEqual(["gave_up", "gave_up"]);
     at("15:17");
     for (const t of TIMERS) await call(t);
-    expect(bell()).toEqual([]);
+    expect(bell()).toEqual(weekly);
   });
 });
 

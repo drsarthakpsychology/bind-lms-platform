@@ -363,15 +363,17 @@ export function withNewPoints(old: PointsNow, neu: Weeks2): PointsNow {
 }
 
 /** The old rule until Kavya switches the new one on. */
-async function byRule(old: PointsNow): Promise<PointsNow> {
-  if (!(await switchOn("points_v2"))) return old;
+async function byRule(old: PointsNow, on: Promise<boolean>): Promise<PointsNow> {
+  if (!(await on)) return old;
   return withNewPoints(old, new Map((await sharedNew()).map(([w, m]) => [w, new Map(m)])));
 }
 
 /** Everyone's points, shared. Throws PointsReadError only when there is no good count at all. */
 export const loadPoints = cache(async (): Promise<PointsNow> => {
   try {
-    const points = await byRule(joinPoints(...(await bothParts())));
+    // Asked beside the count, so nobody waits for it.
+    const on = switchOn("points_v2");
+    const points = await byRule(joinPoints(...(await bothParts())), on);
     lastGood = { at: Date.now(), points };
     return points;
   } catch (e) {

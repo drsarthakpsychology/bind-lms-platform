@@ -17,6 +17,9 @@ Type `LiveNumber`. Signed in. An admin may add `?cohort=`. The website has the s
 - `every` is seconds until the next question. The server may raise it. Closed: 60.
 - Student: moves for the student's own things, the travel partner's taps and the batch's sessions. Another student scanning in does not move it. Admin: moves for everything of the batch asked for, or of all batches.
 - Phone: `useLive(keys)` in `apps/mobile/src/lib/live.ts`.
+- A new table joins in with one line in its own database step: `select public.live_watch('my_table');`. It needs `user_id`, and `cohort_id` or `session_id`.
+
+**Measured for 200 phones** (this route with a stand-in database, the number itself on a local Postgres 16): 20 questions a second. One database read each, 0.5 ms; five more reads once a minute for each phone. 0.7 ms of server time each. An unchanged answer has no body. If all 200 keep a live screen open for 2 hours a day that is 144,000 calls a day. Raise `LIVE_EVERY` in `src/lib/live/number.ts` to ask less, no new app needed. Twenty scans in the same instant: 11 ms each instead of 1.5.
 
 ## 2. Sessions
 
@@ -85,7 +88,7 @@ Answer `AdminSendResult`, new: `emailQueued` and `scheduled: { "id": "...", "at"
 `{ "ids": ["...", "...", "..."], "text": "No. Ask first about the kidneys." }` answers `{ "sent": ["...", "..."], "failed": [{ "id": "...", "message": "That doubt is gone." }] }`. At most 20.
 
 ### POST /admin/doubts/:id/hide
-New, optional: `"reason": "It names a patient."`. With a reason the writer is told, kindly, and open reports about it are closed. Without one it stays silent, as today. Answer: `{ "hidden": true, "told": true }`.
+New, optional: `"reason": "It names a patient."`. With a reason the writer is told, kindly, and open reports about it are closed. Without one it stays silent, as today. Answer: `{ "hidden": true, "told": true }`, without a reason only `hidden`.
 
 ### Team messages
 A team message is an email too only when the admin says so (`alsoEmail`). On the website: a tick, off at first.

@@ -15,6 +15,5 @@ export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ us
   const { hidden, reason } = await body(schema, 2048);
   const r = await adminHideDoubt(params.id, hidden);
   if (r.error) throw new ApiFail(r.error === "Not authorized." ? "forbidden" : "server_error", r.error);
-  const told = hidden && reason ? await tellHidden(params.id, reason, user.profile.id) : false;
-  return { hidden, told };
+  return hidden && reason ? { hidden, told: await tellHidden(params.id, reason, user.profile.id) } : { hidden };
 });
