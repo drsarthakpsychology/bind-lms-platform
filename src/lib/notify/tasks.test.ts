@@ -54,11 +54,16 @@ describe("time windows (pure)", () => {
     expect(taskWindow(at(-21 * HOUR), DUE)).toBeNull();
     expect(taskWindow(at(-1 * HOUR), DUE)).toBeNull();
   });
-  it("due opens at the due time and lasts 3 hours", () => {
+  it("due opens at the due time and lasts 1 hour, never hours late", () => {
     expect(taskWindow(at(-1), DUE)).toBeNull();
     expect(taskWindow(at(0), DUE)).toBe("due");
-    expect(taskWindow(at(2.9 * HOUR), DUE)).toBe("due");
-    expect(taskWindow(at(3 * HOUR), DUE)).toBeNull();
+    expect(taskWindow(at(0.9 * HOUR), DUE)).toBe("due");
+    expect(taskWindow(at(1 * HOUR), DUE)).toBeNull();
+  });
+  it("never says tomorrow after midnight, when the due day is already today", () => {
+    const due = new Date("2026-12-20T23:00:00+05:30");
+    expect(taskWindow(new Date("2026-12-19T23:30:00+05:30"), due)).toBe("soon");
+    expect(taskWindow(new Date("2026-12-20T00:30:00+05:30"), due)).toBeNull();
   });
   it("no due time, no notice", () => {
     expect(taskWindow(DUE, null)).toBeNull();

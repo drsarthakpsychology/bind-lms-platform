@@ -37,6 +37,11 @@ export type EventRow = {
 };
 
 const TOLD = new Set(["added", "removed", "moved"]);
+/** Every day this change is about is over: a late sweep (a clock that stood still) never tells old news. */
+export const isOver = (e: Pick<EventRow, "from_date" | "to_date">, today: string) => {
+  const days = [e.from_date, e.to_date].filter((d): d is string => Boolean(d));
+  return days.length > 0 && days.every((d) => d < today);
+};
 const seat = (date: string | null, batch: string | null) => (date && batch ? { date, batch: batch as "morning" | "evening" } : null);
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
@@ -116,20 +121,22 @@ export async function sendScheduleNotices(db: Db, cohortId: string, now: number,
     }
   };
 
-  // Nothing to tell (pins, or no student): marked so they are never looked at again.
-  const quiet = rows.filter((r) => !r.user_id || !TOLD.has(r.action));
+  const today = localDate(now);
+  const tell = (r: EventRow) => Boolean(r.user_id) && TOLD.has(r.action) && !isOver(r, today);
+  // Nothing to tell (pins, no student, or a day that is over): marked so they are never looked at again.
+  const quiet = rows.filter((r) => !tell(r));
   if (quiet.length) {
     await mark(quiet.map((r) => r.id), null, []);
     report.quiet = quiet.length;
   }
   const byUser = new Map<string, EventRow[]>();
-  for (const r of rows) if (r.user_id && TOLD.has(r.action)) byUser.set(r.user_id, [...(byUser.get(r.user_id) ?? []), r]);
+  for (const r of rows) if (tell(r)) byUser.set(r.user_id!, [...(byUser.get(r.user_id!) ?? []), r]);
   if (!byUser.size) return report;
 
   // Notices already sent today per student (distinct keys).
-  const today = softOpd(await db.from("clinic_opd_events").select("user_id, notification_key, notified_at").eq("cohort_id", cohortId).gte("notified_at", indiaDayStart(now)).in("user_id", [...byUser.keys()]), [] as { user_id: string; notification_key: string | null }[]) ?? [];
+  const told = softOpd(await db.from("clinic_opd_events").select("user_id, notification_key, notified_at").eq("cohort_id", cohortId).gte("notified_at", indiaDayStart(now)).in("user_id", [...byUser.keys()]), [] as { user_id: string; notification_key: string | null }[]) ?? [];
   const sentToday = new Map<string, Set<string>>();
-  for (const r of today) if (r.notification_key) (sentToday.get(r.user_id) ?? sentToday.set(r.user_id, new Set()).get(r.user_id)!).add(r.notification_key);
+  for (const r of told) if (r.notification_key) (sentToday.get(r.user_id) ?? sentToday.set(r.user_id, new Set()).get(r.user_id)!).add(r.notification_key);
 
   const settings = softOpd(await db.from("clinic_opd_settings").select("*").eq("cohort_id", cohortId).maybeSingle(), null as Record<string, unknown> | null);
   const times = timesOf(settings);

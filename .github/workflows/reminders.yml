@@ -2,20 +2,19 @@ name: Daily Reminders
 
 on:
   schedule:
+    # GitHub is only the slow second clock: it starts jobs up to hours late.
+    # The exact clock is in the database (every 5 or 10 minutes, see
+    # supabase/migrations_pending/2026_12_26_clock.sql). Both may call the same
+    # job at any time: each notice is sent once, and a reminder whose moment has
+    # passed is not sent.
+    #
     # 16:37 UTC = 22:07 IST: release modules whose release time has come.
     - cron: "37 16 * * *"
-    # Every 10 minutes from 05:30 to 00:20 IST (00:00 to 18:50 UTC): clinic
-    # reminders (OPD today, session in 30 minutes, scan out, log your cases,
-    # 1 leave left). Each reminder is sent once; a reminder whose moment has
-    # passed (a late run) is not sent.
-    - cron: "*/10 0-18 * * *"
-    # Every 30 minutes, all day: lecture task reminders (due tomorrow, due
-    # now). Each is sent once per task; a late run skips a moment that passed.
-    - cron: "*/30 * * * *"
-    # Every 5 minutes from 05:30 to 00:20 IST (00:00 to 18:55 UTC): a session
-    # started and nobody pressed Start tracking (one notice at the start, one
-    # 15 minutes later, never more; each is sent once).
-    - cron: "*/5 0-18 * * *"
+    # Hourly from 06:17 to 00:17 IST (00:47 to 18:47 UTC): clinic reminders, OPD
+    # planning, and "a session started and nobody pressed Start tracking".
+    - cron: "47 0-18 * * *"
+    # Hourly, all day: lecture task reminders (due tomorrow, due now).
+    - cron: "17 * * * *"
     # Hourly at minute 23: OPD reminder emails where an admin switched them on
     # (sent after the cohort's set time, India time, once per student per
     # period), case records caught up with case logs, unfinished uploads removed.
@@ -44,7 +43,7 @@ jobs:
             "${APP_URL%/}/api/internal/cron?task=release-scheduled"
 
   clinic-reminders:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/10 0-18 * * *'
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '47 0-18 * * *'
     runs-on: ubuntu-latest
     # One retry: 2 x 90 s + 10 s stays inside the job limit.
     timeout-minutes: 4
@@ -67,10 +66,10 @@ jobs:
             "${APP_URL%/}/api/internal/cron?task=clinic-reminders"
 
   opd-plan:
-    # Same 10 minute schedule as the clinic reminders: automatic OPD planning
+    # Same schedule as the clinic reminders: automatic OPD planning
     # (weekly run, daily top-up, re-plan after a change). Each plan is written
     # once; a repeat or overlapping run changes nothing.
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/10 0-18 * * *'
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '47 0-18 * * *'
     runs-on: ubuntu-latest
     timeout-minutes: 4
     concurrency:
@@ -92,7 +91,7 @@ jobs:
             "${APP_URL%/}/api/internal/cron?task=opd-plan"
 
   task-reminders:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/30 * * * *'
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '17 * * * *'
     runs-on: ubuntu-latest
     # One retry: 2 x 120 s + 10 s stays inside the job limit.
     timeout-minutes: 6
@@ -115,7 +114,7 @@ jobs:
             "${APP_URL%/}/api/internal/cron?task=task-reminders"
 
   start-reminders:
-    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/5 0-18 * * *'
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '47 0-18 * * *'
     runs-on: ubuntu-latest
     # One retry: 2 x 90 s + 10 s stays inside the job limit.
     timeout-minutes: 4
@@ -165,7 +164,7 @@ jobs:
             -H "Authorization: Bearer ${CRON_SECRET}" \
             "${APP_URL%/}/api/internal/cron?task=opd-emails"
 
-  # Only the daily job emails the owner: the 10-minute job would flood the
+  # Only the daily job emails the owner: the hourly jobs would flood the
   # inbox (and the email allowance); its failures show as red runs.
   alert:
     needs: [release-scheduled]

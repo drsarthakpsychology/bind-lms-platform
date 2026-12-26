@@ -52,6 +52,7 @@ export function AdminTodayBlocks({
   today,
   also,
   dbPct,
+  clockStopped,
   needHelp,
   actions,
 }: {
@@ -59,6 +60,8 @@ export function AdminTodayBlocks({
   /** Slower jobs (logins to fix, quiet students, case counts owed). */
   also: HomeTodo[];
   dbPct: number;
+  /** The exact clock for reminders called before and has now been quiet for 30 minutes. */
+  clockStopped?: boolean;
   /** How many are on the Students who need help page, left out when it could not be read. Never another number: this tile is read as that count. */
   needHelp?: number;
   /** Super Admin: message, add people. */
@@ -129,6 +132,14 @@ export function AdminTodayBlocks({
             ))}
           </RowList>
         </Fold>
+      ) : null}
+
+      {clockStopped ? (
+        <p className="type-small">
+          <Link href="/admin/infra#reminder-clock" className="inline-flex min-h-11 items-center font-semibold text-status-alert-fg underline">
+            Reminders stopped. See the last check
+          </Link>
+        </p>
       ) : null}
 
       {dbPct >= 80 ? (
