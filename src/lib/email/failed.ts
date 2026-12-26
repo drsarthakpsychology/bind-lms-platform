@@ -16,10 +16,11 @@ async function hasDismissed(admin: SupabaseClient): Promise<boolean> {
  * Failed sends still worth a look (newest first): not cleared, not to a test
  * address or someone outside Batches I see, and not already fixed by a later good send to the same person.
  */
-export async function loadOpenFailures<T extends FailRow = FailRow & Record<string, unknown>>(admin: SupabaseClient, limit = 300): Promise<T[]> {
+export async function loadOpenFailures<T extends FailRow = FailRow & Record<string, unknown>>(admin: SupabaseClient, limit = 300, opts: { /** A read that fails is an error, not an empty list. */ strict?: true } = {}): Promise<T[]> {
   let q = admin.from("email_sends").select(COLS).eq("status", "failed").order("created_at", { ascending: false }).limit(1000);
   if (await hasDismissed(admin)) q = q.is("dismissed_at", null);
-  const { data: failed } = await q;
+  const { data: failed, error } = await q;
+  if (opts.strict && error) throw new Error(error.message);
   const sight = await adminSight();
   const rows = ((failed ?? []) as unknown as T[]).filter((r) => !sight.hiddenEmails.has(String(r.recipient).toLowerCase()));
   if (!rows.length) return [];

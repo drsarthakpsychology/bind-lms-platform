@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { audit } from "@/lib/auth/audit";
-import { allRows } from "@/lib/db/all-rows";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { isHiddenAccount } from "./hidden";
 import { isOwnSubmissionPath, submissionPrefix } from "@/lib/media/submission-paths";
 import {
@@ -774,9 +774,33 @@ export async function loadRemovalData(db: RemovalDb, me: { id: string }): Promis
   }
   people.sort((a, b) => a.name.localeCompare(b.name));
 
-  const rq: Res<Row[] | null> = await db.from("app_deletion_requests").select("id, user_id, email, reason, status, created_at, handled_at").order("created_at", { ascending: false }).limit(500);
+  const rq: Res<Row[] | null> = await db.from("app_deletion_requests").select(REQUEST_COLS).order("created_at", { ascending: false }).limit(500);
   const requestsReady = !(rq.error && tableMissing(rq.error));
-  const requests: RemovalRequest[] = (rq.error ? [] : (rq.data ?? [])).map((r) => {
+  return { people, requests: requestsOf(rq.error ? [] : (rq.data ?? []), byId, certs), requestsReady, activeSupers: supers };
+}
+
+/** The deletion requests nobody answered, oldest first, without loading everybody (admin Today). None before the table exists; a read that fails is an error. */
+export async function openDeletionRequests(db: RemovalDb): Promise<RemovalRequest[]> {
+  const rq: Res<Row[] | null> = await db.from("app_deletion_requests").select(REQUEST_COLS).eq("status", "open").order("created_at").limit(500);
+  if (rq.error && tableMissing(rq.error)) return [];
+  if (rq.error) throw new Error(rq.error.message ?? "deletion requests read failed");
+  const ids = [...new Set((rq.data ?? []).map((r) => String(r.user_id)))];
+  if (!ids.length) return [];
+  const [pr, cr] = await Promise.all([
+    allRowsIn<Row>(ids, (c) => db.from("profiles").select(PROFILE_COLS).in("id", c).order("id")),
+    allRowsIn<Row>(ids, (c) => db.from("credentials").select("id, user_id").eq("type", "certificate").eq("status", "issued").in("user_id", c).order("id")),
+  ]);
+  if (pr.error || cr.error) throw new Error((pr.error ?? cr.error)!.message ?? "profiles read failed");
+  const byId = new Map((pr.data ?? []).filter((p) => !isHiddenAccount(p as { email?: string | null; is_test?: boolean | null })).map((p) => [String(p.id), p]));
+  const certs = new Map<string, number>();
+  for (const c of cr.data ?? []) certs.set(String(c.user_id), (certs.get(String(c.user_id)) ?? 0) + 1);
+  return requestsOf(rq.data ?? [], byId, certs);
+}
+
+const REQUEST_COLS = "id, user_id, email, reason, status, created_at, handled_at";
+
+function requestsOf(rows: readonly Row[], byId: ReadonlyMap<string, Row>, certs: ReadonlyMap<string, number>): RemovalRequest[] {
+  return rows.map((r) => {
     const p = byId.get(String(r.user_id));
     const gone = !p || removalOf(p as Target) === "deleted";
     return {
@@ -794,7 +818,6 @@ export async function loadRemovalData(db: RemovalDb, me: { id: string }): Promis
     };
   // A deleted person is never listed again, not even as a finished request.
   }).filter((r) => !r.accountGone);
-  return { people, requests, requestsReady, activeSupers: supers };
 }
 
 /** Ids of removed and deleted accounts, for hiding them from students' lists. */

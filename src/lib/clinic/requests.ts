@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import type { ClinicRequestDecideBody, ClinicRequestDecideResult, ClinicRequestItem, ClinicRequests, ClinicRequestSection } from "@/lib/app-api/contract";
+import type { ClinicBatch, ClinicRequestDecideBody, ClinicRequestDecideResult, ClinicRequestItem, ClinicRequests, ClinicRequestSection } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { decideLeave, takeBackLeave } from "./admin";
 import { takeBackChange } from "./change-requests";
@@ -41,7 +41,22 @@ const STATUS = { pending: "waiting", approved: "approved", rejected: "declined",
 /** Decided requests shown in each part. */
 const DECIDED_MAX = 60;
 
-type Raw = Omit<ClinicRequestItem, "name" | "roll">;
+/** When it is about, for admin Today (what must be answered first). Never sent by the Requests page itself. */
+export type RequestAbout = {
+  /** The first day it asks about, and the time of that session when it is one. */
+  date: string | null;
+  start: string | null;
+  /** OPD days it covers, as "2026-12-30|evening" (an OPD leave). */
+  opdDays: string[];
+  /** Asks to leave a session early. */
+  early?: true;
+  /** A change request: what kind. */
+  change?: { kind: "date" | "batch" | "weekday" | "other"; fromDate: string | null; toBatch: ClinicBatch | null };
+};
+export type RequestWithDay = ClinicRequestItem & { about: RequestAbout };
+export type RequestsWithDays = Omit<ClinicRequests, "sections"> & { sections: Record<ClinicRequestSection, { waiting: RequestWithDay[]; decided: RequestWithDay[] }> };
+type Raw = Omit<RequestWithDay, "name" | "roll">;
+const NO_DAY: RequestAbout = { date: null, start: null, opdDays: [] };
 
 function changeWhat(r: DayRequestRow): string {
   if (isWeekdayRow(r)) return `Always come on ${WEEKDAY_NAMES[r.weekday!]}s`;
@@ -56,8 +71,20 @@ function rangeWhat(r: Pick<RangeRow, "from_date" | "to_date">): string {
 
 /** GET /clinic/admin/requests */
 export async function adminRequests(db: Db, cohort: string | null | undefined, canWrite: boolean, now: number): Promise<ClinicRequests> {
+  const r = await requestsWithDays(db, cohort, canWrite, now);
+  const plain = (list: RequestWithDay[]): ClinicRequestItem[] => list.map((x) => {
+    const { about: _about, ...item } = x;
+    void _about;
+    return item;
+  });
+  const of = (k: ClinicRequestSection) => ({ waiting: plain(r.sections[k].waiting), decided: plain(r.sections[k].decided) });
+  return { ...r, sections: { leave: of("leave"), opd: of("opd"), online: of("online") } };
+}
+
+/** The same list, each with the day it is about. */
+export async function requestsWithDays(db: Db, cohort: string | null | undefined, canWrite: boolean, now: number): Promise<RequestsWithDays> {
   const { cohorts, cohortId } = await adminCohort(db, cohort);
-  const sections = (): ClinicRequests["sections"] => ({ leave: { waiting: [], decided: [] }, opd: { waiting: [], decided: [] }, online: { waiting: [], decided: [] } });
+  const sections = (): RequestsWithDays["sections"] => ({ leave: { waiting: [], decided: [] }, opd: { waiting: [], decided: [] }, online: { waiting: [], decided: [] } });
   if (!cohortId) return { v: 1, cohorts, cohortId: null, canWrite, sections: sections() };
   const [b, people] = await Promise.all([loadBundle(db, cohortId, undefined, { now }), cohortStudents(db, cohortId)]);
   const owed = await needsDay(db, cohortId, people, todayOf(now));
@@ -69,23 +96,25 @@ export async function adminRequests(db: Db, cohort: string | null | undefined, c
     const opd = l.kind === "leave" && list.some((s) => isOpdKind(s.kind));
     const names = list.map((s) => `${opd && isOpdKind(s.kind) ? (s.kind === "opd_morning" ? "Morning OPD" : "Evening OPD") : s.title}, ${fmtDay(s.date)}, ${hhmm(s.start_time)}`);
     const what = names.join("; ") || "A session that was removed";
-    raw.push({ id: l.id, section: opd ? "opd" : "leave", source: "leave", userId: l.user_id, what: l.kind === "early" ? `Leave early at ${hhmm(l.leave_at ?? "")}: ${what}` : what, reason: l.reason, status: STATUS[l.status as "pending"], note: l.decision_note, createdAt: l.created_at, decidedAt: l.decided_at, leaves: leavesOf(b, l) });
+    const first = [...list].sort((x, y) => x.date.localeCompare(y.date) || x.start_time.localeCompare(y.start_time)).find((s) => s.date >= todayOf(now)) ?? list[0];
+    const about: RequestAbout = { date: first?.date ?? null, start: first ? hhmm(first.start_time) : null, opdDays: list.filter((s) => isOpdKind(s.kind)).map((s) => `${s.date}|${s.kind === "opd_morning" ? "morning" : "evening"}`), ...(l.kind === "early" ? { early: true as const } : {}) };
+    raw.push({ about, id: l.id, section: opd ? "opd" : "leave", source: "leave", userId: l.user_id, what: l.kind === "early" ? `Leave early at ${hhmm(l.leave_at ?? "")}: ${what}` : what, reason: l.reason, status: STATUS[l.status as "pending"], note: l.decision_note, createdAt: l.created_at, decidedAt: l.decided_at, leaves: leavesOf(b, l) });
   }
   // Days off OPD the students asked for (the ones they set themselves in time are their own answers, not requests).
   for (const r of ((await readRanges(db, cohortId).catch(() => null)) ?? []).filter(shown)) {
     if (r.created_by !== r.user_id || (r.status === "approved" && !r.decided_at)) continue;
-    raw.push({ id: r.id, section: "opd", source: "range", userId: r.user_id, what: rangeWhat(r), reason: r.reason, status: STATUS[r.status], note: null, createdAt: r.created_at, decidedAt: r.decided_at, leaves: null });
+    raw.push({ about: { ...NO_DAY, date: r.from_date }, id: r.id, section: "opd", source: "range", userId: r.user_id, what: rangeWhat(r), reason: r.reason, status: STATUS[r.status], note: null, createdAt: r.created_at, decidedAt: r.decided_at, leaves: null });
   }
   const changes = (await requestsOf(db, cohortId)) ?? [];
   const partners = await partnersOf(db, cohortId, changes).catch(() => new Map<string, NonNullable<ClinicRequestItem["partners"]>>());
   for (const r of changes) {
     if (r.status === "withdrawn") continue;
     const mates = partners.get(r.id);
-    raw.push({ ...(mates ? { partners: mates } : {}), id: r.id, section: "opd", source: "change", userId: r.user_id, what: changeWhat(r), reason: r.reason ?? null, status: STATUS[r.status as "pending"], note: r.decision_note ?? null, createdAt: r.created_at, decidedAt: r.decided_at ?? null, leaves: null });
+    raw.push({ about: { ...NO_DAY, date: r.from_date ?? null, change: { kind: r.kind ?? "weekday", fromDate: r.from_date ?? null, toBatch: r.to_batch ?? null } }, ...(mates ? { partners: mates } : {}), id: r.id, section: "opd", source: "change", userId: r.user_id, what: changeWhat(r), reason: r.reason ?? null, status: STATUS[r.status as "pending"], note: r.decision_note ?? null, createdAt: r.created_at, decidedAt: r.decided_at ?? null, leaves: null });
   }
   const online = await onlineQueue(db, cohortId, "all", now);
   for (const r of online.requests) {
-    raw.push({ id: r.id, section: "online", source: "online", userId: r.userId, what: `${r.session.title}, ${fmtDay(r.session.date)}, ${r.session.start}`, reason: r.reason, status: STATUS[r.status as "pending"], note: r.decisionNote, createdAt: r.createdAt, decidedAt: r.decidedAt, leaves: null });
+    raw.push({ about: { ...NO_DAY, date: r.session.date, start: r.session.start }, id: r.id, section: "online", source: "online", userId: r.userId, what: `${r.session.title}, ${fmtDay(r.session.date)}, ${r.session.start}`, reason: r.reason, status: STATUS[r.status as "pending"], note: r.decisionNote, createdAt: r.createdAt, decidedAt: r.decidedAt, leaves: null });
   }
 
   const names = await namesOf(db, raw.map((r) => r.userId));

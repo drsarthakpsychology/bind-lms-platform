@@ -197,6 +197,16 @@ export async function reviewList(status: "sent" | "marked"): Promise<ReviewCard[
   return list.map((r) => ({ id: r.id, student: names.get(r.userId) ?? "Student", question: r.question, status: r.status, sentAt: r.sentAt, score: r.ticks ? `${scoreOf(r.marks, r.ticks)} of ${r.marks.reduce((a, b) => a + b, 0)}` : null }));
 }
 
+/** The waiting answers in full, oldest first, for admin Today: nothing more to ask for but the photos. Unlike the list, a read that fails is an error. None before the database step. */
+export async function reviewsToMark(): Promise<(Review & { student: string })[]> {
+  const db = createAdminClient();
+  const [{ data, error }, { hiddenPeople }] = await Promise.all([db.from(REVIEWS).select("*").eq("status", "sent").order("sent_at").limit(500), adminSight()]);
+  if (error && !missing(error)) throw new Error(error.message ?? "could not read the written answers");
+  const list = ((data ?? []) as Record<string, unknown>[]).map(toReview).filter((r) => !hiddenPeople.has(r.userId));
+  const names = await namesOf(list.map((r) => r.userId));
+  return list.map((r) => ({ ...r, student: names.get(r.userId) ?? "Student" }));
+}
+
 export async function reviewsWaiting(): Promise<number> {
   const db = admin();
   if (!db) return 0;
@@ -207,8 +217,8 @@ export async function reviewsWaiting(): Promise<number> {
 async function namesOf(ids: string[]): Promise<Map<string, string>> {
   const db = admin();
   if (!db || !ids.length) return new Map();
-  const { data } = await db.from("profiles").select("id, full_name").in("id", [...new Set(ids)]);
-  return new Map(((data ?? []) as { id: string; full_name: string | null }[]).flatMap((p) => (p.full_name ? [[p.id, p.full_name] as const] : [])));
+  const { data } = await db.from("profiles").select("id, name").in("id", [...new Set(ids)]);
+  return new Map(((data ?? []) as { id: string; name: string | null }[]).flatMap((p) => (p.name ? [[p.id, p.name] as const] : [])));
 }
 
 const UUID = /^[0-9a-f-]{36}$/i;
