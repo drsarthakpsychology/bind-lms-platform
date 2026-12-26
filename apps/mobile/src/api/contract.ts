@@ -1958,6 +1958,8 @@ export type ClinicLiveAttendance = {
   lateMinutes: number;
   /** OPD: this person may approve cases (staff with that permission too). Only on the first read; absent from older servers. */
   canApprove?: boolean;
+  /** Only on the first read: what each student tapped. Absent from older servers. */
+  life?: ClinicLiveDayFields;
   rows: ClinicAttendanceRow[];
   counts: { expected: number; in: number; out: number; late: number; onLeave: number; missing: number };
   tracking?: ClinicTracking;
@@ -2098,7 +2100,7 @@ export type ClinicTracking = {
  * end: End session (stop tracking and sign out everyone still signed in, now, by hand).
  * reopen: undo End the same day (tracking resumes; the sign-outs End made are cleared).
  */
-export type ClinicTrackingBody = { action: "start" | "stop" | "resume" | "end" | "reopen" };
+export type ClinicTrackingBody = { action: "start" | "stop" | "resume" | "end" | "reopen"; /** end only: the time it really ended (not later than now). Send end again with another time to correct it. */ at?: string };
 /**
  * POST /clinic/admin/sessions/:id/attendance/bulk: one action for the students picked.
  * in/out: mark by hand at `at` (default now); onTime true counts IN as on time, false uses the late rule.
@@ -3865,3 +3867,57 @@ export type NudgeKind = "pdf" | "assignments" | "attendance" | "quiet" | "any";
 export type AdminNudge = { v: 1; canSend: boolean; students: { id: string; name: string; roll: string | null; owes: { key: Exclude<NudgeKind, "any">; label: string }[] }[]; texts: Record<NudgeKind, { title: string; text: string }> };
 /** POST /admin/nudge. For "pdf" each student's own OPD days and last dates are added to the text. */
 export type NudgeBody = { kind: NudgeKind; userIds: string[]; title: string; text: string; alsoEmail: boolean };
+
+/* ------------------------------------------------- the OPD day and leaving a class (26 Dec 2026) */
+
+/** One tap: when the student tapped, when the server got it (later without internet), and until when the student may take it back (null: only the admin can now). */
+export type ClinicDayTap = { at: string; arrivedAt: string; undoUntil: string | null };
+/** `newTime` is "17:40". `minutes` null: said as "held up" in an older app version, which cannot be taken back here. */
+export type ClinicDayLate = { minutes: 10 | 20 | 30 | null; newTime: string; at: string; undoUntil: string | null };
+/** Who I travel with, on this same OPD day and time. `phone` only when they are in my team and said yes to sharing. */
+export type ClinicDayPartner = { name: string; reachedAt: string | null; late: { newTime: string; at: string } | null; phone: string | null };
+/** "When did you leave?" Show it when `answer` is null. It can be changed until `until`. */
+export type ClinicDayQuestion = { key: "left_when"; text: string; until: string; choices: { time: string; label: string }[]; canSayNotThere: boolean; answer: { leftAt: string | null; notThere: boolean } | null };
+export type ClinicOpdDayLife = {
+  date: string;
+  batch: ClinicBatch;
+  start: string;
+  end: string;
+  sessionId: string | null;
+  cancelled: boolean;
+  reached: ClinicDayTap | null;
+  /** `later`: said in the evening. */
+  left: (ClinicDayTap & { later: boolean }) | null;
+  notThere: boolean;
+  /** Gone once they reached. */
+  late: ClinicDayLate | null;
+  question: ClinicDayQuestion | null;
+  partners: ClinicDayPartner[];
+};
+/** GET /clinic/opd/day, and the answer of both POSTs. Information only: nothing here is attendance. `day` null: no OPD today. `ready` false: not switched on yet. */
+export type ClinicOpdDayAnswer = { v: 1; ready: boolean; today: string; day: ClinicOpdDayLife | null };
+/** POST /clinic/opd/day. `clientId`: one for each tap, the same on every try. `tappedAt`: when it was tapped. "late" is never kept for later: it must arrive within 10 minutes. */
+export type ClinicOpdDayTapBody = { date: string; clientId: string; tappedAt?: string } & ({ action: "reached" | "left" } | { action: "late"; minutes: 10 | 20 | 30 } | { action: "undo"; what: "reached" | "left" | "late" });
+/** POST /clinic/opd/day/left-when: a time ("19:30") or "I did not go". */
+export type ClinicLeftWhenBody = { date: string; clientId: string; tappedAt?: string } & ({ leftAt: string } | { notThere: true });
+/** One student's OPD day for the admin. Never a present mark. */
+export type ClinicAdminDayTaps = { reached: { at: string; arrivedAt: string } | null; left: { at: string; arrivedAt: string; later: boolean } | null; notThere: boolean; late: { minutes: 10 | 20 | 30 | null; newTime: string; reason: string | null; at: string } | null };
+/** POST /clinic/admin/opd/day/undo: takes a tap back at any time. */
+export type ClinicAdminDayUndoBody = { cohortId: string; userId: string; date: string; what: "reached" | "left" | "late" };
+export type ClinicAdminDayUndoResult = { day: ClinicAdminDayTaps };
+
+export type ClinicLeavingDecision = "fine" | "left_early" | "absent";
+/** GET /clinic/sessions/:id/leave. `freeFrom`: from this moment no reason is needed. */
+export type ClinicLeaveInfo = { v: 1; ready: boolean; sessionId: string; inAt: string | null; outAt: string | null; canLeave: boolean; freeFrom: string; reasonNeeded: boolean; reasons: string[] };
+/** POST /clinic/sessions/:id/leave: leave without a code. `reason` is needed before `freeFrom` (details.reason "reason_needed" when it is missing). */
+export type ClinicLeaveSessionBody = { attemptId: string; reason?: string; tappedAt?: string };
+export type ClinicLeaveSessionResult = { sessionId: string; title: string; at: string; already: boolean; early: boolean; reason: string | null; minutes: number | null; message: string };
+/** How a student left, for the admin. */
+export type ClinicLeaving = { at: string; arrivedAt: string; early: boolean; reason: string | null; decision: ClinicLeavingDecision | null };
+/** POST /clinic/admin/sessions/:id/leaving. "absent": the class counts as missed; any other decision gives the times back. */
+export type ClinicLeavingDecisionBody = { userId: string; decision: ClinicLeavingDecision; note?: string };
+export type ClinicLeavingDecisionResult = { leaving: ClinicLeaving; message: string };
+/** Extra on GET /clinic/admin/sessions/:id/attendance: each row's OPD day (OPD) or leaving (class). `papersFirst`: OPD present needs accepted papers or 0 cases. */
+export type ClinicLiveDayFields = { dayReady: boolean; papersFirst: boolean; people: Record<string, { assignmentId?: string; day?: ClinicAdminDayTaps; leaving?: ClinicLeaving }> };
+/** GET ?cohort= and PUT /clinic/admin/opd/papers-first. Off until turned on. `ready` false: not switched on yet. */
+export type ClinicPapersFirst = { cohortId: string; ready: boolean; on: boolean };
