@@ -13,7 +13,7 @@ import { Press } from "@/motion";
 import { layout, space } from "@/theme";
 import { adminClinicCalls, cohortStore, useAdminRequests } from "../api";
 import { dateLabel } from "../logic";
-import { giveDayHref, REQUEST_SECTIONS, requestCost } from "../requests";
+import { giveDayHref, needsDayLine, REQUEST_SECTIONS, requestCost } from "../requests";
 import { ClinicLoaded, ClinicRequestsSkeleton, Pills } from "./kit";
 
 /**
@@ -107,7 +107,7 @@ function Body({ d }: { d: W.ClinicRequests }) {
         <Group title="Needs an OPD day" count={d.needsDay.length} testID="req-needs-day">
           <Panel rows>
             {d.needsDay.map((n) => (
-              <Row key={n.userId} title={n.name ?? "Student"} meta={`In place of ${n.dates.map((x) => dateLabel(x)).join(", ")}. Tap to give a day`} onPress={() => go(giveDayHref(n.userId))} testID={`req-needs-${n.userId}`} />
+              <Row key={n.userId} title={n.name ?? "Student"} meta={`${needsDayLine(n, (d) => dateLabel(d))}. Tap to give a day`} onPress={() => go(giveDayHref(n.userId, n.suggested))} testID={`req-needs-${n.userId}`} />
             ))}
           </Panel>
         </Group>

@@ -3623,7 +3623,8 @@ export type ClinicRequests = {
   /** Students whose OPD day was taken off and who have no other yet: they stay until one is given (absent when nobody, and from older servers). */
   needsDay?: ClinicNeedsDay[];
 };
-export type ClinicNeedsDay = { userId: string; name: string | null; dates: string[] };
+/** `dates`: the days they lost. `cancelled`: those of them whose OPD was cancelled. `suggested`: a free day to offer; nobody is moved until the admin gives it. */
+export type ClinicNeedsDay = { userId: string; name: string | null; dates: string[]; cancelled?: string[]; suggested?: { date: string; batch: ClinicBatch } };
 export type ClinicRequestDecideBody = { source: ClinicRequestSource; id: string; decision: "approve" | "decline" | "take_back"; note?: string; /** The admin saw that their travel partners move too. */ partners?: ClinicPartnerChoice };
 /** `giveDay`: OPD days the student still needs (they could not be put back, or no other day was given). */
 export type ClinicRequestDecideResult = { ok: true; status: ClinicRequestItem["status"]; message: string; giveDay?: { userId: string; dates: string[] } };
