@@ -12,6 +12,8 @@ import { numbersFor } from "./team-updates";
 import { addDays, hhmm, instant, isDate, localDate, localTime, TIME_RE } from "./time";
 import { batchOfKind } from "./timetable";
 import { tellAdminsOf } from "./travel";
+import { partnersOn } from "./travel-partners";
+import { notifyClinic } from "@/lib/notify/clinic";
 import type { AssignmentRow, LeaveRow, SessionRow } from "./types";
 
 /**
@@ -249,6 +251,18 @@ async function own(db: Db, userId: string, b: { date: string; tappedAt?: string 
 
 const link = (p: Place) => (p.session ? `/admin/clinic/session/${p.session.id}` : `/admin/clinic/travel?cohort=${p.a.cohort_id}`);
 
+/** The same news for who travels with them that day. A missed notice never undoes the tap. */
+async function tellPartners(db: Db, userId: string, p: Place, line: (who: string) => { title: string; text: string }): Promise<void> {
+  try {
+    const ids = await partnersOn(db, p.a.cohort_id, userId, p.a.date, p.a.batch);
+    if (!ids.length) return;
+    const who = (await namesOf(db, [userId])).get(userId)?.name?.trim() || "Your travel partner";
+    await notifyClinic({ userIds: ids, ...line(who), sentBy: null, link: "/opd", linkLabel: "Open OPD" });
+  } catch {
+    // It still shows on their OPD day.
+  }
+}
+
 export async function tapDay(db: Db, userId: string, b: ClinicOpdDayTapBody, now: number): Promise<ClinicOpdDayAnswer> {
   const { p, tap } = await own(db, userId, b, now);
   const key = { cohortId: p.a.cohort_id, userId, day: b.date };
@@ -272,9 +286,11 @@ export async function tapDay(db: Db, userId: string, b: ClinicOpdDayTapBody, now
       return { late_minutes: b.minutes, late_until: iso(until), late_at: iso(tap), late_got: got };
     });
     if (patch) await tellAdminsOf(db, userId, (who) => ({ title: `${who} is late`, text: `${who} is late for OPD and will reach at ${clockWords(localTime(until))}.` }), link(p), "Open the OPD");
+    if (patch) await tellPartners(db, userId, p, (who) => ({ title: `${who} is late`, text: `${who} is late for OPD and will reach at ${clockWords(localTime(until))}.` }));
   } else if (b.action === "undo") {
     const { patch } = await change(db, key, b.clientId, now, (r) => takeBack(r, b.what, (at) => undoUntil(at, now) !== null));
     if (patch && b.what === "late") await tellAdminsOf(db, userId, (who) => ({ title: `${who} is on time after all`, text: `${who} took back that they are late for OPD.` }), link(p), "Open the OPD");
+    if (patch && b.what === "late") await tellPartners(db, userId, p, (who) => ({ title: `${who} is on time after all`, text: `${who} is not late for OPD any more.` }));
   }
   return getOpdDay(db, userId, now, b.date);
 }

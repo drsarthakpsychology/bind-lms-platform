@@ -164,9 +164,11 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       const study = closed ? undefined : await own(async () => (await import("@/lib/reminders/study-run")).runStudyReminders());
       // Calls that start within half an hour: the student and the admin, once.
       const calls = await own(async () => (await import("@/lib/calls/store")).remindCalls((await import("@/lib/clinic/db")).clinicDb(), Date.now()));
+      // Papers missing, the last day of a reflection, a paused student's coming OPD: each once.
+      const opdDay = await own(async () => (await import("@/lib/clinic/day-clock")).runDayClock((await import("@/lib/clinic/db")).clinicDb(), Date.now()));
       // A missing database step is reported in the note, not as a failure
       // (this runs every 10 minutes; a crash still answers 500).
-      return cronResponse(task, { ...report, receipts, pushRetry, rounds, points, ...(newPoints ? { newPoints } : {}), study, calls, errors: [] });
+      return cronResponse(task, { ...report, receipts, pushRetry, rounds, points, ...(newPoints ? { newPoints } : {}), study, calls, opdDay, errors: [] });
     }
     case "task-reminders": {
       // Lecture tasks (every 30 minutes): "due tomorrow" and "due now" to must-do
@@ -190,10 +192,12 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       const messages = await own(async () => (await import("@/lib/notify/scheduled")).sendDue(Date.now()));
       const reopen = await own(async () => (await import("@/lib/ops/closed-admin")).remindToOpen(Date.now()));
       const monday = await own(async () => (await import("@/lib/ops/monday")).mondayLine(Date.now()));
-      const more = [steps, messages, reopen, monday].flatMap((r) => (r && typeof r === "object" && "errors" in r && Array.isArray(r.errors) ? (r.errors as string[]) : []));
+      // The one question after a session that is over, to who was in (once each).
+      const questions = await own(async () => (await import("@/lib/clinic/session-question")).sendDueQuestions((await import("@/lib/clinic/db")).clinicDb(), Date.now()));
+      const more = [questions, steps, messages, reopen, monday].flatMap((r) => (r && typeof r === "object" && "errors" in r && Array.isArray(r.errors) ? (r.errors as string[]) : []));
       // They never fail the reminder itself: a message that could not go says why in his list, and stays for the next run.
       if (more.length) console.warn("start-reminders, beside it:", more.join(" | "));
-      return cronResponse(task, { ...report, steps, messages, reopen, monday });
+      return cronResponse(task, { ...report, steps, messages, reopen, monday, questions });
     }
     case "push-receipts": {
       const [{ checkReceipts }, { retryFailedPushes }] = await Promise.all([import("@/lib/app-api/push-receipts"), import("@/lib/app-api/push-retry")]);

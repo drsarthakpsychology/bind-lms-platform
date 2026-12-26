@@ -4,6 +4,7 @@ import type { CertAttendance } from "@/lib/app-api/contract-practise-admin";
 import { currentFirst } from "@/lib/cohorts/joining";
 import { DEFAULT_ATTENDANCE_MIN, minOf } from "./attendance-min";
 import { chunk, loadBundle, must, mySessions, myVisits, quotaFor, summaryOf, todayOf, type Db } from "./data";
+import { reflectionCounts } from "./reflections";
 
 /**
  * Attendance next to a certificate. How much is needed is set for each batch
@@ -44,6 +45,8 @@ async function readStandings(db: Db, userIds: readonly string[], now: number, fo
   for (const [cohortId, list] of byCohort) {
     const b = await loadBundle(db, cohortId, list.length === 1 ? list[0] : undefined, { now });
     const past = b.sessions.filter((s) => s.date <= today);
+    // Off at first: only then does a missing reflection hold the certificate. The number of cases stays the accepted one.
+    const reflections = b.settings.cert_needs_reflections === true && b.settings.reflections_on === true ? await reflectionCounts(db, cohortId, list, now) : null;
     for (const id of list) {
       out[id] = summaryOf(mySessions(b, id, past, now), b.sessionsOnly).percent;
       min[id] = minOf(b.settings);
@@ -52,7 +55,8 @@ async function readStandings(db: Db, userIds: readonly string[], now: number, fo
       const { done } = quota;
       const cases = quota.total > 0 || done > 0 ? { done, needed: quota.total } : null;
       const attendance = percent === null || percent === undefined ? null : { percent, needed: min[id]! };
-      standings.set(id, { cases, attendance, ready: (cases !== null || attendance !== null) && (!cases || cases.done >= cases.needed) && (!attendance || attendance.percent >= attendance.needed) });
+      const r = reflections?.get(id);
+      standings.set(id, { cases, attendance, ...(r ? { reflections: { done: r.complete, needed: r.accepted } } : {}), ready: !r?.missing && (cases !== null || attendance !== null) && (!cases || cases.done >= cases.needed) && (!attendance || attendance.percent >= attendance.needed) });
     }
   }
   return { attendance: { min, percent: out, cases: Object.fromEntries([...standings].map(([id, s]) => [id, s.cases])) }, standings };

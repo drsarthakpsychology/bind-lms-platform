@@ -46,6 +46,7 @@ import { TEAM_RULE, changedUsers, diffPlan, nextTeamNames, type LiveRow, type Ro
 import { clockWords, isWeekdayRow, loadTeams, nextDaysLine, roundModeOf, soft, stepMissing, timesOf, toDayRequest, type DayRequestRow, type MemberRow, type TeamRow } from "./teams";
 import { parseEmails } from "./invite-emails";
 import { readRanges } from "./engine/away-ranges";
+import { askPartners } from "./partner-asks";
 import { readPairs } from "./engine/pairs";
 import { matesOf, moveStudents } from "./move-together";
 import { namesOfAll, partedFrom, partnersStop } from "./travel-partners";
@@ -1176,6 +1177,7 @@ async function makeCtx(db: Db, round: RoundRow, params: RoundParams, seed: numbe
     together,
     ...(params.allowBigTeams ? { allowBig: true } : {}),
     ...(params.oneTeam ? { oneTeam: true } : {}),
+    ...(b.settings.ask_partner === true ? { askPartners: true } : {}),
   };
   const hash = createHash("sha256")
     .update(JSON.stringify({ students: input.students.map((s) => ({ ...s, name: null })), leadIds: [...input.leadIds].sort(), days: input.days, caseTarget: input.caseTarget, casesPerVisit: input.casesPerVisit, keep: Boolean(keepTeams), ...(together.length ? { together } : {}), ...(params.oneTeam ? { oneTeam: true } : {}) }))
@@ -2235,6 +2237,7 @@ async function repairIn(db: Db, cohortId: string, actor: string | null, now: num
     await logMoves(db, cohortId, res.moves, res.dropped, res.trimmed, actor, now);
     // Before the schedule notice went out (held for Undo) nobody is told: that notice reads the repaired plan.
     if (r.notified_at) await tellMoves(r, res.moves, res.dropped, res.trimmed, timesOf(ctx.b.settings), actor, now);
+    if (r.notified_at && ctx.input.askPartners) await askPartners(db, cohortId, res.moves, res.plan, ctx.input.together, now);
     return { moved: res.moves.filter((m) => m.to).length, dropped: res.dropped.length, needsDay: res.plan.needsDay?.length ?? 0, trimmed: res.trimmed.length };
   } catch (e) {
     console.warn("opd repair stopped:", e instanceof Error ? e.message : e);

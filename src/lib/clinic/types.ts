@@ -273,6 +273,12 @@ export type OpdSettingsRow = {
   attendance_min?: number;
   /** OPD present only with accepted papers or 0 cases (./papers-first.ts; absent before 2026_12_26_day_life.sql). */
   opd_papers_first?: boolean;
+  /** The next ones: ./day-settings.ts (absent before 2026_12_26_server_day.sql). */
+  reflections_on?: boolean;
+  reflection_days?: number;
+  reflections_from?: string | null;
+  cert_needs_reflections?: boolean;
+  ask_partner?: boolean;
 };
 
 export type OpdPrefRow = { user_id: string; cohort_id: string; batch: ClinicBatch; set_by: string | null };

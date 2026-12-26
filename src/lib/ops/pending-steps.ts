@@ -155,6 +155,19 @@ export const STEPS: readonly Step[] = [
     ],
   },
   {
+    id: "server-day",
+    title: "Reflections, OPD info and the question after a session",
+    turnsOn: "Three answers for each case, what to bring and the way to the room, asking the travel partner, missing papers by themselves, and one question after a session. Every switch starts off.",
+    file: "2026_12_26_server_day.sql",
+    probes: [
+      { table: "clinic_reflections", columns: "id" },
+      { table: "clinic_opd_info", columns: "id" },
+      { table: "clinic_partner_asks", columns: "id" },
+      { table: "clinic_session_questions", columns: "session_id" },
+      { table: "clinic_opd_settings", columns: "reflections_on" },
+    ],
+  },
+  {
     id: "live",
     title: "Changes at once, messages for tomorrow and new points",
     turnsOn: "Phones and the website see a change within about 10 seconds. A message can go tomorrow at 9 or ask for \"I have read it\". Sessions get a kind, and joining online works. The new points are counted beside the old ones.",
