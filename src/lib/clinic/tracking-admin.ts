@@ -4,8 +4,10 @@ import type { ClinicAttendanceCsv, ClinicBulkMarkBody, ClinicCheckOutAllBody, Cl
 import { ApiFail } from "@/lib/app-api/respond";
 import { liveAttendance, liveRows, onlineToInPerson } from "./admin";
 import { adminCohort, assertSandbox, chunk, cohortStudents, loadBundle, must, todayOf, type Db, type Person } from "./data";
-import { keepOldMarks, type Mark } from "./old-marks";
+import { backTo, keepOldMarks, type Mark } from "./old-marks";
+import { assertPapersFirst } from "./papers-first";
 import { newSecret } from "./qr";
+import { clockAt } from "./scan-flow";
 import { addDays, daysBetween, isDate, localDate } from "./time";
 import { isOpdKind } from "./scannable";
 import { batchOfKind, bySchedule, toSession } from "./timetable";
@@ -59,7 +61,7 @@ export async function setTracking(db: Db, sessionId: string, body: ClinicTrackin
   const s = toSession(row);
   if (isOpdKind(row.kind)) throw new ApiFail("conflict", "OPD attendance is marked by the admin. There is nothing to start or stop.");
   const stamp = new Date(now).toISOString();
-  if (body.action === "end") return endSession(db, row, actor, now);
+  if (body.action === "end") return endSession(db, row, actor, now, body.at);
   if (body.action === "reopen") return reopenSession(db, row, actor, now);
   // Ended: only Reopen takes scans again (so End's sign-outs are cleared the same way every time).
   if (t.endedAt && body.action !== "stop") throw new ApiFail("conflict", "This session has ended. Press Reopen first.", { reason: "ended" });
@@ -104,17 +106,25 @@ export async function setTracking(db: Db, sessionId: string, body: ClinicTrackin
  * finds them. A sign-out is written only where the row still has no
  * check-out, in the update itself, so a student's own scan out is never
  * overwritten.
+ * `at` (26 Dec 2026): the time it really ended, never later than now and never
+ * before someone scanned in. Sent again with another time after End, it corrects
+ * the end and the sign-outs End made; scans, Leave taps and other marks stay.
  * Before the End database step: check-in stops and everyone is signed out,
  * with no "Ended" state and no Reopen.
  */
-export async function endSession(db: Db, row: SessionRow, actor: string, now: number): Promise<ClinicLiveAttendance> {
+export async function endSession(db: Db, row: SessionRow, actor: string, now: number, at0?: string): Promise<ClinicLiveAttendance> {
   const t = trackingOf(row);
-  if (!t.ready) throw notReady();
+  if (!t.ready || (at0 && !t.endReady)) throw notReady();
   const s = toSession(row);
   if (s.status === "cancelled") throw new ApiFail("conflict", "This session was cancelled.");
   if (!t.startedAt) throw new ApiFail("conflict", "Tracking has not started.");
-  if (!t.endedAt && !canEnd(s, t, now)) throw new ApiFail("conflict", "This session is over. Mark students by hand instead.");
-  let endedMs = t.endedAt ? Date.parse(t.endedAt) : Math.max(now, Date.parse(t.startedAt));
+  const asked = at0 ? await endTime(db, row, at0, now) : null;
+  if (!t.endedAt && asked === null && !canEnd(s, t, now)) throw new ApiFail("conflict", "This session is over. Mark students by hand instead.");
+  if (t.endedAt && asked !== null && asked !== Date.parse(t.endedAt)) {
+    await moveEnd(db, row, t.endedAt, asked, actor, now);
+    return endSession(db, await sessionRow(db, row.id), actor, now);
+  }
+  let endedMs = t.endedAt ? Date.parse(t.endedAt) : (asked ?? Math.max(now, Date.parse(t.startedAt)));
   if (!t.endedAt) {
     const stamp = new Date(endedMs).toISOString();
     const stop = t.stoppedAt ? {} : { tracking_stopped_at: stamp, tracking_stopped_by: actor };
@@ -137,6 +147,33 @@ export async function endSession(db: Db, row: SessionRow, actor: string, now: nu
     await Promise.all(part.map(async (a) => wrote(await db.from("clinic_attendance").update({ out_at: at, out_method: "manual", marked_by: actor, updated_at: stamp }).eq("id", a.id).is("out_at", null), null)));
   }
   return liveAttendance(db, row.id, now);
+}
+
+/** The end time the admin chose, checked. */
+async function endTime(db: Db, row: SessionRow, at: string, now: number): Promise<number> {
+  const ms = Date.parse(at);
+  const bad = (m: string) => new ApiFail("bad_request", m, { fields: ["at"] });
+  if (Number.isNaN(ms)) throw bad("That time is not right.");
+  if (ms > now) throw bad("Pick a time that has already passed.");
+  if (ms > sessionTimes(toSession(row)).closesAt) throw bad("Pick a time during the session.");
+  if (ms < Date.parse(trackingOf(row).startedAt!)) throw bad("Pick a time after you pressed Start.");
+  const marks = must(await db.from("clinic_attendance").select("*").eq("session_id", row.id).not("in_at", "is", null), [] as AttendanceRow[]);
+  const last = Math.max(0, ...marks.filter((m) => m.mode !== "online").map((m) => Date.parse(m.in_at!)));
+  if (ms < last) throw bad(`A student came in at ${clockAt(last)}. Pick a time after that.`);
+  return ms;
+}
+
+/** Moves End to another time, with the sign-outs End made. Marks first, so a second try finishes what a failed one began. */
+async function moveEnd(db: Db, row: SessionRow, was: string, ms: number, actor: string, now: number): Promise<void> {
+  const to = new Date(ms).toISOString();
+  const marks = must(await db.from("clinic_attendance").select("*").eq("session_id", row.id).eq("out_method", "manual").not("out_at", "is", null), [] as AttendanceRow[]);
+  for (const m of marks) {
+    if (m.mode === "online" || Date.parse(m.out_at!) !== Date.parse(was)) continue;
+    wrote(await db.from("clinic_attendance").update({ out_at: to, marked_by: actor, updated_at: new Date(now).toISOString() }).eq("id", m.id).eq("out_at", m.out_at!), null);
+  }
+  const stopped = trackingOf(row).stoppedAt;
+  const stop = !stopped || Date.parse(stopped) === Date.parse(was) || Date.parse(stopped) > ms ? { tracking_stopped_at: to, tracking_stopped_by: actor } : {};
+  wrote(await db.from("clinic_sessions").update({ tracking_ended_at: to, tracking_ended_by: actor, ...stop }).eq("id", row.id).eq("tracking_ended_at", was), null);
 }
 
 /**
@@ -233,13 +270,7 @@ export async function undoOpdMarks(db: Db, sessionId: string, undoId: string, ac
   let changed = 0;
   for (const e of mine) {
     const o = oldBy.get(e.user_id);
-    const back = o
-      ? {
-          in_at: o.in_at, out_at: o.out_at, in_method: o.in_method, out_method: o.out_method, note: o.note, marked_by: o.marked_by, updated_at: o.updated_at,
-          ...("in_attempt" in e ? { in_attempt: o.in_attempt ?? null, out_attempt: o.out_attempt ?? null } : {}),
-          ...("on_time" in e ? { on_time: o.on_time ?? false, on_time_by: o.on_time_by ?? null, on_time_at: o.on_time_at ?? null } : {}),
-        }
-      : null;
+    const back = o ? backTo(o, e) : null;
     if (await ifSame(db, e, back)) changed++;
   }
   return { changed, skipped: mine.length - changed, live: await liveAttendance(db, sessionId, now) };
@@ -278,6 +309,11 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
   const stamp = new Date(now).toISOString();
   const note = body.note?.trim() || null;
   const onTimePatch = (on: boolean) => (on ? { on_time: true, on_time_by: actor, on_time_at: stamp } : { on_time: false, on_time_by: null, on_time_at: null });
+
+  // The batch asks for accepted papers first: checked before anything is written, for everyone who would become present.
+  if (opd && (body.action === "present" || body.action === "in")) {
+    await assertPapersFirst(db, row, ids.filter((u) => !existing.get(u)?.in_at && existing.get(u)?.mode !== "online" && (body.action === "in" || existing.has(u) || assigned?.has(u))));
+  }
 
   /** OPD: only assigned students (or one who already has a mark), never a row made online. */
   const mayMark = (e: Mark | null, userId: string) => (Boolean(e) || Boolean(assigned?.has(userId))) && e?.mode !== "online";
@@ -362,9 +398,9 @@ async function markMany(db: Db, row: SessionRow, body: ClinicBulkMarkBody, actor
         wrote(await db.from("clinic_attendance").update({ ...onTimePatch(true), ...(note ? { note } : {}), updated_at: stamp }).eq("id", e.id), null);
         return true;
       case "clear_out":
-        // Only a check-out added by hand; the student's own scan in stays.
+        // Only a check-out added by hand or with the Leave button; the student's own scan in stays.
         // Online present keeps its times (Clear removes it instead).
-        if (!e?.out_at || e.out_method !== "manual" || e.mode === "online") return false;
+        if (!e?.out_at || (e.out_method !== "manual" && e.out_method !== "tap") || e.mode === "online") return false;
         // With `note` sent (even empty), the note goes back to it: Undo of a check-out takes the note typed with it away too.
         wrote(await db.from("clinic_attendance").update({ out_at: null, out_method: null, marked_by: actor, updated_at: stamp, ...(body.note === undefined ? {} : { note }) }).eq("id", e.id), null);
         return true;
@@ -392,6 +428,9 @@ export async function markAllOnTime(db: Db, sessionId: string, body: ClinicOnTim
   if (!t.ready) throw notReady();
   const live = await liveAttendance(db, sessionId, now);
   const came = live.rows.filter((r) => r.inAt && !r.onTime).map((r) => r.userId);
+  // Expected and not in: not on leave, not "not your day", not cancelled.
+  const missing = body.scope === "expected" ? live.rows.filter((r) => !r.inAt && (r.status === "upcoming" || r.status === "absent")).map((r) => r.userId) : [];
+  await assertPapersFirst(db, row, missing);
   let changed = 0;
   let skipped = 0;
   if (came.length) {
@@ -399,16 +438,12 @@ export async function markAllOnTime(db: Db, sessionId: string, body: ClinicOnTim
     changed += r.changed;
     skipped += r.skipped;
   }
-  if (body.scope === "expected") {
-    // Expected and not in: not on leave, not "not your day", not cancelled.
-    const missing = live.rows.filter((r) => !r.inAt && (r.status === "upcoming" || r.status === "absent")).map((r) => r.userId);
-    if (missing.length) {
-      const s = toSession(row);
-      const at = new Date(lateBase(s, t.startedAt)).toISOString();
-      const r = await bulkMark(db, sessionId, { userIds: missing, action: "in", at, onTime: true, note: body.note?.trim() || "Marked present by the admin" }, actor, now);
-      changed += r.changed;
-      skipped += r.skipped;
-    }
+  if (missing.length) {
+    const s = toSession(row);
+    const at = new Date(lateBase(s, t.startedAt)).toISOString();
+    const r = await bulkMark(db, sessionId, { userIds: missing, action: "in", at, onTime: true, note: body.note?.trim() || "Marked present by the admin" }, actor, now);
+    changed += r.changed;
+    skipped += r.skipped;
   }
   return { changed, skipped, live: await liveAttendance(db, sessionId, now) };
 }
