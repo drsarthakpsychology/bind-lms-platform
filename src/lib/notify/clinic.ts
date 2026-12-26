@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { queuePush } from "@/lib/app-api/push";
 import { sandboxRecipients } from "@/lib/test-mode/server";
 import { loadRemovedIds } from "@/lib/people/hidden-ids";
+import { keepNotice } from "./capture";
 
 /**
  * Bell notices (and phone push) for the clinic: leave decisions, sessions
@@ -25,6 +26,8 @@ export type ClinicNotifyResult = { notified: number; failed: number };
  * write failed" (`failed` > 0). Same rows, text and push as `notifyClinic`.
  */
 export async function notifyClinicResult(input: ClinicNotifyInput): Promise<ClinicNotifyResult> {
+  // Held for Undo (./hold.ts): it is sent, or dropped, a few seconds later.
+  if (keepNotice({ via: "clinic", input })) return { notified: new Set(input.userIds).size, failed: 0 };
   // Test mode: only the test student; real notices never reach a test account.
   const allowed = await sandboxRecipients([...new Set(input.userIds)].slice(0, 2000)).catch(() => [] as string[]);
   if (!allowed.length) return { notified: 0, failed: 0 };

@@ -14,6 +14,7 @@ import { dailyEmailLimit } from "@/lib/certificates/email-plan";
 import { isPreviewSite } from "@/lib/email/drain-gate";
 import { saveWaitingEmail } from "@/lib/email/save-waiting";
 import { emailsSentToday } from "@/lib/certificates/server";
+import { keepNotice } from "./capture";
 
 export type NotifyInput = {
   userIds: string[];
@@ -69,6 +70,9 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
   const text = htmlToPlain(clean);
   if (!title) return { error: "Add a title.", created: 0, emailed: 0, emailFailed: 0, batchId: null };
   if (!text) return { error: "Write the message.", created: 0, emailed: 0, emailFailed: 0, batchId: null };
+
+  // Held for Undo (./hold.ts): it is sent, or dropped, a few seconds later.
+  if (keepNotice({ via: "send", input })) return { error: null, created: new Set(input.userIds).size, emailed: 0, emailFailed: 0, batchId: input.batchId ?? null };
 
   // Test mode: an admin's send reaches only their test student; real sends never reach a test account.
   const allowed = await sandboxRecipients([...new Set(input.userIds)].slice(0, 5000));
