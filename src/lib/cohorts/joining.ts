@@ -58,6 +58,27 @@ export function addedAtFor(day: string | null | undefined, now: number): string 
   return new Date(t).toISOString();
 }
 
+/** What a removed membership held, so it can be put back, or carried to another batch, as it was. */
+export type KeptMembership = { addedAt: string; addedBy: string | null; /** The first day an admin picked, if any. */ firstDay?: string };
+
+/** What to remember of a cohort_members row (read with select("*")) that was just taken away. */
+export function keptMembership(row: { added_at?: string | null; added_by?: string | null; first_day?: string | null } | undefined): KeptMembership | undefined {
+  return row?.added_at ? { addedAt: row.added_at, addedBy: row.added_by ?? null, ...(row.first_day ? { firstDay: row.first_day } : {}) } : undefined;
+}
+
+/**
+ * The columns that put a membership back. It returns from a browser or a phone, so it is checked: a real
+ * join date is kept (it may be a first day still to come, up to a year ahead), anything else becomes now.
+ */
+export function rowFromKept(was: KeptMembership | null | undefined, meId: string, now: number): { added_at: string; added_by: string | null; firstDay: string | null } {
+  const at = Date.parse(String(was?.addedAt ?? ""));
+  return {
+    added_at: new Date(Number.isFinite(at) && at < now + 366 * 86_400_000 ? at : now).toISOString(),
+    added_by: was?.addedBy === null ? null : typeof was?.addedBy === "string" && /^[0-9a-f-]{36}$/i.test(was.addedBy) ? was.addedBy : meId,
+    firstDay: was?.firstDay && addedAtFor(String(was.firstDay), now) ? String(was.firstDay) : null,
+  };
+}
+
 export type Membership = { user_id: string; cohort_id: string; added_at?: string | null };
 
 /** Everyone who has batches but has not started in any of them, with their first day. */

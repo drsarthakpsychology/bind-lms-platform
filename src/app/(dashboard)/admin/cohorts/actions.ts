@@ -14,7 +14,7 @@ import { markOpdDirty } from "@/lib/clinic/engine/guard";
 import { completeCohort as completeOpdCohort } from "@/lib/clinic/engine/ops";
 import { ApiFail } from "@/lib/app-api/respond";
 import type { Db } from "@/lib/clinic/data";
-import { addedAtFor, saveMembers } from "@/lib/cohorts/joining";
+import { addedAtFor, keptMembership, rowFromKept, saveMembers, type KeptMembership } from "@/lib/cohorts/joining";
 import { rememberStatus, statusBefore } from "@/lib/cohorts/reopen";
 import { isEnded } from "@/lib/cohorts/ended";
 import { clinicDb } from "@/lib/clinic/db";
@@ -326,7 +326,7 @@ export async function sendLoginLink(email: string): Promise<Result> {
 /* ------------------------------------------------------------- membership */
 
 /** What a removed membership held, so Undo puts back the very same row (the join date is used to pick a person's latest cohort). */
-export type RemovedMembership = { addedAt: string; addedBy: string | null; /** The first day an admin picked, if any. */ firstDay?: string };
+export type RemovedMembership = KeptMembership;
 
 export async function removeFromCohort(cohortId: string, userId: string): Promise<Result & { was?: RemovedMembership }> {
   if (!(await requireSuperAdmin())) return { error: "Not authorized." };
@@ -336,8 +336,7 @@ export async function removeFromCohort(cohortId: string, userId: string): Promis
   revalidatePath(`/admin/students/${userId}`);
   // The OPD planner frees the days of a student who left (only while it runs the cohort).
   await markOpdDirty(createAdminClient() as unknown as Db, cohortId, "member", Date.now());
-  const row = (data ?? [])[0] as { added_at?: string | null; added_by?: string | null; first_day?: string | null } | undefined;
-  return { error: null, was: row?.added_at ? { addedAt: row.added_at, addedBy: row.added_by ?? null, ...(row.first_day ? { firstDay: row.first_day } : {}) } : undefined };
+  return { error: null, was: keptMembership((data ?? [])[0]) };
 }
 
 /** Change someone's first day in a batch. Everything counted by day follows it: attendance, leaves used, OPD days, reminders. */
@@ -358,15 +357,11 @@ export async function setJoinDay(cohortId: string, userId: string, day: string):
 export async function restoreToCohort(cohortId: string, userId: string, was: RemovedMembership): Promise<Result> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized." };
-  // The join date comes back from the browser: a real date is kept (it may be a first day still to come, up to a year ahead), anything else becomes now.
-  const at = Date.parse(String(was?.addedAt ?? ""));
-  const addedAt = Number.isFinite(at) && at < Date.now() + 366 * 86_400_000 ? new Date(at).toISOString() : new Date().toISOString();
-  const addedBy = was?.addedBy === null ? null : typeof was?.addedBy === "string" && /^[0-9a-f-]{36}$/i.test(was.addedBy) ? was.addedBy : me.id;
-  const firstDay = was?.firstDay && addedAtFor(String(was.firstDay), Date.now()) ? String(was.firstDay) : null;
+  const { firstDay, ...kept } = rowFromKept(was, me.id, Date.now());
   const { error } = await saveMembers((mark) =>
     createAdminClient()
       .from("cohort_members")
-      .upsert({ cohort_id: cohortId, user_id: userId, added_at: addedAt, added_by: addedBy, ...(mark && firstDay ? { first_day: firstDay } : {}) }, { onConflict: "cohort_id,user_id", ignoreDuplicates: true }),
+      .upsert({ cohort_id: cohortId, user_id: userId, ...kept, ...(mark && firstDay ? { first_day: firstDay } : {}) }, { onConflict: "cohort_id,user_id", ignoreDuplicates: true }),
   );
   if (error) return { error: `Not put back. ${error.message} Add them again from the batch page.` };
   await markOpdDirty(createAdminClient() as unknown as Db, cohortId, "member", Date.now());

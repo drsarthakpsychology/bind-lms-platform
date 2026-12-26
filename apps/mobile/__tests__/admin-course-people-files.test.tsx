@@ -156,6 +156,18 @@ describe("people and files screens (Super Admin)", () => {
     await waitFor(() => expect(opsMock.state().people[0]).toMatchObject({ enrolled: false, cohortIds: [] }));
     await fireEvent.press(await screen.findByTestId("people-undo-go"));
     await waitFor(() => expect(opsMock.state().people[0]).toMatchObject({ enrolled: true, cohortIds: ["co2"] }));
+    expect(opsMock.state().firstDays["st1:co2"]).toBe("2026-12-05");
+  });
+
+  it("Take out then Undo keeps the first day", async () => {
+    await openPeople();
+    await fireEvent.press(await screen.findByTestId("people-st1"));
+    await fireEvent.press(await screen.findByTestId("person-leave-co2"));
+    await waitFor(() => expect(opsMock.state().people[0]!.cohortIds).toEqual([]));
+    expect(opsMock.state().firstDays["st1:co2"]).toBeUndefined();
+    await fireEvent.press(await screen.findByTestId("people-undo-go"));
+    await waitFor(() => expect(opsMock.state().people[0]!.cohortIds).toEqual(["co2"]));
+    expect(opsMock.state().firstDays["st1:co2"]).toBe("2026-12-05");
   });
 
   it("makes a new cohort for the course", async () => {

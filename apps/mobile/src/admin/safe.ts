@@ -925,6 +925,17 @@ export function coursePeopleFrom(v: unknown): A.CoursePeopleData {
   };
 }
 
+/** `was` of a course people change: what each batch held, kept for Undo. An older website sends none. */
+export function membershipsKept(v: unknown): NonNullable<A.CoursePeopleResult["was"]> {
+  return arr(v)
+    .map((x) => {
+      const w = obj(x);
+      const firstDay = strOr(w.firstDay);
+      return { cohortId: str(w.cohortId), addedAt: str(w.addedAt), addedBy: strOr(w.addedBy), ...(firstDay ? { firstDay } : {}) };
+    })
+    .filter((w) => w.cohortId && w.addedAt);
+}
+
 const MATERIAL_KINDS: readonly A.CourseMaterialRow["kind"][] = ["document", "slides", "audio", "image", "link"];
 const MATERIAL_STATES: readonly A.CourseMaterialRow["status"][] = ["ready", "pending", "failed"];
 
