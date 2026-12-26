@@ -126,7 +126,7 @@ College portal, AI made look, childish game, cold hospital, pastel wellness, sta
 
 ### Notices
 
-- **Students:** all on, only must know ones make a sound. During OPD only a change to today’s OPD arrives. Nothing else in the app is closed during OPD.
+- **Students:** all on, all with sound. During OPD only a change to today’s OPD arrives. Nothing else in the app is closed during OPD.
 - **Kavya:** everything reaches him, at any hour. Nothing is marked as an emergency.
 - **What students read after writing to him:** Sent. Kavya replies between 11 and 5, sometimes later.
 
@@ -154,7 +154,7 @@ College portal, AI made look, childish game, cold hospital, pastel wellness, sta
 
 ### Reflections
 
-Compulsory after every case. Asked right after the papers are sent, due in 2 days, three sentences, and the case is complete only with it. The question changes: what surprised you about this patient, what would you ask differently next time, what did you find hard. Kavya can read them and does nothing else with them.
+Compulsory after every case. Asked right after the papers are sent, due 2 days after the OPD day ends, three sentences, and the case is complete only with it. The question changes: what surprised you about this patient, what would you ask differently next time, what did you find hard. Kavya can read them and does nothing else with them.
 
 **What students are told.** By his decision there is no line under the box. The privacy policy says it in plain words instead, students get the policy change by email, and Help answers honestly if someone asks. The app must never call a reflection private. The Journal stays private and separate.
 
@@ -169,6 +169,80 @@ Any day, everyone together, problems fixed live, one message. AI checks and Kavy
 ### Decided against
 
 A quiet line after heavy cases, a warm up before OPD, a case taking helper, spoken notes, a study timer, a first day poster, making a PDF from photos.
+
+## Round four: where things live
+
+These win over anything earlier in this file. Answered by Kavya on 26 December 2026.
+
+### Homes
+
+| Thing | Decision |
+| --- | --- |
+| Doubts | In Learn, plus an Ask button on every lesson, note and medicine |
+| Journal | In Me |
+| Calm tools and self checks | In Me, under one word: Care |
+| Get help, book a call, report a problem | One place called Help in Me, plus a small Help on hard screens |
+| Tasks | On Today while due, and on their lecture. Nowhere else |
+| Exam practice | In Practise, below the five games, behind one door |
+| Casebook, Psychology Lab | In Learn, one door each |
+| All notes and reference | One library inside Subjects. Every word stays |
+| Saved | One Saved in Me, sorted by kind |
+| Discussions and classes | In Teaching, and today’s session is on Today |
+| Enquiries | Their own place under More |
+| Forms | In Messages |
+| Calls, letter requests, account deletion requests | In the Today queue |
+
+**Search finds everything:** content, features, options and settings.
+
+### Admin
+
+- One flow for the OPD schedule: students choose, the planner fills, Kavya checks and publishes. The old timetable goes after a check that nobody needs it.
+- A Message button on the team, on the OPD day and on the batch.
+- New on the phone: delete a lecture or course, add or remove an admin, offer extra OPD days, add students from a spreadsheet, change a first day, ask for details again, designed emails and who opened them.
+- Move a student: hold the name, pick from the allowed days.
+- Attendance: everyone starts as present, tap who did not come, then Done.
+- One switch closes the app for repairs, with his message. Admins can still enter.
+- A closing line at the end of the day: 14 done, 2 wait for tomorrow.
+- Before each discussion, one line about the mistake many students share.
+- A quiet student is shown after 7 days, or 3 days before their OPD. An email goes automatically.
+- AI practice patients are left out. The code stays stored.
+- Editing medicines comes later: a draft, a check by a doctor, then live.
+
+### OPD day
+
+- Reflection: one for each case. The time starts at the end of the OPD day. Kavya sets how many days, 2 to begin with. After that it can still be written, is marked late, and he sees it.
+- Old cases need a reflection too.
+- What to bring: one list he writes once and can change for one day.
+- **I can’t come.** On an OPD day the student sees OPD leave. On a lecture or discussion day the student picks leave or join online. Kavya approves.
+- Without internet these wait and send themselves: papers, reflections, messages and leave requests. Attendance codes never wait, because a late code proves nothing. Decided by us.
+- A button: I have reached. Steps from the gate to the room with photos of the building. Kavya edits them, and students see nothing until he has added them.
+- First OPD only: one set of instructions, shown once. Later it is found by search.
+- A partner cancels: the other gets come alone or ask to move in one tap, and an email automatically.
+- Patient names in a PDF: the reminder is enough. No automatic check.
+
+### Learning and points
+
+- Agents group the 40 subjects, Kavya checks one list.
+- A lecture can carry one line to its subject. He chooses for each lecture.
+- The weekly 100: 50 right answers, 25 mistakes fixed, 25 helping with doubts. Old weeks are counted again with this rule. The same question gives points once a week, and hard ones give more.
+- One score only. The goal is: do one thing today.
+- Answers are always in a mixed order.
+- Still watching: asked at random moments in a lecture.
+
+### Notices, privacy, pictures
+
+- **Every notice keeps its sound.** No quiet kind. This replaces the earlier answer.
+- Kavya reads the new privacy text. Screens are counted without names, for everyone.
+- Tablets are in the design from the start, switched on after phones are solid.
+- He gives 10 to 20 photos of the building and discussions. No patients.
+
+### The end of the course
+
+The journey with first day, cases, hours and one line from Kavya, then three questions about the course. The letter for a college is not one tap: hours come from OPD, discussions and role plays and are not always 180, so he sees each kind, corrects it, then approves.
+
+### Also yes
+
+A calendar link that updates itself. From the old copies we save the two speed repairs and the full screen Back repair, and copy and share for login links. The filter fault is repaired in the present app now. The project stays public until the end.
 
 ## The people
 
@@ -550,3 +624,4 @@ Also allowed: Apple and Google design guides, published research, real screens o
 | Date | What | Why |
 | --- | --- | --- |
 | 26 December 2026 | First version | 382 answers from Kavya in three rounds |
+| 26 December 2026 | Round four added: homes, reflections, points, notices | 56 more answers |

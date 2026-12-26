@@ -59,5 +59,4 @@ work, `haiku` for listing and counting.
 `.claude/settings.json` asks a person before `git push`, `vercel`, `supabase db push`,
 `psql` and `eas build`. It refuses `.env` files, key files, the student list and a full
 build. No hooks are set, on purpose: an earlier "never stop" hook hijacked helpers.
-`bootstrap-neverstop.sh`, `run-all-night.sh`, `setup-once.sh` and
-`upgrade-nightwork.sh` still contain it. Do not run them.
+The four scripts that set it up were deleted on 26 December 2026.
