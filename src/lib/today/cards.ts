@@ -1,5 +1,6 @@
 import type { AdminFailedEmail, AdminWallReport } from "@/lib/app-api/admin-r2b";
 import type { AdminCall, AdminCourseRequest, ClinicAdminVisitCase, ClinicNeedsDay, ClinicOpdAdminPaper } from "@/lib/app-api/contract";
+import type { CancelledOpds, FreeSeat } from "@/lib/app-api/contract-day";
 import type { TodayAction, TodayBatch, TodayCard, TodayDay, TodayKind, TodayLive, TodayPerson } from "@/lib/app-api/contract-today";
 import type { RequestWithDay } from "@/lib/clinic/requests";
 import { instant } from "@/lib/clinic/time";
@@ -73,7 +74,8 @@ export function requestCard(c: Ctx, r: RequestWithDay, x: RequestExtras): TodayC
   return card(c, { ...base, kind: "leave", swipe: !x.leaves?.over, actions: [hold("approve", send("approve"), main), decline], about: { source: r.source, what: r.what, reason: r.reason, date, early: Boolean(r.about.early), opd: r.section === "opd", leaves: x.leaves, partners: x.partners } });
 }
 
-export function visitCard(c: Ctx, v: ClinicAdminVisitCase, progress: { done: number; total: number } | null): TodayCard | null {
+export type Tapped = { reachedAt: string | null; leftAt: string | null } | null;
+export function visitCard(c: Ctx, v: ClinicAdminVisitCase, progress: { done: number; total: number } | null, reached: Tapped): TodayCard | null {
   if (!v.paperId) return null;
   const files = v.files?.length ? v.files : [{ paperId: v.paperId, name: v.fileName, caseNo: null }];
   const send = (decision: string, more: Record<string, unknown> = {}) => ({ door: "paper", paperId: v.paperId, decision, ...more });
@@ -83,20 +85,20 @@ export function visitCard(c: Ctx, v: ClinicAdminVisitCase, progress: { done: num
     who: person(v),
     since: v.sentAt,
     readFirst: files.map((f) => ({ path: `/clinic/admin/opd/papers/${f.paperId}/file`, name: f.name, caseNo: f.caseNo ?? null })),
-    actions: [hold("accept", send("accept", { cases: v.cases ?? 0 }), main), hold("sendBack", send("send_back"), { asks: ["note"] }), post("askAgain", DECIDE, send("ask_again"), { asks: ["note"] })],
-    about: { source: "visit", date: v.date, batch: v.batch, sessionId: v.sessionId ?? null, sentAt: v.sentAt, cases: v.cases ?? 0, progress, check: v.check ?? null, reached: null },
+    actions: [hold("accept", send("accept", { cases: v.cases ?? 0 }), main), hold("sendBack", send("send_back"), { asks: ["note"] }), hold("askAgain", send("ask_again"), { asks: ["note"] })],
+    about: { source: "visit", date: v.date, batch: v.batch, sessionId: v.sessionId ?? null, sentAt: v.sentAt, cases: v.cases ?? 0, progress, check: v.check ?? null, reached },
   });
 }
 
 export function offlineCard(c: Ctx, p: ClinicOpdAdminPaper, progress: { done: number; total: number } | null): TodayCard {
-  const path = `/clinic/admin/opd/papers/${p.id}/review`;
+  const send = (decision: string) => ({ door: "offline", paperId: p.id, decision });
   return card(c, {
     key: `paper:${p.id}`,
     kind: "paper",
     who: person(p),
     since: p.uploadedAt,
     readFirst: [{ path: `/clinic/admin/opd/papers/${p.id}/file`, name: null, caseNo: null }],
-    actions: [post("accept", path, { decision: "approve" }, main), post("sendBack", path, { decision: "changes" }, { asks: ["note"] })],
+    actions: [hold("accept", send("approve"), main), hold("sendBack", send("changes"), { asks: ["note"] })],
     about: { source: "offline", date: p.caseDate, batch: null, sessionId: null, sentAt: p.uploadedAt, cases: 1, progress, check: p.check ?? null, reached: null },
   });
 }
@@ -147,14 +149,14 @@ export function taskCard(c: Ctx, s: WaitingTask, sameLecture: number): TodayCard
     who: person({ userId: s.user_id, name: s.studentName }),
     since: s.submitted_at,
     swipe: true,
-    actions: [post("accept", `${path}/accept`, {}, main), post("redo", `${path}/redo`, {}, { asks: ["note"] }), post("refuse", `${path}/reject`, {}, { asks: ["note"] })],
+    actions: [hold("accept", { door: "task", id: s.id, decision: "accept" }, main), hold("redo", { door: "task", id: s.id, decision: "redo" }, { asks: ["note"] }), hold("refuse", { door: "task", id: s.id, decision: "reject" }, { asks: ["note"] })],
     about: { submissionId: s.id, task: s.assignmentTitle, lecture: s.lessonTitle, course: s.courseTitle, lessonId: s.lessonId, late: s.is_late, text: cut(s.text_content), note: cut(s.note), link: s.linkUrl, audio: s.audio_storage_path ? `${path}/audio` : null, files: s.files.map((f) => ({ path: `${path}/files/${f.id}`, name: f.original_name, format: f.format ?? null })), redoCount: s.redoCount, sameLecture },
   });
 }
 
 export function writtenCard(c: Ctx, r: Review & { student: string }): TodayCard {
   const path = `/admin/written/${r.id}`;
-  return card(c, { key: `written:${r.id}`, kind: "written", who: person({ userId: r.userId, name: r.student }), since: r.sentAt, actions: [post("mark", path, { sentAt: r.sentAt }, { ...main, asks: ["ticks"] }), get("read", path)], about: { answerId: r.id, question: r.question, points: r.points, marks: r.marks, answer: cut(r.body) ?? "", ownTicks: r.ownTicks, photos: r.photos.length, sentAt: r.sentAt } });
+  return card(c, { key: `written:${r.id}`, kind: "written", who: person({ userId: r.userId, name: r.student }), since: r.sentAt, actions: [hold("mark", { door: "written", id: r.id, sentAt: r.sentAt }, { ...main, asks: ["ticks"] }), get("read", path)], about: { answerId: r.id, question: r.question, points: r.points, marks: r.marks, answer: cut(r.body) ?? "", ownTicks: r.ownTicks, photos: r.photos.length, sentAt: r.sentAt } });
 }
 
 /** One card for all of them. */
@@ -172,7 +174,58 @@ export function emailsCard(c: Ctx, list: readonly AdminFailedEmail[]): TodayCard
   });
 }
 
-/** Never a swipe, never an Undo. */
+/** Never a swipe. Delete has no Undo, keeping the account has. */
 export function deletionCard(c: Ctx, r: RemovalRequest): TodayCard {
-  return card(c, { key: `deletion:${r.id}`, kind: "deletion", who: person(r), since: r.createdAt, actions: [post("delete", `/admin/removal/${r.userId}/delete`, { requestId: r.id }, { asks: ["name"] }), post("keep", `/admin/removal/requests/${r.id}/decline`, {})], about: { requestId: r.id, reason: r.reason, certificates: r.certificates, confirmWord: r.confirmWord } });
+  return card(c, { key: `deletion:${r.id}`, kind: "deletion", who: person(r), since: r.createdAt, actions: [post("delete", `/admin/removal/${r.userId}/delete`, { requestId: r.id }, { asks: ["name"] }), hold("keep", { door: "keep", requestId: r.id }, { asks: ["note"] })], about: { requestId: r.id, reason: r.reason, certificates: r.certificates, confirmWord: r.confirmWord } });
+}
+
+export type OpdPerson = TodayPerson & { assignmentId: string | null; reachedAt: string | null; leftAt: string | null; notThere: boolean; remindedAt: string | null };
+/** An OPD that is over with students who sent nothing and are not marked. There is no "Present" here: without papers there is no attendance. */
+export function opdDayCard(c: Ctx, s: { sessionId: string; date: string; batch: TodayDay["batch"]; end: string }, people: readonly OpdPerson[], moreDays: boolean): TodayCard {
+  const absent = (ids: string[]) => hold("absent", { door: "absent", sessionId: s.sessionId, userIds: ids });
+  const remind = (ids: string[], more: Partial<TodayAction> = {}) => hold("remind", { door: "remind", sessionId: s.sessionId, userIds: ids }, more);
+  const own = (p: OpdPerson): TodayAction[] => [
+    remind([p.userId]),
+    ...(moreDays && p.assignmentId ? [hold("moreDays", { door: "moreDays", assignmentId: p.assignmentId }, { asks: ["days"] })] : []),
+    absent([p.userId]),
+    ...(p.assignmentId ? [{ key: "noPatient", method: "PATCH", path: `/clinic/admin/opd/case-logs/${p.assignmentId}`, body: { cases: 0, present: true, reason: "No patient that day" }, undo: "none" } satisfies TodayAction] : []),
+  ];
+  return card(c, {
+    key: `opdDay:${s.sessionId}`,
+    kind: "opdDay",
+    who: null,
+    since: at(s.date, s.end),
+    actions: [remind(people.map((p) => p.userId), main)],
+    about: { sessionId: s.sessionId, day: { date: s.date, batch: s.batch }, people: people.map((p) => ({ ...p, actions: c.act ? own(p) : [] })) },
+  });
+}
+
+/** Already happened, so nothing is urgent. Absent is refused by the server while the session still runs. */
+export function leftEarlyCard(c: Ctx, x: { sessionId: string; who: TodayPerson; title: string; end: string; inAt: string | null; leftAt: string; reason: string | null; over: boolean }): TodayCard {
+  const send = (decision: string) => ({ door: "leaving", sessionId: x.sessionId, userId: x.who.userId, decision });
+  const { who, ...about } = x;
+  return card(c, { key: `leaving:${x.sessionId}:${who.userId}`, kind: "leftEarly", who, since: x.leftAt, swipe: true, actions: [hold("fine", send("fine"), main), hold("refuse", send("absent"), { asks: ["note"] })], about });
+}
+
+export function freeSeatCard(c: Ctx & { batch: TodayBatch }, s: FreeSeat): TodayCard | null {
+  // Only a seat somebody left, and only while names are suggested (until the evening before).
+  if (!s.freed || !s.suggestions.length || Date.parse(s.suggestUntil) <= c.now) return null;
+  const key = `freeSeat:${c.batch.id}:${s.date}:${s.batch}`;
+  const send = { door: "seat", cohortId: c.batch.id, date: s.date, batch: s.batch };
+  return card(c, {
+    key,
+    kind: "freeSeat",
+    who: null,
+    since: null,
+    by: s.suggestUntil,
+    day: s.date,
+    actions: [hold("give", { ...send, userId: s.suggestions[0]!.userId }, main), hold("give", send, { asks: ["person"] }), post("leaveEmpty", "/admin/today/later", { key, choice: "leave" }, { undo: "silent", undoBody: { key, choice: null } })],
+    about: { day: { date: s.date, batch: s.batch }, seats: s.seats, free: s.free, coming: s.people, suggest: s.suggestions },
+  });
+}
+
+/** One yes for all of them. Someone without a free day keeps waiting. */
+export function cancelledCard(c: Ctx & { batch: TodayBatch }, x: CancelledOpds["items"][number], blocked: string | null): TodayCard {
+  const picks = x.people.flatMap((p) => (p.suggest ? [{ userId: p.userId, date: p.suggest.date, batch: p.suggest.batch }] : []));
+  return card(c, { key: `cancelled:${x.sessionId}`, kind: "cancelledOpd", who: null, since: null, day: x.date, actions: picks.length ? [hold("confirm", { door: "cancelled", cohortId: c.batch.id, sessionId: x.sessionId, picks }, { ...main, asks: ["picks"] })] : [], about: { sessionId: x.sessionId, title: x.title, day: { date: x.date, batch: x.batch }, blocked, people: x.people } });
 }

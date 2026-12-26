@@ -15,7 +15,10 @@ import { laterAt } from "./order";
 export const LATER_NOT_READY = "Later is not switched on yet.";
 export const EVENING_OVER = "It is past 6 already. Pick another time.";
 export const KEY_RE = /^[a-zA-Z]{3,20}:[A-Za-z0-9:_-]{1,95}$/;
-export const laterSchema = z.object({ key: z.string().regex(KEY_RE), choice: z.enum(["hour", "evening", "tomorrow"]).nullable() }).strict();
+export const laterSchema = z.object({ key: z.string().regex(KEY_RE), choice: z.enum(["hour", "evening", "tomorrow", "leave"]).nullable() }).strict().refine((b) => b.choice !== "leave" || b.key.startsWith("freeSeat:"), { path: ["choice"] });
+/** A free seat he leaves empty: this far away it is not "later" any more, it is answered. */
+const LEFT_MS = 400 * 86_400_000;
+export const isLeft = (until: string, now: number) => Date.parse(until) - now > LEFT_MS / 2;
 
 type Err = { code?: string; message?: string } | null;
 const OLD_MS = 7 * 86_400_000;
@@ -42,7 +45,7 @@ export async function putOff(db: Db, adminId: string, b: TodayLaterBody, now: nu
     check(await db.from("admin_today_later").delete().eq("admin_id", adminId).eq("item_key", b.key));
     return { key: b.key, until: null };
   }
-  const at = laterAt(b.choice, now);
+  const at = b.choice === "leave" ? now + LEFT_MS : laterAt(b.choice, now);
   if (at === null) throw new ApiFail("conflict", EVENING_OVER);
   const until = new Date(at).toISOString();
   check(await db.from("admin_today_later").upsert({ admin_id: adminId, item_key: b.key, until, created_at: new Date(now).toISOString() }, { onConflict: "admin_id,item_key" }));

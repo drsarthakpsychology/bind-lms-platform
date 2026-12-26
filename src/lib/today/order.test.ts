@@ -12,7 +12,7 @@ const keys = (l: TodayCard[]) => inOrder(l).map((c) => c.key);
 describe("places", () => {
   it("follows the plan's sixteen places", () => {
     const at = (k: TodayKind, day: string | null = null) => placeOf(k, day, ago(1), NOW);
-    expect([at("sessionStart"), at("concern"), at("leave", "2026-12-30"), at("call"), at("online", "2026-12-31"), at("freeSeat"), at("paper"), at("opdDay"), at("needsDay"), at("dayChange", "2027-01-05"), at("doubtReport"), at("leftEarly"), at("letter"), at("task"), at("emails"), at("deletion")]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
+    expect([at("sessionStart"), at("concern"), at("leave", "2026-12-30"), at("call"), at("online", "2026-12-31"), at("freeSeat", "2027-01-02"), at("paper"), at("opdDay"), at("needsDay"), at("freeSeat", "2027-01-03"), at("doubtReport"), at("leftEarly"), at("letter"), at("task"), at("emails"), at("deletion")]).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
     expect(at("written")).toBe(14);
   });
   it("lifts what waits long, and never pushes anything down", () => {

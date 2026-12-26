@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidatePath: () => undefined, revalidateTag: () => undefined, updateTag: () => undefined }));
 vi.mock("next/headers", () => ({ headers: async () => new Headers(), cookies: async () => ({ getAll: () => [], get: () => undefined, set: () => undefined }) }));
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => h.db, createClient: async () => h.db }));
+vi.mock("@/lib/auth/guards", async (real) => ({ ...(await real<object>()), requireSuperAdmin: async () => ({ id: "aaaaaaaa-0000-4000-8000-000000000001", role: "admin" }) }));
 vi.mock("@/lib/test-mode/server", () => ({ currentTestScope: async () => null, sandboxRecipients: async (x: string[]) => x, adminInTestMode: async () => false }));
 
 import type { TodayCard, TodayDecideBody, TodayKind } from "@/lib/app-api/contract-today";
@@ -90,7 +91,7 @@ function world(over: Record<string, Row[]> = {}, missing: string[] = []) {
       app_deletion_requests: [{ id: id("de000000"), user_id: DEV, email: "s3@example.com", reason: "I finished.", status: "open", created_at: ago(96), handled_at: null, handled_by: null }],
       credentials: [{ id: "cert", user_id: DEV, type: "certificate", status: "issued" }],
       crm_contacts: [],
-      admin_today_later: [], notice_holds: [], notifications: [],
+      admin_today_later: [], notice_holds: [], notifications: [], admin_audit_log: [], clinic_day_taps: [], clinic_session_leaves: [],
       ...over,
     },
     ["clinic_opd_rounds", ...missing],
@@ -118,11 +119,11 @@ describe("one answer", () => {
     const r = await world().load();
     expect(r.missing).toEqual([]);
     // The deletion request waits four days: lifted to place 7, before today's papers.
-    expect(kinds(r.cards)).toEqual(["sessionStart", "concern", "leave", "call", "callAfter", "online", "deletion", "paper", "dayChange", "doubtReport", "letter", "task", "written", "emails"]);
-    expect(r.counts).toMatchObject({ waiting: 14, byKind: { paper: 1, leave: 1 }, laterToday: 0, laterTomorrow: 0, enquiries: 0 });
+    expect(kinds(r.cards)).toEqual(["sessionStart", "concern", "leave", "call", "callAfter", "online", "deletion", "paper", "dayChange", "doubtReport", "letter", "letter", "task", "written", "emails"]);
+    expect(r.counts).toMatchObject({ waiting: 15, byKind: { paper: 1, leave: 1 }, laterToday: 0, laterTomorrow: 0, enquiries: 0 });
     expect(r.counts.dueToday).toEqual({ count: 2, first: "2026-12-30T06:10:00.000Z", last: "2026-12-30T11:30:00.000Z" });
     expect(r.batches.map((b) => b.name)).toEqual(["Batch 1", "Batch 2"]);
-    expect(r.notYet).toEqual(["freeSeat", "opdDay", "leftEarly"]);
+    expect(r.notYet).toEqual([]);
   });
 
   it("each card carries what the decision needs", async () => {
@@ -139,10 +140,10 @@ describe("one answer", () => {
     expect(of(cards, "written")).toMatchObject({ who: { name: "Sana Iyer" }, about: { points: ["A", "B"], answer: "It is...", photos: 1 } });
     expect(of(cards, "task")).toMatchObject({ who: { name: "Dev Patel" }, about: { task: "Mental state examination", lecture: "Lecture 12", late: true, text: "My answer", sameLecture: 1 } });
     expect(of(cards, "deletion")).toMatchObject({ swipe: false, about: { certificates: 1, reason: "I finished." } });
-    expect(of(cards, "deletion").actions.every((a) => a.undo === "none")).toBe(true);
+    expect(of(cards, "deletion").actions.map((a) => [a.key, a.undo])).toEqual([["delete", "none"], ["keep", "hold"]]);
     // Every body that goes to the door is one the door takes, once what it asks for is filled in.
     for (const a of cards.flatMap((c) => c.actions).filter((x) => x.path === "/admin/today/decide")) {
-      const body = { ...a.body, ...(a.asks?.includes("note") ? { note: "Words" } : {}), ...(a.asks?.includes("day") ? { day: { date: "2027-01-06", batch: "evening" } } : {}) };
+      const body = { ...a.body, ...(a.asks?.includes("note") ? { note: "Words" } : {}), ...(a.asks?.includes("ticks") ? { ticks: [0], comment: "" } : {}), ...(a.asks?.includes("day") ? { day: { date: "2027-01-06", batch: "evening" } } : {}) };
       expect(todayDecideSchema.safeParse(body).success, JSON.stringify(body)).toBe(true);
     }
   });
@@ -154,10 +155,18 @@ describe("one answer", () => {
     expect(JSON.stringify(c)).not.toMatch(/SECRET|Sana/);
   });
 
-  it("ended batches are not in it, and what is left out is counted", async () => {
-    const r = await world().load();
-    expect(JSON.stringify(r.cards)).not.toContain(MEERA);
-    expect(r.endedHidden).toEqual({ letter: 1 });
+  it("ended batches: their OPD, sessions and leave stay hidden, their calls, letters and deletion requests do not", async () => {
+    const w = world();
+    w.t().call_bookings!.push({ id: id("ca000000", 9), user_id: MEERA, starts_at: ago(3), ends_at: ago(2.75), topic: "opd", reason: "x", phone: "9", status: "booked" });
+    w.t().app_deletion_requests!.push({ id: id("de000000", 2), user_id: MEERA, email: null, reason: "Done", status: "open", created_at: ago(1), handled_at: null, handled_by: null });
+    w.t().clinic_leave_requests!.push({ ...w.t().clinic_leave_requests![0]!, id: id("1eaf0000", 9), user_id: MEERA, cohort_id: OLD });
+    const r = await w.load();
+    expect(r.cards.filter((c) => c.who?.userId === MEERA).map((c) => c.kind)).toEqual(["callAfter", "letter", "deletion"]);
+    // Unread papers of an ended batch never disappear.
+    w.t().clinic_opd_assignments!.push({ id: id("a5a5a5a5", 9), cohort_id: OLD, user_id: MEERA, date: "2026-07-20", batch: "evening", state: "published", source: "new", published_at: null });
+    w.t().clinic_case_records!.push({ ...w.t().clinic_case_records![0]!, id: id("cccccccc", 9), cohort_id: OLD, user_id: MEERA, assignment_id: id("a5a5a5a5", 9), case_date: "2026-07-20" });
+    w.t().clinic_case_papers!.push({ ...w.t().clinic_case_papers![0]!, id: id("eeeeeeee", 9), case_id: id("cccccccc", 9), cohort_id: OLD, user_id: MEERA });
+    expect((await w.load()).cards.find((c) => c.kind === "paper" && c.who?.userId === MEERA)?.batch).toEqual({ id: OLD, name: "Batch 0", ended: true });
     await expect(world().load({ cohort: OLD })).rejects.toMatchObject({ code: "not_found" });
   });
 
@@ -210,7 +219,7 @@ describe("a part that fails", () => {
     const w = world({}, ["admin_today_later", "notice_holds"]);
     const r = await w.load();
     expect(r).toMatchObject({ laterReady: false, missing: [] });
-    expect(r.cards).toHaveLength(14);
+    expect(r.cards).toHaveLength(15);
     await expect(putOff(w.db, KAVYA, { key: `leave:${LEAVE}`, choice: "hour" }, NOW)).rejects.toMatchObject({ code: "unavailable" });
     // Tables of older steps that are not there are no fault either.
     expect((await world({}, ["call_bookings", "call_settings", "answer_reviews", "course_requests", "app_deletion_requests"]).load()).missing).toEqual([]);
@@ -225,7 +234,7 @@ describe("Later", () => {
     const r = await w.load();
     expect(kinds(r.cards)).not.toContain("paper");
     expect(r.later).toMatchObject([{ key, until: "2026-12-30T12:30:00.000Z" }]);
-    expect(r.counts).toMatchObject({ waiting: 13, laterToday: 1, laterTomorrow: 0 });
+    expect(r.counts).toMatchObject({ waiting: 14, laterToday: 1, laterTomorrow: 0 });
     // Another admin still sees it.
     expect(kinds((await w.load({ me: who(id("aaaaaaaa", 9)) })).cards)).toContain("paper");
     expect(of((await w.load({ now: Date.parse("2026-12-30T12:31:00Z") })).cards, "paper").back).toBe(true);
@@ -318,5 +327,85 @@ describe("a yes, and ten seconds", () => {
       await expect(yes(w, b, who(LOOKS, "view_admin")), b.door).rejects.toMatchObject({ code: "forbidden" });
     }
     expect(w.t().clinic_leave_requests![0]!.status).toBe("pending");
+  });
+});
+
+describe("an OPD that is over, and a class somebody left early", () => {
+  const over = () => {
+    const w = world({ clinic_case_papers: [], clinic_case_records: [] });
+    w.t().clinic_day_taps = [{ cohort_id: ONE, user_id: RIYA, day: "2026-12-23", reached_at: "2026-12-23T11:22:00Z", reached_got: "2026-12-23T11:22:00Z", left_at: null, left_got: null, left_later: false, not_there: false, late_minutes: null, late_until: null, late_at: null, late_got: null, keys: [], rev: 1 }];
+    return w;
+  };
+  it("students nobody marked are one card, with what they tapped that day", async () => {
+    const c = of((await over().load()).cards, "opdDay");
+    expect(c).toMatchObject({ key: `opdDay:${PAST}`, about: { day: { date: "2026-12-23", batch: "evening" }, people: [{ name: "Riya Shah", assignmentId: DAY, reachedAt: "2026-12-23T11:22:00.000Z", leftAt: null }] } });
+    expect(c.actions[0]).toMatchObject({ key: "remind", main: true });
+    expect(c.about.people[0]!.actions.map((a) => a.key)).toEqual(["remind", "absent", "noPatient"]);
+  });
+  it("Absent goes away from the queue, tells the student after ten seconds, and Undo puts it back", async () => {
+    const w = over();
+    const sent: string[] = [];
+    const send = async (n: HeldNotice) => void sent.push(n.input.title);
+    const yes = () => decideToday(w.db, who(KAVYA), { door: "absent", sessionId: PAST, userIds: [RIYA] }, NOW, { send, schedule: () => undefined });
+    const r = await yes();
+    expect(kinds((await w.load()).cards)).not.toContain("opdDay");
+    await undoToday(w.db, who(KAVYA), r.undo!.id, NOW, send);
+    expect([sent, kinds((await w.load()).cards).includes("opdDay")]).toEqual([[], true]);
+    await sendHeld(w.db, (await yes()).undo!.id, send);
+    expect(sent).toEqual(["You are marked absent"]);
+  });
+  it("left early with a reason: Fine, or Absent with the exact times back on Undo", async () => {
+    const yesterday = "5e5e5e5e-0000-4000-8000-000000000009";
+    const w = world();
+    w.t().clinic_sessions!.push(session(yesterday, "2026-12-29", "11:00:00", "13:00:00", "class", { tracking_started_at: "2026-12-29T05:30:00Z", tracking_ended_at: "2026-12-29T07:30:00Z" }));
+    const mark = { id: "at9", session_id: yesterday, user_id: KABIR, in_at: "2026-12-29T05:34:00.000Z", out_at: "2026-12-29T06:10:00.000Z", in_method: "scan", out_method: "tap", note: null, marked_by: null, updated_at: "2026-12-29T06:10:00.000Z" };
+    w.t().clinic_attendance!.push({ ...mark });
+    w.t().clinic_attendance_removed = [];
+    w.t().clinic_session_leaves = [{ session_id: yesterday, user_id: KABIR, left_at: mark.out_at, got_at: mark.out_at, early: true, reason: "Not feeling well", attempt_id: "a", decision: null, decided_by: null, decided_at: null }];
+    const c = of((await w.load()).cards, "leftEarly");
+    expect(c).toMatchObject({ who: { name: "Kabir Mehta" }, about: { title: "Case discussion", leftAt: mark.out_at, reason: "Not feeling well", over: true } });
+    const send = async () => undefined;
+    const r = await decideToday(w.db, who(KAVYA), { door: "leaving", sessionId: yesterday, userId: KABIR, decision: "absent" }, NOW, { send, schedule: () => undefined });
+    expect(w.t().clinic_attendance!.find((a) => a.id === "at9")!.in_at).toBeNull();
+    expect(kinds((await w.load()).cards)).not.toContain("leftEarly");
+    await undoToday(w.db, who(KAVYA), r.undo!.id, NOW, send);
+    expect(w.t().clinic_attendance!.find((a) => a.id === "at9")).toMatchObject({ in_at: mark.in_at, out_at: mark.out_at });
+    expect(kinds((await w.load()).cards)).toContain("leftEarly");
+    // He says nothing: fine after a week.
+    expect(kinds((await w.load({ now: NOW + 8 * 24 * 3_600_000 })).cards)).not.toContain("leftEarly");
+  });
+});
+
+describe("ten seconds for what only writes its own rows", () => {
+  const sent: string[] = [];
+  const send = async (n: HeldNotice) => void sent.push(n.input.title);
+  beforeEach(() => void sent.splice(0));
+  const T = id("50b00000");
+  const W = id("a2500000");
+  const D = id("de000000");
+  it.each<[string, string, string, TodayDecideBody, string]>([
+    ["a written answer", "answer_reviews", W, { door: "written", id: W, ticks: [0], comment: "Good" }, "marked"],
+    ["an account that stays", "app_deletion_requests", D, { door: "keep", requestId: D, note: "Finish your certificate first." }, "declined"],
+    ["papers asked for again", "clinic_case_papers", PAPER, { door: "paper", paperId: PAPER, decision: "ask_again", note: "Wrong file" }, "abandoned"],
+  ])("%s: exactly as before, nobody told", async (_n, table, rowId, body, status) => {
+    const w = world();
+    const row = () => ({ ...w.t()[table]!.find((r) => r.id === rowId)! });
+    const before = row();
+    const r = await decideToday(w.db, who(KAVYA), body, NOW, { send, schedule: () => undefined });
+    expect([row().status, r.undo?.seconds]).toEqual([status, 10]);
+    await undoToday(w.db, who(KAVYA), r.undo!.id, NOW, send);
+    const plain = (x: Row) => Object.fromEntries(Object.entries(x).filter(([, v]) => v !== null && v !== undefined));
+    expect(plain(row())).toEqual(plain(before));
+    expect(sent).toEqual([]);
+    // Said again and not taken back: told.
+    await sendHeld(w.db, (await decideToday(w.db, who(KAVYA), body, NOW, { send, schedule: () => undefined })).undo!.id, send);
+    expect(sent).toHaveLength(1);
+  });
+  it("a task: accepted, changed by the student in between, so it stays and they are told", async () => {
+    const w = world();
+    const r = await decideToday(w.db, who(KAVYA), { door: "task", id: T, decision: "accept" }, NOW, { send, schedule: () => undefined });
+    expect(w.t().submissions![0]!.status).toBe("approved");
+    w.t().submissions![0]!.status = "pending_review";
+    await expect(undoToday(w.db, who(KAVYA), r.undo!.id, NOW, send)).rejects.toMatchObject({ code: "conflict" });
   });
 });

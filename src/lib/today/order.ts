@@ -14,15 +14,17 @@ export const CALL_SOON_MS = 30 * 60_000;
 /** Waiting this long lifts a card to this place. */
 const LIFTS = [{ days: 7, place: 5 }, { days: 3, place: 7 }] as const;
 
-const PLACE: Record<Exclude<TodayKind, "leave" | "dayChange" | "online">, number> = { sessionStart: 1, concern: 2, call: 4, callAfter: 4, freeSeat: 6, paper: 7, opdDay: 8, needsDay: 9, doubtReport: 11, leftEarly: 12, letter: 13, task: 14, written: 14, emails: 15, deletion: 16 };
+const PLACE: Record<Exclude<TodayKind, "leave" | "dayChange" | "online" | "freeSeat" | "cancelledOpd">, number> = { sessionStart: 1, concern: 2, call: 4, callAfter: 4, paper: 7, opdDay: 8, needsDay: 9, doubtReport: 11, leftEarly: 12, letter: 13, task: 14, written: 14, emails: 15, deletion: 16 };
 
-/** `day`: the day a leave, day change or online request is about. */
+/** `day`: the day a leave, day change, online request, free seat or cancelled OPD is about. */
 export function placeOf(kind: TodayKind, day: string | null, since: string | null, now: number): number {
   let place: number;
   if (kind === "leave" || kind === "dayChange" || kind === "online") {
     const today = localDate(now);
     place = day === today ? 3 : day === addDays(today, 1) ? 5 : 10;
-  } else place = PLACE[kind];
+  } else if (kind === "freeSeat") place = day && day <= addDays(localDate(now), 3) ? 6 : 10;
+  else if (kind === "cancelledOpd") place = day && day <= addDays(localDate(now), 1) ? 5 : 9;
+  else place = PLACE[kind];
   const age = since ? now - Date.parse(since) : 0;
   for (const l of LIFTS) if (age >= l.days * DAY) return Math.min(place, l.place);
   return place;

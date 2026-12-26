@@ -2,15 +2,13 @@
  * VIBHA app API contract, part three: Kavya's Today.
  *
  * The same rules as contract.ts (plain file, types only, the app copies it next to contract.ts as
- * is). It imports only from "./contract". Example answers and what the phone must do:
+ * is). It imports only from "./contract" and "./contract-day". Example answers and what the phone must do:
  * docs/plans-next/api-today.md.
  */
-import type { CallTopic, CertStanding, ClinicBatch, ClinicPaperCheck, ClinicPlaceWarning, ClinicRequestSource, ClinicTracking, CourseRequestDecision } from "./contract";
+import type { CallTopic, CertStanding, ClinicBatch, ClinicLeavingDecision, ClinicPaperCheck, ClinicPlaceWarning, ClinicRequestSource, ClinicTracking, CourseRequestDecision } from "./contract";
+import type { CancelledPerson, SeatSuggestion } from "./contract-day";
 
-/**
- * Every kind of card, in the order of the plan. `freeSeat`, `opdDay` (papers missing on day 4) and
- * `leftEarly` have their place here and are not sent yet: see `notYet` in the answer.
- */
+/** Every kind of card, in the order of the plan. */
 export type TodayKind =
   | "sessionStart" // its time has come and nobody pressed Start
   | "concern" // private: no name and no words before it is opened
@@ -21,7 +19,8 @@ export type TodayKind =
   | "callAfter" // over: how did it go?
   | "freeSeat"
   | "paper"
-  | "opdDay"
+  | "opdDay" // over, and students without papers or a mark
+  | "cancelledOpd" // cancelled, and its students have no new day
   | "needsDay"
   | "doubtReport"
   | "leftEarly"
@@ -32,20 +31,21 @@ export type TodayKind =
   | "deletion";
 
 export type TodayPerson = { userId: string; name: string | null; roll: string | null };
-export type TodayBatch = { id: string; name: string };
+export type TodayBatch = { id: string; name: string; /** Ended, and here only because papers still wait. Accepting may need the batch reopened: the answer says so. */ ended?: true };
 export type TodayDay = { date: string; batch: ClinicBatch };
-export type TodayAsk = "note" | "day" | "ticks" | "name" | "email" | "text";
+export type TodayAsk = "note" | "day" | "ticks" | "name" | "email" | "text" | "days" | "person" | "picks";
 
 /**
  * One button. Send `body` with what `asks` names filled in: note (`note` or, for a call, `text`),
- * day (`day` or `date` and `batch`), ticks and `comment`, `confirmName`, `email`.
+ * day (`day` or `date` and `batch`), ticks and `comment`, `confirmName`, `email`, days (a number),
+ * person (`userId`), picks (the card's own picks may be changed: `picks`).
  * `undo`: "hold" the answer carries `undo` and the student hears nothing for 10 seconds;
  * "silent" sending `undoBody` to the same address takes it back and nobody is told; "none" there is no way back.
  */
 export type TodayAction = {
-  key: "start" | "read" | "approve" | "decline" | "together" | "callDone" | "callMissed" | "callNote" | "callCancel" | "accept" | "sendBack" | "askAgain" | "give" | "otherDay" | "hide" | "leaveIt" | "redo" | "refuse" | "mark" | "sendAgain" | "correct" | "clear" | "delete" | "keep";
+  key: "start" | "read" | "approve" | "decline" | "together" | "callDone" | "callMissed" | "callNote" | "callCancel" | "accept" | "sendBack" | "askAgain" | "give" | "otherDay" | "hide" | "leaveIt" | "redo" | "refuse" | "mark" | "sendAgain" | "correct" | "clear" | "delete" | "keep" | "remind" | "moreDays" | "absent" | "noPatient" | "leaveEmpty" | "fine" | "confirm";
   main?: true;
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "PATCH";
   /** After /api/app/v1. */
   path: string;
   body?: Record<string, unknown>;
@@ -94,12 +94,13 @@ export type TodayCard =
   | Base<"online", { what: string; reason: string | null; date: string | null; start: string | null }>
   | Base<"call", TodayCall>
   | Base<"callAfter", TodayCall>
-  | Base<"freeSeat", { day: TodayDay; suggest: TodayPerson[] }>
-  | Base<"paper", { source: "visit" | "offline"; date: string; batch: ClinicBatch | null; sessionId: string | null; sentAt: string | null; /** The number to send back with Accept. */ cases: number; progress: { done: number; total: number } | null; check: ClinicPaperCheck | null; /** What they told us. Null until that is built. */ reached: { reachedAt: string | null; leftAt: string | null } | null }>
-  | Base<"opdDay", { sessionId: string; day: TodayDay; people: (TodayPerson & { reachedAt: string | null; leftAt: string | null })[] }>
+  | Base<"freeSeat", { day: TodayDay; seats: number; free: number; coming: TodayPerson[]; /** Best first. He chooses. */ suggest: SeatSuggestion[] }>
+  | Base<"paper", { source: "visit" | "offline"; date: string; batch: ClinicBatch | null; sessionId: string | null; sentAt: string | null; /** The number to send back with Accept. */ cases: number; progress: { done: number; total: number } | null; check: ClinicPaperCheck | null; /** What they told us, never attendance. Null: nothing. */ reached: { reachedAt: string | null; leftAt: string | null } | null }>
+  | Base<"opdDay", { sessionId: string; day: TodayDay; /** `actions` here are for this one student. */ people: (TodayPerson & { assignmentId: string | null; reachedAt: string | null; leftAt: string | null; /** Said in the evening that they were not there. */ notThere: boolean; remindedAt: string | null; actions: TodayAction[] })[] }>
+  | Base<"cancelledOpd", { sessionId: string; title: string; day: TodayDay; /** Why no day can be given here. */ blocked: string | null; people: CancelledPerson[] }>
   | Base<"needsDay", { dates: string[]; /** Null: could not be read. */ free: (TodayDay & { seats: number })[] | null }>
   | Base<"doubtReport", { reportId: string; doubtId: string | null; reason: string; about: "content" | "person"; isAnswer: boolean; title: string | null; text: string }>
-  | Base<"leftEarly", { sessionId: string; title: string; end: string; inAt: string | null; leftAt: string; reason: string | null }>
+  | Base<"leftEarly", { sessionId: string; title: string; end: string; inAt: string | null; leftAt: string; reason: string | null; /** Absent works once the session is over. */ over: boolean }>
   | Base<"letter", { requestId: string; type: "letter" | "certificate" | "data"; purpose: string | null; addressedTo: string | null; neededBy: string | null; words: string | null; delivery: "post" | "collect" | null; standing: CertStanding | null }>
   | Base<"task", { submissionId: string; task: string; lecture: string; course: string; lessonId: string | null; late: boolean; text: string | null; note: string | null; link: string | null; audio: string | null; files: { path: string; name: string; format: string | null }[]; redoCount: number; /** How many wait for the same lecture, this one too. */ sameLecture: number }>
   | Base<"written", { answerId: string; question: string; points: string[]; marks: number[]; answer: string; ownTicks: number[]; /** Open the answer (`read`) to see them. */ photos: number; sentAt: string }>
@@ -123,9 +124,9 @@ export type TodayLive = {
   tracking: ClinicTracking | null;
   counts: { expected: number; in: number; out: number; late: number; onLeave: number; missing: number };
   /** `state`: "in" is there now, "out" was there and left, "wait" not seen yet, "off" not theirs. */
-  people: (TodayPerson & { state: "in" | "out" | "leave" | "wait" | "absent" | "off"; inAt: string | null; outAt: string | null; late: boolean })[];
-  /** Said today that they are held up (the app's present way). */
-  heldUp: (TodayPerson & { reachesAt: string; reason: string; note: string | null; at: string })[];
+  people: (TodayPerson & { state: "in" | "out" | "leave" | "wait" | "absent" | "off"; inAt: string | null; outAt: string | null; late: boolean; /** What they tapped on an OPD day. Never attendance. */ reachedAt: string | null; leftAt: string | null })[];
+  /** Said today that they are late. */
+  heldUp: (TodayPerson & { reachesAt: string; reason: string | null; note: string | null; at: string })[];
   /** OPD: cases sent and waiting, and students without papers or a mark. */
   papers: { waiting: number; left: number } | null;
 };
@@ -175,12 +176,12 @@ export type AdminTodayData = {
   closed: TodayKind[];
   /** Kinds the server cannot make yet. */
   notYet: TodayKind[];
-  /** Waiting things of students whose batches have all ended. They are not in `cards`. */
+  /** Waiting things of students whose batches have all ended, left out of `cards`. Calls, letters, deletion requests and unread papers are never left out. */
   endedHidden: Partial<Record<TodayKind, number>>;
 };
 
-/** POST /admin/today/later. `choice` null takes it back into the queue. */
-export type TodayLaterBody = { key: string; choice: TodayLaterChoice | null };
+/** POST /admin/today/later. `choice` null takes it back into the queue. "leave": a free seat stays empty and is not asked about again. */
+export type TodayLaterBody = { key: string; choice: TodayLaterChoice | "leave" | null };
 export type TodayLaterResult = { key: string; until: string | null };
 
 /** POST /admin/today/decide: the same decisions as the pages of each kind, with ten seconds of Undo. */
@@ -188,11 +189,24 @@ export type TodayDecideBody =
   | { door: "request"; source: ClinicRequestSource; id: string; decision: "approve" | "decline" | "take_back"; note?: string; partners?: "together"; /** A day change: the free day he picked. */ day?: TodayDay }
   | { door: "paper"; paperId: string; decision: "accept" | "send_back" | "take_back" | "ask_again"; note?: string; /** The number on the card: refused when the student changed it. */ cases?: number }
   | { door: "course"; id: string; decision: CourseRequestDecision; note?: string }
-  | { door: "place"; cohortId: string; roundId: string; userId: string; date: string; batch: ClinicBatch; ok?: ClinicPlaceWarning[] };
+  | { door: "place"; cohortId: string; roundId: string; userId: string; date: string; batch: ClinicBatch; ok?: ClinicPlaceWarning[] }
+  /** A case done outside an OPD day. */
+  | { door: "offline"; paperId: string; decision: "approve" | "changes" | "reject"; note?: string }
+  | { door: "task"; id: string; decision: "accept" | "redo" | "reject"; note?: string; marks?: number | null }
+  | { door: "written"; id: string; ticks: number[]; comment: string; sentAt?: string }
+  /** The account stays. The student gets his reason, in the app and by email. */
+  | { door: "keep"; requestId: string; note: string }
+  | { door: "leaving"; sessionId: string; userId: string; decision: ClinicLeavingDecision; note?: string }
+  | { door: "absent"; sessionId: string; userIds: string[]; note?: string }
+  /** The same reminder as the nudge page: send your OPD cases. */
+  | { door: "remind"; sessionId: string; userIds: string[] }
+  | { door: "seat"; cohortId: string; date: string; batch: ClinicBatch; userId: string; /** The day they give up for it. */ instead?: string }
+  | { door: "cancelled"; cohortId: string; sessionId: string; picks: { userId: string; date: string; batch: ClinicBatch }[] }
+  | { door: "moreDays"; assignmentId: string; days: number };
 export type TodayDecideResult = {
   key: string;
   message: string;
-  /** Null: the student was told at once (a take back, or before the database step). */
+  /** Null: nobody can undo it here. The student was told at once (a take back, no exact way back, or before the database step). */
   undo: { id: string; seconds: number } | null;
   /** OPD days the student has now and did not have before. */
   newDays: TodayDay[];

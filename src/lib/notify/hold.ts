@@ -52,7 +52,7 @@ const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export type HoldDeps = { send?: Send; schedule?: (id: string) => void };
 
-export async function holdDecision<T>(db: Db, who: { adminId: string; itemKey: string; /** The student it is about, read from the result. */ userId: (r: T) => string | null; /** How it is taken back, kept with the hold. */ undo: (r: T) => unknown }, work: () => Promise<T>, now: number, deps: HoldDeps = {}): Promise<{ result: T; hold: Hold | null }> {
+export async function holdDecision<T>(db: Db, who: { adminId: string; itemKey: string; /** The student it is about, read from the result. */ userId: (r: T) => string | null; /** How it is taken back, kept with the hold. Null: it cannot be, so nothing is held. */ undo: (r: T) => unknown }, work: () => Promise<T>, now: number, deps: HoldDeps = {}): Promise<{ result: T; hold: Hold | null }> {
   const send = deps.send ?? sendNow;
   const got = await captureNotices(work);
   if (!got.ok) {
@@ -60,8 +60,14 @@ export async function holdDecision<T>(db: Db, who: { adminId: string; itemKey: s
     await sendAll(got.notices, send);
     throw got.error;
   }
+  const undo = who.undo(got.result);
+  if (undo === null) {
+    // No exact way back: nothing to wait for.
+    await sendAll(got.notices, send);
+    return { result: got.result, hold: null };
+  }
   const id = crypto.randomUUID();
-  const kept = (await db.from("notice_holds").insert({ id, admin_id: who.adminId, item_key: who.itemKey, user_id: who.userId(got.result), notices: got.notices, undo: who.undo(got.result), state: "held", send_after: new Date(now + HOLD_MS).toISOString(), created_at: new Date(now).toISOString() }).then((r: { error: Err }) => r, (e: unknown) => ({ error: { message: e instanceof Error ? e.message : String(e) } }))) as { error: Err };
+  const kept = (await db.from("notice_holds").insert({ id, admin_id: who.adminId, item_key: who.itemKey, user_id: who.userId(got.result), notices: got.notices, undo, state: "held", send_after: new Date(now + HOLD_MS).toISOString(), created_at: new Date(now).toISOString() }).then((r: { error: Err }) => r, (e: unknown) => ({ error: { message: e instanceof Error ? e.message : String(e) } }))) as { error: Err };
   if (kept.error) {
     await sendAll(got.notices, send);
     return { result: got.result, hold: null };

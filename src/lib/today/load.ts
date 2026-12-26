@@ -2,7 +2,9 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadInbox } from "@/app/(dashboard)/admin/inbox/data";
 import { failedEmails, wallReports } from "@/lib/app-api/admin-r2b";
+import type { ClinicOpdToMark } from "@/lib/app-api/contract";
 import type { AdminTodayData, TodayBatch, TodayCard, TodayDay, TodayKind, TodayLive, TodayMissing } from "@/lib/app-api/contract-today";
+import { tableMissing } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
 import { loadSubmissionReview } from "@/lib/admin/submissions-review";
 import { isSuperAdmin } from "@/lib/auth/guards";
@@ -11,9 +13,12 @@ import { adminCalls } from "@/lib/calls/store";
 import { liveAttendance } from "@/lib/clinic/admin";
 import { changeReplacements } from "@/lib/clinic/change-requests";
 import { balanceOf, cohortStudents, loadBundle, myVisits, opdSessionOf, opdToMark, quotaFor, seenCohorts, type Bundle, type Db, type Person } from "@/lib/clinic/data";
+import { opdPeople } from "@/lib/clinic/day-life";
 import { listPapers } from "@/lib/clinic/papers/review";
 import { requestsWithDays, type RequestWithDay } from "@/lib/clinic/requests";
 import { loadRounds, publishedRound } from "@/lib/clinic/rounds";
+import { isOpdKind } from "@/lib/clinic/scannable";
+import { leavingsToSee, liveDay } from "@/lib/clinic/session-leave";
 import { notTrackedByClock } from "@/lib/clinic/start-reminder";
 import { instant, localDate } from "@/lib/clinic/time";
 import { partnersByDay } from "@/lib/clinic/travel-partners";
@@ -27,8 +32,9 @@ import { openDeletionRequests, type RemovalDb } from "@/lib/people/removal";
 import { adminSight } from "@/lib/people/sight";
 import { reviewsToMark } from "@/lib/prep/written-server";
 import * as C from "./cards";
+import { cancelledOpds, freeSeats, papersMissingOf } from "./day-parts";
 import { doneToday } from "./done";
-import { readLater } from "./later";
+import { isLeft, readLater } from "./later";
 import { CALL_SOON_MS, dueToday, inOrder, laterState } from "./order";
 
 /**
@@ -49,7 +55,8 @@ export const MAX_CARDS = 300;
 export const PART_MS = 9_000;
 /** Cards on top: what is on now, what comes next. */
 const LIVE_AHEAD = 4;
-const NOT_YET: TodayKind[] = ["freeSeat", "opdDay", "leftEarly"];
+/** An early leaving he says nothing about stays fine and leaves the queue after this. */
+const LEAVING_MS = 7 * 86_400_000;
 
 export type TodayDeps = { db: Db; partMs?: number };
 
@@ -95,6 +102,22 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
   /* ------------------------------------------------------------- one batch */
 
   const peopleOf = new Map<string, Person[]>();
+  // A batch cannot be ended while papers wait. One that was ended before that rule still shows its unread papers.
+  const withPapers = async (): Promise<TodayBatch[]> => {
+    const ended = every.filter((c) => c.ended || c.completed);
+    if (cohort || !ended.length) return [];
+    const r = (await db.from("clinic_case_papers").select("id, cohort_id").in("cohort_id", ended.map((c) => c.id)).in("status", ["submitted", "under_review"]).limit(1000)) as { data: { cohort_id: string }[] | null; error: { code?: string; message?: string } | null };
+    if (r.error) {
+      if (tableMissing(r.error)) return [];
+      throw new Error(r.error.message ?? "papers of ended batches could not be read");
+    }
+    const has = new Set((r.data ?? []).map((x) => x.cohort_id));
+    return ended.filter((c) => has.has(c.id)).map((c) => ({ id: c.id, name: c.name, ended: true as const }));
+  };
+  const oldPapers = async () => void (await Promise.all(((await part(["paper"], null, withPapers)) ?? []).map(paperCards)));
+  /** What they tapped on an OPD day. Never costs the card. */
+  const tapsOn = async (cohortId: string, date: string, batch: TodayDay["batch"]) => (await orNull(opdPeople(db, [cohortId], date, batch)))?.people ?? {};
+
   const batchPeople = Promise.all(read.map((c) => part(["batches"], c, async () => void peopleOf.set(c.id, await cohortStudents(db, c.id)))));
 
   async function requestCards(c: TodayBatch): Promise<void> {
@@ -149,9 +172,68 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
       };
       // The readers above let this admin through, so they may decide here too.
       const ctx = { now, batch: c, act: true };
-      return [...visits.waiting.map((v) => C.visitCard(ctx, v, progress(v.userId))), ...alone.filter((p) => people.has(p.userId)).map((p) => C.offlineCard(ctx, p, progress(p.userId)))].filter((x) => x !== null);
+      const made = await Promise.all(
+        visits.waiting.map(async (v) => {
+          const t = (await tapsOn(c.id, v.date, v.batch))[v.userId]?.day;
+          return C.visitCard(ctx, v, progress(v.userId), t && (t.reached || t.left) ? { reachedAt: t.reached?.at ?? null, leftAt: t.left?.at ?? null } : null);
+        }),
+      );
+      return [...made, ...alone.filter((p) => people.has(p.userId)).map((p) => C.offlineCard(ctx, p, progress(p.userId)))].filter((x) => x !== null);
     });
     cards.push(...(made ?? []));
+  }
+
+  /** OPDs that are over with students nobody marked and who sent nothing: the same days as "to mark" on Clinic. */
+  async function opdDayCards(c: TodayBatch): Promise<void> {
+    const made = await part(["opdDay"], c, async () => {
+      const [b, people, late] = await Promise.all([loadBundle(db, c.id, undefined, { now }), cohortStudents(db, c.id), papersMissingOf(db, c.id, canWrite, now)]);
+      const days = new Map<string, { x: ClinicOpdToMark; who: Person[] }>();
+      for (const p of people)
+        for (const x of opdToMark(b, [p.userId], now)) {
+          if (!x.left) continue;
+          const a = b.assignments.find((y) => y.user_id === p.userId && y.date === x.date && y.batch === x.batch);
+          // With the papers switch on, the student is reminded first and he sees them from the card day on.
+          if (late.on && a && x.date >= late.from && !late.items.has(a.id)) continue;
+          const had = days.get(x.sessionId) ?? { x, who: [] };
+          days.set(x.sessionId, { x, who: [...had.who, p] });
+        }
+      return Promise.all(
+        [...days.values()].map(async ({ x, who }) => {
+          const taps = await tapsOn(c.id, x.date, x.batch);
+          const list = who.map((p): C.OpdPerson => {
+            const t = taps[p.userId];
+            const id = b.assignments.find((y) => y.user_id === p.userId && y.date === x.date && y.batch === x.batch)?.id ?? null;
+            return { userId: p.userId, name: p.name, roll: p.roll, assignmentId: id, reachedAt: t?.day?.reached?.at ?? null, leftAt: t?.day?.left?.at ?? null, notThere: t?.day?.notThere ?? false, remindedAt: (id && late.items.get(id)?.remindedAt) || null };
+          });
+          return C.opdDayCard({ now, batch: c, act: canWrite }, { sessionId: x.sessionId, date: x.date, batch: x.batch, end: b.sessionById.get(x.sessionId)?.end_time.slice(0, 5) ?? "23:59" }, list, late.on);
+        }),
+      );
+    });
+    cards.push(...(made ?? []));
+  }
+
+  async function leavingCards(c: TodayBatch): Promise<void> {
+    const made = await part(["leftEarly"], c, async () => {
+      const b = await loadBundle(db, c.id, undefined, { now });
+      const from = new Date(now - LEAVING_MS);
+      const near = b.sessions.filter((s) => !isOpdKind(s.kind) && s.date >= localDate(from) && s.date <= today);
+      const people = new Map((await cohortStudents(db, c.id)).map((p) => [p.userId, p]));
+      return (await leavingsToSee(db, near.map((s) => s.id), from.toISOString().slice(0, 13) + ":00:00.000Z")).flatMap((l) => {
+        const s = b.sessionById.get(l.sessionId)!;
+        const p = people.get(l.userId);
+        const att = b.att.find((a) => a.session_id === l.sessionId && a.user_id === l.userId);
+        // Two batches in one session: the card stands once, with the first of them.
+        if (!p || !att?.in_at || read.find((r) => s.cohort_ids.includes(r.id) && peopleOf.get(r.id)?.some((x) => x.userId === l.userId))?.id !== c.id) return [];
+        return [C.leftEarlyCard({ now, batch: c, act: canWrite }, { sessionId: s.id, who: { userId: p.userId, name: p.name, roll: p.roll }, title: s.title, end: s.end_time.slice(0, 5), inAt: att.in_at, leftAt: l.at, reason: l.reason, over: now >= instant(s.date, s.end_time) || Boolean((s as { tracking_ended_at?: string | null }).tracking_ended_at) })];
+      });
+    });
+    cards.push(...(made ?? []));
+  }
+
+  async function seatCards(c: TodayBatch): Promise<void> {
+    const ctx = { now, batch: c, act: canWrite };
+    const [seats, gone] = await Promise.all([part(["freeSeat"], c, () => freeSeats(db, c.id, canWrite, now)), part(["cancelledOpd"], c, () => cancelledOpds(db, c.id, canWrite, now))]);
+    cards.push(...(seats?.items ?? []).map((s) => C.freeSeatCard(ctx, s)).filter((x) => x !== null), ...(gone?.items ?? []).map((x) => C.cancelledCard(ctx, x, gone!.blocked)));
   }
 
   /* ---------------------------------------------- today's OPD and sessions */
@@ -176,6 +258,12 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
         }),
       ),
     );
+    /** Running late, as tapped on the OPD day. The older "held up" follows for everybody else. */
+    const lateOf = (list: { userId: string; name: string | null; roll: string | null }[], life: Awaited<ReturnType<typeof liveDay>>["people"] | undefined): TodayLive["heldUp"] =>
+      list.flatMap((r) => {
+        const x = life?.[r.userId]?.day;
+        return x?.late && !x.reached ? [{ userId: r.userId, name: r.name, roll: r.roll, reachesAt: x.late.newTime, reason: x.late.reason, note: null, at: x.late.at }] : [];
+      });
     const stateOf = (s: SessionRow): TodayLive["state"] => (now >= instant(s.date, s.end_time) || (s as { tracking_ended_at?: string | null }).tracking_ended_at ? "over" : now >= instant(s.date, s.start_time) || (s as { tracking_started_at?: string | null }).tracking_started_at ? "now" : "next");
     const order = { now: 0, next: 1, over: 2 };
     const sorted = [...rows.values()].map((s) => ({ s, state: stateOf(s) })).sort((a, b) => order[a.state] - order[b.state] || a.s.date.localeCompare(b.s.date) || a.s.start_time.localeCompare(b.s.start_time) || a.s.id.localeCompare(b.s.id));
@@ -189,6 +277,8 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
           const opd = l.session.batch !== null;
           if (opd && !l.counts.expected && !l.rows.length) return null;
           const ids = new Set(l.rows.map((r) => r.userId));
+          // Beside the attendance, never inside it.
+          const life = opd && s.date === today ? (await orNull(liveDay(db, l)))?.people : undefined;
           return {
             id: s.id,
             type: opd ? "opd" : "session",
@@ -203,8 +293,8 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
             batches: running.filter((c) => l.session.cohortIds.includes(c.id)),
             tracking: opd ? null : (l.tracking ?? null),
             counts: l.counts,
-            people: l.rows.map((r) => ({ userId: r.userId, name: r.name, roll: r.roll, state: r.inAt ? (r.outAt ? "out" : "in") : r.status === "on_leave" ? "leave" : r.status === "not_required" ? "off" : r.status === "absent" ? "absent" : "wait", inAt: r.inAt, outAt: r.outAt, late: r.late })),
-            heldUp: s.date === today ? l.session.cohortIds.flatMap((c) => held.get(c) ?? []).filter((h, i, all) => ids.has(h.userId) && all.findIndex((x) => x.userId === h.userId) === i) : [],
+            people: l.rows.map((r) => ({ userId: r.userId, name: r.name, roll: r.roll, state: r.inAt ? (r.outAt ? "out" : "in") : r.status === "on_leave" ? "leave" : r.status === "not_required" ? "off" : r.status === "absent" ? "absent" : "wait", inAt: r.inAt, outAt: r.outAt, late: r.late, reachedAt: life?.[r.userId]?.day?.reached?.at ?? null, leftAt: life?.[r.userId]?.day?.left?.at ?? null })),
+            heldUp: s.date === today ? [...lateOf(l.rows, life), ...l.session.cohortIds.flatMap((c) => held.get(c) ?? [])].filter((h, i, all) => ids.has(h.userId) && all.findIndex((x) => x.userId === h.userId) === i) : [],
             papers: opd ? (papers.get(s.id) ?? null) : null,
           };
         }),
@@ -217,7 +307,9 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
 
   /* ------------------------------------------------------ kinds of everyone */
 
-  // People whose batches have all ended, and people in batches he unticked, are not in his queue.
+  // People in batches he unticked are not in his queue, and people whose batches have all ended only with
+  // what comes after a course: calls, letters and deletion requests (owner, 26 Dec 2026).
+  const AFTER: readonly TodayKind[] = ["call", "callAfter", "letter", "deletion"];
   const sightP = adminSight();
   const batchOf = (u: string): TodayBatch | null => read.find((c) => peopleOf.get(c.id)?.some((p) => p.userId === u)) ?? null;
   /** The filter and the batch of a kind that is not kept by batch. */
@@ -231,6 +323,7 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
     const sight = await sightP;
     const kept = list.filter((x) => {
       const u = userOf(x);
+      if (u && sight.noSendPeople.has(u) && AFTER.includes(kind)) return !cohort;
       if (u && sight.noSendPeople.has(u)) return void (endedHidden[kind] = (endedHidden[kind] ?? 0) + 1);
       if (u && sight.hiddenPeople.has(u)) return false;
       return !cohort || (u !== null && batchOf(u) !== null);
@@ -254,7 +347,7 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
 
   const [live, , , later, done, enquiries] = await Promise.all([
     liveCards(),
-    Promise.all(read.flatMap((c) => [requestCards(c), paperCards(c)])),
+    Promise.all([...read.flatMap((c) => [requestCards(c), paperCards(c), opdDayCards(c), batchPeople.then(() => leavingCards(c)), seatCards(c)]), oldPapers()]),
     Promise.all([
       ofEveryone(
         "concern",
@@ -294,6 +387,7 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
   const away: TodayCard[] = [];
   for (const c of cards) {
     const until = later?.get(c.key);
+    if (until && isLeft(until, now)) continue;
     const s = until ? laterState(until, c.by, now) : null;
     if (s?.away) away.push({ ...c, until: s.until });
     else waiting.push(s?.back ? { ...c, back: true } : c);
@@ -321,7 +415,7 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
     counts: { waiting: ordered.length, byKind, dueToday: dueToday(ordered, now), laterToday, laterTomorrow: away.length - laterToday, enquiries },
     missing: named,
     closed: [...closed],
-    notYet: NOT_YET,
+    notYet: [],
     endedHidden,
   };
 }

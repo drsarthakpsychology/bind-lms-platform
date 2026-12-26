@@ -200,3 +200,19 @@ export async function liveDay(db: Db, live: ClinicLiveAttendance): Promise<Clini
   if (r.error && tableMissing(r.error)) return { dayReady: false, papersFirst: false, people: {} };
   return { dayReady: true, papersFirst: false, people: Object.fromEntries(must(r, []).map((x) => [x.user_id, { leaving: wire(x) }])) };
 }
+
+/** Leavings with a reason he has not looked at, of these sessions, oldest first (admin Today). None before the database step. */
+export async function leavingsToSee(db: Db, sessionIds: readonly string[], since: string): Promise<(ClinicLeaving & { sessionId: string; userId: string })[]> {
+  if (!sessionIds.length) return [];
+  const r = (await db.from("clinic_session_leaves").select("*").in("session_id", [...sessionIds]).eq("early", true).is("decision", null).gte("left_at", since).order("left_at")) as Res<LeavingRow[]>;
+  if (r.error && tableMissing(r.error)) return [];
+  return must(r, []).map((x) => ({ ...wire(x), sessionId: x.session_id, userId: x.user_id }));
+}
+
+/** Takes a decision on a leaving back: the exact times come back after Absent, and it waits for him again. */
+export async function takeBackLeaving(db: Db, sessionId: string, userId: string, actor: string, now: number): Promise<void> {
+  const { row } = await leavingOf(db, sessionId, userId);
+  if (!row?.decision) throw new ApiFail("conflict", "There is nothing to take back here.");
+  if (row.decision === "absent") await decideLeaving(db, sessionId, { userId, decision: "fine" }, actor, now);
+  must(await db.from("clinic_session_leaves").update({ decision: null, decided_by: null, decided_at: null }).eq("session_id", sessionId).eq("user_id", userId), null);
+}
