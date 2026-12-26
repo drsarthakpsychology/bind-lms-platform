@@ -54,6 +54,8 @@ function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) 
   const students = useStudents();
   const cohorts = useCohorts();
   const members = useStudents({ cohort: d.cohortId ?? "__none__" });
+  /** A batch was picked and its students are not here yet: no count, and nobody from the batch before. */
+  const joining = mode === "cohort" && !!d.cohortId && members.data === undefined && !members.isError;
   const picked = new Set(d.recipients.map((r) => r.userId));
   const n = search.trim().toLowerCase();
   const list = (students.data?.items ?? []).filter((r) => !n || `${r.name} ${r.rollNumber ?? ""}`.toLowerCase().includes(n));
@@ -67,7 +69,7 @@ function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) 
   const after = (
     <View style={{ gap: space[4], paddingTop: space[4] }}>
       <T v="small" tone="muted" num accessibilityLiveRegion="polite" testID="issue-count">
-        {d.recipients.length ? `${plural(d.recipients.length, "certificate")} to issue` : "Nobody picked yet"}
+        {joining ? "Loading the students of this batch" : d.recipients.length ? `${plural(d.recipients.length, "certificate")} to issue` : "Nobody picked yet"}
       </T>
       <LowAttendance d={d} />
     </View>
@@ -104,7 +106,7 @@ function PickPeople({ d, set }: { d: Draft; set: (p: Partial<Draft>) => void }) 
           {(cohorts.data?.items ?? [])
             .filter((x) => x.members > 0)
             .map((x) => (
-              <OptionRow key={x.id} label={x.name} meta={plural(x.members, "student")} on={d.cohortId === x.id} onPress={() => set({ cohortId: x.id })} testID={`issue-cohort-${x.id}`} />
+              <OptionRow key={x.id} label={x.name} meta={plural(x.members, "student")} on={d.cohortId === x.id} onPress={() => x.id !== d.cohortId && set({ cohortId: x.id, recipients: [] })} testID={`issue-cohort-${x.id}`} />
             ))}
         </View>
       ) : (

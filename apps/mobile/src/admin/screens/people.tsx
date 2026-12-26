@@ -7,12 +7,13 @@ import { View } from "react-native";
 
 import { Button, Chips, Field, Row, RowList, RowsSkeleton, screenList, Sheet, T, FilterRow, filterGroup } from "@/ds";
 import { EmptyState, ListRow, Screen, SlotRows, Locked } from "../ui";
+import { useLastAnswer } from "@/api/choice";
 import { messageOf } from "@/api/errors";
 import { toast } from "@/ds/toast";
 import { space, useTheme } from "@/theme";
 import { adminCalls, useAdminAction, useEnquiries, usePeople, usePerson, useRefreshAdmin } from "../api";
 import { emailReportLine } from "../safe";
-import { PEOPLE_VIEWS, STAGE_LABEL, STAGES, type EmailPreview, type LoginLinkResult, type PeopleView, type PersonRow, type StageId } from "../extra";
+import { PEOPLE_VIEWS, STAGE_LABEL, STAGES, type EmailPreview, type LoginLinkResult, type PeopleList, type PeopleView, type PersonRow, type StageId } from "../extra";
 import { ago, callLink, day, followUpDate, followUpLine, inPeopleView, plural, whatsapp, type Tone } from "../format";
 import { ActionBar, Check, Dot, Facts, Loaded, MoreMenu, Notice, OptionRow, Quiet, ScrollTabs, SearchBox, SelectRow, SmallButton, Status, SwipeRow, TabSwap, Tag } from "../kit";
 import { openStudent } from "../nav";
@@ -149,24 +150,31 @@ function Pipeline({ initialView, picked, setPicked, sheet, setSheet }: { initial
   const waText = sheet === "whatsapp";
   const setContact = (on: boolean) => setSheet(on ? "email" : null);
   const setWaText = (on: boolean) => setSheet(on ? "whatsapp" : null);
+  // The filter, its counts and the notices stay while another view loads; the rows never do.
+  const last = useLastAnswer(q.data);
+  const isServer = (d: PeopleList) => !!d.counts && Object.keys(d.counts).length > 0;
+  const count = (v: PeopleView) => (!last ? 0 : isServer(last) ? (last.counts?.[v] ?? 0) : last.items.filter((p) => inPeopleView(p, v)).length);
   return (
+    <>
+    {last ? (
+      <>
+        <FilterRow testID="people-filter" groups={[filterGroup({ label: "View", value: view, onChange: (v) => { setView(v); setPicked(new Set()); }, options: PEOPLE_VIEWS.map((v) => ({ id: v.id, name: v.label, count: count(v.id) })), testID: "people-view" })]}>
+          <SearchBox value={search} onChange={setSearch} placeholder="Name, email or phone" label="Search people" testID="people-search" />
+        </FilterRow>
+        {last.waiting ? <Locked><Notice action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} />}>
+            {`${plural(last.waiting, "email")} waiting.`}
+          </Notice></Locked> : null}
+        {last.paymentReady === false ? <Quiet>Mark paid needs a database update first. See the System page.</Quiet> : null}
+      </>
+    ) : null}
     <Loaded q={q} soon what="the list" skeleton={<RowsSkeleton rows={6} />}>
       {(d) => {
         // The server filters by view and search; an older answer without counts is filtered here.
         const needle = asked.toLowerCase();
-        const serverSide = d.counts && Object.keys(d.counts).length > 0;
-        const shown = serverSide ? d.items : d.items.filter((p) => inPeopleView(p, view) && (!needle || `${p.name} ${p.email} ${p.phone ?? ""}`.toLowerCase().includes(needle)));
-        const count = (v: PeopleView) => (serverSide ? (d.counts?.[v] ?? 0) : d.items.filter((p) => inPeopleView(p, v)).length);
+        const shown = isServer(d) ? d.items : d.items.filter((p) => inPeopleView(p, view) && (!needle || `${p.name} ${p.email} ${p.phone ?? ""}`.toLowerCase().includes(needle)));
         const all = shown.length > 0 && shown.every((p) => picked.has(p.key));
         return (
           <>
-            <FilterRow testID="people-filter" groups={[filterGroup({ label: "View", value: view, onChange: (v) => { setView(v); setPicked(new Set()); }, options: PEOPLE_VIEWS.map((v) => ({ id: v.id, name: v.label, count: count(v.id) })), testID: "people-view" })]}>
-              <SearchBox value={search} onChange={setSearch} placeholder="Name, email or phone" label="Search people" testID="people-search" />
-            </FilterRow>
-            {d.waiting ? <Locked><Notice action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} />}>
-                {`${plural(d.waiting, "email")} waiting.`}
-              </Notice></Locked> : null}
-            {d.paymentReady === false ? <Quiet>Mark paid needs a database update first. See the System page.</Quiet> : null}
             {shown.length ? (
               <View style={{ gap: space[1] }}>
                 <Locked><View style={{ flexDirection: "row", alignItems: "center", marginLeft: -space[2] }}>
@@ -256,6 +264,7 @@ function Pipeline({ initialView, picked, setPicked, sheet, setSheet }: { initial
         );
       }}
     </Loaded>
+    </>
   );
 }
 

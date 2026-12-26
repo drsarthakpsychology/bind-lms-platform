@@ -67,6 +67,7 @@ export const quickQo = {
 
 export const useQuickLibrary = (enabled = true) => useQuery({ ...quickQo.library(), enabled });
 export const useQuickNote = (id: string) => useQuery(quickQo.note(id));
+/** Only the typed words change here, so the last hits stay while the next load (no choice to mix up, see src/api/choice.ts). */
 export const useQuickSearch = (q: string) => useQuery({ ...quickQo.search(q), placeholderData: keepPreviousData });
 
 /** Pinned and recently opened, kept on this phone (keys from the library). */

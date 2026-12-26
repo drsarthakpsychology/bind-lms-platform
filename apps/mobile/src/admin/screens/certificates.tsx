@@ -5,6 +5,7 @@ import { Award, FileDown, Medal, PenLine, Plus, UserRoundPlus } from "lucide-rea
 import * as React from "react";
 import { Image, View } from "react-native";
 
+import { useLastAnswer } from "@/api/choice";
 import { messageOf } from "@/api/errors";
 import { Button, Chips, Field, Row, RowList, RowsSkeleton, Sheet, SwitchRow, T, FilterRow, filterGroup } from "@/ds";
 import { EmptyState, Screen, Locked } from "../ui";
@@ -154,6 +155,7 @@ function Issued({ openId }: { openId?: string }) {
   const [search, setSearch] = React.useState("");
   const isType = show === "certificate" || show === "badge";
   const q = useCertificates({ q: search.trim(), type: isType ? show : undefined, status: !isType ? show : undefined });
+  const waiting = useLastAnswer(q.data)?.waiting;
   const [open, setOpen] = React.useState<string | null>(openId ?? null);
   const [revoking, setRevoking] = React.useState<CertRow | null>(null);
   return (
@@ -166,14 +168,14 @@ function Issued({ openId }: { openId?: string }) {
       >
         <SearchBox value={search} onChange={setSearch} placeholder="Name, title or number" label="Search certificates" testID="certs-search" />
       </FilterRow>
+      {waiting ? <Locked><Notice testID="certs-waiting" action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} testID="certs-send-waiting" />}>
+          {`${plural(waiting, "certificate email")} waiting.`}
+        </Notice></Locked> : null}
       <Loaded q={q} soon what="certificates" skeleton={<RowsSkeleton rows={5} />}>
         {(d) => {
           const opened = d.items.find((x) => x.credentialId === open) ?? null;
           return (
             <>
-              {d.waiting ? <Locked><Notice testID="certs-waiting" action={<SmallButton label="Open waiting emails" onPress={() => pushOnce("/admin/messages?tab=waiting")} testID="certs-send-waiting" />}>
-                  {`${plural(d.waiting, "certificate email")} waiting.`}
-                </Notice></Locked> : null}
               {!d.ready ? <Quiet>Certificates are not set up in the database yet.</Quiet> : null}
               {d.items.length ? (
                 <RowList>

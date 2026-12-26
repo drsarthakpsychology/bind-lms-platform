@@ -13,7 +13,7 @@ import { useAdminAction } from "@/admin/api";
 import { DateField } from "@/admin/date-field";
 import { SmallButton } from "@/admin/kit";
 import { Locked } from "@/admin/ui";
-import { Button, Field, Sheet, SwitchRow, T, toast } from "@/ds";
+import { Button, Field, Sheet, Skeleton, SwitchRow, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Press } from "@/motion";
 import { layout, space, type as scale, useTheme } from "@/theme";
@@ -53,6 +53,8 @@ export function SessionCalendar({ date, today, days, onPick }: { date: string; t
   const from = own.from < grid.from ? own.from : grid.from;
   const to = own.to > grid.to ? own.to : grid.to;
   const q = useSessionMonth(from, to);
+  // Not here yet: never say "No sessions" for a moment.
+  const waiting = !q.data && !q.isError;
   const byDay = React.useMemo(() => summarise(q.data ?? []), [q.data]);
   const dotted = React.useMemo(() => new Set(days), [days]);
   const pick = (d: string) => {
@@ -119,7 +121,7 @@ export function SessionCalendar({ date, today, days, onPick }: { date: string; t
                     key={d}
                     testID={`cal-${d}`}
                     accessibilityRole="button"
-                    accessibilityLabel={dayA11y(d, today, sum ?? (on ? { on, cancelled: 0, online: 0 } : undefined))}
+                    accessibilityLabel={waiting && !on ? dayLabel(d) : dayA11y(d, today, sum ?? (on ? { on, cancelled: 0, online: 0 } : undefined))}
                     accessibilityState={{ selected: open }}
                     onPress={() => pick(d)}
                     scale={0.94}
@@ -148,7 +150,7 @@ export function SessionCalendar({ date, today, days, onPick }: { date: string; t
                 key={d}
                 testID={`cal-${d}`}
                 accessibilityRole="button"
-                accessibilityLabel={dayA11y(d, today, sum)}
+                accessibilityLabel={waiting ? dayLabel(d) : dayA11y(d, today, sum)}
                 accessibilityState={{ selected: open }}
                 onPress={() => pick(d)}
                 scale={0.98}
@@ -163,6 +165,8 @@ export function SessionCalendar({ date, today, days, onPick }: { date: string; t
                       {`${rangeLabel(s.start, s.end)} · ${sessionTitle(s)} · ${whereWord(s)}${s.status === "cancelled" ? " · Cancelled" : ""}`}
                     </T>
                   ))
+                ) : waiting ? (
+                  <Skeleton h={20} w="60%" />
                 ) : (
                   <T v="small" tone="muted">
                     No sessions

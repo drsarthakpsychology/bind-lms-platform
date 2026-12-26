@@ -1,6 +1,7 @@
 import { useQueries, useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
+import { choiceWithout, keepWhileTyping } from "@/api/choice";
 import type * as W from "@/api/contract";
 import { api } from "@/auth";
 import { onRealSignOut } from "@/lib/real-sign-out";
@@ -74,7 +75,7 @@ export function useClinicToday(enabled = true) {
 export function isForDay(d: C.ClinicToday | undefined, day: string): d is C.ClinicToday {
   return !!d && d.date === day;
 }
-export const useClinicWeek = (from: string) => useQuery({ ...clinicQo.week(from), placeholderData: (prev) => prev });
+export const useClinicWeek = (from: string) => useQuery(clinicQo.week(from));
 export const useLeave = () => useQuery(clinicQo.leave());
 export const opdQuery = clinicQo.opd();
 export const useOpd = () => useQuery(clinicQo.opd());
@@ -144,13 +145,23 @@ export function useSessionMonth(from: string, to: string, enabled = true) {
     queryKey: ak("month", `${from}|${to}`),
     queryFn: async () => S.sessionMonth(await get("/clinic/admin/sessions", cq({ from, to }))),
     enabled,
-    placeholderData: (prev) => prev,
   });
 }
 
 export function useAdminClinicToday(day?: string) {
   cohortStore.use((s) => s.id);
-  return useQuery({ ...clinicAdminQo.today(day), placeholderData: day ? (prev) => prev : undefined });
+  return useQuery(clinicAdminQo.today(day));
+}
+/**
+ * The batch a Batch filter marks: the answer's own once it is here, the one just picked while that
+ * loads. Same batch, other dates: the answer's own again (the server may answer another batch than
+ * the one picked, when that one is not on this screen).
+ */
+export function useBatchShown(now: { cohortId: string | null } | null | undefined): string | null {
+  const picked = cohortStore.use((s) => s.id);
+  const [seen, setSeen] = React.useState<{ picked: string | null; id: string | null } | null>(null);
+  if (now && (seen?.picked !== picked || seen.id !== now.cohortId)) setSeen({ picked, id: now.cohortId });
+  return now ? now.cohortId : seen?.picked === picked ? seen.id : picked;
 }
 /**
  * Admin Today counts every running batch this admin sees, not only the one picked in Clinic: each with
@@ -189,7 +200,8 @@ export function useCohortId(): string | null {
 
 export function useSessionList(f: { q?: string; from?: string; to?: string; kind?: string }) {
   cohortStore.use((s) => s.id);
-  return useQuery({ ...clinicAdminQo.sessionList(f), placeholderData: (prev) => prev });
+  const list = clinicAdminQo.sessionList(f);
+  return useQuery({ ...list, placeholderData: keepWhileTyping(list.queryKey, choiceWithout("q")) });
 }
 
 /** The list refreshes every 10 seconds while the screen is open, so scans show as they come in. */

@@ -2,6 +2,7 @@ import { MoreHorizontal } from "lucide-react-native";
 import * as React from "react";
 import { View } from "react-native";
 
+import { useLastAnswer } from "@/api/choice";
 import type * as W from "@/api/contract";
 import { Quiet, SearchBox, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
@@ -17,6 +18,7 @@ export function AdminTeamUpdatesScreen() {
   const [typed, setTyped] = React.useState("");
   const [q, setQ] = React.useState("");
   const data = useAdminTeamUpdates(team, q);
+  const last = useLastAnswer(data.data);
   const canWrite = useAdminRole().role === "super";
   return (
     <Screen testID="admin-team-updates" title="Team updates" onRefresh={() => void data.refetch()} refreshing={data.isRefetching}>
@@ -31,13 +33,13 @@ export function AdminTeamUpdatesScreen() {
         label="Search words or names"
         testID="updates-search"
       />
+      {last?.ready ? <Filters testID="updates-filter" groups={[filterGroup({ label: "Team", value: team, onChange: setTeam, options: [{ id: "", name: "All teams" }, ...last.teams.map((t) => ({ id: t.id, name: t.name }))], testID: "updates-team" })]} /> : null}
       <ClinicLoaded q={data} what="team updates">
         {(d: W.ClinicTeamUpdatesAdmin) =>
           !d.ready ? (
             <Quiet>Team updates are not switched on yet. They start once the database update is run.</Quiet>
           ) : (
             <View style={{ gap: space[4] }}>
-              <Filters testID="updates-filter" groups={[filterGroup({ label: "Team", value: team, onChange: setTeam, options: [{ id: "", name: "All teams" }, ...d.teams.map((t) => ({ id: t.id, name: t.name }))], testID: "updates-team" })]} />
               {d.updates.length ? d.updates.map((u) => <One key={u.id} u={u} canWrite={canWrite} />) : <Quiet>No updates to show.</Quiet>}
             </View>
           )

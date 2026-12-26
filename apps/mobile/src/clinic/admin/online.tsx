@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 import { View } from "react-native";
 
+import { useLastAnswer } from "@/api/choice";
 import type * as W from "@/api/contract";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { DateField } from "@/admin/date-field";
@@ -10,11 +11,11 @@ import { ActionBar, FilterChips, Quiet, SelectRow, SmallButton } from "@/admin/k
 import { guarded, useAdminRole } from "@/admin/role";
 import { ApiFailure, messageOf, reasonOf } from "@/api/errors";
 import { EmptyState, Footer, LockLine, Pinned, Screen, SlotRows } from "@/admin/ui";
-import { Button, Field, Label, screenList, Sheet, T, toast } from "@/ds";
+import { Button, Field, Label, RowsSkeleton, screenList, Sheet, T, toast } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { Press } from "@/motion";
 import { layout, space, useTheme } from "@/theme";
-import { cohortStore } from "../api";
+import { cohortStore, useBatchShown } from "../api";
 import { WEEKDAYS, weekdayNumber, type Weekday } from "../contract";
 import { addDays, clockOf, dateLabel, todayIST } from "../logic";
 import { adminOnlineCalls, assignLine, classWhen, previewLine, skippedWhy, useOnlineAssign, type AssignOptions } from "../online";
@@ -152,7 +153,7 @@ export function assignMissing(o: { userIds: string[]; mode: Mode; sessionIds: st
   return null;
 }
 
-function MarkPart({ o, from, to, setRange }: { o: AssignOptions; from: string; to: string; setRange: (from: string, to: string) => void }) {
+function MarkPart({ o, loading, from, to, setRange }: { o: AssignOptions; /** Other dates are loading: the students stay, the classes wait. */ loading: boolean; from: string; to: string; setRange: (from: string, to: string) => void }) {
   const { canWrite } = useAdminRole();
   const [step, setStep] = React.useState<"students" | "classes">("students");
   const [users, setUsers] = React.useState<string[]>([]);
@@ -168,7 +169,7 @@ function MarkPart({ o, from, to, setRange }: { o: AssignOptions; from: string; t
   const students = React.useMemo(() => o.students.map((p) => ({ ...p, id: p.userId })), [o.students]);
   const find = useListFind({ items: students, person: studentPerson });
   const cohortId = o.cohortId ?? "";
-  // Only classes on screen: inside the dates picked (the old list stays drawn while the new dates load).
+  // Only classes on screen: inside the dates picked (while new dates load, `o` is the answer before: it keeps the picks still inside the dates, and its rows are not drawn).
   const sessions = React.useMemo(() => shownSessions(o.sessions, from, to), [o.sessions, from, to]);
   // A date change hides some classes: their picks go too, so nothing hidden is counted or saved.
   // Adjusted while drawing (React's pattern for state that follows a prop), not in an effect.
@@ -341,9 +342,11 @@ function MarkPart({ o, from, to, setRange }: { o: AssignOptions; from: string; t
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <Label>Classes</Label>
             <View style={{ flex: 1 }} />
-            {sessions.length ? <FinderLink label={`Pick all ${sessions.length}`} onPress={() => setSessionIds(sessions.map((s) => s.id))} testID="online-classes-all" /> : null}
+            {sessions.length && !loading ? <FinderLink label={`Pick all ${sessions.length}`} onPress={() => setSessionIds(sessions.map((s) => s.id))} testID="online-classes-all" /> : null}
           </View>
-          {sessions.length ? (
+          {loading ? (
+            <RowsSkeleton rows={4} />
+          ) : sessions.length ? (
             <View>
               {sessions.map((s) => (
                 <RowFrame key={s.id}>
@@ -378,11 +381,12 @@ export function AdminOnlineScreen() {
   const [range, setRangeState] = React.useState(() => ({ from: todayIST(), to: addDays(todayIST(), 30) }));
   const q = useOnlineAssign(range.from, range.to);
   const { refresh, refreshing } = useRefreshAdmin();
-  const d = q.data;
-  const cohortId = d?.cohortId ?? null;
+  // Another range or batch loading: the batches, and for the same batch the students and what is picked, stay.
+  const d = useLastAnswer(q.data);
+  const cohortId = useBatchShown(q.data);
   return (
     <Screen listSlot testID="admin-online" title="Mark online" onRefresh={refresh} refreshing={refreshing}>
-      {q.isError && !d ? (
+      {q.isError && !q.data ? (
         <EmptyState title="Could not load. Pull to try again." body={reasonOf(q.error)} testID="online-error" />
       ) : !d ? (
         <ClinicRequestsSkeleton />
@@ -391,7 +395,7 @@ export function AdminOnlineScreen() {
       ) : (
         <View style={{ gap: space[4] }}>
           {d.cohorts.length > 1 && cohortId ? <Pills label="Batch" value={cohortId} onChange={(id) => cohortStore.set({ id })} options={d.cohorts} testID="online-cohort" /> : null}
-          <MarkPart key={`m-${cohortId}`} o={d} from={range.from} to={range.to} setRange={(from, to) => setRangeState({ from, to })} />
+          {d.cohortId === cohortId ? <MarkPart key={`m-${cohortId}`} o={d} loading={!q.data} from={range.from} to={range.to} setRange={(from, to) => setRangeState({ from, to })} /> : <ClinicRequestsSkeleton />}
         </View>
       )}
     </Screen>
