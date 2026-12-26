@@ -8,6 +8,9 @@ import { enrollStudents } from "./actions";
 import { loadCourseCohorts } from "@/lib/cohorts/admin-data";
 import { checkMembershipChange } from "@/lib/cohorts/rules";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
+import { keptMembership, rowFromKept, saveMembers, type KeptMembership } from "@/lib/cohorts/joining";
+import { markOpdDirty } from "@/lib/clinic/engine/guard";
+import type { Db } from "@/lib/clinic/data";
 
 export type CoursePerson = { id: string; email: string; name: string | null; cohortIds: string[]; enrolled: boolean };
 export type CourseCohort = { id: string; name: string; status: string; members: number };
@@ -55,6 +58,9 @@ function refresh(courseId: string) {
   revalidatePath("/admin/cohorts");
 }
 
+/** The OPD planner looks at a batch again when someone joins or leaves it (it does nothing while it does not run that batch). */
+const tellPlanner = (cohortId: string) => markOpdDirty(createAdminClient() as unknown as Db, cohortId, "member", Date.now());
+
 /** Enrol students in the course and, if picked, put them in one of its cohorts. */
 export async function addToCourse(courseId: string, userIds: string[], cohortId: string | null): Promise<{ error: string | null; added: number }> {
   if (!(await requireSuperAdmin())) return { error: "Not authorized.", added: 0 };
@@ -67,27 +73,42 @@ export async function addToCourse(courseId: string, userIds: string[], cohortId:
       .from("cohort_members")
       .upsert(ids.map((user_id) => ({ cohort_id: cohortId, user_id })), { onConflict: "cohort_id,user_id", ignoreDuplicates: true });
     if (error) return { error: "Enrolled, but couldn't add them to the batch.", added: ids.length };
+    await tellPlanner(cohortId);
   }
   refresh(courseId);
   return { error: null, added: ids.length };
 }
 
-/** Take a student out of the course and out of this course's cohorts. */
-export async function removeFromCourse(courseId: string, userId: string, cohortIds: string[]): Promise<{ error: string | null }> {
+/** Take a student out of the course and out of this course's cohorts. `was`: what each batch held, for Undo. */
+export async function removeFromCourse(courseId: string, userId: string, cohortIds: string[]): Promise<{ error: string | null; was?: ({ cohortId: string } & KeptMembership)[] }> {
   if (!(await requireSuperAdmin())) return { error: "Not authorized." };
   const admin = createAdminClient();
   const { error } = await admin.from("course_enrollments").delete().eq("course_id", courseId).eq("user_id", userId);
   if (error) return { error: "Could not remove them." };
-  if (cohortIds.length) await admin.from("cohort_members").delete().eq("user_id", userId).in("cohort_id", cohortIds);
+  const was: ({ cohortId: string } & KeptMembership)[] = [];
+  if (cohortIds.length) {
+    const left = await admin.from("cohort_members").delete().eq("user_id", userId).in("cohort_id", cohortIds).select("*");
+    if (left.error) {
+      refresh(courseId);
+      return { error: "Out of the course, but still in the batch. Remove them again." };
+    }
+    for (const row of left.data ?? []) {
+      const kept = keptMembership(row);
+      if (kept) was.push({ cohortId: String(row.cohort_id), ...kept });
+    }
+    for (const id of cohortIds) await tellPlanner(id);
+  }
   refresh(courseId);
-  return { error: null };
+  return { error: null, was };
 }
 
 /**
  * Add one student to one cohort of this course, or take them out of one.
  * Only that one membership changes; their other cohorts stay as they are.
+ * Taking out answers what the membership held (`was`). Given back when adding
+ * (Undo, or a move into another batch), the first day and join date stay.
  */
-export async function changeCohortMembership(courseId: string, userId: string, cohortId: string, op: "add" | "remove"): Promise<{ error: string | null }> {
+export async function changeCohortMembership(courseId: string, userId: string, cohortId: string, op: "add" | "remove", kept?: KeptMembership): Promise<{ error: string | null; was?: KeptMembership }> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized." };
   if (op !== "add" && op !== "remove") return { error: "Unknown change." };
@@ -98,18 +119,22 @@ export async function changeCohortMembership(courseId: string, userId: string, c
   if (readErr) return { error: "Could not read their batches." };
   const check = checkMembershipChange(op, cohortId, (cur ?? []).map((c) => c.cohort_id as string), course.cohorts);
   if (!check.ok) return { error: check.error };
+  let was: KeptMembership | undefined;
   if (op === "add") {
-    const { error } = await admin.from("cohort_members").insert({ cohort_id: cohortId, user_id: userId, added_by: me.id });
+    const { firstDay, ...back } = kept ? rowFromKept(kept, me.id, Date.now()) : { firstDay: null, added_by: me.id };
+    const { error } = await saveMembers((mark) => admin.from("cohort_members").insert({ cohort_id: cohortId, user_id: userId, ...back, ...(mark && firstDay ? { first_day: firstDay } : {}) }));
     if (error) return { error: `Could not add them to ${check.cohort.name}.` };
     await admin.from("course_enrollments").upsert({ user_id: userId, course_id: courseId }, { onConflict: "user_id,course_id", ignoreDuplicates: true });
   } else {
-    const { error } = await admin.from("cohort_members").delete().eq("cohort_id", cohortId).eq("user_id", userId);
+    const { data, error } = await admin.from("cohort_members").delete().eq("cohort_id", cohortId).eq("user_id", userId).select("*");
     if (error) return { error: `Could not take them out of ${check.cohort.name}.` };
+    was = keptMembership((data ?? [])[0]);
   }
+  await tellPlanner(cohortId);
   refresh(courseId);
   revalidatePath(`/admin/cohorts/${cohortId}`);
   revalidatePath(`/admin/students/${userId}`);
-  return { error: null };
+  return { error: null, ...(was ? { was } : {}) };
 }
 
 /** New cohort for this course. Lectures already in the course are shared only if asked. */

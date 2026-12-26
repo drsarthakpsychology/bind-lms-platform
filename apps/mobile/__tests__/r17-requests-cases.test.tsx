@@ -133,6 +133,14 @@ describe("Requests, one page", () => {
     await wf(() => expect(screen.getByTestId("req-needs-u1")).toBeTruthy());
   });
 
+  it("a cancelled OPD says so, with the suggested day", async () => {
+    const real = api.get.bind(api);
+    const needsDay = [{ userId: "u1", name: "Asha Rao", dates: ["2026-12-28"], cancelled: ["2026-12-28"], suggested: { date: "2026-12-30", batch: "morning" } }];
+    jest.spyOn(api, "get").mockImplementation((async (path: string, o?: unknown) => (path === "/clinic/admin/requests" ? { v: 1, cohorts: [], cohortId: "c2", canWrite: true, needsDay, sections: { leave: {}, opd: {}, online: {} } } : real(path, o as never))) as never);
+    await render(withToast(<AdminRequestsScreen />));
+    await wf(() => expect(screen.getByText(/^OPD cancelled on .*28 Dec.*Suggested: .*30 Dec.*, morning\. Tap to give a day$/)).toBeTruthy());
+  });
+
   it("a View Admin reads and cannot decide", async () => {
     await signInAs("viewadmin@example.com");
     await render(<AdminRequestsScreen />);

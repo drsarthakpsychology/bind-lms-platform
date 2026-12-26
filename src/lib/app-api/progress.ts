@@ -9,7 +9,7 @@ import { MODULES } from "@/lib/study";
 import { moduleStatus, readingSections } from "@/lib/study/plan";
 import { addDays, istToday, studyKey } from "@/lib/learn/engine";
 import { EMPTY_STRENGTHS, getStrengthsWeaknesses } from "@/lib/progress/strengths";
-import { myStreak } from "@/lib/points/data";
+import { myDays, myStreak } from "@/lib/points/data";
 import type { Progress } from "./contract";
 import { myLearnState } from "./learn-state";
 import { strengthsOut } from "./views/courses";
@@ -18,6 +18,7 @@ import { strengthsOut } from "./views/courses";
 export async function loadProgress(profile: Profile): Promise<Progress> {
   const [mine, flags, blocks] = await Promise.all([loadMyCourses(profile, profile.scope), readFlags(), profile.role === "student" ? loadMyBlocks(profile.id) : Promise.resolve<BlocksRead>({ ready: true, blocked: [] })]);
   const studyOpen = profile.role === "admin" || gateFailure(profile, { path: "/study", flag: "learn" }, blocks, flags) === null;
+  const myDaysRead = studyOpen ? myDays(profile.id) : undefined;
   const learn = studyOpen ? myLearnState() : Promise.resolve(null);
   const [models, state, strengths] = await Promise.all([
     Promise.all(mine.map((c) => loadCourseOverview(c.id, profile))),
@@ -36,7 +37,7 @@ export async function loadProgress(profile: Profile): Promise<Progress> {
           sectionsTotal: MODULES.reduce((a, m) => a + readingSections(m).length, 0),
           seconds: Object.values(state.study.secs).reduce((a, v) => a + (Number(v) || 0), 0),
           xp: state.xp,
-          streak: (await myStreak(profile.id, state)).days,
+          streak: (await myStreak(profile.id, state, myDaysRead)).days,
           bestStreak: state.streak.best,
         }
       : null,

@@ -33,10 +33,15 @@ export async function GET(req: Request) {
 }
 
 /** The tasks that exist. Only these are recorded. */
-const TASKS = new Set(["keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues", "apk-sync", "opd-plan", "opd-emails", "uptime", "job-failed"]);
+const TASKS = new Set(["clock", "keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues", "apk-sync", "opd-plan", "opd-emails", "uptime", "job-failed"]);
 
 async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> {
   switch (task) {
+    case "clock": {
+      // The database clock says "I am here" (every 10 minutes, supabase/migrations_pending/2026_12_26_clock.sql).
+      // Only its job_runs row matters: src/lib/ops/clock.ts reads it. GitHub never calls this one.
+      return cronResponse(task, { errors: [] });
+    }
     case "uptime": {
       // The hourly website check (.github/workflows/uptime.yml), once the site answers.
       const { reportUptime } = await import("@/lib/ops/alerts");

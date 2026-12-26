@@ -91,7 +91,7 @@ export type InterviewQuestion = {
   module?: string;
 };
 
-/** A mock exam pattern. Patterns come from docs/plans/PG_PREP_RESEARCH.md; mark unverified ones. */
+/** A mock exam pattern. Patterns come from PG_PREP_RESEARCH.md (git history before 26 Dec 2026); mark unverified ones. */
 export type ExamSpec = {
   /** The exam this pattern mirrors; null for a VIBHA practice mock that covers every exam. */
   exam: PrepExam | null;

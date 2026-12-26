@@ -17,7 +17,7 @@ vi.mock("next/cache", () => ({
 }));
 vi.mock("@/lib/supabase/server", () => ({ createAdminClient: () => h.db }));
 
-import { joinPoints, readClosed, readPoints, readRecent, steady } from "./data";
+import { joinPoints, loadPoints, readClosed, readPoints, readRecent, steady } from "./data";
 import { keepWeeklyPoints } from "./keep";
 
 const NOW = new Date("2026-12-23T12:00:00+05:30"); // Wednesday
@@ -167,6 +167,41 @@ describe("the shared count in two parts", () => {
     t.weekly_points = [{ week: "2026-12-07", user_id: "a", questions: 7, days: 0, cases: 0, attendance: 0, total: 7, day_mask: 0 }];
     const kept = makeTestDb(t);
     expect(flat(await parts(kept))).toEqual(flat(await readPoints(kept as unknown as Admin, NOW)));
+  });
+
+  it("a fresh count reads the two parts side by side, once each, and a kept closed part is still used", async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+    try {
+      mixed();
+      const db = makeTestDb(t);
+      let open: () => void = () => undefined;
+      const gate = new Promise<void>((r) => (open = r));
+      const seen: string[] = [];
+      // The closed part's own answers wait; the recent part's short lists must start all the same.
+      h.db = {
+        from: (x: string) => {
+          seen.push(x);
+          const q = db.from(x);
+          if (x !== "item_stats") return q;
+          const held: unknown = new Proxy(q, { get: (o, k) => (k === "then" ? (ok: never, bad: never) => gate.then(() => o).then(ok, bad) : (...a: unknown[]) => ((o as unknown as Record<string | symbol, (...a: unknown[]) => unknown>)[k]!(...a), held)) });
+          return held;
+        },
+      };
+      const work = loadPoints();
+      await vi.waitFor(() => expect(seen).toContain("clinic_sessions"));
+      open();
+      const flat = (p: Awaited<typeof work>) => [...p.weeks].map(([w, m]) => [w, [...m].sort()]).sort();
+      const whole = flat(await readPoints(db as unknown as Admin, NOW));
+      expect(flat(await work)).toEqual(whole);
+      expect(seen.filter((x) => x === "clinic_sessions")).toHaveLength(1);
+      expect(seen.filter((x) => x === "weekly_points")).toHaveLength(1);
+      seen.length = 0;
+      expect(flat(await loadPoints())).toEqual(whole);
+      expect(seen).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+      shop.kept.clear();
+    }
   });
 
   it("a refresh that fails keeps the old numbers with one warning, and with none to show it rests before asking again", async () => {

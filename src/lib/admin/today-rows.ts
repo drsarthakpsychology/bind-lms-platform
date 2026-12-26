@@ -19,7 +19,7 @@ export function whoLine(list: readonly Waiter[], count: number | null): string |
 }
 
 /** The day picker, open with this student already picked. */
-export const giveDayHref = (cohortId: string | null, userId: string): string => `/admin/clinic/opd-day?${cohortId ? `cohort=${cohortId}&` : ""}student=${userId}`;
+export const giveDayHref = (cohortId: string | null, userId: string, on?: { date: string; batch: string }): string => `/admin/clinic/opd-day?${cohortId ? `cohort=${cohortId}&` : ""}student=${userId}${on ? `&date=${on.date}&batch=${on.batch}` : ""}`;
 
 export function waitingRows(cohorts: readonly CohortWaiting[], g: GlobalWaiting, canReply: boolean): TodayWaiting[] {
   const rows: TodayWaiting[] = [];

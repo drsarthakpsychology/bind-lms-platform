@@ -4,6 +4,8 @@ Start here. Everything marked **current** was checked against the code and the l
 
 ## Where to start
 
+Design or screen work: read `VIBHA_BRIEF.md` first, then `FACTS.md`. Nothing else in this folder decides how VIBHA looks.
+
 1. `architecture/OVERVIEW.md`: what the system is, one diagram, the big facts.
 2. `LOCAL_SETUP.md`: run it on your computer.
 3. `DEPLOYMENT.md`: how a change reaches vibhapsychology.com, migrations, rollback.
@@ -27,19 +29,14 @@ Start here. Everything marked **current** was checked against the code and the l
 | `LOCAL_SETUP.md` | Clone to running, tests, lint, e2e, scripts |
 | `DEPENDENCIES.md` | Each npm package and why |
 | `FEATURES_STATUS.md` | Feature status, known issues, pending owner steps, deferred content work |
-| `NATIVE_APP_READINESS.md` | Web and PWA state, what a native app can reuse, blockers, staged plan |
 | `SCALABILITY_30_TO_300.md` | Bottlenecks with evidence and the smallest fix for each, ranked |
 | `BACKUP.md` | Offline copy of the repo (`scripts/make-offline-backup.sh`) |
-| `AUDIT_2026_11.md`, `REMOVAL_REGISTER.md` | Repository audit and the record of removals (written by the audit work) |
+| `REMOVAL_REGISTER.md` | Repository audit and the record of removals (written by the audit work) |
 | `RESTORE_RUNBOOK.md` | Restoring the database from the nightly dump |
 | `R2_KEY_ROTATION.md` | Rotating R2 keys |
 | `TEST_ACCOUNT.md` | The test account |
 | `security/SECURITY_AUDIT_2026_11.md` | Latest security audit, fixes and open items |
-| `qa/*.md` | November 2026 QA reports (data saving, games and practice, study and prep) |
-| `releases/2026-11-learning-platform.md` | Release notes for the learning platform rebuild |
-| `design/*.md`, `UI_RULES.md`, `UI_UX_GUIDELINES.md` | Design rules and research. Load `.claude/skills/vibha-design/SKILL.md` before UI work |
-| `plans/*.md` | Product plans (admin redesign, student learning, exam prep) |
-| `research/*.md` | Research notes behind design and content choices |
+| `design/*.md` | Design rules and research. Load `.claude/skills/vibha-design/SKILL.md` before UI work |
 
 ## Superseded (kept for history, each has a banner at the top)
 
@@ -51,7 +48,6 @@ Start here. Everything marked **current** was checked against the code and the l
 | `LOCAL_DEVELOPMENT.md`, `PROJECT_SETUP.md` | `LOCAL_SETUP.md` |
 | `INFRA_SETUP.md` | `architecture/INTEGRATIONS.md`, `architecture/STORAGE.md`, `DEPLOYMENT.md` |
 | `CAPACITY_MODEL.md` | `SCALABILITY_30_TO_300.md` |
-| `SECURITY_AUDIT.md` (August) | `security/SECURITY_AUDIT_2026_11.md` |
 | `architecture/SYSTEM_OVERVIEW.md`, `architecture/SYSTEM_ARCHITECTURE.md` | `architecture/OVERVIEW.md` |
 | `architecture/FRONTEND_ARCHITECTURE.md` | `architecture/FRONTEND.md` |
 | `architecture/BACKEND_ARCHITECTURE.md` | `architecture/BACKEND.md` |
@@ -65,9 +61,9 @@ Start here. Everything marked **current** was checked against the code and the l
 
 ## Older docs not re-checked this round
 
-Useful background, but not verified on 2026-11-14. Check against the code before relying on them: `AI_ARCHITECTURE.md`, `AI_FREE_TIERS.md`, `AI_PATIENT_ARCHITECTURE.md`, `MODEL_RESEARCH.md`, `OMNIROUTE.md`, `REALTIME_VOICE_PLAN.md`, `CHATTERBOX_*.md`, `FINETUNING.md`, `KNOWLEDGE_SYSTEM*.md`, `PRACTICE_LAYER.md`, `PRACTICE_TOOLS.md`, `COHORTS.md`, `STUDY.md`, `GAMIFICATION.md`, `IDIOMS.md`, `CONTENT_EDITING.md`, `DATA_POLICY.md`, `PLAIN_LANGUAGE.md`, `DESIGN_DECISIONS.md`, `PRODUCT_SIMPLIFICATION_AUDIT.md`, `DEAD_CODE.md`, `item-bank-audit.md`, `mobile-*.md`, `modules/*` (other than the two above), `workflows/*`, `inventory/TECHNICAL_DEBT.md`, `inventory/UNUSED_FEATURES.md`, `history/*`, `changes/*`, `transformation/*`, `psychopharm/*`, `QA/*` (August test plans), `rights-requests/*`.
+Useful background, but not verified on 2026-11-14. Check against the code before relying on them: `AI_ARCHITECTURE.md`, `AI_FREE_TIERS.md`, `AI_PATIENT_ARCHITECTURE.md`, `MODEL_RESEARCH.md`, `OMNIROUTE.md`, `REALTIME_VOICE_PLAN.md`, `CHATTERBOX_*.md`, `FINETUNING.md`, `KNOWLEDGE_SYSTEM*.md`, `PRACTICE_LAYER.md`, `PRACTICE_TOOLS.md`, `COHORTS.md`, `STUDY.md`, `GAMIFICATION.md`, `IDIOMS.md`, `CONTENT_EDITING.md`, `DATA_POLICY.md`, `PLAIN_LANGUAGE.md`, `modules/*` (other than the two above), `workflows/*`, `inventory/TECHNICAL_DEBT.md`, `inventory/UNUSED_FEATURES.md`, `history/*`, `changes/*`, `transformation/*`, `psychopharm/*`, `QA/*` (August test plans), `rights-requests/*`.
 
-The root of the repo also holds working notes from earlier agent runs (`AUDIT.md`, `BUGS.md`, `QUEUE.md`, `NEEDS_KAVYA.md`, `NIGHT_LOG.md` and others). They are history, not documentation.
+The working notes that used to sit in the root of the repo were removed on 26 December 2026. What was worth keeping is in `FACTS.md`; the rest is in git history.
 
 ## Rules for changing docs
 

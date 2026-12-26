@@ -6,10 +6,11 @@
 import type { RawRequest, RawResponse } from "@/api/client";
 import type { EndBatch, RemovalPerson, RemovalRequest } from "./remove";
 
-type State = { people: RemovalPerson[]; requests: RemovalRequest[]; batches: EndBatch[]; runs: number };
+type State = { people: RemovalPerson[]; requests: RemovalRequest[]; batches: EndBatch[]; runs: number; /** What the last declined person was told. */ declineReason: string | null };
 const fresh = (): State => ({
   batches: [{ id: "c2", name: "Cohort Two", ended: false, people: 12 }, { id: "c1", name: "Cohort One", ended: true, people: 9 }],
   runs: 0,
+  declineReason: null,
   people: [
     { id: "me", name: "Owner", email: "admin@example.com", role: "admin", rollNumber: null, state: "active", note: null, removedAt: null, confirmWord: "Owner", certificates: 0, isYou: true },
     { id: "s1", name: "Aanya Sharma", email: "aanya@example.com", role: "student", rollNumber: "VIBHA-000001", state: "active", note: null, removedAt: null, confirmWord: "Aanya Sharma", certificates: 1, isYou: false },
@@ -38,6 +39,7 @@ export function removeRoute(req: RawRequest, role: "admin" | "view_admin"): RawR
     if (!r) return fail(404, "not_found", "That request could not be found.");
     if (r.status !== "open") return fail(409, "conflict", "That request was already handled.");
     r.status = "declined";
+    s.declineReason = typeof body.reason === "string" ? body.reason : null;
     r.handledAt = new Date().toISOString();
     return ok({ declined: true });
   }

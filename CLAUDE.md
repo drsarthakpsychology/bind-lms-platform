@@ -2,6 +2,9 @@
 
 # VIBHA School of Psychology LMS
 
+The app is being redesigned from zero. Read `docs/VIBHA_BRIEF.md` before any UI
+work and `docs/FACTS.md` before touching something that broke before.
+
 Next.js 16 App Router + React 19 (strict lint), Supabase, Vercel (live: branch
 main). Mobile app in `apps/mobile` (Expo, React Native, builds for iOS and
 Android). The owner reads results in plain English and is not a developer.

@@ -11,7 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { keys } from "@/api/queries";
 import { api } from "@/auth";
 import type * as A from "./contract";
-import { arr, bool, courseMaterialsFrom, coursePeopleFrom, num, numOr, obj, str } from "./safe";
+import { arr, bool, courseMaterialsFrom, coursePeopleFrom, membershipsKept, num, numOr, obj, str } from "./safe";
 
 const k = keys.admin;
 const enc = encodeURIComponent;
@@ -251,7 +251,7 @@ export const opsCalls = {
   /** Course people (Dec 2026): enrol, unenrol, cohort changes, a new cohort, through the website's people actions. */
   coursePeople: async (courseId: string, body: A.CoursePeopleBody): Promise<A.CoursePeopleResult> => {
     const r = obj(await api.post<unknown>(`/admin/courses/${enc(courseId)}/people`, body));
-    return { done: true, added: num(r.added), cohortIds: arr(r.cohortIds).map((x) => str(x)).filter(Boolean), ...(typeof r.id === "string" && r.id ? { id: r.id } : {}) };
+    return { done: true, added: num(r.added), cohortIds: arr(r.cohortIds).map((x) => str(x)).filter(Boolean), was: membershipsKept(r.was), ...(typeof r.id === "string" && r.id ? { id: r.id } : {}) };
   },
   /** One step of course files (src/admin/material-upload.ts sends the bytes). */
   materialStep: (courseId: string, body: A.CourseMaterialBody) => api.post<unknown>(`/admin/courses/${enc(courseId)}/materials`, body),

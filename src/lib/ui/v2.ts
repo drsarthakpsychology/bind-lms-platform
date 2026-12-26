@@ -1,5 +1,5 @@
 /**
- * The `ui_v2` switch: the new design (docs/design/DESIGN_SYSTEM_2026_11.md).
+ * The `ui_v2` switch: the new design.
  * One row in feature_flags (key "ui_v2"):
  *   no row (or "live") → on for admins only, including "view as student"
  *   "unlocked" (= on)  → on for everyone

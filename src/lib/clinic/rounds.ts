@@ -331,7 +331,7 @@ export function seatsFor(params: RoundParams, settings: OpdSettingsRow): ClinicS
 }
 
 /** "date|batch" keys where every OPD session is cancelled. */
-function cancelledKeys(sessions: readonly SessionRow[]): string[] {
+export function cancelledKeys(sessions: readonly SessionRow[]): string[] {
   const all = new Map<string, boolean>();
   for (const s of sessions) {
     const b = batchOfKind(s.kind);
@@ -1756,7 +1756,9 @@ export async function sendHeldNotices(db: Db, now: number): Promise<number> {
     if (!r.undo?.held || !r.plan || !r.published_at || now - Date.parse(r.published_at) < UNDO_MS) continue;
     // A schedule where nobody has a day is never announced: it stays held until the days are given again.
     if (!r.undo.quiet && r.plan.people.length && !r.plan.visits.length) continue;
-    if (r.undo.quiet) must(await db.from("clinic_opd_rounds").update({ notified_at: iso(now) }).eq("id", r.id).is("notified_at", null), null);
+    // Every day of it is over (the clock stood still for long): old news, so nobody is told.
+    const over = r.plan.visits.length > 0 && r.plan.visits.every((v) => v.date < localDate(now));
+    if (r.undo.quiet || over) must(await db.from("clinic_opd_rounds").update({ notified_at: iso(now) }).eq("id", r.id).is("notified_at", null), null);
     else sent += await sendPublishNotices(db, r, r.plan, await ctxFor(db, r, now), r.published_by, now);
     must(await db.from("clinic_opd_rounds").update({ undo: null }).eq("id", r.id), null);
   }
@@ -2292,6 +2294,36 @@ export async function makeupFor(db: Db, cohortId: string, userId: string, date: 
   const ctx = await ctxFor(db, cur, now);
   const names = new Map(cur.plan.teams.map((t) => [t.key, t.name]));
   return makeupOptions(cur.plan, ctx.input, userId, date).map((o) => ({ ...o, teamName: names.get(o.teamKey) ?? null }));
+}
+
+/**
+ * One free day to offer each of these students in place of the day they lost (the same choice as
+ * makeupFor). Nothing is saved. Each seat is offered once, and travel partners who lost the same day
+ * get the same new one when it fits them all. Empty outside round mode.
+ */
+export async function suggestDays(db: Db, cohortId: string, lost: readonly { userId: string; date: string }[], now: number): Promise<Map<string, { date: string; batch: ClinicBatch }>> {
+  const out = new Map<string, { date: string; batch: ClinicBatch }>();
+  if (!lost.length || (await engineOn(db, cohortId))) return out;
+  const cur = publishedRound((await loadRounds(db, cohortId)) ?? []);
+  if (!cur?.plan) return out;
+  const ctx = await ctxFor(db, cur, now);
+  const plan: RoundPlan = { ...cur.plan, visits: [...cur.plan.visits] };
+  const options = (u: string, date: string) => makeupOptions(plan, ctx.input, u, date);
+  for (const l of lost) {
+    if (out.has(l.userId)) continue;
+    const group = (ctx.input.together ?? []).find((g) => g.includes(l.userId)) ?? [];
+    const mates = lost.filter((x) => x.userId !== l.userId && x.date === l.date && group.includes(x.userId) && !out.has(x.userId)).map((x) => x.userId);
+    const mine = options(l.userId, l.date);
+    const theirs = mates.map((u) => new Set(options(u, l.date).map((o) => `${o.date}|${o.batch}`)));
+    const shared = mates.length ? mine.find((o) => o.freeSeats > mates.length && theirs.every((s) => s.has(`${o.date}|${o.batch}`))) : undefined;
+    const pick = shared ?? mine[0];
+    if (!pick) continue;
+    for (const u of shared ? [l.userId, ...mates] : [l.userId]) {
+      out.set(u, { date: pick.date, batch: pick.batch });
+      plan.visits.push({ userId: u, date: pick.date, batch: pick.batch, teamKey: pick.teamKey, guest: false });
+    }
+  }
+  return out;
 }
 
 /** For ./change-requests.ts and ./place-by-hand.ts: the round, its context and the live-edit path, without a second load. */

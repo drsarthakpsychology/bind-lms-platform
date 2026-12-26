@@ -2,8 +2,8 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/server";
 import { loadMyBoard } from "@/lib/standing/board";
 import { normalise, levelFor } from "@/lib/learn/engine";
-import { myStreak, pointsSoon } from "@/lib/points/data";
-import { allTime } from "@/lib/points/rules";
+import { myStreak, pointsSoon, streakFrom } from "@/lib/points/data";
+import { allTime, daysOf } from "@/lib/points/rules";
 import { hoursOf } from "@/lib/standing/score";
 import { allRows } from "@/lib/db/all-rows";
 
@@ -54,7 +54,7 @@ export async function loadJourney(userId: string): Promise<JourneyModel> {
   const level = me?.level ?? lv?.level ?? 1;
   const title = me?.title ?? lv?.title ?? "Curious Mind";
   const levelPct = me?.pct ?? lv?.pct ?? 0;
-  const streak = (await myStreak(userId, st)).days;
+  const streak = (pts ? streakFrom(daysOf(pts.weeks, userId), st, pts.today) : await myStreak(userId, st)).days;
   const accuracy = st && st.answered ? Math.round((st.correct / st.answered) * 100) : null;
 
   const rows = (lessons ?? []) as { watched_seconds: number | null; is_completed: boolean | null }[];

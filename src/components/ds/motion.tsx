@@ -3,8 +3,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Design system v2: the motion parts (docs/design/DESIGN_SYSTEM_2026_11.md,
- * section 14). Everything here is CSS or the browser's own View Transitions,
+ * Design system v2: the motion parts. Everything here is CSS or the browser's own View Transitions,
  * so it stays smooth while a new page loads, and it all switches to a plain
  * swap (or a short fade) with reduced motion. The classes live in
  * src/app/globals.css, "DS MOTION".
@@ -130,7 +129,7 @@ export function SuccessMark({ className, size = 40 }: { className?: string; size
 
 /**
  * The shared signature moments (globals.css, "SIGNATURE MOMENTS";
- * docs/design/MOTION_2026_11.md). A surface picks one for its own small
+ * values in src/app/globals.css). A surface picks one for its own small
  * moment and tunes it with the knobs, so screens feel related, not identical.
  */
 export const MOMENT = {

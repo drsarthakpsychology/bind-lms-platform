@@ -157,7 +157,7 @@ export function ReferenceScreen() {
 
 /**
  * Slots a disorder card is laid out for but the server does not send yet
- * (see docs/CONNECT-bnotes.md). Pass any of them and the card shows it in its
+ * Pass any of them and the card shows it in its
  * place: the facts join the strip at the top, the rest get their own block.
  */
 export type CardExtra = {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- a plain Node script */
 // Words he reads: cohort becomes batch. Only text (JSX text, sentences, label props), never keys, paths, columns or ids.
 const ts=require('typescript'),fs=require('fs'),path=require('path');
 const write=process.argv[2]==='write', roots=process.argv.slice(3), out=[];

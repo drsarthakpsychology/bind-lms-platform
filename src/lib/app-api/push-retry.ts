@@ -31,6 +31,8 @@ export const PUSH_RETRY_TABLE = "push_retry";
 export const MAX_TRIES = 3;
 /** A notice older than this is not worth a late phone alert ("session in 30 minutes"). */
 export const MAX_AGE_MS = 60 * 60_000;
+/** A reminder is about one moment ("Class in 30 minutes"): after this it would say the wrong thing. */
+export const REMINDER_MAX_AGE_MS = 15 * 60_000;
 /** Soonest a failed send is tried again. */
 export const RETRY_GAP_MS = 5 * 60_000;
 const ROWS_PER_RUN = 20;
@@ -120,7 +122,7 @@ export async function retryFailedPushes(opts: { db?: Db | null; fetchImpl?: Fetc
         report.gaveUp++;
         await set(row.id, { status: "gave_up", reason });
       };
-      if (now - Date.parse(row.created_at) > MAX_AGE_MS) {
+      if (now - Date.parse(row.created_at) > (row.kind === "reminders" ? REMINDER_MAX_AGE_MS : MAX_AGE_MS)) {
         await giveUp("too old to send");
         continue;
       }

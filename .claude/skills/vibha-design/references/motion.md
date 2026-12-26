@@ -13,8 +13,7 @@ The rules and the sound and vibration table are in `docs/design/BLOCKS.md`.
 | `--ds-fill` | 600ms | progress filling |
 | `--ds-ease`, `--ds-ease-out` | see the CSS | standard and entering |
 
-Signature moments and their tokens: `docs/design/MOTION_2026_11.md` (timing
-still applies; its old shadows do not under Blocks).
+Signature moments and their tokens: the code in `src/components/motion`.
 
 ## Rules
 

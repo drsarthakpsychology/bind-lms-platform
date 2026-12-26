@@ -11,6 +11,8 @@ import { uiV2For } from "@/lib/ui/v2";
 import { InfraV2 } from "../_v2/system";
 import { allRows } from "@/lib/db/all-rows";
 import { loadPendingSteps, type ProbeDb } from "@/lib/ops/pending-steps";
+import { loadClock } from "@/lib/ops/clock";
+import { ClockPanel } from "./clock-panel";
 import { PendingStepsPanel } from "./pending-steps-panel";
 
 export const dynamic = "force-dynamic";
@@ -29,13 +31,19 @@ export default async function InfraPage() {
   if (!me) redirect("/dashboard");
   const admin = createAdminClient();
   const since = daysAgoIso(7);
-  const [{ data }, health, usage, steps] = await Promise.all([
+  const [{ data }, health, usage, steps, clock] = await Promise.all([
     admin.rpc("infra_metrics"),
     admin.from("provider_health").select("provider, consecutive_failures, last_success_at, last_failure_at, avg_latency_ms"),
     allRows(() => admin.from("ai_usage_log").select("provider, status, latency_ms, used_fallback").gte("created_at", since).order("created_at")),
     loadPendingSteps(admin as unknown as ProbeDb, { superAdmin: isSuperAdmin(me) }).catch(() => null),
+    loadClock(admin),
   ]);
-  const stepsPanel = <PendingStepsPanel data={steps} />;
+  const stepsPanel = (
+    <>
+      <ClockPanel clock={clock} />
+      <PendingStepsPanel data={steps} />
+    </>
+  );
 
   const metrics = (data ?? {}) as {
     db_size_bytes?: number;

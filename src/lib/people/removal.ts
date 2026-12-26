@@ -671,8 +671,37 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
   return failed.length ? { error: null, warning: CLEANUP_WARNING } : { error: null };
 }
 
-/** Say no to an app deletion request (the account stays as it is). */
-export async function declineDeletionRequest(db: RemovalDb, actor: Actor & { email?: string | null }, requestId: string, now = new Date()): Promise<Outcome> {
+/** The longest reason an admin can give the student. */
+export const DECLINE_REASON_MAX = 300;
+export const DECLINE_NOT_TOLD = "Declined. The account stays, but the student was not told. Write to them from Messages.";
+type DeclineNotice = { userId: string; title: string; html: string; /** Once only per request. */ key: string; sentBy: string };
+
+const escText = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/** What the student reads when their request is declined: kind words, and the reason when the admin wrote one. */
+export function declineNotice(reason: string | null): { title: string; html: string } {
+  return {
+    title: "Your account stays open",
+    html: ["We read your request to delete your account, and we are keeping it open for now.", ...(reason ? [`Reason: ${escText(reason)}`] : []), "If you would like to talk about it, please write to the VIBHA team."].map((p) => `<p>${p}</p>`).join(""),
+  };
+}
+
+/** The bell notice and the phone notice. True when it was made. */
+async function tellDeclined(n: DeclineNotice): Promise<boolean> {
+  // Loaded at call time: the email and phone notice code is only needed here.
+  const { batchIdFor, sendNotifications } = await import("@/lib/notify/send");
+  const r = await sendNotifications({ userIds: [n.userId], title: n.title, html: n.html, sentBy: n.sentBy, batchId: batchIdFor(n.key) });
+  return !r.error;
+}
+
+/** Say no to an app deletion request (the account stays as it is). The student is told, with the reason when one is given. */
+export async function declineDeletionRequest(
+  db: RemovalDb,
+  actor: Actor & { email?: string | null },
+  requestId: string,
+  opts: { reason?: string | null; now?: Date; tell?: (n: DeclineNotice) => Promise<boolean> } = {},
+): Promise<Outcome> {
+  const now = opts.now ?? new Date();
   if (actor.role !== "admin") return { error: "Only a Super Admin can do this." };
   const r: Res<{ id: string; user_id: string; status: string } | null> = await db.from("app_deletion_requests").select("id, user_id, status").eq("id", requestId).maybeSingle();
   if (r.error && tableMissing(r.error)) return { error: "Deletion requests are not set up yet." };
@@ -681,7 +710,15 @@ export async function declineDeletionRequest(db: RemovalDb, actor: Actor & { ema
   const u: Res = await db.from("app_deletion_requests").update({ status: "declined", handled_at: now.toISOString(), handled_by: actor.id }).eq("id", requestId);
   if (u.error) return { error: "Could not update the request." };
   await audit(db as never, { action: "person.deletion_declined", targetType: "app_deletion_request", targetId: requestId, details: { userId: r.data.user_id }, actor: who(actor) });
-  return { error: null };
+  // Someone locked, ended or already deleted cannot open a notice.
+  const person: Res<{ status: string } | null> = await db.from("profiles").select("status").eq("id", r.data.user_id).maybeSingle();
+  if (!person.error && (!person.data || person.data.status === "blocked")) return { error: null };
+  const reason = opts.reason?.trim().slice(0, DECLINE_REASON_MAX) || null;
+  const told = await (opts.tell ?? tellDeclined)({ userId: r.data.user_id, ...declineNotice(reason), key: `deletion-declined:${requestId}`, sentBy: actor.id }).catch((e: unknown) => {
+    console.error("deletion declined: notice not sent:", e instanceof Error ? e.message : e);
+    return false;
+  });
+  return told ? { error: null } : { error: null, warning: DECLINE_NOT_TOLD };
 }
 
 // ---------------------------------------------------------------- reading

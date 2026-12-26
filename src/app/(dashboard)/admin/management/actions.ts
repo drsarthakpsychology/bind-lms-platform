@@ -26,15 +26,21 @@ export async function listAdmins(): Promise<AdminRow[]> {
   return (data ?? []).map((p) => ({ id: p.id as string, email: String(p.email ?? ""), role: p.role as AdminRow["role"], status: p.status as string }));
 }
 
+/** The email belongs to a student: ask first. `userId` is sent back as the yes. */
+export type AdminConfirm = { userId: string; name: string; was: "student" | "past student" };
+
 /**
- * Add an administrator (or re-assign an existing account's role). Only the
- * Super Admin may do this. A fresh password is auto-generated; the one-time
+ * Add an administrator (or re-assign an existing admin's role). Only the
+ * Super Admin may do this. A student's (or past student's) email changes
+ * nothing and answers `confirm`: only a second call with that person's own id
+ * in `confirmedUserId` makes them an admin. A fresh password is auto-generated; the one-time
  * setup link is returned so it can be shared.
  */
 export async function addAdmin(
   email: string,
   role: "admin" | "view_admin",
-): Promise<{ error: string | null; setupUrl?: string }> {
+  confirmedUserId?: string,
+): Promise<{ error: string | null; setupUrl?: string; confirm?: AdminConfirm }> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized." };
   const e = email.trim().toLowerCase();
@@ -43,11 +49,18 @@ export async function addAdmin(
 
   const admin = createAdminClient();
 
-  const { data: existing } = await admin.from("profiles").select("id").eq("email", e).maybeSingle();
+  const { data: existing, error: readError } = await admin.from("profiles").select("id, name, role").eq("email", e).maybeSingle();
+  if (readError) return { error: "Could not check this email. Nothing was changed. Try again." };
   if (existing?.id) {
+    if (existing.id === me.id && role !== "admin") return { error: "You cannot demote the Super Admin." };
+    if (!(ROLES as readonly string[]).includes(String(existing.role)) && confirmedUserId !== existing.id) {
+      const name = (existing.name as string | null)?.trim() || e;
+      const was = existing.role === "alumni" ? "past student" : "student";
+      return { error: `${name} is a ${was} with this email. Nothing was changed.`, confirm: { userId: existing.id as string, name, was } };
+    }
     const { error } = await admin.from("profiles").update({ role }).eq("id", existing.id);
     if (error) return { error: error.message };
-    await audit(admin, { action: "admin.role_set", targetType: "profile", targetId: existing.id as string, details: { email: e, role }, actor: me });
+    await audit(admin, { action: "admin.role_set", targetType: "profile", targetId: existing.id as string, details: { email: e, role, from: existing.role }, actor: me });
     revalidatePath("/admin/management");
     return { error: null };
   }
@@ -79,8 +92,10 @@ export async function setAdminRole(userId: string, role: "admin" | "view_admin")
   if (userId === me.id && role !== "admin") return { error: "You cannot demote the Super Admin." };
 
   const admin = createAdminClient();
-  const { error } = await admin.from("profiles").update({ role }).eq("id", userId);
+  // Only someone who is an admin already: a student is made one through Add, which asks first.
+  const { data: changed, error } = await admin.from("profiles").update({ role }).eq("id", userId).in("role", [...ROLES]).select("id");
   if (error) return { error: error.message };
+  if (!changed?.length) return { error: "That person is not an administrator. Add them by email first." };
   await audit(admin, { action: "admin.role_set", targetType: "profile", targetId: userId, details: { role }, actor: me });
   revalidatePath("/admin/management");
   return { error: null };

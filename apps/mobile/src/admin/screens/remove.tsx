@@ -246,6 +246,12 @@ function PersonLine({ p, canWrite, onPick }: { p: RemovalPerson; canWrite: boole
 
 function RequestLine({ r, canWrite, onDelete }: { r: RemovalRequest; canWrite: boolean; onDelete: (r: RemovalRequest) => void }) {
   const { run, busy } = useAdminAction();
+  const [declining, setDeclining] = React.useState(false);
+  const [reason, setReason] = React.useState("");
+  const decline = async () => {
+    const done = await run("lock", () => removalCalls.decline(r.id, reason.trim() || undefined), { tag: "decline", done: (x) => x.warning ?? "Request declined. The account stays, and the student is told." });
+    if (done) setDeclining(false);
+  };
   return (
     <View style={{ gap: space[2], paddingVertical: space[3] }} testID={`request-${r.id}`}>
       <T v="body" style={{ fontFamily: fonts.bold }}>
@@ -264,9 +270,15 @@ function RequestLine({ r, canWrite, onDelete }: { r: RemovalRequest; canWrite: b
       ) : canWrite ? (
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space[2] }}>
           {r.accountGone ? null : <SmallButton label="Approve and delete" danger onPress={() => onDelete(r)} testID={`request-approve-${r.id}`} />}
-          <SmallButton label="Decline" busy={busy === "decline"} onPress={() => run("lock", () => removalCalls.decline(r.id), { tag: "decline", done: "Request declined. The account stays." })} testID={`request-decline-${r.id}`} />
+          <SmallButton label="Decline" onPress={() => setDeclining(true)} testID={`request-decline-${r.id}`} />
         </View>
       ) : null}
+      <Sheet open={declining} onClose={() => setDeclining(false)} title={`Decline: ${r.name}`} testID="request-decline-sheet">
+        <View style={{ gap: space[4] }}>
+          <Field label="Reason for the student (optional)" value={reason} onChangeText={setReason} maxLength={300} testID="request-decline-reason" />
+          <Button kind="quiet" label="Decline" busy={busy === "decline"} needsServer onPress={() => decline()} testID="request-decline-go" />
+        </View>
+      </Sheet>
     </View>
   );
 }

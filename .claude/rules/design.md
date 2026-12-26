@@ -5,14 +5,12 @@ paths:
   - "apps/mobile/src/**/*.tsx"
 ---
 
-# Design precedence
+# Design
 
-1. The VIBHA identity and the `vibha-design` skill decide the look (palette,
-   fonts, tokens, primitives). New screens follow
-   `docs/design/DESIGN_SYSTEM_2026_11.md`. App motion: `apps/mobile/docs/MOTION.md`.
-2. `emil-design-eng`, `fable-forge` and `fable-design-system` are references,
-   used together for craft (states, polish, honest copy, render evidence).
-   `animate-expo` is the reference for app motion. When they disagree with
-   step 1, step 1 wins.
-3. Light and dark, accessible (contrast, focus, Reduce Motion), 320 to 1440px.
-   Web layout check: `node e2e/layout-defects.mjs`.
+1. New screens: `docs/VIBHA_BRIEF.md`. Its decisions win over everything.
+2. Repairs to today's app and website: keep the present look (`vibha-design` skill,
+   `docs/design/BLOCKS.md`, `apps/mobile/docs/DESIGN.md` and `MOTION.md`). Never mix
+   the two looks on one screen.
+3. Light and dark, contrast, visible focus, less movement, 320 to 1440 wide, text at
+   twice the size. Website layout check: `node e2e/layout-defects.mjs`.
+4. `node scripts/check-old-styles.mjs` must pass.

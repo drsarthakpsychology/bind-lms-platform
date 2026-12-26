@@ -42,7 +42,7 @@ src/app/api/*                 route handlers (see docs/API.md)
 
 ## Design system
 
-- Style: "Neo-Brutalist Pastel". Rules: `.claude/skills/vibha-design/SKILL.md`, `docs/UI_RULES.md`, `docs/design/*`.
+- Style: "Neo-Brutalist Pastel". Rules: `.claude/skills/vibha-design/SKILL.md`, `docs/VIBHA_BRIEF.md` for new screens, `docs/design/*`.
 - Tokens: CSS variables on `:root` and `.dark` in `src/app/globals.css` (about 200). Main groups: surfaces (`--surface-1`, `--surface-2`, `--background`, `--card`), text (`--foreground`, `--muted-foreground`), brand (`--primary`, `--brand`, `--accent`), status (`--status-success-bg` and friends), shape (`--radius`, `--radius-pill`, `--hard-shadow-color`), layout (`--nav-h`, `--top-h`).
 - Dark mode: `next-themes` sets the `.dark` class. A colour-blind mode sets `html[data-cvd="on"]` (`src/lib/a11y/colour-blind.ts`).
 - Fonts: Archivo (variable) and two pixel fonts, self-hosted in `src/app/fonts` (`app-fonts.ts`), plus Geist and Source Serif 4 from `next/font/google`.

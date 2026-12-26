@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 /**
- * UI_RULES public-site checks (docs/UI_RULES.md §15). The public routes (/
+ * Public-site checks. The public routes (/
  * landing, /waitlist) must pass the layout + heading contract at every key
  * width: no horizontal overflow, exactly one h1, no skipped heading levels.
  * The LMS routes are noindexed and not part of this spec.

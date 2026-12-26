@@ -12,7 +12,7 @@ import { View } from "react-native";
 import { Button, Field, Row, RowsSkeleton, screenList, Sheet, T } from "@/ds";
 import { space, useTheme } from "@/theme";
 import { useAdminAction } from "../api";
-import type { CoursePeopleCohort, CoursePeopleData, CoursePersonRow } from "../contract";
+import type { CourseMembershipKept, CoursePeopleCohort, CoursePeopleData, CoursePeopleResult, CoursePersonRow } from "../contract";
 import { FilterChips, Loaded, MoreRows, Notice, OptionRow, Quiet, SearchBox, SmallButton } from "../kit";
 import { cohortNameProblem, opsCalls, useCoursePeople } from "../ops";
 import { useAdminRole } from "../role";
@@ -44,6 +44,12 @@ export function peopleShown(people: readonly CoursePersonRow[], tab: Tab, search
 export function cohortPick(p: CoursePersonRow, to: string): { action: "move"; from: string } | { action: "add" } | null {
   if (p.cohortIds.includes(to)) return null;
   return p.cohortIds.length === 1 ? { action: "move", from: p.cohortIds[0]! } : { action: "add" };
+}
+
+/** What batch `id` held when they left it, ready to send back on Undo. Nothing from an older website. */
+export function keptFor(was: CoursePeopleResult["was"], id: string): { was?: CourseMembershipKept } {
+  const k = was?.find((w) => w.cohortId === id);
+  return k ? { was: { addedAt: k.addedAt, addedBy: k.addedBy, ...(k.firstDay ? { firstDay: k.firstDay } : {}) } } : {};
 }
 
 const running = (cohorts: readonly CoursePeopleCohort[]) => cohorts.filter((c) => c.status !== "ended");
@@ -83,7 +89,7 @@ function PersonView({ courseId, person, data, onBack, onUndo }: { courseId: stri
   };
   const leaveCohort = async (id: string) => {
     const r = await run("course", () => opsCalls.coursePeople(courseId, { action: "cohort", userId: person.id, cohortId: id, op: "remove" }), { tag: `leave-${id}` });
-    if (r) onUndo({ line: `${name} taken out of ${nameOf(id)}`, undo: () => opsCalls.coursePeople(courseId, { action: "cohort", userId: person.id, cohortId: id, op: "add" }) });
+    if (r) onUndo({ line: `${name} taken out of ${nameOf(id)}`, undo: () => opsCalls.coursePeople(courseId, { action: "cohort", userId: person.id, cohortId: id, op: "add", ...keptFor(r.was, id) }) });
   };
   const removeFromCourse = async () => {
     const r = await run("course", () => opsCalls.coursePeople(courseId, { action: "unenroll", userId: person.id }), { tag: "unenroll" });
@@ -93,7 +99,7 @@ function PersonView({ courseId, person, data, onBack, onUndo }: { courseId: stri
       line: `${name} removed from the course`,
       undo: async () => {
         await opsCalls.coursePeople(courseId, { action: "enroll", userIds: [person.id], cohortId: null });
-        for (const id of back) await opsCalls.coursePeople(courseId, { action: "cohort", userId: person.id, cohortId: id, op: "add" });
+        for (const id of back) await opsCalls.coursePeople(courseId, { action: "cohort", userId: person.id, cohortId: id, op: "add", ...keptFor(r.was, id) });
       },
     });
     onBack();

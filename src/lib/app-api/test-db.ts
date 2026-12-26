@@ -108,8 +108,13 @@ class Query implements PromiseLike<Result> {
     this.filters.push((r) => any.some((m) => String(r[m[1]!] ?? "") === m[2]));
     return this;
   }
-  /** Array column holds every value given. */
-  contains(col: string, vs: unknown[]) {
+  /** Array column holds every value given. As text: a JSON column holding these objects, whatever else they have. */
+  contains(col: string, vs: unknown[] | string) {
+    if (typeof vs === "string") {
+      const want = JSON.parse(vs) as Row[];
+      this.filters.push((r) => Array.isArray(r[col]) && want.every((w) => (r[col] as Row[]).some((x) => Object.entries(w).every(([k, v]) => x?.[k] === v))));
+      return this;
+    }
     this.filters.push((r) => Array.isArray(r[col]) && vs.every((v) => (r[col] as unknown[]).includes(v)));
     return this;
   }

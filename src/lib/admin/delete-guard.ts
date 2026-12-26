@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { allRows, allRowsIn, IN_CHUNK } from "@/lib/db/all-rows";
 import { auditQuietly } from "@/lib/auth/audit";
+import { studentsHave } from "./watched-line";
 
 /**
  * Deleting a course, a lecture or a task used to take every hand-in under it
@@ -59,6 +60,17 @@ export async function countStudentWork(db: Db, kind: DeleteKind, id: string): Pr
   return { ok: true, handIns, tasks: taskIds.length, lectures: lectureIds.length };
 }
 
+/** How many students have watched this lecture (admins and test accounts are not counted). Null when it could not be read. */
+export async function countWatched(db: Db, lessonId: string): Promise<number | null> {
+  const seen = await allRows<{ user_id: string; watched_seconds: number | null; is_completed: boolean | null }>(() => db.from("progress").select("user_id, watched_seconds, is_completed").eq("lesson_id", lessonId).order("user_id"));
+  if (seen.error || !seen.data) return null;
+  const ids = seen.data.filter((p) => Number(p.watched_seconds) > 0 || p.is_completed).map((p) => p.user_id);
+  if (!ids.length) return 0;
+  const people = await allRowsIn<{ id: string; role: string | null; is_test?: boolean | null }>(ids, (chunk) => db.from("profiles").select("id, role, is_test").in("id", chunk).order("id"));
+  if (people.error || !people.data) return null;
+  return people.data.filter((p) => p.role !== "admin" && p.role !== "view_admin" && !p.is_test).length;
+}
+
 const NOUN: Record<DeleteKind, string> = { course: "course", lecture: "lecture", task: "task" };
 const INSTEAD: Record<DeleteKind, string> = {
   course: "To keep their work, set the course to draft instead.",
@@ -85,7 +97,8 @@ export function isKeptByDatabase(error: unknown): boolean {
 const TABLE: Record<DeleteKind, string> = { course: "courses", lecture: "lessons", task: "assignments" };
 
 /**
- * The whole safe delete: count, refuse when students sent work, delete, and
+ * The whole safe delete: count, refuse when students sent work (or when the admin
+ * was not told how many watched a lecture), delete, and
  * leave a history row (admin_audit_log) naming what was deleted. `failed` is
  * the caller's own plain line for any other failure.
  */
@@ -93,11 +106,16 @@ export async function guardedDelete(
   db: Db,
   kind: DeleteKind,
   id: string,
-  opts: { failed: string; actor: { id: string; email: string | null } | null; details?: Record<string, unknown> },
-): Promise<{ error: string | null }> {
+  opts: { failed: string; actor: { id: string; email: string | null } | null; details?: Record<string, unknown>; /** A lecture: how many students the warning said have watched it. */ toldWatched?: number },
+): Promise<{ error: string | null; /** Refused only because the admin was not told this number yet. */ watched?: number }> {
   const work = await countStudentWork(db, kind, id);
   if (!work.ok) return { error: couldNotCheckLine(kind) };
   if (work.handIns > 0) return { error: keptWorkLine(kind, work.handIns) };
+
+  // The watch record goes with a lecture (the database cascades), so never without the admin having read how many it is.
+  const watched = kind === "lecture" ? await countWatched(db, id) : 0;
+  if (watched === null) return { error: couldNotCheckLine(kind) };
+  if (watched > (opts.toldWatched ?? 0)) return { error: `${studentsHave(watched)} watched this lecture. Their watch record is deleted too. Nothing was deleted yet.`, watched };
 
   const table = TABLE[kind];
   const before = (await db.from(table).select("title").eq("id", id).maybeSingle()) as { data: { title?: string | null } | null };
@@ -109,7 +127,7 @@ export async function guardedDelete(
     action: `${kind}.deleted`,
     targetType: table,
     targetId: id,
-    details: { title: before?.data?.title ?? null, lectures: work.lectures, tasks: work.tasks, handIns: 0, ...(opts.details ?? {}) },
+    details: { title: before?.data?.title ?? null, lectures: work.lectures, tasks: work.tasks, handIns: 0, ...(kind === "lecture" ? { watched } : {}), ...(opts.details ?? {}) },
     actor: opts.actor,
   });
   return { error: null };

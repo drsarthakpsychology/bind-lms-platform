@@ -1,5 +1,5 @@
 import "server-only";
-import { halfDoneSince } from "@/lib/games/daily/half-server";
+import { halfDoneDays, halfDoneSince } from "@/lib/games/daily/half-server";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/server";
@@ -74,6 +74,9 @@ const NOT_QUESTIONS = new Set(["testing", "placement", "daily"]);
 type Answer = { user_id: string; tool: string; item: string; last_seen_at: string; last_correct: boolean | null; seen_count: number; first_at?: string | null; first_ok?: boolean | null };
 type Prep = { user_id: string; item: string; last_at: string | null; right_n: number | null; wrong_n: number | null; first_at?: string | null; first_ok?: boolean | null };
 
+/** A read of everyone's rows, or of one student's. */
+const only = <Q,>(q: Q, user?: string): Q => (user ? (q as { eq: (col: string, v: string) => Q }).eq("user_id", user) : q);
+
 /** Facts on the days from `from` up to, not with, `to`. */
 function collector(from: string, to?: string) {
   const out: Fact[] = [];
@@ -94,15 +97,18 @@ function collector(from: string, to?: string) {
   return { out, dayIn, day, right };
 }
 
-/** The long lists: answers in the tools and in the practice papers, on the days from `from` up to, not with, `to`. */
-export async function readAnswerFacts(admin: Admin, from: string, to?: string): Promise<Fact[]> {
+/**
+ * The long lists: answers in the tools and in the practice papers, on the days from `from` up to, not with, `to`.
+ * `user`: that student's rows only, for their days (how hard a question is does not matter then, so it is not read).
+ */
+export async function readAnswerFacts(admin: Admin, from: string, to?: string, user?: string): Promise<Fact[]> {
   const since = istMidnightUtc(from).toISOString();
-  const answersQ = (cols: string) => () => allRows<Answer>(() => admin.from("answer_history").select(cols).gte("last_seen_at", since).order("user_id").order("tool").order("item"));
-  const prepQ = (cols: string) => () => allRows<Prep>(() => admin.from("prep_answers").select(cols).gte("last_at", since).order("user_id").order("item"));
+  const answersQ = (cols: string) => () => allRows<Answer>(() => only(admin.from("answer_history").select(cols).gte("last_seen_at", since), user).order("user_id").order("tool").order("item"));
+  const prepQ = (cols: string) => () => allRows<Prep>(() => only(admin.from("prep_answers").select(cols).gte("last_at", since), user).order("user_id").order("item"));
   const A = "user_id, tool, item, last_seen_at, last_correct, seen_count";
   const P = "user_id, item, last_at, right_n, wrong_n";
   const [levels, answers, prep] = await Promise.all([
-    readLevels(admin),
+    user ? new Map<string, 2 | 3>() : readLevels(admin),
     either("answers", answersQ(`${A}, first_at, first_ok`), answersQ(A)),
     either("practice answers", prepQ(`${P}, first_at, first_ok`), prepQ(P)),
   ]);
@@ -126,16 +132,23 @@ export async function readAnswerFacts(admin: Admin, from: string, to?: string): 
   return out;
 }
 
-/** The short lists: daily cases, study days, classes, OPD days and accepted cases, from the day `from` on. */
-export async function readDayFacts(admin: Admin, from: string): Promise<Fact[]> {
-  const [half, daily, learn, sessions, papers, handLogs] = await Promise.all([
-    halfDoneSince(admin, from),
-    allRows<{ user_id: string; day: string; status: string }>(() => admin.from("daily_case_results").select("user_id, day, status").eq("mode", "daily").gte("day", from).order("id")).then((r) => rowsOf("daily case", r)),
-    allRows<{ user_id: string; history: unknown }>(() => admin.from("learn_progress").select("user_id, history:state->history").order("user_id")).then((r) => rowsOf("study days", r)),
+/**
+ * The short lists: daily cases, study days, classes, OPD days and accepted cases, from the day `from` on.
+ * `user`: that student's rows only, for their days (accepted cases never make a day, so they are not read).
+ */
+export async function readDayFacts(admin: Admin, from: string, user?: string): Promise<Fact[]> {
+  type Came = { session_id: string; user_id: string };
+  const nothing = <T,>(): Promise<T[]> => Promise.resolve([]);
+  const [half, daily, learn, sessions, papers, handLogs, mine] = await Promise.all([
+    user ? halfDoneDays(admin, user).then((days) => days.filter((d) => d >= from).map((d) => ({ user_id: user, day: d }))) : halfDoneSince(admin, from),
+    allRows<{ user_id: string; day: string; status: string }>(() => only(admin.from("daily_case_results").select("user_id, day, status").eq("mode", "daily").gte("day", from), user).order("id")).then((r) => rowsOf("daily case", r)),
+    allRows<{ user_id: string; history: unknown }>(() => only(admin.from("learn_progress").select("user_id, history:state->history"), user).order("user_id")).then((r) => rowsOf("study days", r)),
     allRows<{ id: string; date: string; status: string }>(() => admin.from("clinic_sessions").select("id, date, status").gte("date", from).order("id")).then((r) => rowsOf("sessions", r)),
     // Few rows, and all of them: a day's cases belong to the week its PDF was first accepted.
-    allRows<{ case_id: string; reviewed_at: string | null }>(() => admin.from("clinic_case_papers").select("case_id, reviewed_at").eq("status", "approved").order("id")).then((r) => rowsOf("case papers", r)),
-    allRows<{ assignment_id: string }>(() => admin.from("clinic_case_logs").select("assignment_id").eq("source", "admin").order("id")).then((r) => rowsOf("case logs", r)),
+    user ? nothing<{ case_id: string; reviewed_at: string | null }>() : allRows<{ case_id: string; reviewed_at: string | null }>(() => admin.from("clinic_case_papers").select("case_id, reviewed_at").eq("status", "approved").order("id")).then((r) => rowsOf("case papers", r)),
+    user ? nothing<{ assignment_id: string }>() : allRows<{ assignment_id: string }>(() => admin.from("clinic_case_logs").select("assignment_id").eq("source", "admin").order("id")).then((r) => rowsOf("case logs", r)),
+    // One student's own attendance is a short list, so it does not wait for the sessions.
+    user ? allRows<Came>(() => admin.from("clinic_attendance").select("session_id, user_id").eq("user_id", user).not("in_at", "is", null).order("id")).then((r) => rowsOf("attendance", r)) : null,
   ]);
   const { out, dayIn } = collector(from);
   // Risk and a first diagnosis done is a day done, even while the rest of the work-up waits.
@@ -151,7 +164,7 @@ export async function readDayFacts(admin: Admin, from: string): Promise<Fact[]> 
 
   // Classes and OPD days attended: once a day, however many sessions that day had.
   const dateOf = new Map(sessions.filter((s) => s.status !== "cancelled").map((s) => [s.id, s.date]));
-  const came = rowsOf<{ session_id: string; user_id: string }>("attendance", await allRowsIn([...dateOf.keys()], (c) => admin.from("clinic_attendance").select("session_id, user_id").in("session_id", c).not("in_at", "is", null).order("id")));
+  const came = mine ? mine.filter((a) => dateOf.has(a.session_id)) : rowsOf<Came>("attendance", await allRowsIn([...dateOf.keys()], (c) => admin.from("clinic_attendance").select("session_id, user_id").in("session_id", c).not("in_at", "is", null).order("id")));
   for (const key of new Set(came.map((a) => `${a.user_id}|${dateOf.get(a.session_id)}`))) {
     const [user, d] = key.split("|");
     out.push({ kind: "attended", user, day: d });
@@ -195,13 +208,14 @@ const BEGINNING = "2025-01-06";
 
 export type PointsNow = { today: string; week: string; weeks: Weeks; /** The Monday the fresh count started from. */ from: string; /** The database step has run. */ ready: boolean };
 
+/** Nothing kept: count it all. The refresh was off for a while: count from the last kept week on. */
+const startOf = (newest: string, week: string) => (!newest ? BEGINNING : newest < previousWeek(week) ? newest : previousWeek(week));
+
 /** The kept totals, and the Monday to count from: closed weeks are kept, this week and last week are counted. */
 async function readKept(admin: Admin, week: string): Promise<{ rows: KeptRow[]; from: string; ready: boolean }> {
   const kept = await allRows<KeptRow>(() => admin.from("weekly_points").select(KEPT).order("week").order("user_id"));
   const rows = rowsOf("kept weeks", kept);
-  const newest = rows.reduce((a, r) => (r.week > a ? r.week : a), "");
-  // Nothing kept: count it all. The refresh was off for a while: count from the last kept week on.
-  const from = !newest ? BEGINNING : newest < previousWeek(week) ? newest : previousWeek(week);
+  const from = startOf(rows.reduce((a, r) => (r.week > a ? r.week : a), ""), week);
   return { rows: rows.filter((r) => r.week < from), from, ready: !kept.error };
 }
 
@@ -228,10 +242,11 @@ const unpack = (p: PackedCounts): Counts => new Map(p.map(([w, m]) => [w, new Ma
 
 /** Answers before the day `to`, counted, and the kept weeks. It stays true until someone answers one of those questions again, so it is kept for hours. */
 export type Closed = { from: string; to: string; ready: boolean; kept: KeptRow[]; counts: PackedCounts };
-export async function readClosed(admin: Admin = createAdminClient(), now: Date = new Date()): Promise<Closed> {
+export async function readClosed(admin: Admin = createAdminClient(), now: Date = new Date(), onDays?: (from: string, to: string) => void): Promise<Closed> {
   const today = istToday(now);
   const to = addDays(today, -1);
   const { rows, from, ready } = await readKept(admin, weekOf(today));
+  onDays?.(from, to);
   return { from, to, ready, kept: rows, counts: pack(count(await readAnswerFacts(admin, from, to), today)) };
 }
 
@@ -297,8 +312,35 @@ export function steady<A extends string[], T>(name: string, seconds: number, rea
   };
 }
 
-const sharedClosed = steady("points-closed-v1", CLOSED_TTL_SECONDS, () => readClosed());
+/** Pages waiting to hear which days a closed part being counted now covers. */
+const hearDays = new Set<(from: string, to: string) => void>();
+const sharedClosed = steady("points-closed-v1", CLOSED_TTL_SECONDS, () => readClosed(undefined, undefined, (from, to) => hearDays.forEach((tell) => tell(from, to))));
 const sharedRecent = steady("points-recent-v1", POINTS_TTL_SECONDS, (from: string, to: string) => readRecent(from, to));
+
+/**
+ * Both parts. When the closed part has to be counted now, the recent part is
+ * read next to it as soon as its days are known, not after it. The days are
+ * checked at the end, so the two parts always meet on the same day.
+ */
+async function bothParts(): Promise<[Closed, PackedCounts]> {
+  let hear: (from: string, to: string) => void = () => undefined;
+  // `sharedRecent` is called from here, not from inside the closed part's own shared read, so its copy is kept too.
+  const early = new Promise<[string, string]>((r) => (hear = (from, to) => r([from, to]))).then(([from, to]) => {
+    const work = sharedRecent(from, to);
+    work.catch(() => undefined);
+    return { from, to, work };
+  });
+  let begun: Awaited<typeof early> | null = null;
+  void early.then((x) => (begun = x));
+  hearDays.add(hear);
+  try {
+    const closed = await sharedClosed();
+    const b = begun as Awaited<typeof early> | null;
+    return [closed, await (b && b.from === closed.from && b.to === closed.to ? b.work : sharedRecent(closed.from, closed.to))];
+  } finally {
+    hearDays.delete(hear);
+  }
+}
 
 /** How long this server's last good count may stand in while the database cannot be read. */
 const LAST_GOOD_MS = 6 * 60 * 60 * 1000;
@@ -307,8 +349,7 @@ let lastGood: { at: number; points: PointsNow } | null = null;
 /** Everyone's points, shared. Throws PointsReadError only when there is no good count at all. */
 export const loadPoints = cache(async (): Promise<PointsNow> => {
   try {
-    const closed = await sharedClosed();
-    const points = joinPoints(closed, await sharedRecent(closed.from, closed.to));
+    const points = joinPoints(...(await bothParts()));
     lastGood = { at: Date.now(), points };
     return points;
   } catch (e) {
@@ -318,18 +359,22 @@ export const loadPoints = cache(async (): Promise<PointsNow> => {
 });
 
 /** For a page where points are one small part: the count, or null when it is not there in time. */
-export function pointsSoon(ms = STREAK_WAIT_MS): Promise<PointsNow | null> {
-  return Promise.race([loadPoints().catch(() => null), new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+export function pointsSoon(ms: number): Promise<PointsNow | null> {
+  return inTime(loadPoints().catch(() => null), ms);
+}
+
+function inTime<T>(work: Promise<T | null>, ms: number): Promise<T | null> {
+  return Promise.race([work, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
 }
 
 /**
- * Days in a row, from the shared count and the learn state (so today counts at once). Every screen,
+ * Days in a row, from the days counted for points and the learn state (so today counts at once). Every screen,
  * the student's and the admin's, asks here. A streak repaired in the old shop is kept. Pure.
  */
-export function streakFrom(weeks: Weeks | null, user: string, state: Pick<LearnState, "history" | "streak"> | null | undefined, today: string): Streak {
+export function streakFrom(days: Iterable<string> | null, state: Pick<LearnState, "history" | "streak"> | null | undefined, today: string): Streak {
   const history = state?.history ?? {};
   const done = new Set(Object.keys(history).filter((d) => history[d] > 0 && d <= today));
-  if (weeks) for (const d of daysOf(weeks, user)) if (d <= today) done.add(d);
+  for (const d of days ?? []) if (d <= today) done.add(d);
   const s = streakOf(done, today);
   return state ? { ...s, days: Math.max(s.days, liveStreak(state.streak, today, history)) } : s;
 }
@@ -343,18 +388,52 @@ export async function pointsOfStudents(): Promise<(user: string, state?: Pick<Le
   return (user, state) => ({
     week: p?.weeks.get(p.week)?.get(user)?.total ?? 0,
     all: p ? allTime(p.weeks, user) : 0,
-    streak: streakFrom(p?.weeks ?? null, user, state, today).days,
+    streak: streakFrom(p ? daysOf(p.weeks, user) : null, state, today).days,
   });
 }
 
+/**
+ * One student's own days with real work: the same days the shared count gives
+ * them, by the same rules, from their own rows only. So Today, Study and the
+ * daily case never start the count of everyone.
+ */
+export async function readMyDays(user: string, admin: Admin = createAdminClient(), now: Date = new Date()): Promise<Set<string>> {
+  const today = istToday(now);
+  const week = weekOf(today);
+  const usual = previousWeek(week);
+  const factsFrom = async (from: string) => (await Promise.all([readAnswerFacts(admin, from, undefined, user), readDayFacts(admin, from, user)])).flat();
+  const [kept, newest, usualFacts] = await Promise.all([
+    allRows<KeptRow>(() => admin.from("weekly_points").select(KEPT).eq("user_id", user).order("week")).then((r) => rowsOf("kept weeks", r)),
+    // The newest week kept for anyone says where the records take over (see readKept).
+    admin.from("weekly_points").select("week").order("week", { ascending: false }).limit(1).then((r) => rowsOf<{ week: string }>("kept weeks", r)[0]?.week ?? ""),
+    factsFrom(usual),
+  ]);
+  const from = startOf(newest, week);
+  const facts = from === usual ? usualFacts : await factsFrom(from);
+  return daysOf(addKept(settle(count(facts, today)), kept.filter((r) => r.week < from)), user);
+}
+
+/** The same, for a page to start early and hand to `myStreak`. Never throws: null when the rows cannot be read. */
+export const myDays = (user: string): Promise<Set<string> | null> => readMyDays(user).catch(() => null);
+
 /** The longest a page waits for class and OPD days before it shows the streak from the study days it already has. */
 const STREAK_WAIT_MS = 600;
+/** The extra wait when they are late and this server has no last good count: a streak shown too low is worse than a short wait. */
+const STREAK_LAST_WAIT_MS = 1200;
 
 /**
- * A student's days in a row, for their own pages. Class, OPD and practice days
- * come from the shared count. Never throws and never holds a page up.
+ * A student's days in a row, for their own pages. `days`: their own days, when
+ * the page started reading them earlier. When they cannot be read, the shared
+ * count stands in, and when they are late, this server's last good count.
+ * Never throws, and holds a page up for under two seconds at the very worst.
  */
-export async function myStreak(user: string, state?: Pick<LearnState, "history" | "streak"> | null): Promise<Streak> {
-  const all = await pointsSoon();
-  return streakFrom(all?.weeks ?? null, user, state, istToday());
+export async function myStreak(user: string, state?: Pick<LearnState, "history" | "streak"> | null, days: Promise<Set<string> | null> = myDays(user)): Promise<Streak> {
+  const read = days.then(async (own) => own ?? daysOf((await loadPoints()).weeks, user)).catch(() => null);
+  const old = () => (lastGood && Date.now() - lastGood.at < LAST_GOOD_MS ? daysOf(lastGood.points.weeks, user) : null);
+  const first = (await inTime(read, STREAK_WAIT_MS)) ?? old();
+  if (first) return streakFrom(first, state, istToday());
+  // Late, and nothing to stand in: the own days or the shared count, whichever answers first.
+  const shared = loadPoints().then((p) => daysOf(p.weeks, user));
+  const either = Promise.any([read.then((d) => d ?? Promise.reject(new Error("no own days"))), shared]).catch(() => null);
+  return streakFrom(await inTime(either, STREAK_LAST_WAIT_MS), state, istToday());
 }

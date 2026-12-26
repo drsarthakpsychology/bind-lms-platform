@@ -5,7 +5,7 @@ import s from "./graphics.module.css";
 
 /**
  * Motion graphics kit: the small brand-shape graphics that mark a result
- * (docs/design/MOTION_2026_11.md, section 8). All of it is CSS, server-safe
+ * All of it is CSS, server-safe
  * (no hooks), aria-hidden and pointer-events: none, so nothing here can take
  * a tap, delay a button or be read twice. With Reduce Motion the one-shots
  * show their end state and the burst is not drawn.

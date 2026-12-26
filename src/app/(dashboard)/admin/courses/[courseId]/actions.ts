@@ -4,7 +4,7 @@ import { adminSight } from "@/lib/people/sight";
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireSuperAdmin } from "@/lib/auth/guards";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
-import { guardedDelete } from "@/lib/admin/delete-guard";
+import { countWatched, guardedDelete } from "@/lib/admin/delete-guard";
 import {
   signR2UploadUrl,
   headR2Object,
@@ -582,10 +582,18 @@ function isSourceKeyFor(courseId: string, key: string): boolean {
   return name !== "." && name !== ".." && /^[a-zA-Z0-9._-]+$/.test(name);
 }
 
+/** For the warning before a lecture is deleted: how many students have watched it. Null when it could not be read. */
+export async function lessonWatchers(lessonId: string): Promise<number | null> {
+  if (!(await requireSuperAdmin()) || !UUID_RE.test(lessonId)) return null;
+  return countWatched(createAdminClient(), lessonId).catch(() => null);
+}
+
+/** `toldWatched`: how many watchers the warning named. With more than that by now, nothing is deleted and `watched` answers the new number. */
 export async function deleteLesson(
   lessonId: string,
   courseId: string,
-): Promise<{ error: string | null }> {
+  toldWatched?: number,
+): Promise<{ error: string | null; watched?: number }> {
   try {
     const me = await requireSuperAdmin();
     if (!me) return { error: "Not authorized." };
@@ -599,6 +607,7 @@ export async function deleteLesson(
       failed: "Could not delete the lesson.",
       actor: { id: me.id, email: me.email },
       details: { courseId },
+      toldWatched: typeof toldWatched === "number" ? toldWatched : 0,
     });
     if (r.error) return r;
 

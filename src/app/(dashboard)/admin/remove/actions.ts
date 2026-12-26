@@ -55,8 +55,8 @@ export async function deletePersonAccount(userId: string, typedName: string, req
   return guarded(userId, (me) => deleteAccount(db(), me, userId, String(typedName ?? "").slice(0, 300), { requestId: requestId && UUID.test(requestId) ? requestId : null, keepCertificates: typeof keepCertificates === "boolean" ? keepCertificates : undefined }));
 }
 
-export async function declineDeletion(requestId: string): Promise<Outcome> {
-  return guarded(requestId, (me) => declineDeletionRequest(db(), me, requestId));
+export async function declineDeletion(requestId: string, reason?: string): Promise<Outcome> {
+  return guarded(requestId, (me) => declineDeletionRequest(db(), me, requestId, { reason: typeof reason === "string" ? reason : null }));
 }
 
 /* ------------------------------------------------- batches, and the counts */

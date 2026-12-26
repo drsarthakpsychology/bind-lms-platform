@@ -7,7 +7,7 @@ import { ProgressLine } from "./parts";
 import { CountUp, HAS_VIEW_TRANSITION, NAV_FORWARD, PageMotion } from "./motion";
 
 /**
- * Design system v2 parts (docs/design/DESIGN_SYSTEM_2026_11.md).
+ * Design system v2 parts.
  *
  * Quiet by default: a screen is mostly plain type on the page, grouped by
  * whitespace and hairlines. Pick the lightest part that does the job:

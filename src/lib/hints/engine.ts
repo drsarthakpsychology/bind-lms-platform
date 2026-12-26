@@ -172,9 +172,13 @@ async function take(db: HintDb, l: Loaded, userId: string, today: string, pool: 
   return "error";
 }
 
-/** Pay today's spare-hint earnings (streak, goal, quests), each once. Only with the hint table. */
-export async function settleEarnings(db: HintDb, userId: string, e: EarnInput): Promise<number> {
-  const hints = await db.readHints(userId);
+/**
+ * Pay today's spare-hint earnings (streak, goal, quests), each once. Only with the hint table.
+ * `read`: the student's hint rows when the caller started reading them earlier. A row added
+ * since then is no danger: every earning has its own slot, and a second one is refused.
+ */
+export async function settleEarnings(db: HintDb, userId: string, e: EarnInput, read: ReturnType<HintDb["readHints"]> = db.readHints(userId)): Promise<number> {
+  const hints = await read;
   if (hints === "missing" || hints === "error") return 0;
   const slots = new Set(hints.rows.map((r) => r.slot));
   let spare = spareOf(hints.rows);

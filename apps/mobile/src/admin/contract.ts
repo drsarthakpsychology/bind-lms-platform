@@ -26,6 +26,7 @@ export type {
   CourseMaterialBody,
   CourseMaterialRow,
   CourseMaterialsData,
+  CourseMembershipKept,
   CoursePeopleBody,
   CoursePeopleCohort,
   CoursePeopleData,

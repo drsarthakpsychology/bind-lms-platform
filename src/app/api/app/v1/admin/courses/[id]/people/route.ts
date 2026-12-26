@@ -11,10 +11,12 @@ import { UUID, assertCourse, failFrom, idOrNotFound } from "../../builder";
 export const runtime = "nodejs";
 
 const uuid = z.string().regex(UUID);
+/** What a batch held when they were taken out of it, sent back by Undo (checked again when it is saved). */
+const kept = z.object({ addedAt: z.string().max(40), addedBy: z.string().max(40).nullable(), firstDay: z.string().max(10).optional() });
 const schema = z.discriminatedUnion("action", [
   z.object({ action: z.literal("enroll"), userIds: z.array(uuid).min(1).max(1000), cohortId: uuid.nullable().optional() }),
   z.object({ action: z.literal("unenroll"), userId: uuid }),
-  z.object({ action: z.literal("cohort"), userId: uuid, cohortId: uuid, op: z.enum(["add", "remove"]) }),
+  z.object({ action: z.literal("cohort"), userId: uuid, cohortId: uuid, op: z.enum(["add", "remove"]), was: kept.optional() }),
   z.object({ action: z.literal("move"), userId: uuid, from: uuid.nullable(), to: uuid }),
   z.object({ action: z.literal("newCohort"), name: z.string().trim().min(1).max(80), shareExisting: z.boolean().optional() }),
 ]);
@@ -90,27 +92,30 @@ export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ us
       const cohortIds = await cohortsOf(courseId, b.userId);
       const r = await removeFromCourse(courseId, b.userId, cohortIds);
       if (r.error) failFrom(r.error);
-      return { done: true, cohortIds };
+      return { done: true, cohortIds, was: r.was ?? [] };
     }
     case "cohort": {
       await assertStudents([b.userId]);
-      const r = await changeCohortMembership(courseId, b.userId, b.cohortId, b.op);
+      const r = await changeCohortMembership(courseId, b.userId, b.cohortId, b.op, b.op === "add" ? b.was : undefined);
       if (r.error) failFrom(r.error);
-      return { done: true };
+      return { done: true, ...(r.was ? { was: [{ cohortId: b.cohortId, ...r.was }] } : {}) };
     }
     case "move": {
       if (b.from === b.to) throw new ApiFail("bad_request", "They are already in that cohort.");
       await assertStudents([b.userId]);
       await courseCohort(courseId, b.to, true);
+      // The first day and join date go with them into the new batch.
+      let was: Awaited<ReturnType<typeof changeCohortMembership>>["was"];
       if (b.from) {
         await courseCohort(courseId, b.from, false);
         const out = await changeCohortMembership(courseId, b.userId, b.from, "remove");
         if (out.error) failFrom(out.error);
+        was = out.was;
       }
-      const into = await changeCohortMembership(courseId, b.userId, b.to, "add");
+      const into = await changeCohortMembership(courseId, b.userId, b.to, "add", was);
       if (into.error) {
         // Put them back where they were, so a failed move changes nothing.
-        if (b.from) await changeCohortMembership(courseId, b.userId, b.from, "add");
+        if (b.from) await changeCohortMembership(courseId, b.userId, b.from, "add", was);
         failFrom(into.error);
       }
       return { done: true };

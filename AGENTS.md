@@ -8,12 +8,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-## Design
+## Design: read this before any UI work, whichever AI model you are
 
-Any UI work (designing, polishing, reviewing, or extending surfaces) must
-stay inside the committed VIBHA world. Load the `/vibha-design` skill before
-editing UI: it encodes the token discipline, the shared primitives, the motion
-language, and the process. The VIBHA identity and vibha-design decide the look.
-The outside design skills (emil-design-eng, fable-forge, fable-design-system,
-animate-expo for the app) are references used together for craft and motion,
-never a reason to change the VIBHA palette, fonts or layout system.
+`docs/VIBHA_BRIEF.md` is the only design file. Its part "The decisions" wins over
+everything else. Kavya changes it, with a date and a reason. Do not write another
+design document and do not bring in an outside design skill.
+
+- **New screens** follow the brief. None is built before Kavya picks a look.
+- **Repairs to the app students use today** keep its present look: the
+  `vibha-design` skill and `docs/design/BLOCKS.md`. Both go away at the switch.
+- `node scripts/check-old-styles.mjs` must pass. It refuses new browser menus,
+  browser date boxes, browser pop-ups and Jyo.
+- Facts, traps and things that failed before: `docs/FACTS.md`.
