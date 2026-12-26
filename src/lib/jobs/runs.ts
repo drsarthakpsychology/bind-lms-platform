@@ -16,7 +16,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 export const JOB_RUNS_TABLE = "job_runs";
 export const JOB_RUNS_LATEST = "job_runs_latest";
 /** Jobs that run every few minutes: their history is kept for 14 days, the rest for 400. */
-export const FREQUENT_JOBS = ["internal:clinic-reminders", "internal:task-reminders", "internal:start-reminders", "internal:keepalive", "internal:push-receipts", "internal:apk-sync", "internal:opd-plan"] as const;
+export const FREQUENT_JOBS = ["internal:clinic-reminders", "internal:task-reminders", "internal:start-reminders", "internal:keepalive", "internal:push-receipts", "internal:apk-sync", "internal:opd-plan", "internal:clock"] as const;
 const JOB_RE = /^[a-z0-9:_-]{1,60}$/;
 const MAX_TEXT = 2000;
 

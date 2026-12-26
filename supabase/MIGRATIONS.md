@@ -164,6 +164,7 @@ order; ignore those numbers for these three.)
 | 116 | `2026_12_15_repo_backfill.sql` | Writes down rules that are already live (one hand-in per student per task, row security on two tables). Changes nothing live. | New. Any time. 15 Dec check: the one hand-in rule and both row security switches are already live, so this changes nothing. | |
 | 117 | `2026_12_19_idempotency_and_job_runs.sql` | A write sent twice happens once; failed phone notifications are sent again; every scheduled job records its runs; a file is attached to a hand-in only once. | New. Paste any time. The site works without it. 19 Dec check: none of its tables exist live; 0 hand-in files live. | |
 | 118 | `2026_12_23_points.sql` | Kept weekly points, hidden names on the leaderboard, the first answer to each question, the study reminder sent by the server; the seven league badges are switched off. | Tables `weekly_points` and `leaderboard_prefs`. | |
+| 119 | `2026_12_26_clock.sql` | The exact clock: the database itself calls the reminder jobs on time. Switch off with `select clock.off();`. | New. Paste only after the website update with it is live, and after the job password is saved in the Vault as `cron_secret`. Tried on a test database with stand-ins for the timer and the sender, not on the live one. | |
 
 ## Files in `src/migrations_pending/` (older practice features)
 

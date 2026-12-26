@@ -23,6 +23,8 @@ vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn, revalidatePa
 // The points count is shared by everyone, refreshed behind the scenes and never waited for beyond 600 ms: not a round trip of these screens.
 vi.mock("@/lib/points/data", async (real) => ({ ...(await real<object>()), loadPoints: async () => ({ weeks: new Map() }), pointsSoon: async () => null, pointsOfStudents: async () => () => ({ week: 0, all: 0, streak: 0 }), myStreak: async () => ({ days: 0 }) }));
 
+import { istToday } from "@/lib/learn/engine";
+import { previousWeek, weekOf } from "@/lib/leagues/week";
 import { installFakeSupabase, type Harness } from "@/lib/app-api/perf-harness";
 import { ADMIN_ID, DEVICE, STUDENT_ID, profileRow } from "@/lib/app-api/test-kit";
 
@@ -74,6 +76,8 @@ beforeAll(async () => {
       profiles: [profileRow(), profileRow({ id: ADMIN_ID, email: "owner@example.com", name: "Owner", role: "admin", roll_number: null })],
       app_devices: [device(STUDENT_ID, "d1"), device(ADMIN_ID, "d2")],
       // The usual student has a photo already.
+      // Closed weeks are kept every ten minutes, so the points are counted from last week on.
+      weekly_points: [{ week: previousWeek(weekOf(istToday())), user_id: STUDENT_ID, questions: 0, days: 0, cases: 0, attendance: 0, total: 0, day_mask: 0 }],
       profile_photos: [{ user_id: STUDENT_ID, path: "x/1", version: "1", updated_at: null, updated_by: null, ask_again_at: null, later_on: null, later_count: 0 }],
       feature_flags: [{ key: "learn", status: "unlocked" }],
       courses: [COURSE],

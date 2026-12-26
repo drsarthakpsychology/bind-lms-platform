@@ -3545,15 +3545,17 @@ export type CoursePersonRow = { id: string; email: string; name: string | null; 
 export type CoursePeopleCohort = { id: string; name: string; status: string; members: number };
 /** GET /admin/courses/:id/people. `cohortsReady`: false until the cohorts database step is in. */
 export type CoursePeopleData = { people: CoursePersonRow[]; cohorts: CoursePeopleCohort[]; cohortsReady: boolean };
+/** What one batch held when a student was taken out of it: sent back on "add" so Undo keeps their first day and join date. */
+export type CourseMembershipKept = { addedAt: string; addedBy: string | null; firstDay?: string };
 /** POST /admin/courses/:id/people (Super Admin). `move`: out of `from` (if any) and into `to`. `newCohort`: a new cohort for this course. */
 export type CoursePeopleBody =
   | { action: "enroll"; userIds: string[]; cohortId?: string | null }
   | { action: "unenroll"; userId: string }
-  | { action: "cohort"; userId: string; cohortId: string; op: "add" | "remove" }
+  | { action: "cohort"; userId: string; cohortId: string; op: "add" | "remove"; was?: CourseMembershipKept }
   | { action: "move"; userId: string; from: string | null; to: string }
   | { action: "newCohort"; name: string; shareExisting?: boolean };
-/** `added`: how many were enrolled. `cohortIds`: the cohorts an unenrolled student was taken out of (for Undo). `id`: the new cohort. */
-export type CoursePeopleResult = { done: true; added?: number; cohortIds?: string[]; id?: string };
+/** `added`: how many were enrolled. `cohortIds`: the cohorts an unenrolled student was taken out of (for Undo). `was`: what each batch they left held (for Undo). `id`: the new cohort. */
+export type CoursePeopleResult = { done: true; added?: number; cohortIds?: string[]; was?: ({ cohortId: string } & CourseMembershipKept)[]; id?: string };
 
 /** One course material (not under a lecture). `status`: "pending" while a file is still on its way, "failed" when it never arrived. */
 export type CourseMaterialRow = {
@@ -3621,7 +3623,8 @@ export type ClinicRequests = {
   /** Students whose OPD day was taken off and who have no other yet: they stay until one is given (absent when nobody, and from older servers). */
   needsDay?: ClinicNeedsDay[];
 };
-export type ClinicNeedsDay = { userId: string; name: string | null; dates: string[] };
+/** `dates`: the days they lost. `cancelled`: those of them whose OPD was cancelled. `suggested`: a free day to offer; nobody is moved until the admin gives it. */
+export type ClinicNeedsDay = { userId: string; name: string | null; dates: string[]; cancelled?: string[]; suggested?: { date: string; batch: ClinicBatch } };
 export type ClinicRequestDecideBody = { source: ClinicRequestSource; id: string; decision: "approve" | "decline" | "take_back"; note?: string; /** The admin saw that their travel partners move too. */ partners?: ClinicPartnerChoice };
 /** `giveDay`: OPD days the student still needs (they could not be put back, or no other day was given). */
 export type ClinicRequestDecideResult = { ok: true; status: ClinicRequestItem["status"]; message: string; giveDay?: { userId: string; dates: string[] } };

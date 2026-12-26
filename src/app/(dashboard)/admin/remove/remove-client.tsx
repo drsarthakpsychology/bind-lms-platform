@@ -2,12 +2,11 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
 
 import { EndButton } from "@/components/admin/end-sheet";
 import type { EndBatch } from "@/lib/people/end";
 import type { RemovalData, RemovalPerson, RemovalRequest } from "@/lib/people/removal";
-import { btn, control } from "../_v2/kit";
+import { Field, btn, control } from "../_v2/kit";
 import { declineDeletion } from "./actions";
 
 const ROLE: Record<RemovalPerson["role"], string> = { admin: "Super Admin", view_admin: "View Admin", student: "Student", alumni: "Alumni" };
@@ -53,6 +52,17 @@ function RequestRow({ r, canWrite }: { r: RemovalRequest; canWrite: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [declining, setDeclining] = useState(false);
+  const [reason, setReason] = useState("");
+  const decline = () =>
+    start(async () => {
+      setError(null);
+      const res = await declineDeletion(r.id, reason.trim() || undefined).catch(() => ({ error: "Could not reach the server. Try again.", warning: undefined }));
+      if (res.error) return setError(res.error);
+      if (res.warning) setError(res.warning);
+      setDeclining(false);
+      router.refresh();
+    });
   return (
     <li className="flex flex-col gap-2 border-b border-[var(--ds-hairline)] py-3" data-testid={`request-${r.id}`}>
       <div className="min-w-0">
@@ -65,22 +75,30 @@ function RequestRow({ r, canWrite }: { r: RemovalRequest; canWrite: boolean }) {
         {r.status !== "open" ? <p className="type-caption text-muted-foreground">{r.status === "done" ? "Account deleted" : "Declined"}{r.handledAt ? ` on ${day(r.handledAt)}` : ""}</p> : null}
       </div>
       {error ? <p role="alert" className="type-small text-status-alert-fg">{error}</p> : null}
-      {canWrite && r.status === "open" ? (
+      {canWrite && r.status === "open" && declining ? (
+        <form
+          className="flex min-w-0 flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            decline();
+          }}
+        >
+          <Field label="Reason for the student (optional)">
+            <input autoFocus value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} className={control} />
+          </Field>
+          <span className="flex gap-2">
+            <button type="submit" disabled={pending} className={btn.danger}>
+              {pending ? "Declining" : "Decline"}
+            </button>
+            <button type="button" disabled={pending} onClick={() => setDeclining(false)} className={btn.ghost}>
+              Keep waiting
+            </button>
+          </span>
+        </form>
+      ) : canWrite && r.status === "open" ? (
         <div className="flex flex-wrap gap-2">
           {r.accountGone ? null : <EndButton target={{ kind: "student", id: r.userId, name: r.name, confirmWord: r.confirmWord, ended: false, requestId: r.id }} start="delete" label="Approve and delete" />}
-          <button
-            type="button"
-            className={btn.quiet}
-            disabled={pending}
-            onClick={() =>
-              start(async () => {
-                const res = await declineDeletion(r.id);
-                if (res.error) setError(res.error);
-                else router.refresh();
-              })
-            }
-          >
-            {pending ? <Loader2 className="animate-spin" aria-hidden /> : null}
+          <button type="button" className={btn.quiet} onClick={() => setDeclining(true)} aria-label={`Decline ${r.name}`}>
             Decline
           </button>
         </div>

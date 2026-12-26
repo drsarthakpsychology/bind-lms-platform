@@ -163,8 +163,9 @@ export async function runReminders(deps: RunDeps): Promise<ReminderReport> {
   }
   const pushed = sent ? await deps.push(rows.slice(0, sent)) : 0;
 
-  // Keep the once-only log small: two months is plenty.
-  await db.from("app_reminder_log").delete().lt("sent_at", new Date(now - 60 * 86_400_000).toISOString());
+  // Keep the once-only log small: two months is plenty. "Only 1 leave left" is about the whole
+  // course, not a day: without its row it would be sent again every two months.
+  await db.from("app_reminder_log").delete().neq("kind", KIND_DB.leaveLow).lt("sent_at", new Date(now - 60 * 86_400_000).toISOString());
   return { ok: true, cohorts, due: due.length, sent, pushed };
 }
 

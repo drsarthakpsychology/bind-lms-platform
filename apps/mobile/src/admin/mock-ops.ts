@@ -22,6 +22,8 @@ type OpsState = {
   /** Course 1's people and cohorts (People in the course builder). */
   people: A.CoursePersonRow[];
   courseCohorts: Omit<A.CoursePeopleCohort, "members">[];
+  /** The picked first day of a membership, by "person:batch". */
+  firstDays: Record<string, string>;
   /** Course 1's files and links, and what each step was sent. */
   materials: A.CourseMaterialRow[];
   materialSteps: string[];
@@ -59,6 +61,7 @@ function fresh(): OpsState {
       { kind: "browser", id: "0123456789abcdef", name: "Chrome on Mac", detail: "Last seen 12 Dec, 6:40 pm", current: false },
     ],
     cohorts: [],
+    firstDays: { "st1:co2": "2026-12-05" },
     people: [
       { id: "st1", email: "asha@example.com", name: "Asha Rao", cohortIds: ["co2"], enrolled: true },
       { id: "st2", email: "ben@example.com", name: "Ben Shah", cohortIds: [], enrolled: true },
@@ -248,21 +251,33 @@ export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | 
       }
       return ok<A.CoursePeopleResult>({ done: true, added: ids.length });
     }
+    // Out of a batch: what it held goes back in the answer, for Undo.
+    const leave = (userId: string, cohortId: string) => {
+      const key = `${userId}:${cohortId}`;
+      const firstDay = s.firstDays[key];
+      delete s.firstDays[key];
+      return { cohortId, addedAt: "2026-12-04T18:30:00.000Z", addedBy: null, ...(firstDay ? { firstDay } : {}) };
+    };
     if (body.action === "unenroll") {
       const p = who(body.userId);
       if (!p) return fail(404, "not_found", "That person is not a student any more. Pull down to refresh.");
       const cohortIds = p.cohortIds;
+      const was = cohortIds.map((c) => leave(p.id, c));
       Object.assign(p, { enrolled: false, cohortIds: [] });
-      return ok<A.CoursePeopleResult>({ done: true, cohortIds });
+      return ok<A.CoursePeopleResult>({ done: true, cohortIds, was });
     }
     if (body.action === "cohort" || body.action === "move") {
       const p = who(body.userId);
       if (!p) return fail(404, "not_found", "That person is not a student any more. Pull down to refresh.");
       const to = cohort(body.action === "move" ? body.to : body.cohortId);
       if (!to) return fail(404, "not_found", "That batch isn't in this course. Pull down to refresh.");
-      if (body.action === "cohort" && body.op === "remove") p.cohortIds = p.cohortIds.filter((x) => x !== to.id);
-      else {
+      if (body.action === "cohort" && body.op === "remove") {
+        p.cohortIds = p.cohortIds.filter((x) => x !== to.id);
+        return ok<A.CoursePeopleResult>({ done: true, was: [leave(p.id, to.id)] });
+      } else {
         if (to.status === "ended") return fail(400, "bad_request", `${to.name} has ended. Pick a running batch.`);
+        const was = body.action === "move" ? (body.from ? leave(p.id, String(body.from)) : undefined) : (body.was as A.CourseMembershipKept | undefined);
+        if (was?.firstDay) s.firstDays[`${p.id}:${to.id}`] = was.firstDay;
         if (body.action === "move") p.cohortIds = p.cohortIds.filter((x) => x !== body.from);
         if (!p.cohortIds.includes(to.id)) p.cohortIds.push(to.id);
         p.enrolled = true;

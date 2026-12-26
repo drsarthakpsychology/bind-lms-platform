@@ -39,6 +39,7 @@ vi.mock("@/app/(dashboard)/admin/courses/[courseId]/people-actions", () => ({
 import { clearDeviceCache } from "@/lib/app-api/devices";
 import { GET, POST } from "./[id]/people/route";
 
+const WAS = { addedAt: "2026-12-04T18:30:00.000Z", addedBy: null, firstDay: "2026-12-05" };
 const asAdmin = { token: ADMIN_TOKEN };
 const asView = { token: VIEW_TOKEN };
 const id = params({ id: COURSE });
@@ -111,25 +112,25 @@ describe("POST /admin/courses/:id/people", () => {
     expect(h.add).not.toHaveBeenCalled();
   });
   it("unenrols and answers only this course's cohorts they left, for Undo", async () => {
-    h.remove.mockResolvedValue({ error: null });
+    h.remove.mockResolvedValue({ error: null, was: [{ cohortId: RUNNING, ...WAS }] });
     const r = await read(await post({ action: "unenroll", userId: STUDENT_ID }));
-    expect(r.data).toEqual({ done: true, cohortIds: [RUNNING] });
+    expect(r.data).toEqual({ done: true, cohortIds: [RUNNING], was: [{ cohortId: RUNNING, ...WAS }] });
     expect(h.remove).toHaveBeenCalledWith(COURSE, STUDENT_ID, [RUNNING]);
   });
-  it("moves a student out of one cohort and into another", async () => {
-    h.change.mockResolvedValue({ error: null });
+  it("moves a student out of one cohort and into another, with their first day", async () => {
+    h.change.mockImplementation(async (_c: string, _u: string, _b: string, op: string) => (op === "remove" ? { error: null, was: WAS } : { error: null }));
     expect((await read(await post({ action: "move", userId: STUDENT_ID, from: RUNNING, to: NEXT }))).data).toEqual({ done: true });
     expect(h.change.mock.calls).toEqual([
       [COURSE, STUDENT_ID, RUNNING, "remove"],
-      [COURSE, STUDENT_ID, NEXT, "add"],
+      [COURSE, STUDENT_ID, NEXT, "add", WAS],
     ]);
   });
   it("a failed move puts them back where they were", async () => {
-    h.change.mockImplementation(async (_c: string, _u: string, cohort: string, op: string) => (cohort === NEXT && op === "add" ? { error: "Could not add them to Cohort Three." } : { error: null }));
+    h.change.mockImplementation(async (_c: string, _u: string, cohort: string, op: string) => (cohort === NEXT && op === "add" ? { error: "Could not add them to Cohort Three." } : { error: null, ...(op === "remove" ? { was: WAS } : {}) }));
     const r = await read(await post({ action: "move", userId: STUDENT_ID, from: RUNNING, to: NEXT }));
     expect(r.status).toBe(400);
     expect(r.error?.message).toBe("Could not add them to Cohort Three.");
-    expect(h.change.mock.calls[2]).toEqual([COURSE, STUDENT_ID, RUNNING, "add"]);
+    expect(h.change.mock.calls[2]).toEqual([COURSE, STUDENT_ID, RUNNING, "add", WAS]);
   });
   it("refuses a move into another course's cohort (IDOR) and to the same cohort", async () => {
     expect((await post({ action: "move", userId: STUDENT_ID, from: RUNNING, to: FOREIGN })).status).toBe(404);
@@ -142,6 +143,13 @@ describe("POST /admin/courses/:id/people", () => {
     const r = await read(await post({ action: "cohort", userId: STUDENT_ID, cohortId: RUNNING, op: "add" }));
     expect(r.status).toBe(400);
     expect(r.error?.message).toBe("Already in Cohort Two.");
+  });
+  it("Take out answers what the batch held, and Undo sends it back", async () => {
+    h.change.mockResolvedValue({ error: null, was: WAS });
+    expect((await read(await post({ action: "cohort", userId: STUDENT_ID, cohortId: RUNNING, op: "remove" }))).data).toEqual({ done: true, was: [{ cohortId: RUNNING, ...WAS }] });
+    h.change.mockResolvedValue({ error: null });
+    await post({ action: "cohort", userId: STUDENT_ID, cohortId: RUNNING, op: "add", was: WAS });
+    expect(h.change).toHaveBeenLastCalledWith(COURSE, STUDENT_ID, RUNNING, "add", WAS);
   });
   it("makes a new cohort for the course", async () => {
     h.newCohort.mockResolvedValue({ error: null, id: "c-new" });

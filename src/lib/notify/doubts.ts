@@ -7,7 +7,8 @@ import { sandboxRecipients } from "@/lib/test-mode/server";
 
 /**
  * Bell notifications for the doubts board, both directions:
- * - a student posts a doubt or complaint: every admin gets one;
+ * - a student posts a doubt or a private concern: every admin gets one
+ *   (for a concern it says only that, never who or what);
  * - someone answers a doubt: the person who asked gets one.
  * Each opens at /notifications/<id> (which marks it read) with a link to the
  * thread. Never blocks the post: any failure is swallowed.
@@ -25,7 +26,7 @@ function row(userId: string, title: string, text: string, link: string, linkLabe
     credential_id: null,
     title: title.slice(0, 140),
     body: text.slice(0, 500),
-    body_html: `<p>${esc(text.slice(0, 1000))}</p><p><a href="${link}">${linkLabel}</a></p>`,
+    body_html: `${text ? `<p>${esc(text.slice(0, 1000))}</p>` : ""}<p><a href="${link}">${linkLabel}</a></p>`,
     href: `/notifications/${id}`,
     sent_by: sentBy,
   };
@@ -65,10 +66,12 @@ export async function notifyAdminsOfDoubt(input: { doubtId: string; title: strin
   try {
     const { data } = await createAdminClient().from("profiles").select("id").eq("role", "admin").neq("status", "blocked");
     const admins = (data ?? []).map((p) => String(p.id)).filter((id) => id !== input.askerId);
+    const link = `/doubts/${input.doubtId}`;
+    // A private concern shows on a locked phone too: no name and none of the student's words, only that it is there.
+    if (input.kind === "complaint") return await insert(admins.map((id) => row(id, "A private concern", "", link, "Open it", input.askerId)), "messages", { id: input.doubtId });
     const who = (await nameOf(input.askerId)) ?? "A student";
-    const what = input.kind === "complaint" ? "complaint" : "doubt";
-    const text = `${who} posted a ${what}: ${input.title}. ${input.body}`.trim();
-    await insert(admins.map((id) => row(id, input.kind === "complaint" ? `New complaint: ${input.title}` : `New doubt: ${input.title}`, text, `/doubts/${input.doubtId}`, `Open the ${what}`, input.askerId)), "messages", { id: input.doubtId });
+    const text = `${who} posted a doubt: ${input.title}. ${input.body}`.trim();
+    await insert(admins.map((id) => row(id, `New doubt: ${input.title}`, text, link, "Open the doubt", input.askerId)), "messages", { id: input.doubtId });
   } catch {
     // ignore
   }

@@ -60,7 +60,7 @@ export async function adminRequests(db: Db, cohort: string | null | undefined, c
   const sections = (): ClinicRequests["sections"] => ({ leave: { waiting: [], decided: [] }, opd: { waiting: [], decided: [] }, online: { waiting: [], decided: [] } });
   if (!cohortId) return { v: 1, cohorts, cohortId: null, canWrite, sections: sections() };
   const [b, people] = await Promise.all([loadBundle(db, cohortId, undefined, { now }), cohortStudents(db, cohortId)]);
-  const owed = await needsDay(db, cohortId, people, todayOf(now));
+  const owed = await needsDay(db, cohortId, people, todayOf(now), now);
   const raw: Raw[] = [];
 
   for (const l of b.leaves) {

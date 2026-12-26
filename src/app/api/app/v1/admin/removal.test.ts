@@ -103,8 +103,10 @@ describe("writes", () => {
     const missing = "44444444-4444-4444-8444-444444444444";
     expect((await remove(appReq(`/admin/removal/${missing}/remove`, { ...asAdmin, body: {} }), id(missing))).status).toBe(404);
   });
-  it("declines a request once", async () => {
-    expect((await read(await decline(appReq(`/admin/removal/requests/${REQ_ID}/decline`, { ...asAdmin, body: {} }), id(REQ_ID)))).data).toEqual({ declined: true });
+  it("declines a request once, and the student is told why", async () => {
+    G.db.tables.notifications = [];
+    expect((await read(await decline(appReq(`/admin/removal/requests/${REQ_ID}/decline`, { ...asAdmin, body: { reason: "Your fees are open" } }), id(REQ_ID)))).data).toEqual({ declined: true });
+    expect(G.db.tables.notifications).toMatchObject([{ user_id: STUDENT_ID, title: "Your account stays open", body: expect.stringContaining("Reason: Your fees are open") }]);
     expect((await decline(appReq(`/admin/removal/requests/${REQ_ID}/decline`, { ...asAdmin, body: {} }), id(REQ_ID))).status).toBe(409);
   });
 });

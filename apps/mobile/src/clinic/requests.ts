@@ -125,9 +125,26 @@ export function lineWords(s: W.ClinicOpdSessionLine): { text: string; tone: "inf
 }
 
 /** Students who need an OPD day: the row stays until the server says one was given. */
-export const readNeedsDay = (v: unknown): W.ClinicNeedsDay[] => arr(v).map(obj).map((o) => ({ userId: str(o.userId), name: strOr(o.name), dates: arr(o.dates).map(String) })).filter((o) => o.userId);
+export const readNeedsDay = (v: unknown): W.ClinicNeedsDay[] =>
+  arr(v)
+    .map(obj)
+    .map((o): W.ClinicNeedsDay => {
+      const cancelled = arr(o.cancelled).map(String);
+      const on = obj(o.suggested);
+      const batch = on.batch === "morning" || on.batch === "evening" ? on.batch : null;
+      return { userId: str(o.userId), name: strOr(o.name), dates: arr(o.dates).map(String), ...(cancelled.length ? { cancelled } : {}), ...(batch && str(on.date) ? { suggested: { date: str(on.date), batch } } : {}) };
+    })
+    .filter((o) => o.userId);
+/** Why a student needs a day, and the free day to offer: "OPD cancelled on Mon, 21 Dec. Suggested: Thu, 24 Dec, morning". */
+export function needsDayLine(n: W.ClinicNeedsDay, day: (d: string) => string): string {
+  const off = n.cancelled ?? [];
+  const other = n.dates.filter((d) => !off.includes(d));
+  const parts = [off.length ? `OPD cancelled on ${off.map(day).join(", ")}` : "", other.length ? `In place of ${other.map(day).join(", ")}` : "", n.suggested ? `Suggested: ${day(n.suggested.date)}, ${n.suggested.batch}` : ""];
+  return parts.filter(Boolean).join(". ");
+}
+
 /** The day picker, open with this student already picked. */
-export const giveDayHref = (userId: string): string => `/admin/clinic/opd-day?student=${encodeURIComponent(userId)}`;
+export const giveDayHref = (userId: string, on?: { date: string; batch: string }): string => `/admin/clinic/opd-day?student=${encodeURIComponent(userId)}${on ? `&date=${on.date}&batch=${on.batch}` : ""}`;
 
 export function readAdminVisits(v: unknown): W.ClinicAdminVisitCases {
   const r = obj(v);

@@ -15,6 +15,7 @@ vi.mock("@/lib/auth/guards", () => ({
 }));
 
 vi.mock("@/lib/admin/delete-guard", () => ({
+  countWatched: async () => 0,
   guardedDelete: async (_db: unknown, kind: string, id: string, opts: { details?: unknown; actor: unknown }) => {
     h.guardCalls.push({ kind, id, details: opts.details, actor: opts.actor });
     return h.guardAnswer;

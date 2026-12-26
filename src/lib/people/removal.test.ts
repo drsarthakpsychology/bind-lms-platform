@@ -360,10 +360,29 @@ describe("deleting again", () => {
 
 describe("requests and lists", () => {
   it("declines an open request once", async () => {
-    expect(await declineDeletionRequest(client, ME, "r1", NOW)).toEqual({ error: null });
+    const tell = vi.fn(async (_n: { userId: string; title: string; html: string; key: string; sentBy: string }) => true);
+    expect(await declineDeletionRequest(client, ME, "r1", { now: NOW, tell })).toEqual({ error: null });
     expect(db.tables.app_deletion_requests[0]).toMatchObject({ status: "declined", handled_by: "me" });
-    expect((await declineDeletionRequest(client, ME, "r1", NOW)).error).toMatch(/already/);
-    expect((await declineDeletionRequest(client, { id: "v1", role: "view_admin" }, "r1")).error).toMatch(/Super Admin/);
+    expect((await declineDeletionRequest(client, ME, "r1", { now: NOW, tell })).error).toMatch(/already/);
+    expect((await declineDeletionRequest(client, { id: "v1", role: "view_admin" }, "r1", { tell })).error).toMatch(/Super Admin/);
+    // Told once, kindly, with no reason given.
+    expect(tell).toHaveBeenCalledTimes(1);
+    expect(tell.mock.calls[0]![0]).toMatchObject({ userId: "s1", title: "Your account stays open", sentBy: "me" });
+    expect(tell.mock.calls[0]![0].html).toContain("we are keeping it open for now");
+    expect(tell.mock.calls[0]![0].html).not.toContain("Reason");
+  });
+  it("sends the student his reason, as plain text", async () => {
+    const tell = vi.fn(async (_n: { html: string }) => true);
+    await declineDeletionRequest(client, ME, "r1", { now: NOW, tell, reason: "  Your certificate is <b>not</b> ready yet.  " });
+    expect(tell.mock.calls[0]![0].html).toContain("Reason: Your certificate is &lt;b&gt;not&lt;/b&gt; ready yet.");
+  });
+  it("says so when the message did not go, and tells nobody whose account is gone", async () => {
+    expect(await declineDeletionRequest(client, ME, "r1", { now: NOW, tell: async () => false })).toEqual({ error: null, warning: expect.stringMatching(/not told/) });
+    expect(db.tables.app_deletion_requests[0]).toMatchObject({ status: "declined" });
+    db.tables.app_deletion_requests.push({ id: "r2", user_id: "gone", status: "open" });
+    const tell = vi.fn(async () => true);
+    expect(await declineDeletionRequest(client, ME, "r2", { now: NOW, tell })).toEqual({ error: null });
+    expect(tell).not.toHaveBeenCalled();
   });
   it("lists people (no test accounts, no deleted ones) and requests", async () => {
     await removeAccess(client, ME, "v1", "gone", NOW);

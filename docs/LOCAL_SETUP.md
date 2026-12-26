@@ -89,4 +89,4 @@ Scripts named `corpus:*`, `psych:*`, `knowledge:*`, `finetune:*`, `sim:*` build 
 
 ## 6. Before UI work
 
-Read `.claude/skills/vibha-design/SKILL.md` and `docs/UI_RULES.md`. Follow the React 19 lint rules and the no-dashes rule in `docs/architecture/FRONTEND.md`.
+Read `docs/VIBHA_BRIEF.md` for new screens and `.claude/skills/vibha-design/SKILL.md` for repairs. Follow the React 19 lint rules and the no-dashes rule in `docs/architecture/FRONTEND.md`.

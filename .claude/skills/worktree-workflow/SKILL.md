@@ -9,10 +9,10 @@ description: How the main session splits a job across helpers in this repo. Use 
 
 Do it yourself when the change is small (a few files, one area) or when you
 need the context you already have. Delegate when:
-- a search or audit would pour lots of output into your context (auditor, or
-  the built-in Explore agent for plain file finding);
+- a search or audit would pour lots of output into your context (the built-in
+  Explore agent);
 - parts are independent and each owns different files (one builder each);
-- a change needs a second pair of eyes (verifier, clinical-checker, visual-qa).
+- a change needs a second pair of eyes (tester, patient-safety, photographer).
 
 Roster and reasons: `docs/agents/README.md`.
 
@@ -61,8 +61,8 @@ short file of its own; point the helper at both. A brief says:
 
 1. Read each report. `partial` or `blocked` is a result, not a failure to hide:
    decide to re-brief, re-run on a stronger model, or park it.
-2. Run `verifier` on each finished branch (it did not write the code). Add
-   `clinical-checker` for clinical or quiz content, `visual-qa` for UI.
+2. Run `tester` on each finished branch (it did not write the code). Add
+   `patient-safety` for clinical or quiz content, `photographer` for UI.
 3. Merge in the main checkout, one branch at a time; re-run `gate.sh tsc` after
    a merge that touched shared files.
 4. Pending SQL stays in `supabase/migrations_pending/` and goes to the owner.

@@ -129,6 +129,7 @@ export function DailyGame({ serverState, save, initial, startTab = "daily", aiOn
     if (initial.meta.stored) {
       // Taps made just before the page was closed are put back.
       const g = gameFrom("daily", initial);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- runs once: the kept taps are only known in the browser
       if (g.queue?.length) setDaily(g);
       return;
     }

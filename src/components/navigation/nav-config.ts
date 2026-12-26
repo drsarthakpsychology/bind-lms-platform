@@ -70,7 +70,7 @@ export function withoutBlocked(items: NavItem[], blocked: string[] = []): NavIte
 }
 
 /**
- * Admin navigation (2026-11 redesign, docs/plans/ADMIN_REDESIGN_PLAN.md).
+ * Admin navigation (2026-11 redesign).
  * One place per job: every admin task has exactly one home, other screens
  * only link to it. Sidebar places are grouped (People / Communicate / Teach /
  * Settings) so ten places still scan as four chunks; each place shows its
