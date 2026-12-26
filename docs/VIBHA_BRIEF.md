@@ -69,7 +69,7 @@ This is what three rounds of questions settled. Where another part of this file 
 | Icons | Our own, drawn with a marker, always with a word. A cleaner version of the same icon when small |
 | Cases | Eight blocks: blue filled, light grey empty |
 | Today | One big piece, rows below |
-| Bottom bar | Floating bar, search as a round button at its side |
+| Bottom bar | Floating bar over the full width. Search is at the top beside the bell |
 | Space | Roomy. In admin lists, airy at the top with tighter rows |
 | Soch | Cut paper |
 
@@ -171,6 +171,8 @@ Any day, everyone together, problems fixed live, one message. AI checks and Kavy
 A quiet line after heavy cases, a warm up before OPD, a case taking helper, spoken notes, a study timer, a first day poster, making a PDF from photos.
 
 ## The look he chose
+
+**Changed on 26 December, after trying it:** no round search button at the bottom. Search is an icon at the top beside the bell. The bottom bar takes the full width.
 
 26 December 2026, after using three combined versions. The working model is being made; this part says what was picked.
 
@@ -688,3 +690,4 @@ Also allowed: Apple and Google design guides, published research, real screens o
 | 26 December 2026 | The look was chosen: mix 1, with parts of mix 2 and 3 | Kavya tried them all |
 | 26 December 2026 | Round five: how things connect | 33 more answers |
 | 26 December 2026 | Round six: his side | 51 more answers |
+| 26 December 2026 | Search moved to the top, bar full width | The circle looked odd to him |
