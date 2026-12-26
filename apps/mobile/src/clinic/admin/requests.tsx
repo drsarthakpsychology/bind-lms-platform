@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View } from "react-native";
 
+import { useLastAnswer } from "@/api/choice";
 import type * as W from "@/api/contract";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { Quiet, SmallButton, Status, Tag } from "@/admin/kit";
@@ -11,7 +12,7 @@ import { go } from "@/api/prefetch";
 import { Button, Field, Row, Sheet, T, toast } from "@/ds";
 import { Press } from "@/motion";
 import { layout, space } from "@/theme";
-import { adminClinicCalls, cohortStore, useAdminRequests } from "../api";
+import { adminClinicCalls, cohortStore, useAdminRequests, useBatchShown } from "../api";
 import { dateLabel } from "../logic";
 import { giveDayHref, REQUEST_SECTIONS, requestCost } from "../requests";
 import { ClinicLoaded, ClinicRequestsSkeleton, Pills } from "./kit";
@@ -102,7 +103,6 @@ function Body({ d }: { d: W.ClinicRequests }) {
   };
   return (
     <View style={{ gap: space[5] }}>
-      {d.cohorts.length > 1 && d.cohortId ? <Pills label="Batch" value={d.cohortId} onChange={(id) => cohortStore.set({ id })} options={d.cohorts} testID="req-cohort" /> : null}
       {d.needsDay?.length ? (
         <Group title="Needs an OPD day" count={d.needsDay.length} testID="req-needs-day">
           <Panel rows>
@@ -165,8 +165,12 @@ function Body({ d }: { d: W.ClinicRequests }) {
 export function AdminRequestsScreen() {
   const q = useAdminRequests();
   const { refresh, refreshing } = useRefreshAdmin();
+  // The batches stay while another one loads; its requests never do.
+  const last = useLastAnswer(q.data);
+  const batch = useBatchShown(q.data);
   return (
     <Screen testID="admin-requests" title="Requests" onRefresh={refresh} refreshing={refreshing}>
+      {last && last.cohorts.length > 1 && batch ? <Pills label="Batch" value={batch} onChange={(id) => cohortStore.set({ id })} options={last.cohorts} testID="req-cohort" /> : null}
       <ClinicLoaded admin q={q} what="the requests" skeleton={<ClinicRequestsSkeleton />}>
         {(d) => <Body key={d.cohortId ?? "none"} d={d} />}
       </ClinicLoaded>

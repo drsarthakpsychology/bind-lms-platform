@@ -150,6 +150,12 @@ export async function recheckNow(): Promise<boolean> {
   return !netStore.get().offline;
 }
 
+/** "Try now" on the offline line: check the connection at once (a waiting read goes on only when the phone counts as online again), and ask again. */
+export function tryNow(refetch: () => unknown): void {
+  void recheckNow();
+  void refetch();
+}
+
 /**
  * Offline (the check failed too). `hard`: no connection at all, so saves and retries wait;
  * false when the checks only ran out of time. Tests and the web build call this directly.

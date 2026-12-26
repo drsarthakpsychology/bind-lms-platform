@@ -6,7 +6,7 @@ import { openLink } from "@/lib/open";
 import { View } from "react-native";
 
 import { ApiFailure, isClosed } from "@/api/errors";
-import { recheckNow, useOffline, waitsForInternet } from "@/api/online";
+import { tryNow, useOffline, waitsForInternet } from "@/api/online";
 import { config } from "@/lib/config";
 import { dur, LoadSwap, OFFLINE_LINE, STILL_TRYING } from "@/motion";
 import { space, useTheme } from "@/theme";
@@ -71,10 +71,9 @@ export function StillTrying({ failed }: { failed: boolean }) {
 /**
  * Opened offline on something never loaded before: one calm line, never an
  * error. It opens by itself when the internet is back (the read is waiting).
- * Try now checks the connection at once: a waiting read goes on only when the phone counts as online again.
  */
 export function WaitingForInternet({ onRetry }: { onRetry: () => void }) {
-  return <EmptyState soch="offline" mood="wait" title="This opens when you are back online" body="Everything you opened before is saved on this phone." action={{ label: "Try now", onPress: () => void (recheckNow(), onRetry()) }} testID="waiting-online" />;
+  return <EmptyState soch="offline" mood="wait" title="This opens when you are back online" body="Everything you opened before is saved on this phone." action={{ label: "Try now", onPress: () => tryNow(onRetry) }} testID="waiting-online" />;
 }
 
 /**

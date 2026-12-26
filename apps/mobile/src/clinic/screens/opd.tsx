@@ -5,9 +5,10 @@ import { View } from "react-native";
 
 import { ConfirmSheet } from "@/admin/kit";
 import { messageOf } from "@/api/errors";
-import { BackBar, BlockLink, OwnHeader, Button, Label, pebbleShape, QuietEmpty, Screen, Skeleton, SkeletonCard, SkeletonGroup, Stone, T, toast } from "@/ds";
+import { BackBar, BlockLink, OwnHeader, Button, Label, pebbleShape, QuietEmpty, Screen, Skeleton, SkeletonCard, SkeletonGroup, Stone, T, toast, WaitingForInternet } from "@/ds";
+import { waitsForInternet } from "@/api/online";
 import { haptic } from "@/lib/haptics";
-import { LoadSwap, Press, ProgressRing, RollingNumber } from "@/motion";
+import { Press, ProgressRing, RollingNumber } from "@/motion";
 import { AreaProvider, space, useTheme } from "@/theme";
 import { clinicCalls, clinicKeys, useOpd } from "../api";
 import { ClinicLoaded } from "../loaded";
@@ -25,7 +26,7 @@ import { Closed, OpdDayCard, opdDayData } from "../opd-day-card";
 import { formView } from "../opd-form-logic";
 import { TellAdmin } from "../tell-admin";
 import { WholeSchedule } from "../whole-schedule";
-import { OpdForm, StepFooter, type StepBar } from "../opd-form";
+import { OpdForm, OpdFormGate, StepFooter, type StepBar } from "../opd-form";
 import { PlanPart } from "./plan-part";
 import { PrefPart, PrefSaveFooter, type PrefSaveBar } from "./pref-part";
 import { SchedulePart } from "./schedule-part";
@@ -185,14 +186,12 @@ export function OpdScreen() {
             return (
               <View style={{ gap: space[5] }}>
                 {mustFill && av ? (
-                  <LoadSwap ready={!roundWait && !team.isPending} skeleton={<RoundSkeleton />}>
+                  <OpdFormGate round={round} team={team} skeleton={<RoundSkeleton />}>
                     <OpdForm key={av.editableFrom} a={av} round={round.data ?? null} team={team.data?.ready ? team.data : null} pin={setFormBar} />
-                  </LoadSwap>
+                  </OpdFormGate>
                 ) : null}
                 {asking && !oneForm ? (
-                  <LoadSwap ready={!roundWait} skeleton={<RoundSkeleton />}>
-                    <PrefPart key={rd!.id} data={round.data} pin={setPrefBar} />
-                  </LoadSwap>
+                  <PrefPart key={rd!.id} data={round.data} pin={setPrefBar} />
                 ) : null}
                 {day ? (
                   <View style={{ gap: space[1] }}>
@@ -278,7 +277,10 @@ export function OpdScreen() {
                     <Closed title="My team and asking for a change" testID="opd-team-more">
                       <SchedulePart data={round.data} />
                     </Closed>
-                  ) : roundWait ? null : (
+                  ) : roundWait ? (
+                    // Without internet and nothing saved: say so once (the form above says it when it is open).
+                    waitsForInternet(round) && !mustFill ? <WaitingForInternet onRetry={() => void round.refetch()} /> : null
+                  ) : (
                     <TeamPart data={team.data} askHere={!oneForm} />
                   )}
                   {plan?.updates.length ? (

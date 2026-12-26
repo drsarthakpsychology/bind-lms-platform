@@ -2,7 +2,7 @@
  * No internet, and a list that was never loaded: every screen with a filter says it opens when the
  * internet is back. Never a grey shape for ever, never "nothing here", never the rows of the choice before.
  */
-import { onlineManager } from "@tanstack/react-query";
+import { onlineManager, QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
@@ -25,13 +25,21 @@ import { AdminOpdBoardScreen } from "@/clinic/admin/board";
 import { AdminOnlineScreen } from "@/clinic/admin/online";
 import { AdminOpdPapersScreen } from "@/clinic/admin/papers";
 import { SessionCalendar } from "@/clinic/admin/session-calendar";
+import { AdminRequestsScreen } from "@/clinic/admin/requests";
 import { AdminSessionsScreen } from "@/clinic/admin/sessions";
 import { AdminTeamUpdatesScreen } from "@/clinic/admin/team-updates";
 import { AdminClinicScreen } from "@/clinic/admin/today";
-import { cohortStore } from "@/clinic/api";
+import { clinicKeys, clinicQo, cohortStore } from "@/clinic/api";
 import { todayIST } from "@/clinic/logic";
+import { AvailabilityScreen } from "@/clinic/screens/availability";
+import { OpdScreen } from "@/clinic/screens/opd";
 import { ScheduleScreen } from "@/clinic/screens/schedule";
+import { Loads } from "@/library/kit";
 import { LoadSwap } from "@/motion";
+import { Fetched } from "@/screens/learn/parts";
+import { Load } from "@/screens/me/parts";
+import { Loaded } from "@/ds";
+import { PlainLoaded } from "@/admin/ui";
 import { pickFilter, render } from "./utils";
 
 jest.setTimeout(30_000);
@@ -134,13 +142,42 @@ describe("another choice without internet", () => {
     expect(screen.getByTestId("board-find-search")).toBeTruthy();
   });
 
-  it("Try now checks the connection at once", async () => {
-    const check = jest.spyOn(online, "recheckNow").mockResolvedValue(true as never);
+  it.each([
+    ["the kit", Loaded],
+    ["admin", PlainLoaded],
+    ["Learn", Fetched],
+    ["Me", Load],
+    ["look-up pages", Loads],
+  ] as const)("Try now checks the connection at once: %s", async (_name, Part) => {
+    const check = jest.spyOn(online, "tryNow");
+    const Wait = Part as typeof Loaded;
+    function Probe() {
+      const q = useQuery({ queryKey: ["never"], queryFn: async () => "x" });
+      return <Wait q={q}>{() => <View />}</Wait>;
+    }
     goOffline();
-    await render(<AdminOpdBoardScreen />);
+    await render(<Probe />);
     await saysOffline();
     await fireEvent.press(screen.getByText("Try now"));
     expect(check).toHaveBeenCalledTimes(1);
+  });
+
+  it("Requests: another batch is marked at once and its buttons stay; the old requests go", async () => {
+    await render(<AdminRequestsScreen />);
+    const pills = () => screen.getAllByTestId(/^req-cohort-/);
+    await some(/^req-cohort-/);
+    const n = pills().length;
+    const other = pills().find((x) => !x.props.accessibilityState.selected)!;
+    const id = other.props.testID as string;
+    await internet(false);
+    await fireEvent.press(other);
+    await saysOffline();
+    expect(pills()).toHaveLength(n);
+    expect(screen.getByTestId(id).props.accessibilityState).toMatchObject({ selected: true });
+    none(/^req-(leave|opd|online)/);
+    await internet(true);
+    await some(/^req-online/);
+    expect(pills()).toHaveLength(n);
   });
 
   it.each(["month", "week"] as const)("the calendar in %s view: the offline line, never No sessions", async (view) => {
@@ -286,4 +323,54 @@ it("a plain grey block holds its place unseen for the first moment, then shows",
   expect(screen.getByTestId("hold-place", { includeHiddenElements: true }).props.style).toMatchObject({ opacity: 0 });
   await wf(() => expect(screen.queryByTestId("hold-place", { includeHiddenElements: true })).toBeNull());
   expect(screen.getByTestId("plain-block")).toBeTruthy();
+});
+
+describe("the student's OPD form, saved days but no round or team on the phone", () => {
+  /** The OPD page as saved on the phone; the round and the team were never loaded. */
+  const saved = async (over: Record<string, unknown>) => {
+    const page = (await clinicQo.opd().queryFn()) as { plan?: { availability: Record<string, unknown> } | null };
+    expect(page.plan).toBeTruthy();
+    page.plan!.availability = { ...page.plan!.availability, ...over };
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity, staleTime: 60_000 } } });
+    client.setQueryData(clinicKeys.opd, page);
+    return function Saved({ children }: { children: React.ReactNode }) {
+      return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    };
+  };
+  const toFill = { canEdit: true, canEditDetails: true, shift: null, datesSet: true, locked: false };
+  // While nobody listens, the phone's own online state is read afresh at the next screen. One listener keeps "offline" from before the first read.
+  let letGo = () => {};
+  beforeEach(() => {
+    letGo = onlineManager.subscribe(() => {});
+  });
+  afterEach(() => letGo());
+  beforeAll(async () => {
+    await session.signOut();
+    await session.signIn("ananya@example.com", "pw");
+    await session.choosePin("2580");
+  });
+
+  it.each([
+    ["My OPD answers", AvailabilityScreen],
+    ["My OPD days", OpdScreen],
+  ] as const)("%s: says so instead of staying grey, and the form opens when the internet is back", async (_name, Page) => {
+    const Saved = await saved(toFill);
+    await internet(false);
+    await render(<Saved><Page /></Saved>);
+    await saysOffline();
+    expect(screen.getAllByTestId("waiting-online")).toHaveLength(1);
+    none(/^opd-form/);
+    await internet(true);
+    await some(/^opd-form/);
+    none(/^waiting-online$/);
+  });
+
+  it("My OPD days with nothing to fill: the days show, and the team part says it waits", async () => {
+    const Saved = await saved({ canEdit: false, canEditDetails: false, shift: "morning", datesSet: true, locked: true });
+    await internet(false);
+    await render(<Saved><OpdScreen /></Saved>);
+    await saysOffline();
+    expect(screen.getAllByTestId("waiting-online")).toHaveLength(1);
+    expect(screen.getByTestId("opd-cases")).toBeTruthy();
+  });
 });

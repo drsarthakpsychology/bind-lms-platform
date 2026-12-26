@@ -4,7 +4,7 @@ import { View, type StyleProp, type ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 
 import { isClosed, reasonOf } from "@/api/errors";
-import { waitsForInternet } from "@/api/online";
+import { tryNow, waitsForInternet } from "@/api/online";
 import { Button, Label, RowList, RowsSkeleton, StillTrying, Stone, T, useBigText } from "@/ds";
 import { LoadSwap, RollingNumber, useFill } from "@/motion";
 import { fonts, layout, space, useTheme, type Area } from "@/theme";
@@ -63,7 +63,7 @@ export function Load<D>({ q, skeleton, what, children }: { q: UseQueryResult<D>;
   const waiting = waitsForInternet(q);
   let body: React.ReactNode = null;
   if (q.data !== undefined) body = children(q.data);
-  else if (waiting) body = <QuietNote testID="waiting-online" title="This opens when you are back online" body="Everything you opened before is saved on this phone." action={{ label: "Try now", onPress: () => void q.refetch() }} />;
+  else if (waiting) body = <QuietNote testID="waiting-online" title="This opens when you are back online" body="Everything you opened before is saved on this phone." action={{ label: "Try now", onPress: () => tryNow(q.refetch) }} />;
   else if (q.isError) body = isClosed(q.error) ? <QuietNote testID="closed" title="Not open for your account" body="This part of VIBHA is not switched on for you yet." /> : <QuietError what={what} error={q.error} onRetry={() => void q.refetch()} />;
   return (
     <LoadSwap
