@@ -16,6 +16,7 @@ in their own worktree and branch. The person who made something never approves i
 | Hard rules, report shape | `CLAUDE.md` (brings in `AGENTS.md`) | always |
 | The design | `docs/VIBHA_BRIEF.md` | before any screen work |
 | Facts, traps, earlier failures | `docs/FACTS.md` | before touching that area |
+| Every feature and its new home | `docs/FEATURE_MAP.md` | before designing a tab |
 | Rules by area | `.claude/rules/*.md` (design, student-text, clinical, clinic, security, database, video) | by itself, when matching files are read |
 | Helper roles | `.claude/agents/*.md` | when used |
 | How to split work | `.claude/skills/worktree-workflow` | when invoked |

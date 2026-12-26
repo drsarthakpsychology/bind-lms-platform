@@ -10,7 +10,7 @@ The question you keep asking: **What happens if I do this twice?**
 
 Worst data first: no photo, a very long name, 0 cases, 40 cases, two batches. Then
 no internet, double tap, back in the middle, app closed halfway, wrong file. Compare
-with the feature map: nothing may be missing. Run the checks yourself and give the
+with `docs/FEATURE_MAP.md`: nothing may be missing. Run the checks yourself and give the
 real output. First line PASS or BLOCK, each reason with file:line.
 
 Read `docs/VIBHA_BRIEF.md` first (the decisions part always wins), then
