@@ -143,6 +143,17 @@ export const STEPS: readonly Step[] = [
       { table: "clinic_team_replies", columns: "id" },
     ],
   },
+  {
+    id: "day-life",
+    title: "The OPD day and leaving a class",
+    turnsOn: "Students can tap reached, left and running late on their OPD day, and leave a class with one tap. Adds a switch, off at first, so OPD present needs accepted papers.",
+    file: "2026_12_26_day_life.sql",
+    probes: [
+      { table: "clinic_day_taps", columns: "day" },
+      { table: "clinic_session_leaves", columns: "session_id" },
+      { table: "clinic_opd_settings", columns: "opd_papers_first" },
+    ],
+  },
 ];
 
 type DbError = { code?: string; message?: string } | null | undefined;

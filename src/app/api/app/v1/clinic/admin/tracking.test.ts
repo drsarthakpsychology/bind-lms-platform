@@ -34,6 +34,12 @@ import { GET as rangeCsvRoute } from "./attendance/csv/route";
 import { GET as overviewRoute } from "./overview/route";
 import { GET as trackersRoute } from "./trackers/route";
 import { GET as teamsRoute } from "./opd/teams/route";
+import { POST as leavingRoute } from "./sessions/[id]/leaving/route";
+import { POST as dayUndoRoute } from "./opd/day/undo/route";
+import { GET as papersFirstRead, PUT as papersFirstRoute } from "./opd/papers-first/route";
+import { GET as leaveInfoRoute, POST as leaveRoute } from "../sessions/[id]/leave/route";
+import { GET as dayRoute, POST as dayTapRoute } from "../opd/day/route";
+import { POST as leftWhenRoute } from "../opd/day/left-when/route";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const PEER = "44444444-4444-4444-8444-444444444444";
@@ -880,5 +886,37 @@ describe("OPD: marked by the admin, never scanned (23 Dec 2026)", () => {
     expect(v.students.map((s) => s.userId)).not.toContain(THIRD);
     expect(v.notDoing.map((s) => s.userId)).toEqual([THIRD]);
     expect(v.waiting.find((w) => w.batch === "morning")!.count).toBe(2);
+  });
+});
+
+describe("leaving with one tap, through the routes", () => {
+  it("scan in, leave with a reason, the admin sees it beside the marks and decides", async () => {
+    await track("start");
+    expect((await scanIn(T.student)).status).toBe(200);
+    at(ist("09:00"));
+    expect((await get(leaveInfoRoute, `/clinic/sessions/${CLASS}/leave`, T.student, CLASS)).data).toMatchObject({ ready: true, canLeave: true, reasonNeeded: true });
+    const no = await post(leaveRoute, `/clinic/sessions/${CLASS}/leave`, T.student, { attemptId: "leave-0001" }, CLASS);
+    expect(no).toMatchObject({ status: 400, error: { details: { reason: "reason_needed" } } });
+    expect((await post(leaveRoute, `/clinic/sessions/${CLASS}/leave`, T.student, { attemptId: "leave-0001", reason: "Travel" }, CLASS)).data).toMatchObject({ early: true });
+    // Someone who never scanned in gets nothing from it.
+    expect((await post(leaveRoute, `/clinic/sessions/${CLASS}/leave`, T.peer, { attemptId: "leave-0002" }, CLASS)).status).toBe(409);
+    expect((await live()).data.life).toMatchObject({ dayReady: true, people: { [STUDENT_ID]: { leaving: { reason: "Travel", decision: null } } } });
+    const body = { userId: STUDENT_ID, decision: "left_early" };
+    for (const t of [T.student, T.view]) expect((await post(leavingRoute, `/clinic/admin/sessions/${CLASS}/leaving`, t, body, CLASS)).status).toBe(403);
+    expect((await post(leavingRoute, `/clinic/admin/sessions/${CLASS}/leaving`, T.admin, body, CLASS)).data.leaving.decision).toBe("left_early");
+  });
+
+  it("the OPD day and the switch: students and view admins cannot use the admin's side", async () => {
+    expect((await get(dayRoute, "/clinic/opd/day", T.student)).data).toEqual({ v: 1, ready: true, today: "2026-11-16", day: null });
+    expect((await post(dayTapRoute, "/clinic/opd/day", T.student, { action: "reached", date: "2026-11-16", clientId: "tap-00001" })).status).toBe(409);
+    expect((await post(dayTapRoute, "/clinic/opd/day", T.student, { action: "present", date: "2026-11-16", clientId: "tap-00001" })).status).toBe(400);
+    expect((await post(leftWhenRoute, "/clinic/opd/day/left-when", T.student, { date: "2026-11-16", clientId: "tap-00002", notThere: true })).status).toBe(409);
+    const undo = { cohortId: COHORT, userId: STUDENT_ID, date: "2026-11-16", what: "reached" };
+    for (const t of [T.student, T.view]) {
+      expect((await post(dayUndoRoute, "/clinic/admin/opd/day/undo", t, undo)).status).toBe(403);
+      expect((await post(papersFirstRoute, "/clinic/admin/opd/papers-first", t, { cohortId: COHORT, on: true })).status).toBe(403);
+    }
+    expect((await post(dayUndoRoute, "/clinic/admin/opd/day/undo", T.admin, undo)).status).toBe(200);
+    expect((await get(papersFirstRead, `/clinic/admin/opd/papers-first?cohort=${COHORT}`, T.view)).data).toMatchObject({ on: false });
   });
 });

@@ -67,6 +67,7 @@ import {
 } from "./data";
 import { approvedLeaveMap, daysOffCovers, earlyLeaveMap, overLimitOnApprove, toLeaveRequest } from "./leave";
 import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
+import { assertPapersFirst } from "./papers-first";
 import { keepOldMarks } from "./old-marks";
 import { newSecret, showCode as codeNow } from "./qr";
 import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
@@ -780,6 +781,7 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
   // A mark with no time chosen never replaces a time already there (the student's own scan wins); see hand-mark.ts.
   const plan = body.direction === "in" ? planHandIn(existing, at, Boolean(body.at)) : planHandOut(existing, at, Boolean(body.at));
   if (plan.do === "refuse") throw new ApiFail("bad_request", plan.why === "no_in" ? "Mark them in first." : plan.why === "in_after_out" ? "In must be before out." : "Out must be after in.", plan.why === "no_in" ? undefined : { fields: ["at"] });
+  if (body.direction === "in" && !existing?.in_at) await assertPapersFirst(db, row, [body.userId]);
   let made = plan.made;
   if (plan.do === "keep") {
     // The time stays. A typed note is still worth keeping.

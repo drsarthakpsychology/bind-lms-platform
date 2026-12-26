@@ -457,7 +457,7 @@ async function daySession(db: Db, a: AssignmentRow, actor: string): Promise<{ ro
 }
 
 /** Present that day. A row an admin or a scan already made is only completed (a missing check-out), never changed. */
-async function givePresent(db: Db, a: AssignmentRow, s: SessionRow | null, actor: string, stamp: string, turn = false): Promise<AttMemory> {
+async function givePresent(db: Db, a: AssignmentRow, s: SessionRow | null, actor: string, stamp: string, turn = false, note = "Case PDF accepted"): Promise<AttMemory> {
   if (!s) return { did: "kept", why: "no_session" };
   const t = sessionTimes(toSession(s));
   const e = must(await db.from("clinic_attendance").select("*").eq("session_id", s.id).eq("user_id", a.user_id).maybeSingle(), null as AttendanceRow | null);
@@ -466,7 +466,7 @@ async function givePresent(db: Db, a: AssignmentRow, s: SessionRow | null, actor
     // Remembered before the change, so Take back can put exactly this back.
     const { on_time, on_time_by, on_time_at } = e as AttendanceRow & Partial<LateRule>;
     const was = { note: e.note, by: e.marked_by, ...(trackingOf(s).ready ? { late: { on_time: on_time ?? false, on_time_by: on_time_by ?? null, on_time_at: on_time_at ?? null } } : {}) };
-    const done = must(await db.from("clinic_attendance").update({ in_at: new Date(t.startsAt).toISOString(), in_method: "manual", out_at: new Date(t.endsAt).toISOString(), out_method: "manual", note: "Case PDF accepted", marked_by: actor, updated_at: stamp, ...(trackingOf(s).ready ? { on_time: true, on_time_by: actor, on_time_at: stamp } : {}) }).eq("id", e.id).is("in_at", null).select("id"), [] as { id: string }[]);
+    const done = must(await db.from("clinic_attendance").update({ in_at: new Date(t.startsAt).toISOString(), in_method: "manual", out_at: new Date(t.endsAt).toISOString(), out_method: "manual", note, marked_by: actor, updated_at: stamp, ...(trackingOf(s).ready ? { on_time: true, on_time_by: actor, on_time_at: stamp } : {}) }).eq("id", e.id).is("in_at", null).select("id"), [] as { id: string }[]);
     return done.length ? { did: "turned", id: e.id, stamp, ...was } : { did: "kept", why: "present" };
   }
   if (e?.out_at) return { did: "kept", why: "present" };
@@ -484,7 +484,7 @@ async function givePresent(db: Db, a: AssignmentRow, s: SessionRow | null, actor
     in_method: "manual",
     out_at: new Date(t.endsAt).toISOString(),
     out_method: "manual",
-    note: "Case PDF accepted",
+    note,
     marked_by: actor,
     updated_at: stamp,
     ...(trackingOf(s).ready ? { on_time: true, on_time_by: actor, on_time_at: stamp } : {}),
@@ -750,9 +750,9 @@ async function absentWithCases(db: Db, who: Staff, paperId: string, now: number,
 }
 
 /** An admin wrote the count of a day by hand and says the student was there: present too. Nothing changes when they already are. */
-export async function presentWithCount(db: Db, a: AssignmentRow, actor: string, now: number): Promise<boolean> {
+export async function presentWithCount(db: Db, a: AssignmentRow, actor: string, now: number, note?: string): Promise<boolean> {
   const { row } = await daySession(db, a, actor);
-  return (await givePresent(db, a, row, actor, new Date(now).toISOString(), true)).did !== "kept";
+  return (await givePresent(db, a, row, actor, new Date(now).toISOString(), true, note)).did !== "kept";
 }
 
 export async function decideVisit(db: Db, who: Staff, paperId: string, body: z.infer<typeof visitDecideSchema>, now: number, notify: Notify = notifyClinic): Promise<ClinicVisitDecideResult> {

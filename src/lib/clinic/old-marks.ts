@@ -23,3 +23,10 @@ export async function keepOldMarks(db: Db, rows: readonly Mark[], why: string, s
   console.error("opd mark history not saved:", r.error.code, r.error.message);
   throw new ApiFail("server_error", "The earlier mark could not be kept, so nothing was changed. Try again.");
 }
+
+/** The patch that gives row `e` back exactly what copy `o` held (only the columns this database has). */
+export const backTo = (o: Mark, e: Mark): Record<string, unknown> => ({
+  in_at: o.in_at, out_at: o.out_at, in_method: o.in_method, out_method: o.out_method, note: o.note, marked_by: o.marked_by, updated_at: o.updated_at,
+  ...("in_attempt" in e ? { in_attempt: o.in_attempt ?? null, out_attempt: o.out_attempt ?? null } : {}),
+  ...("on_time" in e ? { on_time: o.on_time ?? false, on_time_by: o.on_time_by ?? null, on_time_at: o.on_time_at ?? null } : {}),
+});

@@ -5,6 +5,7 @@ import { isUuid, manualMarkSchema } from "@/lib/clinic/schemas";
 import { isOpdKind } from "@/lib/clinic/scannable";
 import { mayApprove } from "@/lib/clinic/papers/records";
 import { liveAttendance, manualMark } from "@/lib/clinic/admin";
+import { liveDay } from "@/lib/clinic/session-leave";
 import type { ClinicLiveAttendance } from "@/lib/app-api/contract";
 
 export const runtime = "nodejs";
@@ -13,7 +14,10 @@ export const runtime = "nodejs";
 export const GET = appRoute<{ id: string }>({ auth: "admin" }, async ({ user, params }): Promise<ClinicLiveAttendance> => {
   if (!isUuid(params.id)) throw new ApiFail("not_found");
   const live = await liveAttendance(clinicDb(), params.id, Date.now());
-  return isOpdKind(live.session.kind) ? { ...live, canApprove: await mayApprove(clinicDb(), user.profile, live.session.cohortIds) } : live;
+  // What students tapped stands beside the marks, never inside them. The list never fails because of it.
+  const life = await liveDay(clinicDb(), live).catch(() => undefined);
+  const answer = life ? { ...live, life } : live;
+  return isOpdKind(live.session.kind) ? { ...answer, canApprove: await mayApprove(clinicDb(), user.profile, live.session.cohortIds) } : answer;
 });
 
 /** POST /api/app/v1/clinic/admin/sessions/:id/attendance { userId, direction, at?, note? }: mark by hand. */
