@@ -163,9 +163,14 @@ export type LoginLinkResult = { sent: true };
  * is still accepted and is the same as `{ to: "students", userIds, title, body: text }`.
  */
 export type AdminSendBody = {
-  to: "everyone" | "cohort" | "course" | "student" | "students";
-  /** The cohort, course or student id. */
+  to: "everyone" | "cohort" | "course" | "student" | "students" | "team" | "opd_day";
+  /** The cohort, course, student or team id. For "opd_day": the cohort. */
   toId?: string;
+  /** "opd_day": the day, and one time of day (absent: both). */
+  date?: string;
+  batch?: "morning" | "evening";
+  when?: "now" | "tomorrow_9";
+  askRead?: boolean;
   /** For "students": the picked student ids. */
   userIds?: string[];
   title: string;
@@ -173,7 +178,7 @@ export type AdminSendBody = {
   body: string;
   alsoEmail?: boolean;
 };
-export type AdminSendResult = { sent: number; created: number; emailed: number; emailFailed: number; batchId: string | null };
+export type AdminSendResult = { sent: number; created: number; emailed: number; emailFailed: number; /** Over today's allowance: they go tomorrow morning. */ emailQueued?: number; batchId: string | null; /** Kept for tomorrow at 9 instead of sent. */ scheduled?: { id: string; at: string } | null };
 /** GET /admin/messages : recent sends with how many opened them, and who can be messaged. */
 export type AdminMessages = {
   v: 1;

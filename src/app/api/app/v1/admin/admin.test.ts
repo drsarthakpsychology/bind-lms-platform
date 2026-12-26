@@ -38,6 +38,16 @@ const h = vi.hoisted(() => ({
   resend: vi.fn(async () => ({ error: null, notified: true, delivery: null })),
 }));
 
+vi.mock("@/lib/notify/audience", async (real) => ({
+  ...(await real<object>()),
+  // Who is in a group: audience.test.ts. Here only that the route sends to them.
+  audienceOf: async (t: { to: string; toId?: string; userIds?: string[] }) => {
+    if (t.to === "student") return { ids: [t.toId], label: "" };
+    if (t.to === "students") return { ids: t.userIds, label: "" };
+    const r = await h.recipients();
+    return { ids: t.to === "everyone" ? r.students.map((s: { id: string }) => s.id) : ((t.to === "cohort" ? r.membersByCohort : r.enrolledByCourse)[t.toId!] ?? []), label: "" };
+  },
+}));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined, unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/lib/supabase/server", async () => (await import("@/lib/app-api/test-guard")).supabaseMock());

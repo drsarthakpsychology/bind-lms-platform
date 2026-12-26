@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { replyLine } from "@/lib/ops/reply-line";
 import type { AdminCall, AdminCalls, CallDecideBody, CallResult, CallSetup, MyCall, MyCalls } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import type { Db } from "@/lib/clinic/data";
@@ -87,8 +88,8 @@ function toCall(r: Row, now: number): MyCall {
 
 /** GET /me/calls */
 export async function myCalls(db: Db, userId: string, now: number): Promise<MyCalls> {
-  const setup = await loadSetup(db, now);
-  if (!setup) return { v: 1, ready: false, open: false, minutes: DEFAULT_SETUP.minutes, noticeHours: DEFAULT_SETUP.noticeHours, phone: null, days: [], next: null, past: [] };
+  const [setup, line] = await Promise.all([loadSetup(db, now), replyLine(now, db).catch(() => undefined)]);
+  if (!setup) return { v: 1, ready: false, replyLine: line, open: false, minutes: DEFAULT_SETUP.minutes, noticeHours: DEFAULT_SETUP.noticeHours, phone: null, days: [], next: null, past: [] };
   const [mine, taken, own] = await Promise.all([
     db.from("call_bookings").select("*").eq("user_id", userId).order("starts_at", { ascending: false }).limit(50),
     takenFrom(db, now),
@@ -97,7 +98,7 @@ export async function myCalls(db: Db, userId: string, now: number): Promise<MyCa
   check(mine);
   const calls = ((mine.data ?? []) as Row[]).map((r) => toCall(r, now));
   const next = calls.find((c) => c.status === "booked") ?? null;
-  return { v: 1, ready: true, open: !setup.paused && setup.hours.length > 0, minutes: setup.minutes, noticeHours: setup.noticeHours, phone: (own.data as { mobile_number?: string | null } | null)?.mobile_number ?? null, days: next ? [] : freeDays(setup, taken, now), next, past: calls.filter((c) => c !== next) };
+  return { v: 1, ready: true, replyLine: line, open: !setup.paused && setup.hours.length > 0, minutes: setup.minutes, noticeHours: setup.noticeHours, phone: (own.data as { mobile_number?: string | null } | null)?.mobile_number ?? null, days: next ? [] : freeDays(setup, taken, now), next, past: calls.filter((c) => c !== next) };
 }
 
 /** For Today: the call coming up, and whether calls are taken at all. Never fails the page. */

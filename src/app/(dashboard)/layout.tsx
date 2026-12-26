@@ -26,6 +26,10 @@ import { myBatchEnded } from "@/lib/cohorts/ended-server";
 import { waitingUntil } from "@/lib/cohorts/joining";
 import { createAdminClient } from "@/lib/supabase/server";
 import { StartsOnPage } from "@/components/start/starts-on";
+import { ClosedPage } from "@/components/start/closed";
+import { LiveRefresh } from "@/components/live/live-refresh";
+import { closedNow, isStaff } from "@/lib/ops/closed";
+import { nextOpdOf } from "@/lib/ops/next-opd";
 import { VIEW_MODE_COOKIE } from "./view-mode-constants";
 import { myLecturesHref } from "@/lib/courses/my-courses";
 import { loadShellData } from "@/lib/shell/layout-data";
@@ -125,6 +129,9 @@ export default async function DashboardLayout({
   const viewingAsStudent = cookieStore.get(VIEW_MODE_COOKIE)?.value === "student";
 
   const role = session.profile.role;
+  // Closed for repairs: students only, and never their own account and notices. Admins always pass.
+  const closed = isStaff(role) || BEFORE_START.test(h.get("x-pathname") ?? "") ? null : await closedNow();
+  const closedOpd = closed ? await nextOpdOf(session.profile.id, nowMs()) : null;
   // Admin viewing the student side is in "student" mode; everyone else is in
   // their natural mode. `mode` only controls navigation layout, not access.
   // Alumni (A10) render the student shell with read-only access to their record.
@@ -185,17 +192,19 @@ export default async function DashboardLayout({
         {testScope ? <TestModeBar as={testScope.as} /> : null}
         {gate}
         {/* OPD preferences missing: the student's form over every page until saved (after the first-login details). */}
-        {!gate && !photo && !startsOn && role === "student" ? (
+        {!gate && !photo && !startsOn && !closed && role === "student" ? (
           <Suspense fallback={null}>
             <OpdMustFillGate userId={session.profile.id} role={role} />
           </Suspense>
         ) : null}
         {role === "student" ? <VisitTracker /> : null}
         <FreshDay at={nowMs()} />
+        {/* Loads a live page afresh when something changed elsewhere. */}
+        <LiveRefresh />
         {/* Sends queued work to the server and says so when a save keeps failing. */}
         <SaveStatus owner={ownerTag(session.profile.id)} />
         {photo?.wait ? <PhotoAfterThis /> : null}
-        {photo && !photo.wait ? <PhotoGate opd={effectiveScope !== "lectures_only"} userId={session.profile.id} why={photo.ask.why} whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`} /> : startsHere ? <StartsOnPage day={startsHere} /> : children}
+        {closed ? <ClosedPage closed={closed} nextOpd={closedOpd} /> : photo && !photo.wait ? <PhotoGate opd={effectiveScope !== "lectures_only"} userId={session.profile.id} why={photo.ask.why} whatsappHref={`https://wa.me/${LEGAL.phone.replace(/[^\d]/g, "")}`} /> : startsHere ? <StartsOnPage day={startsHere} /> : children}
       </UiV2Provider>
       </BlocksProvider>
     </AppShell>

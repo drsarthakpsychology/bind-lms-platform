@@ -130,7 +130,7 @@ export const onlineQo = {
 export const useMyOnline = () => useQuery(onlineQo.mine());
 export function useOnlineAssign(from: string, to: string) {
   cohortStore.use((s) => s.id);
-  return useQuery({ ...onlineQo.assign(from, to), placeholderData: (prev: AssignOptions | undefined) => prev });
+  return useQuery(onlineQo.assign(from, to));
 }
 
 /* ------------------------------------------------------------------ writes */

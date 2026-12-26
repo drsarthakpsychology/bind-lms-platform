@@ -12,6 +12,8 @@ import { istToday } from "@/lib/practice/streaks";
 import { difficultyOf, MIN_ANSWERS_FOR_B } from "@/lib/leagues/points";
 import { istMidnightUtc, previousWeek, weekOf } from "@/lib/leagues/week";
 import { count, daysOf, settle, type Counts, type Fact, type WeekFacts, type WeekPoints, type Weeks, allTime } from "./rules";
+import { switchOn } from "@/lib/ops/app-settings";
+import type { Week2, Weeks2 } from "./v2-rules";
 import { streakOf, type Streak } from "./streak";
 
 /**
@@ -40,7 +42,7 @@ export class PointsReadError extends Error {
 const missing = (e: { code?: string; message?: string } | null) => Boolean(e && (["42P01", "42703", "PGRST204", "PGRST205"].includes(e.code ?? "") || /does not exist|schema cache|could not find/i.test(e.message ?? "")));
 
 /** The rows, or nothing when the table is not there yet. Any other failure stops the count. */
-function rowsOf<T>(what: string, r: Rows<T>): T[] {
+export function rowsOf<T>(what: string, r: Rows<T>): T[] {
   if (r.error && !missing(r.error)) throw new PointsReadError(what, r.error);
   return r.data ?? [];
 }
@@ -56,7 +58,7 @@ async function either<T>(what: string, full: () => Promise<Rows<T>>, plain: () =
  * rows that can be either (see difficultyOf) are asked for: most of the table
  * has no answers yet.
  */
-async function readLevels(admin: Admin): Promise<Map<string, 2 | 3>> {
+export async function readLevels(admin: Admin): Promise<Map<string, 2 | 3>> {
   type Row = { item: string; b: number | null; n: number | null };
   const rows = () => admin.from("item_stats").select("item, b, n").gte("b", -0.2);
   const [answered, seeded] = await Promise.all([allRows<Row>(() => rows().gte("n", MIN_ANSWERS_FOR_B).order("item")), allRows<Row>(() => rows().eq("n", 0).neq("b", 0).order("item"))]);
@@ -69,7 +71,7 @@ async function readLevels(admin: Admin): Promise<Map<string, 2 | 3>> {
 }
 
 /** Lists that are not marked questions: saved places in a run, the experiments, and the daily case (read from its own table). */
-const NOT_QUESTIONS = new Set(["testing", "placement", "daily"]);
+export const NOT_QUESTIONS = new Set(["testing", "placement", "daily"]);
 
 type Answer = { user_id: string; tool: string; item: string; last_seen_at: string; last_correct: boolean | null; seen_count: number; first_at?: string | null; first_ok?: boolean | null };
 type Prep = { user_id: string; item: string; last_at: string | null; right_n: number | null; wrong_n: number | null; first_at?: string | null; first_ok?: boolean | null };
@@ -206,10 +208,10 @@ export const toKept = (week: string, user: string, p: WeekPoints): KeptRow => ({
 /** Long before the first record: used when nothing is kept yet. */
 const BEGINNING = "2025-01-06";
 
-export type PointsNow = { today: string; week: string; weeks: Weeks; /** The Monday the fresh count started from. */ from: string; /** The database step has run. */ ready: boolean };
+export type PointsNow = { today: string; week: string; weeks: Weeks; /** The Monday the fresh count started from. */ from: string; /** The database step has run. */ ready: boolean; /** 2: the new rule is on (v2-rules.ts). Absent: the old one. */ rule?: 2 };
 
 /** Nothing kept: count it all. The refresh was off for a while: count from the last kept week on. */
-const startOf = (newest: string, week: string) => (!newest ? BEGINNING : newest < previousWeek(week) ? newest : previousWeek(week));
+export const startOf = (newest: string, week: string) => (!newest ? BEGINNING : newest < previousWeek(week) ? newest : previousWeek(week));
 
 /** The kept totals, and the Monday to count from: closed weeks are kept, this week and last week are counted. */
 async function readKept(admin: Admin, week: string): Promise<{ rows: KeptRow[]; from: string; ready: boolean }> {
@@ -346,10 +348,32 @@ async function bothParts(): Promise<[Closed, PackedCounts]> {
 const LAST_GOOD_MS = 6 * 60 * 60 * 1000;
 let lastGood: { at: number; points: PointsNow } | null = null;
 
+type Packed2 = [string, [string, Week2][]][];
+const sharedNew = steady("points-v2-v1", POINTS_TTL_SECONDS, async (): Promise<Packed2> => [...(await (await import("./v2")).readPoints2()).weeks].map(([w, m]) => [w, [...m]]));
+
+/** The new rule's numbers in place of the old ones, with the same days in a row. Pure. */
+export function withNewPoints(old: PointsNow, neu: Weeks2): PointsNow {
+  const weeks: Weeks = new Map();
+  for (const week of new Set([...old.weeks.keys(), ...neu.keys()])) {
+    const was = old.weeks.get(week);
+    const is = neu.get(week);
+    weeks.set(week, new Map([...new Set([...(was?.keys() ?? []), ...(is?.keys() ?? [])])].map((u) => [u, { questions: 0, days: 0, cases: 0, attendance: 0, right: 0, fixed: 0, helping: 0, total: 0, ...is?.get(u), mask: was?.get(u)?.mask ?? 0 }])));
+  }
+  return { ...old, weeks, rule: 2 };
+}
+
+/** The old rule until Kavya switches the new one on. */
+async function byRule(old: PointsNow, on: Promise<boolean>): Promise<PointsNow> {
+  if (!(await on)) return old;
+  return withNewPoints(old, new Map((await sharedNew()).map(([w, m]) => [w, new Map(m)])));
+}
+
 /** Everyone's points, shared. Throws PointsReadError only when there is no good count at all. */
 export const loadPoints = cache(async (): Promise<PointsNow> => {
   try {
-    const points = joinPoints(...(await bothParts()));
+    // Asked beside the count, so nobody waits for it.
+    const on = switchOn("points_v2");
+    const points = await byRule(joinPoints(...(await bothParts())), on);
     lastGood = { at: Date.now(), points };
     return points;
   } catch (e) {

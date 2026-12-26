@@ -4,6 +4,7 @@ import { View } from "react-native";
 
 import { Button, Field, Row, RowsSkeleton, T, FilterRow, filterGroup, TabRow } from "@/ds";
 import { space, useTheme } from "@/theme";
+import { keepWhileTyping, useLastAnswer } from "@/api/choice";
 import { readQuery } from "@/practise/api";
 import type { Leaderboard, LeaderboardAdmin, LeaderboardRow } from "@/practise/contract";
 import { EmptyState, Panel, PlainLoaded, Screen } from "../ui";
@@ -31,6 +32,13 @@ export function boardPath(path: string, f: AdminFilter): string {
   return s ? `${path}?${s}` : path;
 }
 
+/** The board, batch and order in a path: without the typed name and the page. Pure. */
+export function boardChoice(path: string): string {
+  const [board = "", query = ""] = path.split("?");
+  const qs = new URLSearchParams(query);
+  return [board, qs.get("cohort") ?? "", qs.get("sort") ?? ""].join("|");
+}
+
 /** Under the name: the batch, and the student's other numbers. */
 function under(board: BoardId, r: LeaderboardRow): string {
   const x = r.extra ?? {};
@@ -49,17 +57,19 @@ export function AdminLeaderboardScreen() {
     setBoardRaw(b);
     setF((o) => ({ ...o, page: 1 }));
   };
-  // While the next page loads, the last one stays up (no blank).
-  const q = useQuery({ ...readQuery<Leaderboard>(boardPath(`/leaderboards/${board}`, f)), placeholderData: (prev) => (prev?.board === board ? prev : undefined) });
-  const d = q.data;
-  const admin = d?.admin;
+  // While the next page or a name loads, the last rows stay up (no blank); another board, batch or order starts clean.
+  const read = readQuery<Leaderboard>(boardPath(`/leaderboards/${board}`, f));
+  const q = useQuery({ ...read, placeholderData: keepWhileTyping(read.queryKey, (key) => boardChoice(String(key[2]))) });
+  const admin = q.data?.admin;
+  // The batches in the filter stay while the rows load.
+  const last = useLastAnswer(q.data)?.admin;
   return (
-    <Screen title="Leaderboard" lead={admin ? `${admin.total.toLocaleString("en-IN")} students` : undefined} testID="admin-leaderboard">
+    <Screen title="Leaderboard" lead={admin ? `${admin.total.toLocaleString("en-IN")} students` : last ? " " : undefined} testID="admin-leaderboard">
       <TabRow tabs={ADMIN_BOARDS.map((b) => ({ id: b.id, name: b.name }))} value={board} onChange={setBoard} />
       <FilterRow
         testID="board-filter"
         groups={[
-          filterGroup({ label: "Batch", value: f.cohort, onChange: (v) => patch({ cohort: v }), testID: "board-cohort", options: [{ id: "", name: "All batches" }, ...(admin?.cohorts ?? []).map((x) => ({ id: x.id, name: x.name }))] }),
+          filterGroup({ label: "Batch", value: f.cohort, onChange: (v) => patch({ cohort: v }), testID: "board-cohort", options: [{ id: "", name: "All batches" }, ...(last?.cohorts ?? []).map((x) => ({ id: x.id, name: x.name }))] }),
           filterGroup({ label: "Order", value: f.sort, onChange: (v) => patch({ sort: v }), testID: "board-sort", options: [{ id: "rank", name: "By rank" }, { id: "name", name: "By name" }, { id: "cohort", name: "By batch" }] }),
         ]}
       >

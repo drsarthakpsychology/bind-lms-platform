@@ -15,5 +15,5 @@ export const GET = appRoute<{ id: string }>({ auth: "bearer", gates: GATES.notif
   if (!opened) throw new ApiFail("not_found");
   const r = opened.row as unknown as Parameters<typeof notificationRow>[0];
   const { content, links } = htmlToBlocks(opened.html);
-  return { ...notificationRow({ ...r, read_at: (r.read_at as string | null) ?? (opened.justRead ? new Date().toISOString() : null) }), from: opened.from, content, links };
+  return { ...notificationRow({ ...r, read_at: (r.read_at as string | null) ?? (opened.justRead ? new Date().toISOString() : null) }), from: opened.from, content, links, ...(opened.row.ask_read === true ? { haveRead: { asked: true as const, at: (opened.row.have_read_at as string | null) ?? null } } : {}) };
 });

@@ -75,7 +75,7 @@ export async function loadCourseRecord(db: Db, userId: string, now: number): Pro
     const q = quotaFor(b, userId, myVisits(b, userId, today));
     const { done } = q;
     if (q.total > 0 || done > 0) cases = { done, base: q.base, extra: Math.max(0, q.total - q.base) };
-    const s = summaryOf(mySessions(b, userId, b.sessions.filter((x) => x.date <= today), now));
+    const s = summaryOf(mySessions(b, userId, b.sessions.filter((x) => x.date <= today), now), b.sessionsOnly);
     if (s.percent !== null) attendance = { percent: s.percent, came: s.countedPresent, counted: s.counted };
   }
 

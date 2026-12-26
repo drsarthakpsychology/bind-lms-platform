@@ -550,7 +550,7 @@ export type AdminSendBody = {
   body: string;
   alsoEmail?: boolean;
 };
-export type AdminSendResult = { sent: number; created: number; emailed: number; emailFailed: number; batchId: string | null };
+export type AdminSendResult = { sent: number; created: number; emailed: number; emailFailed: number; /** Over today's allowance: they go tomorrow morning. */ emailQueued?: number; batchId: string | null; /** Kept for tomorrow at 9 instead of sent. */ scheduled?: { id: string; at: string } | null };
 /** GET /admin/messages : recent sends with how many opened them, and who can be messaged. */
 export type AdminMessages = {
   v: 1;

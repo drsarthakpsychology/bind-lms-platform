@@ -54,7 +54,7 @@ export function useListFind<T>({ items, person, chips, defaultChip, initial }: {
   return { query, setQuery, chip, setChip, none: first, rows, counts, total: items.length, narrowed: !!fold(query) || chip !== first, clear };
 }
 
-export function ListFinder<T>({ find, chips, more = [], placeholder, label, noun, line, right, onSubmit, testID = "finder" }: {
+export function ListFinder<T>({ find, chips, more = [], placeholder, label, noun, line, right, onSubmit, loading, testID = "finder" }: {
   find: ListFind<T>;
   chips?: readonly FindChip<T>[];
   /** More groups for the same Filter panel (an order). */
@@ -69,9 +69,11 @@ export function ListFinder<T>({ find, chips, more = [], placeholder, label, noun
   right?: React.ReactNode;
   /** The keyboard's Search key. */
   onSubmit?: () => void;
+  /** The rows are not here yet: no counts, so none is wrong for a moment. */
+  loading?: boolean;
   testID?: string;
 }) {
-  const groups = [...(chips?.length ? [filterGroup({ label: "Show", value: find.chip, onChange: find.setChip, none: find.none, testID: `${testID}-chips`, options: chips.map((c) => ({ id: c.id, name: c.label, count: find.counts[c.id] })) })] : []), ...more];
+  const groups = [...(chips?.length ? [filterGroup({ label: "Show", value: find.chip, onChange: find.setChip, none: find.none, testID: `${testID}-chips`, options: chips.map((c) => ({ id: c.id, name: c.label, count: loading ? undefined : find.counts[c.id] })) })] : []), ...more];
   const words = filterLine(groups);
   return (
     <View style={{ gap: space[2] }}>
@@ -81,7 +83,7 @@ export function ListFinder<T>({ find, chips, more = [], placeholder, label, noun
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: space[3], minHeight: 24 }}>
         <T v="caption" tone="muted" num accessibilityLiveRegion="polite" testID={`${testID}-count`} style={{ flex: 1 }}>
-          {find.narrowed ? countLine(find.rows.length, find.total, noun) : (line ?? countLine(find.total, find.total, noun))}
+          {loading ? "" : find.narrowed ? countLine(find.rows.length, find.total, noun) : (line ?? countLine(find.total, find.total, noun))}
         </T>
         {words ? (
           <T v="small" testID={`${testID}-line`} style={{ flexShrink: 1 }}>

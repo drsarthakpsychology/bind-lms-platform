@@ -1,9 +1,10 @@
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { ScrollView, View } from "react-native";
 
 import type { AdminLabChart, AdminLabList, AdminLabMarks, AdminLabRecord, AdminLabRow, AdminLabTable } from "@/api/contract";
+import { keepWhileTyping, useLastAnswer } from "@/api/choice";
 import { pushOnce } from "@/api/prefetch";
 import { showNow } from "@/api/optimistic";
 import { keys } from "@/api/queries";
@@ -16,7 +17,7 @@ import { space, useTheme } from "@/theme";
 import { day } from "../format";
 import { Block, Facts, Figures, FilterChips, Loaded, Meter, Notice, Quiet, SearchBox, Status } from "../kit";
 import { guarded, useAdminRole } from "../role";
-import { ControlSwitch, EmptyState, ListRow, Panel, Screen } from "../ui";
+import { ControlSwitch, EmptyState, ListRow, Panel, Screen, SlotRows } from "../ui";
 
 /**
  * Lab work (read only): who has done each Psychology Lab practical, their key
@@ -38,14 +39,16 @@ const labPath = (f: { cohort: string; exp: string; q: string; cursor?: string })
   return `/admin/lab${t ? `?${t}` : ""}`;
 };
 
-/** The first page of the list for these filters (the server pages 200 at a time). The last answer stays while a new filter loads. */
-export const useAdminLab = (cohort: string, exp: string, q: string) =>
-  useQuery({
-    queryKey: keys.admin("lab", `${cohort}|${exp}|${q}`),
+/** The first page of the list for these filters (the server pages 200 at a time). The last answer stays while a name is typed, not when the batch or the practical changes. */
+export const useAdminLab = (cohort: string, exp: string, q: string) => {
+  const queryKey = keys.admin("lab", `${cohort}|${exp}|${q}`);
+  return useQuery({
+    queryKey,
     queryFn: () => api.get<AdminLabList>(labPath({ cohort, exp, q })),
     staleTime: 60_000,
-    placeholderData: keepPreviousData,
+    placeholderData: keepWhileTyping(queryKey, (key) => String(key[2]).split("|", 2)),
   });
+};
 
 export const useAdminLabRecord = (userId: string, exp: string, run: string) =>
   useQuery({
@@ -95,6 +98,8 @@ export function AdminLabScreen() {
   }, [search]);
   const q = useAdminLab(cohort, exp, needle);
   const d = q.data;
+  // The filter's names stay while another view loads; the rows never do.
+  const last = useLastAnswer(d);
   // Later pages, for this view only: a new filter starts again from the first page.
   const view = `${cohort}|${exp}|${needle}|${d?.status === "ok" ? d.total : ""}`;
   const [extra, setExtra] = React.useState<{ view: string; rows: AdminLabRow[]; next: string | null }>({ view, rows: [], next: null });
@@ -161,27 +166,30 @@ export function AdminLabScreen() {
             </View>
           ) : undefined,
         })
-      : undefined;
+      : null;
   return (
-    <Screen title="Lab work" lead="Who has done each practical, their numbers and their reports." testID="admin-lab" onRefresh={() => void q.refetch()} refreshing={q.isRefetching} list={list}>
+    <Screen title="Lab work" lead="Who has done each practical, their numbers and their reports." testID="admin-lab" onRefresh={() => void q.refetch()} refreshing={q.isRefetching} listSlot>
       <Panel rows>
         <Row title="Show or hide experiments" meta="Hide one without closing the Lab" onPress={() => pushOnce("/admin/lab/experiments")} testID="lab-open-marks" />
       </Panel>
+      {last?.status === "ok" ? (
+        <FilterRow
+          testID="lab-work-filter"
+          groups={[
+            filterGroup({ label: "Batch", value: cohort, onChange: setCohort, options: [{ id: "", name: "All batches" }, ...last.cohorts.map((c) => ({ id: c.id, name: c.name })), { id: "none", name: "No batch" }], testID: "lab-cohort" }),
+            filterGroup({ label: "Practical", value: exp, onChange: setExp, options: [{ id: "", name: "All practicals" }, ...last.practicals.map((p) => ({ id: p.id, name: p.title }))], testID: "lab-exp" }),
+          ]}
+        >
+          <SearchBox value={search} onChange={setSearch} placeholder="Search by student name" label="Search by student name" testID="lab-search" />
+        </FilterRow>
+      ) : null}
       <Loaded q={q} soon what="Lab work" skeleton={<RowsSkeleton rows={6} />}>
         {(data) =>
           data.status === "not_ready" ? (
             <Notice testID="lab-not-ready">Not ready yet. It needs a database update first: see the System page. After that, student practicals show up here.</Notice>
           ) : (
             <View style={{ gap: space[4] }}>
-              <FilterRow
-                testID="lab-work-filter"
-                groups={[
-                  filterGroup({ label: "Batch", value: cohort, onChange: setCohort, options: [{ id: "", name: "All batches" }, ...data.cohorts.map((c) => ({ id: c.id, name: c.name })), { id: "none", name: "No batch" }], testID: "lab-cohort" }),
-                  filterGroup({ label: "Practical", value: exp, onChange: setExp, options: [{ id: "", name: "All practicals" }, ...data.practicals.map((p) => ({ id: p.id, name: p.title }))], testID: "lab-exp" }),
-                ]}
-              >
-                <SearchBox value={search} onChange={setSearch} placeholder="Search by student name" label="Search by student name" testID="lab-search" />
-              </FilterRow>
+              <SlotRows list={list} />
               <Figures items={data.practicals.filter((p) => !exp || p.id === exp).map((p) => ({ value: `${data.counts[p.id] ?? 0} of ${data.inScope}`, label: `${p.title} done` }))} />
               {!data.total && !needle && !cohort && !exp ? <EmptyState title="No Lab work yet" body="Student practicals show here once they are done." testID="lab-empty" /> : null}
             </View>

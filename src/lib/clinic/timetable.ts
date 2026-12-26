@@ -47,6 +47,7 @@ export function toSession(r: SessionRow): ClinicSession {
     movedFrom: r.moved_from,
     batch: batchOfKind(r.kind),
     slotId: r.slot_id ?? null,
+    ...(r.sort ? { sort: r.sort } : {}),
   };
 }
 
@@ -88,6 +89,7 @@ export function expandTimetable(slots: readonly SlotRow[], from: string, to: str
         origin: "timetable",
         note: null,
         moved_from: null,
+        ...(s.sort ? { sort: s.sort } : {}),
       });
     }
   }

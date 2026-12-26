@@ -4,7 +4,7 @@ import { z } from "zod";
 const uuid = z.string().uuid();
 const note = z.string().trim().max(300);
 
-export const trackingSchema = z.object({ action: z.enum(["start", "stop", "resume", "end", "reopen"]) });
+export const trackingSchema = z.object({ action: z.enum(["start", "stop", "resume", "end", "reopen", "undo_start"]), at: z.string().datetime({ offset: true }).optional() });
 const markSchema = z.object({
   userIds: z.array(uuid).min(1).max(2000),
   action: z.enum(["in", "out", "clear", "clear_out", "on_time", "late_rule", "present", "absent"]),

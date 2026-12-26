@@ -1,4 +1,6 @@
 import { buildConfig, updateFor } from "@/lib/app-api/config";
+import { closedNow } from "@/lib/ops/closed";
+import { replyLine } from "@/lib/ops/reply-line";
 import { ok } from "@/lib/app-api/respond";
 import { publishedBuild } from "@/lib/app-download/r2-store";
 
@@ -14,5 +16,6 @@ export async function GET(req: Request) {
   const build = req.headers.get("x-app-build");
   const platform = req.headers.get("x-app-platform");
   const update = build && platform === "android" ? updateFor({ build, platform }, await publishedBuild()) : null;
-  return ok({ ...buildConfig(), update });
+  const [closed, line] = await Promise.all([closedNow(), replyLine(Date.now()).catch(() => undefined)]);
+  return ok({ ...buildConfig(), update, closed, replyLine: line });
 }

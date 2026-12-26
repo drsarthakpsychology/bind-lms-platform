@@ -10,6 +10,7 @@ import { loadStudents, type Student } from "@/lib/leagues/data";
 import { daysLeftInWeek, previousWeek } from "@/lib/leagues/week";
 import type { PointsBoard } from "@/lib/app-api/contract-practise-admin";
 import { allTime, daysOf, POINTS_NOTES, POINTS_TABLE, WEEK_MAX, type Weeks } from "./rules";
+import { POINTS_NOTES_2, POINTS_TABLE_2 } from "./v2-rules";
 import { boardRows, improvedScores, improvement, MIN_GAIN, MIN_GROUP, rank, teamScores, weekScores, type Shown, type Team } from "./board";
 import { loadPoints, streakFrom } from "./data";
 import { loadLearnState } from "@/app/(dashboard)/study/actions";
@@ -87,7 +88,7 @@ function winnersOf(weeks: Weeks, week: string, ids: string[], teams: readonly Te
 }
 
 /** Everything above, put together. Pure apart from its inputs, so it is tested. */
-export function buildBoard(input: { userId: string; today: string; week: string; weeks: Weeks; people: BoardPeople; streak: PointsBoard["streak"] }): PointsBoard {
+export function buildBoard(input: { userId: string; today: string; week: string; weeks: Weeks; people: BoardPeople; streak: PointsBoard["streak"]; rule?: 2 }): PointsBoard {
   const { userId, today, week, weeks, people, streak } = input;
   const by = new Map(people.students.map((s) => [s.id, s]));
   const hidden = new Set(people.hidden);
@@ -110,11 +111,11 @@ export function buildBoard(input: { userId: string; today: string; week: string;
       week: mine?.total ?? 0,
       weekMax: WEEK_MAX,
       allTime: allTime(weeks, userId),
-      parts: POINTS_TABLE.map((r) => ({ key: r.key, title: r.title, line: r.line, points: mine?.[r.key] ?? 0, max: r.max })),
+      parts: (input.rule === 2 ? POINTS_TABLE_2 : POINTS_TABLE).map((r) => ({ key: r.key, title: r.title, line: r.line, points: mine?.[r.key] ?? 0, max: r.max })),
       hidden: hidden.has(userId),
       canHide: people.canHide,
     },
-    notes: [...POINTS_NOTES],
+    notes: [...(input.rule === 2 ? POINTS_NOTES_2 : POINTS_NOTES)],
     streak,
     boards: [],
     winners: [],
@@ -166,7 +167,7 @@ export function buildBoard(input: { userId: string; today: string; week: string;
 
 export async function loadMyPoints(userId: string): Promise<PointsBoard> {
   const [points, people, state] = await Promise.all([loadPoints(), loadPeople(), loadLearnState().catch(() => null)]);
-  return buildBoard({ userId, today: points.today, week: points.week, weeks: points.weeks, people, streak: streakFrom(daysOf(points.weeks, userId), state, points.today) });
+  return buildBoard({ userId, today: points.today, week: points.week, weeks: points.weeks, people, rule: points.rule, streak: streakFrom(daysOf(points.weeks, userId), state, points.today) });
 }
 
 /** The same points as one plain list, for phones with an older app: the first three, me and my neighbours, of my batch. */

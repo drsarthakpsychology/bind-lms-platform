@@ -260,3 +260,12 @@ describe("test accounts never count", () => {
     expect(isHiddenAccount({ email: "real.student@gmail.com", is_test: false })).toBe(false);
   });
 });
+
+describe("attendance for sessions only (switch, off at first)", () => {
+  it("leaves OPD days out of the percentage only when it is asked to", () => {
+    const s = (batch: "morning" | null, status: "present" | "absent") => ({ batch, required: true, my: { status, minutes: null, late: false, earlyLeaveAt: null } }) as unknown as Parameters<typeof summaryOf>[0][number];
+    const list = [s(null, "present"), s(null, "absent"), s("morning", "present"), s("morning", "present")];
+    expect(summaryOf(list).percent).toBe(75);
+    expect(summaryOf(list, true)).toMatchObject({ percent: 50, counted: 2 });
+  });
+});

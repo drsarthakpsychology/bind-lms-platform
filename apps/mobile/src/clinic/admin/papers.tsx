@@ -3,6 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 import { View } from "react-native";
 
+import { useLastAnswer } from "@/api/choice";
 import type * as W from "@/api/contract";
 import { ApiFailure, messageOf } from "@/api/errors";
 import { useRefreshAdmin } from "@/admin/api";
@@ -107,9 +108,22 @@ function ReviewSheet({ p, canReview, onClose, onDecided }: { p: Paper | null; ca
   );
 }
 
-function PapersBody({ d, filter, setFilter }: { d: AdminPapers; filter: W.ClinicOpdPaperFilter; setFilter: (f: W.ClinicOpdPaperFilter) => void }) {
+/** The finder over the offline papers: it stays while another filter loads. */
+function PapersFind({ filter, setFilter, query, setQuery }: { filter: W.ClinicOpdPaperFilter; setFilter: (f: W.ClinicOpdPaperFilter) => void; query: string; setQuery: (q: string) => void }) {
+  return (
+    <Pinned>
+      <FilterRow
+        testID="papers-find"
+        groups={[filterGroup({ label: "Show", value: filter, onChange: setFilter, testID: "papers-filter", options: ORDER.map((f) => ({ id: f, name: FILTER_NAME[f] })), none: "waiting", say: true })]}
+      >
+        <SearchBox value={query} onChange={setQuery} placeholder="Find a student" label="Find a student's papers by name or roll number" testID="papers-search" />
+      </FilterRow>
+    </Pinned>
+  );
+}
+
+function PapersBody({ d, filter, query }: { d: AdminPapers; filter: W.ClinicOpdPaperFilter; query: string }) {
   const qc = useQueryClient();
-  const [query, setQuery] = React.useState("");
   const [openId, setOpenId] = React.useState<string | null>(null);
   const typed = React.useDeferredValue(query);
   const items: Item[] = React.useMemo(() => {
@@ -119,21 +133,8 @@ function PapersBody({ d, filter, setFilter }: { d: AdminPapers; filter: W.Clinic
   }, [d, filter, typed]);
   const papers = items.flatMap((x) => (x.kind === "paper" ? [x.p] : []));
   const open = papers.find((p) => p.id === openId) ?? null;
-  const counts = d.counts;
   return (
     <View style={{ gap: space[4] }}>
-      <Pinned>
-        <View style={{ gap: space[2] }}>
-          <FilterRow
-            testID="papers-find"
-            groups={[
-              filterGroup({ label: "Show", value: filter, onChange: setFilter, testID: "papers-filter", options: ORDER.map((f) => ({ id: f, name: FILTER_NAME[f], count: counts?.[f] })), none: "waiting", say: true }),
-            ]}
-          >
-            <SearchBox value={query} onChange={setQuery} placeholder="Find a student" label="Find a student's papers by name or roll number" testID="papers-search" />
-          </FilterRow>
-        </View>
-      </Pinned>
       <SlotRows
         list={
           items.length
@@ -212,6 +213,8 @@ export function AdminOpdPapersScreen() {
   const [offline, setOffline] = React.useState(!!asked);
   const visits = useAdminVisits();
   const q = useAdminPapers({ state: filter });
+  const [query, setQuery] = React.useState("");
+  const last = useLastAnswer(q.data);
   const { refresh, refreshing } = useRefreshAdmin();
   const no = (x: { isError: boolean; error: unknown }) => x.isError && x.error instanceof ApiFailure && (x.error.status === 403 || x.error.code === "forbidden");
   return (
@@ -220,9 +223,10 @@ export function AdminOpdPapersScreen() {
         <EmptyState title="No access to OPD attendance" body={NO_ACCESS} testID="papers-denied" />
       ) : offline ? (
         <View style={{ gap: space[4] }}>
-          <Button kind="text" label="Back to OPD attendance" onPress={() => setOffline(false)} testID="papers-to-visits" />
-          <ClinicLoaded admin q={q} what="the papers" skeleton={<ClinicListSkeleton search chips rows={6} />}>
-            {(d) => (d.ready ? <PapersBody d={offlineOnly(d)} filter={filter} setFilter={setFilter} /> : <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="papers-admin-off" />)}
+          <Button kind="text" label="Back to OPD attendance" onPress={() => { setOffline(false); setQuery(""); }} testID="papers-to-visits" />
+          {last?.ready ? <PapersFind filter={filter} setFilter={setFilter} query={query} setQuery={setQuery} /> : null}
+          <ClinicLoaded admin q={q} what="the papers" skeleton={<ClinicListSkeleton search={!last?.ready} chips={!last?.ready} rows={6} />}>
+            {(d) => (d.ready ? <PapersBody d={offlineOnly(d)} filter={filter} query={query} /> : <EmptyState title={BOARD_OFF.title} body={BOARD_OFF.body} testID="papers-admin-off" />)}
           </ClinicLoaded>
         </View>
       ) : (
@@ -232,7 +236,7 @@ export function AdminOpdPapersScreen() {
               <View style={{ gap: space[5] }}>
                 {d.sessions ? <OpdSessions list={d.sessions} /> : null}
                 {/* A day with no session (or an older server) has no page of its own: its PDF is decided here. */}
-                {!d.sessions || looseVisits(d).waiting.length + looseVisits(d).sentBack.length ? <VisitCases d={d.sessions ? looseVisits(d) : d} write={!!(q.data?.ready && q.data.canReview)} /> : null}
+                {!d.sessions || looseVisits(d).waiting.length + looseVisits(d).sentBack.length ? <VisitCases d={d.sessions ? looseVisits(d) : d} write={!!(last?.ready && last.canReview)} /> : null}
                 <Button kind="text" label="Papers of cases done offline" onPress={() => setOffline(true)} testID="papers-offline" />
               </View>
             ) : (

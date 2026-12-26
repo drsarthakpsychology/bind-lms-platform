@@ -67,6 +67,7 @@ import {
 } from "./data";
 import { approvedLeaveMap, daysOffCovers, earlyLeaveMap, overLimitOnApprove, toLeaveRequest } from "./leave";
 import { generatePlan, opdDays, seatsOn, visitsNeeded } from "./opd";
+import { assertPapersFirst } from "./papers-first";
 import { keepOldMarks } from "./old-marks";
 import { newSecret, showCode as codeNow } from "./qr";
 import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
@@ -362,7 +363,19 @@ export async function createSession(db: Db, body: ClinicSessionBody, actor: stri
     null as SessionRow | null,
   )!;
   if (body.notify !== false && row.date >= todayOf(now)) await notifySession(db, row, `New session: ${row.title}`, `${row.title} added on ${when(row)}${row.place ? `, ${row.place}` : ""}.`, actor);
-  return toSession(row);
+  return setSort(db, toSession(row), body.sort);
+}
+
+/** Discussion, Class or Role play, on the session and on the weekly slot that made it. Before the database step it is left out, and nothing fails. */
+async function setSort(db: Db, s: ClinicSession, sort: ClinicSessionBody["sort"], wholeSlot = false): Promise<ClinicSession> {
+  if (!sort || batchOfKind(s.kind)) return s;
+  const r = (await db.from("clinic_sessions").update({ sort }).eq("id", s.id)) as { error: unknown };
+  if (r.error) return s;
+  if (wholeSlot && s.slotId) {
+    await db.from("clinic_timetable_slots").update({ sort }).eq("id", s.slotId);
+    await db.from("clinic_sessions").update({ sort }).eq("slot_id", s.slotId);
+  }
+  return { ...s, sort };
 }
 
 async function createRepeating(db: Db, body: ClinicSessionBody, until: string, actor: string, now: number): Promise<ClinicSession> {
@@ -398,7 +411,7 @@ async function createRepeating(db: Db, body: ClinicSessionBody, until: string, a
     const from = first.date < todayOf(now) ? todayOf(now) : first.date;
     await notifySession(db, first, `New weekly session: ${first.title}`, `${first.title} every ${WEEKDAYS[slot.weekday]}, ${hhmm(first.start_time)} to ${hhmm(first.end_time)}, from ${fmtDay(from)} until ${fmtDay(until)}${first.place ? `, ${first.place}` : ""}.`, actor);
   }
-  return toSession(first);
+  return setSort(db, toSession(first), body.sort, true);
 }
 
 /** The slot could make a session on this date again: on, inside its dates, that weekday, and the date not skipped. */
@@ -589,7 +602,7 @@ export async function patchSession(db: Db, id: string, patch: ClinicSessionPatch
   }
   const touched = old.status !== row.status || moved || dropped.length > 0 || added.length > 0 || old.kind !== row.kind;
   if ((batchOfKind(row.kind) || batchOfKind(old.kind)) && touched) for (const c of new Set([...oldCohorts, ...newCohorts])) await markOpdDirty(db, c, "cancelled", now);
-  return toSession(row);
+  return setSort(db, toSession(row), patch.sort);
 }
 
 /** The name, the place or the online link changed: what students would turn up to is different. */
@@ -788,6 +801,7 @@ export async function manualMark(db: Db, sessionId: string, body: ClinicManualMa
   // A mark with no time chosen never replaces a time already there (the student's own scan wins); see hand-mark.ts.
   const plan = body.direction === "in" ? planHandIn(existing, at, Boolean(body.at)) : planHandOut(existing, at, Boolean(body.at));
   if (plan.do === "refuse") throw new ApiFail("bad_request", plan.why === "no_in" ? "Mark them in first." : plan.why === "in_after_out" ? "In must be before out." : "Out must be after in.", plan.why === "no_in" ? undefined : { fields: ["at"] });
+  if (body.direction === "in" && !existing?.in_at) await assertPapersFirst(db, row, [body.userId]);
   let made = plan.made;
   if (plan.do === "keep") {
     // The time stays. A typed note is still worth keeping.

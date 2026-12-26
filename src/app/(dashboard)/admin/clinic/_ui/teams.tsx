@@ -217,6 +217,7 @@ function TeamRow({ team, teams, times, cohortId, change, message, canWrite, hit,
   const [messaging, setMessaging] = React.useState(false);
   const [subject, setSubject] = React.useState("");
   const [text, setText] = React.useState("");
+  const [alsoEmail, setAlsoEmail] = React.useState(false);
   const [adding, setAdding] = React.useState(false);
   const [pick, setPick] = React.useState("");
   const { pending, msg, act } = useAct();
@@ -328,11 +329,12 @@ function TeamRow({ team, teams, times, cohortId, change, message, canWrite, hit,
             e.preventDefault();
             void act(
               "message",
-              () => message({ cohortId, teamId: team.id, subject: subject.trim() || undefined, text }),
+              () => message({ cohortId, teamId: team.id, subject: subject.trim() || undefined, text, ...(alsoEmail ? { alsoEmail } : {}) }),
               (d) => {
                 setMessaging(false);
                 setSubject("");
                 setText("");
+                setAlsoEmail(false);
                 return messageLine(d);
               },
             );
@@ -344,6 +346,10 @@ function TeamRow({ team, teams, times, cohortId, change, message, canWrite, hit,
           <Field label={`Message to ${team.members.length} ${team.members.length === 1 ? "student" : "students"}`}>
             <textarea aria-label="Message" value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} rows={3} className={cn(control, "h-auto min-h-24 w-full py-2 leading-normal lg:h-auto")} />
           </Field>
+          <label className="flex min-h-11 items-center gap-2 type-small">
+            <input type="checkbox" checked={alsoEmail} onChange={(e) => setAlsoEmail(e.target.checked)} className="size-5" />
+            Also as email
+          </label>
           <span className="flex flex-wrap items-center gap-2">
             <button type="submit" disabled={pending !== null || !text.trim()} className={btn.ink}>
               {pending === "message" ? "Sending" : "Send"}

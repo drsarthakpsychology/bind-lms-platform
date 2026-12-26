@@ -35,7 +35,11 @@ export async function GET(req: Request) {
 /** The tasks that exist. Only these are recorded. */
 const TASKS = new Set(["clock", "keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues", "apk-sync", "opd-plan", "opd-emails", "uptime", "job-failed"]);
 
+/** Reminders and automatic emails to students: they wait while the app is closed for repairs. */
+const FOR_STUDENTS = new Set(["task-reminders", "opd-emails"]);
+
 async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> {
+  if (FOR_STUDENTS.has(task) && (await (await import("@/lib/ops/closed")).closedNow())) return cronResponse(task, { errors: [], skipped: "the app is closed for repairs" });
   switch (task) {
     case "clock": {
       // The database clock says "I am here" (every 10 minutes, supabase/migrations_pending/2026_12_26_clock.sql).
@@ -137,7 +141,9 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       // Also checks the delivery receipts of earlier pushes and clears dead phones,
       // and sends again the pushes Expo did not take (a few tries, then given up).
       const [{ runRemindersNow }, { checkReceipts }, { retryFailedPushes }] = await Promise.all([import("@/lib/reminders/run"), import("@/lib/app-api/push-receipts"), import("@/lib/app-api/push-retry")]);
-      const report = await runRemindersNow();
+      const closed = await (await import("@/lib/ops/closed")).closedNow();
+      // Closed for repairs: students hear nothing; the counting and the push housekeeping go on.
+      const report = closed ? { skipped: "the app is closed for repairs" } : await runRemindersNow();
       const receipts = await checkReceipts();
       const pushRetry = await retryFailedPushes();
       // OPD preference rounds: one "last day" notice per round to students with
@@ -145,7 +151,7 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       let rounds: unknown;
       try {
         const { runRoundRemindersNow } = await import("@/lib/clinic/round-reminders");
-        rounds = await runRoundRemindersNow();
+        rounds = closed ? undefined : await runRoundRemindersNow();
       } catch (e) {
         rounds = { ok: false, error: e instanceof Error ? e.message : String(e) };
       }
@@ -153,12 +159,14 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       // In their own try, so they never stop the clinic reminders.
       const own = async (run: () => Promise<unknown>) => run().catch((e: unknown) => ({ ok: false, error: e instanceof Error ? e.message : String(e) }));
       const points = await own(async () => (await import("@/lib/points/keep")).keepWeeklyPoints());
-      const study = await own(async () => (await import("@/lib/reminders/study-run")).runStudyReminders());
+      // The new points are kept beside the old ones, once an hour, so his switch has them ready.
+      const newPoints = new Date().getUTCMinutes() < 10 ? await own(async () => (await import("@/lib/points/v2")).keepWeeklyPoints2()) : undefined;
+      const study = closed ? undefined : await own(async () => (await import("@/lib/reminders/study-run")).runStudyReminders());
       // Calls that start within half an hour: the student and the admin, once.
       const calls = await own(async () => (await import("@/lib/calls/store")).remindCalls((await import("@/lib/clinic/db")).clinicDb(), Date.now()));
       // A missing database step is reported in the note, not as a failure
       // (this runs every 10 minutes; a crash still answers 500).
-      return cronResponse(task, { ...report, receipts, pushRetry, rounds, points, study, calls, errors: [] });
+      return cronResponse(task, { ...report, receipts, pushRetry, rounds, points, ...(newPoints ? { newPoints } : {}), study, calls, errors: [] });
     }
     case "task-reminders": {
       // Lecture tasks (every 30 minutes): "due tomorrow" and "due now" to must-do
@@ -175,7 +183,17 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       // opens it. Each notice is sent once, so a repeat run sends nothing new.
       const { runStartRemindersNow } = await import("@/lib/clinic/start-reminder-run");
       const report = await runStartRemindersNow();
-      return cronResponse(task, { ...report });
+      // Beside it, each in its own try: what students hear 10 and 20 minutes into a session (off until
+      // switched on), messages written for this morning, "Open the app again?", and one line every Monday.
+      const own = async <T,>(run: () => Promise<T>) => run().catch((e: unknown) => ({ errors: [e instanceof Error ? e.message : String(e)] }));
+      const steps = await own(async () => (await import("@/lib/ops/closed")).closedNow().then(async (c) => (c ? { closed: true } : (await import("@/lib/clinic/session-steps")).runSessionSteps({ db: (await import("@/lib/clinic/db")).clinicDb(), now: Date.now() }))));
+      const messages = await own(async () => (await import("@/lib/notify/scheduled")).sendDue(Date.now()));
+      const reopen = await own(async () => (await import("@/lib/ops/closed-admin")).remindToOpen(Date.now()));
+      const monday = await own(async () => (await import("@/lib/ops/monday")).mondayLine(Date.now()));
+      const more = [steps, messages, reopen, monday].flatMap((r) => (r && typeof r === "object" && "errors" in r && Array.isArray(r.errors) ? (r.errors as string[]) : []));
+      // They never fail the reminder itself: a message that could not go says why in his list, and stays for the next run.
+      if (more.length) console.warn("start-reminders, beside it:", more.join(" | "));
+      return cronResponse(task, { ...report, steps, messages, reopen, monday });
     }
     case "push-receipts": {
       const [{ checkReceipts }, { retryFailedPushes }] = await Promise.all([import("@/lib/app-api/push-receipts"), import("@/lib/app-api/push-retry")]);

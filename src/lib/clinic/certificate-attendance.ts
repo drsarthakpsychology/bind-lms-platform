@@ -45,7 +45,7 @@ async function readStandings(db: Db, userIds: readonly string[], now: number, fo
     const b = await loadBundle(db, cohortId, list.length === 1 ? list[0] : undefined, { now });
     const past = b.sessions.filter((s) => s.date <= today);
     for (const id of list) {
-      out[id] = summaryOf(mySessions(b, id, past, now)).percent;
+      out[id] = summaryOf(mySessions(b, id, past, now), b.sessionsOnly).percent;
       min[id] = minOf(b.settings);
       const percent = out[id];
       const quota = quotaFor(b, id, myVisits(b, id, today));
