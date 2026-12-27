@@ -153,7 +153,8 @@ const DOOR_DIR = path.join("src", "lib", "today");
 function isAppDoor(p: string): boolean {
   const walk = (dir: string, left: string[]): boolean => {
     if (!fs.existsSync(dir)) return false;
-    if (!left.length) return fs.existsSync(path.join(dir, "route.ts"));
+    // A door, or the front part of some (`${path}/accept`).
+    if (!left.length) return fs.readdirSync(dir).length > 0;
     return fs.readdirSync(dir, { withFileTypes: true }).some((e) => e.isDirectory() && (e.name === left[0] || /^\[.*\]$/.test(e.name)) && walk(path.join(dir, e.name), left.slice(1)));
   };
   return walk(path.join(ROOT, "src/app/api/app/v1"), p.split(/[?#]/)[0].split("/").filter(Boolean));

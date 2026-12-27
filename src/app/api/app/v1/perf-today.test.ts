@@ -21,9 +21,10 @@ const DELAY = 15;
 const CASES = [
   // Measured with free seats, cancelled OPDs, days over and leavings: 104, 135 and 195 reads. Before those kinds and without the shared client
   // (src/lib/db/read-once.ts) it was 271, 472 and 874, up to 46 one after another.
-  { batches: 1, reads: 112, depth: 15 },
-  { batches: 2, reads: 144, depth: 15 },
-  { batches: 4, reads: 208, depth: 15 },
+  // The switches of the app are read afresh here; the real server keeps them for ten seconds.
+  { batches: 1, reads: 112, depth: 16 },
+  { batches: 2, reads: 144, depth: 17 },
+  { batches: 4, reads: 208, depth: 19 },
 ];
 
 let h: Harness;
