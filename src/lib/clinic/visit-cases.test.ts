@@ -9,7 +9,7 @@ import { addExtra, removeExtra } from "./admin";
 import { getMyLeave, getMyOpd } from "./student";
 import type { PaperStore } from "./papers/storage";
 import { liveAttendance } from "./admin";
-import { acceptVisit, adminVisitCases, askAgain, decideVisit, myVisitCases, sendVisit, sendVisitBack, startVisitUpload, takeVisitBack, visitSendSchema } from "./visit-cases";
+import { acceptVisit, adminVisitCases, askAgain, decideVisit, myVisitCases, sendVisit, sendVisitBack, startVisitUpload, takeVisitBack, visitSendSchema, visitUploadSchema } from "./visit-cases";
 
 const COHORT = "c0c0c0c0-0000-4000-8000-000000000001";
 const S = "11111111-1111-4111-8111-111111111111";
@@ -144,6 +144,21 @@ describe("one count and one PDF for an OPD day", () => {
     expect((await adminVisitCases(w.db, ADMIN, COHORT, NOW)).waiting).toEqual([]);
     expect((await myVisitCases(w.db, S, COHORT, NOW)).visits[0]).toMatchObject({ state: "to_send", canSend: true, files: [], lastDate: "2026-11-16" });
     expect((await w.send(2, 5, NOW + 1000)).visit.state).toBe("waiting");
+  });
+
+  it("takes the name a phone gives an upload: a uuid as it is, any other as its own uuid, the same on every try", async () => {
+    const ask = (clientId: string) => visitUploadSchema.safeParse({ clientId, bytes: 10, name: "case.pdf", caseNo: 1 });
+    expect(ask(id(1)).data?.clientId).toBe(id(1));
+    const app = ask("wmk1x2ab-1-9f3kd02a").data?.clientId;
+    expect(app).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(ask("wmk1x2ab-1-9f3kd02a").data?.clientId).toBe(app);
+    expect(ask("wmk1x2ab-2-9f3kd02a").data?.clientId).not.toBe(app);
+    // Read a second time (the website's own action) it stays the same.
+    expect(ask(app!).data?.clientId).toBe(app);
+    expect(ask("short").success).toBe(false);
+    const w = world();
+    const one = await startVisitUpload(w.db, w.store, S, DAY, { clientId: app!, bytes: 10 }, NOW);
+    expect((await startVisitUpload(w.db, w.store, S, DAY, { clientId: app!, bytes: 10 }, NOW)).paperId).toBe(one.paperId);
   });
 
   it("only my own day, on or after it", async () => {
