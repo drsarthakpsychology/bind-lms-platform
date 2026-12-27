@@ -140,7 +140,7 @@ export async function answerPartnerAsk(db: Db, userId: string, id: string, answe
   try {
     const result = await moveToo(db, userId, row, open.partnerDay, partner, now);
     must(await db.from("clinic_partner_asks").update({ result }).eq("id", id), null);
-    if (result === "moved") await tellAdminsOf(db, userId, (who) => ({ title: `${who} moved with ${partner}`, text: `${who} comes on ${fmtDay(open.partnerDay!.date)} instead of ${fmtDay(row.date)}, with ${partner}.` }), `/admin/clinic/opd?cohort=${row.cohort_id}`, "Open OPD");
+    if (result === "moved") await tellAdminsOf(db, userId, (who) => ({ title: `${who} moved with ${partner}`, text: `${who} comes on ${fmtDay(open.partnerDay!.date)} instead of ${fmtDay(row.date)}, with ${partner}.` }), `/admin/clinic/opd-board?cohort=${row.cohort_id}`, "Open OPD");
     return view(result);
   } catch (e) {
     await db.from("clinic_partner_asks").update({ answer: null, result: null, answered_at: null }).eq("id", id);

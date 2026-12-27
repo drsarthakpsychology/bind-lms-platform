@@ -186,7 +186,8 @@ async function run(db: Db, me: Profile, b: TodayDecideBody, now: number): Promis
       only(me);
       await noTest(me);
       const x = await withWayBack(db, "app_deletion_requests", { id: b.requestId }, async () => {
-        const r = await declineDeletionRequest(db as unknown as RemovalDb, { id: me.id, role: me.role, email: me.email }, b.requestId, new Date(now));
+        // The notice below tells the student, so the usual one stays quiet.
+        const r = await declineDeletionRequest(db as unknown as RemovalDb, { id: me.id, role: me.role, email: me.email }, b.requestId, { now: new Date(now), tell: async () => true });
         if (r.error) throw new ApiFail(/not be found/.test(r.error) ? "not_found" : "conflict", r.error);
       });
       const userId = String(x.before[0]!.user_id);

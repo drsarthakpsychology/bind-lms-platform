@@ -56,7 +56,7 @@ export async function runDayClock(db: Db, now: number, send: Send = sendNotifica
         if (s.papersAuto) await papersOf(db, c.id, s, now, send, admins, say, out);
         for (const p of await pausedDaysOf(db, c.id, PAUSED_WARN, now)) {
           if (p.inDays !== PAUSED_WARN) continue;
-          out.paused += await say(`opd-paused:${c.id}:${p.userId}:${p.date}`, admins, `${p.name?.trim() || "A student"} is paused and has an OPD on ${fmtDay(p.date)}`, `<p>Resume them, or give the seat to someone else.</p><p><a href="/admin/clinic/opd?cohort=${c.id}">Open OPD</a></p>`);
+          out.paused += await say(`opd-paused:${c.id}:${p.userId}:${p.date}`, admins, `${p.name?.trim() || "A student"} is paused and has an OPD on ${fmtDay(p.date)}`, `<p>Resume them, or give the seat to someone else.</p><p><a href="/admin/clinic/opd-board?cohort=${c.id}">Open OPD</a></p>`);
         }
       }
       if (evening && s.reflections) {
@@ -96,6 +96,6 @@ async function papersOf(db: Db, cohortId: string, s: OpdDaySettings, now: number
   const fresh = (await lateCards(db, cohortId, s, now)).filter((m) => (m.wait?.more_until ? addDays(m.wait.more_until, 1) === today : m.daysAgo === s.papersCardDay));
   if (fresh.length) {
     const n = new Set(fresh.map((m) => m.person.userId)).size;
-    out.cards += await say(`opd-papers-card:${cohortId}:${today}`, admins, `${n} ${n === 1 ? "student has" : "students have"} not sent OPD cases`, `<p>${esc(names(fresh.map((m) => m.person.name)))}. Give more days, or decide what the day counts as.</p><p><a href="/admin/clinic/opd?view=papers&amp;cohort=${cohortId}">Open OPD</a></p>`);
+    out.cards += await say(`opd-papers-card:${cohortId}:${today}`, admins, `${n} ${n === 1 ? "student has" : "students have"} not sent OPD cases`, `<p>${esc(names(fresh.map((m) => m.person.name)))}. Give more days, or decide what the day counts as.</p><p><a href="/admin/clinic/opd-board/papers?cohort=${cohortId}">Open OPD</a></p>`);
   }
 }

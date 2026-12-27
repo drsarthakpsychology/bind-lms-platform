@@ -240,6 +240,10 @@ export function usePushRouting(): void {
       arrived = Notifications.addNotificationReceivedListener((n) => {
         if (session.store.get().phase === "ready") noticeArrived(hrefFromPush(n?.request?.content?.data));
       });
+    } catch {
+      /* On its own: without it a tapped notice must still open. */
+    }
+    try {
       void Notifications.getLastNotificationResponseAsync()
         .then((r) => open(r))
         .catch(() => undefined);
