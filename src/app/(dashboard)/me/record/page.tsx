@@ -21,14 +21,14 @@ export default async function MyRecordPage() {
   const r = await recordNow(me.id).catch(() => null);
   if (!r) {
     return (
-      <PageFrame title="My record" area="me">
+      <PageFrame title="My record" back={{ href: "/progress", label: "My progress" }} area="me">
         <EmptyLine title="Could not make your record">Refresh the page to try again.</EmptyLine>
       </PageFrame>
     );
   }
   const lines = recordLines(r);
   return (
-    <PageFrame title="My record" lead={r.name} area="me" width="reading">
+    <PageFrame title="My record" back={{ href: "/progress", label: "My progress" }} lead={r.name} area="me" width="reading">
       <dl className="min-w-0 divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
         {lines.map((l) => (
           <div key={l.label} className="grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-4 py-3">

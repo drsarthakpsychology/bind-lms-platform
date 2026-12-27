@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { Bus, ChevronDown, ClipboardCheck, FileUp } from "lucide-react";
 
 import { PageFrame, Row, RowList } from "@/components/ds";
-import { BackLink } from "@/components/ds/parts";
 import { CasePapers } from "@/components/clinic/case-papers";
 import { VisitSend } from "@/components/clinic/visit-send";
 import { OpdDayCard, opdDayData } from "@/components/clinic/opd-day-card";
@@ -90,8 +89,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
   const openDay = Array.isArray(sp.day) ? sp.day[0] : sp.day;
 
   return (
-    <PageFrame title={TITLE[view]}>
-      {view === "plan" ? null : <BackLink href="/opd">{TITLE.plan}</BackLink>}
+    <PageFrame title={TITLE[view]} back={view === "plan" ? { href: "/clinic", label: "Clinic" } : { href: "/opd", label: TITLE.plan }}>
 
       {view === "plan" ? (
         <>

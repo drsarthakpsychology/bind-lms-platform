@@ -1,10 +1,13 @@
-import { Bone, Frame, Rows, Title } from "@/components/ds/loading";
+import { BackRow, Bone, Frame, Rows, Title } from "@/components/ds/loading";
 
 /** My OPD while it loads: the title, cases done with the thin line, then my OPD days as rows. */
 export default function Loading() {
   return (
     <Frame>
-      <Title text="My OPD" />
+      <div className="flex min-w-0 flex-col gap-1">
+        <BackRow text="Clinic" />
+        <Title text="My OPD" />
+      </div>
       <div aria-hidden className="flex min-w-0 flex-col gap-3">
         <span className="flex flex-wrap items-baseline gap-x-2">
           <Bone className="h-12 w-14 md:h-14" />

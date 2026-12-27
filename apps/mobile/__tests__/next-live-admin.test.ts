@@ -181,3 +181,15 @@ test("all coming ones of a weekly session change, the end of the series stays, a
     { method: "PATCH", path: "/clinic/admin/sessions/s2", body: { start: "12:00", end: "14:00", date: "2027-01-12", notify: false } },
   ]);
 });
+
+it("lists what a student asked with its true state, and tells nothing of a private concern", async () => {
+  mockAnswers["GET /admin/students/s1"] = {};
+  mockAnswers["GET /admin/doubts"] = { items: [
+    { id: "d1", title: "Is panic always anxiety?", kind: "doubt", status: "open", lastReplyBy: "faculty" },
+    { id: "d2", title: "My partner is rude", kind: "complaint", status: "open", lastReplyBy: null },
+  ] };
+  expect((await liveStudents.learning("s1")).doubts).toEqual([
+    { id: "d2", title: "Private concern", words: "Waits for an answer" },
+    { id: "d1", title: "Is panic always anxiety?", words: "Answered" },
+  ]);
+});

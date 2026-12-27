@@ -1,7 +1,7 @@
 import { KIND_LABEL, dayLong, timeRange } from "@/components/clinic/format";
 import { loadCode, loadLiveAttendance } from "../../../../../_clinic/bridge";
 import { ShowCode } from "../../../_ui/show-code";
-import { clinicAdmin } from "../../../_ui/page-bits";
+import { clinicAdmin, cohortOf } from "../../../_ui/page-bits";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Show code" };
@@ -17,7 +17,7 @@ export default async function ShowCodePage({ params, searchParams }: { params: P
       sessionId={id}
       title={s ? s.title || KIND_LABEL[s.kind] : "Attendance"}
       when={s ? `${dayLong(s.date)}, ${timeRange(s.start, s.end)}` : ""}
-      back={`/admin/clinic/session/${id}${q}`}
+      who={`/admin/clinic/session/${id}${cohortOf(q, s?.cohortIds)}`}
       load={loadCode}
       first={first}
     />

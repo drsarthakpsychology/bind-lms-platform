@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { useGoUp } from "@/components/navigation/way-back";
 import { SAVE_FAILED } from "@/components/ds/save";
 import { Archive, CheckCheck, Inbox, Loader2, Send } from "lucide-react";
 import { clearFailed, markRead, replyToInbound, setArchived } from "./mail-actions";
@@ -39,6 +40,7 @@ export function MailKeys({ folder }: { folder: string }) {
 /** Reading-pane controls for an inbound email: reply box + archive. */
 export function InboundControls({ id, archived, unread }: { id: string; archived: boolean; unread: boolean }) {
   const router = useRouter();
+  const goUp = useGoUp();
   const [text, setText] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [msg, setMsg] = React.useState<string | null>(null);
@@ -82,7 +84,7 @@ export function InboundControls({ id, archived, unread }: { id: string; archived
             const r = await setArchived(id, !archived).then((x) => x.error, () => SAVE_FAILED);
             setMoving(false);
             if (r) return setMsg(`Not moved. ${r}`);
-            router.push("/admin/emails?folder=inbox");
+            goUp("/admin/emails?folder=inbox");
             router.refresh();
           }}
         >

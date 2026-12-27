@@ -237,6 +237,58 @@ export function brief(c: Card, d: Pick<TodayData, "now" | "today">): { title: st
   return { title: s.title, sub: s.sub, icon: s.icon };
 }
 
+/** "20 minutes", "5 hours", "3 days". */
+export function waited(since: string, now: string): string {
+  const min = Math.max(0, Math.round((Date.parse(now) - Date.parse(since)) / 60_000));
+  if (min < 60) return min < 2 ? "a moment" : `${min} minutes`;
+  return min < 24 * 60 ? plural(Math.min(23, Math.round(min / 60)), "hour") : plural(Math.round(min / 1440), "day");
+}
+const start = (t: string | null | undefined, n = 90): string => {
+  const s = (t ?? "").replace(/\s+/g, " ").trim();
+  return s.length > n ? `${s.slice(0, n).replace(/\s\S*$/, "")} …` : s;
+};
+/** One waiting thing as a line of the list: who, what kind, the first words, how long, and whether it is urgent. */
+export type Line = { icon: IconName; title: string; kind: string; words: string; waits: string | null; urgent: string | null };
+export function lineOf(c: Card, d: Pick<TodayData, "now" | "today">): Line {
+  const s = said(c, d);
+  const late = c.since ? Date.parse(d.now) - Date.parse(c.since) >= 3 * 86_400_000 : false;
+  const waits = c.since && c.kind !== "sessionStart" ? `Waits ${waited(c.since, d.now)}` : null;
+  const by = c.by && c.by > d.now ? dayOf(c.by) : null;
+  const urgent = c.kind === "sessionStart" ? "Now" : c.back ? "You asked for this now" : by === d.today ? `Before ${timeWords(clockOf(c.by!))}` : by === addDays(d.today, 1) ? `Before ${timeWords(clockOf(c.by!))} tomorrow` : c.kind === "concern" ? "Read this first" : late ? waits : null;
+  const line = (title: string, kind: string, words: string | null | undefined): Line => ({ icon: s.icon, title, kind, words: start(words), waits: urgent === waits ? null : waits, urgent });
+  switch (c.kind) {
+    // Never a word of it, and no name: the list can be seen by whoever stands beside him.
+    case "concern":
+      return line("Private concern", c.about.again ? "A student wrote again" : "From a student", "");
+    case "leave":
+    case "online":
+    case "dayChange": {
+      const date = c.kind === "dayChange" ? c.about.from?.date : c.about.date;
+      return line(nameOf(c), `${s.kind}${date ? `, ${near(date, d.today, "")}` : ""}`, c.about.reason);
+    }
+    case "paper":
+      return line(nameOf(c), `${plural(c.about.cases, "case")} to read`, `${c.about.source === "offline" ? "Done outside the OPD" : `${cap(c.about.batch ?? "")} OPD`.trim()}, ${dayWords(c.about.date, true, d.today)}`);
+    case "task":
+      return line(nameOf(c), "Task", [c.about.task, c.about.text].filter(Boolean).join(": "));
+    case "written":
+      return line(nameOf(c), "Written answer", c.about.question);
+    case "letter":
+      return line(nameOf(c), s.kind, c.about.words || c.about.purpose);
+    case "call":
+      return line(nameOf(c), `Call at ${timeWords(clockOf(c.about.startsAt))}`, c.about.reason);
+    case "callAfter":
+      return line(nameOf(c), "Did you speak?", s.sub);
+    case "doubtReport":
+      return line(nameOf(c), c.about.isAnswer ? "Reported answer" : "Reported doubt", c.about.text);
+    case "leftEarly":
+      return line(nameOf(c), `Left early at ${timeWords(clockOf(c.about.leftAt))}`, c.about.reason);
+    case "deletion":
+      return line(nameOf(c), "Wants the account deleted", c.about.reason);
+    default:
+      return line(s.title, s.kind, s.sub);
+  }
+}
+
 /* ------------------------------------------------------------ buttons */
 
 /** The word on a button. `day`: the free day that is chosen on the card. */

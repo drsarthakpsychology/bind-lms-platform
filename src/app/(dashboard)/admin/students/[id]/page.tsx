@@ -116,7 +116,8 @@ export default async function StudentProfilePage({ params, searchParams }: { par
   ]);
   const doubts: DoubtLine[] = (myDoubts ?? []).map((d) => ({
     id: d.id as string,
-    title: String(d.title ?? "Doubt"),
+    // A private concern shows its words only on its own page.
+    title: d.kind === "complaint" ? "Private concern" : String(d.title ?? "Doubt"),
     kind: d.kind === "complaint" ? "complaint" : "doubt",
     status: String(d.status ?? "open"),
     createdAt: String(d.created_at ?? ""),
@@ -282,9 +283,9 @@ function Overview({ r, details, doubts, canWrite, v2, editDetails }: { r: Row; d
           statusLabel: d.waiting ? (d.waiting.need.reason === "student-replied" ? "They wrote back" : "Waiting for you") : d.status === "solved" ? "Solved" : d.status === "hidden" ? "Hidden" : "Answered",
           statusTone: d.waiting ? "warn" : d.status === "solved" ? "ok" : "quiet",
           when: agoLabel(d.createdAt),
-          quote: d.waiting?.followUp || d.waiting?.body || null,
+          quote: d.kind === "complaint" ? null : d.waiting?.followUp || d.waiting?.body || null,
           quoteIsReply: Boolean(d.waiting?.followUp),
-          reply: d.waiting ? <InlineReply target="doubt" id={d.id} label={`Reply to ${d.title}`} canWrite={canWrite} /> : undefined,
+          reply: d.waiting && d.kind !== "complaint" ? <InlineReply target="doubt" id={d.id} label={`Reply to ${d.title}`} canWrite={canWrite} /> : undefined,
         }))}
         progress={{ done: r?.lecturesDone ?? 0, available: r?.lecturesAvailable ?? 0, pct: progressPct(r?.lecturesDone ?? 0, r?.lecturesAvailable ?? 0) }}
         week={hm(r?.min7 ?? 0)}
@@ -308,15 +309,15 @@ function Overview({ r, details, doubts, canWrite, v2, editDetails }: { r: Row; d
               <li key={d.id} className="space-y-2 py-3 first:pt-0 last:pb-0">
                 <div className="flex flex-wrap items-center gap-2">
                   {d.kind === "complaint" ? <ShieldAlert className="size-4 shrink-0 text-status-alert-fg" aria-hidden /> : null}
-                  <Link href={`/doubts/${d.id}`} className="min-w-0 font-semibold break-words hover:underline">{d.title}</Link>
+                  <Link href={`/admin/doubts/${d.id}`} className="min-w-0 font-semibold break-words hover:underline">{d.title}</Link>
                   <StatusPill
                     tone={d.waiting ? "warning" : d.status === "solved" ? "ai" : "neutral"}
                     label={d.waiting ? (d.waiting.need.reason === "student-replied" ? "They wrote back" : "Waiting for you") : d.status === "solved" ? "Solved" : d.status === "hidden" ? "Hidden" : "Answered"}
                   />
                   <span className="text-caption text-muted-foreground">{d.kind === "complaint" ? "Private concern · " : ""}{agoLabel(d.createdAt)}</span>
                 </div>
-                {d.waiting?.followUp ? <p className="line-clamp-3 border-l-4 border-link pl-3 text-small whitespace-pre-line break-words">{d.waiting.followUp}</p> : d.waiting?.body ? <p className="line-clamp-3 text-small whitespace-pre-line break-words text-muted-foreground">{d.waiting.body}</p> : null}
-                {d.waiting ? <InlineReply target="doubt" id={d.id} label={`Reply to ${d.title}`} canWrite={canWrite} /> : null}
+                {d.kind === "complaint" ? null : d.waiting?.followUp ? <p className="line-clamp-3 border-l-4 border-link pl-3 text-small whitespace-pre-line break-words">{d.waiting.followUp}</p> : d.waiting?.body ? <p className="line-clamp-3 text-small whitespace-pre-line break-words text-muted-foreground">{d.waiting.body}</p> : null}
+                {d.waiting && d.kind !== "complaint" ? <InlineReply target="doubt" id={d.id} label={`Reply to ${d.title}`} canWrite={canWrite} /> : null}
               </li>
             ))}
           </ul>

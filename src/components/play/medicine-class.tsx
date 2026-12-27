@@ -9,6 +9,7 @@ import { DangerSigns, Facts, Lines, MedFold, Part, Timeline, useOpenFromHash } f
 import { MedicineDiagram } from "@/components/meds/medicine-visuals";
 import { GROUP_COLOR } from "@/lib/meds/colors";
 import { HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
+import { WayBackLink } from "@/components/navigation/way-back";
 import { cn } from "@/lib/utils";
 
 /** One family of medicines: what they share, once, and a table that shows how they differ. */
@@ -19,9 +20,7 @@ export function MedicineClassView({ page, study = null }: { page: ClassPage; stu
     <PageMotion>
       <div data-ds="page" className={cn(!HAS_VIEW_TRANSITION && "ds-page", "mx-auto flex w-full min-w-0 max-w-4xl flex-col gap-8")}>
         <div className="flex min-w-0 flex-col gap-2">
-          <Link href="/practice/medicines" className="-ml-2 inline-flex min-h-11 items-center gap-1.5 self-start rounded-lg px-2 type-small font-semibold text-muted-foreground outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-            <ArrowLeft className="size-4 shrink-0" aria-hidden /> Medicines
-          </Link>
+          <WayBackLink href="/practice/medicines" label="Medicines" icon={<ArrowLeft className="size-4 shrink-0" aria-hidden />} data-back className="-ml-2 inline-flex min-h-11 items-center gap-1.5 self-start rounded-lg px-2 type-small font-semibold text-muted-foreground outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring" />
           <header className="ds-band ds-spine flex min-w-0 flex-col gap-2 !pl-6" style={{ "--spine": GROUP_COLOR[page.group] } as React.CSSProperties}>
             <h1 className="type-display ds-stroke [overflow-wrap:anywhere]">{page.name}</h1>
             <p className="type-reading">{page.line}</p>

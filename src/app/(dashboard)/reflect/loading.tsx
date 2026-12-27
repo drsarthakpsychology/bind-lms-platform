@@ -6,7 +6,7 @@ import { V2Switch } from "@/components/ds/v2";
 export default function Loading() {
   return (
     <V2Switch
-      next={<ListLoading title="Journal" rows={5} sub />}
+      next={<ListLoading title="Journal" back="Me" rows={5} sub />}
       old={
     <LoadingFrame>
     <div className="mx-auto w-full max-w-3xl space-y-6">

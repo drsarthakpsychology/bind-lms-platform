@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
+import { useGoUp } from "@/components/navigation/way-back";
 import { ArrowDown, ArrowUp, ChevronDown, Copy, Eye, Pencil, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { CHOICE_TYPES, decidingAnswers, FIELD_TYPE_LABEL, FIELD_TYPES, LIMITS, blankField, makeKey, type FieldType, type FormField } from "@/lib/forms/fields";
@@ -48,6 +49,7 @@ function follow(list: Row[], was: FormField, now: FormField | null): Row[] {
  */
 export function FormBuilder({ formId, initial, reservedKeys, responses }: BuilderProps) {
   const router = useRouter();
+  const goUp = useGoUp();
   const [title, setTitle] = React.useState(initial.title);
   const [description, setDescription] = React.useState(initial.description);
   const [isActive, setIsActive] = React.useState(initial.isActive);
@@ -126,7 +128,8 @@ export function FormBuilder({ formId, initial, reservedKeys, responses }: Builde
       return;
     }
     toast.success("Form saved");
-    router.push(`/admin/forms/${res.id}`);
+    // Back at the form that was being edited, or at the new form with the empty page gone from Back.
+    goUp(`/admin/forms/${res.id}`);
     router.refresh();
   }
 
@@ -239,7 +242,7 @@ export function FormBuilder({ formId, initial, reservedKeys, responses }: Builde
         </p>
       ) : null}
       <div className="flex gap-2">
-        <button type="button" onClick={() => router.back()} className={cn(quietButton, "min-h-[3.25rem]")}>
+        <button type="button" onClick={() => goUp(formId ? `/admin/forms/${formId}` : "/admin/forms")} className={cn(quietButton, "min-h-[3.25rem]")}>
           Cancel
         </button>
         <button type="button" onClick={save} disabled={saving} className={cn(primaryButton, "flex-1 sm:flex-none")}>

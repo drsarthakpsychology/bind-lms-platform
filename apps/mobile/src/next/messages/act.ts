@@ -8,6 +8,7 @@ import { queryClient } from "@/api/queries";
 import { prefs } from "@/lib/storage";
 import { createStore } from "@/lib/store";
 import { messagesQo, sendMessage, talkCalls, type Inbox, type NewMessage, type SendReport } from "@/next/api/messages";
+import { goneToo } from "@/next/api/today";
 import type { Action } from "@/next/connections";
 import { forgetField, later, say } from "@/next/kit";
 import type { Talk } from "./talks";
@@ -17,7 +18,7 @@ type Gone = Record<string, string>;
 export const isAway = (gone: Gone, t: Talk): boolean => gone[t.key] !== undefined && t.at <= gone[t.key]!;
 /** What is on its way: gone from the list at once, back with Undo or when it failed. */
 export const wayStore = createStore<{ gone: Gone; sending: { id: number; title: string; to: string; tomorrow: boolean }[] }>({ gone: {}, sending: [] });
-const hide = (t: Talk) => wayStore.set((s) => ({ ...s, gone: { ...s.gone, [t.key]: t.at } }));
+const hide = (t: Pick<Talk, "key" | "at">) => wayStore.set((s) => ({ ...s, gone: { ...s.gone, [t.key]: t.at } }));
 const show = (key: string) =>
   wayStore.set((s) => {
     const { [key]: _back, ...gone } = s.gone;
@@ -41,13 +42,20 @@ export const typedKey = (t: Talk) => `answer:${t.key}`;
  * Do something with a talk and take it out of the list. It is shown again only when a list that was fetched after it
  * says so, so an answered doubt never comes back for a second, slower than the server.
  */
-export function settle(t: Talk, word: string, run: () => Promise<unknown>, o: { note?: string; changes?: Action; typed?: boolean; /** Kept on the phone and sent by itself later. Only what the server can not count twice. */ waits?: boolean } = {}): void {
+export function settle(t: Talk, word: string, run: () => Promise<unknown>, o: { note?: string; /** Others that get the same answer. */ also?: Pick<Talk, "key" | "at">[]; changes?: Action; typed?: boolean; /** Kept on the phone and sent by itself later. Only what the server can not count twice. */ waits?: boolean } = {}): void {
+  const keys = [t, ...(o.also ?? [])].map((x) => x.key);
+  // The same thing is a card on Today: it goes there in the same moment, so both pages count the same.
+  const card = t.kind === "concern" || t.kind === "report" || t.kind === "call" ? `${t.kind}:${t.ref}` : null;
   later({
     word,
     note: o.waits && netStore.get().offline ? "Goes when you are back online" : o.note,
-    show: () => hide(t),
+    show: () => {
+      [t, ...(o.also ?? [])].forEach(hide);
+      if (card) goneToo.away(card);
+    },
     back: () => {
-      show(t.key);
+      keys.forEach(show);
+      if (card) goneToo.back(card);
       reopen?.(t.key);
     },
     run: async () => {
@@ -56,7 +64,8 @@ export function settle(t: Talk, word: string, run: () => Promise<unknown>, o: { 
       if (o.typed) forgetField(typedKey(t));
       await queryClient.refetchQueries({ queryKey: messagesQo.inbox().queryKey }).catch(() => undefined);
       const st = queryClient.getQueryState(messagesQo.inbox().queryKey);
-      if (st && st.dataUpdatedAt >= sentAt && st.status === "success") show(t.key);
+      if (st && st.dataUpdatedAt >= sentAt && st.status === "success") keys.forEach(show);
+      if (card) void goneToo.settle(card);
     },
     changes: o.changes ?? "message.answer",
   });
@@ -67,7 +76,7 @@ export function answer(t: Talk, refs: string[], text: string, memberId?: string)
   const many = refs.length > 1;
   const run =
     t.kind === "email" ? () => talkCalls.replyEmail(t.ref, words) : t.kind === "team" ? () => talkCalls.replyTeam(t.ref, words, memberId) : () => talkCalls.answer(refs, words);
-  settle(t, many ? `Sent to ${refs.length}` : "Sent", run, { typed: true, waits: t.kind === "doubt" || t.kind === "concern" });
+  settle(t, many ? `Sent to ${refs.length}` : "Sent", run, { typed: true, also: t.same.filter((s) => refs.includes(s.ref)).map((s) => ({ key: `doubt.${s.ref}`, at: s.at })), waits: t.kind === "doubt" || t.kind === "concern" });
 }
 export const hideTalk = (t: Talk, ref: string, reason?: string): void =>
   settle(t, "Hidden", async () => {

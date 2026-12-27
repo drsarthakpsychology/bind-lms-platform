@@ -4,27 +4,44 @@ import { View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 
 import type { TodayKind } from "@/api/contract-today";
-import { createStore } from "@/lib/store";
 import { isGone, useTodayNow, wayOf, type Card, type TodayData } from "@/next/api/today";
 import { Blocks, BlueCard, Burst, Button, Card as White, Empty, Facts, goBack, Load, Notice, openTab, Quiet, Round, Screen, Showing, Skeleton, Stack, Soch, SwipeRow, T, useLook } from "@/next/kit";
 import { GLIDE } from "@/next/kit/tokens";
 import { Acts, useDecide, type Way } from "./decide";
 import { Extra, FrontCard } from "./face";
-import { brief, clockOf, KIND, kindTitle, nameOf } from "./words";
+import { chooseWay, wayOfPage, WaySwitch, type Way as Shown } from "./view";
+import { WaitList, type Tab } from "./waiting";
+import { placeStore } from "./place";
+import { brief, cap, clockOf, KIND, kindTitle, nameOf } from "./words";
 import { timeWords } from "@/next/kit/date";
 
 const HOME = "/admin/home";
-/** Where he left the queue, for the strip "4 left" on the other tabs. Null: he is not in the middle of it. */
-export const placeStore = createStore<{ kind: TodayKind | null; key: string | null; inside: boolean }>({ kind: null, key: null, inside: false });
+const LIST = "/admin/waiting";
 /** More than this at the start: ask between the kinds, so that he never faces 200. */
 const LONG = 20;
 
-/** One thing: read, decide, the next one comes by itself. */
-export function Queue() {
+/**
+ * Everything that waits: one by one (read, decide, the next one comes by itself), or as a list to choose from.
+ * Both addresses are this page: `/admin/queue` as he likes it, `/admin/waiting` always as the list. With a `key` it is
+ * that one thing; with `one=1` too it came from the list, and after the answer the list is there again.
+ */
+export function Queue({ list }: { list?: boolean }) {
   const q = useTodayNow();
-  const p = useLocalSearchParams<{ kind?: string; key?: string }>();
+  const p = useLocalSearchParams<{ kind?: string; key?: string; one?: string; tab?: string }>();
+  const liked = wayOfPage.use((s) => s.queue);
+  const [here, setHere] = React.useState<Shown | null>(list ? "list" : p.key ? "one" : null);
+  const [kind, setKind] = React.useState<TodayKind | null>(p.kind && p.kind in KIND ? (p.kind as TodayKind) : null);
+  // After a change of the view it begins at the first one again.
+  const [start, setStart] = React.useState(p.key ?? null);
+  const pick = (w: Shown) => {
+    setHere(w);
+    setStart(null);
+    chooseWay("queue", w);
+  };
+  if ((here ?? liked) === "list") return <WaitList kind={kind} setKind={setKind} tab={p.tab === "later" || p.tab === "done" ? (p.tab as Tab) : "waiting"} top={<WaySwitch way="list" onChange={pick} />} />;
+  if (q.data && p.key && p.one === "1") return <Alone d={q.data} at={p.key} refetch={() => q.refetch()} />;
   return q.data ? (
-    <Line d={q.data} kind={p.kind && p.kind in KIND ? (p.kind as TodayKind) : null} start={p.key ?? null} refetch={() => q.refetch()} />
+    <Line d={q.data} kind={kind} setKind={setKind} start={start} refetch={() => q.refetch()} top={<WaySwitch way="one" onChange={pick} />} />
   ) : (
     <Screen title="One thing" back={HOME} still>
       <Load q={q} what="the newest list" skeleton={<Skeleton kind="blue" />}>
@@ -38,8 +55,32 @@ export function Queue() {
 const stay = () => undefined;
 type Ghost = { c: Card; way: Way; id: number };
 
-function Line({ d, kind: asked, start, refetch }: { d: TodayData; kind: TodayKind | null; start: string | null; refetch: () => unknown }) {
-  const [kind, setKind] = React.useState(asked);
+/** One thing out of the list: answered or put off, and the list is there again without it. */
+function Alone({ d, at, refetch }: { d: TodayData; at: string; refetch: () => unknown }) {
+  const found = d.cards.find((c) => c.key === at);
+  const [kept, setKept] = React.useState(found ?? null);
+  if (found && found !== kept) setKept(found);
+  const front = useIsFocused();
+  const out = !found && isGone(at);
+  const left = React.useRef(false);
+  React.useEffect(() => {
+    if (!out || !front || left.current) return;
+    left.current = true;
+    goBack(LIST);
+  }, [out, front]);
+  const c = found ?? kept;
+  if (c && (found || out)) return <One c={c} d={d} place={cap(KIND[c.kind].one)} done={0} total={1} kind={null} onAll={() => undefined} taken={false} knock={null} refetch={refetch} back={LIST} />;
+  const was = d.done.items.find((x) => x.key === at);
+  return (
+    <Screen title="Already answered" back={LIST} still>
+      <Empty title={was ? `Done at ${timeWords(clockOf(was.at))}` : "This one is not waiting any more"} pose="win" button="Back to the list" onPress={() => goBack(LIST)}>
+        {was ? "You answered it already. It is under Done today." : "Somebody answered it, or the student took it back."}
+      </Empty>
+    </Screen>
+  );
+}
+
+function Line({ d, kind, setKind, start, refetch, top }: { d: TodayData; kind: TodayKind | null; setKind: (k: TodayKind | null) => void; start: string | null; refetch: () => unknown; top: React.ReactNode }) {
   const cards = React.useMemo(() => (kind ? d.cards.filter((c) => c.kind === kind) : d.cards), [d.cards, kind]);
   const [total0] = React.useState(cards.length);
   const [done, setDone] = React.useState(0);
@@ -157,7 +198,8 @@ function Line({ d, kind: asked, start, refetch }: { d: TodayData; kind: TodayKin
         kind={kind}
         onAll={() => setKind(null)}
         taken={taken}
-                refetch={refetch}
+        refetch={refetch}
+        top={done + left > 1 ? top : null}
         knock={
           knock ? (
             <Notice tone="problem" icon={KIND[knock.kind].icon} word="Open" onPress={() => (setSeen((x) => [...x, knock.key]), setKind(null), setFront(knock))} testID="knock">
@@ -171,7 +213,7 @@ function Line({ d, kind: asked, start, refetch }: { d: TodayData; kind: TodayKin
   );
 }
 
-function One({ c, d, place, done, total, kind, onAll, taken, knock, refetch }: { c: Card; d: TodayData; place: string; done: number; total: number; kind: TodayKind | null; onAll: () => void; taken: boolean; knock: React.ReactNode; refetch: () => unknown }) {
+function One({ c, d, place, done, total, kind, onAll, taken, knock, refetch, top, back = HOME }: { c: Card; d: TodayData; place: string; done: number; total: number; kind: TodayKind | null; onAll: () => void; taken: boolean; knock: React.ReactNode; refetch: () => unknown; /** The switch between one by one and the list. */ top?: React.ReactNode; back?: string }) {
   const x = useDecide(c, d, stay);
   const only = kind ? <Showing onClear={onAll}>{`Only ${KIND[kind].many}`}</Showing> : null;
   return (
@@ -179,11 +221,12 @@ function One({ c, d, place, done, total, kind, onAll, taken, knock, refetch }: {
       <Screen
         testID="queue"
         title={place}
-        back={HOME}
+        back={back}
         still
         onRefresh={refetch}
         dock={taken || !(x.main ?? x.second.length) ? undefined : <Acts x={x} />}
       >
+        {top}
         {/* Not beside the title: there stands Undo for ten seconds. */}
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: -4, marginBottom: -4 }}>
           <View style={{ flex: 1 }}>{total > 1 ? <Blocks kind="points" of={total} done={done} label={`${done} of ${total} done`} /> : only}</View>

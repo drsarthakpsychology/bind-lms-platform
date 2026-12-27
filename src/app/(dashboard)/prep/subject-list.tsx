@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Search } from "lucide-react";
 import { EmptyLine, Row, RowList, fieldClass } from "@/components/ds";
+import { useAddressWord } from "@/lib/filters/address";
 import { cn } from "@/lib/utils";
 
 /** One subject row as it reaches the client: display copy only, no server data. */
@@ -17,7 +18,7 @@ export type SubjectGroup = { title: string; rows: SubjectRow[] };
  * matches, and the optional general paper keeps its own row at the end.
  */
 export function SubjectList({ groups, optional = [] }: { groups: SubjectGroup[]; optional?: SubjectRow[] }) {
-  const [q, setQ] = useState("");
+  const [q, setQ] = useAddressWord<string>("q", "");
   const query = q.trim().toLowerCase();
 
   const visible = useMemo(() => {

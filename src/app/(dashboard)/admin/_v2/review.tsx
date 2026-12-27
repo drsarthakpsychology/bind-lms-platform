@@ -343,7 +343,7 @@ export function DoubtsV2({
                   <tr>
                     <th scope="col" className={cn(table.th, "w-[46%]")}>Doubt</th>
                     <th scope="col" className={table.th}>Student</th>
-                    <th scope="col" className={table.th}>Asked</th>
+                    <th scope="col" className={table.th}>{view === "open" ? "Waiting since" : "Asked"}</th>
                     <th scope="col" className={cn(table.th, "text-right")}>Replies</th>
                     <th scope="col" className={table.th}>Status</th>
                   </tr>

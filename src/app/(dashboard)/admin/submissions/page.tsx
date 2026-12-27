@@ -1,4 +1,6 @@
 import { redirect } from "next/navigation";
+import { oldestFirstWhenWaiting } from "@/lib/admin/queue";
+import { agoLabel } from "@/lib/analytics/timeline";
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
 import Link from "next/link";
 import { loadCourseTaskStats, loadLectureReview, loadSubmissionReview, pageOf } from "@/lib/admin/submissions-review";
@@ -41,7 +43,8 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
 
   const { course: courseFilter, assignment: assignmentFilter, status: statusFilter, q } = sp;
   const { enriched, pendingCount, courses, assignments } = await loadSubmissionReview({ courseFilter, assignmentFilter, statusFilter, q });
-  const paged = pageOf(enriched, Number(sp.page) || 1, PAGE_SIZE);
+  const ordered = oldestFirstWhenWaiting(enriched, statusFilter);
+  const paged = pageOf(ordered, Number(sp.page) || 1, PAGE_SIZE);
   const pageHref = (p: number) => {
     const u = new URLSearchParams();
     for (const [k, v] of Object.entries({ course: courseFilter, assignment: assignmentFilter, status: statusFilter, q })) if (v) u.set(k, v);
@@ -71,7 +74,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
   const keep = new URLSearchParams();
   for (const [k, v] of Object.entries({ course: courseFilter, assignment: assignmentFilter, status: statusFilter, q })) if (v) keep.set(k, v);
   const reviewHref = (id: string) => `/admin/submissions/review/${id}${keep.toString() ? `?${keep.toString()}` : ""}`;
-  const waiting = enriched.filter((s) => s.status === "pending_review");
+  const waiting = oldestFirstWhenWaiting(enriched.filter((s) => s.status === "pending_review"), "pending");
 
   const rows = paged.items.map((s) => (
     <SubmissionReviewRow
@@ -85,7 +88,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
       lessonTitle={s.lessonTitle}
       lessonHref={s.lessonId ? `/admin/submissions?lesson=${s.lessonId}` : null}
       assignmentTitle={s.assignmentTitle}
-      submittedAt={ist(s.submitted_at) ?? ""}
+      submittedAt={`${ist(s.submitted_at) ?? ""}${s.status === "pending_review" && s.submitted_at ? `, ${agoLabel(s.submitted_at)}` : ""}`}
       isLate={s.is_late}
       status={s.status}
       details={adminDetailsLine(findPatientDetailsBy(s.studentName, s.linkUrl ? null : s.text_content), s.submitted_at)}

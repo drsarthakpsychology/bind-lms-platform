@@ -19,7 +19,7 @@ import { wallReports } from "@/lib/app-api/admin-r2b";
 import { reportLabel } from "../wall-reports/report-label";
 import { WallReportsList } from "../wall-reports/wall-reports-list";
 import { isDoubtWaiting } from "@/lib/doubts/waiting";
-import { doubtQueue, doubtViewOf, keepQuery } from "@/lib/admin/queue";
+import { doubtKindOf, doubtQueue, doubtViewOf, keepQuery, rowTitle } from "@/lib/admin/queue";
 
 export const metadata: Metadata = { title: "Doubts & concerns" };
 export const dynamic = "force-dynamic";
@@ -37,7 +37,7 @@ const VIEWS = [
  * reply, not to ask: what waits for the team opens first, private concerns at the top,
  * filterable by cohort. Each opens the thread to reply or mark solved.
  */
-export default async function AdminDoubtsPage({ searchParams }: { searchParams: Promise<{ view?: string; cohort?: string; q?: string; status?: string }> }) {
+export default async function AdminDoubtsPage({ searchParams }: { searchParams: Promise<{ view?: string; cohort?: string; q?: string; status?: string; kind?: string }> }) {
   const me = await requireAdmin();
   if (!me) redirect("/dashboard");
   const session = await getSession();
@@ -56,12 +56,12 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
   ]);
   const sight = await adminSight();
   const cohortName = new Map((cohorts ?? []).filter((c) => !sight.hiddenCohorts.has(c.id as string)).map((c) => [c.id as string, c.name as string]));
-  const { list, concerns, open, wrong, needle, status } = doubtQueue(items, { view: doubtViewOf(view), q: sp.q, status: sp.status });
+  const { list, concerns, open, wrong, needle, status } = doubtQueue(items, { view: doubtViewOf(view), q: sp.q, status: sp.status, kind: doubtKindOf(sp.kind) });
   // A row opens the doubt inside the admin area, with this list's view and filters kept for Next.
-  const keep = keepQuery({ view, cohort: sp.cohort, q: sp.q, status: sp.status });
+  const keep = keepQuery({ view, cohort: sp.cohort, q: sp.q, status: sp.status, kind: doubtKindOf(sp.kind) });
   const q = (v: string, c?: string) => `/admin/doubts?view=${v}${c ? `&cohort=${c}` : ""}`;
 
-  const reported = <WallReportsList v2={v2} reports={reports.map((r) => ({ id: r.id, content: r.text, reason: r.reason, createdAt: r.at, label: reportLabel(r) }))} />;
+  const reported = <WallReportsList v2={v2} reports={reports.map((r) => ({ id: r.id, content: r.text, reason: r.reason, createdAt: r.at, label: reportLabel(r), href: r.doubtId ? `/admin/doubts/${r.doubtId}?view=reported` : null }))} />;
 
   if (v2) {
     return (
@@ -77,12 +77,13 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
             selects={[
               { param: "cohort", label: "Batch", allLabel: "All batches", options: (cohorts ?? []).map((c) => ({ value: c.id as string, label: String(c.name) })) },
               { param: "status", label: "Status", allLabel: "Any status", options: [{ value: "open", label: "Open" }, { value: "solved", label: "Solved" }, { value: "hidden", label: "Hidden" }] },
+              ...(view === "open" ? [{ param: "kind", label: "Kind", allLabel: "Doubts and concerns", options: [{ value: "doubt", label: "Doubts only" }, { value: "complaint", label: "Private concerns only" }] }] : []),
             ]}
           />
         }
         hrefFor={(doubtId) => `/admin/doubts/${doubtId}${keep}`}
-        list={list.map((d) => ({ id: d.id, title: d.title, concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Batch" : "No batch", when: agoLabel(d.createdAt), replies: d.replies, waiting: isDoubtWaiting(d), solved: d.status === "solved", place: d.place ? placeLine(d.place) : undefined }))}
-        emptyText={needle || status ? "Nothing matches these filters." : view === "concerns" ? "No private concerns." : "Nothing here."}
+        list={list.map((d) => ({ id: d.id, title: rowTitle(d), concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Batch" : "No batch", when: agoLabel(isDoubtWaiting(d) ? d.waitingSince ?? d.createdAt : d.createdAt), replies: d.replies, waiting: isDoubtWaiting(d), solved: d.status === "solved", place: d.place && d.kind !== "complaint" ? placeLine(d.place) : undefined }))}
+        emptyText={needle || status || sp.kind ? "Nothing matches these filters." : view === "concerns" ? "No private concerns." : "Nothing here."}
       />
     );
   }
@@ -116,11 +117,11 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
               <Link href={`/admin/doubts/${d.id}${keep}`} className="flex items-start gap-3 px-4 py-3 hover:bg-accent">
                 {d.kind === "complaint" ? <ShieldAlert className="mt-0.5 size-5 shrink-0 text-status-alert-fg" aria-hidden /> : <MessageCircleQuestion className="mt-0.5 size-5 shrink-0 text-link" aria-hidden />}
                 <span className="min-w-0 flex-1">
-                  <span className="block font-bold break-words">{d.title}</span>
+                  <span className="block font-bold break-words">{rowTitle(d)}</span>
                   <span className="block text-caption text-muted-foreground">
                     {d.author} · {d.cohortId ? cohortName.get(d.cohortId) ?? "Batch" : "No batch"} · {agoLabel(d.createdAt)} · {d.replies} repl{d.replies === 1 ? "y" : "ies"}
                   </span>
-                  {d.place ? <span className="block text-caption text-muted-foreground break-words">{placeLine(d.place)}</span> : null}
+                  {d.place && d.kind !== "complaint" ? <span className="block text-caption text-muted-foreground break-words">{placeLine(d.place)}</span> : null}
                 </span>
                 <span className={cn("shrink-0 rounded-full border-2 px-2 py-0.5 text-[0.7rem] font-bold", d.status === "solved" ? "border-foreground bg-status-success-bg" : "border-foreground/30")}>{d.status === "solved" ? "Solved" : "Open"}</span>
               </Link>

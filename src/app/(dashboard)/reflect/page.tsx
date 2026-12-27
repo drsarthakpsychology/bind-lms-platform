@@ -27,7 +27,7 @@ export default async function ReflectPage() {
 
   if (await uiV2Role((await requireSession())?.role)) {
     return (
-      <PageFrame title="Journal" lead="Private to you. No teacher or admin sees it.">
+      <PageFrame title="Journal" back={{ href: "/me", label: "Me" }} lead="Private to you. No teacher or admin sees it.">
         <JournalView
           v2
           userId={user.id}

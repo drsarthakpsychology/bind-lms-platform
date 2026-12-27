@@ -137,6 +137,7 @@ export function AchievementsV2({ earned, progress, rollNumber, siteUrl, ask = nu
 
   return (
     <PageFrame
+      back={{ href: "/me", label: "Me" }}
       title="Certificates and badges"
       lead={
         rollNumber ? (

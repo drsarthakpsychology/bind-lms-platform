@@ -24,15 +24,16 @@ export type Talk = {
   line: string;
   /** Since when it waits. For a call: when it is. */
   at: string;
-  /** `coming`: a call on a later day. */
-  state: "waiting" | "coming" | "answered" | "hidden";
+  /** `coming`: a call on a later day. `later`: he put it off, until `until`. */
+  state: "waiting" | "coming" | "later" | "answered" | "hidden";
+  until?: string;
   /** Thinks an answer in the app is wrong. */
   wrong: boolean;
   /** Wrote again after an answer. */
   again: boolean;
   place: DoubtPlace | null;
-  /** Others who asked the same: one answer goes to all. */
-  same: { ref: string; who: string; title: string }[];
+  /** Others who asked the same. Each stands in the list by itself; one answer can go to all. */
+  same: { ref: string; who: string; title: string; at: string }[];
   email?: EmailReply;
   report?: Report;
   call?: AdminCall & { over: boolean };
@@ -46,7 +47,7 @@ type Sources = {
   lastAt: (id: string) => string | null;
   emails: EmailReply[];
   reports: Report[];
-  calls: AdminCalls;
+  calls: AdminCalls | null;
   updates: ClinicTeamUpdate[];
   teamBatch: (teamId: string | null) => string | null;
   now: number;
@@ -90,9 +91,9 @@ export function talksFrom(s: Sources): Talk[] {
   for (const r of s.reports) out.push({ ...base, key: `report.${r.id}`, ref: r.id, kind: "report", who: r.author ?? "A student", whoId: r.authorId, title: r.reason, line: flat(r.text), at: r.at, state: "waiting", report: r });
   const today = dayOf(new Date(s.now).toISOString());
   const call = (c: AdminCall, over: boolean, state: Talk["state"]) => out.push({ ...base, key: `call.${c.id}`, ref: c.id, kind: "call", who: c.name ?? "Student", whoId: c.userId, title: flat(c.reason, 160), line: flat(c.reason), at: c.startsAt, state, call: { ...c, over } });
-  for (const c of s.calls.toMark) call(c, true, "waiting");
-  for (const c of s.calls.upcoming) call(c, false, dayOf(c.startsAt) <= today ? "waiting" : "coming");
-  for (const c of s.calls.past.slice(0, 40)) call(c, true, "answered");
+  for (const c of s.calls?.toMark ?? []) call(c, true, "waiting");
+  for (const c of s.calls?.upcoming ?? []) call(c, false, dayOf(c.startsAt) <= today ? "waiting" : "coming");
+  for (const c of s.calls?.past.slice(0, 40) ?? []) call(c, true, "answered");
   for (const u of s.updates) {
     const last = [...u.replies].reverse().find((r) => !r.removed);
     const student = last && last.from !== "admin";
@@ -125,24 +126,36 @@ export function sameQuestion(a: Pick<Talk, "title" | "place">, b: Pick<Talk, "ti
   const both = [...x].filter((w) => y.has(w)).length;
   return both / (x.size + y.size - both) >= 0.6;
 }
-/** Puts waiting doubts that ask the same into one: the oldest stands, the others are named on it. Never concerns. */
+/** Tells waiting doubts that ask the same about each other. Every question stays a line of its own. Never concerns. */
 function together(list: Talk[]): Talk[] {
-  const out: Talk[] = [];
   const doubts = list.filter((t) => t.kind === "doubt" && t.state === "waiting" && !t.again).sort((a, b) => a.at.localeCompare(b.at));
   const inside = new Set<string>();
   for (const d of doubts) {
     if (inside.has(d.key)) continue;
     const same = doubts.filter((o) => o !== d && !inside.has(o.key) && o.at >= d.at && sameQuestion(d, o));
-    same.forEach((o) => inside.add(o.key));
-    d.same = same.map((o) => ({ ref: o.ref, who: o.who, title: o.title }));
+    if (!same.length) continue;
+    const group = [d, ...same];
+    group.forEach((o) => inside.add(o.key));
+    for (const x of group) x.same = group.filter((o) => o !== x).map((o) => ({ ref: o.ref, who: o.who, title: o.title, at: o.at }));
   }
-  for (const t of list) if (!inside.has(t.key)) out.push(t);
-  return out;
+  return list;
+}
+
+/** What he put off: until when, and what it looked like then. A new word of the student brings it back at once. */
+export type Aside = Record<string, { until: string; at: string }>;
+/** Puts Later on the talks. `card`: until when the same thing is put off on Today (undefined: it is not). */
+export function putAside(list: Talk[], mine: Aside, card: (t: Talk) => string | null | undefined, now: number): Talk[] {
+  return list.map((t) => {
+    if (t.state !== "waiting") return t;
+    const own = mine[t.key];
+    const until = own && own.at === t.at && Date.parse(own.until) > now ? own.until : card(t);
+    return until === undefined ? t : { ...t, state: "later" as const, until: until ?? undefined };
+  });
 }
 
 /* ------------------------------------------------------ order and words */
 
-export type Show = "all" | "concern" | "doubt" | "wrong" | "report" | "email" | "team" | "call" | "answered";
+export type Show = "all" | "concern" | "doubt" | "wrong" | "report" | "email" | "team" | "call" | "later" | "answered";
 export const SHOWS: { id: Show; title: string; words: string }[] = [
   { id: "all", title: "Everything that waits", words: "everything" },
   { id: "concern", title: "Private concerns", words: "private concerns" },
@@ -152,6 +165,7 @@ export const SHOWS: { id: Show; title: string; words: string }[] = [
   { id: "email", title: "Emails", words: "emails" },
   { id: "team", title: "Teams", words: "team messages" },
   { id: "call", title: "Calls", words: "calls" },
+  { id: "later", title: "Put off", words: "what you put off" },
   { id: "answered", title: "Already answered", words: "what is answered" },
 ];
 
@@ -164,8 +178,9 @@ export function pick(list: Talk[], show: Show, batch: string | null, q: string):
   const find = q.trim().toLowerCase();
   const now = show === "answered";
   const out = list.filter((t) => {
+    if (show === "later") return t.state === "later" && matches(t);
     if (now ? t.state !== "answered" && t.state !== "hidden" : t.state === "answered" || t.state === "hidden") return show === "team" && t.kind === "team" && matches(t);
-    if (show === "all" && t.state === "coming") return false;
+    if ((show === "all" && t.state === "coming") || t.state === "later") return false;
     if (show === "wrong" && !t.wrong) return false;
     if (["concern", "doubt", "report", "email", "team", "call"].includes(show) && t.kind !== show) return false;
     return matches(t);
@@ -173,19 +188,20 @@ export function pick(list: Talk[], show: Show, batch: string | null, q: string):
   function matches(t: Talk): boolean {
     if (batch && t.batch !== batch) return false;
     // A private concern is found by its name only.
-    return !find || `${t.who} ${t.kind === "concern" ? "" : `${t.title} ${t.line}`} ${t.same.map((s) => s.who).join(" ")}`.toLowerCase().includes(find);
+    return !find || `${t.who} ${t.kind === "concern" ? "" : `${t.title} ${t.line}`}`.toLowerCase().includes(find);
   }
   return now ? out.sort((a, b) => b.at.localeCompare(a.at)) : inOrder(out);
 }
 export const waiting = (list: Talk[]): Talk[] => inOrder(list.filter((t) => t.state === "waiting"));
-/** How many people wait: three who asked the same are three people. */
-export const peopleWaiting = (list: Talk[]): number => new Set(list.flatMap((t) => [t.whoId ?? t.who, ...t.same.map((s) => s.who)])).size;
+/** How many people wait. One who asked three things is one. */
+export const peopleWaiting = (list: Talk[]): number => new Set(list.map((t) => t.whoId ?? t.who)).size;
 
 export const first = (name: string): string => name.split(" ")[0] ?? name;
 export function titleWords(list: Talk[]): string {
-  const n = peopleWaiting(list);
-  if (!n) return "Everybody is answered";
-  return n === 1 ? `${first(list[0]!.who)} waits for you` : `${n} people wait for you`;
+  if (!list.length) return "Everybody is answered";
+  // The number is the one on the tab: things to answer. One person with several is named.
+  if (peopleWaiting(list) > 1) return `${list.length} wait for you`;
+  return list.length === 1 ? `${first(list[0]!.who)} waits for you` : `${first(list[0]!.who)} asked ${list.length} things`;
 }
 
 /** "2 days", "5 hours", "20 minutes". */
@@ -205,7 +221,7 @@ export const kindWord = (t: Pick<Talk, "kind" | "wrong" | "again">): string => (
 const KINDS = Object.keys(KIND_WORD) as TalkKind[];
 /** The talk of an address. Notices and old links only know the number of the doubt or email. */
 export function talkAt(list: Talk[], id: string): Talk | null {
-  return list.find((t) => t.key === id || t.ref === id || t.report?.doubtId === id || t.same.some((s) => s.ref === id || `doubt.${s.ref}` === id)) ?? null;
+  return list.find((t) => t.key === id || t.ref === id) ?? list.find((t) => t.report?.doubtId === id) ?? null;
 }
 export function refOf(id: string): { kind: TalkKind | null; ref: string } {
   const dot = id.indexOf(".");

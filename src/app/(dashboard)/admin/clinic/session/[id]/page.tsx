@@ -9,7 +9,7 @@ import { sendNotificationAction } from "../../../emails/notify-actions";
 import { isOpdKind } from "@/lib/clinic/scannable";
 import { OpdAttendance } from "../../_ui/opd-attendance";
 import { LiveAttendance } from "../../_ui/live-attendance";
-import { clinicAdmin } from "../../_ui/page-bits";
+import { clinicAdmin, cohortOf } from "../../_ui/page-bits";
 
 import { clinicDb } from "@/lib/clinic/db";
 import { mayApprove } from "@/lib/clinic/papers/records";
@@ -21,13 +21,14 @@ export const metadata = { title: "Attendance" };
 
 /** One session: who is in, who left, who is late or missing; mark by hand. */
 export default async function SessionAttendancePage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ cohort?: string; q?: string; show?: string }> }) {
-  const { me, canWrite, q } = await clinicAdmin(searchParams);
+  const { me, canWrite, q: asked } = await clinicAdmin(searchParams);
   // The finder's search and chip, kept in the address so Back and a reload do not lose them.
   const sp = await searchParams;
   const find = { query: typeof sp.q === "string" ? sp.q : null, chip: typeof sp.show === "string" ? sp.show : null };
   const { id } = await params;
   const res = await loadLiveAttendance(id);
   const s = res.ok ? res.data.session : null;
+  const q = cohortOf(asked, s?.cohortIds);
   const canApprove = canWrite || Boolean(s && isOpdKind(s.kind) && (await mayApprove(clinicDb(), me, s.cohortIds)));
   return (
     <AdminPage

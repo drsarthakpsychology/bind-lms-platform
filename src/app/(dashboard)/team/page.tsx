@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export default async function MyTeamPage() {
   const r = await teamPageAction();
   return (
-    <PageFrame title="My team" width="reading">
+    <PageFrame title="My team" back={{ href: "/clinic", label: "Clinic" }} width="reading">
       {r.ok ? (
         <MyTeamView data={r.data} actions={{ share: teamShareAction, post: teamPostAction, edit: teamEditAction, remove: teamDeleteAction, reply: teamReplyAction }} />
       ) : (

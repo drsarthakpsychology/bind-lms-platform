@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PageFrame } from "@/components/ds";
 import { Bone } from "@/components/ds/loading";
 import { adminSectionFor } from "@/components/navigation/nav-config";
+import { CameFrom, UpLink } from "@/components/navigation/way-back";
 import { cn } from "@/lib/utils";
 import "./admin-v2.css";
 
@@ -57,6 +58,7 @@ export function AdminPage({
   actions,
   back,
   crumbs,
+  opened = false,
   width = "wide",
   className,
   children,
@@ -67,6 +69,8 @@ export function AdminPage({
   back?: { href: string; label: string };
   /** Where you are, from the top: every step but the last is a link. Shown instead of `back`. */
   crumbs?: { label: string; href?: string }[];
+  /** A list opened for one job from another page ("Give a day" on Requests): offer the way back there. */
+  opened?: boolean;
   width?: "default" | "wide" | "reading";
   className?: string;
   children: React.ReactNode;
@@ -78,12 +82,14 @@ export function AdminPage({
       <div data-admin-v2 className="contents">
       <header className="flex min-w-0 flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
         <div className="min-w-0 space-y-1">
+          {/* Where the admin came from (Today, a student), when the breadcrumb does not already name it. */}
+          <CameFrom list={!opened && !trail?.length && !back} steps={[...(trail ?? []).flatMap((c) => (c.href ? [c.href] : [])), ...(back ? [back.href] : [])].filter((h) => h !== "/admin")} />
           {trail?.length ? (
             <Crumbs items={trail} />
           ) : back ? (
-            <Link href={back.href} className="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-8">
+            <UpLink href={back.href} className="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-8">
               <span aria-hidden>←</span> {back.label}
-            </Link>
+            </UpLink>
           ) : null}
           <h1 className="type-h2 [overflow-wrap:anywhere] md:type-h1">{title}</h1>
           {lead ? <p className="type-small text-muted-foreground [overflow-wrap:anywhere]">{lead}</p> : null}
@@ -117,9 +123,9 @@ export function Crumbs({ items }: { items: { label: string; href?: string }[] })
           return (
             <li key={`${i}-${c.label}`} className="inline-flex min-w-0 items-center gap-1">
               {c.href && !last ? (
-                <Link href={c.href} className="inline-flex min-h-11 items-center px-1 font-semibold outline-none [overflow-wrap:anywhere] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-8">
+                <UpLink href={c.href} className="inline-flex min-h-11 items-center px-1 font-semibold outline-none [overflow-wrap:anywhere] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-8">
                   {c.label}
-                </Link>
+                </UpLink>
               ) : (
                 <span aria-current={last ? "page" : undefined} className="px-1 [overflow-wrap:anywhere]">{c.label}</span>
               )}

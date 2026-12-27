@@ -30,6 +30,9 @@ export type DoubtListItem = {
   /** Who answered last: the VIBHA team ("faculty") or a student. Null with no answers. */
   lastReplyBy?: LastReplyBy;
   createdAt: string;
+  /** Admin lists only: whose it is, and since when it waits (their last words). */
+  authorId?: string;
+  waitingSince?: string;
   /** Where it was asked from. Others see only the page; the asker and admins see the question and pick too. */
   place?: DoubtPlace;
   /** The answer, for the asker at the place they asked (loadMySpots only). */
@@ -117,16 +120,23 @@ export async function doubtsReady(): Promise<boolean> {
  */
 export async function loadDoubts(opts: { userId: string; isAdmin: boolean; cohortIds: string[]; cohortFilter?: string | null; authorFilter?: string | null }): Promise<DoubtListItem[]> {
   const admin = createAdminClient();
-  let q = admin.from("doubts").select("id, title, topic, kind, status, cohort_id, user_id, created_at").order("created_at", { ascending: false }).limit(300);
-  if (opts.isAdmin && opts.cohortFilter) q = q.eq("cohort_id", opts.cohortFilter);
-  // One student's doubts and concerns (the admin student page).
-  if (opts.isAdmin && opts.authorFilter) q = q.eq("user_id", opts.authorFilter);
-  const { data: doubts, error } = await q;
-  if (error) return [];
+  const read = () => {
+    let q = admin.from("doubts").select("id, title, topic, kind, status, cohort_id, user_id, created_at").order("created_at", { ascending: false }).order("id");
+    if (opts.isAdmin && opts.cohortFilter) q = q.eq("cohort_id", opts.cohortFilter);
+    // One student's doubts and concerns (the admin student page).
+    if (opts.isAdmin && opts.authorFilter) q = q.eq("user_id", opts.authorFilter);
+    return q;
+  };
+  // The newest 300, and whatever is older but must never fall off the end: for an admin all that is
+  // still open (the one who waits longest), for a student their own.
+  const [newest, kept] = await Promise.all([read().limit(300), allRows(() => (opts.isAdmin ? read().eq("status", "open") : read().eq("user_id", opts.userId)))]);
+  if (newest.error) return [];
+  const had = new Set((newest.data ?? []).map((d) => d.id as string));
+  const doubts = [...(newest.data ?? []), ...(kept.data ?? []).filter((d) => !had.has(d.id as string))];
   const visible = await authorFilter(opts.userId);
   // The admin list follows Batches I see; one student's own page shows theirs whatever batch they are in.
   const sight = opts.isAdmin && !opts.authorFilter ? await adminSight() : null;
-  const rows = (doubts ?? []).filter((d) => {
+  const rows = doubts.filter((d) => {
     if (!visible(d.user_id as string)) return false;
     if (opts.isAdmin) return !sight || !sight.hiddenPeople.has(d.user_id as string);
     if (d.status === "hidden") return false;
@@ -139,7 +149,7 @@ export async function loadDoubts(opts: { userId: string; isAdmin: boolean; cohor
   const authorIds = [...new Set(rows.map((d) => d.user_id as string))];
   const [{ data: profiles }, { data: replies }] = await Promise.all([
     authorIds.length ? admin.from("profiles").select("id, name, email").in("id", authorIds) : Promise.resolve({ data: [] as { id: string; name: string | null; email: string | null }[] }),
-    ids.length ? admin.from("doubt_replies").select("doubt_id, user_id, hidden, created_at").in("doubt_id", ids) : Promise.resolve({ data: [] as { doubt_id: string; user_id: string; hidden: boolean | null; created_at: string }[] }),
+    ids.length ? allRowsIn(ids, (c) => admin.from("doubt_replies").select("doubt_id, user_id, hidden, created_at").in("doubt_id", c).order("created_at").order("id")) : Promise.resolve({ data: [] as { doubt_id: string; user_id: string; hidden: boolean | null; created_at: string }[] }),
   ]);
   const prof = new Map((profiles ?? []).map((p) => [p.id, p]));
   const replyCount = new Map<string, number>();
@@ -149,6 +159,10 @@ export async function loadDoubts(opts: { userId: string; isAdmin: boolean; cohor
   const { data: roles } = replierIds.length ? await admin.from("profiles").select("id, role").in("id", replierIds) : { data: [] as { id: string; role: string | null }[] };
   const roleById = new Map((roles ?? []).map((p) => [p.id as string, (p.role as string | null) ?? null]));
   const last = lastReplyBy((replies ?? []) as { doubt_id: string; user_id: string; created_at: string; hidden?: boolean | null }[], (id) => roleById.get(id));
+  // The asker's last words, when they wrote back: it waits since then.
+  const asker = new Map(rows.map((d) => [d.id as string, d.user_id as string]));
+  const wrote = new Map<string, string>();
+  for (const r of replies ?? []) if (!r.hidden && asker.get(r.doubt_id as string) === r.user_id && (r.created_at as string) > (wrote.get(r.doubt_id as string) ?? "")) wrote.set(r.doubt_id as string, r.created_at as string);
   return rows.map((d) => ({
     id: d.id as string,
     title: d.title as string,
@@ -161,6 +175,7 @@ export async function loadDoubts(opts: { userId: string; isAdmin: boolean; cohor
     replies: replyCount.get(d.id as string) ?? 0,
     lastReplyBy: last.get(d.id as string) ?? null,
     createdAt: d.created_at as string,
+    ...(opts.isAdmin ? { authorId: d.user_id as string, waitingSince: wrote.get(d.id as string) ?? (d.created_at as string) } : {}),
   }));
 }
 

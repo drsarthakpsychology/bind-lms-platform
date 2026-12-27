@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, ChevronRight } from "lucide-react";
 import { PREP_SHORT, PREP_TITLE } from "@/lib/prep/catalog";
 import type { Stats } from "@/lib/prep/progress";
+import { UpLink } from "@/components/navigation/way-back";
 import { cn } from "@/lib/utils";
 import { ToolHeader } from "@/components/help/tool-header";
 import { backLinkClass } from "@/components/design-system/back-link";
@@ -11,9 +12,9 @@ export { btn, btnInk, btnPlain, btnPrimary } from "@/app/(dashboard)/study/map/u
 /** "← Exam Prep" back link, 44 px tall. */
 export function BackToPrep({ href = "/prep", label = PREP_SHORT }: { href?: string; label?: string }) {
   return (
-    <Link href={href} className={backLinkClass}>
+    <UpLink href={href} className={backLinkClass}>
       <ArrowLeft className="size-4 shrink-0" aria-hidden /> <span className="min-w-0 truncate">Back to {label}</span>
-    </Link>
+    </UpLink>
   );
 }
 

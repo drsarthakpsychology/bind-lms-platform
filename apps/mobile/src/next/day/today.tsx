@@ -110,8 +110,10 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
   const standing = attendance && d.leave ? standingOf(attendance.rows, d.leave.upcoming, attendance.needed) : null;
   const line = standing && standing.level !== "none" ? { ...standingWords(standing), level: standing.level } : null;
   const pref = (d.today as (ClinicToday & TodayRound) | undefined)?.prefDue;
-  const ask = usePartnerAsks().data?.asks[0];
-  const tasks = dueTasks(useAssignments().data?.items ?? [], now.ms).slice(0, 2);
+  // Every one is asked for, each on its own line.
+  const asks = usePartnerAsks().data?.asks ?? [];
+  const allTasks = dueTasks(useAssignments().data?.items ?? [], now.ms);
+  const tasks = allTasks.slice(0, 2);
   const call = useMyCalls().data?.next;
   const callToday = call?.status === "booked" && todayIST(Date.parse(call.startsAt)) === now.today ? call : null;
   // What the front card asks for already is not said twice.
@@ -131,7 +133,9 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
         </Card>
       ) : null}
       {d.today?.note ? <Notice icon="message">{d.today.note}</Notice> : null}
-      {ask ? <Row icon="people" title={ask.text || `${ask.partner} does not come`} sub="Your answer is needed" to="/clinic/partner" testID="partner-ask" /> : null}
+      {asks.map((ask, i) => (
+        <Row key={ask.id} icon="people" title={ask.text || `${ask.partner} does not come`} sub="Your answer is needed" to={`/clinic/partner?ask=${encodeURIComponent(ask.id)}`} testID={i ? `partner-ask-${i}` : "partner-ask"} />
+      ))}
       {d.question && !(front?.kind === "session" && front.s.id === d.question.sessionId) ? <Row icon="help" title="One question for you" sub={`${d.question.title}. Open until ${onWord(istParts(Date.parse(d.question.until)).date, now.today)}, ${short(istParts(Date.parse(d.question.until)).time)}`} to={sessionHref(d.question.sessionId)} testID="open-question" /> : null}
       {pref && !pref.filled ? <Row icon="calendar" title="Choose your OPD days" sub={openUntil(pref.closesAt, now.today)} to="/clinic/choose" testID="choose-days" /> : null}
       {cases ? (
@@ -147,6 +151,7 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
       {tasks.map((a) => (
         <Row key={a.id} icon="paper" title={a.title === "Your task" ? a.lessonTitle : a.title} sub={a.dueAt ? (a.late ? "This task is late" : `Task due ${dueWord(new Date(Date.parse(a.dueAt) + 60_000).toISOString(), now.today)}`) : "Task, no last day"} tone={a.late ? "problem" : undefined} to={`/assignment/${encodeURIComponent(a.lessonId)}`} testID={`task-${a.id}`} />
       ))}
+      {allTasks.length > 2 ? <Row icon="list" title={`${allTasks.length - 2} more ${allTasks.length === 3 ? "task" : "tasks"} to send`} to="/assignments" testID="more-tasks" /> : null}
       {callToday ? <Row icon="phone" title={`Call with Kavya at ${short(istParts(Date.parse(callToday.startsAt)).time)}`} sub="He calls you" to="/calls" testID="call-today" /> : null}
       {line && line.level !== "serious" ? <Row icon="people" title={line.title} sub={line.sub} tone={line.level === "careful" ? "careful" : undefined} to="/clinic/attendance" testID="miss" /> : null}
       <SpareTime />

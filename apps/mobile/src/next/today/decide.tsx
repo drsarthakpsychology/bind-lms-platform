@@ -63,8 +63,8 @@ export function useDecide(c: Card, d: { now: string; today: string; laterReady: 
 
   const press = (a: CardAction, fill?: Fill): unknown => {
     if (a.method === "GET") {
-      if (c.kind === "concern" || c.kind === "doubtReport") open(`/admin/conversation/${encodeURIComponent(c.about.doubtId ?? "")}`);
-      else if (c.kind === "written") open(`/admin/work/${encodeURIComponent(c.about.answerId)}`);
+      if (c.kind === "concern" || c.kind === "doubtReport") open(`/admin/conversation/${encodeURIComponent(c.about.doubtId ?? "")}?one=1`);
+      else if (c.kind === "written") open(`/admin/work/${encodeURIComponent(c.about.answerId)}?one=1`);
       return;
     }
     if (a.key === "start" && c.kind === "sessionStart") {
@@ -145,28 +145,7 @@ export function useDecide(c: Card, d: { now: string; today: string; laterReady: 
         </Confirm>
       ) : null}
       <Panel open={is("later")} onClose={close} title="Bring it back" testID="later">
-        {(["hour", "evening", "tomorrow"] as const).map((k) => {
-          const x = c.later.find((l) => l.choice === k);
-          if (!x) return null;
-          const word = k === "hour" ? "In 1 hour" : k === "evening" ? "This evening" : "Tomorrow";
-          const time = timeWords(clockOf(x.at));
-          return (
-            <Row
-              key={k}
-              icon={k === "tomorrow" ? "calendar" : k === "evening" ? "night" : "clock"}
-              title={word}
-              sub={time}
-              testID={`later-${k}`}
-              onPress={() => {
-                setPanel(null);
-                putOff(c, x, k === "tomorrow" ? `Back tomorrow at ${time}` : `Back at ${time}`);
-                gone("later");
-              }}
-            />
-          );
-        })}
-        {c.by && !c.later.some((l) => l.choice === "tomorrow") ? <T tone="soft">{`This is needed ${near(dayOf(c.by), nowDay, "by ")} at ${timeWords(clockOf(c.by))}, so it cannot wait ${c.later.length ? "longer" : "any more"}.`}</T> : null}
-        <T v="small">The student sees no change.</T>
+        <LaterRows c={c} today={nowDay} onDone={() => (setPanel(null), gone("later"))} />
       </Panel>
       <Panel open={is("more")} onClose={close} title={c.who?.name ?? "More"} testID="more-panel">
         <Options
@@ -250,6 +229,35 @@ export function Acts({ x, soft, later }: { x: Decide; soft?: boolean; /** Stands
 }
 
 /* ------------------------------------------------------------- panels */
+
+/** When it comes back. On a card, and in the list. */
+export function LaterRows({ c, today, onDone }: { c: Card; today: string; onDone: () => void }) {
+  return (
+    <>
+        {(["hour", "evening", "tomorrow"] as const).map((k) => {
+          const x = c.later.find((l) => l.choice === k);
+          if (!x) return null;
+          const word = k === "hour" ? "In 1 hour" : k === "evening" ? "This evening" : "Tomorrow";
+          const time = timeWords(clockOf(x.at));
+          return (
+            <Row
+              key={k}
+              icon={k === "tomorrow" ? "calendar" : k === "evening" ? "night" : "clock"}
+              title={word}
+              sub={time}
+              testID={`later-${k}`}
+              onPress={() => {
+                onDone();
+                putOff(c, x, k === "tomorrow" ? `Back tomorrow at ${time}` : `Back at ${time}`);
+              }}
+            />
+          );
+        })}
+        {c.by && !c.later.some((l) => l.choice === "tomorrow") ? <T tone="soft">{`This is needed ${near(dayOf(c.by), today, "by ")} at ${timeWords(clockOf(c.by))}, so it cannot wait ${c.later.length ? "longer" : "any more"}.`}</T> : null}
+        <T v="small">The student sees no change.</T>
+    </>
+  );
+}
 
 function DayPanel({ c, today, open: on, onClose, onPick }: { c: Card; today: string; open: boolean; onClose: () => void; onPick: (d: TodayDay) => void }) {
   const free = (c.kind === "needsDay" || c.kind === "dayChange" ? c.about.free : null) ?? [];

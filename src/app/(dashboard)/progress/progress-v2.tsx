@@ -34,7 +34,7 @@ export type ProgressV2Props = {
 /** The page frame: the title shows at once; the body (ProgressV2Body) streams in under it. */
 export function ProgressV2Frame({ children }: { children: React.ReactNode }) {
   return (
-    <PageFrame title="My progress" lead="Private to you and your faculty." area="me" width="default">
+    <PageFrame title="My progress" back={{ href: "/me", label: "Me" }} lead="Private to you and your faculty." area="me" width="default">
       {children}
     </PageFrame>
   );

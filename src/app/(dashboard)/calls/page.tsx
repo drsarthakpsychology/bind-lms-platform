@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 export default async function GetHelpPage({ searchParams }: { searchParams: Promise<{ open?: string }> }) {
   const [res, session, { open }] = await Promise.all([loadMyCalls(), getSession(), searchParams]);
   return (
-    <PageFrame title={HELP_WORDS.title} area="me" width="reading">
+    <PageFrame title={HELP_WORDS.title} back={{ href: "/me", label: "Me" }} area="me" width="reading">
       <GetHelp data={res.ok ? res.data : null} today={localDate(nowMs())} open={open === "call" || open === "problem" ? open : null} actions={{ book: bookMyCall, cancel: cancelMyCall, problem: askDoubt }} draftFor={"profile" in session ? session.profile.id : null} />
     </PageFrame>
   );

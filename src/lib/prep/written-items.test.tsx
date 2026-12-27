@@ -2,6 +2,8 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("next/navigation", async (orig) => ({ ...(await orig<typeof import("next/navigation")>()), usePathname: () => "/", useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }) }));
+
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/flags", () => ({ requireFeature: async () => undefined }));
 vi.mock("@/app/(dashboard)/prep/viewer", () => ({ prepViewer: async () => ({ id: "u1", learner: true }) }));

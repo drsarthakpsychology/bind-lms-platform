@@ -8,6 +8,7 @@ import { initLearnStore, useLearnState } from "@/lib/learn/store";
 import { caseKey } from "@/lib/casebook/key";
 import { FORMAT_LABEL, LEVEL_ORDER, type CaseFormat, type CaseSummary } from "@/lib/casebook/types";
 import { FilterButton, FilterLine } from "@/components/filters/filter-button";
+import { useAddressWord } from "@/lib/filters/address";
 import { useKeptFilter } from "@/lib/filters/kept";
 import { CaseCard } from "./casebook-shelf";
 import { backLinkClass } from "@/components/design-system/back-link";
@@ -26,11 +27,12 @@ export function CasebookIndex({ cases, moduleTitles, serverState, save }: { case
   const st = useLearnState(serverState ?? EMPTY);
   const today = istToday();
   const CASEBOOK = cases;
-  const [q, setQ] = React.useState("");
+  const [q, setQ] = useAddressWord<string>("q", "");
   const [mod, setMod] = useKeptFilter<string>("casebook-topic", "all");
   const [fmt, setFmt] = useKeptFilter<CaseFormat | "all">("casebook-type", "all");
   const [show, setShow] = useKeptFilter<Show>("casebook-show", "all", ["all", "new", "due", "done"]);
-  const [n, setN] = React.useState(PAGE);
+  const [rows, setRows] = useAddressWord<string>("rows", "");
+  const n = Math.max(PAGE, Number(rows) || 0);
 
   const modules = [...new Set(CASEBOOK.map((c) => c.module))].sort((a, b) => (moduleTitles[a] ?? a).localeCompare(moduleTitles[b] ?? b));
   const formats = [...new Set(CASEBOOK.map((c) => c.format))];
@@ -46,7 +48,7 @@ export function CasebookIndex({ cases, moduleTitles, serverState, save }: { case
     return !needle || c.search.includes(needle);
   }).sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || a.title.localeCompare(b.title));
   const startHereId = CASEBOOK.filter((c) => c.level === "Foundation" && !st.lab[caseKey(c.id)]).sort((a, b) => a.title.localeCompare(b.title))[0]?.id;
-  const reset = () => setN(PAGE);
+  const reset = () => setRows("");
   const groups = [
     { id: "show", label: "Show", options: [{ value: "all", label: "All" }, { value: "new", label: "Not played" }, { value: "due", label: "Due again" }, { value: "done", label: "Played" }] },
     { id: "topic", label: "Topic", options: [{ value: "all", label: "All topics" }, ...modules.map((m) => ({ value: m, label: moduleTitles[m] ?? m }))] },
@@ -114,7 +116,7 @@ export function CasebookIndex({ cases, moduleTitles, serverState, save }: { case
       )}
 
       {list.length > n && (
-        <button type="button" onClick={() => setN(n + PAGE)} className="min-h-11 w-full rounded-full border-2 border-foreground bg-card px-5 py-2 text-sm font-bold">
+        <button type="button" onClick={() => setRows(String(n + PAGE))} className="min-h-11 w-full rounded-full border-2 border-foreground bg-card px-5 py-2 text-sm font-bold">
           Show more ({list.length - n} left)
         </button>
       )}

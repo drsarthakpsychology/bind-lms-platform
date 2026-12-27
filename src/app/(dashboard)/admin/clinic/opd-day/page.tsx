@@ -52,7 +52,7 @@ export default async function OpdPage({ searchParams }: { searchParams: Promise<
   const week = typeof sp.week === "string" && isDate(sp.week) ? sp.week : null;
   const inWeek = week ? `${base}&week=${week}` : base;
   return (
-    <AdminPage title="OPD" actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(c) => `/admin/clinic/opd-day?cohort=${c}`} />}>
+    <AdminPage title="OPD" opened={Boolean(sp.student)} actions={<CohortSwitch cohorts={ov.data.cohorts} current={cohortId} hrefFor={(c) => `/admin/clinic/opd-day?cohort=${c}`} />}>
       {days.length && !sp.student ? <OpdWeek days={days} today={today} sessionHref={sessionHref} dayHref={(d, b) => `${base}&date=${d}&batch=${b}#opd-day-title`} canWrite={write} /> : null}
       {days.length && !sp.student ? (
         <OpdWeekWide

@@ -64,7 +64,8 @@ export function QueueNav({
       const href = dir === "next" ? nextHref : dir === "prev" ? prevHref : null;
       if (!href) return;
       e.preventDefault();
-      router.push(href);
+      // Next and Previous take this one's place, so Back goes to the list, not through every one looked at.
+      router.replace(href);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -88,11 +89,11 @@ export function QueueNav({
             {place}
             {left ? <span className="hidden sm:inline">{place ? " · " : ""}{left}</span> : null}
           </span>
-          <Link href={prevHref ?? "#"} aria-disabled={!prevHref || undefined} tabIndex={prevHref ? undefined : -1} aria-keyshortcuts="K ArrowLeft" title="Previous (K)" className={quiet}>
+          <Link replace href={prevHref ?? "#"} aria-disabled={!prevHref || undefined} tabIndex={prevHref ? undefined : -1} aria-keyshortcuts="K ArrowLeft" title="Previous (K)" className={quiet}>
             <span aria-hidden>←</span>
             <span className="sr-only sm:not-sr-only">Previous</span>
           </Link>
-          <Link href={nextHref ?? "#"} aria-disabled={!nextHref || undefined} tabIndex={nextHref ? undefined : -1} aria-keyshortcuts="J ArrowRight" title="Next (J)" className={quiet}>
+          <Link replace href={nextHref ?? "#"} aria-disabled={!nextHref || undefined} tabIndex={nextHref ? undefined : -1} aria-keyshortcuts="J ArrowRight" title="Next (J)" className={quiet}>
             <span className="sr-only sm:not-sr-only">Next</span>
             <span aria-hidden>→</span>
           </Link>

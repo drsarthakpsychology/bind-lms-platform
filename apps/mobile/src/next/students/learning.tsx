@@ -44,7 +44,7 @@ export default function LearningPage() {
               {x.doubts.length ? (
                 <Group title="Doubts and concerns they wrote">
                   <Some items={x.doubts} word={(n) => `Show all ${n}`}>
-                    {(b) => <Row key={b.id} icon="help" title={b.title} sub={b.words} to={config.apiMode === "mock" ? "/admin/messages" : `/admin/conversation/${b.id}`} />}
+                    {(b) => <Row key={b.id} icon="help" title={b.title} sub={b.words} to={config.apiMode === "mock" ? "/admin/messages" : `/admin/conversation/${b.id}?one=1`} />}
                   </Some>
                 </Group>
               ) : null}

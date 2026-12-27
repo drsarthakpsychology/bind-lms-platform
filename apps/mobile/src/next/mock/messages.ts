@@ -33,6 +33,8 @@ function doubts(): Doubt[] {
     doubt("Tara Bose", "Where do I find the sleep diary for my patient?", 40, { body: "The one with the week on one page.", topic: "OPD" }),
     doubt("Rohan Das", "How do I tell low mood from depression?", 4 * D, { status: "solved", topic: "Depression", replies: [reply(TEAM, "Ask three things: how long, how much of the day, and what has stopped. Two weeks or more, most of the day, with loss of interest, points to an episode.", 3 * D)] }),
     doubt("Dev Patel", "Can I use Hindi words in the case paper?", 5 * D, { topic: "Case papers", replies: [reply(TEAM, "Yes. Write what the patient said in their own words, and the meaning in English beside it.", 4 * D + 8 * H)] }),
+    doubt("Isha Verma", "May I write down what the family says?", 2 * H, { body: "The mother told me more than the patient. Does it go into the case?", topic: "First interview" }),
+    doubt("Isha Verma", "What do I wear for the OPD?", 6 * D, { topic: "OPD", replies: [reply(TEAM, "Simple and closed shoes. Your name on the left side.", 5 * D)] }),
     doubt("Om Trivedi", "Who has the answers of last week’s test?", 6 * D, { status: "hidden" }),
   ];
 }

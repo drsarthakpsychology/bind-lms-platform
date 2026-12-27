@@ -9,7 +9,7 @@ const mockBack = jest.fn();
 let mockParams: Record<string, string> = {};
 let mockData: unknown = null;
 jest.mock("@/auth", () => ({ ...jest.requireActual("@/auth"), api: { ...jest.requireActual("@/auth").api, get: jest.fn(async () => mockData), post: (...a: unknown[]) => mockPost(...a) } }));
-jest.mock("expo-router", () => ({ router: { push: jest.fn(), navigate: jest.fn(), setParams: jest.fn(), back: () => mockBack(), replace: jest.fn(), canGoBack: () => true }, useNavigation: () => ({ setOptions: jest.fn(), addListener: () => () => undefined }), usePathname: () => "/admin/queue", useSegments: () => [], useIsFocused: () => true, useLocalSearchParams: () => mockParams }));
+jest.mock("expo-router", () => ({ router: { push: jest.fn(), navigate: jest.fn(), setParams: jest.fn(), back: () => mockBack(), replace: jest.fn(), canGoBack: () => true }, useNavigation: () => ({ setOptions: jest.fn(), addListener: () => () => undefined }), usePathname: () => "/admin/queue", useSegments: () => [], useIsFocused: () => true, useFocusEffect: () => undefined, useLocalSearchParams: () => mockParams }));
 // The PDF itself is not what is tried here.
 jest.mock("@/next/today/pdf", () => ({ usePdf: () => ({ phase: "sample", pages: 1 }), usePage: () => null }));
 // The swipe is not what is tried here.

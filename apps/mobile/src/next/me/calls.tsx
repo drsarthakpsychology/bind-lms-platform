@@ -47,11 +47,13 @@ export function CallsPage() {
   );
 }
 function Past({ d }: { d: MyCalls }) {
+  const [all, setAll] = React.useState(false);
   return (
     <Group title="Before">
-      {d.past.slice(0, 5).map((c) => (
+      {(all ? d.past : d.past.slice(0, 5)).map((c) => (
         <Row key={c.id} icon="phone" title={dayWords(indiaDayOf(c.startsAt))} sub={pastLine(c) || STATUS_WORD[c.status]} />
       ))}
+      {d.past.length > 5 && !all ? <Quiet icon="down" onPress={() => setAll(true)}>{`Show all ${d.past.length}`}</Quiet> : null}
     </Group>
   );
 }

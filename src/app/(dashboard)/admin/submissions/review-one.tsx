@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { useGoUp } from "@/components/navigation/way-back";
 import { QueueNav } from "@/components/admin/queue-nav";
 import { cn } from "@/lib/utils";
 import { Empty, Field, Status, btn, control, link } from "../_v2/kit";
@@ -43,6 +44,7 @@ export function ReviewOne({
   feedback,
   redoCount,
   canWrite,
+  listHref = "/admin/submissions?status=pending",
   prevHref,
   nextHref,
   nextWaitingHref,
@@ -63,6 +65,8 @@ export function ReviewOne({
   feedback: string | null;
   redoCount: number;
   canWrite: boolean;
+  /** The list this was opened from, with its filters. */
+  listHref?: string;
   prevHref: string | null;
   nextHref: string | null;
   /** The next hand-in still waiting for a check (where a decision goes next). */
@@ -72,6 +76,7 @@ export function ReviewOne({
   left?: string;
 }) {
   const router = useRouter();
+  const goUp = useGoUp();
   const [shown, setShown] = React.useState<St>(status);
   const [words, setWords] = React.useState(feedback ?? "");
   const [marks, setMarks] = React.useState(score?.toString() ?? "");
@@ -130,8 +135,9 @@ export function ReviewOne({
       return;
     }
     toast.success(kind === "accept" ? "Accepted." : kind === "redo" ? "Asked to do it again." : "Marked not accepted.");
-    if (nextWaitingHref) router.push(nextWaitingHref);
-    else router.refresh();
+    // The next one takes this one's place, so Back is always the list. After the last one: the list.
+    if (nextWaitingHref) router.replace(nextWaitingHref);
+    else goUp(listHref);
   }
 
   const nothing = !text && !linkUrl && !files.length && !audioPath;

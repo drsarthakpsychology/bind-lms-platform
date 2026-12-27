@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { UpLink, useGoUp } from "@/components/navigation/way-back";
 import { useRouter } from "next/navigation";
 import { ChevronRight, Download, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
@@ -127,6 +128,7 @@ function MissingRow({ m }: { m: ClinicOpdMissingPaper }) {
 export function PaperReview({ paper, list, filters, query, write, actions: given, today }: { paper: ClinicOpdAdminPaper; list: ClinicOpdAdminPaper[]; filters: Filters; query: string | null; write: boolean; actions: PapersActions; today: string }) {
   const actions = useCalm(given);
   const router = useRouter();
+  const goUp = useGoUp();
   const i = list.findIndex((p) => p.id === paper.id);
   const href = (id: string | null) => papersHref({ ...filters, paper: id, q: query });
   const prev = i > 0 ? href(list[i - 1].id) : null;
@@ -157,7 +159,9 @@ export function PaperReview({ paper, list, filters, query, write, actions: given
     setBusy(null);
     if (!r.ok) return setErr(failText(r));
     toast.success(decision === "approve" ? `Accepted. ${paper.name ?? "The student"} was told.` : decision === "changes" ? `Sent back for changes. ${paper.name ?? "The student"} was told.` : `Marked not accepted. ${paper.name ?? "The student"} was told.`);
-    router.push(next ?? back);
+    // The next one takes this one's place, so Back is always the list. After the last one: the list.
+    if (next) router.replace(next);
+    else goUp(back);
     router.refresh();
   }
 
@@ -172,9 +176,9 @@ export function PaperReview({ paper, list, filters, query, write, actions: given
     <div className="flex min-h-[70vh] min-w-0 flex-col gap-4">
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href={back} className="-ml-1 inline-flex min-h-11 items-center px-1 type-small font-semibold text-muted-foreground hover:text-foreground lg:min-h-8">
+          <UpLink href={back} className="-ml-1 inline-flex min-h-11 items-center px-1 type-small font-semibold text-muted-foreground hover:text-foreground lg:min-h-8">
             <span aria-hidden>←</span>&nbsp;All papers
-          </Link>
+          </UpLink>
           <h2 className="type-h2 [overflow-wrap:anywhere]">{paper.name ?? "Student"}</h2>
           <p className="type-small text-muted-foreground">
             {KIND_LABEL[paper.kind]}, visit {dayShort(paper.caseDate)}

@@ -4,7 +4,8 @@ import { View } from "react-native";
 import { useSession } from "@/auth";
 import { chooseBatch } from "@/next/api/focus";
 import { useTodayNow, type Card, type TodayData } from "@/next/api/today";
-import { Arrive, Button, Card as White, Empty, Group, Link, Load, Notice, open, Options, Panel, Row, Screen, Showing, Skeleton, Stack, SwipeRow, T } from "@/next/kit";
+import { useOtherTalks } from "@/next/messages/waits";
+import { Arrive, Button, Card as White, Empty, Group, Link, Load, Notice, open, Options, Panel, Quiet, Row, Screen, Showing, Skeleton, Stack, SwipeRow, T } from "@/next/kit";
 import { Acts, useDecide } from "./decide";
 import { Extra, Face } from "./face";
 import { LiveDeck, deckOf, urgent } from "./live";
@@ -93,6 +94,7 @@ function Waits({ d }: { d: TodayData }) {
   const more = d.counts.waiting - (d.cards.length - cards.length) - 1;
   const asked = d.counts.enquiries ?? 0;
   const lime = !urgent(top);
+  const talks = useOtherTalks();
   return (
     <Stack gap={12}>
       {d.missing.map((m) => (
@@ -108,7 +110,13 @@ function Waits({ d }: { d: TodayData }) {
       ) : d.missing.length ? null : (
         <NothingWaits d={d} />
       )}
-      {next && more > 0 ? <NextRow c={next} d={d} more={more} /> : null}
+      {next && more > 0 ? <NextRow c={next} d={d} /> : null}
+      {next && more > 0 ? (
+        <Quiet icon="list" onPress={() => open("/admin/waiting")} testID="see-list">
+          {`See all ${d.counts.waiting} as a list`}
+        </Quiet>
+      ) : null}
+      {talks ? <Row icon="message" title={plural(talks, "message waits for an answer", "messages wait for an answer")} sub="Doubts, emails and team messages" to="/admin/messages?show=all" testID="talks-row" /> : null}
       {d.later.length || d.done.count ? (
         <Row icon="list" title={[d.done.count ? `${d.done.count} done today` : "", d.later.length ? `${d.later.length} put off` : ""].filter(Boolean).join(", ")} sub="Look again, or take one back" to={`/admin/waiting?tab=${d.done.count ? "done" : "later"}`} testID="done-row" />
       ) : null}
@@ -125,15 +133,14 @@ function Waits({ d }: { d: TodayData }) {
   );
 }
 
-function NextRow({ c, d, more }: { c: Card; d: TodayData; more: number }) {
+function NextRow({ c, d }: { c: Card; d: TodayData }) {
   const b = brief(c, d);
   return (
     <Row
       icon={b.icon}
       title={`Next: ${b.title}`}
       sub={b.sub}
-      more={more > 1 ? <T v="small" tone="word">{`${more} more after this one`}</T> : undefined}
-      to={queueHref()}
+      to={queueHref({ key: c.key })}
       testID="next-row"
     />
   );

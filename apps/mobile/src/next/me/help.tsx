@@ -41,6 +41,7 @@ export function HelpPage() {
   const mine = useDoubts(true).data?.items.filter((d) => d.kind === "complaint") ?? [];
   const [find, setFind] = React.useState("");
   const [all, setAll] = React.useState(false);
+  const [allMine, setAllMine] = React.useState(false);
   const words = find.trim().toLowerCase().split(/\s+/).filter((w) => w.length > 1);
   const list = answers(cfg?.device.changesPerMonth ?? 2).filter((x) => words.every((w) => `${x.q} ${x.a} ${x.more}`.toLowerCase().includes(w)));
   const next = calls?.next;
@@ -59,9 +60,10 @@ export function HelpPage() {
       {early ? null : <Row icon="warn" title="Report a problem" sub="Something is broken or looks wrong" to="/help/problem" testID="help-problem" />}
       {mine.length ? (
         <Group title="What you wrote">
-          {mine.slice(0, 3).map((d) => (
+          {(allMine ? mine : mine.slice(0, 3)).map((d) => (
             <Row key={d.id} icon="message" title={d.title.replace(/^(Message|Problem): /, "")} sub={`${whenWas(d.createdAt).replace(/^./, (x) => x.toUpperCase())}`} more={d.replies ? <Badge tone="good">Kavya answered</Badge> : undefined} to={`/doubt/${d.id}`} />
           ))}
+          {mine.length > 3 && !allMine ? <Quiet icon="down" onPress={() => setAllMine(true)} testID="help-all-mine">{`Show all ${mine.length}`}</Quiet> : null}
         </Group>
       ) : null}
       <Group title="Answers">

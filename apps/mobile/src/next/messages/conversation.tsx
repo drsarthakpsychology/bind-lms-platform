@@ -8,46 +8,59 @@ import { openLink } from "@/lib/open";
 import { adminDetailsLine, findPatientDetailsBy } from "@/lib/patient-details";
 import { pathFromLink } from "@/nav/targets";
 import { TOPICS } from "@/calls/words";
-import { talkCalls, useAudience, useInbox, useStudentMail, useThread } from "@/next/api/messages";
-import { Avatar, BlueCard, Button, Beside, Card, Empty, Field, Group, Icon, KeyValue, Load, Notice, open, Options, Panel, Quiet, Round, Row, say, Screen, Segmented, Stack, T, Ticks, useLook } from "@/next/kit";
+import { talkCalls, useAsked, useAudience, useStudentMail, useThread } from "@/next/api/messages";
+import { Avatar, Badge, BlueCard, Button, Beside, Card, Empty, Field, Group, Icon, KeyValue, Load, Notice, open, Options, Panel, Quiet, Round, Row, say, Screen, Segmented, Stack, T, Ticks, useLook } from "@/next/kit";
 import { gutter, radius } from "@/next/kit/tokens";
 import { goBack } from "@/next/nav/open";
-import { answer, archive, callCancel, callDone, callMissed, isAway, leaveReport, removeUpdate, showTalk, typedKey, useReopen, wayStore, withoutGone } from "./act";
+import { answer, archive, callCancel, callDone, callMissed, isAway, leaveReport, removeUpdate, showTalk, typedKey, useReopen, wayStore } from "./act";
 import { HidePanel } from "./hide-panel";
+import { PutOffPanel } from "./put-off";
 import { TalkRow } from "./talk-row";
+import { bringTalkBack, canPutOff, useTalks } from "./waits";
 import { count, KIND_ICON, Reason, Small, studentPage, useCanSend, ViewOnly } from "./parts";
-import { ago, first, kindWord, names, refOf, since, talkAt, waiting, type Talk } from "./talks";
+import { ago, first, kindWord, names, refOf, since, talkAt, talksFrom, waiting, type Talk } from "./talks";
 import { clockOf, dayIn, dayWords, midDay, phoneWords } from "./when";
 
 /** Read it, answer it, the next one comes. */
 export function ConversationPage() {
-  const p = useLocalSearchParams<{ id: string }>();
+  const p = useLocalSearchParams<{ id: string; one?: string }>();
+  // Chosen from a list, there or among the other questions of this student: after the answer that list is there again.
+  const [one, setOne] = React.useState(p.one === "1");
   const [at, setAt] = React.useState(String(p.id ?? ""));
-  const q = useInbox();
+  const { q, talks: open1 } = useTalks();
   // A student's page opens this one with the number of the student: then it is everything with that person.
   const audience = useAudience();
   const gone = wayStore.use((s) => s.gone);
   useReopen(setAt);
   const all = q.data?.talks ?? [];
   const t = talkAt(all, at);
-  const left = waiting(withoutGone(q.data, gone)).filter((x) => x.key !== t?.key);
+  const left = waiting(open1).filter((x) => x.key !== t?.key);
+  const show = (key: string) => {
+    router.setParams({ id: key });
+    setAt(key);
+  };
+  // The page slides away with the words on it, not with "This is answered already".
+  const [leaving, setLeaving] = React.useState(false);
+  const choose = (key: string) => (setOne(true), show(key));
   const next = () => {
-    const n = left[0];
-    if (!n) return goBack("/admin/messages");
-    router.setParams({ id: n.key });
-    setAt(n.key);
+    const n = one ? undefined : left[0];
+    if (!n) {
+      setLeaving(true);
+      return goBack("/admin/messages");
+    }
+    show(n.key);
   };
   const who = t || !at ? undefined : audience.data?.people.find((x) => x.id === at);
-  if (who) return <WithStudent id={who.id} name={who.name} batch={who.batch} talks={withoutGone(q.data, gone).filter((x) => x.whoId === who.id || x.same.some((s) => s.who === who.name))} />;
-  if (!t || isAway(gone, t)) {
+  if (who) return <WithStudent id={who.id} name={who.name} batch={who.batch} talks={open1.filter((x) => x.whoId === who.id)} />;
+  if (!t || (isAway(gone, t) && !leaving)) {
     const known = refOf(at);
     // A notice can open a doubt that is not in the list yet: ask for it by itself.
-    if (q.data && !t && !audience.isLoading && (known.kind === null || known.kind === "doubt" || known.kind === "concern")) return <Alone key={at} refId={known.ref} />;
+    if (q.data && !t && !audience.isLoading && (known.kind === null || known.kind === "doubt" || known.kind === "concern")) return <Alone key={at} refId={known.ref} choose={choose} />;
     return (
       <Screen title="Conversation" back="/admin/messages" testID="conversation">
         <Load q={q} skeleton="card" what="this conversation">
           {() => (
-            <Empty title="This is answered already" button={left.length ? "Read the next one" : "Back to Messages"} onPress={next}>
+            <Empty title="This is answered already" button={left.length && !one ? "Read the next one" : "Back to Messages"} onPress={next}>
               Or it was deleted. Nothing is left to do here.
             </Empty>
           )}
@@ -55,15 +68,16 @@ export function ConversationPage() {
       </Screen>
     );
   }
-  return t.kind === "call" ? <CallPage key={t.key} t={t} left={left.length} next={next} /> : <Reading key={t.key} t={t} left={left.length} next={next} />;
+  return t.kind === "call" ? <CallPage key={t.key} t={t} left={one ? 0 : left.length} next={next} /> : <Reading key={t.key} t={open1.find((x) => x.key === t.key) ?? t} left={one ? 0 : left.length} next={next} one={one} choose={choose} />;
 }
 
 /** Everything with one student: what waits, what was asked before, what was sent. */
 function WithStudent({ id, name, batch, talks }: { id: string; name: string; batch: string | null; talks: Talk[] }) {
   const mail = useStudentMail(id);
   const write = useCanSend();
-  const now = talks.filter((t) => t.state === "waiting" || t.state === "coming");
-  const old = talks.filter((t) => !now.includes(t));
+  const asked = useAskedTalks(id, name, batch, talks);
+  const now = asked.filter((t) => t.state === "waiting" || t.state === "coming" || t.state === "later");
+  const old = asked.filter((t) => !now.includes(t));
   return (
     <Screen
       title={now.length ? `${first(name)} waits for you` : `Messages with ${first(name)}`}
@@ -80,13 +94,20 @@ function WithStudent({ id, name, batch, talks }: { id: string; name: string; bat
       testID="with-student"
     >
       {now.length ? (
-        <Group title="Waits for an answer">
+        <Group title={now.length > 1 ? `${now.length} wait for an answer` : "Waits for an answer"}>
           {now.map((t) => (
-            <TalkRow key={t.key} t={t} />
+            <TalkRow key={t.key} t={t} one />
           ))}
         </Group>
       ) : null}
-      <Group title="Sent and answered">
+      {old.length ? (
+        <Group title="Answered">
+          {old.map((t) => (
+            <TalkRow key={t.key} t={t} one />
+          ))}
+        </Group>
+      ) : null}
+      <Group title="Sent">
         <Load q={mail} skeleton="rows" what="the messages" empty={old.length ? null : <Empty title="Nothing yet" pose={null}>What you write to each other comes here.</Empty>}>
           {(list) => (
             <Stack gap={8}>
@@ -102,22 +123,62 @@ function WithStudent({ id, name, batch, talks }: { id: string; name: string; bat
             </Stack>
           )}
         </Load>
-        {old.map((t) => (
-          <TalkRow key={t.key} t={t} />
-        ))}
       </Group>
     </Screen>
   );
 }
 
+/** Everything this student asked, each as its own line with its own state: what waits as it stands in the list, the rest from the server. */
+function useAskedTalks(id: string | null, name: string, batch: string | null, talks: Talk[]): Talk[] {
+  const q = useAsked(id);
+  const gone = wayStore.use((s) => s.gone);
+  if (!id) return [];
+  const mine = talks.filter((t) => t.whoId === id);
+  const have = new Set(mine.map((t) => t.key));
+  const more = talksFrom({ doubts: q.data ?? [], batchName: () => batch, people: new Map(), lastAt: () => null, emails: [], reports: [], calls: null, updates: [], teamBatch: () => null, now: 0 }).filter((t) => !have.has(t.key) && !isAway(gone, t));
+  return [...mine, ...more.map((t) => ({ ...t, who: name, whoId: id, same: [] }))];
+}
+
+/** The other questions of the same student. Each can be opened and answered by itself. */
+function AlsoAsked({ t, talks, choose }: { t: Talk; talks: Talk[]; choose: (key: string) => void }) {
+  const all = useAskedTalks(t.whoId, t.who, t.batch, talks).filter((x) => x.key !== t.key && x.state !== "hidden");
+  const order = { waiting: 0, coming: 1, later: 2, answered: 3, hidden: 4 };
+  const list = all.sort((a, b) => order[a.state] - order[b.state] || (a.state === "answered" ? b.at.localeCompare(a.at) : a.at.localeCompare(b.at)));
+  const [more, setMore] = React.useState(false);
+  if (!list.length) return null;
+  const wait = list.filter((x) => x.state !== "answered").length;
+  const shown = more ? list : list.slice(0, Math.max(wait, 3));
+  return (
+    <Group title={wait ? `${first(t.who)} also asked, ${wait} ${wait === 1 ? "waits" : "wait"}` : `${first(t.who)} asked before`}>
+      {shown.map((x) => (
+        <Row
+          key={x.key}
+          icon={KIND_ICON[x.kind]}
+          title={x.kind === "concern" ? "Private concern" : x.title}
+          sub={x.state === "answered" ? ago(x.at) : x.again ? `Waits ${since(x.at)}` : `${kindWord(x)}, waits ${since(x.at)}`}
+          more={<Badge tone={x.state === "answered" ? "good" : x.state === "later" ? "plain" : "word"} icon={x.state === "answered" ? "check" : x.state === "later" ? "clock" : undefined}>{x.state === "answered" ? "Answered" : x.state === "later" ? "Later" : x.again ? "Wrote again" : "New"}</Badge>}
+          end={x.state === "waiting" || x.state === "later" ? <T v="small" tone="word">Answer this one</T> : undefined}
+          onPress={() => choose(x.key)}
+          testID={`also-${x.key}`}
+        />
+      ))}
+      {shown.length < list.length ? (
+        <Quiet icon="down" onPress={() => setMore(true)}>
+          {`Show ${list.length - shown.length} more`}
+        </Quiet>
+      ) : null}
+    </Group>
+  );
+}
+
 /** A doubt that only its number is known of. */
-function Alone({ refId }: { refId: string }) {
+function Alone({ refId, choose }: { refId: string; choose: (key: string) => void }) {
   const q = useThread(refId);
   const d = q.data;
   const t: Talk | null = d
     ? { key: `doubt.${d.id}`, ref: d.id, kind: d.kind === "complaint" ? "concern" : "doubt", who: d.author, whoId: null, batch: null, title: d.kind === "complaint" ? "Private concern" : d.title, line: "", at: d.createdAt, state: d.status === "hidden" ? "hidden" : "waiting", wrong: !!d.place?.wrong, again: false, place: d.place ?? null, same: [] }
     : null;
-  if (t) return <Reading t={t} left={0} next={() => goBack("/admin/messages")} />;
+  if (t) return <Reading t={t} left={0} next={() => goBack("/admin/messages")} one choose={choose} />;
   return (
     <Screen title="Conversation" back="/admin/messages" testID="conversation">
       <Load q={q} skeleton="card" what="this conversation">
@@ -129,12 +190,15 @@ function Alone({ refId }: { refId: string }) {
 
 const titleOf = (t: Talk) => (t.kind === "concern" ? `Private concern from ${first(t.who)}` : t.kind === "report" ? "Someone reported this" : t.kind === "team" ? `${t.title} writes` : t.title);
 
-function Reading({ t, left, next }: { t: Talk; left: number; next: () => void }) {
+function Reading({ t, left, next, one: alone, choose }: { t: Talk; left: number; next: () => void; one: boolean; choose: (key: string) => void }) {
+  const { talks } = useTalks();
+  const [off, setOff] = React.useState(false);
+  const others = t.whoId ? talks.filter((x) => x.whoId === t.whoId && x.key !== t.key && (x.state === "waiting" || x.state === "later")).length : 0;
   const write = useCanSend();
   const isDoubt = t.kind === "doubt" || t.kind === "concern";
   const thread = useThread(isDoubt ? t.ref : null);
   const [text, setText] = React.useState("");
-  const [to, setTo] = React.useState(() => t.same.map((s) => s.ref));
+  const [to, setTo] = React.useState(() => (alone ? [] : t.same.map((s) => s.ref)));
   const [one, setOne] = React.useState(0);
   const [more, setMore] = React.useState(false);
   const [hiding, setHiding] = React.useState(false);
@@ -168,6 +232,8 @@ function Reading({ t, left, next }: { t: Talk; left: number; next: () => void })
     next();
   };
   const menu = [
+    ...(write && canPutOff(t) && t.state === "waiting" ? [{ icon: "clock" as const, title: "Later", sub: "It comes back by itself", onPress: () => (setMore(false), setOff(true)), testID: "put-off" }] : []),
+    ...(t.state === "later" && canPutOff(t) ? [{ icon: "undo" as const, title: "Bring it back now", onPress: () => (setMore(false), bringTalkBack(t)) }] : []),
     ...(t.whoId ? [{ icon: "people" as const, title: `Open ${first(t.who)}’s page`, onPress: () => (setMore(false), open(studentPage(t.whoId!))) }] : []),
     ...(t.kind === "email" && !t.whoId && t.email ? [{ icon: "people" as const, title: "Open their enquiry", onPress: () => (setMore(false), open(`/admin/enquiry/${personKey(t.email!.email)}`)) }] : []),
     ...(write && t.kind === "doubt" && t.state !== "hidden" ? [{ icon: "eye" as const, title: "Hide it from students", sub: "You choose a reason", onPress: () => (setMore(false), setHiding(true)) }] : []),
@@ -205,6 +271,8 @@ function Reading({ t, left, next }: { t: Talk; left: number; next: () => void })
         />
       </Card>
 
+      {others ? <T v="small" tone="word">{`${others} more from ${first(t.who)} ${others === 1 ? "waits" : "wait"}, under this one.`}</T> : null}
+
       {reported ? <Reported t={t} write={write} onHide={() => setHiding(true)} next={next} /> : null}
 
       {t.email ? <Written author={t.who} text={t.email.body} note={t.email.about ? `Answers your email “${t.email.about}”` : undefined} /> : null}
@@ -219,6 +287,7 @@ function Reading({ t, left, next }: { t: Talk; left: number; next: () => void })
               {t.same.length ? (
                 <Group title={`${names(t.same.map((s) => s.who))} asked the same`}>
                   <Ticks items={t.same.map((s) => ({ id: s.ref, title: s.who, sub: s.title }))} on={to} onChange={setTo} testID="same" />
+                  {to.length < t.same.length && t.same.length > 1 ? <Quiet icon="check" onPress={() => setTo(t.same.map((s) => s.ref))} testID="same-all">Tick them all</Quiet> : null}
                   <T v="small">One answer goes to everybody who is ticked. The others stay in the list.</T>
                 </Group>
               ) : null}
@@ -245,7 +314,9 @@ function Reading({ t, left, next }: { t: Talk; left: number; next: () => void })
       ) : write ? null : (
         <ViewOnly />
       )}
+      {t.whoId ? <AlsoAsked t={t} talks={talks} choose={choose} /> : null}
 
+      <PutOffPanel t={off ? t : null} onClose={() => setOff(false)} onDone={next} />
       <Panel open={more} onClose={() => setMore(false)} title={first(t.who)}>
         <Options items={menu} />
       </Panel>

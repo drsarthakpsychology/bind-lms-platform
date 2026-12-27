@@ -149,7 +149,7 @@ export function WorkList() {
                   more={w.state === "sent" ? (w.late ? <Badge tone="careful">Late</Badge> : `Waits ${agoWords(w.at)}`) : <Badge tone={b.tone}>{b.word}</Badge>}
                   picked={picked.length ? picked.includes(w.id) : undefined}
                   onHold={task ? () => flip(w.id) : undefined}
-                  {...(picked.length ? { onPress: () => (task ? flip(w.id) : undefined) } : { to: `/admin/work/${w.id}` })}
+                  {...(picked.length ? { onPress: () => (task ? flip(w.id) : undefined) } : { to: `/admin/work/${w.id}?one=1` })}
                   testID={`work-${w.id}`}
                 />
               );

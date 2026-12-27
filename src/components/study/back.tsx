@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { backTarget } from "@/components/navigation/sections";
+import { UpLink } from "@/components/navigation/way-back";
 import { cn } from "@/lib/utils";
 import { backLinkClass } from "@/components/design-system/back-link";
 
@@ -23,16 +24,16 @@ export function useBack(fallback?: string): { href: string; label: string } {
 /** A Link whose destination is the Back target. */
 export function BackLink({ fallback, ...props }: Omit<React.ComponentProps<typeof Link>, "href"> & { fallback?: string }) {
   const back = useBack(fallback);
-  return <Link {...props} href={back.href} />;
+  return <UpLink {...props} href={back.href} />;
 }
 
 /** The labelled Back button shown at the top of every activity: says where it goes. */
 export function BackPill({ fallback, className }: { fallback?: string; className?: string }) {
   const back = useBack(fallback);
   return (
-    <Link href={back.href} className={cn(backLinkClass, "max-w-[60%]", className)}>
+    <UpLink href={back.href} className={cn(backLinkClass, "max-w-[60%]", className)}>
       <ArrowLeft className="size-4 shrink-0" aria-hidden />
       <span className="min-w-0 truncate">{back.label}</span>
-    </Link>
+    </UpLink>
   );
 }

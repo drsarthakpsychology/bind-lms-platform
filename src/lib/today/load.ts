@@ -155,11 +155,24 @@ export async function loadToday(me: Profile, cohort: string | null, now: number,
     return { start, from, free, leaves: r.leaves && bal ? { uses: r.leaves.uses, used: bal.used, allowance: bal.allowance, over: r.leaves.over } : null, partners: together && [...new Set(r.about.opdDays.flatMap((d) => together.get(d) ?? []))] };
   }
 
+  /** Every page of them: the reader gives 200 at a time, newest first. */
+  async function waitingPapers(cohortId: string) {
+    const read = (cursor: string | null) => listPapers(db, me, { cohort: cohortId, student: null, q: null, from: null, to: null, state: "waiting", kind: null, cursor }, now);
+    const first = await read(null);
+    const papers = [...first.papers];
+    for (let next = first.cursor; next; ) {
+      const page = await read(next);
+      papers.push(...page.papers);
+      next = page.cursor;
+    }
+    return { papers };
+  }
+
   async function paperCards(c: TodayBatch): Promise<void> {
     const made = await part(["paper"], c, async () => {
       const [visits, offline] = await Promise.all([
         adminVisitCases(db, me, c.id, now),
-        listPapers(db, me, { cohort: c.id, student: null, q: null, from: null, to: null, state: "waiting", kind: null, cursor: null }, now).catch((e: unknown) => {
+        waitingPapers(c.id).catch((e: unknown) => {
           if (e instanceof ApiFail && e.code === "unavailable") return null;
           throw e;
         }),
