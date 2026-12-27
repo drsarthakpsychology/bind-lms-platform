@@ -119,26 +119,20 @@ export async function saveHeldUp(db: Db, userId: string, b: HeldUpBody, now: num
   return mine;
 }
 
-/** A notice (and phone notice) to every admin, with the Travel page to open. Saving never fails because of it. */
-async function tellAdminsHeldUp(db: Db, userId: string, b: HeldUpBody): Promise<void> {
+/** One line (and phone notice) to every admin about this student. Saving never fails because of it. */
+export async function tellAdminsOf(db: Db, userId: string, line: (who: string) => { title: string; text: string }, link: string, linkLabel: string): Promise<void> {
   try {
-    const [admins, me, c] = await Promise.all([
-      db.from("profiles").select("id").in("role", ["admin", "view_admin"]).neq("status", "blocked"),
-      db.from("profiles").select("name").eq("id", userId).maybeSingle(),
-      studentCohort(db, userId, null),
-    ]);
+    const [admins, me] = await Promise.all([db.from("profiles").select("id").in("role", ["admin", "view_admin"]).neq("status", "blocked"), db.from("profiles").select("name").eq("id", userId).maybeSingle()]);
     const who = String((me.data as { name?: string | null } | null)?.name ?? "").trim() || "A student";
-    await notifyClinic({
-      userIds: ((admins.data ?? []) as { id: string }[]).map((a) => a.id).filter((id) => id !== userId),
-      title: `${who} is held up`,
-      text: `${who} will reach at ${b.newTime}. Reason: ${b.reason}.${b.note ? ` ${b.note}` : ""}`,
-      sentBy: userId,
-      link: `/admin/clinic/travel${c ? `?cohort=${c.cohortId}` : ""}`,
-      linkLabel: "See who is held up",
-    });
+    await notifyClinic({ userIds: ((admins.data ?? []) as { id: string }[]).map((a) => a.id).filter((id) => id !== userId), ...line(who), sentBy: userId, link, linkLabel });
   } catch {
-    // The report is saved and shows on admin Today; a missed notice must not undo it.
+    // What they said is saved and shows on the admin's page; a missed notice must not undo it.
   }
+}
+
+async function tellAdminsHeldUp(db: Db, userId: string, b: HeldUpBody): Promise<void> {
+  const c = await studentCohort(db, userId, null).catch(() => null);
+  await tellAdminsOf(db, userId, (who) => ({ title: `${who} is held up`, text: `${who} will reach at ${b.newTime}. Reason: ${b.reason}.${b.note ? ` ${b.note}` : ""}` }), `/admin/clinic/travel${c ? `?cohort=${c.cohortId}` : ""}`, "See who is held up");
 }
 
 /** How many of the batch say they are held up today: the row on admin Today, same people as the Travel page. */

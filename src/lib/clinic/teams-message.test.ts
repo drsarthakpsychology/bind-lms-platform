@@ -56,7 +56,7 @@ beforeEach(() => {
 });
 
 describe("messageTeam", () => {
-  it("resolves every member and sends one notice, in-app + email", async () => {
+  it("resolves every member and sends one notice, in the app, and an email only when asked", async () => {
     seed();
     h.sendNotifications.mockResolvedValueOnce(OK(3));
     const r = await messageTeam(clinicDb(), { cohortId: COHORT, teamId: TEAM, text: "Please bring your case log book." }, ADMIN_ID);
@@ -65,9 +65,12 @@ describe("messageTeam", () => {
       title: "Your OPD team: Team Cortex",
       type: "message",
       sentBy: ADMIN_ID,
-      alsoEmail: true,
+      alsoEmail: false,
     }));
     expect(r).toEqual({ notified: 3, failed: 0, total: 3 });
+    // An email too only when the admin switched it on.
+    await messageTeam(clinicDb(), { cohortId: COHORT, teamId: TEAM, text: "Please bring your case log book.", alsoEmail: true }, ADMIN_ID);
+    expect((h.sendNotifications.mock.lastCall as unknown[])[0]).toMatchObject({ alsoEmail: true });
   });
 
   it("uses the subject as the title when one is given", async () => {

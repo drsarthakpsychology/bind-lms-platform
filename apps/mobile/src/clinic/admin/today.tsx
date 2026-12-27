@@ -2,14 +2,16 @@ import { CalendarClock, CalendarDays, CalendarOff, ChartColumn, ClipboardList, H
 import * as React from "react";
 import { View } from "react-native";
 
+import { useLastAnswer } from "@/api/choice";
+import { waitsForInternet } from "@/api/online";
 import { go } from "@/api/prefetch";
 import { useAdminAction, useRefreshAdmin } from "@/admin/api";
 import { useAdminRole } from "@/admin/role";
-import { EmptyState, Group, Locked, Panel, Screen, Tiles } from "@/admin/ui";
+import { EmptyState, Group, Locked, NotLoaded, Panel, Screen, Tiles } from "@/admin/ui";
 import { Button, Field, IconDot, Row, Sheet, T } from "@/ds";
 import { Enter } from "@/motion";
 import { space, useTheme } from "@/theme";
-import { adminClinicCalls, cohortStore, useAdminClinicToday, useSessionMonth } from "../api";
+import { adminClinicCalls, cohortStore, useAdminClinicToday, useBatchShown, useSessionMonth } from "../api";
 import { ClinicDaySkeleton, ClinicLoaded, Pills } from "./kit";
 import { SearchBox, SmallButton } from "@/admin/kit";
 import { addDays, dateLabel, isOpdKind, minutesOf, rangeLabel, relDay, sessionTitle } from "../logic";
@@ -248,7 +250,10 @@ export function AdminClinicScreen() {
   const [day, setDay] = React.useState<string | undefined>(undefined);
   const q = useAdminClinicToday(day);
   // Opens on today; the next sessions are under Coming up, and Calendar picks another day.
-  const first = q.data;
+  // The batches, the picked day and today's date stay while another batch or day loads; its sessions and counts never do.
+  const first = useLastAnswer(q.data);
+  const batch = useBatchShown(q.data);
+  const other = first && day && day !== first.today ? day : null;
   const { refresh, refreshing } = useRefreshAdmin();
   const [note, setNote] = React.useState(false);
   const [adding, setAdding] = React.useState<"new" | "next" | null>(null);
@@ -264,27 +269,27 @@ export function AdminClinicScreen() {
   const soon = useSessionMonth(t0 ? addDays(t0, 1) : "", t0 ? addDays(t0, 14) : "", !!t0);
   return (
     <Screen tab title="Clinic" lead={first ? dateLabel(first.today, true) : undefined} testID="admin-clinic" onRefresh={refresh} refreshing={refreshing}>
+      {/* Which batches are here: "Batches I see" on the Cohorts screen (the server leaves the rest out). */}
+      {first && first.cohorts.length > 1 ? <Pills label="Batch" value={batch} onChange={(id) => cohortStore.set({ id })} options={first.cohorts} testID="clinic-cohort" /> : null}
+      {first && other ? (
+        <View style={{ gap: space[1] }}>
+          <T v="bodyStrong" num testID="clinic-day-label" accessibilityLiveRegion="polite">
+            {relDay(other, first.today) === dateLabel(other) ? dateLabel(other, true) : `${relDay(other, first.today)}, ${dateLabel(other)}`}
+          </T>
+          <SmallButton label="Show today" onPress={() => setDay(undefined)} testID="clinic-show-today" />
+        </View>
+      ) : null}
       <ClinicLoaded admin q={q} what="today's sessions" skeleton={<ClinicDaySkeleton />}>
         {(d) => {
           const live = d.sessions.filter((s) => s.status !== "cancelled");
           const isToday = d.date === d.today;
           const cur = isToday ? currentSession(d.sessions) : null;
           const sum = (k: "expected" | "in" | "out" | "missing" | "late" | "leave") => live.reduce((n, s) => n + s.counts[k], 0);
-          // Which batches are here: "Batches I see" on the Cohorts screen (the server leaves the rest out).
-          const pick = d.cohorts;
           const next = (soon.data ?? []).filter((s) => s.status !== "cancelled" && s.date > d.today).slice(0, 5);
           return (
             <View style={{ gap: space[5] }}>
+              {/* Under the batches: they never move when the banner goes with its batch. */}
               {isToday ? <StartBanner sessions={d.sessions} today={d.today} /> : null}
-              {pick.length > 1 ? <Pills label="Batch" value={d.cohortId} onChange={(id) => cohortStore.set({ id })} options={pick} testID="clinic-cohort" /> : null}
-              {!isToday ? (
-                <View style={{ gap: space[1] }}>
-                  <T v="bodyStrong" num testID="clinic-day-label" accessibilityLiveRegion="polite">
-                    {relDay(d.date, d.today) === dateLabel(d.date) ? dateLabel(d.date, true) : `${relDay(d.date, d.today)}, ${dateLabel(d.date)}`}
-                  </T>
-                  <SmallButton label="Show today" onPress={() => setDay(undefined)} testID="clinic-show-today" />
-                </View>
-              ) : null}
               <Group title={isToday ? "Today" : `Sessions on ${dateLabel(d.date)}`} count={d.sessions.length || undefined}>
                 {d.sessions.length ? (
                   d.sessions.map((s, i) => (
@@ -333,6 +338,10 @@ export function AdminClinicScreen() {
                       <Row key={s.id} title={sessionTitle(s)} meta={`${dateLabel(s.date)}, ${rangeLabel(s.start, s.end)}`} onPress={() => openSession(s.id)} testID={`clinic-soon-${s.id}`} />
                     ))}
                   </Panel>
+                </Group>
+              ) : isToday && (waitsForInternet(soon) || soon.isError) ? (
+                <Group title="Coming up">
+                  <NotLoaded q={soon} what="the next sessions" />
                 </Group>
               ) : null}
               {isToday ? <Group title="Note to students">

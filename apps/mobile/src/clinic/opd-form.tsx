@@ -1,11 +1,13 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type UseQueryResult } from "@tanstack/react-query";
 import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
-import { Button, Stone, SwitchRow, T, toast } from "@/ds";
+import { waitsForInternet } from "@/api/online";
+import { Button, Stone, SwitchRow, T, toast, WaitingForInternet } from "@/ds";
 import { Shell } from "@/forms/kit";
 import { KitForm, StepFooter, type Hows, type StepBar } from "@/forms/kit-form";
+import { LoadSwap } from "@/motion";
 import { space } from "@/theme";
 import { clinicKeys } from "./api";
 import { AwayCalendar } from "./away-calendar";
@@ -32,6 +34,19 @@ import { TellAdmin } from "./tell-admin";
 export { StepFooter, type StepBar };
 
 type Team = (W.ClinicMyTeam & { mode?: "rotation" | "round" }) | null | undefined;
+
+/**
+ * The form needs the round and the team before its first question. Until both are here: the loading
+ * shape, or without internet the usual offline line (never grey for ever, never a form with questions missing).
+ */
+export function OpdFormGate({ round, team, skeleton, children }: { round: UseQueryResult<unknown>; team: UseQueryResult<unknown>; skeleton: React.ReactNode; children: React.ReactNode }) {
+  const offline = [round, team].filter(waitsForInternet);
+  return (
+    <LoadSwap ready={offline.length > 0 || (!round.isPending && !team.isPending)} skeleton={skeleton}>
+      {offline.length ? <WaitingForInternet onRetry={() => offline.forEach((q) => void q.refetch())} /> : children}
+    </LoadSwap>
+  );
+}
 
 /** The calls the form uses (the real ones by default; tests pass their own). */
 export const DEFAULT_DEPS: SubmitDeps = {

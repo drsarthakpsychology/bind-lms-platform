@@ -143,6 +143,52 @@ export const STEPS: readonly Step[] = [
       { table: "clinic_team_replies", columns: "id" },
     ],
   },
+  {
+    id: "admin-today",
+    title: "Your Today in the new app",
+    turnsOn: "Things you put off come back on time, and a notice waits ten seconds so Undo can stop it.",
+    file: "2026_12_26_admin_today.sql",
+    probes: [
+      { table: "admin_today_later", columns: "item_key" },
+      { table: "notice_holds", columns: "id" },
+    ],
+  },
+  {
+    id: "day-life",
+    title: "The OPD day and leaving a class",
+    turnsOn: "Students can tap reached, left and running late on their OPD day, and leave a class with one tap. Adds a switch, off at first, so OPD present needs accepted papers.",
+    file: "2026_12_26_day_life.sql",
+    probes: [
+      { table: "clinic_day_taps", columns: "day" },
+      { table: "clinic_session_leaves", columns: "session_id" },
+      { table: "clinic_opd_settings", columns: "opd_papers_first" },
+    ],
+  },
+  {
+    id: "server-day",
+    title: "Reflections, OPD info and the question after a session",
+    turnsOn: "Three answers for each case, what to bring and the way to the room, asking the travel partner, missing papers by themselves, and one question after a session. Every switch starts off.",
+    file: "2026_12_26_server_day.sql",
+    probes: [
+      { table: "clinic_reflections", columns: "id" },
+      { table: "clinic_opd_info", columns: "id" },
+      { table: "clinic_partner_asks", columns: "id" },
+      { table: "clinic_session_questions", columns: "session_id" },
+      { table: "clinic_opd_settings", columns: "reflections_on" },
+    ],
+  },
+  {
+    id: "live",
+    title: "Changes at once, messages for tomorrow and new points",
+    turnsOn: "Phones and the website see a change within about 10 seconds. A message can go tomorrow at 9 or ask for \"I have read it\". Sessions get a kind, and joining online works. The new points are counted beside the old ones.",
+    file: "2026_12_27_live.sql",
+    probes: [
+      { table: "live_marks", columns: "scope" },
+      { table: "message_schedule", columns: "id" },
+      { table: "weekly_points_v2", columns: "week" },
+      { table: "clinic_sessions", columns: "sort" },
+    ],
+  },
 ];
 
 type DbError = { code?: string; message?: string } | null | undefined;

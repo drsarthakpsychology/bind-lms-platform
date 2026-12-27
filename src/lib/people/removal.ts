@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { audit } from "@/lib/auth/audit";
-import { allRows } from "@/lib/db/all-rows";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { isHiddenAccount } from "./hidden";
 import { isOwnSubmissionPath, submissionPrefix } from "@/lib/media/submission-paths";
 import {
@@ -131,8 +131,19 @@ export async function removeAccess(db: RemovalDb, actor: Actor & { email?: strin
   const ban = await db.auth.admin.updateUserById(targetId, { ban_duration: BAN_FOREVER });
   if (ban.error) console.error("removal: sign-in ban failed (the block still stops them):", ban.error.message);
   await signOutPhones(db, targetId, at);
+  if (target!.role === "student") await freeOpdDays(db, targetId, actor.id, now);
   await audit(db as never, { action: "person.access_removed", targetType: "profile", targetId, details: { email: target!.email ?? null, role: target!.role, note: removalNote(removedReason(note)) }, actor: who(actor) });
   return { error: null };
+}
+
+/** Their coming OPD days are free, the travel partners are told, and the seats show as freed. Never stops the removal. */
+async function freeOpdDays(db: RemovalDb, id: string, actor: string, now: Date): Promise<void> {
+  try {
+    const { daysAhead, studentLeft } = await import("@/lib/clinic/student-left");
+    await studentLeft(db as never, await daysAhead(db as never, id, now.getTime()), actor, now.getTime());
+  } catch (e) {
+    console.warn("removal: OPD days not freed:", e instanceof Error ? e.message : e);
+  }
 }
 
 /** Restore access after a removal. A deleted account can never be restored. */
@@ -203,7 +214,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
   ...[
     "progress", "learn_progress", "learn_events", "answer_history", "answer_reviews", "written_answers", "review_cards", "card_reviews", "skill_state", "learn_saves", "study_marks",
     "library_notes", "confusions", "hint_ledger", "xp_ledger", "placement", "streaks", "streak_repairs",
-    "league_weeks", "standing_snapshots", "weekly_points", "leaderboard_prefs", "ratings", "tip_dismissals", "attention_checks", "checkins", "competency_events",
+    "league_weeks", "standing_snapshots", "weekly_points", "weekly_points_v2", "answer_weeks", "leaderboard_prefs", "ratings", "tip_dismissals", "attention_checks", "checkins", "competency_events",
     "supervision_entries", "corpus_dictations", "page_visits", "psych_user_acknowledgements", "ai_case_flags",
     "prep_answers", "prep_mock_attempts", "prep_interview_sessions", "prep_seen", "prep_profile",
     "quiz_attempts", "sct_attempts", "osce_attempts", "mse_attempts", "formulation_attempts", "sim_interview_grades", "sim_scores",
@@ -211,7 +222,7 @@ export const DELETE_PLAN: readonly PlanStep[] = [
     "clinic_online_marks", "clinic_online_requests", "clinic_attendance", "clinic_case_logs", "clinic_case_extras", "clinic_case_quotas", "clinic_day_requests", "clinic_leave_requests",
     "clinic_leave_allowances", "clinic_leave_allowance_log", "clinic_opd_assignments", "clinic_opd_prefs", "clinic_team_members", "clinic_phone_sharing",
     // Their place in batches, courses and the OPD plan: without these a deleted person still counted and showed as a nameless row.
-    "cohort_members", "course_enrollments", "lesson_grants", "access_blocks", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_pairs", "clinic_travel", "clinic_opd_away", "clinic_opd_away_ranges",
+    "cohort_members", "course_enrollments", "lesson_grants", "access_blocks", "clinic_opd_students", "clinic_opd_student_staff", "clinic_opd_pairs", "clinic_travel", "clinic_day_taps", "clinic_session_leaves", "clinic_session_joins", "clinic_reflections", "clinic_partner_asks", "clinic_paper_waits", "clinic_session_answers", "clinic_opd_first_seen", "clinic_opd_away", "clinic_opd_away_ranges",
     "clinic_opd_round_prefs", "clinic_opd_round_invites", "clinic_opd_extra_interests", "clinic_opd_email_sends", "clinic_opd_events", "clinic_case_papers", "clinic_case_records", "clinic_attendance_removed",
     "cohort_goal_progress", "quest_progress", "practice_chains", "voice_metrics", "voice_sessions", "sct_panel_members",
   ].map((table) => ({ group: "learning" as const, table, col: "user_id" })),
@@ -591,6 +602,9 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
   // Batches whose OPD plan loses a person are worked out again by the planner.
   const batches = (await readRows<{ cohort_id: string }>(db.from("cohort_members").select("cohort_id").eq("user_id", targetId), "cohort_members", failed)) ?? [];
 
+  // Their coming OPD days first, while the rows are still there to say which. A whole batch that goes has nobody to tell.
+  if (!opts.placeLast) await freeOpdDays(db, targetId, actor.id, opts.now ?? new Date());
+
   // 3. Case paper files first (their rows hold the only address of the file), then their rows (the plan above), assignment files, practice conversations.
   const papersGone = await deleteCasePapers(db, targetId, failed, opts.deletePaperFile);
   for (const p of DELETE_PLAN) {
@@ -811,9 +825,33 @@ export async function loadRemovalData(db: RemovalDb, me: { id: string }): Promis
   }
   people.sort((a, b) => a.name.localeCompare(b.name));
 
-  const rq: Res<Row[] | null> = await db.from("app_deletion_requests").select("id, user_id, email, reason, status, created_at, handled_at").order("created_at", { ascending: false }).limit(500);
+  const rq: Res<Row[] | null> = await db.from("app_deletion_requests").select(REQUEST_COLS).order("created_at", { ascending: false }).limit(500);
   const requestsReady = !(rq.error && tableMissing(rq.error));
-  const requests: RemovalRequest[] = (rq.error ? [] : (rq.data ?? [])).map((r) => {
+  return { people, requests: requestsOf(rq.error ? [] : (rq.data ?? []), byId, certs), requestsReady, activeSupers: supers };
+}
+
+/** The deletion requests nobody answered, oldest first, without loading everybody (admin Today). None before the table exists; a read that fails is an error. */
+export async function openDeletionRequests(db: RemovalDb): Promise<RemovalRequest[]> {
+  const rq: Res<Row[] | null> = await db.from("app_deletion_requests").select(REQUEST_COLS).eq("status", "open").order("created_at").limit(500);
+  if (rq.error && tableMissing(rq.error)) return [];
+  if (rq.error) throw new Error(rq.error.message ?? "deletion requests read failed");
+  const ids = [...new Set((rq.data ?? []).map((r) => String(r.user_id)))];
+  if (!ids.length) return [];
+  const [pr, cr] = await Promise.all([
+    allRowsIn<Row>(ids, (c) => db.from("profiles").select(PROFILE_COLS).in("id", c).order("id")),
+    allRowsIn<Row>(ids, (c) => db.from("credentials").select("id, user_id").eq("type", "certificate").eq("status", "issued").in("user_id", c).order("id")),
+  ]);
+  if (pr.error || cr.error) throw new Error((pr.error ?? cr.error)!.message ?? "profiles read failed");
+  const byId = new Map((pr.data ?? []).filter((p) => !isHiddenAccount(p as { email?: string | null; is_test?: boolean | null })).map((p) => [String(p.id), p]));
+  const certs = new Map<string, number>();
+  for (const c of cr.data ?? []) certs.set(String(c.user_id), (certs.get(String(c.user_id)) ?? 0) + 1);
+  return requestsOf(rq.data ?? [], byId, certs);
+}
+
+const REQUEST_COLS = "id, user_id, email, reason, status, created_at, handled_at";
+
+function requestsOf(rows: readonly Row[], byId: ReadonlyMap<string, Row>, certs: ReadonlyMap<string, number>): RemovalRequest[] {
+  return rows.map((r) => {
     const p = byId.get(String(r.user_id));
     const gone = !p || removalOf(p as Target) === "deleted";
     return {
@@ -831,7 +869,6 @@ export async function loadRemovalData(db: RemovalDb, me: { id: string }): Promis
     };
   // A deleted person is never listed again, not even as a finished request.
   }).filter((r) => !r.accountGone);
-  return { people, requests, requestsReady, activeSupers: supers };
 }
 
 /** Ids of removed and deleted accounts, for hiding them from students' lists. */

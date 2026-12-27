@@ -3,16 +3,17 @@ import * as React from "react";
 import { View } from "react-native";
 
 import type * as W from "@/api/contract";
+import { useLastAnswer } from "@/api/choice";
 import { go } from "@/api/prefetch";
 import { useRefreshAdmin } from "@/admin/api";
 import { byName, type FindChip } from "@/admin/find";
-import { FinderLink, ListFinder, useListFind } from "@/admin/finder";
+import { FinderLink, ListFinder, useListFind, type ListFind } from "@/admin/finder";
 import { FilterChips, Notice, Quiet, SmallButton, Tag } from "@/admin/kit";
 import { useAdminRole } from "@/admin/role";
 import { EmptyState, Group, Panel, Pinned, Screen, SlotRows } from "@/admin/ui";
 import { Button, Row, Sheet, T, screenList } from "@/ds";
 import { space } from "@/theme";
-import { cohortStore } from "../api";
+import { cohortStore, useBatchShown } from "../api";
 import { dateLabel } from "../logic";
 import type { OpdPlan } from "../contract";
 import { BOARD_LISTS, boardMeta, LIST_NAME, offWords, seatShort, type Board } from "../plan";
@@ -25,6 +26,7 @@ import { PersonPhoto } from "@/person/photos";
 /** The calm state before the OPD planning database update (or on an older server). */
 export const BOARD_OFF = { title: "OPD planning is not set up yet", body: "The board starts working here once the OPD planning database update is run. The other OPD tools work as before." };
 
+const NO_ROWS: W.ClinicOpdBoardRow[] = [];
 const person = (r: W.ClinicOpdBoardRow) => ({ name: r.name, roll: r.roll });
 /** Everyone, then the eight lists (the website's board has the same ones). Links open on one with `?show=`. */
 export const BOARD_CHIPS: FindChip<W.ClinicOpdBoardRow>[] = [{ id: "all", label: "Everyone" }, ...BOARD_LISTS.map((l) => ({ id: l, label: LIST_NAME[l], test: (r: W.ClinicOpdBoardRow) => r.lists.includes(l) }))];
@@ -103,25 +105,15 @@ function WeekView({ free }: { free: Board["free"] }) {
   );
 }
 
-function BoardBody({ b, show }: { b: Board; show: string | null }) {
+function BoardBody({ b, find }: { b: Board; find: ListFind<W.ClinicOpdBoardRow> }) {
   const { canWrite: superAdmin } = useAdminRole();
   const canAct = superAdmin && b.canWrite && !b.readOnly;
-  const find = useListFind({ items: b.rows, person, chips: BOARD_CHIPS, initial: { chip: show } });
   const rows = React.useMemo(() => [...find.rows].sort(byName), [find.rows]);
   const typing = !!find.query.trim();
-  const toReview = b.rows.reduce((n, r) => n + r.papers.toReview, 0);
-  const live = b.cohorts.filter((c) => !c.completed);
-  const done = b.cohorts.filter((c) => c.completed);
   return (
     <View style={{ gap: space[5] }}>
-      <Pinned>
-        <ListFinder find={find} chips={BOARD_CHIPS} placeholder="Find a student" label="Find a student by name or roll number" testID="board-find" right={<FinderLink label={toReview ? `Case PDFs to accept: ${toReview}` : "Case PDFs"} onPress={() => go("/admin/clinic/papers")} testID="board-papers" />} />
-      </Pinned>
       {typing ? null : (
         <>
-          {b.cohorts.length > 1 ? (
-            <FilterChips label="Batch" value={b.cohortId} onChange={(id) => cohortStore.set({ id })} testID="board-cohort" options={[...live, ...done].map((c) => ({ id: c.id, name: c.completed ? `${c.name} (completed)` : c.name }))} />
-          ) : null}
           {b.readOnly ? <Notice testID="board-readonly">This batch has ended, so it is view only. Reopen the batch to change anything.</Notice> : null}
           {b.proposal ? (
             <Notice tone="warn" testID="board-proposal-waiting" action={<SmallButton label="Look at it" onPress={() => go("/admin/clinic/rules")} testID="board-proposal-open" />}>
@@ -173,10 +165,25 @@ export function AdminOpdBoardScreen() {
   const q = useBoard();
   const { refresh, refreshing } = useRefreshAdmin();
   const params = useLocalSearchParams<{ show?: string }>();
+  const b = q.data?.ready ? q.data : null;
+  // The finder and the batches stay while another batch loads; its students and counts never do.
+  const seen = useLastAnswer(q.data);
+  const last = seen?.ready ? seen : null;
+  const batch = useBatchShown(b);
+  const find = useListFind({ items: b?.rows ?? NO_ROWS, person, chips: BOARD_CHIPS, initial: { chip: typeof params.show === "string" ? params.show : null } });
+  const toReview = b?.rows.reduce((n, r) => n + r.papers.toReview, 0) ?? 0;
   return (
     <Screen listSlot testID="admin-opd-board" title="OPD board" onRefresh={refresh} refreshing={refreshing}>
-      <ClinicLoaded admin q={q} what="the OPD board" skeleton={<ClinicListSkeleton search chips rows={6} />}>
-        {(d) => (d.ready ? <BoardBody b={d} show={typeof params.show === "string" ? params.show : null} /> : <EmptyState {...offWords(d.why, BOARD_OFF)} testID="board-off" />)}
+      {last ? (
+        <Pinned>
+          <ListFinder find={find} chips={BOARD_CHIPS} loading={!b} placeholder="Find a student" label="Find a student by name or roll number" testID="board-find" right={<FinderLink label={toReview ? `Case PDFs to accept: ${toReview}` : "Case PDFs"} onPress={() => go("/admin/clinic/papers")} testID="board-papers" />} />
+        </Pinned>
+      ) : null}
+      {last && last.cohorts.length > 1 && !find.query.trim() ? (
+        <FilterChips label="Batch" value={batch ?? ""} onChange={(id) => cohortStore.set({ id })} testID="board-cohort" options={[...last.cohorts.filter((c) => !c.completed), ...last.cohorts.filter((c) => c.completed)].map((c) => ({ id: c.id, name: c.completed ? `${c.name} (completed)` : c.name }))} />
+      ) : null}
+      <ClinicLoaded admin q={q} what="the OPD board" skeleton={<ClinicListSkeleton search={!last} chips={!last} rows={6} />}>
+        {(d) => (d.ready ? <BoardBody b={d} find={find} /> : <EmptyState {...offWords(d.why, BOARD_OFF)} testID="board-off" />)}
       </ClinicLoaded>
     </Screen>
   );

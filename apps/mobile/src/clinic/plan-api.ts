@@ -104,7 +104,7 @@ export const boardQo = {
 
 export function useBoard() {
   cohortStore.use((s) => s.id);
-  return useQuery({ ...boardQo.board(), placeholderData: (prev) => prev });
+  return useQuery(boardQo.board());
 }
 export function useOpdWeek(enabled = true) {
   cohortStore.use((s) => s.id);
@@ -128,7 +128,7 @@ export function useStudentCases(userId: string, enabled = true) {
 }
 export function useAdminPapers(q: PaperQuery) {
   cohortStore.use((s) => s.id);
-  return useQuery({ ...boardQo.papers(q), placeholderData: (prev) => prev });
+  return useQuery(boardQo.papers(q));
 }
 
 export const boardCalls = {

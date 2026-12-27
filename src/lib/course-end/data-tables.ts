@@ -65,6 +65,13 @@ export const DATA_GROUPS: readonly DataGroup[] = [
       t("clinic_opd_away_ranges", "OPD leave"),
       t("clinic_day_requests", "Requests to change a day"),
       t("clinic_travel", "Travel for your OPD days", { order: "day" }),
+      t("clinic_day_taps", "Reached, left and running late on your OPD days", { order: "day", not: ["keys", "rev"] }),
+      t("clinic_session_leaves", "Classes you left with the Leave button", { order: "session_id", only: ["left_at", "early", "reason", "decision", "decided_at"] }),
+      t("clinic_session_joins", "Classes you opened online", { order: "session_id" }),
+      // The words are about a patient, so only when it was written.
+      t("clinic_reflections", "Reflections you wrote", { only: ["late", "written_at", "changed_at"] }),
+      t("clinic_partner_asks", "Come alone or move too", { only: ["date", "batch", "answer", "answered_at"] }),
+      t("clinic_session_answers", "Your answers after a session", { order: "session_id", only: ["answer", "skipped", "answered_at"] }),
       t("clinic_opd_assignments", "OPD days"),
       t("clinic_opd_extra_interests", "Extra OPD days you asked for", { order: "extra_id" }),
       t("clinic_team_members", "Your OPD team", { order: "cohort_id" }),
@@ -132,6 +139,8 @@ export const DATA_GROUPS: readonly DataGroup[] = [
       t("hint_ledger", "Hints"),
       t("league_weeks", "Weekly league", { order: "week" }),
       t("weekly_points", "Points each week", { order: "week" }),
+      t("weekly_points_v2", "Points each week, new way", { order: "week" }),
+      t("answer_weeks", "Questions you had right each week", { order: "item" }),
       t("leaderboard_prefs", "Your name on the leaderboard", { order: "user_id" }),
       t("standing_snapshots", "Weekly standing"),
       t("streaks", "Streak"),
@@ -183,6 +192,8 @@ export const LEFT_OUT: readonly string[] = [
 
 /** Tables with a student's rows that are left out, each covered by a line above. The test keeps this list honest. */
 export const LEFT_OUT_TABLES: readonly string[] = [
+  // What the admin decided about missing papers, and that the first OPD text was shown.
+  "clinic_paper_waits", "clinic_opd_first_seen",
   "credential_invites", "account_setup_tokens", "course_request_letters", "call_notes", // sign-in keys, letter drafts, the admin's own notes
   "app_push_tickets", "app_reminder_log", "doubt_followups", "ai_case_flags", // technical logs
   "journal_shares", "clinic_teams", "clinic_opd_pairs", // other people

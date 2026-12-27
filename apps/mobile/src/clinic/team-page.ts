@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
+import { keepWhileTyping } from "@/api/choice";
 import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { arr, bool, obj, str, strOr } from "@/admin/safe";
@@ -87,10 +88,11 @@ export const useTeamPage = () => useQuery({ queryKey: teamPageKey, queryFn: asyn
 
 export function useAdminTeamUpdates(team: string, q: string) {
   const cohort = cohortStore.use((s) => s.id);
+  const queryKey = ["admin", "clinic", "team-updates", cohort ?? "", team, q];
   return useQuery({
-    queryKey: ["admin", "clinic", "team-updates", cohort ?? "", team, q],
+    queryKey,
     queryFn: async () => readAdminUpdates(await api.get<unknown>("/clinic/admin/team-updates", { query: { cohort: cohort ?? undefined, team: team || undefined, q: q || undefined } })),
-    placeholderData: (prev: W.ClinicTeamUpdatesAdmin | undefined) => prev,
+    placeholderData: keepWhileTyping(queryKey, (key) => key.slice(0, -1)),
   });
 }
 

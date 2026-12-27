@@ -23,7 +23,10 @@ import { namesOfAll } from "./travel-partners";
  */
 const EXTRA_NOT_READY = "Extra visits are not switched on yet. They start once the extra days database update is run. You can still replace another day.";
 
-const ALL_OK = ["time", "partner", "list", "fourth"] as const;
+export const ALL_OK = ["time", "partner", "list", "fourth"] as const;
+
+/** The seats of one session, when he set his own numbers (./free-seats.ts). Without it: the schedule's seats, 4 students at most. */
+export type SeatsOf = (date: string, batch: ClinicBatch, planned: number) => number;
 
 /** Dates away of everyone, also students not on the OPD list (their answers are not in the round). */
 async function awayOf(db: Db, ctx: MakeCtx): Promise<Map<string, Set<string>>> {
@@ -34,7 +37,7 @@ async function awayOf(db: Db, ctx: MakeCtx): Promise<Map<string, Set<string>>> {
   return new Map(ctx.everyone.map((p) => [p.userId, new Set([...(list.get(p.userId)?.unavailable ?? []), ...(ctx.prefOf.get(p.userId)?.unavailable ?? []), ...(ctx.leaveDates.get(p.userId) ?? [])])]));
 }
 
-async function boardOf(db: Db, ctx: MakeCtx, now: number): Promise<ClinicPlaceBoard> {
+export async function boardOf(db: Db, ctx: MakeCtx, now: number): Promise<ClinicPlaceBoard> {
   const { from, start, end } = ctx.window;
   const live = (ctx.b.assignments as AssignmentPlus[]).filter((a) => a.state === "published" && a.date >= start && a.date <= end);
   const names = new Map(ctx.everyone.map((p) => [p.userId, p.name]));
@@ -80,7 +83,7 @@ async function boardOf(db: Db, ctx: MakeCtx, now: number): Promise<ClinicPlaceBo
  * The published round, with today's sessions that have not started yet (the scheduler itself only
  * changes days from tomorrow, but "nobody is coming this evening" is today).
  */
-async function openRound(db: Db, id: string, now: number): Promise<MakeCtx> {
+export async function openRound(db: Db, id: string, now: number, seatsOf?: SeatsOf): Promise<MakeCtx> {
   const r = await internals.loadRound(db, id);
   await assertSandbox([r.cohort_id]);
   await refuseInEngineMode(db, r.cohort_id);
@@ -89,7 +92,10 @@ async function openRound(db: Db, id: string, now: number): Promise<MakeCtx> {
   const ctx = await internals.ctxFor(db, r, now);
   const today = todayOf(now);
   const from = ctx.window.start > today ? ctx.window.start : today;
-  const days = ctx.daysFrom(from).filter((d) => !started(ctx, d.date, d.batch, now));
+  const taken = (d: { date: string; batch: ClinicBatch }) => ctx.extraAt.get(`${d.date}|${d.batch}`)?.length ?? 0;
+  const open = ctx.daysFrom(from).filter((d) => !started(ctx, d.date, d.batch, now));
+  // As everywhere here, an extra visit takes a seat away from the day.
+  const days = seatsOf ? open.map((d) => ({ ...d, seats: Math.max(0, seatsOf(d.date, d.batch, d.seats + taken(d)) - taken(d)) })) : open;
   return { ...ctx, input: { ...ctx.input, days }, window: { ...ctx.window, from } };
 }
 
@@ -103,22 +109,22 @@ export async function placeBoard(db: Db, id: string, now: number): Promise<Clini
 }
 
 /** POST /clinic/admin/opd/round/:id/place */
-export async function placeByHand(db: Db, id: string, body: ClinicPlaceBody, actor: string, now: number): Promise<ClinicPlaceResult> {
+export async function placeByHand(db: Db, id: string, body: ClinicPlaceBody, actor: string, now: number, seatsOf?: SeatsOf): Promise<ClinicPlaceResult> {
   const { cohort_id } = await internals.loadRound(db, id);
   return withDaysLock(db, cohort_id, async () => {
-    const ctx = await openRound(db, id, now);
+    const ctx = await openRound(db, id, now, seatsOf);
     if (body.date < ctx.window.from) throw new ApiFail("conflict", "That day is over. Pick a later day.");
     if (body.date === todayOf(now) && (body.action === "off" ? extraRows(ctx, body).some((a) => started(ctx, a.date, a.batch, now)) : started(ctx, body.date, body.batch, now))) throw new ApiFail("conflict", "That OPD session has started. Pick a later one.");
-    const { told, undo } = body.action === "off" ? await takeOff(db, ctx, body, actor, now) : await add(db, ctx, body, actor, now);
+    const { told, undo } = body.action === "off" ? await takeOff(db, ctx, body, actor, now) : await add(db, ctx, body, actor, now, seatsOf ? Infinity : undefined);
     await internals.tellChanged(db, cohort_id, body.userIds, timesOf(ctx.b.settings), actor, now);
     return { board: await placeBoard(db, id, now), told, undo };
   });
 }
 
-async function add(db: Db, ctx: MakeCtx, body: Extract<ClinicPlaceBody, { action: "add" }>, actor: string, now: number): Promise<Omit<ClinicPlaceResult, "board">> {
+async function add(db: Db, ctx: MakeCtx, body: Extract<ClinicPlaceBody, { action: "add" }>, actor: string, now: number, most?: number): Promise<Omit<ClinicPlaceResult, "board">> {
   const { userIds, date, batch } = body;
   const board = await boardOf(db, ctx, now);
-  const stop = placeStop(board, userIds, date, batch);
+  const stop = placeStop(board, userIds, date, batch, most);
   if (stop) throw new ApiFail("conflict", stop);
   const warn = placeWarnings(board, userIds, date, batch).filter((w) => !body.ok?.includes(w.code));
   if (warn.length) throw new ApiFail("conflict", warn.map((w) => w.text).join(" "), { status: "warnings", warnings: warn });

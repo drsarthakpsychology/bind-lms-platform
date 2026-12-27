@@ -546,6 +546,11 @@ export async function correctCaseLog(db: Db, who: Staff, assignmentId: string, b
   const n = absent ? 0 : body.cases;
   const plan = planRecordSync(sync.records, sync.papered, n);
   if (plan.blocked.length) throw new ApiFail("conflict", blockedText(plan.blocked.length, "admin"));
+  // "Was there", with cases but no accepted PDF: refused before anything is written, when the batch asks for papers first.
+  if (body.present && n > 0 && who.role === "admin") {
+    const { assertPapersForDay } = await import("../papers-first");
+    await assertPapersForDay(db, a);
+  }
   const before = must(await db.from("clinic_case_logs").select("*").eq("assignment_id", a.id).maybeSingle(), null as LogLite | null);
   const at = new Date(now).toISOString();
   const base = { assignment_id: a.id, user_id: a.user_id, cohort_id: a.cohort_id, date: a.date, cases: n, absent, note: before?.note ?? null, updated_at: at };
@@ -571,9 +576,10 @@ export async function correctCaseLog(db: Db, who: Staff, assignmentId: string, b
     reason: body.reason,
   });
   // Cases and attendance are one thing: the admin was asked, and said the student was there.
-  if (body.present && n > 0 && who.role === "admin") {
+  // 0 cases and "was there": no patient came that day, and the student is present (owner, 26 Dec 2026).
+  if (body.present && !absent && who.role === "admin") {
     const { presentWithCount } = await import("../visit-cases");
-    await presentWithCount(db, a as unknown as AssignmentRow, who.id, now);
+    await presentWithCount(db, a as unknown as AssignmentRow, who.id, now, n ? undefined : "0 cases that day");
   }
   await markDirty(db, a.cohort_id, "case_count", now);
   return { cohortId: a.cohort_id, userId: a.user_id };

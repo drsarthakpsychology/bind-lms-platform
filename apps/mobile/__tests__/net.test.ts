@@ -3,7 +3,7 @@ import { onlineManager } from "@tanstack/react-query";
 import { createClient, makeFetchTransport, type RawRequest, type RawResponse } from "@/api/client";
 import type { AuthTokens } from "@/api/contract";
 import { ApiFailure } from "@/api/errors";
-import { configureOnline, isSlow, netStore, noteUnreached, probeDelay, RECOVER_AFTER_MS, RECOVER_GAP_MS, recheckNow, resetOnline, setForeground, SLOW_CHECKS, STALE_CHECK_MS, watchTransport } from "@/api/online";
+import { configureOnline, isSlow, netStore, noteUnreached, probeDelay, RECOVER_AFTER_MS, RECOVER_GAP_MS, recheckNow, resetOnline, setForeground, SLOW_CHECKS, STALE_CHECK_MS, tryNow, watchTransport } from "@/api/online";
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
 const unreached = () => new ApiFailure("network", "No internet.");
@@ -56,6 +56,23 @@ describe("online state", () => {
     await flush();
     expect(isSlow()).toBe(true);
     expect(netStore.get().offline).toBe(false);
+  });
+
+  it("Try now checks at once, without waiting for the next timed check, and asks again", async () => {
+    let up = false;
+    const probe = jest.fn(async () => (up ? {} : Promise.reject(unreached())));
+    configureOnline({ probe, onBack: () => undefined });
+    noteUnreached();
+    await flush();
+    expect(onlineManager.isOnline()).toBe(false);
+    up = true;
+    const refetch = jest.fn();
+    tryNow(refetch);
+    expect(probe).toHaveBeenCalledTimes(2);
+    expect(refetch).toHaveBeenCalledTimes(1);
+    await flush();
+    expect(netStore.get().offline).toBe(false);
+    expect(onlineManager.isOnline()).toBe(true);
   });
 
   it("checks less often the longer the phone stays offline", () => {

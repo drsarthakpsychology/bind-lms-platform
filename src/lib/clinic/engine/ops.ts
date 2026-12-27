@@ -20,6 +20,7 @@ import type {
   ClinicBatch,
 } from "@/lib/app-api/contract";
 import { sendNotifications } from "@/lib/notify/send";
+import { refuseWithPapers } from "../batch-end";
 import { assertSandbox, namesOf, requireCohort, type Db } from "../data";
 import { requireCan, type Who } from "../perm";
 import { adminDayAction } from "./apply";
@@ -180,6 +181,8 @@ export async function completeCohort(db: Db, who: Who, cohortId: string, body: {
   const cur = readyOpd(await db.from("cohorts").select("*").eq("id", cohortId).maybeSingle(), null as Record<string, unknown> | null);
   if (cur && !("completed_at" in cur)) throw new ApiFail("unavailable", OPD_NOT_READY);
   const was = cur?.status as string | null | undefined;
+  // Papers that wait would never count after the end: he reads them first (../batch-end.ts).
+  if (body.complete) await refuseWithPapers(db, cohortId);
   const stamp = new Date(now).toISOString();
   const patch = body.complete ? { status: "ended", completed_at: stamp, completed_by: who.id } : { status: await statusBefore(db, cohortId, cur?.starts_on as string | null | undefined, now), completed_at: null, completed_by: null, reopened_at: stamp, reopened_by: who.id };
   // Only a cohort that is not completed is completed, and only a completed one is reopened (checked in the same write).

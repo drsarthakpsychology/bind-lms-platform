@@ -14,6 +14,7 @@ import { dailyEmailLimit } from "@/lib/certificates/email-plan";
 import { isPreviewSite } from "@/lib/email/drain-gate";
 import { saveWaitingEmail } from "@/lib/email/save-waiting";
 import { emailsSentToday } from "@/lib/certificates/server";
+import { keepNotice } from "./capture";
 
 export type NotifyInput = {
   userIds: string[];
@@ -30,6 +31,8 @@ export type NotifyInput = {
    * is skipped, so a re-run never gives them a second notice or push.
    */
   batchId?: string;
+  /** Ask for "I have read it" (needs 2026_12_27_live.sql). */
+  askRead?: boolean;
   /** Extra fields on the phone notice (an admin notice that opens a given screen). */
   pushExtra?: Partial<PushData>;
 };
@@ -57,6 +60,7 @@ export type NotifyReport = {
   alreadySent?: boolean;
 };
 
+export const ASK_READ_NOT_READY = "Asking for I have read it is not switched on yet. Send it without.";
 export const NOTIFY_DB_STEP = "Run the database step 2026_11_admin_redesign.sql first (Supabase → SQL Editor). Until then students can't receive typed notifications.";
 
 /**
@@ -72,6 +76,9 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
   const text = htmlToPlain(clean);
   if (!title) return { error: "Add a title.", created: 0, emailed: 0, emailFailed: 0, batchId: null };
   if (!text) return { error: "Write the message.", created: 0, emailed: 0, emailFailed: 0, batchId: null };
+
+  // Held for Undo (./hold.ts): it is sent, or dropped, a few seconds later.
+  if (keepNotice({ via: "send", input })) return { error: null, created: new Set(input.userIds).size, emailed: 0, emailFailed: 0, batchId: input.batchId ?? null };
 
   // Test mode: an admin's send reaches only their test student; real sends never reach a test account.
   const allowed = await sandboxRecipients([...new Set(input.userIds)].slice(0, 5000));
@@ -101,6 +108,7 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
       href: `/notifications/${id}`,
       sent_by: input.sentBy,
       batch_id: batchId,
+      ...(input.askRead ? { ask_read: true } : {}),
     };
   });
   // In a once-only batch the row's id is fixed, so of two runs at the same moment the database takes only one
@@ -112,6 +120,7 @@ export async function sendNotifications(input: NotifyInput): Promise<NotifyRepor
     const { error } = res;
     if (!error && input.batchId) for (const r of (res.data ?? []) as { id: string }[]) wrote.add(r.id);
     if (error) {
+      if (/ask_read/.test(error.message)) return { error: ASK_READ_NOT_READY, created: i, emailed: 0, emailFailed: 0, batchId, needsDbStep: true };
       const dbStep = /violates check constraint|null value in column "credential_id"|column .* does not exist|body_html|batch_id|sent_by/i.test(error.message);
       return { error: dbStep ? NOTIFY_DB_STEP : error.message, created: i, emailed: 0, emailFailed: 0, batchId, needsDbStep: dbStep };
     }

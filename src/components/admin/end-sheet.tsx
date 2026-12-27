@@ -179,7 +179,7 @@ export function EndSheet({ target, open, onOpenChange, start }: { target: EndTar
         }
         // Done, but not all of it: say so.
         if (r.warning) setWarning(r.warning);
-        setDone(step === "end" ? `${target.name} has ended. Everything is kept. Reopen it any time.` : step === "reopen" ? `${target.name} is open again.` : `${target.name} and everything of ${batch ? "the batch" : "theirs"} is deleted.`);
+        setDone(step === "end" ? `${target.name} has ended. ${batch ? "Everything is kept." : "The records are kept, the coming OPD days are free."} Reopen it any time.` : step === "reopen" ? `${target.name} is open again.` : `${target.name} and everything of ${batch ? "the batch" : "theirs"} is deleted.`);
         router.refresh();
       } catch {
         setError(step === "delete" && batch ? "The connection dropped. The batch stays ended and hidden. Press Delete again to finish." : "Could not reach the server. Nothing was changed. Check your internet, then try again.");
@@ -216,7 +216,7 @@ export function EndSheet({ target, open, onOpenChange, start }: { target: EndTar
           <button type="button" data-testid="remove-pick-access" onClick={() => setStep("end")} className="flex w-full flex-col gap-2 rounded-lg border-2 border-foreground bg-card p-4 text-left transition-colors hover:bg-accent">
             <Archive className="size-6" aria-hidden />
             <span className="type-body font-bold">{REMOVE_WORDS.remove.title}</span>
-            <span className="type-small text-muted-foreground">Out of every list. Nothing is deleted. Reopen brings it all back.</span>
+            <span className="type-small text-muted-foreground">{batch ? "Out of every list. Nothing is deleted. Reopen brings it all back." : "Out of every list. Records are kept, and Reopen brings them back. Their coming OPD days become free for others and do not come back."}</span>
           </button>
           <button type="button" data-testid="remove-pick-delete" onClick={() => setStep("delete")} className="flex w-full flex-col gap-2 rounded-lg border-2 border-status-alert-fg bg-card p-4 text-left transition-colors hover:bg-accent">
             <Trash2 className="size-6 text-status-alert-fg" aria-hidden />

@@ -45,7 +45,7 @@ export const LOOSE_BATCH_ROWS: readonly { table: string; clear?: boolean }[] = [
 
 /** Every table that holds a batch's rows and goes with it (the database removes them with the batch; removed here first so nothing depends on that). Order matters: marks before sessions, members last. */
 export const BATCH_TABLES = [
-  "clinic_online_marks", "clinic_online_requests", "clinic_online_batches", "clinic_case_papers", "clinic_case_records", "clinic_case_logs", "clinic_case_extras", "clinic_case_quotas",
+  "clinic_online_marks", "clinic_online_requests", "clinic_online_batches", "clinic_reflections", "clinic_partner_asks", "clinic_paper_waits", "clinic_opd_day_info", "clinic_case_papers", "clinic_case_records", "clinic_case_logs", "clinic_case_extras", "clinic_case_quotas",
   "clinic_day_requests", "clinic_day_notes", "clinic_leave_requests", "clinic_leave_allowance_log", "clinic_leave_allowances", "clinic_opd_email_sends", "clinic_opd_email_settings",
   "clinic_opd_extra_interests", "clinic_opd_extras", "clinic_opd_pairs", "clinic_opd_away", "clinic_opd_away_ranges", "clinic_opd_round_prefs", "clinic_opd_prefs", "clinic_opd_rounds", "clinic_opd_runs",
   "clinic_opd_assignments", "clinic_opd_student_staff", "clinic_opd_students", "clinic_opd_start_rules", "clinic_team_members", "clinic_teams", "clinic_opd_settings", "clinic_opd_events",

@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { tooOld, minSupportedVersion, storeUrls } from "./config";
 import { type AppRequestContext } from "./context";
 import { checkDevice, DEVICE_ID_RE } from "./devices";
+import { assertOpen, closedNow } from "@/lib/ops/closed";
 import { beforeStartLine, firstDayAhead, openBeforeStart } from "./first-day";
 import { ApiFail } from "./respond";
 import { createStatelessAuthClient } from "./supabase";
@@ -128,6 +129,7 @@ export async function requireAppUser(req: Request, gates: ApiGate | readonly Api
   const profileP = sub ? loadProfileRow(sub) : null;
   const path = new URL(req.url).pathname.replace(/^\/api\/app\/v1/, "");
   const firstDayP = sub && !openBeforeStart(path) ? firstDayAhead(sub, Date.now()) : null;
+  const closedP = closedNow();
   const blocksP = sub && list.length ? loadMyBlocks(sub) : (null as Promise<BlocksRead> | null);
   if (list.length && gatesNeedFlags(list)) void readFlags().catch(() => undefined);
 
@@ -169,6 +171,9 @@ export async function requireAppUser(req: Request, gates: ApiGate | readonly Api
       const day = await (sameId || openBeforeStart(path) ? firstDayP : firstDayAhead(user.id, Date.now()));
       if (day) throw new ApiFail("access_block", beforeStartLine(day), { startsOn: day });
     }
+
+    // Closed for repairs: students only. Admins are never asked.
+    await assertOpen(profile.role, req.method, path, closedP);
 
     const blocks = sameId && blocksP ? blocksP : null;
     const decision = await evaluate(profile, list, blocks ? { blocks: () => blocks } : {});
