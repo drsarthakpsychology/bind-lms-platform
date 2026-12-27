@@ -275,7 +275,8 @@ describe("never attendance", () => {
     const has = (re: RegExp) => files.filter((f) => re.test(readFileSync(f, "utf8"))).map((f) => f.slice(root.length + 1)).sort();
     // The copy of my data, deleting a person, and the list of database steps name the table; none of them counts anything. The missing papers card shows the two times next to the name.
     expect(has(/clinic_day_taps/)).toEqual(["lib/clinic/day-life.ts", "lib/clinic/papers-missing.ts", "lib/course-end/data-tables.ts", "lib/ops/pending-steps.ts", "lib/people/removal.ts"]);
-    expect(has(/from "(@\/lib\/clinic|\.|\.\.)\/day-life"/)).toEqual(["app/api/app/v1/clinic/admin/opd/day/undo/route.ts", "app/api/app/v1/clinic/opd/day/left-when/route.ts", "app/api/app/v1/clinic/opd/day/route.ts", "lib/clinic/session-leave.ts"]);
+    // Admin Today only shows the two times on the live OPD card.
+    expect(has(/from "(@\/lib\/clinic|\.|\.\.)\/day-life"/)).toEqual(["app/api/app/v1/clinic/admin/opd/day/undo/route.ts", "app/api/app/v1/clinic/opd/day/left-when/route.ts", "app/api/app/v1/clinic/opd/day/route.ts", "lib/clinic/session-leave.ts", "lib/today/load.ts"]);
     const me = readFileSync(join(root, "lib/clinic/day-life.ts"), "utf8");
     expect(me).not.toMatch(/clinic_attendance|clinic_case_logs|clinic_case_records|clinic_case_papers/);
     const writes = [...me.matchAll(/from\("(\w+)"\)\s*\.(insert|update|upsert|delete)/g)].map((m) => m[1]);

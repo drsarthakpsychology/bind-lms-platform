@@ -148,13 +148,23 @@ function isAppScreen(p: string): boolean {
   const parts = p.split(/[?#]/)[0].split("/").filter(Boolean);
   return APP_SCREENS.some((r) => r.length === parts.length && r.every((s, i) => s.startsWith("[") || s === parts[i]));
 }
+// The cards of admin Today name the phone app's own server doors (under /api/app/v1): each must exist there.
+const DOOR_DIR = path.join("src", "lib", "today");
+function isAppDoor(p: string): boolean {
+  const walk = (dir: string, left: string[]): boolean => {
+    if (!fs.existsSync(dir)) return false;
+    if (!left.length) return fs.existsSync(path.join(dir, "route.ts"));
+    return fs.readdirSync(dir, { withFileTypes: true }).some((e) => e.isDirectory() && (e.name === left[0] || /^\[.*\]$/.test(e.name)) && walk(path.join(dir, e.name), left.slice(1)));
+  };
+  return walk(path.join(ROOT, "src/app/api/app/v1"), p.split(/[?#]/)[0].split("/").filter(Boolean));
+}
 const PLACES = "dashboard|study|courses|practice|practise|revise|prep|games|progress|doubts|achievements|leaderboard|reflect|wall|journey|today|record|passport|tools|notifications|settings|learn|admin";
 
 describe("no link in the source points to a missing page", () => {
   it("plain links", () => {
     const re = new RegExp(`["'\`](/(?:${PLACES})(?:/[a-z0-9-]+)*)/?(?:[?#][^"'\`]*)?["'\`]`, "g");
     const bad: string[] = [];
-    for (const { f, text } of FILES) for (const m of text.matchAll(re)) if (!resolves(m[1])) bad.push(`${f}: ${m[1]}`);
+    for (const { f, text } of FILES) for (const m of text.matchAll(re)) if (!resolves(m[1]) && !(f.startsWith(DOOR_DIR) && isAppDoor(m[1]))) bad.push(`${f}: ${m[1]}`);
     // Admin tabs that only mark a place (hidden) are prefixes, not links.
     const hidden = new Set(ADMIN_SECTIONS.flatMap((s) => s.tabs.filter((t) => t.hidden).map((t) => t.href)));
     expect(bad.filter((b) => !hidden.has(b.split(": ")[1]))).toEqual([]);
@@ -172,7 +182,7 @@ describe("no link in the source points to a missing page", () => {
           continue;
         }
         const p = `${m[1]}x${m[2].replace(/\$\{[^}]+\}/g, "x")}`;
-        if (!resolves(p)) bad.push(`${f}: ${m[0]}`);
+        if (!resolves(p) && !(f.startsWith(DOOR_DIR) && isAppDoor(p))) bad.push(`${f}: ${m[0]}`);
       }
     }
     expect(bad).toEqual([]);
