@@ -256,7 +256,7 @@ function seedLectures(): void {
     if (n <= 19) shared[EVE]!.add(id);
     if (n <= 17) shared[MORN]!.add(id);
     watched[id] = { watched: status === "unlocked" ? Math.max(3, 74 - ((n * 11) % 47)) : 0, of: 76, sent: task?.live ? 20 + ((n * 7) % 40) : 0 };
-    return { id, title, week: Math.floor(i / 3) + 1, status, hasVideo: video === "ready", order: n, description: n === 7 ? "The two poles, how to ask about a past high, and why the first medicine matters.\nPages 131 to 139." : "", video, task };
+    return { id, title, week: Math.floor(i / 3) + 1, status, hasVideo: video === "ready" || video === "getting-ready", order: n, description: n === 7 ? "The two poles, how to ask about a past high, and why the first medicine matters.\nPages 131 to 139." : "", video, task, ...(n === 22 ? { prep: { kind: "new" as const, ready: false, late: true, failed: true } } : n === 17 ? { prep: { kind: "next" as const, ready: true, late: false, failed: false } } : {}) };
   });
   o.lessons.splice(0, o.lessons.length, { id: COURSE, title: "Clinical Psychology Foundations", published: true, lessons }, { id: "tc-2", title: "Psychology Lab, step by step", published: false, lessons: [{ id: "tl-31", title: "Stroop, try it yourself", week: 1, status: "hidden", hasVideo: false, order: 1, description: "", video: "none", task: null }] });
   o.running[COURSE] = BATCHES.filter((b) => b.state !== "ended").map((b) => ({ id: b.id, name: b.name }));

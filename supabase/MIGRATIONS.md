@@ -172,6 +172,7 @@ order; ignore those numbers for these three.)
 | 124 | `2026_12_27_website_facts.sql` | The facts of the public website (seats, start, contact, an optional price) can be changed by the admin, with Undo. Students' own words, with their consent. The switch that asks students starts off. | New. Paste any time. The site works without it. Tried twice on a test database. Changes no existing row. | |
 | 125 | `2026_12_27_mended_later.sql` | A mistake gives points only when the right answer comes on a later day in India. | New. Any time after `2026_12_27_live.sql`. The site works without it. Adds one empty column and changes no existing row. | |
 | 126 | `2026_12_27_leave_backs.sql` | The admin reads on a person's line when they pressed Leave and came back within 5 minutes. | New. After `2026_12_26_day_life.sql`. The site works without it. Changes no existing row. | |
+| 127 | `2026_12_28_lecture_files.sql` | A list of the uploaded video files, so unfinished, replaced and deleted ones leave the storage. | New. Paste any time. Uploading, opening by itself and replacing work without it; old files then stay in the storage. Changes no existing row. | |
 
 ## Files in `src/migrations_pending/` (older practice features)
 
@@ -220,3 +221,4 @@ On 14 Nov every table they make existed live.
 | `2026_12_27_website_facts_UNDO.sql` | `2026_12_27_website_facts.sql`: removes both tables with everything in them. The website then shows its first values and no students' words. |
 | `2026_12_27_mended_later_UNDO.sql` | `2026_12_27_mended_later.sql`: a mistake counts again on the same day. Points already counted stay. |
 | `2026_12_27_leave_backs_UNDO.sql` | `2026_12_27_leave_backs.sql`: removes the list of Leave presses that were taken back. |
+| `2026_12_28_lecture_files_UNDO.sql` | `2026_12_28_lecture_files.sql`: the list of video files is gone, so old files stay in the storage. No lecture or video is deleted. |

@@ -71,7 +71,7 @@ function from(t: string) {
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => ({ from }), createAdminClient: () => ({ from }) }));
 vi.mock("@/lib/cohorts/admin-data", () => ({ loadCourseCohorts: async () => ({ ready: false, cohorts: [] }) }));
 vi.mock("@/lib/media/r2", () => ({
-  headR2Object: async (_b: string, key: string) => h.heads.get(key) ?? null,
+  readR2Piece: async () => new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0, 0, 0, 0, 0]), headR2Object: async (_b: string, key: string) => h.heads.get(key) ?? null,
   signR2UploadUrl: async () => "",
   createR2MultipartUpload: async () => "",
   signR2UploadPartUrl: async () => "",
@@ -133,11 +133,13 @@ describe("upload form: a new lecture with its task", () => {
   };
   const newLesson = () => h.db.tables.lessons.find((l) => l.title === "Interviewing")!;
 
-  it("defaults untouched: a live LinkedIn task due 72 hours later, must do, no lock, notice sent", async () => {
+  it("defaults untouched: a live LinkedIn task, 72 hours from when students can watch, must do, no lock", async () => {
     const r = await createLessonWithVideo(C1, { error: null }, form(setup()));
     expect(r.error).toBeNull();
     expect(task()).toMatchObject({ lesson_id: newLesson().id, submission_type: "linkedin", is_published: true, allow_late: true, is_required: true, title: "Interviewing" });
-    expect(task().due_at).toBe("2026-12-17T04:30:00.000Z");
+    // A new video is prepared first, so the hours wait for the opening.
+    expect(task().due_at).toBeNull();
+    expect(h.db.tables.admin_settings.find((r) => r.key === pendingDueKey(String(task().id)))?.value).toEqual({ hours: 72 });
     expect(newLesson().requires_assignment).toBe(false);
     expect(h.live).toEqual([task().id]);
     expect(r.taskNeedsDbStep).toBe(false);
@@ -184,7 +186,7 @@ describe("upload form: a new lecture with its task", () => {
     const r = await createLessonWithVideo(C1, { error: null }, form(setup({ maxMarks: 10 })));
     expect(r.error).toBeNull();
     expect(r.taskNeedsDbStep).toBe(true);
-    expect(task()).toMatchObject({ submission_type: "linkedin", is_published: true, allow_late: true, due_at: "2026-12-17T04:30:00.000Z" });
+    expect(task()).toMatchObject({ submission_type: "linkedin", is_published: true, allow_late: true, due_at: null });
     expect(task().max_marks).toBeUndefined();
   });
 
@@ -381,7 +383,7 @@ describe("the due clock starts when students can watch the lecture", () => {
     lockL1();
     expect((await saveLessonTask(C1, "L1", "Old lecture", setup())).error).toBeNull();
     expect(task().due_at).toBeNull();
-    expect(pending()?.value).toEqual({ hours: 72 });
+    expect(h.db.tables.admin_settings.find((r) => r.key === pendingDueKey(String(task().id)))?.value).toEqual({ hours: 72 });
     vi.setSystemTime(NOW + 5 * 24 * 3600_000); // unlocked five days later
     expect((await setLessonStatus("L1", C1, "unlocked")).error).toBeNull();
     expect(task().due_at).toBe("2026-12-22T04:30:00.000Z");
@@ -497,7 +499,7 @@ describe("due clock error paths say so and hold the notice back", () => {
     h.failSettingsRead = true;
     expect((await setLessonStatus("L1", C1, "unlocked")).error).toBe(DUE_NOT_SET);
     h.failSettingsRead = false;
-    expect(pending()?.value).toEqual({ hours: 72 });
+    expect(h.db.tables.admin_settings.find((r) => r.key === pendingDueKey(String(task().id)))?.value).toEqual({ hours: 72 });
     expect(task().due_at).toBeNull();
     expect(h.live).toEqual([]);
   });

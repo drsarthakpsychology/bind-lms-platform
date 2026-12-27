@@ -10,9 +10,10 @@ import { ListFinder, useListFind } from "@/components/admin/list-finder";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { FindChip } from "@/lib/admin/find";
 import { defaultRecordingChoice, liveCohorts, type CourseCohortLite } from "@/lib/cohorts/rules";
-import type { TaskDefault } from "@/lib/course/task-default";
+import { formatDueIST, type TaskDefault } from "@/lib/course/task-default";
 import { cn } from "@/lib/utils";
 import { TaskCountsLink, type TaskCountsV2 } from "../../_v2/courses";
+import { PrepLine, type PrepState } from "./prep-line";
 import { Empty, Status, btn, control, type Tone } from "../../_v2/kit";
 import { saveLessonOrder } from "./actions";
 import { AssignmentToggle } from "./assignment-toggle";
@@ -49,12 +50,18 @@ export type EditorLecture = {
   /** Cohort ids that can watch it. */
   sharedWith: string[];
   counts?: TaskCountsV2;
+  /** It opens by itself at this time (ISO). */
+  opensAt?: string | null;
+  /** That time has come and only the video is awaited. */
+  opensWhenReady?: boolean;
+  /** Its video, or a new one for it, is on its way. */
+  prep?: PrepState | null;
 };
 
 const VIDEO: Record<EditorLecture["video"], { label: string; tone: Tone } | null> = {
   ready: null,
   none: { label: "No video", tone: "warn" },
-  processing: { label: "Video is processing", tone: "info" },
+  processing: { label: "Being prepared, ready in some hours", tone: "info" },
   failed: { label: "Video upload failed", tone: "alert" },
 };
 
@@ -63,7 +70,7 @@ export const LECTURE_CHIPS: FindChip<EditorLecture>[] = [
   { id: "all", label: "All" },
   { id: "hidden", label: "Hidden", test: (l) => l.status === "hidden" },
   { id: "soon", label: "Coming soon", test: (l) => l.status === "live" },
-  { id: "novideo", label: "No video", test: (l) => l.video !== "ready" },
+  { id: "novideo", label: "No video", test: (l) => l.video === "none" || l.video === "failed" },
   { id: "task", label: "Task to set up", test: (l) => l.needsTask && !l.task },
 ];
 const asPerson = (l: EditorLecture) => ({ name: l.title });
@@ -80,6 +87,7 @@ export function LectureList({
   canWrite,
   taskDefault,
   find: findFirst,
+  addFirst = false,
 }: {
   courseId: string;
   lectures: EditorLecture[];
@@ -90,6 +98,8 @@ export function LectureList({
   canWrite: boolean;
   taskDefault?: TaskDefault;
   find?: { query?: string | null; chip?: string | null };
+  /** `?add=video` (Upload a video file on the Files page): the form is open. */
+  addFirst?: boolean;
 }) {
   const router = useRouter();
 
@@ -246,7 +256,7 @@ export function LectureList({
   const lastWeek = slots.length ? Math.max(...slots.map((s) => s.week)) : 1;
 
   /* ------------------------------------------------------- one open */
-  const [adding, setAdding] = React.useState(lectures.length === 0 && canWrite);
+  const [adding, setAdding] = React.useState((lectures.length === 0 || addFirst) && canWrite);
   const [open, setOpen] = React.useState<string | null>(null);
   // An editor stays mounted once opened, so an upload running inside it is not cut off by closing it.
   const [opened, setOpened] = React.useState<ReadonlySet<string>>(() => new Set());
@@ -506,7 +516,8 @@ function LectureRow({
             {l.title}
           </p>
           <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-            {video ? <Status tone={video.tone}>{video.label}</Status> : null}
+            {video && !l.prep ? <Status tone={video.tone}>{video.label}</Status> : null}
+            {l.opensAt && l.status !== "unlocked" ? <Status tone="info">{l.opensWhenReady ? "Opens when it is ready" : `Opens ${formatDueIST(l.opensAt)}`}</Status> : null}
             {cohorts.length ? (
               <span className="inline-flex flex-wrap items-center gap-1.5">
                 <LessonCohortChips sharedWith={l.sharedWith} cohorts={cohorts} />
@@ -574,9 +585,11 @@ function LectureRow({
         )}
       </div>
 
+      {l.prep ? <PrepLine lessonId={l.id} courseId={courseId} prep={l.prep} open={l.status === "unlocked"} canWrite={canWrite} /> : null}
+
       {canWrite && mounted ? (
         <div hidden={!open} className="mb-3 min-w-0 rounded-[var(--ds-radius)] bg-[var(--ds-tint)] p-4 md:p-6">
-          <LectureEditor lessonId={l.id} courseId={courseId} initial={{ title: l.title, description: l.description, week: l.week }} hasVideo={l.video !== "none"} onClose={onToggle} />
+          <LectureEditor lessonId={l.id} courseId={courseId} initial={{ title: l.title, description: l.description, week: l.week }} hasVideo={l.video !== "none"} opensAt={l.opensWhenReady ? null : l.opensAt} onClose={onToggle} />
         </div>
       ) : null}
     </li>

@@ -5,10 +5,11 @@ import type { AdminLessonRow } from "@/admin/contract";
 import { lessonTitleProblem, useCourseCohorts, VIDEO_WORDS } from "@/admin/ops";
 import { taskSummary, useLessonTask } from "@/admin/task-editor";
 import { has, lectureCalls, useDeleteWarning, useLectures, useLine, useSharedWith, useWatched, type LinePage } from "@/next/api/teaching";
-import { Beside, Button, Card, Counter, ErrorBox, Field, goBack, Group, later, Lines, Load, Notice, open, Options, Panel, Picker, Quiet, Round, Row, Screen, Segmented, Skeleton, Stack, T, Tick, Toggle } from "@/next/kit";
+import { Beside, Button, Card, Counter, DateField, ErrorBox, Field, goBack, Group, later, Lines, Load, Notice, open, Options, Panel, Picker, Quiet, Round, Row, Screen, Segmented, Skeleton, Stack, T, Tick, TimeField, todayIn, Toggle } from "@/next/kit";
 import { patchLecture, setLectureState } from "./lectures";
+import { indiaOf, opensWhenReady, opensWords } from "./opens-words";
 import { attempt, patch, quietly, useMay } from "./shared";
-import { pickVideo, shareWords, startUpload, stopUpload, tryAgain, uploadStore } from "./uploads";
+import { opensAtOf, opensAtProblem, pauseSending, pickVideo, shareWords, startUpload, stopUpload, tryAgain, uploadStore } from "./uploads";
 
 export function useOneLecture(id: string) {
   const q = useLectures(true);
@@ -32,7 +33,7 @@ export function LecturePage() {
 
 function One({ l, courseId, published, refresh }: { l: AdminLessonRow; courseId: string; published: boolean; refresh: () => unknown }) {
   const { may, line } = useMay();
-  const [panel, setPanel] = React.useState<null | "more" | "words" | "who" | "line" | "delete">(null);
+  const [panel, setPanel] = React.useState<null | "more" | "words" | "who" | "line" | "opens" | "delete">(null);
   const watched = useWatched().data?.[l.id];
   const cohorts = useCourseCohorts(courseId);
   const batches = cohorts.data?.cohorts ?? [];
@@ -46,7 +47,9 @@ function One({ l, courseId, published, refresh }: { l: AdminLessonRow; courseId:
     setPanel(null);
     const v = await pickVideo();
     if (v && "error" in v) return void quietly(() => Promise.reject(new Error(v.error)));
-    if (v) startUpload(courseId, v, l.id);
+    if (!v || "error" in v) return;
+    const r = await startUpload(courseId, v, l.id);
+    if ("error" in r) void quietly(() => Promise.reject(new Error(r.error)));
   };
   const title = l.status === "unlocked" && watched ? `${watched.watched} of ${watched.of} watched ${l.title}` : l.title;
   const video = l.video ?? (l.hasVideo ? "ready" : "none");
@@ -61,7 +64,7 @@ function One({ l, courseId, published, refresh }: { l: AdminLessonRow; courseId:
         onRefresh={refresh}
         side={<Round icon="more" label="More" onPress={() => setPanel("more")} testID="lecture-more" />}
         dock={
-          may && l.status !== "unlocked" && l.hasVideo ? (
+          may && l.status !== "unlocked" && l.hasVideo && !opensWhenReady(l) && !(l.prep?.kind === "new" && l.prep.late) ? (
             <Button icon="eye" onPress={() => setLectureState(l, "unlocked")} testID="lecture-open">
               Open it to students
             </Button>
@@ -72,6 +75,7 @@ function One({ l, courseId, published, refresh }: { l: AdminLessonRow; courseId:
         {!published ? <Notice tone="careful" word="See it" onPress={() => open(`/admin/course/${courseId}`)}>The course is a draft. Students see nothing of it yet.</Notice> : null}
         {may ? <Segmented label="What students see" items={["Open", "Coming soon", "Hidden"]} on={SEEN.indexOf(l.status)} onChange={(i) => setLectureState(l, SEEN[i]!)} testID="lecture-state" /> : null}
         <T tone="soft">{l.status === "unlocked" ? "Students can watch it." : l.status === "live" ? "Students see the name with a lock." : "Students do not see it."}</T>
+        {l.status !== "unlocked" && l.hasVideo ? <Row icon="clock" title={opensWhenReady(l) ? "Opens when the video is ready" : l.opensAt ? `Opens ${opensWords(l.opensAt)}` : "Open it by itself"} sub={opensWhenReady(l) ? "Or choose a later day and time" : l.opensAt ? "Students can watch it from then on" : "Choose a day and time"} onPress={may ? () => setPanel("opens") : undefined} testID="lecture-opens-at" /> : null}
 
         <Row icon="people" title="Who sees it" sub={!who.ready ? (who.failed ? "Could not load the batches" : "One moment") : shareNames.length ? shareNames.join(", ") : "No batch yet"} onPress={() => setPanel("who")} testID="lecture-who" />
         <Row icon="paper" title={l.task?.live && watched ? `${watched.sent} of ${watched.of} sent the task` : "The task"} sub={editor ? taskSummary(editor) : l.task ? "There is a task" : "No task for this lecture"} to={may ? `/admin/lecture/${l.id}/task` : undefined} testID="lecture-task" />
@@ -79,11 +83,16 @@ function One({ l, courseId, published, refresh }: { l: AdminLessonRow; courseId:
 
         <Group title="Video">
           {up ? (
-            <Notice icon="video" tone={up.state === "failed" ? "problem" : "word"} word={up.state === "failed" ? "Try again" : "Stop"} onPress={() => (up.state === "failed" ? tryAgain(up.id) : stopUpload(up.id))}>
-              {`New video: ${shareWords(up)}`}
-            </Notice>
+            <>
+              <Notice icon="video" tone={up.state === "failed" ? "problem" : up.state === "sending" ? "word" : "careful"} word={up.state === "failed" ? "Try again" : up.state === "held" ? "Go on" : up.state === "lost" ? "Choose it" : "Pause"} onPress={() => (up.state === "failed" || up.state === "held" ? tryAgain(up.id) : up.state === "lost" ? void replace() : pauseSending(up.id))}>
+                {`New video: ${shareWords(up)}`}
+              </Notice>
+              {up.note ? <T v="small">{up.note}</T> : null}
+              <Quiet icon="cross" onPress={() => stopUpload(up.id)}>Keep the old video</Quiet>
+            </>
           ) : null}
-          <Row icon="video" title={video === "failed" ? "The video could not be read" : video === "none" ? "No video yet" : VIDEO_WORDS[video]} sub={video === "failed" ? "Send it again as MP4" : video === "getting-ready" ? "This takes some minutes. You can go on" : undefined} tone={video === "failed" ? "problem" : undefined} end={may && !up ? <Quiet onPress={() => void replace()} testID="lecture-video">{l.hasVideo ? "Replace" : "Add"}</Quiet> : undefined} />
+          {l.prep && !up ? <Prep l={l} may={may} /> : null}
+          <Row icon="video" title={video === "failed" ? "The video could not be read" : video === "none" ? "No video yet" : l.prep?.late && !l.prep.ready && l.prep.kind === "new" ? "Another video file" : VIDEO_WORDS[video]} sub={video === "failed" ? "Send it again as MP4" : video === "getting-ready" && !l.prep ? "Being prepared, ready in some hours" : undefined} tone={video === "failed" ? "problem" : undefined} end={may && !up ? <Quiet onPress={() => void replace()} testID="lecture-video">{l.hasVideo ? "Replace" : "Add"}</Quiet> : undefined} />
         </Group>
 
         <Group title="Words">
@@ -112,8 +121,76 @@ function One({ l, courseId, published, refresh }: { l: AdminLessonRow; courseId:
       <WhoPanel l={l} batches={batches} on={who.on} ready={who.ready} may={may} open={panel === "who"} onClose={() => setPanel(null)} />
       <WordsPanel l={l} open={panel === "words"} onClose={() => setPanel(null)} />
       <LinePanel id={l.id} page={about.data ?? null} open={panel === "line"} onClose={() => setPanel(null)} />
+      <OpensPanel l={l} open={panel === "opens"} onClose={() => setPanel(null)} />
       <DeletePanel l={l} open={panel === "delete"} onClose={() => setPanel(null)} />
     </>
+  );
+}
+
+/** A video on its way, and what he can decide once it is ready, failed or takes too long. */
+function Prep({ l, may }: { l: AdminLessonRow; may: boolean }) {
+  const p = l.prep!;
+  const next = p.kind === "next";
+  const old = next ? ". Students keep the old one" : "";
+  const it = next ? "The new video" : "The video";
+  const go = (what: "open" | "use" | "retry" | "keep", done: string) => void attempt(() => lectureCalls.decideVideo(l.id, what), "lecture.change", done).catch(() => undefined);
+  const now = next ? "Use the new video" : l.status === "unlocked" ? null : "Open anyway";
+  return (
+    <Card testID="lecture-prep">
+      <T v="bold">{p.ready ? "The new video is ready" : p.failed ? `${it} could not be prepared${old}` : p.late ? `${it} takes longer than expected${old}` : next ? "The new video is being prepared" : "Being prepared, ready in some hours"}</T>
+      <T v="small">{p.ready ? "It changes by itself soon." : p.late ? (now ? `${now}: it plays in one quality. That can be slow on weak internet, and some phones may not play it.` : "Students watch it in one quality until then.") : next ? "Ready in some hours. Until then the old one stays." : "Then it can open for students."}</T>
+      {may && (p.ready || p.late) ? (
+        <Beside min={9}>
+          {now ? (
+            <Quiet icon="eye" onPress={() => go(next ? "use" : "open", next ? "The new video is in" : `${l.title} is open`)} testID="prep-now">
+              {now}
+            </Quiet>
+          ) : null}
+          {p.late && !p.ready ? (
+            <Quiet icon="clock" onPress={() => go("retry", "It is prepared again within some hours")} testID="prep-again">
+              Try preparing again
+            </Quiet>
+          ) : null}
+          {next ? (
+            <Quiet icon="cross" onPress={() => go("keep", "The old video stays")} testID="prep-keep">
+              Keep the old video
+            </Quiet>
+          ) : null}
+        </Beside>
+      ) : null}
+    </Card>
+  );
+}
+
+function OpensPanel({ l, open: on, onClose }: { l: AdminLessonRow; open: boolean; onClose: () => void }) {
+  return (
+    <Panel open={on} onClose={onClose} title="Open it by itself">
+      {on ? <OpensInside l={l} onClose={onClose} /> : null}
+    </Panel>
+  );
+}
+function OpensInside({ l, onClose }: { l: AdminLessonRow; onClose: () => void }) {
+  const was = l.opensAt && !opensWhenReady(l) ? indiaOf(l.opensAt) : null;
+  const [day, setDay] = React.useState<string | null>(was?.slice(0, 10) ?? null);
+  const [time, setTime] = React.useState<string | null>(was?.slice(11, 16) ?? "18:00");
+  const [tried, setTried] = React.useState(false);
+  const at = opensAtOf(day, time);
+  const fault = opensAtProblem(at);
+  const save = () => {
+    setTried(true);
+    if (fault || !at) return;
+    onClose();
+    void attempt(() => lectureCalls.setOpening(l.id, at), "lecture.change", `It opens ${opensWords(at)}`).catch(() => undefined);
+  };
+  return (
+    <Stack>
+      <DateField label="Day" value={day} from={todayIn()} onChange={setDay} testID="opens-day" />
+      <TimeField label="Time" value={time} from={6} to={23} onChange={setTime} testID="opens-time" />
+      {tried && fault ? <T tone="problem">{fault}</T> : null}
+      <Button icon="check" onPress={save} testID="opens-save">
+        Set the time
+      </Button>
+    </Stack>
   );
 }
 

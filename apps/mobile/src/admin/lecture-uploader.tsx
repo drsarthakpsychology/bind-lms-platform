@@ -12,7 +12,7 @@ import { Button, T } from "@/ds";
 import { haptic } from "@/lib/haptics";
 import { space, useTheme } from "@/theme";
 import { Meter, Notice, SmallButton } from "./kit";
-import { cancelUpload, newUploadJob, phoneIo, pickLectureVideo, sizeWords, uploadLecture, wasCancelled, type PickedVideo, type UploadIo, type UploadJob } from "./lecture-upload";
+import { cancelUpload, checkPicked, newUploadJob, phoneIo, pickLectureVideo, sizeWords, uploadLecture, wasCancelled, type PickedVideo, type UploadIo, type UploadJob } from "./lecture-upload";
 import { opsCalls } from "./ops";
 
 type Phase = { at: "idle" } | { at: "sending"; share: number } | { at: "failed"; line: string } | { at: "done"; key: string };
@@ -35,6 +35,7 @@ export function LectureUploader({
 }) {
   const c = useTheme();
   const [video, setVideo] = React.useState<PickedVideo | null>(null);
+  const [note, setNote] = React.useState<string | null>(null);
   const [phase, setPhase] = React.useState<Phase>({ at: "idle" });
   const job = React.useRef<UploadJob | null>(null);
   /** A started upload that Try again can carry on (kept in state so the screen can draw it). */
@@ -71,6 +72,10 @@ export function LectureUploader({
     const r = await pick();
     if (!r) return;
     if ("error" in r) return setPhase({ at: "failed", line: r.error });
+    // One that can never play is not sent; one that some phones cannot play goes up with a line about it.
+    const found = await checkPicked(io, r);
+    if (found.verdict === "refuse") return setPhase({ at: "failed", line: found.words ?? "This video cannot be used." });
+    setNote(found.words);
     setVideo(r);
     const j = newUploadJob(r);
     job.current = j;
@@ -108,6 +113,11 @@ export function LectureUploader({
             {`${video.name} · ${sizeWords(video.size)}`}
           </T>
         </View>
+      ) : null}
+      {video && note ? (
+        <T v="small" tone="muted">
+          {note}
+        </T>
       ) : null}
       {phase.at === "sending" ? (
         <View style={{ gap: space[2] }}>

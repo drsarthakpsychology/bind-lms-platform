@@ -7,6 +7,7 @@ import { createStore } from "@/lib/store";
 import { lectureCalls, lecturesKey, useLectures, useWatched } from "@/next/api/teaching";
 import { Badge, Beside, Button, Card, Empty, Field, FilterButton, Group, later, Link, Load, Notice, open, Options, Panel, Quiet, Round, Row, Screen, Search, Showing, SwipeRow, T, type BadgeTone } from "@/next/kit";
 import { attempt, patch, useMay } from "./shared";
+import { opensWhenReady, opensWords } from "./opens-words";
 import { shareWords, stopUpload, tryAgain, uploadStore } from "./uploads";
 import { plural } from "./words";
 
@@ -17,6 +18,7 @@ export const STATE: Record<LessonStatus, { word: string; tone: BadgeTone; icon: 
 };
 /** What is wrong or special with a lecture, in one word. */
 export function lectureBadge(l: AdminLessonRow): { word: string; tone: BadgeTone } {
+  if (l.prep?.late && !l.prep.ready) return { word: l.prep.failed ? "Video not prepared" : "Video takes long", tone: "problem" };
   if (l.video === "failed") return { word: "Video could not be read", tone: "problem" };
   if (l.video === "getting-ready") return { word: "Video is getting ready", tone: "careful" };
   if (!l.hasVideo || l.video === "none") return { word: "No video", tone: "careful" };
@@ -25,11 +27,13 @@ export function lectureBadge(l: AdminLessonRow): { word: string; tone: BadgeTone
 /** Open, coming soon or hidden: at once, with Undo. Nobody is told before the 10 seconds are over. */
 export function setLectureState(l: AdminLessonRow, status: LessonStatus): void {
   if (status === l.status) return;
+  // The server keeps the wish and opens it when the video is ready: nothing is shown as open before.
+  const waits = status === "unlocked" && l.video === "getting-ready";
   let back = () => {};
   later({
-    word: status === "unlocked" ? `${l.title} is open` : status === "live" ? "Shown as coming soon" : "Hidden",
+    word: waits ? "Opens when the video is ready" : status === "unlocked" ? `${l.title} is open` : status === "live" ? "Shown as coming soon" : "Hidden",
     show: () => {
-      back = patchLecture(l.id, { status });
+      back = patchLecture(l.id, waits ? { opensAt: new Date().toISOString() } : { status });
     },
     back: () => back(),
     run: () => lectureCalls.setLessonStatus(l.id, status),
@@ -71,7 +75,7 @@ export function Lectures() {
   const row = (l: AdminLessonRow) => {
     const b = lectureBadge(l);
     const w = watched.data?.[l.id];
-    const sub = l.status === "unlocked" && w ? `${w.watched} of ${w.of} watched it${l.task?.live ? `. ${w.sent} sent the task` : ""}` : l.task ? (l.task.live ? "With a task" : "The task is hidden") : undefined;
+    const sub = opensWhenReady(l) ? "Opens when the video is ready" : l.opensAt && l.status !== "unlocked" ? `Opens ${opensWords(l.opensAt)}` : l.status === "unlocked" && w ? `${w.watched} of ${w.of} watched it${l.task?.live ? `. ${w.sent} sent the task` : ""}` : l.task ? (l.task.live ? "With a task" : "The task is hidden") : undefined;
     if (order)
       return (
         <Card key={l.id}>
@@ -133,7 +137,7 @@ export function Lectures() {
     >
       {line}
       {ups.map((u) => (
-        <Notice key={u.id} icon="video" tone={u.state === "failed" ? "problem" : u.state === "paused" ? "careful" : "word"} word={u.state === "failed" ? "Try again" : u.save || u.replaces ? undefined : "Go on"} onPress={u.state === "failed" ? () => tryAgain(u.id) : u.save || u.replaces ? undefined : () => open(`/admin/lectures/add?course=${u.courseId}&upload=${u.id}`)}>
+        <Notice key={u.id} icon="video" tone={u.state === "failed" ? "problem" : u.state === "sending" || u.state === "sent" ? "word" : "careful"} word={u.state === "failed" ? "Try again" : u.state === "held" ? "Go on" : u.state === "lost" ? "Choose it" : u.save || u.replaces ? undefined : "Go on"} onPress={u.state === "failed" || u.state === "held" ? () => tryAgain(u.id) : u.state === "lost" && u.replaces ? () => open(`/admin/lecture/${u.replaces}`) : u.state === "lost" ? () => open(`/admin/lectures/add?course=${u.courseId}&upload=${u.id}`) : u.save || u.replaces ? undefined : () => open(`/admin/lectures/add?course=${u.courseId}&upload=${u.id}`)}>
           {`${u.save?.title ?? u.video.name}: ${shareWords(u)}`}
         </Notice>
       ))}

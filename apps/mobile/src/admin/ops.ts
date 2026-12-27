@@ -46,6 +46,9 @@ export function lessonsFrom(v: unknown): A.AdminLessons {
               if (typeof l.description === "string") row.description = l.description;
               if (l.video !== undefined) row.video = pick(l.video, VIDEO_STATES, bool(l.hasVideo) ? "ready" : "none");
               if (l.task !== undefined) row.task = l.task && typeof l.task === "object" ? { live: bool(obj(l.task).live) } : null;
+              if (typeof l.opensAt === "string" && Number.isFinite(Date.parse(l.opensAt))) row.opensAt = l.opensAt;
+              const p = obj(l.prep);
+              if (p.kind === "new" || p.kind === "next") row.prep = { kind: p.kind, ready: bool(p.ready), late: bool(p.late), failed: bool(p.failed) };
               return row;
             })
             .filter((l) => l.id),
@@ -241,11 +244,15 @@ export const opsCalls = {
   addLecture: async (courseId: string, body: A.LessonCreateBody): Promise<A.LessonCreateResult> => {
     const r = obj(await api.post<unknown>(`/admin/courses/${enc(courseId)}/lessons`, body));
     const st = r.status;
-    return { id: str(r.id), notice: typeof r.notice === "string" && r.notice.trim() ? r.notice : null, status: st === "hidden" || st === "live" || st === "unlocked" ? st : null };
+    return { id: str(r.id), notice: typeof r.notice === "string" && r.notice.trim() ? r.notice : null, status: st === "hidden" || st === "live" || st === "unlocked" ? st : null, ...(typeof r.opensAt === "string" ? { opensAt: r.opensAt } : {}) };
   },
+  /** The lecture opens by itself at this time (ISO). */
+  setOpening: (id: string, at: string) => api.post<{ id: string; opensAt: string }>(`/admin/lessons/${enc(id)}/opens`, { at }),
+  /** A video that failed, takes too long or is ready: open it anyway, use the new one, prepare it again, or keep the old one. */
+  decideVideo: (id: string, what: "open" | "use" | "retry" | "keep") => api.post<{ id: string }>(`/admin/lessons/${enc(id)}/prepare`, { what }),
   saveDetails: (id: string, body: A.LessonDetailsBody) => api.put<A.LessonDetailsResult>(`/admin/lessons/${enc(id)}/details`, body),
   setTaskLive: (id: string, live: boolean) => api.post<{ id: string; live: boolean }>(`/admin/lessons/${enc(id)}/task`, { live }),
-  replaceVideo: (id: string, videoKey: string) => api.post<{ id: string }>(`/admin/lessons/${enc(id)}/video`, { videoKey }),
+  replaceVideo: (id: string, videoKey: string) => api.post<{ id: string; notice?: string }>(`/admin/lessons/${enc(id)}/video`, { videoKey }),
   /** One step of a lecture upload (src/admin/lecture-upload.ts sends the bytes). */
   uploadStep: (courseId: string, body: A.LectureUploadBody) => api.post<unknown>(`/admin/courses/${enc(courseId)}/upload`, body),
   /** Course people (Dec 2026): enrol, unenrol, cohort changes, a new cohort, through the website's people actions. */

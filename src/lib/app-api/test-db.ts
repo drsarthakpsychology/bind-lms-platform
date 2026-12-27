@@ -86,6 +86,12 @@ class Query implements PromiseLike<Result> {
     this.filters.push((r) => typeof r[col] === "string" && (r[col] as string).toLowerCase() === want);
     return this;
   }
+  /** Only "beginning%". */
+  like(col: string, pattern: string) {
+    const start = pattern.replace(/%$/, "");
+    this.filters.push((r) => typeof r[col] === "string" && (r[col] as string).startsWith(start));
+    return this;
+  }
   is(col: string, v: unknown) {
     this.filters.push((r) => (r[col] ?? null) === v);
     return this;

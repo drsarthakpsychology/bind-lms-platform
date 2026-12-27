@@ -26,6 +26,8 @@ export type MaterialFormatSpec = {
   rejectionReason?: string;
 };
 
+export const VIDEO_IS_A_LECTURE = "A video goes in as a lecture, not as a file. Use Upload a video file on this page.";
+
 export const MATERIAL_FORMATS: Record<string, MaterialFormatSpec> = {
   pdf: {
     ext: "pdf",
@@ -83,6 +85,13 @@ export const MATERIAL_FORMATS: Record<string, MaterialFormatSpec> = {
     maxBytes: 100 * 1024 * 1024,
     accepted: true,
   },
+  // A video goes in as a lecture (its place is saved, it opens and closes, it gets all
+  // qualities), never as a course file. The sentence says where.
+  mp4: { ext: "mp4", mimeTypes: ["video/mp4"], kind: "document", maxBytes: 0, accepted: false, rejectionReason: VIDEO_IS_A_LECTURE },
+  m4v: { ext: "m4v", mimeTypes: ["video/mp4"], kind: "document", maxBytes: 0, accepted: false, rejectionReason: VIDEO_IS_A_LECTURE },
+  mov: { ext: "mov", mimeTypes: ["video/quicktime"], kind: "document", maxBytes: 0, accepted: false, rejectionReason: VIDEO_IS_A_LECTURE },
+  webm: { ext: "webm", mimeTypes: ["video/webm"], kind: "document", maxBytes: 0, accepted: false, rejectionReason: VIDEO_IS_A_LECTURE },
+  mkv: { ext: "mkv", mimeTypes: ["video/x-matroska"], kind: "document", maxBytes: 0, accepted: false, rejectionReason: VIDEO_IS_A_LECTURE },
   // PowerPoint is intentionally NOT supported, no browser renderer for it.
   // Students use PDF instead. Both .ppt and .pptx are rejected at upload.
   ppt: {

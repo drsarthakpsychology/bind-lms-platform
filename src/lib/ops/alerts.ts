@@ -28,6 +28,13 @@ export function reportJobFailed(what: string, now = new Date()) {
   return tellAdmins("A scheduled job failed", [line], `ops-failed:${line}:${hour(now)}`);
 }
 
+/** The qualities of an uploaded video failed, or take longer than they should. One notice for each try. */
+export function reportLateVideo(v: { title: string; failed: boolean; replaces: boolean; once: string }) {
+  const what = `${v.replaces ? "The new video of " : ""}"${v.title.slice(0, 200)}" ${v.failed ? "could not be prepared" : "is still being prepared"}.`;
+  const now = v.replaces ? "Students keep the old video." : "Students cannot watch it yet.";
+  return tellAdmins(v.failed ? "A video could not be prepared" : "A video takes longer than expected", [`${what} ${now} Open the lecture in Courses: there you can try again or use the video as it is.`], `lecture-late:${v.once}${v.failed ? ":failed" : ""}`);
+}
+
 /**
  * The hourly website check, sent when the site answers. `failed` is how many
  * checks in a row did not get an answer before this one. `email` is whether

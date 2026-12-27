@@ -11,6 +11,7 @@ import type { TaskSetup } from "@/lib/course/task-default";
 
 import { cn } from "@/lib/utils";
 import { Field, btn, control } from "../../_v2/kit";
+import { OpensByItself } from "./opens-by-itself";
 import { VideoUpload } from "./video-upload";
 
 export type EditLessonInitial = {
@@ -32,12 +33,15 @@ export function LectureEditor({
   courseId,
   initial,
   hasVideo,
+  opensAt = null,
   onClose,
 }: {
   lessonId: string;
   courseId: string;
   initial: EditLessonInitial;
   hasVideo: boolean;
+  /** It opens by itself at this time. */
+  opensAt?: string | null;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -125,6 +129,8 @@ export function LectureEditor({
         <span className="type-small font-semibold">Video</span>
         <VideoUpload lessonId={lessonId} courseId={courseId} hasVideo={hasVideo} />
       </div>
+
+      {hasVideo ? <OpensByItself lessonId={lessonId} courseId={courseId} opensAt={opensAt} /> : null}
 
       {loaded ? (
         <TaskBlock

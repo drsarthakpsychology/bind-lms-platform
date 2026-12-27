@@ -1,7 +1,9 @@
 import "server-only";
+import { after } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { allRows, allRowsIn, IN_CHUNK } from "@/lib/db/all-rows";
 import { auditQuietly } from "@/lib/auth/audit";
+import { filesOfLectures, removeFiles, type StoredVideo } from "@/lib/media/lecture-files";
 import { studentsHave } from "./watched-line";
 
 /**
@@ -117,6 +119,9 @@ export async function guardedDelete(
   if (watched === null) return { error: couldNotCheckLine(kind) };
   if (watched > (opts.toldWatched ?? 0)) return { error: `${studentsHave(watched)} watched this lecture. Their watch record is deleted too. Nothing was deleted yet.`, watched };
 
+  // Which video files go with it: read before the rows are gone.
+  const files = kind === "task" ? [] : await filesUnder(db, kind, id);
+
   const table = TABLE[kind];
   const before = (await db.from(table).select("title").eq("id", id).maybeSingle()) as { data: { title?: string | null } | null };
   const { data, error } = (await db.from(table).delete().eq("id", id).select("id")) as { data: unknown[] | null; error: unknown };
@@ -130,5 +135,26 @@ export async function guardedDelete(
     details: { title: before?.data?.title ?? null, lectures: work.lectures, tasks: work.tasks, handIns: 0, ...(kind === "lecture" ? { watched } : {}), ...(opts.details ?? {}) },
     actor: opts.actor,
   });
+  if (files.length) await inTheBackground(() => removeFiles(db, files));
   return { error: null };
+}
+
+/** The video files of a lecture, or of every lecture in a course. Empty when they could not be read: the delete goes on. */
+async function filesUnder(db: Db, kind: DeleteKind, id: string): Promise<StoredVideo[]> {
+  try {
+    if (kind === "lecture") return await filesOfLectures(db, [id]);
+    const lessons = await allRows<{ id: string }>(() => db.from("lessons").select("id").eq("course_id", id).order("id"));
+    return await filesOfLectures(db, (lessons.data ?? []).map((l) => l.id));
+  } catch {
+    return [];
+  }
+}
+
+/** After the answer is sent when there is a request (a long lecture has thousands of pieces), else at once. */
+async function inTheBackground(run: () => Promise<unknown>): Promise<void> {
+  try {
+    after(run);
+  } catch {
+    await run();
+  }
 }

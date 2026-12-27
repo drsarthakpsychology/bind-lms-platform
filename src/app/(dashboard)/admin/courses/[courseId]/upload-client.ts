@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { videoFingerprint, type VideoCheck } from "@/lib/media/video-check";
+import { forgetUpload, rememberUpload, unfinishedOf, unfinishedUploads, type Unfinished } from "./upload-memory";
 
 /**
  * The lecture uploader used by "Add lesson" and "Replace video".
@@ -56,11 +58,13 @@ export type PartsDeps = {
 
 export type UploadDeps = {
   /** Server step: checks the Super Admin and signs a short-lived upload link. */
-  prepare: (fileName: string) => Promise<SignedUpload>;
+  prepare: (fileName: string, fileSize: number) => Promise<SignedUpload>;
   /** Large files go in parts when these are given; small ones still use `prepare`. */
   parts?: PartsDeps;
   /** Byte sender. Defaults to `xhrPut` (fetch cannot report upload progress). */
   put?: PutFn;
+  /** Look inside the file first: can phones play it? Left out: nothing is looked at. */
+  check?: (file: File) => Promise<VideoCheck>;
   /** Wait between automatic retries of one part (tests pass a fast one). */
   sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
 };
@@ -70,7 +74,7 @@ export type PartsSession = { key: string; uploadId: string; partSize: number; pa
 
 export type UploadOutcome =
   | { ok: true; key: string }
-  | { ok: false; cancelled: true }
+  | { ok: false; cancelled: true; resume?: PartsSession; loaded?: number }
   | { ok: false; cancelled: false; error: string; resume?: PartsSession; loaded?: number };
 
 export const UPLOAD_MESSAGES = {
@@ -81,6 +85,11 @@ export const UPLOAD_MESSAGES = {
   tooBig: "This file is too large to upload. Try a smaller copy of the video.",
   dropped: "The internet connection dropped. Press Try again to carry on from where it stopped.",
 } as const;
+
+/** Stop, but keep what the storage already has: a pause, or a closed page. */
+export const KEEP_PARTS = "keep-parts";
+/** After the internet dropped, try again this often (and at once when it is back). */
+export const WAIT_MS = 15_000;
 
 /** Each part is tried this many times, waiting longer each time, before asking. */
 export const PART_ATTEMPTS = 5;
@@ -199,7 +208,7 @@ const defaultSleep = (ms: number, signal: AbortSignal) =>
 export async function uploadVideo(
   file: File,
   deps: UploadDeps,
-  opts: { signal: AbortSignal; onProgress?: (loaded: number, total: number) => void; resume?: PartsSession },
+  opts: { signal: AbortSignal; onProgress?: (loaded: number, total: number) => void; resume?: PartsSession; /** Hears the upload as soon as it can be carried on later. */ onSession?: (s: PartsSession) => void },
 ): Promise<UploadOutcome> {
   const { signal } = opts;
   const total = file.size;
@@ -216,6 +225,10 @@ export async function uploadVideo(
         return { ok: false, cancelled: false, error: UPLOAD_MESSAGES.prepare };
       }
       if (signal.aborted) {
+        if (started.ok && started.mode === "parts" && signal.reason === KEEP_PARTS) {
+          const { key, uploadId, partSize, partCount } = started;
+          return { ok: false, cancelled: true, resume: { key, uploadId, partSize, partCount }, loaded: 0 };
+        }
         if (started.ok && started.mode === "parts") void deps.parts.cancel(started.key, started.uploadId).catch(() => undefined);
         return { ok: false, cancelled: true };
       }
@@ -225,6 +238,7 @@ export async function uploadVideo(
         return uploadSingle(file, { ...deps, prepare: async () => ({ ok: true, url, key }) }, signal, report);
       }
       session = { key: started.key, uploadId: started.uploadId, partSize: started.partSize, partCount: started.partCount };
+      opts.onSession?.(session);
     }
     const out = await uploadParts(file, deps, deps.parts, session, Boolean(opts.resume), signal, report);
     if (out === "fallback") return uploadSingle(file, deps, signal, report);
@@ -247,7 +261,7 @@ async function uploadSingle(
 
   let signed: SignedUpload;
   try {
-    signed = await deps.prepare(file.name);
+    signed = await deps.prepare(file.name, file.size);
   } catch {
     if (signal.aborted) return { ok: false, cancelled: true };
     return { ok: false, cancelled: false, error: UPLOAD_MESSAGES.prepare };
@@ -433,6 +447,7 @@ async function uploadParts(
     report(file.size);
     return { ok: true, key };
   } catch (e) {
+    if (signal.aborted && signal.reason === KEEP_PARTS) return { ok: false, cancelled: true, resume: session, loaded: completed };
     if (isAbort(e) || signal.aborted) {
       abandon(); // Cancel frees the stored parts
       return { ok: false, cancelled: true };
@@ -463,29 +478,66 @@ export function progressLabel(loaded: number, total: number): string {
   return `${formatBytes(loaded)} of ${formatBytes(total)} uploaded`;
 }
 
-export const LEAVE_WARNING = "A video is still uploading. Leave this page and stop the upload?";
+export const LEAVE_WARNING = "A video is still uploading. If you leave, it stops. To go on later, choose the same file again. Leave this page?";
 
 export type UploaderState =
   | { phase: "idle" }
   | { phase: "uploading"; fileName: string; loaded: number; total: number }
+  /** He pressed Pause. */
+  | { phase: "paused"; fileName: string; loaded: number; total: number }
+  /** The internet dropped: it goes on by itself. */
+  | { phase: "waiting"; fileName: string; loaded: number; total: number }
+  /** This file can never play: nothing was sent. */
+  | { phase: "refused"; fileName: string; error: string }
   | { phase: "done"; fileName: string; key: string; total: number }
   | { phase: "error"; fileName: string; error: string; loaded: number; total: number }
   | { phase: "cancelled"; fileName: string };
 
+const readPiece = (file: File, at: number, n: number): Promise<ArrayBuffer> => file.slice(at, at + n).arrayBuffer();
+
+/** Keeps a phone's screen on while a video goes up: a dark screen stops the upload. Best effort. */
+function useScreenOn(on: boolean) {
+  useEffect(() => {
+    if (!on || typeof navigator === "undefined" || !("wakeLock" in navigator)) return;
+    let lock: { release: () => Promise<void> } | null = null;
+    let over = false;
+    const ask = () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.wakeLock.request("screen").then(
+        (l) => (over ? void l.release().catch(() => undefined) : void (lock = l)),
+        () => undefined,
+      );
+    };
+    ask();
+    // The browser takes it away when the page is hidden.
+    document.addEventListener("visibilitychange", ask);
+    return () => {
+      over = true;
+      document.removeEventListener("visibilitychange", ask);
+      void lock?.release().catch(() => undefined);
+    };
+  }, [on]);
+}
+
 /**
  * React state around `uploadVideo`:
- * - picking a new file stops the earlier upload first, so the last file picked
- *   is always the one that counts;
- * - Cancel stops it; Try again resends the same file;
- * - while it runs, closing the tab or following a link on the page asks first;
- * - leaving the page by other means stops the upload instead of letting it run
- *   on with nobody to save it.
+ * - the file is looked at first: one that can never play is refused with the reason, one that some phones cannot play
+ *   goes up with a note;
+ * - picking a new file stops the earlier upload first, so the last file picked is always the one that counts;
+ * - Pause keeps what is stored, Cancel throws it away, Try again carries on;
+ * - a dropped connection is waited out: it goes on by itself;
+ * - with a `courseId`, a closed page loses nothing: choosing the same file again sends only what is missing;
+ * - while it runs, closing the tab or following a link on the page asks first.
  */
-export function useVideoUploader(deps: UploadDeps, onDone?: (key: string, file: File) => void) {
+export function useVideoUploader(deps: UploadDeps, onDone?: (key: string, file: File) => void, courseId?: string) {
   const [state, setState] = useState<UploaderState>({ phase: "idle" });
+  const [note, setNote] = useState<string | null>(null);
+  const [left, setLeft] = useState<Unfinished[]>([]);
   const controller = useRef<AbortController | null>(null);
   const lastFile = useRef<File | null>(null);
   const session = useRef<PartsSession | null>(null);
+  /** What tells this file from another of the same name and size. */
+  const print = useRef<string | null>(null);
   const runId = useRef(0);
   const depsRef = useRef(deps);
   const onDoneRef = useRef(onDone);
@@ -494,67 +546,128 @@ export function useVideoUploader(deps: UploadDeps, onDone?: (key: string, file: 
     onDoneRef.current = onDone;
   });
 
+  const look = useCallback(() => setLeft(courseId ? unfinishedUploads(courseId) : []), [courseId]);
+  // Read after the first paint: the server cannot know this browser's list.
+  useEffect(() => {
+    const t = setTimeout(look, 0);
+    return () => clearTimeout(t);
+  }, [look]);
+
   /** Drop a stopped upload in parts nobody will carry on, freeing its parts. */
+  const throwAway = useCallback(
+    (s: PartsSession) => {
+      if (courseId) forgetUpload(courseId, s.key);
+      void depsRef.current.parts?.cancel(s.key, s.uploadId).catch(() => undefined);
+    },
+    [courseId],
+  );
   const forget = useCallback(() => {
     const s = session.current;
     session.current = null;
-    if (s) void depsRef.current.parts?.cancel(s.key, s.uploadId).catch(() => undefined);
-  }, []);
+    if (s) throwAway(s);
+  }, [throwAway]);
 
-  const run = useCallback(async (file: File, resume: PartsSession | null) => {
-    controller.current?.abort();
-    if (!resume) forget();
-    session.current = null;
-    const ac = new AbortController();
-    controller.current = ac;
-    lastFile.current = file;
-    const id = ++runId.current;
-    setState((s) => ({
-      phase: "uploading",
-      fileName: file.name,
-      loaded: resume && s.phase === "error" ? s.loaded : 0,
-      total: file.size,
-    }));
-
-    let lastPaint = 0;
-    const outcome = await uploadVideo(file, depsRef.current, {
-      signal: ac.signal,
-      resume: resume ?? undefined,
-      onProgress: (loaded, total) => {
-        if (id !== runId.current) return;
-        // Repaint at most every 100 ms; the final byte count always lands.
-        const now = Date.now();
-        if (loaded < total && now - lastPaint < 100) return;
-        lastPaint = now;
-        setState({ phase: "uploading", fileName: file.name, loaded, total });
-      },
-    });
-    if (id !== runId.current) return outcome; // a newer file took over
-    controller.current = null;
-    if (outcome.ok) {
-      setState({ phase: "done", fileName: file.name, key: outcome.key, total: file.size });
-      onDoneRef.current?.(outcome.key, file);
-    } else if (outcome.cancelled) {
-      setState({ phase: "cancelled", fileName: file.name });
-    } else {
-      session.current = outcome.resume ?? null;
-      setState({
-        phase: "error",
+  const run = useCallback(
+    async (file: File, resume: PartsSession | null) => {
+      controller.current?.abort();
+      if (!resume) forget();
+      session.current = resume;
+      const ac = new AbortController();
+      controller.current = ac;
+      lastFile.current = file;
+      const id = ++runId.current;
+      setState((s) => ({
+        phase: "uploading",
         fileName: file.name,
-        error: outcome.error,
-        loaded: outcome.loaded ?? 0,
+        loaded: resume && (s.phase === "error" || s.phase === "paused" || s.phase === "waiting") ? s.loaded : 0,
         total: file.size,
-      });
-    }
-    return outcome;
-  }, [forget]);
+      }));
 
-  const start = useCallback((file: File) => run(file, null), [run]);
+      let lastPaint = 0;
+      let lastKept = 0;
+      const outcome = await uploadVideo(file, depsRef.current, {
+        signal: ac.signal,
+        resume: resume ?? undefined,
+        onSession: (s) => {
+          if (id === runId.current) session.current = s;
+          if (courseId) rememberUpload(courseId, file, s, 0, print.current);
+        },
+        onProgress: (loaded, total) => {
+          if (id !== runId.current) return;
+          // Repaint at most every 100 ms; the final byte count always lands.
+          const now = Date.now();
+          if (loaded < total && now - lastPaint < 100) return;
+          lastPaint = now;
+          if (courseId && session.current && now - lastKept > 5000) {
+            lastKept = now;
+            rememberUpload(courseId, file, session.current, loaded, print.current);
+          }
+          setState({ phase: "uploading", fileName: file.name, loaded, total });
+        },
+      });
+      if (!outcome.ok && courseId && outcome.resume) rememberUpload(courseId, file, outcome.resume, outcome.loaded ?? 0, print.current);
+      if (!outcome.ok && outcome.cancelled && !outcome.resume && courseId && session.current && id === runId.current) forgetUpload(courseId, session.current.key);
+      if (id !== runId.current) return outcome; // a newer file took over
+      controller.current = null;
+      session.current = !outcome.ok ? (outcome.resume ?? null) : null;
+      look();
+      if (outcome.ok) {
+        setState({ phase: "done", fileName: file.name, key: outcome.key, total: file.size });
+        onDoneRef.current?.(outcome.key, file);
+      } else if (outcome.cancelled) {
+        setState(outcome.resume ? { phase: "paused", fileName: file.name, loaded: outcome.loaded ?? 0, total: file.size } : { phase: "cancelled", fileName: file.name });
+      } else if (outcome.resume && outcome.error === UPLOAD_MESSAGES.dropped) {
+        setState({ phase: "waiting", fileName: file.name, loaded: outcome.loaded ?? 0, total: file.size });
+      } else {
+        setState({ phase: "error", fileName: file.name, error: outcome.error, loaded: outcome.loaded ?? 0, total: file.size });
+      }
+      return outcome;
+    },
+    [forget, look, courseId],
+  );
+
+  const start = useCallback(
+    async (file: File) => {
+      setNote(null);
+      const check = depsRef.current.check;
+      const asked = ++runId.current;
+      controller.current?.abort();
+      controller.current = null;
+      if (check) {
+        const found = await check(file);
+        if (asked !== runId.current) return;
+        if (found.verdict === "refuse") {
+          forget();
+          setState({ phase: "refused", fileName: file.name, error: found.words ?? UPLOAD_MESSAGES.refused });
+          return;
+        }
+        setNote(found.words);
+      }
+      // The same file as before the page was closed: only the missing parts.
+      const mark = courseId ? await videoFingerprint(file.size, async (at, n) => new Uint8Array(await readPiece(file, at, n))) : null;
+      if (asked !== runId.current) return;
+      print.current = mark;
+      const before = courseId ? unfinishedOf(courseId, file, mark) : null;
+      if (before && session.current && session.current.key !== before.session.key) forget();
+      return run(file, before?.session ?? null);
+    },
+    [run, forget, courseId],
+  );
 
   const cancel = useCallback(() => {
     if (controller.current) controller.current.abort();
-    else forget(); // stopped on an error: Cancel still frees its parts
-  }, [forget]);
+    else {
+      forget(); // paused, waiting or stopped on an error: Cancel still frees its parts
+      runId.current++;
+      setState((s) => ("fileName" in s ? { phase: "cancelled", fileName: s.fileName } : s));
+      look();
+    }
+  }, [forget, look]);
+
+  const pause = useCallback(() => {
+    if (controller.current) controller.current.abort(KEEP_PARTS);
+    else setState((s) => (s.phase === "waiting" ? { ...s, phase: "paused" } : s));
+  }, []);
 
   const retry = useCallback(() => {
     const file = lastFile.current;
@@ -567,10 +680,38 @@ export function useVideoUploader(deps: UploadDeps, onDone?: (key: string, file: 
     forget();
     lastFile.current = null;
     runId.current++;
-    setState({ phase: "idle" });
-  }, [forget]);
+    setNote(null);
+    setState((s) => {
+      // Saved to its lecture: nothing is left to carry on.
+      if (courseId && s.phase === "done") forgetUpload(courseId, s.key);
+      return { phase: "idle" };
+    });
+    setTimeout(look, 0);
+  }, [forget, look, courseId]);
+
+  /** Throw away one that an earlier visit left behind. */
+  const drop = useCallback(
+    (u: Unfinished) => {
+      throwAway(u.session);
+      look();
+    },
+    [throwAway, look],
+  );
+
+  // The internet dropped: go on by itself, at once when the browser says it is back.
+  const waiting = state.phase === "waiting";
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setTimeout(retry, WAIT_MS);
+    window.addEventListener("online", retry);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("online", retry);
+    };
+  }, [waiting, retry]);
 
   const uploading = state.phase === "uploading";
+  useScreenOn(uploading || waiting);
 
   useEffect(() => {
     if (!uploading) return;
@@ -596,8 +737,10 @@ export function useVideoUploader(deps: UploadDeps, onDone?: (key: string, file: 
     };
   }, [uploading]);
 
-  // Unmount (left the page): stop the bytes.
-  useEffect(() => () => controller.current?.abort(), []);
+  // Unmount (left the page): stop the bytes, keep what is stored so it can be carried on.
+  useEffect(() => () => controller.current?.abort(courseId ? KEEP_PARTS : undefined), [courseId]);
 
-  return { state, start, cancel, retry, reset };
+  // Only the ones nobody is sending right now.
+  const busyWith = "fileName" in state && state.phase !== "cancelled" && state.phase !== "refused" ? state.fileName : null;
+  return { state, note, unfinished: left.filter((u) => u.name !== busyWith), start, cancel, pause, retry, reset, drop };
 }

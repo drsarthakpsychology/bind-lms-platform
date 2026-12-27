@@ -13,6 +13,8 @@ const schema = z.object({
   week: z.number().int().min(1).max(520),
   videoKey: z.string().min(1).max(400),
   shareWith: z.string().max(64).optional(),
+  opens: z.enum(["now", "soon", "hidden", "at"]).optional(),
+  opensAt: z.string().max(40).optional(),
 });
 
 /**
@@ -33,8 +35,10 @@ export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ us
   form.set("week", String(b.week));
   form.set("videoPath", b.videoKey);
   if (b.shareWith) form.set("shareWith", b.shareWith);
+  if (b.opens) form.set("opens", b.opens);
+  if (b.opensAt) form.set("opensAt", b.opensAt);
   const r = await createLessonWithVideo(courseId, { error: null }, form);
   if (r.error) failFrom(r.error);
   if (!r.lessonId) throw new ApiFail("server_error");
-  return { id: r.lessonId, notice: r.notice ?? null, status: r.lessonStatus ?? null };
+  return { id: r.lessonId, notice: r.notice ?? null, status: r.lessonStatus ?? null, ...(r.opensAt ? { opensAt: r.opensAt } : {}) };
 });

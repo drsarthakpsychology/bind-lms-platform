@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), back: vi.fn() }) }));
@@ -17,6 +17,8 @@ vi.mock("./upload-client", () => ({
   }),
 }));
 vi.mock("./video-upload", () => ({
+  VIDEO_ACCEPT: "video/mp4",
+  UnfinishedUploads: () => null,
   lectureUploadDeps: () => ({}),
   UploadProgress: () => null,
 }));
@@ -70,5 +72,25 @@ describe("LessonForm task summary", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Use course default task" }));
     expect(hiddenTask(container)).toMatchObject({ on: true, kind: "linkedin", dueHours: 72 });
     expect(screen.queryByRole("radiogroup", { name: "Task kind" })).toBeNull();
+  });
+});
+
+describe("When can students watch it?", () => {
+  const sent = (c: HTMLElement, name: string) => new FormData(c.querySelector("form")!).get(name);
+  it("starts as Coming soon; a day and time is sent as India time", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-27T12:00:00Z") });
+    const { container } = render(<LessonForm courseId="c1" nextOrderIndex={1} />);
+    expect(sent(container, "opens")).toBe("soon");
+    expect(sent(container, "opensAt")).toBe("");
+    fireEvent.click(screen.getByRole("radio", { name: "At a day and time" }));
+    // Our own calendar: next month, the 2nd, then 6 pm and half past.
+    const picker = within(screen.getByRole("group", { name: "Day and time it opens, India time" }));
+    fireEvent.click(picker.getByRole("button", { name: "Next month" }));
+    fireEvent.click(picker.getByRole("button", { name: /\b2 January/ }));
+    expect(sent(container, "opensAt")).toBe("2027-01-02T13:30:00.000Z");
+    fireEvent.click(within(picker.getByRole("group", { name: "Hour" })).getByRole("button", { name: "6 pm" }));
+    expect(sent(container, "opens")).toBe("at");
+    expect(sent(container, "opensAt")).toBe("2027-01-02T12:30:00.000Z");
+    vi.useRealTimers();
   });
 });

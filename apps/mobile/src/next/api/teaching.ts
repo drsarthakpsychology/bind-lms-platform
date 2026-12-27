@@ -195,7 +195,7 @@ export const useLectures = (watch = false) =>
   useQuery({
     queryKey: lecturesKey,
     queryFn: async () => lessonsFrom(await get("/admin/lessons")),
-    refetchInterval: watch ? (q) => (q.state.data?.courses.some((c) => c.lessons.some((l) => l.video === "getting-ready")) ? 20_000 : false) : false,
+    refetchInterval: watch ? (q) => (q.state.data?.courses.some((c) => c.lessons.some((l) => l.video === "getting-ready")) ? 60_000 : false) : false,
   });
 /** Who watched, and how much work came in, by lecture. */
 export type Watched = Record<string, { watched: number; of: number; sent: number }>;
