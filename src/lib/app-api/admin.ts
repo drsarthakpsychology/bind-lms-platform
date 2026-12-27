@@ -3,7 +3,7 @@ import { adminSight } from "@/lib/people/sight";
 import { loadRoster, type RosterRow } from "@/lib/people/roster-data";
 import { FLAG_LABEL, isBehind } from "@/lib/people/attention";
 import { loadLive, type LiveRow } from "@/lib/analytics/live";
-import { loadActivity } from "@/lib/analytics/activity";
+import { loadActivity, loadActivityShape } from "@/lib/analytics/activity";
 import { loadAdminOverview } from "@/lib/admin/overview";
 import { toAppTarget } from "./target";
 import type { AdminActivity, AdminAttention, AdminHomeData, AdminStudentRow, AttentionFlag } from "./contract-practise-admin";
@@ -142,7 +142,9 @@ export const activityView = (v: string | null): AdminActivity["view"] => ((VIEWS
 
 /** Activity: on now, falling behind, cohorts, and the 30-day rows. */
 export async function adminActivity(view: AdminActivity["view"]): Promise<AdminActivity> {
-  const [roster, hidden, live, activity] = await Promise.all([loadRoster(), adminSight().then((x) => x.hiddenPeople), loadLive(), view === "all" ? loadActivity() : Promise.resolve(null)]);
+  const all = view === "all";
+  // Installed apps read `heat` and `pages` from `data`, so both stay in the answer with real numbers.
+  const [roster, hidden, live, activity, shape] = await Promise.all([loadRoster(), adminSight().then((x) => x.hiddenPeople), loadLive(), all ? loadActivity() : null, all ? loadActivityShape() : null]);
   const rows = roster.rows.filter((r) => !hidden.has(r.id));
   const onNow = rows.filter((r) => r.presence === "now").map((r) => ({ id: r.id, name: r.name, meta: r.cohorts.length ? r.cohorts.map((c) => c.name).join(", ") : (r.roll ?? "") }));
   const liveList = liveRows(onNow, live, hidden);
@@ -155,7 +157,7 @@ export async function adminActivity(view: AdminActivity["view"]): Promise<AdminA
   return {
     v: 1,
     kind: "admin.activity",
-    data: activity ? ({ ...activity, rows: realRows, live: live.filter((l) => !hidden.has(l.userId)) } as unknown as Record<string, unknown>) : null,
+    data: activity ? ({ ...activity, ...shape, rows: realRows, live: live.filter((l) => !hidden.has(l.userId)) } as unknown as Record<string, unknown>) : null,
     view,
     live: liveList,
     behind,

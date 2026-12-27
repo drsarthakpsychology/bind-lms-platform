@@ -5,8 +5,9 @@ import { cache } from "react";
 import { requestMemo } from "@/lib/app-api/context";
 import { latest, presenceOf } from "@/lib/people/presence";
 import { allRows } from "@/lib/db/all-rows";
-import { pageAll, progressTotals, visitShape, visitTotals } from "@/lib/db/counts";
+import { pageAll, progressTotals, visitShape } from "@/lib/db/counts";
 import { createAdminClient } from "@/lib/supabase/server";
+import { loadVisitTotals } from "./visit-totals";
 import { domainMastery, topConfusions } from "@/lib/learn/adaptive";
 import { pointsOfStudents } from "@/lib/points/data";
 import { levelFor, normalise, type LearnState } from "@/lib/learn/engine";
@@ -79,6 +80,9 @@ export function describePath(path: string, lessonTitles: Map<string, string>): s
   return table.find(([re]) => re.test(path))?.[1] ?? path;
 }
 
+type LearnParts = { user_id: string } & Record<"xp" | "streak" | "answered" | "correct" | "coach" | "history", unknown>;
+const LEARN_PARTS = "user_id, xp:state->xp, streak:state->streak, answered:state->answered, correct:state->correct, coach:state->coach, history:state->history";
+
 /** Every student's recent activity. Read once per request (website pages and app routes alike). */
 export const loadActivity = cache(() => requestMemo("analytics:activity", readActivity));
 
@@ -86,35 +90,25 @@ async function readActivity() {
   const admin = createAdminClient();
   const now = Date.now();
   const since30 = new Date(now - 30 * DAY_MS).toISOString();
-  const since7 = new Date(now - 7 * DAY_MS).toISOString();
   // Totals come from the database (never cut at 1000 rows); see lib/db/counts.
-  const [profiles, visitByUser, shape, progByUser, { data: lessons }, learnRes, sims, pointsOf, seenRes] = await Promise.all([
+  const [profiles, visitByUser, progByUser, learnParts, sims, pointsOf, seenRes] = await Promise.all([
     pageAll<{ id: string; name: string | null; email: string | null; status: string | null; block_reason: string | null; is_test: boolean | null; role: string }>(() =>
       admin.from("profiles").select("id, name, email, status, block_reason, is_test, role").eq("role", "student").order("id"),
     ),
-    visitTotals(admin, since30, since7),
-    visitShape(admin, since30),
+    loadVisitTotals(now),
     progressTotals(admin),
-    admin.from("lessons").select("id, title"),
-    admin.from("learn_progress").select("user_id, state"),
+    // Only the parts of the saved progress the rows use, not the whole state.
+    pageAll<LearnParts>(() => admin.from("learn_progress").select(LEARN_PARTS).order("user_id")),
     pageAll<{ user_id: string; started_at: string }>(() => admin.from("sim_sessions").select("user_id, started_at").gte("started_at", since30).order("id")),
     pointsOfStudents(),
     // Not only pages: a quiz, a case or an app visit counts as opening too.
     allRows<{ user_id: string; last_active_at: string | null }>(() => admin.from("student_last_activity").select("user_id, last_active_at").order("user_id")),
   ]);
-  const learn = new Map<string, LearnState>((learnRes.error ? [] : (learnRes.data ?? [])).map((r) => [r.user_id as string, normalise(r.state)]));
+  const learn = new Map<string, LearnState>((learnParts ?? []).map(({ user_id, ...state }) => [user_id, normalise(state)]));
   const seenBy = new Map((seenRes.data ?? []).map((r) => [r.user_id, r.last_active_at]));
-  const lessonTitles = new Map((lessons ?? []).map((l) => [l.id as string, l.title as string]));
   const sight = await adminSight();
   const students = (profiles ?? []).filter((p) => !isGone(p));
 
-  // Cohort heatmap: weekday (Mon=0) × IST hour → minutes.
-  const heat = shape.heat.map((row) => row.map((s) => s / 60));
-  const pages = new Map<string, number>();
-  for (const [path, seconds] of shape.pathSeconds) {
-    const label = describePath(path, lessonTitles).replace(/^Lecture: .*/, "Lectures (watching)");
-    pages.set(label, (pages.get(label) ?? 0) + seconds / 60);
-  }
   const simsByUser = new Map<string, string[]>();
   for (const x of sims ?? []) simsByUser.set(x.user_id, [...(simsByUser.get(x.user_id) ?? []), x.started_at]);
 
@@ -156,8 +150,6 @@ async function readActivity() {
   return {
     rows,
     everyone,
-    heat,
-    pages: [...pages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([label, min]) => ({ label, min: Math.round(min) })),
     totals: {
       students: rows.length,
       active7: rows.filter((r) => r.min7 > 0 || presenceOf(r.lastSeen, now) === "now" || presenceOf(r.lastSeen, now) === "today").length,
@@ -165,6 +157,24 @@ async function readActivity() {
       hours30: Math.round(rows.reduce((a, r) => a + r.min30, 0) / 60),
       lecturesDone: rows.reduce((a, r) => a + r.lecturesDone, 0),
     },
+  };
+}
+
+/**
+ * When students are here (weekday, Monday first, by India hour) and the ten places
+ * with the most time, in minutes over 30 days. Only the app's Activity answer shows
+ * these, so they are read there and not with every roster.
+ */
+export async function loadActivityShape(): Promise<{ heat: number[][]; pages: { label: string; min: number }[] }> {
+  const shape = await visitShape(createAdminClient(), new Date(Date.now() - 30 * DAY_MS).toISOString());
+  const pages = new Map<string, number>();
+  for (const [path, seconds] of shape.pathSeconds) {
+    const label = describePath(path, new Map()).replace(/^Lecture: .*/, "Lectures (watching)");
+    pages.set(label, (pages.get(label) ?? 0) + seconds / 60);
+  }
+  return {
+    heat: shape.heat.map((row) => row.map((s) => s / 60)),
+    pages: [...pages.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10).map(([label, min]) => ({ label, min: Math.round(min) })),
   };
 }
 
