@@ -42,7 +42,7 @@ function world(extra: Record<string, Record<string, unknown>[]> = {}, missing: s
     },
   }) as unknown as World;
   db.unique.clinic_day_taps = [["cohort_id", "user_id", "day"]];
-  for (const p of db.tables.profiles!) p.mobile_number = `98${String(p.name).slice(-1)}`;
+  for (const p of db.tables.profiles!) p.mobile_number = `900000000${String(p.name).slice(-1)}`;
   return db;
 }
 const reached = (n: number, tappedAt?: string) => ({ action: "reached" as const, date: DAY, clientId: cid(n), ...(tappedAt ? { tappedAt } : {}) });
@@ -153,15 +153,15 @@ describe("running late", () => {
 });
 
 describe("the partner and the admin", () => {
-  it("the partner of the same day sees reached and late; a number only after a yes, and only inside the team", async () => {
+  it("the partner of the same day sees reached and late; a number only after its owner saw the page, and only inside the team", async () => {
     const db = world();
     await tapDay(db, B, late(1), at("16:40"));
     let mine = (await getOpdDay(db, A, at("16:41"))).day!.partners;
     expect(mine).toEqual([{ name: "Student 1", reachedAt: null, late: { newTime: "17:20", at: ist("16:40") }, phone: null }]);
-    db.tables.clinic_phone_sharing!.push({ user_id: B, share: true });
+    db.tables.clinic_phone_sharing!.push({ user_id: B, share: false, told_at: "2026-12-01T00:00:00Z", hidden_at: null });
     await tapDay(db, B, reached(2), at("17:10"));
     mine = (await getOpdDay(db, A, at("17:11"))).day!.partners;
-    expect(mine).toEqual([{ name: "Student 1", reachedAt: ist("17:10"), late: null, phone: "981" }]);
+    expect(mine).toEqual([{ name: "Student 1", reachedAt: ist("17:10"), late: null, phone: "9000000001" }]);
     db.tables.clinic_team_members = db.tables.clinic_team_members!.filter((m) => m.user_id !== B);
     expect((await getOpdDay(db, A, at("17:11"))).day!.partners[0]!.phone).toBeNull();
   });

@@ -208,6 +208,26 @@ describe("certificate settings and no-account certificates", () => {
     expect((await read(await anyonePreview(post("/admin/certificates/anyone/preview", body), noParams))).data).toEqual({ pdfBase64: "JVBERi0=", fileName: "certificate-preview.pdf" });
     expect(G.limits).toContain(`app:certanyone:${ADMIN_ID}`);
   });
+
+  it("a no-account certificate sent again with the same key is made once; a new key, or a refused one, makes one", async () => {
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test");
+    try {
+      G.db.tables.idempotency_keys = [];
+      G.db.unique.idempotency_keys = [["user_id", "scope", "key"]];
+      const body = { name: "Guest", email: "g@x.org", title: "Talk", paragraph: "Gave a talk" };
+      const send = async (key: string) => read(await anyone(appReq("/admin/certificates/anyone", { ...asAdmin, body, headers: { "idempotency-key": key } }), noParams));
+      h.anyone.mockResolvedValueOnce({ error: "The PDF was not saved. Try again in a minute." });
+      expect((await send("cert-key-1")).error).toBeTruthy();
+      const first = await send("cert-key-1");
+      h.anyone.mockResolvedValue({ error: null, credentialId: "VIBHA-A2", linkedStudent: null, emailNote: null });
+      expect((await send("cert-key-1")).data).toEqual(first.data);
+      expect(first.data.credentialId).toBe("VIBHA-A1");
+      expect(h.anyone).toHaveBeenCalledTimes(2);
+      expect((await send("cert-key-2")).data.credentialId).toBe("VIBHA-A2");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
 
 describe("badge and certificate types", () => {

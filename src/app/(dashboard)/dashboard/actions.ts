@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { normalizeMobile } from "@/lib/phone";
 
 /**
- * Save the student's WhatsApp mobile number (first-login capture). Only ever
+ * Save the student's WhatsApp mobile number (Settings, the app, and the page about the number). Only ever
  * updates their OWN row; the protect_profile_columns trigger lets students
  * change mobile_number but nothing privilege-bearing. Accepts a plain Indian
  * number or an international one typed with its country code.
@@ -32,7 +32,7 @@ export async function saveMobileNumber(raw: string): Promise<{ error: string | n
   return { error: null };
 }
 
-/** Dismiss the prompt ("Later"). Re-asks on a later login, never nags every time. */
+/** "Later" in older apps only. It skips nothing any more: the page about the number (src/lib/profile-number) asks all the same. */
 export async function skipMobileNumber(): Promise<{ error: string | null }> {
   const profile = await requireSession();
   if (!profile) return { error: "Not signed in." };

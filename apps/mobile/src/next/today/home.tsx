@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { useSession } from "@/auth";
 import { chooseBatch } from "@/next/api/focus";
 import { useTodayNow, type Card, type TodayData } from "@/next/api/today";
+import { useUpdateNotice } from "@/next/frame/update";
 import { useOtherTalks } from "@/next/messages/waits";
 import { Arrive, Button, Card as White, Empty, Group, Link, Load, Notice, open, Options, Panel, Quiet, Row, Screen, Showing, Skeleton, Stack, SwipeRow, T } from "@/next/kit";
 import { Acts, useDecide } from "./decide";
@@ -25,6 +26,7 @@ export function Today() {
   const batch = d?.batches.find((b) => b.id === d.cohortId);
   const top = d ? topOf(d, me?.name ?? "") : null;
   const many = (d?.batches.length ?? 0) > 1;
+  const update = useUpdateNotice();
   return (
     <>
       <Screen
@@ -36,6 +38,7 @@ export function Today() {
         onRefresh={() => q.refetch()}
         aside={d ? <Waits d={d} /> : undefined}
       >
+        {update}
         <Load
           q={q}
           what="the newest list"

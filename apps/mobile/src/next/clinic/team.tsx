@@ -5,10 +5,10 @@ import { callLink, waNumber, whatsapp } from "@/admin/format";
 import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { clockOf, indiaDayOf, relDay } from "@/clinic/logic";
-import { teamPageCalls, useTeamPage } from "@/clinic/team-page";
+import { NO_NUMBER, teamPageCalls, useTeamPage } from "@/clinic/team-page";
 import { useMyRound } from "@/clinic/rounds";
 import { openLink } from "@/lib/open";
-import { Avatar, Beside, Button, Card, changed, Confirm, Empty, Field, forgetField, Group, Link, Load, Options, Panel, Quiet, Round, Row, say, Screen, Stack, T, Toggle } from "@/next/kit";
+import { Avatar, Beside, Button, Card, changed, Confirm, Empty, Field, forgetField, Group, Link, Load, Options, Panel, Quiet, Round, Row, say, Screen, Stack, T } from "@/next/kit";
 import { useToday } from "./data";
 import { firstName } from "./logic";
 import { Flush } from "./parts";
@@ -161,7 +161,7 @@ function Update({ u, lead }: { u: W.ClinicTeamUpdate; lead: boolean }) {
   );
 }
 
-/** Call and WhatsApp, only with the number that person shares. */
+/** Call and WhatsApp with somebody of the own team. */
 export function Reach({ name, phone }: { name: string; phone: string }) {
   return (
     <Beside min={7}>
@@ -177,20 +177,6 @@ export function Reach({ name, phone }: { name: string; phone: string }) {
 
 function People({ d, chat }: { d: W.ClinicTeamPage; chat: string | null }) {
   const [who, setWho] = React.useState<W.ClinicTeamMate | null>(null);
-  const [share, setShare] = React.useState<boolean | null>(null);
-  const on = share ?? d.share ?? false;
-  const set = async (v: boolean) => {
-    setShare(v);
-    try {
-      await teamPageCalls.share(v);
-      changed("phone.share");
-      say(v ? "Your team can see your number" : "Your number is hidden");
-    } catch (e) {
-      say(messageOf(e));
-    } finally {
-      setShare(null);
-    }
-  };
   const others = d.members.filter((m) => !m.me);
   return (
     <Group title={`${d.members.length} people`}>
@@ -202,11 +188,8 @@ function People({ d, chat }: { d: W.ClinicTeamPage; chat: string | null }) {
       {others.map((m) => {
         const name = m.name ?? "Student";
         const can = !!m.phone && !!waNumber(m.phone);
-        return <Row key={m.userId} lead={<Avatar name={name} size={40} />} title={name} sub={m.lead ? "Leads the team" : can ? undefined : "No number shared"} end={can ? <Round icon="phone" label={`Call or write to ${name}`} onPress={() => setWho(m)} testID={`reach-${m.userId}`} /> : undefined} testID={`mate-${m.userId}`} />;
+        return <Row key={m.userId} lead={<Avatar name={name} size={40} />} title={name} sub={[m.lead ? "Leads the team" : null, m.number ? NO_NUMBER[m.number] : null].filter(Boolean).join(". ") || undefined} end={can ? <Round icon="phone" label={`Call or write to ${name}`} onPress={() => setWho(m)} testID={`reach-${m.userId}`} /> : undefined} testID={`mate-${m.userId}`} />;
       })}
-      {d.updatesReady ? (
-        <Row title="My team sees my number" sub={on && !d.hasNumber ? "We do not have your number yet. Add it in Me." : on ? "They can call you and write on WhatsApp" : "Nobody in the team can see it"} end={<Toggle on={on} onChange={(v) => void set(v)} label="My team sees my number" testID="share-number" />} testID="share-row" />
-      ) : null}
       <Panel open={!!who} onClose={() => setWho(null)} title={who?.name ?? ""}>
         {who?.phone ? <Reach name={who.name ?? "Student"} phone={who.phone} /> : null}
       </Panel>

@@ -6,6 +6,7 @@ import { ApiFail } from "@/lib/app-api/respond";
 import { appRoute } from "@/lib/app-api/route";
 import { uuid } from "@/lib/app-api/schemas";
 import { loadEditableDetails, saveStudentDetails } from "@/lib/profile-details/admin-edit";
+import { adminTeamNumber } from "@/lib/profile-number/store";
 import { OCCUPATIONS, QUALIFICATIONS, STATES } from "@/lib/profile-details/fields";
 import type { AdminStudentDetails, AdminStudentDetailsSaved } from "@/lib/app-api/contract-practise-admin";
 
@@ -18,7 +19,7 @@ export const GET = appRoute<{ id: string }>({ auth: "admin" }, async ({ user, pa
   if (!uuid.safeParse(params.id).success) throw new ApiFail("not_found");
   const d = await loadEditableDetails(createAdminClient(), params.id);
   if (!d) throw new ApiFail("not_found");
-  return { v: 1, ...d, canWrite: isSuperAdmin(user.profile), choices: choices() };
+  return { v: 1, ...d, canWrite: isSuperAdmin(user.profile), choices: choices(), teamNumber: await adminTeamNumber(params.id) };
 });
 
 const field = z.string().max(160);

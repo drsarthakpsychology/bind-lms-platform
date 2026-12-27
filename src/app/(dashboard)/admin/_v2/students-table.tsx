@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { PersonPhoto } from "@/components/person/person-photo";
 import { ACCOUNT_LABEL, ACCOUNT_TONE, type AccountStatus } from "@/lib/people/account-status";
+import { validNumber } from "@/lib/profile-number/rules";
 import { FLAG_LABEL, hasDetailsToFix } from "@/lib/people/attention";
 import type { Presence } from "@/lib/people/presence";
 import { setAccountStatus } from "../students/actions";
@@ -84,6 +85,8 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
   const [attention, setAttention] = React.useState(initialFilter === "attention" || initialFilter === "details");
   // Opened from the "Details to fix" number: only logins, emails, mobiles and details forms.
   const detailsOnly = initialFilter === "details";
+  // Opened from "No number yet": students who are in, without a usable mobile number.
+  const numberOnly = initialFilter === "number";
   const [sort, setSort] = React.useState<Sort>(isSort(initial.sort) ? initial.sort : "name");
   /** The order turned round, by pressing the same table heading again. */
   const [flip, setFlip] = React.useState(initial.turn === "1");
@@ -100,11 +103,12 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
       if (account && r.account !== account) return false;
       if (activity && r.presence !== activity) return false;
       if (attention && !(detailsOnly ? hasDetailsToFix(r.flags) : r.flags.length)) return false;
+      if (numberOnly && (r.account !== "active" || r.joinsOn || validNumber(r.mobile))) return false;
       if (!needle) return true;
       return `${r.name} ${r.email} ${r.roll ?? ""} ${r.mobile ?? ""}`.toLowerCase().includes(needle);
     });
     return inOrder(list, sort, flip);
-  }, [rows, cohort, account, activity, attention, detailsOnly, needle, sort, flip]);
+  }, [rows, cohort, account, activity, attention, detailsOnly, numberOnly, needle, sort, flip]);
 
   const pickedRows = rows.filter((r) => picked.has(r.id));
   const allShownPicked = shown.length > 0 && shown.every((r) => picked.has(r.id));

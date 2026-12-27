@@ -84,7 +84,7 @@ addMock("me", (ask) => {
     s.character = { animal: String(b.animal), ground: String(b.ground) };
     return mockOk(s.character);
   }
-  if (at("GET", "/me/deletion-request")) return mockOk({ askedOn: s.asked, kept: null });
+  if (at("GET", "/me/deletion-request")) return mockOk({ askedAt: s.asked, kept: null });
   if (at("POST", "/me/deletion-request")) {
     s.asked = day(0);
     return mockOk({ received: true, at: new Date().toISOString() });

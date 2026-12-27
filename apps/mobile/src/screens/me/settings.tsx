@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { TeamNumberSetting } from "@/clinic/team-share";
+import { WHO_SEES, WHO_SEES_NO_TEAM } from "@/number/own";
 import { pushOnce } from "@/api/prefetch";
 import { Stack } from "expo-router";
 import { Bell, CircleHelp, FileText, LogOut, Moon, ShieldCheck, Smartphone, Target, Trash2, Type } from "lucide-react-native";
@@ -136,7 +136,7 @@ function EditProfile({ open, onClose, number }: { open: boolean; onClose: () => 
   return (
     <Sheet open={open} onClose={onClose} title="Your WhatsApp number" testID="profile-sheet">
       <View style={{ gap: space[4] }}>
-        <T tone="muted">We use it for class updates and to help you sign in. Outside India, add your country code, like +971. The school sees it. Your team sees it only if you say yes in My team.</T>
+        <T tone="muted">We use it for class updates and to help you sign in. Outside India, add your country code, like +971. {` ${session.store.get().me?.scope === "lectures_only" ? WHO_SEES_NO_TEAM : WHO_SEES}`}</T>
         <Field label="WhatsApp number" value={value} onChangeText={setValue} keyboardType="phone-pad" autoComplete="tel" maxLength={16} error={error ?? undefined} returnKeyType="done" onSubmitEditing={() => void save()} testID="profile-number" />
         <Button label="Save" busy={busy} needsServer disabled={!digits.length || value.trim() === (number ?? "")} onPress={() => save()} testID="profile-save" />
         <T v="small" tone="muted">
@@ -289,8 +289,6 @@ export function SettingsScreen() {
         <Row title={s?.device.current?.name ?? "This phone"} icon={<IconPatch icon={Smartphone} area="me" size={36} />} meta={[s?.device.enforced ? "VIBHA works on one phone at a time. Signing in on another phone signs this one out." : null, s && s.device.limit !== null ? `Phone changes this month: ${s.device.changesUsed} of ${s.device.limit}.` : null].filter(Boolean).join(" ") || undefined} />
         <PhoneSecurity />
       </Group>
-
-      {me?.role === "student" ? <TeamNumberSetting /> : null}
 
       <Group title="Notifications">
         <Row testID="settings-notifications" title="What you get" meta={noteLine} icon={<IconPatch icon={Bell} area="me" size={36} />} onPress={() => pushOnce("/notification-settings")} />

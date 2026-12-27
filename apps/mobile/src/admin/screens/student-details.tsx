@@ -2,11 +2,11 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { ApiFailure } from "@/api/errors";
-import { Button, Field, Row, RowList, Sheet, T } from "@/ds";
+import { Button, Field, Row, RowList, Sheet, SwitchRow, T } from "@/ds";
 import { space } from "@/theme";
 import { adminCalls, useAdminAction, useStudentDetails } from "../api";
 import type { AdminDetailsValues, AdminStudentDetails } from "../contract";
-import { day } from "../format";
+import { day, teamNumberLine } from "../format";
 import { Facts, OptionRow, SmallButton } from "../kit";
 import { useAdminRole } from "../role";
 
@@ -31,6 +31,7 @@ export function StudentDetailsBlock({ id }: { id: string }) {
   const q = useStudentDetails(id);
   const { canWrite } = useAdminRole();
   const [open, setOpen] = React.useState(false);
+  const { run, busy } = useAdminAction();
   const d = q.data;
   if (!d) return null;
   const last = d.lastChange;
@@ -42,6 +43,16 @@ export function StudentDetailsBlock({ id }: { id: string }) {
           Last changed {day(last.at, true)} by {last.by}
           {last.fields.length ? `: ${last.fields.join(", ")}` : ""}
         </T>
+      ) : null}
+      {d.teamNumber?.ready ? (
+        <SwitchRow
+          title="The OPD team sees their number"
+          meta={teamNumberLine(d.teamNumber, !!d.values.phone)}
+          value={!d.teamNumber.hidden}
+          disabled={!canWrite || !d.canWrite || busy !== null}
+          onChange={(on) => void run("edit-details", () => adminCalls.teamNumber(id, !on), { tag: "team-number", done: () => (on ? "They see the page about it first, then their team sees it" : "Hidden from their team") }).then(() => q.refetch())}
+          testID="team-number"
+        />
       ) : null}
       {canWrite && d.canWrite ? (
         <View style={{ flexDirection: "row" }}>

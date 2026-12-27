@@ -158,6 +158,13 @@ export function AdminDoubtScreen() {
               {look(d.author, d.kind === "complaint" || d.mine ? "" : `${d.title}\n${d.body}`, d.createdAt)}
               {d.body ? <T style={{ maxWidth: 620 }}>{d.body}</T> : null}
               {d.place ? <AskedAt place={d.place} /> : null}
+              {d.numberAsk && canWrite ? (
+                <View style={{ gap: space[2] }} testID="number-decision">
+                  <T v="small">The number is hidden from the team now. The team reads: Ask Kavya.</T>
+                  <Button kind="quiet" label="Keep hidden" busy={busy === "number-keep"} onPress={() => run("answer-doubt", () => adminCalls.decideNumber(d.id, true), { tag: "number-keep", done: "It stays hidden from the team" })} testID="number-keep" />
+                  <Button kind="quiet" label={`Show it, after talking with ${d.author.split(/\s+/)[0]}`} busy={busy === "number-show"} onPress={() => run("answer-doubt", () => adminCalls.decideNumber(d.id, false), { tag: "number-show", done: "They see the page about it first, then the team sees it" })} testID="number-show" />
+                </View>
+              ) : null}
               <View style={{ gap: space[4] }}>
                 <T v="h3">{d.replies.length ? `Answers ${d.replies.length}` : "No answers yet"}</T>
                 {d.replies.map((r) => (

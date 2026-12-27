@@ -60,7 +60,7 @@ export function readTeamPage(v: unknown): W.ClinicTeamPage {
     team: t && str(t.id) ? { id: str(t.id), name: str(t.name, "Team"), batch: t.batch === "evening" ? "evening" : "morning", time: str(t.time) } : null,
     members: arr<unknown>(d.members).map((x) => {
       const m = obj(x);
-      return { userId: str(m.userId), name: strOr(m.name), lead: bool(m.lead), me: bool(m.me), phone: strOr(m.phone) };
+      return { userId: str(m.userId), name: strOr(m.name), lead: bool(m.lead), me: bool(m.me), phone: strOr(m.phone), ...(m.number === "waiting" || m.number === "older" || m.number === "hidden" ? { number: m.number as W.ClinicTeamMate["number"] } : {}) };
     }),
     share: typeof d.share === "boolean" ? d.share : null,
     hasNumber: bool(d.hasNumber),
@@ -82,6 +82,9 @@ export function readAdminUpdates(v: unknown): W.ClinicTeamUpdatesAdmin {
   };
 }
 
+/** In place of Call and WhatsApp, when there is no number to call. */
+export const NO_NUMBER = { waiting: "Has not opened the app yet", older: "Has an older app", hidden: "Ask Kavya" } as const;
+
 export const teamPageKey = [...clinicKeys.all, "team-page"] as const;
 
 export const useTeamPage = () => useQuery({ queryKey: teamPageKey, queryFn: async () => readTeamPage(await api.get<unknown>("/clinic/team")) });
@@ -98,7 +101,6 @@ export function useAdminTeamUpdates(team: string, q: string) {
 
 /** Each answers the whole page again. */
 export const teamPageCalls = {
-  share: async (share: boolean) => readTeamPage(await api.put<unknown>("/clinic/team/share", { share } satisfies W.ClinicTeamShareBody)),
   post: async (text: string) => readTeamPage(await api.post<unknown>("/clinic/team/updates", { text } satisfies W.ClinicTeamPostBody)),
   edit: async (id: string, text: string) => readTeamPage(await api.patch<unknown>(`/clinic/team/updates/${enc(id)}`, { text } satisfies W.ClinicTeamPostBody)),
   remove: async (id: string) => readTeamPage(await api.del<unknown>(`/clinic/team/updates/${enc(id)}`)),

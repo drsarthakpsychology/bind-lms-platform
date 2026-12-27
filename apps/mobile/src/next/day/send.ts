@@ -199,7 +199,7 @@ const again = new Map<string, { n: number; t: ReturnType<typeof setTimeout> | nu
 const passing = (e: unknown) => !(e instanceof ApiFailure) || e.code === "network" || e.code === "server_error" || e.code === "unavailable" || e.code === "rate_limited" || e.status >= 500;
 
 /** The account can not send at this moment (signed out, paused, an update): it waits and goes on once it is open again. */
-const SHUT: readonly string[] = ["unauthenticated", "token_expired", "device_replaced", "device_required", "account_blocked", "account_expired", "upgrade_required", "photo_needed"];
+const SHUT: readonly string[] = ["unauthenticated", "token_expired", "device_replaced", "device_required", "account_blocked", "account_expired", "upgrade_required", "photo_needed", "number_needed"];
 const arrivedOf = (p: Pack | undefined): number => p?.files.filter((f) => "uri" in f && f.job.sent).length ?? 0;
 
 /**

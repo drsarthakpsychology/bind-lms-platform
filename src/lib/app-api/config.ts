@@ -4,7 +4,8 @@ import { CONTENT_SCHEMA_VERSION, type AppConfig } from "./contract";
 
 /**
  * Every app rule that can change without a release, in one place.
- * Environment values (optional) let the owner change the two versions and the
+ * Environment values (optional) let the owner change the two versions, the oldest
+ * Android builds (APP_MIN_BUILD, APP_MIN_BUILD_PLAY) and the
  * notice from Vercel without a deploy of new code.
  */
 export const APP_RULES = {
@@ -67,15 +68,41 @@ export function tooOld(appVersion: string | null | undefined, env: Record<string
   return compareVersions(v, minSupportedVersion(env)) < 0;
 }
 
+/** Google Play builds are numbered from here, website builds always below (.github/workflows/app-android-release.yml). */
+export const PLAY_BUILDS_FROM = 10_000;
+type Asking = { build: string | null; platform: string | null };
+/** The number of an Android build that says it, else null. iPhone counts its builds separately. */
+function androidBuild(req: Asking): number | null {
+  const mine = (req.build ?? "").trim();
+  return /^\d{1,9}$/.test(mine) && (req.platform ?? "").trim().toLowerCase() === "android" ? Number(mine) : null;
+}
+
+/**
+ * True when this Android build may not talk to the server any more. Two settings on Vercel, both optional, one for each
+ * way the app is given out: APP_MIN_BUILD for builds from the website (below 10000) and APP_MIN_BUILD_PLAY for builds
+ * from Google Play (10000 and above). Neither touches the other kind; a number of the wrong kind is ignored. Without a
+ * setting nobody is refused, and neither is a build that sends no number (304 and older).
+ * Never set one above the newest build that can be had there: then there would be nothing to update to.
+ */
+export function buildTooOld(req: Asking, env: Record<string, string | undefined> = process.env): boolean {
+  const mine = androidBuild(req);
+  if (mine === null) return false;
+  const play = mine >= PLAY_BUILDS_FROM;
+  const set = ((play ? env.APP_MIN_BUILD_PLAY : env.APP_MIN_BUILD) ?? "").trim();
+  if (!/^\d{1,9}$/.test(set) || Number(set) >= PLAY_BUILDS_FROM !== play) return false;
+  return mine < Number(set);
+}
+
 /** Set APP_PLAY_LIVE=1 on Vercel the day the Play Store page is public. Until then students get the app from our own /app page. */
 const playLive = (env: Record<string, string | undefined>) => (env.APP_PLAY_LIVE ?? "").trim() === "1";
 
 /** Where an app gets its newer version. iPhone: the App Store page, null until
- * APPLE_APP_ID is set on Vercel: the number App Store Connect shows as "Apple ID" for the app. */
-export function storeUrls(env: Record<string, string | undefined> = process.env): { android: string; ios: string | null } {
+ * APPLE_APP_ID is set on Vercel: the number App Store Connect shows as "Apple ID" for the app.
+ * A build from Google Play (`asking`) is always sent back there: a website build does not install over it. */
+export function storeUrls(env: Record<string, string | undefined> = process.env, asking?: Asking): { android: string; ios: string | null } {
   const ios = (env.APPLE_APP_ID ?? "").trim().replace(/^id/i, "");
   return {
-    android: playLive(env) ? `https://play.google.com/store/apps/details?id=${APP_RULES.androidPackage}` : `${appUrl()}/app`,
+    android: playLive(env) || (asking && (androidBuild(asking) ?? 0) >= PLAY_BUILDS_FROM) ? `https://play.google.com/store/apps/details?id=${APP_RULES.androidPackage}` : `${appUrl()}/app`,
     ios: /^\d{6,12}$/.test(ios) ? `https://apps.apple.com/app/id${ios}` : null,
   };
 }
@@ -83,12 +110,13 @@ export function storeUrls(env: Record<string, string | undefined> = process.env)
 /**
  * "New version ready", for the build that asks: only when a newer APK can be downloaded right now
  * (`published` is the build number on /app). A build from before 24 Dec 2026 sends no number and
- * gets null, and so does iPhone. Once the Play page is live, Play updates the app by itself.
+ * gets null, and so does iPhone. A build from Google Play never gets a website build: Play updates it by itself.
+ * Once the Play page is live, nobody is offered one.
  */
-export function updateFor(req: { build: string | null; platform: string | null }, published: number | null, env: Record<string, string | undefined> = process.env): { build: number; url: string } | null {
-  const mine = (req.build ?? "").trim();
-  if (!/^\d{1,9}$/.test(mine) || (req.platform ?? "").trim().toLowerCase() !== "android" || playLive(env)) return null;
-  return published !== null && published > Number(mine) ? { build: published, url: storeUrls(env).android } : null;
+export function updateFor(req: Asking, published: number | null, env: Record<string, string | undefined> = process.env): { build: number; url: string } | null {
+  const mine = androidBuild(req);
+  if (mine === null || mine >= PLAY_BUILDS_FROM || playLive(env)) return null;
+  return published !== null && published > mine ? { build: published, url: storeUrls(env).android } : null;
 }
 
 export function supportContacts() {

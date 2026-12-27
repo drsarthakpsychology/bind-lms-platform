@@ -1,7 +1,7 @@
 ---
 title: Privacy Policy
 slug: privacy
-lastUpdated: "2026-12-23"
+lastUpdated: "2026-12-27"
 summary: What personal data VIBHA collects, why, and your rights under Indian law.
 order: 6
 ---
@@ -13,11 +13,11 @@ For the purposes of the DPDP Act, VIBHA School of Psychology is the **Data Fiduc
 ## 6.1 Data we collect
 
 **You give us directly:**
-- Name, email address, phone or WhatsApp number, city of residence, and a profile photo (every student adds one)
+- Name, email address, mobile number with WhatsApp, city of residence, and a profile photo (every student gives a number and adds a photo)
 - Educational and professional background provided during registration, and anything else you type into our forms
 - Payment records, transaction references, and billing details
 - Assessment submissions, assignments, course work and test answers, including files you choose to upload, voice recordings you make as an answer, and photos of answers you wrote on paper
-- Your OPD work: the number of cases you saw, the case paper PDF you upload (patient details must be removed first), leave and OPD leave requests and the reason you give, and whether you chose to share your phone number with your OPD team
+- Your OPD work: the number of cases you saw, the case paper PDF you upload (patient details must be removed first), leave and OPD leave requests and the reason you give, and when you saw the page that says your OPD team can see your number
 - What you write in the learning tools: notes, highlights, doubts and replies, team updates and messages, and your private journal
 - Correspondence with us, including support and grievance communications
 
@@ -79,7 +79,7 @@ The written text goes only to AI companies that we have marked in our system as 
 ## 6.4 Who we share data with
 
 - **Service providers** who help us operate: hosting, database and storage providers (Vercel, Supabase and Cloudflare), email delivery (Resend), push message delivery (Expo, with Google or Apple), payment services, online meeting services such as Zoom, community platforms, and the AI, voice and error report services described in 6.4A. These parties process data on our instructions under contractual obligations of confidentiality and security. Cloudflare also runs the check on the sign in page that keeps out automated attempts.
-- **Other students**, only for what the features are for: people in your OPD team see your name and profile photo, and your phone number only if you choose to share it; leaderboards show your name or the nickname you pick with your points; doubts and replies are seen by others who can open them.
+- **Other students**, only for what the features are for: people in your OPD team see your name and profile photo, and your mobile number, so that you can reach each other. Only the team you are in now and your team lead see the number, only while that team exists, and only after you have seen a page in VIBHA that tells you so. If there is a reason why your team should not have it, tell us there: it is then hidden from the team at once, and we decide with you. You can also ask later, at any time: write to Kavya in the app or by email to [CONTACT_EMAIL]. Other students do not see it; leaderboards show your name or the nickname you pick with your points; doubts and replies are seen by others who can open them.
 - **Institutional partners**, where you enrolled through a collaboration, limited to enrolment status, attendance, and completion.
 - **Professional advisers** such as accountants and lawyers, where necessary.
 - **Authorities**, where disclosure is required by law, court order, or lawful request, or to establish, exercise or defend legal claims.

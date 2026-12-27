@@ -126,7 +126,7 @@ export function SettingsPage() {
       <Group title="Rules">
         <Row icon="lock" title="Privacy" sub="What VIBHA keeps, and who sees it" onPress={() => void openLink(legal?.privacyUrl ?? BRAND.privacyUrl)} testID="settings-privacy" />
         <Row icon="paper" title="Terms" onPress={() => void openLink(legal?.termsUrl ?? `${config.site}/policies/terms`)} testID="settings-terms" />
-        <Row icon="trash" title={asked ? "You asked to delete your account" : "Delete my account"} sub={asked ? `On ${dayMonth(asked)}. You can take it back` : undefined} to="/delete-account" testID="settings-delete" />
+        <Row icon="trash" title={asked ? "You asked to delete your account" : "Delete my account"} sub={asked ? `On ${dayMonth(asked)}.${can.deletionBack ? " You can take it back" : " Kavya looks at it within 7 days"}` : undefined} to="/delete-account" testID="settings-delete" />
       </Group>
       <Row icon="leave" title="Log out" onPress={() => void askOut()} testID="settings-out" />
       <T v="small" center>{`VIBHA ${config.appVersion}`}</T>

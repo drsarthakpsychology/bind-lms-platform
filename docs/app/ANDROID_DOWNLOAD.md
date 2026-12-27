@@ -6,12 +6,13 @@ Until the app is on the Play Store, students download it from
 ## How it works
 
 1. **GitHub builds it.** Actions > **App Android build** > Run workflow, with
-   `api_mode` set to **live**. Only this (a run by hand, live) publishes
+   `api_mode` set to **live**, from the branch **main**. Only this (a run by hand, live) publishes
    anything. Builds started by a push use sample data and publish nothing.
 2. **GitHub publishes it.** The `publish` job makes a release named
    `android-<run number>` with two files: the APK and `android-latest.json`
    (version, version code, run number, size, sha256 fingerprint, build time).
-   Only this job may write to the repository.
+   Only this job may write to the repository. Before that it checks that the file is signed with the
+   same key as the app students have (`LIVE_CERT_SHA256` in the workflow); otherwise it stops.
 3. **The website copies it.** Every 10 minutes (workflow **App download sync**),
    and once straight after publishing, the website runs the `apk-sync` task
    (`/api/internal/cron?task=apk-sync`). It looks at GitHub's public list of
@@ -36,7 +37,8 @@ Code: `src/lib/app-download/` (copy logic and storage), `src/app/app/`
 
 ## Publish a new version
 
-1. GitHub > Actions > **App Android build** > **Run workflow**.
+1. GitHub > Actions > **App Android build** > **Run workflow**. Leave the branch on **main**: from another branch
+   the app is built, but the last step goes red and /app stays as it is.
 2. Set `api_mode` to **live**. Press **Run workflow**.
 3. Wait for it to finish (about 20 to 30 minutes). Within about 10 minutes
    after that, `/app` shows the new version.
@@ -73,8 +75,8 @@ the run number).
   the test key. If it was the test key, or Play signs with its own app
   signing key, those students must uninstall the website app once and
   install from the Play Store (their progress is on their account, so
-  nothing is lost). To keep version codes higher on Play, set the GitHub
-  variable `APP_BUILD_OFFSET` above the last website version code.
+  nothing is lost). The version code on Play is always higher by itself:
+  Play builds start at 10001, website builds stay below 10000.
 
 ## If it does not update
 
@@ -92,8 +94,14 @@ From the first build after 304, the app tells the server its build number. When 
 /app, Today and Me show one quiet line, "New version ready", which opens /app. Build 304 and older
 show nothing new, but their "Update the app" button now opens /app too.
 
-Two values on Vercel (Settings, Environment Variables), both optional:
+Four values on Vercel (Settings, Environment Variables), all optional. After changing one, press Redeploy:
 
+- `APP_MIN_BUILD` = the number of a website build, for example `394`. Every older build from the website then
+  shows only "Update the app". For a build that loses work or leaks something. First publish the good build and
+  see it on /app, then set this to that number, never higher. Empty: nobody is stopped. It never touches the app
+  from Google Play, and a number of 10000 or more is ignored here.
+- `APP_MIN_BUILD_PLAY` = the same for the app from Google Play, for example `10005`. Set it only when that build
+  can be downloaded on Google Play. It never touches the app from the website.
 - `APP_PLAY_LIVE` = `1` on the day the Play Store page is public. The button then opens Google Play
   and the quiet line stops, because Play updates the app by itself.
 - `APPLE_APP_ID` = the iPhone app's number in App Store Connect ("Apple ID"), once there is one. See IPHONE_STEPS.md.

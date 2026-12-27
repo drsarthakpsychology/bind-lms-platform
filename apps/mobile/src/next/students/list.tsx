@@ -58,6 +58,8 @@ export default function StudentsPage() {
   const more = React.useCallback((s: S.Student) => setOne(s), []);
   const chosen = React.useMemo(() => (data?.students ?? []).filter((s) => picked?.includes(s.id)), [data, picked]);
   const online = all.filter((s) => s.now).length;
+  const unseen = all.filter((s) => s.numberUnseen).length;
+  const noNumber = all.filter((s) => s.state === "active" && s.login === "in" && s.fixes.includes("mobile")).length;
   const shareList = (list: S.Student[]) => void Share.share({ message: list.map((s) => `${s.name}${s.roll ? ` (${s.roll})` : ""}: ${facts(s)}`).join("\n") }).catch(() => undefined);
 
   const first = !data && !q.isError && !waitsForInternet(q);
@@ -93,6 +95,8 @@ export default function StudentsPage() {
           ) : null}
           {on ? <Showing onClear={() => setFilter(NO_FILTER)}>{filterWords(filter, name)}</Showing> : null}
           {!on && !find && !picking && online ? <Row icon="eye" title={`${online} on VIBHA now`} sub="And how the week went, in names" to="/admin/week" testID="week" /> : null}
+          {!on && !find && !picking && noNumber ? <Row icon="phone" title={`${noNumber} without a mobile number`} sub="VIBHA asks them at the next opening" onPress={() => setFilter({ ...NO_FILTER, fix: "mobile" })} testID="no-number" /> : null}
+          {!on && !find && !picking && unseen ? <T v="small" testID="number-unseen">{`${many(unseen, "student")} ${unseen === 1 ? "has" : "have"} not seen the page about the number yet, so the team does not see it.`}</T> : null}
           {data.unchecked.map((u) => (
             <Notice key={u} tone="careful" onPress={() => void q.refetch()} word="Try again">{`Could not check ${u} just now. The rest is right.`}</Notice>
           ))}

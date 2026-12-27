@@ -77,7 +77,7 @@ export const DATA_GROUPS: readonly DataGroup[] = [
       t("clinic_opd_assignments", "OPD days"),
       t("clinic_opd_extra_interests", "Extra OPD days you asked for", { order: "extra_id" }),
       t("clinic_team_members", "Your OPD team", { order: "cohort_id" }),
-      t("clinic_phone_sharing", "Showing your number to your team", { order: "user_id" }),
+      t("clinic_phone_sharing", "When you saw that your team can see your number", { order: "user_id", only: ["told_at", "hidden_at"] }),
       t("clinic_team_updates", "Team updates you wrote", { col: "author_id", only: ["team_name", "body", "created_at", "edited_at", "removed_at"] }),
       t("clinic_team_replies", "Your replies to team updates", { col: "author_id", only: ["body", "created_at", "removed_at"] }),
       t("clinic_opd_round_invites", "OPD plans you were invited to", { order: "round_id", only: ["email", "added_at"] }),

@@ -2,7 +2,7 @@ import "server-only";
 import type { Profile } from "@/lib/auth/session";
 import { evaluate, type ApiGate } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
-import { tooOld, minSupportedVersion, storeUrls } from "./config";
+import { buildTooOld, tooOld, minSupportedVersion, storeUrls } from "./config";
 import { type AppRequestContext } from "./context";
 import { checkDevice, DEVICE_ID_RE } from "./devices";
 import { assertOpen, closedNow } from "@/lib/ops/closed";
@@ -14,7 +14,9 @@ import { readFlags } from "@/lib/flags";
 import { gatesNeedFlags } from "@/lib/auth/api-gate";
 import { accountProblem, authFailureCode, bearerToken, jwtExpired, jwtSubject } from "./guard-rules";
 import { userFromClaims, verifyClaims, withLoginEmail } from "@/lib/auth/claims";
-import { APP_CAN_HEADER, appCanPhoto, freeAppRequest } from "@/lib/profile-photo/rules";
+import { APP_CAN_HEADER, appCan, appCanPhoto, freeAppRequest } from "@/lib/profile-photo/rules";
+import { freeWorkRead, NUMBER_CAN } from "@/lib/profile-number/rules";
+import { forgetOldApp, noteOldApp, numberAskFor } from "@/lib/profile-number/store";
 import { photoAskFor } from "@/lib/profile-photo/store";
 
 export type { ApiGate } from "@/lib/auth/api-guard";
@@ -55,10 +57,11 @@ export async function loadProfileRow(userId: string): Promise<{ profile: Profile
   return { profile, name };
 }
 
-/** Refuse app versions below the minimum (426). A missing header passes. */
+/** Refuse app versions, and Android builds, below the minimum (426). A missing header passes. */
 export function assertVersion(req: Request): void {
-  if (tooOld(req.headers.get("x-app-version"))) {
-    throw new ApiFail("upgrade_required", undefined, { minVersion: minSupportedVersion(), storeUrl: storeUrls() });
+  const asking = { build: req.headers.get("x-app-build"), platform: req.headers.get("x-app-platform") };
+  if (tooOld(req.headers.get("x-app-version")) || buildTooOld(asking)) {
+    throw new ApiFail("upgrade_required", undefined, { minVersion: minSupportedVersion(), storeUrl: storeUrls(process.env, asking) });
   }
 }
 
@@ -98,7 +101,8 @@ export async function assertAccountAndDevice(profile: Profile, deviceId: string,
  *  4. The gates: lectures-only scope, sections switched off for this student
  *     and feature flags, decided by the website's own decideApiAccess.
  *  5. The profile photo is in (403 photo_needed; only builds with the photo step).
- *  6. Their first day has come (403 access_block, "This opens on ..."): a
+ *  6. They have a number and saw the page about it (403 number_needed; only builds with that page).
+ *  7. Their first day has come (403 access_block, "This opens on ..."): a
  *     student added ahead reaches only what `openBeforeStart` names.
  *
  * Throws ApiFail; the route wrapper turns it into the JSON error.
@@ -179,6 +183,16 @@ export async function requireAppUser(req: Request, gates: ApiGate | readonly Api
     const blocks = sameId && blocksP ? blocksP : null;
     const decision = await evaluate(profile, list, blocks ? { blocks: () => blocks } : {});
     if (!decision.ok) throw new ApiFail(decision.reason === "account_blocked" ? "account_blocked" : decision.reason);
+
+    // The page about their number, before the photo: only for builds that have it, never in the way of sending work or of work on screen.
+    const hasPage = appCan(req.headers.get(APP_CAN_HEADER), NUMBER_CAN);
+    // Every app asks for the account when it opens: enough to know that this one is older.
+    if (!hasPage && profile.role === "student" && path === "/me" && req.method === "GET") noteOldApp(profile.id);
+    if (hasPage && !freeAppRequest(req.method, path) && !freeWorkRead(path)) {
+      const ask = await numberAskFor(profile);
+      if (ask) forgetOldApp(profile.id);
+      if (ask) throw new ApiFail("number_needed", undefined, ask);
+    }
 
     // The profile photo comes first, but only in builds that have the photo step, and never in the way of sending work,
     // marking attendance or an exam (src/lib/profile-photo/rules.ts).

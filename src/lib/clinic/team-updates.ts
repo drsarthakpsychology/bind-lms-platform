@@ -3,6 +3,9 @@ import "server-only";
 import type { ClinicBatch, ClinicTeamMate, ClinicTeamPage, ClinicTeamReply, ClinicTeamReplyBody, ClinicTeamUpdate, ClinicTeamUpdatesAdmin } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
+import { isEnded } from "@/lib/cohorts/ended";
+import { validNumber, type TeamNumber } from "@/lib/profile-number/rules";
+import { readNumber, teamNumbersOf } from "@/lib/profile-number/store";
 import { assertSandbox, chunk, cohortList, fetchAll, loadSettings, must, namesOf, studentCohort, type Db } from "./data";
 import { soft, timesOf, type TeamRow } from "./teams";
 
@@ -10,8 +13,9 @@ import { soft, timesOf, type TeamRow } from "./teams";
  * My team, teammates' numbers and team lead updates. The one place that
  * decides who sees what (tables: 2026_12_23_team_updates.sql, server only).
  *
- *   A number goes to a teammate only when its owner said yes. Numbers of
- *     people who did not are never even read here.
+ *   A number goes to the team its owner is in now, once the owner has seen the
+ *     page that says so and unless the admin hid it (@/lib/profile-number).
+ *     Other numbers are never even read.
  *   A student sees the updates of the lead their team has NOW, and nothing else.
  *   A reply is one student's private conversation: that student, the lead and
  *     the admin. Lead attendance marking does not exist: this file writes
@@ -54,22 +58,21 @@ async function myPlace(db: Db, userId: string, cohort: string | null | undefined
   return { cohortId: c.cohortId, team, ids, ready: true };
 }
 
-/** The numbers of the teammates who said yes. Null before the SQL. */
-async function sharedNumbers(db: Db, ids: readonly string[]): Promise<Map<string, string> | null> {
-  const out = new Map<string, string>();
-  if (!ids.length) return out;
-  const yes = soft(await db.from("clinic_phone_sharing").select("user_id").in("user_id", [...ids]).eq("share", true), [] as { user_id: string }[]);
-  if (yes === null) return null;
-  if (!yes.length) return out;
-  const rows = must(await db.from("profiles").select("id, mobile_number").in("id", yes.map((y) => y.user_id)), [] as { id: string; mobile_number: string | null }[]);
-  for (const r of rows) if (r.mobile_number) out.set(r.id, r.mobile_number);
-  return out;
+/**
+ * What this student may see of the numbers among `ids`: only of the team they are in now, and only while the batch
+ * runs. The one rule, also for the OPD day. Null before the database step.
+ */
+async function numbersIn(db: Db, place: Mine | null, userId: string, ids: readonly string[]): Promise<Map<string, TeamNumber> | null> {
+  const mates = ids.filter((id) => id !== userId && place?.ids.includes(id));
+  if (!place?.team || !mates.length) return new Map();
+  // Read here and not with the other "has it ended" helpers: those say "no" when they cannot read, and here a doubt shows nothing.
+  const { data: batch, error } = await db.from("cohorts").select("*").eq("id", place.cohortId).maybeSingle();
+  if (error || !batch || isEnded(batch)) return new Map();
+  return teamNumbersOf(db, mates);
 }
-
-/** The numbers this student may see among `ids`: people of their own team who said yes. The one rule, also for the OPD day. */
 export async function numbersFor(db: Db, userId: string, cohortId: string, ids: readonly string[]): Promise<Map<string, string>> {
-  const place = await myPlace(db, userId, cohortId);
-  return (await sharedNumbers(db, ids.filter((id) => id !== userId && place?.ids.includes(id)))) ?? new Map();
+  const all = await numbersIn(db, await myPlace(db, userId, cohortId), userId, ids);
+  return new Map([...(all ?? [])].flatMap(([id, n]) => (n.state === "shown" ? [[id, n.phone] as const] : [])));
 }
 
 async function repliesOf(db: Db, updateIds: readonly string[]): Promise<ReplyRow[]> {
@@ -123,16 +126,20 @@ const EMPTY: ClinicTeamPage = { v: 1, ready: false, updatesReady: false, cohortI
 export async function teamPage(db: Db, userId: string, cohort: string | null | undefined, now: number): Promise<ClinicTeamPage> {
   const place = await myPlace(db, userId, cohort);
   if (!place) return EMPTY;
-  const answer = soft(await db.from("clinic_phone_sharing").select("share").eq("user_id", userId), [] as { share: boolean }[]);
+  const step = soft(await db.from("clinic_phone_sharing").select("user_id").eq("user_id", userId), [] as { user_id: string }[]);
+  const own = await readNumber(userId, db);
   const me = must(await db.from("profiles").select("mobile_number").eq("id", userId).maybeSingle(), null as { mobile_number: string | null } | null);
-  const base: ClinicTeamPage = { ...EMPTY, ready: place.ready, updatesReady: answer !== null, cohortId: place.cohortId, share: answer?.[0]?.share ?? null, hasNumber: Boolean(me?.mobile_number) };
+  const base: ClinicTeamPage = { ...EMPTY, ready: place.ready, updatesReady: step !== null, cohortId: place.cohortId, share: own.told && !own.hidden, hasNumber: validNumber(me?.mobile_number) !== null };
   const team = place.team;
   if (!team) return base;
   const times = timesOf(await loadSettings(db, place.cohortId));
   const t = times[team.batch as ClinicBatch];
-  const [names, numbers] = [await namesOf(db, place.ids), await sharedNumbers(db, place.ids.filter((id) => id !== userId))];
+  const [names, numbers] = [await namesOf(db, place.ids), await numbersIn(db, place, userId, place.ids)];
   const members: ClinicTeamMate[] = place.ids
-    .map((id) => ({ userId: id, name: names.get(id)?.name ?? null, lead: id === team.lead_id, me: id === userId, phone: numbers?.get(id) ?? null }))
+    .map((id) => {
+      const n = numbers?.get(id);
+      return { userId: id, name: names.get(id)?.name ?? null, lead: id === team.lead_id, me: id === userId, phone: n?.state === "shown" ? n.phone : null, ...(n && n.state !== "shown" ? { number: n.state } : {}) };
+    })
     .sort((a, b) => Number(b.lead) - Number(a.lead) || (a.name ?? "").localeCompare(b.name ?? ""));
   const canPost = team.lead_id === userId;
   let updates: ClinicTeamUpdate[] = [];
@@ -143,9 +150,9 @@ export async function teamPage(db: Db, userId: string, cohort: string | null | u
   return { ...base, team: { id: team.id, name: team.name, batch: team.batch, time: `${hoursWords(t.start, t.end)}` }, members, canPost, updates };
 }
 
-export async function setShare(db: Db, userId: string, share: boolean, cohort: string | null | undefined, now: number): Promise<ClinicTeamPage> {
-  on(soft(await db.from("clinic_phone_sharing").upsert({ user_id: userId, share, answered_at: new Date(now).toISOString() }, { onConflict: "user_id" }), []));
-  return teamPage(db, userId, cohort, now);
+/** Only older apps still send a yes or no. The team always sees the number now, so a No must not look as if it worked. */
+export function setShare(): never {
+  throw new ApiFail("conflict", "Your OPD team always sees your number now. Is there a reason why it should not? Write to Kavya.");
 }
 
 async function sentSince(db: Db, table: "clinic_team_updates" | "clinic_team_replies", userId: string, now: number): Promise<number> {

@@ -261,6 +261,28 @@ describe("the bearer guard (requireAppUser) on GET /me", () => {
     }
   });
 
+  it("426 upgrade_required for an Android build below APP_MIN_BUILD, also before signing in, and the next build passes", async () => {
+    const asked = (build: string | null) => me(appReq("/me", { headers: build ? { "x-app-build": build } : {} }), noParams).then(read);
+    expect((await asked("1")).status).toBe(200);
+    process.env.APP_MIN_BUILD = "400";
+    try {
+      expect(await asked("399")).toMatchObject({ status: 426, error: { code: "upgrade_required", details: { storeUrl: { android: expect.stringMatching(/\/app$/) } } } });
+      expect((await read(await signIn(appReq("/auth/sign-in", { token: null, body: creds(), headers: { "x-app-build": "399" } }), noParams))).status).toBe(426);
+      expect((await asked("400")).status).toBe(200);
+      expect((await asked(null)).status).toBe(200);
+      expect((await read(await config(new Request("https://x/config", { headers: { "x-app-build": "399" } })))).status).toBe(200);
+      // From Google Play: another number range, its own setting, and its own place to update.
+      expect((await asked("10001")).status).toBe(200);
+      process.env.APP_MIN_BUILD_PLAY = "10005";
+      expect(await asked("10004")).toMatchObject({ status: 426, error: { details: { storeUrl: { android: expect.stringContaining("play.google.com") } } } });
+      expect((await asked("10005")).status).toBe(200);
+      expect((await asked("400")).status).toBe(200);
+    } finally {
+      delete process.env.APP_MIN_BUILD;
+      delete process.env.APP_MIN_BUILD_PLAY;
+    }
+  });
+
   it("reports lectures-only access with the smaller tab bar", async () => {
     h.db.tables.profiles[0] = profileRow({ scope: "lectures_only" });
     const r = await read(await me(appReq("/me"), noParams));

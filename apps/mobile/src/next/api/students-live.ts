@@ -92,6 +92,7 @@ function studentOf(r: AdminStudentRow, b: W.ClinicOpdBoardRow | null, help: { ke
     now: r.presence === "now",
     reasons,
     fixes,
+    numberUnseen: r.numberUnseen === true,
     already: wrote ? `You wrote ${short(wrote)}` : null,
     wrote: !!wrote,
     oftenLate: false,
@@ -216,6 +217,7 @@ export const liveStudents: S.StudentsSource = {
       loginLine: v.state === "paused" ? "Paused" : v.login === "in" ? "Signed in, all fine" : v.login === "expired" ? "Cannot get in: the login link ran out" : "Invited, not opened yet",
       phone: s.phone ? { name: s.phone.name, used: s.phone.changesUsed, limit: s.phone.limit, again: India(s.phone.nextChangeAt) } : null,
       about: det?.hasDetails ? { city: det.values.city, study: det.values.qualification, work: det.values.occupation, changed: det.lastChange ? `Changed on ${short(det.lastChange.at)} by ${det.lastChange.by}` : null } : null,
+      teamNumber: det?.teamNumber?.ready && !v.lecturesOnly ? { hidden: det.teamNumber.hidden, told: det.teamNumber.told, asked: det.teamNumber.asked } : null,
       firstDay: s.joinsOn ?? null,
       lastDay: India(s.expiresAt),
       lines: { learning: `${s.lectures.done} of ${s.lectures.total}. ${v.now ? "On VIBHA now" : v.lastSeen ? `Last here ${short(v.lastSeen)}` : "Never here yet"}`, messages: m ? (m.from === "reply" ? `They answered on ${short(m.at)}` : `${m.state}, ${short(m.at)}`) : "Nothing yet", certificates: `${n ? `${n} given` : "None yet"}${ask ? ". Asked for a letter" : ""}` },
@@ -385,6 +387,7 @@ export const liveStudents: S.StudentsSource = {
   move: missing,
   // The server takes the bare picture, without the "data:" words in front.
   setPhoto: (id, image) => api.put(`/people/${enc(id)}/photo`, { image: image.replace(/^data:[^,]*,/, "") }, { timeoutMs: 60_000 }),
+  teamNumber: (id, hidden) => adminCalls.teamNumber(id, hidden),
   askPhoto: (id) => api.post(`/admin/people/${enc(id)}/photo-again`, {}),
   askDetails: missing,
   setNote: missing,

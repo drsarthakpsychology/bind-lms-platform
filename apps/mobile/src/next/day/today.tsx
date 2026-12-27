@@ -13,6 +13,7 @@ import type { TodayRound } from "@/clinic/safe";
 import { hrefFor } from "@/nav/targets";
 import { usePartnerAsks } from "@/next/api/day";
 import { standingOf, standingWords } from "@/next/clinic/logic";
+import { UpdateNotice, useUpdateNotice } from "@/next/frame/update";
 import { Blocks, BlueCard, Button, Card, Group, Load, Mark, Notice, open, Row, Screen, Skeleton, Soch, Stack, SwipeDeck, T } from "@/next/kit";
 import { WordsAsk } from "@/next/me/my-words";
 import { nextHref } from "@/next/nav/links";
@@ -34,6 +35,7 @@ type CardOf = { key: string; t: Thing | null };
 function Now() {
   const d = useDay();
   const { now } = d;
+  const update = useUpdateNotice();
   const free = isFree(d.list, now);
   const cards = React.useMemo<CardOf[]>(() => [...(free ? [{ key: "free", t: null }] : []), ...d.cards.map((t) => ({ key: t.key, t }))].slice(0, 3), [free, d.cards]);
   const front = cards[0]?.t ?? null;
@@ -47,6 +49,7 @@ function Now() {
   };
   return (
     <Screen title={title} testID="student-today" onRefresh={d.refetch} aside={d.missing ? undefined : <Below d={d} front={front} />}>
+      {d.missing ? update : null}
       {d.missing ? (
         <Load q={d.missing as never} what="your day" skeleton={<Stack><Skeleton kind="blue" n={1} /><Skeleton kind="rows" n={3} /></Stack>}>
           {() => null}
@@ -127,6 +130,7 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
   };
   return (
     <Stack>
+      <UpdateNotice />
       {line?.level === "serious" ? (
         <Card tone="serious" to="/clinic/attendance" testID="miss-serious">
           <T v="h2">{line.title}</T>
@@ -203,8 +207,10 @@ function SpareTime() {
 
 function WaitsForDay({ day }: { day: string }) {
   const days = Math.max(0, Math.round((Date.parse(day) - Date.parse(todayIST())) / 86_400_000));
+  const update = useUpdateNotice();
   return (
     <Screen title={`You start on ${weekday(day)}`} testID="student-waits">
+      {update}
       <BlueCard icon="calendar" kind="Your first day" lead={dayLine(day)} big={days === 1 ? "1 day" : `${days} days`} facts={[{ icon: "check", text: "Your place is ready" }]} side={<Soch pose="hello" width={84} />}>
         <Button icon="bell" onPress={() => open("/notification-settings")}>
           Check my notices
@@ -218,8 +224,10 @@ function WaitsForDay({ day }: { day: string }) {
 function BatchOver() {
   const step = useHome().data?.step;
   const href = step ? hrefFor(step.target) : null;
+  const update = useUpdateNotice();
   return (
     <Screen title="Your batch has ended" testID="student-over">
+      {update}
       <BlueCard icon="certificate" kind="Your internship" lead="From the first day to the last" big="Done" facts={[{ icon: "book", text: "Lectures stay open" }]} side={<Soch pose="win" width={104} />}>
         <Button icon="certificate" onPress={() => open("/certificates")}>
           See my certificates

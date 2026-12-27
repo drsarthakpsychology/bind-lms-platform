@@ -60,6 +60,7 @@ export function safeRow(v: unknown): A.AdminStudentRow {
     lecturesDone: done,
     lecturesAvailable: avail,
     xp: num(r.xp),
+    ...(r.numberUnseen === true ? { numberUnseen: true } : {}),
     flags: arr(r.flags).filter((f): f is A.AttentionFlag => (FLAGS as readonly unknown[]).includes(f)),
     status: oneOf(r.status, ["active", "paused", "ended"] as const, bool(r.blocked) ? "paused" : "active"),
     progressPct: r.progressPct === undefined ? (avail ? Math.round((done / avail) * 100) : 0) : pct(r.progressPct),
@@ -287,6 +288,7 @@ export function safeDoubt(v: unknown): DoubtThread {
   const { replies: _r, lastReplyBy: _l, ...row } = safeDoubtRow(d);
   return {
     ...row,
+    ...(d.numberAsk === true ? { numberAsk: true as const } : {}),
     body: str(d.body),
     replies: arr(d.replies).map((x) => {
       const p = obj(x);
@@ -984,6 +986,7 @@ export function studentDetailsFrom(v: unknown): A.AdminStudentDetails {
     lastChange: change && str(change.at) ? { at: str(change.at), by: str(change.by, "an admin"), fields: list(change.fields) } : null,
     canWrite: bool(r.canWrite),
     choices: { states: list(choices.states), qualifications: list(choices.qualifications), occupations: list(choices.occupations) },
+    ...(r.teamNumber && typeof r.teamNumber === "object" ? { teamNumber: { ready: bool(obj(r.teamNumber).ready), hidden: bool(obj(r.teamNumber).hidden), told: bool(obj(r.teamNumber).told), asked: strOr(obj(r.teamNumber).asked) } } : {}),
   };
 }
 

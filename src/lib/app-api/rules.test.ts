@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { accountProblem, authFailureCode, bearerToken, isExpired, jwtExpired, signInFailure } from "./guard-rules";
 import { countRecentChanges, DEVICE_ID_RE, isExempt, nextChangeAt } from "./device-rules";
-import { buildConfig, compareVersions, latestVersion, minSupportedVersion, storeUrls, tooOld, updateFor } from "./config";
+import { buildConfig, buildTooOld, compareVersions, latestVersion, minSupportedVersion, storeUrls, tooOld, updateFor } from "./config";
 import { toAppTarget } from "./target";
 import { STATUS, MESSAGE, fail, ok } from "./respond";
 
@@ -93,6 +93,28 @@ describe("app versions", () => {
     expect(tooOld(null, env)).toBe(false);
     expect(tooOld("garbage", env)).toBe(false);
   });
+  it("refuses an Android build below APP_MIN_BUILD, and nobody without that setting", () => {
+    const on = (build: string | null, platform: string | null = "android") => ({ build, platform });
+    const env = { APP_MIN_BUILD: "400" };
+    expect(buildTooOld(on("399"), env)).toBe(true);
+    expect(buildTooOld(on("400"), env)).toBe(false);
+    expect(buildTooOld(on("1000"), env)).toBe(false);
+    // No number sent, or not one: not refused.
+    for (const b of [null, "", "abc", "-1"]) expect(buildTooOld(on(b), env)).toBe(false);
+    // iPhone builds have their own, much lower numbers.
+    expect(buildTooOld(on("12", "ios"), env)).toBe(false);
+    for (const min of [undefined, "", " ", "0", "latest", "4e2"]) expect(buildTooOld(on("1"), { APP_MIN_BUILD: min })).toBe(false);
+  });
+  it("website builds (below 10000) and Google Play builds (from 10000) each have their own minimum", () => {
+    const on = (build: string) => ({ build, platform: "android" });
+    const site = { APP_MIN_BUILD: "394" };
+    const play = { APP_MIN_BUILD_PLAY: "10005" };
+    expect(["393", "394", "10001", "10004"].map((b) => buildTooOld(on(b), site))).toEqual([true, false, false, false]);
+    expect(["1", "393", "9999", "10000", "10004", "10005", "10400"].map((b) => buildTooOld(on(b), play))).toEqual([false, false, false, true, true, false, false]);
+    expect(["393", "10004", "394", "10005"].map((b) => buildTooOld(on(b), { ...site, ...play }))).toEqual([true, true, false, false]);
+    // The number of the other kind in a setting stops nobody.
+    for (const b of ["1", "399", "9999", "10001"]) expect(buildTooOld(on(b), { APP_MIN_BUILD: "10005", APP_MIN_BUILD_PLAY: "394" })).toBe(false);
+  });
   it("ignores unreadable settings and never reports latest below minimum", () => {
     expect(minSupportedVersion({ APP_MIN_VERSION: "nope" })).toBe("1.0.0");
     expect(latestVersion({ APP_MIN_VERSION: "2.0.0", APP_LATEST_VERSION: "1.5.0" })).toBe("2.0.0");
@@ -122,6 +144,12 @@ describe("a newer version of the app", () => {
     expect(updateFor(on("305"), null, {})).toBeNull();
   });
   it("build 304 and older send no number: nothing changes for them", () => expect(updateFor(on(null), 306, {})).toBeNull());
+  it("a Google Play build is never offered a website build, and is sent to Google Play to update", () => {
+    for (const published of [399, 9999, 20_000]) expect(updateFor(on("10001"), published, {})).toBeNull();
+    expect(storeUrls({}, on("10001")).android).toContain("play.google.com");
+    expect(storeUrls({}, on("399")).android).toMatch(/\/app$/);
+    expect(storeUrls({}, on("10001", "ios")).android).toMatch(/\/app$/);
+  });
   it("never on iPhone, and not once Play updates the app itself", () => {
     expect(updateFor(on("1", "ios"), 306, {})).toBeNull();
     expect(updateFor(on("1"), 306, { APP_PLAY_LIVE: "1" })).toBeNull();

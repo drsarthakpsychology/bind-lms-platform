@@ -78,6 +78,8 @@ export type AdminStudentRow = {
   lecturesDone: number;
   lecturesAvailable: number;
   xp: number;
+  /** Has a number, but has not seen the page that says who sees it. Absent before that database step and from older servers. */
+  numberUnseen?: boolean;
   flags: AttentionFlag[];
   /** The app's mock fields. */
   status: "active" | "paused" | "ended";
@@ -145,6 +147,8 @@ export type AdminStudentDetails = {
   lastChange: { at: string; by: string; fields: string[] } | null;
   canWrite: boolean;
   choices: { states: string[]; qualifications: string[]; occupations: string[] };
+  /** What the OPD team sees of the number (POST /admin/students/:id/team-number { hidden }). `ready` false: not switched on yet. Absent from older servers. */
+  teamNumber?: { ready: boolean; hidden: boolean; told: boolean; /** Their message with a reason (a doubt id) waits for a decision. */ asked?: string | null };
 };
 /** POST /admin/students/:id/details (body: AdminDetailsValues). */
 export type AdminStudentDetailsSaved = AdminStudentDetails & { changed: string[]; logged: boolean };

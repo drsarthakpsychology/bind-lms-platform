@@ -1,3 +1,4 @@
+import { numberAskIn } from "@/lib/profile-number/store";
 import "server-only";
 import type { Profile } from "@/lib/auth/session";
 import { loadMyCohorts } from "@/lib/cohorts/access";
@@ -11,6 +12,7 @@ export async function doubtThread(profile: Profile, id: string): Promise<DoubtTh
   const cohortIds = isAdmin ? [] : (await loadMyCohorts(profile.id)).map((c) => c.id);
   const t = await loadDoubt(id, { userId: profile.id, isAdmin, cohortIds });
   if (!t) throw new ApiFail("not_found");
+  if (isAdmin && t.kind === "complaint" && (await numberAskIn(id))) return { ...t, numberAsk: true };
   return t;
 }
 

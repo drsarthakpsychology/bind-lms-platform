@@ -61,6 +61,7 @@ const ANSWERS = [
 let people: P[] = [];
 let batches: S.BatchInfo[] = [];
 let deleted = new Set<string>();
+const numberHidden: Record<string, boolean> = {};
 let asked: (S.Asked & { purpose: string; to: string; needed: string | null; about: string })[] = [];
 let given: S.Given[] = [];
 let kinds: S.Kind[] = [];
@@ -262,6 +263,7 @@ function view(p: P): S.Student {
     now: p.quietDays === 0 && i % 5 === 0 && !p.x.endedOn && !p.x.pausedOn,
     reasons: r,
     fixes: fixes(p, i),
+    numberUnseen: p.login === "in" && !!p.mobile && i % 19 === 4,
     already: r.some((x) => x.key === "quiet") ? (p.x.wrote ? "You wrote today" : `Email sent ${wd(day(-2))}`) : p.x.wrote ? "You wrote today" : null,
     wrote: p.x.wrote,
     oftenLate: p.name === "Kabir Mehta" || i % 34 === 12,
@@ -397,6 +399,7 @@ export const mockStudents: S.StudentsSource = {
         asked: mine ? { id: mine.id, words: "Asked for a letter" } : null,
       },
       loginLine: p.login === "in" ? "Signed in, all fine" : p.login === "expired" ? `The login link ran out on ${dm(p.x.linkDay ?? TODAY)}` : `Invited on ${dm(p.x.linkDay ?? TODAY)}, not opened`,
+      teamNumber: { hidden: !!numberHidden[p.id], told: p.login === "in" && !numberHidden[p.id] },
       phone: p.login === "in" ? { name: ["Redmi Note 12", "iPhone 13", "Samsung Galaxy A15", "OnePlus Nord"][Number(p.id.slice(2)) % 4]!, used: p.x.phoneUsed, limit: 2 + p.x.phoneMore, again: p.x.phoneUsed >= 2 + p.x.phoneMore ? day(9) : null } : null,
       about: { city: p.city, study: p.study, work: p.work, changed: p.login === "in" ? `Changed on ${dm(day(-12))} by ${p.first}` : null },
       firstDay: p.x.firstDay,
@@ -561,6 +564,7 @@ export const mockStudents: S.StudentsSource = {
   },
   setPhoto: (id, url) => ((get(id).x.photo = url), wait(null)),
   askPhoto: () => wait(null),
+  teamNumber: (id, hidden) => ((numberHidden[id] = hidden), wait(null)),
   askDetails: () => wait(null),
   setNote: (id, note) => ((get(id).x.note = note), wait(null)),
   remind: (ids) => (ids.forEach((id) => (get(id).x.wrote = true)), wait(null)),

@@ -96,39 +96,63 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("My team and numbers", () => {
-  it("shows every member by name, lead first, and no number until its owner says yes", async () => {
+  it("shows every member by name, lead first, and no number until its owner has seen the page", async () => {
     const r = await get("me");
     expect(r.data.team).toMatchObject({ name: "Team A", time: "11 am to 2 pm" });
     expect(r.data.members.map((m: Row) => m.name)).toEqual(["Lata", "Meera", "Nikhil"]);
-    expect(r.data.members[0]).toMatchObject({ lead: true, phone: null });
-    expect(r.data.share).toBeNull();
+    expect(r.data.members[0]).toMatchObject({ lead: true, phone: null, number: "waiting" });
+    expect(r.data.share).toBe(false);
     // Nothing anywhere in the answer carries a teammate's number.
     expect(JSON.stringify(r.data)).not.toMatch(/900000000\d/);
   });
 
-  it("sends a number only for yes, takes it back on no, and never to another team", async () => {
-    await send(share, "lead", { share: true }, "PUT");
-    await send(share, "mate", { share: false }, "PUT");
-    const r = await get("me");
-    expect(r.data.members.map((m: Row) => m.phone)).toEqual(["9000000001", null, null]);
-    expect(JSON.stringify((await get("other")).data)).not.toContain("9000000001");
-    await send(share, "lead", { share: false }, "PUT");
+  it("a number goes to the own team once its owner has seen the page; an old yes is not enough, and hidden means hidden", async () => {
+    const row = (user_id: string, over: Row) => ({ user_id, share: true, answered_at: "2026-12-01T00:00:00Z", told_at: null, hidden_at: null, ...over });
+    const at = "2026-12-23T03:00:00Z";
+    G.db.tables.clinic_phone_sharing = [row(LEAD, { told_at: at, share: false }), row(MATE, {}), row(LEAD_B, { told_at: at })];
+    let r = await get("me");
+    expect(r.data.members.map((m: Row) => [m.name, m.phone, m.number])).toEqual([["Lata", "9000000001", undefined], ["Meera", null, undefined], ["Nikhil", null, "waiting"]]);
+    expect(JSON.stringify(r.data)).not.toMatch(/900000000[234]/);
+    // Another team never, and not after a move.
+    expect(JSON.stringify((await get("other")).data)).not.toMatch(/900000000[012]/);
+    G.db.tables.clinic_phone_sharing = [row(LEAD, { told_at: at }), row(MATE, { told_at: at, hidden_at: at })];
+    r = await get("me");
+    expect(r.data.members.map((m: Row) => m.number)).toEqual([undefined, undefined, "hidden"]);
+    expect(JSON.stringify(r.data)).not.toContain("9000000002");
+    for (const m of table("clinic_team_members")) if (m.user_id === STUDENT_ID) m.team_id = TEAM_B;
     expect(JSON.stringify((await get("me")).data)).not.toContain("9000000001");
   });
 
-  it("an answer is only ever for the caller", async () => {
-    await send(share, "me", { share: true, userId: LEAD }, "PUT");
-    expect(table("clinic_phone_sharing")).toMatchObject([{ user_id: STUDENT_ID, share: true }]);
+  it("when the batch has ended or the team is gone, nobody sees a number", async () => {
+    G.db.tables.clinic_phone_sharing = [{ user_id: LEAD, share: true, told_at: "2026-12-23T03:00:00Z", hidden_at: null }];
+    table("cohorts")[0]!.completed_at = "2026-12-23T03:30:00Z";
+    expect(JSON.stringify((await get("me")).data)).not.toContain("9000000001");
+    delete table("cohorts")[0]!.completed_at;
+    // The batch cannot be read: on a doubt nobody sees a number.
+    const from = G.db.from;
+    G.db.from = ((t: string) => (t === "cohorts" ? { select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: { message: "down" } }) }) }) } : from(t))) as typeof from;
+    const doubt = await get("me");
+    G.db.from = from;
+    expect(doubt.status).toBe(200);
+    expect(JSON.stringify(doubt.data)).not.toContain("9000000001");
+    expect(JSON.stringify((await get("me")).data)).toContain("9000000001");
+    table("clinic_teams")[0]!.archived_at = "2026-12-23T03:30:00Z";
+    expect(JSON.stringify((await get("me")).data)).not.toContain("9000000001");
+  });
+
+  it("an older app's No does not look as if it worked", async () => {
+    const r = await send(share, "me", { share: false }, "PUT");
+    expect([r.status, r.error?.message ?? r.error]).toEqual([409, expect.stringContaining("always sees your number")]);
+    expect(table("clinic_phone_sharing")).toEqual([]);
   });
 
   it("before the database step: names show, numbers never, writes say not switched on", async () => {
     seed(["clinic_phone_sharing", "clinic_team_updates", "clinic_team_replies"]);
     const r = await get("me");
     expect(r.status).toBe(200);
-    expect(r.data).toMatchObject({ updatesReady: false, share: null, updates: [] });
+    expect(r.data).toMatchObject({ updatesReady: false, share: false, updates: [] });
     expect(r.data.members).toHaveLength(3);
     expect(JSON.stringify(r.data)).not.toMatch(/900000000\d/);
-    expect((await send(share, "me", { share: true }, "PUT")).status).toBe(503);
     expect((await write("lead", "Hello")).status).toBe(503);
     expect((await get("admin", "/clinic/admin/team-updates", adminList)).data.ready).toBe(false);
   });

@@ -189,6 +189,53 @@ export const STEPS: readonly Step[] = [
       { table: "clinic_sessions", columns: "sort" },
     ],
   },
+  {
+    id: "profile-identity",
+    title: "Nobody changes their own email address by themselves",
+    turnsOn: "A student cannot change the email address on their own account behind your back. Only you can.",
+    file: "2026_12_27_profile_identity.sql",
+    probes: [{ table: "_migrations_applied", columns: "name", eq: ["name", "2026_12_27_profile_identity.sql"], needRow: true }],
+  },
+  {
+    id: "website-facts",
+    title: "Your website, and students' own words",
+    turnsOn: "You change the seats, the price, the start and the contact lines of the website yourself, with Undo. Students can be asked for their own words. That switch starts off.",
+    file: "2026_12_27_website_facts.sql",
+    probes: [
+      { table: "site_facts", columns: "key" },
+      { table: "student_words", columns: "id" },
+    ],
+  },
+  {
+    id: "lecture-files",
+    title: "Old video files leave the storage",
+    turnsOn: "Video files you replaced, deleted or never finished are removed from the storage every night.",
+    file: "2026_12_28_lecture_files.sql",
+    probes: [
+      { table: "lecture_files", columns: "storage_key" },
+    ],
+  },
+  {
+    id: "mended-later",
+    title: "Points for a repaired mistake, from the next day",
+    turnsOn: "A question answered wrong gives the points for a repaired mistake only when the right answer comes on a later day.",
+    file: "2026_12_27_mended_later.sql",
+    probes: [{ table: "answer_weeks", columns: "mended_on" }],
+  },
+  {
+    id: "team-numbers",
+    title: "The OPD team sees each other's numbers",
+    turnsOn: "Every student sees one page about their number. After that their OPD team can call them. You can hide one person's number.",
+    file: "2026_12_27_team_numbers.sql",
+    probes: [{ table: "clinic_phone_sharing", columns: "asked_doubt" }],
+  },
+  {
+    id: "leave-backs",
+    title: "Pressed Leave and came back",
+    turnsOn: "On the list of a session you read when somebody pressed Leave and came back within 5 minutes.",
+    file: "2026_12_27_leave_backs.sql",
+    probes: [{ table: "clinic_leave_backs", columns: "left_at" }],
+  },
 ];
 
 type DbError = { code?: string; message?: string } | null | undefined;

@@ -78,10 +78,11 @@ export function freeAppRequest(method: string, path: string): boolean {
   return FREE_APP_READS.some((p) => under(path, p));
 }
 
-/** Does this app have the photo screen? */
-export function appCanPhoto(header: string | null | undefined): boolean {
-  return (header ?? "").split(",").some((x) => x.trim().toLowerCase() === PHOTO_CAN);
+/** Does this app have that screen? */
+export function appCan(header: string | null | undefined, what: string): boolean {
+  return (header ?? "").split(",").some((x) => x.trim().toLowerCase() === what);
 }
+export const appCanPhoto = (header: string | null | undefined): boolean => appCan(header, PHOTO_CAN);
 
 /** Who may see a student's photo: the person, the school's admins, and classmates in the same OPD team or pair (they already see the name). */
 export function maySeePhoto(viewer: { id: string; role: string }, personId: string, mates: ReadonlySet<string>): boolean {

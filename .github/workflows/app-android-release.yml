@@ -7,6 +7,7 @@
 #
 # Needs these repository secrets (Settings > Secrets and variables > Actions > Secrets).
 # The build stops with a clear message if any of the first four is missing.
+# At the end the app is opened on a test phone (Android 14). If that part is red, do not upload the bundle.
 #   ANDROID_KEYSTORE_BASE64    the upload key file (upload-key.jks), base64 encoded
 #   ANDROID_KEYSTORE_PASSWORD  the key file's password
 #   ANDROID_KEY_ALIAS          the key's name inside the file (we use: upload)
@@ -18,7 +19,7 @@
 #   APP_API_URL                server address, default https://vibhapsychology.com/api/app/v1
 #   EAS_PROJECT_ID             the Expo project id (push messages need it)
 #   FACEBOOK_APP_ID            a Facebook app id, so "Add to Instagram" opens the Story editor
-#   APP_BUILD_OFFSET           a number added to the run number to make the build number.
+#   APP_BUILD_OFFSET           a number added to the build number (10000 plus the run number).
 #                              Only needed if Play ever says "version code already used".
 #
 # Owner guide: apps/mobile/docs/release/OWNER_STEPS.md
@@ -29,11 +30,11 @@ on:
   workflow_dispatch:
     inputs:
       api_mode:
-        description: "Which data the app uses. Keep live for Google Play."
+        description: "Always the real server: sample data must never reach Google Play."
         required: false
         default: "live"
         type: choice
-        options: ["live", "mock"]
+        options: ["live"]
 
 concurrency:
   group: app-android-release
@@ -47,13 +48,15 @@ jobs:
     name: Build the Play bundle and APK
     runs-on: ubuntu-latest
     timeout-minutes: 75
+    outputs:
+      build_number: ${{ steps.number.outputs.build_number }}
     defaults:
       run:
         working-directory: apps/mobile
     env:
       CI: "1"
       EXPO_NO_TELEMETRY: "1"
-      EXPO_PUBLIC_API_MODE: ${{ inputs.api_mode || 'live' }}
+      EXPO_PUBLIC_API_MODE: live
       EXPO_PUBLIC_API_URL: ${{ vars.APP_API_URL || 'https://vibhapsychology.com/api/app/v1' }}
       EAS_PROJECT_ID: ${{ vars.EAS_PROJECT_ID || secrets.EAS_PROJECT_ID }}
       FACEBOOK_APP_ID: ${{ vars.FACEBOOK_APP_ID }}
@@ -78,12 +81,19 @@ jobs:
           fi
 
       - name: Work out the build number
+        id: number
         working-directory: .
         env:
           OFFSET: ${{ vars.APP_BUILD_OFFSET || '0' }}
         run: |
-          n=$(( GITHUB_RUN_NUMBER + OFFSET ))
+          # Google Play builds are 10000 and above, website builds (App Android build) always below. So the server
+          # can tell them apart (src/lib/app-api/config.ts, PLAY_BUILDS_FROM), and a build from Play installs over
+          # one from the website. 999999999 is the most the server reads; Android itself allows 2100000000.
+          [[ "$OFFSET" =~ ^[0-9]{1,9}$ ]] || { echo "::error::APP_BUILD_OFFSET must be a whole number, or not there at all. It is: $OFFSET"; exit 1; }
+          n=$(( 10000 + GITHUB_RUN_NUMBER + 10#$OFFSET ))
+          if [ "$n" -lt 10000 ] || [ "$n" -gt 999999999 ]; then echo "::error::Build number $n is not between 10000 and 999999999."; exit 1; fi
           echo "APP_BUILD_NUMBER=$n" >> "$GITHUB_ENV"
+          echo "build_number=$n" >> "$GITHUB_OUTPUT"
           echo "Build number (Android versionCode): $n"
 
       - uses: actions/checkout@v5
@@ -163,6 +173,9 @@ jobs:
             exit 1
           fi
 
+      - name: Check it is the app that was asked for
+        run: bash scripts/android-look-check.sh android/app/build/outputs/apk/release/app-release.apk
+
       - name: Check the app works with 16 KB memory pages
         working-directory: apps/mobile/android/app/build/outputs
         run: |
@@ -191,3 +204,27 @@ jobs:
         if: always()
         working-directory: .
         run: rm -f "$RUNNER_TEMP/upload.jks" apps/mobile/google-services.json
+
+  # The same check as "App Android build": the .apk of this very build must open and stay open.
+  opens:
+    name: Open the app on Android 14
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v5
+        with:
+          name: vibha-psychology-release-${{ needs.release.outputs.build_number }}
+          path: out
+      - name: Let the emulator use the hardware
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: It must open and stay open
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          script: cp out/*.apk app.apk && bash scripts/app-smoke.sh

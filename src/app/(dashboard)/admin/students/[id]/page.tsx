@@ -21,6 +21,9 @@ import { LockToggle } from "@/components/admin/lock-toggle";
 import { Badge } from "@/components/ui/badge";
 import { StudentActions } from "../student-actions";
 import { EditDetails } from "../edit-details";
+import { TeamNumberSwitch } from "../team-number-switch";
+import { validNumber } from "@/lib/profile-number/rules";
+import { adminTeamNumber } from "@/lib/profile-number/store";
 import { loadEditableDetails } from "@/lib/profile-details/admin-edit";
 import { LoginQuick } from "../login-quick";
 import { AdminPhoto } from "@/components/profile-photo/admin-photo";
@@ -146,7 +149,12 @@ export default async function StudentProfilePage({ params, searchParams }: { par
     ) : undefined;
 
   const editable = tab === "overview" ? await loadEditableDetails(admin, id) : null;
-  const editDetails = editable ? <EditDetails userId={id} canWrite={canWrite} {...editable} /> : null;
+  const editDetails = editable ? (
+    <>
+      <EditDetails userId={id} canWrite={canWrite} {...editable} />
+      {p.role === "student" && p.scope !== "lectures_only" ? <TeamNumberSwitch userId={id} canWrite={canWrite} hasNumber={validNumber(p.mobile_number as string | null) !== null} {...await adminTeamNumber(id)} /> : null}
+    </>
+  ) : null;
 
   const v2 = uiV2For(await readFlags(), me.role);
   const isTest = Boolean(extra?.is_test);

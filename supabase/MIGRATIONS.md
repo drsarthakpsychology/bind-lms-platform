@@ -173,6 +173,7 @@ order; ignore those numbers for these three.)
 | 125 | `2026_12_27_mended_later.sql` | A mistake gives points only when the right answer comes on a later day in India. | New. Any time after `2026_12_27_live.sql`. The site works without it. Adds one empty column and changes no existing row. | |
 | 126 | `2026_12_27_leave_backs.sql` | The admin reads on a person's line when they pressed Leave and came back within 5 minutes. | New. After `2026_12_26_day_life.sql`. The site works without it. Changes no existing row. | |
 | 127 | `2026_12_28_lecture_files.sql` | A list of the uploaded video files, so unfinished, replaced and deleted ones leave the storage. | New. Paste any time. Uploading, opening by itself and replacing work without it; old files then stay in the storage. Changes no existing row. | |
+| 128 | `2026_12_27_team_numbers.sql` | The OPD team sees each other's numbers, after each student saw one page that says so. You can hide one person's number. | New. After `2026_12_23_team_updates.sql`. Until it has run, no team sees any number. Adds five empty columns. | |
 
 ## Files in `src/migrations_pending/` (older practice features)
 
@@ -222,3 +223,4 @@ On 14 Nov every table they make existed live.
 | `2026_12_27_mended_later_UNDO.sql` | `2026_12_27_mended_later.sql`: a mistake counts again on the same day. Points already counted stay. |
 | `2026_12_27_leave_backs_UNDO.sql` | `2026_12_27_leave_backs.sql`: removes the list of Leave presses that were taken back. |
 | `2026_12_28_lecture_files_UNDO.sql` | `2026_12_28_lecture_files.sql`: the list of video files is gone, so old files stay in the storage. No lecture or video is deleted. |
+| `2026_12_27_team_numbers_UNDO.sql` | `2026_12_27_team_numbers.sql`: no team sees any number, and it is forgotten who saw the page and whose number was hidden. |

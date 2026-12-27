@@ -8,8 +8,8 @@ import path from "node:path";
 
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
-function build(look: string | undefined, firebase?: string): ExpoConfig {
-  const before = { look: process.env.VIBHA_LOOK, file: process.env.GOOGLE_SERVICES_FILE };
+function build(look: string | undefined, firebase?: string, place?: string): ExpoConfig {
+  const before = { look: process.env.VIBHA_LOOK, place: process.env.VIBHA_PLACE, file: process.env.GOOGLE_SERVICES_FILE };
   const set = (key: string, value: string | undefined) => {
     if (value === undefined) delete process.env[key];
     else process.env[key] = value;
@@ -17,6 +17,7 @@ function build(look: string | undefined, firebase?: string): ExpoConfig {
   let dir: string | null = null;
   try {
     set("VIBHA_LOOK", look);
+    set("VIBHA_PLACE", place);
     if (firebase) {
       dir = fs.mkdtempSync(path.join(os.tmpdir(), "vibha-firebase-"));
       const file = path.join(dir, "google-services.json");
@@ -32,6 +33,7 @@ function build(look: string | undefined, firebase?: string): ExpoConfig {
     return out as unknown as ExpoConfig;
   } finally {
     set("VIBHA_LOOK", before.look);
+    set("VIBHA_PLACE", before.place);
     set("GOOGLE_SERVICES_FILE", before.file);
     if (dir) fs.rmSync(dir, { recursive: true });
   }
@@ -51,6 +53,24 @@ describe("the new app's build", () => {
     expect([c.name, c.scheme, c.android?.package]).toEqual(["Vibha Psychology", "vibhanew", `${LIVE}.next`]);
     expect(c.android?.intentFilters).toEqual([]);
     expect(c.plugins?.[0]).toEqual(["expo-router", { root: "app-next" }]);
+  });
+
+  it("in place of today's app it has the live id, link word and links, with the new pages", () => {
+    const [now, c] = [build(undefined, LIVE), build("next", LIVE, "instead")];
+    expect(c.android?.package).toBe(LIVE);
+    expect(c.scheme).toBe("vibha");
+    expect(c.android).toEqual({ ...now.android, googleServicesFile: expect.any(String) });
+    expect(c.ios).toEqual(now.ios);
+    expect(c.plugins?.[0]).toEqual(["expo-router", { root: "app-next" }]);
+    expect(c.extra?.beside).toBeUndefined();
+  });
+
+  it("stands beside today's app unless the exact word is said, and the place alone changes nothing", () => {
+    for (const place of [undefined, "", "beside", "Instead", "yes"]) {
+      const c = build("next", undefined, place);
+      expect([c.android?.package, c.extra?.beside]).toEqual([`${LIVE}.next`, true]);
+    }
+    expect(JSON.stringify(build(undefined, undefined, "instead"))).toBe(JSON.stringify(build(undefined)));
   });
 
   it("on iPhone it has the real id, name and links", () => {

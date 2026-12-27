@@ -18,7 +18,7 @@ vi.mock("@/lib/app-api/push", () => ({ queuePush: h.push }));
 import { clearDeviceCache } from "@/lib/app-api/devices";
 import { buildConfig, cohortLine } from "@/lib/app-api/config";
 import { questsOut } from "@/lib/app-api/views/courses";
-import { POST as deletion } from "./me/deletion-request/route";
+import { GET as deletionState, POST as deletion } from "./me/deletion-request/route";
 import { GET as config } from "./config/route";
 
 beforeEach(() => {
@@ -60,6 +60,23 @@ describe("POST /me/deletion-request", () => {
     expect(bell).toMatchObject({ title: "Account deletion request", sent_by: STUDENT_ID });
     expect(h.push).toHaveBeenCalledWith(expect.any(Array), "messages");
     expect(G.db.tables.profiles.find((p) => p.id === STUDENT_ID)).toBeTruthy();
+  });
+
+  it("asked twice while it is open: one row, one notice, the first day; after an answer it can be asked again", async () => {
+    const ask = async () => read(await deletion(appReq("/me/deletion-request", { body: {} }), noParams));
+    const state = async () => (await read(await deletionState(appReq("/me/deletion-request"), noParams))).data;
+    expect(await state()).toEqual({ askedAt: null });
+    const first = await ask();
+    expect(await state()).toEqual({ askedAt: first.data.at });
+    expect((await ask()).data).toEqual(first.data);
+    expect(G.db.tables.app_deletion_requests).toHaveLength(1);
+    expect(h.push).toHaveBeenCalledTimes(1);
+    G.db.tables.app_deletion_requests[0].status = "declined";
+    expect(await state()).toEqual({ askedAt: null });
+    expect((await ask()).status).toBe(200);
+    const ids = G.db.tables.app_deletion_requests.map((r) => r.id);
+    expect(new Set(ids).size).toBe(2);
+    expect(ids.every((id) => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(String(id)))).toBe(true);
   });
 
   it("before the database step it still reaches the team", async () => {

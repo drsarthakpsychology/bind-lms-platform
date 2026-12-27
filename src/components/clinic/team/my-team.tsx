@@ -10,17 +10,15 @@ import type { ClinicTeamMate, ClinicTeamPage, ClinicTeamReply, ClinicTeamReplyBo
 import { waDigits } from "@/lib/phone";
 import { useFresh } from "@/components/live/use-fresh";
 import { cn } from "@/lib/utils";
-import { ShareNumber } from "./share-number";
 import { useOnce, whenLine } from "./use-team";
 
 /**
- * My team: every teammate (lead first) with Call and WhatsApp where they chose
- * to show their number, then my lead's updates. The server has already left
+ * My team: every teammate (lead first) with Call and WhatsApp, then my lead's
+ * updates. The server has already left
  * out everything this student may not see.
  */
 
 export type MyTeamActions = {
-  share: (share: boolean) => Promise<Res<ClinicTeamPage>>;
   post: (text: string) => Promise<Res<ClinicTeamPage>>;
   edit: (id: string, text: string) => Promise<Res<ClinicTeamPage>>;
   remove: (id: string) => Promise<Res<ClinicTeamPage>>;
@@ -32,7 +30,6 @@ export function MyTeamView({ data: first, actions }: { data: ClinicTeamPage; act
   const t = data.team;
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">
-      {data.updatesReady ? <ShareNumber share={data.share} hasNumber={data.hasNumber} save={actions.share} onSaved={setData} /> : null}
       {t ? (
         <>
           <section aria-labelledby="team-members" className="flex min-w-0 flex-col gap-2">
@@ -42,7 +39,7 @@ export function MyTeamView({ data: first, actions }: { data: ClinicTeamPage; act
             <p className="type-small text-muted-foreground">{t.time}</p>
             <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
               {data.members.map((m) => (
-                <Mate key={m.userId} m={m} numbers={data.updatesReady} />
+                <Mate key={m.userId} m={m} />
               ))}
             </ul>
           </section>
@@ -55,7 +52,10 @@ export function MyTeamView({ data: first, actions }: { data: ClinicTeamPage; act
   );
 }
 
-function Mate({ m, numbers }: { m: ClinicTeamMate; numbers: boolean }) {
+/** In place of the buttons, when there is no number to call. */
+const NO_NUMBER = { waiting: "Has not opened the app yet", older: "Has an older app", hidden: "Ask Kavya" } as const;
+
+function Mate({ m }: { m: ClinicTeamMate }) {
   const name = m.name ?? "Student";
   const wa = waDigits(m.phone);
   return (
@@ -63,7 +63,7 @@ function Mate({ m, numbers }: { m: ClinicTeamMate; numbers: boolean }) {
       <span className="flex min-w-0 flex-col">
         <span className="type-body font-semibold [overflow-wrap:anywhere]">{name}</span>
         <span className="type-small text-muted-foreground">
-          {[m.lead ? "Lead" : null, m.me ? "You" : null, !m.me && !m.phone && numbers ? "Has not shared a number yet" : null].filter(Boolean).join(". ")}
+          {[m.lead ? "Lead" : null, m.me ? "You" : null, !m.me && m.number ? NO_NUMBER[m.number] : null].filter(Boolean).join(". ")}
         </span>
       </span>
       {!m.me && wa ? (
