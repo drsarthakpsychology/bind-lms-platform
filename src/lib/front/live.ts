@@ -1,9 +1,10 @@
 /**
  * THE ONE SWITCH OF THE NEW WEBSITE. On the day Kavya says yes: write true. Nothing else, no file moves.
  *
- * false: the present homepage, /psychology-internship and /free stay. The new
- * ones can be seen at /new-home, /site/psychology-internship and /site/free;
- * /fees, /certificate, /doctors, /syllabus, /parents, /online and /questions
+ * false: the present homepage, /psychology-internship, /free and /waitlist stay. The new
+ * ones can be seen at /new-home, /site/psychology-internship, /site/free and /site/waitlist;
+ * /fees, /certificate, /doctors, /syllabus, /parents, /colleges,
+ * /online and /questions
  * open by their address, and links between them stay among the new pages (trial).
  * All of them tell search engines to stay away and are in no sitemap.
  * true: the new versions stand at the old addresses, so search engines keep
@@ -12,7 +13,7 @@
  */
 export const FRONT_LIVE: boolean = false;
 
-const OLD_PLACES = ["psychology-internship", "free"];
+const OLD_PLACES = ["psychology-internship", "free", "waitlist"];
 
 /** One address, as it must be before the switch day: the new homepage and not the old one. */
 export function trial(href: string, live: boolean = FRONT_LIVE): string {
@@ -39,6 +40,6 @@ export function frontRoutes(live: boolean = FRONT_LIVE) {
 export const factsPlaces = (live: boolean = FRONT_LIVE): string =>
   `${
     live
-      ? "Visitors read these facts on the homepage, Fees, Certificate, Doctors, Syllabus, For parents, Online, All questions, How the clinic works and Free self-checks. The old request form page does not use them."
+      ? "Visitors read these facts on the homepage, Fees, Certificate, Doctors, Syllabus, For parents, For colleges, Online, All questions, Patients, Free self-checks and Ask for a call."
       : "The present website does not use these facts yet. They stand on the new pages, which nothing links to until the new website is switched on."
   } No page shows a price or your reply hours. Students read your reply hours in the app.`;

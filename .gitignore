@@ -82,3 +82,6 @@ __pycache__/
 # Offline backups (scripts/make-offline-backup.sh)
 /backup-out/
 .env*
+
+# Pictures of the public website: added on switch day (people are in them and this repository is public).
+public/front/photos

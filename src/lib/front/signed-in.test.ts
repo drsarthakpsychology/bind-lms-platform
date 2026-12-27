@@ -2,8 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 /** The first lines of the homepage's own script, run in a small browser: who leaves, who stays, and never round and round. */
-const page = readFileSync("public/front/page.js", "utf8");
-const lines = page.slice(page.indexOf("if (root.dataset.live)"), page.indexOf("/* ------------------------------------------------------------ the panel */"));
+const page = readFileSync("public/front/site.js", "utf8");
+const lines = page.slice(page.indexOf("if (root.dataset.live)"), page.indexOf("/* ------------------------------------------------------- the fee helper */"));
 const run = new Function("root", "doc", "location", "history", "sessionStorage", lines);
 const LOGIN = "a=1; sb-abc-auth-token.0=base64-x; sb-abc-auth-token.1=y";
 

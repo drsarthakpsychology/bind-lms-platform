@@ -1,71 +1,73 @@
 import { CANONICAL_ORIGIN } from "@/lib/seo/canonical-host";
 import { withText } from "../../../../public/front/fee.js";
-import { Frame, type V } from "./frame";
-import { CALL_KAVYA } from "../words";
-import { Drawing, Head, Part, Ticks } from "./parts";
+import { Frame, type V } from "../frame";
+import { messageOf } from "../menu";
+import { Facts, GO, Head, Note, Part, Ticks } from "../parts";
+import { CALL_KAVYA, NOT_RCI } from "../words";
 
 const SHARE = `This is the psychology internship I want to join. This page is for parents: ${CANONICAL_ORIGIN}/parents`;
 
+/** /parents: a page to send home. Nothing is folded: phone, address, refund, safety, who leads and consent are read without a tap. */
 export function ParentsPage({ v }: V) {
+  const map = v.address && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${v.name}, ${v.address}`)}`;
   return (
-    <Frame v={v} path="/parents" close={false}>
-      <Head scene="parents"
-        small="For parents"
-        title="What your child wants to join"
-        lead="A psychology internship in Ahmedabad and online. In person, students talk to patients in a small group, and a psychiatrist corrects their work. Online, they join live discussions at the weekend."
+    <Frame v={v} path="/parents">
+      <Head path="/parents" photo="group" caption="Students in the classroom." answer="In person, always in a group, never alone with a patient."
+        lead="This is a psychology internship in Ahmedabad and online. In person, students talk to patients in a small group, and a psychiatrist corrects their work. Online, they join live discussions at the weekend."
       />
 
-      <Part title="Is it safe?" tone="white">
+      <Part id="first" title="What you want to know first" note={<>
+        <Note title="Come and look">A short visit is free, before anybody pays. Ask Kavya for a day.</Note>
+        <Note title="Money back?">Fees are not refundable once paid. If we cancel the batch before it starts and offer no other, you get the full amount back, nothing taken away. <a href={GO.refund}>The whole rule</a></Note>
+      </>}>
+        <Facts items={[
+          { k: "Call us", v: <><a className="p-call" href={v.phone.href}>{v.phone.text}</a> Kavya Bothra, Chief Operating Officer, answers you himself.</> },
+          ...(v.address ? [{ k: "Where we are", v: <>{v.address}. <a className="p-keep" target="_blank" rel="noopener" href={map!}>Open the map</a></> }] : []),
+          { k: "Who leads it", v: "Dr. Sarthak Dave, MBBS, MD (Psychiatry), a practising psychiatrist in Ahmedabad." },
+          { k: "Under 18", v: "You must agree before your child joins. Students are 16 or over." },
+        ]} />
+      </Part>
+
+      <Part id="safe" title="How your child is kept safe">
         <Ticks
           items={[
-            "Students are always in a group. No student is ever alone with a patient.",
+            "In person, always in a group. No student is ever alone with a patient.",
+            "In person, a psychiatrist supervises. A psychologist registered with RCI supervises too.",
             `Your child ${CALL_KAVYA}`,
             "Every patient agrees before students join.",
             "What a patient says stays private. Students may never share a name or a detail.",
             "Most of our students are women.",
-            "Students are 16 or over. If your child is under 18, you must agree first.",
           ]}
         />
-        {v.address ? <p><b>Where we are:</b> {v.address}. You can call us at <a href={v.phone.href}>{v.phone.text}</a>.</p> : null}
-        <a className="p-go" href={`https://wa.me/?text=${encodeURIComponent(SHARE)}`} target="_blank" rel="noopener noreferrer">
-          Are you the student? Send this page on WhatsApp
-        </a>
-      </Part>
-
-      <Part title="Who leads it?" tone="tint">
-        <p className="p-say">Dr. Sarthak Dave, MBBS, MD (Psychiatry), a practising psychiatrist in Ahmedabad.</p>
-        <p>He leads the teaching and supervises the patient sessions. More psychiatrists teach with him, and a psychologist registered with RCI supervises too.</p>
-        <Drawing src="discussion" alt="Drawing: a psychiatrist corrects the plan of two students." />
-        <p>You come from another city? We give you addresses and tips for a room.</p>
-        <a className="p-go" href="/doctors">Meet the doctors</a>
       </Part>
 
       <Part title="What does it cost?">
-        <p>The fee depends on the college, the hours, and in person or online. We tell you the exact fee, including GST, before you decide.</p>
-        <p><b>Fees are not refundable once paid.</b> If we cancel the batch and offer no other, you get the full amount back.</p>
+        <p>The fee depends on the college, the hours, and in person or online. We tell you the exact fee, with GST, before you decide.</p>
         <a className="p-go" href="/fees">Fees and dates</a>
       </Part>
 
-      <Part title="What does my child get?" tone="white">
-        <Ticks
-          items={[
-            "In person: practice with real patients, corrected case papers and treatment plans. Online: live discussions and assignments.",
-            "A certificate signed by Dr. Sarthak Dave, for students who attend, finish the work and pass. Everybody can try the last test again, free.",
-            "An internship letter for the college, with the dates, the hours and what your child did. So far, our students' colleges have accepted it. Every college has its own rules, so please ask before you pay.",
-          ]}
-        />
-        <a className="p-go" href="/certificate">Certificate and letter</a>
+      <Part title="What does my child get?">
+        <Facts items={[
+          { k: "In person", v: "Practice with real patients, corrected case papers and treatment plans." },
+          { k: "Online", v: "Live discussions and assignments. No patients." },
+          { k: "A certificate", v: "Signed by Dr. Sarthak Dave, for students who attend, finish the work and pass. Everybody can try the last test again, free." },
+          { k: "A letter for the college", v: "With the dates, the hours and what your child did. So far, our students' colleges have accepted it. Every college has its own rules, so please ask before you pay." },
+        ]} />
+        <p>{NOT_RCI}</p>
+        <a className="p-go" href="/certificate">Certificate</a>
       </Part>
 
-      <Part title="Talk to us" tone="blue">
-        <p>Kavya Bothra answers your questions himself.</p>
-        <p className="p-big"><a className="p-phone" href={v.phone.href}>{v.phone.text}</a></p>
+      <Part title="From another city?">
+        <p>We give you addresses and tips for a room. Or your child joins online, from home.</p>
+      </Part>
+
+      <Part id="talk" title="Talk to us">
+        <p className="p-big"><a href={v.phone.href}>{v.phone.text}</a></p>
         <div className="p-letterActs">
-          <a className="btn btn-lime" href={withText(v.whatsapp, "Hi VIBHA, I am a parent. My question is ")} target="_blank" rel="noopener noreferrer">
-            Ask as a parent on WhatsApp
-          </a>
+          <a className="btn btn-line" data-chat="" href={withText(v.whatsapp, messageOf("/parents", v))} target="_blank" rel="noopener">Write as a parent</a>
+          <a className="btn btn-line" href="/waitlist">Ask for a call</a>
         </div>
-        {v.address ? <address>{v.address}</address> : null}
+        <a className="p-go" href={`https://wa.me/?text=${encodeURIComponent(SHARE)}`} target="_blank" rel="noopener noreferrer">Are you the student? Send this page home</a>
       </Part>
     </Frame>
   );

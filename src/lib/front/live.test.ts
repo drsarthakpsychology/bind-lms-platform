@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -25,10 +27,11 @@ describe("the one switch", () => {
       { source: "/", destination: "/new-home" },
       { source: "/psychology-internship", destination: "/site/psychology-internship" },
       { source: "/free", destination: "/site/free" },
+      { source: "/waitlist", destination: "/site/waitlist" },
     ]);
     expect(redirects).toEqual([
       { source: "/new-home", destination: "/", permanent: false },
-      { source: "/site/:page(psychology-internship|free)", destination: "/:page", permanent: false },
+      { source: "/site/:page(psychology-internship|free|waitlist)", destination: "/:page", permanent: false },
     ]);
     const home = await homeHtml("/", f);
     expect(home).toContain('content="index, follow"');
@@ -39,6 +42,28 @@ describe("the one switch", () => {
       expect(h).toContain('content="index, follow"');
       expect(h).not.toContain("noindex");
     }
+  });
+});
+
+describe("old addresses", () => {
+  it("lead to the right page, before and after the switch", async () => {
+    const { default: config } = await import("../../../next.config");
+    const list = await config.redirects!();
+    const to = (from: string) => list.find((r) => r.source === from || (r.source === "/:page(internship|internships)" && /^\/internships?$/.test(from)))?.destination;
+    expect(["/enquire", "/internship", "/internships", "/privacy", "/privacy-policy", "/terms", "/terms-and-conditions", "/refund-policy"].map(to)).toEqual([
+      "/waitlist", "/psychology-internship", "/psychology-internship", "/policies/privacy", "/policies/privacy", "/policies/terms", "/policies/terms", "/policies/refund",
+    ]);
+  });
+  it("parts of the old homepage lead to their new page or keep their place", async () => {
+    const script = readFileSync(join(process.cwd(), "public/front/site.js"), "utf8");
+    const moved = Object.fromEntries([...script.match(/const MOVED = \{(.*)\};/)![1]!.matchAll(/"?([\w-]+)"?: "([^"]+)"/g)].map((m) => [m[1]!, m[2]!]));
+    const home = await homeHtml("/", f);
+    for (const id of ["programme", "patients", "curriculum", "disorders", "in-depth", "week", "faq", "free", "play"]) {
+      const [path, part] = moved[id]!.split("#");
+      const h = await pageHtml(path as FrontPath, f, undefined, true);
+      if (part) expect(h, moved[id]).toContain(`id="${part}"`);
+    }
+    for (const id of ["faculty", "fees", "apply"]) expect(home, id).toContain(`id="${id}"`);
   });
 });
 

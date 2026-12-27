@@ -30,8 +30,6 @@ const eslintConfig = defineConfig([
     // Local Supabase generated state (gitignored; a generated edge-runtime
     // bundle sits here and is not source code).
     "supabase/.temp/**",
-    // The built 3D city of the homepage (minified, with three.js inside).
-    "public/front/city/**",
     // Vendored third-party builds (minified, with their own licence).
     "src/vendor/**",
   ]),

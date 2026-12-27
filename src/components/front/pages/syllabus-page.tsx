@@ -1,14 +1,14 @@
 import {
-  DEFENCES, DISCIPLINES, DISORDERS, DISORDER_FIELDS, DISORDER_FOOT, INTERVIEW, MEDICINES, MANIFESTO, MIX_EXAMPLE, MIXER, MIXER_NOTE, MODULES, MSE,
-  PSYCHOMETRIC, PSYCHOMETRIC_NOTE, RED_FLAGS, RULE_OUT, SCENARIOS, SIDE_OR_SYMPTOM, THERAPIES,
+  DEFENCES, DISCIPLINES, DISORDERS, DISORDER_FIELDS, DISORDER_FOOT, INTERVIEW, MEDICINES, MIX_EXAMPLE, MIXER, MIXER_NOTE, MODULES, MSE,
+  PSYCHOMETRIC, RED_FLAGS, RULE_OUT, SCENARIOS, SIDE_OR_SYMPTOM, THERAPIES,
 } from "@/components/home/content";
-import { Frame, type V } from "./frame";
-import { capital, Fold, Head, Part, points } from "./parts";
+import { Frame, type V } from "../frame";
+import { capital, Fold, Head, Part, points } from "../parts";
+import { slugOf as slug } from "../slug";
 
 type Module = (typeof MODULES)[number];
 type Disorder = (typeof DISORDERS)[number];
 
-import { slugOf as slug } from "../slug";
 const and = (x: string) => x.replace(/ & /g, " and ");
 const sentence = (x: string) => capital(points(x).join("; "));
 
@@ -30,8 +30,10 @@ function Dots({ items }: { items: readonly string[] }) {
   return <ul className="p-dots">{items.map((x) => <li key={x}>{capital(x)}</li>)}</ul>;
 }
 
-function Sub({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div className="p-sub"><h4>{title}</h4>{children}</div>;
+/** `under`: the heading above it, so that no level is left out for people who listen to the page. */
+function Sub({ title, under = 3, children }: { title: string; under?: 2 | 3; children: React.ReactNode }) {
+  const H = under === 2 ? "h3" : "h4";
+  return <div className="p-sub"><H>{title}</H>{children}</div>;
 }
 
 function Pairs({ items }: { items: readonly { k: string; v: string }[] }) {
@@ -72,7 +74,6 @@ function extras(n: string): React.ReactNode {
       <div className="p-inner">
         <Fold title="The tests">
           <Pairs items={PSYCHOMETRIC.map((p) => ({ k: p.group, v: p.tests.join(", ") }))} />
-          <p className="p-quiet">{PSYCHOMETRIC_NOTE.replace("cohort", "batch")}</p>
         </Fold>
       </div>
     );
@@ -111,7 +112,7 @@ function extras(n: string): React.ReactNode {
           <p>{MIX_EXAMPLE.patient}</p>
           <Pairs items={MIX_EXAMPLE.plan.map((p) => ({ k: p.when, v: p.what.map(([name, why]) => `${name}: ${why}`).join(" ") }))} />
         </Fold>
-        <p className="p-quiet">{MIXER_NOTE}</p>
+        <p className="soft">{MIXER_NOTE}</p>
       </>
     );
   if (n === "12" || n === "15") return <Sub title="The therapies"><TherapyList n={n} /></Sub>;
@@ -133,7 +134,7 @@ function ModuleFold({ m }: { m: Module }) {
       <Dots items={points(m.text)} />
       {extras(m.n)}
       {mine.length ? <div className="p-inner">{mine.map((d) => <DisorderFold key={d.name} d={d} />)}</div> : null}
-      {mine.length ? <p className="p-quiet">{DISORDER_FOOT}</p> : null}
+      {mine.length ? <p className="soft">{DISORDER_FOOT}</p> : null}
     </Fold>
   );
 }
@@ -141,17 +142,17 @@ function ModuleFold({ m }: { m: Module }) {
 export function SyllabusPage({ v }: V) {
   return (
     <Frame v={v} path="/syllabus">
-      <Head scene="syllabus" small="Syllabus" title="Everything you will learn" lead="Modules go in order. How far you get depends on your hours. Tap a module to see what is in it." />
+      <Head path="/syllabus" photo="443" caption="A student writes study notes." answer="To interview, to examine, to plan the treatment." lead="18 modules, from the first interview to your final portfolio. Modules go in order. How far you get depends on your hours." />
 
-      <Part title="Find a disorder" tone="tint">
+      <Part title="Find a disorder">
         <nav className="p-chips" aria-label="Disorders">
           {DISORDERS.map((d) => <a key={d.name} href={`#${slug(d.name)}`}>{and(d.name)}</a>)}
         </nav>
         <p>For each one you learn what it looks like in the clinic, what to ask, what to rule out, the medicines, the therapy plan and the red flag.</p>
       </Part>
 
-      <Part id="modules" title="All 18 modules" tone="white">
-        <p className="p-say">{MANIFESTO}</p>
+      <Part id="modules" title="All 18 modules">
+        <p className="p-say">Every disorder ends with the same work: a treatment plan, a therapy plan and counselling. In person, a psychiatrist checks it.</p>
         <div className="p-weeks">
           {GROUPS.map((g) => (
             <div key={g.title} className="p-week">
@@ -166,13 +167,13 @@ export function SyllabusPage({ v }: V) {
         <div>
           {SCENARIOS.map((x) => (
             <Fold key={x.when} title={x.when}>
-              <Sub title="You learn to"><Dots items={x.learn} /></Sub>
+              <Sub under={2} title="You learn to"><Dots items={x.learn} /></Sub>
             </Fold>
           ))}
         </div>
       </Part>
 
-      <Part id="subjects" title="The subjects behind it" tone="white">
+      <Part id="subjects" title="The subjects behind it">
         <p>Seven disciplines, and how to run a practice. Counselling skills run through every one.</p>
         <div>
           {DISCIPLINES.map((d) => (

@@ -1,60 +1,41 @@
-import { FACULTY, FACULTY_LEAD, LEADERSHIP } from "@/components/home/content";
-import { Frame, type V } from "./frame";
-import { Head, Part } from "./parts";
+import { FACULTY } from "@/components/home/content";
+import { Frame, type V } from "../frame";
+import { Facts, Head, More, Part } from "../parts";
+import { SUPERVISED } from "../words";
 
-/** Everyone who teaches, all the same size. A photo replaces the letters for all of them together, never for some. */
+/** Everyone who teaches, all the same size. Names only: no picture stands beside a name until each of them has one. */
 export const TEACHERS = [
-  { initials: FACULTY_LEAD.initials, name: "Dr. Sarthak Dave", role: "MBBS, MD (Psychiatry). Leads the teaching" },
+  { name: "Dr. Sarthak Dave", role: "MBBS, MD (Psychiatry). Leads the teaching" },
   ...FACULTY.map((x) => ({
-    initials: x.initials,
     name: x.name,
     role: x.role === "Mindfulness" ? "Mindfulness teacher" : x.role.replace(" & ", " and ").replace("Child P", "Child p").replace("and H", "and h"),
   })),
-] as const;
+];
 
-export function DoctorsPage({ v, photos }: V & { photos: Record<string, string> }) {
-  // Photos replace the letters all together, never one by one.
-  const all = TEACHERS.every((t) => photos[t.name]);
+export function DoctorsPage({ v }: V) {
   return (
     <Frame v={v} path="/doctors">
-      <Head scene="doctors"
-        small="Who teaches"
-        title="The people who correct you"
-        lead="Dr. Sarthak Dave, MD Psychiatry, leads the teaching and supervises the patient sessions. Psychiatrists, a child psychiatrist and other specialists teach with him."
+      {/* A full room, not one teacher: a face beside this list would be read as one of the names. */}
+      <Head path="/doctors" photo="396" caption="A full class." answer="In person, a psychiatrist corrects your case papers and tells you why."
+        lead="Online, your assignments come back with written feedback."
       />
-      <section className="p-part p-white" aria-label="Who teaches">
-        <div className="p-one">
-          <ul className="p-faces">
-            {TEACHERS.map((t) => (
-              <li key={t.name} className="p-face">
-                {all ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- plain HTML page, without the picture service
-                  <img src={photos[t.name]} alt="" width={400} height={400} loading="lazy" decoding="async" />
-                ) : (
-                  <span aria-hidden>{t.initials}</span>
-                )}
-                <div>
-                  <h2 className="p-name">{t.name}</h2>
-                  <p>{t.role}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-      <Part title="Whose patients do you discuss?" tone="tint">
-        <p className="p-say">Every case discussion is led by the doctor who saw the patient.</p>
-        <a className="p-go" href="/psychology-internship">
-          See how the clinic works
-        </a>
+
+      <Part id="names" title="Who teaches" wide>
+        <ul className="p-names">
+          {TEACHERS.map((t) => <li key={t.name}><h3>{t.name}</h3><p>{t.role}</p></li>)}
+        </ul>
       </Part>
-      <Part title="Who runs VIBHA?">
-        <dl className="p-answers">
-          <div><dt>Dr. Sarthak Dave</dt><dd>Co-founder and lead faculty. Practising psychiatrist, Ahmedabad.</dd></div>
-          <div><dt>{LEADERSHIP[0].name}</dt><dd>Co-founder, CEO and CFO</dd></div>
-          <div><dt>{LEADERSHIP[1].name}</dt><dd>Chief Operating Officer. He answers your questions about joining, fees and permission from your college.</dd></div>
-        </dl>
+
+      <Part title="Who is with you">
+        <Facts items={[
+          { k: "With patients, in person", v: SUPERVISED },
+          { k: "In a case discussion", v: "The doctor who saw the patient leads it, every time." },
+          { k: "Before you join", v: <>Kavya Bothra, Chief Operating Officer. He answers your questions about joining, fees and permission from your college: <a className="p-keep" href={v.phone.href}>{v.phone.text}</a></> },
+        ]} />
+        <a className="p-go" href="/psychology-internship">See how a day with a patient works</a>
       </Part>
+
+      <More v={v} title="More about the teaching" ids={["assessed", "disorders", "therapies", "tests", "children"]} />
     </Frame>
   );
 }

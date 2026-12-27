@@ -7,7 +7,6 @@ import { apart, find, ready } from "../../../public/front/find.js";
 import { firstFacts, frontView } from "@/lib/front/facts";
 import { searchList } from "@/lib/front/search-list";
 import { questionGroups } from "./questions";
-import { TOPICS } from "./topics";
 
 const v = frontView(firstFacts(Date.parse("2026-12-28T10:00:00+05:30")), Date.parse("2026-12-28T10:00:00+05:30"));
 const items = questionGroups(v).flatMap((g) => g.items);
@@ -25,11 +24,8 @@ describe("the questions", () => {
       expect(x.a, x.q).not.toMatch(/\d+ seats? left/);
     }
   });
-  it("every topic of the map finds its questions", () => {
-    for (const t of TOPICS) {
-      for (const g of t.groups ?? []) expect(questionGroups(v).some((x) => x.id === g), g).toBe(true);
-      for (const q of t.only ?? []) expect(items.some((x) => x.id === q), q).toBe(true);
-    }
+  it("stand beside every sentence on patients and corrections: in person", () => {
+    for (const x of items) if (/psychiatrist corrects/.test(x.a)) expect(x.a, x.q).toMatch(/[Ii]n person/);
   });
 });
 
@@ -46,6 +42,21 @@ describe("the search", () => {
     ["scolarship", "discount"], ["gst", "gst"], ["how to apply", "join"], ["timing", "when-sessions"], ["hypnosis", "hypnotherapy"],
     ["watch only", "watch"], ["medicines", "why-medicines"], ["fail", "fail"], ["zoom", "online-how"], ["workshop", "workshops"], ["i am depressed", "therapy-for-me"],
   ])("%s", (typed, id) => expect(best(typed), typed).toContain(id));
+  it.each([
+    // Written as people type on a phone: slips, half words, Hindi in English letters, two things at once.
+    ["ignou certifcate", ["ignou", "certificate"]], ["certifcate ignou valid hai kya", ["valid", "ignou"]], ["intership kab start hoga", ["start"]], ["fess kitni hai", ["cost"]],
+    ["kitna paisa lagega", ["cost"]], ["price batao", ["cost"]], ["onlin internship milega", ["is-online"]], ["ghar se kar sakte hai", ["is-online"]],
+    ["refand milega kya", ["refund"]], ["paise wapas", ["refund"]], ["kist me pay", ["parts"]], ["hostal", ["room"]], ["rehne ki jagah", ["room"]],
+    ["ladkiyo ke liye safe hai", ["women", "safe"]], ["mummy papa ko dikhana", ["parents"]], ["asli mareez", ["real"]], ["patiant real", ["real"]],
+    ["umar limit", ["age"]], ["hindi me padhate ho", ["language"]], ["colege letter", ["letter", "accept"]], ["rci recognized", ["rci"]], ["ugc aproved", ["rci", "accept"]],
+    ["sucide patient", ["wants-to-die"]], ["naukri milegi", ["job"]], ["exam fail ho gaya", ["fail"]], ["chutti chahiye", ["leave"]], ["bina degree", ["degree"]],
+    ["docter kaun hai", ["who-teaches"]], ["addres kaha hai", ["where"]], ["watsapp number", ["talk-first"]], ["40 students", ["for-colleges"]], ["certificate kab milega", ["when-certificate"]],
+  ])("as people type: %s", (typed, ids) => {
+    const got = best(typed, 6);
+    for (const id of ids) expect(got, typed).toContain(id);
+    // The first of them stands among the first three.
+    expect(got.slice(0, 3), typed).toContain(ids.find((id) => got.slice(0, 3).includes(id)) ?? ids[0]);
+  });
   it("also finds what stands in the syllabus", () => {
     expect(best("schizophrenia", 2)).toContain("Schizophrenia");
     expect(best("gestalt", 2)).toContain("Gestalt");

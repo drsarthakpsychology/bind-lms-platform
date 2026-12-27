@@ -1,55 +1,60 @@
-import { ASSESSMENT } from "@/components/home/content";
 import { CollegeMessage } from "./college-message";
-import { Frame, type V } from "./frame";
-import { capital, Drawing, GO, Head, Part, points, Steps, Ticks } from "./parts";
+import { Frame, type V } from "../frame";
+import { Facts, GO, Head, More, Note, Part, Steps } from "../parts";
+import { Photo } from "../photo";
+import { NOT_RCI, SUPERVISED } from "../words";
 
-const NOT_RCI = "This is skills training by a private provider. It is not an RCI recognised qualification, a degree or a licence to practise.";
-const ACCEPTED = "So far, our students' colleges have accepted our internship letter. Every college has its own rules, so ask yours before you pay.";
+/** The two papers side by side, line by line: what one of them does not have is said, not left empty. */
+const PAPERS = [
+  ["What it is for", "It is your proof of the training.", "It is for your college. So far, our students' colleges have accepted it."],
+  ["What it says", "That you completed the training. In person, it also lists the skills you showed: interviewing, mental status examination, assessment, documentation and therapy techniques.", "Your name, your dates, your hours and what you did."],
+  ["How you earn it", "You attend, finish your work and pass the final assessment.", "Your conduct through the whole programme. It is not automatic."],
+  ["If you join online", "The same certificate. It says that you joined online.", "The same letter. It says that you joined online."],
+] as const;
+
+/** The four lines of the old homepage (ASSESSMENT in home/content.ts), in easier words. */
+const BETTER = [
+  { k: "Every week", v: "Assignments, your own portfolio, and written feedback. In person, also your case logs." },
+  { k: "Timed write-ups", v: "You write up a case in a fixed time. It comes back with the teacher's reasons beside yours." },
+  { k: "Final exam", v: "A written exam, the same online and in person, and your portfolio." },
+  { k: "If you do not pass", v: "We show you what was missing, and you practise more. Everybody can try again, free." },
+];
 
 export function CertificatePage({ v }: V) {
   return (
     <Frame v={v} path="/certificate">
-      <Head scene="certificate"
-        small="Certificate and letter"
-        title="Something to show your college"
-        lead="You can earn two papers: a certificate signed by a psychiatrist, and an internship letter. They are not the same."
+      <Head path="/certificate" photo="4" caption="Students write in class." answer="So far, our students' colleges have. Ask yours before you pay."
+        lead="You can earn two papers: a certificate and an internship letter. They are not the same."
       />
 
-      <Part title="What does each one say?" tone="tint">
-        <div className="p-papers">
-          <article className="p-sheet">
-            <h3>Certificate</h3>
-            <dl className="p-rows">
-              <div><dt>What it says</dt><dd>You completed the training. In person, it lists the skills you showed: interviewing, mental status examination, assessment, documentation and therapy techniques. Online, it is the same certificate and says that you joined online.</dd></div>
-              <div><dt>Signed by</dt><dd>Dr. Sarthak Dave, MBBS, MD (Psychiatry)</dd></div>
-              <div><dt>You get it for</dt><dd>Attending, finishing your work and passing the final assessment</dd></div>
-              <div><dt>How it comes</dt><dd>With its own number, usually within thirty days after the results. In person on paper, online as a PDF by email</dd></div>
-            </dl>
-          </article>
-          <article className="p-sheet">
-            <h3>Internship letter</h3>
-            <dl className="p-rows">
-              <div><dt>What it is for</dt><dd>Your college</dd></div>
-              <div><dt>You get it for</dt><dd>Your conduct through the whole programme. It is not automatic.</dd></div>
-              <div><dt>What it says</dt><dd>Your name, your dates, your hours and what you did. Tell us what your college needs, and we try to add it.</dd></div>
-              <div><dt>Online</dt><dd>The same letter. It says that you joined online.</dd></div>
-            </dl>
-          </article>
-        </div>
+      <Part title="The two papers" note={<>
+        <Note title="What they are not">{NOT_RCI}</Note>
+        <Note title="Every college has its own rules">Ask yours before you pay. <a href="#ask-your-college">Our message helps you</a></Note>
+      </>}>
+        <table className="p-table p-papers">
+          <thead><tr><th scope="col"><span className="sr">What</span></th><th scope="col">Certificate</th><th scope="col">Internship letter</th></tr></thead>
+          <tbody>{PAPERS.map(([what, one, two]) => <tr key={what}><th scope="row">{what}</th><td data-of="Certificate">{one}</td><td data-of="Internship letter">{two}</td></tr>)}</tbody>
+        </table>
+        <p>Dr. Sarthak Dave, MBBS, MD (Psychiatry), signs the certificate. It has its own number and comes usually within thirty days after the results: in person on paper, online as a PDF by email.</p>
       </Part>
 
-      <Part title="Will my college accept it?" tone="blue">
-        <p className="p-say">{ACCEPTED}</p>
-        <p>An IGNOU study centre has accepted our letter. Ask yours too.</p>
-        <p>{NOT_RCI} A psychologist registered with RCI supervises our students.</p>
+      <Part id="college-asks" title="What your college will ask">
+        <Facts items={[
+          { k: "How many hours?", v: "90 to 400 hours and more. 180 hours take about 3 months. Online, you can reach 90 hours in three months. You can add more later." },
+          { k: "Who supervises, in person?", v: SUPERVISED },
+          { k: "Does IGNOU accept it?", v: "An IGNOU study centre has accepted our letter. Ask yours too." },
+          { k: "Special words in the letter?", v: "Tell us what your college needs. We try to add it." },
+          { k: "Can they check it?", v: "Yes. Every certificate has its own number, and we can confirm it." },
+        ]} />
       </Part>
 
       <Part id="ask-your-college" title="Ask your college with this message">
         <CollegeMessage />
       </Part>
 
-      <Part title="How do I earn the certificate?" tone="white">
-        <div className="p-session">
+      <Photo id="704" className="p-wide" sizes="100vw" caption="In class, by the window." />
+
+      <Part title="How do I earn the certificate?">
         <Steps
           items={[
             { title: "Attend", text: "At least half of the live sessions. Watch the recording of every session you missed." },
@@ -58,24 +63,14 @@ export function CertificatePage({ v }: V) {
             { title: "Finish well", text: "Pay the whole fee and follow the code of conduct." },
           ]}
         />
-        <Drawing src="desk" alt="Drawing: a student is handed her certificate and smiles." />
-        </div>
-        <p>If you do not pass, you get feedback and extra practice. Everybody can try again, and it is free.</p>
-        <a className="p-go" href={GO.certificate}>
-          Read the certificate policy
-        </a>
+        <a className="p-go" href={GO.certificate}>Read the certificate policy</a>
       </Part>
 
       <Part title="How do you see that I get better?">
-        <dl className="p-answers">
-          {ASSESSMENT.map((x) => <div key={x.title}><dt>{x.title}</dt><dd>{capital(points(x.text).join(", "))}{/\.$/.test(x.text) ? "" : "."}</dd></div>)}
-        </dl>
+        <Facts items={BETTER} />
       </Part>
 
-      <Part title="How many hours can I do?" tone="tint">
-        <p className="p-big">90 to 400 hours and more</p>
-        <Ticks items={["180 hours take about 3 months.", "Online, you can reach 90 hours in three months.", "Ask your college how many you need. You can add more later."]} />
-      </Part>
+      <More v={v} ids={["fail", "wrong-name", "letter-change", "practise-after", "more-hours"]} />
     </Frame>
   );
 }

@@ -10,7 +10,7 @@ const HOUR = 3_600_000;
 const phone = async () => frontView(await readFacts(), Date.now()).phone.text;
 
 /**
- * POST /api/front/call: "Ask us to call you" on the homepage. A name, a number
+ * POST /api/front/call: "Ask for a call" on the homepage and on /waitlist. A name, a number
  * and in person or online; no email. It lands in the admin's enquiries with a
  * notice on his phone. The homepage's script reads the JSON; without a script
  * the browser itself posts the form and gets a small page with the same words.
@@ -53,4 +53,4 @@ export async function POST(request: Request) {
 }
 
 const page = (text: string) =>
-  `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VIBHA</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;padding:24px;background:#1f35e0;color:#fff;font:600 22px/1.35 system-ui,sans-serif"><p style="margin:0;max-width:26em">${text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</p><p style="margin:0"><a href="/" style="color:#fff;display:inline-block;padding:12px 0">Back to VIBHA</a></p></body></html>`;
+  `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VIBHA</title><body style="margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;padding:24px;background:#2a37e8;color:#fff;font:600 22px/1.35 system-ui,sans-serif"><p style="margin:0;max-width:26em">${text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</p><p style="margin:0"><a href="/" style="color:#fff;display:inline-block;padding:12px 0">Back to VIBHA</a></p></body></html>`;
