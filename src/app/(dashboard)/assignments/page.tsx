@@ -38,7 +38,7 @@ export default async function MyTasksPage() {
 
   return (
     <UiV2 on>
-      <PageFrame title="Assignments" width="reading" area="learn">
+      <PageFrame title="Assignments" back={scope === "lectures_only" ? { href: "/courses", label: "Lectures" } : { href: "/learn", label: "Learn" }} width="reading" area="learn">
         {groups.length === 0 ? (
           <EmptyLine art={<SochSpot place="clear" />} title="No assignments yet" action={<Link href="/courses" className={quietButton}>Open my lectures</Link>}>Work from your lectures shows up here.</EmptyLine>
         ) : (

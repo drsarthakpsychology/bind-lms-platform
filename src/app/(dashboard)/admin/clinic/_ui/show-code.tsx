@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { Maximize2, Minimize2, X } from "lucide-react";
+import { WayBackLink, UpLink } from "@/components/navigation/way-back";
+import { Maximize2, Minimize2, Users, X } from "lucide-react";
 
 import { QrSvg } from "@/components/clinic/qr";
 import type { Res } from "@/components/clinic/result";
@@ -31,14 +31,15 @@ export function ShowCode({
   sessionId,
   title,
   when,
-  back,
+  who,
   load,
   first,
 }: {
   sessionId: string;
   title: string;
   when: string;
-  back: string;
+  /** The session's own page: who is in. */
+  who: string;
   load: (sessionId: string) => Promise<Res<ClinicShowCode>>;
   first: Res<ClinicShowCode>;
 }) {
@@ -87,9 +88,11 @@ export function ShowCode({
           <button type="button" onClick={toggleFull} aria-label={full ? "Leave full screen" : "Full screen"} className="inline-flex size-11 items-center justify-center rounded-md outline-hidden hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#1d44d8] [&_svg]:size-5">
             {full ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
           </button>
-          <Link href={back} aria-label="Close" className="inline-flex size-11 items-center justify-center rounded-md outline-hidden hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#1d44d8] [&_svg]:size-5">
-            <X aria-hidden />
-          </Link>
+          <UpLink href={who} className="inline-flex min-h-11 items-center gap-2 rounded-md px-3 type-small font-semibold outline-hidden hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#1d44d8] [&_svg]:size-5">
+            <Users aria-hidden /> Who is in
+          </UpLink>
+          {/* Closes to where the code was opened: Clinic, Today or the session. */}
+          <WayBackLink href={who} label={<span className="sr-only">Close</span>} aria-label="Close" icon={<X aria-hidden />} className="inline-flex size-11 items-center justify-center rounded-md outline-hidden hover:bg-black/5 focus-visible:ring-2 focus-visible:ring-[#1d44d8] [&_svg]:size-5" />
         </div>
       </div>
 

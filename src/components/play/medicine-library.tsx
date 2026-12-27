@@ -10,6 +10,7 @@ import { GROUP_COLOR } from "@/lib/meds/colors";
 import { classHref } from "@/lib/meds/class-href";
 import { MemeArt } from "@/components/reactions/graphics";
 import { FilterButton, FilterLine } from "@/components/filters/filter-button";
+import { useAddressWord } from "@/lib/filters/address";
 import { useKeptFilter } from "@/lib/filters/kept";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +24,7 @@ import { cn } from "@/lib/utils";
  */
 export function MedicineLibrary({ rows, groups, families }: { rows: MedIndexRow[]; groups: MedGroup[]; /** The family pages (src/lib/meds/classes.ts). */ families: { id: string; name: string; line: string; group: MedGroup }[] }) {
   const router = useRouter();
-  const [q, setQ] = React.useState("");
+  const [q, setQ] = useAddressWord<string>("q", "");
   const [group, setGroup] = useKeptFilter<MedGroup | "All">("medicines", "All", ["All", ...groups]);
   const input = React.useRef<HTMLInputElement>(null);
   // With a keyboard the box is ready to type in; on a phone the keyboard stays down until asked for.

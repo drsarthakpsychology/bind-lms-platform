@@ -3,7 +3,7 @@ import { adminSight } from "@/lib/people/sight";
 import { createAdminClient } from "@/lib/supabase/server";
 import { displayName } from "@/lib/learn/leaderboard";
 import { groupReplies, threadNeedsReply, type NeedsReply, type ReplyRow, type ThreadRow } from "./logic";
-import { allRowsIn } from "@/lib/db/all-rows";
+import { allRows, allRowsIn } from "@/lib/db/all-rows";
 
 export type InboxThread = {
   id: string;
@@ -25,8 +25,6 @@ export type InboxThread = {
 
 export type InboxEmail = { id: string; fromEmail: string; fromName: string | null; subject: string; body: string; receivedAt: string };
 
-const LIMIT = 400;
-
 /** Admin ids (Super Admin + View Admin): their replies count as "answered". */
 async function adminIds(): Promise<Set<string>> {
   const { data } = await createAdminClient().from("profiles").select("id").in("role", ["admin", "view_admin"]);
@@ -36,16 +34,18 @@ async function adminIds(): Promise<Set<string>> {
 /** Open threads + their replies, filtered to the ones waiting on an admin. */
 async function waitingThreads(opts: { userId?: string } = {}) {
   const admin = createAdminClient();
-  let q = admin.from("doubts").select("id, user_id, kind, status, created_at").eq("status", "open").order("created_at", { ascending: false }).limit(LIMIT);
-  if (opts.userId) q = q.eq("user_id", opts.userId);
-  const { data: doubts, error } = await q;
+  // Every open one: whoever waits longest is the last of this list and must never be cut off.
+  const { data: doubts, error } = await allRows(() => {
+    const q = admin.from("doubts").select("id, user_id, kind, status, created_at").eq("status", "open").order("created_at", { ascending: false }).order("id");
+    return opts.userId ? q.eq("user_id", opts.userId) : q;
+  });
   if (error) return { ready: false as const, waiting: [] as { row: ThreadRow; need: NeedsReply; replies: ReplyRow[] }[] };
   // One student's own page shows their threads whatever batch they are in.
   const sight = opts.userId ? null : await adminSight();
   const rows = ((doubts ?? []) as ThreadRow[]).filter((r) => !sight?.hiddenPeople.has(r.user_id));
   if (!rows.length) return { ready: true as const, waiting: [] };
   const [{ data: replies }, ids] = await Promise.all([
-    admin.from("doubt_replies").select("doubt_id, user_id, hidden, created_at").in("doubt_id", rows.map((r) => r.id)),
+    allRowsIn(rows.map((r) => r.id), (c) => admin.from("doubt_replies").select("doubt_id, user_id, hidden, created_at").in("doubt_id", c).order("created_at").order("id")),
     adminIds(),
   ]);
   const by = groupReplies((replies ?? []) as ReplyRow[]);
@@ -64,7 +64,7 @@ export async function loadInbox(opts: { userId?: string; withEmails?: boolean } 
     const ids = waiting.map((w) => w.row.id);
     const people = [...new Set(waiting.map((w) => w.row.user_id))];
     const [{ data: full }, { data: profiles }, { data: cohorts }, { data: lastReplies }] = await Promise.all([
-      admin.from("doubts").select("id, title, body, cohort_id").in("id", ids),
+      allRowsIn(ids, (c) => admin.from("doubts").select("id, title, body, cohort_id").in("id", c).order("id")),
       admin.from("profiles").select("id, name, email").in("id", people),
       admin.from("cohorts").select("id, name"),
       // Newest first within each doubt (a doubt's replies all land in one batch).
@@ -112,7 +112,7 @@ export async function loadInbox(opts: { userId?: string; withEmails?: boolean } 
       .is("read_at", null)
       .is("archived_at", null)
       .order("received_at", { ascending: true })
-      .limit(100);
+      .limit(1000);
     emails = (data ?? []).map((m) => ({
       id: m.id as string,
       fromEmail: String(m.from_email ?? ""),

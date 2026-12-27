@@ -4,12 +4,13 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { useGoUp } from "@/components/navigation/way-back";
 import { QueueNav } from "@/components/admin/queue-nav";
 import { SaveError, useSaveState } from "@/components/ds/save";
 import type { DoubtPlace } from "@/lib/doubts/place";
 import { cn } from "@/lib/utils";
 import { draftDoubtAnswer, replyFromInbox } from "../inbox/actions";
-import { Empty, btn, control, link } from "../_v2/kit";
+import { Block, Empty, RowLink, Rows, btn, control, link } from "../_v2/kit";
 
 /**
  * The thread of one doubt with the reply box, and the queue bar under it.
@@ -29,6 +30,9 @@ export function DoubtAnswer({
   concern,
   replies,
   canWrite,
+  listHref = "/admin/doubts",
+  others = [],
+  author = "this student",
   prevHref,
   nextHref,
   position,
@@ -42,6 +46,11 @@ export function DoubtAnswer({
   concern: boolean;
   replies: AnswerReply[];
   canWrite: boolean;
+  /** The list this was opened from, with its filters. */
+  listHref?: string;
+  /** Other questions of the same student that wait. */
+  others?: { id: string; title: string; when: string; href: string }[];
+  author?: string;
   prevHref: string | null;
   nextHref: string | null;
   position: number;
@@ -49,13 +58,14 @@ export function DoubtAnswer({
   left?: string;
 }) {
   const router = useRouter();
+  const goUp = useGoUp();
   const [text, setText] = React.useState("");
   const [fromAi, setFromAi] = React.useState(false);
   const save = useSaveState();
   const [drafting, startDraft] = React.useTransition();
   const busy = save.pending || drafting;
 
-  function send() {
+  function send(then: "next" | "list" = "next") {
     const sent = text.trim();
     if (!sent || busy) return;
     void save
@@ -64,9 +74,11 @@ export function DoubtAnswer({
         if (!ok) return;
         setText("");
         setFromAi(false);
-        toast.success(nextHref ? "Reply sent. Here is the next one." : "Reply sent.");
-        if (nextHref) router.push(nextHref);
-        else router.refresh();
+        const next = then === "next" ? nextHref : null;
+        toast.success(next ? "Reply sent. Here is the next one." : "Reply sent.");
+        // The next one takes this one's place, so Back is always the list. The last one goes back to the list.
+        if (next) router.replace(next);
+        else goUp(listHref);
       });
   }
 
@@ -151,14 +163,29 @@ export function DoubtAnswer({
         ) : (
           <p className="type-small text-muted-foreground">View only. A Super Admin replies.</p>
         )}
+
+        {others.length ? (
+          <Block title={`Also waiting from ${author}`} count={others.length}>
+            <Rows label={`Also waiting from ${author}`}>
+              {others.map((o) => (
+                <RowLink key={o.id} href={o.href} title={o.title} meta={o.when} />
+              ))}
+            </Rows>
+          </Block>
+        ) : null}
       </article>
 
       <QueueNav prevHref={prevHref} nextHref={nextHref} position={position} total={total} left={left} note={<SaveError message={save.status === "error" ? `Not sent. Your words are still in the box. ${save.error}` : null} />}>
         {canWrite ? (
           <>
-            <button type="button" className={btn.primary} disabled={busy || !text.trim()} aria-busy={save.pending || undefined} onClick={send}>
+            <button type="button" className={btn.primary} disabled={busy || !text.trim()} aria-busy={save.pending || undefined} onClick={() => send()}>
               {save.pending ? "Sending" : nextHref ? "Reply and next" : "Send reply"}
             </button>
+            {nextHref ? (
+              <button type="button" className={btn.quiet} disabled={busy || !text.trim()} onClick={() => send("list")}>
+                Reply, then the list
+              </button>
+            ) : null}
             <button type="button" className={btn.quiet} disabled={busy} onClick={draft}>
               {drafting ? "Drafting" : "Draft with AI"}
             </button>

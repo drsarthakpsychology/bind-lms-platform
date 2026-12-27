@@ -5,7 +5,7 @@ import { BRAND } from "@/lib/brand";
 import { openLink } from "@/lib/open";
 import { hrefFor } from "@/nav/targets";
 import { nextHref } from "@/next/nav/links";
-import { Badge, BlueCard, Button, Card, Empty, Group, Load, open, Quiet, Row, Screen, T } from "@/next/kit";
+import { Badge, BlueCard, Button, Card, Empty, Group, Load, open, openTab, Quiet, Row, Screen, T } from "@/next/kit";
 import { Who } from "./home";
 import { Bar } from "./parts";
 
@@ -43,6 +43,7 @@ export function LoHome() {
             {answered[0] ? (
               <Group title="Your doubts">
                 <Row icon="help" title={answered[0].title} more={<Badge tone="good">Answered</Badge>} to={`/doubt/${answered[0].id}`} />
+                {doubts.length > 1 ? <Row icon="list" title={`See all ${doubts.length}`} onPress={() => openTab("/lo/doubts")} testID="lo-doubts" /> : null}
               </Group>
             ) : null}
           </>

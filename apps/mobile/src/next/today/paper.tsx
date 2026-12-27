@@ -21,10 +21,10 @@ type File = { path: string; name: string | null; caseNo: number | null };
  * Read the papers: the page fills the screen, then accept or send back. Opened from the queue, from Today, from an
  * OPD day or from a student (`/admin/paper/<id>?name=Riya%20Shah`). Only a paper that waits can be answered here.
  * After an answer the next paper that waits comes by itself. From the page of one student (a name, and no `next=1`)
- * it goes back to that student.
+ * it goes back to that student, and from the list (`one=1`) to the list.
  */
 export function Paper() {
-  const p = useLocalSearchParams<{ id: string; name?: string; next?: string }>();
+  const p = useLocalSearchParams<{ id: string; name?: string; next?: string; one?: string }>();
   const [id, setId] = React.useState(String(p.id ?? ""));
   const q = useTodayNow();
   const key = `paper:${id}`;
@@ -33,7 +33,7 @@ export function Paper() {
   const [kept, setKept] = React.useState<CardOf<"paper"> | null>(null);
   if (found && found !== kept) setKept(found);
   const c = found ?? (isGone(key) ? kept : null);
-  const goesOn = p.next === "1" || !p.name;
+  const goesOn = p.one !== "1" && (p.next === "1" || !p.name);
   const left = goesOn && q.data ? q.data.cards.filter((x) => x.kind === "paper" && x.key !== key && !isGone(x.key)) : [];
   // The one he has just answered. As long as Undo is there, taking it back opens it again.
   const [last, setLast] = React.useState<string | null>(null);

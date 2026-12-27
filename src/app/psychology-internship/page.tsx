@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { archivo, pixel, pixelDigits } from "@/components/home/fonts";
-import { CONTACT, COHORT, LINKS, NOT_RCI, PATIENT_STEPS, WHO_FOR } from "@/components/home/content";
+import { CONTACT, LINKS, NOT_RCI, PATIENT_STEPS, WHO_FOR } from "@/components/home/content";
 import { FunnelCounter } from "@/components/analytics/funnel-counter";
-import { CANONICAL_ORIGIN } from "@/lib/seo/canonical-host";
+import { JsonLd } from "@/components/seo/json-ld";
+import { startFacts } from "@/lib/seo/next-start";
+import { publicPageMeta } from "@/lib/seo/page-meta";
+import { breadcrumbNode, internshipCourseNode, webPageNode } from "@/lib/seo/structured-data";
 import { BRAND } from "@/lib/brand";
 import s from "@/components/free/free.module.css";
 
@@ -11,21 +14,21 @@ const TITLE = "Psychology Internship for Students, Ahmedabad and Online";
 const DESCRIPTION =
   "Supervised psychology internship, 90 to 400+ hours. Interview patients in person in Ahmedabad under a psychiatrist, with live online discussions. For students, graduates and anyone curious.";
 
-export const metadata: Metadata = {
-  title: { absolute: `${TITLE} · ${BRAND.shortName}` },
+export const metadata: Metadata = publicPageMeta({
+  title: `${TITLE} · ${BRAND.shortName}`,
+  absolute: true,
   description: DESCRIPTION,
-  alternates: { canonical: "/psychology-internship" },
-  robots: { index: true, follow: true },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/psychology-internship" },
-  twitter: { title: TITLE, description: DESCRIPTION },
-};
+  path: "/psychology-internship",
+});
+
+/** Rebuilt hourly, so a start date that has passed drops off without a deploy. */
+export const revalidate = 3600;
 
 /** Every fact here comes from the homepage content file (owner facts, 22 Nov 2026). */
 const FACTS = [
   { k: "Hours", v: "90 to 400+ internship hours, you choose" },
   { k: "Length", v: "A few weeks to three months or more, by track" },
   { k: "Where", v: "In person in Ahmedabad, open to every student, plus live online discussions" },
-  { k: "Starts", v: COHORT.starts },
 ] as const;
 
 const HONEST = [
@@ -36,17 +39,11 @@ const HONEST = [
   "You need to be 16 or over, with a parent or guardian's consent if you are under 18. No psychology degree is needed.",
 ] as const;
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebPage",
-  "@id": `${CANONICAL_ORIGIN}/psychology-internship`,
-  url: `${CANONICAL_ORIGIN}/psychology-internship`,
-  name: TITLE,
-  description: DESCRIPTION,
-  inLanguage: "en-IN",
-  isPartOf: { "@id": `${CANONICAL_ORIGIN}/#website` },
-  about: { "@id": `${CANONICAL_ORIGIN}/#organization` },
-};
+const NODES = [
+  webPageNode({ path: "/psychology-internship", name: TITLE, description: DESCRIPTION }),
+  internshipCourseNode("Supervised psychology internship", DESCRIPTION),
+  breadcrumbNode([{ name: "Psychology internship", path: "/psychology-internship" }]),
+];
 
 /**
  * /psychology-internship: the one page for people searching for a psychology
@@ -54,9 +51,10 @@ const jsonLd = {
  * depends on, and what this is not.
  */
 export default function PsychologyInternshipPage() {
+  const start = startFacts();
   return (
     <div className={`${s.root} ${archivo.variable} ${pixel.variable} ${pixelDigits.variable}`}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JsonLd nodes={NODES} />
       <FunnelCounter path="/psychology-internship" fallback="internship-top" />
       <a href="#main" className={s.skip}>
         Skip to content
@@ -98,7 +96,7 @@ export default function PsychologyInternshipPage() {
         <section className={s.section}>
           <div className={s.wrap}>
             <dl className={s.cards}>
-              {FACTS.map((f) => (
+              {[...FACTS, { k: "Starts", v: start.starts }].map((f) => (
                 <div key={f.k} className={s.box}>
                   <dt className={s.cardMeta}>{f.k}</dt>
                   <dd style={{ margin: "6px 0 0", fontWeight: 800 }}>{f.v}</dd>
@@ -163,7 +161,7 @@ export default function PsychologyInternshipPage() {
         <section className={s.section} style={{ paddingTop: 0 }}>
           <div className={s.wrap}>
             <div className={`${s.card} ${s.cardInk}`}>
-              <span className={s.cardMeta}>{COHORT.label}</span>
+              <span className={s.cardMeta}>{start.label}</span>
               <h2 className={s.cardTitle}>Ask for a seat</h2>
               <p className={s.cardText}>
                 Send a request, or call or WhatsApp {CONTACT.phone}. {CONTACT.person} calls you back with your fee and

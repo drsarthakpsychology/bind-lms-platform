@@ -5,14 +5,15 @@
  */
 import type { CastName, IconName } from "./art";
 
+/** Internship hours on offer. */
+export const HOURS = "90 to 400+ hours";
+
+/** The start date is not here: it lives in src/lib/seo/next-start.ts and drops off by itself once it has passed. */
 export const COHORT = {
-  label: "Cohort Two",
-  starts: "First week of December 2026",
-  startsShort: "Dec 2026",
   /** Owner, 22 Nov 2026: the length depends on the track. */
   length: "A few weeks to 3+ months, by track",
   where: "Ahmedabad + online",
-  hours: "90 to 400+ hours",
+  hours: HOURS,
 } as const;
 
 export const CONTACT = {
@@ -287,7 +288,7 @@ export const FAQ = [
   { q: "Why learn medicines if I won't prescribe?", a: "A prescription tells you the likely diagnosis and what to watch for, and lets you work with psychiatrists as part of the team." },
   { q: "Can I get a refund?", a: "No. Fees are not refundable once paid." },
   { q: "Is this an RCI qualification?", a: NOT_RCI },
-  { q: "Is there an age limit?", a: "No. Anyone can join." },
+  { q: "Is there an age limit?", a: "You need to be 16 or over, with a parent or guardian's consent if you are under 18. There is no upper limit." },
   { q: "Can I come in person?", a: "Yes. In-person patient sessions in Ahmedabad are open to every student, not only those sent by a college." },
 ] as const;
 

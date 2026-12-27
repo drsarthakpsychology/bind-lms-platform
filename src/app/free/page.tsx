@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
+import { publicPageMeta } from "@/lib/seo/page-meta";
 import Link from "next/link";
 import { CrisisLine } from "@/components/free/free-shell";
 import { CALM_TOOLS } from "@/lib/free/calm";
 import { INSTRUMENTS } from "@/lib/free/tests";
 import s from "@/components/free/free.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMeta({
   title: "Free mental health self-checks and calm exercises",
   description:
     "Free, private self-checks used by clinicians (PHQ-9, GAD-7, WHO-5, Big Five personality, self-esteem, adult ADHD screener) plus guided breathing, grounding and muscle relaxation. Nothing you answer is stored.",
-  alternates: { canonical: "/free" },
-};
+  path: "/free",
+});
 
 export default function FreeHub() {
   return (

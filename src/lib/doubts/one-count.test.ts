@@ -29,6 +29,23 @@ beforeEach(() => {
 });
 
 describe("doubts waiting: one number", () => {
+  it("the one who waits longest never falls off the end, however many came after", async () => {
+    const day = (n: number) => new Date(Date.UTC(2026, 10, 1) + n * 60_000).toISOString();
+    h.db = makeTestDb({
+      doubts: [doubt("oldest", { created_at: day(0) }), doubt("mine", { user_id: "ravi", status: "solved", created_at: day(1) }), ...Array.from({ length: 450 }, (_, i) => doubt(`d${i}`, { status: i < 200 ? "open" : "solved", created_at: day(i + 2) }))],
+      doubt_replies: [], doubt_votes: [], doubt_reply_votes: [],
+      profiles: [{ id: "asha", name: "Asha", email: "a@x.in", role: "student" }, { id: "ravi", name: "Ravi", email: "r@x.in", role: "student" }],
+      cohorts: [], email_inbound: [],
+    });
+    const all = await loadDoubts({ userId: "boss", isAdmin: true, cohortIds: [] });
+    const open = all.filter((d) => d.status === "open").map((d) => d.id);
+    expect(open).toHaveLength(201);
+    expect(open.at(-1)).toBe("oldest");
+    expect((await loadInbox({ withEmails: false })).threads).toHaveLength(201);
+    // A student still finds the own old question under Mine.
+    expect((await loadDoubts({ userId: "ravi", isAdmin: false, cohortIds: [] })).filter((d) => d.mine).map((d) => d.id)).toEqual(["mine"]);
+  });
+
   it("Today, the Doubts page and installed apps' inbox count the same ones", async () => {
     const items = await loadDoubts({ userId: "boss", isAdmin: true, cohortIds: [] });
     const page = doubtQueue(items, { view: "open" });

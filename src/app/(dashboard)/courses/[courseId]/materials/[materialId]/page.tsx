@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { UpLink } from "@/components/navigation/way-back";
 import { ArrowLeft, ArrowRight, ChevronLeft } from "lucide-react";
 
 import { getSession } from "@/lib/auth/session";
@@ -100,14 +101,14 @@ export default async function MaterialViewerPage({
         className="flex items-center justify-between gap-2 border-b-2 border-border bg-card px-3 pt-[max(0.5rem,env(safe-area-inset-top))] pb-2 sm:px-4"
       >
         <div className="flex min-w-0 items-center gap-2">
-          <Link
+          <UpLink
             href={backHref}
             aria-label={`Back to ${backLabel}`}
             className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border-2 border-border bg-background px-2.5 text-sm font-medium text-foreground transition-[transform,translate,scale,box-shadow] hover:bg-accent active:translate-y-px"
           >
             <ChevronLeft className="size-4 shrink-0" aria-hidden />
             <span className="max-w-28 truncate">{backLabel}</span>
-          </Link>
+          </UpLink>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-small font-semibold text-foreground">
               {cleanMaterialTitle(material.title)}

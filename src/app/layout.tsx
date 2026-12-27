@@ -82,6 +82,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${geistMono.variable} ${sourceSerif.variable} ${appSans.variable} ${appPixel.variable} ${appPixelDigits.variable} h-full antialiased`}
     >

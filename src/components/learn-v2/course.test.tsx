@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { describe, expect, it, beforeEach } from "vitest";
+import { describe, expect, it, beforeEach, vi } from "vitest";
+
+vi.mock("next/navigation", async (orig) => ({ ...(await orig<typeof import("next/navigation")>()), usePathname: () => "/", useSearchParams: () => new URLSearchParams(), useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }) }));
 
 import { pickFilter } from "@/components/filters/testing";
 import { fireEvent, render, screen } from "@testing-library/react";

@@ -1,3 +1,4 @@
+import { NEXT_START } from "@/lib/seo/next-start";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -42,8 +43,10 @@ describe("GET /public/home", () => {
 
   it("never says which cohort is running, and has no design-only fields", async () => {
     const text = JSON.stringify((await GET().json()).data);
-    expect(text).not.toContain(C.COHORT.label);
-    expect(text).not.toContain(C.COHORT.starts);
+    if (NEXT_START) {
+      expect(text).not.toContain(NEXT_START.cohort);
+      expect(text).not.toContain(NEXT_START.long);
+    }
     expect(text).not.toMatch(/"(tone|heads|fill|icon)":/);
   });
 

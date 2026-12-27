@@ -37,6 +37,7 @@ export function RequestsPage() {
   const [no, setNo] = React.useState<Ask | null>(null);
   const [showDone, setShowDone] = React.useState(false);
   const [shown, setShown] = React.useState(20);
+  const [old, setOld] = React.useState(40);
   const d = q.data;
   const f = find.trim().toLowerCase();
   const fits = (a: Ask) => (!f || a.name.toLowerCase().includes(f)) && (!kinds.length || kinds.includes(a.kind));
@@ -48,7 +49,7 @@ export function RequestsPage() {
   return (
     <>
       <Screen
-        title={!d ? "Requests" : n === 0 ? "Nobody is waiting" : n === 1 ? "1 student waits for you" : `${n} students wait for you`}
+        title={!d ? "Requests" : n === 0 ? "Nobody is waiting" : n === 1 ? "1 waits for you" : `${n} wait for you`}
         over={top.over}
         onOver={top.onOver}
         back="/admin/opd"
@@ -60,16 +61,16 @@ export function RequestsPage() {
         <Load q={q} skeleton="card" what="the requests">
           {() => (
             <>
+              {n > 4 || f || kinds.length || showDone ? <Search value={find} onChange={setFind} side={<FilterButton on={kinds.length} onPress={() => { setWish(kinds); setPanel("filter"); }} />} /> : null}
+              {kinds.length ? <Showing onClear={() => setKinds([])}>{`Showing ${kinds.map((k) => KIND[k as AskKind].word.toLowerCase()).join(", ")}, ${waiting.length}`}</Showing> : null}
               {need[0] && !f ? <NeedCard n={need[0]} can={can} /> : null}
               {need.slice(f ? 0 : 1).map((x) => <NeedRow key={x.userId} n={x} can={can} />)}
               {waiting.slice(0, shown).map((a, i) => <AskCard key={a.id} a={a} can={can} blue={i === 0 && !need.length && !f} onNo={() => setNo(a)} />)}
               {waiting.length > shown ? <Row icon="down" title={`Show ${waiting.length - shown} more`} onPress={() => setShown(shown + 20)} /> : null}
               {!need.length && !waiting.length ? f || kinds.length ? <T tone="soft">Nothing waits here with this search.</T> : <Empty title="Nobody is waiting">Leave and day changes come here.</Empty> : null}
-              {n > 4 || f || kinds.length || showDone ? <Search value={find} onChange={setFind} side={<FilterButton on={kinds.length} onPress={() => { setWish(kinds); setPanel("filter"); }} />} /> : null}
-              {kinds.length ? <Showing onClear={() => setKinds([])}>{`Showing ${kinds.map((k) => KIND[k as AskKind].word.toLowerCase()).join(", ")}, ${waiting.length}`}</Showing> : null}
               {done.length ? (
                 <Group title="Answered">
-                  {showDone || f ? done.slice(0, 40).map((a) => <DoneRow key={a.id} a={a} can={can} />) : <Row icon="check" title={`${done.length} answered`} sub="See them, or change an answer" onPress={() => setShowDone(true)} testID="requests-answered" />}
+                  {showDone || f ? <>{done.slice(0, old).map((a) => <DoneRow key={a.id} a={a} can={can} />)}{done.length > old ? <Row icon="down" title={`Show ${done.length - old} more`} onPress={() => setOld(old + 40)} testID="requests-older" /> : null}</> : <Row icon="check" title={`${done.length} answered`} sub="See them, or change an answer" onPress={() => setShowDone(true)} testID="requests-answered" />}
                 </Group>
               ) : null}
             </>

@@ -14,7 +14,7 @@ export default async function TeamUpdatesPage({ searchParams }: { searchParams: 
   const { canWrite, cohort } = await clinicAdmin(Promise.resolve(sp));
   const res = await teamUpdatesAdminAction({ cohort, team: sp.team, q: sp.q });
   return (
-    <AdminPage title="Team updates" back={{ href: "/admin/clinic/teams", label: "OPD teams" }} width="default">
+    <AdminPage title="Team updates" back={{ href: `/admin/clinic/teams${cohort ? `?cohort=${cohort}` : ""}`, label: "OPD teams" }} width="default">
       {!res.ok ? (
         <ClinicLoadError res={res} what="team updates" href="/admin/clinic/team-updates" />
       ) : !res.data.ready ? (

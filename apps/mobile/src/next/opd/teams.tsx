@@ -15,6 +15,7 @@ export function TeamsPage() {
   const [find, setFind] = React.useState("");
   const [sheet, setSheet] = React.useState<Sheet>(null);
   const [make, setMake] = React.useState(false);
+  const [most, setMost] = React.useState(30);
   const [put, setPut] = React.useState<TeamPerson | null>(null);
   const f = find.trim().toLowerCase();
   const all = q.data?.teams ?? [];
@@ -57,7 +58,8 @@ export function TeamsPage() {
               {attention.length ? <Group title="Look at these first">{attention.map(row)}</Group> : null}
               {without.length ? (
                 <Group title={`In no team, ${without.length}`}>
-                  {without.slice(0, 30).map((p) => <Row key={p.id} lead={<Face name={p.name} photo={p.photo} />} title={p.name} sub={`${p.done} of ${p.need} cases`} end={can ? <Quiet onPress={() => setPut(p)} label={`Put ${first(p.name)} in a team`}>Put in</Quiet> : undefined} />)}
+                  {without.slice(0, most).map((p) => <Row key={p.id} lead={<Face name={p.name} photo={p.photo} />} title={p.name} sub={`${p.done} of ${p.need} cases`} end={can ? <Quiet onPress={() => setPut(p)} label={`Put ${first(p.name)} in a team`}>Put in</Quiet> : undefined} />)}
+                  {without.length > most ? <Row icon="down" title={`Show ${without.length - most} more`} onPress={() => setMost(most + 30)} testID="without-more" /> : null}
                 </Group>
               ) : null}
               {(["morning", "evening"] as const).map((h) => {

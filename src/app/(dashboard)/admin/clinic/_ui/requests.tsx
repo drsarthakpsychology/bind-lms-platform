@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { dayShort } from "@/components/clinic/format";
+import { agoLabel } from "@/lib/analytics/timeline";
 import { giveDayHref } from "@/lib/admin/today-rows";
 import { StudentLink } from "@/components/admin/student-link";
 import type { Res } from "@/components/clinic/result";
@@ -131,7 +132,7 @@ function Ask({ x }: { x: ClinicRequestItem }) {
     <div className="flex min-w-0 flex-col gap-1">
       <span className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <StudentLink userId={x.userId}>{x.name ?? "Student"}</StudentLink>
-        {x.status === "waiting" ? null : <Status tone={TONE[x.status]}>{WORD[x.status]}</Status>}
+        {x.status === "waiting" ? <span className="type-small text-muted-foreground" suppressHydrationWarning>{agoLabel(x.createdAt)}</span> : <Status tone={TONE[x.status]}>{WORD[x.status]}</Status>}
       </span>
       <span className="type-body [overflow-wrap:anywhere]">{x.what}</span>
       {x.reason ? <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{x.reason}</span> : null}

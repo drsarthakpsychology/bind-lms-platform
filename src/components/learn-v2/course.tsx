@@ -6,6 +6,7 @@ import { SochSpot } from "@/components/soch";
 import { ArrowRight, BookOpen, Check, ChevronRight, FileText, Lock, Play } from "lucide-react";
 
 import { Filters } from "@/components/filters/filter-button";
+import { useAddressWord } from "@/lib/filters/address";
 import { useKeptFilter } from "@/lib/filters/kept";
 import { STATE_LABEL, type OverviewLesson, type OverviewModel } from "@/components/course/course-overview-view";
 import type { TaskState } from "@/lib/course/task";
@@ -115,7 +116,7 @@ export function taskStatusLabel(a: { status: "not_started" | "submitted" | "grad
  * what is next in a narrow column on the right. Same model as the old screen.
  */
 export function CourseV2({ model }: { model: OverviewModel }) {
-  const [tab, setTab] = React.useState<Tab>("lectures");
+  const [tab, setTab] = useAddressWord<Tab>("tab", "lectures", ["lectures", "materials", "assignments"]);
   const [filter, setFilter] = useKeptFilter<Filter>(`lectures-${model.title}`, "all", ["all", "todo", "watched"]);
   const mine = model.myCohorts ?? [];
   const [cohort, setCohort] = useKeptFilter<string>(`lectures-batch-${model.title}`, "", ["", ...mine.map((c) => c.id)]);
@@ -237,7 +238,7 @@ export function CourseV2({ model }: { model: OverviewModel }) {
 export function LecturesListV2({ models }: { models: OverviewModel[] }) {
   const lead = models.find((m) => m.next && m.started) ?? models.find((m) => m.next) ?? null;
   return (
-    <PageFrame title="Lectures" area="learn" className="!gap-6 md:!gap-8">
+    <PageFrame title="Lectures" back={{ href: "/learn", label: "Learn" }} area="learn" className="!gap-6 md:!gap-8">
       {models.length === 0 ? (
         <EmptyLine art={<IdleArt kind="page" />} title="No courses yet">Your course appears here when it is available.</EmptyLine>
       ) : (

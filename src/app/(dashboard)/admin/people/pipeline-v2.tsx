@@ -26,6 +26,7 @@ import {
 } from "@/lib/crm/views";
 import { ENROL_OPTIONS, isEnrolFilter, isEnrolled, keepEnrol, type EnrolFilter } from "@/lib/crm/enrolment";
 import { FilterButton } from "@/components/filters/filter-button";
+import { useAddressWord } from "@/lib/filters/address";
 import { filterLine, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
 import { cn } from "@/lib/utils";
 import { SaveError } from "@/components/ds/save";
@@ -157,7 +158,8 @@ export function PipelineV2({
   );
   const [s, setS] = React.useState<State>(() => toState(initial));
   const [now] = React.useState(() => nowMs());
-  const [limit, setLimit] = React.useState(PAGE);
+  const [more, setMore] = useAddressWord<string>("rows", "");
+  const limit = Math.max(PAGE, Number(more) || 0);
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set());
   const [compose, setCompose] = React.useState<string[] | null>(null);
   const [wa, setWa] = React.useState<string[] | null>(null);
@@ -165,7 +167,7 @@ export function PipelineV2({
   const set = (patch: Partial<State>) => {
     const next = { ...s, ...patch };
     setS(next);
-    setLimit(PAGE);
+    setMore("");
     writeUrl(next);
   };
 
@@ -378,7 +380,7 @@ export function PipelineV2({
             })}
           </Rows>
           {shown.length > limit ? (
-            <button type="button" className={cn(btn.quiet, "self-start")} onClick={() => setLimit((l) => l + PAGE)}>
+            <button type="button" className={cn(btn.quiet, "self-start")} onClick={() => setMore(String(limit + PAGE))}>
               Show {Math.min(PAGE, shown.length - limit)} more
             </button>
           ) : null}

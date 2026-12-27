@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { haptic } from "@/lib/haptics";
 import { Flag, CheckCircle2 } from "lucide-react";
@@ -14,6 +15,8 @@ interface ReportRow {
   createdAt: string;
   /** What was reported and where, for example "Answer in Doubts". */
   label?: string;
+  /** The doubt it is about, to read it whole or answer it. */
+  href?: string | null;
 }
 
 /**
@@ -81,9 +84,16 @@ export function WallReportsList({ reports, v2 = false }: { reports: ReportRow[];
                   <span className="font-semibold text-foreground">{r.reason}</span> · reported {new Date(r.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}
                 </p>
               </div>
-              <button type="button" onClick={() => void resolve(r.id)} disabled={busy === r.id} className={`${btn.quiet} self-start`}>
-                <CheckCircle2 aria-hidden /> {busy === r.id ? "Resolving" : "Resolve"}
-              </button>
+              <span className="flex shrink-0 flex-wrap gap-2">
+                {r.href ? (
+                  <Link href={r.href} className={btn.quiet}>
+                    Open the doubt
+                  </Link>
+                ) : null}
+                <button type="button" onClick={() => void resolve(r.id)} disabled={busy === r.id} className={`${btn.quiet} self-start`}>
+                  <CheckCircle2 aria-hidden /> {busy === r.id ? "Resolving" : "Resolve"}
+                </button>
+              </span>
             </li>
           ))}
         </ul>

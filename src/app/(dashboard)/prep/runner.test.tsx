@@ -5,7 +5,7 @@ import { normaliseLabels } from "@/lib/prep/labels";
 import { toView } from "@/lib/prep/view";
 import type { PrepQuestion } from "@/lib/prep/types";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/prep/anatomy", useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 const { toggleSaved } = vi.hoisted(() => ({ toggleSaved: vi.fn(async (x: { id: string; saved: boolean }) => ({ ok: !!x })) }));
 const { VISUALS } = vi.hoisted(() => ({ VISUALS: {} as Record<string, unknown> }));
 vi.mock("./actions", () => ({

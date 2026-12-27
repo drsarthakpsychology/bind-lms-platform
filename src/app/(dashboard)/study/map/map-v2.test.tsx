@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", async (orig) => ({ ...(await orig<typeof import("next/navigation")>()), usePathname: () => "/", useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }) }));
 import type { StudentMap } from "@/lib/learn/model/server";
 import { CALIBRATION_ANSWERS } from "@/lib/learn/model/elo";
 import { MapV2 } from "./map-v2";

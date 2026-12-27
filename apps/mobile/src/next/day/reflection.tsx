@@ -153,6 +153,7 @@ function Page({ title, c, all }: { title: string; c: ReflectionCase; all: MyRefl
           {others.slice(0, 3).map((x) => (
             <Row key={x.caseId} icon="pen" title={dayLine(x.date)} sub={x.state === "late" ? "Late" : x.dueAt ? `Due ${dueWord(x.dueAt, now.today)}` : undefined} to={reflectionHref(x.caseId)} />
           ))}
+          {others.length > 3 ? <Row icon="list" title={`${others.length - 3} more to write`} to="/clinic/cases" testID="more-to-write" /> : null}
         </Group>
       ) : null}
     </Screen>

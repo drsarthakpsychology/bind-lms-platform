@@ -252,7 +252,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
               </Link>
             ))}
             <Link href={`/admin/cohorts/${id}?tab=progress`} className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-4 font-bold">See who is behind</Link>
-            <Link href={`/doubts?cohort=${id}`} className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-4 font-bold"><MessageCircleQuestion className="size-5" aria-hidden /> Their doubts</Link>
+            <Link href={`/admin/doubts?view=open&cohort=${id}`} className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-4 font-bold"><MessageCircleQuestion className="size-5" aria-hidden /> Their doubts</Link>
             <Link href={`/admin/access?cohort=${id}`} className="flex items-center gap-3 rounded-2xl border-2 border-foreground bg-card p-4 font-bold">Switch sections on/off for this batch</Link>
           </section>
         </div>
@@ -323,7 +323,7 @@ export default async function CohortPage({ params, searchParams }: { params: Pro
           <Link href={`/admin/emails?folder=compose&to=${encodeURIComponent(emails)}`} className="space-y-1 rounded-2xl border-2 border-foreground bg-card p-4 hover:bg-accent">
             <Mail className="size-5 text-link" aria-hidden /><p className="font-bold">Email this batch</p><p className="text-caption text-muted-foreground">Formatted, plain text or HTML.</p>
           </Link>
-          <Link href={`/doubts?cohort=${id}`} className="space-y-1 rounded-2xl border-2 border-foreground bg-card p-4 hover:bg-accent">
+          <Link href={`/admin/doubts?view=open&cohort=${id}`} className="space-y-1 rounded-2xl border-2 border-foreground bg-card p-4 hover:bg-accent">
             <MessageCircleQuestion className="size-5 text-link" aria-hidden /><p className="font-bold">Their doubts board</p><p className="text-caption text-muted-foreground">Answer questions from this batch.</p>
           </Link>
         </div>

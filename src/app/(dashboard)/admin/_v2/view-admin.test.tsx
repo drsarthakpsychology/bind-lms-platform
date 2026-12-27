@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", async (orig) => ({ ...(await orig<typeof import("next/navigation")>()), usePathname: () => "/", useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }) }));
 import type { MedicationDocument } from "@/lib/psychopharm/document";
 import { MedicineEditorV2 } from "./medicine-editor";
 import { CoursesListV2 } from "./courses";

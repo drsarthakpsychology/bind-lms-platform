@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Look after yourself" };
 /** Calm exercises and self-checks for a signed-in student, the same ones the app opens from Me. */
 export default function CarePage() {
   return (
-    <PageFrame title="Look after yourself" lead="Your answers stay on this device. Nobody at VIBHA sees them." area="me" width="reading">
+    <PageFrame title="Look after yourself" back={{ href: "/me", label: "Me" }} lead="Your answers stay on this device. Nobody at VIBHA sees them." area="me" width="reading">
       <Section id="calm" title="Calm">
         <RowList>
           {CALM_TOOLS.map((t) => (

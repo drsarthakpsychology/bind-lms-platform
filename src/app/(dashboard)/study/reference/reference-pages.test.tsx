@@ -8,7 +8,7 @@ vi.mock("@/lib/ui/v2-server", () => ({ uiV2: async () => false }));
 const redirect = vi.fn((to: string) => {
   throw new Error(`REDIRECT ${to}`);
 });
-vi.mock("next/navigation", () => ({ redirect: (to: string) => redirect(to) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }), redirect: (to: string) => redirect(to) }));
 
 const render = async (slug: string) => {
   const { default: Page } = await import("./[slug]/page");

@@ -44,14 +44,16 @@ function Plain({ raw }: { raw: string }) {
 }
 
 /** What waits after this one, and going there. */
+/** Opened from a list (`one=1`): after the answer the list is there again, at the same place. */
 function useNext(id: string, lecture?: string) {
+  const { one } = useLocalSearchParams<{ one?: string }>();
   const q = useWork();
   const rest = (q.data ?? []).filter((w) => w.state === "sent" && w.id !== id && (!lecture || w.lessonId === lecture));
   return {
     left: rest.length,
     go: () => {
       const n = rest[0];
-      if (n) router.replace(`/admin/work/${n.id}${lecture ? `?lecture=${lecture}` : ""}`);
+      if (n && one !== "1") router.replace(`/admin/work/${n.id}${lecture ? `?lecture=${lecture}` : ""}`);
       else goBack("/admin/work");
     },
   };

@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { studentHref } from "@/components/admin/student-link";
 import { isSuperAdmin, requireAdmin } from "@/lib/auth/guards";
-import { keepQuery, placeIn } from "@/lib/admin/queue";
+import { keepQuery, oldestFirstWhenWaiting, placeIn } from "@/lib/admin/queue";
 import { loadSubmissionReview } from "@/lib/admin/submissions-review";
 import { AdminPage, link } from "../../../_v2/kit";
 import { ReviewOne } from "../../review-one";
@@ -39,7 +39,7 @@ export default async function ReviewOnePage({ params, searchParams }: { params: 
   const { enriched } = await loadSubmissionReview({ courseFilter: sp.course, assignmentFilter: sp.assignment, q: sp.q });
   const s = enriched.find((x) => x.id === id);
   if (!s) notFound();
-  const queue = enriched.filter((x) => inStatus(x.status, sp.status));
+  const queue = oldestFirstWhenWaiting(enriched.filter((x) => inStatus(x.status, sp.status)), sp.status);
   const place = placeIn(queue.map((x) => x.id), id);
   const keep = keepQuery({ course: sp.course, assignment: sp.assignment, status: sp.status, q: sp.q });
   const href = (x: string | null) => (x ? `/admin/submissions/review/${x}${keep}` : null);
@@ -80,6 +80,7 @@ export default async function ReviewOnePage({ params, searchParams }: { params: 
         feedback={s.feedback}
         redoCount={s.redoCount}
         canWrite={isSuperAdmin(me)}
+        listHref={`/admin/submissions${keep}`}
         prevHref={href(place.prevId)}
         nextHref={href(place.nextId)}
         nextWaitingHref={href(after?.id ?? null)}

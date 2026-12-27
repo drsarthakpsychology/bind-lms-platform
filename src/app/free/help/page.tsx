@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/json-ld";
+import { publicPageMeta } from "@/lib/seo/page-meta";
+import { breadcrumbNode } from "@/lib/seo/structured-data";
 import Link from "next/link";
 import { CrisisLine } from "@/components/free/free-shell";
 import s from "@/components/free/free.module.css";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMeta({
   title: "Psychologist, psychiatrist or counsellor? A plain guide",
   description: "Who does what in mental health care in India, when to see each, and what to do in a crisis. Written by VIBHA School of Psychology.",
-  alternates: { canonical: "/free/help" },
-};
+  path: "/free/help",
+});
 
 const WHO = [
   {
@@ -49,6 +52,14 @@ const NOW = [
 export default function HelpGuide() {
   return (
     <>
+      <JsonLd
+        nodes={[
+          breadcrumbNode([
+            { name: "Free tools", path: "/free" },
+            { name: "Who should you see?", path: "/free/help" },
+          ]),
+        ]}
+      />
       <section className={s.hero}>
         <div className={s.wrap}>
           <Link href="/free" className={s.tag} style={{ textDecoration: "none" }}>

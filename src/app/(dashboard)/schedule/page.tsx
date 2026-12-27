@@ -22,7 +22,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   const [week, today] = await Promise.all([loadWeek(valid), loadToday()]);
   if (!week.ok) {
     return (
-      <PageFrame title="Schedule">
+      <PageFrame title="Schedule" back={{ href: "/clinic", label: "Clinic" }}>
         <ClinicNotReady error={week.error} />
       </PageFrame>
     );
@@ -30,7 +30,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   const w = week.data;
   const todayDate = today.ok ? today.data.date : "";
   return (
-    <PageFrame title="Schedule" lead={`${dayShort(w.from)} to ${dayShort(w.to)}`}>
+    <PageFrame title="Schedule" back={{ href: "/clinic", label: "Clinic" }} lead={`${dayShort(w.from)} to ${dayShort(w.to)}`}>
       <nav aria-label="Week" className="flex min-w-0 flex-wrap items-center gap-2">
         <Link href={`/schedule?start=${addDays(w.from, -7)}`} className={quietButton}>
           Last week

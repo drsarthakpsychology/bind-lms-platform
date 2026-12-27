@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const push = vi.fn();
 const refresh = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push, replace: push, refresh }) }));
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 const actions = vi.hoisted(() => ({ replyFromInbox: vi.fn(async () => ({ error: null as string | null })), draftDoubtAnswer: vi.fn(async () => ({ error: null as string | null, text: "A drafted answer." })) }));
@@ -12,7 +12,7 @@ vi.mock("../inbox/actions", () => actions);
 
 import { DoubtAnswer } from "./doubt-answer";
 
-const base = { id: "d1", body: "What is thought broadcast?", topic: "Psychopathology", concern: false, replies: [], canWrite: true, prevHref: null, nextHref: "/admin/doubts/d2?view=open", position: 1, total: 4 };
+const base = { id: "d1", body: "What is thought broadcast?", topic: "Psychopathology", concern: false, replies: [], canWrite: true, prevHref: null, nextHref: "/admin/doubts/d2?view=open", listHref: "/admin/doubts?view=open", position: 1, total: 4 };
 const box = () => screen.getByRole("textbox", { name: "Your reply" }) as HTMLTextAreaElement;
 
 beforeEach(() => {
@@ -29,14 +29,26 @@ describe("answering a doubt inside the admin area", () => {
     expect(push).toHaveBeenCalledWith("/admin/doubts/d2?view=open");
   });
 
-  it("Ctrl and Enter sends; on the last one the button says Send reply and the page stays", async () => {
+  it("Ctrl and Enter sends; on the last one the button says Send reply and he is back at the list", async () => {
     render(<DoubtAnswer {...base} nextHref={null} />);
     fireEvent.change(box(), { target: { value: "Answer" } });
     await act(async () => fireEvent.keyDown(box(), { key: "Enter", ctrlKey: true }));
     expect(actions.replyFromInbox).toHaveBeenCalledTimes(1);
-    expect(push).not.toHaveBeenCalled();
-    expect(refresh).toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Send reply" })).toBeInTheDocument();
+    expect(push).toHaveBeenCalledWith("/admin/doubts?view=open");
+  });
+
+  it("Reply, then the list leaves the rest for later", async () => {
+    render(<DoubtAnswer {...base} />);
+    fireEvent.change(box(), { target: { value: "Answer" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Reply, then the list" })));
+    expect(push.mock.calls).toEqual([["/admin/doubts?view=open"]]);
+  });
+
+  it("the student's other waiting questions stand as rows of their own", () => {
+    render(<DoubtAnswer {...base} author="Asha" others={[{ id: "d7", title: "What is echolalia?", when: "2 d ago", href: "/admin/doubts/d7?view=open" }, { id: "c1", title: "Private concern", when: "1 h ago", href: "/admin/doubts/c1?view=open" }]} />);
+    const list = screen.getByRole("list", { name: "Also waiting from Asha" });
+    expect([...list.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/admin/doubts/d7?view=open", "/admin/doubts/c1?view=open"]);
   });
 
   it("a reply that fails keeps the words and says so", async () => {

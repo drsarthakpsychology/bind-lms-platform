@@ -32,6 +32,7 @@ export default async function LeaderboardPage({ searchParams }: { searchParams: 
   });
   return (
     <PageFrame
+      back={{ href: "/practise", label: "Practise" }}
       title={LEADERBOARD.label}
       lead={
         <Suspense fallback={<Bone className="inline-block h-4 w-40 align-middle" />}>

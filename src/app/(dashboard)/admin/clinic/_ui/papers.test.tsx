@@ -9,7 +9,8 @@ import { filterFrom, missingState, papersHref, sizeText } from "./papers-logic";
 import { PaperReview, PapersList, RemoveOldPapers } from "./papers-review";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined, push, replace: () => undefined }), usePathname: () => "/admin/clinic/opd-board/papers", useSearchParams: () => new URLSearchParams() }));
+const swap = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined, push, replace: swap }), usePathname: () => "/admin/clinic/opd-board/papers", useSearchParams: () => new URLSearchParams() }));
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }));
 vi.mock("sonner", () => ({ toast }));
 
@@ -109,7 +110,7 @@ describe("PaperReview", () => {
     expect(screen.getByText("1 of 2")).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Accept" })));
     expect(a.review).toHaveBeenCalledWith("p1", { decision: "approve" });
-    expect(push).toHaveBeenCalledWith(`/admin/clinic/opd-board/papers?cohort=${C}&paper=p2`);
+    expect(swap).toHaveBeenCalledWith(`/admin/clinic/opd-board/papers?cohort=${C}&paper=p2`);
   });
 
   it("asking for changes needs a note that says what to change", async () => {

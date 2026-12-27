@@ -17,6 +17,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 import { mergeToMark } from "@/lib/clinic/opd-to-mark";
 import type { ClinicOpdToMark } from "@/lib/app-api/contract";
 import { COHORT_COOKIE, pickCohort } from "./cohort-cookie";
+import { reviewsWaiting } from "@/lib/prep/written-server";
 import { waitingRows, type CohortWaiting, type TodayWaiting } from "./today-rows";
 
 /**
@@ -103,9 +104,10 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
     const toMark = mergeToMark(parts.map(([ov]) => (ov?.ok ? (ov.data.toMark ?? []) : [])), own.today);
     return { failed, date: own.today, sessions, toMark, cohorts: parts.map(([ov, w]) => ({ ...w, needsDay: ov?.ok ? ov.data.needsDay : undefined })) };
   })();
-  const [clinic, submissions, doubts, concerns, replies, enquiries, failedEmails] = await Promise.all([
+  const [clinic, submissions, written, doubts, concerns, replies, enquiries, failedEmails] = await Promise.all([
     clinicP,
     orNull(submissionsWaiting()),
+    orNull(reviewsWaiting()),
     orNull(unansweredDoubtCount()),
     orNull(openComplaintCount()),
     orNull(repliesWaiting()),
@@ -117,6 +119,6 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
     sessions: clinic.sessions,
     toMark: clinic.toMark,
     clinicFailed: clinic.failed,
-    waiting: waitingRows(clinic.cohorts, { submissions, doubts, concerns, replies, enquiries, failedEmails }, isSuperAdmin(me)),
+    waiting: waitingRows(clinic.cohorts, { submissions, written, doubts, concerns, replies, enquiries, failedEmails }, isSuperAdmin(me)),
   };
 }

@@ -11,6 +11,7 @@ import { MedicineDiagram } from "@/components/meds/medicine-visuals";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 import { GROUP_COLOR } from "@/lib/meds/colors";
 import { IconTile, HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
+import { WayBackLink } from "@/components/navigation/way-back";
 import { cn } from "@/lib/utils";
 
 /**
@@ -32,9 +33,7 @@ export function MedicinePage({ med, sections, family = null, related, study = nu
   return (
     <PageMotion>
       <div data-ds="page" className={cn(!HAS_VIEW_TRANSITION && "ds-page", "mx-auto w-full min-w-0 max-w-5xl")}>
-        <Link href="/practice/medicines" className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 type-small font-semibold text-muted-foreground outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-          <ArrowLeft className="size-4 shrink-0" aria-hidden /> Medicines
-        </Link>
+        <WayBackLink href="/practice/medicines" label="Medicines" icon={<ArrowLeft className="size-4 shrink-0" aria-hidden />} data-back className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 type-small font-semibold text-muted-foreground outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring" />
 
         <div className="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-x-12 lg:grid-cols-[minmax(0,1fr)_13rem]">
           <div className="flex min-w-0 flex-col gap-8">

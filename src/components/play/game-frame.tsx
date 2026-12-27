@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { ArrowLeft, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { HowToBody } from "@/components/help/how-to";
 import { TipButton, useFirstTimeTip, type TipContent } from "@/components/help/first-time-tip";
 import { useBack } from "@/components/study/back";
+import { UpLink } from "@/components/navigation/way-back";
 import { cn } from "@/lib/utils";
 import { HAS_VIEW_TRANSITION, PageMotion } from "@/components/ds";
 
@@ -66,13 +66,13 @@ export function GameFrame({
     <PageMotion>
     <div data-ds="play" className={cn(!HAS_VIEW_TRANSITION && "ds-page", "play-frame mx-auto flex w-full min-w-0 flex-col gap-4", WIDTH[width], className)}>
       <header className="flex min-h-11 min-w-0 items-center gap-2">
-        <Link
+        <UpLink
           href={to.href}
           aria-label={to.label}
           className="-ml-2.5 inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-foreground outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring active:bg-[var(--ds-tint)]"
         >
           <ArrowLeft className="size-5" aria-hidden />
-        </Link>
+        </UpLink>
         <Title className="min-w-0 flex-1 type-h3 [overflow-wrap:anywhere]">{title}</Title>
         {aside ? <div className="flex shrink-0 items-center gap-2">{aside}</div> : null}
         {tip ? <FrameTipButton tip={tip} /> : null}

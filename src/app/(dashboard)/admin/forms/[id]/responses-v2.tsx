@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowUp, Download, Mail, Search, X } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FilterButton, FilterLine } from "@/components/filters/filter-button";
+import { useAddressWord } from "@/lib/filters/address";
 import { valueOf as pickedOf, type FilterGroup, type FilterValues } from "@/lib/filters/filters";
 import { cn } from "@/lib/utils";
 import type { EmailedMark } from "@/lib/forms/emailed";
@@ -83,9 +84,9 @@ export function ResponsesV2({
   canEdit: boolean;
 }) {
   const router = useRouter();
-  const [q, setQ] = React.useState("");
-  const [emailed, setEmailed] = React.useState<EmailedFilter>("");
-  const [enrol, setEnrol] = React.useState<EnrolFilter>("");
+  const [q, setQ] = useAddressWord<string>("q", "");
+  const [emailed, setEmailed] = useAddressWord<EmailedFilter>("emailed", "", ["", "not", "yes"]);
+  const [enrol, setEnrol] = useAddressWord<EnrolFilter>("enrol", "", ENROL_OPTIONS.map((o) => o.v));
   const [sort, setSort] = React.useState<{ key: SortKey; dir: 1 | -1 }>({ key: "at", dir: -1 });
   const [page, setPage] = React.useState(0);
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set());

@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function MyRequestsPage({ searchParams }: { searchParams: Promise<{ ask?: string }> }) {
   const [res, session, { ask }] = await Promise.all([loadMyRequests(), getSession(), searchParams]);
   return (
-    <PageFrame title="Letters and certificates" area="me" width="reading">
+    <PageFrame title="Letters and certificates" back={{ href: "/achievements", label: "Certificates and badges" }} area="me" width="reading">
       {!res.ok ? (
         <EmptyLine title="Could not load your requests">Refresh the page to try again.</EmptyLine>
       ) : !res.data.ready ? (

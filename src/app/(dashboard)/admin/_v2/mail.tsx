@@ -1,5 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
+import { UpLink } from "@/components/navigation/way-back";
 import { PenSquare } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -129,9 +130,9 @@ export function MailV2({
           <section aria-label="Email" className={cn("min-w-0", !reading && "hidden xl:block")}>
             {open ? (
               <article className="flex min-w-0 flex-col gap-4">
-                <Link href={open.backHref} className="-ml-1 inline-flex min-h-11 items-center gap-1 self-start px-1 type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring xl:hidden">
+                <UpLink href={open.backHref} className="-ml-1 inline-flex min-h-11 items-center gap-1 self-start px-1 type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring xl:hidden">
                   <span aria-hidden>←</span> {open.backLabel}
-                </Link>
+                </UpLink>
                 <h2 className="type-h2 [overflow-wrap:anywhere]">{open.subject}</h2>
                 <p className="type-small [overflow-wrap:anywhere]">
                   {open.lead} <span className="font-semibold">{open.who}</span>{" "}

@@ -21,7 +21,7 @@ export default async function LeavePageRoute({ searchParams }: { searchParams: P
   const [leave, online, ended, sp, session] = await Promise.all([loadMyLeave(), loadMyOnline(), myBatchEnded(), searchParams, getSession()]);
   if (!leave.ok) {
     return (
-      <PageFrame title="Leave">
+      <PageFrame title="Leave" back={{ href: "/clinic", label: "Clinic" }}>
         <ClinicNotReady error={leave.error} />
       </PageFrame>
     );
@@ -30,7 +30,7 @@ export default async function LeavePageRoute({ searchParams }: { searchParams: P
   // Online attendance: quiet (nothing shown) until it is switched on, and closed once the batch has ended.
   const onlineData = !ended && online.ok && online.data.ready && online.data.cohortId ? online.data : undefined;
   return (
-    <PageFrame title="Leave">
+    <PageFrame title="Leave" back={{ href: "/clinic", label: "Clinic" }}>
       <LeavePage
         data={leave.data}
         upcoming={leave.data.upcoming ?? []}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { waitingRows, waitingTotal, whoLine } from "./today-rows";
 
-const none = { submissions: 0, doubts: 0, concerns: 0, replies: 0, enquiries: 0, failedEmails: 0 };
+const none = { submissions: 0, written: 0, doubts: 0, concerns: 0, replies: 0, enquiries: 0, failedEmails: 0 };
 const c = (id: string, o = {}) => ({ id, name: `Cohort ${id}`, requests: 0, papers: 0, heldUp: 0, ...o });
 
 describe("admin Today, waiting list", () => {
@@ -9,6 +9,9 @@ describe("admin Today, waiting list", () => {
     const rows = waitingRows([c("2", { requests: 3, papers: null })], { ...none, doubts: 4 }, true);
     expect(rows.map((r) => [r.label, r.count])).toEqual([["Requests", 3], ["Papers of offline cases", null], ["Doubts", 4]]);
     expect(waitingTotal(rows)).toBe(7);
+  });
+  it("written answers sent for marking are waiting work too", () => {
+    expect(waitingRows([], { ...none, written: 2 }, true)).toMatchObject([{ label: "Written answers", count: 2, href: "/admin/submissions/written" }]);
   });
   it("says who is waiting: three names, then how many more things", () => {
     const [a, b, d, e] = ["Asha", "Dev", "Diya", "Esha"].map((name, i) => ({ userId: `u${i}`, name }));

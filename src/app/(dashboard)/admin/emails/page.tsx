@@ -16,6 +16,7 @@ import { personKey } from "@/lib/crm/people";
 import { AlertTriangle, ArrowLeft, Bell, Clock, Inbox, PenSquare, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { keepQuery } from "@/lib/admin/queue";
 import { FilterBar, type FilterSelect } from "@/components/admin/filter-bar";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
@@ -141,6 +142,8 @@ export default async function MailPage({
   const canWrite = isSuperAdmin(adminProfile);
   // Sending is Super Admin only: a View Admin's compose form could only fail.
   if (folder === "compose" && !canWrite) redirect("/admin/emails");
+  // One email opens with the search and filters of its list, and Back has them still.
+  const keepMail = keepQuery({ q: sp.q, status: sp.status, kind: sp.kind, read: sp.read }).replace("?", "&");
   const q = (sp.q ?? "").trim().toLowerCase().slice(0, 100);
 
   const admin = createAdminClient();
@@ -274,8 +277,8 @@ export default async function MailPage({
         emptyText={folder === "inbox" ? "No replies yet. When someone replies to an email you sent, it lands here." : folder === "failed" ? "Nothing failed. Good." : "Nothing sent yet."}
         list={
           folder === "inbox"
-            ? inbox.map((r) => ({ id: r.id, href: `/admin/emails?folder=inbox&id=${r.id}`, who: r.from_name || r.from_email, subject: r.subject ?? "(no subject)", preview: r.body_text?.slice(0, 120), when: when(r.received_at), unread: !r.read_at }))
-            : sent.map((r) => ({ id: r.id, href: `/admin/emails?folder=${folder}&id=${r.id}`, who: r.name || r.recipient, subject: r.subject, when: when(r.sent_at ?? r.created_at), status: { label: sentStatus(r).label, tone: tone(r) } }))
+            ? inbox.map((r) => ({ id: r.id, href: `/admin/emails?folder=inbox${keepMail}&id=${r.id}`, who: r.from_name || r.from_email, subject: r.subject ?? "(no subject)", preview: r.body_text?.slice(0, 120), when: when(r.received_at), unread: !r.read_at }))
+            : sent.map((r) => ({ id: r.id, href: `/admin/emails?folder=${folder}${keepMail}&id=${r.id}`, who: r.name || r.recipient, subject: r.subject, when: when(r.sent_at ?? r.created_at), status: { label: sentStatus(r).label, tone: tone(r) } }))
         }
         openId={openIn?.id ?? openSent?.id}
         open={
@@ -288,7 +291,7 @@ export default async function MailPage({
                 when: when(openIn.received_at),
                 peopleHref: `/admin/people/${personKey(openIn.from_email)}`,
                 body: openIn.body_text ?? "(No text version, open it in Resend.)",
-                backHref: "/admin/emails?folder=inbox",
+                backHref: `/admin/emails?folder=inbox${keepMail}`,
                 backLabel: "Inbox",
                 controls: <InboundControls id={openIn.id} archived={Boolean(openIn.archived_at)} unread={!openIn.read_at} />,
               }
@@ -307,7 +310,7 @@ export default async function MailPage({
                   ],
                   error: openSent.error_reason,
                   body: openSent.body_text ?? (openSent.template_id === "credential" ? "Account setup email (the link is secret, so its text isn't kept)." : "No copy of this email was kept."),
-                  backHref: `/admin/emails?folder=${folder}`,
+                  backHref: `/admin/emails?folder=${folder}${keepMail}`,
                   backLabel: folder === "failed" ? "Failed" : "Sent",
                 }
               : null

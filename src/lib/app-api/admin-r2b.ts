@@ -234,8 +234,8 @@ type ReportRow = { id: string; post_id: string | null; reply_id: string | null; 
 /** `strict`: a read that fails is an error, not an empty list (admin Today names what it could not read). */
 export async function wallReports(admin: SupabaseClient, opts: { strict?: true } = {}): Promise<AdminWallReport[]> {
   // Before the doubts step is run the new columns do not exist: read the old ones.
-  const wide = await admin.from("wall_reports").select("id, post_id, reply_id, doubt_id, doubt_reply_id, reported_user_id, about, reason, status, created_at").eq("status", "open").order("created_at", { ascending: true }).limit(100);
-  const read = wide.error ? await admin.from("wall_reports").select("id, post_id, reply_id, reason, status, created_at").eq("status", "open").order("created_at", { ascending: true }).limit(100) : wide;
+  const wide = await admin.from("wall_reports").select("id, post_id, reply_id, doubt_id, doubt_reply_id, reported_user_id, about, reason, status, created_at").eq("status", "open").order("created_at", { ascending: true }).limit(1000);
+  const read = wide.error ? await admin.from("wall_reports").select("id, post_id, reply_id, reason, status, created_at").eq("status", "open").order("created_at", { ascending: true }).limit(1000) : wide;
   if (opts.strict && read.error) throw new Error(read.error.message);
   const all = (read.data ?? []) as ReportRow[];
   // The class wall is gone (23 Dec 2026): an old report on a wall post has nowhere to lead, so only Doubts ones are listed.

@@ -82,7 +82,7 @@ export function MarkDesk({ review: r, canMark, next }: { review: Review; canMark
               {state.busy ? "Saving" : state.saved ? "Saved" : r.status === "marked" ? "Save again" : "Give these marks"}
             </button>
             {next ? (
-              <Link href={next} className={cn(quietButton, "min-h-[3.25rem]")}>
+              <Link replace href={next} className={cn(quietButton, "min-h-[3.25rem]")}>
                 Next answer
               </Link>
             ) : null}

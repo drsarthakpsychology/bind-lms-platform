@@ -215,7 +215,7 @@ function NewDays({ c, x, today }: { c: CardOf<"cancelledOpd">; x: Decide; today:
 
 function TaskText({ c }: { c: CardOf<"task"> }) {
   const a = c.about;
-  const work = `/admin/work/${encodeURIComponent(a.submissionId)}`;
+  const work = `/admin/work/${encodeURIComponent(a.submissionId)}?one=1`;
   return (
     <Stack gap={8}>
       {a.text ? (
@@ -241,7 +241,7 @@ function Marks({ c, x }: { c: CardOf<"written">; x: Decide }) {
     <Stack gap={12}>
       <White>
         {a.answer ? <T v="read">{a.answer}</T> : <T tone="soft">The answer is a photo.</T>}
-        {a.photos ? <Quiet icon="photo" onPress={() => open(`/admin/work/${encodeURIComponent(a.answerId)}`)}>{`Open ${plural(a.photos, "photo")}`}</Quiet> : null}
+        {a.photos ? <Quiet icon="photo" onPress={() => open(`/admin/work/${encodeURIComponent(a.answerId)}?one=1`)}>{`Open ${plural(a.photos, "photo")}`}</Quiet> : null}
       </White>
       <View style={{ gap: 6 }}>
         <T v="label">What is in it?</T>

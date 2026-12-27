@@ -10,7 +10,7 @@ const h = vi.hoisted(() => ({
   reopen: vi.fn(async () => ({ error: null as string | null })),
   many: vi.fn(async () => ({ error: null as string | null, accepted: 2, changed: 0 })),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: h.refresh }) }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ refresh: h.refresh }) }));
 vi.mock("./actions", () => ({
   acceptSubmission: h.accept,
   askRedo: h.redo,

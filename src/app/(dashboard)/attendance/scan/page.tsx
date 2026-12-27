@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Scan attendance" };
 /** Scan the class QR code or type its code, then choose Mark IN or Mark OUT and confirm. */
 export default function ScanPage() {
   return (
-    <PageFrame title="Scan attendance" width="reading">
+    <PageFrame title="Scan attendance" back={{ href: "/clinic", label: "Clinic" }} width="reading">
       <ScanPanel identify={scanIdentify} confirm={scanConfirm} />
     </PageFrame>
   );

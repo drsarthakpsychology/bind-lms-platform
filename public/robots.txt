@@ -7,8 +7,8 @@
 
 # Content-Signals (contentsignals.org): the school's AI stance.
 #   ai-train=no  : do not train models on this site's content (student privacy)
-#   search=yes   : AI search engines may index and cite the public pages
-#   ai-input=no  : do not submit to the site's forms (the request form is for people)
+#   search=yes   : search engines may index the public pages and show links to them
+#   ai-input=no  : do not feed this site's content into AI answers
 Content-Signal: ai-train=no, search=yes, ai-input=no
 
 User-agent: *

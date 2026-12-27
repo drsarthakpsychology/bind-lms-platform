@@ -122,6 +122,9 @@ export function useTodayNow() {
   return { ...q, data: q.data ? withGone(q.data, gone) : undefined } as typeof q;
 }
 
+/** Something was answered on another page (Messages): the card for it goes here at once too, and comes back with Undo. */
+export const goneToo = { away: (key: string) => hide(key, { how: "done" }), back: (key: string) => show(key), settle: (key: string) => settle(key) };
+
 async function settle(key: string): Promise<void> {
   try {
     await queryClient.refetchQueries({ queryKey: ROOT, type: "active" });

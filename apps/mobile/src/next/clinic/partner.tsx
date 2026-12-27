@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
 import { waNumber } from "@/admin/format";
@@ -21,7 +22,9 @@ export function PartnerPage() {
   const team = useTeamPage();
   const ask = usePartnerAsks();
   const names = travel.data?.linked ?? [];
-  const now = ask.data?.ready ? (ask.data.asks[0] ?? null) : null;
+  const { ask: wanted } = useLocalSearchParams<{ ask?: string }>();
+  const asks = ask.data?.ready ? ask.data.asks : [];
+  const now = asks.find((a) => a.id === wanted) ?? asks[0] ?? null;
   // Once answered the server asks no more; what I said stays on this page until I leave it.
   const [said, setSaid] = React.useState<{ q: PartnerAsk; answer: PartnerAnswer; moved: boolean; message: string } | null>(null);
   const partners = travel.data?.partners ?? {};

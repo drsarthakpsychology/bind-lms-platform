@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { ProgressLine } from "./parts";
+import { BackLink, ProgressLine } from "./parts";
 import { CountUp, HAS_VIEW_TRANSITION, NAV_FORWARD, PageMotion } from "./motion";
 
 /**
@@ -47,6 +47,7 @@ const WIDTH = {
  */
 export function PageFrame({
   title,
+  back,
   kicker,
   band = false,
   art,
@@ -60,6 +61,8 @@ export function PageFrame({
   /** The place this page belongs to: gives it that place's one soft colour family (globals.css, "Area colour"). */
   area?: Area;
   title?: React.ReactNode;
+  /** The page above this one. The link goes back to where the student came from when that is behind them (navigation/way-back). */
+  back?: { href: string; label: string };
   /** A tiny pixel label above the title (brand accent). */
   kicker?: React.ReactNode;
   /** A soft blue wash behind the header (hub pages, the library). */
@@ -79,6 +82,7 @@ export function PageFrame({
         {title || lead ? (
           <header className={cn("flex min-w-0 items-start justify-between gap-4", band && "ds-band items-center")}>
             <div className="min-w-0 space-y-1">
+              {back ? <BackLink href={back.href}>{back.label}</BackLink> : null}
               {kicker ? <p className="type-pix ds-accent">{kicker}</p> : null}
               {title ? <h1 className="type-h1 ds-stroke [overflow-wrap:anywhere]">{title}</h1> : null}
               {lead ? <p className="type-small text-muted-foreground">{lead}</p> : null}

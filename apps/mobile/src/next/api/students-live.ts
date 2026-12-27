@@ -8,7 +8,7 @@ import type * as X from "@/admin/extra";
 import { lectureCalls, liveCalls, personLecturesFrom, studentAccessFrom, learnerFrom, batchesFrom } from "@/admin/live";
 import { opsCalls } from "@/admin/ops";
 import { previewFrom, removalCalls, removalFrom } from "@/admin/remove";
-import { arr, badgesFrom, bool, certListFrom, certTypesFrom, cohortFrom, cohortsFrom, needHelpFrom, num, obj, peopleFrom, personPageFrom, safeActivity, safeDoubts, safeStudent, safeStudentList, str, strOr, studentDetailsFrom, studentMessagesFrom, studioFrom, studioSettingsFrom, thisWeekFrom } from "@/admin/safe";
+import { arr, badgesFrom, certListFrom, certTypesFrom, cohortFrom, cohortsFrom, needHelpFrom, num, obj, peopleFrom, personPageFrom, safeActivity, safeDoubts, safeStudent, safeStudentList, str, strOr, studentDetailsFrom, studentMessagesFrom, studioFrom, studioSettingsFrom, thisWeekFrom } from "@/admin/safe";
 import { newWriteKey } from "@/api/client";
 import type * as W from "@/api/contract";
 import type { BatchEndCheck } from "@/api/contract-day";
@@ -276,7 +276,10 @@ export const liveStudents: S.StudentsSource = {
       stopped: last ? { id: last.id, title: last.title, minute: Math.round(last.watchedMin) } : null,
       tasks: s.tasks ? { sent: s.tasks.mustDo.sent, total: s.tasks.mustDo.total, items: s.tasks.items.map((t) => ({ id: t.lessonId, title: t.lectureTitle, words: T_STATE[t.state] ?? t.state, due: t.required && t.state === "not_done", to: null })) } : null,
       lectures: lec.map((x) => ({ id: x.id, title: x.title, words: x.done ? `Watched, ${Math.round(x.watchedMin)} minutes` : x.watchedMin ? `Stopped at minute ${Math.round(x.watchedMin)}` : "Not opened", state: x.done ? ("done" as const) : x.watchedMin ? ("open" as const) : ("new" as const) })),
-      doubts: arr<Record<string, unknown>>((d as unknown as { items?: unknown })?.items).map((x) => ({ id: str(x.id), title: str(x.title, str(x.preview, "A doubt")), words: bool(x.answered) ? "Answered" : "Waits for an answer" })),
+      // What waits stands first. A private concern says nothing here, as in every list.
+      doubts: (d?.items ?? [])
+        .map((x) => ({ id: x.id, title: x.kind === "complaint" ? "Private concern" : x.title, words: x.status === "hidden" ? "Hidden" : x.status === "open" && x.lastReplyBy !== "faculty" ? "Waits for an answer" : "Answered" }))
+        .sort((a, b) => Number(b.words.startsWith("Waits")) - Number(a.words.startsWith("Waits"))),
       mixes: (l?.weak ?? []).map((w) => w.label),
       tests: (l?.modules ?? []).filter((m) => m.testPct !== null).map((m) => ({ title: m.title, words: `${m.testPct} of 100` })),
       days: (detail?.daily ?? []).slice(-14),

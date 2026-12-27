@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bell, X } from "lucide-react";
 import { getSession } from "@/lib/auth/session";
+import { isAdminLike } from "@/lib/auth/guards";
 import { openNotification } from "@/lib/notify/read";
 import { formatRelativeTime } from "@/lib/format";
 import { RefreshShell } from "@/components/navigation/refresh-shell";
@@ -22,7 +23,9 @@ export default async function NotificationPage({ params }: { params: Promise<{ i
   // (src/lib/notify/read.ts, shared with the mobile app.)
   const opened = await openNotification(session.profile, id);
   if (!opened) notFound();
-  const { row: n, justRead, from, html } = opened;
+  const { row: n, justRead, from } = opened;
+  // An admin answers a doubt in the admin area, not on the board students see.
+  const html = isAdminLike(session.profile) ? opened.html.replace(/href="\/doubts\/([0-9a-f-]{36})"/gi, 'href="/admin/doubts/$1"') : opened.html;
 
   if (await uiV2Role(session.profile.role)) {
     return (

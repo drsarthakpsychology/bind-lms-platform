@@ -20,6 +20,7 @@ export default async function MyAttendancePage() {
   return (
     <PageFrame
       title="My attendance"
+      back={{ href: "/clinic", label: "Clinic" }}
       actions={
         scan ? (
           <Link href="/attendance/scan" className={quietButton}>

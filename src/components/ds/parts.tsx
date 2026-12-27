@@ -1,4 +1,5 @@
 import * as React from "react";
+import { WayBackLink } from "@/components/navigation/way-back";
 import Link from "next/link";
 import { ChevronDown, ChevronLeft } from "lucide-react";
 
@@ -43,18 +44,17 @@ export const labelClass = "type-small font-semibold text-foreground";
 /** The way back, above the page title: a quiet line of text, 44px tall, no box. */
 export function BackLink({ href, children, className }: { href: string; children: React.ReactNode; className?: string }) {
   return (
-    <Link
+    <WayBackLink
       href={href}
+      label={children}
+      icon={<ChevronLeft className="size-4 shrink-0" aria-hidden />}
       transitionTypes={NAV_BACK}
       data-back
       className={cn(
         "-ml-2 inline-flex min-h-11 w-fit max-w-full min-w-11 items-center gap-1 self-start rounded-lg px-2 type-small font-semibold text-muted-foreground outline-hidden transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
-    >
-      <ChevronLeft className="size-4 shrink-0" aria-hidden />
-      <span className="min-w-0 [overflow-wrap:anywhere]">{children}</span>
-    </Link>
+    />
   );
 }
 

@@ -1,16 +1,21 @@
 import { useLocalSearchParams } from "expo-router";
 import * as React from "react";
 
-import { cancelLater, messagesQo, stuckCount, useInbox, useSent, useStuck, type Inbox, type Sent, type SentLater } from "@/next/api/messages";
+import { cancelLater, messagesQo, stuckCount, useSent, useStuck, type Inbox, type Sent, type SentLater } from "@/next/api/messages";
+import { useTodayNow } from "@/next/api/today";
 import { Badge, BlueCard, Button, Empty, FilterButton, Group, later, Load, Notice, open, Options, Panel, Picker, Quiet, Row, Rows, Screen, Search, Showing, SwipeRow, T, Tabs, Waiting } from "@/next/kit";
 import { queryClient } from "@/api/queries";
 import { createStore } from "@/lib/store";
-import { archive, wayStore, withoutGone } from "./act";
+import { chooseWay, wayOfPage, WaySwitch } from "@/next/today/view";
+import { KIND, KINDS, names as listed, plural } from "@/next/today/words";
+import { archive, wayStore } from "./act";
 import { HidePanel } from "./hide-panel";
 import { KIND_ICON, Small, studentPage, useCanSend } from "./parts";
-import { ago, first, kindWord, names, pick, since, SHOWS, titleWords, waiting, type Show, type Talk } from "./talks";
+import { ago, first, kindWord, pick, since, SHOWS, titleWords, waiting, type Show, type Talk } from "./talks";
 import { formsTitle, useFormsList } from "./forms";
+import { PutOffPanel } from "./put-off";
 import { TalkRow, talkPage } from "./talk-row";
+import { bringTalkBack, canPutOff, useTalks } from "./waits";
 import { clockOf, dayIn, dayWords } from "./when";
 
 /** What he looked at stays when he comes back from a conversation. A message that was just sent opens Sent. */
@@ -18,9 +23,8 @@ export const listStore = createStore<{ tab: "waiting" | "sent" | "forms"; show: 
 
 /** Who needs an answer, and what he sent. */
 export function MessagesPage() {
-  const q = useInbox();
+  const { q, talks } = useTalks();
   const sent = useSent();
-  const gone = wayStore.use((s) => s.gone);
   const { tab } = listStore.use((s) => s);
   const write = useCanSend();
   // Old links and notices name the part they are about.
@@ -31,7 +35,6 @@ export function MessagesPage() {
     else if (SHOWS.some((s) => s.id === asked)) listStore.set({ tab: "waiting", show: asked as Show });
   }, [asked]);
 
-  const talks = withoutGone(q.data, gone);
   const due = waiting(talks);
   const forms = useFormsList(tab === "forms");
   const title = tab === "sent" ? "What you sent" : tab === "forms" ? formsTitle(forms.q.data?.items) : q.data ? titleWords(due) : "Messages";
@@ -89,15 +92,19 @@ function Lines({ missing }: { missing: string[] }) {
 
 /* ------------------------------------------------------------- waiting */
 
-function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useInbox>; talks: Talk[]; head: React.ReactNode; write: boolean }) {
+function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useTalks>["q"]; talks: Talk[]; head: React.ReactNode; write: boolean }) {
   const { show, batch, q: find } = listStore.use((s) => s);
   const [filter, setFilter] = React.useState(false);
   const [more, setMore] = React.useState<Talk | null>(null);
   const [hiding, setHiding] = React.useState<Talk | null>(null);
+  const [off, setOff] = React.useState<Talk | null>(null);
+  const way = wayOfPage.use((s) => s.messages);
   const on = (show === "all" ? 0 : 1) + (batch ? 1 : 0);
   const plain = !on && !find.trim();
   const rows = pick(talks, show, batch, find);
-  const lead = plain ? rows[0] : undefined;
+  // One by one: who waits longest stands in front. As a list all are lines, and the answer leads back here.
+  const lead = plain && way === "one" ? rows[0] : undefined;
+  const away = talks.filter((t) => t.state === "later").length;
   const rest = lead ? rows.slice(1) : rows;
   const what = SHOWS.find((s) => s.id === show)!;
   const clear = () => listStore.set({ show: "all", batch: null, q: "" });
@@ -108,8 +115,11 @@ function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useInbox>
         {(d: Inbox) => (
           <>
             <Lines missing={d.missing} />
+            {plain && rows.length > 1 ? <WaySwitch way={way} onChange={(w) => chooseWay("messages", w)} /> : null}
             {lead ? <First t={lead} /> : null}
-            <Search value={find} onChange={(t) => listStore.set({ q: t })} hint="Name or question" side={<FilterButton on={on} onPress={() => setFilter(true)} />} />
+            {talks.length > 1 || !plain ? <Search value={find} onChange={(t) => listStore.set({ q: t })} hint="Name or question" side={<FilterButton on={on} onPress={() => setFilter(true)} />} /> : null}
+            {plain && away ? <Row icon="clock" title={`${away} put off`} sub="They come back by themselves" onPress={() => listStore.set({ show: "later" })} testID="talks-later" /> : null}
+            {plain ? <OnToday /> : null}
             {on ? <Showing onClear={clear}>{`Showing ${[show === "all" ? "" : what.words, batch ?? ""].filter(Boolean).join(", ")}`}</Showing> : null}
             {plain && !rows.length ? (
               <Empty title="Nobody waits" pose="win">
@@ -131,7 +141,7 @@ function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useInbox>
         head={top}
         row={(t) => (
           <SwipeRow more={write || t.whoId ? { run: () => setMore(t) } : undefined} testID={`talk-${t.key}`}>
-            <TalkRow t={t} dots={write || !!t.whoId} />
+            <TalkRow t={t} dots={write || !!t.whoId} one={!lead} />
           </SwipeRow>
         )}
       />
@@ -146,6 +156,8 @@ function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useInbox>
         {more ? (
           <Options
             items={[
+              ...(canPutOff(more) && more.state === "waiting" ? [{ icon: "clock" as const, title: "Later", sub: "It comes back by itself", onPress: () => (setOff(more), setMore(null)), testID: "talk-put-off" }] : []),
+              ...(canPutOff(more) && more.state === "later" ? [{ icon: "undo" as const, title: "Bring it back now", onPress: () => (bringTalkBack(more), setMore(null)) }] : []),
               ...(more.whoId ? [{ icon: "people" as const, title: `Open ${first(more.who)}’s page`, onPress: () => (setMore(null), open(studentPage(more.whoId!))) }] : []),
               ...(write && more.whoId ? [{ icon: "pen" as const, title: "Write a new message", onPress: () => (setMore(null), open(`/admin/message/new?to=${encodeURIComponent(more.whoId!)}`)) }] : []),
               ...(write && more.kind === "doubt" && more.state !== "hidden" ? [{ icon: "eye" as const, title: "Hide it from students", sub: "You choose a reason", onPress: () => (setHiding(more), setMore(null)) }] : []),
@@ -154,20 +166,32 @@ function WaitingList({ q, talks, head, write }: { q: ReturnType<typeof useInbox>
           />
         ) : null}
       </Panel>
+      <PutOffPanel t={off} onClose={() => setOff(null)} />
       <HidePanel t={hiding} onClose={() => setHiding(null)} />
     </>
   );
 }
 
+/** What waits on Today and is no message: papers, leaves, letters. */
+function OnToday() {
+  const d = useTodayNow().data;
+  const kinds = KINDS.filter((k) => !["concern", "call", "callAfter", "doubtReport"].includes(k) && d?.counts.byKind[k]);
+  if (!d || !kinds.length) return null;
+  const n = kinds.reduce((a, k) => a + d.counts.byKind[k]!, 0);
+  const shown = kinds.length > 3 ? kinds.slice(0, 2) : kinds;
+  const rest = n - shown.reduce((a, k) => a + d.counts.byKind[k]!, 0);
+  const words = listed([...shown.map((k) => plural(d.counts.byKind[k]!, KIND[k].one, KIND[k].many)), ...(rest ? [`${rest} more`] : [])]);
+  return <Row icon="list" title={n === 1 ? "1 other thing waits" : `${n} other things wait`} sub={words.charAt(0).toUpperCase() + words.slice(1)} to="/admin/waiting" testID="on-today" />;
+}
+
 /** Who waits longest, a private concern before all others. */
 function First({ t }: { t: Talk }) {
   const call = t.kind === "call";
-  const who = t.same.length ? names([t.who, ...t.same.map((s) => s.who)]) : t.who;
   return (
     <BlueCard
       icon={KIND_ICON[t.kind]}
       kind={kindWord(t)}
-      title={who}
+      title={t.who}
       lead={t.kind === "concern" ? "Only the VIBHA team can read it" : t.title}
       big={call ? clockOf(t.at) : since(t.at)}
       to={talkPage(t)}

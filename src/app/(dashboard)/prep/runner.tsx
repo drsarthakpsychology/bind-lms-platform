@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, BookOpen, Check, Eye, RotateCcw, TriangleAlert, X } from "lucide-react";
 import { isPrepRefusal, type PrepQView, type PrepReveal } from "@/lib/prep/view";
+import { UpLink } from "@/components/navigation/way-back";
 import { cn } from "@/lib/utils";
 import { checkAnswer, revealAnswer, toggleSaved } from "./actions";
 import { AskHere } from "@/components/doubts/ask-here";
@@ -248,9 +249,9 @@ export function QuestionRunner({ questions, start = 0, prior = {}, saved: initia
               <RotateCcw className="size-4" aria-hidden /> {refreshing ? "Picking questions…" : (againLabel ?? "Another set")}
             </button>
           )}
-          <Link href={back.href} className={btnPlain}>
+          <UpLink href={back.href} className={btnPlain}>
             <ArrowLeft className="size-4" aria-hidden /> {back.label}
-          </Link>
+          </UpLink>
         </div>
       </div>
     );

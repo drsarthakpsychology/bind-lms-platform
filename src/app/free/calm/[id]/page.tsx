@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/json-ld";
+import { publicPageMeta } from "@/lib/seo/page-meta";
+import { breadcrumbNode } from "@/lib/seo/structured-data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breathing, Bubbles, Grounding, Muscles, WorrySorter } from "@/components/free/calm-tools";
@@ -14,11 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const tool = getCalmTool(id);
   if (!tool) return {};
-  return {
-    title: `${tool.title}: free calm exercise`,
-    description: tool.text,
-    alternates: { canonical: `/free/calm/${tool.id}` },
-  };
+  return publicPageMeta({ title: `${tool.title}: free calm exercise`, description: tool.text, path: `/free/calm/${tool.id}` });
 }
 
 const TOOL = { breathing: Breathing, grounding: Grounding, muscles: Muscles, worry: WorrySorter, bubbles: Bubbles } as const;
@@ -31,6 +30,14 @@ export default async function CalmPage({ params }: { params: Promise<{ id: strin
   const others = CALM_TOOLS.filter((t) => t.id !== tool.id);
   return (
     <>
+      <JsonLd
+        nodes={[
+          breadcrumbNode([
+            { name: "Free tools", path: "/free" },
+            { name: tool.title, path: `/free/calm/${tool.id}` },
+          ]),
+        ]}
+      />
       <section className={s.hero} style={{ paddingBottom: 32 }}>
         <div className={`${s.wrap} ${s.narrow}`}>
           <Link href="/free#calm" className={s.tag} style={{ textDecoration: "none" }}>

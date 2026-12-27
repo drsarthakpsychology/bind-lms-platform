@@ -183,7 +183,7 @@ export async function sendToTeacher(userId: string, t: WrittenTry, q: { question
   return { ok: false, error: missing(error) ? "Sending to your teacher is not open yet. Your answer is safe." : "It did not go through. Try again." };
 }
 
-export type ReviewCard = { id: string; student: string; question: string; status: "sent" | "marked"; sentAt: string; score: string | null };
+export type ReviewCard = { id: string; student: string; question: string; status: "sent" | "marked"; sentAt: string; /** The first words of the answer; "A photo" when it is only pictures. */ words: string; score: string | null };
 
 /** For the teacher: answers waiting (oldest first) or marked (newest first). */
 export async function reviewList(status: "sent" | "marked"): Promise<ReviewCard[]> {
@@ -194,7 +194,7 @@ export async function reviewList(status: "sent" | "marked"): Promise<ReviewCard[
   const { hiddenPeople } = await adminSight();
   const list = ((data ?? []) as Record<string, unknown>[]).map(toReview).filter((r) => !hiddenPeople.has(r.userId));
   const names = await namesOf(list.map((r) => r.userId));
-  return list.map((r) => ({ id: r.id, student: names.get(r.userId) ?? "Student", question: r.question, status: r.status, sentAt: r.sentAt, score: r.ticks ? `${scoreOf(r.marks, r.ticks)} of ${r.marks.reduce((a, b) => a + b, 0)}` : null }));
+  return list.map((r) => ({ id: r.id, student: names.get(r.userId) ?? "Student", question: r.question, status: r.status, sentAt: r.sentAt, words: r.body.trim().replace(/\s+/g, " ").slice(0, 140) || "A photo", score: r.ticks ? `${scoreOf(r.marks, r.ticks)} of ${r.marks.reduce((a, b) => a + b, 0)}` : null }));
 }
 
 /** The waiting answers in full, oldest first, for admin Today: nothing more to ask for but the photos. Unlike the list, a read that fails is an error. None before the database step. */

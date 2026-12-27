@@ -114,7 +114,10 @@ export const messagesQo = {
     }),
   thread: (ref: string) => queryOptions({ queryKey: ["next", "conversations", "thread", ref], queryFn: async () => safeDoubt(await get(`/doubts/${enc(ref)}`)) }),
 };
-export const useInbox = () => useQuery(messagesQo.inbox());
+export const useInbox = (on = true) => useQuery({ ...messagesQo.inbox(), enabled: on });
+/** Everything one student ever asked, answered or not. */
+export const useAsked = (studentId: string | null) =>
+  useQuery({ queryKey: ["next", "conversations", "asked", studentId ?? ""], enabled: !!studentId, queryFn: async () => safeDoubts(await all("/admin/doubts", { limit: 100, student: studentId ?? undefined })).items });
 /** One doubt or concern with all its answers. */
 export const useThread = (ref: string | null) => useQuery({ ...messagesQo.thread(ref ?? ""), enabled: !!ref });
 

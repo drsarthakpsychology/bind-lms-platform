@@ -147,7 +147,7 @@ export function OverviewV2({
                 <li key={d.id} className="flex min-w-0 flex-col gap-2 py-3">
                   <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                     {d.complaint ? <ShieldAlert className="size-4 shrink-0 text-status-alert-fg" aria-hidden /> : null}
-                    <Link href={`/doubts/${d.id}`} className="inline-flex min-h-11 min-w-0 items-center lg:min-h-0 type-body font-semibold underline-offset-4 outline-none hover:underline focus-visible:underline [overflow-wrap:anywhere]">
+                    <Link href={`/admin/doubts/${d.id}`} className="inline-flex min-h-11 min-w-0 items-center lg:min-h-0 type-body font-semibold underline-offset-4 outline-none hover:underline focus-visible:underline [overflow-wrap:anywhere]">
                       {d.title}
                     </Link>
                     <Status tone={d.statusTone}>{d.statusLabel}</Status>

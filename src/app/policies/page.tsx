@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicPageMeta } from "@/lib/seo/page-meta";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getPolicies, type Policy } from "@/lib/policies";
@@ -8,13 +9,12 @@ import { LEGAL } from "@/lib/legal-constants";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMeta({
   title: "Policies",
   description:
     "The terms, privacy, refund, grievance and other policies that govern the VIBHA School of Psychology courses and website.",
-  robots: { index: true, follow: true },
-  alternates: { canonical: "/policies" },
-};
+  path: "/policies",
+});
 
 /**
  * Grouped by the question a reader arrives with, instead of fourteen
