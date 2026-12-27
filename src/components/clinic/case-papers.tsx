@@ -170,7 +170,7 @@ function PaperSlot({ c, p, many, maxBytes, actions, put, clean, onSent }: { c: C
   async function takeBack() {
     if (!p.current) return;
     setBusy(true);
-    const r = await actions.takeBack(p.current.id);
+    const r = await actions.takeBack(p.current.id).catch(() => ({ ok: false as const, error: LOST }));
     setBusy(false);
     if (r.ok) router.refresh();
     else setPhase({ at: "failed", error: r.error, retry: false });

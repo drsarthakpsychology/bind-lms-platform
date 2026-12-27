@@ -71,7 +71,7 @@ import { assertPapersFirst } from "./papers-first";
 import { keepOldMarks } from "./old-marks";
 import { newSecret, showCode as codeNow } from "./qr";
 import { refuseInRoundMode, teamsActive, teamsAfterBatchChange } from "./teams";
-import { markOpdDirty, refuseInEngineMode } from "./engine/guard";
+import { markOpdDirty, refuseInEngineMode, withoutLogged } from "./engine/guard";
 import { withDaysLock } from "./schedule-lock";
 import { type KeptDay, giveBackDays, isEmptyMemory, keepMemory, readMemory, rememberDays, type DayMemory } from "./opd-day-memory";
 import { rangeView, readRanges, shown as shownRange } from "./engine/away-ranges";
@@ -1238,7 +1238,9 @@ export async function generate(db: Db, cohort: string, actor: string, now: numbe
   if (!b.settings.start_date || !b.settings.end_date) throw new ApiFail("bad_request", "Set the OPD date range first.");
   const closed = closedKeys(b);
   const days = opdDays({ seats: b.settings.seats, startDate: b.settings.start_date, endDate: b.settings.end_date, holidays: b.settings.holidays, cancelled: closed.filter((k) => k.includes("|")), from: today });
-  const logged = new Set(b.logs.map((l) => l.assignment_id));
+  const coming = b.assignments.filter((a) => a.date >= today).map((a) => a.id);
+  const free = new Set(await withoutLogged(db, coming));
+  const logged = new Set([...b.logs.map((l) => l.assignment_id), ...coming.filter((id) => !free.has(id))]);
   const students = people.map((p) => {
     const visits = myVisits(b, p.userId, today);
     const leaveDates = new Set<string>();
@@ -1337,9 +1339,10 @@ export async function publishPlan(db: Db, body: { cohortId: string; notify?: boo
   const drafts = await fetchAll<AssignmentRow>(() => db.from("clinic_opd_assignments").select("*").eq("cohort_id", cohortId).eq("state", "draft"));
   if (!drafts.length) throw new ApiFail("conflict", "Nothing to publish. Generate first.");
   const live = await fetchAll<AssignmentRow>(() => db.from("clinic_opd_assignments").select("*").eq("cohort_id", cohortId).eq("state", "published").gte("date", today));
-  const logged = new Set<string>();
-  for (const ids of chunk(live.map((a) => a.id))) for (const r of must(await db.from("clinic_case_logs").select("assignment_id").in("assignment_id", ids), [] as { assignment_id: string }[])) logged.add(r.assignment_id);
-  const replace = live.filter((a) => !logged.has(a.id));
+  // A day with a count or with papers sent (also those he has not read yet) is never taken away.
+  const free = new Set(await withoutLogged(db, live.map((a) => a.id)));
+  const logged = new Set(live.filter((a) => !free.has(a.id)).map((a) => a.id));
+  const replace = live.filter((a) => free.has(a.id));
   // A draft day that clashes with a logged day of the same student is dropped (never two rows for one day).
   const keepDays = new Set(live.filter((a) => logged.has(a.id)).map((a) => `${a.user_id}|${a.date}`));
   const promote = drafts.filter((d) => d.date >= today && !keepDays.has(`${d.user_id}|${d.date}`));

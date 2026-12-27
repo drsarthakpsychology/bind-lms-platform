@@ -14,7 +14,10 @@ import { Tile, AnswerRow } from "../parts";
 import { useReactions } from "../reactions";
 import { say } from "../say";
 import { type Ticker, useTick, useTicker } from "../ticker";
+import { missWhy, type Miss } from "./miss";
 import { BLITZ_MS, multiplier, type BlitzAnswer, type BlitzFinish, type BlitzPrompt, type BlitzStart } from "../types";
+
+export { missWhy } from "./miss";
 
 const HOW = ["You have **60 seconds**. The clock stops while you see the answer, and long questions bring a little more time.", "Tap the answer. The next question comes at once.", "Three right in a row doubles your points, six triples them, ten makes it four times.", "A wrong answer only resets the streak. Nothing is taken away."];
 const HOLD_RIGHT = 420;
@@ -27,20 +30,6 @@ const FRESH_MS = 300;
 /** The phone's clock, only to draw the server's time left between replies. */
 const clock = () => Date.now();
 
-type Miss = { prompt: string; answer: string; why: string };
-
-/**
- * The line under a missed answer, or "" when it only says the prompt again.
- * "Which word fits: <definition>" with the answer "X" often comes back as
- * "X: <definition>", the same words twice in a row on the end screen.
- */
-export function missWhy(m: Miss): string {
-  const why = m.why.trim();
-  const rest = why.startsWith(`${m.answer}:`) ? why.slice(m.answer.length + 1).trim() : why;
-  if (!rest) return "";
-  const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-  return norm(m.prompt).includes(norm(rest)) ? "" : why;
-}
 type Phase = { t: "start" } | { t: "count"; n: number } | { t: "run" } | { t: "end"; done: BlitzFinish | null };
 
 /** Blitz: a 60-second fast-fact round. The server holds the clock and every answer. */

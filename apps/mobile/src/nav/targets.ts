@@ -2,8 +2,8 @@
 import type { AppTarget, Me } from "@/api/contract";
 import { prefetchRoute, pushOnce } from "@/api/prefetch";
 import { CALM_TOOLS } from "@/calm/data";
-import { toast } from "@/ds/toast";
-import { openWebsite } from "@/ds/query";
+import { toast } from "@/lib/toast";
+import { openWebsite } from "@/lib/open";
 import { STUDY_MODULES, STUDY_NOTES } from "./study";
 
 /** Practise case tools the app has (src/practise/catalog.ts), and the website's names for them. */

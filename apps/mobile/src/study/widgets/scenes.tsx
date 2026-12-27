@@ -32,6 +32,7 @@ import { Seen, TraceInk } from "@/motion";
 import { space, useTheme } from "@/theme";
 import { JourneyArt } from "@/sketch/journey-art";
 import { ChoiceScene, StepPicker, StepScene, StepText, type SceneDef, type Variant } from "./engine";
+import { NERVOUS_STEPS, SLEEP, STAGE_TEXT } from "@/library/drawing-words";
 import { WidgetFrame } from "./frame";
 import { ROUTE_NAME, journeyRoutes, journeyStops, reachOf, reachWords, type JourneyRoute } from "./visual-data";
 import { FiringNeuron } from "./neuron";
@@ -296,20 +297,7 @@ export function ConservationWidget({ d }: { d: ConservationData }) {
 
 /* -------------------------------------------------------------- hypnogram */
 
-const SLEEP: { stage: "W" | "REM" | "N1" | "N2" | "N3"; mins: number }[] = [
-  { stage: "W", mins: 10 }, { stage: "N1", mins: 10 }, { stage: "N2", mins: 25 }, { stage: "N3", mins: 40 }, { stage: "N2", mins: 10 }, { stage: "REM", mins: 10 },
-  { stage: "N2", mins: 25 }, { stage: "N3", mins: 30 }, { stage: "N2", mins: 15 }, { stage: "REM", mins: 20 },
-  { stage: "N2", mins: 40 }, { stage: "N3", mins: 10 }, { stage: "N2", mins: 20 }, { stage: "REM", mins: 30 },
-  { stage: "N2", mins: 45 }, { stage: "REM", mins: 40 }, { stage: "N1", mins: 10 }, { stage: "W", mins: 10 },
-];
 const STAGE_Y = { W: 20, REM: 46, N1: 72, N2: 98, N3: 124 } as const;
-const STAGE_TEXT = {
-  W: "Awake. Eyes open or just closed, fast mixed brain waves.",
-  N1: "Stage N1: the doorway into sleep, a few minutes of drifting. Easy to wake; the sudden 'falling' jerk happens here.",
-  N2: "Stage N2: light but real sleep, about half the night. Sleep spindles and K-complexes appear on the EEG; memories start to be filed.",
-  N3: "Stage N3: deep, slow-wave sleep. Hardest to wake from; growth hormone is released and the body repairs. Most of it comes in the first half of the night. Sleepwalking and night terrors start here.",
-  REM: "REM sleep: the brain is busy and vivid dreams happen, but the muscles are paralysed. REM periods get longer towards morning. Most antidepressants reduce REM; in depression REM comes early.",
-} as const;
 
 const HY_LINE = { stroke: C.blue, sw: 2, single: true, rough: 0.3 };
 const AP_LINE = { stroke: C.blue, sw: 2.4, single: true, rough: 0.4 };
@@ -469,14 +457,7 @@ export function NervousSystemWidget({ d }: { d: NervousSystemData }) {
     h: 250,
     nodes: [n("ns", "Nervous system", 160, 24, { w: 130 }), n("cns", "Central: brain and spinal cord", 80, 86, { w: 130 }), n("pns", "Peripheral: nerves", 240, 86, { w: 120 }), n("somatic", "Somatic (voluntary)", 180, 156, { w: 100 }), n("auto", "Autonomic (automatic)", 280, 156, { w: 80 }), n("symp", "Sympathetic", 200, 226, { w: 90 }), n("para", "Parasympathetic", 290, 226, { w: 60 })],
     links: [["ns", "cns"], ["ns", "pns"], ["pns", "somatic"], ["pns", "auto"], ["auto", "symp"], ["auto", "para"]],
-    steps: steps([
-      { id: "split", name: "Two parts", on: ["ns", "cns", "pns"], flow: [["ns", "cns"], ["ns", "pns"]], text: "The central nervous system (brain and spinal cord) decides; the peripheral nervous system (all the nerves outside) carries messages in and out." },
-      { id: "signal", name: "A signal's route", on: ["cns", "somatic"], flow: [["pns", "somatic"]], text: "Touch a hot pan: sensory nerves carry the message to the spinal cord, which can pull your hand away (a reflex) before the brain has even felt the pain." },
-      { id: "somatic", name: "Somatic", on: ["somatic"], flow: [["pns", "somatic"]], text: "The somatic system moves the muscles you control on purpose and carries what you feel from skin, muscles and joints." },
-      { id: "auto", name: "Autonomic", on: ["auto"], flow: [["pns", "auto"]], text: "The autonomic system runs the body without asking you: heart, breathing, gut, sweat, pupils." },
-      { id: "symp", name: "Fight or flight", on: ["symp"], flow: [["auto", "symp"]], text: "Sympathetic: speeds the heart, widens the airways and pupils, slows digestion. The body of panic is this system firing without a real danger." },
-      { id: "para", name: "Rest and digest", on: ["para"], flow: [["auto", "para"]], text: "Parasympathetic: slows the heart and restarts digestion. Slow breathing out switches it on, which is why breathing exercises calm anxiety." },
-    ]),
+    steps: steps(NERVOUS_STEPS),
   };
   return <StepScene name="nervoussystem" label="The nervous system" title={d.title ?? "How the nervous system is organised"} caption={d.caption} variants={[{ id: "n", name: "Nervous system", def }]} />;
 }

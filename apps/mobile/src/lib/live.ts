@@ -27,13 +27,16 @@ import { onRealSignOut } from "@/lib/real-sign-out";
 const FIRST_MS = 400;
 const SLOW_MS = 60_000;
 
-type Watcher = { keys: readonly QueryKey[]; cohort: string | null; seen: string | null };
+type Watcher = { keys: readonly QueryKey[]; cohort: string | null; seen: string | null; /** Never fetch again sooner than this after the last time. */ gap: number; at: number };
 const watchers = new Set<Watcher>();
 /** The last number of each batch asked for, so coming back to a screen notices what changed meanwhile. */
 const last = new Map<string | null, string>();
 let timer: ReturnType<typeof setTimeout> | null = null;
 let asking = false;
 let soon = false;
+let works = false;
+/** The server tells what changed, so a page may ask for the whole answer much less often. */
+export const liveWorks = (): boolean => works;
 
 function plan(ms: number): void {
   if (timer) clearTimeout(timer);
@@ -58,18 +61,28 @@ async function ask(): Promise<void> {
     for (const cohort of new Set([...watchers].map((w) => w.cohort))) {
       const a = await api.get<LiveNumber>("/live", cohort ? { query: { cohort } } : undefined);
       wait = Math.max(5, Number(a.every) || 10) * 1000;
+      works = a.ready === true;
+      // Two parts of one page may watch the same thing: it is fetched once.
+      const moved = new Map<string, QueryKey>();
       const now = `${a.n}${a.closed ? "c" : ""}`;
       for (const w of watchers) {
         if (w.cohort !== cohort) continue;
         // The very first answer is only the starting point: the screen has just loaded.
-        if (w.seen !== null && w.seen !== now) refresh(w.keys);
+        if (w.seen !== null && w.seen !== now) {
+          // Too soon for a heavy page: not marked as seen, so the next question brings it.
+          if (Date.now() - w.at < w.gap) continue;
+          w.at = Date.now();
+          for (const k of w.keys) moved.set(JSON.stringify(k), k);
+        }
         w.seen = now;
       }
+      refresh([...moved.values()]);
       last.set(cohort, now);
     }
   } catch (e) {
     // An older server has no such route: ask no more than once a minute.
     wait = e instanceof ApiFailure && e.code === "network" ? 15_000 : SLOW_MS;
+    works = false;
   } finally {
     asking = false;
     plan(soon ? FIRST_MS : wait);
@@ -88,12 +101,13 @@ AppState.addEventListener("change", (s) => {
   }
 });
 
-/** Keep these queries fresh while this screen is in front. `cohort`: an admin's batch, so only its changes count. */
-export function useLive(keys: readonly QueryKey[], cohort: string | null = null): void {
+/** Keep these queries fresh while this screen is in front. `cohort`: an admin's batch, so only its changes count. `gapMs`: a heavy answer is fetched again at most this often. */
+export function useLive(keys: readonly QueryKey[], cohort: string | null = null, { on = true, gapMs = 0 }: { on?: boolean; gapMs?: number } = {}): void {
   const sig = JSON.stringify(keys);
   useFocusEffect(
     React.useCallback(() => {
-      const w: Watcher = { keys: JSON.parse(sig) as QueryKey[], cohort, seen: last.get(cohort) ?? null };
+      if (!on) return;
+      const w: Watcher = { keys: JSON.parse(sig) as QueryKey[], cohort, seen: last.get(cohort) ?? null, gap: gapMs, at: 0 };
       watchers.add(w);
       plan(FIRST_MS);
       return () => {
@@ -103,7 +117,7 @@ export function useLive(keys: readonly QueryKey[], cohort: string | null = null)
           timer = null;
         }
       };
-    }, [sig, cohort]),
+    }, [sig, cohort, on, gapMs]),
   );
 }
 

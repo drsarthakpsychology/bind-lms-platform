@@ -114,16 +114,53 @@ export function roundAway(draft: AwayDraft, roundDates: readonly string[], max: 
 /** The existing app calls (each throws on failure, like every app call). */
 export type SubmitDeps = {
   save: (body: W.ClinicOpdAvailabilityBody) => Promise<unknown>;
-  addRange?: (b: { from: string; to: string }) => Promise<{ range: { status: string } | null }>;
+  addRange?: (b: { from: string; to: string }) => Promise<{ range: { id?: string; status: string } | null }>;
   removeRange?: (id: string) => Promise<unknown>;
   savePref?: (b: W.ClinicRoundPrefBody) => Promise<unknown>;
   askFixedDay?: (b: W.ClinicDayRequestBody) => Promise<unknown>;
 };
 
+type Span = { from: string; to: string };
+/**
+ * Submit pressed again after a failure: a stretch that did go is not taken off or added a second time (the server
+ * would refuse it, and the form could never be sent), and one the student has since unmarked comes off again.
+ * One memory for one open form; `wanted` are the new stretches marked now. The website has the same rule.
+ */
+export function onceStretches(): (deps: SubmitDeps, wanted: readonly Span[]) => Promise<SubmitDeps> {
+  const gone = new Set<string>();
+  const made = new Map<string, { range: { id?: string; status: string } | null }>();
+  const key = (x: Span) => `${x.from}|${x.to}`;
+  return async (deps, wanted) => {
+    const { addRange, removeRange } = deps;
+    if (!addRange || !removeRange) return deps;
+    const keep = new Set(wanted.map(key));
+    for (const [k, v] of [...made]) {
+      if (keep.has(k)) continue;
+      const off = v.range?.id ? await removeRange(v.range.id).then(() => true, () => false) : true;
+      if (off) made.delete(k);
+    }
+    return {
+      ...deps,
+      removeRange: async (id) => {
+        if (gone.has(id)) return;
+        await removeRange(id);
+        gone.add(id);
+      },
+      addRange: async (b) => {
+        const had = made.get(key(b));
+        if (had) return had;
+        const r = await addRange(b);
+        made.set(key(b), r);
+        return r;
+      },
+    };
+  };
+}
+
 /**
  * Submit: every answer at once, in this order: stretches taken off, time and
- * single days, new stretches, the round answer, the same-day request. Stops
- * at the first failure with its words.
+ * single days, new stretches, the round answer, the same-day request (a first
+ * time of day goes last, see timeLast). Stops at the first failure with its words.
  */
 export async function submitAll(
   input: { a: W.ClinicOpdAvailability; base: AwayDraft; s: FormState; more: MoreAsk; round: W.ClinicMyRound | null | undefined },
@@ -139,7 +176,11 @@ export async function submitAll(
     const body: W.ClinicOpdAvailabilityBody = {};
     if (a.canEditDetails && s.shift) body.shift = s.shift;
     if (a.canEdit) body.away = (stretches ? step.days : asDays(s.draft, open)).filter((d) => !a.editableFrom || d >= a.editableFrom).sort();
-    await deps.save(body);
+    // The must-fill form closes as soon as the time of day is saved. When more has to be saved after it, a first
+    // answer sends the time LAST, or a later part that fails would fail with nobody seeing it.
+    const after = (stretches && a.canEdit && step.add.length > 0) || (more.weekdays.length > 0 && Boolean(round?.round && deps.savePref)) || (more.fixedDay && s.fixedDay !== null);
+    const timeLast = !a.shift && Boolean(body.shift) && after;
+    if (!timeLast || body.away) await deps.save(timeLast ? { away: body.away } : body);
     if (a.canEdit && stretches) {
       for (const add of step.add) {
         const x = await deps.addRange!(add);
@@ -151,6 +192,7 @@ export async function submitAll(
       await deps.savePref({ roundId: round.round.id, timePref: toTimePref(s.shift), weekdays: [...s.weekdays].sort((x, y) => x - y), unavailable: away.dates });
     }
     if (more.fixedDay && s.fixedDay !== null && deps.askFixedDay) await deps.askFixedDay({ weekday: s.fixedDay, reason: s.fixedWhy.trim() });
+    if (timeLast) await deps.save(body);
   } catch (e) {
     return { ok: false, error: messageOf(e) || "Could not save. Check your connection and try again." };
   }

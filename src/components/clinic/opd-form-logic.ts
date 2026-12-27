@@ -97,6 +97,39 @@ export function roundAway(draft: AwayDraft, roundDates: readonly string[], max: 
   return { dates: all.slice(0, Math.max(0, max)), clipped: all.length > max };
 }
 
+/**
+ * Submit pressed again after a failure: a stretch that did go is not taken off or added a second time (the server
+ * would refuse it, and the form could never be sent), and one he has since unmarked comes off again.
+ */
+export function onceStretches(): (st: NonNullable<SubmitDeps["stretch"]>, wanted: readonly { from: string; to: string }[]) => Promise<NonNullable<SubmitDeps["stretch"]>> {
+  const gone = new Set<string>();
+  const made = new Map<string, { range: { id: string; status: string } | null }>();
+  const key = (x: { from: string; to: string }) => `${x.from}|${x.to}`;
+  return async (st, wanted) => {
+    const keep = new Set(wanted.map(key));
+    for (const [k, v] of [...made]) {
+      if (keep.has(k)) continue;
+      const r = v.range ? await st.remove(v.range.id).catch(() => null) : null;
+      if (!v.range || r?.ok) made.delete(k);
+    }
+    return {
+      remove: async (id) => {
+        if (gone.has(id)) return { ok: true, data: null };
+        const r = await st.remove(id);
+        if (r.ok) gone.add(id);
+        return r;
+      },
+      add: async (b) => {
+        const had = made.get(key(b));
+        if (had) return { ok: true, data: had };
+        const r = await st.add(b);
+        if (r.ok) made.set(key(b), { range: r.data.range });
+        return r;
+      },
+    };
+  };
+}
+
 type R<T = unknown> = { ok: true; data: T } | { ok: false; error: string; code?: string };
 
 export type SubmitDeps = {
@@ -109,7 +142,8 @@ export type SubmitDeps = {
 /**
  * Submit: every answer at once, with the existing calls, in this order:
  * stretches taken off, time and single days, new stretches, the round
- * answer, the same-day request. Stops at the first failure with its words.
+ * answer, the same-day request (a first time of day goes last, see timeLast).
+ * Stops at the first failure with its words.
  */
 export async function submitAll(
   input: { a: ClinicOpdAvailability; base: AwayDraft; s: FormState; more: MoreAsk; round: ClinicMyRound | null | undefined },
@@ -130,8 +164,14 @@ export async function submitAll(
   const body: { shift?: ClinicOpdShift; away?: string[] } = {};
   if (a.canEditDetails && s.shift) body.shift = s.shift;
   if (a.canEdit) body.away = (stretches ? step.days : asDays(s.draft, open)).filter((d) => d >= a.editableFrom).sort();
-  const r = await call(deps.save(body));
-  if (!r.ok) return fail(r.error);
+  // The must-fill form closes as soon as the time of day is saved. When more has to be saved after it, a first
+  // answer sends the time LAST, or a later part that fails would fail with nobody seeing it.
+  const after = (stretches && a.canEdit && step.add.length > 0) || (more.weekdays.length > 0 && Boolean(round?.round && deps.savePref)) || (more.fixedDay && s.fixedDay !== null);
+  const timeLast = !a.shift && Boolean(body.shift) && after;
+  if (!timeLast || body.away) {
+    const r = await call(deps.save(timeLast ? { away: body.away } : body));
+    if (!r.ok) return fail(r.error);
+  }
   let waits = false;
   if (a.canEdit && stretches) {
     for (const add of step.add) {
@@ -148,6 +188,10 @@ export async function submitAll(
   if (more.fixedDay && s.fixedDay !== null && deps.askFixedDay) {
     const f = await call(deps.askFixedDay({ weekday: s.fixedDay, reason: s.fixedWhy.trim() }));
     if (!f.ok) return fail(f.error);
+  }
+  if (timeLast) {
+    const r = await call(deps.save(body));
+    if (!r.ok) return fail(r.error);
   }
   return { ok: true, waits };
 }

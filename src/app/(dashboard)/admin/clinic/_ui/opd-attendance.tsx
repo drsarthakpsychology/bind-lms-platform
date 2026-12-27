@@ -18,6 +18,7 @@ import { useNowMinute, usePress } from "./attendance-tools";
 import { PdfDesk, filesOf, nextWaiting, sentWords, stepFrom, useDeskKeys, useDeskWide } from "./opd-pdf-desk";
 import { clock12 } from "./teams-logic";
 import { cn } from "@/lib/utils";
+import { useFresh } from "@/components/live/use-fresh";
 import { openFile } from "@/lib/open-file";
 
 /**
@@ -80,7 +81,7 @@ const LOST = { ok: false as const, error: "Could not reach the server. Try again
 type Asking = { title: string; body: string; confirm: string; go: () => void };
 
 export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrite, bulk, csv, load, decide, link, otherHref }: Props) {
-  const [d, setD] = React.useState(first);
+  const [d, setD] = useFresh(first);
   const { busy, press } = usePress();
   const clock = useNowMinute();
   const today = localDate(clock);
@@ -371,7 +372,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
               <button type="button" className={btn.primary} disabled={rowLocked(current.userId)} aria-busy={saving.get(current.userId) === "accept"} onClick={() => approve(current)}>
                 {saving.get(current.userId) === "accept" ? "Approving" : "Approve"}
               </button>
-              <button type="button" className={btn.quiet} disabled={rowLocked(current.userId)} onClick={() => setBack(current.userId)}>
+              <button type="button" className={btn.quiet} disabled={rowLocked(current.userId)} onClick={() => { setChosen(current.userId); setBack(current.userId); }}>
                 Send back
               </button>
             </span>

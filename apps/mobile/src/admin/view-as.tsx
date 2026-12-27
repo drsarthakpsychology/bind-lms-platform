@@ -1,33 +1,13 @@
-import { router } from "expo-router";
 import { Eye } from "lucide-react-native";
 import * as React from "react";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { onSignedOut } from "@/auth";
 import { T } from "@/ds";
-import { createStore } from "@/lib/store";
 import { layout, space, useTheme } from "@/theme";
+import { stopViewAs } from "./viewing";
 
-/**
- * "View as student": an admin opens the student tabs to see VIBHA the way
- * students see it (the website's setViewMode("student")). The app keeps the
- * admin signed in; a small bar above the tab bar leads back.
- */
-export const viewAsStore = createStore<{ on: boolean }>({ on: false });
-onSignedOut(() => viewAsStore.set({ on: false }));
-
-export function startViewAs(): void {
-  viewAsStore.set({ on: true });
-  router.replace("/home");
-}
-
-export function stopViewAs(): void {
-  viewAsStore.set({ on: false });
-  router.replace("/admin/home");
-}
-
-export const useViewingAsStudent = () => viewAsStore.use((s) => s.on);
+export * from "./viewing";
 
 /** The bar shown over the student screens while an admin is looking. */
 export function ViewAsBar({ visible }: { visible: boolean }) {

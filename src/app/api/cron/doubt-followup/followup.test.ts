@@ -64,6 +64,15 @@ describe("doubt follow-up email", () => {
     expect(db.tables.doubt_followups.every((f) => f.email_status === "skipped")).toBe(true);
   });
 
+  it("the email about a private concern says only that there is a reply", async () => {
+    db.tables.doubts = [{ id: "d1", title: "About my partner", status: "open", kind: "complaint" }];
+    db.tables.notifications = [{ id: "n-r1", title: "New answer: About my partner", body: "He will move" }, { id: "n-r2", title: "New answer: About my partner", body: "He will move" }];
+    await runDoubtFollowups({ now: NOW });
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls[0]![1]).toBe("The VIBHA team replied to your message");
+    expect(JSON.stringify(send.mock.calls)).not.toMatch(/partner|He will move/);
+  });
+
   it("does not email an address that bounced", async () => {
     db.tables.email_sends = [{ id: "e", recipient: "a@x.co", subject: "x", status: "sent", bounced_at: iso(NOW - 3600_000), created_at: iso(NOW - 3600_000) }];
     await runDoubtFollowups({ now: NOW });

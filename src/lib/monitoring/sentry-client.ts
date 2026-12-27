@@ -7,6 +7,8 @@
  * off the path to the first screen. The error screens and the page-change hook
  * go through here, so they never import it themselves.
  */
+import { scrubReport } from "./scrub";
+
 type SentryModule = typeof import("@sentry/nextjs");
 
 const NOISE = /requestFullscreen|webkitRequestFullscreen|orientation.*lock|AbortError|The operation was aborted/i;
@@ -32,9 +34,10 @@ export function loadSentry(dsn: string | undefined = sentryDsn()): Promise<Sentr
               tracesSampleRate: 0.1,
               release: process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA,
               // Ignore the noisy, expected errors (fullscreen, orientation and aborted media requests the app already handles).
+              beforeSendTransaction: (event) => scrubReport(event),
               beforeSend(event) {
                 const msg = event?.exception?.values?.[0]?.value ?? "";
-                return NOISE.test(msg) ? null : event;
+                return NOISE.test(msg) ? null : scrubReport(event);
               },
             });
           }

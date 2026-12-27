@@ -7,7 +7,7 @@ import { SLOW_JOB_TIMEOUT_MS } from "@/api/client";
 import { ApiFailure, messageOf } from "@/api/errors";
 import { keys } from "@/api/queries";
 import { api } from "@/auth";
-import { toast } from "@/ds/toast";
+import { toast } from "@/lib/toast";
 import { haptic } from "@/lib/haptics";
 import type * as A from "./contract";
 import type * as X from "./extra";
@@ -189,7 +189,7 @@ export const adminCalls = {
   },
   allowPhoneChange: (userId: string) => api.post<C.AllowDeviceChangeResult>("/admin/devices/allow-change", { userId } satisfies C.AllowDeviceChangeBody),
   send: async (body: A.AdminSendBody): Promise<A.AdminSendResult> => {
-    const r = obj(await api.post<unknown>("/admin/messages", body));
+    const r = obj(await api.post<unknown>("/admin/messages", body, SLOW));
     const sent = num(r.sent ?? r.created);
     return { sent, created: num(r.created, sent), emailed: num(r.emailed), emailFailed: num(r.emailFailed), batchId: (r.batchId as string | null) ?? null };
   },

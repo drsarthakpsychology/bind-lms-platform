@@ -118,6 +118,9 @@ export async function GET(
       lessonId,
       serviceRole: Boolean(appPayload),
     });
+    // Not a "no": nothing is served, nothing is remembered, and the player asks again. Remembered as a "no" it
+    // stopped a running lecture for a minute.
+    if (fresh.retry) return NextResponse.json({ error: "Try again in a moment." }, { status: 503, headers: { "Retry-After": "2" } });
     verdict = { ...fresh, ok: fresh.authorized && Boolean(fresh.resolved), session: profile.active_session_token };
     setStreamVerdict(verdictUid, lessonId, verdict);
   } else if (verdict.session !== profile.active_session_token) {

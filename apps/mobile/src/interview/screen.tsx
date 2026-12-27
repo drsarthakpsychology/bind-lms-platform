@@ -14,7 +14,10 @@ import { clearDraft, loadDraft, saveDraft } from "@/lib/drafts";
 import { QuietError } from "@/library/kit";
 import { isSoon, moveError, play } from "@/practise/api";
 import { backLine, comeBackTo, joinAnswer, type KeptAnswer, type KeptInterview, type KeptQuestion, type Stage, type StoredInterview } from "./keep";
+import { selfScore, type SelfScore } from "./score";
 import { toast } from "@/ds/toast";
+
+export { selfScore, type SelfScore } from "./score";
 
 /** GET /prep/interview: a fresh panel (the website's pickPanel). The rubric and model answer come only after answering. */
 export type PanelQ = KeptQuestion;
@@ -23,13 +26,6 @@ export type PrepInterview = { v: 1; questions: PanelQ[]; saving: boolean; resume
 type Reveal = { modelAnswer: string; mustCover: string[]; redFlags: string[] };
 export const interviewKey = ["prep", "interview"] as const;
 
-export type SelfScore = { pct: number; band: "strong" | "okay" | "weak" };
-/** The website's selfScore: share of points covered, minus 15 for each slip admitted. */
-export function selfScore(mustCover: number, covered: number, redFlags: number): SelfScore {
-  const base = mustCover > 0 ? (Math.min(covered, mustCover) / mustCover) * 100 : 0;
-  const pct = Math.max(0, Math.min(100, Math.round(base - 15 * Math.max(0, redFlags))));
-  return { pct, band: pct >= 75 ? "strong" : pct >= 45 ? "okay" : "weak" };
-}
 const BAND: Record<SelfScore["band"], string> = { strong: "Strong", okay: "Getting there", weak: "Needs work" };
 
 const bandOf = (pct: number): SelfScore["band"] => (pct >= 75 ? "strong" : pct >= 45 ? "okay" : "weak");

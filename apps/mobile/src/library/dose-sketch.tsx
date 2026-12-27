@@ -15,8 +15,9 @@ import { T } from "@/ds";
 import { Seen, TraceInk } from "@/motion";
 import { C, L, Label, R, SketchSheet } from "@/sketch/ink";
 import { WidgetFrame } from "@/study/widgets/frame";
+import { SAY_DOSE, type DoseShape } from "./drawing-words";
 
-export type DoseShape = "window" | "targets" | "ceiling";
+export { SAY_DOSE, type DoseShape };
 
 const X0 = 54;
 const X1 = 360;
@@ -33,12 +34,6 @@ function sCurve(a: number, b: number, top: number, from = X0, to = X1): [number,
   }
   return pts;
 }
-
-export const SAY_DOSE: Record<DoseShape, string> = {
-  window: "Benefit and harm sit close together on the same scale of blood level, so the level is measured, not guessed. Check the target with the prescriber and the local lab.",
-  targets: "Each target has its own dose-response curve: a low dose already reaches the sleep targets; mood needs a higher dose.",
-  ceiling: "A full agonist keeps adding effect as the dose rises. A partial agonist levels off: a ceiling.",
-};
 
 function Axes({ k, yTitle }: { k: string; yTitle: string }) {
   return (

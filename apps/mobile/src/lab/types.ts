@@ -46,3 +46,5 @@ export type LabRecord = { runs: number; last: string; result: Record<string, num
 export type LabHome = { v: 1; today: string; experiments: LabExperiment[]; data: LabLists; records: Record<string, LabRecord>; /** The experiments that run as six-stage practicals (sent to builds that ask for them). */ practicals?: string[] };
 /** POST /lab/:id/run, /check, /reflect and /casebook/:id/done */
 export type LabWrite = { v: 1; record: LabRecord };
+/** What a finished experiment hands back: the student's own numbers, in words. */
+export type LabResult = { headline: string; lines: { label: string; value: string }[]; /** Plain sentences under the numbers (what to change next time). */ notes?: string[]; bars?: { label: string; pct: number }[]; barsLabel?: string };

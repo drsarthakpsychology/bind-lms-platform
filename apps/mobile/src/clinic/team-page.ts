@@ -6,7 +6,7 @@ import type * as W from "@/api/contract";
 import { messageOf } from "@/api/errors";
 import { arr, bool, obj, str, strOr } from "@/admin/safe";
 import { api } from "@/auth";
-import { toast } from "@/ds/toast";
+import { toast } from "@/lib/toast";
 import { haptic } from "@/lib/haptics";
 import { clinicKeys, cohortStore } from "./api";
 

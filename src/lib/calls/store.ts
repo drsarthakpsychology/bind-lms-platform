@@ -123,6 +123,8 @@ async function admins(db: Db): Promise<string[]> {
   const r = await db.from("profiles").select("id").eq("role", "admin").neq("status", "blocked");
   return ((r.data ?? []) as { id: string }[]).map((x) => x.id);
 }
+/** For a notice, which also shows on a locked phone: of something personal only that, the words are on the Calls page. */
+const about = (topic: Row["topic"], reason: string) => (topic === "personal" ? `${TOPICS[topic]}.` : `${TOPICS[topic]}: ${short(reason)}`);
 const short = (s: string) => (s.length > 160 ? `${s.slice(0, 157)}...` : s);
 
 /** POST /me/calls. Sending the same form again gives the same call. */
@@ -146,7 +148,7 @@ export async function bookCall(db: Db, userId: string, body: z.infer<typeof book
   if (ins.error?.code === "23505") throw new ApiFail("conflict", HELP_WORDS.one);
   check(ins);
   const who = await nameOf(db, userId);
-  await notify({ toAdmins: true, userIds: await admins(db), title: `${who} booked a call`, text: `${whenWords(row.starts_at, localDate(now))}. ${TOPICS[body.topic]}: ${short(body.reason)}`, sentBy: null, link: "/admin/calls", linkLabel: "Open Calls" }).catch(() => 0);
+  await notify({ toAdmins: true, userIds: await admins(db), title: `${who} booked a call`, text: `${whenWords(row.starts_at, localDate(now))}. ${about(body.topic, body.reason)}`, sentBy: null, link: "/admin/calls", linkLabel: "Open Calls" }).catch(() => 0);
   return toCall({ ...row, cancelled_by: null, cancel_reason: null } as Row, now);
 }
 
@@ -262,7 +264,7 @@ export async function remindCalls(db: Db, now: number, notify: Notify = sendCall
     if (mine.error || !mine.data?.length) continue;
     const when = whenWords(c.starts_at, localDate(now));
     await notify({ userIds: [c.user_id], title: "Your call is soon", text: `${when}. We call you on ${c.phone}. Keep your phone near you.`, sentBy: null, link: "/calls", linkLabel: "See my call" }).catch(() => 0);
-    await notify({ toAdmins: true, userIds: staff, title: `Call with ${await nameOf(db, c.user_id)} soon`, text: `${when}. ${TOPICS[c.topic]}: ${short(c.reason)}`, sentBy: null, link: "/admin/calls", linkLabel: "Open Calls" }).catch(() => 0);
+    await notify({ toAdmins: true, userIds: staff, title: `Call with ${await nameOf(db, c.user_id)} soon`, text: `${when}. ${about(c.topic, c.reason)}`, sentBy: null, link: "/admin/calls", linkLabel: "Open Calls" }).catch(() => 0);
     reminded++;
   }
   return { reminded };

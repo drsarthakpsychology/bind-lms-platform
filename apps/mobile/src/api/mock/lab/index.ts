@@ -15,11 +15,18 @@ import { EXTRA_EXPERIMENTS, practicalRoute, PRACTICAL_IDS, resetPracticalMock } 
 
 type IQ = { id: string; category: string; question: string; followUps: string[]; modelAnswer: string; mustCover: string[]; redFlags: string[] };
 const LAB = labRaw as unknown as Omit<LabHome, "v" | "today" | "records"> & { experiments: LabHome["experiments"] } & Record<string, unknown>;
-const CASES = caseRaw as unknown as Case[];
+let CASES = caseRaw as unknown as Case[];
 const IVS = interviewRaw as unknown as IQ[];
 const LABEL: Record<string, string> = { motivation: "About you", academic: "Subject knowledge", "clinical-vignette": "A case", assessment: "Tests and assessment", research: "Research", ethics: "Ethics and law", "current-affairs": "Current affairs" };
 const ORDER = ["motivation", "academic", "clinical-vignette", "assessment", "research", "ethics", "current-affairs"];
-const MODULES: Record<string, string> = { "interview-mse": "Interview and mental state", "ethics-law": "Ethics and law", "medicine-profiles": "Medicines", antipsychotics: "Antipsychotics", stabilisers: "Mood stabilisers", antidepressants: "Antidepressants", substance: "Substance use", assessment: "Assessment", anxiety: "Anxiety" };
+let MODULES: Record<string, string> = { "interview-mse": "Interview and mental state", "ethics-law": "Ethics and law", "medicine-profiles": "Medicines", antipsychotics: "Antipsychotics", stabilisers: "Mood stabilisers", antidepressants: "Antidepressants", substance: "Substance use", assessment: "Assessment", anxiety: "Anxiety" };
+
+/** The new app's preview shows every practice case (src/next/mock/library.ts). */
+export function setMockCases(cases: Case[], modules: Record<string, string>, done: Record<string, LabRecord>): void {
+  CASES = cases;
+  MODULES = modules;
+  records = { ...done };
+}
 
 const ok = <T,>(data: T): RawResponse => ({ status: 200, json: { ok: true, data } });
 const fail = (status: number, code: string, message: string): RawResponse => ({ status, json: { ok: false, error: { code, message } } });

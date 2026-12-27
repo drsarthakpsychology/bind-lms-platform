@@ -74,6 +74,12 @@ describe("reached and left", () => {
     expect((await tapDay(db, A, undo(2, "reached"), at("17:08"))).day!.reached!.at).toBe(ist("17:07"));
   });
 
+  it("a phone with a wrong clock: a tap that arrives on the day counts from its arrival, and is not lost", async () => {
+    const db = world();
+    expect((await tapDay(db, A, reached(1, ist("09:00", "2026-12-13")), at("16:52"))).day!.reached!.at).toBe(ist("16:52"));
+    expect((await tapDay(db, A, left(2, ist("09:00", "2026-12-20")), at("20:01"))).day!.left!.at).toBe(ist("20:01"));
+  });
+
   it("two first taps in the same moment make one row", async () => {
     const db = world();
     await Promise.all([tapDay(db, A, reached(1), at("16:52")), tapDay(db, A, late(2), at("16:52")).catch(() => null)]);

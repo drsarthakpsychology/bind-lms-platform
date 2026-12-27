@@ -1,5 +1,4 @@
 import { RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder, useAudioRecorderState } from "expo-audio";
-import { requireOptionalNativeModule } from "expo";
 import { File } from "expo-file-system";
 import { Check, Circle, FileText, Mic, Pause, Play, Square, Upload, X } from "lucide-react-native";
 import * as React from "react";
@@ -16,6 +15,8 @@ import { fonts, layout, space, useTheme } from "@/theme";
 import { checkFile, handInFiles, handInRecording, mimeTypesFor, newHandIn, type HandIn, type Picked } from "./handin";
 import { permissions } from "@/lib/permissions";
 import { PermissionAsk } from "@/screens/permission-ask";
+
+export { clipboard, readClipboard, setClipboardForTest } from "./clipboard";
 
 /* ------------------------------------------------------------ footer slot */
 
@@ -62,43 +63,6 @@ export function useFooterAction(action: FooterAction | null): boolean {
   }, [slot, owner, label, busy, disabled, testID, done, doneLabel, needsServer]);
   React.useEffect(() => (slot ? () => slot(null, owner) : undefined), [slot, owner]);
   return !!slot;
-}
-
-/* -------------------------------------------------------------- clipboard */
-
-type ClipboardModule = { getStringAsync: (options?: object) => Promise<string>; hasStringAsync?: () => Promise<boolean> };
-let clip: ClipboardModule | null | undefined;
-/**
- * The phone's clipboard, when this build has the clipboard module
- * (expo-clipboard, in package.json from round 12; its native name is
- * "ExpoClipboard"). Read as an optional module rather than imported, so an
- * older build without it gets null instead of a crash at start: the paste
- * button stays hidden and the field's own long-press Paste still works.
- */
-export function clipboard(): ClipboardModule | null {
-  if (clip !== undefined) return clip;
-  try {
-    clip = requireOptionalNativeModule<ClipboardModule>("ExpoClipboard");
-  } catch {
-    clip = null;
-  }
-  return clip;
-}
-/** Tests only. */
-export function setClipboardForTest(m: ClipboardModule | null | undefined): void {
-  clip = m;
-}
-
-/** The text on the clipboard, or "" when there is none or it cannot be read. */
-export async function readClipboard(): Promise<string> {
-  const m = clipboard();
-  if (!m) return "";
-  try {
-    const s = await m.getStringAsync({});
-    return typeof s === "string" ? s : "";
-  } catch {
-    return "";
-  }
 }
 
 /** A real bar that moves with the bytes, with the percentage in words. */

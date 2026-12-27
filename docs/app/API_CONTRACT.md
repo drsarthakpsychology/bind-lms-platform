@@ -404,6 +404,7 @@ This section is continued (and kept current) in `docs/app/API_CONTRACT_PRACTISE_
 | Status | Method and path | Auth | Request | Response | Calls |
 |---|---|---|---|---|---|
 | built | `GET /library/medicines` | student (`/practice/medicines`) | none | `MedicineList` | `MEDS`, `GROUPS`, `medIndex` (`src/lib/meds`) |
+| built | `GET /library/medicines/pages?ids=a,b` | student (`/practice/medicines`) | none | `{ v: 1, pages: MedicinePage[] }` | `medicinePage`, up to 20 at once: the copy on the phone (`keepAll`, `apps/mobile/src/next/medicines/data.ts`) |
 | built | `GET /library/medicines/:medId` | student (`/practice/medicines`) | none | `MedicinePage` | `medById`, `mechanismOf`, `medVisuals`, `halfLifeOf`, `medicineStudyLink` (`src/lib/meds/study-access.ts`, moved out of the medicine page) |
 | planned | `GET /library/terms`, `GET /library/cases` | student | | | the glossary and the case library |
 

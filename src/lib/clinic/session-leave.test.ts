@@ -111,6 +111,21 @@ describe("leaving with one tap", () => {
     expect(await leaveSession(db, B, SES, tap(2, { tappedAt: ist("13:05") }), at("13:10"))).toMatchObject({ already: true, at: ist("13:00") });
   });
 
+  it("End pressed while someone scans in: they are in once, or told it ended, never in and then missed", async () => {
+    for (const first of ["scan", "end"]) {
+      const db = world();
+      const { ticket } = makeTicket(SECRET, C, SES, "qr", at("12:59"));
+      const scan = () => confirm(db, C, { ticket, direction: "in", attemptId: "scan-of-c-1" }, at("13:00"));
+      const end = () => setTracking(db, SES, { action: "end" }, ADMIN, at("13:00"));
+      const [x, y] = await Promise.allSettled(first === "scan" ? [scan(), scan(), end()] : [end(), scan(), scan()]).then((r) => (first === "scan" ? [r[0], r[1]] : [r[1], r[2]]));
+      const mine = db.tables.clinic_attendance!.filter((m) => m.user_id === C);
+      const said = [x, y].some((r) => r!.status === "fulfilled");
+      expect(mine).toHaveLength(said ? 1 : 0);
+      if (said) expect(["present", "late", "in", "no_scan_out"]).toContain(await status(db, C, at("15:00")));
+      expect(row(db, A).out_at).toBe(ist("13:00"));
+    }
+  });
+
   it("closed an hour after the end; no patient details in the reason", async () => {
     const db = world();
     await expect(leaveSession(db, A, SES, tap(1), at("14:01"))).rejects.toMatchObject({ details: { reason: "closed" } });

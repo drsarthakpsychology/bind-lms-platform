@@ -9,9 +9,9 @@ import { Press, presets } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { cowanK, overallK, curveRegions, digitSequence, illusionBias, mean, parseRecall, recalledPositions, seeded, serialCurve, shuffle, spanCorrect, spanFromTrials, spanShouldStop, STROOP_COLOURS, stroopEffect, stroopTrials, WORD_POOL, type ChangeTrial, type StroopResponse } from "./scoring";
 import { PlayShell } from "./shell";
+import type { LabResult } from "./types";
 
-/** What a finished experiment hands back: the student's own numbers, in words. */
-export type LabResult = { headline: string; lines: { label: string; value: string }[]; /** Plain sentences under the numbers (what to change next time). */ notes?: string[]; bars?: { label: string; pct: number }[]; barsLabel?: string };
+export type { LabResult } from "./types";
 export type RunnerProps = { onDone: (r: LabResult) => void; onClose: () => void };
 
 /** The white card a stimulus sits on, so its colours read the same in light and dark. */

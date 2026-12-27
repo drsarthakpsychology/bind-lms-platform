@@ -7,6 +7,8 @@ import { config } from "@/lib/config";
 import { openLink } from "@/lib/open";
 import { space } from "@/theme";
 
+export { FALLBACK_CONDUCT } from "./conduct-words";
+
 /**
  * The posting rules before a student's first post in Doubts or on the wall
  * (the website's conduct-gate.tsx, the same words from the server).
@@ -21,25 +23,6 @@ import { space } from "@/theme";
  * Not now closes the sheet and keeps what was typed. No `conduct` (an older
  * server, or an admin) means no rules step: the post goes straight away.
  */
-/**
- * The rules when the server's copy could not be fetched at the moment of
- * posting (no internet for a moment): the step is never skipped. The same
- * words as src/lib/wall/conduct-rules.ts on the website.
- */
-export const FALLBACK_CONDUCT: Conduct = {
-  accepted: false,
-  title: "Before you post",
-  rules: [
-    "Be kind and respectful to everyone.",
-    "Never share anything that could show who a real client, patient or other person is.",
-    "No harassment, bullying, or remarks about anyone's gender, caste, religion, background or looks.",
-    "Do not record, screenshot or pass on sessions or materials.",
-    "No ads, selling or spam.",
-    "Breaking these rules can lead to a warning, removal from posting, or more.",
-  ],
-  link: "/policies/code-of-conduct",
-};
-
 export function useConductGate(conduct: Conduct | undefined) {
   // The rules on show (the screen's, or ones fetched just now for this post).
   const [shown, setShown] = React.useState<Conduct | null>(null);

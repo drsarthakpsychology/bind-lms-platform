@@ -359,6 +359,19 @@ export function nextReads(key: QueryKey, data: unknown): string[] {
 
 let opened: string | null = null;
 
+/** Which reads the tabs of this app start with. The new app has its own list (src/next/frame/ahead.ts). */
+let readsOf: (me: C.Me | null) => Read[] = tabReads;
+let waitsForCopy = false;
+let copyBack: () => void = () => undefined;
+const copyIsBack = new Promise<void>((r) => (copyBack = r));
+/** The phone's saved answers have been read back (src/api/lifecycle.ts). */
+export const noteRestored = (): void => copyBack();
+/** The list looks at what the phone has saved, so it is asked for once that is read back (or after 2 seconds). */
+export function setTabReads(fn: (me: C.Me | null) => Read[]): void {
+  readsOf = fn;
+  waitsForCopy = true;
+}
+
 /**
  * Call once from the root layout. Loads the tabs as soon as an account is
  * open (or waiting for its PIN), and the next step after each fresh answer.
@@ -377,13 +390,19 @@ export function installPrefetch(): () => void {
     const id = `${s.me.id}:${s.me.role}:${s.me.access.lecturesOnly ? 1 : 0}`;
     if (opened === id) return;
     opened = id;
-    try {
-      // Offline: nothing would arrive (the screens show their saved copies). Crawling: Home first, the rest on tap.
-      if (netStore.get().offline) opened = null;
-      else guess(isSlow() ? tabReads(s.me).slice(0, 1) : tabReads(s.me), LANE.tabs);
-    } catch {
-      /* never break the opening */
-    }
+    const me = s.me;
+    const start = () => {
+      if (opened !== id) return;
+      try {
+        // Offline: nothing would arrive (the screens show their saved copies). Crawling: Home first, the rest on tap.
+        if (netStore.get().offline) opened = null;
+        else guess(isSlow() ? readsOf(me).slice(0, 1) : readsOf(me), LANE.tabs);
+      } catch {
+        /* never break the opening */
+      }
+    };
+    if (waitsForCopy) void Promise.race([copyIsBack, new Promise<void>((r) => setTimeout(r, 2000))]).then(start);
+    else start();
   };
   const offSession = session.store.subscribe(onSession);
   // Back online after opening offline: load the tabs then.

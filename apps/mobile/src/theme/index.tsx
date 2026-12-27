@@ -1,12 +1,11 @@
 import { useFocusEffect } from "expo-router";
 import { setStatusBarStyle } from "expo-status-bar";
-import * as SystemUI from "expo-system-ui";
 import * as React from "react";
-import { Appearance, Platform, StyleSheet, useColorScheme, View } from "react-native";
+import { StyleSheet, useColorScheme, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 
 import { settingsStore } from "@/lib/settings";
-import { setNavigationBarDark } from "../../modules/system-bars/src";
+import { tellPhone } from "@/lib/tell-phone";
 import { useAreaName, neutralSwatch } from "./area";
 import { dark, light, withColourBlind, type Palette, type Swatch } from "./tokens";
 
@@ -14,22 +13,6 @@ export * from "./tokens";
 export { AreaProvider, neutralSwatch, useAreaName } from "./area";
 
 const ThemeContext = React.createContext<Palette>(light);
-
-/**
- * Tells the phone which look the app uses, so the parts the phone draws match:
- * the keyboard and alerts (through Appearance), the window behind the app (no
- * white flash when the keyboard opens or a screen slides), and the Android
- * navigation bar buttons. The status bar follows `<StatusBar>` in the root layout.
- */
-function tellPhone(choice: "system" | "light" | "dark", p: Palette) {
-  try {
-    if (Platform.OS !== "web" && typeof Appearance.setColorScheme === "function") Appearance.setColorScheme(choice === "system" ? "unspecified" : choice);
-  } catch {
-    /* an older phone without the override: the app still draws its own colours */
-  }
-  SystemUI.setBackgroundColorAsync(p.bg).catch(() => undefined);
-  setNavigationBarDark(p.dark);
-}
 
 /**
  * Follows the phone's light or dark setting unless the student chose one in
@@ -53,7 +36,7 @@ export function ThemeProvider({ children, force }: { children: React.ReactNode; 
   }
 
   React.useEffect(() => {
-    if (!force) tellPhone(choice, palette);
+    if (!force) tellPhone(choice, palette.bg, palette.dark);
   }, [force, choice, palette]);
 
   // A forced look (tests, a light island such as a button on video) only changes the colours.

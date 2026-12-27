@@ -1,0 +1,119 @@
+import type * as W from "@/api/contract";
+import { messageOf } from "@/api/errors";
+import { netStore } from "@/api/online";
+import { queryClient } from "@/api/queries";
+import { queueWrite } from "@/api/queued";
+import { clinicCalls } from "@/clinic/api";
+import { istInstant } from "@/clinic/logic";
+import { haptic } from "@/lib/haptics";
+import { toast } from "@/lib/toast";
+import { dayCalls, dayKeys, readLife, readQuestion, tapId } from "@/next/api/day";
+import { changed, type Action } from "@/next/connections";
+import { dayNow, tapTime } from "./now";
+
+/**
+ * The student's taps. Each shows at once, is sent through today's queue (src/api/queued.ts: it waits without internet
+ * and goes by itself, with the time of the tap) and refreshes every place it belongs to. A no from the server puts the
+ * screen back and says why. `arrivedAt` empty means: not sent yet.
+ */
+type Life = W.ClinicOpdDayAnswer;
+const setLife = (change: (d: W.ClinicOpdDayLife) => W.ClinicOpdDayLife) => queryClient.setQueryData<Life>(dayKeys.life, (old) => (old?.day ? { ...old, day: change(old.day) } : old));
+
+function send(path: string, body: unknown, action: Action, scope: string, took?: (r: unknown) => void): void {
+  void queueWrite({ method: "POST", path, body, scope }).then(
+    (r) => {
+      took?.(r);
+      changed(action);
+    },
+    (e: unknown) => {
+      haptic.warn();
+      toast.show(messageOf(e));
+      changed(action);
+    },
+  );
+}
+const tookLife = (r: unknown) => queryClient.setQueryData<Life>(dayKeys.life, readLife(r));
+const mine = (): W.ClinicDayTap => ({ at: tapTime(), arrivedAt: "", undoUntil: new Date(dayNow() + 30 * 60_000).toISOString() });
+const day = (date: string, body: Record<string, unknown>, action: Action) => {
+  // An older refresh still under way must not put the screen back.
+  void queryClient.cancelQueries({ queryKey: dayKeys.life });
+  send("/clinic/opd/day", { ...body, date, clientId: tapId(), tappedAt: tapTime() }, action, "opd-day", tookLife);
+};
+
+export function reached(date: string): void {
+  haptic.success();
+  day(date, { action: "reached" }, "opd.reached");
+  setLife((d) => ({ ...d, reached: mine(), late: null, notThere: false }));
+}
+export function left(date: string): void {
+  haptic.success();
+  day(date, { action: "left" }, "opd.left");
+  setLife((d) => ({ ...d, left: { ...mine(), later: false } }));
+}
+export function undo(date: string, what: "reached" | "left" | "late"): void {
+  haptic.select();
+  day(date, { action: "undo", what }, what === "late" ? "opd.late" : what === "left" ? "opd.left" : "opd.reached");
+  setLife((d) => (what === "reached" ? { ...d, reached: null, left: null } : { ...d, [what]: null }));
+}
+/** Goes now or not at all: a late message that arrives late helps nobody. True when it arrived. */
+export async function late(date: string, minutes: 10 | 20 | 30): Promise<boolean> {
+  if (netStore.get().offline) return false;
+  try {
+    tookLife(await dayCalls.late(date, minutes, tapTime()));
+    changed("opd.late");
+    haptic.success();
+    return true;
+  } catch (e) {
+    haptic.warn();
+    toast.show(messageOf(e));
+    return false;
+  }
+}
+/** The evening question. `null`: I did not go. */
+export function whenLeft(date: string, time: string | null): void {
+  haptic.success();
+  void queryClient.cancelQueries({ queryKey: dayKeys.life });
+  send("/clinic/opd/day/left-when", { date, clientId: tapId(), tappedAt: tapTime(), ...(time ? { leftAt: time } : { notThere: true }) }, "opd.whenLeft", "opd-day", tookLife);
+  setLife((d) => ({
+    ...d,
+    notThere: !time,
+    left: time ? { at: new Date(istInstant(date, time)).toISOString(), arrivedAt: "", undoUntil: null, later: true } : null,
+    question: d.question ? { ...d.question, answer: { leftAt: time, notThere: !time } } : null,
+  }));
+}
+export async function readCancel(date: string): Promise<void> {
+  await dayCalls.readCancel(date);
+  queryClient.setQueryData(dayKeys.read(date), { ready: true, at: tapTime() });
+  haptic.success();
+}
+
+/** Leave a session. Before the last 15 minutes with a reason; Kavya sees it and can refuse later. */
+export function leaveSession(id: string, reason: string | null): void {
+  haptic.success();
+  const at = tapTime();
+  send(`/clinic/sessions/${encodeURIComponent(id)}/leave`, { attemptId: tapId(), tappedAt: at, ...(reason ? { reason } : {}) }, "session.leave", `leave-${id}`);
+  queryClient.setQueryData<W.ClinicLeaveInfo>(dayKeys.leave(id), (old) => (old ? { ...old, outAt: at, canLeave: false } : old));
+  leftNow(id, at);
+}
+/** Today's saved copy says it too, so the card changes before the server has answered. */
+function leftNow(id: string, at: string): void {
+  type S = { id: string; mine: { state: string; outAt: string | null } | null };
+  queryClient.setQueriesData<{ sessions?: S[] }>({ queryKey: ["clinic", "today"] }, (old) => (old?.sessions ? { ...old, sessions: old.sessions.map((s) => (s.id === id && s.mine ? { ...s, mine: { ...s.mine, state: "done", outAt: at } } : s)) } : old));
+}
+export function answerQuestion(id: string, answer: string | null): void {
+  haptic.success();
+  queryClient.setQueryData(dayKeys.question(id), (old: ReturnType<typeof readQuestion> | undefined) => (old ? { ...old, answer, skipped: answer === null } : old));
+  queryClient.setQueryData(dayKeys.open, { v: 1, open: null });
+  send(`/clinic/sessions/${encodeURIComponent(id)}/question`, answer === null ? { clientId: tapId(), skip: true } : { clientId: tapId(), answer }, "session.answer", `question-${id}`, (r) => queryClient.setQueryData(dayKeys.question(id), readQuestion(r)));
+}
+export async function takeBackLeave(id: string): Promise<void> {
+  try {
+    await clinicCalls.cancelLeave(id);
+    haptic.select();
+    toast.show("Taken back");
+  } catch (e) {
+    haptic.warn();
+    toast.show(messageOf(e));
+  }
+  changed("leave.ask");
+}

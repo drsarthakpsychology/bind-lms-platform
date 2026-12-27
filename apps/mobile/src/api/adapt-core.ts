@@ -167,6 +167,7 @@ export function notificationDetailView(raw: unknown): C.NotificationDetail {
       .map(obj)
       .map((l) => ({ label: str(l.label) || "Open", target: l.target && typeof obj(l.target).screen === "string" ? (l.target as C.AppTarget) : null, url: strOrNull(l.url) }))
       .filter((l) => l.target || l.url),
+    ...(obj(d.haveRead).asked === true ? { haveRead: { asked: true as const, at: strOrNull(obj(d.haveRead).at) } } : {}),
   };
 }
 

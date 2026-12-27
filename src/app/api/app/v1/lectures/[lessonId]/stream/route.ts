@@ -18,6 +18,7 @@ export const POST = appRoute<{ lessonId: string }>({ auth: "bearer", gates: GATE
   const input = await body(schema, 2048);
   // The website's own limits for minting video access (per student and per network).
   await limitStrict(`media:${user.profile.id}`, 60);
-  await limitStrict(`media:ip:${ip}`, 120);
+  // The network limit is wide, as on the website: a whole classroom can share one Wi-Fi address.
+  await limitStrict(`media:ip:${ip}`, 600);
   return appStreamAccess({ user, lessonId: params.lessonId, deviceCompromised: Boolean(input.deviceCompromised), origin: new URL(req.url).origin });
 });

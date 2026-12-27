@@ -7,7 +7,7 @@ import { crumb } from "@/lib/breadcrumb";
 import { LANE } from "./lanes";
 import { setForeground } from "./online";
 import { outbox } from "./outbox";
-import { ahead, routeReads } from "./prefetch";
+import { ahead, noteRestored, routeReads } from "./prefetch";
 import { focusRefetch, keys, persister, qo, queryClient } from "./queries";
 import { resumeWrites } from "./queued";
 
@@ -135,5 +135,6 @@ export function onOpened(): void {
 
 /** The phone's cache copy has been read back (PersistQueryClientProvider onSuccess): send the writes kept in it. */
 export function onRestored(): void {
+  noteRestored();
   void resumeWrites();
 }

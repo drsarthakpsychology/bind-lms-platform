@@ -8,6 +8,7 @@ import type { Res } from "@/components/clinic/result";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { ClinicTeamMate, ClinicTeamPage, ClinicTeamReply, ClinicTeamReplyBody, ClinicTeamUpdate } from "@/lib/app-api/contract";
 import { waDigits } from "@/lib/phone";
+import { useFresh } from "@/components/live/use-fresh";
 import { cn } from "@/lib/utils";
 import { ShareNumber } from "./share-number";
 import { useOnce, whenLine } from "./use-team";
@@ -27,7 +28,7 @@ export type MyTeamActions = {
 };
 
 export function MyTeamView({ data: first, actions }: { data: ClinicTeamPage; actions: MyTeamActions }) {
-  const [data, setData] = React.useState(first);
+  const [data, setData] = useFresh(first);
   const t = data.team;
   return (
     <div className="flex min-w-0 flex-col gap-[var(--ds-section)]">

@@ -99,6 +99,12 @@ describe("bearer guard with local token checks", () => {
     expect(net.calls).toEqual([]);
   });
 
+  it("takes the email from the token, not from the profile copy", async () => {
+    const u = await requireAppUser(appReq("/home", { token: await jwt(claims({ email: "login@example.com" })), device: DEVICE }));
+    expect(u.profile.email).toBe("login@example.com");
+    expect(u.context.profile.email).toBe("login@example.com");
+  });
+
   it("refuses a token signed with another key", async () => {
     const t = await jwt(claims(), { key: otherKey });
     expect(await code(requireAppUser(appReq("/home", { token: t })))).toBe("unauthenticated");

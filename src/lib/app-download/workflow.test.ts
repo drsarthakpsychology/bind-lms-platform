@@ -50,4 +50,19 @@ describe("app-android.yml", () => {
     expect(i).toBeGreaterThan(-1);
     expect(build.slice(Math.max(0, i - 400), i)).toContain(LIVE_BY_HAND);
   });
+
+  it("never sends the new app (look = next) to the website", () => {
+    const publish = job("publish");
+    expect(publish).toContain(`    ${LIVE_BY_HAND} && inputs.look != 'next'\n`);
+    // Its file has another name, so the publish job could not even find it.
+    expect(publish).not.toContain("FILE_NAME");
+    expect(file).toContain("FILE_NAME: ${{ github.event_name == 'workflow_dispatch' && inputs.look == 'next' && 'vibha-new' || 'vibha-psychology' }}");
+  });
+
+  it("only a run by hand can choose the new app, and the APK is checked before it is kept", () => {
+    expect(file).toContain("VIBHA_LOOK: ${{ github.event_name == 'workflow_dispatch' && inputs.look == 'next' && 'next' || '' }}");
+    const build = job("build");
+    expect(build.indexOf("android-look-check.sh")).toBeGreaterThan(build.indexOf("assembleRelease"));
+    expect(build.indexOf("android-look-check.sh")).toBeLessThan(build.indexOf("upload-artifact"));
+  });
 });

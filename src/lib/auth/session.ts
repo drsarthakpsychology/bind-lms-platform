@@ -3,7 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { appContext } from "@/lib/app-api/context";
-import { verifyClaims } from "./claims";
+import { verifyClaims, withLoginEmail } from "./claims";
 import { allowsManyDevices } from "./admin-browsers-rules";
 import { adminBrowserVerdict } from "./admin-browsers";
 
@@ -113,13 +113,13 @@ export const getSession = cache(async (): Promise<SessionResult> => {
   }
 
   const built = (): Profile =>
-    ({
+    withLoginEmail({
       ...(profile as Omit<Profile, "scope" | "status">),
       // Defensive defaults for rows written before the relevant migrations.
       scope: profile.scope === "lectures_only" ? "lectures_only" : "full",
       status: profile.status === "blocked" ? "blocked" : "active",
       block_reason: (profile.block_reason as string | null) ?? null,
-    }) as Profile;
+    } as Profile, claims.email);
 
   // BLOCKED is the unconditional override: checked before expiry/token, so a
   // blocked account is rejected even with a correct password and a valid

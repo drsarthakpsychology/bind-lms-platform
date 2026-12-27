@@ -4,20 +4,14 @@ import Animated, { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useOffline } from "@/api/online";
-import { createStore } from "@/lib/store";
+import { toast, toastStore as store } from "@/lib/toast";
 import { presets, Press } from "@/motion";
 import { fonts, layout, space, useTheme } from "@/theme";
 import { bottomChrome, toastBottom } from "./bottom-chrome";
 import { T } from "./text";
 import { frontWindow, useWindow, windows } from "./windows";
 
-/** One thing the toast offers, for a slip that can be taken back ("Undo"). Runs once. */
-export type ToastAction = { label: string; onPress: () => void };
-type ToastState = { id: number; text: string | null; action?: ToastAction | null };
-const store = createStore<ToastState>({ id: 0, text: null, action: null });
-/** A toast with a button stays this long: time to read it and reach for the button. */
-export const TOAST_ACTION_MS = 8000;
-let timer: ReturnType<typeof setTimeout> | undefined;
+export { TOAST_ACTION_MS, toast, toastTime, type ToastAction } from "@/lib/toast";
 
 /** "Back online" shows at most this often. */
 export const BACK_GAP_MS = 30_000;
@@ -26,30 +20,6 @@ let lastBack = -BACK_GAP_MS;
 export function resetBackOnline(): void {
   lastBack = -BACK_GAP_MS;
 }
-
-/** One short line that confirms something ("Saved", "Sent"). Goes away by itself. */
-/**
- * How long a toast stays: long enough to read. Short lines keep the usual
- * 2.8s; longer ones get about 60ms a letter more, up to 7s.
- */
-export function toastTime(text: string): number {
-  return Math.max(2800, Math.min(7000, 1600 + text.length * 60));
-}
-
-export const toast = {
-  /** `opts`: how long it stays (ms), or `{ action }` for one button on the toast (it then stays 8 seconds). */
-  show(text: string, opts?: number | { ms?: number; action?: ToastAction }) {
-    const action = typeof opts === "object" ? (opts.action ?? null) : null;
-    const ms = (typeof opts === "number" ? opts : opts?.ms) ?? (action ? Math.max(TOAST_ACTION_MS, toastTime(text)) : toastTime(text));
-    if (timer) clearTimeout(timer);
-    store.set((s) => ({ id: s.id + 1, text, action }));
-    timer = setTimeout(() => store.set({ text: null, action: null }), ms);
-  },
-  hide() {
-    if (timer) clearTimeout(timer);
-    store.set({ text: null, action: null });
-  },
-};
 
 /**
  * Mounted once at the root. The toast sits above the front screen's pinned

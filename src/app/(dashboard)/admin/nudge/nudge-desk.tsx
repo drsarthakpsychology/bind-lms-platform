@@ -22,10 +22,13 @@ export function NudgeDesk({ data, send }: { data: AdminNudge; send: (b: NudgeBod
   const [kind, setKind] = React.useState<NudgeKind>("pdf");
   // Everyone who owes it is picked already; for Anyone nobody is.
   const [picked, setPicked] = React.useState<ReadonlySet<string>>(() => new Set(of("pdf").map((s) => s.id)));
-  const [msg, setMsg] = React.useState(data.texts.pdf);
+  // What he wrote for each kind waits while he looks at another one.
+  const [wrote, setWrote] = React.useState<Partial<AdminNudge["texts"]>>({});
   const [email, setEmail] = React.useState(false);
   const [find, setFind] = React.useState("");
   const [busy, setBusy] = React.useState(false);
+  const msg = wrote[kind] ?? data.texts[kind];
+  const setMsg = (m: typeof msg) => setWrote({ ...wrote, [kind]: m });
   const list = of(kind);
   const w = find.trim().toLowerCase();
   const shown = w ? list.filter((s) => s.name.toLowerCase().includes(w) || (s.roll ?? "").toLowerCase().includes(w)) : list;
@@ -33,7 +36,6 @@ export function NudgeDesk({ data, send }: { data: AdminNudge; send: (b: NudgeBod
   const pick = (k: NudgeKind) => {
     setKind(k);
     setPicked(new Set(k === "any" ? [] : of(k).map((s) => s.id)));
-    setMsg(data.texts[k]);
     setFind("");
   };
   const go = async () => {

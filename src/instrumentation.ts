@@ -10,6 +10,7 @@
  * src/instrumentation-client.ts.
  */
 import type { Instrumentation } from "next";
+import { scrubReport } from "@/lib/monitoring/scrub";
 
 const dsn = () => process.env.SENTRY_DSN ?? process.env.NEXT_PUBLIC_SENTRY_DSN;
 
@@ -23,12 +24,13 @@ export async function register() {
         tracesSampleRate: 0.1,
         // Attribute errors to the exact deployed commit (Vercel injects this).
         release: process.env.VERCEL_GIT_COMMIT_SHA,
+        beforeSendTransaction: (event) => scrubReport(event),
         beforeSend(event) {
           const msg = event?.exception?.values?.[0]?.value ?? "";
           if (/requestFullscreen|AbortError|The operation was aborted/i.test(msg)) {
             return null;
           }
-          return event;
+          return scrubReport(event);
         },
       });
     }

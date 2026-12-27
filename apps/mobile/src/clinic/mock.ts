@@ -432,7 +432,8 @@ function balance(s: State, id: string): W.ClinicLeaveBalance {
   const mine = s.leaves.filter((l) => l.userId === id);
   const used = mine.filter((l) => l.status === "approved").reduce((n, l) => n + l.cost, 0) + Object.entries(s.logs).filter(([k, v]) => k.endsWith(`|${id}`) && v.absent).length;
   const pending = mine.filter((l) => l.status === "pending").reduce((n, l) => n + l.cost, 0);
-  return { allowance: p.leaveAllowance, used, pending, left: Math.max(0, p.leaveAllowance - used - pending) };
+  // As the server (src/lib/clinic/leave.ts): what is only asked for stands in `pending`, `left` still has it.
+  return { allowance: p.leaveAllowance, used, pending, left: Math.max(0, p.leaveAllowance - used) };
 }
 
 function quota(s: State, p: Student): W.ClinicQuota {

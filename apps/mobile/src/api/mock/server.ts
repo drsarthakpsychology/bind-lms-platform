@@ -21,6 +21,7 @@ import { journalRoute, resetJournalMock } from "@/journal/mock";
 import { adminMock, adminRoute } from "@/admin/mock";
 import { removeMock, removeRoute } from "@/admin/remove-mock";
 import { clinicMock, clinicRoute } from "@/clinic/mock";
+import { askNext, sideOf } from "@/next/mock/hook";
 import type { RawRequest, RawResponse, Transport } from "../client";
 import type * as C from "../contract";
 import type * as X from "../extra";
@@ -258,7 +259,7 @@ async function route(req: RawRequest): Promise<RawResponse> {
   }
   if (is("POST", "/auth/sign-out")) return ok<C.SignOutResult>({ signedOut: true });
   if (state.scenario === "paused") return fail(403, "account_blocked", "Your account is paused. Message us on WhatsApp to sort it out.");
-  if (is("GET", "/me")) return ok(meFor(kind));
+  if (is("GET", "/me")) return askNext({ method: "GET", path, body, query, side: kind }) ?? ok(meFor(kind));
   if (is("PATCH", "/me")) return ok(meFor(kind));
   if (is("GET", "/people/photos")) return ok<C.PeoplePhotos>({ photos: {} });
   if (is("POST", "/me/photo/later")) return ok({ ok: true });
@@ -279,8 +280,12 @@ async function route(req: RawRequest): Promise<RawResponse> {
   const practise = practiseMock?.practiseRoute(req.method, req.path, req.body, kind);
   if (practise) return practise;
 
+  // The new app's areas (src/next/mock/hook.ts). Today's app registers none, so nothing changes for it.
+  const next = askNext({ method: req.method, path, body, query, side: sideOf(kind, path) });
+  if (next) return next;
+
   // Schedule, attendance, leave and OPD (src/clinic/mock.ts).
-  const clinic = clinicRoute(req.method, req.path, req.body, kind);
+  const clinic = clinicRoute(req.method, req.path, req.body, sideOf(kind, path));
   if (clinic) return clinic;
 
   // The one page record, and letter, certificate and data requests (src/course-end/mock.ts).

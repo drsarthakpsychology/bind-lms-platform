@@ -1,5 +1,10 @@
 package expo.modules.systembars
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.media.AudioManager
 import android.os.Build
 import android.view.OrientationEventListener
 import android.view.View
@@ -20,17 +25,21 @@ import expo.modules.kotlin.modules.ModuleDefinition
  * - Tells the lecture player which way the phone is physically held, even while
  *   the screen is locked to one side, so leaving full screen with the button never
  *   turns the screen straight back (the player re-allows turning once the phone is upright).
+ * - Says when headphones are pulled out or switched off, so a lecture stops instead of playing out loud.
  */
 class SystemBarsModule : Module() {
   private var tilt: OrientationEventListener? = null
   /** 0 unknown, 1 upright, 2 on its side. */
   private var held = 0
   private var cutoutBefore: Int? = null
+  private var noisy: BroadcastReceiver? = null
+  /** Where the receiver was put, so it is taken away from the same place. */
+  private var noisyIn: Context? = null
 
   override fun definition() = ModuleDefinition {
     Name("SystemBars")
 
-    Events("onTilt")
+    Events("onTilt", "onNoisy")
 
     AsyncFunction("setNavigationBarDark") { dark: Boolean ->
       val window = appContext.currentActivity?.window
@@ -71,10 +80,44 @@ class SystemBarsModule : Module() {
       held = 0
     }.runOnQueue(Queues.MAIN)
 
+    AsyncFunction("startNoisy") {
+      startNoisy()
+    }.runOnQueue(Queues.MAIN)
+
+    AsyncFunction("stopNoisy") {
+      stopNoisy()
+    }.runOnQueue(Queues.MAIN)
+
     OnDestroy {
+      stopNoisy()
       tilt?.disable()
       tilt = null
     }
+  }
+
+  private fun startNoisy() {
+    if (noisy != null) return
+    val ctx: Context = appContext.reactContext?.applicationContext ?: return
+    val receiver = object : BroadcastReceiver() {
+      override fun onReceive(context: Context?, intent: Intent?) {
+        if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) sendEvent("onNoisy", emptyMap<String, Any>())
+      }
+    }
+    // Only the system can send this one, so Android asks for no "exported" flag.
+    ctx.registerReceiver(receiver, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+    noisy = receiver
+    noisyIn = ctx
+  }
+
+  private fun stopNoisy() {
+    val receiver = noisy ?: return
+    try {
+      noisyIn?.unregisterReceiver(receiver)
+    } catch (e: IllegalArgumentException) {
+      // Taken away already.
+    }
+    noisy = null
+    noisyIn = null
   }
 
   @Suppress("DEPRECATION")

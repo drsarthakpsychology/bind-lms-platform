@@ -101,12 +101,28 @@ function byDay(records: readonly CaseRecordRow[], papers: readonly CasePaperRow[
     if (day && SENT.includes(p.status)) day.files.push(p);
   }
   for (const day of out.values()) {
+    day.records = handedIn(day.records, papers);
     const no = new Map(day.records.map((r) => [r.id, r.slot ?? 99]));
     day.files.sort((x, y) => (no.get(x.case_id) ?? 99) - (no.get(y.case_id) ?? 99));
     // The newest leads the day; sent together, that is case 1.
     day.paper = [...day.files].filter((p) => p.kind === "case").sort((x, y) => String(y.uploaded_at ?? "").localeCompare(String(x.uploaded_at ?? "")))[0] ?? null;
   }
   return out;
+}
+
+/**
+ * The cases of a day that were really handed in. A student who had sent two and then began to add a third (the app
+ * closed, the internet went) leaves a third case with an upload that never finished: it is not one of the cases the
+ * admin sees or accepts. A number sent on its own by an older app (`paper_due_on`) and a day of one PDF for several
+ * cases stay as they are.
+ */
+function handedIn(records: readonly CaseRecordRow[], papers: readonly Pick<CasePaperRow, "case_id" | "status" | "kind">[]): CaseRecordRow[] {
+  const live = records.filter((r) => r.completion !== "void");
+  const ids = new Set(live.map((r) => r.id));
+  const of = new Map<string, boolean>();
+  for (const p of papers) if (ids.has(p.case_id) && p.kind === "case") of.set(p.case_id, (of.get(p.case_id) ?? false) || !["uploading", "abandoned"].includes(p.status));
+  if (![...of.values()].some(Boolean)) return live;
+  return live.filter((r) => r.paper_due_on !== null || of.get(r.id) !== false);
 }
 
 function visitView(v: ClinicVisit, sent: Sent | undefined, today: string, graceDays?: number): ClinicVisitCase {
@@ -127,7 +143,7 @@ function visitView(v: ClinicVisit, sent: Sent | undefined, today: string, graceD
     note: state === "sent_back" ? (p?.review_note ?? null) : null,
     files: filesOf(sent),
     ...(graceDays === undefined ? {} : { lastDate: addDays(v.date, graceDays) }),
-    canSend: v.date <= today && v.state !== "on_leave" && (state === "to_send" || state === "sent_back" || (state === "waiting" && p?.status === "submitted")),
+    canSend: v.date <= today && v.state !== "on_leave" && (state === "to_send" || state === "sent_back" || (state === "waiting" && !sent?.files.some((f) => f.status === "under_review"))),
   };
 }
 
@@ -243,7 +259,7 @@ export async function startVisitUpload(db: Db, store: PaperStore, userId: string
     return await startUpload(db, store, userId, slot.id, { kind: "case", ...file }, now);
   } catch (e) {
     if (e instanceof ApiFail && e.message === "This paper is already approved.") throw new ApiFail("conflict", ACCEPTED_DAY);
-    if (e instanceof ApiFail && e.message.startsWith("This paper is being reviewed")) throw new ApiFail("conflict", "The admin is looking at your PDF now. Wait for the result.");
+    if (e instanceof ApiFail && e.message.startsWith("This paper is being reviewed")) throw new ApiFail("conflict", READING);
     throw e;
   }
 }
@@ -259,7 +275,8 @@ export async function sendVisit(db: Db, store: PaperStore, userId: string, assig
   const papers = ids.map((id, i) => {
     const p = found.find((x) => x.id === id);
     if (!p || slotOf.get(p.case_id) !== i + 1) throw new ApiFail("not_found", "That upload was not found. Pick the PDF again.");
-    if (p.status === "superseded" || p.status === "abandoned") throw new ApiFail("conflict", "This day changed. Reload the page, then send again.");
+    // `expired`: it never finished in a day and was cleaned up, so the phone may simply send the file again.
+    if (p.status === "superseded" || p.status === "abandoned") throw new ApiFail("conflict", "This day changed. Reload the page, then send again.", p.status === "abandoned" && !p.uploaded_at ? { expired: true } : undefined);
     return { ...p };
   });
   const sent = await dayPapers(db, sync.records);
@@ -270,6 +287,8 @@ export async function sendVisit(db: Db, store: PaperStore, userId: string, assig
     if (sent.some((p) => p.status === "under_review") && body.cases !== now_) throw new ApiFail("conflict", LOOKING);
     const wasBack = sent.some((p) => p.status === "changes_requested" || p.status === "rejected");
     const fresh = papers.filter((p) => p.status === "uploading");
+    // He reads one of the day's PDFs: another one must not be exchanged behind his back and be accepted unread.
+    if (sent.some((p) => p.status === "under_review") && fresh.some((f) => sent.some((x) => x.case_id === f.case_id))) throw new ApiFail("conflict", READING);
     if (wasBack && !fresh.length && body.cases === now_) throw new ApiFail("bad_request", "The admin sent this back. Change the PDF that needs fixing, then send again.");
     const blocked = planRecordSync(sync.records, await stillPapered(db, sync, ids), body.cases).blocked;
     if (blocked.length) throw new ApiFail("conflict", blockedText(blocked.length, "student"));
@@ -305,12 +324,23 @@ export async function sendVisit(db: Db, store: PaperStore, userId: string, assig
   return mine.visits.find((v) => v.assignmentId === a.id)!;
 }
 
+const READING = "The admin is looking at your PDF now. Wait for the result.";
 const LOOKING = "The admin is looking at your PDF now, so the number of cases cannot change. Wait for the result.";
+
+async function casePapers(db: Db, records: readonly Pick<CaseRecordRow, "id">[]): Promise<CasePaperRow[]> {
+  return records.length ? needStep((await db.from("clinic_case_papers").select("*").in("case_id", records.map((r) => r.id)).eq("kind", "case")) as Res<CasePaperRow[]>, []) : [];
+}
+
+/** The cases of a day as they were handed in, and the ones whose upload never finished. */
+async function dayCases(db: Db, assignmentId: string): Promise<{ in: CaseRecordRow[]; unfinished: CaseRecordRow[] }> {
+  const live = (await syncOf(db, assignmentId)).records.filter((r) => r.completion !== "void");
+  const is = handedIn(live, await casePapers(db, live));
+  return { in: is, unfinished: live.filter((r) => !is.includes(r)) };
+}
 
 /** The case PDFs of a day that arrived, newest first. */
 async function dayPapers(db: Db, records: readonly Pick<CaseRecordRow, "id">[]): Promise<CasePaperRow[]> {
-  if (!records.length) return [];
-  const all = needStep((await db.from("clinic_case_papers").select("*").in("case_id", records.map((r) => r.id)).eq("kind", "case")) as Res<CasePaperRow[]>, []);
+  const all = await casePapers(db, records);
   return all.filter((p) => SENT.includes(p.status)).map((p) => ({ ...p })).sort((x, y) => String(y.uploaded_at ?? "").localeCompare(String(x.uploaded_at ?? "")));
 }
 
@@ -555,7 +585,7 @@ async function acceptIn(db: Db, who: Staff, paperId: string, now: number, notify
   const { p, a } = await loadDecision(db, who, paperId);
   if (p.status === "approved") return { state: "accepted", message: "Already accepted." };
   if (!SENT.includes(p.status)) throw new ApiFail("conflict", p.status === "superseded" ? NEWER : "This PDF has not arrived yet.");
-  const count = async () => (await syncOf(db, a.id)).records.filter((r) => r.completion !== "void");
+  const count = async () => (await dayCases(db, a.id)).in;
   const records = await count();
   const n = records.length;
   if (!n) throw new ApiFail("conflict", "No cases were written for this day. Send it back.");
@@ -585,6 +615,9 @@ async function acceptIn(db: Db, who: Staff, paperId: string, now: number, notify
     days = await rememberDays(db, a.cohort_id, a.user_id, () => markOpdDirty(db, a.cohort_id, "case_log", now));
     const facts: Memory = { cases: n, log: before, logId: row.id, attendance, days, stamp, others, madeSession };
     await keepMemory(db, { cohortId: a.cohort_id, userId: a.user_id, entity: "paper", entityId: p.id, action: ACCEPTED, actor: who.id, facts }, now);
+    // A case that was only begun goes, so the day's cases are the ones that count. Quiet: the count itself stands.
+    const { unfinished } = await dayCases(db, a.id);
+    if (unfinished.length) await applyRecordSync(db, { insert: [], restore: [], void: unfinished.map((r) => r.id), blocked: [] }, { cohortId: a.cohort_id, userId: a.user_id, assignmentId: a.id, logId: null, date: a.date, dueOn: null, actor: who.id }, now).catch(() => undefined);
   } catch (e) {
     // All or nothing: back to how it was, and the PDF waits again.
     if (days) await giveBackDays(db, a.cohort_id, a.user_id, days, now).catch(() => undefined);
@@ -608,7 +641,7 @@ async function acceptIn(db: Db, who: Staff, paperId: string, now: number, notify
 export async function acceptFromOlder(db: Db, who: Staff, paperId: string, now: number, notify: Notify = notifyClinic): Promise<ClinicVisitDecideResult> {
   return lockedPaper(db, paperId, async () => {
     const { p, a } = await loadDecision(db, who, paperId);
-    const n = (await syncOf(db, a.id)).records.filter((r) => r.completion !== "void").length;
+    const n = (await dayCases(db, a.id)).in.length;
     if (p.status !== "approved" && n) {
       const told = (await readMemory(db, p.id, SHOWN)) as { cases?: number; to?: string; at?: string } | null;
       const fresh = told && told.to === who.id && told.cases === n && now - Date.parse(told.at ?? "") < SHOWN_MS;

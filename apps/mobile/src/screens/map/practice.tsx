@@ -13,32 +13,21 @@ import { reasonOf } from "@/api/errors";
 import { Pill } from "@/screens/learn/parts";
 import { EndReaction, ReactionLayer, reactions, useReactions } from "@/ds/reactions";
 import { toast } from "@/ds/toast";
-import { haptic } from "@/lib/haptics";
 import { useHardwareBack } from "@/nav/back";
 import { bothLines } from "@/api/adapt-learn";
 import { Confetti, Enter, ProgressRing, RollingNumber, Swap } from "@/motion";
 import { fonts, layout, space, useLightStatusBar, useTheme } from "@/theme";
 import { SochSpot } from "@/soch";
 import { aboutOf } from "@/soch/places";
+import { seededOrder } from "@/study/map-rules";
+
+export { seededOrder } from "@/study/map-rules";
 
 /**
  * A practice round from your map (the website's /study/map/practice): one
  * question at a time, an answer is checked at once with why, and every
  * answer is sent to the server, which grades it again and updates the map.
  */
-
-/** The same order every time for a question (the website seeds by question id), so a retry never reshuffles. */
-export function seededOrder(n: number, seed: string): number[] {
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
-  const out = Array.from({ length: n }, (_, i) => i);
-  for (let i = n - 1; i > 0; i--) {
-    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
-    const j = h % (i + 1);
-    [out[i], out[j]] = [out[j]!, out[i]!];
-  }
-  return out;
-}
 
 type Pick = number | boolean | null;
 

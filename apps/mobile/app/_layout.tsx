@@ -1,34 +1,33 @@
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { useFonts } from "expo-font";
-import { Stack, router, useGlobalSearchParams, usePathname, useSegments, type ErrorBoundaryProps } from "expo-router";
+import { Stack, router, usePathname, useSegments, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as React from "react";
-import { AppState, View } from "react-native";
+import { View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import type { Me } from "@/api/contract";
 import { useViewingAsStudent, ViewAsBar } from "@/admin/view-as";
 import { TestModeBar, useTestMode } from "@/admin/test-mode";
-import { installAppLifecycle, onOpened, onRestored } from "@/api/lifecycle";
-import { installPrefetch, noteRouteChange } from "@/api/prefetch";
+import { onRestored } from "@/api/lifecycle";
+import { noteRouteChange } from "@/api/prefetch";
 import { dropCachedAnswers, persistOptions, queryClient, useConfig } from "@/api/queries";
 import { session, useSession } from "@/auth";
 import { handoff } from "@/auth/handoff";
 import { LOCK_WINDOW, LockLayer, ToastHost, toast, WindowToast } from "@/ds";
+import { useGuard, useOpening, useSessionBoot } from "@/lib/boot";
 import { crumb, describeCrumb } from "@/lib/breadcrumb";
 import { CrashBoundary, CrashScreen, describe, installCrashHandlers } from "@/lib/crash";
-import { applyDevSession, applyMockFromUrl } from "@/lib/dev";
-import { holdPortrait } from "@/lib/orientation";
+import { applyMockFromUrl } from "@/lib/dev";
 import "@/lib/sign-out-clean";
+import { sweepFiles } from "@/lecture/held-files";
 import { setCaptureBlock, useScreenshotRule } from "@/lib/screenshots";
-import { loadSettings, settingsStore } from "@/lib/settings";
 import { useReducedMotion } from "react-native-reanimated";
 
 import { soundPlace } from "@/lib/sound";
 import { edgeSwipe, growOr, PressRoot, useStackMotion } from "@/motion";
-import { forgetLink, guardTarget, linkOf, rememberLink, takeLink } from "@/nav/guard";
 import { usePushRouting } from "@/push";
 import { LockScreen, OtherDeviceScreen, PausedScreen, SetPinScreen, UpdateScreen } from "@/screens/auth/gates";
 import { BootVeil, BootWait, hideSplash, useSplashHandoff } from "@/screens/auth/boot";
@@ -45,6 +44,7 @@ setCaptureBlock("app", true);
 const lastRun = crumb.load();
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 applyMockFromUrl();
+sweepFiles();
 
 
 function useBoot(): boolean {
@@ -62,118 +62,8 @@ function useBoot(): boolean {
     "Kalam-Regular": require("../assets/fonts/Kalam-Regular.ttf"),
     "Kalam-Bold": require("../assets/fonts/Kalam-Bold.ttf"),
   });
-  const phase = useSession((s) => s.phase);
-  const settingsReady = settingsStore.use((s) => s.loaded);
-
-  React.useEffect(() => {
-    void loadSettings().catch(() => undefined);
-    // boot() reads the keystore; if that fails the phone starts signed out instead of hanging on the splash.
-    void session
-      .boot()
-      .catch(() => session.store.set({ phase: "visitor" }))
-      .then(() => applyDevSession(session))
-      .catch(() => undefined);
-    void holdPortrait();
-  }, []);
-
-  // Lock after five minutes in the background.
-  React.useEffect(() => {
-    const sub = AppState.addEventListener("change", (s) => {
-      // A trip to the background is a normal stop; dying in the foreground is not (see lib/breadcrumb).
-      crumb.foreground(s === "active");
-      if (s === "active") session.onForeground();
-      else session.onBackground();
-    });
-    const off = installAppLifecycle(() => session.hasTokens());
-    // Every tab's data starts loading the moment an account opens (under the PIN screen too).
-    const offPrefetch = installPrefetch();
-    return () => {
-      sub.remove();
-      off();
-      offPrefetch();
-    };
-  }, []);
-
-  // Open: send the saves kept on the phone (from an earlier day, or from before a crash).
-  React.useEffect(() => {
-    if (phase === "ready") onOpened();
-  }, [phase]);
-
-  const ready = (fontsReady || !!fontError) && phase !== "loading" && settingsReady;
-  return ready;
-}
-
-/** Keeps every account inside its own screens: visitors out of the app, students out of the visitor tabs. */
-function useGuard(ready: boolean): void {
-  const segments = useSegments();
-  const phase = useSession((s) => s.phase);
-  const me = useSession((s) => s.me);
-  const notice = useSession((s) => s.notice);
-  const top = segments[0] as string | undefined;
-  const pathname = usePathname();
-  const params = useGlobalSearchParams();
-  // The whole link (with its ?query), so it opens exactly as sent.
-  const path = linkOf(pathname, params, segments);
-  const prev = React.useRef<typeof phase | null>(null);
-  // An admin looking at the student side (More > View as student).
-  const viewing = useViewingAsStudent();
-  React.useEffect(() => {
-    if (!ready || top === undefined) return;
-    const was = prev.current;
-    prev.current = phase;
-    // A link opened while signed out: kept, and opened after sign-in (src/nav/guard.ts).
-    if (phase === "visitor") {
-      if (was === "ready" || was === "locked" || was === "setPin") forgetLink();
-      rememberLink({ prev: was, phase, top, path, segments });
-    }
-    // A redirect must never throw out of an effect (that closes a release build).
-    const go = (href: string) => {
-      try {
-        router.replace(href);
-      } catch (e) {
-        console.warn("Redirect failed:", e);
-      }
-    };
-    const href = guardTarget({ phase, top, me, notice, viewingAsStudent: viewing });
-    if (href && phase === "ready" && top === "(visitor)") {
-      // Signed in: the link that was opened before, else Home. The guard checks it again once it opens.
-      go(takeLink() ?? href);
-      return;
-    }
-    if (href) go(href);
-  }, [ready, phase, me, top, viewing, notice, path]);
-}
-
-/**
- * Right after a new PIN is chosen the session is open but the navigator still
- * shows the sign-in screen. The PIN screen stays up while the guard routes to
- * Home underneath; once Home has mounted and painted (two frames), the gate
- * lifts away and reveals it. The old form never shows again, and the two tab
- * bars are never on screen together.
- */
-function useOpening(phase: string, top: string | undefined): boolean {
-  const opening = handoff.use((s) => s.opening);
-  const inApp = top === "(student)" || top === "(lecture)" || top === "(admin)";
-  React.useEffect(() => {
-    if (!opening) return;
-    const done = () => handoff.set({ opening: false });
-    // Never keep the gate up for long: if routing is slow, open anyway.
-    const safety = setTimeout(done, 1500);
-    let raf = 0;
-    if (phase !== "ready") {
-      // Signed out meanwhile (keystore refused, server said no): nothing to reveal.
-      if (phase === "visitor") done();
-    } else if (inApp) {
-      raf = requestAnimationFrame(() => {
-        raf = requestAnimationFrame(done);
-      });
-    }
-    return () => {
-      clearTimeout(safety);
-      cancelAnimationFrame(raf);
-    };
-  }, [opening, phase, inApp]);
-  return opening && phase !== "visitor";
+  const booted = useSessionBoot();
+  return (fontsReady || !!fontError) && booted;
 }
 
 /** The guard as a leaf: it follows every navigation without re-rendering the shell. */

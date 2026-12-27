@@ -2,8 +2,6 @@ import * as React from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 
-import { fonts } from "@/theme";
-
 /** Spots the watermark moves between, as shares of the free space (x, y). */
 export const SPOTS: [number, number][] = [
   [0.06, 0.1],
@@ -25,7 +23,7 @@ export function nextSpot(current: number, rand: () => number = Math.random): num
  * eight seconds (a slow glide, or a jump when motion is reduced), never
  * catches touches, and is not read out by screen readers.
  */
-export function Watermark({ text, every = 8000 }: { text: string; every?: number }) {
+export function Watermark({ text, every = 8000, font = "Archivo-600" }: { text: string; every?: number; font?: string }) {
   const reduce = useReducedMotion();
   const [box, setBox] = React.useState({ w: 0, h: 0 });
   const [label, setLabel] = React.useState({ w: 180, h: 18 });
@@ -55,7 +53,7 @@ export function Watermark({ text, every = 8000 }: { text: string; every?: number
       <Animated.Text
         onLayout={(e: LayoutChangeEvent) => setLabel({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
         allowFontScaling={false}
-        style={[{ position: "absolute", left: 0, top: 0, color: "rgba(255,255,255,0.42)", fontFamily: fonts.semibold, fontSize: 13, lineHeight: 18, textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 2 }, moved]}
+        style={[{ position: "absolute", left: 0, top: 0, color: "rgba(255,255,255,0.42)", fontFamily: font, fontSize: 13, lineHeight: 18, textShadowColor: "rgba(0,0,0,0.5)", textShadowRadius: 2 }, moved]}
       >
         {text}
       </Animated.Text>

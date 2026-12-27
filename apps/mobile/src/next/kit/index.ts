@@ -1,0 +1,27 @@
+/** The kit of the new app. The guide with examples: ./README.md. Every part in every state: the address /kit. */
+export { LookProvider, lookStore, OnGround, Room, useGround, useLook, useRoom, type Fit, type Look } from "./look";
+export { Huge, Mark, T, type Tone, type TProps, type Words } from "./text";
+export { Icon, iconNames, Soch, type IconName, type Pose } from "./icon";
+export { Grain } from "./grain";
+export { Arrive, Burst, Pop } from "./motion";
+export { Beside, Gap, Stack } from "./layout";
+export { InTabs, Round, FirstActions, Rows, Screen, stripStore, TitleBar, type RowsProps, type ScreenProps, type TitleBarProps } from "./page";
+export { BlueCard, Card, Facts, Group, KeyValue, Lines, Row, Table, type BlueCardProps, type CardProps, type Fact, type RowProps } from "./card";
+export { Avatar, Badge, Block, Blocks, DoseSteps, PathSteps, Stamp, StepLine, type BadgeTone, type PathStep } from "./steps";
+export { Button, Link, Quiet, Toggle, type ButtonProps, type QuietProps } from "./button";
+export { Chips, Choices, Counter, Field, FilterButton, forgetField, Opener, Picker, Search, Showing, Tick, Ticks, type FieldProps, type Option, type TickItem } from "./form";
+export { addDays, Calendar, DateField, dayWords, mondayOf, TimeField, TimePicker, timeWords, todayIn, Week, type DayMark } from "./date";
+export { PhotoPicker, type Picked } from "./photo";
+export { Slider } from "./slider";
+export { useEdgeBack } from "./edge";
+export { SwipeDeck, SwipeRow, type SwipeDeckProps, type SwipeRowProps } from "./swipe";
+export { Confirm, Options, Panel, useBack, type PanelProps } from "./panel";
+export { Segmented, TabBar, Tabs, type TabItem } from "./tabs";
+export { Empty, ErrorBox, Load, Notice, say, SayHost, Skeleton, Updated, Waiting, Won, type LoadProps, type NoticeTone } from "./tell";
+export { UndoBar } from "./undo-bar";
+export { Above, AboveHost, KeyboardRoot, useKeyboardHeight } from "./host";
+export { GrowHost } from "./grow";
+export { Press, type PressProps } from "./touch";
+export { goBack, open, openTab } from "@/next/nav/open";
+export { later, takeBack } from "@/next/undo";
+export { changed, type Action } from "@/next/connections";

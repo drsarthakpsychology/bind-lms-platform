@@ -200,7 +200,7 @@ export default async function DashboardLayout({
         {role === "student" ? <VisitTracker /> : null}
         <FreshDay at={nowMs()} />
         {/* Loads a live page afresh when something changed elsewhere. */}
-        <LiveRefresh />
+        <LiveRefresh closed={Boolean(closed)} />
         {/* Sends queued work to the server and says so when a save keeps failing. */}
         <SaveStatus owner={ownerTag(session.profile.id)} />
         {photo?.wait ? <PhotoAfterThis /> : null}

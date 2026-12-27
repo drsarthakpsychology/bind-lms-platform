@@ -7,7 +7,7 @@
  */
 import type { Me } from "@/api/contract";
 import { useSession } from "@/auth";
-import { toast } from "@/ds/toast";
+import { toast } from "@/lib/toast";
 import { haptic } from "@/lib/haptics";
 
 export type AdminRole = "super" | "view";

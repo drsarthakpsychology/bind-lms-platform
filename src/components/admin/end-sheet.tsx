@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, Loader2, RotateCcw, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -117,6 +118,28 @@ export function EndSheet({ target, open, onOpenChange, start }: { target: EndTar
   const [left, setLeft] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
 
+  // The answer of the server also loads the page afresh. The row or page this sheet stands in can be gone by then
+  // (a deleted student), and the sheet with it: the last words are then said as a notice, never lost.
+  const unread = useRef<(() => void) | null>(null);
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => {
+      here.current = false;
+      // After the next frame: a sheet that only moved (development) is here again.
+      setTimeout(() => {
+        if (here.current) return;
+        unread.current?.();
+        unread.current = null;
+      });
+    };
+  }, []);
+  function tell(text: string, bad = false) {
+    const say = () => void (bad ? toast.error(text, { duration: 20_000 }) : toast.success(text, { duration: 10_000 }));
+    if (here.current) unread.current = say;
+    else say();
+  }
+
   const counting = open && step === "delete" && !done;
   useEffect(() => {
     if (!counting) return;
@@ -135,6 +158,7 @@ export function EndSheet({ target, open, onOpenChange, start }: { target: EndTar
     // While a batch is being deleted the sheet stays, so its progress is seen.
     if (!o && pending) return;
     if (!o) {
+      unread.current = null;
       setStep(first);
       setNote("");
       setTyped("");
@@ -179,7 +203,11 @@ export function EndSheet({ target, open, onOpenChange, start }: { target: EndTar
         }
         // Done, but not all of it: say so.
         if (r.warning) setWarning(r.warning);
-        setDone(step === "end" ? `${target.name} has ended. ${batch ? "Everything is kept." : "The records are kept, the coming OPD days are free."} Reopen it any time.` : step === "reopen" ? `${target.name} is open again.` : `${target.name} and everything of ${batch ? "the batch" : "theirs"} is deleted.`);
+        const said = (step === "end" ? `${target.name} has ended. ${batch ? "Everything is kept." : "The records are kept, the coming OPD days are free."} Reopen it any time.` : step === "reopen" ? `${target.name} is open again.` : `${target.name} and everything of ${batch ? "the batch" : "theirs"} is deleted.`);
+        setDone(said);
+        tell(r.warning ?? said, Boolean(r.warning));
+        // Their own page is gone: go to the list, not to "not found".
+        if (step === "delete" && !r.warning && window.location.pathname.endsWith(`/${target.id}`)) return router.replace(batch ? "/admin/cohorts" : "/admin/students");
         router.refresh();
       } catch {
         setError(step === "delete" && batch ? "The connection dropped. The batch stays ended and hidden. Press Delete again to finish." : "Could not reach the server. Nothing was changed. Check your internet, then try again.");

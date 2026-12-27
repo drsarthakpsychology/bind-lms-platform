@@ -67,6 +67,16 @@ export function userFromClaims(c: UserClaims): { id: string; email: string | nul
   };
 }
 
+/**
+ * The profile with the address this person signs in with. `profiles.email` is a
+ * copy, and what belongs to an address (certificates, their data file, the mark
+ * on a video) is given out by it, so it is taken from the verified token.
+ */
+export function withLoginEmail<P extends { email?: string | null }>(profile: P, email: string | null | undefined): P {
+  const e = typeof email === "string" ? email.trim() : "";
+  return e && e.toLowerCase() !== (profile.email ?? "").toLowerCase() ? { ...profile, email: e } : profile;
+}
+
 type ClaimsAuth = {
   getClaims: (jwt?: string) => Promise<{ data: { claims: unknown } | null; error: unknown }>;
 };

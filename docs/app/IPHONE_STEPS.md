@@ -1,12 +1,22 @@
 # Put the VIBHA app on iPhone: your steps
 
-Do the parts in order. No Mac needed. An iPhone is needed only for part 10.
+Do the parts in order. No Mac needed. You need an iPhone or iPad for part 1 and part 10 (use your own for part 1).
+
+**What it costs**
+
+| What | Cost |
+|---|---|
+| Apple Developer account | 99 US dollars every year, shown in rupees when you pay |
+| Building on GitHub | nothing while the repository is public (it is today) |
+| Trying the app with TestFlight, being in the App Store | nothing extra |
+
+**Can I see before I pay that the iPhone app works?** Yes. GitHub > **Actions** > **App iPhone check** > **Run workflow** > look: `next` > green button. Green tick after about 25 minutes = the iPhone app builds. It needs no Apple account. It can not be put on a real iPhone.
 
 **One rule: never paste a key, password or file from these steps into a chat, not even to Claude.** They go only into the boxes named here. To ask Claude for help, send the red error words, not the key.
 
 | Part | What | Time |
 |---|---|---|
-| 1 | Buy the Apple Developer account | 15 minutes, then wait 1 to 14 days |
+| 1 | Buy the Apple Developer account | 15 minutes, then wait for Apple's email |
 | 2 | Make the app id | 5 minutes |
 | 3 | Make the app page | 5 minutes |
 | 4 | Make the signing key | 5 minutes |
@@ -22,14 +32,19 @@ Do the parts in order. No Mac needed. An iPhone is needed only for part 10.
 
 ## Part 1. Buy the Apple Developer account
 
-1. Open **https://account.apple.com** and sign in with the Apple Account you want to own the app for good.
-2. Click **Sign-In and Security**. Check that **Two-Factor Authentication** is on. If it is off, turn it on.
-3. Open **https://developer.apple.com/programs/enroll** > **Start Your Enrollment**.
-4. Type your name exactly as on your ID card.
-5. Entity type: pick **Individual / Sole Proprietor**. The App Store then shows your own name as the seller. (To show the school's name, the school must first be a registered company, LLP, trust or society with a D-U-N-S number.)
-6. Pay 99 US dollars (Apple shows it in rupees). It renews every year. If it lapses, the app leaves the App Store.
-7. Wait for the email "Welcome to the Apple Developer Program".
-8. Open **https://appstoreconnect.apple.com** > **Business**. If an agreement is waiting, click **Review** > tick > **Agree**.
+**In India this works only inside Apple's own app, not on the website.** So take an iPhone or iPad with a passcode, Face ID or Touch ID, or a newer Mac. Use the same one from start to end.
+
+1. On the iPhone: **Settings** > your name at the top. This must be the Apple Account that will own the app for good.
+2. **Sign-In & Security** > **Two-Factor Authentication** must be on. If it is off, turn it on.
+3. Same page, one step back: **Payment & Shipping**. Add a way to pay.
+4. Open the **App Store**, install the app called **Apple Developer**, open it.
+5. Tap **Account** (bottom) > sign in > **Agree** if it asks > **Enroll Now** > **Continue**.
+6. Type your name exactly as on your ID card. No nickname, no school name.
+7. Take a photo of your passport or ID card > **Continue**.
+8. Pick **Individual** > **Agree**. The App Store then shows your own name as the seller. (To show the school's name, the school must be a registered company, LLP, trust or society, with a free D-U-N-S number, its own website and an email address at that website.)
+9. Tap **Subscribe**. It is 99 US dollars a year and renews by itself until you stop it. If it ends, nobody can download the app any more. Phones that have it keep it.
+10. Wait for the email from Apple. If none has come after 24 hours, write to Apple at **https://developer.apple.com/contact** with your Enrollment ID.
+11. Open **https://appstoreconnect.apple.com** > **Business**. If an agreement is waiting, click **Review** > tick > **Agree**.
 
 Do not start part 2 before that email.
 
@@ -113,12 +128,12 @@ If Expo's page looks different and you cannot find step 7 or 8, tell Claude: "I 
 
 ## Part 7. Build it
 
-1. GitHub > **Actions** (top bar) > **App iPhone TestFlight** (left list) > **Run workflow** (right) > green **Run workflow** button.
+1. GitHub > **Actions** (top bar) > **App iPhone TestFlight** (left list) > **Run workflow** (right) > look: `next` is the new app, `today` is the app students have on Android > green **Run workflow** button.
 2. After about 1 minute it has checked your keys. If something is missing, a red cross shows. Click it: the red line says which one and which part of this page to do again.
 3. Wait for the green tick (about an hour).
 4. The build shows in App Store Connect > **Apps** > **Vibha Psychology** > **TestFlight** after 10 to 60 minutes more.
 
-For a private repository each iPhone build can use 300 to 600 of GitHub's free minutes a month (Mac time counts 10 times). Do not press it more than needed.
+If the repository is ever made private, GitHub charges Mac time at about 6 US cents a minute, so about 2 to 4 dollars for one build after the free part is used up.
 
 ## Part 8. Website links open the app
 

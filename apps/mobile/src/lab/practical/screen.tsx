@@ -18,6 +18,8 @@ import { capRows, newRunId } from "./engine";
 import { ChangeTask, SpanTask } from "./memory";
 import { AdjustTask, ParticipantIntro, RecallTask, TimedTrials } from "./participant";
 import { ClassStage, DataStage, DesignStage, ReportStage, StatsStage } from "./stages";
+import { ORDER, reachedIndex, type StageId } from "./order";
+export { reachedIndex } from "./order";
 import type { DoneRun, PracticalSpec, RunMode, RunOut, TrialRow } from "./types";
 
 /**
@@ -26,15 +28,6 @@ import type { DoneRun, PracticalSpec, RunMode, RunOut, TrialRow } from "./types"
  * Stages open one at a time; the server keeps how far the student got, so
  * the run and its stages show on the website too.
  */
-
-type StageId = "participant" | "design" | "data" | "class" | "stats" | "report";
-const ORDER: StageId[] = ["participant", "design", "data", "class", "stats", "report"];
-
-/** The furthest stage open, as an index into ORDER (a run with too few clean trials stops at Your data). */
-export function reachedIndex(run: RunOut | null): number {
-  if (!run) return 0;
-  return run.summary.usable ? Math.min(Math.max(1, run.stage), 5) : Math.min(Math.max(1, run.stage), 2);
-}
 
 function StageRow({ spec, current, reached, onGo }: { spec: PracticalSpec; current: StageId; reached: number; onGo: (s: StageId) => void }) {
   const c = useTheme();

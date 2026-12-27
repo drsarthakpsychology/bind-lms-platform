@@ -13,7 +13,7 @@ import { clinicKeys } from "./api";
 import { AwayCalendar } from "./away-calendar";
 import { awayItems, marksIn, startAllDays, type AwayDraft } from "./away-cal";
 import { todayIST } from "./logic";
-import { formView, fromTimePref, moreAsk, OPD_FORM, opdFields, opdHow, opdStart, opdState, readDates, roundAway, startDraft, submitAll, toTimePref, writeDates, type SubmitDeps } from "./opd-form-logic";
+import { formView, fromTimePref, moreAsk, OPD_FORM, opdFields, opdHow, onceStretches, opdStart, opdState, readDates, roundAway, startDraft, submitAll, toTimePref, writeDates, type SubmitDeps } from "./opd-form-logic";
 import { planCalls } from "./plan-api";
 import { roundCalls, roundKeys, timePrefLabel } from "./rounds";
 import { TimeChoice } from "./screens/pref-part";
@@ -160,6 +160,7 @@ function Steps({ a, round, team, deps, timeLabel, pin, testID, onCancel, onDone 
   const qc = useQueryClient();
   const more = React.useMemo(() => moreAsk(round, team), [round, team]);
   const [base] = React.useState<AwayDraft>(() => startDraft(a));
+  const [once] = React.useState(onceStretches);
   const [first] = React.useState(() =>
     opdStart({
       shift: a.shift ?? fromTimePref(round?.pref?.timePref),
@@ -227,7 +228,8 @@ function Steps({ a, round, team, deps, timeLabel, pin, testID, onCancel, onDone 
         }
         onClose={onCancel}
         onSend={async (v) => {
-          const r = await submitAll({ a, base, s: opdState(v), more, round }, deps);
+          const s = opdState(v);
+          const r = await submitAll({ a, base, s, more, round }, await once(deps, s.draft.spans.filter((x) => !x.id)));
           void qc.invalidateQueries({ queryKey: clinicKeys.all });
           void qc.invalidateQueries({ queryKey: roundKeys.mine });
           if (!r.ok) return r;

@@ -6,7 +6,7 @@ import { arr, bool, num, obj, str, strOr } from "@/admin/safe";
 import type * as W from "@/api/contract";
 import { ApiFailure, messageOf } from "@/api/errors";
 import { api } from "@/auth";
-import { toast } from "@/ds/toast";
+import { toast } from "@/lib/toast";
 import { onRealSignOut } from "@/lib/real-sign-out";
 
 /**

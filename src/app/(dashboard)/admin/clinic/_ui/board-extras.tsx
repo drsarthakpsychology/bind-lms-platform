@@ -8,6 +8,8 @@ import type { ClinicBatch, ClinicOpdExtraWithView, ClinicOpdExtrasView } from "@
 import { Block, Empty, Notice, Status, btn, control, rowList } from "../../_v2/kit";
 import type { ExtrasActions } from "./board-actions";
 import { BATCH_WORD } from "./board-logic";
+import { useCalm } from "./use-calm";
+import { useFresh } from "@/components/live/use-fresh";
 
 const BATCHES: ClinicBatch[] = ["morning", "evening"];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -19,9 +21,10 @@ type SlotInput = { date: string; batch: ClinicBatch; capacity: number };
  * with room), watch each one's interest and used seats, open and close it, and
  * put a student on a slot (the admin alone writes the day). Closes by hand only.
  */
-export function BoardExtras({ cohortId, data, canWrite, actions }: { cohortId: string; data: ClinicOpdExtrasView; canWrite: boolean; actions: ExtrasActions }) {
+export function BoardExtras({ cohortId, data, canWrite, actions: given }: { cohortId: string; data: ClinicOpdExtrasView; canWrite: boolean; actions: ExtrasActions }) {
   const router = useRouter();
-  const [view, setView] = React.useState<ClinicOpdExtrasView>(data);
+  const actions = useCalm(given);
+  const [view, setView] = useFresh<ClinicOpdExtrasView>(data);
   const [error, setError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
 
@@ -31,7 +34,7 @@ export function BoardExtras({ cohortId, data, canWrite, actions }: { cohortId: s
       setView(r.data);
       setError(null);
     } else setError(r.error);
-  }, [actions, cohortId]);
+  }, [actions, cohortId, setView]);
 
   const run = async (fn: () => Promise<{ ok: boolean; error?: string }>) => {
     setBusy(true);
