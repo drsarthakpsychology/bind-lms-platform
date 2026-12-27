@@ -196,7 +196,7 @@ export function ResponsesV2({
                 className={cn(control, "w-full pr-11 pl-9")}
               />
               {q ? (
-                <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-md outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring lg:size-9">
+                <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-md outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:size-9">
                   <X className="size-4" aria-hidden />
                 </button>
               ) : null}

@@ -51,7 +51,7 @@ export function HeldLectureList({
                   disabled={busy}
                   onClick={() => onTakeAway(h)}
                   aria-label={`Take ${h.title} away from ${name}`}
-                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md border border-destructive px-2.5 text-xs font-semibold text-destructive outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 lg:min-h-8"
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-md border border-destructive px-2.5 text-xs font-semibold text-destructive outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 lg:pointer-fine:min-h-8"
                 >
                   <X className="size-3.5" aria-hidden /> Take away
                 </button>

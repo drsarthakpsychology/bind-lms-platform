@@ -54,7 +54,7 @@ export function PeopleV2({ people, initialView = "all" }: { people: Person[]; in
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, email or phone" className={cn(control, "w-full pr-11 pl-9")} />
           {q ? (
-            <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-md outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring lg:size-9">
+            <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-md outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:size-9">
               <X className="size-4" aria-hidden />
             </button>
           ) : null}

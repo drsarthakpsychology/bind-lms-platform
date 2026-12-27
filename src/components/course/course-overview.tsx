@@ -1,4 +1,5 @@
 import type { Profile } from "@/lib/auth/session";
+import { keepForPage } from "@/lib/db/keep-for-page";
 import { createClient } from "@/lib/supabase/server";
 import { loadMyCohorts, loadStudentAccess } from "@/lib/cohorts/access";
 import { filterLessons, myCohortsFor } from "@/lib/cohorts/rules";
@@ -49,8 +50,13 @@ export default async function CourseOverview({
 }
 
 /** All the data for one course, shaped for the student screens (Home and
- *  Lectures). Returns null when the course row is missing. */
-export async function loadCourseOverview(
+ *  Lectures). Returns null when the course row is missing. Worked out once for
+ *  a page (Today's Continue card and Assignments share it): never change it. */
+export function loadCourseOverview(courseId: string, profile: Profile, backHref?: string): Promise<OverviewModel | null> {
+  return keepForPage(`course:overview:${courseId}:${profile.id}:${profile.role}:${profile.scope}:${backHref ?? ""}`, () => readCourseOverview(courseId, profile, backHref));
+}
+
+async function readCourseOverview(
   courseId: string,
   profile: Profile,
   backHref?: string,

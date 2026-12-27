@@ -13,6 +13,7 @@ import { LEGAL } from "@/lib/legal-constants";
 import { HomeV2, HomeV2Skeleton } from "./home-v2";
 import { HomeBlocks, HomeBlocksSkeleton, UpdateTile } from "./home-blocks";
 import { AssignmentsBlock } from "@/components/assignments/assignments-block";
+import { AssignmentsBones } from "@/components/assignments/assignments-list";
 import { teamPageAction } from "@/lib/clinic/team-update-actions";
 import { loadClinicTiles, type ClinicTiles } from "../_clinic/tiles-data";
 import { blocksFor } from "@/lib/ui/look";
@@ -146,6 +147,11 @@ async function HomeData({ v2, sectionOff = false }: { v2: boolean; sectionOff?: 
   );
 }
 
+/** A part of the page that was started earlier. */
+async function Arriving({ part }: { part: Promise<React.ReactNode> }) {
+  return await part;
+}
+
 /** Today, Blocks: the same loaders as Home, plus my team and this week's classes, as tiles. */
 async function TodayData({ sectionOff }: { sectionOff: boolean }) {
   const session = await getSession();
@@ -156,6 +162,9 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
   const preview = profile.role === "admin" && viewingAsStudent;
   const lecturesOnly = !preview && profile.scope === "lectures_only";
   const endedP = myBatchEnded();
+  // Started with the rest and not waited for. With a clinic it is there before the tiles are; without one (lectures
+  // only, an ended batch) it comes a moment later, into the place kept free for it.
+  const assignments = AssignmentsBlock({ profile });
   const [home, ended, { clinic, changed, round, keep }, team, call] = await Promise.all([
     loadHomeModel(profile, { preview }),
     endedP,
@@ -187,8 +196,8 @@ async function TodayData({ sectionOff }: { sectionOff: boolean }) {
         updates={changed ? <UpdateTile href="/opd" label="Your OPD changed" text={changed} /> : null}
         teamUpdate={message ? <UpdateTile href="/team" label={`From ${message.authorName ?? "your lead"}`} text={message.text} /> : null}
         assignments={
-          <React.Suspense fallback={null}>
-            <AssignmentsBlock profile={profile} />
+          <React.Suspense fallback={<AssignmentsBones open={(home.input.tasks?.redo ?? 0) + (home.input.tasks?.todo ?? 0)} />}>
+            <Arriving part={assignments} />
           </React.Suspense>
         }
         help={call.ready ? { open: call.open, call: call.startsAt ? whenWords(call.startsAt, localDate(nowMs())) : null } : null}

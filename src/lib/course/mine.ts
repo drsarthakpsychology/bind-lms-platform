@@ -2,6 +2,7 @@ import "server-only";
 import type { Profile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { loadStudentAccess, visibleCourseIds } from "@/lib/cohorts/access";
+import { keepForPage } from "@/lib/db/keep-for-page";
 
 export type MyCourse = { id: string; title: string; is_published: boolean };
 
@@ -12,8 +13,13 @@ export type MyCourse = { id: string; title: string; is_published: boolean };
  * student sees every published course; cohort members see the courses that
  * hold a lecture shared with their cohort. `courseScope` lets an admin
  * previewing the student side see every published course ("lectures_only").
+ * Read once for a page: the menu, the Continue card and Assignments share it.
  */
-export async function loadMyCourses(profile: Pick<Profile, "id" | "role">, courseScope: "full" | "lectures_only"): Promise<MyCourse[]> {
+export function loadMyCourses(profile: Pick<Profile, "id" | "role">, courseScope: "full" | "lectures_only"): Promise<MyCourse[]> {
+  return keepForPage(`course:mine:${profile.id}:${profile.role}:${courseScope}`, () => readMyCourses(profile, courseScope));
+}
+
+async function readMyCourses(profile: Pick<Profile, "id" | "role">, courseScope: "full" | "lectures_only"): Promise<MyCourse[]> {
   const supabase = await createClient();
   // Start the cohort read with the course reads (visibleCourseIds below reuses it).
   if (profile.role !== "admin") void loadStudentAccess(profile.id).catch(() => undefined);

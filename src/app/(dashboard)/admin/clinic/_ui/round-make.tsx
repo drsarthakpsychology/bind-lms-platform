@@ -186,7 +186,7 @@ export function RoundMake({ data, make, canWrite, previewHref, nextHref, planner
         <legend className="type-small font-semibold">OPD days of the week</legend>
         <div className="flex flex-wrap gap-x-4">
           {[1, 2, 3, 4, 5, 6, 0].map((w) => (
-            <label key={w} className="flex min-h-11 items-center gap-2 lg:min-h-9">
+            <label key={w} className="flex min-h-11 items-center gap-2 lg:pointer-fine:min-h-9">
               <input type="checkbox" disabled={!canWrite} checked={weekdays.includes(w)} onChange={(e) => setWeekdays((x) => (e.target.checked ? [...x, w] : x.filter((y) => y !== w)))} className="size-5 accent-[var(--link)]" />
               <span className="type-small">{WEEKDAYS_SHORT[w]}</span>
             </label>
@@ -237,11 +237,11 @@ export function RoundMake({ data, make, canWrite, previewHref, nextHref, planner
           {data.liveTeams ? (
             <fieldset className="flex min-w-0 flex-col gap-1">
               <legend className="type-small font-semibold">Teams</legend>
-              <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
+              <label className="flex min-h-11 items-center gap-3 lg:pointer-fine:min-h-9">
                 <input type="radio" name="keep" disabled={!canWrite} checked={keep} onChange={() => setKeep(true)} className="size-5 accent-[var(--link)]" />
                 <span className="type-small">Keep the teams you have</span>
               </label>
-              <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
+              <label className="flex min-h-11 items-center gap-3 lg:pointer-fine:min-h-9">
                 <input type="radio" name="keep" disabled={!canWrite} checked={!keep} onChange={() => setKeep(false)} className="size-5 accent-[var(--link)]" />
                 <span className="type-small">Make new random teams</span>
               </label>

@@ -8,6 +8,7 @@ import { useGoUp } from "@/components/navigation/way-back";
 import { QueueNav } from "@/components/admin/queue-nav";
 import { SaveError, useSaveState } from "@/components/ds/save";
 import type { DoubtPlace } from "@/lib/doubts/place";
+import { useDraft } from "@/lib/hooks/use-draft";
 import { cn } from "@/lib/utils";
 import { draftDoubtAnswer, replyFromInbox } from "../inbox/actions";
 import { Block, Empty, RowLink, Rows, btn, control, link } from "../_v2/kit";
@@ -24,6 +25,7 @@ export type AnswerReply = { id: string; author: string; body: string; when: stri
 
 export function DoubtAnswer({
   id,
+  viewerId,
   body,
   topic,
   place,
@@ -41,6 +43,8 @@ export function DoubtAnswer({
   left,
 }: {
   id: string;
+  /** Who is signed in: a draft belongs to one admin, also on a shared computer. */
+  viewerId: string;
   body: string;
   topic: string | null;
   place?: DoubtPlace;
@@ -62,8 +66,12 @@ export function DoubtAnswer({
 }) {
   const router = useRouter();
   const goUp = useGoUp();
-  const [text, setText] = React.useState("");
-  const [fromAi, setFromAi] = React.useState(false);
+  // Kept on this device until it is sent, one for each doubt (the reply box on a student's page shares it).
+  const { value: text, setValue: setText, clear: clearText } = useDraft(`admin-reply:${viewerId}:doubt:${id}`);
+  // Kept with the words, so an unchecked AI draft still says so after a reload.
+  const { value: ai, setValue: setAi, clear: clearAi } = useDraft(`admin-reply-ai:${viewerId}:doubt:${id}`);
+  const fromAi = ai === "1";
+  const setFromAi = (on: boolean) => setAi(on ? "1" : "");
   const save = useSaveState();
   const joinable = others.filter((o) => o.canJoin && canWrite);
   const [also, setAlso] = React.useState<string[]>(() => (all ? joinable.map((o) => o.id) : []));
@@ -102,8 +110,8 @@ export function DoubtAnswer({
       .then((ok) => {
         if (earlier) toast("Your first words had arrived already, so the new ones were not sent there.");
         if (!ok) return;
-        setText("");
-        setFromAi(false);
+        clearText();
+        clearAi();
         setWent([]);
         key.current = null;
         // The next one could be a question this answer went to as well.
@@ -185,7 +193,7 @@ export function DoubtAnswer({
               }}
               aria-describedby={fromAi ? `answer-${id}-ai` : undefined}
               aria-keyshortcuts="Control+Enter Meta+Enter"
-              className={cn(control, "h-auto min-h-32 py-2 text-base md:text-sm lg:h-auto")}
+              className={cn(control, "h-auto min-h-32 py-2 text-base md:text-sm lg:pointer-fine:h-auto")}
             />
             {fromAi ? (
               <p id={`answer-${id}-ai`} role="status" className="type-caption text-muted-foreground">

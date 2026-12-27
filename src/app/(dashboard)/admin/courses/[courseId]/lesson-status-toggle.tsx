@@ -80,7 +80,7 @@ export function LessonStatusToggle({
               aria-busy={(isPending && active) || undefined}
               onClick={() => choose(option.value)}
               className={cn(
-                "h-11 px-3 type-caption font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] lg:h-9 lg:px-2.5",
+                "h-11 px-3 type-caption font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] lg:pointer-fine:h-9 lg:px-2.5",
                 "border-r border-[var(--ds-card-line)] last:border-r-0 focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring",
                 active ? "bg-foreground text-background" : "bg-background text-muted-foreground hover:bg-[var(--ds-tint)] hover:text-foreground",
               )}

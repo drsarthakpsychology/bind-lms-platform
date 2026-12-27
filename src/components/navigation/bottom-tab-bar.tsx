@@ -72,10 +72,11 @@ export const LECTURE_ONLY_TABS: Tab[] = [
 /**
  * Hubs that show no progress or personal numbers (they render from the
  * account's places alone) are fetched whole ahead of the tap, so they open
- * with no skeleton. Home and the lists keep the default (their loading shape
- * first), because a page kept ahead could show an old number.
+ * with no skeleton. Home, Learn (its Continue tile) and the lists keep the
+ * default (their loading shape first): a page kept ahead could show an old
+ * number, and costs a whole page of reads for a tab nobody pressed.
  */
-export const FULL_PREFETCH: ReadonlySet<string> = new Set(["/learn", "/practise", "/me", "/admin/more"]);
+export const FULL_PREFETCH: ReadonlySet<string> = new Set(["/practise", "/me", "/admin/more"]);
 
 export function tabPrefetch(href: string): true | undefined {
   return FULL_PREFETCH.has(href) ? true : undefined;

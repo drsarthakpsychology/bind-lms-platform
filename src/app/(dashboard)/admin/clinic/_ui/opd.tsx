@@ -221,7 +221,7 @@ export function QuotaTable({ data, actions, canWrite }: { data: ClinicQuotas; ac
           <tr>
             {canWrite ? (
               <th className={cn(table.th, "w-11")}>
-                <label className="-my-2 -ml-2.5 inline-flex size-11 cursor-pointer items-center justify-center lg:size-9"><input type="checkbox" aria-label="Tick everyone" checked={all} onChange={() => setPicked(all ? [] : data.rows.map((r) => r.userId))} className="size-5 accent-[var(--link)]" /></label>
+                <label className="-my-2 -ml-2.5 inline-flex size-11 cursor-pointer items-center justify-center lg:pointer-fine:size-9"><input type="checkbox" aria-label="Tick everyone" checked={all} onChange={() => setPicked(all ? [] : data.rows.map((r) => r.userId))} className="size-5 accent-[var(--link)]" /></label>
               </th>
             ) : null}
             <th className={table.th}>Student</th>
@@ -260,7 +260,7 @@ function QuotaTr({ r, cohortId, canWrite, picked, onPick, actions }: { r: Clinic
     <tr className={table.tr} aria-selected={picked || undefined}>
       {canWrite ? (
         <td className={cn(table.td, "align-top")}>
-          <label className="-my-2 -ml-2.5 inline-flex size-11 cursor-pointer items-center justify-center lg:size-9"><input type="checkbox" aria-label={`Tick ${r.name ?? "student"}`} checked={picked} onChange={onPick} className="size-5 accent-[var(--link)]" /></label>
+          <label className="-my-2 -ml-2.5 inline-flex size-11 cursor-pointer items-center justify-center lg:pointer-fine:size-9"><input type="checkbox" aria-label={`Tick ${r.name ?? "student"}`} checked={picked} onChange={onPick} className="size-5 accent-[var(--link)]" /></label>
         </td>
       ) : null}
       <td className={cn(table.td, "align-top")}>
@@ -519,7 +519,7 @@ function OpdPlanBody({ plan, actions, canWrite }: { plan: ClinicPlan; actions: P
                                     aria-label={`${e.name ?? "Student"}${e.source === "kept" ? ", kept" : e.source === "moved" ? ", moved" : ""}. Move`}
                                     onClick={() => setPicked(on ? null : { entry: e, date: d.date, batch: b })}
                                     className={cn(
-                                      "inline-flex min-h-11 max-w-full items-center rounded-md border px-2 text-left type-small outline-hidden transition-colors duration-[var(--ds-state)] focus-visible:ring-2 focus-visible:ring-ring lg:min-h-8 [overflow-wrap:anywhere]",
+                                      "inline-flex min-h-11 max-w-full items-center rounded-md border px-2 text-left type-small outline-hidden transition-colors duration-[var(--ds-state)] focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-8 [overflow-wrap:anywhere]",
                                       on ? "border-foreground bg-foreground text-background" : e.source === "new" ? "border-[var(--ds-card-line)] bg-background hover:border-foreground" : "border-transparent bg-[var(--ds-tint)] hover:border-foreground",
                                     )}
                                   >

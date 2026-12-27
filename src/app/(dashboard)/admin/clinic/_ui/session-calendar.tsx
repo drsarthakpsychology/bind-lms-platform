@@ -251,7 +251,7 @@ export function SessionCalendar({ month, date, today, sessions, days, base, view
                       const full = (sessions ?? []).find((x) => x.id === s.id);
                       return (
                         <li key={s.id} className="type-small [overflow-wrap:anywhere]">
-                          <Link href={`/admin/clinic/session/${s.id}${/[?&](cohort=[^&]+)/.exec(base)?.[1] ? `?${/[?&](cohort=[^&]+)/.exec(base)![1]}` : ""}`} className={cn("inline-flex min-h-11 items-center hover:underline lg:min-h-0", s.status === "cancelled" && "text-muted-foreground line-through")}>
+                          <Link href={`/admin/clinic/session/${s.id}${/[?&](cohort=[^&]+)/.exec(base)?.[1] ? `?${/[?&](cohort=[^&]+)/.exec(base)![1]}` : ""}`} className={cn("inline-flex min-h-11 items-center hover:underline lg:pointer-fine:min-h-0", s.status === "cancelled" && "text-muted-foreground line-through")}>
                             <span className="type-num">{timeRange(s.start, s.end)}</span>, {full?.title || KIND_LABEL[s.kind as ClinicKind]}
                           </Link>
                           <span className="text-muted-foreground">{full ? `, ${whereWord(full)}${cohortWords(full, cohorts)}` : ""}{s.status === "cancelled" ? ", cancelled" : ""}</span>

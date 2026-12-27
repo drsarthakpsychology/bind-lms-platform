@@ -122,7 +122,7 @@ export function LectureEditor({
       </div>
 
       <Field label="Notes under the video" hint="Students see this. Leave it empty for none.">
-        <textarea rows={2} value={description} onChange={(e) => { setDescription(e.target.value); edited(); }} className={cn(control, "h-auto min-h-20 py-2 lg:h-auto")} />
+        <textarea rows={2} value={description} onChange={(e) => { setDescription(e.target.value); edited(); }} className={cn(control, "h-auto min-h-20 py-2 lg:pointer-fine:h-auto")} />
       </Field>
 
       <div className="flex min-w-0 flex-col gap-1.5">

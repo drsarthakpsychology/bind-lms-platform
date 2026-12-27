@@ -547,7 +547,7 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
                   <li key={p.text} className="type-small">
                     <button
                       type="button"
-                      className="min-h-11 text-left font-semibold text-status-alert-fg underline-offset-4 hover:underline lg:min-h-0"
+                      className="min-h-11 text-left font-semibold text-status-alert-fg underline-offset-4 hover:underline lg:pointer-fine:min-h-0"
                       onClick={() => {
                         setStep(p.step);
                         setTried(true);
@@ -561,7 +561,7 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
             ) : null}
 
             {canWrite ? (
-              <button type="button" className={cn(btn.primary, "mt-6 hidden w-full lg:inline-flex lg:h-11")} disabled={problems.length > 0 || busy} onClick={() => setConfirm(true)}>
+              <button type="button" className={cn(btn.primary, "mt-6 hidden w-full lg:inline-flex lg:pointer-fine:h-11")} disabled={problems.length > 0 || busy} onClick={() => setConfirm(true)}>
                 {seed?.replaces ? "Issue the corrected certificate" : `Issue ${count ? noun : "certificates"}`}
               </button>
             ) : (
@@ -581,7 +581,7 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
             </button>
           ) : null}
           {quick && canWrite ? (
-            <button type="button" className={cn(btn.primary, "mt-4 hidden w-full lg:inline-flex lg:h-11")} disabled={problems.length > 0 || busy} onClick={() => setConfirm(true)}>
+            <button type="button" className={cn(btn.primary, "mt-4 hidden w-full lg:inline-flex lg:pointer-fine:h-11")} disabled={problems.length > 0 || busy} onClick={() => setConfirm(true)}>
               Give the certificate
             </button>
           ) : null}
@@ -598,13 +598,13 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
             <div className="flex items-center gap-1">
               {count > 1 ? (
                 <>
-                  <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:w-9")} aria-label="Previous person" onClick={() => setShowing((i) => (Math.min(i, count - 1) - 1 + count) % count)}>
+                  <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label="Previous person" onClick={() => setShowing((i) => (Math.min(i, count - 1) - 1 + count) % count)}>
                     <ChevronLeft aria-hidden />
                   </button>
                   <span className="min-w-12 text-center type-small text-muted-foreground type-num">
                     {Math.min(showing, count - 1) + 1} / {count}
                   </span>
-                  <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:w-9")} aria-label="Next person" onClick={() => setShowing((i) => (Math.min(i, count - 1) + 1) % count)}>
+                  <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label="Next person" onClick={() => setShowing((i) => (Math.min(i, count - 1) + 1) % count)}>
                     <ChevronRight aria-hidden />
                   </button>
                 </>
@@ -695,11 +695,11 @@ function StudioForm({ canWrite, ready, today, siteUrl, students, cohorts, course
             <DialogTitle className="type-h3">Preview</DialogTitle>
             <DialogDescription className="sr-only">The certificate at a larger size. Scroll to move around.</DialogDescription>
             <div className="flex items-center gap-1">
-              <button type="button" className={cn(btn.quiet, "w-11 px-0 lg:w-9")} aria-label="Smaller" disabled={zoom <= 1} onClick={() => setZoom((z) => Math.max(1, z - 0.5))}>
+              <button type="button" className={cn(btn.quiet, "w-11 px-0 lg:pointer-fine:w-9")} aria-label="Smaller" disabled={zoom <= 1} onClick={() => setZoom((z) => Math.max(1, z - 0.5))}>
                 <Minus aria-hidden />
               </button>
               <span className="min-w-12 text-center type-small type-num">{Math.round(zoom * 100)}%</span>
-              <button type="button" className={cn(btn.quiet, "w-11 px-0 lg:w-9")} aria-label="Larger" disabled={zoom >= 4} onClick={() => setZoom((z) => Math.min(4, z + 0.5))}>
+              <button type="button" className={cn(btn.quiet, "w-11 px-0 lg:pointer-fine:w-9")} aria-label="Larger" disabled={zoom >= 4} onClick={() => setZoom((z) => Math.min(4, z + 0.5))}>
                 <Plus aria-hidden />
               </button>
             </div>

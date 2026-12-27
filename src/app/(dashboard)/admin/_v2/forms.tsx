@@ -173,7 +173,7 @@ export function FormContactV2({
             {answers.map((a) => (
               <RowItem key={a.id}>
                 <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <Link href={a.formHref} className={cn(nameLink, "inline-flex min-h-11 items-center type-body lg:min-h-0")}>{a.formTitle}</Link>
+                  <Link href={a.formHref} className={cn(nameLink, "inline-flex min-h-11 items-center type-body lg:pointer-fine:min-h-0")}>{a.formTitle}</Link>
                   <span className="type-small text-muted-foreground">{a.when}</span>
                 </div>
                 <dl className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-2 sm:grid-cols-2">

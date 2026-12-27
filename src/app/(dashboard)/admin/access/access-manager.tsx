@@ -282,7 +282,7 @@ export function AccessManager({
               </Link>
               <span className="flex flex-wrap gap-1">
                 {r.cohortIds.map((c) => (
-                  <Link key={c} href={`/admin/cohorts/${c}`} className={v2 ? "inline-flex min-h-11 items-center px-1 type-small text-muted-foreground underline-offset-4 hover:text-foreground hover:underline lg:min-h-0" : "rounded-full border-2 border-foreground/30 px-2 text-[0.7rem] font-bold hover:border-foreground"}>
+                  <Link key={c} href={`/admin/cohorts/${c}`} className={v2 ? "inline-flex min-h-11 items-center px-1 type-small text-muted-foreground underline-offset-4 hover:text-foreground hover:underline lg:pointer-fine:min-h-0" : "rounded-full border-2 border-foreground/30 px-2 text-[0.7rem] font-bold hover:border-foreground"}>
                     {cohortName.get(c) ?? "Batch"}
                   </Link>
                 ))}

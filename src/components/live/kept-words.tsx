@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
+import { clearAdminDrafts, dropOldAdminDrafts } from "@/lib/drafts/admin-drafts";
 import { BYE_COOKIE } from "@/lib/drafts/bye";
 import { clearKept, dropKept, KEPT_EVENT, readKept, type KeptWords } from "@/lib/drafts/kept-words";
 
@@ -58,9 +59,11 @@ export function KeptWordsCard({ owner }: { owner: string }) {
 /** After a log out, on whatever page comes next. Being signed out in another way keeps the words: they come back with the same person. */
 export function ClearKept() {
   const path = usePathname();
+  React.useEffect(() => dropOldAdminDrafts(), []);
   React.useEffect(() => {
     if (!document.cookie.split("; ").some((c) => c.startsWith(`${BYE_COOKIE}=`))) return;
     clearKept();
+    clearAdminDrafts();
     document.cookie = `${BYE_COOKIE}=; Max-Age=0; path=/`;
   }, [path]);
   return null;

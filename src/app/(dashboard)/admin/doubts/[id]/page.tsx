@@ -75,6 +75,7 @@ export default async function AdminDoubtPage({ params, searchParams }: { params:
       <DoubtAnswer
         key={id}
         id={id}
+        viewerId={me.id}
         body={thread.body}
         topic={thread.topic}
         place={thread.place}

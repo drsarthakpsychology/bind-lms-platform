@@ -5,7 +5,7 @@ import { HomeBlocks, UpdateTile, type HomeBlocksProps } from "./home-blocks";
 
 const clinic = {
   opd: { kind: "day", big: "5 Jan", day: "Tuesday", time: "11 am to 2 pm", line: "Team Cortex", now: false },
-  nextClass: { big: "27 Dec", day: "Sunday", time: "10 am to 1 pm", title: "Class 9", line: "College", now: false },
+  nextClass: { big: "27 Dec", day: "Sunday", time: "10 am to 1 pm", title: "Class 9", line: "College", now: false, href: "/clinic?day=2026-12-27#clinic-day" },
   scan: null,
   cases: { big: "2/8", meta: "6 to go", done: 2, required: 8, papers: 0 },
   team: { title: "Team Cortex", meta: "Meera leads, 4 people" },
@@ -36,7 +36,7 @@ describe("Today, Blocks", () => {
   it("OPD and class are separate tiles; Continue is the one lime tile", () => {
     render(<HomeBlocks {...base} updates={<UpdateTile href="/opd" text="Your day moved." />} />);
     expect(screen.getByRole("link", { name: /Next OPD/ })).toHaveAttribute("href", "/opd");
-    expect(screen.getByRole("link", { name: /Next class/ })).toHaveAttribute("href", "/clinic");
+    expect(screen.getByRole("link", { name: /Next class/ })).toHaveAttribute("href", "/clinic?day=2026-12-27#clinic-day");
     expect(screen.getByRole("link", { name: /^Leave/ })).toHaveAttribute("href", "/leave");
     expect(cells("lime").map((c) => c.textContent)).toEqual([expect.stringContaining("Mood and affect")]);
     expect(halves() % 2).toBe(0);

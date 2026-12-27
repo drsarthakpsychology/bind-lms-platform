@@ -168,7 +168,7 @@ export function AdminsV2({ admins: fromServer, me }: { admins: AdminRow[]; me: {
           <p role="status" className="flex flex-wrap items-center gap-x-3 rounded-md bg-status-success-bg px-3 py-2.5 type-small font-semibold [overflow-wrap:anywhere]">
             {note.text}
             {note.undo ? (
-              <button type="button" onClick={note.undo} disabled={busy !== null} className="-my-2 inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:underline lg:min-h-8">
+              <button type="button" onClick={note.undo} disabled={busy !== null} className="-my-2 inline-flex min-h-11 items-center font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:underline lg:pointer-fine:min-h-8">
                 Undo
               </button>
             ) : null}

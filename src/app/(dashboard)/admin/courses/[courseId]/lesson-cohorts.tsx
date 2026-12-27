@@ -64,7 +64,7 @@ export function LessonCohortEditor({ lessonId, lessonTitle, sharedWith, cohorts 
   return (
     <details className="group/share relative">
       <summary
-        className="inline-flex min-h-11 cursor-pointer list-none items-center gap-0.5 rounded type-caption font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:min-h-0 [&::-webkit-details-marker]:hidden"
+        className="inline-flex min-h-11 cursor-pointer list-none items-center gap-0.5 rounded type-caption font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-0 [&::-webkit-details-marker]:hidden"
         aria-label={`Change who can watch ${lessonTitle}`}
       >
         Change
@@ -74,7 +74,7 @@ export function LessonCohortEditor({ lessonId, lessonTitle, sharedWith, cohorts 
         <legend className="sr-only">Who can watch {lessonTitle}</legend>
         <p className="px-1 pb-1 text-caption font-semibold text-muted-foreground">Who can watch it</p>
         {cohorts.map((c) => (
-          <label key={c.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-1.5 type-small font-semibold hover:bg-[var(--ds-tint)] lg:min-h-9">
+          <label key={c.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-1.5 type-small font-semibold hover:bg-[var(--ds-tint)] lg:pointer-fine:min-h-9">
             <input
               type="checkbox"
               checked={isOn(c.id)}

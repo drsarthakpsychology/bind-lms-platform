@@ -30,7 +30,7 @@ const base: HomeBlocksProps = {
   progress: { pct: 42, label: "Lectures watched" }, allDone: false, goal: { points: 25, goal: 40, streak: 6 },
   upNext: [{ kind: "study", title: "Mind, development and defences", meta: "Module 2", href: "/study" }, { kind: "daily", title: "Case of the day", meta: "One new patient today", href: "/practice/daily" }],
   tasksRow: { kind: "tasks", title: "Tasks", meta: "Next due 27 Dec, 9 pm", href: "/assignments" }, sectionOff: false,
-  clinic: { opd: { kind: "day", big: "5 Jan", day: "Tuesday, in 13 days", time: "11 am to 2 pm", line: "Team Hippocampus", now: false }, nextClass: { big: "27 Dec", day: "Sunday", time: "10 am to 1 pm", title: "Class 9, interviewing", line: "College", now: false }, scan: null, cases: { big: "2/8", meta: "6 to go", done: 2, required: 8, papers: 0 }, team: { title: "Team Hippocampus", meta: "Meera leads, 4 people" }, leavesLeft: 2, note: null, form: null, logsDue: 0 },
+  clinic: { opd: { kind: "day", big: "5 Jan", day: "Tuesday, in 13 days", time: "11 am to 2 pm", line: "Team Hippocampus", now: false }, nextClass: { big: "27 Dec", day: "Sunday", time: "10 am to 1 pm", title: "Class 9, interviewing", line: "College", now: false, href: "/clinic?day=2026-12-27#clinic-day" }, scan: null, cases: { big: "2/8", meta: "6 to go", done: 2, required: 8, papers: 0 }, team: { title: "Team Hippocampus", meta: "Meera leads, 4 people" }, leavesLeft: 2, note: null, form: null, logsDue: 0 },
 };
 const days = Array.from({ length: 14 }, (_, i) => {
   const date = addDays("2026-12-21", i);

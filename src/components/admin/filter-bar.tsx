@@ -38,7 +38,7 @@ export function activeCount(current: string, params: string[]): number {
 
 /** The admin v2 field look (44px on touch, 36px with a mouse). Shared with ListFinder so the two bars match. */
 export const controlV2 =
-  "h-11 w-full min-w-0 rounded-md border border-[var(--ds-card-line)] bg-background px-3 text-sm font-medium outline-none transition-colors hover:border-foreground/50 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring lg:h-9";
+  "h-11 w-full min-w-0 rounded-md border border-[var(--ds-card-line)] bg-background px-3 text-sm font-medium outline-none transition-colors hover:border-foreground/50 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:h-9";
 const controlV1 =
   "h-10 w-full min-w-0 rounded-md border-2 border-foreground bg-card px-3 text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/60 pointer-coarse:h-11";
 
@@ -168,7 +168,7 @@ function FilterBarInner({ search, selects = [], reset = ["id", "page"], searchRe
       {active ? (
         <div className="flex min-w-0 items-center gap-1">
         {words ? <span className="min-w-0 type-small font-semibold [overflow-wrap:anywhere] md:hidden">{words}</span> : null}
-        <Button type="button" variant="ghost" size="sm" className={cn("self-start", v2 ? "h-11 lg:h-9" : "h-10 pointer-coarse:h-11")} onClick={clear}>
+        <Button type="button" variant="ghost" size="sm" className={cn("self-start", v2 ? "h-11 lg:pointer-fine:h-9" : "h-10 pointer-coarse:h-11")} onClick={clear}>
           <X aria-hidden /> Clear{active > 1 ? ` (${active})` : ""}
         </Button>
         </div>

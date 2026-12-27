@@ -128,7 +128,7 @@ export function IssuedList({
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input type="search" value={f.q} onChange={(e) => set({ q: e.target.value })} placeholder="Name, title, roll number or ID" className={cn(control, "w-full pr-11 pl-9")} />
           {f.q ? (
-            <button type="button" onClick={() => set({ q: "" })} aria-label="Clear search" className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-md outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring lg:size-9">
+            <button type="button" onClick={() => set({ q: "" })} aria-label="Clear search" className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-md outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:size-9">
               <X className="size-4" aria-hidden />
             </button>
           ) : null}
@@ -329,27 +329,27 @@ function RowActions({ row, status, canWrite, patcher, compact = false }: { row: 
         ) : null}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:w-9")} aria-label={`More for ${row.name}`} disabled={busy}>
+            <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`More for ${row.name}`} disabled={busy}>
               {busy ? <Loader2 className="animate-spin" aria-hidden /> : <MoreHorizontal aria-hidden />}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-52">
-            <DropdownMenuItem asChild className="min-h-11 lg:min-h-9">
+            <DropdownMenuItem asChild className="min-h-11 lg:pointer-fine:min-h-9">
               <Link href={`/verify/${encodeURIComponent(row.credentialId)}`} target="_blank">Open verify page</Link>
             </DropdownMenuItem>
             {row.userId ? (
-              <DropdownMenuItem asChild className="min-h-11 lg:min-h-9">
+              <DropdownMenuItem asChild className="min-h-11 lg:pointer-fine:min-h-9">
                 <Link href={`/admin/students/${row.userId}`}>Open student</Link>
               </DropdownMenuItem>
             ) : null}
             {canWrite && cert && status === "draft" ? (
-              <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => void issueDraft()}>Issue now</DropdownMenuItem>
+              <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void issueDraft()}>Issue now</DropdownMenuItem>
             ) : null}
             {canWrite && cert && live ? (
               <>
-                <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => void resend()}>Send again</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void resend()}>Send again</DropdownMenuItem>
                 {row.userId ? (
-                  <DropdownMenuItem asChild className="min-h-11 lg:min-h-9">
+                  <DropdownMenuItem asChild className="min-h-11 lg:pointer-fine:min-h-9">
                     <Link href={`/admin/credentials/studio?reissue=${encodeURIComponent(row.credentialId)}`}>Correct and reissue</Link>
                   </DropdownMenuItem>
                 ) : null}
@@ -358,7 +358,7 @@ function RowActions({ row, status, canWrite, patcher, compact = false }: { row: 
             {canWrite && status !== "revoked" ? (
               <>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" className="min-h-11 lg:min-h-9" onSelect={() => setRevoking(true)}>Revoke</DropdownMenuItem>
+                <DropdownMenuItem variant="destructive" className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setRevoking(true)}>Revoke</DropdownMenuItem>
               </>
             ) : null}
           </DropdownMenuContent>

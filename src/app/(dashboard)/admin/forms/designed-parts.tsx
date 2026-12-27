@@ -38,7 +38,7 @@ export function ModeToggle({ mode, onChange }: { mode: ComposeMode; onChange: (m
           aria-checked={mode === m.id}
           onClick={() => onChange(m.id)}
           className={cn(
-            "flex min-h-11 min-w-0 items-center justify-center rounded-[5px] px-2 text-center type-small font-semibold transition-colors duration-[var(--ds-state)] lg:min-h-9",
+            "flex min-h-11 min-w-0 items-center justify-center rounded-[5px] px-2 text-center type-small font-semibold transition-colors duration-[var(--ds-state)] lg:pointer-fine:min-h-9",
             mode === m.id ? "bg-foreground text-background" : "text-muted-foreground hover:bg-[var(--ds-tint)] hover:text-foreground",
           )}
         >
@@ -183,7 +183,7 @@ export function DesignedPreview({
               aria-checked={view === id}
               onClick={() => onView(id)}
               className={cn(
-                "inline-flex min-h-11 items-center gap-1.5 rounded-[5px] px-2.5 type-caption font-semibold transition-colors duration-[var(--ds-state)] lg:min-h-8 [&_svg]:size-4",
+                "inline-flex min-h-11 items-center gap-1.5 rounded-[5px] px-2.5 type-caption font-semibold transition-colors duration-[var(--ds-state)] lg:pointer-fine:min-h-8 [&_svg]:size-4",
                 view === id ? "bg-foreground text-background" : "text-muted-foreground hover:bg-[var(--ds-tint)] hover:text-foreground",
               )}
             >

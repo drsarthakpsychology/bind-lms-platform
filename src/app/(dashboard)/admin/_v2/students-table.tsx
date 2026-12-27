@@ -196,7 +196,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
     const Arrow = dir === "ascending" ? ArrowUp : ArrowDown;
     return (
       <th scope="col" aria-sort={dir} className={cn(table.th, className)}>
-        <button type="button" onClick={() => pressHeading(col)} className="group/th -mx-1 inline-flex min-h-11 items-center gap-1 rounded px-1 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-7">
+        <button type="button" onClick={() => pressHeading(col)} className="group/th -mx-1 inline-flex min-h-11 items-center gap-1 rounded px-1 outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-7">
           {label}
           <Arrow aria-hidden className={cn("size-3.5", dir ? "text-foreground" : "opacity-0 group-hover/th:opacity-60")} />
         </button>
@@ -206,7 +206,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
   const cols = canWrite ? 8 : 7;
   const check = "size-4 accent-[var(--link)]";
   /** A 44px tap area around a small checkbox. */
-  const checkWrap = "grid size-11 shrink-0 cursor-pointer place-items-center lg:size-8";
+  const checkWrap = "grid size-11 shrink-0 cursor-pointer place-items-center lg:pointer-fine:size-8";
 
   return (
     <div className="flex min-w-0 flex-col gap-3">
@@ -229,7 +229,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
       </div>
 
       {/* Count line: what is shown, clear, select all (phones), download */}
-      <div className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-4 gap-y-1 lg:min-h-9">
+      <div className="flex min-h-11 min-w-0 flex-wrap items-center gap-x-4 gap-y-1 lg:pointer-fine:min-h-9">
         <label className="flex min-h-11 min-w-11 cursor-pointer items-center gap-2 type-small font-semibold md:hidden">
           <input type="checkbox" className={check} checked={allShownPicked} onChange={toggleAll} />
           All
@@ -315,7 +315,7 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
                           onClick={() => setOpen(isOpen ? null : r.id)}
                           aria-expanded={isOpen}
                           aria-label={isOpen ? `Hide details for ${r.name}` : `Show details for ${r.name}`}
-                          className="grid size-11 place-items-center rounded-md text-muted-foreground outline-none hover:bg-[var(--ds-hairline)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:size-8"
+                          className="grid size-11 place-items-center rounded-md text-muted-foreground outline-none hover:bg-[var(--ds-hairline)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:size-8"
                         >
                           <ChevronDown className={cn("size-4 transition-transform duration-[var(--ds-state)] motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden />
                         </button>
@@ -409,17 +409,17 @@ export function StudentsTableV2({ rows, cohorts, canWrite, initialCohort = "", i
           {/* The rarer actions, away from the everyday two. Pausing asks first. */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:w-9")} aria-label="More for the selected students" disabled={Boolean(busy)}>
+              <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label="More for the selected students" disabled={Boolean(busy)}>
                 {busy === "lock" || busy === "unlock" ? <Loader2 className="animate-spin" aria-hidden /> : <MoreHorizontal aria-hidden />}
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-52">
-              <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={download}>Download these as a list</DropdownMenuItem>
+              <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={download}>Download these as a list</DropdownMenuItem>
               {canWrite ? (
                 <>
-                  <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => void bulk("unlock")}>Resume sign in</DropdownMenuItem>
+                  <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void bulk("unlock")}>Resume sign in</DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem variant="destructive" className="min-h-11 lg:min-h-9" onSelect={() => void bulk("lock")}>Pause sign in</DropdownMenuItem>
+                  <DropdownMenuItem variant="destructive" className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void bulk("lock")}>Pause sign in</DropdownMenuItem>
                 </>
               ) : null}
             </DropdownMenuContent>

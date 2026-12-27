@@ -21,10 +21,10 @@ import "./admin-v2.css";
 
 /** A text field or dropdown in a filter bar. 44px on touch, 36px with a mouse. */
 export const control =
-  "h-11 min-w-0 rounded-md border border-[var(--ds-field-line,var(--ds-card-line))] bg-background px-3 type-small text-foreground outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:border-foreground/50 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring lg:h-9";
+  "h-11 min-w-0 rounded-md border border-[var(--ds-field-line,var(--ds-card-line))] bg-background px-3 type-small text-foreground outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:border-foreground/50 focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:h-9";
 
 const btnBase =
-  "inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 type-small font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45 lg:h-9 [&_svg]:size-4 [&_svg]:shrink-0";
+  "inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 type-small font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45 lg:pointer-fine:h-9 [&_svg]:size-4 [&_svg]:shrink-0";
 
 /** Buttons. `primary` is the one lime action of a screen; the rest stay quiet. */
 export const btn = {
@@ -87,7 +87,7 @@ export function AdminPage({
           {trail?.length ? (
             <Crumbs items={trail} />
           ) : back ? (
-            <UpLink href={back.href} className="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-8">
+            <UpLink href={back.href} className="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 type-small font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-8">
               <span aria-hidden>←</span> {back.label}
             </UpLink>
           ) : null}
@@ -123,7 +123,7 @@ export function Crumbs({ items }: { items: { label: string; href?: string }[] })
           return (
             <li key={`${i}-${c.label}`} className="inline-flex min-w-0 items-center gap-1">
               {c.href && !last ? (
-                <UpLink href={c.href} className="inline-flex min-h-11 items-center px-1 font-semibold outline-none [overflow-wrap:anywhere] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:min-h-8">
+                <UpLink href={c.href} className="inline-flex min-h-11 items-center px-1 font-semibold outline-none [overflow-wrap:anywhere] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-8">
                   {c.label}
                 </UpLink>
               ) : (
@@ -156,12 +156,12 @@ export function Block({
 }) {
   return (
     <section id={id} className={cn("flex min-w-0 scroll-mt-24 flex-col gap-2", className)}>
-      <div className="flex min-h-11 min-w-0 items-center justify-between gap-4 lg:min-h-0">
+      <div className="flex min-h-11 min-w-0 items-center justify-between gap-4 lg:pointer-fine:min-h-0">
         <h2 className="min-w-0 type-h3 [overflow-wrap:anywhere]">
           {title}
           {count !== undefined && count !== null ? <span className="ml-2 type-small font-medium text-muted-foreground type-num">{count}</span> : null}
         </h2>
-        {action ? <div className="shrink-0 type-small [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center lg:[&>a]:min-h-0">{action}</div> : null}
+        {action ? <div className="shrink-0 type-small [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center lg:pointer-fine:[&>a]:min-h-0">{action}</div> : null}
       </div>
       {children}
     </section>

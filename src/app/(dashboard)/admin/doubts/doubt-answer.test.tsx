@@ -12,14 +12,51 @@ vi.mock("../inbox/actions", () => actions);
 
 import { DoubtAnswer } from "./doubt-answer";
 
-const base = { id: "d1", body: "What is thought broadcast?", topic: "Psychopathology", concern: false, replies: [], canWrite: true, prevHref: null, nextHref: "/admin/doubts/d2?view=open", listHref: "/admin/doubts?view=open", position: 1, total: 4 };
+const base = { id: "d1", viewerId: "a1", body: "What is thought broadcast?", topic: "Psychopathology", concern: false, replies: [], canWrite: true, prevHref: null, nextHref: "/admin/doubts/d2?view=open", listHref: "/admin/doubts?view=open", position: 1, total: 4 };
 const box = () => screen.getByRole("textbox", { name: "Your reply" }) as HTMLTextAreaElement;
 
+/** The stored draft is read just after the page is ready. */
+const ready = () => act(async () => void (await new Promise((r) => setTimeout(r, 5))));
+
 beforeEach(() => {
+  window.localStorage.clear();
   for (const f of [push, refresh, toast, toast.success, toast.error, actions.replyFromInbox, actions.draftDoubtAnswer]) f.mockClear();
 });
 
 describe("answering a doubt inside the admin area", () => {
+  it("a reply is still there after leaving, never in another doubt or for another admin, and gone once sent", async () => {
+    const first = render(<DoubtAnswer {...base} />);
+    await ready();
+    fireEvent.change(box(), { target: { value: "A long answer." } });
+    // The next doubt in the same place: its own empty box.
+    first.rerender(<DoubtAnswer {...base} id="d2" />);
+    await ready();
+    expect(box()).toHaveValue("");
+    first.unmount();
+    const else_ = render(<DoubtAnswer {...base} viewerId="a2" />);
+    await ready();
+    expect(box()).toHaveValue("");
+    else_.unmount();
+    render(<DoubtAnswer {...base} />);
+    await ready();
+    expect(box()).toHaveValue("A long answer.");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Reply and next" })));
+    expect(window.localStorage.length).toBe(0);
+  });
+
+  it("a reply that was not sent keeps its draft, and an AI draft still says so after a reload", async () => {
+    const first = render(<DoubtAnswer {...base} />);
+    await ready();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Draft with AI" })));
+    actions.replyFromInbox.mockResolvedValueOnce({ error: "Too many." });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Reply and next" })));
+    first.unmount();
+    render(<DoubtAnswer {...base} />);
+    await ready();
+    expect(box()).toHaveValue("A drafted answer.");
+    expect(screen.getByText(/AI draft\. Check the facts/)).toBeInTheDocument();
+  });
+
   it("Reply and next sends the answer and opens the next doubt of the same list", async () => {
     render(<DoubtAnswer {...base} />);
     expect(screen.getByRole("button", { name: "Reply and next" })).toBeDisabled();

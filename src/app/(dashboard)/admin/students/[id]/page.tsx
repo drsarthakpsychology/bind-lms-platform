@@ -179,7 +179,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
           ),
         }}
       >
-        {tab === "overview" ? <Overview v2 r={r} details={person.details} doubts={doubts} canWrite={canWrite} editDetails={editDetails} /> : null}
+        {tab === "overview" ? <Overview viewerId={me.id} v2 r={r} details={person.details} doubts={doubts} canWrite={canWrite} editDetails={editDetails} /> : null}
         {tab === "clinic" ? <ClinicTab id={id} cohorts={r?.cohorts ?? []} cohort={sp.cohort} /> : null}
         {tab === "access" ? <AccessTab v2 id={id} email={email} canWrite={canWrite} person={person} r={r} isTest={isTest} /> : null}
         {tab === "activity" ? (
@@ -244,7 +244,7 @@ export default async function StudentProfilePage({ params, searchParams }: { par
         </ul>
       </nav>
 
-      {tab === "overview" ? <Overview r={r} details={person.details} doubts={doubts} canWrite={canWrite} editDetails={editDetails} /> : null}
+      {tab === "overview" ? <Overview viewerId={me.id} r={r} details={person.details} doubts={doubts} canWrite={canWrite} editDetails={editDetails} /> : null}
       {tab === "clinic" ? <ClinicTab id={id} cohorts={r?.cohorts ?? []} cohort={sp.cohort} /> : null}
       {tab === "access" ? <AccessTab id={id} email={email} canWrite={canWrite} person={person} r={r} isTest={Boolean(extra?.is_test)} /> : null}
       {tab === "activity" ? (
@@ -272,7 +272,7 @@ function Stat({ value, label }: { value: React.ReactNode; label: string }) {
 
 type DoubtLine = { id: string; title: string; kind: "doubt" | "complaint"; status: string; createdAt: string; waiting: InboxThread | null };
 
-function Overview({ r, details, doubts, canWrite, v2, editDetails }: { r: Row; details: Record<string, string | null> | null; doubts: DoubtLine[]; canWrite: boolean; v2?: boolean; editDetails: React.ReactNode }) {
+function Overview({ r, viewerId, details, doubts, canWrite, v2, editDetails }: { r: Row; viewerId: string; details: Record<string, string | null> | null; doubts: DoubtLine[]; canWrite: boolean; v2?: boolean; editDetails: React.ReactNode }) {
   if (v2) {
     return (
       <OverviewV2
@@ -285,7 +285,7 @@ function Overview({ r, details, doubts, canWrite, v2, editDetails }: { r: Row; d
           when: agoLabel(d.createdAt),
           quote: d.kind === "complaint" ? null : d.waiting?.followUp || d.waiting?.body || null,
           quoteIsReply: Boolean(d.waiting?.followUp),
-          reply: d.waiting && d.kind !== "complaint" ? <InlineReply target="doubt" id={d.id} label={`Reply to ${d.title}`} canWrite={canWrite} /> : undefined,
+          reply: d.waiting && d.kind !== "complaint" ? <InlineReply target="doubt" id={d.id} viewerId={viewerId} label={`Reply to ${d.title}`} canWrite={canWrite} /> : undefined,
         }))}
         progress={{ done: r?.lecturesDone ?? 0, available: r?.lecturesAvailable ?? 0, pct: progressPct(r?.lecturesDone ?? 0, r?.lecturesAvailable ?? 0) }}
         week={hm(r?.min7 ?? 0)}
@@ -317,7 +317,7 @@ function Overview({ r, details, doubts, canWrite, v2, editDetails }: { r: Row; d
                   <span className="text-caption text-muted-foreground">{d.kind === "complaint" ? "Private concern · " : ""}{agoLabel(d.createdAt)}</span>
                 </div>
                 {d.kind === "complaint" ? null : d.waiting?.followUp ? <p className="line-clamp-3 border-l-4 border-link pl-3 text-small whitespace-pre-line break-words">{d.waiting.followUp}</p> : d.waiting?.body ? <p className="line-clamp-3 text-small whitespace-pre-line break-words text-muted-foreground">{d.waiting.body}</p> : null}
-                {d.waiting && d.kind !== "complaint" ? <InlineReply target="doubt" id={d.id} label={`Reply to ${d.title}`} canWrite={canWrite} /> : null}
+                {d.waiting && d.kind !== "complaint" ? <InlineReply target="doubt" id={d.id} viewerId={viewerId} label={`Reply to ${d.title}`} canWrite={canWrite} /> : null}
               </li>
             ))}
           </ul>

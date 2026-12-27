@@ -137,7 +137,8 @@ export function MonthView({ first, opd, today, day: asked, load }: { first: Clin
           </span>
         </p>
       </div>
-      <div aria-live="polite" className="min-w-0">
+      {/* The "Next class" tile comes here: the day under the month. */}
+      <div id="clinic-day" aria-live="polite" className="min-w-0 scroll-mt-24">
         {opdLine ? (
           <p className="pb-2 type-body">
             <Link href="/opd" className="font-semibold text-link underline-offset-4 hover:underline">

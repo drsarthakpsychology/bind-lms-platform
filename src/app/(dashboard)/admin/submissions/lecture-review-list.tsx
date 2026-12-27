@@ -87,7 +87,7 @@ export function LectureReviewList({ rows, canWrite, maxMarks, notReady }: { rows
     <div className="flex min-w-0 flex-col gap-2">
       {canWrite && tickable.length > 0 ? (
         <div className="sticky top-[var(--top-h)] z-[3] flex min-w-0 flex-wrap items-center gap-2 border-b border-[var(--ds-hairline)] bg-background py-2">
-          <label className="inline-flex min-h-11 items-center gap-2 type-small font-semibold lg:min-h-9">
+          <label className="inline-flex min-h-11 items-center gap-2 type-small font-semibold lg:pointer-fine:min-h-9">
             <input
               type="checkbox"
               className="size-4 accent-[var(--link)]"
@@ -309,7 +309,7 @@ function ReviewRowItem({ row, accepting = false, canWrite, maxMarks, notReady, t
               {panel === "redo" || panel === "reopen" ? (
                 <div className="flex min-w-0 flex-wrap gap-1.5" role="group" aria-label="Quick notes">
                   {REDO_NOTES.map((n) => (
-                    <button key={n} type="button" className={cn(btn.quiet, "h-auto min-h-11 whitespace-normal py-1.5 text-left lg:min-h-9", note === n && "border-foreground")} aria-pressed={note === n} onClick={() => setNote(n)}>
+                    <button key={n} type="button" className={cn(btn.quiet, "h-auto min-h-11 whitespace-normal py-1.5 text-left lg:pointer-fine:min-h-9", note === n && "border-foreground")} aria-pressed={note === n} onClick={() => setNote(n)}>
                       {n}
                     </button>
                   ))}

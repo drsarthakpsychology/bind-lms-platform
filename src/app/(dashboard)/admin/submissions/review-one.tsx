@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { useGoUp } from "@/components/navigation/way-back";
+import { UnsentWords } from "@/components/admin/unsent-words";
 import { QueueNav } from "@/components/admin/queue-nav";
+import { useDraft } from "@/lib/hooks/use-draft";
 import { cn } from "@/lib/utils";
 import { Empty, Field, Status, btn, control, link } from "../_v2/kit";
 import { MoreMenu } from "../_v2/more-menu";
@@ -33,6 +35,7 @@ const previewable = (f: FileRef) => f.format === "pdf" || ["png", "jpg", "jpeg",
 
 export function ReviewOne({
   id,
+  viewerId,
   status,
   text,
   details = null,
@@ -53,6 +56,8 @@ export function ReviewOne({
   left,
 }: {
   id: string;
+  /** Who is signed in: a draft belongs to one admin, also on a shared computer. */
+  viewerId: string;
   status: St;
   text: string | null;
   /** The mark when the text may name a patient. */
@@ -78,8 +83,13 @@ export function ReviewOne({
   const router = useRouter();
   const goUp = useGoUp();
   const [shown, setShown] = React.useState<St>(status);
-  const [words, setWords] = React.useState(feedback ?? "");
-  const [marks, setMarks] = React.useState(score?.toString() ?? "");
+  // Kept on this device until the decision is saved. Work sent again is a new check, so it starts with no old note.
+  // When the saved note or marks changed since (another phone, another admin), the saved ones show and the draft is offered.
+  const startedFrom = JSON.stringify([feedback ?? "", score]);
+  const noteDraft = useDraft(`admin-review-note:${viewerId}:${id}:${redoCount}`, feedback ?? "", { startedFrom });
+  const { value: words, setValue: setWords, clear: clearWords } = noteDraft;
+  const marksDraft = useDraft(`admin-review-marks:${viewerId}:${id}:${redoCount}`, score?.toString() ?? "", { startedFrom });
+  const { value: marks, setValue: setMarks, clear: clearMarks } = marksDraft;
   const [busy, setBusy] = React.useState<null | "accept" | "redo" | "reject">(null);
   const [error, setError] = React.useState<string | null>(null);
   const noteBox = React.useRef<HTMLTextAreaElement>(null);
@@ -134,6 +144,8 @@ export function ReviewOne({
       setError(`Not saved. ${res.error}`);
       return;
     }
+    clearWords();
+    clearMarks();
     toast.success(kind === "accept" ? "Accepted." : kind === "redo" ? "Asked to do it again." : "Marked not accepted.");
     // The next one takes this one's place, so Back is always the list. After the last one: the list.
     if (nextWaitingHref) router.replace(nextWaitingHref);
@@ -201,9 +213,10 @@ export function ReviewOne({
 
         {canWrite && waiting ? (
           <div className="flex min-w-0 flex-col gap-3">
+            <UnsentWords title="Your unsent words" parts={[{ draft: noteDraft }, { draft: marksDraft, label: "Marks" }]} />
             <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_6rem] gap-3">
               <Field label="Note for the student" hint="Optional when you accept. Needed for do it again and not accepted.">
-                <textarea ref={noteBox} rows={3} maxLength={2000} value={words} onChange={(e) => { setWords(e.target.value); if (error) setError(null); }} className={cn(control, "h-auto min-h-24 py-2 text-base md:text-sm lg:h-auto")} />
+                <textarea ref={noteBox} rows={3} maxLength={2000} value={words} onChange={(e) => { setWords(e.target.value); if (error) setError(null); }} className={cn(control, "h-auto min-h-24 py-2 text-base md:text-sm lg:pointer-fine:h-auto")} />
               </Field>
               <Field label="Marks">
                 <input type="number" inputMode="numeric" min={0} step={1} value={marks} onChange={(e) => setMarks(e.target.value)} className={control} />
@@ -211,7 +224,7 @@ export function ReviewOne({
             </div>
             <div role="group" aria-label="Quick notes" className="flex min-w-0 flex-wrap gap-1.5">
               {REDO_NOTES.map((n) => (
-                <button key={n} type="button" aria-pressed={words === n} onClick={() => { setWords(n); setError(null); }} className={cn(btn.quiet, "h-auto min-h-11 max-w-full shrink justify-start whitespace-normal py-1.5 text-left lg:h-auto lg:min-h-9", words === n && "border-foreground")}>
+                <button key={n} type="button" aria-pressed={words === n} onClick={() => { setWords(n); setError(null); }} className={cn(btn.quiet, "h-auto min-h-11 max-w-full shrink justify-start whitespace-normal py-1.5 text-left lg:pointer-fine:h-auto lg:pointer-fine:min-h-9", words === n && "border-foreground")}>
                   {n}
                 </button>
               ))}

@@ -40,7 +40,10 @@ export function nextClass(sessions: readonly ClinicMySession[], now: number): Cl
 
 export type DateTile = { big: string; day: string; time: string; line: string | null; now: boolean };
 
-export function classTile(s: ClinicMySession | null, today: string): (DateTile & { title: string }) | null {
+/** `href` opens that day in the month on the Clinic page. */
+export type ClassTile = DateTile & { title: string; href: string };
+
+export function classTile(s: ClinicMySession | null, today: string): ClassTile | null {
   if (!s) return null;
   const where = s.kind === "online_class" || s.onlineLink ? "Online" : s.place;
   return {
@@ -48,6 +51,7 @@ export function classTile(s: ClinicMySession | null, today: string): (DateTile &
     day: weekday(s.date),
     time: timeRange(s.start, s.end),
     title: s.title || "Class",
+    href: `/clinic?day=${s.date}#clinic-day`,
     line: s.my.status === "on_leave" ? "You are on leave" : (where ?? null),
     now: s.date === today,
   };

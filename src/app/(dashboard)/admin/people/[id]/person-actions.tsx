@@ -62,7 +62,7 @@ export function PersonActions({ email, name, stage, followUp, isStudent, v2 = fa
         <p className={v2 ? "type-small font-semibold" : "text-eyebrow text-muted-foreground"}>Log what happened</p>
         <div role="group" aria-label="Type" className="flex flex-wrap gap-1.5">
           {KINDS.map((k) => (
-            <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)} className={v2 ? cn("h-11 cursor-pointer rounded-md border px-3 type-small font-semibold lg:h-9", kind === k.id ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] hover:bg-[var(--ds-tint)]") : cn("h-8 cursor-pointer rounded-full border-2 border-foreground px-3 text-xs font-bold", kind === k.id ? "bg-brand text-brand-foreground" : "bg-card")}>
+            <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)} className={v2 ? cn("h-11 cursor-pointer rounded-md border px-3 type-small font-semibold lg:pointer-fine:h-9", kind === k.id ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] hover:bg-[var(--ds-tint)]") : cn("h-8 cursor-pointer rounded-full border-2 border-foreground px-3 text-xs font-bold", kind === k.id ? "bg-brand text-brand-foreground" : "bg-card")}>
               {k.label}
             </button>
           ))}

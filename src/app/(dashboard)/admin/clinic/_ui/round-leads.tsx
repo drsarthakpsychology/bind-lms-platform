@@ -46,7 +46,7 @@ export function RoundLeads({ data, patch, canWrite }: { data: ClinicRoundAdmin; 
             <ul className="grid min-w-0 grid-cols-1 gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
               {shown.map((p) => (
                 <li key={p.userId} className="min-w-0">
-                  <label className="flex min-h-11 min-w-0 cursor-pointer items-center gap-3 lg:min-h-9">
+                  <label className="flex min-h-11 min-w-0 cursor-pointer items-center gap-3 lg:pointer-fine:min-h-9">
                     <input
                       type="checkbox"
                       checked={leads.includes(p.userId)}

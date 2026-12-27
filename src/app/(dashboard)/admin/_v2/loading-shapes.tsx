@@ -38,7 +38,7 @@ export function AdminShape({
         <header aria-hidden className="flex min-w-0 flex-col gap-3 md:flex-row md:items-end md:justify-between md:gap-6">
           <div className="min-w-0 space-y-1">
             {back ? (
-              <span className="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 type-small font-semibold text-muted-foreground lg:min-h-8">
+              <span className="-ml-1 inline-flex min-h-11 items-center gap-1 px-1 type-small font-semibold text-muted-foreground lg:pointer-fine:min-h-8">
                 <span>←</span> {back}
               </span>
             ) : null}
@@ -48,7 +48,7 @@ export function AdminShape({
           {actions ? (
             <div className="flex min-w-0 flex-wrap items-center gap-2 md:shrink-0">
               {Array.from({ length: actions }).map((_, i) => (
-                <Bone key={i} className="h-11 rounded-md lg:h-9" style={{ width: `${[8, 9.5, 7][i % 3]}rem` }} />
+                <Bone key={i} className="h-11 rounded-md lg:pointer-fine:h-9" style={{ width: `${[8, 9.5, 7][i % 3]}rem` }} />
               ))}
             </div>
           ) : null}
@@ -63,7 +63,7 @@ export function AdminShape({
 export function BlockShape({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <div aria-hidden className="flex min-h-11 min-w-0 items-center lg:min-h-0">
+      <div aria-hidden className="flex min-h-11 min-w-0 items-center lg:pointer-fine:min-h-0">
         {title ? <p className="type-h3 [overflow-wrap:anywhere]">{title}</p> : <Bone className="h-5 w-32" />}
       </div>
       {children}
@@ -104,9 +104,9 @@ export function FiguresShape({ n = 4 }: { n?: number }) {
 export function ControlsShape({ n = 3, search = false }: { n?: number; search?: boolean }) {
   return (
     <div aria-hidden className="flex min-w-0 flex-wrap gap-2">
-      {search ? <Bone className="h-11 w-full rounded-md sm:w-64 lg:h-9" /> : null}
+      {search ? <Bone className="h-11 w-full rounded-md sm:w-64 lg:pointer-fine:h-9" /> : null}
       {Array.from({ length: n }).map((_, i) => (
-        <Bone key={i} className="h-11 rounded-md lg:h-9" style={{ width: `${[8, 7, 9][i % 3]}rem` }} />
+        <Bone key={i} className="h-11 rounded-md lg:pointer-fine:h-9" style={{ width: `${[8, 7, 9][i % 3]}rem` }} />
       ))}
     </div>
   );
@@ -148,9 +148,9 @@ export function RowsShape({ n = 6, sub = true, lead = false }: { n?: number; sub
 export function DayShape() {
   return (
     <div aria-hidden className="flex min-w-0 items-center gap-2">
-      <Bone className="size-11 rounded-md lg:size-9" />
-      <Bone className="h-11 w-44 rounded-md lg:h-9" />
-      <Bone className="size-11 rounded-md lg:size-9" />
+      <Bone className="size-11 rounded-md lg:pointer-fine:size-9" />
+      <Bone className="h-11 w-44 rounded-md lg:pointer-fine:h-9" />
+      <Bone className="size-11 rounded-md lg:pointer-fine:size-9" />
     </div>
   );
 }

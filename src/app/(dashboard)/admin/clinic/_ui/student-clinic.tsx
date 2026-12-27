@@ -31,7 +31,7 @@ export function StudentClinic({ d, cohorts }: { d: ClinicStudentDetail; cohorts?
               key={c.id}
               href={c.href}
               aria-current={c.id === d.cohortId ? "page" : undefined}
-              className="inline-flex h-11 items-center rounded-full border border-[var(--ds-card-line)] px-3.5 type-small font-semibold outline-none hover:border-foreground/60 focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-foreground aria-[current=page]:bg-foreground aria-[current=page]:text-background lg:h-8"
+              className="inline-flex h-11 items-center rounded-full border border-[var(--ds-card-line)] px-3.5 type-small font-semibold outline-none hover:border-foreground/60 focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:border-foreground aria-[current=page]:bg-foreground aria-[current=page]:text-background lg:pointer-fine:h-8"
             >
               {c.name}
             </Link>
@@ -75,10 +75,10 @@ export function StudentClinic({ d, cohorts }: { d: ClinicStudentDetail; cohorts?
               ]}
             />
             <p className="flex min-w-0 flex-wrap items-center gap-x-4 type-small">
-              <Link href={`/admin/clinic/allowances${q}&student=${r.userId}`} className={`${link} inline-flex min-h-11 items-center lg:min-h-0`}>
+              <Link href={`/admin/clinic/allowances${q}&student=${r.userId}`} className={`${link} inline-flex min-h-11 items-center lg:pointer-fine:min-h-0`}>
                 Change leaves
               </Link>
-              <Link href={`/admin/clinic/requests${q}`} className={`${link} inline-flex min-h-11 items-center lg:min-h-0`}>
+              <Link href={`/admin/clinic/requests${q}`} className={`${link} inline-flex min-h-11 items-center lg:pointer-fine:min-h-0`}>
                 Requests
               </Link>
               <DownloadText text={studentClinicCsv(d)} filename={`clinic-${(r.roll ?? r.name ?? "student").replace(/[^\w-]+/g, "-").toLowerCase()}.csv`}>

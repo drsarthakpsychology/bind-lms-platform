@@ -256,6 +256,7 @@ export default async function MailPage({
       folder === "compose" ? (
         <ComposeTab
           v2
+          viewerId={adminProfile.id}
           adminEmail={adminProfile?.email ?? ""}
           initialTo={sp.to ? sp.to.split(",").filter(Boolean) : []}
           templates={EMAIL_TEMPLATES.map((t) => ({ id: t.id, label: t.label, defaultSubject: t.defaultSubject, hint: t.hint }))}
@@ -373,7 +374,8 @@ export default async function MailPage({
             <div className="p-4 sm:p-6">
               <h1 className="mb-4 text-h1">New email</h1>
               <ComposeTab
-                adminEmail={adminProfile?.email ?? ""}
+                viewerId={adminProfile.id}
+          adminEmail={adminProfile?.email ?? ""}
                 initialTo={sp.to ? sp.to.split(",").filter(Boolean) : []}
                 templates={EMAIL_TEMPLATES.map((t) => ({ id: t.id, label: t.label, defaultSubject: t.defaultSubject, hint: t.hint }))}
               />

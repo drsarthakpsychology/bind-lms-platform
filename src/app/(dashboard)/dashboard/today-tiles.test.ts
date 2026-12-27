@@ -18,7 +18,7 @@ describe("Today tiles", () => {
     const list = [s({ id: "later", date: "2026-12-27" }), s({ id: "opd", kind: "opd_morning" }), s({ id: "off", status: "cancelled" }), s({ id: "over", start: "07:00", end: "09:00" }), s({ id: "next" })];
     expect(nextClass(list, NOW)?.id).toBe("next");
     expect(nextClass(list.slice(1, 4), NOW)).toBeNull();
-    expect(classTile(s({ date: "2026-12-27" }), "2026-12-26")).toMatchObject({ big: "Tomorrow", day: "Sunday", time: "10 am to 1 pm", line: "College" });
+    expect(classTile(s({ date: "2026-12-27" }), "2026-12-26")).toMatchObject({ big: "Tomorrow", day: "Sunday", time: "10 am to 1 pm", line: "College", href: "/clinic?day=2026-12-27#clinic-day" });
   });
   it("OPD: today, then the next planned day, then plain words, then nothing", () => {
     expect(opdTile(today({ opd: { batch: "morning", start: "11:00", end: "14:00" } }), plan(), "Team Cortex", null)).toMatchObject({ kind: "day", big: "Today", now: true, line: "Team Cortex" });

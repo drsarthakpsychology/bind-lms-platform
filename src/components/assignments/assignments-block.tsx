@@ -21,9 +21,8 @@ async function load(profile: Profile): Promise<{ items: DueItem[]; tasks: Record
 }
 
 /**
- * The Today page's Assignments block. Place it once:
- *   <Suspense fallback={null}><AssignmentsBlock profile={profile} /></Suspense>
- * It shows nothing when there is nothing, and never breaks the page.
+ * The Today page's Assignments block. The page starts it with everything else
+ * and keeps its place free (AssignmentsBones). It shows nothing when there is nothing, and never breaks the page.
  */
 export async function AssignmentsBlock({ profile }: { profile: Profile }) {
   const data = await load(profile).catch((e: unknown) => {

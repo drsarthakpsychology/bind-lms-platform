@@ -63,7 +63,7 @@ export function StudentProfileV2({ head, tabs, tab, children }: { head: ProfileH
         <span className="flex min-w-0 flex-wrap gap-1">
           {p.cohorts.length ? (
             p.cohorts.map((c) => (
-              <Link key={c.id} href={`/admin/cohorts/${c.id}`} className="inline-flex min-h-11 items-center rounded outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:min-h-0">
+              <Link key={c.id} href={`/admin/cohorts/${c.id}`} className="inline-flex min-h-11 items-center rounded outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-0">
                 <Tag>{c.name}</Tag>
               </Link>
             ))
@@ -147,7 +147,7 @@ export function OverviewV2({
                 <li key={d.id} className="flex min-w-0 flex-col gap-2 py-3">
                   <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
                     {d.complaint ? <ShieldAlert className="size-4 shrink-0 text-status-alert-fg" aria-hidden /> : null}
-                    <Link href={`/admin/doubts/${d.id}`} className="inline-flex min-h-11 min-w-0 items-center lg:min-h-0 type-body font-semibold underline-offset-4 outline-none hover:underline focus-visible:underline [overflow-wrap:anywhere]">
+                    <Link href={`/admin/doubts/${d.id}`} className="inline-flex min-h-11 min-w-0 items-center lg:pointer-fine:min-h-0 type-body font-semibold underline-offset-4 outline-none hover:underline focus-visible:underline [overflow-wrap:anywhere]">
                       {d.title}
                     </Link>
                     <Status tone={d.statusTone}>{d.statusLabel}</Status>
@@ -449,7 +449,7 @@ export function MessagesV2({ mails, replies, notes, pipelineHref }: { mails: Mai
             <MailList rows={replies} empty="" />
           </Block>
         ) : null}
-        <Link href={pipelineHref} className={cn(link, "inline-flex min-h-11 items-center type-small lg:min-h-0")}>
+        <Link href={pipelineHref} className={cn(link, "inline-flex min-h-11 items-center type-small lg:pointer-fine:min-h-0")}>
           Pipeline record (calls, WhatsApp, notes)
         </Link>
       </div>
