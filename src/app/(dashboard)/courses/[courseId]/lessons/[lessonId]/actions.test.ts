@@ -24,7 +24,7 @@ vi.mock("@/lib/rate-limit", () => ({ rateLimit: h.limit }));
 
 vi.mock("@/lib/auth/guards", () => ({ requireSession: async () => h.profile }));
 vi.mock("@/lib/course/complete", () => ({ completionBlock: h.block }));
-vi.mock("@/lib/enrollment", () => ({ canAccessLesson: h.access }));
+vi.mock("@/lib/enrollment", () => ({ canSaveLessonProgress: h.access }));
 vi.mock("@/lib/storage-verify", () => ({
   verifyObjectExists: h.verified,
   checkObject: async (bucket: string, path: string) => {

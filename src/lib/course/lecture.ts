@@ -4,6 +4,7 @@ import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { canAccessLesson } from "@/lib/enrollment";
 import { loadStudentAccess } from "@/lib/cohorts/access";
 import { canWatch, filterLessons } from "@/lib/cohorts/rules";
+import { lessonClosed } from "@/lib/course/lesson-open";
 import { lectureNeighbours } from "@/lib/course/lecture-order";
 import { taskDb, taskForLessonAfterGate, type AssignmentView } from "@/lib/course/assignment";
 
@@ -58,6 +59,8 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export async function loadLecture(profile: Profile, lessonId: string): Promise<LectureLoad> {
   if (!UUID_RE.test(lessonId)) return { ok: false, reason: "not_found" };
   const gate = await canAccessLesson(lessonId);
+  // Theirs, but not open: "coming soon" is locked, a hidden one does not exist.
+  if (gate.closed) return { ok: false, reason: gate.closed === "live" ? "locked" : "not_found" };
   if (!gate.ok || !gate.courseId) return { ok: false, reason: gate.courseId ? "forbidden" : "not_found" };
   const courseId = gate.courseId;
   const isAdmin = profile.role === "admin";
@@ -66,7 +69,7 @@ export async function loadLecture(profile: Profile, lessonId: string): Promise<L
   const [{ data: lesson }, { data: course }, { data: courseLessonsAll }, { data: progress }] = await Promise.all([
     supabase.from("lessons").select("id, title, description, requires_assignment, course_id, video_storage_path, status, week").eq("id", lessonId).single(),
     supabase.from("courses").select("id, title").eq("id", courseId).single(),
-    supabase.from("lessons").select("id, title, order_index, video_storage_path, week").eq("course_id", courseId).order("order_index", { ascending: true }),
+    supabase.from("lessons").select("id, title, order_index, video_storage_path, week, status").eq("course_id", courseId).order("order_index", { ascending: true }),
     supabase.from("progress").select("watched_seconds, is_completed").eq("user_id", profile.id).eq("lesson_id", lessonId).maybeSingle(),
   ]);
 
@@ -90,8 +93,8 @@ export async function loadLecture(profile: Profile, lessonId: string): Promise<L
   ]);
 
   const courseLessons = filterLessons(access, courseLessonsAll ?? [], true, isAdmin);
-  const visibleLessonIds = new Set(courseLessons.map((l) => l.id));
-  // Only this course's materials, and only those of lectures this person can see.
+  const visibleLessonIds = new Set(courseLessons.filter((l) => isAdmin || !lessonClosed(l.status)).map((l) => l.id));
+  // Only this course's materials, and only those of lectures this person can see and that are open.
   const materials = ((materialsAll ?? []) as (LectureMaterial & { course_id?: string | null })[])
     .filter((m) => m.course_id === courseId || m.lesson_id === lessonId)
     .filter((m) => !m.lesson_id || m.lesson_id === lessonId || visibleLessonIds.has(m.lesson_id))

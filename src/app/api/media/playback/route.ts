@@ -61,12 +61,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Too many requests. Slow down." }, { status: 429 });
   }
 
-  // Enrollment + publish re-check at request time (admin bypasses). A
+  // Enrollment + publish + "open now" re-check at request time (admin bypasses). A
   // non-enrolled authenticated user gets nothing, even if they know the lesson
   // id: this closes the gap where video URLs were gated on publish only.
   if (!access.ok || !access.profile) {
     return NextResponse.json(
-      { error: access.ok ? "Not authorized." : "This course isn't available to you." },
+      { error: access.ok ? "Not authorized." : access.closed ? "This lecture isn't open yet." : "This course isn't available to you." },
       { status: 403 },
     );
   }

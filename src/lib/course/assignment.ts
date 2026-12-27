@@ -362,7 +362,7 @@ export async function loadAssignment(profile: Profile, assignmentId: string): Pr
   if (profile.role !== "admin") {
     // Hidden: does not exist for a student. Live: locked until it is unlocked (as loadLecture).
     if (!row.is_published || !course?.is_published || lesson?.status === "hidden" || lesson?.status === "live") return null;
-    const may = await mayOpenCourseContent(profile, { courseId: lesson?.course_id ?? "", coursePublished: true, lessonId: row.lesson_id });
+    const may = await mayOpenCourseContent(profile, { courseId: lesson?.course_id ?? "", coursePublished: true, lessonId: row.lesson_id, lessonStatus: lesson?.status ?? null });
     if (may !== true) return null;
   }
   return finishTask(db, row, lesson?.course_id ?? "", profile.id);

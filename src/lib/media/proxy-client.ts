@@ -2,6 +2,7 @@ import "server-only";
 
 import { loadStudentAccess } from "@/lib/cohorts/access";
 import { canWatch, usesCohorts } from "@/lib/cohorts/rules";
+import { lessonClosed, seesClosedLessons } from "@/lib/course/lesson-open";
 import { createAdminClient, createClient } from "@/lib/supabase/server";
 
 /**
@@ -113,9 +114,8 @@ export async function authorizeAndResolveLesson(opts: {
   lessonId: string;
   /**
    * The mobile app's video requests carry no cookie, so there is no user
-   * client: read with the service role instead. Row level security then does
-   * not hide lectures, so the lecture's own status is checked here (a
-   * `hidden` or not-yet-live lecture is refused for students).
+   * client: read with the service role instead. The lecture's own status is
+   * checked below for both doors (row level security does not look at it).
    */
   serviceRole?: boolean;
 }): Promise<{ authorized: boolean; resolved: ResolvedStream | null; /** The check could not be made (a passing database fault): refuse this request, remember nothing. */ retry?: true }> {
@@ -132,8 +132,8 @@ export async function authorizeAndResolveLesson(opts: {
     // PGRST116: the database answered, and there is no such lecture. Any other error: it did not answer.
     return lessonErr && lessonErr.code !== "PGRST116" ? COULD_NOT_CHECK : { authorized: false, resolved: null };
   }
-  const lessonStatus = lesson.status as string | null;
-  if (opts.serviceRole && opts.role !== "admin" && opts.role !== "view_admin" && (lessonStatus === "hidden" || lessonStatus === "live")) {
+  // Hidden, scheduled or coming soon: nothing for a student, on the website and in the app.
+  if (!seesClosedLessons(opts.role) && lessonClosed(lesson.status)) {
     return { authorized: false, resolved: null };
   }
 

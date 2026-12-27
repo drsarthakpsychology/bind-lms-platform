@@ -1,6 +1,7 @@
 import "server-only";
 import type { Profile } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { lessonClosed } from "@/lib/course/lesson-open";
 import { canWatch, filterLessons, type StudentAccess } from "@/lib/cohorts/rules";
 
 /**
@@ -29,10 +30,10 @@ type HandoutRow = { lesson_id: string | null; course_id: string | null };
  *  - `allowed`: may they open this lecture at all (same rule as canAccessLesson);
  *  - `lessons`: the picker and Previous / Next (only lectures they may open);
  *  - `handouts`: this course's handouts that are course-wide, or tied to a
- *    lecture they may open. Nothing else is passed on (no url or storage path
+ *    lecture they may open and that is open now. Nothing else is passed on (no url or storage path
  *    of a handout they may not open).
  */
-export function lecturePageView<L extends { id: string }, M extends HandoutRow>(input: {
+export function lecturePageView<L extends { id: string; status?: string | null }, M extends HandoutRow>(input: {
   access: StudentAccess;
   oldRule: boolean;
   isAdmin: boolean;
@@ -44,12 +45,13 @@ export function lecturePageView<L extends { id: string }, M extends HandoutRow>(
   const { access, oldRule, isAdmin, courseId, lessonId } = input;
   const allowed = canWatch(access, lessonId, oldRule, isAdmin);
   const lessons = filterLessons(access, input.lessons, oldRule, isAdmin);
-  const open = new Set(lessons.map((l) => l.id));
+  const open = new Set(lessons.filter((l) => isAdmin || !lessonClosed(l.status)).map((l) => l.id));
   const handouts = input.handouts.filter((m) => m.course_id === courseId && (!m.lesson_id || open.has(m.lesson_id)));
   return { allowed, lessons, handouts: allowed ? handouts : [] };
 }
 
 /** May this person open a handout tied to this lecture (or a course-wide one)? For the handout page's own list. */
-export function handoutOpen(access: StudentAccess, oldRule: boolean, isAdmin: boolean, lessonId: string | null): boolean {
+export function handoutOpen(access: StudentAccess, oldRule: boolean, isAdmin: boolean, lessonId: string | null, status?: string | null): boolean {
+  if (lessonId && !isAdmin && lessonClosed(status)) return false;
   return !lessonId || canWatch(access, lessonId, oldRule, isAdmin);
 }

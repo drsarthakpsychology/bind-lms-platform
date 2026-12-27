@@ -172,10 +172,11 @@ export async function loadCourseOverview(
     };
   });
 
+  const handoutLessonIds = isAdmin ? visibleLessonIds : new Set(openLessonIds);
   const courseMaterialsByWeek = new Map<number, typeof courseMaterials>();
   for (const m of courseMaterials ?? []) {
-    // Materials on a lecture this person can't watch stay hidden too.
-    if (m.lesson_id && !visibleLessonIds.has(m.lesson_id)) continue;
+    // Materials on a lecture this person can't watch, or that is not open yet, stay hidden too.
+    if (m.lesson_id && !handoutLessonIds.has(m.lesson_id)) continue;
     const mWeek = (m as { week?: number }).week ?? 1;
     const list = courseMaterialsByWeek.get(mWeek) ?? [];
     list.push(m);

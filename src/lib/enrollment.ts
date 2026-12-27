@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/auth/guards";
 import { createClient } from "@/lib/supabase/server";
 import { loadStudentAccess } from "@/lib/cohorts/access";
 import { canWatch, usesCohorts } from "@/lib/cohorts/rules";
+import { lessonClosed, seesClosedLessons, type LessonClosed } from "@/lib/course/lesson-open";
 import { isTransient } from "@/lib/save/retry";
 
 /**
@@ -28,17 +29,38 @@ export type EnrolledCheck = {
 /**
  * Is the caller (a) signed in and (b) admin, or enrolled in the course that
  * owns the given lesson? Returns the profile when ok, plus the course id.
+ *
+ * For a student the lecture must also be open now: a hidden, scheduled or
+ * "coming soon" one answers no, with `closed` when it is theirs and only not
+ * open. Use this for anything that plays or shows the lecture.
  */
-export async function canAccessLesson(
-  lessonId: string,
-): Promise<{ ok: boolean; profile: Awaited<ReturnType<typeof requireSession>>; courseId?: string; /** Not decided: a read failed for a passing reason. */ retry?: boolean }> {
+export async function canAccessLesson(lessonId: string): Promise<LessonAccess & { closed?: LessonClosed }> {
+  const { status, ...mine } = await lessonIsMine(lessonId);
+  const closed = lessonClosed(status);
+  if (!mine.ok || !closed || seesClosedLessons(mine.profile?.role)) return mine;
+  return { ...mine, ok: false, closed };
+}
+
+/**
+ * The same question without "is it open now": only for saving what a student
+ * already did (progress). A lecture closed again after they watched it must
+ * not lose their work. Never for playing or showing anything.
+ */
+export async function canSaveLessonProgress(lessonId: string): Promise<LessonAccess> {
+  const { ok, profile, courseId, retry } = await lessonIsMine(lessonId);
+  return { ok, profile, courseId, ...(retry ? { retry } : {}) };
+}
+
+export type LessonAccess = { ok: boolean; profile: Awaited<ReturnType<typeof requireSession>>; courseId?: string; /** Not decided: a read failed for a passing reason. */ retry?: boolean };
+
+async function lessonIsMine(lessonId: string): Promise<LessonAccess & { status?: unknown }> {
   const profile = await requireSession();
   if (!profile) return { ok: false, profile: null };
 
   const supabase = await createClient();
   const { data: lesson, error: lessonErr } = await supabase
     .from("lessons")
-    .select("course_id, courses(is_published)")
+    .select("course_id, status, courses(is_published)")
     .eq("id", lessonId)
     .single();
 
@@ -46,26 +68,27 @@ export async function canAccessLesson(
 
   const course = Array.isArray(lesson.courses) ? lesson.courses[0] : lesson.courses;
   const courseId = lesson.course_id;
+  const status = lesson.status as unknown;
 
   // Admin can do anything.
-  if (profile.role === "admin") return { ok: true, profile, courseId };
+  if (profile.role === "admin") return { ok: true, profile, courseId, status };
 
   // Cohorts: a member may watch only lectures shared with their cohort (or
   // given to them). People in no cohort keep the old rules below.
   const access = await loadStudentAccess(profile.id);
-  if (access.grantedLessonIds.has(lessonId) && course?.is_published) return { ok: true, profile, courseId };
+  if (access.grantedLessonIds.has(lessonId) && course?.is_published) return { ok: true, profile, courseId, status };
   if (usesCohorts(access)) {
-    return { ok: Boolean(course?.is_published) && canWatch(access, lessonId, false), profile, courseId };
+    return { ok: Boolean(course?.is_published) && canWatch(access, lessonId, false), profile, courseId, status };
   }
 
   // Lecture-only scope: every published lesson is the whole surface, no
   // enrollment gate (these accounts aren't on a course roster).
   if (profile.scope === "lectures_only") {
-    return { ok: Boolean(course?.is_published), profile, courseId };
+    return { ok: Boolean(course?.is_published), profile, courseId, status };
   }
 
   // Student: course must be published AND they must be enrolled.
-  if (!course?.is_published) return { ok: false, profile, courseId };
+  if (!course?.is_published) return { ok: false, profile, courseId, status };
 
   const { data: enrollment, error: enrolErr } = await supabase
     .from("course_enrollments")
@@ -74,9 +97,9 @@ export async function canAccessLesson(
     .eq("course_id", courseId)
     .maybeSingle();
 
-  if (!enrollment) return { ok: false, profile, courseId, ...(isTransient(enrolErr) ? { retry: true } : {}) };
+  if (!enrollment) return { ok: false, profile, courseId, status, ...(isTransient(enrolErr) ? { retry: true } : {}) };
 
-  return { ok: true, profile, courseId };
+  return { ok: true, profile, courseId, status };
 }
 
 /**
