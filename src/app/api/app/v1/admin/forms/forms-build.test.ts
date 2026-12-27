@@ -3,7 +3,7 @@ import { G, resetGuard } from "@/lib/app-api/test-guard";
 import { ADMIN_ID, ADMIN_TOKEN, appReq, params, read } from "@/lib/app-api/test-kit";
 
 vi.mock("server-only", () => ({}));
-vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
+vi.mock("next/cache", () => ({ revalidatePath: () => undefined, unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/lib/supabase/server", async () => (await import("@/lib/app-api/test-guard")).supabaseMock());
 vi.mock("@/lib/app-api/supabase", async () => (await import("@/lib/app-api/test-guard")).statelessMock());
 vi.mock("@/lib/flags", async () => (await import("@/lib/app-api/test-guard")).flagsMock());

@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   overview: vi.fn(),
   detail: vi.fn(),
   activity: vi.fn(),
+  shape: vi.fn(async () => ({ heat: [[1]], pages: [{ label: "Learn", min: 5 }] })),
   status: vi.fn(async () => ({ error: null })),
   loginLink: vi.fn(async () => ({ error: null as string | null })),
   notify: vi.fn(),
@@ -60,7 +61,7 @@ vi.mock("@/lib/people/roster-data", () => ({ loadRoster: h.roster }));
 vi.mock("@/lib/people/hidden-ids", () => ({ loadHiddenIds: h.hidden }));
 vi.mock("@/lib/people/sight", () => ({ adminSight: async () => ({ batches: [], hiddenCohorts: new Set(), hiddenPeople: await h.hidden(), noSendPeople: await h.hidden(), hiddenEmails: new Set() }) }));
 vi.mock("@/lib/analytics/live", () => ({ loadLive: h.live }));
-vi.mock("@/lib/analytics/activity", () => ({ loadStudentDetail: h.detail, loadActivity: h.activity }));
+vi.mock("@/lib/analytics/activity", () => ({ loadStudentDetail: h.detail, loadActivity: h.activity, loadActivityShape: h.shape }));
 vi.mock("@/lib/admin/overview", () => ({ loadAdminOverview: h.overview }));
 vi.mock("@/lib/doubts/data", () => ({ openComplaintCount: async () => 2, loadDoubts: h.doubts, doubtsReady: async () => true }));
 vi.mock("@/app/(dashboard)/admin/students/actions", () => ({ setAccountStatus: h.status }));
@@ -224,11 +225,14 @@ describe("activity, messages, inbox, doubts", () => {
     expect(r.data.rows).toEqual([{ id: "s1" }]);
     expect(r.data.kind).toBe("admin.activity");
     expect(r.data.data.rows).toEqual([{ id: "s1" }]);
+    // Installed apps read these two from here.
+    expect(r.data.data).toMatchObject({ heat: [[1]], pages: [{ label: "Learn", min: 5 }] });
     expect(r.data.live[0]).toMatchObject({ userId: "s1", where: "Lecture 2", watching: true });
     expect(r.data.items).toEqual([{ id: "s1:2026-11-15T10:00:00Z", at: "2026-11-15T10:00:00Z", who: "Name s1", what: "Lecture 2", kind: "lecture" }]);
     expect(r.data.behind.map((x: { id: string }) => x.id)).toEqual(["s1", "s2"]);
     expect(r.data.cohorts[0]).toMatchObject({ id: "c1", members: 2 });
     expect((await read(await activity(appReq("/admin/activity?view=behind", asAdmin), noParams))).data.rows).toEqual([]);
+    expect(h.shape).toHaveBeenCalledTimes(1);
   });
 
   it("messages: a cohort, everyone or one student, through the website's send action", async () => {

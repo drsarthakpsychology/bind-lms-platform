@@ -9,6 +9,9 @@ import { openComplaintCount } from "@/lib/doubts/data";
 import { followUpsDueNow } from "@/lib/crm/due";
 import { needsReview } from "@/lib/review/triage";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
+import { recentDbSize } from "@/lib/infra/db-size";
+import { pct, SUPABASE_DB_LIMIT_BYTES } from "@/lib/infra/limits";
+import { allRows } from "@/lib/db/all-rows";
 import { mergeTodo } from "./clinic-todo";
 import { loadClinicTodo } from "./clinic-todo-load";
 
@@ -36,8 +39,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
   const hiddenP = adminSight().then((x) => x.hiddenPeople);
   const activityP = loadActivity();
   const rosterP = loadRoster();
-  // Query builders only run once awaited: Promise.resolve starts this one now.
-  const infraP = Promise.resolve(adminClient.rpc("infra_metrics"));
+  const dbSizeP = recentDbSize(adminClient);
   const mailP = Promise.all([
     followUpsDueNow(adminClient, nowIso),
     adminClient.from("email_inbound").select("id", { count: "exact", head: true }).is("read_at", null).is("archived_at", null),
@@ -45,7 +47,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
   ]);
   const complaintsP = openComplaintCount();
   const clinicP = opts.clinic ? loadClinicTodo().catch(() => ({ first: [], rest: [] })) : Promise.resolve({ first: [], rest: [] });
-  for (const p of [hiddenP, activityP, rosterP, mailP, complaintsP]) p.catch(() => undefined);
+  for (const p of [hiddenP, activityP, rosterP, mailP, complaintsP, dbSizeP]) p.catch(() => undefined);
 
   const [
     { data: students },
@@ -72,7 +74,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
     adminClient.from("student_last_activity").select("user_id, last_active_at, started"),
     // Session count per student for the triage "first session?" heuristic:
     // user_id only (created_at doesn't exist on sim_sessions).
-    supabase.from("sim_sessions").select("user_id"),
+    allRows<{ user_id: string }>(() => supabase.from("sim_sessions").select("user_id").order("id")),
   ]);
 
   // Real students only: test and robot accounts (AI calibration) never count.
@@ -123,10 +125,7 @@ export async function loadAdminOverview(opts: { clinic?: boolean } = {}) {
   const notStarted = realStudents.filter((s) => !startsOn.has(s.id) && !activityByUser.get(s.id)?.started && !lastOf(s.id)).length;
 
   // Infra warning strip: the one silent failure that takes the cohort down.
-  const { data: infraData } = await infraP;
-  const dbSize = (infraData as { db_size_bytes?: number } | null)?.db_size_bytes ?? 0;
-  const DB_LIMIT = 500 * 1024 * 1024;
-  const dbPct = dbSize ? Math.round((dbSize / DB_LIMIT) * 100) : 0;
+  const dbPct = pct(await dbSizeP, SUPABASE_DB_LIMIT_BYTES);
 
   // CRM + mail: follow-ups due today or earlier, unread replies, failed sends.
   const [{ count: followUpsDue }, { count: unreadReplies }, { count: failedSends }] = await mailP;
