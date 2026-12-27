@@ -11,7 +11,7 @@ import { clampProgress } from "./progress-clamp";
 import { isOwnSubmissionPath } from "@/lib/media/submission-paths";
 import { isTransient, withRetry } from "@/lib/save/retry";
 import { completionBlock } from "@/lib/course/complete";
-import { canAccessLesson } from "@/lib/enrollment";
+import { canSaveLessonProgress } from "@/lib/enrollment";
 import { mayOpenCourseContent } from "@/lib/course/content-access";
 import { DEFAULT_TASK_SETTINGS, isMissingColumn, readQuizKey, readTaskSettings, taskDb, type TaskSettings } from "@/lib/course/assignment";
 import { allowsFor, canSend, kindOf, type CustomPart, type TaskKind } from "@/lib/course/task";
@@ -173,7 +173,7 @@ export async function markLessonComplete(lessonId: string): Promise<{ ok: boolea
     const block = await completionBlock(lessonId, profile.id);
     if (block === "retry") return { ok: false, retry: true };
     if (block !== "ok") return { ok: false, retry: false };
-    const access = await canAccessLesson(lessonId);
+    const access = await canSaveLessonProgress(lessonId);
     if (!access.ok) return { ok: false, retry: access.retry === true };
   } catch (e) {
     console.error("markLessonComplete: check failed:", e instanceof Error ? e.message : e);
@@ -330,7 +330,7 @@ async function assertCanSubmit(assignmentId: string): Promise<Gate> {
   if (profile.role !== "admin") {
     // A hidden lecture does not exist for a student; a live one is locked (as loadLecture).
     if (!a.is_published || !course?.is_published || lesson?.status === "hidden" || lesson?.status === "live" || !lessonId) return { profile, task: null, db: null };
-    const may = await mayOpenCourseContent(profile, { courseId: lesson?.course_id ?? "", coursePublished: true, lessonId });
+    const may = await mayOpenCourseContent(profile, { courseId: lesson?.course_id ?? "", coursePublished: true, lessonId, lessonStatus: lesson?.status ?? null });
     if (may !== true) return { profile, task: null, db: null };
   }
 

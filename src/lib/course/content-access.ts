@@ -3,6 +3,7 @@ import type { Profile } from "@/lib/auth/session";
 import { createClient, createAdminClient } from "@/lib/supabase/server";
 import { loadStudentAccess } from "@/lib/cohorts/access";
 import { isTransient } from "@/lib/save/retry";
+import { lessonClosed } from "@/lib/course/lesson-open";
 import { decideContentAccess } from "@/lib/course/content-rules";
 
 export { decideContentAccess } from "@/lib/course/content-rules";
@@ -18,7 +19,8 @@ export { decideContentAccess } from "@/lib/course/content-rules";
  * canAccessLesson (src/lib/enrollment.ts) and src/lib/cohorts/rules.ts:
  *  - admin: yes;
  *  - the course must be published;
- *  - content of one lecture (`lessonId`): a grant, else the cohort rule for
+ *  - content of one lecture (`lessonId`): the lecture must be open now
+ *    (src/lib/course/lesson-open.ts), and a grant, else the cohort rule for
  *    people in a cohort, else enrolment or a lectures-only account;
  *  - course-wide content: enrolment, a lectures-only account, or at least one
  *    lecture of this course shared with my cohort or given to me.
@@ -27,10 +29,25 @@ export { decideContentAccess } from "@/lib/course/content-rules";
  */
 export async function mayOpenCourseContent(
   profile: NonNullable<Profile>,
-  target: { courseId: string; coursePublished: boolean; lessonId?: string | null },
+  target: { courseId: string; coursePublished: boolean; lessonId?: string | null; /** The lecture's status, when the caller has read it already. Left out: read here. */ lessonStatus?: string | null },
 ): Promise<boolean | "retry"> {
   if (profile.role === "admin") return true;
   if (!target.coursePublished || !target.courseId) return false;
+  if (target.lessonId) {
+    let status: unknown = target.lessonStatus;
+    if (status === undefined) {
+      try {
+        const db = process.env.SUPABASE_SERVICE_ROLE_KEY ? createAdminClient() : await createClient();
+        const { data, error } = await db.from("lessons").select("status").eq("id", target.lessonId).maybeSingle();
+        if (error) return "retry";
+        if (!data) return false;
+        status = (data as { status?: unknown }).status;
+      } catch {
+        return "retry";
+      }
+    }
+    if (lessonClosed(status)) return false;
+  }
   const access = await loadStudentAccess(profile.id);
 
   // Lecture ids of this course that my cohorts or grants reach (course-wide content only).

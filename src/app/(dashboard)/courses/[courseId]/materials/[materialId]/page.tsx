@@ -48,12 +48,12 @@ export default async function MaterialViewerPage({
   const [{ data: material }, { data: allCourseMaterials }] = await Promise.all([
     supabase
       .from("materials")
-      .select("id, course_id, lesson_id, title, kind, format, size_bytes, url, lessons(title)")
+      .select("id, course_id, lesson_id, title, kind, format, size_bytes, url, lessons(title, status)")
       .eq("id", materialId)
       .single(),
     supabase
       .from("materials")
-      .select("id, title, kind, lesson_id")
+      .select("id, title, kind, lesson_id, lessons(status)")
       .eq("course_id", courseId)
       .order("sort_order", { ascending: true }),
   ]);
@@ -72,14 +72,17 @@ export default async function MaterialViewerPage({
   const isAdmin = profile.role === "admin";
   const access = isAdmin ? null : await loadStudentAccess(profile.id);
   const oldRule = isAdmin ? true : await oldLectureRule(profile, courseId);
-  const canSee = (lessonId: string | null) => !access || handoutOpen(access, oldRule, isAdmin, lessonId);
-  if (!canSee(material.lesson_id)) notFound();
+  const canSee = (m: { lesson_id: string | null; lessons: unknown }) => {
+    const l = (Array.isArray(m.lessons) ? m.lessons[0] : m.lessons) as { status?: string | null } | null | undefined;
+    return !access || handoutOpen(access, oldRule, isAdmin, m.lesson_id, l?.status);
+  };
+  if (!canSee(material)) notFound();
   if (profile.role !== "admin") {
     const may = await mayOpenCourseContent(profile, { courseId, coursePublished: true, lessonId: material.lesson_id ?? null });
     if (may !== true) notFound();
   }
 
-  const ordered = (allCourseMaterials ?? []).filter((m) => canSee(m.lesson_id));
+  const ordered = (allCourseMaterials ?? []).filter(canSee);
   const idx = ordered.findIndex((m) => m.id === materialId);
   const prev = idx > 0 ? ordered[idx - 1] : null;
   const next = idx >= 0 && idx < ordered.length - 1 ? ordered[idx + 1] : null;

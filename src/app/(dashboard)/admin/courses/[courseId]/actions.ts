@@ -637,6 +637,8 @@ export async function setLessonStatus(
     const { error } = await supabase.from("lessons").update({ status }).eq("id", lessonId);
 
     if (error) return { error: "Could not update the lesson." };
+    // Closed again: whoever is watching is asked anew at once (other servers within a minute).
+    if (status !== "unlocked") (await import("@/lib/media/stream-cache")).forgetStreamVerdicts([lessonId]);
 
     // A live task on a lecture that just opened: start its due clock if the
     // hours were waiting for this moment (students get the full time from

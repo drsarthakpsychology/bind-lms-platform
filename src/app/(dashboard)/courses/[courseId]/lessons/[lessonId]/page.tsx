@@ -79,7 +79,7 @@ export default async function LessonPage({
       supabase.from("courses").select("id, title").eq("id", courseId).single(),
       supabase
         .from("lessons")
-        .select("id, title, order_index, video_storage_path, week")
+        .select("id, title, order_index, video_storage_path, week, status")
         .eq("course_id", courseId)
         .order("order_index", { ascending: true }),
       supabase
@@ -147,7 +147,7 @@ export default async function LessonPage({
       .select("id, title, kind, format, size_bytes, url, storage_path, sort_order, lesson_id, course_id")
       .or(`lesson_id.eq.${lessonId},course_id.eq.${courseId}`)
       .order("sort_order", { ascending: true }),
-    isAdmin ? Promise.resolve(true as const) : mayOpenCourseContent(profile, { courseId, coursePublished: true, lessonId }),
+    isAdmin ? Promise.resolve(true as const) : mayOpenCourseContent(profile, { courseId, coursePublished: true, lessonId, lessonStatus: lesson.status ?? null }),
   ]);
   const shownRow = assignmentRow && (isAdmin || (assignmentRow.is_published && mayOpen === true)) ? assignmentRow : null;
   // The hand-in count is for the admin editor only (never read for a student).
