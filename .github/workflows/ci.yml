@@ -11,6 +11,8 @@ jobs:
   quality:
     name: Lint / Typecheck / Test / Build
     runs-on: ubuntu-latest
+    outputs:
+      e2e_ready: ${{ steps.e2e.outputs.ready }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,14 +42,24 @@ jobs:
       - name: Build
         run: npm run build
 
+      # `secrets` cannot be used in a job's `if:`, so this step says whether the
+      # test site and its student account are set, for the job below.
+      - name: Are the critical path tests set up?
+        id: e2e
+        env:
+          READY: ${{ secrets.E2E_BASE_URL != '' && secrets.E2E_STUDENT_EMAIL != '' && secrets.E2E_STUDENT_PASSWORD != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then echo "::notice::The critical path tests are not set up, so they are skipped. Nothing was tested in a browser."; fi
+
   e2e:
     name: Playwright (critical paths)
     runs-on: ubuntu-latest
-    # E2E needs credentials. `secrets` is not a valid context in any `if:`
-    # expression on `workflow_dispatch`/`push` (GitHub rejects the whole file at
-    # validation), so the gate happens in shell where env vars carry the secret.
-    # If E2E_BASE_URL is unset we skip the run without failing the job.
+    # Without a test site and account this job shows as "Skipped", never as a
+    # green tick for tests that did not run. A skipped job does not fail a pull
+    # request.
     needs: quality
+    if: needs.quality.outputs.e2e_ready == 'true'
     steps:
       - uses: actions/checkout@v4
 
@@ -68,9 +80,4 @@ jobs:
           E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
           E2E_LESSON_URL: ${{ secrets.E2E_LESSON_URL }}
           E2E_ASSIGNMENT_URL: ${{ secrets.E2E_ASSIGNMENT_URL }}
-        run: |
-          if [ -z "$E2E_BASE_URL" ]; then
-            echo "::notice::E2E_BASE_URL not set — skipping Playwright."
-            exit 0
-          fi
-          npx playwright test
+        run: npx playwright test

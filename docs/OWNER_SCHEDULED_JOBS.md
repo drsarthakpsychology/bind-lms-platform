@@ -1,6 +1,8 @@
 # Switch on the scheduled jobs and the nightly backup (owner steps)
 
-Today none of the scheduled jobs run, because three settings were never added:
+> **Done.** Checked on 2026-12-28: the scheduled jobs and the nightly backup run. Keep this page only for setting them up again, for example after a key change. If something broke, open [`RECOVERY.md`](RECOVERY.md).
+
+The settings these jobs need:
 
 - reminders, phone notification retries, email sending, clinic reminders, clean-ups and the app download sync (they need `APP_URL` and `CRON_SECRET` on GitHub, and `CRON_SECRET` on Vercel);
 - the Monday points note, monthly awards and doubt follow-up (they need `CRON_SECRET` on Vercel);
@@ -41,10 +43,10 @@ Still on the GitHub secrets page, add these five:
 |---|---|
 | `SUPABASE_DB_URL` | supabase.com, your project, click **Connect** at the top, tab **Connection string**, choose **Session pooler**, copy it, and replace `[YOUR-PASSWORD]` with your database password (if you do not know it: Project Settings, Database, Reset database password, then use the new one). |
 | `R2_ACCOUNT_ID` | dash.cloudflare.com, click **R2 Object Storage** on the left; the Account ID is shown on the right side of that page. Copy it. |
-| `R2_ACCESS_KEY_ID` | On the same R2 page click **Manage API tokens**, then **Create API token**. Name it `backups`. Permission: **Object Read & Write**. Apply to: **Specific bucket**, choose `plms-backups`. Click **Create**. Copy the **Access Key ID**. |
+| `R2_ACCESS_KEY_ID` | On the same R2 page click **Manage API tokens**, then **Create API token**. Name it `backups`. Permission: **Object Read & Write**. Apply to: **Specific bucket**, choose the backups bucket. Click **Create**. Copy the **Access Key ID**. |
 | `R2_SECRET_ACCESS_KEY` | On the same result page copy the **Secret Access Key** (it is shown once only). |
-| `R2_BACKUP_BUCKET` | `plms-backups` |
+| `R2_BACKUP_BUCKET` | the exact name of the backups bucket, as shown on the R2 page |
 
 ## Step 5. Tell Claude "secrets added"
 
-Claude then starts each job once by hand, checks that it worked, and checks that a backup file appeared in `plms-backups`.
+Claude then starts each job once by hand, checks that it worked, and checks that a backup file appeared in the backups bucket.

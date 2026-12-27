@@ -70,7 +70,7 @@ flowchart LR
 ## Big facts a new developer must know
 
 - **The test link and the live site share one database.** The `admin-redesign` preview uses the live Supabase project (Vercel env comment, 2026-11-06). Anything tested there writes real rows.
-- **`CRON_SECRET` is not set in Vercel.** Every cron endpoint returns 401 without it, so the 3 Vercel crons (standing, monthly certificates, doubt follow-up) do nothing today. See `docs/SCALABILITY_30_TO_300.md` item 2.
+- **Every cron endpoint needs `CRON_SECRET`** and returns 401 without it. It is set in Vercel production and in GitHub with the same value (the GitHub jobs that use it succeed, checked 2026-12-28).
 - **Video bytes pass through Vercel functions.** R2 is never exposed to the browser. This is good for protection and is the main cost risk at 300 students.
 - **Migrations are applied by hand.** SQL lives in `supabase/migrations_pending/` and `src/migrations_pending/`. See `DATABASE.md`.
 

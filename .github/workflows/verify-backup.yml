@@ -1,7 +1,8 @@
 name: Weekly Backup Verification
 
-# Restores the newest backup into a throwaway PostgreSQL 17 and checks the
-# student accounts are in it. Fails (and emails the owner) if it does not.
+# Restores the newest backup into a throwaway PostgreSQL 17 and checks that the
+# important tables have every row of the backup. Fails (and tells the owner) if
+# not. The log says "ok" or which table is wrong, never how many rows.
 on:
   schedule:
     # Sunday 04:17 UTC, after that night's backup.
@@ -28,6 +29,8 @@ jobs:
           echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends postgresql-17 postgresql-client-17
+          # For the library tables. Without it they are named as "not checked".
+          sudo apt-get install -y --no-install-recommends postgresql-17-pgvector || echo "::warning::pgvector could not be installed: the library tables are not checked."
           # The packaged server would start on boot; the check runs its own throwaway one.
           sudo systemctl stop postgresql || true
 

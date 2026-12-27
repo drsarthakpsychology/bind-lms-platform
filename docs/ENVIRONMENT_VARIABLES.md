@@ -18,7 +18,7 @@ Legend: **Req** = the app or a core feature breaks without it. **Opt** = a featu
 | `NEXT_PUBLIC_APP_URL` | Req | Production, Preview | Public address for links in emails and the same-origin check. A blank or localhost value falls back to `https://vibhapsychology.com` (`src/lib/app-url.ts`) |
 | `NEXT_PUBLIC_SITE_URL` | Opt | Not set | Base URL printed on certificates and credential QR codes. Falls back to `NEXT_PUBLIC_APP_URL` |
 | `SESSION_SECRET` | Req | Production, Preview | Signs video stream tokens and derives video keys. Video fails closed without it. Make it with `openssl rand -base64 32` |
-| `CRON_SECRET` | Req for crons | **Not set** | Bearer token every cron endpoint checks. Must equal the GitHub secret of the same name. Missing today, so all cron endpoints answer 401 |
+| `CRON_SECRET` | Req for crons | Production | Bearer token every cron endpoint checks. Must equal the GitHub secret of the same name. Without it all cron endpoints answer 401 |
 | `GAMES_SECRET` | Opt (should be set) | Not set | Signs game tokens. Falls back to the service-role key, then to a fixed dev string (`src/lib/games/token.ts`) |
 
 ## Video and files (Cloudflare R2)
@@ -114,7 +114,7 @@ Legend: **Req** = the app or a core feature breaks without it. **Opt** = a featu
 
 ## To fix (owner)
 
-1. Add `CRON_SECRET` to Vercel production, same value as the GitHub secret. Then redeploy.
+1. Done (the jobs run, checked 2026-12-28): `CRON_SECRET` in Vercel production, same value as the GitHub secret.
 2. Add `GAMES_SECRET` (random 32 bytes) to Vercel production.
 3. Decide on `NEXT_PUBLIC_PSYCH_MODE=production` once the medicine pages are reviewed.
 4. Add the R2 variables to the `admin-redesign` preview if the test link must play video.

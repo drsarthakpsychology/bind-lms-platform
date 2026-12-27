@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
+import { lectureFilesWord, reminderClockWord } from "@/lib/ops/service-checks";
 
 /**
  * GET /api/health
@@ -7,6 +8,9 @@ import { createAdminClient } from "@/lib/supabase/server";
  * Lightweight, unauthenticated health check. Returns JSON with the status of
  * each dependency (database, storage) WITHOUT leaking sensitive detail, no
  * connection strings, no env values, no stack traces.
+ *
+ * `lectureFiles` and `reminderClock` are told apart from the checks: the site
+ * still works without them, so they never change `status` or the 200.
  *
  * Used by the uptime cron (keeps the Supabase free project from pausing and
  * alerts on outages).
@@ -26,6 +30,8 @@ function withTimeout<T>(p: PromiseLike<T>): Promise<T> {
 }
 
 export async function GET() {
+  // Started first, so they run beside the two checks below. They never throw.
+  const extras = Promise.all([lectureFilesWord(), reminderClockWord()]);
   const checks: Record<string, "ok" | "error"> = {};
 
   // Database reachability.
@@ -47,8 +53,9 @@ export async function GET() {
   }
 
   const allOk = Object.values(checks).every((s) => s === "ok");
+  const [lectureFiles, reminderClock] = await extras;
   return NextResponse.json(
-    { status: allOk ? "ok" : "degraded", checks, ts: new Date().toISOString() },
+    { status: allOk ? "ok" : "degraded", checks, lectureFiles, reminderClock, ts: new Date().toISOString() },
     { status: allOk ? 200 : 503 },
   );
 }

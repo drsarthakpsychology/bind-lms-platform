@@ -104,7 +104,7 @@ Other games use Server Actions (below).
 | `/api/cron/doubt-followup` | GET | cron | Doubt answer notices and one follow-up email |
 | `/api/internal/cron?task=` | GET | cron | `keepalive`, `prune-logs`, `tidy-videos`, `infra-snapshot`, `alumni-transition`, `release-scheduled`, `send-reminders` (returns `not_configured`) |
 | `/api/emails/resend` | POST | Svix signature with `RESEND_WEBHOOK_SECRET` | Delivery events update `email_sends`; inbound replies go to `email_inbound` |
-| `/api/health` | GET | public | `{ status, database, storage }` with no secrets |
+| `/api/health` | GET | public | `{ status, checks: { database, storage }, lectureFiles, reminderClock, ts }` with no secrets. The last two never change `status` |
 | `/go/home` | GET | session optional | Redirect: admins to `/admin`, students to `/dashboard`, others to `/` |
 | `/.well-known/api-catalog`, `/.well-known/agent-card.json`, `/.well-known/oauth-protected-resource`, `/openapi.json`, `/auth.md` | GET | public | Machine-readable discovery documents. `/openapi.json` describes only the public surface |
 

@@ -32,6 +32,7 @@ Design or screen work: read `VIBHA_BRIEF.md` first, then `FACTS.md`. Nothing els
 | `SCALABILITY_30_TO_300.md` | Bottlenecks with evidence and the smallest fix for each, ranked |
 | `BACKUP.md` | Offline copy of the repo (`scripts/make-offline-backup.sh`) |
 | `REMOVAL_REGISTER.md` | Repository audit and the record of removals (written by the audit work) |
+| `RECOVERY.md` | **When something breaks: start here.** One page in plain English |
 | `RESTORE_RUNBOOK.md` | Restoring the database from the nightly dump |
 | `R2_KEY_ROTATION.md` | Rotating R2 keys |
 | `TEST_ACCOUNT.md` | The test account |

@@ -1,5 +1,7 @@
 # Rollback Plan
 
+> **Start with [`RECOVERY.md`](../RECOVERY.md).** It is the page to follow when something breaks.
+
 How to undo a bad production deployment quickly and safely.
 
 ## Fastest path: Vercel Promote
@@ -20,7 +22,8 @@ How to undo a bad production deployment quickly and safely.
 - Supabase is a separate service; Vercel rollback does **not** revert DB state.
 - If a migration caused data issues:
   1. Use Supabase dashboard → **SQL Editor** to reverse the migration manually,
-     or restore a point-in-time backup (**Database → Backups**).
+     or restore the nightly backup (`docs/RECOVERY.md`, step 3). There is no
+     point-in-time restore.
   2. Document the migration ID and its inverse in `supabase/migrations_pending/`.
 
 ## During rollback
