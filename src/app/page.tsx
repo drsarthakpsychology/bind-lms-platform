@@ -1,8 +1,8 @@
 import { HomePage } from "@/components/home/home-page";
 import { ReturningStudentRedirect } from "@/components/landing/returning-student-redirect";
-import { LEGAL } from "@/lib/legal-constants";
-import { BRAND } from "@/lib/brand";
-import { CANONICAL_ORIGIN } from "@/lib/seo/canonical-host";
+import { JsonLd } from "@/components/seo/json-ld";
+import { publicPageMeta } from "@/lib/seo/page-meta";
+import { faqNode, leadNode, organizationNode, websiteNode } from "@/lib/seo/structured-data";
 import type { Metadata } from "next";
 
 const HOME_TITLE = "VIBHA School of Psychology: Practical Training and Internship";
@@ -19,60 +19,17 @@ const HOME_DESCRIPTION =
  */
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: { absolute: HOME_TITLE },
+export const metadata: Metadata = publicPageMeta({
+  title: HOME_TITLE,
+  absolute: true,
   description: HOME_DESCRIPTION,
-  alternates: { canonical: "/" },
-  openGraph: { title: HOME_TITLE, description: HOME_DESCRIPTION, url: "/" },
-  twitter: { title: HOME_TITLE, description: HOME_DESCRIPTION },
-};
-
-/** Structured data for the site root: the school, and the site itself. */
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "EducationalOrganization",
-  "@id": `${CANONICAL_ORIGIN}/#organization`,
-  name: BRAND.name,
-  alternateName: BRAND.shortName,
-  description: HOME_DESCRIPTION,
-  url: `${CANONICAL_ORIGIN}/`,
-  logo: `${CANONICAL_ORIGIN}/brand/vibha-512.png`,
-  image: `${CANONICAL_ORIGIN}/opengraph-image.png`,
-  email: LEGAL.contactEmail,
-  telephone: LEGAL.phone,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "M2, Mahakant Complex, Ellisbridge, Paldi",
-    addressLocality: "Ahmedabad",
-    addressRegion: "Gujarat",
-    postalCode: "380007",
-    addressCountry: "IN",
-  },
-  parentOrganization: BRAND.parent ? { "@type": "Organization", name: BRAND.parent } : undefined,
-};
-
-const websiteJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "@id": `${CANONICAL_ORIGIN}/#website`,
-  name: BRAND.name,
-  alternateName: BRAND.shortName,
-  url: `${CANONICAL_ORIGIN}/`,
-  inLanguage: "en-IN",
-  publisher: { "@id": `${CANONICAL_ORIGIN}/#organization` },
-};
+  path: "/",
+});
 
 export default function Home() {
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
-      />
+      <JsonLd nodes={[organizationNode(HOME_DESCRIPTION), websiteNode(), leadNode(), faqNode()]} />
       <ReturningStudentRedirect />
       <HomePage />
     </>

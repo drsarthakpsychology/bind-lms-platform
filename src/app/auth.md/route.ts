@@ -29,7 +29,7 @@ automated agents. There is no agent-registration endpoint.
 
 ## The waitlist
 
-The /waitlist form is for human applicants to Cohort One. It is rate-limited
+The /waitlist form is for human applicants. It is rate-limited
 and honeypot-guarded. Automated submissions are not accepted; agents should
 not attempt to fill it (see robots.txt \`Content-Signal: ai-input=no\`).
 

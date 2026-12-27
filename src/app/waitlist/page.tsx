@@ -2,16 +2,20 @@ import type { Metadata } from "next";
 import { FunnelCounter } from "@/components/analytics/funnel-counter";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader, SiteHeaderLink } from "@/components/site/site-header";
+import { startFacts } from "@/lib/seo/next-start";
+import { publicPageMeta } from "@/lib/seo/page-meta";
 import { COHORT, CONTACT, JOIN_STEPS } from "@/components/home/content";
 import { WaitlistForm } from "./waitlist-form";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMeta({
   title: "Request an invitation",
   description:
     "Ask to join VIBHA School of Psychology: practical psychology training and supervised internship in Ahmedabad and online. We call you back with your fee and dates.",
-  robots: { index: true, follow: true },
-  alternates: { canonical: "/waitlist" },
-};
+  path: "/waitlist",
+});
+
+/** Rebuilt hourly, so a start date that has passed drops off without a deploy. */
+export const revalidate = 3600;
 
 /**
  * /waitlist: where every "Request an invitation" button lands. Invite-only,
@@ -23,7 +27,7 @@ export const metadata: Metadata = {
  * (cohort, dates, steps, phone), so this page can never disagree with it.
  */
 export default function WaitlistPage() {
-  const starts = COHORT.starts.charAt(0).toLowerCase() + COHORT.starts.slice(1);
+  const start = startFacts();
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       <FunnelCounter path="/waitlist" fallback="waitlist" />
@@ -36,11 +40,11 @@ export default function WaitlistPage() {
           <div className="lg:sticky lg:top-10 lg:self-start">
             <p className="flex items-center gap-2 text-eyebrow text-link">
               <span aria-hidden className="size-2 rounded-full border border-foreground bg-primary" />
-              {COHORT.label} · by invitation
+              {start.byInvitation}
             </p>
             <h1 className="mt-3 text-display text-foreground">Request an invitation</h1>
             <p className="mt-3 max-w-[46ch] text-body text-muted-foreground">
-              Supervised clinical training, from a few weeks to three months or more depending on your track. Starts in the {starts}, {COHORT.where}.
+              Supervised clinical training, from a few weeks to three months or more depending on your track. {COHORT.where}. {start.sentence}
             </p>
 
             {/* The joining steps: under the form on phones, beside it on laptops. */}

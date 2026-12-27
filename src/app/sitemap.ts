@@ -17,11 +17,11 @@ const siteUrl = CANONICAL_ORIGIN;
  * changes on every request tells search engines nothing.
  */
 const UPDATED = {
-  home: "2026-11-22",
-  internship: "2026-11-22",
-  waitlist: "2026-11-22",
+  home: "2026-12-27",
+  internship: "2026-12-27",
+  waitlist: "2026-12-27",
   free: "2026-11-22",
-  deleteAccount: "2026-10-01",
+  deleteAccount: "2026-12-23",
 } as const;
 
 function day(raw: string, fallback: string): Date {

@@ -55,6 +55,8 @@ const nextConfig: NextConfig = {
         destination: "/waitlist",
         permanent: false,
       },
+      // The short address people type or guess for the internship page.
+      { source: "/:page(internship|internships)", destination: "/psychology-internship", permanent: true },
       // Policy deep-links: the likely-guessed URLs must never 404 — they all
       // land on the canonical /policies/* route (permanent so links keep
       // working as consumers and email templates migrate).

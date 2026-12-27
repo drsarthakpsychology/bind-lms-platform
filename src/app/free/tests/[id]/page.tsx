@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/json-ld";
+import { publicPageMeta } from "@/lib/seo/page-meta";
+import { breadcrumbNode } from "@/lib/seo/structured-data";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TestRunner } from "@/components/free/test-runner";
@@ -13,11 +16,11 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const inst = getInstrument(id);
   if (!inst) return {};
-  return {
+  return publicPageMeta({
     title: `Free ${inst.name}: ${inst.short}`,
-    description: `${inst.measures}. ${inst.items.length} questions, about ${inst.minutes} minutes. Validated questionnaire, scored instantly and privately.`,
-    alternates: { canonical: `/free/tests/${inst.id}` },
-  };
+    description: `${inst.measures}. Takes about ${inst.minutes} ${inst.minutes === 1 ? "minute" : "minutes"}. Validated questionnaire, scored instantly and privately. A screening tool, not a diagnosis.`,
+    path: `/free/tests/${inst.id}`,
+  });
 }
 
 export default async function TestPage({ params }: { params: Promise<{ id: string }> }) {
@@ -26,6 +29,14 @@ export default async function TestPage({ params }: { params: Promise<{ id: strin
   if (!inst) notFound();
   return (
     <>
+      <JsonLd
+        nodes={[
+          breadcrumbNode([
+            { name: "Free tools", path: "/free" },
+            { name: inst.name, path: `/free/tests/${inst.id}` },
+          ]),
+        ]}
+      />
       <section className={s.hero} style={{ paddingBottom: 32 }}>
         <div className={`${s.wrap} ${s.narrow}`}>
           <Link href="/free" className={s.tag} style={{ textDecoration: "none" }}>
