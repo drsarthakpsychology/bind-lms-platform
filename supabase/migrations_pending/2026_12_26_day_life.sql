@@ -1,6 +1,8 @@
 -- The OPD day (reached, left, running late, when did you leave), leaving a class with one tap, and the switch "OPD present needs accepted papers" (starts off).
+-- Paste it outside class hours. If it stops with "lock timeout", wait a minute and paste it again.
 -- Safe to run more than once. Changes no existing row. The app and the website work before and after it.
 begin;
+set local lock_timeout = '5s';
 
 -- 1. What a student tapped on an OPD day: information only, never attendance. One row per student and day.
 --    *_at: the moment of the tap. *_got: when it reached the server (a phone without internet sends it later).

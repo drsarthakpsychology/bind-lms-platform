@@ -144,6 +144,16 @@ export const STEPS: readonly Step[] = [
     ],
   },
   {
+    id: "admin-today",
+    title: "Your Today in the new app",
+    turnsOn: "Things you put off come back on time, and a notice waits ten seconds so Undo can stop it.",
+    file: "2026_12_26_admin_today.sql",
+    probes: [
+      { table: "admin_today_later", columns: "item_key" },
+      { table: "notice_holds", columns: "id" },
+    ],
+  },
+  {
     id: "day-life",
     title: "The OPD day and leaving a class",
     turnsOn: "Students can tap reached, left and running late on their OPD day, and leave a class with one tap. Adds a switch, off at first, so OPD present needs accepted papers.",

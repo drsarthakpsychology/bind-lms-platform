@@ -1,4 +1,5 @@
 -- The app changes at once on every phone, messages for tomorrow at 9, "I have read it", kinds of sessions, joining online, and the new points beside the old ones (switched off).
+-- Paste these first: 2026_12_23_points.sql, 2026_12_26_day_life.sql, 2026_12_26_server_day.sql.
 -- Safe to run more than once. Changes no existing row. The app and the website work before and after it.
 -- Paste it outside class hours. If it stops with "lock timeout", wait a minute and paste it again.
 -- Stop only the "at once" numbers later:  select public.live_off();   (on again: select public.live_on();)

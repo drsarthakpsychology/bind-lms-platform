@@ -30,7 +30,7 @@ export const POST = appRoute({ auth: "superAdmin" }, async ({ req, user, body, l
     throw new ApiFail("conflict", `${name} is a student here. Make them an admin?`, { reason: "is_student", name });
   }
   return once({ req, userId: user.profile.id, scope: "admin-add", input: b }, async (): Promise<AdminAddResult> => {
-    const r = await addAdmin(b.email, b.role);
+    const r = await addAdmin(b.email, b.role, b.studentToo ? (had?.id as string | undefined) : undefined);
     if (r.error) throw new ApiFail(r.error === "Not authorized." ? "forbidden" : "bad_request", r.error);
     return { added: true, ...(r.setupUrl ? { setupUrl: r.setupUrl } : {}) };
   });

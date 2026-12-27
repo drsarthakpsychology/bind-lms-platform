@@ -26,6 +26,8 @@ const SCHEMA: Record<string, string[]> = {
   clinic_team_replies: ["id"],
   clinic_day_taps: ["day", "user_id"],
   clinic_session_leaves: ["session_id", "user_id"],
+  admin_today_later: ["item_key"],
+  notice_holds: ["id"],
   live_marks: ["scope"],
   message_schedule: ["id"],
   weekly_points_v2: ["week"],

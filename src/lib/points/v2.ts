@@ -111,6 +111,10 @@ export async function readPoints2(admin: Admin = createAdminClient(), now: Date 
 
 /** Keeps the new weekly totals too, once an hour, so the switch has them ready and closed weeks stay as they were. */
 export async function keepWeeklyPoints2(admin: Admin = createAdminClient(), now: Date = new Date()): Promise<{ ok: boolean; rows: number; note?: string }> {
+  // Look first: without the two database steps nothing can be kept, and reading all answers would be for nothing.
+  const [table, firsts] = await Promise.all([admin.from("weekly_points_v2").select("week").limit(1), admin.from("answer_history").select("first_ok").limit(1)]);
+  if (table.error) return { ok: false, rows: 0, note: "Run the database step 2026_12_27_live.sql first." };
+  if (firsts.error) return { ok: false, rows: 0, note: "Run the database step 2026_12_23_points.sql first." };
   const p = await readPoints2(admin, now);
   if (!p.ready) return { ok: false, rows: 0, note: "Run the database step 2026_12_27_live.sql first." };
   const at = new Date().toISOString();
