@@ -21,17 +21,17 @@ type R = { error: string | null };
  * apply as on the thread page. Super Admin only (View Admins read). The
  * student gets an in-app notice right away.
  */
-export async function replyFromInbox(doubtId: string, body: string): Promise<R> {
+export async function replyFromInbox(doubtId: string, body: string, key?: string): Promise<R & { earlier?: boolean }> {
   // Sandbox-aware: in test mode replyToDoubt answers only the test student's doubts.
   if (!(await requireSuperAdminSandbox())) return { error: "Only the Super Admin can reply." };
-  const res = await replyToDoubt(doubtId, body);
+  const res = await replyToDoubt(doubtId, body, undefined, key);
   if (res.error) return { error: res.error };
   // The student's in-app notice, straight after the reply lands (the email,
   // if it's still unopened in 48 h, comes from the daily follow-up run).
   after(() => noticeForThread(doubtId));
   revalidatePath("/admin/inbox");
   revalidatePath("/admin/doubts");
-  return { error: null };
+  return { error: null, ...(res.earlier ? { earlier: true } : {}) };
 }
 
 /** Reply to an emailed student reply from the Inbox (same sender as Messages). */

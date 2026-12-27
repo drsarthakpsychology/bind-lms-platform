@@ -6,13 +6,13 @@ const notice = vi.hoisted(() => ({ sent: vi.fn(async (_i: { userIds: string[]; t
 vi.mock("@/lib/notify/clinic", () => ({ notifyClinic: notice.sent }));
 
 import type { Db } from "./data";
-import { liveAttendance } from "./admin";
+import { liveAttendance, studentDetail } from "./admin";
 import { ADMIN, COHORT, opdSettings, seedOpd, sid } from "./engine/server-testkit";
 import { confirm, makeTicket } from "./scan-flow";
-import { decideLeaving, leaveInfo, leaveSession, liveDay } from "./session-leave";
+import { decideLeaving, leaveInfo, leavingsToSee, leaveSession, liveDay, undoLeave } from "./session-leave";
 import { getMyAttendance } from "./student";
 import { instant } from "./time";
-import { setTracking } from "./tracking-admin";
+import { endSession, setTracking } from "./tracking-admin";
 
 const DAY = "2026-12-16";
 const at = (t: string, d = DAY) => instant(d, t);
@@ -60,7 +60,7 @@ describe("leaving with one tap", () => {
     expect(await leaveSession(db, A, SES, tap(1), at("12:45"))).toMatchObject({ at: ist("12:45"), early: false, already: false, minutes: 103, message: "You left at 12:45 pm." });
     expect(row(db)).toMatchObject({ in_at: ist("11:02"), in_method: "qr", out_method: "tap" });
     expect(await leaveSession(db, B, SES, tap(2, { reason: "Travel" }), at("12:00"))).toMatchObject({ early: true, reason: "Travel" });
-    expect((await liveDay(db, await liveAttendance(db, SES, at("12:50")))).people[B]).toEqual({ leaving: { at: ist("12:00"), arrivedAt: ist("12:00"), early: true, reason: "Travel", decision: null } });
+    expect((await liveDay(db, await liveAttendance(db, SES, at("12:50")), at("12:50"))).people[B]).toEqual({ leaving: { at: ist("12:00"), arrivedAt: ist("12:00"), early: true, reason: "Travel", decision: null } });
     expect(await status(db, B, at("14:30"))).toBe("present");
   });
 
@@ -138,7 +138,7 @@ describe("leaving with one tap", () => {
     expect(await leaveInfo(db, A, SES, at("12:50"))).toMatchObject({ ready: false, canLeave: false });
     await expect(leaveSession(db, A, SES, tap(1), at("12:50"))).rejects.toMatchObject({ code: "unavailable" });
     await expect(decideLeaving(db, SES, { userId: A, decision: "fine" }, ADMIN, at("13:50"))).rejects.toMatchObject({ code: "unavailable" });
-    expect(await liveDay(db, await liveAttendance(db, SES, at("12:50")))).toEqual({ dayReady: false, papersFirst: false, people: {} });
+    expect(await liveDay(db, await liveAttendance(db, SES, at("12:50")), at("12:50"))).toEqual({ dayReady: false, papersFirst: false, people: {} });
     expect(db.log).toEqual([]);
     expect(await confirm(db, A, { ticket: makeTicket(SECRET, A, SES, "qr", at("12:50")).ticket, direction: "out", attemptId: "scan-out-01" }, at("12:50"))).toMatchObject({ already: false });
   });
@@ -208,5 +208,90 @@ describe("ending with an earlier time", () => {
     const old = world();
     delete old.tables.clinic_sessions![0]!.tracking_ended_at;
     await expect(end(old, "12:55", "13:00")).rejects.toMatchObject({ details: { reason: "not_ready" } });
+  });
+});
+
+describe("Leave pressed by mistake", () => {
+  const seen = async (db: World, now: number) => {
+    const live = await liveAttendance(db, SES, now);
+    return { row: live.rows.find((r) => r.userId === A)!, leaving: (await liveDay(db, live, now)).people[A], today: await leavingsToSee(db, [SES], ist("00:00"), now) };
+  };
+
+  it("undone within 5 minutes: in again since the same moment, and the admin never saw it", async () => {
+    const db = world();
+    expect(await leaveSession(db, A, SES, tap(1, { reason: "Travel" }), at("12:00"))).toMatchObject({ undoUntil: ist("12:05") });
+    expect((await leaveInfo(db, A, SES, at("12:02"))).undoUntil).toBe(ist("12:05"));
+    const before = await seen(db, at("12:04"));
+    expect([before.row.status, before.row.outAt, before.leaving, before.today]).toEqual(["in", null, undefined, []]);
+    expect(await undoLeave(db, A, SES, at("12:04"))).toEqual({ sessionId: SES, inAt: ist("11:02"), outAt: null, message: "You are in since 11:02 am." });
+    expect(row(db)).toMatchObject({ in_at: ist("11:02"), out_at: null, out_method: null });
+    expect(db.tables.clinic_session_leaves).toEqual([]);
+    // Pressed twice: the same answer. The first press arriving again never signs them out.
+    expect(await undoLeave(db, A, SES, at("12:04"))).toMatchObject({ outAt: null });
+    await expect(leaveSession(db, A, SES, tap(1, { reason: "Travel" }), at("12:05"))).rejects.toMatchObject({ details: { reason: "undone" } });
+    // Leaving for real later counts until then.
+    expect(await leaveSession(db, A, SES, tap(2), at("12:50"))).toMatchObject({ at: ist("12:50"), minutes: 108 });
+  });
+
+  it("each time is written down for the admin, on the person's line only; an old press never comes back; without the step all works", async () => {
+    const db = world({ clinic_leave_backs: [] });
+    db.unique.clinic_leave_backs = [["session_id", "user_id", "left_at"]];
+    for (const [n, out, back] of [[1, "12:00", "12:03"], [2, "12:10", "12:11"]] as const) {
+      await leaveSession(db, A, SES, tap(n, { reason: "Travel" }), at(out));
+      await undoLeave(db, A, SES, at(back));
+    }
+    const live = await liveAttendance(db, SES, at("12:12"));
+    expect(live.rows.find((r) => r.userId === A)!.backs).toEqual([{ left: ist("12:00"), back: ist("12:03") }, { left: ist("12:10"), back: ist("12:11") }]);
+    expect(live.rows.find((r) => r.userId === B)!.backs).toBeUndefined();
+    await expect(leaveSession(db, A, SES, tap(1, { reason: "Travel" }), at("12:15"))).rejects.toMatchObject({ details: { reason: "undone" } });
+    const before = world({}, ["clinic_leave_backs"]);
+    await leaveSession(before, A, SES, tap(1, { reason: "Travel" }), at("12:00"));
+    expect(await undoLeave(before, A, SES, at("12:03"))).toMatchObject({ outAt: null });
+    expect((await liveAttendance(before, SES, at("12:04"))).rows.find((r) => r.userId === A)!.backs).toBeUndefined();
+  });
+
+  it("the files say the same as the list while it can still be undone", async () => {
+    const db = world();
+    await leaveSession(db, A, SES, tap(1, { reason: "Travel" }), at("12:00"));
+    const mine = async (now: number) => (await studentDetail(db, A, COHORT, now)).sessions.find((s) => s.id === SES)!.my;
+    expect(await mine(at("12:04"))).toMatchObject({ outAt: null, status: "in" });
+    expect((await mine(at("12:04"))).leaveUndoUntil).toBeUndefined();
+    expect(await mine(at("12:05"))).toMatchObject({ outAt: ist("12:00") });
+  });
+
+  it("after 5 minutes the time of the press counts, he sees it, and only he can change it", async () => {
+    const db = world();
+    await leaveSession(db, A, SES, tap(1, { reason: "Travel" }), at("12:00"));
+    await expect(undoLeave(db, A, SES, at("12:05"))).rejects.toMatchObject({ code: "conflict", details: { reason: "too_late" } });
+    const now = await seen(db, at("12:05"));
+    expect(now.row).toMatchObject({ outAt: ist("12:00"), minutes: 58 });
+    expect(now.leaving).toMatchObject({ leaving: { at: ist("12:00"), reason: "Travel" } });
+    expect(now.today).toHaveLength(1);
+  });
+
+  it("a press that arrives late has only the rest of its 5 minutes; a scan out has none", async () => {
+    const db = world({ clinic_attendance: [mark(A), mark(B, { out_at: ist("12:00"), out_method: "qr" })] });
+    expect(await leaveSession(db, A, SES, tap(1, { reason: "Travel", tappedAt: ist("12:00") }), at("12:20"))).toMatchObject({ undoUntil: null });
+    await expect(undoLeave(db, A, SES, at("12:20"))).rejects.toMatchObject({ details: { reason: "too_late" } });
+    await expect(undoLeave(db, B, SES, at("12:01"))).rejects.toMatchObject({ details: { reason: "nothing" } });
+    await expect(undoLeave(db, C, SES, at("12:01"))).rejects.toMatchObject({ details: { reason: "nothing" } });
+  });
+
+  it("the session ended meanwhile: undone means gone with everybody, never still in", async () => {
+    const db = world();
+    await leaveSession(db, A, SES, tap(1, { reason: "Travel" }), at("12:40"));
+    await endSession(db, db.tables.clinic_sessions!.find((s) => s.id === SES) as never, ADMIN, at("12:42"));
+    expect((await seen(db, at("12:43"))).row.outAt).toBe(ist("12:42"));
+    expect(await undoLeave(db, A, SES, at("12:43"))).toMatchObject({ outAt: ist("12:42") });
+    expect(row(db)).toMatchObject({ out_at: ist("12:42"), out_method: "manual" });
+  });
+});
+
+describe("how they came in", () => {
+  it("scanned or typed, for the admin; by hand and online say nothing", async () => {
+    const db = world({ clinic_attendance: [mark(A), mark(B, { in_method: "code" }), mark(C, { in_method: "manual" })] });
+    const rows = (await liveAttendance(db, SES, at("12:00"))).rows;
+    expect([A, B, C].map((u) => rows.find((r) => r.userId === u)!.how)).toEqual(["scanned", "typed", undefined]);
+    expect(JSON.stringify(await getMyAttendance(db, B, null, at("12:00")))).not.toMatch(/typed|"code"/);
   });
 });

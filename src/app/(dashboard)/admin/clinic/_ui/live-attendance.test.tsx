@@ -92,7 +92,7 @@ describe("live attendance: finding a student", () => {
 
   it("the state chips carry the counts and narrow the list; one count line replaces the figures", () => {
     setup();
-    expect(filterChoices("Show")).toEqual(["Everyone 5", "Missing 2", "In now 2", "Late 1", "Left 0", "On leave 1"]);
+    expect(filterChoices("Show")).toEqual(["Everyone 5", "Missing 2", "In now 2", "Late 1", "Left 0", "On leave 1", "Typed the code 0"]);
     pickFilter(/Missing/);
     expect(names()).toEqual(["Dev Shah", "Zoya Khan"]);
     expect(filterButton().getAttribute("aria-label")).toBe("Filter, 1 on: Missing");

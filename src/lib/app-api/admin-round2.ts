@@ -11,6 +11,7 @@ import { loadSupportState, MAX_LIVE_KEYS } from "@/lib/auth/support-state";
 import { fmtBytes, pct as pctOf, SUPABASE_DB_LIMIT_BYTES } from "@/lib/infra/limits";
 import { emailFromKey, loadPipeline, loadTimeline } from "@/lib/crm/people";
 import { personFacts } from "@/lib/crm/person-facts";
+import { nowKnownAs } from "@/lib/people/phone-only";
 import { REQUIREMENT_KINDS } from "@/lib/achievements/rules";
 import { isEditableRule, isMadeForYou, RULE_LABEL, ruleText, TYPE_TONES } from "@/lib/achievements/type-words";
 import type { AchievementRow } from "@/app/(dashboard)/admin/achievements/actions";
@@ -241,8 +242,10 @@ const TONE: Record<string, AdminPersonEvent["tone"]> = { blue: "info", red: "war
 export async function personDetail(admin: SupabaseClient, key: string, canWrite: boolean, now: number = Date.now()): Promise<AdminPersonDetail> {
   const email = key.length <= 400 ? emailFromKey(key) : null;
   if (!email) throw new ApiFail("not_found");
-  const [pipe, timeline] = await Promise.all([loadPipeline(admin), loadTimeline(admin, email)]);
-  const p = pipe.people.find((x) => x.email === email.toLowerCase());
+  const [pipe, first] = await Promise.all([loadPipeline(admin), loadTimeline(admin, email)]);
+  const here = pipe.people.find((x) => x.email === email.toLowerCase());
+  const p = here ?? nowKnownAs(email, pipe.people);
+  const timeline = p && !here ? await loadTimeline(admin, p.email) : first;
   if (!p) throw new ApiFail("not_found");
   return {
     v: 1,

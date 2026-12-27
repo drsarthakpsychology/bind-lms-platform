@@ -19,7 +19,7 @@ L="${VIBHA_CHECK_LOCK:-/tmp/vibha-heavy-check.lock}"
 what="${1:-}"
 [ $# -gt 0 ] && shift
 case "$what" in
-  tsc)     exec flock "$L" timeout 900 env NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit -p . ;;
+  tsc)     exec flock "$L" timeout 900 env NODE_OPTIONS=--max-old-space-size=4600 npx tsc --noEmit -p . ;;
   tsc-app) exec flock "$L" timeout 900 env NODE_OPTIONS=--max-old-space-size=3072 npx tsc --noEmit -p apps/mobile ;;
   vitest)  exec flock "$L" timeout 1500 npx vitest run --pool=forks --maxWorkers=2 "$@" ;;
   jest)    cd apps/mobile || exit 2; exec flock "$L" timeout 900 npx jest --forceExit "$@" ;;

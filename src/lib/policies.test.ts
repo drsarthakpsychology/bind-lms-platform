@@ -70,6 +70,14 @@ describe("policies content access", () => {
     expect(getPolicy("terms")!.body).not.toContain("Available on request");
   });
 
+  it("says what the owner decided on 27 December: GST included, in parts only through the bank, everybody can try again", () => {
+    const fees = getPolicy("fees")!.body;
+    expect(fees).toContain("**includes GST**");
+    expect(fees).toContain("VIBHA does not offer instalments itself");
+    expect(getPolicy("examination")!.body).toContain("**can try again**");
+    expect(getPolicy("certificate")!.body).toContain("It states that they joined online.");
+  });
+
   it("leaves no raw placeholder and no old contact on any policy page", () => {
     for (const p of getPolicies()) {
       expect(p.body).not.toMatch(/\[(REGISTERED_ADDRESS|CONTACT_EMAIL|GRIEVANCE_OFFICER|PHONE|EFFECTIVE_DATE)\]/);

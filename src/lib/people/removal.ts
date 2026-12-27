@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { audit } from "@/lib/auth/audit";
 import { allRows, allRowsIn } from "@/lib/db/all-rows";
 import { isHiddenAccount } from "./hidden";
+import { forgetWords } from "@/lib/site-facts/forget-words";
 import { isOwnSubmissionPath, submissionPrefix } from "@/lib/media/submission-paths";
 import {
   BAN_FOREVER,
@@ -128,6 +129,7 @@ export async function removeAccess(db: RemovalDb, actor: Actor & { email?: strin
   const lock = target!.status === "blocked" ? { reason: target!.block_reason ?? null } : null;
   const err = await updateProfile(db, targetId, { status: "blocked", block_reason: removedReason(note, lock), active_session_token: null }, { removed_at: at, removed_by: actor.id });
   if (err) return { error: "Could not remove their access. Nothing was changed." };
+  forgetWords();
   const ban = await db.auth.admin.updateUserById(targetId, { ban_duration: BAN_FOREVER });
   if (ban.error) console.error("removal: sign-in ban failed (the block still stops them):", ban.error.message);
   await signOutPhones(db, targetId, at);
@@ -160,6 +162,7 @@ export async function restoreAccess(db: RemovalDb, actor: Actor & { email?: stri
     await updateProfile(db, targetId, { status: "blocked", block_reason: target!.block_reason ?? removedReason() }, {});
     return { error: "Could not turn their sign-in back on. Try again in a minute." };
   }
+  forgetWords();
   await audit(db as never, { action: "person.access_restored", targetType: "profile", targetId, details: { email: target!.email ?? null, role: target!.role }, actor: who(actor) });
   return lock ? { error: null, warning: STILL_LOCKED } : { error: null };
 }
@@ -208,6 +211,8 @@ export const DELETE_PLAN: readonly PlanStep[] = [
   // Calls with the admin (the admin's note hangs from the call).
   { group: "account", table: "call_notes", col: "user_id" },
   { group: "account", table: "call_bookings", col: "user_id" },
+  // Their own words about VIBHA, also those on the website.
+  { group: "account", table: "student_words", col: "user_id" },
   // Progress, answers, test results, highlights and notes. Journal shares point at journal entries: they go first.
   { group: "learning", table: "journal_shares", col: "shared_by" },
   { group: "learning", table: "journal_entries", col: "user_id" },
@@ -586,6 +591,8 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     }
   }
 
+  forgetWords();
+
   // 2. The sign-in: a new address nobody owns, a random password, banned for good.
   const auth = await db.auth.admin.updateUserById(targetId, {
     email: tombstoneEmail(targetId),
@@ -613,6 +620,8 @@ export async function deleteAccount(db: RemovalDb, actor: Actor & { email?: stri
     const q = db.from(p.table);
     await step(p.blank ? q.update(p.blank).eq(p.col, targetId) : q.delete().eq(p.col, targetId), p.table, failed);
   }
+  // Once more: a page made while the rows were still there is made again.
+  forgetWords();
   await deleteSubmissions(db, targetId, failed);
   await deleteWrittenPhotos(db, targetId, failed);
   await deleteSimSessions(db, targetId, failed);

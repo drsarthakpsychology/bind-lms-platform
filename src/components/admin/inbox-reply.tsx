@@ -34,6 +34,8 @@ export function InlineReply({
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [text, setText] = React.useState("");
+  /** One key until it arrived, so a reply that was saved while its answer got lost is not posted again. */
+  const key = React.useRef<string | null>(null);
   const save = useSaveState();
   const pending = save.pending;
   const [drafting, startDraft] = React.useTransition();
@@ -67,10 +69,12 @@ export function InlineReply({
         if (pending || !text.trim()) return;
         const sent = text;
         setOpen(false);
+        const k = (key.current ??= crypto.randomUUID());
         void save
-          .run(() => (target === "doubt" ? replyFromInbox(id, sent) : replyEmailFromInbox(id, sent)))
+          .run(() => (target === "doubt" ? replyFromInbox(id, sent, k) : replyEmailFromInbox(id, sent)))
           .then((ok) => {
             if (!ok) return setOpen(true);
+            key.current = null;
             setText("");
             setFromAi(false);
             toast.success("Reply sent");

@@ -1,6 +1,7 @@
 import { BRAND } from "@/lib/brand";
 import { LEGAL } from "@/lib/legal-constants";
 import { FACULTY_LEAD, FAQ, HOURS, LEADERSHIP } from "@/components/home/content";
+import { FRONT_LIVE } from "@/lib/front/live";
 import { CANONICAL_ORIGIN } from "./canonical-host";
 
 /**
@@ -68,11 +69,33 @@ export function leadNode() {
 }
 
 /** The homepage questions, word for word as shown. */
-export function faqNode() {
+export function faqNode(items: readonly { q: string; a: string }[] = FAQ) {
   return {
     "@type": "FAQPage",
     "@id": abs("/#faq"),
-    mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    mainEntity: items.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+}
+
+/** Questions a page answers. Only facts that also stand on that page. */
+export function questionsNode(path: string, list: readonly { q: string; a: string }[]) {
+  return {
+    "@type": "FAQPage",
+    "@id": abs(`${path}#questions`),
+    mainEntity: list.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+}
+
+/** Who teaches, in the order of the page. */
+export function teachersNode(path: string, list: readonly { name: string; role: string }[]) {
+  return {
+    "@type": "ItemList",
+    "@id": abs(`${path}#teachers`),
+    itemListElement: list.map((t, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: { "@type": "Person", ...(i === 0 ? { "@id": LEAD_ID } : {}), name: t.name, description: t.role, affiliation: { "@id": ORG_ID } },
+    })),
   };
 }
 
@@ -86,7 +109,7 @@ export function internshipCourseNode(name: string, description: string) {
     inLanguage: "en-IN",
     provider: { "@type": "EducationalOrganization", "@id": ORG_ID, name: BRAND.name, url: abs("/") },
     // The fee is told on the call, so the page says "paid" and no number.
-    offers: { "@type": "Offer", category: "Paid", url: abs("/waitlist") },
+    offers: { "@type": "Offer", category: "Paid", url: abs(FRONT_LIVE ? "/fees" : "/waitlist") },
     hasCourseInstance: [
       {
         "@type": "CourseInstance",

@@ -4,7 +4,7 @@ import { weekOf } from "@/lib/leagues/week";
  * The new points rule (Kavya, 26 Dec 2026), out of 100 each week:
  *
  *   right     50   right answers: hard 4, medium 2, easy 1, the same question once a week
- *   fixed     25   a question that was wrong before and is right now: hard 5, medium 3, easy 2
+ *   fixed     25   a question that was wrong and is right on a later day: hard 5, medium 3, easy 2
  *   helping   25   5 for a classmate's doubt answered, 5 more when it helped or solved it
  *
  * Attendance and patient cases never give points. Off until switched on
@@ -18,7 +18,7 @@ export const PART2 = {
 export type Part2 = keyof typeof PART2;
 export const POINTS_TABLE_2: readonly { key: Part2; title: string; line: string; max: number }[] = [
   { key: "right", title: "Right answers", line: "Hard question 4, medium 2, easy 1. The same question counts once a week.", max: PART2.right.max },
-  { key: "fixed", title: "Mistakes fixed", line: "A question you had wrong before: hard 5, medium 3, easy 2.", max: PART2.fixed.max },
+  { key: "fixed", title: "Mistakes fixed", line: "A question you had wrong, answered right on a later day: hard 5, medium 3, easy 2.", max: PART2.fixed.max },
   { key: "helping", title: "Helping others", line: "5 for answering a classmate's doubt, 5 more when it helped.", max: PART2.helping.max },
 ];
 export const POINTS_NOTES_2: readonly string[] = ["Every week starts at zero on Monday.", "Attendance and OPD cases do not give points."];

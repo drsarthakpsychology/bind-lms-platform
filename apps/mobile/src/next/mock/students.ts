@@ -754,6 +754,16 @@ export const mockStudents: S.StudentsSource = {
     if (b.note) e.history = [{ at: now, title: "Note", words: b.note }, ...e.history];
     return wait(null);
   },
+  addEmail(key, email) {
+    const e = enquiries.find((x) => x.key === key);
+    if (!e) throw lost("This enquiry is gone.");
+    const to = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) throw new ApiFailure("bad_request", "Check the email address.", 400);
+    const other = enquiries.find((x) => x.email === to);
+    if (other) throw new ApiFailure("conflict", "Another person already has this email.", 409, { openKey: other.key });
+    e.email = to;
+    return wait({ key });
+  },
   paid(key, b) {
     const e = enquiries.find((x) => x.key === key);
     if (!e) throw lost("This enquiry is gone.");

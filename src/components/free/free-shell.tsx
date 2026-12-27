@@ -1,15 +1,9 @@
 import Link from "next/link";
 import { archivo, pixel, pixelDigits } from "@/components/home/fonts";
+import { CRISIS } from "./crisis";
 import s from "./free.module.css";
 
-export const CRISIS = {
-  name: "Tele-MANAS",
-  number: "14416",
-  href: "tel:14416",
-  alt: "1-800-891-4416",
-  altHref: "tel:18008914416",
-  emergency: "112",
-} as const;
+export { CRISIS };
 
 /** The crisis line, shown on every free page. `urgent` = red, for risk answers. */
 export function CrisisLine({ urgent = false }: { urgent?: boolean }) {

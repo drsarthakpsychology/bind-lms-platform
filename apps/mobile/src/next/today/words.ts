@@ -182,6 +182,7 @@ export function said(c: Card, d: Pick<TodayData, "now" | "today">): Said {
         facts: [
           ...(r?.reachedAt ? [{ icon: "pin" as const, text: `Reached ${short(r.reachedAt)}${r.leftAt ? `, left ${short(r.leftAt)}` : ""}` }] : []),
           ...(a.progress ? [{ icon: "list" as const, text: `Has ${a.progress.done} of ${a.progress.total} cases` }] : []),
+          ...(a.check?.same ? [{ icon: "paper" as const, text: a.check.same, tone: "careful" as const }] : []),
           ...(a.check?.found.length ? [{ icon: "warn" as const, text: `${cap(names(a.check.found.map((f) => FOUND[f] ?? "something")))} may be visible. Please look`, tone: "careful" as const }] : a.check?.scan ? [{ icon: "eye" as const, text: "These are photos, so nobody has checked them for names", tone: "careful" as const }] : []),
           ...(c.batch?.ended ? [{ icon: "info" as const, text: `${c.batch.name} has ended` }] : []),
           ...(a.sentAt ? [{ icon: "clock" as const, text: `Sent ${ago(a.sentAt, now)}` }] : []),

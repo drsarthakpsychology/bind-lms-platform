@@ -63,7 +63,7 @@ export type ClinicSession = {
   /** Scanning is accepted now, for any student of the cohort (also an optional class, or one they are on leave for). */
   open?: boolean;
   /** For a student, when it is theirs (a compulsory class or an OPD day they are assigned to): their state. */
-  mine: { state: AttendState; inAt: string | null; outAt: string | null; late: boolean; leaveAt: string | null; /** On leave because an assigned OPD day was missed. */ missedOpd?: boolean; /** An OPD day the admin has not marked yet: in no count. */ notMarked?: boolean; /** Its case PDF is with the admin: waiting for approval. */ casesSent?: boolean; /** Present online (watched the recording): full present. */ online?: boolean; /** Online present given, added once the class is over (an in person scan wins). */ onlineHeld?: boolean } | null;
+  mine: { state: AttendState; inAt: string | null; outAt: string | null; late: boolean; leaveAt: string | null; /** They pressed Leave: until then they can take it back. */ leaveUndoUntil?: string; /** On leave because an assigned OPD day was missed. */ missedOpd?: boolean; /** An OPD day the admin has not marked yet: in no count. */ notMarked?: boolean; /** Its case PDF is with the admin: waiting for approval. */ casesSent?: boolean; /** Present online (watched the recording): full present. */ online?: boolean; /** Online present given, added once the class is over (an in person scan wins). */ onlineHeld?: boolean } | null;
 };
 
 /* ------------------------------------------------------------ student */
@@ -211,7 +211,7 @@ export type AdminSession = ClinicSession & { counts: SessionCounts; tracking: Tr
 export type AdminClinicToday = { cohorts: Ref[]; cohortId: string | null; date: string; today: string; sessionDays: string[]; note: string | null; sessions: AdminSession[]; pendingLeaves: number; logsDue: number; /** OPD sessions that are over and not fully marked, oldest first. */ toMark?: { sessionId: string; label: string; waiting: number }[]; /** Students whose OPD day was taken off and who have no other yet. */ needsDay?: { userId: string; name: string | null; dates: string[] }[]; canWrite: boolean; lastSession: ClinicSession | null };
 
 export type RosterState = "in" | "out" | "missing" | "leave" | "no_out" | "left_early";
-export type SessionVisit = { state: "to_send" | "waiting" | "sent_back" | "accepted"; cases: number | null; paperId: string | null; note: string | null; files: { paperId: string; name: string | null; caseNo?: number | null }[] };
+export type SessionVisit = { state: "to_send" | "waiting" | "sent_back" | "accepted"; cases: number | null; paperId: string | null; note: string | null; files: { paperId: string; name: string | null; caseNo?: number | null }[]; /** The same PDF came before. */ same?: string };
 export type RosterRow = {
   studentId: string;
   name: string;
@@ -222,6 +222,10 @@ export type RosterRow = {
   outAt: string | null;
   late: boolean;
   manual: boolean;
+  /** Scanned the code, or typed it. */
+  how?: "scanned" | "typed";
+  /** Pressed Leave and came back within 5 minutes. */
+  backs?: { left: string; back: string }[];
   note: string | null;
   leaveAt: string | null;
   /** Counted on time by the admin: by whom (a name) and when. */

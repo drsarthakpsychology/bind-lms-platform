@@ -100,6 +100,7 @@ function Person({ open: on, close, set, v, s }: Base & { v: Visit; s: Session })
           v.goingBack ? { icon: "next", text: `Going back: ${v.goingBack}` } : null,
           v.note ? { icon: "message", text: v.note } : null,
           v.oftenLate ? { icon: "late", text: "Late more than twice this month. Only you see this" } : null,
+          v.same ? { icon: "paper", tone: "careful", text: v.same } : null,
           v.backNote && v.papers === "sent_back" ? { icon: "undo", text: `Sent back: ${v.backNote}` } : null,
         ]}
       />

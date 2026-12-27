@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import type { Person } from "@/lib/crm/people";
 import { waLink, waMessage } from "@/lib/crm/views";
+import { ASK_EMAIL, phoneOnly } from "@/lib/people/phone-only";
 import { cn } from "@/lib/utils";
 import { btn } from "../../_v2/kit";
 import { EmailCompose, type Allowance } from "../../forms/email-compose";
@@ -19,8 +20,8 @@ export function PersonQuick({ p, canWrite, paymentReady, allowance }: { p: Perso
   return (
     <>
       {canWrite ? (
-        <button type="button" className={btn.quiet} onClick={() => setCompose(true)}>
-          <Mail aria-hidden /> Email
+        <button type="button" className={btn.quiet} onClick={() => setCompose(true)} disabled={phoneOnly(p.email)}>
+          <Mail aria-hidden /> {phoneOnly(p.email) ? ASK_EMAIL : "Email"}
         </button>
       ) : null}
       {wa ? (

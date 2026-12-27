@@ -17,7 +17,7 @@ export const GET = appRoute<{ id: string }>({ auth: "admin" }, async ({ user, pa
   const now = Date.now();
   const live = await withSteps(clinicDb(), await liveAttendance(clinicDb(), params.id, now), now);
   // What students tapped stands beside the marks, never inside them. The list never fails because of it.
-  const life = await liveDay(clinicDb(), live).catch(() => undefined);
+  const life = await liveDay(clinicDb(), live, now).catch(() => undefined);
   const answer = life ? { ...live, life } : live;
   return isOpdKind(live.session.kind) ? { ...answer, canApprove: await mayApprove(clinicDb(), user.profile, live.session.cohortIds) } : answer;
 });

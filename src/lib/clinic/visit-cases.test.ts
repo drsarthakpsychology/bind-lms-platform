@@ -146,6 +146,18 @@ describe("one count and one PDF for an OPD day", () => {
     expect((await w.send(2, 5, NOW + 1000)).visit.state).toBe("waiting");
   });
 
+  it("the same PDF on another OPD day is taken; the admin reads it on that day, the student never does", async () => {
+    const w = world();
+    await w.send(1);
+    const later = Date.parse("2026-11-20T12:00:00Z");
+    const up = await startVisitUpload(w.db, w.store, S, LATER, { clientId: id(2), bytes: PDF.length, name: "case.pdf", caseNo: 1 }, later);
+    w.files.set(up.uploadUrl.replace("https://r2.example/", ""), pdfOf(1, 1));
+    const sent = await sendVisit(w.db, w.store, S, LATER, { paperIds: [up.paperId], cases: 1, detailsRemoved: true }, later);
+    const marks = (await adminVisitCases(w.db, ADMIN, COHORT, later)).waiting.map((v) => [v.date, v.check?.same]);
+    expect(marks).toEqual([["2026-11-13", undefined], ["2026-11-20", "The same file as on 13 November"]]);
+    expect(JSON.stringify([sent, await myVisitCases(w.db, S, COHORT, later)])).not.toMatch(/same/i);
+  });
+
   it("takes the name a phone gives an upload: a uuid as it is, any other as its own uuid, the same on every try", async () => {
     const ask = (clientId: string) => visitUploadSchema.safeParse({ clientId, bytes: 10, name: "case.pdf", caseNo: 1 });
     expect(ask(id(1)).data?.clientId).toBe(id(1));

@@ -25,7 +25,7 @@ describe("answering a doubt inside the admin area", () => {
     expect(screen.getByRole("button", { name: "Reply and next" })).toBeDisabled();
     fireEvent.change(box(), { target: { value: " It is a first rank symptom. " } });
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Reply and next" })));
-    expect(actions.replyFromInbox).toHaveBeenCalledWith("d1", "It is a first rank symptom.");
+    expect(actions.replyFromInbox).toHaveBeenCalledWith("d1", "It is a first rank symptom.", expect.any(String));
     expect(push).toHaveBeenCalledWith("/admin/doubts/d2?view=open");
   });
 
@@ -49,6 +49,24 @@ describe("answering a doubt inside the admin area", () => {
     render(<DoubtAnswer {...base} author="Asha" others={[{ id: "d7", title: "What is echolalia?", when: "2 d ago", href: "/admin/doubts/d7?view=open" }, { id: "c1", title: "Private concern", when: "1 h ago", href: "/admin/doubts/c1?view=open" }]} />);
     const list = screen.getByRole("list", { name: "Also waiting from Asha" });
     expect([...list.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["/admin/doubts/d7?view=open", "/admin/doubts/c1?view=open"]);
+  });
+
+  it("one answer to all of this student: ticked at first, a private concern never offered, and a fault never sends twice", async () => {
+    const others = [{ id: "d7", title: "What is echolalia?", when: "2 d ago", href: "/x", canJoin: true }, { id: "d8", title: "What is alogia?", when: "3 d ago", href: "/y", canJoin: true }, { id: "c1", title: "Private concern", when: "1 h ago", href: "/z", canJoin: false }];
+    render(<DoubtAnswer {...base} author="Asha" all others={others} />);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(2);
+    fireEvent.change(box(), { target: { value: "Read page 4." } });
+    actions.replyFromInbox.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: "Too many." });
+    const go = () => act(async () => fireEvent.click(screen.getByRole("button", { name: "Reply to 3 questions" })));
+    await go();
+    expect(screen.getByRole("alert").textContent).toBe("Your words are still in the box. 2 of 3 went. Press again for the rest. Too many.");
+    // Other words now: only the one who did not get it gets them, under the same key.
+    fireEvent.change(box(), { target: { value: "Read page 5." } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Send to the 1 left" })));
+    const calls = actions.replyFromInbox.mock.calls as unknown as string[][];
+    expect(calls.map((c) => c.slice(0, 2))).toEqual([["d1", "Read page 4."], ["d7", "Read page 4."], ["d8", "Read page 4."], ["d7", "Read page 5."]]);
+    expect(new Set(calls.map((c) => c[2])).size).toBe(1);
+    expect(push).toHaveBeenCalledWith("/admin/doubts?view=open");
   });
 
   it("a reply that fails keeps the words and says so", async () => {

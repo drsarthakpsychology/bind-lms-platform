@@ -105,10 +105,10 @@ const CHECKED_FROM = Date.parse("2026-12-27T00:00:00Z");
 
 const plainList = (kinds: readonly PatientDetail[]) => kinds.map((k) => (k === "name" ? "a patient's name" : PATIENT_DETAIL_WORDS[k])).join(", ").replace(/, ([^,]*)$/, " and $1");
 
-/** The admin's marks on a case PDF: what the student called a false alarm, and pages that are pictures. */
-export function pdfCheckLines(check: { scan: boolean; found: readonly PatientDetail[] } | null | undefined): string[] {
+/** The admin's marks on a case PDF: the same file came before, what the student called a false alarm, and pages that are pictures. */
+export function pdfCheckLines(check: { scan: boolean; found: readonly PatientDetail[]; same?: string } | null | undefined): string[] {
   if (!check) return [];
-  return [...(check.found.length ? [`Please look: this may hold ${plainList(check.found)}. The student chose false alarm.`] : []), ...(check.scan ? ["Scan, please look"] : [])];
+  return [...(check.same ? [check.same] : []), ...(check.found.length ? [`Please look: this may hold ${plainList(check.found)}. The student chose false alarm.`] : []), ...(check.scan ? ["Scan, please look"] : [])];
 }
 
 /** The admin's mark on work that still holds something that looks like a patient's detail. Null when there is nothing to look at. */

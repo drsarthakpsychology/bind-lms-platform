@@ -615,6 +615,9 @@ export type ActivityBody = { kind: "note" | "call" | "whatsapp" | "email" | "mee
 /** POST /admin/people/:key/follow-up { date } : YYYY-MM-DD, or "" to clear. */
 export type FollowUpBody = { date: string };
 export type PersonSaved = { saved: true };
+/** POST /admin/people/:key/add-email { email } : for somebody who gave only a phone number. `key` is where they are now. "conflict" when another person has it, with details.openKey (null when that record is not in People). */
+export type AddEmailBody = { email: string };
+export type AddEmailSaved = { saved: true; key: string };
 /** POST /admin/people/email { keys, subject, body } : only people in the pipeline are emailed. */
 export type PeopleEmailBody = { keys: string[]; subject: string; body: string };
 /** POST /admin/people/whatsapp { keys, text } : logs the contact and gives each person's link with {first_name} filled. */

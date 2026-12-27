@@ -164,7 +164,7 @@ async function readDay(date: string): Promise<{ date: string; sessions: Session[
             cases, mark: r.state === "leave" ? "leave" : absent ? "absent" : r.inAt || r.state === "in" || r.state === "out" || papers !== "none" ? "came" : "open",
             reached, left: text(left.at) ? { at: text(left.at)!, later: left.later === true } : null,
             late: text(late.newTime) ? { time: text(late.newTime)!, reason: text(late.reason) } : t?.held ? { time: t.held.newTime, reason: t.held.reason } : null,
-            notThere: tap.notThere === true, papers, paperId: r.visit?.paperId ?? null, sentAt: null, backNote: r.visit?.state === "sent_back" ? r.visit.note : null, reflection: mineNotes.length ? (mineNotes.every((x) => x.state === "written") ? "done" : mineNotes.some((x) => x.state === "late") ? "missing" : "none") : "none", reflectionText,
+            notThere: tap.notThere === true, papers, paperId: r.visit?.paperId ?? null, sentAt: null, backNote: r.visit?.state === "sent_back" ? r.visit.note : null, ...(r.visit?.same ? { same: r.visit.same } : {}), reflection: mineNotes.length ? (mineNotes.every((x) => x.state === "written") ? "done" : mineNotes.some((x) => x.state === "late") ? "missing" : "none") : "none", reflectionText,
             with: d.roster.filter((o) => mates.includes(o.studentId) && all.includes(o.studentId)).map((o) => o.name), guests: t?.guests ?? 0, goingBack: t?.returnTime ?? null, note: t?.note ?? null, first: !!c && c.casesDone === 0 && c.visits === 0, extra: false, oftenLate: false,
           };
         });
@@ -190,7 +190,7 @@ const ASK_KIND = (x: W.ClinicRequestItem): Ask["kind"] => (x.section === "online
 const toAsk = (x: W.ClinicRequestItem): Ask => ({ id: x.id, userId: x.userId, name: x.name ?? x.roll ?? "Student", kind: ASK_KIND(x), what: x.what, date: null, reason: x.reason, uses: x.leaves ? { n: x.leaves.uses, left: x.leaves.left, over: x.leaves.over } : null, then: null, partner: x.partners ? { userId: "", name: x.partners.names } : null, team: null, status: x.status === "waiting" ? "waiting" : x.status === "approved" ? "yes" : "no", answer: x.note, at: x.createdAt });
 const source = (a: Ask): W.ClinicRequestSource => (a.kind === "online" ? "online" : a.kind === "day" || a.kind === "half" ? "change" : a.kind === "away" ? "range" : "leave");
 
-const visitRow = (v: W.ClinicAdminVisitCase, state: PaperFilter): CaseRow => ({ id: v.assignmentId, paperId: v.paperId, userId: v.userId, name: v.name ?? v.roll ?? "Student", phone: null, date: v.date, half: v.batch, caseNos: [], cases: v.cases, state, sentAt: v.sentAt, late: false, daysLate: v.lastDate ? Math.max(0, apart(v.lastDate, today())) : 0, reminded: 0, backNote: v.note, reflectionText: null, reflection: "none" });
+const visitRow = (v: W.ClinicAdminVisitCase, state: PaperFilter): CaseRow => ({ id: v.assignmentId, paperId: v.paperId, userId: v.userId, name: v.name ?? v.roll ?? "Student", phone: null, date: v.date, half: v.batch, caseNos: [], cases: v.cases, state, sentAt: v.sentAt, late: false, daysLate: v.lastDate ? Math.max(0, apart(v.lastDate, today())) : 0, reminded: 0, backNote: v.note, reflectionText: null, reflection: "none", ...(v.check?.same ? { same: v.check.same } : {}) });
 
 /** One lock and his own seats on the server: a seat goes once, and a day with more seats takes more. All of them, or nothing. */
 async function putOn(ids: string[], to: Slot, instead?: Record<string, string>): Promise<Done> {

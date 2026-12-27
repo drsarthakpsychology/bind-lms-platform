@@ -3,7 +3,7 @@
  * What the server cannot do is not pretended: the field stays null, or the action is hidden (`has` in ./students.ts).
  */
 import { adminCalls, getAll } from "@/admin/api";
-import type { AdminStudentRow, StudentDetail } from "@/admin/contract";
+import type { AddEmailSaved, AdminStudentRow, StudentDetail } from "@/admin/contract";
 import type * as X from "@/admin/extra";
 import { lectureCalls, liveCalls, personLecturesFrom, studentAccessFrom, learnerFrom, batchesFrom } from "@/admin/live";
 import { opsCalls } from "@/admin/ops";
@@ -537,6 +537,7 @@ export const liveStudents: S.StudentsSource = {
     }
     if (b.touch) await adminCalls.note(key, { call: "Called", whatsapp: "Wrote on WhatsApp", email: "Sent an email" }[b.touch], b.touch);
   },
+  addEmail: (key, email) => api.post<AddEmailSaved>(`/admin/people/${enc(key)}/add-email`, { email }),
   async paid(key, b) {
     await adminCalls.markPaid(key, !!b, b?.amount);
     if (b?.note) await adminCalls.note(key, b.note);

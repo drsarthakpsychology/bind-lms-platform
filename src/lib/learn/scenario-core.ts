@@ -104,7 +104,7 @@ export const SCENARIOS_CORE: Scenario[] = [
       {
         says: "“Can you just tell me my hands are clean? Please, just say it once.”",
         choices: [
-          { text: "Gently explain that reassurance feeds OCD, and stay with her anxiety together", outcome: "best", consequence: "Her anxiety rises, then slowly settles. She's learning it passes without the ritual." },
+          { text: "Gently explain that reassurance feeds OCD, and stay with her anxiety together", outcome: "best", consequence: "Her anxiety rises, then often settles. She's learning it passes without the ritual." },
           { text: "“Yes, your hands are clean.”", outcome: "harm", consequence: "Instant relief, then she asks again in 5 minutes. Reassurance works like a compulsion." },
           { text: "Ignore the question", outcome: "ok", consequence: "No reassurance given, but she feels unheard. Explain why instead." },
         ],

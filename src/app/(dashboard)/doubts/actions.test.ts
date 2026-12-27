@@ -44,7 +44,7 @@ vi.mock("@/lib/supabase/server", () => {
       update: (..._a: unknown[]) => (h.writes.push(`update:${table}`), chain),
       upsert: async () => (h.writes.push(`upsert:${table}`), { error: null }),
       delete: () => (h.writes.push(`delete:${table}`), chain),
-      then: (r: (v: unknown) => unknown) => r({ error: null }),
+      then: (r: (v: unknown) => unknown) => r({ error: h.duplicate && table === "doubt_replies" ? { code: "23505" } : null }),
     });
     return chain;
   };
@@ -90,6 +90,15 @@ describe("Doubts switched off for a student", () => {
     for (const r of await Promise.all(calls)) expect(r.error).toBe("Doubts is switched off for your account.");
     expect(h.gatedPaths).toEqual(Array(5).fill("/doubts"));
     expect(h.writes).toEqual([]);
+  });
+
+  it("an answer sent again under its key is the same row, never a second one, also with other words", async () => {
+    await replyToDoubt(D, "Because", undefined, "one-answer-1");
+    h.duplicate = true;
+    expect(await replyToDoubt(D, "Because of this", undefined, "one-answer-1")).toEqual({ error: null, earlier: true });
+    expect(h.inserted[0]!.id).toBe(h.inserted[1]!.id);
+    await replyToDoubt(D, "Because", undefined, "one-answer-2");
+    expect(h.inserted[2]!.id).not.toBe(h.inserted[0]!.id);
   });
 
   it("lets an open student post", async () => {

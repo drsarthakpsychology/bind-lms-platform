@@ -44,6 +44,8 @@ export type Visit = {
   paperId: string | null;
   sentAt: string | null;
   backNote: string | null;
+  /** The same PDF came before: "The same file as on 3 December". */
+  same?: string;
   reflection: Reflection;
   reflectionText: string | null;
   /** Names of the people they travel with who come this day too. */
@@ -141,6 +143,8 @@ export type CaseRow = {
   backNote: string | null;
   reflectionText: string | null;
   reflection: Reflection;
+  /** The same PDF came before: "The same file as on 3 December". */
+  same?: string;
 };
 
 /* ----------------------------------------------------------- requests */

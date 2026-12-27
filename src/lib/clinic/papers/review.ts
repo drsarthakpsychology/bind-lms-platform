@@ -27,6 +27,7 @@ import {
   type Staff,
 } from "./records";
 import { paperChecks } from "./look-inside";
+import { sameFiles, withSame } from "./same-file";
 import type { PaperStore } from "./storage";
 
 /**
@@ -149,8 +150,12 @@ export async function listPapers(db: Db, who: Staff, query: PaperQuery, now: num
         });
   const offset = Math.max(0, Number.parseInt(query.cursor ?? "0", 10) || 0);
   const page = rows.slice(offset, offset + PAGE);
-  const checks = await paperChecks(db, page.map((p) => p.id));
-  for (const p of page) if (checks.has(p.id)) p.check = checks.get(p.id);
+  const ids = page.map((p) => p.id);
+  const [checks, same] = await Promise.all([paperChecks(db, ids), sameFiles(db, ids)]);
+  for (const p of page) {
+    const check = withSame(checks.get(p.id), same.get(p.id));
+    if (check) p.check = check;
+  }
   const missing: ClinicOpdMissingPaper[] | undefined =
     filter === null || filter === "missing"
       ? missingAll

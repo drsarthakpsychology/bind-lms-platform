@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { appContext, type AppRequestContext } from "@/lib/app-api/context";
+import { noLoginWithoutEmail } from "@/lib/people/phone-only";
 import { DB_ADMIN_TIMEOUT_MS, DB_TIMEOUT_MS, fetchWithTimeout } from "./timeout-fetch";
 
 /**
@@ -83,7 +84,7 @@ function makeAppUserClient(app: AppRequestContext) {
  * to create auth users directly, without a public sign-up form).
  */
 export function createAdminClient() {
-  return createServerClient(
+  const client = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!,
     {
@@ -98,4 +99,5 @@ export function createAdminClient() {
       global: { fetch: fetchWithTimeout(DB_ADMIN_TIMEOUT_MS) },
     },
   );
+  return noLoginWithoutEmail(client);
 }

@@ -54,6 +54,20 @@ export function doubtQueue<T extends DoubtQueueItem>(items: readonly T[], opts: 
   return { list, concerns: waiting.filter((d) => d.kind === "complaint").length, open: open.length, wrong: wrong.length, needle, status };
 }
 
+/**
+ * The questions of one student stand together, where the first of them would stand: a private concern on top, then the
+ * newest first. One who asked once is a group of one.
+ */
+export function byStudent<T extends { kind: "doubt" | "complaint"; author: string; authorId?: string; createdAt?: string; waitingSince?: string }>(list: readonly T[]): T[][] {
+  const groups = new Map<string, T[]>();
+  for (const d of list) {
+    const who = d.authorId ?? d.author;
+    groups.set(who, [...(groups.get(who) ?? []), d]);
+  }
+  const at = (d: T) => d.waitingSince ?? d.createdAt ?? "";
+  return [...groups.values()].map((g) => [...g].sort((a, b) => Number(b.kind === "complaint") - Number(a.kind === "complaint") || at(b).localeCompare(at(a))));
+}
+
 /* -------------------------------------------------------- hand-ins */
 
 /** "To check" is worked from the longest wait; every other list stays newest first. */

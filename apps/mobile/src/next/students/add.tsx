@@ -131,7 +131,7 @@ export default function AddPage() {
           {way === "one" ? (
             <View style={{ gap: 14 }}>
               {has("namesInAdd") ? <Field label="Name" value={one.name} onChange={(name) => setOne({ ...one, name })} testID="one-name" max={120} /> : null}
-              <Field label="Email" type="email" value={one.email} onChange={(email) => setOne({ ...one, email })} testID="one-email" error={people[0]?.problem === "wrong" && one.email.includes("@") && one.email.length > 6 ? "This is not an email address yet" : null} />
+              <Field label="Email" type="email" help={from.data && !from.data.email ? "They gave only a phone number. Ask for the email first." : undefined} value={one.email} onChange={(email) => setOne({ ...one, email })} testID="one-email" error={people[0]?.problem === "wrong" && one.email.includes("@") && one.email.length > 6 ? "This is not an email address yet" : null} />
               {people[0]?.hint ? <Notice tone="careful" onPress={() => setOne({ ...one, email: people[0]!.hint! })} word="Change">{`Did you mean ${people[0].hint}?`}</Notice> : null}
               {has("namesInAdd") ? <Field label="Mobile" help="Can stay empty." type="phone" value={one.mobile} onChange={(mobile) => setOne({ ...one, mobile })} testID="one-mobile" /> : <T tone="soft">They write their own name and mobile number when they first sign in.</T>}
             </View>

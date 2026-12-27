@@ -16,10 +16,11 @@ const NOTHING: string[] = [];
 const LIVE = [["clinic"], ["next", "my-today"], ["next", "my-opd-day"], ["next", "reflections"], ["home"], ["config"]] as const;
 /** Everything the day is worked out from, once, for Today, the OPD day, papers and sessions. */
 export function useDay(enabled = true) {
-  const now = useNow();
+  const today = useClinicToday(enabled);
+  // Undo for Leave goes away on the minute.
+  const now = useNow(today.data?.sessions.map((s) => s.mine?.leaveUndoUntil).filter((x): x is string => !!x).sort().at(-1));
   useLive(LIVE);
   const monday = mondayOf(now.today);
-  const today = useClinicToday(enabled);
   const week = useClinicWeek(monday);
   const after = useClinicWeek(addDays(monday, 7));
   const opd = useOpd();

@@ -40,7 +40,7 @@ If you require mental healthcare for yourself, please consult a qualified, regis
 
 ## 1.4 Enrolment and seat confirmation
 
-A seat is confirmed only when full payment, or the agreed first instalment, is received in our designated bank account and we issue a written confirmation by email. Registration forms, expressions of interest, and pending payments do not reserve a seat.
+A seat is confirmed only when full payment is received in our designated bank account and we issue a written confirmation by email. Registration forms, expressions of interest, and pending payments do not reserve a seat.
 
 Seats are limited and allotted on a first-confirmed basis. We may close enrolment at any time without notice.
 

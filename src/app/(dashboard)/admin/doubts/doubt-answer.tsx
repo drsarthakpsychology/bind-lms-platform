@@ -32,6 +32,7 @@ export function DoubtAnswer({
   canWrite,
   listHref = "/admin/doubts",
   others = [],
+  all = false,
   author = "this student",
   prevHref,
   nextHref,
@@ -49,7 +50,9 @@ export function DoubtAnswer({
   /** The list this was opened from, with its filters. */
   listHref?: string;
   /** Other questions of the same student that wait. */
-  others?: { id: string; title: string; when: string; href: string }[];
+  others?: { id: string; title: string; when: string; href: string; /** The same answer can go to it too: never a private concern. */ canJoin?: boolean }[];
+  /** Opened with "One answer to all": those are ticked at first. */
+  all?: boolean;
   author?: string;
   prevHref: string | null;
   nextHref: string | null;
@@ -62,20 +65,50 @@ export function DoubtAnswer({
   const [text, setText] = React.useState("");
   const [fromAi, setFromAi] = React.useState(false);
   const save = useSaveState();
+  const joinable = others.filter((o) => o.canJoin && canWrite);
+  const [also, setAlso] = React.useState<string[]>(() => (all ? joinable.map((o) => o.id) : []));
+  /** Who has this answer already, also when the words changed after a fault: only the others still get it. */
+  const [went, setWent] = React.useState<string[]>([]);
+  /** One key until everybody has it, so a reply that was saved while its answer got lost is not posted again. */
+  const key = React.useRef<string | null>(null);
+  const goes = [id, ...also.filter((x) => joinable.some((o) => o.id === x))];
+  const togo = goes.filter((x) => !went.includes(x)).length;
   const [drafting, startDraft] = React.useTransition();
   const busy = save.pending || drafting;
 
   function send(then: "next" | "list" = "next") {
     const sent = text.trim();
     if (!sent || busy) return;
+    let earlier = false;
     void save
-      .run(() => replyFromInbox(id, sent))
+      .run(async () => {
+        // One after the other. What went is remembered, so pressing again after a fault never sends it twice.
+        const done = [...went];
+        key.current ??= crypto.randomUUID();
+        let error: string | null = null;
+        for (const to of goes) {
+          if (done.includes(to)) continue;
+          const r = await replyFromInbox(to, sent, key.current).catch(() => ({ error: "Could not reach the server.", earlier: false }));
+          if (r.error) error = r.error;
+          else {
+            done.push(to);
+            if (r.earlier) earlier = true;
+          }
+        }
+        setWent(done);
+        const n = goes.filter((x) => done.includes(x)).length;
+        return { error: error && n ? `${n} of ${goes.length} went. Press again for the rest. ${error}` : error };
+      })
       .then((ok) => {
+        if (earlier) toast("Your first words had arrived already, so the new ones were not sent there.");
         if (!ok) return;
         setText("");
         setFromAi(false);
-        const next = then === "next" ? nextHref : null;
-        toast.success(next ? "Reply sent. Here is the next one." : "Reply sent.");
+        setWent([]);
+        key.current = null;
+        // The next one could be a question this answer went to as well.
+        const next = then === "next" && goes.length === 1 ? nextHref : null;
+        toast.success(goes.length > 1 ? `Reply sent to ${goes.length} questions.` : next ? "Reply sent. Here is the next one." : "Reply sent.");
         // The next one takes this one's place, so Back is always the list. The last one goes back to the list.
         if (next) router.replace(next);
         else goUp(listHref);
@@ -164,6 +197,18 @@ export function DoubtAnswer({
           <p className="type-small text-muted-foreground">View only. A Super Admin replies.</p>
         )}
 
+        {joinable.length ? (
+          <fieldset className="flex min-w-0 flex-col gap-1">
+            <legend className="type-small font-semibold">Send this answer also to</legend>
+            {joinable.map((o) => (
+              <label key={o.id} className="flex min-h-11 cursor-pointer items-center gap-3 type-body">
+                <input type="checkbox" className="size-5 shrink-0" checked={also.includes(o.id)} onChange={(e) => setAlso(e.target.checked ? [...also, o.id] : also.filter((x) => x !== o.id))} />
+                <span className="min-w-0 [overflow-wrap:anywhere]">{o.title}</span>
+              </label>
+            ))}
+          </fieldset>
+        ) : null}
+
         {others.length ? (
           <Block title={`Also waiting from ${author}`} count={others.length}>
             <Rows label={`Also waiting from ${author}`}>
@@ -175,13 +220,13 @@ export function DoubtAnswer({
         ) : null}
       </article>
 
-      <QueueNav prevHref={prevHref} nextHref={nextHref} position={position} total={total} left={left} note={<SaveError message={save.status === "error" ? `Not sent. Your words are still in the box. ${save.error}` : null} />}>
+      <QueueNav prevHref={prevHref} nextHref={nextHref} position={position} total={total} left={left} note={<SaveError message={save.status === "error" ? `${went.length ? "" : "Not sent. "}Your words are still in the box. ${save.error}` : null} />}>
         {canWrite ? (
           <>
             <button type="button" className={btn.primary} disabled={busy || !text.trim()} aria-busy={save.pending || undefined} onClick={() => send()}>
-              {save.pending ? "Sending" : nextHref ? "Reply and next" : "Send reply"}
+              {save.pending ? "Sending" : went.length && togo ? `Send to the ${togo} left` : goes.length > 1 ? `Reply to ${goes.length} questions` : nextHref ? "Reply and next" : "Send reply"}
             </button>
-            {nextHref ? (
+            {nextHref && goes.length === 1 ? (
               <button type="button" className={btn.quiet} disabled={busy || !text.trim()} onClick={() => send("list")}>
                 Reply, then the list
               </button>

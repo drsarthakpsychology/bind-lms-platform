@@ -278,6 +278,8 @@ export interface StudentsSource {
   keepAccount(requestId: string, words: string): Promise<unknown>;
 
   change(key: string, b: EnquiryChange): Promise<unknown>;
+  /** For somebody who gave only a phone number. Gives the key they have now. Fails with "conflict" and details.openKey when another person has it. */
+  addEmail(key: string, email: string): Promise<{ key: string }>;
   paid(key: string, b: { amount: number | null; note: string } | null): Promise<unknown>;
   emailMany(keys: string[], subject: string, text: string): Promise<{ sent: number; tomorrow: number }>;
 }

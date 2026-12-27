@@ -169,6 +169,9 @@ order; ignore those numbers for these three.)
 | 121 | `2026_12_26_admin_today.sql` | Admin Today: things put off with Later, and notices that wait ten seconds so Undo can stop them. | New. Changes no existing row. | |
 | 122 | `2026_12_26_server_day.sql` | Reflections, what to bring and the way to the room, asking the travel partner, missing papers by themselves, one question after a session. Every switch starts off. | New. After `2026_12_26_day_life.sql`. Changes no existing row. | |
 | 123 | `2026_12_27_live.sql` | One small number that moves with every change (phones and website see it within about 10 seconds), messages for tomorrow at 9, "I have read it", kinds of sessions, joining online, and the new points kept beside the old ones. Switch only the numbers off with `select public.live_off();`. | New. Outside class hours. After `2026_12_23_points.sql`, `2026_12_26_day_life.sql` and `2026_12_26_server_day.sql`. Tried twice on a test database. Changes no existing row. | |
+| 124 | `2026_12_27_website_facts.sql` | The facts of the public website (seats, start, contact, an optional price) can be changed by the admin, with Undo. Students' own words, with their consent. The switch that asks students starts off. | New. Paste any time. The site works without it. Tried twice on a test database. Changes no existing row. | |
+| 125 | `2026_12_27_mended_later.sql` | A mistake gives points only when the right answer comes on a later day in India. | New. Any time after `2026_12_27_live.sql`. The site works without it. Adds one empty column and changes no existing row. | |
+| 126 | `2026_12_27_leave_backs.sql` | The admin reads on a person's line when they pressed Leave and came back within 5 minutes. | New. After `2026_12_26_day_life.sql`. The site works without it. Changes no existing row. | |
 
 ## Files in `src/migrations_pending/` (older practice features)
 
@@ -214,3 +217,6 @@ On 14 Nov every table they make existed live.
 | `2026_12_05_rls_initplan_UNDO.sql` | `2026_12_05_rls_initplan.sql`: puts every read rule back as it was on 5 Dec. |
 | `2026_12_15_keep_student_work_UNDO.sql` | `2026_12_15_keep_student_work.sql`: deleting a task deletes its hand-ins again. |
 | `2026_12_19_idempotency_and_job_runs_UNDO.sql` | `2026_12_19_idempotency_and_job_runs.sql`: removes its three record tables and the one-file-once rule. |
+| `2026_12_27_website_facts_UNDO.sql` | `2026_12_27_website_facts.sql`: removes both tables with everything in them. The website then shows its first values and no students' words. |
+| `2026_12_27_mended_later_UNDO.sql` | `2026_12_27_mended_later.sql`: a mistake counts again on the same day. Points already counted stay. |
+| `2026_12_27_leave_backs_UNDO.sql` | `2026_12_27_leave_backs.sql`: removes the list of Leave presses that were taken back. |

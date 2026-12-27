@@ -1,5 +1,6 @@
 import * as React from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 
 import { UrlFilters } from "@/components/filters/filter-button";
 import { cn } from "@/lib/utils";
@@ -311,17 +312,21 @@ export function DoubtsV2({
   emptyText,
   body,
   hrefFor = (id) => `/admin/doubts/${id}`,
+  allHrefFor,
 }: {
   ready: boolean;
   view: string;
   views: { id: string; label: string; href: string; count?: number | null }[];
   filter?: React.ReactNode;
-  list: DoubtRowV2[];
+  /** One group for each student (byStudent in src/lib/admin/queue.ts). */
+  list: DoubtRowV2[][];
   emptyText: string;
   /** A view with its own content (Reported) in place of the list and its filters. */
   body?: React.ReactNode;
   /** Where a row opens: the doubt inside the admin area, with the list's filters kept so Next walks this list. */
   hrefFor?: (id: string) => string;
+  /** The same page with every waiting question of that student ticked. */
+  allHrefFor?: (id: string) => string;
 }) {
   const st = (d: DoubtRowV2): { tone: Tone; label: string } => (d.solved ? { tone: "ok", label: "Solved" } : d.later && d.waiting ? { tone: "quiet", label: d.later } : !d.waiting ? { tone: "quiet", label: "Answered" } : d.replies ? { tone: "warn", label: "Wrote back" } : { tone: "warn", label: "No answer yet" });
   return (
@@ -349,42 +354,60 @@ export function DoubtsV2({
                   </tr>
                 </thead>
                 <tbody>
-                  {list.map((d) => (
-                    <tr key={d.id} className={table.tr}>
-                      <td className={table.td}>
-                        <Link href={hrefFor(d.id)} className={nameLink}>{d.title}</Link>
-                        {d.place ? <span className="block text-muted-foreground [overflow-wrap:anywhere]">{d.place}</span> : null}
-                        {d.concern ? <span className="mt-1 block"><Tag tone="alert">Private concern</Tag></span> : null}
-                      </td>
-                      <td className={table.td}>
-                        <span className="block [overflow-wrap:anywhere]">{d.author}</span>
-                        <span className="block text-muted-foreground [overflow-wrap:anywhere]">{d.cohort}</span>
-                      </td>
-                      <td className={cn(table.td, "whitespace-nowrap text-muted-foreground")}>{d.when}</td>
-                      <td className={cn(table.td, table.num)}>{d.replies}</td>
-                      <td className={cn(table.td, "whitespace-nowrap")}><Status tone={st(d).tone}>{st(d).label}</Status></td>
-                    </tr>
-                  ))}
+                  {list.map((g) =>
+                    g.length > 1 ? (
+                      <tr key={g[0]!.id} className="align-top">
+                        <td colSpan={5} className="border-b border-[var(--ds-hairline)] py-1">
+                          <OneStudent list={g} st={st} hrefFor={hrefFor} allHrefFor={allHrefFor} />
+                        </td>
+                      </tr>
+                    ) : (
+                      g.map((d) => (
+                        <tr key={d.id} className={table.tr}>
+                          <td className={table.td}>
+                            <Link href={hrefFor(d.id)} className={nameLink}>{d.title}</Link>
+                            {d.place ? <span className="block text-muted-foreground [overflow-wrap:anywhere]">{d.place}</span> : null}
+                            {d.concern ? <span className="mt-1 block"><Tag tone="alert">Private concern</Tag></span> : null}
+                          </td>
+                          <td className={table.td}>
+                            <span className="block [overflow-wrap:anywhere]">{d.author}</span>
+                            <span className="block text-muted-foreground [overflow-wrap:anywhere]">{d.cohort}</span>
+                          </td>
+                          <td className={cn(table.td, "whitespace-nowrap text-muted-foreground")}>{d.when}</td>
+                          <td className={cn(table.td, table.num)}>{d.replies}</td>
+                          <td className={cn(table.td, "whitespace-nowrap")}><Status tone={st(d).tone}>{st(d).label}</Status></td>
+                        </tr>
+                      ))
+                    ),
+                  )}
                 </tbody>
               </table>
               <Rows className="md:hidden">
-                {list.map((d) => (
-                  <RowLink
-                    key={d.id}
-                    href={hrefFor(d.id)}
-                    title={d.title}
-                    meta={
-                      <>
-                        <span className="block">{d.author} · {d.cohort} · {d.when}</span>
-                        {d.place ? <span className="block [overflow-wrap:anywhere]">{d.place}</span> : null}
-                        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <Status tone={st(d).tone}>{st(d).label}</Status>
-                          {d.concern ? <Tag tone="alert">Private concern</Tag> : null}
-                        </span>
-                      </>
-                    }
-                  />
-                ))}
+                {list.map((g) =>
+                  g.length > 1 ? (
+                    <li key={g[0]!.id} className="min-w-0">
+                      <OneStudent list={g} st={st} hrefFor={hrefFor} allHrefFor={allHrefFor} />
+                    </li>
+                  ) : (
+                    g.map((d) => (
+                      <RowLink
+                        key={d.id}
+                        href={hrefFor(d.id)}
+                        title={d.title}
+                        meta={
+                          <>
+                            <span className="block">{d.author} · {d.cohort} · {d.when}</span>
+                            {d.place ? <span className="block [overflow-wrap:anywhere]">{d.place}</span> : null}
+                            <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                              <Status tone={st(d).tone}>{st(d).label}</Status>
+                              {d.concern ? <Tag tone="alert">Private concern</Tag> : null}
+                            </span>
+                          </>
+                        }
+                      />
+                    ))
+                  ),
+                )}
               </Rows>
             </>
           ) : (
@@ -393,5 +416,54 @@ export function DoubtsV2({
         </>
       )}
     </AdminPage>
+  );
+}
+
+/** Several questions of one student: the name and how many, open for each one, or for one answer to all that wait. */
+function OneStudent({ list, st, hrefFor, allHrefFor }: { list: DoubtRowV2[]; st: (d: DoubtRowV2) => { tone: Tone; label: string }; hrefFor: (id: string) => string; allHrefFor?: (id: string) => string }) {
+  const d = list[0]!;
+  const waits = list.filter((x) => x.waiting).length;
+  // One text can go to several doubts, never to a private concern as well.
+  const together = list.filter((x) => x.waiting && !x.concern);
+  const concerns = list.filter((x) => x.concern).length;
+  return (
+    <details className="group/one min-w-0">
+      <summary className="-mx-2 flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-lg px-2 py-2.5 outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="type-body font-semibold [overflow-wrap:anywhere]">{d.author}</span>
+          <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">
+            {list.length} questions · {d.cohort}
+          </span>
+          {concerns ? <span className="mt-1 block"><Tag tone="alert">{concerns === 1 ? "Private concern" : `${concerns} private concerns`}</Tag></span> : null}
+        </span>
+        {waits ? <Status tone="warn">{waits === list.length ? `${waits} wait` : `${waits} of ${list.length} wait`}</Status> : <Status tone="quiet">Answered</Status>}
+        <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-[var(--ds-state)] group-open/one:rotate-180 motion-reduce:transition-none" />
+      </summary>
+      <div className="flex min-w-0 flex-col gap-2 pb-3 pl-4">
+        <Rows label={`Questions of ${d.author}`}>
+          {list.map((x) => (
+            <RowLink
+              key={x.id}
+              href={hrefFor(x.id)}
+              title={x.title}
+              meta={
+                <>
+                  <span className="block">{x.when}{x.place ? ` · ${x.place}` : ""}</span>
+                  <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <Status tone={st(x).tone}>{st(x).label}</Status>
+                    {x.concern ? <Tag tone="alert">Private concern</Tag> : null}
+                  </span>
+                </>
+              }
+            />
+          ))}
+        </Rows>
+        {allHrefFor && together.length > 1 ? (
+          <Link href={allHrefFor(together[0]!.id)} className={cn(btn.quiet, "self-start")}>
+            One answer to {together.length === list.length ? "all" : `these ${together.length} doubts`}
+          </Link>
+        ) : null}
+      </div>
+    </details>
   );
 }

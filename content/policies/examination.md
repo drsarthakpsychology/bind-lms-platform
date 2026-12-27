@@ -1,7 +1,7 @@
 ---
 title: Examination and Assessment Policy
 slug: examination
-lastUpdated: "[EFFECTIVE_DATE]"
+lastUpdated: "2026-12-27"
 summary: How assessment works and what it takes to pass.
 order: 4
 ---
@@ -50,7 +50,7 @@ Where you are prevented from attempting an assessment by a documented medical em
 
 ## 4.7 Re-attempts
 
-A learner who does not meet the passing criteria may be permitted **one** re-attempt of the failed component, scheduled at our convenience. A re-attempt fee may apply and will be communicated in advance. A learner who does not pass the re-attempt may be required to repeat the relevant module or the cohort at the applicable fee.
+Every learner who does not meet the passing criteria **can try again**. We give you feedback on what was missing and agree a date for the next attempt with you. A re-attempt fee may apply and will be communicated in advance.
 
 ## 4.8 Results and review
 

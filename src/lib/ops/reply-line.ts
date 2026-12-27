@@ -3,9 +3,10 @@ import { addDays, localDate, weekday } from "@/lib/clinic/time";
 import { clockWords, WEEKDAYS } from "@/lib/calls/words";
 import { createAdminClient } from "@/lib/supabase/server";
 import { readSetting, SETTING, type SettingsDb } from "./app-settings";
+import { REPLY_HOURS_FIRST } from "@/lib/site-facts/hours";
 
 /** The line under what a student wrote to us. On a day off (Calls, days off) it says when Kavya is back. */
-export const REPLY_HOURS = { from: "11:00", to: "17:00" } as const;
+export const REPLY_HOURS = REPLY_HOURS_FIRST;
 
 const short = (t: string) => clockWords(t).replace(/ (am|pm)$/, "");
 

@@ -5,6 +5,7 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/lib/app-api/route", () => ({ appRoute: (o: { auth: string }, fn: (c: unknown) => unknown) => Object.assign(fn, { auth: o.auth }) }));
 vi.mock("@/lib/ops/app-settings", () => ({ SETTING: { hours: "reply_hours" }, readSetting: async () => s.value, saveSetting: async () => null }));
 vi.mock("@/lib/ops/reply-line", () => ({ REPLY_HOURS: { from: "11:00", to: "17:00" } }));
+vi.mock("@/lib/site-facts/server", () => ({ saveHours: async () => undefined }));
 
 import { GET } from "./route";
 

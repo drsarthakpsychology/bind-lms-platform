@@ -1,4 +1,5 @@
 import "server-only";
+import { phoneOnly } from "@/lib/people/phone-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   filterIssued,
@@ -197,7 +198,8 @@ export function personOut(p: Person, now: number): AdminPerson {
   return {
     key: p.key,
     name: p.name ?? "",
-    email: p.email,
+    // Only a phone number was given: the app says "No email" and offers the call.
+    email: phoneOnly(p.email) ? "" : p.email,
     phone: p.phone,
     college: p.college,
     stage: p.stage,

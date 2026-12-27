@@ -92,6 +92,8 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
   {
     title: "Settings",
     rows: [
+      { href: "/admin/website", label: "Your website", hint: "Seats left, start, fee, numbers and contact on the public website", icon: "flag", keywords: ["website", "homepage", "seats", "price", "fee", "cohort", "announcement", "address", "whatsapp", "trained"], start: true },
+      { href: "/admin/website/words", label: "Students' own words", hint: "Read what they wrote, and choose what the website shows", icon: "mail", keywords: ["testimonials", "words", "reviews", "quotes", "feedback"] },
       { href: "/admin/infra", label: "Usage and AI", hint: "How full storage is, and AI providers", icon: "gauge", keywords: ["infra", "system", "storage", "database", "usage", "limits"] },
       { href: "/admin/management", label: "Admins", hint: "Who can use the admin side", icon: "shieldCheck", keywords: ["staff", "permissions", "view admin"], superOnly: true },
       { href: "/admin/tools", label: "Support key", hint: "A key for support", icon: "wrench", keywords: ["tools", "support"] },

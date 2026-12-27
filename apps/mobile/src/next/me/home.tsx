@@ -11,6 +11,8 @@ import { MyFace } from "./character";
 import { roadTitle } from "./journey";
 import { Door } from "./parts";
 import { Road } from "./road";
+import { useMyWords } from "@/next/api/website";
+import { WordsAsk } from "./my-words";
 import { useRoad } from "./use-road";
 import { dayMonth, many } from "./words";
 
@@ -27,6 +29,7 @@ export function MePage() {
   const again = useMe().refetch;
   const waiting = !!me?.startsOn;
   const sunday = useSunday().data;
+  const words = useMyWords().data;
   const writes = journalOpen(me?.access);
   const unsent = journal.state.use((s) => (s.owner === me?.id ? s.entries.length : 0));
   const earned = achievements.data?.earned.filter((c) => c.status === "issued") ?? [];
@@ -69,6 +72,7 @@ export function MePage() {
           Your last day. Kavya wrote you a line
         </Notice>
       ) : null}
+      <WordsAsk />
       {fresh ? (
         <Row icon="mail" title="Your Sunday note" sub="What you did, and what is next" to="/sunday" testID="me-sunday" />
       ) : null}
@@ -82,6 +86,7 @@ export function MePage() {
         <Row icon="list" title="My record" sub={stamps ? `${many(stamps.hours.opd, "hour")} of OPD, ${many(stamps.sessions, "session")}` : "Cases, sessions and tests on one page"} to="/record" testID="me-record" />
         <Row icon="paper" title="Letters" sub={ask ? `${KIND_TITLE[ask.kind]}: ${stateWords(ask).word.toLowerCase()}` : "Ask for a letter or a copy of your data"} to="/requests" testID="me-requests" />
         <Row icon="star" title="Saved" sub="Everything you kept" to="/saved" testID="me-saved" />
+        {words?.mine || (words?.open && !words.ask) ? <Row icon="message" title="My words about VIBHA" sub={words.mine ? (words.mine.shown ? "On the website" : "Read it, change it, take it back") : "Three questions, when you like"} to="/my-words" testID="me-words" /> : null}
         {sunday && !fresh ? <Row icon="mail" title="The Sunday note" sub={`Up to ${dayMonth(sunday.to)}`} to="/sunday" testID="me-sunday" /> : null}
       </Group>
       <Row icon="help" title="Help" sub="Write to Kavya, book a call, find an answer" to="/help" testID="me-help" />

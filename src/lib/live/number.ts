@@ -1,5 +1,6 @@
 import "server-only";
 import type { LiveNumber } from "@/lib/app-api/contract";
+import { LEAVE_UNDO_MS } from "@/lib/clinic/leave-undo";
 import { closedNow, isStaff } from "@/lib/ops/closed";
 import { createAdminClient } from "@/lib/supabase/server";
 
@@ -23,13 +24,27 @@ const NOT_READY_EVERY = 300;
 
 const missing = (e: { code?: string; message?: string }) => ["42883", "42P01", "PGRST202", "PGRST205"].includes(e.code ?? "") || /live_number|live_marks/.test(e.message ?? "");
 
+/**
+ * How many Leave presses can still be taken back. The admin sees one only when its 5 minutes are over, and nothing is
+ * written at that moment: this count goes down then, so his open pages load afresh.
+ */
+async function openLeaves(): Promise<string> {
+  try {
+    const r = await createAdminClient().from("clinic_attendance").select("id").eq("out_method", "tap").gt("out_at", new Date(Date.now() - LEAVE_UNDO_MS).toISOString());
+    return r.data?.length ? `-${r.data.length}` : "";
+  } catch {
+    return "";
+  }
+}
+
 export async function liveNumber(who: { id: string; role: string }, cohortId: string | null = null): Promise<LiveNumber> {
   const staff = isStaff(who.role);
-  const [r, closed] = await Promise.all([
+  const [r, closed, open] = await Promise.all([
     createAdminClient().rpc("live_number", { p_user: who.id, p_admin: staff, p_cohort: staff ? cohortId : null }) as unknown as Promise<{ data: string | null; error: { code?: string; message?: string } | null }>,
     staff ? null : closedNow(),
+    staff ? openLeaves() : "",
   ]);
   if (r.error && !missing(r.error)) throw new Error(`live number: ${r.error.code ?? ""} ${r.error.message ?? ""}`);
   const ready = !r.error;
-  return { v: 1, ready, n: ready ? String(r.data ?? "0") : "0", every: closed ? CLOSED_EVERY : ready ? LIVE_EVERY : NOT_READY_EVERY, closed: Boolean(closed) };
+  return { v: 1, ready, n: ready ? `${r.data ?? "0"}${open}` : "0", every: closed ? CLOSED_EVERY : ready ? LIVE_EVERY : NOT_READY_EVERY, closed: Boolean(closed) };
 }

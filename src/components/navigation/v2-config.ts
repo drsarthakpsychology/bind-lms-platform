@@ -189,6 +189,7 @@ export const ADMIN_MORE_MATCH = [
   "/admin/credentials",
   "/admin/infra",
   "/admin/management",
+  "/admin/website",
   "/admin/tools",
 ];
 

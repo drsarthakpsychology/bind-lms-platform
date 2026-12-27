@@ -1,6 +1,7 @@
+import { sessionDetail } from "@/clinic/safe";
 import type { RosterRow } from "@/clinic/contract";
 import type { SessionPage } from "@/next/api/teaching";
-import { bodyOf, came, draftFrom, draftProblem, groupsOf, kindFor, phaseOf, rowWords, titleFor, whatOf } from "@/next/teaching/words";
+import { backWords, bodyOf, came, draftFrom, draftProblem, groupsOf, kindFor, phaseOf, rowWords, titleFor, whatOf } from "@/next/teaching/words";
 
 const row = (o: Partial<RosterRow> = {}): RosterRow => ({ studentId: "s", name: "Riya Shah", state: "missing", inAt: null, outAt: null, late: false, manual: false, note: null, leaveAt: null, ...o });
 const IN = "2026-12-29T05:32:00.000Z";
@@ -22,6 +23,26 @@ describe("sessions and attendance", () => {
     const l = { at: IN, early: true, reason: "Travel", decision: null };
     expect(groupsOf(row({ inAt: IN, outAt: IN }), l)[0]).toBe("left");
     expect(rowWords(row(), true, { ...l, decision: "absent" })).toContain("counts as missed");
+  });
+  it("who typed the code stands beside who scanned it, and both are simply in", () => {
+    const typed = row({ state: "in", inAt: IN, how: "typed" });
+    expect(groupsOf(typed)).toEqual(["in", "typed"]);
+    expect(rowWords(typed, false)).toBe("In at 11:02 am, typed the code");
+    expect(rowWords(row({ state: "in", inAt: IN, how: "scanned" }), false)).toBe("In at 11:02 am, scanned");
+    // By hand, from an older server, or online: nothing is said.
+    expect(rowWords(row({ state: "in", inAt: IN }), false)).toBe("In at 11:02 am");
+    expect(groupsOf(row({ online: true, how: "typed", inAt: IN }))).not.toContain("typed");
+  });
+  it("pressed Leave and came back: each time, quietly on the line", () => {
+    const r = sessionDetail({ session: {}, rows: [{ userId: "u", name: "A", status: "in", inAt: IN, backs: [{ left: "2026-12-28T11:40:00Z", back: "2026-12-28T11:43:00Z" }] }] }).roster[0]!;
+    expect(backWords(r)).toBe(". Pressed Leave at 5:10 pm, came back at 5:13 pm");
+    expect(backWords(row())).toBe("");
+  });
+  it("the mark of a file that came before stays with the papers of an OPD day", () => {
+    const visit = { state: "waiting", cases: 1, paperId: "p1", files: [] };
+    const read = (v: object) => sessionDetail({ session: {}, rows: [{ userId: "u", name: "A", status: "upcoming", visit: v }] }).roster[0]!.visit?.same;
+    expect(read({ ...visit, same: "The same file as on 3 December" })).toBe("The same file as on 3 December");
+    expect(read(visit)).toBeUndefined();
   });
   it("Discussion and Role play live in the name, and come back from it", () => {
     for (const w of ["Discussion", "Class", "Role play"] as const) for (const topic of ["Mood disorders", ""]) {

@@ -63,7 +63,7 @@ export const RICH_E: Scenario[] = [
           "The best choice explains kindly why you will not reassure, and stays with her while the anxiety settles.",
         ],
         choices: [
-          ["b", "Gently explain that reassurance feeds OCD, and stay with her anxiety together", "Her anxiety rises, then slowly settles. She learns it passes without the ritual.", "Reassurance works like a compulsion. Staying with the anxiety teaches her that it passes on its own."],
+          ["b", "Gently explain that reassurance feeds OCD, and stay with her anxiety together", "Her anxiety rises, then often settles. She learns it passes without the ritual.", "Reassurance works like a compulsion. Staying with the anxiety teaches her that it passes on its own."],
           ["h", "“Yes, your hands are clean. You can relax now.”", "Instant relief, then she asks again in five minutes.", "Reassurance feeds the doubt and keeps OCD going."],
           ["p", "Ignore the question and carry on talking about her week at school", "No reassurance is given, but she feels unheard and anxious.", "Not reassuring is right, but without an explanation she feels dismissed."],
           ["a", "Remind her of the plan you agreed, and ask her to rate her anxiety every few minutes", "She rates it falling from eighty to forty over twenty minutes.", "Good exposure work, but a warm word about why you will not reassure helps her stay with it."],

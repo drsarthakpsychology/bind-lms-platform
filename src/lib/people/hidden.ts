@@ -1,3 +1,5 @@
+import { phoneOnly } from "./phone-only";
+
 /**
  * Test and robot accounts (the AI calibration account, "lumen" test logins,
  * end-to-end and health-check bots, anything flagged is_test) never show in
@@ -9,9 +11,10 @@ const ROBOT_EMAIL = [
   /^(nightverify|invite-e2e|simhealth|calibration|e2e|healthcheck)[^@]*@/i, // bots
 ];
 
+/** People who gave only a phone number are real: see ./phone-only. */
 export function isRobotEmail(email: string | null | undefined): boolean {
   const e = (email ?? "").trim();
-  return e !== "" && ROBOT_EMAIL.some((re) => re.test(e));
+  return e !== "" && !phoneOnly(e) && ROBOT_EMAIL.some((re) => re.test(e));
 }
 
 /** Hidden from every admin list: flagged test accounts and robot emails. */

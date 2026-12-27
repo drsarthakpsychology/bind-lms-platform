@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { personKey } from "@/lib/crm/people";
+import { phoneOnly } from "@/lib/people/phone-only";
 import { cn } from "@/lib/utils";
 
 /**
@@ -16,8 +17,9 @@ export function PersonLinks({ userId, email, here, v2 = false }: { userId: strin
         ] as [string, string, string][])
       : []),
     ["people", "Pipeline record", `/admin/people/${personKey(email)}`],
-    ["switches", "Switch sections", `/admin/access?q=${encodeURIComponent(email)}`],
-    ["mail", "Email them", `/admin/emails?folder=compose&to=${encodeURIComponent(email)}`],
+    // Somebody who gave only a phone number has no account and no address.
+    ...(phoneOnly(email) ? [] : ([["switches", "Switch sections", `/admin/access?q=${encodeURIComponent(email)}`],
+    ["mail", "Email them", `/admin/emails?folder=compose&to=${encodeURIComponent(email)}`]] as [string, string, string][])),
   ];
   if (v2) {
     return (

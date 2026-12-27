@@ -153,7 +153,11 @@ export async function askDoubt(input: {
 }
 
 /** Answer someone's doubt. */
-export async function replyToDoubt(doubtId: string, body: string, falseAlarm?: boolean): Promise<R> {
+/**
+ * `key`: the same for every try of one answer. The row's id is made from it, so a try whose answer got lost is never
+ * posted a second time, also with other words (`earlier`: the words of the first try stand there).
+ */
+export async function replyToDoubt(doubtId: string, body: string, falseAlarm?: boolean, key?: string): Promise<R & { earlier?: boolean }> {
   const who = await doubtsCaller();
   if ("error" in who) return { error: who.error };
   const { me } = who;
@@ -167,7 +171,13 @@ export async function replyToDoubt(doubtId: string, body: string, falseAlarm?: b
   // Test mode: the admin answers only their test student; the test student answers only its own posts.
   const scope = await currentTestScope();
   if (scope && d.user_id !== scope.testUserId) return { error: TEST_MODE_REFUSED };
-  const { error } = await createAdminClient().from("doubt_replies").insert({ doubt_id: doubtId, user_id: me.id, body: text });
+  const replyId = typeof key === "string" && /^[A-Za-z0-9_-]{8,100}$/.test(key) ? idFor(me.id, `reply:${doubtId}:${key}`) : null;
+  const admin = createAdminClient();
+  const { error } = await admin.from("doubt_replies").insert({ ...(replyId ? { id: replyId } : {}), doubt_id: doubtId, user_id: me.id, body: text });
+  if (replyId && error?.code === "23505") {
+    const { data: first } = await admin.from("doubt_replies").select("body").eq("id", replyId).maybeSingle();
+    return { error: null, ...(first && first.body !== text ? { earlier: true } : {}) };
+  }
   if (error) return { error: "Couldn't post your answer. Try again." };
   await notifyAskerOfReply({ doubtId, replierId: me.id, body: text });
   refresh(doubtId);

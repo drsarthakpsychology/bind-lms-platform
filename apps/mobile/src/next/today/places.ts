@@ -48,6 +48,8 @@ export const FIND_PLACES: Place[] = [
   go("lock", "What students can open", "Switch parts on or off", "/admin/open", "sections switches features"),
   go("key", "Who can enter this side", "Admins and helpers", "/admin/admins", "team access role"),
   go("clock", "My hours", "When students can reach you", "/admin/hours", "calls days off holiday"),
+  go("link", "Your website", "Seats left, price, start, contact", "/admin/website", "homepage public cohort fee announcement address number trained"),
+  go("message", "Students' own words", "Read them, choose what the website shows", "/admin/website/words", "testimonials reviews quotes feedback"),
   go("download", "Storage and keys", "How full things are", "/admin/storage", "system space database"),
   go("bell", "Notices", "What happened while you were away", "/notifications", "alerts bell"),
   go("bell", "Which notices reach you", "Sound and kinds", "/notification-settings", "alerts push"),

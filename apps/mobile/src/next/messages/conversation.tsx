@@ -18,12 +18,12 @@ import { PutOffPanel } from "./put-off";
 import { TalkRow } from "./talk-row";
 import { bringTalkBack, canPutOff, useTalks } from "./waits";
 import { count, KIND_ICON, Reason, Small, studentPage, useCanSend, ViewOnly } from "./parts";
-import { ago, first, kindWord, names, refOf, since, talkAt, talksFrom, waiting, type Talk } from "./talks";
+import { ago, first, forOneAnswer, kindWord, names, refOf, since, talkAt, talksFrom, waiting, type Talk } from "./talks";
 import { clockOf, dayIn, dayWords, midDay, phoneWords } from "./when";
 
 /** Read it, answer it, the next one comes. */
 export function ConversationPage() {
-  const p = useLocalSearchParams<{ id: string; one?: string; from?: string }>();
+  const p = useLocalSearchParams<{ id: string; one?: string; from?: string; all?: string }>();
   // Chosen from a list, there or among the other questions of this student: after the answer that list is there again.
   const [one, setOne] = React.useState(p.one === "1" || p.from === "notice");
   // From a notice of the phone there is no list behind this page: the answer leads to it.
@@ -38,7 +38,7 @@ export function ConversationPage() {
   const t = talkAt(all, at);
   const left = waiting(open1).filter((x) => x.key !== t?.key);
   const show = (key: string) => {
-    router.setParams({ id: key });
+    router.setParams({ id: key, all: undefined });
     setAt(key);
   };
   // The page slides away with the words on it, not with "This is answered already".
@@ -70,7 +70,7 @@ export function ConversationPage() {
       </Screen>
     );
   }
-  return t.kind === "call" ? <CallPage key={t.key} t={t} left={one ? 0 : left.length} next={next} /> : <Reading key={t.key} t={open1.find((x) => x.key === t.key) ?? t} left={one ? 0 : left.length} next={next} one={one} choose={choose} />;
+  return t.kind === "call" ? <CallPage key={t.key} t={t} left={one ? 0 : left.length} next={next} /> : <Reading key={t.key} t={open1.find((x) => x.key === t.key) ?? t} left={one ? 0 : left.length} next={next} one={one} all={p.all === "1" && at === p.id} choose={choose} />;
 }
 
 /** Everything with one student: what waits, what was asked before, what was sent. */
@@ -192,7 +192,7 @@ function Alone({ refId, choose, home }: { refId: string; choose: (key: string) =
 
 const titleOf = (t: Talk) => (t.kind === "concern" ? `Private concern from ${first(t.who)}` : t.kind === "report" ? "Someone reported this" : t.kind === "team" ? `${t.title} writes` : t.title);
 
-function Reading({ t, left, next, one: alone, choose }: { t: Talk; left: number; next: () => void; one: boolean; choose: (key: string) => void }) {
+function Reading({ t, left, next, one: alone, all = false, choose }: { t: Talk; left: number; next: () => void; one: boolean; /** Opened with "One answer to all": the other doubts of this student are ticked. */ all?: boolean; choose: (key: string) => void }) {
   const { talks } = useTalks();
   const [off, setOff] = React.useState(false);
   const others = t.whoId ? talks.filter((x) => x.whoId === t.whoId && x.key !== t.key && (x.state === "waiting" || x.state === "later")).length : 0;
@@ -200,6 +200,10 @@ function Reading({ t, left, next, one: alone, choose }: { t: Talk; left: number;
   const isDoubt = t.kind === "doubt" || t.kind === "concern";
   const thread = useThread(isDoubt ? t.ref : null);
   const [text, setText] = React.useState("");
+  // The other doubts of the same student one answer can go to. Who asked the same stands in its own list.
+  const own = t.kind === "doubt" && t.whoId ? forOneAnswer(talks.filter((x) => x.whoId === t.whoId && x.key !== t.key && !t.same.some((s) => s.ref === x.ref))) : [];
+  const [mine, setMine] = React.useState<string[]>(() => (all ? own.map((x) => x.ref) : []));
+  const ownTo = own.filter((x) => mine.includes(x.ref));
   const [to, setTo] = React.useState(() => (alone ? [] : t.same.map((s) => s.ref)));
   const [one, setOne] = React.useState(0);
   const [more, setMore] = React.useState(false);
@@ -210,9 +214,9 @@ function Reading({ t, left, next, one: alone, choose }: { t: Talk; left: number;
   const lastStudent = t.update ? [...t.update.replies].reverse().find((r) => r.from !== "admin" && !r.removed) : undefined;
   const reported = t.report;
   const canAnswer = write && !reported && t.state !== "hidden";
-  const refs = [t.ref, ...to];
+  const refs = [t.ref, ...to, ...ownTo.map((x) => x.ref)];
   const send = () => {
-    answer(t, refs, text, t.kind === "team" && one === 1 ? (lastStudent?.memberId ?? undefined) : undefined);
+    answer(t, refs, text, t.kind === "team" && one === 1 ? (lastStudent?.memberId ?? undefined) : undefined, ownTo);
     next();
   };
   const help = async () => {
@@ -246,7 +250,7 @@ function Reading({ t, left, next, one: alone, choose }: { t: Talk; left: number;
 
   const dock = !canAnswer ? undefined : (
     <Button icon="send" onPress={send} off={!text.trim() ? "Write an answer first" : false} needsNet={!isDoubt} testID="send-answer">
-      {refs.length > 1 ? `Send to ${refs.length} people` : "Send answer"}
+      {refs.length > 1 ? (ownTo.length ? `Send to ${refs.length} questions` : `Send to ${refs.length} people`) : "Send answer"}
     </Button>
   );
   const strip = left ? <T v="small" center>{`${count(left, "more", "more")} after this`}</T> : undefined;
@@ -291,6 +295,11 @@ function Reading({ t, left, next, one: alone, choose }: { t: Talk; left: number;
                   <Ticks items={t.same.map((s) => ({ id: s.ref, title: s.who, sub: s.title }))} on={to} onChange={setTo} testID="same" />
                   {to.length < t.same.length && t.same.length > 1 ? <Quiet icon="check" onPress={() => setTo(t.same.map((s) => s.ref))} testID="same-all">Tick them all</Quiet> : null}
                   <T v="small">One answer goes to everybody who is ticked. The others stay in the list.</T>
+                </Group>
+              ) : null}
+              {own.length && write ? (
+                <Group title={`One answer for more of ${first(t.who)}’s doubts?`}>
+                  <Ticks items={own.map((x) => ({ id: x.ref, title: x.title, sub: `Waits ${since(x.at)}` }))} on={mine} onChange={setMine} testID="own" />
                 </Group>
               ) : null}
               {d.place ? <Place p={d.place} who={t.who} /> : null}

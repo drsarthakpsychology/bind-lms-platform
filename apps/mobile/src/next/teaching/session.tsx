@@ -3,9 +3,10 @@ import * as React from "react";
 
 import { shareCsvFile } from "@/clinic/admin/csv-share";
 import type { RosterRow } from "@/clinic/contract";
-import { momentOf, sessionName, placeWords, plural, phaseOf, rowWords, groupsOf, came, namesOf, clock, spanWords, timeOf, whatOf, firstName, type Group as RowGroup, type Phase, cap, whenWords } from "./words";
+import { momentOf, sessionName, placeWords, plural, phaseOf, backWords, rowWords, groupsOf, came, namesOf, clock, spanWords, timeOf, whatOf, firstName, type Group as RowGroup, type Phase, cap, whenWords } from "./words";
+import { useLive } from "@/lib/live";
 import { focusBatch } from "@/next/api/focus";
-import { sessionCalls, useBatch, useMistakes, useQuestion, useSession, type SessionPage } from "@/next/api/teaching";
+import { sessionCalls, useBatch, useMistakes, useQuestion, useSession, sessionKey, type SessionPage } from "@/next/api/teaching";
 import { Avatar, Badge, Beside, Button, Card, Confirm, Empty, ErrorBox, Facts, Field, FilterButton, Group, Load, Notice, open, Options, Panel, Quiet, Round, Row, Rows, Screen, Search, Showing, Skeleton, Stack, T, Tick, TimePicker, timeWords, todayIn, type BadgeTone } from "@/next/kit";
 import { QuestionCard, QuestionPanel } from "./question";
 import { decideLeaving, mark, useStart, type Mark } from "./session-run";
@@ -18,6 +19,8 @@ export function SessionPageScreen() {
   const id = String(p.id ?? "");
   const [live, setLive] = React.useState(false);
   const q = useSession(id, live);
+  // Also when nobody comes in any more: a Leave is final 5 minutes after its press.
+  useLive([sessionKey(id)]);
   const phase = q.data ? phaseOf(q.data) : null;
   const run = phase === "open" || phase === "paused";
   if (run !== live && phase) setLive(run);
@@ -37,6 +40,7 @@ const FILTERS: { id: RowGroup; title: string }[] = [
   { id: "left", title: "Left early" },
   { id: "leave", title: "On leave" },
   { id: "online", title: "Online" },
+  { id: "typed", title: "Typed the code" },
 ];
 const ORDER: RowGroup[] = ["left", "missing", "in", "out", "leave", "online"];
 const byOrder = (d: SessionPage) => (a: RosterRow, b: RosterRow) => {
@@ -216,7 +220,7 @@ function One({ d, phase, refresh, ask }: { d: SessionPage; phase: Phase; refresh
                 <Row
                   lead={<Avatar name={r.name} size={40} />}
                   title={r.name}
-                  sub={phase === "before" || phase === "cancelled" ? (r.state === "leave" ? "On leave" : r.onlineHeld ? "Online" : undefined) : `${rowWords(r, over, l)}${r.note ? `. ${r.note}` : ""}`}
+                  sub={phase === "before" || phase === "cancelled" ? (r.state === "leave" ? "On leave" : r.onlineHeld ? "Online" : undefined) : `${rowWords(r, over, l)}${backWords(r)}${r.note ? `. ${r.note}` : ""}`}
                   more={
                     waits ? (
                       <Beside min={6} style={{ alignSelf: "stretch" }}>
@@ -421,7 +425,7 @@ function MarkPanel({ d, r, open: on, onClose, over, onTime }: { d: SessionPage; 
   };
   return (
     <Panel open={on} onClose={onClose} title={r.name} testID="mark-panel">
-      <T tone="soft">{rowWords(r, over, l)}</T>
+      <T tone="soft">{`${rowWords(r, over, l)}${backWords(r)}`}</T>
       <Options
         items={[
           ...(!here ? [{ icon: "check" as const, title: "Present", onPress: go("present"), testID: "mark-present" }] : []),

@@ -134,7 +134,7 @@ export function readLink(v: unknown): W.ClinicOpdFileLink {
 export function readCheck(v: unknown): { check?: W.ClinicPaperCheck } {
   if (!v || typeof v !== "object") return {};
   const r = obj(v);
-  return { check: { scan: bool(r.scan), found: arr<unknown>(r.found).filter((k): k is W.PatientDetailKind => k === "phone" || k === "email" || k === "id" || k === "name") } };
+  return { check: { scan: bool(r.scan), found: arr<unknown>(r.found).filter((k): k is W.PatientDetailKind => k === "phone" || k === "email" || k === "id" || k === "name"), ...(str(r.same) ? { same: str(r.same) } : {}) } };
 }
 export function readAdminPaper(v: unknown): W.ClinicOpdAdminPaper | null {
   const p = readPaper(v);

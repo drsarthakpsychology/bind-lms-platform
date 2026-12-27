@@ -9,7 +9,7 @@ import { dayCalls, dayKeys, useCancelRead, useLeaveInfo } from "@/next/api/day";
 import { Beside, Button, Facts, open, Options, Panel, Press, Quiet, say, T, useLook, type Fact, type IconName } from "@/next/kit";
 import { clock, type Do, type FaceFact, type OpdThing, type Thing } from "./logic";
 import { setWay } from "./local";
-import { answerQuestion, late, leaveSession, left, reached, readCancel, takeBackLeave, undo, whenLeft } from "./taps";
+import { answerQuestion, late, leaveSession, left, reached, readCancel, takeBackLeave, undo, undoLeave, whenLeft } from "./taps";
 import type { Day } from "./use-day";
 
 /**
@@ -53,7 +53,7 @@ export function useActs(d: Day, onNext?: () => void) {
     text: f.text,
     tone: f.tone,
     undoWord: f.undo === "write" ? "Write" : undefined,
-    undo: f.undo ? () => (f.undo === "write" ? open("/help") : f.undo === "leave" ? void takeBackLeave((t.kind === "opd" ? t.leave : t.asked)?.id ?? "") : undo(t.date, f.undo!)) : undefined,
+    undo: f.undo ? () => (f.undo === "write" ? open("/help") : f.undo === "session" ? void undoLeave(t.key.slice(2)) : f.undo === "leave" ? void takeBackLeave((t.kind === "opd" ? t.leave : t.asked)?.id ?? "") : undo(t.date, f.undo!)) : undefined,
   });
 
   const reasons = info.data?.reasons.length ? info.data.reasons : REASONS;

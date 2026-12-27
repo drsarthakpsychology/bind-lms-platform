@@ -2,6 +2,7 @@ import { parse } from "csv-parse/sync";
 import { createHash, randomBytes } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createPacer, explainFailure } from "@/lib/email/pace";
+import { ASK_EMAIL, phoneOnly } from "@/lib/people/phone-only";
 import { isSingleAddress, oneLineSubject } from "@/lib/email/headers";
 
 /**
@@ -390,6 +391,11 @@ export async function sendCredentialEmails(
   };
 
   for (const email of emails) {
+    if (phoneOnly(email)) {
+      failed++;
+      results.push({ email, ok: false, reason: ASK_EMAIL });
+      continue;
+    }
     // Preview sites: don't make a new link (it would cancel the student's
     // current one) when the email isn't going to be sent.
     if (previewBlocks(email)) {
@@ -599,6 +605,8 @@ export function previewBlocks(to: string, env: Record<string, string | undefined
 
 async function sendResendOnce(to: string, rawSubject: string, body: string, html?: string, attachments?: EmailAttachment[], opts: SendOptions = {}): Promise<SendResult> {
   if (!isSingleAddress(to)) return { ok: false, error: "Not a single email address." };
+  // Somebody who gave only a phone number: there is no such address.
+  if (phoneOnly(to)) return { ok: false, error: ASK_EMAIL };
   const subject = oneLineSubject(rawSubject);
   if (previewBlocks(to)) return { ok: false, error: PREVIEW_GATE };
   const key = process.env.RESEND_API_KEY;

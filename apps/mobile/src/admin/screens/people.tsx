@@ -373,8 +373,8 @@ function PersonMenu({ p, invite, unpay }: { p: { email: string; name: string; is
       label={`More for ${p.name}`}
       testID="person-more"
       items={[
-        { label: "Email", meta: p.email, onPress: () => openLink(`mailto:${p.email}`), testID: "person-email" },
-        canWrite && !p.isStudent && { label: p.invitedAt ? "Send the invitation again" : "Send an invitation", meta: "A link to set up their account", onPress: invite, testID: "person-invite" },
+        !!p.email && { label: "Email", meta: p.email, onPress: () => openLink(`mailto:${p.email}`), testID: "person-email" },
+        canWrite && !p.isStudent && !!p.email && { label: p.invitedAt ? "Send the invitation again" : "Send an invitation", meta: "A link to set up their account", onPress: invite, testID: "person-invite" },
         canWrite && p.paid && { label: "Mark not paid", danger: true, onPress: unpay, testID: "person-unpaid" },
       ]}
     />
@@ -448,7 +448,7 @@ export function AdminPersonScreen() {
             </View>
             <View style={{ gap: space[3] }}>
               <T v="h3">Details</T>
-              <Facts items={[{ label: "Email", value: p.email }, { label: "Phone", value: p.phone ? (p.phone.startsWith("+") ? p.phone : `+91 ${p.phone}`) : "Not given" }, ...p.facts, ...(p.invitedAt ? [{ label: "Invited", value: day(p.invitedAt) }] : []), ...(p.paidAt ? [{ label: "Paid", value: `${day(p.paidAt)}${p.paidAmount ? `, ${p.paidAmount}` : ""}` }] : [])]} />
+              <Facts items={[{ label: "Email", value: p.email || "No email. Ask for it first" }, { label: "Phone", value: p.phone ? (p.phone.startsWith("+") ? p.phone : `+91 ${p.phone}`) : "Not given" }, ...p.facts, ...(p.invitedAt ? [{ label: "Invited", value: day(p.invitedAt) }] : []), ...(p.paidAt ? [{ label: "Paid", value: `${day(p.paidAt)}${p.paidAmount ? `, ${p.paidAmount}` : ""}` }] : [])]} />
             </View>
 
             <Sheet open={stageOpen} onClose={() => setStageOpen(false)} title="Where are they now?" testID="stage-sheet">

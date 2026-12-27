@@ -1,24 +1,26 @@
 ---
-title: Fee and Instalment (EMI) Policy
+title: Fee Policy
 slug: fees
-lastUpdated: "[EFFECTIVE_DATE]"
-summary: How course fees, instalments, late payments, and invoices work.
+lastUpdated: "2026-12-27"
+summary: How course fees, GST, payment through your bank, late payments, and invoices work.
 order: 3
 ---
 
 ## 3.1 Fee structure
 
-Course fees, applicable discounts, and instalment options are stated on the course page and in your enrolment confirmation email. Fees are quoted in Indian Rupees (INR).
+Course fees and applicable discounts are stated on the course page and in your enrolment confirmation email. Fees are quoted in Indian Rupees (INR).
 
-Fees are exclusive of applicable taxes unless expressly stated otherwise. Where GST applies, it will be charged at the prevailing rate and reflected in your invoice.
+VIBHA School of Psychology is registered for GST. The fee we tell you **includes GST** at the prevailing rate, and the GST is shown on your invoice.
 
-## 3.2 Instalment plans
+## 3.2 Paying in parts (EMI)
 
-Where we offer an instalment plan, the schedule of amounts and due dates is confirmed to you in writing at enrolment. Instalments are a payment convenience only. **Opting for instalments does not reduce your total liability:** on confirming your seat, you become liable for the full course fee.
+VIBHA does not offer instalments itself. You can pay in parts only if your own bank offers you an EMI. That is an agreement between you and your bank, on the terms of your bank.
+
+If we agreed an instalment plan with you in writing before 27 December 2026, it stays as agreed. **Paying in parts does not reduce your total liability:** on confirming your seat, you become liable for the full course fee.
 
 ## 3.3 Late or missed payments
 
-If an instalment is not received by its due date:
+If a payment is not received by its due date:
 
 - we will send a reminder and allow a grace period of **seven days**;
 - if the amount remains unpaid after the grace period, we may suspend your access to the learning platform, live sessions, and community channels until the dues are cleared;

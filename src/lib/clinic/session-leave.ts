@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import type { ClinicLeaveInfo, ClinicLeaveSessionBody, ClinicLeaveSessionResult, ClinicLeaving, ClinicLeavingDecisionBody, ClinicLeavingDecisionResult, ClinicLiveAttendance, ClinicLiveDayFields } from "@/lib/app-api/contract";
+import type { ClinicLeaveInfo, ClinicLeaveSessionBody, ClinicLeaveSessionResult, ClinicLeaveUndoResult, ClinicLeaving, ClinicLeavingDecisionBody, ClinicLeavingDecisionResult, ClinicLiveAttendance, ClinicLiveDayFields } from "@/lib/app-api/contract";
 import { tableMissing } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
@@ -10,6 +10,8 @@ import { minutesPresent } from "./attendance";
 import { assertSandbox, must, type Db } from "./data";
 import { opdPeople } from "./day-life";
 import { earlyLeaveMap } from "./leave";
+import { keepBack, wasTakenBack } from "./leave-backs";
+import { LEAVE_UNDO_MS, leaveUndoUntil } from "./leave-undo";
 import { backTo, keepOldMarks, type Mark } from "./old-marks";
 import { papersFirstOn } from "./papers-first";
 import { isOpdKind } from "./scannable";
@@ -84,6 +86,7 @@ export async function leaveInfo(db: Db, userId: string, sessionId: string, now: 
     freeFrom: iso(free),
     reasonNeeded: now < free,
     reasons: [...LEAVE_REASONS],
+    undoUntil: row.status === "cancelled" ? null : leaveUndoUntil(att, now),
   };
 }
 
@@ -92,7 +95,10 @@ export async function leaveSession(db: Db, userId: string, sessionId: string, b:
   const { ready, row: had } = await leavingOf(db, sessionId, userId);
   if (!ready) throw new ApiFail("unavailable", LEAVE_NOT_READY, { reason: "not_ready" });
   const att = await markOf(db, sessionId, userId);
+  // Taken back already, and this is an older copy of that press: it must not sign them out again.
+  if (att?.out_attempt === undone(b.attemptId) || (att?.out_attempt !== b.attemptId && (await wasTakenBack(db, sessionId, userId, b.attemptId)))) throw new ApiFail("conflict", "You took this back. You are still in the class.", { reason: "undone" });
   const answer = (outAt: string, inAt: string | null, already: boolean, early: boolean, reason: string | null): ClinicLeaveSessionResult => ({
+    undoUntil: already ? null : leaveUndoUntil({ in_at: inAt, out_at: outAt, out_method: "tap" }, now),
     sessionId, title: row.title, at: same(outAt), already, early, reason,
     minutes: minutesPresent(inAt, outAt),
     message: already ? `You already left at ${clockAt(outAt)}. Nothing was changed.` : `You left at ${clockAt(outAt)}.${early ? " The admin sees your reason." : ""}`,
@@ -133,6 +139,37 @@ export async function leaveSession(db: Db, userId: string, sessionId: string, b:
   }
   must(await db.from("clinic_session_leaves").upsert({ session_id: sessionId, user_id: userId, left_at: at, got_at: iso(now), early, reason, attempt_id: b.attemptId, decision: null, decided_by: null, decided_at: null }, { onConflict: "session_id,user_id" }), null);
   return answer(at, att.in_at, false, early, reason);
+}
+
+/** Kept on the mark in place of a Leave press that was taken back. The column holds 64 letters at most. */
+const undone = (attemptId: string) => `undo:${attemptId}`.slice(0, 64);
+
+/**
+ * Leave was pressed by mistake: in again since their check-in, as if it never happened. Only their own press, only
+ * within 5 minutes of it by the server's clock, and only while nobody else has set a time. If the session ended
+ * meanwhile, they leave with everybody at its end. Pressed again: the same answer.
+ */
+export async function undoLeave(db: Db, userId: string, sessionId: string, now: number): Promise<ClinicLeaveUndoResult> {
+  const row = await classFor(db, userId, sessionId);
+  const [{ row: had }, att] = await Promise.all([leavingOf(db, sessionId, userId), markOf(db, sessionId, userId)]);
+  const ended = trackingOf(row).endedAt;
+  const answer = (inAt: string, outAt: string | null): ClinicLeaveUndoResult => ({ sessionId, inAt: same(inAt), outAt: outAt && same(outAt), message: outAt ? `You were in until the end, ${clockAt(outAt)}.` : `You are in since ${clockAt(inAt)}.` });
+  const dropReason = async () => void (had && !had.decision && must(await db.from("clinic_session_leaves").delete().eq("session_id", sessionId).eq("user_id", userId).is("decision", null), null));
+  if (att?.in_at && att.out_method !== "tap" && att.out_attempt?.startsWith("undo:")) {
+    await dropReason();
+    return answer(att.in_at, att.out_at);
+  }
+  if (!att?.in_at || !att.out_at || att.out_method !== "tap" || had?.decision) throw new ApiFail("conflict", "There is nothing to undo here.", { reason: "nothing" });
+  if (row.status === "cancelled") throw new ApiFail("conflict", "This class was cancelled.");
+  if (!leaveUndoUntil(att, now)) throw new ApiFail("conflict", `The 5 minutes are over, so you left at ${clockAt(att.out_at)}. Was that wrong? Tell the admin.`, { reason: "too_late" });
+  const press = { left_at: same(att.out_at), attempt_id: att.out_attempt ?? null };
+  // The end of the session, when it came after the press.
+  const out = ended && Date.parse(ended) >= Date.parse(att.out_at) ? same(ended) : null;
+  const wrote = must((await db.from("clinic_attendance").update({ out_at: out, out_method: out ? "manual" : null, out_attempt: undone(att.out_attempt ?? "press"), updated_at: iso(now) }).eq("id", att.id).eq("out_method", "tap").eq("out_at", att.out_at).select("id")) as Res<{ id: string }[]>, []);
+  if (!wrote.length) throw new ApiFail("conflict", "That did not save. Try again.");
+  await keepBack(db, { session_id: sessionId, user_id: userId, ...press, back_at: iso(now) });
+  await dropReason();
+  return answer(att.in_at, out);
 }
 
 /* --------------------------------------------------------------- admin */
@@ -188,8 +225,11 @@ export async function decideLeaving(db: Db, sessionId: string, b: ClinicLeavingD
   return { leaving: wire(leaving), message: words[b.decision] };
 }
 
+/** The student can still take it back: he hears of it when the 5 minutes are over. */
+const isFinal = (r: LeavingRow, now: number) => Boolean(r.decision) || now >= Date.parse(r.left_at) + LEAVE_UNDO_MS;
+
 /** What the students of one session tapped, beside the attendance and never inside it. */
-export async function liveDay(db: Db, live: ClinicLiveAttendance): Promise<ClinicLiveDayFields> {
+export async function liveDay(db: Db, live: ClinicLiveAttendance, now: number): Promise<ClinicLiveDayFields> {
   const s = live.session;
   const batch = batchOfKind(s.kind);
   if (batch) {
@@ -198,15 +238,15 @@ export async function liveDay(db: Db, live: ClinicLiveAttendance): Promise<Clini
   }
   const r = (await db.from("clinic_session_leaves").select("*").eq("session_id", s.id)) as Res<LeavingRow[]>;
   if (r.error && tableMissing(r.error)) return { dayReady: false, papersFirst: false, people: {} };
-  return { dayReady: true, papersFirst: false, people: Object.fromEntries(must(r, []).map((x) => [x.user_id, { leaving: wire(x) }])) };
+  return { dayReady: true, papersFirst: false, people: Object.fromEntries(must(r, []).filter((x) => isFinal(x, now)).map((x) => [x.user_id, { leaving: wire(x) }])) };
 }
 
 /** Leavings with a reason he has not looked at, of these sessions, oldest first (admin Today). None before the database step. */
-export async function leavingsToSee(db: Db, sessionIds: readonly string[], since: string): Promise<(ClinicLeaving & { sessionId: string; userId: string })[]> {
+export async function leavingsToSee(db: Db, sessionIds: readonly string[], since: string, now: number): Promise<(ClinicLeaving & { sessionId: string; userId: string })[]> {
   if (!sessionIds.length) return [];
   const r = (await db.from("clinic_session_leaves").select("*").in("session_id", [...sessionIds]).eq("early", true).is("decision", null).gte("left_at", since).order("left_at")) as Res<LeavingRow[]>;
   if (r.error && tableMissing(r.error)) return [];
-  return must(r, []).map((x) => ({ ...wire(x), sessionId: x.session_id, userId: x.user_id }));
+  return must(r, []).filter((x) => isFinal(x, now)).map((x) => ({ ...wire(x), sessionId: x.session_id, userId: x.user_id }));
 }
 
 /** Takes a decision on a leaving back: the exact times come back after Absent, and it waits for him again. */

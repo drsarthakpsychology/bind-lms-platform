@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { BATCH_LABEL, KIND_LABEL, STATUS_LABEL, STATUS_TONE, dayLong, dayShort, duration, instantClock, timeRange, type StatusTone } from "./format";
 import { IndiaTail } from "./pref-form";
 import { nextOpdLine, prefCard, teamWord } from "./round-format";
+import { UndoLeave } from "./undo-leave";
 
 /**
  * The student's sessions: Home's Today block, and the days of the week view.
@@ -87,6 +88,7 @@ export function SessionRow({ s, showScan = false }: { s: ClinicMySession; showSc
           {s.my.earlyLeaveAt ? <span>Leaving at {instantClock(s.my.earlyLeaveAt) || s.my.earlyLeaveAt}</span> : null}
         </span>
         {s.note ? <span className="type-small [overflow-wrap:anywhere]">{s.note}</span> : null}
+        {s.my.outAt && s.my.leaveUndoUntil && !off ? <UndoLeave sessionId={s.id} outAt={s.my.outAt} until={s.my.leaveUndoUntil} /> : null}
         {s.checkIn?.line && !off ? (
           <span className="type-small font-semibold [overflow-wrap:anywhere]">
             {s.checkIn.line}

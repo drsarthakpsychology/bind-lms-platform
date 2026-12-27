@@ -1625,6 +1625,8 @@ export type ClinicMySession = ClinicSession & {
     online?: boolean;
     /** Online present is given for this class and is added once it is over (an in person scan wins). */
     onlineHeld?: boolean;
+    /** They pressed Leave: until then they can take it back (POST /clinic/sessions/:id/leave/undo). */
+    leaveUndoUntil?: string;
   };
 };
 
@@ -1960,8 +1962,13 @@ export type ClinicAttendanceRow = {
   markedAbsent?: boolean;
   /** OPD: the day's cases. Sending them asks for attendance; Approve (POST /clinic/admin/opd/visits/:paperId) gives it. Absent before the papers database step and from older servers. */
   visit?: ClinicSessionVisit;
+  /** How they came in, for the admin only: scanned the code or typed it. Absent: by hand, online, OPD, or not in. */
+  how?: "scanned" | "typed";
+  /** Pressed Leave and took it back within 5 minutes, each time in this session. Only on the list of one session. */
+  backs?: ClinicLeaveBack[];
 };
-export type ClinicSessionVisit = Pick<ClinicVisitCase, "state" | "cases" | "paperId" | "sentAt" | "note"> & { files: ClinicCaseFile[] };
+export type ClinicLeaveBack = { left: string; back: string };
+export type ClinicSessionVisit = Pick<ClinicVisitCase, "state" | "cases" | "paperId" | "sentAt" | "note"> & { files: ClinicCaseFile[]; /** The same file came before (ClinicPaperCheck). */ same?: string };
 /** GET /clinic/admin/sessions/:id/attendance */
 export type ClinicLiveAttendance = {
   v: 1;
@@ -3680,7 +3687,8 @@ export type ClinicVisitUploadBody = { clientId: string; bytes: number; name?: st
 /** `detailsRemoved`: the student ticked that the patient's name, phone and address are not in the PDF. Refused without it. */
 export type ClinicVisitSendBody = { /** The PDF of case 1, case 2 and so on. */ paperIds?: string[]; /** Older apps: one PDF, for one case only. */ paperId?: string; cases: number; detailsRemoved: true; falseAlarm?: true };
 /** What the server saw inside a case PDF. `scan`: some pages are pictures, so a person has to look. `found`: sent on as a false alarm. */
-export type ClinicPaperCheck = { scan: boolean; found: PatientDetailKind[] };
+/** `same`: the same file came before, in words ("The same file as on 3 December"). Only ever in answers for the admin. */
+export type ClinicPaperCheck = { scan: boolean; found: PatientDetailKind[]; same?: string };
 export type ClinicAdminVisitCase = ClinicVisitCase & {
   userId: string;
   name: string | null;
@@ -3925,10 +3933,12 @@ export type ClinicAdminDayUndoResult = { day: ClinicAdminDayTaps };
 
 export type ClinicLeavingDecision = "fine" | "left_early" | "absent";
 /** GET /clinic/sessions/:id/leave. `freeFrom`: from this moment no reason is needed. */
-export type ClinicLeaveInfo = { v: 1; ready: boolean; sessionId: string; inAt: string | null; outAt: string | null; canLeave: boolean; freeFrom: string; reasonNeeded: boolean; reasons: string[] };
+export type ClinicLeaveInfo = { v: 1; ready: boolean; sessionId: string; inAt: string | null; outAt: string | null; canLeave: boolean; freeFrom: string; reasonNeeded: boolean; reasons: string[]; /** Left by mistake: until then it can be undone (POST .../leave/undo). */ undoUntil?: string | null };
 /** POST /clinic/sessions/:id/leave: leave without a code. `reason` is needed before `freeFrom` (details.reason "reason_needed" when it is missing). */
 export type ClinicLeaveSessionBody = { attemptId: string; reason?: string; tappedAt?: string };
-export type ClinicLeaveSessionResult = { sessionId: string; title: string; at: string; already: boolean; early: boolean; reason: string | null; minutes: number | null; message: string };
+export type ClinicLeaveSessionResult = { sessionId: string; title: string; at: string; already: boolean; early: boolean; reason: string | null; minutes: number | null; message: string; undoUntil?: string | null };
+/** POST /clinic/sessions/:id/leave/undo, for 5 minutes after the press. The student is in again since their check-in. */
+export type ClinicLeaveUndoResult = { sessionId: string; inAt: string; outAt: string | null; message: string };
 /** How a student left, for the admin. */
 export type ClinicLeaving = { at: string; arrivedAt: string; early: boolean; reason: string | null; decision: ClinicLeavingDecision | null };
 /** POST /clinic/admin/sessions/:id/leaving. "absent": the class counts as missed; any other decision gives the times back. */

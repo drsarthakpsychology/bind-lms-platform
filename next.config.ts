@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs";
+import { frontRoutes } from "./src/lib/front/live";
 
 const nextConfig: NextConfig = {
   // Don't advertise the framework (audit finding #8 — minor fingerprint leak).
@@ -46,8 +47,13 @@ const nextConfig: NextConfig = {
     // waits silently while offline instead of failing with its message.
     useOffline: false,
   },
+  async rewrites() {
+    // The new website at the old addresses, once src/lib/front/live.ts says so.
+    return { beforeFiles: frontRoutes().rewrites, afterFiles: [], fallback: [] };
+  },
   async redirects() {
     return [
+      ...frontRoutes().redirects,
       {
         // The primary CTA routes to /waitlist; any previously shared link to
         // the old route keeps working via this redirect.

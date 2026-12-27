@@ -1,11 +1,15 @@
 "use server";
 
+import { z } from "zod";
+import { ASK_EMAIL, phoneOnly } from "@/lib/people/phone-only";
+import { isRobotEmail } from "@/lib/people/hidden";
+import { escapeLike } from "@/lib/auth/master-login";
 import { appUrl as liveAppUrl } from "@/lib/app-url";
 import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth/guards";
 import { createAdminClient } from "@/lib/supabase/server";
 import { deriveName, generateCredential, issueSetupLink, sendCredentialEmails, sendResendEmail } from "@/lib/auth/roster";
-import { STAGE_LABEL, isStage, loadPeople } from "@/lib/crm/people";
+import { STAGE_LABEL, isStage, loadPeople, personKey } from "@/lib/crm/people";
 import { audit } from "@/lib/auth/audit";
 import { PERSONAL_LIMITS } from "@/lib/email/personal-plan";
 import { sendPersonalEmails, sendWaitingPersonal, type PersonalReport } from "@/lib/email/personal";
@@ -64,11 +68,60 @@ export async function logActivity(email: string, kind: string, body: string): Pr
   return ok(e);
 }
 
+/** The same check as the enquiry form (request-invitation). */
+const emailShape = z.string().trim().toLowerCase().email().max(200);
+
+export type AddEmailResult = { error: string | null; /** Where the person is now. */ key?: string; /** Somebody else has this email: their record, when it is in People. */ openKey?: string | null; taken?: boolean };
+
+/**
+ * The email of somebody who gave only a phone number. People are kept by email,
+ * so their rows move to it: contact, history, enquiries. When one step fails the
+ * earlier ones are put back.
+ */
+export async function addEmail(email: string, typed: string): Promise<AddEmailResult> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: "Not authorized." };
+  const from = clean(email);
+  if (!phoneOnly(from)) return { error: "This person already has an email." };
+  const p = emailShape.safeParse(typed);
+  if (!p.success || phoneOnly(p.data) || isRobotEmail(p.data)) return { error: "Check the email address." };
+  const to = p.data;
+  const admin = createAdminClient();
+
+  const away = { error: "Could not save the email. Nothing was changed. Try again." };
+  const had = await Promise.all(["profiles", "enquiries", "crm_contacts", "credential_invites"].map((t) => admin.from(t).select("email").ilike("email", escapeLike(to)).limit(1)));
+  if (had.some((r) => r.error)) return away;
+  if (had.some((r) => r.data?.length)) {
+    const other = (await loadPeople(admin)).find((x) => x.email === to);
+    return { error: "Another person already has this email.", taken: true, openKey: other?.key ?? null };
+  }
+
+  const [acts, asked] = await Promise.all([admin.from("crm_activities").select("id").eq("email", from), admin.from("enquiries").select("id").eq("email", from)]);
+  if (acts.error || asked.error) return away;
+  const ids = (r: { data: unknown }) => ((r.data ?? []) as { id: string }[]).map((x) => x.id);
+  if (!ids(asked).length) return { error: "This person was not found." };
+  const steps: ((from: string, to: string) => PromiseLike<{ error: unknown }>)[] = [
+    (a, b) => admin.from("crm_contacts").update({ email: b }).eq("email", a),
+    (_, b) => admin.from("crm_activities").update({ email: b }).in("id", ids(acts)),
+    (_, b) => admin.from("enquiries").update({ email: b }).in("id", ids(asked)),
+  ];
+  for (let i = 0; i < steps.length; i++) {
+    if (!(await steps[i]!(from, to)).error) continue;
+    let back = true;
+    for (const undo of steps.slice(0, i).reverse()) if ((await undo(to, from)).error) back = false;
+    return back ? away : { error: "The email was saved only in part. Try again, and tell the developer if it stays like this." };
+  }
+  await admin.from("crm_activities").insert({ email: to, kind: "note", body: "Email added", created_by: me.id });
+  ok(to);
+  return { error: null, key: personKey(to) };
+}
+
 /** Turn an enquiry into a student account and return a one-time setup link. */
 export async function convertToStudent(email: string, name: string): Promise<{ error: string | null; setupUrl: string | null }> {
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized.", setupUrl: null };
   const e = clean(email);
+  if (phoneOnly(e)) return { error: ASK_EMAIL, setupUrl: null };
   const admin = createAdminClient();
   const { data: existing } = await admin.from("profiles").select("id").eq("email", e).maybeSingle();
   if (!existing) {
@@ -134,6 +187,7 @@ export async function sendInvite(email: string, name: string): Promise<{ error: 
   const me = await requireSuperAdmin();
   if (!me) return { error: "Not authorized.", sent: false };
   const e = clean(email);
+  if (phoneOnly(e)) return { error: ASK_EMAIL, sent: false };
   const admin = createAdminClient();
   const { data: existing } = await admin.from("profiles").select("id").eq("email", e).maybeSingle();
   if (!existing) {
@@ -167,8 +221,11 @@ export async function emailPeople(input: { emails: string[]; subject: string; bo
   const audience = isEnrolFilter(input.audience) ? input.audience : "";
   const inPipeline = (await loadPeople(admin)).filter((p) => want.has(p.email));
   if (!inPipeline.length) return { ...NO_REPORT, error: "None of these people are in the pipeline." };
+  // Somebody who asked for a call gave no email: nothing is sent to the address that stands in for one.
+  const reachable = inPipeline.filter((p) => !phoneOnly(p.email));
+  if (!reachable.length) return { ...NO_REPORT, error: ASK_EMAIL };
   // The "Not enrolled yet" / "Enrolled" filter is checked again here, not trusted from the page.
-  const people = inPipeline.filter((p) => keepEnrol(isEnrolled(p), audience));
+  const people = reachable.filter((p) => keepEnrol(isEnrolled(p), audience));
   if (!people.length) return { ...NO_REPORT, error: audience === "enrolled" ? "None of them are enrolled." : "All of them are enrolled already." };
   const report = await sendPersonalEmails(
     admin,

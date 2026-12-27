@@ -1,5 +1,6 @@
 "use server";
 
+import { forgetWords } from "@/lib/site-facts/forget-words";
 import { appUrl as liveAppUrl } from "@/lib/app-url";
 import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "@/lib/auth/guards";
@@ -179,6 +180,7 @@ export async function setAccountStatus(
     .eq("id", userId);
 
   if (error) return { error: "Could not update the account status." };
+  forgetWords();
 
   revalidatePath("/admin/students");
   revalidatePath("/admin/emails");
@@ -209,6 +211,7 @@ export async function setAllStudentsStatus(
   const { data, error } = await q.select("id");
 
   if (error) return { error: "Could not update accounts.", updated: 0 };
+  forgetWords();
 
   revalidatePath("/admin/students");
   revalidatePath("/admin/emails");

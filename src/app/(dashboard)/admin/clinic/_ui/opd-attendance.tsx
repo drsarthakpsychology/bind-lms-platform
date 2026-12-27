@@ -312,6 +312,7 @@ export function OpdAttendance({ first, sessionId, canWrite, canApprove = canWrit
                     />
                   </span>
                 </div>
+                {v?.same ? <Status tone="warn">{v.same}</Status> : null}
                 {v?.state === "sent_back" && v.note ? <p className="type-small [overflow-wrap:anywhere]">To fix: {v.note}</p> : null}
                 {waits(r) && back === r.userId && !wide ? (
                   <SendBack busy={lock} onCancel={() => setBack(null)} onSend={(note) => act(r, { decision: "send_back", note })} />

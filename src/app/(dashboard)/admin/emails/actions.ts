@@ -12,6 +12,7 @@ import { isTestCohort } from "@/lib/test-mode/rules";
 import { cleanDesignedHtml, fillDesigned, prepareDesigned, type DesignedInput } from "@/lib/email/designed-html";
 import { mergeVars } from "@/lib/email/personal-plan";
 import { loadPeople } from "@/lib/crm/people";
+import { ASK_EMAIL, phoneOnly } from "@/lib/people/phone-only";
 
 export type RecipientData = {
   courses: Array<{ id: string; title: string }>;
@@ -147,7 +148,7 @@ export async function sendCampaignEmail(input: {
   const design = ready && !("error" in ready) ? ready : null;
   // Whatever HTML the page sends is cleaned here too: nothing that runs code goes out.
   const html = design ? design.html : safeHtml(input.html);
-  const emails = Array.from(
+  const picked = Array.from(
     new Set(
       input.recipientEmails
         .map((e) => e.trim().toLowerCase())
@@ -155,8 +156,13 @@ export async function sendCampaignEmail(input: {
     ),
   );
 
+  // People who gave only a phone number have no address.
+  const noEmail = picked.filter(phoneOnly);
+  const emails = picked.filter((e) => !phoneOnly(e));
+
   if (!subject) return { error: "Add a subject line.", sent: 0, failed: 0, results: [] };
   if (!design && !html && !input.text?.trim()) return { error: "Write the email first.", sent: 0, failed: 0, results: [] };
+  if (emails.length === 0 && noEmail.length) return { error: ASK_EMAIL, sent: 0, failed: 0, results: [] };
   if (emails.length === 0) return { error: "Select at least one recipient.", sent: 0, failed: 0, results: [] };
 
   const admin = createAdminClient();
@@ -181,7 +187,8 @@ export async function sendCampaignEmail(input: {
       : { email: b.email, ok: false, outcome: b.outcome, reason: b.outcome === "queued" ? "Waiting for tomorrow's allowance. It goes out automatically." : b.reason },
   );
   const sent = report.sent.length;
-  const failed = report.failed.length;
+  results.push(...noEmail.map((email) => ({ email, ok: false, outcome: "failed" as const, reason: ASK_EMAIL })));
+  const failed = report.failed.length + noEmail.length;
   const waiting = report.queued.length;
   const alreadySent = report.skipped?.length ?? 0;
 

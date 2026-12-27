@@ -41,6 +41,8 @@ export function lectureOnlyAllowed(pathname: string): boolean {
   if (pathname === "/me/record" || pathname === "/me/requests") return true;
   // Get help: book a call, report a problem.
   if (pathname === "/calls") return true;
+  // Their own words about VIBHA: to take them back at any time.
+  if (pathname === "/my-words") return true;
   // Calm exercises and self-checks.
   if (pathname === "/me/care" || pathname.startsWith("/me/care/")) return true;
   return false;
