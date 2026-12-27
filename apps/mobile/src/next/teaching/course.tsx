@@ -5,7 +5,7 @@ import type { AdminLessonCourse, CourseMaterialRow, CoursePersonRow } from "@/ad
 import { fileSizeWords, linkProblem, pickMaterialFile, replaceMaterial, uploadMaterial } from "@/admin/material-upload";
 import { courseTitleProblem, useCourseMaterials, useCoursePeople } from "@/admin/ops";
 import { lectureCalls, useDeleteWarning, useLectures } from "@/next/api/teaching";
-import { Avatar, Badge, Beside, Button, Card, Empty, ErrorBox, Field, goBack, Group, later, Lines, Load, Notice, Options, Panel, Quiet, Round, Row, Rows, say, Screen, Search, Skeleton, Stack, T, Tabs, Tick, type IconName } from "@/next/kit";
+import { Avatar, Badge, Beside, Button, Card, Empty, ErrorBox, Field, goBack, Group, later, Lines, Load, Notice, open, Options, Panel, Quiet, Round, Row, Rows, say, Screen, Search, Skeleton, Stack, T, Tabs, Tick, type IconName } from "@/next/kit";
 import { attempt, quietly, useMay } from "./shared";
 import { plural } from "./words";
 
@@ -90,6 +90,9 @@ function One({ c, refresh }: { c: AdminLessonCourse; refresh: () => unknown }) {
             <Beside min={7}>
               <Quiet icon="plus" onPress={() => void addFile()} testID="file-add">
                 Add a file
+              </Quiet>
+              <Quiet icon="video" onPress={() => open(`/admin/lectures/add?course=${c.id}`)} testID="video-add">
+                Upload a video file
               </Quiet>
               <Quiet icon="link" onPress={() => (setFile(null), setPane("link"))} testID="link-add">
                 Add a link

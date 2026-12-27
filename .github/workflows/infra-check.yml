@@ -26,6 +26,23 @@ jobs:
             -H "Authorization: Bearer ${CRON_SECRET}" \
             "${APP_URL%/}/api/internal/cron?task=infra-snapshot"
 
+  tidy-videos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Remove video files nobody needs
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          set -euo pipefail
+          for n in APP_URL CRON_SECRET; do
+            [ -n "${!n:-}" ] || { echo "::error::GitHub secret $n is missing or empty."; exit 1; }
+          done
+          curl -fsS --max-time 290 \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            "${APP_URL%/}/api/internal/cron?task=tidy-videos"
+
   alert:
     needs: [infra-check]
     if: failure()
@@ -33,3 +50,11 @@ jobs:
     secrets: inherit
     with:
       what: The daily infra snapshot FAILED
+
+  alert-tidy:
+    needs: [tidy-videos]
+    if: failure()
+    uses: ./.github/workflows/_failure-alert.yml
+    secrets: inherit
+    with:
+      what: Removing old video files FAILED

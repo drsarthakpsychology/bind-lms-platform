@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, CircleAlert, Upload } from "lucide-react";
 import { createLessonWithVideo, setLessonStatus, type CreateLessonState } from "./actions";
 import { useVideoUploader } from "./upload-client";
-import { UploadProgress, lectureUploadDeps } from "./video-upload";
-import { BUILT_IN_TASK_DEFAULT, DB_STEP_LINE, setupFromDefault, type TaskDefault, type TaskSetup } from "@/lib/course/task-default";
+import { UnfinishedUploads, UploadProgress, VIDEO_ACCEPT, lectureUploadDeps } from "./video-upload";
+import { BUILT_IN_TASK_DEFAULT, DB_STEP_LINE, formatDueIST, setupFromDefault, type TaskDefault, type TaskSetup } from "@/lib/course/task-default";
+import { WhenPicker } from "./when-picker";
 import { TaskBlock } from "./task-block";
 import { defaultSummary } from "./task-default-summary";
 import { ALL_COHORTS } from "@/lib/cohorts/rules";
@@ -22,6 +23,15 @@ const TASK_MODES = [
   { value: "none", label: "No task" },
   { value: "custom", label: "Customise task" },
 ] as const;
+
+/** When students can watch the new lecture. */
+const OPENS = [
+  { value: "soon", label: "Coming soon", hint: "Students see the name with a lock. You open it later." },
+  { value: "now", label: "When it is ready", hint: "The video is prepared for some hours, then it opens by itself." },
+  { value: "at", label: "At a day and time", hint: "It stays hidden and opens by itself, once the video is ready." },
+  { value: "hidden", label: "Not yet", hint: "Students do not see it until you open it." },
+] as const;
+type Opens = (typeof OPENS)[number]["value"];
 
 export function LessonForm({
   courseId,
@@ -48,7 +58,7 @@ export function LessonForm({
 
   // Upload: picking a new file stops the earlier one; Cancel, Try again and a
   // leave-page warning live in the uploader (upload-client.ts).
-  const uploader = useVideoUploader(lectureUploadDeps(courseId));
+  const uploader = useVideoUploader(lectureUploadDeps(courseId), undefined, courseId);
   const upload = uploader.state;
   const resetUpload = uploader.reset;
   const uploadStatus = upload.phase;
@@ -60,6 +70,8 @@ export function LessonForm({
   const [description, setDescription] = useState("");
   const [week, setWeek] = useState<number>(defaultWeek);
   const [shareWith, setShareWith] = useState<string>(initialCohort ?? "");
+  const [opens, setOpens] = useState<Opens>("soon");
+  const [opensAt, setOpensAt] = useState<string | null>(null);
   const needsCohort = cohorts.length > 0;
 
   // The task keeps its shape whichever summary option is picked, so the JSON
@@ -81,6 +93,8 @@ export function LessonForm({
       setDescription("");
       setWeek(defaultWeek);
       setShareWith(initialCohort ?? "");
+      setOpens("soon");
+      setOpensAt(null);
     }
     wasPending.current = pending;
   }, [pending, state.error, defaultWeek, initialCohort, resetUpload, taskDefault]);
@@ -92,11 +106,11 @@ export function LessonForm({
     void uploader.start(file);
   }
 
-  const canSubmit = uploadStatus === "done" && !pending && (!needsCohort || Boolean(shareWith));
+  const canSubmit = uploadStatus === "done" && !pending && (!needsCohort || Boolean(shareWith)) && (opens !== "at" || Boolean(opensAt));
   const shareName = shareWith === ALL_COHORTS ? "all batches" : cohorts.find((c) => c.id === shareWith)?.name;
 
   const choices = [...cohorts.map((c) => ({ value: c.id, label: c.name, hint: `Only ${c.name} can watch it.` })), ...(cohorts.length > 1 ? [{ value: ALL_COHORTS, label: "All batches", hint: "Every running batch can watch it." }] : [])];
-  const missing = uploadStatus !== "done" ? "Choose the video first. The button wakes up when it has uploaded." : needsCohort && !shareWith ? "Pick who this recording is for." : null;
+  const missing = uploadStatus !== "done" ? "Choose the video first. The button wakes up when it has uploaded." : needsCohort && !shareWith ? "Pick who this recording is for." : opens === "at" && !opensAt ? "Pick the day and time it opens." : null;
 
   return (
     <form ref={formRef} action={formAction} className="flex min-w-0 flex-col gap-5">
@@ -109,12 +123,13 @@ export function LessonForm({
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <label className={cn(fileName ? btn.quiet : btn.ink, "cursor-pointer focus-within:ring-2 focus-within:ring-ring")}>
             <Upload aria-hidden />
-            {fileName ? "Choose a different file" : "Choose the video file"}
-            <input type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska" className="sr-only" onChange={handleFile} />
+            {fileName ? "Choose a different file" : "Upload a video file"}
+            <input type="file" accept={VIDEO_ACCEPT} className="sr-only" onChange={handleFile} />
           </label>
-          {fileName ? <span className="min-w-0 type-small text-muted-foreground [overflow-wrap:anywhere]">{fileName}</span> : <span className="type-small text-muted-foreground">It uploads while you fill in the rest.</span>}
+          {fileName ? <span className="min-w-0 type-small text-muted-foreground [overflow-wrap:anywhere]">{fileName}</span> : <span className="type-small text-muted-foreground">MP4 or MOV. It uploads while you fill in the rest.</span>}
         </div>
-        <UploadProgress state={upload} onCancel={uploader.cancel} onRetry={uploader.retry} />
+        {uploadStatus === "idle" ? <UnfinishedUploads list={uploader.unfinished ?? []} onDrop={uploader.drop} /> : null}
+        <UploadProgress state={upload} onCancel={uploader.cancel} onRetry={uploader.retry} onPause={uploader.pause} note={uploader.note} />
       </div>
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_5.5rem] gap-3">
@@ -150,6 +165,29 @@ export function LessonForm({
           </div>
         </fieldset>
       ) : null}
+
+      <fieldset className="flex min-w-0 flex-col gap-1.5">
+        <legend className="type-small font-semibold">When can students watch it?</legend>
+        <div className="mt-1.5 flex min-w-0 flex-wrap gap-2">
+          {OPENS.map((o) => (
+            <label
+              key={o.value}
+              className={cn(
+                "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3.5 type-small font-semibold transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring lg:min-h-9",
+                opens === o.value ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] bg-background hover:border-foreground/60",
+              )}
+            >
+              <input type="radio" name="opens" value={o.value} checked={opens === o.value} onChange={() => setOpens(o.value)} className="sr-only" />
+              {o.label}
+            </label>
+          ))}
+        </div>
+        {opens === "at" ? (
+          <WhenPicker label="Day and time it opens, India time" value={opensAt} onChange={setOpensAt} />
+        ) : null}
+        <p className="type-caption text-muted-foreground">{OPENS.find((o) => o.value === opens)!.hint}</p>
+        <input type="hidden" name="opensAt" value={opens === "at" ? (opensAt ?? "") : ""} />
+      </fieldset>
 
       {/* The whole block travels as one JSON field; the server checks it
           before anything is saved. */}
@@ -201,6 +239,8 @@ export function LessonForm({
   );
 }
 
+const OPENS_WHEN_READY = "Being prepared, ready in some hours. It opens by itself then.";
+
 /** Plain answer to "can students watch it now?" after Add lesson. */
 export function visibilityLine(status: CreateLessonState["lessonStatus"]): string {
   if (status === "unlocked") return "Students can watch it now.";
@@ -215,7 +255,8 @@ function AddedLessonNotice({ courseId, state }: { courseId: string; state: Creat
   const [status, setStatus] = useState(state.lessonStatus ?? null);
   const [error, setError] = useState<string | null>(null);
   const lessonId = state.lessonId;
-  const canUnlock = Boolean(lessonId) && (status === "live" || status === "hidden");
+  const [waits, setWaits] = useState(Boolean(state.opensAt));
+  const canUnlock = !waits && Boolean(lessonId) && (status === "live" || status === "hidden");
 
   function unlock() {
     if (!lessonId || isPending) return;
@@ -229,7 +270,13 @@ function AddedLessonNotice({ courseId, state }: { courseId: string; state: Creat
         if (res.error) {
           setStatus(before);
           setError(`Still locked. ${res.error}`);
-        } else router.refresh();
+        } else {
+          if (res.waits) {
+            setStatus(before);
+            setWaits(true);
+          }
+          router.refresh();
+        }
       } catch {
         setStatus(before);
         setError("Still locked. Check your internet, then press the button again.");
@@ -238,6 +285,7 @@ function AddedLessonNotice({ courseId, state }: { courseId: string; state: Creat
   }
 
   const open = status === "unlocked";
+  const [comesLater] = useState(() => Boolean(state.opensAt) && Date.parse(state.opensAt!) > Date.now() + 60_000);
   return (
     <div
       role="status"
@@ -249,7 +297,7 @@ function AddedLessonNotice({ courseId, state }: { courseId: string; state: Creat
       <p className="flex items-start gap-2 type-small font-semibold">
         {open ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden /> : <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />}
         <span>
-          {state.notice} {visibilityLine(status)}
+          {state.notice} {waits && !open ? (comesLater ? `It opens by itself on ${formatDueIST(state.opensAt!)}, once the video is ready.` : state.notice?.includes(OPENS_WHEN_READY) ? "" : OPENS_WHEN_READY) : visibilityLine(status)}
         </span>
       </p>
       {state.taskNotice || state.taskNeedsDbStep ? (

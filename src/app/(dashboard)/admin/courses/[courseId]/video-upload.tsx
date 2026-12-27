@@ -2,7 +2,7 @@
 
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, CircleAlert, Loader2, RotateCcw, Upload, X } from "lucide-react";
+import { CheckCircle2, CircleAlert, Loader2, Pause, Play, RotateCcw, Upload, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   prepareVideoUpload,
@@ -14,12 +14,15 @@ import {
   cancelVideoUpload,
   videoUploadArrived,
 } from "./actions";
+import { checkVideoFile } from "@/lib/media/video-check";
 import { formatBytes, percentOf, progressLabel, useVideoUploader, type UploadDeps, type UploaderState } from "./upload-client";
+import { forgetUpload, type Unfinished } from "./upload-memory";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
 
-const ACCEPT = "video/mp4,video/quicktime,video/webm,video/x-matroska";
+/** File endings too: some Android phones and Windows do not know the kind of a MOV file. */
+export const VIDEO_ACCEPT = "video/mp4,video/quicktime,video/webm,video/x-matroska,.mp4,.m4v,.mov,.webm,.mkv";
 
 /**
  * The server steps for a lecture upload in this course. Large files go in
@@ -28,7 +31,8 @@ const ACCEPT = "video/mp4,video/quicktime,video/webm,video/x-matroska";
  */
 export function lectureUploadDeps(courseId: string): UploadDeps {
   return {
-    prepare: (name) => prepareVideoUpload(courseId, name),
+    check: (file) => checkVideoFile(file.name, file.size, async (at, length) => new Uint8Array(await file.slice(at, at + length).arrayBuffer())),
+    prepare: (name, size) => prepareVideoUpload(courseId, name, size),
     parts: {
       start: (file) => startVideoUpload(courseId, file.name, file.size, file.type),
       signParts: (key, uploadId, nums) => signVideoUploadParts(courseId, key, uploadId, nums),
@@ -59,6 +63,7 @@ export function VideoUpload({
   const router = useRouter();
   const [confirmFile, setConfirmFile] = useState<File | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [savedNote, setSavedNote] = useState<string | null>(null);
   const [savedKey, setSavedKey] = useState<string | null>(null);
   const [isSaving, startSaving] = useTransition();
 
@@ -76,6 +81,8 @@ export function VideoUpload({
           return;
         }
         setSavedKey(key);
+        setSavedNote(res.notice ?? null);
+        forgetUpload(courseId, key);
         router.refresh();
       } catch {
         setSaveError("The video uploaded, but it could not be saved to the lesson. Press Try again.");
@@ -85,9 +92,9 @@ export function VideoUpload({
     });
   }
 
-  const uploader = useVideoUploader(lectureUploadDeps(courseId), (key) => save(key));
+  const uploader = useVideoUploader(lectureUploadDeps(courseId), (key) => save(key), courseId);
   const { state } = uploader;
-  const busy = state.phase === "uploading" || isSaving;
+  const busy = state.phase === "uploading" || state.phase === "waiting" || isSaving;
 
   function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -119,14 +126,16 @@ export function VideoUpload({
       >
         {busy ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Upload className="size-3.5" aria-hidden />}
         {state.phase === "uploading" ? "Uploading" : isSaving ? "Saving" : hasVideo ? "Replace video" : "Upload video"}
-        <input type="file" accept={ACCEPT} className="sr-only" onChange={handleFile} disabled={busy} />
+        <input type="file" accept={VIDEO_ACCEPT} className="sr-only" onChange={handleFile} disabled={busy} />
       </label>
+
+      {state.phase === "idle" ? <UnfinishedUploads list={uploader.unfinished} onDrop={uploader.drop} /> : null}
 
       {state.phase === "done" ? (
         saved ? (
           <p role="status" className="flex items-center gap-1.5 text-caption text-status-success-fg">
             <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
-            New video saved. {formatBytes(state.total)}.
+            New video saved. {formatBytes(state.total)}.{savedNote ? ` ${savedNote}` : ""}
           </p>
         ) : saveError ? (
           <div className="flex flex-wrap items-center gap-2">
@@ -147,6 +156,8 @@ export function VideoUpload({
           state={state}
           onCancel={uploader.cancel}
           onRetry={uploader.retry}
+          onPause={uploader.pause}
+          note={uploader.note}
           stoppedText={hasVideo ? "Upload stopped. The old video is still in place." : "Upload stopped."}
           errorSuffix={hasVideo ? "The old video is still in place." : undefined}
         />
@@ -158,7 +169,7 @@ export function VideoUpload({
           if (!open) setConfirmFile(null);
         }}
         title="Replace this lesson's video?"
-        description="Students keep watching the old video until the new one has fully uploaded."
+        description="Students keep watching the old video. The new one is uploaded and then prepared for some hours, and changes by itself when it is ready."
         footer={
           <div className="flex flex-col gap-2">
             <Button type="button" onClick={confirmReplace} className="w-full">
@@ -181,14 +192,35 @@ export function VideoUpload({
   );
 }
 
+/** Uploads an earlier visit left unfinished: choose the same file and it goes on. */
+export function UnfinishedUploads({ list, onDrop }: { list: Unfinished[]; onDrop: (u: Unfinished) => void }) {
+  if (!list.length) return null;
+  return (
+    <ul className="flex min-w-0 flex-col gap-2">
+      {list.map((u) => (
+        <li key={u.session.key} className="flex min-w-0 flex-wrap items-center gap-2 rounded-md bg-status-pending-bg px-3 py-2">
+          <p className="min-w-0 flex-1 basis-56 text-caption text-status-pending-fg [overflow-wrap:anywhere]">
+            <span className="font-semibold">{u.name}</span> stopped at {percentOf(u.loaded, u.size)}%. Choose the same file again and it goes on from there.
+          </p>
+          <Button type="button" variant="outline" size="sm" onClick={() => onDrop(u)} aria-label={`Throw away ${u.name}`}>
+            Throw away
+          </Button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /**
- * Upload progress for a lecture: a percent bar with bytes, Cancel while it
+ * Upload progress for a lecture: a percent bar with bytes, Pause and Cancel while it
  * runs, Try again after a failure. Shared by "Add lesson" and "Replace video".
  */
 export function UploadProgress({
   state,
   onCancel,
   onRetry,
+  onPause,
+  note = null,
   doneText = "Upload complete.",
   stoppedText = "Upload stopped.",
   errorSuffix,
@@ -196,12 +228,26 @@ export function UploadProgress({
   state: UploaderState;
   onCancel: () => void;
   onRetry: () => void;
+  onPause?: () => void;
+  /** Said under the bar: some phones cannot play this file until its copies are made. */
+  note?: string | null;
   doneText?: string;
   stoppedText?: string;
   errorSuffix?: string;
 }) {
   if (state.phase === "idle") return null;
-  if (state.phase === "uploading") {
+  if (state.phase === "refused") {
+    return (
+      <p role="alert" className="flex items-start gap-1.5 text-caption text-status-alert-fg">
+        <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+        <span>
+          {state.error} Nothing was uploaded.{errorSuffix ? ` ${errorSuffix}` : ""}
+        </span>
+      </p>
+    );
+  }
+  const noted = note ? <p className="text-caption text-status-pending-fg">{note}</p> : null;
+  if (state.phase === "uploading" || state.phase === "paused" || state.phase === "waiting") {
     const pct = percentOf(state.loaded, state.total);
     return (
       <div className="w-full min-w-0 space-y-1.5 pt-1 sm:min-w-64">
@@ -211,21 +257,40 @@ export function UploadProgress({
             <span className="tabular-nums">{pct}%</span>
             <span className="font-normal text-muted-foreground"> · {progressLabel(state.loaded, state.total)}</span>
           </p>
-          <Button type="button" variant="outline" size="sm" onClick={onCancel}>
-            <X className="size-3.5" aria-hidden />
-            Cancel upload
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            {state.phase === "paused" ? (
+              <Button type="button" size="sm" onClick={onRetry}>
+                <Play className="size-3.5" aria-hidden />
+                Go on
+              </Button>
+            ) : onPause ? (
+              <Button type="button" variant="outline" size="sm" onClick={onPause}>
+                <Pause className="size-3.5" aria-hidden />
+                Pause
+              </Button>
+            ) : null}
+            <Button type="button" variant="outline" size="sm" onClick={onCancel}>
+              <X className="size-3.5" aria-hidden />
+              Cancel upload
+            </Button>
+          </div>
         </div>
-        <p className="text-caption text-muted-foreground">Keep this page open until it reaches 100%.</p>
+        <p role="status" className="text-caption text-muted-foreground">
+          {state.phase === "paused" ? "Paused. What is up stays up for 6 days." : state.phase === "waiting" ? "No internet right now. It goes on by itself." : "Keep this page open until it reaches 100%."}
+        </p>
+        {noted}
       </div>
     );
   }
   if (state.phase === "done") {
     return (
-      <p role="status" className="flex items-center gap-1.5 text-caption text-status-success-fg">
-        <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
-        {doneText} {formatBytes(state.total)}.
-      </p>
+      <>
+        <p role="status" className="flex items-center gap-1.5 text-caption text-status-success-fg">
+          <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
+          {doneText} {formatBytes(state.total)}.
+        </p>
+        {noted}
+      </>
     );
   }
   if (state.phase === "cancelled") {

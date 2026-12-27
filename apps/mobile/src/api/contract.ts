@@ -3469,11 +3469,15 @@ export type CourseEditBody = { title?: string; published?: boolean };
 export type CourseEditResult = { id: string; title?: string; published?: boolean };
 /** PUT /admin/courses/:id/order: only the lectures that moved. `order` is the number in the course (1 and up). */
 export type LessonOrderBody = { items: { id: string; week: number; order: number }[] };
+/** When students can watch a new lecture: at once, shown with a lock, hidden, or by itself at `opensAt` (hidden until then). */
+export type LessonOpens = "now" | "soon" | "hidden" | "at";
+/** POST /admin/lessons/:id/opens: the lecture opens by itself at this time (ISO). */
+export type LessonOpensBody = { at: string };
 /** POST /admin/courses/:id/lessons: a new lecture with a video already uploaded (`videoKey` from the upload steps). `shareWith`: a cohort id, "all", or left out. */
-export type LessonCreateBody = { title: string; description?: string; week: number; videoKey: string; shareWith?: string };
+export type LessonCreateBody = { title: string; description?: string; week: number; videoKey: string; shareWith?: string; opens?: LessonOpens; opensAt?: string };
 /** GET /admin/courses/:id/cohorts: who a new recording is for, as the website offers it. `cohorts`: the running ones (empty = nothing to pick). `choice`: picked at the start, or null when the admin must pick. `all`: the value for "All cohorts" (two or more running), else null. */
 export type CourseCohortChoices = { cohorts: { id: string; name: string }[]; choice: string | null; all: string | null };
-export type LessonCreateResult = { id: string; notice: string | null; status: "hidden" | "live" | "unlocked" | null };
+export type LessonCreateResult = { id: string; notice: string | null; status: "hidden" | "live" | "unlocked" | null; opensAt?: string };
 /** PUT /admin/lessons/:id/details. */
 export type LessonDetailsBody = { title: string; description: string; week: number };
 export type LessonDetailsResult = { id: string; notice: string | null };

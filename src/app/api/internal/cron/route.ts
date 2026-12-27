@@ -33,7 +33,7 @@ export async function GET(req: Request) {
 }
 
 /** The tasks that exist. Only these are recorded. */
-const TASKS = new Set(["clock", "keepalive", "prune-logs", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues", "apk-sync", "opd-plan", "opd-emails", "uptime", "job-failed"]);
+const TASKS = new Set(["clock", "keepalive", "prune-logs", "tidy-videos", "infra-snapshot", "alumni-transition", "release-scheduled", "clinic-reminders", "task-reminders", "start-reminders", "push-receipts", "send-reminders", "drain-email-queues", "apk-sync", "opd-plan", "opd-emails", "uptime", "job-failed"]);
 
 /** Reminders and automatic emails to students: they wait while the app is closed for repairs. */
 const FOR_STUDENTS = new Set(["task-reminders", "opd-emails"]);
@@ -83,6 +83,13 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       const [keys, pushes, runs] = await Promise.all([pruneIdempotencyKeys(admin), prunePushRetry(admin), pruneJobRuns(admin)]);
       const errors = [usageErr?.message, healthErr?.message, keys.error && `idempotency_keys: ${keys.error}`, pushes.error && `push_retry: ${pushes.error}`, runs.error && `job_runs: ${runs.error}`].filter((x): x is string => Boolean(x));
       return cronResponse(task, { errors, pruned_usage: count ?? 0 });
+    }
+    case "tidy-videos": {
+      // Every day: video files nobody needs (unfinished uploads, replaced and deleted lectures). Quiet before its database step.
+      if (!process.env.R2_BUCKET_NAME) return cronResponse(task, { errors: [], skipped: "no video storage" });
+      const files = await import("@/lib/media/lecture-files");
+      const { createAdminClient } = await import("@/lib/supabase/server");
+      return cronResponse(task, { ...(await files.sweepLectureFiles(createAdminClient(), await files.r2VideoStore())) });
     }
     case "infra-snapshot": {
       // Write a daily usage snapshot for /admin/infra history + prune to the
@@ -196,10 +203,14 @@ async function runTask(task: string, q: URLSearchParams): Promise<NextResponse> 
       const monday = await own(async () => (await import("@/lib/ops/monday")).mondayLine(Date.now()));
       // The one question after a session that is over, to who was in (once each).
       const questions = await own(async () => (await import("@/lib/clinic/session-question")).sendDueQuestions((await import("@/lib/clinic/db")).clinicDb(), Date.now()));
-      const more = [questions, steps, messages, reopen, monday].flatMap((r) => (r && typeof r === "object" && "errors" in r && Array.isArray(r.errors) ? (r.errors as string[]) : []));
+      // New videos that are ready take the place of the old ones. Then lectures whose opening time has come.
+      const newVideos = process.env.R2_BUCKET_NAME ? await own(async () => (await import("@/lib/media/lecture-prep")).switchReadyVideos((await import("@/lib/clinic/db")).clinicDb())) : null;
+      const lectures = await own(async () => (await import("@/lib/course/lecture-opening")).openDueLectures((await import("@/lib/clinic/db")).clinicDb(), Date.now()));
+      const lateVideos = await own(async () => (await import("@/lib/media/lecture-prep")).tellLateVideos((await import("@/lib/clinic/db")).clinicDb(), Date.now()));
+      const more = [questions, steps, messages, reopen, monday, newVideos, lectures, lateVideos].flatMap((r) => (r && typeof r === "object" && "errors" in r && Array.isArray(r.errors) ? (r.errors as string[]) : []));
       // They never fail the reminder itself: a message that could not go says why in his list, and stays for the next run.
       if (more.length) console.warn("start-reminders, beside it:", more.join(" | "));
-      return cronResponse(task, { ...report, steps, messages, reopen, monday, questions });
+      return cronResponse(task, { ...report, steps, messages, reopen, monday, questions, newVideos, lectures, lateVideos });
     }
     case "push-receipts": {
       const [{ checkReceipts }, { retryFailedPushes }] = await Promise.all([import("@/lib/app-api/push-receipts"), import("@/lib/app-api/push-retry")]);

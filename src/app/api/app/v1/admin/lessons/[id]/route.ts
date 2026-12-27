@@ -19,7 +19,7 @@ export const PATCH = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ u
   const b = await body(lessonEditSchema, 1024);
   await limitWrite(`app:lesson:${user.profile.id}`, 30);
   const admin = createAdminClient();
-  const r = await editLesson(admin, id, b);
+  const r = await editLesson(admin, id, b, user.profile.id);
   await audit(admin, { action: "lesson.update", targetType: "lesson", targetId: id, details: { ...b, via: "app" }, actor: { id: user.profile.id, email: user.profile.email ?? null } }).catch(() => undefined);
   return r;
 });

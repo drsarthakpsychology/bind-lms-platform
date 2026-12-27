@@ -1,4 +1,7 @@
 import "server-only";
+import { clearOpening, mayOpenNow, openingTimes } from "@/lib/course/lecture-opening";
+import { prepStates } from "@/lib/media/lecture-prep";
+import { forgetStreamVerdicts } from "@/lib/media/stream-cache";
 import { isEnded } from "@/lib/cohorts/ended";
 import { allRows } from "@/lib/db/all-rows";
 import { z } from "zod";
@@ -141,6 +144,10 @@ export type AdminLessonRow = {
   video?: CourseVideoState;
   /** The lecture's task, when it has one: shown to students or hidden. */
   task?: { live: boolean } | null;
+  /** It opens by itself at this time (ISO). Left out when no time is set. */
+  opensAt?: string;
+  /** A video on its way to its qualities. `new`: the lecture's own. `next`: a new one while the old one plays. `late`: it failed or takes too long, so the admin may decide. */
+  prep?: { kind: "new" | "next"; ready: boolean; late: boolean; failed: boolean };
 };
 export type AdminLessonCourse = { id: string; title: string; published: boolean; lessons: AdminLessonRow[] };
 export type AdminLessons = { courses: AdminLessonCourse[]; statusReady: boolean; canWrite: boolean };
@@ -210,8 +217,9 @@ export async function lessonsList(db: Db, canWrite: boolean): Promise<AdminLesso
     if (again.error) throw new ApiFail("server_error");
     rows = again.data as Record<string, unknown>[] | null;
   }
-  const extra = await lessonExtras(db);
+  const [extra, opens] = await Promise.all([lessonExtras(db), openingTimes(db)]);
   const waiting = new Set(pickPending(extra.media, (rows ?? []).map((r) => ({ id: String(r.id), video_storage_path: typeof r.video_storage_path === "string" ? r.video_storage_path : null }))).map((j) => j.lessonId));
+  const prep = await prepStates(db, waiting);
   const by = new Map<string, AdminLessonRow[]>();
   for (const r of rows ?? []) {
     const list = by.get(String(r.course_id)) ?? [];
@@ -226,6 +234,8 @@ export async function lessonsList(db: Db, canWrite: boolean): Promise<AdminLesso
       description: typeof extra.text.get(id) === "string" ? extra.text.get(id) : "",
       video: videoState(r.video_storage_path, extra.status.get(id), waiting.has(id)),
       task: extra.tasks.has(id) ? { live: extra.tasks.get(id) === true } : null,
+      ...(opens.has(id) ? { opensAt: opens.get(id)! } : {}),
+      ...(prep.has(id) ? { prep: prep.get(id)! } : {}),
     });
     by.set(String(r.course_id), list);
   }
@@ -254,13 +264,26 @@ export async function renameLessonTask(db: Db, lessonId: string, title: string):
   }
 }
 
-export async function editLesson(db: Db, id: string, b: z.infer<typeof lessonEditSchema>): Promise<{ id: string; status?: LessonStatus; title?: string; notice?: string }> {
+export async function editLesson(db: Db, id: string, b: z.infer<typeof lessonEditSchema>, by: string | null = null): Promise<{ id: string; status?: LessonStatus; title?: string; notice?: string }> {
   const { data: cur, error: readErr } = await db.from("lessons").select("id, course_id, requires_assignment").eq("id", id).maybeSingle();
   if (readErr) throw new ApiFail("server_error");
   const row = cur as { id: string; course_id: string; requires_assignment?: boolean | null } | null;
   if (!row) throw new ApiFail("not_found", "That lesson is not there any more.");
+  // A video still being prepared does not open yet: the wish is kept and it opens by itself (as setLessonStatus).
+  let waits: string | undefined;
+  if (b.status === "unlocked") {
+    const answer = await mayOpenNow(db, id, by);
+    if (!answer.open) {
+      if (!answer.at) throw new ApiFail("conflict", answer.words);
+      waits = answer.words;
+      if (b.title === undefined) {
+        const { data: is } = await db.from("lessons").select("status").eq("id", id).maybeSingle();
+        return { id, status: asStatus((is as { status?: unknown } | null)?.status), notice: waits };
+      }
+    }
+  }
   const patch: Record<string, unknown> = {};
-  if (b.status !== undefined) patch.status = b.status;
+  if (b.status !== undefined && !waits) patch.status = b.status;
   if (b.title !== undefined) patch.title = b.title.trim();
   // The service role, and a check that a row really changed (the website's deleteLesson lesson: a filtered update says nothing).
   const { data, error } = await db.from("lessons").update(patch).eq("id", id).select("id");
@@ -269,13 +292,15 @@ export async function editLesson(db: Db, id: string, b: z.infer<typeof lessonEdi
     throw new ApiFail("server_error", "Could not update the lesson. Try again.");
   }
   if (!((data ?? []) as unknown[]).length) throw new ApiFail("not_found", "That lesson is not there any more.");
+  if (b.status !== undefined && !waits) await clearOpening(db, id);
+  if (b.status !== undefined && b.status !== "unlocked") forgetStreamVerdicts([id]);
   if (b.title !== undefined && row.requires_assignment === true) await renameLessonTask(db, id, b.title.trim());
   // The website's setLessonStatus rule: an unlock starts the task's waiting due
   // clock (students get the full time from when they can watch), then tells
   // its students about a live task (once per task). The unlock itself stands
   // even if the due time could not be written; the admin is told in `notice`.
-  let notice: string | undefined;
-  if (b.status === "unlocked") {
+  let notice: string | undefined = waits;
+  if (b.status === "unlocked" && !waits) {
     const clock = await startTaskDueClock(db, id);
     // The notice waits until the due time is set (saving the task again sends it).
     if (clock.task?.published && !clock.error) await notifyTaskLive(clock.task.id).catch(() => undefined);
@@ -283,5 +308,5 @@ export async function editLesson(db: Db, id: string, b: z.infer<typeof lessonEdi
   }
   revalidatePath(`/admin/courses/${row.course_id}`);
   revalidatePath(`/courses/${row.course_id}`);
-  return { id, ...(b.status !== undefined ? { status: b.status } : {}), ...(b.title !== undefined ? { title: b.title.trim() } : {}), ...(notice ? { notice } : {}) };
+  return { id, ...(b.status !== undefined && !waits ? { status: b.status } : {}), ...(b.title !== undefined ? { title: b.title.trim() } : {}), ...(notice ? { notice } : {}) };
 }

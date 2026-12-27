@@ -147,8 +147,10 @@ export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | 
     if (!title) return fail(400, "bad_request", "Give the lecture a title.");
     const id = `l${100 + c.lessons.length}`;
     const week = Number(body.week) || 1;
-    c.lessons.push({ id, title, week, status: "hidden", hasVideo: true, order: c.lessons.length + 1, description: String(body.description ?? ""), video: "getting-ready", task: null });
-    return ok({ id, notice: null, status: "hidden" });
+    const status = body.opens === "soon" ? "live" : "hidden";
+    const opensAt = body.opens === "at" && typeof body.opensAt === "string" ? { opensAt: body.opensAt } : body.opens === "now" ? { opensAt: new Date().toISOString() } : {};
+    c.lessons.push({ id, title, week, status, ...opensAt, hasVideo: true, order: c.lessons.length + 1, description: String(body.description ?? ""), video: "getting-ready", task: null });
+    return ok({ id, notice: null, status, ...opensAt });
   }
   if ((m = is("PUT", "/admin/courses/:id/order"))) {
     if (writer()) return writer();
@@ -221,6 +223,21 @@ export function opsRoute(is: Is, body: Record<string, unknown>, role: "admin" | 
     if (s.tasks[l.id]) s.tasks[l.id] = { ...s.tasks[l.id]!, live: body.live === true, setup: { ...s.tasks[l.id]!.setup, on: body.live === true } };
     l.task = { live: body.live === true };
     return ok({ id: l.id, live: l.task.live });
+  }
+  if ((m = is("POST", "/admin/lessons/:id/opens"))) {
+    if (writer()) return writer();
+    const l = lessonOf(m[0]!);
+    if (!l) return fail(404, "not_found", "That lecture is not there any more. Pull down to refresh.");
+    Object.assign(l, { opensAt: String(body.at), ...(l.status === "unlocked" ? { status: "hidden" } : {}) });
+    return ok({ id: l.id, opensAt: l.opensAt });
+  }
+  if ((m = is("POST", "/admin/lessons/:id/prepare"))) {
+    if (writer()) return writer();
+    const l = lessonOf(m[0]!);
+    if (!l) return fail(404, "not_found", "That lecture is not there any more. Pull down to refresh.");
+    if (body.what === "retry") l.prep = l.prep ? { ...l.prep, ready: false, late: false, failed: false } : undefined;
+    else Object.assign(l, { prep: undefined, ...(body.what === "open" ? { status: "unlocked", opensAt: undefined } : {}) });
+    return ok({ id: l.id });
   }
   if ((m = is("POST", "/admin/lessons/:id/video"))) {
     if (writer()) return writer();

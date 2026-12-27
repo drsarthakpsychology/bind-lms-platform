@@ -38,6 +38,7 @@ export type {
   LessonCreateBody,
   LessonCreateResult,
   LessonDetailsBody,
+  LessonOpens,
   LessonDetailsResult,
   LessonOrderBody,
   LessonTaskEditor,
@@ -902,6 +903,10 @@ export type AdminLessonRow = {
   video?: CourseVideoState;
   /** The lecture's task, when it has one: shown to students or hidden. */
   task?: { live: boolean } | null;
+  /** It opens by itself at this time (ISO). Left out when no time is set. */
+  opensAt?: string;
+  /** A video on its way to its qualities. `new`: the lecture's own. `next`: a new one while the old one plays. `late`: it failed or takes too long, so the admin may decide. */
+  prep?: { kind: "new" | "next"; ready: boolean; late: boolean; failed: boolean };
 };
 export type AdminLessonCourse = { id: string; title: string; published: boolean; lessons: AdminLessonRow[] };
 /** GET /admin/lessons. statusReady=false: the go-live step is not pasted, every lesson is open. */

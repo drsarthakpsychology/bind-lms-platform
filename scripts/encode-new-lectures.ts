@@ -24,7 +24,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { GetObjectCommand, HeadObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { createClient } from "@supabase/supabase-js";
-import { pickPending, type LessonRow, type MediaRow } from "../src/lib/media/encode-queue";
+import { isUploadSourceKey, pickPending, type EncodeJob, type LessonRow, type MediaRow } from "../src/lib/media/encode-queue";
+import { idOf, inTurn, MOST_TRIES, NEXT, nextFrom, PREP, prepFrom, type Prep } from "../src/lib/media/lecture-settings";
+
+/** `next`: a new video for a lecture whose old one keeps playing. */
+type Job = EncodeJob & { next: boolean };
 
 const NEED = ["NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "CLOUDFLARE_ACCOUNT_ID", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET_NAME"] as const;
 
@@ -41,13 +45,34 @@ async function main() {
   const media = await db.from("media_assets").select("lesson_id, provider, bucket, key_prefix, master_playlist").is("master_playlist", null).like("key_prefix", "lessons/%/source/%");
   if (media.error) throw new Error(`Could not read media_assets: ${media.error.message}`);
   const rows = (media.data ?? []) as MediaRow[];
-  if (rows.length === 0) {
+  // What the website notes about videos on their way (src/lib/media/lecture-settings.ts).
+  const notes: { key: string; value: unknown }[] = [];
+  for (const start of [PREP, NEXT]) {
+    const r = await db.from("admin_settings").select("key, value").like("key", `${start}%`).limit(1000);
+    if (r.error) throw new Error(`Could not read the notes about waiting videos: ${r.error.message}`);
+    notes.push(...((r.data ?? []) as { key: string; value: unknown }[]));
+  }
+  const preps = new Map<string, Prep>();
+  const nexts: Job[] = [];
+  for (const r of notes) {
+    const prep = r.key.startsWith(PREP) ? prepFrom(r.value) : null;
+    if (prep) preps.set(idOf(r.key), prep);
+    const n = r.key.startsWith(NEXT) ? nextFrom(r.value) : null;
+    if (n && !n.ready && isUploadSourceKey(n.key)) nexts.push({ lessonId: idOf(r.key), bucket: n.bucket, sourceKey: n.key, next: true });
+  }
+  if (rows.length === 0 && nexts.length === 0) {
     console.log("Nothing waiting: every lecture already has all four qualities.");
     return;
   }
   const lessons = await db.from("lessons").select("id, video_storage_path").in("id", rows.map((r) => r.lesson_id));
   if (lessons.error) throw new Error(`Could not read lessons: ${lessons.error.message}`);
-  const jobs = pickPending(rows, (lessons.data ?? []) as LessonRow[]);
+  const own: Job[] = pickPending(rows, (lessons.data ?? []) as LessonRow[])
+    // A new video waits to take its place: only that one is worth the work.
+    .filter((j) => !nexts.some((n) => n.lessonId === j.lessonId))
+    .map((j) => ({ ...j, next: false }));
+  const all = [...own, ...nexts];
+  const jobs = inTurn(all, preps);
+  if (jobs.length < all.length) console.log(`${all.length - jobs.length} left alone after ${MOST_TRIES} failures, until somebody presses Try preparing again.`);
   console.log(`${jobs.length} lecture(s) waiting for the quality ladder.`);
   for (const j of jobs) console.log(`  lesson ${j.lessonId}: ${j.sourceKey}`);
   if (listOnly || jobs.length === 0) return;
@@ -58,6 +83,18 @@ async function main() {
     credentials: { accessKeyId: env("R2_ACCESS_KEY_ID"), secretAccessKey: env("R2_SECRET_ACCESS_KEY") },
   });
 
+  const note = async (j: Job, what: { tried?: boolean; failed?: boolean }) => {
+    const was = preps.get(j.lessonId);
+    const p: Prep = was?.key === j.sourceKey ? was : { key: j.sourceKey, since: new Date(0).toISOString(), tries: 0, failedAt: null, ...(was?.old ? { old: was.old } : {}) };
+    const now = { ...p, tries: p.tries + (what.tried ? 1 : 0), failedAt: what.failed ? new Date().toISOString() : p.failedAt };
+    // Only while it is still this video: pressing Replace or Try again in the meantime wins.
+    const row = { key: PREP + j.lessonId, value: now, updated_at: new Date().toISOString() };
+    const r = was?.key === j.sourceKey
+      ? await db.from("admin_settings").update(row).eq("key", row.key).eq("value->>key", j.sourceKey).eq("value->>since", p.since)
+      : await db.from("admin_settings").upsert(row, { onConflict: "key" });
+    if (r.error) console.warn(`  lesson ${j.lessonId}: not noted (${r.error.message})`);
+    else preps.set(j.lessonId, now);
+  };
   const failed: string[] = [];
   for (const j of jobs) {
     const dir = mkdtempSync(join(tmpdir(), "lecture-src-"));
@@ -66,21 +103,27 @@ async function main() {
         console.log(`  lesson ${j.lessonId}: stored in another bucket, skipped.`);
         continue;
       }
+      // Counted before it starts: one that is cut off in the middle does not come first again next time.
+      await note(j, { tried: true });
       const file = join(dir, j.sourceKey.slice(j.sourceKey.lastIndexOf("/") + 1));
       console.log(`Downloading the source of lesson ${j.lessonId} …`);
       await downloadInParts(s3, j.bucket, j.sourceKey, file);
-      const run = spawnSync("npx", ["tsx", "scripts/publish-lecture.ts", file, "--lesson", j.lessonId, "--only-if-source", j.sourceKey], { stdio: "inherit" });
+      const run = spawnSync("npx", ["tsx", "scripts/publish-lecture.ts", file, "--lesson", j.lessonId, "--only-if-source", j.sourceKey, ...(j.next ? ["--next"] : [])], { stdio: "inherit" });
       if (run.status === 4) console.log(`  lesson ${j.lessonId}: replaced while encoding; the next run takes the new video.`);
-      else if (run.status !== 0) failed.push(j.lessonId);
+      else if (run.status !== 0) {
+        failed.push(j.lessonId);
+        await note(j, { failed: true });
+      }
     } catch (e) {
       console.error(`  lesson ${j.lessonId}: ${e instanceof Error ? e.message : String(e)}`);
       failed.push(j.lessonId);
+      await note(j, { failed: true }).catch(() => undefined);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   }
   if (failed.length) {
-    console.error(`Not finished for: ${failed.join(", ")}. They still play as the uploaded file; the next run tries again.`);
+    console.error(`Not finished for: ${failed.join(", ")}. The next run tries again, up to ${MOST_TRIES} times. Students keep the old video, or do not see the new lecture yet.`);
     process.exit(1);
   }
   console.log("Done: every waiting lecture now has 1080p, 720p, 480p and 240p.");

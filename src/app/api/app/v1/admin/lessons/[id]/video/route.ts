@@ -19,5 +19,5 @@ export const POST = appRoute<{ id: string }>({ auth: "superAdmin" }, async ({ us
   const courseId = await courseOfLesson(id);
   const r = await attachVideoToLesson(id, courseId, b.videoKey);
   if (r.error) failFrom(r.error);
-  return { id, video: "getting-ready" as const };
+  return { id, video: "getting-ready" as const, ...(r.notice ? { notice: r.notice } : {}) };
 });

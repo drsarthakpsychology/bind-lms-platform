@@ -13,7 +13,12 @@ import {
   listR2UploadedParts,
   completeR2MultipartUpload,
   abortR2MultipartUpload,
+  readR2Piece,
 } from "@/lib/media/r2";
+import { checkVideoFile, videoFileProblem } from "@/lib/media/video-check";
+import { filesOfLectures, forgetUpload, noteArrived, noteSaved, noteUpload, removeFiles, retireFiles, touchUpload } from "@/lib/media/lecture-files";
+import { cleanOpensAt, clearOpening, mayOpenNow, openForStudents, OPENING_WORDS, setOpening } from "@/lib/course/lecture-opening";
+import { dropNext, preparingLectures, prepareAgain, prepStateOf, putNext, r2Reader, startPrep, switchToNext } from "@/lib/media/lecture-prep";
 import { policyVersion } from "@/lib/legal-constants";
 import { loadCourseCohorts } from "@/lib/cohorts/admin-data";
 import { resolveRecordingShare, type RecordingShare } from "@/lib/cohorts/rules";
@@ -36,6 +41,7 @@ const UPLOAD_ERRORS = {
   notSaved: "The video uploaded, but it could not be saved to the lesson. Press Try again.",
   partsMissing: "Some of the video is still missing. Press Try again to carry on.",
   finish: "The video uploaded, but it could not be put together. Press Try again.",
+  notChecked: "The video is up, but it could not be checked. Press Try again.",
   link: "Could not get the next part ready. Check your internet and press Try again.",
 } as const;
 
@@ -195,8 +201,10 @@ export async function unenrollStudent(
 export async function prepareVideoUpload(
   courseId: string,
   fileName: string,
+  fileSize?: number,
 ): Promise<SignedUploadResult> {
-  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const me = await requireSuperAdmin();
+  if (!me) return { ok: false, error: "Not authorized." };
 
   // Upload target is Cloudflare R2 (a pre-signed PUT), NOT Supabase Storage:
   // the Supabase Free-plan global 50MB file cap made large source uploads fail.
@@ -204,10 +212,14 @@ export async function prepareVideoUpload(
   const bucket = process.env.R2_BUCKET_NAME;
   if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
 
+  // The same look at name and size as an upload in parts. A page from before a new version sends no size.
+  const problem = videoFileProblem(String(fileName ?? ""), fileSize ?? 1);
+  if (problem) return { ok: false, error: problem };
   const key = sourceKey(courseId, fileName);
   if (!key) return { ok: false, error: UPLOAD_ERRORS.prepare };
 
   try {
+    await noteUpload(createAdminClient(), { key, bucket, courseId, uploadId: null, fileName, size: fileSize ?? 0, by: me.id });
     const url = await signR2UploadUrl(bucket, key);
     return { ok: true, url, key };
   } catch {
@@ -227,19 +239,25 @@ export async function startVideoUpload(
   fileSize: number,
   contentType: string,
 ): Promise<StartUploadResult> {
-  if (!(await requireSuperAdmin())) return { ok: false, error: "Not authorized." };
+  const me = await requireSuperAdmin();
+  if (!me) return { ok: false, error: "Not authorized." };
   const bucket = process.env.R2_BUCKET_NAME;
   if (!bucket) return { ok: false, error: UPLOAD_ERRORS.notSetUp };
   if (!Number.isFinite(fileSize) || fileSize <= 0) return { ok: false, error: UPLOAD_ERRORS.prepare };
+  const problem = videoFileProblem(String(fileName ?? ""), fileSize);
+  if (problem) return { ok: false, error: problem };
 
   const key = sourceKey(courseId, String(fileName ?? ""));
   if (!key) return { ok: false, error: UPLOAD_ERRORS.prepare };
   try {
+    const file = { key, bucket, courseId, fileName: String(fileName ?? ""), size: fileSize, by: me.id };
     if (fileSize < PARTS_FROM_BYTES) {
+      await noteUpload(createAdminClient(), { ...file, uploadId: null });
       return { ok: true, mode: "single", url: await signR2UploadUrl(bucket, key), key };
     }
     const type = VIDEO_TYPES.has(contentType) ? contentType : undefined;
     const uploadId = await createR2MultipartUpload(bucket, key, type);
+    await noteUpload(createAdminClient(), { ...file, uploadId });
     return { ok: true, mode: "parts", key, uploadId, ...planParts(fileSize) };
   } catch {
     return { ok: false, error: UPLOAD_ERRORS.prepare };
@@ -269,6 +287,7 @@ export async function signVideoUploadParts(
   try {
     const urls: Record<number, string> = {};
     for (const n of nums) urls[n] = await signR2UploadPartUrl(bucket, key, uploadId, n, PART_LINK_SECONDS);
+    await touchUpload(createAdminClient(), key);
     return { ok: true, urls };
   } catch {
     return { ok: false, error: UPLOAD_ERRORS.link };
@@ -308,7 +327,7 @@ export async function finishVideoUpload(
   }
   try {
     const stored = await listR2UploadedParts(bucket, key, uploadId);
-    const byNumber = new Map(stored.map((p) => [p.partNumber, p]));
+      const byNumber = new Map(stored.map((p) => [p.partNumber, p]));
     const parts = [];
     for (let n = 1; n <= partCount; n++) {
       const p = byNumber.get(n);
@@ -316,10 +335,36 @@ export async function finishVideoUpload(
       parts.push({ partNumber: n, etag: p.etag });
     }
     await completeR2MultipartUpload(bucket, key, uploadId, parts);
-    return { ok: true };
+    await noteArrived(createAdminClient(), key);
+    const arrived = await arrivedVideo(bucket, key);
+    return arrived.ok ? { ok: true } : { ok: false, error: arrived.error };
   } catch {
     return { ok: false, error: UPLOAD_ERRORS.finish };
   }
+}
+
+/**
+ * What really arrived, measured on the server: within the limit, whole, and a video inside. What the phone or browser
+ * said about it before does not count: some phones name a wrong size for a good file. A file that can never play leaves the storage at once.
+ */
+async function arrivedVideo(bucket: string, key: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const size = await headR2Object(bucket, key);
+  if (size === null) return { ok: false, error: UPLOAD_ERRORS.notArrived };
+  const admin = createAdminClient();
+  let unread = false;
+  const found = await checkVideoFile(key, size, async (at, length) => {
+    try {
+      return await readR2Piece(bucket, key, at, Math.min(length, size - at));
+    } catch (e) {
+      unread = true;
+      throw e;
+    }
+  });
+  if (found.verdict === "refuse") {
+    await removeFiles(admin, [{ bucket, key }]);
+    return { ok: false, error: found.words ?? UPLOAD_ERRORS.notArrived };
+  }
+  return unread ? { ok: false, error: UPLOAD_ERRORS.notChecked } : { ok: true };
 }
 
 /**
@@ -345,6 +390,7 @@ export async function cancelVideoUpload(courseId: string, key: string, uploadId:
   if (!bucket || !isSourceKeyFor(courseId, key) || !isUploadId(uploadId)) return { ok: false };
   try {
     await abortR2MultipartUpload(bucket, key, uploadId);
+    await forgetUpload(createAdminClient(), key);
     return { ok: true };
   } catch {
     return { ok: false };
@@ -361,6 +407,8 @@ export type CreateLessonState = {
   notice?: string | null;
   lessonId?: string | null;
   lessonStatus?: "hidden" | "live" | "unlocked" | null;
+  /** It opens by itself at this time. */
+  opensAt?: string | null;
   /** Admin-only line about the task (saved in part, or the database step is missing). */
   taskNotice?: string | null;
   /** The task's extra settings wait for the database step. */
@@ -399,7 +447,8 @@ export async function createLessonWithVideo(
   _prevState: CreateLessonState,
   formData: FormData,
 ): Promise<CreateLessonState> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+  const me = await requireSuperAdmin();
+  if (!me) return { error: "Not authorized." };
 
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
@@ -409,6 +458,13 @@ export async function createLessonWithVideo(
 
   if (!title) return { error: "Title is required." };
   if (!videoPath) return { error: "Upload a video before creating the lesson." };
+
+  // When students can watch it. An older form or app says nothing: the database's own default stands.
+  const when = String(formData.get("opens") ?? "");
+  const opening = when === "at" ? cleanOpensAt(String(formData.get("opensAt") ?? "")) : null;
+  if (opening && !opening.ok) return { error: opening.error };
+  // Never open at once: its qualities are made first (src/lib/course/lecture-opening.ts). "Now" waits for them.
+  const firstStatus = when === "now" || when === "at" || when === "hidden" ? "hidden" : "live";
 
   // The task is checked before anything is written, so a mistake in it never
   // leaves a lesson saved without the task the admin asked for.
@@ -434,12 +490,15 @@ export async function createLessonWithVideo(
   // in R2 (pre-signed PUT), so we HEAD the R2 object.
   const bucket = process.env.R2_BUCKET_NAME ?? "";
   if (!bucket) return { error: UPLOAD_ERRORS.notSetUp };
-  const size = isSourceKeyFor(courseId, videoPath) ? await headR2Object(bucket, videoPath) : null;
-  if (size === null) {
-    return { error: UPLOAD_ERRORS.notArrived };
-  }
+  if (!isSourceKeyFor(courseId, videoPath)) return { error: UPLOAD_ERRORS.notArrived };
 
   const supabase = await createClient();
+  // Sent twice (the first answer was lost, or the app was closed in between): the lecture is there already.
+  const { data: there } = await supabase.from("lessons").select("id").eq("course_id", courseId).eq("video_storage_path", videoPath).limit(1);
+  const twice = (there as { id: string }[] | null)?.[0];
+  if (twice) return { error: null, notice: "This lecture is already in the list.", lessonId: twice.id, lessonStatus: await readLessonStatus(twice.id) };
+  const arrived = await arrivedVideo(bucket, videoPath);
+  if (!arrived.ok) return { error: arrived.error };
   const week = Number.isFinite(weekRaw) && weekRaw >= 1 ? Math.round(weekRaw) : 1;
   // Last in its week, not last in the course: students play by number alone, so
   // a lecture added to an earlier week must get a number before the later weeks.
@@ -460,6 +519,7 @@ export async function createLessonWithVideo(
       video_provider: "r2",
       video_bucket: bucket,
       video_status: "ready", // object verified above
+      status: firstStatus,
     })
     .select("id")
     .single();
@@ -471,12 +531,30 @@ export async function createLessonWithVideo(
   // as an R2 legacy single-file (provider=r2, master_playlist=null). publish-lecture
   // later upserts over this same row to promote it to HLS.
   const admin = createAdminClient();
-  await admin
+  const { error: mediaError } = await admin
     .from("media_assets")
     .upsert(
       { lesson_id: lesson.id, provider: "r2", bucket, key_prefix: videoPath, master_playlist: null },
       { onConflict: "lesson_id" },
     );
+  // Without this row its qualities would never be made: no half lecture is left behind.
+  if (mediaError) {
+    await admin.from("lessons").delete().eq("id", lesson.id);
+    return { error: "Could not create the lesson." };
+  }
+
+  await startPrep(admin, lesson.id, videoPath);
+  await noteSaved(admin, { key: videoPath, bucket, courseId, lessonId: lesson.id });
+  let openingNotice: string | null = null;
+  let opensAt: string | null = null;
+  if (opening?.ok) {
+    openingNotice = (await setOpening(admin, lesson.id, opening.at, me.id)).error;
+    if (!openingNotice) opensAt = opening.at;
+  } else if (when === "now") {
+    const answer = await mayOpenNow(admin, lesson.id, me.id);
+    openingNotice = answer.open ? OPENING_WORDS.notSaved : answer.words;
+    opensAt = answer.open ? null : answer.at;
+  }
 
   // Share only with the cohort(s) picked above. Never with the others.
   if (share.cohortIds.length) {
@@ -506,15 +584,21 @@ export async function createLessonWithVideo(
 
   revalidatePath(`/admin/courses/${courseId}`);
   for (const id of share.cohortIds) revalidatePath(`/admin/cohorts/${id}`);
-  return { error: null, notice: share.notice, lessonId: lesson.id, lessonStatus: await readLessonStatus(lesson.id), taskNotice, taskNeedsDbStep };
+  return { error: null, notice: [share.notice, openingNotice].filter(Boolean).join(" ") || null, lessonId: lesson.id, lessonStatus: await readLessonStatus(lesson.id), opensAt, taskNotice, taskNeedsDbStep };
 }
 
 /**
- * What students see for a lesson right now. The insert sets no status, so the
- * database default decides; read it back instead of guessing. A missing value
+ * What students see for a lesson right now, read back instead of guessing. A missing value
  * means unlocked (the lesson list treats it the same way); an unreadable one
  * is reported as unknown (null) so the form never claims something false.
  */
+async function readLessonNow(lessonId: string): Promise<{ status: "hidden" | "live" | "unlocked"; path: string | null } | null> {
+  const { data, error } = await createAdminClient().from("lessons").select("status, video_storage_path").eq("id", lessonId).maybeSingle();
+  if (error || !data) return null;
+  const l = data as { status?: unknown; video_storage_path?: string | null };
+  return { status: l.status === "hidden" || l.status === "live" ? l.status : "unlocked", path: l.video_storage_path ?? null };
+}
+
 async function readLessonStatus(lessonId: string): Promise<"hidden" | "live" | "unlocked" | null> {
   try {
     const supabase = await createClient();
@@ -532,8 +616,9 @@ export async function attachVideoToLesson(
   lessonId: string,
   courseId: string,
   path: string,
-): Promise<{ error: string | null }> {
-  if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+): Promise<{ error: string | null; /** What happens with the new video now. */ notice?: string }> {
+  const me = await requireSuperAdmin();
+  if (!me) return { error: "Not authorized." };
 
   // Verify the bytes actually landed (the source now lives in R2) before
   // marking the lesson playable.
@@ -543,11 +628,36 @@ export async function attachVideoToLesson(
   const bucket = process.env.R2_BUCKET_NAME ?? "";
   if (!bucket) return { error: UPLOAD_ERRORS.notSetUp };
   if (!isSourceKeyFor(courseId, path)) return { error: UPLOAD_ERRORS.notArrived };
-  const size = await headR2Object(bucket, path);
-  if (size === null) return { error: UPLOAD_ERRORS.notArrived };
-  const supabase = await createClient();
+  const arrived = await arrivedVideo(bucket, path);
+  if (!arrived.ok) return { error: arrived.error };
+  const admin = createAdminClient();
+  const now = await readLessonNow(lessonId);
+  if (!now) return { error: UPLOAD_ERRORS.notSaved };
+  // Saved already (its first answer was lost).
+  if (now.path === path) return { error: null };
+  const preparing = await preparingLectures(admin, [lessonId]);
+  if (!preparing) return { error: UPLOAD_ERRORS.notSaved };
 
-  const { error } = await supabase
+  // Students see something of it, or its old video plays: nothing changes for them until the new one is ready.
+  if (now.status === "unlocked" || (now.path && !preparing.has(lessonId))) {
+    if (!(await putNext(admin, lessonId, courseId, { key: path, bucket }, me.id))) return { error: UPLOAD_ERRORS.notSaved };
+    revalidatePath(`/admin/courses/${courseId}`);
+    return { error: null, notice: now.path ? "The new video is being prepared for some hours. Until then the old one stays. It changes by itself." : "The video is being prepared for some hours. Then students see it by itself." };
+  }
+
+  // Closed, and without a video that ever played: the new one simply takes the place.
+  const before = await filesOfLectures(admin, [lessonId]);
+  // Record the source object on media_assets (R2 legacy single-file) so the
+  // stream proxy resolves it correctly; publish-lecture promotes it to HLS.
+  // First this, then the lecture: Try again repeats both.
+  const media = await admin
+    .from("media_assets")
+    .upsert(
+      { lesson_id: lessonId, provider: "r2", bucket, key_prefix: path, master_playlist: null },
+      { onConflict: "lesson_id" },
+    );
+  if (media.error) return { error: UPLOAD_ERRORS.notSaved };
+  const { error } = await admin
     .from("lessons")
     .update({
       video_storage_path: path,
@@ -556,21 +666,56 @@ export async function attachVideoToLesson(
       video_status: "ready",
     })
     .eq("id", lessonId);
-
   if (error) return { error: UPLOAD_ERRORS.notSaved };
-
-  // Record the source object on media_assets (R2 legacy single-file) so the
-  // stream proxy resolves it correctly; publish-lecture promotes it to HLS.
-  const admin = createAdminClient();
-  await admin
-    .from("media_assets")
-    .upsert(
-      { lesson_id: lessonId, provider: "r2", bucket, key_prefix: path, master_playlist: null },
-      { onConflict: "lesson_id" },
-    );
+  await startPrep(admin, lessonId, path);
+  await noteSaved(admin, { key: path, bucket, courseId, lessonId });
+  await retireFiles(admin, before, path);
 
   revalidatePath(`/admin/courses/${courseId}`);
   return { error: null };
+}
+
+/**
+ * What he decides about a video that failed or takes too long, or that is ready:
+ *  - open: open the lecture although its qualities do not exist
+ *  - use: the new video takes the place of the old one now
+ *  - retry: prepare it again
+ *  - keep: the old video stays, the new one is thrown away
+ */
+export async function decideLectureVideo(lessonId: string, courseId: string, what: "open" | "use" | "retry" | "keep"): Promise<{ error: string | null }> {
+  try {
+    if (!(await requireSuperAdmin()) || typeof lessonId !== "string" || lessonId.length > 64) return { error: "Not authorized." };
+    const admin = createAdminClient();
+    const state = await prepStateOf(admin, lessonId);
+    if (state === "unknown") return { error: OPENING_WORDS.notChecked };
+    if (!state) return { error: "This video is ready already. Reload the page." };
+    const early = "The video is still being prepared. Give it some hours.";
+    if (what === "retry") {
+      if (!state.late) return { error: early };
+      if (!(await prepareAgain(admin, lessonId, state.kind))) return { error: "That did not work. Try again." };
+    } else if (what === "open") {
+      if (state.kind !== "new" || !state.late) return { error: early };
+      const r = await openForStudents(admin, lessonId);
+      if (r.result !== "opened") return { error: "Could not update the lesson." };
+      await clearOpening(admin, lessonId);
+      if (r.noDueTime) return { error: DUE_NOT_SET };
+    } else {
+      if (state.kind !== "next") return { error: "This video is ready already. Reload the page." };
+      if (what === "keep") {
+        if (!(await dropNext(admin, lessonId))) return { error: "That did not work. Try again." };
+      } else {
+        if (!state.ready && !state.late) return { error: early };
+        const r = await switchToNext(admin, lessonId, { read: await r2Reader(), anyway: state.late });
+        if (r === "not_ready") return { error: "The new video is not whole yet. Try again in some minutes." };
+        if (r === "failed") return { error: "That did not work. Try again." };
+      }
+    }
+    revalidatePath(`/admin/courses/${courseId}`);
+    revalidatePath(`/courses/${courseId}`);
+    return { error: null };
+  } catch {
+    return { error: "That did not work. Try again." };
+  }
 }
 
 /** Only a source key this course's upload step could have made. */
@@ -580,6 +725,27 @@ function isSourceKeyFor(courseId: string, key: string): boolean {
   if (!key.startsWith(prefix)) return false;
   const name = key.slice(prefix.length);
   return name !== "." && name !== ".." && /^[a-zA-Z0-9._-]+$/.test(name);
+}
+
+/** Open a lecture by itself at this time (it is hidden until then). */
+export async function setLessonOpening(lessonId: string, courseId: string, at: string): Promise<{ error: string | null }> {
+  try {
+    const me = await requireSuperAdmin();
+    if (!me || !UUID_RE.test(lessonId)) return { error: "Not authorized." };
+    const clean = cleanOpensAt(at);
+    if (!clean.ok) return { error: clean.error };
+    const admin = createAdminClient();
+    const saved = await setOpening(admin, lessonId, clean.at, me.id);
+    if (saved.error) return { error: saved.error };
+    // An open lecture is closed again: it opens at the time. "Coming soon" stays as it is.
+    const { error } = await admin.from("lessons").update({ status: "hidden" }).eq("id", lessonId).eq("status", "unlocked");
+    if (error) return { error: "Could not update the lesson." };
+    revalidatePath(`/admin/courses/${courseId}`);
+    revalidatePath(`/courses/${courseId}`);
+    return { error: null };
+  } catch {
+    return { error: "Could not update the lesson." };
+  }
 }
 
 /** For the warning before a lecture is deleted: how many students have watched it. Null when it could not be read. */
@@ -629,14 +795,24 @@ export async function setLessonStatus(
   lessonId: string,
   courseId: string,
   status: "hidden" | "live" | "unlocked",
-): Promise<{ error: string | null }> {
+): Promise<{ error: string | null; /** Not open yet: it opens by itself when the video is ready. */ waits?: string }> {
   try {
-    if (!(await requireSuperAdmin())) return { error: "Not authorized." };
+    const me = await requireSuperAdmin();
+    if (!me) return { error: "Not authorized." };
 
+    if (status === "unlocked") {
+      const answer = await mayOpenNow(createAdminClient(), lessonId, me.id);
+      if (!answer.open) {
+        if (!answer.at) return { error: answer.words };
+        revalidatePath(`/admin/courses/${courseId}`);
+        return { error: null, waits: answer.words };
+      }
+    }
     const supabase = await createClient();
     const { error } = await supabase.from("lessons").update({ status }).eq("id", lessonId);
 
     if (error) return { error: "Could not update the lesson." };
+    await clearOpening(createAdminClient(), lessonId);
     // Closed again: whoever is watching is asked anew at once (other servers within a minute).
     if (status !== "unlocked") (await import("@/lib/media/stream-cache")).forgetStreamVerdicts([lessonId]);
 

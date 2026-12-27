@@ -102,7 +102,7 @@ Other games use Server Actions (below).
 | `/api/cron/standing` | GET | cron | Leagues, points, standing notes |
 | `/api/cron/monthly` | GET | cron | Monthly certificates and champion titles |
 | `/api/cron/doubt-followup` | GET | cron | Doubt answer notices and one follow-up email |
-| `/api/internal/cron?task=` | GET | cron | `keepalive`, `prune-logs`, `infra-snapshot`, `alumni-transition`, `release-scheduled`, `send-reminders` (returns `not_configured`) |
+| `/api/internal/cron?task=` | GET | cron | `keepalive`, `prune-logs`, `tidy-videos`, `infra-snapshot`, `alumni-transition`, `release-scheduled`, `send-reminders` (returns `not_configured`) |
 | `/api/emails/resend` | POST | Svix signature with `RESEND_WEBHOOK_SECRET` | Delivery events update `email_sends`; inbound replies go to `email_inbound` |
 | `/api/health` | GET | public | `{ status, database, storage }` with no secrets |
 | `/go/home` | GET | session optional | Redirect: admins to `/admin`, students to `/dashboard`, others to `/` |

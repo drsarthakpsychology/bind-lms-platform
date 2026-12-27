@@ -7,6 +7,7 @@ import {
   abortR2MultipartUpload,
   completeR2MultipartUpload,
   createR2MultipartUpload,
+  deleteR2Folder,
   listR2UploadedParts,
   signR2UploadPartUrl,
 } from "./r2";
@@ -58,5 +59,22 @@ describe("upload in parts signing (upload only)", () => {
 
     await abortR2MultipartUpload("videos", "k", "up-9");
     expect(sent.at(-1)).toMatchObject({ name: "AbortMultipartUploadCommand", input: { Bucket: "videos", Key: "k", UploadId: "up-9" } });
+  });
+});
+
+describe("removing a folder of qualities", () => {
+  it("removes every piece, page by page, and nothing but a lecture's own folder", async () => {
+    const F = "lessons/22222222-2222-4222-8222-222222222222/hls-17/";
+    let left = 1500;
+    const sizes: number[] = [];
+    vi.spyOn(S3Client.prototype, "send").mockImplementation((async (cmd: { constructor: { name: string }; input: { Delete?: { Objects: unknown[] } } }) => {
+      if (cmd.constructor.name === "ListObjectsV2Command") return { Contents: Array.from({ length: Math.min(1000, left) }, (_, i) => ({ Key: `${F}${left - i}.ts` })) };
+      left -= cmd.input.Delete!.Objects.length;
+      sizes.push(cmd.input.Delete!.Objects.length);
+      return {};
+    }) as never);
+    expect(await deleteR2Folder("videos", F)).toBe(1500);
+    expect(sizes).toEqual([1000, 500]);
+    for (const bad of ["", "lessons/", "lessons/22222222-2222-4222-8222-222222222222/", F.slice(0, -1), "app/android/"]) await expect(deleteR2Folder("videos", bad)).rejects.toThrow();
   });
 });

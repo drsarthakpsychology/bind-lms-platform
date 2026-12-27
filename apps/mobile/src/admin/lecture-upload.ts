@@ -19,8 +19,9 @@ import { File, FileMode, Paths, UploadTask, UploadType } from "expo-file-system"
 import * as ImagePicker from "expo-image-picker";
 
 import { ApiFailure } from "@/api/errors";
+import { checkVideoFile, type VideoCheck } from "@/lib/video-check";
 
-export type PickedVideo = { uri: string; name: string; size: number; type: string; durationMs: number | null };
+export type PickedVideo = { uri: string; name: string; size: number; type: string; durationMs: number | null; /** What tells it from another video of the same size (videoFingerprint). */ print?: string | null };
 
 /** Server steps (src/admin/ops.ts `uploadStep`, bound to one course). */
 export type UploadServer = (body: import("./contract").LectureUploadBody) => Promise<unknown>;
@@ -31,12 +32,14 @@ export type UploadIo = {
   put: (url: string, uri: string, onBytes: (sent: number) => void, cancel: CancelBox, headers?: Record<string, string>) => Promise<number>;
   /** Copy bytes [offset, offset + length) of the video to a temporary file; answers its uri. */
   cut: (uri: string, offset: number, length: number, part: number) => Promise<string>;
+  /** Read a small piece, to look inside the video before it is sent. Left out: nothing is looked at. */
+  look?: (uri: string, offset: number, length: number) => Promise<Uint8Array>;
   /** Remove a temporary file (best effort). */
   drop: (uri: string) => void;
 };
 
-/** Lets Cancel stop the part on its way. */
-export type CancelBox = { cancelled: boolean; stop: (() => void) | null };
+/** Lets Cancel and Pause stop the part on its way. A pause keeps what storage already has. */
+export type CancelBox = { cancelled: boolean; paused?: boolean; stop: (() => void) | null };
 
 /** One upload from start to the key the lecture is saved with. Keep it to resume after a failure. */
 export type UploadJob = {
@@ -55,6 +58,7 @@ export const newUploadJob = (video: PickedVideo): UploadJob => ({ video, key: nu
 const SIGN_BATCH = 12;
 export const UPLOAD_WORDS = {
   cancelled: "Upload cancelled.",
+  paused: "Paused.",
   failed: "The upload stopped. Check your internet and press Try again: it carries on from where it stopped.",
   refused: "Video storage refused the file. Press Try again, or pick the video again.",
   gone: "The upload expired. Pick the video again to start over.",
@@ -65,8 +69,11 @@ const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object"
 
 function cancelled(job: UploadJob): void {
   if (job.box.cancelled) throw new ApiFailure("bad_request", UPLOAD_WORDS.cancelled, 0, { cancelled: true });
+  if (job.box.paused) throw new ApiFailure("bad_request", UPLOAD_WORDS.paused, 0, { paused: true });
 }
 
+/** True when this failure was the person pressing Pause. */
+export const wasPaused = (e: unknown) => e instanceof ApiFailure && Boolean(e.details.paused);
 /** True when this failure was the person pressing Cancel. */
 export const wasCancelled = (e: unknown) => e instanceof ApiFailure && Boolean(e.details.cancelled);
 
@@ -85,9 +92,10 @@ async function send(io: UploadIo, job: UploadJob, url: string, uri: string, onBy
 /**
  * Upload the video (or carry on with `job` after a failure). `onShare` hears
  * 0 to 1 and never goes backwards. Answers the storage key to save the
- * lecture with.
+ * lecture with. `onStart` hears once storage knows the upload, so the phone can
+ * keep it for after the app was closed.
  */
-export async function uploadLecture(server: UploadServer, io: UploadIo, job: UploadJob, onShare: (share: number) => void): Promise<string> {
+export async function uploadLecture(server: UploadServer, io: UploadIo, job: UploadJob, onShare: (share: number) => void, onStart?: () => void): Promise<string> {
   const { video } = job;
   let top = 0;
   const tell = (bytes: number) => {
@@ -98,6 +106,7 @@ export async function uploadLecture(server: UploadServer, io: UploadIo, job: Upl
     }
   };
   job.box.cancelled = false;
+  job.box.paused = false;
   if (job.finished && job.key) return job.key;
 
   if (!job.key) {
@@ -119,10 +128,12 @@ export async function uploadLecture(server: UploadServer, io: UploadIo, job: Upl
     job.uploadId = r.uploadId;
     job.partSize = Number(r.partSize) || 16 * 1024 * 1024;
     job.partCount = Number(r.partCount) || Math.ceil(video.size / job.partSize);
+    onStart?.();
+    cancelled(job);
   } else if (!job.uploadId) {
     // A single upload that failed: start over with a fresh link.
     job.key = null;
-    return uploadLecture(server, io, job, onShare);
+    return uploadLecture(server, io, job, onShare, onStart);
   } else {
     // Carry on: ask storage which parts it already has.
     try {
@@ -186,6 +197,19 @@ export async function cancelUpload(server: UploadServer, job: UploadJob): Promis
   if (job.key && job.uploadId && !job.finished) await server({ step: "cancel", key: job.key, uploadId: job.uploadId }).catch(() => undefined);
 }
 
+/** Pause: stop the part on its way. What storage has stays there; `uploadLecture` with the same job goes on. */
+export function pauseUpload(job: UploadJob): void {
+  job.box.paused = true;
+  try {
+    job.box.stop?.();
+  } catch {
+    /* already over */
+  }
+}
+
+/** Can every phone play it? Looked up in the file itself before anything is sent. */
+export const checkPicked = async (io: UploadIo, v: PickedVideo): Promise<VideoCheck> => (io.look ? checkVideoFile(v.name, v.size, (at, n) => io.look!(v.uri, at, n)) : { verdict: "play", words: null });
+
 /* ------------------------------------------------------------ the phone */
 
 /** The real byte mover: the phone's upload service (keeps going in the background) and temporary part files. */
@@ -218,6 +242,15 @@ export const phoneIo: UploadIo = {
       src.close();
     }
   },
+  look: async (uri, offset, length) => {
+    const f = new File(uri).open(FileMode.ReadOnly);
+    try {
+      f.offset = offset;
+      return await f.readBytes(length);
+    } finally {
+      f.close();
+    }
+  },
   drop: (uri) => {
     try {
       const f = new File(uri);
@@ -235,10 +268,14 @@ export function toVideo(asset: { uri: string; fileName?: string | null; fileSize
   if (!asset?.uri) return { error: UPLOAD_WORDS.read };
   const name = (asset.fileName || asset.uri.split("/").pop() || "lecture.mp4").slice(-120);
   const ext = name.split(".").pop()?.toLowerCase() ?? "";
-  const size = asset.fileSize && asset.fileSize > 0 ? asset.fileSize : sizeOf(asset.uri);
+  // The file itself knows best: some pickers name a wrong size.
+  const real = sizeOf(asset.uri);
+  const size = real && real > 0 ? real : asset.fileSize;
   if (!size || size <= 0) return { error: UPLOAD_WORDS.read };
   const type = asset.mimeType?.startsWith("video/") ? asset.mimeType : (VIDEO_TYPE_BY_EXT[ext] ?? "video/mp4");
-  return { uri: asset.uri, name, size, type, durationMs: typeof asset.duration === "number" ? asset.duration : null };
+  // Android's pickers sometimes give a number instead of the name: the ending comes from the kind of file.
+  const ending = asset.mimeType?.startsWith("video/") && !/\.[a-z0-9]{2,5}$/i.test(name) ? `.${Object.keys(VIDEO_TYPE_BY_EXT).find((k) => VIDEO_TYPE_BY_EXT[k] === asset.mimeType) ?? "mp4"}` : "";
+  return { uri: asset.uri, name: name + ending, size, type, durationMs: typeof asset.duration === "number" ? asset.duration : null };
 }
 
 /**
@@ -267,6 +304,28 @@ export async function pickLectureVideo(): Promise<PickedVideo | { error: string 
     });
   } catch {
     return { error: "The videos on this phone could not be opened." };
+  }
+}
+
+/** A video that is not in the gallery: from Files, Downloads or a drive. */
+export async function pickLectureFile(): Promise<PickedVideo | { error: string } | null> {
+  try {
+    const r = (await File.pickFileAsync({ mimeTypes: ["video/*"], multipleFiles: false } as never)) as { canceled: boolean; result: File | File[] | null };
+    const f = r.canceled ? null : Array.isArray(r.result) ? r.result[0] : r.result;
+    if (!f?.uri) return null;
+    return toVideo({ uri: f.uri, fileName: f.name || null, fileSize: f.size, mimeType: f.type || null }, () => null);
+  } catch {
+    return { error: "The files on this phone could not be opened." };
+  }
+}
+
+/** Is the picked video still on the phone, whole? */
+export function stillThere(v: PickedVideo): boolean {
+  try {
+    const f = new File(v.uri);
+    return f.exists && f.size === v.size;
+  } catch {
+    return false;
   }
 }
 

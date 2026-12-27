@@ -7,6 +7,8 @@ import {
   ListPartsCommand,
   CompleteMultipartUploadCommand,
   AbortMultipartUploadCommand,
+  DeleteObjectsCommand,
+  ListObjectsV2Command,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import type { MediaProvider, SignedPlaybackResult, UploadResult } from "./provider";
@@ -145,6 +147,13 @@ export async function signR2UploadUrl(bucket: string, key: string, expiresIn = 9
   );
 }
 
+/** A small piece of an object. Throws when it could not be read. */
+export async function readR2Piece(bucket: string, key: string, offset: number, length: number): Promise<Uint8Array> {
+  const obj = await makeR2Client().send(new GetObjectCommand({ Bucket: bucket, Key: key, Range: `bytes=${offset}-${offset + length - 1}` }));
+  if (!obj.Body) throw new Error("empty piece");
+  return obj.Body.transformToByteArray();
+}
+
 /** HEAD an R2 object; returns its ContentLength in bytes, or null if missing. */
 export async function headR2Object(bucket: string, key: string): Promise<number | null> {
   try {
@@ -226,4 +235,28 @@ export async function completeR2MultipartUpload(
 /** Abandon an upload in parts and free its stored parts. */
 export async function abortR2MultipartUpload(bucket: string, key: string, uploadId: string): Promise<void> {
   await makeR2Client().send(new AbortMultipartUploadCommand({ Bucket: bucket, Key: key, UploadId: uploadId }));
+}
+
+/** Remove one object. A missing one is fine. */
+export async function deleteR2Object(bucket: string, key: string): Promise<void> {
+  await makeR2Client().send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+}
+
+/** One lecture's folder of quality copies, as scripts/publish-lecture.ts makes it. Nothing else is ever removed as a folder. */
+export const QUALITY_FOLDER = /^lessons\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/hls(-\d+)?\/$/i;
+
+/** Remove every object in one quality folder (a long lecture has thousands of small pieces). Throws when some stay behind. */
+export async function deleteR2Folder(bucket: string, folder: string): Promise<number> {
+  if (!QUALITY_FOLDER.test(folder)) throw new Error("Not a lecture folder.");
+  let gone = 0;
+  for (let page = 0; page < 60; page++) {
+    // Always the first page: the ones already removed are not listed again.
+    const list = await makeR2Client().send(new ListObjectsV2Command({ Bucket: bucket, Prefix: folder, MaxKeys: 1000 }));
+    const keys = (list.Contents ?? []).map((o) => o.Key).filter((k): k is string => typeof k === "string" && k.startsWith(folder));
+    if (!keys.length) return gone;
+    const out = await makeR2Client().send(new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true } }));
+    if (out.Errors?.length) throw new Error("Some pieces were not removed.");
+    gone += keys.length;
+  }
+  throw new Error("The folder is not empty yet.");
 }

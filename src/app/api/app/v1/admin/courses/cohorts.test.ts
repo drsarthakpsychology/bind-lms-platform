@@ -24,7 +24,7 @@ vi.mock("@/lib/access/blocks", async () => (await import("@/lib/app-api/test-gua
 vi.mock("@/lib/rate-limit", async () => (await import("@/lib/app-api/test-guard")).rateMock());
 vi.mock("@/lib/rate-limit-fast", async () => (await import("@/lib/app-api/test-guard")).fastRateMock());
 vi.mock("@/lib/media/r2", () => ({
-  headR2Object: async (_b: string, key: string) => (key === KEY ? 1234 : null),
+  readR2Piece: async () => new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 0, 0, 0, 0, 0, 0, 0, 0]), headR2Object: async (_b: string, key: string) => (key === KEY ? 1234 : null),
   signR2UploadUrl: async () => "https://signed.example/x",
   createR2MultipartUpload: async () => "upload-1",
   signR2UploadPartUrl: async () => "https://signed.example/p",

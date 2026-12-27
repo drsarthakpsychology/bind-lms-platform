@@ -38,6 +38,8 @@ export function LessonStatusToggle({
     setSeen(status);
     setSaved(status);
   }
+  // It cannot open yet: said beside the buttons until the next choice.
+  const [waits, setWaits] = useState<string | null>(null);
   // The tapped choice lights up at once; it falls back by itself if the save fails.
   const [shown, show] = useOptimistic(saved);
 
@@ -45,9 +47,17 @@ export function LessonStatusToggle({
     if (next === shown || isPending) return;
     startTransition(async () => {
       show(next);
-      const ok = await save.run(() => setLessonStatus(lessonId, courseId, next));
+      let wait: string | undefined;
+      const ok = await save.run(async () => {
+        const r = await setLessonStatus(lessonId, courseId, next);
+        wait = r.waits;
+        return r;
+      });
       if (ok) {
-        startTransition(() => setSaved(next));
+        startTransition(() => {
+          setWaits(wait ?? null);
+          if (!wait) setSaved(next);
+        });
         router.refresh();
       }
     });
@@ -80,7 +90,12 @@ export function LessonStatusToggle({
           );
         })}
       </div>
-      {save.status === "saved" ? <SavedMark /> : null}
+      {save.status === "saved" && !waits ? <SavedMark /> : null}
+      {waits ? (
+        <p role="status" className="min-w-0 basis-full type-caption text-muted-foreground">
+          {waits}
+        </p>
+      ) : null}
       <SaveError message={save.error} />
     </div>
   );
