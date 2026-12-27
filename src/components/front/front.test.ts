@@ -104,7 +104,7 @@ describe("the page", () => {
     for (const m of MODULE_MORE) for (const t of [m.example, m.ask, m.answer]) expect(all).toContain(t);
     for (const x of [...CASE_STEPS.map((c) => c.title), ...TRY.answers.map((a) => a.then)]) expect(all).toContain(x);
     for (const [, name] of d.documentElement.outerHTML.matchAll(/\/api\/front\/art\/([^".]+)\.svg/g)) expect(ART_NAMES, name).toContain(name);
-    for (const [, src] of d.documentElement.outerHTML.matchAll(/src="(\/front\/[^"]+)"/g)) expect(existsSync(`public${src}`), src).toBe(true);
+    for (const [, src] of d.documentElement.outerHTML.matchAll(/src="(\/front\/[^"]+\.\w+)"/g)) expect(existsSync(`public${src}`), src).toBe(true);
     for (const l of d.querySelectorAll("label[for]")) expect(d.getElementById(l.getAttribute("for")!), l.outerHTML).not.toBeNull();
     // The syllabus names suicide risk as something one learns; no example, question or case plays with it. And no doses.
     expect(JSON.stringify([MODULE_MORE, CASE_STEPS, TRY]) + d.querySelector(".shelf")!.textContent).not.toMatch(/suicid|self-harm|not worth living|\bmg\b/i);
@@ -135,7 +135,7 @@ describe("the page", () => {
     const all = text(await draw());
     expect(all).toMatch(/exact fee, including GST/);
     expect(all).not.toMatch(/[Ii]nstalment|mental health leave|Fees and dates\s*Write/);
-    for (const t of ["Only through your bank", "Everybody can try again", "day and night, for something urgent", "you interview real patients", "Batch 3 opens soon"]) expect(all).toContain(t);
+    for (const t of ["Only through your bank", "Everybody can try again", "day and night, for something urgent", "you interview real patients", "Batch 3 starts in January"]) expect(all).toContain(t);
   });
   it("keeps search engines away until it is the homepage, and gives them only what stands on the page", async () => {
     const trial = await draw();
@@ -163,6 +163,11 @@ describe("the page", () => {
     expect(box.querySelector("img,[onerror]")).toBeNull();
     expect(box.textContent).toContain(evil);
     Scenes.board({ cohort: null, seats: null });
+  });
+  it("has every scene for a phone and a laptop, day and evening, and the page chooses as scene.js does", () => {
+    for (const id of PINS) for (const x of ["phone-day", "phone-evening", "phone-depth", "wide-day", "wide-evening", "wide-depth"]) expect(existsSync(`public/front/scenes/${id}-${x}.webp`), `${id} ${x}`).toBe(true);
+    const own = readFileSync("public/front/scenes/scene.js", "utf8");
+    for (const rule of ["return h<5||h>=17", "el.clientWidth/el.clientHeight>1.6"]) expect(own).toContain(rule);
   });
   it("draws every picture as a proper file", () => {
     for (const n of ART_NAMES) expect(new DOMParser().parseFromString(artSvg(n)!, "image/svg+xml").querySelector("parsererror")).toBeNull();

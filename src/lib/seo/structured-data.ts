@@ -35,7 +35,7 @@ export function organizationNode(description: string) {
     description,
     url: abs("/"),
     logo: abs("/brand/vibha-512.png"),
-    image: abs("/opengraph-image.png"),
+    image: abs("/opengraph-image.jpg"),
     email: LEGAL.contactEmail,
     telephone: LEGAL.phone,
     address: ADDRESS,

@@ -32,7 +32,7 @@ Learners must not represent the certificate as any of the above. Misrepresenting
 
 ## 5.3 Issuance
 
-Certificates are issued digitally to your registered email address within a reasonable period after results are published, ordinarily within thirty days. Certificates carry a unique identifier and, where available, may be verified through us.
+Certificates are issued digitally to your registered email address within a reasonable period after results are published, ordinarily within thirty days. Learners who attend in person also receive the certificate on paper. Certificates carry a unique identifier and, where available, may be verified through us.
 
 Certificates are issued in the name given at enrolment. Please ensure your name is spelled correctly at registration; corrections after issuance may attract a re-issuance fee.
 

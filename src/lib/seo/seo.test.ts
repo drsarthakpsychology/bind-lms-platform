@@ -35,9 +35,9 @@ describe("start date", () => {
 describe("share cards", () => {
   it("every page has its own words, its own address and a picture that exists", () => {
     const m = publicPageMeta({ title: "T", description: "D", path: "/free" });
-    expect(m.openGraph).toMatchObject({ title: "T", description: "D", url: "/free", images: [{ url: "/opengraph-image.png" }] });
+    expect(m.openGraph).toMatchObject({ title: "T", description: "D", url: "/free", images: [{ url: "/opengraph-image.jpg" }] });
     expect(m.alternates?.canonical).toBe("/free");
-    expect(existsSync(join(process.cwd(), "src/app/opengraph-image.png"))).toBe(true);
+    expect(existsSync(join(process.cwd(), "src/app/opengraph-image.jpg"))).toBe(true);
   });
 
   it("every indexable public page uses it", () => {

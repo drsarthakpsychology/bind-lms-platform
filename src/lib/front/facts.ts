@@ -12,9 +12,12 @@ import { studentWords, type PublicWords } from "@/lib/site-facts/student-words";
  * There is no price here on purpose: no page shows one.
  */
 export type FrontFacts = Omit<SiteFacts, "price"> & {
-  /** "9 am": when the patient sessions begin, morning and evening. Not kept anywhere yet. */
+  /** When the patient sessions begin, if it is ever kept with the other facts; until then SESSIONS. */
   sessions?: { morning: string; evening: string } | null;
 };
+
+/** Kavya, 27 December 2026: patients on weekdays from these hours, and the student chooses the days. */
+export const SESSIONS = { morning: "11 am", evening: "5 pm" } as const;
 
 /** What he will send later. Everything here vanishes from the page while it is empty. */
 export type FrontMedia = {
@@ -43,6 +46,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 /** What the page prints, worked out from the facts at this moment. */
 export function frontView(f: FrontFacts, now: number) {
   const batch = f.start?.batch ?? null;
+  const sessions = f.sessions ?? SESSIONS;
   const next = batch ?? "The next batch";
   const day = f.seats?.confirmed ? Date.parse(`${f.seats.confirmed}T00:00:00+05:30`) : NaN;
   const age = (now - day) / DAY;
@@ -70,7 +74,9 @@ export function frontView(f: FrontFacts, now: number) {
     address: f.address,
     gstin: f.gstin,
     announcement: f.announcement?.trim() || null,
-    sessions: f.sessions ?? null,
+    sessions,
+    /** The patient sessions in one line, the same everywhere. */
+    when: `Weekdays, morning from ${sessions.morning} or evening from ${sessions.evening}. You choose your days.`,
     name: BRAND.name,
   };
 }

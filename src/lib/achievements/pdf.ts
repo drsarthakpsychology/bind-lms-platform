@@ -18,6 +18,8 @@ export type CredentialPdfData = {
   description?: string | null;
   /** Big heading (default "Certificate of Completion"). */
   heading?: string | null;
+  /** This person joined online: said beside the date. */
+  online?: boolean;
   /** Printed signatory under the signature line (custom certificates), e.g. Kavya Bothra, COO. */
   signatory?: { name: string; role: string } | null;
 };
@@ -96,7 +98,7 @@ export async function generateCredentialPdf(data: CredentialPdfData): Promise<Bu
       y -= pick.gap;
     }
   }
-  centre(`Issued ${data.issuedAt}`, 172, 11, font, grey);
+  centre(data.online ? `Issued ${data.issuedAt}. Joined online.` : `Issued ${data.issuedAt}`, 172, 11, font, grey);
   centre(`Credential ID ${data.credentialId}`, 150, 9, font, grey);
   if (data.rollNumber) centre(`Roll Number ${data.rollNumber}`, 130, 9, font, grey);
 

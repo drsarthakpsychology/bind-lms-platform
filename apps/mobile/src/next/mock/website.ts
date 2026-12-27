@@ -8,7 +8,7 @@ const first = (key: SiteFactKey, value: SiteFactValue, shown = true): SiteFact =
 const facts: SiteFact[] = [
   { ...first("seats", { n: 55 }), by: "Kavya Bothra", at: moment(-1, "18:20"), rev: 1, before: { value: { n: 60 }, shown: true, by: null, at: null } },
   first("batch", { text: "Batch 3" }),
-  first("start", { text: "opens soon" }),
+  first("start", { text: "starts in January" }),
   first("date", { day: null }),
   first("price", { n: null, line: "" }, false),
   first("courses", { text: "90, 180" }),

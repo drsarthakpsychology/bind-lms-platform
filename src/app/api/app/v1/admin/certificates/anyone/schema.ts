@@ -11,6 +11,7 @@ export const anyoneSchema = z.object({
   lead: z.string().max(200).optional(),
   issuedOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   signatureFrom: z.string().max(120).nullable().optional(),
+  online: z.boolean().optional(),
   emailIt: z.boolean().optional(),
 });
 export type AnyoneBody = z.infer<typeof anyoneSchema>;
@@ -25,4 +26,5 @@ export const anyoneInput = (b: AnyoneBody) => ({
   lead: b.lead,
   issuedOn: b.issuedOn,
   signatureFrom: b.signatureFrom ?? null,
+  online: b.online === true,
 });

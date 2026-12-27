@@ -17,11 +17,10 @@ export function DoctorsPage({ v, photos }: V & { photos: Record<string, string> 
   const all = TEACHERS.every((t) => photos[t.name]);
   return (
     <Frame v={v} path="/doctors">
-      <Head
+      <Head scene="doctors"
         small="Who teaches"
         title="The people who correct you"
         lead="Dr. Sarthak Dave, MD Psychiatry, leads the teaching and supervises the patient sessions. Psychiatrists, a child psychiatrist and other specialists teach with him."
-        picture={{ src: "doctors", alt: "Drawing: five invented doctors at a table, reading case papers." }}
       />
       <section className="p-part p-white" aria-label="Who teaches">
         <div className="p-one">

@@ -173,6 +173,7 @@ describe("admin words and sums", () => {
     const e = withKind({ ...d, lead: "My own lead" }, "completion");
     expect(e.lead).toBe("My own lead");
     expect(e.heading).toBe("Certificate of Completion");
+    expect(toIssueInput({ ...d, recipients: [{ userId: "u1", name: "A", online: true }, { userId: "u2", name: "B" }] }).recipients).toEqual([{ userId: "u1", name: "A", online: true }, { userId: "u2", name: "B" }]);
     expect(toIssueInput(d)).toMatchObject({ kind: "provisional", title: "MSE", expiresOn: "2027-01-31", recipients: [{ userId: "u1", name: "Ananya Mehta" }] });
   });
 

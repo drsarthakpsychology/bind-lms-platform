@@ -1,10 +1,10 @@
 import { withText } from "../../../public/front/fee.js";
 import type { FrontView } from "@/lib/front/facts";
 import { Chat, Cross, Lens, Lines } from "./icons";
+import { Thing, TopicScene } from "./scene";
 import { questionGroups, type Group, type Question } from "./questions";
-import { artSize } from "./step-art";
 import { LINKS } from "./words";
-import { BACK, nextOf, topic, topicHref, TOPICS, type Topic } from "./topics";
+import { BACK, nextOf, topic, topicHref, TOPICS } from "./topics";
 
 /**
  * How one finds the way: the menu, the row of topics on the homepage, the
@@ -12,12 +12,6 @@ import { BACK, nextOf, topic, topicHref, TOPICS, type Topic } from "./topics";
  * Everything is a plain link first; public/front/nav.js makes the menu open.
  */
 type V = { v: FrontView };
-
-function TopicArt({ t, className }: { t: Topic; className?: string }) {
-  const [w, h] = artSize(t.art);
-  // eslint-disable-next-line @next/next/no-img-element -- a drawing made by our own code, on a plain HTML page
-  return <img src={`/api/front/art/${t.art}.svg`} width={w} height={h} alt="" loading="lazy" decoding="async" className={className} />;
-}
 
 /** Opens the menu; without a script it goes to the list of pages at the bottom. */
 export const MenuButton = ({ className = "" }: { className?: string }) => (
@@ -63,7 +57,7 @@ export function Menu({ v, path, sells = true }: V & { path: string; sells?: bool
         {TOPICS.map((t) => (
           <li key={t.id}>
             <a href={topicHref(t)} aria-current={t.href === path ? "page" : undefined}>
-              <TopicArt t={t} />
+              <Thing id={t.art} />
               <span><strong>{t.label}</strong>{t.line}</span>
             </a>
           </li>
@@ -104,7 +98,7 @@ export function NextUp({ path }: { path: string }) {
   return (
     <nav className="n-next" aria-label="Go on">
       <a className="n-nextGo" href={topicHref(t)}>
-        <TopicArt t={t} />
+        <Thing id={t.art} />
         <span><small>Next</small><strong>{t.title}</strong>{t.line}</span>
       </a>
       <a className="n-back" href={LINKS.home}>{BACK}</a>
@@ -135,7 +129,7 @@ export function AllQuestions({ v }: V) {
       <div className="n-groups" data-rest="">
         {groups.map((g) => (
           <details key={g.id} className="n-g" id={`ask-${g.id}`}>
-            <summary><h3>{g.title}</h3><small>{g.items.length} questions</small></summary>
+            <summary><Thing id={g.art} /><h3>{g.title}</h3><small>{g.items.length} questions</small></summary>
             <div>{g.items.map((x) => <Ask key={x.id} x={x} />)}</div>
           </details>
         ))}
@@ -165,6 +159,7 @@ export function Places({ v }: V) {
         const facts = t.facts(v);
         return (
           <template key={t.id} data-place={t.id}>
+            <TopicScene id={t.id} sheet />
             <h2 id="place-title" tabIndex={-1}>{t.title}</h2>
             {facts.length ? <ul className="n-facts">{facts.map((x) => <li key={x}>{x}</li>)}</ul> : null}
             <p className="n-acts">

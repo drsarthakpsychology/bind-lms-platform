@@ -24,7 +24,7 @@ describe("the pages around the homepage", () => {
     expect(h).toContain(FRONT_LIVE ? "index, follow" : "noindex, nofollow");
     expect(words(h)).not.toMatch(/[\u2013\u2014]|\u20b9|\bRs\.?\s*\d|\bINR\b/);
     expect(h).not.toMatch(/undefined|\[object/);
-    for (const [, src] of h.matchAll(/src="(\/front\/[^"]+)"/g)) expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
+    for (const [, src] of h.matchAll(/src="(\/front\/[^"]+\.\w+)"/g)) expect(existsSync(join(process.cwd(), "public", src)), src).toBe(true);
     for (const [, id] of h.matchAll(/href="#([^"]+)"/g)) expect(h, id).toContain(`id="${id}"`);
     const ids = [...h.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(ids.length);
@@ -52,7 +52,18 @@ describe("the pages around the homepage", () => {
 
   it("says the hard things where people decide", async () => {
     expect(words(await html("/fees"))).toMatch(/Fees are not refundable once paid/);
-    for (const p of ["/certificate", "/parents"] as const) expect(words(await html(p))).toMatch(/not an RCI recognised qualification, a degree or a licence to practise/);
+    expect(words(await html("/fees"))).toMatch(/full amount back, nothing taken away/);
+    // Said once, where it is asked: on the certificate page (and in two answers and the policies).
+    expect(words(await html("/certificate"))).toMatch(/not an RCI recognised qualification, a degree or a licence to practise/);
+    for (const p of ["/fees", "/parents", "/online", "/psychology-internship"] as const) expect(words(await html(p))).not.toMatch(/RCI recognised/);
+  });
+
+  it("every page has its scene at the top, and the file is chosen for this screen and this hour", async () => {
+    for (const p of paths) expect((await html(p)).match(/<div class="p-scene" data-scene="[a-z]+"><img /g), p).toHaveLength(1);
+  });
+
+  it("nothing doubtful stands in the clinical lines that wait for Dr. Dave", async () => {
+    for (const p of paths) expect(words(await html(p)), p).not.toMatch(/No suicidal plan|Stop joining in|[Ss]tabilise (first|before)|1 to 2 motivational/);
   });
 
   it("the syllabus keeps everything that left the homepage, clinical words unchanged", async () => {

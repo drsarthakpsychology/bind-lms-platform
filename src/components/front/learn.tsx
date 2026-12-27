@@ -101,7 +101,6 @@ const Sun = () => <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden><g
 const Moon = () => <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden><path d="M33 31C20 33 14 20 21 9 8 11 5 28 15 36c8 6 18 2 18-5Z" fill="#e9ecff" stroke="#10131f" strokeWidth="3.5" strokeLinejoin="round" /></svg>;
 
 export function Week({ v }: { v: FrontView }) {
-  const from = (t?: string) => (t ? ` from ${t}` : "");
   return (
     <section className="s s-week" id="week" aria-labelledby="week-title">
       <div className="in">
@@ -112,14 +111,14 @@ export function Week({ v }: { v: FrontView }) {
           <div className="week-pick"><label htmlFor="wk-person">In person</label><label htmlFor="wk-online">Online</label></div>
           <div className="week-grid">
             {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <b key={d} className="day">{d}</b>)}
-            <div className="wk wk-am"><Sun /><p><strong>Patients in the morning{from(v.sessions?.morning)}</strong>with your group of five</p></div>
-            <div className="wk wk-pm"><Moon /><p><strong>or in the evening{from(v.sessions?.evening)}</strong>You choose what suits your college.</p></div>
+            <div className="wk wk-am"><Sun /><p><strong>Patients in the morning from {v.sessions.morning}</strong>with your group of five</p></div>
+            <div className="wk wk-pm"><Moon /><p><strong>or in the evening from {v.sessions.evening}</strong>You choose your days.</p></div>
             <div className="wk wk-home"><Art name="w-home" /><p><strong>At home, when you like</strong>Practice cases, recordings and your task for the week</p></div>
             <div className="wk wk-end"><p><strong>Live discussion</strong>from 8 am onwards</p></div>
             <div className="wk wk-all"><p>In the app on any day: practice cases, recordings, your tasks</p></div>
           </div>
-          <p className="week-n wk-p">How many patient days you have depends on your hours.</p>
-          <p className="week-n wk-o">You do not meet patients online. Want to visit? Ask us, and we try to make it possible.</p>
+          <p className="week-n wk-p">You choose your days. Bring your own white coat.</p>
+          <p className="week-n wk-o">You do not meet patients online. Want to visit? Ask us.</p>
         </div>
       </div>
     </section>

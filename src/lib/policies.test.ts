@@ -59,8 +59,9 @@ describe("policies content access", () => {
     const refund = getPolicy("refund");
     expect(refund).not.toBeNull();
     expect(refund!.body).toContain("## 2.3 The only exception");
-    // lastUpdated resolves through legal-constants (currently the TODO token).
-    expect(refund!.meta.lastUpdated).toBe(LEGAL.effectiveDate);
+    // A policy that was never changed takes its day from legal-constants; a changed one names its own day.
+    expect(getPolicy("cookies")!.meta.lastUpdated).toBe(LEGAL.effectiveDate);
+    expect(refund!.meta.lastUpdated >= LEGAL.effectiveDate).toBe(true);
   });
 
   it("resolves the address placeholder where the copy carries it", () => {

@@ -10,10 +10,10 @@ import { BRAND } from "@/lib/brand";
  * page uses this, so each link shows its own words and always a picture.
  */
 export const SHARE_IMAGE = {
-  url: "/opengraph-image.png",
+  url: "/opengraph-image.jpg",
   width: 1200,
   height: 630,
-  alt: "VIBHA School of Psychology, practical training and supervised internship in Ahmedabad and online",
+  alt: "Learn Psychology, Practically. A toy city of buildings, each one a topic of the VIBHA website",
 } as const;
 
 export function publicPageMeta(p: {

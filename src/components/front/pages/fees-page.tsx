@@ -1,14 +1,15 @@
 import { FeeHelper } from "../fee-helper";
+import { RECORDINGS } from "../words";
 import { Frame, type V } from "./frame";
 import { GO, Drawing, Head, Part, Steps, Ticks } from "./parts";
 
 export function FeesPage({ v }: V) {
   return (
     <Frame v={v} path="/fees">
-      <Head
+      <Head scene="fees"
         small="Fees and dates"
         title="Get your exact fee in one message"
-        lead="Fees are not the same for everybody. They depend on your college, your hours, and in person or online. Choose three things, and WhatsApp opens with your question. You get your exact fee, including GST, before you decide."
+        lead="It depends on your college, your hours, and in person or online. Choose three things, and WhatsApp opens. You get your exact fee, including GST, before you decide."
         side={<div className="p-fee"><FeeHelper cohort={v.batch} whatsapp={v.whatsapp} hours={v.hours} /></div>}
       />
 
@@ -16,16 +17,16 @@ export function FeesPage({ v }: V) {
         <div className="p-halves">
           <div className="p-half">
             <h3>In person, in Ahmedabad</h3>
-            <Ticks items={["Patient sessions, in a group of five", "Case papers corrected by a psychiatrist", "Weekend discussions with psychiatrists", "Assignments with written feedback", "Our app, with recordings of the discussions for 3 months"]} />
+            <Ticks items={["Patient sessions, in a group of five", "Case papers corrected by a psychiatrist", "Weekend discussions with psychiatrists", "Assignments with written feedback", `Our app, with recordings of the discussions ${RECORDINGS}`]} />
           </div>
           <div className="p-half">
             <h3>Online</h3>
-            <Ticks items={["Weekend discussions with psychiatrists, live", "Assignments with written feedback", "Our app, with recordings of the discussions for 3 months"]} />
+            <Ticks items={["Weekend discussions with psychiatrists, live", "Assignments with written feedback", `Our app, with recordings of the discussions ${RECORDINGS}`]} />
             <p className="p-quiet">You do not meet patients online.</p>
           </div>
         </div>
         <p>
-          The certificate and the internship letter are earned, not bought. It is not an RCI recognised qualification. <a href="/certificate">See how</a>.
+          The certificate and the internship letter are earned, not bought. <a href="/certificate">See how</a>.
         </p>
       </Part>
 
@@ -40,7 +41,7 @@ export function FeesPage({ v }: V) {
         <dl className="p-answers">
           <div>
             <dt>Patient sessions, in person</dt>
-            <dd>{v.sessions ? `Weekdays, morning from ${v.sessions.morning} onwards or evening from ${v.sessions.evening} onwards.` : "Weekdays, morning or evening."}</dd>
+            <dd>{v.when}</dd>
           </div>
           <div>
             <dt>Discussions, for everyone</dt>
@@ -48,7 +49,7 @@ export function FeesPage({ v }: V) {
           </div>
           <div>
             <dt>How long</dt>
-            <dd>A few weeks to three months or more. It depends on your hours.</dd>
+            <dd>180 hours take about 3 months. It depends on your hours.</dd>
           </div>
         </dl>
       </Part>
@@ -59,16 +60,16 @@ export function FeesPage({ v }: V) {
             items={[
               { title: "Write to us", text: "On WhatsApp, or call. Tell us your college, your hours and how you join." },
               { title: "Talk to Kavya", text: "He answers your questions and tells you your exact fee." },
-              { title: "Decide, then pay", text: "Your seat is confirmed when you pay." },
+              { title: "Decide, then pay", text: "You may visit us first, for a short time and free. Your seat is confirmed when you pay." },
             ]}
           />
           <Drawing src="reception" alt="Drawing: a student arrives at the desk and is welcomed." />
         </div>
         <Ticks
           items={[
-            "Our fees include GST.",
-            "Paying in parts works only through your bank (EMI), if your bank offers it. VIBHA itself does not take the fee in parts.",
-            "You come with friends? Ask for the group discount.",
+            "UPI, bank transfer, card or cash. GST is included.",
+            "Paying in parts works only through your bank (EMI), if your bank offers it.",
+            "3 or more friends joining together pay less. Ask us.",
           ]}
         />
         {v.gstin ? <p className="p-quiet">GSTIN {v.gstin}</p> : null}
@@ -76,15 +77,15 @@ export function FeesPage({ v }: V) {
 
       <Part title="Can I get my money back?" tone="tint">
         <p className="p-say">No. Fees are not refundable once paid.</p>
-        <p>This stays true if you stop, miss sessions or your plans change. You see it again before you pay, and you can ask Kavya anything first.</p>
+        <p>Also not if you stop, miss sessions or your plans change.</p>
         <p>Only what we write to you in an email, before you pay, counts as an exception. A call or a WhatsApp message does not.</p>
         <div className="p-half">
           <h3>If we change something</h3>
           <Ticks
             items={[
-              "We cancel the batch before it starts and offer no other: you get your fee back, less any payment charges.",
+              "We cancel the batch and offer no other: you get the full amount back, nothing taken away.",
               "We move the start date: you get a seat on the new date. If the new date does not suit you, you may ask for a credit for a later batch within twelve months.",
-              "You were charged twice: write to us within seven days, and we refund the second payment in full.",
+              "You were charged twice: write to us within seven days, and you get the second payment back in full.",
             ]}
           />
         </div>

@@ -10,7 +10,7 @@
  * what they know; the trial addresses lead there; the new pages are in the sitemap.
  * Keep src/components/home/content.ts afterwards: the syllabus and other pages read it.
  */
-export const FRONT_LIVE: boolean = false;
+export const FRONT_LIVE: boolean = true;
 
 const OLD_PLACES = ["psychology-internship", "free"];
 

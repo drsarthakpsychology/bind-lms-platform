@@ -12,6 +12,8 @@ Course fees and applicable discounts are stated on the course page and in your e
 
 VIBHA School of Psychology is registered for GST. The fee we tell you **includes GST** at the prevailing rate, and the GST is shown on your invoice.
 
+You can pay by UPI, bank transfer, card or cash.
+
 ## 3.2 Paying in parts (EMI)
 
 VIBHA does not offer instalments itself. You can pay in parts only if your own bank offers you an EMI. That is an agreement between you and your bank, on the terms of your bank.
@@ -29,7 +31,7 @@ If a payment is not received by its due date:
 
 ## 3.4 Discounts, scholarships and fee waivers
 
-If you join as a group, ask us for the group discount.
+If three or more friends join together, ask us for the group discount.
 
 Discounts and fee waivers are granted at our discretion, apply only to the cohort for which they are granted, are personal to the recipient, and cannot be transferred, deferred, encashed, or combined with other offers unless expressly stated.
 

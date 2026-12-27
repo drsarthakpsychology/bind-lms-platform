@@ -879,7 +879,7 @@ export type DrawOp =
   | { k: "path"; d: string; fill: string }
   | { k: "stroke"; d: string; stroke: string; sw: number }
   | { k: "image"; x: number; y: number; w: number; h: number; key: string };
-export type Drawing = { width: number; height: number; ops: DrawOp[]; images: Record<string, string | null>; problems: string[] };
+export type Drawing = { width: number; height: number; /** The person shown joined online. */ online: boolean; ops: DrawOp[]; images: Record<string, string | null>; problems: string[] };
 
 export function drawingFrom(v: unknown): Drawing {
   const r = obj(v);
@@ -896,6 +896,7 @@ export function drawingFrom(v: unknown): Drawing {
   return {
     width: num(r.width, 842),
     height: num(r.height, 595),
+    online: r.online === true,
     ops,
     images: Object.fromEntries(Object.entries(images).map(([k, u]) => [k, strOr(u)])),
     problems: arr(r.problems).map((p) => str(p)).filter(Boolean),

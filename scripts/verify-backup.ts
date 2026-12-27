@@ -19,7 +19,7 @@
  */
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -100,9 +100,10 @@ async function main() {
     console.error("::error::initdb failed:", init.stderr.slice(-400));
     process.exit(1);
   }
-  const started = run(bin("pg_ctl"), ["-D", pgdata, "-o", `-p ${port} -c listen_addresses='127.0.0.1' -c unix_socket_directories=''`, "-w", "start"]);
+  // "-l": without its own log file the server keeps our output open and this line never ends.
+  const started = run(bin("pg_ctl"), ["-D", pgdata, "-o", `-p ${port} -c listen_addresses='127.0.0.1' -c unix_socket_directories=''`, "-l", join(workdir, "server.log"), "-w", "start"]);
   if (started.status !== 0) {
-    console.error("::error::pg_ctl start failed:", started.stderr.slice(-400));
+    console.error("::error::pg_ctl start failed:", started.stderr.slice(-400), readFileSync(join(workdir, "server.log"), "utf8").slice(-600));
     process.exit(1);
   }
 

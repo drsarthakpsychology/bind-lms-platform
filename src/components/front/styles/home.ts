@@ -36,6 +36,7 @@ export const HOME_CSS = String.raw`
 .ways{display:grid;gap:10px;margin-top:18px}
 .ways>div{background:#fff;border-radius:14px;padding:18px 16px 8px}
 .ways li{padding:8px 0;border-top:2px solid var(--line);line-height:1.28}.ways h3+ul{margin-top:10px}
+.ways img{display:block;width:88px;height:88px;object-fit:contain;margin:-6px 0 6px}
 .ways .no{color:#a8321f;font-weight:600}
 
 /* 3. fees */
@@ -138,7 +139,8 @@ export const HOME_CSS = String.raw`
 .v-foot .v-help{grid-column:1/-1;display:flex;flex-wrap:wrap;column-gap:18px;font-size:16px;color:#cdd1de}.v-help a{display:inline-flex;align-items:center;min-height:48px;padding:0 9px;margin:0 -9px;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:5px}
 @media(hover:hover) and (pointer:fine){.v-foot a:hover{text-decoration:underline;text-underline-offset:5px}}
 
-@media(max-width:699px){.faces{gap:12px 10px}.faces li{display:grid;grid-template-columns:58px 1fr;column-gap:10px;align-content:start}.faces .face,.faces img{grid-row:1/3;width:58px;height:58px;aspect-ratio:1;margin:0}.faces .face{font-size:28px}.faces strong{font-size:16px;align-self:end}}
+@media(max-width:699px){.faces{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}.faces li{display:grid;grid-template-columns:58px minmax(0,1fr);column-gap:10px;align-content:start}.faces .face,.faces img{grid-row:1/3;width:58px;height:58px;aspect-ratio:1;margin:0}.faces .face{font-size:28px}.faces strong{font-size:16px;align-self:end}}
+@media(max-width:349px){.faces{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:374px){.s h2{font-size:35px}.comic li>p{font-size:16px}.fee-card h3{font-size:25px}.paper{width:200px}}
 
 /* ------------------------------------------------ tablet: two sides */

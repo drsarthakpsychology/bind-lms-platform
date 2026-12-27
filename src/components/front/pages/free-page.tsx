@@ -20,11 +20,10 @@ export function FreePage({ v }: V) {
         </>
       }
     >
-      <Head
+      <Head scene="free"
         small="Free for everyone"
         title="Check in with yourself. Then breathe."
         lead="Private self-checks and calm exercises. No sign-up. Your answers never leave your phone."
-        picture={{ src: "online", alt: "Drawing: a young woman with headphones smiles at her desk." }}
       />
       <section className="p-part p-crisisRow" aria-label="Help right now">
         <div className="p-one">

@@ -141,7 +141,7 @@ function ModuleFold({ m }: { m: Module }) {
 export function SyllabusPage({ v }: V) {
   return (
     <Frame v={v} path="/syllabus">
-      <Head small="Syllabus" title="Everything you will learn" lead="Modules go in order. How far you get depends on your hours. Tap a module to see what is in it." />
+      <Head scene="syllabus" small="Syllabus" title="Everything you will learn" lead="Modules go in order. How far you get depends on your hours. Tap a module to see what is in it." />
 
       <Part title="Find a disorder" tone="tint">
         <nav className="p-chips" aria-label="Disorders">
