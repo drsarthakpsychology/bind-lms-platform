@@ -131,6 +131,7 @@ export function appRoute<P>(
       if ((opts.auth === "admin" || opts.auth === "superAdmin") && req.method !== "GET" && !opts.sandbox && (await scopeForProfile(user.profile))?.as === "admin") {
         throw new ApiFail("forbidden", TEST_MODE_REFUSED);
       }
+      if (user.context) user.context.reading = req.method === "GET";
       return await runInAppContext(user.context, async () => finish(req, await (handler as UserHandler<P>)({ ...h, user })));
     } catch (e) {
       return onError(e, where);

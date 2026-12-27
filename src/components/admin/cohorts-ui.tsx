@@ -772,7 +772,7 @@ export function PersonAccess({
                 data-keep={v2 ? "" : undefined}
                 className={
                   v2
-                    ? cn("inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 type-small font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9", on ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] bg-background hover:bg-[var(--ds-tint)]")
+                    ? cn("inline-flex min-h-11 items-center gap-1.5 rounded-md border px-3 type-small font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-9", on ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] bg-background hover:bg-[var(--ds-tint)]")
                     : cn("inline-flex h-10 items-center gap-1.5 rounded-full border-2 border-foreground px-4 text-sm font-semibold", on ? "bg-brand text-brand-foreground" : "bg-card")
                 }
               >
@@ -815,7 +815,7 @@ export function PersonAccess({
               data-keep={v2 ? "" : undefined}
               className={
                 v2
-                  ? cn("min-h-11 rounded-md border type-small font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9", sc === v ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] bg-background hover:bg-[var(--ds-tint)]")
+                  ? cn("min-h-11 rounded-md border type-small font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-9", sc === v ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] bg-background hover:bg-[var(--ds-tint)]")
                   : cn("h-10 rounded-xl border-2 border-foreground text-sm font-semibold", sc === v ? "bg-foreground text-background" : "bg-card")
               }
             >
@@ -844,7 +844,7 @@ export function PersonAccess({
         </div>
         <SaveError message={err?.where === "lessons" ? err.text : null} className="mt-2" />
         <details className="mt-4 group/give">
-          <summary className={cn("inline-flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold text-link outline-none focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9 [&::-webkit-details-marker]:hidden", v2 ? "type-small" : "text-sm")}>
+          <summary className={cn("inline-flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold text-link outline-none focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-9 [&::-webkit-details-marker]:hidden", v2 ? "type-small" : "text-sm")}>
             <Plus className="size-4" aria-hidden /> Give a lecture their batch doesn&apos;t have
           </summary>
           <ul className={v2 ? "mt-2 max-h-96 overflow-y-auto border-y border-[var(--ds-hairline)]" : "mt-2 max-h-96 overflow-y-auto"}>

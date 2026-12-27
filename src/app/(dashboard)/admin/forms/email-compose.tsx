@@ -212,13 +212,13 @@ export function EmailCompose({
                 <p className="min-w-0 type-small font-semibold [overflow-wrap:anywhere]">{who ? `To ${who.name || who.email}` : "Nobody with an email"}</p>
                 {sendable.length > 1 ? (
                   <span className="flex shrink-0 items-center gap-1">
-                    <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:w-9")} aria-label="Previous person" onClick={() => setShowing((i) => (i - 1 + sendable.length) % sendable.length)}>
+                    <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label="Previous person" onClick={() => setShowing((i) => (i - 1 + sendable.length) % sendable.length)}>
                       <ChevronLeft aria-hidden />
                     </button>
                     <span className="type-caption text-muted-foreground type-num">
                       {Math.min(showing, sendable.length - 1) + 1} / {sendable.length}
                     </span>
-                    <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:w-9")} aria-label="Next person" onClick={() => setShowing((i) => (i + 1) % sendable.length)}>
+                    <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label="Next person" onClick={() => setShowing((i) => (i + 1) % sendable.length)}>
                       <ChevronRight aria-hidden />
                     </button>
                   </span>

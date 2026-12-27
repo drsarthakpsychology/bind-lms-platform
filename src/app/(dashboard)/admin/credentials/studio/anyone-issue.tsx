@@ -165,7 +165,7 @@ export function AnyoneIssue({ canWrite, today, signatures }: { canWrite: boolean
             Email it to them with the PDF
           </label>
           {canWrite ? (
-            <button type="button" className={cn(btn.primary, "w-full lg:h-11")} disabled={!ready || Boolean(busy)} onClick={() => setConfirm(true)}>
+            <button type="button" className={cn(btn.primary, "w-full lg:pointer-fine:h-11")} disabled={!ready || Boolean(busy)} onClick={() => setConfirm(true)}>
               Issue the certificate
             </button>
           ) : (

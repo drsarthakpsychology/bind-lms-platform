@@ -69,6 +69,7 @@ export default async function ReviewOnePage({ params, searchParams }: { params: 
       <ReviewOne
         key={id}
         id={id}
+        viewerId={me.id}
         status={s.status}
         details={adminDetailsLine(findPatientDetailsBy(s.studentName, s.linkUrl ? null : s.text_content), s.submitted_at)}
         text={s.linkUrl && (s.kind === "linkedin" || s.kind === "link") ? null : s.text_content}

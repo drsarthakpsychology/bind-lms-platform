@@ -6,10 +6,8 @@ import {
   ChevronRight,
   ExternalLink,
   Loader2,
-  Minus,
   Pause,
   Play,
-  Plus,
   RotateCcw,
   ZoomIn,
   ZoomOut,
@@ -19,6 +17,7 @@ import {
 // its own chunk and only fetched when a material is actually a PDF document.
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
+import { ImageViewer } from "./image-viewer";
 import { MaterialWatermark } from "./material-watermark";
 import { VideoViewer } from "./video-viewer";
 import { Bone } from "@/components/ds/loading";
@@ -33,7 +32,7 @@ const AUDIO_RATES = [1, 1.25, 1.5, 2, 0.75] as const;
  *   so there's no browser-native download or print affordance. Page nav, page
  *   count, zoom, continuous scroll, remembered scroll position.
  * - Audio: play/pause, scrub, speed (0.75 to 2×), persistent title.
- * - Image: fit to screen, tap/click to zoom, pinch on touch.
+ * - Image: fit to screen, zoom, move around, pinch on touch (image-viewer.tsx).
  * - Slides/link: handled by the caller or an honest fallback.
  *
  * Every file is fetched through a per-request signed URL (enrolment checked),
@@ -320,7 +319,7 @@ function PdfViewer({ signedUrl, materialId, watermarkLabel, onFail }: { signedUr
             onClick={() => setPageNum((p) => Math.max(1, p - 1))}
             disabled={pageNum <= 1 || !doc}
             aria-label="Previous page"
-            className="inline-flex size-10 items-center justify-center rounded-md border-2 border-border bg-background text-foreground transition-[transform,translate,scale,box-shadow] hover:bg-accent active:translate-y-px disabled:opacity-40"
+            className="inline-flex size-11 items-center justify-center rounded-md border-2 border-border bg-background text-foreground transition-[transform,translate,scale,box-shadow] hover:bg-accent active:translate-y-px disabled:opacity-40"
           >
             <ChevronLeft className="size-4" aria-hidden />
           </button>
@@ -332,7 +331,7 @@ function PdfViewer({ signedUrl, materialId, watermarkLabel, onFail }: { signedUr
             onClick={() => setPageNum((p) => Math.min(pageCount || 1, p + 1))}
             disabled={!doc || pageNum >= (pageCount || 1)}
             aria-label="Next page"
-            className="inline-flex size-10 items-center justify-center rounded-md border-2 border-border bg-background text-foreground transition-[transform,translate,scale,box-shadow] hover:bg-accent active:translate-y-px disabled:opacity-40"
+            className="inline-flex size-11 items-center justify-center rounded-md border-2 border-border bg-background text-foreground transition-[transform,translate,scale,box-shadow] hover:bg-accent active:translate-y-px disabled:opacity-40"
           >
             <ChevronRight className="size-4" aria-hidden />
           </button>
@@ -342,7 +341,7 @@ function PdfViewer({ signedUrl, materialId, watermarkLabel, onFail }: { signedUr
             type="button"
             onClick={() => setZoom((z) => Math.max(0.5, z - 0.25))}
             aria-label="Zoom out"
-            className="inline-flex size-10 items-center justify-center rounded-md border-2 border-border bg-background text-foreground transition-[transform,translate,scale,box-shadow] hover:bg-accent active:translate-y-px"
+            className="inline-flex size-11 items-center justify-center rounded-md border-2 border-border bg-background text-foreground transition-[transform,translate,scale,box-shadow] hover:bg-accent active:translate-y-px"
           >
             <ZoomOut className="size-4" aria-hidden />
           </button>
@@ -353,7 +352,7 @@ function PdfViewer({ signedUrl, materialId, watermarkLabel, onFail }: { signedUr
             type="button"
             onClick={() => setZoom((z) => Math.min(3, z + 0.25))}
             aria-label="Zoom in"
-            className="inline-flex size-10 items-center justify-center rounded-md border-2 border-border bg-background text-foreground transition-[transform,translate,scale,box-shadow] hover:bg-accent active:translate-y-px"
+            className="inline-flex size-11 items-center justify-center rounded-md border-2 border-border bg-background text-foreground transition-[transform,translate,scale,box-shadow] hover:bg-accent active:translate-y-px"
           >
             <ZoomIn className="size-4" aria-hidden />
           </button>
@@ -469,69 +468,6 @@ function AudioViewer({ signedUrl, title, watermarkLabel }: { signedUrl: string; 
             )}
           </div>
         </div>
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Image: fit to screen, tap/click to zoom, pinch on touch            */
-/* ------------------------------------------------------------------ */
-function ImageViewer({ signedUrl, title, watermarkLabel }: { signedUrl: string; title: string; watermarkLabel: string }) {
-  const [zoom, setZoom] = useState(1);
-  const basePinch = useRef<number | null>(null);
-
-  return (
-    <div className="relative flex h-full flex-col">
-      <MaterialWatermark label={watermarkLabel} />
-      <div className="flex flex-1 items-center justify-center overflow-hidden bg-muted/30 p-4">
-        {/* eslint-disable-next-line @next/next/no-img-element -- signed per-request URL */}
-        <img
-          src={signedUrl}
-          alt={title}
-          draggable={false}
-          onContextMenu={(e) => e.preventDefault()}
-          onClick={() => setZoom((z) => (z === 1 ? 2 : 1))}
-          onTouchStart={(e) => {
-            if (e.touches.length === 2) {
-              basePinch.current = Math.hypot(
-                e.touches[0].clientX - e.touches[1].clientX,
-                e.touches[0].clientY - e.touches[1].clientY,
-              );
-            }
-          }}
-          onTouchMove={(e) => {
-            if (e.touches.length === 2 && basePinch.current) {
-              const dist = Math.hypot(
-                e.touches[0].clientX - e.touches[1].clientX,
-                e.touches[0].clientY - e.touches[1].clientY,
-              );
-              setZoom(Math.min(4, Math.max(1, (dist / basePinch.current) * 2)));
-            }
-          }}
-          onTouchEnd={() => (basePinch.current = null)}
-          className="max-h-full max-w-full object-contain transition-transform"
-          style={{ transform: `scale(${zoom})`, cursor: zoom > 1 ? "zoom-out" : "zoom-in" }}
-        />
-      </div>
-      <div className="flex items-center justify-center gap-2 border-t-2 border-border bg-card px-3 py-2">
-        <button
-          type="button"
-          onClick={() => setZoom((z) => Math.max(1, z - 0.5))}
-          aria-label="Zoom out"
-          className="inline-flex size-10 items-center justify-center rounded-md border-2 border-border bg-background text-foreground hover:bg-accent"
-        >
-          <Minus className="size-3.5" aria-hidden />
-        </button>
-        <span className="text-caption text-muted-foreground">{Math.round(zoom * 100)}%</span>
-        <button
-          type="button"
-          onClick={() => setZoom((z) => Math.min(4, z + 0.5))}
-          aria-label="Zoom in"
-          className="inline-flex size-10 items-center justify-center rounded-md border-2 border-border bg-background text-foreground hover:bg-accent"
-        >
-          <Plus className="size-3.5" aria-hidden />
-        </button>
       </div>
     </div>
   );

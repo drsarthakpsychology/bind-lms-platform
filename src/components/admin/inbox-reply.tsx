@@ -7,6 +7,7 @@ import { Loader2, Reply, Send, Sparkles } from "lucide-react";
 import { draftDoubtAnswer, replyEmailFromInbox, replyFromInbox } from "@/app/(dashboard)/admin/inbox/actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { useDraft } from "@/lib/hooks/use-draft";
 import { PendingRing, SaveError, SavedMark, useSaveState } from "@/components/ds/save";
 
 /**
@@ -22,24 +23,30 @@ import { PendingRing, SaveError, SavedMark, useSaveState } from "@/components/ds
 export function InlineReply({
   target,
   id,
+  viewerId,
   label,
   canWrite,
 }: {
   target: "doubt" | "email";
   id: string;
+  /** Who is signed in: a draft belongs to one admin, also on a shared computer. */
+  viewerId: string;
   /** Who it goes to, for the screen-reader label ("Reply to Priya"). */
   label: string;
   canWrite: boolean;
 }) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
-  const [text, setText] = React.useState("");
+  // Kept on this device until it is sent, one for each doubt or email (the doubt's own page shares it).
+  const { value: text, setValue: setText, clear: clearText } = useDraft(`admin-reply:${viewerId}:${target}:${id}`);
+  const { value: ai, setValue: setAi, clear: clearAi } = useDraft(`admin-reply-ai:${viewerId}:${target}:${id}`);
+  const fromAi = ai === "1";
+  const setFromAi = (on: boolean) => setAi(on ? "1" : "");
   /** One key until it arrived, so a reply that was saved while its answer got lost is not posted again. */
   const key = React.useRef<string | null>(null);
   const save = useSaveState();
   const pending = save.pending;
   const [drafting, startDraft] = React.useTransition();
-  const [fromAi, setFromAi] = React.useState(false);
   const boxId = `reply-${target}-${id}`;
 
   if (!canWrite) return null;
@@ -75,8 +82,8 @@ export function InlineReply({
           .then((ok) => {
             if (!ok) return setOpen(true);
             key.current = null;
-            setText("");
-            setFromAi(false);
+            clearText();
+            clearAi();
             toast.success("Reply sent");
             router.refresh();
           });

@@ -3,8 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { UnsentWords } from "@/components/admin/unsent-words";
 import { OwnText, PointList, Score, panel } from "@/components/answers/parts";
 import { fieldClass, labelClass, primaryButton, quietButton } from "@/components/ds";
+import { useDraft } from "@/lib/hooks/use-draft";
 import { checkPoints } from "@/lib/prep/key-words";
 import { scoreOf } from "@/lib/prep/written";
 import { saveMarks } from "@/lib/prep/written-actions";
@@ -14,10 +16,13 @@ import { cn } from "@/lib/utils";
 type Review = NonNullable<Awaited<ReturnType<typeof reviewById>>>;
 
 /** The student's answer on the left, the same point list the student used on the right. Starts from what the student ticked. */
-export function MarkDesk({ review: r, canMark, next }: { review: Review; canMark: boolean; next: string | null }) {
+export function MarkDesk({ review: r, viewerId, canMark, next }: { review: Review; /** Who is signed in: a draft belongs to one admin, also on a shared computer. */ viewerId: string; canMark: boolean; next: string | null }) {
   const router = useRouter();
   const [ticks, setTicks] = React.useState(() => new Set(r.ticks ?? r.ownTicks));
-  const [comment, setComment] = React.useState(r.comment ?? "");
+  // Kept on this device until the marks are saved, one for each copy the student sent.
+  // When the saved comment changed since (another phone, another admin), the saved one shows and the draft is offered.
+  const draft = useDraft(`admin-mark-comment:${viewerId}:${r.id}:${r.sentAt}`, r.comment ?? "", { startedFrom: r.comment ?? "" });
+  const { value: comment, setValue: setComment, settle } = draft;
   const [state, setState] = React.useState<{ busy?: boolean; saved?: boolean; error?: string }>({});
   const checks = React.useMemo(() => (r.body.trim() ? checkPoints(r.points, r.body) : null), [r.points, r.body]);
   const total = r.marks.reduce((a, b) => a + b, 0);
@@ -56,6 +61,7 @@ export function MarkDesk({ review: r, canMark, next }: { review: Review; canMark
             });
           }}
         />
+        {canMark ? <UnsentWords title="Your unsent words" parts={[{ draft }]} onChange={() => setState({})} /> : null}
         <div className="space-y-1.5">
           <label htmlFor="mark-comment" className={labelClass}>
             Comment for the student
@@ -73,7 +79,9 @@ export function MarkDesk({ review: r, canMark, next }: { review: Review; canMark
                 saveMarks(r.id, [...ticks], comment, r.sentAt).then(
                   (x) => {
                     setState(x.error ? { error: x.error } : { saved: true });
-                    if (!x.error) router.refresh();
+                    if (x.error) return;
+                    settle(comment);
+                    router.refresh();
                   },
                   () => setState({ error: "The marks were not saved. Try again." }),
                 );

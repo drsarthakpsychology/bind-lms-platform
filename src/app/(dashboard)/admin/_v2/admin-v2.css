@@ -48,8 +48,8 @@
   color: var(--brand-foreground);
   filter: brightness(0.95);
 }
-/* Touch: every embedded control is at least 44px tall. */
-@media (max-width: 1023.98px) {
+/* Touch, on a phone or a wide tablet: every embedded control is at least 44px tall. */
+@media (max-width: 1023.98px), not all and (pointer: fine) {
   [data-admin-v2] [data-slot="button"]:not([data-size^="icon"]) {
     min-height: 2.75rem;
   }
@@ -70,7 +70,7 @@
 [data-admin-v2] kbd {
   font-size: 0.75rem;
 }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), not all and (pointer: fine) {
   [data-admin-v2] :is(button, a)[class*="h-8"],
   [data-admin-v2] :is(button, a)[class*="h-9"] {
     min-height: 2.75rem;
@@ -131,7 +131,7 @@
   line-height: 1rem;
 }
 /* Older controls reach 44px on touch widths. */
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), not all and (pointer: fine) {
   [data-admin-v2] :is(button, a, summary, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="color"]))[class*="h-10"],
   [data-admin-v2] :is(button, a, summary)[class*="min-h-10"],
   [data-admin-v2] :is(button, a, summary)[class*="min-h-9"],
@@ -153,7 +153,7 @@
     list-style: none;
   }
 }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), not all and (pointer: fine) {
   /* Older tick rows and small text buttons inside a v2 screen. */
   [data-admin-v2] label:has(> input[type="checkbox"]),
   [data-admin-v2] label:has(> input[type="radio"]) {
@@ -198,7 +198,7 @@
   font-size: 0.75rem;
   line-height: 1rem;
 }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), not all and (pointer: fine) {
   [data-admin-v2] select:is([class*="h-9"], [class*="min-h-9"], [class*="h-8"]) {
     min-height: 2.75rem;
   }
@@ -220,7 +220,7 @@
   min-height: 2.75rem;
   text-align: left;
 }
-@media (max-width: 1023.98px) {
+@media (max-width: 1023.98px), not all and (pointer: fine) {
   [data-admin-v2] :is(button:not([data-slot]), [data-slot="switch"]):not([class*="absolute"]):not([class*="fixed"]):not([class*="sticky"]) {
     position: relative;
   }

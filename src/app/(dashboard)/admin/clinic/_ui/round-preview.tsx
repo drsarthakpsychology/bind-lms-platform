@@ -206,7 +206,7 @@ export function RoundPreview({
                 })
               }
             >
-              <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
+              <label className="flex min-h-11 items-center gap-3 lg:pointer-fine:min-h-9">
                 <input type="checkbox" checked={tell} onChange={(e) => setTell(e.target.checked)} className="size-5 accent-[var(--link)]" />
                 <span className="type-small">Tell students</span>
               </label>
@@ -306,7 +306,7 @@ export function GiveDaysAgain({ preview, live }: { preview: ClinicRoundPreview; 
                 }, false)
           }
         >
-          <label className="flex min-h-11 flex-wrap items-center gap-3 lg:min-h-9">
+          <label className="flex min-h-11 flex-wrap items-center gap-3 lg:pointer-fine:min-h-9">
             <span className="type-small">Keep days up to</span>
             <input type="date" value={keep} min={today} max={last && last > today ? last : undefined} onChange={(e) => change(setKeep)(e.target.value)} className={cn(control, "w-44")} />
           </label>
@@ -318,12 +318,12 @@ export function GiveDaysAgain({ preview, live }: { preview: ClinicRoundPreview; 
             </span>
           </label>
           {!oneTeam ? (
-            <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
+            <label className="flex min-h-11 items-center gap-3 lg:pointer-fine:min-h-9">
               <span className="type-small">Seats per session</span>
               <input type="number" min={1} max={200} value={seats} onChange={(e) => change(setSeats)(Math.max(1, Number(e.target.value) || 1))} className={cn(control, "w-24")} aria-label="Seats per session" />
             </label>
           ) : null}
-          <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
+          <label className="flex min-h-11 items-center gap-3 lg:pointer-fine:min-h-9">
             <input type="checkbox" checked={tell} onChange={(e) => setTell(e.target.checked)} className="size-5 accent-[var(--link)]" />
             <span className="type-small">Tell students (one notice and one email each)</span>
           </label>
@@ -472,7 +472,7 @@ function MemberRow({ m, team, preview, actions, canWrite, live }: { m: Member; t
   const told = live ? ` ${name} is told.` : "";
   return (
     <li className="flex min-w-0 flex-col gap-2 py-1.5">
-      <div className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:min-h-9">
+      <div className="flex min-h-11 min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 lg:pointer-fine:min-h-9">
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 type-small">
           <span className={cn("[overflow-wrap:anywhere]", m.lead && "font-semibold")}>{name}</span>
           {m.lead ? <span className="text-muted-foreground">Lead</span> : null}

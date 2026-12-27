@@ -30,6 +30,8 @@ export type AppRequestContext = {
   blocks?: Promise<BlocksRead>;
   /** Shared reads made once per request (requestMemo). */
   memo?: Map<string, Promise<unknown>>;
+  /** A GET: nothing is saved in this request, so a shared read may be kept (src/lib/db/keep-for-page.ts). */
+  reading?: boolean;
 };
 
 const store = new AsyncLocalStorage<AppRequestContext>();

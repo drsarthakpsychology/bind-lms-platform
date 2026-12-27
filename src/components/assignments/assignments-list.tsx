@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 
-import { TaskBlock } from "@/app/(dashboard)/courses/[courseId]/lessons/[lessonId]/task-block";
 import { todayItems, type DueItem } from "@/lib/course/due";
 import type { StudentTask } from "@/lib/course/student-task";
 import { dueLine, marksLine } from "@/lib/course/task-words";
+import { Bone } from "@/components/ds/loading";
 import { cn } from "@/lib/utils";
+import { DueRow } from "./due-row";
 
 const tag = "shrink-0 rounded-full px-2.5 py-0.5 type-caption font-semibold";
 
@@ -18,6 +19,39 @@ function stateTag(item: DueItem): { text: string; warm?: boolean } | null {
   if (item.group === "sent") return { text: item.isLate ? "Sent late" : "Sent" };
   if (item.state === "rejected") return { text: "Not accepted", warm: true };
   return { text: marksLine(item.score, item.maxMarks ?? null) ?? "Checked" };
+}
+
+const LIST = "flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]";
+const TODO_SHOWN = 2;
+
+/**
+ * The block's own place while it is still coming: the same heading and lines of
+ * the same height, so the tiles under it do not move. `open`: how many tasks
+ * are still to do. None: nothing is kept free.
+ */
+export function AssignmentsBones({ open }: { open: number }) {
+  if (open < 1) return null;
+  return (
+    <div role="status" aria-label="Loading assignments" className="flex min-w-0 flex-col gap-3">
+      <div aria-hidden className="flex min-h-11 items-center">
+        <p className="type-h3">Assignments</p>
+      </div>
+      <div aria-hidden className={LIST}>
+        {Array.from({ length: Math.min(TODO_SHOWN, open) }, (_, i) => (
+          <div key={i} className="flex min-h-14 min-w-0 flex-col justify-center gap-0.5 py-3">
+            <span className="relative block type-body">
+              {"\u00a0"}
+              <Bone className="absolute inset-y-1 left-0 w-1/2" />
+            </span>
+            <span className="relative block type-small">
+              {"\u00a0"}
+              <Bone className="absolute inset-y-1 left-0 w-1/4" />
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 /**
@@ -37,7 +71,7 @@ export function AssignmentsList({ items, tasks, viewerId }: { items: DueItem[]; 
           {more ? `${more} more` : "All assignments"}
         </Link>
       </div>
-      <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
+      <ul className={LIST}>
         {shown.map((item) => {
           const t = stateTag(item);
           const task = tasks[item.id];
@@ -52,7 +86,7 @@ export function AssignmentsList({ items, tasks, viewerId }: { items: DueItem[]; 
           return (
             <li key={item.id} className="min-w-0">
               {task ? (
-                <details className="group/due min-w-0">
+                <DueRow task={task} viewerId={viewerId} href={`/courses/${item.courseId}/lessons/${item.lessonId}?tab=assignment`}>
                   <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
                     {line}
                     {pill}
@@ -61,8 +95,7 @@ export function AssignmentsList({ items, tasks, viewerId }: { items: DueItem[]; 
                       <ChevronDown aria-hidden className="size-4 transition-transform group-open/due:rotate-180 motion-reduce:transition-none" />
                     </span>
                   </summary>
-                  <TaskBlock task={task} viewerId={viewerId} compact className="pb-5 pt-1" />
-                </details>
+                </DueRow>
               ) : (
                 <Link href={`/courses/${item.courseId}/lessons/${item.lessonId}`} className="flex min-h-14 items-center gap-3 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring">
                   {line}

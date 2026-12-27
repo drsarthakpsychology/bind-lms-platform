@@ -381,7 +381,7 @@ export function LiveAttendance({
 /** A tick box with a full-size touch area around it (44px on touch widths) that takes no extra room in the row. */
 function Pick({ label, checked, onChange, big = false }: { label: string; checked: boolean; onChange: () => void; big?: boolean }) {
   return (
-    <label className="-my-2.5 -ml-3 grid size-11 shrink-0 cursor-pointer place-items-center lg:m-0 lg:inline-grid lg:size-6">
+    <label className="-my-2.5 -ml-3 grid size-11 shrink-0 cursor-pointer place-items-center lg:pointer-fine:m-0 lg:pointer-fine:inline-grid lg:pointer-fine:size-6">
       <input type="checkbox" aria-label={label} checked={checked} onChange={onChange} className={big ? "size-5" : "size-4"} />
     </label>
   );

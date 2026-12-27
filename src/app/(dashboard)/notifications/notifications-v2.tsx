@@ -91,6 +91,8 @@ export function NotificationsListV2({ rows }: { rows: NoteRow[] }) {
             <li key={n.key} className="min-w-0">
               <Link
                 href={n.href}
+                // Up to 30 rows: none is fetched before it is opened.
+                prefetch={false}
                 className="group/row -mx-2 flex min-h-16 min-w-0 items-start gap-3 rounded-lg px-2 py-3 outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring active:bg-[var(--ds-tint)]"
               >
                 <span aria-hidden className={cn("mt-2 size-2 shrink-0 rounded-full", n.unread ? "bg-brand dark:bg-primary" : "bg-transparent")} />

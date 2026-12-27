@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import { Eye, Loader2, MailCheck, PencilLine, Send, Type, WandSparkles } from "lucide-react";
+import { UnsentWords } from "@/components/admin/unsent-words";
 import { RichEditor } from "@/components/admin/rich-editor";
-import { htmlToPlain, richToEmailHtml } from "@/lib/email/rich-html";
+import { htmlToPlain, richToEmailHtml, sanitizeRich } from "@/lib/email/rich-html";
 import { cleanDesignedHtml, type DesignedInput } from "@/lib/email/designed-html";
 import { mergeVars, MERGE_FIELDS } from "@/lib/email/personal-plan";
 import { DesignedFields, DesignedPreview, ModeToggle, type ComposeMode, type PreviewWidth } from "../forms/designed-parts";
@@ -15,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { MobileBottomSheet } from "@/components/mobile/mobile-bottom-sheet";
+import { useDraft } from "@/lib/hooks/use-draft";
 import { cn } from "@/lib/utils";
 import { campaignSummary } from "@/lib/email/campaign-summary";
 import { toast } from "sonner";
@@ -60,6 +62,8 @@ const MODES: { id: Mode; label: string; hint: string; icon: React.ComponentType<
   { id: "text", label: "Plain text", hint: "A simple text email, like a normal personal email.", icon: Type },
 ];
 
+const whoOf = (emails: Iterable<string>) => Array.from(emails, (e) => e.trim().toLowerCase()).sort().join(",");
+
 /**
  * The compose tab: three ways to write: Formatted (toolbar, no code), Plain
  * text, or your own HTML; plus ready-made templates. With a
@@ -67,38 +71,68 @@ const MODES: { id: Mode; label: string; hint: string; icon: React.ComponentType<
  * scripts) before anything is sent. "Send test to me" verifies the exact
  * render in the admin's inbox; "Send to N" confirms the recipient list first.
  */
-export function ComposeTab({
-  adminEmail,
-  templates,
-  initialTo = [],
-  v2 = false,
-}: {
+export function ComposeTab(props: ComposeProps) {
+  // An email begun for one person is never shown in an email to another: each has its own draft and its own box.
+  const to = whoOf(props.initialTo ?? []) || "new";
+  return <Compose key={to} draftKey={`admin-email:${props.viewerId}:${to}`} {...props} />;
+}
+
+type ComposeProps = {
   /** Admin v2: plain sections with hairlines instead of boxes; the chosen template and mode are dark, lime is kept for Send. */
   v2?: boolean;
+  /** Who is signed in: a draft belongs to one admin, also on a shared computer. */
+  viewerId: string;
   adminEmail: string;
   templates: ComposeTemplate[];
   /** Pre-filled recipients (e.g. "Email" from a person's CRM page). */
   initialTo?: string[];
-}) {
-  const [templateId, setTemplateId] = React.useState("");
-  const [subject, setSubject] = React.useState("");
-  const [kind, setKind] = React.useState<ComposeMode>("simple");
-  const [mode, setMode] = React.useState<Mode>("formatted");
-  const [rawHtml, setRawHtml] = React.useState(BLANK_HTML);
-  const [designText, setDesignText] = React.useState("");
+};
+
+function Compose({
+  draftKey,
+  adminEmail,
+  templates,
+  initialTo = [],
+  v2 = false,
+}: ComposeProps & { draftKey: string }) {
+  const [selected, setPicked] = React.useState<Set<string>>(() => new Set(initialTo));
+  // The email is kept on this device until it is sent, with the people it is for. They are not ticked again:
+  // when others (or nobody) are ticked on the way back, the words are offered and never put in the box by themselves.
+  const [goesTo, setGoesTo] = React.useState(() => whoOf(initialTo));
+  const setSelected = (next: Set<string>) => {
+    setPicked(next);
+    // With nobody ticked (all taken off, or sent) the words still belong to the last people.
+    if (next.size) setGoesTo(whoOf(next));
+  };
+  const templateDraft = useDraft(`${draftKey}:template`, "", { goesTo });
+  const subjectDraft = useDraft(`${draftKey}:subject`, "", { goesTo });
+  const kindDraft = useDraft(`${draftKey}:kind`, "simple", { goesTo });
+  const modeDraft = useDraft(`${draftKey}:mode`, "formatted", { goesTo });
+  const htmlDraft = useDraft(`${draftKey}:html`, BLANK_HTML, { goesTo });
+  const designTextDraft = useDraft(`${draftKey}:html-text`, "", { goesTo });
+  const richDraft = useDraft(`${draftKey}:rich`, "", { goesTo });
+  const textDraft = useDraft(`${draftKey}:text`, "", { goesTo });
+  const drafts = [templateDraft, subjectDraft, kindDraft, modeDraft, htmlDraft, designTextDraft, richDraft, textDraft];
+  const { value: templateId, setValue: setTemplateId } = templateDraft;
+  const { value: subject, setValue: setSubject } = subjectDraft;
+  const { setValue: setKind } = kindDraft;
+  const kind: ComposeMode = kindDraft.value === "designed" ? "designed" : "simple";
+  const { setValue: setMode } = modeDraft;
+  const mode: Mode = modeDraft.value === "text" ? "text" : "formatted";
+  const { value: rawHtml, setValue: setRawHtml } = htmlDraft;
+  const { value: designText, setValue: setDesignText } = designTextDraft;
+  const { value: rich, setValue: setRich, restored } = richDraft;
+  const { value: text, setValue: setText } = textDraft;
   const [view, setView] = React.useState<PreviewWidth>("phone");
   const htmlRef = React.useRef<HTMLTextAreaElement>(null);
   const designed = kind === "designed";
   const cleaned = designed ? cleanDesignedHtml(rawHtml) : null;
   const designPayload = (): DesignedInput => ({ html: cleaned?.html ?? "", text: designText.trim() || null });
-  const [rich, setRich] = React.useState("");
-  const [text, setText] = React.useState("");
   const [editorKey, setEditorKey] = React.useState(0);
   // What actually goes out, per mode. Plain text sends no HTML at all.
   const html = designed ? "" : mode === "formatted" ? (rich.replace(/<[^>]*>/g, "").trim() ? richToEmailHtml(rich) : "") : "";
   const plain = designed ? "" : mode === "text" ? text : htmlToPlain(rich);
   const hasBody = designed ? Boolean(cleaned && !cleaned.error) : Boolean(html.trim() || plain.trim());
-  const [selected, setSelected] = React.useState<Set<string>>(() => new Set(initialTo));
   // The designed preview is filled in for the first person picked (or a sample when nobody is).
   const firstPicked = Array.from(selected).sort()[0] ?? null;
   const sampleVars = mergeVars({ email: firstPicked ?? adminEmail, name: null });
@@ -212,11 +246,30 @@ export function ComposeTab({
         ? { ok: false, detail: res.error }
         : { ok: res.failed === 0, detail: campaignSummary(res.results) },
     );
-    if (res.error === null && res.sent > 0) setSelected(new Set());
+    if (res.error === null && res.sent > 0) {
+      setSelected(new Set());
+      // All of it went: the words stay on the screen as before, but they are no longer a draft.
+      // When some failed they stay a draft, so they can still be sent to the rest.
+      if (res.failed === 0) for (const d of drafts) d.settle(d.value);
+    }
   }
 
   return (
     <div className="space-y-6">
+      <UnsentWords
+        title="Use the words you wrote for somebody else?"
+        parts={[
+          { draft: templateDraft, quiet: true },
+          { draft: subjectDraft, label: "Subject" },
+          { draft: kindDraft, quiet: true },
+          { draft: modeDraft, quiet: true },
+          { draft: htmlDraft, label: "Designed email", show: htmlToPlain },
+          { draft: designTextDraft, label: "Plain text" },
+          { draft: richDraft, show: htmlToPlain },
+          { draft: textDraft },
+        ]}
+        onChange={() => setEditorKey((k) => k + 1)}
+      />
       {/* Template picker */}
       <div className={v2 ? "min-w-0" : "rounded-md border-2 border-border bg-card p-5"}>
         <h2 className={v2 ? "type-h3" : "flex items-center gap-2 text-base font-semibold"}>
@@ -227,7 +280,7 @@ export function ComposeTab({
             type="button"
             onClick={() => applyTemplate("")}
             className={cn(
-              v2 ? "inline-flex min-h-11 items-center rounded-md border px-3 type-small font-semibold transition-colors lg:min-h-9" : "rounded-md border-2 border-border px-3 py-1.5 text-small font-medium transition-colors",
+              v2 ? "inline-flex min-h-11 items-center rounded-md border px-3 type-small font-semibold transition-colors lg:pointer-fine:min-h-9" : "rounded-md border-2 border-border px-3 py-1.5 text-small font-medium transition-colors",
               v2
                 ? templateId === "" ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] bg-background hover:bg-[var(--ds-tint)]"
                 : templateId === "" ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -241,7 +294,7 @@ export function ComposeTab({
               type="button"
               onClick={() => applyTemplate(t.id)}
               className={cn(
-                v2 ? "inline-flex min-h-11 items-center rounded-md border px-3 text-left type-small font-semibold transition-colors lg:min-h-9" : "rounded-md border-2 border-border px-3 py-1.5 text-small font-medium transition-colors",
+                v2 ? "inline-flex min-h-11 items-center rounded-md border px-3 text-left type-small font-semibold transition-colors lg:pointer-fine:min-h-9" : "rounded-md border-2 border-border px-3 py-1.5 text-small font-medium transition-colors",
                 v2
                   ? templateId === t.id ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] bg-background hover:bg-[var(--ds-tint)]"
                   : templateId === t.id ? "bg-primary text-primary-foreground" : "bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground",
@@ -308,7 +361,7 @@ export function ComposeTab({
                     aria-checked={on}
                     onClick={() => setMode(m.id)}
                     className={cn(
-                      v2 ? "flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-[5px] px-1 type-small font-semibold transition-colors lg:min-h-9" : "flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-bold transition-colors",
+                      v2 ? "flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-[5px] px-1 type-small font-semibold transition-colors lg:pointer-fine:min-h-9" : "flex h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-bold transition-colors",
                       v2
                         ? on ? "bg-foreground text-background" : "text-muted-foreground hover:bg-[var(--ds-tint)] hover:text-foreground"
                         : on ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -322,7 +375,7 @@ export function ComposeTab({
             <p className={v2 ? "type-small text-muted-foreground" : "text-caption text-muted-foreground"}>{MODES.find((m) => m.id === mode)?.hint}</p>
           </div>
           {mode === "formatted" ? (
-            <RichEditor key={editorKey} id="campaign-rich" onChange={setRich} ariaLabel="Email message" />
+            <RichEditor key={`${editorKey}-${restored}`} initialHtml={rich ? sanitizeRich(rich) : ""} id="campaign-rich" onChange={setRich} ariaLabel="Email message" />
           ) : (
             <div className="space-y-1.5">
               <Label htmlFor="campaign-text">Message</Label>

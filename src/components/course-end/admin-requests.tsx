@@ -201,7 +201,7 @@ function Letter({ x, canWrite, actions }: { x: AdminCourseRequest; canWrite: boo
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <Field label="Letter" hint="Made from saved facts. Add what you saw of their work. A blank line to sign is added at the end.">
-        <textarea value={text} readOnly={!canWrite} onChange={(e) => setText(e.target.value)} maxLength={6000} rows={16} className={cn(control, "h-auto min-h-72 resize-y py-2 lg:h-auto")} />
+        <textarea value={text} readOnly={!canWrite} onChange={(e) => setText(e.target.value)} maxLength={6000} rows={16} className={cn(control, "h-auto min-h-72 resize-y py-2 lg:pointer-fine:h-auto")} />
       </Field>
       {err ? (
         <p role="alert" className="type-small text-status-alert-fg [overflow-wrap:anywhere]">

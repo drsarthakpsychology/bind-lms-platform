@@ -75,18 +75,18 @@ export function FormRowActions({ id, title, active, responses, afterDelete, v2 =
       <>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" className={`${kitBtn.ghost} w-11 px-0 lg:w-9`} aria-label={`More for ${title}`} disabled={busy !== null}>
+            <button type="button" className={`${kitBtn.ghost} w-11 px-0 lg:pointer-fine:w-9`} aria-label={`More for ${title}`} disabled={busy !== null}>
               <MoreHorizontal aria-hidden />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-48">
-            <DropdownMenuItem asChild className="min-h-11 lg:min-h-9">
+            <DropdownMenuItem asChild className="min-h-11 lg:pointer-fine:min-h-9">
               <Link href={`/admin/forms/${id}/edit`}>Edit</Link>
             </DropdownMenuItem>
-            <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => toggle()}>{isOpen ? "Close form" : "Open form"}</DropdownMenuItem>
-            <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => void copy()}>Make a copy</DropdownMenuItem>
+            <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => toggle()}>{isOpen ? "Close form" : "Open form"}</DropdownMenuItem>
+            <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void copy()}>Make a copy</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem variant="destructive" className="min-h-11 lg:min-h-9" onSelect={() => void remove()}>Delete</DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void remove()}>Delete</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         <SaveError message={open.error ? `Not changed. ${open.error}` : error} />

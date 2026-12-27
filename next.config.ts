@@ -176,6 +176,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // Pictures and fonts of the public pages. Their names carry no version, so a day, not a year: a changed one
+        // shows after a day at most, or on the visit after that. Their scripts are still asked for each time: they
+        // must fit the page they come with.
+        source: "/front/:path*.:type(webp|svg|woff2)",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
+      {
         // Agent discovery — Link headers per RFC 8288 point machines at the
         // machine-readable resources (RFC 9727 API catalog).
         source: "/",

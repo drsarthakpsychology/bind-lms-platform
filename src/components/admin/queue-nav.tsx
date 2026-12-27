@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
  */
 
 const quiet =
-  "inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md border border-[var(--ds-card-line)] bg-background px-3 type-small font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:border-foreground/60 hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring aria-disabled:pointer-events-none aria-disabled:opacity-45 lg:h-9";
+  "inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-md border border-[var(--ds-card-line)] bg-background px-3 type-small font-semibold whitespace-nowrap outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:border-foreground/60 hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring aria-disabled:pointer-events-none aria-disabled:opacity-45 lg:pointer-fine:h-9";
 
 /** True while a key press belongs to a text box, a menu or an open sheet. */
 export function typingIn(target: EventTarget | null): boolean {

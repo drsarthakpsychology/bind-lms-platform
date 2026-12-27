@@ -64,7 +64,7 @@ export function AssignmentToggle({
         aria-label={shown ? `Task live${kindLabel ? `, ${kindLabel}` : ""}. Tap to hide it from students.` : `Task hidden${kindLabel ? `, ${kindLabel}` : ""}. Tap to show it to students.`}
         title={shown ? "Students can see this task. Tap to hide." : "Hidden from students. Tap to show."}
         className={cn(
-          "inline-flex min-h-11 items-center gap-1.5 rounded type-small outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:text-link focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none lg:min-h-0",
+          "inline-flex min-h-11 items-center gap-1.5 rounded type-small outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] hover:text-link focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none lg:pointer-fine:min-h-0",
           !shown && "text-muted-foreground",
         )}
       >

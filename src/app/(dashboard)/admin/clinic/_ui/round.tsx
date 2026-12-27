@@ -217,11 +217,11 @@ export function OpenRound({ data, open, canWrite, onOpened, opdDates }: { data: 
         {last ? (
           <fieldset className="flex min-w-0 flex-col gap-1">
             <legend className="type-small font-semibold">Their answers</legend>
-            <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
+            <label className="flex min-h-11 items-center gap-3 lg:pointer-fine:min-h-9">
               <input type="radio" name="copy" checked={!copy} onChange={() => setCopy(false)} className="size-5 accent-[var(--link)]" />
               <span className="type-small">Ask students again (the form starts with their last answers)</span>
             </label>
-            <label className="flex min-h-11 items-center gap-3 lg:min-h-9">
+            <label className="flex min-h-11 items-center gap-3 lg:pointer-fine:min-h-9">
               <input type="radio" name="copy" checked={copy} onChange={() => setCopy(true)} className="size-5 accent-[var(--link)]" />
               <span className="type-small">Use their last answers (go straight to leads)</span>
             </label>
@@ -576,7 +576,7 @@ function FillFor({ person, data, patch, onDone }: { person: Person; data: Clinic
         <legend className="type-small font-semibold">Days that suit them</legend>
         <div className="flex flex-wrap gap-x-4">
           {data.defaults.weekdays.map((d) => (
-            <label key={d} className="flex min-h-11 items-center gap-2 lg:min-h-9">
+            <label key={d} className="flex min-h-11 items-center gap-2 lg:pointer-fine:min-h-9">
               <input type="checkbox" checked={days.includes(d)} onChange={(e) => setDays((x) => (e.target.checked ? [...x, d] : x.filter((y) => y !== d)))} className="size-5 accent-[var(--link)]" />
               <span className="type-small">{WEEKDAYS_SHORT[d]}</span>
             </label>

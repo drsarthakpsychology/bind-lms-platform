@@ -159,7 +159,7 @@ export function OnlineAssign({
         <>
           <Block title="Students" count={students.size ? `${students.size} picked` : undefined}>
             <ListFinder {...find.bar} label="Find a student" noun={STUDENT_NOUN} />
-            <label className="inline-flex min-h-11 items-center gap-2 type-small font-semibold lg:min-h-9">
+            <label className="inline-flex min-h-11 items-center gap-2 type-small font-semibold lg:pointer-fine:min-h-9">
               <input type="checkbox" className="size-5 accent-[var(--link)]" checked={allShown} onChange={() => setStudents((p) => { const n = new Set(p); for (const id of shownIds) { if (allShown) n.delete(id); else n.add(id); } return n; })} />
               {allShown ? "Unpick all shown" : "Pick all shown"}
             </label>

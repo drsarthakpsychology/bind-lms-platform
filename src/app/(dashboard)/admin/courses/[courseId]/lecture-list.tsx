@@ -533,7 +533,7 @@ function LectureRow({
             ) : l.needsTask ? (
               <Status tone="warn">Task to set up</Status>
             ) : null}
-            {l.counts ? <TaskCountsLink counts={l.counts} className="inline-flex min-h-11 items-center lg:min-h-0" /> : null}
+            {l.counts ? <TaskCountsLink counts={l.counts} className="inline-flex min-h-11 items-center lg:pointer-fine:min-h-0" /> : null}
           </div>
         </div>
 

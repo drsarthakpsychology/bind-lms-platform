@@ -39,6 +39,9 @@ function CellIcon({ state, className }: { state: CellState; className?: string }
   return <Circle className={c} aria-hidden />;
 }
 
+/** The question takes the focus when it comes, so a screen reader says it. */
+const focusIt = (el: HTMLElement | null) => el?.focus();
+
 /**
  * The timed mock: intro → exam (timer, sections, palette, mark for review,
  * auto-submit at time-up) → results. Answers stay in the browser until
@@ -58,6 +61,8 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
   const [result, setResult] = React.useState<MockResultView | null>(null);
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const [resume, setResume] = React.useState<MockPaperView | null>(null);
+  /** "Start a new mock" was pressed while one is half done: ask once before it goes. False after "Keep it". */
+  const [dropping, setDropping] = React.useState<boolean | null>(null);
 
   const offset = React.useRef(0);
   const times = React.useRef<Record<string, number>>({});
@@ -298,6 +303,7 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
   if (phase === "result" && result) return <MockResult view={result} />;
 
   if (phase === "intro" || phase === "starting") {
+    const given = Object.values(resume?.answers ?? {}).filter((a) => a != null).length;
     return (
       <div className="space-y-5">
         {intro}
@@ -308,13 +314,30 @@ export function MockExam({ specId, title, intro, rules }: { specId: string; titl
         ) : null}
         {resume && phase === "intro" ? (
           <div className={cn(card, "space-y-3 hard-shadow-md")}>
-            <p className="text-sm text-muted-foreground">You have a mock in progress. Your answers are saved.</p>
-            <button type="button" className={cn(btnPrimary, "w-full text-base")} onClick={() => void resumePaper()}>
-              Resume <ArrowRight className="size-4" aria-hidden />
-            </button>
-            <button type="button" className={cn(btnPlain, "w-full text-base")} onClick={() => { if (resume.attemptId) void abandonMock(resume.attemptId); setResume(null); void begin(); }}>
-              Start a new mock
-            </button>
+            {dropping ? (
+              <React.Fragment key="ask">
+                <p ref={focusIt} tabIndex={-1} className="text-sm font-semibold outline-none">
+                  {given ? `You will lose your half done mock and its ${given} ${given === 1 ? "answer" : "answers"}.` : "You will lose your half done mock. It has no answers yet."}
+                </p>
+                <button type="button" className={cn(btnPlain, "w-full text-base")} onClick={() => { if (resume.attemptId) void abandonMock(resume.attemptId); setResume(null); setDropping(null); void begin(); }}>
+                  Yes, start a new mock
+                </button>
+                {/* Second, where "Start a new mock" was: a double tap keeps the mock. */}
+                <button type="button" className={cn(btnPrimary, "w-full text-base")} onClick={() => setDropping(false)}>
+                  Keep it
+                </button>
+              </React.Fragment>
+            ) : (
+              <React.Fragment key="resume">
+                <p className="text-sm text-muted-foreground">You have a mock in progress. Your answers are saved.</p>
+                <button type="button" autoFocus={dropping === false} className={cn(btnPrimary, "w-full text-base")} onClick={() => void resumePaper()}>
+                  Resume <ArrowRight className="size-4" aria-hidden />
+                </button>
+                <button type="button" className={cn(btnPlain, "w-full text-base")} onClick={() => setDropping(true)}>
+                  Start a new mock
+                </button>
+              </React.Fragment>
+            )}
           </div>
         ) : (
           <>

@@ -115,7 +115,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
       <div className={cn("grid min-w-0 grid-cols-[minmax(0,1fr)] gap-[var(--ds-section)]", (month || next.length) && "xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] xl:items-start xl:gap-12")}>
       <Block title={isToday ? "Today" : dayLong(day)}>
         {data.pendingLeave || data.logsDue || late(data.sessions) ? (
-          <p className="mb-3 flex min-w-0 flex-wrap gap-x-4 gap-y-1 type-small type-num [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center lg:[&>a]:min-h-0">
+          <p className="mb-3 flex min-w-0 flex-wrap gap-x-4 gap-y-1 type-small type-num [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center lg:pointer-fine:[&>a]:min-h-0">
             {late(data.sessions) ? <span>{late(data.sessions)} late</span> : null}
             {data.pendingLeave ? (
               <Link href={`/admin/clinic/requests${q}`} className={nameLink}>
@@ -139,7 +139,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
                 <RowItem key={s.id}>
                   <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
                     <span className="flex min-w-0 flex-col gap-0.5">
-                      <Link href={`/admin/clinic/session/${s.id}${q}`} className={cn(nameLink, "inline-flex min-h-11 items-center type-body lg:min-h-0", off && "text-muted-foreground line-through")}>
+                      <Link href={`/admin/clinic/session/${s.id}${q}`} className={cn(nameLink, "inline-flex min-h-11 items-center type-body lg:pointer-fine:min-h-0", off && "text-muted-foreground line-through")}>
                         <span className="type-num">{timeRange(s.start, s.end)}</span>, {s.title || KIND_LABEL[s.kind]}
                       </Link>
                       <span className="type-small text-muted-foreground [overflow-wrap:anywhere]">{[KIND_LABEL[s.kind], s.place, s.onlineLink ? "Online" : null, repeatTag(s)].filter(Boolean).join(", ")}{cohortWords(s, data.cohorts)}</span>
@@ -192,7 +192,7 @@ export function ClinicToday({ data, q, track, actions, calendar, now }: { data: 
           <Rows label="Coming up">
             {next.map((s) => (
               <RowItem key={s.id}>
-                <Link href={`/admin/clinic/session/${s.id}${q}`} className={cn(nameLink, "inline-flex min-h-11 items-center gap-1 type-small lg:min-h-0")}>
+                <Link href={`/admin/clinic/session/${s.id}${q}`} className={cn(nameLink, "inline-flex min-h-11 items-center gap-1 type-small lg:pointer-fine:min-h-0")}>
                   <span className="type-num">{dayLong(s.date)}, {timeRange(s.start, s.end)}</span>, {s.title || KIND_LABEL[s.kind]}
                 </Link>
               </RowItem>

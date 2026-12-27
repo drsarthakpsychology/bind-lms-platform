@@ -168,7 +168,7 @@ export function ListFinder({ label, query, onQuery, chips, chip, onChip, noChip,
                 onQuery("");
                 own.current?.focus();
               }}
-              className="absolute top-0 right-0 grid size-11 place-items-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:size-9"
+              className="absolute top-0 right-0 grid size-11 place-items-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:size-9"
             >
               <X aria-hidden className="size-4" />
             </button>
@@ -195,7 +195,7 @@ export function ListFinder({ label, query, onQuery, chips, chip, onChip, noChip,
                 onClear();
                 if (more && filtersOn(more.groups, more.values).length) more.onApply(clearedFilters(more.groups, more.values));
               }}
-              className="-my-3 inline-flex h-11 min-w-11 items-center rounded px-1 font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:-my-1 lg:h-8">
+              className="-my-3 inline-flex h-11 min-w-11 items-center rounded px-1 font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:-my-1 lg:pointer-fine:h-8">
               Clear
             </button>
           ) : null}

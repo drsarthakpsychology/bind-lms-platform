@@ -18,7 +18,7 @@ export function DownloadText({ text, filename, type = "text/csv;charset=utf-8", 
         a.click();
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       }}
-      className={cn("inline-flex min-h-11 items-center gap-1.5 rounded type-small font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:min-h-0", className)}
+      className={cn("inline-flex min-h-11 items-center gap-1.5 rounded type-small font-semibold text-link underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-0", className)}
     >
       <Download aria-hidden className="size-4 shrink-0" />
       {children}

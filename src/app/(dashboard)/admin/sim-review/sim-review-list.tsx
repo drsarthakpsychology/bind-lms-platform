@@ -150,7 +150,7 @@ export function SimReviewList({ rows, v2 = false, initialSessionId = null, canWr
                             onChange={(e) => setComments((c) => ({ ...c, [r.id]: e.target.value }))}
                             rows={3}
                             placeholder="Add context, correct a score, praise a specific moment"
-                            className={cn(control, "h-auto py-2 lg:h-auto")}
+                            className={cn(control, "h-auto py-2 lg:pointer-fine:h-auto")}
                           />
                         </label>
                         <div className="flex min-w-0 flex-wrap items-end gap-3">

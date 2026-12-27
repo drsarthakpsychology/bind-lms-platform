@@ -122,7 +122,7 @@ export function BadgeIssue({ canWrite, badges, students, cohorts, initialBadge, 
           ) : null}
 
           {canWrite ? (
-            <button type="button" className={cn(btn.primary, "mt-6 w-full lg:h-11")} disabled={!badge || !n || busy} onClick={() => setConfirm(true)}>
+            <button type="button" className={cn(btn.primary, "mt-6 w-full lg:pointer-fine:h-11")} disabled={!badge || !n || busy} onClick={() => setConfirm(true)}>
               {badge && n ? `Give "${badge.title}" to ${n}` : "Give the badge"}
             </button>
           ) : (

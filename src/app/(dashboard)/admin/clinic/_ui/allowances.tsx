@@ -122,7 +122,7 @@ export function Allowances({
           <tr>
             {canWrite ? (
               <th className={th("w-11")}>
-                <label className="-my-2 -ml-2.5 inline-flex size-11 cursor-pointer items-center justify-center lg:size-9"><input type="checkbox" aria-label="Tick everyone shown" checked={all} onChange={() => setPicked(all ? [] : rows.map((r) => r.userId))} className="size-5 accent-[var(--link)]" /></label>
+                <label className="-my-2 -ml-2.5 inline-flex size-11 cursor-pointer items-center justify-center lg:pointer-fine:size-9"><input type="checkbox" aria-label="Tick everyone shown" checked={all} onChange={() => setPicked(all ? [] : rows.map((r) => r.userId))} className="size-5 accent-[var(--link)]" /></label>
               </th>
             ) : null}
             <th className={th()}>Student</th>
@@ -177,7 +177,7 @@ function AllowanceTr({ r, cohortId, canWrite, openFirst = false, picked, onPick,
       <tr className={table.tr} aria-selected={picked || undefined}>
         {canWrite ? (
           <td className={table.td}>
-            <label className="-my-2 -ml-2.5 inline-flex size-11 cursor-pointer items-center justify-center lg:size-9"><input type="checkbox" aria-label={`Tick ${r.name ?? "student"}`} checked={picked} onChange={onPick} className="size-5 accent-[var(--link)]" /></label>
+            <label className="-my-2 -ml-2.5 inline-flex size-11 cursor-pointer items-center justify-center lg:pointer-fine:size-9"><input type="checkbox" aria-label={`Tick ${r.name ?? "student"}`} checked={picked} onChange={onPick} className="size-5 accent-[var(--link)]" /></label>
           </td>
         ) : null}
         <td className={table.td}>
@@ -185,7 +185,7 @@ function AllowanceTr({ r, cohortId, canWrite, openFirst = false, picked, onPick,
           {r.roll ? <span className="ml-2 text-muted-foreground">{r.roll}</span> : null}
           {r.log.length ? (
             <details className="mt-1">
-              <summary className="inline-flex min-h-11 cursor-pointer items-center type-caption font-semibold text-muted-foreground hover:text-foreground lg:min-h-0">Changes</summary>
+              <summary className="inline-flex min-h-11 cursor-pointer items-center type-caption font-semibold text-muted-foreground hover:text-foreground lg:pointer-fine:min-h-0">Changes</summary>
               <ul className="type-caption text-muted-foreground">
                 {r.log.map((l, i) => (
                   <li key={i} className="[overflow-wrap:anywhere]">

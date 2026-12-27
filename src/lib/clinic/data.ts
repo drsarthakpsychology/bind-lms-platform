@@ -2,6 +2,7 @@ import "server-only";
 import { adminSight } from "@/lib/people/sight";
 import { isRemovedAccount } from "@/lib/people/removal-rules";
 import { allRows } from "@/lib/db/all-rows";
+import { keepForPage } from "@/lib/db/keep-for-page";
 import type { ClinicBatch, ClinicLeaveBalance, ClinicMySession, ClinicOpdToMark, ClinicTrackerRow, ClinicVisit } from "@/lib/app-api/contract";
 import { tableMissing } from "@/lib/app-api/devices";
 import { ApiFail } from "@/lib/app-api/respond";
@@ -152,8 +153,15 @@ export async function requireCohort(db: Db, cohortId: string | null | undefined)
 /**
  * The student's clinic cohort: the one asked for (must be their own), else the
  * newest one with OPD settings, else their newest cohort. Null when they are in none.
+ * Read once for a page.
  */
-export async function studentCohort(db: Db, userId: string, requested?: string | null): Promise<{ cohortId: string; joinedOn: string | null; memberOf: string[] } | null> {
+export function studentCohort(db: Db, userId: string, requested?: string | null): Promise<StudentCohort | null> {
+  return keepForPage(`clinic:cohort:${userId}:${requested ?? ""}`, () => readStudentCohort(db, userId, requested));
+}
+
+type StudentCohort = { cohortId: string; joinedOn: string | null; memberOf: string[] };
+
+async function readStudentCohort(db: Db, userId: string, requested?: string | null): Promise<StudentCohort | null> {
   const rows = must(await db.from("cohort_members").select("cohort_id, added_at").eq("user_id", userId), [] as { cohort_id: string; added_at: string | null }[]);
   if (!rows.length) {
     if (requested) throw new ApiFail("forbidden", "That is not your cohort.");
@@ -223,7 +231,16 @@ export type Bundle = {
   sessionsOnly?: boolean;
 };
 
-export async function loadBundle(db: Db, cohortId: string, userId?: string, opts: { now?: number } = {}): Promise<Bundle> {
+/**
+ * One student's bundle is read once for a page (Today asked for it 5 times,
+ * Clinic 6), so every reader holds the same object: never change it. `now` only
+ * says which held online marks are due. A whole cohort is read as asked.
+ */
+export function loadBundle(db: Db, cohortId: string, userId?: string, opts: { now?: number } = {}): Promise<Bundle> {
+  return userId ? keepForPage(`clinic:bundle:${cohortId}:${userId}`, () => readBundle(db, cohortId, userId, opts)) : readBundle(db, cohortId, undefined, opts);
+}
+
+async function readBundle(db: Db, cohortId: string, userId: string | undefined, opts: { now?: number }): Promise<Bundle> {
   const own = <Q extends { eq: (c: string, v: string) => Q }>(q: Q): Q => (userId ? q.eq("user_id", userId) : q);
   const [settings, sessions, leaves, assignments, logs, allowances, quotas, extras, prefs, offline] = await Promise.all([
     loadSettings(db, cohortId),

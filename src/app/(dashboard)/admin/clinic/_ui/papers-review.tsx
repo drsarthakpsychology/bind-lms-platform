@@ -177,7 +177,7 @@ export function PaperReview({ paper, list, filters, query, write, actions: given
     <div className="flex min-h-[70vh] min-w-0 flex-col gap-4">
       <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <UpLink href={back} className="-ml-1 inline-flex min-h-11 items-center px-1 type-small font-semibold text-muted-foreground hover:text-foreground lg:min-h-8">
+          <UpLink href={back} className="-ml-1 inline-flex min-h-11 items-center px-1 type-small font-semibold text-muted-foreground hover:text-foreground lg:pointer-fine:min-h-8">
             <span aria-hidden>←</span>&nbsp;All papers
           </UpLink>
           <h2 className="type-h2 [overflow-wrap:anywhere]">{paper.name ?? "Student"}</h2>

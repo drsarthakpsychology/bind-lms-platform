@@ -17,7 +17,7 @@ export default async function MarkAnswerPage({ params }: { params: Promise<{ id:
   const next = waiting.find((x) => x.id !== r.id);
   return (
     <AdminPage title={r.student} back={{ href: "/admin/submissions/written", label: "Written answers" }}>
-      <MarkDesk key={r.id} review={r} canMark={isSuperAdmin(me)} next={next ? `/admin/submissions/written/${next.id}` : null} />
+      <MarkDesk key={r.id} review={r} viewerId={me.id} canMark={isSuperAdmin(me)} next={next ? `/admin/submissions/written/${next.id}` : null} />
     </AdminPage>
   );
 }

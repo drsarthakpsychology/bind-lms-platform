@@ -178,7 +178,7 @@ function Body({ onOpenChange, audience, defaultTitle, defaultText, notify }: Rem
         <label htmlFor={`${id}-m`} className={fieldLabel}>
           Message
         </label>
-        <textarea id={`${id}-m`} value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={1200} className={cn(controlV2, "h-auto min-h-28 resize-y py-2 text-base leading-relaxed md:text-sm lg:h-auto")} />
+        <textarea id={`${id}-m`} value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={1200} className={cn(controlV2, "h-auto min-h-28 resize-y py-2 text-base leading-relaxed md:text-sm lg:pointer-fine:h-auto")} />
       </div>
 
       <label className="flex min-h-11 min-w-0 cursor-pointer items-start gap-3 type-small">

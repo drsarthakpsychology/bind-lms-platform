@@ -40,6 +40,7 @@ export function Tile({
   tone = "plain",
   size = 1,
   href,
+  prefetch,
   external = false,
   label,
   icon,
@@ -54,6 +55,8 @@ export function Tile({
   tone?: TileTone;
   size?: 1 | 2;
   href?: string;
+  /** false: nothing of the page is fetched before the tap. For a page few people open from here. */
+  prefetch?: false;
   external?: boolean;
   /** The small line at the top: what this tile is. Left out on a hub tile, where the title says it. */
   label?: React.ReactNode;
@@ -101,7 +104,7 @@ export function Tile({
           {body}
         </a>
       ) : (
-        <Link href={href} transitionTypes={NAV_FORWARD} className={cls}>
+        <Link href={href} prefetch={prefetch} transitionTypes={NAV_FORWARD} className={cls}>
           {body}
         </Link>
       )}

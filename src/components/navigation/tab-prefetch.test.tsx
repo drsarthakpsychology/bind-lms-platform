@@ -21,11 +21,11 @@ afterEach(() => {
 
 describe("tab prefetch", () => {
   it("hubs with no personal numbers are fetched whole ahead of the tap", () => {
-    for (const href of ["/learn", "/practise", "/me", "/admin/more"]) expect(tabPrefetch(href)).toBe(true);
+    for (const href of ["/practise", "/me", "/admin/more"]) expect(tabPrefetch(href)).toBe(true);
   });
 
   it("Home and pages with progress or counts keep the default (their loading shape first)", () => {
-    for (const href of ["/dashboard", "/study", "/courses", "/prep", "/notifications", "/doubts", "/admin", "/admin/students", "/practice"]) {
+    for (const href of ["/dashboard", "/learn", "/study", "/courses", "/prep", "/notifications", "/doubts", "/admin", "/admin/students", "/practice"]) {
       expect(tabPrefetch(href)).toBeUndefined();
       expect(FULL_PREFETCH.has(href)).toBe(false);
     }
@@ -34,8 +34,10 @@ describe("tab prefetch", () => {
   it("the rendered tab links carry it", () => {
     const { container } = render(<BottomTabBar v2 />);
     const learn = container.querySelector('a[href="/learn"]');
+    const practise = container.querySelector('a[href="/practise"]');
     const home = container.querySelector('a[href="/dashboard"]');
-    expect(learn?.getAttribute("data-prefetch")).toBe("full");
+    expect(practise?.getAttribute("data-prefetch")).toBe("full");
+    expect(learn?.getAttribute("data-prefetch")).toBe("default");
     expect(home?.getAttribute("data-prefetch")).toBe("default");
   });
 });

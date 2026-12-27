@@ -60,7 +60,7 @@ export default async function LabStudentPage({ params, searchParams }: { params:
               <Link
                 href={`/admin/lab/${userId}/${exp}?run=${r.id}`}
                 aria-current={r.id === chosen.id ? "true" : undefined}
-                className="inline-flex min-h-11 items-center rounded-md border border-[var(--ds-card-line)] px-3 type-small outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring aria-[current=true]:border-foreground aria-[current=true]:font-semibold lg:min-h-9"
+                className="inline-flex min-h-11 items-center rounded-md border border-[var(--ds-card-line)] px-3 type-small outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring aria-[current=true]:border-foreground aria-[current=true]:font-semibold lg:pointer-fine:min-h-9"
               >
                 {when(r.created_at)} · {MODE_LABEL[r.mode] ?? r.mode}
               </Link>

@@ -7,11 +7,14 @@ import { toView } from "@/lib/prep/view";
 const views = SAMPLE_QUESTIONS.slice(0, 4).map(toView);
 const start = vi.fn();
 const submit = vi.fn();
+const resume = vi.fn(async (): Promise<unknown> => null);
+const abandon = vi.fn(async () => undefined);
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }) }));
 vi.mock("../actions", () => ({
   startMock: (...a: unknown[]) => start(...a),
   submitMock: (...a: unknown[]) => submit(...a),
-  resumeMock: () => Promise.resolve(null),
+  resumeMock: () => resume(),
+  abandonMock: (...a: unknown[]) => abandon(...(a as [])),
   saveMockProgress: () => Promise.resolve({ saved: true }),
 }));
 
@@ -48,6 +51,24 @@ afterEach(() => {
 });
 
 describe("MockExam", () => {
+  it("a half done mock is dropped only after one question that says how many answers go", async () => {
+    resume.mockResolvedValueOnce({ ...paper(), attemptId: "old", answers: { [views[0].id]: 1, [views[1].id]: 0, [views[2].id]: null }, marked: [] });
+    start.mockResolvedValue(paper());
+    render(<MockExam specId="x" title="Test mock" intro={<p>Intro</p>} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Start a new mock" }));
+    expect(screen.getByText("You will lose your half done mock and its 2 answers.")).toHaveFocus();
+    expect(abandon).not.toHaveBeenCalled();
+    expect(start).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Keep it" }));
+    expect(screen.getByRole("button", { name: "Resume" })).toHaveFocus();
+    expect(abandon).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Start a new mock" }));
+    fireEvent.click(screen.getByRole("button", { name: "Yes, start a new mock" }));
+    expect(abandon).toHaveBeenCalledWith("old");
+    await screen.findByText(/Question 1 of 4/);
+    expect(start).toHaveBeenCalledTimes(1);
+  });
+
   it("answers with keys, marks for review, shows the palette states and submits after confirming", async () => {
     start.mockResolvedValue(paper());
     submit.mockResolvedValue(RESULT);

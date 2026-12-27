@@ -234,7 +234,7 @@ export function NewSession({ cohortId, date, add, startOpen = false, today, last
       ) : null}
       {/* One day by default (DAY 1, DAY 2 ...). Weekly only when picked here. */}
       <details className="min-w-0">
-        <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-link lg:min-h-0">More options</summary>
+        <summary className="inline-flex min-h-11 cursor-pointer items-center type-small font-semibold text-link lg:pointer-fine:min-h-0">More options</summary>
         <div className="mt-2 flex min-w-0 flex-col gap-2">
           <label className="flex min-h-11 w-fit cursor-pointer items-center gap-3">
             <input type="checkbox" checked={d.compulsory} onChange={(e) => set({ compulsory: e.target.checked })} className="size-5 accent-[var(--link)]" />

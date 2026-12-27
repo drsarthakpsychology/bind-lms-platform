@@ -10,7 +10,7 @@ import { HELP_WORDS } from "@/lib/calls/words";
 import { cn } from "@/lib/utils";
 import { HomeSaveLine } from "./home-save-line";
 import { Today, type HomeV2Props } from "./home-v2";
-import { toSendLine, type DateTile, type OpdTile } from "./today-tiles";
+import { toSendLine, type ClassTile, type OpdTile } from "./today-tiles";
 
 /**
  * Student Today, Blocks. One look answers: when is my next OPD, when is my
@@ -31,7 +31,7 @@ export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" |
         /** The OPD day card: the day that matters now and its one button. Without a day, `opd` says why in words. */
         day?: OpdDayData | null;
         opd: OpdTile;
-        nextClass: (DateTile & { title: string }) | null;
+        nextClass: ClassTile | null;
         scan: { title: string; open: boolean; out: boolean } | null;
         cases: { big: string; meta: string; done: number; required: number; papers: number } | null;
         team: { title: string; meta: string } | null;
@@ -44,7 +44,7 @@ export type HomeBlocksProps = Pick<HomeV2Props, "adminPreview" | "welcomeBack" |
       };
   /**
    * Assignments slot, right under what is next: what is due, by when, submit
-   * from there. Pass <Suspense fallback={null}><AssignmentsBlock profile={profile} /></Suspense>. It takes the place of the small Assignments tile.
+   * from there. Something that comes late keeps its own place free, or it would push the tiles down. It takes the place of the small Assignments tile.
    */
   assignments?: React.ReactNode;
   /** Updates slot: a Tile (UpdateTile), or nothing. */
@@ -86,7 +86,7 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
   const classOnTop = Boolean(nextClass) && (!down || hero === "class");
   const dateSize = !down && both ? 1 : 2;
   const opdTileNode = opdTile ? <DateTileBlock key="opd" tone="blue" art="opd" href="/opd" icon={<Stethoscope />} label="Next OPD" size={opdOnTop ? dateSize : 1} t={opdTile} /> : null;
-  const classTileNode = nextClass ? <DateTileBlock key="class" tone={hero === "class" && !day ? "blue" : "wash"} art="class" href="/clinic" icon={<CalendarDays />} label="Next class" size={classOnTop ? dateSize : 1} t={{ kind: "day", ...nextClass, line: nextClass.title }} /> : null;
+  const classTileNode = nextClass ? <DateTileBlock key="class" tone={hero === "class" && !day ? "blue" : "wash"} art="class" href={nextClass.href} icon={<CalendarDays />} label="Next class" size={classOnTop ? dateSize : 1} t={{ kind: "day", ...nextClass, line: nextClass.title }} /> : null;
   const topCells = (day ? 2 : 0) + (opdOnTop ? dateSize : 0) + (classOnTop ? dateSize : 0) + (scanNow ? 2 : 0) + 2;
 
   // Half-width tiles on a phone. An odd one out would leave a hole, so the last one takes the full row.
@@ -111,11 +111,11 @@ export function HomeBlocks({ adminPreview, welcomeBack, dateLine, step, progress
     c?.form ? <Tile key="form" tone="wash" href="/opd?view=availability" icon={<ClipboardCheck />} label="My OPD answers" title={c.form.title} meta={c.form.meta} /> : null,
     c?.scan && !scanNow ? <Tile key="scan" href="/attendance/scan" icon={<ScanLine />} label="Scan" title={c.scan.title} meta="Opens 30 minutes before" /> : null,
     c?.team ? <Tile key="team" href={MY_TEAM_HREF} icon={<Users />} label="My team" title={c.team.title} meta={c.team.meta} /> : null,
-    c ? <Tile key="cant" size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} icon={<CalendarX2 />} title="Leave" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null,
+    c ? <Tile key="cant" size={last} art={last === 2 ? "away" : undefined} href={CANT_COME_HREF} prefetch={false} icon={<CalendarX2 />} title="Leave" meta={c.leavesLeft !== null ? `${c.leavesLeft} ${c.leavesLeft === 1 ? "leave" : "leaves"} left` : undefined} /> : null,
     clinic === "failed" ? <Tile key="failed" size={ended || lecturesOnly ? 1 : last} href="/clinic" icon={<CalendarDays />} label="Clinic" title="Did not load" meta="Try again" /> : null,
     ended || lecturesOnly ? <Tile key="certs" size={last} href="/achievements" icon={<Award />} label="Certificates" title="See what you earned" /> : null,
-    help && (help.open || help.call) ? <Tile key="call" href={help.call ? "/calls" : "/calls?open=call"} icon={<PhoneCall />} label={help.call ? "Your call" : undefined} title={help.call ?? HELP_WORDS.book} meta={help.call ? undefined : HELP_WORDS.bookMeta} /> : null,
-    help ? <Tile key="problem" size={help.open || help.call ? 1 : 2} href="/calls?open=problem" icon={<MessageSquareWarning />} title={HELP_WORDS.problem} meta={HELP_WORDS.problemMeta} /> : null,
+    help && (help.open || help.call) ? <Tile key="call" href={help.call ? "/calls" : "/calls?open=call"} prefetch={false} icon={<PhoneCall />} label={help.call ? "Your call" : undefined} title={help.call ?? HELP_WORDS.book} meta={help.call ? undefined : HELP_WORDS.bookMeta} /> : null,
+    help ? <Tile key="problem" size={help.open || help.call ? 1 : 2} href="/calls?open=problem" prefetch={false} icon={<MessageSquareWarning />} title={HELP_WORDS.problem} meta={HELP_WORDS.problemMeta} /> : null,
   ]);
   return (
     <PageFrame area="home" width="hub" className="gap-6 md:gap-8">

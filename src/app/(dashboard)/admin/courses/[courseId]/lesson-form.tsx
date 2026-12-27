@@ -142,7 +142,7 @@ export function LessonForm({
       </div>
 
       <Field label="Notes under the video" hint="Students see this. Leave it empty for none.">
-        <textarea id="description" name="description" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} className={cn(control, "h-auto min-h-20 py-2 lg:h-auto")} />
+        <textarea id="description" name="description" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} className={cn(control, "h-auto min-h-20 py-2 lg:pointer-fine:h-auto")} />
       </Field>
 
       {needsCohort ? (
@@ -154,7 +154,7 @@ export function LessonForm({
                 key={o.value}
                 title={o.hint}
                 className={cn(
-                  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3.5 type-small font-semibold transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring lg:min-h-9",
+                  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3.5 type-small font-semibold transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring lg:pointer-fine:min-h-9",
                   shareWith === o.value ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] bg-background hover:border-foreground/60",
                 )}
               >
@@ -173,7 +173,7 @@ export function LessonForm({
             <label
               key={o.value}
               className={cn(
-                "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3.5 type-small font-semibold transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring lg:min-h-9",
+                "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3.5 type-small font-semibold transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring lg:pointer-fine:min-h-9",
                 opens === o.value ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] bg-background hover:border-foreground/60",
               )}
             >
@@ -200,7 +200,7 @@ export function LessonForm({
             <label
               key={o.value}
               className={cn(
-                "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3.5 type-small font-semibold transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring lg:min-h-9",
+                "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-3.5 type-small font-semibold transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring lg:pointer-fine:min-h-9",
                 taskMode === o.value ? "border-foreground bg-foreground text-background" : "border-[var(--ds-card-line)] bg-background hover:border-foreground/60",
               )}
             >

@@ -256,7 +256,7 @@ export function PipelineV2({
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <input type="search" value={s.q} onChange={(e) => set({ q: e.target.value })} placeholder="Name, email, phone or college" className={cn(control, "w-full pr-11 pl-9")} />
           {s.q ? (
-            <button type="button" onClick={() => set({ q: "" })} aria-label="Clear search" className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-md outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring lg:size-9">
+            <button type="button" onClick={() => set({ q: "" })} aria-label="Clear search" className="absolute top-1/2 right-0 flex size-11 -translate-y-1/2 items-center justify-center rounded-md outline-none hover:bg-[var(--ds-tint)] focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:size-9">
               <X className="size-4" aria-hidden />
             </button>
           ) : null}
@@ -428,7 +428,7 @@ export function PipelineV2({
 
 function PickBox({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
   return (
-    <label className="-m-1 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-[var(--ds-tint)] lg:size-9">
+    <label className="-m-1 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-[var(--ds-tint)] lg:pointer-fine:size-9">
       <input type="checkbox" checked={checked} onChange={onChange} aria-label={label} className="size-5 accent-[var(--link)]" />
     </label>
   );
@@ -504,7 +504,7 @@ export function QuickActions({
             href={link}
             target="_blank"
             rel="noopener noreferrer"
-            className={cn(btn.ghost, "w-11 px-0 lg:w-9")}
+            className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")}
             aria-label={`WhatsApp ${p.name}`}
             onClick={() => {
               if (canWrite) void logWhatsApp([p.email], "Opened WhatsApp");
@@ -514,58 +514,58 @@ export function QuickActions({
           </a>
         ) : null}
         {noEmail && tel && !hideContact ? (
-          <a href={tel} className={cn(btn.ghost, "w-11 px-0 lg:w-9")} aria-label={`Call ${p.name}`}>
+          <a href={tel} className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`Call ${p.name}`}>
             <Phone aria-hidden />
           </a>
         ) : null}
         {canWrite && !hideContact && !compact && !noEmail ? (
-          <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:w-9")} aria-label={`Email ${p.name}`} onClick={onEmail}>
+          <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`Email ${p.name}`} onClick={onEmail}>
             <Mail aria-hidden />
           </button>
         ) : null}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:w-9")} aria-label={`More for ${p.name}`} disabled={busy}>
+            <button type="button" className={cn(btn.ghost, "w-11 px-0 lg:pointer-fine:w-9")} aria-label={`More for ${p.name}`} disabled={busy}>
               {busy ? <Loader2 className="animate-spin" aria-hidden /> : <MoreHorizontal aria-hidden />}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-52">
             {hideContact ? null : (
-              <DropdownMenuItem asChild className="min-h-11 lg:min-h-9">
+              <DropdownMenuItem asChild className="min-h-11 lg:pointer-fine:min-h-9">
                 <Link href={`/admin/people/${p.key}`}>Open record</Link>
               </DropdownMenuItem>
             )}
             {compact && link ? (
-              <DropdownMenuItem asChild className="min-h-11 lg:min-h-9">
+              <DropdownMenuItem asChild className="min-h-11 lg:pointer-fine:min-h-9">
                 <a href={link} target="_blank" rel="noopener noreferrer" onClick={() => canWrite && void logWhatsApp([p.email], "Opened WhatsApp")}>
                   WhatsApp
                 </a>
               </DropdownMenuItem>
             ) : null}
             {compact && canWrite ? (
-              <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={onEmail} disabled={noEmail}>
+              <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={onEmail} disabled={noEmail}>
                 {noEmail ? ASK_EMAIL : "Email"}
               </DropdownMenuItem>
             ) : null}
             {p.phone && !hideContact ? (
-              <DropdownMenuItem asChild className="min-h-11 lg:min-h-9">
+              <DropdownMenuItem asChild className="min-h-11 lg:pointer-fine:min-h-9">
                 <a href={tel}>Call</a>
               </DropdownMenuItem>
             ) : null}
             {canWrite ? (
               <>
                 {hideContact ? null : <DropdownMenuSeparator />}
-                <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => setDlg("note")}>Add a note</DropdownMenuItem>
-                <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => setDlg("stage")}>Move stage</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("note")}>Add a note</DropdownMenuItem>
+                <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("stage")}>Move stage</DropdownMenuItem>
                 {!hasJoined(p) ? (
-                  <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => setDlg("invite")} disabled={noEmail}>
+                  <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("invite")} disabled={noEmail}>
                     {noEmail ? `Invite: ${ASK_EMAIL.toLowerCase()}` : p.inviteSentAt ? "Send the invite again" : "Send invite"}
                   </DropdownMenuItem>
                 ) : null}
                 {p.paidAt ? (
-                  <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => void run(() => markPaid(p.email, false), "Marked not paid.", { paidAt: null, paidAmount: null }, "Still marked paid.")}>Mark not paid</DropdownMenuItem>
+                  <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => void run(() => markPaid(p.email, false), "Marked not paid.", { paidAt: null, paidAmount: null }, "Still marked paid.")}>Mark not paid</DropdownMenuItem>
                 ) : (
-                  <DropdownMenuItem className="min-h-11 lg:min-h-9" onSelect={() => setDlg("paid")}>Mark paid</DropdownMenuItem>
+                  <DropdownMenuItem className="min-h-11 lg:pointer-fine:min-h-9" onSelect={() => setDlg("paid")}>Mark paid</DropdownMenuItem>
                 )}
               </>
             ) : null}
@@ -601,7 +601,7 @@ export function QuickActions({
           {dlg === "note" ? (
             <label className="flex flex-col gap-1.5">
               <span className="type-small font-semibold">Note</span>
-              <textarea rows={4} value={text} maxLength={4000} onChange={(e) => setText(e.target.value)} className={cn(control, "h-auto min-h-24 w-full py-2 leading-normal lg:h-auto")} />
+              <textarea rows={4} value={text} maxLength={4000} onChange={(e) => setText(e.target.value)} className={cn(control, "h-auto min-h-24 w-full py-2 leading-normal lg:pointer-fine:h-auto")} />
             </label>
           ) : null}
           {dlg === "stage" ? (
@@ -672,7 +672,7 @@ function WhatsAppLinks({ people, onClose }: { people: Person[]; onClose: () => v
         </DialogHeader>
         <label className="flex flex-col gap-1.5">
           <span className="type-small font-semibold">Message</span>
-          <textarea rows={3} value={msg} maxLength={1000} onChange={(e) => setMsg(e.target.value)} className={cn(control, "h-auto min-h-20 w-full py-2 leading-normal lg:h-auto")} />
+          <textarea rows={3} value={msg} maxLength={1000} onChange={(e) => setMsg(e.target.value)} className={cn(control, "h-auto min-h-20 w-full py-2 leading-normal lg:pointer-fine:h-auto")} />
         </label>
         {without ? <p className="type-small text-muted-foreground">{without} without a usable phone number: left out.</p> : null}
         <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">

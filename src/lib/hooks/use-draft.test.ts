@@ -132,6 +132,53 @@ describe("useDraft", () => {
     vi.useRealTimers();
   });
 
+  it("settle forgets a sent draft but leaves the words, and keeps words typed after the send", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useDraft("s"));
+    act(() => void vi.advanceTimersByTime(0));
+    act(() => result.current.setValue("sent"));
+    act(() => result.current.settle("sent"));
+    expect(result.current.value).toBe("sent");
+    expect(window.localStorage.getItem("draft:s")).toBeNull();
+    act(() => result.current.setValue("sent, and more"));
+    act(() => result.current.settle("sent"));
+    expect(window.localStorage.getItem("draft:s")).toBe("sent, and more");
+    vi.useRealTimers();
+  });
+
+  it("saved words it starts from are not a draft until they are edited", () => {
+    vi.useFakeTimers();
+    const { result } = renderHook(() => useDraft("i", "from the server"));
+    act(() => void vi.advanceTimersByTime(0));
+    expect(window.localStorage.getItem("draft:i")).toBeNull();
+    act(() => result.current.setValue("edited"));
+    expect(window.localStorage.getItem("draft:i")).toBe("edited");
+    act(() => result.current.setValue("from the server"));
+    expect(window.localStorage.getItem("draft:i")).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it("an admin draft goes 14 days after its last change; opening it does not make it younger", () => {
+    const DAY = 24 * 60 * 60 * 1000;
+    vi.useFakeTimers({ now: 0 });
+    const open = () => {
+      const h = renderHook(() => useDraft("admin-reply:a1:doubt:d1"));
+      act(() => void vi.advanceTimersByTime(0));
+      return h;
+    };
+    const first = open();
+    act(() => first.result.current.setValue("a reply"));
+    first.unmount();
+    vi.setSystemTime(13 * DAY);
+    const again = open();
+    expect(again.result.current.value).toBe("a reply");
+    again.unmount();
+    vi.setSystemTime(14 * DAY);
+    expect(open().result.current.value).toBe("");
+    expect(window.localStorage.length).toBe(0);
+    vi.useRealTimers();
+  });
+
   it("clearDraft removes a stored draft by key", () => {
     window.localStorage.setItem("draft:gone", "x");
     clearDraft("gone");

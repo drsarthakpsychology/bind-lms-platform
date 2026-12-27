@@ -90,7 +90,7 @@ export function FactsDesk({ data: first, actions }: { data: SiteFactsAdmin; acti
                       {write ? (
                         <span className="flex shrink-0 flex-wrap gap-2">
                           {f.before ? (
-                            <button type="button" disabled={busy} className={cn(btn.ghost, "h-auto min-h-11 max-w-64 whitespace-normal py-1 text-left lg:min-h-9")} onClick={() => void send(actions.undo({ key: k, rev: f.rev }), "The value before is back.")}>
+                            <button type="button" disabled={busy} className={cn(btn.ghost, "h-auto min-h-11 max-w-64 whitespace-normal py-1 text-left lg:pointer-fine:min-h-9")} onClick={() => void send(actions.undo({ key: k, rev: f.rev }), "The value before is back.")}>
                               {`Undo, back to: ${siteValueWords(k, f.before).slice(0, 60)}`}
                             </button>
                           ) : null}

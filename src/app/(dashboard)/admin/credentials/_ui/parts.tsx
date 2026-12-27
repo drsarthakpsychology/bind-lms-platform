@@ -16,7 +16,7 @@ import { control } from "../../_v2/kit";
 /** A text field, full width. */
 export const field = cn(control, "w-full");
 /** A multi-line field. */
-export const area = cn(control, "h-auto min-h-24 w-full py-2 leading-normal lg:h-auto");
+export const area = cn(control, "h-auto min-h-24 w-full py-2 leading-normal lg:pointer-fine:h-auto");
 /** Field label. */
 export const label = "mb-1.5 block type-small font-semibold";
 
@@ -30,7 +30,7 @@ export function ChoiceLinks({ label: name, options, current }: { label: string; 
           href={o.href}
           aria-current={o.id === current ? "page" : undefined}
           className={cn(
-            "inline-flex min-h-11 items-center rounded-md px-3 type-small outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring lg:min-h-9",
+            "inline-flex min-h-11 items-center rounded-md px-3 type-small outline-none transition-colors duration-[var(--ds-state)] ease-[var(--ds-ease)] focus-visible:ring-2 focus-visible:ring-ring lg:pointer-fine:min-h-9",
             o.id === current ? "bg-[var(--ds-tint)] font-bold text-foreground" : "font-semibold text-muted-foreground hover:text-foreground",
           )}
         >
@@ -125,7 +125,7 @@ export function StudentFinder({
 /** A removable person in a picked list. */
 export function RemoveButton({ name, onClick, disabled }: { name: string; onClick: () => void; disabled?: boolean }) {
   return (
-    <button type="button" aria-label={`Remove ${name}`} disabled={disabled} onClick={onClick} className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-[var(--ds-tint)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 lg:size-9">
+    <button type="button" aria-label={`Remove ${name}`} disabled={disabled} onClick={onClick} className="inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-[var(--ds-tint)] hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 lg:pointer-fine:size-9">
       <X className="size-4" aria-hidden />
     </button>
   );
