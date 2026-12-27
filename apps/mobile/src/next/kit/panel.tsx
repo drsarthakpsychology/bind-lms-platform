@@ -1,10 +1,11 @@
 import * as React from "react";
-import { BackHandler, Platform, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
+import { useBack } from "./back";
 import { Button, Quiet } from "./button";
 import { Card, Row, type RowProps } from "./card";
 import { Above, useKeyboardHeight } from "./host";
@@ -15,29 +16,6 @@ import { CLOSE_KEYS, RevealContext, Round, type Reveal } from "./page";
 import { T } from "./text";
 import { GLIDE, gutter } from "./tokens";
 import { Press } from "./touch";
-
-/** Closes the panel in front with the phone's Back, before the page hears of it. */
-export function useBack(on: boolean, close: () => void): void {
-  const fn = React.useRef(close);
-  React.useEffect(() => {
-    fn.current = close;
-  });
-  React.useEffect(() => {
-    if (!on) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      fn.current();
-      return true;
-    });
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") fn.current();
-    };
-    if (Platform.OS === "web") window.addEventListener("keydown", key);
-    return () => {
-      sub.remove();
-      if (Platform.OS === "web") window.removeEventListener("keydown", key);
-    };
-  }, [on]);
-}
 
 export type PanelProps = { open: boolean; onClose: () => void; title: string; children?: React.ReactNode; foot?: React.ReactNode; testID?: string; gap?: number };
 /** Slides up from below for a quick choice, a filter or a yes. Bigger work gets a page. */

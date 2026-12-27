@@ -11,7 +11,7 @@ import { TOPICS } from "@/calls/words";
 import { talkCalls, useAsked, useAudience, useStudentMail, useThread } from "@/next/api/messages";
 import { Avatar, Badge, BlueCard, Button, Beside, Card, Empty, Field, Group, Icon, KeyValue, Load, Notice, open, Options, Panel, Quiet, Round, Row, say, Screen, Segmented, Stack, T, Ticks, useLook } from "@/next/kit";
 import { gutter, radius } from "@/next/kit/tokens";
-import { goBack } from "@/next/nav/open";
+import { goBack, leaveTo } from "@/next/nav/open";
 import { answer, archive, callCancel, callDone, callMissed, isAway, leaveReport, removeUpdate, showTalk, typedKey, useReopen, wayStore } from "./act";
 import { HidePanel } from "./hide-panel";
 import { PutOffPanel } from "./put-off";
@@ -23,9 +23,11 @@ import { clockOf, dayIn, dayWords, midDay, phoneWords } from "./when";
 
 /** Read it, answer it, the next one comes. */
 export function ConversationPage() {
-  const p = useLocalSearchParams<{ id: string; one?: string }>();
+  const p = useLocalSearchParams<{ id: string; one?: string; from?: string }>();
   // Chosen from a list, there or among the other questions of this student: after the answer that list is there again.
-  const [one, setOne] = React.useState(p.one === "1");
+  const [one, setOne] = React.useState(p.one === "1" || p.from === "notice");
+  // From a notice of the phone there is no list behind this page: the answer leads to it.
+  const home = () => (p.from === "notice" ? leaveTo("/admin/messages") : goBack("/admin/messages"));
   const [at, setAt] = React.useState(String(p.id ?? ""));
   const { q, talks: open1 } = useTalks();
   // A student's page opens this one with the number of the student: then it is everything with that person.
@@ -46,7 +48,7 @@ export function ConversationPage() {
     const n = one ? undefined : left[0];
     if (!n) {
       setLeaving(true);
-      return goBack("/admin/messages");
+      return home();
     }
     show(n.key);
   };
@@ -55,7 +57,7 @@ export function ConversationPage() {
   if (!t || (isAway(gone, t) && !leaving)) {
     const known = refOf(at);
     // A notice can open a doubt that is not in the list yet: ask for it by itself.
-    if (q.data && !t && !audience.isLoading && (known.kind === null || known.kind === "doubt" || known.kind === "concern")) return <Alone key={at} refId={known.ref} choose={choose} />;
+    if (q.data && !t && !audience.isLoading && (known.kind === null || known.kind === "doubt" || known.kind === "concern")) return <Alone key={at} refId={known.ref} choose={choose} home={home} />;
     return (
       <Screen title="Conversation" back="/admin/messages" testID="conversation">
         <Load q={q} skeleton="card" what="this conversation">
@@ -172,13 +174,13 @@ function AlsoAsked({ t, talks, choose }: { t: Talk; talks: Talk[]; choose: (key:
 }
 
 /** A doubt that only its number is known of. */
-function Alone({ refId, choose }: { refId: string; choose: (key: string) => void }) {
+function Alone({ refId, choose, home }: { refId: string; choose: (key: string) => void; home: () => void }) {
   const q = useThread(refId);
   const d = q.data;
   const t: Talk | null = d
     ? { key: `doubt.${d.id}`, ref: d.id, kind: d.kind === "complaint" ? "concern" : "doubt", who: d.author, whoId: null, batch: null, title: d.kind === "complaint" ? "Private concern" : d.title, line: "", at: d.createdAt, state: d.status === "hidden" ? "hidden" : "waiting", wrong: !!d.place?.wrong, again: false, place: d.place ?? null, same: [] }
     : null;
-  if (t) return <Reading t={t} left={0} next={() => goBack("/admin/messages")} one choose={choose} />;
+  if (t) return <Reading t={t} left={0} next={home} one choose={choose} />;
   return (
     <Screen title="Conversation" back="/admin/messages" testID="conversation">
       <Load q={q} skeleton="card" what="this conversation">

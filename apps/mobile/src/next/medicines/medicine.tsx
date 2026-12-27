@@ -6,7 +6,7 @@ import { ApiFailure } from "@/api/errors";
 import { haptic } from "@/lib/haptics";
 import { createStore } from "@/lib/store";
 import { Beside, Button, Card, DoseSteps, Empty, Field, goBack, Lines, Load, open, Panel, Quiet, Round, Row, say, Screen, Search, Segmented, Stack, T, Tabs, useLook } from "@/next/kit";
-import { openTarget } from "@/nav/targets";
+import { openTarget } from "@/next/nav/target";
 import type { MedicinePage } from "@/practise/contract";
 import { searchMeds } from "@/library/meds";
 import { AskHere } from "@/next/learn/ask-here";

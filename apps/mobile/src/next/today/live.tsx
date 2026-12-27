@@ -42,8 +42,8 @@ function LiveCard({ l, d, front, lime }: { l: Live; d: TodayData; front: boolean
   return l.type === "opd" ? <Opd l={l} d={d} front={front} /> : <Session l={l} d={d} front={front} lime={lime} />;
 }
 const firsts = (list: Live["people"], most = 4) => names(list.map((p) => firstName(p.name)), most);
-/** "11:00": the huge time, without am and pm. */
-const big = (t: string) => `${Number(t.slice(0, 2)) % 12 || 12}:${t.slice(3, 5)}`;
+/** The huge time: "11 am". */
+const big = timeWords;
 
 function Opd({ l, d, front }: { l: Live; d: TodayData; front: boolean }) {
   const day = () => {

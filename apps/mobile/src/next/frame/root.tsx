@@ -1,16 +1,16 @@
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { useFonts } from "expo-font";
-import { Stack, router, usePathname, useSegments, type ErrorBoundaryProps } from "expo-router";
+import { Stack, router, useNavigationContainerRef, usePathname, useSegments, type ErrorBoundaryProps } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as React from "react";
-import { StyleSheet, View } from "react-native";
+import { BackHandler, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { useTestMode } from "@/admin/test-side";
-import { useViewingAsStudent } from "@/admin/viewing";
+import { useViewingAsStudent, viewAsStore } from "@/admin/viewing";
 import { onRestored } from "@/api/lifecycle";
 import { noteRouteChange } from "@/api/prefetch";
 import { dropCachedAnswers, persistOptions, queryClient, useConfig } from "@/api/queries";
@@ -25,13 +25,18 @@ import { soundPlace } from "@/lib/sound";
 import { sweepFiles } from "@/lecture/held-files";
 import { AboveHost, GrowHost, KeyboardRoot, LookProvider, SayHost, useLook } from "@/next/kit";
 import { useShown } from "@/next/kit/motion";
-import { nextHref } from "@/next/nav/links";
+import { homeHref } from "@/nav/targets";
+import { noticeHref } from "@/next/nav/links";
+import { backFromLink, giveNav } from "@/next/nav/open";
+import { useLookEnds } from "@/next/nav/side";
 import { useGates } from "@/next/gates";
 import { loadLookChoice } from "@/next/settings/look-choice";
 import { usePreview } from "@/next/preview";
 import { installUndo } from "@/next/undo";
 import { usePushRouting } from "@/push";
 import "./ahead";
+import "./late-no";
+import { coverStore } from "./covered";
 import { CrashPage } from "./crash-page";
 import { PageStack } from "./stack";
 import { mustStore } from "./must";
@@ -79,6 +84,24 @@ function Watch({ onTop }: { onTop: (top: string | undefined) => void }): null {
     noteRouteChange();
   }, [path, segments]);
   React.useEffect(() => onTop(top), [top, onTop]);
+  const nav = useNavigationContainerRef();
+  React.useEffect(() => {
+    giveNav(nav as unknown as Parameters<typeof giveNav>[0]);
+    return () => giveNav(null);
+  }, [nav]);
+  useLookEnds(top);
+  // Android's Back on a page that a notice or a link opened alone: to the page it belongs to, not out of the app.
+  const at = React.useRef(path);
+  React.useEffect(() => {
+    at.current = path;
+  }, [path]);
+  React.useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      const s = session.store.get();
+      return s.phase === "ready" && backFromLink(at.current, viewAsStore.get().on ? "/home" : homeHref(s.me));
+    });
+    return () => sub.remove();
+  }, []);
   const must = mustStore.use((s) => s);
   const open = useSession((s) => s.phase) === "ready";
   React.useEffect(() => {
@@ -121,7 +144,7 @@ function Shell() {
   const booted = useSessionBoot(true);
   const [fonts, fontFault] = useFonts(FONTS);
   const ready = booted && (fonts || !!fontFault);
-  usePushRouting(nextHref);
+  usePushRouting(noticeHref);
   useNoticeRefresh();
   usePreview();
   const { phase, me } = useSession((s) => s);
@@ -132,6 +155,7 @@ function Shell() {
   const opening = useOpening(phase, top);
   const gate = useGates(opening);
   const on = gate.low ? null : gate.on;
+  React.useEffect(() => coverStore.set({ on: !!on }), [on]);
   useScreenshotRule({ phase, me, viewingAsStudent: viewAs, testStudent: test === "student" });
   const lock = cfg.data?.security?.lockAfterBackgroundSeconds;
   React.useEffect(() => {

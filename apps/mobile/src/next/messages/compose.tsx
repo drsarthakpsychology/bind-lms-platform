@@ -70,7 +70,7 @@ function Compose({ p }: { p: Params }) {
   React.useEffect(() => {
     void draftKept.read().then((d) => {
       if (d && p.kept) take(d);
-      else if (d?.to && (d.text || d.title)) setOld(d);
+      else if (d && (d.text || d.title)) setOld(d);
       setFound(true);
     });
   }, [p.kept]);
@@ -121,7 +121,7 @@ function Compose({ p }: { p: Params }) {
     return (
       <WhoPage
         key={step}
-        old={old ? { title: old.title || "without a title", open: () => (take(old), setOld(null), setStep("words")) } : null}
+        old={old ? { title: old.title || "without a title", open: () => (take(old), void draftKept.took(old), setOld(null), setStep("words")) } : null}
         start={step === "people" && to && "ids" in to && Array.isArray(to.ids) ? to.ids : null}
         onPick={(t) => {
           setPicked(t);

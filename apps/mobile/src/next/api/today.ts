@@ -10,7 +10,7 @@ import { liveWorks, useLive } from "@/lib/live";
 import { createStore } from "@/lib/store";
 import { toast } from "@/lib/toast";
 import { changed, type Action as Happened } from "@/next/connections";
-import { cannotUndo, later, undoStore } from "@/next/undo";
+import { cannotUndo, holdQuery, later, undoStore } from "@/next/undo";
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 if (process.env.EXPO_PUBLIC_API_MODE === "mock") require("@/next/mock/today");
@@ -259,7 +259,7 @@ export function answer(c: Card, a: CardAction, o: { word: string; note?: string;
     },
   });
 }
-const send = (a: CardAction, body: unknown) => (a.method === "PATCH" ? api.patch<Partial<TodayDecideResult> | null>(a.path, body) : api.post<Partial<TodayDecideResult> | null>(a.path, body));
+const send = (a: CardAction, body: unknown) => (a.method === "PATCH" ? api.patch<Partial<TodayDecideResult> | null>(a.path, body) : api.post<Partial<TodayDecideResult> | null>(a.path, body, a.undo === "hold" ? holdQuery() : undefined));
 
 /** Not in ten seconds but now: starting a session, deleting for good. Rejects with the reason. */
 export async function answerNow(c: Card, a: CardAction, fill?: Fill): Promise<void> {

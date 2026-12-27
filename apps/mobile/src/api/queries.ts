@@ -8,6 +8,7 @@ import type * as C from "./contract";
 import * as A from "./adapt";
 import * as K from "./adapt-core";
 import * as L from "./adapt-learn";
+import { afterRestart, noteUnsure } from "./resend";
 import { ApiFailure, retrySoon } from "./errors";
 import { cacheStorage } from "./cache-store";
 import { onWriteConflict } from "./client";
@@ -258,6 +259,21 @@ export const whenIdle: WhenIdle = (fn) => {
   return () => clearTimeout(t);
 };
 
+/** What the server keeps once, as it said last time. Needed at the next start before anything was asked. */
+const ONCE_KEY = "vibha.server.once";
+async function saidOnce(): Promise<string[]> {
+  try {
+    const v: unknown = JSON.parse((await cacheStorage.getItem(ONCE_KEY)) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+const noteOnce = (c: C.AppConfig): C.AppConfig => {
+  void cacheStorage.setItem(ONCE_KEY, JSON.stringify(Array.isArray(c?.writesOnce) ? c.writesOnce : [])).catch(() => undefined);
+  return c;
+};
+
 /**
  * Keeps the cache on the phone without holding up taps. A save is due at most every
  * SAVE_EVERY_MS (with the latest copy), and is then written in the next quiet moment, not in
@@ -295,6 +311,11 @@ export function createCachePersister(storage: Storage, key: string, every = SAVE
     if (!text) return undefined;
     const c = JSON.parse(text) as PersistedClient;
     if (!c?.clientState) return c;
+    if (c.clientState.mutations?.length) {
+      const { again, unsure } = afterRestart(c.clientState.mutations, await saidOnce());
+      c.clientState.mutations = again;
+      noteUnsure(unsure);
+    }
     if (shape !== undefined && c.buster !== shape) return { ...c, buster: shape, clientState: { ...c.clientState, queries: [] } };
     return keep && c.clientState.queries ? { ...c, clientState: { ...c.clientState, queries: c.clientState.queries.filter(keep) } } : c;
   };
@@ -378,8 +399,9 @@ export const persistOptions = {
   buster: CACHE_SHAPE,
   dehydrateOptions: {
     shouldDehydrateQuery: (q: { queryKey: readonly unknown[]; state: { status: string } }) => q.state.status === "success" && keepable(q),
-    // Queued writes still waiting for the internet are kept on the phone and sent after a restart.
-    shouldDehydrateMutation: (m: { options: { mutationKey?: readonly unknown[] }; state: { isPaused: boolean } }) => m.state.isPaused && m.options.mutationKey?.[0] === "write",
+    // Queued writes that have no answer yet are kept on the phone and sent after a restart: those waiting for the
+    // internet, and those on their way on a slow connection. Which of these are sent again: src/api/resend.ts.
+    shouldDehydrateMutation: (m: { options: { mutationKey?: readonly unknown[] }; state: { isPaused: boolean; status?: string } }) => (m.state.isPaused || m.state.status === "pending") && m.options.mutationKey?.[0] === "write",
   },
 };
 
@@ -481,7 +503,7 @@ export const CHECKPOINT_KEEP_MS = 5 * MIN;
  * the medicine library. A screen that opens on a fresh copy does not call the server.
  */
 export const qo = {
-  config: () => queryOptions({ queryKey: keys.config, queryFn: () => api.get<C.AppConfig>("/config", { auth: false }), staleTime: 10 * MIN }),
+  config: () => queryOptions({ queryKey: keys.config, queryFn: async () => noteOnce(await api.get<C.AppConfig>("/config", { auth: false })), staleTime: 10 * MIN }),
   home: () => queryOptions({ queryKey: keys.home, queryFn: async () => K.homeView(await api.get<unknown>("/home")) }),
   courses: () => queryOptions({ queryKey: keys.courses, queryFn: async () => L.courseListView(await api.get<unknown>("/courses")), staleTime: 2 * MIN }),
   course: (id: string) => queryOptions({ queryKey: keys.course(id), queryFn: async () => L.courseDetailView(await api.get<unknown>(`/courses/${enc(id)}`)), enabled: id.length > 0, staleTime: 2 * MIN }),

@@ -135,7 +135,7 @@ describe("identify: which session, and where I stand", () => {
     const afterIn = choicesFor({ in_at: "2026-11-16T03:32:00Z", out_at: null });
     expect(afterIn).toMatchObject({ state: "in", in: { allowed: false, reason: "You are already IN since 9:02 am." }, out: { allowed: true, reason: null } });
     const done = choicesFor({ in_at: "2026-11-16T03:32:00Z", out_at: "2026-11-16T06:30:00Z" });
-    expect(done).toMatchObject({ state: "out", in: { allowed: false, reason: "You marked IN at 9:02 am." }, out: { allowed: false, reason: "You marked OUT at 12:00 pm." } });
+    expect(done).toMatchObject({ state: "out", in: { allowed: false, reason: "You marked IN at 9:02 am." }, out: { allowed: false, reason: "You marked OUT at 12 pm." } });
     expect(clockAt("2026-11-15T18:35:00Z")).toBe("12:05 am");
   });
 
@@ -183,7 +183,7 @@ describe("identify: which session, and where I stand", () => {
     const late = await ident(T.student);
     expect(late.status).toBe(409);
     expect(late.error!.details!.reason).toBe("closed");
-    expect(late.error!.message).toBe("Marking for Case formulation closed at 11:00 am. Ask the admin to mark you.");
+    expect(late.error!.message).toBe("Marking for Case formulation closed at 11 am. Ask the admin to mark you.");
     expect(rows()).toHaveLength(0);
   });
 });

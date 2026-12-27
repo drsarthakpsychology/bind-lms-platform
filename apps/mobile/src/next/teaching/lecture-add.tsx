@@ -6,7 +6,7 @@ import { sizeWords } from "@/admin/lecture-upload";
 import { defaultSummary, useTaskDefault } from "@/admin/task-editor";
 import { useSession } from "@/auth";
 import { useLectures } from "@/next/api/teaching";
-import { Button, Card, Counter, Empty, Field, goBack, Group, Notice, open, Picker, Quiet, Row, say, Screen, T, Toggle, useLook } from "@/next/kit";
+import { AskLeave, Button, Card, Counter, Empty, Field, goBack, Group, Notice, open, Picker, Quiet, Row, say, Screen, T, Toggle, useLook } from "@/next/kit";
 import { View } from "react-native";
 import { useMay } from "./shared";
 import { pickVideo, saveLecture, shareWords, startUpload, stopUpload, titleOf, tryAgain, uploadStore } from "./uploads";
@@ -103,6 +103,7 @@ export function LectureAdd() {
         <Field label="Notes" value={notes} onChange={setNotes} lines={3} hint="What it is about, pages to read" keep="lecture-new-notes" />
         {usual.data ? <Row icon="paper" title="The task" sub={defaultSummary(usual.data.value)} end={<Quiet onPress={() => open("/admin/lecture/usual/task")}>Change</Quiet>} /> : null}
       </Group>
+      <AskLeave on={!!notes.trim() || (!!title.trim() && (!up || title !== titleOf(up.video.name)))} home="/admin/lectures" />
     </Screen>
   );
 }

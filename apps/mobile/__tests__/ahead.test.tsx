@@ -87,9 +87,9 @@ describe("the copy kept on the phone", () => {
 describe("queued writes", () => {
   it("go out at once when online", async () => {
     mockPost.mockResolvedValue({ ok: 1 });
-    await expect(W.queueWrite({ method: "POST", path: "/practise/records/blitz", body: { a: 1 } })).resolves.toEqual({ ok: 1 });
+    await expect(W.queueWrite({ method: "POST", path: "/practise/records/quiz", body: { a: 1 } })).resolves.toEqual({ ok: 1 });
     // Since round 17 every write also carries its own key (the same on every try), here the same as its clientId.
-    expect(mockPost).toHaveBeenCalledWith("/practise/records/blitz", { a: 1, clientId: expect.any(String) }, { key: expect.any(String) });
+    expect(mockPost).toHaveBeenCalledWith("/practise/records/quiz", { a: 1, clientId: expect.any(String) }, { key: expect.any(String) });
     const [, body, opts] = mockPost.mock.calls[0] as [string, { clientId: string }, { key: string }];
     expect(opts.key).toBe(body.clientId);
   });
@@ -99,13 +99,13 @@ describe("queued writes", () => {
     try {
       O.markOffline();
       mockPost.mockResolvedValue({ done: true });
-      const sent = W.queueWrite({ method: "POST", path: "/wall/reactions", body: { postId: "p1", reaction: "heart" }, scope: "wall-react" });
+      const sent = W.queueWrite({ method: "PUT", path: "/study/marks", body: { postId: "p1", reaction: "heart" }, scope: "wall-react" });
       await flush();
       expect(mockPost).not.toHaveBeenCalled();
       expect(W.waitingWrites()).toBe(1);
       O.markOnline();
       await expect(sent).resolves.toEqual({ done: true });
-      expect(mockPost).toHaveBeenCalledWith("/wall/reactions", { postId: "p1", reaction: "heart" }, { key: expect.any(String) });
+      expect(mockPost).toHaveBeenCalledWith("/study/marks", { postId: "p1", reaction: "heart" }, { key: expect.any(String) });
     } finally {
       off();
     }
@@ -113,7 +113,7 @@ describe("queued writes", () => {
 
   it("are refused only by a real answer (the screen can undo)", async () => {
     mockPost.mockRejectedValue(new ApiFailure("bad_request", "no", 400));
-    await expect(W.queueWrite({ method: "POST", path: "/x" })).rejects.toMatchObject({ code: "bad_request" });
+    await expect(W.queueWrite({ method: "POST", path: "/doubts" })).rejects.toMatchObject({ code: "bad_request" });
     expect(mockPost).toHaveBeenCalledTimes(1);
   });
 });

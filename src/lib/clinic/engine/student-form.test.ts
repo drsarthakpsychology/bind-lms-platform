@@ -41,7 +41,7 @@ describe("Cohort 2 live state", () => {
   });
 
   it("date and time: open to the exact minute, locked right after (India time)", () => {
-    const raw = { choices_lock_on: "2026-12-25", choices_lock_at: "2026-12-25T12:30:00+00:00" }; // 6:00 pm India
+    const raw = { choices_lock_on: "2026-12-25", choices_lock_at: "2026-12-25T12:30:00+00:00" }; // 6 pm India
     expect(answerLocked(raw, instant("2026-12-25", "18:00"), true)).toBe(false);
     expect(answerLocked(raw, instant("2026-12-25", "18:00") + 1, true)).toBe(true);
     expect(answerLocked(raw, instant("2026-12-25", "18:01"), true)).toBe(true);

@@ -95,6 +95,8 @@ export const sessionPatchSchema = z.object({
   note: text(500).nullable().optional(),
   status: z.enum(["scheduled", "cancelled"]).optional(),
   notify: z.boolean().optional(),
+  /** This change is for every week from now on: students get one notice that says so. */
+  weekly: z.boolean().optional(),
 });
 export const dayNoteSchema = z.object({ cohortId: uuid, date, note: text(500) });
 export const manualMarkSchema = z.object({ userId: uuid, direction: z.enum(["in", "out", "clear"]), at: z.string().datetime({ offset: true }).optional(), note: text(300).optional() });

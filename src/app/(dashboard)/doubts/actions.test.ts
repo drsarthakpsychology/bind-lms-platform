@@ -67,6 +67,16 @@ beforeEach(() => {
   h.duplicate = false;
 });
 
+describe("a long question with an emoji", () => {
+  it("is saved without half an emoji in it, which the database refuses", async () => {
+    const r = await askDoubt({ title: `${"a".repeat(190)}\uD83D...`, body: `${"b".repeat(4999)}\u{1F600} and more` });
+    expect(r.error).toBeNull();
+    const row = h.inserted[0] as { title: string; body: string };
+    expect(row.title).toBe(`${"a".repeat(190)}...`);
+    expect(row.body).toBe("b".repeat(4999));
+  });
+});
+
 describe("Doubts switched off for a student", () => {
   it("refuses every write and checks the /doubts gate", async () => {
     h.blocked = true;

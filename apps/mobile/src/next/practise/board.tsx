@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { messageOf } from "@/api/errors";
 import { boardKey, hideMyName, useBoard, type Board, type BoardPerson } from "@/next/api/practise";
 import { BoardFace } from "@/next/me/character";
-import { BlueCard, Blocks, Button, Card, Empty, font, Group, lifted, Load, open, Panel, Quiet, radius, Room, Row, say, Screen, Stack, T, Tabs, Toggle, useLook, useRoom } from "./kit";
+import { Blocks, BlueCard, Button, Card, Empty, font, Group, lifted, Load, openTab, Panel, Quiet, radius, Room, Row, say, Screen, Stack, T, Tabs, Toggle, useLook, useRoom } from "./kit";
 import { nth } from "./home";
 
 type Tab = "week" | "improved" | "all";
@@ -59,7 +59,7 @@ function Mine({ b, onHow }: { b: Board; onHow: () => void }) {
         <Blocks kind="points" of={20} done={Math.round((b.me.week / Math.max(1, b.me.max)) * 20)} label={`${b.me.week} of ${b.me.max} points`} />
         <T v="lead">{`of ${b.me.max} points. ${b.me.allTime} since you started.`}</T>
       </View>
-      <Button icon="game" onPress={() => open("/practise")} testID="earn">
+      <Button icon="game" onPress={() => openTab("/practise")} testID="earn">
         Get more points
       </Button>
       <Quiet icon="info" onPress={onHow} testID="how-points">

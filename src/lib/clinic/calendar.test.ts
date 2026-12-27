@@ -77,7 +77,7 @@ describe("calendar: edit and undo", () => {
     const p = editPatch(before, d);
     expect(p).toEqual({ date: "2026-12-23", start: "11:00", place: "Room 2", cohortIds: ["c1", "c2"] });
     expect(undoPatch(before, p)).toEqual({ date: "2026-12-22", start: "10:00", place: "Room 1", cohortIds: ["c1"] });
-    expect(editedLine(p, { date: "2026-12-23", start: "11:00", end: "12:00" })).toBe("Moved to Wednesday 23 December, 11:00 to 12:00.");
+    expect(editedLine(p, { date: "2026-12-23", start: "11:00", end: "12:00" })).toBe("Moved to Wednesday 23 December, 11 am to 12 pm.");
     expect(editPatch(before, draftOf(before))).toEqual({});
     expect(editedLine({ title: "x" }, before)).toBe("Saved.");
   });

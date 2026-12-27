@@ -9,7 +9,7 @@ import { keys, useModule, useSection } from "@/api/queries";
 import { haptic } from "@/lib/haptics";
 import { useQuietFeel } from "@/lib/quiet";
 import { has, useLines } from "@/next/api/learn";
-import { Badge, Beside, BlueCard, Button, Burst, Card, Field, forgetField, Group, Load, open, Panel, Press, Quiet, Round, Row, say, Screen, T, useLook } from "@/next/kit";
+import { Badge, Beside, BlueCard, Button, Burst, Card, Field, forgetField, Group, leaveTo, Load, open, Panel, Press, Quiet, Round, Row, say, Screen, T, useLook } from "@/next/kit";
 import { studyKey } from "@/screens/doubts/place";
 import { plainText } from "@/study/inline";
 import { saveMark } from "@/study/marks";
@@ -269,7 +269,7 @@ function NextStep({ d, moduleId, go }: { d: SectionContent; moduleId: string; go
       Read on
     </Button>
   ) : (
-    <Button icon="list" onPress={() => go(`/study/${enc(moduleId)}`)}>
+    <Button icon="list" onPress={() => leaveTo(`/study/${enc(moduleId)}`)}>
       Back to the subject
     </Button>
   );

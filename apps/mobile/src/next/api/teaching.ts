@@ -15,11 +15,12 @@ import { cohortLecturesFrom, learningFrom } from "@/admin/live";
 import { lessonsFrom, opsCalls } from "@/admin/ops";
 import { readAssignOptions, readAssignResult } from "@/clinic/online";
 import { keepWhileTyping } from "@/api/choice";
+import { SLOW_JOB_TIMEOUT_MS } from "@/api/client";
 import { ApiFailure } from "@/api/errors";
 import { api } from "@/auth";
 import { adminClinicCalls, cohortStore } from "@/clinic/api";
 import type { EditPatch } from "@/clinic/calendar";
-import type { AdminSession, AdminSessionDetail, OneOffDraft, SlotDraft } from "@/clinic/contract";
+import type { AdminSession, AdminSessionDetail, OneOffDraft } from "@/clinic/contract";
 import * as S from "@/clinic/safe";
 import { chooseBatch } from "./focus";
 
@@ -175,35 +176,13 @@ export const sessionCalls = {
   /** Start was pressed by mistake: nobody was told yet and nobody is in. */
   undoStart: (id: string) => api.post<unknown>(`/clinic/admin/sessions/${enc(id)}/tracking`, { action: "undo_start" }),
 };
-const dayPlus = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 /**
- * "This and all coming ones". The weekly pattern alone changes nothing that is made already (weeks ahead), so every
- * coming session of it is changed too, each only in what he changed. The first and last day of the pattern stay.
- * Students get one notice, for the session he opened. A second try after a fault goes on where it stopped.
+ * "This and all coming ones", done by the server in one press: the plan, every session still to come, and one notice.
+ * One that is over or cancelled stays as it was. A second try after a fault finishes what was left.
  */
-export async function changeSeries(was: AdminSession, to: { date: string; slot: Omit<SlotDraft, "validFrom" | "validTo">; change: (W.ClinicSessionPatch | EditPatch) & { sort?: Sort }; tell: boolean }): Promise<number> {
-  const cohort = was.cohortIds[0];
-  const slot = arr(obj(await get("/clinic/admin/timetable", { cohort })).slots).map(S.slot).find((s) => s.id === was.slotId);
-  if (!slot) throw new ApiFailure("not_found", "The weekly plan of this session is gone. Change only this day.", 404);
-  await adminClinicCalls.editSlot(slot.id, { ...to.slot, validFrom: slot.validFrom ?? null, validTo: slot.validTo ?? null });
-  const from = was.date < to.date ? was.date : to.date;
-  const list = S.sessionMonth(await get("/clinic/admin/sessions", { cohort, from, to: dayPlus(from, 370) })).filter((s) => s.slotId === slot.id && s.status !== "cancelled" && (s.id === was.id || s.date >= was.date)).sort((a, b) => Number(b.id === was.id) - Number(a.id === was.id) || a.date.localeCompare(b.date));
-  const weekday = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay();
-  const by = Math.round((Date.parse(to.date) - Date.parse(was.date)) / 86_400_000) % 7;
-  const { date: _day, ...change } = to.change;
-  let done = 0;
-  for (const s of list) {
-    // A session that was moved to another weekday by itself keeps its day.
-    const date = by && weekday(s.date) === weekday(was.date) ? dayPlus(s.date, by) : null;
-    try {
-      await sessionCalls.editWith(s.id, { ...change, ...(date ? { date } : {}) }, to.tell && s.id === was.id);
-      done++;
-    } catch (e) {
-      throw new ApiFailure(e instanceof ApiFailure ? e.code : "server_error", `${done} of ${list.length} are changed. Press Save again for the others. ${e instanceof ApiFailure ? e.message : ""}`.trim(), e instanceof ApiFailure ? e.status : 500);
-    }
-  }
-  if (cohort) await sessionCalls.apply(cohort);
-  return done;
+export async function changeSeries(id: string, change: (W.ClinicSessionPatch | EditPatch) & { sort?: Sort }, tell: boolean): Promise<{ from: string; changed: number; told: number }> {
+  const r = obj(await api.post<unknown>(`/clinic/admin/sessions/${enc(id)}/series`, { ...change, notify: tell }, { timeoutMs: SLOW_JOB_TIMEOUT_MS }));
+  return { from: str(r.from), changed: num(r.changed), told: num(r.told) };
 }
 /** The clash with another session, in the server's words, or null when it is another fault. */
 export const clashOf = (e: unknown): string | null => (e instanceof ApiFailure && e.code === "conflict" && e.details.reason === "overlap" ? e.message : null);

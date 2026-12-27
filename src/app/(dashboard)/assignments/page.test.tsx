@@ -23,7 +23,7 @@ describe("Assignments page", () => {
     expect(order.every((i) => i >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(html.indexOf("Lecture 5")).toBeLessThan(html.indexOf("Lecture 2"));
-    expect(html).toContain("Due 16 Dec, 6:00 pm");
+    expect(html).toContain("Due 16 Dec, 6 pm");
     expect(html).toContain("Sent late");
     expect(html).toContain('href="/courses/c1/lessons/L4?tab=assignment"');
     expect(html).not.toMatch(/[–—]/);

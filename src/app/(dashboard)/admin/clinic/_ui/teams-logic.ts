@@ -1,3 +1,4 @@
+import { timeWords } from "@/lib/times";
 import type { ClinicScheduleSync } from "@/lib/app-api/contract";
 
 /** Plain words for the OPD teams screens (no React, so tests read them directly). */
@@ -6,11 +7,7 @@ export const WEEKDAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] a
 export const WEEKDAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] as const;
 
 /** "11:00" as "11 am", "14:00" as "2 pm", "17:30" as "5:30 pm". */
-export function clock12(t: string): string {
-  const [h = 0, m = 0] = t.split(":").map(Number);
-  const h12 = h % 12 || 12;
-  return `${h12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`;
-}
+export const clock12 = timeWords;
 
 /** What an automatic schedule update did, in one line (null when nothing changed). */
 export function scheduleSyncLine(s: ClinicScheduleSync | null): string | null {

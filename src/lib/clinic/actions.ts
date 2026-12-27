@@ -159,6 +159,9 @@ export async function clinicCreateSession(input: unknown) {
 export async function clinicPatchSession(sessionId: string, input: unknown) {
   return run("super", (p) => admin.patchSession(clinicDb(), id(sessionId), parse(s.sessionPatchSchema, input), p.id, Date.now()), "clinic-admin");
 }
+export async function clinicChangeSeries(sessionId: string, input: unknown) {
+  return run("super", (p) => admin.changeSeries(clinicDb(), id(sessionId), parse(s.sessionPatchSchema, input), p.id, Date.now()), "clinic-admin");
+}
 export async function clinicRemoveSession(sessionId: string) {
   return run("super", (p) => admin.removeSession(clinicDb(), id(sessionId), p.id, Date.now()), "clinic-admin");
 }

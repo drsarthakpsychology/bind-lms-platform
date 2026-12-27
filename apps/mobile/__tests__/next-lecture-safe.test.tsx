@@ -13,6 +13,7 @@ import { api } from "@/auth";
 import { config } from "@/lib/config";
 import { LecturePlayer, type Playback, type PlayerControl, type PlayerSkin } from "@/lecture/stream";
 import { usePdf } from "@/lecture/use-pdf";
+import { coverStore } from "@/next/frame/covered";
 import { SKIN } from "@/next/learn/player";
 import { AboveHost } from "@/next/kit";
 import { MaterialBody } from "@/screens/lecture/material";
@@ -126,11 +127,19 @@ describe("files", () => {
     await fireEvent.press(screen.getByTestId("file-full"));
     expect(screen.getByTestId("file-fills")).toBeTruthy();
     expect(screen.getAllByTestId("video-view")).toHaveLength(1);
+    // The moving name is on the picture, also in full screen.
+    expect(screen.getAllByTestId("watermark", { includeHiddenElements: true })).toHaveLength(1);
     expect(screen.getByTestId("video-view").props.fullscreenOptions).toEqual({ enable: false });
     await fireEvent.press(screen.getByTestId("file-full-close"));
     expect(screen.queryByTestId("file-fills")).toBeNull();
     await act(async () => void (mockNoisy.forEach((f) => f())));
     expect(p.pause).toHaveBeenCalled();
+    expect(screen.getAllByTestId("watermark", { includeHiddenElements: true })).toHaveLength(1);
+    // The closed page comes over it: it stops too.
+    p.pause.mockClear();
+    await act(async () => coverStore.set({ on: true }));
+    expect(p.pause).toHaveBeenCalled();
+    await act(async () => coverStore.set({ on: false }));
   });
 
   it("nor in today's app", async () => {

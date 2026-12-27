@@ -9,7 +9,7 @@ import { dropPrepSet, play, prefetchPrepSet, prepSetPath, prepSetQuery, useMove,
 import type { PrepChecked, PrepQView } from "@/practise/types";
 import { say } from "@/practise/say";
 import { optionOrder } from "@/study/option-order";
-import { Blocks, Burst, Button, Card, Choices, Empty, Facts, goBack, Link, open, Panel, Quiet, Screen, Stack } from "../kit";
+import { Blocks, Burst, Button, Card, Choices, Empty, Facts, goBack, leaveTo, Link, open, Panel, Quiet, Screen, Stack } from "../kit";
 import { hasBody, QuestionBody } from "../quiz";
 import { Rich } from "../rich";
 import { Big, Coming, comesBack, End, Fault, Play, Stage } from "../stage";
@@ -70,7 +70,7 @@ function Run({ p, path }: { p: PrepSetParams; path: string }) {
   if (!set.questions.length)
     return (
       <Screen title={set.title} back={home}>
-        <Empty title={p.list === "saved" ? "You have kept no question yet" : p.list ? "Nothing to do again" : "No questions here yet"} button="Exam practice" onPress={() => router.replace("/prep")}>
+        <Empty title={p.list === "saved" ? "You have kept no question yet" : p.list ? "Nothing to do again" : "No questions here yet"} button="Exam practice" onPress={() => leaveTo("/prep")}>
           {p.list ? "Questions come here as you answer and keep them." : "Take another topic for now."}
         </Empty>
       </Screen>
@@ -89,7 +89,7 @@ function Run({ p, path }: { p: PrepSetParams; path: string }) {
           if (p.list) {
             dropPrepSet(path);
             answered.current = false;
-            router.replace("/prep");
+            leaveTo("/prep");
             open(`/prep/set?list=${p.list}`);
           } else if (nextSet) router.replace(`/prep/set?subject=${enc(p.subject ?? "")}&topic=${enc(p.topic ?? "")}&set=${nextSet.n}`);
           else back();

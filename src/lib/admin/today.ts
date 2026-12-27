@@ -27,9 +27,6 @@ import { waitingRows, type CohortWaiting, type TodayWaiting } from "./today-rows
  * Call only after the admin check.
  */
 
-/** Running batches read here (each is a few clinic reads). Ended ones are left out. */
-const MAX_COHORTS = 4;
-
 export type TodaySession = ClinicAdminOverview["sessions"][number] & { cohort: string | null };
 export type AdminToday = {
   /** YYYY-MM-DD, India. */
@@ -85,7 +82,8 @@ export async function loadAdminToday(me: Profile, now: number): Promise<AdminTod
     let first = await orNull(loadOverview(remembered));
     if (remembered && !first?.ok) first = await orNull(loadOverview());
     if (!first?.ok) return { failed: !first || first.code !== "unavailable", date: null, sessions: [] as TodaySession[], toMark: [] as ClinicOpdToMark[], cohorts: [] as CohortWaiting[] };
-    const running = first.data.cohorts.filter((c) => !("ended" in c && c.ended)).slice(0, MAX_COHORTS);
+    // Every running batch, all read side by side, so one more batch adds no waiting. Ended ones are left out.
+    const running = first.data.cohorts.filter((c) => !("ended" in c && c.ended));
     const own = first.data;
     const parts = await Promise.all(running.map((c) => Promise.all([c.id === own.cohortId ? { ok: true as const, data: own } : orNull(loadOverview(c.id)), cohortWaiting(c.id, c.name, now)])));
     const seen = new Set<string>();

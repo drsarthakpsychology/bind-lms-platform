@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import type { MapStateKey, MapTopic, StudyMap } from "@/api/contract";
 import { useStudyMap } from "@/api/map-wall";
-import { openTarget } from "@/nav/targets";
+import { openTarget } from "@/next/nav/target";
 import { Badge, BlueCard, Button, Card, Empty, Group, Icon, Load, open, Panel, Quiet, Row, Screen, Stack, T, useLook, type BadgeTone, type IconName } from "@/next/kit";
 import { topicState } from "@/study/map-rules";
 import { enc } from "./words";

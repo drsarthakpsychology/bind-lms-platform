@@ -6,7 +6,7 @@ import { useOffline } from "@/api/online";
 import { openLink } from "@/lib/open";
 import { isGone, useTodayNow, type CardOf } from "@/next/api/today";
 import { UNDO_MS } from "@/next/undo";
-import { Arrive, Beside, Blocks, Button, Empty, goBack, Notice, Quiet, Round, Screen, Skeleton, T, useLook, useRoom } from "@/next/kit";
+import { Arrive, Beside, Blocks, Button, Empty, goBack, leaveTo, Notice, Quiet, Round, Screen, Skeleton, T, useLook, useRoom } from "@/next/kit";
 import { radius } from "@/next/kit/tokens";
 import { lifted } from "@/next/kit/card";
 import { paperId, readFiles, useDecide } from "./decide";
@@ -15,6 +15,8 @@ import { firstName, plural, said } from "./words";
 import { Zoom } from "./zoom";
 
 const BACK = "/admin/queue";
+/** Everything that waits, as a list: where the answer to a paper from a phone notice leads. */
+const WAITING = "/admin/waiting";
 type File = { path: string; name: string | null; caseNo: number | null };
 
 /**
@@ -24,7 +26,7 @@ type File = { path: string; name: string | null; caseNo: number | null };
  * it goes back to that student, and from the list (`one=1`) to the list.
  */
 export function Paper() {
-  const p = useLocalSearchParams<{ id: string; name?: string; next?: string; one?: string }>();
+  const p = useLocalSearchParams<{ id: string; name?: string; next?: string; one?: string; from?: string }>();
   const [id, setId] = React.useState(String(p.id ?? ""));
   const q = useTodayNow();
   const key = `paper:${id}`;
@@ -33,7 +35,7 @@ export function Paper() {
   const [kept, setKept] = React.useState<CardOf<"paper"> | null>(null);
   if (found && found !== kept) setKept(found);
   const c = found ?? (isGone(key) ? kept : null);
-  const goesOn = p.one !== "1" && (p.next === "1" || !p.name);
+  const goesOn = p.one !== "1" && p.from !== "notice" && (p.next === "1" || !p.name);
   const left = goesOn && q.data ? q.data.cards.filter((x) => x.kind === "paper" && x.key !== key && !isGone(x.key)) : [];
   // The one he has just answered. As long as Undo is there, taking it back opens it again.
   const [last, setLast] = React.useState<string | null>(null);
@@ -48,7 +50,7 @@ export function Paper() {
   }
   const answered = () => {
     const n = left[0];
-    if (!n) return goBack(BACK);
+    if (!n) return p.from === "notice" ? leaveTo(WAITING) : goBack(BACK);
     setLast(id);
     setId(paperId(n));
     router.setParams({ id: paperId(n) });

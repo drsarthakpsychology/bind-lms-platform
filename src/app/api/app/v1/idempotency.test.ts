@@ -7,7 +7,7 @@ import { appReq, noParams, params, read } from "@/lib/app-api/test-kit";
  * answer was lost) happens once and answers the same. With no key every
  * request writes, exactly as older app builds expect.
  */
-const h = vi.hoisted(() => ({ caseLog: vi.fn(), submitText: vi.fn(), afterSubmit: vi.fn() }));
+const h = vi.hoisted(() => ({ caseLog: vi.fn(), submitText: vi.fn(), afterSubmit: vi.fn(), reply: vi.fn(), online: vi.fn() }));
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
@@ -21,11 +21,16 @@ vi.mock("@/lib/clinic/db", () => ({ clinicDb: () => ({}) }));
 vi.mock("@/lib/clinic/student", () => ({ submitCaseLog: h.caseLog }));
 vi.mock("@/app/(dashboard)/courses/[courseId]/lessons/[lessonId]/actions", () => ({ submitTextAssignment: h.submitText }));
 vi.mock("@/lib/app-api/assignments", () => ({ openAssignment: async () => undefined, afterSubmit: h.afterSubmit }));
+vi.mock("@/app/(dashboard)/admin/inbox/actions", () => ({ replyFromInbox: h.reply }));
+vi.mock("@/lib/clinic/online-store", () => ({ requestOnline: h.online, getMyOnline: vi.fn() }));
 
 import { clearDeviceCache } from "@/lib/app-api/devices";
 import { IDEMPOTENCY_TABLE } from "@/lib/idempotency";
 import { POST as caseLog } from "./clinic/opd/logs/route";
 import { POST as text } from "./assignments/[assignmentId]/text/route";
+import { POST as replyMany } from "./admin/doubts/reply-many/route";
+import { POST as online } from "./clinic/online/route";
+import { ADMIN_TOKEN } from "@/lib/app-api/test-kit";
 
 const P1 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const KEY = "tap-0001-abcdef";
@@ -64,5 +69,28 @@ describe("keyed writes", () => {
     expect(a.ok).toBe(true);
     expect(await send()).toEqual(a);
     expect(h.submitText).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("many answers in one", () => {
+  it("the same send again tries only the ones that failed", async () => {
+    const P2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    let down = true;
+    h.reply.mockReset().mockImplementation(async (id: string) => ({ error: id === P2 && down ? "Try again." : null }));
+    const send = () => replyMany(appReq("/admin/doubts/reply-many", { method: "POST", body: { ids: [P1, P2], text: "Yes" }, headers: keyed(KEY), token: ADMIN_TOKEN } as never), noParams).then(read);
+    expect((await send()).data).toMatchObject({ sent: [P1], failed: [{ id: P2 }] });
+    down = false;
+    expect((await send()).data).toEqual({ sent: [P1, P2], failed: [] });
+    expect(h.reply.mock.calls.map((c) => c[0])).toEqual([P1, P2, P2]);
+  });
+});
+
+describe("asking to join online", () => {
+  it("the same form twice asks once", async () => {
+    h.online.mockReset().mockResolvedValue({ requests: [] });
+    const send = (k: string) => online(appReq("/clinic/online", { method: "POST", body: { sessionIds: [P1], clientId: "form-00000001" }, headers: keyed(k) }), noParams).then(read);
+    await send("w-00000001");
+    await send("w-00000002");
+    expect(h.online).toHaveBeenCalledTimes(1);
   });
 });

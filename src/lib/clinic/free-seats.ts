@@ -1,3 +1,4 @@
+import { hoursWords } from "@/lib/times";
 import "server-only";
 import { z } from "zod";
 import type { ClinicBatch, ClinicPlaceBoard, ClinicPlaceBody, ClinicPlacePerson } from "@/lib/app-api/contract";
@@ -14,7 +15,7 @@ import { opdNotice } from "./round-notice";
 import { applyEdit } from "./round-plan";
 import { internals, loadRounds, publishedRound, type MakeCtx } from "./rounds";
 import { withDaysLock } from "./schedule-lock";
-import { clockWords, timesOf } from "./teams";
+import { timesOf } from "./teams";
 import { addDays, instant, isDate } from "./time";
 import { batchOfKind } from "./timetable";
 import type { AssignmentRow, SessionRow } from "./types";
@@ -296,7 +297,7 @@ export async function confirmCancelled(db: Db, b: CancelledConfirmBody, actor: s
   });
   for (const p of b.picks) {
     const t = times[p.batch];
-    await opdNotice({ userId: p.userId, title: "Your new OPD day", text: `The OPD on ${fmtDay(from.date)} was cancelled. You now come on ${fmtDay(p.date)}, ${clockWords(t.start)} to ${clockWords(t.end)}.`, sentBy: actor, key: `opd-cancelled:${undoId}:${p.userId}` });
+    await opdNotice({ userId: p.userId, title: "Your new OPD day", text: `The OPD on ${fmtDay(from.date)} was cancelled. You now come on ${fmtDay(p.date)}, ${hoursWords(t.start, t.end)}.`, sentBy: actor, key: `opd-cancelled:${undoId}:${p.userId}` });
   }
   const n = b.picks.length;
   return { message: `${n} ${n === 1 ? "student has a new day and is" : "students have a new day and are"} told.`, moved: b.picks.map((p) => ({ userId: p.userId, date: p.date, batch: p.batch })), undoId, next: await listCancelled(db, cohortId, true, now) };

@@ -158,6 +158,8 @@ export type AppConfig = {
   support: { whatsapp: string; email: string };
   legal: { termsUrl: string; privacyUrl: string; policyVersion: string };
   contentSchemaVersion: number;
+  /** Writes this server keeps once for each key, beyond those it always did: the app may send them again after a restart. */
+  writesOnce?: string[];
   /** Server time (ISO), for clock checks. */
   now: string;
   /** The line the Welcome screen shows ("Cohort Two · by invitation · starts December 2026"), or null to show none. */
@@ -1914,7 +1916,9 @@ export type ClinicSessionBody = {
 };
 /** PATCH /clinic/admin/sessions/:id: move, edit, cancel or restore, note. */
 /** `cohortIds` (2026-12, optional): move the session to other cohorts. An older server ignores it (the answer's cohortIds show what was kept). */
-export type ClinicSessionPatch = Partial<Omit<ClinicSessionBody, "checkOverlap" | "repeatUntil">> & { status?: "scheduled" | "cancelled" };
+export type ClinicSessionPatch = Partial<Omit<ClinicSessionBody, "checkOverlap" | "repeatUntil">> & { status?: "scheduled" | "cancelled"; /** The same change goes to every coming week: students get one notice with the day, time and place from now on. */ weekly?: boolean };
+/** POST /clinic/admin/sessions/:id/series with a ClinicSessionPatch: "this and all coming ones". `session` is the first one that changed, `from` its day, `told` how many students got the one notice. One that is over or cancelled never changes. */
+export type ClinicSeriesResult = { session: ClinicSession; from: string; changed: number; told: number };
 /** DELETE /clinic/admin/sessions/:id: remove a mistaken session nobody has a mark on (409 otherwise: cancel it instead). */
 /** `cancelled`: kept in the list as Cancelled instead ("open": students can scan for it right now; "repeats": its weekly slot would make it again before the database step). */
 export type ClinicRemoveSessionResult = { removed: boolean; cancelled?: boolean; keptBecause?: "open" | "repeats"; notified: number };

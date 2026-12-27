@@ -10,7 +10,7 @@ import { haptic } from "@/lib/haptics";
 import { useQuietFeel } from "@/lib/quiet";
 import { isQuickId, recentQuick, useQuickLibrary, useQuickNote } from "@/library/quick-notes";
 import type { QuickSection } from "@/library/quick-notes-types";
-import { openTarget } from "@/nav/targets";
+import { openTarget } from "@/next/nav/target";
 import { has } from "@/next/api/learn";
 import { Beside, Button, Card, Empty, Group, Icon, KeyValue, Load, open, Press, Quiet, Row, Screen, Segmented, Stack, T, useLook } from "@/next/kit";
 import { plainText } from "@/study/inline";

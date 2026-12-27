@@ -53,6 +53,8 @@ export async function streamFile(
 
 /** Content type for a material kind. */
 export function contentTypeForKind(kind: string, format?: string | null): string {
+  if (/^(mp4|m4v)$/i.test(format ?? "")) return "video/mp4";
+  if (/^mov$/i.test(format ?? "")) return "video/quicktime";
   switch (kind) {
     case "document":
       return format === "pdf" ? "application/pdf" : "application/octet-stream";

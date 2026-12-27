@@ -18,18 +18,18 @@ export type TeamUpdateAdminActions = {
 };
 
 /** Every team's updates with the conversations under them. Reply (to one student or the team) or remove. */
-export function TeamUpdatesList({ updates, canWrite, actions }: { updates: ClinicTeamUpdate[]; canWrite: boolean; actions: TeamUpdateAdminActions }) {
+export function TeamUpdatesList({ updates, later = {}, canWrite, actions }: { updates: ClinicTeamUpdate[]; /** What this admin put off in the app: until when, in words. */ later?: Record<string, string>; canWrite: boolean; actions: TeamUpdateAdminActions }) {
   if (!updates.length) return <Empty>No updates to show.</Empty>;
   return (
     <ul className="flex min-w-0 flex-col divide-y divide-[var(--ds-hairline)] border-y border-[var(--ds-hairline)]">
       {updates.map((u) => (
-        <One key={u.id} u={u} canWrite={canWrite} actions={actions} />
+        <One key={u.id} u={u} later={later[u.id]} canWrite={canWrite} actions={actions} />
       ))}
     </ul>
   );
 }
 
-function One({ u, canWrite, actions }: { u: ClinicTeamUpdate; canWrite: boolean; actions: TeamUpdateAdminActions }) {
+function One({ u, later, canWrite, actions }: { u: ClinicTeamUpdate; later?: string; canWrite: boolean; actions: TeamUpdateAdminActions }) {
   const router = useRouter();
   const { busy, error, run } = useOnce();
   const [to, setTo] = React.useState<{ memberId?: string; name: string } | null>(null);
@@ -92,6 +92,7 @@ function One({ u, canWrite, actions }: { u: ClinicTeamUpdate; canWrite: boolean;
           {u.authorName ?? "Lead"}, {whenLine(u.at)}
         </span>
         {u.removed ? <Tag tone="warn">Removed</Tag> : null}
+        {later ? <Tag>{later}</Tag> : null}
       </p>
       <p className="whitespace-pre-wrap type-body [overflow-wrap:anywhere]">{u.text}</p>
       {replies(null)}

@@ -60,7 +60,7 @@ const words = (row: SessionRow, step: Step): { title: string; text: string } => 
   const how = row.online_link ? "Join, and type the code you see there." : "Scan the code in the room.";
   if (step === "start") return { title: `${row.title} has started`, text: how };
   if (step === "remind") return { title: "You are not in yet", text: `${row.title} is on. ${how}` };
-  const start = clockAt(lateBase(toSession(row), null)).replace(/:00/, "");
+  const start = clockAt(lateBase(toSession(row), null));
   return { title: `The session started at ${start}. Are you coming?`, text: `${row.title}. ${how}` };
 };
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] as string);

@@ -20,6 +20,7 @@ import {
 import type { PDFDocumentProxy } from "pdfjs-dist";
 
 import { MaterialWatermark } from "./material-watermark";
+import { VideoViewer } from "./video-viewer";
 import { Bone } from "@/components/ds/loading";
 import { WaitMoment } from "@/components/motion/wait-moment";
 
@@ -42,13 +43,15 @@ export function MaterialViewer({
   materialId,
   courseId,
   kind,
+  format,
   url,
   title,
   watermarkLabel,
 }: {
   materialId: string;
   courseId: string;
-  kind: "document" | "slides" | "audio" | "image" | "link";
+  kind: "document" | "slides" | "audio" | "image" | "video" | "link";
+  format?: string | null;
   url?: string | null;
   title: string;
   watermarkLabel: string;
@@ -169,6 +172,8 @@ export function MaterialViewer({
       </div>
     );
   }
+
+  if (kind === "video" || (kind !== "link" && /^(mp4|m4v|mov)$/i.test(format ?? ""))) return <VideoViewer signedUrl={signedUrl!} title={title} watermarkLabel={watermarkLabel} />;
 
   switch (kind) {
     case "document":

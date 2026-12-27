@@ -1,3 +1,4 @@
+import { timeWords } from "@/lib/times";
 import "server-only";
 import { z } from "zod";
 import { tableMissing } from "@/lib/app-api/devices";
@@ -132,7 +133,7 @@ export async function tellAdminsOf(db: Db, userId: string, line: (who: string) =
 
 async function tellAdminsHeldUp(db: Db, userId: string, b: HeldUpBody): Promise<void> {
   const c = await studentCohort(db, userId, null).catch(() => null);
-  await tellAdminsOf(db, userId, (who) => ({ title: `${who} is held up`, text: `${who} will reach at ${b.newTime}. Reason: ${b.reason}.${b.note ? ` ${b.note}` : ""}` }), `/admin/clinic/travel${c ? `?cohort=${c.cohortId}` : ""}`, "See who is held up");
+  await tellAdminsOf(db, userId, (who) => ({ title: `${who} is held up`, text: `${who} will reach at ${timeWords(b.newTime)}. Reason: ${b.reason}.${b.note ? ` ${b.note}` : ""}` }), `/admin/clinic/travel${c ? `?cohort=${c.cohortId}` : ""}`, "See who is held up");
 }
 
 /** How many of the batch say they are held up today: the row on admin Today, same people as the Travel page. */

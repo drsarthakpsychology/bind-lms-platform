@@ -6,7 +6,7 @@ import { queryClient } from "@/api/queries";
 import { messageOf } from "@/api/errors";
 import { CAN, opd, planKey, useBatchId, usePlan, useRound, useTeams, type Half, type Plan, type Round, type Slot } from "@/next/api/opd";
 import { Badge, Beside, BlueCard, Button, Calendar, Card, changed, Choices, Chips, Confirm, Counter, DateField, Empty, Field, Group, KeyValue, Load, Notice, open, openTab, Options, Panel, Quiet, Round as RoundButton, Row, say, Screen, Search, Segmented, StepLine, T, Tick, Ticks, TimeField, Toggle, Week } from "@/next/kit";
-import { dayOf, count, first, HALF, hour, list, plus, short, span, weekday, weekdayNo } from "./words";
+import { dayOf, count, first, HALF, hour, list, plus, short, weekday, weekdayNo, batchSpan } from "./words";
 import { todayOf, useClock } from "./clock";
 import { act, Face, lookOnly, send, useBatchTop } from "./parts";
 
@@ -27,7 +27,7 @@ export function daysWords(days: number[]): string {
   return list(WEEK.filter((d) => days.includes(d)).map((d) => DAY_NAMES[d]!));
 }
 const inTime = (iso: string) => new Date(new Date(iso).getTime() + 330 * 60_000).toISOString().slice(11, 16);
-const until = (iso: string) => `${short(dayOf(iso))}, ${hour(inTime(iso))} ${+inTime(iso).slice(0, 2) < 12 ? "am" : "pm"}`;
+const until = (iso: string) => `${short(dayOf(iso))}, ${hour(inTime(iso))}`;
 
 /* ---------------------------------------------------------------- 1 ask */
 
@@ -162,7 +162,7 @@ function AskForm({ r, top }: { r: Round; top: ReturnType<typeof useBatchTop> }) 
       <Row icon="seat" title={seats.morning === seats.evening ? `${seats.morning} each time` : `${seats.morning} in the morning, ${seats.evening} in the evening`} sub="Seats" onPress={() => setPanel("seats")} testID="ask-seats" />
       <Row icon="pen" title={changes.length ? changes.map(changeWords).join(". ") : "No date is different"} sub="Some dates are different" onPress={() => setPanel("changes")} testID="ask-changes" />
       <Row icon="people" title={out.length ? `${who.length} of ${everyone.length} students` : `All ${everyone.length} students`} sub="Who does OPD" onPress={() => setPanel("who")} testID="ask-who" />
-      <Row icon="clock" title={`${short(closesOn)}, ${hour(closesAt)} ${+closesAt.slice(0, 2) < 12 ? "am" : "pm"}`} sub="They can answer until" onPress={() => setPanel("until")} testID="ask-until" />
+      <Row icon="clock" title={`${short(closesOn)}, ${hour(closesAt)}`} sub="They can answer until" onPress={() => setPanel("until")} testID="ask-until" />
       <Notice tone={short0 > 0 ? "careful" : "good"} icon={short0 > 0 ? "warn" : "check"}>{short0 > 0 ? `${count(short0, "place is", "places are")} missing. Add a day, seats or a later end.` : `${who.length} students need ${visits} visits. There are ${places} places.`}</Notice>
       {top.canWrite && everyone.some((p) => p.source !== "none") ? <Quiet icon="refresh" onPress={() => { if (!wrong) void start(true); }} testID="ask-last">Use their last answers, ask nobody</Quiet> : null}
 
@@ -170,8 +170,8 @@ function AskForm({ r, top }: { r: Round; top: ReturnType<typeof useBatchTop> }) 
         <Ticks items={WEEK.map((d) => ({ id: String(d), title: DAY_NAMES[d]! }))} on={days.map(String)} onChange={(x) => setDays(x.map(Number))} testID="days" />
       </Panel>
       <Panel open={panel === "seats"} onClose={close} title="How many can come?" foot={<Button onPress={close}>Done</Button>}>
-        <Counter label="In the morning" sub={span(r.times.morning)} value={seats.morning} min={0} max={12} onChange={(n) => setSeats({ ...seats, morning: n })} testID="seats-morning" />
-        <Counter label="In the evening" sub={span(r.times.evening)} value={seats.evening} min={0} max={12} onChange={(n) => setSeats({ ...seats, evening: n })} testID="seats-evening" />
+        <Counter label="In the morning" sub={batchSpan(r.times.morning)} value={seats.morning} min={0} max={12} onChange={(n) => setSeats({ ...seats, morning: n })} testID="seats-morning" />
+        <Counter label="In the evening" sub={batchSpan(r.times.evening)} value={seats.evening} min={0} max={12} onChange={(n) => setSeats({ ...seats, evening: n })} testID="seats-evening" />
         <T v="small">4 is usual. With 0 there is no OPD then.</T>
       </Panel>
       <ChangesPanel open={panel === "changes"} close={close} list0={changes} set={setChanges} from={from} to={to} seats={seats} />

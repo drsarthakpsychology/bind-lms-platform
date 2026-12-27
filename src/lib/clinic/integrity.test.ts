@@ -63,6 +63,14 @@ describe("leave requests sent twice at once (integrity-9)", () => {
     expect(t.tables.clinic_leave_requests).toHaveLength(2);
     expect(r.status).toBe("pending");
   });
+  it("the same form sent again after it was cancelled is not a new request", async () => {
+    const body = { sessionIds: [S2], reason: "Again", clientId: "form-00000001" };
+    const id = leaveRequestId(U, "leave", [S2], null, body.clientId);
+    t.tables.clinic_leave_requests.push({ ...leave(id, "cancelled") });
+    const r = await requestLeave(db(), U, body, NOW);
+    expect(r).toMatchObject({ id, status: "cancelled" });
+    expect(t.tables.clinic_leave_requests).toHaveLength(1);
+  });
   it("the id is the same for the same sessions in any order, different per student", () => {
     expect(leaveRequestId(U, "leave", [S1, S2])).toBe(leaveRequestId(U, "leave", [S2, S1]));
     expect(leaveRequestId(U, "leave", [S1])).not.toBe(leaveRequestId(V, "leave", [S1]));

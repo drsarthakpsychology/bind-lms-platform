@@ -1,4 +1,5 @@
-import { hhmm, instant } from "./time";
+import { timeWords } from "@/lib/times";
+import { instant } from "./time";
 
 /**
  * "Session started, but attendance is not being tracked yet": the rules,
@@ -49,11 +50,8 @@ export function dueReminder(s: Timed, tracking: { ready: boolean; startedAt: str
 /** The once-only key of one notice: the same key always means the same notice. */
 export const reminderKey = (sessionId: string, n: 1 | 2) => `session-start-reminder:${sessionId}:${n}`;
 
-/** "8:00 am" from "08:00" or "08:00:00". */
-export function clockLabel(time: string): string {
-  const [h, m] = hhmm(time).split(":").map(Number) as [number, number];
-  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "pm" : "am"}`;
-}
+/** "8 am" from "08:00" or "08:00:00". */
+export const clockLabel = timeWords;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string);
 

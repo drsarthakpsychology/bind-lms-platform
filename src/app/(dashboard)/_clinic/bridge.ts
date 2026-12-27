@@ -67,6 +67,7 @@ export async function previewTimetable(body: ClinicApplyBody) { return pass(A.cl
 export async function loadSessions(cohort: string, from: string, to: string) { return pass(A.clinicListSessions(cohort, from, to)); }
 export async function addSession(body: ClinicSessionBody) { return pass(A.clinicCreateSession(body)); }
 export async function patchSession(id: string, patch: ClinicSessionPatch) { return pass(A.clinicPatchSession(id, patch)); }
+export async function changeSeries(id: string, patch: ClinicSessionPatch) { return pass(A.clinicChangeSeries(id, patch)); }
 export async function removeSession(id: string) { return pass(A.clinicRemoveSession(id)); }
 export async function stopRepeating(slotId: string, body: ClinicStopRepeatBody) { return pass(A.clinicStopRepeating(slotId, body)); }
 export async function saveDayNote(body: ClinicDayNoteBody) { return pass(A.clinicSetDayNote(body)); }

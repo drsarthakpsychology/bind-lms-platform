@@ -59,7 +59,7 @@ describe("India time on a UTC machine (the live site's servers)", () => {
   });
   it("India-time formatters give India times, not the machine's", () => {
     // 15:30 UTC is 9 pm in India; 19:00 UTC is already the next day there.
-    expect(formatDueIST("2026-12-20T15:30:00Z")).toBe("Sun 20 Dec, 9:00 pm");
+    expect(formatDueIST("2026-12-20T15:30:00Z")).toBe("Sun 20 Dec, 9 pm");
     expect(closeWords("2026-12-20T15:30:00Z")).toBe("Sun 20 Dec, 9 pm");
     expect(formatDateIST("2026-12-20T19:00:00Z")).toBe("21 Dec 2026");
   });

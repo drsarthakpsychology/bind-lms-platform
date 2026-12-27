@@ -157,7 +157,7 @@ describe("lecture header", () => {
   const stats = { roster: 3, sent: 2, toCheck: 1, accepted: 1, redo: 0, rejected: 0, notSent: 1, onTime: 1, late: 1, averageMarks: 8 };
   it("shows the facts, the strip, tabs with counts and the cohort filter", () => {
     render(
-      <LectureReviewV2 lessonId="L1" title="History taking" courseTitle="Foundations" courseHref="/admin/courses/K1" facts="LinkedIn post · Due 16 Dec, 6:00 pm · Must do" hasTask notReady stats={stats} maxMarks={10} tab="check" tabs={[{ id: "check", label: "To check", href: "/x", count: 1 }, { id: "notsent", label: "Not sent", href: "/y", count: 1 }]} q="" cohort="" cohorts={["Cohort 2", "Cohort 3"]} emptyText="Nothing is waiting for a check.">
+      <LectureReviewV2 lessonId="L1" title="History taking" courseTitle="Foundations" courseHref="/admin/courses/K1" facts="LinkedIn post · Due 16 Dec, 6 pm · Must do" hasTask notReady stats={stats} maxMarks={10} tab="check" tabs={[{ id: "check", label: "To check", href: "/x", count: 1 }, { id: "notsent", label: "Not sent", href: "/y", count: 1 }]} q="" cohort="" cohorts={["Cohort 2", "Cohort 3"]} emptyText="Nothing is waiting for a check.">
         {null}
       </LectureReviewV2>,
     );

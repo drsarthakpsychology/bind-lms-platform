@@ -535,7 +535,7 @@ Notification bodies are sent as `MessageBlock[]` (paragraphs, headings, lists, w
 - Adding a field or a route is not a breaking change. The app must ignore fields it does not know.
 - Removing or renaming a field, or changing a type, needs `/api/app/v2`, or a raised `minSupportedVersion`.
 - Every change to a route lands in the same commit as the change to `contract.ts` and to this page.
-- `src/app/api/app/v1/route-sweep.test.ts` reads every request in apps/mobile and fails when one has no route, a missing method, a query key the route ignores or a body key its schema does not know. A call the app makes before its route exists goes in `PENDING` in `src/lib/app-api/route-sweep.ts`; a path built in a variable goes in `DYNAMIC` there.
+- `src/app/api/app/v1/route-sweep.app.test.ts` reads every request in apps/mobile and fails when one has no route, a missing method, a query key the route ignores or a body key its schema does not know. A call the app makes before its route exists goes in `PENDING` in `src/lib/app-api/route-sweep.ts`; a path built in a variable goes in `DYNAMIC` there.
 - If the app ever gets an answer that is not JSON (an HTML page from a proxy, a 405 for a missing method), it shows a plain line saying so, not "check your internet".
 
 ### Ending a student or a batch, and joining later (23 Dec 2026)

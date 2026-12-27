@@ -1,5 +1,6 @@
 "use client";
 
+import { WhatIsOpd } from "./what-is-opd";
 import { FirstSteps } from "@/components/first-steps/first-steps";
 import * as React from "react";
 
@@ -75,6 +76,7 @@ export function OpdMustFill({ draftKey = null, a, missing, actions, round, team 
             {MUST_FILL.line}
             {need ? ` ${need}` : ""}
           </p>
+          <WhatIsOpd />
         </header>
         <OpdForm draftKey={draftKey} a={a} round={round} team={team} actions={actions} onSaved={() => setDone(true)} />
         <form action={logout} className="border-t border-[var(--ds-hairline)] pt-4">

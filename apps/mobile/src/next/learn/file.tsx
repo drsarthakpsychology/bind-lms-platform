@@ -9,14 +9,17 @@ import { setImmersive, watchHeadphonesOut } from "../../../modules/system-bars/s
 
 import type { Material } from "@/api/contract";
 import { useMaterial } from "@/api/queries";
-import { session } from "@/auth";
+import { session, useSession } from "@/auth";
 import { config } from "@/lib/config";
 import { openLink } from "@/lib/open";
 import { goLandscape, holdPortrait } from "@/lib/orientation";
 import { keepVideoOnPhone, useScreenCaptured, useVideoCaptureBlock } from "@/lib/screenshots";
 import { absoluteUrl, materialWebUrl, viewFor } from "@/lecture/material-rules";
 import { usePdf, usePicture } from "@/lecture/use-pdf";
+import { Watermark } from "@/lecture/watermark";
+import { useCovered } from "@/next/frame/covered";
 import { Above, Button, Card, Empty, Load, OnGround, Press, Round, Screen, Skeleton, T, useLook, useRoom } from "@/next/kit";
+import { font } from "@/next/kit/tokens";
 
 /** A lecture's file, read inside the app: it never goes to another app and nothing stays on the phone. */
 export function LectureFile() {
@@ -164,6 +167,12 @@ function Plays({ m, headers }: { m: Material; headers: Record<string, string> })
     ),
   );
   React.useEffect(() => watchHeadphonesOut(() => player.pause()), [player]);
+  useCovered(() => {
+    player.pause();
+    setBig(false);
+  });
+  // The same moving name as on a lecture, always the top layer of the picture.
+  const name = useSession((s) => s.me?.watermark.text) ?? "VIBHA";
   if (captured)
     return (
       <Card tone="careful">
@@ -171,7 +180,12 @@ function Plays({ m, headers }: { m: Material; headers: Record<string, string> })
       </Card>
     );
   const shape = { width: "100%", aspectRatio: m.kind === "audio" ? 3 : 16 / 9, backgroundColor: "#000000", borderRadius: 8 } as const;
-  const picture = (style: React.ComponentProps<typeof VideoView>["style"]) => <VideoView player={player} nativeControls fullscreenOptions={NO_PHONE_FULL} contentFit="contain" allowsPictureInPicture={false} style={style} />;
+  const picture = (style: React.ComponentProps<typeof View>["style"]) => (
+    <View style={[style, { overflow: "hidden" }]}>
+      <VideoView player={player} nativeControls fullscreenOptions={NO_PHONE_FULL} contentFit="contain" allowsPictureInPicture={false} style={StyleSheet.absoluteFill} />
+      {m.kind === "audio" ? null : <Watermark text={name} font={font.medium} />}
+    </View>
+  );
   if (big)
     return (
       <>

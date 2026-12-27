@@ -7,7 +7,8 @@ import { dayCalls } from "@/next/api/day";
 import { changed } from "@/next/connections";
 import { Avatar, Badge, Beside, BlueCard, Button, Card, Empty, Facts, goBack, Huge, Link, Lines, Load, open, openTab, PathSteps, Quiet, Row, say, Screen, Skeleton, Stack, T, Tick, type Fact, type PathStep } from "@/next/kit";
 import { useActs, useRead } from "./acts";
-import { back, cantComeHref, caseWords, clock, clockAt, dayLine, dueWord, first, onWord, opdFace, opdOf, reflectionHref, seen, short, type OpdThing } from "./logic";
+import { WhatIsOpd } from "@/next/clinic/what-is-opd";
+import { back, cantComeHref, caseWords, clock, clockAt, dayLine, dueWord, first, onWord, opdFace, opdOf, reflectionHref, seen, type OpdThing, span } from "./logic";
 import { pack, setOnWay } from "./local";
 import { Arrived, ChangeFile, PapersBox, PapersButton, usePapers } from "./papers-box";
 import { useDay, type Day } from "./use-day";
@@ -56,6 +57,7 @@ export function OpdDay() {
   const face = over ? opdFace(t, d.now, { way: d.local.way, packed: false, list: false, ...read }) : null;
   return (
     <Screen title={titleOf(t, d)} back="/home" onRefresh={d.refetch} dock={<Dock d={d} t={t} p={p} acts={acts} read={read} />} aside={over ? undefined : <Mates t={t} today={d.now.today} />} testID="opd-day">
+      <WhatIsOpd />
       {face ? <BlueCard icon={t.step === "cancelled" ? "cross" : "clinic"} kind="OPD" lead={face.lead} big={face.big} tone={face.tone} facts={face.facts.map((f) => acts.fact(t, f))} /> : <Way d={d} t={t} p={p} acts={acts} />}
       {t.step === "cancelled" ? <Row icon="calendar" title="See my month" sub="Your other OPD days and sessions" to="/clinic/schedule" /> : null}
       {acts.panels}
@@ -72,9 +74,9 @@ function titleOf(t: OpdThing, d: Day): string {
     case "leave":
       return "You have leave";
     case "ready":
-      return t.date === now.today ? `OPD today at ${short(t.start)}` : `OPD ${onWord(t.date, now.today)} at ${short(t.start)}`;
+      return t.date === now.today ? `OPD today at ${clock(t.start)}` : `OPD ${onWord(t.date, now.today)} at ${clock(t.start)}`;
     case "way":
-      return `Your OPD starts at ${short(t.start)}`;
+      return `Your OPD starts at ${clock(t.start)}`;
     case "there":
       return "You are at OPD";
     case "left?":
@@ -134,7 +136,7 @@ function Way({ d, t, p, acts }: { d: Day; t: OpdThing; p: P; acts: Acts }) {
       icon: "bag",
       title: "Get ready",
       sub: at > 0 ? (bring.length ? (packed.length === bring.length ? "Everything is packed" : packed.length ? `${packed.length} of ${bring.length} things packed. Tap to see` : "Tap to see what to bring") : "Done") : undefined,
-      lead: bring.length ? `${packed.length} of ${bring.length} things packed` : today ? undefined : `${dayLine(t.date)}, ${clock(t.start)} to ${clock(t.end)}`,
+      lead: bring.length ? `${packed.length} of ${bring.length} things packed` : today ? undefined : `${dayLine(t.date)}, ${span(t.start, t.end)}`,
       body: (
         <View style={{ gap: 10 }}>
           {bring.length ? ticks : null}
@@ -247,7 +249,7 @@ function Dock({ d, t, p, acts, read }: { d: Day; t: OpdThing; p: P; acts: Acts; 
           I am on the way
         </Button>
       ) : (
-        <Button icon={all ? "check" : undefined} onPress={() => openTab("/home")} testID="opd-main">
+        <Button icon={all ? "check" : undefined} onPress={() => (all ? goBack("/home") : openTab("/home"))} testID="opd-main">
           {all ? "All packed" : "Back to Today"}
         </Button>
       );

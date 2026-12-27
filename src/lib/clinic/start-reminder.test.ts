@@ -61,7 +61,7 @@ describe("the notice", () => {
     const n = reminderNotice(1, { id: "s1", title: "Case formulation", start: "10:00:00" });
     expect(n.title).toBe(START_NOTICE_TITLE);
     expect(n.title).toBe("Session started. Attendance is not being tracked yet.");
-    expect(n.html).toContain("Case formulation was planned for 10:00 am");
+    expect(n.html).toContain("Case formulation was planned for 10 am");
     expect(n.html).toContain('<a href="/admin/clinic/session/s1">Open the session</a>');
   });
 
@@ -86,7 +86,7 @@ describe("the notice", () => {
 
   it("clock labels", () => {
     expect(clockLabel("00:05")).toBe("12:05 am");
-    expect(clockLabel("12:00:00")).toBe("12:00 pm");
+    expect(clockLabel("12:00:00")).toBe("12 pm");
     expect(clockLabel("17:30")).toBe("5:30 pm");
   });
 });

@@ -1,9 +1,10 @@
+import { hoursWords } from "@/lib/times";
 import "server-only";
 import type { ClinicBatch, ClinicTeamMate, ClinicTeamPage, ClinicTeamReply, ClinicTeamReplyBody, ClinicTeamUpdate, ClinicTeamUpdatesAdmin } from "@/lib/app-api/contract";
 import { ApiFail } from "@/lib/app-api/respond";
 import { notifyClinic } from "@/lib/notify/clinic";
 import { assertSandbox, chunk, cohortList, fetchAll, loadSettings, must, namesOf, studentCohort, type Db } from "./data";
-import { clockWords, soft, timesOf, type TeamRow } from "./teams";
+import { soft, timesOf, type TeamRow } from "./teams";
 
 /**
  * My team, teammates' numbers and team lead updates. The one place that
@@ -139,7 +140,7 @@ export async function teamPage(db: Db, userId: string, cohort: string | null | u
     const rows = soft(await db.from("clinic_team_updates").select("*").eq("team_id", team.id).eq("author_id", team.lead_id).is("removed_at", null).order("created_at", { ascending: false }).limit(50), [] as UpdateRow[]);
     if (rows) updates = await shape(db, [...rows].sort(newestFirst), { userId, role: canPost ? "lead" : "member", now }, new Map([[team.id, team.name]]));
   }
-  return { ...base, team: { id: team.id, name: team.name, batch: team.batch, time: `${clockWords(t.start)} to ${clockWords(t.end)}` }, members, canPost, updates };
+  return { ...base, team: { id: team.id, name: team.name, batch: team.batch, time: `${hoursWords(t.start, t.end)}` }, members, canPost, updates };
 }
 
 export async function setShare(db: Db, userId: string, share: boolean, cohort: string | null | undefined, now: number): Promise<ClinicTeamPage> {

@@ -1,11 +1,8 @@
+import { momentWords } from "@/lib/times";
 import { addDays, dayWords as kitDay, todayIn } from "@/next/kit";
 
-/** Clock words in India time: "4:15", and with am or pm where it could be both. */
-export function clockOf(iso: string): string {
-  const t = new Date(Date.parse(iso) + 330 * 60_000);
-  const h = t.getUTCHours();
-  return `${h % 12 || 12}:${String(t.getUTCMinutes()).padStart(2, "0")}`;
-}
+/** Clock words in India time: "4:15 pm". */
+export const clockOf = (iso: string): string => momentWords(iso);
 /** Ten digits in two halves: +91 90000 10370. */
 export const phoneWords = (p: string): string => p.replace(/(\d{5})(\d{5})$/, "$1 $2");
 export const dayIn = (iso: string): string => new Date(Date.parse(iso) + 330 * 60_000).toISOString().slice(0, 10);

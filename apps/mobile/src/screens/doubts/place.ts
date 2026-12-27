@@ -27,7 +27,7 @@ export function samePlace(a: DoubtPlace, b: DoubtPlace): boolean {
 export function askWords(text: string, wrong: boolean): { title: string; body: string } | null {
   const t = text.replace(/\s+/g, " ").trim();
   if (t.length < 3) return wrong ? { title: WRONG_TEXT, body: t } : null;
-  return t.length > 200 ? { title: `${t.slice(0, 197)}...`, body: text.trim() } : { title: t, body: "" };
+  return t.length > 200 ? { title: `${t.slice(0, 197).replace(/[\uD800-\uDBFF]$/, "")}...`, body: text.trim() } : { title: t, body: "" };
 }
 
 /** The website's key for a study self-check question (mcqKey in src/lib/study/test-grade.ts). */

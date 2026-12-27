@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import type * as S from "../api/students";
 import { studentsApi, useCanWrite, useLetter } from "../api/students";
-import { Badge, Beside, Button, Card, changed, Counter, dayWords, Field, goBack, Group, Icon, later, Load, Notice, open, Panel, Press, Quiet, Round, Row, Screen, StepLine, T, useLook } from "../kit";
+import { AskLeave, Badge, Beside, Button, Card, changed, Counter, dayWords, Field, goBack, Group, Icon, later, Load, Notice, open, Panel, Press, Quiet, Round, Row, Screen, StepLine, T, useLook } from "../kit";
 import { firstOf, many } from "./logic";
 import { openPdf } from "./certificates";
 import { act, LookOnly, MenuPanel, ReasonPanel, Some, studentAt, useId } from "./parts";
@@ -154,6 +154,7 @@ export default function LetterPage() {
             </>
           )}
         </Load>
+        <AskLeave on={(text !== null && text !== (l?.body ?? "")) || (stage === "hours" && (l?.hours ?? []).some((h) => w[h.kind] !== undefined && w[h.kind] !== h.written))} home="/admin/certificates" />
       </Screen>
       <Panel open={!!days} onClose={() => setDays(null)} title={days ? `${days.label}: ${days.counted ?? 0} hours in VIBHA` : ""}>
         {days?.days.length ? (

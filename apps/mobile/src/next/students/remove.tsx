@@ -1,10 +1,9 @@
-import { router } from "expo-router";
 import * as React from "react";
 
 import { nameMatches } from "@/admin/remove";
 import { messageOf } from "@/api/errors";
 import { studentsApi, useCanWrite, useDeleteCount } from "../api/students";
-import { Beside, Button, Card, changed, dayWords, Empty, Field, Group, KeyValue, Load, Notice, open, Quiet, Row, Screen, T, Tick } from "../kit";
+import { Beside, Button, Card, changed, dayWords, Empty, Field, goBack, Group, KeyValue, leaveTo, Load, Notice, Quiet, Row, Screen, T, Tick } from "../kit";
 import { firstOf, many } from "./logic";
 import { act, LookOnly, ReasonPanel, studentAt, useParam } from "./parts";
 
@@ -36,7 +35,7 @@ export default function RemovePage() {
   if (gone)
     return (
       <Screen title={`${gone} is deleted`} back="/admin/students">
-        <Empty title="It is done." button="Back to students" onPress={() => router.replace("/admin/students" as never)}>
+        <Empty title="It is done." button="Back to students" onPress={() => leaveTo("/admin/students")}>
           Nothing of it is left in VIBHA.
         </Empty>
       </Screen>
@@ -63,7 +62,7 @@ export default function RemovePage() {
   };
   const keep = async () => {
     const ok = await act(() => (kind === "batch" ? studentsApi.endBatch(id) : studentsApi.end(id, "")), { done: `${first} ended. Everything is kept`, changes: kind === "batch" ? "batch.end" : "student.end" });
-    if (ok) router.replace((kind === "batch" ? `/admin/batch/${id}` : studentAt(id)) as never);
+    if (ok) leaveTo(kind === "batch" ? `/admin/batch/${id}` : studentAt(id));
   };
   const blocked = !d ? "Counting" : d.also.length && !also ? "Tick the box first" : !nameMatches(typed, name) ? "Type the name first" : false;
   return (
@@ -138,7 +137,7 @@ export default function RemovePage() {
       </Screen>
       <ReasonPanel open={no} onClose={() => setNo(false)} title={`Keep ${first}’s account?`} label="Your words" help={`${first} reads this.`} yes="Say no" onYes={async (w) => {
         const ok = await act(() => studentsApi.keepAccount(d!.asked!.id, w), { done: `${first} is told`, changes: "account.keep" });
-        if (ok) open("/admin/home");
+        if (ok) goBack("/admin/home");
         return ok;
       }} />
     </>

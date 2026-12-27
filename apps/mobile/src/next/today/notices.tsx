@@ -9,13 +9,13 @@ import { openLink } from "@/lib/open";
 import { hrefFor } from "@/nav/targets";
 import { Badge, Button, Card, Empty, later, Load, open, Quiet, Row, Rows, Screen, Skeleton, Stack, T, type IconName } from "@/next/kit";
 import { timeWords } from "@/next/kit/date";
-import { nextHref } from "@/next/nav/links";
+import { noticeHref as waitingHref } from "@/next/nav/links";
 import { ago, cap, clockOf, dayOf, near } from "./words";
 
-/** Where an older notice of Kavya leads: to the card itself, not to a list. */
+/** Where an older notice of Kavya leads: to the card itself. Papers open as the list: after each answer it is there again. */
 const CARD: [RegExp, string][] = [
   [/^\/admin\/clinic\/requests/, "/admin/queue"],
-  [/^\/admin\/clinic\/(opd-board\/)?papers/, "/admin/queue?kind=paper"],
+  [/^\/admin\/clinic\/(opd-board\/)?papers/, "/admin/waiting?kind=paper"],
   [/^\/admin\/(clinic\/)?calls/, "/admin/queue?kind=call"],
   [/^\/admin\/course-requests/, "/admin/queue?kind=letter"],
   [/^\/admin\/removal/, "/admin/queue?kind=deletion"],
@@ -25,9 +25,9 @@ export function noticeHref(t: AppTarget | null | undefined): string | null {
   if (!t) return null;
   const web = t.web ?? "";
   for (const [from, to] of CARD) if (from.test(web)) return to;
-  if (web.startsWith("/admin/")) return nextHref(web);
+  if (web.startsWith("/admin/")) return waitingHref(web);
   const own = t.screen === "notification" || t.screen === "notifications" ? null : hrefFor(t);
-  return own ? nextHref(own) : null;
+  return own ? waitingHref(own) : null;
 }
 const iconOf = (n: NotificationRow): IconName => {
   const web = n.target.web ?? "";

@@ -3,6 +3,7 @@
  * times and kinds, India-time dates, the scanned code, the code window, and
  * the lines students read. No React here, so it is all tested directly.
  */
+import { rangeWords, timeWords } from "@/lib/times";
 import { ApiFailure } from "@/api/errors";
 import type { AttendState, Batch, ClinicSession, LeaveStatus, OpdVisitStatus, RosterState, SessionKind, Weekday } from "./contract";
 import { WEEKDAYS } from "./contract";
@@ -165,25 +166,11 @@ export function minutesOf(t: string): number {
   return p ? p.h * 60 + p.m : NaN;
 }
 
-/** "17:00" is "5 pm", "08:30" is "8:30 am", "12:00" is "12 noon". */
-export function timeLabel(t: string, withHalf = true): string {
-  const p = parts(t);
-  if (!p) return t;
-  if (p.h === 12 && p.m === 0) return "12 noon";
-  const h12 = p.h % 12 === 0 ? 12 : p.h % 12;
-  const half = p.h < 12 ? "am" : "pm";
-  const mm = p.m ? `:${String(p.m).padStart(2, "0")}` : "";
-  return withHalf ? `${h12}${mm} ${half}` : `${h12}${mm}`;
-}
+/** "17:00" is "5 pm", "08:30" is "8:30 am", "12:00" is "12 pm". */
+export const timeLabel = (t: string): string => timeWords(t);
 
 /** "5 to 8 pm" when both are in the same half of the day, else "10 am to 1 pm". */
-export function rangeLabel(start: string, end: string): string {
-  const a = parts(start);
-  const b = parts(end);
-  if (!a || !b) return `${start} to ${end}`;
-  const sameHalf = a.h < 12 === b.h < 12 && !(a.h === 12 && a.m === 0) && !(b.h === 12 && b.m === 0);
-  return sameHalf ? `${timeLabel(start, false)} to ${timeLabel(end)}` : `${timeLabel(start)} to ${timeLabel(end)}`;
-}
+export const rangeLabel = (start: string, end: string): string => rangeWords(start, end);
 
 export const BATCH_NAME: Record<Batch, string> = { morning: "Morning", evening: "Evening" };
 

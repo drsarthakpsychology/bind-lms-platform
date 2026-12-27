@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ClinicLeaveBalance, ClinicMySession, ClinicVisit } from "@/lib/app-api/contract";
 import { instant } from "@/lib/clinic/time";
-import { allowed, clock, clockAmPm, DEFAULT_REMINDERS, dueFor, keyOf, type StudentFacts } from "./rules";
+import { allowed, clockAmPm, DEFAULT_REMINDERS, dueFor, keyOf, type StudentFacts } from "./rules";
 
 const DAY = "2026-11-18"; // a Wednesday
 /** An instant at India time on DAY. */
@@ -59,10 +59,6 @@ const kinds = (f: StudentFacts, now: number) => dueFor(f, now).map((r) => r.kind
 
 describe("time words", () => {
   it("speaks clock times plainly", () => {
-    expect(clock("17:00")).toBe("5");
-    expect(clock("17:30:00")).toBe("5:30");
-    expect(clock("08:00")).toBe("8");
-    expect(clock("12:15")).toBe("12:15");
     expect(clockAmPm("08:00")).toBe("8 am");
     expect(clockAmPm("18:30")).toBe("6:30 pm");
     expect(clockAmPm("12:00")).toBe("12 pm");
@@ -76,7 +72,7 @@ describe("OPD today (morning of an OPD day)", () => {
     expect(kinds(f, at("06:59"))).toEqual([]);
     const r = dueFor(f, at("07:00"));
     expect(r).toHaveLength(1);
-    expect(r[0]).toMatchObject({ userId: ANU, kind: "opdDay", ref: "a-1", title: "OPD today, evening 5 to 8", text: "At Clinic, Navrangpura. Be on time. The admin marks who came." });
+    expect(r[0]).toMatchObject({ userId: ANU, kind: "opdDay", ref: "a-1", title: "OPD today, evening 5 to 8 pm", text: "At Clinic, Navrangpura. Be on time. The admin marks who came." });
     // 7:00 IST is 01:30 UTC.
     expect(new Date(at("07:00")).toISOString()).toBe("2026-11-18T01:30:00.000Z");
   });
@@ -90,7 +86,7 @@ describe("OPD today (morning of an OPD day)", () => {
   it("an early morning OPD is reminded one hour before it starts", () => {
     const early = facts({ sessions: [opdSession({ start: "06:30", end: "08:30", kind: "opd_morning", batch: "morning" })], visits: [visit({ batch: "morning", start: "06:30", end: "08:30" })] });
     expect(kinds(early, at("05:29"))).toEqual([]);
-    expect(dueFor(early, at("05:30"))[0]).toMatchObject({ kind: "opdDay", title: "OPD today, morning 6:30 to 8:30" });
+    expect(dueFor(early, at("05:30"))[0]).toMatchObject({ kind: "opdDay", title: "OPD today, morning 6:30 to 8:30 am" });
   });
 
   it("not on another day, not when on leave or already logged, not when cancelled", () => {

@@ -2,6 +2,7 @@ import * as React from "react";
 import { PixelRatio } from "react-native";
 
 import { useConfig, useMe, useSettings } from "@/api/queries";
+import { outbox } from "@/api/outbox";
 import { waitingWrites } from "@/api/queued";
 import { session } from "@/auth";
 import { biometricAvailable, biometricEnabled, biometricKind, setBiometricEnabled, unlockWithBiometric, type BiometricKind } from "@/auth/biometric";
@@ -38,7 +39,7 @@ export function SettingsPage() {
   // Counted when Log out is pressed: papers that Kavya does not have yet would be gone with it.
   const [left, setLeft] = React.useState({ papers: 0, other: 0 });
   const askOut = async () => {
-    setLeft({ papers: await unsentPapers().catch(() => 0), other: waitingWrites() });
+    setLeft({ papers: await unsentPapers().catch(() => 0), other: waitingWrites() + outbox.items().length });
     setOut(true);
   };
   const [bio, setBio] = React.useState<{ kind: BiometricKind; on: boolean } | null>(null);

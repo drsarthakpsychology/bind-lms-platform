@@ -1,3 +1,4 @@
+import { rangeWords } from "@/lib/times";
 import type { AdminSession, OneOffDraft, RosterRow, SessionKind } from "@/clinic/contract";
 import { clockOf, istInstant, istParts } from "@/clinic/logic";
 import type { Leaving, SessionPage } from "@/next/api/teaching";
@@ -53,7 +54,7 @@ export function whenWords(date: string, today = todayIn()): string {
 }
 export const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 /** "11 am to 1 pm" */
-export const spanWords = (s: Pick<AdminSession, "start" | "end">) => `${timeWords(s.start)} to ${timeWords(s.end)}`;
+export const spanWords = (s: Pick<AdminSession, "start" | "end">) => rangeWords(s.start, s.end);
 export const placeWords = (s: AdminSession) => (isOnline(s) ? "Online" : s.place || "No room yet");
 export const sessionName = (s: AdminSession) => `${whatOf(s).what} ${whenWords(s.date)} at ${timeWords(s.start)}`;
 /** Time of a moment in India, "11:04 am". */

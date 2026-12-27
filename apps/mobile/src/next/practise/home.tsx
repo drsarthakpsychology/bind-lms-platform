@@ -6,7 +6,7 @@ import { BoardFace } from "@/next/me/character";
 import { Badge, Beside, BlueCard, Button, Card, Empty, Group, Icon, Load, open, Row, Screen, Stack, T, useLook, useRoom } from "./kit";
 import { GameArt } from "./game-art";
 
-/** Practise: one button starts the best next thing; under it the five games, the board and one door to exam practice. */
+/** Practise: one button starts the best next thing; under it the other games, the board and one door to exam practice. */
 export function PractiseHome() {
   const q = useHub();
   const board = useBoard();
@@ -39,7 +39,8 @@ export function PractiseHome() {
 }
 
 function Games({ state, has }: { state: (id: string) => string | null; has: (id: string) => boolean }) {
-  const list = GAMES.filter((g) => has(g.id));
+  // The daily case has the blue card on top; it does not stand here a second time.
+  const list = GAMES.filter((g) => has(g.id) && g.id !== "daily");
   if (!list.length) return null;
   const [first, ...rest] = list;
   const pairs: (typeof list)[] = [];

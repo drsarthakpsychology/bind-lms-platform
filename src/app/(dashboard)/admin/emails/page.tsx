@@ -21,6 +21,10 @@ import { FilterBar, type FilterSelect } from "@/components/admin/filter-bar";
 import { readFlags } from "@/lib/flags";
 import { uiV2For } from "@/lib/ui/v2";
 import { MailV2 } from "../_v2/mail";
+import type { TalkLater } from "@/lib/app-api/contract-today";
+import { clinicDb } from "@/lib/clinic/db";
+import { nowMs } from "@/lib/crm/stages";
+import { laterLine, myTalkLater, talkUntil } from "@/lib/today/later";
 
 export const dynamic = "force-dynamic";
 
@@ -177,7 +181,10 @@ export default async function MailPage({
   }
 
   let inbox: InRow[] = [];
+  let aside: TalkLater[] = [];
+  const now = nowMs();
   if (folder === "inbox") {
+    aside = await myTalkLater(clinicDb(), adminProfile.id, now);
     const { data } = await admin
       .from("email_inbound")
       .select("id, from_email, from_name, subject, body_text, received_at, read_at, archived_at")
@@ -190,6 +197,10 @@ export default async function MailPage({
     );
   }
 
+  const laterOf = (r: InRow) => {
+    const until = talkUntil(aside, `email:${r.id}`, r.received_at);
+    return until ? laterLine(until, now) : undefined;
+  };
   const openSent = sp.id && (folder === "sent" || folder === "failed") ? sent.find((r) => r.id === sp.id) : undefined;
   let openIn: InRow | undefined;
   if (sp.id && folder === "inbox") {
@@ -277,7 +288,7 @@ export default async function MailPage({
         emptyText={folder === "inbox" ? "No replies yet. When someone replies to an email you sent, it lands here." : folder === "failed" ? "Nothing failed. Good." : "Nothing sent yet."}
         list={
           folder === "inbox"
-            ? inbox.map((r) => ({ id: r.id, href: `/admin/emails?folder=inbox${keepMail}&id=${r.id}`, who: r.from_name || r.from_email, subject: r.subject ?? "(no subject)", preview: r.body_text?.slice(0, 120), when: when(r.received_at), unread: !r.read_at }))
+            ? inbox.map((r) => ({ id: r.id, href: `/admin/emails?folder=inbox${keepMail}&id=${r.id}`, who: r.from_name || r.from_email, subject: r.subject ?? "(no subject)", preview: r.body_text?.slice(0, 120), when: laterOf(r) ?? when(r.received_at), unread: !r.read_at }))
             : sent.map((r) => ({ id: r.id, href: `/admin/emails?folder=${folder}${keepMail}&id=${r.id}`, who: r.name || r.recipient, subject: r.subject, when: when(r.sent_at ?? r.created_at), status: { label: sentStatus(r).label, tone: tone(r) } }))
         }
         openId={openIn?.id ?? openSent?.id}

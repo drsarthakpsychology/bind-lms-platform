@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import type * as S from "../api/students";
 import { studentsApi, useCanWrite, useGiven, useGiveSetup, useStudentList } from "../api/students";
-import { addDays, Badge, Beside, Button, changed, Chips, Confirm, DateField, Empty, Field, goBack, Load, Notice, open, Panel, Picker, Quiet, Row, say, Screen, SwipeDeck, T, Tabs, Ticks, todayIn, Won } from "../kit";
+import { addDays, Badge, Beside, Button, changed, Chips, Confirm, DateField, Empty, Field, goBack, Load, Notice, Panel, Picker, Quiet, Row, say, Screen, SwipeDeck, T, Tabs, Ticks, todayIn, Won } from "../kit";
 import { messageOf } from "@/api/errors";
 import { firstOf, many, matches } from "./logic";
 import { BadgePicture, Certificate } from "./paper";
@@ -158,7 +158,7 @@ export default function GivePage() {
         title={won ? `Given to ${won.given === 1 ? kept : many(won.given, "student")}` : ""}
         facts={[{ icon: "mail", text: badge ? "They get a notice" : "The email is on its way" }, ...(won?.failed ?? []).map((f) => ({ icon: "warn" as const, text: `${f.name}: ${f.reason}` }))]}
         button="Done"
-        onClose={() => (setWon(null), ids.length || correct ? goBack("/admin/certificates") : open("/admin/certificates"))}
+        onClose={() => (setWon(null), goBack("/admin/certificates"))}
       />
     </>
   );

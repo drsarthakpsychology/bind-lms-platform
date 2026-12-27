@@ -89,7 +89,7 @@ describe("TaskBlock: every status", () => {
   it("Not done: the due line in India time, the instructions and the link field", () => {
     const { container } = render(<TaskBlock viewerId="u1" task={task()} />);
     expect(pill(container)).toHaveTextContent("Not done");
-    expect(screen.getByText("Due 16 Dec, 6:00 pm")).toBeInTheDocument();
+    expect(screen.getByText("Due 16 Dec, 6 pm")).toBeInTheDocument();
     expect(screen.getByLabelText("Paste your post link")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
   });

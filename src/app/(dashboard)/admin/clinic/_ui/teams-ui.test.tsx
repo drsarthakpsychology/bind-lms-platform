@@ -85,7 +85,7 @@ describe("TeamsAdmin", () => {
     fireEvent.change(screen.getByLabelText("Move Asha to"), { target: { value: "t2" } });
     expect(change).not.toHaveBeenCalled();
     expect(screen.getByText("Move Asha to Team Pons?")).toBeTruthy();
-    expect(screen.getByText(/Asha's time of day changes to evening \(5 pm to 8 pm\)/)).toBeTruthy();
+    expect(screen.getByText(/Asha's time of day changes to evening \(5 to 8 pm\)/)).toBeTruthy();
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Move" }));
     });

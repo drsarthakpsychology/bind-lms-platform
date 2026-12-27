@@ -11,7 +11,7 @@ import { haptic } from "@/lib/haptics";
 import { openPhoneSettings, usePermission } from "@/lib/permissions";
 import { useQuietFeel } from "@/lib/quiet";
 import { changed } from "@/next/connections";
-import { BlueCard, Button, Facts, Field, goBack, Huge, Icon, Notice, openTab, Quiet, Screen, Stack, T, useLook, useRoom, Won } from "@/next/kit";
+import { BlueCard, Button, Facts, Field, goBack, Huge, Icon, Notice, Quiet, Screen, Stack, T, useLook, useRoom, Won } from "@/next/kit";
 import { clockAt } from "./logic";
 
 type Fault = { title: string; body: string };
@@ -150,7 +150,7 @@ export function ScanCode() {
           {typing}
         </Stack>
       )}
-      <Won open={!!done} title={last?.direction === "out" ? "You have left" : "You are in"} burst={last?.direction !== "out"} onClose={() => { setDone(null); openTab("/home"); }}>
+      <Won open={!!done} title={last?.direction === "out" ? "You have left" : "You are in"} burst={last?.direction !== "out"} onClose={() => { setDone(null); goBack("/home"); }}>
         {last ? (
           <Stack gap={18}>
             <Huge>{clockAt(last.at)}</Huge>

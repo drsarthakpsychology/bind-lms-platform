@@ -2,7 +2,8 @@ import * as React from "react";
 import { View } from "react-native";
 
 import { usePlaceOf } from "@/next/api/practise";
-import { hrefFor, openTarget, pathFromLink } from "@/nav/targets";
+import { hrefFor, pathFromLink } from "@/nav/targets";
+import { openTarget } from "@/next/nav/target";
 import type { AppTarget, DoubtPlace } from "@/api/contract";
 import { nextHref } from "@/next/nav/links";
 import { AskHere } from "@/next/learn/ask-here";
@@ -68,12 +69,7 @@ export const hasPage = (t: AppTarget): boolean => {
   return !!href && !NO_PAGE.test(href);
 };
 /** A page of the app for what the server points at. */
-export function openWay(t: AppTarget): void {
-  const href = hrefFor(t);
-  // Without a page here the website opens: a button never does nothing.
-  if (href) open(nextHref(href));
-  else openTarget(t);
-}
+export const openWay = (t: AppTarget): void => openTarget(t);
 /** A lesson about it, by its address on the website. `hrefFor` alone does not know the sections of a subject. */
 export const lessonHref = (web: string): string => nextHref(pathFromLink(web));
 export const openWeb = (web: string): void => open(lessonHref(web));

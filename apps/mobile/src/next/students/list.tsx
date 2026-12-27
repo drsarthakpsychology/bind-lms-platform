@@ -1,4 +1,3 @@
-import { router } from "expo-router";
 import * as React from "react";
 import { Share, View } from "react-native";
 
@@ -400,7 +399,7 @@ export function BatchesPage() {
           )}
         </Load>
       </Screen>
-      {on ? <BatchForm onClose={() => setOn(false)} onMade={(id) => router.replace(`/admin/batch/${id}` as never)} /> : null}
+      {on ? <BatchForm onClose={() => setOn(false)} onMade={(id) => (setOn(false), open(`/admin/batch/${id}`))} /> : null}
     </>
   );
 }

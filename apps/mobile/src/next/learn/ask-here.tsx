@@ -61,7 +61,7 @@ export function AskPanel({ place, rules, open: on, onClose }: { place: DoubtPlac
   const keep = `ask:${place.path}${place.q ? `:${place.q.key}` : ""}`;
   const [text, setText] = React.useState("");
   const [wrong, setWrong] = React.useState(false);
-  const ask = useAsk();
+  const ask = useAsk(keep);
   const send = async (falseAlarm = false) => {
     const r = await ask.send({ text, wrong, place, agreed: !!rules }, falseAlarm);
     if (!r) return false;

@@ -122,6 +122,7 @@ export function buildConfig(now = new Date(), env: Record<string, string | undef
     support: supportContacts(),
     legal: { termsUrl: `${site}/policies/terms`, privacyUrl: `${site}/policies/privacy`, policyVersion: policyVersion() },
     contentSchemaVersion: CONTENT_SCHEMA_VERSION,
+    writesOnce: ["lab", "competency", "read-all", "online"],
     now: now.toISOString(),
     cohortLine: cohortLine(env),
   };

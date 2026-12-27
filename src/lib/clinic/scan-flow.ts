@@ -1,3 +1,4 @@
+import { momentWords } from "@/lib/times";
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { ClinicDirection, ClinicScanChoice, ClinicScanConfirm, ClinicScanConfirmBody, ClinicScanIdentify, ClinicScanIdentifyBody, ClinicScanReason, ClinicSession } from "@/lib/app-api/contract";
@@ -6,7 +7,7 @@ import { isLate, isOpen, minutesPresent, sessionTimes } from "./attendance";
 import { ENDED_MESSAGE, NOT_STARTED_MESSAGE, scanGate, STOPPED_MESSAGE, trackingOf, type OnTimeColumns, type SessionTracking } from "./tracking";
 import { must, todayOf, type Db } from "./data";
 import { codeFor, normalizeCode, parseQr, tokenFor, verifyCode, verifyToken, windowOf } from "./qr";
-import { addDays, localTime } from "./time";
+import { addDays } from "./time";
 import { toSession } from "./timetable";
 import type { AttendanceRow, SecretRow, SessionRow } from "./types";
 
@@ -37,10 +38,7 @@ const OLD_WINDOWS = 20;
 const refuse = (code: "bad_request" | "forbidden" | "conflict", reason: ClinicScanReason, message: string): ApiFail => new ApiFail(code, message, { reason });
 
 /** "9:02 am" in clinic time. */
-export function clockAt(at: string | number): string {
-  const [h, m] = localTime(typeof at === "number" ? at : Date.parse(at)).split(":").map(Number) as [number, number];
-  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h >= 12 ? "pm" : "am"}`;
-}
+export const clockAt = (at: string | number): string => momentWords(at);
 
 /* ------------------------------------------------------------ ticket */
 

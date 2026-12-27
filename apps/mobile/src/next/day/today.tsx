@@ -17,7 +17,7 @@ import { Blocks, BlueCard, Button, Card, Group, Load, Mark, Notice, open, Row, S
 import { nextHref } from "@/next/nav/links";
 import type { PointsBoard } from "@/practise/contract";
 import { useActs, useRead } from "./acts";
-import { caseStarts, casesNow, dayLine, dayMonth, dueDay, dueTasks, dueWord, isDone, isFree, onWord, opdFace, placeWord, plural, reflectionHref, sessionFace, sessionHref, short, todayTitle, weekday, type Thing } from "./logic";
+import { caseStarts, casesNow, dayLine, dayMonth, dueDay, dueTasks, dueWord, isDone, isFree, onWord, opdFace, placeWord, plural, reflectionHref, sessionFace, sessionHref, todayTitle, weekday, type Thing, clock } from "./logic";
 import { Arrived } from "./papers-box";
 import { useDay, type Day } from "./use-day";
 
@@ -98,7 +98,7 @@ function FreeCard({ next }: { next: Thing | undefined }) {
     </BlueCard>
   );
 }
-const onWordNext = (t: Thing): string => `${onWord(t.date, todayIST())} at ${short(t.start)}`;
+const onWordNext = (t: Thing): string => `${onWord(t.date, todayIST())} at ${clock(t.start)}`;
 
 /* -------------------------------------------------- below the cards */
 
@@ -136,7 +136,7 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
       {asks.map((ask, i) => (
         <Row key={ask.id} icon="people" title={ask.text || `${ask.partner} does not come`} sub="Your answer is needed" to={`/clinic/partner?ask=${encodeURIComponent(ask.id)}`} testID={i ? `partner-ask-${i}` : "partner-ask"} />
       ))}
-      {d.question && !(front?.kind === "session" && front.s.id === d.question.sessionId) ? <Row icon="help" title="One question for you" sub={`${d.question.title}. Open until ${onWord(istParts(Date.parse(d.question.until)).date, now.today)}, ${short(istParts(Date.parse(d.question.until)).time)}`} to={sessionHref(d.question.sessionId)} testID="open-question" /> : null}
+      {d.question && !(front?.kind === "session" && front.s.id === d.question.sessionId) ? <Row icon="help" title="One question for you" sub={`${d.question.title}. Open until ${onWord(istParts(Date.parse(d.question.until)).date, now.today)}, ${clock(istParts(Date.parse(d.question.until)).time)}`} to={sessionHref(d.question.sessionId)} testID="open-question" /> : null}
       {pref && !pref.filled ? <Row icon="calendar" title="Choose your OPD days" sub={openUntil(pref.closesAt, now.today)} to="/clinic/choose" testID="choose-days" /> : null}
       {cases ? (
         <Card to="/clinic/cases" gap={10} label={`${cases.done} of ${cases.total} cases done. ${cases.line}`} testID="cases">
@@ -152,7 +152,7 @@ function Below({ d, front }: { d: Day; front: Thing | null }) {
         <Row key={a.id} icon="paper" title={a.title === "Your task" ? a.lessonTitle : a.title} sub={a.dueAt ? (a.late ? "This task is late" : `Task due ${dueWord(new Date(Date.parse(a.dueAt) + 60_000).toISOString(), now.today)}`) : "Task, no last day"} tone={a.late ? "problem" : undefined} to={`/assignment/${encodeURIComponent(a.lessonId)}`} testID={`task-${a.id}`} />
       ))}
       {allTasks.length > 2 ? <Row icon="list" title={`${allTasks.length - 2} more ${allTasks.length === 3 ? "task" : "tasks"} to send`} to="/assignments" testID="more-tasks" /> : null}
-      {callToday ? <Row icon="phone" title={`Call with Kavya at ${short(istParts(Date.parse(callToday.startsAt)).time)}`} sub="He calls you" to="/calls" testID="call-today" /> : null}
+      {callToday ? <Row icon="phone" title={`Call with Kavya at ${clock(istParts(Date.parse(callToday.startsAt)).time)}`} sub="He calls you" to="/calls" testID="call-today" /> : null}
       {line && line.level !== "serious" ? <Row icon="people" title={line.title} sub={line.sub} tone={line.level === "careful" ? "careful" : undefined} to="/clinic/attendance" testID="miss" /> : null}
       <SpareTime />
     </Stack>
@@ -177,7 +177,7 @@ function DueTitle({ word, due, strong, name }: { word: string; due: string; stro
 }
 function openUntil(at: string, today: string): string {
   const day = istParts(Date.parse(at));
-  return `Open until ${day.date === today ? "today" : weekday(day.date)}, ${short(day.time)} ${Number(day.time.slice(0, 2)) < 12 ? "am" : "pm"}`;
+  return `Open until ${day.date === today ? "today" : weekday(day.date)}, ${clock(day.time)}`;
 }
 
 const nth = (n: number): string => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : (["th", "st", "nd", "rd"][n % 10] ?? "th")}`;

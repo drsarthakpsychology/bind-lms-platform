@@ -27,7 +27,7 @@ const live = (over: Partial<ClinicLiveAttendance> = {}): ClinicLiveAttendance =>
   lateMinutes: 10,
   counts: { expected: 4, in: 2, out: 0, late: 1, onLeave: 1, missing: 2 },
   rows: people,
-  tracking: { ready: true, state: "tracking", startedAt: "2026-11-16T02:30:00Z", stoppedAt: null, line: "Tracking since 8:00 am", onTimeUntil: null, canStart: false },
+  tracking: { ready: true, state: "tracking", startedAt: "2026-11-16T02:30:00Z", stoppedAt: null, line: "Tracking since 8 am", onTimeUntil: null, canStart: false },
   ...over,
 });
 

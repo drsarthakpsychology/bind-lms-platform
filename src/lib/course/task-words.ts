@@ -5,19 +5,20 @@
  */
 
 import { IST } from "@/lib/format";
+import { momentWords } from "@/lib/times";
 import { isPastDue, type TaskState } from "@/lib/course/task";
 
-/** "16 Dec, 6:00 pm" in India time (the same on every server and phone). */
+/** "16 Dec, 6 pm" in India time (the same on every server and phone). */
 export function indiaTime(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const d = new Date(iso);
   if (!Number.isFinite(d.getTime())) return null;
-  const parts = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: IST }).formatToParts(d);
+  const parts = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: IST }).formatToParts(d);
   const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
-  return `${get("day")} ${get("month")}, ${get("hour")}:${get("minute")} ${get("dayPeriod").toLowerCase()}`;
+  return `${get("day")} ${get("month")}, ${momentWords(d.getTime())}`;
 }
 
-/** "Due 16 Dec, 6:00 pm", or null when the task has no due time. */
+/** "Due 16 Dec, 6 pm", or null when the task has no due time. */
 export function dueLine(dueAt: string | null | undefined): string | null {
   const t = indiaTime(dueAt);
   return t ? `Due ${t}` : null;

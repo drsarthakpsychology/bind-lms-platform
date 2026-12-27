@@ -6,7 +6,7 @@ import { Beside, Button, Calendar, Card, Chips, Counter, Facts, Field, forgetFie
 import { messageOf } from "@/api/errors";
 import { todayOf, useClock } from "./clock";
 import { act, Face, Reach, send } from "./parts";
-import { caseWords, clock, coming, count, dayFor, first, HALF, hour, list, momentOf, newDays, paperHref, short, slotWords, weekday } from "./words";
+import { caseWords, clock, coming, count, dayFor, first, HALF, hour, list, momentOf, newDays, paperHref, short, slotWords, weekday, span } from "./words";
 
 /** What slides up over an OPD day. One at a time; the page says which. */
 export type Sheet =
@@ -363,7 +363,7 @@ function Menu({ open: on, close, set, s }: Base & { s: Session }) {
           ...(people.length ? [{ icon: "message" as const, title: people.length === 1 ? `Write to ${first(people[0]!.name)}` : `Write to these ${people.length}`, onPress: () => set({ is: "message", to: people.map((v) => ({ id: v.userId, name: v.name })), s }), testID: "menu-message" }] : []),
           ...(before && !s.cancelled ? [
             ...(CAN.bring ? [{ icon: "bag" as const, title: "What to bring this day", sub: s.bring ?? "Only the usual list", onPress: () => set({ is: "bring", s }), testID: "menu-bring" }] : []),
-            { icon: "clock" as const, title: "Change the time", sub: `${hour(s.start)} to ${hour(s.end)}`, onPress: () => set({ is: "time", s }), testID: "menu-time" },
+            { icon: "clock" as const, title: "Change the time", sub: span(s), onPress: () => set({ is: "time", s }), testID: "menu-time" },
             ...(CAN.oneDaySeats ? [{ icon: "seat" as const, title: "Change the seats", sub: count(s.seats, "seat"), onPress: () => set({ is: "seats", s }), testID: "menu-seats" }] : []),
           ] : []),
           { icon: "share", title: "Share the list", sub: "A file with names, cases and times", onPress: () => void share(), testID: "menu-share" },
@@ -388,7 +388,7 @@ function Time({ open: on, close, s }: Base & { s: Session }) {
   const n = coming(s).length;
   const wrong = b <= a ? "The end is before the start" : a === s.start && b === s.end ? "Change a time" : false;
   return (
-    <Panel open={on} onClose={close} title={`When is it on ${short(s.date)}?`} testID="sheet-time" foot={<Button off={wrong} onPress={() => { close(); act({ word: `${hour(a)} to ${hour(b)} on ${short(s.date)}`, note: n ? `${n} are told` : undefined, run: () => opd.setTime(s.id, a, b), changes: "session.change" }); }} testID="time-save">{`Set ${hour(a)} to ${hour(b)}`}</Button>}>
+    <Panel open={on} onClose={close} title={`When is it on ${short(s.date)}?`} testID="sheet-time" foot={<Button off={wrong} onPress={() => { close(); act({ word: `${span({ start: a, end: b })} on ${short(s.date)}`, note: n ? `${n} are told` : undefined, run: () => opd.setTime(s.id, a, b), changes: "session.change" }); }} testID="time-save">{`Set ${span({ start: a, end: b })}`}</Button>}>
       <TimeField label="Starts at" value={a} onChange={setA} />
       <TimeField label="Ends at" value={b} onChange={setB} />
       <T v="small">Only this day changes. The usual times are in OPD settings.</T>

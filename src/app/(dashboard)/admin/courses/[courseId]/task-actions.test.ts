@@ -86,7 +86,7 @@ import { loadDefaultForPage, saveTaskDefaultAction } from "./task-default-action
 
 const C1 = "11111111-1111-4111-8111-111111111111";
 const KEY = `lessons/${C1}/source/lecture.mp4`;
-const NOW = Date.parse("2026-12-14T04:30:00.000Z"); // 10:00 am in India
+const NOW = Date.parse("2026-12-14T04:30:00.000Z"); // 10 am in India
 
 const setup = (over: Partial<TaskSetup> = {}): TaskSetup => ({ ...setupFromDefault(BUILT_IN_TASK_DEFAULT), ...over });
 const quizOf = () => [{ id: "q1", q: "Which lobe?", options: ["Frontal", "Occipital"], answer: 0, why: "Planning." }];

@@ -6,6 +6,7 @@
  * same way. Everything here is pure apart from the hooks, the calls and the
  * draft store, and the words match the website's "Task for students" block.
  */
+import { momentWords } from "@/lib/times";
 import { useQuery } from "@tanstack/react-query";
 
 import { keys } from "@/api/queries";
@@ -235,10 +236,7 @@ export function formatDueIST(iso: string | null | undefined): string {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return "";
   const d = new Date(t + IST);
-  const h = d.getUTCHours();
-  const m = d.getUTCMinutes();
-  const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${h12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
+  return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${momentWords(t)}`;
 }
 
 /** An instant as its India day (yyyy-mm-dd) and time (HH:MM). */

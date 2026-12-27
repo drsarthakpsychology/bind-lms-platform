@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ClinicSession } from "@/lib/clinic/types";
-import { SessionCalendar, SessionEditor, SessionQuickEdit, UndoProvider } from "./session-calendar";
+import { SessionCalendar, SessionEditor, SessionQuickEdit, UndoProvider, seriesLine } from "./session-calendar";
 
 const push = vi.fn();
 const refresh = vi.fn();
@@ -73,7 +73,7 @@ describe("edit a session (website)", () => {
     });
     expect(patch).toHaveBeenCalledWith("s1", { date: "2026-12-23", start: "11:00", cohortIds: ["c1", "c2"], notify: true });
     expect(done).toHaveBeenCalled();
-    expect(screen.getByText("Moved to Wednesday 23 December, 11:00 to 12:00. Students got a notice.")).toBeTruthy();
+    expect(screen.getByText("Moved to Wednesday 23 December, 11 am to 12 pm. Students got a notice.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Open Wed 23 Dec" }).getAttribute("href")).toBe("/x?date=2026-12-23");
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Undo" }));
@@ -98,6 +98,25 @@ describe("edit a session (website)", () => {
       fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
     });
     expect(patch).toHaveBeenCalledWith("s1", { place: "Room 2", notify: false });
+  });
+
+  it("a weekly session can be changed for this and all coming ones", async () => {
+    const patch = vi.fn();
+    const series = vi.fn(async () => ok({ session: session({ place: "Room 2" }), from: session().date, changed: 3, told: 0 }));
+    render(<SessionEditor s={session({ slotId: "w1" })} cohorts={cohorts} patch={patch as never} series={series as never} dayBase="/x?date=" onDone={() => undefined} />);
+    fireEvent.change(screen.getByLabelText("Place (optional)"), { target: { value: "Room 2" } });
+    fireEvent.click(screen.getByLabelText("This and all coming ones"));
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    });
+    expect(series).toHaveBeenCalledWith("s1", { place: "Room 2", notify: true });
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it("says what really happened: who was told, and that one which is over stayed", () => {
+    const r = { session: session({ date: "2026-12-27" }), from: "2026-12-27", changed: 2 };
+    expect(seriesLine({ ...r, told: 0 }, "2026-12-27", true)).toBe("Changed from Sun 27 Dec on, 2 sessions. No notice went out: nothing new for students.");
+    expect(seriesLine({ ...r, told: 40 }, "2020-12-20", true)).toMatch(/is over and stays as it was\. 40 students got one notice\.$/);
   });
 
   it("a server refusal shows its words and keeps the form", async () => {

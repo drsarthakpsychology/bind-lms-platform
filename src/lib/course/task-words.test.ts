@@ -3,7 +3,7 @@ import { dueLine, groupTasks, indiaTime, marksLine, PILL_LABELS, pillState } fro
 
 describe("task words", () => {
   it("due line in India time", () => {
-    expect(dueLine("2026-12-16T12:30:00Z")).toBe("Due 16 Dec, 6:00 pm");
+    expect(dueLine("2026-12-16T12:30:00Z")).toBe("Due 16 Dec, 6 pm");
     expect(indiaTime("2026-12-15T20:15:00Z")).toBe("16 Dec, 1:45 am");
     expect(dueLine(null)).toBeNull();
     expect(dueLine("not a date")).toBeNull();

@@ -8,7 +8,7 @@ import { messageOf } from "@/api/errors";
 import { keys, qo, useCheckpoint, useLearnState, useMe, useModule } from "@/api/queries";
 import { api } from "@/auth";
 import { changed } from "@/next/connections";
-import { Blocks, Burst, Button, Choices, Confirm, Empty, ErrorBox, goBack, Group, Huge, Press, Icon, Quiet, say, Screen, Skeleton, Soch, T, useBack, Card } from "@/next/kit";
+import { Blocks, Burst, Button, Choices, Confirm, Empty, ErrorBox, goBack, Group, Huge, Press, Icon, leaveTo, Quiet, say, Screen, Skeleton, Soch, T, useBack, Card } from "@/next/kit";
 import { currentRun, currentTry, useKeeper, useKeptTest, withOpen } from "@/study/kept-test";
 import { plainText } from "@/study/inline";
 import { optionsPrint, resumeOn, type OpenTest } from "@/study/open-test";
@@ -74,7 +74,7 @@ function Runner({ title, back, sitting, start, asked, onKeep, submit, more }: { 
   if (!q)
     return (
       <Screen title={title} back={back} still>
-        <Empty title="Everything here is right already" button="Back to the subject" onPress={() => router.replace(back)} pose="win">
+        <Empty title="Everything here is right already" button="Back to the subject" onPress={() => leaveTo(back)} pose="win">
           New questions come when you read on.
         </Empty>
       </Screen>
@@ -180,7 +180,7 @@ function Outcome({ title, questions, result, order, back, more }: { title: strin
           ))}
         </Group>
       ) : null}
-      <Quiet icon="book" onPress={() => router.replace(back)}>
+      <Quiet icon="book" onPress={() => leaveTo(back)}>
         Back to the subject
       </Quiet>
     </Screen>
@@ -310,7 +310,7 @@ export function QuickCheck() {
       kept={kept}
       whole={false}
       onOpen={gate.opened}
-      more={next ? { word: next.isTest ? "To the subject test" : "Read on", go: () => router.replace(next.isTest ? `${back}/test` : `${back}/${enc(next.id)}`) } : { word: "Back to the subject", go: () => router.replace(back) }}
+      more={next ? { word: next.isTest ? "To the subject test" : "Read on", go: () => router.replace(next.isTest ? `${back}/test` : `${back}/${enc(next.id)}`) } : { word: "Back to the subject", go: () => leaveTo(back) }}
       submit={async (picks) => {
         const r = await api.post<CheckpointResult>(`/study/modules/${enc(id)}/checkpoints/${n}/answers`, { picks });
         sent.current = true;
@@ -348,7 +348,7 @@ export function SubjectTest() {
       kept={kept}
       whole
       onOpen={gate.opened}
-      more={{ word: "Done", go: () => router.replace(back) }}
+      more={{ word: "Done", go: () => leaveTo(back) }}
       submit={async (picks) => {
         const r = await api.post<ModuleTestResult>(`/study/modules/${enc(id)}/test`, { picks });
         qc.setQueryData<LearnStateResult>(keys.learn, (o) => (o ? { ...o, state: r.state } : o));

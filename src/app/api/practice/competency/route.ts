@@ -3,6 +3,8 @@ import { z } from "zod";
 import { denyUnlessGate, requireStudentApi, type ApiGate } from "@/lib/auth/api-guard";
 import { createAdminClient } from "@/lib/supabase/server";
 import { rateLimitWrite } from "@/lib/rate-limit";
+import { ApiFail } from "@/lib/app-api/respond";
+import { clientKey, once } from "@/lib/idempotency";
 
 export const runtime = "nodejs";
 
@@ -15,6 +17,8 @@ const schema = z.object({
   score: z.number().min(0).max(5),
   /** free-text detail for the passport evidence line. */
   detail: z.string().max(300).default(""),
+  /** The name of this write, the same on every try. */
+  clientId: clientKey,
 });
 
 /** The page + feature flag behind each crediting tool. */
@@ -70,8 +74,16 @@ export async function POST(req: Request) {
     },
   }));
 
-  const { error } = await admin.from("competency_events").insert(events);
-  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-
-  return NextResponse.json({ ok: true, credited: events.length });
+  // The app sends a write again when its answer was lost: the same key is credited once.
+  try {
+    const done = await once({ req, key: parsed.data.clientId, userId: user.id, scope: "practice-competency", input: parsed.data }, async () => {
+      const { error } = await admin.from("competency_events").insert(events);
+      if (error) throw new Error(error.message);
+      return { ok: true, credited: events.length };
+    });
+    return NextResponse.json(done);
+  } catch (e) {
+    if (e instanceof ApiFail) return NextResponse.json({ error: e.message }, { status: e.code === "conflict" ? 409 : 400 });
+    return NextResponse.json({ error: e instanceof Error ? e.message : "failed" }, { status: 500 });
+  }
 }

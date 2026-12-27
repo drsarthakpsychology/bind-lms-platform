@@ -1,3 +1,4 @@
+import { timeWords } from "@/lib/times";
 import "server-only";
 import { tellAdminsWaiting } from "@/lib/notify/admin-waiting";
 import { owesCases } from "./cases";
@@ -257,9 +258,10 @@ export function leaveRequestId(userId: string, kind: "leave" | "early", sessionI
 /**
  * Inserts a leave request once. When the same request is already stored (the
  * id clash), the stored one is the answer; one that was cancelled or rejected
- * before does not block asking again (a fresh id is used).
+ * before does not block asking again (a fresh id is used), unless the form named itself (`named`): a new form has a
+ * new name, so the same name is the same request, also when it was cancelled meanwhile.
  */
-async function insertLeaveOnce(db: Db, userId: string, row: Record<string, unknown> & { id: string }): Promise<LeaveRow> {
+async function insertLeaveOnce(db: Db, userId: string, row: Record<string, unknown> & { id: string }, named = false): Promise<LeaveRow> {
   const r = await db.from("clinic_leave_requests").insert(row).select("*").single();
   const told = (saved: LeaveRow) => {
     tellAdminsWaiting(db, { kind: "requests_waiting", cohortId: saved.cohort_id, userId, what: saved.kind === "early" ? "leave early" : "leave" });
@@ -267,7 +269,7 @@ async function insertLeaveOnce(db: Db, userId: string, row: Record<string, unkno
   };
   if (r.error?.code !== "23505") return told(must(r, null as LeaveRow | null)!);
   const have = must(await db.from("clinic_leave_requests").select("*").eq("id", row.id).maybeSingle(), null as LeaveRow | null);
-  if (have && have.user_id === userId && (have.status === "pending" || have.status === "approved")) return have;
+  if (have && have.user_id === userId && (named || have.status === "pending" || have.status === "approved")) return have;
   return told(must(await db.from("clinic_leave_requests").insert({ ...row, id: crypto.randomUUID() }).select("*").single(), null as LeaveRow | null)!);
 }
 
@@ -278,7 +280,7 @@ export async function requestLeave(db: Db, userId: string, body: ClinicLeaveBody
   if (body.clientId) {
     // Try again after a timeout (same client id): the request already stored is the answer, not "You already asked".
     const have = must(await db.from("clinic_leave_requests").select("*").eq("id", id).eq("user_id", userId).maybeSingle(), null as LeaveRow | null);
-    if (have && have.kind === "leave" && have.status !== "cancelled") return toLeaveRequest(have, map);
+    if (have && have.kind === "leave") return toLeaveRequest(have, map);
   }
   const check = checkLeaveSessions({ ids: body.sessionIds, sessions: map, cohortId: ctx.cohortId, taken: sessionsTaken(ctx.b.leaves, "leave"), now, endsAt: (s) => instant(s.date, s.end) });
   if (!check.ok) throw new ApiFail("bad_request", check.message);
@@ -289,7 +291,7 @@ export async function requestLeave(db: Db, userId: string, body: ClinicLeaveBody
     if (s.batch && !myDays.has(`${s.date}|${s.batch}`)) throw new ApiFail("bad_request", "You have no OPD on that day, so there is no leave to ask for.");
   }
   const over = overLimit(balanceOf(ctx.b, userId), body.sessionIds.length);
-  const row = await insertLeaveOnce(db, userId, { id, user_id: userId, cohort_id: ctx.cohortId, kind: "leave", session_ids: body.sessionIds, reason: body.reason.trim(), status: "pending", over_limit: over });
+  const row = await insertLeaveOnce(db, userId, { id, user_id: userId, cohort_id: ctx.cohortId, kind: "leave", session_ids: body.sessionIds, reason: body.reason.trim(), status: "pending", over_limit: over }, !!body.clientId);
   return toLeaveRequest(row, map);
 }
 
@@ -310,13 +312,13 @@ export async function requestEarlyLeave(db: Db, userId: string, body: ClinicEarl
   if (body.clientId) {
     // Try again after a timeout (same client id): the request already stored is the answer.
     const have = must(await db.from("clinic_leave_requests").select("*").eq("id", id).eq("user_id", userId).maybeSingle(), null as LeaveRow | null);
-    if (have && have.kind === "early" && have.status !== "cancelled") return toLeaveRequest(have, map);
+    if (have && have.kind === "early") return toLeaveRequest(have, map);
   }
   const check = checkLeaveSessions({ ids: [body.sessionId], sessions: map, cohortId: ctx.cohortId, taken: sessionsTaken(ctx.b.leaves, "early"), now, endsAt: (s) => instant(s.date, s.end) });
   if (!check.ok) throw new ApiFail("bad_request", check.message);
   const s = map.get(body.sessionId)!;
-  if (at <= s.start || at >= s.end) throw new ApiFail("bad_request", `Pick a time between ${s.start} and ${s.end}.`);
-  const row = await insertLeaveOnce(db, userId, { id, user_id: userId, cohort_id: ctx.cohortId, kind: "early", session_ids: [body.sessionId], leave_at: at, reason: body.reason.trim(), status: "pending", over_limit: false });
+  if (at <= s.start || at >= s.end) throw new ApiFail("bad_request", `Pick a time between ${timeWords(s.start)} and ${timeWords(s.end)}.`);
+  const row = await insertLeaveOnce(db, userId, { id, user_id: userId, cohort_id: ctx.cohortId, kind: "early", session_ids: [body.sessionId], leave_at: at, reason: body.reason.trim(), status: "pending", over_limit: false }, !!body.clientId);
   return toLeaveRequest(row, map);
 }
 

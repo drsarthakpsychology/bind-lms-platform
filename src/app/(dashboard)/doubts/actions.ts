@@ -19,9 +19,11 @@ import { loadConduct, type ConductState } from "@/lib/wall/conduct";
 import { canMarkSolved, canParticipate, isUuid, type DoubtRow } from "./visibility";
 
 type R = { error: string | null; id?: string; /** What seems to name a patient: refused until the writer says it is a false alarm. */ patient?: PatientDetail[] };
-const clean = (s: string, max: number) => s.replace(/\s+/g, " ").trim().slice(0, max);
+/** Half an emoji, where a long text was cut in the middle of it: the database refuses the whole text because of it. */
+const whole = (s: string) => s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/g, "");
+const clean = (s: string, max: number) => whole(s.replace(/\s+/g, " ").trim().slice(0, max));
 /** The same, with the writer's own lines kept. */
-const cleanLines = (s: string, max: number) => s.replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max);
+const cleanLines = (s: string, max: number) => whole(s.replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max));
 
 type Me = NonNullable<Awaited<ReturnType<typeof requireSession>>>;
 

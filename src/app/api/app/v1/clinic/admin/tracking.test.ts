@@ -495,7 +495,7 @@ describe("Start any time on the day", () => {
     at(ist("06:00"));
     const s = await track("start");
     expect(s.status).toBe(200);
-    expect(s.data.tracking).toMatchObject({ state: "tracking", line: "Tracking since 6:00 am" });
+    expect(s.data.tracking).toMatchObject({ state: "tracking", line: "Tracking since 6 am" });
     expect((await get(codeRoute, `/clinic/admin/sessions/${CLASS}/code`, T.admin, CLASS)).status).toBe(200);
     at(ist("06:30"));
     const early = await scanIn(T.student);
@@ -544,7 +544,7 @@ describe("End session", () => {
     const e = await track("end");
     expect(e.status).toBe(200);
     const endIso = new Date(ist("09:00") + 42_500).toISOString(); // the exact moment
-    expect(e.data.tracking).toMatchObject({ state: "ended", line: "Ended at 9:00 am", canEnd: false, canReopen: true, canStart: false });
+    expect(e.data.tracking).toMatchObject({ state: "ended", line: "Ended at 9 am", canEnd: false, canReopen: true, canStart: false });
     expect(Date.parse(e.data.tracking.endedAt)).toBe(ist("09:00") + 42_500);
     expect(att(PEER)).toMatchObject({ out_at: endIso, out_method: "manual", marked_by: ADMIN_ID });
     expect(att(STUDENT_ID)).toMatchObject({ out_at: new Date(ist("08:30")).toISOString(), out_method: "qr" });
@@ -616,7 +616,7 @@ describe("End session", () => {
     const before = JSON.stringify(G.db.tables.clinic_attendance);
     const sessionBefore = JSON.stringify(G.db.tables.clinic_sessions!.find((x) => x.id === CLASS));
     at(ist("11:01")); // the close is an hour after the 10:00 end
-    expect((await live()).data.tracking).toMatchObject({ state: "closed", line: "Ended at 9:00 am", canReopen: false, canEnd: false });
+    expect((await live()).data.tracking).toMatchObject({ state: "closed", line: "Ended at 9 am", canReopen: false, canEnd: false });
     const r = await track("reopen");
     expect(r.status).toBe(409);
     expect(r.error!.message).toBe("This session is over. Mark students by hand instead.");
@@ -707,10 +707,10 @@ describe("students are told when check-in stops or the session ends (round 15)",
     await scanIn(T.student);
     at(ist("09:00"));
     await track("stop");
-    expect((await mine(T.peer)).checkIn).toMatchObject({ state: "stopped", line: "Check-in closed at 9:00 am. If you are here, tell the admin." });
-    expect((await mine(T.student)).checkIn!.line).toBe("Check-in closed at 9:00 am. You can still scan OUT.");
+    expect((await mine(T.peer)).checkIn).toMatchObject({ state: "stopped", line: "Check-in closed at 9 am. If you are here, tell the admin." });
+    expect((await mine(T.student)).checkIn!.line).toBe("Check-in closed at 9 am. You can still scan OUT.");
     const att = await get(myAttendance, "/clinic/attendance", T.peer);
-    expect(JSON.stringify(att.data)).toContain("Check-in closed at 9:00 am.");
+    expect(JSON.stringify(att.data)).toContain("Check-in closed at 9 am.");
     await track("resume");
     expect((await mine(T.peer)).checkIn).toBeUndefined();
     at(ist("09:20"));

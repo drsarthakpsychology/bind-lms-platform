@@ -1,3 +1,4 @@
+import { hoursWords } from "@/lib/times";
 import type { ClinicBatch, ClinicBatchTimes, ClinicChangeRequest, ClinicMyRound, ClinicRoundDay, ClinicTimePref } from "@/lib/app-api/contract";
 import { localDate, localTime } from "@/lib/clinic/time";
 import { BATCH_LABEL, WEEKDAYS_SHORT, clock, dayShort, timeRange } from "./format";
@@ -25,7 +26,7 @@ export function withIndia(text: string, off: boolean): string {
 /** "Morning, 11 am to 2 pm"; "Either is fine". */
 export function timeChoice(p: ClinicTimePref, times?: ClinicBatchTimes | null): string {
   if (p === "either") return "Either is fine";
-  return times ? `${BATCH_LABEL[p]}, ${timeRange(times[p].start, times[p].end)}` : BATCH_LABEL[p];
+  return times ? `${BATCH_LABEL[p]}, ${hoursWords(times[p].start, times[p].end)}` : BATCH_LABEL[p];
 }
 
 /** "Morning, 11 am to 2 pm" for a placed time of day. */

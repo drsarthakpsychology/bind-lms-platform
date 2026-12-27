@@ -1,3 +1,4 @@
+import { hoursWords } from "@/lib/times";
 import "server-only";
 import { startsLater } from "@/lib/cohorts/joining";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -13,7 +14,7 @@ import { assertSandbox, chunk, loadBundle, myVisits, quotaFor, type Bundle, type
 import { owesCases, toSendOf } from "../case-count";
 import { periodKey } from "../opd-store";
 import { addDays, instant, localDate, localTime, TIME_RE } from "../time";
-import { clockWords, timesOf } from "../teams";
+import { timesOf } from "../teams";
 import { fmtSeat } from "../engine/explain";
 import { changeEmail } from "../engine/change-emails";
 import {
@@ -116,7 +117,7 @@ export const DAYS_LISTED = 6;
 /** The schedule email's line with the student's next OPD days (with the time of day), or a plain line when none are planned. */
 export function daysLine(days: readonly { date: string; batch: "morning" | "evening" }[], times: ReturnType<typeof timesOf>): string {
   if (!days.length) return "No OPD days are planned for you right now.";
-  const shown = days.slice(0, DAYS_LISTED).map((d) => `${fmtSeat(d)}, ${clockWords(times[d.batch].start)} to ${clockWords(times[d.batch].end)}`);
+  const shown = days.slice(0, DAYS_LISTED).map((d) => `${fmtSeat(d)}, ${hoursWords(times[d.batch].start, times[d.batch].end)}`);
   const more = days.length > DAYS_LISTED ? ` And ${days.length - DAYS_LISTED} more in OPD.` : "";
   return `Your next OPD days: ${shown.join("; ")}.${more}`;
 }

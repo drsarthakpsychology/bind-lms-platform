@@ -13,16 +13,22 @@ const schema = z.object({ ids: z.array(uuid).min(1).max(20), text: z.string().tr
 export const POST = appRoute({ auth: "superAdmin", sandbox: true }, async ({ req, user, body }): Promise<AdminReplyManyResult> => {
   const b = await body(schema, 64_000);
   const ids = [...new Set(b.ids)];
-  // `Idempotency-Key`: a second try after a lost answer posts nothing twice.
-  return once({ req, userId: user.profile.id, scope: "admin-doubt-reply-many", input: b }, async () => {
-    const out: AdminReplyManyResult = { sent: [], failed: [] };
-    // One after the other: the reply action has its own limit for each minute.
-    const key = req.headers.get("idempotency-key");
-    for (const id of ids) {
-      const r = await once({ key: key ? `${id}:${key}`.slice(0, 100) : null, userId: user.profile.id, scope: `admin-doubt-reply:${id}`, input: { text: b.text } }, () => replyFromInbox(id, b.text)).catch((e: unknown) => ({ error: e instanceof Error ? e.message : "Not sent." }));
-      if (r.error) out.failed.push({ id, message: r.error });
-      else out.sent.push(id);
+  // Each answer is kept once under this key, and one that failed is not kept: the same send again gives the ones that
+  // went their first answer and tries only the others.
+  const out: AdminReplyManyResult = { sent: [], failed: [] };
+  const key = req.headers.get("idempotency-key");
+  // One after the other: the reply action has its own limit for each minute.
+  for (const id of ids) {
+    try {
+      await once({ key: key ? `${id}:${key}`.slice(0, 100) : null, userId: user.profile.id, scope: `admin-doubt-reply:${id}`, input: { text: b.text } }, async () => {
+        const r = await replyFromInbox(id, b.text);
+        if (r.error) throw new Error(r.error);
+        return { sent: true };
+      });
+      out.sent.push(id);
+    } catch (e) {
+      out.failed.push({ id, message: e instanceof Error ? e.message : "Not sent." });
     }
-    return out;
-  });
+  }
+  return out;
 });

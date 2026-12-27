@@ -9,8 +9,10 @@ import { useMe } from "@/api/queries";
 import { api } from "@/auth";
 import { patientOf } from "@/forms/patient-of";
 import { haptic } from "@/lib/haptics";
-import { findPatientDetails, type PatientDetail } from "@/lib/patient-details";
+import { findPatientDetails, patientDetailsMessage, type PatientDetail } from "@/lib/patient-details";
+import { toast } from "@/lib/toast";
 import { changed } from "@/next/connections";
+import { keepField } from "@/next/kit";
 import { askWords, samePlace } from "@/screens/doubts/place";
 
 /** Asking a doubt: the same rules as today's app (src/screens/doubts/ask-here.tsx), without a look. */
@@ -28,11 +30,22 @@ export function useSpot(place: DoubtPlace): { shut: boolean; mine: DoubtRow | nu
   return { shut: staff || closed, mine: here.find((d) => d.answer) ?? here[0] ?? null, conduct: q.data?.conduct && !q.data.conduct.accepted ? q.data.conduct : null };
 }
 
+/** Kept words were refused when nobody was looking any more: they are not lost, and the student hears of it. */
+export async function notSent(keep: string, text: string, e: unknown): Promise<void> {
+  await keepField(keep, text);
+  haptic.warn();
+  const p = patientOf(e);
+  toast.show(`Your question was not sent. ${(p && patientDetailsMessage(p)) || messageOf(e)} Your words are kept.`, 7000);
+}
+
 export type Sent = { how: "sent"; id: string | null } | { how: "later" };
 export type Asking = { text: string; wrong?: boolean; topic?: string; kind?: "doubt" | "complaint"; place?: DoubtPlace; agreed: boolean };
 
-/** Sends one doubt, once, also when the internet is weak. */
-export function useAsk() {
+/**
+ * Sends one doubt, once, also when the internet is weak. `keep`: the name of the field it was typed in. A no that
+ * comes after "it goes by itself" puts the words back there and says so; it used to be lost without a word.
+ */
+export function useAsk(keep: string) {
   const [error, setError] = React.useState<string | null>(null);
   const [patient, setPatient] = React.useState<PatientDetail[] | null>(null);
   const key = React.useRef<string | null>(null);
@@ -82,6 +95,10 @@ export function useAsk() {
       else setError(messageOf(r.e));
       return null;
     }
+    if (r.how === "later")
+      void going.then((x) => {
+        if ("e" in x) void notSent(keep, a.text, x.e);
+      });
     key.current = null;
     return r;
   };

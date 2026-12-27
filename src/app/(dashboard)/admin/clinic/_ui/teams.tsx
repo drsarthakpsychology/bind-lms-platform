@@ -1,5 +1,6 @@
 "use client";
 
+import { hoursWords } from "@/lib/times";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 
@@ -124,7 +125,7 @@ function BatchTeams({ batch, data, actions, canWrite, hit, unplaced }: { batch: 
     const free = data.students.filter((s) => s.batch === batch && !s.teamId && hit.has(s.userId));
     if (!teams.length && !free.length) return null;
     return (
-      <Block title={`${BATCH_LABEL[batch]}, ${clock12(t.start)} to ${clock12(t.end)}`} count={teams.length ? `${teams.length} of ${every.length} ${every.length === 1 ? "team" : "teams"}` : undefined}>
+      <Block title={`${BATCH_LABEL[batch]}, ${hoursWords(t.start, t.end)}`} count={teams.length ? `${teams.length} of ${every.length} ${every.length === 1 ? "team" : "teams"}` : undefined}>
         {free.length ? <p className="type-small [overflow-wrap:anywhere]">Not in a team yet: {free.map((s) => s.name ?? "Student").join(", ")}.</p> : null}
         {teams.length ? (
           <Rows label={`${BATCH_LABEL[batch]} teams`}>
@@ -137,7 +138,7 @@ function BatchTeams({ batch, data, actions, canWrite, hit, unplaced }: { batch: 
     );
   }
   return (
-    <Block title={`${BATCH_LABEL[batch]}, ${clock12(t.start)} to ${clock12(t.end)}`} count={teams.length ? `${teams.length} ${teams.length === 1 ? "team" : "teams"}` : undefined}>
+    <Block title={`${BATCH_LABEL[batch]}, ${hoursWords(t.start, t.end)}`} count={teams.length ? `${teams.length} ${teams.length === 1 ? "team" : "teams"}` : undefined}>
       {waiting && waiting.count > 0 && canWrite ? <LeadPicker batch={batch} data={data} make={actions.make} /> : null}
       {waiting && waiting.count > 0 && !canWrite ? <p className="type-small text-muted-foreground">{waiting.count} not in a team yet.</p> : null}
       {teams.length ? (
@@ -204,7 +205,7 @@ function LeadPicker({ batch, data, make }: { batch: ClinicBatch; data: ClinicTea
 
 /** Said before a move (or an add): a team of the other time of day changes the student's time of day too. */
 export function webMoveLine(name: string, to: Pick<ClinicTeam, "name" | "batch">, from: ClinicBatch | null, times: ClinicBatchTimes): string {
-  const head = from !== to.batch ? `${name}'s time of day changes to ${to.batch} (${clock12(times[to.batch].start)} to ${clock12(times[to.batch].end)}). ` : "";
+  const head = from !== to.batch ? `${name}'s time of day changes to ${to.batch} (${hoursWords(times[to.batch].start, times[to.batch].end)}). ` : "";
   return `${head}Their OPD days change to ${to.name}'s days. Days already fixed stay. They get a notice.`;
 }
 

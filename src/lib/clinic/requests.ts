@@ -1,3 +1,4 @@
+import { timeWords } from "@/lib/times";
 import "server-only";
 import { z } from "zod";
 import type { ClinicBatch, ClinicRequestDecideBody, ClinicRequestDecideResult, ClinicRequestItem, ClinicRequests, ClinicRequestSection } from "@/lib/app-api/contract";
@@ -94,11 +95,11 @@ export async function requestsWithDays(db: Db, cohort: string | null | undefined
     if (l.kind === "missed" || l.status === "cancelled") continue;
     const list = l.session_ids.map((id) => b.sessionById.get(id)).filter((s) => s !== undefined);
     const opd = l.kind === "leave" && list.some((s) => isOpdKind(s.kind));
-    const names = list.map((s) => `${opd && isOpdKind(s.kind) ? (s.kind === "opd_morning" ? "Morning OPD" : "Evening OPD") : s.title}, ${fmtDay(s.date)}, ${hhmm(s.start_time)}`);
+    const names = list.map((s) => `${opd && isOpdKind(s.kind) ? (s.kind === "opd_morning" ? "Morning OPD" : "Evening OPD") : s.title}, ${fmtDay(s.date)}, ${timeWords(s.start_time)}`);
     const what = names.join("; ") || "A session that was removed";
     const first = [...list].sort((x, y) => x.date.localeCompare(y.date) || x.start_time.localeCompare(y.start_time)).find((s) => s.date >= todayOf(now)) ?? list[0];
     const about: RequestAbout = { date: first?.date ?? null, start: first ? hhmm(first.start_time) : null, opdDays: list.filter((s) => isOpdKind(s.kind)).map((s) => `${s.date}|${s.kind === "opd_morning" ? "morning" : "evening"}`), ...(l.kind === "early" ? { early: true as const } : {}) };
-    raw.push({ about, id: l.id, section: opd ? "opd" : "leave", source: "leave", userId: l.user_id, what: l.kind === "early" ? `Leave early at ${hhmm(l.leave_at ?? "")}: ${what}` : what, reason: l.reason, status: STATUS[l.status as "pending"], note: l.decision_note, createdAt: l.created_at, decidedAt: l.decided_at, leaves: leavesOf(b, l) });
+    raw.push({ about, id: l.id, section: opd ? "opd" : "leave", source: "leave", userId: l.user_id, what: l.kind === "early" ? `Leave early at ${timeWords(l.leave_at ?? "")}: ${what}` : what, reason: l.reason, status: STATUS[l.status as "pending"], note: l.decision_note, createdAt: l.created_at, decidedAt: l.decided_at, leaves: leavesOf(b, l) });
   }
   // Days off OPD the students asked for (the ones they set themselves in time are their own answers, not requests).
   for (const r of ((await readRanges(db, cohortId).catch(() => null)) ?? []).filter(shown)) {
@@ -114,7 +115,7 @@ export async function requestsWithDays(db: Db, cohort: string | null | undefined
   }
   const online = await onlineQueue(db, cohortId, "all", now);
   for (const r of online.requests) {
-    raw.push({ about: { ...NO_DAY, date: r.session.date, start: r.session.start }, id: r.id, section: "online", source: "online", userId: r.userId, what: `${r.session.title}, ${fmtDay(r.session.date)}, ${r.session.start}`, reason: r.reason, status: STATUS[r.status as "pending"], note: r.decisionNote, createdAt: r.createdAt, decidedAt: r.decidedAt, leaves: null });
+    raw.push({ about: { ...NO_DAY, date: r.session.date, start: r.session.start }, id: r.id, section: "online", source: "online", userId: r.userId, what: `${r.session.title}, ${fmtDay(r.session.date)}, ${timeWords(r.session.start)}`, reason: r.reason, status: STATUS[r.status as "pending"], note: r.decisionNote, createdAt: r.createdAt, decidedAt: r.decidedAt, leaves: null });
   }
 
   const names = await namesOf(db, raw.map((r) => r.userId));

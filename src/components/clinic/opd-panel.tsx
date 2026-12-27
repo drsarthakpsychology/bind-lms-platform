@@ -1,5 +1,6 @@
 "use client";
 
+import { hoursWords } from "@/lib/times";
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -120,7 +121,7 @@ export function OpdPanel({ data, actions, times, teamMode = false, round = null,
 }
 
 function batchWords(b: ClinicBatch, times?: ClinicBatchTimes): string {
-  return times ? `${BATCH_LABEL[b]}, ${clock(times[b].start)} to ${clock(times[b].end)}` : BATCH_LABEL[b];
+  return times ? `${BATCH_LABEL[b]}, ${hoursWords(times[b].start, times[b].end)}` : BATCH_LABEL[b];
 }
 
 function BatchChoice({ batch, canChoose, choose, onDone, times }: { batch: ClinicBatch | null; canChoose: boolean; choose: OpdActions["chooseBatch"]; onDone: () => void; times?: ClinicBatchTimes }) {
@@ -158,7 +159,7 @@ function BatchChoice({ batch, canChoose, choose, onDone, times }: { batch: Clini
               <span className="flex flex-col items-center">
                 <span>{BATCH_LABEL[b]}</span>
                 <span className="type-small font-normal type-num">
-                  {clock(times[b].start)} to {clock(times[b].end)}
+                  {hoursWords(times[b].start, times[b].end)}
                 </span>
               </span>
             ) : (

@@ -1,3 +1,4 @@
+import { hoursWords } from "@/lib/times";
 import "server-only";
 import { countsFrom } from "@/lib/cohorts/joining";
 import { engineOn, refuseInEngineMode, withoutLogged } from "./engine/guard";
@@ -1770,7 +1771,7 @@ export async function sendHeldNotices(db: Db, now: number): Promise<number> {
 /** The schedule notice of one member: team, time of day, lead (or "You lead"), their days. */
 export function scheduleText(plan: Pick<RoundPlan, "visits">, t: Pick<RoundPlan["teams"][number], "name" | "batch" | "leadId">, u: string, lead: string | null, times: ClinicBatchTimes, from: string): string {
   const keys = plan.visits.filter((v) => v.userId === u && v.date >= from).map((v) => `${v.date}|${v.batch}`).sort();
-  const when = `${clockWords(times[t.batch].start)} to ${clockWords(times[t.batch].end)}`;
+  const when = `${hoursWords(times[t.batch].start, times[t.batch].end)}`;
   const who = t.leadId === u ? " You lead this team." : lead ? ` Lead: ${lead}.` : "";
   return `You are in ${t.name}, ${t.batch}, ${when}.${who} ${keys.length ? nextDaysLine(keys, times) : "No OPD days yet."} Open OPD to see your team.`;
 }
@@ -1787,7 +1788,7 @@ export function regiveText(x: { was: readonly string[]; days: readonly string[];
   const days = [...x.days].sort();
   const off = [...x.was].filter((d) => !days.includes(d)).sort();
   const same = !off.length && days.length === x.was.length;
-  const when = `${clockWords(x.times[x.batch].start)} to ${clockWords(x.times[x.batch].end)}`;
+  const when = `${hoursWords(x.times[x.batch].start, x.times[x.batch].end)}`;
   const kept = same ? [] : days.filter((d) => d <= x.keepUntil);
   const first = days[kept.length];
   const who = x.isLead ? " You lead this team." : x.lead ? ` Lead: ${x.lead}.` : "";
@@ -2275,7 +2276,7 @@ async function logMoves(db: Db, cohortId: string, moves: readonly RepairMove[], 
 }
 
 async function tellMoves(r: RoundRow, moves: readonly RepairMove[], dropped: readonly string[], trimmed: readonly RepairTrim[], times: ClinicBatchTimes, actor: string | null, now: number): Promise<void> {
-  const at = (b: ClinicBatch) => `${clockWords(times[b].start)} to ${clockWords(times[b].end)}`;
+  const at = (b: ClinicBatch) => `${hoursWords(times[b].start, times[b].end)}`;
   for (const m of moves) {
     const text = m.to ? `Your OPD day moved from ${fmtDay(m.from)} to ${fmtDay(m.to)}, ${at(m.batch)}${m.guest ? ", with another team that day" : ""}.` : `Your OPD day on ${fmtDay(m.from)} is off. There is no free day left yet; the admin will give you a new one.`;
     await opdNotice({ userId: m.userId, title: "Your OPD day moved", text, sentBy: actor, key: `opd-move:${r.id}:${m.userId}:${m.from}:${m.to ?? "none"}` });

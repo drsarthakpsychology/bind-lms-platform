@@ -19,6 +19,9 @@ import { wallReports } from "@/lib/app-api/admin-r2b";
 import { reportLabel } from "../wall-reports/report-label";
 import { WallReportsList } from "../wall-reports/wall-reports-list";
 import { isDoubtWaiting } from "@/lib/doubts/waiting";
+import { clinicDb } from "@/lib/clinic/db";
+import { nowMs } from "@/lib/crm/stages";
+import { laterLine, myTalkLater, talkUntil } from "@/lib/today/later";
 import { doubtKindOf, doubtQueue, doubtViewOf, keepQuery, rowTitle } from "@/lib/admin/queue";
 
 export const metadata: Metadata = { title: "Doubts & concerns" };
@@ -49,11 +52,17 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
     if (v2) return <DoubtsV2 ready={false} view={view} views={[]} list={[]} emptyText="" />;
     return <p className="rounded-2xl border-2 border-foreground bg-card p-4 text-sm">The doubts board isn&apos;t switched on yet (database update 2026_11_access_doubts.sql).</p>;
   }
-  const [items, { data: cohorts }, reports] = await Promise.all([
+  const now = nowMs();
+  const [items, { data: cohorts }, reports, aside] = await Promise.all([
     loadDoubts({ userId: session.profile.id, isAdmin: true, cohortIds: [], cohortFilter: sp.cohort ?? null }),
     createAdminClient().from("cohorts").select("id, name").order("created_at"),
     wallReports(createAdminClient()).catch(() => []),
+    myTalkLater(clinicDb(), session.profile.id, now),
   ]);
+  const laterOf = (d: (typeof items)[number]) => {
+    const until = d.kind === "doubt" && isDoubtWaiting(d) ? talkUntil(aside, `doubt:${d.id}`, d.waitingSince ?? d.createdAt) : undefined;
+    return until ? laterLine(until, now) : undefined;
+  };
   const sight = await adminSight();
   const cohortName = new Map((cohorts ?? []).filter((c) => !sight.hiddenCohorts.has(c.id as string)).map((c) => [c.id as string, c.name as string]));
   const { list, concerns, open, wrong, needle, status } = doubtQueue(items, { view: doubtViewOf(view), q: sp.q, status: sp.status, kind: doubtKindOf(sp.kind) });
@@ -82,7 +91,7 @@ export default async function AdminDoubtsPage({ searchParams }: { searchParams: 
           />
         }
         hrefFor={(doubtId) => `/admin/doubts/${doubtId}${keep}`}
-        list={list.map((d) => ({ id: d.id, title: rowTitle(d), concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Batch" : "No batch", when: agoLabel(isDoubtWaiting(d) ? d.waitingSince ?? d.createdAt : d.createdAt), replies: d.replies, waiting: isDoubtWaiting(d), solved: d.status === "solved", place: d.place && d.kind !== "complaint" ? placeLine(d.place) : undefined }))}
+        list={(view === "open" ? [...list.filter((d) => !laterOf(d)), ...list.filter(laterOf)] : list).map((d) => ({ later: laterOf(d), id: d.id, title: rowTitle(d), concern: d.kind === "complaint", author: d.author, cohort: d.cohortId ? cohortName.get(d.cohortId) ?? "Batch" : "No batch", when: agoLabel(isDoubtWaiting(d) ? d.waitingSince ?? d.createdAt : d.createdAt), replies: d.replies, waiting: isDoubtWaiting(d), solved: d.status === "solved", place: d.place && d.kind !== "complaint" ? placeLine(d.place) : undefined }))}
         emptyText={needle || status || sp.kind ? "Nothing matches these filters." : view === "concerns" ? "No private concerns." : "Nothing here."}
       />
     );

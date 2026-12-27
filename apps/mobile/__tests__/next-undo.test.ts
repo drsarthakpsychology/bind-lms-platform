@@ -1,6 +1,8 @@
 jest.mock("@/next/connections", () => ({ changed: jest.fn() }));
+import { AccessibilityInfo } from "react-native";
+import { toastStore } from "@/lib/toast";
 import { changed } from "@/next/connections";
-import { finishAll, later, settleBatch, takeBack, undoStore, UNDO_MS } from "@/next/undo";
+import { finishAll, holdQuery, installUndo, later, settleBatch, takeBack, undoStore, UNDO_MS } from "@/next/undo";
 
 const flush = async () => {
   for (let i = 0; i < 6; i++) await Promise.resolve();
@@ -47,6 +49,19 @@ test("a fault puts the screen back", async () => {
   jest.advanceTimersByTime(UNDO_MS);
   await flush();
   expect(back).toHaveBeenCalledTimes(1);
+});
+
+test("a fault never opens a page by itself: it offers it", async () => {
+  const reopen = jest.fn();
+  later({ word: "Sending to Riya", run: () => Promise.reject(new Error("no")), reopen });
+  jest.advanceTimersByTime(UNDO_MS);
+  await flush();
+  expect(reopen).not.toHaveBeenCalled();
+  toastStore.get().action!.onPress();
+  expect(reopen).toHaveBeenCalledWith(true);
+  later({ word: "Sending to Riya", run: async () => 1, reopen });
+  takeBack();
+  expect(reopen).toHaveBeenLastCalledWith(false);
 });
 
 test("sent at once: Undo asks the server to take it back, and the ten seconds send nothing twice", async () => {
@@ -107,4 +122,25 @@ test("before another batch: what waits for this one is sent, what is done keeps 
   expect(waits).toHaveBeenCalledTimes(1);
   expect(message).not.toHaveBeenCalled();
   expect(undoStore.get().list.map((w) => w.word)).toEqual(["Done already", "Message"]);
+});
+
+test("with a screen reader it stands thirty seconds, and the server is asked to hold as long", async () => {
+  let turn: (on: boolean) => void = () => undefined;
+  jest.spyOn(AccessibilityInfo, "addEventListener").mockImplementation(((name: string, fn: (on: boolean) => void) => {
+    if (name === "screenReaderChanged") turn = fn;
+    return { remove: () => undefined };
+  }) as never);
+  installUndo();
+  await flush();
+  turn(true);
+  const run = jest.fn(async () => "ok");
+  later({ word: "Approved", run });
+  expect(holdQuery()).toEqual({ query: { undo: "30" } });
+  jest.advanceTimersByTime(UNDO_MS * 2);
+  expect(run).not.toHaveBeenCalled();
+  jest.advanceTimersByTime(UNDO_MS);
+  await flush();
+  expect(run).toHaveBeenCalledTimes(1);
+  turn(false);
+  expect(holdQuery()).toBeUndefined();
 });

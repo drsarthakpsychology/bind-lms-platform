@@ -232,7 +232,7 @@ export function noteRouteChange(): void {
  *    goes as "navigate": if the first open was only slow and is in front by then, the
  *    navigator stays on it instead of putting the same screen on top of itself.
  */
-export function pushOnce(to: Parameters<typeof router.push>[0]): boolean {
+export function pushOnce(to: Parameters<typeof router.push>[0], options?: Parameters<typeof router.push>[1]): boolean {
   const href = typeof to === "string" ? to : JSON.stringify(to);
   const now = Date.now();
   let again = false;
@@ -246,6 +246,7 @@ export function pushOnce(to: Parameters<typeof router.push>[0]): boolean {
   lastOpen = { href, at: now, landedAt: null };
   try {
     if (again && typeof router.navigate === "function") router.navigate(to);
+    else if (options) router.push(to, options);
     else router.push(to);
   } catch (e) {
     // The screen did not open: the next tap on it must go through.
