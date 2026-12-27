@@ -25,7 +25,7 @@ export const POST = appRoute({ auth: "admin" }, async ({ user, body, limitFast }
   const [ready, saved] = await Promise.all([studioReady(admin), signatureOptions(admin).catch(() => [])]);
   const fields = { kind: b.kind, heading: b.heading ?? "", lead: b.lead ?? "", connector: b.connector ?? "", title: b.title, citation: b.citation ?? "", courseLabel: b.courseLabel ?? "", moduleLabel: b.moduleLabel ?? "", issuedOn: b.issuedOn, expiresOn: b.expiresOn ?? "", signatories: b.signatories.map((s) => ({ ...s, signatureFrom: s.signatureFrom ?? null })) };
   const shown = b.recipients[Math.min(b.showing ?? 0, Math.max(0, b.recipients.length - 1))];
-  const layout = layoutCertificate(previewDoc(fields, shown?.name ?? "", siteBase()));
+  const layout = layoutCertificate(previewDoc(fields, shown?.name ?? "", siteBase(), shown?.online));
   return {
     v: 1,
     width: layout.w,

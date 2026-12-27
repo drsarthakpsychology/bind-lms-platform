@@ -17,3 +17,14 @@ export const Tick = ({ className }: { className?: string }) => (
     <path d="M4 12l5 5L18 6" />
   </svg>
 );
+export const Lines = () => (
+  <svg viewBox="0 0 22 22" width="22" height="22" strokeWidth="2.8" {...pen}>
+    <path d="M3 6h16M3 11h16M3 16h10" />
+  </svg>
+);
+export const Lens = () => (
+  <svg viewBox="0 0 22 22" width="22" height="22" strokeWidth="2.8" {...pen}>
+    <circle cx="9.500" cy="9.500" r="6" />
+    <path d="M14 14l5 5" />
+  </svg>
+);

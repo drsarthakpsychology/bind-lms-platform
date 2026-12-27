@@ -9,6 +9,7 @@ import { renderCertificatePdf } from "./pdf";
 import type { EmailTarget } from "./email-plan";
 import {
   deliverEmails,
+  joinedOnline,
   loadCredential,
   notifyCertificate,
   recordKind,
@@ -123,6 +124,8 @@ export async function issueCertificates(admin: SupabaseClient, actor: Actor, inp
   if (!ready && c.kind === "provisional") return fail(`Provisional certificates need the database step first. ${STUDIO_DB_STEP}`);
   if (!ready && c.expiresOn) return fail(`An expiry date needs the database step first. ${STUDIO_DB_STEP}`);
 
+  if (!ready && c.recipients.some((r) => r.online)) return fail(`"Joined online" needs the database step first. ${STUDIO_DB_STEP}`);
+
   let replacesRow: Awaited<ReturnType<typeof loadCredential>> = null;
   if (opts.replaces) {
     if (c.recipients.length !== 1) return fail("A correction replaces one certificate at a time.");
@@ -198,6 +201,8 @@ export async function issueCertificates(admin: SupabaseClient, actor: Actor, inp
 
   const done = await inChunks(targets, 6, async (r): Promise<IssuedOne | null> => {
     const person = byId.get(r.userId)!;
+    // A correction that says nothing about it keeps what the old certificate said.
+    const online = r.online ?? (replacesRow ? joinedOnline(replacesRow) : false);
     const email = person.email ? String(person.email).trim().toLowerCase() : null;
     for (let attempt = 0; attempt < 3; attempt++) {
       const credentialId = newCertificateId();
@@ -220,7 +225,7 @@ export async function issueCertificates(admin: SupabaseClient, actor: Actor, inp
         ? {
             kind: c.kind,
             title: c.title,
-            wording: { heading: c.heading, lead: c.lead, connector: c.connector },
+            wording: { heading: c.heading, lead: c.lead, connector: c.connector, ...(online ? { online: true } : {}) },
             expires_at: c.expiresOn ? new Date(expiryInstant(c.expiresOn)).toISOString() : null,
             signatories: c.signatories,
             course_id: c.courseId ?? null,
@@ -260,6 +265,7 @@ export async function issueCertificates(admin: SupabaseClient, actor: Actor, inp
           citation: c.citation,
           course: c.courseLabel,
           module: c.moduleLabel,
+          online,
           issuedOn: c.issuedOn,
           expiresOn: c.expiresOn,
           signatories: c.signatories.map((s, i) => ({ name: s.name, role: s.role, signature: s.signatureFrom ? `sig${i}` : null })),

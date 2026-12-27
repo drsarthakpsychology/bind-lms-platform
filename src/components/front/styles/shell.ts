@@ -1,19 +1,35 @@
-/** Colours, type, top, words of the first screen, buttons, phone bar and panel. Phone first; 700 tablet; 1024 laptop. */
-export const SHELL_CSS = String.raw`
-@font-face{font-family:Bricolage;src:url(/front/fonts/bricolage-display.woff2) format("woff2");font-weight:800;font-display:swap}
+/** Pieces that the menu also needs on the pages of the app (../site-menu.tsx). */
+export const FONTS = String.raw`@font-face{font-family:Bricolage;src:url(/front/fonts/bricolage-display.woff2) format("woff2");font-weight:800;font-display:swap}
 @font-face{font-family:Archivo;src:url(/front/fonts/archivo.woff2) format("woff2");font-weight:400 700;font-display:swap}
 /* the phone's own letters, made as wide as ours, so no line breaks differently when the fonts arrive */
 @font-face{font-family:"Bricolage wait";src:local("Arial Black"),local("Roboto Black"),local("Arial Bold"),local("Roboto Bold"),local("Arial");size-adjust:98%;ascent-override:93%;descent-override:27%;line-gap-override:0%}
 @font-face{font-family:"Archivo wait";src:local("Arial"),local("Roboto"),local("Helvetica");size-adjust:99%;ascent-override:88%;descent-override:21%;line-gap-override:0%}
-:root{
-  color-scheme:light;
+`;
+export const COLOURS = String.raw`  color-scheme:light;
   --blue:#1f35e0;--deep:#1828b8;--night:#101a7a;--tint:#e9ecff;--page:#fbfaf5;--card:#fff;--ink:#10131f;--soft:#555b6d;--quiet:#454b5e;
   --lime:#c9f04d;--rest:#e6e8ef;--line:#dfe2ec;
   --out:cubic-bezier(.23,1,.32,1);--move:cubic-bezier(.77,0,.175,1);
   --big:Bricolage,"Bricolage wait",sans-serif;--text:Archivo,"Archivo wait",system-ui,sans-serif;
   --ground:var(--page);--words:var(--ink);--link:var(--blue);
   --bar:calc(72px + env(safe-area-inset-bottom,0px));--gut:16px;
-  --stage-h:clamp(300px,42svh,420px);
+  --stage-h:clamp(300px,42svh,420px);`;
+export const BUTTONS = String.raw`.btn{min-height:56px;padding:0 22px;border-radius:10px;font-weight:700;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;white-space:nowrap;transition:transform .14s var(--out),background-color .14s ease}
+.btn:active{transform:scale(.97)}
+.btn-lime{background:var(--lime);color:var(--ink)}
+.btn-white{background:#fff;color:var(--ink)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-line{color:var(--link);box-shadow:inset 0 0 0 2px currentColor}
+.btn svg{width:22px;height:22px;flex:none}
+`;
+export const CROSS = String.raw`.v-x{width:48px;height:48px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--rest);margin-right:-6px}
+`;
+export const UNSEEN = String.raw`.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+`;
+
+/** Colours, type, top, words of the first screen, buttons, phone bar and panel. Phone first; 700 tablet; 1024 laptop. */
+export const SHELL_CSS = String.raw`
+${FONTS}:root{
+${COLOURS}
 }
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;background:var(--ground);scroll-padding-top:16px}
@@ -27,8 +43,7 @@ svg,img,video{display:block;max-width:100%}
 address{font-style:normal}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--words);outline-offset:3px;border-radius:10px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.keep{white-space:nowrap}
+${UNSEEN}.keep{white-space:nowrap}
 .skip{position:absolute;left:12px;top:-80px;z-index:30;background:#fff;color:var(--ink);padding:14px 18px;border-radius:10px}
 .skip:focus{top:12px}
 .news{background:var(--tint);color:var(--ink);padding:12px var(--gut);font-weight:600;text-align:center}
@@ -52,28 +67,11 @@ h1 i,h2 i{font-style:normal}
 .v-facts li+li::before{content:" · ";font-weight:700;opacity:.55}
 .v-acts{display:none;align-items:center;gap:10px;margin-top:22px;flex-wrap:wrap}
 
-.btn{min-height:56px;padding:0 22px;border-radius:10px;font-weight:700;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;white-space:nowrap;transition:transform .14s var(--out),background-color .14s ease}
-.btn:active{transform:scale(.97)}
-.btn-lime{background:var(--lime);color:var(--ink)}
-.btn-white{background:#fff;color:var(--ink)}
-.btn-blue{background:var(--blue);color:#fff}
-.btn-line{color:var(--link);box-shadow:inset 0 0 0 2px currentColor}
-.btn svg{width:22px;height:22px;flex:none}
-@media(hover:hover) and (pointer:fine){.btn-lime:hover{background:#d6f76b}.btn-blue:hover{background:var(--deep)}.btn-line:hover{background:var(--tint)}.v-top nav>a:not(.btn):hover{color:var(--blue)}}
+${BUTTONS}@media(hover:hover) and (pointer:fine){.btn-lime:hover{background:#d6f76b}.btn-blue:hover{background:var(--deep)}.btn-line:hover{background:var(--tint)}.v-top nav>a:not(.btn):hover{color:var(--blue)}}
 
 /* picture */
 .v-show{position:relative;min-width:0}
 #stage{position:relative;width:100%;height:var(--stage-h);touch-action:pan-y;contain:layout}
-.v-note{padding:10px var(--gut) 0;font-size:16px;line-height:1.35;color:var(--quiet);display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;min-height:58px}
-.v-again{min-height:48px;font-weight:600;color:var(--link);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
-.v-rooms{display:flex;gap:8px;overflow-x:auto;padding:10px var(--gut) 4px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding:var(--gut)}
-.v-rooms::-webkit-scrollbar{display:none}
-.v-rooms button{flex:none;min-height:48px;padding:0 16px;border-radius:10px;background:#fff;font-weight:600;font-size:16px;scroll-snap-align:start}
-.v-rooms button[aria-pressed=true]{background:var(--ink);color:#fff}
-.v-answers{display:grid;padding:10px var(--gut) 24px}
-.v-answers article{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .22s ease,visibility 0s .22s}
-.v-answers article.on{visibility:visible;opacity:1;transition-delay:0s}
-.v-answers h3{font:800 26px/1.08 var(--big);letter-spacing:-.03em;margin-bottom:6px}
 
 /* phone bar: never moves */
 .v-bar{position:fixed;inset:auto 0 0 0;z-index:20;height:var(--bar);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;background:var(--ink)}
@@ -98,7 +96,6 @@ h1 i,h2 i{font-style:normal}
   .v-acts{display:flex}
   .v-words h1{font-size:62px;margin:10px 0 14px}
   .v-lead{font-size:19px}.v-facts{font-size:18px;margin-top:12px}.v-small{font-size:17px}
-  .v-rooms{flex-wrap:wrap;overflow:visible;padding-top:12px}
 }
 @media(min-width:1024px){
   :root{--gut:clamp(32px,3.9vw,64px)}
@@ -114,8 +111,7 @@ h1 i,h2 i{font-style:normal}
 .v-in{padding:22px 24px 26px}
 .v-ph{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
 .v-ph h2{font:800 29px/1.05 var(--big);letter-spacing:-.035em;margin-top:9px}
-.v-x{width:48px;height:48px;flex:none;border-radius:10px;display:grid;place-items:center;background:var(--rest);margin-right:-6px}
-.v-two{display:grid;gap:10px;margin:14px 0 4px}
+${CROSS}.v-two{display:grid;gap:10px;margin:14px 0 4px}
 .v-two .btn{min-height:60px;white-space:normal}
 .v-qr{display:none}
 @media(min-width:1024px) and (pointer:fine){.v-qr{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.v-qr figure{font-size:16px;color:var(--soft)}.v-qr img{width:100%;height:auto;margin-bottom:6px}.v-two{grid-template-columns:1fr 1fr}}

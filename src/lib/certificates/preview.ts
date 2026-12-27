@@ -25,7 +25,7 @@ export type StudioFields = {
   signatories: StudioSignatory[];
 };
 
-export function previewDoc(f: StudioFields, recipientName: string, siteUrl: string): CertificateDoc {
+export function previewDoc(f: StudioFields, recipientName: string, siteUrl: string, online = false): CertificateDoc {
   return {
     kind: f.kind,
     heading: f.heading,
@@ -36,6 +36,7 @@ export function previewDoc(f: StudioFields, recipientName: string, siteUrl: stri
     citation: f.citation,
     course: f.courseLabel,
     module: f.moduleLabel,
+    online,
     issuedOn: f.issuedOn,
     expiresOn: f.expiresOn || null,
     signatories: f.signatories.map((s, i) => ({ name: s.name, role: s.role, signature: s.signatureFrom ? `sig${i}` : null })),

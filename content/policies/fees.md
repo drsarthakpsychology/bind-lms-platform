@@ -29,6 +29,8 @@ If a payment is not received by its due date:
 
 ## 3.4 Discounts, scholarships and fee waivers
 
+If you join as a group, ask us for the group discount.
+
 Discounts and fee waivers are granted at our discretion, apply only to the cohort for which they are granted, are personal to the recipient, and cannot be transferred, deferred, encashed, or combined with other offers unless expressly stated.
 
 Where a waiver was granted on the basis of information you provided, and that information is found to be inaccurate, we may withdraw the waiver and recover the balance fee.

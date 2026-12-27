@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { VibhaWordmark } from "@/components/brand/vibha-logo";
+import { SiteMenu } from "@/components/front/site-menu";
+import { FRONT_LIVE } from "@/lib/front/live";
 import { Rule } from "@/components/landing/landing-primitives";
 import { PolicyNav } from "./policy-nav";
 import { PolicyToc } from "./policy-toc";
@@ -39,16 +41,17 @@ export function PolicyLayout({
         >
           <Link
             href="/login"
-            className="inline-flex min-h-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground"
+            className={`${FRONT_LIVE ? "hidden sm:inline-flex" : "inline-flex"} min-h-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground`}
           >
             Sign in
           </Link>
           <Link
             href="/waitlist"
-            className="inline-flex min-h-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground"
+            className={`${FRONT_LIVE ? "hidden sm:inline-flex" : "inline-flex"} min-h-11 items-center transition-[color,translate] duration-base ease-snappy hover:-translate-x-0.5 hover:text-foreground`}
           >
             Request an invitation
           </Link>
+          <SiteMenu path="/policies" />
         </nav>
       </div>
 

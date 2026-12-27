@@ -49,7 +49,8 @@ export type CredentialRecord = {
   achievements: AchievementJoin | AchievementJoin[] | null;
   kind?: string | null;
   title?: string | null;
-  wording?: { heading?: string; lead?: string; connector?: string } | null;
+  /** `online`: this student joined online (kept here, so it needs no new column). */
+  wording?: { heading?: string; lead?: string; connector?: string; online?: boolean } | null;
   expires_at?: string | null;
   signatories?: Array<{ name: string; role: string; signatureFrom?: string | null }> | null;
   course_label?: string | null;
@@ -111,6 +112,9 @@ export function recordSignatories(r: Pick<CredentialRecord, "signatories" | "ach
   return m?.length ? m : [CUSTOM_SIGNATORY];
 }
 
+/** This student joined online: said on the certificate and on its check page. */
+export const joinedOnline = (r: Pick<CredentialRecord, "wording">): boolean => r.wording?.online === true;
+
 /** A stored certificate as the layout engine's input. Older rows get the default wording. */
 export function docFromRecord(r: CredentialRecord): CertificateDoc {
   const kind = recordKind(r);
@@ -127,6 +131,7 @@ export function docFromRecord(r: CredentialRecord): CertificateDoc {
     citation: r.reason,
     course: r.course_label ?? meta?.course_label ?? null,
     module: r.module_label ?? meta?.module_label ?? null,
+    online: joinedOnline(r),
     issuedOn: istDay(r.issued_at ?? r.created_at),
     expiresOn: r.expires_at ? istDay(r.expires_at) : null,
     signatories: sigs,

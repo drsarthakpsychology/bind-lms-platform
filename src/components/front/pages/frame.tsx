@@ -2,6 +2,7 @@ import { HelpLine } from "../help-line";
 import type { FrontView } from "@/lib/front/facts";
 import { seatText, withText } from "../../../../public/front/fee.js";
 import { Chat, Cross } from "../icons";
+import { Menu, MenuButton, NextUp, TopLinks } from "../nav";
 import { HEADLINE, LINKS } from "../words";
 import { GO } from "./parts";
 
@@ -23,6 +24,8 @@ const BOTTOM = [
   { href: LINKS.certificate, label: "Certificate and letter" },
   { href: LINKS.doctors, label: "Doctors" },
   { href: LINKS.syllabus, label: "Syllabus" },
+  { href: LINKS.online, label: "Join online" },
+  { href: LINKS.questions, label: "All questions" },
   { href: LINKS.parents, label: "For parents" },
   { href: LINKS.free, label: "Free self-checks" },
   { href: LINKS.policies, label: "Policies" },
@@ -42,14 +45,15 @@ export function Frame({ v, path, close = true, bar, children }: V & { path: stri
       <header className="v-top">
         <a className="v-brand" href={GO.home} aria-label={`${v.name}, home`}>VIBHA</a>
         <nav aria-label="Main">
-          <a className="v-wide" href="/fees" aria-current={here("/fees")}>Get my fee</a>
-          <a className="v-wide" href="/doctors" aria-current={here("/doctors")}>Doctors</a>
+          <TopLinks path={path} />
           <a href="/login">Login</a>
+          <MenuButton />
           {bar ? null : <WhatsApp v={v} className="v-stick" />}
         </nav>
       </header>
 
       <main id="text">{children}</main>
+      <NextUp path={path} />
 
       {close ? (
         <section className="p-close" aria-labelledby="close-title">
@@ -62,7 +66,7 @@ export function Frame({ v, path, close = true, bar, children }: V & { path: stri
 
       <footer className="v-foot">
         <p className="v-brand">VIBHA</p>
-        <nav aria-label="More pages">
+        <nav id="pages" aria-label="More pages">
           {BOTTOM.map((l) => <a key={l.href} href={l.href} aria-current={here(l.href)}>{l.label}</a>)}
         </nav>
         <address>
@@ -73,14 +77,16 @@ export function Frame({ v, path, close = true, bar, children }: V & { path: stri
         <HelpLine />
       </footer>
 
-      <div className="v-bar">
+      <nav className="v-bar" aria-label="Always here">
         {bar ?? (
           <>
             <WhatsApp v={v} />
             {path === "/fees" ? <a className="btn btn-white" href={v.phone.href}>Call Kavya</a> : <a className="btn btn-white" href="/fees">Get my fee</a>}
           </>
         )}
-      </div>
+      </nav>
+
+      <Menu v={v} path={path} sells={!bar} />
 
       <dialog className="v-panel" id="join" aria-labelledby="join-title">
         <div className="v-in">

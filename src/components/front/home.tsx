@@ -1,12 +1,13 @@
 import { seatText, withText } from "../../../public/front/fee.js";
 import type { FrontMedia, FrontView } from "@/lib/front/facts";
 import { FeeHelper } from "./fee-helper";
+import { AllQuestions, Chips, Menu, MenuButton, Places, TopLinks } from "./nav";
 import { HelpLine } from "./help-line";
-import { HeroPicture, PICTURE, PLAY_PAGE } from "./hero-picture";
+import { HeroPicture } from "./hero-picture";
 import { Chat, Cross } from "./icons";
 import { App, Learn, OneCase, TryOne, Week } from "./learn";
 import { artSize } from "./step-art";
-import { CALL, DOCTORS, HEADLINE, INCLUDED, LEAD, LINKS, QUESTIONS, rooms, SAFE, SMALL, STEPS } from "./words";
+import { CALL, DOCTORS, HEADLINE, INCLUDED, LEAD, LINKS, SAFE, SMALL, STEPS } from "./words";
 
 /**
  * The homepage, part by part (the plan agreed on 27 December 2026).
@@ -44,9 +45,9 @@ function Top({ v }: V) {
         VIBHA
       </a>
       <nav aria-label="Main">
-        <a className="v-wide" href="#fees">Get my fee</a>
-        <a className="v-wide" href="#doctors">Doctors</a>
+        <TopLinks path="/" />
         <a href={LINKS.login}>Login</a>
+        <MenuButton />
         <WhatsApp v={v} className="v-stick" />
       </nav>
     </header>
@@ -72,32 +73,9 @@ function First({ v }: V) {
           <a className="btn btn-line" href="#fees">Get my fee</a>
         </div>
       </div>
-      <section className="v-show" aria-labelledby="rooms-title">
-        <h2 className="sr" id="rooms-title">The clinic, room by room</h2>
-        <HeroPicture v={v} />
-        <p className="v-note">
-          <span>Tap a question. These are drawings.</span>
-          <button type="button" className="v-again" hidden>Play again</button>
-          {PLAY_PAGE ? <a className="btn btn-line v-door" href={PLAY_PAGE}>Play</a> : null}
-        </p>
-        {PICTURE.ownRooms ? null : (
-          <>
-            <div className="v-rooms" role="group" aria-label="Seven rooms, seven questions">
-              {rooms(v).map((r, i) => (
-                <button type="button" key={r.id} data-room={r.id} aria-pressed={i === 0}>{r.q}</button>
-              ))}
-            </div>
-            <div className="v-answers">
-              {rooms(v).map((r, i) => (
-                <article key={r.id} data-answer={r.id} className={i === 0 ? "on" : undefined}>
-                  <h3>{r.q}</h3>
-                  <p>{r.a}</p>
-                </article>
-              ))}
-            </div>
-          </>
-        )}
-        <p className="sr" aria-live="polite" id="v-say" />
+      <section className="v-show" aria-labelledby="city-title">
+        <h2 className="sr" id="city-title">The city: every building is one topic. The same topics follow as links.</h2>
+        <HeroPicture />
       </section>
     </div>
   );
@@ -142,6 +120,30 @@ function How({ v, media }: V & { media: FrontMedia }) {
   );
 }
 
+/** In person and online, side by side: what one gets, and what not. */
+function Ways() {
+  return (
+    <section className="s s-ways" id="online" aria-labelledby="ways-title">
+      <div className="in">
+        <h2 id="ways-title">In person or online?</h2>
+        <div className="ways">
+          {([["person", "In person, in Ahmedabad"], ["online", "Online, from anywhere"]] as const).map(([k, title]) => (
+            <div key={k}>
+              <h3>{title}</h3>
+              <ul>
+                {INCLUDED[k].map((x) => <li key={x}>{x}</li>)}
+                <li>Certificate and letter, when you earn them</li>
+                {k === "online" ? <li className="no">No patients online. Want to visit? Ask us.</li> : null}
+              </ul>
+              <More href={k === "online" ? LINKS.online : LINKS.how}>{k === "online" ? "How online works" : "How the clinic works"}</More>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* --------------------------------------------------------------------- part 3 */
 
 function Fees({ v }: V) {
@@ -175,21 +177,9 @@ function Fees({ v }: V) {
             ) : null}
           </div>
         ) : null}
-        <div className="gets">
-          {(["person", "online"] as const).map((k) => (
-            <div key={k}>
-              <h3>Included {k === "person" ? "in person" : "online"}</h3>
-              <ul>
-                {INCLUDED[k].map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
         <div className="refund">
           <p>
-            <strong>Fees are not refundable once paid.</strong> You see this again before you pay, and you can ask Kavya anything first. If we cancel the batch before it starts and offer no other, you get your full fee back.
+            <strong>Fees are not refundable once paid.</strong> You see this again before you pay, and you can ask Kavya anything first. If we cancel the batch before it starts and offer no other, you get your fee back, less any payment charges.
           </p>
           <More href={LINKS.fees}>Fees and dates</More>
         </div>
@@ -277,10 +267,10 @@ function College() {
             <strong>So far, our students&rsquo; colleges have accepted our internship letter. Every college has its own rules, so ask yours before you pay.</strong>
           </p>
           <p>
-            The letter says your name, your dates, your hours and what you did. Tell us what your college needs: we can change the letter during the internship. Online students get the same certificate and letter. They say that you joined online.
+            The letter says your name, your dates, your hours and what you did. Tell us what your college needs, and we try to add it. Online students get the same certificate and letter. They say that you joined online.
           </p>
           <p>
-            <strong>Your certificate is signed by Dr. Sarthak Dave, MD Psychiatry.</strong> You get it when you attend, finish your work and pass the last test. Everybody can try it again. Paying alone is not enough.
+            <strong>Your certificate is signed by Dr. Sarthak Dave, MD Psychiatry.</strong> You get it when you attend, finish your work and pass the last test. Everybody can try it again; a new try may have a fee. Paying alone is not enough.
           </p>
           <p>
             <strong>This is skills training by a private provider. It is not an RCI recognised qualification, a degree or a licence to practise.</strong>
@@ -334,21 +324,12 @@ function Safe({ media }: { media: FrontMedia }) {
 
 /* --------------------------------------------------------- part 7 and the close */
 
-function Questions() {
+function Questions({ v }: V) {
   return (
     <section className="s s-ask" id="questions" aria-labelledby="ask-title">
       <div className="in">
-        <h2 id="ask-title">What else do students ask?</h2>
-        <div className="folds">
-          {QUESTIONS.map((x) => (
-            <details key={x.q} name="ask">
-              <summary>
-                <h3>{x.q}</h3>
-              </summary>
-              <p>{x.a}</p>
-            </details>
-          ))}
-        </div>
+        <h2 id="ask-title">Ask us anything</h2>
+        <AllQuestions v={v} />
       </div>
     </section>
   );
@@ -418,7 +399,9 @@ function Bottom({ v }: V) {
           {v.address ? <span>{v.address}</span> : null}
           <a href={v.phone.href}>{v.phone.text}</a>
         </address>
-        <nav aria-label="More pages">
+        <nav id="pages" aria-label="More pages">
+          <a href={LINKS.questions}>All questions</a>
+          <a href={LINKS.online}>Join online</a>
           <a href={LINKS.syllabus}>Syllabus</a>
           <a href={LINKS.parents}>For parents</a>
           <a href={LINKS.free}>Free self-checks</a>
@@ -467,9 +450,11 @@ export function Home({ v, media }: V & { media: FrontMedia }) {
       <Top v={v} />
       <main>
         <First v={v} />
+        <Chips />
         <How v={v} media={media} />
         <Learn />
         <Week v={v} />
+        <Ways />
         <OneCase />
         <App />
         <TryOne />
@@ -477,7 +462,7 @@ export function Home({ v, media }: V & { media: FrontMedia }) {
         <Doctors v={v} media={media} />
         <College />
         <Safe media={media} />
-        <Questions />
+        <Questions v={v} />
         <Close v={v} />
       </main>
       <Bottom v={v} />
@@ -486,6 +471,8 @@ export function Home({ v, media }: V & { media: FrontMedia }) {
         <a className="btn btn-white" href="#fees">Get my fee</a>
       </nav>
       <Join v={v} />
+      <Menu v={v} path="/" />
+      <Places v={v} />
     </>
   );
 }

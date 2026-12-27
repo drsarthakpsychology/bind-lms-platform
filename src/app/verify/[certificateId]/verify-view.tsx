@@ -20,6 +20,8 @@ export type VerifyFacts = {
   expiresOn: string | null;
   revokedOn: string | null;
   replacedBy: string | null;
+  /** The student joined online. */
+  online?: boolean;
 };
 
 const HEAD: Record<CertStatus, { word: string; Icon: typeof ShieldCheck; tone: string }> = {
@@ -51,6 +53,7 @@ export function VerifyView({ facts, certificate }: { facts: VerifyFacts; certifi
   if (facts.issuedOn && facts.status !== "not_issued") rows.push(["Issued", longDate(facts.issuedOn)]);
   if (facts.expiresOn) rows.push([facts.status === "expired" ? "Ran out" : "Valid until", longDate(facts.expiresOn)]);
   if (facts.revokedOn && facts.status === "revoked") rows.push(["Revoked", longDate(facts.revokedOn)]);
+  if (facts.online) rows.push(["Joined", "Online"]);
   if (facts.replacedBy) rows.push(["Replaced by", <Link key="r" href={`/verify/${encodeURIComponent(facts.replacedBy)}`} className="font-semibold text-link underline underline-offset-4">{facts.replacedBy}</Link>]);
   rows.push(["Issued by", "VIBHA School of Psychology"]);
   rows.push(["Certificate ID", <span key="id" className="font-mono [overflow-wrap:anywhere]">{facts.credentialId}</span>]);

@@ -1,19 +1,11 @@
-import { Cast } from "../../../public/front/people.js";
+import { BLUE, bg, box, dot, type Drawn, INK, K, L, P, type Pose, S, say, who } from "./learn-kit";
 import { Pen } from "../../../public/front/pen.js";
-import { Kit } from "../../../public/front/rooms.js";
 
 /**
  * The small drawings of the part "What will I learn?": one for each module
  * (m-1 to m-18), one invented person for each disorder (d-...), and the faces
  * of the practice question. Same pen and same people as the rest of the page.
  */
-const K = Kit;
-const S = Cast.S as (d: string, fill: string, w?: number) => string;
-const L = Cast.L as (d: string, color?: string, w?: number, o?: number) => string;
-const INK = "#10131f";
-const BLUE = "#1f35e0";
-const P = Cast.PEOPLE as unknown as Record<string, Record<string, unknown>>;
-export type Drawn = { box: string; draw: () => string };
 
 /** People who are not in the clinic's own cast. All invented, all in ordinary clothes. */
 export const MORE: Record<string, Record<string, unknown>> = {
@@ -29,12 +21,6 @@ export const MORE: Record<string, Record<string, unknown>> = {
   ila: { ...P.asha, hair: "bob", h: "#2a1c1c", hi: "#543b36", wear: ["hoodie", "#8fc0b2", "#5d9787", "#8fc0b2"], ear: 0 },
   dada: { ...P.rao, wear: ["shirt", "#fff", "#dfe3f2", "#fff"] },
 };
-type Pose = Record<string, number>;
-const who = (name: string, face: string, x: number, y: number, s: number, pose?: Pose) => Cast.markup(name, { face, pose, x, y, s, arms: [] });
-const bg = (c: string, low?: string) => K.R(-10, -10, 400, 300, c) + (low ? K.R(-10, 150, 400, 160, low) : "");
-const dot = (x: number, y: number, r: number, f: string, w = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${INK}" stroke-width="${w}"/>`;
-const box = (x: number, y: number, w: number, h: number, f: string, r = 6) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${INK}" stroke-width="5"/>`;
-const say = (x: number, y: number, w: number, h: number, f = "#fff") => S(`M${x + 14},${y}h${w - 28}q14,0 14,14v${h - 28}q0,14 -14,14h${-(w - 62)}l-20,20v-20h-14q-14,0 -14,-14v${-(h - 28)}q0,-14 14,-14Z`, f);
 const chair = (x: number, d: 1 | -1, c: string) => `<g transform="translate(${x},0) scale(${d},1)">${L("M-24,140V178M24,140V178", INK, 11)}${S("M-34,64q0,-14 14,-14h6q12,0 12,14v44h30q12,0 12,12v22h-74Z", c)}</g>`;
 
 /** 240 by 200, one for each module, in the order of the programme. */

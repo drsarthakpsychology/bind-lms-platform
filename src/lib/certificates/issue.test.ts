@@ -316,6 +316,19 @@ describe("revoke, reissue, resend", () => {
     expect(db.tables.admin_audit_log.some((a) => a.action === "certificate.reissued" && a.target_id === newId)).toBe(true);
   });
 
+  it("says online for the students who joined online, and a correction keeps it", async () => {
+    const db = fakeDb({ profiles: students() });
+    const r = await issueCertificates(as(db), actor, input({ email: false, recipients: [{ userId: "u1", name: "Aanya Roa", online: true }, { userId: "u2", name: "Dev Shah" }] }));
+    const doc = async (id: string) => docFromRecord((await loadCredential(as(db), id))!);
+    expect((await doc(r.issued.find((i) => i.userId === "u1")!.credentialId)).online).toBe(true);
+    expect((await doc(r.issued.find((i) => i.userId === "u2")!.credentialId)).online).toBe(false);
+    const old = r.issued.find((i) => i.userId === "u1")!.credentialId;
+    const kept = await issueCertificates(as(db), actor, input({ email: false, recipients: [{ userId: "u1", name: "Aanya Rao" }] }), { replaces: old });
+    expect((await doc(kept.issued[0].credentialId)).online).toBe(true);
+    const off = await issueCertificates(as(db), actor, input({ email: false, recipients: [{ userId: "u1", name: "Aanya Rao", online: false }] }), { replaces: kept.issued[0].credentialId });
+    expect((await doc(off.issued[0].credentialId)).online).toBe(false);
+  });
+
   it("will not replace a certificate with one for a different student, or several", async () => {
     const db = fakeDb({ profiles: students() });
     const oldId = await one(db);

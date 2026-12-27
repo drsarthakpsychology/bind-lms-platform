@@ -8,7 +8,7 @@ import { dailyEmailLimit } from "@/lib/certificates/email-plan";
 import { normaliseCertificateId } from "@/lib/certificates/id";
 import { istDay } from "@/lib/certificates/kinds";
 import { SIGNATORIES_KEY, startingSignatories } from "@/lib/certificates/defaults";
-import { emailConfigured, emailsSentToday, loadCredential, recordKind, recordSignatories, recordTitle, signatureOptions, siteBase, studioMeta, studioReady } from "@/lib/certificates/server";
+import { emailConfigured, emailsSentToday, joinedOnline, loadCredential, recordKind, recordSignatories, recordTitle, signatureOptions, siteBase, studioMeta, studioReady } from "@/lib/certificates/server";
 import { AdminPage } from "../../_v2/kit";
 import { ChoiceLinks } from "../_ui/parts";
 import { Studio, type StudioSeed } from "./studio";
@@ -104,7 +104,7 @@ export default async function IssuePage({ searchParams }: { searchParams: Promis
           issuedOn: istDay(old.issued_at ?? old.created_at),
           expiresOn: old.expires_at ? istDay(old.expires_at) : "",
           signatories: recordSignatories(old).map((s) => ({ name: s.name, role: s.role, signatureFrom: s.signatureFrom ?? null })),
-          recipient: { userId: old.user_id, name: old.student_name },
+          recipient: { userId: old.user_id, name: old.student_name, online: joinedOnline(old) },
         };
       }
     } else if (sp.student) {

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { FunnelCounter } from "@/components/analytics/funnel-counter";
+import { FRONT_LIVE } from "@/lib/front/live";
+import { SiteMenu } from "@/components/front/site-menu";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader, SiteHeaderLink } from "@/components/site/site-header";
 import { startFacts } from "@/lib/seo/next-start";
@@ -32,7 +34,11 @@ export default function WaitlistPage() {
     <div className="flex min-h-dvh flex-col bg-background">
       <FunnelCounter path="/waitlist" fallback="waitlist" />
       <SiteHeader>
-        <SiteHeaderLink href="/login">Sign in</SiteHeaderLink>
+        {/* On a phone the menu has the login. */}
+        <span className={FRONT_LIVE ? "hidden sm:inline" : undefined}>
+          <SiteHeaderLink href="/login">Sign in</SiteHeaderLink>
+        </span>
+        <SiteMenu path="/waitlist" />
       </SiteHeader>
 
       <main className="rail w-full flex-1 py-8 sm:py-12 lg:py-16">

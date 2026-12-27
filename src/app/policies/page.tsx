@@ -3,6 +3,7 @@ import { publicPageMeta } from "@/lib/seo/page-meta";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getPolicies, type Policy } from "@/lib/policies";
+import { SiteMenu } from "@/components/front/site-menu";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { LEGAL } from "@/lib/legal-constants";
@@ -49,7 +50,9 @@ export default function PoliciesIndexPage() {
   const groups = grouped(getPolicies());
   return (
     <div className="flex min-h-dvh flex-col bg-background">
-      <SiteHeader />
+      <SiteHeader>
+        <SiteMenu path="/policies" />
+      </SiteHeader>
       <main className="rail w-full flex-1 py-10 sm:py-16">
         <header className="max-w-2xl">
           <p className="flex items-center gap-2 text-eyebrow text-link">

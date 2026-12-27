@@ -19,7 +19,7 @@ export const studioSchema = z.object({
   issuedOn: day,
   expiresOn: day.nullable().optional().or(z.literal("")),
   signatories: z.array(z.object({ name: z.string().max(120), role: z.string().max(120), signatureFrom: z.string().max(120).nullable().optional() })).max(4),
-  recipients: z.array(z.object({ userId: z.string().uuid(), name: z.string().max(160) })).max(MAX_RECIPIENTS),
+  recipients: z.array(z.object({ userId: z.string().uuid(), name: z.string().max(160), online: z.boolean().optional() })).max(MAX_RECIPIENTS),
   cohortId: z.string().uuid().nullable().optional(),
   email: z.boolean(),
   replaces: z.string().max(40).nullable().optional(),

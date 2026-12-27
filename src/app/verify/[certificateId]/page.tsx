@@ -7,7 +7,7 @@ import { normaliseCertificateId } from "@/lib/certificates/id";
 import { certStatus, istDay } from "@/lib/certificates/kinds";
 import { layoutCertificate } from "@/lib/certificates/layout";
 import { loadHiddenIds } from "@/lib/people/hidden-ids";
-import { docFromRecord, isStudioRecord, loadCredential, recordKind, recordSignatories, recordTitle, signatureUrls } from "@/lib/certificates/server";
+import { docFromRecord, isStudioRecord, joinedOnline, loadCredential, recordKind, recordSignatories, recordTitle, signatureUrls } from "@/lib/certificates/server";
 import { CertificateSvg } from "@/lib/certificates/svg";
 import { VerifyNotFound, VerifyView, type VerifyFacts } from "./verify-view";
 
@@ -47,6 +47,7 @@ export default async function VerifyCertificatePage({ params }: { params: Promis
       expiresOn: cred.expires_at ? istDay(cred.expires_at) : null,
       revokedOn: cred.revoked_at ? istDay(cred.revoked_at) : null,
       replacedBy: cred.replaced_by ?? null,
+      online: isCert && joinedOnline(cred),
     };
     // The certificate itself, for the ones made in the studio (never a revoked one).
     const show = isCert && isStudioRecord(cred) && status !== "revoked" && status !== "not_issued";

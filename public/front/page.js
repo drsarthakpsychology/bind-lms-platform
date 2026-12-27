@@ -2,10 +2,11 @@
  * The homepage's own script. The page is complete without it: every word,
  * link and answer is already there, and the green buttons open WhatsApp.
  * This adds: the small panel "How do you want to join?", the fee helper, the
- * form "Ask us to call you", the first picture (last, when the page is quiet)
+ * form "Ask us to call you", the city (last, when the page is quiet)
  * and the private step counts (src/lib/funnel).
  */
 import { wireFee } from "./fee.js";
+import { places } from "./nav.js";
 
 const doc = document;
 const root = doc.documentElement;
@@ -95,60 +96,20 @@ const acts = $(".v-acts");
 if (acts && "IntersectionObserver" in window)
   new IntersectionObserver(([x]) => $(".v-top").classList.toggle("down", !x.isIntersecting && x.boundingClientRect.top < 0)).observe(acts);
 
-/* ---------------------------------------------------- the first picture */
+/* ---------------------------------------------------- the first picture: the city */
 const stage = $("#stage");
-const facts = JSON.parse($("#front-facts")?.textContent || "{}");
-const listeners = [];
-let live = null;
-let waiting = null;
-function openRoom(id) {
-  const b = $(`#stage [data-room="${id}"], .v-rooms [data-room="${id}"]`);
-  if (!b) return;
-  if (!live) {
-    waiting = id;
-    return void wake();
-  }
-  $$(".v-rooms [data-room]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.room === id)));
-  $$("[data-answer]").forEach((x) => x.classList.toggle("on", x.dataset.answer === id));
-  const q = facts.rooms.find((x) => x.id === id);
-  $("#v-say").textContent = `${q.q} ${q.a}`;
-  listeners.forEach((fn) => fn(id));
-}
-let coming = null;
-/** Loads the picture's file once. play: with the opening. */
-function wake(play = false) {
-  coming ??= import(stage.dataset.script).then(
-    (m) => {
-      live = m.start(stage, { rooms: facts.rooms.map((x) => x.id), facts, play: play && !waiting, calm, openRoom, onRoom: (fn) => listeners.push(fn) }) || {};
-      const again = $(".v-again");
-      if (again && live.again && !calm()) {
-        again.hidden = false;
-        again.onclick = () => live.again();
-      }
-      if (waiting) openRoom(waiting);
-    },
-    () => (coming = null),
-  );
-  return coming;
-}
-stage?.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-room]");
-  if (b) openRoom(b.dataset.room);
-});
-$(".v-rooms")?.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-room]");
-  if (b) openRoom(b.dataset.room);
-});
 if (stage) {
-  const today = new Date().toDateString();
-  const play = !calm() && !root.classList.contains("still");
-  if (play) store("localStorage", "vibha-opening", today);
-  // After everything else, and never on a line that asks to save data: there a tap brings it.
-  if (!navigator.connection?.saveData) {
-    const go = () => (window.requestIdleCallback ? requestIdleCallback(() => wake(play), { timeout: 1200 }) : setTimeout(() => wake(play), 200));
-    if (doc.readyState === "complete") go();
-    else addEventListener("load", go, { once: true });
-  }
+  const go = () => {
+    const { places: list } = JSON.parse($("#front-facts").textContent);
+    import(stage.dataset.script).then(
+      (m) => m.start(stage, { places: list, calm, onPlace: places.on, openPlace: (id, from) => (id ? places.open(id, { from }) : places.shut()) }),
+      () => {}, // the picture of the server stays, and every topic is a link in the row below
+    );
+  };
+  // After everything else, when the page is quiet.
+  const soon = () => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 200));
+  if (doc.readyState === "complete") soon();
+  else addEventListener("load", soon, { once: true });
 }
 
 /* --------------------------------- private counts: no cookie, no name, and nothing for who asks not to be followed */

@@ -754,7 +754,8 @@ export type StudioIssueBody = {
   issuedOn: string;
   expiresOn?: string | null;
   signatories: { name: string; role: string; signatureFrom?: string | null }[];
-  recipients: { userId: string; name: string }[];
+  /** online: the certificate says "Joined online". Left out on a correction: stays as it was. */
+  recipients: { userId: string; name: string; online?: boolean }[];
   cohortId?: string | null;
   email: boolean;
   /** Re-issue: the certificate this one corrects. */
